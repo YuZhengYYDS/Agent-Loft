@@ -4,13 +4,18 @@
 
 # Agent Loft
 
+[![MIT License](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/latest)
+[![Build and test status on main](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml)
+[![Download for macOS and Windows](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-64748b?style=flat-square)](#downloads)
+
 [简体中文](README.md)　·　**English (EN)**
 
 **A pixel office for Codex, Antigravity, and Claude Code**
 
 Give your team a goal in chat and watch each agent work at its desk. By default, Codex splits up the work, Antigravity and Claude Code tackle their assignments in parallel, and Codex brings their findings together. Turn on Loop to let the lead assign follow-up work until the team meets the goal or hits a blocker.
 
-[Download v1.5.0](#downloads) · [New in v1.5.0](#loop) · [Progress and cancellation](#task-progress-and-cancellation) · [Choose models](#choose-a-model-for-each-agent) · [Your first task](#your-first-task) · [Run from source](#run-from-source) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
+[Download v1.5.0](#downloads) · [New in v1.5.0](#loop) · [Progress and cancellation](#task-progress-and-cancellation) · [Choose models](#choose-a-model-for-each-agent) · [Your first task](#your-first-task) · [Run from source](#run-from-source) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases)
 
 </div>
 

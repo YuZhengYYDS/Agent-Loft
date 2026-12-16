@@ -4,13 +4,18 @@
 
 # Agent Loft
 
+[![MIT 许可证](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE)
+[![最新发行版](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/latest)
+[![主分支构建与测试状态](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml)
+[![下载 macOS 和 Windows 版](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-64748b?style=flat-square)](#下载)
+
 **简体中文**　·　[English (EN)](README.en.md)
 
 **一间给 Codex、Antigravity 和 Claude Code 的像素办公室**
 
 在团队聊天里交代目标，在办公室看分工和进度。默认由 Codex 拆解任务，两位成员并行执行，再由 Codex 汇总结果。开启 Loop 后，统筹会根据结果继续分派，直到目标达成或遇到阻碍。
 
-[下载 v1.5.0](#下载) · [新版 Loop](#loop) · [进度与停止](#进度与停止任务) · [选择模型](#按成员选择模型) · [第一次派活](#第一次派活) · [从源码运行](#从源码运行) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
+[下载 v1.5.0](#下载) · [新版 Loop](#loop) · [进度与停止](#进度与停止任务) · [选择模型](#按成员选择模型) · [第一次派活](#第一次派活) · [从源码运行](#从源码运行) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases)
 
 </div>
 
