@@ -4,6 +4,7 @@ from http.client import HTTPConnection, HTTPException
 import json
 import os
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import time
@@ -11,8 +12,18 @@ import time
 base = Path(__file__).resolve().parent
 
 
-def ready(port):
-    con = HTTPConnection("127.0.0.1", port, timeout=2)
+def ready(port, *, starting=False):
+    # Windows can spend longer retrying a closed TCP port than the HTTP
+    # timeout. Probe for an unused port once, before spawning the listener.
+    if sys.platform == "win32" and not starting:
+        with socket.socket() as probe:
+            try:
+                probe.bind(("127.0.0.1", port))
+            except OSError:
+                pass  # An existing listener must still pass the health check.
+            else:
+                return False
+    con = HTTPConnection("127.0.0.1", port, timeout=0.5 if starting else 2)
     try:
         con.request("GET", "/health")
         res = con.getresponse()
@@ -22,6 +33,8 @@ def ready(port):
     except ConnectionRefusedError:
         return False
     except (ValueError, OSError, HTTPException) as exc:
+        if starting and isinstance(exc, socket.timeout):
+            return False
         raise SystemExit("端口已被其他程序占用或服务无响应，请检查 RELAY_PORT。") from exc
     finally:
         con.close()
@@ -73,7 +86,7 @@ def main():
         deadline = time.monotonic() + 10
         while True:
             time.sleep(0.1)
-            if ready(port):
+            if ready(port, starting=True):
                 break
             if service.poll() is not None or time.monotonic() >= deadline:
                 raise SystemExit('启动失败，请在项目目录运行 "' + sys.executable + '" -B server.py 检查错误。')

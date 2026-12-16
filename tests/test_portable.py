@@ -61,6 +61,28 @@ class PortableTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 desk.Desk.check_busy(test_desk, r"c:\EXAMPLE\sub", "plan")
 
+    def test_windows_port_probe_and_slow_start(self):
+        with (
+            patch.object(launch.sys, "platform", "win32"),
+            patch.object(launch, "HTTPConnection") as http,
+            patch.object(launch.socket, "socket") as sock,
+        ):
+            self.assertFalse(launch.ready(47831))
+            http.assert_not_called()
+            sock.return_value.__enter__.return_value.bind.side_effect = OSError("busy")
+            http.return_value.request.side_effect = launch.socket.timeout()
+            with self.assertRaises(SystemExit):
+                launch.ready(47831)
+            self.assertFalse(launch.ready(47831, starting=True))
+            http.return_value.request.side_effect = None
+            response = http.return_value.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'{"name":"RelayDesk"}'
+            self.assertTrue(launch.ready(47831))
+            response.read.return_value = b'{"name":"unrelated"}'
+            with self.assertRaises(SystemExit):
+                launch.ready(47831)
+
     def test_embedded_launcher_detaches_without_shell(self):
         with (
             patch.object(launch.sys, "platform", "win32"),
