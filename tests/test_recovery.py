@@ -202,6 +202,19 @@ class FallbackScopeTests(unittest.TestCase):
         )
         self.assertEqual(job["alerts"][0]["code"], "agy_bash_denied")
 
+    def test_antigravity_assignment_avoids_unnecessary_permission_requests(self):
+        self.plan = {"codex": ['{"agy":"核对版本","claude":"核对文档"}', "汇总"]}
+        job = self.start(["codex", "agy", "claude"], mode="edit")
+        self.assertEqual(job["status"], "succeeded")
+        self.assertIn("范围明确", self.calls[0]["prompt"])
+        worker = next(c for c in self.calls if c["agent"] == "agy")
+        self.assertEqual(worker["mode"], "edit")
+        self.assertIn("不要读取 .git", worker["prompt"])
+        self.assertIn("不要执行 ls", worker["prompt"])
+        self.assertIn("不要反复猜测路径", worker["prompt"])
+        self.assertIn("尚未确认", worker["prompt"])
+        self.assertNotIn("不要读取 .git", self.calls[-1]["prompt"])
+
     def test_dispatch_falls_back_to_text(self):
         self.plan = {"agy": [desk.runner.ToolDenied(), '{"claude":"甲","codex":"乙"}', "汇总"]}
         job = self.start(["agy", "claude", "codex"])

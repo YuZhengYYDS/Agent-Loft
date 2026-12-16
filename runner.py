@@ -25,6 +25,11 @@ _SOFT_DENIAL = re.compile(
     rb'Print mode: soft-denying tool confirmation "([A-Za-z_][A-Za-z0-9_.-]{0,63})" at step [0-9]+'
 )
 _COMMAND_DENIAL = re.compile(r"\buser denied permission to run command\b", re.I)
+_FILE_DENIAL = re.compile(
+    r'^(?:permission check failed for (?P<operation>read_file|write_file) "[^\r\n]*": )?'
+    r'user denied permission for (?P<tool>read_file|write_file)\((?P<path>[^\r\n]*)\)[ \t]*\r?$',
+    re.M,
+)
 _PERMISSION_REFUSED = re.compile(
     r"\b(?:permission|approval|confirmation)\s+(?:was\s+)?(?:denied|refused|rejected|required)\b"
     r"|\b(?:denied|refused|rejected)\s+(?:the\s+)?(?:tool|command|permission|approval)\b"
@@ -42,7 +47,7 @@ class ToolDenied(RuntimeError):
     names, arguments, stderr and model text never do.
     """
 
-    def __init__(self, agent="agy", tool="Bash", *, automatic=False):
+    def __init__(self, agent="agy", tool="Bash", *, automatic=False, git_metadata=False):
         shell = tool in _SHELL_TOOLS
         self.agent = agent
         self.tool = tool if _TOOL_NAME.fullmatch(str(tool)) else "tool"
@@ -53,6 +58,8 @@ class ToolDenied(RuntimeError):
             text = f"{who} 在非交互模式下自动拒绝了「{label}」的审批请求。"
         else:
             text = f"{who} 的「{label}」操作受权限限制。"
+        if git_metadata:
+            text += "受限目标位于 Git 元数据目录（.git）内。"
         super().__init__(text)
 
 
@@ -66,6 +73,10 @@ _ACTIVITIES = {
     "replace_file_content": "修改文件",
     "multi_replace_file_content": "修改文件",
     "view_file": "读取文件",
+    "read_file": "读取文件",
+    "read_url": "读取网页",
+    "execute_url": "访问网页",
+    "command": "执行命令",
     "grep_search": "搜索内容",
     "list_dir": "查看目录",
     "find_by_name": "查找文件",
@@ -190,6 +201,25 @@ def _diagnosis(detail, code):
     return "未收到完整的最终回复，请检查对应的命令行工具。"
 
 
+def _agy_error(value):
+    """Read only diagnostic strings. Never stringify an entire tool or result object."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        keys = ("type", "message", "detail", "error")
+        return "\n".join(value[k] for k in keys if isinstance(value.get(k), str))
+    return ""
+
+
+def _file_denial(detail):
+    match = _FILE_DENIAL.search(detail)
+    if not match or match["operation"] not in (None, match["tool"]):
+        return None
+    # Retain the category only. Do not access, resolve or report the rejected path.
+    target = "/" + match["path"].strip('"').replace("\\", "/")
+    return match["tool"], "/.git/" in target and "/../" not in target + "/"
+
+
 class _Events:
     """Hold one public message until we know whether it is the final response."""
 
@@ -201,6 +231,7 @@ class _Events:
         self.text_only = text_only
         # Name of the first tool whose confirmation was refused, if any.
         self.denied = ""
+        self.file_denial = None
         self.soft_denial = ""
         self.session = ""
         self.pending = ""
@@ -281,11 +312,13 @@ class _Events:
                 self.pending += body.get("text_delta") or ""
             elif body.get("step_type") == "tool":
                 # Read only the error field. Tool output may hold private data.
-                info = body.get("tool_info") or {}
-                reason = str(
-                    body.get("error") or (info.get("error") if isinstance(info, dict) else "") or ""
-                )
-                if not self.denied and _PERMISSION_REFUSED.search(reason):
+                info = body.get("tool_info")
+                tool_error = info.get("error") if isinstance(info, dict) else None
+                reason = _agy_error(body.get("error")) + "\n" + _agy_error(tool_error)
+                if not self.file_denial:
+                    self.file_denial = _file_denial(reason)
+                refused = isinstance(tool_error, dict) and tool_error.get("type") == "PERMISSION_DENIED"
+                if not self.denied and (refused or _PERMISSION_REFUSED.search(reason)):
                     self.denied = str(body.get("tool_name") or "tool")
                 index = body.get("step_index")
                 if index is None or index != self.last_step:
@@ -299,7 +332,11 @@ class _Events:
             ):
                 self.answer = body.get("response") or ""
             else:
-                self.error = str(body.get("error") or body.get("finished_reason") or "")
+                # An ERROR result may include plausible model prose in response.
+                # It is neither a successful answer nor evidence of a denial.
+                self.error = "\n".join(
+                    _agy_error(body.get(key)) for key in ("error", "detail", "finished_reason")
+                )
 
     def line(self, line):
         try:
@@ -316,10 +353,8 @@ def _denied(events, detail, log):
     # model text, or a global log. Only this exact CLI marker is read from disk.
     if events.agent != "agy":
         return ToolDenied(events.agent, events.denied) if events.denied else None
-    if events.soft_denial:
-        return ToolDenied("agy", events.soft_denial, automatic=True)
     found = _SOFT_DENIAL.search(detail.encode())
-    if not found and log is not None:
+    if not events.soft_denial and not found and log is not None:
         if isinstance(log, Path):
             # The Windows child has exited and closed its named diagnostic file.
             try:
@@ -329,8 +364,13 @@ def _denied(events, detail, log):
                 pass
         else:
             found = _scan_log(log)
-    if found:
-        return ToolDenied("agy", found.group(1).decode(), automatic=True)
+    automatic = events.soft_denial or (found.group(1).decode() if found else "")
+    file_denial = _file_denial(detail) or events.file_denial
+    if file_denial:
+        tool, git_metadata = file_denial
+        return ToolDenied("agy", tool, automatic=automatic == tool, git_metadata=git_metadata)
+    if automatic:
+        return ToolDenied("agy", automatic, automatic=True)
     if _COMMAND_DENIAL.search(detail):
         return ToolDenied("agy", "Bash")
     if events.denied:
@@ -495,13 +535,15 @@ def _exchange(proc, payload, events, stop, log=None):
     if stop.is_set():
         raise RuntimeError("任务已停止。")
     if not events.answer.strip():
-        detail = events.error + "\n" + tail.decode("utf-8", "replace")
+        stderr = "\n" + tail.decode("utf-8", "replace")
         # A final login or quota failure takes precedence over an earlier denial.
-        if not _INFRASTRUCTURE.search(events.error):
-            denial = _denied(events, detail, log)
+        # File names such as login.py or quota.txt are not service errors.
+        error = _FILE_DENIAL.sub("", events.error) if events.agent == "agy" else events.error
+        if not _INFRASTRUCTURE.search(error):
+            denial = _denied(events, events.error + stderr, log)
             if denial:
                 raise denial
-        raise RuntimeError(_diagnosis(detail, code))
+        raise RuntimeError(_diagnosis(error + stderr, code))
     return events.answer.strip()
 
 

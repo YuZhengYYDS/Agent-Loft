@@ -301,6 +301,93 @@ class RunnerTests(unittest.TestCase):
         self.assertNotIn("自动拒绝", str(caught.exception))
         self.assertNotIn("private", str(caught.exception))
 
+    def test_agy_file_permission_result_is_redacted(self):
+        target = "/private workspace/login/.git/HEAD"
+        message = (
+            f'permission check failed for read_file "{target}": user denied permission for read_file({target})'
+            "\nDo not attempt to circumvent the permission check."
+        )
+        for fields in ({"error": message}, {"detail": message}, {"error": {"message": message}}):
+            with self.subTest(fields=fields):
+                self.simulate({
+                    "event": "result",
+                    "result": {"status": "ERROR", "response": "I completed the request.", **fields},
+                })
+                with self.assertRaises(runner.ToolDenied) as caught:
+                    self.invoke("agy")
+                error = caught.exception
+                self.assertEqual((error.code, error.tool), ("agy_tool_denied", "read_file"))
+                self.assertIn("读取文件", str(error))
+                self.assertIn(".git", str(error))
+                self.assertNotIn("自动拒绝", str(error))
+                self.assertNotIn("private workspace", str(error))
+                self.assertNotIn("HEAD", str(error))
+                self.assertEqual(self.log, [])
+
+    def test_agy_streaming_tool_error_keeps_only_known_labels(self):
+        for target, in_git in (
+            (r"C:\workspace (demo)\.git\refs\heads\private", True),
+            ("/workspace/.github/private", False),
+            ("/workspace/.gitignore", False),
+        ):
+            with self.subTest(target=target):
+                self.log.clear()
+                self.simulate(
+                    {
+                        "event": "step_update",
+                        "step_update": {
+                            "step_type": "tool",
+                            "tool_name": "write_file",
+                            "error": "tool failed",
+                            "tool_info": {"error": {
+                                "type": "PERMISSION_DENIED",
+                                "message": f"user denied permission for write_file({target})",
+                            }},
+                        },
+                    },
+                    {"event": "result", "result": {"status": "ERROR", "response": "private"}},
+                )
+                with self.assertRaises(runner.ToolDenied) as caught:
+                    self.invoke("agy", mode="edit")
+                self.assertEqual(caught.exception.tool, "write_file")
+                self.assertIn("写入文件", str(caught.exception))
+                self.assertEqual(".git" in str(caught.exception), in_git)
+                self.assertNotIn("private", str(caught.exception))
+                self.assertEqual(self.log, [("tool", "写入文件")])
+
+    def test_agy_model_text_and_tool_output_are_not_diagnostics(self):
+        prose = "user denied permission for read_file(/private/.git/HEAD)"
+        self.simulate(
+            {"event": "step_update", "step_update": {
+                "step_type": "tool", "tool_name": "read_file",
+                "tool_info": {"output": prose, "error": {"output": prose}},
+            }},
+            {"event": "result", "result": {
+                "status": "ERROR", "response": prose, "error": {"metadata": prose},
+            }},
+        )
+        with self.assertRaises(RuntimeError) as caught:
+            self.invoke("agy")
+        self.assertNotIsInstance(caught.exception, runner.ToolDenied)
+        self.assertNotIn("private", str(caught.exception))
+        self.assertEqual(self.log, [("tool", "读取文件")])
+        self.simulate({"event": "result", "result": {"status": "SUCCESS", "response": prose}})
+        self.assertEqual(self.invoke("agy"), prose)
+
+    def test_agy_file_denial_requires_matching_automatic_marker(self):
+        message = "user denied permission for read_file(/private/.git/HEAD)"
+        for tool in ("read_file", "Bash"):
+            with self.subTest(tool=tool):
+                self.script(
+                    'sys.stdin.read()\n'
+                    f'print(\'Print mode: soft-denying tool confirmation "{tool}" at step 2\', file=sys.stderr)\n'
+                    f'print(json.dumps({{"event":"result","result":{{"status":"ERROR","error":{message!r}}}}}))'
+                )
+                with self.assertRaises(runner.ToolDenied) as caught:
+                    self.invoke("agy")
+                self.assertEqual("自动拒绝" in str(caught.exception), tool == "read_file")
+                self.assertIn(".git", str(caught.exception))
+
     def test_final_auth_or_quota_failure_beats_earlier_denial(self):
         for agent in ("agy", "claude"):
             for message, label in (("login required", "登录"), ("quota exhausted", "额度")):

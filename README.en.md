@@ -41,6 +41,8 @@ A typical team task produces three reports. If Antigravity stops but Claude Code
 2. Choose **导出已有报告** (Export available reports) while a retry is running. When the new summary arrives, you can inspect earlier versions and export them together as Markdown. Report history cannot undo file changes.
 3. After a recognized tool permission denial, only assignment planning and analysis-only steps get one automatic text-only retry. Blocked edits stay marked as failed. Typing “我批准了” in chat can open a review or retry dialog. It cannot authorize terminal commands.
 
+**Working with Antigravity**　Select the project folder and name the relevant files in the assignment. For example, “Compare the version numbers in README.md and native/Info.plist. List anything you can’t verify.” The dashboard distinguishes file access errors from command permission errors. Even in edit mode, the CLI may restrict access to Git metadata.
+
 **Upgrading**　Let current tasks finish. Choose **停止本机服务** (Stop local service) in **连接与设置** (Connection and settings), then quit the old version. Extract the new release into a separate folder, launch it, and check that settings show `Agent Loft v1.2.0`. Keep the same data directory to retain task history.
 
 ## Your first task
