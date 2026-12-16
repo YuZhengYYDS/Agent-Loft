@@ -16,8 +16,8 @@ from urllib.parse import quote
 from desk import Desk
 
 
-VERSION = "1.4.0"
-BUILD = 7
+VERSION = "1.5.0"
+BUILD = 9
 HOST = "127.0.0.1"
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {
@@ -279,6 +279,9 @@ class Handler(BaseHTTPRequestHandler):
             return dict(state, version=VERSION, build=BUILD, token=self.server.token), None
         task = re.fullmatch(r"/api/tasks/([a-f0-9]{12})", path)
         if task:
+            cursor = re.fullmatch(r"after_round=([0-9]{1,16})", self.path.partition("?")[2])
+            if cursor:
+                return self.server.desk.get(task[1], after_round=int(cursor[1])), None
             return self.server.desk.get(task[1]), None
         name = "index.html" if path == "/" else path[1:]
         if path.startswith("/") and re.fullmatch(

@@ -161,6 +161,151 @@ class DeskTests(unittest.TestCase):
                 )
         self.assertEqual([c.agent for c in self.calls], ["codex"] * 5)
 
+    def test_loop_replans_until_the_lead_decides_and_only_reuses_bounded_reports(self):
+        models = {"codex": "gpt-test", "agy": "gemini-test", "claude": "sonnet"}
+        self.responses["codex"] = []
+        for n in range(1, 13):
+            self.responses["codex"].extend([
+                json.dumps({"agy": f"修改{n}", "claude": f"核验{n}"}),
+                f"验收记录-{n}，下次检查键盘\nLOOP: " + ("continue" if n < 12 else "done"),
+            ])
+        self.responses["agy"] = ["最初报告" + "a" * 40000 + "尾部结论"]
+        self.responses["claude"] = ["成员无权停止\nLOOP: done"]
+        tid = self.create(loop=True, mode="plan", criteria=" 键盘可操作 ",
+                          steps=[dict(s, model=models[s["agent"]]) for s in ROSTER])
+        task = self.wait(tid)
+        self.assertEqual((task["round"], len(self.calls)), (12, 48))
+        self.assertEqual([r["round"] for r in task["rounds"]], list(range(1, 12)))
+        self.assertEqual(task["steps"][-1]["output"], "验收记录-12，下次检查键盘")
+        self.assertEqual(task["steps"][-1]["decision"], "done")
+        self.assertEqual(task["rounds"][0]["steps"][1]["role"], "修改1")
+        self.assertEqual(task["steps"][1]["role"], "修改12")
+        self.assertEqual(task["rounds"][0]["steps"][-1]["decision"], "continue")
+        self.assertIn("最初报告", self.calls[4].prompt)
+        self.assertIn("尾部结论", self.calls[4].prompt)
+        self.assertNotIn("最初报告", self.calls[8].prompt)
+        for i, call in enumerate(self.calls):
+            self.assertEqual((call.session, call.mode, call.model), ("", "plan", models[call.agent]))
+            self.assertIn("键盘可操作", call.prompt)
+            self.assertIn(f"第 {i // 4 + 1} 轮", call.prompt)
+            if i >= 4:
+                self.assertIn(f"验收记录-{i // 4}，", call.prompt)
+                self.assertLess(len(call.prompt), 10000)
+        state = self.desk.state()
+        self.assertTrue(state["loop_supported"])
+        row = state["tasks"][0]
+        self.assertTrue(row["loop"])
+        self.assertEqual(row["round"], 12)
+        self.assertNotIn("rounds", row)
+        self.assertNotIn("last_reports", task)
+        self.assertNotIn("最初报告", (self.data / f"{tid}.json").read_text("utf-8"))
+        self.assertEqual(self.desk.get(tid, after_round=10)["rounds"], task["rounds"][-1:])
+        self.assertFalse(self.desk.get(tid, after_round=11)["rounds"])
+        self.desk.close()
+        self.start_desk()
+        self.assertEqual(self.desk.get(tid), task)
+        self.desk.round_file(tid, 2).unlink()
+        self.assertIn("error", self.desk.get(tid)["rounds"][1])
+        self.desk.action(tid, "delete", {})
+        self.assertEqual(list(self.data.glob(tid + ".*")), [])
+
+    def test_loop_opt_in_and_criteria_are_validated_before_any_invocation(self):
+        for options in (
+            dict(loop="true"), dict(loop=1), dict(loop=True, flow="relay"),
+            dict(loop=True, flow="single", steps=ROSTER[:1]), dict(loop=True, flow="parallel"),
+            dict(criteria="未开启"), dict(loop=True, criteria="a" * 1001), dict(loop=True, criteria=[]),
+        ):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                self.create(**options)
+        self.assertFalse(self.calls)
+        self.responses["codex"][1] = "普通报告\nLOOP: continue"
+        single_round = self.wait(self.create())
+        self.assertNotIn("round", single_round)
+        self.assertEqual(single_round["steps"][-1]["output"], "普通报告\nLOOP: continue")
+        self.assertEqual(len(self.calls), 4)
+
+    def test_loop_stops_on_an_explicit_blocker_or_early_completion(self):
+        for decision, expected in (("blocked", "blocked"), ("done", "succeeded")):
+            self.responses["claude"] = ['{"agy":"验证"}', f"统筹报告\r\nLOOP： {decision.upper()}\r\n"]
+            task = self.wait(self.create(loop=True, steps=[ROSTER[2], ROSTER[1]]), expected)
+            self.assertEqual(task["round"], 1)
+            self.assertEqual(task["rounds"], [])
+            self.assertEqual(task["steps"][-1]["output"], "统筹报告")
+            self.assertEqual(task["steps"][-1]["decision"], decision)
+            self.assertTrue(task["finished"])
+        self.assertEqual(len(self.calls), 6)
+
+    def test_loop_requires_unambiguous_review_and_can_retry_only_the_summary(self):
+        for answer in ("未说明结论", "LOOP: continue", "报告\nLOOP: done\nLOOP: continue",
+                       "报告\r\n LOOP: done\r\nLOOP: continue",
+                       "报告\nLOOP: continue\n附注", "报告\nLOOP: not-a-decision"):
+            with self.subTest(answer=answer), self.assertRaises(RuntimeError):
+                desk.loop_verdict(answer)
+        dispatch = self.responses["codex"][0]
+        self.responses["codex"] = [
+            dispatch, "第一次汇总", "需再核验\nLOOP: continue", dispatch, "已核验\nLOOP: done"
+        ]
+        tid = self.create(loop=True)
+        failed = self.wait(tid, "failed")
+        self.assertIn("循环结论", failed["steps"][-1]["error"])
+        self.assertEqual(len(self.calls), 4)
+        self.desk.action(tid, "retry", {"models": {"codex": "other-model"}})
+        done = self.wait(tid)
+        self.assertEqual(done["rounds"][0]["steps"][-1]["previous"][0]["output"], "第一次汇总")
+        self.assertEqual([c.model for c in self.calls[4:] if c.agent == "codex"], ["other-model"] * 3)
+        self.assertEqual(len(self.calls), 9)
+
+    def test_loop_waits_for_fresh_approval_each_round_even_across_restart(self):
+        dispatch = self.responses["codex"][0]
+        self.responses["codex"] = [dispatch, "需要复查\nLOOP: continue", dispatch, "已复查\nLOOP: done"]
+        tid = self.create(loop=True, review=True)
+        self.wait(tid, "waiting")
+        self.desk.action(tid, "continue", {"round": 1, "roles": ["第一轮甲", "第一轮乙"]})
+        waiting = self.wait(tid, "waiting")
+        self.assertNotIn("approved", waiting)
+        self.assertEqual(waiting["round"], 2)
+        self.assertEqual(waiting["rounds"][0]["steps"][1]["role"], "第一轮甲")
+        self.desk.close()
+        self.start_desk()
+        for stale in ({}, {"round": 1}, {"round": 2.0}):
+            with self.assertRaises(ValueError):
+                self.desk.action(tid, "continue", stale)
+        self.assertEqual(len(self.calls), 5)
+        self.desk.action(tid, "continue", {"round": 2, "roles": ["第二轮甲", "第二轮乙"]})
+        task = self.wait(tid)
+        self.assertIn("第二轮甲", task["steps"][0]["output"])
+        self.assertIn("需要复查", self.calls[-1].prompt)
+
+    def test_loop_manual_stop_wins_against_late_continue_and_preserves_history(self):
+        entered = threading.Event()
+
+        def late_answer(stop):
+            entered.set()
+            stop.wait(3)
+            return "仍需推进\nLOOP: continue"
+
+        dispatch = self.responses["codex"][0]
+        self.responses["codex"] = [dispatch, "继续验证\nLOOP: continue", dispatch, late_answer]
+        tid = self.create(loop=True)
+        self.assertTrue(entered.wait(3))
+        self.desk.action(tid, "stop", {})
+        stopped = self.wait(tid, "cancelled")
+        self.assertEqual(len(self.calls), 8)
+        self.assertEqual(stopped["round"], 2)
+        self.assertEqual(stopped["rounds"][0]["steps"][-1]["output"], "继续验证")
+        self.assertNotIn("decision", stopped["steps"][-1])
+
+    def test_loop_lead_can_reassign_after_worker_failure(self):
+        dispatch = self.responses["codex"][0]
+        self.responses["codex"] = [dispatch, "改由同伴核验\nLOOP: continue", dispatch, "已补齐\nLOOP: done"]
+        self.responses["agy"] = [RuntimeError("成员调用中断"), "独立检查"]
+        task = self.wait(self.create(loop=True))
+        self.assertEqual(task["rounds"][0]["steps"][1]["status"], "failed")
+        self.assertIn("成员调用中断", self.calls[3].prompt)
+        self.assertIn("成员调用中断", self.calls[4].prompt)
+        self.assertIn("改由同伴核验", self.calls[4].prompt)
+        self.assertEqual(task["steps"][1]["output"], "独立检查")
+
     def test_two_agent_team_uses_the_selected_manager(self):
         self.responses["claude"] = ['{"agy":"独立校验"}', "最终报告"]
         task = self.wait(self.create(steps=[ROSTER[2], ROSTER[1]]))

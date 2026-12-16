@@ -25,6 +25,7 @@ const states = {
   waiting: '待确认',
   queued: '排队中',
   succeeded: '已完成',
+  blocked: '任务受阻',
   failed: '失败',
   cancelled: '已停止',
   ready: '已登录',
@@ -76,8 +77,11 @@ function deliveries(t) {
   const done = reports.filter((s) => s.status === 'succeeded').length;
   return { done, total: reports.length };
 }
+const isLoop = (t) => t.flow === 'team' && t.loop === true;
+const roundLabel = (t) => `第 ${Number(t.round)} 轮`;
 function taskLabel(t) {
   if (t.stopping) return ['waiting', '正在停止'];
+  if (t.status === 'blocked') return ['waiting', states.blocked];
   const { done, total } = deliveries(t);
   const retried = (s) => s.retried || s.previous?.length;
   if (t.status === 'failed') {
@@ -98,7 +102,7 @@ function taskLabel(t) {
 }
 function statusFor(t) {
   const [color, label] = taskLabel(t);
-  return `<span class="tag ${color}">${label}</span>`;
+  return `<span class="tag ${color}">${isLoop(t) ? roundLabel(t) + ' · ' : ''}${label}</span>`;
 }
 function taskNotice(t) {
   if (t.stopping) return '';
@@ -111,12 +115,14 @@ function taskNotice(t) {
   );
   const list = (steps) => steps.map((s) => names[s.agent]).join('、');
   const parts = [];
+  if (t.status === 'blocked') parts.push('任务受阻，已停止分派。请查看统筹报告。');
   if (missing.length) parts.push(list(missing) + ' 未交付。');
+  if (missing.length && isLoop(t) && t.status === 'succeeded') parts.push('统筹已复核并判定达标。');
   if (retrying.length) parts.push(list(retrying) + ' 正在纯文本重试（1/1）。');
   else if (takeover) parts.push('统筹正在核对并接手未完成的部分。');
   if (!parts.length) return '';
   const { done } = deliveries(t);
-  if (done) parts.push(`已保留 ${done} 份报告。`);
+  if (done && t.status !== 'blocked') parts.push(`已保留 ${done} 份报告。`);
   return `<div class="notice" role="status">${ic('circle-alert')}<span>${esc(parts.join(''))}</span></div>`;
 }
 const dot = (s) => `<i class="dot ${s}"></i>`,
@@ -202,6 +208,8 @@ let running = false,
   focusID = '',
   historySize = 20;
 const drafts = new Map(),
+  criteriaDrafts = new Map(),
+  draftKey = () => JSON.stringify([channel, cwd]),
   input = $('#input'),
   popup = $('#popup'),
   dlg = $('dialog');
@@ -251,7 +259,10 @@ function mention() {
 const selected = () => dm() || target || mention();
 const full = (t) => (t ? cache.get(t.id) : undefined);
 function nextParent() {
-  return follow ? current().find((t) => !active(t) && t.cwd === cwd && t.status === 'succeeded') : null;
+  if (!follow) return null;
+  return current().find(
+    (t) => t.cwd === cwd && (t.status === 'succeeded' || (isLoop(t) && t.status === 'blocked')),
+  );
 }
 function roster() {
   const running = state.tasks.filter(active),
@@ -350,16 +361,29 @@ function composer() {
   );
   $('#access').classList.toggle('edit', selectedMode === 'edit');
   $('#mention').hidden = !!dm();
+  const loop = $('#loop');
+  loop.hidden = !!agent;
+  loop.classList.toggle('configured', !!team.loop);
+  const criterion = team.loop && criteriaDrafts.get(draftKey());
+  loop.title = criterion
+    ? '本次验收标准 · ' + criterion
+    : team.loop ? '设置循环协作' : '设置 Loop 循环协作，当前只执行一轮';
+  replace(
+    loop,
+    ic('refresh-cw') + (team.loop ? 'Loop · 持续到完成' : 'Loop') +
+      (criterion ? ic('clipboard-check') : '') + chev,
+  );
   $('#send').disabled = !connected || sending;
   input.placeholder = agent
     ? `给 ${names[agent]} 发消息…`
     : `输入任务目标，${names[team.manager]} 会拆解任务并分派给成员…`;
   const hints = [];
-  if (!agent && team.review) hints.push('分派前由你确认');
+  if (!agent && team.review) hints.push(team.loop ? '每轮分派前由你确认' : '分派前由你确认');
   if (selectedMode === 'edit')
     hints.push(agent ? names[agent] + ' 可编辑当前目录' : '统筹和执行成员均可编辑当前目录');
   if (!follow) hints.push('本次不附带历史');
-  replace($('#hint'), hints.join('　·　'));
+  replace($('#hint'), hints.join(' · '));
+  $('#composerInfo').hidden = !hints.length && !!agent;
   const t = current().find(active);
   let progress = '';
   if (t && view === 'office')
@@ -371,6 +395,7 @@ function stepLabel(t, s) {
     if (t.stopping) return '正在停止';
     if (s.text_retry) return '正在纯文本重试';
     if (s.phase === 'summary' && s.role.includes('接手')) return '统筹补位中';
+    if (s.phase === 'summary' && isLoop(t)) return '统筹正在验收';
     return { dispatch: '正在拆解任务', work: '正在执行', summary: '正在汇总', direct: '正在回复' }[s.phase];
   }
   if (s.status === 'succeeded') {
@@ -407,8 +432,10 @@ function activity() {
       extra,
     );
     html += taskNotice(t);
+    if (isLoop(t) && active(t) && !t.stopping)
+      html += button('stop', ic('circle-stop') + '停止循环', 'link danger stoploop', extra);
     const { done, total } = deliveries(t);
-    html += `<div class="sectiontitle between"><span>报告交付</span><span>${done} / ${total}</span></div>`;
+    html += `<div class="sectiontitle between"><span>${isLoop(t) ? '本轮报告交付' : '报告交付'}</span><span>${done} / ${total}</span></div>`;
     html += t.steps
       .map((s, i) => {
         const label = stepLabel(t, s);
@@ -481,19 +508,19 @@ function eventLines(events) {
 function progressDetails(id, i, s) {
   return `<details class="events" data-detail="${id}-${i}" ${s.status === 'running' ? 'open' : ''}><summary>工作动态 · ${s.events.length}</summary>${eventLines(s.events)}</details>`;
 }
-function exportText(t) {
-  const out = ['# ' + t.title, taskLabel(t)[1], t.cwd, t.prompt, t.question];
-  for (const s of t.steps) {
+function exportSteps(steps, headingPrefix = '## ') {
+  const out = [];
+  for (const s of steps) {
     const heading = names[s.agent] + ' · ' + phases[s.phase];
     const prior = previousReports(s);
     prior.forEach((old, i) => {
-      out.push(`## ${heading} · 历史版本 v${i + 1}`);
+      out.push(`${headingPrefix}${heading} · 历史版本 v${i + 1}`);
       if (old.model) out.push('指定模型 · `' + old.model + '`');
       if (old.text_retry) out.push('纯文本重试，未重做受限操作。');
       out.push(old.output);
     });
     const version = prior.length && s.status === 'succeeded' ? ' · v' + (prior.length + 1) : '';
-    out.push('## ' + heading + version);
+    out.push(headingPrefix + heading + version);
     if (s.model) out.push('指定模型 · `' + s.model + '`');
     if (s.text_retry) out.push('纯文本重试，未重做受限操作。');
     if (s.status === 'failed') out.push('未交付', s.role);
@@ -501,14 +528,48 @@ function exportText(t) {
   }
   return out.filter(Boolean).join('\n\n');
 }
+function exportText(t) {
+  const out = ['# ' + t.title, taskLabel(t)[1], t.cwd, t.prompt, t.question];
+  if (isLoop(t)) {
+    out.push('Loop · ' + roundLabel(t));
+    if (t.criteria) out.push('验收标准', t.criteria);
+    for (const r of [...t.rounds, t]) out.push('## ' + roundLabel(r), exportSteps(r.steps, '### '), r.error);
+  } else out.push(exportSteps(t.steps));
+  return out.filter(Boolean).join('\n\n');
+}
+function loopHistory(t) {
+  const rounds = t.rounds.map((r) => {
+    const recap = r.error || r.steps.at(-1)?.output || '';
+    return `<details class="loop-history" data-task="${t.id}" data-round="${Number(r.round)}" data-detail="${t.id}-round-${Number(r.round)}">
+      <summary>${ic('chevron-right')}<b>${roundLabel(r)}</b><span class="truncate">${esc(recap.slice(0, 110))}</span></summary>
+    </details>`;
+  });
+  if (rounds.length <= 4) return rounds.join('');
+  return (
+    `<details class="past-rounds" data-detail="${t.id}-past"><summary>更早的 ${rounds.length - 3} 轮</summary>${rounds.slice(0, -3).join('')}</details>` +
+    rounds.slice(-3).join('')
+  );
+}
+// Avoid parsing an unbounded history of Markdown on every live step change.
+document.addEventListener('toggle', (event) => {
+  const el = event.target;
+  if (!el.open || !el.matches('details.loop-history') || el.childElementCount > 1) return;
+  const r = cache.get(el.dataset.task)?.rounds.find((r) => r.round === Number(el.dataset.round));
+  if (!r) return;
+  el.insertAdjacentHTML('beforeend', `<div class="msg">${pretty(r.error || exportSteps(r.steps))}</div>`);
+  protectLinks(el);
+}, true);
 function thread(t) {
   const extra = `data-id="${t.id}"`;
   let html = chatRow(
     t.source === 'check' ? 'system' : 'me',
     t.created,
-    `<div class="plain">${esc(t.question || t.prompt)}</div>`,
+    `<div class="plain">${esc(t.question || t.prompt)}</div>` +
+      (isLoop(t) && t.criteria ? `<div class="criteria plain"><b>验收标准</b> ${esc(t.criteria)}</div>` : ''),
     t.mode === 'edit' ? '<span class="tag edit">允许编辑</span>' : '',
   );
+  if (isLoop(t))
+    html += loopHistory(t) + `<div class="loop-round">${ic('refresh-cw')} Loop · ${roundLabel(t)}</div>`;
   html += taskNotice(t);
   t.steps.forEach((s, i) => {
     const prior = previousReports(s);
@@ -576,9 +637,10 @@ function thread(t) {
     html += `<div class="review between"><b>分工待你确认</b>${button('review', '检查并分派', 'primary', extra)}</div>`;
   let actions = '';
   const history = t.steps.some((s) => previousReports(s).length);
-  if (deliveries(t).done || history) {
+  if (deliveries(t).done || history || t.rounds?.length) {
     const label = active(t) ? '导出已有报告' : '导出';
-    actions += button('export', ic('download') + label + (history ? '（含历史版本）' : ''), 'link', extra);
+    const suffix = t.rounds?.length ? '（含各轮报告）' : history ? '（含历史版本）' : '';
+    actions += button('export', ic('download') + label + suffix, 'link', extra);
   }
   actions += t.stopping
     ? ''
@@ -593,6 +655,12 @@ function welcome() {
   const a = dm(),
     title = a ? '与 ' + names[a] + ' 私聊' : '欢迎来到 # ' + channel;
   return `<div class="welcome">${(a ? [a] : [team.manager, ...team.workers]).map((a) => avatar(a)).join('')}<h2>${esc(title)}</h2><p>${a ? '发消息即可单独派活。同一目录下的后续消息默认延续上次对话。' : `${names[team.manager]} 负责统筹，${team.workers.map((k) => names[k]).join(' 和 ')} 负责执行。<br>发送一个目标，或输入 @ 指定一位成员。`}</p><div class="suggest">${['梳理项目', '排查问题', '制定计划'].map((x, i) => button('sample', ic(['folder', 'search', 'list-checks'][i]) + x, '', `data-index="${i}"`)).join('')}</div></div>`;
+}
+function protectLinks(root) {
+  root.querySelectorAll('.msg a').forEach((el) => {
+    el.target = '_blank';
+    el.rel = 'noreferrer noopener';
+  });
 }
 function messages(force = false) {
   if (view !== 'chat') return;
@@ -621,10 +689,7 @@ function messages(force = false) {
     root.querySelectorAll('details').forEach((el) => {
       if (opened.has(el.dataset.detail)) el.open = opened.get(el.dataset.detail);
     });
-    root.querySelectorAll('.msg a').forEach((el) => {
-      el.target = '_blank';
-      el.rel = 'noreferrer noopener';
-    });
+    protectLinks(root);
   }
   const dest = focusID && document.getElementById(focusID);
   if (dest) {
@@ -713,6 +778,17 @@ function newNotices(tasks) {
   }
   return [...notices].join('  ');
 }
+async function taskDetails(row, token) {
+  const path = 'tasks/' + row.id;
+  // Past rounds are immutable. Only request the tail of a long-running loop.
+  const known = token === state.token && isLoop(row) && full(row)?.rounds;
+  if (!known?.length) return api(path);
+  const last = known.at(-1).round;
+  const task = await api(path + '?after_round=' + last);
+  if (task.rounds.length + known.length !== task.round - 1) return api(path);
+  task.rounds = task.rounds.length ? known.concat(task.rounds) : known;
+  return task;
+}
 async function poll(force = false, incremental = false) {
   if (closed) return;
   if (running) {
@@ -749,7 +825,7 @@ async function poll(force = false, incremental = false) {
     const details = await Promise.all(
       [...new Set(needed)]
         .filter((t) => full(t)?.updated !== t.updated || full(t)?.status !== t.status)
-        .map((t) => api('tasks/' + t.id)),
+        .map((t) => taskDetails(t, fresh.token)),
     );
     if (closed || start !== mutation) return;
     const ids = new Set(fresh.tasks.map((t) => t.id));
@@ -969,13 +1045,46 @@ function workers(manager, chosen, roles) {
     )
     .join('');
 }
+function loopOptions() {
+  const criterion = criteriaDrafts.get(draftKey()) || '';
+  return `<section class="loopconfig">
+    <label class="between" for="loopEnabled">
+      <b class="row">${ic('refresh-cw')}启用 Loop</b>
+      <input type="checkbox" role="switch" id="loopEnabled" ${team.loop ? 'checked' : ''} aria-controls="loopOptions">
+    </label>
+    <p>统筹验收每轮成果，决定继续分派、完成任务或报告阻碍。</p>
+    <div id="loopOptions" ${team.loop ? '' : 'hidden'}>
+      <div class="loopcost">不限轮次，每轮都会消耗模型额度。可随时停止任务。</div>
+      ${dm() ? '' : `<label class="formlabel" for="criteria">本次验收标准 <small>选填 · 仅用于下一条团队任务</small></label>
+      <textarea class="field" id="criteria" maxlength="1000" rows="2" placeholder="例如，全部测试通过，并附上测试结果。留空则按任务目标验收。">${esc(criterion)}</textarea>`}
+    </div>
+  </section>
+  <label class="checkbox"><input type="checkbox" id="review" ${team.review ? 'checked' : ''}> 每轮分派前由我确认和修改分工</label>`;
+}
+function bindLoopOptions() {
+  $('#loopEnabled').onchange = (event) => {
+    $('#loopOptions').hidden = !event.target.checked;
+  };
+}
+function saveTeamOptions(roster) {
+  const loop = $('#loopEnabled').checked;
+  const criterion = loop && $('#criteria')?.value.trim();
+  if (criterion) criteriaDrafts.set(draftKey(), criterion);
+  else criteriaDrafts.delete(draftKey());
+  const settings = { ...roster, loop, review: $('#review').checked };
+  save('team', settings);
+  team = settings;
+  close();
+  render();
+  notify('已保存，适用于接下来的团队任务');
+}
 function teamDialog() {
   modal(
     '团队分工',
     `<label class="formlabel" for="manager">统筹</label><select class="field" id="manager">${keys.map((k) => `<option ${k === team.manager ? 'selected' : ''} value="${k}">${names[k]}</option>`).join('')}</select>
- <p>统筹拆分目标，向成员同时分派任务，收到各自的报告后汇总。</p><div id="workerList"></div>
- <label class="checkbox"><input type="checkbox" id="review" ${team.review ? 'checked' : ''}> 分派前由我确认和修改分工</label>
- <p>全员默认可编辑当前目录。统筹会分配不同文件，必要时将写入工作交给同一人。可在输入框切换本次任务为「仅分析」。</p>`,
+ <div id="workerList"></div>
+ <p>成员默认可编辑当前目录，统筹会分配不同的文件。可在输入框切换为「仅分析」。</p>
+ ${loopOptions()}`,
     'saveTeam',
     '保存分工',
   );
@@ -984,6 +1093,7 @@ function teamDialog() {
       $$('.member').map((el) => [el.dataset.agent, el.querySelector('input[type=text]').value]),
     );
   workers(team.manager, team.workers, team.roles);
+  bindLoopOptions();
 
   $('#manager').onchange = (e) => {
     const m = e.target.value;
@@ -1094,7 +1204,7 @@ async function send() {
     if (t?.status === 'waiting' || t?.status === 'failed') {
       const detail = await api('tasks/' + t.id);
       if (input.value.trim() !== prompt || latest()?.id !== t.id) return;
-      if (detail.status !== t.status || latest().status !== t.status)
+      if (detail.status !== t.status || latest().status !== t.status || detail.round !== t.round || latest().round !== t.round)
         return notify('任务状态已更新，请查看最新进度。');
       cache.set(t.id, detail);
       input.value = '';
@@ -1121,12 +1231,19 @@ async function send() {
     })),
   };
   if (parent) payload.parent = parent.id;
+  const key = draftKey();
+  if (!a && team.loop) {
+    if (!state.loop_supported) return notify('本地服务不支持 Loop，请更新服务并刷新页面。');
+    payload.loop = true;
+    payload.criteria = criteriaDrafts.get(key) || '';
+  }
   sending = true;
   composer();
   try {
     const t = await api('tasks', payload);
     mutation++;
     cache.set(t.id, t);
+    if (payload.loop && criteriaDrafts.get(key) === payload.criteria) criteriaDrafts.delete(key);
     if (channel === t.channel && input.value.trim() === prompt) {
       input.value = '';
       fit();
@@ -1264,6 +1381,14 @@ async function handle(el) {
     case 'team':
       teamDialog();
       break;
+    case 'loop':
+      modal('Loop · 循环协作', loopOptions(), 'saveLoop', '保存设置');
+      bindLoopOptions();
+      $('#loopEnabled').focus();
+      break;
+    case 'saveLoop':
+      saveTeamOptions(team);
+      break;
     case 'saveTeam': {
       const members = $$('.member')
         .filter((m) => m.querySelector('input').checked)
@@ -1273,18 +1398,8 @@ async function handle(el) {
       const roles = Object.fromEntries(
         $$('.member').map((m) => [m.dataset.agent, m.querySelector('input[type=text]').value.trim()]),
       );
-      team = {
-        manager: $('#manager').value,
-        workers: members,
-        roles,
-        review: $('#review').checked,
-      };
-      save('team', team);
       target = '';
-
-      close();
-      render();
-      notify('已保存，新任务将按此分工执行');
+      saveTeamOptions({ manager: $('#manager').value, workers: members, roles });
       break;
     }
     case 'route':
@@ -1392,6 +1507,7 @@ async function handle(el) {
       modal(
         single ? '单独重试 ' + names[s.agent] : '重试任务',
         `<b>${esc(t.title)}</b><p>${esc(t.cwd)}</p>${single ? `<p>${esc(s.role)}</p>` : ''}<p>${scope}保留已有报告和旧版汇总。</p><p>聊天中的批准无法传给已结束的进程。重试仍使用原权限。${t.mode === 'edit' ? '本任务允许编辑，请先检查已写入的文件。' : ''}</p>
+          ${isLoop(t) ? `<p class="loopcost">将从${roundLabel(t)}恢复 Loop，统筹可继续分派，不限轮次。</p>` : ''}
           <b>本次重试的模型</b>${retryFields(t, index)}`,
         'doRetry',
         '确认重试',
@@ -1422,7 +1538,7 @@ async function handle(el) {
       break;
     case 'review':
       modal(
-        '检查分工',
+        (isLoop(t) ? roundLabel(t) + ' · ' : '') + '检查分工',
         t.steps
           .slice(1, -1)
           .map(
@@ -1432,12 +1548,21 @@ async function handle(el) {
           .join(''),
         'approve',
         '确认分派',
-        extra,
+        extra + (isLoop(t) ? ` data-round="${Number(t.round)}"` : ''),
       );
       break;
-    case 'approve':
-      await post('continue', { roles: $$('.role').map((e) => e.value) });
+    case 'approve': {
+      const data = { roles: $$('.role').map((e) => e.value) };
+      if (el.dataset.round) {
+        data.round = Number(el.dataset.round);
+        if (t?.status !== 'waiting' || data.round !== t.round) {
+          close();
+          return notify('轮次已更新，请重新检查本轮分工。');
+        }
+      }
+      await post('continue', data);
       break;
+    }
     case 'copy':
       await navigator.clipboard.writeText(s.output);
       notify('已复制回复');

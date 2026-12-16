@@ -98,6 +98,16 @@ class HTTPTests(unittest.TestCase):
             self.desk.state.assert_called_with()
         self.request("/api/state?since=42", expected=403, headers={"Origin": "null"})
 
+    def test_loop_archive_cursor_returns_only_newly_finished_rounds(self):
+        self.desk.get.return_value = {"id": TASK, "round": 13, "rounds": [{"round": 12}]}
+        path = f"/api/tasks/{TASK}"
+        result = self.request(path + "?after_round=11")
+        self.assertEqual(result["rounds"], [{"round": 12}])
+        self.desk.get.assert_called_once_with(TASK, after_round=11)
+        for bad in ("-1", "1&after_round=2", "null", "1" * 17):
+            self.request(path + "?after_round=" + bad)
+            self.desk.get.assert_called_with(TASK)
+
     def test_model_changes_require_token_and_use_only_the_post_body(self):
         values = {"agy": "gemini-example", "claude": ""}
         self.desk.set_models.return_value = values

@@ -75,6 +75,14 @@ def run(args):
     agents = [name.strip() for name in args.agents.split(",")]
     if any(name not in AGENTS for name in agents):
         raise RelayError("--agents 请使用 codex、agy、claude，以英文逗号分隔。")
+    flow = "single" if len(agents) == 1 else args.flow
+    if args.loop and flow != "team":
+        raise RelayError("Loop 仅支持由统筹分派的团队任务。")
+    if args.criteria is not None:
+        if not args.loop:
+            raise RelayError("--criteria 需要搭配 --loop 使用。")
+        if len(args.criteria) > 1000:
+            raise RelayError("--criteria 不能超过 1000 字。")
     if len(args.role) > len(agents):
         raise RelayError("--role 的数量不能超过执行步骤数。")
     models = {}
@@ -99,11 +107,12 @@ def run(args):
         if role.strip():
             step["role"] = role
     state = request("/api/state")
+    if args.loop and not state.get("loop_supported"):
+        raise RelayError("本机服务不支持 Loop，请更新并重启服务。任务尚未提交。")
     parent = request(task_path(args.parent)) if args.parent else {}
     cwd = (
         str(Path(args.cwd).expanduser().resolve()) if args.cwd else parent.get("cwd", state["workspace"])
     )
-    flow = "single" if len(agents) == 1 else args.flow
     data = {
         "prompt": prompt,
         "cwd": cwd,
@@ -113,6 +122,10 @@ def run(args):
         "channel": args.channel or parent.get("channel", "团队协作"),
         "review": args.review,
     }
+    if args.loop:
+        data["loop"] = True
+        if args.criteria:
+            data["criteria"] = args.criteria.strip()
     if args.parent:
         data["parent"] = args.parent
     if args.title:
@@ -127,8 +140,11 @@ def safe(value):
 
 def summary(task):
     status = task.get("status", "")
+    label = STATUS.get(status, status)
+    if task.get("loop"):
+        label += f" · 第 {task['round']} 轮"
     title = " ".join(safe(task.get("title", "")).split())
-    return f"{task['id']}  {STATUS.get(status, status)}  {title}"
+    return f"{task['id']}  {label}  {title}"
 
 
 def wait(task, quiet):
@@ -145,8 +161,34 @@ def wait(task, quiet):
             print(safe(progress), file=sys.stderr, flush=True)
         last = progress
         time.sleep(1)
+        if task.get("loop"):
+            # Poll the current round without downloading the full history each second.
+            rows = request("/api/state")["tasks"]
+            row = next((item for item in rows if item["id"] == task["id"]), None)
+            if row and row["status"] in ACTIVE:
+                task = row
+                continue
         task = request(path)
     return task
+
+
+def display_round(record):
+    if "round" in record:
+        print(safe(f"\n第 {record['round']} 轮"))
+    for i, step in enumerate(record.get("steps", []), 1):
+        agent = step.get("agent", "")
+        status = step.get("status", "")
+        print(safe(f"\n{i}. {AGENTS.get(agent, agent)} · {STATUS.get(status, status)}"))
+        if step.get("model"):
+            print("模型", safe(step["model"]))
+        if step.get("role"):
+            print("分工", safe(step["role"]))
+        if step.get("output"):
+            print(safe(step["output"]))
+        if step.get("error"):
+            print("错误", safe(step["error"]))
+    if record.get("error"):
+        print("错误", safe(record["error"]))
 
 
 def display(result, as_json):
@@ -162,20 +204,11 @@ def display(result, as_json):
             print("工作目录", safe(result["cwd"]))
         if result.get("prompt"):
             print("任务描述", safe(result["prompt"]))
-        for i, step in enumerate(result.get("steps", []), 1):
-            agent = step.get("agent", "")
-            status = step.get("status", "")
-            print(safe(f"\n{i}. {AGENTS.get(agent, agent)} · {STATUS.get(status, status)}"))
-            if step.get("model"):
-                print("模型", safe(step["model"]))
-            if step.get("role"):
-                print("分工", safe(step["role"]))
-            if step.get("output"):
-                print(safe(step["output"]))
-            if step.get("error"):
-                print("错误", safe(step["error"]))
-        if result.get("error"):
-            print("错误", safe(result["error"]))
+        if result.get("criteria"):
+            print("验收标准", safe(result["criteria"]))
+        for record in result.get("rounds", []):
+            display_round(record)
+        display_round(result)
 
 
 class Parser(argparse.ArgumentParser):
@@ -202,6 +235,7 @@ def parse_args():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""示例
   relay run '修复测试失败并验证结果' --review
+  relay run '修复测试失败' --loop --criteria '原有测试全部通过' --wait
   relay run '检查项目并列出改进建议' --plan --title '项目检查' --wait
   relay run '复核方案' --plan --parent TASK_ID --agents claude,agy,codex
   relay run '检查文档' --plan --model claude=sonnet
@@ -235,7 +269,14 @@ def parse_args():
     )
     submit.add_argument("--channel", metavar="NAME", help="将本次任务投递到指定频道")
     submit.add_argument(
-        "--review", action="store_true", help="团队分工后或接力各步之间，等待你在面板确认"
+        "--review", action="store_true", help="每轮团队分工后或接力各步之间，等待你在面板确认"
+    )
+    submit.add_argument(
+        "--loop", action="store_true",
+        help="由统筹按结果反复分派团队任务，不限轮数。每轮都会消耗模型额度",
+    )
+    submit.add_argument(
+        "--criteria", metavar="TEXT", help="本次 Loop 的验收标准，最多 1000 字"
     )
     submit.add_argument("--parent", metavar="TASKID", help="关联父任务 ID")
     submit.add_argument("--title", metavar="TEXT", help="设置任务标题")

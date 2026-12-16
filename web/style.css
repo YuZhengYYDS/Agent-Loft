@@ -677,11 +677,6 @@ footer .icon svg {
 #send:hover {
   background: #5745c6;
 }
-#hint:not(:empty) {
-  margin: 11px 3px 0;
-  color: #7163c2;
-  font-size: 12px;
-}
 #quick:not(:empty) {
   font-size: 13px;
   color: #626079;
@@ -1577,13 +1572,140 @@ dialog #toast {
   background: #f2f5ff;
   color: #4d5c9d;
 }
-#hint:not(:empty) {
+#composerInfo {
   margin: 9px 3px 0;
   color: #83829a;
+  font-size: 12px;
 }
-#hint:not(:empty) + #input {
+#composerInfo:not([hidden]) + #input {
   padding-top: 8px;
   min-height: 64px;
+}
+#loop {
+  flex: none;
+  gap: 5px;
+  color: #65647d;
+  background: #f5f5fa;
+  padding: 3px 8px;
+  font-weight: 550;
+  border-radius: 7px;
+}
+#loop svg,
+.loop-history svg,
+.loop-round svg {
+  width: 14px;
+  height: 14px;
+}
+#loop:hover,
+#loop.configured {
+  background: var(--soft);
+  color: var(--purple);
+}
+.loopconfig {
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fafafd;
+}
+.loopconfig .between {
+  cursor: pointer;
+}
+.loopconfig svg {
+  color: var(--purple);
+}
+.loopconfig p {
+  margin: 7px 0 0;
+}
+.loopconfig small {
+  font-weight: 400;
+}
+#loopEnabled {
+  cursor: pointer;
+  appearance: none;
+  width: 36px;
+  height: 21px;
+  border-radius: 20px;
+  background: #b8b8c9;
+  padding: 3px;
+}
+#loopEnabled::before {
+  content: '';
+  display: block;
+  height: 15px;
+  width: 15px;
+  background: #fff;
+  box-shadow: 0 1px 3px #25243825;
+  border-radius: 50%;
+}
+#loopEnabled:checked {
+  background: var(--purple);
+}
+#loopEnabled:checked::before {
+  transform: translateX(15px);
+}
+.loopcost {
+  color: #945019;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.stoploop {
+  margin-top: 12px;
+}
+.criteria {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #64637e;
+}
+.loop-history,
+.past-rounds {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 5px 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #686780;
+  overflow-wrap: anywhere;
+}
+.past-rounds summary,
+.loop-history summary {
+  cursor: pointer;
+}
+.loop-history summary,
+.loop-round {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.loop-history summary::-webkit-details-marker {
+  display: none;
+}
+.loop-history[open] summary svg {
+  transform: rotate(90deg);
+}
+.loop-history summary b {
+  white-space: nowrap;
+}
+.loop-history .msg {
+  margin-top: 12px;
+}
+.loop-round {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--purple);
+  font-weight: 600;
+}
+.loop-round::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 525px) {
+  #composerInfo {
+    font-size: 11px;
+  }
+  #quick .row {
+    flex-wrap: wrap;
+  }
 }
 
 /* Shared model controls for chat, the office and individual attempts. */

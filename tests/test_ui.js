@@ -225,9 +225,9 @@ test('settings show the service version when supplied and escape it', () => {
   vm.runInContext('state.agents = { codex: {}, agy: {}, claude: {} }', ui);
   ui.settings();
   assert.doesNotMatch(ui.document.querySelector('#dialog').innerHTML, /Agent Loft v/);
-  vm.runInContext("state.version = '1.4.0<demo>'; state.build = 7", ui);
+  vm.runInContext("state.version = '1.5.0<demo>'; state.build = 9", ui);
   ui.settings();
-  assert.match(ui.document.querySelector('#dialog').innerHTML, /Agent Loft v1\.4\.0&lt;demo&gt; · 构建 7/);
+  assert.match(ui.document.querySelector('#dialog').innerHTML, /Agent Loft v1\.5\.0&lt;demo&gt; · 构建 9/);
 });
 
 test('model defaults are scoped to each participating agent in team, mention and direct tasks', async () => {
@@ -538,4 +538,159 @@ test('saving model preferences prevents an older in-flight poll from rolling the
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(renders, ['new']);
   assert.equal(vm.runInContext('modelDefault("agy")', ui), 'new');
+});
+
+test('Loop remembers the team switch, while criteria stay local to one project and one submission', async () => {
+  const ui = page(),
+    saved = {},
+    jobs = [];
+  ui.localStorage = { setItem: (k, v) => (saved[k] = JSON.parse(v)) };
+  ui.render = ui.composer = ui.fit = ui.poll = () => {};
+  ui.api = async (url, data) => {
+    assert.equal(url, 'tasks');
+    jobs.push(data);
+    return { id: 'job' + jobs.length, channel: data.channel };
+  };
+  const send = async (text) => {
+    ui.document.querySelector('#input').value = text;
+    await ui.send();
+  };
+  vm.runInContext("state.loop_supported = true; cwd = '/甲'", ui);
+  await send('普通团队任务');
+  assert.equal('loop' in jobs[0], false);
+  await ui.handle({ dataset: { act: 'loop' } });
+  const dialog = ui.document.querySelector('#dialog').innerHTML;
+  assert.match(dialog, /不限轮次/);
+  assert.match(dialog, /模型额度/);
+  assert.doesNotMatch(dialog, /maxRounds/);
+  ui.document.querySelector('#loopEnabled').checked = true;
+  ui.document.querySelector('#review').checked = true;
+  ui.document.querySelector('#criteria').value = '  验收本项目  ';
+  await ui.handle({ dataset: { act: 'saveLoop' } });
+  assert.equal(saved['loft.team'].loop, true);
+  assert.equal(saved['loft.team'].review, true);
+  assert.doesNotMatch(JSON.stringify(saved), /验收本项目/);
+  await send('@codex 私下核对');
+  vm.runInContext("channel = '@agy'", ui);
+  await send('单独执行');
+  for (const job of jobs.slice(1)) {
+    assert.equal(job.flow, 'single');
+    assert.equal('loop' in job, false);
+    assert.equal('criteria' in job, false);
+  }
+  vm.runInContext("channel = '团队协作'; cwd = '/乙'", ui);
+  await send('其他项目');
+  assert.equal(jobs[3].criteria, '');
+  vm.runInContext("cwd = '/甲'; delete state.loop_supported", ui);
+  await send('旧服务');
+  assert.equal(jobs.length, 4);
+  assert.match(ui.document.querySelector('#toast').textContent, /不支持 Loop/);
+  vm.runInContext('state.loop_supported = true', ui);
+  await send('持续工作');
+  assert.equal(jobs[4].loop, true);
+  assert.equal(jobs[4].review, true);
+  assert.equal(jobs[4].criteria, '验收本项目');
+  assert.equal('max_rounds' in jobs[4], false);
+  await send('另一个任务');
+  assert.equal(jobs[5].criteria, '');
+  assert.equal(jobs[5].loop, true);
+});
+
+test('Loop archives remain exportable on a new round, including unreadable rounds and past reports', () => {
+  const ui = page(),
+    t = team(),
+    prior = team();
+  Object.assign(prior.steps[2], {
+    model: 'prior-model',
+    session: 'private-session',
+    events: [{ time: 1, text: 'private-event' }],
+    previous: [{ status: 'succeeded', output: '上一轮原始版本' }],
+  });
+  prior.steps.at(-1).output = '继续工作 <不解析>';
+  Object.assign(t, {
+    loop: true,
+    round: 3,
+    criteria: '<全部验收>',
+    rounds: [
+      { round: 1, steps: prior.steps },
+      { round: 2, steps: [], error: '无法读取本轮历史记录' },
+    ],
+    status: 'running',
+  });
+  for (const s of t.steps)
+    Object.assign(s, { status: 'queued', started: null, finished: null, error: '', output: '' });
+  ui.marked.parse = () => assert.fail('collapsed reports should not be parsed');
+  const html = ui.thread(t);
+  assert.match(html, /Loop · 第 3 轮/);
+  assert.match(html, /&lt;全部验收&gt;/);
+  assert.match(html, /继续工作 &lt;不解析&gt;/);
+  assert.match(html, /无法读取本轮历史记录/);
+  assert.match(html, /导出已有报告/);
+  assert.match(html, /停止任务/);
+  const text = ui.exportText(t);
+  assert.match(text, /验收标准[\s\S]*第 1 轮[\s\S]*上一轮原始版本[\s\S]*prior-model/);
+  assert.match(text, /第 2 轮[\s\S]*无法读取本轮历史记录[\s\S]*第 3 轮/);
+  assert.doesNotMatch(text, /private-/);
+  t.status = 'blocked';
+  assert.match(ui.statusFor(t), /第 3 轮 · 任务受阻/);
+  assert.doesNotMatch(ui.thread(t), /data-act="stop"|重试未完成部分/);
+});
+
+test('Loop confirmation uses the displayed round and rejects a stale dialog after another client advances', async () => {
+  const ui = page();
+  const t = (ui.task = { ...team(), status: 'waiting', loop: true, round: 4, rounds: [] });
+  const calls = [];
+  vm.runInContext('cache.set(task.id, task)', ui);
+  ui.poll = () => {};
+  ui.api = async (path, data) => {
+    calls.push({ path, data });
+    return ui.task;
+  };
+  ui.document.querySelectorAll = (s) => (s === '.role' ? [{ value: 'A' }, { value: 'B' }] : []);
+  await ui.handle({ dataset: { act: 'review', id: t.id } });
+  assert.match(ui.document.querySelector('#dialog').innerHTML, /data-round="4"/);
+  const approve = { dataset: { act: 'approve', id: t.id, round: '4' } };
+  await ui.handle(approve);
+  assert.equal(calls[0].path, 'tasks/' + t.id + '/continue');
+  assert.equal(calls[0].data.round, 4);
+  assert.equal(calls[0].data.roles.join(','), 'A,B');
+  t.round = 5;
+  await ui.handle(approve);
+  assert.equal(calls.length, 1);
+  assert.match(ui.document.querySelector('#toast').textContent, /轮次已更新/);
+});
+
+test('long-running Loop details request only new history and reload it on service restart', async () => {
+  const ui = page(),
+    t = (ui.task = { ...team(), loop: true, round: 2, rounds: [{ round: 1 }] });
+  vm.runInContext("state.token = 'a'; cache.set(task.id, task)", ui);
+  const paths = [];
+  ui.api = async (path) => {
+    paths.push(path);
+    return { ...t, round: 3, rounds: path.endsWith('?after_round=1') ? [{ round: 2 }] : [{ round: 1 }, { round: 2 }] };
+  };
+  const fresh = await ui.taskDetails(t, 'a');
+  assert.equal(paths[0], 'tasks/' + t.id + '?after_round=1');
+  assert.equal(fresh.rounds.map((r) => r.round).join(','), '1,2');
+  assert.equal(t.rounds.length, 1);
+  await ui.taskDetails(t, 'b');
+  assert.equal(paths[1], 'tasks/' + t.id);
+});
+
+test('a blocked Loop keeps the next message in context only for its own channel and project', () => {
+  const ui = page();
+  ui.task = { ...team(), loop: true, status: 'blocked', round: 8 };
+  vm.runInContext(
+    `cwd = task.cwd;
+    state.tasks = [
+      { ...task, id: 'other-channel', channel: '其他' },
+      { ...task, id: 'other-project', cwd: '/另一个项目' },
+      task,
+      { ...task, id: 'older', status: 'succeeded' },
+    ];`,
+    ui,
+  );
+  assert.equal(ui.nextParent().id, ui.task.id);
+  vm.runInContext('follow = false', ui);
+  assert.equal(ui.nextParent(), null);
 });
