@@ -32,7 +32,7 @@ def windows(local):
     target = DIST / f"{PREFIX}-Windows-x64.zip"
     files = [
         "Start.cmd", "launch.py", "desk.py", "server.py", "runner.py", "relay",
-        "README.md", "preview/office.png", "LICENSE",
+        "README.md", "README.en.md", "preview/office.png", "preview/office-en.png", "LICENSE",
     ]
     for pattern in ("web/*.js", "web/*.html", "web/*.css", "web/img/*.svg", "licenses/*"):
         files.extend(sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob(pattern) if not p.name.startswith(".")))

@@ -1,0 +1,120 @@
+<div align="center">
+
+<img src="web/img/loft.svg" width="60" alt="">
+
+# Agent Loft
+
+[简体中文](README.md)　·　**English (EN)**
+
+**A pixel office for Codex, Antigravity, and Claude Code**
+
+Give your team a goal in chat and watch each agent work at its desk. By default, Codex splits up the work, Antigravity and Claude Code tackle their assignments in parallel, and Codex brings their findings together.
+
+[Download v1.1.0](#downloads) · [Your first task](#your-first-task) · [Run from source](#run-from-source) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
+
+</div>
+
+![Three agents at their desks in the pixel office. Antigravity is researching, Codex is planning, and Claude Code is coding.](preview/office-en.png)
+
+## Downloads
+
+[**Release v1.1.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.1.0) · December 16, 2026 · [SHA-256 checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/SHA256SUMS.txt)
+
+| System | Processor | Download | Launch |
+| --- | --- | --- | --- |
+| Windows 10 / 11 | Intel or AMD · x64 | [Windows portable ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-Windows-x64.zip) | Extract the entire ZIP and double-click `Start.cmd` to open your browser |
+| macOS 13+ | Apple silicon · M series | [Mac ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-macOS-arm64.zip) | Extract and open `Agent Loft.app` in its own window |
+| macOS 13+ | Intel · x86_64 | [Mac ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-macOS-x86_64.zip) | Extract and open `Agent Loft.app` in its own window |
+| Source | Cross-platform | [v1.1.0 source ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.1.0.zip) | [Start the local service with Python](#run-from-source) |
+
+**Windows** includes a portable Python runtime. Keep the extracted files together. For quick access, create a desktop shortcut to `Start.cmd`.
+
+**Mac** users can check the processor under Apple menu → About This Mac. The desktop app needs Python 3.9+ at `/usr/bin/python3`, available with Xcode Command Line Tools. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks it, [run from source](#run-from-source) or [build it locally](#development-and-packaging).
+
+Install and sign in to each agent CLI you want to use. The downloads include Agent Loft only. Each CLI uses your own account and quota.
+
+## Your first task
+
+The v1.1.0 interface is in Simplified Chinese. The English preview above uses translated labels. The steps below include the exact text to look for in the app.
+
+1. **Connect your agents.** Check that each CLI responds in a terminal. Open **我** (Me) in the lower left and select **重新检测** (Check again). If you have one agent installed, start with **私聊** (Direct messages).
+2. **Choose a project.** Click the folder in the upper right and select a working directory. On first launch, Agent Loft creates an empty `AgentLoft-Workspace` folder in your home directory.
+3. **Review the plan.** Open **分工设置** (Team settings), choose the lead and team members, and check **分派前由我确认和修改分工** (Review assignments before sending). For your first task, select **仅分析** (Analysis only) in the message composer.
+4. **Send a goal.** Paste the example below into **团队协作** (Team) and press ⌘ Enter on Mac or Ctrl Enter on Windows. When the plan appears, select **检查并分派** (Review assignments), edit it if needed, then click **确认分派** (Confirm).
+
+> Review this project from a new contributor’s perspective. Antigravity, compare the README with the project files and flag missing setup steps. Claude Code, check the startup scripts and tests. Codex, rank the three most important issues and include file paths and steps to verify each one. Write the final report in English.
+
+| Agent | Local command | Default role |
+| --- | --- | --- |
+| [Codex CLI](https://developers.openai.com/codex/cli/) | `codex` | Assigns work, checks the reports, and writes the summary |
+| [Antigravity CLI](https://antigravity.google/docs/cli/headless/) | `agy` | Works on its assignment and reports progress and results |
+| [Claude Code](https://code.claude.com/docs/en/cli-reference) | `claude` | Works alongside Antigravity and submits its own report |
+
+### Two views of the same task
+
+- **Team chat (团队聊天)** supports channels, direct messages, and `@` mentions for individual assignments. Ask a follow-up on a reply, search with ⌘ K or Ctrl K, or export a conversation as Markdown.
+- **Pixel office (像素办公室)** updates as work progresses. Click a desk to see the assignment or message the agent. Click an activity entry to return to the conversation.
+- **Recovery** preserves completed reports. If a tool denies a request, Agent Loft may retry an eligible step once in a text-only session. Check which file changes actually went through.
+- **Editor integration** sends drafts to the Claude Code extension in VS Code or to Antigravity. Review and send the draft there. The office tracks tasks started in Agent Loft. Existing editor conversations stay separate.
+
+> [!IMPORTANT]
+> **All participating agents can edit the selected project by default.** Save your work before dispatching a task. Give agents separate files to edit. Stopping a task does not undo changes. Choose **仅分析** before sending for an analysis-only task. The operating system and each CLI can still deny individual operations.
+
+## Run from source
+
+The backend uses only the Python standard library. Use Python 3.9+ on macOS or Python 3.10+ on Windows.
+
+```sh
+git clone https://github.com/YuZhengYYDS/Agent-Loft.git
+cd Agent-Loft
+python3 -B launch.py
+```
+
+On Windows, double-click `Start.cmd` in the repository or run `py -3 -B launch.py`. The launcher opens the [local dashboard](http://127.0.0.1:47831/) by default. Add `--no-open` to start the service without opening a browser.
+
+### Assign tasks from a terminal
+
+```sh
+python3 relay list
+python3 relay run "Check the documentation against the code" --cwd . --plan --review
+python3 relay run "List the test entry points" --agents claude --cwd . --plan --wait
+python3 relay show TASK_ID
+```
+
+The first agent in `--agents codex,agy,claude` leads the team. With `--review`, the team waits for you to approve assignments in the dashboard. In the Windows portable folder, use `.\runtime\python.exe` in place of `python3`.
+
+### Local settings
+
+Set these environment variables before launch. To apply changes, wait for tasks to finish, select **停止本机服务** (Stop local service) under **连接与设置** (Connection and settings), and restart Agent Loft.
+
+| Variable | Purpose |
+| --- | --- |
+| `RELAY_WORKSPACE` | Use an existing folder as the default working directory |
+| `RELAY_PORT` | Change the local port from `47831` |
+| `RELAY_DATA` | Choose where to store task records |
+| `RELAY_CODEX_BIN`, `RELAY_AGY_BIN`, `RELAY_CLAUDE_BIN` | Set absolute paths to the CLI executables. Windows requires native `.exe` files and cannot use `.cmd` or `.bat` wrappers |
+
+### Data and permissions
+
+The service listens only on `127.0.0.1`. Tasks keep running when you close the window. Other processes on the same computer can access the local API, so use Agent Loft on a trusted, single-user machine.
+
+Agent Loft stores tasks, project paths, reports, and session IDs in plain text. The default folder is `~/Library/Application Support/RelayDesk/` on Mac and `%LOCALAPPDATA%\AgentLoft` on Windows. The current browser or app window stores channel and team preferences. On Windows, an unexpected exit can leave Antigravity diagnostic logs in the temporary directory.
+
+Participating CLIs can send prompts and relevant project content to their model providers. Check for sensitive data before sharing a project. Deleting a task leaves CLI histories and project changes intact.
+
+## Development and packaging
+
+```sh
+python3 -B -m unittest discover -s tests
+python3 tools/render-office.py
+python3 tools/render-office.py --lang en
+python3 tools/package.py windows
+```
+
+Tests use simulated agents and require no model accounts. The office preview renderer needs Chrome or Chromium. Set `CHROME` to the browser executable if needed. The default preview uses Chinese labels. Pass `--lang en` for English. The Windows build downloads the [official CPython 3.14.11 embedded runtime](https://www.python.org/downloads/release/python-31411/) and verifies its SHA-256 checksum.
+
+On a Mac with Xcode Command Line Tools, run `bash native/build.sh` to build a universal app. Run `python3 tools/package.py all` to create all three ZIPs and the checksum file in `dist/`.
+
+## License
+
+Agent Loft is an independent project released under the [MIT License](LICENSE). See [licenses](licenses/) for Lucide, Marked, and DOMPurify notices. The Windows package includes the Python license in `runtime/LICENSE.txt`.

@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Render the public office preview from web/office.js using headless Chromium.
 
-Run with python3 tools/render-office.py. Set CHROME to the browser executable
-if it is not on PATH. Use a system with Chinese fonts for the nameplates.
+Run python3 tools/render-office.py for Chinese or add --lang en for English.
+Set CHROME to the browser executable if it is not on PATH. The Chinese
+nameplates require a system font with Chinese glyphs.
 """
 
+import argparse
 import base64
 import os
 from pathlib import Path
 import re
 import shutil
+from string import Template
 import struct
 import subprocess
 import sys
@@ -17,10 +20,14 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+LABELS = {
+    "zh": dict(lang="zh-CN", codex="统筹中", agy="调研中", claude="编写中"),
+    "en": dict(lang="en", codex="Planning", agy="Researching", claude="Coding"),
+}
 
 # Only the drawing code is loaded. No app state, service, or real agent is used.
-FIXTURE = """<!doctype html>
-<html lang="zh-CN">
+FIXTURE = Template("""<!doctype html>
+<html lang="$lang">
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'">
 <canvas></canvas>
@@ -31,15 +38,15 @@ FIXTURE = """<!doctype html>
   const canvas = document.querySelector('canvas')
   const office = window.mountOffice(canvas, () => {})
   office.update([
-    { agent: 'codex', name: 'Codex', status: 'running', label: '统筹中' },
-    { agent: 'agy', name: 'Antigravity', status: 'running', label: '调研中' },
-    { agent: 'claude', name: 'Claude Code', status: 'running', label: '编写中' }
+    { agent: 'codex', name: 'Codex', status: 'running', label: '$codex' },
+    { agent: 'agy', name: 'Antigravity', status: 'running', label: '$agy' },
+    { agent: 'claude', name: 'Claude Code', status: 'running', label: '$claude' }
   ])
   office.destroy()
   document.body.textContent = canvas.toDataURL('image/png')
 </script>
 </html>
-"""
+""")
 
 
 def browser():
@@ -60,11 +67,11 @@ def browser():
     raise SystemExit("Please set CHROME to a Chrome or Chromium executable.")
 
 
-def render():
+def render(lang="zh"):
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
         page = work / "office.html"
-        page.write_text(FIXTURE, encoding="utf-8")
+        page.write_text(FIXTURE.substitute(LABELS[lang]), encoding="utf-8")
         shutil.copyfile(ROOT / "web" / "office.js", work / "office.js")
         result = subprocess.run(
             [
@@ -85,11 +92,13 @@ def render():
     png = base64.b64decode(match[1], validate=True)
     if png[12:16] != b"IHDR" or struct.unpack(">II", png[16:24]) != (1920, 1080):
         raise SystemExit("Expected a 1920 × 1080 canvas.")
-    target = ROOT / "preview" / "office.png"
+    target = ROOT / "preview" / ("office.png" if lang == "zh" else f"office-{lang}.png")
     target.parent.mkdir(exist_ok=True)
     target.write_bytes(png)
     print(f"Rendered {target.relative_to(ROOT)} ({len(png):,} bytes)")
 
 
 if __name__ == "__main__":
-    render()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lang", choices=LABELS, default="zh", help="Nameplate language (default: zh)")
+    render(parser.parse_args().lang)

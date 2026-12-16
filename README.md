@@ -4,6 +4,8 @@
 
 # Agent Loft
 
+**简体中文**　·　[English (EN)](README.en.md)
+
 **一间给 Codex、Antigravity 和 Claude Code 的像素办公室**
 
 在团队聊天里交代目标，在办公室看分工和进度。默认由 Codex 拆解任务，两位成员并行执行，再由 Codex 汇总结果。
@@ -36,7 +38,7 @@
 1. **连接成员。** 先在终端里确认需要的工具可以正常对话。打开 Agent Loft，点击左下角「我」重新检测。只装了一位成员时，可以先用私聊。
 2. **选项目。** 点击右上角的文件夹，选择本次任务的工作目录。初次启动会在个人主目录下创建空的 `AgentLoft-Workspace`。
 3. **检查分工。** 进入「分工设置」，选择统筹和执行成员，勾选「分派前由我确认和修改分工」。第一次试用建议切换到「仅分析」。
-4. **发出目标。** 在「团队协作」粘贴下面这条消息，按 Mac 的 ⌘ Enter 或 Windows 的 Ctrl Enter。看过分工后点「检查并分派」。
+4. **发出目标。** 在「团队协作」粘贴下面这条消息，按 Mac 的 ⌘ Enter 或 Windows 的 Ctrl Enter。点「检查并分派」查看或调整分工，然后点「确认分派」。
 
 > 检查这个项目的首次使用体验。请 Antigravity 对照目录和 README 找出漏写的步骤，请 Claude Code 检查启动脚本和测试。最后由 Codex 按影响程度列出前三个问题，附文件位置和验证方法。
 
@@ -103,10 +105,11 @@ python3 relay show TASK_ID
 ```sh
 python3 -B -m unittest discover -s tests
 python3 tools/render-office.py
+python3 tools/render-office.py --lang en
 python3 tools/package.py windows
 ```
 
-测试使用模拟成员，无需模型账号。重新导出办公室图片需要 Chrome 或 Chromium，可用 `CHROME` 指定程序路径。打包 Windows 时会下载并核对 [CPython 3.14.11 官方嵌入包](https://www.python.org/downloads/release/python-31411/) 的 SHA-256。
+测试使用模拟成员，无需模型账号。导出办公室图片需要 Chrome 或 Chromium，可用 `CHROME` 指定程序路径。默认导出中文名牌，添加 `--lang en` 可生成英文预览。打包 Windows 时会下载并核对 [CPython 3.14.11 官方嵌入包](https://www.python.org/downloads/release/python-31411/) 的 SHA-256。
 
 Mac 上安装 Xcode 命令行工具后，运行 `bash native/build.sh` 可构建通用应用。运行 `python3 tools/package.py all` 可在 `dist/` 生成三份压缩包和校验文件。
 
