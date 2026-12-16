@@ -10,7 +10,7 @@
 
 在团队聊天里交代目标，在办公室看分工和进度。默认由 Codex 拆解任务，两位成员并行执行，再由 Codex 汇总结果。
 
-[下载 v1.3.0](#下载) · [选择模型](#按成员选择模型) · [第一次派活](#第一次派活) · [从源码运行](#从源码运行) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
+[下载 v1.4.0](#下载) · [本次更新](#进度与停止任务) · [选择模型](#按成员选择模型) · [第一次派活](#第一次派活) · [从源码运行](#从源码运行) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
 
 </div>
 
@@ -18,14 +18,14 @@
 
 ## 下载
 
-[**Release v1.3.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.3.0) · 2026 年 12 月 16 日 · [SHA-256 校验值](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/SHA256SUMS.txt)
+[**Release v1.4.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.4.0) · 2026 年 12 月 16 日 · [SHA-256 校验值](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.4.0/SHA256SUMS.txt)
 
 | 系统 | 处理器 | 下载 | 启动方式 |
 | --- | --- | --- | --- |
-| Windows 10 / 11 | Intel 或 AMD · x64 | [Windows 便携版 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/Agent-Loft-1.3.0-Windows-x64.zip) | 完整解压，双击 `Start.cmd`，在默认浏览器打开 |
-| macOS 13+ | Apple 芯片 · M 系列 | [Mac 版 ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/Agent-Loft-1.3.0-macOS-arm64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
-| macOS 13+ | Intel · x86_64 | [Mac 版 ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/Agent-Loft-1.3.0-macOS-x86_64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
-| 源码 | 跨平台 | [v1.3.0 源码 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.3.0.zip) | [用 Python 启动本机服务](#从源码运行) |
+| Windows 10 / 11 | Intel 或 AMD · x64 | [Windows 便携版 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.4.0/Agent-Loft-1.4.0-Windows-x64.zip) | 完整解压，双击 `Start.cmd`，在默认浏览器打开 |
+| macOS 13+ | Apple 芯片 · M 系列 | [Mac 版 ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.4.0/Agent-Loft-1.4.0-macOS-arm64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
+| macOS 13+ | Intel · x86_64 | [Mac 版 ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.4.0/Agent-Loft-1.4.0-macOS-x86_64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
+| 源码 | 跨平台 | [v1.4.0 源码 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.4.0.zip) | [用 Python 启动本机服务](#从源码运行) |
 
 **Windows** 便携版内置 Python，无需额外安装 Python。请保留整个解压目录，在桌面创建 `Start.cmd` 的快捷方式即可。
 
@@ -33,11 +33,20 @@
 
 两个平台都需要自行安装并登录想使用的 Agent。下载包不包含这些工具、账号或模型额度。
 
-**从旧版升级**　先等任务结束，在「连接与设置」中停止本机服务并退出旧版。将新版解压到独立目录后启动，在「连接与设置」确认服务显示 `Agent Loft v1.3.0`。使用相同数据目录即可保留任务历史。
+**从旧版升级**　等任务结束后，在「连接与设置」中点「停止本机服务」，再退出旧版。将新版解压到独立目录并启动，确认设置显示 `Agent Loft v1.4.0 · 构建 7`。沿用原数据目录即可保留任务历史和模型偏好。
+
+## 进度与停止任务
+
+v1.4.0 优化了本地面板处理进度和停止请求的方式。模型回复所需时间仍取决于任务、网络和模型服务。
+
+- **查看进度**　面板将约 120 毫秒内连续收到的进展合并刷新。翻看之前的报告时，新进展会追加到对应步骤，避免把你拉回聊天底部。切回窗口时会同步最新记录。
+- **判断等待时间**　运行中的步骤连续 20 秒没有新进展时，聊天中会显示「距上次进展」和等待时长。任务仍在运行。
+- **停止任务**　排队中的任务会立即取消。运行中的任务收到停止请求后会显示「正在停止」，忽略随后到达的回复，并阻止后续自动重试和汇总。已交付的报告会保留，已写入的文件不会自动回滚。
+- **保存记录**　本机服务约每半秒集中保存一次普通进度，减少重复写入。任务状态、告警、会话 ID 和交付结果会立即保存。若服务意外退出，最近一批普通进度可能丢失。
 
 ## 按成员选择模型
 
-**v1.3.0 新增**　你可以为 Codex、Antigravity 和 Claude Code 分别指定模型。也可以只改一位成员，其他成员继续使用各自工具的默认模型。
+你可以为 Codex、Antigravity 和 Claude Code 分别指定模型。也可以只改一位成员，其他成员继续使用各自工具的默认模型。
 
 1. 在团队聊天或像素办公室的输入框旁点 **模型**，也可以点击工位，再点 **选择模型**。
 2. 从各成员的下拉列表中选择模型。点 **刷新列表** 可重新查询已登录的命令行工具。如果列表里没有需要的模型，选 **手动输入模型 ID**。实际可用范围取决于账号权限和工具版本。

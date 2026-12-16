@@ -712,6 +712,8 @@ def run(
                 if WINDOWS
                 else {"start_new_session": True, "pass_fds": fds}
             )
+            if stop.is_set():
+                raise RuntimeError("任务已停止。")
             proc = subprocess.Popen(
                 args,
                 cwd=cwd,

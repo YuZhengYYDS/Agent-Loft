@@ -16,8 +16,8 @@ from urllib.parse import quote
 from desk import Desk
 
 
-VERSION = "1.3.0"
-BUILD = 6
+VERSION = "1.4.0"
+BUILD = 7
 HOST = "127.0.0.1"
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {
@@ -272,7 +272,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/health":
             return {"name": "RelayDesk"}, None
         if path == "/api/state":
-            return dict(self.server.desk.state(), version=VERSION, build=BUILD, token=self.server.token), None
+            cursor = re.fullmatch(r"/api/state\?since=([0-9]{1,16})", self.path)
+            state = self.server.desk.state(int(cursor[1])) if cursor else self.server.desk.state()
+            if "progress" in state:
+                return dict(state, token=self.server.token), None
+            return dict(state, version=VERSION, build=BUILD, token=self.server.token), None
         task = re.fullmatch(r"/api/tasks/([a-f0-9]{12})", path)
         if task:
             return self.server.desk.get(task[1]), None

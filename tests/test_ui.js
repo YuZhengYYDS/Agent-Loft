@@ -225,9 +225,9 @@ test('settings show the service version when supplied and escape it', () => {
   vm.runInContext('state.agents = { codex: {}, agy: {}, claude: {} }', ui);
   ui.settings();
   assert.doesNotMatch(ui.document.querySelector('#dialog').innerHTML, /Agent Loft v/);
-  vm.runInContext("state.version = '1.3.0<demo>'; state.build = 6", ui);
+  vm.runInContext("state.version = '1.4.0<demo>'; state.build = 7", ui);
   ui.settings();
-  assert.match(ui.document.querySelector('#dialog').innerHTML, /Agent Loft v1\.3\.0&lt;demo&gt; · 构建 6/);
+  assert.match(ui.document.querySelector('#dialog').innerHTML, /Agent Loft v1\.4\.0&lt;demo&gt; · 构建 7/);
 });
 
 test('model defaults are scoped to each participating agent in team, mention and direct tasks', async () => {
@@ -289,4 +289,253 @@ test('only changed models are submitted, including an explicit reset to CLI defa
   assert.deepEqual({ ...ui.chosenModels() }, { agy: '', claude: 'sonnet' });
   rows.push(row('claude', '', '!custom', '  '));
   assert.throws(() => ui.chosenModels(), /请输入 Claude Code/);
+});
+
+test('progress appends only missing events without touching completed Markdown or scroll position', () => {
+  const ui = page();
+  const task = team();
+  task.status = 'running';
+  task.updated = 10;
+  const step = task.steps[1];
+  Object.assign(step, {
+    status: 'running',
+    error: '',
+    finished: null,
+    events: Array.from({ length: 80 }, (_, i) => ({ time: i, text: '进展' + i })),
+  });
+  ui.task = task;
+  vm.runInContext(
+    `
+    state = { tasks: [{ id: task.id, updated: 9 }], token: 'test', revision: 7 };
+    cache.set(task.id, task);
+    view = 'chat';
+  `,
+    ui,
+  );
+  ui.marked.parse = () => assert.fail('unchanged reports must not be parsed');
+  const chat = ui.document.querySelector('#chat');
+  Object.assign(chat, { scrollTop: 20, scrollHeight: 1000, clientHeight: 300 });
+  const root = ui.document.querySelector('#t' + task.id);
+  const last = { dataset: {} },
+    busy = { querySelector: () => last };
+  const details = {
+    childElementCount: 81,
+    open: false,
+    firstElementChild: {
+      nextElementSibling: {
+        remove() {
+          details.childElementCount--;
+        },
+      },
+    },
+    insertAdjacentHTML(position, html) {
+      this.added = html;
+      this.childElementCount++;
+    },
+  };
+  root.dataset = {};
+  root.querySelector = (selector) => (selector.includes('.busy') ? busy : details);
+  const event = (updated, text) => ({ id: task.id, updated, index: 1, event: { time: 100, text } });
+  const fresh = { revision: 9, token: 'test', progress: [event(10, '已有'), event(11, '<进展>')] };
+  assert.equal(ui.applyProgress({ ...fresh, token: 'old' }), false);
+  assert.equal(ui.applyProgress({ ...fresh, revision: 100 }), false);
+  assert.equal(ui.applyProgress(fresh), true);
+  assert.equal(step.events.length, 80);
+  assert.equal(step.events[0].text, '进展1');
+  assert.equal(step.events.at(-1).text, '<进展>');
+  assert.match(details.added, /&lt;进展&gt;/);
+  assert.doesNotMatch(details.added, /已有/);
+  assert.equal(details.childElementCount, 81);
+  assert.equal(details.open, false);
+  assert.equal(chat.scrollTop, 20);
+  assert.equal(task.updated, 11);
+  assert.equal(vm.runInContext('state.tasks[0].updated', ui), 11);
+  assert.equal(ui.applyProgress(fresh), false);
+});
+
+test('a burst schedules one incremental refresh and hidden tabs skip it', () => {
+  const ui = page(),
+    callbacks = [],
+    requests = [];
+  ui.setTimeout = (fn, ms) => callbacks.push({ fn, ms });
+  ui.poll = (...args) => requests.push(args);
+  for (let i = 0; i < 300; i++) ui.scheduleProgress();
+  assert.equal(callbacks.length, 1);
+  assert.ok(callbacks[0].ms <= 200);
+  callbacks.shift().fn();
+  assert.deepEqual(requests, [[false, true]]);
+  ui.document.hidden = true;
+  ui.scheduleProgress();
+  assert.equal(callbacks.length, 0);
+});
+
+test('an old detail response cannot overwrite a stop and queued background refreshes do not force scroll', async () => {
+  const ui = page(),
+    task = team();
+  ui.task = task;
+  vm.runInContext(`running = false; initialized = connected = true; cache.set(task.id, task)`, ui);
+  let release, started;
+  const pending = new Promise((resolve) => {
+    release = resolve;
+  });
+  const entered = new Promise((resolve) => {
+    started = resolve;
+  });
+  const renders = [];
+  ui.render = (force) => renders.push(force);
+  ui.api = async (path) => {
+    if (path === 'state') return { tasks: [{ ...task, updated: 2 }] };
+    started();
+    return pending;
+  };
+  const original = ui.poll();
+  await entered;
+  vm.runInContext('mutation++; task.status = "cancelled"; task.updated = 3', ui);
+  release({ ...task, status: 'running', updated: 2 });
+  await original;
+  assert.deepEqual(renders, []);
+  assert.equal(vm.runInContext('cache.get(task.id).status', ui), 'cancelled');
+  vm.runInContext('running = true', ui);
+  await ui.poll(false, true);
+  await ui.poll(false, true);
+  assert.equal(vm.runInContext('rerun.force', ui), false);
+  await ui.poll(true);
+  assert.equal(vm.runInContext('rerun.force && !rerun.incremental', ui), true);
+});
+
+test('recovery stays inline, final failures notify once, stopping hides repeat actions', () => {
+  const ui = page(),
+    t = team();
+  const alert = (time, code, message, quiet = false) => ({ agent: 'agy', time, code, message, quiet });
+  t.alerts = [alert(1, 'agy_bash_denied', '自动重试', true), alert(2, 'takeover', '接手')];
+  assert.equal(ui.newNotices([t]), '');
+  t.alerts.push(alert(3, 'failed', '失败'), alert(4, 'failed', '失败'));
+  assert.equal(ui.newNotices([t]), 'Antigravity · 失败');
+  ui.task = t;
+  vm.runInContext('state.tasks = [task]', ui);
+  assert.equal(ui.newNotices([t]), '');
+  Object.assign(t, { status: 'running', stopping: true, mode: 'edit' });
+  assert.match(ui.thread(t), /正在停止/);
+  assert.doesNotMatch(ui.thread(t), /data-act="stop"/);
+  Object.assign(t, { status: 'cancelled', stopping: false });
+  assert.match(ui.taskNotice(t), /检查项目改动/);
+  assert.match(ui.idleHint(Date.now() - 21000), /距上次进展/);
+  assert.equal(ui.idleHint(Date.now()), '');
+});
+
+test('progress during a model override preserves the original report and current defaults', async () => {
+  const ui = page(),
+    task = team();
+  ui.task = task;
+  task.status = 'running';
+  task.updated = 40;
+  Object.assign(task.steps[1], {
+    status: 'running',
+    error: '',
+    model: 'worker-new',
+    finished: null,
+    previous: [{ model: 'worker-old', status: 'failed', error: '工具受限' }],
+  });
+  Object.assign(task.steps[3], {
+    status: 'queued',
+    output: '',
+    model: 'lead-new',
+    started: null,
+    finished: null,
+    previous: [{ model: 'lead-old', status: 'succeeded', output: '阶段汇总' }],
+  });
+  vm.runInContext(
+    `
+    running = false;
+    initialized = connected = true;
+    state = {
+      token: 'test', revision: 10, model_defaults:{agy:'saved'},
+      agents:{agy:{models:[{id:'worker-new',label:'New Worker'}]}},
+      tasks:[{...task}],
+    };
+    cache.set(task.id, task);
+  `,
+    ui,
+  );
+  const requests = [];
+  ui.api = async (url) => {
+    requests.push(url);
+    return {
+      revision: 11,
+      token: 'test',
+      progress: [{ id: task.id, index: 1, updated: 41, event: { time: Date.now(), text: '处理中' } }],
+    };
+  };
+  await ui.poll(false, true);
+  assert.deepEqual(requests, ['state?since=10']);
+  assert.equal(ui.task.steps[1].events.at(-1).text, '处理中');
+  assert.match(ui.thread(task), /New Worker/);
+  assert.match(ui.thread(task), /worker-old/);
+  assert.match(ui.exportText(task), /worker-new[\s\S]*lead-old[\s\S]*阶段汇总[\s\S]*lead-new/);
+  assert.equal(vm.runInContext('modelDefault("agy")', ui), 'saved');
+});
+
+test('a restarted service discards the old cursor and refreshes labels without parsing old reports', async () => {
+  const ui = page(),
+    task = team();
+  task.updated = 50;
+  task.steps[2].model = 'claude-test';
+  const tag = { dataset: { agent: 'claude', model: 'claude-test' }, textContent: 'claude-test' };
+  ui.document.querySelectorAll = (selector) => (selector === '#messages .modeltag' ? [tag] : []);
+  ui.task = task;
+  vm.runInContext(
+    `
+    running = false;
+    initialized = connected = true;
+    state = {revision:10, token:'old', agents:{}, tasks:[task]};
+    cache.set(task.id,task);
+  `,
+    ui,
+  );
+  const requests = [];
+  ui.render = () => {};
+  ui.api = async (url) => {
+    requests.push(url);
+    if (url !== 'state') return { revision: 10, token: 'new', progress: [] };
+    return {
+      revision: 10,
+      token: 'new',
+      tasks: [task],
+      model_defaults: { claude: 'claude-test' },
+      agents: { claude: { models: [{ id: 'claude-test', label: 'Claude Test' }] } },
+    };
+  };
+  await ui.poll(false, true);
+  assert.deepEqual(requests, ['state?since=10', 'state']);
+  assert.equal(vm.runInContext('modelDefault("claude")', ui), 'claude-test');
+  assert.equal(tag.textContent, 'Claude Test');
+});
+
+test('saving model preferences prevents an older in-flight poll from rolling them back', async () => {
+  const ui = page(),
+    renders = [];
+  vm.runInContext(
+    `
+    running = false;
+    initialized = connected = true;
+    state = {revision:10, token:'test', tasks:[], agents:{}, model_defaults:{agy:'old'}};
+  `,
+    ui,
+  );
+  let resolveOld;
+  const old = new Promise((resolve) => {
+    resolveOld = resolve;
+  });
+  ui.chosenModels = () => ({ agy: 'new' });
+  ui.composer = () => {};
+  ui.render = () => renders.push(vm.runInContext('modelDefault("agy")', ui));
+  const fresh = { revision: 11, token: 'test', tasks: [], agents: {}, model_defaults: { agy: 'new' } };
+  ui.api = async (url) => (url === 'state?since=10' ? old : fresh);
+  const pending = ui.poll(false, true);
+  await ui.handle({ dataset: { act: 'saveModels' } });
+  resolveOld({ ...fresh, revision: 10, model_defaults: { agy: 'old' } });
+  await pending;
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(renders, ['new']);
+  assert.equal(vm.runInContext('modelDefault("agy")', ui), 'new');
 });

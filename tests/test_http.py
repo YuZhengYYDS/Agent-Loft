@@ -82,6 +82,22 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(state["version"], version)
         self.assertEqual(str(state["build"]), plistlib.loads(info.read_bytes())["CFBundleVersion"])
 
+    def test_progress_cursor_preserves_version_and_models_on_fallback(self):
+        self.desk.state.return_value = {"revision": 42, "progress": []}
+        self.assertEqual(self.request("/api/state?since=42"), {
+            "revision": 42, "progress": [], "token": self.token,
+        })
+        self.desk.state.assert_called_with(42)
+        full = {"revision": 43, "tasks": [], "model_defaults": {"agy": "custom"}}
+        self.desk.state.return_value = full
+        expected = dict(full, token=self.token, version=server.VERSION, build=server.BUILD)
+        self.assertEqual(self.request("/api/state?since=42"), expected)
+        self.desk.state.assert_called_with(42)
+        for value in ("", "-1", "bad", "9" * 17, "42&since=43"):
+            self.assertEqual(self.request("/api/state?since=" + value), expected)
+            self.desk.state.assert_called_with()
+        self.request("/api/state?since=42", expected=403, headers={"Origin": "null"})
+
     def test_model_changes_require_token_and_use_only_the_post_body(self):
         values = {"agy": "gemini-example", "claude": ""}
         self.desk.set_models.return_value = values

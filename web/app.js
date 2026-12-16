@@ -62,9 +62,13 @@ function timer(step) {
   if (step.finished) return elapsed(step.started, step.finished);
   return `<span data-timer="${Number(step.started)}">${elapsed(step.started)}</span>`;
 }
+function idleHint(last) {
+  return Date.now() - last >= 20000 ? ' · 距上次进展 ' + elapsed(last) : '';
+}
 setInterval(() => {
-  if (!document.hidden)
-    $$('[data-timer]').forEach((el) => (el.textContent = elapsed(Number(el.dataset.timer))));
+  if (document.hidden) return;
+  $$('[data-timer]').forEach((el) => (el.textContent = elapsed(Number(el.dataset.timer))));
+  $$('[data-last]').forEach((el) => (el.textContent = idleHint(Number(el.dataset.last))));
 }, 1000);
 function deliveries(t) {
   // A dispatch creates assignments. Count the coordinator's report only once.
@@ -73,6 +77,7 @@ function deliveries(t) {
   return { done, total: reports.length };
 }
 function taskLabel(t) {
+  if (t.stopping) return ['waiting', '正在停止'];
   const { done, total } = deliveries(t);
   const retried = (s) => s.retried || s.previous?.length;
   if (t.status === 'failed') {
@@ -96,6 +101,9 @@ function statusFor(t) {
   return `<span class="tag ${color}">${label}</span>`;
 }
 function taskNotice(t) {
+  if (t.stopping) return '';
+  if (t.status === 'cancelled' && t.mode === 'edit' && t.steps.some((s) => s.started))
+    return '<div class="notice" role="status">已停止。已写入的文件不会自动撤销，请检查项目改动。</div>';
   const missing = t.steps.filter((s) => s.status === 'failed' && s.phase !== 'dispatch');
   const retrying = t.steps.filter((s) => s.status === 'running' && s.text_retry);
   const takeover = t.steps.some(
@@ -112,8 +120,8 @@ function taskNotice(t) {
   return `<div class="notice" role="status">${ic('circle-alert')}<span>${esc(parts.join(''))}</span></div>`;
 }
 const dot = (s) => `<i class="dot ${s}"></i>`,
-  time = (t) =>
-    new Date(t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+  clockFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false }),
+  time = (t) => clockFormat.format(t);
 function date(t) {
   const d = new Date(t);
   return d.toDateString() === new Date().toDateString()
@@ -181,7 +189,8 @@ let state = { tasks: [], agents: {} },
   channels = local('channels', []),
   team = local('team', { manager: 'codex', workers: ['agy', 'claude'], roles: {}, review: false });
 let running = false,
-  rerun = false,
+  rerun = null,
+  mutation = 0,
   closed = false,
   initialized = false,
   connected = false,
@@ -263,6 +272,8 @@ function roster() {
   });
 }
 function nav() {
+  const busyChannels = new Map();
+  for (const t of state.tasks) if (active(t) && !busyChannels.has(t.channel)) busyChannels.set(t.channel, t);
   const list = [
     ...new Set([
       '团队协作',
@@ -271,7 +282,7 @@ function nav() {
     ]),
   ];
   function row(label, c) {
-    const task = state.tasks.find((t) => t.channel === c && active(t));
+    const task = busyChannels.get(c);
     return button(
       'channel',
       label + (task ? dot(taskLabel(task)[0]) : ''),
@@ -309,7 +320,7 @@ function nav() {
   $('#center').classList.toggle('chats', view === 'chat');
   const people = roster(),
     busy = people.filter((p) => p.status === 'running').length;
-  office.update(people);
+  if (view === 'office') office.update(people);
   $('#presence').textContent =
     `${keys.filter((a) => state.agents[a].path).length} 位成员 · ${busy ? busy + ' 人工作中' : '当前空闲'}`;
   $('#clock').textContent = new Date().toLocaleString('zh-CN', {
@@ -352,8 +363,21 @@ function composer() {
   const t = current().find(active);
   let progress = '';
   if (t && view === 'office')
-    progress = `<div class="row">${statusFor(t)}<span class="grow truncate">${esc(t.title)}</span>${button('jump', t.status === 'waiting' ? '确认分工' : '查看进度', 'link', `data-id="${t.id}"`)}${button('stop', '停止', 'link danger', `data-id="${t.id}"`)}</div>`;
+    progress = `<div class="row">${statusFor(t)}<span class="grow truncate">${esc(t.title)}</span>${button('jump', t.status === 'waiting' ? '确认分工' : '查看进度', 'link', `data-id="${t.id}"`)}${t.stopping ? '' : button('stop', '停止', 'link danger', `data-id="${t.id}"`)}</div>`;
   replace($('#quick'), progress);
+}
+function stepLabel(t, s) {
+  if (s.status === 'running') {
+    if (t.stopping) return '正在停止';
+    if (s.text_retry) return '正在纯文本重试';
+    if (s.phase === 'summary' && s.role.includes('接手')) return '统筹补位中';
+    return { dispatch: '正在拆解任务', work: '正在执行', summary: '正在汇总', direct: '正在回复' }[s.phase];
+  }
+  if (s.status === 'succeeded') {
+    if (s.text_retry) return '纯文本重试完成';
+    return { dispatch: '已分派任务', work: '已提交结果', summary: '已汇总成果', direct: '已回复' }[s.phase];
+  }
+  return states[s.status];
 }
 function activity() {
   const cs = current(),
@@ -387,22 +411,7 @@ function activity() {
     html += `<div class="sectiontitle between"><span>报告交付</span><span>${done} / ${total}</span></div>`;
     html += t.steps
       .map((s, i) => {
-        const label =
-          s.text_retry && s.status === 'running'
-            ? '正在纯文本重试'
-            : s.text_retry && s.status === 'succeeded'
-              ? '纯文本重试完成'
-              : s.phase === 'summary' && s.status === 'running' && s.role.includes('接手')
-                ? '统筹补位中'
-                : s.status === 'succeeded'
-                  ? { dispatch: '已分派任务', work: '已提交结果', summary: '已汇总成果', direct: '已回复' }[
-                      s.phase
-                    ]
-                  : s.status === 'running'
-                    ? { dispatch: '正在拆解任务', work: '正在执行', summary: '正在汇总', direct: '正在回复' }[
-                        s.phase
-                      ]
-                    : states[s.status];
+        const label = stepLabel(t, s);
         const detail = s.error || s.output || s.events.at(-1)?.text || s.role;
         return button(
           'jump',
@@ -466,6 +475,12 @@ function canRetryMember(t, s) {
     s.status === 'failed'
   );
 }
+function eventLines(events) {
+  return events.map((e) => `<p>${time(e.time)}　${esc(e.text)}</p>`).join('');
+}
+function progressDetails(id, i, s) {
+  return `<details class="events" data-detail="${id}-${i}" ${s.status === 'running' ? 'open' : ''}><summary>工作动态 · ${s.events.length}</summary>${eventLines(s.events)}</details>`;
+}
 function exportText(t) {
   const out = ['# ' + t.title, taskLabel(t)[1], t.cwd, t.prompt, t.question];
   for (const s of t.steps) {
@@ -503,7 +518,7 @@ function thread(t) {
       params = extra + ` data-index="${i}"`;
     let body = '',
       tools = '';
-    if (s.denial && s.text_retry && s.status !== 'failed')
+    if (s.denial && s.text_retry && s.status !== 'failed' && !t.stopping)
       body += `<div class="notice">${ic('circle-alert')}<span>${esc(s.denial)} ${s.status === 'running' ? '正在纯文本重试（1/1）。' : s.status === 'succeeded' ? '纯文本重试已完成，未重做受限操作。' : '纯文本重试已停止。'}</span></div>`;
     let revision = 0;
     for (const [n, old] of (s.previous || []).entries()) {
@@ -511,11 +526,10 @@ function thread(t) {
         old.status === 'succeeded' && old.output
           ? `历史版本 v${++revision}`
           : '此前记录 · ' + states[old.status];
-      const events = (old.events || []).map((e) => `<p>${time(e.time)}　${esc(e.text)}</p>`).join('');
+      const events = eventLines(old.events || []);
       body += `<details class="events" data-detail="${t.id}-${i}-${n}"><summary>${label}${old.model ? ' · ' + esc(old.model) : ''}</summary>${events}<p class="plain">${esc(old.error || old.output)}</p></details>`;
     }
-    if (s.events.length)
-      body += `<details class="events" data-detail="${t.id}-${i}" ${s.status === 'running' ? 'open' : ''}><summary>工作动态 · ${s.events.length}</summary>${s.events.map((e) => `<p>${time(e.time)}　${esc(e.text)}</p>`).join('')}</details>`;
+    if (s.events.length) body += progressDetails(t.id, i, s);
     if (s.status === 'succeeded') {
       if (s.phase === 'dispatch')
         body += t.steps
@@ -531,9 +545,19 @@ function thread(t) {
         tools += button('follow', ic('message-circle') + '追问', '', params);
       if (s.agent === 'claude' && s.session)
         tools += button('session', ic('external-link') + '在 VS Code 打开', '', params);
-    } else if (s.status === 'running')
-      body += `<div class="busy">${ic('loader-circle', 'spinner')} ${s.phase === 'dispatch' ? '正在拆解目标并分派任务…' : s.phase === 'summary' ? '正在核对成员报告…' : '正在工作…'}　${timer(s)}</div>`;
-    else {
+    } else if (s.status === 'running') {
+      const last = Number(s.events.at(-1)?.time || s.started);
+      const label = t.stopping
+        ? '正在停止…'
+        : s.text_retry
+          ? '正在纯文本重试…'
+          : s.phase === 'dispatch'
+            ? '正在拆解目标并分派任务…'
+            : s.phase === 'summary'
+              ? '正在核对成员报告…'
+              : '正在工作…';
+      body += `<div class="busy">${ic('loader-circle', 'spinner')} ${label}　${timer(s)}<span data-last="${last}">${idleHint(last)}</span></div>`;
+    } else {
       body += `<div class="${s.error ? 'error' : 'events'}">${esc(s.error || states[s.status])}</div>`;
       if (canRetryMember(t, s))
         tools = button('retry', ic('rotate-ccw') + '单独重试 ' + names[s.agent], '', params);
@@ -556,12 +580,14 @@ function thread(t) {
     const label = active(t) ? '导出已有报告' : '导出';
     actions += button('export', ic('download') + label + (history ? '（含历史版本）' : ''), 'link', extra);
   }
-  actions += active(t)
-    ? button('stop', '停止任务', 'link danger', extra)
-    : button('delete', ic('trash-2') + '删除', 'link', extra);
+  actions += t.stopping
+    ? ''
+    : active(t)
+      ? button('stop', '停止任务', 'link danger', extra)
+      : button('delete', ic('trash-2') + '删除', 'link', extra);
   if (['failed', 'cancelled'].includes(t.status))
     actions += button('retry', ic('rotate-ccw') + '重试未完成部分', 'link', extra);
-  return `<section class="thread" id="t${t.id}">${html}<div class="taskfoot">${statusFor(t)}<span class="truncate" title="${esc(t.cwd)}">${esc(projectName(t.cwd))}${t.finished ? ' · ' + Math.round((t.finished - t.created) / 1000) + ' 秒' : ''}</span>${actions}</div></section>`;
+  return `<section class="thread" id="t${t.id}" data-updated="${Number(t.updated)}">${html}<div class="taskfoot">${statusFor(t)}<span class="truncate" title="${esc(t.cwd)}">${esc(projectName(t.cwd))}${t.finished ? ' · ' + Math.round((t.finished - t.created) / 1000) + ' 秒' : ''}</span>${actions}</div></section>`;
 }
 function welcome() {
   const a = dm(),
@@ -571,23 +597,35 @@ function welcome() {
 function messages(force = false) {
   if (view !== 'chat') return;
   const chat = $('#chat'),
-    list = current().slice(0, historySize).map(full).filter(Boolean).reverse(),
+    tasks = current(),
+    list = tasks.slice(0, historySize).map(full).filter(Boolean).reverse(),
     box = $('#messages');
-  const stamp = channel + JSON.stringify(list.map((t) => [t.id, t.updated, t.status])) + JSON.stringify(team);
-  if (box.dataset.stamp === stamp && !force && !focusID) return;
+  const more = tasks.length > historySize;
+  const stamp = JSON.stringify([channel, more, list.map((t) => t.id), team]);
+  const rebuild = box.dataset.stamp !== stamp;
+  const changed = rebuild ? list : list.filter((t) => $('#t' + t.id)?.dataset.updated !== String(t.updated));
+  if (!rebuild && !changed.length && !force && !focusID) return;
   const bottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 90;
-  const opened = $$('details[open]').map((el) => el.dataset.detail);
-  box.innerHTML =
-    (current().length > historySize ? button('load', '显示更早的消息', 'alltask') : '') +
-    (list.length ? list.map(thread).join('') : welcome());
-  box.dataset.stamp = stamp;
-  $$('details').forEach((el) => {
-    if (opened.includes(el.dataset.detail)) el.open = true;
-  });
-  $$('.msg a').forEach((el) => {
-    el.target = '_blank';
-    el.rel = 'noreferrer noopener';
-  });
+  const opened = new Map();
+  for (const el of $$('#messages details')) opened.set(el.dataset.detail, el.open);
+  if (rebuild) {
+    box.innerHTML =
+      (more ? button('load', '显示更早的消息', 'alltask') : '') +
+      (list.length ? list.map(thread).join('') : welcome());
+    box.dataset.stamp = stamp;
+  } else {
+    for (const t of changed) $('#t' + t.id).outerHTML = thread(t);
+  }
+  for (const t of changed) {
+    const root = $('#t' + t.id);
+    root.querySelectorAll('details').forEach((el) => {
+      if (opened.has(el.dataset.detail)) el.open = opened.get(el.dataset.detail);
+    });
+    root.querySelectorAll('.msg a').forEach((el) => {
+      el.target = '_blank';
+      el.rel = 'noreferrer noopener';
+    });
+  }
   const dest = focusID && document.getElementById(focusID);
   if (dest) {
     dest.scrollIntoView({ block: 'center' });
@@ -601,26 +639,96 @@ function render(force = false) {
   activity();
   messages(force);
 }
-async function poll(force = false) {
+// Progress-only responses never change the roster, task status or reports.
+// A detail GET may have overtaken its state snapshot, so ignore events it already contains.
+function applyProgress(fresh) {
+  if (fresh.token !== state.token || fresh.revision !== state.revision + fresh.progress.length) return false;
+  const rows = new Map();
+  for (const { id, index } of fresh.progress) {
+    if (!rows.has(id))
+      rows.set(
+        id,
+        state.tasks.find((t) => t.id === id),
+      );
+    if (!rows.get(id) || !cache.get(id)?.steps[index]) return false;
+  }
+  const changes = new Map();
+  for (const { id, index, updated, event } of fresh.progress) {
+    const row = rows.get(id),
+      t = cache.get(id);
+    row.updated = Math.max(row.updated, updated);
+    if (updated <= t.updated) continue;
+    const step = t.steps[index];
+    if (!changes.has(step)) changes.set(step, { t, index, events: [] });
+    changes.get(step).events.push(event);
+    step.events.push(event);
+    if (step.events.length > 80) step.events.splice(0, step.events.length - 80);
+    t.updated = updated;
+  }
+  state.revision = fresh.revision;
+  if (changes.size) {
+    activity();
+    if (view === 'chat') updateProgress(changes);
+  }
+  return true;
+}
+function updateProgress(changes) {
+  const chat = $('#chat');
+  const bottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 90;
+  const touched = new Map();
+  for (const [step, { t, index, events }] of changes) {
+    const root = $('#t' + t.id);
+    if (!root) continue;
+    const busy = root.querySelector(`#s${t.id}-${index} .busy`);
+    if (!busy) return messages();
+    const details = root.querySelector(`[data-detail="${t.id}-${index}"]`);
+    if (!details) {
+      busy.insertAdjacentHTML('beforebegin', progressDetails(t.id, index, step));
+    } else {
+      details.insertAdjacentHTML('beforeend', eventLines(events.slice(-80)));
+      const summary = details.firstElementChild;
+      while (details.childElementCount > step.events.length + 1) summary.nextElementSibling.remove();
+      summary.textContent = '工作动态 · ' + step.events.length;
+    }
+    const last = busy.querySelector('[data-last]');
+    last.dataset.last = events.at(-1).time;
+    last.textContent = idleHint(Number(last.dataset.last));
+    touched.set(root, t.updated);
+  }
+  // Commit the DOM timestamp only after every worker in this batch was rendered.
+  for (const [root, updated] of touched) root.dataset.updated = updated;
+  if (bottom) chat.scrollTop = chat.scrollHeight;
+}
+function newNotices(tasks) {
+  const seen = new Map(state.tasks.map((t) => [t.id, t.alerts?.at(-1)?.time || 0]));
+  const notices = new Set();
+  for (const row of tasks) {
+    if (row.stopping || ['cancelled', 'succeeded'].includes(row.status)) continue;
+    for (const msg of row.alerts || []) {
+      if (msg.quiet || msg.code === 'takeover' || msg.time <= (seen.get(row.id) || 0)) continue;
+      notices.add(
+        msg.message.includes(names[msg.agent]) ? msg.message : names[msg.agent] + ' · ' + msg.message,
+      );
+    }
+  }
+  return [...notices].join('  ');
+}
+async function poll(force = false, incremental = false) {
   if (closed) return;
   if (running) {
-    rerun = true;
+    rerun = { force: force || !!rerun?.force, incremental: incremental && (rerun?.incremental ?? true) };
     return;
   }
   running = true;
+  const start = mutation;
   try {
-    const fresh = await api('state');
-    if (initialized) {
-      const notices = [];
-      for (const row of fresh.tasks) {
-        const last = state.tasks.find((t) => t.id === row.id)?.alerts?.at(-1)?.time || 0;
-        for (const msg of row.alerts || [])
-          if (msg.time > last)
-            notices.push(
-              msg.message.includes(names[msg.agent]) ? msg.message : names[msg.agent] + ' · ' + msg.message,
-            );
-      }
-      if (notices.length) notify(notices.join('  '));
+    const delta = incremental && initialized && connected && !force && !focusID;
+    let fresh = await api(delta ? 'state?since=' + state.revision : 'state');
+    if (closed || start !== mutation) return;
+    if (fresh.progress) {
+      if (applyProgress(fresh)) return;
+      fresh = await api('state');
+      if (closed || start !== mutation) return;
     }
     if (!cwd) cwd = fresh.workspace;
     if (
@@ -638,15 +746,24 @@ async function poll(force = false) {
         ...keys.map((a) => fresh.tasks.find((t) => t.steps.some((s) => s.agent === a))),
         fresh.tasks[0],
       ].filter(Boolean);
+    const details = await Promise.all(
+      [...new Set(needed)]
+        .filter((t) => full(t)?.updated !== t.updated || full(t)?.status !== t.status)
+        .map((t) => api('tasks/' + t.id)),
+    );
+    if (closed || start !== mutation) return;
     const ids = new Set(fresh.tasks.map((t) => t.id));
     for (const id of cache.keys()) if (!ids.has(id)) cache.delete(id);
-    await Promise.all(
-      [...new Set(needed)].map(async (t) => {
-        if (full(t)?.updated !== t.updated || full(t)?.status !== t.status)
-          cache.set(t.id, await api('tasks/' + t.id));
-      }),
-    );
+    for (const t of details) cache.set(t.id, t);
+    const notices = initialized && newNotices(fresh.tasks);
+    if (notices) notify(notices);
     state = fresh;
+    // The CLI catalog may arrive after the initial task snapshot. Refresh names
+    // without re-rendering completed reports or disturbing open details.
+    for (const tag of $$('#messages .modeltag')) {
+      const label = modelName(tag.dataset.agent, tag.dataset.model);
+      if (tag.textContent !== label) tag.textContent = label;
+    }
     connected = true;
     replace($('#local'), dot('ready') + '本地服务运行中');
     render(force || !initialized);
@@ -654,6 +771,7 @@ async function poll(force = false) {
     if (dlg.open && $('#agentList')) replace($('#agentList'), connections());
     if (dlg.open) refreshModelFields();
   } catch (e) {
+    if (closed || start !== mutation) return;
     if (e instanceof TypeError && e.message === 'Failed to fetch') {
       connected = false;
       replace($('#local'), dot('failed') + '服务已断开');
@@ -662,8 +780,9 @@ async function poll(force = false) {
   } finally {
     running = false;
     if (rerun) {
-      rerun = false;
-      poll(true);
+      const next = rerun;
+      rerun = null;
+      poll(next.force, next.incremental);
     }
   }
 }
@@ -699,7 +818,7 @@ const modelList = (a) => state.agents[a]?.models || [];
 const modelName = (a, id) => (id ? modelList(a).find((m) => m.id === id)?.label || id : '跟随工具默认');
 function modelTag(step) {
   if (!step.model) return '';
-  return `<small class="modeltag truncate" title="指定模型 · ${esc(step.model)}">${esc(modelName(step.agent, step.model))}</small>`;
+  return `<small class="modeltag truncate" data-agent="${esc(step.agent)}" data-model="${esc(step.model)}" title="指定模型 · ${esc(step.model)}">${esc(modelName(step.agent, step.model))}</small>`;
 }
 const modelsLoading = (a) => state.agents[a]?.auth === 'checking' || state.agents[a]?.models_loading;
 function modelStatus(a) {
@@ -1006,6 +1125,7 @@ async function send() {
   composer();
   try {
     const t = await api('tasks', payload);
+    mutation++;
     cache.set(t.id, t);
     if (channel === t.channel && input.value.trim() === prompt) {
       input.value = '';
@@ -1028,6 +1148,7 @@ async function handle(el) {
     extra = `data-id="${id}"`;
   const post = async (op, data = {}) => {
     const result = await api('tasks/' + id + '/' + op, data);
+    mutation++;
     close();
     if (result.id) cache.set(result.id, result);
     await poll(true);
@@ -1047,7 +1168,9 @@ async function handle(el) {
       const changes = chosenModels();
       if (Object.keys(changes).length) {
         const result = await api('models', changes);
+        mutation++;
         state.model_defaults = result.model_defaults;
+        poll();
       }
       close();
       composer();
@@ -1429,22 +1552,29 @@ window.addEventListener('resize', () => {
   popup.hidden = true;
   fit();
 });
-// SSE carries revision numbers only. Fetch a fresh snapshot after reconnect or on a change.
-let stream;
+// Collapse bursts into one request per window. User actions still refresh immediately.
+let stream, progressTimer;
+function scheduleProgress() {
+  if (closed || document.hidden || progressTimer != null) return;
+  progressTimer = setTimeout(() => {
+    progressTimer = null;
+    if (!document.hidden) poll(false, true);
+  }, 120);
+}
 function listen() {
   if (closed || stream || typeof EventSource === 'undefined') return;
   stream = new EventSource('/api/events');
   stream.onmessage = (event) => {
-    if (!connected || Number(event.data) !== state.revision) poll();
+    if (!connected || Number(event.data) !== state.revision) scheduleProgress();
   };
   stream.onerror = () => {
-    if (!closed) poll();
+    if (!closed && !document.hidden) poll();
   };
 }
 poll(true);
 listen();
 setInterval(() => {
-  if (!closed && !document.hidden && (!stream || stream.readyState !== 1)) poll();
+  if (!closed && !document.hidden && (!connected || !stream || stream.readyState !== 1)) poll();
 }, 1800);
 setInterval(() => {
   if (!closed && !document.hidden && initialized) {

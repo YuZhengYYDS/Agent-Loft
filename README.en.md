@@ -10,7 +10,7 @@
 
 Give your team a goal in chat and watch each agent work at its desk. By default, Codex splits up the work, Antigravity and Claude Code tackle their assignments in parallel, and Codex brings their findings together.
 
-[Download v1.3.0](#downloads) · [Choose models](#choose-a-model-for-each-agent) · [Your first task](#your-first-task) · [Run from source](#run-from-source) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
+[Download v1.4.0](#downloads) · [What’s new](#task-progress-and-cancellation) · [Choose models](#choose-a-model-for-each-agent) · [Your first task](#your-first-task) · [Run from source](#run-from-source) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
 
 </div>
 
@@ -18,14 +18,14 @@ Give your team a goal in chat and watch each agent work at its desk. By default,
 
 ## Downloads
 
-[**Release v1.3.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.3.0) · December 16, 2026 · [SHA-256 checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/SHA256SUMS.txt)
+[**Release v1.4.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.4.0) · December 16, 2026 · [SHA-256 checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.4.0/SHA256SUMS.txt)
 
 | System | Processor | Download | Launch |
 | --- | --- | --- | --- |
-| Windows 10 / 11 | Intel or AMD · x64 | [Windows portable ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/Agent-Loft-1.3.0-Windows-x64.zip) | Extract the entire ZIP and double-click `Start.cmd` to open your browser |
-| macOS 13+ | Apple silicon · M series | [Mac ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/Agent-Loft-1.3.0-macOS-arm64.zip) | Extract and open `Agent Loft.app` in its own window |
-| macOS 13+ | Intel · x86_64 | [Mac ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/Agent-Loft-1.3.0-macOS-x86_64.zip) | Extract and open `Agent Loft.app` in its own window |
-| Source | Cross-platform | [v1.3.0 source ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.3.0.zip) | [Start the local service with Python](#run-from-source) |
+| Windows 10 / 11 | Intel or AMD · x64 | [Windows portable ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.4.0/Agent-Loft-1.4.0-Windows-x64.zip) | Extract the entire ZIP and double-click `Start.cmd` to open your browser |
+| macOS 13+ | Apple silicon · M series | [Mac ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.4.0/Agent-Loft-1.4.0-macOS-arm64.zip) | Extract and open `Agent Loft.app` in its own window |
+| macOS 13+ | Intel · x86_64 | [Mac ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.4.0/Agent-Loft-1.4.0-macOS-x86_64.zip) | Extract and open `Agent Loft.app` in its own window |
+| Source | Cross-platform | [v1.4.0 source ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.4.0.zip) | [Start the local service with Python](#run-from-source) |
 
 **Windows** includes a portable Python runtime. Keep the extracted files together. For quick access, create a desktop shortcut to `Start.cmd`.
 
@@ -33,11 +33,20 @@ Give your team a goal in chat and watch each agent work at its desk. By default,
 
 Install and sign in to each agent CLI you want to use. The downloads include Agent Loft only. Each CLI uses your own account and quota.
 
-**Upgrading**　Let current tasks finish. Choose **停止本机服务** (Stop local service) in **连接与设置** (Connection and settings), then quit the old version. Extract the new release into a separate folder, launch it, and check that settings show `Agent Loft v1.3.0`. Keep the same data directory to retain task history.
+**Upgrading**　Let current tasks finish. Choose **停止本机服务** (Stop local service) in **连接与设置** (Connection and settings), then quit the old version. Extract the new release into a separate folder, launch it, and check that settings show `Agent Loft v1.4.0 · 构建 7` (build 7). Keep the same data directory to retain task history and model preferences.
+
+## Task progress and cancellation
+
+Version 1.4.0 changes how the local dashboard handles progress updates and stop requests. Model response times still depend on the task, network, and provider.
+
+- **Follow progress.** The dashboard groups updates that arrive within about 120 milliseconds. While you read earlier reports, new activity appears under the relevant step without scrolling you back to the bottom. The dashboard catches up when you return to the window.
+- **See how long you’ve been waiting.** After 20 seconds without an update, chat shows **距上次进展** (Time since last update) for that step. The task is still running.
+- **Stop a task.** Queued tasks cancel immediately. Running tasks show **正在停止** (Stopping) while they shut down. Agent Loft ignores late replies and prevents further automatic retries and summaries. Completed reports stay available. Stopping a task does not undo file edits.
+- **Save progress.** The service batches routine progress updates about every half second to reduce disk writes. It saves status changes, alerts, session IDs, and results immediately. An unexpected exit may lose the latest batch of progress updates.
 
 ## Choose a model for each agent
 
-**New in v1.3.0**　Choose separate models for Codex, Antigravity, and Claude Code. You can also change just one agent and leave the others on their CLI defaults.
+Choose separate models for Codex, Antigravity, and Claude Code. You can also change just one agent and leave the others on their CLI defaults.
 
 1. Click **模型** (Models) next to the message box in either view, or click a desk and select **选择模型** (Choose models).
 2. Pick a model from each agent’s menu. **刷新列表** (Refresh) queries the signed-in CLIs again. If a model is missing, choose **手动输入模型 ID** (Enter a model ID). Access depends on your account and CLI version.
@@ -49,7 +58,7 @@ You can also [assign tasks from a terminal](#assign-tasks-from-a-terminal) and u
 
 ## Your first task
 
-The v1.3.0 interface is in Simplified Chinese. The English preview above uses translated labels. The steps below include the exact text to look for in the app.
+The v1.4.0 interface is in Simplified Chinese. The English preview above uses translated labels. The steps below include the exact text to look for in the app.
 
 1. **Connect your agents.** Check that each CLI responds in a terminal. Open **我** (Me) in the lower left and select **重新检测** (Check again). If you have one agent installed, start with **私聊** (Direct messages).
 2. **Choose a project.** Click the folder in the upper right and select a working directory. On first launch, Agent Loft creates an empty `AgentLoft-Workspace` folder in your home directory.

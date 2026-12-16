@@ -580,6 +580,20 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "纯文本"):
                 self.invoke(name, text_only=True)
 
+    def test_stop_during_command_preparation_skips_process_launch(self):
+        self.script("pass")
+        command = runner._command
+
+        def prepare(*args, **kwargs):
+            result = command(*args, **kwargs)
+            self.stop.set()
+            return result
+
+        with patch.object(runner, "_command", prepare), patch.object(subprocess, "Popen") as launch:
+            with self.assertRaisesRegex(RuntimeError, "已停止"):
+                self.invoke("agy", model="gemini-test")
+            launch.assert_not_called()
+
     def test_stop_while_blocked_on_stdin_and_kill_descendant(self):
         if os.name == "nt":
             child = 'import time; open("running","w").close(); time.sleep(1.15); open("leaked","w").close()'
