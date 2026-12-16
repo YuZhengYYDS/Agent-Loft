@@ -325,6 +325,14 @@ function composer() {
     $('#route'),
     (agent ? avatar(agent, 'mini') + names[agent] : ic('network') + names[team.manager] + ' 统筹') + chev,
   );
+  const participants = agent ? [agent] : [team.manager, ...team.workers];
+  const count = participants.filter((a) => modelDefault(a)).length;
+  const picked = agent && modelDefault(agent);
+  const label = picked ? modelName(agent, picked) : count ? '模型 · ' + count : '模型';
+  const picker = $('#models');
+  replace(picker, ic('blocks') + `<span class="truncate">${esc(label)}</span>` + chev);
+  picker.classList.toggle('configured', count > 0);
+  picker.title = participants.map((a) => names[a] + ' · ' + modelName(a, modelDefault(a))).join('\n');
   replace(
     $('#access'),
     (selectedMode === 'edit' ? ic('pencil-line') + '允许编辑' : ic('shield-check') + '仅分析') + chev,
@@ -399,7 +407,7 @@ function activity() {
         return button(
           'jump',
           avatar(s.agent, 'sm') +
-            `<div class="grow"><div class="between"><strong>${names[s.agent]}</strong><small>${timer(s)}</small></div><div class="line ${s.status}">${dot(s.status)}${label}</div>${detail && s.phase !== 'dispatch' ? `<p>${esc(detail.slice(0, 110))}</p>` : ''}</div>`,
+            `<div class="grow"><div class="between"><strong>${names[s.agent]}</strong><small>${timer(s)}</small></div>${modelTag(s)}<div class="line ${s.status}">${dot(s.status)}${label}</div>${detail && s.phase !== 'dispatch' ? `<p>${esc(detail.slice(0, 110))}</p>` : ''}</div>`,
           'step',
           extra + ` data-index="${i}"`,
         );
@@ -465,11 +473,13 @@ function exportText(t) {
     const prior = previousReports(s);
     prior.forEach((old, i) => {
       out.push(`## ${heading} · 历史版本 v${i + 1}`);
+      if (old.model) out.push('指定模型 · `' + old.model + '`');
       if (old.text_retry) out.push('纯文本重试，未重做受限操作。');
       out.push(old.output);
     });
     const version = prior.length && s.status === 'succeeded' ? ' · v' + (prior.length + 1) : '';
     out.push('## ' + heading + version);
+    if (s.model) out.push('指定模型 · `' + s.model + '`');
     if (s.text_retry) out.push('纯文本重试，未重做受限操作。');
     if (s.status === 'failed') out.push('未交付', s.role);
     out.push(s.output || s.error || states[s.status]);
@@ -489,7 +499,7 @@ function thread(t) {
     const prior = previousReports(s);
     if ((s.status === 'queued' || !s.started) && !prior.length) return;
     const version = prior.length && s.status === 'succeeded' ? ' · v' + (prior.length + 1) : '';
-    const tag = `<span class="tag ${s.phase}">${phases[s.phase]}${version}</span>`,
+    const tag = `<span class="tag ${s.phase}">${phases[s.phase]}${version}</span>` + modelTag(s),
       params = extra + ` data-index="${i}"`;
     let body = '',
       tools = '';
@@ -502,7 +512,7 @@ function thread(t) {
           ? `历史版本 v${++revision}`
           : '此前记录 · ' + states[old.status];
       const events = (old.events || []).map((e) => `<p>${time(e.time)}　${esc(e.text)}</p>`).join('');
-      body += `<details class="events" data-detail="${t.id}-${i}-${n}"><summary>${label}</summary>${events}<p class="plain">${esc(old.error || old.output)}</p></details>`;
+      body += `<details class="events" data-detail="${t.id}-${i}-${n}"><summary>${label}${old.model ? ' · ' + esc(old.model) : ''}</summary>${events}<p class="plain">${esc(old.error || old.output)}</p></details>`;
     }
     if (s.events.length)
       body += `<details class="events" data-detail="${t.id}-${i}" ${s.status === 'running' ? 'open' : ''}><summary>工作动态 · ${s.events.length}</summary>${s.events.map((e) => `<p>${time(e.time)}　${esc(e.text)}</p>`).join('')}</details>`;
@@ -642,6 +652,7 @@ async function poll(force = false) {
     render(force || !initialized);
     initialized = true;
     if (dlg.open && $('#agentList')) replace($('#agentList'), connections());
+    if (dlg.open) refreshModelFields();
   } catch (e) {
     if (e instanceof TypeError && e.message === 'Failed to fetch') {
       connected = false;
@@ -669,7 +680,7 @@ function modal(title, body, submit = '', label = '确定', extra = '') {
   $('#dialog').innerHTML =
     `<div class="dialogtitle"><h2>${title}</h2>${button('close', ic('x'), 'icon', 'title="关闭"')}</div>${body}${buttons}`;
   if (!dlg.open) dlg.showModal();
-  $('#dialog input:not([type=checkbox]),#dialog textarea')?.focus();
+  $('#dialog input:not([type=checkbox]):not([hidden]),#dialog textarea')?.focus();
 }
 function menu(el, html) {
   const r = el.getBoundingClientRect();
@@ -682,6 +693,109 @@ function menu(el, html) {
   popup.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
   popup.style.top =
     Math.max(8, Math.min(innerHeight - h - 8, r.top - h > 10 ? r.top - h - 8 : r.bottom + 8)) + 'px';
+}
+const modelDefault = (a) => state.model_defaults?.[a] || '';
+const modelList = (a) => state.agents[a]?.models || [];
+const modelName = (a, id) => (id ? modelList(a).find((m) => m.id === id)?.label || id : '跟随工具默认');
+function modelTag(step) {
+  if (!step.model) return '';
+  return `<small class="modeltag truncate" title="指定模型 · ${esc(step.model)}">${esc(modelName(step.agent, step.model))}</small>`;
+}
+const modelsLoading = (a) => state.agents[a]?.auth === 'checking' || state.agents[a]?.models_loading;
+function modelStatus(a) {
+  const info = state.agents[a] || {};
+  if (modelsLoading(a)) return '读取中…';
+  if (info.auth === 'missing') return '未安装';
+  if (info.models_stale) return '上次读取的列表';
+  return modelList(a).length ? modelList(a).length + ' 个可选' : '列表不可用，可手填';
+}
+function modelOptions(a, original) {
+  const choices = modelList(a);
+  const extra =
+    original && !choices.some((m) => m.id === original)
+      ? `<option value="${esc(original)}">${esc(original)} · 已指定</option>`
+      : '';
+  return (
+    '<option value="">跟随工具默认</option>' +
+    extra +
+    choices
+      .map((m) => `<option value="${esc(m.id)}" title="${esc(m.id)}">${esc(m.label)}</option>`)
+      .join('') +
+    '<option value="!custom">手动输入模型 ID…</option>'
+  );
+}
+function modelField(a, original = '') {
+  return `<div class="modelrow" data-model-agent="${a}" data-original="${esc(original)}">
+    <label class="row" for="model-${a}">${avatar(a, 'mini')}<b>${names[a]}</b><small class="right">${modelStatus(a)}</small></label>
+    <select id="model-${a}" class="field"></select>
+    <input class="field" type="text" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" hidden
+      aria-label="${names[a]} 模型 ID" placeholder="输入该工具支持的模型 ID">
+  </div>`;
+}
+function refreshModelFields() {
+  // An auth refresh or another worker's progress must never overwrite a pending choice.
+  for (const row of $$('#dialog .modelrow')) {
+    const { modelAgent: a, original } = row.dataset;
+    const select = row.querySelector('select');
+    const value = select.options.length ? select.value : original;
+    const options = modelOptions(a, value === '!custom' ? original : value);
+    if (select._html !== options) {
+      replace(select, options);
+      select.value = value;
+    }
+    row.querySelector('small').textContent = modelStatus(a);
+  }
+  const refresh = $('#refreshModels');
+  if (refresh) refresh.disabled = keys.some(modelsLoading);
+}
+document.addEventListener('change', (event) => {
+  const select = event.target;
+  if (!select.matches('.modelrow select')) return;
+  const field = select.nextElementSibling;
+  const row = select.closest('.modelrow');
+  if (!field.value && !modelList(row.dataset.modelAgent).some((m) => m.id === row.dataset.original))
+    field.value = row.dataset.original;
+  field.hidden = select.value !== '!custom';
+  if (!field.hidden) field.focus();
+});
+function chosenModels() {
+  const changes = {};
+  for (const row of $$('#dialog .modelrow')) {
+    const { modelAgent: a, original } = row.dataset;
+    let value = row.querySelector('select').value;
+    if (value === '!custom') {
+      const field = row.querySelector('input');
+      value = field.value.trim();
+      if (!value) {
+        field.focus();
+        throw new Error('请输入 ' + names[a] + ' 的模型 ID，或选择跟随工具默认');
+      }
+    }
+    if (value !== original) changes[a] = value;
+  }
+  return changes;
+}
+function modelsDialog(first) {
+  const lead = first || selected() || team.manager;
+  const order = keys.includes(lead) ? [lead, ...keys.filter((k) => k !== lead)] : keys;
+  modal(
+    '选择模型',
+    `<div class="between modelintro"><span>桌面版与本机网页共用，保存后用于新任务。</span>
+       ${button('refreshModels', ic('refresh-cw') + '刷新列表', 'link', 'id="refreshModels"')}</div>
+     ${order.map((a) => modelField(a, modelDefault(a))).join('')}
+     <p class="modelhint">列表由本机工具提供，实际可用模型取决于账号权限。</p>`,
+    'saveModels',
+    '保存选择',
+  );
+  refreshModelFields();
+}
+function retryFields(t, index) {
+  const retry = t.steps.filter(
+    (s, i) =>
+      s.phase === 'summary' || (s.status !== 'succeeded' && (index === undefined || Number(index) === i)),
+  );
+  const models = new Map(retry.map((s) => [s.agent, s.model || '']));
+  return [...models].map(([a, id]) => modelField(a, id)).join('');
 }
 function connections() {
   return keys
@@ -704,9 +818,9 @@ function connections() {
 function settings() {
   modal(
     '连接与设置',
-    `<div id="agentList">${connections()}</div>${button('refresh', ic('refresh-cw') + '重新检测', 'secondary')}
+    `<div id="agentList">${connections()}</div><div class="row">${button('refresh', ic('refresh-cw') + '重新检测', 'secondary')}${button('models', ic('blocks') + '选择模型', 'secondary')}</div>
   <hr class="divider"><b>工作目录</b><p>${esc(cwd)}</p><div class="row">${button('folder', ic('folder-open') + '更换目录', 'secondary')}${button('team', ic('users-round') + '分工设置', 'secondary')}</div>
-  <hr class="divider"><div class="between"><b>本机服务</b>${state.version ? `<small>Agent Loft v${esc(state.version)}</small>` : ''}</div><p>面板只监听本机。任务由各自的命令行工具处理，使用现有账号和额度。目标、分工、必要的项目内容和回复会发送给参与的模型服务。记录保存在本机。</p><p>办公室只显示本面板发起的任务。编辑器草稿需要手动发送，后续对话留在对应应用中。</p>
+  <hr class="divider"><div class="between"><b>本机服务</b>${state.version ? `<small>Agent Loft v${esc(state.version)}${state.build ? ' · 构建 ' + esc(state.build) : ''}</small>` : ''}</div><p>面板只监听本机。任务由各自的命令行工具处理，使用现有账号和额度。目标、分工、必要的项目内容和回复会发送给参与的模型服务。记录保存在本机。</p><p>办公室只显示本面板发起的任务。编辑器草稿需要手动发送，后续对话留在对应应用中。</p>
   ${button('shutdown', ic('power') + '停止本机服务', 'secondary danger')}`,
   );
 }
@@ -719,6 +833,7 @@ function profile(a) {
     t?.steps.find((s) => s.agent === a && s.status === 'running') ||
     t?.steps.filter((s) => s.agent === a && s.status === 'succeeded').at(-1);
   let sub = `<div class="between"><span class="row">${dot(p.status)}${member} · ${p.label}</span>${status(state.agents[a].auth)}</div>`;
+  sub += `<div class="between profilemodel"><span class="truncate">新任务 · ${esc(modelName(a, modelDefault(a)))}</span>${button('models', ic('blocks') + '选择模型', 'link', `data-agent="${a}"`)}</div>`;
   if (t) {
     sub += `<hr class="divider"><small>${active(t) ? '当前任务' : '最近任务'} · ${esc(channelTitle(t.channel))}</small><h3>${esc(t.title)}</h3><p>${esc((s?.output || s?.role || '等待分派').slice(0, 260))}</p>${button('jump', '查看对话 ' + ic('arrow-right'), 'link', `data-id="${t.id}"`)}`;
   }
@@ -882,6 +997,7 @@ async function send() {
     review: !a && team.review,
     steps: order.map((agent) => ({
       agent,
+      model: modelDefault(agent),
       role: !a && agent !== team.manager ? team.roles[agent] || '' : '',
     })),
   };
@@ -924,6 +1040,21 @@ async function handle(el) {
     case 'settings':
       settings();
       break;
+    case 'models':
+      modelsDialog(agent);
+      break;
+    case 'saveModels': {
+      const changes = chosenModels();
+      if (Object.keys(changes).length) {
+        const result = await api('models', changes);
+        state.model_defaults = result.model_defaults;
+      }
+      close();
+      composer();
+      notify('已保存模型选择，之后的新任务会使用这些设置');
+      break;
+    }
+    case 'refreshModels':
     case 'refresh':
       await api('refresh', {});
       await poll();
@@ -1137,17 +1268,23 @@ async function handle(el) {
         : '重新执行未完成的部分。' + (t.flow === 'team' ? '统筹会重新汇总。' : '');
       modal(
         single ? '单独重试 ' + names[s.agent] : '重试任务',
-        `<b>${esc(t.title)}</b><p>${esc(t.cwd)}</p>${single ? `<p>${esc(s.role)}</p>` : ''}<p>${scope}保留已有报告和旧版汇总。</p><p>聊天中的批准无法传给已结束的进程。重试仍使用原权限。${t.mode === 'edit' ? '本任务允许编辑，请先检查已写入的文件。' : ''}</p>`,
+        `<b>${esc(t.title)}</b><p>${esc(t.cwd)}</p>${single ? `<p>${esc(s.role)}</p>` : ''}<p>${scope}保留已有报告和旧版汇总。</p><p>聊天中的批准无法传给已结束的进程。重试仍使用原权限。${t.mode === 'edit' ? '本任务允许编辑，请先检查已写入的文件。' : ''}</p>
+          <b>本次重试的模型</b>${retryFields(t, index)}`,
         'doRetry',
         '确认重试',
         extra + (single ? ` data-index="${index}"` : ''),
       );
+      refreshModelFields();
       break;
     }
-    case 'doRetry':
+    case 'doRetry': {
       if (index !== undefined && !canRetryMember(t, s)) return notify('任务状态已更新，请查看最新进度。');
-      await post('retry', index === undefined ? {} : { index: Number(index) });
+      const data = index === undefined ? {} : { index: Number(index) };
+      const changes = chosenModels();
+      if (Object.keys(changes).length) data.models = changes;
+      await post('retry', data);
       break;
+    }
     case 'delete':
       modal(
         '删除任务记录',
@@ -1185,11 +1322,12 @@ async function handle(el) {
     case 'follow':
       modal(
         '追问 ' + names[s.agent],
-        `<p>在 ${esc(t.cwd)} 的私聊中追问。${s.session && !s.text_retry ? '权限相同时会续接此前会话。' : '将附上这条回复。'}</p><textarea class="field" id="question" rows="4" maxlength="10000" placeholder="继续询问…"></textarea><label class="checkbox"><input type="checkbox" id="followEdit" ${selectedMode === 'edit' ? 'checked' : ''}>允许这位成员编辑上方目录</label>`,
+        `<p>在 ${esc(t.cwd)} 的私聊中追问。${s.session && !s.text_retry ? '权限和模型相同时续接原会话，切换后会附上这条回复。' : '将附上这条回复。'}</p><textarea class="field" id="question" rows="4" maxlength="10000" placeholder="继续询问…"></textarea>${modelField(s.agent, s.model)}<label class="checkbox"><input type="checkbox" id="followEdit" ${selectedMode === 'edit' ? 'checked' : ''}>允许这位成员编辑上方目录</label>`,
         'ask',
         '发送追问',
         extra + ` data-index="${index}"`,
       );
+      refreshModelFields();
       break;
     case 'ask': {
       const text = $('#question').value.trim();
@@ -1197,6 +1335,7 @@ async function handle(el) {
       const result = await post('follow', {
         question: text,
         index: Number(index),
+        model: chosenModels()[s.agent] ?? s.model ?? '',
         mode: $('#followEdit').checked ? 'edit' : 'plan',
       });
       switchChannel(result.channel);
@@ -1247,7 +1386,7 @@ document.addEventListener(
     try {
       await handle(b);
     } finally {
-      b.disabled = false;
+      if (b.classList.contains('submit')) b.disabled = false;
     }
   }),
 );

@@ -10,7 +10,7 @@
 
 Give your team a goal in chat and watch each agent work at its desk. By default, Codex splits up the work, Antigravity and Claude Code tackle their assignments in parallel, and Codex brings their findings together.
 
-[Download v1.2.0](#downloads) · [Your first task](#your-first-task) · [Run from source](#run-from-source) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
+[Download v1.3.0](#downloads) · [Choose models](#choose-a-model-for-each-agent) · [Your first task](#your-first-task) · [Run from source](#run-from-source) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
 
 </div>
 
@@ -18,14 +18,14 @@ Give your team a goal in chat and watch each agent work at its desk. By default,
 
 ## Downloads
 
-[**Release v1.2.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.2.0) · December 16, 2026 · [SHA-256 checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/SHA256SUMS.txt)
+[**Release v1.3.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.3.0) · December 16, 2026 · [SHA-256 checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/SHA256SUMS.txt)
 
 | System | Processor | Download | Launch |
 | --- | --- | --- | --- |
-| Windows 10 / 11 | Intel or AMD · x64 | [Windows portable ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/Agent-Loft-1.2.0-Windows-x64.zip) | Extract the entire ZIP and double-click `Start.cmd` to open your browser |
-| macOS 13+ | Apple silicon · M series | [Mac ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/Agent-Loft-1.2.0-macOS-arm64.zip) | Extract and open `Agent Loft.app` in its own window |
-| macOS 13+ | Intel · x86_64 | [Mac ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/Agent-Loft-1.2.0-macOS-x86_64.zip) | Extract and open `Agent Loft.app` in its own window |
-| Source | Cross-platform | [v1.2.0 source ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.2.0.zip) | [Start the local service with Python](#run-from-source) |
+| Windows 10 / 11 | Intel or AMD · x64 | [Windows portable ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/Agent-Loft-1.3.0-Windows-x64.zip) | Extract the entire ZIP and double-click `Start.cmd` to open your browser |
+| macOS 13+ | Apple silicon · M series | [Mac ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/Agent-Loft-1.3.0-macOS-arm64.zip) | Extract and open `Agent Loft.app` in its own window |
+| macOS 13+ | Intel · x86_64 | [Mac ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.3.0/Agent-Loft-1.3.0-macOS-x86_64.zip) | Extract and open `Agent Loft.app` in its own window |
+| Source | Cross-platform | [v1.3.0 source ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.3.0.zip) | [Start the local service with Python](#run-from-source) |
 
 **Windows** includes a portable Python runtime. Keep the extracted files together. For quick access, create a desktop shortcut to `Start.cmd`.
 
@@ -33,21 +33,23 @@ Give your team a goal in chat and watch each agent work at its desk. By default,
 
 Install and sign in to each agent CLI you want to use. The downloads include Agent Loft only. Each CLI uses your own account and quota.
 
-## What’s new in v1.2.0
+**Upgrading**　Let current tasks finish. Choose **停止本机服务** (Stop local service) in **连接与设置** (Connection and settings), then quit the old version. Extract the new release into a separate folder, launch it, and check that settings show `Agent Loft v1.3.0`. Keep the same data directory to retain task history.
 
-A typical team task produces three reports. If Antigravity stops but Claude Code and the lead both deliver, the dashboard shows **部分完成 2/3** (2 of 3 reports delivered). Assigning the work does not count as a report.
+## Choose a model for each agent
 
-1. Choose **单独重试 Antigravity** (Retry Antigravity only) under its message. Agent Loft keeps Claude Code’s report and asks the lead for a fresh summary. Use **重试未完成部分** to retry all unfinished steps.
-2. Choose **导出已有报告** (Export available reports) while a retry is running. When the new summary arrives, you can inspect earlier versions and export them together as Markdown. Report history cannot undo file changes.
-3. After a recognized tool permission denial, only assignment planning and analysis-only steps get one automatic text-only retry. Blocked edits stay marked as failed. Typing “我批准了” in chat can open a review or retry dialog. It cannot authorize terminal commands.
+**New in v1.3.0**　Choose separate models for Codex, Antigravity, and Claude Code. You can also change just one agent and leave the others on their CLI defaults.
 
-**Working with Antigravity**　Select the project folder and name the relevant files in the assignment. For example, “Compare the version numbers in README.md and native/Info.plist. List anything you can’t verify.” The dashboard distinguishes file access errors from command permission errors. Even in edit mode, the CLI may restrict access to Git metadata.
+1. Click **模型** (Models) next to the message box in either view, or click a desk and select **选择模型** (Choose models).
+2. Pick a model from each agent’s menu. **刷新列表** (Refresh) queries the signed-in CLIs again. If a model is missing, choose **手动输入模型 ID** (Enter a model ID). Access depends on your account and CLI version.
+3. Click **保存选择** (Save). The desktop app and browsers connected to the same local service share your choices for new tasks. To reset one agent, select **跟随工具默认** (Use CLI default) and save.
 
-**Upgrading**　Let current tasks finish. Choose **停止本机服务** (Stop local service) in **连接与设置** (Connection and settings), then quit the old version. Extract the new release into a separate folder, launch it, and check that settings show `Agent Loft v1.2.0`. Keep the same data directory to retain task history.
+The lead uses the same selection for assignment and summary. Chat, task activity, and Markdown exports show the models you specified. You can switch models for a **追问** (Follow-up) or **重试** (Retry) without changing your saved preferences. Switching models on a follow-up starts a new session with the previous reply as context.
+
+You can also [assign tasks from a terminal](#assign-tasks-from-a-terminal) and use `--model` to override a choice for one task. Agent Loft leaves your editor and CLI settings unchanged.
 
 ## Your first task
 
-The v1.2.0 interface is in Simplified Chinese. The English preview above uses translated labels. The steps below include the exact text to look for in the app.
+The v1.3.0 interface is in Simplified Chinese. The English preview above uses translated labels. The steps below include the exact text to look for in the app.
 
 1. **Connect your agents.** Check that each CLI responds in a terminal. Open **我** (Me) in the lower left and select **重新检测** (Check again). If you have one agent installed, start with **私聊** (Direct messages).
 2. **Choose a project.** Click the folder in the upper right and select a working directory. On first launch, Agent Loft creates an empty `AgentLoft-Workspace` folder in your home directory.
@@ -71,6 +73,16 @@ The v1.2.0 interface is in Simplified Chinese. The English preview above uses tr
 > [!IMPORTANT]
 > **All participating agents can edit the selected project by default.** Save your work before dispatching a task. Give agents separate files to edit. Stopping a task does not undo changes. Choose **仅分析** before sending for an analysis-only task. The operating system and each CLI can still deny individual operations.
 
+### When an agent stops
+
+A typical team task produces three reports. If Antigravity stops but Claude Code and the lead both deliver, the dashboard shows **部分完成 2/3** (2 of 3 reports delivered). Assigning the work does not count as a report.
+
+1. Choose **单独重试 Antigravity** (Retry Antigravity only) under its message. Keep the original model or choose a different one, then click **确认重试** (Confirm retry). Agent Loft keeps Claude Code’s report and asks the lead for a fresh summary. Use **重试未完成部分** to retry all unfinished steps.
+2. Choose **导出已有报告** (Export available reports) while a retry is running. When the new summary arrives, you can inspect earlier versions and export them together as Markdown. Report history cannot undo file changes.
+3. After a recognized tool permission denial, only assignment planning and analysis-only steps get one automatic text-only retry. Blocked edits stay marked as failed. Typing “我批准了” in chat can open a review or retry dialog. It cannot authorize terminal commands.
+
+**Working with Antigravity**　Select the project folder and name the relevant files in the assignment. For example, “Compare the version numbers in README.md and native/Info.plist. List anything you can’t verify.” The dashboard distinguishes file access errors from command permission errors. Even in edit mode, the CLI may restrict access to Git metadata.
+
 ## Run from source
 
 The backend uses only the Python standard library. Use Python 3.9+ on macOS or Python 3.10+ on Windows.
@@ -88,11 +100,11 @@ On Windows, double-click `Start.cmd` in the repository or run `py -3 -B launch.p
 ```sh
 python3 relay list
 python3 relay run "Check the documentation against the code" --cwd . --plan --review
-python3 relay run "List the test entry points" --agents claude --cwd . --plan --wait
+python3 relay run "List the test entry points" --agents claude --model claude=sonnet --cwd . --plan --wait
 python3 relay show TASK_ID
 ```
 
-The first agent in `--agents codex,agy,claude` leads the team. With `--review`, the team waits for you to approve assignments in the dashboard. In the Windows portable folder, use `.\runtime\python.exe` in place of `python3`.
+The first agent in `--agents codex,agy,claude` leads the team. With `--review`, the team waits for you to approve assignments in the dashboard. Repeat `--model AGENT=MODEL_ID` to specify models for `codex`, `agy`, or `claude` independently. Other agents keep the choices saved in the dashboard. In the Windows portable folder, use `.\runtime\python.exe` in place of `python3`.
 
 ### Local settings
 
@@ -102,14 +114,14 @@ Set these environment variables before launch. To apply changes, wait for tasks 
 | --- | --- |
 | `RELAY_WORKSPACE` | Use an existing folder as the default working directory |
 | `RELAY_PORT` | Change the local port from `47831` |
-| `RELAY_DATA` | Choose where to store task records |
+| `RELAY_DATA` | Choose where to store task records and model preferences |
 | `RELAY_CODEX_BIN`, `RELAY_AGY_BIN`, `RELAY_CLAUDE_BIN` | Set absolute paths to the CLI executables. Windows requires native `.exe` files and cannot use `.cmd` or `.bat` wrappers |
 
 ### Data and permissions
 
 The service listens only on `127.0.0.1`. Tasks keep running when you close the window. Other processes on the same computer can access the local API, so use Agent Loft on a trusted, single-user machine.
 
-Agent Loft stores tasks, project paths, reports, and session IDs in plain text. The default folder is `~/Library/Application Support/RelayDesk/` on Mac and `%LOCALAPPDATA%\AgentLoft` on Windows. The current browser or app window stores channel and team preferences. On Windows, an unexpected exit can leave Antigravity diagnostic logs in the temporary directory.
+Agent Loft stores tasks, project paths, reports, session IDs, and model preferences in plain text. The default folder is `~/Library/Application Support/RelayDesk/` on Mac and `%LOCALAPPDATA%\AgentLoft` on Windows. The current browser or app window stores channel and team preferences. On Windows, an unexpected exit can leave Antigravity diagnostic logs in the temporary directory.
 
 Participating CLIs can send prompts and relevant project content to their model providers. Check for sensitive data before sharing a project. Deleting a task leaves CLI histories and project changes intact.
 

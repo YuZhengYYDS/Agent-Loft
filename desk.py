@@ -8,10 +8,12 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
 
+import model_catalog
 import runner
 
 HOME = Path.home()
@@ -266,6 +268,12 @@ def assignments(answer, steps):
         raise RuntimeError("统筹未返回完整分工，已暂停分发。请重试或调整任务描述。") from exc
 
 
+def validate_models(values):
+    if not isinstance(values, dict) or any(key not in NAMES for key in values):
+        raise ValueError("请按成员指定模型")
+    return {key: runner.validate_model(value) for key, value in values.items()}
+
+
 class Desk:
     def __init__(self, directory=None, check=True):
         if directory is None:
@@ -279,6 +287,14 @@ class Desk:
         self.jobs = {}
         self.handles = {}
         self.agents = {k: dict(name=v, path=discover(k), auth="checking") for k, v in NAMES.items()}
+        # Store shared desktop / browser preferences outside the task JSON namespace.
+        self.models_file = self.directory / "model-defaults"
+        self.model_defaults = dict.fromkeys(NAMES, "")
+        try:
+            saved = json.loads(self.models_file.read_text("utf-8"))
+            self.model_defaults.update(validate_models(saved))
+        except (OSError, ValueError, RecursionError):
+            pass
         self.checking = False
         self.pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="relay")
         for file in self.directory.glob("*.json"):
@@ -312,6 +328,23 @@ class Desk:
             self.changed.wait_for(lambda: self.revision != revision, timeout)
             return self.revision
 
+    def set_models(self, values):
+        changes = validate_models(values)
+        with self.lock:
+            updated = {**self.model_defaults, **changes}
+            if updated != self.model_defaults:
+                file = tempfile.NamedTemporaryFile(dir=self.directory, delete=False)
+                path = Path(file.name)
+                try:
+                    with file:
+                        file.write(json.dumps(updated).encode("utf-8"))
+                    path.replace(self.models_file)
+                finally:
+                    path.unlink(missing_ok=True)
+                self.model_defaults = updated
+                self.signal_change()
+            return self.model_defaults.copy()
+
     def refresh(self):
         with self.lock:
             if self.checking:
@@ -326,9 +359,20 @@ class Desk:
 
                 def refresh_one(key):
                     info = probe(key)
+                    ready = info["auth"] == "ready"
                     with self.lock:
-                        self.agents[key] = info
+                        previous = self.agents[key]
+                        cached = previous.get("models", []) if previous["path"] == info["path"] and ready else []
+                        self.agents[key] = dict(info, models=cached, models_loading=ready)
                         self.signal_change()
+                    if ready:
+                        choices = model_catalog.discover(key, info["path"])
+                        with self.lock:
+                            self.agents[key].update(
+                                models=choices or cached, models_loading=False,
+                                models_stale=bool(cached and not choices),
+                            )
+                            self.signal_change()
 
                 with ThreadPoolExecutor(3) as pool:
                     list(pool.map(refresh_one, NAMES))
@@ -369,7 +413,7 @@ class Desk:
                 }
                 row["steps"] = [
                     dict(
-                        agent=s["agent"], status=s["status"], phase=s["phase"],
+                        agent=s["agent"], model=s.get("model", ""), status=s["status"], phase=s["phase"],
                         text_retry=bool(s.get("text_retry")), retried=bool(s.get("previous")),
                     )
                     for s in t["steps"]
@@ -379,6 +423,7 @@ class Desk:
                 rows.append(row)
             return dict(
                 agents=deepcopy(self.agents),
+                model_defaults=self.model_defaults.copy(),
                 tasks=deepcopy(rows),
                 revision=self.revision,
                 workspace=str(WORKSPACE),
@@ -406,7 +451,7 @@ class Desk:
                 if a.is_relative_to(b) or b.is_relative_to(a):
                     raise ValueError("该目录有未完成的任务。为避免同时读写，请等任务结束。")
 
-    def create(self, data, *, context=None, session="", parent="", question=""):
+    def create(self, data, *, context=None, resume_step=None, parent="", question=""):
         prompt = clean(data.get("prompt"), 32000, "任务")
         if not prompt:
             raise ValueError("请填写任务目标")
@@ -430,6 +475,7 @@ class Desk:
             raise ValueError("私聊只能发给对应的成员")
         if flow == "team" and len(steps) > 3:
             raise ValueError("当前可用成员为三人，请勿重复添加")
+        defaults = self.model_defaults
         items = []
         for i, raw in enumerate(steps):
             if not isinstance(raw, dict) or raw.get("agent") not in tuple(NAMES):
@@ -450,6 +496,7 @@ class Desk:
             items.append(
                 dict(
                     agent=key,
+                    model=runner.validate_model(raw.get("model", defaults[key])),
                     role=role,
                     phase=phase,
                     mode=access,
@@ -457,7 +504,7 @@ class Desk:
                     status="queued",
                     output="",
                     error="",
-                    session=session,
+                    session="",
                     started=None,
                     finished=None,
                     events=[],
@@ -483,13 +530,18 @@ class Desk:
                     if s["status"] == "succeeded" and s["phase"] in ("summary", "direct", "work"):
                         context.append(dict(agent=s["agent"], output=s["output"][:6000]))
                 context = context[-8:]
-                if (
-                    channel.startswith("@")
-                    and prev["steps"][0]["status"] == "succeeded"
-                    and prev["mode"] == mode
-                    and not prev["steps"][0].get("text_retry")
-                ):
-                    items[0]["session"] = prev["steps"][0]["session"]
+                if channel.startswith("@"):
+                    resume_step = prev["steps"][0]
+            # Keep the supplied text context even when a model change requires a fresh session.
+            if (
+                resume_step is not None
+                and resume_step["status"] == "succeeded"
+                and resume_step["agent"] == items[0]["agent"]
+                and resume_step["mode"] == mode
+                and resume_step.get("model", "") == items[0]["model"]
+                and not resume_step.get("text_retry")
+            ):
+                items[0]["session"] = resume_step["session"]
             tid = uuid.uuid4().hex[:12]
             title = (
                 clean(data.get("title", ""), 100, "标题") or (question or prompt).splitlines()[0][:72]
@@ -626,6 +678,7 @@ class Desk:
                     step["session"],
                     emit,
                     stop,
+                    model=step.get("model", ""),
                     dispatch=step["phase"] == "dispatch",
                 )
             except runner.ToolDenied as exc:
@@ -659,6 +712,7 @@ class Desk:
                         "",
                         emit,
                         stop,
+                        model=step.get("model", ""),
                         text_only=True,
                         dispatch=step["phase"] == "dispatch",
                     )
@@ -737,6 +791,8 @@ class Desk:
                     and (not t["review"] or t.get("approved"))
                 ):
                     raise ValueError("只能单独重试已分派且失败的团队成员")
+                # Validate the entire request before resetting any report or session.
+                models = validate_models(data.get("models", {}))
                 self.check_busy(t["cwd"], t["mode"])
                 for i, s in enumerate(t["steps"]):
                     if s["phase"] == "summary":
@@ -750,11 +806,13 @@ class Desk:
                                 "events", "denial", "text_retry", "denied_session",
                             )
                             saved = {k: s[k] for k in fields if k in s}
+                            saved["model"] = s.get("model", "")
                             s.setdefault("previous", []).append(saved)
                         for attr in ("denied_session", "text_retry", "denial"):
                             s.pop(attr, None)
                         s.update(
                             status="queued",
+                            model=models.get(s["agent"], s.get("model", "")),
                             error="",
                             session="",
                             events=[],
@@ -784,13 +842,7 @@ class Desk:
                 agent = data.get("agent", s["agent"])
                 if agent not in tuple(NAMES):
                     raise ValueError("请选择有效的成员")
-                session = (
-                    s["session"]
-                    if agent == s["agent"]
-                    and not s.get("text_retry")
-                    and s["mode"] == data.get("mode", "edit")
-                    else ""
-                )
+                model = data.get("model", s.get("model", "") if agent == s["agent"] else self.model_defaults[agent])
                 return self.create(
                     dict(
                         prompt=t["prompt"],
@@ -798,11 +850,11 @@ class Desk:
                         flow="single",
                         cwd=t["cwd"],
                         mode=data.get("mode", "edit"),
-                        steps=[dict(agent=agent, role="根据用户追问继续处理。")],
+                        steps=[dict(agent=agent, model=model, role="根据用户追问继续处理。")],
                     ),
                     parent=tid,
                     question=question,
-                    session=session,
+                    resume_step=s,
                     context=[dict(agent=s["agent"], output=s["output"])],
                 )
             elif op == "delete" and t["status"] not in ACTIVE:

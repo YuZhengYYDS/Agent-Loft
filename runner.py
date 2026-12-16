@@ -64,6 +64,7 @@ class ToolDenied(RuntimeError):
 
 
 _SESSION = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+_MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/:+@() \[\]-]*")
 _ACTIVITIES = {
     "command_execution": "执行命令",
     "run_command": "执行命令",
@@ -92,9 +93,21 @@ _ACTIVITIES = {
 }
 
 
-def _command(agent, executable, prompt, mode, session, *, text_only=False, dispatch=False):
+def validate_model(value: str) -> str:
+    """Return a CLI model identifier or the empty string for the CLI default."""
+    if not isinstance(value, str) or len(value) > 160:
+        raise ValueError("模型名称必须是 160 字以内的文本。")
+    value = value.strip(" ")
+    if value and (not _MODEL_ID.fullmatch(value) or " --" in value):
+        raise ValueError("模型名称应以英文字母或数字开头，请检查是否包含多余的符号或命令行参数。")
+    return value
+
+
+def _command(agent, executable, prompt, mode, session, *, text_only=False, dispatch=False, model=""):
     if mode not in ("plan", "edit") or (session and not _SESSION.fullmatch(session)):
         raise RuntimeError("无效的执行模式或会话 ID。")
+    model = validate_model(model)
+    model_args = ["--model", model] if model else []
     edit = mode == "edit" and not text_only
     if text_only:
         prompt = _TEXT_INSTRUCTION + prompt
@@ -102,6 +115,7 @@ def _command(agent, executable, prompt, mode, session, *, text_only=False, dispa
         args = [
             executable,
             "exec",
+            *model_args,
             "--json",
             "--skip-git-repo-check",
             "--sandbox",
@@ -117,6 +131,7 @@ def _command(agent, executable, prompt, mode, session, *, text_only=False, dispa
         args = [
             executable,
             "--print",
+            *model_args,
             "--verbose",
             "--output-format",
             "stream-json",
@@ -135,6 +150,7 @@ def _command(agent, executable, prompt, mode, session, *, text_only=False, dispa
     elif agent == "agy":
         args = [
             executable,
+            *model_args,
             "--mode",
             "accept-edits" if edit else "plan",
             "--sandbox",
@@ -163,7 +179,14 @@ def _command(agent, executable, prompt, mode, session, *, text_only=False, dispa
 
 _QUOTA = r"quota|rate.limit|usage.limit|\b429\b|resource.exhausted|credit balance"
 _LOGIN = r"not logged|\blogin\b|log in|sign.in|unauth|\b401\b|authentication|api.key"
-_INFRASTRUCTURE = re.compile(_QUOTA + "|" + _LOGIN, re.I)
+_MODEL_ERROR = (
+    r"\b(?:invalid|unknown|unsupported|unrecognized|unavailable|could not find) model\b"
+    r"|\bmodel_(?:not_found|unavailable|not_supported)\b"
+    r"|\bmodel\b[^\r\n]{0,180}?\b(?:not (?:found|available|supported|recognized)|"
+    r"unavailable|does not exist|may not exist|access denied)\b"
+    r"|\b(?:do not|don't) have access to (?:the |this )?model\b"
+)
+_INFRASTRUCTURE = re.compile("|".join((_QUOTA, _LOGIN, _MODEL_ERROR)), re.I)
 
 
 def _diagnosis(detail, code):
@@ -176,6 +199,10 @@ def _diagnosis(detail, code):
         (
             _LOGIN,
             "登录状态异常，请在对应的命令行工具中重新登录。",
+        ),
+        (
+            _MODEL_ERROR,
+            "所选模型不可用，请检查模型名称和账号权限，或换用其他模型后重试。",
         ),
         (
             r"(?:session|conversation|thread).*?(?:not found|unknown|invalid)",
@@ -536,7 +563,7 @@ def _exchange(proc, payload, events, stop, log=None):
         raise RuntimeError("任务已停止。")
     if not events.answer.strip():
         stderr = "\n" + tail.decode("utf-8", "replace")
-        # A final login or quota failure takes precedence over an earlier denial.
+        # A final login, quota or model error takes precedence over an earlier denial.
         # File names such as login.py or quota.txt are not service errors.
         error = _FILE_DENIAL.sub("", events.error) if events.agent == "agy" else events.error
         if not _INFRASTRUCTURE.search(error):
@@ -650,6 +677,7 @@ def run(
     *,
     text_only=False,
     dispatch=False,
+    model: str = "",
 ) -> str:
     """Return the public final response, emitting session, tool and message events."""
     if stop.is_set():
@@ -664,7 +692,7 @@ def run(
         ):
             raise RuntimeError("Windows 需要本机命令行工具的 .exe 完整路径，不支持脚本启动器。")
     args, payload = _command(
-        agent, executable, prompt, mode, session, text_only=text_only, dispatch=dispatch
+        agent, executable, prompt, mode, session, text_only=text_only, dispatch=dispatch, model=model
     )
     named_log = None
     try:

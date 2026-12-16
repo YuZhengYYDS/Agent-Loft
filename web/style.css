@@ -1585,3 +1585,106 @@ dialog #toast {
   padding-top: 8px;
   min-height: 64px;
 }
+
+/* Shared model controls for chat, the office and individual attempts. */
+#models {
+  max-width: min(185px, 28%);
+  min-width: 76px;
+  gap: 5px;
+  background: #f5f5fa;
+  color: #5f6079;
+}
+#models.configured,
+#models:hover {
+  color: var(--purple);
+  background: var(--soft);
+}
+#models svg {
+  flex: none;
+}
+#route,
+#access {
+  white-space: nowrap;
+}
+.modelintro,
+.profilemodel {
+  color: #71738b;
+  font-size: 13px;
+}
+.profilemodel {
+  margin-top: 12px;
+}
+.modelintro button,
+.profilemodel button {
+  flex: none;
+}
+.modelrow {
+  margin-top: 17px;
+}
+.modelrow label {
+  margin-bottom: 7px;
+  font-size: 13px;
+}
+.modelrow .avatar.mini {
+  height: 23px;
+  width: 23px;
+}
+.modelrow select {
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.modelrow input {
+  margin-top: 6px;
+}
+dialog .modelhint {
+  margin-top: 16px;
+  font-size: 12px;
+}
+.modeltag {
+  display: inline-block;
+  max-width: 100%;
+  color: #7265ae;
+}
+.step .modeltag {
+  display: block;
+  margin-top: 1px;
+}
+@media (min-width: 761px) and (max-width: 1190px) {
+  .sendarea small {
+    display: none;
+  }
+}
+@media (max-width: 525px) {
+  #models {
+    min-width: 38px;
+    max-width: 22%;
+  }
+  #models svg {
+    display: none;
+  }
+  #route {
+    gap: 4px;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+  .modelrow label {
+    flex-wrap: wrap;
+  }
+  #dialog {
+    padding: 18px;
+  }
+}
+@media (max-width: 374px) {
+  #route svg,
+  #route .avatar {
+    display: none;
+  }
+  #route,
+  footer button {
+    padding-inline: 4px;
+  }
+  #models {
+    max-width: 18%;
+  }
+}

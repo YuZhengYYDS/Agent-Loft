@@ -225,7 +225,68 @@ test('settings show the service version when supplied and escape it', () => {
   vm.runInContext('state.agents = { codex: {}, agy: {}, claude: {} }', ui);
   ui.settings();
   assert.doesNotMatch(ui.document.querySelector('#dialog').innerHTML, /Agent Loft v/);
-  vm.runInContext("state.version = '1.2.0<demo>'", ui);
+  vm.runInContext("state.version = '1.3.0<demo>'; state.build = 6", ui);
   ui.settings();
-  assert.match(ui.document.querySelector('#dialog').innerHTML, /Agent Loft v1\.2\.0&lt;demo&gt;/);
+  assert.match(ui.document.querySelector('#dialog').innerHTML, /Agent Loft v1\.3\.0&lt;demo&gt; · 构建 6/);
+});
+
+test('model defaults are scoped to each participating agent in team, mention and direct tasks', async () => {
+  const ui = page(),
+    calls = [];
+  ui.api = async (url, data) => {
+    assert.equal(url, 'tasks');
+    calls.push(data.steps.map(({ agent, model }) => agent + '=' + model).join(','));
+    return { id: 'test', channel: data.channel };
+  };
+  ui.composer = ui.fit = ui.poll = () => {};
+  vm.runInContext("state.model_defaults = {codex: 'lead', agy: 'worker'}; input.value = '目标'", ui);
+  await ui.send();
+  vm.runInContext("input.value = '@antigravity 单独执行'", ui);
+  await ui.send();
+  vm.runInContext("channel = '@claude'; input.value = '直接发消息'", ui);
+  await ui.send();
+  assert.deepEqual(calls, ['codex=lead,agy=worker,claude=', 'agy=worker', 'claude=']);
+});
+
+test('model controls keep custom IDs selectable and escape CLI labels', () => {
+  const ui = page();
+  vm.runInContext("state.agents.agy = {models:[{id:'a', label:'<img src=x>'}]}", ui);
+  const options = ui.modelOptions('agy', 'other/model');
+  assert.match(options, /跟随工具默认/);
+  assert.match(options, /other\/model/);
+  assert.match(options, /&lt;img src=x&gt;/);
+  assert.doesNotMatch(options, /<img/);
+  assert.match(options, /手动输入/);
+  assert.equal(ui.modelTag({ agent: 'agy' }), '');
+  assert.match(ui.modelTag({ agent: 'agy', model: 'a' }), /&lt;img src=x&gt;/);
+  assert.match(ui.modelOptions('codex', ''), /手动输入/);
+});
+
+test('retry shows only participating steps, previous reports retain their own models', () => {
+  const ui = page(),
+    t = team();
+  t.steps[1].model = 'worker';
+  t.steps[3].model = 'new-lead';
+  t.steps[3].previous = [{ status: 'succeeded', model: 'old-lead', output: '原报告' }];
+  const fields = ui.retryFields(t, '1');
+  assert.match(fields, /model-agy/);
+  assert.match(fields, /new-lead/);
+  assert.doesNotMatch(fields, /model-claude|old-lead/);
+  assert.match(ui.exportText(t), /old-lead[\s\S]*原报告[\s\S]*new-lead/);
+  assert.match(ui.thread(t), /old-lead/);
+});
+
+test('only changed models are submitted, including an explicit reset to CLI default', () => {
+  const ui = page();
+  function row(modelAgent, original, value, custom = '') {
+    return {
+      dataset: { modelAgent, original },
+      querySelector: (selector) => (selector === 'select' ? { value } : { value: custom, focus() {} }),
+    };
+  }
+  const rows = [row('codex', 'a', 'a'), row('agy', 'b', ''), row('claude', '', '!custom', ' sonnet ')];
+  ui.document.querySelectorAll = () => rows;
+  assert.deepEqual({ ...ui.chosenModels() }, { agy: '', claude: 'sonnet' });
+  rows.push(row('claude', '', '!custom', '  '));
+  assert.throws(() => ui.chosenModels(), /请输入 Claude Code/);
 });

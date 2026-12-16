@@ -17,7 +17,7 @@ cp Info.plist "$bundle/Contents/"
 cp AppIcon.icns "$bundle/Contents/Resources/"
 backend="$bundle/Contents/Resources/Backend"
 mkdir -p "$backend"
-cp ../{launch,server,runner,desk}.py "$backend/"
+cp ../{launch,server,runner,desk,model_catalog}.py "$backend/"
 cp -R ../web ../licenses "$backend/"
 cp ../LICENSE "$backend/"
 find "$backend" -name .DS_Store -delete

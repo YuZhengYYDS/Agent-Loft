@@ -74,10 +74,11 @@ class DeskTests(unittest.TestCase):
         self.addCleanup(self.desk.close)
 
     def fake_run(
-        self, agent, executable, cwd, prompt, mode, session, emit, stop, text_only=False, dispatch=False
+        self, agent, executable, cwd, prompt, mode, session, emit, stop, *,
+        text_only=False, dispatch=False, model="",
     ):
         call = SimpleNamespace(
-            agent=agent, cwd=cwd, prompt=prompt, mode=mode, session=session,
+            agent=agent, cwd=cwd, prompt=prompt, mode=mode, session=session, model=model,
             text_only=text_only, dispatch=dispatch,
         )
         self.calls.append(call)
@@ -95,8 +96,8 @@ class DeskTests(unittest.TestCase):
         data.update(params)
         return self.desk.create(data)["id"]
 
-    def direct(self, agent="claude", **params):
-        return self.create(flow="single", steps=[{"agent": agent}], **params)
+    def direct(self, agent="claude", model="", **params):
+        return self.create(flow="single", steps=[{"agent": agent, "model": model}], **params)
 
     def wait(self, tid, expected="succeeded"):
         deadline = time.monotonic() + 4
@@ -224,6 +225,56 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(recovered["steps"][1]["previous"][-1]["error"], "临时错误")
         self.assertEqual(recovered["steps"][-1]["output"], "修订汇总")
 
+    def test_models_survive_review_restart_and_text_fallback(self):
+        models = {"codex": "gpt-test", "agy": "gemini-test", "claude": "sonnet"}
+        self.responses["agy"] = [desk.runner.ToolDenied(), "文字补充"]
+        steps = [dict(member, model=models[member["agent"]]) for member in ROSTER]
+        tid = self.create(steps=steps, mode="plan", review=True)
+        self.wait(tid, "waiting")
+        self.desk.close()
+        self.start_desk()
+        self.desk.action(tid, "continue", {})
+        done = self.wait(tid)
+        for record in (done, self.desk.state()["tasks"][0]):
+            self.assertEqual([s["model"] for s in record["steps"]], [*models.values(), "gpt-test"])
+        self.assertEqual(len(self.calls), 5)
+        self.assertTrue(any(c.text_only and c.agent == "agy" for c in self.calls))
+        for call in self.calls:
+            self.assertEqual(call.model, models[call.agent])
+
+    def test_retry_model_overrides_are_atomic_and_only_change_rerun_steps(self):
+        self.responses["agy"] = [RuntimeError("失败"), RuntimeError("失败"), "补充"]
+        tid = self.create(steps=[dict(member, model="original") for member in ROSTER])
+        failed = self.wait(tid, "failed")
+        for invalid in (None, [], {"unknown": "x"}, {"agy": "new", "codex": "--flag"}):
+            with self.assertRaises(ValueError):
+                self.desk.action(tid, "retry", {"index": 1, "models": invalid})
+            self.assertEqual(self.desk.get(tid), failed)
+        models = {"agy": "new", "claude": "ignored", "codex": ""}
+        self.desk.action(tid, "retry", {"index": 1, "models": models})
+        again = self.wait(tid, "failed")
+        self.assertEqual(again["steps"][0], failed["steps"][0])
+        self.assertEqual(again["steps"][2], failed["steps"][2])
+        for i in (1, 3):
+            self.assertEqual(again["steps"][i]["previous"][0]["model"], "original")
+        self.desk.action(tid, "retry", {})
+        done = self.wait(tid)
+        self.assertEqual([c.model for c in self.calls[-4:]], ["new", "", "new", ""])
+        self.assertEqual(done["steps"][1]["previous"][-1]["model"], "new")
+
+    def test_pre_model_task_retries_with_cli_default(self):
+        self.responses["claude"] = [RuntimeError("失败")]
+        tid = self.direct()
+        failed = self.wait(tid, "failed")
+        self.desk.close()
+        failed["steps"][0].pop("model")
+        (self.data / f"{tid}.json").write_text(json.dumps(failed), encoding="utf-8")
+        self.start_desk()
+        self.assertEqual(self.desk.state()["tasks"][0]["steps"][0]["model"], "")
+        self.desk.action(tid, "retry", {})
+        step = self.wait(tid)["steps"][0]
+        self.assertEqual((self.calls[-1].model, step["model"], step["previous"][0]["model"]), ("", "", ""))
+
     def test_targeted_retry_after_shutdown_keeps_unfinished_peers_retryable(self):
         self.responses["agy"] = [RuntimeError("成员失败"), "重试成功"]
         self.responses["codex"].extend(["部分汇总", "最终汇总"])
@@ -346,6 +397,29 @@ class DeskTests(unittest.TestCase):
             self.wait(child["id"])
             self.assertEqual(self.calls[-1].mode, mode)
             self.assertEqual(self.calls[-1].session, expected)
+
+    def test_model_changes_keep_text_but_start_fresh_cli_sessions(self):
+        with self.assertRaises(ValueError):
+            self.direct(model=["sonnet"])
+        tid = self.direct(channel="@claude", model="sonnet")
+        self.wait(tid)
+        for model, session in (("sonnet", SESSION), ("opus", ""), ("", "")):
+            self.wait(self.direct(channel="@claude", model=model, parent=tid))
+            call = self.calls[-1]
+            self.assertEqual((call.model, call.session), (model, session))
+            self.assertIn("claude-report", call.prompt)
+        for options, model, session in (
+            ({}, "sonnet", SESSION),
+            ({"model": "opus"}, "opus", ""),
+            ({"model": ""}, "", ""),
+            ({"agent": "agy"}, "", ""),
+            ({"agent": "agy", "model": "gemini-test"}, "gemini-test", ""),
+        ):
+            child = self.desk.action(tid, "follow", dict(options, index=0, question="补充"))
+            self.wait(child["id"])
+            call = self.calls[-1]
+            self.assertEqual((call.model, call.session), (model, session))
+            self.assertIn("claude-report", call.prompt)
 
     def test_prevent_edit_conflicts_between_tasks_in_overlapping_projects(self):
         with self.assertRaises(ValueError):

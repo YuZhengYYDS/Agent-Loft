@@ -78,7 +78,21 @@ class HTTPTests(unittest.TestCase):
     def test_service_and_mac_versions_match(self):
         info = Path(__file__).resolve().parents[1] / "native/Info.plist"
         version = plistlib.loads(info.read_bytes())["CFBundleShortVersionString"]
-        self.assertEqual(self.request("/api/state")["version"], version)
+        state = self.request("/api/state")
+        self.assertEqual(state["version"], version)
+        self.assertEqual(str(state["build"]), plistlib.loads(info.read_bytes())["CFBundleVersion"])
+
+    def test_model_changes_require_token_and_use_only_the_post_body(self):
+        values = {"agy": "gemini-example", "claude": ""}
+        self.desk.set_models.return_value = values
+        self.request("/api/models", values, 403, {"X-Relay-Token": "invalid"})
+        self.request("/api/models", expected=404)
+        self.desk.set_models.assert_not_called()
+        self.assertEqual(self.request("/api/models", values), {"model_defaults": values})
+        self.desk.set_models.assert_called_once_with(values)
+        self.desk.set_models.side_effect = ValueError("invalid")
+        self.request("/api/models", {"other": 1}, 400)
+        self.desk.create.assert_not_called()
 
     def test_health_and_assets(self):
         self.assertEqual(self.httpd.server_address[0], "127.0.0.1")

@@ -44,6 +44,7 @@ class RecoveryTests(unittest.TestCase):
         *,
         dispatch=False,
         text_only=False,
+        model="",
     ):
         self.calls.append((agent, mode, text_only))
         if dispatch:
@@ -145,7 +146,8 @@ class FallbackScopeTests(unittest.TestCase):
         self.plan = {}
 
     def run_agent(
-        self, agent, executable, cwd, prompt, mode, session, emit, stop, *, dispatch=False, text_only=False
+        self, agent, executable, cwd, prompt, mode, session, emit, stop, *,
+        dispatch=False, text_only=False, model="",
     ):
         self.calls.append(dict(agent=agent, prompt=prompt, mode=mode, session=session,
                                dispatch=dispatch, text_only=text_only))

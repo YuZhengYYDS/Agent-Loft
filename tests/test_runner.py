@@ -94,6 +94,73 @@ class RunnerTests(unittest.TestCase):
     def inputs(self):
         return json.loads((self.path / "args").read_text())
 
+    def test_model_is_one_argument_on_resumed_turns(self):
+        for agent, model, event in (
+            ("codex", "org/gpt_5.4+mini@v2:latest", {"type": "turn.completed"}),
+            ("claude", "opus[1m]", {"type": "result", "subtype": "success", "result": "ok"}),
+            ("agy", "Gemini 4 Neon (High)", {"event": "result", "result": {"status": "SUCCESS", "response": "ok"}}),
+        ):
+            with self.subTest(agent=agent):
+                events = [event]
+                if agent == "codex":
+                    events.insert(0, {"type": "item.completed", "item": {"type": "agent_message", "text": "ok"}})
+                self.simulate(*events)
+                self.assertEqual(self.invoke(agent, model=" " + model + " "), "ok")
+                args, stdin = self.inputs()
+                self.assertEqual(args.count("--model"), 1)
+                self.assertEqual(args[args.index("--model") + 1], model)
+                self.assertLess(args.index("--model"), args.index(SESSION))
+                self.assertNotIn(model, stdin)
+                self.assertNotIn(PROMPT, args)
+
+    def test_dispatch_and_text_retry_keep_flags_and_stdin(self):
+        for name in ("agy", "claude", "codex"):
+            for options in ({"dispatch": True}, {"text_only": True}, {"dispatch": True, "text_only": True}):
+                with self.subTest(name=name, options=options):
+                    command = (name, name, PROMPT, "edit", "")
+                    default = runner._command(*command, **options)
+                    self.assertNotIn("--model", default[0])
+                    self.assertEqual(default, runner._command(*command, model="", **options))
+                    args, stdin = runner._command(*command, model="test-id", **options)
+                    i = args.index("--model")
+                    self.assertEqual(args.pop(i), "--model")
+                    self.assertEqual(args.pop(i), "test-id")
+                    self.assertEqual((args, stdin), default)
+
+    def test_validate_model_before_start(self):
+        self.assertEqual(runner.validate_model(""), "")
+        self.assertEqual(runner.validate_model("  "), "")
+        self.assertEqual(runner.validate_model("a" * 160), "a" * 160)
+        self.script("raise AssertionError")
+        with patch("runner.subprocess.Popen") as start:
+            for value in (
+                None, False, [], {}, 1, "a" * 161, "--help", "x --help", "x\0y", "x\ny",
+                "x\r", "\tx", "x;echo", "x$(echo)", "y|z", 'id"', "../x", "模型",
+            ):
+                with self.subTest(value=value), self.assertRaisesRegex(ValueError, "模型"):
+                    self.invoke("codex", model=value)
+            start.assert_not_called()
+
+    def test_unavailable_model_diagnostics_are_redacted(self):
+        for name, event in (
+            ("codex", {"type": "turn.failed", "error": {"message": "The 'private' model is not supported."}}),
+            ("agy", {"event": "result", "result": {
+                "status": "ERROR", "error": 'invalid model selection (--model "private" --effort "")',
+            }}),
+            ("claude", {"type": "result", "is_error": True, "permission_denials": [{"tool_name": "Read"}],
+                        "result": "There's an issue with the selected model (private). It may not exist."}),
+        ):
+            with self.subTest(name=name):
+                self.simulate(event)
+                with self.assertRaisesRegex(RuntimeError, "模型不可用") as caught:
+                    self.invoke(name, model="private")
+                self.assertNotIn("private", str(caught.exception))
+                self.assertNotIsInstance(caught.exception, runner.ToolDenied)
+                self.assertEqual(self.log, [])
+        self.assertIn("模型不可用", runner._diagnosis("model_not_found", 1))
+        self.assertIn("额度", runner._diagnosis("quota exceeded for unavailable model", 1))
+        self.assertIn("网络", runner._diagnosis("model request timed out", 1))
+
     def test_codex(self):
         self.simulate(
             {"type": "thread.started", "thread_id": SESSION},

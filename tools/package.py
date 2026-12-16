@@ -31,7 +31,7 @@ def windows(local):
         raise SystemExit("Incorrect CPython archive hash")
     target = DIST / f"{PREFIX}-Windows-x64.zip"
     files = [
-        "Start.cmd", "launch.py", "desk.py", "server.py", "runner.py", "relay",
+        "Start.cmd", "launch.py", "desk.py", "server.py", "runner.py", "model_catalog.py", "relay",
         "README.md", "README.en.md", "preview/office.png", "preview/office-en.png", "LICENSE",
     ]
     for pattern in ("web/*.js", "web/*.html", "web/*.css", "web/img/*.svg", "licenses/*"):
