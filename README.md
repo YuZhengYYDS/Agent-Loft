@@ -10,7 +10,7 @@
 
 在团队聊天里交代目标，在办公室看分工和进度。默认由 Codex 拆解任务，两位成员并行执行，再由 Codex 汇总结果。
 
-[下载 v1.1.0](#下载) · [第一次派活](#第一次派活) · [从源码运行](#从源码运行) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
+[下载 v1.2.0](#下载) · [第一次派活](#第一次派活) · [从源码运行](#从源码运行) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
 
 </div>
 
@@ -18,20 +18,30 @@
 
 ## 下载
 
-[**Release v1.1.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.1.0) · 2026 年 12 月 16 日 · [SHA-256 校验值](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/SHA256SUMS.txt)
+[**Release v1.2.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.2.0) · 2026 年 12 月 16 日 · [SHA-256 校验值](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/SHA256SUMS.txt)
 
 | 系统 | 处理器 | 下载 | 启动方式 |
 | --- | --- | --- | --- |
-| Windows 10 / 11 | Intel 或 AMD · x64 | [Windows 便携版 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-Windows-x64.zip) | 完整解压，双击 `Start.cmd`，在默认浏览器打开 |
-| macOS 13+ | Apple 芯片 · M 系列 | [Mac 版 ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-macOS-arm64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
-| macOS 13+ | Intel · x86_64 | [Mac 版 ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-macOS-x86_64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
-| 源码 | 跨平台 | [v1.1.0 源码 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.1.0.zip) | 用 Python 启动本机服务 |
+| Windows 10 / 11 | Intel 或 AMD · x64 | [Windows 便携版 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/Agent-Loft-1.2.0-Windows-x64.zip) | 完整解压，双击 `Start.cmd`，在默认浏览器打开 |
+| macOS 13+ | Apple 芯片 · M 系列 | [Mac 版 ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/Agent-Loft-1.2.0-macOS-arm64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
+| macOS 13+ | Intel · x86_64 | [Mac 版 ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/Agent-Loft-1.2.0-macOS-x86_64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
+| 源码 | 跨平台 | [v1.2.0 源码 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.2.0.zip) | 用 Python 启动本机服务 |
 
 **Windows** 便携版内置 Python，无需额外安装 Python。请保留整个解压目录，在桌面创建 `Start.cmd` 的快捷方式即可。
 
 **Mac** 可在苹果菜单的「关于本机」查看芯片。独立窗口需要可用的 `/usr/bin/python3`（3.9+，可通过 Xcode 命令行工具安装）。应用使用本地签名，未经 Apple 公证，系统可能拦截下载的应用。也可以按下方说明从源码运行或在本机编译。
 
 两个平台都需要自行安装并登录想使用的 Agent。下载包不包含这些工具、账号或模型额度。
+
+## v1.2.0 更新
+
+一次团队任务通常有三份报告。假如 Antigravity 中断，Claude Code 和统筹都已交付，面板会显示 **部分完成 2/3**。任务分派不计入报告数。
+
+1. 打开失败成员的消息，点 **单独重试 Antigravity**。Claude Code 的报告会保留，统筹会用新的结果重新汇总。要处理所有失败步骤，可以选 **重试未完成部分**。
+2. 重试期间可选择 **导出已有报告**。新的汇总完成后，可以查看旧版汇总，也可以将各版本一起导出为 Markdown。报告历史不会回滚文件。
+3. 只有分派和「仅分析」步骤遇到可识别的工具审批拒绝时，才会尝试一次纯文本重试。编辑任务受阻会保留失败状态。聊天里输入「我批准了」只能打开分工检查或重试确认，不能授权终端命令。
+
+**从旧版升级**　先等任务结束，在「连接与设置」中停止本机服务并退出旧版。将新版解压到独立目录后启动，在「连接与设置」确认服务显示 `Agent Loft v1.2.0`。使用相同数据目录即可保留任务历史。
 
 ## 第一次派活
 
@@ -52,7 +62,6 @@
 
 - **团队聊天**支持频道、私聊和 `@` 单独指派。点击某条回复可追问，按 ⌘ K 或 Ctrl K 搜索记录，完成后可导出 Markdown。
 - **像素办公室**会随任务状态更新。点击工位可看分工或发起私聊，点击任务动态可回到原消息。上图是从应用动画中导出的演示帧。
-- **故障恢复**会保留已完成的报告。遇到可识别的工具审批拒绝时，符合条件的步骤会尝试一次纯文本答复。未执行的文件操作仍需要检查。
 - **编辑器联动**可以把草稿送到 VS Code 的 Claude Code 扩展或 Antigravity。请在对应应用里确认并发送。办公室只展示从 Agent Loft 发起的任务，已有编辑器会话保持独立。
 
 > [!IMPORTANT]
@@ -104,12 +113,13 @@ python3 relay show TASK_ID
 
 ```sh
 python3 -B -m unittest discover -s tests
+node --test tests/test_ui.js
 python3 tools/render-office.py
 python3 tools/render-office.py --lang en
 python3 tools/package.py windows
 ```
 
-测试使用模拟成员，无需模型账号。导出办公室图片需要 Chrome 或 Chromium，可用 `CHROME` 指定程序路径。默认导出中文名牌，添加 `--lang en` 可生成英文预览。打包 Windows 时会下载并核对 [CPython 3.14.11 官方嵌入包](https://www.python.org/downloads/release/python-31411/) 的 SHA-256。
+测试使用模拟成员，无需模型账号。运行界面测试还需 Node.js。导出办公室图片需要 Chrome 或 Chromium，可用 `CHROME` 指定程序路径。默认导出中文名牌，添加 `--lang en` 可生成英文预览。打包 Windows 时会下载并核对 [CPython 3.14.11 官方嵌入包](https://www.python.org/downloads/release/python-31411/) 的 SHA-256。
 
 Mac 上安装 Xcode 命令行工具后，运行 `bash native/build.sh` 可构建通用应用。运行 `python3 tools/package.py all` 可在 `dist/` 生成三份压缩包和校验文件。
 

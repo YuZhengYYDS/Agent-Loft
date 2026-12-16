@@ -30,6 +30,7 @@ jobs:
         run: |
           node --check web/app.js
           node --check web/office.js
+          node --test tests/test_ui.js
       - name: Package and start Windows x64
         if: runner.os == 'Windows'
         shell: pwsh

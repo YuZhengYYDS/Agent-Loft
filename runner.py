@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import threading
 import time
-from contextlib import closing, nullcontext
+from contextlib import closing, contextmanager, nullcontext
 
 
 WINDOWS = os.name == "nt"
@@ -24,6 +24,7 @@ _DENY_ACTIONS = ("read_file", "write_file", "read_url", "execute_url", "command"
 _SOFT_DENIAL = re.compile(
     rb'Print mode: soft-denying tool confirmation "([A-Za-z_][A-Za-z0-9_.-]{0,63})" at step [0-9]+'
 )
+_COMMAND_DENIAL = re.compile(r"\buser denied permission to run command\b", re.I)
 _PERMISSION_REFUSED = re.compile(
     r"\b(?:permission|approval|confirmation)\s+(?:was\s+)?(?:denied|refused|rejected|required)\b"
     r"|\b(?:denied|refused|rejected)\s+(?:the\s+)?(?:tool|command|permission|approval)\b"
@@ -35,23 +36,23 @@ _TOOL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]{0,63}")
 
 
 class ToolDenied(RuntimeError):
-    """A confirmed non-interactive tool permission refusal, safe to show in the UI.
+    """A tool permission refusal, safe to show in the UI.
 
     Only fixed wording and a whitelisted activity label reach the message. Raw tool
     names, arguments, stderr and model text never do.
     """
 
-    def __init__(self, agent="agy", tool="Bash"):
+    def __init__(self, agent="agy", tool="Bash", *, automatic=False):
         shell = tool in _SHELL_TOOLS
         self.agent = agent
         self.tool = tool if _TOOL_NAME.fullmatch(str(tool)) else "tool"
         self.code = f"{agent}_{'bash' if shell else 'tool'}_denied"
         who = {"agy": "Antigravity", "claude": "Claude Code"}.get(agent, "成员")
-        if shell:
-            text = f"{who} 需要确认 Bash 命令权限。当前任务无法交互确认，命令已被拒绝。"
+        label = "Bash 命令" if shell else _ACTIVITIES.get(self.tool, "调用工具")
+        if automatic:
+            text = f"{who} 在非交互模式下自动拒绝了「{label}」的审批请求。"
         else:
-            label = _ACTIVITIES.get(self.tool, "调用工具")
-            text = f"{who} 需要确认「{label}」的工具权限。当前任务无法交互确认，操作已被拒绝。"
+            text = f"{who} 的「{label}」操作受权限限制。"
         super().__init__(text)
 
 
@@ -149,22 +150,20 @@ def _command(agent, executable, prompt, mode, session, *, text_only=False, dispa
     return args, prompt.encode("utf-8")
 
 
-_INFRASTRUCTURE = re.compile(
-    r"quota|rate.limit|usage.limit|\b429\b|resource.exhausted|credit balance"
-    r"|not logged|log in|sign.in|unauth|\b401\b|authentication|api.key",
-    re.I,
-)
+_QUOTA = r"quota|rate.limit|usage.limit|\b429\b|resource.exhausted|credit balance"
+_LOGIN = r"not logged|\blogin\b|log in|sign.in|unauth|\b401\b|authentication|api.key"
+_INFRASTRUCTURE = re.compile(_QUOTA + "|" + _LOGIN, re.I)
 
 
 def _diagnosis(detail, code):
     # Never pass stderr or arbitrary error payloads through to the UI.
     for pattern, hint in [
         (
-            r"quota|rate.limit|usage.limit|429|resource.exhausted|credit balance",
+            _QUOTA,
             "额度不足或请求过于频繁，请检查账户额度，稍后重试。",
         ),
         (
-            r"not logged|login|log in|sign.in|unauth|401|authentication|api.key",
+            _LOGIN,
             "登录状态异常，请在对应的命令行工具中重新登录。",
         ),
         (
@@ -176,7 +175,7 @@ def _diagnosis(detail, code):
             "命令行工具不支持所需参数，请检查版本。",
         ),
         (
-            r"permission denied|access denied|forbidden|\b403\b|sandbox violation",
+            r"permission denied|access denied|forbidden|\b403\b|sandbox violation|\beperm\b|operation not permitted",
             "执行受权限限制，请检查项目权限和任务模式。",
         ),
         (
@@ -202,6 +201,7 @@ class _Events:
         self.text_only = text_only
         # Name of the first tool whose confirmation was refused, if any.
         self.denied = ""
+        self.soft_denial = ""
         self.session = ""
         self.pending = ""
         self.answer = ""
@@ -311,28 +311,34 @@ class _Events:
 
 
 def _denied(events, detail, log):
-    """Return the refused tool name, or "" when this was not a permission refusal."""
-    # The diagnostic log is private to this invocation. Never parse tool output,
+    """Prefer the CLI's explicit print-mode marker to a generic tool error."""
+    # The diagnostic fd is private to this invocation. Never parse tool output,
     # model text, or a global log. Only this exact CLI marker is read from disk.
-    if events.denied:
-        return events.denied
+    if events.agent != "agy":
+        return ToolDenied(events.agent, events.denied) if events.denied else None
+    if events.soft_denial:
+        return ToolDenied("agy", events.soft_denial, automatic=True)
     found = _SOFT_DENIAL.search(detail.encode())
+    if not found and log is not None:
+        if isinstance(log, Path):
+            # The Windows child has exited and closed its named diagnostic file.
+            try:
+                with log.open("rb") as source:
+                    found = _scan_log(source)
+            except OSError:
+                pass
+        else:
+            found = _scan_log(log)
     if found:
-        return found.group(1).decode()
-    if events.agent == "agy":
-        for line in detail.splitlines():
-            if re.search(r"\b(?:bash|run_command)\b", line, re.I) and _PERMISSION_REFUSED.search(line):
-                return "Bash"
-    if log is None:
-        return ""
-    if isinstance(log, Path):
-        # Windows has no /dev/fd or pread. Read only after the process exits.
-        try:
-            with log.open("rb") as source:
-                return _scan_log(source)
-        except OSError:
-            return ""
-    return _scan_log(log)
+        return ToolDenied("agy", found.group(1).decode(), automatic=True)
+    if _COMMAND_DENIAL.search(detail):
+        return ToolDenied("agy", "Bash")
+    if events.denied:
+        return ToolDenied("agy", events.denied)
+    for line in detail.splitlines():
+        if re.search(r"\b(?:bash|run_command)\b", line, re.I) and _PERMISSION_REFUSED.search(line):
+            return ToolDenied("agy", "Bash")
+    return None
 
 
 def _scan_log(log):
@@ -340,10 +346,10 @@ def _scan_log(log):
     while True:
         chunk = log.read(65536) if WINDOWS else os.pread(log.fileno(), 65536, offset)
         if not chunk:
-            return ""
+            return None
         found = _SOFT_DENIAL.search(carry + chunk)
         if found:
-            return found.group(1).decode()
+            return found
         carry = chunk[-160:]
         offset += len(chunk)
 
@@ -467,8 +473,8 @@ def _exchange(proc, payload, events, stop, log=None):
         for stream, data in chunks:
             if stream is proc.stderr:
                 found = log is not None and _SOFT_DENIAL.search(tail[-160:] + data)
-                if found and not events.denied:
-                    events.denied = found.group(1).decode()
+                if found and not events.soft_denial:
+                    events.soft_denial = found.group(1).decode()
                 tail = (tail + data)[-8192:]
             else:
                 buffer.extend(data)
@@ -490,11 +496,11 @@ def _exchange(proc, payload, events, stop, log=None):
         raise RuntimeError("任务已停止。")
     if not events.answer.strip():
         detail = events.error + "\n" + tail.decode("utf-8", "replace")
-        tool = _denied(events, detail, log) if (log is not None or events.denied) else ""
-        # agy markers come from its private log and are definitive. For other CLIs a
-        # refusal recorded mid-turn must not mask a quota or login failure.
-        if tool and (events.agent == "agy" or not _INFRASTRUCTURE.search(events.error)):
-            raise ToolDenied(events.agent, tool)
+        # A final login or quota failure takes precedence over an earlier denial.
+        if not _INFRASTRUCTURE.search(events.error):
+            denial = _denied(events, detail, log)
+            if denial:
+                raise denial
         raise RuntimeError(_diagnosis(detail, code))
     return events.answer.strip()
 
@@ -573,6 +579,23 @@ def _terminate(proc):
     proc.wait()
 
 
+@contextmanager
+def _private_log():
+    """Use an anonymous log when possible. Some hosts cannot reopen /dev/fd."""
+    with tempfile.TemporaryFile() as log:
+        path = f"/dev/fd/{log.fileno()}"
+        try:
+            with open(path, "ab"):
+                pass
+        except (PermissionError, FileNotFoundError):
+            # A unique mode-0700 directory also protects a log reopened by the CLI.
+            with tempfile.TemporaryDirectory() as directory:
+                with tempfile.NamedTemporaryFile(dir=directory) as private:
+                    yield private, private.name, ()
+        else:
+            yield log, path, (log.fileno(),)
+
+
 def run(
     agent: str,
     executable: str,
@@ -608,14 +631,16 @@ def run(
         if WINDOWS and agent == "agy":
             with tempfile.NamedTemporaryFile(prefix="loft-", suffix=".log", delete=False) as tmp:
                 named_log = Path(tmp.name)
-        anonymous = agent == "agy" and not WINDOWS
-        with tempfile.TemporaryFile() if anonymous else nullcontext(named_log) as log:
-            if log is not None:
-                args[1:1] = ["--log-file", str(log) if WINDOWS else f"/dev/fd/{log.fileno()}"]
+        diagnostics = _private_log() if agent == "agy" and not WINDOWS else nullcontext(
+            (named_log, str(named_log) if named_log else "", ())
+        )
+        with diagnostics as (log, log_path, fds):
+            if log_path:
+                args[1:1] = ["--log-file", log_path]
             options = (
                 {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
                 if WINDOWS
-                else {"start_new_session": True, "pass_fds": (log.fileno(),) if anonymous else ()}
+                else {"start_new_session": True, "pass_fds": fds}
             )
             proc = subprocess.Popen(
                 args,

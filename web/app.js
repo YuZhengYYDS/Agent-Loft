@@ -66,12 +66,50 @@ setInterval(() => {
   if (!document.hidden)
     $$('[data-timer]').forEach((el) => (el.textContent = elapsed(Number(el.dataset.timer))));
 }, 1000);
-function statusFor(t) {
+function deliveries(t) {
+  // A dispatch creates assignments. Count the coordinator's report only once.
+  const reports = t.steps.filter((s) => s.phase !== 'dispatch');
+  const done = reports.filter((s) => s.status === 'succeeded').length;
+  return { done, total: reports.length };
+}
+function taskLabel(t) {
+  const { done, total } = deliveries(t);
+  const retried = (s) => s.retried || s.previous?.length;
+  if (t.status === 'failed') {
+    if (done && done < total) return ['waiting', `部分完成 ${done}/${total}`];
+    if (t.steps[0]?.phase === 'dispatch' && t.steps[0].status === 'failed') return ['failed', '分派失败'];
+    if (total > 1 && t.steps.every((s) => s.phase === 'dispatch' || s.status === 'failed'))
+      return ['failed', '全部失败'];
+  }
+  if (active(t)) {
+    if (t.steps.some((s) => s.status === 'running' && s.text_retry)) return ['running', '纯文本重试中'];
+    if (t.steps.some((s) => s.status === 'running' && retried(s))) return ['running', '恢复中'];
+    if (t.steps.some((s) => s.status === 'failed')) return ['waiting', '进行中 · 有异常'];
+  }
   if (t.status === 'succeeded' && (t.recovered || t.steps.some((s) => s.text_retry)))
-    return '<span class="tag waiting">含文字补充</span>';
-  if (t.status === 'failed' && t.steps.some((s) => s.status === 'succeeded'))
-    return '<span class="tag waiting">部分失败</span>';
-  return status(t.status);
+    return ['succeeded', '已完成 · 含文字重试'];
+  if (t.status === 'succeeded' && t.steps.some(retried)) return ['succeeded', '已完成 · 经重试'];
+  return [t.status, states[t.status]];
+}
+function statusFor(t) {
+  const [color, label] = taskLabel(t);
+  return `<span class="tag ${color}">${label}</span>`;
+}
+function taskNotice(t) {
+  const missing = t.steps.filter((s) => s.status === 'failed' && s.phase !== 'dispatch');
+  const retrying = t.steps.filter((s) => s.status === 'running' && s.text_retry);
+  const takeover = t.steps.some(
+    (s) => s.phase === 'summary' && s.status === 'running' && s.role?.includes('接手'),
+  );
+  const list = (steps) => steps.map((s) => names[s.agent]).join('、');
+  const parts = [];
+  if (missing.length) parts.push(list(missing) + ' 未交付。');
+  if (retrying.length) parts.push(list(retrying) + ' 正在纯文本重试（1/1）。');
+  else if (takeover) parts.push('统筹正在核对并接手未完成的部分。');
+  if (!parts.length) return '';
+  const { done } = deliveries(t);
+  if (done) parts.push(`已保留 ${done} 份报告。`);
+  return `<div class="notice" role="status">${ic('circle-alert')}<span>${esc(parts.join(''))}</span></div>`;
 }
 const dot = (s) => `<i class="dot ${s}"></i>`,
   time = (t) =>
@@ -236,7 +274,7 @@ function nav() {
     const task = state.tasks.find((t) => t.channel === c && active(t));
     return button(
       'channel',
-      label + (task ? dot(task.status) : ''),
+      label + (task ? dot(taskLabel(task)[0]) : ''),
       c === channel ? 'active' : '',
       `data-channel="${esc(c)}"`,
     );
@@ -264,10 +302,7 @@ function nav() {
       `<span class="truncate">${esc(dm() ? names[dm()] : channel)}</span>`,
   );
   $('#folder').title = '更换工作目录 · ' + cwd;
-  replace(
-    $('#folder'),
-    ic('folder') + `<span class="truncate">${esc(projectName(cwd))}</span>` + chev,
-  );
+  replace($('#folder'), ic('folder') + `<span class="truncate">${esc(projectName(cwd))}</span>` + chev);
   $$('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
   $('#office').hidden = view !== 'office';
   $('#chat').hidden = view !== 'chat';
@@ -339,18 +374,16 @@ function activity() {
       'tasklink',
       extra,
     );
-    const alert = t.alerts?.at(-1);
-    if (alert && active(t))
-      html += `<div class="notice">${ic('circle-alert')}<span>${esc(names[alert.agent])} · ${esc(alert.message)}</span></div>`;
-    const count = t.steps.filter((s) => s.status === 'succeeded').length;
-    html += `<div class="sectiontitle between"><span>${active(t) ? '当前进度' : '执行记录'}</span><span>${count} / ${t.steps.length}</span></div>`;
+    html += taskNotice(t);
+    const { done, total } = deliveries(t);
+    html += `<div class="sectiontitle between"><span>报告交付</span><span>${done} / ${total}</span></div>`;
     html += t.steps
       .map((s, i) => {
         const label =
           s.text_retry && s.status === 'running'
             ? '正在纯文本重试'
             : s.text_retry && s.status === 'succeeded'
-              ? '已补充文字分析'
+              ? '纯文本重试完成'
               : s.phase === 'summary' && s.status === 'running' && s.role.includes('接手')
                 ? '统筹补位中'
                 : s.status === 'succeeded'
@@ -386,7 +419,7 @@ function activity() {
           .map((j) =>
             button(
               'jump',
-              `<span class="truncate">${esc(j.title)}</span>${status(j.status)}`,
+              `<span class="truncate">${esc(j.title)}</span>${statusFor(j)}`,
               'option',
               `data-id="${j.id}"`,
             ),
@@ -412,6 +445,37 @@ function activity() {
 function chatRow(a, stamp, body, tag = '', action = '', id = '') {
   return `<article class="chatrow" id="${id}">${avatar(a)}<div class="grow"><div class="row"><strong>${a === 'system' ? '联调测试' : a === 'me' ? '我' : names[a]}</strong>${tag}<small>${date(stamp)}</small></div>${body}${action ? `<div class="actions">${action}</div>` : ''}</div></article>`;
 }
+function previousReports(step) {
+  return (step.previous || []).filter((old) => old.status === 'succeeded' && old.output);
+}
+function canRetryMember(t, s) {
+  return (
+    t?.flow === 'team' &&
+    t.status === 'failed' &&
+    t.steps[0].status === 'succeeded' &&
+    (!t.review || t.approved) &&
+    s?.phase === 'work' &&
+    s.status === 'failed'
+  );
+}
+function exportText(t) {
+  const out = ['# ' + t.title, taskLabel(t)[1], t.cwd, t.prompt, t.question];
+  for (const s of t.steps) {
+    const heading = names[s.agent] + ' · ' + phases[s.phase];
+    const prior = previousReports(s);
+    prior.forEach((old, i) => {
+      out.push(`## ${heading} · 历史版本 v${i + 1}`);
+      if (old.text_retry) out.push('纯文本重试，未重做受限操作。');
+      out.push(old.output);
+    });
+    const version = prior.length && s.status === 'succeeded' ? ' · v' + (prior.length + 1) : '';
+    out.push('## ' + heading + version);
+    if (s.text_retry) out.push('纯文本重试，未重做受限操作。');
+    if (s.status === 'failed') out.push('未交付', s.role);
+    out.push(s.output || s.error || states[s.status]);
+  }
+  return out.filter(Boolean).join('\n\n');
+}
 function thread(t) {
   const extra = `data-id="${t.id}"`;
   let html = chatRow(
@@ -420,16 +484,26 @@ function thread(t) {
     `<div class="plain">${esc(t.question || t.prompt)}</div>`,
     t.mode === 'edit' ? '<span class="tag edit">允许编辑</span>' : '',
   );
+  html += taskNotice(t);
   t.steps.forEach((s, i) => {
-    if (s.status === 'queued' || !s.started) return;
-    const tag = `<span class="tag ${s.phase}">${phases[s.phase]}</span>`,
+    const prior = previousReports(s);
+    if ((s.status === 'queued' || !s.started) && !prior.length) return;
+    const version = prior.length && s.status === 'succeeded' ? ' · v' + (prior.length + 1) : '';
+    const tag = `<span class="tag ${s.phase}">${phases[s.phase]}${version}</span>`,
       params = extra + ` data-index="${i}"`;
     let body = '',
       tools = '';
-    if (s.denial)
-      body += `<div class="notice">${ic('circle-alert')}<span>${esc(s.denial)} ${s.status === 'running' ? '正在做一次纯文本重试。' : s.status === 'succeeded' ? '已补充文字分析，未重做被拒的操作。' : '纯文本重试未完成。'}</span></div>`;
-    if (s.previous?.length)
-      body += `<details class="events"><summary>此前记录 · ${s.previous.length}</summary>${s.previous.map((old) => `<p class="plain">${esc(old.error || old.output)}</p>`).join('')}</details>`;
+    if (s.denial && s.text_retry && s.status !== 'failed')
+      body += `<div class="notice">${ic('circle-alert')}<span>${esc(s.denial)} ${s.status === 'running' ? '正在纯文本重试（1/1）。' : s.status === 'succeeded' ? '纯文本重试已完成，未重做受限操作。' : '纯文本重试已停止。'}</span></div>`;
+    let revision = 0;
+    for (const [n, old] of (s.previous || []).entries()) {
+      const label =
+        old.status === 'succeeded' && old.output
+          ? `历史版本 v${++revision}`
+          : '此前记录 · ' + states[old.status];
+      const events = (old.events || []).map((e) => `<p>${time(e.time)}　${esc(e.text)}</p>`).join('');
+      body += `<details class="events" data-detail="${t.id}-${i}-${n}"><summary>${label}</summary>${events}<p class="plain">${esc(old.error || old.output)}</p></details>`;
+    }
     if (s.events.length)
       body += `<details class="events" data-detail="${t.id}-${i}" ${s.status === 'running' ? 'open' : ''}><summary>工作动态 · ${s.events.length}</summary>${s.events.map((e) => `<p>${time(e.time)}　${esc(e.text)}</p>`).join('')}</details>`;
     if (s.status === 'succeeded') {
@@ -449,16 +523,32 @@ function thread(t) {
         tools += button('session', ic('external-link') + '在 VS Code 打开', '', params);
     } else if (s.status === 'running')
       body += `<div class="busy">${ic('loader-circle', 'spinner')} ${s.phase === 'dispatch' ? '正在拆解目标并分派任务…' : s.phase === 'summary' ? '正在核对成员报告…' : '正在工作…'}　${timer(s)}</div>`;
-    else body += `<div class="${s.error ? 'error' : 'events'}">${esc(s.error || states[s.status])}</div>`;
-    html += chatRow(s.agent, s.finished || s.started, body, tag, tools, 's' + t.id + '-' + i);
+    else {
+      body += `<div class="${s.error ? 'error' : 'events'}">${esc(s.error || states[s.status])}</div>`;
+      if (canRetryMember(t, s))
+        tools = button('retry', ic('rotate-ccw') + '单独重试 ' + names[s.agent], '', params);
+    }
+    html += chatRow(
+      s.agent,
+      s.finished || s.started || prior.at(-1)?.finished || t.created,
+      body,
+      tag,
+      tools,
+      's' + t.id + '-' + i,
+    );
   });
   if (t.error) html += `<div class="error">${esc(t.error)}</div>`;
   if (t.status === 'waiting')
     html += `<div class="review between"><b>分工待你确认</b>${button('review', '检查并分派', 'primary', extra)}</div>`;
-  let actions = active(t)
+  let actions = '';
+  const history = t.steps.some((s) => previousReports(s).length);
+  if (deliveries(t).done || history) {
+    const label = active(t) ? '导出已有报告' : '导出';
+    actions += button('export', ic('download') + label + (history ? '（含历史版本）' : ''), 'link', extra);
+  }
+  actions += active(t)
     ? button('stop', '停止任务', 'link danger', extra)
-    : button('export', ic('download') + '导出', 'link', extra) +
-      button('delete', ic('trash-2') + '删除', 'link', extra);
+    : button('delete', ic('trash-2') + '删除', 'link', extra);
   if (['failed', 'cancelled'].includes(t.status))
     actions += button('retry', ic('rotate-ccw') + '重试未完成部分', 'link', extra);
   return `<section class="thread" id="t${t.id}">${html}<div class="taskfoot">${statusFor(t)}<span class="truncate" title="${esc(t.cwd)}">${esc(projectName(t.cwd))}${t.finished ? ' · ' + Math.round((t.finished - t.created) / 1000) + ' 秒' : ''}</span>${actions}</div></section>`;
@@ -515,7 +605,10 @@ async function poll(force = false) {
       for (const row of fresh.tasks) {
         const last = state.tasks.find((t) => t.id === row.id)?.alerts?.at(-1)?.time || 0;
         for (const msg of row.alerts || [])
-          if (msg.time > last) notices.push(names[msg.agent] + ' · ' + msg.message);
+          if (msg.time > last)
+            notices.push(
+              msg.message.includes(names[msg.agent]) ? msg.message : names[msg.agent] + ' · ' + msg.message,
+            );
       }
       if (notices.length) notify(notices.join('  '));
     }
@@ -613,7 +706,7 @@ function settings() {
     '连接与设置',
     `<div id="agentList">${connections()}</div>${button('refresh', ic('refresh-cw') + '重新检测', 'secondary')}
   <hr class="divider"><b>工作目录</b><p>${esc(cwd)}</p><div class="row">${button('folder', ic('folder-open') + '更换目录', 'secondary')}${button('team', ic('users-round') + '分工设置', 'secondary')}</div>
-  <hr class="divider"><b>本机服务</b><p>面板只监听本机。任务由各自的命令行工具处理，使用现有账号和额度。目标、分工、必要的项目内容和回复会发送给参与的模型服务。记录保存在本机。</p><p>办公室只显示本面板发起的任务。编辑器草稿需要手动发送，后续对话留在对应应用中。</p>
+  <hr class="divider"><div class="between"><b>本机服务</b>${state.version ? `<small>Agent Loft v${esc(state.version)}</small>` : ''}</div><p>面板只监听本机。任务由各自的命令行工具处理，使用现有账号和额度。目标、分工、必要的项目内容和回复会发送给参与的模型服务。记录保存在本机。</p><p>办公室只显示本面板发起的任务。编辑器草稿需要手动发送，后续对话留在对应应用中。</p>
   ${button('shutdown', ic('power') + '停止本机服务', 'secondary danger')}`,
   );
 }
@@ -762,17 +855,20 @@ async function send() {
     return notify('先写下任务目标');
   }
   if (/^(我(已|已经)?)?(批准|确认|同意)了?[。！!]*$/.test(prompt)) {
-    const prev = current().find((t) => t.cwd === cwd && t.status === 'waiting');
-    const failed = current().find((t) => t.cwd === cwd && t.status === 'failed');
-    if (prev || failed) {
-      const t = prev || failed;
-      cache.set(t.id, await api('tasks/' + t.id));
+    const latest = () => current().find((row) => row.cwd === cwd);
+    const t = latest();
+    if (t?.status === 'waiting' || t?.status === 'failed') {
+      const detail = await api('tasks/' + t.id);
+      if (input.value.trim() !== prompt || latest()?.id !== t.id) return;
+      if (detail.status !== t.status || latest().status !== t.status)
+        return notify('任务状态已更新，请查看最新进度。');
+      cache.set(t.id, detail);
       input.value = '';
       fit();
-      await handle({ dataset: { id: t.id, act: prev ? 'review' : 'retry' } });
+      await handle({ dataset: { id: t.id, act: t.status === 'waiting' ? 'review' : 'retry' } });
       return;
     }
-    if (!selected()) return notify('当前没有待确认的分工或失败任务。请直接说明希望团队执行的操作。');
+    return notify('聊天消息无法批准命令。请在待确认的任务中检查分工，或说明下一步要做什么。');
   }
   const a = selected(),
     order = a ? [a] : [team.manager, ...team.workers],
@@ -1033,17 +1129,24 @@ async function handle(el) {
       await post('stop');
       notify('已请求停止');
       break;
-    case 'retry':
+    case 'retry': {
+      const single = index !== undefined;
+      if (single && !canRetryMember(t, s)) return notify('任务状态已更新，请查看最新进度。');
+      const scope = single
+        ? `仅重试 ${names[s.agent]}，随后由统筹重新汇总。`
+        : '重新执行未完成的部分。' + (t.flow === 'team' ? '统筹会重新汇总。' : '');
       modal(
-        '重试任务',
-        `<p>将保留已成功的成员报告，重新执行未完成的部分。${t.mode === 'edit' ? '本任务允许编辑，请先检查已写入的文件。' : ''}</p><b>${esc(t.title)}</b><p>${esc(t.cwd)}</p>`,
+        single ? '单独重试 ' + names[s.agent] : '重试任务',
+        `<b>${esc(t.title)}</b><p>${esc(t.cwd)}</p>${single ? `<p>${esc(s.role)}</p>` : ''}<p>${scope}保留已有报告和旧版汇总。</p><p>聊天中的批准无法传给已结束的进程。重试仍使用原权限。${t.mode === 'edit' ? '本任务允许编辑，请先检查已写入的文件。' : ''}</p>`,
         'doRetry',
-        '重试',
-        extra,
+        '确认重试',
+        extra + (single ? ` data-index="${index}"` : ''),
       );
       break;
+    }
     case 'doRetry':
-      await post('retry');
+      if (index !== undefined && !canRetryMember(t, s)) return notify('任务状态已更新，请查看最新进度。');
+      await post('retry', index === undefined ? {} : { index: Number(index) });
       break;
     case 'delete':
       modal(
@@ -1100,17 +1203,8 @@ async function handle(el) {
       break;
     }
     case 'export': {
-      const out = [
-        '# ' + t.title,
-        t.cwd,
-        t.prompt,
-        t.question,
-        ...t.steps.map(
-          (s) => `## ${names[s.agent]} · ${phases[s.phase]}\n\n${s.output || s.error || states[s.status]}`,
-        ),
-      ];
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([out.join('\n\n')], { type: 'text/markdown' }));
+      link.href = URL.createObjectURL(new Blob([exportText(t)], { type: 'text/markdown' }));
       link.download = 'Agent-Loft-' + id + '.md';
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);

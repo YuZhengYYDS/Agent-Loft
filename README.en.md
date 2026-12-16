@@ -10,7 +10,7 @@
 
 Give your team a goal in chat and watch each agent work at its desk. By default, Codex splits up the work, Antigravity and Claude Code tackle their assignments in parallel, and Codex brings their findings together.
 
-[Download v1.1.0](#downloads) · [Your first task](#your-first-task) · [Run from source](#run-from-source) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
+[Download v1.2.0](#downloads) · [Your first task](#your-first-task) · [Run from source](#run-from-source) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
 
 </div>
 
@@ -18,14 +18,14 @@ Give your team a goal in chat and watch each agent work at its desk. By default,
 
 ## Downloads
 
-[**Release v1.1.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.1.0) · December 16, 2026 · [SHA-256 checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/SHA256SUMS.txt)
+[**Release v1.2.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.2.0) · December 16, 2026 · [SHA-256 checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/SHA256SUMS.txt)
 
 | System | Processor | Download | Launch |
 | --- | --- | --- | --- |
-| Windows 10 / 11 | Intel or AMD · x64 | [Windows portable ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-Windows-x64.zip) | Extract the entire ZIP and double-click `Start.cmd` to open your browser |
-| macOS 13+ | Apple silicon · M series | [Mac ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-macOS-arm64.zip) | Extract and open `Agent Loft.app` in its own window |
-| macOS 13+ | Intel · x86_64 | [Mac ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-macOS-x86_64.zip) | Extract and open `Agent Loft.app` in its own window |
-| Source | Cross-platform | [v1.1.0 source ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.1.0.zip) | [Start the local service with Python](#run-from-source) |
+| Windows 10 / 11 | Intel or AMD · x64 | [Windows portable ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/Agent-Loft-1.2.0-Windows-x64.zip) | Extract the entire ZIP and double-click `Start.cmd` to open your browser |
+| macOS 13+ | Apple silicon · M series | [Mac ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/Agent-Loft-1.2.0-macOS-arm64.zip) | Extract and open `Agent Loft.app` in its own window |
+| macOS 13+ | Intel · x86_64 | [Mac ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.2.0/Agent-Loft-1.2.0-macOS-x86_64.zip) | Extract and open `Agent Loft.app` in its own window |
+| Source | Cross-platform | [v1.2.0 source ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.2.0.zip) | [Start the local service with Python](#run-from-source) |
 
 **Windows** includes a portable Python runtime. Keep the extracted files together. For quick access, create a desktop shortcut to `Start.cmd`.
 
@@ -33,9 +33,19 @@ Give your team a goal in chat and watch each agent work at its desk. By default,
 
 Install and sign in to each agent CLI you want to use. The downloads include Agent Loft only. Each CLI uses your own account and quota.
 
+## What’s new in v1.2.0
+
+A typical team task produces three reports. If Antigravity stops but Claude Code and the lead both deliver, the dashboard shows **部分完成 2/3** (2 of 3 reports delivered). Assigning the work does not count as a report.
+
+1. Choose **单独重试 Antigravity** (Retry Antigravity only) under its message. Agent Loft keeps Claude Code’s report and asks the lead for a fresh summary. Use **重试未完成部分** to retry all unfinished steps.
+2. Choose **导出已有报告** (Export available reports) while a retry is running. When the new summary arrives, you can inspect earlier versions and export them together as Markdown. Report history cannot undo file changes.
+3. After a recognized tool permission denial, only assignment planning and analysis-only steps get one automatic text-only retry. Blocked edits stay marked as failed. Typing “我批准了” in chat can open a review or retry dialog. It cannot authorize terminal commands.
+
+**Upgrading**　Let current tasks finish. Choose **停止本机服务** (Stop local service) in **连接与设置** (Connection and settings), then quit the old version. Extract the new release into a separate folder, launch it, and check that settings show `Agent Loft v1.2.0`. Keep the same data directory to retain task history.
+
 ## Your first task
 
-The v1.1.0 interface is in Simplified Chinese. The English preview above uses translated labels. The steps below include the exact text to look for in the app.
+The v1.2.0 interface is in Simplified Chinese. The English preview above uses translated labels. The steps below include the exact text to look for in the app.
 
 1. **Connect your agents.** Check that each CLI responds in a terminal. Open **我** (Me) in the lower left and select **重新检测** (Check again). If you have one agent installed, start with **私聊** (Direct messages).
 2. **Choose a project.** Click the folder in the upper right and select a working directory. On first launch, Agent Loft creates an empty `AgentLoft-Workspace` folder in your home directory.
@@ -54,7 +64,6 @@ The v1.1.0 interface is in Simplified Chinese. The English preview above uses tr
 
 - **Team chat (团队聊天)** supports channels, direct messages, and `@` mentions for individual assignments. Ask a follow-up on a reply, search with ⌘ K or Ctrl K, or export a conversation as Markdown.
 - **Pixel office (像素办公室)** updates as work progresses. Click a desk to see the assignment or message the agent. Click an activity entry to return to the conversation.
-- **Recovery** preserves completed reports. If a tool denies a request, Agent Loft may retry an eligible step once in a text-only session. Check which file changes actually went through.
 - **Editor integration** sends drafts to the Claude Code extension in VS Code or to Antigravity. Review and send the draft there. The office tracks tasks started in Agent Loft. Existing editor conversations stay separate.
 
 > [!IMPORTANT]
@@ -106,12 +115,13 @@ Participating CLIs can send prompts and relevant project content to their model 
 
 ```sh
 python3 -B -m unittest discover -s tests
+node --test tests/test_ui.js
 python3 tools/render-office.py
 python3 tools/render-office.py --lang en
 python3 tools/package.py windows
 ```
 
-Tests use simulated agents and require no model accounts. The office preview renderer needs Chrome or Chromium. Set `CHROME` to the browser executable if needed. The default preview uses Chinese labels. Pass `--lang en` for English. The Windows build downloads the [official CPython 3.14.11 embedded runtime](https://www.python.org/downloads/release/python-31411/) and verifies its SHA-256 checksum.
+Tests use simulated agents and require no model accounts. The UI tests run on Node.js. The office preview renderer needs Chrome or Chromium. Set `CHROME` to the browser executable if needed. The default preview uses Chinese labels. Pass `--lang en` for English. The Windows build downloads the [official CPython 3.14.11 embedded runtime](https://www.python.org/downloads/release/python-31411/) and verifies its SHA-256 checksum.
 
 On a Mac with Xcode Command Line Tools, run `bash native/build.sh` to build a universal app. Run `python3 tools/package.py all` to create all three ZIPs and the checksum file in `dist/`.
 

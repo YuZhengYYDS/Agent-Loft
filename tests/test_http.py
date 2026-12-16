@@ -4,6 +4,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import plistlib
 import sys
 import tempfile
 import threading
@@ -73,6 +74,11 @@ class HTTPTests(unittest.TestCase):
             return value
         finally:
             conn.close()
+
+    def test_service_and_mac_versions_match(self):
+        info = Path(__file__).resolve().parents[1] / "native/Info.plist"
+        version = plistlib.loads(info.read_bytes())["CFBundleShortVersionString"]
+        self.assertEqual(self.request("/api/state")["version"], version)
 
     def test_health_and_assets(self):
         self.assertEqual(self.httpd.server_address[0], "127.0.0.1")

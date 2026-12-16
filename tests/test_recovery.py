@@ -67,7 +67,7 @@ class RecoveryTests(unittest.TestCase):
 
     def create(self):
         job = self.desk.create(
-            dict(cwd=self.workspace, prompt="优化协作", steps=[dict(agent=a) for a in desk.NAMES])
+            dict(cwd=self.workspace, prompt="优化协作", mode="plan", steps=[dict(agent=a) for a in desk.NAMES])
         )
         self.assertTrue(self.arrived.wait(2))
         return job["id"]
@@ -95,7 +95,7 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(job["steps"][2]["output"], "已有交付")
         self.assertEqual(job["alerts"][-1]["code"], "takeover")
         self.assertEqual(self.calls.count(("agy", "plan", True)), 1)
-        self.assertEqual(self.calls.count(("claude", "edit", False)), 1)
+        self.assertEqual(self.calls.count(("claude", "plan", False)), 1)
 
     def test_automatic_retry_only_once(self):
         self.fail_again = True
@@ -117,7 +117,7 @@ class RecoveryTests(unittest.TestCase):
         tid = self.create()
         self.desk.action(tid, "stop", {})
         self.assertEqual(self.finish(tid)["status"], "cancelled")
-        self.assertEqual(self.calls.count(("codex", "edit", False)), 1)
+        self.assertEqual(self.calls.count(("codex", "plan", False)), 1)
 
     def test_revisions_stop_at_rest(self):
         rev = self.desk.watch(-1, 0)
@@ -181,7 +181,7 @@ class FallbackScopeTests(unittest.TestCase):
             "codex": ["上游方案X"],
             "agy": [self.progress_then(desk.runner.ToolDenied()), "文字补充"],
         }
-        job = self.start(["codex", "agy"], flow="relay")
+        job = self.start(["codex", "agy"], flow="relay", mode="plan")
         self.assertEqual(job["status"], "succeeded")
         retry = self.calls[-1]
         self.assertEqual(
@@ -221,6 +221,58 @@ class FallbackScopeTests(unittest.TestCase):
         # Member results survive the failed summary.
         self.assertEqual(job["steps"][1]["output"], "claude-report")
         self.assertEqual(job["steps"][2]["output"], "codex-report")
+
+    def test_edit_denial_does_not_turn_suggestions_into_success(self):
+        for flow in ("single", "team", "parallel", "relay"):
+            with self.subTest(flow=flow):
+                self.calls.clear()
+                self.plan = {
+                    "codex": ['{"agy":"修改文件","claude":"验证"}', "阶段汇总"],
+                    "agy": [desk.runner.ToolDenied("agy", "write_to_file")],
+                }
+                agents = ["agy"] if flow == "single" else ["codex", "agy", "claude"]
+                job = self.start(agents, flow=flow, mode="edit")
+                self.assertEqual(job["status"], "failed")
+                self.assertFalse(any(c["text_only"] for c in self.calls))
+                self.assertEqual(job["alerts"][0]["code"], "agy_tool_denied")
+                member = next(s for s in job["steps"] if s["agent"] == "agy")
+                self.assertEqual(member["status"], "failed")
+                self.assertIn("写入文件", member["denial"])
+                if flow == "team":
+                    self.assertIn("接手", self.calls[-1]["prompt"])
+                    self.assertIn("不得重做受限操作", self.calls[-1]["prompt"])
+                    self.assertEqual(job["steps"][2]["output"], "claude-report")
+
+    def test_targeted_retry_only_runs_selected_worker_and_new_summary(self):
+        self.plan = {
+            "codex": ['{"agy":"甲","claude":"乙"}', "初次汇总", "修订汇总"],
+            "agy": [self.progress_then(desk.runner.ToolDenied()), "补全甲"],
+            "claude": [RuntimeError("乙失败")],
+        }
+        before = self.start(["codex", "agy", "claude"])
+        tid = before["id"]
+        for invalid in (True, None, 0, -1, 3, 9, "1"):
+            with self.assertRaises(ValueError):
+                self.desk.action(tid, "retry", {"index": invalid})
+        self.calls.clear()
+        self.desk.action(tid, "retry", {"index": 1})
+        for _ in range(200):
+            job = self.desk.get(tid)
+            if job["status"] not in desk.ACTIVE:
+                break
+            time.sleep(0.01)
+        self.assertEqual([c["agent"] for c in self.calls], ["agy", "codex"])
+        self.assertIn("不得重做受限操作", self.calls[0]["prompt"])
+        self.assertIn("已看过目录结构", self.calls[0]["prompt"])
+        self.assertEqual(job["status"], "failed")
+        self.assertEqual(job["steps"][2], before["steps"][2])
+        self.assertEqual(job["steps"][1]["previous"][0]["events"], before["steps"][1]["events"])
+        self.assertEqual(job["steps"][-1]["previous"][0]["output"], "初次汇总")
+        self.assertEqual(job["steps"][-1]["output"], "修订汇总")
+        self.assertIn("补全甲", self.calls[-1]["prompt"])
+        self.assertIn("乙失败", self.calls[-1]["prompt"])
+        with self.assertRaises(ValueError):
+            self.desk.action(tid, "retry", {"index": 1})
 
     def test_plan_summary_falls_back_to_text(self):
         self.plan = {"agy": ['{"claude":"甲","codex":"乙"}', desk.runner.ToolDenied(), "文字汇总"]}

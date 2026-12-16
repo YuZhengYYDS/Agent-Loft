@@ -224,6 +224,39 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(recovered["steps"][1]["previous"][-1]["error"], "临时错误")
         self.assertEqual(recovered["steps"][-1]["output"], "修订汇总")
 
+    def test_targeted_retry_after_shutdown_keeps_unfinished_peers_retryable(self):
+        self.responses["agy"] = [RuntimeError("成员失败"), "重试成功"]
+        self.responses["codex"].extend(["部分汇总", "最终汇总"])
+        tid = self.create(review=True)
+        self.wait(tid, "waiting")
+        self.desk.action(tid, "continue", {})
+        task = self.wait(tid, "failed")
+        self.desk.close()
+
+        # Simulate a shutdown with one failed worker and its peer still running.
+        task.update(status="running", finished=None)
+        task["steps"][2].update(status="running", output="", finished=None)
+        task["steps"][-1].update(status="queued", output="", finished=None, events=[])
+        (self.data / f"{tid}.json").write_text(json.dumps(task), encoding="utf-8")
+        self.start_desk()
+        self.calls.clear()
+        self.desk.action(tid, "retry", {"index": 1})
+        partial = self.wait(tid, "failed")
+        self.assertEqual([c.agent for c in self.calls], ["agy", "codex"])
+        self.assertEqual(partial["steps"][2]["status"], "cancelled")
+        self.assertIn("接手", self.calls[-1].prompt)
+        self.assertTrue(self.desk.state()["tasks"][0]["steps"][1]["retried"])
+
+        self.calls.clear()
+        self.desk.action(tid, "retry", {})
+        done = self.wait(tid)
+        self.assertEqual([c.agent for c in self.calls], ["claude", "codex"])
+        self.assertEqual(done["steps"][-1]["previous"][-1]["output"], "部分汇总")
+        self.assertEqual(done["steps"][-1]["output"], "最终汇总")
+        self.desk.close()
+        self.start_desk()
+        self.assertEqual(self.desk.get(tid), done)
+
     def test_retry_after_cancelled_review_waits_for_approval(self):
         tid = self.create(review=True)
         self.wait(tid, "waiting")

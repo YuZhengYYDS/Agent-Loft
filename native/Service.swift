@@ -25,6 +25,17 @@ struct LocalService {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
         process.arguments = ["-B", "-E", "-s", script.path, "--no-open"]
+        // An existing Mac installation can keep its default folder locally.
+        // A caller's explicit workspace always takes precedence.
+        var env = ProcessInfo.processInfo.environment
+        var isDirectory: ObjCBool = false
+        if env["RELAY_WORKSPACE"] == nil,
+           let folder = UserDefaults.standard.string(forKey: "DefaultWorkspace"),
+           folder.hasPrefix("/"),
+           FileManager.default.fileExists(atPath: folder, isDirectory: &isDirectory), isDirectory.boolValue {
+            env["RELAY_WORKSPACE"] = folder
+        }
+        process.environment = env
         process.currentDirectoryURL = directory
         process.standardInput = FileHandle.nullDevice
         let output = Pipe()

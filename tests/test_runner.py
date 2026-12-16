@@ -13,6 +13,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import runner
+import desk
 
 
 SESSION = "00000000-0000-0000-0000-000000000001"
@@ -237,9 +238,43 @@ class RunnerTests(unittest.TestCase):
         with self.assertRaises(runner.ToolDenied) as caught:
             self.invoke("agy")
         self.assertEqual(caught.exception.code, "agy_bash_denied")
+        self.assertIn("非交互模式下自动拒绝", str(caught.exception))
         self.assertNotIn("private", str(caught.exception))
         self.assertEqual(self.log, [])
         self.assertEqual(list(self.path.iterdir()), [self.executable])
+
+    def test_print_mode_denial_through_real_runner_and_coordinator(self):
+        self.script(
+            'sys.stdin.read()\n'
+            'rules = json.loads(sys.argv[sys.argv.index("--settings") + 1]).get("permissions", {})\n'
+            'with open("attempts", "a") as f: f.write(json.dumps(rules) + "\\n")\n'
+            'if "deny" in rules:\n'
+            '    print(json.dumps({"event":"result","result":{"status":"SUCCESS","response":"分析报告"}}))\n'
+            'else:\n'
+            '    with open(sys.argv[sys.argv.index("--log-file") + 1], "a") as f:\n'
+            '        f.write(\'Print mode: soft-denying tool confirmation "Bash" at step 2\\n\')\n'
+            '    print(json.dumps({"event":"result","result":{"status":"ERROR","error":"raw-cli-error-for-redaction"}}))\n'
+            '    sys.exit(1)'
+        )
+        with patch.object(desk, "discover", return_value=str(self.executable)):
+            board = desk.Desk(self.path / "data", check=False)
+        self.addCleanup(board.close)
+        job = board.create(
+            dict(cwd=str(self.path), flow="single", mode="plan", prompt="分析", steps=[dict(agent="agy")])
+        )
+        deadline = time.monotonic() + 5
+        while job["status"] in desk.ACTIVE and time.monotonic() < deadline:
+            time.sleep(0.01)
+            job = board.get(job["id"])
+        self.assertEqual(job["status"], "succeeded", job)
+        self.assertEqual(job["steps"][0]["output"], "分析报告")
+        self.assertEqual([a["code"] for a in job["alerts"]], ["agy_bash_denied"])
+        self.assertIn("自动拒绝", job["alerts"][0]["message"])
+        self.assertNotIn("raw-cli-error-for-redaction", json.dumps(job))
+        first, retry = map(json.loads, (self.path / "attempts").read_text().splitlines())
+        self.assertNotIn("deny", first)
+        self.assertNotIn("allow", retry)
+        self.assertIn("command(*)", retry["deny"])
 
     def test_denial_classification(self):
         self.simulate({"event":"result","result":{"status":"ERROR","error":"Bash permission denied"}})
@@ -254,6 +289,46 @@ class RunnerTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(RuntimeError, "网络"):
             self.invoke("agy")
+
+    def test_command_error_without_print_mode_marker(self):
+        # Redacted command error from a failed turn. No "Bash" in this payload.
+        detail = ('permission check failed for command "ls -la /项目/private": '
+                  'user denied permission to run command:\nls -la /项目/private')
+        self.simulate({"event": "result", "result": {"status": "ERROR", "error": detail}})
+        with self.assertRaises(runner.ToolDenied) as caught:
+            self.invoke("agy")
+        self.assertEqual(caught.exception.code, "agy_bash_denied")
+        self.assertNotIn("自动拒绝", str(caught.exception))
+        self.assertNotIn("private", str(caught.exception))
+
+    def test_final_auth_or_quota_failure_beats_earlier_denial(self):
+        for agent in ("agy", "claude"):
+            for message, label in (("login required", "登录"), ("quota exhausted", "额度")):
+                with self.subTest(agent=agent, message=message):
+                    if agent == "agy":
+                        self.simulate(
+                            {"event": "step_update", "step_update": {
+                                "step_type": "tool", "tool_name": "Bash", "error": "Approval required"}},
+                            {"event": "result", "result": {"status": "ERROR", "error": message}},
+                        )
+                    else:
+                        self.simulate({"type": "result", "is_error": True, "errors": [message],
+                                       "permission_denials": [{"tool_name": "Read"}]})
+                    with self.assertRaisesRegex(RuntimeError, label) as caught:
+                        self.invoke(agent)
+                    self.assertNotIsInstance(caught.exception, runner.ToolDenied)
+
+    @unittest.skipIf(os.name == "nt", "POSIX file descriptor fallback")
+    def test_restricted_log_is_private_and_cleaned_on_failure(self):
+        with patch("runner.open", side_effect=PermissionError()):
+            with self.assertRaisesRegex(RuntimeError, "中断"):
+                with runner._private_log() as (log, path, fds):
+                    self.assertEqual(fds, ())
+                    folder = Path(path).parent
+                    self.assertEqual(folder.stat().st_mode & 0o077, 0)
+                    self.assertEqual(Path(path).stat().st_mode & 0o077, 0)
+                    raise RuntimeError("中断")
+        self.assertFalse(folder.exists())
 
     def test_agy_non_shell_tool_denial(self):
         # Plan mode may refuse file tools too, not only Bash.

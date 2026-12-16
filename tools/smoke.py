@@ -77,6 +77,7 @@ def smoke(root, temp):
     try:
         if sys.platform == "win32":
             verify_windows_runtime(root, port)
+        check(state.get("version"), "Missing service version")
         check(state["tasks"] == [] and (temp / "data").is_dir(), "Expected a fresh task store")
         check(set(state["agents"]) == {"codex", "agy", "claude"}, "Missing agents")
         check(not any(a["path"] for a in state["agents"].values()), "Agent isolation failed")
