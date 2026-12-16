@@ -32,8 +32,10 @@ def windows(local):
     target = DIST / f"{PREFIX}-Windows-x64.zip"
     files = [
         "Start.cmd", "launch.py", "desk.py", "server.py", "runner.py", "model_catalog.py", "relay",
-        "README.md", "README.en.md", "preview/office.png", "preview/office-en.png", "LICENSE",
+        "README.md", "README.en.md", "LICENSE",
     ]
+    for name in ("office", "chat", "loop", "report"):
+        files.extend([f"preview/{name}.png", f"preview/{name}-en.png"])
     for pattern in ("web/*.js", "web/*.html", "web/*.css", "web/img/*.svg", "licenses/*"):
         files.extend(sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob(pattern) if not p.name.startswith(".")))
     with ZipFile(target, "w") as archive:

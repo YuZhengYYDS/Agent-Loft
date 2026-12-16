@@ -1,21 +1,16 @@
 <div align="center">
 
-<img src="web/img/loft.svg" width="60" alt="">
+# <img src="web/img/loft.svg" width="40" height="40" align="absmiddle" alt=""> Agent Loft
 
-# Agent Loft
-
-[![MIT 许可证](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE)
-[![最新发行版](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/latest)
-[![主分支构建与测试状态](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml)
-[![下载 macOS 和 Windows 版](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-64748b?style=flat-square)](#下载)
+[![MIT 许可证](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![最新发行版](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/latest) [![主分支构建与测试状态](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![下载 macOS 和 Windows 版](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-64748b?style=flat-square)](#下载)
 
 **简体中文**　·　[English (EN)](README.en.md)
 
-**一间给 Codex、Antigravity 和 Claude Code 的像素办公室**
+**Codex、Antigravity 和 Claude Code 的像素办公室**
 
-在团队聊天里交代目标，在办公室看分工和进度。默认由 Codex 拆解任务，两位成员并行执行，再由 Codex 汇总结果。开启 Loop 后，统筹会根据结果继续分派，直到目标达成或遇到阻碍。
+在本机的团队聊天里派活，到像素办公室看进度。开启 Loop，统筹会逐轮验收，把剩下的工作再派下去。
 
-[下载 v1.5.0](#下载) · [新版 Loop](#loop) · [进度与停止](#进度与停止任务) · [选择模型](#按成员选择模型) · [第一次派活](#第一次派活) · [从源码运行](#从源码运行) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases)
+[📦&nbsp;下载&nbsp;v1.5.0](#下载)　 [🚀&nbsp;第一次派活](#第一次派活)　 [🔁&nbsp;Loop](#loop)　 [🎛️&nbsp;选择模型](#按成员选择模型)　 [💻&nbsp;从源码运行](#从源码运行)
 
 </div>
 
@@ -23,92 +18,127 @@
 
 ## 下载
 
-[**Release v1.5.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.5.0) · 2026 年 12 月 16 日 · [SHA-256 校验值](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/SHA256SUMS.txt)
+[**Release v1.5.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.5.0) · 2026 年 12 月 16 日 · [SHA-256 校验值](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/SHA256SUMS.txt) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases)
 
-| 系统 | 处理器 | 下载 | 启动方式 |
-| --- | --- | --- | --- |
-| Windows 10 / 11 | Intel 或 AMD · x64 | [Windows 便携版 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/Agent-Loft-1.5.0-Windows-x64.zip) | 完整解压，双击 `Start.cmd`，在默认浏览器打开 |
-| macOS 13+ | Apple 芯片 · M 系列 | [Mac 版 ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/Agent-Loft-1.5.0-macOS-arm64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
-| macOS 13+ | Intel · x86_64 | [Mac 版 ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/Agent-Loft-1.5.0-macOS-x86_64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
-| 源码 | 跨平台 | [v1.5.0 源码 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.5.0.zip) | [用 Python 启动本机服务](#从源码运行) |
+| 系统 | 处理器 | 下载 |
+| --- | --- | --- |
+| 🪟 Windows 10 / 11 | Intel 或 AMD | [Windows x64 便携版 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/Agent-Loft-1.5.0-Windows-x64.zip) |
+| 🍎 macOS 13+ | Apple 芯片 | [macOS ARM64 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/Agent-Loft-1.5.0-macOS-arm64.zip) |
+| 🍎 macOS 13+ | Intel | [macOS x86_64 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/Agent-Loft-1.5.0-macOS-x86_64.zip) |
+| 🧩 源码 | 跨平台 | [源码 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.5.0.zip) |
 
-**Windows** 便携版内置 Python，无需额外安装 Python。请保留整个解压目录，在桌面创建 `Start.cmd` 的快捷方式即可。
+🪟 **Windows**　完整解压后双击 `Start.cmd`，在浏览器中打开面板。便携版内置 Python。请保留整个目录，可为启动脚本创建桌面快捷方式。
 
-**Mac** 可在苹果菜单的「关于本机」查看芯片。独立窗口需要可用的 `/usr/bin/python3`（3.9+，可通过 Xcode 命令行工具安装）。应用使用本地签名，未经 Apple 公证，系统可能拦截下载的应用。也可以按下方说明从源码运行或在本机编译。
+🍎 **macOS**　在苹果菜单 →「关于本机」查看芯片。M 系列选 ARM64，Intel 选 x86_64。解压后打开 `Agent Loft.app`。
 
-两个平台都需要自行安装并登录想使用的 Agent。下载包不包含这些工具、账号或模型额度。
+<details>
+<summary>🐍 Mac 需要 Python 3.9+，查看安装和签名说明</summary>
 
-**从旧版升级**　等任务结束后，在「连接与设置」中点「停止本机服务」，再退出旧版。将新版解压到独立目录并启动，确认设置显示 `Agent Loft v1.5.0 · 构建 9`。沿用原数据目录即可保留任务历史和模型偏好。
+桌面版使用 `/usr/bin/python3`，可通过 Xcode 命令行工具安装。应用采用本地签名，未经 Apple 公证。若 macOS 拦截下载的应用，可[从源码运行](#从源码运行)或[在本机编译](#开发与打包)。
 
-## Loop
+</details>
 
-**v1.5.0 新增持续分派，默认关闭。** 开启后，团队任务不限轮次。每轮成员并行执行，统筹核对报告和验收标准，决定继续分派剩余工作、提交最终结果，或说明阻碍。私聊和 `@` 单独指派仍只执行一次。
+<details>
+<summary>📂 从旧版升级并保留记录</summary>
 
-1. 在团队频道点输入框右上角的 **Loop**，打开「启用 Loop」。也可以在「分工设置」中开启。
-2. 选填「本次验收标准」，例如「所有测试通过，报告附上测试命令和结果」。留空则按任务目标验收。开关会保留，验收标准只用于当前频道和项目的下一条团队任务。
-3. 要让统筹自动继续，**不要勾选「每轮分派前由我确认和修改分工」**。如果想逐轮调整分工，就勾选此项。保存设置后发送任务。
+等任务结束，在「连接与设置」点「停止本机服务」，再退出旧版。将新版解压到独立目录，沿用原数据目录即可保留任务历史和模型偏好。启动后在设置里核对 `Agent Loft v1.5.0 · 构建 9`。
 
-团队聊天和像素办公室都会显示当前轮次。在聊天中展开之前的轮次可查看分工和报告，也可将各轮报告一起导出为 Markdown。统筹执行失败或未给出明确结论时，系统会停止分派并保留已有报告。
-
-> [!NOTE]
-> 每轮都会消耗模型额度，关闭窗口后任务仍会运行。要结束当前循环，点聊天中的 **停止任务** 或任务动态里的 **停止循环**。关闭 Loop 开关只影响后续任务。
-
-## 进度与停止任务
-
-- **查看进度**　面板将约 120 毫秒内连续收到的进展合并刷新。翻看之前的报告时，新进展会追加到对应步骤，避免把你拉回聊天底部。切回窗口时会同步最新记录。
-- **判断等待时间**　运行中的步骤连续 20 秒没有新进展时，聊天中会显示「距上次进展」和等待时长。任务仍在运行。
-- **停止任务**　排队中的任务会立即取消。运行中的任务收到停止请求后会显示「正在停止」，忽略随后到达的回复，并阻止后续自动重试和汇总。已交付的报告会保留，已写入的文件不会自动回滚。
-- **保存记录**　本机服务约每半秒集中保存一次普通进度，减少重复写入。任务状态、告警、会话 ID 和交付结果会立即保存。若服务意外退出，最近一批普通进度可能丢失。
-
-## 按成员选择模型
-
-你可以为 Codex、Antigravity 和 Claude Code 分别指定模型。也可以只改一位成员，其他成员继续使用各自工具的默认模型。
-
-1. 在团队聊天或像素办公室的输入框旁点 **模型**，也可以点击工位，再点 **选择模型**。
-2. 从各成员的下拉列表中选择模型。点 **刷新列表** 可重新查询已登录的命令行工具。如果列表里没有需要的模型，选 **手动输入模型 ID**。实际可用范围取决于账号权限和工具版本。
-3. 点 **保存选择**。桌面版与连接到同一本机服务的网页共用这份偏好，从下一条新任务开始生效。要恢复某位成员的默认模型，选 **跟随工具默认** 并保存。
-
-统筹分派和汇总时沿用同一选择。聊天记录、任务动态和导出的 Markdown 会显示指定的模型。**追问** 或 **重试** 时可临时换模型，不改变已保存的偏好。换模型追问会新建会话并附上之前的回复。
-
-也可以[从终端分派任务](#从终端分派任务)，用 `--model` 只为本次任务指定模型。Agent Loft 不会修改编辑器或命令行工具的全局设置。
+</details>
 
 ## 第一次派活
 
-1. **连接成员。** 先在终端里确认需要的工具可以正常对话。打开 Agent Loft，点击左下角「我」重新检测。只装了一位成员时，可以先用私聊。
-2. **选项目。** 点击右上角的文件夹，选择本次任务的工作目录。初次启动会在个人主目录下创建空的 `AgentLoft-Workspace`。
-3. **检查分工。** 进入「分工设置」，选择统筹和执行成员，勾选「每轮分派前由我确认和修改分工」。第一次试用建议切换到「仅分析」。
-4. **发出目标。** 在「团队协作」粘贴下面这条消息，按 Mac 的 ⌘ Enter 或 Windows 的 Ctrl Enter。点「检查并分派」查看或调整分工，然后点「确认分派」。
+先安装并登录要用的命令行工具。点击成员名可查看工具文档。默认由 Codex 统筹，Antigravity 和 Claude Code 并行执行。下面以核对 README 为例。
 
-> 检查这个项目的首次使用体验。请 Antigravity 对照目录和 README 找出漏写的步骤，请 Claude Code 检查启动脚本和测试。最后由 Codex 按影响程度列出前三个问题，附文件位置和验证方法。
+<div align="center">
+<table>
+<tr>
+  <td align="center" width="240">
+    <a href="https://developers.openai.com/codex/cli/"><img src="web/img/codex.svg" width="48" height="48" alt=""><br><strong>Codex</strong></a><br>
+    <code>codex</code><br>分派任务、验收结果
+  </td>
+  <td align="center" width="240">
+    <a href="https://antigravity.google/docs/cli/headless/"><img src="web/img/agy.svg" width="48" height="48" alt=""><br><strong>Antigravity</strong></a><br>
+    <code>agy</code><br>核对安装依赖
+  </td>
+  <td align="center" width="240">
+    <a href="https://code.claude.com/docs/en/cli-reference"><img src="web/img/claude.svg" width="48" height="48" alt=""><br><strong>Claude Code</strong></a><br>
+    <code>claude</code><br>检查启动入口
+  </td>
+</tr>
+</table>
+</div>
 
-| 成员 | 本机命令 | 默认职责 |
-| --- | --- | --- |
-| [Codex CLI](https://developers.openai.com/codex/cli/) | `codex` | 拆解目标，分派任务，核对报告并汇总 |
-| [Antigravity CLI](https://antigravity.google/docs/cli/headless/) | `agy` | 执行独立分工，回传进度和结果 |
-| [Claude Code](https://code.claude.com/docs/en/cli-reference) | `claude` | 与另一位成员同时开工，独立交付 |
+1. **连接成员**　在终端确认各工具能回复，再点左下角的「我」→「重新检测」。在「分工设置」选一位统筹和一到两位执行成员，点「保存分工」。只装了一个工具时，可用「私聊」或在消息开头 `@` 这位成员。
+2. **选项目**　点右上角的文件夹，选一个有 README 的项目，点「使用此目录」。首次启动时，默认工作区 `~/AgentLoft-Workspace` 是空目录。
+3. **发任务**　在「团队协作」把「允许编辑」切换为「仅分析」。想体验多轮协作，可以先[设置 Loop](#loop)。输入下面的目标，按 `⌘ Enter`（Mac）或 `Ctrl Enter`（Windows）。
+
+> 核对 README 里的安装与启动步骤，列出需要修正的命令。
 
 ### 两个视图，一组任务
 
-- **团队聊天**支持频道、私聊和 `@` 单独指派。点击某条回复可追问，按 ⌘ K 或 Ctrl K 搜索记录，完成后可导出 Markdown。
-- **像素办公室**会随任务状态更新。点击工位可看分工或发起私聊，点击任务动态可回到原消息。上图是从应用动画中导出的演示帧。
-- **编辑器联动**可以把草稿送到 VS Code 的 Claude Code 扩展或 Antigravity。请在对应应用里确认并发送。办公室只展示从 Agent Loft 发起的任务，已有编辑器会话保持独立。
+![团队聊天示例。Codex 拆分目标，Antigravity 核对依赖，Claude Code 检查启动入口。](preview/chat.png)
+
+- **💬 团队聊天**　查看成员报告和统筹汇总，追问某条回复，用 `⌘ K` 或 `Ctrl K` 搜索任务，或导出 Markdown。
+- **🏢 像素办公室**　点工位看分工或私聊。点「任务动态」里的步骤可回到对应的聊天记录。
 
 > [!IMPORTANT]
-> 默认允许所有参与成员编辑所选目录。请先保存重要改动，避免让两位成员写同一文件。停止任务不会自动回滚。需要只读建议时，请在发送前选择「仅分析」。各工具和操作系统仍可拒绝操作。
+> 「仅分析」覆盖本次任务的所有轮次。发送后，输入框恢复「允许编辑」。默认所有成员都可编辑所选项目，实际权限由命令行工具和操作系统决定。编辑前先保存工作，并给成员分配不同的文件。
+
+## Loop
+
+团队默认只跑一轮。开启 **Loop** 后，**轮次不限**。每轮结束时，统筹会决定继续分派、交付结果，或说明任务为何受阻。 私聊和 `@` 单独指派始终只执行一次。
+
+**发送前**，在团队频道点输入框右上角的 **Loop**，打开「启用 Loop」，选填「本次验收标准」，再点「保存设置」。留空时，统筹按任务目标验收。如果上面的任务已经发出，重新选「仅分析」再发一次。
+
+> 分别核对 macOS 和 Windows 的启动命令，每项附文件路径和行号。
+
+示例项目 `garden-demo` 第一轮只核对了 macOS。Codex 在第二轮安排补查 Windows，汇总时指出 README 第 24 行应把 `start.bat` 改为 `Start.cmd`。
+
+| 设定验收标准 | 查看第二轮结果 |
+| :---: | :---: |
+| ![Loop 已开启，统筹按 macOS 和 Windows 两项标准自动验收](preview/loop.png) | ![第二轮补查 Windows 启动入口，Codex 汇总两轮结果](preview/report.png) |
+
+- **分派前确认**　默认由统筹自动派活。要逐轮调整，勾选「每轮分派前由我确认和修改分工」，每轮点「检查并分派」→「确认分派」。
+- **查看结果**　两个视图都显示当前轮次。在聊天里展开任一轮可查看分工和报告，也可一次导出全部轮次。
+- **下次使用**　窗口记住 Loop 和确认选项。验收标准只用于当前频道、当前项目的下一条团队任务，刷新页面会清空未发送的标准。
+
+## 进度与停止任务
+
+**每轮都会消耗模型额度。关闭窗口后任务仍会运行。** 要结束当前任务，点聊天中的「停止任务」或任务动态里的「停止循环」。关闭 Loop 开关只影响后续任务。已交付的报告和已写入的文件都会保留。
+
+| 面板显示 | 接下来怎么做 |
+| --- | --- |
+| 距上次进展 | 这一步已连续 20 秒没有新动态，任务仍在运行。可以继续等或停止任务。 |
+| 部分完成 2/3 | 默认三人团队已交付两份报告。分派本身不计入报告数。展开失败步骤查看原因。 |
+| 任务受阻 | 统筹已结束循环。在同一频道和项目补充信息，下一条消息默认会带上之前的上下文。 |
+| 正在停止 | 等当前进程退出。系统忽略迟到的回复，停止后续重试和汇总。排队任务立即取消。 |
 
 ### 成员中断时怎么办
 
-关闭 Loop 时，默认三人团队通常交付三份报告。假如 Antigravity 中断，Claude Code 和统筹都已交付，面板会显示 **部分完成 2/3**。任务分派不计入报告数。开启 Loop 时，统筹可以接手缺失的工作，核对结果后再决定是否继续。
+统筹会尝试接手未完成的工作并复核结果。如果 Antigravity 失败，在它的消息下点「单独重试 Antigravity」，选好本次使用的模型，再点「确认重试」。其他成员已交付的报告会保留，统筹重新汇总。要重试所有未完成步骤，点「重试未完成部分」。Loop 从当前轮继续。
 
-1. 打开失败成员的消息，点 **单独重试 Antigravity**。在「本次重试的模型」里沿用原模型或换一个，再点 **确认重试**。Claude Code 的报告会保留，统筹会用新的结果重新汇总。要处理所有失败步骤，可以选 **重试未完成部分**。
-2. 重试期间可选择 **导出已有报告**。新的汇总完成后，可以查看旧版汇总，也可以将各版本一起导出为 Markdown。报告历史不会回滚文件。
-3. 只有分派和「仅分析」步骤遇到可识别的工具审批拒绝时，才会尝试一次纯文本重试。编辑任务受阻会保留失败状态。聊天里输入「我批准了」只能打开分工检查或重试确认，不能授权终端命令。
+重试期间可「导出已有报告」，完成后可对照新旧汇总并一起导出。统筹执行失败或没有给出明确的循环结论时，分派停止，已有报告保留。
 
-**给 Antigravity 派活**　选择具体的项目文件夹，并在分工里给出已知文件。例如「核对 README.md 和 native/Info.plist 的版本号，注明无法验证的部分」。面板会分别提示文件读写和命令权限问题。工作区允许编辑时，工具仍可能拒绝读取 Git 内部文件。
+<details>
+<summary>🔐 工具拒绝了文件访问或终端命令</summary>
+
+分派或「仅分析」步骤遇到可识别的审批拒绝时，系统会自动用纯文本重试一次。编辑步骤被拒绝时会标记为失败。在聊天里输入「我批准了」可以打开分工检查或重试对话框，无法授权终端命令。
+
+给 Antigravity 指定项目目录和具体文件，例如「核对 `README.md` 和 `native/Info.plist` 的版本号」。面板会区分文件权限和命令权限。即使允许编辑，工具也可能限制读取 Git 内部文件。
+
+</details>
+
+## 按成员选择模型
+
+点输入框旁的「模型」，或点工位 →「选择模型」。为要调整的成员选择模型，点「保存选择」。统筹用同一模型分派和汇总，其他成员沿用各自的设置。选「跟随工具默认」可恢复该成员的命令行默认模型。
+
+- **找不到模型**　点「刷新列表」或「手动输入模型 ID」。可用模型取决于账号权限和工具版本。
+- **只换这一次**　追问或重试时可临时换模型，也可[从终端分派任务](#从终端分派任务)时用 `--model` 指定。换模型追问会新建会话，并附上之前的回复。
+- **查看当前选择**　聊天、任务动态和导出的报告会标出指定模型。连接同一本机服务的桌面版和网页共享模型偏好，从下一条新任务开始生效。
 
 ## 从源码运行
 
-后端只使用 Python 标准库。macOS 使用 Python 3.9 或更新版本，Windows 使用 Python 3.10 或更新版本。
+后端只用 Python 标准库。macOS 需要 Python 3.9+，Windows 需要 Python 3.10+。下载源码 ZIP 的用户可直接在解压后的项目目录执行启动命令。
 
 ```sh
 git clone https://github.com/YuZhengYYDS/Agent-Loft.git
@@ -116,60 +146,66 @@ cd Agent-Loft
 python3 -B launch.py
 ```
 
-Windows 可直接双击仓库中的 `Start.cmd`，或运行 `py -3 -B launch.py`。启动器默认打开 [本机面板](http://127.0.0.1:47831/)。加上 `--no-open` 可仅启动服务。
+Windows 可双击 `Start.cmd` 或运行 `py -3 -B launch.py`。启动器默认打开[本机面板](http://127.0.0.1:47831/)。加 `--no-open` 可只启动服务。
 
 ### 从终端分派任务
 
-请在源码目录或 Windows 便携版目录中运行以下命令。Windows 便携版可将 `python3` 替换为 `.\runtime\python.exe`。Mac 应用包不含 `relay` 脚本，启动应用后可在源码目录中使用该脚本。
+先启动 Agent Loft，再在源码目录或 Windows 便携版目录运行 `relay`。Mac 应用用户从源码目录调用脚本。Windows 便携版可把 `python3` 换成 `.\runtime\python.exe`。下例用 `--cwd .` 检查当前目录，检查其他项目时换成项目路径。
 
 ```sh
-python3 relay list
-python3 relay run "对照代码检查文档" --cwd . --plan --review
-python3 relay run "列出测试入口" --agents claude --model claude=sonnet --cwd . --plan --wait
-python3 relay show TASK_ID
+python3 relay run "核对 README 里的启动命令" --cwd . --plan --loop --criteria "每条命令注明入口文件和行号" --wait
 ```
 
-`--agents codex,agy,claude` 中第一位负责统筹。加 `--review` 会先等你在面板确认分工。可重复使用 `--model 成员=模型ID`，分别为 `codex`、`agy`、`claude` 指定模型。未指定的成员沿用面板中的选择。
+| 参数 | 作用 |
+| --- | --- |
+| `--agents codex,agy,claude` | 第一位负责统筹。只写一个成员名可单独执行，此时不能使用 `--loop`。 |
+| `--model claude=sonnet` | 临时指定模型。可为不同成员分别传入一次，其他成员沿用已保存的选择。 |
+| `--plan` | 本次任务仅分析。默认允许编辑。 |
+| `--loop`、`--criteria` | 开启循环，可选填最多 1000 字的验收标准。 |
+| `--review` | 每轮分派前等待你在面板确认。 |
+| `--wait` | 等到任务结束、受阻或需要确认时返回。 |
 
-给团队任务加 `--loop` 开启持续分派，选填 `--criteria` 指定验收标准（最多 1000 字）。搭配 `--review` 可逐轮确认分工。`--wait` 会等到任务结束或需要你确认时返回。按 Ctrl+C 只会退出客户端，要停止任务请运行 `python3 relay stop TASK_ID`。
+用 `python3 relay list` 找到任务 ID，再用 `python3 relay show TASK_ID` 查看报告。`Ctrl+C` 只退出客户端。要停止任务，运行 `python3 relay stop TASK_ID`。
 
-```sh
-python3 relay run "检查文档与代码是否一致" --cwd . --plan --loop --criteria "每处差异都附上文件路径和行号" --wait
-```
+## 数据与权限
+
+本机服务只监听 `127.0.0.1`。同一台电脑上的其他进程也能访问接口，适合在可信的单用户电脑上使用。命令行工具使用你的账号和额度，可能将任务和相关项目内容发给各自的模型服务商。派活前先检查敏感内容。
+
+- **本机记录**　任务、项目路径、报告、会话 ID 和模型偏好以明文保存在 Mac 的 `~/Library/Application Support/RelayDesk/` 或 Windows 的 `%LOCALAPPDATA%\AgentLoft`。删除任务后，工具自己的历史和项目改动仍会保留。Windows 异常退出时，临时目录可能残留 Antigravity 诊断日志。
+- **窗口偏好**　频道和分工设置保存在当前浏览器或桌面窗口。
+- **编辑器会话**　可把草稿预填到 VS Code 的 Claude Code 扩展或 Antigravity，在对应应用里确认发送。后续对话留在编辑器里，办公室只跟踪从 Agent Loft 发起的任务。
+
+<details>
+<summary>⏱️ 进度刷新与保存</summary>
+
+聊天将约 120 毫秒内的进展合并追加到对应步骤，翻看旧报告时保留阅读位置。切回窗口后面板同步最新进展。本机服务约每半秒批量保存普通进度，状态、告警、会话 ID 和报告立即保存。异常退出可能丢失最近一批普通进度。
+
+</details>
 
 ### 本机配置
 
-启动前可设置以下环境变量。修改配置后，请等任务完成，在面板的「连接与设置」中停止本机服务，再次启动。
+启动前设置环境变量。要更改运行中的配置，等任务结束，在「连接与设置」点「停止本机服务」，再用新配置启动。
 
-| 变量 | 作用 |
+| 变量 | 用途 |
 | --- | --- |
-| `RELAY_WORKSPACE` | 指定已有的工作目录 |
+| `RELAY_WORKSPACE` | 指定已有目录作为默认工作区 |
 | `RELAY_PORT` | 更改本机端口，默认 `47831` |
 | `RELAY_DATA` | 指定任务记录和模型偏好的保存目录 |
-| `RELAY_CODEX_BIN`、`RELAY_AGY_BIN`、`RELAY_CLAUDE_BIN` | 分别指定可执行文件的绝对路径。Windows 请指向原生 `.exe`，不支持 `.cmd` 或 `.bat` 包装脚本 |
-
-### 数据与权限
-
-服务仅监听 `127.0.0.1`。关闭窗口后，后台任务会继续执行。请在可信的单用户电脑上使用，本机其他进程也能访问面板接口。
-
-任务、工作路径、报告、会话 ID 和模型偏好以明文保存在本机。Mac 默认目录是 `~/Library/Application Support/RelayDesk/`，Windows 为 `%LOCALAPPDATA%\AgentLoft`。频道和分工偏好保存在当前浏览器或窗口。Windows 意外退出时，临时目录可能残留 Antigravity 诊断日志。
-
-模型请求会通过参与的命令行工具发给相应服务商，并使用你的账号额度。请先检查项目中的敏感内容。删除任务不会删除工具自己的历史或撤销项目改动。
+| `RELAY_CODEX_BIN`、`RELAY_AGY_BIN`、`RELAY_CLAUDE_BIN` | 指定命令行工具的绝对路径。Windows 需要原生 `.exe`，不支持 `.cmd` 或 `.bat` 包装脚本 |
 
 ## 开发与打包
 
-```sh
-python3 -B -m unittest discover -s tests
-node --test tests/test_ui.js
-python3 tools/render-office.py
-python3 tools/render-office.py --lang en
-python3 tools/package.py windows
-```
+| 操作 | 命令 |
+| --- | --- |
+| 后端测试 | `python3 -B -m unittest discover -s tests` |
+| 界面测试 | `node --test tests/test_ui.js` |
+| 导出办公室预览 | `python3 tools/render-office.py`，英文名牌加 `--lang en` |
+| 构建 Windows 便携版 | `python3 tools/package.py windows` |
+| 构建 Mac 通用应用 | `bash native/build.sh` |
+| 生成三个 ZIP 和校验文件 | `python3 tools/package.py all`，输出到 `dist/` |
 
-测试使用模拟成员，无需模型账号。运行界面测试还需 Node.js。导出办公室图片需要 Chrome 或 Chromium，可用 `CHROME` 指定程序路径。默认导出中文名牌，添加 `--lang en` 可生成英文预览。打包 Windows 时会下载并核对 [CPython 3.14.11 官方嵌入包](https://www.python.org/downloads/release/python-31411/) 的 SHA-256。
-
-Mac 上安装 Xcode 命令行工具后，运行 `bash native/build.sh` 可构建通用应用。运行 `python3 tools/package.py all` 可在 `dist/` 生成三份压缩包和校验文件。
+测试使用模拟成员，界面测试需要 Node.js。预览图需要 Chrome 或 Chromium，可用 `CHROME` 指定路径。Windows 打包时会下载并核对 [CPython 3.14.11 嵌入包](https://www.python.org/downloads/release/python-31411/) 的 SHA-256。构建 Mac 应用和全部发行包需要安装 Xcode 命令行工具的 Mac。
 
 ## 许可证
 
-Agent Loft 按 [MIT 许可证](LICENSE) 开源，独立于各 Agent 的提供商。Lucide、Marked 和 DOMPurify 的声明保存在 [licenses](licenses/) 中。Windows 包内的 Python 许可见 `runtime/LICENSE.txt`。
+Agent Loft 是独立项目，按 [MIT 许可证](LICENSE) 开源。Lucide、Marked 和 DOMPurify 的声明见 [licenses](licenses/)，Windows 便携版中的 Python 许可见 `runtime/LICENSE.txt`。
