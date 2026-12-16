@@ -1,0 +1,1231 @@
+'use strict';
+const $ = (s) => document.querySelector(s),
+  $$ = (s) => Array.from(document.querySelectorAll(s));
+if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
+  $('.search kbd').textContent = 'Ctrl K';
+  $('.sendarea small').textContent = 'Ctrl ↵';
+  $('#send').title = '发送任务 Ctrl Enter';
+}
+const windowsPath = (value) => /^(?:[a-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/]+)/i.test(value);
+function projectPath(value) {
+  if (windowsPath(state.workspace)) {
+    if (!windowsPath(value)) return '';
+    const path = value.replace(/\//g, '\\');
+    return /^[a-z]:\\+$/i.test(path) ? path.slice(0, 3) : path.replace(/\\+$/, '');
+  }
+  return value.startsWith('/') ? value.replace(/\/+$/, '') || '/' : '';
+}
+function projectName(value) {
+  return value.split(windowsPath(value) ? /[\\/]/ : '/').pop() || value;
+}
+const names = { codex: 'Codex', agy: 'Antigravity', claude: 'Claude Code' },
+  keys = Object.keys(names);
+const states = {
+  running: '进行中',
+  waiting: '待确认',
+  queued: '排队中',
+  succeeded: '已完成',
+  failed: '失败',
+  cancelled: '已停止',
+  ready: '已登录',
+  checking: '检测中',
+  unknown: '未确认登录',
+  missing: '未安装',
+  idle: '待命',
+};
+const phases = { dispatch: '任务分派', work: '执行', summary: '统筹汇总', direct: '回复' };
+const active = (t) => ['running', 'queued', 'waiting'].includes(t.status),
+  dm = () => (channel.startsWith('@') ? channel.slice(1) : '');
+const local = (key, fallback) => {
+  try {
+    return JSON.parse(localStorage.getItem('loft.' + key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const save = (key, val) => localStorage.setItem('loft.' + key, JSON.stringify(val));
+const esc = (s) =>
+  String(s ?? '').replace(
+    /[<>&"']/g,
+    (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c],
+  );
+const ic = (key, cls = '') =>
+  `<svg aria-hidden="true" class="${cls}" viewBox="0 0 24 24">${icons[key] || ''}</svg>`;
+const chev = ic('chevron-down', 'chev'),
+  status = (s) => `<span class="tag ${s}">${states[s]}</span>`;
+function elapsed(start, end = Date.now()) {
+  const secs = Math.max(0, Math.floor((end - start) / 1000));
+  return secs < 60 ? secs + ' 秒' : Math.floor(secs / 60) + ' 分 ' + (secs % 60) + ' 秒';
+}
+function timer(step) {
+  if (!step.started) return '—';
+  if (step.finished) return elapsed(step.started, step.finished);
+  return `<span data-timer="${Number(step.started)}">${elapsed(step.started)}</span>`;
+}
+setInterval(() => {
+  if (!document.hidden)
+    $$('[data-timer]').forEach((el) => (el.textContent = elapsed(Number(el.dataset.timer))));
+}, 1000);
+function statusFor(t) {
+  if (t.status === 'succeeded' && (t.recovered || t.steps.some((s) => s.text_retry)))
+    return '<span class="tag waiting">含文字补充</span>';
+  if (t.status === 'failed' && t.steps.some((s) => s.status === 'succeeded'))
+    return '<span class="tag waiting">部分失败</span>';
+  return status(t.status);
+}
+const dot = (s) => `<i class="dot ${s}"></i>`,
+  time = (t) =>
+    new Date(t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+function date(t) {
+  const d = new Date(t);
+  return d.toDateString() === new Date().toDateString()
+    ? time(t)
+    : `${d.getMonth() + 1}月${d.getDate()}日 ${time(t)}`;
+}
+const avatar = (a, size = '', state = '') =>
+  `<span class="avatar ${size} ${a}">${a === 'system' ? ic('monitor') : a === 'me' ? ic('user-round') : `<img alt="" src="/img/${a}.svg">`}${state ? dot(state) : ''}</span>`;
+const button = (act, html, cls = '', extra = '') =>
+  `<button class="${cls}" data-act="${act}" ${extra}>${html}</button>`;
+const option = (act, icon, title, sub = '', extra = '', checked = false) =>
+  button(
+    act,
+    icon +
+      `<span class="grow"><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</span>` +
+      (checked ? ic('check', 'right') : ''),
+    'option',
+    extra,
+  );
+const channelTitle = (c) => (c.startsWith('@') ? names[c.slice(1)] : '# ' + c);
+const pretty = (text) =>
+  DOMPurify.sanitize(marked.parse(text, { breaks: true }), {
+    ALLOWED_TAGS: [
+      'p',
+      'strong',
+      'del',
+      'em',
+      'br',
+      'blockquote',
+      'pre',
+      'code',
+      'ol',
+      'ul',
+      'li',
+      'hr',
+      'h1',
+      'h2',
+      'h3',
+      'h4',
+      'h5',
+      'h6',
+      'table',
+      'thead',
+      'th',
+      'td',
+      'tr',
+      'tbody',
+      'a',
+    ],
+    ALLOWED_ATTR: ['href'],
+    ALLOW_DATA_ATTR: false,
+    ALLOWED_URI_REGEXP: /^https?:\/\//i,
+  });
+function replace(el, html) {
+  if (el._html !== html) {
+    el.innerHTML = html;
+    el._html = html;
+  }
+}
+let state = { tasks: [], agents: {} },
+  cache = new Map(),
+  channel = local('channel', '团队协作'),
+  view = local('view', 'office'),
+  cwd = local('cwd', ''),
+  channels = local('channels', []),
+  team = local('team', { manager: 'codex', workers: ['agy', 'claude'], roles: {}, review: false });
+let running = false,
+  rerun = false,
+  closed = false,
+  initialized = false,
+  connected = false,
+  follow = true,
+  target = '',
+  selectedMode = 'edit',
+  sending = false,
+  onlineTimer,
+  focusID = '',
+  historySize = 20;
+const drafts = new Map(),
+  input = $('#input'),
+  popup = $('#popup'),
+  dlg = $('dialog');
+const office = window.mountOffice($('#canvas'), profile);
+$$('[data-icon]').forEach((el) => (el.innerHTML = ic(el.dataset.icon)));
+function notify(msg) {
+  clearTimeout(onlineTimer);
+  const el = $('#toast');
+  (dlg.open ? dlg : document.body).append(el);
+  el.textContent = msg;
+  el.hidden = false;
+  onlineTimer = setTimeout(() => (el.hidden = true), 3400);
+}
+async function api(path, body) {
+  const res = await fetch(
+    '/api/' + path,
+    body === undefined
+      ? {}
+      : {
+          method: 'POST',
+          body: JSON.stringify(body),
+          headers: { 'Content-Type': 'application/json', 'X-Relay-Token': state.token },
+        },
+  );
+  const obj = await res.json();
+  if (!res.ok) throw new Error(obj.error || '读取失败');
+  return obj;
+}
+function wrap(fn) {
+  return async (...args) => {
+    try {
+      await fn(...args);
+    } catch (e) {
+      notify(e.message === 'Failed to fetch' ? '本地服务未连接，请重新启动 Agent Loft' : e.message);
+    }
+  };
+}
+const current = () => state.tasks.filter((t) => t.channel === channel);
+function mention() {
+  if (dm() || target) return '';
+  const found = input.value.trimStart().match(/^@(codex|agy|antigravity|claude(?: code)?)(?=\s|$|[，,:：])/i);
+  if (!found) return '';
+  return { codex: 'codex', agy: 'agy', antigravity: 'agy', claude: 'claude', 'claude code': 'claude' }[
+    found[1].toLowerCase()
+  ];
+}
+const selected = () => dm() || target || mention();
+const full = (t) => (t ? cache.get(t.id) : undefined);
+function nextParent() {
+  return follow ? current().find((t) => !active(t) && t.cwd === cwd && t.status === 'succeeded') : null;
+}
+function roster() {
+  const running = state.tasks.filter(active),
+    latest = current()[0];
+  return keys.map((agent) => {
+    const jobs = running.flatMap((t) => t.steps.filter((s) => s.agent === agent));
+    const job = jobs.find((s) => s.status === 'running') || jobs.find((s) => s.status === 'queued');
+    const recent = latest?.steps.filter((s) => s.agent === agent && s.status !== 'cancelled').at(-1);
+    let status = job?.status || (recent && Date.now() - latest.updated < 25000 ? recent.status : 'idle');
+    if (!state.agents[agent]?.path) status = 'failed';
+    const label =
+      status === 'running'
+        ? { dispatch: '分派中', work: '工作中', summary: '汇总中', direct: '回复中' }[job.phase]
+        : status === 'queued'
+          ? '等待中'
+          : states[status];
+    return { agent, status, name: names[agent], label };
+  });
+}
+function nav() {
+  const list = [
+    ...new Set([
+      '团队协作',
+      ...channels,
+      ...state.tasks.map((t) => t.channel).filter((c) => !c.startsWith('@')),
+    ]),
+  ];
+  function row(label, c) {
+    const task = state.tasks.find((t) => t.channel === c && active(t));
+    return button(
+      'channel',
+      label + (task ? dot(task.status) : ''),
+      c === channel ? 'active' : '',
+      `data-channel="${esc(c)}"`,
+    );
+  }
+  replace(
+    $('#channels'),
+    list.map((c) => row(ic('hash') + `<span class="truncate">${esc(c)}</span>`, c)).join(''),
+  );
+  replace(
+    $('#direct'),
+    keys
+      .map((a) =>
+        row(
+          avatar(a, 'mini', state.agents[a].auth) +
+            names[a] +
+            (team.manager === a ? ic('crown', 'crown') : ''),
+          '@' + a,
+        ),
+      )
+      .join(''),
+  );
+  replace(
+    $('#channelName'),
+    (dm() ? avatar(dm(), 'sm') : ic('hash')) +
+      `<span class="truncate">${esc(dm() ? names[dm()] : channel)}</span>`,
+  );
+  $('#folder').title = '更换工作目录 · ' + cwd;
+  replace(
+    $('#folder'),
+    ic('folder') + `<span class="truncate">${esc(projectName(cwd))}</span>` + chev,
+  );
+  $$('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+  $('#office').hidden = view !== 'office';
+  $('#chat').hidden = view !== 'chat';
+  $('#center').classList.toggle('chats', view === 'chat');
+  const people = roster(),
+    busy = people.filter((p) => p.status === 'running').length;
+  office.update(people);
+  $('#presence').textContent =
+    `${keys.filter((a) => state.agents[a].path).length} 位成员 · ${busy ? busy + ' 人工作中' : '当前空闲'}`;
+  $('#clock').textContent = new Date().toLocaleString('zh-CN', {
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+function composer() {
+  const agent = selected();
+  replace(
+    $('#route'),
+    (agent ? avatar(agent, 'mini') + names[agent] : ic('network') + names[team.manager] + ' 统筹') + chev,
+  );
+  replace(
+    $('#access'),
+    (selectedMode === 'edit' ? ic('pencil-line') + '允许编辑' : ic('shield-check') + '仅分析') + chev,
+  );
+  $('#access').classList.toggle('edit', selectedMode === 'edit');
+  $('#mention').hidden = !!dm();
+  $('#send').disabled = !connected || sending;
+  input.placeholder = agent
+    ? `给 ${names[agent]} 发消息…`
+    : `输入任务目标，${names[team.manager]} 会拆解任务并分派给成员…`;
+  const hints = [];
+  if (!agent && team.review) hints.push('分派前由你确认');
+  if (selectedMode === 'edit')
+    hints.push(agent ? names[agent] + ' 可编辑当前目录' : '统筹和执行成员均可编辑当前目录');
+  if (!follow) hints.push('本次不附带历史');
+  replace($('#hint'), hints.join('　·　'));
+  const t = current().find(active);
+  let progress = '';
+  if (t && view === 'office')
+    progress = `<div class="row">${statusFor(t)}<span class="grow truncate">${esc(t.title)}</span>${button('jump', t.status === 'waiting' ? '确认分工' : '查看进度', 'link', `data-id="${t.id}"`)}${button('stop', '停止', 'link danger', `data-id="${t.id}"`)}</div>`;
+  replace($('#quick'), progress);
+}
+function activity() {
+  const cs = current(),
+    primary =
+      cs.find(active) || cs[0] || (channel === '团队协作' && (state.tasks.find(active) || state.tasks[0])),
+    t = full(primary);
+  let html = `<div class="paneltitle">任务动态${button('history', ic('history'), 'icon right', 'title="全部记录"')}</div>`;
+  if (!t) {
+    html += `<div class="empty">任务开始后，这里会显示分工、进度和团队汇总。</div><div class="sectiontitle">团队成员</div>`;
+    html += keys
+      .map((k) =>
+        option(
+          'profile',
+          avatar(k),
+          names[k],
+          team.manager === k ? '统筹' : team.workers.includes(k) ? '执行成员' : '未参与',
+          `data-agent="${k}"`,
+        ),
+      )
+      .join('');
+  } else {
+    const extra = `data-id="${t.id}"`;
+    html += button(
+      'jump',
+      `<p>${esc(t.title)}</p><div class="between"><small class="truncate">${esc(channelTitle(t.channel))}</small>${statusFor(t)}</div>`,
+      'tasklink',
+      extra,
+    );
+    const alert = t.alerts?.at(-1);
+    if (alert && active(t))
+      html += `<div class="notice">${ic('circle-alert')}<span>${esc(names[alert.agent])} · ${esc(alert.message)}</span></div>`;
+    const count = t.steps.filter((s) => s.status === 'succeeded').length;
+    html += `<div class="sectiontitle between"><span>${active(t) ? '当前进度' : '执行记录'}</span><span>${count} / ${t.steps.length}</span></div>`;
+    html += t.steps
+      .map((s, i) => {
+        const label =
+          s.text_retry && s.status === 'running'
+            ? '正在纯文本重试'
+            : s.text_retry && s.status === 'succeeded'
+              ? '已补充文字分析'
+              : s.phase === 'summary' && s.status === 'running' && s.role.includes('接手')
+                ? '统筹补位中'
+                : s.status === 'succeeded'
+                  ? { dispatch: '已分派任务', work: '已提交结果', summary: '已汇总成果', direct: '已回复' }[
+                      s.phase
+                    ]
+                  : s.status === 'running'
+                    ? { dispatch: '正在拆解任务', work: '正在执行', summary: '正在汇总', direct: '正在回复' }[
+                        s.phase
+                      ]
+                    : states[s.status];
+        const detail = s.error || s.output || s.events.at(-1)?.text || s.role;
+        return button(
+          'jump',
+          avatar(s.agent, 'sm') +
+            `<div class="grow"><div class="between"><strong>${names[s.agent]}</strong><small>${timer(s)}</small></div><div class="line ${s.status}">${dot(s.status)}${label}</div>${detail && s.phase !== 'dispatch' ? `<p>${esc(detail.slice(0, 110))}</p>` : ''}</div>`,
+          'step',
+          extra + ` data-index="${i}"`,
+        );
+      })
+      .join('');
+    html += button(
+      'jump',
+      (t.status === 'waiting' ? '查看并确认分工' : '查看完整对话') + ic('arrow-right'),
+      'alltask',
+      extra,
+    );
+    const others = state.tasks.filter((j) => active(j) && j.id !== t.id);
+    if (others.length)
+      html +=
+        '<hr class="divider"><div class="sectiontitle">其他进行中的任务</div>' +
+        others
+          .map((j) =>
+            button(
+              'jump',
+              `<span class="truncate">${esc(j.title)}</span>${status(j.status)}`,
+              'option',
+              `data-id="${j.id}"`,
+            ),
+          )
+          .join('');
+  }
+  replace($('#panel'), html);
+  const recent =
+    t?.steps.find((s) => s.status === 'running') || t?.steps.filter((s) => s.output || s.error).at(-1);
+  const brief = recent ? recent.error || recent.output || recent.role : t?.title;
+  replace(
+    $('#mobilefeed'),
+    t
+      ? button(
+          'jump',
+          `<div class="between"><span class="row">${recent ? avatar(recent.agent, 'mini') : ''}<b class="truncate">${esc(t.title)}</b></span>${statusFor(t)}</div><p>${esc(brief.slice(0, 110))}</p>`,
+          'tasklink',
+          `data-id="${t.id}"`,
+        )
+      : '',
+  );
+}
+function chatRow(a, stamp, body, tag = '', action = '', id = '') {
+  return `<article class="chatrow" id="${id}">${avatar(a)}<div class="grow"><div class="row"><strong>${a === 'system' ? '联调测试' : a === 'me' ? '我' : names[a]}</strong>${tag}<small>${date(stamp)}</small></div>${body}${action ? `<div class="actions">${action}</div>` : ''}</div></article>`;
+}
+function thread(t) {
+  const extra = `data-id="${t.id}"`;
+  let html = chatRow(
+    t.source === 'check' ? 'system' : 'me',
+    t.created,
+    `<div class="plain">${esc(t.question || t.prompt)}</div>`,
+    t.mode === 'edit' ? '<span class="tag edit">允许编辑</span>' : '',
+  );
+  t.steps.forEach((s, i) => {
+    if (s.status === 'queued' || !s.started) return;
+    const tag = `<span class="tag ${s.phase}">${phases[s.phase]}</span>`,
+      params = extra + ` data-index="${i}"`;
+    let body = '',
+      tools = '';
+    if (s.denial)
+      body += `<div class="notice">${ic('circle-alert')}<span>${esc(s.denial)} ${s.status === 'running' ? '正在做一次纯文本重试。' : s.status === 'succeeded' ? '已补充文字分析，未重做被拒的操作。' : '纯文本重试未完成。'}</span></div>`;
+    if (s.previous?.length)
+      body += `<details class="events"><summary>此前记录 · ${s.previous.length}</summary>${s.previous.map((old) => `<p class="plain">${esc(old.error || old.output)}</p>`).join('')}</details>`;
+    if (s.events.length)
+      body += `<details class="events" data-detail="${t.id}-${i}" ${s.status === 'running' ? 'open' : ''}><summary>工作动态 · ${s.events.length}</summary>${s.events.map((e) => `<p>${time(e.time)}　${esc(e.text)}</p>`).join('')}</details>`;
+    if (s.status === 'succeeded') {
+      if (s.phase === 'dispatch')
+        body += t.steps
+          .slice(1, -1)
+          .map(
+            (w) =>
+              `<div class="assign">${avatar(w.agent, 'mini')}<div><b>${names[w.agent]} ${w.mode === 'edit' ? '<span class="tag edit">可编辑</span>' : ''}</b>${esc(w.role)}</div></div>`,
+          )
+          .join('');
+      else body += `<div class="msg">${pretty(s.output)}</div>`;
+      tools = button('copy', ic('copy') + '复制', '', params);
+      if (!active(t) && s.phase !== 'dispatch')
+        tools += button('follow', ic('message-circle') + '追问', '', params);
+      if (s.agent === 'claude' && s.session)
+        tools += button('session', ic('external-link') + '在 VS Code 打开', '', params);
+    } else if (s.status === 'running')
+      body += `<div class="busy">${ic('loader-circle', 'spinner')} ${s.phase === 'dispatch' ? '正在拆解目标并分派任务…' : s.phase === 'summary' ? '正在核对成员报告…' : '正在工作…'}　${timer(s)}</div>`;
+    else body += `<div class="${s.error ? 'error' : 'events'}">${esc(s.error || states[s.status])}</div>`;
+    html += chatRow(s.agent, s.finished || s.started, body, tag, tools, 's' + t.id + '-' + i);
+  });
+  if (t.error) html += `<div class="error">${esc(t.error)}</div>`;
+  if (t.status === 'waiting')
+    html += `<div class="review between"><b>分工待你确认</b>${button('review', '检查并分派', 'primary', extra)}</div>`;
+  let actions = active(t)
+    ? button('stop', '停止任务', 'link danger', extra)
+    : button('export', ic('download') + '导出', 'link', extra) +
+      button('delete', ic('trash-2') + '删除', 'link', extra);
+  if (['failed', 'cancelled'].includes(t.status))
+    actions += button('retry', ic('rotate-ccw') + '重试未完成部分', 'link', extra);
+  return `<section class="thread" id="t${t.id}">${html}<div class="taskfoot">${statusFor(t)}<span class="truncate" title="${esc(t.cwd)}">${esc(projectName(t.cwd))}${t.finished ? ' · ' + Math.round((t.finished - t.created) / 1000) + ' 秒' : ''}</span>${actions}</div></section>`;
+}
+function welcome() {
+  const a = dm(),
+    title = a ? '与 ' + names[a] + ' 私聊' : '欢迎来到 # ' + channel;
+  return `<div class="welcome">${(a ? [a] : [team.manager, ...team.workers]).map((a) => avatar(a)).join('')}<h2>${esc(title)}</h2><p>${a ? '发消息即可单独派活。同一目录下的后续消息默认延续上次对话。' : `${names[team.manager]} 负责统筹，${team.workers.map((k) => names[k]).join(' 和 ')} 负责执行。<br>发送一个目标，或输入 @ 指定一位成员。`}</p><div class="suggest">${['梳理项目', '排查问题', '制定计划'].map((x, i) => button('sample', ic(['folder', 'search', 'list-checks'][i]) + x, '', `data-index="${i}"`)).join('')}</div></div>`;
+}
+function messages(force = false) {
+  if (view !== 'chat') return;
+  const chat = $('#chat'),
+    list = current().slice(0, historySize).map(full).filter(Boolean).reverse(),
+    box = $('#messages');
+  const stamp = channel + JSON.stringify(list.map((t) => [t.id, t.updated, t.status])) + JSON.stringify(team);
+  if (box.dataset.stamp === stamp && !force && !focusID) return;
+  const bottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 90;
+  const opened = $$('details[open]').map((el) => el.dataset.detail);
+  box.innerHTML =
+    (current().length > historySize ? button('load', '显示更早的消息', 'alltask') : '') +
+    (list.length ? list.map(thread).join('') : welcome());
+  box.dataset.stamp = stamp;
+  $$('details').forEach((el) => {
+    if (opened.includes(el.dataset.detail)) el.open = true;
+  });
+  $$('.msg a').forEach((el) => {
+    el.target = '_blank';
+    el.rel = 'noreferrer noopener';
+  });
+  const dest = focusID && document.getElementById(focusID);
+  if (dest) {
+    dest.scrollIntoView({ block: 'center' });
+    dest.animate([{ background: '#ebe8ff' }, { background: 'transparent' }], 1000);
+    focusID = '';
+  } else if (force || bottom) chat.scrollTop = chat.scrollHeight;
+}
+function render(force = false) {
+  nav();
+  composer();
+  activity();
+  messages(force);
+}
+async function poll(force = false) {
+  if (closed) return;
+  if (running) {
+    rerun = true;
+    return;
+  }
+  running = true;
+  try {
+    const fresh = await api('state');
+    if (initialized) {
+      const notices = [];
+      for (const row of fresh.tasks) {
+        const last = state.tasks.find((t) => t.id === row.id)?.alerts?.at(-1)?.time || 0;
+        for (const msg of row.alerts || [])
+          if (msg.time > last) notices.push(names[msg.agent] + ' · ' + msg.message);
+      }
+      if (notices.length) notify(notices.join('  '));
+    }
+    if (!cwd) cwd = fresh.workspace;
+    if (
+      !initialized &&
+      channel !== '团队协作' &&
+      !dm() &&
+      !channels.includes(channel) &&
+      !fresh.tasks.some((t) => t.channel === channel)
+    )
+      channel = '团队协作';
+    const cs = fresh.tasks.filter((t) => t.channel === channel),
+      needed = [
+        ...cs.slice(0, view === 'chat' ? historySize : 1),
+        ...fresh.tasks.filter(active),
+        ...keys.map((a) => fresh.tasks.find((t) => t.steps.some((s) => s.agent === a))),
+        fresh.tasks[0],
+      ].filter(Boolean);
+    const ids = new Set(fresh.tasks.map((t) => t.id));
+    for (const id of cache.keys()) if (!ids.has(id)) cache.delete(id);
+    await Promise.all(
+      [...new Set(needed)].map(async (t) => {
+        if (full(t)?.updated !== t.updated || full(t)?.status !== t.status)
+          cache.set(t.id, await api('tasks/' + t.id));
+      }),
+    );
+    state = fresh;
+    connected = true;
+    replace($('#local'), dot('ready') + '本地服务运行中');
+    render(force || !initialized);
+    initialized = true;
+    if (dlg.open && $('#agentList')) replace($('#agentList'), connections());
+  } catch (e) {
+    if (e instanceof TypeError && e.message === 'Failed to fetch') {
+      connected = false;
+      replace($('#local'), dot('failed') + '服务已断开');
+      $('#send').disabled = true;
+    } else console.error(e);
+  } finally {
+    running = false;
+    if (rerun) {
+      rerun = false;
+      poll(true);
+    }
+  }
+}
+
+function close() {
+  if (dlg.open) dlg.close();
+  popup.hidden = true;
+}
+function modal(title, body, submit = '', label = '确定', extra = '') {
+  popup.hidden = true;
+  const buttons = submit
+    ? `<div class="end">${button('close', '取消', 'secondary')}${button(submit, label, 'primary submit', extra)}</div>`
+    : '';
+  $('#dialog').innerHTML =
+    `<div class="dialogtitle"><h2>${title}</h2>${button('close', ic('x'), 'icon', 'title="关闭"')}</div>${body}${buttons}`;
+  if (!dlg.open) dlg.showModal();
+  $('#dialog input:not([type=checkbox]),#dialog textarea')?.focus();
+}
+function menu(el, html) {
+  const r = el.getBoundingClientRect();
+  popup.innerHTML = html;
+  popup.hidden = false;
+  popup.style.left = '0px';
+  popup.style.top = '0px';
+  const w = popup.offsetWidth,
+    h = popup.offsetHeight;
+  popup.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+  popup.style.top =
+    Math.max(8, Math.min(innerHeight - h - 8, r.top - h > 10 ? r.top - h - 8 : r.bottom + 8)) + 'px';
+}
+function connections() {
+  return keys
+    .map((a) => {
+      const info = state.agents[a];
+      const source =
+        a === 'claude'
+          ? state.vscode
+            ? 'CLI · VS Code 扩展已安装'
+            : 'CLI · 未发现 VS Code 扩展'
+          : a === 'agy'
+            ? state.desktop
+              ? 'CLI · 桌面应用已安装'
+              : 'CLI'
+            : 'Codex CLI';
+      return `<div class="settingsrow">${avatar(a)}<div class="grow"><b>${names[a]}</b><small>${source}</small></div>${status(info.auth)}</div>`;
+    })
+    .join('');
+}
+function settings() {
+  modal(
+    '连接与设置',
+    `<div id="agentList">${connections()}</div>${button('refresh', ic('refresh-cw') + '重新检测', 'secondary')}
+  <hr class="divider"><b>工作目录</b><p>${esc(cwd)}</p><div class="row">${button('folder', ic('folder-open') + '更换目录', 'secondary')}${button('team', ic('users-round') + '分工设置', 'secondary')}</div>
+  <hr class="divider"><b>本机服务</b><p>面板只监听本机。任务由各自的命令行工具处理，使用现有账号和额度。目标、分工、必要的项目内容和回复会发送给参与的模型服务。记录保存在本机。</p><p>办公室只显示本面板发起的任务。编辑器草稿需要手动发送，后续对话留在对应应用中。</p>
+  ${button('shutdown', ic('power') + '停止本机服务', 'secondary danger')}`,
+  );
+}
+function profile(a) {
+  const p = roster().find((r) => r.agent === a),
+    member = team.manager === a ? '统筹' : team.workers.includes(a) ? '执行成员' : '本轮未选';
+  const related = state.tasks.filter((t) => t.steps.some((s) => s.agent === a)),
+    t = full(related.find(active) || related[0]);
+  const s =
+    t?.steps.find((s) => s.agent === a && s.status === 'running') ||
+    t?.steps.filter((s) => s.agent === a && s.status === 'succeeded').at(-1);
+  let sub = `<div class="between"><span class="row">${dot(p.status)}${member} · ${p.label}</span>${status(state.agents[a].auth)}</div>`;
+  if (t) {
+    sub += `<hr class="divider"><small>${active(t) ? '当前任务' : '最近任务'} · ${esc(channelTitle(t.channel))}</small><h3>${esc(t.title)}</h3><p>${esc((s?.output || s?.role || '等待分派').slice(0, 260))}</p>${button('jump', '查看对话 ' + ic('arrow-right'), 'link', `data-id="${t.id}"`)}`;
+  }
+  sub += `<div class="end">${button('team', '分工设置', 'secondary')}${button('channel', ic('message-circle') + '发起私聊', 'primary', `data-channel="@${a}"`)}</div>`;
+  modal(avatar(a) + names[a], sub);
+}
+function workers(manager, chosen, roles) {
+  const available = keys.filter((k) => k !== manager);
+  const ordered = [...new Set([...chosen.filter((k) => available.includes(k)), ...available])];
+  $('#workerList').innerHTML = ordered
+    .map(
+      (a) =>
+        `<div class="member" data-agent="${a}"><label class="checkbox"><input type="checkbox" ${chosen.includes(a) ? 'checked' : ''}>${avatar(a, 'mini')}<b>${names[a]}</b></label><input type="text" class="field" maxlength="400" value="${esc(roles[a] || '')}" placeholder="补充分工偏好，留空由统筹决定"></div>`,
+    )
+    .join('');
+}
+function teamDialog() {
+  modal(
+    '团队分工',
+    `<label class="formlabel" for="manager">统筹</label><select class="field" id="manager">${keys.map((k) => `<option ${k === team.manager ? 'selected' : ''} value="${k}">${names[k]}</option>`).join('')}</select>
+ <p>统筹拆分目标，向成员同时分派任务，收到各自的报告后汇总。</p><div id="workerList"></div>
+ <label class="checkbox"><input type="checkbox" id="review" ${team.review ? 'checked' : ''}> 分派前由我确认和修改分工</label>
+ <p>全员默认可编辑当前目录。统筹会分配不同文件，必要时将写入工作交给同一人。可在输入框切换本次任务为「仅分析」。</p>`,
+    'saveTeam',
+    '保存分工',
+  );
+  const fields = () =>
+    Object.fromEntries(
+      $$('.member').map((el) => [el.dataset.agent, el.querySelector('input[type=text]').value]),
+    );
+  workers(team.manager, team.workers, team.roles);
+
+  $('#manager').onchange = (e) => {
+    const m = e.target.value;
+    workers(
+      m,
+      keys.filter((a) => a !== m),
+      { ...team.roles, ...fields() },
+    );
+  };
+}
+function historyDialog() {
+  modal(
+    '任务记录',
+    '<input type="search" class="field" id="find" placeholder="搜索任务标题、频道、工作目录…"><div id="found"></div>',
+  );
+  function show() {
+    const q = $('#find').value.toLowerCase().trim();
+    $('#found').innerHTML =
+      state.tasks
+        .filter((t) =>
+          [t.title, t.cwd, channelTitle(t.channel), ...t.steps.map((s) => names[s.agent])]
+            .join(' ')
+            .toLowerCase()
+            .includes(q),
+        )
+        .map((t) =>
+          button(
+            'jump',
+            `<strong class="truncate">${esc(t.title)}</strong><div class="between"><small class="truncate">${esc(channelTitle(t.channel))} · ${date(t.created)}</small>${statusFor(t)}</div>`,
+            'historyrow',
+            `data-id="${t.id}"`,
+          ),
+        )
+        .join('') || '<div class="empty">没有符合条件的任务。</div>';
+  }
+  show();
+  $('#find').oninput = show;
+}
+function routeMenu(el, mention = false) {
+  const items = keys
+    .map((a) =>
+      option('target', avatar(a, 'sm'), names[a], '仅交给这位成员', `data-agent="${a}"`, selected() === a),
+    )
+    .join('');
+  menu(
+    el,
+    (dm()
+      ? ''
+      : option(
+          'target',
+          ic('network'),
+          '由 ' + names[team.manager] + ' 统筹',
+          team.workers.map((a) => names[a]).join('、') + ' 执行',
+          '',
+          !target,
+        )) +
+      items +
+      (mention ? '' : option('team', ic('sliders-horizontal'), '分工设置')),
+  );
+}
+function fit() {
+  input.style.height = 'auto';
+  input.style.height = input.scrollHeight + 'px';
+}
+function switchChannel(c, room = 'chat', id = '') {
+  close();
+  document.body.classList.remove('opened', 'zoom');
+  if (innerWidth <= 1050) document.body.classList.remove('collapse');
+  if (channel !== c) {
+    drafts.set(channel, { text: input.value, target, mode: selectedMode });
+    channel = c;
+    save('channel', c);
+    input.value = drafts.get(c)?.text || '';
+    target = drafts.get(c)?.target || '';
+    selectedMode = drafts.get(c)?.mode || 'edit';
+
+    follow = true;
+  }
+  view = room;
+  save('view', view);
+  historySize = 20;
+  focusID = id;
+  if (id) {
+    const pos = current().findIndex((t) => id.includes(t.id));
+    historySize = Math.max(historySize, pos + 1);
+  }
+  render(true);
+  fit();
+  poll(true);
+}
+function setMode(mode) {
+  close();
+
+  selectedMode = mode;
+  composer();
+  input.focus();
+}
+async function send() {
+  if (sending) return;
+  const prompt = input.value.trim();
+  if (!prompt) {
+    input.focus();
+    return notify('先写下任务目标');
+  }
+  if (/^(我(已|已经)?)?(批准|确认|同意)了?[。！!]*$/.test(prompt)) {
+    const prev = current().find((t) => t.cwd === cwd && t.status === 'waiting');
+    const failed = current().find((t) => t.cwd === cwd && t.status === 'failed');
+    if (prev || failed) {
+      const t = prev || failed;
+      cache.set(t.id, await api('tasks/' + t.id));
+      input.value = '';
+      fit();
+      await handle({ dataset: { id: t.id, act: prev ? 'review' : 'retry' } });
+      return;
+    }
+    if (!selected()) return notify('当前没有待确认的分工或失败任务。请直接说明希望团队执行的操作。');
+  }
+  const a = selected(),
+    order = a ? [a] : [team.manager, ...team.workers],
+    parent = nextParent();
+  const payload = {
+    prompt,
+    channel,
+    cwd,
+    mode: selectedMode,
+    flow: a ? 'single' : 'team',
+    review: !a && team.review,
+    steps: order.map((agent) => ({
+      agent,
+      role: !a && agent !== team.manager ? team.roles[agent] || '' : '',
+    })),
+  };
+  if (parent) payload.parent = parent.id;
+  sending = true;
+  composer();
+  try {
+    const t = await api('tasks', payload);
+    cache.set(t.id, t);
+    if (channel === t.channel && input.value.trim() === prompt) {
+      input.value = '';
+      fit();
+      target = '';
+      follow = true;
+      selectedMode = 'edit';
+    }
+    notify(a ? '已交给 ' + names[a] : '已交给 ' + names[order[0]] + ' 统筹');
+    await poll(true);
+  } finally {
+    sending = false;
+    composer();
+  }
+}
+async function handle(el) {
+  const { act, id, agent, index, channel: c } = el.dataset,
+    t = cache.get(id),
+    s = t?.steps[index],
+    extra = `data-id="${id}"`;
+  const post = async (op, data = {}) => {
+    const result = await api('tasks/' + id + '/' + op, data);
+    close();
+    if (result.id) cache.set(result.id, result);
+    await poll(true);
+    return result;
+  };
+  switch (act) {
+    case 'close':
+      close();
+      break;
+    case 'settings':
+      settings();
+      break;
+    case 'refresh':
+      await api('refresh', {});
+      await poll();
+      break;
+    case 'history':
+      historyDialog();
+      break;
+    case 'profile':
+      profile(agent);
+      break;
+    case 'panel':
+      document.body.classList.toggle('collapse');
+      break;
+    case 'menu':
+      document.body.classList.add('opened');
+      break;
+    case 'shade':
+      document.body.classList.remove('opened');
+      break;
+    case 'expand':
+      document.body.classList.toggle('zoom');
+      break;
+    case 'folder': {
+      modal(
+        '工作目录',
+        `<p>接下来的任务将在这个项目中执行。切换目录后不会自动附带上个项目的对话。</p><input id="folderpath" class="field" value="${esc(cwd)}"><div class="actions">${button('picker', ic('folder-open') + '选择文件夹') + button('defaultFolder', '恢复默认目录')}</div>`,
+        'setFolder',
+        '使用此目录',
+      );
+      break;
+    }
+    case 'picker': {
+      el.disabled = true;
+      try {
+        const result = await api('folder', {});
+        if (result.cwd && $('#folderpath')) $('#folderpath').value = result.cwd;
+      } finally {
+        el.disabled = false;
+      }
+      break;
+    }
+    case 'defaultFolder':
+      $('#folderpath').value = state.workspace;
+      break;
+    case 'setFolder': {
+      if (!$('#folderpath').value.trim()) return notify('请选择工作目录');
+      const value = projectPath($('#folderpath').value.trim());
+      if (!value) return notify('请使用完整的文件夹路径');
+      cwd = value;
+      save('cwd', value);
+
+      close();
+      render();
+      break;
+    }
+    case 'create':
+      modal(
+        '新建频道',
+        '<input class="field" id="name" placeholder="例如：论文复核" maxlength="36"><p>同一频道和工作目录的消息可以共享上下文。</p>',
+        'addChannel',
+        '创建频道',
+      );
+      break;
+    case 'addChannel': {
+      const label = $('#name').value.trim().replace(/^#+/, '').trim();
+      if (!label || label.startsWith('@')) return notify('请输入频道名称，不能以 @ 开头');
+      channels = [...new Set([...channels, label])];
+      save('channels', channels);
+      switchChannel(label);
+      break;
+    }
+    case 'channel':
+      switchChannel(c);
+      break;
+    case 'jump': {
+      const job = state.tasks.find((t) => t.id === id);
+      if (job) switchChannel(job.channel, 'chat', index !== undefined ? 's' + id + '-' + index : 't' + id);
+      break;
+    }
+    case 'load':
+      historySize += 20;
+      await poll();
+      break;
+    case 'team':
+      teamDialog();
+      break;
+    case 'saveTeam': {
+      const members = $$('.member')
+        .filter((m) => m.querySelector('input').checked)
+        .map((m) => m.dataset.agent);
+      if (!members.length) return notify('至少选择一位执行成员');
+
+      const roles = Object.fromEntries(
+        $$('.member').map((m) => [m.dataset.agent, m.querySelector('input[type=text]').value.trim()]),
+      );
+      team = {
+        manager: $('#manager').value,
+        workers: members,
+        roles,
+        review: $('#review').checked,
+      };
+      save('team', team);
+      target = '';
+
+      close();
+      render();
+      notify('已保存，新任务将按此分工执行');
+      break;
+    }
+    case 'route':
+    case 'mention':
+      routeMenu(el, act === 'mention');
+      break;
+    case 'target':
+      if (dm()) {
+        switchChannel('@' + agent);
+        break;
+      }
+      if (input.value.endsWith('@')) input.value = input.value.slice(0, -1);
+      else if (mention())
+        input.value = input.value
+          .trimStart()
+          .replace(/^@(codex|agy|antigravity|claude(?: code)?)[，,:：]?\s*/i, '');
+      target = agent || '';
+
+      composer();
+      input.focus();
+      break;
+    case 'access':
+      menu(
+        el,
+        option('plan', ic('shield-check'), '仅分析', '本条任务不允许写入', '', selectedMode === 'plan') +
+          option(
+            'edit',
+            ic('pencil-line'),
+            '允许编辑',
+            '默认 · 所有参与成员可编辑当前目录',
+            '',
+            selectedMode === 'edit',
+          ),
+      );
+      break;
+    case 'plan':
+      setMode('plan');
+      break;
+    case 'edit':
+      setMode('edit');
+      break;
+    case 'more':
+      menu(
+        el,
+        option('team', ic('users-round'), '分工设置') +
+          option(
+            'context',
+            ic('link-2'),
+            '延续上下文',
+            nextParent() ? '将附带同目录上一轮对话' : '可衔接本频道的最近对话',
+            '',
+            follow,
+          ) +
+          option(
+            'draft',
+            avatar('claude', 'mini'),
+            '在 VS Code 预填',
+            '在 Claude Code 中手动发送',
+            'data-agent="claude"',
+          ) +
+          option(
+            'draft',
+            avatar('agy', 'mini'),
+            '在 Antigravity 预填',
+            '在桌面应用中手动发送',
+            'data-agent="agy"',
+          ),
+      );
+      break;
+    case 'context':
+      follow = !follow;
+      composer();
+      break;
+    case 'draft':
+      if (!input.value.trim()) return notify('请先写下要预填的消息');
+      await api('open', { agent, prompt: input.value.trim() });
+      notify('已请求打开应用，请检查目标项目并手动发送');
+      break;
+    case 'session':
+      await api('open', { agent: 'claude', session: s.session });
+      notify('已请求 VS Code 打开这次会话');
+      break;
+    case 'send':
+      await send();
+      break;
+    case 'sample':
+      input.value = [
+        '请梳理当前项目的目录结构、关键模块和运行方法。',
+        '请检查当前项目里最容易导致运行失败的三个问题，给出复现方法和修复建议。',
+        '请为以下目标制定实施计划，列出步骤、负责人和验收标准。\n目标：',
+      ][index];
+      fit();
+      input.focus();
+      break;
+    case 'stop':
+      await post('stop');
+      notify('已请求停止');
+      break;
+    case 'retry':
+      modal(
+        '重试任务',
+        `<p>将保留已成功的成员报告，重新执行未完成的部分。${t.mode === 'edit' ? '本任务允许编辑，请先检查已写入的文件。' : ''}</p><b>${esc(t.title)}</b><p>${esc(t.cwd)}</p>`,
+        'doRetry',
+        '重试',
+        extra,
+      );
+      break;
+    case 'doRetry':
+      await post('retry');
+      break;
+    case 'delete':
+      modal(
+        '删除任务记录',
+        `<p>删除本地面板中的「${esc(t.title)}」及其回复。不会清理其他任务中已引用的上下文、各个工具自身的会话或项目文件。</p>`,
+        'doDelete',
+        '删除记录',
+        extra,
+      );
+      break;
+    case 'doDelete':
+      await post('delete');
+      break;
+    case 'review':
+      modal(
+        '检查分工',
+        t.steps
+          .slice(1, -1)
+          .map(
+            (w) =>
+              `<label class="formlabel">${names[w.agent]} · ${w.mode === 'edit' ? '允许编辑' : '仅分析'}</label><textarea class="field role" rows="4" maxlength="4000">${esc(w.role)}</textarea>`,
+          )
+          .join(''),
+        'approve',
+        '确认分派',
+        extra,
+      );
+      break;
+    case 'approve':
+      await post('continue', { roles: $$('.role').map((e) => e.value) });
+      break;
+    case 'copy':
+      await navigator.clipboard.writeText(s.output);
+      notify('已复制回复');
+      break;
+    case 'follow':
+      modal(
+        '追问 ' + names[s.agent],
+        `<p>在 ${esc(t.cwd)} 的私聊中追问。${s.session && !s.text_retry ? '权限相同时会续接此前会话。' : '将附上这条回复。'}</p><textarea class="field" id="question" rows="4" maxlength="10000" placeholder="继续询问…"></textarea><label class="checkbox"><input type="checkbox" id="followEdit" ${selectedMode === 'edit' ? 'checked' : ''}>允许这位成员编辑上方目录</label>`,
+        'ask',
+        '发送追问',
+        extra + ` data-index="${index}"`,
+      );
+      break;
+    case 'ask': {
+      const text = $('#question').value.trim();
+      if (!text) return notify('请填写追问');
+      const result = await post('follow', {
+        question: text,
+        index: Number(index),
+        mode: $('#followEdit').checked ? 'edit' : 'plan',
+      });
+      switchChannel(result.channel);
+      break;
+    }
+    case 'export': {
+      const out = [
+        '# ' + t.title,
+        t.cwd,
+        t.prompt,
+        t.question,
+        ...t.steps.map(
+          (s) => `## ${names[s.agent]} · ${phases[s.phase]}\n\n${s.output || s.error || states[s.status]}`,
+        ),
+      ];
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([out.join('\n\n')], { type: 'text/markdown' }));
+      link.download = 'Agent-Loft-' + id + '.md';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      break;
+    }
+    case 'shutdown':
+      modal(
+        '停止本机服务',
+        '<p>当前记录会保留。双击启动器即可再次打开面板。</p>',
+        'confirmShutdown',
+        '停止服务',
+      );
+      break;
+    case 'confirmShutdown':
+      await api('shutdown', {});
+      closed = true;
+      stream?.close();
+      connected = false;
+      close();
+      replace($('#local'), dot('failed') + '服务已停止');
+      composer();
+      notify('服务已停止，重新打开 Agent Loft 可恢复连接');
+      break;
+  }
+}
+document.addEventListener(
+  'click',
+  wrap(async (e) => {
+    const b = e.target.closest('button[data-act],[data-view],#shade');
+    popup.hidden = true;
+    if (!b) {
+      if (e.target === dlg && e.target.closest('#dialog') === null) close();
+      return;
+    }
+    if (b.dataset.view) {
+      switchChannel(channel, b.dataset.view);
+      return;
+    }
+    if (b.classList.contains('submit')) b.disabled = true;
+    try {
+      await handle(b);
+    } finally {
+      b.disabled = false;
+    }
+  }),
+);
+document.addEventListener(
+  'keydown',
+  wrap(async (e) => {
+    if (e.key === 'Escape') {
+      popup.hidden = true;
+      document.body.classList.remove('opened', 'zoom');
+      return;
+    }
+    if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      historyDialog();
+      return;
+    }
+    if (e.isComposing || e.key !== 'Enter') return;
+    if (dlg.open) {
+      if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) {
+        e.preventDefault();
+        $('#dialog .submit')?.click();
+      }
+      return;
+    }
+    if (e.target === input && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      popup.hidden = true;
+      await send();
+    }
+  }),
+);
+input.addEventListener('input', () => {
+  fit();
+
+  composer();
+  if (!dm() && /(^|\s)@$/.test(input.value)) routeMenu($('#mention'), true);
+  else popup.hidden = true;
+});
+window.addEventListener('resize', () => {
+  popup.hidden = true;
+  fit();
+});
+// SSE carries revision numbers only. Fetch a fresh snapshot after reconnect or on a change.
+let stream;
+function listen() {
+  if (closed || stream || typeof EventSource === 'undefined') return;
+  stream = new EventSource('/api/events');
+  stream.onmessage = (event) => {
+    if (!connected || Number(event.data) !== state.revision) poll();
+  };
+  stream.onerror = () => {
+    if (!closed) poll();
+  };
+}
+poll(true);
+listen();
+setInterval(() => {
+  if (!closed && !document.hidden && (!stream || stream.readyState !== 1)) poll();
+}, 1800);
+setInterval(() => {
+  if (!closed && !document.hidden && initialized) {
+    nav();
+  }
+}, 5000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    listen();
+    poll();
+  }
+});
+window.addEventListener('pagehide', () => {
+  stream?.close();
+  stream = null;
+});
+window.addEventListener('pageshow', () => listen());

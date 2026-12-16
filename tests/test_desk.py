@@ -1,0 +1,361 @@
+"""Coordinator integration tests with real worker threads and no agent subprocesses."""
+
+from collections import Counter
+from importlib.machinery import SourceFileLoader
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import time
+from types import ModuleType, SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import desk
+
+
+SESSION = "00000000-0000-0000-0000-000000000001"
+ROSTER = [
+    {"agent": "codex", "role": "优先评估风险"},
+    {"agent": "agy", "role": "实现按钮"},
+    {"agent": "claude", "role": "检查颜色"},
+]
+
+
+class RelayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        script = Path(__file__).resolve().parents[1] / "relay"
+        loader = SourceFileLoader("relay_cli", str(script))
+        cls.cli = ModuleType(loader.name)
+        loader.exec_module(cls.cli)
+
+    def test_permissions_and_review_are_explicit_in_submissions(self):
+        for flags, mode in (([], "edit"), (["--edit"], "edit"), (["--plan"], "plan")):
+            with self.subTest(flags=flags), patch.object(
+                sys, "argv", ["relay", "run", "检查项目", "--review", *flags]
+            ), patch.object(self.cli, "request") as request:
+                request.side_effect = [{"workspace": "/test"}, {"id": "test"}]
+                self.cli.run(self.cli.parse_args())
+                endpoint, _, body = request.call_args.args
+                self.assertEqual(endpoint, "/api/tasks")
+                self.assertEqual(body["mode"], mode)
+                self.assertTrue(body["review"])
+
+    def test_permissions_are_mutually_exclusive(self):
+        with patch.object(sys, "argv", ["relay", "run", "检查项目", "--plan", "--edit"]):
+            with patch.object(sys, "stderr", io.StringIO()), self.assertRaises(SystemExit) as err:
+                self.cli.parse_args()
+            self.assertEqual(err.exception.code, 2)
+
+
+class DeskTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.data = Path(tmp.name) / "data"
+        self.cwd = Path(tmp.name).resolve() / "workspace"
+        self.cwd.mkdir()
+        self.calls = []
+        self.responses = {"codex": ['{"claude":"核对乙","agy":"完成甲"}', "汇总"]}
+        for mock in (
+            patch.object(desk, "discover", lambda key: "/fake/" + key),
+            patch.object(desk.runner, "run", self.fake_run),
+        ):
+            mock.start()
+            self.addCleanup(mock.stop)
+        self.start_desk()
+
+    def start_desk(self):
+        self.desk = desk.Desk(directory=self.data, check=False)
+        self.addCleanup(self.desk.close)
+
+    def fake_run(
+        self, agent, executable, cwd, prompt, mode, session, emit, stop, text_only=False, dispatch=False
+    ):
+        call = SimpleNamespace(
+            agent=agent, cwd=cwd, prompt=prompt, mode=mode, session=session,
+            text_only=text_only, dispatch=dispatch,
+        )
+        self.calls.append(call)
+        emit("session", SESSION)
+        emit("tool", "检查")
+        emit("message", "处理中")
+        responses = self.responses.get(agent)
+        reply = responses.pop(0) if responses else agent + "-report"
+        if isinstance(reply, Exception):
+            raise reply
+        return reply(stop) if callable(reply) else reply
+
+    def create(self, **params):
+        data = dict(cwd=str(self.cwd), prompt="项目检查", flow="team", steps=ROSTER)
+        data.update(params)
+        return self.desk.create(data)["id"]
+
+    def direct(self, agent="claude", **params):
+        return self.create(flow="single", steps=[{"agent": agent}], **params)
+
+    def wait(self, tid, expected="succeeded"):
+        deadline = time.monotonic() + 4
+        while time.monotonic() < deadline:
+            task = self.desk.get(tid)
+            if task["status"] not in ("queued", "running"):
+                self.assertEqual(task["status"], expected, task)
+                return task
+            time.sleep(0.005)
+        self.fail(f"Timed out waiting for {tid}")
+
+    def test_team_default_allows_edits_in_dispatch_parallel_work_and_summary(self):
+        # Both members must actually start before either can finish.
+        both = threading.Barrier(2, timeout=2)
+
+        def worker(name):
+            def run(_):
+                both.wait()
+                return name + "-report"
+
+            return run
+
+        for name in ("agy", "claude"):
+            self.responses[name] = [worker(name)]
+        task = self.wait(self.create())
+        self.assertEqual(task["mode"], "edit")
+        self.assertTrue(all(s["mode"] == "edit" for s in task["steps"]))
+        self.assertEqual([s["phase"] for s in task["steps"]], ["dispatch", "work", "work", "summary"])
+        self.assertEqual([s["role"] for s in task["steps"][1:-1]], ["完成甲", "核对乙"])
+        first, *workers, last = self.calls
+        self.assertEqual([c.dispatch for c in self.calls], [True, False, False, False])
+        self.assertEqual(
+            (first.agent, first.mode, last.agent, last.mode), ("codex", "edit", "codex", "edit")
+        )
+        for member in ROSTER:
+            self.assertIn(member["role"], first.prompt)
+        self.assertEqual({c.agent: c.mode for c in workers}, {"agy": "edit", "claude": "edit"})
+        for c in workers:
+            self.assertIn("完成甲" if c.agent == "agy" else "核对乙", c.prompt)
+            self.assertNotIn("-report", c.prompt)
+            self.assertIn(c.agent + "-report", last.prompt)
+            self.assertEqual(c.cwd, str(self.cwd))
+        self.assertEqual(task["steps"][-1]["output"], "汇总")
+        for step in task["steps"]:
+            self.assertEqual([e["kind"] for e in step["events"]], ["tool", "message"])
+
+    def test_invalid_delegation_never_reaches_workers(self):
+        for invalid in (
+            "invalid",
+            '{"agy":"one"}',
+            '{"agy":"A","claude":"B","extra":"C"}',
+            '{"agy":"","claude":"B"}',
+            '{"agy":{"mode":"edit"},"claude":"B"}',
+        ):
+            with self.subTest(response=invalid):
+                self.responses["codex"] = [invalid]
+                task = self.wait(self.create(), "failed")
+                self.assertEqual(
+                    [s["status"] for s in task["steps"]],
+                    ["failed", "cancelled", "cancelled", "cancelled"],
+                )
+        self.assertEqual([c.agent for c in self.calls], ["codex"] * 5)
+
+    def test_two_agent_team_uses_the_selected_manager(self):
+        self.responses["claude"] = ['{"agy":"独立校验"}', "最终报告"]
+        task = self.wait(self.create(steps=[ROSTER[2], ROSTER[1]]))
+        self.assertEqual([c.agent for c in self.calls], ["claude", "agy", "claude"])
+        self.assertIn("独立校验", self.calls[1].prompt)
+        self.assertIn("agy-report", self.calls[2].prompt)
+        self.assertEqual(task["steps"][-1]["output"], "最终报告")
+
+    def test_direct_parallel_runs_without_a_dispatch_or_summary(self):
+        self.responses["codex"] = ["独立意见"]
+        task = self.wait(self.create(flow="parallel"))
+        self.assertEqual(Counter(c.agent for c in self.calls), {"codex": 1, "claude": 1, "agy": 1})
+        self.assertTrue(all(c.mode == "edit" and "-report" not in c.prompt for c in self.calls))
+        self.assertTrue(all(s["phase"] == "direct" for s in task["steps"]))
+
+    def test_explicit_plan_applies_to_every_step_of_each_flow(self):
+        for flow, count in (("team", 4), ("relay", 3), ("parallel", 3), ("single", 1)):
+            with self.subTest(flow=flow):
+                self.calls.clear()
+                steps = ROSTER[1:2] if flow == "single" else ROSTER
+                task = self.wait(self.create(flow=flow, steps=steps, mode="plan"))
+                self.assertEqual(task["mode"], "plan")
+                self.assertEqual([s["mode"] for s in task["steps"]], ["plan"] * count)
+                self.assertEqual([c.mode for c in self.calls], ["plan"] * count)
+
+    def test_review_survives_restart_and_roles_are_editable(self):
+        tid = self.create(review=True)
+        self.wait(tid, "waiting")
+        self.desk.close()
+        self.start_desk()
+        self.wait(tid, "waiting")
+        for roles in (["one"], ["one", " "]):
+            with self.assertRaises(ValueError):
+                self.desk.action(tid, "continue", {"roles": roles})
+        self.assertEqual(len(self.calls), 1)
+        self.desk.action(tid, "continue", {"roles": ["新甲", "新乙"]})
+        task = self.wait(tid)
+        self.assertIn("新甲", task["steps"][0]["output"])
+        workers = {c.agent: c.prompt for c in self.calls[1:-1]}
+        self.assertIn("新甲", workers["agy"])
+        self.assertIn("新乙", workers["claude"])
+
+    def test_retry_reuses_success_and_recomputes_summary(self):
+        self.responses["agy"] = [RuntimeError("临时错误"), "补充报告"]
+        self.responses["codex"].append("修订汇总")
+        tid = self.create()
+        failed = self.wait(tid, "failed")
+        self.assertEqual(failed["steps"][1]["error"], "临时错误")
+        self.assertEqual(failed["steps"][1]["status"], "failed")
+        self.assertEqual(failed["steps"][-1]["status"], "succeeded")
+        self.assertEqual(Counter(c.agent for c in self.calls), {"codex": 2, "claude": 1, "agy": 1})
+        self.assertEqual((self.calls[-1].agent, self.calls[-1].mode), ("codex", "edit"))
+        self.assertFalse(any(c.text_only for c in self.calls))
+        self.assertIn("takeover", [a["code"] for a in failed["alerts"]])
+        self.assertIn("补做", self.calls[-1].prompt)
+        self.assertIn("临时错误", self.calls[-1].prompt)
+        self.desk.action(tid, "retry", {})
+        recovered = self.wait(tid)
+        self.assertEqual(Counter(c.agent for c in self.calls), {"codex": 3, "claude": 1, "agy": 2})
+        self.assertIn("补充报告", self.calls[-1].prompt)
+        self.assertNotIn("临时错误", self.calls[-1].prompt)
+        self.assertEqual(recovered["steps"][1]["previous"][-1]["error"], "临时错误")
+        self.assertEqual(recovered["steps"][-1]["output"], "修订汇总")
+
+    def test_retry_after_cancelled_review_waits_for_approval(self):
+        tid = self.create(review=True)
+        self.wait(tid, "waiting")
+        self.desk.action(tid, "stop", {})
+        self.wait(tid, "cancelled")
+        self.desk.action(tid, "retry", {})
+        self.wait(tid, "waiting")
+        self.assertEqual(len(self.calls), 1)
+        self.desk.action(tid, "continue", {})
+        self.wait(tid)
+
+    def test_stop_running_team_and_retry(self):
+        started = threading.Event()
+
+        def hold(stop):
+            started.set()
+            stop.wait(3)
+            raise RuntimeError("已停止")
+
+        self.responses["codex"].insert(0, hold)
+        tid = self.create()
+        self.assertTrue(started.wait(2))
+        self.desk.action(tid, "stop", {})
+        task = self.wait(tid, "cancelled")
+        self.assertTrue(all(s["status"] == "cancelled" for s in task["steps"]))
+        self.assertEqual(len(self.calls), 1)
+        self.desk.action(tid, "retry", {})
+        self.wait(tid)
+        self.assertEqual(self.calls[1].session, "")
+
+    def test_interrupted_run_is_not_automatically_replayed(self):
+        tid = self.direct()
+        task = self.wait(tid)
+        self.desk.close()
+        task["status"] = task["steps"][0]["status"] = "running"
+        file = self.data / f"{tid}.json"
+        file.write_text(json.dumps(task))
+        self.start_desk()
+        recovered = self.wait(tid, "failed")
+        self.assertEqual(recovered["steps"][0]["status"], "cancelled")
+        self.assertEqual(json.loads(file.read_text())["status"], "failed")
+        self.assertEqual(len(self.calls), 1)
+
+    def test_channel_and_workspace_boundaries(self):
+        tid = self.direct(channel="@claude", prompt="上轮专属内容")
+        self.wait(tid)
+        self.assertEqual(self.calls[-1].mode, "edit")
+        for options in (
+            {"channel": "@agy"},
+            {"channel": "团队协作", "parent": tid},
+            {"channel": "@claude", "parent": tid, "cwd": str(self.cwd.parent)},
+        ):
+            with self.assertRaises(ValueError):
+                self.direct(**options)
+        self.wait(self.direct(channel="@claude", parent=tid))
+        self.assertIn("上轮专属内容", self.calls[-1].prompt)
+        self.assertEqual(self.calls[-1].session, SESSION)
+        self.wait(self.direct(channel="@claude", parent=tid, mode="plan"))
+        self.assertEqual(self.calls[-1].mode, "plan")
+        self.assertEqual(self.calls[-1].session, "")
+        self.wait(self.direct(agent="agy", channel="@agy"))
+        self.assertNotIn("上轮专属内容", self.calls[-1].prompt)
+        self.assertEqual(self.calls[-1].session, "")
+
+    def test_follow_forwards_only_selected_result(self):
+        tid = self.create()
+        self.wait(tid)
+        child = self.desk.action(tid, "follow", {"index": 1, "agent": "claude", "question": "再核对"})
+        self.wait(child["id"])
+        self.assertEqual(child["parent"], tid)
+        self.assertEqual(child["channel"], "@claude")
+        call = self.calls[-1]
+        self.assertEqual(call.mode, "edit")
+        self.assertEqual((call.agent, call.session), ("claude", ""))
+        self.assertIn("再核对", call.prompt)
+        self.assertIn("agy-report", call.prompt)
+        self.assertNotIn("claude-report", call.prompt)
+
+    def test_follow_resumes_only_with_matching_role_and_mode(self):
+        tid = self.direct(mode="edit", channel="@claude")
+        self.wait(tid)
+        args = {"index": 0, "question": "再核对"}
+        with self.assertRaises(ValueError):
+            self.desk.action(tid, "follow", dict(args, agent=None))
+        for mode, expected in [("plan", ""), ("edit", SESSION)]:
+            child = self.desk.action(tid, "follow", dict(args, mode=mode))
+            self.wait(child["id"])
+            self.assertEqual(self.calls[-1].mode, mode)
+            self.assertEqual(self.calls[-1].session, expected)
+
+    def test_prevent_edit_conflicts_between_tasks_in_overlapping_projects(self):
+        with self.assertRaises(ValueError):
+            self.create(steps=[ROSTER[0], ROSTER[1], ROSTER[1]])
+        nested = self.cwd / "nested"
+        nested.mkdir()
+        sibling = self.cwd.parent / "sibling"
+        sibling.mkdir()
+        alias = self.cwd.parent / "alias"
+        paths = [self.cwd, nested, self.cwd.parent]
+        try:
+            alias.symlink_to(nested, target_is_directory=True)
+            paths.append(alias)
+        except OSError as error:
+            if getattr(error, "winerror", None) != 1314:  # Windows without symlink privileges
+                raise
+        self.responses["agy"] = [lambda stop: stop.wait(3) and "停止"]
+        tid = self.direct(agent="agy", mode="edit")
+        try:
+            for path in paths:
+                for mode in ("plan", "edit"):
+                    with self.assertRaises(ValueError):
+                        self.direct(cwd=str(path), mode=mode)
+            self.wait(self.direct(cwd=str(sibling), mode="edit"))
+        finally:
+            self.desk.action(tid, "stop", {})
+        self.wait(tid, "cancelled")
+
+    def test_reviewed_relay_passes_output_to_next_step(self):
+        tid = self.create(flow="relay", steps=ROSTER[1:], review=True)
+        self.wait(tid, "waiting")
+        self.assertEqual(len(self.calls), 1)
+        self.desk.action(tid, "stop", {})
+        self.wait(tid, "cancelled")
+        self.desk.action(tid, "retry", {})
+        self.wait(tid, "waiting")
+        self.assertEqual(len(self.calls), 1)
+        self.desk.action(tid, "continue", {"role": "复核前文"})
+        self.wait(tid)
+        self.assertEqual([c.mode for c in self.calls], ["edit", "edit"])
+        self.assertIn("复核前文", self.calls[-1].prompt)
+        self.assertIn("agy-report", self.calls[-1].prompt)
+
+
+if __name__ == "__main__":
+    unittest.main()

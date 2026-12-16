@@ -1,0 +1,443 @@
+"""Offline integration tests. No installed agents or API calls required."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import runner
+
+
+SESSION = "00000000-0000-0000-0000-000000000001"
+PROMPT = '任务\n--help $(echo unsafe) "hello"'
+
+
+class RunnerTests(unittest.TestCase):
+    threaded = os.name == "nt"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name)
+        self.executable = self.path / "fake agent"
+        self.log = []
+        self.stop = threading.Event()
+        if self.threaded:
+            self.executable = self.executable.with_suffix(".exe")
+            logs = []
+            start = subprocess.Popen
+
+            def check_logs_removed():
+                deadline = time.monotonic() + 2
+                for log in logs:
+                    while log.exists() and time.monotonic() < deadline:
+                        time.sleep(0.01)
+                    self.assertFalse(log.exists(), "Temporary agent diagnostics survived teardown")
+
+            self.addCleanup(check_logs_removed)
+
+            def python_cli(args, **options):
+                # Replace only the test executable with Python. Do not disturb
+                # taskkill on a Windows host. No batch files or shell required.
+                if args[0] != str(self.executable):
+                    return start(args, **options)
+                self.assertFalse(options.get("shell", False))
+                self.assertNotIn("pass_fds", options)
+                if "--log-file" in args:
+                    logs.append(Path(args[args.index("--log-file") + 1]))
+                proc = start([sys.executable, "-X", "utf8", *args], **options)
+                self.addCleanup(proc.wait, 5)
+                return proc
+
+            for mock in (
+                patch.object(runner, "WINDOWS", True),
+                patch.object(subprocess, "Popen", python_cli),
+            ):
+                mock.start()
+                self.addCleanup(mock.stop)
+
+    def script(self, body):
+        self.executable.write_text(
+            "#!/usr/bin/env python3\nimport os, sys, json, signal, time\n" + body + "\n",
+            encoding="utf-8",
+        )
+        self.executable.chmod(0o700)
+
+    def simulate(self, *events):
+        self.script(
+            'with open("args", "w") as f: json.dump([sys.argv[1:], sys.stdin.read()], f)\n'
+            + 'print("noise from startup")\n'
+            + f"for e in {events!r}: print(json.dumps(e, ensure_ascii=False))"
+        )
+
+    def invoke(self, name, mode="plan", session=SESSION, prompt=PROMPT, **options):
+        return runner.run(
+            name,
+            str(self.executable),
+            str(self.path),
+            prompt,
+            mode,
+            session,
+            lambda *event: self.log.append(event),
+            self.stop,
+            **options,
+        )
+
+    def inputs(self):
+        return json.loads((self.path / "args").read_text())
+
+    def test_codex(self):
+        self.simulate(
+            {"type": "thread.started", "thread_id": SESSION},
+            {"type": "item.completed", "item": {"type": "reasoning", "text": "private"}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": "开始处理"}},
+            {"type": "item.started", "item": {"type": "command_execution", "command": "private"}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": "已完成"}},
+            {"type": "turn.completed"},
+        )
+        self.assertEqual(self.invoke("codex"), "已完成")
+        args, stdin = self.inputs()
+        self.assertEqual(args[-3:], ["resume", SESSION, "-"])
+        self.assertIn("read-only", args)
+        self.assertEqual(stdin, PROMPT)
+        self.assertEqual(self.log, [("session", SESSION), ("message", "开始处理"), ("tool", "执行命令")])
+
+    def test_claude(self):
+        self.simulate(
+            {"type": "system", "session_id": SESSION},
+            {
+                "type": "assistant",
+                "message": {
+                    "content": [
+                        {"type": "thinking", "thinking": "private"},
+                        {"type": "text", "text": "先检查"},
+                        {"type": "tool_use", "name": "Read", "input": "private"},
+                    ]
+                },
+            },
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": "完成"}]}},
+            {"type": "result", "session_id": SESSION, "subtype": "success", "result": "完成"},
+        )
+        self.assertEqual(self.invoke("claude"), "完成")
+        args, stdin = self.inputs()
+        self.assertEqual(args[-2:], ["--resume", SESSION])
+        self.assertIn("plan", args)
+        self.assertIn("Read,Glob,Grep", args)
+        self.assertEqual(stdin, PROMPT)
+        self.assertEqual(self.log, [("session", SESSION), ("message", "先检查"), ("tool", "读取文件")])
+
+    def test_agy(self):
+        self.simulate(
+            {"event": "init", "conversation_id": SESSION},
+            {
+                "event": "step_update",
+                "step_update": {"step_type": "agent_response", "text_delta": "正在"},
+            },
+            {
+                "event": "step_update",
+                "step_update": {"step_type": "agent_response", "text_delta": "查找"},
+            },
+            *[
+                {
+                    "event": "step_update",
+                    "step_update": {
+                        "step_index": 3,
+                        "step_type": "tool",
+                        "tool_name": "grep_search",
+                        "tool_info": {"output": "private"},
+                        "state": state,
+                    },
+                }
+                for state in ("ACTIVE", "DONE")
+            ],
+            {"event": "result", "result": {"status": "SUCCESS", "response": "答案\n"}},
+        )
+        self.assertEqual(self.invoke("agy", mode="edit"), "答案")
+        args, stdin = self.inputs()
+        self.assertEqual(args[-2:], ["--conversation", SESSION])
+        self.assertIn("--sandbox", args)
+        self.assertIn("accept-edits", args)
+        settings = json.loads(args[args.index("--settings") + 1])
+        if self.threaded:
+            self.assertEqual(settings, {})
+        else:
+            self.assertEqual(settings, {"permissions": {"allow": ["command(regex:^ls -la$)"]}})
+        self.assertEqual(json.loads(stdin), {"event": "user", "message": {"content": PROMPT}})
+        self.assertEqual(self.log, [("session", SESSION), ("message", "正在查找"), ("tool", "搜索内容")])
+
+    def test_abort_on_wrong_session(self):
+        self.simulate({"type": "thread.started", "thread_id": SESSION[:-1] + "2"})
+        with self.assertRaisesRegex(RuntimeError, "不一致"):
+            self.invoke("codex")
+        with self.assertRaisesRegex(RuntimeError, "无效"):
+            self.invoke("codex", session="--last")
+
+    def test_failure_and_private_logs(self):
+        self.script(
+            'print("token private" * 20000, file=sys.stderr)\n'
+            'print(json.dumps({"event":"result", "result":{"status":"ERROR",'
+            '"error":"quota private", "response":"private"}}))'
+        )
+        with self.assertRaisesRegex(RuntimeError, "额度") as caught:
+            self.invoke("agy")
+        self.assertNotIn("private", str(caught.exception))
+        self.assertEqual(self.log, [])
+
+    def test_partial_output_not_promoted_to_success(self):
+        self.simulate({"type": "item.completed", "item": {"type": "agent_message", "text": "部分回复"}})
+        with self.assertRaisesRegex(RuntimeError, "完整"):
+            self.invoke("codex")
+
+    def test_turn_completion_precedes_process_teardown(self):
+        turns = {
+            "codex": [
+                {"type": "item.completed", "item": {"type": "agent_message", "text": "done"}},
+                {"type": "turn.completed"},
+            ],
+            "agy": [{"event": "result", "result": {"status": "SUCCESS", "response": "done"}}],
+            "claude": [{"type": "result", "subtype": "success", "result": "done"}],
+        }
+        for name, events in turns.items():
+            with self.subTest(name=name):
+                # The child waits for us to acknowledge its result before it can exit.
+                self.script(
+                    "sys.stdin.read()\n"
+                    f"for event in {events!r}: print(json.dumps(event), flush=True)\n"
+                    "deadline = time.monotonic() + 3\n"
+                    f"while not os.path.exists('{name}.ack'):\n"
+                    "    if time.monotonic() > deadline: sys.exit(1)\n"
+                    "    time.sleep(.01)\n"
+                    'print("trailing chatter" * 60000, flush=True)\n'
+                    'print("diagnostics" * 60000, file=sys.stderr, flush=True)\n'
+                    f"open('{name}.exit', 'w').close()"
+                )
+                with patch.object(runner, "TIMEOUT", 2):
+                    self.assertEqual(self.invoke(name), "done")
+                (self.path / f"{name}.ack").touch()
+                deadline = time.monotonic() + 3
+                while not (self.path / f"{name}.exit").exists():
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(.02)
+
+    def test_agy_private_diagnostics(self):
+        self.script(
+            'sys.stdin.read()\n'
+            'path = sys.argv[sys.argv.index("--log-file") + 1]\n'
+            'with open(path, "a") as f:\n'
+            "    f.write('private token ' * 4680 + 'Print mode: soft-denying tool confirmation \"Bash\" at step 2\\n')\n"
+            'print(json.dumps({"event":"result","result":{"status":"ERROR","error":"private"}}))'
+        )
+        with self.assertRaises(runner.ToolDenied) as caught:
+            self.invoke("agy")
+        self.assertEqual(caught.exception.code, "agy_bash_denied")
+        self.assertNotIn("private", str(caught.exception))
+        self.assertEqual(self.log, [])
+        self.assertEqual(list(self.path.iterdir()), [self.executable])
+
+    def test_denial_classification(self):
+        self.simulate({"event":"result","result":{"status":"ERROR","error":"Bash permission denied"}})
+        with self.assertRaises(runner.ToolDenied):
+            self.invoke("agy")
+        self.simulate({"event":"result","result":{"status":"ERROR","error":"sandbox enabled, network timeout"}})
+        with self.assertRaisesRegex(RuntimeError, "网络"):
+            self.invoke("agy")
+        self.simulate(
+            {"event":"step_update","step_update":{"step_type":"agent_response","text_delta":"partial"}},
+            {"event":"result","result":{"status":"SUCCESS","response":"partial","finished_reason":"print_timeout"}},
+        )
+        with self.assertRaisesRegex(RuntimeError, "网络"):
+            self.invoke("agy")
+
+    def test_agy_non_shell_tool_denial(self):
+        # Plan mode may refuse file tools too, not only Bash.
+        self.script(
+            'sys.stdin.read()\n'
+            'path = sys.argv[sys.argv.index("--log-file") + 1]\n'
+            'with open(path, "a") as f:\n'
+            "    f.write('Print mode: soft-denying tool confirmation \"view_file\" at step 1\\n')\n"
+            'print(json.dumps({"event":"result","result":{"status":"ERROR","error":"private"}}))'
+        )
+        with self.assertRaises(runner.ToolDenied) as caught:
+            self.invoke("agy")
+        self.assertEqual(caught.exception.code, "agy_tool_denied")
+        self.assertIn("读取文件", str(caught.exception))
+        self.assertNotIn("private", str(caught.exception))
+        self.simulate(
+            {
+                "event": "step_update",
+                "step_update": {
+                    "step_index": 1,
+                    "step_type": "tool",
+                    "tool_name": "write_to_file",
+                    "tool_info": {"error": "Approval required", "output": "private"},
+                },
+            },
+            {"event": "result", "result": {"status": "ERROR", "error": "private"}},
+        )
+        with self.assertRaises(runner.ToolDenied) as caught:
+            self.invoke("agy")
+        self.assertEqual(caught.exception.code, "agy_tool_denied")
+        self.assertIn("写入文件", str(caught.exception))
+
+    def test_denied_tool_name_never_reaches_message(self):
+        error = runner.ToolDenied("agy", 'x" ; rm -rf / private')
+        self.assertEqual(error.tool, "tool")
+        self.assertNotIn("private", str(error))
+        self.assertEqual(runner.ToolDenied().code, "agy_bash_denied")
+
+    def test_claude_permission_denials(self):
+        denied = {
+            "type": "result",
+            "subtype": "error_during_execution",
+            "is_error": True,
+            "errors": ["private"],
+            "permission_denials": [{"tool_name": "Bash", "tool_input": {"command": "private"}}],
+        }
+        self.simulate(denied)
+        with self.assertRaises(runner.ToolDenied) as caught:
+            self.invoke("claude")
+        self.assertEqual(caught.exception.code, "claude_bash_denied")
+        self.assertNotIn("private", str(caught.exception))
+        # A quota failure must surface as quota, even if a tool was refused earlier.
+        self.simulate(dict(denied, errors=["usage limit reached"]))
+        with self.assertRaisesRegex(RuntimeError, "额度") as caught:
+            self.invoke("claude")
+        self.assertNotIsInstance(caught.exception, runner.ToolDenied)
+        # Success with refusals along the way is still a success.
+        self.simulate(dict(denied, subtype="success", is_error=False, result="完成"))
+        self.assertEqual(self.invoke("claude"), "完成")
+
+    def test_codex_permission_text_is_not_a_tool_denial(self):
+        self.simulate({"type": "turn.failed", "error": "Permission denied (os error 13)"})
+        with self.assertRaisesRegex(RuntimeError, "权限") as caught:
+            self.invoke("codex")
+        self.assertNotIsInstance(caught.exception, runner.ToolDenied)
+
+    def test_text_only_and_dispatch_flags(self):
+        def command(name, **options):
+            return runner._command(name, name, PROMPT, "edit", "", **options)
+        low = 'model_reasoning_effort="low"'
+        self.assertNotIn(low, command("codex")[0])
+        self.assertIn(low, command("codex", dispatch=True)[0])
+        for name in ("agy", "claude", "codex"):
+            args, data = command(name, text_only=True, dispatch=True)
+            self.assertIn("不调用任何工具", data.decode())
+            if name != "codex":
+                self.assertNotIn(low, args)
+            if name == "codex":
+                self.assertIn("read-only", args)
+            elif name == "claude":
+                self.assertEqual(args[args.index("--tools") + 1], "")
+            else:
+                self.assertIn("--sandbox", args)
+                rules = json.loads(args[args.index("--settings") + 1])["permissions"]
+                self.assertNotIn("allow", rules)
+                self.assertIn("command(*)", rules["deny"])
+
+    def test_unexpected_tools_abort_text_only(self):
+        for name, event in {
+            "agy": {"event":"step_update", "step_update":{"step_type":"tool","tool_name":"Bash"}},
+            "claude": {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read"}]}},
+            "codex": {"type":"item.started","item":{"type":"command_execution"}},
+        }.items():
+            self.simulate(event)
+            with self.assertRaisesRegex(RuntimeError, "纯文本"):
+                self.invoke(name, text_only=True)
+
+    def test_stop_while_blocked_on_stdin_and_kill_descendant(self):
+        if os.name == "nt":
+            child = 'import time; open("running","w").close(); time.sleep(1.15); open("leaked","w").close()'
+            self.script(
+                f'import subprocess\nsubprocess.Popen([sys.executable, "-c", {child!r}])\n'
+                "time.sleep(10)"
+            )
+        elif self.threaded:
+            # On POSIX, simulate the taskkill-unavailable fallback.
+            self.script('open("running","w").close()\ntime.sleep(10)')
+        else:
+            self.script(
+                "if not os.fork():\n"
+                "    signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+                '    open("running","w").close()\n'
+                "    time.sleep(1.15)\n"
+                '    open("leaked","w").close()\n'
+                "else: time.sleep(10)"
+            )
+
+        def stop_when_ready():
+            deadline = time.monotonic() + 5
+            while not (self.path / "running").exists() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            self.cancelled_at = time.monotonic()
+            self.stop.set()
+
+        watcher = threading.Thread(target=stop_when_ready)
+        watcher.start()
+        with self.assertRaisesRegex(RuntimeError, "已停止"):
+            self.invoke("claude", prompt="x" * 1024 * 1024)
+        watcher.join()
+        self.assertLess(time.monotonic() - self.cancelled_at, 2)
+        self.assertTrue((self.path / "running").exists())
+        time.sleep(max(0, self.cancelled_at + 1.3 - time.monotonic()))
+        self.assertFalse((self.path / "leaked").exists())
+
+    def test_timeout(self):
+        self.script("time.sleep(10)")
+        with patch.object(runner, "TIMEOUT", 0.1), self.assertRaisesRegex(RuntimeError, "超时"):
+            self.invoke("codex", session="")
+
+    def test_full_duplex_utf8_pipes(self):
+        self.script(
+            'sys.stderr.buffer.write(b"private" * 200000)\n'
+            'sys.stderr.flush()\n'
+            'data = sys.stdin.buffer.read().decode("utf-8")\n'
+            'print(json.dumps({"type":"result", "subtype":"success", "result":data}))'
+        )
+        prompt = PROMPT * 12000
+        with patch.object(runner, "TIMEOUT", 6):
+            self.assertEqual(self.invoke("claude", prompt=prompt), prompt)
+
+
+@unittest.skipIf(os.name == "nt", "Native Windows already uses the threaded transport")
+class ThreadedRunnerTests(RunnerTests):
+    """Exercise the same Windows transport and stream parsers on POSIX CI."""
+
+    threaded = True
+
+
+class WindowsSafetyTests(unittest.TestCase):
+    def test_tree_cancellation_falls_back_to_direct_child(self):
+        proc = Mock(pid=12345)
+        proc.poll.return_value = None
+        root = Path.cwd()
+        with patch.object(runner, "WINDOWS", True), patch.dict(os.environ, SystemRoot=str(root)):
+            with patch.object(subprocess, "run", side_effect=OSError) as kill:
+                runner._terminate(proc)
+        self.assertEqual(
+            kill.call_args.args[0],
+            [str(root / "System32/taskkill.exe"), "/PID", "12345", "/T", "/F"],
+        )
+        self.assertFalse(kill.call_args.kwargs.get("shell", False))
+        proc.kill.assert_called_once()
+        proc.wait.assert_called_once()
+
+    def test_reject_batch_scripts_relative_paths_and_missing_binaries(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(runner, "WINDOWS", True):
+            script = Path(tmp) / "cli.cmd"
+            script.touch()
+            with patch.object(subprocess, "Popen") as popen:
+                for path in (str(script), "cli.exe", str(script.with_suffix(".exe"))):
+                    with self.assertRaisesRegex(RuntimeError, "exe"):
+                        runner.run("codex", path, tmp, PROMPT, "edit", "", None, threading.Event())
+                popen.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

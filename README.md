@@ -1,0 +1,115 @@
+<div align="center">
+
+<img src="web/img/loft.svg" width="60" alt="">
+
+# Agent Loft
+
+**一间给 Codex、Antigravity 和 Claude Code 的像素办公室**
+
+在团队聊天里交代目标，在办公室看分工和进度。默认由 Codex 拆解任务，两位成员并行执行，再由 Codex 汇总结果。
+
+[下载 v1.1.0](#下载) · [第一次派活](#第一次派活) · [从源码运行](#从源码运行) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases) · [MIT](LICENSE)
+
+</div>
+
+![像素办公室演示画面，左侧 Antigravity 在调研，中间 Codex 负责统筹，右侧 Claude Code 在编写代码。](preview/office.png)
+
+## 下载
+
+[**Release v1.1.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.1.0) · 2026 年 12 月 16 日 · [SHA-256 校验值](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/SHA256SUMS.txt)
+
+| 系统 | 处理器 | 下载 | 启动方式 |
+| --- | --- | --- | --- |
+| Windows 10 / 11 | Intel 或 AMD · x64 | [Windows 便携版 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-Windows-x64.zip) | 完整解压，双击 `Start.cmd`，在默认浏览器打开 |
+| macOS 13+ | Apple 芯片 · M 系列 | [Mac 版 ZIP · arm64](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-macOS-arm64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
+| macOS 13+ | Intel · x86_64 | [Mac 版 ZIP · Intel](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.1.0/Agent-Loft-1.1.0-macOS-x86_64.zip) | 解压后打开 `Agent Loft.app` 独立窗口 |
+| 源码 | 跨平台 | [v1.1.0 源码 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.1.0.zip) | 用 Python 启动本机服务 |
+
+**Windows** 便携版内置 Python，无需额外安装 Python。请保留整个解压目录，在桌面创建 `Start.cmd` 的快捷方式即可。
+
+**Mac** 可在苹果菜单的「关于本机」查看芯片。独立窗口需要可用的 `/usr/bin/python3`（3.9+，可通过 Xcode 命令行工具安装）。应用使用本地签名，未经 Apple 公证，系统可能拦截下载的应用。也可以按下方说明从源码运行或在本机编译。
+
+两个平台都需要自行安装并登录想使用的 Agent。下载包不包含这些工具、账号或模型额度。
+
+## 第一次派活
+
+1. **连接成员。** 先在终端里确认需要的工具可以正常对话。打开 Agent Loft，点击左下角「我」重新检测。只装了一位成员时，可以先用私聊。
+2. **选项目。** 点击右上角的文件夹，选择本次任务的工作目录。初次启动会在个人主目录下创建空的 `AgentLoft-Workspace`。
+3. **检查分工。** 进入「分工设置」，选择统筹和执行成员，勾选「分派前由我确认和修改分工」。第一次试用建议切换到「仅分析」。
+4. **发出目标。** 在「团队协作」粘贴下面这条消息，按 Mac 的 ⌘ Enter 或 Windows 的 Ctrl Enter。看过分工后点「检查并分派」。
+
+> 检查这个项目的首次使用体验。请 Antigravity 对照目录和 README 找出漏写的步骤，请 Claude Code 检查启动脚本和测试。最后由 Codex 按影响程度列出前三个问题，附文件位置和验证方法。
+
+| 成员 | 本机命令 | 默认职责 |
+| --- | --- | --- |
+| [Codex CLI](https://developers.openai.com/codex/cli/) | `codex` | 拆解目标，分派任务，核对报告并汇总 |
+| [Antigravity CLI](https://antigravity.google/docs/cli/headless/) | `agy` | 执行独立分工，回传进度和结果 |
+| [Claude Code](https://code.claude.com/docs/en/cli-reference) | `claude` | 与另一位成员同时开工，独立交付 |
+
+### 两个视图，一组任务
+
+- **团队聊天**支持频道、私聊和 `@` 单独指派。点击某条回复可追问，按 ⌘ K 或 Ctrl K 搜索记录，完成后可导出 Markdown。
+- **像素办公室**会随任务状态更新。点击工位可看分工或发起私聊，点击任务动态可回到原消息。上图是从应用动画中导出的演示帧。
+- **故障恢复**会保留已完成的报告。遇到可识别的工具审批拒绝时，符合条件的步骤会尝试一次纯文本答复。未执行的文件操作仍需要检查。
+- **编辑器联动**可以把草稿送到 VS Code 的 Claude Code 扩展或 Antigravity。请在对应应用里确认并发送。办公室只展示从 Agent Loft 发起的任务，已有编辑器会话保持独立。
+
+> [!IMPORTANT]
+> 默认允许所有参与成员编辑所选目录。请先保存重要改动，避免让两位成员写同一文件。停止任务不会自动回滚。需要只读建议时，请在发送前选择「仅分析」。各工具和操作系统仍可拒绝操作。
+
+## 从源码运行
+
+后端只使用 Python 标准库。macOS 使用 Python 3.9 或更新版本，Windows 使用 Python 3.10 或更新版本。
+
+```sh
+git clone https://github.com/YuZhengYYDS/Agent-Loft.git
+cd Agent-Loft
+python3 -B launch.py
+```
+
+Windows 可直接双击仓库中的 `Start.cmd`，或运行 `py -3 -B launch.py`。启动器默认打开 [本机面板](http://127.0.0.1:47831/)。加上 `--no-open` 可仅启动服务。
+
+### 从终端分派任务
+
+```sh
+python3 relay list
+python3 relay run "对照代码检查文档" --cwd . --plan --review
+python3 relay run "列出测试入口" --agents claude --cwd . --plan --wait
+python3 relay show TASK_ID
+```
+
+`--agents codex,agy,claude` 中第一位负责统筹。加 `--review` 会先等你在面板确认分工。Windows 便携版可将 `python3` 替换为 `.\runtime\python.exe`。
+
+### 本机配置
+
+启动前可设置以下环境变量。修改配置后，请等任务完成，在面板的「连接与设置」中停止本机服务，再次启动。
+
+| 变量 | 作用 |
+| --- | --- |
+| `RELAY_WORKSPACE` | 指定已有的工作目录 |
+| `RELAY_PORT` | 更改本机端口，默认 `47831` |
+| `RELAY_DATA` | 指定任务记录目录 |
+| `RELAY_CODEX_BIN`、`RELAY_AGY_BIN`、`RELAY_CLAUDE_BIN` | 分别指定可执行文件的绝对路径。Windows 请指向原生 `.exe`，不支持 `.cmd` 或 `.bat` 包装脚本 |
+
+### 数据与权限
+
+服务仅监听 `127.0.0.1`。关闭窗口后，后台任务会继续执行。请在可信的单用户电脑上使用，本机其他进程也能访问面板接口。
+
+任务、工作路径、报告和会话 ID 以明文保存在本机。Mac 默认目录是 `~/Library/Application Support/RelayDesk/`，Windows 为 `%LOCALAPPDATA%\AgentLoft`。频道和分工偏好保存在当前浏览器或窗口。Windows 意外退出时，临时目录可能残留 Antigravity 诊断日志。
+
+模型请求会通过参与的命令行工具发给相应服务商，并使用你的账号额度。请先检查项目中的敏感内容。删除任务不会删除工具自己的历史或撤销项目改动。
+
+## 开发与打包
+
+```sh
+python3 -B -m unittest discover -s tests
+python3 tools/render-office.py
+python3 tools/package.py windows
+```
+
+测试使用模拟成员，无需模型账号。重新导出办公室图片需要 Chrome 或 Chromium，可用 `CHROME` 指定程序路径。打包 Windows 时会下载并核对 [CPython 3.14.11 官方嵌入包](https://www.python.org/downloads/release/python-31411/) 的 SHA-256。
+
+Mac 上安装 Xcode 命令行工具后，运行 `bash native/build.sh` 可构建通用应用。运行 `python3 tools/package.py all` 可在 `dist/` 生成三份压缩包和校验文件。
+
+## 许可证
+
+Agent Loft 按 [MIT 许可证](LICENSE) 开源，独立于各 Agent 的提供商。Lucide、Marked 和 DOMPurify 的声明保存在 [licenses](licenses/) 中。Windows 包内的 Python 许可见 `runtime/LICENSE.txt`。

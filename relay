@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""与本机的 Agent Loft 任务面板交互。只使用 Python 标准库。"""
+
+import argparse
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import time
+
+
+AGENTS = {"codex": "Codex", "agy": "Antigravity", "claude": "Claude Code"}
+STATUS = {
+    "queued": "排队中",
+    "running": "执行中",
+    "succeeded": "已完成",
+    "waiting": "等待确认",
+    "blocked": "受阻",
+    "failed": "失败",
+    "cancelled": "已停止",
+}
+ACTIVE = {"queued", "running"}
+
+
+class RelayError(Exception):
+    pass
+
+
+def request(path, state=None, data=None):
+    """Direct IPv4 only, without environment proxies or automatic redirects."""
+    try:
+        port = int(os.getenv("RELAY_PORT", "47831"))
+        if not 1 <= port <= 65535:
+            raise ValueError
+    except ValueError:
+        raise RelayError("RELAY_PORT 需为 1 到 65535 之间的整数。")
+    headers = {"Accept": "application/json"}
+    body = None
+    if data is not None:
+        if not state or not state.get("token"):
+            raise RelayError("面板未返回操作凭据，请检查服务版本。")
+        headers.update({"X-Relay-Token": state["token"], "Content-Type": "application/json"})
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=15)
+    try:
+        conn.request("POST" if data is not None else "GET", path, body, headers)
+        response = conn.getresponse()
+        raw = response.read()
+    except ConnectionRefusedError:
+        raise RelayError(f"本机面板未启动。请先启动 Agent Loft，再连接端口 {port}。")
+    except (OSError, http.client.HTTPException) as exc:
+        raise RelayError(f"无法读取本机面板的响应（{exc}）。请用 relay list 核对任务状态。")
+    finally:
+        conn.close()
+    try:
+        result = json.loads(raw)
+    except (ValueError, UnicodeError):
+        raise RelayError(f"面板响应格式异常（HTTP {response.status}）。")
+    if not isinstance(result, dict):
+        raise RelayError("面板返回了未知格式。")
+    if not 200 <= response.status < 300 or result.get("error") and not result.get("id"):
+        raise RelayError(result.get("error") or f"HTTP {response.status}")
+    return result
+
+
+def task_path(task_id):
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", task_id):
+        raise RelayError("任务 ID 格式不正确。请从 relay list 复制完整 ID。")
+    return "/api/tasks/" + task_id
+
+
+def run(args):
+    agents = [name.strip() for name in args.agents.split(",")]
+    if any(name not in AGENTS for name in agents):
+        raise RelayError("--agents 请使用 codex、agy、claude，以英文逗号分隔。")
+    if len(args.role) > len(agents):
+        raise RelayError("--role 的数量不能超过执行步骤数。")
+    prompt = args.prompt if args.prompt != "-" else sys.stdin.read()
+    if not prompt.strip():
+        raise RelayError("任务描述不能为空。")
+    steps = [{"agent": agent} for agent in agents]
+    for step, role in zip(steps, args.role):
+        if role.strip():
+            step["role"] = role
+    state = request("/api/state")
+    parent = request(task_path(args.parent)) if args.parent else {}
+    cwd = (
+        str(Path(args.cwd).expanduser().resolve()) if args.cwd else parent.get("cwd", state["workspace"])
+    )
+    flow = "single" if len(agents) == 1 else args.flow
+    data = {
+        "prompt": prompt,
+        "cwd": cwd,
+        "mode": args.mode,
+        "flow": flow,
+        "steps": steps,
+        "channel": args.channel or parent.get("channel", "团队协作"),
+        "review": args.review,
+    }
+    if args.parent:
+        data["parent"] = args.parent
+    if args.title:
+        data["title"] = args.title
+    return request("/api/tasks", state, data)
+
+
+def safe(value):
+    # Prevent task text from controlling terminal display or clipboard.
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", str(value))
+
+
+def summary(task):
+    status = task.get("status", "")
+    title = " ".join(safe(task.get("title", "")).split())
+    return f"{task['id']}  {STATUS.get(status, status)}  {title}"
+
+
+def wait(task, quiet):
+    path = task_path(task["id"])
+    last = None
+    while task["status"] in ACTIVE:
+        stages = [
+            AGENTS.get(s.get("agent"), "?")
+            for s in task.get("steps", [])
+            if s.get("status") == "running"
+        ]
+        progress = summary(task) + ("  ·  " + "、".join(stages) if stages else "")
+        if not quiet and progress != last:
+            print(safe(progress), file=sys.stderr, flush=True)
+        last = progress
+        time.sleep(1)
+        task = request(path)
+    return task
+
+
+def display(result, as_json):
+    if as_json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif isinstance(result, list):
+        print("\n".join(safe(summary(task)) for task in result) or "暂无任务。")
+    else:
+        print(safe(summary(result)))
+        if result.get("parent"):
+            print("父任务", safe(result["parent"]))
+        if result.get("cwd"):
+            print("工作目录", safe(result["cwd"]))
+        if result.get("prompt"):
+            print("任务描述", safe(result["prompt"]))
+        for i, step in enumerate(result.get("steps", []), 1):
+            agent = step.get("agent", "")
+            status = step.get("status", "")
+            print(safe(f"\n{i}. {AGENTS.get(agent, agent)} · {STATUS.get(status, status)}"))
+            if step.get("role"):
+                print("分工", safe(step["role"]))
+            if step.get("output"):
+                print(safe(step["output"]))
+            if step.get("error"):
+                print("错误", safe(step["error"]))
+        if result.get("error"):
+            print("错误", safe(result["error"]))
+
+
+class Parser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, add_help=False, **kwargs)
+        self._positionals.title = "参数"
+        self._optionals.title = "选项"
+        self.add_argument("-h", "--help", action="help", help="显示帮助")
+        self.add_argument(
+            "--json",
+            action="store_true",
+            default=argparse.SUPPRESS,
+            help="以 JSON 输出结果，方便其他程序读取",
+        )
+
+
+def parse_args():
+    parser = Parser(
+        prog="relay",
+        description=(
+            "默认由 Codex 分派任务，Antigravity 和 Claude Code 并行执行，再由 Codex 汇总。"
+            "所有步骤默认可编辑项目文件。仅需分析时使用 relay run --plan。"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""示例
+  relay run '修复测试失败并验证结果' --review
+  relay run '检查项目并列出改进建议' --plan --title '项目检查' --wait
+  relay run '复核方案' --plan --parent TASK_ID --agents claude,agy,codex
+  relay run '检查文档' --plan --agents agy,claude --relay --role '分析' --role '复核'
+  relay run - --agents claude --json < task.txt
+  relay list
+  relay show TASK_ID
+
+默认连接 127.0.0.1 的 47831 端口。可用 RELAY_PORT 修改端口。""",
+    )
+    commands = parser.add_subparsers(dest="command", required=True, title="命令")
+    submit = commands.add_parser("run", help="新建并启动任务")
+    submit.add_argument("prompt", help="任务描述，使用 - 从标准输入读取")
+    submit.add_argument(
+        "--agents",
+        default="codex,agy,claude",
+        metavar="NAMES",
+        help="默认 codex,agy,claude。首位负责分派与汇总，其余成员并行执行。只写一个名称即可单独执行",
+    )
+    submit.set_defaults(flow="team", mode="edit")
+    flow = submit.add_mutually_exclusive_group()
+    flow.add_argument(
+        "--parallel",
+        action="store_const",
+        const="parallel",
+        dest="flow",
+        help="全员直接并行执行，跳过分派与汇总",
+    )
+    flow.add_argument(
+        "--relay", action="store_const", const="relay", dest="flow", help="按名单顺序接力执行"
+    )
+    submit.add_argument("--channel", metavar="NAME", help="将本次任务投递到指定频道")
+    submit.add_argument(
+        "--review", action="store_true", help="团队分工后或接力各步之间，等待你在面板确认"
+    )
+    submit.add_argument("--parent", metavar="TASKID", help="关联父任务 ID")
+    submit.add_argument("--title", metavar="TEXT", help="设置任务标题")
+    submit.add_argument(
+        "--role",
+        action="append",
+        default=[],
+        metavar="TEXT",
+        help="按名单顺序指定分工，可重复使用。空字符串表示沿用默认分工",
+    )
+    mode = submit.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--edit", action="store_const", const="edit", dest="mode", help="所有步骤可编辑项目文件（默认）"
+    )
+    mode.add_argument(
+        "--plan", action="store_const", const="plan", dest="mode", help="所有步骤仅分析和规划，不改动文件"
+    )
+    submit.add_argument("--cwd", metavar="DIR", help="工作目录，默认使用面板工作区")
+    submit.add_argument("--wait", action="store_true", help="等到任务结束、受阻或需要确认时返回")
+    commands.add_parser("list", help="列出任务摘要")
+    for name, help_text in [
+        ("show", "查看任务与各步骤的输出"),
+        ("stop", "请求停止任务"),
+        ("wait", "等到任务结束、受阻或需要确认时显示结果"),
+    ]:
+        sub = commands.add_parser(name, help=help_text)
+        sub.add_argument("id", help="任务 ID")
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    as_json = getattr(args, "json", False)
+    try:
+        if args.command == "list":
+            display(request("/api/state")["tasks"], as_json)
+            return 0
+        if args.command == "run":
+            task = run(args)
+        elif args.command == "stop":
+            task = request(task_path(args.id) + "/stop", request("/api/state"), {})
+        else:
+            task = request(task_path(args.id))
+        waiting = args.command == "wait" or getattr(args, "wait", False)
+        if waiting:
+            task = wait(task, as_json)
+        display(task, as_json)
+        return 1 if waiting and task["status"] != "succeeded" else 0
+    except (RelayError, KeyError, OSError) as exc:
+        msg = safe(exc)
+        print(json.dumps({"error": msg}, ensure_ascii=False) if as_json else msg, file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("已退出客户端。用 relay list 查看任务，或用 relay stop ID 停止任务。", file=sys.stderr)
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

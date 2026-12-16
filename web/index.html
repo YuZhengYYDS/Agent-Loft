@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Agent Loft · 协作空间</title>
+    <link rel="icon" href="/img/loft.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/icons.js"></script>
+    <script defer src="/marked.js"></script>
+    <script defer src="/purify.js"></script>
+    <script defer src="/office.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <aside id="sidebar">
+      <div class="brand">
+        <img src="/img/loft.svg" width="34" alt="" />Agent Loft<button
+          data-act="settings"
+          title="连接与设置"
+          data-icon="settings"
+        ></button>
+      </div>
+      <button class="search" data-act="history">
+        <span data-icon="search"></span>搜索任务<kbd>⌘ K</kbd>
+      </button>
+      <div class="navscroll">
+        <div class="group">频道<button data-act="create" data-icon="plus" title="新建频道"></button></div>
+        <nav id="channels"></nav>
+        <div class="group">私聊</div>
+        <nav id="direct"></nav>
+      </div>
+      <div class="city"></div>
+      <button data-act="settings" class="account">
+        <span class="avatar me" data-icon="user-round"></span
+        ><span><strong>我</strong><small id="local">正在连接</small></span
+        ><span class="right" data-icon="sliders-horizontal"></span>
+      </button>
+    </aside>
+    <div id="shade" data-act="shade"></div>
+    <main>
+      <header>
+        <button class="mobile icon" data-act="menu" data-icon="menu" title="菜单"></button>
+        <div class="heading" id="channelName"></div>
+        <nav id="switch">
+          <button data-view="chat"><span data-icon="messages-square"></span>团队聊天</button>
+          <button data-view="office"><span data-icon="gamepad-2"></span>像素办公室</button>
+        </nav>
+        <div class="tools">
+          <button id="folder" data-act="folder"></button
+          ><button class="icon" data-act="panel" title="显示或隐藏任务动态" data-icon="panel-right"></button>
+        </div>
+      </header>
+      <div id="body">
+        <section id="center">
+          <div id="office">
+            <div class="scene">
+              <div class="scenehead">
+                <span class="live"></span><b id="presence">团队工位</b><time id="clock"></time
+                ><button class="icon" data-act="expand" title="放大办公室" data-icon="maximize-2"></button>
+              </div>
+              <div id="room"><canvas id="canvas" aria-label="像素办公室，点击角色查看成员详情"></canvas></div>
+              <div class="under">
+                <span data-icon="mouse-pointer-click"></span>点击工位查看分工或私聊<button
+                  data-act="team"
+                  class="right"
+                >
+                  <span data-icon="sliders-horizontal"></span>分工设置
+                </button>
+              </div>
+            </div>
+            <div id="mobilefeed"></div>
+          </div>
+          <div id="chat" hidden><div id="messages"></div></div>
+          <div class="compose">
+            <div id="quick"></div>
+            <div id="editor">
+              <div id="hint"></div>
+              <textarea
+                rows="2"
+                id="input"
+                placeholder="输入任务目标…"
+                aria-label="发送消息"
+                maxlength="32000"
+              ></textarea>
+              <footer>
+                <button id="route" data-act="route"></button>
+                <button id="access" data-act="access"></button>
+                <button
+                  class="icon"
+                  id="mention"
+                  data-act="mention"
+                  data-icon="at-sign"
+                  title="提及成员"
+                ></button>
+                <button class="icon" data-act="more" data-icon="ellipsis" title="编辑器与上下文"></button>
+                <div class="sendarea">
+                  <small>⌘ ↵</small
+                  ><button id="send" data-act="send" title="发送任务 ⌘ Enter" data-icon="arrow-up"></button>
+                </div>
+              </footer>
+            </div>
+          </div>
+        </section>
+        <aside id="panel"></aside>
+      </div>
+    </main>
+    <div id="popup" hidden></div>
+    <dialog><div id="dialog"></div></dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>
