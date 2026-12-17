@@ -1,0 +1,140 @@
+"""Assemble the signed Agent Loft Mac application in an isolated staging directory."""
+import json
+import plistlib
+import shutil
+import subprocess as sp
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+NAME = "Agent Loft"
+APP_ID = "com.yuzheng.agentloft.studio"
+PRODUCT_VERSION = json.loads((ROOT / "studio/product.json").read_text())["version"]
+
+
+def profile_name(trial):
+    return f"{NAME} {PRODUCT_VERSION} Trial" if trial else NAME
+
+
+def bundle_id(trial):
+    return APP_ID + (".trial" if trial else "")
+
+
+def verify_desktop_payload(root):
+    """Reject mobile assets and installers without dropping shared desktop protocol code."""
+    for path in root.rglob("*"):
+        name = path.name.lower()
+        if (name == "mobile-web" or name.startswith("mobile-web.") or
+                name.endswith((".aab", ".apk", ".apks", ".xapk", ".ipa"))):
+            raise ValueError(f"Unexpected mobile payload in Mac build: {path}")
+
+
+def rename_executable(contents, info):
+    before = info["CFBundleExecutable"]
+    after = before.replace("Orca", NAME, 1)
+    (contents / "MacOS" / before).rename(contents / "MacOS" / after)
+    info["CFBundleExecutable"] = after
+    info["CFBundleShortVersionString"] = info["CFBundleVersion"] = PRODUCT_VERSION
+    # Both the main app and its Electron helpers can request access to user folders.
+    for key, value in info.items():
+        if key.endswith("UsageDescription") and isinstance(value, str):
+            info[key] = value.replace("Orca", NAME)
+
+
+def name_helpers(contents, app_id):
+    for helper in (contents / "Frameworks").glob("Orca Helper*.app"):
+        plist = helper / "Contents/Info.plist"
+        info = plistlib.loads(plist.read_bytes())
+        rename_executable(helper / "Contents", info)
+        info["CFBundleIdentifier"] = info["CFBundleIdentifier"].replace("com.stablyai.orca", app_id)
+        info["CFBundleName"] = info["CFBundleExecutable"]
+        info["CFBundleDisplayName"] = info["CFBundleExecutable"]
+        plist.write_bytes(plistlib.dumps(info))
+        renamed = helper.rename(helper.with_name(helper.name.replace("Orca", NAME, 1)))
+        sp.run(["codesign", "--force", "--sign", "-", "--timestamp=none", renamed], check=True)
+
+
+def verify_cli(launcher, home):
+    expected = PRODUCT_VERSION
+    home.mkdir()
+    # Never let a session handoff or a profile runtime mask a broken bundle.
+    env = {
+        "HOME": str(home),
+        "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+        "ORCA_BACKGROUND_LAUNCH": "1",
+        "ORCA_DISABLE_BUN_AOT_RUNTIME": "1",
+    }
+    actual = sp.check_output([launcher, "--version"], env=env, cwd=home, timeout=30)
+    if actual != (expected + "\n").encode():
+        raise ValueError(f"Expected Agent Loft CLI {expected}, got {actual!r}")
+
+
+def bundle(original, destination, *, trial=False):
+    # Strip the phone client before rebuilding the desktop server manifest.
+    import mobile_web
+    import loft_resources
+
+    if destination.exists():
+        raise FileExistsError(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="loft-mac-", dir=destination.parent) as stage:
+        scratch = Path(stage)
+        app = scratch / (NAME + ".app")
+        sp.run(["ditto", original, app], check=True)
+        contents = app / "Contents"
+        resources = contents / "Resources"
+        core = ROOT / ".loft-core"
+        mobile_web.prepare_mobile_web(resources, core)
+        loft_resources.prepare_loft_resources(resources, core)
+        loft_resources.prepare_loft_server_template(resources, core)
+        archive_hash = sp.check_output([
+            "node", ROOT / "studio/package.cjs", resources, scratch / "asar"
+        ], text=True).strip()
+        if len(archive_hash) != 64:
+            raise ValueError("Unexpected asar digest")
+        verify_desktop_payload(resources)
+        plist = contents / "Info.plist"
+        info = plistlib.loads(plist.read_bytes())
+        info["CFBundleName"] = info["CFBundleDisplayName"] = NAME
+        rename_executable(contents, info)
+        app_id = bundle_id(trial)
+        name_helpers(contents, app_id)
+        # The local signature cannot claim the upstream helper's macOS privacy grants.
+        agents = contents / "Helpers/Orca Agents.app"
+        if agents.exists():
+            shutil.rmtree(agents)
+        # The signed runtime's launcher still targets the upstream executable and helper.
+        launcher = resources / "bin/agent-loft"
+        shutil.copyfile(ROOT / "studio/macos-cli", launcher)
+        launcher.chmod(0o755)
+        legacy = launcher.with_name("orca")
+        legacy.unlink(missing_ok=True)
+        legacy.symlink_to(launcher.name)
+        if trial:
+            (resources / "agent-loft-trial").write_text(profile_name(True) + "\n")
+        info["CFBundleIdentifier"] = app_id
+        info["NSHumanReadableCopyright"] = "Agent Loft contributors. Built on Orca © 2026 Lovecast Inc."
+        for key in ("CFBundleDocumentTypes", "CFBundleURLTypes", "UTExportedTypeDeclarations"):
+            info.pop(key, None)
+        info["ElectronAsarIntegrity"]["Resources/app.asar"]["hash"] = archive_hash
+        plist.write_bytes(plistlib.dumps(info))
+        shutil.copyfile(ROOT / "native/AppIcon.icns", resources / info["CFBundleIconFile"])
+        for path in [ROOT / "LICENSE", ROOT / "studio/ORCA-LICENSE"]:
+            shutil.copy2(path, resources / path.name)
+        (resources / "app-update.yml").unlink(missing_ok=True)
+        metadata = resources / "orca-local-build.json"
+        record = json.loads(metadata.read_text())
+        record.update(appId=app_id, version=PRODUCT_VERSION,
+                      buildId=f"{PRODUCT_VERSION}-{record['commit']}-{record['architecture']}")
+        metadata.write_text(json.dumps(record, indent=2) + "\n")
+        sp.run(["codesign", "--force", "--sign", "-", "--timestamp=none", app], check=True)
+        sp.run(["codesign", "--verify", "--strict", "--deep", app], check=True)
+        verify_cli(launcher, scratch / "cli-home")
+        verify_cli(legacy, scratch / "legacy-cli-home")
+        app.rename(destination)
+    print(destination)
+
+
+if __name__ == "__main__":
+    bundle(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())

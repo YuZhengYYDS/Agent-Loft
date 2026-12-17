@@ -6,17 +6,17 @@
 
 [简体中文](README.md)　·　**English (EN)**
 
-**A pixel office for Codex, Antigravity, and Claude Code**
+**One developer workbench, three pixel desks**
 
-Assign tasks in chat and watch your local team at work. With Loop on, the lead reviews each round and assigns what’s left.
+Open a project, start an agent chat or terminal, and review Git changes in the same window. Click a pixel desk to resume a session or create a bot group so members can ask one another for feedback.
 
-[📦&nbsp;Download&nbsp;v1.5.0](#downloads)　 [🚀&nbsp;First&nbsp;task](#your-first-task)　 [🔁&nbsp;Loop](#loop)　 [🎛️&nbsp;Models](#choose-a-model-for-each-agent)　 [💻&nbsp;Run&nbsp;from&nbsp;source](#run-from-source)
+[🛠️ Workbench · macOS source preview](studio/README.md#english)　 [📦 Legacy v1.5.0 downloads](#downloads)
 
 </div>
 
-![Three agents at their desks in the pixel office. Antigravity is researching, Codex is planning, and Claude Code is coding.](preview/office-en.png)
+![The pixel office inside the Agent Loft workbench](studio/preview/workbench.png)
 
-<sub>These previews use sample tasks and translated labels. The v1.5.0 app uses Simplified Chinese.</sub>
+> The downloads and instructions below apply to v1.5.0. The new preview opens directly in the workbench. See the [Mac build guide](studio/README.md#english) to run it locally.
 
 ## Downloads
 
@@ -210,4 +210,4 @@ Tests use simulated agents. UI tests require Node.js. The preview renderer needs
 
 ## License
 
-Agent Loft is an independent project released under the [MIT License](LICENSE). See [licenses](licenses/) for Lucide, Marked, and DOMPurify notices. The Windows package includes the Python license in `runtime/LICENSE.txt`.
+Agent Loft is an independent project released under the [MIT License](LICENSE). The desktop workbench is built on Orca (MIT, © Lovecast Inc.; 基于 Orca（MIT，© Lovecast Inc.）); see [studio/ORCA-LICENSE](studio/ORCA-LICENSE). See [licenses](licenses/) for Lucide, Marked, and DOMPurify notices. The Windows package includes the Python license in `runtime/LICENSE.txt`.

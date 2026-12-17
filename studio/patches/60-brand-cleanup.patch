@@ -1,0 +1,457 @@
+diff --git a/config/build-plugins/pierre-diffs-shiki-stub.ts b/config/build-plugins/pierre-diffs-shiki-stub.ts
+index 50f49cd1..d7afcf4c 100644
+--- a/config/build-plugins/pierre-diffs-shiki-stub.ts
++++ b/config/build-plugins/pierre-diffs-shiki-stub.ts
+@@ -1,7 +1,7 @@
+ import type { Plugin } from 'vite'
+ 
+ const DISABLED_ERROR_MESSAGE =
+-  '@pierre/diffs Shiki backend is disabled in Orca; use preferredHighlighter: "highlights".'
++  '@pierre/diffs Shiki backend is disabled in Agent Loft; use preferredHighlighter: "highlights".'
+ 
+ const SHIKI_BACKEND_STUB_ID = '\0orca-pierre-diffs-shiki-backend-stub'
+ const SHIKI_LANGS_STUB_ID = '\0orca-pierre-diffs-shiki-langs-stub'
+diff --git a/src/renderer/src/components/bots/discord/DiscordTryItPreview.tsx b/src/renderer/src/components/bots/discord/DiscordTryItPreview.tsx
+index 53667747..b4b94922 100644
+--- a/src/renderer/src/components/bots/discord/DiscordTryItPreview.tsx
++++ b/src/renderer/src/components/bots/discord/DiscordTryItPreview.tsx
+@@ -19,7 +19,7 @@ import {
+ import { discordMention } from './bot-discord-copy'
+ import { discordNeedsHandle } from './discord-setup-step'
+ 
+-const DISCORD_MENTION_PREFIX = '@Orca'
++const DISCORD_MENTION_PREFIX = '@bot'
+ 
+ export function DiscordTryItPreview({
+   bot,
+diff --git a/src/renderer/src/components/bots/discord/bot-discord-copy.ts b/src/renderer/src/components/bots/discord/bot-discord-copy.ts
+index 7e8e130a..f81190c4 100644
+--- a/src/renderer/src/components/bots/discord/bot-discord-copy.ts
++++ b/src/renderer/src/components/bots/discord/bot-discord-copy.ts
+@@ -83,5 +83,5 @@ export function discordHowToAsk(bot: Pick<Bot, 'folder'>): string {
+ 
+ /** Example named mention for Discord. */
+ export function discordMention(bot: Pick<Bot, 'folder'>): string {
+-  return `@Orca ${bot.folder}`
++  return `@bot ${bot.folder}`
+ }
+diff --git a/src/renderer/src/components/bots/linear/bot-linear-copy.ts b/src/renderer/src/components/bots/linear/bot-linear-copy.ts
+index fbbfc353..9b646ff4 100644
+--- a/src/renderer/src/components/bots/linear/bot-linear-copy.ts
++++ b/src/renderer/src/components/bots/linear/bot-linear-copy.ts
+@@ -87,7 +87,7 @@ export function linearActsAs(hostName: string | null): string {
+ 
+ /** What to type on a Linear issue to ask the bot. */
+ export function linearMention(bot: Pick<Bot, 'folder'>): string {
+-  return `@Orca ${bot.folder}`
++  return `@bot ${bot.folder}`
+ }
+ 
+ /** The label that asks the bot when added to a Linear issue. */
+diff --git a/src/renderer/src/components/editor/git-graph/git-graph-commit-action-copy.ts b/src/renderer/src/components/editor/git-graph/git-graph-commit-action-copy.ts
+index 3850c97f..cbdb15a8 100644
+--- a/src/renderer/src/components/editor/git-graph/git-graph-commit-action-copy.ts
++++ b/src/renderer/src/components/editor/git-graph/git-graph-commit-action-copy.ts
+@@ -17,7 +17,7 @@ export function gitGraphActionMessage(result: GitCommitActionResult): string | u
+   ) {
+     return translate(
+       'gitGraph.createBranchFailed',
+-      "Orca couldn't create the branch. Check this repository in a terminal, then try again."
++      "Agent Loft couldn't create the branch. Check this repository in a terminal, then try again."
+     )
+   }
+   if (message === 'Commit or stash your changes, then try again.') {
+diff --git a/src/renderer/src/components/plugins/list/plugin-display-name.ts b/src/renderer/src/components/plugins/list/plugin-display-name.ts
+index 98097d3e..65071a03 100644
+--- a/src/renderer/src/components/plugins/list/plugin-display-name.ts
++++ b/src/renderer/src/components/plugins/list/plugin-display-name.ts
+@@ -5,7 +5,7 @@ export function pluginDisplayNameFromKey(pluginKey: string): string {
+     .at(-1)!
+     .split(/[-_]+/)
+     .map((word) =>
+-      word.toLowerCase() === 'orca' ? 'Orca' : `${word[0]?.toUpperCase() ?? ''}${word.slice(1)}`
++      word.toLowerCase() === 'orca' ? 'Agent Loft' : `${word[0]?.toUpperCase() ?? ''}${word.slice(1)}`
+     )
+     .join(' ')
+ }
+diff --git a/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountDialog.tsx b/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountDialog.tsx
+index b11a26b9..3792d30c 100644
+--- a/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountDialog.tsx
++++ b/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountDialog.tsx
+@@ -186,7 +186,9 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
+           onClose()
+         }
+         const signedOut = Boolean(signOutResult && signOutResult.auth.state !== 'connected')
+-        toast.success(t('settings.deleteAccount.toast.title', 'Deleting your Orca account'), {
++        toast.success(
++          t('settings.deleteAccount.toast.title', 'Cloud account deletion is disabled'),
++          {
+           description: signedOut
+             ? t('settings.deleteAccount.toast.description', 'You’re signed out.')
+             : t(
+@@ -211,7 +213,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
+             {
+               description: t(
+                 'settings.deleteAccount.error.afterFreezeToast',
+-                'We’ve been notified. Contact help@stably.ai if you need help.'
++                'Cloud account features are disabled in local Agent Loft.'
+               )
+             }
+           )
+@@ -255,7 +257,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
+         </div>
+         <DialogHeader>
+           <DialogTitle>
+-            {t('settings.deleteAccount.dialogTitle', 'Delete your Orca account?')}
++            {t('settings.deleteAccount.dialogTitle', 'Cloud account deletion unavailable')}
+           </DialogTitle>
+           <DialogDescription>
+             {isTeamBlocked ? (
+@@ -272,14 +274,14 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
+               <Trans
+                 i18n={i18n}
+                 i18nKey="settings.deleteAccount.dialogDescription"
+-                defaults="This permanently deletes your Orca account (<email>{{email}}</email>) and its cloud data. You can’t undo it."
++                defaults="Cloud account deletion (<email>{{email}}</email>) is disabled in local Agent Loft."
+                 values={{ email: displayEmail }}
+                 components={{ email: <span className="font-medium text-foreground" /> }}
+               />
+             ) : (
+               t(
+                 'settings.deleteAccount.dialogDescriptionNoEmail',
+-                'This permanently deletes your Orca account and its cloud data. You can’t undo it.'
++                'Cloud account deletion is disabled in local Agent Loft.'
+               )
+             )}
+           </DialogDescription>
+diff --git a/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountDialogContent.tsx b/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountDialogContent.tsx
+index f7498208..99cd2ad0 100644
+--- a/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountDialogContent.tsx
++++ b/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountDialogContent.tsx
+@@ -3,7 +3,6 @@ import { ExternalLink, Loader2, Mail, Users } from 'lucide-react'
+ import type { AccountDeletionTeamBlocker } from '../../../../../../shared/orca-profiles/account-deletion'
+ import { Button } from '@/components/ui/button'
+ import { useTranslate } from '@/i18n/use-translate'
+-import { ACCOUNT_DELETION_SUPPORT_MAILTO } from './DeleteAccountErrorNotices'
+ 
+ export function AccountDeletionCheckingBox(): React.JSX.Element {
+   const t = useTranslate()
+@@ -36,10 +35,11 @@ export function AccountDeletionBlockersBox({
+               'We’ll help you delete it by email.'
+             )}
+           </p>
+-          <Button asChild variant="outline" size="xs" className="shrink-0">
+-            <a href={ACCOUNT_DELETION_SUPPORT_MAILTO}>
+-              {t('settings.deleteAccount.blocker.emailSupport', 'Email help@stably.ai')}
+-            </a>
++          <Button type="button" variant="outline" size="xs" className="shrink-0" disabled>
++            {t(
++              'settings.deleteAccount.blocker.emailSupport',
++              'Cloud account support is disabled in local Agent Loft'
++            )}
+           </Button>
+         </div>
+       </div>
+diff --git a/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountErrorNotices.tsx b/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountErrorNotices.tsx
+index e12e4c72..4d1081d9 100644
+--- a/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountErrorNotices.tsx
++++ b/src/renderer/src/components/settings/advanced/account-deletion/DeleteAccountErrorNotices.tsx
+@@ -1,11 +1,9 @@
+ import type React from 'react'
+ import { AlertCircle } from 'lucide-react'
+-import { Trans } from 'react-i18next'
+-import { i18n } from '@/i18n/i18n'
+ import { useTranslate } from '@/i18n/use-translate'
+ 
+-export const ACCOUNT_DELETION_SUPPORT_EMAIL = 'help@stably.ai'
+-export const ACCOUNT_DELETION_SUPPORT_MAILTO = `mailto:${ACCOUNT_DELETION_SUPPORT_EMAIL}`
++export const ACCOUNT_DELETION_SUPPORT_EMAIL = ''
++export const ACCOUNT_DELETION_SUPPORT_MAILTO = ''
+ 
+ export type AccountDeletionPreviewErrorReason = 'rate-limited' | 'reconnect-required' | 'failed'
+ export type AccountDeletionSubmitFailure =
+@@ -16,14 +14,7 @@ export type AccountDeletionSubmitFailure =
+   | 'unknown-outcome'
+ 
+ export function SupportEmailLink(): React.JSX.Element {
+-  return (
+-    <a
+-      href={ACCOUNT_DELETION_SUPPORT_MAILTO}
+-      className="text-foreground underline underline-offset-2 transition-opacity hover:opacity-80"
+-    >
+-      {ACCOUNT_DELETION_SUPPORT_EMAIL}
+-    </a>
+-  )
++  return <span className="text-foreground">{ACCOUNT_DELETION_SUPPORT_EMAIL}</span>
+ }
+ 
+ export function AccountDeletionErrorNotice({
+@@ -65,12 +56,10 @@ export function AccountDeletionPreviewErrorNotice({
+     ) : reason === 'reconnect-required' ? (
+       t('settings.deleteAccount.error.expiredDetail', 'Sign in again to check your account.')
+     ) : (
+-      <Trans
+-        i18n={i18n}
+-        i18nKey="settings.deleteAccount.error.previewDetail"
+-        defaults="Try again, or email <mail>help@stably.ai</mail>."
+-        components={{ mail: <SupportEmailLink /> }}
+-      />
++      t(
++        'settings.deleteAccount.error.previewDetail',
++        'Cloud account features are disabled in local Agent Loft.'
++      )
+     )
+   return <AccountDeletionErrorNotice title={title} detail={detail} />
+ }
+@@ -96,14 +85,10 @@ export function AccountDeletionSubmitFailureNotice({
+     return (
+       <AccountDeletionErrorNotice
+         title={t('settings.deleteAccount.error.alreadyFrozenTitle', 'Account already locked')}
+-        detail={
+-          <Trans
+-            i18n={i18n}
+-            i18nKey="settings.deleteAccount.error.alreadyFrozenDetail"
+-            defaults="Email <mail>help@stably.ai</mail> for help."
+-            components={{ mail: <SupportEmailLink /> }}
+-          />
+-        }
++        detail={t(
++          'settings.deleteAccount.error.alreadyFrozenDetail',
++          'Cloud account features are disabled in local Agent Loft.'
++        )}
+       />
+     )
+   }
+@@ -114,14 +99,10 @@ export function AccountDeletionSubmitFailureNotice({
+           'settings.deleteAccount.error.afterFreezeTitle',
+           'Deletion started, but hit a problem'
+         )}
+-        detail={
+-          <Trans
+-            i18n={i18n}
+-            i18nKey="settings.deleteAccount.error.afterFreezeDetail"
+-            defaults="We’ve been notified. Contact <mail>help@stably.ai</mail> if you need help."
+-            components={{ mail: <SupportEmailLink /> }}
+-          />
+-        }
++        detail={t(
++          'settings.deleteAccount.error.afterFreezeDetail',
++          'Cloud account features are disabled in local Agent Loft.'
++        )}
+       />
+     )
+   }
+@@ -129,28 +110,20 @@ export function AccountDeletionSubmitFailureNotice({
+     return (
+       <AccountDeletionErrorNotice
+         title={t('settings.deleteAccount.error.unknownOutcomeTitle', 'Couldn’t confirm deletion')}
+-        detail={
+-          <Trans
+-            i18n={i18n}
+-            i18nKey="settings.deleteAccount.error.unknownOutcomeDetail"
+-            defaults="Check again before retrying. Questions: <mail>help@stably.ai</mail>."
+-            components={{ mail: <SupportEmailLink /> }}
+-          />
+-        }
++        detail={t(
++          'settings.deleteAccount.error.unknownOutcomeDetail',
++          'Cloud account features are disabled in local Agent Loft.'
++        )}
+       />
+     )
+   }
+   return (
+     <AccountDeletionErrorNotice
+       title={t('settings.deleteAccount.error.startTitle', 'Couldn’t start deletion')}
+-      detail={
+-        <Trans
+-          i18n={i18n}
+-          i18nKey="settings.deleteAccount.error.startDetail"
+-          defaults="Nothing was changed. Try again, or email <mail>help@stably.ai</mail>."
+-          components={{ mail: <SupportEmailLink /> }}
+-        />
+-      }
++      detail={t(
++        'settings.deleteAccount.error.startDetail',
++        'Cloud account features are disabled in local Agent Loft.'
++      )}
+     />
+   )
+ }
+diff --git a/src/renderer/src/components/settings/general/general-search.ts b/src/renderer/src/components/settings/general/general-search.ts
+index 758be208..6af31241 100644
+--- a/src/renderer/src/components/settings/general/general-search.ts
++++ b/src/renderer/src/components/settings/general/general-search.ts
+@@ -48,7 +48,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
+         'auto.components.settings.general.search.externalKeyword',
+         'external'
+       ),
+-      ...translateSearchKeyword('settings.general.search.keywords.nonOrca', 'non-Orca'),
++      ...translateSearchKeyword('settings.general.search.keywords.nonOrca', 'non-Agent Loft'),
+       ...translateSearchKeyword('auto.components.settings.general.search.visibility', 'visibility'),
+       ...translateSearchKeyword('auto.components.settings.general.search.sidebar', 'sidebar'),
+       ...translateSearchKeyword('auto.components.settings.agents.search.87fffe6c20', 'show'),
+diff --git a/src/renderer/src/components/settings/repository/worktrees/repository-git-worktree-search-entries.ts b/src/renderer/src/components/settings/repository/worktrees/repository-git-worktree-search-entries.ts
+index 8c700dfa..ec5bc72f 100644
+--- a/src/renderer/src/components/settings/repository/worktrees/repository-git-worktree-search-entries.ts
++++ b/src/renderer/src/components/settings/repository/worktrees/repository-git-worktree-search-entries.ts
+@@ -21,7 +21,7 @@ function getRepositoryGitWorktreeSearchParts(repo: Repo, t: Translate = translat
+         ...translateSearchKeyword(
+           'auto.components.settings.repository.search.external',
+           'external',
+-          { aliases: ['non-Orca'] }
++          { aliases: ['non-Agent Loft'] }
+         ),
+         ...translateSearchKeyword(
+           'auto.components.settings.repository.search.visibility',
+diff --git a/src/renderer/src/lib/cli/cli-user-facing-detail.ts b/src/renderer/src/lib/cli/cli-user-facing-detail.ts
+index 1a8d6173..ea2f54d6 100644
+--- a/src/renderer/src/lib/cli/cli-user-facing-detail.ts
++++ b/src/renderer/src/lib/cli/cli-user-facing-detail.ts
+@@ -14,7 +14,7 @@ const KNOWN_CLI_DETAILS: {
+   {
+     test: 'The bundled CLI launcher is missing from this Orca build.',
+     key: 'auto.lib.cli.detail.launcherMissing',
+-    fallback: 'The bundled CLI launcher is missing from this Orca build.'
++    fallback: 'The bundled CLI launcher is missing from this Agent Loft build.'
+   },
+   {
+     test: 'CLI registration is not implemented on this platform.',
+@@ -29,7 +29,7 @@ const KNOWN_CLI_DETAILS: {
+   {
+     test: 'CLI registration is managed on the Orca server, not in the web browser.',
+     key: 'auto.web.preloadApi.cliManagedOnServer',
+-    fallback: 'CLI registration is managed on the Orca server, not in the web browser.'
++    fallback: 'CLI registration is managed on the Agent Loft server, not in the web browser.'
+   },
+   {
+     test: 'WSL CLI registration is unavailable.',
+@@ -49,7 +49,7 @@ const KNOWN_CLI_DETAILS: {
+   {
+     test: 'The Windows Orca CLI launcher is missing.',
+     key: 'auto.lib.cli.detail.windowsLauncherMissing',
+-    fallback: 'The Windows Orca CLI launcher is missing.'
++    fallback: 'The Windows Agent Loft CLI launcher is missing.'
+   },
+   {
+     test: 'Unable to resolve the WSL home directory.',
+@@ -64,12 +64,12 @@ const KNOWN_CLI_DETAILS: {
+   {
+     test: 'WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.',
+     key: 'auto.lib.cli.detail.wslInteropUnavailable',
+-    fallback: 'WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.'
++    fallback: 'WSL Windows interop is unavailable; Agent Loft cannot launch the Windows CLI from WSL.'
+   },
+   {
+     test: 'The Orca launcher exists, but Orca could not check your Windows user PATH.',
+     key: 'auto.lib.cli.detail.windowsPathCheckFailed',
+-    fallback: 'The Orca launcher exists, but Orca could not check your Windows user PATH.'
++    fallback: 'The Agent Loft launcher exists, but Agent Loft could not check your Windows user PATH.'
+   },
+   {
+     test: /WSL command timed out after (\d+)ms\.?/i,
+@@ -87,7 +87,7 @@ const KNOWN_CLI_DETAILS: {
+     test: /^EACCES:\s*permission denied,\s*readlink\s+['"](.+)['"]$/i,
+     key: 'auto.lib.cli.detail.readlinkPermissionDenied',
+     fallback:
+-      'Orca does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.',
++      'Agent Loft does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.',
+     vars: (match) => ({ path: match?.[1] ?? 'orca' })
+   },
+   {
+@@ -108,13 +108,13 @@ const KNOWN_CLI_DETAILS: {
+   {
+     test: /(.+) exists but is not an Orca launcher script\.?$/,
+     key: 'auto.lib.cli.detail.notOrcaLauncherScript',
+-    fallback: '{{path}} exists but is not an Orca launcher script.',
++    fallback: '{{path}} exists but is not an Agent Loft launcher script.',
+     vars: (match) => ({ path: match?.[1] ?? '' })
+   },
+   {
+     test: /(.+) exists but is not an Orca symlink\.?$/,
+     key: 'auto.lib.cli.detail.notOrcaSymlink',
+-    fallback: '{{path}} exists but is not an Orca symlink.',
++    fallback: '{{path}} exists but is not an Agent Loft symlink.',
+     vars: (match) => ({ path: match?.[1] ?? '' })
+   },
+   {
+@@ -126,7 +126,7 @@ const KNOWN_CLI_DETAILS: {
+   {
+     test: /(.+) contains an older Orca launcher\.?$/,
+     key: 'auto.lib.cli.detail.olderLauncher',
+-    fallback: '{{path}} contains an older Orca launcher.',
++    fallback: '{{path}} contains an older Agent Loft launcher.',
+     vars: (match) => ({ path: match?.[1] ?? '' })
+   },
+   {
+@@ -138,7 +138,7 @@ const KNOWN_CLI_DETAILS: {
+   {
+     test: /^(.+) does not point to the current Orca AppImage payload\.?$/,
+     key: 'auto.lib.cli.detail.appImagePayloadStale',
+-    fallback: '{{commandPath}} does not point to the current Orca AppImage payload.',
++    fallback: '{{commandPath}} does not point to the current Agent Loft AppImage payload.',
+     vars: (match) => ({ commandPath: match?.[1] ?? 'orca' })
+   },
+   {
+@@ -179,7 +179,7 @@ function formatRegisterCliDetail(normalized: string): string | null {
+   if (wsl) {
+     return translate(
+       'auto.lib.cli.detail.registerForWsl',
+-      'Register {{path}} to use Orca from WSL.',
++      'Register {{path}} to use Agent Loft from WSL.',
+       { path: registerPathToken(wsl[1]) }
+     )
+   }
+@@ -187,7 +187,7 @@ function formatRegisterCliDetail(normalized: string): string | null {
+   if (terminal) {
+     return translate(
+       'auto.lib.cli.detail.registerForTerminal',
+-      'Register {{path}} to use Orca from the terminal.',
++      'Register {{path}} to use Agent Loft from the terminal.',
+       { path: registerPathToken(terminal[1]) }
+     )
+   }
+@@ -197,7 +197,7 @@ function formatRegisterCliDetail(normalized: string): string | null {
+   if (windowsShell) {
+     return translate(
+       'auto.lib.cli.detail.registerForWindowsShell',
+-      'Register {{path}} to use Orca from Command Prompt or PowerShell.',
++      'Register {{path}} to use Agent Loft from Command Prompt or PowerShell.',
+       { path: registerPathToken(windowsShell[1]) }
+     )
+   }
+diff --git a/src/shared/agent-usage/status-copy/rate-limit-user-facing-error-catalog-a.ts b/src/shared/agent-usage/status-copy/rate-limit-user-facing-error-catalog-a.ts
+index fef9b54b..13a83735 100644
+--- a/src/shared/agent-usage/status-copy/rate-limit-user-facing-error-catalog-a.ts
++++ b/src/shared/agent-usage/status-copy/rate-limit-user-facing-error-catalog-a.ts
+@@ -97,7 +97,7 @@ export const KNOWN_RATE_LIMIT_ERRORS_A: RateLimitKnownError[] = [
+   {
+     test: 'Kimi session expired — run kimi on the computer running Orca, then retry usage.',
+     key: 'auto.lib.rateLimits.errors.kimiSessionExpiredLocal',
+-    fallback: 'Kimi session expired — run kimi on the computer running Orca, then retry usage.'
++    fallback: 'Kimi session expired — run kimi on the computer running Agent Loft, then retry usage.'
+   },
+   {
+     // The fetcher's sentinel for an unnamed distro; a distro literally named "default distro" shares this copy.
+@@ -142,7 +142,7 @@ export const KNOWN_RATE_LIMIT_ERRORS_A: RateLimitKnownError[] = [
+     test: 'Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.',
+     key: 'auto.lib.rateLimits.errors.grokSignInExpired',
+     fallback:
+-      'Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.'
++      'Grok sign-in expired — run grok on the computer running Agent Loft; sign in if prompted. No chat message is needed.'
+   },
+   {
+     test: 'Grok billing response did not include config',
+diff --git a/src/shared/agent-usage/status-copy/rate-limit-user-facing-error-catalog-c.ts b/src/shared/agent-usage/status-copy/rate-limit-user-facing-error-catalog-c.ts
+index c84d21a6..faddb7c2 100644
+--- a/src/shared/agent-usage/status-copy/rate-limit-user-facing-error-catalog-c.ts
++++ b/src/shared/agent-usage/status-copy/rate-limit-user-facing-error-catalog-c.ts
+@@ -146,7 +146,7 @@ export const KNOWN_RATE_LIMIT_ERRORS_C: RateLimitKnownError[] = [
+     test: 'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update `agy` and restart Orca.',
+     key: 'auto.lib.rateLimits.errors.antigravityUsageCommandUnsupported',
+     fallback:
+-      'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update `agy` and restart Orca.'
++      'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Agent Loft stopped asking rather than spend quota on it. Update `agy` and restart Agent Loft.'
+   },
+   {
+     test: /^Antigravity usage is not available\. The Antigravity CLI could not be started: (.+)\.$/,

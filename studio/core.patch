@@ -1,0 +1,816 @@
+diff --git a/config/scripts/build-identity/build-source-commit.mjs b/config/scripts/build-identity/build-source-commit.mjs
+--- a/config/scripts/build-identity/build-source-commit.mjs
++++ b/config/scripts/build-identity/build-source-commit.mjs
+@@ -1,19 +1,4 @@
+-import { execFileSync } from 'node:child_process'
+-
+-// Pin official skill installs to the full build commit so installed and bundled skills agree on every channel.
++// Agent Loft builds from a verified release archive, outside Orca's Git history.
+ export function resolveBuildSourceCommit() {
+-  let commit = ''
+-  try {
+-    commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+-  } catch (error) {
+-    throw new Error(
+-      `Could not read the source commit with \`git rev-parse HEAD\`: ${
+-        error instanceof Error ? error.message : String(error)
+-      }. Orca builds must run from a git checkout so official skills can pin to it.`
+-    )
+-  }
+-  if (!/^[0-9a-f]{40}$/.test(commit)) {
+-    throw new Error(`\`git rev-parse HEAD\` returned "${commit}", not a full commit hash.`)
+-  }
+-  return commit
++  return '9e391d93703592dabfb638e4a057bd48c2c52d3e'
+ }
+diff --git a/src/cli/runtime/profile/launch-user-data-path.ts b/src/cli/runtime/profile/launch-user-data-path.ts
+--- a/src/cli/runtime/profile/launch-user-data-path.ts
++++ b/src/cli/runtime/profile/launch-user-data-path.ts
+@@ -14,7 +14,7 @@
+   }
+   if (launchesDevApp(env)) {
+     return resolve(
+-      env.ORCA_DEV_USER_DATA_PATH || join(dirname(getPlatformUserDataPath()), 'orca-dev')
++      env.ORCA_DEV_USER_DATA_PATH || join(dirname(getPlatformUserDataPath()), 'Agent Loft Dev')
+     )
+   }
+   return getPlatformUserDataPath()
+diff --git a/src/cli/runtime/profile/metadata.ts b/src/cli/runtime/profile/metadata.ts
+--- a/src/cli/runtime/profile/metadata.ts
++++ b/src/cli/runtime/profile/metadata.ts
+@@ -85,7 +85,7 @@
+   homeDir = homedir()
+ ): string {
+   if (platform === 'darwin') {
+-    return join(homeDir, 'Library', 'Application Support', 'orca')
++    return join(homeDir, 'Library', 'Application Support', 'Agent Loft')
+   }
+   if (platform === 'win32') {
+     const appData = process.env.APPDATA
+@@ -95,8 +95,8 @@
+         'APPDATA is not set, so the Orca runtime metadata path cannot be resolved.'
+       )
+     }
+-    return join(appData, 'orca')
++    return join(appData, 'Agent Loft')
+   }
+   // Match Electron’s packaged userData path.
+-  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'orca')
++  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'Agent Loft')
+ }
+diff --git a/src/main/bitbucket/credential-store.ts b/src/main/bitbucket/credential-store.ts
+--- a/src/main/bitbucket/credential-store.ts
++++ b/src/main/bitbucket/credential-store.ts
+@@ -1,6 +1,6 @@
+ import { inCredentialFileOrder, credentialFileExists } from '../credentials/credential-file-io'
+ import { mkdir, readFile, unlink } from 'node:fs/promises'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../bots/profile-state-root'
+ import { join } from 'node:path'
+ import {
+   CredentialDecryptionError,
+@@ -47,7 +47,7 @@
+ let credentialError: string | null = null
+ 
+ function getOrcaDir(): string {
+-  return join(homedir(), '.orca')
++  return profileStateRoot()
+ }
+ 
+ function getMetadataPath(): string {
+diff --git a/src/main/bots/bot-tool-credentials.ts b/src/main/bots/bot-tool-credentials.ts
+--- a/src/main/bots/bot-tool-credentials.ts
++++ b/src/main/bots/bot-tool-credentials.ts
+@@ -4,7 +4,7 @@
+ import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+ import { createHash, randomBytes } from 'node:crypto'
+ import { readFileSync, rmSync } from 'node:fs'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from './profile-state-root'
+ import { join, resolve } from 'node:path'
+ import { writeSecureFile } from '../../shared/secure-storage/secure-file'
+ import { announceBotToolCredentialsEnded } from './bot-tool-credential-ended'
+@@ -51,7 +51,7 @@
+ }
+ 
+ const credentialsRoot = (): string =>
+-  rootOverride ?? join(homedir(), '.orca', 'bot-tool-credentials')
++  rootOverride ?? join(profileStateRoot(), 'bot-tool-credentials')
+ 
+ export const botToolCredentialsPath = (folder: string): string =>
+   join(
+diff --git a/src/main/connector-cloud/connector-linear-refresh.ts b/src/main/connector-cloud/connector-linear-refresh.ts
+--- a/src/main/connector-cloud/connector-linear-refresh.ts
++++ b/src/main/connector-cloud/connector-linear-refresh.ts
+@@ -1,5 +1,5 @@
+ import { access } from 'node:fs/promises'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../bots/profile-state-root'
+ import { join } from 'node:path'
+ 
+ const LINEAR_CREDENTIAL_FILES = ['linear-workspaces.json', 'linear-tokens', 'linear-token.enc']
+@@ -13,7 +13,7 @@
+   if (!isActive()) {
+     return
+   }
+-  const orcaDir = join(homedir(), '.orca')
++  const orcaDir = profileStateRoot()
+   const probes = await Promise.all(
+     LINEAR_CREDENTIAL_FILES.map((name) =>
+       access(join(orcaDir, name)).then(
+diff --git a/src/main/credentials/encrypted-api-key-file-store.ts b/src/main/credentials/encrypted-api-key-file-store.ts
+--- a/src/main/credentials/encrypted-api-key-file-store.ts
++++ b/src/main/credentials/encrypted-api-key-file-store.ts
+@@ -7,7 +7,7 @@
+   inCredentialFileOrder,
+   stageCredentialFile
+ } from './credential-file-io'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../bots/profile-state-root'
+ import { join } from 'node:path'
+ import { isUnreadableError } from '../../shared/secure-storage/secure-file'
+ import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
+@@ -50,7 +50,7 @@
+   }
+ 
+   function getOrcaDir(): string {
+-    return join(homedir(), '.orca')
++    return profileStateRoot()
+   }
+ 
+   function getApiKeyPath(): string {
+diff --git a/src/main/daemon/executable-host/macos/macos-daemon-launchd.ts b/src/main/daemon/executable-host/macos/macos-daemon-launchd.ts
+--- a/src/main/daemon/executable-host/macos/macos-daemon-launchd.ts
++++ b/src/main/daemon/executable-host/macos/macos-daemon-launchd.ts
+@@ -1,3 +1,4 @@
++import { existsSync } from 'node:fs'
+ import { writeFile } from 'node:fs/promises'
+ import { join } from 'node:path'
+ import { setTimeout as delay } from 'node:timers/promises'
+@@ -146,7 +147,10 @@
+   if (
+     process.platform !== 'darwin' ||
+     !options.macosLoginSessionWatch ||
+-    !getAppEnvironment().isPackaged()
++    !getAppEnvironment().isPackaged() ||
++    // Local builds have no matching Developer ID helper, so use the app's native fork path.
++    (process.resourcesPath &&
++      !existsSync(join(process.resourcesPath, '..', 'Helpers', 'Orca Agents.app')))
+   ) {
+     setLastMacDaemonForkReason('not-eligible')
+     return null
+diff --git a/src/main/google/google-credential-store.ts b/src/main/google/google-credential-store.ts
+--- a/src/main/google/google-credential-store.ts
++++ b/src/main/google/google-credential-store.ts
+@@ -3,7 +3,7 @@
+ // files (an owner-only file where the OS keyring is missing, as for Linear). Never sent to Orca Cloud,
+ // a paired phone or an SSH target.
+ import { mkdir, readFile, readdir, unlink } from 'node:fs/promises'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../bots/profile-state-root'
+ import { join } from 'node:path'
+ import { z } from 'zod'
+ import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+@@ -61,7 +61,7 @@
+ 
+ export type GoogleAccountRecord = z.infer<typeof GoogleAccountRecordSchema>
+ 
+-const googleDir = () => join(homedir(), '.orca', 'google')
++const googleDir = () => join(profileStateRoot(), 'google')
+ const clientPath = () => join(googleDir(), 'client.enc')
+ const accountsDir = () => join(googleDir(), 'accounts')
+ const defaultAccountPath = () => join(googleDir(), 'default-account.enc')
+diff --git a/src/main/host/deferred-secret-protection-report.ts b/src/main/host/deferred-secret-protection-report.ts
+--- a/src/main/host/deferred-secret-protection-report.ts
++++ b/src/main/host/deferred-secret-protection-report.ts
+@@ -1,3 +1,4 @@
++import { getSecretStore } from '../../shared/secure-storage/secret-store'
+ import { runAfterFirstWindowShown } from '../startup/main-window/first-window-deferral'
+ import { reportSecretProtectionGap } from './secret-protection-report'
+ 
+@@ -9,6 +10,7 @@
+ export function scheduleSecretProtectionGapReport({
+   deferUntilFirstWindow,
+   skipInDevelopment = false,
++  awaitPty,
+   ...options
+ }: {
+   dataFile: string
+@@ -18,6 +20,7 @@
+   deferUntilFirstWindow: boolean
+   /** Development profiles are disposable/isolated and must not trigger OS keychain UI. */
+   skipInDevelopment?: boolean
++  awaitPty?: () => Promise<void>
+ }): void {
+   if (skipInDevelopment && !options.force) {
+     return
+@@ -29,9 +32,20 @@
+   }
+ 
+   // Deferred throws become fatal uncaught exceptions instead of promise rejections (#9441).
+-  const report = (): void => {
++  const report = async (): Promise<void> => {
+     try {
+-      reportSecretProtectionGap(options)
++      const adapter = process.platform === 'darwin' ? getSecretStore().asyncProtection : undefined
++      if (adapter) {
++        const protectedAtRest = await adapter.isProtectedAsync()
++        reportSecretProtectionGap(
++          options,
++          protectedAtRest
++            ? null
++            : 'The OS keychain is unavailable. Check the login keychain before saving secrets.'
++        )
++      } else {
++        reportSecretProtectionGap(options)
++      }
+     } catch (error) {
+       try {
+         ;(options.log ?? console.warn)(
+@@ -43,5 +57,12 @@
+     }
+   }
+ 
+-  runAfterFirstWindowShown(report, REPORT_FALLBACK_MS)
++  // A synchronous keychain lookup can starve the terminal child's ready event on first launch.
++  runAfterFirstWindowShown(() => {
++    if (awaitPty) {
++      void awaitPty().then(report, report)
++    } else {
++      void report()
++    }
++  }, REPORT_FALLBACK_MS)
+ }
+diff --git a/src/main/host/secret-protection-report.ts b/src/main/host/secret-protection-report.ts
+--- a/src/main/host/secret-protection-report.ts
++++ b/src/main/host/secret-protection-report.ts
+@@ -31,11 +31,14 @@
+   return null
+ }
+ 
+-export function reportSecretProtectionGap(options: ReportOptions): string | null {
++export function reportSecretProtectionGap(
++  options: ReportOptions,
++  assessment?: string | null
++): string | null {
+   const log = options.log ?? ((message: string) => console.warn(message))
+   let gap: string | null
+   try {
+-    gap = getSecretStore().describeProtectionGap()
++    gap = assessment === undefined ? getSecretStore().describeProtectionGap() : assessment
+   } catch (error) {
+     // Diagnostics must not preempt the useful error from the first real secret read.
+     log(`[secrets] could not determine at-rest protection: ${String(error)}`)
+diff --git a/src/main/index.ts b/src/main/index.ts
+--- a/src/main/index.ts
++++ b/src/main/index.ts
+@@ -54,7 +54,6 @@
+ import { configureWslHostsGateForApp } from './wsl/host-lifecycle/wsl-host-gate-startup'
+ import { configureRemoteRuntimeE2EEV2HostLatch } from '../shared/remote-runtime/e2ee/node/remote-runtime-e2ee-v2-host-latch'
+ import { ignoreInheritedWslHostsGateState } from '../shared/remote-runtime/wsl-hosts/wsl-host-internal-gate'
+-import { registerOrcaProtocolClient } from './startup/open-routing/orca-protocol-registration'
+ import { clearWindowsStdHandleInheritance } from './startup/windows-startup/windows-std-handle-inheritance'
+ import { installWindowsIsolatedSpawner } from './startup/windows-startup/windows-isolated-spawner'
+ import { dropE2eSpawnLogOutsideE2e } from './startup/testing/e2e-spawn-log-env'
+@@ -163,6 +162,10 @@
+   getWindow: () => mainWindow(),
+   requestActivation: requestDesktopActivation
+ })
++
++// Keep local diagnostics, but never upload Agent Loft events to the upstream project.
++process.env.ORCA_TELEMETRY_DISABLED = '1'
++process.env.ORCA_WINDOWS_BRIDGE_ONEHOP = '0'
+ 
+ // Before anything spawns: no child may inherit Orca's std handles.
+ clearWindowsStdHandleInheritance()
+@@ -218,10 +221,6 @@
+       requestDesktopActivation()
+     }
+   })
+-  registerOrcaProtocolClient(app, {
+-    platform: process.platform,
+-    desktopLaunch: !state.isServeMode && !isBackgroundLaunch() && !isOrcadSidecarLaunch()
+-  })
+   state.deepLinks.capture(process.argv)
+   state.pluginInstallLinks.capture(process.argv)
+   // The first renderer pulls on mount; nothing listens this early.
+@@ -238,7 +237,7 @@
+     } catch (error) {
+       const detail = error instanceof Error ? error.message : String(error)
+       const message =
+-        formatProfileStateStartupFailure(error) ?? `Orca could not finish starting: ${detail}`
++        formatProfileStateStartupFailure(error) ?? `Agent Loft could not finish starting: ${detail}`
+       const failureClass = profileStateStartupFailureClass(error)
+       if (failureClass !== undefined) {
+         recordDurableCrashBreadcrumb(
+diff --git a/src/main/ipc/cli.ts b/src/main/ipc/cli.ts
+--- a/src/main/ipc/cli.ts
++++ b/src/main/ipc/cli.ts
+@@ -37,7 +37,7 @@
+ }
+ 
+ function resolveStaleAppImageRepairKey(status: CliInstallStatus): string | null {
+-  if (status.state !== 'stale') {
++  if (process.env.AGENT_LOFT_REPAIR_CLI !== '1' || status.state !== 'stale') {
+     return null
+   }
+   const runtimeIdentity = openAppImageRuntimeIdentity()
+diff --git a/src/main/jira/site-credential-store.ts b/src/main/jira/site-credential-store.ts
+--- a/src/main/jira/site-credential-store.ts
++++ b/src/main/jira/site-credential-store.ts
+@@ -4,7 +4,7 @@
+   replaceCredentialMetadataFile
+ } from '../credentials/credential-file-io'
+ import { mkdir, readFile, unlink } from 'node:fs/promises'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../bots/profile-state-root'
+ import { join } from 'node:path'
+ import { writeEncryptedCredential } from '../credentials/integration-credential-file'
+ import { readCredentialFileProtection } from '../credentials/credential-file-protection'
+@@ -33,7 +33,7 @@
+ }
+ 
+ function getOrcaDir(): string {
+-  return join(homedir(), '.orca')
++  return profileStateRoot()
+ }
+ 
+ function getSiteFilePath(): string {
+diff --git a/src/main/keybindings/keybinding-file.ts b/src/main/keybindings/keybinding-file.ts
+--- a/src/main/keybindings/keybinding-file.ts
++++ b/src/main/keybindings/keybinding-file.ts
+@@ -1,4 +1,6 @@
+ import { existsSync } from 'node:fs'
++import { hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
++import { profileStateRoot } from '../bots/profile-state-root'
+ import { join } from 'node:path'
+ import { findKeybindingConflicts, formatKeybindingList } from '../../shared/keybindings/formatting'
+ import { getKeybindingPlatform, isKeybindingActionId } from '../../shared/keybindings/definitions'
+@@ -27,7 +29,8 @@
+ } from './keybinding-file-parser'
+ 
+ export function getUserKeybindingsPath(homePath: string): string {
+-  return join(homePath, '.orca', 'keybindings.json')
++  const base = hasAppEnvironment() ? profileStateRoot() : join(homePath, '.orca')
++  return join(base, 'keybindings.json')
+ }
+ 
+ export type KeybindingReadOptions = {
+diff --git a/src/main/linear/accounts/linear-credential-paths.ts b/src/main/linear/accounts/linear-credential-paths.ts
+--- a/src/main/linear/accounts/linear-credential-paths.ts
++++ b/src/main/linear/accounts/linear-credential-paths.ts
+@@ -1,12 +1,12 @@
+ import { credentialFileExists } from '../../credentials/credential-file-io'
+ import { mkdir } from 'node:fs/promises'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../../bots/profile-state-root'
+ import { join } from 'node:path'
+ 
+ export const LEGACY_WORKSPACE_ID = 'legacy'
+ 
+ function getOrcaDir(): string {
+-  return join(homedir(), '.orca')
++  return profileStateRoot()
+ }
+ 
+ function getLegacyTokenPath(): string {
+diff --git a/src/main/minimax/minimax-cookie-store.ts b/src/main/minimax/minimax-cookie-store.ts
+--- a/src/main/minimax/minimax-cookie-store.ts
++++ b/src/main/minimax/minimax-cookie-store.ts
+@@ -6,7 +6,7 @@
+ } from '../credentials/credential-file-io'
+ import { getSecretStore } from '../../shared/secure-storage/secret-store'
+ import { readFile, rm } from 'node:fs/promises'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../bots/profile-state-root'
+ import { join } from 'node:path'
+ import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
+ 
+@@ -21,7 +21,7 @@
+ }
+ 
+ function getOrcaDir(): string {
+-  return join(homedir(), '.orca')
++  return profileStateRoot()
+ }
+ 
+ export function getMiniMaxCookiePath(): string {
+diff --git a/src/main/orcad/credentials/orcad-plaintext-credential-migration.ts b/src/main/orcad/credentials/orcad-plaintext-credential-migration.ts
+--- a/src/main/orcad/credentials/orcad-plaintext-credential-migration.ts
++++ b/src/main/orcad/credentials/orcad-plaintext-credential-migration.ts
+@@ -1,6 +1,6 @@
+ // Seal legacy integration credentials after key loading; gh/glab own their tokens separately.
+ import { existsSync, readdirSync, readFileSync } from 'node:fs'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../../bots/profile-state-root'
+ import { join } from 'node:path'
+ import type { SecretStore } from '../../../shared/secure-storage/secret-store'
+ import { classifyUnenvelopedCredential } from '../../../shared/secure-storage/secret-at-rest-protection'
+@@ -47,9 +47,8 @@
+   }
+ }
+ 
+-/** Keep credentials outside disposable ORCA_USER_DATA roots. */
+ export function orcadCredentialRoot(): string {
+-  return join(homedir(), '.orca')
++  return profileStateRoot()
+ }
+ 
+ function listPlaintextCredentialTargets(): PlaintextCredentialTarget[] {
+diff --git a/src/main/runtime/terminal/launch/claude-agent-teams-shim-env.ts b/src/main/runtime/terminal/launch/claude-agent-teams-shim-env.ts
+--- a/src/main/runtime/terminal/launch/claude-agent-teams-shim-env.ts
++++ b/src/main/runtime/terminal/launch/claude-agent-teams-shim-env.ts
+@@ -1,6 +1,6 @@
+ import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+ import { accessSync, constants, existsSync } from 'node:fs'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../../../bots/profile-state-root'
+ import { delimiter, dirname, isAbsolute, join } from 'node:path'
+ import {
+   addClaudeTeammateModeAuto,
+@@ -102,7 +102,7 @@
+ }
+ 
+ function defaultShimRoot(): string {
+-  return join(homedir(), '.orca', 'claude-agent-teams-bin')
++  return join(profileStateRoot(), 'claude-agent-teams-bin')
+ }
+ 
+ function findExecutableOnPath(command: string, pathValue: string | undefined): string | null {
+diff --git a/src/main/speech/openai-api-key-store.ts b/src/main/speech/openai-api-key-store.ts
+--- a/src/main/speech/openai-api-key-store.ts
++++ b/src/main/speech/openai-api-key-store.ts
+@@ -10,7 +10,7 @@
+   type SecretAtRestProtection
+ } from '../../shared/secure-storage/secret-at-rest-protection'
+ import { mkdir, readFile, rm } from 'node:fs/promises'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../bots/profile-state-root'
+ import { join } from 'node:path'
+ 
+ type StoredOpenAiKey = {
+@@ -21,7 +21,7 @@
+ let cachedOpenAiSpeechApiKey: string | null = null
+ 
+ function getOrcaDir(): string {
+-  return join(homedir(), '.orca')
++  return profileStateRoot()
+ }
+ 
+ async function ensureOrcaDir(): Promise<void> {
+diff --git a/src/main/startup/configure-process.ts b/src/main/startup/configure-process.ts
+--- a/src/main/startup/configure-process.ts
++++ b/src/main/startup/configure-process.ts
+@@ -4,7 +4,8 @@
+ import { quitProcess } from './quit/process-quit-request'
+ import { existsSync, mkdirSync } from 'node:fs'
+ import { homedir } from 'node:os'
+-import { join, resolve } from 'node:path'
++import { isAbsolute, join, resolve } from 'node:path'
++import { BASE_APP_NAME } from './profile-startup/dev-instance-identity'
+ import { getVersionManagerBinPaths } from '../codex-cli/command'
+ import { isWindowsAppendOnlySeedDir } from '../../shared/shell/command-resolution/windows-append-only-seed-dirs'
+ import { getMainE2EConfig } from './testing/e2e-config'
+@@ -210,21 +211,25 @@
+     mkdirSync(e2eHomeDir, { recursive: true, mode: 0o700 })
+     app.setPath('home', e2eHomeDir)
+     app.setPath('userData', e2eConfig.userDataDir)
++    app.setPath('sessionData', e2eConfig.userDataDir)
+     guardExternalOpensInE2E()
+     return
+   }
+ 
+-  if (!isDev) {
+-    return
+-  }
+-  const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
+-  if (overrideUserDataPath) {
+-    // Why: run-electron-vite-dev.mjs resolves a per-worktree (or shared orca-dev) profile here; repros also pass isolated ones.
+-    app.setPath('userData', overrideUserDataPath)
+-    return
+-  }
+-  // Why: launches that bypass the dev runner still need a dev-only path, or they overwrite the packaged app's runtime pointer under userData and break the orca CLI.
+-  app.setPath('userData', join(app.getPath('appData'), 'orca-dev'))
++  // Keep Chromium sessions and the desktop lock on the same profile, even from an Orca terminal.
++  const appData = app.getPath('appData')
++  const profile =
++    process.env.AGENT_LOFT_USER_DATA_PATH || app.commandLine.getSwitchValue('user-data-dir')
++  if (profile && !isAbsolute(profile)) {
++    throw new Error('Agent Loft requires an absolute user data path')
++  }
++  const directory = profile || join(appData, isDev ? `${BASE_APP_NAME} Dev` : BASE_APP_NAME)
++  mkdirSync(directory, { recursive: true, mode: 0o700 })
++  app.setPath('userData', directory)
++  app.setPath('sessionData', directory)
++  if (isDev) {
++    process.env.ORCA_DEV_USER_DATA_PATH = directory
++  }
+ }
+ 
+ function areSameE2EHomePath(left: string, right: string): boolean {
+diff --git a/src/main/startup/main-process-ready-foundation.ts b/src/main/startup/main-process-ready-foundation.ts
+--- a/src/main/startup/main-process-ready-foundation.ts
++++ b/src/main/startup/main-process-ready-foundation.ts
+@@ -226,6 +226,7 @@
+     dataFile: profile.dataFile,
+     force: process.env.ORCA_ALWAYS_REPORT_SECRET_PROTECTION === '1',
+     deferUntilFirstWindow: !state.isServeMode,
++    awaitPty: process.platform === 'darwin' ? () => state.localPtyProviderStartupReady : undefined,
+     skipInDevelopment: !app.isPackaged
+   })
+   // Bind the profile host-key sidecar before connects or accepted trust records silently vanish each launch.
+diff --git a/src/main/startup/profile-startup/dev-instance-identity.ts b/src/main/startup/profile-startup/dev-instance-identity.ts
+--- a/src/main/startup/profile-startup/dev-instance-identity.ts
++++ b/src/main/startup/profile-startup/dev-instance-identity.ts
+@@ -2,8 +2,8 @@
+ import path from 'node:path'
+ import type { AppIdentity } from '../../../shared/app-lifecycle/identity/app-identity'
+ 
+-const BASE_APP_NAME = 'Orca'
+-const BASE_APP_USER_MODEL_ID = 'com.stablyai.orca'
++export const BASE_APP_NAME = 'Agent Loft'
++const BASE_APP_USER_MODEL_ID = 'com.yuzheng.agentloft.studio'
+ const MAX_LABEL_LENGTH = 80
+ 
+ export type DevInstanceIdentity = AppIdentity & {
+@@ -74,8 +74,7 @@
+     cleanEnvValue(env.ORCA_DEV_WORKTREE_NAME) ??
+     cleanEnvValue(path.basename(repoRoot ?? process.cwd()))
+   const devLabel = cleanEnvValue(env.ORCA_DEV_INSTANCE_LABEL) ?? formatLabel(branch, worktreeName)
+-  const dockTitle =
+-    cleanEnvValue(env.ORCA_DEV_DOCK_TITLE) ?? `${BASE_APP_NAME}: ${branch ?? devLabel ?? 'dev'}`
++  const dockTitle = `${BASE_APP_NAME}: ${branch ?? devLabel ?? 'dev'}`
+ 
+   return {
+     name: dockTitle,
+diff --git a/src/main/startup/runtime-startup/launch-serve-mode.ts b/src/main/startup/runtime-startup/launch-serve-mode.ts
+--- a/src/main/startup/runtime-startup/launch-serve-mode.ts
++++ b/src/main/startup/runtime-startup/launch-serve-mode.ts
+@@ -99,7 +99,9 @@
+   startDesktopPushService(runtimeRpc)
+   settleDesktopActivation()
+   installServeQuitHandling()
+-  await registerCliForHeadlessServe()
++  if (process.env.AGENT_LOFT_INSTALL_SERVE_CLI === '1') {
++    await registerCliForHeadlessServe()
++  }
+   // Headless automation cannot wait for a renderer that never opens.
+   state.core.automations?.start()
+   // No window attaches here, so wire paired-client repo notifications and the Folder-to-Git upgrade watch
+diff --git a/src/main/updater/updater-service.ts b/src/main/updater/updater-service.ts
+--- a/src/main/updater/updater-service.ts
++++ b/src/main/updater/updater-service.ts
+@@ -19,7 +19,44 @@
+ import { setDesktopReportUpdateStatus } from '../orca-profiles/cloud-auth/desktop-client-report'
+ import { registerUpdaterService } from './updater-service-slot'
+ 
+-const updater = new UpdaterSetup()
++// An upstream release would replace this application, including its profile and office integration.
++class AgentLoftUpdater extends UpdaterSetup {
++  override setupAutoUpdater(window: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
++    this.getMainWindow = opts?.getMainWindow ?? (() => window)
++    this.updateInstallMode = opts?.installMode ?? 'interactive'
++  }
++
++  override checkForUpdatesFromMenu(): void {
++    this.sendStatus(
++      {
++        state: 'error',
++        message:
++          'Agent Loft uses manual updates. Visit github.com/YuZhengYYDS/Agent-Loft/releases.',
++        retryable: false,
++        userInitiated: true
++      },
++      { force: true }
++    )
++  }
++
++  override checkForUpdates(): void {
++    this.sendStatus({ state: 'idle' })
++  }
++
++  override downloadUpdate(): void {
++    this.checkForUpdatesFromMenu()
++  }
++
++  override quitAndInstall(): QuitAndInstallAdmission {
++    return { accepted: false, reason: 'unsupported-install' }
++  }
++
++  override listAvailableReleaseBuilds(): Promise<ReleaseBuild[]> {
++    return Promise.resolve([])
++  }
++}
++
++const updater: UpdaterSetup = new AgentLoftUpdater()
+ setDesktopReportUpdateStatus(() => updater.getUpdateStatus())
+ registerUpdaterService({
+   getUpdateStatus: () => updater.getUpdateStatus(),
+diff --git a/src/main/zcode/zcode-plan-api-key-store.ts b/src/main/zcode/zcode-plan-api-key-store.ts
+--- a/src/main/zcode/zcode-plan-api-key-store.ts
++++ b/src/main/zcode/zcode-plan-api-key-store.ts
+@@ -6,7 +6,7 @@
+ } from '../credentials/credential-file-io'
+ import { getSecretStore } from '../../shared/secure-storage/secret-store'
+ import { readFile, rm } from 'node:fs/promises'
+-import { homedir } from 'node:os'
++import { profileStateRoot } from '../bots/profile-state-root'
+ import { join } from 'node:path'
+ import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
+ 
+@@ -21,7 +21,7 @@
+ }
+ 
+ export function getZcodePlanApiKeyPath(): string {
+-  return join(homedir(), '.orca', ZCODE_PLAN_API_KEY_FILE)
++  return join(profileStateRoot(), ZCODE_PLAN_API_KEY_FILE)
+ }
+ 
+ function encodeApiKeyEnvelope(kind: ZcodePlanApiKeyEnvelope['kind'], payload: Buffer): string {
+diff --git a/src/renderer/index.html b/src/renderer/index.html
+--- a/src/renderer/index.html
++++ b/src/renderer/index.html
+@@ -6,7 +6,7 @@
+       http-equiv="Content-Security-Policy"
+       content="img-src 'self' data: blob: http: https: file: orca-media: orca-preview: orca-jira-image: orca-plugin-image: orca-connector-avatar:"
+     />
+-    <title>Orca</title>
++    <title>Agent Loft</title>
+     <!-- CSP is relaxed during development; electron-vite injects a stricter policy for production builds -->
+   </head>
+ 
+diff --git a/src/renderer/src/app-shell/chrome/TitlebarLeftControls.tsx b/src/renderer/src/app-shell/chrome/TitlebarLeftControls.tsx
+--- a/src/renderer/src/app-shell/chrome/TitlebarLeftControls.tsx
++++ b/src/renderer/src/app-shell/chrome/TitlebarLeftControls.tsx
+@@ -1,8 +1,8 @@
+ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+ import { ArrowLeft, ArrowRight, LogIn, MoreHorizontal } from 'lucide-react'
+ import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
+-import logo from '../../../../../resources/logo.svg'
+-import { useTranslate } from '@/i18n/use-translate'
++import { OfficeButton } from '@/components/loft/OfficeButton'
++import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+ import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
+ import {
+@@ -95,6 +95,7 @@
+ /** Reuse left chrome across full-width and sidebar-width headers so controls/popovers stay consistent. */
+ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
+   const t = useTranslate()
++  const zh = useIntlLocale().startsWith('zh')
+   const toggleSidebar = appStoreActions.toggleSidebar
+   const isSecondaryWindow = isSecondaryAppWindow()
+   const { movingBack, moveBack } = useMoveBackAction()
+@@ -162,7 +163,6 @@
+           <>
+             {/* Clears native buttons the desktop layout puts on the left (e.g. GNOME "close:"). */}
+             <div className="window-controls-leading-spacer" aria-hidden />
+-            <img src={logo} alt="" aria-hidden className="titlebar-logo" />
+             <Tooltip>
+               <TooltipTrigger asChild>
+                 <button
+@@ -185,21 +185,27 @@
+           // controls stay aligned with rail pages and the open sidebar.
+           <div className="pl-2" />
+         )}
+-        {showSidebar && !hasCustomTitleBar && showTitlebarAppName && !isSecondaryWindow && (
++        {!isSecondaryWindow && (
+           <ContextMenu onOpenChange={setAppNameMenuOpen}>
+             <ContextMenuTrigger asChild>
+-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>
+-                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'Orca')}</span>
++              <div className="inline-flex shrink-0">
++                <OfficeButton compact={!showSidebar || !showTitlebarAppName} />
+               </div>
+             </ContextMenuTrigger>
+             {hasOpenedAppNameMenu ? (
+               <ContextMenuContent>
+                 <ContextMenuItem
+                   onSelect={() => {
+-                    void updateSettings({ showTitlebarAppName: false })
++                    void updateSettings({ showTitlebarAppName: !showTitlebarAppName })
+                   }}
+                 >
+-                  {t('auto.App.e81217c1b7', 'Hide App Name')}
++                  {showTitlebarAppName
++                    ? zh
++                      ? '只显示办公室图标'
++                      : 'Show office icon only'
++                    : zh
++                      ? '显示办公室名称'
++                      : 'Show office label'}
+                 </ContextMenuItem>
+               </ContextMenuContent>
+             ) : null}
+diff --git a/src/renderer/src/components/onboarding/OnboardingFlow.tsx b/src/renderer/src/components/onboarding/OnboardingFlow.tsx
+--- a/src/renderer/src/components/onboarding/OnboardingFlow.tsx
++++ b/src/renderer/src/components/onboarding/OnboardingFlow.tsx
+@@ -18,7 +18,7 @@
+ import { OnboardingSkipConfirmationDialog } from './OnboardingSkipConfirmationDialog'
+ import { OnboardingFooter } from './OnboardingFooter'
+ import { shouldRequestOnboardingSkipConfirmation } from './onboarding-dismiss-target'
+-import logo from '../../../../../resources/logo.svg'
++import logo from '../loft/loft.svg'
+ import { useTranslate } from '@/i18n/use-translate'
+ import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
+ import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
+@@ -147,7 +147,7 @@
+         <section
+           ref={flow.setLifecycleRootRef}
+           role="dialog"
+-          aria-label={t('auto.components.onboarding.OnboardingFlow.277ba45540', 'Orca onboarding')}
++          aria-label="Agent Loft"
+           aria-modal="true"
+           data-onboarding-modal
+           data-agent-surface-treatment={showTreatment || undefined}
+@@ -164,13 +164,8 @@
+           >
+             <div className="flex items-center justify-between gap-3">
+               <div className="flex items-center gap-3 text-base font-semibold tracking-tight">
+-                <img
+-                  src={logo}
+-                  alt=""
+-                  aria-hidden="true"
+-                  className="h-7 w-auto shrink-0 invert dark:invert-0"
+-                />
+-                <span>{t('auto.components.onboarding.OnboardingFlow.a249f81538', 'Orca')}</span>
++                <img src={logo} alt="" aria-hidden="true" className="size-8 shrink-0" />
++                <span>Agent Loft</span>
+               </div>
+               <OnboardingLanguageSwitcher
+                 offer={languageOffer}
+@@ -200,7 +195,7 @@
+             >
+               {stepIndex === 0 && !showTreatment && (
+                 <div className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+-                  {t('auto.components.onboarding.OnboardingFlow.1b5e182e9f', 'Welcome to Orca')}
++                  Agent Loft
+                 </div>
+               )}
+               <h1
+diff --git a/src/renderer/src/components/onboarding/landing/landing-layout.tsx b/src/renderer/src/components/onboarding/landing/landing-layout.tsx
+--- a/src/renderer/src/components/onboarding/landing/landing-layout.tsx
++++ b/src/renderer/src/components/onboarding/landing/landing-layout.tsx
+@@ -1,7 +1,6 @@
+ import { ShortcutKeyCombo } from '../../ui/ShortcutKeyCombo'
+ import type { ShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
+-import logo from '../../../../../../resources/logo.svg'
+-import { useTranslate } from '@/i18n/use-translate'
++import logo from '../../loft/loft.svg'
+ 
+ export type LandingShortcutItem = {
+   id: string
+@@ -13,21 +12,16 @@
+   'inline-flex items-center gap-1.5 bg-secondary/70 border border-border/80 text-foreground font-medium text-sm px-4 py-2 rounded-md cursor-pointer hover:bg-accent transition-colors'
+ 
+ export function LandingBrand(): React.JSX.Element {
+-  const t = useTranslate()
+   return (
+     <>
+       <div
+         className="flex items-center justify-center size-20 rounded-2xl border border-border/80 shadow-lg shadow-black/40"
+         style={{ backgroundColor: '#12181e' }}
+       >
+-        <img
+-          src={logo}
+-          alt={t('auto.components.Landing.520304a067', 'Orca logo')}
+-          className="size-12"
+-        />
++        <img src={logo} alt="Agent Loft" className="size-12" />
+       </div>
+       <h1 className="text-4xl font-bold text-foreground tracking-tight">
+-        {t('auto.components.Landing.6ca6ff404e', 'ORCA')}
++        Agent Loft
+       </h1>
+     </>
+   )
+diff --git a/src/shared/settings/default-global-settings.ts b/src/shared/settings/default-global-settings.ts
+--- a/src/shared/settings/default-global-settings.ts
++++ b/src/shared/settings/default-global-settings.ts
+@@ -12,7 +12,7 @@
+ import { DEFAULT_OPEN_IN_APPLICATIONS } from '../editor/launch/open-in-applications'
+ import { DEFAULT_BROWSER_MEMORY_SAVER_HOURS } from '../browser/guest-lifecycle/browser-memory-saver'
+ import { DEFAULT_DISABLED_TUI_AGENTS } from '../agent-launch/catalog/tui-agent-selection'
+-import { UI_LANGUAGE_SYSTEM } from '../i18n/ui-language'
++import { UI_LANGUAGE_CHINESE } from '../i18n/ui-language'
+ import {
+   DEFAULT_LEFT_SIDEBAR_TINT_COLOR,
+   DEFAULT_LEFT_SIDEBAR_TINT_OPACITY
+@@ -59,7 +59,7 @@
+     leftSidebarAppearanceMode: 'default',
+     leftSidebarTintColor: DEFAULT_LEFT_SIDEBAR_TINT_COLOR,
+     leftSidebarTintOpacity: DEFAULT_LEFT_SIDEBAR_TINT_OPACITY,
+-    uiLanguage: UI_LANGUAGE_SYSTEM,
++    uiLanguage: UI_LANGUAGE_CHINESE,
+     uiLanguagePortugueseMigrationApplied: true,
+     appIcon: DEFAULT_APP_ICON_ID,
+     appFontFamily: args.appFontFamily,
+@@ -260,7 +260,7 @@
+     agentYoloDefaultsMigrated: true,
+     agentPermissionDefault: 'full-access',
+     agentPermissionOverrides: {},
+-    agentStatusHooksEnabled: true,
++    agentStatusHooksEnabled: false,
+     claudeSubagentNavigationEnabled: true,
+     agentWorkspaceTrustEnabled: true,
+     agentWorkspaceTrustExistingReposMigrated: true,

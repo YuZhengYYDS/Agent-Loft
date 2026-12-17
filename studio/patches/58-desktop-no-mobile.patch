@@ -1,0 +1,592 @@
+diff --git a/src/main/menu/register-app-menu.ts b/src/main/menu/register-app-menu.ts
+index fc40590a..8d17d5f2 100644
+--- a/src/main/menu/register-app-menu.ts
++++ b/src/main/menu/register-app-menu.ts
+@@ -225,12 +225,6 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
+         checked: appearance.showAutomationsButton,
+         click: () => onToggleAppearance('showAutomationsButton')
+       },
+-      {
+-        label: translateMain('menu.showMobileButton', 'Show Orca Mobile Button'),
+-        type: 'checkbox',
+-        checked: appearance.showMobileButton,
+-        click: () => onToggleAppearance('showMobileButton')
+-      },
+       {
+         label: translateMain('menu.showTitlebarAppName', 'Show Titlebar App Name'),
+         type: 'checkbox',
+diff --git a/src/renderer/src/app-shell/AppWorkspaceShell.tsx b/src/renderer/src/app-shell/AppWorkspaceShell.tsx
+index 8a61c7dd..5010ed72 100644
+--- a/src/renderer/src/app-shell/AppWorkspaceShell.tsx
++++ b/src/renderer/src/app-shell/AppWorkspaceShell.tsx
+@@ -41,7 +41,6 @@ const ActivityPrototypePage = lazy(() => import('../components/activity/Activity
+ const Settings = lazy(() => import('../components/settings/Settings'))
+ const SkillsPage = lazy(() => import('../components/skills/SkillsPage'))
+ const WorkspaceSpacePage = lazy(() => import('../components/workspace-space/WorkspaceSpacePage'))
+-const MobilePage = lazy(() => import('../components/mobile/MobilePage'))
+ const PluginsPage = lazy(() => import('../components/plugins/PluginsPage'))
+ const Terminal = lazy(() => import('../components/terminal/workbench/Terminal'))
+ 
+@@ -107,7 +106,6 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element
+       {activeView === 'automations' ? <AutomationsPage /> : null}
+       {activeView === 'activity' ? <ActivityPrototypePage /> : null}
+       {activeView === 'space' ? <WorkspaceSpacePage /> : null}
+-      {activeView === 'mobile' ? <MobilePage /> : null}
+       {activeView === 'plugins' ? <PluginsPage /> : null}
+       <BotDialogMounts />
+       {activeView === 'terminal' && creationLayoutActive && activePendingCreationId ? (
+diff --git a/src/renderer/src/components/app-rail/AppRail.tsx b/src/renderer/src/components/app-rail/AppRail.tsx
+index 4f1f5d34..8798bfe0 100644
+--- a/src/renderer/src/components/app-rail/AppRail.tsx
++++ b/src/renderer/src/components/app-rail/AppRail.tsx
+@@ -1,15 +1,6 @@
+ import { appStoreActions } from '@/store/actions'
+ import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+-import {
+-  Blocks,
+-  BookOpen,
+-  CalendarClock,
+-  Files,
+-  Layers,
+-  List,
+-  PanelLeftDashed,
+-  Smartphone
+-} from 'lucide-react'
++import { Blocks, BookOpen, CalendarClock, Files, Layers, List, PanelLeftDashed } from 'lucide-react'
+ import { useAppStore } from '@/store/index'
+ import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import { useTranslate } from '@/i18n/use-translate'
+@@ -247,8 +238,6 @@ export function AppRail({
+         return t('auto.components.sidebar.SidebarNav.skills', 'Skills')
+       case 'plugins':
+         return t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')
+-      case 'mobile':
+-        return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')
+     }
+   }
+   const destinationIcon = (
+@@ -269,8 +258,6 @@ export function AppRail({
+         return <BookOpen {...props} />
+       case 'plugins':
+         return <Blocks {...props} />
+-      case 'mobile':
+-        return <Smartphone {...props} />
+     }
+   }
+   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
+diff --git a/src/renderer/src/components/app-rail/AppRailButton.tsx b/src/renderer/src/components/app-rail/AppRailButton.tsx
+index e8111ffb..71711ae2 100644
+--- a/src/renderer/src/components/app-rail/AppRailButton.tsx
++++ b/src/renderer/src/components/app-rail/AppRailButton.tsx
+@@ -15,7 +15,6 @@ const APP_RAIL_ITEM_IDS = [
+   'artifacts',
+   'skills',
+   'plugins',
+-  'mobile',
+   'customize',
+   'more',
+   'workspaceBoard',
+diff --git a/src/renderer/src/components/app-rail/app-rail-destinations.ts b/src/renderer/src/components/app-rail/app-rail-destinations.ts
+index eb632c8c..be391b0f 100644
+--- a/src/renderer/src/components/app-rail/app-rail-destinations.ts
++++ b/src/renderer/src/components/app-rail/app-rail-destinations.ts
+@@ -4,7 +4,6 @@ import { useAppStore } from '@/store/index'
+ import {
+   shouldShowArtifactsButton,
+   shouldShowAutomationsButton,
+-  shouldShowMobileButton,
+   shouldShowSkillsButton
+ } from '@/components/sidebar/chrome/SidebarNav'
+ import { navigateFromRail } from './app-rail-navigation'
+@@ -22,8 +21,7 @@ const DESTINATION_VISIBLE: Record<
+   automations: shouldShowAutomationsButton,
+   artifacts: shouldShowArtifactsButton,
+   skills: shouldShowSkillsButton,
+-  plugins: shouldShowPluginsRailPage,
+-  mobile: shouldShowMobileButton
++  plugins: shouldShowPluginsRailPage
+ }
+ 
+ // The settings Settings' "Show … button" switches write, so Customize persists through the same path.
+@@ -34,14 +32,12 @@ const DESTINATION_SETTING: Record<
+   | 'showArtifactsButton'
+   | 'showSkillsButton'
+   | 'showPluginsButton'
+-  | 'showMobileButton'
+ > = {
+   tasks: 'showTasksButton',
+   automations: 'showAutomationsButton',
+   artifacts: 'showArtifactsButton',
+   skills: 'showSkillsButton',
+-  plugins: 'showPluginsButton',
+-  mobile: 'showMobileButton'
++  plugins: 'showPluginsButton'
+ }
+ 
+ /** Show or hide a rail page. Like Settings' switch, hiding the current page leaves it open; only the button goes. */
+@@ -54,8 +50,7 @@ const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void>
+   automations: (state) => state.openAutomationsPage(),
+   artifacts: (state) => state.openArtifactsPage(),
+   skills: (state) => state.openSkillsPage(),
+-  plugins: (state) => state.openPluginsPage(),
+-  mobile: (state) => state.openMobilePage()
++  plugins: (state) => state.openPluginsPage()
+ }
+ 
+ function isRailDestinationId(value: string): value is AppRailDestinationId {
+diff --git a/src/renderer/src/components/app-rail/app-rail-layout.ts b/src/renderer/src/components/app-rail/app-rail-layout.ts
+index 9cb903c9..65815de8 100644
+--- a/src/renderer/src/components/app-rail/app-rail-layout.ts
++++ b/src/renderer/src/components/app-rail/app-rail-layout.ts
+@@ -44,8 +44,7 @@ export const APP_RAIL_DESTINATION_IDS = [
+   'automations',
+   'artifacts',
+   'skills',
+-  'plugins',
+-  'mobile'
++  'plugins'
+ ] as const
+ export type AppRailDestinationId = (typeof APP_RAIL_DESTINATION_IDS)[number]
+ 
+diff --git a/src/renderer/src/components/settings/appearance/AppearanceWindowSidebarSection.tsx b/src/renderer/src/components/settings/appearance/AppearanceWindowSidebarSection.tsx
+index c31312f6..c64cc5de 100644
+--- a/src/renderer/src/components/settings/appearance/AppearanceWindowSidebarSection.tsx
++++ b/src/renderer/src/components/settings/appearance/AppearanceWindowSidebarSection.tsx
+@@ -296,31 +296,6 @@ export function AppearanceWindowSidebarSection({
+                 />
+               </SearchableSetting>
+ 
+-              <SearchableSetting
+-                title={t(
+-                  'auto.components.settings.AppearancePane.d2b4ddbea0',
+-                  'Show Orca Mobile button'
+-                )}
+-                description={sidebarEntries[2]?.description}
+-                keywords={sidebarEntries[2]?.keywords}
+-              >
+-                <SettingsSwitchRow
+-                  label={t(
+-                    'auto.components.settings.AppearancePane.d2b4ddbea0',
+-                    'Show Orca Mobile button'
+-                  )}
+-                  // Explain the remaining Toolbox route so hiding the shortcut cannot imply feature removal.
+-                  description={t(
+-                    'auto.components.settings.AppearancePane.61d842eca0',
+-                    'Show the Orca Mobile shortcut in the sidebar. It remains available from Toolbox.'
+-                  )}
+-                  checked={settings.showMobileButton === true}
+-                  onChange={() =>
+-                    updateSettings({ showMobileButton: settings.showMobileButton !== true })
+-                  }
+-                />
+-              </SearchableSetting>
+-
+               <SearchableSetting
+                 title={getShowPinnedWorktreesInGroupsEntry().title}
+                 description={getShowPinnedWorktreesInGroupsEntry().description}
+diff --git a/src/renderer/src/components/settings/appearance/appearance-sidebar-search.ts b/src/renderer/src/components/settings/appearance/appearance-sidebar-search.ts
+index 4abe1be7..b65cddc2 100644
+--- a/src/renderer/src/components/settings/appearance/appearance-sidebar-search.ts
++++ b/src/renderer/src/components/settings/appearance/appearance-sidebar-search.ts
+@@ -164,25 +164,6 @@ export const getSidebarEntries = createLocalizedCatalog((): SettingsSearchEntry[
+       ...translateSearchKeyword('auto.components.settings.appearance.search.ac79fe4a04', 'show')
+     ]
+   },
+-  {
+-    title: translate(
+-      'auto.components.settings.appearance.search.1b404ee6ad',
+-      'Show Orca Mobile button'
+-    ),
+-    description: translate(
+-      'auto.components.settings.appearance.search.682293cadf',
+-      'Show the Orca Mobile button at the top of the left sidebar.'
+-    ),
+-    keywords: [
+-      ...translateSearchKeyword('auto.components.settings.appearance.search.74618577c7', 'mobile'),
+-      ...translateSearchKeyword('auto.components.settings.appearance.search.5e5b8878bf', 'phone'),
+-      ...translateSearchKeyword('auto.components.settings.appearance.search.5bff6a2ef0', 'sidebar'),
+-      ...translateSearchKeyword('auto.components.settings.appearance.search.6cf5f54ce1', 'button'),
+-      ...translateSearchKeyword('auto.components.settings.appearance.search.648eeada79', 'hide'),
+-      ...translateSearchKeyword('auto.components.settings.appearance.search.ac79fe4a04', 'show'),
+-      ...translateSearchKeyword('auto.components.settings.appearance.search.839fb1e3ed', 'toolbox')
+-    ]
+-  },
+   getLeftSidebarAppearanceEntry(),
+   getShowPinnedWorktreesInGroupsEntry()
+ ])
+diff --git a/src/renderer/src/components/settings/navigation/settings-navigation-capability-sections.ts b/src/renderer/src/components/settings/navigation/settings-navigation-capability-sections.ts
+index 398035e0..db187fa1 100644
+--- a/src/renderer/src/components/settings/navigation/settings-navigation-capability-sections.ts
++++ b/src/renderer/src/components/settings/navigation/settings-navigation-capability-sections.ts
+@@ -6,7 +6,6 @@ import { getGeneralPaneSearchEntries } from '@/components/settings/general/gener
+ import { getIntegrationsPaneSearchEntries } from '@/components/settings/integrations/integrations-search'
+ import { getLinearAgentSkillPaneSearchEntries } from '@/components/settings/skills/linear/linear-agent-skill-search'
+ import { getMcpServersPaneSearchEntries } from '@/components/settings/mcp-servers/mcp-servers-search'
+-import { getMobileSettingsPaneSearchEntries } from '@/components/settings/mobile/mobile-settings-search'
+ import { getOrcaAccountSettingsSearchEntries } from '@/components/settings/accounts/orca/orca-account-settings-search'
+ import { GeneralHomeIcon } from '@/components/settings/page/general-home-icon'
+ import { OrcaLogoSettingsIcon } from '@/components/settings/page/orca-logo-settings-icon'
+@@ -25,7 +24,6 @@ import {
+   MousePointerClick,
+   Network,
+   Plug,
+-  Smartphone,
+   UserCog
+ } from 'lucide-react'
+ import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
+@@ -239,21 +237,6 @@ export function buildSetupSettingsSections(
+       icon: Blocks,
+       searchEntries: getIntegrationsPaneSearchEntries(),
+       group: 'setup'
+-    },
+-    ...(showDesktopOnlySettings
+-      ? [
+-          {
+-            id: 'mobile',
+-            title: t('auto.hooks.useSettingsNavigationMetadata.1cd25673df', 'Mobile'),
+-            description: t(
+-              'auto.hooks.useSettingsNavigationMetadata.95a1886d94',
+-              'Control terminals and agents from your phone.'
+-            ),
+-            icon: Smartphone,
+-            searchEntries: getMobileSettingsPaneSearchEntries(),
+-            group: 'setup'
+-          }
+-        ]
+-      : [])
++    }
+   ]
+ }
+diff --git a/src/renderer/src/components/settings/page/settings-lazy-section-groups.tsx b/src/renderer/src/components/settings/page/settings-lazy-section-groups.tsx
+index dc95fccf..1fa41688 100644
+--- a/src/renderer/src/components/settings/page/settings-lazy-section-groups.tsx
++++ b/src/renderer/src/components/settings/page/settings-lazy-section-groups.tsx
+@@ -35,7 +35,6 @@ const SETUP_WORKFLOW_SECTIONS = new Set([
+   'setup-guide',
+   'general',
+   'integrations',
+-  'mobile',
+   'automations',
+   'session-history',
+   'workspace-cleanup'
+@@ -88,7 +87,6 @@ const LazySetupWorkflowGroup = lazyWithPreload(() =>
+           {m.renderGeneralSettingsSection(context, t)}
+           {m.renderWorkspaceCleanupSettingsSection(context, t)}
+           {m.renderIntegrationsSettingsSection(context, t)}
+-          {m.renderMobileSettingsSection(context, t)}
+           {m.renderAutomationsSettingsSection(context, t)}
+           {m.renderSessionHistorySettingsSection(context, t)}
+         </>
+diff --git a/src/renderer/src/components/settings/page/settings-setup-workflow-section-renderers.tsx b/src/renderer/src/components/settings/page/settings-setup-workflow-section-renderers.tsx
+index 83de00e1..5e90906f 100644
+--- a/src/renderer/src/components/settings/page/settings-setup-workflow-section-renderers.tsx
++++ b/src/renderer/src/components/settings/page/settings-setup-workflow-section-renderers.tsx
+@@ -6,7 +6,6 @@ import { AutomationsSettingsPane } from '../automations/AutomationsSettingsPane'
+ import { getGeneralSubPageTitle } from '../general/general-sub-pages'
+ import { GeneralPane } from '../general/GeneralPane'
+ import { IntegrationsHostBadge, IntegrationsPane } from '../integrations/IntegrationsPane'
+-import { MobileSettingsPane } from '../mobile/MobileSettingsPane'
+ import { OrcaAccountSettingsPane } from '../accounts/orca/OrcaAccountSettingsPane'
+ import { ServerOrcaAccountPane } from '../accounts/orca/ServerOrcaAccountPane'
+ import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
+@@ -156,38 +155,6 @@ export function renderIntegrationsSettingsSection(
+   )
+ }
+ 
+-export function renderMobileSettingsSection(
+-  context: SettingsRenderContext,
+-  t: Translate = translate
+-): React.JSX.Element | null {
+-  const { model, navigation, view } = context
+-  const serverName = getSettingsHostServerName(model, t)
+-  return model.showDesktopOnlySettings ? (
+-    <SettingsSection
+-      id="mobile"
+-      title={t('auto.components.settings.Settings.c40dadaac8', 'Mobile')}
+-      badge="Beta"
+-      description={
+-        serverName === null
+-          ? t(
+-              'auto.components.settings.Settings.c6c01ac209',
+-              'Control terminals and agents from your phone.'
+-            )
+-          : t(
+-              'components.settings.mobile.remoteHostDescription',
+-              'Control terminals and agents on {{host}} from your phone.',
+-              { host: serverName }
+-            )
+-      }
+-      searchEntries={navigation.getSectionSearchEntries('mobile')}
+-    >
+-      {view.isSectionMounted('mobile') ? (
+-        <MobileSettingsPane hostScope={model.settingsHostScope} />
+-      ) : null}
+-    </SettingsSection>
+-  ) : null
+-}
+-
+ export function renderAutomationsSettingsSection(
+   context: SettingsRenderContext,
+   t: Translate = translate
+diff --git a/src/renderer/src/components/sidebar/chrome/SidebarNav.tsx b/src/renderer/src/components/sidebar/chrome/SidebarNav.tsx
+index 09746574..b53b8893 100644
+--- a/src/renderer/src/components/sidebar/chrome/SidebarNav.tsx
++++ b/src/renderer/src/components/sidebar/chrome/SidebarNav.tsx
+@@ -1,14 +1,11 @@
+ import React from 'react'
+-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
++import { BookOpen, CalendarClock, Files, Search } from 'lucide-react'
+ import { useAppStore } from '@/store/index'
+ import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import { cn } from '@/lib/class-names'
+ import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
+ import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
+-import { useMobileSidebarOnboardingBadge } from './mobile-sidebar-onboarding-badge'
+ import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
+-import { Button } from '@/components/ui/button'
+-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+ import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
+ import { HideSidebarMenu, SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
+ import { WorktreeJumpPalette } from '@/components/worktree-jump/worktree-jump-palette-preload'
+@@ -21,13 +18,6 @@ import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-o
+ import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-create-target'
+ import { appStoreActions } from '@/store/actions'
+ 
+-export function shouldShowMobileButton(
+-  settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
+-): boolean {
+-  // Default-off: existing profiles without a choice were migrated to an explicit true on load.
+-  return settings?.showMobileButton === true
+-}
+-
+ export function shouldShowAutomationsButton(
+   settings: Partial<Pick<GlobalSettings, 'showAutomationsButton'>> | null | undefined
+ ): boolean {
+@@ -80,7 +70,6 @@ const SidebarNav = React.memo(function SidebarNav({
+   }, [projectClaim, projectScoped, repos])
+   const worktreePaletteShortcutCombos = useShortcutKeyComboDetails('worktree.palette')
+   const openAutomationsPage = appStoreActions.openAutomationsPage
+-  const openMobilePage = appStoreActions.openMobilePage
+   const openArtifactsPage = appStoreActions.openArtifactsPage
+   const openSkillsPage = appStoreActions.openSkillsPage
+   const openModal = appStoreActions.openModal
+@@ -92,9 +81,6 @@ const SidebarNav = React.memo(function SidebarNav({
+   const showAutomationsButton = useAppStoreKey('settings', (settings) =>
+     shouldShowAutomationsButton(settings)
+   )
+-  const showMobileButton = useAppStoreKey('settings', (settings) =>
+-    shouldShowMobileButton(settings)
+-  )
+   const showArtifactsButton = useAppStoreKey('settings', (settings) =>
+     shouldShowArtifactsButton(settings)
+   )
+@@ -102,21 +88,12 @@ const SidebarNav = React.memo(function SidebarNav({
+     shouldShowSkillsButton(settings)
+   )
+   const automationsActive = activeView === 'automations'
+-  // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Orca Mobile live on the rail instead.
+   const appRailVisible = useAppStore(selectAppRailVisible)
+-  const mobileActive = activeView === 'mobile'
+   const artifactsActive = activeView === 'artifacts'
+   const skillsActive = activeView === 'skills'
+-  // The badge's paired-device lookup runs only while the list shows the Mobile row.
+-  const mobileOnboardingBadge = useMobileSidebarOnboardingBadge(
+-    !projectScoped && showMobileButton && !appRailVisible
+-  )
+   const hideAutomationsButton = React.useCallback(() => {
+     void updateSettings({ showAutomationsButton: false })
+   }, [updateSettings])
+-  const hideMobileButton = React.useCallback(() => {
+-    void updateSettings({ showMobileButton: false })
+-  }, [updateSettings])
+   const hideArtifactsButton = React.useCallback(() => {
+     void updateSettings({ showArtifactsButton: false })
+   }, [updateSettings])
+@@ -272,76 +249,6 @@ const SidebarNav = React.memo(function SidebarNav({
+               <AgentDashboardSidebarEntry />
+             </React.Suspense>
+           ) : null}
+-          {showMobileButton && !appRailVisible ? (
+-            <ContextMenu>
+-              <ContextMenuTrigger asChild>
+-                <div
+-                  className={cn(
+-                    'group flex w-full items-center rounded-md text-[13px] font-medium tracking-tight transition-colors',
+-                    mobileActive
+-                      ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
+-                      : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+-                  )}
+-                >
+-                  <button
+-                    type="button"
+-                    onClick={() => {
+-                      mobileOnboardingBadge.dismiss()
+-                      openMobilePage()
+-                    }}
+-                    aria-current={mobileActive ? 'page' : undefined}
+-                    className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left"
+-                  >
+-                    <Smartphone
+-                      className={cn(
+-                        'size-4 shrink-0',
+-                        !mobileActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+-                      )}
+-                      strokeWidth={mobileActive ? 2.25 : 1.75}
+-                    />
+-                    <span className="min-w-0 flex-1 truncate">
+-                      {t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')}
+-                    </span>
+-                    {mobileOnboardingBadge.visible ? (
+-                      <span className="shrink-0 rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold text-primary-foreground">
+-                        {t('auto.components.sidebar.SidebarNav.c86d83b5c3', 'New')}
+-                      </span>
+-                    ) : null}
+-                  </button>
+-                  {mobileOnboardingBadge.hasPairedDevice ? (
+-                    <Tooltip>
+-                      <TooltipTrigger asChild>
+-                        <Button
+-                          type="button"
+-                          variant="ghost"
+-                          size="icon-xs"
+-                          className={cn(
+-                            'mr-1 text-worktree-sidebar-foreground/55 hover:bg-worktree-sidebar-foreground/10 hover:text-worktree-sidebar-foreground',
+-                            mobileActive &&
+-                              'text-worktree-sidebar-accent-foreground/70 hover:text-worktree-sidebar-accent-foreground'
+-                          )}
+-                          onClick={(event) => {
+-                            event.stopPropagation()
+-                            hideMobileButton()
+-                          }}
+-                          aria-label={t(
+-                            'auto.components.sidebar.SidebarNav.d599269755',
+-                            'Hide from sidebar'
+-                          )}
+-                        >
+-                          <EyeOff className="size-3.5" />
+-                        </Button>
+-                      </TooltipTrigger>
+-                      <TooltipContent side="top" sideOffset={4}>
+-                        {t('auto.components.sidebar.SidebarNav.d599269755', 'Hide from sidebar')}
+-                      </TooltipContent>
+-                    </Tooltip>
+-                  ) : null}
+-                </div>
+-              </ContextMenuTrigger>
+-              <HideSidebarMenu onHide={hideMobileButton} />
+-            </ContextMenu>
+-          ) : null}
+         </>
+       )}
+     </div>
+diff --git a/src/renderer/src/components/sidebar/chrome/sidebar-nav-mobile-visibility.test.ts b/src/renderer/src/components/sidebar/chrome/sidebar-nav-mobile-visibility.test.ts
+index d4221182..871ba08e 100644
+--- a/src/renderer/src/components/sidebar/chrome/sidebar-nav-mobile-visibility.test.ts
++++ b/src/renderer/src/components/sidebar/chrome/sidebar-nav-mobile-visibility.test.ts
+@@ -1,15 +1,19 @@
+-import { describe, expect, it } from 'vitest'
+-import { shouldShowMobileButton } from './SidebarNav'
++import { expect, it } from 'vitest'
++import { APP_RAIL_DESTINATION_IDS } from '../../app-rail/app-rail-layout'
++import { readFileSync } from 'node:fs'
+ 
+-describe('sidebar Mobile item visibility', () => {
+-  it('stays hidden before settings load and when no choice is saved', () => {
+-    expect(shouldShowMobileButton(null)).toBe(false)
+-    expect(shouldShowMobileButton(undefined)).toBe(false)
+-    expect(shouldShowMobileButton({})).toBe(false)
+-  })
+-
+-  it('follows a saved choice', () => {
+-    expect(shouldShowMobileButton({ showMobileButton: true })).toBe(true)
+-    expect(shouldShowMobileButton({ showMobileButton: false })).toBe(false)
+-  })
++it('keeps phone pairing out of the desktop even for previously enabled profiles', () => {
++  expect(APP_RAIL_DESTINATION_IDS).not.toContain('mobile')
++  for (const path of [
++    './SidebarNav.tsx',
++    '../../settings/appearance/AppearanceWindowSidebarSection.tsx',
++    '../../settings/appearance/appearance-sidebar-search.ts',
++    '../../settings/navigation/settings-navigation-capability-sections.ts',
++    '../../../app-shell/AppWorkspaceShell.tsx',
++    '../../../../../main/menu/register-app-menu.ts'
++  ]) {
++    expect(readFileSync(new URL(path, import.meta.url), 'utf8')).not.toMatch(
++      /showMobileButton(?!: boolean)|Show Orca Mobile|MobilePage|MobileSettingsPane/
++    )
++  }
+ })
+diff --git a/src/renderer/src/hooks/app-commands/settings-sidebar-ipc-bridge.ts b/src/renderer/src/hooks/app-commands/settings-sidebar-ipc-bridge.ts
+index 77ed76ad..bb1ca024 100644
+--- a/src/renderer/src/hooks/app-commands/settings-sidebar-ipc-bridge.ts
++++ b/src/renderer/src/hooks/app-commands/settings-sidebar-ipc-bridge.ts
+@@ -17,7 +17,6 @@ import { showWorkspaceListThen } from '../../components/app-rail/app-rail-naviga
+ import { openPluginInstallLink } from '../../store/plugins/navigation/plugin-preview-request'
+ import { emitProviderAccountOrderChanged } from '@/lib/provider-account-order-window-event'
+ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+-import { registerMobilePairingIpcBridge } from '@/components/settings/mobile/pairing/mobile-qr-auto-generate'
+ 
+ export function openSettingsFromShortcut(): void {
+   useAppStore.getState().openSettingsPage()
+@@ -63,7 +62,6 @@ export function toggleFloatingTerminalFromShortcut(): void {
+ 
+ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): void {
+   unsubs.push(window.api.ui.onOpenSettings(openSettingsFromShortcut))
+-  registerMobilePairingIpcBridge(unsubs)
+ 
+   const unsubscribeOpenSkillShare = window.api.ui.onOpenSkillShare?.((shareId) => {
+     useAppStore.getState().openSkillShare(shareId)
+@@ -121,20 +119,7 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
+         ),
+         {
+           id: 'unpaired-device-auth-failure',
+-          description: translate(
+-            'auto.hooks.useIpcEvents.11992d0337',
+-            'If this was your phone or another Orca client, re-pair it from Settings → Mobile.'
+-          ),
+-          // Why: main emits this recovery path once per session, so it must remain visible until acted on or dismissed.
+-          duration: Infinity,
+-          action: {
+-            label: translate('auto.hooks.useIpcEvents.6573cfe955', 'Open Mobile Settings'),
+-            onClick: () => {
+-              const store = useAppStore.getState()
+-              store.openSettingsTarget({ pane: 'mobile', repoId: null })
+-              store.openSettingsPage()
+-            }
+-          }
++          duration: Infinity
+         }
+       )
+     })
+@@ -142,6 +127,7 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
+ 
+   unsubs.push(
+     subscribeToDesktopPairingNotifications(window.api.mobile, (notification) => {
++      if (notification.scope === 'mobile') return
+       const store = useAppStore.getState()
+       showDesktopPairingNotificationToast(notification, {
+         openSettingsPage: store.openSettingsPage,
+diff --git a/src/renderer/src/store/slices/ui/ui-slice-view-actions.ts b/src/renderer/src/store/slices/ui/ui-slice-view-actions.ts
+index de9651b4..64c0feb7 100644
+--- a/src/renderer/src/store/slices/ui/ui-slice-view-actions.ts
++++ b/src/renderer/src/store/slices/ui/ui-slice-view-actions.ts
+@@ -126,17 +126,8 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
+         activeView: state.previousViewBeforeArtifacts,
+         worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'artifacts')
+       })),
+-    openMobilePage: () => {
+-      if (!isMainWindow()) {
+-        routeAppViewToMainWindow({ view: 'mobile' })
+-        return
+-      }
+-      set((state) => ({
+-        activeView: 'mobile',
+-        previousViewBeforeMobile:
+-          state.activeView === 'mobile' ? state.previousViewBeforeMobile : state.activeView
+-      }))
+-    },
++    // Legacy requests must not replace the desktop workspace with a removed page.
++    openMobilePage: () => undefined,
+     closeMobilePage: () =>
+       set((state) => ({
+         activeView: state.previousViewBeforeMobile
