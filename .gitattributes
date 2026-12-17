@@ -2,3 +2,5 @@
 *.cmd text eol=crlf
 *.icns binary
 *.png binary
+studio/core.patch whitespace=-blank-at-eol
+studio/patches/*.patch whitespace=-blank-at-eol

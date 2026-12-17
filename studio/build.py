@@ -1,0 +1,159 @@
+"""Build the standalone Agent Loft workbench with its pixel office."""
+import json
+import os
+import platform
+import shutil
+import subprocess as sp
+import sys
+import tempfile
+from argparse import ArgumentParser
+from hashlib import sha256
+from pathlib import Path
+
+import brand
+from bundle import PRODUCT_VERSION, bundle, bundle_id, profile_name, verify_desktop_payload
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+CORE = ROOT / ".loft-core"
+LOCK = json.loads((HERE / "upstream.json").read_text())
+CACHE = ROOT / "dist" / "build-cache"
+GITHUB = "https://github.com/" + LOCK["repository"]
+VERSION = LOCK["version"]
+
+
+def require(ok, explanation):
+    if not ok:
+        raise SystemExit(explanation)
+
+
+def digest(path):
+    h = sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def artifact(local, name, url, expected):
+    path = local.resolve() if local else CACHE / name
+    if not local and not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+            temp = Path(folder) / name
+            sp.run(["curl", "-fLSs", "--retry", "3", "-o", temp, url], check=True)
+            require(digest(temp) == expected, f"Download checksum mismatch for {name}")
+            temp.rename(path)
+    require(path.is_file() and digest(path) == expected, f"Checksum mismatch for {path}")
+    return path
+
+
+def prepare(archive, *, trial=False):
+    patches = [HERE / "core.patch", *sorted((HERE / "patches").glob("*.patch"))]
+    stamp = CORE / ".loft-source"
+    signature = LOCK["commit"] + " " + digest(patches[0]) + " " + digest(HERE / "brand.py")
+    for patch in patches[1:]:
+        signature += f"\n{patch.name} {digest(patch)}"
+    if trial:
+        signature += "\ntrial"
+    if CORE.exists():
+        require(stamp.is_file() and stamp.read_text() == signature,
+                "Move .loft-core aside to preserve its contents before preparing the new source version.")
+    else:
+        source = artifact(archive, f"source-{VERSION}.tgz",
+                          f"https://codeload.github.com/{LOCK['repository']}/tar.gz/refs/tags/v{VERSION}",
+                          LOCK["sourceSha256"])
+        with tempfile.TemporaryDirectory(prefix="loft-src-", dir=ROOT) as folder:
+            stage = Path(folder) / "source"
+            stage.mkdir()
+            sp.run(["tar", "-xzf", source, "--strip-components=1", "-C", stage], check=True)
+            require((stage / "LICENSE").read_bytes() == (HERE / "ORCA-LICENSE").read_bytes(),
+                    "Unexpected source license")
+            # Apply to the extracted folder only. Upstream build and release workflows stay out of this repo.
+            for patch in patches:
+                sp.run(["git", "apply", "--no-index", "--directory=" + stage.relative_to(ROOT).as_posix(),
+                        "--whitespace=nowarn", patch], cwd=ROOT, check=True)
+            stage.rename(CORE)
+        brand.APP_ID = bundle_id(trial)
+        brand.main()
+        stamp.write_text(signature)
+    # Compatibility checks and binary downloads must track the pinned engine, not the product.
+    (CORE / "src/shared/loft-build.ts").write_text(
+        f"export const UPSTREAM_VERSION = {json.dumps(VERSION)}\n"
+        f"export const PRODUCT_VERSION = {json.dumps(PRODUCT_VERSION)}\n"
+        f"export const BUNDLE_ID = {json.dumps(bundle_id(trial))}\n"
+        f"export const DEFAULT_PROFILE = {json.dumps(profile_name(trial))}\n"
+    )
+    ui = CORE / "src/renderer/src/components/loft"
+    ui.mkdir(exist_ok=True)
+    for src in (HERE / "office").glob("*.ts*"):
+        shutil.copy2(src, ui / src.name)
+    for asset in ["office.js", "img/codex.svg", "img/agy.svg", "img/claude.svg", "img/loft.svg"]:
+        shutil.copy2(ROOT / "web" / asset, ui / Path(asset).name)
+
+
+def compile_app():
+    env = dict(os.environ, CI="true", HUSKY="0", ORCA_BACKGROUND_LAUNCH="1")
+    for name in ("ORCA_POSTHOG_WRITE_KEY", "ORCA_BUILD_IDENTITY", "ORCA_DIAGNOSTICS_TOKEN_URL"):
+        env.pop(name, None)
+
+    def run(*args):
+        sp.run(args, cwd=CORE, env=env, check=True)
+
+    pnpm = shutil.which("pnpm")
+    if not pnpm or not shutil.which("node"):
+        raise SystemExit("Install Node 24 and pnpm 12.18.0 first.")
+    require(sp.check_output(["node", "-p", "process.versions.node.split('.')[0]"], text=True).strip() == "24",
+            "Node 24 required")
+    require(sp.check_output([pnpm, "-v"], cwd=CORE, text=True, env=env).strip() == "12.18.0",
+            "Use the pnpm version pinned in package.json (12.18.0)")
+    run(pnpm, "install", "--ignore-scripts", "--frozen-lockfile")
+    # Branding and local feature patches change which English defaults the renderer
+    # must ship. The upstream generator needs typescript-api, also on cached builds.
+    run("node", "config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs",
+        "--fix")
+    bun = CORE / "node_modules/bun"
+    # Bun's installer moves the optional package binary on the first build.
+    if not (bun / "bin/bun.exe").is_file() or any((CORE / "node_modules/@oven").glob("bun-*/bin/bun")):
+        sp.run(["node", "install.js"], cwd=bun, env=env, check=True)
+    run("node", "config/scripts/workspace-package-build/build-workspace-packages.mjs")
+    run("node", "config/scripts/cli-build/build-cli.mjs")
+    run("node", "config/scripts/cli-build/verify-cli-bin.mjs", "--fix-executable", "--fix-package-json")
+    for project in ("tsconfig.tc.web.json", "tsconfig.node.json"):
+        run("node", "config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs",
+            "--project=config/" + project)
+    run("node", "node_modules/electron-vite/bin/electron-vite.js", "build")
+    verify_desktop_payload(CORE / "out")
+
+
+def main():
+    args = ArgumentParser(description=__doc__)
+    args.add_argument("--source", type=Path, help="Use the verified upstream source tarball from disk")
+    args.add_argument("--runtime", type=Path, help="Use the matching signed Mac release ZIP from disk")
+    args.add_argument("--prepare-only", action="store_true")
+    args.add_argument("--compile-only", action="store_true")
+    args.add_argument("--trial", action="store_true", help="Isolate the trial bundle ID and default profile")
+    args.add_argument("--output", type=Path, default=ROOT / "dist/Agent Loft.app")
+    opts = args.parse_args()
+    if not (opts.prepare_only or opts.compile_only):
+        require(sys.platform == "darwin", "Mac bundle creation requires macOS")
+        require(not opts.output.exists(), "Choose a new --output path. The existing app will be left in place.")
+    prepare(opts.source, trial=opts.trial)
+    if opts.prepare_only:
+        return
+    compile_app()
+    if opts.compile_only:
+        return
+    suffix = "-arm64" if platform.machine() == "arm64" else ""
+    name = f"Orca-{VERSION}{suffix}-mac.zip"
+    runtime = artifact(opts.runtime, name, f"{GITHUB}/releases/download/v{VERSION}/{name}",
+                       LOCK["runtime"][name]["sha256"])
+    with tempfile.TemporaryDirectory(prefix="loft-runtime-") as folder:
+        sp.run(["ditto", "-x", "-k", runtime, folder], check=True)
+        app = Path(folder) / "Orca.app"
+        sp.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
+        bundle(app, opts.output.resolve(), trial=opts.trial)
+
+
+if __name__ == "__main__":
+    main()

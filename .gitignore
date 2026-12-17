@@ -8,3 +8,6 @@ dist/
 .env
 .env.*
 *.log
+
+# Pinned Orca source, restored by the desktop builder
+/.loft-core/

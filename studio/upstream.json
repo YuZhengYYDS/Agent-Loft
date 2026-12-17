@@ -1,0 +1,14 @@
+{
+  "repository": "stablyai/orca",
+  "version": "1.4.312",
+  "commit": "9e391d93703592dabfb638e4a057bd48c2c52d3e",
+  "sourceSha256": "3912d698ccea6d52c7e9cefec767cb6acd21469b115779be7f295345af3ee64f",
+  "runtime": {
+    "Orca-1.4.312-arm64-mac.zip": {
+      "sha256": "926eecb2fefb4b9b9b5f2cc2705911d4ae2041a05bff97c937fb4f246d493ee7"
+    },
+    "Orca-1.4.312-mac.zip": {
+      "sha256": "2b3c340df93693b39fa28af38bdbb7c9b50896a429c0156f66d7739f8a9dc0ed"
+    }
+  }
+}

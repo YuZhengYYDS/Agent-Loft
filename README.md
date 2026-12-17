@@ -6,15 +6,17 @@
 
 **简体中文**　·　[English (EN)](README.en.md)
 
-**Codex、Antigravity 和 Claude Code 的像素办公室**
+**一个开发工作台，三个像素工位**
 
-在本机的团队聊天里派活，到像素办公室看进度。开启 Loop，统筹会逐轮验收，把剩下的工作再派下去。
+添加项目，打开智能体对话或终端，在同一窗口查看 Git 差异。点像素工位回到会话，或在 Bots 群组里让成员互相提问。
 
-[📦&nbsp;下载&nbsp;v1.5.0](#下载)　 [🚀&nbsp;第一次派活](#第一次派活)　 [🔁&nbsp;Loop](#loop)　 [🎛️&nbsp;选择模型](#按成员选择模型)　 [💻&nbsp;从源码运行](#从源码运行)
+[🛠️ 开发工作台 · macOS 源码预览](studio/README.md)　 [💬 Bot 群组](studio/README.md#让-bots-一起讨论)　 [📦 v1.5.0 旧版下载](#下载)
 
 </div>
 
-![像素办公室演示画面，左侧 Antigravity 在调研，中间 Codex 负责统筹，右侧 Claude Code 在编写代码。](preview/office.png)
+![Agent Loft 开发工作台中的像素办公室](studio/preview/workbench.png)
+
+> 以下下载和使用说明适用于 v1.5.0。上图中的新版直接进入开发工作台，可按[构建说明](studio/README.md#本机构建)在 Mac 上运行。
 
 ## 下载
 
@@ -208,4 +210,4 @@ python3 relay run "核对 README 里的启动命令" --cwd . --plan --loop --cri
 
 ## 许可证
 
-Agent Loft 是独立项目，按 [MIT 许可证](LICENSE) 开源。Lucide、Marked 和 DOMPurify 的声明见 [licenses](licenses/)，Windows 便携版中的 Python 许可见 `runtime/LICENSE.txt`。
+Agent Loft 是独立项目，按 [MIT 许可证](LICENSE) 开源。桌面工作台基于 Orca（MIT，© Lovecast Inc.），上游许可声明见 [studio/ORCA-LICENSE](studio/ORCA-LICENSE)。Lucide、Marked 和 DOMPurify 的声明见 [licenses](licenses/)，Windows 便携版中的 Python 许可见 `runtime/LICENSE.txt`。

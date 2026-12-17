@@ -1,0 +1,167 @@
+"""Prepare extra Agent Loft resources on the disposable, pre-signing stage."""
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from hashlib import sha256
+from pathlib import Path
+
+
+def _check_hook_owner(script: Path) -> None:
+    # agent-view-binding-plan.ts uses this exact owner for orca-agent-view.json.
+    # Changing it would prevent cleanup of shortcuts we previously installed.
+    text = script.read_text(encoding="utf-8")
+    if (text.count("stablyai/orca") != 1
+            or '{owner:"stablyai/orca/claude-agent-view"}' not in text
+            or '"orca-agent-view.json"' not in text):
+        raise ValueError(f"Recheck Claude shortcut ownership in {script}")
+
+
+def prepare_loft_resources(resources: Path, core: Path) -> None:
+    """Keep the local plugins and their release hashes, drop the legacy Git catalog."""
+    _check_hook_owner(resources / "relay/wsl/wsl-agent-hook-relay.js")
+    index = Path("plugins/launch/orca-marketplace.json")
+    target = resources / index
+    source = core / "resources" / index
+    if target.is_symlink() or target.read_bytes() != source.read_bytes():
+        raise ValueError("Unexpected packaged plugin marketplace")
+
+    # The marketplace schema allows only Git sources. The two bundled themes
+    # use their own bundled-plugins.json, and the local Multipass recipe stays
+    # on disk. Their repository and README attribution are part of the sources.
+    # Keep a valid, empty marketplace for verifyPackagedPluginResources.
+    empty = {"name": "Agent Loft", "owner": "agent-loft", "plugins": []}
+    target.write_text(json.dumps(empty, indent=2) + "\n", encoding="utf-8")
+
+
+# Use the upstream slot builders, not the desktop CLI (which has sibling
+# dependencies). The launcher embeds the digest of the completed server.
+_BUILD = """
+import { join } from 'node:path'
+import { build } from 'esbuild'
+import { buildOrcadEntry, buildOrcadCli, buildOrcadLauncher, orcadChildOutputFilename,
+  ORCAD_BUNDLE_PLUGINS, ORCAD_COMMONJS_MODULE_OPTIONS, ORCAD_CHILD_ENTRY_POINTS,
+  ORCAD_SERVER_BUILD_TARGET, ORCAD_EXTERNAL_MODULES }
+  from './config/scripts/orcad-distribution/server-bundle/orcad-entry-build.mjs'
+const [out] = process.argv.slice(1)
+if (process.versions.node.split('.')[0] !== '24') throw Error('Node 24 required')
+const result = await buildOrcadEntry(join(out, 'orcad-server.js'))
+const inputs = Object.keys(result.metafile.inputs)
+if (!inputs.includes('src/shared/loft-local-only.ts') ||
+    inputs.some(name => name.includes('posthog-node/') || name.endsWith('/posthog-transport.ts'))) {
+  throw Error('Unexpected cloud dependencies in server build')
+}
+await buildOrcadLauncher(join(out, 'orcad.js'))
+await buildOrcadCli(join(out, 'out/cli/index.js'))
+// Same flat child entry points and target options as build-orcad.mjs.
+// daemonRelay is a standalone-only extra, absent from the schema-5 template.
+for (const [key, entry] of Object.entries(ORCAD_CHILD_ENTRY_POINTS)) {
+  if (key === 'daemonRelay') continue
+  await build({
+    ...ORCAD_COMMONJS_MODULE_OPTIONS, entryPoints: [entry], bundle: true,
+    platform: 'node', target: ORCAD_SERVER_BUILD_TARGET, format: 'cjs',
+    outfile: join(out, orcadChildOutputFilename(entry)),
+    external: ORCAD_EXTERNAL_MODULES, plugins: ORCAD_BUNDLE_PLUGINS, minify: true,
+    define: {...ORCAD_COMMONJS_MODULE_OPTIONS.define, 'process.env.NODE_ENV': '"production"'}
+  })
+}
+"""
+
+# The upstream combined desktop + mobile verifier requires a page. Use the
+# actual deployment verifier for every desktop target, without a cached record.
+_VERIFY = """
+const assert = require('node:assert/strict')
+const {readdirSync, existsSync} = require('node:fs')
+const {join} = require('node:path')
+const {SERVER_TARGETS, COMPAT_SERVER_TARGETS} = require('./src/shared/node-runtime/node-runtime-pin.ts')
+const {orcadTemplateCommonFilenames, orcadTemplateTargetFilenames} =
+  require('./src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts')
+const {materializeOrcadArtifact} = require('./src/main/orcad/artifact-slots/orcad-artifact-materializer.ts')
+const [templateDir, cacheRoot] = process.argv.slice(1)
+const manifest = require(join(templateDir, 'orcad-template.json'))
+const targets = [...SERVER_TARGETS, ...COMPAT_SERVER_TARGETS].sort()
+assert.deepEqual(Object.keys(manifest.targets).sort(), targets)
+assert.deepEqual(readdirSync(join(templateDir,'targets')).sort(), targets)
+assert.deepEqual(Object.keys(manifest.commonSha256).sort(), orcadTemplateCommonFilenames([]).sort())
+for (const key of Object.keys(manifest.packagedCommonPaths)) {
+  assert.ok(!existsSync(join(templateDir, key)), 'duplicate shared file ' + key)
+}
+async function check() {
+  for (const target of targets) {
+    assert.deepEqual(Object.keys(manifest.targets[target].files).sort(), orcadTemplateTargetFilenames(target).sort())
+    const slot = await materializeOrcadArtifact(target, {templateDir, cacheRoot})
+    assert.ok(!existsSync(join(slot,'out/mobile-web')))
+  }
+}
+check().catch(error => { console.error(error); process.exitCode = 1 })
+"""
+
+_PAGE = "out/mobile-web/"
+
+
+def _digest(file: Path) -> str:
+    return sha256(file.read_bytes()).hexdigest()
+
+
+def _desktop_inventory(manifest: dict, resources: Path) -> None:
+    # Stage 55 removes the files. Drop only the pinned template's stale references.
+    for root in ("app.asar.unpacked", "orcad-template"):
+        path = resources / root / _PAGE
+        if path.exists() or path.is_symlink():
+            raise ValueError(f"Unexpected mobile resources at {path}")
+    for mapping in (manifest["commonSha256"], manifest["packagedCommonPaths"]):
+        for name in list(mapping):
+            if name.startswith(_PAGE):
+                del mapping[name]
+    if "mobile-web" in json.dumps(manifest):
+        raise ValueError("Unexpected mobile reference in server template")
+
+
+def prepare_loft_server_template(resources: Path, core: Path) -> None:
+    """Run on the Mac stage after excluding mobile files, before package.cjs."""
+    resources, core = resources.resolve(), core.resolve()
+    template = resources / "orcad-template"
+    index = template / "orcad-template.json"
+    manifest = json.loads(index.read_bytes())
+    hashes = manifest["commonSha256"]
+    if manifest["schemaVersion"] != 5 or manifest.get("runtime", "node") != "node":
+        raise ValueError("Expected the pinned Node server template")
+    _desktop_inventory(manifest, resources)
+    entries = {p.name for p in template.glob("*.js")}
+    rebuilt = sorted(entries | {"out/cli/index.js", "out/package.json"})
+    for name in rebuilt:
+        path = template / name
+        if (path.is_symlink() or name in manifest["packagedCommonPaths"]
+                or hashes[name] != _digest(path)):
+            raise ValueError(f"Unexpected server template file {name}")
+    here = Path(__file__).resolve().parent
+    lock = json.loads((here / "upstream.json").read_bytes())
+    stamp = (core / ".loft-source").read_text().splitlines()
+    for name in ("20-cloud-off.patch", "22-cli-help.patch", "56-loft-server.patch"):
+        if f"{name} {_digest(here / 'patches' / name)}" not in stamp:
+            raise ValueError(f"Re-prepare the server source with {name}")
+    package = json.loads((template / "out/package.json").read_bytes())
+    if package["version"] != lock["version"] or package["commit"] != lock["commit"]:
+        raise ValueError("Incompatible server template")
+    package["version"] = json.loads((here / "product.json").read_bytes())["version"]
+    with tempfile.TemporaryDirectory(prefix="loft-orcad-") as folder:
+        out = Path(folder)
+        env = {"HOME": folder, "PATH": os.environ["PATH"], "TMPDIR": folder}
+
+        def node(*args):
+            subprocess.run(["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", *args],
+                           cwd=core, env=env, check=True)
+
+        node("--input-type=module", "-e", _BUILD, out)
+        if {p.name for p in out.glob("*.js")} != entries:
+            raise ValueError("Server entry point inventory changed")
+        (out / "out/package.json").write_text(json.dumps(package) + "\n")
+        node(out / "orcad.js", "--orcad-smoke-load-check")
+        node(out / "orcad.js", "--orcad-structured-provider-load-check")
+        # Preserve the verified digests for untouched natives and runtime pins.
+        for name in rebuilt:
+            hashes[name] = _digest(out / name)
+            shutil.copyfile(out / name, template / name)
+        index.write_text(json.dumps(manifest, indent=2) + "\n")
+        node("--import", "tsx", "-e", _VERIFY, template, out / "verify-slots")

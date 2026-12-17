@@ -33,6 +33,7 @@ def windows(local):
     files = [
         "Start.cmd", "launch.py", "desk.py", "server.py", "runner.py", "model_catalog.py", "relay",
         "README.md", "README.en.md", "LICENSE",
+        "studio/README.md", "studio/ORCA-LICENSE", "studio/upstream.json", "studio/preview/workbench.png",
     ]
     for name in ("office", "chat", "loop", "report"):
         files.extend([f"preview/{name}.png", f"preview/{name}-en.png"])

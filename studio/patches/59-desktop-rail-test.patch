@@ -1,0 +1,9 @@
+diff --git a/src/renderer/src/lib/app-commands/app-command-handlers.rail-page.test.ts b/src/renderer/src/lib/app-commands/app-command-handlers.rail-page.test.ts
+--- a/src/renderer/src/lib/app-commands/app-command-handlers.rail-page.test.ts
++++ b/src/renderer/src/lib/app-commands/app-command-handlers.rail-page.test.ts
+@@ -17,5 +17,4 @@
+   artifacts: (s) => s.openArtifactsPage(),
+   skills: (s) => s.openSkillsPage(),
+-  mobile: (s) => s.openMobilePage(),
+   plugins: (s) => s.openPluginsPage()
+ }

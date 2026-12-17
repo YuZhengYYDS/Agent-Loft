@@ -1,0 +1,907 @@
+diff --git a/src/cli/automations/automation-bot-create.test.ts b/src/cli/automations/automation-bot-create.test.ts
+index 2e324e108743a05154929d403e56de30f105ad83..b293838d17bd92c206777fb29144e8e29ab8ee4a 100644
+--- a/src/cli/automations/automation-bot-create.test.ts
++++ b/src/cli/automations/automation-bot-create.test.ts
+@@ -48,9 +48,7 @@ describe('getBotTargetFlags', () => {
+         undefined,
+         { dtstart: 0 }
+       )
+-    ).rejects.toThrow(
+-      '--results-to must be chat, thread, none, channel:<channel> or linear:<issue>'
+-    )
++    ).rejects.toThrow('--results-to must be chat or none')
+ 
+     expect(call).not.toHaveBeenCalled()
+   })
+diff --git a/src/cli/automations/automation-bot-create.ts b/src/cli/automations/automation-bot-create.ts
+index 133dd4e28800a80b5aed2517ccc4919b4c1ff1a5..45dc08f3c50c826f44319ce48c5b64d66c61f7aa 100644
+--- a/src/cli/automations/automation-bot-create.ts
++++ b/src/cli/automations/automation-bot-create.ts
+@@ -12,7 +12,7 @@ import type {
+ } from '../../shared/automations/automation-definition'
+ import { BOT_AGENTS, BOT_HELD_BACK_AGENTS, isBotAgent, type Bot } from '../../shared/bot-types'
+ import { botAutomationSetup, chatRunAgentSetupRefusal } from '../../shared/bots/bot-agent-setup'
+-import { botEventTriggerRefusal } from '../../shared/bot-event-sources'
++import { botEventTriggerRefusal, cloudEventRules } from '../../shared/bot-event-sources'
+ import type { HandlerContext } from '../dispatch/dispatch'
+ import {
+   getOptionalPositiveIntegerFlag,
+@@ -139,10 +139,7 @@ function parseResultsTo(raw: string | undefined): AutomationBotResultsTo | undef
+   if (place && kind === 'linear') {
+     return { linearIssue: place }
+   }
+-  throw new RuntimeClientError(
+-    'invalid_argument',
+-    '--results-to must be chat, thread, none, channel:<channel> or linear:<issue>'
+-  )
++  throw new RuntimeClientError('invalid_argument', '--results-to must be chat or none')
+ }
+ 
+ // A run started only by Slack, GitHub or Linear events answers in that event's thread unless told
+@@ -275,7 +272,12 @@ export async function createBotAutomation(
+   // Checked here too, since an older host saves the rule and it never fires.
+   const refusal = botEventTriggerRefusal(bot, on ?? [])
+   if (refusal) {
+-    throw new RuntimeClientError('invalid_argument', refusal)
++    throw new RuntimeClientError(
++      'invalid_argument',
++      cloudEventRules(on ?? []).length
++        ? 'This event source is unavailable in this build. Run `agent-loft automations trigger-options` for supported events.'
++        : refusal
++    )
+   }
+   const item = await automationItemFlag(client, flags, bot.id)
+   const runsInDefault = !flags.has('runs-in') || (once && target.runsIn === 'chat' && !target.chat)
+diff --git a/src/cli/automations/automation-event-trigger-spec.test.ts b/src/cli/automations/automation-event-trigger-spec.test.ts
+index 2482041bc221404b27b562ff632179e0f3f41b8f..650bca1fb6cab2ff7c2e40b7e58ea259fd11979f 100644
+--- a/src/cli/automations/automation-event-trigger-spec.test.ts
++++ b/src/cli/automations/automation-event-trigger-spec.test.ts
+@@ -5,7 +5,11 @@ import {
+   offeredEvents,
+   parseAutomationEventTrigger
+ } from './automation-event-trigger-spec'
+-import { formatAutomationTriggerOptions } from './automation-trigger-options'
++import {
++  formatAutomationTriggerOptions,
++  offeredEventSources,
++  parseAutomationEventSource
++} from './automation-trigger-options'
+ 
+ const WORKFLOW_RUN = 'https://github.com/acme/widgets/actions/runs/9000000001'
+ 
+@@ -304,51 +308,44 @@ describe('--on trigger specs', () => {
+     }
+   })
+ 
+-  it("offers newer GitHub events and webhooks according to the bot's cloud capabilities", () => {
++  it('keeps legacy event codes readable', () => {
+     const bot = { name: 'Scout', github: {} }
+-    const older = formatAutomationTriggerOptions('github', bot)
+-    expect(older).not.toContain('github.ci_passed  when')
+-    expect(older).not.toContain('label=<name>')
+-    expect(older).toContain('github.ci_failed  when')
+-    expect(older).toContain("Scout's Orca Cloud doesn't send github.ci_passed")
+     expect(offeredEvents('github', bot)).not.toContain('ci_passed')
+     expect(offeredEvents('github', bot)).toContain('ci_failed')
+-    const newer = { ...bot, githubEvents2: true }
+-    expect(formatAutomationTriggerOptions('github', newer)).toContain('github.ci_passed  when')
+-    expect(formatAutomationTriggerOptions('github', newer)).toContain('label=<name>')
+-    expect(formatAutomationTriggerOptions('github', newer)).not.toContain("doesn't send")
+-    expect(offeredEvents('github', newer)).toContain('security_alert')
++    expect(offeredEvents('github', { ...bot, githubEvents2: true })).toContain('security_alert')
+     expect(offeredEvents('slack', bot)).toEqual(['mentioned', 'message', 'reaction'])
+-    expect(formatAutomationTriggerOptions(undefined, { name: 'Scout' })).not.toContain(
+-      'webhook.call'
+-    )
+-    expect(formatAutomationTriggerOptions(undefined, { name: 'Scout', webhooks: true })).toContain(
+-      'webhook.call'
+-    )
+   })
+ 
+-  it('says which host is not signed in to Orca Cloud, and on a headless server how it signs in', () => {
+-    const desktop = formatAutomationTriggerOptions(undefined, {
+-      name: 'Scout',
+-      cloudSignedOut: true,
+-      signInServer: null
+-    })
+-    expect(desktop).toContain(
+-      "This computer isn't signed in to Orca Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Orca Cloud"
+-    )
+-    expect(desktop).not.toContain('orca auth login')
+-    // An older host doesn't say whether it has a window: its terminal sign-in stays in view.
+-    const older = formatAutomationTriggerOptions(undefined, { name: 'Scout', cloudSignedOut: true })
+-    expect(older).toContain(
+-      "This computer isn't signed in to Orca Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Orca Cloud"
+-    )
+-    expect(older).toContain('On a server with no Orca window, `orca auth login` on it signs it in.')
+-    const server = formatAutomationTriggerOptions(undefined, {
++  it('advertises only local events even when an old host reports cloud capabilities', () => {
++    const bot = {
+       name: 'Scout',
++      google: true,
++      github: {},
++      webhooks: true,
+       cloudSignedOut: true,
+       signInServer: 'box1'
+-    })
+-    expect(server).toContain("This Orca server (box1) isn't signed in to Orca Cloud")
+-    expect(server).toContain('`orca auth login` in a terminal on box1')
++    }
++    expect(offeredEventSources(undefined, bot)).toEqual(['gmail', 'calendar'])
++    const guide = formatAutomationTriggerOptions(undefined, bot)
++    expect(guide).toContain('gmail.new_email')
++    expect(guide).toContain('calendar.starting_soon')
++    expect(guide).not.toMatch(/auth login|bot connectors|--offer|webhook|slack|github|linear/i)
++    expect(formatAutomationTriggerOptions('gmail', bot)).not.toContain('calendar.starting_soon')
++    for (const source of ['github', 'slack', 'linear', 'webhook'] as const) {
++      expect(offeredEventSources(source, bot)).toEqual([])
++      expect(formatAutomationTriggerOptions(source, bot)).toContain('unavailable')
++    }
++    expect(() => parseAutomationEventSource('constructor')).toThrow(
++      '--source must be gmail or calendar'
++    )
++  })
++
++  it('offers schedules and the Google opt-in when a bot has no local event sources', () => {
++    const bot = { name: 'Scout', webhooks: true }
++    expect(offeredEventSources(undefined, bot)).toEqual([])
++    const guide = formatAutomationTriggerOptions(undefined, bot)
++    expect(guide).toContain('agent-loft google bot')
++    expect(guide).toContain('--once --by')
++    expect(guide).not.toMatch(/auth login|bot connectors|--offer|webhook|slack|github|linear/i)
+   })
+ })
+diff --git a/src/cli/automations/automation-event-trigger-spec.ts b/src/cli/automations/automation-event-trigger-spec.ts
+index bc8b087bc41107701cee44854aaa9efceededcc5..eb3babce36317471668ed06aeb45272345c7b6c8 100644
+--- a/src/cli/automations/automation-event-trigger-spec.ts
++++ b/src/cli/automations/automation-event-trigger-spec.ts
+@@ -137,7 +137,7 @@ export function formatAutomationEventTrigger(trigger: AutomationEventTrigger): s
+ export function parseAutomationEventTrigger(spec: string): AutomationEventTrigger {
+   const [head, ...rest] = tokensOf(spec)
+   if (!head || head[3] === undefined) {
+-    throw invalid(`--on needs an event such as slack.mentioned, not "${spec}".`)
++    throw invalid(`--on needs an event such as gmail.new_email, not "${spec}".`)
+   }
+   if (head[3] === 'webhook.call') {
+     return parseWebhookTrigger(spec, entriesOf(spec, rest))
+diff --git a/src/cli/automations/automation-event-triggers-cli.ts b/src/cli/automations/automation-event-triggers-cli.ts
+index db27836b2c9a7f485ac6879dc493dc81f8f24830..caf354bd95ddc490d84ced654f3154a2322d59b0 100644
+--- a/src/cli/automations/automation-event-triggers-cli.ts
++++ b/src/cli/automations/automation-event-triggers-cli.ts
+@@ -20,15 +20,14 @@ import { RuntimeClientError } from '../runtime/connection/types'
+ import type { RuntimeClient } from '../runtime/client'
+ import { getScheduleFlag } from './automation-handler-flags'
+ import { callBots, findBot, type BotsListResult } from '../bots/bot'
+-import { botEventSources, wontFireNote } from '../../shared/bot-event-sources'
++import { cloudEventRules, wontFireNote } from '../../shared/bot-event-sources'
+ import type { AutomationListPayload } from './automation-format'
+ import type { AutomationOnce } from '../../shared/automation-once'
+-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
+ 
+ type Flags = Map<string, string | boolean>
+ 
+ export const AUTOMATION_EVENT_TRIGGER_HANDLERS: Record<string, CommandHandler> = {
+-  // The same on every host, so it answers without one unless --bot asks which connectors a bot has.
++  // The same on every host, so it answers without one unless --bot asks whether the bot has Google access.
+   'automations trigger-options': async ({ flags, client, json }) => {
+     const source = parseAutomationEventSource(getOptionalStringFlag(flags, 'source'))
+     const selector = getPresentStringFlag(flags, 'bot')
+@@ -40,7 +39,7 @@ export const AUTOMATION_EVENT_TRIGGER_HANDLERS: Record<string, CommandHandler> =
+     const guide = formatAutomationTriggerOptions(source, bot)
+     const result = {
+       events,
+-      ...(bot ? { connected: botEventSources(bot) } : {}),
++      ...(bot ? { connected: offeredEventSources(undefined, bot) } : {}),
+       guide
+     }
+     printResult({ id: 'local', ok: true, result, _meta: { runtimeId: 'local' } }, json, () => guide)
+@@ -54,7 +53,7 @@ export function getEventTriggersFlag(flags: Flags): AutomationEventTrigger[] | u
+   }
+   const specs = getRepeatedStringFlag(flags, 'on')
+   if (specs.length === 0) {
+-    throw new RuntimeClientError('invalid_argument', '--on needs an event, such as slack.mentioned')
++    throw new RuntimeClientError('invalid_argument', '--on needs an event, such as gmail.new_email')
+   }
+   if (specs.includes('none')) {
+     if (specs.length > 1) {
+@@ -95,10 +94,7 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
+   if (withRules.length === 0) {
+     return listed
+   }
+-  const { bots, webhooks, connectorStatus, signInServer } = await callBots<BotsListResult>(
+-    client,
+-    'bots.list'
+-  ).then(
++  const { bots } = await callBots<BotsListResult>(client, 'bots.list').then(
+     ({ result }) => result,
+     (): BotsListResult => ({ bots: [], threadReplies: false })
+   )
+@@ -107,15 +103,9 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
+     const bot = bots.find((entry) => entry.id === target?.botId)
+     const note =
+       bot &&
+-      wontFireNote(
+-        {
+-          ...bot,
+-          webhooks,
+-          cloudSignedOut: orcaCloudNeedsSignIn(connectorStatus),
+-          ...(signInServer !== undefined ? { signInServer } : {})
+-        },
+-        on ?? []
+-      )
++      (cloudEventRules(on ?? []).length
++        ? 'This automation includes events unavailable in this build. Run `agent-loft automations trigger-options` for supported events.'
++        : wontFireNote(bot, on ?? []))
+     return note ? [[id, note] as const] : []
+   })
+   return notes.length > 0
+diff --git a/src/cli/automations/automation-event-words.ts b/src/cli/automations/automation-event-words.ts
+index 37d6266e764dc7a3cb82ea7faf4ebec249fd64fb..ed38e3ae2646a4bfe00a9e57450c4ee2d37afb63 100644
+--- a/src/cli/automations/automation-event-words.ts
++++ b/src/cli/automations/automation-event-words.ts
+@@ -1,14 +1,9 @@
+-// What each source's events and filters are, in words, for trigger-options and a rule's description.
++// Keep descriptions for saved rules, including events unavailable on this host.
+ import type {
+   AUTOMATION_EVENT_KINDS,
+-  AutomationConnectorEventTrigger,
+   AutomationEventSource
+ } from '../../shared/automation-event-triggers'
+ 
+-import { workflowWaitRecipe } from '../../shared/automation-workflow-wait-recipe'
+-
+-type ConnectorEventSource = AutomationConnectorEventTrigger['source']
+-
+ type EventWords = {
+   [Source in AutomationEventSource]: Record<(typeof AUTOMATION_EVENT_KINDS)[Source][number], string>
+ }
+@@ -57,29 +52,3 @@ export const EVENT_WORDS: EventWords = {
+   gmail: { new_email: 'a new email arrives' },
+   calendar: { starting_soon: 'an event on your calendar starts soon' }
+ }
+-
+-// What a source never starts on, so the bot can say so when it confirms a trigger.
+-export const SOURCE_NOTES: Partial<Record<AutomationEventSource, string>> = {
+-  slack:
+-    "slack.message counts only top-level posts, unless subject= names a thread: then each reply in that thread counts too. A reaction's text is its emoji, as :eyes:. A message from Slack writes a channel as <#C0123ABCD|name>; in= takes that id or the #name. A message that @-mentions the bot, or a DM to it, asks the bot directly; that needs no automation.",
+-  github:
+-    "Only repos where the connected GitHub app is installed. Your own pushes, comments, reviews and labels start nothing (the bot works as you), except CI results, a pull request's merge, close or conflicts, deployments, security alerts and finished workflow runs, and a pull request you open when from= names me, your agents' workers' included. A comment that @-mentions the bot asks it directly instead, when a person posts it themselves; a comment posted through another GitHub App (an AI assistant's GitHub connector, say) asks nothing and starts nothing, even when it shows as yours. ci_passed, ci_finished and pr_conflicted follow one pull request, so they need subject=. ci_passed and ci_finished never fire on a repo with no CI checks. A conflict from a direct push to the base branch is noticed at the next merge or CI run on it.",
+-  linear:
+-    'Only workspaces where the Agent Loft Linear app is installed. Your own changes and comments start nothing (the bot can work as you); a comment that @-mentions Agent Loft asks the bot directly instead.'
+-}
+-
+-/** How a bot waits on a GitHub Actions run it started, where its Orca Cloud sends workflow_finished. */
+-export const WORKFLOW_WAIT_RECIPE = workflowWaitRecipe('orca')
+-
+-export const PLACE_WORDS: Record<ConnectorEventSource, string> = {
+-  slack: 'Slack channels: a #name, a pasted channel link, a channel id (C0123ABCD) or a ref',
+-  github: 'repos: owner/name, a link or a ref',
+-  linear:
+-    'Linear teams or whole workspaces: a team key (ENG), a team or workspace name, or a ref from `agent-loft bot connectors`'
+-}
+-
+-export const SUBJECT_WORDS: Record<ConnectorEventSource, string> = {
+-  slack: 'one thread: a pasted message link or a ref',
+-  github: 'one issue or pull request: owner/name#482, a link or a ref',
+-  linear: 'one issue: ENG-123, a link or a ref'
+-}
+diff --git a/src/cli/automations/automation-trigger-options.ts b/src/cli/automations/automation-trigger-options.ts
+index 08d314f572da0ed3bde3adb9638201bb314b5ad5..137ca4a339e59c7c7a2015b52f26639c09e45832 100644
+--- a/src/cli/automations/automation-trigger-options.ts
++++ b/src/cli/automations/automation-trigger-options.ts
+@@ -1,136 +1,56 @@
+-// `orca automations trigger-options`: each source's events and the filters an --on rule takes.
+-import { GITHUB2_EVENT_KINDS } from '../../shared/automation-github-triggers'
+ import {
+   AUTOMATION_EVENT_KINDS,
+   type AutomationEventSource
+ } from '../../shared/automation-event-triggers'
+ import {
+-  botEventSources,
+-  signedOutTriggerOptionsNote,
+-  type BotConnectors
+-} from '../../shared/bot-event-sources'
+-import { CONNECTOR_SOURCE_NAMES } from '../../shared/connectors/external-conversation-link'
++  GOOGLE_EVENT_SOURCES,
++  type GoogleEventSource
++} from '../../shared/automation-google-triggers'
++import type { BotConnectors } from '../../shared/bot-event-sources'
+ import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
+-import { RuntimeClientError } from '../runtime/connection/types'
+-import * as own from './automation-own-trigger-spec'
+-import { offeredEvents } from './automation-offered-events'
+-import { RUN_TRIGGER_OPTION } from './automation-workflow-run-spec'
+-import {
+-  EVENT_WORDS,
+-  PLACE_WORDS,
+-  SOURCE_NOTES,
+-  SUBJECT_WORDS,
+-  WORKFLOW_WAIT_RECIPE
+-} from './automation-event-words'
+-import { WEBHOOK_TRIGGER_OPTIONS } from '../webhooks/webhook-trigger-spec'
+ import { GOOGLE_TRIGGER_OPTIONS } from '../google/google-event-trigger-spec'
+-import { GOOGLE_EVENT_SOURCES } from '../../shared/automation-google-triggers'
+-
+-// Offered only for a bot whose host's Orca Cloud takes webhooks.
+-const ALL_SOURCES: readonly AutomationEventSource[] = [
+-  'slack',
+-  'github',
+-  'linear',
+-  ...GOOGLE_EVENT_SOURCES,
+-  'webhook'
+-]
+-
+-function isKnownSource(raw: string): raw is AutomationEventSource {
+-  return ALL_SOURCES.some((source) => source === raw)
+-}
++import { RuntimeClientError } from '../runtime/connection/types'
+ 
++// A saved host may still report connectors. Only these events are evaluated locally.
+ export function offeredEventSources(
+   only?: AutomationEventSource,
+   bot?: BotConnectors
+-): readonly AutomationEventSource[] {
+-  const offered = ALL_SOURCES.filter((source) => source !== 'webhook' || bot?.webhooks === true)
+-  return only ? offered.filter((source) => source === only) : offered
++): readonly GoogleEventSource[] {
++  if (bot && !bot.google) {
++    return []
++  }
++  return GOOGLE_EVENT_SOURCES.filter((source) => !only || source === only)
+ }
+ 
+-/** Each source's events and filters, for `orca automations trigger-options`; with a bot, only its connectors' in full. */
+ export function formatAutomationTriggerOptions(
+   only?: AutomationEventSource,
+   bot?: BotConnectors
+ ): string {
+-  const heard = bot ? botEventSources(bot) : undefined
+-  const sources = offeredEventSources(only, bot).map((source) => {
+-    if (source === 'webhook') {
+-      return WEBHOOK_TRIGGER_OPTIONS
+-    }
+-    if (source === 'gmail' || source === 'calendar') {
+-      return bot && !heard?.includes(source)
+-        ? `${source}: none of these start ${bot.name}: Google is off for it. Its owner can turn it on with \`agent-loft google bot ${quoteCliCommandArgument(bot.name)} --on\`.`
+-        : GOOGLE_TRIGGER_OPTIONS[source]
+-    }
+-    const words: Record<string, string> = EVENT_WORDS[source]
+-    if (bot && !heard?.includes(source)) {
+-      const name = CONNECTOR_SOURCE_NAMES[source]
+-      return `${source}: none of these start ${bot.name}, which has no ${name} connector (\`agent-loft bot connectors --offer ${source}\` shows its owner a Connect card): ${AUTOMATION_EVENT_KINDS[source].map((event) => `${source}.${event}`).join(', ')}`
+-    }
+-    // GitHub's newer events and label=, and finished workflow runs, only where this bot's Orca Cloud
+-    // sends them.
+-    const older = source === 'github' && bot !== undefined && bot.githubEvents2 !== true
+-    const workflows = source === 'github' && (bot === undefined || bot.githubWorkflows === true)
+-    return [
+-      `${source}:`,
+-      ...offeredEvents(source, bot).map((event) => `  ${source}.${event}  when ${words[event]}`),
+-      `  in=<places>  only in these ${PLACE_WORDS[source]}, comma-separated`,
+-      `  subject=<one>  only ${SUBJECT_WORDS[source]}`,
+-      '  contains="<text>"  only when the text contains this (any case)',
+-      source === 'slack'
+-        ? "  from=<people>  only these people, bots or apps: @name or their id, comma-separated; any person by default (another bot's or app's posts start a rule only when from= names it)"
+-        : '  from=<people>  only these people: @name or their id, comma-separated; anyone by default',
+-      '  except=<people>  never these people (a shared service account, say): @name or their id, comma-separated; with from=, those from= names but these',
+-      ...(source === 'github'
+-        ? [
+-            own.OWN_TRIGGER_OPTION,
+-            ...(older ? [] : ['  label=<name>  github.labeled only: only this label (any case)']),
+-            ...(workflows ? [RUN_TRIGGER_OPTION] : [])
+-          ]
+-        : []),
+-      ...(source === 'linear'
+-        ? [
+-            '  project=<projects>  only issues in these projects: a project name or id (or a ref), comma-separated'
+-          ]
+-        : []),
+-      ...(source === 'slack'
+-        ? ['  on=mine  slack.reaction only: only reactions on your own messages']
+-        : []),
+-      ...(SOURCE_NOTES[source] ? [`  ${SOURCE_NOTES[source]}`] : []),
+-      ...(workflows ? [`  ${WORKFLOW_WAIT_RECIPE}`] : []),
+-      ...(older
+-        ? [
+-            `  ${bot?.name ?? 'This bot'}'s the cloud service doesn't send ${GITHUB2_EVENT_KINDS.map((event) => `github.${event}`).join(', ')} or label= yet: to follow a pull request, wait on github.ci_failed, pr_merged, review, review_comment and comment until it updates.`
+-          ]
+-        : [])
+-    ].join('\n')
+-  })
+-  // A bot reads "you" as itself.
++  const sources = offeredEventSources(only, bot)
++  const schedule =
++    'Use --trigger for a schedule or --once --by <ISO time> with --bot for a one-time reminder.'
++  if (only && !offeredEventSources(only).length) {
++    return `This event source is unavailable in this build. ${schedule}`
++  }
++  if (bot && !sources.length) {
++    return `Google is off for ${bot.name}. Its owner can enable it with \`agent-loft google bot ${quoteCliCommandArgument(bot.name)} --on\`. ${schedule}`
++  }
+   return [
+-    '"You" below is the bot\'s owner.',
+-    ...(bot
+-      ? [
+-          "First run `agent-loft bot connectors`: it lists each workspace the bot is in (and each Linear workspace's teams) as refs for in=, and `agent-loft slack find <name>` finds one Slack channel by name. A workspace ref listens anywhere in that workspace; when the bot is in more than one, ask which."
+-        ]
+-      : []),
+-    ...(bot?.cloudSignedOut ? [signedOutTriggerOptionsNote(bot)] : []),
+-    ...sources,
+-    'Besides these, only a time starts one: `--trigger` for a schedule, or `--once --by <ISO time>` alone for a one-time reminder ("in 10 minutes"). For an event that isn\'t listed, tell your owner instead of polling for it on a schedule. This list grows as connectors and Agent Loft update: run this again before saying an event can\'t start one.',
+-    "A run gets your prompt, then the event: its source, kind and time; for Slack, the channel id and message ts (and thread ts in a thread); then, quoted, who did it, where, a link and the text. With --results-to thread (the default when only these events start it), the run answers in the event's thread: `agent-loft bot reply` posts there, and so does its final message. `agent-loft skills get orca-cli --reference automations` has each source's fields."
++    'Use --bot <name> with --on "<source>.<event> [filters]" in `agent-loft automations create`. Repeat --on to match any of several events. Use a separate automation for a schedule.',
++    ...sources.map((source) => GOOGLE_TRIGGER_OPTIONS[source]),
++    schedule
+   ].join('\n\n')
+ }
+ 
++function isKnownSource(raw: string): raw is AutomationEventSource {
++  return Object.hasOwn(AUTOMATION_EVENT_KINDS, raw)
++}
++
+ export function parseAutomationEventSource(
+   raw: string | undefined
+ ): AutomationEventSource | undefined {
+-  if (raw === undefined) {
+-    return undefined
+-  }
+-  if (!isKnownSource(raw)) {
+-    throw new RuntimeClientError(
+-      'invalid_argument',
+-      `--source must be one of ${ALL_SOURCES.join(', ')}`
+-    )
++  if (raw !== undefined && !isKnownSource(raw)) {
++    throw new RuntimeClientError('invalid_argument', '--source must be gmail or calendar')
+   }
+   return raw
+ }
+diff --git a/src/cli/automations/automation-watch-pr.test.ts b/src/cli/automations/automation-watch-pr.test.ts
+index 83ac5db7d97149fe01c59bb5243cfad9f2dc382d..2f84905897404be9d868c590039a26104a80b1a0 100644
+--- a/src/cli/automations/automation-watch-pr.test.ts
++++ b/src/cli/automations/automation-watch-pr.test.ts
+@@ -123,7 +123,7 @@ describe('automations watch-pr', () => {
+ 
+   it('refuses a bot without GitHub, and what is not one pull request or one deadline', async () => {
+     await expect(watchPr([PR, '--bot', 'ranger'], { github: null })).rejects.toThrow(
+-      /no GitHub connector/
++      /unavailable in this build.*automations trigger-options/
+     )
+     await expect(watchPr([PR])).rejects.toThrow(/^watch-pr needs --bot <name>$/)
+     const refused = (argv: string[]) => watchPr(['--bot', 'ranger', ...argv])
+diff --git a/src/cli/bots/bot-reply-format.test.ts b/src/cli/bots/bot-reply-format.test.ts
+index 1ac254099884d1252f4e65d7116048a3fd3c3025..7ab51d0f48628a04ee8c6ecfa956fca84cad7c0a 100644
+--- a/src/cli/bots/bot-reply-format.test.ts
++++ b/src/cli/bots/bot-reply-format.test.ts
+@@ -1,12 +1,18 @@
+ import { describe, expect, it } from 'vitest'
+-import { formatAttached, formatOffered } from './bot-reply-format'
++import { formatAttached, formatOffered, formatReply } from './bot-reply-format'
++
++it('confirms a local text reply without promising cloud delivery', () => {
++  expect(formatReply({ status: 'queued', local: true, place: 'this chat' })).toBe(
++    'Queued for this chat.'
++  )
++})
+ 
+ describe('formatAttached', () => {
+-  it('says it, not they, when Orca could not confirm one queued file', () => {
++  it('says it, not they, when Agent Loft could not confirm one queued file', () => {
+     expect(
+       formatAttached({ files: 1, posts: 1, place: '#general', queued: true, unconfirmed: true })
+     ).toBe(
+-      "The file went to Orca Cloud, which posts it to #general shortly. Orca couldn't confirm it posted; read the thread before sending it again."
++      "The file went to the cloud service, which posts it to #general shortly. Agent Loft couldn't confirm it posted; read the thread before sending it again."
+     )
+   })
+ 
+@@ -14,7 +20,7 @@ describe('formatAttached', () => {
+     expect(
+       formatAttached({ files: 2, posts: 1, place: '#general', queued: true, unconfirmed: true })
+     ).toBe(
+-      "2 files went to Orca Cloud, which posts them to #general shortly. Orca couldn't confirm they posted; read the thread before sending them again."
++      "2 files went to the cloud service, which posts them to #general shortly. Agent Loft couldn't confirm they posted; read the thread before sending them again."
+     )
+   })
+ })
+@@ -25,7 +31,7 @@ describe('formatOffered', () => {
+       'Posted to #general with 1 button.'
+     )
+     expect(formatOffered({ choices: 1, place: '#general', queued: true }).split('\n')[0]).toBe(
+-      'Sent with 1 button; Orca Cloud will post it to #general.'
++      'Sent with 1 button; the cloud service will post it to #general.'
+     )
+   })
+ 
+diff --git a/src/cli/bots/bot-reply.ts b/src/cli/bots/bot-reply.ts
+index acd1f3a612918bdbd8963af5a022f6008ce99ec9..778774b3b9cd3ac9f5780b5e2bf4e4489c0a52bf 100644
+--- a/src/cli/bots/bot-reply.ts
++++ b/src/cli/bots/bot-reply.ts
+@@ -47,7 +47,7 @@ const REPLY_UNAVAILABLE_CODES = new Set(['connector_not_connected', 'connectors_
+ // Each says what was true and what to do instead; a Home chat or automation run is the common case.
+ const REPLY_REFUSALS: Readonly<Record<string, string>> = {
+   not_a_cloud_conversation:
+-    "Nothing was posted: this chat isn't attached to a Slack, GitHub, Linear, Discord, Telegram, Feishu / Lark or iMessage conversation on this host. A reply works only in a conversation someone started by messaging the bot there, or an event's run that answers in its thread. Your Home chat has none, and an automation run has one only when its results go to the event's thread (--results-to thread); put it in your final message, which goes wherever this chat's results go.",
++    'Nothing was posted. This chat has no linked conversation on this host. Put the reply in your final message.',
+   bot_chat_reply:
+     'Nothing was posted: this is your Chat, which has no one conversation to post into. Your final message is posted when you finish.',
+   not_this_bots_conversation:
+@@ -69,7 +69,7 @@ function replyCaller(): ReplyCaller {
+   }
+   throw new RuntimeClientError(
+     'invalid_argument',
+-    'Run this from an agent a Slack, GitHub or Linear message woke; this is not an Agent Loft agent pane or chat.'
++    'Run this from an Agent Loft bot chat linked to a conversation on this host.'
+   )
+ }
+ 
+@@ -194,7 +194,7 @@ function refuseFlags(flags: HandlerContext['flags']): void {
+         ? 'Line notes need --text, the review they go with.'
+         : null
+     : !has('text') && !has('react') && !has('file') && !flags.has('card-file')
+-      ? 'Give --text, --file, --card-file or --react.'
++      ? 'Give --text or --text-file.'
+       : null
+   if (refusal) {
+     throw new RuntimeClientError('invalid_argument', refusal)
+diff --git a/src/cli/discovery/command-scoped-flag-help.ts b/src/cli/discovery/command-scoped-flag-help.ts
+index afe9027b102315ad218b19ade6c4f1107ebca491..8036d8c6e27a964107208c4ad6876bedc0640eb7 100644
+--- a/src/cli/discovery/command-scoped-flag-help.ts
++++ b/src/cli/discovery/command-scoped-flag-help.ts
+@@ -15,6 +15,18 @@ const AGENT_ID_FLAG_HELP =
+ const SKILLS_FORCE_FLAG_HELP =
+   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
+ 
++const BOT_AUTOMATION_FLAGS = {
++  'runs-in': '--runs-in new|chat|chat:<id>  Choose a new conversation or an existing bot chat',
++  'results-to': '--results-to chat|none  Send the result to chat or keep it in the run',
++  by: '--by <ISO time>        Set a deadline for a one-time run'
++}
++
++const AUTOMATION_FLAGS = {
++  ...BOT_AUTOMATION_FLAGS,
++  once: '--once                 Run once on a matching event or at the deadline',
++  setup: '--setup run|skip       Set the setup policy for new worktrees'
++}
++
+ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
+   'bot item add': {
+     title: BOT_ITEM_TITLE_HELP,
+@@ -164,7 +176,31 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
+   'terminal wait': {
+     for: '--for exit|tui-idle    Wait condition to satisfy'
+   },
++  'bot reply': {
++    'text-file': '--text-file <path|->   Read the reply from a file or stdin'
++  },
++  'bot composio events': {
++    trigger: '--trigger <TRIGGER_SLUG>  Composio trigger identifier'
++  },
++  'automations create': {
++    ...AUTOMATION_FLAGS,
++    agent: '--agent <id>           Override the agent for a new bot conversation',
++    bot: '--bot <name>           Run this automation as a bot',
++    on: '--on <event>           Start on a matching bot event (repeatable)'
++  },
++  'automations edit': {
++    ...AUTOMATION_FLAGS,
++    agent: '--agent <id|bot>       Set the agent or restore the bot default',
++    on: '--on <event|none>      Replace or clear bot events (repeatable)'
++  },
++  'automations trigger-options': {
++    bot: '--bot <name>           Show events enabled for this bot',
++    source: '--source gmail|calendar  Limit the list to one event source'
++  },
+   'automations watch-pr': {
++    ...BOT_AUTOMATION_FLAGS,
++    pr: '--pr <owner/repo#n>    Pull request to watch',
++    agent: '--agent <id>           Override the agent for a new bot conversation',
+     for: '--for <length>         Deadline this long from now, like 45m, 2h or 1h30m, up to a year (default 2h; not with --by)'
+   },
+   'orchestration check': {
+diff --git a/src/cli/discovery/help.test.ts b/src/cli/discovery/help.test.ts
+index 772dd132c298cb1dee08c492b38d1c1d3852faab..e43483bd45172ae4f86b87ed15cee554595e5a22 100644
+--- a/src/cli/discovery/help.test.ts
++++ b/src/cli/discovery/help.test.ts
+@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
+ 
+ import { findCommandSpec, isCommandGroup } from '../arguments/args'
+ import { COMMAND_SPECS } from '../specs'
++import { buildAgentContext } from './agent-context'
++import { ROOT_HELP_TEXT_PRIMARY } from './root-help-text-primary'
+ import { formatCommandHelp, formatGroupHelp } from './help'
+ 
+ describe('formatGroupHelp', () => {
+@@ -63,3 +65,28 @@ describe('formatCommandHelp', () => {
+     expect(bareForce).toEqual([])
+   })
+ })
++
++it('describes available Agent Loft commands consistently in root help and agent context', () => {
++  const { commands } = buildAgentContext(COMMAND_SPECS)
++  const names = commands.map((spec) => spec.command)
++  for (const key of [
++    'bot reply',
++    'automations trigger-options',
++    'plugin install',
++    'skills install'
++  ]) {
++    expect(ROOT_HELP_TEXT_PRIMARY).toContain(key)
++    expect(names).toContain(key)
++  }
++  expect(names).toContain('bot composio setup')
++  expect(names).not.toContain('bot composio events')
++  expect(names).not.toContain('automations watch-pr')
++  const reply = commands.find((spec) => spec.command === 'bot reply')
++  expect(reply?.flags).toEqual(expect.arrayContaining(['text', 'text-file']))
++  expect(reply?.flags).not.toContain('card-file')
++  for (const text of [ROOT_HELP_TEXT_PRIMARY, JSON.stringify(commands)]) {
++    expect(text).not.toMatch(
++      /skills share|artifacts share|plugin (catalog|update)|bot connectors|slack (post|find)|webhooks list|(?:agent-loft|orca) auth login/
++    )
++  }
++})
+diff --git a/src/cli/discovery/root-help-text-primary.ts b/src/cli/discovery/root-help-text-primary.ts
+index 1964ccb774f48d048abeedb095c509f167359b81..66ca51e0cec1a826a39403d0b9474903f444eb16 100644
+--- a/src/cli/discovery/root-help-text-primary.ts
++++ b/src/cli/discovery/root-help-text-primary.ts
+@@ -31,15 +31,11 @@ export const ROOT_HELP_TEXT_PRIMARY = [
+   '',
+   'Skills:',
+   '  skills installed          List installed skill selectors',
+-  '  skills share              Publish selected skills behind one unlisted link',
+   '  skills list               List version-matched skill guides bundled with this Agent Loft CLI',
+   '  skills get                Print a version-matched skill guide as Markdown',
+-  '  skills install            Install bundled Agent Loft skills globally via the community skills CLI',
++  '  skills install            Install bundled Agent Loft skills on this machine',
+   '  skills update             Update Agent Loft skills to the version this Agent Loft build ships',
+   '',
+-  'Artifacts:',
+-  '  artifacts                 Publish, list, update, and manage shared Agent Loft artifacts',
+-  '',
+   'Hosts:',
+   '  host list                 List targetable machines and how to name each one',
+   '  host rm                   Remove a saved SSH target',
+@@ -63,10 +59,8 @@ export const ROOT_HELP_TEXT_PRIMARY = [
+   '  plugin check              Validate, then render each panel on this machine, unsandboxed',
+   '  plugin list               List plugins on the Agent Loft host',
+   "  plugin logs               Print a plugin's recent log lines",
+-  '  plugin install            Install from a catalog, Git repo or folder (code needs --approve)',
+-  '  plugin update             Update one plugin or --all (new access needs --approve)',
++  '  plugin install            Install from a local folder (code needs --approve)',
+   '  plugin uninstall          Remove an installed plugin',
+-  '  plugin catalog            List, add (needs --approve) or remove plugin catalogs',
+   '  plugin enable             Enable a plugin (code needs --approve)',
+   '  plugin disable            Disable a plugin',
+   '  plugin system on|off      Turn plugins on or off for the Agent Loft host',
+@@ -89,18 +83,18 @@ export const ROOT_HELP_TEXT_PRIMARY = [
+   'Automations:',
+   '  automations list          List scheduled Agent Loft automations',
+   '  automations show          Show one Agent Loft automation',
+-  '  automations create        Create a scheduled Agent Loft automation',
++  '  automations create        Create a scheduled or event-driven automation',
+   '  automations edit          Edit an Agent Loft automation',
++  '  automations trigger-options  List available bot events and filters',
+   '  automations remove        Remove an Agent Loft automation and its run history',
+   '  automations run           Run an Agent Loft automation now',
+   '  automations runs          List automation run history',
+   '  automations cancel-run    Cancel an automation run Agent Loft still shows as running',
+   '',
+   'Bots:',
+-  '  bot reply                 Answer, as the bot, where this run was woken',
+-  '  bot connectors            Show which tool each service uses and whether it is signed in',
+-  '  slack find|check          Find a Slack channel by name or link; check the bot is in it',
+-  '  slack read|post|react     Read, post or react in Slack as this bot',
++  '  bot list                  List bots on this host',
++  '  bot chats                 List conversations for a bot',
++  '  bot reply                 Reply with text in the conversation that woke this bot',
+   '  google status|connect     Connect Google on this computer; see which services work',
+   '  gmail search|read         Find and read mail as the connected Google account',
+   '  gmail draft|send          Draft mail (new, reply, forward); send a draft',
+diff --git a/src/cli/specs/automations.ts b/src/cli/specs/automations.ts
+index 69f97455d965f76fc6e2f109bbdc0c65c08bd34b..54bbb10b655db47b1ac8abc79763a1aa144b98d8 100644
+--- a/src/cli/specs/automations.ts
++++ b/src/cli/specs/automations.ts
+@@ -2,9 +2,6 @@ import type { CommandSpec } from '../discovery/command-spec'
+ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+ import { TRIGGER_REPEATS_NOTE } from './automation-trigger-hints'
+ 
+-const THREAD_RESULTS_NOTE =
+-  '--results-to thread requires --runs-in new. Only Slack, GitHub or Linear events can start these automations. They cannot have a schedule.'
+-
+ const AUTOMATION_TARGET_FLAGS = [
+   'repo',
+   'workspace',
+@@ -39,9 +36,9 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
+   },
+   {
+     path: ['automations', 'create'],
+-    summary: 'Create a scheduled Agent Loft automation',
++    summary: 'Create a scheduled or event-driven Agent Loft automation',
+     usage:
+-      'orca automations create --name <name> (--trigger <preset|cron|rrule> | --on "<source>.<event> ..."... | --once --by <time> with --bot) --prompt <text> (--provider <agent> [--setup run|skip] [--repo <selector>|--workspace <selector>|--project <id-or-name> [--host <host>]|--project-host-setup <id>] | --bot <name> [--agent <agent> [--model <id>] [--effort <level>]] [--runs-in new|chat|chat:<id>] [--results-to chat|thread|none|channel:<channel>] [--once [--by <time>]] [--item <n>]) [--precheck <command>] [--json]',
++      'orca automations create --name <name> (--trigger <preset|cron|rrule> | --on "<source>.<event> ..."... | --once --by <time> with --bot) --prompt <text> (--provider <agent> [--setup run|skip] [--repo <selector>|--workspace <selector>|--project <id-or-name> [--host <host>]|--project-host-setup <id>] | --bot <name> [--agent <agent> [--model <id>] [--effort <level>]] [--runs-in new|chat|chat:<id>] [--results-to chat|none] [--once [--by <time>]] [--item <n>]) [--precheck <command>] [--json]',
+     allowedFlags: [
+       ...GLOBAL_FLAGS,
+       'item',
+@@ -77,12 +74,11 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
+       'Use --precheck-timeout <seconds> to set the time limit (default 60 seconds). Skips appear in Agent Loft run history and orca automations runs --id <automation-id> as skipped_precheck.',
+       'Run now in Agent Loft and orca automations run intentionally bypass the precheck so you can test or override the scheduled condition.',
+       'Use --reuse-session only with existing-workspace automations to submit later runs to the previous live automation session when it is still available. Use --fresh-session to disable reuse.',
+-      "Use --bot <name> to run as a bot, in its folder with its agent; --provider and the project flags do not apply. --runs-in new (default) starts a new conversation each run, except that one made from a chat other than its Home Chat runs in that chat, so its results reach whoever asked there, and one made from a group room runs in that room as its owner's post (only the human owner, or that room seat's own bot from the room or its owner's chats, can create or edit one that runs in a group room); chat continues the bot's Chat; chat:<id> (from `orca bot chats`) continues that chat, and a run fails if it was closed. --results-to says where the result goes: chat (the default), thread, none, channel:<channel> (a #name, link or id), or linear:<issue> (a bot on Linear; ENG-123 or a link); keep the default unless asked for another place. thread answers in the Slack thread, pull request or issue the event happened on, where the run can also post updates with `orca bot reply`; it is the default for eligible event-only automations that start a new conversation, except for --once. create and show print where the result goes as `results to:`.",
+-      THREAD_RESULTS_NOTE,
+-      'Use --on "<source>.<event> [in=<place>,<place>] [subject=<one>] [contains="<text>"] [from=<people>] [except=<people>]" (repeatable, bots only) to start a run each time the event happens, whoever does it (from= narrows it to some people, by @name or id, and except= leaves some out; project= keeps a Linear rule to issues in those projects; on=mine keeps a slack.reaction to reactions on your own messages); it takes the place of --trigger, and both together are refused (make two automations for a schedule and events). `orca automations trigger-options` lists the events, and `orca bot connectors` the bot\'s workspaces and teams as refs for in=.',
+-      "Use --agent <agent> [--model <id>] [--effort <level>] (bots only, with --runs-in new) to run a bot's automation on another agent or model than the bot's own; it keeps the bot's folder, memory, connectors and results. Use it instead of a project automation when a bot's job needs another model. Without --agent, --model and --effort apply to the bot's current agent.",
++      "Use --bot <name> to run as a bot, in its folder with its agent; --provider and the project flags do not apply. --runs-in new (default) starts a new conversation each run, except that one made from a chat other than its Home Chat runs in that chat, so its results reach whoever asked there, and one made from a group room runs in that room as its owner's post (only the human owner, or that room seat's own bot from the room or its owner's chats, can create or edit one that runs in a group room); chat continues the bot's Chat; chat:<id> (from `orca bot chats`) continues that chat, and a run fails if it was closed. Use --results-to chat (default) or --results-to none to keep the result in the run’s conversation. For the default destination, leave out --runs-in and --results-to. Both create and show print where the result goes as `results to:`.",
++      'Use --on with --bot for events checked on this host. Repeat --on to match any of several events. Keep schedules and events in separate automations. Run `orca automations trigger-options --bot <name>` for available events and filters.',
++      "Use --agent <agent> [--model <id>] [--effort <level>] (bots only, with --runs-in new) to run a bot's automation on another agent or model than the bot's own; it keeps the bot's folder, memory and results. Use it instead of a project automation when a bot's job needs another model. Without --agent, --model and --effort apply to the bot's current agent.",
+       'Use --item <n> (bots only) to link the automation to your item n, so the item shows what will wake you for it.',
+-      "Use --once (bots only) for a wait: it runs a single time, on the first matching --on event, and is then deleted. Add --by <ISO time> to also run it at that time if no event came first; the run's prompt then says the deadline came. Without --by it wakes on the event, or once after 7 days if nothing came. With --runs-in chat or no run target, a wait runs in the chat that made it (or the bot's Chat if made elsewhere, or if that chat is closed when it fires) and reports there; one made while replying in a thread answers in that thread, so leave out --runs-in and --results-to for it (and --agent, --model and --effort: it runs on that chat's agent): with --runs-in new or chat:<id> it won't answer in that thread. --results-to channel:<channel> or linear:<issue> adds a copy of the result there (in a channel, a new top-level post); none adds none and doesn't stop that thread answer; thread (with --runs-in new) answers in the event's thread, running in the chat that owns it when one is open. With --by and no --on it is a one-time reminder.",
++      'Use --once with --bot to run on the first matching event and then remove the automation. By default this runs in the chat that created it, falling back to the bot’s Home Chat. Add --by <ISO time> to set a deadline (default 7 days). Use --once --by without --on for a one-time reminder.',
+       'Use --extra-agent-args="--model opus --effort high" to add arguments after the host\'s default agent Arguments on each fresh run. Only model, effort, and a few safe options are accepted (Antigravity, Claude, Codex, CodeBuddy, Copilot, Cursor, Grok, OMP, Pi); extras cannot be combined with --reuse-session. On edit, --extra-agent-args= clears them.'
+     ],
+     examples: [
+@@ -90,18 +86,19 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
+       'orca automations create --name "Weekday triage" --trigger "0 9 * * 1-5" --prompt "Triage issues" --provider claude --repo my-repo',
+       'orca automations create --name "PR review" --trigger hourly --precheck "gh pr list --json number -q .[0].number" --prompt "Review requested PRs" --provider codex',
+       'orca automations create --name "Docs pass" --trigger daily --prompt "Tidy the docs" --provider claude --extra-agent-args="--model opus --effort high --add-dir docs"',
+-      'orca automations create --name "Nora\'s reply in #team" --bot ranger --once --by <deadline, as YYYY-MM-DDTHH:MM:SS±HH:MM> --prompt "Tell me what Nora said; if the deadline came first, remind me he hasn\'t replied" --on "slack.message subject=<thread link> from=@nora"',
++      'orca automations create --name "Inbox" --bot ranger --on "gmail.new_email label=INBOX" --prompt "Summarize the new email" --results-to chat',
+       'orca automations create --name "Stretch break" --bot ranger --once --by <now plus 10 minutes, as YYYY-MM-DDTHH:MM:SS±HH:MM> --prompt "Remind me to stretch"',
+-      'orca automations create --name "Stall investigator" --bot ranger --trigger "*/30 * * * *" --agent codex --model gpt-6.1-terra --effort high --results-to channel:C0123ABCD --prompt "Investigate stalls"',
+-      'orca automations create --name "Deploy pings" --bot ranger --prompt "Answer the deploy question" --on "slack.mentioned in=C0123ABCD contains=deploy"'
++      'orca automations create --name "Stall investigator" --bot ranger --trigger "*/30 * * * *" --agent codex --model gpt-6.1-terra --effort high --results-to chat --prompt "Investigate stalls"',
++      'orca automations create --name "Meeting reminder" --bot ranger --on "calendar.starting_soon before=15" --prompt "Remind me about this meeting"'
+     ],
+     repeatableFlags: ['on']
+   },
+   {
+     path: ['automations', 'watch-pr'],
+-    summary: 'Wait on a pull request until its next step is due',
++    hidden: true,
++    summary: 'Pull request event waits are unavailable in this build',
+     usage:
+-      'orca automations watch-pr <owner/repo#n> --bot <name> [--by <time> | --for <length>] [--prompt <text>] [--name <name>] [--agent <agent> [--model <id>] [--effort <level>]] [--runs-in new|chat|chat:<id>] [--results-to chat|thread|none|channel:<channel>] [--json]',
++      'orca automations watch-pr <owner/repo#n> --bot <name> [--by <time> | --for <length>] [--prompt <text>] [--name <name>] [--agent <agent> [--model <id>] [--effort <level>]] [--runs-in new|chat|chat:<id>] [--results-to chat|none] [--json]',
+     allowedFlags: [
+       ...GLOBAL_FLAGS,
+       'pr',
+@@ -117,22 +114,13 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
+       'results-to'
+     ],
+     positionalArgs: ['pr'],
+-    notes: [
+-      "One --once wait (see `orca automations create --help`) on github.ci_finished (ci_passed and ci_failed where the bot's cloud service doesn't send it yet), pr_conflicted, pr_merged, pr_closed, review, review_comment and comment for that pull request. It runs once, on the first of them, and is then deleted; to keep watching, run watch-pr again.",
+-      'It also runs at its deadline if nothing came first: 2 hours after it is made, unless --by <ISO time> or --for <length> (45m, 2h, 1h30m, up to a year) says otherwise. That run is told the deadline came, and to read the pull request fresh before acting.',
+-      "With --runs-in chat or no run target, the wait stays in the bot chat that made it and falls back to the bot's Home Chat if needed.",
+-      'The name defaults to "PR <owner/repo#n>". Without --prompt, the run reads the pull request and says what it needs next.'
+-    ],
+-    examples: [
+-      'orca automations watch-pr acme/sample#482 --bot ranger --prompt "Fix what fails, then say when it is ready to merge"',
+-      'orca automations watch-pr https://github.com/acme/sample/pull/482 --bot ranger --for 45m'
+-    ]
++    notes: ['Use `gh pr view` or `gh pr checks` to inspect a pull request directly.']
+   },
+   {
+     path: ['automations', 'edit'],
+     summary: 'Edit an Agent Loft automation',
+     usage:
+-      'orca automations edit <id> [--name <name>] [--trigger <preset|cron|rrule|none>] [--on "<source>.<event> ..."|none]... [--setup run|skip] [--agent <agent>|bot] [--model <id>] [--effort <level>] [--runs-in new|chat|chat:<id>] [--results-to chat|thread|none|channel:<channel>|linear:<issue>] [--once [--by <time>]] [--json]',
++      'orca automations edit <id> [--name <name>] [--trigger <preset|cron|rrule|none>] [--on "<source>.<event> ..."|none]... [--setup run|skip] [--agent <agent>|bot] [--model <id>] [--effort <level>] [--runs-in new|chat|chat:<id>] [--results-to chat|none] [--once [--by <time>]] [--json]',
+     allowedFlags: [
+       ...GLOBAL_FLAGS,
+       'id',
+@@ -159,8 +147,6 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
+     notes: [
+       "--on replaces the bot automation's events; --on none removes them. --trigger none removes the schedule, leaving its events.",
+       '--runs-in and --results-to change where a bot automation runs and where its results go, as on create; the automation keeps its id and run history.',
+-      THREAD_RESULTS_NOTE,
+-      'To run a thread-reply automation in an existing chat, also change --results-to in the same edit.',
+       "--agent, --model and --effort change a bot automation's own agent: --model or --effort alone keeps its agent and other choices; another --agent starts that agent on its defaults; --agent bot goes back to the bot's agent.",
+       'Use --setup run|skip only for new-per-run automations. Omit it to preserve the saved setup choice.',
+       'Omit --precheck to keep the saved precheck and its timeout; pass --precheck-timeout alone to retime the saved command, or --precheck "" to remove the precheck.',
+@@ -170,8 +156,8 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
+       'orca automations edit 2f9e... --disabled',
+       'orca automations edit --id 2f9e... --trigger "30 * * * *" --json',
+       'orca automations edit 2f9e... --extra-agent-args=',
+-      'orca automations edit 2f9e... --on "slack.mentioned in=C0123ABCD" --on "slack.reaction in=C0123ABCD contains=:rocket:"',
+-      'orca automations edit 2f9e... --runs-in chat --results-to channel:C0123ABCD',
++      'orca automations edit 2f9e... --on "gmail.new_email label=INBOX" --on "calendar.starting_soon before=15"',
++      'orca automations edit 2f9e... --runs-in chat --results-to none',
+       'orca automations edit 2f9e... --runs-in chat:9b12... --results-to chat',
+       'orca automations edit 2f9e... --agent bot'
+     ]
+@@ -179,13 +165,14 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
+   {
+     path: ['automations', 'trigger-options'],
+     summary: 'List the events a bot automation can start on',
+-    usage:
+-      'orca automations trigger-options [--bot <name>] [--source slack|github|linear] [--json]',
++    usage: 'orca automations trigger-options [--bot <name>] [--source gmail|calendar] [--json]',
+     allowedFlags: [...GLOBAL_FLAGS, 'source', 'bot'],
+-    notes: ["Use --bot to see which sources that bot's connectors let it start on."],
++    notes: [
++      'Use --bot to limit events to those enabled for that bot. Use --trigger on create for a schedule.'
++    ],
+     examples: [
+       'orca automations trigger-options --bot Ranger',
+-      'orca automations trigger-options --source github'
++      'orca automations trigger-options --source gmail'
+     ]
+   },
+   {
+diff --git a/src/cli/specs/bot-composio.ts b/src/cli/specs/bot-composio.ts
+index 0335c3aa578801b5c4cd66c958120cfff081fed6..1a51bf375967e642eb161546aa9b0ce447dbd276 100644
+--- a/src/cli/specs/bot-composio.ts
++++ b/src/cli/specs/bot-composio.ts
+@@ -15,14 +15,11 @@ export const BOT_COMPOSIO_COMMAND_SPECS: CommandSpec[] = [
+   },
+   {
+     path: ['bot', 'composio', 'events'],
+-    summary:
+-      "Put the card in this bot's chat that sends a Composio trigger's events to one of its webhooks",
++    hidden: true,
++    summary: 'Composio event delivery is unavailable in this build',
+     usage:
+       'orca bot composio events --hook <hook id> --trigger <TRIGGER_SLUG> [--config <json>] [--json]',
+     allowedFlags: [...GLOBAL_FLAGS, 'hook', 'trigger', 'config'],
+-    notes: [
+-      "Make the webhook's automation first; `orca webhooks list --bot <name>` gives its hook id.",
+-      "One click on the card points the Composio project's events at the hook, saves Composio's signing secret on it and turns the trigger on. Your owner's answer reaches you as \"Card composio-setup/events answered: …\"."
+-    ]
++    notes: ['Use `orca bot composio setup` to configure direct access to an app.']
+   }
+ ]
+diff --git a/src/cli/specs/bot.ts b/src/cli/specs/bot.ts
+index 843ccb59ee66069151790419822624197202afbc..351c4cfb41aab3a685d61e3687ff1889dcf030e9 100644
+--- a/src/cli/specs/bot.ts
++++ b/src/cli/specs/bot.ts
+@@ -1,11 +1,5 @@
+-import {
+-  CONNECTOR_REPLY_CHOICE_MAX_CHARS,
+-  CONNECTOR_REPLY_MAX_CHOICES,
+-  CONNECTOR_REPLY_MAX_FILES
+-} from '../../shared/connector-action-contract'
+ import type { CommandSpec } from '../discovery/command-spec'
+ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+-import { SLACK_MARKDOWN, SLACK_MENTION, TEXT_FILE } from './slack'
+ 
+ const BOT_NOTES = ['A bot lives on the computer that runs the command, in ~/.orca/bots/<name>.']
+ 
+@@ -130,32 +124,12 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
+   },
+   {
+     path: ['bot', 'reply'],
+-    summary: 'Answer, as this bot, in the issue, pull request or thread that woke this run',
+-    usage:
+-      'orca bot reply [--text <text> | --text-file <path|->] [--note <path:line:text>]... [--file <path>]... [--choice <label>]... [--react <emoji>] [--json]\n       orca bot reply --card-file <path|-> [--json]\n       orca bot reply --leave-thread [--json]',
+-    allowedFlags: [
+-      ...GLOBAL_FLAGS,
+-      'text',
+-      'text-file',
+-      'note',
+-      'file',
+-      'choice',
+-      'card-file',
+-      'react',
+-      'leave-thread'
+-    ],
+-    booleanFlags: ['leave-thread'],
+-    repeatableFlags: ['note', 'file', 'choice'],
++    summary: 'Reply with text in the conversation that woke this bot',
++    usage: 'orca bot reply (--text <text> | --text-file <path|->) [--json]',
++    allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file'],
+     notes: [
+-      'For a progress note, a question or line notes before your final message, which Agent Loft posts there for you. Anywhere else, use `gh`, `orca linear` or `orca slack`.',
+-      'On a pull request, each --note posts as an inline review note (up to 30) with --text as the review, and your final message is then not posted; elsewhere notes follow the text as path:line lines.',
+-      `--file attaches a file (up to ${CONNECTOR_REPLY_MAX_FILES} files, each up to what Slack takes) in the Slack thread that woke you. Repeat it to send several, and put their words in the same call's --text: they post together as one message. GitHub and Linear take no files: link to it instead.`,
+-      `--choice puts a button under your --text in the Slack thread that woke you (up to ${CONNECTOR_REPLY_MAX_CHOICES}, each up to ${CONNECTOR_REPLY_CHOICE_MAX_CHARS} characters). Repeat it for each option. When someone who can ask you presses one, it comes back to you as their next message in the thread, with the label as its text; the first press is the answer and the buttons close. GitHub and Linear take no buttons.`,
+-      '--card-file <path|-> posts a JSON card (fields, table, charts, image, links) alone in the Slack thread that woke you; - reads stdin. GitHub and Linear take no cards: reply with --text.',
+-      'In a Slack thread, Agent Loft manages the reactions on the message that woke you, so never add 👀 or ✅ yourself. Use `--react` only when a reaction such as 👍 is your whole response, and then make your final message only NO_REPLY.',
+-      '--leave-thread stops Agent Loft waking you in the Slack thread that woke you, until someone @mentions you there. Only you and only that thread; Agent Loft posts the confirmation. Use it alone, when the person asking wants you to leave.',
+-      TEXT_FILE,
+-      `In Slack: ${SLACK_MENTION} ${SLACK_MARKDOWN}`
++      'Run from a bot chat linked to a Telegram, Feishu / Lark or iMessage conversation on this host. Use --text-file - to read from stdin.',
++      'For GitHub or Linear, use `gh` or `orca linear` directly.'
+     ]
+   },
+   {

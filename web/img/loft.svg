@@ -1,5 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
-<path fill="#a697ff" d="M13 2h6v3h4v3h4v3h3v5h-3v12H5V16H2v-5h3V8h4V5h4z"/>
-<path fill="#7261df" d="M5 15h22v13H5zM2 12h28v4H2z"/><path fill="#352f62" d="M8 13h16v3h2v9H6v-9h2z"/>
-<path fill="#f8eab5" d="M10 17h4v5h-4zm8 0h4v5h-4z"/><path fill="#e3dfff" d="M13 2h6v3h-6zM9 5h4v3H9zM5 8h4v3H5zM2 11h3v3H2zM5 25h22v3H5z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="loft-bg" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1D1A" />
+      <stop offset="100%" stop-color="#121210" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#loft-bg)" stroke="#2E2B27" stroke-width="1.5" />
+  <!-- Interior king-post loft stud -->
+  <rect x="30.75" y="22.8" width="2.5" height="15.0" fill="#736E66" opacity="0.92" />
+  <!-- Horizontal amber-copper loft crossbar -->
+  <polygon points="20.4,37.2 43.6,37.2 45.6,41.6 18.4,41.6" fill="#D97736" />
+  <!-- Architectural A-frame roof chevron (miter apex, level footings) -->
+  <polygon points="32,12.5 32,25.2 19.6,50.5 13.5,50.5" fill="#F2EFE9" />
+  <polygon points="32,12.5 50.5,50.5 44.4,50.5 32,25.2" fill="#F2EFE9" />
+  <!-- Clean copper crossbar inner join -->
+  <polygon points="23.6,37.2 40.4,37.2 42.4,41.6 21.6,41.6" fill="#D97736" />
 </svg>
