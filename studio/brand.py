@@ -485,6 +485,46 @@ LOCALIZED_TEMPLATES = {
         "zh": "GitHub App · 云端功能已禁用",
         "zh-Hant": "GitHub App · 雲端功能已停用",
     },
+    # --- Disabled mobile pairing & cloud relay ---
+    "paired_relay_body": {
+        "en": "{{deviceName}} connected via cloud relay.",
+        "de": "{{deviceName}} hat sich über das Cloud-Relay verbunden.",
+        "es": "{{deviceName}} se conectó a través de la retransmisión en la nube.",
+        "fr": "{{deviceName}} s’est connecté via le relais cloud.",
+        "ja": "{{deviceName}} がクラウド リレー経由で接続しました。",
+        "ko": "{{deviceName}}이(가) 클라우드 릴레이를 통해 연결되었습니다.",
+        "pt": "{{deviceName}} conectou-se via relay em nuvem.",
+        "ru": "Устройство {{deviceName}} подключилось через облачный ретранслятор.",
+        "tr": "{{deviceName}}, bulut rölesi üzerinden bağlandı.",
+        "zh": "{{deviceName}} 已通过云端中继连接。",
+        "zh-Hant": "{{deviceName}} 已透過雲端中繼連線。",
+    },
+    "mobile_pairing_disabled_label": {
+        "en": "Mobile pairing (disabled)",
+        "de": "Mobilkopplung (deaktiviert)",
+        "es": "Vinculación móvil (desactivada)",
+        "fr": "Appairage mobile (désactivé)",
+        "ja": "モバイルペアリング（無効）",
+        "ko": "모바일 페어링(비활성화됨)",
+        "pt": "Pareamento móvel (desativado)",
+        "ru": "Сопряжение с мобильным устройством (отключено)",
+        "tr": "Mobil eşleştirme (devre dışı)",
+        "zh": "移动端配对（已禁用）",
+        "zh-Hant": "行動端配對（已停用）",
+    },
+    "mobile_pairing_disabled": {
+        "en": "Mobile pairing is disabled in local Agent Loft.",
+        "de": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
+        "es": "La vinculación móvil está desactivada en Agent Loft local.",
+        "fr": "L’appairage mobile est désactivé dans Agent Loft en local.",
+        "ja": "ローカル版 Agent Loft ではモバイルペアリングは無効です。",
+        "ko": "로컬 Agent Loft에서는 모바일 페어링이 비활성화되어 있습니다.",
+        "pt": "O pareamento móvel está desativado no Agent Loft local.",
+        "ru": "Сопряжение с мобильным устройством отключено в локальном Agent Loft.",
+        "tr": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
+        "zh": "本地版 Agent Loft 已禁用移动端配对功能。",
+        "zh-Hant": "本機版 Agent Loft 已停用行動端配對功能。",
+    },
 }
 
 KEY_TEMPLATE = {
@@ -605,6 +645,24 @@ KEY_TEMPLATE = {
     "bots.slack.workspaces.descriptionFor": "cloud_account_slack_disabled",
     "bots.teamShare.addPlaceholderOrca": "cloud_team_placeholder",
     "bots.telegram.setup.signedOutError": "cloud_connectors_disabled",
+    # Disabled mobile pairing & cloud relay keys retained in en-runtime-required.json / notifications
+    "auto.components.mobile.DesktopPairingNotificationToast.pairedRelayBody": "paired_relay_body",
+    "auto.components.settings.AppearancePane.61d842eca0": "mobile_pairing_disabled",
+    "auto.components.settings.AppearancePane.d2b4ddbea0": "mobile_pairing_disabled_label",
+    "auto.components.settings.MobilePairingConnectionOptions.anywhereTitle": "cloud_relay_label",
+    "auto.components.settings.MobilePairingConnectionOptions.relayUnavailable": "cloud_relay_disabled",
+    "auto.components.settings.MobileSettingsPane.49089c92b3": "mobile_pairing_disabled_label",
+    "auto.components.settings.MobileSettingsPane.682293cadf": "mobile_pairing_disabled",
+    "auto.components.settings.MobileSettingsPane.d4f2b65f30": "mobile_pairing_disabled",
+    "auto.components.settings.MobileSettingsPane.installIntro": "mobile_pairing_disabled",
+    "auto.components.settings.appearance.search.1b404ee6ad": "mobile_pairing_disabled_label",
+    "auto.components.settings.appearance.search.682293cadf": "mobile_pairing_disabled",
+    "auto.components.sidebar.SidebarNav.1b5c41caee": "mobile_pairing_disabled_label",
+    "components.settings.mobile.remote.relayDescription": "cloud_disabled_host",
+    "components.settings.mobile.remote.relayNotEntitled": "cloud_disabled_host",
+    "components.settings.mobile.remote.relayOnlyNote": "cloud_disabled_host",
+    "menu.showMobileButton": "mobile_pairing_disabled_label",
+    "settings.mobile.teamDisabledRelay": "cloud_relay_disabled",
 }
 
 # Renderer-bundled user-visible copy & plugin schema files in src/shared/ (strictly excludes
@@ -619,6 +677,7 @@ SHARED_RENDERER_COPY_FILES = [
     "shared/agent-session/conversation-context/agent-session-continuation.ts",
     "shared/agent-session/failures/agent-session-failure-copy.ts",
     "shared/agent-session/failures/agent-session-write-notice-copy.ts",
+    "shared/agent-session/identity/orca-session-address.ts",
     "shared/agent-session/lifecycle/stopping/agent-session-restart-continuation.ts",
     "shared/agent-status/presentation/migration-unsupported-agent-entry.ts",
     "shared/ai-vault/scanning/ai-vault-scan-issue-copy.ts",
@@ -629,6 +688,7 @@ SHARED_RENDERER_COPY_FILES = [
     "shared/bot-tool-paste.ts",
     "shared/bots/bot-access-link-copy.ts",
     "shared/bots/bot-failure-copy.ts",
+    "shared/bots/bot-template-catalog/coding.ts",
     "shared/execution-host/execution-host-registry.ts",
     "shared/feature-education/explore/agents-orchestration-steps.ts",
     "shared/feature-education/explore/feature-wall-setup-steps.ts",
@@ -639,25 +699,32 @@ SHARED_RENDERER_COPY_FILES = [
     "shared/file-write/file-bytes-write.ts",
     "shared/git/paths/git-stage-worktree-scope.ts",
     "shared/jira/jira-detail-capabilities.ts",
+    "shared/native-chat/transcript/agent-session-handoff-context.ts",
     "shared/plugins/capabilities/plugin-capabilities.ts",
     "shared/plugins/catalog/plugin-catalog-release.ts",
     "shared/plugins/contributions/plugin-content-pack-contributions.ts",
     "shared/plugins/contributions/plugin-contribution-points.ts",
+    "shared/plugins/contributions/plugin-contribution-summary.ts",
     "shared/plugins/contributions/plugin-custom-editor-contribution.ts",
+    "shared/plugins/contributions/plugin-font-contribution.ts",
     "shared/plugins/contributions/plugin-hook-contribution.ts",
+    "shared/plugins/contributions/plugin-mcp-server-contribution.ts",
     "shared/plugins/contributions/plugin-panel-contribution.ts",
     "shared/plugins/images/plugin-image-fields.ts",
     "shared/plugins/installation/plugin-file-validation.ts",
     "shared/plugins/installation/plugin-install-source-info.ts",
+    "shared/plugins/manifest/plugin-manifest-v2-rules.ts",
     "shared/plugins/manifest/plugin-manifest.ts",
     "shared/plugins/workers/plugin-host-api-agent-history.ts",
     "shared/plugins/workers/plugin-host-api-automation-methods.ts",
     "shared/plugins/workers/plugin-host-api-editor-typography.ts",
+    "shared/plugins/workers/plugin-host-api-major.ts",
     "shared/plugins/workers/plugin-host-api-project-visibility.ts",
     "shared/plugins/workers/plugin-host-api-status-bar.ts",
     "shared/plugins/workers/plugin-host-api-workspace-create.ts",
     "shared/plugins/workers/plugin-host-api-workspace-methods.ts",
     "shared/plugins/workers/plugin-host-api.ts",
+    "shared/project/host-setup/project-host-setup-target.ts",
     "shared/remote-runtime/host-status/runtime-host-status-owner.ts",
     "shared/remote-runtime/pairing/remote-server-pairing-failure-copy.ts",
     "shared/remote-runtime/protocol/worktree-runtime-capabilities.ts",
@@ -684,6 +751,13 @@ SKIP_RENDERER_SOURCE_BRAND = {
 SKIP_RENDERER_SOURCE_PREFIXES = (
     "renderer/src/components/mobile/",
     "renderer/src/components/settings/mobile/",
+)
+# Active local settings/toast paths inside skipped mobile directories that DO ship in desktop bundles.
+INCLUDE_RENDERER_SOURCE_PATHS = {
+    "renderer/src/components/mobile/pairing/DesktopPairingNotificationToast.tsx",
+}
+INCLUDE_RENDERER_SOURCE_PREFIXES = (
+    "renderer/src/components/settings/mobile/emulator/",
 )
 
 LOOKUP_PREFIX_RE = re.compile(
@@ -981,7 +1055,13 @@ def renderer_sources():
         if any(tag in name for tag in (".test.", ".spec.", ".fixture.", ".test-fixture.", ".test-support.")):
             continue
         rel = path.relative_to(SRC).as_posix()
-        if rel in SKIP_RENDERER_SOURCE_BRAND or rel.startswith(SKIP_RENDERER_SOURCE_PREFIXES):
+        if rel in SKIP_RENDERER_SOURCE_BRAND:
+            continue
+        if (
+            rel.startswith(SKIP_RENDERER_SOURCE_PREFIXES)
+            and rel not in INCLUDE_RENDERER_SOURCE_PATHS
+            and not rel.startswith(INCLUDE_RENDERER_SOURCE_PREFIXES)
+        ):
             continue
         targets.append((path, True))
     for rel in SHARED_RENDERER_COPY_FILES:
@@ -1012,6 +1092,10 @@ def renderer_sources():
     edit("shared/plugins/contributions/plugin-panel-contribution.ts", [(
         "inline SVG path data that Orca draws in the theme color",
         f"inline SVG path data that {NAME} draws in the theme color",
+    )])
+    edit("shared/plugins/manifest/plugin-manifest.ts", [(
+        "because older Orca requires it; if you keep it for older Orca",
+        f"because older {NAME} requires it; if you keep it for older {NAME}",
     )])
 
 
@@ -1051,6 +1135,25 @@ def catalogs():
         result.get("languages", {}).pop("browseOnlineLabel", None)
         if data != result:
             path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # Keep shared bot-template English copy aligned in mobile/src/i18n/locales/en.json
+    # so bot-template-text.test.ts matches src/shared/bots/bot-template-catalog/coding.ts.
+    mobile_en = CORE / "mobile/src/i18n/locales/en.json"
+    if mobile_en.is_file():
+        mob_data = json.loads(mobile_en.read_text(encoding="utf-8"))
+        mob_templates = mob_data.get("bots", {}).get("templates")
+        if isinstance(mob_templates, dict):
+            changed = False
+            for tid, node in list(mob_templates.items()):
+                if isinstance(node, dict) and tid != "category":
+                    updated = branded(node, key=f"bots.templates.{tid}", locale="en")
+                    if updated != node:
+                        mob_templates[tid] = updated
+                        changed = True
+            if changed:
+                mobile_en.write_text(
+                    json.dumps(mob_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                )
 
     # Most English text comes from inline defaults. Apply the same rule to
     # static copy before i18next interpolates user titles, paths and messages.

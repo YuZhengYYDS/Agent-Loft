@@ -31,12 +31,20 @@ class PluginResourcesTest(unittest.TestCase):
         self.hook.parent.mkdir(parents=True)
         self.hook.write_text('var x={owner:"stablyai/orca/claude-agent-view"},y="orca-agent-view.json"')
 
-    def test_only_legacy_git_catalog_changes(self):
-        before = self.hook.read_bytes()
-        loft_resources.prepare_loft_resources(self.resources, self.core)
-        self.assertEqual(json.loads(self.index.read_text())["plugins"], [])
-        self.assertEqual(self.local.read_bytes(), b'{"version":1,"plugins":[]}')
-        self.assertEqual(self.hook.read_bytes(), before)
+    def test_publish_preserves_sdk_and_marks_origin(self):
+        plugin = self.resources / "example"
+        plugin.mkdir()
+        path = plugin / "orca-plugin.json"
+        original = {"id": "orca-theme", "name": "Themes for Orca", "engines": {"orca": ">=1.4.0"}}
+        path.write_text(json.dumps(original))
+        (plugin / "README.md").write_text("# Themes for Orca\n")
+        loft_resources._publish_plugin(plugin, "yuzhengyyds.agent-loft-theme")
+        release = json.loads(path.read_text())
+        self.assertEqual(release["name"], "Themes for Agent Loft")
+        self.assertEqual(release["engines"], original["engines"])
+        self.assertEqual(release["license"], "MIT")
+        self.assertIn("Lovecast Inc.", (plugin / "ORCA-LICENSE").read_text())
+        self.assertIn("stablyai", (plugin / "README.md").read_text())
 
     def test_refuses_unexpected_marketplace(self):
         self.index.write_text('{"different":true}')
@@ -60,30 +68,34 @@ class PackagedPluginTest(unittest.TestCase):
             for part in ("plugins/launch", "relay/wsl"):
                 shutil.copytree(original / part, stage / part)
             loft_resources.prepare_loft_resources(stage, CORE)
-            for path in stage.rglob("*"):
-                if path.is_file() and path.name != "orca-marketplace.json":
-                    self.assertEqual(path.read_bytes(), (original / path.relative_to(stage)).read_bytes())
+            hook = Path("relay/wsl/wsl-agent-hook-relay.js")
+            self.assertEqual((stage / hook).read_bytes(), (original / hook).read_bytes())
+            launch = Path("plugins/launch")
+            pins = json.loads((CORE / "src/main/plugins/bootstrap/loft-bundles.json").read_bytes())
+            self.assertEqual(len(pins), 3)
+            for pin in pins:
+                before = original / launch / pin["legacyKey"]
+                after = stage / launch / pin["pluginKey"]
+                self.assertFalse((stage / launch / pin["legacyKey"]).exists())
+                for path in before.rglob("*"):
+                    if path.is_file() and path.name not in ("README.md", "orca-plugin.json"):
+                        self.assertEqual(path.read_bytes(), (after / path.relative_to(before)).read_bytes())
+                meta = json.loads((after / "orca-plugin.json").read_bytes())
+                self.assertEqual(meta["publisher"], "yuzhengyyds")
+                self.assertEqual(meta["repository"], "https://github.com/YuZhengYYDS/Agent-Loft")
+                self.assertEqual(meta["author"]["name"], "Agent Loft contributors")
+                self.assertEqual(meta["license"], "MIT")
+                self.assertIn("Agent Loft", meta["name"])
+                self.assertIn("orca", meta["engines"])
+                self.assertNotIn("signature", meta)
+                self.assertIn("Lovecast Inc.", (after / "ORCA-LICENSE").read_text())
+            for path in (stage / launch).rglob("*"):
+                if path.is_file():
+                    self.assertNotRegex(path.read_bytes(), rb"github\.com/stablyai|Themes for Orca")
             subprocess.run([
-                "node", "--import", "tsx", "-e", """
-                const root = process.argv[1]
-                const assert = require('node:assert/strict')
-                const verify = require('./config/scripts/desktop-distribution/runtime-verification/verify-packaged-plugin-resources.cjs')
-                verify.verifyPackagedPluginResources(root)
-                const { pluginMarketplaceSchema } = require('./src/shared/plugins/catalog/plugin-marketplace.ts')
-                const catalog = pluginMarketplaceSchema.parse(require(root + '/plugins/launch/orca-marketplace.json'))
-                assert.deepEqual(catalog.plugins, [])
-                const { bootstrapBundledPlugins } = require('./src/main/plugins/bootstrap/plugin-bundled-bootstrap.ts')
-                const options = {root: root + '/plugins/launch', userDataPath: root + '/profile', hostVersion: '1.6.0'}
-                ;(async () => {
-                    const first = await bootstrapBundledPlugins(options)
-                    assert.deepEqual(first.errors, [])
-                    assert.equal(first.installed.length, 2)
-                    const next = await bootstrapBundledPlugins(options)
-                    assert.deepEqual(next.unchanged, first.installed)
-                    assert.deepEqual(next.errors, [])
-                })().catch(error => { console.error(error); process.exitCode = 1 })
-                """, stage,
-            ], cwd=CORE, check=True, env={"HOME": folder, "PATH": os.environ["PATH"]})
+                "node", "--import", "tsx", "-e",
+                Path(__file__).with_name("loft_plugin_upgrade.cjs").read_text(), stage, original.resolve(),
+            ], cwd=CORE, check=True, env={"HOME": folder, "TMPDIR": folder, "PATH": os.environ["PATH"]})
 
 
 if __name__ == "__main__":

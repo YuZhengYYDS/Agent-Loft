@@ -18,21 +18,87 @@ def _check_hook_owner(script: Path) -> None:
         raise ValueError(f"Recheck Claude shortcut ownership in {script}")
 
 
+_REPOSITORY = "https://github.com/YuZhengYYDS/Agent-Loft"
+_PUBLISHER = "yuzhengyyds"
+_VERIFY_PLUGINS = """
+const {hashPackagedPluginTree, verifyPackagedPluginResources} =
+  require('./config/scripts/desktop-distribution/runtime-verification/verify-packaged-plugin-resources.cjs')
+const {join} = require('node:path')
+const [root, phase] = process.argv.slice(1)
+if (phase === 'source') {
+  const entries = require('./src/main/plugins/bootstrap/loft-bundles.json')
+  for (const {legacyKey, legacyHash} of entries) {
+    if (hashPackagedPluginTree(join(root, 'plugins/launch', legacyKey)) !== legacyHash) {
+      throw Error('Unexpected original bundle ' + legacyKey)
+    }
+  }
+}
+verifyPackagedPluginResources(root)
+"""
+
+
+def _write_json(path: Path, value: dict) -> None:
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _publish_plugin(path: Path, key: str) -> None:
+    manifest = path / "orca-plugin.json"
+    meta = json.loads(manifest.read_bytes())
+    if key != f"{_PUBLISHER}.agent-loft-{meta['id'].removeprefix('orca-')}":
+        raise ValueError(f"Unexpected plugin identity {key}")
+    name = meta["name"].removesuffix(" for Orca") + " for Agent Loft"
+    meta.update(id=key.split(".")[1], name=name, version="1.0.1", publisher=_PUBLISHER,
+                repository=_REPOSITORY, homepage=_REPOSITORY, license="MIT",
+                author={"name": "Agent Loft contributors", "url": _REPOSITORY})
+    _write_json(manifest, meta)
+    readme = path / "README.md"
+    if readme.exists():
+        text = readme.read_text(encoding="utf-8")
+        text = text.replace("for Orca", "for Agent Loft").replace("Orca's default", "Agent Loft's default")
+        text = text.replace("[stablyai/orca-plugins](https://github.com/stablyai/orca-plugins)",
+                            "the original plugin collection by stablyai")
+        text = text.replace("Appearance; its", "Appearance. Its")
+    else:
+        text = f"# {name}\n\n{meta['description']} Review the VM commands before use.\n"
+    readme.write_text(text + "\nThis local edition is maintained by "
+                      f"[Agent Loft contributors]({_REPOSITORY}). "
+                      "It is based on the plugin by stablyai distributed with Orca 1.4.312. "
+                      "See [ORCA-LICENSE](ORCA-LICENSE) for the original MIT notice.\n",
+                      encoding="utf-8")
+    shutil.copyfile(Path(__file__).with_name("ORCA-LICENSE"), path / "ORCA-LICENSE")
+
+
 def prepare_loft_resources(resources: Path, core: Path) -> None:
-    """Keep the local plugins and their release hashes, drop the legacy Git catalog."""
+    """Publish pinned local derivatives. Preserve program bytes and SDK identities."""
     _check_hook_owner(resources / "relay/wsl/wsl-agent-hook-relay.js")
     index = Path("plugins/launch/orca-marketplace.json")
     target = resources / index
     source = core / "resources" / index
     if target.is_symlink() or target.read_bytes() != source.read_bytes():
         raise ValueError("Unexpected packaged plugin marketplace")
+    root = target.parent
+    pins = json.loads((core / "src/main/plugins/bootstrap/loft-bundles.json").read_bytes())
+    expected = {pin["legacyKey"] for pin in pins} | {target.name, "bundled-plugins.json"}
+    if (len(pins) != 3 or root.is_symlink() or {p.name for p in root.iterdir()} != expected
+            or any(p.is_symlink() for p in root.rglob("*"))):
+        raise ValueError("Unexpected plugin directory")
 
-    # The marketplace schema allows only Git sources. The two bundled themes
-    # use their own bundled-plugins.json, and the local Multipass recipe stays
-    # on disk. Their repository and README attribution are part of the sources.
-    # Keep a valid, empty marketplace for verifyPackagedPluginResources.
-    empty = {"name": "Agent Loft", "owner": "agent-loft", "plugins": []}
-    target.write_text(json.dumps(empty, indent=2) + "\n", encoding="utf-8")
+    def verify(phase: str):
+        subprocess.run(["node", "-e", _VERIFY_PLUGINS, resources.resolve(), phase],
+                       cwd=core, check=True)
+
+    verify("source")
+    entries = []
+    for pin in pins:
+        key = pin["pluginKey"]
+        directory = root / pin["legacyKey"]
+        _publish_plugin(directory, key)
+        directory.rename(root / key)
+        entries.append({"pluginKey": key, "path": key, "contentHash": pin["contentHash"]})
+    _write_json(root / "bundled-plugins.json", {"version": 1, "plugins": entries})
+    # The old catalog format allows Git sources only. Keep the required file empty.
+    _write_json(target, {"name": "Agent Loft", "owner": _PUBLISHER, "plugins": []})
+    verify("release")
 
 
 # Use the upstream slot builders, not the desktop CLI (which has sibling

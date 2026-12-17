@@ -1,0 +1,11 @@
+diff --git a/src/shared/worktree/naming/marine-creature-names-primary.ts b/src/shared/worktree/naming/marine-creature-names-primary.ts
+--- a/src/shared/worktree/naming/marine-creature-names-primary.ts
++++ b/src/shared/worktree/naming/marine-creature-names-primary.ts
+@@ -259,7 +259,6 @@ export const MARINE_CREATURE_NAMES_PRIMARY = [
+   'Wolffish',
+   'Wreckfish',
+   'Horseshoe',
+-  'Orca',
+   'Cachalot',
+   'Rorqual',
+   'Grampus',

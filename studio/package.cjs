@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..')
 const core = path.join(root, '.loft-core')
 const asar = createRequire(path.join(core, 'package.json'))('@electron/asar')
 const [resources, scratch] = process.argv.slice(2)
-const archive = path.join(resources, 'app.asar')
+const archive = path.resolve(resources, 'app.asar')
 const lock = require('./upstream.json')
 const product = require('./product.json')
 
@@ -56,7 +56,10 @@ async function assemble() {
   if (!rules.includes('out/renderer/**') || !rules.includes('out/cli/**')) throw Error('Missing unpack rules')
   fs.rmSync(archive+'.unpacked',{recursive:true})
   fs.unlinkSync(archive)
-  await asar.createPackageWithOptions(scratch,archive,{unpack:'**/{'+rules.join(',')+'}',dot:true})
+  // asar matches unpack against the entire input filename. Keep hidden
+  // ancestors out of minimatch without opting hidden payload files into glob.
+  process.chdir(scratch)
+  await asar.createPackageWithOptions('.',archive,{unpack:'**/{'+rules.join(',')+'}',dot:false})
   for (const entry of asar.listPackage(archive)) {
     if (/(?:^|\/)mobile-web(?:\/|$)|\.(?:apk|apks|xapk|aab|ipa)$/i.test(entry)) {
       throw Error('Unexpected mobile payload in the desktop archive: ' + entry)
