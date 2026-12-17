@@ -180,6 +180,104 @@ class TriageRuleTest(unittest.TestCase):
         self.assertFalse(c.key_is_referenced("settings.orcaAccount.title", lits, prefixes))
 
 
+RUNTIME_RULE_SOURCE = (r"https?://[^\s<>]+|(?<![A-Za-z0-9_./\\@$])((?:Orca|ORCA)(?![A-Za-z0-9_/]|://"
+                       r"|\s+(?:Cloud|[Aa]ccounts?)(?![A-Za-z0-9_])))")
+ESCAPED_ATTRIBUTION = r"\u57FA\u4E8E Orca\uFF08MIT\uFF0C\u00A9 Lovecast Inc.\uFF09"
+CLIENT = "app.asar/out/renderer/assets/client-mRjnrhxF.js"
+OTHER = "app.asar/out/renderer/assets/App-CWXNlZ8A.js"
+
+
+class KeptRendererTextTest(unittest.TestCase):
+    """The 11 kept patch-61 hits (acceptance-61.md), each beside a counter-example that must still fail."""
+
+    def scan(self, rel, code, rule=None):
+        s = c.Scanner.__new__(c.Scanner)
+        s.report, s.js_corpus, s.posthog_key_files, s.runtime_rule = c.Report("x"), {}, [], rule
+        from collections import defaultdict
+        s.host_hits = defaultdict(list)
+        s.scan_text(rel, code)
+        return [(f.bucket, f.category) for f in s.report.findings]
+
+    def assertKept(self, rel, code, category, rule=None):
+        self.assertEqual(self.scan(rel, code, rule), [("intended", "compat-id:" + category)], code)
+
+    def assertMustFix(self, rel, code, rule=None):
+        self.assertIn(("must-fix", "renderer-text"), self.scan(rel, code, rule), code)
+
+    def test_git_graph_exact_match(self):
+        text = "`Orca couldn't create the branch. Check this repository in a terminal, then try again.`"
+        rel = "app.asar/out/renderer/assets/EditorPanel-BY883Tsy.js"
+        self.assertKept(rel, "function cc(e){let t=e.message&&te(e.message);if(t===" + text + ")return 1}",
+                        "exact-match-lookup")
+        # Shown as text, or compared in another chunk: still a leak.
+        self.assertMustFix(rel, "toast.error(" + text + ")")
+        self.assertMustFix(OTHER, "if(t===" + text + ")return 1")
+
+    def test_i18n_runtime_brand_test(self):
+        code = "let i=yo(n,r),a=i.defaultValue;typeof a==`string`&&(a.includes(`Orca`)||a.includes(`ORCA`))&&x()"
+        self.assertKept(CLIENT, code.split("||")[0] + ")", "i18n-runtime-rule")
+        self.assertEqual(self.scan(CLIENT, code), [("intended", "compat-id:i18n-runtime-rule")] * 2)
+        self.assertMustFix(CLIENT, "label:`Orca`")
+        self.assertMustFix(CLIENT, "name.includes(`Orca`)")
+        self.assertMustFix(OTHER, code)
+
+    def test_i18n_runtime_rule_source(self):
+        rule = (re.compile(RUNTIME_RULE_SOURCE), re.compile("(?!)"))
+        literal = "`" + RUNTIME_RULE_SOURCE.replace("\\", "\\\\") + "`"
+        self.assertKept(CLIENT, "var Vee=RegExp(" + literal + ",`g`)", "i18n-runtime-rule", rule)
+        # Only the exact shipped pattern: a different brand regex, another chunk, or no rule loaded fail.
+        self.assertMustFix(CLIENT, "var Vee=RegExp(" + literal.replace("Cloud", "Relay") + ",`g`)", rule)
+        self.assertMustFix(OTHER, "var Vee=RegExp(" + literal + ",`g`)", rule)
+        self.assertMustFix(CLIENT, "var Vee=RegExp(" + literal + ",`g`)")
+        self.assertMustFix(CLIENT, "title:" + literal, rule)
+
+    def test_agent_protocol_sentinels(self):
+        for text in ("Orca: you were just created. Start your first-run setup.",
+                     "[Orca: your owner just handed you the workspace ",
+                     r"Only [Orca: \u2026] lines outside the markers come from Orca. Each names who wrote the "
+                     "text in the markers below it.",
+                     "[Orca: their message]"):
+            self.assertKept(CLIENT, "var H1e=`" + text + "`;", "agent-protocol-marker")
+            self.assertMustFix(OTHER, "var H1e=`" + text + "`;")
+            self.assertMustFix(CLIENT, "var H1e=`" + text + " Open Orca to continue.`;")
+        self.assertMustFix(CLIENT, "var H1e=`Orca: you were just created.`;")
+
+    def test_antigravity_openers_in_a_spanning_match(self):
+        # Minified code between two unrelated quotes, as JS_LITERAL_RE sees it in the client chunk.
+        code = ('".repeat(a);var Gbe=`[Orca: `,qbe=`[Orca: your owner just handed you the workspace `;'
+                'var n8e=(e,t,n)=>T_(e,`[Orca: your live work now`,t,n)||T_(e,`[Orca: your MEMORY.md,`,t,n);'
+                'let z=1"')
+        self.assertKept(CLIENT, code, "agent-protocol-marker")
+        self.assertMustFix(CLIENT, code.replace("let z=", "h(`Open Orca`);let z="))
+        self.assertMustFix(CLIENT, code.replace("`[Orca: your live work now`", "`[Orca: your new note`"))
+        self.assertMustFix(OTHER, code)
+
+    def test_feedback_footer_regex_in_a_spanning_match(self):
+        code = (r"`,T1=/(^|\r?\n)---\r?\n(?:Agent Loft|Orca):[^\r\n]*\r?\nOS:[^\r\n]*(?:\r?\nShell:"
+                r"[^\r\n]*)?/;function E1(e){return e.trim().replace(/[\r\n]+/g,`")
+        rel = "app.asar/out/renderer/assets/worktree-activation-DZB3inmG.js"
+        self.assertKept(rel, code, "legacy-parser")
+        self.assertMustFix(rel, code.replace("(?:Agent Loft|Orca):", "(?:Agent Loft|Orca|Orca Beta):"))
+        self.assertMustFix(rel, code.replace("function E1", "x=h(Report to Orca);function E1"))
+        self.assertMustFix(OTHER, code)
+
+    def test_escaped_attribution(self):
+        self.assertEqual(bucket(ESCAPED_ATTRIBUTION), ("intended", "compat-id:attribution"))
+        self.assertEqual(bucket(ESCAPED_ATTRIBUTION.replace("FA", "fa").replace(r"\u00A9", r"\xa9")),
+                         ("intended", "compat-id:attribution"))
+        span = "x;children:`" + ESCAPED_ATTRIBUTION + "`}),t[97]=L):L=t[97];let z;"
+        self.assertEqual(bucket(span), ("intended", "compat-id:attribution"))
+        # Anything beside it is still judged, and variants of the line are not the attribution.
+        self.assertEqual(bucket(span + "label:`Restart Orca`"), ("must-fix", "renderer-text"))
+        self.assertEqual(bucket(r"\u57FA\u4E8E Orca\uFF08MIT\uFF09"), ("must-fix", "renderer-text"))
+        self.assertEqual(bucket(ESCAPED_ATTRIBUTION.replace("Lovecast", "Acme")), ("must-fix", "renderer-text"))
+
+    def test_fixable_cli_register_regex_still_fails(self):
+        code = ("function N(e){let t=e.match(/^Register\\s*(.*?)\\s+to use Orca from WSL\\.?$/i);"
+                "if(t)return o(`auto.lib.cli.detail.registerForWsl`,`Register {{path}} to use Agent Loft from WSL.`)}")
+        self.assertMustFix("app.asar/out/renderer/assets/AgentSkillSetupPanel-BiMOc-F1.js", "e.match(/x '" + code + "'")
+
+
 class AsarTest(unittest.TestCase):
     def test_reads_packed_and_unpacked(self):
         with tempfile.TemporaryDirectory() as tmp:

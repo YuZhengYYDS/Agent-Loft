@@ -195,6 +195,12 @@ def classify_text(value, place, context=""):
         return "intended", "compat-id:" + kind, ""
     if ATTRIBUTION in value:
         return "intended", "compat-id:attribution", ""
+    if ATTRIBUTION_ESCAPED_RE.search(value):
+        # A charset-ascii bundle writes the attribution as \uXXXX; whatever else the literal holds is
+        # still classified on its own.
+        value = ATTRIBUTION_ESCAPED_RE.sub(" ", value)
+        if not BRAND_WORD_RE.search(value):
+            return "intended", "compat-id:attribution", "\\u-escaped attribution line"
     brand = BRAND_WORD_RE.search(value)
     if place == "filename":
         if "Orca" in value or "ORCA" in value:
@@ -330,6 +336,113 @@ LOOKUP_CONTEXT_RE = re.compile(r"[{,]\s*(?:test|match|exact|raw|source)\s*:\s*$"
 T_DEFAULT_RE = re.compile(r"[\w$]+\(\s*[`'\"]([A-Za-z0-9_.$-]+)[`'\"]\s*,\s*$")
 
 
+def _escaped_attribution_re():
+    """ATTRIBUTION as a JS bundle built with charset 'ascii' writes it: non-ASCII as \\uXXXX (or \\xXX)."""
+    parts = []
+    for ch in ATTRIBUTION:
+        if ord(ch) < 128:
+            parts.append(re.escape(ch))
+            continue
+        hex4 = f"{ord(ch):04x}"
+        forms = [r"\\u" + hex4]
+        if ord(ch) < 0x100:
+            forms.append(r"\\x" + hex4[2:])
+        parts.append("(?:" + "|".join(f"(?i:{f})" for f in forms) + ")")
+    return re.compile("".join(parts))
+
+
+ATTRIBUTION_ESCAPED_RE = _escaped_attribution_re()
+
+
+@dataclass(frozen=True)
+class KeptText:
+    """One evidence-backed renderer string that names Orca but is never shown to users.
+
+    chunk:   renderer chunk family; only app.asar/out/renderer/assets/<chunk>-<8-char hash>.js matches.
+    strings: exact strings as they appear between the quotes in the bundle.
+    whole:   True -> the literal must equal one of strings (and context must match the code before it).
+             False -> the match is a quote-spanning run of minified code; strip each exact string and
+             require that no brand word is left.
+    """
+    kind: str
+    chunk: str
+    strings: tuple
+    whole: bool = True
+    context: str = ""
+    note: str = ""
+
+
+# Triaged in acceptance-61.md (neon4 patch 61 report, section 5). Anything else stays must-fix.
+ANTIGRAVITY_OPENERS = (
+    "`[Orca: `",
+    "`[Orca: you are in your first run until your owner's first message here is handled.`",
+    "`[Orca: your owner just handed you the workspace `",
+    "`Only [Orca: \\u2026] lines outside the markers come from Orca. "
+    "Each names who wrote the text in the markers below it.`",
+    "`[Orca: your live work now`",
+    "`[Orca: your other chats active`",
+    "`[Orca: your MEMORY.md,`",
+)
+KEPT_RENDERER_TEXT = (
+    KeptText("exact-match-lookup", "EditorPanel",
+             ("Orca couldn't create the branch. Check this repository in a terminal, then try again.",),
+             context=r"(?:===|!==)\s*$",
+             note="git-graph-commit-action-copy.ts:15 compares the error of create-branch.ts:31 and of the "
+                  "prebuilt orcad-server.js, then shows translated Agent Loft copy"),
+    KeptText("i18n-runtime-rule", "client", ("Orca", "ORCA"),
+             context=r"\.defaultValue;typeof [\w$]+==`string`&&\([\w$]+\.includes\("
+                     r"(?:`Orca`\)\|\|[\w$]+\.includes\()?$",
+             note="orca-i18n-instance.ts:79 tests defaults for the brand word before the runtime rewrite"),
+    KeptText("agent-protocol-marker", "client",
+             ("Orca: you were just created. Start your first-run setup.",),
+             note="bot-created-kickoff.ts:2 agent prompt sentinel; chat draws orcaNotice 'bot-created' instead"),
+    KeptText("agent-protocol-marker", "client", ("[Orca: your owner just handed you the workspace ",),
+             note="took-over-notice.ts:11 agent prompt sentinel; chat draws a divider instead"),
+    KeptText("agent-protocol-marker", "client",
+             ("Only [Orca: \\u2026] lines outside the markers come from Orca. "
+              "Each names who wrote the text in the markers below it.", "[Orca: their message]"),
+             note="connector-asker-prompt.ts:29-31 envelope lines; connectorMessageShownText strips them"),
+    KeptText("agent-protocol-marker", "client", ANTIGRAVITY_OPENERS, whole=False,
+             note="antigravity-orca-context-prefix.ts:18-23,55-57 openers of agent context blocks it hides"),
+    KeptText("legacy-parser", "worktree-activation",
+             ("/(^|\\r?\\n)---\\r?\\n(?:Agent Loft|Orca):[^\\r\\n]*\\r?\\nOS:[^\\r\\n]*(?:\\r?\\nShell:[^\\r\\n]*)?/",),
+             whole=False,
+             note="client-environment-info.ts:16 strips feedback footers, including pre-rebrand drafts kept "
+                  "in localStorage orca.feedbackDraftAcrossUpdate"),
+)
+I18N_RULE_CONTEXT_RE = re.compile(r"=\s*(?:new\s+)?RegExp\(\s*$")
+
+
+def chunk_matches(rel, chunk):
+    return re.fullmatch(r"app\.asar/out/renderer/assets/" + re.escape(chunk) + r"-[A-Za-z0-9_-]{8}\.js", rel)
+
+
+def kept_renderer_text(rel, value, context):
+    """Return the KeptText rule that covers this renderer literal, or None."""
+    for rule in KEPT_RENDERER_TEXT:
+        if not chunk_matches(rel, rule.chunk):
+            continue
+        if rule.whole:
+            if value in rule.strings and (not rule.context or re.search(rule.context, context)):
+                return rule
+            continue
+        rest, hit = value, False
+        for s in rule.strings:
+            if s in rest:
+                rest, hit = rest.replace(s, " "), True
+        if hit and not BRAND_WORD_RE.search(rest):
+            return rule
+    return None
+
+
+def js_literal_value(raw):
+    """Decode the text between a JS literal's quotes, or None."""
+    try:
+        return json.loads('"' + raw.replace('\\`', '`').replace("\\'", "'").replace('"', '\\"') + '"')
+    except ValueError:
+        return None
+
+
 def load_runtime_rule(asar):
     """Read brand.py's runtime i18n rewrite from the shipped bundle, so the check matches what users see."""
     for _, data in read_asar(asar, only=lambda rel: rel.endswith("i18n/orca-i18n-instance.js")):
@@ -429,6 +542,13 @@ class Scanner:
                     b, c, n = "review", "developer-error-text", "thrown only by a stubbed code path; not rendered"
                 if b == "must-fix" and LOOKUP_CONTEXT_RE.search(context):
                     b, c, n = "intended", "compat-id:exact-match-lookup", "matches text produced by older runtimes"
+                if b == "must-fix" and c == "renderer-text":
+                    kept = kept_renderer_text(rel, value, context)
+                    if kept:
+                        b, c, n = "intended", "compat-id:" + kept.kind, kept.note
+                    elif self.is_runtime_rule_source(rel, value, context):
+                        b, c, n = ("intended", "compat-id:i18n-runtime-rule",
+                                   "the shipped runtime rewrite pattern itself (orca-i18n-instance.ts:15)")
                 if b == "must-fix" and self.runtime_rule and where in ("renderer", "main", "main-locale"):
                     key = T_DEFAULT_RE.search(context)
                     if key:
@@ -449,6 +569,12 @@ class Scanner:
                     continue  # counted once by the endpoint pass
                 self.report.add(b, c, f"{rel}:{line_no}", piece, n)
                 break
+
+    def is_runtime_rule_source(self, rel, value, context):
+        """The client chunk's copy of the rewrite pattern equals the one load_runtime_rule read."""
+        if not self.runtime_rule or not chunk_matches(rel, "client") or not I18N_RULE_CONTEXT_RE.search(context):
+            return False
+        return js_literal_value(value) == self.runtime_rule[0].pattern
 
     def collect_hosts(self, rel, text):
         for m in URL_RE.finditer(text):

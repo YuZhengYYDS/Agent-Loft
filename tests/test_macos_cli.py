@@ -108,6 +108,7 @@ class MacLauncherTest(unittest.TestCase):
         other = self.home / "previous cli"
         program(other, "exit 72")
         profile = bundle.profile_name(True)
+        self.assertEqual(profile, "Agent Loft 1.6.0 Trial")
         (self.contents / "Resources/agent-loft-trial").write_text(profile + "\n")
         program(self.main, 'echo "$ORCA_USER_DATA_PATH"')
         result = self.run_cli("status", ORCA_CLI_COMMAND=str(other), ORCA_USER_DATA_PATH=str(self.home))
@@ -163,12 +164,20 @@ class PackagedTrialTest(unittest.TestCase):
             for key, value in metadata.items():
                 if key.endswith("UsageDescription"):
                     self.assertNotIn("Orca", value, f"{helper.name} {key}")
-        # The two native helpers keep the vendor identity of the pinned runtime.
-        for name, executable in (("Computer Use", "orca-computer-use-macos"), ("Menu Bar", "orca-menu-bar")):
-            native = resources / f"Orca {name}.app"
-            self.assertTrue((native / "Contents/MacOS" / executable).is_file())
-            signature = subprocess.run(["codesign", "-dvv", native], check=True, capture_output=True, text=True)
-            self.assertIn("TeamIdentifier=6CX3WHS9HZ", signature.stderr)
+        for name, suffix in (("Computer Use", "computer-use"), ("Menu Bar", "menu-bar")):
+            self.assertFalse((resources / f"Orca {name}.app").exists())
+            native = resources / f"Agent Loft {name}.app"
+            metadata = plistlib.loads((native / "Contents/Info.plist").read_bytes())
+            identifier = bundle.bundle_id(True) + "." + suffix
+            self.assertEqual(metadata["CFBundleIdentifier"], identifier)
+            self.assertEqual(metadata["CFBundleExecutable"], "agent-loft-" + suffix)
+            self.assertEqual(metadata["CFBundleShortVersionString"], VERSION)
+            self.assertTrue((native / "Contents/MacOS" / metadata["CFBundleExecutable"]).is_file())
+            subprocess.run(["codesign", "--verify", "--deep", "--strict", native], check=True)
+            signature = subprocess.run(["codesign", "-dvvv", native], check=True, capture_output=True, text=True)
+            self.assertRegex(signature.stderr, r"flags=0x[0-9a-f]+\([^)]*\bruntime\b")
+            for field in ("Identifier=" + identifier, "Signature=adhoc", "TeamIdentifier=not set"):
+                self.assertIn(field, signature.stderr.splitlines())
         self.assertFalse((resources / "app-update.yml").exists())
         self.assertEqual((resources / "agent-loft-trial").read_text().strip(), bundle.profile_name(True))
         self.assertEqual((resources / "bin/agent-loft").read_bytes(), (STUDIO / "macos-cli").read_bytes())

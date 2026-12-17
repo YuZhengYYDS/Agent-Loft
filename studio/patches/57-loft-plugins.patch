@@ -1,0 +1,306 @@
+diff --git a/src/main/plugins/bootstrap/loft-bundles.json b/src/main/plugins/bootstrap/loft-bundles.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..255538928ba5b3dc886b5cb2f33c61e8ff85fe9c
+--- /dev/null
++++ b/src/main/plugins/bootstrap/loft-bundles.json
+@@ -0,0 +1,20 @@
++[
++  {
++    "legacyKey": "stablyai.orca-github-vscode-theme",
++    "legacyHash": "7e17af8557dd0163ee0bc74aca3a6eb227f00bdd4b2ca04a68d78d891a24afb3",
++    "pluginKey": "yuzhengyyds.agent-loft-github-vscode-theme",
++    "contentHash": "62dbb2daa109d83f1a8ec3e28990e59b5dbc3ecf1448201dd920af86b3ddaf6a"
++  },
++  {
++    "legacyKey": "stablyai.orca-multipass-recipes",
++    "legacyHash": "577329442a4e838c367acdd64e7e8b9918d84af14884335a649b3e76ce4d7b09",
++    "pluginKey": "yuzhengyyds.agent-loft-multipass-recipes",
++    "contentHash": "8497fd0177e99cd3fdec4be537c820172a0b59a8c249b84a263cc5420e2ac2f6"
++  },
++  {
++    "legacyKey": "stablyai.orca-vscode-default-themes",
++    "legacyHash": "ce11b29f4c21bedeaa3613e7ce9c4a6863f800e6945754ad1e36d04e24991139",
++    "pluginKey": "yuzhengyyds.agent-loft-vscode-default-themes",
++    "contentHash": "e7342a5a544923893c6dd7e53a776d578973569558270f0babc8b7a079f3e3be"
++  }
++]
+diff --git a/src/main/plugins/bootstrap/loft-plugin-preferences.ts b/src/main/plugins/bootstrap/loft-plugin-preferences.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bbba219bcf06c80a22f9e9c05155c1b93af4948
+--- /dev/null
++++ b/src/main/plugins/bootstrap/loft-plugin-preferences.ts
+@@ -0,0 +1,50 @@
++import type { Store } from '../../persistence/loading-store/store'
++import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
++import loftBundles from './loft-bundles.json'
++
++/** Only non-authorizing choices move. Consents, host grants and storage are never inherited. */
++export function migrateBundledPreferences(
++  store: Pick<Store, 'getSettings' | 'updateSettings'>,
++  legacyKey: string,
++  pluginKey: string
++): void {
++  if (!loftBundles.some((pin) => pin.legacyKey === legacyKey && pin.pluginKey === pluginKey)) {
++    return
++  }
++  const settings = store.getSettings()
++  const updates: Partial<GlobalSettings> = {}
++  const disabled = settings.disabledPlugins ?? []
++  if (disabled.includes(legacyKey)) {
++    updates.disabledPlugins = [
++      ...new Set(disabled.map((id) => (id === legacyKey ? pluginKey : id)))
++    ]
++  }
++  const prefix = `plugin:${legacyKey}/`
++  const rename = (id?: string | null): `plugin:${string}` | undefined =>
++    id?.startsWith(prefix) ? `plugin:${pluginKey}/${id.slice(prefix.length)}` : undefined
++  for (const field of [
++    'pluginAppTheme',
++    'pluginAppThemeDark',
++    'pluginAppThemeLight',
++    'editorThemeDark',
++    'editorThemeLight',
++    'terminalThemeDark',
++    'terminalThemeLight',
++    'pluginIconTheme'
++  ] as const) {
++    const next = rename(settings[field])
++    if (next) {
++      updates[field] = next
++    }
++  }
++  const palettes = settings.terminalPluginPalettes
++  if (palettes?.some((item) => rename(item.id))) {
++    updates.terminalPluginPalettes = palettes.map((item) => ({
++      ...item,
++      id: rename(item.id) ?? item.id
++    }))
++  }
++  if (Object.keys(updates).length) {
++    store.updateSettings(updates, { notifyListeners: true })
++  }
++}
+diff --git a/src/main/plugins/bootstrap/plugin-bundled-approval.ts b/src/main/plugins/bootstrap/plugin-bundled-approval.ts
+index e0a1a44f01b62c3be910bd1b4dcf4d1205ce1dfe..160e9d5632610da5e9deca62fec5ae0358a8636e 100644
+--- a/src/main/plugins/bootstrap/plugin-bundled-approval.ts
++++ b/src/main/plugins/bootstrap/plugin-bundled-approval.ts
+@@ -7,6 +7,7 @@ import { enableIfDataPlugin } from '../catalog/plugin-one-click-enable'
+ import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
+ import { applyPluginConsent } from '../activation/plugin-enablement'
+ import type { PluginService } from '../plugin-service'
++import loftBundles from './loft-bundles.json'
+ 
+ /**
+  * Turns on shipped plugins that are content only, as a catalog click would; Orca's own release
+@@ -24,9 +25,11 @@ export async function approveBundledContentPlugins(input: {
+ }): Promise<void> {
+   for (const pluginKey of input.pluginKeys) {
+     const plugin = input.findValidPlugin(pluginKey)
++    const pin = loftBundles.find((entry) => entry.pluginKey === pluginKey)
+     const { consents, disabledPlugins } = input.readConsentState()
+     if (
+       !plugin ||
++      (pin && (plugin.isDev || plugin.contentHash !== pin.contentHash)) ||
+       disabledPlugins.includes(pluginKey) ||
+       consents[pluginKey] === plugin.consentFingerprint
+     ) {
+diff --git a/src/main/plugins/bootstrap/plugin-bundled-bootstrap-coordinator.ts b/src/main/plugins/bootstrap/plugin-bundled-bootstrap-coordinator.ts
+index 8d1bb85b23c5774fd5eddb995432a62e7b5da025..16f3406fe20ecd00578f984657107916ffa535e5 100644
+--- a/src/main/plugins/bootstrap/plugin-bundled-bootstrap-coordinator.ts
++++ b/src/main/plugins/bootstrap/plugin-bundled-bootstrap-coordinator.ts
+@@ -37,6 +37,9 @@ export class PluginBundledBootstrapCoordinator {
+       root: this.options.root,
+       userDataPath: this.options.userDataPath,
+       hostVersion: this.options.hostVersion,
++      ...(this.options.migratePreferences
++        ? { migratePreferences: this.options.migratePreferences }
++        : {}),
+       ...(this.options.blockedPluginReason
+         ? { blockedPluginReason: this.options.blockedPluginReason }
+         : {}),
+diff --git a/src/main/plugins/bootstrap/plugin-bundled-bootstrap.ts b/src/main/plugins/bootstrap/plugin-bundled-bootstrap.ts
+index f8575120356890b1e3164e5242eb90156c2e3f15..32b43c7b24b25dc3bd78e80f666ba41c7220f226 100644
+--- a/src/main/plugins/bootstrap/plugin-bundled-bootstrap.ts
++++ b/src/main/plugins/bootstrap/plugin-bundled-bootstrap.ts
+@@ -12,6 +12,10 @@ import { inspectPluginInstallTree } from '../installation/plugin-install-staging
+ import { readPluginCurrentPointer } from '../installation/plugin-current-pointer'
+ import { hashPluginTree } from '../artifacts/plugin-content-hash'
+ import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
++import loftBundles from './loft-bundles.json'
++
++const bundledIdentity = (key: string): boolean =>
++  hasOfficialPluginPublisher(key) || loftBundles.some((pin) => pin.pluginKey === key)
+ 
+ export const BUNDLED_PLUGIN_INDEX_FILENAME = 'bundled-plugins.json'
+ const BUNDLED_PLUGIN_INDEX_MAX_BYTES = 64 * 1024
+@@ -28,8 +32,8 @@ const bundledPluginIndexSchema = lazyZodSchema(() =>
+                 .string()
+                 .refine(isQualifiedPluginKey, 'invalid qualified plugin identity')
+                 .refine(
+-                  hasOfficialPluginPublisher,
+-                  'bundled plugins must use the official publisher'
++                  bundledIdentity,
++                  'bundled plugins must use the official publisher or a pinned Agent Loft identity'
+                 ),
+               path: pluginRelativeDirectorySchema,
+               contentHash: z.string().regex(/^[0-9a-f]{64}$/)
+@@ -42,6 +46,14 @@ const bundledPluginIndexSchema = lazyZodSchema(() =>
+     .superRefine((index, ctx) => {
+       const keys = new Set<string>()
+       for (const [entryIndex, plugin] of index.plugins.entries()) {
++        const pin = loftBundles.find((entry) => entry.pluginKey === plugin.pluginKey)
++        if (pin && (plugin.path !== pin.pluginKey || plugin.contentHash !== pin.contentHash)) {
++          ctx.addIssue({
++            code: 'custom',
++            path: ['plugins', entryIndex],
++            message: 'unexpected Agent Loft bundle'
++          })
++        }
+         if (keys.has(plugin.pluginKey)) {
+           ctx.addIssue({
+             code: 'custom',
+@@ -97,7 +109,7 @@ async function readBundledPluginIndex(
+ 
+ /** Whether this release ships the plugin; false when the index can't be read. */
+ export async function isBundledPluginKey(root: string, pluginKey: string): Promise<boolean> {
+-  if (!hasOfficialPluginPublisher(pluginKey)) {
++  if (!bundledIdentity(pluginKey)) {
+     return false
+   }
+   const index = await readBundledPluginIndex(root).catch(() => null)
+@@ -134,6 +146,8 @@ export async function bootstrapBundledPlugins(options: {
+   userDataPath: string
+   hostVersion: string
+   blockedPluginReason?: (pluginKey: string) => string | null
++  /** Return false to keep both the previous installation and its settings. */
++  migratePreferences?: (legacyKey: string, pluginKey: string) => boolean | Promise<boolean>
+   /** Runs before a retired plugin's files are deleted, e.g. to revoke its consent. */
+   beforeRetire?: (pluginKey: string) => void | Promise<void>
+   /** Runs after a retired plugin's files are gone, e.g. to clear its frame storage. */
+@@ -149,6 +163,19 @@ export async function bootstrapBundledPlugins(options: {
+     errors: []
+   }
+   for (const entry of index.plugins) {
++    const pin = loftBundles.find((item) => item.pluginKey === entry.pluginKey)
++    const legacy = pin && lock.plugins[pin.legacyKey]
++    // Never replace a user's catalog or custom install, including a modified former bundle.
++    if (
++      pin &&
++      legacy &&
++      (legacy.source.kind !== 'bundled' ||
++        legacy.source.bundleId !== pin.legacyKey ||
++        legacy.contentHash !== pin.legacyHash ||
++        !(await bundledInstallIsIntact(pluginsDir, pin.legacyKey, pin.legacyHash)))
++    ) {
++      continue
++    }
+     const locked = lock.plugins[entry.pluginKey]
+     // Why: a catalog install or update of the same plugin is the user's choice; never downgrade it.
+     if (locked && locked.source.kind !== 'bundled') {
+@@ -163,5 +190,9 @@
+       result.unchanged.push(entry.pluginKey)
+       continue
+     }
++    // Never repair over a modified local edition or an unrecognized lock.
++    if (pin && locked) {
++      continue
++    }
+     try {
+       const sourcePath = await resolveBundlePath(options.root, entry.path)
+@@ -196,6 +227,19 @@ export async function bootstrapBundledPlugins(options: {
+   }
+   // Why: a release that drops a bundled plugin must not leave it installed but unremovable.
+   const shipped = new Set(index.plugins.map((entry) => entry.pluginKey))
++  // Only the verified, successfully published replacement can take over preferences.
++  // A missing entry, blocked update, failed install or dev override must keep the old one.
++  const verified = new Set([...result.installed, ...result.unchanged])
++  for (const { legacyKey, pluginKey } of loftBundles) {
++    if (
++      !lock.plugins[legacyKey] ||
++      !verified.has(pluginKey) ||
++      options.blockedPluginReason?.(pluginKey) ||
++      !(await options.migratePreferences?.(legacyKey, pluginKey))
++    ) {
++      shipped.add(legacyKey)
++    }
++  }
+   for (const [pluginKey, locked] of Object.entries(lock.plugins)) {
+     if (locked.source.kind !== 'bundled' || shipped.has(pluginKey)) {
+       continue
+diff --git a/src/main/plugins/installation/plugin-install-staging.ts b/src/main/plugins/installation/plugin-install-staging.ts
+index cf628b94f0166d740a50d6e60e505462ab8c7587..f02d7ebeaf846ad90a981dfe78da701e035515ce 100644
+--- a/src/main/plugins/installation/plugin-install-staging.ts
++++ b/src/main/plugins/installation/plugin-install-staging.ts
+@@ -164,7 +164,11 @@ export async function installStagedPluginTree(input: {
+   if (!sourceInspection.ok) {
+     return sourceInspection
+   }
+-  const trustError = pluginInstallTrustError(sourceInspection.pluginKey, input.source)
++  const trustError = pluginInstallTrustError(
++    sourceInspection.pluginKey,
++    input.source,
++    sourceInspection.contentHash
++  )
+   if (trustError) {
+     return { ok: false, error: trustError }
+   }
+diff --git a/src/main/plugins/installation/plugin-install-trust.ts b/src/main/plugins/installation/plugin-install-trust.ts
+index 580dcb70f63d8afb163dc8745eb9f86ec68dcfe6..53a6c919b915c08f0cf91d53eeee3686a68edef4 100644
+--- a/src/main/plugins/installation/plugin-install-trust.ts
++++ b/src/main/plugins/installation/plugin-install-trust.ts
+@@ -1,4 +1,5 @@
+ import type { PluginInstallSource } from '../../../shared/plugins/installation/plugin-install-lockfile'
++import loftBundles from '../bootstrap/loft-bundles.json'
+ import {
+   isOfficialMarketplaceGitSource,
+   isOfficialOrganizationGitSource,
+@@ -8,8 +9,17 @@ import {
+ 
+ export function pluginInstallTrustError(
+   pluginKey: string,
+-  source: PluginInstallSource
++  source: PluginInstallSource,
++  contentHash?: string
+ ): string | null {
++  const pin = loftBundles.find((entry) => entry.pluginKey === pluginKey)
++  if (pin) {
++    return source.kind === 'bundled' &&
++      source.bundleId === pluginKey &&
++      pin.contentHash === contentHash
++      ? null
++      : 'Agent Loft requires the exact bundled plugin release'
++  }
+   if (source.kind === 'bundled') {
+     return source.bundleId === pluginKey && hasOfficialPluginPublisher(pluginKey)
+       ? null
+diff --git a/src/main/startup/plugin-startup/lazy-bundled-plugin-bootstrap.ts b/src/main/startup/plugin-startup/lazy-bundled-plugin-bootstrap.ts
+index 5e79a1cdbe12c644fa241bd0fc337aae4167d387..1ee6cb33337b0b8a3705a1ff92b92bbb161ab9f1 100644
+--- a/src/main/startup/plugin-startup/lazy-bundled-plugin-bootstrap.ts
++++ b/src/main/startup/plugin-startup/lazy-bundled-plugin-bootstrap.ts
+@@ -3,6 +3,7 @@ import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-h
+ import type { DesktopCore } from '../../core-desktop/desktop-core'
+ import type { Store } from '../../persistence/loading-store/store'
+ import { approveBundledPluginsFromStore } from '../../plugins/bootstrap/plugin-bundled-approval'
++import { migrateBundledPreferences } from '../../plugins/bootstrap/loft-plugin-preferences'
+ import { PluginBundledBootstrapCoordinator } from '../../plugins/bootstrap/plugin-bundled-bootstrap-coordinator'
+ import type { clearRemovedPluginSettings } from '../../plugins/installation/plugin-removal-settings'
+ import type { clearPluginFrameStorage } from '../../plugins/panels/guest-isolation/plugin-frame-guest-sessions'
+@@ -51,6 +52,18 @@ export function createLazyBundledPluginBootstrapRequester(
+       hostVersion: pluginHostVersion(app.getVersion()),
+       isEnabled: () => isPluginSystemEffectivelyEnabled(store.getSettings()),
+       blockedPluginReason: (pluginKey) => core.pluginKillListService?.reason(pluginKey) ?? null,
++      migratePreferences: async (legacyKey, pluginKey) => {
++        // Initial discovery may still be finding the user's development overrides.
++        await pluginService.whenReady()
++        if (
++          pluginService.findValidPlugin(legacyKey)?.isDev ||
++          pluginService.findValidPlugin(pluginKey)?.isDev
++        ) {
++          return false
++        }
++        migrateBundledPreferences(store, legacyKey, pluginKey)
++        return true
++      },
+       // Load both retirement helpers and persist pending-clear marker before removal starts.
+       beforeRetire: async (pluginKey) => {
+         const helpers = await loadRetirementHelpers()

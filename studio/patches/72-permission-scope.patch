@@ -1,0 +1,330 @@
+--- a/native/computer-use-macos/Sources/OrcaComputerUseMacOS/main.swift
++++ b/native/computer-use-macos/Sources/OrcaComputerUseMacOS/main.swift
+@@ -5657,14 +5657,14 @@
+ }
+ 
+ // Preserve argument boundaries, including spaces in the app name. Never inspect env entries.
+-private func peerArguments(_ pid: pid_t) -> [String]? {
++private func peerArguments(_ pid: pid_t, setup: Bool = false) -> [String]? {
+     var mib = [CTL_KERN, KERN_PROCARGS2, pid]
+     var size = Int(sysconf(_SC_ARG_MAX))
+     guard size > 4 else { return nil }
+     var bytes = [UInt8](repeating: 0, count: size)
+     guard sysctl(&mib, 3, &bytes, &size, nil, 0) == 0, size > 4 else { return nil }
+     let count = bytes.withUnsafeBytes { $0.loadUnaligned(as: Int32.self) }
+-    guard count == 2 || count == 3 else { return nil }
++    guard (2...(setup ? 5 : 3)).contains(count) else { return nil }
+     var rest = bytes[4..<size].drop(while: { $0 != 0 }).drop(while: { $0 == 0 })
+     var result: [String] = []
+     for _ in 0..<count {
+@@ -5924,7 +5924,32 @@
+     }
+ }
+ 
++@MainActor
++private func closeSetupWindows(expectedHostID: String) -> Bool {
++    guard let host = TrustedOrcaApplication.enclosingApplicationPath(helperBundlePath: Bundle.main.bundlePath),
++          TrustedOrcaApplication.isTrusted(bundleId: expectedHostID),
++          Bundle(path: host)?.bundleIdentifier == expectedHostID,
++          let id = Bundle.main.bundleIdentifier, id == expectedHostID + ".computer-use",
++          Bundle.main.bundlePath == host + "/Contents/Resources/Agent Loft Computer Use.app"
++    else { return false }
++    for app in NSRunningApplication.runningApplications(withBundleIdentifier: id) {
++        guard app.processIdentifier > 0, app.processIdentifier != getpid(),
++              let args = peerArguments(app.processIdentifier, setup: true),
++              TrustedOrcaApplication.isSetupWindow(
++                hostID: expectedHostID, host: host, helperID: app.bundleIdentifier,
++                bundle: app.bundleURL?.resolvingSymlinksInPath().path,
++                executable: app.executableURL?.resolvingSymlinksInPath().path, arguments: args
++              ), !app.isTerminated
++        else { continue }
++        if !app.terminate() && !app.isTerminated { return false }
++    }
++    return true
++}
++
+ let arguments = Array(CommandLine.arguments.dropFirst())
++if arguments.count == 2 && arguments.first == "--close-setup-windows" {
++    exit(closeSetupWindows(expectedHostID: arguments[1]) ? 0 : 1)
++}
+ let permissionLocale = arguments.firstIndex(of: "--locale").flatMap { index -> String? in
+     let valueIndex = index + 1
+     return valueIndex < arguments.count ? arguments[valueIndex] : nil
+--- a/native/computer-use-macos/Sources/OrcaComputerUseMacOSCore/TrustedOrcaApplication.swift
++++ b/native/computer-use-macos/Sources/OrcaComputerUseMacOSCore/TrustedOrcaApplication.swift
+@@ -48,6 +48,19 @@
+         return canonicalPath(peerBundlePath) == enclosing
+     }
+ 
++    /// Status probes and the long-running agent share the setup app's identity.
++    public static func isSetupWindow(
++        hostID: String, host: String, helperID: String?, bundle: String?,
++        executable: String?, arguments: [String]
++    ) -> Bool {
++        let expected = host + "/Contents/Resources/Agent Loft Computer Use.app"
++        guard isTrusted(bundleId: hostID), helperID == hostID + ".computer-use",
++              bundle == expected, executable == expected + "/Contents/MacOS/agent-loft-computer-use",
++              arguments.count >= 2, arguments.first == executable
++        else { return false }
++        return arguments[1] == "--permission" || arguments[1] == "--permissions"
++    }
++
+     private static func canonicalPath(_ path: String) -> String {
+         var canonical = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL.path
+         while canonical.count > 1 && canonical.hasSuffix("/") {
+--- a/native/computer-use-macos/Tests/OrcaComputerUseMacOSTests/TrustedOrcaApplicationTests.swift
++++ b/native/computer-use-macos/Tests/OrcaComputerUseMacOSTests/TrustedOrcaApplicationTests.swift
+@@ -3,6 +3,32 @@
+ 
+ final class TrustedOrcaApplicationTests: XCTestCase {
+     private let helper = "/Applications/Agent Loft.app/Contents/Resources/Agent Loft Computer Use.app"
++
++    func testSetupWindowsAreScopedToHostAndMode() {
++        let binary = helper + "/Contents/MacOS/agent-loft-computer-use"
++        for hostID in TrustedOrcaApplication.trustedBundleIds {
++            let id = hostID + ".computer-use"
++            func accepts(_ args: [String], _ target: String, _ path: String, _ exe: String) -> Bool {
++                TrustedOrcaApplication.isSetupWindow(
++                    hostID: hostID, host: "/Applications/Agent Loft.app", helperID: target,
++                    bundle: path, executable: exe, arguments: args
++                )
++            }
++            let setup = [binary, "--permissions"]
++            XCTAssertTrue(accepts(setup, id, helper, binary))
++            XCTAssertTrue(accepts([binary, "--permission", "screenshots", "--locale", "fr"], id, helper, binary))
++            for other in TrustedOrcaApplication.trustedBundleIds where other != hostID {
++                XCTAssertFalse(accepts(setup, other + ".computer-use", helper, binary))
++            }
++            XCTAssertFalse(accepts(setup, id + ".x", helper, binary))
++            XCTAssertFalse(accepts(setup, id, "/other" + helper, binary))
++            XCTAssertFalse(accepts(setup, id, helper, "/other" + binary))
++            XCTAssertFalse(accepts(["fake", "--permissions"], id, helper, binary))
++            for mode in ["--permission-status", "--agent", "--permissions-extra", "--close-setup-windows"] {
++                XCTAssertFalse(accepts([binary, mode, "--permissions"], id, helper, binary))
++            }
++        }
++    }
+ 
+     func testOnlyAgentLoftBundleIdsAreTrusted() {
+         XCTAssertTrue(TrustedOrcaApplication.isTrusted(bundleId: "com.yuzheng.agentloft.studio"))
+--- /dev/null
++++ b/src/main/computer/macos-permissions/loft-permission-reset.test.ts
+@@ -0,0 +1,100 @@
++import { afterEach, beforeEach, expect, it, vi } from 'vitest'
++import { BUNDLE_ID } from '../../../shared/loft-build'
++import { resetComputerUsePermissions } from './macos-computer-use-permissions'
++
++const mock = vi.hoisted(() => ({
++  realpath: vi.fn(),
++  run: vi.fn(),
++  resolve: vi.fn(),
++  identity: vi.fn(),
++  reset: vi.fn(),
++  invalidate: vi.fn()
++}))
++vi.mock('node:fs/promises', () => ({ realpath: mock.realpath }))
++vi.mock('@orca/process-host', () => ({ runProcess: mock.run }))
++vi.mock('../computer-team-policy', () => ({ assertTeamAllowsComputerUse: vi.fn() }))
++vi.mock('../../startup/quit/host-shutdown-state', () => ({ isHostShuttingDown: () => false }))
++vi.mock('../macos-native/macos-native-provider-paths', () => ({
++  resolveMacOSComputerUseAppPath: mock.resolve
++}))
++vi.mock('../../macos-permissions/macos-tcc-reset', () => ({
++  readMacosBundleId: mock.identity,
++  resetMacosTccPermission: mock.reset
++}))
++vi.mock('./macos-computer-use-permission-status', () => ({
++  resolveComputerUseHelperUnavailableReason: () => null
++}))
++vi.mock('./macos-computer-use-permission-status-gate', () => ({
++  computerUsePermissionStatusGate: { invalidate: mock.invalidate, read: async () => ({}) }
++}))
++
++const host = '/fixture/Agent Loft.app'
++const helper = `${host}/Contents/Resources/Agent Loft Computer Use.app`
++const program = `${helper}/Contents/MacOS/agent-loft-computer-use`
++const id = `${BUNDLE_ID}.computer-use`
++const other = BUNDLE_ID.endsWith('.trial')
++  ? 'com.yuzheng.agentloft.studio'
++  : 'com.yuzheng.agentloft.studio.trial'
++
++beforeEach(() => {
++  vi.resetAllMocks()
++  mock.resolve.mockReturnValue(helper)
++  mock.realpath.mockImplementation(async (path: string) =>
++    path === process.execPath ? `${host}/Contents/MacOS/Agent Loft` : path
++  )
++  mock.identity.mockImplementation(async (path: string) => (path === host ? BUNDLE_ID : id))
++  mock.run.mockResolvedValue({ code: 0 })
++  mock.reset.mockResolvedValue({ ok: true })
++})
++afterEach(() => {
++  vi.restoreAllMocks()
++})
++
++it('closes setup windows through this host’s nested executable and resets only its ID', async () => {
++  await Promise.all([resetComputerUsePermissions(), resetComputerUsePermissions()])
++  expect(mock.run.mock.calls).toEqual([
++    [{ program, args: ['--close-setup-windows', BUNDLE_ID], timeoutMs: 10_000 }]
++  ])
++  expect(mock.reset.mock.calls).toEqual([
++    ['Accessibility', id],
++    ['ScreenCapture', id]
++  ])
++  expect(mock.invalidate).toHaveBeenCalledTimes(1)
++})
++
++it.each([
++  [other, id],
++  [BUNDLE_ID, `${other}.computer-use`],
++  [BUNDLE_ID, `${id}.fake`],
++  [BUNDLE_ID, null]
++])('rejects mismatched host %s or helper %s', async (hostID, helperID) => {
++  mock.identity.mockResolvedValueOnce(hostID).mockResolvedValueOnce(helperID)
++  await expect(resetComputerUsePermissions()).rejects.toThrow('identity')
++  expect(mock.run).not.toHaveBeenCalled()
++  expect(mock.reset).not.toHaveBeenCalled()
++})
++
++it('rejects a different installation', async () => {
++  mock.resolve.mockReturnValue(`/other${helper}`)
++  await expect(resetComputerUsePermissions()).rejects.toThrow('identity')
++  expect(mock.run).not.toHaveBeenCalled()
++  expect(mock.reset).not.toHaveBeenCalled()
++})
++
++it.each([helper, program])('rejects redirected path %s', async (redirect) => {
++  mock.realpath.mockImplementation(async (path: string) => {
++    if (path === process.execPath) {
++      return `${host}/Contents/MacOS/Agent Loft`
++    }
++    return path === redirect ? `/other${path}` : path
++  })
++  await expect(resetComputerUsePermissions()).rejects.toThrow('identity')
++  expect(mock.run).not.toHaveBeenCalled()
++  expect(mock.reset).not.toHaveBeenCalled()
++})
++
++it('stops before reset if cleanup fails', async () => {
++  mock.run.mockResolvedValue({ code: 1 })
++  await expect(resetComputerUsePermissions()).rejects.toThrow('Could not close')
++  expect(mock.reset).not.toHaveBeenCalled()
++})
+--- /dev/null
++++ b/src/main/computer/macos-permissions/loft-setup-windows.ts
+@@ -0,0 +1,33 @@
++import { realpath } from 'node:fs/promises'
++import { join, resolve } from 'node:path'
++import { BUNDLE_ID } from '../../../shared/loft-build'
++import { runProcess } from '@orca/process-host'
++import { readMacosBundleId } from '../../macos-permissions/macos-tcc-reset'
++import { RuntimeClientError } from '../runtime-client-error'
++
++export const COMPUTER_USE_BUNDLE_ID = `${BUNDLE_ID}.computer-use`
++
++export async function closeExistingPermissionHelpers(helper: string): Promise<void> {
++  const executable = await realpath(process.execPath)
++  const host = resolve(executable, '../../..')
++  const expected = join(host, 'Contents/Resources/Agent Loft Computer Use.app')
++  const program = join(expected, 'Contents/MacOS/agent-loft-computer-use')
++  if (
++    executable !== join(host, 'Contents/MacOS/Agent Loft') ||
++    helper !== expected ||
++    (await realpath(helper)) !== expected ||
++    (await realpath(program)) !== program ||
++    (await readMacosBundleId(host)) !== BUNDLE_ID ||
++    (await readMacosBundleId(helper)) !== COMPUTER_USE_BUNDLE_ID
++  ) {
++    throw new RuntimeClientError('accessibility_error', 'Unexpected Computer Use helper identity')
++  }
++  const result = await runProcess({
++    program,
++    args: ['--close-setup-windows', BUNDLE_ID],
++    timeoutMs: 10_000
++  })
++  if (result.code !== 0) {
++    throw new RuntimeClientError('accessibility_error', 'Could not close Computer Use setup windows')
++  }
++}
+--- a/src/main/computer/macos-permissions/macos-computer-use-permissions.ts
++++ b/src/main/computer/macos-permissions/macos-computer-use-permissions.ts
+@@ -1,6 +1,5 @@
+-import { BUNDLE_ID } from '../../../shared/loft-build'
+ import { spawn } from 'node:child_process'
+-import { runProcess } from '@orca/process-host'
++import { closeExistingPermissionHelpers, COMPUTER_USE_BUNDLE_ID } from './loft-setup-windows'
+ import { assertTeamAllowsComputerUse } from '../computer-team-policy'
+ import { RuntimeClientError } from '../runtime-client-error'
+ import {
+@@ -8,7 +7,7 @@
+   COMPUTER_SCREEN_LOCKED_MESSAGE
+ } from '../../../shared/computer/computer-use-runtime-types'
+ import { isHostShuttingDown } from '../../startup/quit/host-shutdown-state'
+-import { readMacosBundleId, resetMacosTccPermission } from '../../macos-permissions/macos-tcc-reset'
++import { resetMacosTccPermission } from '../../macos-permissions/macos-tcc-reset'
+ import { resolveMacOSComputerUseAppPath } from '../macos-native/macos-native-provider-paths'
+ import { resolveComputerUseHelperUnavailableReason } from './macos-computer-use-permission-status'
+ import { computerUsePermissionStatusGate } from './macos-computer-use-permission-status-gate'
+@@ -18,8 +17,6 @@
+   ComputerUsePermissionSetupResult,
+   ComputerUsePermissionStatusResult
+ } from '../../../shared/computer/computer-use-permissions-types'
+-
+-const DEFAULT_COMPUTER_USE_BUNDLE_ID = BUNDLE_ID + '.computer-use'
+ 
+ // One setup-helper spawn per 5s across every permission, on the monotonic clock; claimed synchronously.
+ const SETUP_HELPER_LAUNCH_WINDOW_MS = 5_000
+@@ -136,7 +133,7 @@
+   }
+   assertTeamAllowsComputerUse()
+   // Kill and relaunch so a repeated click always brings the helper back to the front.
+-  await closeExistingPermissionHelpers()
++  await closeExistingPermissionHelpers(request.helperAppPath)
+   if (generation !== setupGeneration || isHostShuttingDown()) {
+     return 'cancelled'
+   }
+@@ -146,7 +143,7 @@
+     ['-n', request.helperAppPath, '--args', ...request.helperArgs],
+     { detached: true, stdio: 'ignore' }
+   )
+-  // Measured after the spawn so a slow pkill can't pull the next spawn inside the window.
++  // Measured after the spawn so a slow cleanup can't pull the next spawn inside the window.
+   lastLaunch = {
+     seq: request.seq,
+     coversSeq: setupRequestSeq,
+@@ -288,9 +285,9 @@
+     throw new RuntimeClientError('accessibility_error', unavailableReason)
+   }
+ 
+-  const bundleId = (await readMacosBundleId(helperAppPath)) ?? DEFAULT_COMPUTER_USE_BUNDLE_ID
++  const bundleId = COMPUTER_USE_BUNDLE_ID
+   await setupLaunchInFlight?.done.catch(() => {})
+-  await closeExistingPermissionHelpers()
++  await closeExistingPermissionHelpers(helperAppPath)
+   try {
+     await resetTccPermission('Accessibility', bundleId)
+     await resetTccPermission('ScreenCapture', bundleId)
+@@ -302,23 +299,6 @@
+   return {
+     ...(await computerUsePermissionStatusGate.read()),
+     bundleId
+-  }
+-}
+-
+-async function closeExistingPermissionHelpers(): Promise<void> {
+-  // Preserve concurrent status probes when replacing permission-setup helpers.
+-  const setupHelperPatterns = [
+-    'agent-loft-computer-use[[:space:]]+--permission([[:space:]]|$)',
+-    'agent-loft-computer-use[[:space:]]+--permissions([[:space:]]|$)'
+-  ]
+-  for (const pattern of setupHelperPatterns) {
+-    // Only actual completion permits a later launch; a timeout can settle before child exit.
+-    await runProcess({
+-      program: '/usr/bin/pkill',
+-      args: ['-f', pattern],
+-      timeoutMs: null,
+-      stdio: 'ignore'
+-    }).catch(() => undefined)
+   }
+ }
+ 

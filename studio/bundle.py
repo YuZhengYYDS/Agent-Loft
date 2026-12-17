@@ -14,7 +14,8 @@ PRODUCT_VERSION = json.loads((ROOT / "studio/product.json").read_text())["versio
 
 
 def profile_name(trial):
-    return f"{NAME} {PRODUCT_VERSION} Trial" if trial else NAME
+    # Patch upgrades must keep the existing trial user-data directory.
+    return f"{NAME} 1.6.0 Trial" if trial else NAME
 
 
 def bundle_id(trial):
@@ -53,6 +54,31 @@ def name_helpers(contents, app_id):
         plist.write_bytes(plistlib.dumps(info))
         renamed = helper.rename(helper.with_name(helper.name.replace("Orca", NAME, 1)))
         sp.run(["codesign", "--force", "--sign", "-", "--timestamp=none", renamed], check=True)
+
+
+UPSTREAM_HELPERS = ("Orca Menu Bar.app", "Orca Computer Use.app")
+
+
+def replace_native_helpers(resources, scratch, trial=False):
+    """Only ship helpers built from this prepared source in private staging."""
+    sys.path.insert(0, str(ROOT / "studio/tools"))
+    import build_native_helpers as helpers
+
+    folder = scratch / "native-helpers"
+    helpers.build_helpers(folder)
+    for name in UPSTREAM_HELPERS:
+        if not (resources / name).is_dir():
+            raise FileNotFoundError(f"Signed runtime has no {name}; review the helper swap")
+        shutil.rmtree(resources / name)
+    for helper in helpers.registered_helpers(trial):
+        built = folder / helper["app"]
+        info = plistlib.loads((built / "Contents/Info.plist").read_bytes())
+        if (info["CFBundleIdentifier"], info["CFBundleShortVersionString"], info["CFBundleExecutable"]) != (
+                helper["bundle_id"], PRODUCT_VERSION, helper["executable"]):
+            raise ValueError(f"{built} is not the {PRODUCT_VERSION} helper; rebuild it")
+        sp.run(["codesign", "--verify", "--deep", "--strict", built], check=True)
+        # The outer signature seals these already signed apps without re-signing them.
+        sp.run(["ditto", built, resources / helper["app"]], check=True)
 
 
 def verify_cli(launcher, home):
@@ -100,6 +126,7 @@ def bundle(original, destination, *, trial=False):
         rename_executable(contents, info)
         app_id = bundle_id(trial)
         name_helpers(contents, app_id)
+        replace_native_helpers(resources, scratch, trial)
         # The local signature cannot claim the upstream helper's macOS privacy grants.
         agents = contents / "Helpers/Orca Agents.app"
         if agents.exists():
