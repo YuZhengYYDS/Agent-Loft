@@ -1,0 +1,551 @@
+--- a/src/main/computer/macos-permissions/macos-computer-use-permissions.ts
++++ b/src/main/computer/macos-permissions/macos-computer-use-permissions.ts
+@@ -20,14 +20,10 @@
+ 
+ // One setup-helper spawn per 5s across every permission, on the monotonic clock; claimed synchronously.
+ const SETUP_HELPER_LAUNCH_WINDOW_MS = 5_000
+-// Requests are numbered on arrival; a queued request loses to any later one (latest wins).
+-type SetupLaunchRequest = { seq: number; helperAppPath: string; helperArgs: string[] }
++type SetupLaunchRequest = { helperAppPath: string; helperArgs: string[] }
+ type SetupLaunchOutcome = 'launched' | 'cancelled'
+-let setupLaunchInFlight: { seq: number; done: Promise<SetupLaunchOutcome> } | null = null
+-let setupRequestSeq = 0
+-let lastLaunch: { seq: number; coversSeq: number; argsKey: string; at: number } | null = null
+-let queuedSetupLaunch: SetupLaunchRequest | null = null
+-let queuedSetupTimer: ReturnType<typeof setTimeout> | null = null
++let setupLaunchInFlight: Promise<SetupLaunchOutcome> | null = null
++let lastLaunchAt = Number.NEGATIVE_INFINITY
+ // Bumped by reset so Opens still waiting on status never launch afterwards.
+ let setupGeneration = 0
+ // Opens that arrive mid-reset wait for it, so reset's helper cleanup can't kill what they open.
+@@ -38,90 +34,25 @@
+   permissionId?: ComputerUsePermissionId,
+   options: { locale?: string; skipGranted?: boolean } = {}
+ ): Promise<ComputerUsePermissionSetupResult> {
+-  return openComputerUsePermissionsAsync(permissionId, options, ++setupRequestSeq, setupGeneration)
++  return openComputerUsePermissionsAsync(permissionId, options, setupGeneration)
+ }
+ 
+ function cancelPendingSetupLaunches(): void {
+   setupGeneration += 1
+-  if (queuedSetupTimer) {
+-    clearTimeout(queuedSetupTimer)
+-    queuedSetupTimer = null
+-  }
+-  queuedSetupLaunch = null
+-}
+-
+-const setupWindowOpensAt = (): number =>
+-  (lastLaunch?.at ?? Number.NEGATIVE_INFINITY) + SETUP_HELPER_LAUNCH_WINDOW_MS
+-
+-// Launches now, or queues for when the window reopens; a later request supersedes a queued one.
+-async function requestSetupHelperLaunch(
+-  request: SetupLaunchRequest
+-): Promise<SetupLaunchOutcome | 'queued' | 'superseded'> {
+-  // A newer request already spawned; showing this older one now would replace it.
+-  if (lastLaunch && request.seq <= lastLaunch.seq) {
+-    return 'superseded'
+-  }
+-  if (setupLaunchInFlight && request.seq < setupLaunchInFlight.seq) {
+-    return (await setupLaunchInFlight.done) === 'launched' ? 'superseded' : 'cancelled'
+-  }
+-  if (!setupLaunchInFlight && performance.now() >= setupWindowOpensAt() && !queuedSetupLaunch) {
+-    return startSetupHelperLaunch(request)
+-  }
+-  if (!queuedSetupLaunch || request.seq > queuedSetupLaunch.seq) {
+-    queuedSetupLaunch = request
+-  }
+-  armQueuedSetupTimer()
+-  return 'queued'
+-}
+-
+-function armQueuedSetupTimer(): void {
+-  if (queuedSetupTimer || setupLaunchInFlight || !queuedSetupLaunch) {
+-    return
+-  }
+-  queuedSetupTimer = setTimeout(
+-    () => {
+-      queuedSetupTimer = null
+-      // Timers can fire a fraction early; never spawn inside the window.
+-      if (performance.now() < setupWindowOpensAt()) {
+-        armQueuedSetupTimer()
+-        return
+-      }
+-      const queued = queuedSetupLaunch
+-      queuedSetupLaunch = null
+-      // Same-args requests that arrived before the last spawn were already shown by it.
+-      const covered =
+-        queued &&
+-        lastLaunch &&
+-        (queued.seq <= lastLaunch.seq ||
+-          (lastLaunch.argsKey === queued.helperArgs.join(' ') &&
+-            queued.seq <= lastLaunch.coversSeq))
+-      if (queued && !covered) {
+-        void startSetupHelperLaunch(queued).catch((error) => {
+-          console.error('[computer-use] queued setup helper launch failed:', error)
+-        })
+-      }
+-    },
+-    Math.max(0, Math.ceil(setupWindowOpensAt() - performance.now()))
+-  )
+-  queuedSetupTimer.unref?.()
+-}
+-
+-function startSetupHelperLaunch(request: SetupLaunchRequest): Promise<SetupLaunchOutcome> {
++}
++
++// Never replay a click after cancellation. Explicit setup can be retried after the floor.
++function requestSetupHelperLaunch(request: SetupLaunchRequest): Promise<SetupLaunchOutcome> {
++  if (setupLaunchInFlight || performance.now() - lastLaunchAt < SETUP_HELPER_LAUNCH_WINDOW_MS) {
++    throw new RuntimeClientError('accessibility_error', 'Computer Use setup was just requested')
++  }
+   const generation = setupGeneration
+-  // Publish the owner before cleanup can yield to another Open or Reset.
+-  const launch = {
+-    seq: request.seq,
+-    done: Promise.resolve()
+-      .then(() => launchSetupHelper(request, generation))
+-      .finally(() => {
+-        if (setupLaunchInFlight === launch) {
+-          setupLaunchInFlight = null
+-          armQueuedSetupTimer()
+-        }
+-      })
+-  }
+-  setupLaunchInFlight = launch
+-  return launch.done
++  setupLaunchInFlight = Promise.resolve()
++    .then(() => launchSetupHelper(request, generation))
++    .finally(() => {
++      setupLaunchInFlight = null
++    })
++  return setupLaunchInFlight
+ }
+ 
+ async function launchSetupHelper(
+@@ -144,20 +75,14 @@
+     { detached: true, stdio: 'ignore' }
+   )
+   // Measured after the spawn so a slow cleanup can't pull the next spawn inside the window.
+-  lastLaunch = {
+-    seq: request.seq,
+-    coversSeq: setupRequestSeq,
+-    argsKey: request.helperArgs.join(' '),
+-    at: performance.now()
+-  }
++  lastLaunchAt = performance.now()
+   helper.unref()
+   return 'launched'
+ }
+ 
+ async function openComputerUsePermissionsAsync(
+   permissionId: ComputerUsePermissionId | undefined,
+-  { locale, skipGranted }: { locale?: string; skipGranted?: boolean },
+-  seq: number,
++  { locale }: { locale?: string; skipGranted?: boolean },
+   generation: number
+ ): Promise<ComputerUsePermissionSetupResult> {
+   assertTeamAllowsComputerUse()
+@@ -185,7 +110,11 @@
+     await resetInProgress.catch(() => {})
+   }
+   assertTeamAllowsComputerUse()
+-  const status = await computerUsePermissionStatusGate.peek()
++  // A second click must not wait behind the probe timer and reopen a dismissed dialog.
++  if (setupLaunchInFlight || performance.now() - lastLaunchAt < SETUP_HELPER_LAUNCH_WINDOW_MS) {
++    throw new RuntimeClientError('accessibility_error', 'Computer Use setup was just requested')
++  }
++  const status = await computerUsePermissionStatusGate.read()
+   assertTeamAllowsComputerUse()
+   if (status.helperUnavailableReason) {
+     throw new RuntimeClientError('accessibility_error', status.helperUnavailableReason)
+@@ -194,7 +123,11 @@
+   if (status.sessionLocked) {
+     throw new RuntimeClientError(COMPUTER_ERROR_CODES.screen_locked, COMPUTER_SCREEN_LOCKED_MESSAGE)
+   }
+-  const nextStep = nextPermissionStep(status.permissions)
++  const relevant = status.permissions.filter((entry) => !permissionId || entry.id === permissionId)
++  if (!relevant.length || relevant.some((entry) => entry.status === 'unsupported')) {
++    throw new RuntimeClientError('accessibility_error', 'Unavailable Computer Use permission')
++  }
++  const nextStep = nextPermissionStep(relevant)
+   if (generation !== setupGeneration || isHostShuttingDown()) {
+     // An error rather than launchedHelper: false, which clients render as "setup complete".
+     throw new RuntimeClientError(
+@@ -203,13 +136,7 @@
+     )
+   }
+ 
+-  const alreadyGranted = permissionId
+-    ? skipGranted === true &&
+-      status.permissions.some(
+-        (permission) => permission.id === permissionId && permission.status === 'granted'
+-      )
+-    : !nextStep
+-  if (alreadyGranted) {
++  if (!nextStep) {
+     return {
+       platform: process.platform,
+       helperAppPath,
+@@ -225,7 +152,7 @@
+     // Why: the helper renders permission copy in the app's UI language.
+     helperArgs.push('--locale', locale)
+   }
+-  const launch = await requestSetupHelperLaunch({ seq, helperAppPath, helperArgs })
++  const launch = await requestSetupHelperLaunch({ helperAppPath, helperArgs })
+   if (launch === 'cancelled') {
+     throw new RuntimeClientError(
+       'accessibility_error',
+@@ -237,10 +164,8 @@
+     platform: process.platform,
+     helperAppPath,
+     permissionId,
+-    openedSettings: launch === 'launched' && permissionId !== undefined,
+-    // Also true when superseded: a newer request's helper is already showing.
++    openedSettings: permissionId !== undefined,
+     launchedHelper: true,
+-    launchQueued: launch === 'queued',
+     permissions: status.permissions,
+     nextStep
+   }
+@@ -286,7 +211,7 @@
+   }
+ 
+   const bundleId = COMPUTER_USE_BUNDLE_ID
+-  await setupLaunchInFlight?.done.catch(() => {})
++  await setupLaunchInFlight?.catch(() => {})
+   await closeExistingPermissionHelpers(helperAppPath)
+   try {
+     await resetTccPermission('Accessibility', bundleId)
+@@ -320,5 +245,7 @@
+   if (!missing) {
+     return null
+   }
+-  return `Grant ${missing.id === 'accessibility' ? 'Accessibility' : 'Screen Recording'} to Agent Loft Computer Use, then retry get-app-state.`
+-}
++  return missing.id === 'accessibility'
++    ? 'Check Accessibility for Agent Loft Computer Use.'
++    : 'Check Screen Recording for the current Agent Loft installation.'
++}
+--- a/src/main/computer/macos-permissions/macos-computer-use-permission-status.ts
++++ b/src/main/computer/macos-permissions/macos-computer-use-permission-status.ts
+@@ -117,5 +117,13 @@
+     throw new RuntimeClientError('accessibility_error', `Could not check permissions: ${detail}`)
+   }
+   const status: HelperPermissionStatus = JSON.parse(result.stdout)
++  if (
++    !status ||
++    typeof status.sessionLocked !== 'boolean' ||
++    (status.accessibility !== 'granted' && status.accessibility !== 'not-granted') ||
++    (status.screenshots !== 'granted' && status.screenshots !== 'not-granted')
++  ) {
++    throw new RuntimeClientError('accessibility_error', 'Invalid Computer Use status response')
++  }
+   return status
+ }
+--- a/src/renderer/src/components/settings/computer-use/ComputerUsePane.tsx
++++ b/src/renderer/src/components/settings/computer-use/ComputerUsePane.tsx
+@@ -378,7 +378,7 @@
+                     disabled={
+                       resetting ||
+                       pending ||
+-                      status === 'unsupported' ||
++                      status !== 'not-granted' ||
+                       helperUnavailableReason !== null
+                     }
+                     onClick={() => void openPermission(permission.id)}
+--- a/src/renderer/src/components/onboarding/onboarding-feature-setup.ts
++++ b/src/renderer/src/components/onboarding/onboarding-feature-setup.ts
+@@ -33,7 +33,7 @@
+ 
+ export const DEFAULT_ONBOARDING_FEATURE_SETUP_SELECTION: OnboardingFeatureSetupSelection = {
+   browserUse: true,
+-  computerUse: true,
++  computerUse: false,
+   orchestration: true,
+   linearTickets: false
+ }
+@@ -229,10 +229,10 @@
+       } else {
+         const needsMacPermissions =
+           status.platform === 'darwin' &&
+-          status.permissions.some((permission) => permission.status !== 'granted')
++          !status.sessionLocked &&
++          status.permissions.some((permission) => permission.status === 'not-granted')
+         if (needsMacPermissions) {
+-          await deps.openComputerUsePermissionSetup()
+-          computerUsePermissionsOpened = true
++          computerUsePermissionsOpened = (await deps.openComputerUsePermissionSetup()).launchedHelper
+         }
+       }
+     } catch (error) {
+--- a/src/main/ipc/developer-permissions/developer-permissions.ts
++++ b/src/main/ipc/developer-permissions/developer-permissions.ts
+@@ -179,6 +179,13 @@
+     return { id, status: 'unsupported', openedSystemSettings: false }
+   }
+ 
++  if (id === 'accessibility' || id === 'screen' || id === 'microphone' || id === 'camera') {
++    const state = await getPermissionState(id)
++    if (state.status === 'granted') {
++      return { id, status: 'granted', openedSystemSettings: false }
++    }
++  }
++
+   if (id === 'microphone' || id === 'camera') {
+     // Previously denied/restricted access cannot prompt again; fall back to Privacy settings.
+     const granted = await systemPreferences.askForMediaAccess(id)
+--- a/src/shared/computer/computer-use-error-recovery.ts
++++ b/src/shared/computer/computer-use-error-recovery.ts
+@@ -75,6 +75,11 @@
+         'Use a semantic alternative such as `set-value` or `click`, or install the missing desktop dependency if the error names one.'
+       )
+     case 'permission_denied':
++      if (message?.includes('computer-use agent peer') || message?.includes('computer-use agent token')) {
++        return recoverWith(
++          'Stop. Agent authentication failed. Check that the running app and sidecar belong to the same signed installation. Do not reset privacy grants.'
++        )
++      }
+       if (message?.includes('target_elevated')) {
+         return recoverWith(
+           'Do not retry: Windows blocks input from a non-administrator Orca to an app running as administrator.',
+@@ -82,7 +87,7 @@
+         )
+       }
+       return recoverWith(
+-        'Run `orca computer permissions --json`, or `orca computer permissions --id accessibility --json` / `--id screenshots --json` when the message names one missing permission.',
++        'A denial alone does not identify a missing privacy grant. Do not open setup or reset access automatically.',
+         'For remote or SSH targets, verify the command is running inside an active graphical desktop session.'
+       )
+     case 'screen_locked':
+@@ -152,7 +157,7 @@
+     case 'screenshot_failed':
+       return recoverWith(
+         'If the accessibility tree is sufficient, rerun the command with `--no-screenshot` instead of retrying the same screenshot capture.',
+-        'If the message mentions Screen Recording or screenshots permission, run `orca computer permissions --id screenshots --json` and grant access before retrying.',
++        'Only open Screen Recording setup if the user explicitly requests it and the grant is missing.',
+         'If the message mentions the payload cap, target a smaller/current window or use `--no-screenshot`.'
+       )
+     case 'accessibility_error':
+@@ -165,7 +170,7 @@
+       }
+       return recoverWith(
+         'Run `orca computer capabilities --json` to confirm the provider is available before retrying.',
+-        'If the message mentions permissions, run `orca computer permissions --id accessibility --json` and grant access.',
++        'Only open Accessibility setup if the user explicitly requests it and the grant is missing.',
+         'Do not loop on the same action if provider availability or permissions remain unchanged.'
+       )
+     default:
+--- a/src/cli/skills/guides/orca-computer-use.md
++++ b/src/cli/skills/guides/orca-computer-use.md
+@@ -225,7 +225,7 @@
+ - `action_timeout`: inspect current state before retrying, then use a simpler semantic action or `--no-screenshot` if observation is slow.
+ - `wait_timeout`: the condition did not hold in time. Run `get-app-state` to see what the app shows; wait again with a longer `--timeout` only if it is still working, otherwise match text the tree actually shows.
+ - `verification_failed`: the write was read back and the element holds a different value, so the action failed. Run `get-app-state` to see which field changed. For editable text, click the intended field and confirm focus, select all (`cmd+a` on macOS, `ctrl+a` on Windows/Linux), then use `type-text` and inspect the resulting value instead of repeating `set-value`.
+-- `screenshot_failed`: use `--no-screenshot` if tree state is enough; if the message names Screen Recording or screenshots permission, run `AGENT_LOFT computer permissions --id screenshots --json`.
+-- `accessibility_error`: run `AGENT_LOFT computer capabilities --json`; if the message names Accessibility permission, run `AGENT_LOFT computer permissions --id accessibility --json`. If it says an action answered with an error, the action may still have run: check with `get-app-state` before repeating it, since a second run can undo the first.
++- `screenshot_failed`: use `--no-screenshot` if tree state is enough; only open Screen Recording setup at the explicit request of the user.
++- `accessibility_error`: run `AGENT_LOFT computer capabilities --json`. If it says an action answered with an error, the action may still have run: check with `get-app-state` before repeating it, since a second run can undo the first.
+ - Empty tree or no screenshot: app may have no visible window, be minimized, or need permissions.
+-- Permission errors: run `AGENT_LOFT computer permissions --json`, or `AGENT_LOFT computer permissions --id accessibility --json` / `--id screenshots --json` when the message names one permission, use the setup UI, then retry.
++- Peer or token rejection means authentication failed. Stop and check the running installation. Never reset grants or open setup automatically. Use `AGENT_LOFT computer permissions --id accessibility --json` or `--id screenshots --json` only for a missing grant when the user explicitly requests setup. Stop on cancellation.
+--- a/src/cli/skills/bundled-skill-guides.ts
++++ b/src/cli/skills/bundled-skill-guides.ts
+@@ -1625,10 +1625,10 @@
+   "- `action_timeout`: inspect current state before retrying, then use a simpler semantic action or `--no-screenshot` if observation is slow.",
+   "- `wait_timeout`: the condition did not hold in time. Run `get-app-state` to see what the app shows; wait again with a longer `--timeout` only if it is still working, otherwise match text the tree actually shows.",
+   "- `verification_failed`: the write was read back and the element holds a different value, so the action failed. Run `get-app-state` to see which field changed. For editable text, click the intended field and confirm focus, select all (`cmd+a` on macOS, `ctrl+a` on Windows/Linux), then use `type-text` and inspect the resulting value instead of repeating `set-value`.",
+-  "- `screenshot_failed`: use `--no-screenshot` if tree state is enough; if the message names Screen Recording or screenshots permission, run `AGENT_LOFT computer permissions --id screenshots --json`.",
+-  "- `accessibility_error`: run `AGENT_LOFT computer capabilities --json`; if the message names Accessibility permission, run `AGENT_LOFT computer permissions --id accessibility --json`. If it says an action answered with an error, the action may still have run: check with `get-app-state` before repeating it, since a second run can undo the first.",
++  "- `screenshot_failed`: use `--no-screenshot` if tree state is enough; only open Screen Recording setup at the explicit request of the user.",
++  "- `accessibility_error`: run `AGENT_LOFT computer capabilities --json`. If it says an action answered with an error, the action may still have run: check with `get-app-state` before repeating it, since a second run can undo the first.",
+   "- Empty tree or no screenshot: app may have no visible window, be minimized, or need permissions.",
+-  "- Permission errors: run `AGENT_LOFT computer permissions --json`, or `AGENT_LOFT computer permissions --id accessibility --json` / `--id screenshots --json` when the message names one permission, use the setup UI, then retry.",
++  "- Peer or token rejection means authentication failed. Stop and check the running installation. Never reset grants or open setup automatically. Use `AGENT_LOFT computer permissions --id accessibility --json` or `--id screenshots --json` only for a missing grant when the user explicitly requests setup. Stop on cancellation.",
+   "",
+ ].join('\n')
+ 
+--- a/src/cli/computer/computer.ts
++++ b/src/cli/computer/computer.ts
+@@ -72,9 +72,9 @@
+         `Permissions: ${value.permissions?.map((permission) => `${permission.id}=${permission.status}`).join(', ') ?? 'unknown'}`,
+         value.nextStep
+           ? `Next: ${value.nextStep}`
+-          : 'Computer Use permissions are already granted.',
++          : 'The requested access is already granted.',
+         value.launchedHelper
+-          ? 'Use the Allow buttons or drag "Agent Loft Computer Use" into the macOS permission list.'
++          ? 'Follow the setup instructions for the requested permission.'
+           : null
+       ]
+         .filter((line) => line !== null)
+--- a/src/main/computer/macos-native/macos-native-provider-client.ts
++++ b/src/main/computer/macos-native/macos-native-provider-client.ts
+@@ -11,6 +11,7 @@
+ import {
+   assertMacOSProviderCapability,
+   macOSActionCapabilityKey,
++  macOSProviderErrorMessage,
+   REQUIRED_MACOS_PROVIDER_PROTOCOL_VERSION,
+   type NativeActionMethod,
+   type NativeMethod,
+@@ -243,7 +244,7 @@
+       pending.resolve(response.result)
+       return
+     }
+-    pending.reject(new RuntimeClientError(response.error.code, response.error.message))
++    pending.reject(new RuntimeClientError(response.error.code, macOSProviderErrorMessage(response.error.message)))
+   }
+   private handleSocketClose(socket: net.Socket): void {
+     // Ignore a previous socket's late close after a replacement starts.
+--- a/src/main/computer/macos-native/macos-native-provider-contract.ts
++++ b/src/main/computer/macos-native/macos-native-provider-contract.ts
+@@ -72,3 +72,16 @@
+     })
+   })
+ }
++
++// Keep authentication errors intact and remove the pinned provider's unconditional setup advice.
++export function macOSProviderErrorMessage(message: string): string {
++  return message
++    .replace(
++      'Run `agent-loft computer permissions` or open Settings > Computer Use, grant Accessibility to Agent Loft Computer Use, then retry.',
++      'Check the current installation and session. Only open setup at the user’s request.'
++    )
++    .replace(
++      'macOS Accessibility may need Agent Loft Computer Use toggled off and on again in System Settings.',
++      'This alone does not establish a missing grant.'
++    )
++}
+--- a/src/main/computer/sidecar-transport/computer-sidecar-process.test.ts
++++ b/src/main/computer/sidecar-transport/computer-sidecar-process.test.ts
+@@ -66,6 +66,32 @@
+     expect(forkProcess).toHaveBeenCalledWith(expect.objectContaining({ modulePath: ENTRY_PATH }))
+   })
+ 
++  it.each([
++    ['Agent Loft', 'computer-sidecar.js', true],
++    ['Agent Loft Helper', 'computer-sidecar.js', false],
++    ['Agent Loft', 'other.js', false]
++  ] as const)('pins only the packaged fork %s / %s', async (binary, script, pin) => {
++    setPlatform('darwin')
++    const resources = '/fixture/Agent Loft.app/Contents/Resources'
++    const exe = `/fixture/Agent Loft.app/Contents/MacOS/${binary}`
++    const descriptors = Object.getOwnPropertyDescriptors(process)
++    try {
++      Object.defineProperty(process, 'resourcesPath', { value: resources, configurable: true })
++      Object.defineProperty(process, 'execPath', { value: exe, configurable: true })
++      sidecar = new ComputerSidecarProcess(`${resources}/app.asar.unpacked/out/main/${script}`)
++      await sidecar.call('capabilities', {})
++      expect(forkProcess.mock.calls[0][0].execPath).toBe(pin ? exe : undefined)
++      expect(forkProcess.mock.calls[0][0].execArgv).toEqual(['--max-semi-space-size=4'])
++    } finally {
++      Object.defineProperty(process, 'execPath', descriptors.execPath)
++      if (descriptors.resourcesPath) {
++        Object.defineProperty(process, 'resourcesPath', descriptors.resourcesPath)
++      } else {
++        Reflect.deleteProperty(process, 'resourcesPath')
++      }
++    }
++  })
++
+   it('runs the Bun AOT runtime off darwin', async () => {
+     setPlatform('linux')
+     sidecar = new ComputerSidecarProcess(ENTRY_PATH)
+--- /dev/null
++++ b/src/main/computer/macos-permissions/loft-permission-intent.test.ts
+@@ -0,0 +1,94 @@
++import { afterEach, beforeEach, expect, it, vi } from 'vitest'
++import { computerUseErrorRecoveryData } from '../../../shared/computer/computer-use-error-recovery'
++import { openComputerUsePermissions } from './macos-computer-use-permissions'
++import { getComputerUsePermissionStatus } from './macos-computer-use-permission-status'
++
++const mock = vi.hoisted(() => ({
++  run: vi.fn(),
++  spawn: vi.fn(),
++  reset: vi.fn(),
++  close: vi.fn()
++}))
++vi.mock('node:child_process', () => ({ spawn: mock.spawn }))
++vi.mock('@orca/process-host', () => ({ runProcess: mock.run }))
++vi.mock('../computer-team-policy', () => ({ assertTeamAllowsComputerUse: vi.fn() }))
++vi.mock('../../startup/quit/host-shutdown-state', () => ({ isHostShuttingDown: () => false }))
++vi.mock('../macos-native/macos-native-provider-paths', () => ({
++  resolveMacOSComputerUseAppPath: () => '/fixture.app',
++  resolveMacOSComputerUseExecutablePath: () => '/fixture'
++}))
++vi.mock('../../macos-permissions/macos-tcc-reset', () => ({ resetMacosTccPermission: mock.reset }))
++vi.mock('./loft-setup-windows', () => ({
++  COMPUTER_USE_BUNDLE_ID: 'fixture',
++  closeExistingPermissionHelpers: mock.close
++}))
++vi.mock('./macos-computer-use-permission-status-gate', () => ({
++  computerUsePermissionStatusGate: {
++    read: async () => getComputerUsePermissionStatus()
++  }
++}))
++
++const ok = { accessibility: 'granted', screenshots: 'granted', sessionLocked: false }
++function status(value: unknown): void {
++  mock.run.mockResolvedValue({ code: 0, stdout: JSON.stringify(value) })
++}
++beforeEach(() => {
++  vi.resetAllMocks()
++  mock.spawn.mockReturnValue({ unref: vi.fn() })
++  status(ok)
++})
++afterEach(() => {
++  vi.useRealTimers()
++  expect(mock.reset).not.toHaveBeenCalled()
++})
++
++it('does not open setup for the complete set', async () => {
++  expect((await openComputerUsePermissions()).launchedHelper).toBe(false)
++  expect(mock.spawn).not.toHaveBeenCalled()
++})
++it.each(['accessibility', 'screenshots'] as const)('skips a granted %s even for IPC', async (id) => {
++  status({ ...ok, accessibility: 'not-granted', screenshots: 'not-granted', [id]: 'granted' })
++  const result = await openComputerUsePermissions(id, { skipGranted: false })
++  expect(result.launchedHelper).toBe(false)
++  expect(result.nextStep).toBeNull()
++  expect(mock.spawn).not.toHaveBeenCalled()
++  expect(mock.close).not.toHaveBeenCalled()
++})
++it.each([{}, { ...ok, screenshots: 'unknown' }, { ...ok, sessionLocked: true }])(
++  'rejects uncertain status %j without starting setup',
++  async (value) => {
++    status(value)
++    await expect(openComputerUsePermissions('screenshots')).rejects.toThrow()
++    expect(mock.spawn).not.toHaveBeenCalled()
++    expect(mock.close).not.toHaveBeenCalled()
++  }
++)
++it('probes read-only, opens a missing grant explicitly once, and never replays cancellation', async () => {
++  vi.useFakeTimers()
++  status({ ...ok, screenshots: 'not-granted' })
++  await getComputerUsePermissionStatus()
++  expect(mock.run.mock.calls[0][0].args).toEqual(['--permission-status'])
++  expect(mock.spawn).not.toHaveBeenCalled()
++  expect((await openComputerUsePermissions('screenshots')).launchedHelper).toBe(true)
++  expect(mock.spawn.mock.calls[0][1]).toEqual(['-n', '/fixture.app', '--args', '--permission', 'screenshots'])
++  await expect(openComputerUsePermissions('screenshots')).rejects.toThrow('just requested')
++  await vi.advanceTimersByTimeAsync(30_000)
++  expect(mock.spawn).toHaveBeenCalledTimes(1)
++  expect(mock.close).toHaveBeenCalledTimes(1)
++})
++it.each(['computer-use agent peer is not authorized', 'invalid computer-use agent token'])(
++  'reports authentication failure without a permission command for %s',
++  (message) => {
++    const steps = computerUseErrorRecoveryData('permission_denied', message)?.nextSteps.join(' ')
++    expect(steps).toContain('authentication failed')
++    expect(steps).not.toContain('computer permissions')
++  }
++)
++
++it('keeps provider authentication failures intact and removes stale setup advice', async () => {
++  const { macOSProviderErrorMessage } = await import('../macos-native/macos-native-provider-contract')
++  const peer = 'computer-use agent peer is not authorized'
++  expect(macOSProviderErrorMessage(peer)).toBe(peer)
++  const stale = 'macOS Accessibility may need Agent Loft Computer Use toggled off and on again in System Settings.'
++  expect(macOSProviderErrorMessage(stale)).not.toContain('toggled')
++})

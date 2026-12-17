@@ -2,212 +2,166 @@
 
 # <img src="web/img/loft.svg" width="40" height="40" align="absmiddle" alt=""> Agent Loft
 
-[![MIT 许可证](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![最新发行版](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/latest) [![主分支构建与测试状态](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![下载 macOS 和 Windows 版](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-64748b?style=flat-square)](#下载)
+[![MIT 许可证](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![最新发行版](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.2) [![主分支构建与测试状态](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![仅支持 macOS Apple Silicon](https://img.shields.io/badge/Platform-macOS%20Apple%20Silicon-64748b?style=flat-square)](#download)
 
 **简体中文**　·　[English (EN)](README.en.md)
 
-**一个开发工作台，三个像素工位**
+**面向 macOS 的本机多智能体开发工作台**
 
-添加项目，打开智能体对话或终端，在同一窗口查看 Git 差异。点像素工位回到会话，或在 Bots 群组里让成员互相提问。
+在同一窗口管理项目与 Git 工作区、开展智能体对话与终端会话、审查 Git 差异、追踪事项，并在 Bots 群组与像素办公室中并行协作。
 
-[🛠️ 开发工作台 · macOS 源码预览](studio/README.md)　 [💬 Bot 群组](studio/README.md#让-bots-一起讨论)　 [📦 v1.5.0 旧版下载](#下载)
+[📦 下载 v1.6.2](#download)　 [✨ 核心功能](#features)　 [🔐 权限与电脑操控](#permissions)　 [💻 命令行工具](#cli)　 [🛠️ 本机构建](studio/README.md)
 
 </div>
 
-![Agent Loft 开发工作台中的像素办公室](studio/preview/workbench.png)
+![Agent Loft 开发工作台与像素办公室](studio/preview/workbench.png)
 
-> 以下下载和使用说明适用于 v1.5.0。上图中的新版直接进入开发工作台，可按[构建说明](studio/README.md#本机构建)在 Mac 上运行。
+<a id="download"></a>
 
-## 下载
+## 📦 下载
 
-[**Release v1.5.0**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.5.0) · 2026 年 12 月 16 日 · [SHA-256 校验值](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/SHA256SUMS.txt) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases)
+[**Release v1.6.2**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.2) · 2026 年 12 月 18 日 · [SHA256SUMS.txt 校验文件](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.2/SHA256SUMS.txt) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases)
 
-| 系统 | 处理器 | 下载 |
-| --- | --- | --- |
-| 🪟 Windows 10 / 11 | Intel 或 AMD | [Windows x64 便携版 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/Agent-Loft-1.5.0-Windows-x64.zip) |
-| 🍎 macOS 13+ | Apple 芯片 | [macOS ARM64 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/Agent-Loft-1.5.0-macOS-arm64.zip) |
-| 🍎 macOS 13+ | Intel | [macOS x86_64 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.5.0/Agent-Loft-1.5.0-macOS-x86_64.zip) |
-| 🧩 源码 | 跨平台 | [源码 ZIP](https://github.com/YuZhengYYDS/Agent-Loft/archive/refs/tags/v1.5.0.zip) |
+| 系统 | 处理器 | 发行包 | 校验 |
+| --- | --- | --- | --- |
+| 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.2-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.2/Agent-Loft-1.6.2-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.2/SHA256SUMS.txt) |
 
-🪟 **Windows**　完整解压后双击 `Start.cmd`，在浏览器中打开面板。便携版内置 Python。请保留整个目录，可为启动脚本创建桌面快捷方式。
+**仅支持 macOS Apple Silicon (arm64) 桌面端**——不提供移动端应用、Windows 构建或 Intel Mac 构建。
 
-🍎 **macOS**　在苹果菜单 →「关于本机」查看芯片。M 系列选 ARM64，Intel 选 x86_64。解压后打开 `Agent Loft.app`。
+> 如需旧版（含 Windows 支持），请前往历史版本 [v1.5.0](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.5.0)。
 
-<details>
-<summary>🐍 Mac 需要 Python 3.9+，查看安装和签名说明</summary>
+<a id="first-launch"></a>
 
-桌面版使用 `/usr/bin/python3`，可通过 Xcode 命令行工具安装。应用采用本地签名，未经 Apple 公证。若 macOS 拦截下载的应用，可[从源码运行](#从源码运行)或[在本机编译](#开发与打包)。
+## 🚀 首次启动与安全校验
 
-</details>
+Agent Loft v1.6.2 采用本机临时签名（ad-hoc signing），未经过 Apple 公证。首次使用请按以下步骤核验并启动：
 
-<details>
-<summary>📂 从旧版升级并保留记录</summary>
+1. **先验证官方来源与 SHA-256 校验值**：确认压缩包下载自上方官方 GitHub Release，同时下载 [`SHA256SUMS.txt`](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.2/SHA256SUMS.txt)，并在终端计算压缩包校验值与之逐字比对：
+   ```bash
+   shasum -a 256 Agent-Loft-1.6.2-macOS-arm64.zip
+   ```
+2. **解压并移入应用程序目录**：确认校验值一致后解压，将 `Agent Loft.app` 拖入 `/Applications`（建议避免放在云同步目录，以免扩展属性影响签名校验）。
+3. **通过 macOS 系统界面首次打开**：右键点击 `Agent Loft.app` → 选择 **打开**；若系统提示无法验证开发者，请前往 **系统设置 → 隐私与安全性**，在底部点击 **仍要打开**。
 
-等任务结束，在「连接与设置」点「停止本机服务」，再退出旧版。将新版解压到独立目录，沿用原数据目录即可保留任务历史和模型偏好。启动后在设置里核对 `Agent Loft v1.5.0 · 构建 9`。
+<a id="features"></a>
 
-</details>
+## ✨ 核心功能
 
-## 第一次派活
-
-先安装并登录要用的命令行工具。点击成员名可查看工具文档。默认由 Codex 统筹，Antigravity 和 Claude Code 并行执行。下面以核对 README 为例。
+- **📁 项目与工作区（Git Worktrees）**　添加本地文件夹或 Git 仓库，为不同任务创建独立工作区，在同一仓库上并行推进而不互相覆盖改动。
+- **💬 智能体对话与集成终端**　在工作区内直接开启智能体对话或集成终端，复用你本机已安装并登录的命令行工具。
+- **🏢 像素办公室**　点击窗口左上角标题栏的 **像素办公室** 按钮（紧凑或仅图标模式下显示为 Agent Loft 图标，悬停提示为 `Agent Loft · 像素办公室`，可右键切换「只显示办公室图标」/「显示办公室名称」），通过 Codex、Antigravity 和 Claude Code 工位实时查看工作台会话状态，发起新对话、打开终端或直接回到对应工作区。
+- **🔍 Git 差异与源代码控制**　在 Git 工作区中，按 `⌘⇧G` 或点击右侧栏的 **源代码控制** 图标，即可在同一窗口查看文件改动、暂存区与提交历史，审查智能体修改无需切换工具。
+- **🤖 Bots 与群组协作**　创建多个配置独立模型的本机 Bot，组建 Bot 群组进行分工讨论；Bot 在回复中 `@` 另一位成员时可自然接力。
+- **📋 事项（Items）**　在工作台内集中记录和追踪事项，并与对应的工作区、对话及 Bot 运行关联。
+- **🎨 Studio Loft 视觉风格**　内置 **Studio Loft Light** 与 **Studio Loft Dark** 主题，支持本地主题、语言包与侧栏插件扩展。
 
 <div align="center">
 <table>
 <tr>
   <td align="center" width="240">
     <a href="https://developers.openai.com/codex/cli/"><img src="web/img/codex.svg" width="48" height="48" alt=""><br><strong>Codex</strong></a><br>
-    <code>codex</code><br>分派任务、验收结果
+    <code>codex</code><br>对话、终端与工位协同
   </td>
   <td align="center" width="240">
     <a href="https://antigravity.google/docs/cli/headless/"><img src="web/img/agy.svg" width="48" height="48" alt=""><br><strong>Antigravity</strong></a><br>
-    <code>agy</code><br>核对安装依赖
+    <code>agy</code><br>多步骤分析与代码执行
   </td>
   <td align="center" width="240">
     <a href="https://code.claude.com/docs/en/cli-reference"><img src="web/img/claude.svg" width="48" height="48" alt=""><br><strong>Claude Code</strong></a><br>
-    <code>claude</code><br>检查启动入口
+    <code>claude</code><br>代码编辑与审查
   </td>
 </tr>
 </table>
 </div>
 
-1. **连接成员**　在终端确认各工具能回复，再点左下角的「我」→「重新检测」。在「分工设置」选一位统筹和一到两位执行成员，点「保存分工」。只装了一个工具时，可用「私聊」或在消息开头 `@` 这位成员。
-2. **选项目**　点右上角的文件夹，选一个有 README 的项目，点「使用此目录」。首次启动时，默认工作区 `~/AgentLoft-Workspace` 是空目录。
-3. **发任务**　在「团队协作」把「允许编辑」切换为「仅分析」。想体验多轮协作，可以先[设置 Loop](#loop)。输入下面的目标，按 `⌘ Enter`（Mac）或 `Ctrl Enter`（Windows）。
+### 🧭 快速上手
 
-> 核对 README 里的安装与启动步骤，列出需要修正的命令。
+1. **添加项目与工作区**：打开 Agent Loft，添加本地项目文件夹或 Git 仓库，按需新建工作区并行处理任务。
+2. **启动对话或终端**：在工作区内选择已登录的智能体开启对话或终端，也可以点击窗口左上角标题栏的 **像素办公室** 按钮（或仅图标模式下的 Agent Loft 图标）从工位切入。
+3. **审查与追踪**：在 Git 工作区按 `⌘⇧G` 打开右侧栏 **源代码控制** 查看文件差异，在 **事项** 中整理待办与进展，或创建 **Bots 群组** 让多名成员协作。
 
-### 两个视图，一组任务
+<details>
+<summary>🤖 如何创建 Bots 群组协作</summary>
 
-![团队聊天示例。Codex 拆分目标，Antigravity 核对依赖，Claude Code 检查启动入口。](preview/chat.png)
+1. 在侧栏 **Bots** 下创建至少两个不同名称的本机 Bot，并分别为其配置可用的模型与登录状态。
+2. 点击 **Bots → ＋ → 新建群组**，选择参与成员并创建。
+3. 在群组中输入 `@名字` 指定先发言的成员，或使用 `@everyone` 邀请全部成员回答；成员在回复中用 `@` 点名其他成员时，对方可接着回复。
 
-- **💬 团队聊天**　查看成员报告和统筹汇总，追问某条回复，用 `⌘ K` 或 `Ctrl K` 搜索任务，或导出 Markdown。
-- **🏢 像素办公室**　点工位看分工或私聊。点「任务动态」里的步骤可回到对应的聊天记录。
+</details>
+
+<a id="permissions"></a>
+
+## 🔐 权限与电脑操控
+
+按需在 macOS **系统设置 → 隐私与安全性** 核对当前安装的权限。只读取辅助功能树时可使用 `--no-screenshot`，无需录屏。
+
+| macOS 权限 | 用途 |
+| --- | --- |
+| **辅助功能（Accessibility）** | 允许执行窗口交互与键鼠操作 |
+| **录屏与系统录音（Screen & System Audio Recording）** | 允许捕获屏幕内容以感知当前界面状态 |
 
 > [!IMPORTANT]
-> 「仅分析」覆盖本次任务的所有轮次。发送后，输入框恢复「允许编辑」。默认所有成员都可编辑所选项目，实际权限由命令行工具和操作系统决定。编辑前先保存工作，并给成员分配不同的文件。
+> - **区分系统权限与内部连接故障**：遇到 `computer-use agent peer is not authorized` 或 token 错误时，请核对当前运行的应用版本、路径和辅助进程。此类错误无法证明系统权限缺失。
+> - **升级可能重新触发授权**：临时签名的代码哈希可能随版本变化。即使内嵌助手保持不变，macOS 也可能要求重新确认主应用的屏幕录制权限。
+> - **请勿反复重置系统权限**：不建议将反复删除或重置 macOS TCC / 系统隐私权限条目作为常规排障操作。
 
-## Loop
+<a id="cli"></a>
 
-团队默认只跑一轮。开启 **Loop** 后，**轮次不限**。每轮结束时，统筹会决定继续分派、交付结果，或说明任务为何受阻。 私聊和 `@` 单独指派始终只执行一次。
+## 💻 命令行工具（`agent-loft`）
 
-**发送前**，在团队频道点输入框右上角的 **Loop**，打开「启用 Loop」，选填「本次验收标准」，再点「保存设置」。留空时，统筹按任务目标验收。如果上面的任务已经发出，重新选「仅分析」再发一次。
+桌面应用内置 `agent-loft` 命令行入口。你可以在 Agent Loft 的 **设置** 中将其安装到 `PATH`，或直接调用应用包内路径：
 
-> 分别核对 macOS 和 Windows 的启动命令，每项附文件路径和行号。
+```bash
+"/Applications/Agent Loft.app/Contents/Resources/bin/agent-loft" --version
+```
 
-示例项目 `garden-demo` 第一轮只核对了 macOS。Codex 在第二轮安排补查 Windows，汇总时指出 README 第 24 行应把 `start.bat` 改为 `Start.cmd`。
+安装到 `PATH` 后，常用命令示例：
 
-| 设定验收标准 | 查看第二轮结果 |
-| :---: | :---: |
-| ![Loop 已开启，统筹按 macOS 和 Windows 两项标准自动验收](preview/loop.png) | ![第二轮补查 Windows 启动入口，Codex 汇总两轮结果](preview/report.png) |
-
-- **分派前确认**　默认由统筹自动派活。要逐轮调整，勾选「每轮分派前由我确认和修改分工」，每轮点「检查并分派」→「确认分派」。
-- **查看结果**　两个视图都显示当前轮次。在聊天里展开任一轮可查看分工和报告，也可一次导出全部轮次。
-- **下次使用**　窗口记住 Loop 和确认选项。验收标准只用于当前频道、当前项目的下一条团队任务，刷新页面会清空未发送的标准。
-
-## 进度与停止任务
-
-**每轮都会消耗模型额度。关闭窗口后任务仍会运行。** 要结束当前任务，点聊天中的「停止任务」或任务动态里的「停止循环」。关闭 Loop 开关只影响后续任务。已交付的报告和已写入的文件都会保留。
-
-| 面板显示 | 接下来怎么做 |
-| --- | --- |
-| 距上次进展 | 这一步已连续 20 秒没有新动态，任务仍在运行。可以继续等或停止任务。 |
-| 部分完成 2/3 | 默认三人团队已交付两份报告。分派本身不计入报告数。展开失败步骤查看原因。 |
-| 任务受阻 | 统筹已结束循环。在同一频道和项目补充信息，下一条消息默认会带上之前的上下文。 |
-| 正在停止 | 等当前进程退出。系统忽略迟到的回复，停止后续重试和汇总。排队任务立即取消。 |
-
-### 成员中断时怎么办
-
-统筹会尝试接手未完成的工作并复核结果。如果 Antigravity 失败，在它的消息下点「单独重试 Antigravity」，选好本次使用的模型，再点「确认重试」。其他成员已交付的报告会保留，统筹重新汇总。要重试所有未完成步骤，点「重试未完成部分」。Loop 从当前轮继续。
-
-重试期间可「导出已有报告」，完成后可对照新旧汇总并一起导出。统筹执行失败或没有给出明确的循环结论时，分派停止，已有报告保留。
+```bash
+agent-loft --version
+agent-loft --help
+agent-loft open .
+```
 
 <details>
-<summary>🔐 工具拒绝了文件访问或终端命令</summary>
+<summary>📋 查看更多 agent-loft 命令行用法</summary>
 
-分派或「仅分析」步骤遇到可识别的审批拒绝时，系统会自动用纯文本重试一次。编辑步骤被拒绝时会标记为失败。在聊天里输入「我批准了」可以打开分工检查或重试对话框，无法授权终端命令。
-
-给 Antigravity 指定项目目录和具体文件，例如「核对 `README.md` 和 `native/Info.plist` 的版本号」。面板会区分文件权限和命令权限。即使允许编辑，工具也可能限制读取 Git 内部文件。
+- 使用 `agent-loft <子命令> --help` 查看工作区（`worktree`）、终端（`terminal`）、Bots（`bot`）、自动化（`automations`）及本地插件（`plugin`）等子命令参数。
+- 命令行直接与本机运行的 Agent Loft 工作台交互，无需额外云端账号或中继服务。
 
 </details>
 
-## 按成员选择模型
+<a id="privacy"></a>
 
-点输入框旁的「模型」，或点工位 →「选择模型」。为要调整的成员选择模型，点「保存选择」。统筹用同一模型分派和汇总，其他成员沿用各自的设置。选「跟随工具默认」可恢复该成员的命令行默认模型。
+## 🛡️ 本地优先与数据隐私
 
-- **找不到模型**　点「刷新列表」或「手动输入模型 ID」。可用模型取决于账号权限和工具版本。
-- **只换这一次**　追问或重试时可临时换模型，也可[从终端分派任务](#从终端分派任务)时用 `--model` 指定。换模型追问会新建会话，并附上之前的回复。
-- **查看当前选择**　聊天、任务动态和导出的报告会标出指定模型。连接同一本机服务的桌面版和网页共享模型偏好，从下一条新任务开始生效。
+- **纯本机运行**：Agent Loft v1.6.2 为本地优先桌面工作台，不需要云端账号、不启用遥测，也不包含移动端同步或云中继。
+- **本机配置目录**：工作台设置与本地状态保存在 `~/Library/Application Support/Agent Loft/`。
+- **模型与凭据边界**：各智能体命令行工具使用你本机各自的登录凭据与额度，执行任务时可能将提示词和相关项目文件发送给对应的模型服务商；发起会话前请留意敏感内容。
 
-## 从源码运行
+<a id="build"></a>
 
-后端只用 Python 标准库。macOS 需要 Python 3.9+，Windows 需要 Python 3.10+。下载源码 ZIP 的用户可直接在解压后的项目目录执行启动命令。
+## 🛠️ 本机构建与测试
 
-```sh
-git clone https://github.com/YuZhengYYDS/Agent-Loft.git
-cd Agent-Loft
-python3 -B launch.py
-```
-
-Windows 可双击 `Start.cmd` 或运行 `py -3 -B launch.py`。启动器默认打开[本机面板](http://127.0.0.1:47831/)。加 `--no-open` 可只启动服务。
-
-### 从终端分派任务
-
-先启动 Agent Loft，再在源码目录或 Windows 便携版目录运行 `relay`。Mac 应用用户从源码目录调用脚本。Windows 便携版可把 `python3` 换成 `.\runtime\python.exe`。下例用 `--cwd .` 检查当前目录，检查其他项目时换成项目路径。
-
-```sh
-python3 relay run "核对 README 里的启动命令" --cwd . --plan --loop --criteria "每条命令注明入口文件和行号" --wait
-```
-
-| 参数 | 作用 |
-| --- | --- |
-| `--agents codex,agy,claude` | 第一位负责统筹。只写一个成员名可单独执行，此时不能使用 `--loop`。 |
-| `--model claude=sonnet` | 临时指定模型。可为不同成员分别传入一次，其他成员沿用已保存的选择。 |
-| `--plan` | 本次任务仅分析。默认允许编辑。 |
-| `--loop`、`--criteria` | 开启循环，可选填最多 1000 字的验收标准。 |
-| `--review` | 每轮分派前等待你在面板确认。 |
-| `--wait` | 等到任务结束、受阻或需要确认时返回。 |
-
-用 `python3 relay list` 找到任务 ID，再用 `python3 relay show TASK_ID` 查看报告。`Ctrl+C` 只退出客户端。要停止任务，运行 `python3 relay stop TASK_ID`。
-
-## 数据与权限
-
-本机服务只监听 `127.0.0.1`。同一台电脑上的其他进程也能访问接口，适合在可信的单用户电脑上使用。命令行工具使用你的账号和额度，可能将任务和相关项目内容发给各自的模型服务商。派活前先检查敏感内容。
-
-- **本机记录**　任务、项目路径、报告、会话 ID 和模型偏好以明文保存在 Mac 的 `~/Library/Application Support/RelayDesk/` 或 Windows 的 `%LOCALAPPDATA%\AgentLoft`。删除任务后，工具自己的历史和项目改动仍会保留。Windows 异常退出时，临时目录可能残留 Antigravity 诊断日志。
-- **窗口偏好**　频道和分工设置保存在当前浏览器或桌面窗口。
-- **编辑器会话**　可把草稿预填到 VS Code 的 Claude Code 扩展或 Antigravity，在对应应用里确认发送。后续对话留在编辑器里，办公室只跟踪从 Agent Loft 发起的任务。
+完整的 macOS 本机构建流程、补丁管线与依赖要求请见 [studio/README.md](studio/README.md)。
 
 <details>
-<summary>⏱️ 进度刷新与保存</summary>
+<summary>🔧 常用构建与验证命令</summary>
 
-聊天将约 120 毫秒内的进展合并追加到对应步骤，翻看旧报告时保留阅读位置。切回窗口后面板同步最新进展。本机服务约每半秒批量保存普通进度，状态、告警、会话 ID 和报告立即保存。异常退出可能丢失最近一批普通进度。
+```bash
+# 本机构建 macOS 桌面应用（需 macOS 13.4+ Apple Silicon、Xcode 命令行工具、Python 3.9+、Node.js 24、pnpm 12.18.0、Git、curl、tar）
+# HELPERS 指向已验收的 1.6.1 正式版 Agent Loft.app。离线命令见 studio/README.md。
+python3 -B studio/build.py --helper-source "$HELPERS" --output "$PWD/dist/Agent Loft.app"
+codesign --verify --strict --deep "$PWD/dist/Agent Loft.app"
+
+# 运行仓库测试
+python3 -B -m unittest discover -s tests
+python3 -B -m unittest discover -s studio/tools -p 'test_*.py'
+node --test tests/test_ui.js
+```
 
 </details>
 
-### 本机配置
+## 📄 许可证
 
-启动前设置环境变量。要更改运行中的配置，等任务结束，在「连接与设置」点「停止本机服务」，再用新配置启动。
-
-| 变量 | 用途 |
-| --- | --- |
-| `RELAY_WORKSPACE` | 指定已有目录作为默认工作区 |
-| `RELAY_PORT` | 更改本机端口，默认 `47831` |
-| `RELAY_DATA` | 指定任务记录和模型偏好的保存目录 |
-| `RELAY_CODEX_BIN`、`RELAY_AGY_BIN`、`RELAY_CLAUDE_BIN` | 指定命令行工具的绝对路径。Windows 需要原生 `.exe`，不支持 `.cmd` 或 `.bat` 包装脚本 |
-
-## 开发与打包
-
-| 操作 | 命令 |
-| --- | --- |
-| 后端测试 | `python3 -B -m unittest discover -s tests` |
-| 界面测试 | `node --test tests/test_ui.js` |
-| 导出办公室预览 | `python3 tools/render-office.py`，英文名牌加 `--lang en` |
-| 构建 Windows 便携版 | `python3 tools/package.py windows` |
-| 构建 Mac 通用应用 | `bash native/build.sh` |
-| 生成三个 ZIP 和校验文件 | `python3 tools/package.py all`，输出到 `dist/` |
-
-测试使用模拟成员，界面测试需要 Node.js。预览图需要 Chrome 或 Chromium，可用 `CHROME` 指定路径。Windows 打包时会下载并核对 [CPython 3.14.11 嵌入包](https://www.python.org/downloads/release/python-31411/) 的 SHA-256。构建 Mac 应用和全部发行包需要安装 Xcode 命令行工具的 Mac。
-
-## 许可证
-
-Agent Loft 是独立项目，按 [MIT 许可证](LICENSE) 开源。桌面工作台基于 Orca（MIT，© Lovecast Inc.），上游许可声明见 [studio/ORCA-LICENSE](studio/ORCA-LICENSE)。Lucide、Marked 和 DOMPurify 的声明见 [licenses](licenses/)，Windows 便携版中的 Python 许可见 `runtime/LICENSE.txt`。
+Agent Loft 是独立开源项目，按 [MIT 许可证](LICENSE) 开源。桌面工作台基于 Orca（MIT，© Lovecast Inc.），上游许可声明见 [studio/ORCA-LICENSE](studio/ORCA-LICENSE)。第三方组件许可声明见 [licenses](licenses/)。

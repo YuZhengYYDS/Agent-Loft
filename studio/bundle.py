@@ -96,7 +96,7 @@ def verify_cli(launcher, home):
         raise ValueError(f"Expected Agent Loft CLI {expected}, got {actual!r}")
 
 
-def bundle(original, destination, *, trial=False):
+def bundle(original, destination, *, trial=False, helper_source=None):
     # Strip the phone client before rebuilding the desktop server manifest.
     import mobile_web
     import loft_resources
@@ -126,7 +126,14 @@ def bundle(original, destination, *, trial=False):
         rename_executable(contents, info)
         app_id = bundle_id(trial)
         name_helpers(contents, app_id)
-        replace_native_helpers(resources, scratch, trial)
+        if trial:
+            replace_native_helpers(resources, scratch, trial)
+        else:
+            sys.path.insert(0, str(ROOT / "studio/tools"))
+            import pinned_helpers
+            pinned_helpers.install(helper_source, resources)
+            for name in UPSTREAM_HELPERS:
+                shutil.rmtree(resources / name)
         # The local signature cannot claim the upstream helper's macOS privacy grants.
         agents = contents / "Helpers/Orca Agents.app"
         if agents.exists():
@@ -157,6 +164,8 @@ def bundle(original, destination, *, trial=False):
         metadata.write_text(json.dumps(record, indent=2) + "\n")
         sp.run(["codesign", "--force", "--sign", "-", "--timestamp=none", app], check=True)
         sp.run(["codesign", "--verify", "--strict", "--deep", app], check=True)
+        if not trial:
+            pinned_helpers.verify(resources)
         verify_cli(launcher, scratch / "cli-home")
         verify_cli(legacy, scratch / "legacy-cli-home")
         app.rename(destination)
@@ -164,4 +173,4 @@ def bundle(original, destination, *, trial=False):
 
 
 if __name__ == "__main__":
-    bundle(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    bundle(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), helper_source=Path(sys.argv[3]))

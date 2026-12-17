@@ -92,13 +92,36 @@ def prepare(archive, *, trial=False):
         shutil.copy2(ROOT / "web" / asset, ui / Path(asset).name)
 
 
-def compile_app():
+def compile_app(offline_deps=None):
     env = dict(os.environ, CI="true", HUSKY="0", ORCA_BACKGROUND_LAUNCH="1")
     for name in ("ORCA_POSTHOG_WRITE_KEY", "ORCA_BUILD_IDENTITY", "ORCA_DIAGNOSTICS_TOKEN_URL"):
         env.pop(name, None)
 
     def run(*args):
         sp.run(args, cwd=CORE, env=env, check=True)
+
+    if offline_deps:
+        require(sp.check_output(["node", "-p", "process.versions.node.split('.')[0]"], text=True).strip() == "24",
+                "Node 24 required")
+        env.update(COREPACK_ENABLE_NETWORK="0", npm_config_offline="true", ORCA_CLI_BUILD_COMPILER="tsrs")
+        for folder in ("node_modules", "src/packages/process-host/node_modules",
+                       "native/windows-registry/node_modules", "native/windows-notifications/node_modules",
+                       "native/windows-security/node_modules"):
+            destination = CORE / folder
+            require(not destination.exists(), f"Expected a fresh dependency destination: {destination}")
+            sp.run(["cp", "-cR", offline_deps.resolve() / folder, destination], check=True)
+        sp.run(["node", "--import", "tsx", "--conditions=orca-source", "scripts/build-dist.mjs"],
+               cwd=CORE / "src/packages/process-host", env=env, check=True)
+        run("node", "config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs",
+            "--fix")
+        run("node", "config/scripts/cli-build/build-cli.mjs")
+        run("node", "config/scripts/cli-build/verify-cli-bin.mjs", "--fix-executable", "--fix-package-json")
+        for project in ("cli", "tc.web", "node"):
+            run("node", "config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs",
+                f"--project=config/tsconfig.{project}.json", "--compiler=tsrs")
+        run("node", "node_modules/electron-vite/bin/electron-vite.js", "build")
+        verify_desktop_payload(CORE / "out")
+        return
 
     pnpm = shutil.which("pnpm")
     if not pnpm or not shutil.which("node"):
@@ -129,19 +152,29 @@ def compile_app():
 def main():
     args = ArgumentParser(description=__doc__)
     args.add_argument("--source", type=Path, help="Use the verified upstream source tarball from disk")
+    args.add_argument("--offline-deps", type=Path, help="Trusted local core dependency mirror on the same APFS volume")
+    args.add_argument("--helper-source", type=Path, help="Local 1.6.1 production Agent Loft.app with pinned signed helpers")
     args.add_argument("--runtime", type=Path, help="Use the matching signed Mac release ZIP from disk")
     args.add_argument("--prepare-only", action="store_true")
     args.add_argument("--compile-only", action="store_true")
     args.add_argument("--trial", action="store_true", help="Isolate the trial bundle ID and default profile")
     args.add_argument("--output", type=Path, default=ROOT / "dist/Agent Loft.app")
     opts = args.parse_args()
+    if opts.offline_deps:
+        require(opts.source and (opts.prepare_only or opts.compile_only or opts.runtime),
+                "Offline builds require --source and, for packaging, --runtime")
+        require(not opts.trial, "Offline helper pins apply only to production")
     if not (opts.prepare_only or opts.compile_only):
         require(sys.platform == "darwin", "Mac bundle creation requires macOS")
+        if not opts.trial:
+            require(opts.helper_source, "A local --helper-source is required for the production bundle")
+            from tools import pinned_helpers
+            pinned_helpers.verify(opts.helper_source.resolve() / "Contents/Resources")
         require(not opts.output.exists(), "Choose a new --output path. The existing app will be left in place.")
     prepare(opts.source, trial=opts.trial)
     if opts.prepare_only:
         return
-    compile_app()
+    compile_app(opts.offline_deps)
     if opts.compile_only:
         return
     suffix = "-arm64" if platform.machine() == "arm64" else ""
@@ -152,7 +185,7 @@ def main():
         sp.run(["ditto", "-x", "-k", runtime, folder], check=True)
         app = Path(folder) / "Orca.app"
         sp.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
-        bundle(app, opts.output.resolve(), trial=opts.trial)
+        bundle(app, opts.output.resolve(), trial=opts.trial, helper_source=opts.helper_source)
 
 
 if __name__ == "__main__":
