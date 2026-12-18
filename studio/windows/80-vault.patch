@@ -1,0 +1,150 @@
+--- a/src/main/host/local-vault.ts
++++ b/src/main/host/local-vault.ts
+@@ -5,13 +5,50 @@
+ import { createRequire } from 'node:module'
+ import type { App } from 'electron'
++import { loadWindowsSecurity } from '../../shared/secure-storage/windows-security-addon'
++import { findSecureDaclViolation, hardenedDaclSddl } from '../../shared/secure-storage/windows-secure-dacl'
+ 
+ const prefix = Buffer.from([65, 76, 70, 1])
+ let master: Buffer | undefined
+-export const localWarning = 'Other processes running as this user can read the local encryption key.'
++const windows = process.platform === 'win32'
++export const localWarning = windows
++  ? 'Windows DPAPI protects the local key. Processes running as this user may also decrypt it.'
++  : 'Other processes running as this user can read the local encryption key.'
++
++function windowsSecurity() {
++  const security = loadWindowsSecurity()
++  if ('error' in security) throw new Error('local_vault_windows_security')
++  return security
++}
++
++function writeWindowsKey(dir: string, key: Buffer): void {
++  const { addon, userSid } = windowsSecurity()
++  addon.setDaclSddl(dir, hardenedDaclSddl(userSid, true))
++  const encrypted = Buffer.from(addon.dpapiProtectData(key))
++  addon.createFileWithDacl(join(dir, 'key.dpapi'), hardenedDaclSddl(userSid, false), encrypted, true)
++}
++
++function readWindowsKey(dir: string): Buffer {
++  const { addon, userSid } = windowsSecurity()
++  if (findSecureDaclViolation(addon.getDaclAces(dir), userSid, true)) {
++    throw new Error('local_vault_permissions')
++  }
++  const path = join(dir, 'key.dpapi')
++  const info = lstatSync(path)
++  if (!info.isFile() || info.nlink !== 1) throw new Error('local_vault_key')
++  const file = addon.readFileWithDacl(path, 4096)
++  if (!file || findSecureDaclViolation(file.dacl, userSid, false)) {
++    throw new Error('local_vault_permissions')
++  }
++  const key = addon.dpapiUnprotectData(file.data)
++  if (!key || key.length !== 32) throw new Error('local_vault_key')
++  return Buffer.from(key)
++}
+ 
+ export function readLocalKey(root: string): Buffer {
+   const dir = join(root, '.loft-vault')
+   const stat = lstatSync(dir)
+-  if (!stat.isDirectory() || stat.uid !== process.getuid?.() || (stat.mode & 0o7777) !== 0o700) {
++  if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error('local_vault_permissions')
++  if (windows) return readWindowsKey(dir)
++  if (stat.uid !== process.getuid?.() || (stat.mode & 0o7777) !== 0o700) {
+     throw new Error('local_vault_permissions')
+   }
+@@ -37,5 +74,5 @@
+   function stat(path: string) {
+     const info = lstatSync(path, { throwIfNoEntry: false })
+-    if (info && (info.uid !== process.getuid?.() || info.isSymbolicLink())) fail()
++    if (info && (info.isSymbolicLink() || (!windows && info.uid !== process.getuid?.()))) fail()
+     return info
+   }
+@@ -145,5 +182,8 @@
+   mkdirSync(root, {recursive:true, mode:0o700})
+   const info = lstatSync(root)
+-  if (!info.isDirectory() || info.uid !== process.getuid?.() || (info.mode & 0o022)) throw new Error('local_vault_permissions')
++  if (!info.isDirectory() || info.isSymbolicLink() ||
++      (!windows && (info.uid !== process.getuid?.() || (info.mode & 0o022)))) {
++    throw new Error('local_vault_permissions')
++  }
+   const key = lstatSync(dir,{throwIfNoEntry:false}) ? readLocalKey(root) : undefined
+   if (!key && lstatSync(marker,{throwIfNoEntry:false})) throw new Error('local_vault_key')
+@@ -153,7 +193,16 @@
+     try {
+       const fresh = randomBytes(32)
+-      writeFileSync(join(staged,'key'),Buffer.concat([fresh,createHash('sha256').update(fresh).digest()]),{mode:0o600,flag:'wx',flush:true})
++      if (windows) {
++        writeWindowsKey(staged, fresh)
++        if (!readWindowsKey(staged).equals(fresh)) throw new Error('local_vault_key')
++      } else {
++        writeFileSync(join(staged,'key'),Buffer.concat([fresh,createHash('sha256').update(fresh).digest()]),{mode:0o600,flag:'wx',flush:true})
++      }
+       renameSync(staged,dir)
+-    } finally { rmSync(staged,{recursive:true,force:true}) }
++    } catch (error) {
++      // A successful rename consumed the staging directory. Never delete a reused path.
++      rmSync(staged, { recursive: true, force: true })
++      throw error
++    }
+   }
+   if (!lstatSync(marker,{throwIfNoEntry:false})) writeFileSync(marker,'',{mode:0o600,flag:'wx',flush:true})
+@@ -187,17 +236,14 @@
+   // Do not open the original profile in a degraded host. Autosaves cannot modify its stores.
+   const isolated = mkdtempSync(join(app.getPath('temp'), 'loft-recovery-'))
+-  const dir = join(isolated, '.loft-vault')
+-  mkdirSync(dir, { mode: 0o700 })
+-  const key = randomBytes(32)
+-  writeFileSync(join(dir, 'key'), Buffer.concat([key, createHash('sha256').update(key).digest()]), {
+-    flag: 'wx', mode: 0o600, flush: true
+-  })
+-  master = readLocalKey(isolated)
++  // Recovery may be running without DPAPI. Never persist an unprotected Windows key.
++  master = randomBytes(32)
+   app.setPath('userData', isolated)
+   app.setPath('sessionData', isolated)
+   if (process.env.AGENT_LOFT_USER_DATA_PATH) process.env.AGENT_LOFT_USER_DATA_PATH = isolated
+   if (process.env.ORCA_DEV_USER_DATA_PATH) process.env.ORCA_DEV_USER_DATA_PATH = isolated
+   if (official) { enableRecovery(isolated) }
+-  const title = 'Agent Loft · 临时会话，原数据保留，本次改动不会合并。' + (official
++  const title = 'Agent Loft · 临时会话，原数据保留，本次改动不会合并。' + (windows
++    ? '请退出，使用原 Windows 账户和原版本配套的密钥及数据重试。'
++    : official
+     ? '退出后用 --retry-loft-credentials 重试。缺失密钥需先恢复原备份。'
+     : '请退出并恢复原目录配套密钥，旧凭据请用原版本和原配置访问。此目录不支持钥匙串迁移。')
+--- a/src/main/host/loft-vault.test.ts
++++ b/src/main/host/loft-vault.test.ts
+@@ -113,4 +113,33 @@
+     } finally { rmSync(temp,{recursive:true,force:true}) }
+   })
++  it.runIf(process.platform === 'win32')('never replaces a damaged DPAPI key or writes a raw fallback', () => {
++    const temp = mkdtempSync(join(tmpdir(), 'loft-case-'))
++    try {
++      const root = join(temp, '工作区 with spaces')
++      const first = fake(root, temp, true)
++      prepareVault(first as never)
++      expect(first.getPath('userData')).toBe(root)
++      const dir = join(root, '.loft-vault')
++      expect(readdirSync(dir)).toEqual(['key.dpapi'])
++      const path = join(dir, 'key.dpapi')
++      const original = readFileSync(path)
++      const cipher = vault.encryptString('test')
++      const damaged = Buffer.from(original)
++      damaged[damaged.length - 1] ^= 1
++      writeFileSync(path, damaged)
++      const retry = fake(root, temp, true)
++      prepareVault(retry as never)
++      const recovery = retry.getPath('userData')
++      expect(recovery).not.toBe(root)
++      expect(readdirSync(recovery)).not.toContain('.loft-vault')
++      expect(readFileSync(path)).toEqual(damaged)
++      expect(() => vault.decryptString(cipher)).toThrow()
++      writeFileSync(path, original)
++      prepareVault(fake(root, temp, true) as never)
++      expect(vault.decryptString(cipher)).toBe('test')
++    } finally {
++      rmSync(temp, { recursive: true, force: true })
++    }
++  })
+   it('isolates legacy non-default stores across restart and simulated exit saves',()=>{
+     const temp=mkdtempSync(join(tmpdir(),'loft-case-'))

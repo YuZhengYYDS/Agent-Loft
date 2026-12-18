@@ -50,6 +50,8 @@ def artifact(local, name, url, expected):
 
 def prepare(archive, *, trial=False):
     patches = [HERE / "core.patch", *sorted((HERE / "patches").glob("*.patch"))]
+    if sys.platform == "win32":
+        patches.extend(sorted((HERE / "windows").glob("*.patch")))
     stamp = CORE / ".loft-source"
     signature = LOCK["commit"] + " " + digest(patches[0]) + " " + digest(HERE / "brand.py")
     for patch in patches[1:]:
@@ -123,7 +125,7 @@ def compile_app(offline_deps=None):
         verify_desktop_payload(CORE / "out")
         return
 
-    pnpm = shutil.which("pnpm")
+    pnpm = shutil.which(os.environ.get("LOFT_PNPM", "pnpm"))
     if not pnpm or not shutil.which("node"):
         raise SystemExit("Install Node 24 and pnpm 12.18.0 first.")
     require(sp.check_output(["node", "-p", "process.versions.node.split('.')[0]"], text=True).strip() == "24",
@@ -131,15 +133,30 @@ def compile_app(offline_deps=None):
     require(sp.check_output([pnpm, "-v"], cwd=CORE, text=True, env=env).strip() == "12.18.0",
             "Use the pnpm version pinned in package.json (12.18.0)")
     run(pnpm, "install", "--ignore-scripts", "--frozen-lockfile")
+    if sys.platform == "win32":
+        # Oxc can fail to resolve nested tsconfig extends through pnpm junctions on long paths.
+        configs = CORE / "config/loft-tsconfig"
+        configs.mkdir(exist_ok=True)
+        for name in ("tsconfig.json", "tsconfig.node.json", "tsconfig.web.json"):
+            shutil.copyfile(CORE / "node_modules/@electron-toolkit/tsconfig" / name, configs / name)
     # Branding and local feature patches change which English defaults the renderer
     # must ship. The upstream generator needs typescript-api, also on cached builds.
     run("node", "config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs",
         "--fix")
     bun = CORE / "node_modules/bun"
     # Bun's installer moves the optional package binary on the first build.
-    if not (bun / "bin/bun.exe").is_file() or any((CORE / "node_modules/@oven").glob("bun-*/bin/bun")):
+    if (not (bun / "bin/bun.exe").is_file() or (bun / "bin/bun.exe").stat().st_size < 1024
+            or any((CORE / "node_modules/@oven").glob("bun-*/bin/bun"))):
         sp.run(["node", "install.js"], cwd=bun, env=env, check=True)
-    run("node", "config/scripts/workspace-package-build/build-workspace-packages.mjs")
+    if sys.platform == "win32":
+        # Use the locked workspace directly. Avoid cmd.exe re-resolving pnpm from PATH.
+        env["ORCA_CLI_BUILD_COMPILER"] = "bun"
+        # Limit simultaneous Rolldown lookups through the Windows dependency junctions.
+        env.setdefault("RAYON_NUM_THREADS", "4")
+        sp.run(["node", "--import", "tsx", "--conditions=orca-source", "scripts/build-dist.mjs"],
+               cwd=CORE / "src/packages/process-host", env=env, check=True)
+    else:
+        run("node", "config/scripts/workspace-package-build/build-workspace-packages.mjs")
     run("node", "config/scripts/cli-build/build-cli.mjs")
     run("node", "config/scripts/cli-build/verify-cli-bin.mjs", "--fix-executable", "--fix-package-json")
     for project in ("tsconfig.tc.web.json", "tsconfig.node.json"):
@@ -149,24 +166,55 @@ def compile_app(offline_deps=None):
     verify_desktop_payload(CORE / "out")
 
 
+def package_windows(installer, output, archive):
+    from windows_bundle import bundle_windows
+    name = "orca-windows-setup.exe"
+    runtime = artifact(installer, name, f"{GITHUB}/releases/download/v{VERSION}/{name}",
+                       LOCK["runtime"][name]["sha256"])
+    bundle_windows(runtime, output.resolve(), archive)
+    if archive:
+        checksum = archive.with_name(archive.name + ".sha256")
+        with checksum.open("x", encoding="utf-8", newline="\n") as stream:
+            stream.write(f"{digest(archive)}  {archive.name}\n")
+
+
 def main():
+    windows = sys.platform == "win32"
     args = ArgumentParser(description=__doc__)
     args.add_argument("--source", type=Path, help="Use the verified upstream source tarball from disk")
     args.add_argument("--offline-deps", type=Path, help="Trusted local core dependency mirror on the same APFS volume")
     args.add_argument("--helper-source", type=Path, help="Local 1.6.1 production Agent Loft.app with pinned signed helpers")
-    args.add_argument("--runtime", type=Path, help="Use the matching signed Mac release ZIP from disk")
+    args.add_argument("--runtime", type=Path, help="Use the pinned Windows x64 installer or Mac ZIP from disk")
     args.add_argument("--prepare-only", action="store_true")
     args.add_argument("--compile-only", action="store_true")
     args.add_argument("--trial", action="store_true", help="Isolate the trial bundle ID and default profile")
-    args.add_argument("--output", type=Path, default=ROOT / "dist/Agent Loft.app")
+    args.add_argument("--output", type=Path, default=ROOT / "dist" / ("Agent Loft" if windows else "Agent Loft.app"))
+    args.add_argument("--zip", type=Path, help="Also write a Windows x64 archive containing the app directory")
     opts = args.parse_args()
+    if windows:
+        require(platform.machine().lower() in ("amd64", "x86_64") and sys.maxsize > 2**32,
+                "Use Windows x64 with a 64-bit Python interpreter")
+        require(not (opts.offline_deps or opts.trial or opts.helper_source),
+                "--offline-deps, --trial and --helper-source are Mac-only options")
+        if not opts.prepare_only:
+            require(sp.check_output(["node", "-p", "process.arch"], text=True).strip() == "x64",
+                    "Install Node 24 for Windows x64")
+    if opts.zip:
+        require(windows and not (opts.compile_only or opts.prepare_only),
+                "--zip requires a full Windows build")
+        checksum = opts.zip.with_name(opts.zip.name + ".sha256")
+        require(not opts.zip.exists() and not checksum.exists()
+                and not opts.zip.resolve().is_relative_to(opts.output.resolve()),
+                "Choose a new ZIP outside the application directory")
     if opts.offline_deps:
         require(opts.source and (opts.prepare_only or opts.compile_only or opts.runtime),
                 "Offline builds require --source and, for packaging, --runtime")
         require(not opts.trial, "Offline helper pins apply only to production")
     if not (opts.prepare_only or opts.compile_only):
-        require(sys.platform == "darwin", "Mac bundle creation requires macOS")
-        if not opts.trial:
+        require(windows or sys.platform == "darwin", "Desktop packaging requires Windows x64 or macOS")
+        if windows:
+            require(shutil.which("cargo"), "Install Rust stable with the x86_64-pc-windows-msvc target")
+        elif not opts.trial:
             require(opts.helper_source, "A local --helper-source is required for the production bundle")
             from tools import pinned_helpers
             pinned_helpers.verify(opts.helper_source.resolve() / "Contents/Resources")
@@ -176,6 +224,9 @@ def main():
         return
     compile_app(opts.offline_deps)
     if opts.compile_only:
+        return
+    if windows:
+        package_windows(opts.runtime, opts.output, opts.zip)
         return
     suffix = "-arm64" if platform.machine() == "arm64" else ""
     name = f"Orca-{VERSION}{suffix}-mac.zip"

@@ -38,7 +38,8 @@ verifyPackagedPluginResources(root)
 
 
 def _write_json(path: Path, value: dict) -> None:
-    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Pinned plugin hashes cover the exact bytes, including LF on Windows.
+    path.write_bytes((json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
 def _publish_plugin(path: Path, key: str) -> None:
@@ -60,11 +61,10 @@ def _publish_plugin(path: Path, key: str) -> None:
         text = text.replace("Appearance; its", "Appearance. Its")
     else:
         text = f"# {name}\n\n{meta['description']} Review the VM commands before use.\n"
-    readme.write_text(text + "\nThis local edition is maintained by "
+    readme.write_bytes((text + "\nThis local edition is maintained by "
                       f"[Agent Loft contributors]({_REPOSITORY}). "
                       "It is based on the plugin by stablyai distributed with Orca 1.4.312. "
-                      "See [ORCA-LICENSE](ORCA-LICENSE) for the original MIT notice.\n",
-                      encoding="utf-8")
+                      "See [ORCA-LICENSE](ORCA-LICENSE) for the original MIT notice.\n").encode("utf-8"))
     shutil.copyfile(Path(__file__).with_name("ORCA-LICENSE"), path / "ORCA-LICENSE")
 
 
@@ -185,7 +185,7 @@ def _desktop_inventory(manifest: dict, resources: Path) -> None:
 
 
 def prepare_loft_server_template(resources: Path, core: Path) -> None:
-    """Run on the Mac stage after excluding mobile files, before package.cjs."""
+    """Run on the desktop stage after excluding mobile files, before package.cjs."""
     resources, core = resources.resolve(), core.resolve()
     template = resources / "orcad-template"
     index = template / "orcad-template.json"
@@ -214,6 +214,9 @@ def prepare_loft_server_template(resources: Path, core: Path) -> None:
     with tempfile.TemporaryDirectory(prefix="loft-orcad-") as folder:
         out = Path(folder)
         env = {"HOME": folder, "PATH": os.environ["PATH"], "TMPDIR": folder}
+        if os.name == "nt":
+            env.update(SystemRoot=os.environ["SystemRoot"], USERPROFILE=folder,
+                       TEMP=folder, TMP=folder, LOCALAPPDATA=folder, APPDATA=folder)
 
         def node(*args):
             subprocess.run(["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", *args],

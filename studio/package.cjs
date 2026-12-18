@@ -3,6 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createHash } = require('node:crypto')
 const { createRequire } = require('node:module')
+const { finished } = require('node:stream/promises')
 const root = path.resolve(__dirname, '..')
 const core = path.join(root, '.loft-core')
 const asar = createRequire(path.join(core, 'package.json'))('@electron/asar')
@@ -59,9 +60,11 @@ async function assemble() {
   // asar matches unpack against the entire input filename. Keep hidden
   // ancestors out of minimatch without opting hidden payload files into glob.
   process.chdir(scratch)
-  await asar.createPackageWithOptions('.',archive,{unpack:'**/{'+rules.join(',')+'}',dot:false})
+  // asar 3.4.1 returns the write stream after end(), before the last Windows write completes.
+  const output = await asar.createPackageWithOptions('.',archive,{unpack:'**/{'+rules.join(',')+'}',dot:false})
+  await finished(output)
   for (const entry of asar.listPackage(archive)) {
-    if (/(?:^|\/)mobile-web(?:\/|$)|\.(?:apk|apks|xapk|aab|ipa)$/i.test(entry)) {
+    if (/(?:^|\/)mobile-web(?:\/|$)|\.(?:apk|apks|xapk|aab|ipa)$/i.test(entry.replaceAll('\\', '/'))) {
       throw Error('Unexpected mobile payload in the desktop archive: ' + entry)
     }
   }

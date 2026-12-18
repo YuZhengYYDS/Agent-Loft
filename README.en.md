@@ -2,11 +2,11 @@
 
 # <img src="web/img/loft.svg" width="40" height="40" align="absmiddle" alt=""> Agent Loft
 
-[![MIT License](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.4) [![Build and test status on main](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![macOS Apple Silicon only](https://img.shields.io/badge/Platform-macOS%20Apple%20Silicon-64748b?style=flat-square)](#downloads)
+[![MIT License](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.4) [![Build and test status on main](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![macOS arm64 and Windows x64](https://img.shields.io/badge/Platform-macOS%20arm64%20%7C%20Windows%20x64-64748b?style=flat-square)](#downloads)
 
 [简体中文](README.md)　·　**English (EN)**
 
-**A local-first multi-agent developer workbench for macOS**
+**A local-first multi-agent developer workbench for macOS and Windows**
 
 Manage projects and Git worktrees, run agent chats and integrated terminals, review Git diffs, track items, and collaborate across bot groups and the pixel office in one window.
 
@@ -26,13 +26,13 @@ Manage projects and Git worktrees, run agent chats and integrated terminals, rev
 | --- | --- | --- | --- |
 | 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.4-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/Agent-Loft-1.6.4-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt) |
 
-**macOS Apple Silicon (arm64) desktop only** — there is no mobile app, no Windows build, and no Intel Mac build.
+**Windows x64** · [Build and verify the portable desktop ZIP](studio/WINDOWS.md#english). The linked v1.6.4 Release contains the macOS build. Extract the entire Windows ZIP and launch `Agent Loft\Agent Loft.exe`. The Windows build is unsigned.
 
-> Looking for the legacy release (including Windows)? See [v1.5.0](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.5.0).
+> Looking for the legacy browser dashboard? See [v1.5.0](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.5.0).
 
 <a id="first-launch"></a>
 
-## 🚀 First Launch and Verification
+## 🚀 First Launch and Verification on macOS
 
 Agent Loft v1.6.4 is locally ad-hoc signed and is not notarized by Apple. Follow these steps on first launch:
 
@@ -50,7 +50,7 @@ Agent Loft v1.6.4 is locally ad-hoc signed and is not notarized by Apple. Follow
 - **📁 Projects & Workspaces (Git Worktrees)**　Add local folders or Git repositories and spin up isolated Git worktrees so parallel tasks never collide in one checkout.
 - **💬 Agent Chat & Integrated Terminals**　Start native agent chats or integrated terminals directly inside each workspace using the local CLI tools you already sign in to.
 - **🏢 Pixel Office**　Click **Pixel office** in the top-left title bar (in compact or icon-only mode it appears as the Agent Loft icon with tooltip `Agent Loft · Pixel office`; right-click to toggle between **Show office icon only** and **Show office label**) to view live workbench session status across Codex, Antigravity, and Claude Code desks, start a new chat or terminal, or jump straight back into an existing workspace.
-- **🔍 Git Diffs & Source Control**　In Git workspaces, press `⌘⇧G` or click **Source Control** in the right sidebar to inspect file diffs, staged changes, and commit history in the same window without switching tools.
+- **🔍 Git Diffs & Source Control**　In Git workspaces, press `Ctrl+Shift+G` on Windows or `⌘⇧G` on macOS or click **Source Control** in the right sidebar to inspect file diffs, staged changes, and commit history in the same window without switching tools.
 - **🤖 Bots & Group Chats**　Create local bots with distinct names and configured models, organize them into bot groups, and let bots mention one another with `@name` to hand off the next reply.
 - **📋 Items**　Track work items inside the workbench alongside linked worktrees, chats, and bot runs.
 - **🎨 Studio Loft Visual Style**　Ships with built-in **Studio Loft Light** and **Studio Loft Dark** themes, plus local theme, language-pack, and sidebar panel plugin support.
@@ -78,7 +78,7 @@ Agent Loft v1.6.4 is locally ad-hoc signed and is not notarized by Apple. Follow
 
 1. **Add a project and workspace**: Open Agent Loft, add a local folder or Git repository, and create workspaces (worktrees) for parallel tasks.
 2. **Start a chat or terminal**: Launch an agent chat or integrated terminal inside a workspace, or click **Pixel office** in the top-left title bar (or the Agent Loft icon in icon-only mode) to jump in from an agent desk.
-3. **Review and track**: In a Git workspace, press `⌘⇧G` to open **Source Control** in the right sidebar and inspect Git diffs, track follow-ups in **Items**, or set up a **Bots** group for multi-agent discussions.
+3. **Review and track**: In a Git workspace, press `Ctrl+Shift+G` on Windows or `⌘⇧G` on macOS to open **Source Control** in the right sidebar and inspect Git diffs, track follow-ups in **Items**, or set up a **Bots** group for multi-agent discussions.
 
 <details>
 <summary>🤖 How to set up a Bots group discussion</summary>
@@ -92,6 +92,8 @@ Agent Loft v1.6.4 is locally ad-hoc signed and is not notarized by Apple. Follow
 <a id="permissions"></a>
 
 ## 🔐 Permissions and Computer Use
+
+On Windows, see [profile storage and Windows-specific notes](studio/WINDOWS.md#english). The OS permission and keychain steps below apply to macOS.
 
 Check the permissions needed for your task in **System Settings → Privacy & Security**. Use `--no-screenshot` for accessibility-only inspection without Screen Recording.
 
@@ -148,6 +150,11 @@ Since v1.6.3, Agent Loft encrypts its own new credentials locally; macOS may sti
 
 The desktop app bundles the `agent-loft` CLI. Install it onto your `PATH` from Agent Loft **Settings**, or invoke the bundled launcher directly:
 
+```powershell
+# Windows x64
+.\resources\bin\agent-loft.exe --version
+```
+
 ```bash
 "/Applications/Agent Loft.app/Contents/Resources/bin/agent-loft" --version
 ```
@@ -172,9 +179,9 @@ agent-loft open .
 
 ## 🛡️ Local-First Privacy and Data
 
-- **Local-only desktop app**: Agent Loft v1.6.4 runs locally on your Mac with no cloud account, no telemetry, no remote relay, and no mobile sync.
-- **Network boundary for update checks**: Packaged macOS desktop builds on the default profile check the public GitHub Releases list (see "Update Checks and Manual Updates" below); the request carries no token, cookie, or user information, though GitHub can see your network IP.
-- **Local profile storage**: Workbench settings and local state live in `~/Library/Application Support/Agent Loft/`.
+- **Local-only desktop app**: Agent Loft v1.6.4 runs locally on your computer with no cloud account, no telemetry, no remote relay, and no mobile sync.
+- **Network boundary for update checks**: On the default profile, Windows x64 builds query the public GitHub Releases list on request. Packaged macOS builds also check periodically (see "Update Checks and Manual Updates" below); the request carries no token, cookie, or user information, though GitHub can see your network IP.
+- **Local profile storage**: Workbench settings and local state live in `%APPDATA%\Agent Loft` on Windows and `~/Library/Application Support/Agent Loft/` on macOS.
 - **Agent credentials and boundaries**: Each CLI tool uses your own local sign-in, permissions, and model quota, and may send prompts and relevant project files to its model provider. Review sensitive content before sharing it in a session.
 
 ### 🔄 Update Checks and Manual Updates
@@ -188,7 +195,7 @@ agent-loft open .
 
 ## 🛠️ Local Build and Testing
 
-For full macOS local build steps, patch pipeline details, and prerequisites, see [studio/README.md](studio/README.md#english).
+See the [Windows x64 build guide](studio/WINDOWS.md#english). For full macOS local build steps, patch pipeline details, and prerequisites, see [studio/README.md](studio/README.md#english).
 
 <details>
 <summary>🔧 Common build and verification commands</summary>
