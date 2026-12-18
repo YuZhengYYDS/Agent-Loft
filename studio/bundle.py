@@ -120,6 +120,8 @@ def bundle(original, destination, *, trial=False, helper_source=None):
         if len(archive_hash) != 64:
             raise ValueError("Unexpected asar digest")
         verify_desktop_payload(resources)
+        from vault.build import compile_vault
+        compile_vault(core, scratch, resources)
         plist = contents / "Info.plist"
         info = plistlib.loads(plist.read_bytes())
         info["CFBundleName"] = info["CFBundleDisplayName"] = NAME

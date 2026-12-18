@@ -1,0 +1,406 @@
+--- a/src/main/host/local-vault.ts
++++ b/src/main/host/local-vault.ts
+@@ -1,6 +1,7 @@
++import { BUNDLE_ID } from '../../shared/loft-build'
+ import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
+-import { closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+-import { join } from 'node:path'
++import { readdirSync, renameSync, rmSync, closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs'
++import { basename, join } from 'node:path'
+ import { createRequire } from 'node:module'
+ import type { App } from 'electron'
+ 
+@@ -31,9 +32,146 @@
+   }
+ }
+ 
++function inspectLocalProfile(root: string, temp: string, key?: Buffer): void {
++  const fail = (): never => { throw new Error('local_vault_recovery_required') }
++  function stat(path: string) {
++    const info = lstatSync(path, { throwIfNoEntry: false })
++    if (info && (info.uid !== process.getuid?.() || info.isSymbolicLink())) fail()
++    return info
++  }
++  function children(path: string): string[] {
++    const info = stat(path)
++    if (!info) return []
++    if (!info.isDirectory()) fail()
++    return readdirSync(path).filter(name => !name.startsWith('.')).map(name => join(path, name))
++  }
++  function bytes(path: string): Buffer | undefined {
++    const info = stat(path)
++    if (!info) return
++    if (!info.isFile() || info.nlink !== 1 || info.size > 536870912) fail()
++    const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
++    try {
++      const opened = fstatSync(fd)
++      if (opened.ino !== info.ino || opened.dev !== info.dev || opened.nlink !== 1) fail()
++      return readFileSync(fd)
++    } finally { closeSync(fd) }
++  }
++  function inspect(data: Buffer): void {
++    if (data.subarray(0,3).toString('ascii') === 'v10') fail()
++    if (data.subarray(0,3).toString('ascii') === 'ALF') {
++      if (!key) return fail()
++      unseal(key, data)
++    }
++  }
++  function encoded(value: unknown): void {
++    if (typeof value === 'string') {
++      const blob = value.split(':').at(-1) ?? ''
++      if (/^(djEw|QUxG)/.test(blob)) inspect(Buffer.from(blob,'base64'))
++    } else if (value && typeof value === 'object') {
++      for (const item of Object.values(value)) encoded(item)
++    }
++  }
++  function profile(doc: Record<string,unknown>): void {
++    const settings = doc.settings as Record<string,unknown> | undefined
++    for (const field of ['httpProxyUrl','opencodeSessionCookie','opencodeGoApiKey']) encoded(settings?.[field])
++    encoded((doc.ui as Record<string,unknown> | undefined)?.browserKagiSessionLink)
++    if (Array.isArray(doc.sshPtyConsumerRecoveries)) {
++      for (const row of doc.sshPtyConsumerRecoveries) encoded(row?.ownerLease)
++    }
++  }
++  function store(path: string): void {
++    const data = bytes(path)
++    if (!data?.length) return
++    if (data[0] === 65 || data[0] === 118) inspect(data)
++    const text = data.toString('utf8').trim()
++    if (text.startsWith('{')) encoded(JSON.parse(text))
++    else encoded(text)
++  }
++  function database(file: Buffer, path: string): void {
++    if (stat(path+'-journal')) fail()
++    const scratch = mkdtempSync(join(temp,'loft-check-'))
++    try {
++      const copy = join(scratch,'profile-state.db')
++      writeFileSync(copy,file,{ mode:0o600, flag:'wx' })
++      const wal = bytes(path+'-wal')
++      if (wal) writeFileSync(copy+'-wal',wal,{ mode:0o600, flag:'wx' })
++      const sqlite = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite')
++      const db = new sqlite.DatabaseSync(copy,{readOnly:true})
++      try {
++        db.exec('PRAGMA trusted_schema=OFF')
++        for (const row of db.prepare("SELECT domain,payload FROM profile_state_documents WHERE domain IN ('settings','ui','sshPtyConsumerRecoveries')").all()) {
++          profile({ [String(row.domain)]: JSON.parse(String(row.payload)) })
++        }
++      } finally { db.close() }
++    } finally { rmSync(scratch,{recursive:true,force:true}) }
++  }
++  if (!stat(root)?.isDirectory() || stat(join(root,'.loft-vault','transaction'))) fail()
++  for (const folder of [root,...children(join(root,'profiles'))]) {
++    if (!stat(folder)?.isDirectory()) fail()
++    const db = join(folder,'profile-state.db')
++    const active = bytes(db)
++    if (active) database(active,db)
++    const json = join(folder,'orca-data.json')
++    const primary = bytes(json)
++    if (primary?.length) profile(JSON.parse(primary.toString('utf8')))
++    if (!primary?.length && !active) {
++      for (let i = 0; i <= 5; i++) {
++        const data = bytes(json+'.bak.'+i)
++        if (data?.length) profile(JSON.parse(data.toString('utf8')))
++      }
++    }
++    store(join(folder,'account-session.json.enc'))
++    for (const sub of ['browser-session-cookies','browser-session-cookies/route-partitions','browser-passwords']) {
++      for (const file of children(join(folder,sub))) if (file.endsWith('.json')) store(file)
++    }
++  }
++  for (const name of ['linear-token.enc','bitbucket-credential.enc','mcp-server-set-key.sealed','openai-speech-token.enc','project-secret-bindings.json','deepseek-api-key.enc','openai-compatible-speech-provider.enc','opencode-go-api-key.enc','zcode-plan-api-key.enc','minimax-session-cookie.enc','minimax-api-key.enc','composio-api-key.enc']) store(join(root,name))
++  for (const sub of ['linear-tokens','jira-tokens','google','google/accounts','telegram','lark','antigravity-chat','antigravity-accounts','plugins-data','bot-tool-credentials']) {
++    for (const file of children(join(root,sub))) {
++      if (sub === 'plugins-data') {
++        if (stat(file)?.isDirectory()) store(join(file,'secrets.json.enc'))
++      } else if (sub === 'antigravity-accounts') {
++        if (basename(file) === 'vault') store(file)
++        if (basename(file).startsWith('wsl-')) store(join(file,'vault'))
++      } else if (file.endsWith('.enc') || (sub === 'bot-tool-credentials' && file.endsWith('.json'))) store(file)
++    }
++  }
++}
++
++// No native provider or keychain capability on non-default roots.
++function localOnly(root: string, temp: string): Buffer {
++  const dir = join(root,'.loft-vault')
++  const marker = join(root,'.loft-vault-initialized')
++  mkdirSync(root, {recursive:true, mode:0o700})
++  const info = lstatSync(root)
++  if (!info.isDirectory() || info.uid !== process.getuid?.() || (info.mode & 0o022)) throw new Error('local_vault_permissions')
++  const key = lstatSync(dir,{throwIfNoEntry:false}) ? readLocalKey(root) : undefined
++  if (!key && lstatSync(marker,{throwIfNoEntry:false})) throw new Error('local_vault_key')
++  inspectLocalProfile(root,temp,key)
++  if (!key) {
++    const staged = mkdtempSync(join(root,'.loft-key-'))
++    try {
++      const fresh = randomBytes(32)
++      writeFileSync(join(staged,'key'),Buffer.concat([fresh,createHash('sha256').update(fresh).digest()]),{mode:0o600,flag:'wx',flush:true})
++      renameSync(staged,dir)
++    } finally { rmSync(staged,{recursive:true,force:true}) }
++  }
++  if (!lstatSync(marker,{throwIfNoEntry:false})) writeFileSync(marker,'',{mode:0o600,flag:'wx',flush:true})
++  return readLocalKey(root)
++}
++
+ export function prepareVault(app: App): void {
+   const root = app.getPath('userData')
+-  if (app.isPackaged && process.platform === 'darwin' && root === join(app.getPath('appData'), 'Agent Loft')) {
++  const official = app.isPackaged && process.platform === 'darwin' &&
++    (BUNDLE_ID as string) === 'com.yuzheng.agentloft.studio' && root === join(app.getPath('appData'), 'Agent Loft')
++  if (!official) {
++    try {
++      master = localOnly(root, app.getPath('temp'))
++      return
++    } catch {
++      // Never try the default application's migration provider here.
++    }
++  } else {
+     try {
+       mkdirSync(root, { recursive: true, mode: 0o700 })
+       const load = createRequire(join(process.resourcesPath, 'app.asar', 'package.json'))
+@@ -56,10 +194,24 @@
+   master = readLocalKey(isolated)
+   app.setPath('userData', isolated)
+   app.setPath('sessionData', isolated)
+-  console.warn('[credentials] Temporary profile. Restart with --retry-loft-credentials to retry migration.')
++  if (process.env.AGENT_LOFT_USER_DATA_PATH) process.env.AGENT_LOFT_USER_DATA_PATH = isolated
++  if (process.env.ORCA_DEV_USER_DATA_PATH) process.env.ORCA_DEV_USER_DATA_PATH = isolated
++  const title = 'Agent Loft · 临时会话，原数据保留，本次改动不会合并。' + (official
++    ? '退出后用 --retry-loft-credentials 重试。缺失密钥需先恢复原备份。'
++    : '请退出并恢复原目录配套密钥，旧凭据请用原版本和原配置访问。此目录不支持钥匙串迁移。')
++  console.warn(title)
+   app.on('browser-window-created', (_event, window) => {
+-    const title = 'Agent Loft · Temporary profile · Retry with --retry-loft-credentials'
+     window.setTitle(title)
++    // macOS hides the native title bar. Keep the warning visible in the desktop surface.
++    window.webContents.on('did-finish-load', () => {
++      const url = window.webContents.getURL()
++      if (!url.startsWith('file:') && !url.startsWith('http://localhost:') && !url.startsWith('http://127.0.0.1:')) return
++      void window.webContents.insertCSS(
++        'body::after{content:' + JSON.stringify(title) +
++        ';position:fixed;bottom:0;left:0;right:0;padding:4px 12px;background:#713600;color:white;' +
++        'font:13px/1.4 system-ui;text-align:center;z-index:2147483647;pointer-events:none}'
++      ).catch(() => {})
++    })
+     window.on('page-title-updated', (event) => { event.preventDefault(); window.setTitle(title) })
+   })
+ }
+--- a/src/main/startup/main-process-preflight.ts
++++ b/src/main/startup/main-process-preflight.ts
+@@ -195,6 +195,38 @@
+   installMainProcessTreeKillGate()
+   configureDevUserDataPath(isDev)
+   configureOrcaUserDataPathEnv()
++  // Lock after userData override so dev/packaged namespaces differ; concurrent dev copies also need separate profiles to avoid store corruption (#1326, #1312).
++  const bypass = shouldBypassSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
++  const skip = shouldSkipSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
++  if (bypass) {
++    // Allow diagnosis of false macOS lock loss before ordinary logs exist.
++    logSingleInstanceLockBypass()
++  }
++  const hasLock = skip || bypass || acquireSingleInstanceLock(app, options.requestDesktopActivation)
++  if (state.startupDiagnosticsEnabled) {
++    logStartupDiagnostic('single-instance-lock-result', {
++      acquired: hasLock,
++      bypassed: bypass,
++      skippedForE2E: skip
++    })
++  }
++  if (!hasLock) {
++    // A false lock loss otherwise resembles a silent crash; stderr remains available to packaged macOS and dev callers.
++    logSingleInstanceLockFailure({
++      isDevDesktop: isDev && !state.isServeMode,
++      userDataPath: app.getPath('userData')
++    })
++    // Pre-ready graceful quit is deferred; exit now to avoid display-init SIGSEGV (#11935).
++    app.exit(SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE)
++    return false
++  }
++  // Electron's lock fences desktops; the shared profile lock also fences orcad serve.
++  if (!skip && !bypass && !acquireDesktopProfileLockOrExplain(app.getPath('userData'))) {
++    return false
++  }
++  // Both process locks fence recovery and migration before opening any credential store.
++  prepareVault(app)
++  process.env.ORCA_USER_DATA_PATH = app.getPath('userData')
+   // #16761: install the lazy environment accessor immediately after userData selection or early resolves can throw/memoize the wrong profile.
+   setAppEnvironment(new ElectronAppEnvironment())
+   // Capture after overrides, before ready-time app naming can change userData on case-sensitive filesystems.
+@@ -244,41 +276,6 @@
+   // posix_spawn blocks its caller; under memory/disk pressure a launch on main froze the window for minutes.
+   if (process.platform !== 'win32' && process.env.ORCA_CHILD_PROCESS_WORKER_DISABLED !== '1') {
+     setDefaultProcessLauncher(launchPlainProcessSpecOnPosixWorker)
+-  }
+-  // Lock after userData override so dev/packaged namespaces differ; concurrent dev copies also need separate profiles to avoid store corruption (#1326, #1312).
+-  const bypass = shouldBypassSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
+-  const skip = shouldSkipSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
+-  if (bypass) {
+-    // Allow diagnosis of false macOS lock loss before ordinary logs exist.
+-    logSingleInstanceLockBypass()
+-  }
+-  const hasLock = skip || bypass || acquireSingleInstanceLock(app, options.requestDesktopActivation)
+-  if (state.startupDiagnosticsEnabled) {
+-    logStartupDiagnostic('single-instance-lock-result', {
+-      acquired: hasLock,
+-      bypassed: bypass,
+-      skippedForE2E: skip
+-    })
+-  }
+-  if (!hasLock) {
+-    // A false lock loss otherwise resembles a silent crash; stderr remains available to packaged macOS and dev callers.
+-    logSingleInstanceLockFailure({
+-      isDevDesktop: isDev && !state.isServeMode,
+-      userDataPath: app.getPath('userData')
+-    })
+-    // Pre-ready graceful quit is deferred; exit now to avoid display-init SIGSEGV (#11935).
+-    app.exit(SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE)
+-    return false
+-  }
+-  // Electron's lock fences desktops; the shared profile lock also fences orcad serve.
+-  if (!skip && !bypass && !acquireDesktopProfileLockOrExplain(getCanonicalUserDataPath())) {
+-    return false
+-  }
+-  // Both process locks fence recovery and migration before opening any credential store.
+-  prepareVault(app)
+-  if (app.getPath('userData') !== getCanonicalUserDataPath()) {
+-    configureOrcaUserDataPathEnv()
+-    initDataPath()
+   }
+   state.profileStateAdmission = acquireProfileStateRuntimeAdmission(getCanonicalUserDataPath())
+   // Renderer and worker defaults must be fixed before any session exists.
+--- a/src/main/host/loft-vault.test.ts
++++ b/src/main/host/loft-vault.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it, vi } from 'vitest'
+ import { randomBytes } from 'node:crypto'
+-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
++import { mkdtempSync, rmSync, readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs'
+ import { join } from 'node:path'
+ import { tmpdir } from 'node:os'
+ import { seal, unseal, prepareVault, guardedSafeStorage as vault } from './local-vault'
+@@ -37,6 +37,7 @@
+   const root = mkdtempSync(join(tmpdir(),'loft-case-'))
+   const log = vi.spyOn(console,'warn').mockImplementation(() => {})
+   try {
++    writeFileSync(join(root,'linear-token.enc'), Buffer.concat([Buffer.from('v10'), randomBytes(32)]))
+     prepareVault({isPackaged:false, getPath:()=>root, setPath:vi.fn(),on:vi.fn()} as never)
+     const value = randomBytes(23).toString('hex')
+     expect(vault.isEncryptionAvailable()).toBe(true)
+@@ -73,3 +74,117 @@
+     } finally { rmSync(root,{recursive:true,force:true}) }
+   })
+ })
++
++describe('local-only profile preflight', () => {
++  function fake(root:string, temp:string, packaged:boolean) {
++    let current = root
++    return {
++      isPackaged:packaged,
++      getPath:(name:string) => name === 'temp' ? temp : name === 'appData' ? join(temp,'apps') : current,
++      setPath:(_name:string,value:string) => { current=value },
++      on:vi.fn()
++    }
++  }
++  it.each([['custom',true],['trial',true],['dev',false]] as const)('persists and isolates %s across restarts',(id,packaged) => {
++    const temp = mkdtempSync(join(tmpdir(),'loft-case-'))
++    try {
++      const root=join(temp,id)
++      mkdirSync(root,{mode:0o700})
++      const first=fake(root,temp,packaged)
++      prepareVault(first as never)
++      expect(first.getPath('userData')).toBe(root)
++      const value=randomBytes(22).toString('hex')
++      const cipher=vault.encryptString(value)
++      writeFileSync(join(root,'linear-token.enc'),cipher)
++      writeFileSync(join(root,'orca-data.json'),'{}')
++      const stale=join(root,'orca-data.json.bak.1')
++      const broken=randomBytes(20)
++      writeFileSync(stale,broken)
++      const other=join(temp,'other')
++      mkdirSync(other,{mode:0o700})
++      prepareVault(fake(other,temp,packaged) as never)
++      expect(()=>vault.decryptString(cipher)).toThrow()
++      const next=fake(root,temp,packaged)
++      prepareVault(next as never)
++      expect(next.getPath('userData')).toBe(root)
++      expect(vault.decryptString(readFileSync(join(root,'linear-token.enc'))) === value).toBe(true)
++      expect(readFileSync(stale).equals(broken)).toBe(true)
++      expect(hooks.run).not.toHaveBeenCalled()
++    } finally { rmSync(temp,{recursive:true,force:true}) }
++  })
++  it('isolates legacy non-default stores across restart and simulated exit saves',()=>{
++    const temp=mkdtempSync(join(tmpdir(),'loft-case-'))
++    const warn=vi.spyOn(console,'warn').mockImplementation(()=>{})
++    try {
++      const root=join(temp,'custom')
++      mkdirSync(root,{mode:0o700})
++      const original=Buffer.concat([Buffer.from('v10'),randomBytes(32)])
++      writeFileSync(join(root,'linear-token.enc'),original)
++      for (let i=0;i<2;i++) {
++        const host=fake(root,temp,true)
++        prepareVault(host as never)
++        expect(host.getPath('userData')).not.toBe(root)
++        writeFileSync(join(host.getPath('userData'),'linear-token.enc'),vault.encryptString(randomBytes(12).toString('hex')))
++        expect(readdirSync(root)).toEqual(['linear-token.enc'])
++        expect(readFileSync(join(root,'linear-token.enc')).equals(original)).toBe(true)
++      }
++      expect(warn.mock.calls.every(([message])=>message.includes('不会合并') && message.includes('原版本'))).toBe(true)
++    } finally { warn.mockRestore();rmSync(temp,{recursive:true,force:true}) }
++  })
++})
++
++it('checks sqlite credentials before creating a key and preserves the original database',()=>{
++  const root=mkdtempSync(join(tmpdir(),'loft-db-'))
++  const warn=vi.spyOn(console,'warn').mockImplementation(()=>{})
++  try {
++    const path=join(root,'profile-state.db')
++    const sqlite=process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite')
++    const db=new sqlite.DatabaseSync(path)
++    db.exec('CREATE TABLE profile_state_documents(domain TEXT,payload TEXT)')
++    db.prepare('INSERT INTO profile_state_documents VALUES (?,?)').run('settings',JSON.stringify({
++      httpProxyUrl: Buffer.concat([Buffer.from('v10'),randomBytes(32)]).toString('base64')
++    }))
++    db.close()
++    const before=readFileSync(path)
++    const setPath=vi.fn()
++    prepareVault({isPackaged:false,getPath:()=>root,setPath,on:vi.fn()} as never)
++    expect(setPath).toHaveBeenCalledTimes(2)
++    expect(readFileSync(path).equals(before)).toBe(true)
++    expect(readdirSync(root)).not.toContain('.loft-vault')
++  } finally { warn.mockRestore();rmSync(root,{recursive:true,force:true}) }
++})
++
++it('runs the same vault gate before profile capture in desktop and serve mode',()=>{
++  const source=readFileSync(join(process.cwd(),'src/main/startup/main-process-preflight.ts'),'utf8')
++  const gate=source.indexOf('\n  prepareVault(app)')
++  expect(gate).toBeGreaterThan(source.indexOf('configureDevUserDataPath(isDev)'))
++  for (const operation of ['setAppEnvironment(new','initDataPath()', 'startEventLoopDelayProbe(', 'acquireProfileStateRuntimeAdmission(', 'initializeBrowserIdentityModeStore(', 'initOrcaProfilePaths(']) {
++    expect(source.indexOf(operation)).toBeGreaterThan(gate)
++  }
++})
++
++it.runIf(process.platform === 'darwin')('isolates the default profile on native load failure and signals recovery in hidden-title windows',()=>{
++  const temp=mkdtempSync(join(tmpdir(),'loft-default-'))
++  const root=join(temp,'Agent Loft')
++  const warn=vi.spyOn(console,'warn').mockImplementation(()=>{})
++  try {
++    expect(process.resourcesPath).toBeUndefined()
++    mkdirSync(root,{mode:0o700})
++    const before=Buffer.concat([Buffer.from('v10'),randomBytes(32)])
++    const file=join(root,'linear-token.enc')
++    writeFileSync(file,before)
++    for (let i=0;i<2;i++) {
++      let current=root
++      const on=vi.fn()
++      prepareVault({isPackaged:true,getPath:(name:string)=>name==='userData'?current:temp,
++        setPath:(_name:string,path:string)=>{current=path},on} as never)
++      expect(current).not.toBe(root)
++      const webContents={on:vi.fn(),getURL:()=> 'file:///test/index.html',insertCSS:vi.fn(async()=> 'id')}
++      on.mock.calls[0][1](null,{on:vi.fn(),setTitle:vi.fn(),webContents})
++      webContents.on.mock.calls[0][1]()
++      expect(webContents.insertCSS).toHaveBeenCalledWith(expect.stringContaining('--retry-loft-credentials'))
++      writeFileSync(join(current,'linear-token.enc'),vault.encryptString(randomBytes(18).toString('hex')))
++      expect(readFileSync(file).equals(before)).toBe(true)
++    }
++  } finally {warn.mockRestore();rmSync(temp,{recursive:true,force:true})}
++})
