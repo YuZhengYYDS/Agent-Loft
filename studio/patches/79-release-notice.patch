@@ -1,0 +1,850 @@
+--- /dev/null
++++ b/src/main/updater/loft-releases.ts
+@@ -0,0 +1,165 @@
++import { get } from 'node:https'
++import { gt, valid } from 'semver'
++
++const releases = 'https://api.github.com/repos/YuZhengYYDS/Agent-Loft/releases'
++const day = 86_400_000
++const maxBytes = 4 * 1024 * 1024
++
++function releaseTag(value: unknown): value is string {
++  return (
++    typeof value === 'string' &&
++    value.length <= 128 &&
++    /^v?[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(value) &&
++    !/[^0-9A-Za-z.+-]/.test(value) &&
++    valid(value) !== null
++  )
++}
++
++export function newestRelease(rows: unknown, current: string): string | undefined {
++  if (!Array.isArray(rows) || !releaseTag(current)) {
++    throw new Error('invalid release list')
++  }
++  let best: string | undefined
++  for (const row of rows) {
++    if (row?.draft === false && releaseTag(row.tag_name) && gt(row.tag_name, best ?? current)) {
++      best = row.tag_name
++    }
++  }
++  return best
++}
++
++export function openRelease(
++  tag: unknown,
++  expected: unknown,
++  open: (url: string) => Promise<void>
++): void {
++  if (!releaseTag(tag) || tag !== expected) {
++    return
++  }
++  void open(
++    `https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/${encodeURIComponent(tag)}`
++  ).catch(() => console.warn('[release] browser unavailable'))
++}
++
++// One public list, no Electron session, cookies, credentials or redirect handling.
++// Follow pagination by page number only. Never follow a URL from a response.
++export async function publicReleases(signal: AbortSignal): Promise<unknown[]> {
++  const rows: unknown[] = []
++  let remaining = maxBytes
++  for (let page = 1; page <= 5; page++) {
++    const url = page === 1 ? releases : `${releases}?page=${page}`
++    const next = await new Promise<boolean>((resolve, reject) => {
++      const request = get(
++        url,
++        {
++          agent: false,
++          signal,
++          rejectUnauthorized: true,
++          headers: { 'User-Agent': 'Release-Checker', Accept: 'application/vnd.github+json' }
++        },
++        (response) => {
++          response.once('error', reject)
++          if (response.statusCode !== 200) {
++            reject(new Error('release check unavailable'))
++            response.destroy()
++            return
++          }
++          const parts: Buffer[] = []
++          response.on('data', (chunk: Buffer) => {
++            remaining -= chunk.length
++            if (remaining < 0) {
++              reject(new Error('release list too large'))
++              response.destroy()
++              return
++            }
++            parts.push(chunk)
++          })
++          response.once('end', () => {
++            try {
++              const data: unknown = JSON.parse(Buffer.concat(parts).toString('utf8'))
++              if (!Array.isArray(data) || data.length > 30) {
++                throw new Error('invalid release page')
++              }
++              rows.push(...data)
++              resolve(/rel="next"/.test(String(response.headers.link ?? '')))
++            } catch (error) {
++              reject(error)
++            }
++          })
++        }
++      )
++      request.once('error', reject)
++    })
++    if (!next) {
++      return rows
++    }
++  }
++  throw new Error('release pagination limit')
++}
++
++export class ReleaseChecks {
++  private timer?: ReturnType<typeof setTimeout>
++  private active?: AbortController
++  private nextManual = 0
++  private stopped = false
++
++  constructor(
++    private readonly version: string,
++    private readonly publish: (tag?: string) => void,
++    private readonly save: (when: number) => void,
++    private readonly load = publicReleases
++  ) {}
++
++  start(last?: number | null): void {
++    if (this.timer || this.active || this.stopped) {
++      return
++    }
++    const now = Date.now()
++    if (last && last <= now && last + day > now) {
++      this.nextManual = last + 60_000
++      this.schedule(last + day - now)
++    } else {
++      void this.check()
++    }
++  }
++
++  private schedule(delay: number): void {
++    clearTimeout(this.timer)
++    this.timer = setTimeout(() => void this.check(), delay)
++    this.timer.unref?.()
++  }
++
++  async check(): Promise<void> {
++    const now = Date.now()
++    if (this.stopped || this.active || now < this.nextManual) {
++      return
++    }
++    const controller = new AbortController()
++    this.active = controller
++    const deadline = setTimeout(() => controller.abort(), 10_000)
++    this.schedule(day)
++    this.nextManual = now + 60_000
++    let tag: string | undefined
++    try {
++      this.save(now)
++      tag = newestRelease(await this.load(controller.signal), this.version)
++    } catch {
++      this.nextManual = now + 15 * 60_000
++      if (!this.stopped) {
++        console.warn('[release] check unavailable')
++      }
++    } finally {
++      clearTimeout(deadline)
++      this.active = undefined
++    }
++    if (!this.stopped) {
++      this.publish(tag)
++    }
++  }
++
++  stop(): void {
++    this.stopped = true
++    clearTimeout(this.timer)
++    this.active?.abort()
++  }
++}
+--- /dev/null
++++ b/src/main/updater/loft-releases.test.ts
+@@ -0,0 +1,210 @@
++import { EventEmitter } from 'node:events'
++import { afterEach, expect, it, vi } from 'vitest'
++import { newestRelease, openRelease, publicReleases, ReleaseChecks } from './loft-releases'
++
++const get = vi.hoisted(() => vi.fn())
++vi.mock('node:https', () => ({ get }))
++const release = (tag_name: string) => ({
++  tag_name,
++  draft: false,
++  html_url: 'https://invalid.test',
++  body: 'do not display'
++})
++const day = 86_400_000
++afterEach(() => {
++  vi.useRealTimers()
++  vi.restoreAllMocks()
++  get.mockReset()
++})
++
++it('ranks releases by SemVer across stable and prerelease rows', () => {
++  const rows = ['v1.9.0', 'v1.10.0-rc.2', 'v1.10.0-rc.11', 'v1.8.1'].map(release)
++  expect(newestRelease(rows, '1.6.4')).toBe('v1.10.0-rc.11')
++  expect(newestRelease([...rows, release('v1.10.0')], '1.6.4')).toBe('v1.10.0')
++  expect(newestRelease(rows, '1.10.0')).toBeUndefined()
++  expect(newestRelease([release('v1.6.4')], '1.6.4')).toBeUndefined()
++  expect(newestRelease([], '1.6.4')).toBeUndefined()
++})
++
++it('rejects drafts, malformed tags and remote URLs', () => {
++  const bad = [
++    'v1.6.5/../../',
++    'v8.0.0?token',
++    'v1.6.5#x',
++    'v1.6.5\n',
++    'v9.0.0-01',
++    'v01.6.5',
++    'https://invalid.test',
++    'v4.0.0%2f'
++  ]
++  const rows = [...bad.map(release), { tag_name: 'v8.0.0' }, { ...release('v8.9.8'), draft: true }]
++  expect(newestRelease(rows, '1.6.4')).toBeUndefined()
++  const open = vi.fn(async () => {})
++  for (const tag of bad) {
++    openRelease(tag, tag, open)
++  }
++  openRelease('v1.8.1', 'v1.8.0', open)
++  expect(open).not.toHaveBeenCalled()
++  const tag = newestRelease([release('v2.1.0-beta.3+build')], '1.6.4')
++  openRelease(tag, tag, open)
++  expect(open).toHaveBeenCalledExactlyOnceWith(
++    'https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v2.1.0-beta.3%2Bbuild'
++  )
++})
++
++function response(statusCode: number, data: string, link = '') {
++  get.mockImplementationOnce((_url, _opts, cb) => {
++    const request = new EventEmitter()
++    queueMicrotask(() => {
++      const res = Object.assign(new EventEmitter(), {
++        statusCode,
++        headers: { link },
++        destroy: vi.fn()
++      })
++      cb(res)
++      res.emit('data', Buffer.from(data))
++      res.emit('end')
++    })
++    return request
++  })
++}
++
++it('only reads fixed public pages and never follows response URLs', async () => {
++  response(200, JSON.stringify([release('v1.7.0')]), '<https://invalid.test>; rel="next"')
++  response(200, JSON.stringify([release('v1.10.0')]))
++  const signal = new AbortController().signal
++  const rows = await publicReleases(signal)
++  expect(newestRelease(rows, '1.6.4')).toBe('v1.10.0')
++  const url = 'https://api.github.com/repos/YuZhengYYDS/Agent-Loft/releases'
++  expect(get.mock.calls.map((call) => call[0])).toEqual([url, `${url}?page=2`])
++  expect(get.mock.calls[0][1]).toEqual({
++    agent: false,
++    signal,
++    rejectUnauthorized: true,
++    headers: { 'User-Agent': 'Release-Checker', Accept: 'application/vnd.github+json' }
++  })
++})
++
++it.each([301, 403, 429, 503, 200])(
++  'handles invalid response %i quietly with cooldown',
++  async (code) => {
++    vi.useFakeTimers()
++    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
++    response(code, 'private malformed body')
++    const publish = vi.fn()
++    const service = new ReleaseChecks('1.6.4', publish, vi.fn())
++    await service.check()
++    await vi.advanceTimersByTimeAsync(600_000)
++    await service.check()
++    expect(get).toHaveBeenCalledTimes(1)
++    expect(publish).toHaveBeenCalledExactlyOnceWith(undefined)
++    expect(warn).toHaveBeenCalledExactlyOnceWith('[release] check unavailable')
++    service.stop()
++  }
++)
++
++it('rejects oversized pages', async () => {
++  response(200, `${' '.repeat(4 * 1024 * 1024)}[]`)
++  await expect(publicReleases(new AbortController().signal)).rejects.toThrow('too large')
++})
++
++it('merges concurrent setup, manual requests and repeated window setup, then stops', async () => {
++  vi.useFakeTimers()
++  const publish = vi.fn()
++  const load = vi.fn(async () => [release('v3.0.0')])
++  const service = new ReleaseChecks('1.6.4', publish, vi.fn(), load)
++  service.start()
++  service.start()
++  await service.check()
++  await service.check()
++  expect(load).toHaveBeenCalledTimes(1)
++  expect(publish).toHaveBeenCalledExactlyOnceWith('v3.0.0')
++  await vi.advanceTimersByTimeAsync(day)
++  expect(load).toHaveBeenCalledTimes(2)
++  service.stop()
++  await vi.advanceTimersByTimeAsync(day)
++  expect(load).toHaveBeenCalledTimes(2)
++  expect(vi.getTimerCount()).toBe(0)
++})
++
++it('honors the last daily check across app launches', async () => {
++  vi.useFakeTimers()
++  const load = vi.fn(async () => [])
++  const service = new ReleaseChecks('1.6.4', vi.fn(), vi.fn(), load)
++  service.start(Date.now() - day / 2)
++  await vi.advanceTimersByTimeAsync(day / 2 - 1)
++  expect(load).not.toHaveBeenCalled()
++  await vi.advanceTimersByTimeAsync(1)
++  expect(load).toHaveBeenCalledTimes(1)
++  service.stop()
++})
++
++it('times out or aborts when closing without leaving a failure card', async () => {
++  vi.useFakeTimers()
++  vi.spyOn(console, 'warn').mockImplementation(() => {})
++  const publish = vi.fn()
++  const service = new ReleaseChecks(
++    '1.6.4',
++    publish,
++    vi.fn(),
++    (signal) =>
++      new Promise((_, reject) => {
++        signal.addEventListener('abort', () => reject(new Error('offline')))
++      })
++  )
++  service.start()
++  await vi.advanceTimersByTimeAsync(10_001)
++  expect(publish).toHaveBeenCalledExactlyOnceWith(undefined)
++  await vi.advanceTimersByTimeAsync(day - 10_001)
++  service.stop()
++  await vi.advanceTimersByTimeAsync(1)
++  expect(publish).toHaveBeenCalledTimes(1)
++  expect(vi.getTimerCount()).toBe(0)
++})
++
++it.runIf(process.platform === 'darwin')(
++  'only publishes a notice, including legacy check and download requests',
++  async () => {
++    vi.useFakeTimers()
++    const app = Object.assign(new EventEmitter(), {
++      isPackaged: false,
++      getPath: (name: string) => (name === 'appData' ? '/mock' : '/mock/Agent Loft')
++    })
++    const send = vi.fn()
++    vi.doMock('electron', () => ({ app }))
++    vi.doMock('./lifecycle/updater-setup', () => ({
++      UpdaterSetup: class {
++        currentStatus = { state: 'idle' }
++        getUpdateStatus() {
++          return this.currentStatus
++        }
++        sendToMainWindow = send
++      }
++    }))
++    vi.doMock('../orca-profiles/cloud-auth/desktop-client-report', () => ({
++      setDesktopReportUpdateStatus: vi.fn()
++    }))
++    const api = await import('./updater-service')
++    api.setupAutoUpdater({} as never)
++    app.isPackaged = true
++    api.setupAutoUpdater(null)
++    expect(get).not.toHaveBeenCalled()
++    response(200, JSON.stringify([release('v4.0.0-rc.1')]))
++    api.setupAutoUpdater({} as never)
++    api.setupAutoUpdater({} as never)
++    api.checkForUpdatesFromMenu()
++    api.downloadUpdate()
++    await vi.advanceTimersByTimeAsync(1)
++    expect(get).toHaveBeenCalledTimes(1)
++    expect(api.getUpdateStatus()).toEqual({ state: 'idle', loftTag: 'v4.0.0-rc.1' })
++    expect(api.quitAndInstall()).toEqual({ accepted: false, reason: 'unsupported-install' })
++    await vi.advanceTimersByTimeAsync(61000)
++    response(200, '[]')
++    api.downloadUpdate()
++    await vi.advanceTimersByTimeAsync(1)
++    expect(api.getUpdateStatus()).toEqual({ state: 'idle' })
++    expect(get).toHaveBeenCalledTimes(2)
++    app.emit('will-quit')
++    expect(vi.getTimerCount()).toBe(0)
++  }
++)
+--- a/src/main/updater/updater-service.ts
++++ b/src/main/updater/updater-service.ts
+@@ -1,4 +1,8 @@
+-import type { BrowserWindow } from 'electron'
++import { app, type BrowserWindow } from 'electron'
++import { join } from 'node:path'
++import { BUNDLE_ID, PRODUCT_VERSION } from '../../shared/loft-build'
++import { getMainE2EConfig } from '../startup/testing/e2e-config'
++import { ReleaseChecks } from './loft-releases'
+ import type {
+   InstallReadiness,
+   LinuxPackageInstallInstructions,
+@@ -21,26 +25,42 @@
+ 
+ // An upstream release would replace this application, including its profile and office integration.
+ class AgentLoftUpdater extends UpdaterSetup {
++  private notices?: ReleaseChecks
++
+   override setupAutoUpdater(window: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
+     this.getMainWindow = opts?.getMainWindow ?? (() => window)
+     this.updateInstallMode = opts?.installMode ?? 'interactive'
++    if (
++      this.notices ||
++      !window ||
++      !app.isPackaged ||
++      process.platform !== 'darwin' ||
++      (BUNDLE_ID as string) !== 'com.yuzheng.agentloft.studio' ||
++      app.getPath('userData') !== join(app.getPath('appData'), 'Agent Loft') ||
++      getMainE2EConfig().userDataDir ||
++      process.env.ORCA_E2E_HEADLESS === '1'
++    ) {
++      return
++    }
++    this.notices = new ReleaseChecks(
++      PRODUCT_VERSION,
++      (loftTag) => {
++        // Deliberately outside the installable update state machine.
++        this.currentStatus = loftTag ? { state: 'idle', loftTag } : { state: 'idle' }
++        this.sendToMainWindow('updater:status', this.currentStatus)
++      },
++      (time) => opts?.setLastUpdateCheckAt?.(time)
++    )
++    app.once('will-quit', () => this.notices?.stop())
++    this.notices.start(opts?.getLastUpdateCheckAt?.())
+   }
+ 
+   override checkForUpdatesFromMenu(): void {
+-    this.sendStatus(
+-      {
+-        state: 'error',
+-        message:
+-          'Agent Loft uses manual updates. Visit github.com/YuZhengYYDS/Agent-Loft/releases.',
+-        retryable: false,
+-        userInitiated: true
+-      },
+-      { force: true }
+-    )
++    void this.notices?.check()
+   }
+ 
+   override checkForUpdates(): void {
+-    this.sendStatus({ state: 'idle' })
++    this.checkForUpdatesFromMenu()
+   }
+ 
+   override downloadUpdate(): void {
+--- a/src/main/updater/lifecycle/main-window-updater.ts
++++ b/src/main/updater/lifecycle/main-window-updater.ts
+@@ -142,19 +142,18 @@
+   nativeSettings: NativeSettingsProjection,
+   options?: UpdaterSetupHooks
+ ): Promise<void> {
++  if (!mainWindow || options?.isServeMode) {
++    return
++  }
+   const [
+     updaterService,
+-    { applyProxyToElectronUpdaterSession },
+     { getEmergencyUpdateFloor, watchEmergencyUpdateFloor },
+     { applyEmergencyUpdateFloor }
+   ] = await Promise.all([
+     loadUpdaterService(),
+-    import('./electron-updater-proxy-session'),
+     import('../releases/updater-emergency-policy'),
+     import('../releases/updater-release-policy')
+   ])
+-  // Starts synchronously before setupAutoUpdater, so the session request guard holds the first update check until it settles.
+-  void applyProxyToElectronUpdaterSession(nativeSettings.getSettings())
+   // A window closed meanwhile is dropped; the updater reaches later windows through getMainWindow.
+   updaterService.setupAutoUpdater(
+     mainWindow?.isDestroyed() ? null : mainWindow,
+--- a/src/main/updater/lifecycle/updater-ipc-handlers.ts
++++ b/src/main/updater/lifecycle/updater-ipc-handlers.ts
+@@ -1,4 +1,8 @@
+-import { app, ipcMain } from 'electron'
++import { app, ipcMain, shell } from 'electron'
++import { pathToFileURL } from 'node:url'
++import { mainWindow } from '../../window/app-window-registry'
++import { desktopRendererHtmlPath } from '../../window/desktop-bundle-paths'
++import { openRelease } from '../loft-releases'
+ import type { IpcMainInvokeEvent } from 'electron'
+ import type {
+   ReleaseBuildListResult,
+@@ -12,6 +16,7 @@
+ import { ensureAutoUpdaterConfigured } from './main-window-updater'
+ 
+ const UPDATER_IPC_CHANNELS = [
++  'loft:open-release',
+   'updater:getStatus',
+   'updater:getVersion',
+   'updater:check',
+@@ -31,6 +36,22 @@
+     ipcMain.removeHandler(channel)
+   }
+ 
++  ipcMain.handle('loft:open-release', (event, tag: unknown) => {
++    const win = mainWindow()
++    const status = getLoadedUpdateStatus()
++    const url = pathToFileURL(desktopRendererHtmlPath('index.html')).href
++    if (
++      !win?.isFocused() ||
++      event.sender !== win.webContents ||
++      event.senderFrame !== win.webContents.mainFrame ||
++      event.senderFrame?.url !== url ||
++      event.sender.getURL() !== url ||
++      status.state !== 'idle'
++    ) {
++      return
++    }
++    openRelease(tag, status.loftTag, (page) => shell.openExternal(page))
++  })
+   ipcMain.handle('updater:getStatus', () => getLoadedUpdateStatus())
+   ipcMain.handle('updater:getVersion', () => app.getVersion())
+   ipcMain.handle('updater:check', async (_event, options?: UpdateCheckOptions) => {
+--- a/src/shared/updater/update-status-types.ts
++++ b/src/shared/updater/update-status-types.ts
+@@ -85,7 +85,7 @@
+ )
+ 
+ export type UpdateStatus = (
+-  | { state: 'idle' }
++  | { state: 'idle'; loftTag?: string }
+   | { state: 'checking'; userInitiated?: boolean }
+   | {
+       state: 'available'
+--- a/src/preload/api/updater/updater-bridge.ts
++++ b/src/preload/api/updater/updater-bridge.ts
+@@ -8,6 +8,23 @@
+ import { awaitBeforeUnloadCheckpoint, updaterQuitAbortRelay } from '../../renderer/renderer-runtime'
+ import type { PreloadApi } from '../../api-types'
+ 
++// Keep external navigation out of the page API. Only native button activations qualify.
++if (process.isMainFrame && process.platform === 'darwin') {
++  window.addEventListener(
++    'click',
++    (event) => {
++      if (!event.isTrusted || !(event.target instanceof HTMLButtonElement)) {
++        return
++      }
++      const tag = event.target.dataset.loftRelease
++      if (tag) {
++        void ipcRenderer.invoke('loft:open-release', tag).catch(() => {})
++      }
++    },
++    true
++  )
++}
++
+ export const updaterApi = {
+   getStatus: () => ipcRenderer.invoke('updater:getStatus'),
+   getVersion: () => ipcRenderer.invoke('updater:getVersion'),
+--- a/src/renderer/src/components/sidebar/updates/SidebarUpdatePillGate.tsx
++++ b/src/renderer/src/components/sidebar/updates/SidebarUpdatePillGate.tsx
+@@ -1,3 +1,4 @@
++import { LoftReleaseNotice } from '../../settings/updates/LoftReleaseNotice'
+ import { useAppStoreFields } from '@/store/use-app-store-keys'
+ import React, { Suspense } from 'react'
+ import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+@@ -21,5 +22,7 @@
+     <Suspense fallback={null}>
+       <SidebarUpdatePill />
+     </Suspense>
+-  ) : null
++  ) : (
++    <LoftReleaseNotice sidebar />
++  )
+ })
+--- a/src/renderer/src/components/sidebar/chrome/HelpMenuItems.tsx
++++ b/src/renderer/src/components/sidebar/chrome/HelpMenuItems.tsx
+@@ -17,10 +17,7 @@
+ import { showOnboardingFromRenderer } from '../../onboarding/show-onboarding-event'
+ import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
+ import { useTranslate } from '@/i18n/use-translate'
+-import {
+-  getUpdateCheckClickOptions,
+-  getUpdateCheckHint
+-} from '@/app-shell/updates/update-check-click-options'
++import { getUpdateCheckClickOptions } from '@/app-shell/updates/update-check-click-options'
+ import { openHelpLink } from './help-link-open'
+ import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
+ import { appStoreActions } from '@/store/actions'
+@@ -105,7 +102,10 @@
+   const openSettingsTarget = appStoreActions.openSettingsTarget
+   const updateStatus = useAppStoreKey('updateStatus')
+   const updateCheckModifiersRef = React.useRef(NO_UPDATE_CHECK_MODIFIERS)
+-  const updateCheckHint = getUpdateCheckHint()
++  const updateCheckHint = t(
++    'loftRelease.hint',
++    'Check GitHub for releases, including prereleases. Downloads and installation are manual.'
++  )
+ 
+   const handleShowOnboarding = (): void => {
+     const now = Date.now()
+--- a/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx
++++ b/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx
+@@ -1,15 +1,11 @@
++import { Button } from '../../ui/button'
++import { LoftReleaseNotice } from './LoftReleaseNotice'
+ import type React from 'react'
+ import { useEffect, useState } from 'react'
+-import { toast } from 'sonner'
+-import { useAppStore } from '../../../store/index'
+ import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import { SearchableSetting } from '../section-layout/SearchableSetting'
+ import { SettingsGroup } from '../section-layout/SettingsGroup'
+ import { useTranslate } from '@/i18n/use-translate'
+-import { useNow } from '@/lib/window-activity/use-now'
+-import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
+-import { UpdateStatusRow } from './UpdateStatusRow'
+-import { getUpdateStatusRowModel } from './update-status-row-model'
+ import { matchesSettingsSearch } from '../search/settings-search'
+ import { getGeneralUpdatesTitleSearchEntries } from '../general/general-search'
+ import { getCheckForUpdatesSearchEntry } from './updates-search'
+@@ -18,41 +14,10 @@
+   headerAction
+ }: { headerAction?: React.ReactNode } = {}): React.JSX.Element {
+   const t = useTranslate()
+-  const updateStatus = useAppStoreKey('updateStatus')
+   // Why: searching the card's name (or its old About name) means the whole card, not rows that also match.
+   const searchQuery = useAppStoreKey('settingsSearchQuery')
+   const showAllRows = matchesSettingsSearch(searchQuery, getGeneralUpdatesTitleSearchEntries())
+-  // Older hosts omit error versions; retain the target for accurate failure copy. Derived state,
+-  // not a ref, so the render stays pure.
+-  const [retainedVersion, setRetainedVersion] = useState<string | null>(null)
+-  const nextRetainedVersion =
+-    'version' in updateStatus && updateStatus.version
+-      ? updateStatus.version
+-      : updateStatus.state === 'checking' ||
+-          updateStatus.state === 'idle' ||
+-          updateStatus.state === 'not-available'
+-        ? // Clear old targets on clean/new cycles so later check failures cannot look like stale download failures.
+-          null
+-        : retainedVersion
+-  if (nextRetainedVersion !== retainedVersion) {
+-    setRetainedVersion(nextRetainedVersion)
+-  }
+-
+   const [appVersion, setAppVersion] = useState<string | null>(null)
+-  const installTarget = useAppStoreKey('retainedUpdateTarget')
+-  const appIcon = useAppStoreKey('settings', (settings) => settings?.appIcon)
+-  const [failedRestartTarget, setFailedRestartTarget] = useState<typeof installTarget>(null)
+-  const showManualRestart =
+-    updateStatus.installOnQuit === true &&
+-    (updateStatus.state === 'error' ||
+-      (updateStatus.state === 'downloaded' &&
+-        !updateStatus.installing &&
+-        installTarget !== null &&
+-        failedRestartTarget === installTarget))
+-  const now = useNow(
+-    60_000,
+-    updateStatus.state === 'not-available' && Boolean(updateStatus.delayedUpdate)
+-  )
+   useEffect(() => {
+     let cancelled = false
+     void window.api.updater.getVersion().then((version) => {
+@@ -65,42 +30,6 @@
+     }
+   }, [])
+ 
+-  const handleRestartToUpdate = (): void => {
+-    void window.api.updater.quitAndInstall().catch((error: unknown) => {
+-      setFailedRestartTarget(installTarget)
+-      // Read the status now, not when the click happened: macOS may have staged it meanwhile.
+-      if (!useAppStore.getState().updateStatus.installOnQuit) {
+-        toast.error(
+-          t(
+-            'auto.components.UpdateCard.restartToInstallFailed',
+-            'Could not restart to install the update.'
+-          ),
+-          { description: error instanceof Error ? error.message : String(error) }
+-        )
+-      }
+-    })
+-  }
+-
+-  const handleDownload = (): void => {
+-    void window.api.updater.download().catch((error) => {
+-      toast.error(
+-        t(
+-          'auto.components.settings.GeneralUpdateSettingsSection.02dc082e70',
+-          'Could not start the update download.'
+-        ),
+-        { description: String((error as Error)?.message ?? error) }
+-      )
+-    })
+-  }
+-
+-  const model = getUpdateStatusRowModel(updateStatus, {
+-    showManualRestart,
+-    retainedVersion: nextRetainedVersion,
+-    canSkipDelay: false,
+-    updatesDisabledByTeam: false,
+-    now
+-  })
+-
+   return (
+     <SettingsGroup
+       key="updates"
+@@ -116,21 +45,24 @@
+           'Check for updates'
+         )}
+         description={t(
+-          'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
+-          'Check for app updates and install a newer Orca version.'
++          'loftRelease.hint',
++          'Check GitHub for releases, including prereleases. Downloads and installation are manual.'
+         )}
+         keywords={getCheckForUpdatesSearchEntry().keywords}
+         forceVisible={showAllRows}
+       >
+-        <UpdateStatusRow
+-          model={model}
+-          status={updateStatus}
+-          appVersion={appVersion}
+-          iconUrl={getBuiltInAppIconUrl(appIcon)}
+-          onDownload={handleDownload}
+-          onRestart={handleRestartToUpdate}
+-        />
++        <div className="flex flex-wrap items-center gap-2">
++          {appVersion && <span className="text-xs text-muted-foreground">v{appVersion}</span>}
++          <Button
++            variant="outline"
++            size="sm"
++            onClick={() => void window.api.updater.check().catch(() => {})}
++          >
++            {t('settings.about.action.checkForUpdates', 'Check for updates')}
++          </Button>
++        </div>
+       </SearchableSetting>
++      <LoftReleaseNotice />
+     </SettingsGroup>
+   )
+ }
+--- /dev/null
++++ b/src/renderer/src/components/settings/updates/LoftReleaseNotice.tsx
+@@ -0,0 +1,40 @@
++import { X } from 'lucide-react'
++import { useTranslate } from '@/i18n/use-translate'
++import { useAppStore } from '@/store/index'
++import { useAppStoreKey } from '@/store/use-app-store-keys'
++import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
++
++export function LoftReleaseNotice({ sidebar = false }: { sidebar?: boolean }) {
++  const t = useTranslate()
++  const tag = useAppStoreKey('updateStatus', (s) => (s.state === 'idle' ? s.loftTag : undefined))
++  const dismissed = useAppStoreKey('dismissedUpdateVersion')
++  if (!tag || isPairedWebClientWindow() || (sidebar && dismissed === tag)) {
++    return null
++  }
++  return (
++    <div
++      className="mx-2 mb-1 flex min-w-0 items-center gap-1 rounded-lg bg-accent p-2 text-xs"
++      role="status"
++    >
++      <button
++        type="button"
++        data-loft-release={tag}
++        className="min-w-0 flex-1 cursor-pointer text-left wrap-anywhere hover:underline focus-visible:ring-2"
++      >
++        {t('loftRelease.notice', 'New version {{version}} available. Download on GitHub', {
++          version: tag
++        })}
++      </button>
++      {sidebar && (
++        <button
++          type="button"
++          className="shrink-0 cursor-pointer rounded p-1 hover:bg-background focus-visible:ring-2"
++          aria-label={t('loftRelease.dismiss', 'Dismiss this version')}
++          onClick={() => useAppStore.getState().dismissUpdate(tag)}
++        >
++          <X className="size-4" />
++        </button>
++      )}
++    </div>
++  )
++}
+--- a/src/renderer/src/i18n/locales/en.json
++++ b/src/renderer/src/i18n/locales/en.json
+@@ -1,4 +1,9 @@
+ {
++  "loftRelease": {
++    "notice": "New version {{version}} available. Download on GitHub",
++    "dismiss": "Dismiss this version",
++    "hint": "Check GitHub for releases, including prereleases. Downloads and installation are manual."
++  },
+   "queueBatch": {
+     "changed": "The queue changed. Check the latest messages and try again.",
+     "stopping": "Wait for the agent to stop before sending the queue.",
+--- a/src/renderer/src/i18n/locales/zh.json
++++ b/src/renderer/src/i18n/locales/zh.json
+@@ -1,4 +1,9 @@
+ {
++  "loftRelease": {
++    "notice": "有新版本 {{version}}，前往 GitHub 下载",
++    "dismiss": "不再提醒此版本",
++    "hint": "检查 GitHub 发行版（含预发布版）。请手动下载和安装。"
++  },
+   "agentLaunch": {
+     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",
+     "sshUnavailable": "此 SSH 主机无法启动终端会话。请在工作区中打开终端，并在那里启动智能体",
+--- a/src/renderer/src/i18n/locales/zh-Hant.json
++++ b/src/renderer/src/i18n/locales/zh-Hant.json
+@@ -1,4 +1,9 @@
+ {
++  "loftRelease": {
++    "notice": "有新版本 {{version}}，前往 GitHub 下載",
++    "dismiss": "不再提醒此版本",
++    "hint": "檢查 GitHub 發行版（含預發行版）。請手動下載和安裝。"
++  },
+   "agentLaunch": {
+     "connectSsh": "連線至此工作區的 SSH 主機，然後再試一次。",
+     "sshUnavailable": "此 SSH 主機無法啟動終端工作階段。請在工作區中開啟終端，並在該處啟動代理程式。",
+--- /dev/null
++++ b/src/renderer/src/components/settings/updates/loft-release-notice.test.tsx
+@@ -0,0 +1,34 @@
++// @vitest-environment happy-dom
++import { cleanup, fireEvent, render, screen } from '@testing-library/react'
++import { afterEach, it, expect, vi } from 'vitest'
++import { LoftReleaseNotice } from './LoftReleaseNotice'
++
++const state = vi.hoisted(() => ({ tag: 'v2.0.0', dismissed: '', dismiss: vi.fn() }))
++vi.mock('@/store/index', () => ({
++  useAppStore: { getState: () => ({ dismissUpdate: state.dismiss }) }
++}))
++vi.mock('@/app-shell/chrome/desktop-window-chrome', () => ({
++  isPairedWebClientWindow: () => false
++}))
++vi.mock('@/store/use-app-store-keys', () => ({
++  useAppStoreKey: (key: string, select: (row: unknown) => unknown) =>
++    key === 'updateStatus' ? select({ state: 'idle', loftTag: state.tag }) : state.dismissed
++}))
++vi.mock('@/i18n/use-translate', () => ({ useTranslate: () => (key: string) => key }))
++afterEach(cleanup)
++it('dismisses this version in the sidebar while leaving About usable', () => {
++  const view = render(<LoftReleaseNotice sidebar />)
++  const button = screen.getByRole('button', { name: 'loftRelease.notice' })
++  expect(button.getAttribute('data-loft-release')).toBe('v2.0.0')
++  expect(button.getAttribute('href')).toBeNull()
++  fireEvent.click(screen.getByRole('button', { name: 'loftRelease.dismiss' }))
++  expect(state.dismiss).toHaveBeenCalledExactlyOnceWith('v2.0.0')
++  state.dismissed = state.tag
++  view.rerender(<LoftReleaseNotice sidebar />)
++  expect(screen.queryByRole('status')).toBeNull()
++  view.rerender(<LoftReleaseNotice />)
++  expect(screen.getByRole('status')).toBeTruthy()
++  state.tag = 'v2.0.1'
++  view.rerender(<LoftReleaseNotice sidebar />)
++  expect(screen.getByRole('status')).toBeTruthy()
++})

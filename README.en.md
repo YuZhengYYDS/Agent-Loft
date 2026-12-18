@@ -2,7 +2,7 @@
 
 # <img src="web/img/loft.svg" width="40" height="40" align="absmiddle" alt=""> Agent Loft
 
-[![MIT License](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.3) [![Build and test status on main](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![macOS Apple Silicon only](https://img.shields.io/badge/Platform-macOS%20Apple%20Silicon-64748b?style=flat-square)](#downloads)
+[![MIT License](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.4) [![Build and test status on main](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![macOS Apple Silicon only](https://img.shields.io/badge/Platform-macOS%20Apple%20Silicon-64748b?style=flat-square)](#downloads)
 
 [简体中文](README.md)　·　**English (EN)**
 
@@ -10,7 +10,7 @@
 
 Manage projects and Git worktrees, run agent chats and integrated terminals, review Git diffs, track items, and collaborate across bot groups and the pixel office in one window.
 
-[📦 Download v1.6.3](#downloads)　 [✨ Features](#features)　 [🔐 Permissions & Computer Use](#permissions)　 [💻 CLI](#cli)　 [🛠️ Build locally](studio/README.md#english)
+[📦 Download v1.6.4](#downloads)　 [✨ Features](#features)　 [🔐 Permissions & Computer Use](#permissions)　 [💻 CLI](#cli)　 [🛠️ Build locally](studio/README.md#english)
 
 </div>
 
@@ -20,11 +20,11 @@ Manage projects and Git worktrees, run agent chats and integrated terminals, rev
 
 ## 📦 Downloads
 
-[**Release v1.6.3**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.3) · December 18, 2026 · [SHA256SUMS.txt checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.3/SHA256SUMS.txt) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases)
+[**Release v1.6.4**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.4) · December 18, 2026 · [SHA256SUMS.txt checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases)
 
 | System | Processor | Package | Checksum |
 | --- | --- | --- | --- |
-| 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.3-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.3/Agent-Loft-1.6.3-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.3/SHA256SUMS.txt) |
+| 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.4-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/Agent-Loft-1.6.4-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt) |
 
 **macOS Apple Silicon (arm64) desktop only** — there is no mobile app, no Windows build, and no Intel Mac build.
 
@@ -34,11 +34,11 @@ Manage projects and Git worktrees, run agent chats and integrated terminals, rev
 
 ## 🚀 First Launch and Verification
 
-Agent Loft v1.6.3 is locally ad-hoc signed and is not notarized by Apple. Follow these steps on first launch:
+Agent Loft v1.6.4 is locally ad-hoc signed and is not notarized by Apple. Follow these steps on first launch:
 
-1. **Verify the official source and SHA-256 checksum first**: Confirm the archive came from the official GitHub Release above, download [`SHA256SUMS.txt`](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.3/SHA256SUMS.txt), and verify the archive checksum before opening it:
+1. **Verify the official source and SHA-256 checksum first**: Confirm the archive came from the official GitHub Release above, download [`SHA256SUMS.txt`](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt), and verify the archive checksum before opening it:
    ```bash
-   shasum -a 256 Agent-Loft-1.6.3-macOS-arm64.zip
+   shasum -a 256 Agent-Loft-1.6.4-macOS-arm64.zip
    ```
 2. **Unzip and move to Applications**: Once the checksum matches `SHA256SUMS.txt`, extract the archive and move `Agent Loft.app` to `/Applications` (avoid cloud-synced folders so Finder extended attributes do not interfere with signature verification).
 3. **Open via macOS Privacy & Security**: Right-click `Agent Loft.app` → **Open**. If macOS still warns that the developer cannot be verified, open **System Settings → Privacy & Security** and click **Open Anyway**.
@@ -95,22 +95,23 @@ Agent Loft v1.6.3 is locally ad-hoc signed and is not notarized by Apple. Follow
 
 Check the permissions needed for your task in **System Settings → Privacy & Security**. Use `--no-screenshot` for accessibility-only inspection without Screen Recording.
 
-| macOS Permission | Purpose |
-| --- | --- |
-| **Accessibility** | Allows window interaction and mouse/keyboard control |
-| **Screen & System Audio Recording** | Allows screen capture so agents can inspect the current UI state |
+| macOS Permission | App in System Settings | Purpose |
+| --- | --- | --- |
+| **Accessibility** | **`Agent Loft Computer Use`** | Allows window interaction and mouse/keyboard control |
+| **Screen & System Audio Recording** | **`Agent Loft`** | Allows screen capture so agents can inspect the current UI state |
 
 > [!IMPORTANT]
 > - **Distinguish permission grants from internal helper errors**: For `computer-use agent peer is not authorized` or token errors, check the running version, app path and helper process. These errors do not establish a missing macOS grant.
-> - **Screen Recording may need a new grant after upgrades**: Screen Recording is tied to the main app's ad hoc signature, so it may need to be granted again after an update. macOS checks the main app for screenshots, not the Computer Use helper. Accessibility belongs to the Computer Use helper (still 1.6.1) and carries over.
-> - **Avoid resetting TCC entries repeatedly**: Do not routinely reset or delete macOS TCC / system privacy permissions while troubleshooting; reset once only in the Screen Recording case below.
+> - **Screen & System Audio Recording may need a new grant after upgrades**: Screen & System Audio Recording is tied to the ad hoc signature of `Agent Loft`, so it may need to be granted again after an update (macOS checks `Agent Loft` for screenshots, not the Computer Use helper). Accessibility belongs to the pinned 1.6.1 helper `Agent Loft Computer Use` and normally carries over, subject to actual macOS system permission grants. After replacing the app during an upgrade, fully quit with `⌘Q` and open the new version manually from Finder instead of using an in-app restart or letting the old version relaunch automatically (otherwise macOS may still check permissions against the replaced app bundle).
+> - **Avoid resetting TCC entries repeatedly**: Do not routinely reset or delete macOS TCC / system privacy permissions while troubleshooting; reset once only in the Screen & System Audio Recording case below.
+> - **Known background-text cursor limitation**: A single click in background text may not reliably move the text cursor; to replace a whole word, double-click to select it and confirm first.
 
 <details>
-<summary>🖥️ Screen Recording stays on but screenshots fail after an upgrade</summary>
+<summary>🖥️ Screen & System Audio Recording stays on but screenshots fail after an upgrade</summary>
 
 These steps were verified on the maintainer's Mac:
 
-1. Quit Agent Loft and run this in Terminal (no sudo; it only clears the main app's Screen Recording choice):
+1. Quit Agent Loft and run this in Terminal (no sudo; it only clears the Screen & System Audio Recording choice for `Agent Loft`):
    ```bash
    /usr/bin/tccutil reset ScreenCapture com.yuzheng.agentloft.studio
    ```
@@ -121,23 +122,23 @@ These steps were verified on the maintainer's Mac:
 
 ### 🔑 Local Credential Key and Keychain
 
-Starting with v1.6.3, Agent Loft no longer uses the macOS keychain for its own secrets. Launching and updating no longer ask for "Agent Loft Safe Storage".
+Since v1.6.3, Agent Loft encrypts its own new credentials locally; macOS may still request access to the old "Agent Loft Safe Storage" keychain item during initial migration of legacy credentials or an explicit retry.
 
 - **Local key**: Each data folder gets a random 256-bit key, by default at `~/Library/Application Support/Agent Loft/.loft-vault/key` (folder mode 700, file mode 600). Values are encrypted with AES-256-GCM.
 - **Readable by the same user**: Other processes running as the same user can read the key.
-- **Back it up together**: Back up the `.loft-vault` key together with the data. Losing the key means re-entering stored credentials.
-- **Rollback limit**: Rolling back to v1.6.2 cannot read credentials saved by v1.6.3. Do not delete the old "Agent Loft Safe Storage" keychain item.
-- **Usage meters (macOS)**: Claude usage is no longer read. Cursor and Antigravity usage needs a manual refresh or read, so no background keychain prompts appear.
+- **Back it up together**: Back up the `.loft-vault` key together with the data. If the key is missing, restore the matching key backup before retrying; simply re-entering credentials cannot decrypt the original encrypted data.
+- **Rollback limit**: Rolling back to v1.6.2 cannot read credentials saved by v1.6.3 or later. Do not delete the old "Agent Loft Safe Storage" keychain item.
+- **Usage meters (macOS)**: Claude usage lookup skips the Claude macOS keychain, but when OAuth usage lookup is enabled and usable file credentials are available it can still fetch usage automatically or manually; Cursor can reuse existing auth cache or file credentials, and Antigravity can use file credentials where applicable; when extra keychain authorization is needed, refresh Cursor usage or read the current Antigravity account manually. These manual-access usage notices (along with update notices) now support Simplified Chinese, Traditional Chinese, and English.
 
 <details>
 <summary>⬆️ Upgrading from an older version with stored credentials</summary>
 
 1. On the first launch, the app reads the old keychain item once (read-only), re-encrypts the credentials and keeps backups of the original files. macOS may ask for keychain access once.
-2. If that is denied or fails, the original data is left untouched and the app opens a temporary session that shows a Chinese notice. Quit, then relaunch with `--retry-loft-credentials` to retry:
+2. If access is denied or migration fails, the original data stays untouched and changes in the temporary session are not merged back into the original profile. On the packaged default profile, the main window shows a fixed Simplified Chinese notice with **「重试迁移」** (retry migration) and **「退出」** (exit) buttons (if the key is missing, restore the original backup first). Clicking **「重试迁移」** quits and relaunches to retry migration; as a command-line fallback, you can also run:
    ```bash
    open -a "/Applications/Agent Loft.app" --args --retry-loft-credentials
    ```
-3. Fresh installs and later upgrades do not touch the keychain.
+3. Fresh installs and routine upgrades after migration do not require the old "Agent Loft Safe Storage" keychain item; third-party account or tool authorizations are separate.
 
 </details>
 
@@ -171,9 +172,17 @@ agent-loft open .
 
 ## 🛡️ Local-First Privacy and Data
 
-- **Local-only desktop app**: Agent Loft v1.6.3 runs locally on your Mac with no cloud account, no telemetry, no remote relay, and no mobile sync.
+- **Local-only desktop app**: Agent Loft v1.6.4 runs locally on your Mac with no cloud account, no telemetry, no remote relay, and no mobile sync.
+- **Network boundary for update checks**: Packaged macOS desktop builds on the default profile check the public GitHub Releases list (see "Update Checks and Manual Updates" below); the request carries no token, cookie, or user information, though GitHub can see your network IP.
 - **Local profile storage**: Workbench settings and local state live in `~/Library/Application Support/Agent Loft/`.
 - **Agent credentials and boundaries**: Each CLI tool uses your own local sign-in, permissions, and model quota, and may send prompts and relevant project files to its model provider. Review sensitive content before sharing it in a session.
+
+### 🔄 Update Checks and Manual Updates
+
+- **Notice only, no auto-install**: Agent Loft never downloads, installs, or restarts for updates automatically; downloading and installing new versions remains manual.
+- **Check schedule and manual entry points**: Packaged macOS desktop builds on the default profile automatically check the GitHub Releases list (including prereleases, ignoring drafts) at most once a day (every 24 hours). You can also check manually from **Agent Loft → Check for Updates...**, sidebar **Help → Check for Updates**, or **Settings → Agent Loft Updates → Check for updates** (subject to a short cooldown).
+- **Notice and browser behavior**: When a newer version is found within the checked pages, a notice appears in the sidebar and in **Settings → Agent Loft Updates**; the sidebar notice can be dismissed per version ("Dismiss this version"), and clicking the notice is the only action that opens that release's fixed GitHub Release page in your browser.
+- **Silent failure and pagination limits**: Network failures, timeouts (10 s), or release lists exceeding the check limits (up to 5 pages of 30 entries, 4 MiB total) fail silently without error banners, so a newer release is not guaranteed to be detected on every check.
 
 <a id="build"></a>
 
@@ -186,7 +195,7 @@ For full macOS local build steps, patch pipeline details, and prerequisites, see
 
 ```bash
 # Build the macOS desktop app locally (requires macOS 13.4+ Apple Silicon, Xcode CLI Tools, Python 3.9+, Node.js 24, pnpm 12.18.0, Git, curl, tar)
-# Set HELPERS to a verified 1.6.1 production Agent Loft.app. See studio/README.md for offline builds.
+# Set HELPERS to an extracted Agent Loft.app from a published v1.6.1, v1.6.2, or v1.6.3 release archive (verified 1.6.1 helpers). See studio/README.md for offline builds.
 python3 -B studio/build.py --helper-source "$HELPERS" --output "$PWD/dist/Agent Loft.app"
 codesign --verify --strict --deep "$PWD/dist/Agent Loft.app"
 
