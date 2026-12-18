@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { spawnSync } = require('node:child_process')
 const { createRequire } = require('node:module')
+const { finished } = require('node:stream/promises')
 const studio = path.resolve(__dirname, '..')
 const modules = path.resolve(studio, '../.loft-core/node_modules')
 const asar = createRequire(path.join(modules, '../package.json'))('@electron/asar')
@@ -19,7 +20,8 @@ async function test() {
     'cli/.env','cli/.git/config','cli/.cache/token','cli/__tests__/a','cli/__fixtures__/a','cli/a.map']) {
     write(path.join(out, file))
   }
-  fs.symlinkSync(modules, path.join(root, '.loft-core/node_modules'))
+  fs.symlinkSync(modules, path.join(root, '.loft-core/node_modules'),
+    process.platform === 'win32' ? 'junction' : 'dir')
   write(path.join(root, '.loft-core/config/electron-builder.config.cjs'),
     "  asarUnpack: [\n    'out/renderer/**',\n    'out/cli/**',\n    'out/main/**',\n    'out/package.json',\n  ],")
   fs.mkdirSync(path.join(root, 'studio/assets/resources'), {recursive:true})
@@ -32,7 +34,7 @@ async function test() {
     write('input/package.json', JSON.stringify(lock))
     write('input/out/package.json', JSON.stringify(lock))
     fs.mkdirSync(path.dirname(archive), {recursive:true})
-    await asar.createPackage('input',archive)
+    await finished(await asar.createPackage('input',archive))
     write(archive+'.unpacked/out/package.json',JSON.stringify(lock))
     write(archive+'.unpacked/resources/icon')
     write(archive+'.unpacked/resources/.env')
@@ -45,7 +47,7 @@ async function test() {
       assert.equal(result.status,0,result.stderr)
       assert.match(result.stdout,/^[a-f0-9]{64}\s*$/)
       assert.ok(fs.statSync(archive+'.unpacked/out/cli/index.js').isFile())
-      assert.doesNotMatch(asar.listPackage(archive).join('\n'),/\/\.|__tests__|__fixtures__|\.map/)
+      assert.doesNotMatch(asar.listPackage(archive).join('\n').replaceAll('\\', '/'),/\/\.|__tests__|__fixtures__|\.map/)
     }
     console.log('passed',name)
   }

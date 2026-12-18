@@ -2,7 +2,9 @@
 
 [English](#english) · [返回项目首页](../README.md)
 
-Agent Loft v1.6.4 是面向 **macOS Apple Silicon (arm64)** 的本机优先开发工作台（纯桌面端，不启用云服务、遥测与移动端功能）。打开即可添加本地文件夹或 Git 仓库，在不同工作区（Git worktree）中并行运行智能体对话、终端与事项，在 Git 工作区按 **⌘⇧G** 打开右侧栏 **源代码控制** 查看 Git 差异。
+**Windows x64** 的构建方式、使用说明和验证命令见 [Windows 桌面版](WINDOWS.md)。下文的构建步骤适用于 macOS Apple Silicon。
+
+Agent Loft v1.6.4 是本机优先开发工作台（纯桌面端，不启用云服务、遥测与移动端功能）。打开即可添加本地文件夹或 Git 仓库，在不同工作区（Git worktree）中并行运行智能体对话、终端与事项，在 Git 工作区按 **Ctrl+Shift+G**（Windows）或 **⌘⇧G**（macOS）打开右侧栏 **源代码控制** 查看 Git 差异。
 
 ![工作台内的像素办公室，Codex 工位可新建聊天、打开终端或返回已有会话](preview/workbench.png)
 
@@ -60,9 +62,11 @@ ditto -c -k --keepParent "$app" "$work/Agent-Loft-1.6.4-macOS-arm64.zip"
 
 [Back to English README](../README.en.md)
 
-Agent Loft v1.6.4 is a local-first desktop workbench for **macOS Apple Silicon (arm64)** (desktop-only, with cloud services, telemetry, and mobile components disabled). Add a local folder or Git repository, use separate worktrees for parallel tasks, track items, and press **⌘⇧G** in Git workspaces to open **Source Control** in the right sidebar and review changes. Select **Pixel office** in the top-left title bar (shown as the Agent Loft icon with tooltip `Agent Loft · Pixel office` in compact or icon-only mode), then click a desk to start a chat, open a terminal, or resume an existing session.
+Agent Loft v1.6.4 is a local-first desktop workbench for macOS Apple Silicon and Windows x64 (desktop-only, with cloud services, telemetry, and mobile components disabled). Add a local folder or Git repository, use separate worktrees for parallel tasks, track items, and press **Ctrl+Shift+G** on Windows or **⌘⇧G** on macOS in Git workspaces to open **Source Control** in the right sidebar and review changes. Select **Pixel office** in the top-left title bar (shown as the Agent Loft icon with tooltip `Agent Loft · Pixel office` in compact or icon-only mode), then click a desk to start a chat, open a terminal, or resume an existing session.
 
 To start a group discussion, create at least two local bots with distinct names and configured models. Choose **Bots → + → New group**, select the members, and create the group. Use `@name` to address one member or `@everyone` to ask everyone. A bot can bring another member into the discussion by mentioning that member in its reply.
+
+See the [Windows x64 guide](WINDOWS.md#english) for the portable ZIP, CLI and credential storage. The following build instructions cover macOS.
 
 ### CLI & Native Helpers
 

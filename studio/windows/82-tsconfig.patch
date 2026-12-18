@@ -1,0 +1,26 @@
+--- a/config/tsconfig.node.json
++++ b/config/tsconfig.node.json
+@@ -1,4 +1,4 @@
+ {
+-  "extends": "@electron-toolkit/tsconfig/tsconfig.node.json",
++  "extends": "./loft-tsconfig/tsconfig.node.json",
+   "include": [
+     "../electron.vite.config.*",
+--- a/config/tsconfig.web.json
++++ b/config/tsconfig.web.json
+@@ -1,4 +1,4 @@
+ {
+-  "extends": "@electron-toolkit/tsconfig/tsconfig.web.json",
++  "extends": "./loft-tsconfig/tsconfig.web.json",
+   "include": [
+     "../src/renderer/src/env.d.ts",
+--- a/config/tsconfig.tc.web.json
++++ b/config/tsconfig.tc.web.json
+@@ -13,6 +13,7 @@
+     "../src/preload/api-types.ts",
+     "../src/preload/api/**/*",
+     "../src/preload/index.ts",
++    "../src/preload/loft-recovery.ts",
+     "../src/preload/history-swipe/history-swipe-wheel.ts",
+     "../src/preload/backend/acquire-backend-port.ts",
+     "../src/preload/usage/backend-port-client.ts",

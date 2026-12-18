@@ -28,7 +28,7 @@ def verify_desktop_payload(root):
         name = path.name.lower()
         if (name == "mobile-web" or name.startswith("mobile-web.") or
                 name.endswith((".aab", ".apk", ".apks", ".xapk", ".ipa"))):
-            raise ValueError(f"Unexpected mobile payload in Mac build: {path}")
+            raise ValueError(f"Unexpected mobile payload in desktop build: {path}")
 
 
 def rename_executable(contents, info):
