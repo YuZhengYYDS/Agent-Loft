@@ -1,0 +1,507 @@
+--- a/src/main/host/local-vault.ts
++++ b/src/main/host/local-vault.ts
+@@ -1,3 +1,4 @@
++import { enableRecovery } from './loft-recovery'
+ import { BUNDLE_ID } from '../../shared/loft-build'
+ import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
+ import { readdirSync, renameSync, rmSync, closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+@@ -196,6 +197,7 @@
+   app.setPath('sessionData', isolated)
+   if (process.env.AGENT_LOFT_USER_DATA_PATH) process.env.AGENT_LOFT_USER_DATA_PATH = isolated
+   if (process.env.ORCA_DEV_USER_DATA_PATH) process.env.ORCA_DEV_USER_DATA_PATH = isolated
++  if (official) { enableRecovery(isolated) }
+   const title = 'Agent Loft · 临时会话，原数据保留，本次改动不会合并。' + (official
+     ? '退出后用 --retry-loft-credentials 重试。缺失密钥需先恢复原备份。'
+     : '请退出并恢复原目录配套密钥，旧凭据请用原版本和原配置访问。此目录不支持钥匙串迁移。')
+@@ -207,7 +209,7 @@
+       const url = window.webContents.getURL()
+       if (!url.startsWith('file:') && !url.startsWith('http://localhost:') && !url.startsWith('http://127.0.0.1:')) return
+       void window.webContents.insertCSS(
+-        'body::after{content:' + JSON.stringify(title) +
++        'body:not([data-loft-recovery])::after{content:' + JSON.stringify(title) +
+         ';position:fixed;bottom:0;left:0;right:0;padding:4px 12px;background:#713600;color:white;' +
+         'font:13px/1.4 system-ui;text-align:center;z-index:2147483647;pointer-events:none}'
+       ).catch(() => {})
+--- a/src/main/window/createMainWindow.ts
++++ b/src/main/window/createMainWindow.ts
+@@ -1,3 +1,5 @@
++import { attachRecovery } from '../host/loft-recovery'
++import { mainWindow as registeredMain } from './app-window-registry'
+ import { app, BrowserWindow, nativeTheme, powerMonitor, screen } from 'electron'
+ import { release } from 'node:os'
+ import { pathToFileURL } from 'node:url'
+@@ -168,6 +170,7 @@
+   // Privileged IPC trusts only registered full-window renderers, never embedded guests.
+   // Main still restores its own bounds from legacy ui.windowBounds for downgrade safety; its window-list entry tracks display/fullscreen for the macOS fullscreen cap.
+   registerAppWindow(mainWindow, { kind: 'main', restore: 'window-list' })
++  attachRecovery(app, mainWindow, registeredMain, pathToFileURL(desktopRendererHtmlPath('index.html')).href)
+ 
+   // query-session-end can be canceled, so only pause resume retirement briefly here; session-end latches crash suppression and flushes.
+   if (process.platform === 'win32') {
+--- a/src/main/startup/quit/main-process-quit.ts
++++ b/src/main/startup/quit/main-process-quit.ts
+@@ -1,3 +1,5 @@
++import { installRecoveryQuit, cancelRecoveryQuit } from '../../host/loft-recovery'
++import { quitProcess } from './process-quit-request'
+ import { app, type Event } from 'electron'
+ import type { browserManager as BrowserManagerInstance } from '../../browser/guest-lifecycle/manager/browser-manager'
+ import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../shared/backend/desktop-core-owner-switch'
+@@ -36,6 +38,7 @@
+ let daemonDisconnectDone = false
+ 
+ export function abortMainProcessQuit(): void {
++  cancelRecoveryQuit()
+   state.isQuitting = false
+   quitAttemptCoordinator.abortAttempt()
+   clearExpectedRendererReload()
+@@ -278,6 +281,7 @@
+ export function installMainProcessQuitHandlers(): void {
+   // app.exit skips Electron quit events; stop the log child on forced exits too.
+   process.once('exit', stopTccPromptNotice)
++  installRecoveryQuit(app, () => state.isQuitting || isQuittingForUpdate() || isNativeUpdateInstallUnderWay() || isSystemSessionEnding(), quitProcess)
+   installBeforeQuitHandler()
+   installWillQuitHandler()
+   installWindowAllClosedHandler()
+--- a/src/preload/index.ts
++++ b/src/preload/index.ts
+@@ -1,3 +1,4 @@
++import { showRecovery } from './loft-recovery'
+ import { contextBridge, ipcRenderer } from 'electron'
+ import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '../shared/app-lifecycle/windows/hidden-window-frame-pump'
+ import { installHiddenWindowFramePump } from './renderer/hidden-window-frame-pump'
+@@ -253,6 +254,11 @@
+ )
+ 
+ if (process.platform === 'darwin') {
++  if (process.isMainFrame) {
++    ipcRenderer.once('loft:recovery-banner', () => {
++      showRecovery((action) => ipcRenderer.send('loft:recovery-action', action))
++    })
++  }
+   installHistorySwipeWheel({
+     send: (channel, wheel) => ipcRenderer.send(channel, wheel),
+     on: (channel, listener) => ipcRenderer.on(channel, (_event, payload) => listener(payload))
+--- a/src/main/startup/quit/app-relaunch.ts
++++ b/src/main/startup/quit/app-relaunch.ts
+@@ -104,11 +104,11 @@
+ // The user restarted Orca, so the new window comes forward even when `orca open` started this one.
+ function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
+   const administrator = getWindowsAdministratorRelaunchOptions()
+-  if (!administrator && !process.argv.includes(BACKGROUND_OPEN_ARG)) {
++  if (!administrator && !process.argv.includes(BACKGROUND_OPEN_ARG) && !process.argv.includes('--retry-loft-credentials')) {
+     return undefined
+   }
+   const args = administrator?.args ?? process.argv.slice(1)
+-  return { ...administrator, args: args.filter((arg) => arg !== BACKGROUND_OPEN_ARG) }
++  return { ...administrator, args: args.filter((arg) => arg !== BACKGROUND_OPEN_ARG && arg !== '--retry-loft-credentials') }
+ }
+ 
+ /** Same-profile relaunches only: CLI callers in surviving terminals then wait instead of reopening Orca. */
+--- /dev/null
++++ b/src/main/host/loft-recovery.ts
+@@ -0,0 +1,94 @@
++import type { App, BrowserWindow } from 'electron'
++
++let temporary: string | undefined
++let pending: 'retry' | 'exit' | undefined
++let requestQuit: (() => void) | undefined
++
++export function enableRecovery(path: string): void {
++  temporary = path
++}
++
++export function cancelRecoveryQuit(): void {
++  pending = undefined
++}
++
++// Electron relaunch registration survives a veto. Defer it until quit is irrevocable.
++export function installRecoveryQuit(app: App, busy: () => boolean, quit: () => void): void {
++  if (!temporary) {
++    return
++  }
++  requestQuit = () => {
++    if (busy()) {
++      cancelRecoveryQuit()
++      return
++    }
++    try {
++      quit()
++      if (!busy()) {
++        cancelRecoveryQuit()
++      }
++    } catch {
++      cancelRecoveryQuit()
++    }
++  }
++  app.once('quit', (_event, code) => {
++    if (pending !== 'retry' || code !== 0) {
++      return
++    }
++    cancelRecoveryQuit()
++    // A fresh packaged launch computes both userData and sessionData from appData.
++    // Never redirect the dying process's open stores to the original profile.
++    delete process.env.ORCA_USER_DATA_PATH
++    delete process.env.AGENT_LOFT_USER_DATA_PATH
++    delete process.env.ORCA_DEV_USER_DATA_PATH
++    try {
++      const result: unknown = app.relaunch({ args: ['--retry-loft-credentials'] })
++      if (result === false) {
++        console.warn('无法自动重启，请手动重试迁移。')
++      }
++    } catch {
++      console.warn('无法自动重启，请手动重试迁移。')
++    }
++  })
++}
++
++export function attachRecovery(
++  app: App,
++  window: BrowserWindow,
++  current: () => BrowserWindow | null,
++  url: string
++): void {
++  if (!temporary) {
++    return
++  }
++  const contents = window.webContents
++  const trusted = (): boolean =>
++    !window.isDestroyed() &&
++    current() === window &&
++    !contents.isDestroyed() &&
++    contents.getURL() === url &&
++    contents.mainFrame.url === url &&
++    app.getPath('userData') === temporary &&
++    app.getPath('sessionData') === temporary
++
++  contents.on('did-finish-load', () => {
++    if (trusted()) {
++      contents.send('loft:recovery-banner')
++    }
++  })
++  contents.ipc.on('loft:recovery-action', (event, action: unknown, ...extra: unknown[]) => {
++    if (!requestQuit || pending || extra.length || (action !== 'retry' && action !== 'exit')) {
++      return
++    }
++    if (
++      !trusted() ||
++      !window.isFocused() ||
++      event.sender !== contents ||
++      event.senderFrame !== contents.mainFrame
++    ) {
++      return
++    }
++    pending = action
++    requestQuit()
++  })
++}
+--- /dev/null
++++ b/src/preload/loft-recovery.ts
+@@ -0,0 +1,38 @@
++// Closed shadow DOM keeps the controls out of page scripts and renderer reset styles.
++export function showRecovery(send: (action: 'retry' | 'exit') => void): void {
++  const host = document.createElement('aside')
++  host.style.cssText =
++    'position:fixed;inset:auto 0 0;z-index:2147483647;pointer-events:auto;-webkit-app-region:no-drag'
++  const shadow = host.attachShadow({ mode: 'closed' })
++  const banner = document.createElement('div')
++  banner.style.cssText =
++    'display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 12px;background:#713600;color:white;font:14px/1.5 system-ui'
++  const warning = document.createElement('span')
++  warning.setAttribute('role', 'alert')
++  warning.textContent =
++    '临时会话，原数据保留，本次改动不会合并。缺失密钥需先恢复原备份。重试迁移会退出并重新启动。'
++  banner.append(warning)
++  for (const action of ['retry', 'exit'] as const) {
++    const button = document.createElement('button')
++    button.type = 'button'
++    button.textContent = action === 'retry' ? '重试迁移' : '退出'
++    button.style.cssText =
++      'flex:none;padding:6px 14px;border:1px solid white;border-radius:6px;background:white;color:#542700;font:600 14px system-ui;cursor:pointer;-webkit-app-region:no-drag'
++    button.onfocus = () => {
++      button.style.outline = '3px solid #76dcff'
++      button.style.outlineOffset = '2px'
++    }
++    button.onblur = () => {
++      button.style.outline = ''
++    }
++    button.onclick = (event) => {
++      if (event.isTrusted) {
++        send(action)
++      }
++    }
++    banner.append(button)
++  }
++  shadow.append(banner)
++  document.body.append(host)
++  document.body.setAttribute('data-loft-recovery', '')
++}
+--- /dev/null
++++ b/src/main/host/loft-recovery.test.ts
+@@ -0,0 +1,250 @@
++import { EventEmitter } from 'node:events'
++import { mkdtempSync, rmSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, expect, it, vi } from 'vitest'
++import { showRecovery } from '../../preload/loft-recovery'
++
++const url = 'file:///mock/app.asar/out/renderer/index.html'
++const roots: string[] = []
++afterEach(() => {
++  vi.unstubAllEnvs()
++  vi.unstubAllGlobals()
++  vi.restoreAllMocks()
++  for (const root of roots.splice(0)) {
++    rmSync(root, { recursive: true, force: true })
++  }
++})
++
++async function setup(mode = 'failure') {
++  vi.resetModules()
++  vi.doMock('../../shared/loft-build', () => ({
++    BUNDLE_ID: mode === 'trial' ? 'mock.trial' : 'com.yuzheng.agentloft.studio'
++  }))
++  const { prepareVault } = await import('./local-vault')
++  const recovery = await import('./loft-recovery')
++  const base = mkdtempSync(join(tmpdir(), 'mock-recovery-'))
++  roots.push(base)
++  const root = join(base, mode === 'custom' ? 'custom' : 'Agent Loft')
++  mkdirSync(root, { mode: 0o700 })
++  const file = join(root, 'linear-token.enc')
++  if (mode !== 'normal') {
++    writeFileSync(file, 'v10synthetic')
++  }
++  const paths: Record<string, string> = {
++    appData: base,
++    temp: base,
++    userData: root,
++    sessionData: root
++  }
++  const app = Object.assign(new EventEmitter(), {
++    isPackaged: !['dev', 'normal'].includes(mode),
++    getPath: (name: string) => paths[name],
++    setPath: (name: string, value: string) => {
++      paths[name] = value
++    },
++    relaunch: vi.fn()
++  })
++  vi.spyOn(console, 'warn').mockImplementation(() => {})
++  expect(process.resourcesPath).toBeUndefined()
++  prepareVault(app as never)
++  const keys = ['ORCA_USER_DATA_PATH', 'ORCA_DEV_USER_DATA_PATH', 'AGENT_LOFT_USER_DATA_PATH']
++  for (const key of keys) {
++    vi.stubEnv(key, paths.userData)
++  }
++  const frame = { url }
++  const contents = Object.assign(new EventEmitter(), {
++    mainFrame: frame,
++    ipc: new EventEmitter(),
++    isDestroyed: () => false,
++    getURL: () => url,
++    send: vi.fn()
++  })
++  const win = { webContents: contents, isDestroyed: () => false, isFocused: () => true }
++  let busy = false
++  const quit = vi.fn(() => {
++    busy = true
++  })
++  recovery.installRecoveryQuit(app as never, () => busy, quit)
++  let current = win
++  const attach = () =>
++    recovery.attachRecovery(app as never, current as never, () => current as never, url)
++  attach()
++  contents.emit('did-finish-load')
++  const sender = { sender: contents, senderFrame: frame }
++  const click = (action: string, event: unknown = sender, ...extra: unknown[]) =>
++    contents.ipc.emit('loft:recovery-action', event, action, ...extra)
++  return {
++    app,
++    contents,
++    frame,
++    paths,
++    root,
++    file,
++    quit,
++    click,
++    sender,
++    keys,
++    win,
++    reopen: () => {
++      const next = Object.assign(new EventEmitter(), {
++        mainFrame: { url },
++        ipc: new EventEmitter(),
++        isDestroyed: () => false,
++        getURL: () => url,
++        send: vi.fn()
++      })
++      current = { ...win, webContents: next }
++      attach()
++      next.emit('did-finish-load')
++      return next
++    },
++    abort: () => {
++      busy = false
++      recovery.cancelRecoveryQuit()
++    }
++  }
++}
++
++it.each(['normal', 'dev', 'trial', 'custom'])(
++  'leaves %s without recovery controls',
++  async (mode) => {
++    const t = await setup(mode)
++    expect(t.contents.send).not.toHaveBeenCalled()
++    t.click('retry')
++    expect(t.quit).not.toHaveBeenCalled()
++    if (mode === 'normal') {
++      expect(t.paths.userData).toBe(t.root)
++    } else {
++      expect(readFileSync(t.file, 'utf8')).toBe('v10synthetic')
++    }
++  }
++)
++
++it.runIf(process.platform === 'darwin')(
++  'rejects guests, child frames, navigation, inactive windows and payloads',
++  async () => {
++    const t = await setup()
++    expect(t.contents.send).toHaveBeenCalledWith('loft:recovery-banner')
++    t.click('retry', { ...t.sender, sender: {} })
++    t.click('exit', { ...t.sender, senderFrame: { url } })
++    t.frame.url = 'https://invalid.example/'
++    t.click('retry')
++    t.frame.url = url
++    t.click('retry', t.sender, '--unsafe')
++    t.click('other')
++    t.win.isFocused = () => false
++    t.click('exit')
++    t.win.isFocused = () => true
++    t.paths.sessionData = t.root
++    t.click('retry')
++    expect(t.quit).not.toHaveBeenCalled()
++  }
++)
++
++it.runIf(process.platform === 'darwin')('clears a vetoed retry and allows exit alone', async () => {
++  const t = await setup()
++  t.click('retry')
++  t.abort()
++  t.click('exit')
++  t.click('retry')
++  expect(t.quit).toHaveBeenCalledTimes(2)
++  t.app.emit('quit', {}, 0)
++  expect(t.app.relaunch).not.toHaveBeenCalled()
++})
++
++it.runIf(process.platform === 'darwin')(
++  'commits once after quit, leaving a second failure idle',
++  async () => {
++    const t = await setup()
++    t.click('retry')
++    t.click('retry')
++    expect(t.quit).toHaveBeenCalledTimes(1)
++    expect(t.app.relaunch).not.toHaveBeenCalled()
++    expect(t.paths.userData).not.toBe(t.root)
++    expect(t.paths.sessionData).toBe(t.paths.userData)
++    t.app.emit('quit', {}, 0)
++    t.app.emit('quit', {}, 0)
++    expect(t.app.relaunch).toHaveBeenCalledTimes(1)
++    expect(t.app.relaunch).toHaveBeenCalledWith({ args: ['--retry-loft-credentials'] })
++    for (const key of t.keys) {
++      expect(process.env[key]).toBeUndefined()
++    }
++    expect(readFileSync(t.file, 'utf8')).toBe('v10synthetic')
++    const next = await setup()
++    next.app.emit('quit', {}, 0)
++    expect(next.app.relaunch).not.toHaveBeenCalled()
++  }
++)
++
++it('uses accessible native controls and accepts only trusted activation', () => {
++  const buttons: {
++    textContent: string
++    onclick: (event: { isTrusted: boolean }) => void
++    style: { cssText: string }
++  }[] = []
++  const element = () => ({
++    style: {},
++    setAttribute: vi.fn(),
++    append: vi.fn(),
++    attachShadow: () => ({ append: vi.fn() })
++  })
++  vi.stubGlobal('document', {
++    body: element(),
++    createElement: (tag: string) => {
++      const node = element()
++      if (tag === 'button') {
++        buttons.push(node as never)
++      }
++      return node
++    }
++  })
++  const send = vi.fn()
++  showRecovery(send)
++  expect(buttons.map((button) => button.textContent)).toEqual(['重试迁移', '退出'])
++  for (const button of buttons) {
++    expect(button.style.cssText).toContain('no-drag')
++    button.onclick({ isTrusted: false })
++    button.onclick({ isTrusted: true })
++  }
++  expect(send.mock.calls).toEqual([['retry'], ['exit']])
++})
++
++it.runIf(process.platform === 'darwin')(
++  'rearms only the reopened main window after cancellation',
++  async () => {
++    const t = await setup()
++    t.click('retry')
++    t.click('retry')
++    expect(t.quit).toHaveBeenCalledTimes(1)
++    t.abort()
++    expect(t.app.relaunch).not.toHaveBeenCalled()
++    const next = t.reopen()
++    expect(next.send).toHaveBeenCalledWith('loft:recovery-banner')
++    t.click('retry')
++    expect(t.quit).toHaveBeenCalledTimes(1)
++    const sender = { sender: next, senderFrame: next.mainFrame }
++    next.ipc.emit('loft:recovery-action', sender, 'retry')
++    next.ipc.emit('loft:recovery-action', sender, 'retry')
++    expect(t.quit).toHaveBeenCalledTimes(2)
++    expect(t.app.relaunch).not.toHaveBeenCalled()
++    t.app.emit('quit', {}, 0)
++    expect(t.app.relaunch).toHaveBeenCalledTimes(1)
++  }
++)
++
++it.runIf(process.platform === 'darwin')(
++  'never queues relaunch after repeated cancellations and plain quit',
++  async () => {
++    const t = await setup()
++    for (let attempt = 0; attempt < 3; attempt++) {
++      t.click('retry')
++      t.click('retry')
++      t.abort()
++      expect(t.app.relaunch).not.toHaveBeenCalled()
++    }
++    expect(t.quit).toHaveBeenCalledTimes(3)
++    t.app.emit('quit', {}, 0)
++    expect(t.app.relaunch).not.toHaveBeenCalled()
++  }
++)
+--- a/src/main/startup/quit/app-relaunch.test.ts
++++ b/src/main/startup/quit/app-relaunch.test.ts
+@@ -133,3 +133,14 @@
+     vi.useRealTimers()
+   }
+ })
++
++it('does not replay a migration retry on an ordinary restart', () => {
++  const argv = process.argv
++  try {
++    process.argv = ['app', '--retry-loft-credentials', '--retry-loft-credentials']
++    relaunchApp('renderer-request')
++    expect(relaunch).toHaveBeenCalledWith({ args: [] })
++  } finally {
++    process.argv = argv
++  }
++})
