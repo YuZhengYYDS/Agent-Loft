@@ -2,7 +2,7 @@
 
 # <img src="web/img/loft.svg" width="40" height="40" align="absmiddle" alt=""> Agent Loft
 
-[![MIT 许可证](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![最新发行版](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.2) [![主分支构建与测试状态](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![仅支持 macOS Apple Silicon](https://img.shields.io/badge/Platform-macOS%20Apple%20Silicon-64748b?style=flat-square)](#download)
+[![MIT 许可证](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![最新发行版](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.3) [![主分支构建与测试状态](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![仅支持 macOS Apple Silicon](https://img.shields.io/badge/Platform-macOS%20Apple%20Silicon-64748b?style=flat-square)](#download)
 
 **简体中文**　·　[English (EN)](README.en.md)
 
@@ -10,7 +10,7 @@
 
 在同一窗口管理项目与 Git 工作区、开展智能体对话与终端会话、审查 Git 差异、追踪事项，并在 Bots 群组与像素办公室中并行协作。
 
-[📦 下载 v1.6.2](#download)　 [✨ 核心功能](#features)　 [🔐 权限与电脑操控](#permissions)　 [💻 命令行工具](#cli)　 [🛠️ 本机构建](studio/README.md)
+[📦 下载 v1.6.3](#download)　 [✨ 核心功能](#features)　 [🔐 权限与电脑操控](#permissions)　 [💻 命令行工具](#cli)　 [🛠️ 本机构建](studio/README.md)
 
 </div>
 
@@ -20,11 +20,11 @@
 
 ## 📦 下载
 
-[**Release v1.6.2**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.2) · 2026 年 12 月 18 日 · [SHA256SUMS.txt 校验文件](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.2/SHA256SUMS.txt) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases)
+[**Release v1.6.3**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.3) · 2026 年 12 月 18 日 · [SHA256SUMS.txt 校验文件](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.3/SHA256SUMS.txt) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases)
 
 | 系统 | 处理器 | 发行包 | 校验 |
 | --- | --- | --- | --- |
-| 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.2-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.2/Agent-Loft-1.6.2-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.2/SHA256SUMS.txt) |
+| 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.3-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.3/Agent-Loft-1.6.3-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.3/SHA256SUMS.txt) |
 
 **仅支持 macOS Apple Silicon (arm64) 桌面端**——不提供移动端应用、Windows 构建或 Intel Mac 构建。
 
@@ -34,11 +34,11 @@
 
 ## 🚀 首次启动与安全校验
 
-Agent Loft v1.6.2 采用本机临时签名（ad-hoc signing），未经过 Apple 公证。首次使用请按以下步骤核验并启动：
+Agent Loft v1.6.3 采用本机临时签名（ad-hoc signing），未经过 Apple 公证。首次使用请按以下步骤核验并启动：
 
-1. **先验证官方来源与 SHA-256 校验值**：确认压缩包下载自上方官方 GitHub Release，同时下载 [`SHA256SUMS.txt`](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.2/SHA256SUMS.txt)，并在终端计算压缩包校验值与之逐字比对：
+1. **先验证官方来源与 SHA-256 校验值**：确认压缩包下载自上方官方 GitHub Release，同时下载 [`SHA256SUMS.txt`](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.3/SHA256SUMS.txt)，并在终端计算压缩包校验值与之逐字比对：
    ```bash
-   shasum -a 256 Agent-Loft-1.6.2-macOS-arm64.zip
+   shasum -a 256 Agent-Loft-1.6.3-macOS-arm64.zip
    ```
 2. **解压并移入应用程序目录**：确认校验值一致后解压，将 `Agent Loft.app` 拖入 `/Applications`（建议避免放在云同步目录，以免扩展属性影响签名校验）。
 3. **通过 macOS 系统界面首次打开**：右键点击 `Agent Loft.app` → 选择 **打开**；若系统提示无法验证开发者，请前往 **系统设置 → 隐私与安全性**，在底部点击 **仍要打开**。
@@ -102,8 +102,44 @@ Agent Loft v1.6.2 采用本机临时签名（ad-hoc signing），未经过 Apple
 
 > [!IMPORTANT]
 > - **区分系统权限与内部连接故障**：遇到 `computer-use agent peer is not authorized` 或 token 错误时，请核对当前运行的应用版本、路径和辅助进程。此类错误无法证明系统权限缺失。
-> - **升级可能重新触发授权**：临时签名的代码哈希可能随版本变化。即使内嵌助手保持不变，macOS 也可能要求重新确认主应用的屏幕录制权限。
-> - **请勿反复重置系统权限**：不建议将反复删除或重置 macOS TCC / 系统隐私权限条目作为常规排障操作。
+> - **升级后可能需重新授权屏幕录制**：屏幕录制权限绑定主应用的临时签名，升级后可能需要重新授权；截图时 macOS 检查的是主应用，而非电脑操控助手。辅助功能由电脑操控助手（仍为 1.6.1）持有，升级后保留。
+> - **请勿反复重置系统权限**：不建议将反复删除或重置 macOS TCC / 系统隐私权限条目作为常规排障操作；仅在下方屏幕录制情形下执行一次。
+
+<details>
+<summary>🖥️ 升级后屏幕录制仍为开启但截图失败</summary>
+
+以下步骤已在维护者本机验证：
+
+1. 退出 Agent Loft，在终端运行（无需 sudo，仅清除主应用的屏幕录制授权）：
+   ```bash
+   /usr/bin/tccutil reset ScreenCapture com.yuzheng.agentloft.studio
+   ```
+2. 前往 **系统设置 → 隐私与安全性 → 录屏与系统录音**，点击 **＋** 重新添加 `Agent Loft.app`。
+3. 重新打开 Agent Loft。
+
+</details>
+
+### 🔑 本机凭据密钥与钥匙串
+
+自 v1.6.3 起，Agent Loft 不再使用 macOS 钥匙串保存自身凭据，启动和更新时不再请求「Agent Loft Safe Storage」。
+
+- **本机密钥**：每个数据目录生成一把随机 256 位密钥，默认位于 `~/Library/Application Support/Agent Loft/.loft-vault/key`（目录权限 700，文件权限 600）；凭据值使用 AES-256-GCM 加密。
+- **同用户可读**：以同一用户身份运行的其他进程可以读取该密钥。
+- **一并备份**：请将 `.loft-vault` 密钥与数据一起备份；密钥丢失后需要重新输入已保存的凭据。
+- **回退限制**：回退到 v1.6.2 无法读取 v1.6.3 保存的凭据。请勿删除钥匙串中旧的「Agent Loft Safe Storage」条目。
+- **用量统计（macOS）**：不再读取 Claude 用量；Cursor 与 Antigravity 用量需手动刷新或读取，以免后台弹出钥匙串提示。
+
+<details>
+<summary>⬆️ 从保存过凭据的旧版本升级</summary>
+
+1. 首次启动时，应用以只读方式读取一次旧钥匙串条目，重新加密凭据并保留原文件备份；macOS 可能请求一次钥匙串访问。
+2. 若访问被拒绝或迁移失败，原数据保持不变，应用会进入临时会话并显示中文提示。请退出后带 `--retry-loft-credentials` 重新启动以重试：
+   ```bash
+   open -a "/Applications/Agent Loft.app" --args --retry-loft-credentials
+   ```
+3. 全新安装及之后的升级不会访问钥匙串。
+
+</details>
 
 <a id="cli"></a>
 
@@ -135,7 +171,7 @@ agent-loft open .
 
 ## 🛡️ 本地优先与数据隐私
 
-- **纯本机运行**：Agent Loft v1.6.2 为本地优先桌面工作台，不需要云端账号、不启用遥测，也不包含移动端同步或云中继。
+- **纯本机运行**：Agent Loft v1.6.3 为本地优先桌面工作台，不需要云端账号、不启用遥测，也不包含移动端同步或云中继。
 - **本机配置目录**：工作台设置与本地状态保存在 `~/Library/Application Support/Agent Loft/`。
 - **模型与凭据边界**：各智能体命令行工具使用你本机各自的登录凭据与额度，执行任务时可能将提示词和相关项目文件发送给对应的模型服务商；发起会话前请留意敏感内容。
 
