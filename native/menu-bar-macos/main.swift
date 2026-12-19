@@ -4,7 +4,7 @@ import Darwin
 
 private let frameLimit = 256 * 1024
 private let qaEnabled = CommandLine.arguments.contains("--qa")
-private let writer = DispatchQueue(label: "orca.menu-bar.output")
+private let writer = DispatchQueue(label: "com.yuzheng.agentloft.studio.menu-bar.output")
 private let outputSlots = DispatchSemaphore(value: 16)
 
 // Nonblocking output and bounded admission keep a busy parent off the AppKit thread.

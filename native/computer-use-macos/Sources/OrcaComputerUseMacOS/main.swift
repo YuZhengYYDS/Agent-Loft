@@ -8,7 +8,7 @@ import OrcaComputerUseMacOSCore
 import ScreenCaptureKit
 import Security
 
-private let providerName = "orca-computer-use-macos"
+private let providerName = "agent-loft-computer-use"
 private let providerVersion = "1.0.0"
 private let providerProtocolVersion = 1
 
@@ -1061,7 +1061,7 @@ final class Provider {
             // Why: agents retry failed observations. Only the explicit setup flow
             // should open macOS privacy prompts/settings; runtime calls stay quiet.
             throw ProviderError.accessibilityUntrusted(
-                "Accessibility permission is required for Orca Computer Use. Run `orca computer permissions` or open Settings > Computer Use, grant Accessibility to Orca Computer Use, then retry."
+                "Accessibility permission is required for Agent Loft Computer Use. Run `agent-loft computer permissions` or open Settings > Computer Use, grant Accessibility to Agent Loft Computer Use, then retry."
             )
         }
         let appElement = AXUIElementCreateApplication(app.pid)
@@ -1138,7 +1138,7 @@ final class Provider {
         let screenshotStatus: ScreenshotStatus = if screenshot != nil {
             .captured
         } else if includeScreenshot && !canCaptureScreenshot {
-            .failed("Screen Recording permission is required for Orca Computer Use; grant permission or pass --no-screenshot to inspect accessibility state only.")
+            .failed("Screen Recording permission is required for Agent Loft Computer Use; grant permission or pass --no-screenshot to inspect accessibility state only.")
         } else if includeScreenshot && visibility != .onScreen {
             .failed("the window \(visibility.reason), so it has no pixels to capture; the accessibility tree is still current. Pass --no-screenshot to skip the capture.")
         } else if includeScreenshot {
@@ -2086,7 +2086,7 @@ private func focusedWindow(appElement: AXUIElement, app: AppDescriptor, inventor
         }
         var windows: CFTypeRef?
         if AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &windows) == .apiDisabled {
-            throw ProviderError.coded("permission_denied", "app '\(app.name)' has visible windows but macOS refuses accessibility reads (AX reads stayed blocked for \(outcome.waitedMs)ms after retries). macOS Accessibility may need Orca Computer Use toggled off and on again in System Settings.")
+            throw ProviderError.coded("permission_denied", "app '\(app.name)' has visible windows but macOS refuses accessibility reads (AX reads stayed blocked for \(outcome.waitedMs)ms after retries). macOS Accessibility may need Agent Loft Computer Use toggled off and on again in System Settings.")
         }
     }
     let offScreen = observable.filter { $0.visibility != .onScreen && $0.element != nil }
@@ -4026,7 +4026,7 @@ private enum Input {
                 let cover = if case let .focused(other) = topmost {
                     "pid \(other.ownerPID) window \(other.windowID) covers the click point"
                 } else {
-                    "Orca can't tell which window is at the click point"
+                    "Agent Loft can't tell which window is at the click point"
                 }
                 throw ProviderError.coded(
                     "window_not_focused",
@@ -4796,7 +4796,7 @@ private final class PermissionView: NSView {
         let target = ButtonTarget(action)
         button.target = target
         button.action = #selector(ButtonTarget.run)
-        objc_setAssociatedObject(button, "orca-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(button, "agent-loft-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         button.translatesAutoresizingMaskIntoConstraints = false
 
         row.addSubview(iconView)
@@ -4835,7 +4835,7 @@ private final class PermissionView: NSView {
         let target = ButtonTarget(close)
         button.target = target
         button.action = #selector(ButtonTarget.run)
-        objc_setAssociatedObject(button, "orca-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(button, "agent-loft-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         button.translatesAutoresizingMaskIntoConstraints = false
         button.widthAnchor.constraint(greaterThanOrEqualToConstant: 82).isActive = true
         button.heightAnchor.constraint(equalToConstant: 32).isActive = true
@@ -5220,7 +5220,7 @@ private final class PermissionDragAssistantView: NSView {
         let target = ButtonTarget(close)
         closeButton.target = target
         closeButton.action = #selector(ButtonTarget.run)
-        objc_setAssociatedObject(closeButton, "orca-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(closeButton, "agent-loft-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
 
         let instruction = label(permission.dragInstruction(copy: copy), size: 12, weight: .semibold)
         instruction.textColor = PermissionPalette.primaryText
@@ -5305,7 +5305,7 @@ private final class DraggableAppTile: NSView, NSDraggingSource {
         icon.imageScaling = .scaleProportionallyUpOrDown
         icon.translatesAutoresizingMaskIntoConstraints = false
 
-        let title = NSTextField(labelWithString: "Orca Computer Use")
+        let title = NSTextField(labelWithString: "Agent Loft Computer Use")
         title.font = NSFont.systemFont(ofSize: 15, weight: .semibold)
         title.textColor = PermissionPalette.primaryText
         title.translatesAutoresizingMaskIntoConstraints = false
@@ -5663,7 +5663,8 @@ private func isAuthorizedAgentPeer(fd: Int32) -> Bool {
         }
         return isSignedBySameTeam(auditToken: auditToken, expectedTeamId: expectedTeamId)
     }
-    // Dev helpers (ad-hoc or locally signed) are driven by an ad-hoc Electron, so they match bundle ids.
+    // Ad-hoc Agent Loft builds have no Team ID: the peer (or its parent) must carry an allowlisted
+    // bundle id and be the app bundle that contains this helper.
     if isTrustedOrcaApplication(pid) {
         return true
     }
@@ -5672,12 +5673,14 @@ private func isAuthorizedAgentPeer(fd: Int32) -> Bool {
 }
 
 private func isTrustedOrcaApplication(_ pid: pid_t) -> Bool {
-    guard let app = NSRunningApplication(processIdentifier: pid),
-          let bundleId = app.bundleIdentifier
-    else {
+    guard let app = NSRunningApplication(processIdentifier: pid) else {
         return false
     }
-    return TrustedOrcaApplication.isTrusted(bundleId: bundleId)
+    return TrustedOrcaApplication.isTrustedPeer(
+        bundleId: app.bundleIdentifier,
+        peerBundlePath: app.bundleURL?.path,
+        helperBundlePath: Bundle.main.bundleURL.path
+    )
 }
 
 private func parentProcessId(_ pid: pid_t) -> pid_t? {
@@ -5835,7 +5838,7 @@ private func becomeSelfResponsible(required: Bool) {
 }
 
 private func runStdio() {
-    fputs("Orca Computer Use provider must be launched by Orca in app-agent mode.\n", stderr)
+    fputs("Agent Loft Computer Use provider must be launched by Agent Loft in app-agent mode.\n", stderr)
     exit(13)
 }
 
@@ -5969,7 +5972,7 @@ let permissionLocale = arguments.firstIndex(of: "--locale").flatMap { index -> S
 let permissionCopy = PermissionWindowCopy(localeIdentifier: permissionLocale)
 if arguments.first == "--agent" {
     guard arguments.count >= 2 else {
-        fputs("usage: orca-computer-use-macos --agent <socket-path> --token-file <token-path>\n", stderr)
+        fputs("usage: agent-loft-computer-use --agent <socket-path> --token-file <token-path>\n", stderr)
         exit(2)
     }
     let tokenFileIndex = arguments.firstIndex(of: "--token-file")
@@ -5981,7 +5984,7 @@ if arguments.first == "--agent" {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
     guard let token, !token.isEmpty else {
-        fputs("orca-computer-use-macos --agent requires a non-empty --token-file\n", stderr)
+        fputs("agent-loft-computer-use --agent requires a non-empty --token-file\n", stderr)
         exit(2)
     }
     if shouldAgentBecomeSelfResponsible(arguments: arguments) {

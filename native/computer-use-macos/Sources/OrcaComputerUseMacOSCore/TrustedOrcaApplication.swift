@@ -1,12 +1,59 @@
+import Foundation
+
 /// Bundle ids of the apps whose computer-use sidecar may drive this helper.
 public enum TrustedOrcaApplication {
+    /// Agent Loft's release and trial bundle ids. Exact matches only: a prefix would also admit
+    /// the helpers' own ids and any app that borrows the Agent Loft namespace.
+    public static let trustedBundleIds: Set<String> = [
+        "com.yuzheng.agentloft.studio",
+        "com.yuzheng.agentloft.studio.trial"
+    ]
+
     public static func isTrusted(bundleId: String) -> Bool {
-        // Why: `pnpm dev` launches as `com.stablyai.orca.dev` and per-worktree wrapper apps use
-        // `com.stablyai.orca.dev.<name>`; the sidecar peer check must authorize both (#26498).
-        bundleId == "com.stablyai.orca" ||
-            bundleId == "com.stablyai.orca.dev" ||
-            bundleId.hasPrefix("com.stablyai.orca.dev.") ||
-            bundleId == "com.github.Electron"
+        trustedBundleIds.contains(bundleId)
+    }
+
+    /// The `.app` that ships this helper in `Contents/Resources`, or nil when the helper is not nested.
+    public static func enclosingApplicationPath(helperBundlePath: String) -> String? {
+        let helper = canonicalPath(helperBundlePath)
+        let resources = (helper as NSString).deletingLastPathComponent
+        let contents = (resources as NSString).deletingLastPathComponent
+        let app = (contents as NSString).deletingLastPathComponent
+        guard helper.hasSuffix(".app"),
+              (resources as NSString).lastPathComponent == "Resources",
+              (contents as NSString).lastPathComponent == "Contents",
+              app.hasSuffix(".app"),
+              app != "/"
+        else {
+            return nil
+        }
+        return app
+    }
+
+    /// Why: Agent Loft and this helper are signed ad hoc, so there is no Team ID to pin. A bundle id
+    /// alone is self-declared by any app; the peer must also be the very app that contains this
+    /// helper, whose seal covers the helper and its TCC identity.
+    public static func isTrustedPeer(
+        bundleId: String?,
+        peerBundlePath: String?,
+        helperBundlePath: String
+    ) -> Bool {
+        guard let bundleId,
+              isTrusted(bundleId: bundleId),
+              let peerBundlePath,
+              let enclosing = enclosingApplicationPath(helperBundlePath: helperBundlePath)
+        else {
+            return false
+        }
+        return canonicalPath(peerBundlePath) == enclosing
+    }
+
+    private static func canonicalPath(_ path: String) -> String {
+        var canonical = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL.path
+        while canonical.count > 1 && canonical.hasSuffix("/") {
+            canonical.removeLast()
+        }
+        return canonical
     }
 }
 

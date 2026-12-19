@@ -14,10 +14,10 @@ export function spawnMenuBarChild(
         dirname(process.execPath),
         '..',
         'Resources',
-        'Orca Menu Bar.app',
+        'Agent Loft Menu Bar.app',
         'Contents',
         'MacOS',
-        'orca-menu-bar'
+        'agent-loft-menu-bar'
       ),
     args: qa ? ['--qa'] : [],
     stdio: 'pipe'
