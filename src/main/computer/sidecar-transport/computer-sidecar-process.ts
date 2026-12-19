@@ -192,6 +192,15 @@ export class ComputerSidecarProcess {
           modulePath: this.entryPath,
           args: [],
           cwd: dirname(process.execPath),
+          // Electron on macOS defaults fork to Helper. Only the sealed desktop sidecar
+          // needs the main executable in Node mode to match the native socket guard.
+          execPath:
+            process.platform === 'darwin' &&
+            typeof process.resourcesPath === 'string' &&
+            process.execPath === `${dirname(process.resourcesPath)}/MacOS/Agent Loft` &&
+            this.entryPath === `${process.resourcesPath}/app.asar.unpacked/out/main/computer-sidecar.js`
+              ? process.execPath
+              : undefined,
           execArgv: isBunStandaloneRuntime() ? [] : ['--max-semi-space-size=4'],
           stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
           env: nodeModeEnv(baseEnv)
