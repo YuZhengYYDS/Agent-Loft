@@ -1,6 +1,6 @@
 // Built-in template words as the template pages show them, in the UI language, under named keys
 // (`bots.templates.<id>.<field>`). Bots made from a template keep the English: display words only.
-import { BOT_TEMPLATES, type BotTemplate, type BotTemplateSkill } from './bot-templates'
+import { BOT_TEMPLATE_CATALOG, type BotTemplate, type BotTemplateSkill } from './bot-templates'
 import { BOT_TEMPLATE_SKILL_LINES, botTemplateEventParts, freeBotName } from './bot-template-view'
 
 type Translate = (key: string, fallback: string, values?: Record<string, unknown>) => string
@@ -61,6 +61,13 @@ export function botTemplateWord(
   field: BotTemplateField,
   t: Translate
 ): string {
+  // Local triggers reuse existing catalog wording, not the original cloud event translation.
+  if (
+    field === 'reports' &&
+    BOT_TEMPLATE_CATALOG.find((t) => t.id === template.id)?.reports !== template.reports
+  ) {
+    return botTemplateText(template.reports, t)
+  }
   const english =
     field === 'example1'
       ? template.example[0]
@@ -98,7 +105,7 @@ export function botTemplateEventWords(
 // Why by English: offer cards, SOUL.md descriptions and New bot's fields hold only the words; text
 // that matches no template word stays as written. Words two templates share read as the first's.
 const KEY_BY_ENGLISH = new Map<string, string>()
-for (const [key, english] of BOT_TEMPLATES.flatMap(botTemplateTextKeys)) {
+for (const [key, english] of BOT_TEMPLATE_CATALOG.flatMap(botTemplateTextKeys)) {
   if (!KEY_BY_ENGLISH.has(english)) {
     KEY_BY_ENGLISH.set(english, key)
   }

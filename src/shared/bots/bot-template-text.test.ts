@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BOT_TEMPLATES } from './bot-templates'
+import { BOT_TEMPLATE_CATALOG, BOT_TEMPLATES, botTemplate } from './bot-templates'
 import { BOT_TEMPLATE_SKILL_LINES } from './bot-template-view'
 import { botTemplateBotName, botTemplatePartWords, botTemplateTextKeys } from './bot-template-text'
 
 // Why: en.json's value is what English renders, so a template edit must land in both catalogs too.
 describe('template words in the English catalogs', () => {
   const expected = Object.fromEntries([
-    ...BOT_TEMPLATES.flatMap(botTemplateTextKeys).map(([key, english]) => [
+    ...BOT_TEMPLATE_CATALOG.flatMap(botTemplateTextKeys).map(([key, english]) => [
       `templates.${key}`,
       english
     ]),
@@ -78,7 +78,8 @@ describe('a template in Chinese', () => {
   })
 
   it('lists its skills, automations and schedules in Chinese', () => {
-    const template = BOT_TEMPLATES.find((entry) => entry.id === 'pr-review')!
+    const template = BOT_TEMPLATE_CATALOG.find((entry) => entry.id === 'pr-review')!
+    expect(botTemplatePartWords(botTemplate('pr-review')!, tZh).events).toEqual([])
     const words = botTemplatePartWords(template, tZh)
     const own = zh.bots.templates['pr-review']
     expect(words.skills).toEqual([

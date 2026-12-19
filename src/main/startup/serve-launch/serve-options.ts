@@ -127,7 +127,7 @@ export function getServeOptions(argv: readonly string[]): ServeOptions {
       '--serve-pairing-address'
     ),
     noPairing: lastBooleanValue(optionsArgv, ['--serve-no-pairing', '--no-pairing']),
-    mobilePairing: lastBooleanValue(optionsArgv, ['--serve-mobile-pairing', '--mobile-pairing']),
+    mobilePairing: false,
     grantDesktopControl: lastBooleanValue(optionsArgv, [
       '--serve-grant-desktop-control',
       '--grant-desktop-control'

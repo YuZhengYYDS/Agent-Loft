@@ -92,10 +92,8 @@ export function installedElectronCandidates(
 ): string[] {
   const joinPath = platform === 'win32' ? win32.join : posix.join
   if (platform === 'darwin') {
-    return [
-      '/Applications/Orca.app/Contents/MacOS/Orca',
-      joinPath(homePath, 'Applications', 'Orca.app', 'Contents', 'MacOS', 'Orca')
-    ]
+    // Standalone macOS servers use the explicitly configured Chromium binary.
+    return []
   }
   if (platform === 'win32') {
     return [

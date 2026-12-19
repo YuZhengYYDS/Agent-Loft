@@ -1,3 +1,4 @@
+import { BUNDLE_ID } from '../../../shared/loft-build'
 import { posix } from 'node:path'
 import {
   WINDOWS_REG_DWORD,
@@ -7,20 +8,23 @@ import {
   type WindowsNativeRegistryValue
 } from '../../windows/windows-native-registry'
 
-export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = 'com.stablyai.orca'
+export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = BUNDLE_ID
+const LEGACY_DOMAIN = 'com.stablyai.orca'
 export const MACOS_MANAGED_PREFERENCES_DIR = '/Library/Managed Preferences'
 export const WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\StablyAI\\Orca'
 export const LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
 
-/** Machine-level Managed Preferences take precedence over user-level Managed Preferences. */
+/** Within each domain, machine-level Managed Preferences take precedence over user-level Managed Preferences. */
 export function getMacOsManagedPreferencesPaths(username: string | undefined): string[] {
-  const plistName = `${MACOS_MANAGED_PREFERENCES_BUNDLE_ID}.plist`
-  const paths = [posix.join(MACOS_MANAGED_PREFERENCES_DIR, plistName)]
-  const cleanUser = username?.trim()
-  if (cleanUser && !cleanUser.includes('/') && !cleanUser.includes('\\') && cleanUser !== '..') {
-    paths.push(posix.join(MACOS_MANAGED_PREFERENCES_DIR, cleanUser, plistName))
-  }
-  return paths
+  return [MACOS_MANAGED_PREFERENCES_BUNDLE_ID, LEGACY_DOMAIN].flatMap((domain) => {
+    const plistName = `${domain}.plist`
+    const paths = [posix.join(MACOS_MANAGED_PREFERENCES_DIR, plistName)]
+    const cleanUser = username?.trim()
+    if (cleanUser && !cleanUser.includes('/') && !cleanUser.includes('\\') && cleanUser !== '..') {
+      paths.push(posix.join(MACOS_MANAGED_PREFERENCES_DIR, cleanUser, plistName))
+    }
+    return paths
+  })
 }
 
 function normalizeHklmKeyPath(keyPath: string): string {

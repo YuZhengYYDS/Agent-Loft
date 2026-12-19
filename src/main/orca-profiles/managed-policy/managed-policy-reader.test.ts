@@ -1,3 +1,4 @@
+import { BUNDLE_ID } from '../../../shared/loft-build'
 import { chmod, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -82,10 +83,13 @@ describe('managed-policy-paths', () => {
 
   it('orders machine-level macOS managed prefs first and rejects path-traversal usernames', () => {
     expect(getMacOsManagedPreferencesPaths('alice')).toEqual([
+      `/Library/Managed Preferences/${BUNDLE_ID}.plist`,
+      `/Library/Managed Preferences/alice/${BUNDLE_ID}.plist`,
       '/Library/Managed Preferences/com.stablyai.orca.plist',
       '/Library/Managed Preferences/alice/com.stablyai.orca.plist'
     ])
     expect(getMacOsManagedPreferencesPaths('../root')).toEqual([
+      `/Library/Managed Preferences/${BUNDLE_ID}.plist`,
       '/Library/Managed Preferences/com.stablyai.orca.plist'
     ])
   })

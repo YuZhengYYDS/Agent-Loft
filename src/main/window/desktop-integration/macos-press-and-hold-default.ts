@@ -1,3 +1,4 @@
+import { BUNDLE_ID } from '../../../shared/loft-build'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { runProcessSync } from '@orca/process-host'
@@ -17,8 +18,6 @@ const DEFAULTS_BINARY = '/usr/bin/defaults'
 const DEFAULTS_TIMEOUT_MS = 5_000
 // defaults uses exit 1 for an absent key; other failures leave its presence unknown.
 const DEFAULTS_MISSING_STATUS = 1
-
-const ORCA_BUNDLE_ID = 'com.stablyai.orca'
 
 export type PressAndHoldDecision =
   | 'not-macos'
@@ -51,7 +50,7 @@ export type PressAndHoldHost = {
 
 // Unpackaged Electron apps share com.github.Electron; do not change that domain.
 export function isOrcaPreferencesDomain(domain: string): boolean {
-  return domain === ORCA_BUNDLE_ID || domain.startsWith(`${ORCA_BUNDLE_ID}.`)
+  return domain === BUNDLE_ID
 }
 
 export function readBundleIdentifierFromExecutablePath(execPath: string): string | null {
@@ -133,7 +132,8 @@ export function ensureMacPressAndHoldDefault(host: PressAndHoldHost): PressAndHo
   }
 
   const previous = host.readRecord()
-  if (previous && TERMINAL_DECISIONS.has(previous.decision)) {
+  const domain = host.resolveBundleIdentifier()
+  if (previous && previous.domain === domain && TERMINAL_DECISIONS.has(previous.decision)) {
     return 'already-decided'
   }
 
@@ -150,7 +150,6 @@ export function ensureMacPressAndHoldDefault(host: PressAndHoldHost): PressAndHo
     return decision
   }
 
-  const domain = host.resolveBundleIdentifier()
   if (!domain || !isOrcaPreferencesDomain(domain)) {
     return record('foreign-bundle', domain)
   }

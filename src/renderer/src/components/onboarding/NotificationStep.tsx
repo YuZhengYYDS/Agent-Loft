@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { sendNotificationSettingsTestNotification } from '@/components/notifications/notification-test-delivery'
 import { getNotificationSoundOptions } from '@/components/notifications/notification-sound-options'
 import {
   MacNotificationPermissionCard,
@@ -37,9 +36,8 @@ export function NotificationStep({
   const notificationSettings = settings?.notifications
   const notificationSettingsRef = useRef(notificationSettings)
   // Unloaded settings use enabled’s default so fresh-install permission checks can start immediately.
-  const [macPermissionState, setMacPermissionState] = useMacNotificationPermissionState(
-    notificationSettings?.enabled !== false
-  )
+  const { macPermissionState, sendTest, testFeedback, testDescription } =
+    useMacNotificationPermissionState(notificationSettings?.enabled !== false)
   const [isPickingSound, setIsPickingSound] = useState(false)
   const [selectPortalRoot, setSelectPortalRoot] = useState<HTMLElement | null>(null)
   const syncedNotificationSettingsRef = useRef(notificationSettings)
@@ -138,21 +136,7 @@ export function NotificationStep({
       )
       return
     }
-    const showsMacPermissionCard = macPermissionState !== null
-    const outcome = await sendNotificationSettingsTestNotification(
-      notificationSettings,
-      getCustomSoundVolume(),
-      showsMacPermissionCard ? { suppressSystemPermissionToasts: true } : undefined
-    )
-    if (!mountedRef.current || !showsMacPermissionCard) {
-      return
-    }
-    // The test outcome is fresher permission evidence than the mount-time probe.
-    if (outcome === 'delivered') {
-      setMacPermissionState('enabled')
-    } else if (outcome === 'not-displayed') {
-      setMacPermissionState('blocked')
-    }
+    await sendTest(notificationSettings, getCustomSoundVolume())
   }
 
   if (!notificationSettings) {
@@ -237,11 +221,13 @@ export function NotificationStep({
             variant="outline"
             size="sm"
             className="gap-2"
+            aria-describedby={testDescription}
             onClick={() => void handleSendTestNotification()}
           >
             <BellRing className="size-3.5" />
             {t('auto.components.onboarding.NotificationStep.3bede04483', 'Send test notification')}
           </Button>
+          {testFeedback}
         </div>
       </section>
     </div>

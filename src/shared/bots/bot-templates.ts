@@ -96,7 +96,7 @@ export const BOT_CONNECTOR_NAMES: Record<BotPackageConnector, string> = {
   composio: 'Apps'
 }
 
-export const BOT_TEMPLATES: readonly BotTemplate[] = [
+export const BOT_TEMPLATE_CATALOG: readonly BotTemplate[] = [
   ...BOT_TEMPLATES_CODING,
   ...BOT_TEMPLATES_RELEASES,
   ...BOT_TEMPLATES_SUPPORT,
@@ -104,6 +104,33 @@ export const BOT_TEMPLATES: readonly BotTemplate[] = [
   ...BOT_TEMPLATES_OPS,
   ...BOT_TEMPLATES_PERSONAL
 ]
+
+// Keep the complete catalog for translation keys and historical records only.
+const disabled = new Set(
+  BOT_TEMPLATE_CATALOG.filter(
+    (t) =>
+      t.connectors.includes('slack') ||
+      t.events.some((e) => e.source === 'webhook' || e.source === 'slack')
+  ).map((t) => t.id)
+)
+
+export function isDisabledBotTemplate(id: string): boolean {
+  return disabled.has(id)
+}
+
+// Existing schedules stay opt-in. Without a schedule the owner starts the work in chat.
+export const BOT_TEMPLATES: readonly BotTemplate[] = BOT_TEMPLATE_CATALOG.filter(
+  (t) => !isDisabledBotTemplate(t.id)
+).map((t) =>
+  t.events.length
+    ? {
+        ...t,
+        events: [],
+        needsSetup: undefined,
+        reports: t.schedules.length ? `Here, ${t.schedules[0].when}` : 'Here, when you ask'
+      }
+    : t
+)
 
 export function botTemplate(id: string | undefined): BotTemplate | null {
   return BOT_TEMPLATES.find((entry) => entry.id === id) ?? null

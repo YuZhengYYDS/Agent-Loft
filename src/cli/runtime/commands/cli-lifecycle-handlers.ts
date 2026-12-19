@@ -1,3 +1,4 @@
+import { rejectMobilePairing } from '../../arguments/args'
 import { reenterPackagedElectron } from '../app-launch/packaged-cli-interpreter'
 import { spawn } from 'node:child_process'
 import { resolve } from 'node:path'
@@ -139,6 +140,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   serve: async ({ flags, json }) => {
+    rejectMobilePairing(flags)
     if (flags.get('reclaim-stale-lock') === true) {
       const dataRoot = flags.get('data-root')
       // Why refuse rather than default: a missing value would point a destructive command elsewhere.
@@ -163,7 +165,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     const projectRootValue = flags.get('project-root')
     const projectRoot = typeof projectRootValue === 'string' ? projectRootValue : null
     const noPairing = flags.get('no-pairing') === true
-    const mobilePairing = flags.get('mobile-pairing') === true
+    const mobilePairing = false
     const grantDesktopControl = flags.get('grant-desktop-control') === true
     const allowPublic = flags.get('allow-public') === true
     const refusePublic = flags.get('refuse-public') === true

@@ -1,54 +1,57 @@
-// Security boundary: `orca pair mobile` asks the desktop UI to open Settings > Mobile and show
-// the QR on screen; its output and RPC response must never include pairing codes, tokens, or QR data.
-import { describe, expect, it, vi } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { PAIR_HANDLERS } from './pair'
+import { parseArgs } from '../arguments/args'
+import { COMMAND_SPECS } from '../specs'
+import { HANDLER_COMMAND_KEYS } from '../dispatch/dispatch'
 import type { RuntimeClient } from '../runtime/client'
+import { getServeOptions } from '../../main/startup/serve-launch/serve-options'
+import { normalizeServeModeArgv } from '../../main/startup/serve-launch/serve-mode-argv'
+import {
+  parseArgs as parseServer,
+  ORCAD_USAGE
+} from '../../main/orcad/serve-startup/orcad-command-arguments'
 
-describe('orca pair mobile CLI path', () => {
-  it('opens Settings > Mobile on desktop and never returns or prints any pairing code or QR payload', async () => {
-    const writes: string[] = []
-    const logSpy = vi.spyOn(console, 'log').mockImplementation((...args) => {
-      writes.push(args.map(String).join(' '))
-    })
-    const calls: { method: string; params: unknown }[] = []
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal test stub implementing only the methods PAIR_HANDLERS reads
-    const client = {
-      isRemote: false,
-      call: async (method: string, params?: unknown) => {
-        calls.push({ method, params })
-        return {
-          ok: true,
-          result: {
-            opened: true,
-            host: 'prod-box'
-          }
-        }
-      }
-    } as unknown as RuntimeClient
-
-    try {
-      await PAIR_HANDLERS['pair mobile']({
-        client,
-        flags: new Map([['target-host', 'prod-box']]),
-        cwd: '/tmp',
-        json: false
-      })
-      await PAIR_HANDLERS['pair mobile']({
-        client,
-        flags: new Map([['target-host', 'prod-box']]),
-        cwd: '/tmp',
-        json: true
-      })
-    } finally {
-      logSpy.mockRestore()
+it('rejects retired routes at every entry before RPC, UI or server startup', async () => {
+  const call = vi.fn()
+  const client = { call } as unknown as RuntimeClient
+  const specs = COMMAND_SPECS.filter((s) => ['pair', 'serve'].includes(s.path[0]))
+  expect(JSON.stringify(specs) + ORCAD_USAGE).not.toMatch(/mobile|phone/i)
+  expect(HANDLER_COMMAND_KEYS.has('pair mobile')).toBe(false)
+  expect(PAIR_HANDLERS['pair mobile']).toBeUndefined()
+  expect(() => parseArgs(['pair', 'mobile', 'target', '--help'])).toThrow()
+  for (const name of ['mobile', 'mobile-pairing', 'serve-mobile-pairing', 'serve-mobile']) {
+    for (const arg of ['--' + name, '--' + name + '=false']) {
+      for (const cmd of ['pair', 'serve']) expect(() => parseArgs([cmd, arg])).toThrow()
+      expect(() => getServeOptions(normalizeServeModeArgv(['app', 'serve', arg]))).toThrow()
+      expect(() => getServeOptions(['app', '--serve', arg])).toThrow()
+      expect(() => parseServer([arg])).toThrow()
     }
+    await expect(
+      PAIR_HANDLERS.pair({ client, flags: new Map([[name, true]]), cwd: '/tmp', json: true })
+    ).rejects.toThrow()
+  }
+  expect(call).not.toHaveBeenCalled()
+})
 
-    expect(calls).toEqual([
-      { method: 'desktop.openMobilePairing', params: { environmentId: 'prod-box' } },
-      { method: 'desktop.openMobilePairing', params: { environmentId: 'prod-box' } }
-    ])
-    const combined = writes.join('\n')
-    expect(combined).toContain('prod-box')
-    expect(combined).not.toMatch(/orca:\/\/|pairingUrl|deviceToken|inviteToken|data:image\/png/i)
+it('still creates runtime offers for computers', async () => {
+  const call = vi.fn().mockResolvedValue({
+    ok: true,
+    result: { available: true, scope: 'runtime', pairingUrl: 'fixture' }
   })
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+  try {
+    await PAIR_HANDLERS.pair({
+      client: { call } as unknown as RuntimeClient,
+      flags: new Map([['rotate', true]]),
+      cwd: '/tmp',
+      json: true
+    })
+    expect(call).toHaveBeenCalledWith(
+      'pairing.createOffer',
+      expect.objectContaining({ scope: 'runtime', rotate: true })
+    )
+    expect(parseServer(['--no-pairing']).noPairing).toBe(true)
+  } finally {
+    log.mockRestore()
+  }
 })

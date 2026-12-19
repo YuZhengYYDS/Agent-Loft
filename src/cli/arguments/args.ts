@@ -70,6 +70,16 @@ function isBooleanFlag(flag: string, spec: CommandSpec | undefined): boolean {
   )
 }
 
+export function rejectMobilePairing(flags: ReadonlyMap<string, unknown>): void {
+  if (
+    ['mobile', 'mobile-pairing', 'serve-mobile-pairing', 'serve-mobile'].some((name) =>
+      flags.has(name)
+    )
+  ) {
+    throw new RuntimeClientError('invalid_argument', 'Mobile pairing is unavailable.')
+  }
+}
+
 export function parseArgs(
   argv: string[],
   commandPaths?: readonly string[][],
@@ -132,6 +142,11 @@ export function parseArgs(
     } else {
       flags.delete(name)
     }
+  }
+  if (commandPath[0] === 'serve' || commandPath[0] === 'pair') {
+    rejectMobilePairing(flags)
+    if (commandPath[0] === 'pair' && commandPath[1] === 'mobile')
+      throw new RuntimeClientError('invalid_argument', 'Mobile pairing is unavailable.')
   }
   return { commandPath, flags }
 }

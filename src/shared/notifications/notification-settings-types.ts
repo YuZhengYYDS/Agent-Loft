@@ -141,6 +141,8 @@ export type NotificationDispatchRequest = {
 }
 
 export type NotificationDispatchResult = {
+  /** Native evidence already read when a macOS test was skipped. */
+  authorization?: 'denied' | 'not-determined'
   delivered: boolean
   /** Why delivery was skipped (set when delivered is false); 'blocked-by-system' = macOS would silently swallow it. */
   reason?:

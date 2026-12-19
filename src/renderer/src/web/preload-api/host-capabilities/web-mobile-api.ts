@@ -1,4 +1,3 @@
-import { translate } from '@/i18n/i18n'
 import { encodePairingQrDataUrl } from '@/lib/remote-pairing/pairing-qr-data-url'
 import type { PreloadApi } from '../../../../../preload/api-types'
 import {
@@ -14,7 +13,7 @@ import { noopUnsubscribe } from '../web-storage'
 
 type MobileApi = PreloadApi['mobile']
 
-// The server refuses a session-only or relayed browser key; its own CLI can still pair a phone.
+// The server refuses a session-only or relayed browser key.
 function isRefusedBrowser(error: unknown): boolean {
   return error instanceof Error && error.message.includes('runtime_device_required')
 }
@@ -37,10 +36,7 @@ const getPairingQR: MobileApi['getPairingQR'] = async (args) => {
     return {
       available: false,
       reason: 'pair_from_terminal',
-      guidance: translate(
-        'components.mobile.web.pairFromTerminal',
-        'To pair a phone with this server, open a terminal and run `orca pair --mobile`.'
-      )
+      guidance: 'Mobile pairing is unavailable.'
     }
   }
   if (!offer.available) {

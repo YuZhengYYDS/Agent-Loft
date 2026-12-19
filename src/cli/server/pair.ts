@@ -1,3 +1,4 @@
+import { rejectMobilePairing } from '../arguments/args'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getOptionalStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
@@ -38,19 +39,14 @@ export function formatPairingOffer(offer: PairingCreateOfferResult): string {
     return `Pairing is unavailable (${offer.reason}${cause}). ${offer.guidance}`
   }
   const lines: string[] = []
-  if (offer.scope === 'mobile') {
-    if (offer.qr) {
-      lines.push(offer.qr.trimEnd(), '')
-    }
-    lines.push('Scan with the mobile client (Pair), or paste this link:', offer.pairingUrl)
-  } else {
-    lines.push(
-      'Paste this link in Agent Loft: Settings → Remote Agent Loft Servers → Add Server.',
-      offer.pairingUrl
-    )
-    if (offer.webClientUrl) {
-      lines.push('', 'Or open it in a browser:', offer.webClientUrl)
-    }
+  if (offer.scope === 'mobile')
+    throw new RuntimeClientError('invalid_argument', 'Mobile pairing is unavailable.')
+  lines.push(
+    'Paste this link in Agent Loft: Settings → Remote Agent Loft Servers → Add Server.',
+    offer.pairingUrl
+  )
+  if (offer.webClientUrl) {
+    lines.push('', 'Or open it in a browser:', offer.webClientUrl)
   }
   if (offer.endpoint) {
     lines.push('', `The client will connect to ${offer.endpoint}.`)
@@ -86,18 +82,11 @@ function requirePairingOwner(client: RuntimeClient): void {
 
 export const PAIR_HANDLERS: Record<string, CommandHandler> = {
   pair: async ({ client, flags, json }) => {
-    const mobile = flags.get('mobile') === true
-    if (flags.has('relay')) {
+    if (flags.has('relay'))
       throw new RuntimeClientError('invalid_argument', 'Mobile relay is unavailable.')
-    }
-    if (flags.get('grant-desktop-control') === true && mobile) {
-      throw new RuntimeClientError(
-        'invalid_argument',
-        '--grant-desktop-control applies only to an access link, not --mobile'
-      )
-    }
+    rejectMobilePairing(flags)
     const params: PairingCreateOfferParams = {
-      scope: mobile ? 'mobile' : 'runtime',
+      scope: 'runtime',
       address: getOptionalStringFlag(flags, 'address'),
       grantDesktopControl: flags.get('grant-desktop-control') === true,
       rotate: flags.get('rotate') === true,
@@ -109,27 +98,6 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
     )
     printResult(response, json, formatPairingOffer)
     if (!response.result.available) {
-      process.exitCode = 1
-    }
-  },
-  'pair mobile': async ({ client, flags, json }) => {
-    if (client.isRemote) {
-      throw new RuntimeClientError(
-        'invalid_argument',
-        'Run `agent-loft pair mobile [target-host]` against your local Agent Loft desktop (without --environment or --host) so the QR opens on screen.'
-      )
-    }
-    const targetHost = getOptionalStringFlag(flags, 'target-host')?.trim() || undefined
-    const response = await client.call<{ opened: boolean; host: string }>(
-      'desktop.openMobilePairing',
-      targetHost ? { environmentId: targetHost } : {}
-    )
-    printResult(response, json, ({ opened, host: openedHost }) =>
-      opened
-        ? `Opened Settings → Mobile in Agent Loft desktop for ${escapeTerminalControlCharacters(openedHost, true)}. Scan the QR code shown on screen.`
-        : 'Agent Loft desktop window is not open. Open Agent Loft desktop and go to Settings → Mobile.'
-    )
-    if (!response.result.opened) {
       process.exitCode = 1
     }
   },

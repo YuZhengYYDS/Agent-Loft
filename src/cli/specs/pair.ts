@@ -5,40 +5,20 @@ export const PAIR_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['pair'],
     summary:
-      'Pair a phone or another Agent Loft with the Agent Loft already running here, without restarting it',
-    usage: 'orca pair [--mobile] [--address <host>] [--grant-desktop-control] [--rotate] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'mobile', 'address', 'grant-desktop-control', 'rotate'],
+      'Pair another Agent Loft with the Agent Loft already running here, without restarting it',
+    usage: 'orca pair [--address <host>] [--grant-desktop-control] [--rotate] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'address', 'grant-desktop-control', 'rotate'],
     notes: [
       'Asks the Agent Loft running for this profile (desktop app, `orca serve`, or its service) for a pairing offer. Nothing restarts and existing clients stay connected.',
-      'Without --mobile it prints an access link for another Agent Loft (Settings → Remote Agent Loft Servers → Add Server). --mobile prints a QR code and link for the mobile client.',
+      'Prints an access link for another Agent Loft (Settings → Remote Agent Loft Servers → Add Server).',
       '--address is the host or IP the client should dial, such as a Tailscale address. Without it Agent Loft picks this machine’s default LAN address.',
-      'The first network pairing makes a loopback-only Agent Loft listen on every interface, as pairing from the desktop app does. An Agent Loft started on a fixed address (`orca serve --bind`, or an SSH-managed server) keeps it; on loopback, phones pair only through an --address that forwards to it.',
-      'Mobile pairing is available on a LAN or tailnet.',
+      'The first network pairing makes a loopback-only Agent Loft listen on every interface, as pairing from the desktop app does. An Agent Loft started on a fixed address (`orca serve --bind`, or an SSH-managed server) keeps it.',
       'An unused offer is reused until --rotate replaces it. After Agent Loft restarts it can’t be printed again, so a new one is made and the earlier link keeps working until --rotate. Clients that already paired keep their access.',
       'Use `orca pair devices` to find the device ID and `orca pair revoke <id>` to remove access.',
-      "--grant-desktop-control lets Agent Loft drive this machine's desktop (orca computer) for the paired Agent Loft. Off, Agent Loft won't do it for the client; anything with a terminal here can. It applies only to an access link, not to a phone.",
-      'Paired clients and phones can’t create offers through Agent Loft, but anything with a terminal here can. Revoking a paired client also revokes links made from terminals it opened.'
+      "--grant-desktop-control lets Agent Loft drive this machine's desktop (orca computer) for the paired Agent Loft. Off, Agent Loft won't do it for the client; anything with a terminal here can.",
+      'Paired clients can’t create offers through Agent Loft, but anything with a terminal here can. Revoking a paired client also revokes links made from terminals it opened.'
     ],
-    examples: [
-      'orca pair --mobile',
-      'orca pair --mobile --address 100.64.1.20',
-      'orca pair --address 100.64.1.20',
-      'orca pair --mobile --rotate --json'
-    ]
-  },
-  {
-    path: ['pair', 'mobile'],
-    summary:
-      'Open Settings → Mobile in Agent Loft desktop to show a phone pairing QR code on screen',
-    usage: 'orca pair mobile [target-host] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'target-host'],
-    positionalArgs: ['target-host'],
-    notes: [
-      'Asks the running Agent Loft desktop app to open Settings → Mobile with the chosen host selected and show the QR code on screen.',
-      'Pass a saved remote server name or ID as [target-host], or omit it to pair this computer.',
-      'Never prints or returns pairing codes, tokens, or QR payloads.'
-    ],
-    examples: ['orca pair mobile', 'orca pair mobile my-server']
+    examples: ['orca pair', 'orca pair --address 100.64.1.20', 'orca pair --rotate --json']
   },
   {
     path: ['pair', 'devices'],

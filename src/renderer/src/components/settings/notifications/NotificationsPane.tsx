@@ -14,7 +14,6 @@ import { NotificationSettingToggle } from './NotificationSettingToggle'
 import { NotificationHostToggles } from './NotificationHostToggles'
 import { NotificationSoundSection } from './NotificationSoundSection'
 import { PerfNoticeToggles } from './PerfNoticeToggles'
-import { sendNotificationSettingsTestNotification } from '@/components/notifications/notification-test-delivery'
 import { useTranslate } from '@/i18n/use-translate'
 
 type NotificationVolumeDraftState = {
@@ -50,9 +49,8 @@ export function NotificationsPane({
   const t = useTranslate()
   const notificationSettings = settings.notifications
   const notificationSettingsRef = useRef(notificationSettings)
-  const [macPermissionState, setMacPermissionState] = useMacNotificationPermissionState(
-    notificationSettings.enabled
-  )
+  const { macPermissionState, sendTest, testFeedback, testDescription } =
+    useMacNotificationPermissionState(notificationSettings.enabled)
 
   const updateNotificationSettings = async (
     updates: Partial<GlobalSettings['notifications']>
@@ -99,21 +97,7 @@ export function NotificationsPane({
 
   const handleSendTestNotification = async (): Promise<void> => {
     useAppStore.getState().recordFeatureInteraction('notifications')
-    const showsMacPermissionCard = macPermissionState !== null
-    const outcome = await sendNotificationSettingsTestNotification(
-      notificationSettings,
-      volumeDraft,
-      // Inline delivery state replaces ambiguous macOS banner-check toasts.
-      showsMacPermissionCard ? { suppressSystemPermissionToasts: true } : undefined
-    )
-    if (!showsMacPermissionCard) {
-      return
-    }
-    if (outcome === 'delivered') {
-      setMacPermissionState('enabled')
-    } else if (outcome === 'not-displayed') {
-      setMacPermissionState('blocked')
-    }
+    await sendTest(notificationSettings, volumeDraft)
   }
 
   return (
@@ -273,12 +257,14 @@ export function NotificationsPane({
             variant="outline"
             size="sm"
             disabled={!notificationSettings.enabled}
+            aria-describedby={testDescription}
             onClick={() => void handleSendTestNotification()}
             className="h-auto min-h-8 max-w-full whitespace-normal"
           >
             <BellRing className="size-3.5" />
             {t('auto.components.settings.NotificationsPane.f5b0498e1f', 'Send test notification')}
           </Button>
+          {testFeedback}
         </div>
       </SettingsGroup>
     </>

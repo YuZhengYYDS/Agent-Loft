@@ -4,6 +4,7 @@ import type { NotificationDispatchRequest } from '../../shared/notifications/not
 import { createAnnouncedNotificationRegistry } from './announced-notification-registry'
 import { createNotificationDeliveryService } from './notification-delivery-service'
 
+vi.mock('electron', () => ({ app: { getLocale: () => 'en' } }))
 const scope = {
   executionHostId: 'local',
   wslDistro: null,
@@ -91,3 +92,31 @@ it('keeps no banner for a prompt answered before its dispatch arrived', () => {
   expect(deliverNative).not.toHaveBeenCalled()
   expect(announced.hasAnnouncement(request)).toBe(false)
 })
+
+it.each(['denied', 'not-determined'] as const)(
+  'returns %s evidence with a macOS test without native delivery',
+  async (authorization) => {
+    const deliverNative = vi.fn()
+    const readAuthorizationStatus = vi.fn(async () => authorization)
+    const service = createNotificationDeliveryService({
+      readNotificationSettings: getDefaultNotificationSettings,
+      findActiveWindow: () => null,
+      isWindowVisible: () => true,
+      setTrayAttention: vi.fn(),
+      isNotificationSupported: () => true,
+      dispatchMobileNotification: null,
+      readAuthorizationStatus,
+      recordDeliveryOutcome: vi.fn(),
+      deliverNative,
+      platform: 'darwin',
+      now: () => 1
+    })
+    expect(await service.dispatch({ source: 'test', requireDisplayConfirmation: true })).toEqual({
+      delivered: false,
+      reason: 'blocked-by-system',
+      authorization
+    })
+    expect(readAuthorizationStatus).toHaveBeenCalledOnce()
+    expect(deliverNative).not.toHaveBeenCalled()
+  }
+)

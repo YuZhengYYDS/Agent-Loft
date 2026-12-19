@@ -15,8 +15,6 @@ import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-hos
 import { isConnectedRuntimeHostState } from '../../../../../../shared/remote-runtime/host-status/runtime-host-connection-state'
 import { PAIRED_DESKTOP_MOBILE_OFFER_RUNTIME_CAPABILITY } from '../../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
 
-const TERMINAL_FALLBACK_COMMAND = 'agent-loft pair --mobile'
-
 export function RemoteMobilePairingPane({
   environmentId
 }: {
@@ -87,16 +85,6 @@ export function RemoteMobilePairingPane({
                   h
                 )}
               </p>
-              <p>
-                {t(
-                  'components.settings.mobile.remote.terminalFallback',
-                  'Until then, run this in a terminal on {{host}}:',
-                  h
-                )}
-              </p>
-              <code className="block rounded bg-muted px-2.5 py-1.5 font-mono text-[11px] text-foreground">
-                {TERMINAL_FALLBACK_COMMAND}
-              </code>
             </div>
           ) : (
             <>

@@ -281,6 +281,9 @@ export function createNotificationDeliveryService(
                 }
                 if (authorization === 'denied' || authorization === 'not-determined') {
                   deps.recordDeliveryOutcome('failed')
+                  if (request.source === 'test') {
+                    return { delivered: false, reason: 'blocked-by-system', authorization } as const
+                  }
                   return { delivered: false, reason: 'blocked-by-system' } as const
                 }
                 return deliverNative()

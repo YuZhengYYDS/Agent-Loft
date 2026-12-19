@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { BellRing, Check, Settings, TriangleAlert } from 'lucide-react'
 import type { NotificationDeliveryProbeResult } from '../../../../shared/notifications/notification-settings-types'
+import { sendNotificationSettingsTestNotification } from './notification-test-delivery'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -15,31 +16,63 @@ const MAC_PROBE_POLL_INTERVAL_MS = 2500
 const MAC_PROBE_POLL_MAX_ATTEMPTS = 72
 
 export function resolveMacNotificationPermissionState(
-  probeState: NotificationDeliveryProbeResult['state'],
+  probe: NotificationDeliveryProbeResult,
   promptedBefore: boolean
 ): MacNotificationPermissionState | null {
-  if (probeState === 'unsupported') {
+  if (probe.state === 'unsupported') {
     return null
   }
-  if (probeState === 'delivered') {
+  if (probe.state === 'delivered') {
     return 'enabled'
   }
-  if (probeState === 'awaiting-decision') {
+  if (probe.state === 'awaiting-decision') {
     return 'awaiting-permission'
   }
   // Fallback probes trigger the first permission dialog; initial nondelivery means unanswered, not denied.
-  return promptedBefore ? 'blocked' : 'awaiting-permission'
+  return probe.authoritative || promptedBefore ? 'blocked' : 'awaiting-permission'
 }
 
-export function useMacNotificationPermissionState(
-  enabled: boolean = true
-): [MacNotificationPermissionState | null, (state: MacNotificationPermissionState | null) => void] {
+export function useMacNotificationPermissionState(enabled: boolean = true) {
+  const t = useTranslate()
+  const feedbackId = useId()
+  const [testFailed, setTestFailed] = useState(false)
+  // Order evidence by request start, so a late test cannot overwrite a newer poll or vice versa.
+  const sequence = useRef(0)
+  const applied = useRef(0)
+  const latestTest = useRef(0)
   const [macPermissionState, setMacPermissionState] =
     useState<MacNotificationPermissionState | null>(null)
+
+  function apply(id: number, state: MacNotificationPermissionState | null): void {
+    if (id > applied.current) {
+      applied.current = id
+      setMacPermissionState(state)
+    }
+  }
+
+  async function sendTest(
+    settings: Parameters<typeof sendNotificationSettingsTestNotification>[0],
+    volume: number
+  ): Promise<void> {
+    const id = ++sequence.current
+    latestTest.current = id
+    setTestFailed(false)
+    const outcome = await sendNotificationSettingsTestNotification(
+      settings,
+      volume,
+      macPermissionState !== null ? { suppressSystemPermissionToasts: true } : undefined
+    )
+    if (latestTest.current !== id || macPermissionState === null) return
+    if (outcome === 'delivered') apply(id, 'enabled')
+    if (outcome === 'denied') apply(id, 'blocked')
+    if (outcome === 'not-determined') apply(id, 'awaiting-permission')
+    setTestFailed(outcome === 'not-displayed' || outcome === 'not-determined')
+  }
 
   useEffect(() => {
     // When app notifications are off, hide permission status and skip polling to avoid contradictory enabled feedback.
     if (!enabled) {
+      setTestFailed(false)
       setMacPermissionState(null)
       return
     }
@@ -53,11 +86,12 @@ export function useMacNotificationPermissionState(
       }
       pollTimer = setTimeout(() => {
         pollAttempts += 1
+        const id = ++sequence.current
         void window.api.notifications.probeDelivery({ force: true }).then((probe) => {
           if (cancelled) {
             return
           }
-          setMacPermissionState(resolveMacNotificationPermissionState(probe.state, promptedBefore))
+          apply(id, resolveMacNotificationPermissionState(probe, promptedBefore))
           // Authoritative reads are silent and keep tracking Settings; fallback probes emit banners, so stop after delivery.
           if (probe.authoritative || probe.state !== 'delivered') {
             schedulePoll(promptedBefore)
@@ -76,12 +110,13 @@ export function useMacNotificationPermissionState(
       }
       setMacPermissionState('checking')
       // Read requested before probing so fresh-install dialogs show awaiting permission instead of blocked.
+      const id = ++sequence.current
       const probe = await window.api.notifications.probeDelivery()
       if (cancelled) {
         return
       }
-      const resolved = resolveMacNotificationPermissionState(probe.state, status.requested)
-      setMacPermissionState(resolved)
+      const resolved = resolveMacNotificationPermissionState(probe, status.requested)
+      apply(id, resolved)
       if (resolved !== null && (probe.authoritative || resolved !== 'enabled')) {
         schedulePoll(status.requested)
       }
@@ -89,13 +124,33 @@ export function useMacNotificationPermissionState(
 
     return () => {
       cancelled = true
+      latestTest.current = 0
       if (pollTimer) {
         clearTimeout(pollTimer)
       }
     }
   }, [enabled])
 
-  return [macPermissionState, setMacPermissionState]
+  const testFeedback =
+    macPermissionState !== null ? (
+      <span
+        id={feedbackId}
+        role="status"
+        className={testFailed ? 'text-[13px] text-muted-foreground' : 'sr-only'}
+      >
+        {testFailed &&
+          t(
+            'auto.components.settings.notification.settings.copy.macFailureTitle',
+            'macOS did not show the notification'
+          )}
+      </span>
+    ) : null
+  return {
+    macPermissionState,
+    sendTest,
+    testFeedback,
+    testDescription: testFailed && testFeedback ? feedbackId : undefined
+  }
 }
 
 export function MacNotificationPermissionCard({

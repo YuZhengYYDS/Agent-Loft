@@ -21,13 +21,13 @@ export type ServeOrcaAppArgs = {
 
 /** Serialize optional serve flags for either the CLI or Electron's internal argv form. */
 export function serveOptionArgs(args: ServeOrcaAppArgs, prefix: '--' | '--serve-'): string[] {
+  if (args.mobilePairing) throw new Error('Mobile pairing is unavailable.')
   return [
     ...(args.json ? [`${prefix}json`] : []),
     ...(args.port ? [`${prefix}port`, args.port] : []),
     ...(args.bind ? [`${prefix}bind`, args.bind] : []),
     ...(args.pairingAddress ? [`${prefix}pairing-address`, args.pairingAddress] : []),
     ...(args.noPairing ? [`${prefix}no-pairing`] : []),
-    ...(args.mobilePairing ? [`${prefix}mobile-pairing`] : []),
     ...(args.grantDesktopControl ? [`${prefix}grant-desktop-control`] : []),
     ...(args.allowPublic ? [`${prefix}allow-public`] : []),
     ...(args.refusePublic ? [`${prefix}refuse-public`] : []),
@@ -44,6 +44,7 @@ export function orcadServeArgs(
   bindHost = '0.0.0.0'
 ): string[] {
   const { bind, ...options } = args
+  if (args.mobilePairing) throw new Error('Mobile pairing is unavailable.')
   return [
     '--bind',
     bind ?? bindHost,

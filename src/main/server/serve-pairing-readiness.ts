@@ -1,6 +1,6 @@
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { resolveAdvertisedPairingEndpoint } from '../runtime/rpc/server/pairing/network/pairing-endpoint'
-import { assertServeProjectRoot, renderServePairingQr } from './serve-pairing-output'
+import { assertServeProjectRoot } from './serve-pairing-output'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
 export async function buildServePairingReadiness(
@@ -12,6 +12,7 @@ export async function buildServePairingReadiness(
   },
   rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
 ): Promise<Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing'>> {
+  if (options.mobilePairing) throw new Error('Mobile pairing is unavailable.')
   const boundEndpoint = rpc.getWebSocketEndpoint()
   const advertised = boundEndpoint
     ? resolveAdvertisedPairingEndpoint(boundEndpoint, options.pairingAddress)
@@ -24,8 +25,8 @@ export async function buildServePairingReadiness(
       } as const)
     : rpc.createPairingOffer({
         address: options.pairingAddress,
-        name: `${options.mobilePairing ? 'Mobile' : 'CLI'} ${new Date().toLocaleDateString()}`,
-        scope: options.mobilePairing ? 'mobile' : 'runtime',
+        name: `CLI ${new Date().toLocaleDateString()}`,
+        scope: 'runtime',
         grants: options.grantDesktopControl ? ['desktop-control'] : []
       })
 
@@ -39,8 +40,8 @@ export async function buildServePairingReadiness(
           endpoint: offer.endpoint,
           deviceId: offer.deviceId,
           webClientUrl: offer.webClientUrl,
-          scope: options.mobilePairing ? 'mobile' : 'runtime',
-          qr: options.mobilePairing ? await renderServePairingQr(offer.pairingUrl) : null
+          scope: 'runtime',
+          qr: null
         }
       : offer
   }

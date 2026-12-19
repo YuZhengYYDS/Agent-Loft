@@ -40,7 +40,12 @@ function getSystemNotificationSettingsCopy(
   return null
 }
 
-type NotificationTestOutcome = 'delivered' | 'not-displayed' | 'not-sent'
+type NotificationTestOutcome =
+  | 'delivered'
+  | 'not-displayed'
+  | 'not-sent'
+  | 'denied'
+  | 'not-determined'
 
 type SendTestNotificationOptions = {
   /** Inline delivery cards replace ambiguous macOS banner-check toasts that could contradict them. */
@@ -119,7 +124,10 @@ export async function sendNotificationSettingsTestNotification(
 
   if (result.reason === 'not-displayed' || result.reason === 'blocked-by-system') {
     if (options?.suppressSystemPermissionToasts) {
-      return 'not-displayed'
+      return result.authorization ?? 'not-displayed'
+    }
+    if (result.authorization === 'not-determined') {
+      return 'not-determined'
     }
     const settingsCopy = getSystemNotificationSettingsCopy(permissionStatus.platform)
     if (settingsCopy) {

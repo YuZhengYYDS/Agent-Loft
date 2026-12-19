@@ -3,7 +3,11 @@
 // a setup note offering its event automations and connectors in its first chat.
 import type { Bot } from '../../shared/bot-types'
 import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/bot-package'
-import { botTemplate, type BotTemplate } from '../../shared/bots/bot-templates'
+import {
+  isDisabledBotTemplate,
+  botTemplate,
+  type BotTemplate
+} from '../../shared/bots/bot-templates'
 import type { BotCreateParams } from '../../shared/rpc-contract/bots-params'
 import type { BotController, BotOrigin } from './bot-controller'
 import {
@@ -63,6 +67,8 @@ export function botTemplateCreation(
   input: BotTemplateCreateParams
 ): { params: BotCreateParams; origin?: BotOrigin; finish: (bot: Bot) => Promise<Bot> } {
   const { fromTemplate, ...params } = input
+  if (isDisabledBotTemplate(fromTemplate.id))
+    throw new Error('This template requires an unavailable cloud service.')
   const template = botTemplate(fromTemplate.id)
   if (!template) {
     return { params, finish: async (bot) => bot }
