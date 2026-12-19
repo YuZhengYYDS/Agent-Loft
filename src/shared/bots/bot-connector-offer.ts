@@ -70,8 +70,8 @@ export function connectorOfferText(
   if (offer.signIn || offer.source === 'webhook') {
     const steps = serverSignInSteps(server, botName, 'owner')
     return steps
-      ? `${signInWhat(offer.source)} need Orca Cloud sign-in on ${server}. ${steps} Then tell ${botName}.`
-      : `${signInWhat(offer.source)} need Orca Cloud sign-in. Sign in to Orca Cloud on your computer, then tell ${botName}.`
+      ? `${signInWhat(offer.source)} need cloud sign-in on ${server}. ${steps} Then tell ${botName}.`
+      : `${signInWhat(offer.source)} need cloud sign-in. Sign in to the cloud service on your computer, then tell ${botName}.`
   }
   const name = CONNECTOR_OFFER_NAMES[offer.source]
   if (offer.addAccess && offer.source !== 'google') {
@@ -142,7 +142,7 @@ export function signInOfferReply(
   if (status === undefined) {
     return {
       offered: false,
-      message: `${thisHost(server)} has no Orca Cloud connection, so it can't make webhooks; no card was shown.`
+      message: `${thisHost(server)} has no cloud connection, so it can't make webhooks; no card was shown.`
     }
   }
   if (!signedOut) {
@@ -151,11 +151,11 @@ export function signInOfferReply(
       status === 'ok'
         ? 'Set up the webhook again.'
         : status === 'unreachable'
-          ? "It can't reach Orca Cloud right now; set up the webhook again once it can."
-          : 'Orca Cloud refuses its link right now; tell your owner instead of trying again.'
+          ? "It can't reach the cloud service right now; set up the webhook again once it can."
+          : 'The cloud service refuses its link right now; tell your owner instead of trying again.'
     return {
       offered: false,
-      message: `${thisHost(server)} is signed in to Orca Cloud, so webhooks need no card; no card was shown. ${why}`
+      message: `${thisHost(server)} is signed in to the cloud service, so webhooks need no card; no card was shown. ${why}`
     }
   }
   return {

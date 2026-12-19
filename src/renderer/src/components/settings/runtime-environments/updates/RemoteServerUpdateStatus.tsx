@@ -132,7 +132,7 @@ export function getRemoteServerManualUpdateHelp(
     return headless
       ? t(
           'auto.components.settings.RemoteServerUpdateStatus.nodeServerHelp',
-          'Install the newer Orca release on the server, then restart orca serve.'
+          'Install the newer Orca release on the server, then restart agent-loft serve.'
         )
       : t(
           'auto.components.settings.RemoteServerUpdateStatus.updaterNotStartedHelp',
@@ -143,7 +143,7 @@ export function getRemoteServerManualUpdateHelp(
     return headless
       ? t(
           'auto.components.settings.RemoteServerUpdateStatus.headlessServeHelp',
-          'This server runs orca serve without an update supervisor. Update Orca on the server, then restart its service.'
+          'This server runs agent-loft serve without an update supervisor. Update Orca on the server, then restart its service.'
         )
       : t(
           'auto.components.settings.RemoteServerUpdateStatus.systemPackageHelp',

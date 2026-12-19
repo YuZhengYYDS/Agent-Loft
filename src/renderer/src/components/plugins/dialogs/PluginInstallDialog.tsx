@@ -216,7 +216,7 @@ export function PluginInstallDialog({
                 }}
                 placeholder={t(
                   'auto.components.settings.PluginInstallDialog.gitPlaceholder',
-                  'https://github.com/acme/orca-notes'
+                  'https://github.com/acme/agent-loft-notes'
                 )}
                 spellCheck={false}
                 aria-invalid={kind === 'git' && Boolean(error)}

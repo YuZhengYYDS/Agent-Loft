@@ -97,7 +97,7 @@ async function follow(attempt: Attempt): Promise<HostAccountSignInStatus> {
     throw new Error(
       attempt.accountId
         ? 'This server runs an older Orca that cannot re-authenticate accounts from here. Update Orca on that server, or remove the account and add it again.'
-        : 'This server runs an older Orca that cannot add accounts from here. Update Orca on that server, or run `orca account add` in a terminal there.'
+        : 'This server runs an older Orca that cannot add accounts from here. Update Orca on that server, or run `agent-loft account add` in a terminal there.'
     )
   }
   if (attempt.cancelRequested) {

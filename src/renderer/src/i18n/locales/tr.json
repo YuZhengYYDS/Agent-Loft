@@ -1389,11 +1389,11 @@
       "userAgent": {
         "title": "Tarayıcı kimliği",
         "descriptionPageKinds": "Bu bilgisayarın gösterdiği her sayfa için user-agent seçin; SSH sayfaları ve Bu cihaz olarak ayarlanmış uzak sayfalar da dahil. Değişiklikler yeniden başlatmadan sonra etkin olur.",
-        "serverPagesNote": "Sunucu (akış) sayfaları o sunucunun kimliğini kullanır; orada orca browser identity set ile değiştirin.",
+        "serverPagesNote": "Sunucu (akış) sayfaları o sunucunun kimliğini kullanır; orada agent-loft browser identity set ile değiştirin.",
         "remoteUnsupported": "Uzak sunucudaki tarayıcı kimliğini Orca CLI ile yönetin.",
         "loading": "Yükleniyor…",
         "resetRequired": "Değiştirilmeden önce kimlik verileri açıkça sıfırlanmalıdır.",
-        "resetRequiredCommand": "Komut satırından sıfırlayın: orca browser identity set --mode <mode> --reset",
+        "resetRequiredCommand": "Komut satırından sıfırlayın: agent-loft browser identity set --mode <mode> --reset",
         "optionClean": "Temizlenmiş",
         "optionCleanTooltip": "İçe aktarılan Chrome oturumlarıyla eşleşmesi için Orca ve Electron token'larını kaldırır.",
         "optionNative": "Yerel",
@@ -1922,7 +1922,7 @@
     "groupHooks": {
       "example": "Örnek: Her repoda bir worktree oluştur (yalnızca bu bilgisayarda)",
       "useExample": "Bu örneği kullan",
-      "description": "Bir çalışma alanı oluşturulduğunda bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `orca.yaml` içindeki betikler ekibinizle paylaşılır.",
+      "description": "Bir çalışma alanı oluşturulduğunda bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `agent-loft.yaml` içindeki betikler ekibinizle paylaşılır.",
       "invalidSetup": "Dosya mevcut, ancak Orca geçerli bir kurulum betiği bulamadı.",
       "supportedKeys": "Yalnızca desteklenen anahtarları tanımlayın: `scripts` ve `setup`.",
       "supportedArchiveKeys": "Yalnızca desteklenen anahtarları tanımlayın: `scripts`, `setup` ve `archive`.",
@@ -1931,7 +1931,7 @@
     "uninstall": {
       "groupTitle": "Kaldır",
       "title": "Orca’yı kaldır",
-      "searchDescription": "Ajan kancalarını, orca komutunu, orca serve sunucusunu ve SSH cihazlarındaki kancaları kaldırır.",
+      "searchDescription": "Ajan kancalarını, agent-loft komutunu, agent-loft serve sunucusunu ve SSH cihazlarındaki kancaları kaldırır.",
       "keywords": {
         "uninstall": "kaldırma",
         "remove": "kaldır",
@@ -1962,7 +1962,7 @@
       "rows": {
         "hooksIn": "{{targets}} üzerindeki kancalar",
         "cliCommand": "PATH üzerindeki <cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> sunucusu",
+        "service": "<cmd>agent-loft serve</cmd> sunucusu",
         "hookScripts": "Kanca betikleri",
         "terminalDaemon": "Terminal arka plan işlemi"
       },
@@ -1986,7 +1986,7 @@
       "summary": {
         "hooksIn": "{{targets}} üzerindeki kancalar",
         "cliCommand": "<cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> sunucusu",
+        "service": "<cmd>agent-loft serve</cmd> sunucusu",
         "terminalDaemon": "terminal arka plan işlemi",
         "hookScripts": "kanca betikleri",
         "nothing": "Uygulama dışında kaldırılacak bir şey yok.",
@@ -3201,7 +3201,7 @@
         "notSet": "Ayarlanmamış",
         "savedOnThisDevice": "Bu cihaza kaydedildi",
         "hostEnvPrefix": "Ana makine ortamı",
-        "yamlSourceBadge": "orca.yaml",
+        "yamlSourceBadge": "agent-loft.yaml",
         "statusReady": "Hazır",
         "statusFailed": "Başarısız",
         "setValue": "Değeri ayarla",
@@ -3212,7 +3212,7 @@
         "removePartialHosts": "{{name}} kaldırıldı ancak şu ana makinelerdeki kayıtlı değerler temizlenemedi: {{hosts}}",
         "saveFailed": "{{name}} gizli bilgisi kaydedilemedi. Yeniden deneyin.",
         "providerDisconnected": "Bağlantı kesildi",
-        "declaredInYaml": "orca.yaml içinde tanımlı",
+        "declaredInYaml": "agent-loft.yaml içinde tanımlı",
         "secretsTitle": "Gizli bilgiler",
         "descriptionShort": "Bir terminal veya ajan başlatıldığında her ana makinede çözümlenir.",
         "readySummary": "{{total}} öğeden {{ready}} tanesi hazır",
@@ -3244,7 +3244,7 @@
         "membersDesc": "Bu projeye dahil edilen Git repository'leri ve Git dışı klasörler",
         "secretsDesc": "Tanımlı gizli bilgi adları ve ana makineye özel kasa bağlamaları",
         "mcpDesc": "Genel MCP sunucularını devralır; bu proje için geçersiz kılmaları açıp kapatın",
-        "hooksDesc": "Kurulum ve arşivleme betikleri, orca.yaml ve çalışma alanı temizleme",
+        "hooksDesc": "Kurulum ve arşivleme betikleri, agent-loft.yaml ve çalışma alanı temizleme",
         "workspaceHostsGroup": "Çalışma alanı ve ana makineler",
         "workspaceHostsGroupDesc": "Ana makineye özel checkout'lar, worktree varsayılanları ve yerel tercihler.",
         "worktreesDesc": "Paylaşılan yollar, sparse checkout ön ayarları ve biçimlendirici",
@@ -3512,7 +3512,7 @@
         "b411ec0069": "Bağlan",
         "2cf9e5a294": "Kayıtlı sunucuyu temizle",
         "4a4c017be1": "Uç nokta:",
-        "27393856e4": "orca://pair?code=...",
+        "27393856e4": "agent-loft://pair?code=...",
         "7a566540de": "Eşleştirme URL'si veya kodu",
         "cb4d287238": "Sunucu adı",
         "3affe7de3a": "Bu tarayıcının ulaşabildiği bir Orca sunucusundan eşleştirme URL'si yapıştırın.",
@@ -3558,7 +3558,7 @@
         "sessionNoEd25519": "Bu tarayıcı güvenli oturum açma anahtarları (Ed25519) oluşturamadığından bu eşleştirme yalnızca bu sekme açıkken geçerlidir. Eşleştirmenin hatırlanması için güncel bir tarayıcı kullanın."
       },
       "runtimeAuth": {
-        "insecureOrigin": "Orca bu sayfadan eşleştirmeyi reddetti: sayfa başka bir makinede şifrelenmemiş http kullanıyor, dolayısıyla ağ yolu üzerindeki herhangi biri sayfayı değiştirebilir ve eşleştirme kodunu ele geçirebilir. Web istemcisini https üzerinden, bu bilgisayarda localhost üzerinden veya bir SSH tüneli aracılığıyla açın. Yine de izin vermek için sunucu yöneticisi Orca'yı ORCA_ALLOW_INSECURE_WEB_PAIRING=1 ile yeniden başlatabilir.",
+        "insecureOrigin": "Orca bu sayfadan eşleştirmeyi reddetti: sayfa başka bir makinede şifrelenmemiş http kullanıyor, dolayısıyla ağ yolu üzerindeki herhangi biri sayfayı değiştirebilir ve eşleştirme kodunu ele geçirebilir. Web istemcisini https üzerinden, bu bilgisayarda localhost üzerinden veya bir SSH tüneli aracılığıyla açın. Yine de izin vermek için sunucu yöneticisi Orca'yı AGENT_LOFT_ALLOW_INSECURE_WEB_PAIRING=1 ile yeniden başlatabilir.",
         "deviceDowngraded": "Bu Orca sunucusu artık bu tarayıcının oturum açma anahtarını desteklemiyor (sunucunun sürümü düşürülmüş olabilir). Sunucuyu güncelleyin veya bu tarayıcıyı tekrar eşleştirin.",
         "unauthorized": "Yetkisiz erişim. Bu web istemcisini tekrar eşleştirin.",
         "unauthorizedLinkUsedOrExpired": "Yetkisiz erişim. Bu eşleştirme bağlantısının süresi dolmuş veya bağlantı zaten kullanılmış olabilir. Orca'da yeni bir eşleştirme bağlantısı oluşturup açın."
@@ -3889,7 +3889,7 @@
         "lan": "Özel LAN adresi",
         "public": "Genel adres",
         "custom": "Özel ana bilgisayar adı",
-        "extraTextOrQuotes": "orca://pair?... bağlantısının etrafındaki tırnak işaretlerini veya fazla metni kaldırın.",
+        "extraTextOrQuotes": "agent-loft://pair?... bağlantısının etrafındaki tırnak işaretlerini veya fazla metni kaldırın.",
         "whitespaceInCode": "Bu eşleştirme kodu boşluklar veya satır sonları içeriyor. Tek bir kesintisiz satır olarak kopyalayın.",
         "incompleteCode": "Bu eşleştirme kodu eksik veya kesilmiş görünüyor. Tam bağlantıyı kopyalayıp yeniden deneyin.",
         "expiredLink": "Bu erişim bağlantısının süresi doldu. Diğer ana makinede yeni bir bağlantı oluşturun.",
@@ -5275,12 +5275,12 @@
         "dccd26d4e4": "Proje seçin",
         "d6b0a96f32": "Proje ekle",
         "969a8bff66": "Proje",
-        "23bb365554": "orca.yaml",
+        "23bb365554": "agent-loft.yaml",
         "a239038146": "SSH bağlantı hatası",
         "9a70e4859e": "Bu çalışma alanını oluşturmadan önce kurulum çalıştırılıp çalıştırılmayacağını seçin.",
         "803b7fe72f": "Kurulum yapılandırması kontrol ediliyor...",
         "92e34f0311": "yerel ayarlar",
-        "326a578923": "orca.yaml + yerel",
+        "326a578923": "agent-loft.yaml + yerel",
         "ac3748dcda": "Şuradan Oluştur",
         "f660aa1454": "Bağlanıyor",
         "runOn": "Şurada çalıştır",
@@ -8985,16 +8985,16 @@
           "archiveRunTitle": "{{repo}} kaynaklı arşiv betiği çalıştırılsın mı?",
           "issueCommandRunTitle": "{{repo}} kaynaklı sorun komutu çalıştırılsın mı?",
           "vmRecipeRunTitle": "{{repo}} kaynaklı VM tarifi çalıştırılsın mı?",
-          "setupChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı oluşturulurken çalıştırılmadan önce yeniden inceleyin.",
-          "archiveChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı kaldırılırken çalıştırılmadan önce yeniden inceleyin.",
-          "issueCommandChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı bağlantılı bir sorunla başlatılırken çalıştırılmadan önce yeniden inceleyin.",
-          "vmRecipeChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. VM sağlanmasından önce çalıştırılacağı için çalıştırılmadan önce yeniden inceleyin.",
-          "setupRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası, bu çalışma alanı oluşturulurken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "archiveRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası, bu çalışma alanı kaldırılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "archiveSharedFolderRunBody": "Bu projedeki tüm çalışma alanları <folder/> klasörünü paylaşır. Bu projenin <code>orca.yaml</code> arşiv betiği, bu çalışma alanı kaldırılırken orada çalışır. Yalnızca <repo/> projesine güveniyorsanız çalıştırın.",
-          "archiveSharedFolderChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Bu projedeki tüm çalışma alanları <folder/> klasörünü paylaşır ve arşiv betiği bu çalışma alanı kaldırılırken orada çalışır.",
-          "issueCommandRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası, bu çalışma alanı bağlantılı bir sorunla başlatılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "vmRecipeRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası, VM sağlanmadan önce makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
+          "setupChangedBody": "<code>agent-loft.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı oluşturulurken çalıştırılmadan önce yeniden inceleyin.",
+          "archiveChangedBody": "<code>agent-loft.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı kaldırılırken çalıştırılmadan önce yeniden inceleyin.",
+          "issueCommandChangedBody": "<code>agent-loft.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı bağlantılı bir sorunla başlatılırken çalıştırılmadan önce yeniden inceleyin.",
+          "vmRecipeChangedBody": "<code>agent-loft.yaml</code> son onayınızdan bu yana değişti. VM sağlanmasından önce çalıştırılacağı için çalıştırılmadan önce yeniden inceleyin.",
+          "setupRunBody": "Bu repository'nin <code>agent-loft.yaml</code> dosyası, bu çalışma alanı oluşturulurken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
+          "archiveRunBody": "Bu repository'nin <code>agent-loft.yaml</code> dosyası, bu çalışma alanı kaldırılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
+          "archiveSharedFolderRunBody": "Bu projedeki tüm çalışma alanları <folder/> klasörünü paylaşır. Bu projenin <code>agent-loft.yaml</code> arşiv betiği, bu çalışma alanı kaldırılırken orada çalışır. Yalnızca <repo/> projesine güveniyorsanız çalıştırın.",
+          "archiveSharedFolderChangedBody": "<code>agent-loft.yaml</code> son onayınızdan bu yana değişti. Bu projedeki tüm çalışma alanları <folder/> klasörünü paylaşır ve arşiv betiği bu çalışma alanı kaldırılırken orada çalışır.",
+          "issueCommandRunBody": "Bu repository'nin <code>agent-loft.yaml</code> dosyası, bu çalışma alanı bağlantılı bir sorunla başlatılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
+          "vmRecipeRunBody": "Bu repository'nin <code>agent-loft.yaml</code> dosyası, VM sağlanmadan önce makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
           "newSetupScript": "Yeni kurulum betiği",
           "setupScript": "Kurulum betiği",
           "newArchiveScript": "Yeni arşiv betiği",
@@ -9010,12 +9010,12 @@
           "initializeRunTitle": "{{repo}} reposunun başlatma betiği çalıştırılsın mı?",
           "refreshRunTitle": "{{repo}} reposunun yenileme betiği çalıştırılsın mı?",
           "commandsRunTitle": "{{repo}} projesinin komutu çalıştırılsın mı?",
-          "initializeChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Yeni bir checkout'u başlatmadan önce yeniden inceleyin.",
-          "refreshChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Bu checkout'u yenilemeden önce yeniden inceleyin.",
-          "commandsChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Proje komutlarını çalıştırmadan önce yeniden inceleyin.",
-          "initializeRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası makinenizde yeni checkout'ları başlatır. Yalnızca <repo/> reposuna güveniyorsanız çalıştırın.",
-          "refreshRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası makinenizde güncellenmiş checkout'ları yeniler. Yalnızca <repo/> reposuna güveniyorsanız çalıştırın.",
-          "commandsRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası makinenizde çalıştırılacak komutları tanımlar. Yalnızca <repo/> reposuna güveniyorsanız çalıştırın.",
+          "initializeChangedBody": "<code>agent-loft.yaml</code> son onayınızdan bu yana değişti. Yeni bir checkout'u başlatmadan önce yeniden inceleyin.",
+          "refreshChangedBody": "<code>agent-loft.yaml</code> son onayınızdan bu yana değişti. Bu checkout'u yenilemeden önce yeniden inceleyin.",
+          "commandsChangedBody": "<code>agent-loft.yaml</code> son onayınızdan bu yana değişti. Proje komutlarını çalıştırmadan önce yeniden inceleyin.",
+          "initializeRunBody": "Bu repository'nin <code>agent-loft.yaml</code> dosyası makinenizde yeni checkout'ları başlatır. Yalnızca <repo/> reposuna güveniyorsanız çalıştırın.",
+          "refreshRunBody": "Bu repository'nin <code>agent-loft.yaml</code> dosyası makinenizde güncellenmiş checkout'ları yeniler. Yalnızca <repo/> reposuna güveniyorsanız çalıştırın.",
+          "commandsRunBody": "Bu repository'nin <code>agent-loft.yaml</code> dosyası makinenizde çalıştırılacak komutları tanımlar. Yalnızca <repo/> reposuna güveniyorsanız çalıştırın.",
           "newInitializeScript": "Yeni başlatma betiği",
           "initializeScript": "Başlatma betiği",
           "newRefreshScript": "Yeni yenileme betiği",
@@ -9107,7 +9107,7 @@
           "fdbc6cb064": "Algılanan kurulum betiği",
           "822ff300ad": "Kapat",
           "5bfd5c8779": "Kurulum betiklerini kapat",
-          "ignoresSharedSetup": "Bu repo, paylaşılan <yaml>orca.yaml</yaml> kurulum betiklerini yok sayıyor. Yerel bir komut ekleyin veya Ayarlar bölümünde kaynağı değiştirin.",
+          "ignoresSharedSetup": "Bu repo, paylaşılan <yaml>agent-loft.yaml</yaml> kurulum betiklerini yok sayıyor. Yerel bir komut ekleyin veya Ayarlar bölümünde kaynağı değiştirin.",
           "reviewSetupScript": "Kurulum betiğini incele",
           "7275f674cc": "Algılanan kurulum",
           "detectedFromSource": "<file>{{source}}</file> kaynağından algılandı",
@@ -9403,8 +9403,8 @@
           "automationRunMissing": "Çalıştırma geçmişi artık kullanılamıyor.",
           "automationAvailabilityUnavailable": "Otomasyon kullanılabilirliği kontrol edilemedi.",
           "cliHeader": "Orca CLI",
-          "cliCreatedFromAgent": "`orca worktree create` ile bir ajan tarafından oluşturuldu",
-          "cliCreatedFromShell": "`orca worktree create` ile oluşturuldu",
+          "cliCreatedFromAgent": "`agent-loft worktree create` ile bir ajan tarafından oluşturuldu",
+          "cliCreatedFromShell": "`agent-loft worktree create` ile oluşturuldu",
           "cliStartupAgent": "{{value0}} ile başlatıldı",
           "cliCreated": "Orca CLI tarafından oluşturuldu",
           "linkedJira": "Bağlı Jira {{value0}}"
@@ -9945,7 +9945,7 @@
           "nameInOrca": "Orca'daki adı",
           "serverNamePlaceholder": "Geliştirme sunucusu",
           "accessLink": "Erişim bağlantısı",
-          "pairingCodePlaceholder": "orca://pair?code=...",
+          "pairingCodePlaceholder": "agent-loft://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config zaten senkronize.",
           "sshImportFailed": "SSH yapılandırması içe aktarılamadı.",
           "sshAlreadyExists": "Bu SSH sunucusu zaten Orca'da.",
@@ -10763,10 +10763,10 @@
           "cbe55e4d48": "Explorer'da Göster",
           "71e5d9feae": "Dosya Yöneticisinde Göster",
           "installDescription": {
-            "darwin": "`orca` komutunu /usr/local/bin içine kaydedin.",
-            "linux": "`orca-ide` komutunu ~/.local/bin içine kaydedin.",
+            "darwin": "`agent-loft` komutunu /usr/local/bin içine kaydedin (eski `orca` da çalışmaya devam eder).",
+            "linux": "`agent-loft` komutunu ~/.local/bin içine kaydedin (eski `orca-ide` da çalışmaya devam eder).",
             "unsupported": "CLI kaydı bu platformda henüz kullanılamıyor.",
-            "win32": "`orca` komutunu kullanıcı PATH’inize kaydedin."
+            "win32": "`agent-loft` komutunu kullanıcı PATH’inize kaydedin (eski `orca` da çalışmaya devam eder)."
           }
         },
         "CliSkillRuntimeSetup": {
@@ -11278,7 +11278,7 @@
           "b2c384cfd6": "Arayüz bulunamadı"
         },
         "MobilePane": {
-          "dd3cd78d04": "Orca Mobile ile Tarayın",
+          "dd3cd78d04": "Mobil eşleştirme (devre dışı)",
           "ee56f1c7e4": "Mobil uygulamadan çıktığınızda",
           "3939fd062c": "Bir cihazı iptal etmek, o cihazın bağlantısını hemen keser.",
           "254a6d09e4": "Eşleştirildi",
@@ -11296,7 +11296,7 @@
           "6436e56546": "Mobil eşleştirme için QR Kod",
           "1b1b70279a": "Henüz eşleştirilmiş cihaz yok.",
           "1592afcc7a": "Henüz eşleştirilmiş cihaz yok. QR kodunu Orca mobil uygulamasıyla tarayın.",
-          "pairingQrError": "Bu eşleştirme kodu QR kod olarak oluşturulamadı. Bunun yerine kodu Orca Mobile'a kopyalayın.",
+          "pairingQrError": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
           "pairingCodeReady": "Eşleştirme kodu hazır",
           "copyPairingCode": "Eşleştirme kodunu kopyala",
           "diagnosticsCopied": "Tanılama bilgileri kopyalandı",
@@ -11310,7 +11310,7 @@
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
           "installIntro": "Orca Mobile'ı",
-          "installOutro": " üzerinden yükleyin, ardından aşağıdan eşleştirin.",
+          "installOutro": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
           "androidApkLabel": "Android APK",
           "e7a3ae8c4e": "Mobil",
           "174f4a3c6d": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
@@ -11352,7 +11352,7 @@
           "05f5c5ab50": "Ajan yanıt bekliyor"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "Yerel çalışma zamanı anahtarları, mevcut olduğunda Electron şifreli depolama kullanılarak ~/.orca içinde saklanır.",
+          "d246b2bdb3": "Yerel çalışma zamanı anahtarları, mevcut olduğunda Electron şifreli depolama kullanılarak Agent Loft veri dizininde saklanır.",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "API anahtarı yapılandırıldı",
           "07ed3e512e": "Ses, yalnızca bir OpenAI konuşma modeli seçildiğinde OpenAI'ye gönderilir.",
@@ -11432,12 +11432,12 @@
           "2801d4ce22": "Referans kimliğini kopyala",
           "d8be621237": "Önce inceleme dosyasını açın.",
           "61676df223": "Tanılama bilgileri gönderildi. Bu referans kimliğini destek ekibiyle paylaşın: {{value0}}.",
-          "fd7b3891af": "İnceleme dosyasını açtınız ({{value0}}). Bu dosyayı destek ekibine gönderin veya atın.",
-          "62340d4439": "İnceleme dosyanız hazır ({{value0}}). Neyin gönderileceğini görmek için açın, ardından destek ekibine gönderip göndermeyeceğinize karar verin.",
-          "19ec5e29b3": "Son uygulama etkinliğini ve hataları, göndermeden önce inceleyebileceğiniz sansürlenmiş bir dosyada toplar. Siz göndermeyi seçene kadar hiçbir şey yüklenmez."
+          "fd7b3891af": "Yerel tanılama dosyasını açtınız ({{value0}}). Kendiniz incelemek veya paylaşmak için saklayın ya da atın.",
+          "62340d4439": "Yerel tanılama dosyanız hazır ({{value0}}). Kendiniz incelemek veya paylaşmak için açın ya da atın.",
+          "19ec5e29b3": "Son uygulama etkinliğini ve hataları, kendiniz inceleyebileceğiniz veya paylaşabileceğiniz sansürlenmiş bir yerel tanılama dosyasında toplar. Hiçbir şey yüklenmez."
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Uygulama tanılama bilgilerini destek ekibine gönder",
+          "af2fc82cde": "Yerel uygulama tanılaması",
           "c18cbe45df": "Gönderilen tanılama bilgileri silindi",
           "7a4944595b": "Referans kimliği kopyalanamadı",
           "13eb2c65a1": "Referans kimliği kopyalandı",
@@ -11497,10 +11497,10 @@
         },
         "RepositoryHooksSection": {
           "af49e2a19e": "Dosya mevcut, ancak Orca geçerli `scripts` veya `issueCommand` tanımları bulamadı.",
-          "39da2ae12f": "orca.yaml",
-          "bbbd6e0bc4": "Komut kaynağı ve orca.yaml",
+          "39da2ae12f": "agent-loft.yaml",
+          "bbbd6e0bc4": "Komut kaynağı ve agent-loft.yaml",
           "c9bc1bfd8f": "Gelişmiş",
-          "610d90fdbd": "Komut kaynağı ve orca.yaml ayrıntıları.",
+          "610d90fdbd": "Komut kaynağı ve agent-loft.yaml ayrıntıları.",
           "4084720f47": "{{artifact_url}} bağlantısını tamamlayın",
           "2cc27dc12b": "Bağlantılı sorun komutunu kullanıcıya özel olarak değiştirmek için isteğe bağlı ayar.",
           "b91a0f297d": "Bir worktree arşivlenmeden önce çalışan yerel ve paylaşılan betikler.",
@@ -11508,7 +11508,7 @@
           "793dcee97d": "Ne zaman çalıştırılacağı",
           "63e1783173": "Bir kurulum betiği mevcut olduğunda varsayılan davranışı seçin.",
           "30d555acd2": "Yeni bir worktree oluşturulduktan sonra çalışan yerel ve paylaşılan betikler.",
-          "8567127a40": "Worktree'ler oluşturulduğunda veya arşivlendiğinde çalışan betikler. Yerel betikler bu makinede saklanır; `orca.yaml` betikleri ekibinizle paylaşılır.",
+          "8567127a40": "Worktree'ler oluşturulduğunda veya arşivlendiğinde çalışan betikler. Yerel betikler bu makinede saklanır; `agent-loft.yaml` betikleri ekibinizle paylaşılır.",
           "5d940bde5c": "Yerel betik ekle",
           "8c2893fae0": "Tek bir kabuk betiği olarak çalışır. Bu makinede saklanır.",
           "40a446ae16": "- yalnızca sizin için, bu makinede",
@@ -11520,7 +11520,7 @@
           "5426ecbdcb": "Yerel betikler çalıştırılmayacak",
           "95a0411b3e": "şablon",
           "175daba180": "Örnek",
-          "623e0c9f31": "`orca.yaml` ayrıştırılamadı",
+          "623e0c9f31": "`agent-loft.yaml` ayrıştırılamadı",
           "07ba35bc68": "`scripts:` altındaki girintiyi kontrol edin. Hook anahtarları iki boşluk, komut satırları ise dört boşluk kullanmalıdır.",
           "787ca433ef": "Yalnızca desteklenen anahtarları tanımlayın: `scripts`, `setup`, `archive` ve `issueCommand`.",
           "ecc73d9125": "Dosyanızı aşağıdaki çalışan şablonla karşılaştırın ve gerekirse aynı yapıyı kopyalayın.",
@@ -11531,15 +11531,15 @@
           "0fa21e19ec": "Genellikle branch adına dayanan çalışma alanı adı.",
           "54c73d88d0": "Oluşturulan worktree'nin yolu. Kurulum komutları bu dizinden çalıştırılır.",
           "30952c4aa4": "Ana repo checkout'unun yolu. .env gibi paylaşılan dosyaları bir worktree'ye kopyalamak için kullanışlıdır.",
-          "9b821fa19d": "# e.g. echo \"Cleaning up $ORCA_WORKSPACE_NAME\"",
+          "9b821fa19d": "# e.g. echo \"Cleaning up $AGENT_LOFT_WORKSPACE_NAME\"",
           "6f90ebe3fd": "Bir worktree arşivlenmeden veya kaldırılmadan önce çalışır.",
-          "a3fc966677": "# e.g. pnpm install cp \"$ORCA_ROOT_PATH/.env\" \"$ORCA_WORKTREE_PATH/.env\"",
+          "a3fc966677": "# e.g. pnpm install cp \"$AGENT_LOFT_ROOT_PATH/.env\" \"$AGENT_LOFT_WORKTREE_PATH/.env\"",
           "f0710e1c83": "Yeni bir worktree oluşturulduktan sonra çalışır; bağımlılıkları yükler, env dosyalarını kopyalar, migration'ları çalıştırır.",
-          "8561b0665f": "önce orca.yaml, ardından yerel komutlarınız.",
-          "0e8b2a520d": "orca.yaml yok sayılır; yalnızca yerel komutlarınız çalıştırılır.",
+          "8561b0665f": "önce agent-loft.yaml, ardından yerel komutlarınız.",
+          "0e8b2a520d": "agent-loft.yaml yok sayılır; yalnızca yerel komutlarınız çalıştırılır.",
           "83dc78202a": "Yalnızca yerel",
           "29397e8bbc": "Yalnızca repoda commit'lenmiş komutlar çalıştırılır; yerel komutlar yok sayılır.",
-          "d88b6ff88f": "Yalnızca orca.yaml",
+          "d88b6ff88f": "Yalnızca agent-loft.yaml",
           "99e3264a49": "Kurulum yalnızca çalıştırmayı seçtiğinizde başlatılır.",
           "15debc1fd9": "Varsayılan olarak atla",
           "022ba10cf2": "Kurulum otomatik olarak çalıştırılır.",
@@ -11551,17 +11551,17 @@
           "d2b3016c20": "paylaşılan",
           "4611b78617": "komut kaynağı",
           "c5a55a2d2e": "gelişmiş",
-          "0ce113fd7b": "Yerel betikler kaydedildi, ancak Betik Kaynağı yalnızca orca.yaml olarak ayarlandı.",
-          "7f78e5eea6": "Yerel betikler kaydedildi. Orca, hangi betik kaynağının kullanılacağını önerebilmek için hâlâ orca.yaml'ı kontrol ediyor.",
+          "0ce113fd7b": "Yerel betikler kaydedildi, ancak Betik Kaynağı yalnızca agent-loft.yaml olarak ayarlandı.",
+          "7f78e5eea6": "Yerel betikler kaydedildi. Orca, hangi betik kaynağının kullanılacağını önerebilmek için hâlâ agent-loft.yaml'ı kontrol ediyor.",
           "2b6356e744": "Kaydedildi",
           "81057d5f71": "Kaydediliyor...",
           "da37d6f10e": "Kopyala",
           "3149964b66": "Kopyalandı",
           "waitForSetupBeforeAgent": "Ajanı başlatmadan önce kurulumun tamamlanmasını bekle",
           "issueCommandDescription": "İsteğe bağlı geçersiz kılma. Bağlı sorunun veya PR'ın URL'si için <artifactUrl>{{artifact_url}}</artifactUrl> kullanın.",
-          "issueCommandSharedDefault": "<yaml>orca.yaml</yaml> dosyasındaki repo varsayılanını kullanmak için boş bırakın.",
-          "issueCommandOptionalDefault": "Varsa <yaml>orca.yaml</yaml> dosyasındaki repo varsayılanını kullanmak için boş bırakın.",
-          "commandSourceDescription": "Hem <yaml>orca.yaml</yaml> hem de yerel komutlar varsa hangilerinin çalışacağını seçin.",
+          "issueCommandSharedDefault": "<yaml>agent-loft.yaml</yaml> dosyasındaki repo varsayılanını kullanmak için boş bırakın.",
+          "issueCommandOptionalDefault": "Varsa <yaml>agent-loft.yaml</yaml> dosyasındaki repo varsayılanını kullanmak için boş bırakın.",
+          "commandSourceDescription": "Hem <yaml>agent-loft.yaml</yaml> hem de yerel komutlar varsa hangilerinin çalışacağını seçin.",
           "issueCommandWslStopped": "WSL dağıtımı {{distro}} durduruldu. Bu komutu görmek veya düzenlemek için içinde bir terminal açın.",
           "bfdb1266ce": "Arşiv Betiği",
           "1c17e751c4": "Kurulumun Ne Zaman Çalıştırılacağı",
@@ -11569,8 +11569,8 @@
           "88c6d1e54a": "Komut Kaynağı",
           "01bdba296f": "Worktree Hook'ları",
           "1ecf0b115a": "Kurulum Betiği",
-          "yamlDetected": "<yaml>orca.yaml</yaml> bulundu",
-          "yamlNotDetected": "<yaml>orca.yaml</yaml> bulunamadı",
+          "yamlDetected": "<yaml>agent-loft.yaml</yaml> bulundu",
+          "yamlNotDetected": "<yaml>agent-loft.yaml</yaml> bulunamadı",
           "yamlNotDetectedDescription": "Betikleri ekibinizle paylaşmak için bu dosyayı ekleyin.",
           "copyTemplate": "Şablonu kopyala",
           "saveIssueCommandFailed": "GitHub sorun komutu kaydedilemedi."
@@ -11946,7 +11946,7 @@
           "25b0004fbf": "Terminal etkin",
           "781cb74d22": "Terminal bölmelerinden çalışır.",
           "cb02e00202": "Terminal",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "keybindings.json",
           "shortcutUnavailable": "Kısayol artık kullanılamıyor.",
           "9a3a3ca03d": "Klavye Kısayolları",
           "errors": {
@@ -12096,7 +12096,7 @@
           "reconnectOnLaunch": "Açılışta yeniden bağlan",
           "reconnectOnLaunchHelp": "Kapalıyken Orca, siz bağlanana kadar bu sunucuya ve onun üzerinden erişilen Orca sunucularına açılışta bağlanmaz.",
           "allowRemoteCliControl": "Bu sunucunun kendi çalışma alanlarındaki Orca tarayıcı sekmelerini kontrol etmesine izin ver",
-          "allowRemoteCliControlHelp": "Yeni sunucular için varsayılan olarak açıktır. Bu sunucudaki ajanlar ve orca komutları, yalnızca bu sunucunun çalışma alanlarında ve yalnızca sunucu bağlıyken bu masaüstündeki Orca tarayıcı sekmelerini açabilir, okuyabilir ve kullanabilir. Kontrol ettiği sekmeler adını gösterir. Bu sunucuda eski bir Orca sürümü tarafından başlatılan terminallerin orca orkestrasyon komutlarını çalıştırması için de bu ayarın açık olması gerekir. Dosyalarınızı, panonuzu veya çerezlerinizi okuyamaz.",
+          "allowRemoteCliControlHelp": "Yeni sunucular için varsayılan olarak açıktır. Bu sunucudaki ajanlar ve agent-loft komutları, yalnızca bu sunucunun çalışma alanlarında ve yalnızca sunucu bağlıyken bu masaüstündeki Orca tarayıcı sekmelerini açabilir, okuyabilir ve kullanabilir. Kontrol ettiği sekmeler adını gösterir. Bu sunucuda eski bir Orca sürümü tarafından başlatılan terminallerin agent-loft orkestrasyon komutlarını çalıştırması için de bu ayarın açık olması gerekir. Dosyalarınızı, panonuzu veya çerezlerinizi okuyamaz.",
           "editTitle": "SSH sunucusunu düzenle",
           "addTitle": "SSH sunucusu ekle",
           "editDescription": "Bu makine için bağlantı bilgilerini güncelleyin. Değişiklikler bir sonraki bağlantıda uygulanır.",
@@ -12444,7 +12444,7 @@
           "d8216eb22e": "Bu, WSL kabuk komutunu kaldırır. Orca'nın kendisi Windows'ta kurulu kalır.",
           "e49688f67f": "`{{value0}}` WSL'e kaydedilsin mi?",
           "61ac55278e": "`{{value0}}` WSL'den kaldırılsın mı?",
-          "7aa456a460": "`orca-ide` komutunu WSL içinde ~/.local/bin altına kaydedin.",
+          "7aa456a460": "`agent-loft` komutunu WSL içinde ~/.local/bin altına kaydedin (eski `orca-ide` da çalışmaya devam eder).",
           "0307677bb9": "WSL CLI kaydı kontrol ediliyor..."
         },
         "accounts": {
@@ -12998,7 +12998,7 @@
               "2fb24d17db": "Ajanların girişlerinizi yeniden kullanabilmesi için Chrome, Edge veya diğer tarayıcılardan çerezleri içe aktarın.",
               "cee44fb442": "otomasyon",
               "a57c2172dc": "agent-browser",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "agent-loft-cli",
               "e5a784bc54": "kur",
               "9d97446873": "ajan",
               "a2d489263e": "beceri",
@@ -13525,8 +13525,8 @@
               "b8ddd13195": "ajan emülatörü",
               "1ad6fb6230": "varsayılan cihaz",
               "ac0a985873": "emülatör becerisi",
-              "9353854ff3": "orca emülatörü",
-              "d4b7833894": "orca cli",
+              "9353854ff3": "agent-loft emülatörü",
+              "d4b7833894": "agent-loft cli",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "xcode",
               "bec7231663": "ipad",
@@ -13599,7 +13599,7 @@
               "f213400800": "mobil",
               "671eb4173c": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
               "ffd52a96e4": "Mobil",
-              "682293cadf": "Sol kenar çubuğunun üstünde Orca Mobil düğmesini gösterin.",
+              "682293cadf": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
               "e4f4daea0e": "aktarım",
               "5d5af8e041": "iphone",
               "74618577c7": "mobil",
@@ -13608,7 +13608,7 @@
               "6cf5f54ce1": "düğme",
               "648eeada79": "gizle",
               "ac79fe4a04": "göster",
-              "b305668a18": "Orca Mobil Düğmesini Göster"
+              "b305668a18": "Mobil eşleştirme (devre dışı)"
             }
           }
         },
@@ -13697,14 +13697,14 @@
             "94e04427f6": "env",
             "664f1a8984": "sürekli entegrasyon",
             "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
+            "69637f4dc4": "agent_loft_telemetry_disabled",
             "058550f6bc": "do_not_track",
             "83a6cd79b3": "izleme reddi",
             "f7a2d9f137": "Telemetri iletimini devre dışı bırakan ortam değişkenleri.",
             "e058a3c98d": "Telemetri ortam değişkenleri",
             "1686c07fee": "destek",
             "c0494ff48a": "tanılama",
-            "8b08f32366": "Uygulama tanılama ve destek paylaşımı denetimleri.",
+            "8b08f32366": "Yerel uygulama tanılama denetimleri.",
             "6d258d2ed6": "Tanılama",
             "ead1deded2": "paylaş",
             "27a27b2f63": "vazgeç",
@@ -13747,12 +13747,12 @@
         "repository": {
           "search": {
             "bc7e504b8e": ".orca/issue-command",
-            "603c68b68c": "orca.yaml",
+            "603c68b68c": "agent-loft.yaml",
             "9dc60d7f6d": "github",
             "ec70364df2": "workflow",
             "66b584bd6c": "issue komutu",
             "2011a6a4f2": "github issue komutu",
-            "d42d1e49c0": "orca.yaml ve isteğe bağlı yerel geçersiz kılma ile yapılandırılan, dosya tabanlı bağlantılı issue komutu.",
+            "d42d1e49c0": "agent-loft.yaml ve isteğe bağlı yerel geçersiz kılma ile yapılandırılan, dosya tabanlı bağlantılı issue komutu.",
             "c5e8bdbcbb": "varsayılan olarak atla",
             "a69c5cbe90": "varsayılan olarak çalıştır",
             "80c490b012": "sor",
@@ -13765,10 +13765,10 @@
             "0432d2fb7c": "yerel",
             "ed269fad69": "komut kaynağı",
             "19f58d6d89": "gelişmiş",
-            "d141897c90": "Komut kaynağı ve orca.yaml ayrıntıları.",
+            "d141897c90": "Komut kaynağı ve agent-loft.yaml ayrıntıları.",
             "cc11699c3d": "Gelişmiş",
             "bf460fded8": "yaml",
-            "9cad92fe77": "orca.yaml hook'ları",
+            "9cad92fe77": "agent-loft.yaml hook'ları",
             "6b80f7d3c8": "yerel ayar betikleri",
             "a1a4c51d58": "arşiv komutu",
             "fbfd2386e8": "arşiv betiği",
@@ -13914,7 +13914,7 @@
             "ca6a0c2df7": "kısayol",
             "groupShortcut": "{{value0}} kısayolu",
             "4811a8264a": "önce terminal",
-            "afda131738": "önce orca",
+            "afda131738": "önce agent loft",
             "0ecfc47434": "conflict",
             "0f8cb15582": "ajan",
             "f1adebbe8c": "shell",
@@ -14451,11 +14451,11 @@
                   "0b5242f8a2": "{{value0}} · Pull request'ler ve commit durumları",
                   "40f678df73": "Azure DevOps kimlik bilgileri yapılandırılmış ancak kimlik doğrulanamadı. Belirteci, API temel URL'sini ve repository izinlerini kontrol edin, ardından ortam değişkenleri değiştiyse Orca'yı yeniden başlatın.",
                   "7bd345e3f6": "yalnızca Orca API temel URL'sini git remote'undan türetemediğinde.",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "AGENT_LOFT_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": ". Şunu ayarlayın",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "AGENT_LOFT_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": ", ya da şunu ayarlayın",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "AGENT_LOFT_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "Şunu ayarlayın",
                   "f3f47dc7de": "Azure DevOps durumu bu çalışma zamanında henüz kullanılamıyor.",
                   "0eb50d5593": "Azure DevOps REST API belirteçleri üzerinden pull request'ler ve build durumları.",
@@ -14572,9 +14572,9 @@
           "followsGlobalDefault": "Bu proje Ayarlar > Proje çalışma zamanı'ndaki varsayılanı izler."
         },
         "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 ayarlı; uygulama tanılaması kapalı.",
+          "5a7cbe069a": "DO_NOT_TRACK=1 ayarlı; yerel tanılama dosyaları oluşturma devre dışı.",
+          "63d03261d1": "AGENT_LOFT_TELEMETRY_DISABLED=1 ayarlı; yerel tanılama dosyaları oluşturma devre dışı.",
+          "d37e92a06b": "AGENT_LOFT_DIAGNOSTICS_DISABLED=1 ayarlı; uygulama tanılaması kapalı.",
           "5ebb31e1fb": "CI'de çalışıyor; tanılama kapalı.",
           "e27c8d45bf": "Tanılama bir ortam değişkeni tarafından devre dışı bırakıldı."
         },
@@ -14669,12 +14669,12 @@
           "notificationPlaygroundDescription": "Toast düzenini, kurtarma eylemlerini ve uzun metin sarmalamasını kontrol etmek için yalnızca geliştirmede kullanılan tetikleyiciler.",
           "devOnly": "Yalnızca geliştirme",
           "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "Birinci taraf bulut girişinin yalnızca geliştirme için önizlemesi. Üretimde gizlidir; geliştirmede ORCA_CLOUD_API_URL ve ORCA_CLOUD_CLIENT_ID ayarlandığında kenar çubuğu hesap değiştiricisinde de görünür.",
+          "orcaCloudDescription": "Birinci taraf bulut girişinin yalnızca geliştirme için önizlemesi. Üretimde gizlidir; geliştirmede AGENT_LOFT_CLOUD_API_URL ve AGENT_LOFT_CLOUD_CLIENT_ID ayarlandığında kenar çubuğu hesap değiştiricisinde de görünür.",
           "orcaCloudStatus": "Durum",
           "orcaCloudSignOut": "Çıkış yap",
           "orcaCloudConnect": "Profili bağla",
           "orcaCloudRefresh": "Durumu yenile",
-          "orcaCloudNotConfigured": "Bu geliştirme sürümünde Orca Cloud girişini önizlemek için ORCA_CLOUD_API_URL ve ORCA_CLOUD_CLIENT_ID ayarlayın.",
+          "orcaCloudNotConfigured": "Bu geliştirme sürümünde Orca Cloud girişini önizlemek için AGENT_LOFT_CLOUD_API_URL ve AGENT_LOFT_CLOUD_CLIENT_ID ayarlayın.",
           "deleteAnywayClicked": "Yine de Sil'e tıklandı"
         },
         "EphemeralVmRecipeRow": {
@@ -14734,13 +14734,13 @@
           "copy": "Kopyala",
           "copied": "Kopyalandı",
           "recipes": "Tarifler",
-          "recipesHelp": "orca.yaml ve etkin eklentilerden gelen tarifler burada görünür, üzerlerinde bir çalışma alanı başlatmaya hazırdır.",
+          "recipesHelp": "agent-loft.yaml ve etkin eklentilerden gelen tarifler burada görünür, üzerlerinde bir çalışma alanı başlatmaya hazırdır.",
           "checking": "Tarifler kontrol ediliyor...",
           "none": "Henüz tarif bulunamadı.",
           "cloudVmSkillTitle": "Cloud VM kurulum becerisi",
           "cloudVmRefresh": "Cloud VM tariflerini yenile",
           "setUpWithAgent": "Ajanla kur",
-          "setUpWithAgentHint": "Varsayılan ajanınızı {{repo}} içinde başlatır. Ajan orca.yaml dosyasını düzenler, tanılama kontrollerini başarılı olana kadar çalıştırır ve bir PR açar.",
+          "setUpWithAgentHint": "Varsayılan ajanınızı {{repo}} içinde başlatır. Ajan agent-loft.yaml dosyasını düzenler, tanılama kontrollerini başarılı olana kadar çalıştırır ve bir PR açar.",
           "setUpWithAgentNoRepo": "Önce bir proje ekleyin."
         },
         "ephemeralVmsExperimentalSetting": {
@@ -14782,7 +14782,7 @@
                 "tickets": "biletler",
                 "issues": "issue'lar",
                 "skill": "beceri",
-                "orcaLinear": "orca-linear"
+                "orcaLinear": "agent-loft-linear"
               }
             }
           }
@@ -14834,7 +14834,7 @@
         },
         "MobilePairingSetupSection": {
           "title": "Bir telefonu eşleştir",
-          "overview": "Bir QR kodu oluşturun, ardından Orca Mobile'da Masaüstünü Eşleştir bölümünden tarayın.",
+          "overview": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
           "step1Title": "Bağlantı",
           "step2Title": "Bu bilgisayarın adresi",
           "step2LocalDescription": "Telefonun bu adrese Tailscale veya Wi-Fi üzerinden erişebilmesi gerekir.",
@@ -14859,14 +14859,14 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "Linear'ın Orca'daki işleyişi: sorunlara göz atın, bağlantılı çalışma alanları başlatın ve ajanların /orca-linear ile sorunları güncellemesine izin verin.",
+          "description": "Linear'ın Orca'daki işleyişi: sorunlara göz atın, bağlantılı çalışma alanları başlatın ve ajanların /agent-loft-linear ile sorunları güncellemesine izin verin.",
           "howToUse": "Örnek istemler",
           "howToUseDescription": "Bir istemi kopyalamak için karta tıklayın. Beceri yüklendikten sonra bunları Linear'a bağlı bir worktree'de kullanın.",
           "manageConnectionHint": "Bağlı Linear çalışma alanlarını ve API anahtarlarını şurada gözden geçirin:",
           "manageConnectionLink": "Entegrasyonlar"
         },
         "MobileRelayBetaNotice": {
-          "notice": "Orca Relay beta aşamasındadır."
+          "notice": "Yerel Agent Loft içinde bulut rölesi devre dışıdır."
         },
         "EditorFontFamilySetting": {
           "description": "Dosya düzenleyicilerinde ve diff görünümlerinde kullanılan yazı tipi. Terminal yazı tipini kullanmak için boş bırakın.",
@@ -14918,9 +14918,9 @@
           "restarting": "Yeniden başlatılıyor…",
           "updated": "Güncellendi",
           "failed": "Güncelleme başarısız oldu",
-          "nodeServerHelp": "Sunucuya yeni Orca sürümünü kurun, ardından orca serve komutunu yeniden başlatın.",
+          "nodeServerHelp": "Sunucuya yeni Orca sürümünü kurun, ardından agent-loft serve komutunu yeniden başlatın.",
           "updaterNotStartedHelp": "Bu sunucudaki Orca güncelleyicisini başlatmadı. Orca'yı orada yeniden başlatıp tekrar kontrol edin ya da sunucuda güncelleyin.",
-          "headlessServeHelp": "Bu sunucu orca serve komutunu bir güncelleme denetleyicisi olmadan çalıştırıyor. Orca'yı sunucuda güncelleyin, ardından hizmetini yeniden başlatın.",
+          "headlessServeHelp": "Bu sunucu agent-loft serve komutunu bir güncelleme denetleyicisi olmadan çalıştırıyor. Orca'yı sunucuda güncelleyin, ardından hizmetini yeniden başlatın.",
           "systemPackageHelp": "Orca'yı sunucuda paket yöneticisiyle güncelleyin; örneğin .deb veya .rpm için apt ya da dnf ile.",
           "disabledByHostPolicyHelp": "Bu sunucunun yöneticisi Orca güncellemelerini kapattı.",
           "devBuildHelp": "Bu sunucu bir geliştirme derlemesi çalıştırıyor. Kaynak kodu kopyasından güncelleyin.",
@@ -15027,9 +15027,9 @@
           "gitTab": "Git URL'si",
           "localLabel": "Eklenti klasör yolu",
           "localPlaceholder": "/Users/you/plugins/my-plugin veya C:\\Users\\you\\plugins\\my-plugin",
-          "localHelp": "Bu bilgisayarda orca-plugin.json içeren bir klasörün tam yolu. Yol girildiği gibi kullanılır.",
+          "localHelp": "Bu bilgisayarda agent-loft-plugin.json içeren bir klasörün tam yolu. Yol girildiği gibi kullanılır.",
           "gitLabel": "#ref içeren repository URL'si",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/agent-loft-notes",
           "gitHelp": "Bir depo, sürüm veya etiket bağlantısı yapıştırın. #tag veya #commit olmadan Orca en son sürüm etiketini kullanır.",
           "cancel": "İptal",
           "installing": "Yükleniyor…",
@@ -15148,19 +15148,19 @@
           "commandLabel": "{{value0}} · {{value1}} komutu"
         },
         "pluginError": {
-          "installManifestMissing": "Okunabilir bir orca-plugin.json bulunamadı. Eklentinin kök klasörünü seçin.",
-          "installManifestInvalid": "orca-plugin.json geçersiz. Eklenti yazarından manifest'i düzeltmesini isteyin.",
+          "installManifestMissing": "Okunabilir bir agent-loft-plugin.json bulunamadı. Eklentinin kök klasörünü seçin.",
+          "installManifestInvalid": "agent-loft-plugin.json geçersiz. Eklenti yazarından manifest'i düzeltmesini isteyin.",
           "incompatible": "Bu eklenti farklı bir Orca sürümü gerektiriyor.",
           "installUnsafePath": "Eklenti güvenli olmayan bir dosya yolu veya sembolik bağlantı içeriyor ve yüklenmedi.",
           "installLimit": "Eklenti, Orca'nın yükleme boyutu veya dosya sayısı sınırlarını aşıyor.",
           "installGit": "Orca, sabitlenmiş Git revizyonunu getiremedi. URL'yi, #ref'i, erişimi ve sistem Git kurulumunu kontrol edin.",
-          "invalidManifestMissing": "Eklenti kökünde orca-plugin.json eksik. Ekleyip eklentileri yenileyin.",
-          "invalidManifest": "orca-plugin.json geçersiz. Düzeltip eklentileri yenileyin.",
+          "invalidManifestMissing": "Eklenti kökünde agent-loft-plugin.json eksik. Ekleyip eklentileri yenileyin.",
+          "invalidManifest": "agent-loft-plugin.json geçersiz. Düzeltip eklentileri yenileyin.",
           "installedManifestUnloadable": "Bu sürüm bu Orca'da yüklenemiyor. Güncelleyin veya yeniden yükleyin.",
           "invalidArtifact": "Bildirilen bir worker veya panel dosyası eksik ya da güvenli değil. Eklenti dosyalarını düzeltip yenileyin.",
           "consentChanged": "Eklenti, siz incelerken değişti. Bu iletişim kutusunu kapatıp güncellenmiş izinleri inceleyin.",
           "installGitMoved": "Orca denetledikten sonra depo değişti. Yeniden deneyin.",
-          "installReservedIdentity": "Bu eklenti, yalnızca Orca kataloğundan kurulabilen resmî eklentilere ayrılmış bir ad kullanıyor. Kendi kopyanız veya çatalınız için orca-plugin.json dosyasındaki \"id\" değerini \"orca-\" ile başlamayacak şekilde değiştirin ve \"publisher\" alanına kendi adınızı yazın."
+          "installReservedIdentity": "Bu eklenti, yalnızca Orca kataloğundan kurulabilen resmî eklentilere ayrılmış bir ad kullanıyor. Kendi kopyanız veya çatalınız için agent-loft-plugin.json dosyasındaki \"id\" değerini \"orca-\" ile başlamayacak şekilde değiştirin ve \"publisher\" alanına kendi adınızı yazın."
         },
         "plugins": {
           "search": {
@@ -15179,7 +15179,7 @@
           "manageKeys": "Anahtarları yönet",
           "addAccess": "Erişim ekle",
           "setupSkillTitle": "2. Ajan becerisini yükleyin",
-          "setupSkillBody": "Ajanlar sorunları önceliklendirmek, güncelleme paylaşmak ve pull veya merge request bağlamak için /orca-linear kullanır.",
+          "setupSkillBody": "Ajanlar sorunları önceliklendirmek, güncelleme paylaşmak ve pull veya merge request bağlamak için /agent-loft-linear kullanır.",
           "setupVisibleTitle": "3. Linear'ı Görevler'de gösterin",
           "setupVisibleBody": "Linear'ı Görevler kaynak seçicisinde ve kenar çubuğu kısayollarında tutar.",
           "setupTitle": "Kurulum kontrol listesi",
@@ -15190,8 +15190,8 @@
           "notesIntro": "Linear bağlandıktan ve beceri yüklendikten sonra hızlı hatırlatmalar.",
           "noteLinkedTitle": "Bir Linear sorunundan başlayın",
           "noteLinkedBody": "Bilet işlemleri, sorunun bağlam olarak kalması için Görevler'den oluşturulan bir worktree'de en iyi şekilde çalışır.",
-          "noteSlashTitle": "/orca-linear'ı belirtin",
-          "noteSlashBody": "Sohbette /orca-linear kullanın (veya sade bir dille isteyin); böylece ajan o tur için beceriyi yükler.",
+          "noteSlashTitle": "/agent-loft-linear'ı belirtin",
+          "noteSlashBody": "Sohbette /agent-loft-linear kullanın (veya sade bir dille isteyin); böylece ajan o tur için beceriyi yükler.",
           "noteKeysTitle": "Anahtarlar çalışma zamanını izler",
           "noteKeysBody": "API anahtarları ve çalışma alanları etkin çalışma zamanı için saklanır.",
           "noteVisibilityTitle": "Gizlemek bağlantıyı kesmek değildir",
@@ -15208,7 +15208,7 @@
           "connectedHint": "Çalışma alanları ve anahtarlar etkin çalışma zamanı için saklanır. İstediğiniz zaman daha fazla erişim ekleyebilirsiniz.",
           "recheck": "Bağlantıyı yeniden kontrol et",
           "skillTitle": "Linear ajan becerisini yükle",
-          "skillDescription": "Ajanlara biletleri okuma, güncelleme paylaşma, durum değiştirme ve pull veya merge request ekleme için /orca-linear sağlar.",
+          "skillDescription": "Ajanlara biletleri okuma, güncelleme paylaşma, durum değiştirme ve pull veya merge request ekleme için /agent-loft-linear sağlar.",
           "skillBlocked": "Önce Linear'ı bağlayın, ardından ajanlar için beceriyi yükleyin.",
           "skillPanelTitle": "Linear becerisi",
           "showDescription": "Linear'ı Görevler sayfası kaynak seçicisine ve kenar çubuğu kısayollarına dahil edin."
@@ -15239,7 +15239,7 @@
         "RuntimeHostAccessForm": {
           "namePlaceholder": "Linux iş istasyonu",
           "accessLink": "Erişim bağlantısı",
-          "accessLinkPlaceholder": "orca://pair?code=...",
+          "accessLinkPlaceholder": "agent-loft://pair?code=...",
           "accessLinkHelp": "Orca, bağlanmadan önce hedefi gösterir. Kimlik bilgileri gizli kalır.",
           "destination": "Bağlantı hedefi",
           "loopbackTitle": "Bu bağlantı bu cihaza geri işaret ediyor",
@@ -15931,7 +15931,7 @@
           "success": "{{name}} ile yeniden eşleştirildi",
           "failed": "Yeniden eşleştirilemedi",
           "descriptionShareComputer": "{{name}} artık bu bilgisayarı kabul etmiyor. {{name}} üzerinde Ayarlar → Uzak Orca Sunucuları → Bu bilgisayarı paylaş bölümünü açın, başka bir Orca için bağlantı oluşturun ve buraya yapıştırın.",
-          "accessLinkHelp": "Ekranı olmayan bir sunucuda bağlantı almak için orada `orca pair` komutunu çalıştırın."
+          "accessLinkHelp": "Ekranı olmayan bir sunucuda bağlantı almak için orada `agent-loft pair` komutunu çalıştırın."
         },
         "usageCredentialHost": {
           "outdated": "Bu anahtarı oraya kaydetmek için {{host}} üzerindeki Orca'yı güncelleyin.",
@@ -18739,15 +18739,15 @@
           "aa97420ba4": "Kurulum bağlantısını kopyala",
           "ac1eb64952": "Android",
           "711e6f4b47": "iOS",
-          "e75647ace0": "Bu indirme QR kodunu telefonunuzun kamerasıyla tarayın. Orca Mobile zaten yüklü mü? Eşleştirme QR kodu için 2. adıma geçin.",
+          "e75647ace0": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
           "0d9b33299e": "Uygulamayı indirin.",
           "92ddfdfa1f": "Adım 1/2",
           "ff48d9d520": "Başka bir cihaz eşleştir",
           "f9cbf4bb53": "Cihazı iptal et",
           "34f878d04f": "{{value0}} cihazını iptal et",
           "94829abdb1": "Eşleştirildi",
-          "266c18c105": "Kaldığınız yerden devam etmek için Orca Mobile'ı açın veya başka bir cihaz eşleştirin.",
-          "5410d55d79": "Orca Mobile",
+          "266c18c105": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
+          "5410d55d79": "Mobil eşleştirme (devre dışı)",
           "10d27b4cba": "Başlayın",
           "da1d5e5ed0": "Şunlarda kullanılabilir",
           "ec0607bf66": "Desteklenen mobil platformlar",
@@ -18757,7 +18757,7 @@
           "e59a252eca": "Kodu yeniden oluştur",
           "d0b52871ce": "Telefonlarınız eşleştirildi.",
           "051978a785": "Telefonunuz eşleştirildi.",
-          "pairingQrError": "Bu eşleştirme kodu QR koduna dönüştürülemedi. Bunun yerine kodu Orca Mobile'a kopyalayın.",
+          "pairingQrError": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
           "noRelayCode": "Kullanılabilir eşleştirme kodu yok",
           "noPairingCode": "Kullanılabilir eşleştirme kodu yok",
           "qrSignInRequired": "Relay eşleştirme kodu oluşturmak için oturum açın",
@@ -18772,7 +18772,7 @@
           "androidHelp": {
             "guide": "Kurulum kılavuzu"
           },
-          "openAppAndScan": "Orca Mobile'ı açın, <strong>Masaüstünü Eşleştir</strong> seçeneğine dokunun ve kodu tarayın."
+          "openAppAndScan": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır."
         },
         "MobilePage": {
           "e17393c6a3": "Telefon önizlemesi",
@@ -18788,7 +18788,7 @@
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Kapat · Esc",
-          "9883b58693": "Orca Mobile'ı kapat",
+          "9883b58693": "Mobil eşleştirme (devre dışı)",
           "fb5f28330e": "Kenar çubuğunda göster",
           "c669abcf8f": "Kenar çubuğundan gizle",
           "e1c7b4a92d": "Ayarlar > Mobil bölümünden yapılandırın.",
@@ -18797,7 +18797,7 @@
         "PhoneCarousel": {
           "96d651cb87": "Terminal oturumu",
           "93217b41c1": "Worktree listesi",
-          "89c7713645": "Orca Mobile ana ekranı"
+          "89c7713645": "Mobil eşleştirme (devre dışı)"
         },
         "mobile": {
           "platform": {
@@ -18856,7 +18856,7 @@
           "title": "Özel ağ adresi",
           "description": "Telefonunuzun ulaşabileceği bir adres duyurun, örneğin bir Tailscale ana bilgisayar adı, IP adresi veya ters proxy URL'si.",
           "label": "Adres",
-          "placeholder": "home.example.com:8443 or https://example.com/orca",
+          "placeholder": "home.example.com:8443 or https://example.com/agent-loft",
           "hint": "Bir IPv4/IPv6 adresi, ana bilgisayar adı veya tam HTTP(S)/WebSocket URL'si girin. Bağlantı noktaları isteğe bağlıdır.",
           "cancel": "İptal",
           "use": "Adresi kullan",
@@ -18871,24 +18871,24 @@
           "remove-custom": "{{address}} adresini kaldır"
         },
         "WindowsFirewallNotice": {
-          "repair-success": "Windows Güvenlik Duvarı artık Orca Mobile'a özel ağlarda izin veriyor",
+          "repair-success": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
           "repair-failed": "Windows Güvenlik Duvarı kuralları güncellenemedi",
           "public-title": "Windows bu ağı genel olarak işaretliyor",
           "missing-title": "Windows Güvenlik Duvarı üzerinden telefon bağlantılarına izin ver",
-          "public-description": "Orca Mobile bağlantılarına izin vermeden önce bu güvenilir Wi-Fi ağını Özel olarak değiştirin.",
+          "public-description": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
           "missing-description": "Windows eşleştirme sunucusunu engelleyebilir. Özel ağlarda bu Orca uygulaması ve TCP {{port}} bağlantı noktası için bir kural ekleyin.",
           "open-settings": "Ağ ayarlarını aç",
           "waiting": "Windows bekleniyor…",
           "allow": "Telefon bağlantılarına izin ver",
           "repair-unverified": "Windows Güvenlik Duvarı erişimi doğrulanamadı",
-          "blocked-title": "Windows Orca Mobile'ı engelliyor olabilir",
+          "blocked-title": "Mobil eşleştirme (devre dışı)",
           "blocked-description": "Var olan bir gelen Engelle kuralı, eşleştirme istisnasını geçersiz kılabilir. Onarım, bu Orca uygulaması için çakışan TCP kurallarını kaldırır ve ardından Özel ağlarda {{port}} bağlantı noktasına izin verir.",
           "repair": "Güvenlik duvarı erişimini onar",
-          "relay-note": "Eşleştirme Orca Relay üzerinden çalışmaya devam eder; bu izin yalnızca daha hızlı bir yerel bağlantı sağlar."
+          "relay-note": "Yerel Agent Loft içinde bulut rölesi devre dışıdır."
         },
         "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Orca Relay yeniden deneniyor…",
-          "unavailableTitle": "Orca Relay bu masaüstünde kullanılamıyor.",
+          "retryingTitle": "Bulut rölesi (devre dışı)",
+          "unavailableTitle": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
           "title": "Relay eşleştirme kodu oluşturulamadı.",
           "retryingBody": "Yeni bir eşleştirme kodu oluşturuluyor. Uzak bir bağlantı üzerinden bu biraz zaman alabilir.",
           "unavailableBody": "Tailscale veya aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
@@ -18897,12 +18897,12 @@
           "retrying": "Yeniden deneniyor…",
           "retry": "Relay'i yeniden dene",
           "copyDiagnostics": "Tanılama bilgilerini kopyala",
-          "reconnectTitle": "Orca hesap oturumunuzun süresi doldu.",
-          "reconnectBody": "Orca Relay'i kullanmak için tekrar oturum açın veya Tailscale ya da aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
-          "notEntitledTitle": "Orca Relay bu Orca hesabına dahil değil.",
-          "rateLimitedBody": "Orca Relay meşgul. Bir dakika bekleyip yeniden deneyin veya Tailscale ya da aynı Wi‑Fi üzerinden eşleştirmek için LAN kullanın.",
-          "signInTitle": "Orca Relay için Orca hesabı gerekir.",
-          "signInBody": "Orca Relay'i kullanmak için Ayarlar > Orca Hesabı bölümünden oturum açın veya Tailscale ya da aynı Wi‑Fi üzerinden eşleştirmek için LAN'ı kullanın."
+          "reconnectTitle": "Yerel Agent Loft içinde bulut hesabı özellikleri devre dışıdır.",
+          "reconnectBody": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
+          "notEntitledTitle": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
+          "rateLimitedBody": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
+          "signInTitle": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
+          "signInBody": "Yerel Agent Loft içinde bulut rölesi devre dışıdır."
         },
         "relayClockSkewMessage": {
           "message": "Bilgisayarınızın saati yaklaşık {{seconds}} saniye farklı. Otomatik saat ayarını açıp yeniden deneyin."
@@ -18919,7 +18919,7 @@
           "cliBadge": "CLI",
           "localBadge": "Bu bilgisayar",
           "relayBadge": "Relay",
-          "cliBody": "Bu bilgisayarda komut satırından oluşturuldu. <code>orca pair</code> komutunu siz çalıştırmadıysanız erişimi iptal edin.",
+          "cliBody": "Bu bilgisayarda komut satırından oluşturuldu. <code>agent-loft pair</code> komutunu siz çalıştırmadıysanız erişimi iptal edin.",
           "pairedLoopbackBody": "{{deviceName}} bu bilgisayardan bağlandı. Bu bağlantıyı beklemiyorsanız erişimi iptal edin.",
           "pairedPublicBody": "{{deviceName}} harici bir ağdan bağlandı. Bu bağlantıyı beklemiyorsanız erişimi iptal edin.",
           "pairedRelayBody": "{{deviceName}}, Orca Relay üzerinden bağlandı.",
@@ -19410,7 +19410,7 @@
             "4795ac2d4a": "Şunu sormayı deneyin:",
             "53905bd076": "Geliştirme önizlemesi: beceri kurulum terminali açılıyor.",
             "1da82af45b": "Orca CLI dikkat gerektiriyor",
-            "ce13a742d0": "`orca` PATH'e kaydedildi.",
+            "ce13a742d0": "`agent-loft` PATH'e kaydedildi (eski `orca` da çalışmaya devam eder).",
             "d1a86c7eb5": "CLI kurulumunu tamamlamak için Ayarlar'ı açın.",
             "cliInstallFailed": "Orca CLI kurulamadı.",
             "splitPrPrompt": "“Bu PR'ı iki <term>worktree</term>'ye böl ve her biri için bir PR oluştur.”"
@@ -19529,7 +19529,7 @@
           },
           "MobileEmulatorAgentSetupGuideSteps": {
             "21f5687c07": "Orca CLI becerisi",
-            "64fb057667": "Ajanlara bu worktree için orca emulator komutlarını öğretir."
+            "64fb057667": "Ajanlara bu worktree için agent-loft emulator komutlarını öğretir."
           },
           "MobileEmulatorTabIntroCallout": {
             "1924982130": "Kapat",
@@ -21212,7 +21212,7 @@
           "deleteExternalAutomationDescription": "<host/> üzerindeki <provider/> içinden <name/> otomasyonunu sil.",
           "runUsageSummaryTokens_other": "Tahmini {{cost}} · {{tokens}} token",
           "runUsageSummaryTokens_one": "Tahmini {{cost}} · {{tokens}} token",
-          "setupSkippedChanged": "Kurulum çalıştırılmadı: Bu çalıştırmanın branch'indeki orca.yaml kurulum komutları, otomasyon kaydedilirken onaylanan komutlardan farklı. Güncel komutları incelemek için otomasyonu yeniden kaydedin."
+          "setupSkippedChanged": "Kurulum çalıştırılmadı: Bu çalıştırmanın branch'indeki agent-loft.yaml kurulum komutları, otomasyon kaydedilirken onaylanan komutlardan farklı. Güncel komutları incelemek için otomasyonu yeniden kaydedin."
         },
         "AutomationsPageSkeleton": {
           "55527b7bcf": "Otomasyonlar yükleniyor"
@@ -25882,7 +25882,7 @@
         "credentials": {
           "dialog": {
             "createToken": "Oluştur",
-            "environmentManagedLine": "ORCA_BITBUCKET_* ortam değişkenleriyle ayarlandı. Burada kaydetmek için bunları kaldırın.",
+            "environmentManagedLine": "AGENT_LOFT_BITBUCKET_* ortam değişkenleriyle ayarlandı. Burada kaydetmek için bunları kaldırın.",
             "accessTokenNeeds": "Pull request'lere okuma erişimi gerekir.",
             "atlassianEmail": "Atlassian e-postası",
             "requiredScopes": "Gerekli kapsamlar",
@@ -25903,20 +25903,20 @@
       },
       "RepositoryHooksSection": {
         "approveOrcaYaml": "Onayla",
-        "approveOrcaYamlAria": "orca.yaml betiklerini onayla",
+        "approveOrcaYamlAria": "agent-loft.yaml betiklerini onayla",
         "keywordApproval": "onay",
         "keywordApprove": "onayla",
         "keywordRevoke": "geri al",
         "keywordTrust": "güven",
         "orcaYamlApprovalDescription": "Paylaşılan repository betiklerinin onay istemeden çalışabilmesi için onaylayın.",
-        "orcaYamlApprovalTitle": "orca.yaml betikleri",
+        "orcaYamlApprovalTitle": "agent-loft.yaml betikleri",
         "orcaYamlApproved": "Onaylandı",
         "orcaYamlNeedsApproval": "Onay gerekli",
         "revokeOrcaYamlApproval": "Onayı geri al",
-        "revokeOrcaYamlApprovalAria": "orca.yaml betikleri için onayı geri al",
+        "revokeOrcaYamlApprovalAria": "agent-loft.yaml betikleri için onayı geri al",
         "folderRunPolicyDescription": "Yeni bir çalışma alanı oluşturulduğunda uygulanacak varsayılan davranış.",
         "folderTitle": "Çalışma alanı kancaları",
-        "folderDescription": "Çalışma alanı oluşturulurken veya kaldırılırken bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `orca.yaml` içindeki betikler ekibinizle paylaşılır.",
+        "folderDescription": "Çalışma alanı oluşturulurken veya kaldırılırken bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `agent-loft.yaml` içindeki betikler ekibinizle paylaşılır.",
         "folderSetupDescription": "Yeni bir çalışma alanı oluşturulduktan sonra çalışan yerel ve paylaşılan betikler.",
         "folderArchiveDescription": "Çalışma alanı kaldırılmadan önce çalışan yerel ve paylaşılan betikler.",
         "folderSetupFieldDescription": "Yeni çalışma alanı oluşturulduktan sonra çalışır. Alt worktree'ler oluşturmak, bağımlılıkları kurmak veya ortam dosyalarını kopyalamak için kullanabilirsiniz.",
@@ -26216,7 +26216,7 @@
         "server": {
           "sectionDescription": "{{host}} üzerindeki botların Slack, GitHub, Linear ve webhook bağlantılarında kullanılan Orca hesabı.",
           "unread": "{{host}} üzerindeki Orca hesabı okunamadı. {{host}} üzerindeki Orca’yı güncelleyin veya bağlantıyı yeniden kurun.",
-          "signInThere": "Oturum açmak için {{host}} üzerinde `orca auth login` komutunu çalıştırın.",
+          "signInThere": "Yerel Agent Loft içinde {{host}} üzerindeki bulut hesabı özellikleri devre dışıdır.",
           "wslConnecting": "{{host}} ana makinesine bağlanıyor…",
           "wslNotConnected": "Orca hesabını görmek veya oturum açmak için Ayarlar → Uzak Orca sunucuları bölümünden {{host}} ana makinesini bağlayın."
         }
@@ -26351,8 +26351,8 @@
         "askRunSetup": "Kurulum şimdi çalıştırılsın mı?",
         "askRunDefaultTabs": "Varsayılan sekme komutları şimdi çalıştırılsın mı?",
         "askRunSetupAndDefaultTabs": "Kurulum ve varsayılan sekme komutları şimdi çalıştırılsın mı?",
-        "yamlSource": "orca.yaml",
-        "bothSources": "orca.yaml + yerel",
+        "yamlSource": "agent-loft.yaml",
+        "bothSources": "agent-loft.yaml + yerel",
         "localSource": "yerel ayarlar"
       },
       "setupCheckFailed": "Kurulum yapılandırması denetlenemedi. Yeniden deneyin."
@@ -26703,7 +26703,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "Bu sunucuyla bir telefon eşleştirmek için bir terminal açın ve `orca pair --mobile` komutunu çalıştırın."
+        "pairFromTerminal": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır."
       }
     }
   },
@@ -26797,7 +26797,7 @@
       "continueButton": "CLI olmadan devam et",
       "title": "Orca CLI kullanılamıyor",
       "message": "Orca, yerel komut taşımasını başlatamadı.",
-      "detail": "Orca çalışmaya devam edecek, ancak orca status, orca terminal ve orchestration gibi komutlar bu oturum için kullanılamıyor.\n\n{{guidance}}\n\nNeden: {{cause}}",
+      "detail": "Orca çalışmaya devam edecek, ancak agent-loft status, agent-loft terminal ve orchestration gibi komutlar bu oturum için kullanılamıyor.\n\n{{guidance}}\n\nNeden: {{cause}}",
       "guidance": {
         "permissionDenied": "Orca, çalışma zamanı dosyasına yazamadı. Orca'nın veri klasöründeki izinleri kontrol edin, ardından yeniden başlatın.",
         "storageUnavailable": "Diskiniz dolu veya salt okunur olabilir. Yer açın, ardından Orca'yı yeniden başlatın.",
@@ -27101,11 +27101,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda {{command}} komutunu çalıştırın.",
       "authRequiredVariable": "{{providerName}} için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda {{variable}} değişkenini ayarlayın.",
-      "authRequiredGitea": "Gitea için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda Ayarlar > Entegrasyonlar bölümünden ORCA_GITEA_TOKEN değerini ve Gitea sunucu URL'nizi (veya ORCA_GITEA_API_BASE_URL) ayarlayın.",
-      "authRequiredBitbucket": "Bitbucket için kimlik doğrulaması yapılmamış. Sonraki adım: Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın veya bu ortamda ORCA_BITBUCKET_* değişkenlerini ayarlayın.",
+      "authRequiredGitea": "Gitea için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda Ayarlar > Entegrasyonlar bölümünden AGENT_LOFT_GITEA_TOKEN değerini ve Gitea sunucu URL'nizi (veya AGENT_LOFT_GITEA_API_BASE_URL) ayarlayın.",
+      "authRequiredBitbucket": "Bitbucket için kimlik doğrulaması yapılmamış. Sonraki adım: Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın veya bu ortamda AGENT_LOFT_BITBUCKET_* değişkenlerini ayarlayın.",
       "signInHintCommand": "Bu ortamda {{command}} komutunu çalıştırın",
       "signInHintVariable": "Bu ortamda {{variable}} değişkenini ayarlayın",
-      "signInHintGitea": "Ayarlar > Entegrasyonlar bölümünden ORCA_GITEA_TOKEN değerini ve Gitea sunucu URL'nizi ayarlayın",
+      "signInHintGitea": "Ayarlar > Entegrasyonlar bölümünden AGENT_LOFT_GITEA_TOKEN değerini ve Gitea sunucu URL'nizi ayarlayın",
       "signInHintBitbucket": "Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın",
       "dirty": "{{reviewLabel}} oluşturmadan önce yerel değişiklikleri commit'leyin veya atın.",
       "detachedHead": "{{reviewLabel}} oluşturmadan önce bir branch'e geçin.",
@@ -28294,17 +28294,17 @@
     },
     "setupTerminalTitle": "Kurulum",
     "setupTrust": {
-      "createdBranchSkipped": "Kurulum çalışmadı: bu çalışma alanının dalındaki orca.yaml kurulum komutları onayladıklarınızdan farklı.",
+      "createdBranchSkipped": "Kurulum çalışmadı: bu çalışma alanının dalındaki agent-loft.yaml kurulum komutları onayladıklarınızdan farklı.",
       "runFailed": "Kurulum başlatılamadı.",
-      "changedAgain": "Kurulum çalıştırılmadı: Bu çalışma alanının orca.yaml dosyası, siz inceledikten sonra yeniden değişti.",
+      "changedAgain": "Kurulum çalıştırılmadı: Bu çalışma alanının agent-loft.yaml dosyası, siz inceledikten sonra yeniden değişti.",
       "hostUnsupported": "Onaylandı. Mevcut çalışma alanında kurulumu çalıştırmak için alanın bulunduğu bilgisayarda Orca’yı güncelleyin.",
       "reviewAction": "Kurulumu incele",
       "branchDiffersTitle": "Bu çalışma alanının branch'inde farklı kurulum komutları var",
-      "branchDiffersBody": "Çalışma alanı oluşturuldu ancak kurulum çalıştırılmadı: Bu branch'teki <code>orca.yaml</code> onayladığınız dosyadan farklı. Bu komutları yalnızca <repo/> repository'sine güveniyorsanız bu çalışma alanında çalıştırın.",
+      "branchDiffersBody": "Çalışma alanı oluşturuldu ancak kurulum çalıştırılmadı: Bu branch'teki <code>agent-loft.yaml</code> onayladığınız dosyadan farklı. Bu komutları yalnızca <repo/> repository'sine güveniyorsanız bu çalışma alanında çalıştırın.",
       "branchSetupScript": "Branch'in kurulum betiği",
       "runOnce": "Bir kez çalıştır",
       "alwaysTrust": "Her zaman güven",
-      "alwaysTrustScope": "“Her zaman güven” seçilirse <repo/> içindeki <code>orca.yaml</code> dosyasında gelecekte yapılan değişiklikler onay sorulmadan çalıştırılır."
+      "alwaysTrustScope": "“Her zaman güven” seçilirse <repo/> içindeki <code>agent-loft.yaml</code> dosyasında gelecekte yapılan değişiklikler onay sorulmadan çalıştırılır."
     },
     "delete": {
       "loss": {
@@ -28375,8 +28375,8 @@
     "archiveTrust": {
       "deletedApproveTitle": "{{repo}} arşiv betiği onaylansın mı?",
       "deletedApproveBody": "Çalışma alanı, betik çalıştırılmadan silindi. İleride çalışma alanları kaldırılırken çalıştırılması için onaylayın. Yalnızca <repo/> reposuna güveniyorsanız onaylayın.",
-      "inspectionFailed": "orca.yaml onay için yüklenemedi.",
-      "inspectionFailedDescription": "Repository ana makinesine erişilebildiğini ve orca.yaml dosyasının geçerli olduğunu kontrol edip yeniden deneyin."
+      "inspectionFailed": "agent-loft.yaml onay için yüklenemedi.",
+      "inspectionFailedDescription": "Repository ana makinesine erişilebildiğini ve agent-loft.yaml dosyasının geçerli olduğunu kontrol edip yeniden deneyin."
     },
     "archiveWarning": {
       "orManualHowToRun": "Veya arşiv betiğini repository'den elle çalıştırın.",
@@ -28389,9 +28389,9 @@
       "checkoutMissingHowToRun": "Temizleme hâlâ gerekiyorsa arşiv betiğini repository'den elle çalıştırın.",
       "hostUnsupported": "Arşiv betiği çalıştırılmadı: çalışma alanı ana makinesinin arşiv betiklerini çalıştırabilmesi için güncellenmesi gerekiyor.",
       "hostUnsupportedHowToRun": "Çalışma alanı ana makinesindeki Orca'yı güncelleyin veya arşiv betiğini repository'den elle çalıştırın.",
-      "unapproved": "Arşiv betiği çalıştırılmadı: orca.yaml henüz onaylanmadı.",
+      "unapproved": "Arşiv betiği çalıştırılmadı: agent-loft.yaml henüz onaylanmadı.",
       "reviewHowToRun": "Proje Ayarları › Kancalar bölümünde inceleyin veya arşiv betiğini repository'den elle çalıştırın.",
-      "trustCheckFailed": "Arşiv betiği çalıştırılmadı: Orca, silme işleminden önce orca.yaml güvenini doğrulayamadı.",
+      "trustCheckFailed": "Arşiv betiği çalıştırılmadı: Orca, silme işleminden önce agent-loft.yaml güvenini doğrulayamadı.",
       "undecided": "Arşiv betiği çalıştırılmadı: silme işleminden önce kanca onayı tamamlanmadı.",
       "notAttempted": "Arşiv betiği çalıştırılmadı: silme sırasında denenmedi.",
       "openSettings": "Proje ayarları"
@@ -28724,9 +28724,9 @@
       "teamUpdatePolicy": "Orca güncellemelerini ekibiniz yönetiyor.",
       "restartToInstallFailedMac": "Güncellemeyi yüklemek için yeniden başlatılamadı. Orca'dan çıkıp yeniden açın, ardından tekrar deneyin.",
       "installerStartFailed": "Güncelleme yükleyicisi başlatılamadı. Orca açık kalmaya devam ediyor.",
-      "runningInstancesCheckFailed": "Çalışan diğer Orca örnekleri denetlenemedi. Orca açık kalmaya devam ediyor. Tekrar deneyin. Denetim başarısız olmaya devam ederse diğer Orca örneklerini ve arka plandaki orca serve sunucularını kapatın, ardından güncellemenin çıkışta yüklenmesi için Orca'dan çıkın. Sonrasında Orca'yı yeniden açın.",
+      "runningInstancesCheckFailed": "Çalışan diğer Orca örnekleri denetlenemedi. Orca açık kalmaya devam ediyor. Tekrar deneyin. Denetim başarısız olmaya devam ederse diğer Orca örneklerini ve arka plandaki agent-loft serve sunucularını kapatın, ardından güncellemenin çıkışta yüklenmesi için Orca'dan çıkın. Sonrasında Orca'yı yeniden açın.",
       "serveRestartPrepareFailed": "Denetimli sunucu yeniden başlatması hazırlanamadı. Orca çalışmaya devam ediyor.",
-      "serveNotSupervised": "Bu orca serve işlemi güncelleme destekli bir denetleyici tarafından başlatılmadı. Çalışır durumda bırakın ve Orca'yı hizmet yöneticisi üzerinden güncelleyin.",
+      "serveNotSupervised": "Bu agent-loft serve işlemi güncelleme destekli bir denetleyici tarafından başlatılmadı. Çalışır durumda bırakın ve Orca'yı hizmet yöneticisi üzerinden güncelleyin.",
       "serveUpdateIncomplete": "Sunucu güncellemesi tamamlanmadı: {{reason}}"
     },
     "automatic": {
@@ -29457,16 +29457,16 @@
       "asleep": "Uykuda"
     },
     "remoteServerPairingErrors": {
-      "invalidPairingCode": "Geçersiz eşleştirme kodu. orca://pair?... biçiminde bir URL veya salt eşleştirme verisi bekleniyor.",
+      "invalidPairingCode": "Geçersiz eşleştirme kodu. agent-loft://pair?... biçiminde bir URL veya salt eşleştirme verisi bekleniyor.",
       "selfPairingCode": "Bu eşleştirme kodu bu Orca örneğinin kendisi içindir. Kodu diğer bilgisayarda oluşturun.",
-      "managedDeployment": "Orca bu sunucuyu sizin için bir SSH sunucusunda çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. Hizmetten çıkarmak için `orca environment stop --environment <name> --yes` komutunu çalıştırın ya da Ayarlar > SSH sunucularınızda Orca bölümünü kullanın; SSH sunucusu artık yoksa `orca environment forget --environment <name> --yes` komutunu çalıştırın.",
-      "wslHostDeployment": "Orca bu sunucuyu sizin için bir WSL dağıtımında çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. WSL ana makinesini Orca'da kaldırın ya da dağıtımıyla iletişim kurmadan kaldırmak için `orca environment forget --environment <name> --yes` komutunu çalıştırın.",
+      "managedDeployment": "Orca bu sunucuyu sizin için bir SSH sunucusunda çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. Hizmetten çıkarmak için `agent-loft environment stop --environment <name> --yes` komutunu çalıştırın ya da Ayarlar > SSH sunucularınızda Orca bölümünü kullanın; SSH sunucusu artık yoksa `agent-loft environment forget --environment <name> --yes` komutunu çalıştırın.",
+      "wslHostDeployment": "Orca bu sunucuyu sizin için bir WSL dağıtımında çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. WSL ana makinesini Orca'da kaldırın ya da dağıtımıyla iletişim kurmadan kaldırmak için `agent-loft environment forget --environment <name> --yes` komutunu çalıştırın.",
       "sshAccessChangePending": "Bu sunucunun SSH erişimi değişikliği tamamlanamadı. Eşleştirmesini değiştirmeden veya sunucuyu kaldırmadan önce Ayarlar > Uzak Orca Sunucuları > Eşleştirilmiş sunucular için SSH erişimi bölümünden yeniden deneyin veya iptal edin.",
       "sshAccessLinked": "Eşleştirmesini değiştirmeden veya sunucuyu kaldırmadan önce Ayarlar > Uzak Orca Sunucuları > Eşleştirilmiş sunucular için SSH erişimi bölümünden bu sunucunun SSH erişimi bağlantısını kaldırın.",
       "alreadyPairedCloudWorkspace": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Devam ettirildiğinde sunucuyu yeniden eşleştiren bir bulut çalışma alanına ait.",
       "alreadyPairedCloudIdentity": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Bulut çalışma alanının sunucusu bu sunucunun kimliğini yeniden kullandığı için kaydedilmedi.",
       "alreadyPairedWslHost": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Orca bu sunucuyu bir WSL ana makinesi olarak yönetir; bu nedenle eşleştirmesi burada değiştirilemez.",
-      "alreadyPairedManagedDeployment": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Orca bu sunucuyu sizin için bir SSH sunucusunda çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. Hizmetten çıkarmak için `orca environment stop --environment <name> --yes` komutunu çalıştırın ya da Ayarlar > SSH sunucularınızda Orca bölümünü kullanın; SSH sunucusu artık yoksa `orca environment forget --environment <name> --yes` komutunu çalıştırın.",
+      "alreadyPairedManagedDeployment": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Orca bu sunucuyu sizin için bir SSH sunucusunda çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. Hizmetten çıkarmak için `agent-loft environment stop --environment <name> --yes` komutunu çalıştırın ya da Ayarlar > SSH sunucularınızda Orca bölümünü kullanın; SSH sunucusu artık yoksa `agent-loft environment forget --environment <name> --yes` komutunu çalıştırın.",
       "alreadyPairedSshAccessChangePending": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Bu sunucunun SSH erişimi değişikliği tamamlanamadı. Eşleştirmesini değiştirmeden veya sunucuyu kaldırmadan önce Ayarlar > Uzak Orca Sunucuları > Eşleştirilmiş sunucular için SSH erişimi bölümünden yeniden deneyin veya iptal edin.",
       "alreadyPairedSshAccessLinked": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Eşleştirmesini değiştirmeden veya sunucuyu kaldırmadan önce Ayarlar > Uzak Orca Sunucuları > Eşleştirilmiş sunucular için SSH erişimi bölümünden bu sunucunun SSH erişimi bağlantısını kaldırın.",
       "alreadyPairedAddAgain": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Bağlantısını güncellemek için Ayarlar > Uzak Orca Sunucuları bölümünden yeniden ekleyin.",
@@ -29963,13 +29963,13 @@
     },
     "setupTrust": {
       "reviewTitle": "Bu otomasyonun yeni kurulum komutları onaylansın mı?",
-      "reviewBody": "Dalının <code>orca.yaml</code> kurulum komutları değiştiği için bir çalıştırma kurulumu atladı. Onaylarsanız sonraki çalıştırmalar bu komutları kullanır. Yalnızca <repo/> deposuna güveniyorsanız onaylayın.",
+      "reviewBody": "Dalının <code>agent-loft.yaml</code> kurulum komutları değiştiği için bir çalıştırma kurulumu atladı. Onaylarsanız sonraki çalıştırmalar bu komutları kullanır. Yalnızca <repo/> deposuna güveniyorsanız onaylayın.",
       "approved": "Kurulum onaylandı. Bu otomasyonun sonraki çalıştırmaları onu çalıştıracak.",
-      "skippedSinceApproved": "Dalının orca.yaml kurulum komutları değiştiği için bu çalıştırmada kurulum çalışmadı. Komutlar o zamandan beri onaylandı; sonraki çalıştırmalar onları çalıştıracak.",
-      "skippedReview": "Kurulum çalışmadı: bu çalıştırmanın dalındaki orca.yaml kurulum komutları bu otomasyon için onaylananlardan farklı. Sonraki çalıştırmalarda kurulumun çalışması için onları inceleyin.",
+      "skippedSinceApproved": "Dalının agent-loft.yaml kurulum komutları değiştiği için bu çalıştırmada kurulum çalışmadı. Komutlar o zamandan beri onaylandı; sonraki çalıştırmalar onları çalıştıracak.",
+      "skippedReview": "Kurulum çalışmadı: bu çalıştırmanın dalındaki agent-loft.yaml kurulum komutları bu otomasyon için onaylananlardan farklı. Sonraki çalıştırmalarda kurulumun çalışması için onları inceleyin.",
       "reviewAction": "Kurulumu incele",
       "listSkipped": "Kurulum atlandı",
-      "listSkippedTitle": "Dalının orca.yaml kurulum komutları değiştiği için son çalıştırma kurulumu atladı. Eylemler menüsünden inceleyin."
+      "listSkippedTitle": "Dalının agent-loft.yaml kurulum komutları değiştiği için son çalıştırma kurulumu atladı. Eylemler menüsünden inceleyin."
     },
     "botTarget": {
       "hostNeedsUpdate": "Botlarının otomasyon kullanabilmesi için {host} üzerindeki Orca sunucusunu güncelleyin.",
@@ -30348,7 +30348,7 @@
       "suspendExitedWithoutCode": "Askıya alma işlemi sona erdi. Çıkış kodu bilinmiyor.",
       "resumeExited": "Sürdürme işlemi {{exitCode}} çıkış koduyla sona erdi.",
       "resumeExitedWithoutCode": "Sürdürme işlemi sona erdi. Çıkış kodu bilinmiyor.",
-      "recipeTimedOut": "Kurulum tarifinin {{mode}} adımı {{timeout}} içinde tamamlanmadığı için Orca adımı durdurdu. Tarifin çıktısını kontrol edin. Daha fazla süre gerekiyorsa orca.yaml dosyasında timeoutSeconds değerini artırın.",
+      "recipeTimedOut": "Kurulum tarifinin {{mode}} adımı {{timeout}} içinde tamamlanmadığı için Orca adımı durdurdu. Tarifin çıktısını kontrol edin. Daha fazla süre gerekiyorsa agent-loft.yaml dosyasında timeoutSeconds değerini artırın.",
       "provisionInterrupted": "Sanal makine oluşturulurken Orca durdu. Sağlayıcıda ayrılmış olabilecek kaynakları serbest bırakmak için sanal makineyi silin."
     }
   },

@@ -30,7 +30,7 @@ function describePlanParts(plan: OrcaUninstallPlan, t: Translate, intlLocale: st
     )
   }
   if (plan.backgroundService) {
-    parts.push(t('settings.uninstall.summary.service', 'the <cmd>orca serve</cmd> server'))
+    parts.push(t('settings.uninstall.summary.service', 'the <cmd>agent-loft serve</cmd> server'))
   }
   if (plan.terminalDaemon) {
     parts.push(t('settings.uninstall.summary.terminalDaemon', 'the terminal background process'))

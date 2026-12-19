@@ -72,7 +72,7 @@ function wakeBlockedReason(
 ): string | null {
   if (wake.outcome === 'unverifiable') {
     return (
-      `Orca could not tell whether orcad ${version} is still running on the host: its PID ` +
+      `Agent Loft could not tell whether orcad ${version} is still running on the host: its PID ` +
       'check was inconclusive, or another process still runs that build.'
     )
   }

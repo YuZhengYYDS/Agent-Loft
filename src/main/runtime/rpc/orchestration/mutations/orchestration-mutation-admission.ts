@@ -53,7 +53,7 @@ async function refuseUnsupportedFreshAgentSend(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Orca host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.orcaSessionId} is a terminal agent. This Agent Loft host can't send to terminal agents by ID yet; message it with \`agent-loft orchestration send\` to its terminal handle, which \`agent-loft agent show\` lists. Nothing was sent.`
     )
   }
 }

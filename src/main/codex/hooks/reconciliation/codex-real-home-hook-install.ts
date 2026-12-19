@@ -124,7 +124,7 @@ export async function reconcileCodexHookEntriesInHome(
           }
         }
       }
-      throw new Error(`Orca entries in ${home.homePath} did not settle`)
+      throw new Error(`Agent Loft entries in ${home.homePath} did not settle`)
     })
   } catch (error) {
     console.warn(

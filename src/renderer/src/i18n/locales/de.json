@@ -1389,11 +1389,11 @@
       "userAgent": {
         "title": "Browser-Identität",
         "descriptionPageKinds": "Den User-Agent für jede Seite auswählen, die dieser Computer anzeigt, auch SSH-Seiten und Remote-Seiten mit „Dieses Gerät“. Änderungen werden nach einem Neustart wirksam.",
-        "serverPagesNote": "Seiten mit „Server (gestreamt)“ verwenden die Identität dieses Servers; ändere sie dort mit orca browser identity set.",
+        "serverPagesNote": "Seiten mit „Server (gestreamt)“ verwenden die Identität dieses Servers; ändere sie dort mit agent-loft browser identity set.",
         "remoteUnsupported": "Die Browser-Identität auf dem Remote-Host mit der Orca-CLI verwalten.",
         "loading": "Wird geladen…",
         "resetRequired": "Die Identitätsdaten müssen vor einer Änderung ausdrücklich zurückgesetzt werden.",
-        "resetRequiredCommand": "Über die Befehlszeile zurücksetzen: orca browser identity set --mode <mode> --reset",
+        "resetRequiredCommand": "Über die Befehlszeile zurücksetzen: agent-loft browser identity set --mode <mode> --reset",
         "optionClean": "Bereinigt",
         "optionCleanTooltip": "Entfernt Orca- und Electron-Tokens zur Übereinstimmung mit importierten Chrome-Sitzungen.",
         "optionNative": "Nativ",
@@ -2123,7 +2123,7 @@
     "groupHooks": {
       "example": "Beispiel: in jedem Repo einen Worktree erstellen (nur auf diesem Computer)",
       "useExample": "Dieses Beispiel verwenden",
-      "description": "Skripte, die in diesem Ordner ausgeführt werden, wenn ein Arbeitsbereich erstellt wird. Alle Arbeitsbereiche teilen sich den Ordner. Lokale Skripte werden auf diesem Computer gespeichert; `orca.yaml`-Skripte werden mit deinem Team geteilt.",
+      "description": "Skripte, die in diesem Ordner ausgeführt werden, wenn ein Arbeitsbereich erstellt wird. Alle Arbeitsbereiche teilen sich den Ordner. Lokale Skripte werden auf diesem Computer gespeichert; `agent-loft.yaml`-Skripte werden mit deinem Team geteilt.",
       "invalidSetup": "Die Datei ist vorhanden, aber Orca konnte kein gültiges Einrichtungsskript finden.",
       "supportedKeys": "Definiere nur die unterstützten Schlüssel: `scripts` und `setup`.",
       "supportedArchiveKeys": "Definiere nur die unterstützten Schlüssel: `scripts`, `setup` und `archive`.",
@@ -2132,7 +2132,7 @@
     "uninstall": {
       "groupTitle": "Deinstallieren",
       "title": "Orca deinstallieren",
-      "searchDescription": "Agenten-Hooks, den Befehl orca, den Server orca serve und Hooks auf SSH-Hosts entfernen.",
+      "searchDescription": "Agenten-Hooks, den Befehl agent-loft, den Server agent-loft serve und Hooks auf SSH-Hosts entfernen.",
       "keywords": {
         "uninstall": "deinstallieren",
         "remove": "entfernen",
@@ -2163,7 +2163,7 @@
       "rows": {
         "hooksIn": "Hooks in {{targets}}",
         "cliCommand": "<cmd>{{name}}</cmd>-CLI in deinem PATH",
-        "service": "Server <cmd>orca serve</cmd>",
+        "service": "Server <cmd>agent-loft serve</cmd>",
         "hookScripts": "Hook-Skripte",
         "terminalDaemon": "Terminal-Hintergrundprozess"
       },
@@ -2187,7 +2187,7 @@
       "summary": {
         "hooksIn": "Hooks in {{targets}}",
         "cliCommand": "die <cmd>{{name}}</cmd>-CLI",
-        "service": "der Server <cmd>orca serve</cmd>",
+        "service": "der Server <cmd>agent-loft serve</cmd>",
         "terminalDaemon": "der Terminal-Hintergrundprozess",
         "hookScripts": "Hook-Skripte",
         "nothing": "Außerhalb der App gibt es nichts zu entfernen.",
@@ -3201,7 +3201,7 @@
         "notSet": "Nicht festgelegt",
         "savedOnThisDevice": "Auf diesem Gerät gespeichert",
         "hostEnvPrefix": "Host-Umgebung",
-        "yamlSourceBadge": "orca.yaml",
+        "yamlSourceBadge": "agent-loft.yaml",
         "statusReady": "Bereit",
         "statusFailed": "Fehlgeschlagen",
         "setValue": "Wert festlegen",
@@ -3212,7 +3212,7 @@
         "removePartialHosts": "{{name}} entfernt, aber gespeicherte Werte konnten hier nicht gelöscht werden: {{hosts}}",
         "saveFailed": "Secret {{name}} konnte nicht gespeichert werden. Erneut versuchen.",
         "providerDisconnected": "Getrennt",
-        "declaredInYaml": "In orca.yaml deklariert",
+        "declaredInYaml": "In agent-loft.yaml deklariert",
         "secretsTitle": "Secrets",
         "descriptionShort": "Wird auf jedem Host aufgelöst, wenn ein Terminal oder Agent startet.",
         "readySummary": "{{ready}} von {{total}} bereit",
@@ -3244,7 +3244,7 @@
         "membersDesc": "Git-Repositorys und Nicht-Git-Ordner in diesem Projekt",
         "secretsDesc": "Deklarierte Secret-Namen und Host-lokale Tresor-Bindungen",
         "mcpDesc": "Übernimmt globale MCP-Server; Überschreibungen für dieses Projekt umschalten",
-        "hooksDesc": "Setup- und Archivierungsskripte, orca.yaml und Arbeitsbereich-Bereinigung",
+        "hooksDesc": "Setup- und Archivierungsskripte, agent-loft.yaml und Arbeitsbereich-Bereinigung",
         "workspaceHostsGroup": "Arbeitsbereich & Hosts",
         "workspaceHostsGroupDesc": "Host-spezifische Checkouts, Worktree-Standards und lokale Einstellungen.",
         "worktreesDesc": "Gemeinsame Pfade, Sparse-Checkout-Vorlagen und Formatierer",
@@ -3512,7 +3512,7 @@
         "b411ec0069": "Verbinden",
         "2cf9e5a294": "Gespeicherten Server entfernen",
         "4a4c017be1": "Endpunkt:",
-        "27393856e4": "orca://pair?code=...",
+        "27393856e4": "agent-loft://pair?code=...",
         "7a566540de": "Kopplungs-URL oder -Code",
         "cb4d287238": "Servername",
         "3affe7de3a": "Eine Kopplungs-URL von einem Orca-Server einfügen, den dieser Browser erreichen kann.",
@@ -3558,7 +3558,7 @@
         "sessionNoEd25519": "Diese Kopplung gilt nur, solange dieser Tab geöffnet ist, da dieser Browser keine sicheren Anmeldeschlüssel (Ed25519) erstellen kann. Für eine dauerhaft gespeicherte Kopplung einen aktuellen Browser verwenden."
       },
       "runtimeAuth": {
-        "insecureOrigin": "Orca hat die Kopplung von dieser Seite abgelehnt: Die Seite wird über unverschlüsseltes http auf einem anderen Computer bereitgestellt. Dadurch könnte jeder auf dem Netzwerkpfad die Seite ersetzen und den Kopplungscode abfangen. Den Web-Client über https, über localhost auf diesem Computer oder über einen SSH-Tunnel öffnen. Um dies dennoch zuzulassen, kann der Serverbetreiber Orca mit ORCA_ALLOW_INSECURE_WEB_PAIRING=1 neu starten.",
+        "insecureOrigin": "Orca hat die Kopplung von dieser Seite abgelehnt: Die Seite wird über unverschlüsseltes http auf einem anderen Computer bereitgestellt. Dadurch könnte jeder auf dem Netzwerkpfad die Seite ersetzen und den Kopplungscode abfangen. Den Web-Client über https, über localhost auf diesem Computer oder über einen SSH-Tunnel öffnen. Um dies dennoch zuzulassen, kann der Serverbetreiber Orca mit AGENT_LOFT_ALLOW_INSECURE_WEB_PAIRING=1 neu starten.",
         "deviceDowngraded": "Dieser Orca-Server unterstützt den Anmeldeschlüssel dieses Browsers nicht mehr (möglicherweise wurde eine ältere Serverversion installiert). Den Server aktualisieren oder diesen Browser erneut koppeln.",
         "unauthorized": "Nicht autorisiert. Diesen Web-Client erneut koppeln.",
         "unauthorizedLinkUsedOrExpired": "Nicht autorisiert. Dieser Kopplungslink ist möglicherweise abgelaufen oder wurde bereits verwendet. Erstelle in Orca einen neuen Kopplungslink und öffne ihn."
@@ -3889,7 +3889,7 @@
         "lan": "Private LAN-Adresse",
         "public": "Öffentliche Adresse",
         "custom": "Benutzerdefinierter Hostname",
-        "extraTextOrQuotes": "Entferne umgebende Anführungszeichen oder zusätzlichen Text rund um den Link orca://pair?....",
+        "extraTextOrQuotes": "Entferne umgebende Anführungszeichen oder zusätzlichen Text rund um den Link agent-loft://pair?....",
         "whitespaceInCode": "Dieser Kopplungscode enthält Leerzeichen oder Zeilenumbrüche. Kopiere ihn als einzelne, ununterbrochene Zeile.",
         "incompleteCode": "Dieser Kopplungscode wirkt unvollständig oder abgeschnitten. Kopiere den vollständigen Link und versuche es erneut.",
         "expiredLink": "Dieser Zugriffslink ist abgelaufen. Erstelle auf dem anderen Host einen neuen Link.",
@@ -5275,12 +5275,12 @@
         "dccd26d4e4": "Projekt auswählen",
         "d6b0a96f32": "Projekt hinzufügen",
         "969a8bff66": "Projekt",
-        "23bb365554": "orca.yaml",
+        "23bb365554": "agent-loft.yaml",
         "a239038146": "SSH-Verbindungsfehler",
         "9a70e4859e": "Auswählen, ob die Einrichtung vor dem Erstellen dieses Arbeitsbereichs ausgeführt werden soll.",
         "803b7fe72f": "Einrichtungskonfiguration wird geprüft…",
         "92e34f0311": "Lokale Einstellungen",
-        "326a578923": "orca.yaml + lokal",
+        "326a578923": "agent-loft.yaml + lokal",
         "ac3748dcda": "Erstellen aus",
         "f660aa1454": "Verbindung wird hergestellt",
         "runOn": "Ausführen auf",
@@ -8982,16 +8982,16 @@
           "archiveRunTitle": "Archivierungsskript aus {{repo}} ausführen?",
           "issueCommandRunTitle": "Issue-Befehl aus {{repo}} ausführen?",
           "vmRecipeRunTitle": "VM-Rezept aus {{repo}} ausführen?",
-          "setupChangedBody": "<code>orca.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung beim Erstellen dieses Arbeitsbereichs erneut prüfen.",
-          "archiveChangedBody": "<code>orca.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung beim Entfernen dieses Arbeitsbereichs erneut prüfen.",
-          "issueCommandChangedBody": "<code>orca.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung beim Start dieses Arbeitsbereichs mit einem verknüpften Issue erneut prüfen.",
-          "vmRecipeChangedBody": "<code>orca.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung vor der VM-Bereitstellung erneut prüfen.",
-          "setupRunBody": "Die <code>orca.yaml</code> dieses Repositorys wird beim Erstellen dieses Arbeitsbereichs auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
-          "archiveRunBody": "Die <code>orca.yaml</code> dieses Repositorys wird beim Entfernen dieses Arbeitsbereichs auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
-          "archiveSharedFolderRunBody": "Alle Arbeitsbereiche dieses Projekts teilen sich den Ordner <folder/>. Das Archiv-Skript aus der <code>orca.yaml</code> dieses Projekts wird dort ausgeführt, wenn dieser Arbeitsbereich entfernt wird. Nur ausführen, wenn du <repo/> vertraust.",
-          "archiveSharedFolderChangedBody": "<code>orca.yaml</code> wurde seit der letzten Genehmigung geändert. Alle Arbeitsbereiche dieses Projekts teilen sich den Ordner <folder/>, und das Archiv-Skript wird dort ausgeführt, wenn dieser Arbeitsbereich entfernt wird.",
-          "issueCommandRunBody": "Die <code>orca.yaml</code> dieses Repositorys wird beim Start dieses Arbeitsbereichs mit einem verknüpften Issue auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
-          "vmRecipeRunBody": "Die <code>orca.yaml</code> dieses Repositorys wird vor der VM-Bereitstellung auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
+          "setupChangedBody": "<code>agent-loft.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung beim Erstellen dieses Arbeitsbereichs erneut prüfen.",
+          "archiveChangedBody": "<code>agent-loft.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung beim Entfernen dieses Arbeitsbereichs erneut prüfen.",
+          "issueCommandChangedBody": "<code>agent-loft.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung beim Start dieses Arbeitsbereichs mit einem verknüpften Issue erneut prüfen.",
+          "vmRecipeChangedBody": "<code>agent-loft.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung vor der VM-Bereitstellung erneut prüfen.",
+          "setupRunBody": "Die <code>agent-loft.yaml</code> dieses Repositorys wird beim Erstellen dieses Arbeitsbereichs auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
+          "archiveRunBody": "Die <code>agent-loft.yaml</code> dieses Repositorys wird beim Entfernen dieses Arbeitsbereichs auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
+          "archiveSharedFolderRunBody": "Alle Arbeitsbereiche dieses Projekts teilen sich den Ordner <folder/>. Das Archiv-Skript aus der <code>agent-loft.yaml</code> dieses Projekts wird dort ausgeführt, wenn dieser Arbeitsbereich entfernt wird. Nur ausführen, wenn du <repo/> vertraust.",
+          "archiveSharedFolderChangedBody": "<code>agent-loft.yaml</code> wurde seit der letzten Genehmigung geändert. Alle Arbeitsbereiche dieses Projekts teilen sich den Ordner <folder/>, und das Archiv-Skript wird dort ausgeführt, wenn dieser Arbeitsbereich entfernt wird.",
+          "issueCommandRunBody": "Die <code>agent-loft.yaml</code> dieses Repositorys wird beim Start dieses Arbeitsbereichs mit einem verknüpften Issue auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
+          "vmRecipeRunBody": "Die <code>agent-loft.yaml</code> dieses Repositorys wird vor der VM-Bereitstellung auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
           "newSetupScript": "Neues Einrichtungsskript",
           "setupScript": "Einrichtungsskript",
           "newArchiveScript": "Neues Archivierungsskript",
@@ -9007,12 +9007,12 @@
           "initializeRunTitle": "Initialisierungsskript von {{repo}} ausführen?",
           "refreshRunTitle": "Aktualisierungsskript von {{repo}} ausführen?",
           "commandsRunTitle": "Projektbefehl von {{repo}} ausführen?",
-          "initializeChangedBody": "<code>orca.yaml</code> wurde seit deiner letzten Genehmigung geändert. Prüfe die Datei erneut, bevor sie einen neuen Checkout initialisiert.",
-          "refreshChangedBody": "<code>orca.yaml</code> wurde seit deiner letzten Genehmigung geändert. Prüfe die Datei erneut, bevor sie diesen Checkout aktualisiert.",
-          "commandsChangedBody": "<code>orca.yaml</code> wurde seit deiner letzten Genehmigung geändert. Prüfe die Datei erneut, bevor Projektbefehle ausgeführt werden.",
-          "initializeRunBody": "Die Datei <code>orca.yaml</code> dieses Repositorys initialisiert neue Checkouts auf deinem Gerät. Nur ausführen, wenn du <repo/> vertraust.",
-          "refreshRunBody": "Die Datei <code>orca.yaml</code> dieses Repositorys aktualisiert Checkouts auf deinem Gerät. Nur ausführen, wenn du <repo/> vertraust.",
-          "commandsRunBody": "Die Datei <code>orca.yaml</code> dieses Repositorys definiert Befehle, die auf deinem Gerät ausgeführt werden. Nur ausführen, wenn du <repo/> vertraust.",
+          "initializeChangedBody": "<code>agent-loft.yaml</code> wurde seit deiner letzten Genehmigung geändert. Prüfe die Datei erneut, bevor sie einen neuen Checkout initialisiert.",
+          "refreshChangedBody": "<code>agent-loft.yaml</code> wurde seit deiner letzten Genehmigung geändert. Prüfe die Datei erneut, bevor sie diesen Checkout aktualisiert.",
+          "commandsChangedBody": "<code>agent-loft.yaml</code> wurde seit deiner letzten Genehmigung geändert. Prüfe die Datei erneut, bevor Projektbefehle ausgeführt werden.",
+          "initializeRunBody": "Die Datei <code>agent-loft.yaml</code> dieses Repositorys initialisiert neue Checkouts auf deinem Gerät. Nur ausführen, wenn du <repo/> vertraust.",
+          "refreshRunBody": "Die Datei <code>agent-loft.yaml</code> dieses Repositorys aktualisiert Checkouts auf deinem Gerät. Nur ausführen, wenn du <repo/> vertraust.",
+          "commandsRunBody": "Die Datei <code>agent-loft.yaml</code> dieses Repositorys definiert Befehle, die auf deinem Gerät ausgeführt werden. Nur ausführen, wenn du <repo/> vertraust.",
           "newInitializeScript": "Neues Initialisierungsskript",
           "initializeScript": "Initialisierungsskript",
           "newRefreshScript": "Neues Aktualisierungsskript",
@@ -9109,7 +9109,7 @@
           "fdbc6cb064": "Erkanntes Setup-Skript",
           "822ff300ad": "Ausblenden",
           "5bfd5c8779": "Setup-Skripte ausblenden",
-          "ignoresSharedSetup": "Dieses Repo ignoriert gemeinsame Einrichtungsskripte aus <yaml>orca.yaml</yaml>. Einen lokalen Befehl hinzufügen oder die Quelle in den Einstellungen ändern.",
+          "ignoresSharedSetup": "Dieses Repo ignoriert gemeinsame Einrichtungsskripte aus <yaml>agent-loft.yaml</yaml>. Einen lokalen Befehl hinzufügen oder die Quelle in den Einstellungen ändern.",
           "reviewSetupScript": "Einrichtungsskript prüfen",
           "7275f674cc": "Erkanntes Setup",
           "detectedFromSource": "In <file>{{source}}</file> erkannt",
@@ -9405,8 +9405,8 @@
           "automationRunMissing": "Ausführungsverlauf nicht mehr verfügbar.",
           "automationAvailabilityUnavailable": "Verfügbarkeit der Automatisierung konnte nicht geprüft werden.",
           "cliHeader": "Orca CLI",
-          "cliCreatedFromAgent": "Von einem Agenten über `orca worktree create` erstellt",
-          "cliCreatedFromShell": "Über `orca worktree create` erstellt",
+          "cliCreatedFromAgent": "Von einem Agenten über `agent-loft worktree create` erstellt",
+          "cliCreatedFromShell": "Über `agent-loft worktree create` erstellt",
           "cliStartupAgent": "Mit {{value0}} gestartet",
           "cliCreated": "Durch Orca CLI erstellt",
           "linkedJira": "Verknüpft mit Jira {{value0}}"
@@ -9947,7 +9947,7 @@
           "nameInOrca": "Name in Orca",
           "serverNamePlaceholder": "Entwicklungsrechner",
           "accessLink": "Zugriffslink",
-          "pairingCodePlaceholder": "orca://pair?code=...",
+          "pairingCodePlaceholder": "agent-loft://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config ist bereits synchronisiert.",
           "sshImportFailed": "SSH-Konfiguration konnte nicht importiert werden.",
           "sshAlreadyExists": "Dieser SSH-Host ist bereits in Orca vorhanden.",
@@ -10757,10 +10757,10 @@
           "cbe55e4d48": "Im Explorer anzeigen",
           "71e5d9feae": "Im Dateimanager anzeigen",
           "installDescription": {
-            "darwin": "`orca` in /usr/local/bin registrieren.",
-            "linux": "`orca-ide` in ~/.local/bin registrieren.",
+            "darwin": "`agent-loft` in /usr/local/bin registrieren (das bisherige `orca` funktioniert weiterhin).",
+            "linux": "`agent-loft` in ~/.local/bin registrieren (das bisherige `orca-ide` funktioniert weiterhin).",
             "unsupported": "Die CLI-Registrierung ist auf dieser Plattform noch nicht verfügbar.",
-            "win32": "`orca` in deinem Benutzer-PATH registrieren."
+            "win32": "`agent-loft` in deinem Benutzer-PATH registrieren (das bisherige `orca` funktioniert weiterhin)."
           }
         },
         "CliSkillRuntimeSetup": {
@@ -11272,7 +11272,7 @@
           "b2c384cfd6": "Keine Schnittstellen gefunden"
         },
         "MobilePane": {
-          "dd3cd78d04": "Mit Orca Mobile scannen",
+          "dd3cd78d04": "Mobilkopplung (deaktiviert)",
           "ee56f1c7e4": "Beim Verlassen der mobilen App",
           "3939fd062c": "Beim Widerrufen des Gerätezugriffs wird die Verbindung sofort getrennt.",
           "254a6d09e4": "Gekoppelt",
@@ -11290,7 +11290,7 @@
           "6436e56546": "QR-Code für die mobile Kopplung",
           "1b1b70279a": "Noch keine Geräte gekoppelt.",
           "1592afcc7a": "Noch keine Geräte gekoppelt. Den QR-Code mit der mobilen Orca-App scannen.",
-          "pairingQrError": "Dieser Kopplungscode konnte nicht als QR-Code dargestellt werden. Stattdessen in Orca Mobile kopieren.",
+          "pairingQrError": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
           "pairingCodeReady": "Kopplungscode bereit",
           "copyPairingCode": "Kopplungscode kopieren",
           "diagnosticsCopied": "Diagnosedaten kopiert",
@@ -11304,7 +11304,7 @@
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
           "installIntro": "Installiere Orca Mobile aus dem",
-          "installOutro": ", dann kopple es unten.",
+          "installOutro": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
           "androidApkLabel": "Android-APK",
           "e7a3ae8c4e": "Mobil",
           "174f4a3c6d": "Terminals und Agenten vom Smartphone aus steuern.",
@@ -11346,7 +11346,7 @@
           "05f5c5ab50": "Agent benötigt Eingabe"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "Schlüssel der lokalen Laufzeitumgebung werden in ~/.orca gespeichert, sofern verfügbar mit der verschlüsselten Speicherung von Electron.",
+          "d246b2bdb3": "Schlüssel der lokalen Laufzeitumgebung werden im Agent Loft-Datenverzeichnis gespeichert, sofern verfügbar mit der verschlüsselten Speicherung von Electron.",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "API-Schlüssel konfiguriert",
           "07ed3e512e": "Audiodaten werden nur an OpenAI gesendet, wenn ein OpenAI-Modell zur Spracherkennung ausgewählt ist.",
@@ -11426,12 +11426,12 @@
           "2801d4ce22": "Referenz-ID kopieren",
           "d8be621237": "Zuerst die Datei zur Prüfung öffnen.",
           "61676df223": "Diagnosedaten gesendet. Diese Referenz-ID an den Support weitergeben: {{value0}}.",
-          "fd7b3891af": "Die Datei zur Prüfung ({{value0}}) wurde geöffnet. Die Datei an den Support senden oder verwerfen.",
-          "62340d4439": "Die Datei zur Prüfung ist bereit ({{value0}}). Öffnen, um den vorgesehenen Inhalt zu prüfen, und anschließend entscheiden, ob sie an den Support gesendet werden soll.",
-          "19ec5e29b3": "Fasst aktuelle App-Aktivitäten und Fehler in einer Datei mit unkenntlich gemachten sensiblen Daten zusammen, die vor dem Senden geprüft werden kann. Erst beim Senden wird die Datei hochgeladen."
+          "fd7b3891af": "Die lokale Diagnosedatei ({{value0}}) wurde geöffnet. Zum Prüfen oder Teilen behalten oder verwerfen.",
+          "62340d4439": "Die lokale Diagnosedatei ist bereit ({{value0}}). Öffnen, um sie selbst zu prüfen oder zu teilen, oder verwerfen.",
+          "19ec5e29b3": "Fasst aktuelle App-Aktivitäten und Fehler in einer lokalen Diagnosedatei mit unkenntlich gemachten sensiblen Daten zusammen, die du selbst prüfen oder teilen kannst. Es wird nichts hochgeladen."
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "App-Diagnosedaten an den Support senden",
+          "af2fc82cde": "Lokale App-Diagnose",
           "c18cbe45df": "Gesendete Diagnosedaten gelöscht",
           "7a4944595b": "Referenz-ID konnte nicht kopiert werden",
           "13eb2c65a1": "Referenz-ID kopiert",
@@ -11491,10 +11491,10 @@
         },
         "RepositoryHooksSection": {
           "af49e2a19e": "Die Datei ist vorhanden, aber Orca konnte keine gültigen Definitionen für `scripts` oder `issueCommand` finden.",
-          "39da2ae12f": "orca.yaml",
-          "bbbd6e0bc4": "Befehlsquelle & orca.yaml",
+          "39da2ae12f": "agent-loft.yaml",
+          "bbbd6e0bc4": "Befehlsquelle & agent-loft.yaml",
           "c9bc1bfd8f": "Erweitert",
-          "610d90fdbd": "Details zur Befehlsquelle und zu orca.yaml.",
+          "610d90fdbd": "Details zur Befehlsquelle und zu agent-loft.yaml.",
           "4084720f47": "{{artifact_url}} abschließen",
           "2cc27dc12b": "Optionale benutzerspezifische Überschreibung für den Befehl zum verknüpften Issue.",
           "b91a0f297d": "Lokale und gemeinsame Skripte, die vor dem Archivieren eines Worktrees ausgeführt werden.",
@@ -11502,7 +11502,7 @@
           "793dcee97d": "Ausführungszeitpunkt",
           "63e1783173": "Das Standardverhalten auswählen, wenn ein Einrichtungsskript verfügbar ist.",
           "30d555acd2": "Lokale und gemeinsame Skripte, die nach dem Erstellen eines neuen Worktrees ausgeführt werden.",
-          "8567127a40": "Skripte, die beim Erstellen oder Archivieren von Worktrees ausgeführt werden. Lokale Skripte werden auf diesem Computer gespeichert; Skripte in `orca.yaml` werden mit dem Team geteilt.",
+          "8567127a40": "Skripte, die beim Erstellen oder Archivieren von Worktrees ausgeführt werden. Lokale Skripte werden auf diesem Computer gespeichert; Skripte in `agent-loft.yaml` werden mit dem Team geteilt.",
           "5d940bde5c": "Lokales Skript hinzufügen",
           "8c2893fae0": "Wird als einzelnes Shell-Skript ausgeführt. Auf diesem Computer gespeichert.",
           "40a446ae16": "- nur für den aktuellen Benutzer auf diesem Computer",
@@ -11514,7 +11514,7 @@
           "5426ecbdcb": "Lokale Skripte werden nicht ausgeführt",
           "95a0411b3e": "Vorlage",
           "175daba180": "Beispiel",
-          "623e0c9f31": "`orca.yaml` konnte nicht geparst werden",
+          "623e0c9f31": "`agent-loft.yaml` konnte nicht geparst werden",
           "07ba35bc68": "Die Einrückung unter `scripts:` prüfen. Hook-Schlüssel sollten mit zwei Leerzeichen und Befehlszeilen mit vier Leerzeichen eingerückt sein.",
           "787ca433ef": "Nur die unterstützten Schlüssel definieren: `scripts`, `setup`, `archive` und `issueCommand`.",
           "ecc73d9125": "Die Datei mit der funktionierenden Vorlage unten vergleichen und bei Bedarf deren Struktur übernehmen.",
@@ -11525,15 +11525,15 @@
           "0fa21e19ec": "Name des Arbeitsbereichs, in der Regel vom Branch-Namen abgeleitet.",
           "54c73d88d0": "Pfad zum Worktree, der erstellt wird. Einrichtungsbefehle werden in diesem Verzeichnis ausgeführt.",
           "30952c4aa4": "Pfad zum Haupt-Checkout des Repositorys. Nützlich zum Kopieren gemeinsamer Dateien wie .env in einen Worktree.",
-          "9b821fa19d": "# z. B. echo \"Cleaning up $ORCA_WORKSPACE_NAME\"",
+          "9b821fa19d": "# z. B. echo \"Cleaning up $AGENT_LOFT_WORKSPACE_NAME\"",
           "6f90ebe3fd": "Wird ausgeführt, bevor ein Worktree archiviert oder entfernt wird.",
-          "a3fc966677": "# z. B. pnpm install cp \"$ORCA_ROOT_PATH/.env\" \"$ORCA_WORKTREE_PATH/.env\"",
+          "a3fc966677": "# z. B. pnpm install cp \"$AGENT_LOFT_ROOT_PATH/.env\" \"$AGENT_LOFT_WORKTREE_PATH/.env\"",
           "f0710e1c83": "Wird nach dem Erstellen eines neuen Worktrees ausgeführt; Abhängigkeiten installieren, Umgebungsdateien kopieren, Migrationen ausführen.",
-          "8561b0665f": "Zuerst orca.yaml, dann die lokalen Befehle.",
-          "0e8b2a520d": "orca.yaml ignorieren; nur die lokalen Befehle ausführen.",
+          "8561b0665f": "Zuerst agent-loft.yaml, dann die lokalen Befehle.",
+          "0e8b2a520d": "agent-loft.yaml ignorieren; nur die lokalen Befehle ausführen.",
           "83dc78202a": "Nur lokal",
           "29397e8bbc": "Nur im Repository committete Befehle ausführen; lokale Befehle ignorieren.",
-          "d88b6ff88f": "Nur orca.yaml",
+          "d88b6ff88f": "Nur agent-loft.yaml",
           "99e3264a49": "Einrichtung nur bei Auswahl ausführen.",
           "15debc1fd9": "Standardmäßig überspringen",
           "022ba10cf2": "Einrichtung automatisch ausführen.",
@@ -11545,17 +11545,17 @@
           "d2b3016c20": "Gemeinsam",
           "4611b78617": "Befehlsquelle",
           "c5a55a2d2e": "Erweitert",
-          "0ce113fd7b": "Lokale Skripte sind gespeichert, aber als Skriptquelle ist „Nur orca.yaml“ festgelegt.",
-          "7f78e5eea6": "Lokale Skripte sind gespeichert. Orca prüft noch orca.yaml, bevor eine Skriptquelle empfohlen werden kann.",
+          "0ce113fd7b": "Lokale Skripte sind gespeichert, aber als Skriptquelle ist „Nur agent-loft.yaml“ festgelegt.",
+          "7f78e5eea6": "Lokale Skripte sind gespeichert. Orca prüft noch agent-loft.yaml, bevor eine Skriptquelle empfohlen werden kann.",
           "2b6356e744": "Gespeichert",
           "81057d5f71": "Wird gespeichert…",
           "da37d6f10e": "Kopieren",
           "3149964b66": "Kopiert",
           "waitForSetupBeforeAgent": "Vor dem Start des Agenten auf den Abschluss der Einrichtung warten",
           "issueCommandDescription": "Optionale Überschreibung. <artifactUrl>{{artifact_url}}</artifactUrl> für die URL des verknüpften Issues oder PRs verwenden.",
-          "issueCommandSharedDefault": "Leer lassen, um den Repository-Standard aus <yaml>orca.yaml</yaml> zu verwenden.",
-          "issueCommandOptionalDefault": "Leer lassen, um den Repository-Standard aus <yaml>orca.yaml</yaml> zu verwenden, sofern vorhanden.",
-          "commandSourceDescription": "Wenn sowohl <yaml>orca.yaml</yaml> als auch lokale Befehle vorhanden sind, auswählen, welche ausgeführt werden.",
+          "issueCommandSharedDefault": "Leer lassen, um den Repository-Standard aus <yaml>agent-loft.yaml</yaml> zu verwenden.",
+          "issueCommandOptionalDefault": "Leer lassen, um den Repository-Standard aus <yaml>agent-loft.yaml</yaml> zu verwenden, sofern vorhanden.",
+          "commandSourceDescription": "Wenn sowohl <yaml>agent-loft.yaml</yaml> als auch lokale Befehle vorhanden sind, auswählen, welche ausgeführt werden.",
           "issueCommandWslStopped": "Die WSL-Distribution {{distro}} ist gestoppt. Öffne darin ein Terminal, um diesen Befehl anzuzeigen oder zu bearbeiten.",
           "bfdb1266ce": "Archivierungsskript",
           "1c17e751c4": "Zeitpunkt der Einrichtung",
@@ -11563,8 +11563,8 @@
           "88c6d1e54a": "Befehlsquelle",
           "01bdba296f": "Worktree-Hooks",
           "1ecf0b115a": "Einrichtungsskript",
-          "yamlDetected": "<yaml>orca.yaml</yaml> erkannt",
-          "yamlNotDetected": "Keine <yaml>orca.yaml</yaml> erkannt",
+          "yamlDetected": "<yaml>agent-loft.yaml</yaml> erkannt",
+          "yamlNotDetected": "Keine <yaml>agent-loft.yaml</yaml> erkannt",
           "yamlNotDetectedDescription": "Füge eine hinzu, um Skripte mit deinem Team zu teilen.",
           "copyTemplate": "Vorlage kopieren",
           "saveIssueCommandFailed": "GitHub-Issue-Befehl konnte nicht gespeichert werden."
@@ -11940,7 +11940,7 @@
           "25b0004fbf": "Terminal aktiv",
           "781cb74d22": "Wird aus Terminalbereichen ausgeführt.",
           "cb02e00202": "Terminal",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "keybindings.json",
           "shortcutUnavailable": "Das Tastenkürzel ist nicht mehr verfügbar.",
           "9a3a3ca03d": "Tastenkürzel",
           "errors": {
@@ -12090,7 +12090,7 @@
           "reconnectOnLaunch": "Beim Start erneut verbinden",
           "reconnectOnLaunchHelp": "Wenn deaktiviert, bleiben dieser Host und alle darüber erreichbaren Orca-Server beim Start getrennt, bis eine Verbindung hergestellt wird.",
           "allowRemoteCliControl": "Diesem Host erlauben, Orca-Browser-Tabs in seinen Arbeitsbereichen zu steuern",
-          "allowRemoteCliControlHelp": "Für neue Hosts standardmäßig aktiviert. Agents und orca-Befehle auf diesem Host können Orca-Browser-Tabs auf diesem Desktop öffnen, lesen und verwenden – nur in den Arbeitsbereichen dieses Hosts und nur bei bestehender Verbindung. Tabs, die er steuert, zeigen seinen Namen. Terminals, die auf diesem Host von einer älteren Orca-Version gestartet wurden, benötigen diese Option ebenfalls, um orca-Orchestrierungsbefehle auszuführen. Er kann weder deine Dateien noch Zwischenablage oder Cookies lesen.",
+          "allowRemoteCliControlHelp": "Für neue Hosts standardmäßig aktiviert. Agents und agent-loft-Befehle auf diesem Host können Orca-Browser-Tabs auf diesem Desktop öffnen, lesen und verwenden – nur in den Arbeitsbereichen dieses Hosts und nur bei bestehender Verbindung. Tabs, die er steuert, zeigen seinen Namen. Terminals, die auf diesem Host von einer älteren Orca-Version gestartet wurden, benötigen diese Option ebenfalls, um agent-loft-Orchestrierungsbefehle auszuführen. Er kann weder deine Dateien noch Zwischenablage oder Cookies lesen.",
           "editTitle": "SSH-Host bearbeiten",
           "addTitle": "SSH-Host hinzufügen",
           "editDescription": "Verbindungsdaten für diesen Rechner aktualisieren. Änderungen gelten ab der nächsten Verbindung.",
@@ -12438,7 +12438,7 @@
           "d8216eb22e": "Dies entfernt den WSL-Shell-Befehl. Orca selbst bleibt unter Windows installiert.",
           "e49688f67f": "`{{value0}}` in WSL registrieren?",
           "61ac55278e": "`{{value0}}` aus WSL entfernen?",
-          "7aa456a460": "`orca-ide` in ~/.local/bin innerhalb von WSL registrieren.",
+          "7aa456a460": "`agent-loft` in ~/.local/bin innerhalb von WSL registrieren (das bisherige `orca-ide` funktioniert weiterhin).",
           "0307677bb9": "WSL-CLI-Registrierung wird geprüft…"
         },
         "accounts": {
@@ -12992,7 +12992,7 @@
               "2fb24d17db": "Cookies aus Chrome, Edge oder anderen Browsern importieren, damit Agenten bestehende Anmeldungen wiederverwenden können.",
               "cee44fb442": "Automatisierung",
               "a57c2172dc": "agent-browser",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "agent-loft-cli",
               "e5a784bc54": "Installieren",
               "9d97446873": "Agent",
               "a2d489263e": "Skill",
@@ -13519,7 +13519,7 @@
               "b8ddd13195": "Agenten-Emulator",
               "1ad6fb6230": "Standardgerät",
               "ac0a985873": "Emulator-Skill",
-              "9353854ff3": "orca emulator",
+              "9353854ff3": "agent-loft emulator",
               "d4b7833894": "Orca-CLI",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "xcode",
@@ -13593,7 +13593,7 @@
               "f213400800": "Mobil",
               "671eb4173c": "Terminals und Agenten vom Smartphone aus steuern.",
               "ffd52a96e4": "Mobil",
-              "682293cadf": "Die Orca Mobile-Schaltfläche oben in der linken Seitenleiste anzeigen.",
+              "682293cadf": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
               "e4f4daea0e": "Relay",
               "5d5af8e041": "iphone",
               "74618577c7": "Mobil",
@@ -13602,7 +13602,7 @@
               "6cf5f54ce1": "Schaltfläche",
               "648eeada79": "Ausblenden",
               "ac79fe4a04": "Anzeigen",
-              "b305668a18": "Schaltfläche „Orca Mobile“ anzeigen"
+              "b305668a18": "Mobilkopplung (deaktiviert)"
             }
           }
         },
@@ -13691,14 +13691,14 @@
             "94e04427f6": "env",
             "664f1a8984": "Kontinuierliche Integration",
             "5854a5c752": "CI",
-            "69637f4dc4": "orca_telemetry_disabled",
+            "69637f4dc4": "agent_loft_telemetry_disabled",
             "058550f6bc": "do_not_track",
             "83a6cd79b3": "Nicht verfolgen",
             "f7a2d9f137": "Umgebungsvariablen, die die Übertragung von Telemetriedaten deaktivieren.",
             "e058a3c98d": "Telemetrie-Umgebungsvariablen",
             "1686c07fee": "Support",
             "c0494ff48a": "Diagnose",
-            "8b08f32366": "App-Diagnose und Einstellungen zum Teilen von Daten mit dem Support.",
+            "8b08f32366": "Steuerelemente für lokale App-Diagnosedaten.",
             "6d258d2ed6": "Diagnose",
             "ead1deded2": "teilen",
             "27a27b2f63": "Widersprechen",
@@ -13741,12 +13741,12 @@
         "repository": {
           "search": {
             "bc7e504b8e": ".orca/issue-command",
-            "603c68b68c": "orca.yaml",
+            "603c68b68c": "agent-loft.yaml",
             "9dc60d7f6d": "github",
             "ec70364df2": "Arbeitsablauf",
             "66b584bd6c": "Issue-Befehl",
             "2011a6a4f2": "GitHub-Issue-Befehl",
-            "d42d1e49c0": "Dateibasierter Befehl für verknüpfte Issues, konfiguriert über orca.yaml und eine optionale lokale Überschreibung.",
+            "d42d1e49c0": "Dateibasierter Befehl für verknüpfte Issues, konfiguriert über agent-loft.yaml und eine optionale lokale Überschreibung.",
             "c5e8bdbcbb": "Standardmäßig überspringen",
             "a69c5cbe90": "Standardmäßig ausführen",
             "80c490b012": "Nachfragen",
@@ -13759,10 +13759,10 @@
             "0432d2fb7c": "Lokal",
             "ed269fad69": "Befehlsquelle",
             "19f58d6d89": "Erweitert",
-            "d141897c90": "Details zur Befehlsquelle und zu orca.yaml.",
+            "d141897c90": "Details zur Befehlsquelle und zu agent-loft.yaml.",
             "cc11699c3d": "Erweitert",
             "bf460fded8": "yaml",
-            "9cad92fe77": "orca.yaml-Hooks",
+            "9cad92fe77": "agent-loft.yaml-Hooks",
             "6b80f7d3c8": "Skripte aus lokalen Einstellungen",
             "a1a4c51d58": "Archivierungsbefehl",
             "fbfd2386e8": "Archivierungsskript",
@@ -14445,11 +14445,11 @@
                   "0b5242f8a2": "{{value0}} · Pull Requests und Commit-Status",
                   "40f678df73": "Die Zugangsdaten für Azure DevOps sind konfiguriert, die Authentifizierung ist jedoch fehlgeschlagen. Token, API-Basis-URL und Repository-Berechtigungen prüfen und Orca anschließend neu starten, falls Umgebungsvariablen geändert wurden.",
                   "7bd345e3f6": "nur, wenn Orca die API-Basis-URL nicht aus dem Git-Remote ableiten kann.",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "AGENT_LOFT_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": ". Zu setzen ist",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "AGENT_LOFT_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": ", oder",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "AGENT_LOFT_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "Zu setzen ist",
                   "f3f47dc7de": "Der Status von Azure DevOps ist in dieser Laufzeitumgebung noch nicht verfügbar.",
                   "0eb50d5593": "Pull Requests und Build-Status über Token für die Azure DevOps REST API.",
@@ -14566,9 +14566,9 @@
           "followsGlobalDefault": "Dieses Projekt folgt der Standardeinstellung unter Einstellungen > Projektlaufzeitumgebung."
         },
         "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 ist gesetzt – das Erstellen und Senden von Diagnosedateien ist deaktiviert.",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 ist gesetzt – das Erstellen und Senden von Diagnosedateien ist deaktiviert.",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 ist gesetzt – die App-Diagnose ist ausgeschaltet.",
+          "5a7cbe069a": "DO_NOT_TRACK=1 ist gesetzt – das Erstellen lokaler Diagnosedateien ist deaktiviert.",
+          "63d03261d1": "AGENT_LOFT_TELEMETRY_DISABLED=1 ist gesetzt – das Erstellen lokaler Diagnosedateien ist deaktiviert.",
+          "d37e92a06b": "AGENT_LOFT_DIAGNOSTICS_DISABLED=1 ist gesetzt – die App-Diagnose ist ausgeschaltet.",
           "5ebb31e1fb": "Ausführung in CI – die Diagnose ist ausgeschaltet.",
           "e27c8d45bf": "Die Diagnose ist durch eine Umgebungsvariable deaktiviert."
         },
@@ -14663,12 +14663,12 @@
           "notificationPlaygroundDescription": "Auslöser nur für die Entwicklung, um das Meldungslayout, Aktionen zur Fehlerbehebung und den Zeilenumbruch langer Texte zu prüfen.",
           "devOnly": "Nur für die Entwicklung",
           "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "Vorschau der Anmeldung beim eigenen Cloud-Dienst nur für die Entwicklung. In der Produktionsversion ausgeblendet; in der Entwicklung erscheint sie auch in der Kontoauswahl der Seitenleiste, sobald ORCA_CLOUD_API_URL und ORCA_CLOUD_CLIENT_ID gesetzt sind.",
+          "orcaCloudDescription": "Vorschau der Anmeldung beim eigenen Cloud-Dienst nur für die Entwicklung. In der Produktionsversion ausgeblendet; in der Entwicklung erscheint sie auch in der Kontoauswahl der Seitenleiste, sobald AGENT_LOFT_CLOUD_API_URL und AGENT_LOFT_CLOUD_CLIENT_ID gesetzt sind.",
           "orcaCloudStatus": "Status",
           "orcaCloudSignOut": "Abmelden",
           "orcaCloudConnect": "Profil verbinden",
           "orcaCloudRefresh": "Status aktualisieren",
-          "orcaCloudNotConfigured": "ORCA_CLOUD_API_URL und ORCA_CLOUD_CLIENT_ID setzen, um die Anmeldung bei Orca Cloud in dieser Entwicklungsversion als Vorschau zu testen.",
+          "orcaCloudNotConfigured": "AGENT_LOFT_CLOUD_API_URL und AGENT_LOFT_CLOUD_CLIENT_ID setzen, um die Anmeldung bei Orca Cloud in dieser Entwicklungsversion als Vorschau zu testen.",
           "deleteAnywayClicked": "„Trotzdem löschen“ angeklickt"
         },
         "EphemeralVmRecipeRow": {
@@ -14728,13 +14728,13 @@
           "copy": "Kopieren",
           "copied": "Kopiert",
           "recipes": "Rezepte",
-          "recipesHelp": "Hier erscheinen Rezepte aus orca.yaml und aktivierten Plugins, mit denen sich direkt ein Arbeitsbereich starten lässt.",
+          "recipesHelp": "Hier erscheinen Rezepte aus agent-loft.yaml und aktivierten Plugins, mit denen sich direkt ein Arbeitsbereich starten lässt.",
           "checking": "Rezepte werden geprüft…",
           "none": "Noch keine Rezepte gefunden.",
           "cloudVmSkillTitle": "Skill zur Cloud-VM-Einrichtung",
           "cloudVmRefresh": "Cloud-VM-Rezepte aktualisieren",
           "setUpWithAgent": "Mit Agent einrichten",
-          "setUpWithAgentHint": "Startet deinen Standardagenten in {{repo}}. Er bearbeitet orca.yaml, führt die Doctor-Prüfungen aus, bis sie bestehen, und öffnet einen PR.",
+          "setUpWithAgentHint": "Startet deinen Standardagenten in {{repo}}. Er bearbeitet agent-loft.yaml, führt die Doctor-Prüfungen aus, bis sie bestehen, und öffnet einen PR.",
           "setUpWithAgentNoRepo": "Füge zuerst ein Projekt hinzu."
         },
         "ephemeralVmsExperimentalSetting": {
@@ -14776,7 +14776,7 @@
                 "tickets": "Tickets",
                 "issues": "Issues",
                 "skill": "Skill",
-                "orcaLinear": "orca-linear"
+                "orcaLinear": "agent-loft-linear"
               }
             }
           }
@@ -14828,7 +14828,7 @@
         },
         "MobilePairingSetupSection": {
           "title": "Smartphone koppeln",
-          "overview": "Einen QR-Code generieren und anschließend in Orca Mobile unter „Pair Desktop“ scannen.",
+          "overview": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
           "step1Title": "Verbindung",
           "step2Title": "Adresse dieses Computers",
           "step2LocalDescription": "Das Smartphone muss diese Adresse über Tailscale oder WLAN erreichen können.",
@@ -14853,14 +14853,14 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "So funktioniert Linear in Orca: Issues durchsuchen, verknüpfte Arbeitsbereiche starten und Tickets durch Agenten mit /orca-linear aktualisieren lassen.",
+          "description": "So funktioniert Linear in Orca: Issues durchsuchen, verknüpfte Arbeitsbereiche starten und Tickets durch Agenten mit /agent-loft-linear aktualisieren lassen.",
           "howToUse": "Beispiel-Prompts",
           "howToUseDescription": "Auf eine Karte klicken, um einen Prompt zu kopieren. Diese Prompts nach der Installation des Skills in einem mit Linear verknüpften Worktree verwenden.",
           "manageConnectionHint": "Verbundene Linear-Arbeitsbereiche und API-Schlüssel prüfen unter",
           "manageConnectionLink": "Integrationen"
         },
         "MobileRelayBetaNotice": {
-          "notice": "Orca Relay befindet sich in der Betaphase."
+          "notice": "Cloud-Relay ist im lokalen Agent Loft deaktiviert."
         },
         "EditorFontFamilySetting": {
           "description": "Schriftart für Datei-Editoren und Diff-Ansichten. Leer lassen, um die Terminal-Schriftart zu übernehmen.",
@@ -14912,9 +14912,9 @@
           "restarting": "Wird neu gestartet…",
           "updated": "Aktualisiert",
           "failed": "Aktualisierung fehlgeschlagen",
-          "nodeServerHelp": "Installiere die neuere Orca-Version auf dem Server und starte dann orca serve neu.",
+          "nodeServerHelp": "Installiere die neuere Orca-Version auf dem Server und starte dann agent-loft serve neu.",
           "updaterNotStartedHelp": "Orca auf diesem Server hat seinen Updater nicht gestartet. Starte Orca dort neu und prüfe erneut, oder aktualisiere es auf dem Server.",
-          "headlessServeHelp": "Dieser Server führt orca serve ohne Update-Supervisor aus. Aktualisiere Orca auf dem Server und starte dann den Dienst neu.",
+          "headlessServeHelp": "Dieser Server führt agent-loft serve ohne Update-Supervisor aus. Aktualisiere Orca auf dem Server und starte dann den Dienst neu.",
           "systemPackageHelp": "Aktualisiere Orca auf dem Server über dessen Paketmanager, zum Beispiel mit apt oder dnf für ein .deb- oder .rpm-Paket.",
           "disabledByHostPolicyHelp": "Der Administrator dieses Servers hat Orca-Updates ausgeschaltet.",
           "devBuildHelp": "Dieser Server führt einen Entwicklungs-Build aus. Aktualisiere ihn über seinen Quellcode-Checkout.",
@@ -15021,9 +15021,9 @@
           "gitTab": "Git-URL",
           "localLabel": "Plugin-Ordnerpfad",
           "localPlaceholder": "/Users/you/plugins/my-plugin oder C:\\Users\\you\\plugins\\my-plugin",
-          "localHelp": "Vollständiger Pfad zu einem Ordner auf diesem Computer, der orca-plugin.json enthält. Der Pfad wird genau wie eingegeben verwendet.",
+          "localHelp": "Vollständiger Pfad zu einem Ordner auf diesem Computer, der agent-loft-plugin.json enthält. Der Pfad wird genau wie eingegeben verwendet.",
           "gitLabel": "Repository-URL mit #ref",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/agent-loft-notes",
           "gitHelp": "Einen Repository-, Release- oder Tag-Link einfügen. Ohne #tag oder #commit verwendet Orca den neuesten Versions-Tag.",
           "cancel": "Abbrechen",
           "installing": "Wird installiert…",
@@ -15142,19 +15142,19 @@
           "commandLabel": "{{value0}} · Befehl für {{value1}}"
         },
         "pluginError": {
-          "installManifestMissing": "Keine lesbare orca-plugin.json gefunden. Den Stammordner des Plugins auswählen.",
-          "installManifestInvalid": "orca-plugin.json ist ungültig. Den Plugin-Autor bitten, das Manifest zu korrigieren.",
+          "installManifestMissing": "Keine lesbare agent-loft-plugin.json gefunden. Den Stammordner des Plugins auswählen.",
+          "installManifestInvalid": "agent-loft-plugin.json ist ungültig. Den Plugin-Autor bitten, das Manifest zu korrigieren.",
           "incompatible": "Dieses Plugin erfordert eine andere Orca-Version.",
           "installUnsafePath": "Das Plugin enthält einen unsicheren Dateipfad oder symbolischen Link und wurde nicht installiert.",
           "installLimit": "Das Plugin überschreitet die von Orca vorgegebenen Grenzen für Installationsgröße oder Dateianzahl.",
           "installGit": "Orca konnte die fixierte Git-Revision nicht abrufen. URL, #ref, Zugriffsrechte und die Git-Konfiguration des Systems prüfen.",
-          "invalidManifestMissing": "Im Stammordner des Plugins fehlt orca-plugin.json. Die Datei hinzufügen und anschließend die Plugins aktualisieren.",
-          "invalidManifest": "orca-plugin.json ist ungültig. Die Datei korrigieren und anschließend die Plugins aktualisieren.",
+          "invalidManifestMissing": "Im Stammordner des Plugins fehlt agent-loft-plugin.json. Die Datei hinzufügen und anschließend die Plugins aktualisieren.",
+          "invalidManifest": "agent-loft-plugin.json ist ungültig. Die Datei korrigieren und anschließend die Plugins aktualisieren.",
           "installedManifestUnloadable": "Diese Version kann in dieser Orca-Version nicht geladen werden. Aktualisieren oder neu installieren.",
           "invalidArtifact": "Eine deklarierte Datei für einen Hintergrundprozess oder ein Panel fehlt oder ist unsicher. Die Plugin-Dateien korrigieren und anschließend aktualisieren.",
           "consentChanged": "Das Plugin wurde während der Prüfung geändert. Diesen Dialog schließen und die aktualisierten Berechtigungen prüfen.",
           "installGitMoved": "Das Repository hat sich geändert, nachdem Orca es geprüft hat. Erneut versuchen.",
-          "installReservedIdentity": "Dieses Plugin verwendet einen Namen, der offiziellen Orca-Plugins vorbehalten ist, die nur aus dem Orca-Katalog installiert werden. Ändere für deine eigene Kopie oder deinen Fork \"id\" in orca-plugin.json so, dass sie nicht mit \"orca-\" beginnt, und setze \"publisher\" auf deinen eigenen Namen."
+          "installReservedIdentity": "Dieses Plugin verwendet einen Namen, der offiziellen Orca-Plugins vorbehalten ist, die nur aus dem Orca-Katalog installiert werden. Ändere für deine eigene Kopie oder deinen Fork \"id\" in agent-loft-plugin.json so, dass sie nicht mit \"orca-\" beginnt, und setze \"publisher\" auf deinen eigenen Namen."
         },
         "plugins": {
           "search": {
@@ -15173,7 +15173,7 @@
           "manageKeys": "Schlüssel verwalten",
           "addAccess": "Zugang hinzufügen",
           "setupSkillTitle": "2. Den Agenten-Skill installieren",
-          "setupSkillBody": "Agenten nutzen /orca-linear, um Tickets einzuordnen, Updates zu posten und Pull Requests oder Merge Requests zu verknüpfen.",
+          "setupSkillBody": "Agenten nutzen /agent-loft-linear, um Tickets einzuordnen, Updates zu posten und Pull Requests oder Merge Requests zu verknüpfen.",
           "setupVisibleTitle": "3. Linear in Aufgaben anzeigen",
           "setupVisibleBody": "Hält Linear in der Quellenauswahl unter Aufgaben und in den Verknüpfungen der Seitenleiste sichtbar.",
           "setupTitle": "Einrichtungscheckliste",
@@ -15184,8 +15184,8 @@
           "notesIntro": "Kurze Hinweise für die Zeit nach der Verbindung mit Linear und der Installation des Skills.",
           "noteLinkedTitle": "Von einem Linear-Issue aus starten",
           "noteLinkedBody": "Ticket-Aktionen funktionieren am besten in einem über Aufgaben erstellten Worktree, damit das Issue als Kontext verknüpft bleibt.",
-          "noteSlashTitle": "/orca-linear erwähnen",
-          "noteSlashBody": "Im Chat /orca-linear verwenden oder die Aufgabe in Alltagssprache beschreiben, damit der Agent den Skill für die jeweilige Anfrage lädt.",
+          "noteSlashTitle": "/agent-loft-linear erwähnen",
+          "noteSlashBody": "Im Chat /agent-loft-linear verwenden oder die Aufgabe in Alltagssprache beschreiben, damit der Agent den Skill für die jeweilige Anfrage lädt.",
           "noteKeysTitle": "Schlüssel sind an die Laufzeitumgebung gebunden",
           "noteKeysBody": "API-Schlüssel und Arbeitsbereiche werden für die aktive Laufzeitumgebung gespeichert.",
           "noteVisibilityTitle": "Ausblenden ≠ Verbindung trennen",
@@ -15202,7 +15202,7 @@
           "connectedHint": "Arbeitsbereiche und Schlüssel werden für die aktive Laufzeitumgebung gespeichert. Weitere Zugänge können jederzeit hinzugefügt werden.",
           "recheck": "Verbindung erneut prüfen",
           "skillTitle": "Linear-Agenten-Skill installieren",
-          "skillDescription": "Stellt Agenten /orca-linear bereit, um Tickets zu lesen, Aktualisierungen zu veröffentlichen, Status zu ändern und Pull Requests oder Merge Requests zu verknüpfen.",
+          "skillDescription": "Stellt Agenten /agent-loft-linear bereit, um Tickets zu lesen, Aktualisierungen zu veröffentlichen, Status zu ändern und Pull Requests oder Merge Requests zu verknüpfen.",
           "skillBlocked": "Zuerst Linear verbinden und anschließend den Skill für Agenten installieren.",
           "skillPanelTitle": "Linear-Skill",
           "showDescription": "Linear in die Quellenauswahl auf der Seite Aufgaben und die Verknüpfungen der Seitenleiste aufnehmen."
@@ -15233,7 +15233,7 @@
         "RuntimeHostAccessForm": {
           "namePlaceholder": "Linux-Arbeitsstation",
           "accessLink": "Zugriffslink",
-          "accessLinkPlaceholder": "orca://pair?code=...",
+          "accessLinkPlaceholder": "agent-loft://pair?code=...",
           "accessLinkHelp": "Orca zeigt das Ziel vor dem Verbindungsaufbau an. Zugangsdaten bleiben verborgen.",
           "destination": "Link-Ziel",
           "loopbackTitle": "Dieser Link verweist auf dieses Gerät zurück",
@@ -15925,7 +15925,7 @@
           "success": "Erneut mit {{name}} gekoppelt",
           "failed": "Erneute Kopplung fehlgeschlagen",
           "descriptionShareComputer": "{{name}} akzeptiert diesen Computer nicht mehr. Auf {{name}} „Einstellungen → Entfernte Orca-Server → Diesen Computer freigeben“ öffnen, einen Link für eine weitere Orca-Instanz erstellen und hier einfügen.",
-          "accessLinkHelp": "Führe auf einem Server ohne Bildschirm dort `orca pair` aus, um einen Link zu erhalten."
+          "accessLinkHelp": "Führe auf einem Server ohne Bildschirm dort `agent-loft pair` aus, um einen Link zu erhalten."
         },
         "usageCredentialHost": {
           "outdated": "Orca auf {{host}} aktualisieren, um diesen Schlüssel dort zu speichern.",
@@ -18736,15 +18736,15 @@
           "aa97420ba4": "Installationslink kopieren",
           "ac1eb64952": "Android",
           "711e6f4b47": "iOS",
-          "e75647ace0": "Scanne diesen Download-QR-Code mit der Kamera deines Smartphones. Orca Mobile ist schon installiert? Weiter zu Schritt 2 für den Kopplungs-QR-Code.",
+          "e75647ace0": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
           "0d9b33299e": "App herunterladen.",
           "92ddfdfa1f": "Schritt 1 von 2",
           "ff48d9d520": "Weiteres Gerät koppeln",
           "f9cbf4bb53": "Gerätezugriff widerrufen",
           "34f878d04f": "Zugriff für {{value0}} widerrufen",
           "94829abdb1": "Gekoppelt",
-          "266c18c105": "Orca Mobile öffnen, um die Arbeit fortzusetzen, oder ein weiteres Gerät koppeln.",
-          "5410d55d79": "Orca Mobile",
+          "266c18c105": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
+          "5410d55d79": "Mobilkopplung (deaktiviert)",
           "10d27b4cba": "Loslegen",
           "da1d5e5ed0": "Verfügbar für",
           "ec0607bf66": "Unterstützte mobile Plattformen",
@@ -18754,7 +18754,7 @@
           "e59a252eca": "Code erneut generieren",
           "d0b52871ce": "Die Smartphones sind gekoppelt.",
           "051978a785": "Das Smartphone ist gekoppelt.",
-          "pairingQrError": "Dieser Kopplungscode konnte nicht als QR-Code dargestellt werden. Stattdessen in Orca Mobile kopieren.",
+          "pairingQrError": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
           "noRelayCode": "Kein Kopplungscode verfügbar",
           "noPairingCode": "Kein Kopplungscode verfügbar",
           "qrSignInRequired": "Anmelden, um einen Relay-Kopplungscode zu erstellen",
@@ -18769,7 +18769,7 @@
           "androidHelp": {
             "guide": "Installationsanleitung"
           },
-          "openAppAndScan": "Orca Mobile öffnen, auf <strong>Desktop koppeln</strong> tippen und den Code scannen."
+          "openAppAndScan": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert."
         },
         "MobilePage": {
           "e17393c6a3": "Smartphone-Vorschau",
@@ -18785,7 +18785,7 @@
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Schließen · Esc",
-          "9883b58693": "Orca Mobile schließen",
+          "9883b58693": "Mobilkopplung (deaktiviert)",
           "fb5f28330e": "In der Seitenleiste anzeigen",
           "c669abcf8f": "Aus der Seitenleiste ausblenden",
           "e1c7b4a92d": "Unter Einstellungen > Mobil konfigurieren.",
@@ -18794,7 +18794,7 @@
         "PhoneCarousel": {
           "96d651cb87": "Terminal-Sitzung",
           "93217b41c1": "Worktree-Liste",
-          "89c7713645": "Orca Mobile-Startbildschirm"
+          "89c7713645": "Mobilkopplung (deaktiviert)"
         },
         "mobile": {
           "platform": {
@@ -18853,7 +18853,7 @@
           "title": "Benutzerdefinierte Netzwerkadresse",
           "description": "Eine vom Smartphone erreichbare Adresse bekannt geben – zum Beispiel einen Tailscale-Hostnamen, eine IP-Adresse oder eine Reverse-Proxy-URL.",
           "label": "Adresse",
-          "placeholder": "home.example.com:8443 oder https://example.com/orca",
+          "placeholder": "home.example.com:8443 oder https://example.com/agent-loft",
           "hint": "IPv4-/IPv6-Adresse, Hostnamen oder vollständige HTTP(S)-/WebSocket-URL eingeben. Ports sind optional.",
           "cancel": "Abbrechen",
           "use": "Adresse verwenden",
@@ -18868,24 +18868,24 @@
           "remove-custom": "{{address}} entfernen"
         },
         "WindowsFirewallNotice": {
-          "repair-success": "Windows Firewall lässt Orca Mobile jetzt in privaten Netzwerken zu",
+          "repair-success": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
           "repair-failed": "Die Regeln von Windows Firewall konnten nicht aktualisiert werden",
           "public-title": "Windows stuft dieses Netzwerk als öffentlich ein",
           "missing-title": "Smartphone-Verbindungen durch Windows Firewall zulassen",
-          "public-description": "Dieses vertrauenswürdige Wi-Fi-Netzwerk auf „Private“ umstellen, bevor Orca Mobile-Verbindungen zugelassen werden.",
+          "public-description": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
           "missing-description": "Windows blockiert möglicherweise den Kopplungsserver. Eine Regel für diese Orca-App und TCP-Port {{port}} in Netzwerken vom Typ „Private“ hinzufügen.",
           "open-settings": "Netzwerkeinstellungen öffnen",
           "waiting": "Warten auf Windows…",
           "allow": "Smartphone-Verbindungen zulassen",
           "repair-unverified": "Der Zugriff durch Windows Firewall konnte nicht überprüft werden",
-          "blocked-title": "Windows blockiert möglicherweise Orca Mobile",
+          "blocked-title": "Mobilkopplung (deaktiviert)",
           "blocked-description": "Eine vorhandene eingehende Regel vom Typ „Block“ kann die Kopplungsausnahme außer Kraft setzen. Die Reparatur entfernt widersprüchliche TCP-Regeln für diese Orca-App und lässt anschließend Port {{port}} in Netzwerken vom Typ „Private“ zu.",
           "repair": "Firewall-Zugriff reparieren",
-          "relay-note": "Die Kopplung funktioniert weiterhin über Orca Relay – diese Freigabe ermöglicht zusätzlich die schnellere lokale Verbindung."
+          "relay-note": "Cloud-Relay ist im lokalen Agent Loft deaktiviert."
         },
         "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Erneuter Versuch mit Orca Relay…",
-          "unavailableTitle": "Orca Relay ist auf diesem Desktop-Computer nicht verfügbar.",
+          "retryingTitle": "Cloud-Relay (deaktiviert)",
+          "unavailableTitle": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
           "title": "Relay-Kopplungscode konnte nicht erstellt werden.",
           "retryingBody": "Ein neuer Kopplungscode wird erstellt. Dies kann über eine entfernte Verbindung einen Moment dauern.",
           "unavailableBody": "LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln.",
@@ -18894,12 +18894,12 @@
           "retrying": "Wird erneut versucht…",
           "retry": "Relay erneut versuchen",
           "copyDiagnostics": "Diagnosedaten kopieren",
-          "reconnectTitle": "Die Sitzung des Orca-Kontos ist abgelaufen.",
-          "reconnectBody": "Erneut anmelden, um Orca Relay zu nutzen, oder LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln.",
-          "notEntitledTitle": "Orca Relay ist in diesem Orca-Konto nicht enthalten.",
-          "rateLimitedBody": "Orca Relay ist ausgelastet. Eine Minute warten und erneut versuchen oder LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln.",
-          "signInTitle": "Orca Relay erfordert ein Orca-Konto.",
-          "signInBody": "Melde dich unter Einstellungen > Orca-Konto an, um Orca Relay zu nutzen, oder nutze LAN zum Koppeln über Tailscale oder dasselbe WLAN."
+          "reconnectTitle": "Cloud-Kontofunktionen sind im lokalen Agent Loft deaktiviert.",
+          "reconnectBody": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
+          "notEntitledTitle": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
+          "rateLimitedBody": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
+          "signInTitle": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
+          "signInBody": "Cloud-Relay ist im lokalen Agent Loft deaktiviert."
         },
         "relayClockSkewMessage": {
           "message": "Die Uhr deines Computers geht um etwa {{seconds}} Sekunden falsch. Aktiviere die automatische Zeiteinstellung und versuche es erneut."
@@ -18916,7 +18916,7 @@
           "cliBadge": "CLI",
           "localBadge": "Dieser Computer",
           "relayBadge": "Relay",
-          "cliBody": "Über die Befehlszeile auf diesem Computer erstellt. Widerrufe ihn, wenn du <code>orca pair</code> nicht ausgeführt hast.",
+          "cliBody": "Über die Befehlszeile auf diesem Computer erstellt. Widerrufe ihn, wenn du <code>agent-loft pair</code> nicht ausgeführt hast.",
           "pairedLoopbackBody": "{{deviceName}} hat sich von diesem Computer aus verbunden. Widerrufe den Zugriff, falls das unerwartet war.",
           "pairedPublicBody": "{{deviceName}} hat sich über ein externes Netzwerk verbunden. Widerrufe den Zugriff, falls das unerwartet war.",
           "pairedRelayBody": "{{deviceName}} hat sich über Orca Relay verbunden.",
@@ -19407,7 +19407,7 @@
             "4795ac2d4a": "Beispielanfragen:",
             "53905bd076": "Entwicklungsvorschau: Das Terminal zur Skill-Einrichtung wird geöffnet.",
             "1da82af45b": "Bei der Orca CLI besteht Handlungsbedarf",
-            "ce13a742d0": "`orca` wurde in PATH registriert.",
+            "ce13a742d0": "`agent-loft` wurde in PATH registriert (das bisherige `orca` funktioniert weiterhin).",
             "d1a86c7eb5": "Einstellungen öffnen, um die CLI-Einrichtung abzuschließen.",
             "cliInstallFailed": "Orca CLI konnte nicht installiert werden.",
             "splitPrPrompt": "„Teile diesen PR auf zwei <term>Worktrees</term> auf und erstelle für jeden einen PR.“"
@@ -19526,7 +19526,7 @@
           },
           "MobileEmulatorAgentSetupGuideSteps": {
             "21f5687c07": "Orca-CLI-Skill",
-            "64fb057667": "Vermittelt Agenten die Befehle von orca emulator für diesen Worktree."
+            "64fb057667": "Vermittelt Agenten die Befehle von agent-loft emulator für diesen Worktree."
           },
           "MobileEmulatorTabIntroCallout": {
             "1924982130": "Ausblenden",
@@ -21209,7 +21209,7 @@
           "deleteExternalAutomationDescription": "<name/> aus <provider/> auf <host/> löschen.",
           "runUsageSummaryTokens_one": "ca. {{cost}} · {{tokens}} Token",
           "runUsageSummaryTokens_other": "ca. {{cost}} · {{tokens}} Tokens",
-          "setupSkippedChanged": "Die Einrichtung wurde nicht ausgeführt: Der Branch dieser Ausführung enthält andere orca.yaml-Einrichtungsbefehle als die, die beim Speichern der Automatisierung genehmigt wurden. Speichere die Automatisierung erneut, um die aktuellen Befehle zu prüfen."
+          "setupSkippedChanged": "Die Einrichtung wurde nicht ausgeführt: Der Branch dieser Ausführung enthält andere agent-loft.yaml-Einrichtungsbefehle als die, die beim Speichern der Automatisierung genehmigt wurden. Speichere die Automatisierung erneut, um die aktuellen Befehle zu prüfen."
         },
         "AutomationsPageSkeleton": {
           "55527b7bcf": "Automatisierungen werden geladen"
@@ -25877,20 +25877,20 @@
       },
       "RepositoryHooksSection": {
         "approveOrcaYaml": "Genehmigen",
-        "approveOrcaYamlAria": "Skripte aus orca.yaml genehmigen",
+        "approveOrcaYamlAria": "Skripte aus agent-loft.yaml genehmigen",
         "keywordApproval": "Genehmigung",
         "keywordApprove": "genehmigen",
         "keywordRevoke": "widerrufen",
         "keywordTrust": "Vertrauen",
         "orcaYamlApprovalDescription": "Genehmige gemeinsam genutzte Repository-Skripte, damit sie ohne Rückfrage ausgeführt werden können.",
-        "orcaYamlApprovalTitle": "Skripte aus orca.yaml",
+        "orcaYamlApprovalTitle": "Skripte aus agent-loft.yaml",
         "orcaYamlApproved": "Genehmigt",
         "orcaYamlNeedsApproval": "Genehmigung erforderlich",
         "revokeOrcaYamlApproval": "Widerrufen",
-        "revokeOrcaYamlApprovalAria": "Genehmigung für Skripte aus orca.yaml widerrufen",
+        "revokeOrcaYamlApprovalAria": "Genehmigung für Skripte aus agent-loft.yaml widerrufen",
         "folderRunPolicyDescription": "Standardverhalten beim Erstellen eines neuen Arbeitsbereichs.",
         "folderTitle": "Arbeitsbereich-Hooks",
-        "folderDescription": "Skripte, die in diesem Ordner ausgeführt werden, wenn ein Arbeitsbereich erstellt oder entfernt wird. Alle Arbeitsbereiche teilen sich den Ordner. Lokale Skripte werden auf diesem Computer gespeichert; `orca.yaml`-Skripte werden mit deinem Team geteilt.",
+        "folderDescription": "Skripte, die in diesem Ordner ausgeführt werden, wenn ein Arbeitsbereich erstellt oder entfernt wird. Alle Arbeitsbereiche teilen sich den Ordner. Lokale Skripte werden auf diesem Computer gespeichert; `agent-loft.yaml`-Skripte werden mit deinem Team geteilt.",
         "folderSetupDescription": "Lokale und geteilte Skripte, die nach dem Erstellen eines neuen Arbeitsbereichs ausgeführt werden.",
         "folderArchiveDescription": "Lokale und geteilte Skripte, die vor dem Entfernen eines Arbeitsbereichs ausgeführt werden.",
         "folderSetupFieldDescription": "Wird nach dem Erstellen eines neuen Arbeitsbereichs ausgeführt; untergeordnete Worktrees erstellen, Abhängigkeiten installieren, env-Dateien kopieren.",
@@ -26147,7 +26147,7 @@
         "credentials": {
           "dialog": {
             "createToken": "Token erstellen",
-            "environmentManagedLine": "Durch ORCA_BITBUCKET_*-Umgebungsvariablen festgelegt. Entferne sie, um hier eines zu speichern.",
+            "environmentManagedLine": "Durch AGENT_LOFT_BITBUCKET_*-Umgebungsvariablen festgelegt. Entferne sie, um hier eines zu speichern.",
             "accessTokenNeeds": "Benötigt Lesezugriff auf Pull-Requests.",
             "atlassianEmail": "Atlassian-E-Mail",
             "requiredScopes": "Erforderliche Bereiche",
@@ -26213,7 +26213,7 @@
         "server": {
           "sectionDescription": "Das Orca-Konto, unter dem {{host}} läuft, für Slack, GitHub, Linear und Webhooks seiner Bots.",
           "unread": "Das Orca-Konto von {{host}} kann nicht gelesen werden. Aktualisiere {{host}} oder verbinde dich erneut.",
-          "signInThere": "Führe `orca auth login` auf {{host}} aus, um es anzumelden.",
+          "signInThere": "Cloud-Kontofunktionen sind auf {{host}} im lokalen Agent Loft deaktiviert.",
           "wslConnecting": "Verbindung zu {{host}} wird hergestellt…",
           "wslNotConnected": "Verbinde {{host}} unter Einstellungen → Entfernte Orca-Server, um dessen Orca-Konto anzuzeigen oder anzumelden."
         }
@@ -26348,8 +26348,8 @@
         "askRunSetup": "Einrichtung jetzt ausführen?",
         "askRunDefaultTabs": "Standard-Tab-Befehle jetzt ausführen?",
         "askRunSetupAndDefaultTabs": "Einrichtung und Standard-Tab-Befehle jetzt ausführen?",
-        "yamlSource": "orca.yaml",
-        "bothSources": "orca.yaml + lokal",
+        "yamlSource": "agent-loft.yaml",
+        "bothSources": "agent-loft.yaml + lokal",
         "localSource": "Lokale Einstellungen"
       },
       "setupCheckFailed": "Die Einrichtungskonfiguration konnte nicht geprüft werden. Versuche es erneut."
@@ -26700,7 +26700,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "Um ein Smartphone mit diesem Server zu koppeln, öffne ein Terminal und führe `orca pair --mobile` aus."
+        "pairFromTerminal": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert."
       }
     }
   },
@@ -26794,7 +26794,7 @@
       "continueButton": "Ohne CLI fortfahren",
       "title": "Orca-CLI nicht verfügbar",
       "message": "Orca konnte seine lokale Befehlsübertragung nicht starten.",
-      "detail": "Orca funktioniert weiterhin, aber Befehle wie orca status, orca terminal und orchestration sind in dieser Sitzung nicht verfügbar.\n\n{{guidance}}\n\nUrsache: {{cause}}",
+      "detail": "Orca funktioniert weiterhin, aber Befehle wie agent-loft status, agent-loft terminal und orchestration sind in dieser Sitzung nicht verfügbar.\n\n{{guidance}}\n\nUrsache: {{cause}}",
       "guidance": {
         "permissionDenied": "Orca konnte seine Laufzeitdatei nicht schreiben. Die Berechtigungen für Orcas Datenordner prüfen und anschließend neu starten.",
         "storageUnavailable": "Der Datenträger ist möglicherweise voll oder schreibgeschützt. Speicherplatz freigeben und Orca anschließend neu starten.",
@@ -27098,11 +27098,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} ist nicht authentifiziert. Nächster Schritt: {{command}} in dieser Umgebung ausführen.",
       "authRequiredVariable": "{{providerName}} ist nicht authentifiziert. Nächster Schritt: {{variable}} in dieser Umgebung setzen.",
-      "authRequiredGitea": "Gitea ist nicht authentifiziert. Nächster Schritt: ORCA_GITEA_TOKEN und die URL deines Gitea-Servers unter Einstellungen > Integrationen (oder ORCA_GITEA_API_BASE_URL) in dieser Umgebung setzen.",
-      "authRequiredBitbucket": "Bitbucket ist nicht authentifiziert. Nächster Schritt: Bitbucket unter Einstellungen > Integrationen verbinden oder ORCA_BITBUCKET_* in dieser Umgebung setzen.",
+      "authRequiredGitea": "Gitea ist nicht authentifiziert. Nächster Schritt: AGENT_LOFT_GITEA_TOKEN und die URL deines Gitea-Servers unter Einstellungen > Integrationen (oder AGENT_LOFT_GITEA_API_BASE_URL) in dieser Umgebung setzen.",
+      "authRequiredBitbucket": "Bitbucket ist nicht authentifiziert. Nächster Schritt: Bitbucket unter Einstellungen > Integrationen verbinden oder AGENT_LOFT_BITBUCKET_* in dieser Umgebung setzen.",
       "signInHintCommand": "{{command}} in dieser Umgebung ausführen",
       "signInHintVariable": "{{variable}} in dieser Umgebung setzen",
-      "signInHintGitea": "ORCA_GITEA_TOKEN und die URL deines Gitea-Servers unter Einstellungen > Integrationen setzen",
+      "signInHintGitea": "AGENT_LOFT_GITEA_TOKEN und die URL deines Gitea-Servers unter Einstellungen > Integrationen setzen",
       "signInHintBitbucket": "Bitbucket unter Einstellungen > Integrationen verbinden",
       "dirty": "Zuerst lokale Änderungen committen oder verwerfen und dann {{reviewLabel}} erstellen.",
       "detachedHead": "Zuerst zu einem Branch wechseln und dann {{reviewLabel}} erstellen.",
@@ -28291,17 +28291,17 @@
     },
     "setupTerminalTitle": "Einrichtung",
     "setupTrust": {
-      "createdBranchSkipped": "Die Einrichtung wurde nicht ausgeführt: Der Branch dieses Arbeitsbereichs enthält andere orca.yaml-Einrichtungsbefehle als die von dir genehmigten.",
+      "createdBranchSkipped": "Die Einrichtung wurde nicht ausgeführt: Der Branch dieses Arbeitsbereichs enthält andere agent-loft.yaml-Einrichtungsbefehle als die von dir genehmigten.",
       "runFailed": "Die Einrichtung konnte nicht gestartet werden.",
-      "changedAgain": "Die Einrichtung wurde nicht ausgeführt: Die orca.yaml dieses Arbeitsbereichs hat sich seit deiner Prüfung erneut geändert.",
+      "changedAgain": "Die Einrichtung wurde nicht ausgeführt: Die agent-loft.yaml dieses Arbeitsbereichs hat sich seit deiner Prüfung erneut geändert.",
       "hostUnsupported": "Genehmigt. Aktualisiere Orca auf dem Host des Arbeitsbereichs, um die Einrichtung für einen bestehenden Arbeitsbereich auszuführen.",
       "reviewAction": "Einrichtung prüfen",
       "branchDiffersTitle": "Der Branch dieses Arbeitsbereichs hat andere Einrichtungsbefehle",
-      "branchDiffersBody": "Der Arbeitsbereich wurde erstellt, aber die Einrichtung wurde übersprungen: Die Befehle in <code>orca.yaml</code> unterscheiden sich von den genehmigten Befehlen. Führe die neuen Befehle nur für diesen Arbeitsbereich aus und nur, wenn du <repo/> vertraust.",
+      "branchDiffersBody": "Der Arbeitsbereich wurde erstellt, aber die Einrichtung wurde übersprungen: Die Befehle in <code>agent-loft.yaml</code> unterscheiden sich von den genehmigten Befehlen. Führe die neuen Befehle nur für diesen Arbeitsbereich aus und nur, wenn du <repo/> vertraust.",
       "branchSetupScript": "Einrichtungsskript des Branches",
       "runOnce": "Einmal ausführen",
       "alwaysTrust": "Immer vertrauen",
-      "alwaysTrustScope": "Mit „Immer vertrauen“ führt Orca künftige Befehle aus <code>orca.yaml</code> in <repo/> auch nach Änderungen ohne Nachfrage aus."
+      "alwaysTrustScope": "Mit „Immer vertrauen“ führt Orca künftige Befehle aus <code>agent-loft.yaml</code> in <repo/> auch nach Änderungen ohne Nachfrage aus."
     },
     "delete": {
       "loss": {
@@ -28372,8 +28372,8 @@
     "archiveTrust": {
       "deletedApproveTitle": "Archivierungsskript aus {{repo}} genehmigen?",
       "deletedApproveBody": "Der Arbeitsbereich wurde gelöscht, ohne das Skript auszuführen. Genehmige es, damit es ausgeführt werden kann, wenn künftig Arbeitsbereiche entfernt werden. Genehmige es nur, wenn du <repo/> vertraust.",
-      "inspectionFailed": "orca.yaml konnte zur Genehmigung nicht geladen werden.",
-      "inspectionFailedDescription": "Prüfe, ob der Host des Repositorys erreichbar und orca.yaml gültig ist. Versuche es dann erneut."
+      "inspectionFailed": "agent-loft.yaml konnte zur Genehmigung nicht geladen werden.",
+      "inspectionFailedDescription": "Prüfe, ob der Host des Repositorys erreichbar und agent-loft.yaml gültig ist. Versuche es dann erneut."
     },
     "archiveWarning": {
       "orManualHowToRun": "Oder führe das Archivierungsskript manuell aus dem Repository aus.",
@@ -28386,9 +28386,9 @@
       "checkoutMissingHowToRun": "Führe das Archivierungsskript manuell im Repository aus, falls noch eine Bereinigung nötig ist.",
       "hostUnsupported": "Archivierungsskript wurde nicht ausgeführt: Der Arbeitsbereichs-Host benötigt ein Update, um Archivierungsskripte auszuführen.",
       "hostUnsupportedHowToRun": "Aktualisiere Orca auf dem Arbeitsbereichs-Host oder führe das Archivierungsskript manuell im Repository aus.",
-      "unapproved": "Archivierungsskript wurde nicht ausgeführt: orca.yaml wurde nicht genehmigt.",
+      "unapproved": "Archivierungsskript wurde nicht ausgeführt: agent-loft.yaml wurde nicht genehmigt.",
       "reviewHowToRun": "Prüfe sie unter Projekteinstellungen › Hooks oder führe das Archivierungsskript manuell im Repository aus.",
-      "trustCheckFailed": "Archivierungsskript wurde nicht ausgeführt: Orca konnte die Vertrauensstellung von orca.yaml vor dem Löschen nicht prüfen.",
+      "trustCheckFailed": "Archivierungsskript wurde nicht ausgeführt: Orca konnte die Vertrauensstellung von agent-loft.yaml vor dem Löschen nicht prüfen.",
       "undecided": "Archivierungsskript wurde nicht ausgeführt: Die Hook-Genehmigung wurde vor dem Löschen nicht abgeschlossen.",
       "notAttempted": "Archivierungsskript wurde nicht ausgeführt: Es wurde beim Löschen nicht gestartet.",
       "openSettings": "Projekteinstellungen"
@@ -28721,9 +28721,9 @@
       "teamUpdatePolicy": "Das Team verwaltet Orca-Updates.",
       "restartToInstallFailedMac": "Neustart zum Installieren des Updates fehlgeschlagen. Beende Orca, öffne es erneut und versuche es noch einmal.",
       "installerStartFailed": "Das Update-Installationsprogramm konnte nicht gestartet werden. Orca bleibt geöffnet.",
-      "runningInstancesCheckFailed": "Es konnte nicht geprüft werden, ob weitere Orca-Instanzen laufen. Orca bleibt geöffnet. Versuche es erneut. Wenn die Prüfung weiterhin fehlschlägt, schließe die anderen Orca-Instanzen und laufende orca serve-Server im Hintergrund und beende Orca, damit das Update beim Beenden installiert wird. Öffne Orca danach erneut.",
+      "runningInstancesCheckFailed": "Es konnte nicht geprüft werden, ob weitere Orca-Instanzen laufen. Orca bleibt geöffnet. Versuche es erneut. Wenn die Prüfung weiterhin fehlschlägt, schließe die anderen Orca-Instanzen und laufende agent-loft serve-Server im Hintergrund und beende Orca, damit das Update beim Beenden installiert wird. Öffne Orca danach erneut.",
       "serveRestartPrepareFailed": "Der überwachte Server-Neustart konnte nicht vorbereitet werden. Orca läuft weiter.",
-      "serveNotSupervised": "Dieser orca serve-Prozess wurde nicht von einem updatefähigen Supervisor gestartet. Lass ihn weiterlaufen und aktualisiere Orca über dessen Dienstmanager.",
+      "serveNotSupervised": "Dieser agent-loft serve-Prozess wurde nicht von einem updatefähigen Supervisor gestartet. Lass ihn weiterlaufen und aktualisiere Orca über dessen Dienstmanager.",
       "serveUpdateIncomplete": "Das Server-Update wurde nicht abgeschlossen: {{reason}}"
     },
     "automatic": {
@@ -29799,16 +29799,16 @@
       "asleep": "Im Ruhezustand"
     },
     "remoteServerPairingErrors": {
-      "invalidPairingCode": "Ungültiger Kopplungscode. Eine URL im Format orca://pair?... oder reine Kopplungsdaten erwartet.",
+      "invalidPairingCode": "Ungültiger Kopplungscode. Eine URL im Format agent-loft://pair?... oder reine Kopplungsdaten erwartet.",
       "selfPairingCode": "Dieser Kopplungscode gehört zu dieser Orca-Instanz selbst. Den Code stattdessen auf dem anderen Computer erzeugen.",
-      "managedDeployment": "Orca betreibt diesen Server für dich auf einem SSH-Host; seine Kopplung kann hier nicht ersetzt oder entfernt werden. Zur Stilllegung `orca environment stop --environment <name> --yes` ausführen oder Einstellungen > Orca auf SSH-Hosts verwenden; falls der Host nicht mehr vorhanden ist, `orca environment forget --environment <name> --yes` ausführen.",
-      "wslHostDeployment": "Orca betreibt diesen Server für dich in einer WSL-Distribution; seine Kopplung kann hier nicht ersetzt oder entfernt werden. Den WSL-Host in Orca entfernen oder `orca environment forget --environment <name> --yes` ausführen, um ihn ohne Verbindung zu seiner Distribution zu entfernen.",
+      "managedDeployment": "Orca betreibt diesen Server für dich auf einem SSH-Host; seine Kopplung kann hier nicht ersetzt oder entfernt werden. Zur Stilllegung `agent-loft environment stop --environment <name> --yes` ausführen oder Einstellungen > Orca auf SSH-Hosts verwenden; falls der Host nicht mehr vorhanden ist, `agent-loft environment forget --environment <name> --yes` ausführen.",
+      "wslHostDeployment": "Orca betreibt diesen Server für dich in einer WSL-Distribution; seine Kopplung kann hier nicht ersetzt oder entfernt werden. Den WSL-Host in Orca entfernen oder `agent-loft environment forget --environment <name> --yes` ausführen, um ihn ohne Verbindung zu seiner Distribution zu entfernen.",
       "sshAccessChangePending": "Die Änderung des SSH-Zugriffs für diesen Server wurde nicht abgeschlossen. Unter Einstellungen > Entfernte Orca-Server > SSH-Zugriff für gekoppelte Server erneut versuchen oder abbrechen, bevor die Kopplung ersetzt oder der Server entfernt wird.",
       "sshAccessLinked": "Die Verknüpfung des SSH-Zugriffs für diesen Server unter Einstellungen > Entfernte Orca-Server > SSH-Zugriff für gekoppelte Server aufheben, bevor die Kopplung ersetzt oder der Server entfernt wird.",
       "alreadyPairedCloudWorkspace": "Dieser Server ist bereits als „{{name}}“ gekoppelt. Er gehört zu einem Cloud-Arbeitsbereich, der ihn beim Fortsetzen erneut koppelt.",
       "alreadyPairedCloudIdentity": "Dieser Server ist bereits als „{{name}}“ gekoppelt. Der Server des Cloud-Arbeitsbereichs verwendet die Identität dieses Servers erneut und wurde daher nicht gespeichert.",
       "alreadyPairedWslHost": "Dieser Server ist bereits als „{{name}}“ gekoppelt. Orca verwaltet ihn als WSL-Host, daher kann seine Kopplung hier nicht ersetzt werden.",
-      "alreadyPairedManagedDeployment": "Dieser Server ist bereits als „{{name}}“ gekoppelt. Orca betreibt diesen Server für dich auf einem SSH-Host; seine Kopplung kann hier nicht ersetzt oder entfernt werden. Zur Stilllegung `orca environment stop --environment <name> --yes` ausführen oder Einstellungen > Orca auf SSH-Hosts verwenden; falls der Host nicht mehr vorhanden ist, `orca environment forget --environment <name> --yes` ausführen.",
+      "alreadyPairedManagedDeployment": "Dieser Server ist bereits als „{{name}}“ gekoppelt. Orca betreibt diesen Server für dich auf einem SSH-Host; seine Kopplung kann hier nicht ersetzt oder entfernt werden. Zur Stilllegung `agent-loft environment stop --environment <name> --yes` ausführen oder Einstellungen > Orca auf SSH-Hosts verwenden; falls der Host nicht mehr vorhanden ist, `agent-loft environment forget --environment <name> --yes` ausführen.",
       "alreadyPairedSshAccessChangePending": "Dieser Server ist bereits als „{{name}}“ gekoppelt. Die Änderung des SSH-Zugriffs für diesen Server wurde nicht abgeschlossen. Unter Einstellungen > Entfernte Orca-Server > SSH-Zugriff für gekoppelte Server erneut versuchen oder abbrechen, bevor die Kopplung ersetzt oder der Server entfernt wird.",
       "alreadyPairedSshAccessLinked": "Dieser Server ist bereits als „{{name}}“ gekoppelt. Die Verknüpfung des SSH-Zugriffs für diesen Server unter Einstellungen > Entfernte Orca-Server > SSH-Zugriff für gekoppelte Server aufheben, bevor die Kopplung ersetzt oder der Server entfernt wird.",
       "alreadyPairedAddAgain": "Dieser Server ist bereits als „{{name}}“ gekoppelt. Zum Aktualisieren seiner Verbindung unter Einstellungen > Entfernte Orca-Server erneut hinzufügen.",
@@ -30039,13 +30039,13 @@
     },
     "setupTrust": {
       "reviewTitle": "Neue Einrichtungsbefehle für diese Automatisierung genehmigen?",
-      "reviewBody": "Eine Ausführung hat die Einrichtung übersprungen, weil sich die Einrichtungsbefehle in der <code>orca.yaml</code> ihres Branches geändert haben. Nach der Genehmigung verwenden spätere Ausführungen diese Befehle. Genehmige nur, wenn du <repo/> vertraust.",
+      "reviewBody": "Eine Ausführung hat die Einrichtung übersprungen, weil sich die Einrichtungsbefehle in der <code>agent-loft.yaml</code> ihres Branches geändert haben. Nach der Genehmigung verwenden spätere Ausführungen diese Befehle. Genehmige nur, wenn du <repo/> vertraust.",
       "approved": "Einrichtung genehmigt. Spätere Ausführungen dieser Automatisierung führen sie aus.",
-      "skippedSinceApproved": "Die Einrichtung wurde bei dieser Ausführung nicht ausgeführt, weil sich die orca.yaml-Einrichtungsbefehle ihres Branches geändert haben. Sie wurden inzwischen genehmigt, daher führen spätere Ausführungen sie aus.",
-      "skippedReview": "Die Einrichtung wurde nicht ausgeführt: Der Branch dieser Ausführung enthält andere orca.yaml-Einrichtungsbefehle als die für diese Automatisierung genehmigten. Prüfe sie, damit spätere Ausführungen die Einrichtung ausführen.",
+      "skippedSinceApproved": "Die Einrichtung wurde bei dieser Ausführung nicht ausgeführt, weil sich die agent-loft.yaml-Einrichtungsbefehle ihres Branches geändert haben. Sie wurden inzwischen genehmigt, daher führen spätere Ausführungen sie aus.",
+      "skippedReview": "Die Einrichtung wurde nicht ausgeführt: Der Branch dieser Ausführung enthält andere agent-loft.yaml-Einrichtungsbefehle als die für diese Automatisierung genehmigten. Prüfe sie, damit spätere Ausführungen die Einrichtung ausführen.",
       "reviewAction": "Einrichtung prüfen",
       "listSkipped": "Einrichtung übersprungen",
-      "listSkippedTitle": "Die letzte Ausführung hat die Einrichtung übersprungen, weil sich die orca.yaml-Einrichtungsbefehle ihres Branches geändert haben. Prüfe sie über das Aktionsmenü."
+      "listSkippedTitle": "Die letzte Ausführung hat die Einrichtung übersprungen, weil sich die agent-loft.yaml-Einrichtungsbefehle ihres Branches geändert haben. Prüfe sie über das Aktionsmenü."
     },
     "botTarget": {
       "chat": "Chat von {{name}}",
@@ -30424,7 +30424,7 @@
       "suspendExitedWithoutCode": "Anhalten wurde mit unbekanntem Code beendet.",
       "resumeExited": "Fortsetzen wurde mit Code {{exitCode}} beendet.",
       "resumeExitedWithoutCode": "Fortsetzen wurde mit unbekanntem Code beendet.",
-      "recipeTimedOut": "Der Rezeptschritt {{mode}} wurde nicht innerhalb von {{timeout}} abgeschlossen, daher hat Orca ihn gestoppt. Prüfe die Ausgabe des Rezepts oder erhöhe timeoutSeconds in orca.yaml, wenn er länger braucht.",
+      "recipeTimedOut": "Der Rezeptschritt {{mode}} wurde nicht innerhalb von {{timeout}} abgeschlossen, daher hat Orca ihn gestoppt. Prüfe die Ausgabe des Rezepts oder erhöhe timeoutSeconds in agent-loft.yaml, wenn er länger braucht.",
       "provisionInterrupted": "Orca wurde beendet, während diese VM erstellt wurde. Lösche sie, um Ressourcen beim Anbieter freizugeben."
     }
   },

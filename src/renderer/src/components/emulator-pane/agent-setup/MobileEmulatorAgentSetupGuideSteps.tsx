@@ -32,7 +32,7 @@ export function MobileEmulatorAgentSetupGuideSteps({
         )}
         description={t(
           'auto.components.emulator.pane.MobileEmulatorAgentSetupGuideSteps.64fb057667',
-          'Teaches agents the orca emulator commands for this worktree.'
+          'Teaches agents the agent-loft emulator commands for this worktree.'
         )}
         skillNames={[ORCA_CLI_SKILL_NAME]}
         target={setup.skillRuntime.bundledSkillTarget}

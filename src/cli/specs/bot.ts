@@ -1,7 +1,9 @@
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 
-const BOT_NOTES = ['A bot lives on the computer that runs the command, in ~/.orca/bots/<name>.']
+const BOT_NOTES = [
+  'A bot lives on the computer that runs the command, in the bots/<name> folder under the current Agent Loft data directory.'
+]
 
 export const BOT_COMMAND_SPECS: CommandSpec[] = [
   {

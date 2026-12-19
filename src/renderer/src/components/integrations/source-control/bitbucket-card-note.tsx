@@ -41,7 +41,7 @@ export function BitbucketEnvHelp(): React.JSX.Element {
   const t = useTranslate()
   const text = t(
     'components.settings.bitbucket.credentials.dialog.environmentManagedLine',
-    'Set by ORCA_BITBUCKET_* environment variables. Unset them to save one here.'
+    'Set by AGENT_LOFT_BITBUCKET_* environment variables. Unset them to save one here.'
   )
   return (
     <HoverCard>

@@ -51,7 +51,7 @@ export const getPrivacyPaneSearchEntries = createLocalizedCatalog(() => [
     title: translate('auto.components.settings.privacy.search.6d258d2ed6', 'Diagnostics'),
     description: translate(
       'auto.components.settings.privacy.search.8b08f32366',
-      'App diagnostics and support sharing controls.'
+      'Local app diagnostics controls.'
     ),
     keywords: [
       ...translateSearchKeyword(
@@ -83,7 +83,7 @@ export const getPrivacyPaneSearchEntries = createLocalizedCatalog(() => [
       ),
       ...translateSearchKeyword(
         'auto.components.settings.privacy.search.69637f4dc4',
-        'orca_telemetry_disabled'
+        'agent_loft_telemetry_disabled'
       ),
       ...translateSearchKeyword('auto.components.settings.privacy.search.5854a5c752', 'ci'),
       ...translateSearchKeyword(

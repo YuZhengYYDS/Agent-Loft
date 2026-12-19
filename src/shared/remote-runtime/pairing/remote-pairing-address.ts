@@ -117,7 +117,7 @@ function mapPairingCodeFailure(reason: PairingCodeParseFailureReason): ParseHost
       return {
         ok: false,
         kind: 'mobile-only',
-        message: 'This link grants mobile-only access. Generate a link for another Orca client.'
+        message: 'This link grants mobile-only access. Generate a link for another Agent Loft client.'
       }
     case 'expired-link':
       return {
@@ -159,7 +159,7 @@ export function parseHostAccessLink(input: string): ParseHostAccessLinkResult {
     return {
       ok: false,
       kind: 'mobile-only',
-      message: 'This link grants mobile-only access. Generate a link for another Orca client.'
+      message: 'This link grants mobile-only access. Generate a link for another Agent Loft client.'
     }
   }
   let endpoint: URL

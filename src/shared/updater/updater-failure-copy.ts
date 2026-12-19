@@ -9,11 +9,11 @@ export const UPDATER_FAILURE_COPY = {
     'Could not restart to install the update. Quit and reopen Orca, then try again.',
   installerStartFailed: 'Could not start the update installer. Orca remains open.',
   runningInstancesCheckFailed:
-    'Could not check for other running Orca instances. Orca remains open. Try again. If the check keeps failing, close the other Orca instances and background orca serve servers, then quit Orca to let the update install on exit. Reopen Orca afterwards.',
+    'Could not check for other running Orca instances. Orca remains open. Try again. If the check keeps failing, close the other Orca instances and background agent-loft serve servers, then quit Orca to let the update install on exit. Reopen Orca afterwards.',
   serveRestartPrepareFailed:
     'Could not prepare the supervised server restart. Orca remains running.',
   serveNotSupervised:
-    'This orca serve process was not started by an update-capable supervisor. Keep it running and update Orca through its service manager.',
+    'This agent-loft serve process was not started by an update-capable supervisor. Keep it running and update Orca through its service manager.',
   serveUpdateIncomplete: 'The server update did not complete: {{reason}}',
   releaseNotReady: "A newer release isn't available for this device yet. Check again later.",
   updateServerUnreachable: "Couldn't reach the update server. Try again in a few minutes.",

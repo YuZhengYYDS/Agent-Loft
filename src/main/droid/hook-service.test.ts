@@ -136,7 +136,7 @@ describe('Droid managed hooks', () => {
       text: '{ // audit\n "Stop": [] }',
       state: 'partial',
       detail: (path: string): string | null =>
-        `Managed hook missing for events: Stop; ${path} has comments; Orca cannot edit it`
+        `Managed hook missing for events: Stop; ${path} has comments; Agent Loft cannot edit it`
     },
     { name: 'malformed', text: '{ "Stop": [', state: 'installed', detail: () => null }
   ])('installs settings.json hooks beside a $name hooks.json', async ({ text, state, detail }) => {
@@ -346,7 +346,7 @@ describe('Droid managed hooks', () => {
 
     expect(status).toMatchObject({
       state: 'partial',
-      detail: `Managed hook missing for events: Stop; ${hooksPath} has comments; Orca cannot edit it`
+      detail: `Managed hook missing for events: Stop; ${hooksPath} has comments; Agent Loft cannot edit it`
     })
     expect(readFileSync(hooksPath, 'utf-8')).toBe(userJsonc)
   })
@@ -375,7 +375,7 @@ describe('Droid managed hooks', () => {
     expect(status).toMatchObject({
       state: 'error',
       configPath: hooksPath,
-      detail: `${hooksPath} kept changing while Orca updated it`
+      detail: `${hooksPath} kept changing while Agent Loft updated it`
     })
     expect(readJson(hooksPath)).toEqual({
       Stop: [{ hooks: [{ type: 'command', command: `user-rev-${revision}` }] }]

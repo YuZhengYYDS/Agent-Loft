@@ -347,11 +347,11 @@
       "userAgent": {
         "title": "浏览器身份",
         "descriptionPageKinds": "为此电脑显示的所有页面选择用户代理，包括 SSH 页面和设为“此设备”的远程页面。更改在重新启动后生效",
-        "serverPagesNote": "“服务器（串流）”页面使用该服务器的设置；请在服务器上运行 orca browser identity set 更改",
+        "serverPagesNote": "“服务器（串流）”页面使用该服务器的设置；请在服务器上运行 agent-loft browser identity set 更改",
         "remoteUnsupported": "请使用 Orca CLI 在远程主机上管理浏览器身份",
         "loading": "加载中…",
         "resetRequired": "必须先明确重置身份数据，才能更改此设置",
-        "resetRequiredCommand": "请通过命令行重置：orca browser identity set --mode <mode> --reset",
+        "resetRequiredCommand": "请通过命令行重置：agent-loft browser identity set --mode <mode> --reset",
         "optionClean": "清理模式",
         "optionCleanTooltip": "移除 Orca 和 Electron 标识，使其与导入的 Chrome 会话一致",
         "optionNative": "原生模式",
@@ -907,7 +907,7 @@
     "groupHooks": {
       "example": "示例：在每个仓库中创建一个工作树（仅限此计算机）",
       "useExample": "使用此示例",
-      "description": "创建工作区时在此文件夹中运行的脚本，所有工作区共享此文件夹。本地脚本保存在此计算机上；`orca.yaml` 脚本会与你的团队共享",
+      "description": "创建工作区时在此文件夹中运行的脚本，所有工作区共享此文件夹。本地脚本保存在此计算机上；`agent-loft.yaml` 脚本会与你的团队共享",
       "invalidSetup": "文件存在，但 Orca 找不到有效的设置脚本",
       "supportedKeys": "只定义受支持的键：`scripts` 和 `setup`",
       "supportedArchiveKeys": "只定义受支持的键：`scripts`、`setup` 和 `archive`",
@@ -916,7 +916,7 @@
     "uninstall": {
       "groupTitle": "卸载",
       "title": "卸载 Orca",
-      "searchDescription": "移除智能体钩子、orca 命令、orca serve 服务器和 SSH 主机上的钩子",
+      "searchDescription": "移除智能体钩子、agent-loft 命令、agent-loft serve 服务器和 SSH 主机上的钩子",
       "keywords": {
         "uninstall": "卸载",
         "remove": "移除",
@@ -947,7 +947,7 @@
       "rows": {
         "hooksIn": "{{targets}}的钩子",
         "cliCommand": "PATH 中的 <cmd>{{name}}</cmd> 命令行工具",
-        "service": "<cmd>orca serve</cmd> 服务器",
+        "service": "<cmd>agent-loft serve</cmd> 服务器",
         "hookScripts": "钩子脚本",
         "terminalDaemon": "终端后台进程"
       },
@@ -971,7 +971,7 @@
       "summary": {
         "hooksIn": "{{targets}}的钩子",
         "cliCommand": "<cmd>{{name}}</cmd> 命令行工具",
-        "service": "<cmd>orca serve</cmd> 服务器",
+        "service": "<cmd>agent-loft serve</cmd> 服务器",
         "terminalDaemon": "终端后台进程",
         "hookScripts": "钩子脚本",
         "nothing": "应用之外没有需要移除的内容",
@@ -2159,7 +2159,7 @@
         "notSet": "未设置",
         "savedOnThisDevice": "已保存在此设备上",
         "hostEnvPrefix": "主机环境变量",
-        "yamlSourceBadge": "orca.yaml",
+        "yamlSourceBadge": "agent-loft.yaml",
         "statusReady": "就绪",
         "statusFailed": "失败",
         "setValue": "设置值",
@@ -2170,7 +2170,7 @@
         "removePartialHosts": "已移除 {{name}}，但无法清除以下主机上保存的值：{{hosts}}",
         "saveFailed": "无法保存密钥 {{name}}。请重试。",
         "providerDisconnected": "已断开连接",
-        "declaredInYaml": "在 orca.yaml 中声明",
+        "declaredInYaml": "在 agent-loft.yaml 中声明",
         "secretsTitle": "密钥",
         "descriptionShort": "在终端或智能体启动时于各主机上解析。",
         "readySummary": "已就绪 {{ready}} / {{total}}",
@@ -2202,7 +2202,7 @@
         "membersDesc": "本项目包含的 Git 仓库与非 Git 文件夹",
         "secretsDesc": "声明的密钥名称与主机本地凭据库绑定",
         "mcpDesc": "继承全局 MCP 服务器；可为此项目单独开关",
-        "hooksDesc": "初始化与归档脚本、orca.yaml 以及工作区清理",
+        "hooksDesc": "初始化与归档脚本、agent-loft.yaml 以及工作区清理",
         "workspaceHostsGroup": "工作区与主机",
         "workspaceHostsGroupDesc": "各主机的检出位置、工作树默认值与本地偏好。",
         "worktreesDesc": "共享路径、稀疏检出预设与格式化工具",
@@ -2470,7 +2470,7 @@
         "b411ec0069": "连接",
         "2cf9e5a294": "清除已保存的服务器",
         "4a4c017be1": "端点：",
-        "27393856e4": "orca://pair?code=...",
+        "27393856e4": "agent-loft://pair?code=...",
         "7a566540de": "配对 URL 或代码",
         "cb4d287238": "服务器名称",
         "3affe7de3a": "粘贴来自该浏览器可以访问的 Orca 服务器的配对 URL",
@@ -2516,7 +2516,7 @@
         "sessionNoEd25519": "此配对仅在此标签页打开期间有效，因为此浏览器无法创建安全的登录密钥（Ed25519），请使用最新版浏览器以获得此浏览器能记住的配对"
       },
       "runtimeAuth": {
-        "insecureOrigin": "Orca 拒绝从此页面配对：它是另一台机器上的纯 http 页面，因此网络路径上的任何人都可以替换它并取走配对码，请通过 https、本机的 localhost 或 SSH 隧道打开 Web 客户端，如需仍然允许，服务器操作员可以使用 ORCA_ALLOW_INSECURE_WEB_PAIRING=1 重新启动 Orca",
+        "insecureOrigin": "Orca 拒绝从此页面配对：它是另一台机器上的纯 http 页面，因此网络路径上的任何人都可以替换它并取走配对码，请通过 https、本机的 localhost 或 SSH 隧道打开 Web 客户端，如需仍然允许，服务器操作员可以使用 AGENT_LOFT_ALLOW_INSECURE_WEB_PAIRING=1 重新启动 Orca",
         "deviceDowngraded": "此 Orca 服务器不再支持此浏览器的登录密钥（可能已被降级），请更新服务器，或重新配对此浏览器",
         "unauthorized": "未授权，请重新配对此 Web 客户端",
         "unauthorizedLinkUsedOrExpired": "未授权。此配对链接可能已过期或已被使用。请在 Orca 中创建新的配对链接并打开"
@@ -2847,7 +2847,7 @@
         "lan": "专用 LAN 地址",
         "public": "公网地址",
         "custom": "自定义主机名",
-        "extraTextOrQuotes": "请移除 orca://pair?... 链接周围的引号或多余文本。",
+        "extraTextOrQuotes": "请移除 agent-loft://pair?... 链接周围的引号或多余文本。",
         "whitespaceInCode": "此配对码包含空格或换行符。请将其复制为完整单行。",
         "incompleteCode": "此配对码似乎不完整或被截断。请复制完整链接后重试。",
         "expiredLink": "此访问链接已过期。请在另一台主机上生成新链接。",
@@ -4235,12 +4235,12 @@
         "dccd26d4e4": "选择项目",
         "d6b0a96f32": "添加项目",
         "969a8bff66": "项目",
-        "23bb365554": "orca.yaml",
+        "23bb365554": "agent-loft.yaml",
         "a239038146": "SSH 连接错误",
         "9a70e4859e": "选择是否在创建此工作区前运行设置",
         "803b7fe72f": "正在检查设置配置...",
         "92e34f0311": "本地设置",
-        "326a578923": "orca.yaml + 本地",
+        "326a578923": "agent-loft.yaml + 本地",
         "ac3748dcda": "创建来源",
         "f660aa1454": "连接中",
         "addProjectBeforeWorkspace": "在创建工作区之前添加项目",
@@ -7899,16 +7899,16 @@
           "archiveRunTitle": "运行 {{repo}} 的归档脚本？",
           "issueCommandRunTitle": "运行 {{repo}} 的议题命令？",
           "vmRecipeRunTitle": "运行 {{repo}} 的 VM 配方？",
-          "setupChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。它会在创建此工作区时运行，请在运行前重新审查",
-          "archiveChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。它会在移除此工作区时运行，请在运行前重新审查",
-          "issueCommandChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。它会在启动带有关联议题的此工作区时运行，请在运行前重新审查",
-          "vmRecipeChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。它会在预配 VM 前运行，请在运行前重新审查",
-          "setupRunBody": "此仓库的 <code>orca.yaml</code> 会在创建此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "archiveRunBody": "此仓库的 <code>orca.yaml</code> 会在移除此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "archiveSharedFolderRunBody": "此项目的所有工作区共享文件夹 <folder/>。此项目 <code>orca.yaml</code> 中的归档脚本会在删除此工作区时在该文件夹中运行。仅在信任 <repo/> 时运行。",
-          "archiveSharedFolderChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。此项目的所有工作区共享文件夹 <folder/>，归档脚本会在删除此工作区时在该文件夹中运行。",
-          "issueCommandRunBody": "此仓库的 <code>orca.yaml</code> 会在启动带有关联议题的此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "vmRecipeRunBody": "此仓库的 <code>orca.yaml</code> 会在预配 VM 前在你的计算机上运行。仅在信任 <repo/> 时运行",
+          "setupChangedBody": "<code>agent-loft.yaml</code> 自你上次批准后已更改。它会在创建此工作区时运行，请在运行前重新审查",
+          "archiveChangedBody": "<code>agent-loft.yaml</code> 自你上次批准后已更改。它会在移除此工作区时运行，请在运行前重新审查",
+          "issueCommandChangedBody": "<code>agent-loft.yaml</code> 自你上次批准后已更改。它会在启动带有关联议题的此工作区时运行，请在运行前重新审查",
+          "vmRecipeChangedBody": "<code>agent-loft.yaml</code> 自你上次批准后已更改。它会在预配 VM 前运行，请在运行前重新审查",
+          "setupRunBody": "此仓库的 <code>agent-loft.yaml</code> 会在创建此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
+          "archiveRunBody": "此仓库的 <code>agent-loft.yaml</code> 会在移除此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
+          "archiveSharedFolderRunBody": "此项目的所有工作区共享文件夹 <folder/>。此项目 <code>agent-loft.yaml</code> 中的归档脚本会在删除此工作区时在该文件夹中运行。仅在信任 <repo/> 时运行。",
+          "archiveSharedFolderChangedBody": "<code>agent-loft.yaml</code> 自你上次批准后已更改。此项目的所有工作区共享文件夹 <folder/>，归档脚本会在删除此工作区时在该文件夹中运行。",
+          "issueCommandRunBody": "此仓库的 <code>agent-loft.yaml</code> 会在启动带有关联议题的此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
+          "vmRecipeRunBody": "此仓库的 <code>agent-loft.yaml</code> 会在预配 VM 前在你的计算机上运行。仅在信任 <repo/> 时运行",
           "newSetupScript": "新的设置脚本",
           "setupScript": "设置脚本",
           "newArchiveScript": "新的归档脚本",
@@ -7924,12 +7924,12 @@
           "initializeRunTitle": "是否运行来自 {{repo}} 的初始化脚本？",
           "refreshRunTitle": "是否运行来自 {{repo}} 的刷新脚本？",
           "commandsRunTitle": "是否运行来自 {{repo}} 的项目命令？",
-          "initializeChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。在用它初始化新检出目录前，请重新检查。",
-          "refreshChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。在用它刷新此检出目录前，请重新检查。",
-          "commandsChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。在运行项目命令前，请重新检查。",
-          "initializeRunBody": "此仓库的 <code>orca.yaml</code> 会在你的电脑上初始化新检出目录。仅在你信任 <repo/> 时运行。",
-          "refreshRunBody": "此仓库的 <code>orca.yaml</code> 会在你的电脑上刷新已更新的检出目录。仅在你信任 <repo/> 时运行。",
-          "commandsRunBody": "此仓库的 <code>orca.yaml</code> 定义了会在你的电脑上运行的命令。仅在你信任 <repo/> 时运行。",
+          "initializeChangedBody": "<code>agent-loft.yaml</code> 自你上次批准后已更改。在用它初始化新检出目录前，请重新检查。",
+          "refreshChangedBody": "<code>agent-loft.yaml</code> 自你上次批准后已更改。在用它刷新此检出目录前，请重新检查。",
+          "commandsChangedBody": "<code>agent-loft.yaml</code> 自你上次批准后已更改。在运行项目命令前，请重新检查。",
+          "initializeRunBody": "此仓库的 <code>agent-loft.yaml</code> 会在你的电脑上初始化新检出目录。仅在你信任 <repo/> 时运行。",
+          "refreshRunBody": "此仓库的 <code>agent-loft.yaml</code> 会在你的电脑上刷新已更新的检出目录。仅在你信任 <repo/> 时运行。",
+          "commandsRunBody": "此仓库的 <code>agent-loft.yaml</code> 定义了会在你的电脑上运行的命令。仅在你信任 <repo/> 时运行。",
           "newInitializeScript": "新初始化脚本",
           "initializeScript": "初始化脚本",
           "newRefreshScript": "新刷新脚本",
@@ -8021,7 +8021,7 @@
           "fdbc6cb064": "已检测的安装脚本",
           "822ff300ad": "关闭",
           "5bfd5c8779": "关闭安装脚本",
-          "ignoresSharedSetup": "此仓库会忽略共享的 <yaml>orca.yaml</yaml> 设置脚本。请添加本地命令，或在“设置”中更改来源",
+          "ignoresSharedSetup": "此仓库会忽略共享的 <yaml>agent-loft.yaml</yaml> 设置脚本。请添加本地命令，或在“设置”中更改来源",
           "reviewSetupScript": "查看设置脚本",
           "7275f674cc": "已检测的设置",
           "detectedFromSource": "从 <file>{{source}}</file> 已检测",
@@ -8310,8 +8310,8 @@
           "copyLinkFailure": "复制链接失败",
           "issueLinkLabel": "议题链接",
           "cliHeader": "Orca CLI",
-          "cliCreatedFromAgent": "由智能体通过 `orca worktree create` 创建",
-          "cliCreatedFromShell": "通过 `orca worktree create` 创建",
+          "cliCreatedFromAgent": "由智能体通过 `agent-loft worktree create` 创建",
+          "cliCreatedFromShell": "通过 `agent-loft worktree create` 创建",
           "cliStartupAgent": "以 {{value0}} 启动",
           "cliCreated": "由 Orca CLI 创建",
           "linkedJira": "已关联 Jira {{value0}}",
@@ -8917,7 +8917,7 @@
           "nameInOrca": "在 Orca 中的名称",
           "serverNamePlaceholder": "开发机",
           "accessLink": "访问链接",
-          "pairingCodePlaceholder": "orca://pair?code=...",
+          "pairingCodePlaceholder": "agent-loft://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config 已同步",
           "sshImportFailed": "导入 SSH 配置失败",
           "advanced": "高级",
@@ -9694,10 +9694,10 @@
           "installFailureConflictRemedy": "如果不再需要 {{value0}}，请将其移除后重新注册",
           "71e5d9feae": "在文件管理器中显示",
           "installDescription": {
-            "darwin": "在 /usr/local/bin 中注册 `orca`。",
-            "linux": "在 ~/.local/bin 中注册 `orca-ide`。",
+            "darwin": "在 /usr/local/bin 中注册 `agent-loft`（旧命令 `orca` 仍可使用）。",
+            "linux": "在 ~/.local/bin 中注册 `agent-loft`（旧命令 `orca-ide` 仍可使用）。",
             "unsupported": "此平台暂不支持 CLI 注册。",
-            "win32": "在用户 PATH 中注册 `orca`。"
+            "win32": "在用户 PATH 中注册 `agent-loft`（旧命令 `orca` 仍可使用）。"
           }
         },
         "CliSkillRuntimeSetup": {
@@ -10170,7 +10170,7 @@
           "b2c384cfd6": "没有找到接口"
         },
         "MobilePane": {
-          "dd3cd78d04": "使用 Orca 手机端 扫描",
+          "dd3cd78d04": "移动端配对（已禁用）",
           "ee56f1c7e4": "当你离开手机应用程序时",
           "3939fd062c": "撤销设备会立即断开连接",
           "254a6d09e4": "配对",
@@ -10188,7 +10188,7 @@
           "6436e56546": "用于手机配对的二维码",
           "1b1b70279a": "尚未配对任何设备",
           "1592afcc7a": "尚未配对任何设备，使用 Orca 手机应用程序扫描二维码",
-          "pairingQrError": "无法将此配对码呈现为二维码，请改为将其复制到 Orca Mobile",
+          "pairingQrError": "本地版 Agent Loft 已禁用移动端配对功能。",
           "pairingCodeReady": "配对码已就绪",
           "copyPairingCode": "复制配对码",
           "diagnosticsCopied": "诊断信息已复制",
@@ -10206,7 +10206,7 @@
           "682293cadf": "在左侧边栏顶部显示 Orca 手机端按钮",
           "d4f2b65f30": "在边栏中显示 Orca 手机端 快捷入口",
           "installIntro": "从",
-          "installOutro": " 安装 Orca Mobile，然后在下方配对",
+          "installOutro": "本地版 Agent Loft 已禁用移动端配对功能。",
           "androidApkLabel": "Android APK",
           "49089c92b3": "显示 Orca 手机端按钮"
         },
@@ -10244,7 +10244,7 @@
           "05f5c5ab50": "智能体需要输入"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "本地运行时密钥使用 Electron 加密存储(如果可用)存储在 ~/.orca 中",
+          "d246b2bdb3": "本地运行时密钥保存在 Agent Loft 数据目录中，并在可用时使用 Electron 加密存储。",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "API 密钥已配置",
           "07ed3e512e": "仅当选择 OpenAI 语音模型时，音频才会发送到 OpenAI",
@@ -10324,12 +10324,12 @@
           "2801d4ce22": "复制参考 ID",
           "d8be621237": "请先打开查看文件",
           "61676df223": "诊断信息已发送，请将此参考 ID 分享给支持团队：{{value0}}",
-          "fd7b3891af": "你已打开查看文件({{value0}})，可以将此文件发送给支持团队，或将其丢弃",
-          "62340d4439": "查看文件已准备好({{value0}})，打开它查看将发送的内容，然后选择是否发送给支持团队",
-          "19ec5e29b3": "将最近的应用活动和错误收集到一个已编辑的文件中，供你在发送前查看，只有在你选择发送后才会上传"
+          "fd7b3891af": "你已打开本机诊断文件（{{value0}}），可自行查看或分享，也可以将其丢弃",
+          "62340d4439": "本机诊断文件已准备好（{{value0}}），打开它可自行查看或分享，也可以将其丢弃",
+          "19ec5e29b3": "在本机生成脱敏诊断文件，收集最近的应用活动和错误，可自行查看或分享，不会上传任何数据"
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "将应用诊断信息发送给支持团队",
+          "af2fc82cde": "本机应用诊断",
           "c18cbe45df": "已删除发送的诊断信息",
           "7a4944595b": "无法复制参考 ID",
           "13eb2c65a1": "已复制参考 ID",
@@ -10383,10 +10383,10 @@
         },
         "RepositoryHooksSection": {
           "af49e2a19e": "该文件存在，但 Orca 找不到有效的\"scripts\"或\"issueCommand\"定义",
-          "39da2ae12f": "orca.yaml",
-          "bbbd6e0bc4": "命令源 & orca.yaml",
+          "39da2ae12f": "agent-loft.yaml",
+          "bbbd6e0bc4": "命令源 & agent-loft.yaml",
           "c9bc1bfd8f": "高级",
-          "610d90fdbd": "命令源和 orca.yaml 详细信息",
+          "610d90fdbd": "命令源和 agent-loft.yaml 详细信息",
           "4084720f47": "完成 {{artifact_url}}",
           "2cc27dc12b": "关联议题命令的可选每用户覆盖",
           "b91a0f297d": "在归档工作树之前运行的本地和共享脚本",
@@ -10394,7 +10394,7 @@
           "793dcee97d": "何时执行",
           "63e1783173": "当安装脚本可用时选择默认行为",
           "30d555acd2": "创建新工作树后运行的本地和共享脚本",
-          "8567127a40": "创建或归档工作树时运行的脚本，本地脚本存储在本机上，`orca.yaml` 脚本与你的团队共享",
+          "8567127a40": "创建或归档工作树时运行的脚本，本地脚本存储在本机上，`agent-loft.yaml` 脚本与你的团队共享",
           "5d940bde5c": "添加本地脚本",
           "8c2893fae0": "作为单个 shell 脚本运行，保存在本机上",
           "40a446ae16": "- 只为你，在这台机器上",
@@ -10406,7 +10406,7 @@
           "5426ecbdcb": "本地脚本将不会运行",
           "95a0411b3e": "模板",
           "175daba180": "例子",
-          "623e0c9f31": "无法解析 `orca.yaml`",
+          "623e0c9f31": "无法解析 `agent-loft.yaml`",
           "07ba35bc68": "检查 `scripts:` 下的缩进，钩子键应使用两个空格，命令行应使用四个空格",
           "787ca433ef": "仅定义支持的键：`scripts`、`setup`、`archive` 和 `issueCommand`",
           "ecc73d9125": "将你的文件与下面可用的模板进行比较，并在需要时复制该结构",
@@ -10417,15 +10417,15 @@
           "0fa21e19ec": "工作区的名称，通常基于分支名称",
           "54c73d88d0": "正在创建的工作树的路径，安装命令从此目录运行",
           "30952c4aa4": "主工作树的路径，可用于将 .env 等共享文件复制到工作树中",
-          "9b821fa19d": "# e.g. echo \"Cleaning up $ORCA_WORKSPACE_NAME\"",
+          "9b821fa19d": "# e.g. echo \"Cleaning up $AGENT_LOFT_WORKSPACE_NAME\"",
           "6f90ebe3fd": "在归档或删除工作树之前运行",
-          "a3fc966677": "# e.g. pnpm install cp \"$ORCA_ROOT_PATH/.env\" \"$ORCA_WORKTREE_PATH/.env\"",
+          "a3fc966677": "# e.g. pnpm install cp \"$AGENT_LOFT_ROOT_PATH/.env\" \"$AGENT_LOFT_WORKTREE_PATH/.env\"",
           "f0710e1c83": "在新工作树创建后运行，可用于安装依赖、复制 env 文件、执行迁移",
-          "8561b0665f": "首先是 orca.yaml，然后是本地命令",
-          "0e8b2a520d": "忽略 orca.yaml，仅运行本地命令",
+          "8561b0665f": "首先是 agent-loft.yaml，然后是本地命令",
+          "0e8b2a520d": "忽略 agent-loft.yaml，仅运行本地命令",
           "83dc78202a": "仅限本地",
           "29397e8bbc": "仅运行已提交的仓库命令，忽略本地命令",
-          "d88b6ff88f": "仅 Orca.yaml",
+          "d88b6ff88f": "仅 agent-loft.yaml",
           "99e3264a49": "仅在选择时运行安装程序",
           "15debc1fd9": "默认跳过",
           "022ba10cf2": "自动运行安装程序",
@@ -10437,17 +10437,17 @@
           "d2b3016c20": "共享",
           "4611b78617": "命令源",
           "c5a55a2d2e": "高级",
-          "0ce113fd7b": "保存本地脚本，但脚本源仅设置为 orca.yaml",
-          "7f78e5eea6": "保存本地脚本，Orca 仍在检查 orca.yaml，然后才能建议使用哪个脚本源",
+          "0ce113fd7b": "保存本地脚本，但脚本源仅设置为 agent-loft.yaml",
+          "7f78e5eea6": "保存本地脚本，Orca 仍在检查 agent-loft.yaml，然后才能建议使用哪个脚本源",
           "2b6356e744": "已保存",
           "81057d5f71": "保存中...",
           "da37d6f10e": "复制",
           "3149964b66": "已复制",
           "waitForSetupBeforeAgent": "等待设置完成后再启动智能体",
           "issueCommandDescription": "可选覆盖，使用 <artifactUrl>{{artifact_url}}</artifactUrl> 表示关联议题或 PR 的 URL",
-          "issueCommandSharedDefault": "留空则使用 <yaml>orca.yaml</yaml> 中的仓库默认值",
-          "issueCommandOptionalDefault": "留空则使用 <yaml>orca.yaml</yaml> 中的仓库默认值（如果有）",
-          "commandSourceDescription": "当 <yaml>orca.yaml</yaml> 和本地命令同时存在时，选择要运行哪些命令",
+          "issueCommandSharedDefault": "留空则使用 <yaml>agent-loft.yaml</yaml> 中的仓库默认值",
+          "issueCommandOptionalDefault": "留空则使用 <yaml>agent-loft.yaml</yaml> 中的仓库默认值（如果有）",
+          "commandSourceDescription": "当 <yaml>agent-loft.yaml</yaml> 和本地命令同时存在时，选择要运行哪些命令",
           "issueCommandWslStopped": "WSL 发行版 {{distro}} 已停止。请在其中打开终端以查看或编辑此命令",
           "bfdb1266ce": "归档脚本",
           "1c17e751c4": "何时运行安装程序",
@@ -10455,8 +10455,8 @@
           "88c6d1e54a": "命令源",
           "01bdba296f": "工作树挂钩",
           "1ecf0b115a": "设置脚本",
-          "yamlDetected": "已已检测 <yaml>orca.yaml</yaml>",
-          "yamlNotDetected": "未检测到 <yaml>orca.yaml</yaml>",
+          "yamlDetected": "已已检测 <yaml>agent-loft.yaml</yaml>",
+          "yamlNotDetected": "未检测到 <yaml>agent-loft.yaml</yaml>",
           "yamlNotDetectedDescription": "添加一个即可与团队共享脚本",
           "copyTemplate": "复制模板",
           "saveIssueCommandFailed": "保存 GitHub 议题命令失败。"
@@ -10832,7 +10832,7 @@
           "25b0004fbf": "终端活跃",
           "781cb74d22": "从终端窗口运行",
           "cb02e00202": "终端",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "keybindings.json",
           "shortcutUnavailable": "此快捷键已不再可用",
           "9a3a3ca03d": "键盘快捷键",
           "errors": {
@@ -10987,7 +10987,7 @@
           "reconnectOnLaunch": "启动时重新连接",
           "reconnectOnLaunchHelp": "关闭后，Orca 启动时会让此主机及通过它访问的 Orca 服务器保持断开，直到你手动连接",
           "allowRemoteCliControl": "允许此主机控制其工作区中的 Orca 浏览器标签页",
-          "allowRemoteCliControlHelp": "新主机默认开启。此主机上的智能体和 orca 命令可以打开、读取和使用此桌面上的 Orca 浏览器标签页，但仅限此主机的工作区，且仅在主机连接期间。它控制的标签页会显示其名称。此主机上由旧版 Orca 启动的终端也需要开启此项才能运行 orca 编排命令。它无法读取你的文件、剪贴板或 Cookie",
+          "allowRemoteCliControlHelp": "新主机默认开启。此主机上的智能体和 agent-loft 命令可以打开、读取和使用此桌面上的 Orca 浏览器标签页，但仅限此主机的工作区，且仅在主机连接期间。它控制的标签页会显示其名称。此主机上由旧版 Orca 启动的终端也需要开启此项才能运行 agent-loft 编排命令。它无法读取你的文件、剪贴板或 Cookie",
           "addHost": "添加主机",
           "bc9854a353": "我的服务器",
           "8349b7b4fa": "身份文件",
@@ -11326,7 +11326,7 @@
           "d8216eb22e": "这会删除 WSL shell 命令，Orca 本身仍安装在 Windows 上",
           "e49688f67f": "在 WSL 中注册 `{{value0}}`？",
           "61ac55278e": "从 WSL 中删除“{{value0}}”？",
-          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `orca-ide`",
+          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `agent-loft`（旧命令 `orca-ide` 仍可使用）。",
           "0307677bb9": "正在检查 WSL CLI 注册..."
         },
         "accounts": {
@@ -11880,7 +11880,7 @@
               "2fb24d17db": "从 Chrome、Edge 或其他浏览器导入 cookie，以便智能体可以重复使用你的登录信息",
               "cee44fb442": "自动化",
               "a57c2172dc": "智能体浏览器",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "agent-loft-cli",
               "e5a784bc54": "安装",
               "9d97446873": "智能体",
               "a2d489263e": "技能",
@@ -12481,7 +12481,7 @@
               "f213400800": "移动端",
               "671eb4173c": "通过手机控制终端和智能体",
               "ffd52a96e4": "移动端",
-              "682293cadf": "在左侧边栏顶部显示 Orca Mobile 按钮",
+              "682293cadf": "本地版 Agent Loft 已禁用移动端配对功能。",
               "e4f4daea0e": "中继",
               "5d5af8e041": "iPhone",
               "74618577c7": "移动端",
@@ -12490,7 +12490,7 @@
               "6cf5f54ce1": "按钮",
               "648eeada79": "隐藏",
               "ac79fe4a04": "显示",
-              "b305668a18": "显示 Orca Mobile 按钮"
+              "b305668a18": "移动端配对（已禁用）"
             }
           }
         },
@@ -12579,14 +12579,14 @@
             "94e04427f6": "环境",
             "664f1a8984": "持续集成",
             "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
+            "69637f4dc4": "agent_loft_telemetry_disabled",
             "058550f6bc": "不跟踪",
             "83a6cd79b3": "不跟踪",
             "f7a2d9f137": "禁用遥测传输的环境变量",
             "e058a3c98d": "遥测环境变量",
             "1686c07fee": "支持",
             "c0494ff48a": "诊断",
-            "8b08f32366": "应用诊断和支持共享控件",
+            "8b08f32366": "本机应用诊断控件",
             "6d258d2ed6": "诊断",
             "ead1deded2": "分享",
             "27a27b2f63": "选择退出",
@@ -12629,12 +12629,12 @@
         "repository": {
           "search": {
             "bc7e504b8e": ".orca/issue-command",
-            "603c68b68c": "orca.yaml",
+            "603c68b68c": "agent-loft.yaml",
             "9dc60d7f6d": "GitHub",
             "ec70364df2": "工作流程",
             "66b584bd6c": "议题命令",
             "2011a6a4f2": "GitHub 议题命令",
-            "d42d1e49c0": "通过 orca.yaml 和可选本地覆盖配置的基于文件的关联议题命令",
+            "d42d1e49c0": "通过 agent-loft.yaml 和可选本地覆盖配置的基于文件的关联议题命令",
             "c5e8bdbcbb": "默认跳过",
             "a69c5cbe90": "默认运行",
             "80c490b012": "问",
@@ -12647,10 +12647,10 @@
             "0432d2fb7c": "本地",
             "ed269fad69": "命令源",
             "19f58d6d89": "高级",
-            "d141897c90": "命令源和 orca.yaml 详细信息",
+            "d141897c90": "命令源和 agent-loft.yaml 详细信息",
             "cc11699c3d": "高级",
             "bf460fded8": "yaml",
-            "9cad92fe77": "Orca.yaml 挂钩",
+            "9cad92fe77": "agent-loft.yaml 挂钩",
             "6b80f7d3c8": "本地设置脚本",
             "a1a4c51d58": "归档命令",
             "fbfd2386e8": "归档脚本",
@@ -13406,11 +13406,11 @@
                   "0b5242f8a2": "{{value0}} · 拉取请求和提交状态",
                   "40f678df73": "Azure DevOps 凭据已配置但无法通过身份验证，请检查 token、API 基础 URL 和仓库权限，如果环境变量已更改，请重启 Orca",
                   "7bd345e3f6": "仅在 Orca 无法从 Git 远程地址推导出 API 基础 URL 时才需要设置",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "AGENT_LOFT_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": "，并设置",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "AGENT_LOFT_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": "，或设置",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "AGENT_LOFT_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "设置",
                   "f3f47dc7de": "此运行时暂不支持 Azure DevOps 状态",
                   "0eb50d5593": "通过 Azure DevOps REST API 令牌获取拉取请求和构建状态",
@@ -13535,9 +13535,9 @@
           "followsGlobalDefault": "此项目遵循“设置 > 项目运行时”中的默认值"
         },
         "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "已设置 DO_NOT_TRACK=1，创建和发送诊断文件已停用",
-          "63d03261d1": "已设置 ORCA_TELEMETRY_DISABLED=1，创建和发送诊断文件已停用",
-          "d37e92a06b": "已设置 ORCA_DIAGNOSTICS_DISABLED=1，应用诊断已关闭",
+          "5a7cbe069a": "已设置 DO_NOT_TRACK=1，创建本机诊断文件已停用",
+          "63d03261d1": "已设置 AGENT_LOFT_TELEMETRY_DISABLED=1，创建本机诊断文件已停用",
+          "d37e92a06b": "已设置 AGENT_LOFT_DIAGNOSTICS_DISABLED=1，应用诊断已关闭",
           "5ebb31e1fb": "正在 CI 中运行，诊断已关闭",
           "e27c8d45bf": "诊断已被环境变量停用"
         },
@@ -13632,12 +13632,12 @@
           "notificationPlaygroundDescription": "用于检查提示布局、恢复操作和长文案换行的开发触发器",
           "devOnly": "仅开发",
           "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "开发环境云登录预览(生产隐藏)，配置 ORCA_CLOUD_API_URL 与 ORCA_CLOUD_CLIENT_ID 后可出现在账户切换器",
+          "orcaCloudDescription": "开发环境云登录预览(生产隐藏)，配置 AGENT_LOFT_CLOUD_API_URL 与 AGENT_LOFT_CLOUD_CLIENT_ID 后可出现在账户切换器",
           "orcaCloudStatus": "状态",
           "orcaCloudSignOut": "退出登录",
           "orcaCloudConnect": "连接配置文件",
           "orcaCloudRefresh": "刷新状态",
-          "orcaCloudNotConfigured": "设置 ORCA_CLOUD_API_URL 和 ORCA_CLOUD_CLIENT_ID 以在此开发版本中预览 Orca Cloud 登录",
+          "orcaCloudNotConfigured": "设置 AGENT_LOFT_CLOUD_API_URL 和 AGENT_LOFT_CLOUD_CLIENT_ID 以在此开发版本中预览 Orca Cloud 登录",
           "deleteAnywayClicked": "已点击“仍然删除”"
         },
         "EphemeralVmRecipeRow": {
@@ -13697,13 +13697,13 @@
           "copy": "复制",
           "copied": "已复制",
           "recipes": "环境模板",
-          "recipesHelp": "orca.yaml 和已启用插件中的配方会显示在这里，可用于启动工作区",
+          "recipesHelp": "agent-loft.yaml 和已启用插件中的配方会显示在这里，可用于启动工作区",
           "checking": "正在检查环境模板...",
           "none": "还没有找到环境模板",
           "cloudVmSkillTitle": "云虚拟机设置技能",
           "cloudVmRefresh": "刷新云虚拟机环境模板",
           "setUpWithAgent": "用智能体设置",
-          "setUpWithAgentHint": "在 {{repo}} 中启动你的默认智能体，它会编辑 orca.yaml，反复运行 doctor 检查直到通过，然后创建 PR",
+          "setUpWithAgentHint": "在 {{repo}} 中启动你的默认智能体，它会编辑 agent-loft.yaml，反复运行 doctor 检查直到通过，然后创建 PR",
           "setUpWithAgentNoRepo": "请先添加项目"
         },
         "ephemeralVmsExperimentalSetting": {
@@ -13800,7 +13800,7 @@
           "regenerate": "重新生成",
           "generate": "生成二维码",
           "refresh": "刷新网络接口",
-          "overview": "生成二维码，然后在 Orca Mobile 的“配对桌面端”中扫描",
+          "overview": "本地版 Agent Loft 已禁用移动端配对功能。",
           "step1Title": "连接方式",
           "step2Title": "此电脑的地址",
           "step2LocalDescription": "手机必须能通过 Tailscale 或 Wi‑Fi 访问此地址",
@@ -13822,14 +13822,14 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "在 Orca 中浏览 Linear 议题、启动工作区，并用 /orca-linear 更新议题",
+          "description": "在 Orca 中浏览 Linear 议题、启动工作区，并用 /agent-loft-linear 更新议题",
           "howToUse": "提示词示例",
           "howToUseDescription": "点击卡片即可复制提示词，安装技能后，请在关联 Linear 的工作区中使用",
           "manageConnectionHint": "可在此查看已连接的 Linear 工作区和 API 密钥：",
           "manageConnectionLink": "集成"
         },
         "MobileRelayBetaNotice": {
-          "notice": "Orca Relay 目前处于测试阶段"
+          "notice": "本地版 Agent Loft 已禁用云端中继。"
         },
         "EditorFontFamilySetting": {
           "description": "文件编辑器和差异视图使用的字体，留空则跟随终端字体",
@@ -13881,9 +13881,9 @@
           "restarting": "正在重启…",
           "updated": "已更新",
           "failed": "更新失败",
-          "nodeServerHelp": "请在服务器上安装较新的 Orca 版本，然后重启 orca serve。",
+          "nodeServerHelp": "请在服务器上安装较新的 Orca 版本，然后重启 agent-loft serve。",
           "updaterNotStartedHelp": "此服务器上的 Orca 尚未启动更新程序。请在服务器上重启 Orca 后再检查一次，或直接在服务器上更新。",
-          "headlessServeHelp": "此服务器运行 orca serve 时没有更新监督程序。请在服务器上更新 Orca，然后重启其服务。",
+          "headlessServeHelp": "此服务器运行 agent-loft serve 时没有更新监督程序。请在服务器上更新 Orca，然后重启其服务。",
           "systemPackageHelp": "请使用服务器的包管理器更新 Orca，例如 .deb 或 .rpm 使用 apt 或 dnf。",
           "disabledByHostPolicyHelp": "此服务器的管理员关闭了 Orca 更新。",
           "devBuildHelp": "此服务器运行的是开发版本。请从其源码目录更新。",
@@ -13977,9 +13977,9 @@
           "gitTab": "Git URL",
           "localLabel": "插件文件夹路径",
           "localPlaceholder": "插件文件夹路径",
-          "localHelp": "包含 orca-plugin.json 的文件夹",
+          "localHelp": "包含 agent-loft-plugin.json 的文件夹",
           "gitLabel": "仓库 URL",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/agent-loft-notes",
           "gitHelp": "粘贴仓库、发行版或标签链接。未指定 #tag 或 #commit 时，Orca 使用最新的版本标签",
           "cancel": "取消",
           "installing": "正在安装…",
@@ -14157,19 +14157,19 @@
           "switchBack": "切换回去"
         },
         "pluginError": {
-          "installManifestMissing": "未找到可读的 orca-plugin.json，请选择插件的根文件夹",
-          "installManifestInvalid": "orca-plugin.json 无效，请要求插件作者修复清单",
+          "installManifestMissing": "未找到可读的 agent-loft-plugin.json，请选择插件的根文件夹",
+          "installManifestInvalid": "agent-loft-plugin.json 无效，请要求插件作者修复清单",
           "incompatible": "此插件需要不同版本的 Orca",
           "installUnsafePath": "插件包含不安全的文件路径或符号链接，未安装",
           "installLimit": "插件超过 Orca 的安装大小或文件数量限制",
           "installGit": "无法获取此 Git 版本。请检查 URL、#ref 和访问权限",
-          "invalidManifestMissing": "插件根目录缺少 orca-plugin.json，请添加它，然后刷新插件",
-          "invalidManifest": "orca-plugin.json 无效，请修复它，然后刷新插件",
+          "invalidManifestMissing": "插件根目录缺少 agent-loft-plugin.json，请添加它，然后刷新插件",
+          "invalidManifest": "agent-loft-plugin.json 无效，请修复它，然后刷新插件",
           "installedManifestUnloadable": "此版本无法在当前 Orca 中加载。请更新或重新安装",
           "invalidArtifact": "工作进程或面板文件缺失或不安全。修复后请刷新",
           "consentChanged": "你审查期间此插件发生了变化。请重新审查",
           "installGitMoved": "Orca 检查后仓库发生了变化。请重试",
-          "installReservedIdentity": "此插件使用了为 Orca 官方插件保留的名称，而官方插件只能从 Orca 的目录安装；如果这是你自己的副本或复刻版本，请修改 orca-plugin.json 中的“id”，使其不以“orca-”开头，并将“publisher”设为你自己的名字"
+          "installReservedIdentity": "此插件使用了为 Orca 官方插件保留的名称，而官方插件只能从 Orca 的目录安装；如果这是你自己的副本或复刻版本，请修改 agent-loft-plugin.json 中的“id”，使其不以“orca-”开头，并将“publisher”设为你自己的名字"
         },
         "plugins": {
           "search": {
@@ -14188,7 +14188,7 @@
           "manageKeys": "管理密钥",
           "addAccess": "添加访问权限",
           "setupSkillTitle": "2. 安装智能体技能",
-          "setupSkillBody": "智能体使用 /orca-linear 对议题进行分类、发布更新并关联拉取或合并请求。",
+          "setupSkillBody": "智能体使用 /agent-loft-linear 对议题进行分类、发布更新并关联拉取或合并请求。",
           "setupVisibleTitle": "3. 在任务中显示 Linear",
           "setupVisibleBody": "在任务来源选择器和侧边栏快捷键中保留 Linear",
           "setupTitle": "设置清单",
@@ -14199,8 +14199,8 @@
           "notesIntro": "连接 Linear 并安装技能后的一些快速提示",
           "noteLinkedTitle": "从 Linear 议题开始",
           "noteLinkedBody": "从任务创建的工作区会将议题保留为关联上下文，因此议题操作最顺畅",
-          "noteSlashTitle": "提及 /orca-linear",
-          "noteSlashBody": "在聊天中使用 /orca-linear(或用自然语言提出请求)，智能体会在该轮加载此技能",
+          "noteSlashTitle": "提及 /agent-loft-linear",
+          "noteSlashBody": "在聊天中使用 /agent-loft-linear(或用自然语言提出请求)，智能体会在该轮加载此技能",
           "noteKeysTitle": "密钥按运行环境保存",
           "noteKeysBody": "API 密钥和工作区存储在当前运行环境中",
           "noteVisibilityTitle": "隐藏不等于断开连接",
@@ -14217,7 +14217,7 @@
           "connectedHint": "工作区和密钥存储在当前运行环境中，你可以随时添加更多访问权限",
           "recheck": "重新检查连接",
           "skillTitle": "安装 Linear 智能体技能",
-          "skillDescription": "让智能体使用 /orca-linear 读取议题、发布更新、更改状态并附加拉取或合并请求",
+          "skillDescription": "让智能体使用 /agent-loft-linear 读取议题、发布更新、更改状态并附加拉取或合并请求",
           "skillBlocked": "请先连接 Linear，然后为智能体安装技能",
           "skillPanelTitle": "Linear 技能",
           "showDescription": "在任务来源选择器和侧边栏快捷键中显示 Linear"
@@ -14248,7 +14248,7 @@
         "RuntimeHostAccessForm": {
           "namePlaceholder": "Linux 工作站",
           "accessLink": "访问链接",
-          "accessLinkPlaceholder": "orca://pair?code=...",
+          "accessLinkPlaceholder": "agent-loft://pair?code=...",
           "accessLinkHelp": "Orca 会在连接前显示目标，凭据保持隐藏",
           "destination": "链接目标",
           "loopbackTitle": "此链接指向此设备",
@@ -14892,7 +14892,7 @@
           "success": "已与 {{name}} 重新配对",
           "failed": "重新配对失败",
           "descriptionShareComputer": "{{name}} 不再接受此电脑，请在 {{name}} 上打开 设置 → 远程 Orca 服务器 → 共享此电脑，为另一个 Orca 创建链接，然后粘贴到这里",
-          "accessLinkHelp": "在没有屏幕的服务器上，在那里运行 `orca pair` 以获取链接。"
+          "accessLinkHelp": "在没有屏幕的服务器上，在那里运行 `agent-loft pair` 以获取链接。"
         },
         "usageCredentialHost": {
           "outdated": "请更新 {{host}} 上的 Orca，才能将此密钥保存在那里",
@@ -17688,15 +17688,15 @@
           "aa97420ba4": "复制安装链接",
           "ac1eb64952": "Android",
           "711e6f4b47": "iOS",
-          "e75647ace0": "用手机相机扫描此下载二维码。已经安装 Orca Mobile？继续到第 2 步查看配对二维码",
+          "e75647ace0": "本地版 Agent Loft 已禁用移动端配对功能。",
           "0d9b33299e": "下载应用",
           "92ddfdfa1f": "第 1 步(共 2 步)",
           "ff48d9d520": "与另一台设备配对",
           "f9cbf4bb53": "撤销设备",
           "34f878d04f": "撤销 {{value0}}",
           "94829abdb1": "配对",
-          "266c18c105": "打开 Orca 手机端 从上次中断的地方继续，或配对其他设备",
-          "5410d55d79": "Orca 手机端",
+          "266c18c105": "本地版 Agent Loft 已禁用移动端配对功能。",
+          "5410d55d79": "移动端配对（已禁用）",
           "10d27b4cba": "开始使用",
           "da1d5e5ed0": "可用于",
           "ec0607bf66": "支持的手机平台",
@@ -17706,7 +17706,7 @@
           "e59a252eca": "重新生成代码",
           "d0b52871ce": "你的手机已配对",
           "051978a785": "你的手机已配对",
-          "pairingQrError": "无法将此配对码呈现为二维码，请改为将其复制到 Orca Mobile",
+          "pairingQrError": "本地版 Agent Loft 已禁用移动端配对功能。",
           "directAddressDisclosure": "本地连接",
           "directAddressHint": "选择手机在附近(同一 Wi‑Fi 或 Tailscale)时使用的地址，通常比 Relay 更快，外出时仍走 Relay",
           "noRelayCode": "没有可用的配对码",
@@ -17721,7 +17721,7 @@
           "androidHelp": {
             "guide": "安装指南"
           },
-          "openAppAndScan": "打开 Orca Mobile，点按 <strong>配对桌面</strong>，然后扫描二维码"
+          "openAppAndScan": "本地版 Agent Loft 已禁用移动端配对功能。"
         },
         "MobilePage": {
           "e17393c6a3": "手机预览",
@@ -17737,7 +17737,7 @@
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "关闭 · Esc",
-          "9883b58693": "关闭 Orca 手机",
+          "9883b58693": "移动端配对（已禁用）",
           "fb5f28330e": "在侧边栏中显示",
           "c669abcf8f": "从侧边栏隐藏",
           "e1c7b4a92d": "在设置 > 移动端中配置",
@@ -17746,7 +17746,7 @@
         "PhoneCarousel": {
           "96d651cb87": "终端会话",
           "93217b41c1": "工作树列表",
-          "89c7713645": "Orca 手机主屏幕"
+          "89c7713645": "移动端配对（已禁用）"
         },
         "mobile": {
           "platform": {
@@ -17805,7 +17805,7 @@
           "title": "自定义网络地址",
           "description": "公布一个手机可访问的地址，例如 Tailscale 主机名、IP 地址或反向代理 URL",
           "label": "地址",
-          "placeholder": "home.example.com:8443 或 https://example.com/orca",
+          "placeholder": "home.example.com:8443 或 https://example.com/agent-loft",
           "hint": "请输入 IPv4/IPv6 地址、主机名或完整的 HTTP(S)/WebSocket URL，端口可选",
           "cancel": "取消",
           "use": "使用地址",
@@ -17820,24 +17820,24 @@
           "remove-custom": "移除 {{address}}"
         },
         "WindowsFirewallNotice": {
-          "repair-success": "Windows 防火墙现已允许 Orca Mobile 在专用网络上通信",
+          "repair-success": "本地版 Agent Loft 已禁用移动端配对功能。",
           "repair-failed": "无法更新 Windows 防火墙规则",
           "public-title": "Windows 将此网络标记为公用",
           "missing-title": "允许手机连接通过 Windows 防火墙",
-          "public-description": "请先将此受信任的 Wi-Fi 网络更改为专用网络，然后再允许 Orca Mobile 连接",
+          "public-description": "本地版 Agent Loft 已禁用移动端配对功能。",
           "missing-description": "Windows 可能会阻止配对服务器，请为此 Orca 应用和专用网络上的 TCP 端口 {{port}} 添加规则",
           "open-settings": "打开网络设置",
           "waiting": "正在等待 Windows…",
           "allow": "允许手机连接",
           "repair-unverified": "无法验证 Windows 防火墙访问权限",
-          "blocked-title": "Windows 可能正在阻止 Orca Mobile",
+          "blocked-title": "移动端配对（已禁用）",
           "blocked-description": "现有的入站阻止规则可能会覆盖配对例外，修复将移除此 Orca 应用的冲突 TCP 规则，然后在专用网络上允许端口 {{port}}",
           "repair": "修复防火墙访问权限",
-          "relay-note": "配对仍可通过 Orca Relay 进行 — 允许后只是额外获得更快的本地连接"
+          "relay-note": "本地版 Agent Loft 已禁用云端中继。"
         },
         "MobileRelayMintFailureNotice": {
-          "retryingTitle": "正在重试 Orca Relay…",
-          "unavailableTitle": "此桌面不可用 Orca Relay",
+          "retryingTitle": "云端中继（已禁用）",
+          "unavailableTitle": "本地版 Agent Loft 已禁用云端中继。",
           "title": "无法创建 Relay 配对码",
           "retryingBody": "正在创建新配对码，远程连接时可能需要一点时间",
           "unavailableBody": "使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
@@ -17846,12 +17846,12 @@
           "retrying": "正在重试…",
           "retry": "重试 Relay",
           "copyDiagnostics": "复制诊断信息",
-          "reconnectTitle": "你的 Orca 账户会话已过期",
-          "reconnectBody": "请重新登录以使用 Orca Relay，或通过 Tailscale 或同一 Wi‑Fi 使用局域网配对",
-          "notEntitledTitle": "此 Orca 账户不包含 Orca Relay",
-          "rateLimitedBody": "Orca Relay 正忙，请等待一分钟再重试，或使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
-          "signInTitle": "Orca Relay 需要 Orca 账户。",
-          "signInBody": "请在「设置 > Orca 账户」中登录以使用 Orca Relay，或使用局域网通过 Tailscale 或同一 Wi-Fi 进行配对。"
+          "reconnectTitle": "本地版 Agent Loft 已禁用云端账户功能。",
+          "reconnectBody": "本地版 Agent Loft 已禁用云端中继。",
+          "notEntitledTitle": "本地版 Agent Loft 已禁用云端中继。",
+          "rateLimitedBody": "本地版 Agent Loft 已禁用云端中继。",
+          "signInTitle": "本地版 Agent Loft 已禁用云端中继。",
+          "signInBody": "本地版 Agent Loft 已禁用云端中继。"
         },
         "relayClockSkewMessage": {
           "message": "你的电脑时钟偏差约 {{seconds}} 秒。请开启自动设置时间，然后重试"
@@ -17868,7 +17868,7 @@
           "cliBadge": "CLI",
           "localBadge": "本机",
           "relayBadge": "中继",
-          "cliBody": "此链接通过本机命令行创建。如果你没有运行过 <code>orca pair</code>，请撤销链接。",
+          "cliBody": "此链接通过本机命令行创建。如果你没有运行过 <code>agent-loft pair</code>，请撤销链接。",
           "pairedLoopbackBody": "{{deviceName}} 已从本机连接。如果这不是你预期的连接，请撤销访问权限。",
           "pairedPublicBody": "{{deviceName}} 已从外部网络连接。如果这不是你预期的连接，请撤销访问权限。",
           "pairedRelayBody": "{{deviceName}} 已通过 Orca Relay 连接。",
@@ -18359,7 +18359,7 @@
             "4795ac2d4a": "尝试询问：",
             "53905bd076": "开发预览：打开技能设置终端",
             "1da82af45b": "Orca CLI 需要注意",
-            "ce13a742d0": "在 PATH 中注册了 `orca`",
+            "ce13a742d0": "已在 PATH 中注册 `agent-loft`（旧命令 `orca` 仍可使用）。",
             "d1a86c7eb5": "打开“设置”以完成 CLI 设置",
             "cliInstallFailed": "无法安装 Orca CLI",
             "splitPrPrompt": "“将此 PR 拆分到两个<term>工作树</term>，并分别创建 PR”"
@@ -18478,7 +18478,7 @@
           },
           "MobileEmulatorAgentSetupGuideSteps": {
             "21f5687c07": "Orca CLI 技能",
-            "64fb057667": "教授智能体此工作区的 orca 模拟器命令"
+            "64fb057667": "教授智能体此工作区的 agent-loft 模拟器命令"
           },
           "MobileEmulatorTabIntroCallout": {
             "1924982130": "关闭",
@@ -20185,7 +20185,7 @@
           "deleteAutomationDescription": "删除 <name/> 及其运行历史。不会删除之前运行创建的工作区",
           "deleteExternalAutomationDescription": "从 <host/> 上的 <provider/> 中删除 <name/>",
           "runUsageSummaryTokens_other": "预估 {{cost}} · {{tokens}} token",
-          "setupSkippedChanged": "设置未运行：此次运行分支中的 orca.yaml 设置命令与保存此自动化时批准的命令不同，请重新保存此自动化以审查当前命令",
+          "setupSkippedChanged": "设置未运行：此次运行分支中的 agent-loft.yaml 设置命令与保存此自动化时批准的命令不同，请重新保存此自动化以审查当前命令",
           "runUsageSummaryTokens_one": "预估 {{cost}} · {{tokens}} 个 Token"
         },
         "CreateFromPicker": {
@@ -24839,20 +24839,20 @@
       },
       "RepositoryHooksSection": {
         "approveOrcaYaml": "批准",
-        "approveOrcaYamlAria": "批准 orca.yaml 脚本",
+        "approveOrcaYamlAria": "批准 agent-loft.yaml 脚本",
         "keywordApproval": "批准",
         "keywordApprove": "授权",
         "keywordRevoke": "撤销",
         "keywordTrust": "信任",
         "orcaYamlApprovalDescription": "批准共享的仓库脚本，使其无需再次确认即可运行。",
-        "orcaYamlApprovalTitle": "orca.yaml 脚本",
+        "orcaYamlApprovalTitle": "agent-loft.yaml 脚本",
         "orcaYamlApproved": "已批准",
         "orcaYamlNeedsApproval": "需要批准",
         "revokeOrcaYamlApproval": "撤销批准",
-        "revokeOrcaYamlApprovalAria": "撤销批准：orca.yaml 脚本",
+        "revokeOrcaYamlApprovalAria": "撤销批准：agent-loft.yaml 脚本",
         "folderRunPolicyDescription": "创建新工作区时的默认行为",
         "folderTitle": "工作区钩子",
-        "folderDescription": "创建或移除工作区时在此文件夹中运行的脚本，所有工作区共用此文件夹；本地脚本保存在本机上，`orca.yaml` 脚本与你的团队共享",
+        "folderDescription": "创建或移除工作区时在此文件夹中运行的脚本，所有工作区共用此文件夹；本地脚本保存在本机上，`agent-loft.yaml` 脚本与你的团队共享",
         "folderSetupDescription": "创建新工作区后运行的本地脚本和共享脚本",
         "folderArchiveDescription": "移除工作区前运行的本地脚本和共享脚本",
         "folderSetupFieldDescription": "在新工作区创建后运行，可用于创建子工作树、安装依赖、复制 env 文件",
@@ -25109,7 +25109,7 @@
         "credentials": {
           "dialog": {
             "createToken": "创建令牌",
-            "environmentManagedLine": "已由 ORCA_BITBUCKET_* 环境变量设置。取消设置后才能在此保存",
+            "environmentManagedLine": "已由 AGENT_LOFT_BITBUCKET_* 环境变量设置。取消设置后才能在此保存",
             "accessTokenNeeds": "需要拉取请求的读取权限",
             "atlassianEmail": "Atlassian 邮箱",
             "requiredScopes": "所需范围",
@@ -25175,7 +25175,7 @@
         "server": {
           "sectionDescription": "{{host}} 运行时所用的 Orca 账户，用于其 bots 的 Slack、GitHub、Linear 和 Webhook",
           "unread": "无法读取 {{host}} 的 Orca 账户。请更新或重新连接 {{host}}",
-          "signInThere": "在 {{host}} 上运行 `orca auth login` 以登录",
+          "signInThere": "本地版 Agent Loft 已禁用 {{host}} 上的云端账户功能。",
           "wslConnecting": "正在连接到 {{host}}…",
           "wslNotConnected": "请在「设置 → 远程 Orca 服务器」中连接 {{host}}，以查看或登录其 Orca 账户。"
         }
@@ -25315,8 +25315,8 @@
         "askRunSetup": "立即运行设置？",
         "askRunDefaultTabs": "立即运行默认标签页命令？",
         "askRunSetupAndDefaultTabs": "立即运行设置及默认标签页命令？",
-        "yamlSource": "orca.yaml",
-        "bothSources": "orca.yaml + 本地",
+        "yamlSource": "agent-loft.yaml",
+        "bothSources": "agent-loft.yaml + 本地",
         "localSource": "本地设置"
       },
       "setupCheckFailed": "无法检查设置脚本配置，请重试"
@@ -25667,7 +25667,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "要将手机与此服务器配对，请打开终端并运行 `orca pair --mobile`。"
+        "pairFromTerminal": "本地版 Agent Loft 已禁用移动端配对功能。"
       }
     }
   },
@@ -26369,7 +26369,7 @@
       "continueButton": "不使用 CLI 继续",
       "title": "Orca CLI 不可用",
       "message": "Orca 无法启动其本地命令传输通道",
-      "detail": "Orca 仍可正常工作，但本会话中 orca status、orca terminal 和编排等命令不可用，\n\n{{guidance}}\n\n原因：{{cause}}",
+      "detail": "Orca 仍可正常工作，但本会话中 agent-loft status、agent-loft terminal 和编排等命令不可用，\n\n{{guidance}}\n\n原因：{{cause}}",
       "guidance": {
         "permissionDenied": "Orca 无法写入其运行时文件，请检查 Orca 数据文件夹的权限，然后重启",
         "storageUnavailable": "磁盘可能已满或为只读，请释放空间，然后重启 Orca",
@@ -27096,11 +27096,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} 未通过身份验证。下一步：在此环境中运行 {{command}}",
       "authRequiredVariable": "{{providerName}} 未通过身份验证。下一步：在此环境中设置 {{variable}}",
-      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中设置 ORCA_GITEA_TOKEN，并在「设置 > 集成」中设置你的 Gitea 服务器 URL（或设置 ORCA_GITEA_API_BASE_URL）。",
-      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在“设置 > 集成”中连接 Bitbucket，或在此环境中设置 ORCA_BITBUCKET_*",
+      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中设置 AGENT_LOFT_GITEA_TOKEN，并在「设置 > 集成」中设置你的 Gitea 服务器 URL（或设置 AGENT_LOFT_GITEA_API_BASE_URL）。",
+      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在“设置 > 集成”中连接 Bitbucket，或在此环境中设置 AGENT_LOFT_BITBUCKET_*",
       "signInHintCommand": "在此环境中运行 {{command}}",
       "signInHintVariable": "在此环境中设置 {{variable}}",
-      "signInHintGitea": "在「设置 > 集成」中设置 ORCA_GITEA_TOKEN 和你的 Gitea 服务器 URL",
+      "signInHintGitea": "在「设置 > 集成」中设置 AGENT_LOFT_GITEA_TOKEN 和你的 Gitea 服务器 URL",
       "signInHintBitbucket": "在“设置 > 集成”中连接 Bitbucket",
       "dirty": "请在创建 {{reviewLabel}} 之前提交或放弃本地更改",
       "detachedHead": "请在创建 {{reviewLabel}} 之前切换到某个分支",
@@ -28257,17 +28257,17 @@
   },
   "worktree": {
     "setupTrust": {
-      "createdBranchSkipped": "设置脚本未运行：此工作区分支中的 orca.yaml 配置命令与你批准的命令不同",
+      "createdBranchSkipped": "设置脚本未运行：此工作区分支中的 agent-loft.yaml 配置命令与你批准的命令不同",
       "runFailed": "无法启动设置脚本",
-      "changedAgain": "设置脚本未运行：在你审查之后，此工作区的 orca.yaml 再次发生了更改",
+      "changedAgain": "设置脚本未运行：在你审查之后，此工作区的 agent-loft.yaml 再次发生了更改",
       "hostUnsupported": "已批准，请更新工作区主机上的 Orca，以便为现有工作区运行设置脚本",
       "reviewAction": "审查设置脚本",
       "branchDiffersTitle": "此工作区的分支包含不同的设置命令",
-      "branchDiffersBody": "工作区已创建，但其分支中的 <code>orca.yaml</code> 与你批准的内容不同，因此设置脚本未运行，请仅在信任 <repo/> 时为此工作区运行这些命令",
+      "branchDiffersBody": "工作区已创建，但其分支中的 <code>agent-loft.yaml</code> 与你批准的内容不同，因此设置脚本未运行，请仅在信任 <repo/> 时为此工作区运行这些命令",
       "branchSetupScript": "分支的设置脚本",
       "runOnce": "运行一次",
       "alwaysTrust": "始终信任",
-      "alwaysTrustScope": "选择“始终信任”后，<repo/> 中今后的 <code>orca.yaml</code> 更改将直接运行，不再询问"
+      "alwaysTrustScope": "选择“始终信任”后，<repo/> 中今后的 <code>agent-loft.yaml</code> 更改将直接运行，不再询问"
     },
     "nestedRemoval": {
       "refreshFailed": "无法刷新工作区列表",
@@ -28349,8 +28349,8 @@
     "archiveTrust": {
       "deletedApproveTitle": "批准 {{repo}} 的归档脚本？",
       "deletedApproveBody": "工作区已删除，归档脚本未运行。批准后，日后移除工作区时即可运行该脚本。仅在信任 <repo/> 仓库时批准。",
-      "inspectionFailed": "无法加载 orca.yaml 以供审批。",
-      "inspectionFailedDescription": "请确认仓库所在的主机可访问且 orca.yaml 有效，然后重试。"
+      "inspectionFailed": "无法加载 agent-loft.yaml 以供审批。",
+      "inspectionFailedDescription": "请确认仓库所在的主机可访问且 agent-loft.yaml 有效，然后重试。"
     },
     "archiveWarning": {
       "orManualHowToRun": "也可以从仓库手动运行归档脚本。",
@@ -28363,9 +28363,9 @@
       "checkoutMissingHowToRun": "如果仍需清理，请从仓库手动运行归档脚本。",
       "hostUnsupported": "归档脚本未运行：工作区主机需要更新才能运行归档脚本。",
       "hostUnsupportedHowToRun": "请在工作区主机上更新 Orca，或从仓库手动运行归档脚本。",
-      "unapproved": "归档脚本未运行：orca.yaml 尚未获得批准。",
+      "unapproved": "归档脚本未运行：agent-loft.yaml 尚未获得批准。",
       "reviewHowToRun": "请在「项目设置 › 钩子」中审核，或从仓库手动运行归档脚本。",
-      "trustCheckFailed": "归档脚本未运行：Orca 无法在删除前验证 orca.yaml 的信任状态。",
+      "trustCheckFailed": "归档脚本未运行：Orca 无法在删除前验证 agent-loft.yaml 的信任状态。",
       "undecided": "归档脚本未运行：删除前尚未完成钩子审批。",
       "notAttempted": "归档脚本未运行：删除期间未尝试运行。",
       "openSettings": "项目设置"
@@ -28829,9 +28829,9 @@
       "teamUpdatePolicy": "你的团队管理着 Orca 更新",
       "restartToInstallFailedMac": "无法重启以安装更新。请退出并重新打开 Orca，然后重试。",
       "installerStartFailed": "无法启动更新安装程序。Orca 将保持打开状态。",
-      "runningInstancesCheckFailed": "无法检查是否有其他正在运行的 Orca 实例。Orca 将保持打开状态，请重试。如果检查持续失败，请关闭其他 Orca 实例和后台 orca serve 服务器，然后退出 Orca，让更新在退出时安装。完成后重新打开 Orca。",
+      "runningInstancesCheckFailed": "无法检查是否有其他正在运行的 Orca 实例。Orca 将保持打开状态，请重试。如果检查持续失败，请关闭其他 Orca 实例和后台 agent-loft serve 服务器，然后退出 Orca，让更新在退出时安装。完成后重新打开 Orca。",
       "serveRestartPrepareFailed": "无法准备受监管的服务器重启。Orca 将继续运行。",
-      "serveNotSupervised": "此 orca serve 进程并非由支持更新的监管程序启动。请保持其运行，并通过对应的服务管理器更新 Orca。",
+      "serveNotSupervised": "此 agent-loft serve 进程并非由支持更新的监管程序启动。请保持其运行，并通过对应的服务管理器更新 Orca。",
       "serveUpdateIncomplete": "服务器更新未完成：{{reason}}"
     },
     "automatic": {
@@ -29434,16 +29434,16 @@
       "serverTooOld": "所选 Orca 服务器版本过旧，无法与此客户端兼容。请更新服务器上的 Orca。服务器协议版本为 {{serverProtocol}}，客户端要求的服务器协议版本为 {{requiredProtocol}}"
     },
     "remoteServerPairingErrors": {
-      "invalidPairingCode": "配对码无效。需要 orca://pair?... URL 或原始配对数据",
+      "invalidPairingCode": "配对码无效。需要 agent-loft://pair?... URL 或原始配对数据",
       "selfPairingCode": "这是当前 Orca 的配对码。请改在另一台计算机上生成配对码",
-      "managedDeployment": "Orca 为你在 SSH 主机上运行此服务器；无法在此替换或移除其配对。要停用它，请运行 `orca environment stop --environment <name> --yes`，或前往设置 > SSH 主机上的 Orca；如果主机已不存在，请运行 `orca environment forget --environment <name> --yes`",
-      "wslHostDeployment": "Orca 会在 WSL 发行版中为你运行此服务器，无法在这里替换或移除它的配对。请在 Orca 中移除该 WSL 主机，或运行 `orca environment forget --environment <name> --yes` 在不联系其发行版的情况下移除它",
+      "managedDeployment": "Orca 为你在 SSH 主机上运行此服务器；无法在此替换或移除其配对。要停用它，请运行 `agent-loft environment stop --environment <name> --yes`，或前往设置 > SSH 主机上的 Orca；如果主机已不存在，请运行 `agent-loft environment forget --environment <name> --yes`",
+      "wslHostDeployment": "Orca 会在 WSL 发行版中为你运行此服务器，无法在这里替换或移除它的配对。请在 Orca 中移除该 WSL 主机，或运行 `agent-loft environment forget --environment <name> --yes` 在不联系其发行版的情况下移除它",
       "sshAccessChangePending": "此服务器的 SSH 访问更改未完成。替换配对或移除此服务器之前，请在设置 > 远程 Orca 服务器 > 已配对服务器的 SSH 访问下重试或取消更改",
       "sshAccessLinked": "替换配对或移除此服务器之前，请在设置 > 远程 Orca 服务器 > 已配对服务器的 SSH 访问下解除此服务器的 SSH 访问关联",
       "alreadyPairedCloudWorkspace": "此服务器已作为“{{name}}”配对。它属于一个云工作区，该工作区恢复运行时会再次与其配对",
       "alreadyPairedCloudIdentity": "此服务器已作为“{{name}}”配对。云工作区的服务器复用了该服务器的身份，因此未保存",
       "alreadyPairedWslHost": "此服务器已作为“{{name}}”配对。Orca 将其作为 WSL 主机管理，因此无法在此替换其配对",
-      "alreadyPairedManagedDeployment": "此服务器已作为“{{name}}”配对。Orca 为你在 SSH 主机上运行此服务器；无法在此替换或移除其配对。要停用它，请运行 `orca environment stop --environment <name> --yes`，或前往设置 > SSH 主机上的 Orca；如果主机已不存在，请运行 `orca environment forget --environment <name> --yes`",
+      "alreadyPairedManagedDeployment": "此服务器已作为“{{name}}”配对。Orca 为你在 SSH 主机上运行此服务器；无法在此替换或移除其配对。要停用它，请运行 `agent-loft environment stop --environment <name> --yes`，或前往设置 > SSH 主机上的 Orca；如果主机已不存在，请运行 `agent-loft environment forget --environment <name> --yes`",
       "alreadyPairedSshAccessChangePending": "此服务器已作为“{{name}}”配对。此服务器的 SSH 访问更改未完成。替换配对或移除此服务器之前，请在设置 > 远程 Orca 服务器 > 已配对服务器的 SSH 访问下重试或取消更改",
       "alreadyPairedSshAccessLinked": "此服务器已作为“{{name}}”配对。替换配对或移除此服务器之前，请在设置 > 远程 Orca 服务器 > 已配对服务器的 SSH 访问下解除此服务器的 SSH 访问关联",
       "alreadyPairedAddAgain": "此服务器已作为“{{name}}”配对。要更新其连接，请在设置 > 远程 Orca 服务器下重新添加",
@@ -30023,13 +30023,13 @@
     },
     "setupTrust": {
       "reviewTitle": "要批准此自动化的新设置命令吗？",
-      "reviewBody": "由于分支的 <code>orca.yaml</code> 设置命令已更改，某次运行跳过了设置。批准后，之后的运行将使用这些命令。仅在你信任 <repo/> 时批准",
+      "reviewBody": "由于分支的 <code>agent-loft.yaml</code> 设置命令已更改，某次运行跳过了设置。批准后，之后的运行将使用这些命令。仅在你信任 <repo/> 时批准",
       "approved": "已批准设置。此自动化之后的运行将执行它",
-      "skippedSinceApproved": "由于分支的 orca.yaml 设置命令已更改，此次运行未执行设置。这些命令此后已获批准，之后的运行将执行它们",
-      "skippedReview": "设置未运行：此次运行分支中的 orca.yaml 设置命令与此自动化已批准的命令不同。请审查它们，以便之后的运行执行设置",
+      "skippedSinceApproved": "由于分支的 agent-loft.yaml 设置命令已更改，此次运行未执行设置。这些命令此后已获批准，之后的运行将执行它们",
+      "skippedReview": "设置未运行：此次运行分支中的 agent-loft.yaml 设置命令与此自动化已批准的命令不同。请审查它们，以便之后的运行执行设置",
       "reviewAction": "审查设置脚本",
       "listSkipped": "已跳过设置",
-      "listSkippedTitle": "由于分支的 orca.yaml 设置命令已更改，上次运行跳过了设置。请从操作菜单中审查"
+      "listSkippedTitle": "由于分支的 agent-loft.yaml 设置命令已更改，上次运行跳过了设置。请从操作菜单中审查"
     },
     "botTarget": {
       "chat": "{{name}} 的聊天",
@@ -30408,7 +30408,7 @@
       "suspendExitedWithoutCode": "挂起操作已退出，退出码未知",
       "resumeExited": "恢复操作已退出，退出码为 {{exitCode}}",
       "resumeExitedWithoutCode": "恢复操作已退出，退出码未知",
-      "recipeTimedOut": "环境模板的 {{mode}} 步骤未在 {{timeout}} 内完成，Orca 已将其停止，请检查环境模板的输出，如果它需要更长时间，可在 orca.yaml 中调高 timeoutSeconds",
+      "recipeTimedOut": "环境模板的 {{mode}} 步骤未在 {{timeout}} 内完成，Orca 已将其停止，请检查环境模板的输出，如果它需要更长时间，可在 agent-loft.yaml 中调高 timeoutSeconds",
       "provisionInterrupted": "Orca 在创建此虚拟机时停止了，请将其销毁，以释放提供方的所有资源"
     }
   },

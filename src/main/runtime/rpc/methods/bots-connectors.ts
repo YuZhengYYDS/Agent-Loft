@@ -72,7 +72,7 @@ export const BOT_CONNECTORS_METHOD = defineMethod({
               ? places.message
               : places && !places.ok
                 ? places.message
-                : 'Orca Cloud could not list them.'
+                : 'The cloud service could not list them.'
         }
     const googleConnect = await resolveGoogleConnect()
     return {

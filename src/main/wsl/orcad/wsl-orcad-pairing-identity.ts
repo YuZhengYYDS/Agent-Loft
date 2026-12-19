@@ -82,7 +82,7 @@ async function verifyWslOrcadPairing(
   }
   if (identity.verdict === 'unreachable') {
     console.warn(
-      `[wsl] Orca server in ${launch.distro} did not answer its bridge: ${identity.detail}`
+      `[wsl] Agent Loft server in ${launch.distro} did not answer its bridge: ${identity.detail}`
     )
   }
   return pairingOffer

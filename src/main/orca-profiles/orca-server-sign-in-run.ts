@@ -81,7 +81,7 @@ export async function runServerSignIn(
   const clientId = config.clientId
   const probe = deps.probe ?? probeOrcaServerSignIn
   if (!(await probe(config, clientId))) {
-    throw new Error("Orca Cloud doesn't support server sign-in yet.")
+    throw new Error("The cloud service doesn't support server sign-in yet.")
   }
   const pkce = createOrcaCloudPkceSecrets()
   const authorizeOrigin = new URL(config.authorizeEndpoint).origin
@@ -162,7 +162,7 @@ async function awaitApproval(
   )
   // Only show a link on the Orca Cloud this host signs in to.
   if (!isOnOrcaCloudOrigin(request.verificationUrl, config.authorizeEndpoint)) {
-    throw new Error('Orca Cloud sent a sign-in link for another site. Start again.')
+    throw new Error('The cloud service sent a sign-in link for another site. Start again.')
   }
   channel.onPrompt({
     kind: 'approve-in-browser',
@@ -224,7 +224,7 @@ export function intentOf(provider: SignInProvider): OrcaAccountSignInIntent {
 function describeExchangeFailure(error: string): string {
   // The cloud spends the code on first use and expires it after five minutes.
   return /^orca_cloud_request_failed_4\d\d$/.test(error)
-    ? "Orca Cloud didn't accept that code. It may have expired or already been used. Start again."
+    ? "The cloud service didn't accept that code. It may have expired or already been used. Start again."
     : error
 }
 

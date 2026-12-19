@@ -19,7 +19,7 @@ import { RecheckButton } from './cli-source-control-integration-cards'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 // Why: placeholders keep env var names verbatim in every language; tags let translators move them.
-const GITEA_ENV_NAMES = { tokenEnv: 'ORCA_GITEA_TOKEN', baseUrlEnv: 'ORCA_GITEA_API_BASE_URL' }
+const GITEA_ENV_NAMES = { tokenEnv: 'AGENT_LOFT_GITEA_TOKEN', baseUrlEnv: 'AGENT_LOFT_GITEA_API_BASE_URL' }
 const GITEA_ENV_COMPONENTS = {
   tokenEnv: <span className="font-mono text-[11px]" />,
   baseUrlEnv: <span className="font-mono text-[11px]" />
@@ -95,7 +95,7 @@ export function AzureDevOpsIntegrationCard({
                 <span className="font-mono text-[11px]">
                   {t(
                     'auto.components.settings.token.source.control.integration.cards.48842720d2',
-                    'ORCA_AZURE_DEVOPS_TOKEN'
+                    'AGENT_LOFT_AZURE_DEVOPS_TOKEN'
                   )}
                 </span>
                 {t(
@@ -105,7 +105,7 @@ export function AzureDevOpsIntegrationCard({
                 <span className="font-mono text-[11px]">
                   {t(
                     'auto.components.settings.token.source.control.integration.cards.fbfd237f5e',
-                    'ORCA_AZURE_DEVOPS_ACCESS_TOKEN'
+                    'AGENT_LOFT_AZURE_DEVOPS_ACCESS_TOKEN'
                   )}
                 </span>
                 {t(
@@ -115,7 +115,7 @@ export function AzureDevOpsIntegrationCard({
                 <span className="font-mono text-[11px]">
                   {t(
                     'auto.components.settings.token.source.control.integration.cards.186a6689df',
-                    'ORCA_AZURE_DEVOPS_API_BASE_URL'
+                    'AGENT_LOFT_AZURE_DEVOPS_API_BASE_URL'
                   )}
                 </span>{' '}
                 {t(

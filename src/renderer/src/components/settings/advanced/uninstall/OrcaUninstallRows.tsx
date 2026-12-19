@@ -296,7 +296,7 @@ export function OrcaUninstallRows({ model }: { model: RowsModel }): React.JSX.El
         label={
           <Trans
             i18n={i18n}
-            defaults={t('settings.uninstall.rows.service', '<cmd>orca serve</cmd> server')}
+            defaults={t('settings.uninstall.rows.service', '<cmd>agent-loft serve</cmd> server')}
             components={{ cmd: <code className="font-mono text-xs" /> }}
           />
         }

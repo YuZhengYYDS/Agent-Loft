@@ -42,19 +42,19 @@ function getInstallDescription(platform: string, t: Translate = translate): stri
   if (platform === 'darwin') {
     return t(
       'auto.components.settings.CliSection.installDescription.darwin',
-      'Register `orca` in /usr/local/bin.'
+      'Register `agent-loft` in /usr/local/bin (legacy `orca` also works).'
     )
   }
   if (platform === 'linux') {
     return t(
       'auto.components.settings.CliSection.installDescription.linux',
-      'Register `orca-ide` in ~/.local/bin.'
+      'Register `agent-loft` in ~/.local/bin (legacy `orca-ide` also works).'
     )
   }
   if (platform === 'win32') {
     return t(
       'auto.components.settings.CliSection.installDescription.win32',
-      'Register `orca` in your user PATH.'
+      'Register `agent-loft` in your user PATH (legacy `orca` also works).'
     )
   }
   return t(

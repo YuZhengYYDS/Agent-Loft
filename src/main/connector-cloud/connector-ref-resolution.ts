@@ -63,7 +63,7 @@ export function connectorRefResolver(
   return async (botId, source, role, input) => {
     if (!takesWorkspaces && isConnectorWorkspaceRef(input)) {
       throw new Error(
-        `This computer's Orca Cloud can't listen in a whole workspace yet; name a channel, repo or team instead of "${input}".`
+        `This computer's cloud connector can't listen in a whole workspace yet; name a channel, repo or team instead of "${input}".`
       )
     }
     const answer = await postConnectorAction(
@@ -73,7 +73,7 @@ export function connectorRefResolver(
     )
     if (!answer.ok) {
       throw new Error(
-        `Orca Cloud couldn't look up "${input}" (${answer.error ?? 'no answer'}). Try again in a moment.`
+        `The cloud service couldn't look up "${input}" (${answer.error ?? 'no answer'}). Try again in a moment.`
       )
     }
     if (!answer.value.ok) {
