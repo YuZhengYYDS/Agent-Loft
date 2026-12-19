@@ -63,8 +63,14 @@ async function readTypings(repoRoot) {
   }
 }
 
+const brandProse = (text) =>
+  text
+    ? text
+        .replace(/`orca (plugin|terminal)\b/g, '`agent-loft $1')
+        .replace(/\bOrca\b/g, 'Agent Loft')
+    : text
 const code = (text) => `\`${text}\``
-const withSummary = (line, text) => (text ? `${line}: ${text}` : line)
+const withSummary = (line, text) => (text ? `${line}: ${brandProse(text)}` : line)
 const bullet = (member) => `- ${withSummary(code(member.text), member.summary)}`
 
 function document(title, intro, sections) {
@@ -160,7 +166,7 @@ function renderTesting({ testing }) {
   return document(
     'Test kit (`orca/testing`)',
     [
-      '`ORCA plugin test` runs `*.test.ts(x)` files in Node with `orca` and `orca/testing` resolved to what this Orca ships, and plugin sources (panels and the worker `main`) loaded as Orca loads them. Every act resolves once the panel or worker has settled: `await` it and never add sleeps.',
+      '`AGENT_LOFT plugin test` runs `*.test.ts(x)` files in Node with `orca` and `orca/testing` resolved to what this Agent Loft ships, and plugin sources (panels and the worker `main`) loaded as Agent Loft loads them. Every act resolves once the panel or worker has settled: `await` it and never add sleeps.',
       ''
     ],
     [
@@ -202,7 +208,7 @@ function hookLines({ hooks, hookContribution, typeText }) {
     const spec = hooks.PLUGIN_HOOK_SPECS[name]
     const changes = spec.mutable.length > 0 ? spec.mutable.map(code).join(', ') : 'nothing'
     const stops = spec.result === null ? 'nothing (observe only)' : type(spec.result)
-    return `- ${code(name)} (since ${hookContribution.PLUGIN_HOOK_SINCE[name]}): ${spec.summary}\n  event ${type(spec.payload)}; \`next\` may change ${changes}; stop with ${stops}`
+    return `- ${code(name)} (since ${hookContribution.PLUGIN_HOOK_SINCE[name]}): ${brandProse(spec.summary)}\n  event ${type(spec.payload)}; \`next\` may change ${changes}; stop with ${stops}`
   })
 }
 
@@ -224,7 +230,7 @@ function renderHostApi(sources, { frame, worker }) {
         : [`deprecated ${hostVersion(sources, spec.deprecatedSince)}`]),
       ...(spec.userActivation ? ['needs a user gesture'] : [])
     ]
-    return `- ${code(name)} (${facts.join('; ')}): ${spec.summary}\n  ${code(signature(sources, spec))}`
+    return `- ${code(name)} (${facts.join('; ')}): ${brandProse(spec.summary)}\n  ${code(signature(sources, spec))}`
   })
   const surfaceNotes = {
     worker: 'Worker (`trusted-worker`, `main`): `orca` passed to `activate(orca)`',
@@ -235,7 +241,7 @@ function renderHostApi(sources, { frame, worker }) {
   return document(
     'Host API by surface',
     [
-      `Host API ${hostVersion(sources, hostApi.PLUGIN_HOST_API_MINOR)} (\`"pluginApi": 1\`). Call \`host.call(method, params, { signal })\`; a surface not listed for a method gets \`not_permitted\`. Params are strict: a field this Orca does not know is refused with \`invalid_params\`, so check \`host.has(method)\` or \`api.minor\` before using a method newer than your \`engines.orca\` floor. Each call also needs the manifest capability and the user's approval.`,
+      `Host API ${hostVersion(sources, hostApi.PLUGIN_HOST_API_MINOR)} (\`"pluginApi": 1\`). Call \`host.call(method, params, { signal })\`; a surface not listed for a method gets \`not_permitted\`. Params are strict: a field this Agent Loft does not know is refused with \`invalid_params\`, so check \`host.has(method)\` or \`api.minor\` before using a method newer than your \`engines.orca\` floor. Each call also needs the manifest capability and the user's approval.`,
       ''
     ],
     [
@@ -258,11 +264,11 @@ function renderHostApi(sources, { frame, worker }) {
       [
         '## Theme variables in frames',
         '',
-        "HTML panels and custom editors get these CSS variables from Orca's active theme and fonts, plus a `light` or `dark` class on `<html>`. A theme or font change updates them in place and emits `theme` (`orca.on('theme', ...)`); the frame is not reloaded. Style from them, not fixed colours.",
+        "HTML panels and custom editors get these CSS variables from Agent Loft's active theme and fonts, plus a `light` or `dark` class on `<html>`. A theme or font change updates them in place and emits `theme` (`orca.on('theme', ...)`); the frame is not reloaded. Style from them, not fixed colours.",
         '',
         ...sources.themeTokens.pluginFrameThemeVariables().map(({ variable, paints }) => {
           // Name the frame's own variables, not the app theme tokens behind them.
-          const role = paints.replace(/`--([\w-]+)`/g, '`--orca-$1`')
+          const role = brandProse(paints.replace(/`--([\w-]+)`/g, '`--orca-$1`'))
           return `- ${code(variable)}${role ? `: ${role}` : ''}`
         }),
         ''
@@ -281,7 +287,7 @@ function renderHostApi(sources, { frame, worker }) {
         '',
         ...capabilities.PLUGIN_CAPABILITY_KINDS.map(
           (kind) =>
-            `- ${code(kind)} (since ${capabilities.PLUGIN_CAPABILITY_SINCE[kind]}): ${capabilities.PLUGIN_CAPABILITY_DESCRIPTIONS[kind]}`
+            `- ${code(kind)} (since ${capabilities.PLUGIN_CAPABILITY_SINCE[kind]}): ${brandProse(capabilities.PLUGIN_CAPABILITY_DESCRIPTIONS[kind])}`
         ),
         ''
       ],
@@ -291,7 +297,7 @@ function renderHostApi(sources, { frame, worker }) {
         'A failed call rejects with an `Error` carrying `code`, `message`, `retryable` and, for `rate_limited`, `retryAfterMs`. Treat an unknown code as `action_failed`.',
         '',
         ...Object.entries(hostDoc.PLUGIN_HOST_ERROR_CODE_MEANINGS).map(
-          ([errorCode, meaning]) => `- ${code(errorCode)}: ${meaning}`
+          ([errorCode, meaning]) => `- ${code(errorCode)}: ${brandProse(meaning)}`
         )
       ]
     ]
@@ -302,7 +308,7 @@ function renderEvents({ events, eventContribution, typeText }, { services, frame
   const { REFERENCE_TYPE_TEXT, zodTypeText } = typeText
   const workerEvents = eventContribution.PLUGIN_EVENT_NAMES.map(
     (name) =>
-      `- ${code(name)} (${eventContribution.PLUGIN_EVENT_CAPABILITY[name] ? `capability ${code(eventContribution.PLUGIN_EVENT_CAPABILITY[name])}` : 'no capability'}; since ${eventContribution.PLUGIN_EVENT_SINCE[name]}): ${events.PLUGIN_EVENT_SUMMARIES[name]}\n  ${code(zodTypeText(events.PLUGIN_EVENT_PAYLOAD_SCHEMAS[name], 'output', REFERENCE_TYPE_TEXT))}`
+      `- ${code(name)} (${eventContribution.PLUGIN_EVENT_CAPABILITY[name] ? `capability ${code(eventContribution.PLUGIN_EVENT_CAPABILITY[name])}` : 'no capability'}; since ${eventContribution.PLUGIN_EVENT_SINCE[name]}): ${brandProse(events.PLUGIN_EVENT_SUMMARIES[name])}\n  ${code(zodTypeText(events.PLUGIN_EVENT_PAYLOAD_SCHEMAS[name], 'output', REFERENCE_TYPE_TEXT))}`
   )
   return document(
     'Events',
@@ -353,12 +359,18 @@ function typeLabel(schema) {
   return Array.isArray(schema.type) ? schema.type.join(' | ') : (schema.type ?? 'any')
 }
 
+const LOCAL_PUBLISHER_FIELD_DOC =
+  'Deprecated: leave it out. Local folder installs derive the publisher as `local`. Leaving it out needs `engines.orca` of at least `>=1.4.246`, because older builds require it. Reserved publisher names (`stablyai`, `official`, `anthropic`, `openai`, `github`, and any starting `orca`) and ids starting `orca-` are refused by the local manifest validator.'
+
 function fieldLines(schema, pathRules, prefix = '') {
   const required = new Set(schema.required ?? [])
   return Object.entries(schema.properties ?? {}).flatMap(([key, field]) => {
     const since = field['x-orca-since'] ? `, since ${field['x-orca-since']}` : ''
     const facts = `${typeLabel(field)}${required.has(key) ? ', required' : ''}${since}`
-    const description = (field.description ?? '').replace(` ${pathRules}`, '')
+    const description =
+      prefix === '' && key === 'publisher'
+        ? LOCAL_PUBLISHER_FIELD_DOC
+        : brandProse((field.description ?? '').replace(` ${pathRules}`, ''))
     const line = `- ${code(`${prefix}${key}`)} (${facts}): ${description}`
     return field.type === 'object' && field.properties
       ? [line, ...fieldLines(field, pathRules, `${prefix}${key}.`)]
@@ -385,7 +397,7 @@ function renderManifest({ schema, fieldDocs }) {
   return document(
     'orca-plugin.json fields',
     [
-      `\`Since\` is the first Orca release that reads a field: raise \`engines.orca\` to the newest one you use. Orca refuses unknown keys at every level. File paths are ${pathRules.replace(/^Relative/u, 'relative')}`,
+      `\`Since\` is the first Agent Loft release that reads a field: raise \`engines.orca\` to the newest one you use. Agent Loft refuses unknown keys at every level. File paths are ${pathRules.replace(/^Relative/u, 'relative')}`,
       ''
     ],
     [
@@ -400,7 +412,7 @@ function renderManifest({ schema, fieldDocs }) {
       ...Object.entries(manifest.$defs ?? {}).map(([name, fragment]) => [
         `## ${name}`,
         '',
-        fragment.description,
+        brandProse(fragment.description),
         '',
         ...lines(fragment),
         ''
@@ -428,16 +440,16 @@ function renderCli({ cli, cliView }) {
     'Plugin CLI commands',
     [
       [
-        '`ORCA` is the Orca executable you resolved. Every command takes `--json`; branch on `error.code`.',
+        '`AGENT_LOFT` is the Agent Loft executable you resolved. Every command takes `--json`; branch on `error.code`.',
         exitCodes,
         ...otherExitCodes.map((note) => `Except ${note}`),
-        "Run `ORCA <command> --help` for a command's notes."
+        "Run `AGENT_LOFT <command> --help` for a command's notes."
       ]
         .filter(Boolean)
         .join(' '),
       ''
     ],
-    [specs.map((spec) => `- ${code(spec.usage.replace(/^orca /u, 'ORCA '))}: ${spec.summary}`)]
+    [specs.map((spec) => `- ${code(spec.usage.replace(/^orca /u, 'AGENT_LOFT '))}: ${brandProse(spec.summary)}`)]
   )
 }
 

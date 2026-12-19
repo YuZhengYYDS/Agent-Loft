@@ -1,27 +1,27 @@
 ---
 name: orca-plugin-authoring
 description: >-
-  Build, debug, test, and publish Orca plugins end to end: app, terminal, and icon themes,
+  Build, debug, test, and publish Agent Loft plugins end to end: app, terminal, and icon themes,
   syntaxes, language packs, custom editors, HTML or TSX components sidebar panels, palette
   commands and shortcuts, and Node worker commands that react to workspace and agent events.
-  Use when the user asks to make, change, fix, or ship an Orca plugin, to add a panel,
-  command, theme, editor, or language to Orca, or works in a folder with an orca-plugin.json.
+  Use when the user asks to make, change, fix, or ship an Agent Loft plugin, to add a panel,
+  command, theme, editor, or language to Agent Loft, or works in a folder with an orca-plugin.json.
   Use `orca-cli` only to list, enable, or disable plugins that are already installed.
 ---
 
-# Orca Plugin Authoring
+# Agent Loft Plugin Authoring
 
-`ORCA` is a placeholder for the executable you resolved in the stub; substitute it before running.
-Pass `--json` to every `ORCA plugin` command and branch on `error.code`, not on wording.
+`AGENT_LOFT` is a placeholder for the executable you resolved in the stub; substitute it before running.
+Pass `--json` to every `AGENT_LOFT plugin` command and branch on `error.code`, not on wording.
 
 ## Where things live
 
 - **Your files:** a new folder, ideally its own Git repository, with `orca-plugin.json` at its
-  root, made by `ORCA plugin create` (never overwrites). Paths are on the machine that runs Orca;
+  root, made by `AGENT_LOFT plugin create` (never overwrites). Paths are on the machine that runs Agent Loft;
   with `--environment` pass an absolute path on that server.
-- **Types:** `ORCA plugin types <dir>` (also run by `dev watch`) writes `.orca/types/` for every
+- **Types:** `AGENT_LOFT plugin types <dir>` (also run by `dev watch`) writes `.orca/types/` for every
   surface; the plugin's `tsconfig.json` extends `./.orca/types/tsconfig.json`. Never edit `.orca/`.
-- **Ground truth:** the references below match this Orca. Read them instead of guessing.
+- **Ground truth:** the references below match this Agent Loft. Read them instead of guessing.
 
 ## Pick the shape
 
@@ -33,21 +33,21 @@ Use the lowest `execution` profile that covers the request; it decides what the 
 | A terminal color palette                                                            | `data`; `contributes.terminalThemes`                                | `--template terminal-theme`                      |
 | File icons                                                                          | `data`; `contributes.iconThemes`                                    | `--template icon-theme`                          |
 | Highlighting for a language                                                         | `data`; `contributes.syntaxes` (TextMate grammar)                   | `--template syntax`; example `orca-gleam-syntax` |
-| Orca's UI in another language                                                       | `data`; `contributes.languagePacks`                                 | `--template language-pack`                       |
+| Agent Loft's UI in another language                                                       | `data`; `contributes.languagePacks`                                 | `--template language-pack`                       |
 | A custom view or editor for a file type                                             | `sandboxed-ui`; `contributes.customEditors`, optionally `newFiles`  | `--template editor`                              |
 | A sidebar panel of lists, forms, buttons, status                                    | `sandboxed-ui`; `panels` entry `.tsx` with `"ui": "components"`     | `--template components`; example `hello-tsx`     |
 | A sidebar panel needing its own HTML, canvas or libraries                           | `sandboxed-ui`; `panels` entry `.html` (or `.ts`/`.tsx`)            | `--template panel`                               |
-| A palette command or shortcut for a built-in Orca action                            | `declarative`; `commands[].action`, `keybindings`                   | hand-written; fields in `references/manifest.md` |
+| A palette command or shortcut for a built-in Agent Loft action                            | `declarative`; `commands[].action`, `keybindings`                   | hand-written; fields in `references/manifest.md` |
 | A command that runs code, storage, secrets, terminal text                           | `trusted-worker`; `main`, `commands` (no `action`), `capabilities`  | example `hello-orca`                             |
 | A panel backed by its own Node code, storage or settings                            | `trusted-worker`; `main`, a panel, `capabilities`, `settings`       | `--template worker-panel`                        |
-| Settings the user edits in Orca's Settings                                          | `contributes.settings` and `settings:own`                           | `references/manifest.md`                         |
+| Settings the user edits in Agent Loft's Settings                                          | `contributes.settings` and `settings:own`                           | `references/manifest.md`                         |
 | Reacting to workspace or agent status changes                                       | `trusted-worker`; `main`, `contributes.events`, `*:read` capability | example `hello-orca`                             |
 | Changing or refusing terminal text, workspace creates or agent launches and prompts | `trusted-worker`; `main`, `contributes.hooks`                       | `--template hook`; `references/recipes.md`       |
 | A virtual machine environment recipe                                                | `declarative`; `contributes.vmRecipes`                              | hand-written; fields in `references/manifest.md` |
 | A status bar item (a worker can update it)                                          | `declarative`; `contributes.statusBarItems`                         | `references/recipes.md`                          |
-| An MCP server for agents Orca launches                                              | `declarative`; `contributes.mcpServers`                             | hand-written; fields in `references/manifest.md` |
+| An MCP server for agents Agent Loft launches                                              | `declarative`; `contributes.mcpServers`                             | hand-written; fields in `references/manifest.md` |
 
-Examples are in `examples/plugins/` of github.com/stablyai/orca. Sidebar cards, task sources,
+Use `AGENT_LOFT plugin create <dir> --template <name>` to scaffold starting templates. Sidebar cards, task sources,
 connections and skills are reserved and not buildable yet: say so instead of faking
 them. A panel cannot type into a terminal; only a worker
 with `terminal:send` can.
@@ -64,37 +64,37 @@ with `terminal:send` can.
 
 ## The loop
 
-1. `ORCA plugin create ./my-plugin --template components --json`. Leave out `--publisher`.
-2. In a background terminal, run `ORCA plugin dev watch ./my-plugin --check --shot
+1. `AGENT_LOFT plugin create ./my-plugin --template components --json`. Leave out `--publisher`.
+2. In a background terminal, run `AGENT_LOFT plugin dev watch ./my-plugin --check --shot
    ./my-plugin/.orca/shots --json` and keep reading it (events in `references/workflow.md`).
    Consent exits `3`: see [Approval](#approval).
 3. Edit and save. Each save prints `reloaded`, a `check` of what each panel drew or threw, and a
-   `shot` whose `path` is a PNG of the panel exactly as Orca draws it: read the image and fix
+   `shot` whose `path` is a PNG of the panel exactly as Agent Loft draws it: read the image and fix
    what looks wrong. Fix every `log` error (`[frame] <file>:<line>`) and `check` issue. To see a
-   state behind input, `ORCA plugin shot <plugin-key> --act '<json>'` types and presses first.
-4. `ORCA plugin test <dir> --json` after changes, and `ORCA plugin check <dir> --json` before you
+   state behind input, `AGENT_LOFT plugin shot <plugin-key> --act '<json>'` types and presses first.
+4. `AGENT_LOFT plugin test <dir> --json` after changes, and `AGENT_LOFT plugin check <dir> --json` before you
    finish (it runs the worker; add states in `src/panel.check.ts`, see `references/workflow.md`).
-   For a worker, `ORCA plugin dev emit . <event> --data '{...}'` fires a test event and
-   `ORCA plugin dev request . <name> --data '{...}'` calls an `orca.panels.handle` handler.
-5. To show the user, `ORCA plugin open <plugin-key> --panel <id>`. Ctrl-C stops the watch.
+   For a worker, `AGENT_LOFT plugin dev emit . <event> --data '{...}'` fires a test event and
+   `AGENT_LOFT plugin dev request . <name> --data '{...}'` calls an `orca.panels.handle` handler.
+5. To show the user, `AGENT_LOFT plugin open <plugin-key> --panel <id>`. Ctrl-C stops the watch.
 
 ## Ship
 
-1. `ORCA plugin validate <dir> --json` until it exits `0`, and show the user
-   `ORCA plugin inspect <dir> --json`: what it contributes and the access it asks for.
-2. Publish only when the user asks; it is public and uses their GitHub identity. Commit and push to
-   the repository that will own it, set `version`, tag `v<version>`, add the `orca-plugin` topic,
-   and for a catalog paste what `ORCA plugin release-entry <dir> --json` prints. The Git and `gh`
-   steps: `ORCA skills get orca-cli --reference references/plugins.md`.
+1. `AGENT_LOFT plugin validate <dir> --json` until it exits `0`, and show the user
+   `AGENT_LOFT plugin inspect <dir> --json`: what it contributes and the access it asks for.
+2. Install locally from the plugin folder with `AGENT_LOFT plugin install <dir> --json` (or load it
+   for active development with `AGENT_LOFT plugin dev load <dir> --json`). Remote plugin catalogs and
+   marketplace publishing are disabled in Agent Loft; share the plugin folder or repository directly
+   when distributing it to others. See `AGENT_LOFT skills get orca-cli --reference references/plugins.md`.
 
 ## Approval
 
 Content-only plugins (themes, icons, syntaxes, language packs) load without approval. Anything
-that runs code or acts in Orca fails with `approval_required` (exit `3`); `error.data` lists what it
+that runs code or acts in Agent Loft fails with `approval_required` (exit `3`); `error.data` lists what it
 would be granted and the command with `--approve <fingerprint>`. Approving grants real access on
 the user's machine: show them that list, and re-run with `--approve` only when they asked for
 exactly this plugin and this access. Never approve on their behalf otherwise, and never pass a
-fingerprint Orca did not give you. New capabilities or changed commands print a new approval.
+fingerprint Agent Loft did not give you. New capabilities or changed commands print a new approval.
 `plugin_system_disabled`: ask the user to click "Turn on plugins" in Settings → Plugins.
 
 ## Gotchas
@@ -103,7 +103,7 @@ fingerprint Orca did not give you. New capabilities or changed commands print a 
   build-less entries and leaving out `publisher` need `>=1.4.246`. Ids starting `orca-` are reserved.
 - `plugin validate` also checks each literal `orca.host.call('name')`: an unknown or proposed
   method fails (warns when the plugin feature-detects with `orca.host.has`); one newer than `engines.orca` or
-  wrong for the surface warns. The plugin directory runs it on the latest Orca release.
+  wrong for the surface warns. The plugin directory runs it on the latest Agent Loft release.
 - `update(atom, fn)` takes an updater only; `set(atom, value)` stores a value. Both throw while
   rendering. Components panels have no hooks and no DOM: state lives in atoms.
 - Keyed atoms (`atom('draft', '')`) survive a hot reload; unkeyed ones and module variables reset.
@@ -122,7 +122,7 @@ fingerprint Orca did not give you. New capabilities or changed commands print a 
 
 ## Conditional references
 
-Run `ORCA skills get orca-plugin-authoring --reference references/<file>.md` and read only what you
+Run `AGENT_LOFT skills get orca-plugin-authoring --reference references/<file>.md` and read only what you
 need (`--references` lists them; `--full` if `--reference` is rejected).
 
 | Read when                                                                            | Reference                  |
@@ -134,4 +134,4 @@ need (`--references` lists them; `--full` if `--reference` is rejected).
 | Calling the host from a worker, frame or panel; capabilities                         | `references/host-api.md`   |
 | Subscribing to worker, frame or panel events and their payloads                      | `references/events.md`     |
 | Writing or fixing `orca-plugin.json`, choosing `engines.orca`                        | `references/manifest.md`   |
-| Running any `ORCA plugin` command you have not used in this task                     | `references/cli.md`        |
+| Running any `AGENT_LOFT plugin` command you have not used in this task                     | `references/cli.md`        |

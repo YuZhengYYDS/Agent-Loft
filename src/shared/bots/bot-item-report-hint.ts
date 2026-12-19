@@ -11,32 +11,25 @@ export type BotItemReportFact = Pick<BotItem, 'number' | 'title' | 'status' | 'd
 
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim()
 
-/** The command that posts in a Slack thread named by its link, which `slack post` reads only as a
- *  ref; null for any other place. */
-export function slackThreadPostCommand(place: string, cli: string): string | null {
-  const ref = slackThreadRefOfLink(place)
-  return ref ? `${cli} slack post ${ref} "<text>"` : null
+/** Cloud Slack connector delivery is disabled in this local Agent Loft build, so never emit `slack post`. */
+export function slackThreadPostCommand(_place: string, _cli: string): string | null {
+  return null
 }
 
-// A chat that thread woke already answers it with its final message, and `slack post` refuses it.
-function postedIn(place: string, cli: string): string {
-  const command = slackThreadPostCommand(place, cli)
-  return command
-    ? ` (${command}; when Orca's note says your final message goes to that thread, write it there instead)`
-    : ''
+function startedInNote(place: string, itemNumber: number): string {
+  if (slackThreadRefOfLink(place) !== null) {
+    return `Its work originally started in ${place} (cloud Slack delivery is disabled in this local build; record what this result settles on item ${itemNumber} or in chat).`
+  }
+  return `Its work started in ${place}: post what this result settles there.`
 }
 
-export function formatBotItemReportHint(item: BotItemReportFact, cli = 'orca'): string {
+export function formatBotItemReportHint(item: BotItemReportFact, cli = 'agent-loft'): string {
   const doneMeans = item.doneMeans ? oneLine(item.doneMeans) : ''
   const status = botItemStatusName(item.status, (_key, fallback) => fallback)
   return [
     `This worker was started for item ${item.number}, "${oneLine(item.title)}" (${status}).`,
     ...(doneMeans ? [`Done means: ${doneMeans}${/[.!?]$/.test(doneMeans) ? '' : '.'}`] : []),
     `If this result changes the item, update it with ${cli} bot item <cancel|comment|done|set> ${item.number}.`,
-    ...(item.startedIn
-      ? [
-          `Its work started in ${item.startedIn}: post what this result settles there${postedIn(item.startedIn, cli)}.`
-        ]
-      : [])
+    ...(item.startedIn ? [startedInNote(item.startedIn, item.number)] : [])
   ].join(' ')
 }

@@ -1,13 +1,13 @@
-# Orca Linear
+# Agent Loft Linear
 
-This discovery stub loads the version-matched guide from the Orca executable used for this session.
+This discovery stub loads the version-matched guide from the Agent Loft executable used for this session.
 
 <!-- shared: resolver -->
 
-## Load the version-matched guide before running Orca commands
+## Load the version-matched guide before running Agent Loft commands
 
 ```text
-ORCA skills get orca-linear
+AGENT_LOFT skills get orca-linear
 ```
 
 <!-- shared: no-guessing -->
