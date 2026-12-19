@@ -77,7 +77,7 @@ describe('mail to a terminal working another Orca Task', () => {
     attachLegacy()
     await expect(send(LEGACY)).rejects.toMatchObject({
       code: 'capability_unsupported',
-      message: `${LEGACY} is working a Task for another Orca; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
+      message: `${LEGACY} is working a Task for another Agent Loft; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
       data: REFUSED
     })
     delete livePanes[LEGACY]
@@ -121,7 +121,7 @@ describe('mail to a terminal working another Orca Task', () => {
       warnings: expect.arrayContaining([
         expect.objectContaining({
           recipient: LEGACY,
-          message: expect.stringContaining('working a Task for another Orca')
+          message: expect.stringContaining('working a Task for another Agent Loft')
         })
       ])
     })
