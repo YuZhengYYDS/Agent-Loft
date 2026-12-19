@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { projectFile } from '../../shared/project-file-paths'
+import { projectFile, unreadProjectFile } from '../../shared/project-file-paths'
 import type { EnvironmentDoctorCheck } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import {
@@ -25,7 +25,22 @@ export async function checkSetup(
     readRepoFile: (relativePath: string) => Promise<string | null>
   }
 ): Promise<EnvironmentDoctorCheck[]> {
-  return checkSetupScript(deps, context, projectFile)
+  const checks = await checkSetupScript(deps, context, projectFile)
+  return (await hasOnlyUnreadProjectFile(deps, context.root))
+    ? [
+        check('setup', 'setup.unreadOrcaYaml', 'warn', 'orca.yaml is no longer read.', {
+          remediation: 'Run git mv orca.yaml agent-loft.yaml.'
+        }),
+        ...checks
+      ]
+    : checks
+}
+
+async function hasOnlyUnreadProjectFile(deps: EnvironmentDoctorDeps, root: string) {
+  return (
+    !(await deps.exists(resolve(root, projectFile))) &&
+    (await deps.exists(resolve(root, unreadProjectFile)))
+  )
 }
 
 async function checkSetupScript(

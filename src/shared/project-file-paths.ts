@@ -4,6 +4,8 @@ import { lstat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
 export const projectFile = 'agent-loft.yaml'
+// Remove in 1.8.0: only its existence is checked, to tell repositories that still have it to rename it.
+export const unreadProjectFile = 'orca.yaml'
 // legacy-read: data written by Agent Loft <=1.6.5 (installed plugins' orca-plugin.json).
 export const manifestFiles = ['agent-loft-plugin.json', 'orca-plugin.json'] as const
 type Names = typeof manifestFiles

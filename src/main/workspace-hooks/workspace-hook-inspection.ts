@@ -1,4 +1,6 @@
 import { access } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { unreadProjectFile } from '../../shared/project-file-paths'
 import { PrioritySemaphore } from '../../shared/concurrency/priority-semaphore'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { readNodeFileWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
@@ -74,13 +76,16 @@ async function readWorkspaceHookConfig(repo: Pick<WorkspaceHookOwner, 'path' | '
     })
     content = buffer.toString('utf-8')
   } catch (error) {
-    const hasHooks =
-      !isDefinitiveAbsence(error) &&
-      (await access(yamlPath).then(
-        () => true,
-        () => false
-      ))
-    return { hasHooks, hooks: null, mayNeedUpdate: false }
+    const absent = isDefinitiveAbsence(error)
+    const hasHooks = !absent && (await pathExists(yamlPath))
+    // Remove in 1.8.0: checks that orca.yaml exists without reading it.
+    const unread = absent && (await pathExists(join(dirname(yamlPath), unreadProjectFile)))
+    return {
+      hasHooks,
+      hooks: null,
+      mayNeedUpdate: false,
+      ...(unread ? { unreadOrcaYaml: true as const } : {})
+    }
   }
 
   const hooks = scopeHooksToRepoKind(repo, parseOrcaYaml(content))
@@ -89,4 +94,11 @@ async function readWorkspaceHookConfig(repo: Pick<WorkspaceHookOwner, 'path' | '
     hooks,
     mayNeedUpdate: !hooks && hasUnrecognizedOrcaYamlKeys(content)
   }
+}
+
+function pathExists(path: string): Promise<boolean> {
+  return access(path).then(
+    () => true,
+    () => false
+  )
 }

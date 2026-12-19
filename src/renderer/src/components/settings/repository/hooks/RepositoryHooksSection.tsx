@@ -52,6 +52,7 @@ type RepositoryHooksSectionProps = {
   setupExample?: string
   yamlHooks: OrcaHooks | null
   hasHooksFile: boolean
+  unreadOrcaYaml?: boolean
   hooksInspectionReady: boolean
   mayNeedUpdate: boolean
   copiedTemplate: boolean
@@ -68,6 +69,7 @@ export function RepositoryHooksSection({
   yamlPresentation,
   yamlHooks,
   hasHooksFile,
+  unreadOrcaYaml = false,
   hooksInspectionReady,
   mayNeedUpdate,
   copiedTemplate,
@@ -157,6 +159,14 @@ export function RepositoryHooksSection({
                 )
         }
       >
+        {unreadOrcaYaml ? (
+          <p className="py-2 text-xs text-muted-foreground">
+            {t(
+              'components.settings.RepositoryHooksSection.unreadOrcaYamlNotice',
+              'orca.yaml is no longer read. Run git mv orca.yaml agent-loft.yaml.'
+            )}
+          </p>
+        ) : null}
         {showOrcaYamlApproval ? (
           <OrcaYamlApprovalRow
             repoId={repo.id}

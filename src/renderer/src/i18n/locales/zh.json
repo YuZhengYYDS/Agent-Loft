@@ -24844,6 +24844,7 @@
         "keywordApprove": "授权",
         "keywordRevoke": "撤销",
         "keywordTrust": "信任",
+        "unreadOrcaYamlNotice": "orca.yaml 已不再读取，请运行 git mv orca.yaml agent-loft.yaml",
         "orcaYamlApprovalDescription": "批准共享的仓库脚本，使其无需再次确认即可运行。",
         "orcaYamlApprovalTitle": "agent-loft.yaml 脚本",
         "orcaYamlApproved": "已批准",

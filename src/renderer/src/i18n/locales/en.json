@@ -26000,7 +26000,8 @@
         "keywordApprove": "approve",
         "keywordApproval": "approval",
         "keywordTrust": "trust",
-        "keywordRevoke": "revoke"
+        "keywordRevoke": "revoke",
+        "unreadOrcaYamlNotice": "orca.yaml is no longer read. Run git mv orca.yaml agent-loft.yaml."
       },
       "workspaceCleanup": {
         "title": "Workspace Cleanup",
