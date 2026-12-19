@@ -1,3 +1,4 @@
+import { DEFAULT_PROFILE } from '../../../shared/loft-build'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { readFileSync, statSync } from 'node:fs'
@@ -16,7 +17,7 @@ export function readMetadata(userDataPath: string): RuntimeMetadata {
     if (!metadata || !findTransport(metadata, 'unix', 'named-pipe') || !metadata.authToken) {
       throw new RuntimeClientError(
         'runtime_unavailable',
-        `Orca runtime metadata is incomplete at ${metadataPath}`
+        `Agent Loft runtime metadata is incomplete at ${metadataPath}`
       )
     }
     return metadata
@@ -29,7 +30,7 @@ export function readMetadata(userDataPath: string): RuntimeMetadata {
       denied ??
       new RuntimeClientError(
         'runtime_unavailable',
-        `Could not read Orca runtime metadata at ${metadataPath}.`
+        `Could not read Agent Loft runtime metadata at ${metadataPath}.`
       )
     )
   }
@@ -85,14 +86,14 @@ export function getPlatformUserDataPath(
   homeDir = homedir()
 ): string {
   if (platform === 'darwin') {
-    return join(homeDir, 'Library', 'Application Support', 'Agent Loft')
+    return join(homeDir, 'Library', 'Application Support', DEFAULT_PROFILE)
   }
   if (platform === 'win32') {
     const appData = process.env.APPDATA
     if (!appData) {
       throw new RuntimeClientError(
         'runtime_unavailable',
-        'APPDATA is not set, so the Orca runtime metadata path cannot be resolved.'
+        'APPDATA is not set, so the Agent Loft runtime metadata path cannot be resolved.'
       )
     }
     return join(appData, 'Agent Loft')

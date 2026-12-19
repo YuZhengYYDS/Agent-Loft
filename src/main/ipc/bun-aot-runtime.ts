@@ -1,4 +1,5 @@
 import { app, ipcMain } from 'electron'
+import { UPSTREAM_VERSION } from '../../shared/loft-build'
 import {
   BUN_AOT_RUNTIME_PROGRESS_CHANNEL,
   type BunAotRuntimeStatus
@@ -33,7 +34,7 @@ function getOrCreateBootState(store: Store): BootState {
     return bootState
   }
   const userDataPath = app.getPath('userData')
-  const appVersion = app.getVersion()
+  const appVersion = UPSTREAM_VERSION
   const preparePromise = initializeInstalledBunAotRuntime({
     enabled: store.getSettings().experimentalBunAotRuntime === true,
     userDataPath,
@@ -51,7 +52,7 @@ function getOrCreateBootState(store: Store): BootState {
 }
 
 function getOrCreateManager(state: BootState): BunAotRuntimeManager {
-  state.manager ??= new BunAotRuntimeManager(app.getPath('userData'), app.getVersion())
+  state.manager ??= new BunAotRuntimeManager(app.getPath('userData'), UPSTREAM_VERSION)
   return state.manager
 }
 
@@ -78,7 +79,7 @@ export async function startBunAotRuntimeLifecycle(store: Store): Promise<BunAotR
   if (!state.lifecycleStarted) {
     state.lifecycleStarted = true
     const userDataPath = app.getPath('userData')
-    const appVersion = app.getVersion()
+    const appVersion = UPSTREAM_VERSION
     const isEnabled = (): boolean => store.getSettings().experimentalBunAotRuntime === true
     const syncMarker = createBunAotCliMarkerSync({ userDataPath, appVersion, isEnabled })
     void syncMarker(binaryPresent)

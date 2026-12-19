@@ -1,4 +1,4 @@
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { UPSTREAM_VERSION } from '../../../shared/loft-build'
 import { redactRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type {
   OrcadManagedDeployResult,
@@ -56,7 +56,7 @@ export async function updateManagedOrcadEnvironment(
   // Update anyway keeps Update's version admission even if a caller also passed force.
   const intent = args.force && !pastLiveTerminals ? 'force' : 'update'
   return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
-    const admitIntent = admitOrcadRecordForIntent(intent, getAppEnvironment().getVersion())
+    const admitIntent = admitOrcadRecordForIntent(intent, UPSTREAM_VERSION)
     // Checked under the host fence: another desktop may have activated a build since the confirm.
     const admitRecord: NonNullable<OrcadDeployOptions['admitRecord']> = pastLiveTerminals
       ? admitConfirmedIncumbent(admitIntent, pastLiveTerminals.incumbentVersion)
@@ -114,7 +114,7 @@ export async function runManagedOrcadUpdate(
       ...recount,
       censusRecord: context.activationRecord,
       force: args.force,
-      appVersion: getAppEnvironment().getVersion(),
+      appVersion: UPSTREAM_VERSION,
       ...(args.admitRecord ? { admitRecord: args.admitRecord } : {})
     })
     if (result.outcome === 'installed-not-activated') {

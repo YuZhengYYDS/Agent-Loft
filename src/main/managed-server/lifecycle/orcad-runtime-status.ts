@@ -10,7 +10,7 @@ import { currentManagedOrcadUpdateDeferral } from './orcad-managed-update-deferr
 import { findIncompleteManagedOrcadMigration } from './orcad-managed-migration-status'
 import { collectManagedTerminalCensus } from './orcad-terminal-census-client'
 import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { UPSTREAM_VERSION } from '../../../shared/loft-build'
 import { bundledManagedOrcadVersion } from './orcad-managed-auto-update'
 import { availableManagedOrcadUpdate } from './orcad-managed-update-decision'
 
@@ -60,7 +60,7 @@ export async function getManagedOrcadRuntimeStatus(
     availableUpdate: availableManagedOrcadUpdate({
       record,
       candidateVersion,
-      appVersion: getAppEnvironment().getVersion(),
+      appVersion: UPSTREAM_VERSION,
       deferredCandidateVersion: status.deferredUpdate?.candidateVersion ?? null
     })
   }

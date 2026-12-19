@@ -70,7 +70,7 @@ async function commandServer({ flags, client, cwd }: HandlerContext): Promise<Co
   if (workspaceId === undefined) {
     throw new RuntimeClientError(
       'mcp_server_off',
-      'This folder is in more than one workspace, so Orca can’t tell whether the server is on here.'
+      'This folder is in more than one workspace, so Agent Loft can’t tell whether the server is on here.'
     )
   }
   const botToken = readInjectedBotToken()
@@ -111,7 +111,7 @@ export const MCP_EXEC_HANDLERS: Record<string, CommandHandler> = {
     if (process.stdout.isTTY) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'orca mcp env prints saved values; Orca runs it for a WSL terminal’s server, not a person.'
+        'agent-loft mcp env prints saved values; Agent Loft runs it for a WSL terminal’s server, not a person.'
       )
     }
     const { env } = await commandServer(ctx)

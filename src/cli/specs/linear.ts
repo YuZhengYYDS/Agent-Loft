@@ -6,12 +6,12 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
   ...LINEAR_MCP_COMMAND_SPECS,
   {
     path: ['linear', 'connect'],
-    summary: 'Connect Linear on this Orca host with an API key read from stdin',
+    summary: 'Connect Linear on this Agent Loft host with an API key read from stdin',
     usage: 'orca linear connect [--json] < key-file',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       'Reads the key from stdin so it never lands in shell history or a process list.',
-      'Each Orca host keeps its own Linear connection. For a paired server, add it in Orca (Settings > Integrations > Linear, with that server picked in the Host menu) or run this command on the server itself.'
+      'Each Agent Loft host keeps its own Linear connection. For a paired server, add it in Agent Loft (Settings > Integrations > Linear, with that server picked in the Host menu) or run this command on the server itself.'
     ],
     examples: [
       'printf %s "$LINEAR_API_KEY" | orca linear connect',

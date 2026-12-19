@@ -148,7 +148,7 @@ export function renderOrchestrationArgv(argv: readonly string[]): string | undef
     return undefined
   }
   // Fleet next actions are subcommand argv (`orchestration ...`); older hosts named `orca`.
-  const subcommand = argv[0] === 'orca' ? argv.slice(1) : argv
+  const subcommand = argv[0] === 'orca' || argv[0] === 'agent-loft' ? argv.slice(1) : argv
   return renderCommand([resolveOrchestrationCliExecutable(), ...subcommand])
 }
 

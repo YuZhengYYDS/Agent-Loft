@@ -9,6 +9,9 @@ export function resolveOrchestrationCliExecutable(
   if (env.ORCA_DEV_REPO_ROOT) {
     return 'orca-dev'
   }
+  if (platform === 'darwin') {
+    return 'agent-loft'
+  }
   return platform === 'linux' ? 'orca-ide' : 'orca'
 }
 

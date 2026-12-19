@@ -48,7 +48,7 @@ function requireManager(platform: NodeJS.Platform): void {
   if (!resolveServeServiceManager(platform)) {
     throw new RuntimeClientError(
       'unsupported_platform',
-      '`orca serve service` is not available on Windows yet. Run `orca serve` under a service wrapper of your own.'
+      '`agent-loft serve service` is not available on Windows yet. Run `agent-loft serve` under a service wrapper of your own.'
     )
   }
 }

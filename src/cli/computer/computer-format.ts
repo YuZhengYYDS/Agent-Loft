@@ -173,7 +173,7 @@ function formatComputerFollowUpCommand(
   target: ComputerActionFollowUpTarget
 ): string {
   const args = [
-    'orca',
+    'agent-loft',
     'computer',
     'get-app-state',
     '--app',

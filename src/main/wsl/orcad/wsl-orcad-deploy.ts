@@ -1,6 +1,7 @@
 import type { WslHostDeferredUpdate } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslOrcadLaunch, WslOrcadDeployOptions } from './wsl-orcad-launch-contract'
 /** D1/D2b/D8 reuse SSH installation, activation journals/fences and admission over wsl.exe. C5 pairs through the reported loopback port. */
+import { UPSTREAM_VERSION } from '../../../shared/loft-build'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { ORCAD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import type { ServeReadiness } from '../../server/serve-readiness'
@@ -122,7 +123,7 @@ async function launchOverTransport(
     trustVerificationRecord: true,
     ...(options.templateDir ? { templateDir: options.templateDir } : {})
   })
-  const appVersion = getAppEnvironment().getVersion()
+  const appVersion = UPSTREAM_VERSION
   const candidateVersion = readLocalFullVersion(localOrcadDir)
   ownBuildVersion = candidateVersion
   const failureHost = { kind: 'wsl', id: target.id } as const

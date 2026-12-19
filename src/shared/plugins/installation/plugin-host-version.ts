@@ -1,3 +1,4 @@
+import { PRODUCT_VERSION, UPSTREAM_VERSION } from '../../loft-build'
 import { satisfiesOrcaEngineRange } from '../manifest/plugin-manifest-engine-range'
 import {
   PLUGIN_COMPONENTS_CATALOG_2_SINCE,
@@ -63,7 +64,9 @@ export const PLUGIN_SCHEMA_NEWEST_SINCE = [
  * nothing for them.
  */
 export function pluginHostVersion(appVersion: string): string {
-  return satisfiesOrcaEngineRange(appVersion, `>=${PLUGIN_SCHEMA_NEWEST_SINCE}`)
-    ? appVersion
+  // A product release cannot advertise plugin APIs absent from its embedded engine.
+  const engine = appVersion === PRODUCT_VERSION ? UPSTREAM_VERSION : appVersion
+  return satisfiesOrcaEngineRange(engine, `>=${PLUGIN_SCHEMA_NEWEST_SINCE}`)
+    ? engine
     : PLUGIN_SCHEMA_NEWEST_SINCE
 }

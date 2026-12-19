@@ -21,9 +21,9 @@ function normalizeConnectError(error: unknown): unknown {
   if (
     error instanceof RuntimeClientError &&
     error.code === 'runtime_unavailable' &&
-    error.message.startsWith('Could not read Orca runtime metadata')
+    error.message.startsWith('Could not read Agent Loft runtime metadata')
   ) {
-    return new RuntimeClientError('runtime_unavailable', "Orca isn't running.")
+    return new RuntimeClientError('runtime_unavailable', "Agent Loft isn't running.")
   }
   return error
 }
@@ -95,7 +95,7 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
   } catch (error) {
     // Orca isn't running (or can't be reached): the agent shows this server as failed to start.
     const reason = error instanceof Error ? error.message : String(error)
-    process.stderr.write(`orca mcp connect: ${reason}\n`)
+    process.stderr.write(`agent-loft mcp connect: ${reason}\n`)
     process.exitCode = 1
   }
 }

@@ -1,4 +1,4 @@
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { UPSTREAM_VERSION } from '../../../shared/loft-build'
 import type { ManagedServerUpdateDeps } from './managed-server-update-check'
 import { autoUpdateManagedOrcadEnvironment } from '../../managed-server/lifecycle/orcad-managed-auto-update'
 import { requireManagedOrcadTargetStore } from '../../managed-server/lifecycle/orcad-managed-runtime-context'
@@ -9,7 +9,7 @@ import {
 
 export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpdateDeps {
   const registry = requireManagedOrcadTargetStore()
-  const appVersion = getAppEnvironment().getVersion()
+  const appVersion = UPSTREAM_VERSION
   return {
     autoUpdate: async (environmentId, options) =>
       await autoUpdateManagedOrcadEnvironment(userDataPath, {

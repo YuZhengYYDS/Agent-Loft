@@ -1,4 +1,4 @@
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { UPSTREAM_VERSION } from '../../../shared/loft-build'
 import {
   getManagedOrcadFenceEnvironmentId,
   managedOrcadServerName
@@ -43,7 +43,7 @@ export function hostServerOnConnectDeps(userDataPath: string): HostServerOnConne
   const registry = getSshTargetRegistryStore()!
   const claims = registry.getOrcadRuntimeClaims()
   const store = registry.getOrcadMigrationSource()
-  const appVersion = getAppEnvironment().getVersion()
+  const appVersion = UPSTREAM_VERSION
   const isRegistered = async (environmentId: string): Promise<boolean> =>
     (await listEnvironments(userDataPath)).some((entry) => entry.id === environmentId)
   return {

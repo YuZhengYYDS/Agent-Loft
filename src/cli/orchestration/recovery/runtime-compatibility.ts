@@ -28,7 +28,7 @@ export function resolvePackagedWindowsCompatibilityCommand(): 'orca' | 'orca-ide
   }
   throw new RuntimeClientError(
     'invalid_argument',
-    'The packaged Orca launcher did not provide a valid resume command. No question was created.'
+    'The packaged Agent Loft launcher did not provide a valid resume command. No question was created.'
   )
 }
 
@@ -55,6 +55,9 @@ export function isDevCliInvocation(): boolean {
 // Orca terminals advertise their shim via ORCA_CLI_COMMAND, dev launchers are `orca-dev`, and
 // SSH/headless Node CLIs stay `orca`.
 export function resolveInvokedCliCommand(): string {
+  if (process.platform === 'darwin') {
+    return isDevCliInvocation() ? 'orca-dev' : 'agent-loft'
+  }
   if (process.platform !== 'linux') {
     return 'orca'
   }

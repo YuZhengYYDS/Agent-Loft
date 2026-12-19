@@ -5,6 +5,7 @@ import { quitProcess } from './quit/process-quit-request'
 import { existsSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
+import { DEFAULT_PROFILE } from '../../shared/loft-build'
 import { BASE_APP_NAME } from './profile-startup/dev-instance-identity'
 import { getVersionManagerBinPaths } from '../codex-cli/command'
 import { isWindowsAppendOnlySeedDir } from '../../shared/shell/command-resolution/windows-append-only-seed-dirs'
@@ -223,7 +224,7 @@ export function configureDevUserDataPath(isDev: boolean): void {
   if (profile && !isAbsolute(profile)) {
     throw new Error('Agent Loft requires an absolute user data path')
   }
-  const directory = profile || join(appData, isDev ? `${BASE_APP_NAME} Dev` : BASE_APP_NAME)
+  const directory = profile || join(appData, isDev ? `${BASE_APP_NAME} Dev` : DEFAULT_PROFILE)
   mkdirSync(directory, { recursive: true, mode: 0o700 })
   app.setPath('userData', directory)
   app.setPath('sessionData', directory)

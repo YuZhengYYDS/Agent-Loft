@@ -1,3 +1,4 @@
+import { UPSTREAM_VERSION } from '../../../../../shared/loft-build'
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
 import { isRuntimeHostPairingRefused } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
@@ -138,13 +139,12 @@ const createSlice = (
         })
       )
       set({ remoteServerUpdates: initial })
-      const clientVersion = await window.api.updater.getVersion()
       await Promise.allSettled(
         environments.map(async (environment) => {
           const own = initial.get(environment.id)!
           const entry = await inspectRemoteServerUpdate(
             environment,
-            clientVersion,
+            UPSTREAM_VERSION,
             createTransport(undefined, ownsEntry(get, own)),
             checkOptions
           )
@@ -289,16 +289,13 @@ const createSlice = (
     void Promise.resolve()
       .then(async () => {
         const owned = restarted.filter(([, own]) => ownsEntry(get, own)())
-        // Async, so a synchronous throw also rejects into each row's catch.
-        const clientVersion =
-          owned.length > 0 ? (async () => window.api.updater.getVersion())() : undefined
         await Promise.all(
           owned.map(async ([environment, own]) => {
             let next: RemoteServerUpdateEntry
             try {
               next = await inspectRemoteServerUpdate(
                 environment,
-                (await clientVersion) ?? '',
+                UPSTREAM_VERSION,
                 createTransport(undefined, ownsEntry(get, own)),
                 checkOptions
               )
