@@ -14,7 +14,8 @@
     },
     "automaticSwitchReason": {
       "allCoolingDownModel": "All saved {{agent}} accounts are out of {{model}} usage. This chat will continue once one resets.",
-      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets."
+      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets.",
+      "notSignedIn": "{{agent}} is out of usage. Your other accounts need signing in again before Agent Loft can switch."
     },
     "claude": {
       "switchSessions": {
@@ -62,6 +63,8 @@
     "opencode2Product": "OpenCode 2",
     "opencodeProduct": "OpenCode",
     "qwenCodeProduct": "Qwen Code",
+    "readsBehindLatest": "Agent Loft reads {{agent}} {{version}} from {{location}}; the latest release is {{latest}}.",
+    "readsVersion": "Agent Loft reads {{agent}} {{version}} from {{location}}.",
     "retryFailedCount_one": "Retry failed ({{count}})",
     "retryFailedCount_other": "Retry failed ({{count}})",
     "statusCount_one": "{{count}} CLI update",
@@ -72,6 +75,7 @@
     "toastFailedCount_other": "{{count}} updates failed",
     "toastUpdating_one": "Updating {{current}} of {{count}} CLI",
     "toastUpdating_other": "Updating {{current}} of {{count}} CLIs",
+    "unreadAfterUpdate": "Agent Loft could not read the version of {{location}} after the update.",
     "updateAllCount_one": "Update all ({{count}})",
     "updateAllCount_other": "Update all ({{count}})"
   },
@@ -119,7 +123,29 @@
       "wslTranscriptFsSlow": "WSL transcript files are temporarily unavailable because filesystem access is taking too long. Try again shortly or restart Agent Loft if the issue continues."
     }
   },
+  "auth": {
+    "callback": {
+      "alreadyReturned": "This sign-in already came back. Return to Agent Loft.",
+      "checkInOrca": "Return to Agent Loft to check whether sign-in completed.",
+      "closeTabReturnOrca": "You can close this tab and return to Agent Loft.",
+      "finishingInOrca": "Finishing in Agent Loft",
+      "invalidOrcaResponse": "Invalid Agent Loft sign-in response.",
+      "notForThisOrca": "This sign-in is not for this Agent Loft. Return to Agent Loft and try again.",
+      "nothingToFinish": "Nothing to finish here. Return to Agent Loft.",
+      "orcaCancelled": "Agent Loft sign-in was cancelled",
+      "orcaCancelledMessage": "Agent Loft sign-in was cancelled.",
+      "orcaFailed": "Agent Loft could not finish signing in",
+      "orcaFailedTryAgain": "Agent Loft sign-in failed. Return to Agent Loft and try again.",
+      "returnAndTryAgain": "Return to Agent Loft and try again.",
+      "stoppedWaiting": "Agent Loft stopped waiting for this sign-in. Return to Agent Loft to sign in again.",
+      "tryAgainWithError": "Return to Agent Loft and try again. ({{error}})"
+    }
+  },
   "auto": {
+    "App": {
+      "5096cbbc86": "Agent Loft",
+      "e81217c1b7": "Hide App Name"
+    },
     "components": {
       "GitHubItemDialog": {
         "filesViewed_one": "{{viewed}} / {{count}} file viewed",
@@ -132,6 +158,14 @@
         "approvalsRemainingOfRequired_other": "{{count}} approvals remaining of {{required}} required",
         "approvalsRemaining_one": "{{count}} approval remaining",
         "approvalsRemaining_other": "{{count}} approvals remaining"
+      },
+      "Landing": {
+        "0d0ace8861": "Star on GitHub",
+        "157bb5ecbb": "Open GitHub",
+        "520304a067": "Agent Loft logo",
+        "6ca6ff404e": "Agent Loft",
+        "c1cf168479": "Hide",
+        "ec43b38ba7": "Starred on GitHub"
       },
       "NativeChatResumeOnRestartModal": {
         "activityMonitorCount_one": "Monitoring {{count}} background task",
@@ -164,6 +198,13 @@
         "stoppedRestart_other": "{{count}} agents stopped when Agent Loft closed.",
         "stoppedUpdate_one": "{{count}} agent stopped when Agent Loft updated.",
         "stoppedUpdate_other": "{{count}} agents stopped when Agent Loft updated."
+      },
+      "OrcaSignInProgress": {
+        "cancel": "Cancel",
+        "copied": "Sign-in link copied",
+        "copyFailed": "Could not copy the link.",
+        "copyLink": "Copy sign-in link",
+        "waiting": "Waiting for sign-in in your browser"
       },
       "PullRequestPage": {
         "statusChecksFailing_one": "{{count}} check failing",
@@ -226,6 +267,25 @@
         "ArtifactListTableHeader": {
           "name": "Name",
           "size": "Size"
+        },
+        "ArtifactPublishButton": {
+          "a4a49da6af": "Share as artifact",
+          "accountDescription": "Sign in to create and manage this link.",
+          "accountTitle": "Cloud account (disabled)",
+          "checkFailed": "Could not check for an existing link.",
+          "checkingLink": "Checking for an existing link…",
+          "confirmDescription": "This publishes the current file at a link anyone with the URL can view.",
+          "confirmTitle": "Share as artifact",
+          "openSettings": "Open Artifacts settings",
+          "publishedDescription": "Anyone with this link can view the shared file.",
+          "publishingOffDescription": "Learn about public links and enable sharing in Settings.",
+          "publishingOffTitle": "Artifact sharing is off",
+          "shareAnyway": "Share anyway",
+          "sharePublicLink": "Generate link",
+          "sharing": "Sharing…",
+          "signIn": "Sign in",
+          "signInAgain": "Sign in again",
+          "tryAgain": "Try again"
         },
         "ArtifactsPage": {
           "deleteBatchStopped_one": "Could not delete “{{name}}”. {{count}} more was not deleted.",
@@ -449,11 +509,68 @@
           }
         }
       },
+      "mobile": {
+        "MobileHero": {
+          "266c18c105": "Mobile pairing is disabled in local Agent Loft.",
+          "5410d55d79": "Mobile pairing (disabled)",
+          "b4ccce5cb7": "Control Agent Loft from your phone. Check on agents, review changes, and kick off tasks while you're away from your desk.",
+          "e75647ace0": "Mobile pairing is disabled in local Agent Loft.",
+          "openAppAndScan": "Mobile pairing is disabled in local Agent Loft.",
+          "pairingQrError": "Mobile pairing is disabled in local Agent Loft."
+        },
+        "MobilePage": {
+          "3c1f7168bb": "Pairing code copied",
+          "6a66e38943": "Failed to copy pairing code",
+          "diagnosticsCopied": "Diagnostics copied",
+          "diagnosticsCopyFailed": "Failed to copy diagnostics"
+        },
+        "MobilePageToolbar": {
+          "9883b58693": "Mobile pairing (disabled)"
+        },
+        "MobileRelayMintFailureNotice": {
+          "notEntitledTitle": "Cloud relay is disabled in local Agent Loft.",
+          "rateLimitedBody": "Cloud relay is disabled in local Agent Loft.",
+          "reconnectBody": "Cloud relay is disabled in local Agent Loft.",
+          "reconnectTitle": "Cloud account features are disabled in local Agent Loft.",
+          "retryingTitle": "Cloud relay (disabled)",
+          "signInBody": "Cloud relay is disabled in local Agent Loft.",
+          "signInTitle": "Cloud relay is disabled in local Agent Loft.",
+          "unavailableTitle": "Cloud relay is disabled in local Agent Loft."
+        },
+        "PhoneCarousel": {
+          "89c7713645": "Mobile pairing (disabled)"
+        },
+        "WindowsFirewallNotice": {
+          "blocked-description": "An existing inbound Block rule can override the pairing exception. Repair removes conflicting TCP rules for this Agent Loft app, then allows port {{port}} on Private networks.",
+          "blocked-title": "Mobile pairing (disabled)",
+          "missing-description": "Windows may block the pairing server. Add a rule for this Agent Loft app and TCP port {{port}} on Private networks.",
+          "public-description": "Mobile pairing is disabled in local Agent Loft.",
+          "relay-note": "Cloud relay is disabled in local Agent Loft.",
+          "repair-success": "Mobile pairing is disabled in local Agent Loft."
+        },
+        "slides": {
+          "HomeSlide": {
+            "5d94e8ddcc": "Agent Loft"
+          }
+        }
+      },
       "onboarding": {
         "AgentStep": {
           "showMoreAgents": "Show {{value0}} more agents →",
           "showMoreAgents_one": "Show {{count}} more agent →",
           "showMoreAgents_other": "Show {{count}} more agents →"
+        },
+        "OnboardingFlow": {
+          "1b5e182e9f": "Welcome to Agent Loft",
+          "277ba45540": "Agent Loft onboarding",
+          "a249f81538": "Agent Loft"
+        }
+      },
+      "pluginCatalog": {
+        "PluginCatalogLayout": {
+          "all": "All",
+          "notInstalled": "Not installed",
+          "updates": "Updates"
         }
       },
       "prCheckCounts": {
@@ -744,19 +861,88 @@
         }
       },
       "settings": {
+        "AppearancePane": {
+          "61d842eca0": "Mobile pairing is disabled in local Agent Loft.",
+          "d2b4ddbea0": "Mobile pairing (disabled)"
+        },
+        "AppearanceThemeControl": {
+          "browseThemes": "Browse themes"
+        },
         "ComputerUsePane": {
           "07bbe4c4cb": "Screenshots",
           "0c9a33f468": "Capture app windows so agents can inspect visual state.",
           "4d03dec2d0": "Read app interface trees and perform requested actions.",
           "6b5a2cd3a5": "Accessibility"
         },
+        "DevToolsPane": {
+          "orcaCloud": "Cloud features (disabled)",
+          "orcaCloudConnect": "Connect profile",
+          "orcaCloudDescription": "Cloud account features are disabled in local Agent Loft.",
+          "orcaCloudNotConfigured": "Cloud account features are disabled in local Agent Loft.",
+          "orcaCloudRefresh": "Refresh status",
+          "orcaCloudSignOut": "Sign out",
+          "orcaCloudStatus": "Status"
+        },
+        "GeneralSupportSection": {
+          "6922c1fa2b": "Star Agent Loft on GitHub",
+          "964acc6bb4": "Star"
+        },
+        "GeneralUpdateSettingsSection": {
+          "02dc082e70": "Could not start the update download."
+        },
         "McpConfigSection": {
           "detectedServers_one": "{{detected}} detected · {{count}} server",
           "detectedServers_other": "{{detected}} detected · {{count}} servers"
         },
+        "MobilePairingConnectionOptions": {
+          "anywhereDescription": "Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.",
+          "anywhereTitle": "Cloud relay (disabled)",
+          "available": "Available",
+          "connecting": "Connecting",
+          "localDescription": "Phone must be on this Wi‑Fi or connected through Tailscale. No account needed.",
+          "localTitle": "LAN",
+          "pathGroup": "How the phone reaches this computer",
+          "ready": "Ready",
+          "reconnecting": "Reconnecting",
+          "relayCell": "Relay cell",
+          "relaySignInDetail": "Signs this desktop in to Agent Loft and routes the phone through Agent Loft’s servers. LAN does not need an account.",
+          "relayUnavailable": "Cloud relay is disabled in local Agent Loft.",
+          "retrying": "Retrying",
+          "unavailable": "Unavailable"
+        },
+        "MobilePairingSetupSection": {
+          "overview": "Mobile pairing is disabled in local Agent Loft."
+        },
+        "MobilePane": {
+          "1592afcc7a": "No devices paired yet. Scan the QR code with the Agent Loft mobile app.",
+          "310924ad2c": "Scan this code with the Agent Loft mobile app. Each code creates a unique device token.",
+          "5e2c7a1f84": "While you're using a terminal on your phone, Agent Loft shrinks it to fit your phone screen. When you close the app or switch away, this controls whether it stays at phone size (so interactive CLI tools don't reflow) or resizes back to your desktop. You can always use Restore or Restore all on the banner to resize manually.",
+          "dd3cd78d04": "Mobile pairing (disabled)",
+          "legacyEncryption": "Uses older encryption. Update the Agent Loft app on this device.",
+          "olderPairingMethod": "Uses an older pairing method. Update the Agent Loft app on this phone.",
+          "pairingQrError": "Mobile pairing is disabled in local Agent Loft."
+        },
+        "MobileRelayBetaNotice": {
+          "notice": "Cloud relay is disabled in local Agent Loft."
+        },
+        "MobileSettingsPane": {
+          "174f4a3c6d": "Control terminals and agents from your phone.",
+          "49089c92b3": "Mobile pairing (disabled)",
+          "682293cadf": "Mobile pairing is disabled in local Agent Loft.",
+          "androidApkLabel": "Android APK",
+          "b5a2ed83ff": "App Store",
+          "d4f2b65f30": "Mobile pairing is disabled in local Agent Loft.",
+          "e7a3ae8c4e": "Mobile",
+          "installIntro": "Mobile pairing is disabled in local Agent Loft.",
+          "installOutro": "Mobile pairing is disabled in local Agent Loft."
+        },
         "OrchestrationSkillAgentCoverage": {
           "fullCoverage_one": "All 1 detected agent has the skill.",
           "fullCoverage_other": "All {{value0}} detected agents have the skill."
+        },
+        "PluginAddMenu": {
+          "git": "From a Git URL…",
+          "sources": "Catalog sources…"
         },
         "PluginAuthor": {
           "shownPluginCount_one": "{{count}} matching plugin shown, including this one",
@@ -778,7 +964,11 @@
           "allPermissions_one": "{{count}} permission",
           "allPermissions_other": "All {{count}} permissions"
         },
+        "PluginInstallDialog": {
+          "gitTab": "Git URL"
+        },
         "PluginManager": {
+          "browseAll": "Browse all plugins",
           "shownOf": "{{value0}} of {{value1}}"
         },
         "PluginMarketplaceBrowser": {
@@ -796,34 +986,19 @@
           "refreshing": "Refreshing…",
           "tryAgain": "Try again"
         },
+        "PluginSettingsMenu": {
+          "autoUpdateHint": "Asks again only for new access",
+          "autoUpdateLabel": "Update plugins automatically"
+        },
         "PluginsSettingsSection": {
           "empty": "Browse the All tab to install plugins from a catalog.",
           "emptyTitle": "No plugins installed yet",
+          "fileTypeSuggestionsLabel": "Suggest plugins for unknown files",
           "install": "Install plugin",
           "loading": "Loading plugins…",
           "noInstalledResults": "No installed plugins match this search.",
           "noInstalledResultsTitle": "No matching plugins",
           "systemLabel": "Plugin system"
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "19ec5e29b3": "Collects recent app activity and errors into a redacted local diagnostic file you can inspect or share yourself. Nothing is uploaded.",
-          "62340d4439": "Your local diagnostic file is ready ({{value0}}). Open it to inspect or share yourself, or discard it.",
-          "fd7b3891af": "You opened the local diagnostic file ({{value0}}). Keep it to inspect or share yourself, or discard it."
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK — Diagnostic file creation is disabled. Local logging remains enabled.",
-          "63d03261d1": "Telemetry is disabled. Diagnostic file creation is disabled. Local logging remains enabled.",
-          "d37e92a06b": "Local logging and diagnostic file creation are disabled by the environment."
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Local diagnostic files"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "Telemetry is disabled in this version.",
-          "79a0f3c16c": "Telemetry is disabled.",
-          "8bfdd23a88": "Anonymous feature usage and error counts",
-          "e3970bbbf5": "Telemetry is disabled in CI.",
-          "fe904ac984": "Usage telemetry"
         },
         "ProjectWindowsRuntimeSetting": {
           "activeTaskPlural": "{{count}} active tasks",
@@ -851,6 +1026,8 @@
           "23931df7e8": "Remote Hosts",
           "23c6874fdf": "AI Capabilities",
           "9abb9be3bc": "Set Up",
+          "c40dadaac8": "Mobile",
+          "c6c01ac209": "Control terminals and agents from your phone.",
           "e1578cd4bc": "Workflows"
         },
         "SshPane": {
@@ -883,17 +1060,41 @@
           "7707c15abb": "Agent status hooks",
           "a68a642835": "Shows working, waiting, and done states in Agent Loft. Turn off to remove Agent Loft-managed hooks and stop reinstalling them."
         },
+        "appearance": {
+          "search": {
+            "1b404ee6ad": "Mobile pairing (disabled)",
+            "5e5b8878bf": "phone",
+            "682293cadf": "Mobile pairing is disabled in local Agent Loft.",
+            "74618577c7": "mobile",
+            "839fb1e3ed": "toolbox"
+          }
+        },
         "computerUseSummary": {
           "permissionsRequired_one": "{{value0}} permission required before agents can operate app windows.",
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
         },
-        "privacy": {
+        "general": {
           "search": {
-            "6776226be7": "Usage telemetry",
-            "6d258d2ed6": "Local diagnostic files",
-            "8b08f32366": "Diagnostic file creation status",
-            "aa3b794c17": "Telemetry status and local diagnostics",
-            "b707cc3981": "Anonymous feature usage and error counts"
+            "06ea5a69a6": "github",
+            "36a72f0d9e": "Star Agent Loft on GitHub",
+            "b65665703a": "support",
+            "bdfb6dc21b": "like",
+            "e0b8c8bc25": "Support the project with a GitHub star via the gh CLI.",
+            "e4fb4516d0": "star",
+            "e6b01c8e30": "feedback"
+          }
+        },
+        "mobile": {
+          "settings": {
+            "search": {
+              "682293cadf": "Mobile pairing is disabled in local Agent Loft.",
+              "6bfa001752": "apk",
+              "8d4ba0ef09": "beta",
+              "a7eececc1d": "android",
+              "b305668a18": "Mobile pairing (disabled)",
+              "b730ff7049": "app",
+              "e4f4daea0e": "relay"
+            }
           }
         },
         "restartServer": {
@@ -905,6 +1106,12 @@
           "sharedLinks_other": "Shared · {{count}} links",
           "updatesCount_one": "{{count}} update",
           "updatesCount_other": "{{count}} updates"
+        },
+        "shareSkills": {
+          "linkRevoked": "Link revoked",
+          "linksReconnect": "Sign in again to manage shared links.",
+          "linksUnavailable": "Shared links are unavailable right now.",
+          "revokeFailed": "Agent Loft could not revoke this link."
         },
         "sshHostServer": {
           "automationsLeftDisabled_one": "This host’s Agent Loft server took over {{count}} automation but couldn’t turn it back on. Turn it on in Automations.",
@@ -1026,9 +1233,22 @@
           "showMore_one": "Show {{count}} more line",
           "showMore_other": "Show {{count}} more lines"
         },
+        "SidebarFeedbackDialog": {
+          "26108d3699": "Join Discord",
+          "3460258a54": "Follow on X"
+        },
+        "SidebarNav": {
+          "1b5c41caee": "Mobile pairing (disabled)",
+          "c86d83b5c3": "New"
+        },
         "SidebarRepositoryFilterSection": {
           "selectedProjects_one": "{{count}} project",
           "selectedProjects_other": "{{count}} projects"
+        },
+        "SidebarSettingsHelpMenu": {
+          "4cf5b868d7": "Send Feedback",
+          "c4f8e1b72a": "X",
+          "eb9884e55b": "Discord"
         },
         "SidebarWorkspaceOptionsMenu": {
           "optionsActiveFilters_one": "Workspace options ({{count}} filter active)",
@@ -1112,6 +1332,9 @@
           "selectedChecked_one": "{{count}} selected skill checked.",
           "selectedChecked_other": "{{count}} selected skills checked."
         },
+        "SkillCard": {
+          "d25a1b8ae6": "Share skill"
+        },
         "SkillDelete": {
           "nothing_one": "The {{count}} selected skill cannot be deleted from here.",
           "nothing_other": "None of the {{count}} selected skills can be deleted from here."
@@ -1133,8 +1356,18 @@
           "updated_other": "Updated {{count}} skills"
         },
         "SkillInstallReviewContent": {
+          "66cff7a804": "…",
           "placementsChecked_one": "{{count}} placement checked.",
           "placementsChecked_other": "{{count}} placements checked."
+        },
+        "SkillShareSelectionControls": {
+          "01c5a15e02": "Share skills"
+        },
+        "SkillsPage": {
+          "aee7b99cc6": "Install from link",
+          "c13b82793c": "Manage installs",
+          "emptyCopy": "The scanned skill folders are empty. Install a shared bundle, or refresh after adding a skill.",
+          "sharedLinks": "Shared links"
         },
         "count": {
           "deleteFolder_one": "{{count}} folder",
@@ -1281,6 +1514,13 @@
           "tooltip": {
             "87b5bda4d3_one": "{{value0}} credit available",
             "87b5bda4d3_other": "{{value0}} credits available",
+            "a37e8c15d4": "Run kimi in a terminal on the computer running Agent Loft and wait for it to start, then retry usage.",
+            "cursor": {
+              "expired": {
+                "message": "Run cursor-agent login in a terminal on the computer running Agent Loft, then retry usage."
+              }
+            },
+            "d1b7f509ac": "Run grok in a terminal on the computer running Agent Loft and wait for it to start. If prompted, complete sign-in, then retry usage. You do not need to send a chat message.",
             "rateLimitResetsAvailable_one": "{{count}} reset available",
             "rateLimitResetsAvailable_other": "{{count}} resets available"
           },
@@ -1363,6 +1603,14 @@
         "nativeDropTempCopyFailed": "Agent Loft couldn't copy {{count}} dropped files.",
         "nativeDropTempCopyFailed_one": "Agent Loft couldn't copy {{count}} dropped file.",
         "nativeDropTempCopyFailed_other": "Agent Loft couldn't copy {{count}} dropped files."
+      },
+      "useIpcEvents": {
+        "11992d0337": "If this was your phone or another Agent Loft client, re-pair it from Settings → Mobile.",
+        "6573cfe955": "Open Mobile Settings"
+      },
+      "useSettingsNavigationMetadata": {
+        "1cd25673df": "Mobile",
+        "95a1886d94": "Control terminals and agents from your phone."
       }
     },
     "lib": {
@@ -1820,6 +2068,17 @@
       "showMoreWorkers_one": "Show {{count}} more worker",
       "showMoreWorkers_other": "Show {{count}} more workers"
     },
+    "cloudSignIn": {
+      "cancel": "Cancel",
+      "discord": "Cloud connectors are disabled in local Agent Loft.",
+      "github": "Cloud connectors are disabled in local Agent Loft.",
+      "linear": "Cloud connectors are disabled in local Agent Loft.",
+      "needsSignIn": "Needs sign-in",
+      "paused": "Paused while signed out",
+      "signIn": "Sign in",
+      "signedIn": "Signed in to Agent Loft",
+      "slack": "Cloud connectors are disabled in local Agent Loft."
+    },
     "connectors": {
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you"
@@ -1920,6 +2179,10 @@
       "toolValueMissing": "Enter a value for each row, or remove the row.",
       "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them."
     },
+    "firstScreen": {
+      "projectsNone": "No projects in Agent Loft yet",
+      "projectsReading": "Projects: looking at what you have in Agent Loft…"
+    },
     "github": {
       "pill": {
         "addedRepositories_one": "Added {{count}} repository",
@@ -1930,6 +2193,24 @@
       "setup": {
         "repoCount_one": "{{count}} repo",
         "repoCount_other": "{{count}} repos"
+      }
+    },
+    "google": {
+      "callback": {
+        "notForThisOrca": "This sign-in isn’t for this Agent Loft. Return to Agent Loft and try again.",
+        "notThisSignIn": "That address isn't from the Google sign-in Agent Loft just started on this computer. Start again in Agent Loft.",
+        "pasteWholeAddress": "That address isn't from the Google sign-in Agent Loft just started on this computer. Start again in Agent Loft. Paste the whole address from the browser.",
+        "returnToFinish": "Return to Agent Loft to finish."
+      },
+      "links": {
+        "authorizedDomain": "Authorized domain",
+        "copy": "Copy {{label}}",
+        "homePage": "Application home page",
+        "owner": "You’re the owner of this Google app; these links just point to Agent Loft.",
+        "privacyPolicy": "Application privacy policy link"
+      },
+      "setup": {
+        "unwatchableDownloads": "Agent Loft can't watch your Downloads folder. Add the file instead."
       }
     },
     "groups": {
@@ -2050,17 +2331,26 @@
     "settingsView": {
       "memoryFiles_one": "{{count}} file",
       "memoryFiles_other": "{{count}} files",
+      "shareAction": "Share",
       "youAndOthers_one": "You and {{count}} other",
       "youAndOthers_other": "You and {{count}} others"
     },
     "share": {
       "ownersComputer": "{{name}}’s computer",
+      "receive": {
+        "fromLinkMenu": "From a link…",
+        "linkPlaceholder": "…"
+      },
       "review": {
         "files_one": "{{count}} file",
         "files_other": "{{count}} files"
-      }
+      },
+      "shareCopy": "Send a copy…"
     },
     "slack": {
+      "connection": {
+        "signIn": "Sign in"
+      },
       "postAs": {
         "line": "When you reply to a Slack thread from Agent Loft, it posts as <picker>{{name}}</picker>"
       },
@@ -2068,6 +2358,19 @@
         "preview": {
           "ask": "<mention/> summarize this thread"
         }
+      }
+    },
+    "templates": {
+      "fromLink": "From a link"
+    },
+    "toolOauth": {
+      "callback": {
+        "expired": "This sign-in expired. Start again in Agent Loft."
+      }
+    },
+    "tools": {
+      "signInFailure": {
+        "desktopOnly": "Sign in from Agent Loft on {{host}}."
       }
     },
     "upNext": {
@@ -2168,6 +2471,7 @@
       "selectedElements_other": "{{count}} elements selected"
     },
     "import": {
+      "historyPermissionDenied": "macOS denied access to {{browser}} history. Grant Full Disk Access to Agent Loft in System Settings.",
       "result": {
         "cookiesCount_one": "{{count}} cookie imported",
         "cookiesCount_other": "{{count}} cookies imported",
@@ -2291,6 +2595,11 @@
     }
   },
   "components": {
+    "mobile": {
+      "web": {
+        "pairFromTerminal": "Mobile pairing is disabled in local Agent Loft."
+      }
+    },
     "native-chat": {
       "agentMessage": {
         "foldedCount_one": "{{count}} messages",
@@ -2586,6 +2895,14 @@
         "earlierMessages": "{{count}} earlier messages in the thread",
         "earlierMessages_one": "{{count}} earlier message in the thread",
         "earlierMessages_other": "{{count}} earlier messages in the thread"
+      },
+      "connectorOffer": {
+        "addOrg": "Add org",
+        "addWorkspace": "Add workspace",
+        "connectedIn": "Connected in {{places}}",
+        "githubAsYou": "It can also work in GitHub as you, through your gh login.",
+        "linearAsYou": "It can also work in Linear as you, through your own Linear sign-in in Agent Loft.",
+        "pausedStatus": "Paused"
       },
       "failureWords": {
         "accountSwitchInProgress": "{{agent}}'s setup is changing on this host. Try again after it finishes.",
@@ -3151,9 +3468,29 @@
           "reviewStatus": "See issue state, review status, and CI checks on every worktree",
           "startWorkspaceFromIssue": "Start a workspace from any GitHub issue or pull request, prefilled with its title and context"
         }
+      },
+      "theme": {
+        "looks": {
+          "browseThemePlugins": "Browse theme plugins"
+        }
       }
     },
     "settings": {
+      "mobile": {
+        "remote": {
+          "pathGroup": "How the phone reaches {{host}}",
+          "relayDescription": "Cloud account features are disabled on {{host}} in local Agent Loft.",
+          "relayNotEntitled": "Cloud account features are disabled on {{host}} in local Agent Loft.",
+          "relayOnlyNote": "Cloud account features are disabled on {{host}} in local Agent Loft.",
+          "relaySignedOutTitle": "{{host}} needs to sign in to Agent Loft for Relay.",
+          "signInHost": "Sign {{host}} in to Agent Loft",
+          "signInWaiting": "Approve the sign-in in your browser. Confirmation code: {{code}}",
+          "terminalFallback": "Until then, run this in a terminal on {{host}}:",
+          "updateRequired": "Update Agent Loft on {{host}} to pair a phone from here.",
+          "useRelay": "Use Relay"
+        },
+        "remoteHostDescription": "Control terminals and agents on {{host}} from your phone."
+      },
       "workspaceCleanup": {
         "activity": {
           "chatsDeletedCount_one": "1 chat deleted",
@@ -3372,6 +3709,16 @@
     "moreRefs_one": "{{count}} more branch or tag",
     "moreRefs_other": "{{count}} more branches and tags"
   },
+  "gpuFallback": {
+    "recoveredLaunch": {
+      "message": "Agent Loft recovered in Safe Graphics Mode."
+    },
+    "restartPrompt": {
+      "detail": "Safe graphics mode disables hardware acceleration and WebGL for this Agent Loft version. Terminals and 3D content may render more slowly. Keep Running leaves graphics settings unchanged.",
+      "message": "Agent Loft's graphics process has crashed repeatedly.",
+      "title": "Restart Agent Loft in Safe Graphics Mode?"
+    }
+  },
   "hostCopy": {
     "antigravityIdentifyUnreachable": "Could not reach Google to identify the Antigravity account; nothing was saved.",
     "antigravityKeychainDenied": "Agent Loft was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts.",
@@ -3416,6 +3763,20 @@
     "skillSourceRepo": "Repo {{name}}",
     "transcriptUnavailable": "Transcript unavailable"
   },
+  "installDirAcl": {
+    "cause": "Windows permissions on Agent Loft's install folder are blocking its own sandboxed processes from reading the files it shipped with.",
+    "repairFailed": "Agent Loft could not repair them, which usually means the folder needs an administrator.",
+    "repaired": "Agent Loft repaired the permissions. Reload to use them.",
+    "repairing": "Agent Loft is repairing the permissions now.",
+    "runCommands": "Run these in an Administrator Command Prompt, then relaunch Agent Loft:"
+  },
+  "installedBundleReplaced": {
+    "detail": "The installed files no longer match the build this window is running. Until Agent Loft restarts, some panels and files may fail to open.",
+    "detailWithVersions": "Version {{installedVersion}} is now installed, but this window is still running {{runningVersion}}. Until Agent Loft restarts, some panels and files may fail to open.",
+    "message": "Agent Loft was updated on this computer while it was running.",
+    "restart": "Restart Agent Loft",
+    "title": "Agent Loft was updated on disk"
+  },
   "jira": {
     "workspace": {
       "linkedCount_one": "{{count}} workspace linked to {{key}}",
@@ -3423,12 +3784,17 @@
     }
   },
   "languages": {
+    "browseOnline": "Browse",
     "pluginsDisabledCount_one": "{{count}} community translation needs plugins turned on.",
     "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on."
   },
   "localBuild": {
+    "chooseTitle": "Choose a Local Agent Loft Build",
+    "confirmTitle": "Use Local Agent Loft Build?",
     "liveTerminals_one": "{{count}} live terminal will reconnect after restart.",
-    "liveTerminals_other": "{{count}} live terminals will reconnect after restart."
+    "liveTerminals_other": "{{count}} live terminals will reconnect after restart.",
+    "manifestFilter": "Agent Loft update manifest",
+    "signatureRequirement": "The build must have the same valid code signature as Agent Loft or installation will stop."
   },
   "menu": {
     "about": "About Agent Loft",
@@ -3438,14 +3804,48 @@
     "minimize": "Minimize",
     "quitApp": "Quit {{appName}}",
     "services": "Services",
+    "showMobileButton": "Mobile pairing (disabled)",
     "toggleFullScreen": "Toggle Full Screen",
     "unhide": "Show All",
     "zoom": "Zoom"
+  },
+  "native": {
+    "dialog": {
+      "dashboardTitle": "Agent Loft Agent Dashboard",
+      "spaceTitle": "Agent Loft Space Beta"
+    }
   },
   "newWorkspace": {
     "memberBaseBranches": {
       "selected_one": "{{count}} of {{total}}",
       "selected_other": "{{count}} of {{total}}"
+    }
+  },
+  "notifications": {
+    "permissionProbe": {
+      "body": "Agent Loft will alert you when agents finish or terminals need attention."
+    },
+    "startupRegistration": {
+      "body": "Allow notifications so Agent Loft can alert you when agents finish or terminals need attention.",
+      "title": "Agent Loft is ready to notify you"
+    }
+  },
+  "orcaProfiles": {
+    "auth": {
+      "errors": {
+        "differentAccount": "Cloud account features are disabled in local Agent Loft."
+      }
+    },
+    "reopenNotice": {
+      "detail": "Reopen Agent Loft to finish."
+    },
+    "session": {
+      "errors": {
+        "decryptFailed": "Cloud account features are disabled in local Agent Loft.",
+        "readFailed": "Cloud account features are disabled in local Agent Loft.",
+        "savedByDesktopApp": "Cloud account features are disabled in local Agent Loft.",
+        "savedByHeadlessServer": "Cloud account features are disabled in local Agent Loft."
+      }
     }
   },
   "perfNotices": {
@@ -3508,11 +3908,73 @@
       "tfc425a57": "Multipass VM Recipes"
     }
   },
+  "profileState": {
+    "copyChoice": {
+      "archiveNote": "Agent Loft archives both copies before switching, then restarts.",
+      "cause": "This usually happens after opening the profile in an older version of Agent Loft.",
+      "sqliteOption": "SQLite: what this version of Agent Loft saved. Changes made in the older version are discarded."
+    },
+    "recoveryNotApplied": {
+      "reopenDetail": "Reopen Agent Loft to choose again."
+    },
+    "repairChoice": {
+      "damagedCopyKept": "Agent Loft keeps a copy of the damaged file in its data folder, then restarts.",
+      "newerProjectsRemoved": "Projects added after that backup will be removed from Agent Loft, along with their workspace details. Files on disk are not touched.",
+      "projectsForgotten": "Agent Loft will forget your projects and their workspace details. Files on disk are not touched."
+    },
+    "startupFailure": {
+      "authorityAmbiguous": "Agent Loft cannot safely choose a profile-state authority: {{detail}}",
+      "authorityCopyFirst": "Stop Agent Loft and copy the profile directory before choosing which state to keep.",
+      "chooseRecoveryArtifact": "Stop Agent Loft, then run `{{command}}` and choose a known-good recovery artifact.",
+      "newerSchema": "This profile was saved by a newer version of Agent Loft. Open it with that version or a newer release. Your profile has not been changed.",
+      "publicationMoveData": "Close Agent Loft and orcad before checking folder permissions or moving the complete Agent Loft data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.",
+      "publicationNeedsHardLinks": "This location must support hard links, and Agent Loft needs permission to create them.",
+      "publicationUnavailable": "Agent Loft could not safely publish profile state in {{directory}}.",
+      "repairCommand": "Stop Agent Loft, then run `{{command}}` to repair only the damaged parts and keep everything else. Agent Loft keeps a copy of the damaged file.",
+      "revisionConflict": "The active profile changed while Agent Loft was starting. Close other Agent Loft processes using this profile, then restart Agent Loft.",
+      "sqliteUnreadable": "Agent Loft cannot safely open the active profile because its SQLite state is unreadable.",
+      "writerUnavailable": "Agent Loft could not start profile persistence. Restart Agent Loft; if the problem continues, repair or reinstall this build."
+    },
+    "startupRecovery": {
+      "copyCommandDetail": "Copy the recovery command, then run it after Agent Loft closes.",
+      "message": "Agent Loft cannot safely open this profile.",
+      "quitDetail": "Quit Agent Loft and resolve the profile-state authority before retrying.",
+      "title": "Agent Loft profile state cannot be opened"
+    },
+    "writeFailure": {
+      "indeterminateDetail": "Agent Loft could not confirm whether your most recent change was saved. New changes will not be saved until you restart Agent Loft.",
+      "message": "Agent Loft has stopped saving this profile.",
+      "safeDetail": "Changes saved before this point are safe. New changes will not be saved until you restart Agent Loft."
+    }
+  },
   "projectViews": {
     "error": {
       "tooLargeCount_one": "This view has {{count}} item — too large to render in Agent Loft. Narrow the view's filter on GitHub.",
       "tooLargeCount_other": "This view has {{count}} items — too large to render in Agent Loft. Narrow the view's filter on GitHub."
     }
+  },
+  "quitAndStopAllSessions": {
+    "detail": "Agent Loft closes every terminal tab and stops its session, including agents running in terminals, then quits. Plain Quit keeps them running so Agent Loft reattaches on next launch. Terminal sessions on remote hosts may keep running there. Unsaved terminal work is lost, and the closed tabs don't come back on next launch. This can't be undone.",
+    "message": "Stop all terminal sessions and quit Agent Loft?",
+    "unavailableDetail": "Nothing was stopped. Try again once your terminals have opened. If a terminal says it was opened in a newer version of Agent Loft, reopen it first. If your terminals are already open, quit and reopen Agent Loft, then try again.",
+    "unavailableMessage": "Agent Loft can't stop every terminal session right now."
+  },
+  "relayedWsl": {
+    "errors": {
+      "computerNeedsUpdate": "The computer this WSL host runs on needs an Agent Loft update to open it from here.",
+      "machineCantReach": "{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Agent Loft on {{machine}}, then try again.",
+      "updateFromHostComputer": "Update this WSL host from Agent Loft on the computer it runs on."
+    }
+  },
+  "rendererRecovery": {
+    "crashLoopDetail": "Agent Loft tried to recover {{recoveryCount}} times in a row without success.",
+    "genericDetail": "This is often a graphics-driver or installation problem. Reload to try again, or quit and relaunch Agent Loft.",
+    "launchFailedDetail": "Agent Loft retried {{recoveryCount}} times without success.",
+    "launchFailedGenericDetail": "The system refused to start it. Free up memory or close other apps, then click Try Again. If this keeps happening, reinstall Agent Loft.",
+    "launchFailedMessage": "Agent Loft couldn't start the process that draws its window.",
+    "lowCommitAdvice": "Free memory by closing unused apps or Agent Loft workspaces, or increase the Windows page file size, then click Reload.",
+    "stalledDetail": "Agent Loft reloaded the window after a crash, but it never finished loading.",
+    "title": "Agent Loft keeps failing to load"
   },
   "resourceManager": {
     "cleanup": {
@@ -3559,13 +4021,16 @@
   },
   "runtimeRpc": {
     "startupFailure": {
+      "detail": "Agent Loft will continue to work, but commands such as agent-loft status, agent-loft terminal, and orchestration are unavailable for this session.\n\n{{guidance}}\n\nCause: {{cause}}",
       "guidance": {
         "addressInUse": "Another process may be holding the port. Restart Agent Loft to try again.",
         "invalidPath": "Agent Loft's data folder may be missing, moved, or at a path that is too long. Restore it or use a shorter path, then restart Agent Loft.",
         "permissionDenied": "Agent Loft couldn't write its runtime file. Check permissions on Agent Loft's data folder, then restart.",
         "storageUnavailable": "Your disk may be full or read-only. Free up space, then restart Agent Loft.",
         "unknown": "Restart Agent Loft to try again."
-      }
+      },
+      "message": "Agent Loft couldn't start its local command transport.",
+      "title": "Agent Loft CLI unavailable"
     }
   },
   "sessionHistory": {
@@ -3587,6 +4052,11 @@
     }
   },
   "settings": {
+    "about": {
+      "star": {
+        "starred": "Starred"
+      }
+    },
     "agents": {
       "defaultSurfaceKeptChat_one": "{{agents}} stays as a chat, as you set.",
       "defaultSurfaceKeptChat_other": "{{agents}} stay as chats, as you set.",
@@ -3603,6 +4073,11 @@
       "connectorRequests": "{{count}} requests",
       "connectorRequests_one": "{{count}} request",
       "connectorRequests_other": "{{count}} requests",
+      "group": {
+        "noAccount": "Cloud account (disabled)",
+        "notSignedIn": "Not signed in · {{computers}}",
+        "yourAccount": "your account · {{computers}}"
+      },
       "lookAround": {
         "suggestions_one": "{{count}} suggestion",
         "suggestions_other": "{{count}} suggestions"
@@ -3663,14 +4138,7 @@
     },
     "deleteAccount": {
       "confirmEmailLabel": "Type <email>{{email}}</email> to confirm",
-      "dialogDescription": "Cloud account deletion (<email>{{email}}</email>) is disabled in local Agent Loft.",
-      "error": {
-        "afterFreezeDetail": "Cloud account features are disabled in local Agent Loft.",
-        "alreadyFrozenDetail": "Cloud account features are disabled in local Agent Loft.",
-        "previewDetail": "Cloud account features are disabled in local Agent Loft.",
-        "startDetail": "Cloud account features are disabled in local Agent Loft.",
-        "unknownOutcomeDetail": "Cloud account features are disabled in local Agent Loft."
-      }
+      "dialogDescription": "Cloud account deletion (<email>{{email}}</email>) is disabled in local Agent Loft."
     },
     "diagnostics": {
       "errors": {
@@ -3758,6 +4226,9 @@
         "staleTerminals_other": "{{count}} agent terminals use an older MCP setup"
       }
     },
+    "mobile": {
+      "teamDisabledRelay": "Cloud relay is disabled in local Agent Loft."
+    },
     "navigation": {
       "preferences": "Preferences"
     },
@@ -3785,6 +4256,21 @@
       "members": {
         "refreshAdded_one": "Added {{count}} repository from folder",
         "refreshAdded_other": "Added {{count}} repositories from folder"
+      }
+    },
+    "recoverServer": {
+      "errors": {
+        "clearedButDidNotStartDetail": "The lock was cleared, but this host’s Agent Loft server did not start: {{detail}}",
+        "clearedButDidNotStartOutcome": "The lock was cleared, but this host’s Agent Loft server did not start ({{outcome}}); reconnect to start it.",
+        "daemonKeptRunning": "This host’s Agent Loft server restarted, but its terminal daemon kept running because a terminal was open at the stop, so terminals may still lack local network access.",
+        "noActivatedServer": "This host has no activated Agent Loft server.",
+        "noStaleLockRecovery": "This host’s Agent Loft server has no stale-lock recovery.",
+        "predatesRecovery": "This host’s Agent Loft server predates the stale-lock recovery.",
+        "restartedEndedSshSession": "This host’s Agent Loft server restarted, but its terminals still belong to an SSH session that has ended: its terminal daemon was still running, or this connection opens a new SSH session for each command. Turn on SSH connection reuse for this host if it is off, then restart again.",
+        "serverTooOld": "This host’s Agent Loft server is too old for Agent Loft to clear the lock from here.",
+        "stoppedButDidNotStart": "This host’s Agent Loft server stopped but did not start again ({{outcome}}); reconnect to start it.",
+        "unreadableAnswer": "This host’s Agent Loft server gave no answer Agent Loft understands to the stale-lock check.",
+        "unverifiedRunningChats": "Agent Loft could not verify that the server has no running chats. Retry when the host answers."
       }
     },
     "repository": {
@@ -3853,6 +4339,9 @@
       }
     },
     "uninstall": {
+      "detail": {
+        "hooksStillPresent": "Agent Loft hooks are still in this file."
+      },
       "hookTargets": {
         "agents_one": "1 agent",
         "agents_other": "{{count}} agents",
@@ -4089,6 +4578,10 @@
         "windowsBatchUnsafeArguments": "{{label}} runs through a Windows batch script that cannot take the multi-line prompt as an argument. Point Settings at the agent's executable, or use a custom command without {prompt} so Agent Loft sends the prompt on stdin."
       }
     }
+  },
+  "startupFailure": {
+    "finishFailed": "Agent Loft could not finish starting: {{detail}}",
+    "title": "Agent Loft could not start"
   },
   "stats": {
     "usageBreakdown": {
