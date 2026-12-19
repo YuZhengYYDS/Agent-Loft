@@ -1,8 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, LogIn, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
-import logo from '../../../../../resources/logo.svg'
-import { useTranslate } from '@/i18n/use-translate'
+import { OfficeButton } from '@/components/loft/OfficeButton'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import {
@@ -95,6 +95,7 @@ function useTitlebarControlFocusHandoff(controlsRef: React.RefObject<TitlebarCon
 /** Reuse left chrome across full-width and sidebar-width headers so controls/popovers stay consistent. */
 export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
   const t = useTranslate()
+  const zh = useIntlLocale().startsWith('zh')
   const toggleSidebar = appStoreActions.toggleSidebar
   const isSecondaryWindow = isSecondaryAppWindow()
   const { movingBack, moveBack } = useMoveBackAction()
@@ -162,7 +163,6 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
           <>
             {/* Clears native buttons the desktop layout puts on the left (e.g. GNOME "close:"). */}
             <div className="window-controls-leading-spacer" aria-hidden />
-            <img src={logo} alt="" aria-hidden className="titlebar-logo" />
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -185,21 +185,27 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
           // controls stay aligned with rail pages and the open sidebar.
           <div className="pl-2" />
         )}
-        {showSidebar && !hasCustomTitleBar && showTitlebarAppName && !isSecondaryWindow && (
+        {!isSecondaryWindow && (
           <ContextMenu onOpenChange={setAppNameMenuOpen}>
             <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>
-                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'Orca')}</span>
+              <div className="inline-flex shrink-0">
+                <OfficeButton compact={!showSidebar || !showTitlebarAppName} />
               </div>
             </ContextMenuTrigger>
             {hasOpenedAppNameMenu ? (
               <ContextMenuContent>
                 <ContextMenuItem
                   onSelect={() => {
-                    void updateSettings({ showTitlebarAppName: false })
+                    void updateSettings({ showTitlebarAppName: !showTitlebarAppName })
                   }}
                 >
-                  {t('auto.App.e81217c1b7', 'Hide App Name')}
+                  {showTitlebarAppName
+                    ? zh
+                      ? '只显示办公室图标'
+                      : 'Show office icon only'
+                    : zh
+                      ? '显示办公室名称'
+                      : 'Show office label'}
                 </ContextMenuItem>
               </ContextMenuContent>
             ) : null}

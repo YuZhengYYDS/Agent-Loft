@@ -54,7 +54,6 @@ import { leaseAppImageGenerationForCurrentProcess } from './cli/appimage/appimag
 import { configureWslHostsGateForApp } from './wsl/host-lifecycle/wsl-host-gate-startup'
 import { configureRemoteRuntimeE2EEV2HostLatch } from '../shared/remote-runtime/e2ee/node/remote-runtime-e2ee-v2-host-latch'
 import { ignoreInheritedWslHostsGateState } from '../shared/remote-runtime/wsl-hosts/wsl-host-internal-gate'
-import { registerOrcaProtocolClient } from './startup/open-routing/orca-protocol-registration'
 import { clearWindowsStdHandleInheritance } from './startup/windows-startup/windows-std-handle-inheritance'
 import { installWindowsIsolatedSpawner } from './startup/windows-startup/windows-isolated-spawner'
 import { dropE2eSpawnLogOutsideE2e } from './startup/testing/e2e-spawn-log-env'
@@ -164,6 +163,10 @@ const handleMacAppActivation = createMacAppActivationHandler({
   requestActivation: requestDesktopActivation
 })
 
+// Keep local diagnostics, but never upload Agent Loft events to the upstream project.
+process.env.ORCA_TELEMETRY_DISABLED = '1'
+process.env.ORCA_WINDOWS_BRIDGE_ONEHOP = '0'
+
 // Before anything spawns: no child may inherit Orca's std handles.
 clearWindowsStdHandleInheritance()
 installWindowsIsolatedSpawner()
@@ -218,10 +221,6 @@ if (preflightReady) {
       requestDesktopActivation()
     }
   })
-  registerOrcaProtocolClient(app, {
-    platform: process.platform,
-    desktopLaunch: !state.isServeMode && !isBackgroundLaunch() && !isOrcadSidecarLaunch()
-  })
   state.deepLinks.capture(process.argv)
   state.pluginInstallLinks.capture(process.argv)
   // The first renderer pulls on mount; nothing listens this early.
@@ -238,7 +237,7 @@ if (preflightReady) {
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error)
       const message =
-        formatProfileStateStartupFailure(error) ?? `Orca could not finish starting: ${detail}`
+        formatProfileStateStartupFailure(error) ?? `Agent Loft could not finish starting: ${detail}`
       const failureClass = profileStateStartupFailureClass(error)
       if (failureClass !== undefined) {
         recordDurableCrashBreadcrumb(

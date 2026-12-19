@@ -4,7 +4,8 @@ import { guardExternalOpensInE2E } from './testing/e2e-external-open-guard'
 import { quitProcess } from './quit/process-quit-request'
 import { existsSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { isAbsolute, join, resolve } from 'node:path'
+import { BASE_APP_NAME } from './profile-startup/dev-instance-identity'
 import { getVersionManagerBinPaths } from '../codex-cli/command'
 import { isWindowsAppendOnlySeedDir } from '../../shared/shell/command-resolution/windows-append-only-seed-dirs'
 import { getMainE2EConfig } from './testing/e2e-config'
@@ -210,21 +211,25 @@ export function configureDevUserDataPath(isDev: boolean): void {
     mkdirSync(e2eHomeDir, { recursive: true, mode: 0o700 })
     app.setPath('home', e2eHomeDir)
     app.setPath('userData', e2eConfig.userDataDir)
+    app.setPath('sessionData', e2eConfig.userDataDir)
     guardExternalOpensInE2E()
     return
   }
 
-  if (!isDev) {
-    return
+  // Keep Chromium sessions and the desktop lock on the same profile, even from an Orca terminal.
+  const appData = app.getPath('appData')
+  const profile =
+    process.env.AGENT_LOFT_USER_DATA_PATH || app.commandLine.getSwitchValue('user-data-dir')
+  if (profile && !isAbsolute(profile)) {
+    throw new Error('Agent Loft requires an absolute user data path')
   }
-  const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
-  if (overrideUserDataPath) {
-    // Why: run-electron-vite-dev.mjs resolves a per-worktree (or shared orca-dev) profile here; repros also pass isolated ones.
-    app.setPath('userData', overrideUserDataPath)
-    return
+  const directory = profile || join(appData, isDev ? `${BASE_APP_NAME} Dev` : BASE_APP_NAME)
+  mkdirSync(directory, { recursive: true, mode: 0o700 })
+  app.setPath('userData', directory)
+  app.setPath('sessionData', directory)
+  if (isDev) {
+    process.env.ORCA_DEV_USER_DATA_PATH = directory
   }
-  // Why: launches that bypass the dev runner still need a dev-only path, or they overwrite the packaged app's runtime pointer under userData and break the orca CLI.
-  app.setPath('userData', join(app.getPath('appData'), 'orca-dev'))
 }
 
 function areSameE2EHomePath(left: string, right: string): boolean {

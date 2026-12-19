@@ -99,7 +99,9 @@ export async function launchServeMode(
   startDesktopPushService(runtimeRpc)
   settleDesktopActivation()
   installServeQuitHandling()
-  await registerCliForHeadlessServe()
+  if (process.env.AGENT_LOFT_INSTALL_SERVE_CLI === '1') {
+    await registerCliForHeadlessServe()
+  }
   // Headless automation cannot wait for a renderer that never opens.
   state.core.automations?.start()
   // No window attaches here, so wire paired-client repo notifications and the Folder-to-Git upgrade watch

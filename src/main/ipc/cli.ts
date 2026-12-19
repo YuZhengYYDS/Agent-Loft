@@ -37,7 +37,7 @@ function runLocalCliRegistrationOperation<T>(operation: () => Promise<T>): Promi
 }
 
 function resolveStaleAppImageRepairKey(status: CliInstallStatus): string | null {
-  if (status.state !== 'stale') {
+  if (process.env.AGENT_LOFT_REPAIR_CLI !== '1' || status.state !== 'stale') {
     return null
   }
   const runtimeIdentity = openAppImageRuntimeIdentity()

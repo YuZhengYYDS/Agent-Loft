@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -146,7 +147,10 @@ export async function launchMacDaemonFromStableBundle(
   if (
     process.platform !== 'darwin' ||
     !options.macosLoginSessionWatch ||
-    !getAppEnvironment().isPackaged()
+    !getAppEnvironment().isPackaged() ||
+    // Local builds have no matching Developer ID helper, so use the app's native fork path.
+    (process.resourcesPath &&
+      !existsSync(join(process.resourcesPath, '..', 'Helpers', 'Orca Agents.app')))
   ) {
     setLastMacDaemonForkReason('not-eligible')
     return null

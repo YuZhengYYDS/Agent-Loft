@@ -31,11 +31,14 @@ function readState(path: string): ReportState | null {
   return null
 }
 
-export function reportSecretProtectionGap(options: ReportOptions): string | null {
+export function reportSecretProtectionGap(
+  options: ReportOptions,
+  assessment?: string | null
+): string | null {
   const log = options.log ?? ((message: string) => console.warn(message))
   let gap: string | null
   try {
-    gap = getSecretStore().describeProtectionGap()
+    gap = assessment === undefined ? getSecretStore().describeProtectionGap() : assessment
   } catch (error) {
     // Diagnostics must not preempt the useful error from the first real secret read.
     log(`[secrets] could not determine at-rest protection: ${String(error)}`)

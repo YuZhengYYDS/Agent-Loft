@@ -226,6 +226,7 @@ export async function initializeReadyFoundation(): Promise<void> {
     dataFile: profile.dataFile,
     force: process.env.ORCA_ALWAYS_REPORT_SECRET_PROTECTION === '1',
     deferUntilFirstWindow: !state.isServeMode,
+    awaitPty: process.platform === 'darwin' ? () => state.localPtyProviderStartupReady : undefined,
     skipInDevelopment: !app.isPackaged
   })
   // Bind the profile host-key sidecar before connects or accepted trust records silently vanish each launch.

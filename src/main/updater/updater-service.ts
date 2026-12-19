@@ -19,7 +19,44 @@ import type { UpdateInstallMode } from './lifecycle/updater-state'
 import { setDesktopReportUpdateStatus } from '../orca-profiles/cloud-auth/desktop-client-report'
 import { registerUpdaterService } from './updater-service-slot'
 
-const updater = new UpdaterSetup()
+// An upstream release would replace this application, including its profile and office integration.
+class AgentLoftUpdater extends UpdaterSetup {
+  override setupAutoUpdater(window: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
+    this.getMainWindow = opts?.getMainWindow ?? (() => window)
+    this.updateInstallMode = opts?.installMode ?? 'interactive'
+  }
+
+  override checkForUpdatesFromMenu(): void {
+    this.sendStatus(
+      {
+        state: 'error',
+        message:
+          'Agent Loft uses manual updates. Visit github.com/YuZhengYYDS/Agent-Loft/releases.',
+        retryable: false,
+        userInitiated: true
+      },
+      { force: true }
+    )
+  }
+
+  override checkForUpdates(): void {
+    this.sendStatus({ state: 'idle' })
+  }
+
+  override downloadUpdate(): void {
+    this.checkForUpdatesFromMenu()
+  }
+
+  override quitAndInstall(): QuitAndInstallAdmission {
+    return { accepted: false, reason: 'unsupported-install' }
+  }
+
+  override listAvailableReleaseBuilds(): Promise<ReleaseBuild[]> {
+    return Promise.resolve([])
+  }
+}
+
+const updater: UpdaterSetup = new AgentLoftUpdater()
 setDesktopReportUpdateStatus(() => updater.getUpdateStatus())
 registerUpdaterService({
   getUpdateStatus: () => updater.getUpdateStatus(),
