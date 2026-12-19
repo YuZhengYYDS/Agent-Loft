@@ -307,9 +307,7 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   { filename: ORCAD_EMOJI_SHORTCODE_DATASET },
   ...ORCAD_NODE_PTY_JS_ARTIFACTS.map((filename) => ({ filename })),
   ...ORCAD_RIPGREP_LICENSE_ARTIFACTS.map((filename) => ({ filename })),
-  ...ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename })),
-  // Missing page suppresses mobileWeb.bundle.v1, leaving paired phones without a page.
-  { filename: ORCAD_MOBILE_WEB_MANIFEST }
+  ...ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename }))
 ]
 
 /** Written after the artifacts, so it is never an input to its own hash. */
@@ -355,6 +353,8 @@ export function orcadArtifactFilenames(
       ]
   return [
     ...ORCAD_ARTIFACTS.filter((artifact) => !artifact.optional).map((a) => a.filename),
+    // A desktop-only slot carries neither a page nor its manifest. Preserve legacy hash order.
+    ...(mobileWebAssets.length ? [ORCAD_MOBILE_WEB_MANIFEST] : []),
     ...orcadNodePtyNativeArtifacts(target),
     orcadRipgrepArtifact(target),
     ...platformFiles,
@@ -373,6 +373,7 @@ export const orcadTemplateCommonFilenames = (mobileWebAssets: readonly string[])
   ...ORCAD_ARTIFACTS.filter((a) => !a.optional && !TARGET_ONLY_ARTIFACTS.has(a.filename)).map(
     (a) => a.filename
   ),
+  ...(mobileWebAssets.length ? [ORCAD_MOBILE_WEB_MANIFEST] : []),
   ...mobileWebAssets
 ]
 

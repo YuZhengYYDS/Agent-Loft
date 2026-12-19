@@ -192,6 +192,13 @@ export async function assembleOrcadArtifact(args: {
 /** Read asset names from the verified template manifest without extra WSL-wake file reads. */
 function templateMobileWebAssets(manifest: OrcadTemplateManifest): string[] {
   const prefix = `${ORCAD_MOBILE_WEB_DIR}/`
+  if (
+    manifest.schemaVersion === 5 &&
+    (Object.keys(manifest.commonSha256).some((name) => name.startsWith(prefix)) ||
+      Object.values(manifest.packagedCommonPaths ?? {}).some((path) => path.includes('/' + prefix)))
+  ) {
+    throw new Error('Unexpected mobile assets in desktop server template')
+  }
   const assets = Object.keys(manifest.commonSha256).filter(
     (filename) => filename.startsWith(prefix) && filename !== ORCAD_MOBILE_WEB_MANIFEST
   )

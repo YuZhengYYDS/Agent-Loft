@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
+import { PRODUCT_VERSION, UPSTREAM_VERSION } from '../../../shared/loft-build'
 import { ORCAD_CLI_PACKAGE_FILENAME } from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import {
   setAppEnvironment,
@@ -56,7 +57,8 @@ export function stampOrcadAppVersion(installRoot: () => string = resolveOrcadIns
     return
   }
   if (typeof version === 'string' && version.length > 0) {
-    process.env.ORCA_APP_VERSION = version
+    // The CLI shows the product release. Paired clients compare engine versions.
+    process.env.ORCA_APP_VERSION = version === PRODUCT_VERSION ? UPSTREAM_VERSION : version
   }
 }
 

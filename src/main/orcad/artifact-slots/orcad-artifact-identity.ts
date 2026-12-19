@@ -88,10 +88,13 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
     target.split('-')[1] ?? '',
     target.endsWith('-musl') ? 'musl' : 'glibc'
   )
-  const filenames = orcadArtifactFilenames(
-    target,
-    orcadMobileWebAssetFilenames(await readFile(join(directory, ORCAD_MOBILE_WEB_MANIFEST), 'utf8'))
-  )
+  // Older installed slots still need their original identity for comparisons.
+  const assets = (await pathExists(ORCAD_MOBILE_WEB_MANIFEST))
+    ? orcadMobileWebAssetFilenames(
+        await readFile(join(directory, ORCAD_MOBILE_WEB_MANIFEST), 'utf8')
+      )
+    : []
+  const filenames = orcadArtifactFilenames(target, assets)
   if (existsSync(join(directory, browser))) {
     filenames.push(browser)
   }

@@ -49,7 +49,9 @@ export async function prepareOrcadCliLauncher(): Promise<void> {
   )
   await mkdir(binDir, { recursive: true })
   // Older clients type the Linux desktop `orca-ide claude-teams` into server terminals.
-  const names = process.platform === 'linux' ? ['orca', 'orca-ide'] : ['orca']
+  // Keep the host's canonical /orca path for older peers and Linux rename detection.
+  const names =
+    process.platform === 'linux' ? ['orca', 'orca-ide', 'agent-loft'] : ['orca', 'agent-loft']
   for (const name of names) {
     const path = join(binDir, name)
     const current = await readFile(path, 'utf8').catch(() => null)

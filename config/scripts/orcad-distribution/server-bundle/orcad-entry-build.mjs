@@ -153,8 +153,25 @@ const undiciDisableNodeSqliteProbe = {
   }
 }
 
+// Headless hosts have no product telemetry. Provide the producer hooks
+// locally so even a host with inherited credentials has no SDK or transport.
+const localTelemetry = {
+  name: 'agent-loft-server-telemetry',
+  setup(pluginBuild) {
+    pluginBuild.onLoad({ filter: /[\\/]src[\\/]main[\\/]telemetry[\\/]client\.ts$/ }, () => ({
+      contents: `
+        export const track = () => false
+        export const isTelemetryEnabled = () => false
+        export const isTelemetryInitialized = () => false
+        export const onTelemetryAvailable = () => () => {}
+      `
+    }))
+  }
+}
+
 // Every orcad bundle (server, children, CLI) must share these, or one ships a UMD build that cannot load (#33592).
 export const ORCAD_BUNDLE_PLUGINS = [
+  localTelemetry,
   jsoncParserEsm,
   externalNativeAddons,
   claudeSdkAsciiDeviceNames,
