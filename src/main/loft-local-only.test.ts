@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { isPostHogSdkLoaded, loadPostHogSdk } from './telemetry/posthog-transport'
 import { isCloudRpc } from '../shared/loft-local-only'
+import { renderServeReadiness, type ServeReadiness } from './server/serve-readiness'
+import { WAKING_PLACE_REFUSAL } from './bots/bot-owner-writes'
 import {
   parsePluginInstallLink,
   pluginInstallLinkFromArguments
@@ -190,6 +192,7 @@ it('rejects cloud RPCs and keeps local routes available', () => {
     'orcaAccount.signOut',
     'orcaAccount.signIn.start',
     'connector.act',
+    'connector.react',
     'bots.connectors',
     'pairing.provisionRelay',
     'notifications.registerPush',
@@ -262,4 +265,23 @@ it('does not check the old release feed or perform a repository star action', as
 it('refuses to load the outbound telemetry SDK', async () => {
   await expect(loadPostHogSdk()).rejects.toThrow(/unavailable/)
   expect(isPostHogSdkLoaded()).toBe(false)
+})
+
+it('names the app in server readiness while keeping the JSON event type', () => {
+  const readiness: ServeReadiness = {
+    runtimeId: 'runtime',
+    boundEndpoint: null,
+    advertisedEndpoint: null,
+    managedWslCliReconciliation: 'settled',
+    pairing: { available: false, reason: 'disabled_by_operator', guidance: 'No pairing' }
+  }
+  expect(renderServeReadiness(readiness, { mode: 'human' })).toMatch(/^Agent Loft server ready\n/)
+  expect(JSON.parse(renderServeReadiness(readiness, { mode: 'json' })).type).toBe(
+    'orca_server_ready'
+  )
+})
+
+it('does not redirect a Linear owner write to an unavailable reply destination', () => {
+  expect(WAKING_PLACE_REFUSAL).toContain('agent-loft linear')
+  expect(WAKING_PLACE_REFUSAL).not.toMatch(/bot reply|orca /)
 })

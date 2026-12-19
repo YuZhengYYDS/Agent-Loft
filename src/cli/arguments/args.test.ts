@@ -11,6 +11,35 @@ import {
 import { getRepeatedStringFlag } from './flags'
 
 describe('parseArgs', () => {
+  it.each(['file', 'note', 'react', 'choice', 'card-file', 'leave-thread'])(
+    'explains why bot reply refuses --%s',
+    (flag) => {
+      const paths = COMMAND_SPECS.map((spec) => spec.path)
+      const parsed = parseArgs(['bot', 'reply', `--${flag}`, 'value'], paths, COMMAND_SPECS)
+      expect(() => validateCommandAndFlags(COMMAND_SPECS, parsed)).toThrow(
+        /only text replies.*--text or --text-file/
+      )
+    }
+  )
+
+  it('rejects the disabled skill sharing command before dispatch', () => {
+    const paths = COMMAND_SPECS.map((spec) => spec.path)
+    const parsed = parseArgs(
+      ['skills', 'share', '--skill', 'A', '--skill', 'B'],
+      paths,
+      COMMAND_SPECS
+    )
+    expect(() => validateCommandAndFlags(COMMAND_SPECS, parsed)).toThrow(
+      'Unknown command: skills share'
+    )
+  })
+
+  it.each(['text', 'text-file'])('allows bot reply --%s', (flag) => {
+    const paths = COMMAND_SPECS.map((spec) => spec.path)
+    const parsed = parseArgs(['bot', 'reply', `--${flag}`, 'value'], paths, COMMAND_SPECS)
+    expect(() => validateCommandAndFlags(COMMAND_SPECS, parsed)).not.toThrow()
+  })
+
   it.each([
     [['--focus', 'failing checks on my PRs'], 'failing checks on my PRs'],
     [['--focus', ''], ''],
@@ -44,7 +73,6 @@ describe('parseArgs', () => {
     [['terminal', 'send', '--text', 'hi', '--enter=true'], 'enter'],
     [['cookie', 'set', '--name', 's', '--value', 'v', '--secure=false', '--secure'], 'secure'],
     [['orchestration', 'reset', '--all=false'], 'all'],
-    [['bot', 'reply', '--leave-thread=false'], 'leave-thread'],
     [['orchestration', 'send', '--subject', 'hi', '--interrupt=yes'], 'interrupt'],
     [['worktree', 'set', '--worktree', 'active', '--unread=x'], 'unread'],
     [['worktree', 'create', '--name', 'x', '--no-parent=true'], 'no-parent'],
@@ -140,7 +168,7 @@ describe('parseArgs', () => {
     [['linear', 'create', '--title', 'x', '--label', 'A', '--label', 'B'], 'label', ['A', 'B']],
     [['linear', 'save-issue', '--label', 'A', '--label', 'B'], 'label', ['A', 'B']],
     [['linear', 'label', 'set', 'ENG-1', '--label', 'A', '--label', 'B'], 'label', ['A', 'B']],
-    [['skills', 'share', '--skill', 'A', '--skill', 'B'], 'skill', ['A', 'B']],
+    [['skills', 'update', '--skill', 'A', '--skill', 'B'], 'skill', ['A', 'B']],
     [['skills', 'install', '--skill', 'A', '--skill', 'B'], 'skill', ['A', 'B']]
   ])('keeps every repeat only where the command takes a list, in %j', (argv, flag, values) => {
     const paths = COMMAND_SPECS.map((spec) => spec.path)

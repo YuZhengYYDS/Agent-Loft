@@ -74,9 +74,16 @@ beforeEach(() => {
     enqueueFilled: async (row) => enqueueFilledJournalConnectorReply(db, row),
     sent: async (keys) => sentJournalConnectorReplies(db, keys, NOW)
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: connector.reply reads only the journal's reply outbox
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the connector methods only read this chat and its reply outbox
   setStructuredAgentSessionHost({
-    deps: { store: { connectorReplies: () => journal } }
+    deps: {
+      store: {
+        connectorReplies: () => journal,
+        getConversation: () => ({
+          location: { workspaceId: folderWorkspaceKey(BOT.folderWorkspaceId) }
+        })
+      }
+    }
   } as never)
 })
 
@@ -273,6 +280,10 @@ function reply(
   handler: ReplyHandler = replyHandler,
   sessionId = CHAT
 ) {
+  return handler({ sessionId, replyId, text }, replyContext(rig))
+}
+
+function replyContext(rig: Rig) {
   const runtime = {
     bots: { enabled: () => true, list: () => [BOT] },
     getExternalConversationSeam: () => ({
@@ -287,7 +298,7 @@ function reply(
     getConnectorCloud: () => null,
     ...rig.drainers
   }
-  return handler({ sessionId, replyId, text }, { runtime })
+  return { runtime }
 }
 
 function backgroundFollowupWords(
@@ -346,6 +357,37 @@ it.each([
 ])('%s: a reply posts once, before the final message it was queued ahead of', async (_, make) => {
   const rig = await make()
   try {
+    // Local destinations remain text-only even if an older client bypasses CLI flag validation.
+    const refusal = {
+      code: 'local_connector_text_only',
+      message: expect.stringContaining('--text or --text-file')
+    }
+    for (const [method, args] of [
+      [
+        'connector.reply',
+        {
+          replyId: 'review',
+          text: 'words',
+          review: { comments: [{ path: 'src/a.ts', line: 1, body: 'sample' }] }
+        }
+      ],
+      ['connector.react', { emoji: '👍' }],
+      [
+        'connector.act',
+        {
+          verb: 'reply',
+          args: { stage: true, upload: { name: 'sample.txt', size: 4 }, postId: 'sample' }
+        }
+      ]
+    ] as const) {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: each test supplies this method's session, params and context.
+      const handler = CONNECTOR_METHODS.find((entry) => entry.name === method)!
+        .handler as ReplyHandler
+      await expect(handler({ sessionId: CHAT, ...args }, replyContext(rig))).rejects.toMatchObject(
+        refusal
+      )
+    }
+    expect(readJournalConnectorReplies(db)).toHaveLength(0)
     const queued = { status: 'queued', place: `the ${rig.key.source} chat`, local: true }
     // Offline: the reply and the turn's final message both wait in the outbox.
     await expect(reply(rig, `reply-${rig.key.source}`, 'halfway there')).resolves.toEqual(queued)

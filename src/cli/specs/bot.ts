@@ -128,7 +128,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca bot reply (--text <text> | --text-file <path|->) [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file'],
     notes: [
-      'Run from a bot chat linked to a Telegram, Feishu / Lark or iMessage conversation on this host. Use --text-file - to read from stdin.',
+      'Run from a bot chat linked to a Telegram, Feishu / Lark or iMessage conversation on this host. Only text is supported. --text-file reads the contents as text, not as an attachment. Use --text-file - to read from stdin.',
       'For GitHub or Linear, use `gh` or `orca linear` directly.'
     ]
   },

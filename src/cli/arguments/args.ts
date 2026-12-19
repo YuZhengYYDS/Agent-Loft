@@ -268,6 +268,16 @@ export function validateCommandAndFlags(specs: CommandSpec[], parsed: ParsedArgs
       throw new RuntimeClientError('invalid_argument', `Flag --${flag} requires a value.`)
     }
     if (!isGlobalFlag && !spec.allowedFlags.includes(flag) && !(flag === 'page' && pageAllowed)) {
+      if (
+        matches(spec.path, ['bot', 'reply']) &&
+        ['file', 'note', 'react', 'choice', 'card-file', 'leave-thread'].includes(flag)
+      ) {
+        throw new RuntimeClientError(
+          'invalid_argument',
+          `--${flag} is unavailable. Telegram, Feishu / Lark and iMessage support only text replies here. Use --text or --text-file to send text.`,
+          unknownFlagData(flag, effectiveAllowedFlags(spec))
+        )
+      }
       throw new RuntimeClientError(
         'invalid_argument',
         `Unknown flag --${flag} for command: ${spec.path.join(' ')}`,
