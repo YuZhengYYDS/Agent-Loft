@@ -1,11 +1,8 @@
 // The host answers the Connectors fixtures share: a bot catalog, connector state and tool RPCs.
-import { withBotConnectorRuntime } from '@/lib/bot-connector-host-calls.test-fixture'
 import { subscribeThroughCall } from '@/component-fixtures/fixture-runtime-subscribe'
 import React from 'react'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import { publishBots } from '@/lib/bot-catalog-snapshot'
-import { refreshBotGitHub } from '@/lib/bot-github-state'
-import { refreshBotLinear } from '@/lib/bot-linear-state'
 import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
 import { resetComposioClientForTest } from './composio/composio-client'
 import { resetBotToolSignInsForTest } from './bot-tools-client'
@@ -400,11 +397,6 @@ export function stub(options: StubOptions): void {
       }
     }
   })
-  // The page stays warm between fixtures, so account-wide state is read again for each.
-  withBotConnectorRuntime(window.api)
-
-  void refreshBotLinear('local')
-  void refreshBotGitHub('local')
 }
 
 export async function clickWhenShown(match: (button: HTMLElement) => boolean): Promise<void> {

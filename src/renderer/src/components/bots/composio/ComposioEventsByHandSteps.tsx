@@ -5,9 +5,8 @@ import React from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { botTarget, type BotOnHost } from '@/lib/bot-hosts'
+import type { BotOnHost } from '@/lib/bot-hosts'
 import { COMPOSIO_PAGES } from '../../../../../shared/composio/composio-apps'
-import { WebhookCopyUrlButton } from '../webhooks/WebhookCopyUrlButton'
 import { openComposioPage } from './composio-client'
 
 export function ComposioEventsByHandStepsView({
@@ -74,8 +73,8 @@ export function ComposioEventsByHandStepsView({
 }
 
 export function ComposioEventsByHandSteps({
-  bot,
-  hookId,
+  bot: _bot,
+  hookId: _hookId,
   botName,
   triggerName,
   busy,
@@ -89,11 +88,16 @@ export function ComposioEventsByHandSteps({
   busy: boolean
   onDone: () => void
 }): React.JSX.Element {
+  const t = useTranslate()
   return (
     <ComposioEventsByHandStepsView
       botName={botName}
       triggerName={triggerName}
-      copyUrl={<WebhookCopyUrlButton target={botTarget(bot)} hookId={hookId} botName={botName} />}
+      copyUrl={
+        <Button type="button" variant="outline" size="xs" disabled>
+          {t('bots.webhooks.copyUrl', 'Copy URL')}
+        </Button>
+      }
       busy={busy}
       onDone={onDone}
     />

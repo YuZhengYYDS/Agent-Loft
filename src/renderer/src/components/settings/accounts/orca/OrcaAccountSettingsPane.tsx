@@ -15,8 +15,6 @@ import {
   getDesktopReportingOrgIds,
   getOrcaCloudTeamCapabilities
 } from '../../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
-import { LinkedAccountsSettings } from './LinkedAccountsSettings'
 import { OrcaConsoleRow } from './OrcaConsoleRow'
 import { appStoreActions } from '@/store/actions'
 
@@ -92,7 +90,8 @@ export function OrcaAccountHeader({
       <div className="min-w-0 grow basis-48 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium">
-            {name?.trim() || t('auto.components.settings.orcaAccount.account', 'Cloud account (disabled)')}
+            {name?.trim() ||
+              t('auto.components.settings.orcaAccount.account', 'Cloud account (disabled)')}
           </p>
           {connected ? (
             <Badge variant="outline" className="text-[11px] text-muted-foreground">
@@ -232,9 +231,6 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
           </div>
         )}
         {isOrcaCloudConsoleAvailable(authStatus) ? <OrcaConsoleRow /> : null}
-        {connected ? (
-          <LinkedAccountsSettings hostId={LOCAL_EXECUTION_HOST_ID} hostName={null} />
-        ) : null}
 
         <div className="@container/benefits space-y-4 border-t border-border/60 pt-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
@@ -254,7 +250,10 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
               <AccountBenefit
                 icon={Smartphone}
                 className="@min-[480px]/benefits:pl-6"
-                title={t('auto.components.settings.orcaAccount.relayTitle', 'Cloud relay (disabled)')}
+                title={t(
+                  'auto.components.settings.orcaAccount.relayTitle',
+                  'Cloud relay (disabled)'
+                )}
                 description={t(
                   'auto.components.settings.orcaAccount.relayDescription',
                   'Cloud relay is disabled in local Agent Loft.'

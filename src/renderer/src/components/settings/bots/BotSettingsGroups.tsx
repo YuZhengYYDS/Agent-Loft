@@ -13,7 +13,6 @@ import { useComposioEventsHolder } from '@/components/bots/composio/composio-key
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { GoogleAccountSettings } from '@/components/bots/google/GoogleAccountSettings'
 import { useGoogleHost } from '@/components/bots/google/google-connect-client'
-import { slackWorkspaces } from '@/components/bots/slack/SlackWorkspacesSettings'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { translate } from '@/i18n/i18n'
@@ -114,7 +113,7 @@ function connectorSummary(
         ? bots.some((bot) => bot.github)
         : id === 'google'
           ? googleConnected
-          : slackWorkspaces(bots).length > 0
+          : false
   if (connected) {
     return translate('settings.bots.slackConnected', 'Connected')
   }
@@ -123,7 +122,7 @@ function connectorSummary(
     github: translate('settings.bots.noGitHubBots', 'No bots on GitHub yet'),
     google: translate('settings.bots.googleNotConnected', 'Not connected yet')
   }
-  return empty[id] ?? translate('settings.bots.noSlackWorkspaces', 'No Slack workspaces yet')
+  return empty[id] ?? translate('settings.bots.googleNotConnected', 'Not connected yet')
 }
 
 /** Where people can reach one computer's bots, and why not when its server isn't signed in. */

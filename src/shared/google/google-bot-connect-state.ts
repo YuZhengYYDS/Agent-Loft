@@ -71,13 +71,13 @@ export function googleBotAsk(
     return from === 'offer' && !headless
       ? {
           kind: 'card',
-          message: `Google is already on for you. Your owner now sees Google's Connected card in this chat, where they can add another Google account. \`${hostCliCommand()} bot connectors\` shows each account and which is the default; pass --account to use another.`
+          message: `Google is already on for you. Your owner now sees Google's Connected card in this chat, where they can add another Google account. \`${hostCliCommand()} google status\` shows each account and which is the default; pass --account to use another.`
         }
       : {
           kind: 'on',
           message: headless
-            ? `Google is on for you and signed in; no card was shown. Your owner adds another Google account with \`${hostCliCommand()} google connect\` in a terminal on this server. \`${hostCliCommand()} bot connectors\` shows each account and which is the default.`
-            : `Google is on for you and signed in; no card was shown. \`${hostCliCommand()} bot connectors\` shows each service.`
+            ? `Google is on for you and signed in; no card was shown. Your owner adds another Google account with \`${hostCliCommand()} google connect\` in a terminal on this server. \`${hostCliCommand()} google status\` shows each account and which is the default.`
+            : `Google is on for you and signed in; no card was shown. \`${hostCliCommand()} google status\` shows each account and service.`
         }
   }
   if (headless) {

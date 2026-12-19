@@ -16,8 +16,6 @@ import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import { useBotShareReceiveRequest } from '@/components/bots/sharing/bot-share-receive-open'
 import { useHandToBotRequest } from '@/components/bots/hand-to-bot/hand-to-bot-open'
-import { SlackSetupMount } from '@/components/bots/slack/SlackSetupMount'
-import { DiscordSetupMount } from '@/components/bots/discord/DiscordSetupMount'
 import { TelegramSetupMount } from '@/components/bots/telegram/TelegramSetupMount'
 import { SharedBotPendingPage } from '@/components/bots/SharedBotPendingPage'
 import {
@@ -46,11 +44,6 @@ const BotTemplatesDialog = lazy(() => import('../components/bots/templates/BotTe
 const BotShareReceiveFlow = lazy(() =>
   import('../components/bots/sharing/BotShareReceiveFlow').then((module) => ({
     default: module.BotShareReceiveFlow
-  }))
-)
-const GitHubInstallMount = lazy(() =>
-  import('../components/bots/github/GitHubInstallMount').then((module) => ({
-    default: module.GitHubInstallMount
   }))
 )
 
@@ -288,12 +281,7 @@ export const BotDialogMounts = memo(function BotDialogMounts(): React.JSX.Elemen
       <BotShareReceiveMount />
       <BotTemplatesMount />
       <HandToBotMount />
-      <SlackSetupMount />
-      <DiscordSetupMount />
       <TelegramSetupMount />
-      <Suspense fallback={null}>
-        <GitHubInstallMount />
-      </Suspense>
     </>
   )
 })

@@ -5,7 +5,6 @@ import { Copy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { stampBotHost } from '@/lib/bot-catalog-snapshot'
-import { withBotConnectorRuntime } from '@/lib/bot-connector-host-calls.test-fixture'
 import { botPackageName } from '../../../../../shared/bots/bot-share-status'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { stubBots } from '../../../component-fixtures/fixture-bots'
@@ -149,7 +148,7 @@ function stub(bot: Bot = builder): void {
         : { ok: false, error: { code: 'runtime_error', message: method } }
     }
   })
-  withBotConnectorRuntime(window.api)
+  // No connector runtime fake needed for local-only connectors.
   Reflect.set(window.api, 'fs', {
     ...window.api.fs,
     readFile: async ({ filePath }: { filePath: string }) => ({

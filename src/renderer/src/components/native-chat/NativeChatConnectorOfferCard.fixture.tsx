@@ -1,5 +1,4 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { withBotConnectorRuntime } from '@/lib/bot-connector-host-calls.test-fixture'
 import { publishBots } from '@/lib/bot-catalog-snapshot'
 import type { Bot } from '../../../../shared/bot-types'
 import type { ConnectorOffer } from '../../../../shared/bots/bot-connector-offer'
@@ -44,7 +43,6 @@ function stubBots(bot: Bot = scout): void {
   for (const source of ['botGitHub', 'botLinear', 'botSlack']) {
     Reflect.set(window.api, source, { state: notAnswered, members: notAnswered })
   }
-  withBotConnectorRuntime(window.api)
 }
 
 function Offers({ sources }: { sources: ConnectorOffer['source'][] }): React.JSX.Element {
