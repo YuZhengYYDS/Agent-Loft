@@ -14,6 +14,7 @@ import {
   type UtilityWorkerHeapReport,
   type UtilityWorkerHostRequest
 } from './utility-worker-host-protocol'
+import { refuseStartFromReplacedBundle } from '../worker-threads/replaced-bundle-starts'
 
 /** One utility process a UtilityWorkerHost started, and the workers it holds. */
 export type Host = {
@@ -91,6 +92,7 @@ export function spawnUtilityWorkerHostProcess(
   serviceName: string,
   entryPath: string
 ): UtilityProcess {
+  refuseStartFromReplacedBundle('utility worker host')
   const desktopAotRuntime = resolveDesktopBunAotRuntimePath()
   if (desktopAotRuntime) {
     const env = { ...process.env, ...withInheritedWorkerCompileCacheEnv().env }

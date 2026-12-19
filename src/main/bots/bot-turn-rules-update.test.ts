@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
 import {
   BOT_HOST_IDENTITY_LINE,
@@ -5,7 +6,7 @@ import {
   botRulesKey,
   withBotRulesUpdate
 } from './bot-turn-rules-update'
-import { buildBotPreamble } from './bot-preamble'
+import { botRulesBlock, buildBotPreamble } from './bot-preamble'
 
 const RULES = { block: '## Tools\n\n- one\n\n## Rules\n\n- one', name: 'Scout' }
 
@@ -61,5 +62,37 @@ describe('bot rules update host identity', () => {
     expect(preamble.split('\n')[0]).toBe(
       'You are Scout, a bot that runs in Agent Loft. Your home is the current folder.'
     )
+  })
+})
+
+describe('bot rules update across builds', () => {
+  // The receipt a previous build stored, written out: scheme v2 over the text it sent, nothing else.
+  const previousBuildReceipt = (block: string, name: string) =>
+    createHash('sha256')
+      .update(
+        `v2\nYou are a bot that runs in Agent Loft. Any earlier mention of Orca means this app under its former name.\nYour name is ${name}. If SOUL.md names you differently, use ${name}.\n\n${block}`
+      )
+      .digest('hex')
+
+  it('sends nothing to a resumed chat after a rebuild that left the rules unchanged', () => {
+    const resumed = botLaunchedTurnRules({
+      block: botRulesBlock('claude'),
+      name: 'Scout',
+      delivered: false,
+      rebuilt: false,
+      recorded: previousBuildReceipt(botRulesBlock('claude'), 'Scout')
+    })
+    expect(withBotRulesUpdate(resumed, undefined, null, vi.fn())).toBeNull()
+  })
+
+  it('sends the block when its text changed', () => {
+    const resumed = botLaunchedTurnRules({
+      block: `${botRulesBlock('claude')}\n- a new rule`,
+      name: 'Scout',
+      delivered: false,
+      rebuilt: false,
+      recorded: previousBuildReceipt(botRulesBlock('claude'), 'Scout')
+    })
+    expect(withBotRulesUpdate(resumed, undefined, null, vi.fn())?.text).toContain('- a new rule')
   })
 })

@@ -1,4 +1,4 @@
-import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -91,4 +91,23 @@ it('does not report a bundle missing mid-install, since a restart could not rela
   rmSync(appState.appPath)
 
   expect(await isInstalledBundleReplaced()).toBe(false)
+})
+
+it('decides on content: not a touched bundle or the same build again, but another build in place', async () => {
+  const build = buildAsar({ 'package.json': '{"version":"1.4.255"}' })
+  const { dir, isInstalledBundleReplaced } = await launchFromBundle(build)
+
+  // A touch, a backup tool or a metadata indexer moves only the timestamps.
+  utimesSync(appState.appPath, new Date(2030, 0, 1), new Date(2030, 0, 1))
+  expect(await isInstalledBundleReplaced()).toBe(false)
+
+  // A reinstall of the same build: a new file, the same content.
+  const staged = join(dir, 'app.asar.new')
+  copyFileSync(appState.appPath, staged)
+  renameSync(staged, appState.appPath)
+  expect(await isInstalledBundleReplaced()).toBe(false)
+
+  // A different build written over it in place: its header lists other files.
+  writeFileSync(appState.appPath, buildAsar({ 'package.json': '{"version":"1.4.256"}', x: 'y' }))
+  expect(await isInstalledBundleReplaced()).toBe(true)
 })

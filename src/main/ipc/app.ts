@@ -11,7 +11,7 @@ import type { MarkdownDocument } from '../../shared/file-listing/file-document'
 import type { FloatingTerminalCwdRequest } from '../../shared/ui-chrome/ui-chrome-types'
 import {
   announceRuntimeRelaunch,
-  relaunchApp,
+  relaunchAppChecked,
   runBeforeRelaunchCleanup,
   scheduleAppRelaunchExit,
   setBeforeRelaunchHook
@@ -273,7 +273,7 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
 
   ipcMain.handle('app:relaunch', async () => {
     // Register first: a failure rejects the renderer before cleanup closes anything.
-    relaunchApp('renderer-request')
+    await relaunchAppChecked('renderer-request')
     // Delay teardown so the renderer can paint Restarting after cleanup.
     await runBeforeRelaunchCleanup(options.onBeforeRelaunch)
     await announceRuntimeRelaunch()
@@ -296,7 +296,7 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
     if (routeAppRestartRequest(event.sender) === 'handed-to-main-window') {
       return
     }
-    relaunchApp('admin-restart')
+    await relaunchAppChecked('admin-restart')
     await runBeforeRelaunchCleanup(options.onBeforeRelaunch)
     await announceRuntimeRelaunch()
     // Normal quit flushes daemon checkpoints and telemetry.
@@ -304,9 +304,9 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
   })
 
   ipcMain.handle('app:restartAsAdministrator', async () => {
-    const { prepareWindowsAdministratorRestart } =
+    const { prepareWindowsAdministratorRestart: prepare } =
       await import('../windows/windows-administrator-restart')
-    relaunchApp('windows-administrator', undefined, prepareWindowsAdministratorRestart())
+    await relaunchAppChecked('windows-administrator', undefined, prepare())
     await runBeforeRelaunchCleanup(options.onBeforeRelaunch)
     await announceRuntimeRelaunch()
     setTimeout(quitProcess, 150)

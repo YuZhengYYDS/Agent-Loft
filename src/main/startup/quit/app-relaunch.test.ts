@@ -1,19 +1,34 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { fixture } from '../../persistence/loading-store/profile-writing/profile-state-delayed-authority-fixture'
-import { relaunchApp, relaunchAppIfPossible, scheduleAppRelaunchExit } from './app-relaunch'
+import {
+  relaunchApp,
+  relaunchAppChecked,
+  relaunchAppIfPossible,
+  scheduleAppRelaunchExit
+} from './app-relaunch'
+import { recordLaunchBundleIdentity } from './installed-bundle-replacement'
+import { setInstalledBundleQuitOffer } from '../../worker-threads/replaced-bundle-starts'
 
-const { exit, relaunch, breadcrumb } = vi.hoisted(() => ({
+const { exit, relaunch, breadcrumb, bundle } = vi.hoisted(() => ({
   exit: vi.fn(),
   relaunch: vi.fn(),
-  breadcrumb: vi.fn()
+  breadcrumb: vi.fn(),
+  bundle: { path: '' }
 }))
 
 vi.mock('electron', () => ({
-  app: { relaunch, exit, commandLine: { hasSwitch: () => false } }
+  app: {
+    relaunch,
+    exit,
+    commandLine: { hasSwitch: () => false },
+    isPackaged: true,
+    getAppPath: () => bundle.path,
+    getVersion: () => '1.6.5'
+  }
 }))
 vi.mock('../../crash-reporting/breadcrumbs/durable-crash-breadcrumb', () => ({
   recordDurableCrashBreadcrumb: breadcrumb
@@ -142,5 +157,28 @@ it('does not replay a migration retry on an ordinary restart', () => {
     expect(relaunch).toHaveBeenCalledWith({ args: [] })
   } finally {
     process.argv = argv
+  }
+})
+
+// Last in this file: a replacement is final for the process, so it stays seen afterwards.
+it('relaunches nothing once the bundle was replaced, and offers to quit instead', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'orca-relaunch-bundle-'))
+  try {
+    bundle.path = join(folder, 'app')
+    writeFileSync(bundle.path, 'old build')
+    recordLaunchBundleIdentity()
+    const offer = vi.fn(async () => false)
+    setInstalledBundleQuitOffer(offer)
+    writeFileSync(join(folder, 'new'), 'new build!')
+    renameSync(join(folder, 'new'), bundle.path)
+
+    await expect(relaunchAppChecked('renderer-request')).rejects.toThrow(
+      'quit it and open it again'
+    )
+    expect(() => relaunchApp('gpu-fallback')).toThrow('quit it and open it again')
+    expect(relaunch).not.toHaveBeenCalled()
+    expect(offer).toHaveBeenCalledTimes(2)
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
   }
 })

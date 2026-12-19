@@ -9,6 +9,7 @@ import type {
   UtilityWorkerPortRequest,
   UtilityWorkerSpawn
 } from './utility-worker-host-protocol'
+import { noteWorkerFailure } from '../worker-threads/replaced-bundle-starts'
 
 /** Fallback when a dead host's port never reports close; each reply still draining restarts it. */
 const DRAIN_MS = 5_000
@@ -162,6 +163,9 @@ export class HostedWorker extends EventEmitter {
     }
     this.draining?.timer.refresh()
     // Dying unasked before loading: the host decides whether it could not load or ran out of memory.
+    if (event.type === 'error') {
+      noteWorkerFailure(event.error)
+    }
     if (!this.heard && !this.terminating && (event.type === 'error' || event.type === 'exit')) {
       this.supervisor.startFailed(event.type === 'error' ? restoreFailure(event.error) : undefined)
       return

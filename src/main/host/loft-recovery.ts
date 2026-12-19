@@ -1,4 +1,5 @@
 import type { App, BrowserWindow } from 'electron'
+import { startsFromReplacedBundleRefused } from '../worker-threads/replaced-bundle-starts'
 
 let temporary: string | undefined
 let pending: 'retry' | 'exit' | undefined
@@ -42,6 +43,11 @@ export function installRecoveryQuit(app: App, busy: () => boolean, quit: () => v
     delete process.env.ORCA_USER_DATA_PATH
     delete process.env.AGENT_LOFT_DEV_USER_DATA_PATH
     delete process.env.ORCA_DEV_USER_DATA_PATH
+    // A replaced bundle is opened anew by the person; this process never relaunches it.
+    if (startsFromReplacedBundleRefused()) {
+      console.warn('Agent Loft 已在磁盘上被替换，请手动重新打开后重试迁移。')
+      return
+    }
     try {
       const result: unknown = app.relaunch({ args: ['--retry-loft-credentials'] })
       if (result === false) {

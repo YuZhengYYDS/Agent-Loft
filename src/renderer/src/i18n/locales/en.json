@@ -34856,6 +34856,8 @@
     "detailWithVersions": "Version {{installedVersion}} is now installed, but this window is still running {{runningVersion}}. Until Agent Loft restarts, some panels and files may fail to open.",
     "detail": "The installed files no longer match the build this window is running. Until Agent Loft restarts, some panels and files may fail to open.",
     "restart": "Restart Agent Loft",
+    "quit": "Quit Agent Loft",
+    "reopen": "Quit Agent Loft and open it again. Agent Loft does not relaunch itself here, because macOS checks its permissions only when it is opened anew.",
     "later": "Later",
     "title": "Agent Loft was updated on disk",
     "message": "Agent Loft was updated on this computer while it was running."

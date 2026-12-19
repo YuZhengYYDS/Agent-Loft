@@ -30,6 +30,7 @@ import {
   type UtilityWorkerHostRequest,
   type UtilityWorkerSpawn
 } from './utility-worker-host-protocol'
+import { startsFromReplacedBundleRefused } from '../worker-threads/replaced-bundle-starts'
 
 /** A host that cannot start in time loses its workers to in-process threads. */
 const HOST_READY_TIMEOUT_MS = 4_000
@@ -81,7 +82,12 @@ export class UtilityWorkerHost {
 
   spawn(spawn: UtilityWorkerSpawn): HostedWorkerThread {
     this.crashLoop?.throwIfPaused()
-    if (this.neverHost.has(spawn.filename) || Date.now() < this.retryAt) {
+    // In-process, a replaced bundle's worker fails as a stand-in instead of loading in the host.
+    if (
+      startsFromReplacedBundleRefused() ||
+      this.neverHost.has(spawn.filename) ||
+      Date.now() < this.retryAt
+    ) {
       return this.spawnInProcess(spawn)
     }
     let host: Host

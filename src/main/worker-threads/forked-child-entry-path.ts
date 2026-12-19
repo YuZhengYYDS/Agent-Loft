@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { isBunCompiledExecutable } from '../../shared/runtime/bun-compiled-executable'
 import { resolveMainBundleDir } from './worker-thread-entry-path'
+import { refuseStartFromReplacedBundle } from './replaced-bundle-starts'
 
 /** Plain-Node entries import this module; the build guard rejects literal Electron requires. */
 export function resolveForkedChildEntryPath(
@@ -40,6 +41,7 @@ export function resolveForkedChildEntryPathWithoutApp(
 }
 
 export function getForkedChildEntryPath(entryFileName: string): string {
+  refuseStartFromReplacedBundle(entryFileName)
   if (hasAppEnvironment()) {
     const app = getAppEnvironment()
     return resolveForkedChildEntryPath(entryFileName, app.getAppPath(), app.isPackaged())

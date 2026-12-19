@@ -23,7 +23,7 @@ vi.mock('electron', () => ({
   }
 }))
 vi.mock('../startup/quit/app-relaunch', () => ({
-  relaunchApp: mocks.relaunchApp,
+  relaunchAppChecked: async (...args: unknown[]) => mocks.relaunchApp(...args),
   announceRuntimeRelaunch: mocks.announceRuntimeRelaunch,
   scheduleAppRelaunchExit: mocks.scheduleAppRelaunchExit,
   setBeforeRelaunchHook: () => {},

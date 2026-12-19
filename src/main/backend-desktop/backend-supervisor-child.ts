@@ -36,6 +36,7 @@ import {
 } from './backend-supervisor-state'
 import { startBunAotHelperHealthProbe } from '../runtime/bun-aot-runtime-health'
 import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-worktree-metadata'
+import { refuseStartFromReplacedBundle } from '../worker-threads/replaced-bundle-starts'
 
 export function spawnBackendChild(args: {
   role: BackendSupervisorRole
@@ -51,6 +52,7 @@ export function spawnBackendChild(args: {
   onReady: (child: UtilityProcess, incarnation: string) => void
   onExited: (child: UtilityProcess) => void
 }) {
+  refuseStartFromReplacedBundle(`${args.role} backend`)
   const msg = backendRoleMessages(args.role)
   const { port1, port2 } = new MessageChannelMain()
   const desktopAotRuntime = resolveDesktopBunAotRuntimePath()

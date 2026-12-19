@@ -39,7 +39,7 @@ import {
   showMessageBoxOnMainWindow
 } from './main-window/main-window-actions'
 import { readInstalledBundleChange } from './quit/installed-bundle-replacement'
-import { installedBundleRestart, isQuittingOrUpdating } from './quit/installed-bundle-restart'
+import { isQuittingOrUpdating } from './quit/installed-bundle-restart'
 import { createElectronRuntimeDesktopHostPorts } from '../host/electron-runtime-host-ports'
 import type { Store } from '../persistence/loading-store/store'
 import type { RuntimeDesktopWindowStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -245,9 +245,13 @@ function startInstalledBundleReplacedWatch(fallbackMs: number): void {
     return
   }
   runAfterFirstWindowShown(() => {
-    void import('./quit/installed-bundle-replaced-prompt')
-      .then(({ createInstalledBundleReplacedWatch }) => {
-        const watch = createInstalledBundleReplacedWatch({
+    void Promise.all([
+      import('./quit/installed-bundle-replaced-prompt'),
+      import('./quit/process-quit-request'),
+      import('../worker-threads/replaced-bundle-starts')
+    ])
+      .then(([prompt, { quitProcess }, starts]) => {
+        const watch = prompt.createInstalledBundleReplacedWatch({
           readChange: readInstalledBundleChange,
           isQuitting: isQuittingOrUpdating,
           showMessageBox: (options) => {
@@ -257,19 +261,17 @@ function startInstalledBundleReplacedWatch(fallbackMs: number): void {
             }
             return showMessageBoxOnMainWindow(options)
           },
-          restart: () => {
-            // Shares the renderer-exit relaunch guard so accepting during its quit cannot register twice.
-            void installedBundleRestart.requestRestart().catch((error: unknown) => {
-              console.warn('[app] Failed to restart for replaced bundle:', error)
-            })
-          },
+          quit: quitProcess,
           recordBreadcrumb: (change) =>
             recordDurableCrashBreadcrumb('installed_bundle_replaced', {
               runningVersion: change.runningVersion,
               installedVersion: change.installedVersion
             })
         })
+        starts.setInstalledBundleQuitOffer(watch.offerQuit)
         app.on('browser-window-focus', watch.onAppFocused)
+        starts.onBundleFileMissing(watch.checkNow)
+        setInterval(watch.onAppFocused, prompt.INSTALLED_BUNDLE_RECHECK_INTERVAL_MS).unref()
       })
       .catch((error: unknown) =>
         console.warn('[startup] Could not load installed bundle replaced watch:', error)

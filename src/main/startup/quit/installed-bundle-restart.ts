@@ -5,9 +5,9 @@ import {
 } from '../../updater/updater-service-slot'
 import { isSystemSessionEnding } from '../../crash-reporting/process-exits/expected-teardown-state'
 import { mainProcessState as state } from '../main-process-state'
-import { quitForRegisteredRelaunch, relaunchApp } from './app-relaunch'
 import { createInstalledBundleRestartGate } from './installed-bundle-restart-gate'
-import { isInstalledBundleReplaced } from './installed-bundle-replacement'
+import { checkInstalledBundleReplaced } from './installed-bundle-replacement'
+import { offerQuitForReplacedBundle } from '../../worker-threads/replaced-bundle-starts'
 
 export function isQuittingOrUpdating(): boolean {
   return (
@@ -19,11 +19,9 @@ export function isQuittingOrUpdating(): boolean {
 }
 
 export const installedBundleRestart = createInstalledBundleRestartGate({
-  isInstalledBundleReplaced: () => isInstalledBundleReplaced(),
+  isInstalledBundleReplaced: checkInstalledBundleReplaced,
   isQuitting: isQuittingOrUpdating,
-  registerRelaunch: () => relaunchApp('installed-bundle-replaced'),
-  // Late-bound so modules that only import the quit path do not read app-relaunch at load.
-  quitForRelaunch: () => quitForRegisteredRelaunch(),
+  offerQuit: offerQuitForReplacedBundle,
   recordRendererExitBreadcrumb: () =>
     recordDurableCrashBreadcrumb('renderer_gone_installed_bundle_replaced')
 })

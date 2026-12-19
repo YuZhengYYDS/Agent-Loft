@@ -1,15 +1,14 @@
 export type InstalledBundleRestartGateDeps = {
   isInstalledBundleReplaced: () => Promise<boolean>
   isQuitting: () => boolean
-  /** Registers the relaunch synchronously; throws when it could not be registered. */
-  registerRelaunch: () => void
-  quitForRelaunch: () => Promise<void>
+  /** The quit prompt; true when the person chose to quit. Never a relaunch: one by this process
+   *  keeps its old identity for macOS permission checks. */
+  offerQuit: () => Promise<boolean>
   recordRendererExitBreadcrumb: () => void
 }
 
 export type InstalledBundleRestartGate = {
   onRendererExit: () => Promise<void>
-  requestRestart: () => Promise<void>
   /** Releases the reload hold and wakes held-back renderer recovery. */
   onQuitAborted: () => void
   onReloadHoldReleased: (listener: () => void) => () => void
@@ -18,15 +17,13 @@ export type InstalledBundleRestartGate = {
 
 /**
  * A main renderer that dies after the bundle on disk was replaced cannot be reloaded: the new
- * renderer meets the old main process and dies or loads blank again. Only a restart recovers.
- * One gate per process, shared with the focus prompt, so a relaunch is registered at most once.
+ * renderer meets the old main process and dies or loads blank again. Only quitting and opening the
+ * app again recovers, so reloads wait while the quit prompt asks; Later hands recovery back.
  */
 export function createInstalledBundleRestartGate(
   deps: InstalledBundleRestartGateDeps
 ): InstalledBundleRestartGate {
   let checking = false
-  let relaunchRegistered = false
-  let quitting = false
   // Only a confirmed replacement holds back reloads; a slow or negative check must not strand the window.
   let reloadSuppressed = false
   const releaseListeners = new Set<() => void>()
@@ -41,57 +38,33 @@ export function createInstalledBundleRestartGate(
     }
   }
 
-  const requestRestart = async (): Promise<void> => {
-    if (quitting) {
-      return
-    }
-    quitting = true
-    if (!relaunchRegistered) {
-      try {
-        deps.registerRelaunch()
-      } catch (error) {
-        // Nothing registered and no quit started, so a later attempt may try again.
-        quitting = false
-        throw error
-      }
-      relaunchRegistered = true
-    }
-    // Stays latched until the quit is vetoed: cleanup can resolve long before the quit lands.
-    await deps.quitForRelaunch()
-  }
-
   return {
     onRendererExit: async () => {
-      // After a vetoed restart the registered relaunch waits for the user's own quit; do not force another.
-      if (checking || reloadSuppressed || relaunchRegistered || deps.isQuitting()) {
+      if (checking || reloadSuppressed || deps.isQuitting()) {
         return
       }
       checking = true
       try {
-        const replaced = await deps.isInstalledBundleReplaced()
-        // A focus-prompt restart may have registered, or been vetoed, while the stat ran.
-        if (!replaced || relaunchRegistered || quitting || deps.isQuitting()) {
+        if (!(await deps.isInstalledBundleReplaced()) || deps.isQuitting()) {
           return
         }
         reloadSuppressed = true
         deps.recordRendererExitBreadcrumb()
-        await requestRestart()
+        // Quit holds the reload until it lands or is vetoed (onQuitAborted).
+        if (!(await deps.offerQuit())) {
+          releaseReloadHold()
+        }
       } catch (error) {
-        // A restart that failed to start must hand recovery back to the reload path.
         releaseReloadHold()
         console.warn(
-          '[app] Failed to restart for replaced bundle after renderer exit:',
+          '[app] Could not offer to quit for a replaced bundle after renderer exit:',
           error instanceof Error ? error.name : typeof error
         )
       } finally {
         checking = false
       }
     },
-    requestRestart,
-    onQuitAborted: () => {
-      quitting = false
-      releaseReloadHold()
-    },
+    onQuitAborted: releaseReloadHold,
     onReloadHoldReleased: (listener) => {
       releaseListeners.add(listener)
       return () => releaseListeners.delete(listener)
