@@ -1,5 +1,6 @@
 // Compact a long idle chat before its prompt cache expires, as Claude Code does in a terminal:
-// one-hour caches only, from 200k tokens, at 90% of the cache's life.
+// one-hour caches only, from 200k tokens, at 90% of the cache's life. It never holds up a turn: input
+// that arrives while it runs interrupts it (see structured-agent-session-idle-compaction-yield).
 
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type { StructuredAgentSessionHost } from '../host/structured-agent-session-host'
@@ -12,6 +13,12 @@ import { randomUUID } from 'node:crypto'
 import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { createStructuredAgentSessionOperationId } from '../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { agentSessionAccountHomesEqual } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { structuredAgentSessionCommandTurn } from '../../../../shared/agent-session/view/structured-agent-session-command-turn-identity'
+import {
+  interruptStructuredSessionTurn,
+  structuredSessionSupportsTurnInterrupt
+} from '../operations/structured-agent-session-turn-interrupt'
+import { yieldIdleCompactionToInput } from './structured-agent-session-idle-compaction-yield'
 
 const ONE_HOUR_MS = 60 * 60_000
 // A timer that wakes late (after sleep) must still leave time to resume a stopped agent.
@@ -47,6 +54,13 @@ export function startStructuredAgentSessionIdleCompaction(
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   // Agents started only to compact: let go once that compaction has run.
   const releaseAfter = new Map<string, 'sent' | 'running'>()
+  // Idle compactions sent (their operation ids), and the watch that lets new input end one running.
+  const compacting = new Map<string, string>()
+  const yields = new Map<string, () => void>()
+  const stopYield = (sessionId: string) => {
+    yields.get(sessionId)?.()
+    yields.delete(sessionId)
+  }
   let disposed = false
   const enabled = () => !disposed && ctx().deps.idleCompaction?.enabled() === true
   const tooLate = (expiresAt: number) => ctx().now() > expiresAt - LATEST_START_BEFORE_EXPIRY_MS
@@ -114,12 +128,57 @@ export function startStructuredAgentSessionIdleCompaction(
     return !structuredAgentSessionChildHasOpenWork(work, await work.currentWork())
   }
 
+  const giveWay = (sessionId: string, operationId: string) => {
+    const turnId = structuredAgentSessionCommandTurn(operationId).turnId
+    yields.set(
+      sessionId,
+      yieldIdleCompactionToInput({
+        observe: (changed) =>
+          host.observeConversationPublications(sessionId, {
+            next: (publication) => {
+              if (publication.kind === 'commit') {
+                changed()
+              }
+            },
+            error: () => {}
+          }),
+        inputWaiting: async () => {
+          const { journal } = await ctx().conversation(sessionId)
+          const [pending, queued] = await Promise.all([
+            journal.reads.pendingSubmissions(),
+            journal.queuedMessages.list()
+          ])
+          return queued.length > 0 || pending.some((send) => send.clientMessageId !== operationId)
+        },
+        interrupt: async () => {
+          const { sessions, deps } = ctx()
+          if (!structuredSessionSupportsTurnInterrupt(deps.store, deps.adapter, sessionId)) {
+            return true
+          }
+          const outcome = await interruptStructuredSessionTurn({
+            sessions,
+            adapter: deps.adapter,
+            // The turn is named, so its current work is never read.
+            currentWork: async () => null,
+            sessionId,
+            turnId
+          })
+          return outcome.cancelled || outcome.refusal?.turnNotRunning !== true
+        },
+        warn: (message, error) => warn(message, sessionId, error)
+      })
+    )
+  }
+
   const compact = async (sessionId: string): Promise<void> => {
     const context = ctx()
+    const clientOperationId = createStructuredAgentSessionOperationId(randomUUID, context.now())
+    // Before sending: the compaction may start running before the send returns.
+    compacting.set(sessionId, clientOperationId)
     const result = await host.conversationCommand(IDLE_COMPACTION_CALLER, {
       envelope: {
         sessionId,
-        clientOperationId: createStructuredAgentSessionOperationId(randomUUID, context.now()),
+        clientOperationId,
         expectedRuntimeFence: structuredAgentSessionConversationFence(
           context.deps.store,
           sessionId
@@ -165,6 +224,8 @@ export function startStructuredAgentSessionIdleCompaction(
         await compact(sessionId)
       } catch (error) {
         releaseAfter.delete(sessionId)
+        compacting.delete(sessionId)
+        stopYield(sessionId)
         warn('idle compaction was not sent', sessionId, error)
       }
     }
@@ -181,6 +242,8 @@ export function startStructuredAgentSessionIdleCompaction(
       }
       const { sessionId, turnId, outcome, awaitingUser } = event.completion
       cancel(sessionId)
+      compacting.delete(sessionId)
+      stopYield(sessionId)
       if (outcome === 'success' && !awaitingUser) {
         arm(sessionId, turnId)
       }
@@ -188,6 +251,13 @@ export function startStructuredAgentSessionIdleCompaction(
     onObserved: (sessionId, running) => {
       if (running) {
         cancel(sessionId)
+      }
+      const operationId = compacting.get(sessionId)
+      if (operationId !== undefined && running && !yields.has(sessionId)) {
+        giveWay(sessionId, operationId)
+      } else if (!running && yields.has(sessionId)) {
+        compacting.delete(sessionId)
+        stopYield(sessionId)
       }
       const state = releaseAfter.get(sessionId)
       if (state === 'sent' && running) {
@@ -202,7 +272,11 @@ export function startStructuredAgentSessionIdleCompaction(
       }
     },
     // Idle stop closes chats too, so a close keeps the timer; there is nothing left to release.
-    onClosed: (sessionId) => releaseAfter.delete(sessionId)
+    onClosed: (sessionId) => {
+      releaseAfter.delete(sessionId)
+      compacting.delete(sessionId)
+      stopYield(sessionId)
+    }
   })
   return {
     dispose: () => {
@@ -211,6 +285,9 @@ export function startStructuredAgentSessionIdleCompaction(
       timers.forEach((timer) => clearTimeout(timer))
       timers.clear()
       releaseAfter.clear()
+      compacting.clear()
+      yields.forEach((release) => release())
+      yields.clear()
     }
   }
 }

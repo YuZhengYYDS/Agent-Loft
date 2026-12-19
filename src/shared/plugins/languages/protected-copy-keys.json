@@ -2029,6 +2029,8 @@
     "installedBundleReplaced.detailWithVersions",
     "installedBundleReplaced.later",
     "installedBundleReplaced.message",
+    "installedBundleReplaced.quit",
+    "installedBundleReplaced.reopen",
     "installedBundleReplaced.restart",
     "installedBundleReplaced.title",
     "jira.savedFilters.find",

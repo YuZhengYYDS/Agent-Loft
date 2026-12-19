@@ -33,3 +33,11 @@ export function nativeChatIdleStopMs(
   const minutes = nativeChatIdleStopMinutes(settings)
   return minutes === NATIVE_CHAT_IDLE_STOP_NEVER ? null : minutes * 60_000
 }
+
+/** Bot chats take mail at any hour and a stopped agent resumes slowly, so they keep it at least this long. */
+export const BOT_CHAT_IDLE_STOP_MINUTES = 120
+
+/** A bot chat's idle window: the chat setting, raised to BOT_CHAT_IDLE_STOP_MINUTES; Never stays never. */
+export function botChatIdleStopMs(chatIdleMs: number | null): number | null {
+  return chatIdleMs === null ? null : Math.max(chatIdleMs, BOT_CHAT_IDLE_STOP_MINUTES * 60_000)
+}

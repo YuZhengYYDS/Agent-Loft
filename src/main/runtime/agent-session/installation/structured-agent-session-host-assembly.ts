@@ -1,6 +1,7 @@
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
 import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-orca-note'
+import { isStructuredBotChat } from '../../../native-chat/agent-session-wire/termination/structured-agent-session-idle-sweep'
 import { subscribeTurnContextFeeds } from './structured-agent-session-turn-context-feeds'
 import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wire/options/at-rest-command-context'
 import { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
@@ -106,7 +107,14 @@ export async function installOnJournal(
     ...(deps.assertQueuedMessageAllowed
       ? { assertQueuedMessageAllowed: deps.assertQueuedMessageAllowed }
       : {}),
-    ...(deps.idleSweep ? { idleSweep: deps.idleSweep } : {}),
+    ...(deps.idleSweep
+      ? {
+          idleSweep: {
+            ...deps.idleSweep,
+            botChat: (sessionId) => isStructuredBotChat(store, deps.isBotHome, sessionId)
+          }
+        }
+      : {}),
     ...(deps.idleCompaction ? { idleCompaction: deps.idleCompaction } : {}),
     probeOwner: createStructuredAgentSessionOwnerProbe(deps.hostId),
     probeOwners: createStructuredAgentSessionOwnerProbes(deps.hostId),

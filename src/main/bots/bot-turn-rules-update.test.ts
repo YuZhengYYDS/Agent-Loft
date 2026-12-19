@@ -5,7 +5,7 @@ import {
   botRulesKey,
   withBotRulesUpdate
 } from './bot-turn-rules-update'
-import { buildBotPreamble } from './bot-preamble'
+import { botRulesBlock, buildBotPreamble } from './bot-preamble'
 
 const RULES = { block: '## Tools\n\n- one\n\n## Rules\n\n- one', name: 'Scout' }
 
@@ -61,5 +61,31 @@ describe('bot rules update host identity', () => {
     expect(preamble.split('\n')[0]).toBe(
       'You are Scout, a bot that runs in Agent Loft. Your home is the current folder.'
     )
+  })
+})
+
+describe('bot rules update across builds', () => {
+  // The key hashes the text alone, so a rebuild whose Tools and Rules did not change sends nothing.
+  it('sends nothing to a resumed chat after a rebuild that left the rules unchanged', () => {
+    const rules = { block: botRulesBlock('claude'), name: 'Scout' }
+    const resumed = botLaunchedTurnRules({
+      ...rules,
+      delivered: false,
+      rebuilt: false,
+      // What the chat's receipt holds from the build before.
+      recorded: botRulesKey({ block: botRulesBlock('claude'), name: 'Scout' })
+    })
+    expect(withBotRulesUpdate(resumed, undefined, null, vi.fn())).toBeNull()
+  })
+
+  it('sends the block when its text changed', () => {
+    const resumed = botLaunchedTurnRules({
+      block: `${botRulesBlock('claude')}\n- a new rule`,
+      name: 'Scout',
+      delivered: false,
+      rebuilt: false,
+      recorded: botRulesKey({ block: botRulesBlock('claude'), name: 'Scout' })
+    })
+    expect(withBotRulesUpdate(resumed, undefined, null, vi.fn())?.text).toContain('- a new rule')
   })
 })

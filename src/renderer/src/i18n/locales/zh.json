@@ -35336,6 +35336,8 @@
     "detailWithVersions": "当前已安装版本 {{installedVersion}}，但此窗口仍在运行 {{runningVersion}}。在重启 Agent Loft 之前，部分面板和文件可能无法打开。",
     "detail": "已安装的文件与此窗口正在运行的构建不再匹配。在重启 Agent Loft 之前，部分面板和文件可能无法打开。",
     "restart": "重启 Agent Loft",
+    "quit": "退出 Agent Loft",
+    "reopen": "请退出 Agent Loft 后重新打开。这里不会自动重启，因为 macOS 只在应用重新打开时检查它的权限。",
     "later": "稍后"
   },
   "sidebarPill": {

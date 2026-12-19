@@ -1,7 +1,10 @@
 // Derive owed work each tick, independent of viewers; retire quiet children and cached folds,
 // preserving durable conversations for the next send.
 
-import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../../../../shared/native-chat/settings/native-chat-idle-stop'
+import {
+  botChatIdleStopMs,
+  DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES
+} from '../../../../shared/native-chat/settings/native-chat-idle-stop'
 import { isQueuedAgentJournalSubmission } from '../../../../shared/agent-session/requests/agent-session-queued-submission'
 import type { StructuredAgentSessionHostSession } from '../host/structured-agent-session-host-types'
 import type { AgentSessionIdleConfirmation } from '../providers/structured-agent-session-adapter'
@@ -10,6 +13,7 @@ import type { StructuredAgentSessionCurrentWorkHost } from '../observations/stru
 import { readHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
 import type { JournalWorkAnswer } from '../../agent-session-journal/journal-work-read'
 import { unchangedStructuredAgentSessionChild } from './structured-agent-session-unchanged-child'
+import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
 
 type RunningChild = NonNullable<StructuredAgentSessionHostSession['child']>
 
@@ -47,11 +51,19 @@ export type StructuredAgentSessionIdleSweepDeps = {
   intervalMs?: number
   /** Read every tick so a settings change applies without a restart; null never stops a chat. */
   idleMs?: () => number | null
+  /** A bot's chat, whose agent stays up for at least `botChatIdleStopMs`. */
+  botChat?: (sessionId: string) => boolean
   /** A client is subscribed to the chat; an early release leaves it to the window. */
   viewed?: (sessionId: string) => boolean
   /** Optional periodic hook piggybacked on the sweep tick (e.g. daily quiet bot-chat close). */
   onTick?: (now: number) => Promise<void> | void
 }
+
+/** What a host sets of the sweep: its timing, windows and hook. */
+export type StructuredAgentSessionIdleSweepPolicy = Pick<
+  StructuredAgentSessionIdleSweepDeps,
+  'intervalMs' | 'idleMs' | 'botChat' | 'onTick'
+>
 
 export type StructuredAgentSessionChildWorkReads = {
   /** Ended-generation turns/prompts cannot retain children; null means no held conversation. */
@@ -77,6 +89,19 @@ export function structuredAgentSessionChildHasOpenWork(
     reads.providerHoldsDispatch() ||
     work?.actionablePrompt === true
   )
+}
+
+/** A group room seat, or a chat in a bot's home. */
+export function isStructuredBotChat(
+  store: { getRecord: (sessionId: string) => { location: { workspaceId: string } } | null },
+  isBotHome: ((workspaceId: string) => boolean) | undefined,
+  sessionId: string
+): boolean {
+  if (isBotGroupMemberSession(sessionId)) {
+    return true
+  }
+  const workspaceId = store.getRecord(sessionId)?.location.workspaceId
+  return workspaceId !== undefined && isBotHome?.(workspaceId) === true
 }
 
 export class StructuredAgentSessionIdleSweep {
@@ -110,12 +135,13 @@ export class StructuredAgentSessionIdleSweep {
       const agentIdleMs = this.idleWindow()
       await Promise.allSettled(
         [...this.deps.sessions.keys()].map((sessionId) =>
-          this.sweepSession(sessionId, agentIdleMs).catch((error: unknown) =>
-            this.deps.logger.warn('an idle sweep step failed', {
-              scope: 'idle-sweep',
-              sessionId,
-              error
-            })
+          this.sweepSession(sessionId, this.sessionWindow(sessionId, agentIdleMs)).catch(
+            (error: unknown) =>
+              this.deps.logger.warn('an idle sweep step failed', {
+                scope: 'idle-sweep',
+                sessionId,
+                error
+              })
           )
         )
       )
@@ -145,6 +171,10 @@ export class StructuredAgentSessionIdleSweep {
 
   private idleWindow(): number | null {
     return this.deps.idleMs ? this.deps.idleMs() : STRUCTURED_AGENT_SESSION_IDLE_MS
+  }
+
+  private sessionWindow(sessionId: string, chatIdleMs: number | null): number | null {
+    return this.deps.botChat?.(sessionId) ? botChatIdleStopMs(chatIdleMs) : chatIdleMs
   }
 
   private releaseWindow(sessionId: string): 0 | null {
@@ -179,7 +209,7 @@ export class StructuredAgentSessionIdleSweep {
         // The answer can take seconds; a window changed meanwhile (to Never, say) still applies.
         await this.tickUnderSerialize(
           sessionId,
-          release ? release() : this.idleWindow(),
+          release ? release() : this.sessionWindow(sessionId, this.idleWindow()),
           unconfirmed,
           !!release,
           onlyAccountKey
