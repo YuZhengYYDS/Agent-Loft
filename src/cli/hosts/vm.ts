@@ -1,4 +1,5 @@
-import { projectFiles, selectedPathSync } from '../../shared/project-file-paths'
+import { join } from 'node:path'
+import { projectFile } from '../../shared/project-file-paths'
 import { existsSync, readFileSync } from 'node:fs'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -45,7 +46,7 @@ export const VM_HANDLERS: Record<string, CommandHandler> = {
 }
 
 function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
-  const yamlPath = selectedPathSync(repoPath, projectFiles)
+  const yamlPath = join(repoPath, projectFile)
   if (!existsSync(yamlPath)) {
     return {
       recipeId,
@@ -66,7 +67,9 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
   const parseCheck: EphemeralVmRecipeDoctorCheck = {
     id: 'orca_yaml.parse',
     status: hooks ? 'pass' : 'fail',
-    message: hooks ? 'agent-loft.yaml parsed successfully.' : 'agent-loft.yaml has no supported Agent Loft config.',
+    message: hooks
+      ? 'agent-loft.yaml parsed successfully.'
+      : 'agent-loft.yaml has no supported Agent Loft config.',
     ...(hooks ? {} : { remediation: 'Add an environmentRecipes entry to agent-loft.yaml.' })
   }
   const result = doctorEphemeralVmRecipe({
@@ -257,7 +260,7 @@ function buildProvisionFailureRemediation(stderr: string, stdout: string): strin
 }
 
 function loadRecipe(repoPath: string, recipeId: string): OrcaVmRecipe | null {
-  const hooks = parseOrcaYaml(readTextFile(selectedPathSync(repoPath, projectFiles)))
+  const hooks = parseOrcaYaml(readTextFile(join(repoPath, projectFile)))
   return hooks?.environmentRecipes?.find((entry) => entry.id === recipeId) ?? null
 }
 

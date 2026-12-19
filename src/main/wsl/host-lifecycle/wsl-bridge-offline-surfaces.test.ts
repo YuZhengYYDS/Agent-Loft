@@ -125,8 +125,8 @@ describe('the offline bridge around its chokepoint', () => {
     expect(touched).not.toHaveBeenCalled()
   })
 
-  it("skips a workspace's archive hook: no orca.yaml read over 9P, no script in the distro", async () => {
-    // A Settings archive script needs no orca.yaml read, so only the offline skip stops it.
+  it("skips a workspace's archive hook: no agent-loft.yaml read over 9P, no script in the distro", async () => {
+    // A Settings archive script needs no agent-loft.yaml read, so only the offline skip stops it.
     const hookSettings = { mode: 'auto' as const, scripts: { setup: '', archive: 'make clean' } }
     const result = await gateFolderWorkspaceRemovalOnArchiveHook({
       repo: { ...repo, hookSettings },

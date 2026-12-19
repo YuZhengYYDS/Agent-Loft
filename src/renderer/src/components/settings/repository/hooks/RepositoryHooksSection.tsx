@@ -52,7 +52,6 @@ type RepositoryHooksSectionProps = {
   setupExample?: string
   yamlHooks: OrcaHooks | null
   hasHooksFile: boolean
-  legacyHooksFile?: boolean
   hooksInspectionReady: boolean
   mayNeedUpdate: boolean
   copiedTemplate: boolean
@@ -69,7 +68,6 @@ export function RepositoryHooksSection({
   yamlPresentation,
   yamlHooks,
   hasHooksFile,
-  legacyHooksFile = false,
   hooksInspectionReady,
   mayNeedUpdate,
   copiedTemplate,
@@ -159,14 +157,6 @@ export function RepositoryHooksSection({
                 )
         }
       >
-        {legacyHooksFile ? (
-          <p className="py-2 text-xs text-muted-foreground">
-            {t(
-              'components.settings.RepositoryHooksSection.legacyOrcaYamlNotice',
-              'This repository still uses orca.yaml. Agent Loft reads it only while agent-loft.yaml is missing; a future version will stop. Rename it to agent-loft.yaml (git mv orca.yaml agent-loft.yaml).'
-            )}
-          </p>
-        ) : null}
         {showOrcaYamlApproval ? (
           <OrcaYamlApprovalRow
             repoId={repo.id}

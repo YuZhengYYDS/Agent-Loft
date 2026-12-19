@@ -1,4 +1,5 @@
-import { projectFiles, selectedPath, selectedPathSync } from '../../shared/project-file-paths'
+import { join } from 'node:path'
+import { projectFile } from '../../shared/project-file-paths'
 import { readFileSync, existsSync } from 'node:fs'
 import { windowsComSpec } from '@orca/process-host/windows-system-binary'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
@@ -62,11 +63,11 @@ async function getHookShell(): Promise<string> {
 
 // A UNC drive-mount repo's file opens only through its drive path.
 export function orcaYamlPath(repoPath: string): string {
-  return selectedPathSync(windowsFsPath(repoPath), projectFiles)
+  return join(windowsFsPath(repoPath), projectFile)
 }
 
-export function orcaYamlPathAsync(repoPath: string): Promise<string> {
-  return selectedPath(windowsFsPath(repoPath), projectFiles)
+export async function orcaYamlPathAsync(repoPath: string): Promise<string> {
+  return orcaYamlPath(repoPath)
 }
 
 export function loadHooks(repoPath: string): OrcaHooks | null {

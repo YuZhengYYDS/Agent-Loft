@@ -3,10 +3,10 @@ import { lstatSync } from 'node:fs'
 import { lstat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-// legacy-read: data written by Agent Loft <=1.6.5 (repositories' orca.yaml, installed plugins' orca-plugin.json).
-export const projectFiles = ['agent-loft.yaml', 'orca.yaml'] as const
+export const projectFile = 'agent-loft.yaml'
+// legacy-read: data written by Agent Loft <=1.6.5 (installed plugins' orca-plugin.json).
 export const manifestFiles = ['agent-loft-plugin.json', 'orca-plugin.json'] as const
-type Names = typeof projectFiles | typeof manifestFiles
+type Names = typeof manifestFiles
 const warned = new Set<string>()
 
 export function preferredName(
