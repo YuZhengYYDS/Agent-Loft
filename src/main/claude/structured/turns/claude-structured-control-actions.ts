@@ -55,6 +55,10 @@ export async function interruptClaudeTurnOnly(
     return { cancelled: false, refusal: { turnNotRunning: true } }
   }
   const boundedTimeoutMs = Math.min(timeoutMs ?? CLAUDE_STOP_GRACE_MS, CLAUDE_STOP_GRACE_MS)
+  // A stopped command (compaction) without a boundary ends cancelled, never as a failed turn.
+  if (session.translator?.commandTurnId === request.turnId) {
+    session.translator.commandInterruptRequested(request.turnId)
+  }
   try {
     await interruptMarkingOpenCards(session, () =>
       session.connection.interrupt({ timeoutMs: boundedTimeoutMs })

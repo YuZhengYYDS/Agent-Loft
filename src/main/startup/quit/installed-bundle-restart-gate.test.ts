@@ -1,26 +1,14 @@
 import { expect, it } from 'vitest'
 import { createInstalledBundleRestartGate } from './installed-bundle-restart-gate'
 
-function setup({
-  replaced = true,
-  quitting = () => false,
-  registerRelaunch = () => undefined
-}: {
-  replaced?: boolean | Promise<boolean>
-  quitting?: () => boolean
-  registerRelaunch?: () => void
-} = {}) {
-  const counts = { relaunches: 0, quits: 0, resumes: 0 }
+function setup({ replaced = true, quit = true }: { replaced?: boolean; quit?: boolean } = {}) {
+  const counts = { offers: 0, resumes: 0 }
   const gate = createInstalledBundleRestartGate({
     isInstalledBundleReplaced: () => Promise.resolve(replaced),
-    isQuitting: quitting,
-    registerRelaunch: () => {
-      registerRelaunch()
-      counts.relaunches += 1
-    },
-    quitForRelaunch: () => {
-      counts.quits += 1
-      return Promise.resolve()
+    isQuitting: () => false,
+    offerQuit: () => {
+      counts.offers += 1
+      return Promise.resolve(quit)
     },
     recordRendererExitBreadcrumb: () => undefined
   })
@@ -30,69 +18,25 @@ function setup({
   return { gate, counts }
 }
 
-it('restarts once on a replaced bundle and holds back reloads until the quit is vetoed', async () => {
+it('offers to quit, never to relaunch, and holds reloads until the quit lands or is vetoed', async () => {
   const { gate, counts } = setup()
   await Promise.all([gate.onRendererExit(), gate.onRendererExit()])
-  // A prompt accepted while that quit is still landing must not quit or register again.
-  await gate.requestRestart()
-  expect(counts).toEqual({ relaunches: 1, quits: 1, resumes: 0 })
+  expect(counts).toEqual({ offers: 1, resumes: 0 })
   expect(gate.isReloadSuppressed()).toBe(true)
 
   gate.onQuitAborted()
   expect(gate.isReloadSuppressed()).toBe(false)
   expect(counts.resumes).toBe(1)
-  // The registered relaunch waits for the user's own quit; later deaths go back to reload recovery.
-  await gate.onRendererExit()
-  expect(gate.isReloadSuppressed()).toBe(false)
-  // Accepting the prompt quits again without registering a second relaunch.
-  await gate.requestRestart()
-  expect(counts).toEqual({ relaunches: 1, quits: 2, resumes: 1 })
-  gate.onQuitAborted()
-  expect(counts.resumes).toBe(1)
 })
 
-it('does not restart from a stat that resolves after a prompt restart was vetoed', async () => {
-  let resolveStat: (replaced: boolean) => void = () => undefined
-  const { gate, counts } = setup({
-    replaced: new Promise<boolean>((resolve) => {
-      resolveStat = resolve
-    })
-  })
-  const exit = gate.onRendererExit()
-  await gate.requestRestart()
-  gate.onQuitAborted()
-  resolveStat(true)
-  await exit
-  expect(counts).toEqual({ relaunches: 1, quits: 1, resumes: 0 })
-  expect(gate.isReloadSuppressed()).toBe(false)
-})
+it('hands recovery back on Later, and leaves an unchanged bundle to reload recovery', async () => {
+  const later = setup({ quit: false })
+  await later.gate.onRendererExit()
+  expect(later.counts).toEqual({ offers: 1, resumes: 1 })
+  expect(later.gate.isReloadSuppressed()).toBe(false)
 
-it('leaves reload recovery in charge when unchanged, quitting meanwhile, or the relaunch fails', async () => {
   const unchanged = setup({ replaced: false })
   await unchanged.gate.onRendererExit()
-  expect(unchanged.counts).toEqual({ relaunches: 0, quits: 0, resumes: 0 })
-
-  let quitting = false
-  const quitDuringCheck = setup({
-    quitting: () => {
-      const value = quitting
-      quitting = true
-      return value
-    }
-  })
-  await quitDuringCheck.gate.onRendererExit()
-  expect(quitDuringCheck.counts).toEqual({ relaunches: 0, quits: 0, resumes: 0 })
-  expect(quitDuringCheck.gate.isReloadSuppressed()).toBe(false)
-
-  const failing = setup({
-    registerRelaunch: () => {
-      throw new Error('relaunch not registered')
-    }
-  })
-  await failing.gate.onRendererExit()
-  expect(failing.counts).toEqual({ relaunches: 0, quits: 0, resumes: 1 })
-  expect(failing.gate.isReloadSuppressed()).toBe(false)
-  // Nothing was registered, so a later death may try again.
-  await failing.gate.onRendererExit()
-  expect(failing.gate.isReloadSuppressed()).toBe(false)
+  expect(unchanged.counts).toEqual({ offers: 0, resumes: 0 })
+  expect(unchanged.gate.isReloadSuppressed()).toBe(false)
 })

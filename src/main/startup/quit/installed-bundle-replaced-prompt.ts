@@ -8,8 +8,6 @@ export type InstalledBundleReplacedPromptDeps = {
   showMessageBox: (options: MessageBoxOptions) => Promise<MessageBoxReturnValue>
   /** A normal quit; the person opens the app again, since macOS rechecks permissions only then. */
   quit: () => void
-  /** Runs once, before the prompt, when the replacement is first seen. */
-  onReplaced?: () => void
   recordBreadcrumb: (change: InstalledBundleChange) => void
   now?: () => number
 }
@@ -24,49 +22,74 @@ export const INSTALLED_BUNDLE_RECHECK_INTERVAL_MS = 5 * 60_000
  * fails to load once the archive underneath it has been replaced (#13171).
  */
 export function createInstalledBundleReplacedWatch(deps: InstalledBundleReplacedPromptDeps): {
-  /** Focus, a timer tick or a worker that failed to load: stat again unless it was just done. */
+  /** Focus or a timer tick: stat again unless it was just done. */
   onAppFocused: () => void
+  /** A worker failed to load a file: check now, whatever the last check was. */
+  checkNow: () => void
+  /** The quit prompt, also for relaunch requests; true when the person chose to quit. */
+  offerQuit: () => Promise<boolean>
 } {
   const now = deps.now ?? Date.now
   let lastCheckedAt = Number.NEGATIVE_INFINITY
-  let prompted = false
+  let seen = false
   let checking = false
+  let again = false
+  let showing: Promise<boolean> | null = null
+  const offerQuit = (): Promise<boolean> =>
+    (showing ??= presentInstalledBundleReplacedPrompt(deps).finally(() => {
+      showing = null
+    }))
   const check = async (): Promise<void> => {
     const change = await deps.readChange()
-    if (!change.changed || prompted || deps.isQuitting()) {
+    if (!change.changed || seen || deps.isQuitting()) {
       return
     }
-    // Later is final for this run; the lazy-chunk path still relaunches if a load fails.
-    prompted = true
-    deps.onReplaced?.()
+    // Later is final for the focus prompt; a relaunch request offers it again.
+    seen = true
     deps.recordBreadcrumb(change)
-    await presentInstalledBundleReplacedPrompt(change, deps)
+    await offerQuit()
+  }
+  const run = (): void => {
+    if (checking) {
+      again = true
+      return
+    }
+    lastCheckedAt = now()
+    checking = true
+    void check()
+      .catch(() => undefined)
+      .finally(() => {
+        checking = false
+        if (again) {
+          again = false
+          if (!seen) {
+            run()
+          }
+        }
+      })
   }
   return {
     onAppFocused: () => {
-      if (
-        prompted ||
-        checking ||
-        deps.isQuitting() ||
-        now() - lastCheckedAt < RECHECK_MIN_INTERVAL_MS
-      ) {
-        return
+      if (!seen && !deps.isQuitting() && now() - lastCheckedAt >= RECHECK_MIN_INTERVAL_MS) {
+        run()
       }
-      lastCheckedAt = now()
-      checking = true
-      void check()
-        .catch(() => undefined)
-        .finally(() => {
-          checking = false
-        })
-    }
+    },
+    checkNow: () => {
+      if (!seen && !deps.isQuitting()) {
+        run()
+      }
+    },
+    offerQuit
   }
 }
 
 async function presentInstalledBundleReplacedPrompt(
-  change: InstalledBundleChange,
-  deps: Pick<InstalledBundleReplacedPromptDeps, 'isQuitting' | 'showMessageBox' | 'quit'>
-): Promise<void> {
+  deps: Pick<
+    InstalledBundleReplacedPromptDeps,
+    'readChange' | 'isQuitting' | 'showMessageBox' | 'quit'
+  >
+): Promise<boolean> {
+  const change = await deps.readChange()
   const detail = change.installedVersion
     ? translateMain(
         'installedBundleReplaced.detailWithVersions',
@@ -96,7 +119,11 @@ async function presentInstalledBundleReplacedPrompt(
     ),
     detail: `${detail}\n\n${reopen}`
   })
-  if (response === 0 && !deps.isQuitting()) {
+  if (response !== 0) {
+    return false
+  }
+  if (!deps.isQuitting()) {
     deps.quit()
   }
+  return true
 }

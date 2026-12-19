@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
 import {
   BOT_HOST_IDENTITY_LINE,
@@ -65,15 +66,21 @@ describe('bot rules update host identity', () => {
 })
 
 describe('bot rules update across builds', () => {
-  // The key hashes the text alone, so a rebuild whose Tools and Rules did not change sends nothing.
+  // The receipt a previous build stored, written out: scheme v2 over the text it sent, nothing else.
+  const previousBuildReceipt = (block: string, name: string) =>
+    createHash('sha256')
+      .update(
+        `v2\nYou are a bot that runs in Agent Loft. Any earlier mention of Orca means this app under its former name.\nYour name is ${name}. If SOUL.md names you differently, use ${name}.\n\n${block}`
+      )
+      .digest('hex')
+
   it('sends nothing to a resumed chat after a rebuild that left the rules unchanged', () => {
-    const rules = { block: botRulesBlock('claude'), name: 'Scout' }
     const resumed = botLaunchedTurnRules({
-      ...rules,
+      block: botRulesBlock('claude'),
+      name: 'Scout',
       delivered: false,
       rebuilt: false,
-      // What the chat's receipt holds from the build before.
-      recorded: botRulesKey({ block: botRulesBlock('claude'), name: 'Scout' })
+      recorded: previousBuildReceipt(botRulesBlock('claude'), 'Scout')
     })
     expect(withBotRulesUpdate(resumed, undefined, null, vi.fn())).toBeNull()
   })
@@ -84,7 +91,7 @@ describe('bot rules update across builds', () => {
       name: 'Scout',
       delivered: false,
       rebuilt: false,
-      recorded: botRulesKey({ block: botRulesBlock('claude'), name: 'Scout' })
+      recorded: previousBuildReceipt(botRulesBlock('claude'), 'Scout')
     })
     expect(withBotRulesUpdate(resumed, undefined, null, vi.fn())?.text).toContain('- a new rule')
   })

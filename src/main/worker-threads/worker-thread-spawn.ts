@@ -6,6 +6,12 @@ import {
 } from '../../shared/runtime/bun-compiled-executable'
 import { ensureWorkerSendLedger, releaseWorkerSendLedgerSlot } from './worker-send-ledger'
 import type { WorkerThreadRole } from './worker-thread-roles'
+import {
+  BUNDLE_REPLACED_CODE,
+  bundleReplacedError,
+  noteWorkerFailure,
+  startsFromReplacedBundleRefused
+} from './replaced-bundle-starts'
 
 /** V8's default CodeRange (512 MB on x64) costs every worker ~600 MB of address space, so a few
  * workers exhaust a `ulimit -v` host (#37538). Worker JIT code stays far below this. */
@@ -58,36 +64,14 @@ export type WorkerThreadObserver = {
 }
 
 let observer: WorkerThreadObserver | undefined
-let moduleMissing: (() => void) | undefined
-/** Set once the installed bundle was replaced under this process. */
-let bundleReplaced = false
-
-/** Error code of the stand-in worker that replaces a worker the replaced bundle would load. */
-export const WORKER_BUNDLE_REPLACED_CODE = 'AGENT_LOFT_BUNDLE_REPLACED'
-const MISSING_MODULE_CODES: ReadonlySet<unknown> = new Set([
-  'MODULE_NOT_FOUND',
-  'ERR_MODULE_NOT_FOUND',
-  'ENOENT'
-])
-const REPLACED_BUNDLE_WORKER = `const error = new Error('Agent Loft was replaced on disk while it ran; quit it and open it again.')
-error.code = '${WORKER_BUNDLE_REPLACED_CODE}'
-throw error`
+// Fails through the owner's usual worker-error path, without reading the replaced build's files.
+const REPLACED_BUNDLE_WORKER = `throw Object.assign(new Error(${JSON.stringify(bundleReplacedError('worker').message)}), { code: '${BUNDLE_REPLACED_CODE}' })`
 /** Thread id per spawned worker; owners may strip every listener (removeAllListeners). */
 const spawned = new Map<Worker, number>()
 
 /** Main-process diagnostics watch every worker without this module importing them. */
 export function observeWorkerThreads(next: WorkerThreadObserver): void {
   observer = next
-}
-
-/** A worker failed to load a module, as one does when the bundle under it was replaced. */
-export function onWorkerThreadModuleMissing(listener: () => void): void {
-  moduleMissing = listener
-}
-
-/** Worker files now come from another build, which can't talk to this process: load none of them. */
-export function refuseWorkerThreadsFromReplacedBundle(): void {
-  bundleReplaced = true
 }
 
 /** Node sets threadId to -1 once the thread is gone, whatever listeners remain. */
@@ -118,8 +102,8 @@ export function spawnWorkerThread(
     isBunCompiledExecutable()
       ? join(dirname(process.execPath), basename(filename))
       : filename
-  // Fails through the owner's usual worker-error path, without reading the other build's files.
-  const replaced = bundleReplaced && !options.eval
+  // Inline sources (node: built-ins only) still run; a file from the replaced build never loads.
+  const replaced = startsFromReplacedBundleRefused() && !options.eval
   const worker = new Worker(replaced ? REPLACED_BUNDLE_WORKER : resolvedFilename, {
     ...options,
     ...(replaced ? { eval: true } : {}),
@@ -138,13 +122,8 @@ export function spawnWorkerThread(
   }
   // After the observer's listeners, so a failure report still reads this worker's ledger entry.
   worker.once('exit', releaseExitedWorkers)
-  const missing = moduleMissing
-  if (missing && !replaced) {
-    worker.on('error', (error: Error & { code?: unknown }) => {
-      if (MISSING_MODULE_CODES.has(error?.code)) {
-        missing()
-      }
-    })
+  if (!replaced) {
+    worker.on('error', noteWorkerFailure)
   }
   return worker
 }

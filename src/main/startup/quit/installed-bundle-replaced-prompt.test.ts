@@ -11,7 +11,6 @@ it('prompts once when the bundle on disk changed and quits, without relaunching,
     Promise.resolve({ response: 0, checkboxChecked: false })
   )
   const quit = vi.fn()
-  const onReplaced = vi.fn()
   const recordBreadcrumb = vi.fn()
   const watch = createInstalledBundleReplacedWatch({
     readChange: () =>
@@ -19,7 +18,6 @@ it('prompts once when the bundle on disk changed and quits, without relaunching,
     isQuitting: () => false,
     showMessageBox,
     quit,
-    onReplaced,
     recordBreadcrumb,
     now: () => 0
   })
@@ -28,7 +26,6 @@ it('prompts once when the bundle on disk changed and quits, without relaunching,
   watch.onAppFocused()
   await vi.waitFor(() => expect(quit).toHaveBeenCalledTimes(1))
 
-  expect(onReplaced).toHaveBeenCalledTimes(1)
   expect(showMessageBox).toHaveBeenCalledTimes(1)
   expect(showMessageBox.mock.calls[0]?.[0].buttons).toEqual(['Quit Agent Loft', 'Later'])
   expect(showMessageBox.mock.calls[0]?.[0].detail).toMatch(/open it again/)
@@ -69,4 +66,29 @@ it('treats Later as final for the run and skips checks while quitting', async ()
   watch.onAppFocused()
   await Promise.resolve()
   expect(showMessageBox).toHaveBeenCalledTimes(1)
+})
+
+it('checks at once when a worker failed to load, even right after a focus check', async () => {
+  let changed = false
+  const readChange = vi.fn(() =>
+    Promise.resolve({ changed, runningVersion: '1.4.255', installedVersion: null })
+  )
+  const showMessageBox = vi.fn((_options: MessageBoxOptions) =>
+    Promise.resolve({ response: 1, checkboxChecked: false })
+  )
+  const watch = createInstalledBundleReplacedWatch({
+    readChange,
+    isQuitting: () => false,
+    showMessageBox,
+    quit: () => undefined,
+    recordBreadcrumb: () => undefined,
+    now: () => 0
+  })
+  watch.onAppFocused()
+  await vi.waitFor(() => expect(readChange).toHaveBeenCalledTimes(1))
+
+  // Replaced a moment later: the focus throttle would drop this signal.
+  changed = true
+  watch.checkNow()
+  await vi.waitFor(() => expect(showMessageBox).toHaveBeenCalledTimes(1))
 })

@@ -38,7 +38,7 @@ import {
   showMainWindowFromTray,
   showMessageBoxOnMainWindow
 } from './main-window/main-window-actions'
-import { readInstalledBundleChange } from './quit/installed-bundle-replacement'
+import * as bundle from './quit/installed-bundle-replacement'
 import { isQuittingOrUpdating } from './quit/installed-bundle-restart'
 import { createElectronRuntimeDesktopHostPorts } from '../host/electron-runtime-host-ports'
 import type { Store } from '../persistence/loading-store/store'
@@ -248,11 +248,11 @@ function startInstalledBundleReplacedWatch(fallbackMs: number): void {
     void Promise.all([
       import('./quit/installed-bundle-replaced-prompt'),
       import('./quit/process-quit-request'),
-      import('../worker-threads/worker-thread-spawn')
+      import('../worker-threads/replaced-bundle-starts')
     ])
-      .then(([prompt, { quitProcess }, workers]) => {
+      .then(([prompt, { quitProcess }, starts]) => {
         const watch = prompt.createInstalledBundleReplacedWatch({
-          readChange: readInstalledBundleChange,
+          readChange: bundle.readInstalledBundleChange,
           isQuitting: isQuittingOrUpdating,
           showMessageBox: (options) => {
             const win = mainWindow()
@@ -262,15 +262,15 @@ function startInstalledBundleReplacedWatch(fallbackMs: number): void {
             return showMessageBoxOnMainWindow(options)
           },
           quit: quitProcess,
-          onReplaced: workers.refuseWorkerThreadsFromReplacedBundle,
           recordBreadcrumb: (change) =>
             recordDurableCrashBreadcrumb('installed_bundle_replaced', {
               runningVersion: change.runningVersion,
               installedVersion: change.installedVersion
             })
         })
+        bundle.setInstalledBundleQuitOffer(watch.offerQuit)
         app.on('browser-window-focus', watch.onAppFocused)
-        workers.onWorkerThreadModuleMissing(watch.onAppFocused)
+        starts.onBundleFileMissing(watch.checkNow)
         setInterval(watch.onAppFocused, prompt.INSTALLED_BUNDLE_RECHECK_INTERVAL_MS).unref()
       })
       .catch((error: unknown) =>

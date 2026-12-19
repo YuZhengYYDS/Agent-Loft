@@ -1,6 +1,7 @@
 import type { PluginCapabilityKind } from '../../../../shared/plugins/capabilities/plugin-capabilities'
 import type { PluginWorkerPanelPost } from '../../../../shared/plugins/workers/plugin-panel-bridge-protocol'
 import { startPluginWorker } from '../parent-process/plugin-host-process'
+import { refuseStartFromReplacedBundle } from '../../../worker-threads/replaced-bundle-starts'
 import type {
   PluginWorkerHandle,
   PluginWorkerHostCallExecutor,
@@ -71,6 +72,7 @@ export async function startPluginWorkerAttempt(options: {
   let retained = false
   try {
     options.assertActive()
+    refuseStartFromReplacedBundle(`plugin ${options.spec.pluginKey}`)
     if (options.verifyBeforeSpawn) {
       await untilAborted(options.verifyBeforeSpawn(), options.signal)
       options.assertActive()

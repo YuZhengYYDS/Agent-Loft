@@ -2,12 +2,12 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, expect, it, vi } from 'vitest'
+import { spawnWorkerThread } from './worker-thread-spawn'
 import {
-  onWorkerThreadModuleMissing,
-  refuseWorkerThreadsFromReplacedBundle,
-  spawnWorkerThread,
-  WORKER_BUNDLE_REPLACED_CODE
-} from './worker-thread-spawn'
+  BUNDLE_REPLACED_CODE,
+  onBundleFileMissing,
+  refuseStartsFromReplacedBundle
+} from './replaced-bundle-starts'
 
 const folder = mkdtempSync(join(tmpdir(), 'worker-spawn-'))
 afterAll(() => rmSync(folder, { recursive: true, force: true }))
@@ -17,7 +17,7 @@ const failure = (worker: ReturnType<typeof spawnWorkerThread>) =>
 
 it('reports a worker whose module is missing, then loads no worker file once the bundle was replaced', async () => {
   const missing = vi.fn()
-  onWorkerThreadModuleMissing(missing)
+  onBundleFileMissing(missing)
   const gone = spawnWorkerThread(join(folder, 'chunk-gone.js'), { name: 'orca-usage-scan' })
   expect((await failure(gone)).code).toMatch(/MODULE_NOT_FOUND/)
   expect(missing).toHaveBeenCalledTimes(1)
@@ -26,9 +26,9 @@ it('reports a worker whose module is missing, then loads no worker file once the
   const marker = join(folder, 'loaded')
   const entry = join(folder, 'entry.js')
   writeFileSync(entry, `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'x')`)
-  refuseWorkerThreadsFromReplacedBundle()
+  refuseStartsFromReplacedBundle()
   const refused = spawnWorkerThread(entry, { name: 'orca-usage-scan' })
-  expect((await failure(refused)).code).toBe(WORKER_BUNDLE_REPLACED_CODE)
+  expect((await failure(refused)).code).toBe(BUNDLE_REPLACED_CODE)
   await new Promise((resolve) => refused.once('exit', resolve))
   expect(existsSync(marker)).toBe(false)
   expect(missing).toHaveBeenCalledTimes(1)
