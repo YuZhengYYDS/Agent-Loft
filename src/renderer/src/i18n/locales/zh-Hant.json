@@ -4588,7 +4588,10 @@
           "antigravityNoQuotaReportedExit": "無法取得 Antigravity 用量。Antigravity CLI 未回報配額（結束代碼 {{code}}）。",
           "antigravitySignedOut": "無法取得 Antigravity 用量。請使用 `agy` 登入，以回報這個帳戶的配額。",
           "antigravityRefreshCancelled": "已取消重新整理 Antigravity 用量。",
-          "zcodeAccountChanged": "重新整理期間 ZCode Coding Plan 帳戶已變更"
+          "zcodeAccountChanged": "重新整理期間 ZCode Coding Plan 帳戶已變更",
+          "claudeManualAccessRequired": "需要手動授權。請開啟 Claude 以檢查這個帳戶。",
+          "cursorManualAccessRequired": "需要手動授權。請重新整理 Cursor 用量以請求存取權限。",
+          "antigravityManualAccessRequired": "需要手動授權。請讀取目前的 Antigravity 帳戶以請求存取權限。"
         }
       },
       "workspacePortBrowserOpen": {
@@ -7671,7 +7674,10 @@
               }
             },
             "rateLimitResetsAvailable_one": "可重設速率限制 {{count}} 次",
-            "remoteOwnerManagedByDesktop": "{{server}} 的帳戶由其主機桌面版管理。"
+            "remoteOwnerManagedByDesktop": "{{server}} 的帳戶由其主機桌面版管理。",
+            "manualAccessRequired": {
+              "label": "需要手動授權"
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH 主機"

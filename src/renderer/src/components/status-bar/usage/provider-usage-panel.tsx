@@ -413,7 +413,8 @@ export function ProviderPanel({
           }
           message={
             formatKimiSessionExpired(p, t) ??
-            (p.provider === 'deepseek' && p.usageMetadata?.failureKind === 'stale-token'
+            ((p.provider === 'deepseek' && p.usageMetadata?.failureKind === 'stale-token') ||
+            p.error.startsWith('Manual access required.')
               ? getProviderUsageErrorMessage(p, t)
               : p.error)
           }

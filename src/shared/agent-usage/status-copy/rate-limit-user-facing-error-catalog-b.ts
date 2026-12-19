@@ -190,5 +190,20 @@ export const KNOWN_RATE_LIMIT_ERRORS_B: RateLimitKnownError[] = [
     fallback:
       'Claude usage refresh is waiting for the live Claude terminal to rotate its credentials.'
   },
+  {
+    test: 'Manual access required. Open Claude to check this account.',
+    key: 'auto.lib.rateLimits.errors.claudeManualAccessRequired',
+    fallback: 'Manual access required. Open Claude to check this account.'
+  },
+  {
+    test: 'Manual access required. Refresh Cursor usage to request access.',
+    key: 'auto.lib.rateLimits.errors.cursorManualAccessRequired',
+    fallback: 'Manual access required. Refresh Cursor usage to request access.'
+  },
+  {
+    test: 'Manual access required. Read the current Antigravity account to request access.',
+    key: 'auto.lib.rateLimits.errors.antigravityManualAccessRequired',
+    fallback: 'Manual access required. Read the current Antigravity account to request access.'
+  },
   { test: 'Unknown error', key: 'auto.lib.rateLimits.errors.unknown', fallback: 'Unknown error' }
 ]

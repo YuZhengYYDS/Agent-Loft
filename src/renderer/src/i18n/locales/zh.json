@@ -3489,7 +3489,10 @@
           "antigravityNoQuotaReportedExit": "无法获取 Antigravity 用量。Antigravity CLI 未返回配额（退出码 {{code}}）。",
           "antigravitySignedOut": "无法获取 Antigravity 用量。请使用 `agy` 登录以获取此账户的配额。",
           "antigravityRefreshCancelled": "已取消刷新 Antigravity 用量。",
-          "zcodeAccountChanged": "刷新期间 ZCode Coding Plan 账户已更改"
+          "zcodeAccountChanged": "刷新期间 ZCode Coding Plan 账户已更改",
+          "claudeManualAccessRequired": "需要手动授权。请打开 Claude 以检查此账户。",
+          "cursorManualAccessRequired": "需要手动授权。请刷新 Cursor 用量以请求访问权限。",
+          "antigravityManualAccessRequired": "需要手动授权。请读取当前 Antigravity 账户以请求访问权限。"
         }
       },
       "ephemeralVm": {
@@ -6603,7 +6606,10 @@
             "87b5bda4d3_one": "可用积分 {{value0}}",
             "87b5bda4d3_other": "可用积分 {{value0}}",
             "rateLimitResetsAvailable_one": "可重置 {{count}} 次",
-            "remoteOwnerManagedByDesktop": "{{server}} 的账户由其主机桌面端管理。"
+            "remoteOwnerManagedByDesktop": "{{server}} 的账户由其主机桌面端管理。",
+            "manualAccessRequired": {
+              "label": "需要手动授权"
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH 主机"

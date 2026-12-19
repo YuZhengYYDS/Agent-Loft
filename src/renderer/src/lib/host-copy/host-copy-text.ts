@@ -7,6 +7,7 @@ import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { antigravityHostCopyText } from '@/components/settings/accounts/antigravity-host-copy-text'
 import { orcaAccountRefusalText } from '@/components/orca-profiles/orca-account-refusal-copy'
 import { googleHostCopyText } from '@/components/bots/google/google-host-copy-text'
+import { formatRateLimitUserFacingError } from '../../../../shared/agent-usage/status-copy/rate-limit-user-facing-error'
 
 /** A host's fixed sentence in the UI language; any other text is shown as the host sent it. */
 export function hostCopyMessageText(message: string, t: Translate = translate): string {
@@ -43,7 +44,12 @@ export function hostCopyCodeText(
  *  else the message as the host sent it. */
 export function hostRpcErrorText(error: Error, t: Translate = translate): string {
   const data = error instanceof RuntimeRpcCallError ? error.response.error.data : undefined
-  return hostCopyCodeText(hostCopyDataCode(data), t) ?? error.message
+  return (
+    hostCopyCodeText(hostCopyDataCode(data), t) ??
+    (error.message.startsWith('Manual access required.')
+      ? formatRateLimitUserFacingError(error.message, t)
+      : error.message)
+  )
 }
 
 /** A host result's coded sentence in the UI language; no code or an unknown one keeps the host's English. */

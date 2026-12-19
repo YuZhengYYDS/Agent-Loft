@@ -4607,7 +4607,10 @@
           "antigravityNoQuotaReportedExit": "Antigravity usage is not available. The Antigravity CLI did not report a quota (exit {{code}}).",
           "antigravitySignedOut": "Antigravity usage is not available. Sign in with `agy` to report this account’s quota.",
           "antigravityRefreshCancelled": "Antigravity usage refresh was cancelled.",
-          "zcodeAccountChanged": "ZCode Coding Plan account changed during refresh"
+          "zcodeAccountChanged": "ZCode Coding Plan account changed during refresh",
+          "claudeManualAccessRequired": "Manual access required. Open Claude to check this account.",
+          "cursorManualAccessRequired": "Manual access required. Refresh Cursor usage to request access.",
+          "antigravityManualAccessRequired": "Manual access required. Read the current Antigravity account to request access."
         }
       },
       "workspacePortBrowserOpen": {
@@ -7691,7 +7694,10 @@
             },
             "rateLimitResetsAvailable_one": "{{count}} reset available",
             "rateLimitResetsAvailable_other": "{{count}} resets available",
-            "remoteOwnerManagedByDesktop": "Accounts for {{server}} are managed by its host desktop."
+            "remoteOwnerManagedByDesktop": "Accounts for {{server}} are managed by its host desktop.",
+            "manualAccessRequired": {
+              "label": "Manual access required"
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH Host"
