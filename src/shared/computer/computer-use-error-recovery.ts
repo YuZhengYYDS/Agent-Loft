@@ -75,6 +75,11 @@ export function computerUseErrorRecoveryData(
         'Use a semantic alternative such as `set-value` or `click`, or install the missing desktop dependency if the error names one.'
       )
     case 'permission_denied':
+      if (message?.includes('computer-use agent peer') || message?.includes('computer-use agent token')) {
+        return recoverWith(
+          'Stop. Agent authentication failed. Check that the running app and sidecar belong to the same signed installation. Do not reset privacy grants.'
+        )
+      }
       if (message?.includes('target_elevated')) {
         return recoverWith(
           'Do not retry: Windows blocks input from a non-administrator Orca to an app running as administrator.',
@@ -82,7 +87,7 @@ export function computerUseErrorRecoveryData(
         )
       }
       return recoverWith(
-        'Run `orca computer permissions --json`, or `orca computer permissions --id accessibility --json` / `--id screenshots --json` when the message names one missing permission.',
+        'A denial alone does not identify a missing privacy grant. Do not open setup or reset access automatically.',
         'For remote or SSH targets, verify the command is running inside an active graphical desktop session.'
       )
     case 'screen_locked':
@@ -152,7 +157,7 @@ export function computerUseErrorRecoveryData(
     case 'screenshot_failed':
       return recoverWith(
         'If the accessibility tree is sufficient, rerun the command with `--no-screenshot` instead of retrying the same screenshot capture.',
-        'If the message mentions Screen Recording or screenshots permission, run `orca computer permissions --id screenshots --json` and grant access before retrying.',
+        'Only open Screen Recording setup if the user explicitly requests it and the grant is missing.',
         'If the message mentions the payload cap, target a smaller/current window or use `--no-screenshot`.'
       )
     case 'accessibility_error':
@@ -165,7 +170,7 @@ export function computerUseErrorRecoveryData(
       }
       return recoverWith(
         'Run `orca computer capabilities --json` to confirm the provider is available before retrying.',
-        'If the message mentions permissions, run `orca computer permissions --id accessibility --json` and grant access.',
+        'Only open Accessibility setup if the user explicitly requests it and the grant is missing.',
         'Do not loop on the same action if provider availability or permissions remain unchanged.'
       )
     default:

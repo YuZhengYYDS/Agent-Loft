@@ -117,5 +117,13 @@ async function readPermissionStatusFromHelper(
     throw new RuntimeClientError('accessibility_error', `Could not check permissions: ${detail}`)
   }
   const status: HelperPermissionStatus = JSON.parse(result.stdout)
+  if (
+    !status ||
+    typeof status.sessionLocked !== 'boolean' ||
+    (status.accessibility !== 'granted' && status.accessibility !== 'not-granted') ||
+    (status.screenshots !== 'granted' && status.screenshots !== 'not-granted')
+  ) {
+    throw new RuntimeClientError('accessibility_error', 'Invalid Computer Use status response')
+  }
   return status
 }

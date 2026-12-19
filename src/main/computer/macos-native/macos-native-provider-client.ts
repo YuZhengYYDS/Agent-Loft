@@ -11,6 +11,7 @@ import type {
 import {
   assertMacOSProviderCapability,
   macOSActionCapabilityKey,
+  macOSProviderErrorMessage,
   REQUIRED_MACOS_PROVIDER_PROTOCOL_VERSION,
   type NativeActionMethod,
   type NativeMethod,
@@ -243,7 +244,7 @@ export class MacOSNativeProviderClient {
       pending.resolve(response.result)
       return
     }
-    pending.reject(new RuntimeClientError(response.error.code, response.error.message))
+    pending.reject(new RuntimeClientError(response.error.code, macOSProviderErrorMessage(response.error.message)))
   }
   private handleSocketClose(socket: net.Socket): void {
     // Ignore a previous socket's late close after a replacement starts.

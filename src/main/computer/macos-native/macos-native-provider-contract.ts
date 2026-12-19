@@ -72,3 +72,16 @@ export function writeNativeProviderLine(transport: net.Socket, line: string): Pr
     })
   })
 }
+
+// Keep authentication errors intact and remove the pinned provider's unconditional setup advice.
+export function macOSProviderErrorMessage(message: string): string {
+  return message
+    .replace(
+      'Run `agent-loft computer permissions` or open Settings > Computer Use, grant Accessibility to Agent Loft Computer Use, then retry.',
+      'Check the current installation and session. Only open setup at the user’s request.'
+    )
+    .replace(
+      'macOS Accessibility may need Agent Loft Computer Use toggled off and on again in System Settings.',
+      'This alone does not establish a missing grant.'
+    )
+}

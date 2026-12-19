@@ -1625,10 +1625,10 @@ const ORCA_COMPUTER_USE_MARKDOWN = [
   "- `action_timeout`: inspect current state before retrying, then use a simpler semantic action or `--no-screenshot` if observation is slow.",
   "- `wait_timeout`: the condition did not hold in time. Run `get-app-state` to see what the app shows; wait again with a longer `--timeout` only if it is still working, otherwise match text the tree actually shows.",
   "- `verification_failed`: the write was read back and the element holds a different value, so the action failed. Run `get-app-state` to see which field changed. For editable text, click the intended field and confirm focus, select all (`cmd+a` on macOS, `ctrl+a` on Windows/Linux), then use `type-text` and inspect the resulting value instead of repeating `set-value`.",
-  "- `screenshot_failed`: use `--no-screenshot` if tree state is enough; if the message names Screen Recording or screenshots permission, run `AGENT_LOFT computer permissions --id screenshots --json`.",
-  "- `accessibility_error`: run `AGENT_LOFT computer capabilities --json`; if the message names Accessibility permission, run `AGENT_LOFT computer permissions --id accessibility --json`. If it says an action answered with an error, the action may still have run: check with `get-app-state` before repeating it, since a second run can undo the first.",
+  "- `screenshot_failed`: use `--no-screenshot` if tree state is enough; only open Screen Recording setup at the explicit request of the user.",
+  "- `accessibility_error`: run `AGENT_LOFT computer capabilities --json`. If it says an action answered with an error, the action may still have run: check with `get-app-state` before repeating it, since a second run can undo the first.",
   "- Empty tree or no screenshot: app may have no visible window, be minimized, or need permissions.",
-  "- Permission errors: run `AGENT_LOFT computer permissions --json`, or `AGENT_LOFT computer permissions --id accessibility --json` / `--id screenshots --json` when the message names one permission, use the setup UI, then retry.",
+  "- Peer or token rejection means authentication failed. Stop and check the running installation. Never reset grants or open setup automatically. Use `AGENT_LOFT computer permissions --id accessibility --json` or `--id screenshots --json` only for a missing grant when the user explicitly requests setup. Stop on cancellation.",
   "",
 ].join('\n')
 

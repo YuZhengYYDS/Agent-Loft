@@ -72,9 +72,9 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
         `Permissions: ${value.permissions?.map((permission) => `${permission.id}=${permission.status}`).join(', ') ?? 'unknown'}`,
         value.nextStep
           ? `Next: ${value.nextStep}`
-          : 'Computer Use permissions are already granted.',
+          : 'The requested access is already granted.',
         value.launchedHelper
-          ? 'Use the Allow buttons or drag "Agent Loft Computer Use" into the macOS permission list.'
+          ? 'Follow the setup instructions for the requested permission.'
           : null
       ]
         .filter((line) => line !== null)

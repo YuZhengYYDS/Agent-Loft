@@ -179,6 +179,13 @@ async function requestPermission(
     return { id, status: 'unsupported', openedSystemSettings: false }
   }
 
+  if (id === 'accessibility' || id === 'screen' || id === 'microphone' || id === 'camera') {
+    const state = await getPermissionState(id)
+    if (state.status === 'granted') {
+      return { id, status: 'granted', openedSystemSettings: false }
+    }
+  }
+
   if (id === 'microphone' || id === 'camera') {
     // Previously denied/restricted access cannot prompt again; fall back to Privacy settings.
     const granted = await systemPreferences.askForMediaAccess(id)

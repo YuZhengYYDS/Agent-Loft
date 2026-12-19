@@ -20,14 +20,10 @@ import type {
 
 // One setup-helper spawn per 5s across every permission, on the monotonic clock; claimed synchronously.
 const SETUP_HELPER_LAUNCH_WINDOW_MS = 5_000
-// Requests are numbered on arrival; a queued request loses to any later one (latest wins).
-type SetupLaunchRequest = { seq: number; helperAppPath: string; helperArgs: string[] }
+type SetupLaunchRequest = { helperAppPath: string; helperArgs: string[] }
 type SetupLaunchOutcome = 'launched' | 'cancelled'
-let setupLaunchInFlight: { seq: number; done: Promise<SetupLaunchOutcome> } | null = null
-let setupRequestSeq = 0
-let lastLaunch: { seq: number; coversSeq: number; argsKey: string; at: number } | null = null
-let queuedSetupLaunch: SetupLaunchRequest | null = null
-let queuedSetupTimer: ReturnType<typeof setTimeout> | null = null
+let setupLaunchInFlight: Promise<SetupLaunchOutcome> | null = null
+let lastLaunchAt = Number.NEGATIVE_INFINITY
 // Bumped by reset so Opens still waiting on status never launch afterwards.
 let setupGeneration = 0
 // Opens that arrive mid-reset wait for it, so reset's helper cleanup can't kill what they open.
@@ -38,90 +34,25 @@ export function openComputerUsePermissions(
   permissionId?: ComputerUsePermissionId,
   options: { locale?: string; skipGranted?: boolean } = {}
 ): Promise<ComputerUsePermissionSetupResult> {
-  return openComputerUsePermissionsAsync(permissionId, options, ++setupRequestSeq, setupGeneration)
+  return openComputerUsePermissionsAsync(permissionId, options, setupGeneration)
 }
 
 function cancelPendingSetupLaunches(): void {
   setupGeneration += 1
-  if (queuedSetupTimer) {
-    clearTimeout(queuedSetupTimer)
-    queuedSetupTimer = null
-  }
-  queuedSetupLaunch = null
 }
 
-const setupWindowOpensAt = (): number =>
-  (lastLaunch?.at ?? Number.NEGATIVE_INFINITY) + SETUP_HELPER_LAUNCH_WINDOW_MS
-
-// Launches now, or queues for when the window reopens; a later request supersedes a queued one.
-async function requestSetupHelperLaunch(
-  request: SetupLaunchRequest
-): Promise<SetupLaunchOutcome | 'queued' | 'superseded'> {
-  // A newer request already spawned; showing this older one now would replace it.
-  if (lastLaunch && request.seq <= lastLaunch.seq) {
-    return 'superseded'
+// Never replay a click after cancellation. Explicit setup can be retried after the floor.
+function requestSetupHelperLaunch(request: SetupLaunchRequest): Promise<SetupLaunchOutcome> {
+  if (setupLaunchInFlight || performance.now() - lastLaunchAt < SETUP_HELPER_LAUNCH_WINDOW_MS) {
+    throw new RuntimeClientError('accessibility_error', 'Computer Use setup was just requested')
   }
-  if (setupLaunchInFlight && request.seq < setupLaunchInFlight.seq) {
-    return (await setupLaunchInFlight.done) === 'launched' ? 'superseded' : 'cancelled'
-  }
-  if (!setupLaunchInFlight && performance.now() >= setupWindowOpensAt() && !queuedSetupLaunch) {
-    return startSetupHelperLaunch(request)
-  }
-  if (!queuedSetupLaunch || request.seq > queuedSetupLaunch.seq) {
-    queuedSetupLaunch = request
-  }
-  armQueuedSetupTimer()
-  return 'queued'
-}
-
-function armQueuedSetupTimer(): void {
-  if (queuedSetupTimer || setupLaunchInFlight || !queuedSetupLaunch) {
-    return
-  }
-  queuedSetupTimer = setTimeout(
-    () => {
-      queuedSetupTimer = null
-      // Timers can fire a fraction early; never spawn inside the window.
-      if (performance.now() < setupWindowOpensAt()) {
-        armQueuedSetupTimer()
-        return
-      }
-      const queued = queuedSetupLaunch
-      queuedSetupLaunch = null
-      // Same-args requests that arrived before the last spawn were already shown by it.
-      const covered =
-        queued &&
-        lastLaunch &&
-        (queued.seq <= lastLaunch.seq ||
-          (lastLaunch.argsKey === queued.helperArgs.join(' ') &&
-            queued.seq <= lastLaunch.coversSeq))
-      if (queued && !covered) {
-        void startSetupHelperLaunch(queued).catch((error) => {
-          console.error('[computer-use] queued setup helper launch failed:', error)
-        })
-      }
-    },
-    Math.max(0, Math.ceil(setupWindowOpensAt() - performance.now()))
-  )
-  queuedSetupTimer.unref?.()
-}
-
-function startSetupHelperLaunch(request: SetupLaunchRequest): Promise<SetupLaunchOutcome> {
   const generation = setupGeneration
-  // Publish the owner before cleanup can yield to another Open or Reset.
-  const launch = {
-    seq: request.seq,
-    done: Promise.resolve()
-      .then(() => launchSetupHelper(request, generation))
-      .finally(() => {
-        if (setupLaunchInFlight === launch) {
-          setupLaunchInFlight = null
-          armQueuedSetupTimer()
-        }
-      })
-  }
-  setupLaunchInFlight = launch
-  return launch.done
+  setupLaunchInFlight = Promise.resolve()
+    .then(() => launchSetupHelper(request, generation))
+    .finally(() => {
+      setupLaunchInFlight = null
+    })
+  return setupLaunchInFlight
 }
 
 async function launchSetupHelper(
@@ -144,20 +75,14 @@ async function launchSetupHelper(
     { detached: true, stdio: 'ignore' }
   )
   // Measured after the spawn so a slow cleanup can't pull the next spawn inside the window.
-  lastLaunch = {
-    seq: request.seq,
-    coversSeq: setupRequestSeq,
-    argsKey: request.helperArgs.join(' '),
-    at: performance.now()
-  }
+  lastLaunchAt = performance.now()
   helper.unref()
   return 'launched'
 }
 
 async function openComputerUsePermissionsAsync(
   permissionId: ComputerUsePermissionId | undefined,
-  { locale, skipGranted }: { locale?: string; skipGranted?: boolean },
-  seq: number,
+  { locale }: { locale?: string; skipGranted?: boolean },
   generation: number
 ): Promise<ComputerUsePermissionSetupResult> {
   assertTeamAllowsComputerUse()
@@ -185,7 +110,11 @@ async function openComputerUsePermissionsAsync(
     await resetInProgress.catch(() => {})
   }
   assertTeamAllowsComputerUse()
-  const status = await computerUsePermissionStatusGate.peek()
+  // A second click must not wait behind the probe timer and reopen a dismissed dialog.
+  if (setupLaunchInFlight || performance.now() - lastLaunchAt < SETUP_HELPER_LAUNCH_WINDOW_MS) {
+    throw new RuntimeClientError('accessibility_error', 'Computer Use setup was just requested')
+  }
+  const status = await computerUsePermissionStatusGate.read()
   assertTeamAllowsComputerUse()
   if (status.helperUnavailableReason) {
     throw new RuntimeClientError('accessibility_error', status.helperUnavailableReason)
@@ -194,7 +123,11 @@ async function openComputerUsePermissionsAsync(
   if (status.sessionLocked) {
     throw new RuntimeClientError(COMPUTER_ERROR_CODES.screen_locked, COMPUTER_SCREEN_LOCKED_MESSAGE)
   }
-  const nextStep = nextPermissionStep(status.permissions)
+  const relevant = status.permissions.filter((entry) => !permissionId || entry.id === permissionId)
+  if (!relevant.length || relevant.some((entry) => entry.status === 'unsupported')) {
+    throw new RuntimeClientError('accessibility_error', 'Unavailable Computer Use permission')
+  }
+  const nextStep = nextPermissionStep(relevant)
   if (generation !== setupGeneration || isHostShuttingDown()) {
     // An error rather than launchedHelper: false, which clients render as "setup complete".
     throw new RuntimeClientError(
@@ -203,13 +136,7 @@ async function openComputerUsePermissionsAsync(
     )
   }
 
-  const alreadyGranted = permissionId
-    ? skipGranted === true &&
-      status.permissions.some(
-        (permission) => permission.id === permissionId && permission.status === 'granted'
-      )
-    : !nextStep
-  if (alreadyGranted) {
+  if (!nextStep) {
     return {
       platform: process.platform,
       helperAppPath,
@@ -225,7 +152,7 @@ async function openComputerUsePermissionsAsync(
     // Why: the helper renders permission copy in the app's UI language.
     helperArgs.push('--locale', locale)
   }
-  const launch = await requestSetupHelperLaunch({ seq, helperAppPath, helperArgs })
+  const launch = await requestSetupHelperLaunch({ helperAppPath, helperArgs })
   if (launch === 'cancelled') {
     throw new RuntimeClientError(
       'accessibility_error',
@@ -237,10 +164,8 @@ async function openComputerUsePermissionsAsync(
     platform: process.platform,
     helperAppPath,
     permissionId,
-    openedSettings: launch === 'launched' && permissionId !== undefined,
-    // Also true when superseded: a newer request's helper is already showing.
+    openedSettings: permissionId !== undefined,
     launchedHelper: true,
-    launchQueued: launch === 'queued',
     permissions: status.permissions,
     nextStep
   }
@@ -286,7 +211,7 @@ async function resetComputerUsePermissionsAsync(): Promise<ComputerUsePermission
   }
 
   const bundleId = COMPUTER_USE_BUNDLE_ID
-  await setupLaunchInFlight?.done.catch(() => {})
+  await setupLaunchInFlight?.catch(() => {})
   await closeExistingPermissionHelpers(helperAppPath)
   try {
     await resetTccPermission('Accessibility', bundleId)
@@ -320,5 +245,7 @@ function nextPermissionStep(
   if (!missing) {
     return null
   }
-  return `Grant ${missing.id === 'accessibility' ? 'Accessibility' : 'Screen Recording'} to Agent Loft Computer Use, then retry get-app-state.`
+  return missing.id === 'accessibility'
+    ? 'Check Accessibility for Agent Loft Computer Use.'
+    : 'Check Screen Recording for the current Agent Loft installation.'
 }

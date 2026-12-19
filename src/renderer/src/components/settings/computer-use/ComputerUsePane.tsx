@@ -378,7 +378,7 @@ function ComputerUseSetup(): React.JSX.Element {
                     disabled={
                       resetting ||
                       pending ||
-                      status === 'unsupported' ||
+                      status !== 'not-granted' ||
                       helperUnavailableReason !== null
                     }
                     onClick={() => void openPermission(permission.id)}

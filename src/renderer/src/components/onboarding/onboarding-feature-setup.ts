@@ -33,7 +33,7 @@ export type OnboardingFeatureSetupSelection = Record<OnboardingFeatureSetupId, b
 
 export const DEFAULT_ONBOARDING_FEATURE_SETUP_SELECTION: OnboardingFeatureSetupSelection = {
   browserUse: true,
-  computerUse: true,
+  computerUse: false,
   orchestration: true,
   linearTickets: false
 }
@@ -229,10 +229,10 @@ export async function runOnboardingFeatureSetup(
       } else {
         const needsMacPermissions =
           status.platform === 'darwin' &&
-          status.permissions.some((permission) => permission.status !== 'granted')
+          !status.sessionLocked &&
+          status.permissions.some((permission) => permission.status === 'not-granted')
         if (needsMacPermissions) {
-          await deps.openComputerUsePermissionSetup()
-          computerUsePermissionsOpened = true
+          computerUsePermissionsOpened = (await deps.openComputerUsePermissionSetup()).launchedHelper
         }
       }
     } catch (error) {

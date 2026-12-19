@@ -66,6 +66,32 @@ describe('ComputerSidecarProcess runtime selection', () => {
     expect(forkProcess).toHaveBeenCalledWith(expect.objectContaining({ modulePath: ENTRY_PATH }))
   })
 
+  it.each([
+    ['Agent Loft', 'computer-sidecar.js', true],
+    ['Agent Loft Helper', 'computer-sidecar.js', false],
+    ['Agent Loft', 'other.js', false]
+  ] as const)('pins only the packaged fork %s / %s', async (binary, script, pin) => {
+    setPlatform('darwin')
+    const resources = '/fixture/Agent Loft.app/Contents/Resources'
+    const exe = `/fixture/Agent Loft.app/Contents/MacOS/${binary}`
+    const descriptors = Object.getOwnPropertyDescriptors(process)
+    try {
+      Object.defineProperty(process, 'resourcesPath', { value: resources, configurable: true })
+      Object.defineProperty(process, 'execPath', { value: exe, configurable: true })
+      sidecar = new ComputerSidecarProcess(`${resources}/app.asar.unpacked/out/main/${script}`)
+      await sidecar.call('capabilities', {})
+      expect(forkProcess.mock.calls[0][0].execPath).toBe(pin ? exe : undefined)
+      expect(forkProcess.mock.calls[0][0].execArgv).toEqual(['--max-semi-space-size=4'])
+    } finally {
+      Object.defineProperty(process, 'execPath', descriptors.execPath)
+      if (descriptors.resourcesPath) {
+        Object.defineProperty(process, 'resourcesPath', descriptors.resourcesPath)
+      } else {
+        Reflect.deleteProperty(process, 'resourcesPath')
+      }
+    }
+  })
+
   it('runs the Bun AOT runtime off darwin', async () => {
     setPlatform('linux')
     sidecar = new ComputerSidecarProcess(ENTRY_PATH)
