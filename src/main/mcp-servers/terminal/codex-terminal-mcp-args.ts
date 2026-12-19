@@ -4,9 +4,13 @@
 import type { BotToolServer } from '../../../shared/bot-tools'
 import type { AgentStartupShell } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { MCP_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { publishedEnvName } from '../../../shared/loft-env'
+
+/** The token's variable as the CLI sees it once the terminal env is published. */
+export const RELAY_TOKEN_ENV = publishedEnvName(MCP_TOKEN_ENV)
 
 /** The relay's header, as a terminal launch's servers name the token (session-mcp-tools.ts). */
-export const RELAY_AUTHORIZATION = `Bearer \${${MCP_TOKEN_ENV}}`
+export const RELAY_AUTHORIZATION = `Bearer \${${RELAY_TOKEN_ENV}}`
 
 // TOML control characters (all but tab), which neither string form may hold raw.
 const isControl = (code: number): boolean => (code < 0x20 && code !== 0x09) || code === 0x7f
@@ -63,7 +67,7 @@ function serverOverrides(
     }
     return [
       `${key}.url=${url}`,
-      ...(headers.length > 0 ? [`${key}.bearer_token_env_var='${MCP_TOKEN_ENV}'`] : [])
+      ...(headers.length > 0 ? [`${key}.bearer_token_env_var='${RELAY_TOKEN_ENV}'`] : [])
     ]
   }
   const command = str(server.command)

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { mcpEnvWrapperCommand } from '../../../shared/mcp-servers/mcp-env-pairs'
-import { codexTerminalMcpArgs } from './codex-terminal-mcp-args'
+import {
+  codexTerminalMcpArgs,
+  RELAY_AUTHORIZATION,
+  RELAY_TOKEN_ENV
+} from './codex-terminal-mcp-args'
 
 describe('a Codex terminal’s -c overrides for the host list', () => {
   it('names the relay token by its variable and writes Windows paths as TOML literal strings', () => {
@@ -9,7 +13,7 @@ describe('a Codex terminal’s -c overrides for the host list', () => {
         {
           name: 'linear',
           url: 'http://127.0.0.1:4100/mcp-servers/cred-1/mcp',
-          headers: { authorization: 'Bearer ${ORCA_MCP_TOKEN}' }
+          headers: { authorization: RELAY_AUTHORIZATION }
         },
         { name: 'pg', command: 'C:\\Tools\\pg mcp.exe', args: ['--db', 'C:\\data dir'] }
       ],
@@ -20,7 +24,7 @@ describe('a Codex terminal’s -c overrides for the host list', () => {
       '-c',
       "mcp_servers.linear.url='http://127.0.0.1:4100/mcp-servers/cred-1/mcp'",
       '-c',
-      "mcp_servers.linear.bearer_token_env_var='ORCA_MCP_TOKEN'",
+      `mcp_servers.linear.bearer_token_env_var='${RELAY_TOKEN_ENV}'`,
       '-c',
       "mcp_servers.pg.command='C:\\Tools\\pg mcp.exe'",
       '-c',

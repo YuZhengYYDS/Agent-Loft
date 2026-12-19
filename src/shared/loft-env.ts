@@ -4,9 +4,9 @@ export function removalKeys(keys: readonly string[]): string[] {
     ...new Set(
       keys.flatMap((key) => {
         const other = key.startsWith('ORCA_')
-          ? 'AGENT_LOFT_' + key.slice(5)
+          ? `AGENT_LOFT_${key.slice(5)}`
           : key.startsWith('AGENT_LOFT_')
-            ? 'ORCA_' + key.slice(11)
+            ? `ORCA_${key.slice(11)}`
             : key
         return [key, other]
       })
@@ -44,9 +44,9 @@ export const singleNames = [
 
 export function singleCredentials(env: Record<string, string | undefined>): void {
   for (const suffix of singleNames) {
-    const primary = 'AGENT_LOFT_' + suffix
+    const primary = `AGENT_LOFT_${suffix}`
     if (env[primary] !== undefined) {
-      env['ORCA_' + suffix] = env[primary]
+      env[`ORCA_${suffix}`] = env[primary]
       delete env[primary]
     }
   }
@@ -67,6 +67,29 @@ export const KEPT_ORCA_ENV: ReadonlySet<string> = new Set([
 
 export function agentLoftEnvName(name: string): string {
   return name.startsWith('ORCA_') && !KEPT_ORCA_ENV.has(name) ? `AGENT_LOFT_${name.slice(5)}` : name
+}
+
+// Generated code reads AGENT_LOFT_X first, then ORCA_X from a terminal opened before 1.7.1.
+/** `${AGENT_LOFT_X:-${ORCA_X:-}}`; `last` replaces the inner `:-` (e.g. `:?missing`). */
+export function posixEnvRead(name: string, last = ':-'): string {
+  return `\${${agentLoftEnvName(name)}:-\${${name}${last}}}`
+}
+
+export function powerShellEnvRead(name: string): string {
+  const loft = agentLoftEnvName(name)
+  return `$(if ($env:${loft}) { $env:${loft} } else { $env:${name} })`
+}
+
+export function jsEnvRead(name: string): string {
+  return `(process.env.${agentLoftEnvName(name)} ?? process.env.${name})`
+}
+
+/** The name a child spawned through publishAgentLoftEnv on `platform` sees, for configs that name a variable. */
+export function publishedEnvName(
+  name: string,
+  platform: NodeJS.Platform = process.platform
+): string {
+  return platform === 'win32' ? name : agentLoftEnvName(name)
 }
 
 // Terminals and agents see AGENT_LOFT_* only. Windows keeps both, credentials only as ORCA_*:

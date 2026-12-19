@@ -3,6 +3,7 @@ import { PROVIDER_SPAWN_FAILURE_MARKER } from './provider-spawn-failure-report'
 import { isBunStandaloneRuntime } from '../../shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../shared/runtime/install-sibling-require'
 import { resolveProviderExecPath } from './provider-exec-path'
+import { jsEnvRead } from '../../shared/loft-env'
 
 /** Time the provider gets to exit on its own after its stdin ends, before SIGTERM. */
 export const PROVIDER_STDIN_END_GRACE_MS = 1_000
@@ -27,7 +28,7 @@ export const PROVIDER_SUPERVISOR_MAX_STOP_MS =
 /** Inline supervisor source kept dependency-free for the spawned Node child. */
 export const POSIX_PROVIDER_SUPERVISOR_SCRIPT = `
 const { spawn } = require('node:child_process')
-const spec = JSON.parse(Buffer.from(process.env.ORCA_PROVIDER_SUPERVISOR_SPEC, 'base64').toString())
+const spec = JSON.parse(Buffer.from(${jsEnvRead('ORCA_PROVIDER_SUPERVISOR_SPEC')}, 'base64').toString())
 // The provider's own argv, after this script's '--'.
 const [providerCommand, ...providerArgs] = process.argv.slice(1)
 // A detached supervisor is reparented when its owner exits. The new parent may
@@ -43,6 +44,7 @@ process.on(${JSON.stringify(PROVIDER_SUPERVISOR_REAP_NOW_SIGNAL)}, () => {
 if (ownerGone()) process.exit(1)
 const childEnv = { ...process.env, ...spec.nodeEnv }
 delete childEnv.ORCA_PROVIDER_SUPERVISOR_SPEC
+delete childEnv.AGENT_LOFT_PROVIDER_SUPERVISOR_SPEC
 delete childEnv.ELECTRON_RUN_AS_NODE
 delete childEnv.BUN_BE_BUN
 // The owner sees only this pid's exit; this marked last stderr line says the provider never started.

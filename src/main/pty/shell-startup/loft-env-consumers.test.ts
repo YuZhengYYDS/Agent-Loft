@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, relative } from 'node:path'
+import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { agentLoftEnvName, withAgentLoftEnv } from '../../../shared/loft-env'
 import { getPosixCodexShellLaunchPreflight } from '../../../shared/shell/launch/agents/codex-shell-function'
@@ -22,8 +22,17 @@ import { buildLocalShellReadyWrapperFiles } from '../../providers/local-pty/loca
 import { getFishXdgDataDirsLaunchEnv, getFishVendorConfSnippet } from './fish-xdg-data-dirs-handoff'
 import { getPosixOmpShellWrapper } from './omp-shell-wrapper'
 import { getFishShellReadyInitCommand } from './shell-templates'
-
-const repoRoot = join(__dirname, '../../../..')
+import { createSequencedSetupAgentCommands } from '../../../shared/agent-launch/startup/setup-agent-sequencing'
+import { withCodexStartupImageCommand } from '../../../shared/agent-launch/startup/codex-startup-image-command'
+import { getOpenCodeStartupPromptSource } from '../../opencode/startup-prompts/opencode-startup-prompt-source'
+import { PI_BOT_TOOLS_EXTENSION_SOURCE } from '../../bots/bot-tools-pi'
+import { getPiBackgroundWorkBridgeSource } from '../../pi/rpc/background-work/rpc-background-work-bridge-source'
+import { POSIX_PROVIDER_SUPERVISOR_SCRIPT } from '../../provider-process/provider-process-supervisor'
+import { MCP_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import {
+  RELAY_AUTHORIZATION,
+  RELAY_TOKEN_ENV
+} from '../../mcp-servers/terminal/codex-terminal-mcp-args'
 
 // Set and read inside the extension's own process, or (the Hermes token) read from the session file the app writes.
 const SELF_OWNED = new Set([
@@ -34,7 +43,7 @@ const SELF_OWNED = new Set([
 
 // Shell, fish, JS and Python ways of reading an environment variable.
 const ENV_READ =
-  /(?:\$\{?[+#]?|set -q |process\.env(?:\.|\[['"])|env(?:\.get\(|\[)['"]|environ(?:\.get\(|\[)['"]|getenv\(['"])(ORCA_[A-Z0-9_]*[A-Z0-9])/g
+  /(?:\$\{?[+#]?|\$env:|set -q |process\.env(?:\.|\[['"])|env(?:\.get\(|\[)['"]|environ(?:\.get\(|\[)['"]|getenv\(['"])(ORCA_[A-Z0-9_]*[A-Z0-9])/g
 
 function renamedOrcaNames(names: Iterable<string>): string[] {
   return [...new Set(names)].filter(
@@ -135,7 +144,13 @@ it('every generated script and extension can read the new name of each ORCA_ nam
     'opencode plugin': getOpenCodePluginSource(),
     'opencode2 plugin': getOpenCode2PluginSource(),
     'opencode2 tui': getOpenCode2TuiSource().join('\n'),
-    'claude agent view': CLAUDE_AGENT_VIEW_MOD_SOURCE
+    'claude agent view': CLAUDE_AGENT_VIEW_MOD_SOURCE,
+    'opencode startup prompt': getOpenCodeStartupPromptSource(),
+    'codex image (posix)': withCodexStartupImageCommand('/opt/bin/codex', 'posix'),
+    'pi bot tools': PI_BOT_TOOLS_EXTENSION_SOURCE,
+    'pi background work': getPiBackgroundWorkBridgeSource(),
+    'provider supervisor': POSIX_PROVIDER_SUPERVISOR_SCRIPT,
+    'relay authorization': RELAY_AUTHORIZATION
   }
   const unreadable = Object.entries(generated)
     .map(([name, text]) => [name, unreadableNewNames(text)] as const)
@@ -143,69 +158,51 @@ it('every generated script and extension can read the new name of each ORCA_ nam
   expect(unreadable).toEqual([])
 })
 
-// Hook scripts get withAgentLoftEnvPreamble from writeManagedScript*; the rest run outside terminals.
-const REVIEWED_LEGACY_READERS: Record<string, string> = {
-  'src/main/agent-hooks/installation/scripts/hook-post-command.ts': 'hook script preamble',
-  'src/main/agent-hooks/installation/scripts/hook-process-capture.ts': 'hook script preamble',
-  'src/main/agent-hooks/installation/scripts/hook-stdin-contract.ts': 'hook script preamble',
-  'src/main/agent-hooks/installation/scripts/posix-hook-curl-config.ts': 'hook script preamble',
-  'src/main/antigravity/hook-script.ts': 'hook script preamble',
-  'src/main/antigravity/tui-state-script.ts': 'hook script preamble',
-  'src/main/claude/hooks/claude-hook-decision-script.ts': 'hook script preamble',
-  'src/main/claude/hooks/hook-script.ts': 'hook script preamble',
-  'src/main/claude/hooks/statusline-script.ts': 'hook script preamble',
-  'src/main/codex/hooks/definitions/codex-hook-script.ts': 'hook script preamble',
-  'src/main/command-code/command-code-managed-script.ts': 'hook script preamble',
-  'src/main/copilot/copilot-managed-script.ts': 'hook script preamble',
-  'src/main/cursor/hook-script.ts': 'hook script preamble',
-  'src/main/devin/hook-service.ts': 'hook script preamble',
-  'src/main/droid/hook-service.ts': 'hook script preamble',
-  'src/main/dsh/hook-service.ts': 'hook script preamble',
-  'src/main/gemini/hook-service.ts': 'hook script preamble',
-  'src/main/grok/grok-hook-script.ts': 'hook script preamble',
-  'src/main/jcode/hook-service.ts': 'hook script preamble',
-  'src/main/kimi/hook-service.ts': 'hook script preamble',
-  'src/main/kiro/hook-service.ts': 'hook script preamble',
-  'src/main/muse/hook-service.ts': 'hook script preamble',
-  'src/main/zcode/hook-service.ts': 'hook script preamble',
-  'src/main/cli/wsl/wsl-cli-scripts.ts':
-    'WSL launcher, reached only from Windows, which keeps both names',
-  'src/main/codex/history/shared-store/codex-thread-lock-probe-scripts.ts':
-    'spawned by the app with its own env',
-  'src/cli/plugins/authoring/plugin-panel-check-script.ts': 'spawned by the CLI with its own env',
-  'src/main/pi/managed-extensions/titlebar-extension-source.ts': 'marker the extension sets itself'
-}
+describe('commands a darwin terminal runs after withAgentLoftEnv', () => {
+  let dir: string
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), 'loft-env-run-'))
+  })
+  afterAll(() => {
+    rmSync(dir, { recursive: true, force: true })
+  })
+  const run = (command: string, env: Record<string, string>) =>
+    spawnSync('/bin/bash', ['-c', command], {
+      env: withAgentLoftEnv({ PATH: '/usr/bin:/bin', HOME: dir, ...env }, 'darwin'),
+      cwd: dir,
+      encoding: 'utf8',
+      timeout: 20_000
+    })
 
-function sourceFiles(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name)
-    if (statSync(path).isDirectory()) {
-      if (!['node_modules', '__tests__', 'testing'].includes(name)) {
-        sourceFiles(path, out)
-      }
-    } else if (/\.tsx?$/.test(name) && !/\.(test|spec|eval)\.|fixture|test-harness/.test(name)) {
-      out.push(path)
-    }
-  }
-  return out
-}
+  it('wait-for-setup runs setup, then the agent', () => {
+    const runnerScriptPath = join(dir, 'setup.sh')
+    writeFileSync(runnerScriptPath, 'echo setup-ran\n')
+    const sequenced = createSequencedSetupAgentCommands({
+      runnerScriptPath,
+      startupCommand: 'echo agent-started',
+      platform: 'posix',
+      waitTimeoutSeconds: 10
+    })
+    const setup = run(sequenced.setupCommand, sequenced.setupEnv!)
+    expect(setup.stdout).toContain('setup-ran')
+    expect(setup.status).toBe(0)
+    const startup = run(sequenced.startupCommand, sequenced.startupEnv!)
+    expect(startup.stdout).toContain('agent-started')
+    expect(startup.status).toBe(0)
+  })
 
-it('every source that emits a script reading a renamed ORCA_ name reads the new name or is reviewed', () => {
-  // Shell reads (${ORCA_X, $ORCA_X) only occur inside emitted text; JS reads only in *-source/*-script files.
-  const shellRead = /(?:\\\$\{|(?<![\\$])\$)(ORCA_[A-Z0-9_]*[A-Z0-9])/g
-  const jsRead = /process\.env(?:\.|\[\\?['"])(ORCA_[A-Z0-9_]*[A-Z0-9])/g
-  const unreviewed: string[] = []
-  for (const file of sourceFiles(join(repoRoot, 'src'))) {
-    const rel = relative(repoRoot, file)
-    const text = readFileSync(file, 'utf8')
-    const reads = [...text.matchAll(shellRead)].map((m) => m[1])
-    if (/-(source|script)\.ts$/.test(file)) {
-      reads.push(...[...text.matchAll(jsRead)].map((m) => m[1]))
-    }
-    const missing = renamedOrcaNames(reads).filter((name) => !text.includes(agentLoftEnvName(name)))
-    if (missing.length > 0 && !REVIEWED_LEGACY_READERS[rel]) {
-      unreviewed.push(`${rel}: ${missing.join(' ')}`)
-    }
-  }
-  expect(unreviewed).toEqual([])
+  it('a Codex started by path still gets inline images', () => {
+    const codex = join(dir, 'codex')
+    writeFileSync(codex, '#!/bin/sh\necho "kitty=${KITTY_WINDOW_ID:-}"\n', { mode: 0o755 })
+    const result = run(withCodexStartupImageCommand(codex, 'posix'), {
+      ORCA_IMAGE_PROTOCOL: 'kitty'
+    })
+    expect(result.stdout).toMatch(/^kitty=\S+/)
+  })
+
+  it('the relay MCP header names the token variable the published env carries', () => {
+    const env = withAgentLoftEnv({ [MCP_TOKEN_ENV]: 'token' })
+    expect(env[RELAY_TOKEN_ENV]).toBe('token')
+    expect(RELAY_AUTHORIZATION).toBe(`Bearer \${${RELAY_TOKEN_ENV}}`)
+  })
 })

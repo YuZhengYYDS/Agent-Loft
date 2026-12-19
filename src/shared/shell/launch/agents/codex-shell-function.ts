@@ -7,7 +7,7 @@ import {
   ORCA_IMAGE_PROTOCOL_ENV,
   ORCA_IMAGE_PROTOCOL_VALUE
 } from '../../../terminal/images/terminal-image-protocol'
-import { agentLoftEnvName } from '../../../loft-env'
+import { agentLoftEnvName, powerShellEnvRead } from '../../../loft-env'
 
 const IMAGE_PROTOCOL_ENV = agentLoftEnvName(ORCA_IMAGE_PROTOCOL_ENV)
 const LOFT_REMOTE_VIEWER_CLIPBOARD_ENV = agentLoftEnvName(REMOTE_VIEWER_CLIPBOARD_ENV)
@@ -150,7 +150,7 @@ if ($orcaCodexCommand -and
             } catch {
             }
         }
-        $remoteClip = $env:${REMOTE_VIEWER_CLIPBOARD_ENV} -eq '1' -and -not (Test-Path Env:SSH_CONNECTION) -and -not (Test-Path Env:SSH_TTY)
+        $remoteClip = ${powerShellEnvRead(REMOTE_VIEWER_CLIPBOARD_ENV)} -eq '1' -and -not (Test-Path Env:SSH_CONNECTION) -and -not (Test-Path Env:SSH_TTY)
         $identity = @()
         if ($env:AGENT_LOFT_CODEX_ISOLATE -ne '0' -and -not (@($args) -cmatch '${CODEX_SHARED_SERVER_ARG_PATTERN}')) {
             foreach ($k in ${CODEX_COMMAND_IDENTITY_ENV_KEYS.map((key) => `'${key}'`).join(',')}) { $v = [Environment]::GetEnvironmentVariable($k); if ($v -and -not $v.Contains("'")) { $identity += '-c', "${identitySetArg('$k', '$v')}" } }

@@ -4,12 +4,13 @@ import { ORCA_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supe
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import type { OrcadMachineHomeDecision } from './orcad-machine-home'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import { posixEnvRead } from '../../../shared/loft-env'
 
 const MACHINE_NAME_PREFIX = `${ORCA_MACHINE_NAME_ENV}=`
 const MACHINE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u
 
 /** Probe line for the hostname section; brackets keep spaces and newlines become spaces, so both are refused. */
-export const ORCAD_MACHINE_NAME_PROBE = `printf '${MACHINE_NAME_PREFIX}[%s]\\n' "$(printf %s "\${${ORCA_MACHINE_NAME_ENV}-}" | tr '\\n' ' ')";`
+export const ORCAD_MACHINE_NAME_PROBE = `printf '${MACHINE_NAME_PREFIX}[%s]\\n' "$(printf %s "${posixEnvRead(ORCA_MACHINE_NAME_ENV)}" | tr '\\n' ' ')";`
 
 export function parseOrcadMachineNameProbe(lines: readonly string[]): {
   machineName: string | null
