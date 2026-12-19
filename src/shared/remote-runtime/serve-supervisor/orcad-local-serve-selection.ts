@@ -2,6 +2,9 @@
 export const SERVE_RUNTIME_ENV = 'ORCA_SERVE_RUNTIME'
 /** `ORCA_SERVE_RUNTIME=electron` keeps `orca serve` on Electron; orcad is the default. */
 export const SERVE_RUNTIME_ELECTRON = 'electron'
+export const SERVE_RUNTIME_DAEMON = 'agent-loft-daemon'
+/** The value 1.7.0 documented; still accepted. */
+export const LEGACY_SERVE_RUNTIME_DAEMON = 'orcad'
 export const ORCAD_LOCAL_SERVE_SELECTION_ENTRY = 'orcad/orcad-local-serve-selection-entry'
 export const ORCAD_LOCAL_SERVE_SELECTION_FLAGS = {
   userData: '--user-data',
