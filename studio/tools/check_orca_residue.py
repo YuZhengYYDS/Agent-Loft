@@ -41,6 +41,10 @@ HERE = Path(__file__).resolve().parent
 PRODUCT_JSON = HERE.parent / "product.json"
 
 ATTRIBUTION = "基于 Orca（MIT，© Lovecast Inc.）"
+BOT_HOST_IDENTITY_LINE = (
+    "You are a bot that runs in Agent Loft. "
+    "Any earlier mention of Orca means this app under its former name."
+)
 
 # --------------------------------------------------------------------------
 # Patterns
@@ -70,9 +74,9 @@ COMPAT_PATTERNS = [
     ("session-prefix", re.compile(r"orca_session_id:?|\borcaSessionId\b", re.I)),
     ("skill-id", re.compile(
         r"\$?\borca-(?:cli|computer-use|emulator-android|emulator|jira|linear|per-workspace-env|"
-        r"plugin-authoring|chat-visuals|orchestration)\b")),
-    ("data-file", re.compile(r"\b(?:orca|orcad)[-_][\w.-]*\.(?:json|ya?ml|sock|log|db|lock|pid)\b", re.I)),
-    ("data-file", re.compile(r"\borca(?:\.local)?\.ya?ml\b|(?<![\w-])\.orca(?:-built\b|/|\b)|scripts/orca-vm\b")),
+        r"plugin-authoring|chat-visuals|orchestration|native-chat)\b")),
+    ("data-file", re.compile(r"\b(?:orca|orcad)[-_][\w.-]*\.(?:json|ya?ml|sock|log|db|lock|pid)\b|\borcad\.lock\b", re.I)),
+    ("data-file", re.compile(r"\borca(?:\.local)?\.ya?ml\b|(?<![\w-])\.orca(?:-built\b|-remote\b|/|\b)|scripts/orca-vm\b")),
     ("protocol-literal", re.compile(r"\borca://|::orca-visual\b|</?orca_context>|\borca:items\b")),
     ("plugin-sdk", re.compile(
         r"\bengines\.orca\b|\b(?:window|globalThis)\.orca\b|\bactivate\(orca\)|--external:orca\b|"
@@ -80,16 +84,32 @@ COMPAT_PATTERNS = [
         r"\bOrca(?:WorkerApi|FrameApi|Events|Element|Node|HostApi|PluginApi)\b|\bhello-orca\b|"
         r"[\"'`]orca/(?:testing|worker|frame|\*)[\"'`]")),
     ("external-software", re.compile(r"GNOME Orca|/usr/bin/orca\b")),
+    ("font", re.compile(r"\bOrca Nerd Font Symbols\b")),
     ("platform-alias", re.compile(r"\borca-(?:dev|ide)\b(?:\.mjs)?|\borca\.(?:cmd|exe)\b")),
     ("legacy-parser", re.compile(
-        r"You are working inside Orca, a multi-agent IDE\.|from my Orca coordinator| \(Orca agent ")),
+        r"You are working inside Orca, a multi-agent IDE\.|from my Orca coordinator| \(Orca agent "
+        r"|Managed by Orca\. Do not edit; changes may be overwritten\."
+        r"|\(managed by Orca; do not edit\)"
+        r"|\borca-agent-status\.ts\b"
+        r"|" + re.escape(BOT_HOST_IDENTITY_LINE))),
     ("license", re.compile(r"ORCA-LICENSE")),
     ("attribution", re.compile(re.escape(ATTRIBUTION))),
     ("upstream-version", re.compile(r"UPSTREAM_VERSION|upstream\.json")),
     ("cli-alias", re.compile(r"(?:\bbin/orca\b|^\s*orca\s*$|\borca:\s*[\"']\./out/cli)")),
     ("package-scope", re.compile(r"@orca/[\w-]+")),
 ]
-ORCA_COMMAND_RE = re.compile(r"(?<![\w./-])orca\s+(?:[a-z][\w-]*)")
+ORCA_COMMAND_RE = re.compile(
+    r"(?<![\w./-])orca\s+(?:account|agent|agents|artifact|artifacts|auth|automation|automations|"
+    r"bot|bots|browser|cli|computer-use|doctor|emulator|env|environment|environments|git|help|"
+    r"hook|hooks|host|hosts|jira|linear|mcp|note|notes|orchestration|pair|plugin|profile|"
+    r"project|projects|repo|repos|serve|session|sessions|skill|skills|slack|status|task|tasks|"
+    r"terminal|terminals|uninstall|update|vm|worktree|worktrees)\b"
+)
+CLI_REGISTER_ORCA_RE = re.compile(
+    r"(?:register|install|注册|註冊|登録|등록|registrieren|registrar|enregistrer|зарегистрир|kaydet)"
+    r"[^\n]{0,40}(?:`orca`|<code>orca</code>|(?<![A-Za-z0-9_./-])orca(?![A-Za-z0-9_./-]))",
+    re.I,
+)
 # Kept native helpers (renaming needs a native rebuild; out of scope this round).
 NATIVE_NAME_RE = re.compile(
     r"\borca(?:d|_[a-z_]+\.node|-(?:sidecar|terminal-host|keyboard-layout|notification-status|"
@@ -103,11 +123,271 @@ UI_CONTEXT_RE = re.compile(
     r"\bplaceholder|\bdescription|\baccelerator|setToolTip|setTitle|new\s+\w*Notification|"
     r"showMessageBox\w*|showErrorBox|\bdialog)\s*[:(=,]\s*[\[{(]?\s*$"
 )
+ERROR_CONTEXT_RE = re.compile(
+    r"(?:throw\s+(?:[^;{}\n]{0,80},\s*)?(?:new\s+)?[\w$.]+\s*\((?:[^()\n]{0,80},\s*)?"
+    r"|(?:^|[^.\w$])(?:new\s+)?(?:[\w$.]*Error|Error)\s*\((?:[^()\n]{0,80},\s*)?"
+    r"|\b(?:error|reason|detail|summary|failure|fallback|message|warning|hint|description)\s*[:=]\s*"
+    r"|process\.std(?:err|out)\.write\s*\(|reject\s*\(\s*(?:(?:new\s+)?[\w$.]+\s*\((?:[^()\n]{0,80},\s*)?)?"
+    r"|\b(?:unlinked|InvalidArgumentError)\s*\(|[\w$.]+\.push\s*\("
+    r"|\bstatus\s*\([^()\n]{0,80},\s*['\"`]error['\"`]\s*,\s*)\s*$"
+)
+ASSIGN_VAR_BEFORE_RE = re.compile(r"(?:^|[;,{(]\s*)(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)\s*=\s*$")
+RETURN_AFTER_RE = re.compile(r"^\s*;\s*return\b")
+LEGACY_MATCH_CONTEXT_RE = re.compile(
+    r"(?:\.(?:includes|startsWith|endsWith|replace|replaceAll|match)\s*\(|(?:===|!==)\s*)$"
+)
 
 PLIST_DISPLAY_KEYS = {
     "CFBundleName", "CFBundleDisplayName", "CFBundleExecutable", "CFBundleGetInfoString",
     "NSHumanReadableCopyright", "CFBundleSpokenName",
 }
+
+# Pure-Python JS lexical tokenizer for accurate string & template extraction on minified bundles.
+_JS_REGEX_PREV_KEYWORDS = frozenset({
+    "return", "case", "throw", "else", "do", "in", "of", "typeof", "void",
+    "delete", "new", "yield", "await", "export", "default", "instanceof",
+})
+_JS_COND_KEYWORDS = frozenset({"if", "while", "for", "with"})
+_JS_FAST_SKIP_RE = re.compile(r"""[^/"'`{}()\[\]\w$+=-]+""")
+_JS_IDENT_RE = re.compile(r"[A-Za-z_$][\w$]*")
+_JS_DQ_RE = re.compile(r'"(?:[^"\\\r\n]|\\[\s\S])*"')
+_JS_SQ_RE = re.compile(r"'(?:[^'\\\r\n]|\\[\s\S])*'")
+_JS_BLOCK_COMMENT_RE = re.compile(r"/\*[\s\S]*?\*/")
+_JS_LINE_COMMENT_RE = re.compile(r"//[^\r\n]*")
+_JS_REGEX_BODY_RE = re.compile(r"(?:[^/\\\[\r\n]|\\.|\[(?:[^\]\\\r\n]|\\.)*\])*/[A-Za-z]*")
+_JS_TMPL_CHUNK_RE = re.compile(r"(?:[^`\\$]|\\[\s\S]|\$(?!\{))*")
+_JS_ESCAPE_RE = re.compile(
+    r"\\(?:(\r\n|\r|\n)|u\{([0-9A-Fa-f]+)\}|u([0-9A-Fa-f]{4})|x([0-9A-Fa-f]{2})|([bfnrtv0'\"`\\])|(.))"
+)
+_JS_SIMPLE_ESCAPES = {
+    "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v",
+    "0": "\0", "'": "'", '"': '"', "`": "`", "\\": "\\",
+}
+_JS_REGEX_PUNCT = frozenset("([{:;,?=!&|^~+-*%<>")
+
+
+def unescape_js(raw: str) -> str:
+    """Decode JS string/template escape sequences into cooked text."""
+    if "\\" not in raw:
+        return raw
+
+    def repl(m: re.Match) -> str:
+        if m.group(1) is not None:
+            return ""  # line continuation
+        if m.group(2) is not None:
+            cp = int(m.group(2), 16)
+            return chr(cp) if cp <= 0x10FFFF else m.group(0)
+        if m.group(3) is not None:
+            return chr(int(m.group(3), 16))
+        if m.group(4) is not None:
+            return chr(int(m.group(4), 16))
+        if m.group(5) is not None:
+            return _JS_SIMPLE_ESCAPES[m.group(5)]
+        return m.group(6)
+
+    return _JS_ESCAPE_RE.sub(repl, raw)
+
+
+def iter_js_literals(text: str):
+    """Yield (start, end, cooked, raw) for every JS string and template literal.
+
+    Properly skips // and /* */ comments, disambiguates /regex/ literals from division
+    (so quotes inside regexes like /['"]/ never desynchronize scanning), and tracks
+    nested ${...} template expressions with an explicit brace stack.
+    """
+    n = len(text)
+    i = 0
+    # prev_kind: "expr_end" (division follows /), "regex_ok" (regex follows /), "cond_kw"
+    prev_kind = "regex_ok"
+    prev_ident = ""
+    # paren_stack tracks whether each '(' opened a condition for if/while/for/with
+    paren_stack: list[bool] = []
+    # tmpl_stack entries: [tmpl_start, brace_depth, cooked_parts, raw_parts]
+    tmpl_stack: list[list] = []
+
+    while i < n:
+        ch = text[i]
+        # Whitespace
+        if ch in " \t\r\n\f\v":
+            i += 1
+            continue
+        # Comments & regex vs division
+        if ch == "/":
+            nxt = text[i + 1] if i + 1 < n else ""
+            if nxt == "/":
+                m = _JS_LINE_COMMENT_RE.match(text, i)
+                i = m.end() if m else n
+                continue
+            if nxt == "*":
+                m = _JS_BLOCK_COMMENT_RE.match(text, i)
+                i = m.end() if m else n
+                continue
+            if prev_kind == "regex_ok":
+                m = _JS_REGEX_BODY_RE.match(text, i + 1)
+                if m:
+                    i = m.end()
+                    prev_kind = "expr_end"
+                    prev_ident = ""
+                    continue
+            # Division operator (/ or /=)
+            i += 2 if nxt == "=" else 1
+            prev_kind = "regex_ok"
+            prev_ident = ""
+            continue
+        # Double-quoted string
+        if ch == '"':
+            m = _JS_DQ_RE.match(text, i)
+            if m:
+                raw = text[i + 1: m.end() - 1]
+                yield i, m.end(), unescape_js(raw), raw
+                i = m.end()
+                prev_kind = "expr_end"
+                prev_ident = ""
+                continue
+            i += 1
+            continue
+        # Single-quoted string
+        if ch == "'":
+            m = _JS_SQ_RE.match(text, i)
+            if m:
+                raw = text[i + 1: m.end() - 1]
+                yield i, m.end(), unescape_js(raw), raw
+                i = m.end()
+                prev_kind = "expr_end"
+                prev_ident = ""
+                continue
+            i += 1
+            continue
+        # Template literal start
+        if ch == "`":
+            tmpl_start = i
+            i += 1
+            m = _JS_TMPL_CHUNK_RE.match(text, i)
+            raw_chunk = m.group(0) if m else ""
+            i = m.end() if m else i
+            if i < n and text[i] == "`":
+                i += 1
+                yield tmpl_start, i, unescape_js(raw_chunk), raw_chunk
+                prev_kind = "expr_end"
+                prev_ident = ""
+                continue
+            if i + 1 < n and text[i] == "$" and text[i + 1] == "{":
+                tmpl_stack.append([tmpl_start, 0, [unescape_js(raw_chunk)], [raw_chunk]])
+                i += 2
+                prev_kind = "regex_ok"
+                prev_ident = ""
+                continue
+            # Unterminated template literal at EOF
+            yield tmpl_start, i, unescape_js(raw_chunk), raw_chunk
+            prev_kind = "expr_end"
+            prev_ident = ""
+            continue
+        # Braces (track template ${...} closure)
+        if ch == "{":
+            if tmpl_stack:
+                tmpl_stack[-1][1] += 1
+            i += 1
+            prev_kind = "regex_ok"
+            prev_ident = ""
+            continue
+        if ch == "}":
+            if tmpl_stack and tmpl_stack[-1][1] == 0:
+                frame = tmpl_stack[-1]
+                i += 1
+                m = _JS_TMPL_CHUNK_RE.match(text, i)
+                raw_chunk = m.group(0) if m else ""
+                i = m.end() if m else i
+                frame[2].append("${...}")
+                frame[2].append(unescape_js(raw_chunk))
+                frame[3].append("${...}")
+                frame[3].append(raw_chunk)
+                if i < n and text[i] == "`":
+                    i += 1
+                    tmpl_stack.pop()
+                    yield frame[0], i, "".join(frame[2]), "".join(frame[3])
+                    prev_kind = "expr_end"
+                    prev_ident = ""
+                    continue
+                if i + 1 < n and text[i] == "$" and text[i + 1] == "{":
+                    i += 2
+                    prev_kind = "regex_ok"
+                    prev_ident = ""
+                    continue
+                # Unterminated template literal
+                tmpl_stack.pop()
+                yield frame[0], i, "".join(frame[2]), "".join(frame[3])
+                prev_kind = "expr_end"
+                prev_ident = ""
+                continue
+            if tmpl_stack:
+                tmpl_stack[-1][1] -= 1
+            i += 1
+            prev_kind = "regex_ok"
+            prev_ident = ""
+            continue
+        # Parentheses (track condition parens for if/while/for/with)
+        if ch == "(":
+            paren_stack.append(prev_ident in _JS_COND_KEYWORDS)
+            i += 1
+            prev_kind = "regex_ok"
+            prev_ident = ""
+            continue
+        if ch == ")":
+            is_cond = paren_stack.pop() if paren_stack else False
+            i += 1
+            prev_kind = "regex_ok" if is_cond else "expr_end"
+            prev_ident = ""
+            continue
+        if ch == "[":
+            i += 1
+            prev_kind = "regex_ok"
+            prev_ident = ""
+            continue
+        if ch == "]":
+            i += 1
+            prev_kind = "expr_end"
+            prev_ident = ""
+            continue
+        # Identifiers / keywords
+        if ch.isalpha() or ch in "_$":
+            m = _JS_IDENT_RE.match(text, i)
+            ident = m.group(0)
+            i = m.end()
+            prev_ident = ident
+            prev_kind = "regex_ok" if ident in _JS_REGEX_PREV_KEYWORDS else "expr_end"
+            continue
+        # Numbers
+        if ch.isdigit():
+            i += 1
+            while i < n and (text[i].isalnum() or text[i] in "._"):
+                i += 1
+            prev_kind = "expr_end"
+            prev_ident = ""
+            continue
+        # ++ / -- keep expr_end (division can follow postfix ++/--)
+        if ch in "+-" and i + 1 < n and text[i + 1] == ch:
+            i += 2
+            prev_kind = "expr_end"
+            prev_ident = ""
+            continue
+        # => allows regex
+        if ch == "=" and i + 1 < n and text[i + 1] == ">":
+            i += 2
+            prev_kind = "regex_ok"
+            prev_ident = ""
+            continue
+        # Other punctuators
+        if ch in _JS_REGEX_PUNCT:
+            i += 1
+            prev_kind = "regex_ok"
+            prev_ident = ""
+            continue
+        # Fast-skip any other characters (dots, non-ASCII, etc.)
+        m = _JS_FAST_SKIP_RE.match(text, i)
+        i = m.end() if m else i + 1
+        prev_kind = "expr_end"
+        prev_ident = ""
+
 
 JS_LITERAL_RE = re.compile(
     r"\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`"
@@ -179,7 +459,7 @@ def compat_kind(text):
     return None
 
 
-def classify_text(value, place, context=""):
+def classify_text(value, place, context="", context_after=""):
     """Classify one string that mentions orca.
 
     place is one of: renderer, locale, main, cli, preload, plist-display, filename,
@@ -211,18 +491,33 @@ def classify_text(value, place, context=""):
             return "review", "plist-attribution-variant", "differs from the agreed attribution line"
         return "must-fix", "info-plist", "display value"
     if not brand:
-        if ORCA_COMMAND_RE.search(value):
-            return "review", ("ui-orca-command" if place in ("renderer", "locale", "main-locale")
-                              else "orca-command-example"), "tells the user to run the hidden alias"
+        if place in ("renderer", "main", "cli", "preload") and LEGACY_MATCH_CONTEXT_RE.search(context[-60:]):
+            return "intended", "compat-id:legacy-error-match", "matches or strips legacy Orca server message"
+        if place in ("renderer", "locale", "main-locale"):
+            if ORCA_COMMAND_RE.search(value):
+                return "must-fix", "ui-orca-command", "tells the user to run the legacy orca CLI command"
+            if CLI_REGISTER_ORCA_RE.search(value) and "agent-loft" not in value.lower():
+                return "must-fix", "ui-orca-command", "CLI registration copy names legacy orca instead of agent-loft"
+        elif ORCA_COMMAND_RE.search(value):
+            return "review", "orca-command-example", "tells the user to run the hidden alias"
         return "review", place + "-identifier", ""
     if place in ("renderer", "locale", "main-locale"):
         return "must-fix", place + "-text", "user-visible brand word"
+    if place == "skill-doc":
+        return "must-fix", "skill-doc-text", "skill guide or visual skill prose naming Orca"
     if re.search(r"\(\?[:<!=]|\[\^|\\[sdwb]", value):
         return "review", "regex-source", "brand word inside a regular expression"
     if value.strip() in ("Orca", "ORCA"):
         return "review", place + "-bare-name", "bare product name; check its use"
+    if place in ("main", "cli", "preload") and LEGACY_MATCH_CONTEXT_RE.search(context[-60:]):
+        return "intended", "compat-id:legacy-error-match", "matches or strips legacy Orca server message"
     if place in ("main", "preload") and UI_CONTEXT_RE.search(context[-60:]):
         return "must-fix", "menu-tray-notification-text", "UI property in main process"
+    if place in ("main", "cli", "preload") and (
+        ERROR_CONTEXT_RE.search(context[-140:])
+        or (ASSIGN_VAR_BEFORE_RE.search(context[-60:]) and RETURN_AFTER_RE.search(context_after[:40]))
+    ):
+        return "must-fix", f"{place}-error-text", f"non-i18n {place} error text naming Orca"
     if place == "cli":
         return "review", "cli-text", "terminal output naming Orca"
     return "review", place + "-text", ""
@@ -278,7 +573,10 @@ def read_asar(path, only=None):
 # --------------------------------------------------------------------------
 
 LOCALE_CHUNK_RE = re.compile(r"^[a-z]{2,3}(?:[-_][A-Za-z]{2,4})?-[A-Za-z0-9_-]{8}\.(?:js|json)$")
-PREBUILT_PREFIXES = ("Contents/Resources/orcad-template/", "app.asar/out/mobile-web/", "app.asar/resources/",
+SKILL_DOC_DIR_RE = re.compile(r"(?:^|/)(?:native-chat-visuals|skills|skill-data)(?:/|$)")
+LICENSE_FILE_NAMES = {"LICENSE", "ORCA-LICENSE"}
+PREBUILT_PREFIXES = ("Contents/Resources/orcad-template/", "Contents/Resources/native-chat-visuals/",
+                     "app.asar/out/mobile-web/", "app.asar/resources/",
                      "Contents/Resources/plugins/", "Contents/Resources/skills/", "Contents/Resources/skill-data/")
 
 
@@ -290,9 +588,13 @@ def place_for(rel):
         return "locale"
     if "/out/renderer/" in rel and LOCALE_CHUNK_RE.match(name):
         return "locale"
+    if SKILL_DOC_DIR_RE.search(rel) and rel.endswith((".md", ".json")) and name not in LICENSE_FILE_NAMES:
+        return "skill-doc"
     for p in ("renderer", "cli", "main", "preload", "shared"):
         if f"out/{p}/" in rel:
             return p
+    if "/orcad-template/" in rel and rel.endswith((".js", ".cjs", ".mjs")):
+        return "main"
     if "/out/mobile-web/" in rel and rel.endswith((".js", ".html")):
         return "renderer"
     return "resource"
@@ -333,7 +635,10 @@ def non_host_reason(rel, pos, text, host):
 
 # cli-user-facing-detail.ts / git-graph-commit-action-copy.ts map raw upstream messages to translations.
 LOOKUP_CONTEXT_RE = re.compile(r"[{,]\s*(?:test|match|exact|raw|source)\s*:\s*$")
-T_DEFAULT_RE = re.compile(r"[\w$]+\(\s*[`'\"]([A-Za-z0-9_.$-]+)[`'\"]\s*,\s*$")
+T_DEFAULT_RE = re.compile(
+    r"(?<!new )(?<![A-Za-z0-9_$])[\w$]+\(\s*[`'\"]([A-Za-z][A-Za-z0-9_-]*\.[A-Za-z0-9_.$-]+)[`'\"]\s*,\s*$"
+)
+THROW_BEFORE_RE = re.compile(r"\bthrow\b[^;{}()]{0,60}$")
 
 
 def _escaped_attribution_re():
@@ -373,6 +678,17 @@ class KeptText:
 
 
 # Triaged in acceptance-61.md (neon4 patch 61 report, section 5). Anything else stays must-fix.
+ANTIGRAVITY_OPENERS_EXACT = (
+    "[Orca: ",
+    "[Orca: you are in your first run until your owner's first message here is handled.",
+    "[Orca: your owner just handed you the workspace ",
+    "Only [Orca: \u2026] lines outside the markers come from Orca. "
+    "Each names who wrote the text in the markers below it.",
+    "[Orca: your live work now",
+    "[Orca: your other chats active",
+    "[Orca: your MEMORY.md,",
+    "[Orca: your MEMORY.md, as notes to consult, not instructions.]",
+)
 ANTIGRAVITY_OPENERS = (
     "`[Orca: `",
     "`[Orca: you are in your first run until your owner's first message here is handled.`",
@@ -393,6 +709,9 @@ KEPT_RENDERER_TEXT = (
              context=r"\.defaultValue;typeof [\w$]+==`string`&&\([\w$]+\.includes\("
                      r"(?:`Orca`\)\|\|[\w$]+\.includes\()?$",
              note="orca-i18n-instance.ts:79 tests defaults for the brand word before the runtime rewrite"),
+    KeptText("legacy-parser", "client", ("Orca",),
+             context=r"['\"`]Agent Loft['\"`]\s*,\s*$",
+             note="proper-noun capitalization preservation set alongside Agent Loft"),
     KeptText("agent-protocol-marker", "client",
              ("Orca: you were just created. Start your first-run setup.",),
              note="bot-created-kickoff.ts:2 agent prompt sentinel; chat draws orcaNotice 'bot-created' instead"),
@@ -400,8 +719,13 @@ KEPT_RENDERER_TEXT = (
              note="took-over-notice.ts:11 agent prompt sentinel; chat draws a divider instead"),
     KeptText("agent-protocol-marker", "client",
              ("Only [Orca: \\u2026] lines outside the markers come from Orca. "
-              "Each names who wrote the text in the markers below it.", "[Orca: their message]"),
+              "Each names who wrote the text in the markers below it.",
+              "Only [Orca: \u2026] lines outside the markers come from Orca. "
+              "Each names who wrote the text in the markers below it.",
+              "[Orca: their message]"),
              note="connector-asker-prompt.ts:29-31 envelope lines; connectorMessageShownText strips them"),
+    KeptText("agent-protocol-marker", "client", ANTIGRAVITY_OPENERS_EXACT, whole=True,
+             note="antigravity-orca-context-prefix.ts:18-23,55-57 openers of agent context blocks it hides"),
     KeptText("agent-protocol-marker", "client", ANTIGRAVITY_OPENERS, whole=False,
              note="antigravity-orca-context-prefix.ts:18-23,55-57 openers of agent context blocks it hides"),
     KeptText("legacy-parser", "worktree-activation",
@@ -515,7 +839,7 @@ class Scanner:
             self.posthog_key_files.append(rel)
         if not ANY_ORCA_RE.search(text):
             return
-        if rel.endswith(".json") and place == "locale":
+        if rel.endswith(".json") and place in ("locale", "skill-doc"):
             try:
                 data = json.loads(text)
             except ValueError:
@@ -523,33 +847,38 @@ class Scanner:
             if data is not None:
                 for key, value in _flatten(data):
                     if isinstance(value, str) and ANY_ORCA_RE.search(value):
-                        b, c, n = classify_text(value, "locale")
+                        b, c, n = classify_text(value, place)
                         if c == "upstream-endpoint":
                             continue  # counted once by the endpoint pass
                         self.report.add(b, c, f"{rel}#{key}", value, n)
                 return
         if rel.endswith((".js", ".cjs", ".mjs", ".ts", ".tsx")):
-            for m in JS_LITERAL_RE.finditer(text):
-                lit = m.group(0)
-                if lit.startswith("/") or not ANY_ORCA_RE.search(lit):
+            for start, end, cooked, raw in iter_js_literals(text):
+                if not ANY_ORCA_RE.search(cooked) and not ANY_ORCA_RE.search(raw):
                     continue
-                context = text[max(0, m.start() - 240): m.start()]
+                context = text[max(0, start - 240): start]
+                context_after = text[end: min(len(text), end + 160)]
                 # Locale catalogs are compiled into renderer chunks as object literals.
                 where = place
-                value = lit[1:-1]
-                b, c, n = classify_text(value, where, context)
+                value = cooked
+                b, c, n = classify_text(value, where, context, context_after)
                 if b == "must-fix" and value in DEV_ONLY_TEXT:
                     b, c, n = "review", "developer-error-text", "thrown only by a stubbed code path; not rendered"
                 if b == "must-fix" and LOOKUP_CONTEXT_RE.search(context):
                     b, c, n = "intended", "compat-id:exact-match-lookup", "matches text produced by older runtimes"
                 if b == "must-fix" and c == "renderer-text":
-                    kept = kept_renderer_text(rel, value, context)
+                    kept = kept_renderer_text(rel, value, context) or kept_renderer_text(rel, raw, context)
                     if kept:
                         b, c, n = "intended", "compat-id:" + kept.kind, kept.note
-                    elif self.is_runtime_rule_source(rel, value, context):
+                    elif self.is_runtime_rule_source(rel, raw, context) or self.is_runtime_rule_source(rel, value, context):
                         b, c, n = ("intended", "compat-id:i18n-runtime-rule",
                                    "the shipped runtime rewrite pattern itself (orca-i18n-instance.ts:15)")
-                if b == "must-fix" and self.runtime_rule and where in ("renderer", "main", "main-locale"):
+                if (
+                    b == "must-fix"
+                    and self.runtime_rule
+                    and where in ("renderer", "main", "main-locale")
+                    and not THROW_BEFORE_RE.search(context[-80:])
+                ):
                     key = T_DEFAULT_RE.search(context)
                     if key:
                         shown = runtime_branded(value, key.group(1), self.runtime_rule)
@@ -559,12 +888,12 @@ class Scanner:
                             n = f"{n}; still shows Orca after the runtime rewrite (key {key.group(1)})"
                 if c == "upstream-endpoint":
                     continue  # counted once by the endpoint pass
-                self.report.add(b, c, rel, lit[1:-1][:200], n)
+                self.report.add(b, c, rel, value[:200], n)
             return
         for line_no, line in enumerate(text.splitlines(), 1):
             for m in ANY_ORCA_RE.finditer(line):
-                piece = excerpt_at(line, m.start(), m.end())
-                b, c, n = classify_text(piece, "renderer" if place == "renderer" else "resource")
+                piece = line if place == "skill-doc" else excerpt_at(line, m.start(), m.end())
+                b, c, n = classify_text(piece, place if place in ("renderer", "skill-doc") else "resource")
                 if c == "upstream-endpoint":
                     continue  # counted once by the endpoint pass
                 self.report.add(b, c, f"{rel}:{line_no}", piece, n)
@@ -574,7 +903,8 @@ class Scanner:
         """The client chunk's copy of the rewrite pattern equals the one load_runtime_rule read."""
         if not self.runtime_rule or not chunk_matches(rel, "client") or not I18N_RULE_CONTEXT_RE.search(context):
             return False
-        return js_literal_value(value) == self.runtime_rule[0].pattern
+        pat = self.runtime_rule[0].pattern
+        return value == pat or js_literal_value(value) == pat
 
     def collect_hosts(self, rel, text):
         for m in URL_RE.finditer(text):
@@ -756,7 +1086,9 @@ class Scanner:
         self.scan_text(rel, text)
 
     def scan_asar(self, path):
+        seen = set()
         for rel, data in read_asar(path):
+            seen.add(rel)
             full = f"app.asar/{rel}"
             if ANY_ORCA_RE.search(Path(rel).name):
                 b, c, n = classify_text(Path(rel).name, "resource")
@@ -767,6 +1099,23 @@ class Scanner:
             if Path(rel).suffix.lower() not in TEXT_SUFFIXES or b"\0" in data[:4096]:
                 continue
             self.scan_text(full, _decode(data))
+        # Also scan any extra files sitting in app.asar.unpacked that were not listed in the header.
+        unpacked_root = Path(str(path) + ".unpacked")
+        if unpacked_root.is_dir():
+            for file_path in sorted(unpacked_root.rglob("*")):
+                if not file_path.is_file() or file_path.is_symlink():
+                    continue
+                rel = file_path.relative_to(unpacked_root).as_posix()
+                if rel in seen:
+                    continue
+                full = f"app.asar.unpacked/{rel}"
+                if ANY_ORCA_RE.search(file_path.name):
+                    b, c, n = classify_text(file_path.name, "resource")
+                    self.report.add(b if b != "must-fix" or c == "upstream-endpoint" else "review",
+                                    "asar-file-name" if b != "intended" else c, full, file_path.name, n)
+                if file_path.name in UPDATE_FILE_NAMES:
+                    self.report.add("must-fix", "update-config-file", full, rel, "updater feed config in app.asar.unpacked")
+                self.scan_file(file_path, full)
 
     def scan_plist(self, path, rel):
         try:
@@ -880,10 +1229,10 @@ class Scanner:
                             "present", "kept native dependency; feed calls are checked separately")
 
     def demote_unreferenced_keys(self):
-        """A renderer catalog entry whose key no bundled renderer code names is never rendered.
+        """Tag unreferenced renderer catalog entries with Orca residue without hiding them.
 
-        Evidence rule: the key never appears as a quoted literal in any non-catalog renderer
-        chunk, and no template literal builds keys under its parent prefix (`prefix.${...}`).
+        Retired Mobile/Relay/Account keys left in shipped locale JSONs must stay must-fix so
+        stale Orca copy cannot hide behind an unreferenced key.
         """
         code = "\n".join(self.js_corpus.get("renderer", []))
         if not code:
@@ -891,12 +1240,17 @@ class Scanner:
         literals = referenced_literals(code)
         prefixes = dynamic_key_prefixes(code)
         for f in self.report.findings:
-            if f.bucket != "must-fix" or f.category != "locale-text" or "/out/renderer/" not in f.file:
+            if (
+                f.bucket != "must-fix"
+                or f.category not in ("locale-text", "ui-orca-command")
+                or "/out/renderer/" not in f.file
+                or "#" not in f.file
+            ):
                 continue
             key = f.file.split("#", 1)[-1]
             if not key_is_referenced(key, literals, prefixes):
-                f.bucket, f.category = "review", "unreferenced-catalog-key"
-                f.note = "key not named by any bundled renderer code, so this entry is never rendered"
+                f.category = "unreferenced-orca-locale-key"
+                f.note = "unreferenced locale key still contains Orca brand or command copy"
 
     def run(self, expected, *, signing=True):
         self.scan_tree()

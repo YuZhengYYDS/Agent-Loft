@@ -2,7 +2,7 @@
 
 # <img src="web/img/loft.svg" width="40" height="40" align="absmiddle" alt=""> Agent Loft
 
-[![MIT License](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.4) [![Build and test status on main](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![macOS arm64 and Windows x64](https://img.shields.io/badge/Platform-macOS%20arm64%20%7C%20Windows%20x64-64748b?style=flat-square)](#downloads)
+[![MIT License](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.5) [![Build and test status on main](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![macOS arm64 and Windows x64](https://img.shields.io/badge/Platform-macOS%20arm64%20%7C%20Windows%20x64-64748b?style=flat-square)](#downloads)
 
 [简体中文](README.md)　·　**English (EN)**
 
@@ -10,7 +10,7 @@
 
 Manage projects and Git worktrees, run agent chats and integrated terminals, review Git diffs, track items, and collaborate across bot groups and the pixel office in one window.
 
-[📦 Download v1.6.4](#downloads)　 [✨ Features](#features)　 [🔐 Permissions & Computer Use](#permissions)　 [💻 CLI](#cli)　 [🛠️ Build locally](studio/README.md#english)
+[📦 Download v1.6.5](#downloads)　 [🆕 What's New in v1.6.5](#whats-new-165)　 [✨ Features](#features)　 [🔐 Permissions & Computer Use](#permissions)　 [💻 CLI](#cli)　 [🛠️ Build locally](studio/README.md#english)
 
 </div>
 
@@ -20,11 +20,11 @@ Manage projects and Git worktrees, run agent chats and integrated terminals, rev
 
 ## 📦 Downloads
 
-[**Release v1.6.4**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.4) · December 18, 2026 · [SHA256SUMS.txt checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases)
+[**Release v1.6.5**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.5) · December 19, 2026 · [SHA256SUMS.txt checksums](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.5/SHA256SUMS.txt) · [All releases](https://github.com/YuZhengYYDS/Agent-Loft/releases)
 
 | System | Processor | Package | Checksum |
 | --- | --- | --- | --- |
-| 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.4-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/Agent-Loft-1.6.4-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt) |
+| 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.5-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.5/Agent-Loft-1.6.5-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.5/SHA256SUMS.txt) |
 
 **Windows x64** · [Build and verify the portable desktop ZIP](studio/WINDOWS.md#english). The linked v1.6.4 Release contains the macOS build. Extract the entire Windows ZIP and launch `Agent Loft\Agent Loft.exe`. The Windows build is unsigned.
 
@@ -34,14 +34,54 @@ Manage projects and Git worktrees, run agent chats and integrated terminals, rev
 
 ## 🚀 First Launch and Verification on macOS
 
-Agent Loft v1.6.4 is locally ad-hoc signed and is not notarized by Apple. Follow these steps on first launch:
+Agent Loft v1.6.5 is locally ad-hoc signed and is not notarized by Apple. Follow these steps on first launch:
 
-1. **Verify the official source and SHA-256 checksum first**: Confirm the archive came from the official GitHub Release above, download [`SHA256SUMS.txt`](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt), and verify the archive checksum before opening it:
+1. **Verify the official source and SHA-256 checksum first**: Confirm the archive came from the official GitHub Release above, download [`SHA256SUMS.txt`](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.5/SHA256SUMS.txt), and verify the archive checksum before opening it:
    ```bash
-   shasum -a 256 Agent-Loft-1.6.4-macOS-arm64.zip
+   shasum -a 256 Agent-Loft-1.6.5-macOS-arm64.zip
    ```
 2. **Unzip and move to Applications**: Once the checksum matches `SHA256SUMS.txt`, extract the archive and move `Agent Loft.app` to `/Applications` (avoid cloud-synced folders so Finder extended attributes do not interfere with signature verification).
 3. **Open via macOS Privacy & Security**: Right-click `Agent Loft.app` → **Open**. If macOS still warns that the developer cannot be verified, open **System Settings → Privacy & Security** and click **Open Anyway**.
+
+<a id="whats-new-165"></a>
+
+## 🆕 What's New & Compatibility in v1.6.5
+
+Agent Loft v1.6.5 transitions to `agent-loft` naming across CLI, skills, configs, and runtime markers with a **one-release compatibility window** (legacy aliases and names are scheduled for removal in **v1.7.0**), alongside hazard fixes and UI/locale copy cleanup:
+
+### Naming & v1.6.5 Compatibility Summary
+
+| Surface | v1.6.5 Primary Name | v1.6.5 Compatibility (legacy aliases removed in v1.7.0) |
+| --- | --- | --- |
+| **Primary CLI** | `agent-loft` | The app bundle keeps the `bin/orca` symlink alias in v1.6.5 (bare `orca` works in a regular terminal only if that alias is on `PATH`; scheduled for removal in v1.7.0); bot/worker launch templates use `"${AGENT_LOFT_CLI_COMMAND:-agent-loft}"` while still exporting/parsing `ORCA_CLI_COMMAND`. |
+| **8 Built-in Skills** | `agent-loft-cli`, `agent-loft-computer-use`, `agent-loft-emulator`, `agent-loft-emulator-android`, `agent-loft-jira`, `agent-loft-linear`, `agent-loft-per-workspace-env`, `agent-loft-plugin-authoring` | Legacy `orca-*` forwarding stubs remain callable in v1.6.5 and are scheduled for removal in v1.7.0. |
+| **Inline Chat Visuals** | Plugin `agent-loft-native-chat`, skill `agent-loft-chat-visuals`, directive `::agent-loft-visual` | Legacy `orca-chat-visuals` forwarding stub and `::orca-visual` rendering remain supported in v1.6.5. |
+| **Repo Config & Plugin Manifest** | `agent-loft.yaml`, `agent-loft-plugin.json` | Falls back to `orca.yaml` / `orca-plugin.json` when the new file is absent; if both exist, only the new file is used and a one-time warning is logged. |
+| **Deep Links & Env Vars** | `agent-loft://`, `AGENT_LOFT_*` | Legacy `orca://` remains supported; environment variables read `AGENT_LOFT_*` first (including explicit empty values) before falling back to `ORCA_*`. |
+| **Context & Session Markers** | `[Agent Loft: …]`, `<agent_loft_context>`, `agent-loft:items`, `agent_loft_session_id:` | Dual-reads/parses legacy `[Orca: …]`, `<orca_context>`, `orca:items`, and `orca_session_id:` without migrating existing databases. |
+
+### Default Workspace & Project Directories
+
+- **New default & suggested paths**: New workspaces default to **`~/agent-loft/workspaces`**. New projects are suggested under **`~/agent-loft/projects`** unless a custom absolute workspace directory is configured, in which case that directory is suggested.
+- **Existing workspaces are NOT moved**: Upgrading leaves existing workspaces, files, and registered paths intact. If your saved setting previously held the exact old default (`~/orca/workspaces`), upgrading updates the default destination for *new* workspaces to `~/agent-loft/workspaces` without touching existing ones.
+
+### v1.6.5 Hazard Fixes & Copy Cleanup
+
+- **Transcript, helper identity, policy, and desktop-only fixes**:
+  - Antigravity transcript parsing and folding handle both `[Agent Loft: …]` and `[Orca: …]`.
+  - The macOS notification authorization status probe (`orca-notification-status`) is rebuilt and signed under the Agent Loft bundle identity.
+  - Removed the `/Applications/Orca.app` standalone browser fallback on macOS.
+  - Enterprise managed preferences prefer the Agent Loft bundle ID (`com.yuzheng.agentloft.studio`) with fallback to legacy `com.stablyai.orca`, and macOS key-repeat preferences (`ApplePressAndHoldEnabled`) target the Agent Loft bundle ID.
+  - Removed mobile pairing CLI flags and subcommands (`pair --mobile`, `serve --mobile-pairing`, `pair mobile`) while keeping desktop-to-desktop pairing (use `agent-loft pair` with a running desktop app or server to generate an access link; use `agent-loft serve` only for a headless server).
+  - Filtered out 8 cloud-only Slack/Webhook bot templates (retaining 16 local templates) and replaced cloud event suggestions with local schedules or on-demand chat triggers.
+- **Locale, error, and CLI text cleanup**:
+  - Cleaned all 11 locale catalogs (values only, no key renames) and synced inline fallbacks to use `agent-loft` CLI commands, updated CLI registration prompts (noting the legacy `orca` alias), aligned archive-hook warning wording (`agent-loft.yaml`), and neutralized retired Mobile/Relay/Account dead locale entries while keeping live desktop pairing copy (`agent-loft pair`).
+  - Updated non-i18n error messages across main/CLI/preload/shared layers, inline visual skill prose, and bot CLI help directory text, and tightened `studio/tools/check_orca_residue.py` checks.
+- **Cloud leftover cleanup**:
+  - Bot chats with older rules receive a one-time identity clarification on their next rules update, stating that they run in Agent Loft and that Orca is its former name.
+  - Telemetry is disabled in this release: packaged builds do not generate diagnostic bundles and cannot upload or remotely delete them; buttons such as "Send to support" in Settings are hidden, the Privacy page shows diagnostics as disabled, and regular local logs are kept as usual.
+  - Skill references for disabled cloud features (such as Slack cards) are no longer served.
+  - Unused cloud skill-sharing code has been removed.
 
 <a id="features"></a>
 
@@ -148,7 +188,7 @@ Since v1.6.3, Agent Loft encrypts its own new credentials locally; macOS may sti
 
 ## 💻 Command-Line Interface (`agent-loft`)
 
-The desktop app bundles the `agent-loft` CLI. Install it onto your `PATH` from Agent Loft **Settings**, or invoke the bundled launcher directly:
+The desktop app bundles `agent-loft` as its primary CLI and keeps `bin/orca` inside the app bundle for compatibility (bare `orca` works in a regular terminal only if that alias is on `PATH`; scheduled for removal in v1.7.0). Install `agent-loft` onto your `PATH` from Agent Loft **Settings**, or invoke the bundled launcher directly:
 
 ```powershell
 # Windows x64
@@ -165,12 +205,15 @@ Once `agent-loft` is on your `PATH`, common commands include:
 agent-loft --version
 agent-loft --help
 agent-loft open .
+agent-loft skills get agent-loft-cli
 ```
 
 <details>
-<summary>📋 More agent-loft CLI usage</summary>
+<summary>📋 More agent-loft CLI usage and compatibility notes</summary>
 
-- Run `agent-loft <subcommand> --help` to inspect options for workspaces (`worktree`), terminals (`terminal`), bots (`bot`), automations (`automations`), and local plugins (`plugin`).
+- Run `agent-loft <subcommand> --help` to inspect options for workspaces (`worktree`), terminals (`terminal`), bots (`bot`), automations (`automations`), skills (`skills`), and local plugins (`plugin`).
+- Use `agent-loft pair` with a running desktop instance (or server) to generate a desktop-to-desktop access link; use `agent-loft serve` only when you need a headless server (mobile pairing options have been removed). Unless bound to a fixed address, first network pairing can expand listening beyond loopback; share the access link only with trusted devices.
+- During the v1.6.5 compatibility window, the bundle keeps `bin/orca` (bare `orca` works in a regular terminal only if that alias is on `PATH`) and legacy `orca-*` skill names (such as `orca-cli`, `orca-chat-visuals`, and the other 7 `orca-*` skills) continue to work, scheduled for removal in **v1.7.0**; migrate scripts and prompts to `agent-loft` and `agent-loft-*`.
 - The CLI talks directly to your local Agent Loft desktop workbench with no cloud account or relay service required.
 
 </details>
@@ -179,7 +222,7 @@ agent-loft open .
 
 ## 🛡️ Local-First Privacy and Data
 
-- **Local-only desktop app**: Agent Loft v1.6.4 runs locally on your computer with no cloud account, no telemetry, no remote relay, and no mobile sync.
+- **Local-only desktop app**: Agent Loft v1.6.5 runs locally on your computer with no cloud account, no telemetry, no remote relay, and no mobile sync.
 - **Network boundary for update checks**: On the default profile, Windows x64 builds query the public GitHub Releases list on request. Packaged macOS builds also check periodically (see "Update Checks and Manual Updates" below); the request carries no token, cookie, or user information, though GitHub can see your network IP.
 - **Local profile storage**: Workbench settings and local state live in `%APPDATA%\Agent Loft` on Windows and `~/Library/Application Support/Agent Loft/` on macOS.
 - **Agent credentials and boundaries**: Each CLI tool uses your own local sign-in, permissions, and model quota, and may send prompts and relevant project files to its model provider. Review sensitive content before sharing it in a session.
@@ -202,7 +245,7 @@ See the [Windows x64 build guide](studio/WINDOWS.md#english). For full macOS loc
 
 ```bash
 # Build the macOS desktop app locally (requires macOS 13.4+ Apple Silicon, Xcode CLI Tools, Python 3.9+, Node.js 24, pnpm 12.18.0, Git, curl, tar)
-# Set HELPERS to an extracted Agent Loft.app from a published v1.6.1, v1.6.2, or v1.6.3 release archive (verified 1.6.1 helpers). See studio/README.md for offline builds.
+# Set HELPERS to an extracted Agent Loft.app from a published v1.6.1–v1.6.4 release archive (verified 1.6.1 helpers). See studio/README.md for offline builds.
 python3 -B studio/build.py --helper-source "$HELPERS" --output "$PWD/dist/Agent Loft.app"
 codesign --verify --strict --deep "$PWD/dist/Agent Loft.app"
 
