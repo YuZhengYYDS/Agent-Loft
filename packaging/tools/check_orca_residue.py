@@ -122,11 +122,18 @@ CLI_REGISTER_ORCA_RE = re.compile(
     r"[^\n]{0,40}(?:`orca`|<code>orca</code>|(?<![A-Za-z0-9_./-])orca(?![A-Za-z0-9_./-]))",
     re.I,
 )
-# Kept native helpers (renaming needs a native rebuild; out of scope this round).
+# Code may still name the upstream helpers; shipped files in NATIVE_FILE_DIRS may not (bundle.py renames them).
 NATIVE_NAME_RE = re.compile(
     r"\borca(?:d|_[a-z_]+\.node|-(?:sidecar|terminal-host|keyboard-layout|notification-status|"
     r"process-footprint|provider-exec|socket-owner|menu-bar|computer-use[\w-]*)|d-template)\b"
 )
+
+NATIVE_FILE_DIRS = ("Contents/MacOS", "Contents/Resources/bin")
+
+
+def is_native_file_location(rel_root, name):
+    return rel_root in NATIVE_FILE_DIRS or (rel_root == "Contents/Resources" and name.endswith(".node"))
+
 
 BRAND_WORD_RE = re.compile(r"(?<![A-Za-z0-9_$])(?:Orca|ORCA)(?![A-Za-z0-9_])")
 ANY_ORCA_RE = re.compile(r"orca", re.I)
@@ -1054,7 +1061,9 @@ class Scanner:
                 continue
             for name in list(dirs) + files:
                 rel = f"{rel_root}/{name}"
-                if ANY_ORCA_RE.search(name):
+                if ANY_ORCA_RE.search(name) and is_native_file_location(rel_root, name):
+                    self.report.add("must-fix", "native-file-name", rel, name, "bundle.py renames it to agent-loft")
+                elif ANY_ORCA_RE.search(name):
                     b, c, n = classify_text(name, "filename")
                     self.report.add(b, c, rel, name, n)
                 if name in UPDATE_FILE_NAMES:
