@@ -195,6 +195,38 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   installMainProcessTreeKillGate()
   configureDevUserDataPath(isDev)
   configureOrcaUserDataPathEnv()
+  // Lock after userData override so dev/packaged namespaces differ; concurrent dev copies also need separate profiles to avoid store corruption (#1326, #1312).
+  const bypass = shouldBypassSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
+  const skip = shouldSkipSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
+  if (bypass) {
+    // Allow diagnosis of false macOS lock loss before ordinary logs exist.
+    logSingleInstanceLockBypass()
+  }
+  const hasLock = skip || bypass || acquireSingleInstanceLock(app, options.requestDesktopActivation)
+  if (state.startupDiagnosticsEnabled) {
+    logStartupDiagnostic('single-instance-lock-result', {
+      acquired: hasLock,
+      bypassed: bypass,
+      skippedForE2E: skip
+    })
+  }
+  if (!hasLock) {
+    // A false lock loss otherwise resembles a silent crash; stderr remains available to packaged macOS and dev callers.
+    logSingleInstanceLockFailure({
+      isDevDesktop: isDev && !state.isServeMode,
+      userDataPath: app.getPath('userData')
+    })
+    // Pre-ready graceful quit is deferred; exit now to avoid display-init SIGSEGV (#11935).
+    app.exit(SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE)
+    return false
+  }
+  // Electron's lock fences desktops; the shared profile lock also fences orcad serve.
+  if (!skip && !bypass && !acquireDesktopProfileLockOrExplain(app.getPath('userData'))) {
+    return false
+  }
+  // Both process locks fence recovery and migration before opening any credential store.
+  prepareVault(app)
+  process.env.ORCA_USER_DATA_PATH = app.getPath('userData')
   // #16761: install the lazy environment accessor immediately after userData selection or early resolves can throw/memoize the wrong profile.
   setAppEnvironment(new ElectronAppEnvironment())
   // Capture after overrides, before ready-time app naming can change userData on case-sensitive filesystems.
@@ -244,41 +276,6 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // posix_spawn blocks its caller; under memory/disk pressure a launch on main froze the window for minutes.
   if (process.platform !== 'win32' && process.env.ORCA_CHILD_PROCESS_WORKER_DISABLED !== '1') {
     setDefaultProcessLauncher(launchPlainProcessSpecOnPosixWorker)
-  }
-  // Lock after userData override so dev/packaged namespaces differ; concurrent dev copies also need separate profiles to avoid store corruption (#1326, #1312).
-  const bypass = shouldBypassSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
-  const skip = shouldSkipSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
-  if (bypass) {
-    // Allow diagnosis of false macOS lock loss before ordinary logs exist.
-    logSingleInstanceLockBypass()
-  }
-  const hasLock = skip || bypass || acquireSingleInstanceLock(app, options.requestDesktopActivation)
-  if (state.startupDiagnosticsEnabled) {
-    logStartupDiagnostic('single-instance-lock-result', {
-      acquired: hasLock,
-      bypassed: bypass,
-      skippedForE2E: skip
-    })
-  }
-  if (!hasLock) {
-    // A false lock loss otherwise resembles a silent crash; stderr remains available to packaged macOS and dev callers.
-    logSingleInstanceLockFailure({
-      isDevDesktop: isDev && !state.isServeMode,
-      userDataPath: app.getPath('userData')
-    })
-    // Pre-ready graceful quit is deferred; exit now to avoid display-init SIGSEGV (#11935).
-    app.exit(SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE)
-    return false
-  }
-  // Electron's lock fences desktops; the shared profile lock also fences orcad serve.
-  if (!skip && !bypass && !acquireDesktopProfileLockOrExplain(getCanonicalUserDataPath())) {
-    return false
-  }
-  // Both process locks fence recovery and migration before opening any credential store.
-  prepareVault(app)
-  if (app.getPath('userData') !== getCanonicalUserDataPath()) {
-    configureOrcaUserDataPathEnv()
-    initDataPath()
   }
   state.profileStateAdmission = acquireProfileStateRuntimeAdmission(getCanonicalUserDataPath())
   // Renderer and worker defaults must be fixed before any session exists.
