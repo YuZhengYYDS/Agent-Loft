@@ -35369,11 +35369,6 @@
       "finishingInOrca": "正在 Agent Loft 中完成登入"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "已登入 {{source}}"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "當機診斷資訊過大，無法安全複製。",

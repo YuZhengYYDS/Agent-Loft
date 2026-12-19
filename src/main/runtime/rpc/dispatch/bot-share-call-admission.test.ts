@@ -32,10 +32,7 @@ import {
 import { FileDirRead, FileTreePath } from '../../../../shared/rpc-contract/filesystem/files-params'
 import { confinedFolderRead, confinedFolderWatch } from '../methods/files/files-bot-folder-read'
 import { FileOpen } from '../../../../shared/rpc-contract/filesystem/files-target-params'
-import {
-  BotSlackBot,
-  BotSlackSetUp
-} from '../../../../shared/rpc-contract/bots-connector-setup-params'
+import { ComposioBot, ComposioSetKey } from '../../../../shared/rpc-contract/bots-composio-params'
 import { botShareMethodNames } from '../methods/rpc-method-share'
 import { defineMethod } from '../core'
 import { AgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store'
@@ -276,17 +273,17 @@ beforeEach(() => {
         handler: ran
       }),
       defineMethod({
-        name: 'bots.slack.state',
-        permission: 'accounts-admin',
+        name: 'bots.composio.status',
+        permission: 'workspace',
         share: SHARE_BY_BOT,
-        params: BotSlackBot,
+        params: ComposioBot,
         handler: ran
       }),
       defineMethod({
-        name: 'bots.slack.setUpApp',
-        permission: 'accounts-admin',
+        name: 'bots.composio.setKey',
+        permission: 'workspace',
         share: 'not-shared',
-        params: BotSlackSetUp,
+        params: ComposioSetKey,
         handler: ran
       }),
       defineMethod({
@@ -631,10 +628,10 @@ describe('the share guard', () => {
   })
 
   it('reads the shared bot’s connectors only, and none of their setup', async () => {
-    expect(errorCode(await call('bots.slack.state', { botId: SHARED.id }))).toBeNull()
-    expect(errorCode(await call('bots.slack.state', { botId: OTHER.id }))).toBe('not_found')
-    expect(errorCode(await call('bots.slack.state', {}))).not.toBeNull()
-    expect(errorCode(await call('bots.slack.setUpApp', { botId: SHARED.id, teamId: 'T1' }))).toBe(
+    expect(errorCode(await call('bots.composio.status', { botId: SHARED.id }))).toBeNull()
+    expect(errorCode(await call('bots.composio.status', { botId: OTHER.id }))).toBe('not_found')
+    expect(errorCode(await call('bots.composio.status', {}))).not.toBeNull()
+    expect(errorCode(await call('bots.composio.setKey', { key: 'k', botId: SHARED.id }))).toBe(
       'forbidden'
     )
   })
@@ -835,9 +832,6 @@ describe('the share guard', () => {
         'pairing.provisionRelay',
         'status.get',
         'bots.activity',
-        'bots.discord.state',
-        'bots.github.state',
-        'bots.linear.state',
         'files.list',
         'files.read',
         'files.readChunk',

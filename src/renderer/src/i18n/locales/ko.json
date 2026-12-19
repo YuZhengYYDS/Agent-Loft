@@ -35296,11 +35296,6 @@
       "finishingInOrca": "Agent Loft에서 완료 중"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "{{source}}에 로그인됨"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "크래시 진단 데이터가 너무 커서 안전하게 복사할 수 없습니다.",

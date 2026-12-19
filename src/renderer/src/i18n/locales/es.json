@@ -35924,11 +35924,6 @@
       "finishingInOrca": "Finalizando en Agent Loft"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "Sesión iniciada en {{source}}"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "Los diagnósticos de fallos son demasiado grandes para copiarlos de forma segura.",
