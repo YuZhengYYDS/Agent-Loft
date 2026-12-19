@@ -10,10 +10,8 @@ import {
   relaunchAppIfPossible,
   scheduleAppRelaunchExit
 } from './app-relaunch'
-import {
-  recordLaunchBundleIdentity,
-  setInstalledBundleQuitOffer
-} from './installed-bundle-replacement'
+import { recordLaunchBundleIdentity } from './installed-bundle-replacement'
+import { setInstalledBundleQuitOffer } from '../../worker-threads/replaced-bundle-starts'
 
 const { exit, relaunch, breadcrumb, bundle } = vi.hoisted(() => ({
   exit: vi.fn(),

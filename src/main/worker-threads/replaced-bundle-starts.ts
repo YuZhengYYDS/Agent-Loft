@@ -13,8 +13,22 @@ export function refuseStartsFromReplacedBundle(): void {
   replaced = true
 }
 
+/** Also "the replacement was seen": final for the run, this process stays the old build. */
 export function startsFromReplacedBundleRefused(): boolean {
   return replaced
+}
+
+let quitOffer: (() => Promise<boolean>) | undefined
+
+/** The quit prompt, installed once the app can show one. */
+export function setInstalledBundleQuitOffer(offer: () => Promise<boolean>): void {
+  quitOffer = offer
+}
+
+/** Asks the person to quit and open the app again; true when they chose to quit. A relaunch by
+ *  this process would keep its old identity for macOS permission checks, so none is offered. */
+export function offerQuitForReplacedBundle(): Promise<boolean> {
+  return quitOffer?.() ?? Promise.resolve(false)
 }
 
 export function bundleReplacedError(what: string): Error {

@@ -6,10 +6,8 @@ import {
 import { isSystemSessionEnding } from '../../crash-reporting/process-exits/expected-teardown-state'
 import { mainProcessState as state } from '../main-process-state'
 import { createInstalledBundleRestartGate } from './installed-bundle-restart-gate'
-import {
-  checkInstalledBundleReplaced,
-  offerQuitForReplacedBundle
-} from './installed-bundle-replacement'
+import { checkInstalledBundleReplaced } from './installed-bundle-replacement'
+import { offerQuitForReplacedBundle } from '../../worker-threads/replaced-bundle-starts'
 
 export function isQuittingOrUpdating(): boolean {
   return (

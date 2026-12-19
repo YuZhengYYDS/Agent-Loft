@@ -11,11 +11,11 @@ import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-d
 import type { Store } from '../../persistence/loading-store/store'
 import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/profile-persistence-deadline'
 import { quitProcess } from './process-quit-request'
+import { checkInstalledBundleReplaced } from './installed-bundle-replacement'
 import {
-  checkInstalledBundleReplaced,
-  installedBundleReplacedSeen,
-  offerQuitForReplacedBundle
-} from './installed-bundle-replacement'
+  offerQuitForReplacedBundle,
+  startsFromReplacedBundleRefused
+} from '../../worker-threads/replaced-bundle-starts'
 
 let beforeRelaunchHook: (() => void | Promise<void>) | undefined
 
@@ -64,7 +64,7 @@ export function relaunchApp(
   data?: CrashReportBreadcrumbData,
   options?: Electron.RelaunchOptions
 ): void {
-  if (installedBundleReplacedSeen()) {
+  if (startsFromReplacedBundleRefused()) {
     recordDurableCrashBreadcrumb(
       'app_relaunch_failed',
       { reason },

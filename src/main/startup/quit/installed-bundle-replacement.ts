@@ -1,7 +1,10 @@
 import { app } from 'electron'
 import { lstatBigInt } from '../../filesystem/asar-transparent-fs'
 import { readAsarHeaderDigest, readAsarPackageVersion } from './asar-package-version'
-import { refuseStartsFromReplacedBundle } from '../../worker-threads/replaced-bundle-starts'
+import {
+  refuseStartsFromReplacedBundle,
+  startsFromReplacedBundleRefused
+} from '../../worker-threads/replaced-bundle-starts'
 
 export type InstalledBundleChange = {
   changed: boolean
@@ -59,32 +62,13 @@ export async function isInstalledBundleReplaced(): Promise<boolean> {
   return content !== null && content !== atLaunch.content
 }
 
-let replacedSeen = false
-let quitOffer: (() => Promise<boolean>) | undefined
-
 /** Final for the run: once replaced, this process stays the old build until it quits, and starts
  *  no worker or helper process from the new build's files. */
 export async function checkInstalledBundleReplaced(): Promise<boolean> {
-  if (!replacedSeen && (await isInstalledBundleReplaced())) {
-    replacedSeen = true
+  if (!startsFromReplacedBundleRefused() && (await isInstalledBundleReplaced())) {
     refuseStartsFromReplacedBundle()
   }
-  return replacedSeen
-}
-
-export function installedBundleReplacedSeen(): boolean {
-  return replacedSeen
-}
-
-/** The quit prompt, installed once the app can show one. */
-export function setInstalledBundleQuitOffer(offer: () => Promise<boolean>): void {
-  quitOffer = offer
-}
-
-/** Asks the person to quit and open the app again; true when they chose to quit. A relaunch by
- *  this process would keep its old identity for macOS permission checks, so none is offered. */
-export function offerQuitForReplacedBundle(): Promise<boolean> {
-  return quitOffer?.() ?? Promise.resolve(false)
+  return startsFromReplacedBundleRefused()
 }
 
 export async function readInstalledBundleChange(): Promise<InstalledBundleChange> {
