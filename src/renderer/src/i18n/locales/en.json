@@ -1,4 +1,9 @@
 {
+  "loftRelease": {
+    "notice": "New version {{version}} available. Download on GitHub",
+    "dismiss": "Dismiss this version",
+    "hint": "Check GitHub for releases, including prereleases. Downloads and installation are manual."
+  },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
     "stopping": "Wait for the agent to stop before sending the queue.",

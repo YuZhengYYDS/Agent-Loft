@@ -1,3 +1,4 @@
+import { LoftReleaseNotice } from '../../settings/updates/LoftReleaseNotice'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import React, { Suspense } from 'react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
@@ -21,5 +22,7 @@ export const SidebarUpdatePillGate = React.memo(function SidebarUpdatePillGate()
     <Suspense fallback={null}>
       <SidebarUpdatePill />
     </Suspense>
-  ) : null
+  ) : (
+    <LoftReleaseNotice sidebar />
+  )
 })

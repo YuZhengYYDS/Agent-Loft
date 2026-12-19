@@ -1,4 +1,8 @@
-import { app, ipcMain } from 'electron'
+import { app, ipcMain, shell } from 'electron'
+import { pathToFileURL } from 'node:url'
+import { mainWindow } from '../../window/app-window-registry'
+import { desktopRendererHtmlPath } from '../../window/desktop-bundle-paths'
+import { openRelease } from '../loft-releases'
 import type { IpcMainInvokeEvent } from 'electron'
 import type {
   ReleaseBuildListResult,
@@ -12,6 +16,7 @@ import { getLoadedUpdateStatus, loadUpdaterService } from '../updater-service-sl
 import { ensureAutoUpdaterConfigured } from './main-window-updater'
 
 const UPDATER_IPC_CHANNELS = [
+  'loft:open-release',
   'updater:getStatus',
   'updater:getVersion',
   'updater:check',
@@ -31,6 +36,22 @@ export function registerUpdaterHandlers(): void {
     ipcMain.removeHandler(channel)
   }
 
+  ipcMain.handle('loft:open-release', (event, tag: unknown) => {
+    const win = mainWindow()
+    const status = getLoadedUpdateStatus()
+    const url = pathToFileURL(desktopRendererHtmlPath('index.html')).href
+    if (
+      !win?.isFocused() ||
+      event.sender !== win.webContents ||
+      event.senderFrame !== win.webContents.mainFrame ||
+      event.senderFrame?.url !== url ||
+      event.sender.getURL() !== url ||
+      status.state !== 'idle'
+    ) {
+      return
+    }
+    openRelease(tag, status.loftTag, (page) => shell.openExternal(page))
+  })
   ipcMain.handle('updater:getStatus', () => getLoadedUpdateStatus())
   ipcMain.handle('updater:getVersion', () => app.getVersion())
   ipcMain.handle('updater:check', async (_event, options?: UpdateCheckOptions) => {

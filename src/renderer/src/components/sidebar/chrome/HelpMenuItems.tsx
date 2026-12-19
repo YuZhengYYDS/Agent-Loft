@@ -17,10 +17,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdow
 import { showOnboardingFromRenderer } from '../../onboarding/show-onboarding-event'
 import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  getUpdateCheckClickOptions,
-  getUpdateCheckHint
-} from '@/app-shell/updates/update-check-click-options'
+import { getUpdateCheckClickOptions } from '@/app-shell/updates/update-check-click-options'
 import { openHelpLink } from './help-link-open'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
 import { appStoreActions } from '@/store/actions'
@@ -105,7 +102,10 @@ export function HelpMenuItems({
   const openSettingsTarget = appStoreActions.openSettingsTarget
   const updateStatus = useAppStoreKey('updateStatus')
   const updateCheckModifiersRef = React.useRef(NO_UPDATE_CHECK_MODIFIERS)
-  const updateCheckHint = getUpdateCheckHint()
+  const updateCheckHint = t(
+    'loftRelease.hint',
+    'Check GitHub for releases, including prereleases. Downloads and installation are manual.'
+  )
 
   const handleShowOnboarding = (): void => {
     const now = Date.now()

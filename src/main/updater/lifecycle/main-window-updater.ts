@@ -142,19 +142,18 @@ async function setupAutoUpdaterWithAppProxy(
   nativeSettings: NativeSettingsProjection,
   options?: UpdaterSetupHooks
 ): Promise<void> {
+  if (!mainWindow || options?.isServeMode) {
+    return
+  }
   const [
     updaterService,
-    { applyProxyToElectronUpdaterSession },
     { getEmergencyUpdateFloor, watchEmergencyUpdateFloor },
     { applyEmergencyUpdateFloor }
   ] = await Promise.all([
     loadUpdaterService(),
-    import('./electron-updater-proxy-session'),
     import('../releases/updater-emergency-policy'),
     import('../releases/updater-release-policy')
   ])
-  // Starts synchronously before setupAutoUpdater, so the session request guard holds the first update check until it settles.
-  void applyProxyToElectronUpdaterSession(nativeSettings.getSettings())
   // A window closed meanwhile is dropped; the updater reaches later windows through getMainWindow.
   updaterService.setupAutoUpdater(
     mainWindow?.isDestroyed() ? null : mainWindow,

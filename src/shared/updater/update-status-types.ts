@@ -85,7 +85,7 @@ export type TeamUpdateRestart = { deadlineAt: number } & (
 )
 
 export type UpdateStatus = (
-  | { state: 'idle' }
+  | { state: 'idle'; loftTag?: string }
   | { state: 'checking'; userInitiated?: boolean }
   | {
       state: 'available'

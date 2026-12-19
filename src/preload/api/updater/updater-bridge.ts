@@ -8,6 +8,23 @@ import { prepareAndInvokeUpdaterInstall } from '../../renderer/restart/renderer-
 import { awaitBeforeUnloadCheckpoint, updaterQuitAbortRelay } from '../../renderer/renderer-runtime'
 import type { PreloadApi } from '../../api-types'
 
+// Keep external navigation out of the page API. Only native button activations qualify.
+if (process.isMainFrame && process.platform === 'darwin') {
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (!event.isTrusted || !(event.target instanceof HTMLButtonElement)) {
+        return
+      }
+      const tag = event.target.dataset.loftRelease
+      if (tag) {
+        void ipcRenderer.invoke('loft:open-release', tag).catch(() => {})
+      }
+    },
+    true
+  )
+}
+
 export const updaterApi = {
   getStatus: () => ipcRenderer.invoke('updater:getStatus'),
   getVersion: () => ipcRenderer.invoke('updater:getVersion'),

@@ -1,4 +1,9 @@
 {
+  "loftRelease": {
+    "notice": "有新版本 {{version}}，前往 GitHub 下载",
+    "dismiss": "不再提醒此版本",
+    "hint": "检查 GitHub 发行版（含预发布版）。请手动下载和安装。"
+  },
   "agentLaunch": {
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",
     "sshUnavailable": "此 SSH 主机无法启动终端会话。请在工作区中打开终端，并在那里启动智能体",

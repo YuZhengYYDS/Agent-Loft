@@ -1,15 +1,11 @@
+import { Button } from '../../ui/button'
+import { LoftReleaseNotice } from './LoftReleaseNotice'
 import type React from 'react'
 import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
-import { useAppStore } from '../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
-import { useNow } from '@/lib/window-activity/use-now'
-import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
-import { UpdateStatusRow } from './UpdateStatusRow'
-import { getUpdateStatusRowModel } from './update-status-row-model'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { getGeneralUpdatesTitleSearchEntries } from '../general/general-search'
 import { getCheckForUpdatesSearchEntry } from './updates-search'
@@ -18,41 +14,10 @@ export function GeneralUpdateSettingsSection({
   headerAction
 }: { headerAction?: React.ReactNode } = {}): React.JSX.Element {
   const t = useTranslate()
-  const updateStatus = useAppStoreKey('updateStatus')
   // Why: searching the card's name (or its old About name) means the whole card, not rows that also match.
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const showAllRows = matchesSettingsSearch(searchQuery, getGeneralUpdatesTitleSearchEntries())
-  // Older hosts omit error versions; retain the target for accurate failure copy. Derived state,
-  // not a ref, so the render stays pure.
-  const [retainedVersion, setRetainedVersion] = useState<string | null>(null)
-  const nextRetainedVersion =
-    'version' in updateStatus && updateStatus.version
-      ? updateStatus.version
-      : updateStatus.state === 'checking' ||
-          updateStatus.state === 'idle' ||
-          updateStatus.state === 'not-available'
-        ? // Clear old targets on clean/new cycles so later check failures cannot look like stale download failures.
-          null
-        : retainedVersion
-  if (nextRetainedVersion !== retainedVersion) {
-    setRetainedVersion(nextRetainedVersion)
-  }
-
   const [appVersion, setAppVersion] = useState<string | null>(null)
-  const installTarget = useAppStoreKey('retainedUpdateTarget')
-  const appIcon = useAppStoreKey('settings', (settings) => settings?.appIcon)
-  const [failedRestartTarget, setFailedRestartTarget] = useState<typeof installTarget>(null)
-  const showManualRestart =
-    updateStatus.installOnQuit === true &&
-    (updateStatus.state === 'error' ||
-      (updateStatus.state === 'downloaded' &&
-        !updateStatus.installing &&
-        installTarget !== null &&
-        failedRestartTarget === installTarget))
-  const now = useNow(
-    60_000,
-    updateStatus.state === 'not-available' && Boolean(updateStatus.delayedUpdate)
-  )
   useEffect(() => {
     let cancelled = false
     void window.api.updater.getVersion().then((version) => {
@@ -64,42 +29,6 @@ export function GeneralUpdateSettingsSection({
       cancelled = true
     }
   }, [])
-
-  const handleRestartToUpdate = (): void => {
-    void window.api.updater.quitAndInstall().catch((error: unknown) => {
-      setFailedRestartTarget(installTarget)
-      // Read the status now, not when the click happened: macOS may have staged it meanwhile.
-      if (!useAppStore.getState().updateStatus.installOnQuit) {
-        toast.error(
-          t(
-            'auto.components.UpdateCard.restartToInstallFailed',
-            'Could not restart to install the update.'
-          ),
-          { description: error instanceof Error ? error.message : String(error) }
-        )
-      }
-    })
-  }
-
-  const handleDownload = (): void => {
-    void window.api.updater.download().catch((error) => {
-      toast.error(
-        t(
-          'auto.components.settings.GeneralUpdateSettingsSection.02dc082e70',
-          'Could not start the update download.'
-        ),
-        { description: String((error as Error)?.message ?? error) }
-      )
-    })
-  }
-
-  const model = getUpdateStatusRowModel(updateStatus, {
-    showManualRestart,
-    retainedVersion: nextRetainedVersion,
-    canSkipDelay: false,
-    updatesDisabledByTeam: false,
-    now
-  })
 
   return (
     <SettingsGroup
@@ -116,21 +45,24 @@ export function GeneralUpdateSettingsSection({
           'Check for updates'
         )}
         description={t(
-          'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
-          'Check for app updates and install a newer Orca version.'
+          'loftRelease.hint',
+          'Check GitHub for releases, including prereleases. Downloads and installation are manual.'
         )}
         keywords={getCheckForUpdatesSearchEntry().keywords}
         forceVisible={showAllRows}
       >
-        <UpdateStatusRow
-          model={model}
-          status={updateStatus}
-          appVersion={appVersion}
-          iconUrl={getBuiltInAppIconUrl(appIcon)}
-          onDownload={handleDownload}
-          onRestart={handleRestartToUpdate}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          {appVersion && <span className="text-xs text-muted-foreground">v{appVersion}</span>}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void window.api.updater.check().catch(() => {})}
+          >
+            {t('settings.about.action.checkForUpdates', 'Check for updates')}
+          </Button>
+        </div>
       </SearchableSetting>
+      <LoftReleaseNotice />
     </SettingsGroup>
   )
 }

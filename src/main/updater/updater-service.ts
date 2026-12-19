@@ -1,4 +1,8 @@
-import type { BrowserWindow } from 'electron'
+import { app, type BrowserWindow } from 'electron'
+import { join } from 'node:path'
+import { BUNDLE_ID, PRODUCT_VERSION } from '../../shared/loft-build'
+import { getMainE2EConfig } from '../startup/testing/e2e-config'
+import { ReleaseChecks } from './loft-releases'
 import type {
   InstallReadiness,
   LinuxPackageInstallInstructions,
@@ -21,26 +25,42 @@ import { registerUpdaterService } from './updater-service-slot'
 
 // An upstream release would replace this application, including its profile and office integration.
 class AgentLoftUpdater extends UpdaterSetup {
+  private notices?: ReleaseChecks
+
   override setupAutoUpdater(window: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
     this.getMainWindow = opts?.getMainWindow ?? (() => window)
     this.updateInstallMode = opts?.installMode ?? 'interactive'
+    if (
+      this.notices ||
+      !window ||
+      !app.isPackaged ||
+      process.platform !== 'darwin' ||
+      (BUNDLE_ID as string) !== 'com.yuzheng.agentloft.studio' ||
+      app.getPath('userData') !== join(app.getPath('appData'), 'Agent Loft') ||
+      getMainE2EConfig().userDataDir ||
+      process.env.ORCA_E2E_HEADLESS === '1'
+    ) {
+      return
+    }
+    this.notices = new ReleaseChecks(
+      PRODUCT_VERSION,
+      (loftTag) => {
+        // Deliberately outside the installable update state machine.
+        this.currentStatus = loftTag ? { state: 'idle', loftTag } : { state: 'idle' }
+        this.sendToMainWindow('updater:status', this.currentStatus)
+      },
+      (time) => opts?.setLastUpdateCheckAt?.(time)
+    )
+    app.once('will-quit', () => this.notices?.stop())
+    this.notices.start(opts?.getLastUpdateCheckAt?.())
   }
 
   override checkForUpdatesFromMenu(): void {
-    this.sendStatus(
-      {
-        state: 'error',
-        message:
-          'Agent Loft uses manual updates. Visit github.com/YuZhengYYDS/Agent-Loft/releases.',
-        retryable: false,
-        userInitiated: true
-      },
-      { force: true }
-    )
+    void this.notices?.check()
   }
 
   override checkForUpdates(): void {
-    this.sendStatus({ state: 'idle' })
+    this.checkForUpdatesFromMenu()
   }
 
   override downloadUpdate(): void {

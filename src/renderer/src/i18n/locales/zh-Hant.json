@@ -1,4 +1,9 @@
 {
+  "loftRelease": {
+    "notice": "有新版本 {{version}}，前往 GitHub 下載",
+    "dismiss": "不再提醒此版本",
+    "hint": "檢查 GitHub 發行版（含預發行版）。請手動下載和安裝。"
+  },
   "agentLaunch": {
     "connectSsh": "連線至此工作區的 SSH 主機，然後再試一次。",
     "sshUnavailable": "此 SSH 主機無法啟動終端工作階段。請在工作區中開啟終端，並在該處啟動代理程式。",
