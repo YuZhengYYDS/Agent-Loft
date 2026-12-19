@@ -1,3 +1,5 @@
+import { installRecoveryQuit, cancelRecoveryQuit } from '../../host/loft-recovery'
+import { quitProcess } from './process-quit-request'
 import { app, type Event } from 'electron'
 import type { browserManager as BrowserManagerInstance } from '../../browser/guest-lifecycle/manager/browser-manager'
 import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../shared/backend/desktop-core-owner-switch'
@@ -36,6 +38,7 @@ import { installedBundleRestart } from './installed-bundle-restart'
 let daemonDisconnectDone = false
 
 export function abortMainProcessQuit(): void {
+  cancelRecoveryQuit()
   state.isQuitting = false
   quitAttemptCoordinator.abortAttempt()
   clearExpectedRendererReload()
@@ -278,6 +281,7 @@ function installWillQuitHandler(): void {
 export function installMainProcessQuitHandlers(): void {
   // app.exit skips Electron quit events; stop the log child on forced exits too.
   process.once('exit', stopTccPromptNotice)
+  installRecoveryQuit(app, () => state.isQuitting || isQuittingForUpdate() || isNativeUpdateInstallUnderWay() || isSystemSessionEnding(), quitProcess)
   installBeforeQuitHandler()
   installWillQuitHandler()
   installWindowAllClosedHandler()

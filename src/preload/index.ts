@@ -1,3 +1,4 @@
+import { showRecovery } from './loft-recovery'
 import { contextBridge, ipcRenderer } from 'electron'
 import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '../shared/app-lifecycle/windows/hidden-window-frame-pump'
 import { installHiddenWindowFramePump } from './renderer/hidden-window-frame-pump'
@@ -253,6 +254,11 @@ installHiddenWindowFramePump(
 )
 
 if (process.platform === 'darwin') {
+  if (process.isMainFrame) {
+    ipcRenderer.once('loft:recovery-banner', () => {
+      showRecovery((action) => ipcRenderer.send('loft:recovery-action', action))
+    })
+  }
   installHistorySwipeWheel({
     send: (channel, wheel) => ipcRenderer.send(channel, wheel),
     on: (channel, listener) => ipcRenderer.on(channel, (_event, payload) => listener(payload))

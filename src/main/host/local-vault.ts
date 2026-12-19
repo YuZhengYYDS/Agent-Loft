@@ -1,3 +1,4 @@
+import { enableRecovery } from './loft-recovery'
 import { BUNDLE_ID } from '../../shared/loft-build'
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import { readdirSync, renameSync, rmSync, closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs'
@@ -196,6 +197,7 @@ export function prepareVault(app: App): void {
   app.setPath('sessionData', isolated)
   if (process.env.AGENT_LOFT_USER_DATA_PATH) process.env.AGENT_LOFT_USER_DATA_PATH = isolated
   if (process.env.ORCA_DEV_USER_DATA_PATH) process.env.ORCA_DEV_USER_DATA_PATH = isolated
+  if (official) { enableRecovery(isolated) }
   const title = 'Agent Loft · 临时会话，原数据保留，本次改动不会合并。' + (official
     ? '退出后用 --retry-loft-credentials 重试。缺失密钥需先恢复原备份。'
     : '请退出并恢复原目录配套密钥，旧凭据请用原版本和原配置访问。此目录不支持钥匙串迁移。')
@@ -207,7 +209,7 @@ export function prepareVault(app: App): void {
       const url = window.webContents.getURL()
       if (!url.startsWith('file:') && !url.startsWith('http://localhost:') && !url.startsWith('http://127.0.0.1:')) return
       void window.webContents.insertCSS(
-        'body::after{content:' + JSON.stringify(title) +
+        'body:not([data-loft-recovery])::after{content:' + JSON.stringify(title) +
         ';position:fixed;bottom:0;left:0;right:0;padding:4px 12px;background:#713600;color:white;' +
         'font:13px/1.4 system-ui;text-align:center;z-index:2147483647;pointer-events:none}'
       ).catch(() => {})

@@ -133,3 +133,14 @@ it('aborts a stalled settings flush and exits at the shutdown deadline', async (
     vi.useRealTimers()
   }
 })
+
+it('does not replay a migration retry on an ordinary restart', () => {
+  const argv = process.argv
+  try {
+    process.argv = ['app', '--retry-loft-credentials', '--retry-loft-credentials']
+    relaunchApp('renderer-request')
+    expect(relaunch).toHaveBeenCalledWith({ args: [] })
+  } finally {
+    process.argv = argv
+  }
+})

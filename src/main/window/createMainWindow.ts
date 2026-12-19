@@ -1,3 +1,5 @@
+import { attachRecovery } from '../host/loft-recovery'
+import { mainWindow as registeredMain } from './app-window-registry'
 import { app, BrowserWindow, nativeTheme, powerMonitor, screen } from 'electron'
 import { release } from 'node:os'
 import { pathToFileURL } from 'node:url'
@@ -168,6 +170,7 @@ export function createMainWindow(
   // Privileged IPC trusts only registered full-window renderers, never embedded guests.
   // Main still restores its own bounds from legacy ui.windowBounds for downgrade safety; its window-list entry tracks display/fullscreen for the macOS fullscreen cap.
   registerAppWindow(mainWindow, { kind: 'main', restore: 'window-list' })
+  attachRecovery(app, mainWindow, registeredMain, pathToFileURL(desktopRendererHtmlPath('index.html')).href)
 
   // query-session-end can be canceled, so only pause resume retirement briefly here; session-end latches crash suppression and flushes.
   if (process.platform === 'win32') {
