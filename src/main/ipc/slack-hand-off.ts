@@ -5,17 +5,17 @@ import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
-import { withBotsCloudClient } from '../connector-cloud/bots-cloud-client'
-import type {
-  BotSlackResult,
-  ConnectorBotSlackAppResponse
+import {
+  BOT_SLACK_DESKTOP_ERRORS,
+  type BotSlackResult,
+  type ConnectorBotSlackAppResponse
 } from '../../shared/connector-bot-slack-contract'
 
 // The cloud's own bound on a code.
 const RedeemArgs = lazyZodSchema(() => z.object({ code: z.string().min(1).max(128) }))
 
 export function registerSlackHandOffHandlers(
-  cloud: () => ConnectorCloud | null,
+  _cloud: () => ConnectorCloud | null,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   if (ipc === ipcMain) {
@@ -23,9 +23,9 @@ export function registerSlackHandOffHandlers(
   }
   ipc.handle(
     'slackHandOff:redeem',
-    (_event, raw: unknown): Promise<BotSlackResult<ConnectorBotSlackAppResponse>> => {
-      const { code } = RedeemArgs.parse(raw)
-      return withBotsCloudClient(cloud(), (client) => client.redeemSlackHandOff(code))
+    async (_event, raw: unknown): Promise<BotSlackResult<ConnectorBotSlackAppResponse>> => {
+      RedeemArgs.parse(raw)
+      return { ok: false, error: BOT_SLACK_DESKTOP_ERRORS.signedOut }
     }
   )
 }

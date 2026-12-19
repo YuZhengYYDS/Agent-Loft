@@ -154,7 +154,7 @@
               },
               {
                 "name": "@hugeicons/core-free-icons",
-                "message": "The package root pulls every icon (about 7 MB) into the bundle. Import from mobile/src/ui/icons/icon-set.ts, or deep-import one icon by path (@hugeicons/core-free-icons/Home01Icon)."
+                "message": "The package root pulls every icon (about 7 MB) into the bundle. Deep-import one icon by path (@hugeicons/core-free-icons/Home01Icon)."
               }
             ],
             "patterns": [
@@ -198,7 +198,7 @@
               },
               {
                 "name": "@hugeicons/core-free-icons",
-                "message": "The package root pulls every icon (about 7 MB) into the bundle. Import from mobile/src/ui/icons/icon-set.ts, or deep-import one icon by path (@hugeicons/core-free-icons/Home01Icon)."
+                "message": "The package root pulls every icon (about 7 MB) into the bundle. Deep-import one icon by path (@hugeicons/core-free-icons/Home01Icon)."
               }
             ],
             "patterns": [
@@ -258,7 +258,7 @@
               },
               {
                 "name": "@hugeicons/core-free-icons",
-                "message": "The package root pulls every icon (about 7 MB) into the bundle. Import from mobile/src/ui/icons/icon-set.ts, or deep-import one icon by path (@hugeicons/core-free-icons/Home01Icon)."
+                "message": "The package root pulls every icon (about 7 MB) into the bundle. Deep-import one icon by path (@hugeicons/core-free-icons/Home01Icon)."
               }
             ],
             "patterns": [
@@ -471,7 +471,7 @@
               },
               {
                 "name": "@hugeicons/core-free-icons",
-                "message": "The package root pulls every icon (about 7 MB) into the bundle. Import from mobile/src/ui/icons/icon-set.ts, or deep-import one icon by path (@hugeicons/core-free-icons/Home01Icon)."
+                "message": "The package root pulls every icon (about 7 MB) into the bundle. Deep-import one icon by path (@hugeicons/core-free-icons/Home01Icon)."
               }
             ],
             "patterns": [

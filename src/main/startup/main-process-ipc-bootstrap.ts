@@ -106,10 +106,6 @@ export function registerMainProcessIpcHandlers(): void {
       return null
     }
     // Rides the bot link's doorbell; the renderer pulls again for any link pending beside it.
-    const connectorLink = state.deepLinks.consumeConnectorLink()
-    if (connectorLink) {
-      return { kind: 'connector-link', ...connectorLink }
-    }
     const accessRequest = state.deepLinks.consumeAccessRequest()
     if (accessRequest) {
       return { kind: 'access-request', ...accessRequest }

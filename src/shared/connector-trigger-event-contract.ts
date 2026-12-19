@@ -1,4 +1,4 @@
-// Mirror of the trigger event in cloud/packages/connector-contract/src/{trigger,delivery}-messages.ts.
+// Mirror of the trigger event in the retired cloud connector {trigger,delivery}-messages contracts.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 import { WebhookTriggerEvent, hookIdOfActor, hookIdOfRule } from './connector-webhook-contract'

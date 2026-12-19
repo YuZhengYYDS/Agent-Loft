@@ -1,5 +1,5 @@
 import { lazyZodSchema } from './schema/lazy-zod-schema'
-// Mirror of cloud/packages/connector-contract/src/slack-{grant,bot}-messages.ts for the desktop's reads.
+// Mirror of the retired cloud connector slack-{grant,bot}-messages contracts for the desktop's reads.
 import * as z from 'zod'
 import { optionalConnectorAvatarUrl } from './connector-message-asker'
 import type { BotMascotId } from './bot-avatar'

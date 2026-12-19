@@ -11,16 +11,8 @@ import { watchAccessRequests } from '@/lib/bot-access-requests'
 import { openAccessRequestLink, openBotLinkHome, openBotLinkItem } from '@/lib/bot-link-open'
 import { logBotDeepLinkOutcome, logBotDeepLinkReceived } from '@/lib/bot-link-open-feedback'
 import { openBotShareLink } from '@/components/bots/sharing/bot-share-receive-open'
-import {
-  CONNECTOR_SETTINGS_PANE,
-  connectorConnectedMessage,
-  connectorTripErrorMessage
-} from '@/components/bots/connector-trip-copy'
-import { redeemConnectorLink } from '@/lib/connector-connect-state'
-import { isConnectorSetupOpen } from '@/lib/connector-setup-open'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { readTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 
 function openBotLink(outcome: BotDeepLinkOutcome): void {
   if (outcome.kind === 'chat' || outcome.kind === 'home' || outcome.kind === 'bot-item') {
@@ -63,25 +55,6 @@ function openBotLink(outcome: BotDeepLinkOutcome): void {
     openBotShareLink(outcome.shareId)
   } else if (outcome.kind === 'access-request') {
     void openAccessRequestLink(outcome.token)
-  } else if (outcome.kind === 'connector-link') {
-    // The "Open Orca" fallback of a connect trip: redeemed at once; an open setup dialog carries on.
-    const { source, token } = outcome
-    if (source === 'slack' && !readTeamSharingOffered()) {
-      return
-    }
-    void redeemConnectorLink(source, token).then((result) => {
-      if (isConnectorSetupOpen()) {
-        return
-      }
-      if (!result.ok) {
-        toast.error(connectorTripErrorMessage(source, result.error, null))
-        return
-      }
-      toast.success(connectorConnectedMessage(source))
-      const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
-      openSettingsTarget({ pane: CONNECTOR_SETTINGS_PANE[source], repoId: null })
-      openSettingsPage()
-    })
   }
 }
 

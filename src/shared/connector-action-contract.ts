@@ -1,4 +1,4 @@
-// Mirror of cloud/packages/connector-contract/src/action-messages.ts for the machine side.
+// Mirror of the retired cloud connector action-messages contract for the machine side.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 import { SlackCardSchema } from './connector-slack-card'

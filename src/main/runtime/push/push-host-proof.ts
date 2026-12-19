@@ -1,4 +1,4 @@
-// Authenticate host E2EE keys via a sealed challenge with push-specific domains and fingerprint identity (cloud/packages/push-contract/src).
+// Authenticate host E2EE keys via a sealed challenge with push-specific domains and fingerprint identity (retired push-contract; proof vector in src/shared/cloud-contracts/push-contract/).
 import {
   encodeText,
   equalBytes,

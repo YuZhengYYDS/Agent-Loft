@@ -2,7 +2,7 @@ import { globSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { availableParallelism } from 'node:os'
 import { resolve } from 'node:path'
-import { normalizePath, transformWithOxc, type Plugin } from 'vite'
+import { normalizePath, type Plugin } from 'vite'
 import { configDefaults, defaultExclude, defineConfig, type ViteUserConfig } from 'vitest/config'
 import {
   UNIT_INCLUDE,
@@ -33,12 +33,11 @@ const testEnv = {
   ORCA_BACKGROUND_LAUNCH: '1'
 }
 const moduleCachePath = process.env.ORCA_UNIT_MODULE_CACHE_PATH
-const phoneContractPattern = /\/mobile\/src\/.*\.(?:ts|tsx)(?:\?.*)?$/
 const patchedNoTestFoundLoggers = new WeakSet<object>()
 const transforms = {
   // Auto-discovery climbs past the repo for files no in-repo tsconfig owns, into an enclosing checkout.
   tsconfig: resolve(import.meta.dirname, 'tsconfig.vitest-transform.json'),
-  oxc: { exclude: [/\.js$/, phoneContractPattern] },
+  oxc: { exclude: [/\.js$/] },
   plugins: [
     {
       // Summarize per-file worker routing arrays so filter misses do not dump ~1 MB of paths.
@@ -74,22 +73,6 @@ const transforms = {
             }
           }
         }
-      }
-    } satisfies Plugin,
-    {
-      // These plain TS consumers need no Expo app configuration in root-only installs.
-      name: 'phone-contract-oxc',
-      enforce: 'pre',
-      async transform(source, id) {
-        const filename = normalizePath(id.split('?')[0])
-        if (!phoneContractPattern.test(filename)) {
-          return null
-        }
-        const result = await transformWithOxc(source, filename, { tsconfig: false })
-        for (const warning of result.warnings) {
-          this.warn(warning)
-        }
-        return { code: result.code, map: result.map }
       }
     } satisfies Plugin,
     ...(moduleCachePath ? [moduleCacheResolutionKey()] : []),

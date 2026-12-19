@@ -1,4 +1,4 @@
-// Mirror of the turn end's pull request links in cloud/packages/connector-contract (event-messages).
+// Mirror of the turn end's pull request links in the retired cloud connector event-messages contract.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 import { CONNECTOR_CLIENT_LIMITS } from './connectors/connector-cloud-contract'

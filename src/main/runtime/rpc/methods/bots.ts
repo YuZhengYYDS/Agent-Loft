@@ -100,7 +100,6 @@ export const BOT_METHODS = [
         }
       }
       const viewer = itemsViewerOf(context)
-      const webhooks = runtime.getWebhooks()
       const signInServer = orcaSignInServer(runtime)
       return {
         ...listing,
@@ -113,7 +112,6 @@ export const BOT_METHODS = [
         // The host's Bot options, so a phone lists its bots as this sidebar does.
         botSidebarView: normalizeBotSidebarView(runtime.getUIState().botSidebarView),
         ...(listing.bots.length > 0 ? await listedBotsFacts(runtime, legacy) : {}),
-        ...(webhooks ? { webhooks: webhooks.advertised() } : {}),
         ...(runtime.getConnectorCloud()?.botListFacts() ?? {
           threadReplies: false,
           githubEvents2: false,

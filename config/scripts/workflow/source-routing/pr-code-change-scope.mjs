@@ -100,17 +100,7 @@ const MOBILE_WEB_APP_PREFIXES = [
   'config/scripts/mobile-web-source-line-endings',
   'config/scripts/script-entry-detection',
   'config/scripts/tool-invocation/script-entry-detection',
-  'mobile/web-entry/',
-  'mobile/app/',
-  'mobile/src/',
-  'mobile/packages/',
-  // The session check's mock host.
-  'mobile/scripts/mock-server',
-  'mobile/scripts/mobile-lag-scenario.ts',
-  'mobile/package.json',
-  'mobile/pnpm-lock.yaml',
-  'mobile/modules/orca-mobile-web-shell/',
-  // Chat visuals on both mobile surfaces share these CSP, shell and image-loading modules.
+  // Chat visuals share these CSP, shell and image-loading modules.
   'src/shared/native-chat/visuals/'
 ]
 
@@ -289,14 +279,7 @@ const NATIVE_CACHE_PREFIXES = [
   'native/windows-security/'
 ]
 
-const DESKTOP_IRRELEVANT_PREFIXES = [
-  'mobile/',
-  'cloud/',
-  '.github/workflows/cloud-',
-  '.github/workflows/mobile.yml',
-  '.github/workflows/mobile-ios-release.yml',
-  '.github/workflows/mobile-android-release.yml'
-]
+const DESKTOP_IRRELEVANT_PREFIXES = []
 
 const STATIC_ANALYSIS_AUDIT_SCRIPTS = [
   'lint:js-plugins',
@@ -375,9 +358,8 @@ export function shouldRunPrChecks(changedFiles) {
   return changedFiles.some((file) => !isDocsOnlyPath(file) && !isDesktopIrrelevantPath(file))
 }
 
-export function needsMobileDependencies(changedFiles) {
-  // Changed-mobile type-aware lint needs mobile/node_modules: root-only install resolves mobile types as error and produces phantom findings.
-  return changedFiles.length === 0 || changedFiles.some((file) => file.startsWith('mobile/'))
+export function needsMobileDependencies(_changedFiles) {
+  return false
 }
 
 export const DAEMON_INIT_TEST_SUPPORT =

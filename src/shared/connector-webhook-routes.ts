@@ -1,4 +1,4 @@
-// Mirror of what cloud/packages/connector-contract/src/webhook-{routes,envelope}.ts answer, for the
+// Mirror of what the retired cloud webhook-{routes,envelope} contracts answer, for the
 // machine side; main imports the routes and request bodies from the cloud file itself. The shared
 // JSON corpus pins both sides alike.
 import * as z from 'zod'

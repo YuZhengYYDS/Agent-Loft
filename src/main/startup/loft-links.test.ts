@@ -13,13 +13,14 @@ it.each(['orca', 'agent-loft'])(
   (scheme) => {
     const state = new DeepLinkState()
     const token = 'x'.repeat(43)
-    const routes = ['bot/b1?botItem=2', `github/link?t=${token}`, `bot/access-request?t=${token}`]
+    const routes = ['bot/b1?botItem=2', `bot/access-request?t=${token}`]
     expect(state.capture(routes.map((route) => `${scheme}://${route}`))).toBe(true)
     expect(state.drainArguments()).toEqual(routes.map((route) => `agent-loft://${route}`))
     for (const route of [
       'bot/b1?botItem=0',
       'bot/b1/other',
       'bot/b1?conversation=unknown:id',
+      `github/link?t=${token}`,
       'github/link?t=short',
       'skills/share/abcdefghijklmnop',
       'bots/share/abcdefghijklmnop',

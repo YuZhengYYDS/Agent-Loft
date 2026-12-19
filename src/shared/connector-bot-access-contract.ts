@@ -1,4 +1,4 @@
-// Mirror of cloud/packages/connector-contract/src/access-request-messages.ts for the desktop's reads.
+// Mirror of the retired cloud connector access-request-messages contract for the desktop's reads.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 import { optionalConnectorAvatarUrl } from './connector-message-asker'

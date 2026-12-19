@@ -4,6 +4,7 @@ import {
   automationWebhookTrigger,
   EVENT_ONLY_SCHEDULE
 } from '../../../../shared/automation-event-triggers'
+import type { Automation } from '../../../../shared/automations/automation-definition'
 import type { Bot } from '../../../../shared/bot-types'
 import { hookIdOfRule } from '../../../../shared/connector-webhook-contract'
 import type { ComposioIngress } from '../../../composio/composio-events-ingress'
@@ -12,21 +13,26 @@ import { InvalidArgumentError } from '../core'
 
 export const COMPOSIO_INGRESS_NAME = 'Composio events'
 
-export function webhooksOf(runtime: OrcaRuntimeService) {
-  const service = runtime.getWebhooks()
-  if (!service) {
-    throw new InvalidArgumentError('Webhooks aren’t available on this computer.')
-  }
-  return service
+export type ComposioWebhooksSurface = {
+  automationOf: (hookId: string) => Automation
+  automations: () => readonly Automation[]
+  card: (hookId: string) => Promise<{ url: string }>
+  reveal: (hookId: string) => Promise<{ url: string }>
+  setSecret: (input: {
+    hookId: string
+    operationId: string
+    adapter: 'standard'
+    secret: string
+  }) => Promise<unknown>
+}
+
+export function webhooksOf(_runtime: OrcaRuntimeService): ComposioWebhooksSurface {
+  throw new InvalidArgumentError('Webhooks aren’t available on this computer.')
 }
 
 /** The agent a webhook belongs to; null for a hook this host doesn't have, or without webhooks. */
-export function webhookAgentOf(runtime: OrcaRuntimeService, hookId: string): string | null {
-  try {
-    return webhooksOf(runtime).automationOf(hookId).bot?.botId ?? null
-  } catch {
-    return null
-  }
+export function webhookAgentOf(_runtime: OrcaRuntimeService, _hookId: string): string | null {
+  return null
 }
 
 export async function createComposioIngress(

@@ -1,4 +1,4 @@
-// Mirror of cloud/packages/connector-contract/src/slack-card-limits.ts for the machine side
+// Mirror of the retired cloud connector slack-card-limits contract for the machine side
 // (the CLI project keeps rootDir at src/). Parity is enforced in connector-slack-card-parity.test.ts.
 import * as z from 'zod'
 

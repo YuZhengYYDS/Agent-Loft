@@ -5,11 +5,8 @@ import { join } from 'node:path'
 import type { BrowserWindow, IpcMainInvokeEvent } from 'electron'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { CONNECTOR_PATHS } from '../../../shared/connectors/connector-cloud-contract'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import type { ConnectorHostOptions } from '../../connector-cloud/connector-host-install'
-import { FakeConnectorCloud } from '../../connector-cloud/fake-connector-cloud.test-fixture'
-import { fakeMachine, fakeSeam } from '../../connector-cloud/fake-connector-seam.test-fixture'
 import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
 import type * as ProfileIndex from '../../orca-profiles/profile-index-store'
 import type * as ProfilePaths from '../../orca-profiles/profile-storage-paths'
@@ -90,28 +87,27 @@ vi.mock('../main-process-state', () => ({
   }
 }))
 
-vi.mock('../../connector-cloud/connector-host-install', async () => {
-  const { ConnectorCloud } = await import('../../connector-cloud/connector-cloud')
-  return {
-    installConnectorHost: ({ isFenced, userDataPath }: ConnectorHostOptions) => {
-      fixture.connector = new ConnectorCloud({
-        isFenced,
-        userDataPath,
-        account: () => fixture.account,
-        machine: fakeMachine(() => seam),
-        origin: wire.origin,
-        mintFor: (account) => wire.mintFor(account),
-        fetchImpl: (input, init) => {
-          if (new URL(String(input)).pathname === CONNECTOR_PATHS.poll) {
-            fixture.pollSignal = init?.signal ?? null
-          }
-          return wire.fetch(input, init)
-        }
-      })
-      return { refreshLinearLogins: () => {} }
+vi.mock('../../connector-cloud/connector-host-install', () => ({
+  installConnectorHost: ({ isFenced }: ConnectorHostOptions) => {
+    const controller = new AbortController()
+    const stub = {
+      connect: () => {
+        fixture.pollSignal = controller.signal
+      },
+      fence: () => {
+        controller.abort()
+      },
+      knownAccount: () => (isFenced() ? null : fixture.account),
+      status: () => (isFenced() ? 'unreachable' : 'connected'),
+      call: async () =>
+        isFenced() ? { ok: false, error: 'signed_out' } : { ok: true, value: { live: true } },
+      invites: { up: false, listen: () => () => {}, stop: () => {} }
     }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: quit-fence test stub implements only the ConnectorCloud surface exercised here.
+    fixture.connector = stub as unknown as ConnectorCloud
+    return { refreshLinearLogins: () => {} }
   }
-})
+}))
 
 vi.mock('../../runtime/mobile-cloud-relay/relay-host-install', () => ({
   installRelayHost: (options: RelayHostOptions) => {
@@ -207,9 +203,6 @@ vi.mock('../../ports/paired-forwards/paired-port-forwards', () => ({
   closeAllPairedPortForwards: async () => {}
 }))
 
-let wire: FakeConnectorCloud
-let seam: ReturnType<typeof fakeSeam>
-
 beforeEach(() => {
   vi.resetModules()
   fixture.userDataPath = mkdtempSync(join(tmpdir(), 'orca-cloud-quit-'))
@@ -220,13 +213,9 @@ beforeEach(() => {
   fixture.awake = true
   fixture.saved = false
   fixture.relayStops = 0
-  wire = new FakeConnectorCloud()
-  wire.forced.set('/quit-control', { status: 200, body: { live: true } })
-  seam = fakeSeam()
 })
 
 afterEach(() => {
-  seam.disable()
   vi.useRealTimers()
   fixture.app.removeAllListeners()
   fixture.ipcMain.removeAllListeners()
@@ -270,7 +259,6 @@ async function install() {
   startMainProcessRelayService({} as never)
   const connector = fixture.connector!
   connector.connect()
-  await vi.waitFor(() => expect(wire.requestsTo(CONNECTOR_PATHS.poll)).toHaveLength(1))
   return {
     connector,
     fenceMainProcessCloudOnQuit,
@@ -317,7 +305,6 @@ it('keeps cloud and agent services through a quit veto and saves after a stop th
     })
     fixture.app.quit()
     expect(fixture.relay?.isFenced()).toBe(false)
-    expect(wire.hellos).toHaveLength(1)
     const { structuredAgentSessionTeardownTrigger } =
       await import('../../runtime/agent-session/installation/structured-agent-session-runtime-teardown')
     const finished = once(fixture.app, 'before-quit')

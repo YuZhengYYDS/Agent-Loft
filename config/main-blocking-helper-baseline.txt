@@ -344,10 +344,8 @@
 6 src/main/computer/macos-permissions/macos-computer-use-permission-status.ts
 5 src/main/computer/macos-permissions/macos-computer-use-permissions.ts
 7 src/main/computer/sidecar-transport/sidecar-client.ts
-2 src/main/connector-cloud/connector-cloud-install.ts
-1 src/main/connector-cloud/connector-cloud.ts
-3 src/main/connector-cloud/connector-host-install.ts
-7 src/main/connector-cloud/connector-token-mint.ts
+2 src/main/connector-cloud/connector-host-install.ts
+5 src/main/connector-cloud/connector-token-mint.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
 6 src/main/copilot/hook-service.ts
 2 src/main/core-desktop/desktop-core-composition.ts # moved unchanged from main-process-ready-runtime.ts (one-shot startup composition)
@@ -1346,10 +1344,6 @@
 1 src/main/warp-themes/auto-discovered-theme-files.ts
 6 src/main/warp-themes/discovery.ts
 1 src/main/warp-themes/index.ts
-2 src/main/webhooks/webhook-call-file.ts
-1 src/main/webhooks/webhook-call-runs.ts
-1 src/main/webhooks/webhook-host-ledger.ts
-2 src/main/webhooks/webhook-host-newer-agent-hooks.ts # the ledger's two secure writes, moved out of webhook-host-ledger.ts (its count dropped by 2)
 5 src/main/window/attach-main-window-services.ts
 2 src/main/window/createMainWindow.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 3 src/main/window/desktop-integration/app-icon.ts
