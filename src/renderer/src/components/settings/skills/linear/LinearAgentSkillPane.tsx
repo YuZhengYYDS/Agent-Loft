@@ -102,7 +102,7 @@ export function LinearAgentSkillPane(): React.JSX.Element {
       title={t('auto.components.settings.LinearAgentSkillPane.title', 'Linear')}
       description={t(
         'auto.components.settings.LinearAgentSkillPane.description',
-        'How Linear works in Orca: browse issues, start linked workspaces, and let agents update tickets with /agent-loft-linear.'
+        'How Linear works in Agent Loft: browse issues, start linked workspaces, and let agents update tickets with /agent-loft-linear.'
       )}
       keywords={getLinearAgentSkillPaneSearchEntries()[0].keywords}
       className="space-y-10"

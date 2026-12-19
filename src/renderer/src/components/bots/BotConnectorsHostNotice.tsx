@@ -141,7 +141,7 @@ function SignInWaiting({
           {firstSignIn
             ? t(
                 'bots.host.signIn.waitingFirstSystemBrowser',
-                'Log in with the Orca account {{host}} should use in your browser. Check the page shows {{code}}.',
+                'Cloud sign-in for {{host}} (code {{code}}) is disabled in local Agent Loft.',
                 { host, code }
               )
             : t(
@@ -293,7 +293,7 @@ function ServerNotice({
           <p>
             {t(
               'bots.host.notice.updateNeeded',
-              'Update Orca on {{host}} to set up {{name}}’s connectors from here.',
+              'Update Agent Loft on {{host}} to set up {{name}}’s connectors from here.',
               { host, name }
             )}
           </p>
@@ -308,12 +308,12 @@ function ServerNotice({
           </>
         )
       case 'unreachable':
-        return line(t('bots.host.notice.unreachable', '{{host}} can’t reach Orca Cloud.', { host }))
+        return line(t('bots.host.notice.unreachable', 'Cloud account features are disabled on {{host}} in local Agent Loft.', { host }))
       case 'cant-save':
         return (
           <>
             {line(
-              t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
+              t('bots.host.notice.cantSave', '{{host}} can’t save an Agent Loft sign-in: {{reason}}', {
                 host,
                 reason: state.reason
               })
@@ -321,7 +321,7 @@ function ServerNotice({
             <p>
               {t(
                 'bots.host.notice.cantSaveNext',
-                'Unlock or set up a keychain on {{host}} and restart Orca there, then sign it in here.',
+                'Unlock or set up a keychain on {{host}} and restart Agent Loft there, then sign it in here.',
                 { host }
               )}
             </p>
@@ -332,11 +332,11 @@ function ServerNotice({
           <>
             {line(
               state.email
-                ? t('bots.host.notice.lapsed', '{{host}}’s Orca sign-in for {{email}} changed.', {
+                ? t('bots.host.notice.lapsed', '{{host}}’s Agent Loft sign-in for {{email}} changed.', {
                     host,
                     email: state.email
                   })
-                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Orca sign-in changed.', {
+                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Agent Loft sign-in changed.', {
                     host
                   })
             )}
@@ -350,11 +350,11 @@ function ServerNotice({
               ? line(
                   joinSentences(
                     [
-                      t('bots.host.notice.signedOut', '{{host}} is signed out of Orca.', { host }),
+                      t('bots.host.notice.signedOut', '{{host}} is signed out of Agent Loft.', { host }),
                       state.linkedTo?.email === null
                         ? t(
                             'bots.host.notice.linksBelongElsewhere',
-                            '{{name}}’s connectors belong to another Orca account.',
+                            'Cloud features for {{name}} are disabled in local Agent Loft.',
                             { name }
                           )
                         : state.linkedTo?.email
@@ -370,7 +370,7 @@ function ServerNotice({
               : line(
                   t(
                     'bots.host.notice.signedOutFirst',
-                    '{{host}} is signed out of Orca, so {{name}} can’t use Slack, Linear or GitHub yet.',
+                    '{{host}} is signed out of Agent Loft, so {{name}} can’t use Slack, Linear or GitHub yet.',
                     { host, name }
                   )
                 )}

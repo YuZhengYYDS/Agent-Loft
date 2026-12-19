@@ -103,7 +103,7 @@ async function requestWorkerStop(
 function helperTitle(name: string | undefined): string {
   return translate(
     'components.native-chat.workers.stopHelperUnconfirmed',
-    'Orca couldn’t confirm a helper of {{agent}} stopped.',
+    'Agent Loft couldn’t confirm a helper of {{agent}} stopped.',
     { agent: name || translate('auto.lib.activateAiVaultStructuredSession.theAgent', 'the agent') }
   )
 }
@@ -112,7 +112,7 @@ function notStopped(
   reason: string | null,
   title = translate(
     'components.native-chat.workers.stopUnconfirmed',
-    'Orca couldn’t confirm the worker stopped.'
+    'Agent Loft couldn’t confirm the worker stopped.'
   )
 ): void {
   toast.error(title, reason ? { description: reason } : undefined)

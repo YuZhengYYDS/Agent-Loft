@@ -130,21 +130,21 @@ function mapPairingCodeFailure(reason: PairingCodeParseFailureReason): ParseHost
         ok: false,
         kind: 'unsupported-version',
         message:
-          'This access link uses an unsupported version. Update Orca on both devices and generate a new link.'
+          'This access link uses an unsupported version. Update Agent Loft on both devices and generate a new link.'
       }
     case 'incompatible-payload':
       return {
         ok: false,
         kind: 'incompatible-payload',
         message:
-          'This access link is invalid or incompatible with this version of Orca. Generate a new link on the other host.'
+          'This access link is invalid or incompatible with this version of Agent Loft. Generate a new link on the other host.'
       }
     case 'empty':
     case 'invalid-input':
       return {
         ok: false,
         kind: 'invalid-input',
-        message: 'Enter an Orca access link or bare pairing code.'
+        message: 'Enter an Agent Loft access link or bare pairing code.'
       }
   }
 }

@@ -86,7 +86,7 @@ function SkillShareAccessSummary({
           )
         : t(
             'auto.components.skills.SkillShareReviewContent.c15d90c10b',
-            'A connected Orca Cloud account is required.'
+            'Cloud sharing is disabled in local Agent Loft.'
           )}
     </p>
   )

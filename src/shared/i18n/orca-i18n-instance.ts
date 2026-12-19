@@ -12,6 +12,9 @@ import { DEFAULT_UI_LOCALE } from './ui-locale'
 import type { PluginLanguagePackRegistration } from '../plugins/artifacts/plugin-language-pack-artifact'
 import { replacePluginLanguagePackResources } from '../plugins/plugin-language-pack-i18n-resources'
 
+const loftDisplayName = new RegExp("https?://[^\\s<>]+|\\x60[^\\x60\\n]*\\x60|\\{\\{[^{}]*\\}\\}|(?<![A-Za-z0-9_./\\\\@$])((?:Orca|ORCA)(?![A-Za-z0-9_/]|-(?!created|managed)|\\.[A-Za-z0-9]|://|\\s+(?:Cloud|Mobile|Relay|Agents|Dark|Light|[Aa]ccounts?)(?![A-Za-z0-9_])))", 'g')
+const loftExternalName = new RegExp("^(?:settings\\.deleteAccount\\.|auto\\.components\\.settings\\.DevToolsPane\\.orcaCloudDescription$)")
+
 export type OrcaI18n = {
   i18n: I18nInstance
   translate: (key: string, fallback: string, options?: TOptions) => string
@@ -71,7 +74,14 @@ export function createOrcaI18n(options: {
   return {
     i18n,
     translate: (key, fallback, translateOptions) => {
-      const value = i18n.t(key, withEnglishPluralDefault(fallback, translateOptions))
+      const defaults = withEnglishPluralDefault(fallback, translateOptions)
+      const copy = defaults.defaultValue
+      if (typeof copy === 'string' && (copy.includes('Orca') || copy.includes('ORCA')) && !loftExternalName.test(key)) {
+        defaults.defaultValue = copy.replace(loftDisplayName, (text, product) =>
+          product ? 'Agent Loft' : text
+        )
+      }
+      const value = i18n.t(key, defaults)
       return isPseudoLocalizationLocale(i18n.language) ? pseudoLocalizeString(value) : value
     },
     setPluginLanguagePacks: (packs) => {

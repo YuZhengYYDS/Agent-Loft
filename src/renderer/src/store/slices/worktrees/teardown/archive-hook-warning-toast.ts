@@ -124,7 +124,7 @@ export function resolveArchiveHookWarningCopy(
       ),
       description: translate(
         'worktree.archiveWarning.hostUnsupportedHowToRun',
-        'Update Orca on the workspace host, or run the archive script manually from the repository.'
+        'Update Agent Loft on the workspace host, or run the archive script manually from the repository.'
       )
     }
   }

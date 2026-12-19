@@ -301,7 +301,7 @@ export function ProjectMembersSection({
                   <span className="text-2xs text-muted-foreground">
                     {t(
                       'settings.project.members.connectGitHubRepoSoon',
-                      'GitHub App · Coming with Cloud'
+                      'GitHub App · Cloud features disabled'
                     )}
                   </span>
                 </div>

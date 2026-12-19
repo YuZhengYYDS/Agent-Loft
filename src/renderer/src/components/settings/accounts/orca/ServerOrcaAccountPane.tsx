@@ -51,19 +51,19 @@ export function ServerOrcaAccountPane({
         })
       : t(
           'components.settings.orcaAccount.server.wslNotConnected',
-          'Connect {{host}} in Settings → Remote Orca servers to view or sign in its Orca account.',
+          'Cloud account features are disabled on {{host}} in local Agent Loft.',
           { host }
         )
     : !account
       ? settled
         ? t(
             'components.settings.orcaAccount.server.unread',
-            'Can’t read {{host}}’s Orca account. Update or reconnect {{host}}.',
+            'Cloud account features are disabled on {{host}} in local Agent Loft.',
             { host }
           )
         : accountStatusCopy(undefined, undefined, t)
       : cantSave !== null
-        ? t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
+        ? t('bots.host.notice.cantSave', '{{host}} can’t save an Agent Loft sign-in: {{reason}}', {
             host,
             reason: cantSave
           })
@@ -95,7 +95,7 @@ export function ServerOrcaAccountPane({
           <p className="basis-full text-xs text-muted-foreground">
             {t(
               'components.settings.orcaAccount.server.signInThere',
-              'Run `orca auth login` on {{host}} to sign it in.',
+              'Cloud account features are disabled on {{host}} in local Agent Loft.',
               { host }
             )}
           </p>

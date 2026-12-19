@@ -41,12 +41,12 @@ export function SlackApproveStep({
     ? until
       ? t(
           'bots.slack.approve.noteUntil',
-          'Works once, until {{time}}. Sign in to Slack as yourself there; Orca Cloud passes the approval back to {{host}}.',
+          'Cloud Slack approval for {{host}} (valid until {{time}}) is disabled in local Agent Loft.',
           { time: until, host: hostName }
         )
       : t(
           'bots.slack.approve.note',
-          'Works once. Sign in to Slack as yourself there; Orca Cloud passes the approval back to {{host}}.',
+          'Cloud account features are disabled on {{host}} in local Agent Loft.',
           { host: hostName }
         )
     : until

@@ -39,7 +39,7 @@ export function AddRemoteHostServerFormPanel({
         <DialogDescription>
           {t(
             'auto.components.sidebar.AddRemoteHostDialog.serverDescription',
-            'Pair with Orca on another computer on the same network.'
+            'Pair with Agent Loft on another computer on the same network.'
           )}
         </DialogDescription>
       </DialogHeader>

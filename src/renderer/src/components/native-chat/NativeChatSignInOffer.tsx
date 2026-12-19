@@ -39,11 +39,11 @@ function signInReason(offer: ConnectorOffer, t: Translate): string {
   return offer.source === 'webhook'
     ? t(
         'bots.cloudSignIn.webhooksChat',
-        'Webhooks need Orca Cloud sign-in. I’ll make it once you’re in.'
+        'Cloud webhooks and event relays are disabled in local Agent Loft.'
       )
     : t(
         'bots.cloudSignIn.eventsChat',
-        '{{source}} events need Orca Cloud sign-in. I’ll save this rule once you’re in.',
+        '{{source}} cloud events are disabled in local Agent Loft.',
         { source: CONNECTOR_OFFER_NAMES[offer.source] }
       )
 }
@@ -71,7 +71,7 @@ function SignedInRow({
 }
 
 function tellBot(answering: ReturnType<typeof useNativeChatOffer>): void {
-  answering.send(translate('bots.cloudSignIn.toldBot', 'I’m signed in to Orca Cloud now.'), [])
+  answering.send(translate('bots.cloudSignIn.toldBot', 'Cloud account features are disabled in local Agent Loft.'), [])
 }
 
 // This computer's sign-in as far as its link goes: who, and whether signed in. A change starts the
@@ -145,7 +145,7 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
         {offer.source === 'webhook'
           ? t(
               'bots.cloudSignIn.webhooksNotReaching',
-              'Orca Cloud isn’t reaching {{name}}, so it can’t make webhooks yet.',
+              'Cloud features for {{name}} are disabled in local Agent Loft.',
               { name: bot.name }
             )
           : notReaching(bot.name, t)}
@@ -167,12 +167,12 @@ function serverSignInReason(offer: ConnectorOffer, host: string, t: Translate): 
   return offer.source === 'webhook'
     ? t(
         'bots.cloudSignIn.webhooksHostChat',
-        'Webhooks need {{host}} signed in to Orca Cloud. I’ll make it once it is.',
+        'Cloud account features are disabled on {{host}} in local Agent Loft.',
         { host }
       )
     : t(
         'bots.cloudSignIn.eventsHostChat',
-        '{{source}} events need {{host}} signed in to Orca Cloud. I’ll save this rule once it is.',
+        '{{source}} cloud events on {{host}} are disabled in local Agent Loft.',
         { source: CONNECTOR_OFFER_NAMES[offer.source], host }
       )
 }

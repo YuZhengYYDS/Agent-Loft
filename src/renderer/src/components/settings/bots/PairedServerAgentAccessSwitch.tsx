@@ -41,7 +41,7 @@ export function PairedServerAgentAccessSwitch({
       title={server}
       detail={
         unsupported
-          ? t('settings.pairedServerAccess.updateServer', 'Update Orca on {{server}}', { server })
+          ? t('settings.pairedServerAccess.updateServer', 'Update Agent Loft on {{server}}', { server })
           : sharedAgentName
             ? t('settings.pairedServerAccess.sharedAgent', '{{agent}} (shared)', {
                 agent: sharedAgentName
@@ -79,7 +79,7 @@ export function PairedServerAgentAccessSection({
   }
   const tooltip = t(
     'settings.pairedServerAccess.tooltip',
-    'Always allow agents on a computer to message bots here without asking. When off, Orca asks each time.'
+    'Always allow agents on a computer to message bots here without asking. When off, Agent Loft asks each time.'
   )
   return (
     <SettingsInsetGroup

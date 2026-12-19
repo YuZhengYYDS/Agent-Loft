@@ -132,7 +132,7 @@ async function openComputerUsePermissionsAsync(
     // An error rather than launchedHelper: false, which clients render as "setup complete".
     throw new RuntimeClientError(
       'accessibility_error',
-      'Computer Use setup was cancelled because permissions were reset or Orca is quitting'
+      'Computer Use setup was cancelled because permissions were reset or Agent Loft is quitting'
     )
   }
 
@@ -156,7 +156,7 @@ async function openComputerUsePermissionsAsync(
   if (launch === 'cancelled') {
     throw new RuntimeClientError(
       'accessibility_error',
-      'Computer Use setup was cancelled because permissions were reset or Orca is quitting'
+      'Computer Use setup was cancelled because permissions were reset or Agent Loft is quitting'
     )
   }
 

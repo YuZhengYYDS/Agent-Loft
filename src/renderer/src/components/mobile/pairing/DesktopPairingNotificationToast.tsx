@@ -173,7 +173,7 @@ export function DesktopPairingNotificationCard({
     ) : notification.source === 'relay' ? (
       t(
         'auto.components.mobile.DesktopPairingNotificationToast.pairedRelayBody',
-        '{{deviceName}} connected via Orca Relay.',
+        '{{deviceName}} connected via cloud relay.',
         { deviceName }
       )
     ) : notification.source === 'tailnet' ? (

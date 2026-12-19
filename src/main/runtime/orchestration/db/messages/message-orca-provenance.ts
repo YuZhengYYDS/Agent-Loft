@@ -20,7 +20,7 @@ export function callerMailProvenance(msg: {
     orcaAuthored !== 'side-chat-notice' &&
     (isBotItemMailSender(from) || from === BOT_SIDE_CHAT_NOTICE_SENDER)
   ) {
-    throw new OrchestrationError('invalid_argument', `${from} is Orca's own sender.`)
+    throw new OrchestrationError('invalid_argument', `${from} is Agent Loft's own sender.`)
   }
   if (!payload) {
     return payload

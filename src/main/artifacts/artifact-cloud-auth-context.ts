@@ -100,7 +100,7 @@ function authContext(
         assertCurrent()
         if (sessionEnded()) {
           throw new Error(
-            'Signed out of Orca while waiting to retry the artifact request. Sign in and try again.'
+            'Signed out of Agent Loft while waiting to retry the artifact request. Sign in and try again.'
           )
         }
       }
@@ -115,7 +115,7 @@ export function storedSessionAuthContext(
   allowance: ArtifactRateLimitAllowance
 ): ArtifactAuthContext {
   if (!active.profile.cloud) {
-    throw new Error('The active Orca profile is not linked to a cloud account.')
+    throw new Error('The active Agent Loft profile is not linked to a cloud account.')
   }
   return authContext(
     active,

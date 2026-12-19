@@ -128,7 +128,7 @@ export async function reconcileCodexHookEntriesInHome(
     })
   } catch (error) {
     console.warn(
-      `[codex-real-home-hooks] could not reconcile Orca entries in ${home.homePath}:`,
+      `[codex-real-home-hooks] could not reconcile Agent Loft entries in ${home.homePath}:`,
       error
     )
   }
@@ -240,7 +240,7 @@ function reconcilePass(
     removeHookTrustEntries(tomlPath, findStale(readHookTrustEntries(tomlPath)))
   } catch (error) {
     // The installed entry remains valid; leftover approvals match no hook.
-    console.warn('[codex-real-home-hooks] could not drop stale Orca approvals:', error)
+    console.warn('[codex-real-home-hooks] could not drop stale Agent Loft approvals:', error)
     return 'settled-incomplete'
   }
   return 'settled-written'

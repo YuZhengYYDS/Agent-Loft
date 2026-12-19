@@ -207,5 +207,5 @@ export function removeOrcaCreatedProjectTrust(
       return
     }
   }
-  throw new Error(`${configPath} kept changing while Orca removed its project trust`)
+  throw new Error(`${configPath} kept changing while Agent Loft removed its project trust`)
 }

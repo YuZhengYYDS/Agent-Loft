@@ -93,7 +93,7 @@ export async function listMergeRequests(
         error: {
           type: 'unknown',
           message:
-            "Orca couldn't identify this repository's GitLab project, so it can't filter its merge requests by you."
+            "Agent Loft couldn't identify this repository's GitLab project, so it can't filter its merge requests by you."
         }
       }
     }

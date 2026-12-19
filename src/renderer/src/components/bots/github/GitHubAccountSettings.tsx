@@ -104,15 +104,15 @@ function GitHubLoginRow({
         {installUrl ? (
           <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
             <span className={STATUS_DOT_CLASSES.attention} aria-hidden />
-            {t('settings.bots.githubStatus.notInstalled', 'Orca not installed')}
+            {t('settings.bots.githubStatus.notInstalled', 'Agent Loft not installed')}
           </p>
         ) : (
           <p className="truncate text-xs text-muted-foreground">
             {hostName
-              ? t('bots.github.account.linkedOnHost', 'Linked to {{host}}’s Orca account', {
+              ? t('bots.github.account.linkedOnHost', 'Cloud account features are disabled on {{host}} in local Agent Loft.', {
                   host: hostName
                 })
-              : t('bots.github.account.linked', 'Linked to this Orca account')}
+              : t('bots.github.account.linked', 'Cloud connectors are disabled in local Agent Loft.')}
           </p>
         )}
       </div>
@@ -245,7 +245,7 @@ export function GitHubAccountSettings({
           {isPairedWebClientWindow()
             ? t(
                 'bots.github.account.linkFromApp',
-                'Link GitHub from Orca on a computer paired to {{host}}.',
+                'Link GitHub from Agent Loft on a computer paired to {{host}}.',
                 { host: hostName ?? '' }
               )
             : t(
