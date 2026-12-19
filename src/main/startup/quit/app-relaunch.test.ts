@@ -5,6 +5,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { fixture } from '../../persistence/loading-store/profile-writing/profile-state-delayed-authority-fixture'
 import { relaunchApp, relaunchAppIfPossible, scheduleAppRelaunchExit } from './app-relaunch'
+import { noteBundleLoadFailure, setInstalledBundleQuitOffer } from './installed-bundle-load-failure'
 
 const { exit, relaunch, breadcrumb } = vi.hoisted(() => ({
   exit: vi.fn(),
@@ -143,4 +144,27 @@ it('does not replay a migration retry on an ordinary restart', () => {
   } finally {
     process.argv = argv
   }
+})
+
+// Last in this file: a bundle load failure is final for the process.
+it('relaunches nothing once a bundle file failed to load, and offers to quit instead', () => {
+  Object.defineProperty(process, 'resourcesPath', {
+    value: '/Apps/Agent Loft.app/Contents/Resources',
+    configurable: true
+  })
+  const offer = vi.fn(async () => false)
+  setInstalledBundleQuitOffer(offer)
+  noteBundleLoadFailure(
+    Object.assign(
+      new Error(
+        "Cannot find module '/Apps/Agent Loft.app/Contents/Resources/app.asar/out/main/chunks/x.js'"
+      ),
+      {
+        code: 'MODULE_NOT_FOUND'
+      }
+    )
+  )
+  expect(() => relaunchApp('renderer-request')).toThrow('quit it and open it again')
+  expect(relaunch).not.toHaveBeenCalled()
+  expect(offer).toHaveBeenCalledTimes(1)
 })

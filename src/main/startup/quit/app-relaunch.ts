@@ -11,6 +11,10 @@ import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-d
 import type { Store } from '../../persistence/loading-store/store'
 import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/profile-persistence-deadline'
 import { quitProcess } from './process-quit-request'
+import {
+  installedBundleReplacedSeen,
+  offerQuitForReplacedBundle
+} from './installed-bundle-load-failure'
 
 let beforeRelaunchHook: (() => void | Promise<void>) | undefined
 
@@ -42,11 +46,24 @@ export type AppRelaunchReason =
   | 'windows-administrator'
   | 'wsl-drive-conversion'
 
+/** Throws when nothing was registered. Once the bundle failed to load it registers nothing and
+ *  offers the quit prompt: a relaunch by this process keeps its old identity for macOS permissions. */
 export function relaunchApp(
   reason: AppRelaunchReason,
   data?: CrashReportBreadcrumbData,
   options?: Electron.RelaunchOptions
 ): void {
+  if (installedBundleReplacedSeen()) {
+    recordDurableCrashBreadcrumb(
+      'app_relaunch_failed',
+      { reason },
+      'bundle-replaced',
+      undefined,
+      'sync'
+    )
+    void offerQuitForReplacedBundle()
+    throw new Error('Agent Loft was replaced on disk; quit it and open it again')
+  }
   // Persist the cause before relaunch can exit this process.
   recordDurableCrashBreadcrumb(
     'app_relaunch_requested',
@@ -104,11 +121,18 @@ export function scheduleAppRelaunchExit(
 // The user restarted Orca, so the new window comes forward even when `orca open` started this one.
 function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
   const administrator = getWindowsAdministratorRelaunchOptions()
-  if (!administrator && !process.argv.includes(BACKGROUND_OPEN_ARG) && !process.argv.includes('--retry-loft-credentials')) {
+  if (
+    !administrator &&
+    !process.argv.includes(BACKGROUND_OPEN_ARG) &&
+    !process.argv.includes('--retry-loft-credentials')
+  ) {
     return undefined
   }
   const args = administrator?.args ?? process.argv.slice(1)
-  return { ...administrator, args: args.filter((arg) => arg !== BACKGROUND_OPEN_ARG && arg !== '--retry-loft-credentials') }
+  return {
+    ...administrator,
+    args: args.filter((arg) => arg !== BACKGROUND_OPEN_ARG && arg !== '--retry-loft-credentials')
+  }
 }
 
 /** Same-profile relaunches only: CLI callers in surviving terminals then wait instead of reopening Orca. */

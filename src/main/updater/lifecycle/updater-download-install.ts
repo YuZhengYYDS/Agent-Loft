@@ -20,6 +20,10 @@ import {
 import { UpdaterInstallAdmission } from './updater-install-admission'
 import { prepareThisProcessShipItStaging } from '../mac-install/shipit-leftover-recovery'
 import type { UpdateInstallTrigger } from './updater-state'
+import {
+  installedBundleReplacedSeen,
+  offerQuitForReplacedBundle
+} from '../../startup/quit/installed-bundle-load-failure'
 
 export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
   private macStagingTimer: ReturnType<typeof setTimeout> | null = null
@@ -30,6 +34,11 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
   ): QuitAndInstallAdmission {
     if (this.isBuildSelectionInProgress()) {
       return { accepted: false, reason: 'busy' }
+    }
+    // A replaced bundle is quit and opened anew; an install relaunch by this process is not.
+    if (installedBundleReplacedSeen()) {
+      void offerQuitForReplacedBundle()
+      return { accepted: false, reason: 'unsupported-install' }
     }
     // The earlier admitted install owns the restart; refusing would abort its renderer preparation.
     if (this.isInstallAlreadyAdmitted()) {

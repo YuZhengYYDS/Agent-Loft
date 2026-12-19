@@ -6,6 +6,7 @@ import {
 } from '../../shared/runtime/bun-compiled-executable'
 import { ensureWorkerSendLedger, releaseWorkerSendLedgerSlot } from './worker-send-ledger'
 import type { WorkerThreadRole } from './worker-thread-roles'
+import { noteBundleLoadFailure } from '../startup/quit/installed-bundle-load-failure'
 
 /** V8's default CodeRange (512 MB on x64) costs every worker ~600 MB of address space, so a few
  * workers exhaust a `ulimit -v` host (#37538). Worker JIT code stays far below this. */
@@ -104,6 +105,14 @@ export function spawnWorkerThread(
     }
   })
   spawned.set(worker, worker.threadId)
+  // Seen before the owner's listeners, without adding one: an unheard error still throws as before.
+  const emit = worker.emit.bind(worker)
+  worker.emit = (event: string | symbol, ...args: unknown[]) => {
+    if (event === 'error') {
+      noteBundleLoadFailure(args[0])
+    }
+    return emit(event, ...args)
+  }
   try {
     observer?.spawned(worker, options.name)
   } catch {

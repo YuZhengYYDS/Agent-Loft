@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
 import { deserialize } from 'node:v8'
 import type { Worker } from 'node:worker_threads'
 import { unrefTimer } from '../../shared/timers/unref-timer'
+import { noteBundleLoadFailure } from '../startup/quit/installed-bundle-load-failure'
 import type {
   UtilityWorkerFailure,
   UtilityWorkerPort,
@@ -161,6 +162,9 @@ export class HostedWorker extends EventEmitter {
       return
     }
     this.draining?.timer.refresh()
+    if (event.type === 'error') {
+      noteBundleLoadFailure(event.error)
+    }
     // Dying unasked before loading: the host decides whether it could not load or ran out of memory.
     if (!this.heard && !this.terminating && (event.type === 'error' || event.type === 'exit')) {
       this.supervisor.startFailed(event.type === 'error' ? restoreFailure(event.error) : undefined)

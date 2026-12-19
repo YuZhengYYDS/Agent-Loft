@@ -6,28 +6,28 @@ vi.mock('../../i18n/main-i18n', () => ({
   translateMain: (_key: string, fallback: string) => fallback
 }))
 
-it('prompts once when the bundle on disk changed and restarts on the first button', async () => {
+it('prompts once when the bundle on disk changed and quits, without relaunching, on the first button', async () => {
   const showMessageBox = vi.fn((_options: MessageBoxOptions) =>
     Promise.resolve({ response: 0, checkboxChecked: false })
   )
-  const restart = vi.fn()
+  const quit = vi.fn()
   const recordBreadcrumb = vi.fn()
   const watch = createInstalledBundleReplacedWatch({
     readChange: () =>
       Promise.resolve({ changed: true, runningVersion: '1.4.255', installedVersion: '1.4.256' }),
     isQuitting: () => false,
     showMessageBox,
-    restart,
+    quit,
     recordBreadcrumb,
     now: () => 0
   })
 
   watch.onAppFocused()
   watch.onAppFocused()
-  await vi.waitFor(() => expect(restart).toHaveBeenCalledTimes(1))
+  await vi.waitFor(() => expect(quit).toHaveBeenCalledTimes(1))
 
   expect(showMessageBox).toHaveBeenCalledTimes(1)
-  expect(showMessageBox.mock.calls[0]?.[0].buttons).toEqual(['Restart Orca', 'Later'])
+  expect(showMessageBox.mock.calls[0]?.[0].buttons).toEqual(['Quit Agent Loft', 'Later'])
   expect(recordBreadcrumb).toHaveBeenCalledExactlyOnceWith({
     changed: true,
     runningVersion: '1.4.255',
@@ -41,13 +41,13 @@ it('treats Later as final for the run and skips checks while quitting', async ()
   const showMessageBox = vi.fn((_options: MessageBoxOptions) =>
     Promise.resolve({ response: 1, checkboxChecked: false })
   )
-  const restart = vi.fn()
+  const quit = vi.fn()
   const watch = createInstalledBundleReplacedWatch({
     readChange: () =>
       Promise.resolve({ changed: true, runningVersion: '1.4.255', installedVersion: null }),
     isQuitting: () => quitting,
     showMessageBox,
-    restart,
+    quit,
     recordBreadcrumb: () => undefined,
     now: () => time
   })
@@ -59,9 +59,29 @@ it('treats Later as final for the run and skips checks while quitting', async ()
   quitting = false
   watch.onAppFocused()
   await vi.waitFor(() => expect(showMessageBox).toHaveBeenCalledTimes(1))
-  expect(restart).not.toHaveBeenCalled()
+  expect(quit).not.toHaveBeenCalled()
 
   time += 60_000
+  watch.onAppFocused()
+  await Promise.resolve()
+  expect(showMessageBox).toHaveBeenCalledTimes(1)
+})
+
+it('offers once per run: after Later, renderer crashes and relaunch requests ask nothing', async () => {
+  const showMessageBox = vi.fn((_options: MessageBoxOptions) =>
+    Promise.resolve({ response: 1, checkboxChecked: false })
+  )
+  const watch = createInstalledBundleReplacedWatch({
+    readChange: () =>
+      Promise.resolve({ changed: true, runningVersion: '1.7.0', installedVersion: null }),
+    isQuitting: () => false,
+    showMessageBox,
+    quit: () => undefined,
+    recordBreadcrumb: () => undefined,
+    now: () => 0
+  })
+  expect(await watch.offerQuit()).toBe(false)
+  expect(await watch.offerQuit()).toBe(false)
   watch.onAppFocused()
   await Promise.resolve()
   expect(showMessageBox).toHaveBeenCalledTimes(1)

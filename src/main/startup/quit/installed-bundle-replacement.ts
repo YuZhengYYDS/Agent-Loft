@@ -1,6 +1,10 @@
 import { app } from 'electron'
 import { lstatBigInt } from '../../filesystem/asar-transparent-fs'
 import { readAsarPackageVersion } from './asar-package-version'
+import {
+  installedBundleReplacedSeen,
+  markInstalledBundleReplaced
+} from './installed-bundle-load-failure'
 
 export type InstalledBundleChange = {
   changed: boolean
@@ -34,11 +38,14 @@ export function recordLaunchBundleIdentity(): void {
 
 /** A missing bundle (install still in progress) is not reported: a restart could not relaunch. */
 export async function isInstalledBundleReplaced(): Promise<boolean> {
-  if (!launchIdentity) {
-    return false
+  if (installedBundleReplacedSeen() || !launchIdentity) {
+    return installedBundleReplacedSeen()
   }
   const [atLaunch, current] = await Promise.all([launchIdentity, readBundleIdentity()])
-  return atLaunch !== null && current !== null && current !== atLaunch
+  if (atLaunch !== null && current !== null && current !== atLaunch) {
+    markInstalledBundleReplaced()
+  }
+  return installedBundleReplacedSeen()
 }
 
 export async function readInstalledBundleChange(): Promise<InstalledBundleChange> {
