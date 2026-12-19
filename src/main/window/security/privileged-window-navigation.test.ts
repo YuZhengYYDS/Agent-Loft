@@ -2,13 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { normalizePrivilegedExternalUrl } from './privileged-window-navigation'
 
 describe('normalizePrivilegedExternalUrl', () => {
-  it('allows exact Orca support mailto and safe http(s) URLs', () => {
-    expect(normalizePrivilegedExternalUrl('mailto:help@stably.ai')).toBe('mailto:help@stably.ai')
-    expect(normalizePrivilegedExternalUrl('  MAILTO:Help@Stably.ai  ')).toBe(
-      'MAILTO:Help@Stably.ai'
-    )
-    expect(normalizePrivilegedExternalUrl('https://console.onorca.dev')).toBe(
-      'https://console.onorca.dev/'
+  it('allows safe http(s) URLs and rejects upstream Orca support mailto', () => {
+    expect(normalizePrivilegedExternalUrl('mailto:help@stably.ai')).toBeNull()
+    expect(normalizePrivilegedExternalUrl('  MAILTO:Help@Stably.ai  ')).toBeNull()
+    expect(normalizePrivilegedExternalUrl('https://github.com/YuZhengYYDS/Agent-Loft')).toBe(
+      'https://github.com/YuZhengYYDS/Agent-Loft'
     )
   })
 

@@ -16,7 +16,7 @@ export function LandingBrand(): React.JSX.Element {
     <>
       <div
         className="flex items-center justify-center size-20 rounded-2xl border border-border/80 shadow-lg shadow-black/40"
-        style={{ backgroundColor: '#12181e' }}
+        style={{ backgroundColor: '#1e1d1a' }}
       >
         <img src={logo} alt="Agent Loft" className="size-12" />
       </div>

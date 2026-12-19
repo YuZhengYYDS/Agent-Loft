@@ -61,7 +61,7 @@ export function LinkRoutingPreferenceDialogProvider({
     void requestPreference({
       openLinksInAppDefault: previewDefault === 'orca',
       preview: true,
-      url: 'https://github.com/stablyai/orca/pull/1234'
+      url: 'https://github.com/YuZhengYYDS/Agent-Loft/pull/1234'
     })
   }, [requestPreference])
 

@@ -13,7 +13,7 @@ import {
 } from './RemoteServerUpdateStatus'
 
 const MANUAL_UPDATE_STEPS_URL =
-  'https://orca.dev/docs/remote-servers#install-only-the-server-on-linux'
+  'https://github.com/YuZhengYYDS/Agent-Loft#readme'
 // Lets the pointer cross the gap from the icon into the help without closing it.
 const HOVER_CLOSE_DELAY_MS = 150
 

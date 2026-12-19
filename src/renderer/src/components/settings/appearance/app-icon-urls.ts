@@ -1,4 +1,4 @@
-import classicIconUrl from '../../../../../../resources/icon.png?url'
+import classicIconUrl from '../../../assets/app-icons/studio-dark-preview.webp?url'
 import watercolorIconUrl from '../../../assets/app-icons/orca-watercolor-preview.webp?url'
 import blueIconUrl from '../../../assets/app-icons/orca-blue-preview.webp?url'
 import {

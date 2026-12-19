@@ -286,6 +286,7 @@ export function UpdateStatusRow({
           }
         />
       ) : null}
+      <p className="mt-2 text-2xs text-muted-foreground">基于 Orca（MIT，© Lovecast Inc.）</p>
     </div>
   )
 }

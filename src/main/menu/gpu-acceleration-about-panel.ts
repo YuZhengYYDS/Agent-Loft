@@ -44,9 +44,10 @@ export function createGpuAccelerationAboutPanelOptions({
   const status = translateMain('native.about.gpu.summary', 'GPU acceleration: {{status}}', {
     status: describeGpuAcceleration(gpuFeatureStatus, gpuFallbackActive)
   })
+  const details = `${status}\n基于 Orca（MIT，© Lovecast Inc.）`
   return {
     applicationName: appName,
     applicationVersion: appVersion,
-    ...(platform === 'linux' ? { copyright: status } : { credits: status })
+    ...(platform === 'linux' ? { copyright: details } : { credits: details })
   }
 }
