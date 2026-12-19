@@ -1,0 +1,243 @@
+--- /dev/null
++++ b/src/shared/shell/command-resolution/windows-local-app-data.ts
+@@ -0,0 +1,20 @@
++import { join, win32 } from 'node:path'
++
++/** A Windows installer's `<LOCALAPPDATA>\<folder>\bin`, then the profile default it falls back to. */
++export function windowsLocalAppDataBinDirectories(
++  env: Readonly<NodeJS.ProcessEnv>,
++  homePath: string,
++  folder: string
++): string[] {
++  const localAppData = Object.entries(env)
++    .find(([key]) => key.toUpperCase() === 'LOCALAPPDATA')?.[1]
++    ?.trim()
++  return [
++    ...new Set([
++      ...(localAppData && win32.isAbsolute(localAppData)
++        ? [join(localAppData, folder, 'bin')]
++        : []),
++      join(homePath, 'AppData', 'Local', folder, 'bin')
++    ])
++  ]
++}
+--- a/src/main/acp/launch/acp-windows-install-directories.ts
++++ b/src/main/acp/launch/acp-windows-install-directories.ts
+@@ -1,20 +1 @@
+-import { join, win32 } from 'node:path'
+-
+-/** A Windows installer's `<LOCALAPPDATA>\<folder>\bin`, then the profile default it falls back to. */
+-export function windowsLocalAppDataBinDirectories(
+-  env: Readonly<Record<string, string>>,
+-  homePath: string,
+-  folder: string
+-): string[] {
+-  const localAppData = Object.entries(env)
+-    .find(([key]) => key.toUpperCase() === 'LOCALAPPDATA')?.[1]
+-    ?.trim()
+-  return [
+-    ...new Set([
+-      ...(localAppData && win32.isAbsolute(localAppData)
+-        ? [join(localAppData, folder, 'bin')]
+-        : []),
+-      join(homePath, 'AppData', 'Local', folder, 'bin')
+-    ])
+-  ]
+-}
++export { windowsLocalAppDataBinDirectories } from '../../../shared/shell/command-resolution/windows-local-app-data'
+--- a/src/shared/shell/command-resolution/system-cli-install-dirs.ts
++++ b/src/shared/shell/command-resolution/system-cli-install-dirs.ts
+@@ -1,4 +1,5 @@
+ import { join } from 'node:path'
++import { windowsLocalAppDataBinDirectories } from './windows-local-app-data'
+ import { getWindowsPackageManagerBinDirectories } from './windows-append-only-seed-dirs'
+ 
+ export function getBaseVersionManagerDirectories(
+@@ -17,7 +18,7 @@
+     // Official standalone Windows installers (Claude, Codex, Antigravity, Qwen) absent from GUI PATH until restart.
+     dirs.push(
+       join(homePath, 'AppData', 'Local', 'Programs', 'OpenAI', 'Codex', 'bin'),
+-      join(homePath, 'AppData', 'Local', 'agy', 'bin'),
++      ...windowsLocalAppDataBinDirectories(process.env, homePath, 'agy'),
+       join(homePath, 'AppData', 'Local', 'qwen-code', 'bin'),
+       ...getWindowsPackageManagerBinDirectories(homePath)
+     )
+--- a/src/main/ipc/register-core-handlers/lazy-setup-ipc-handlers.ts
++++ b/src/main/ipc/register-core-handlers/lazy-setup-ipc-handlers.ts
+@@ -17,6 +17,7 @@
+ export const PREFLIGHT_IPC_CHANNELS = [
+   'preflight:check',
+   'preflight:detectAgents',
++  'preflight:hasAntigravityDesktop',
+   'preflight:zcodeInteractiveCapability',
+   'preflight:refreshAgents',
+   'preflight:detectRemoteAgents',
+--- a/src/main/ipc/preflight/preflight.ts
++++ b/src/main/ipc/preflight/preflight.ts
+@@ -1,3 +1,6 @@
++import { stat } from 'node:fs/promises'
++import { homedir } from 'node:os'
++import { isAbsolute, join } from 'node:path'
+ import { ipcMain } from 'electron'
+ import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
+ import type { Store } from '../../persistence/loading-store/store'
+@@ -72,6 +75,23 @@
+       })
+   )
+ 
++  // The desktop helper cannot run agy commands. Keep it out of the executable inventory.
++  ipc.handle('preflight:hasAntigravityDesktop', async () => {
++    if (process.platform !== 'win32') {
++      return false
++    }
++    const local = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local')
++    for (const root of [join(local, 'Programs'), process.env.ProgramFiles]) {
++      if (root && isAbsolute(root)) {
++        const file = await stat(join(root, 'Antigravity', 'Antigravity.exe')).catch(() => null)
++        if (file?.isFile()) {
++          return true
++        }
++      }
++    }
++    return false
++  })
++
+   ipc.handle('preflight:zcodeInteractiveCapability', async () =>
+     readZCodeInteractiveCapability(store?.getSettings())
+   )
+--- a/src/preload/api/preflight/preflight-api.ts
++++ b/src/preload/api/preflight/preflight-api.ts
+@@ -47,6 +47,7 @@
+   check: (
+     args?: PreflightRuntimeContext & { force?: boolean; wakeWslDistro?: boolean }
+   ) => Promise<PreflightStatus>
++  hasAntigravityDesktop?: () => Promise<boolean>
+   /** Complete by default; background callers opt into host-owned enabled preferences. */
+   detectAgents: (
+     args?: PreflightRuntimeContext & {
+--- a/src/preload/api/preflight/preflight-bridge.ts
++++ b/src/preload/api/preflight/preflight-bridge.ts
+@@ -29,6 +29,8 @@
+     }
+     linear: { connected: boolean }
+   }> => ipcRenderer.invoke('preflight:check', args),
++  hasAntigravityDesktop: (): Promise<boolean> =>
++    ipcRenderer.invoke('preflight:hasAntigravityDesktop'),
+   detectAgents: (
+     args?: PreflightRuntimeContext & {
+       enabledOnly?: boolean
+--- /dev/null
++++ b/src/renderer/src/components/agent/AntigravityDesktopNotice.tsx
+@@ -0,0 +1,47 @@
++import { useEffect, useState } from 'react'
++import { Button } from '@/components/ui/button'
++import { useIntlLocale } from '@/i18n/use-translate'
++import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
++
++export function useAntigravityDesktopOnly(check: boolean): boolean {
++  const [installed, setInstalled] = useState(false)
++  useEffect(() => {
++    const detect = window.api?.preflight?.hasAntigravityDesktop
++    if (!check || !detect) {
++      return
++    }
++    let active = true
++    void detect().then(
++      (found) => active && setInstalled(found),
++      () => active && setInstalled(false)
++    )
++    return () => {
++      active = false
++    }
++  }, [check])
++  return check && installed
++}
++
++export function AntigravityDesktopNotice(): React.JSX.Element {
++  const zh = useIntlLocale().startsWith('zh')
++  return (
++    <div className="flex shrink-0 items-center justify-between gap-3 rounded-lg border border-border px-4 py-2.5 text-xs text-muted-foreground">
++      <span>
++        {zh
++          ? '已检测到 Antigravity 桌面版。工作台对话和终端还需要 Antigravity CLI（agy）。安装后请在智能体设置中刷新。'
++          : 'Antigravity Desktop detected. Install the Antigravity CLI (agy) for chat and terminal sessions, then refresh in Agents settings.'}
++      </span>
++      <Button
++        type="button"
++        variant="outline"
++        size="xs"
++        className="shrink-0"
++        onClick={(event) =>
++          openAppHttpLink('https://antigravity.google/docs/getting-started/', { event })
++        }
++      >
++        {zh ? 'CLI 安装说明' : 'CLI setup'}
++      </Button>
++    </div>
++  )
++}
+--- a/src/renderer/src/components/onboarding/AgentStep.tsx
++++ b/src/renderer/src/components/onboarding/AgentStep.tsx
+@@ -1,5 +1,9 @@
+ import { useState } from 'react'
+ import { ExternalLink, SquareTerminal } from 'lucide-react'
++import {
++  AntigravityDesktopNotice,
++  useAntigravityDesktopOnly
++} from '@/components/agent/AntigravityDesktopNotice'
+ import { Trans } from 'react-i18next'
+ import { getAgentCatalog, type AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
+ import { Button } from '@/components/ui/button'
+@@ -93,6 +97,9 @@
+     ...detectedSet,
+     ...(chatMode ? (chatDetected ?? []).filter(opensAsChat) : [])
+   ])
++  const desktopOnly = useAntigravityDesktopOnly(
++    !isDetecting && !availableDetected.has('antigravity')
++  )
+   const detected = agentCatalog.filter((agent) => availableDetected.has(agent.id))
+   const hasDetected = detected.length > 0
+   const anyChatDetected =
+@@ -232,7 +239,8 @@
+       {selectedTerminalOnly && (
+         <TerminalFitNotice agentLabel={selectedTerminalOnly.label} onUseTerminal={useTerminal} />
+       )}
+-      {selectedEntry && (
++      {desktopOnly && <AntigravityDesktopNotice />}
++      {selectedEntry && !(desktopOnly && selectedEntry.id === 'antigravity') && (
+         <div className="flex shrink-0 items-center justify-between gap-3 rounded-lg border border-status-warning-border px-4 py-2.5 text-xs text-muted-foreground">
+           <span>
+             <Trans
+--- a/src/renderer/src/components/settings/agents/launch/AgentDetectionCatalog.tsx
++++ b/src/renderer/src/components/settings/agents/launch/AgentDetectionCatalog.tsx
+@@ -1,4 +1,8 @@
+ import { useLayoutEffect, useRef, useState } from 'react'
++import {
++  AntigravityDesktopNotice,
++  useAntigravityDesktopOnly
++} from '@/components/agent/AntigravityDesktopNotice'
+ import { AlertTriangle, RefreshCw } from 'lucide-react'
+ import type { AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
+ import { cn } from '@/lib/class-names'
+@@ -35,6 +39,13 @@
+   getRowProps: (agent: AgentCatalogEntry, isDetected: boolean) => AgentCatalogRowProps
+ }): React.JSX.Element {
+   const t = useTranslate()
++  const desktopOnly = useAntigravityDesktopOnly(
++    !activeServerEnvironmentId &&
++      !detectionPending &&
++      !detectionFailed &&
++      !isRefreshing &&
++      undetectedAgents.some((agent) => agent.id === 'antigravity')
++  )
+   const installedBody = useRef<HTMLDivElement>(null)
+   const availableBody = useRef<HTMLDivElement>(null)
+   const [hosts] = useState(() => new Map<TuiAgent, RowHost>())
+@@ -86,6 +97,7 @@
+         </div>
+       )}
+ 
++      {desktopOnly && <AntigravityDesktopNotice />}
+       <section
+         data-agent-inventory-state={
+           detectionFailed ? 'failed' : detectionPending ? 'pending' : 'ready'
