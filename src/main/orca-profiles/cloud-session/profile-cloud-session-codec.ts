@@ -3,6 +3,7 @@ import { getSecretStore, type SecretStore } from '../../../shared/secure-storage
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import { allowsPlaintextOrcaCloudSession } from '../cloud-auth/profile-cloud-auth-config'
+import { localWarning } from '../../host/local-vault'
 import type { OrcaCloudSession, OrcaCloudSessionReadResult } from './profile-cloud-session-store'
 import type { OrcaCloudOrgSummary } from '../../../shared/orca-profiles/orca-profiles'
 
@@ -10,7 +11,8 @@ import type { OrcaCloudOrgSummary } from '../../../shared/orca-profiles/orca-pro
 type SealedSessionFormat = 'electron-safe-storage-v1' | 'orcad-host-key-v1'
 
 export function sealedSessionFormat(secrets: SecretStore): SealedSessionFormat {
-  return secrets.describeSealing?.().kind === 'host-key'
+  const seal = secrets.describeSealing?.()
+  return seal?.kind === 'host-key' && seal.warning !== localWarning
     ? 'orcad-host-key-v1'
     : 'electron-safe-storage-v1'
 }

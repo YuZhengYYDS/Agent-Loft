@@ -107,6 +107,11 @@ export abstract class RateLimitServiceResultPolicy extends RateLimitServiceFetch
     fresh: ProviderRateLimits,
     previous: ProviderRateLimits | null
   ): ProviderRateLimits {
+    if (fresh.usageMetadata?.failureKind === 'keychain-unavailable' && fresh.error?.startsWith('Manual access required.')) {
+      if (!previous || hasKnownProvenanceChange(previous, fresh)) return fresh
+      return { ...withoutResetWindows(previous, Date.now()), status: 'error', error: fresh.error,
+        usageMetadata: { ...previous.usageMetadata, failureKind: 'keychain-unavailable' } }
+    }
     return withSignOutVerdict(this.mergeWithPrevious(fresh, previous), fresh, previous)
   }
 

@@ -25,6 +25,10 @@ function requireMacOS(): void {
 // Attribute reads raise no dialog, so they answer quickly or not at all.
 const ATTRIBUTE_READ_WAIT_MS = 3000
 
+const userAction = new AsyncLocalStorage<true>()
+export function manualAccountAction<T>(action: () => Promise<T>): Promise<T> {
+  return userAction.run(true, action)
+}
 const strictProbeRunner = new AsyncLocalStorage<true>()
 
 export function withStrictMacOSProbeRunner<T>(operation: () => Promise<T>): Promise<T> {
@@ -53,6 +57,9 @@ async function runSecurity(
   signal?: AbortSignal,
   strict = false
 ) {
+  if (!userAction.getStore() || keychainAccessIsBrief()) {
+    throw new Error('Manual access required. Read the current Antigravity account to request access.')
+  }
   try {
     return await (strict ? runProcessSpecOnPosixWorkerStrict : runProcess)({
       program: '/usr/bin/security',

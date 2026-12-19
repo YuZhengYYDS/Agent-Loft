@@ -1,3 +1,4 @@
+import { manualAccountAction } from './native-macos-credentials'
 import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { orderedAntigravityVault, reorderAntigravityVault } from './native-account-order'
 import { createVaultMutationLock, renameAntigravityVaultAccount } from './native-account-rename'
@@ -76,6 +77,9 @@ export class AntigravityAccountService {
   /** Never reads a login whose read could raise a keychain dialog: such a login is named from
    *  the last read while its keychain item is unchanged, else listed as signed in but unread. */
   async listAccounts(): Promise<AntigravityAccountState> {
+    if (process.platform === 'darwin' && this.backend.readWithoutPrompt) {
+      return this.summary(await this.store.read(), 'unread')
+    }
     const listKeychain = async (fingerprint: string, persist: boolean, createdAt?: string) => {
       const vault = await this.store.read()
       return this.summary(vault, await this.logins.listed(vault, fingerprint, persist, createdAt))
@@ -135,10 +139,10 @@ export class AntigravityAccountService {
 
   /** Reads agy's login even where that may raise a keychain dialog; only for an explicit request. */
   readonly readCurrentAccount = (): Promise<AntigravityAccountState> =>
-    this.serialize(async () => this.state(await this.reconcile()))
+    this.manual(async () => this.state(await this.reconcile()))
 
   addCurrentAccount(options?: saved.AntigravityLoginSaveOptions): Promise<AntigravityAccountState> {
-    return this.serialize(async () => {
+    return this.manual(async () => {
       const { vault, current } = await this.reconcile()
       if (!current) {
         throw new Error('Sign in with agy on this execution host, then save the current account.')
@@ -191,13 +195,13 @@ export class AntigravityAccountService {
       )
     }
     return this.serialize(
-      () => (guard ? commit.runBriefKeychainSelection(this.logins, runCommit) : runCommit()),
+      () => (guard ? commit.runBriefKeychainSelection(this.logins, runCommit) : manualAccountAction(runCommit)),
       !guard || process.platform === 'darwin'
     )
   }
 
   removeAccount(id: string): Promise<AntigravityAccountState> {
-    return this.serialize(async () => {
+    return this.manual(async () => {
       const { vault: initial, current } = await this.reconcile()
       const account = initial.accounts.find((entry) => entry.id === id)
       if (!account) {
@@ -327,6 +331,9 @@ export class AntigravityAccountService {
       Boolean(this.launchRestore),
       this.now()
     )
+
+  private readonly manual = <T>(operation: () => Promise<T>): Promise<T> =>
+    this.serialize(() => manualAccountAction(operation))
 
   private readonly serialize = <T>(operation: () => Promise<T>, mayPrompt = true): Promise<T> => {
     const prompts = Number(mayPrompt)

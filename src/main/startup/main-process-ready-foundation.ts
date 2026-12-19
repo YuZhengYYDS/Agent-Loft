@@ -105,13 +105,6 @@ export async function initializeReadyFoundation(): Promise<void> {
     app.dock?.setBadge('')
   }
   updateGpuAccelerationAboutPanel()
-  if (state.isServeMode) {
-    // Profile loading can decrypt and hang; fence unreachable keychains first.
-    const { withholdUnreachableKeychainForServe } = await import('../host/serve-keychain-guard')
-    await withholdUnreachableKeychainForServe({
-      usesMockKeychain: app.commandLine.hasSwitch('use-mock-keychain')
-    })
-  }
   // Managed WSL launchers live outside the bundle; reconcile launcher/bridge compatibility after app updates.
   if (process.platform === 'win32' && app.isPackaged) {
     state.managedWslCliReconciliationStatus = 'pending'

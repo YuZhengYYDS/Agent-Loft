@@ -99,7 +99,7 @@ function sealingStore(): SecretStore | null {
   const kind = store.describeSealing?.().kind
   // A host key is itself a file whose privacy can't be proven everywhere (macOS ACLs), and a mock
   // keychain (a test switch) seals with a fixed password, so only the real OS keychain seals this.
-  const real = kind === 'os-keychain' && store.mockKeychain?.() !== true
+  const real = (kind === 'os-keychain' || kind === 'host-key') && store.mockKeychain?.() !== true
   return store.isEncryptionAvailable() && real ? store : null
 }
 

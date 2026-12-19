@@ -156,7 +156,9 @@ export async function checkHostAntigravityUsageCredentials(options: {
     )
   }
   if (presence === 'locked') {
-    return antigravityUsageUnavailable(LOCKED_KEYRING_REASON, 'keychain-unavailable', options.now())
+    return antigravityUsageUnavailable(process.platform === 'darwin'
+      ? 'Manual access required. Read the current Antigravity account to request access.'
+      : LOCKED_KEYRING_REASON, 'keychain-unavailable', options.now())
   }
   return null
 }

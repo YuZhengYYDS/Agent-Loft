@@ -50,6 +50,7 @@ export async function writeEncryptedCredential(
     await writeCredentialFileAtomic(path, sealed)
     return
   }
+  if (process.platform === 'darwin') throw new Error('secrets_unavailable: refusing plaintext storage')
   console.warn(
     `[${service.toLowerCase()}] secret encryption unavailable — storing credential in plaintext`
   )

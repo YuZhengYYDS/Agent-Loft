@@ -103,6 +103,9 @@ export async function readClaudeCredentialsFromStrictKeychain(
   source: ClaudeOAuthCredentialSource,
   batchAliases?: boolean
 ): Promise<ClaudeOAuthCredentialReadResult> {
+  if (process.platform === 'darwin') {
+    return { ...emptyClaudeOAuthCredentialReadResult(), unavailable: true, keychainUnavailable: true }
+  }
   try {
     const contents = await readActiveClaudeKeychainCredentialsStrict(configDir, batchAliases)
     return contents

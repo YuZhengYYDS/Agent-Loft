@@ -1,3 +1,4 @@
+import { prepareVault } from '../host/local-vault'
 import { installElectronNativeServices } from '../host/electron-native-services'
 import { captureBackendBootstrap } from '../backend-desktop/backend-supervisor'
 import { app } from 'electron'
@@ -272,6 +273,12 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // Electron's lock fences desktops; the shared profile lock also fences orcad serve.
   if (!skip && !bypass && !acquireDesktopProfileLockOrExplain(getCanonicalUserDataPath())) {
     return false
+  }
+  // Both process locks fence recovery and migration before opening any credential store.
+  prepareVault(app)
+  if (app.getPath('userData') !== getCanonicalUserDataPath()) {
+    configureOrcaUserDataPathEnv()
+    initDataPath()
   }
   state.profileStateAdmission = acquireProfileStateRuntimeAdmission(getCanonicalUserDataPath())
   // Renderer and worker defaults must be fixed before any session exists.

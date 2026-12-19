@@ -100,6 +100,7 @@ export function getProviderUsageStatusLabel(
   p: UsageStatusCopySource,
   t: UsageCopyTranslate
 ): string {
+  if (p.error?.startsWith('Manual access required.')) return 'Manual access required'
   if (p.usageMetadata?.ownerNotSetUp) {
     return getOwnerNotSetUpLabel(p.usageMetadata.ownerNotSetUp, t)
   }
@@ -202,6 +203,7 @@ export function getProviderUsageErrorMessage(
   p: UsageStatusCopySource,
   t: UsageCopyTranslate
 ): string {
+  if (p.error?.startsWith('Manual access required.')) return p.error
   const fallback = t('auto.components.status.bar.tooltip.2c35eca8d4', 'Unable to fetch usage')
   if (!p.error) {
     return fallback

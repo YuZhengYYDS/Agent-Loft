@@ -167,7 +167,7 @@ function unsealSnapshot(sealed: Buffer): unknown {
 function keychainSealsAndOpens(): boolean {
   try {
     const store = getSecretStore()
-    if (store.describeSealing?.().kind !== 'os-keychain' || store.mockKeychain?.() === true) {
+    if (!['host-key', 'os-keychain'].includes(store.describeSealing?.().kind ?? '') || store.mockKeychain?.() === true) {
       return false
     }
     const probe = 'orca-browser-session-cookies-probe'

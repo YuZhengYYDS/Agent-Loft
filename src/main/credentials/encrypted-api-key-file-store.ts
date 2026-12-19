@@ -168,6 +168,7 @@ export function createEncryptedApiKeyFileStore({
       )
       return
     }
+    if (process.platform === 'darwin') throw new Error('secrets_unavailable: refusing plaintext storage')
     console.warn(
       `[${logScope}] safeStorage encryption unavailable — storing ${providerLabel} API key in plaintext`
     )

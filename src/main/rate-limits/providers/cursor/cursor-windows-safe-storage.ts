@@ -156,6 +156,7 @@ function readCachedSafeStorageKey(
     }
     return cachedNonWindowsKey.promise
   }
+  if (platform === 'darwin' && timeout === undefined) return Promise.resolve(null)
   const fetchKey =
     platform === 'darwin' ? readMacCursorKey(timeout) : readLinuxCursorSafeStorageV11Key()
   const entry: CachedKeyLookup = {
@@ -266,7 +267,8 @@ async function decryptWithCachedPlatformKey(
     plaintext = keyResult && decryptChromiumEncryptedValue(encrypted, keyResult)
   }
   if (!keyResult) {
-    return { status: 'error', error: IDE_KEY_ERROR }
+    return { status: 'error', error: platform === 'darwin' && !click
+      ? 'Manual access required. Refresh Cursor usage to request access.' : IDE_KEY_ERROR }
   }
   // On explicit refresh, retry key lookup once if Cursor rotated its Safe Storage key.
   if (!plaintext && retryKeyError) {

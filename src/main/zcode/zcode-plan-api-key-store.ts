@@ -142,6 +142,7 @@ export async function saveZcodePlanApiKey(key: string): Promise<void> {
       cachedZcodePlanApiKey = trimmed
       return
     }
+    if (process.platform === 'darwin') throw new Error('secrets_unavailable: refusing plaintext storage')
     console.warn(
       '[zcode] safeStorage encryption unavailable — storing GLM Coding Plan API key in plaintext'
     )

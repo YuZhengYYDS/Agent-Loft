@@ -1,4 +1,4 @@
-import { app } from 'electron'
+import { localWarning } from './local-vault'
 import {
   DesktopSecretsSealParamsSchema,
   DesktopSecretsUnsealParamsSchema,
@@ -28,7 +28,7 @@ const DEFAULT_DEPS: DesktopSecretsHostDeps = {
   encryptStringAsync: (plainText) => guardedSafeStorage.encryptStringAsync(plainText),
   decryptStringAsync: (cipher) => guardedSafeStorage.decryptStringAsync(cipher),
   assessSecretProtection: () => assessSecretProtection(),
-  isMockKeychain: () => app.commandLine.hasSwitch('use-mock-keychain')
+  isMockKeychain: () => false
 }
 
 function decodeBase64Ciphertext(ciphertext: string): Buffer {
@@ -79,7 +79,7 @@ export function createDesktopSecretsHost(
         encryptionAvailable: true,
         electronSyncAvailable,
         protectionGap: gap,
-        sealing: gap === null ? { kind: 'os-keychain' } : { kind: 'none', reason: gap },
+        sealing: assessment.level === 'local' ? { kind: 'host-key', warning: localWarning } : gap === null ? { kind: 'os-keychain' } : { kind: 'none', reason: gap },
         mockKeychain
       }
     },

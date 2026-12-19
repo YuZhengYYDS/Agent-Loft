@@ -96,7 +96,7 @@ async function readActiveClaudeRateLimits(
     return makeClaudeUsageResult(
       'error',
       credentials.unavailable
-        ? 'Claude usage is unavailable.'
+        ? credentials.keychainUnavailable ? 'Manual access required. Open Claude to check this account.' : 'Claude usage is unavailable.'
         : 'Sign in again to use this account.',
       {
         ...metadata,

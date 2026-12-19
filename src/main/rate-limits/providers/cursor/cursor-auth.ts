@@ -174,12 +174,17 @@ async function readWindowsDpapiToken(
   return secret.status === 'ok' ? tokenFromSecret(secret.secret) : secret
 }
 
-async function readKeychainToken(): Promise<TokenReadResult> {
+let authorizedSession: TokenReadResult | undefined
+async function readKeychainToken(prompt?: CursorKeychainPrompt): Promise<TokenReadResult> {
   if (process.platform !== 'darwin') {
     return { status: 'missing' }
   }
   try {
+    if (!prompt || prompt.signal.aborted || performance.now() > prompt.deadline) {
+      return authorizedSession ?? { status: 'error', error: 'Manual access required. Refresh Cursor usage to request access.' }
+    }
     const token = await readKeychainPassword(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT)
+    if (token) authorizedSession = { status: 'ok', token }
     return token ? { status: 'ok', token } : { status: 'missing' }
   } catch {
     // Locked/denied Keychain must not mask readable auth.json.
@@ -273,7 +278,7 @@ export async function readCursorAuthSession(
           await readCliFile(),
           options.retryLinuxKeyringError === true
         )
-      : await readKeychainToken()
+      : await readKeychainToken(options.prompt)
   if (keychainRead.status === 'error') {
     errors.push(keychainRead.error)
   }
@@ -335,6 +340,9 @@ export async function readCursorAuthSession(
     return { status: 'ok', session: stale }
   }
 
+  if (process.platform === 'darwin' && keychainRead.status === 'error') {
+    return { status: 'error', error: keychainRead.error, failureKind: 'keychain-unavailable' }
+  }
   const firstError = errors[0]
   return firstError === undefined ? { status: 'missing' } : { status: 'error', error: firstError }
 }
