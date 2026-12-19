@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { isPostHogSdkLoaded, loadPostHogSdk } from './telemetry/posthog-transport'
 import { isCloudRpc } from '../shared/loft-local-only'
 import {
   parsePluginInstallLink,
@@ -256,4 +257,9 @@ it('does not check the old release feed or perform a repository star action', as
   expect(await fetchReleaseFeedTags()).toBeNull()
   expect(await checkOrcaStarred()).toBeNull()
   expect(await starOrca()).toBe(false)
+})
+
+it('refuses to load the outbound telemetry SDK', async () => {
+  await expect(loadPostHogSdk()).rejects.toThrow(/unavailable/)
+  expect(isPostHogSdkLoaded()).toBe(false)
 })

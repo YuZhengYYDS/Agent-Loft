@@ -1,7 +1,6 @@
 import { arch as osArch, platform as osPlatform, release as osRelease } from 'node:os'
 import type * as PostHogSdk from 'posthog-node'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { getMainHttpClient } from '../network/http-client'
 import type { CommonProps, EventName } from '../../shared/telemetry/telemetry-event-classification'
 import { recordSharingAtLaunch, resolveConsent, type ConsentState } from './consent'
 import type { Store } from '../persistence/loading-store/store'
@@ -74,45 +73,15 @@ export function shouldOptOutSdkAtInit(consent: ConsentState): boolean {
   return consent.effective === 'disabled'
 }
 
-let sdk: typeof PostHogSdk | null = null
-let sdkLoad: Promise<void> | null = null
-
-// The SDK is bundled into its own lazy chunk; loading it at startup costs ~58ms before any window (#35752).
+// No analytics transport is shipped in Agent Loft, even with a saved opt-in.
 export function loadPostHogSdk(): Promise<void> {
-  return (sdkLoad ??= import('posthog-node').then((module) => {
-    sdk = module
-  }))
+  return Promise.reject(new Error('Telemetry is unavailable in Agent Loft.'))
 }
 
-export const isPostHogSdkLoaded = (): boolean => sdk !== null
+export const isPostHogSdkLoaded = (): boolean => false
 
-export function createPostHogClient(writeKey: string, consent: ConsentState): PostHogSdk.PostHog {
-  if (!sdk) {
-    throw new Error('PostHog SDK is not loaded')
-  }
-  const optOutAtInit = shouldOptOutSdkAtInit(consent)
-  const client = new sdk.PostHog(writeKey, {
-    host: 'https://us.i.posthog.com',
-    isServer: false,
-    defaultOptIn: !optOutAtInit,
-    flushAt: POSTHOG_FLUSH_AT,
-    flushInterval: POSTHOG_FLUSH_INTERVAL_MS,
-    // Disable SDK GeoIP/IP enrichment to keep the wire inside the declared allow-list.
-    disableGeoip: true,
-    // Increase offline buffer from 1000 to 5000; overflow drops oldest events.
-    maxQueueSize: 5000,
-    // The SDK's default global fetch skips the desktop session's proxy; resolved per send.
-    // Omit credentials so the desktop session never attaches its cookies to telemetry.
-    fetch: (url, options) => getMainHttpClient().fetch(url, { ...options, credentials: 'omit' })
-  })
-  client.on('error', (error: unknown) => {
-    console.warn('[telemetry] PostHog client error:', error)
-  })
-
-  if (optOutAtInit) {
-    client.optOut()
-  }
-  return client
+export function createPostHogClient(_writeKey: string, _consent: ConsentState): PostHogSdk.PostHog {
+  throw new Error('Telemetry is unavailable in Agent Loft.')
 }
 
 /** Keeps an initialized PostHog client's opt-state aligned with live cloud teamPolicy.disableTelemetry updates. */

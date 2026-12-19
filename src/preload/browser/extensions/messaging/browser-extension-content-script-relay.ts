@@ -111,7 +111,7 @@ export function installContentScriptRelayFilter(answer?: BrowserExtensionStorage
       const from = typeof request.from === 'string' ? request.from : undefined
       answer(request.method, request.args, from).then(
         (reply) => sendResponse(reply),
-        () => sendResponse({ ok: false, error: 'Orca could not handle this extension call' })
+        () => sendResponse({ ok: false, error: 'Agent Loft could not handle this extension call' })
       )
       return true
     })

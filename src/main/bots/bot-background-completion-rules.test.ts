@@ -1,6 +1,7 @@
 // Bot rules promise a later turn after background work only to agents checked to start one.
 import { describe, expect, it } from 'vitest'
 import { botRulesSections } from './bot-preamble'
+import { teamSharingForcedForRigs, teamSharingOn } from './team-share/team-sharing-switch'
 import { withTeamSharingOn } from './team-share/team-sharing-switch.test-fixture'
 
 const LATER_TURN =
@@ -25,13 +26,18 @@ describe('bot rules on a later turn after background work', () => {
     expect(off).toContain('When your owner says to forget this conversation')
   })
 
-  describe('with team sharing on', () => {
+  describe('with the upstream team sharing test switch set', () => {
     withTeamSharingOn()
 
-    it('includes teammate wording in bot rules', () => {
-      const on = botRulesSections('claude').rules
-      expect(on).toContain('one for each teammate it is shared with')
-      expect(on).toContain('When the person this chat is for says to forget this conversation')
+    it('keeps cloud sharing disabled while retaining local reminders and chat controls', () => {
+      expect(teamSharingForcedForRigs()).toBe(false)
+      expect(teamSharingOn()).toBe(false)
+      const { rules } = botRulesSections('claude')
+      expect(rules).not.toContain('one for each teammate it is shared with')
+      expect(rules).not.toContain('the person this chat is for')
+      expect(rules).toContain('Only when your owner asks you to start fresh')
+      expect(rules).toContain('bot new-chat')
+      expect(rules).toContain('--once --by')
     })
   })
 })
