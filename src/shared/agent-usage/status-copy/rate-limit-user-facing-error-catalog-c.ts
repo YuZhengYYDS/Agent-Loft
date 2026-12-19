@@ -146,7 +146,7 @@ export const KNOWN_RATE_LIMIT_ERRORS_C: RateLimitKnownError[] = [
     test: 'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update `agy` and restart Orca.',
     key: 'auto.lib.rateLimits.errors.antigravityUsageCommandUnsupported',
     fallback:
-      'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update `agy` and restart Orca.'
+      'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Agent Loft stopped asking rather than spend quota on it. Update `agy` and restart Agent Loft.'
   },
   {
     test: /^Antigravity usage is not available\. The Antigravity CLI could not be started: (.+)\.$/,

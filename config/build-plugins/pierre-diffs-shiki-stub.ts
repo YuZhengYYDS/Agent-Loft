@@ -1,7 +1,7 @@
 import type { Plugin } from 'vite'
 
 const DISABLED_ERROR_MESSAGE =
-  '@pierre/diffs Shiki backend is disabled in Orca; use preferredHighlighter: "highlights".'
+  '@pierre/diffs Shiki backend is disabled in Agent Loft; use preferredHighlighter: "highlights".'
 
 const SHIKI_BACKEND_STUB_ID = '\0orca-pierre-diffs-shiki-backend-stub'
 const SHIKI_LANGS_STUB_ID = '\0orca-pierre-diffs-shiki-langs-stub'

@@ -97,7 +97,7 @@ export const KNOWN_RATE_LIMIT_ERRORS_A: RateLimitKnownError[] = [
   {
     test: 'Kimi session expired — run kimi on the computer running Orca, then retry usage.',
     key: 'auto.lib.rateLimits.errors.kimiSessionExpiredLocal',
-    fallback: 'Kimi session expired — run kimi on the computer running Orca, then retry usage.'
+    fallback: 'Kimi session expired — run kimi on the computer running Agent Loft, then retry usage.'
   },
   {
     // The fetcher's sentinel for an unnamed distro; a distro literally named "default distro" shares this copy.
@@ -142,7 +142,7 @@ export const KNOWN_RATE_LIMIT_ERRORS_A: RateLimitKnownError[] = [
     test: 'Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.',
     key: 'auto.lib.rateLimits.errors.grokSignInExpired',
     fallback:
-      'Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.'
+      'Grok sign-in expired — run grok on the computer running Agent Loft; sign in if prompted. No chat message is needed.'
   },
   {
     test: 'Grok billing response did not include config',

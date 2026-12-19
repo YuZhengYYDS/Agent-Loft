@@ -186,7 +186,9 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
           onClose()
         }
         const signedOut = Boolean(signOutResult && signOutResult.auth.state !== 'connected')
-        toast.success(t('settings.deleteAccount.toast.title', 'Deleting your Orca account'), {
+        toast.success(
+          t('settings.deleteAccount.toast.title', 'Cloud account deletion is disabled'),
+          {
           description: signedOut
             ? t('settings.deleteAccount.toast.description', 'You’re signed out.')
             : t(
@@ -211,7 +213,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
             {
               description: t(
                 'settings.deleteAccount.error.afterFreezeToast',
-                'We’ve been notified. Contact help@stably.ai if you need help.'
+                'Cloud account features are disabled in local Agent Loft.'
               )
             }
           )
@@ -255,7 +257,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
         </div>
         <DialogHeader>
           <DialogTitle>
-            {t('settings.deleteAccount.dialogTitle', 'Delete your Orca account?')}
+            {t('settings.deleteAccount.dialogTitle', 'Cloud account deletion unavailable')}
           </DialogTitle>
           <DialogDescription>
             {isTeamBlocked ? (
@@ -272,14 +274,14 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
               <Trans
                 i18n={i18n}
                 i18nKey="settings.deleteAccount.dialogDescription"
-                defaults="This permanently deletes your Orca account (<email>{{email}}</email>) and its cloud data. You can’t undo it."
+                defaults="Cloud account deletion (<email>{{email}}</email>) is disabled in local Agent Loft."
                 values={{ email: displayEmail }}
                 components={{ email: <span className="font-medium text-foreground" /> }}
               />
             ) : (
               t(
                 'settings.deleteAccount.dialogDescriptionNoEmail',
-                'This permanently deletes your Orca account and its cloud data. You can’t undo it.'
+                'Cloud account deletion is disabled in local Agent Loft.'
               )
             )}
           </DialogDescription>

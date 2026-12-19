@@ -1,11 +1,9 @@
 import type React from 'react'
 import { AlertCircle } from 'lucide-react'
-import { Trans } from 'react-i18next'
-import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 
-export const ACCOUNT_DELETION_SUPPORT_EMAIL = 'help@stably.ai'
-export const ACCOUNT_DELETION_SUPPORT_MAILTO = `mailto:${ACCOUNT_DELETION_SUPPORT_EMAIL}`
+export const ACCOUNT_DELETION_SUPPORT_EMAIL = ''
+export const ACCOUNT_DELETION_SUPPORT_MAILTO = ''
 
 export type AccountDeletionPreviewErrorReason = 'rate-limited' | 'reconnect-required' | 'failed'
 export type AccountDeletionSubmitFailure =
@@ -16,14 +14,7 @@ export type AccountDeletionSubmitFailure =
   | 'unknown-outcome'
 
 export function SupportEmailLink(): React.JSX.Element {
-  return (
-    <a
-      href={ACCOUNT_DELETION_SUPPORT_MAILTO}
-      className="text-foreground underline underline-offset-2 transition-opacity hover:opacity-80"
-    >
-      {ACCOUNT_DELETION_SUPPORT_EMAIL}
-    </a>
-  )
+  return <span className="text-foreground">{ACCOUNT_DELETION_SUPPORT_EMAIL}</span>
 }
 
 export function AccountDeletionErrorNotice({
@@ -65,12 +56,10 @@ export function AccountDeletionPreviewErrorNotice({
     ) : reason === 'reconnect-required' ? (
       t('settings.deleteAccount.error.expiredDetail', 'Sign in again to check your account.')
     ) : (
-      <Trans
-        i18n={i18n}
-        i18nKey="settings.deleteAccount.error.previewDetail"
-        defaults="Try again, or email <mail>help@stably.ai</mail>."
-        components={{ mail: <SupportEmailLink /> }}
-      />
+      t(
+        'settings.deleteAccount.error.previewDetail',
+        'Cloud account features are disabled in local Agent Loft.'
+      )
     )
   return <AccountDeletionErrorNotice title={title} detail={detail} />
 }
@@ -96,14 +85,10 @@ export function AccountDeletionSubmitFailureNotice({
     return (
       <AccountDeletionErrorNotice
         title={t('settings.deleteAccount.error.alreadyFrozenTitle', 'Account already locked')}
-        detail={
-          <Trans
-            i18n={i18n}
-            i18nKey="settings.deleteAccount.error.alreadyFrozenDetail"
-            defaults="Email <mail>help@stably.ai</mail> for help."
-            components={{ mail: <SupportEmailLink /> }}
-          />
-        }
+        detail={t(
+          'settings.deleteAccount.error.alreadyFrozenDetail',
+          'Cloud account features are disabled in local Agent Loft.'
+        )}
       />
     )
   }
@@ -114,14 +99,10 @@ export function AccountDeletionSubmitFailureNotice({
           'settings.deleteAccount.error.afterFreezeTitle',
           'Deletion started, but hit a problem'
         )}
-        detail={
-          <Trans
-            i18n={i18n}
-            i18nKey="settings.deleteAccount.error.afterFreezeDetail"
-            defaults="We’ve been notified. Contact <mail>help@stably.ai</mail> if you need help."
-            components={{ mail: <SupportEmailLink /> }}
-          />
-        }
+        detail={t(
+          'settings.deleteAccount.error.afterFreezeDetail',
+          'Cloud account features are disabled in local Agent Loft.'
+        )}
       />
     )
   }
@@ -129,28 +110,20 @@ export function AccountDeletionSubmitFailureNotice({
     return (
       <AccountDeletionErrorNotice
         title={t('settings.deleteAccount.error.unknownOutcomeTitle', 'Couldn’t confirm deletion')}
-        detail={
-          <Trans
-            i18n={i18n}
-            i18nKey="settings.deleteAccount.error.unknownOutcomeDetail"
-            defaults="Check again before retrying. Questions: <mail>help@stably.ai</mail>."
-            components={{ mail: <SupportEmailLink /> }}
-          />
-        }
+        detail={t(
+          'settings.deleteAccount.error.unknownOutcomeDetail',
+          'Cloud account features are disabled in local Agent Loft.'
+        )}
       />
     )
   }
   return (
     <AccountDeletionErrorNotice
       title={t('settings.deleteAccount.error.startTitle', 'Couldn’t start deletion')}
-      detail={
-        <Trans
-          i18n={i18n}
-          i18nKey="settings.deleteAccount.error.startDetail"
-          defaults="Nothing was changed. Try again, or email <mail>help@stably.ai</mail>."
-          components={{ mail: <SupportEmailLink /> }}
-        />
-      }
+      detail={t(
+        'settings.deleteAccount.error.startDetail',
+        'Cloud account features are disabled in local Agent Loft.'
+      )}
     />
   )
 }
