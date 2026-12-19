@@ -34,7 +34,7 @@ export type LegacyCheckParams = {
   timeoutMs?: number
   compatibilityAck?: string
   compatibilityQuestionAck?: string
-  compatibilityCliCommand?: 'orca' | 'orca-ide' | 'orca-dev'
+  compatibilityCliCommand?: 'agent-loft' | 'orca' | 'orca-ide' | 'orca-dev'
 }
 
 export type LegacyAskParams = {
@@ -45,7 +45,7 @@ export type LegacyAskParams = {
   resume?: string
   options?: string
   timeoutMs?: number
-  compatibilityCliCommand?: 'orca' | 'orca-ide' | 'orca-dev'
+  compatibilityCliCommand?: 'agent-loft' | 'orca' | 'orca-ide' | 'orca-dev'
   compatibilityWindowsCommand?: 'orca' | 'orca-ide'
 }
 
@@ -163,10 +163,18 @@ export function parseLegacyOptions(raw: string | undefined): string[] {
   )
 }
 
+// Older clients omit the command; the macOS app has only the agent-loft launcher.
+export function legacyCliCommand(
+  command: LegacyCheckParams['compatibilityCliCommand'],
+  platform: NodeJS.Platform = process.platform
+): NonNullable<LegacyCheckParams['compatibilityCliCommand']> {
+  return command ?? (platform === 'darwin' ? 'agent-loft' : 'orca')
+}
+
 export function supportedLegacyHints(
   message: MessageRow,
   principal: LegacyCompatibilityPrincipalRow,
-  cliCommand: 'orca' | 'orca-ide' | 'orca-dev'
+  cliCommand: NonNullable<LegacyCheckParams['compatibilityCliCommand']>
 ): string[] {
   if (
     principal.role !== 'coordinator' ||

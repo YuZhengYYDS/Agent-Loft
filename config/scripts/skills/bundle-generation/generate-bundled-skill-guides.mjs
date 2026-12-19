@@ -309,13 +309,6 @@ async function buildArtifacts(repoRoot = REPO_ROOT) {
           { sharedBlocks }
         )
       : markdown
-    // Keep old checkout paths usable without advertising or installing duplicate topics.
-    for (const alias of aliases.filter((key) => key.startsWith('orca-'))) {
-      projections.push({
-        path: path.join(repoRoot, 'skills', alias, 'SKILL.md'),
-        content: `---\nname: ${alias}\ndescription: Compatibility alias for ${name}.\n---\n\nLoad the current guide with agent-loft skills get ${name}.\n`
-      })
-    }
     projections.push({
       path: path.join(repoRoot, 'skills', name, 'SKILL.md'),
       content

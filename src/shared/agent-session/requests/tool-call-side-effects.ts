@@ -229,6 +229,7 @@ function unwrapShell(command: string): string {
 export function shellCommandOnlyReads(command: string): boolean {
   const line = unwrapShell(command)
     .replaceAll(ORCA_CLI_SHELL_LAUNCHER, 'agent-loft')
+    // legacy-read: data written by Agent Loft <=1.6.5
     .replaceAll(LEGACY_CLI_SHELL_LAUNCHER, 'orca')
     .replace(/\s2>&1(?=\s|$)/g, ' ')
     .replace(/\s2?>\s*\/dev\/null(?=\s|$)/g, ' ')

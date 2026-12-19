@@ -1,4 +1,4 @@
-import { manifestFiles, selectedPathSync } from '../../shared/project-file-paths'
+import { authoringManifestPathSync } from '../../shared/project-file-paths'
 import { existsSync } from 'node:fs'
 import { isAbsolute, resolve } from 'node:path'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
@@ -73,7 +73,7 @@ export function classifyPluginInstallSource(ctx: HandlerContext, value: string):
   const ref = getPresentNonBlankStringFlag(ctx.flags, 'ref')
   const catalog = getPresentNonBlankStringFlag(ctx.flags, 'catalog')
   const localFolder =
-    !ctx.client.isRemote && existsSync(selectedPathSync(resolve(ctx.cwd, value), manifestFiles))
+    !ctx.client.isRemote && existsSync(authoringManifestPathSync(resolve(ctx.cwd, value)))
   if (looksLikePath(value) || localFolder) {
     const path = resolveHostPluginPath(ctx, value)
     if (ref || catalog) {

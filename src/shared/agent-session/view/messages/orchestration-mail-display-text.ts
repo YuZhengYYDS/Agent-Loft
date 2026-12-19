@@ -21,6 +21,7 @@ function historicalMailText(text: string, mail: OrchestrationMailMessage): strin
   const replyStart = text.lastIndexOf('\n', separatorStart - 1)
   const reply = text.slice(replyStart + 1, separatorStart)
   const match =
+    // legacy-read: data written by Agent Loft <=1.6.5
     /^\[Reply: (?:agent-loft|orca(?:-dev|-ide)?) orchestration reply --id (\S+)(?: --from \S+)? --body (?:"\.\.\."|'\.\.\.')\]$/.exec(
       reply
     )

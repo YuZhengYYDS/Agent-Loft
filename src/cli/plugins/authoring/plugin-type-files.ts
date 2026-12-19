@@ -1,4 +1,4 @@
-import { manifestFiles, selectedPath } from '../../../shared/project-file-paths'
+import { authoringManifestPath } from '../../../shared/project-file-paths'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
@@ -104,7 +104,9 @@ export async function pluginFolderWantsTypes(pluginDir: string): Promise<boolean
   if (tsconfig.includes(PLUGIN_TYPES_DIR)) {
     return true
   }
-  const raw = await readFile(await selectedPath(pluginDir, manifestFiles), 'utf8').catch(() => null)
+  const raw = await authoringManifestPath(pluginDir)
+    .then((file) => readFile(file, 'utf8'))
+    .catch(() => null)
   let parsed: unknown = null
   try {
     parsed = raw === null ? null : parseJsonWithoutByteOrderMark(raw)

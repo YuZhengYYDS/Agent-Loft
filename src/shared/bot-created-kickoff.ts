@@ -1,4 +1,5 @@
 /** Orca's turn to a bot it just created; the chat shows a notice row in its place. */
+// legacy-read: data written by Agent Loft <=1.6.5
 export const LEGACY_KICKOFF = 'Orca: you were just created. Start your first-run setup.'
 
 export const BOT_CREATED_KICKOFF = 'Agent Loft: you were just created. Start your first-run setup.'

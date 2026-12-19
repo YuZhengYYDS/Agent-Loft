@@ -46,6 +46,7 @@ export function systemSenderDisplayLabel(address: string, t: Translate = transla
   switch (own) {
     case 'orca:automations':
       return `${t('components.native-chat.agentMessage.automationsSender', 'Automations')}${suffix}`
+    // legacy-read: data written by Agent Loft <=1.6.5 (orca:items)
     case 'agent-loft:items':
     case 'orca:items':
       return `${t('components.native-chat.agentMessage.itemsSender', 'Items')}${suffix}`

@@ -40,7 +40,7 @@ export function validatePluginFile(
   raw: unknown,
   readCatalogFile?: PluginCatalogFileReader
 ): string[] {
-  if (fileName === PLUGIN_MANIFEST_FILENAME || fileName === 'orca-plugin.json') {
+  if (fileName === PLUGIN_MANIFEST_FILENAME) {
     const parsed = parsePluginManifest(raw)
     if (!parsed.ok) {
       return [parsed.error]

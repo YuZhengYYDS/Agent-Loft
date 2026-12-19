@@ -1,6 +1,7 @@
 // A leaf with no imports, so the CLI entry can spell a session address without the codec's zod graph.
 export const ORCA_SESSION_ADDRESS_PREFIX = 'agent_loft_session_id:'
 
+// legacy-read: data written by Agent Loft <=1.6.5
 export const LEGACY_SESSION_ADDRESS_PREFIX = 'orca_session_id:'
 
 // Syntax only. Callers must still validate the id and resolve ownership.

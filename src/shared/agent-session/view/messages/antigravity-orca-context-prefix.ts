@@ -15,6 +15,7 @@ import {
   startsWithWithin
 } from './antigravity-orca-context-blocks'
 
+// legacy-read: data written by Agent Loft <=1.6.5
 const NOTE_OPENERS = ['[Agent Loft: ', '[Orca: ']
 const FIRST_RUN_PREFIX =
   "you are in your first run until your owner's first message here is handled."

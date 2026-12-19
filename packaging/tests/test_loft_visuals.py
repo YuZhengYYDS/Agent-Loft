@@ -23,21 +23,19 @@ class VisualResourcesTest(unittest.TestCase):
             ".claude-plugin/plugin.json": b'{"name":"agent-loft-native-chat"}',
             "skills/agent-loft-chat-visuals/SKILL.md":
                 b'---\nname: agent-loft-chat-visuals\n---\n::agent-loft-visual{file="plot.html"}\n',
-            "skills/orca-chat-visuals/SKILL.md":
-                b'---\nname: orca-chat-visuals\n---\nRead ../agent-loft-chat-visuals/SKILL.md\n',
         }
+        upstream = {".claude-plugin/plugin.json": b"old body", loft._UPSTREAM_GUIDE: b"old body"}
         hashes = {"untouched": "same"}
         self.manifest = {"commonSha256": hashes, "packagedCommonPaths": {}}
         for name, data in self.files.items():
             source = self.source / name
             source.parent.mkdir(parents=True, exist_ok=True)
             source.write_bytes(data)
-            if "agent-loft-chat-visuals" in name:
-                continue
+        for name, data in upstream.items():
             for parent in (self.resources, self.template):
                 dest = parent / "native-chat-visuals" / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(b"old body")
+                dest.write_bytes(data)
             hashes["native-chat-visuals/" + name] = loft._digest(dest)
         (self.source / "workspace.txt").write_text("private")
 
@@ -52,6 +50,7 @@ class VisualResourcesTest(unittest.TestCase):
         self.stage()
         self.assertEqual(first, json.dumps(self.manifest, sort_keys=True))
         self.assertEqual(self.manifest["commonSha256"]["untouched"], "same")
+        self.assertNotIn("native-chat-visuals/" + loft._UPSTREAM_GUIDE, self.manifest["commonSha256"])
         for parent in (self.resources, self.template):
             root = parent / "native-chat-visuals"
             self.assertEqual({p.relative_to(root).as_posix(): p.read_bytes()
@@ -65,6 +64,6 @@ class VisualResourcesTest(unittest.TestCase):
         self.assertNotEqual(first, json.dumps(self.manifest, sort_keys=True))
 
     def test_bad_template_digest(self):
-        self.manifest["commonSha256"]["native-chat-visuals/" + loft._ALIAS] = "wrong"
+        self.manifest["commonSha256"]["native-chat-visuals/" + loft._UPSTREAM_GUIDE] = "wrong"
         with self.assertRaisesRegex(ValueError, "Unexpected server template"):
             self.stage()

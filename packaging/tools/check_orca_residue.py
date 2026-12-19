@@ -11,8 +11,10 @@ Every finding lands in one of three buckets:
             signing failures and version mismatches. Any must-fix -> exit 1.
   intended  agreed leftovers, split into kept native dependencies
             (Squirrel.framework, orca-* helpers) and compatibility identifiers
-            (hidden `orca` alias, ORCA_* env vars, orca-*.json data files,
-            orca_session_id:, license/attribution, UPSTREAM_VERSION).
+            (internal ORCA_* env vars, orca-*.json data files, readers of old
+            data such as orca_session_id:, license/attribution, UPSTREAM_VERSION).
+            Pieces removed in 1.7.0 (the `orca` command, orca-* skill shells,
+            orca-chat-visuals) are must-fix again.
   review    anything else matching /orca/i, with file and excerpt.
 
 Endpoint hosts found in app.asar and Resources are also listed and split into
@@ -67,6 +69,16 @@ UPDATE_CALL_RE = re.compile(
 )
 PROTOCOL_CALL_RE = re.compile(r"setAsDefaultProtocolClient\s*\(([^)]{0,80})\)")
 
+# Compatibility pieces Agent Loft 1.7.0 removed. Any of them in a build is must-fix.
+REMOVED_PATTERNS = [
+    # The app's own launcher; SSH/WSL guests keep ~/.orca/cli/bin/orca until the Windows work.
+    ("cli-alias", re.compile(r"\borca[\"']?\s*:\s*[\"']\./out/cli|Resources/bin/orca(?![\w.-])")),
+    ("skill-alias", re.compile(r"\borca-chat-visuals\b")),
+]
+REMOVED_SKILL_PATH_RE = re.compile(r"(?:^|/)skills/orca-[\w-]+/")
+# Copied unchanged from the pinned Orca runtime ZIP (WSL guest relays, used only on Windows).
+RUNTIME_UPSTREAM_PREFIXES = ("Contents/Resources/relay/",)
+
 # Compatibility identifiers that are deliberately out of scope this round.
 # Includes the kept list from neon4's patch 40 report (neon4-patch-40-report.md section 3).
 COMPAT_PATTERNS = [
@@ -74,7 +86,7 @@ COMPAT_PATTERNS = [
     ("session-prefix", re.compile(r"orca_session_id:?|\borcaSessionId\b", re.I)),
     ("skill-id", re.compile(
         r"\$?\borca-(?:cli|computer-use|emulator-android|emulator|jira|linear|per-workspace-env|"
-        r"plugin-authoring|chat-visuals|orchestration|native-chat)\b")),
+        r"plugin-authoring|orchestration|native-chat)\b")),
     ("data-file", re.compile(r"\b(?:orca|orcad)[-_][\w.-]*\.(?:json|ya?ml|sock|log|db|lock|pid)\b|\borcad\.lock\b", re.I)),
     ("data-file", re.compile(r"\borca(?:\.local)?\.ya?ml\b|(?<![\w-])\.orca(?:-built\b|-remote\b|/|\b)|scripts/orca-vm\b")),
     ("protocol-literal", re.compile(r"\borca://|::orca-visual\b|</?orca_context>|\borca:items\b")),
@@ -95,7 +107,7 @@ COMPAT_PATTERNS = [
     ("license", re.compile(r"ORCA-LICENSE")),
     ("attribution", re.compile(re.escape(ATTRIBUTION))),
     ("upstream-version", re.compile(r"UPSTREAM_VERSION|upstream\.json")),
-    ("cli-alias", re.compile(r"(?:\bbin/orca\b|^\s*orca\s*$|\borca:\s*[\"']\./out/cli)")),
+    ("cli-alias", re.compile(r"^\s*orca\s*$")),
     ("package-scope", re.compile(r"@orca/[\w-]+")),
 ]
 ORCA_COMMAND_RE = re.compile(
@@ -468,6 +480,9 @@ def classify_text(value, place, context="", context_after=""):
     """
     if UPSTREAM_HOST_RE.search(value) or UPSTREAM_REPO_RE.search(value):
         return "must-fix", "upstream-endpoint", "upstream host or repo"
+    for kind, pattern in REMOVED_PATTERNS:
+        if pattern.search(value):
+            return "must-fix", "removed-compat:" + kind, "removed in Agent Loft 1.7.0"
     kind = compat_kind(value)
     if kind == "native-helper":
         return "intended", "kept-native:" + kind, ""
@@ -831,6 +846,9 @@ class Scanner:
     # ---- generic text ----
     def scan_text(self, rel, text):
         place = place_for(rel)
+        if REMOVED_SKILL_PATH_RE.search(rel):
+            self.report.add("must-fix", "removed-compat:skill-alias", rel, Path(rel).parent.name,
+                            "orca-* skill removed in Agent Loft 1.7.0")
         if rel.endswith((".js", ".cjs", ".mjs")) and place in ("renderer", "main", "preload", "cli", "shared"):
             self.js_corpus.setdefault(place, []).append(text)
         self.collect_hosts(rel, text)
@@ -886,6 +904,8 @@ class Scanner:
                             b, c, n = "intended", "runtime-branded", f"i18n default rewritten at runtime (key {key.group(1)})"
                         else:
                             n = f"{n}; still shows Orca after the runtime rewrite (key {key.group(1)})"
+                if c.startswith("removed-compat:") and rel.startswith(RUNTIME_UPSTREAM_PREFIXES):
+                    b, c, n = "intended", "upstream-runtime:" + c.split(":")[1], "unchanged pinned-runtime file"
                 if c == "upstream-endpoint":
                     continue  # counted once by the endpoint pass
                 self.report.add(b, c, rel, value[:200], n)
@@ -1146,7 +1166,9 @@ class Scanner:
         resources = self.app / "Contents/Resources"
         launcher = resources / "bin/agent-loft"
         alias = resources / "bin/orca"
-        for name, path in (("agent-loft --version", launcher), ("orca --version (alias)", alias)):
+        # The orca command was removed in Agent Loft 1.7.0.
+        self.report.check("orca alias removed", not os.path.lexists(alias), f"{alias} must not exist")
+        for name, path in (("agent-loft --version", launcher),):
             if not path.exists():
                 self.report.check(name, False, f"{path} missing")
                 continue
@@ -1162,9 +1184,6 @@ class Scanner:
                                       + (f"; stderr {out.stderr.strip()[:200]}" if out.stderr.strip() else ""))
                 except (OSError, sp.TimeoutExpired) as exc:
                     self.report.check(name, False, f"failed to run: {exc}")
-        if alias.is_symlink():
-            self.report.add("intended", "compat-id:cli-alias", "Contents/Resources/bin/orca",
-                            f"symlink -> {os.readlink(alias)}")
         asar = resources / "app.asar"
         if asar.exists():
             versions = {}

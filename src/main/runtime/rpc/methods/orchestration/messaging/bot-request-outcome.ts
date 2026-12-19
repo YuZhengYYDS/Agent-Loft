@@ -268,6 +268,7 @@ function ownedRunMailboxes(db: OrchestrationDb, onlyTo: string): Set<string> {
         WHERE h.terminal_handle IN (?, ?)
           AND (r.coordinator_orca_session_id IS NULL OR r.coordinator_orca_session_id = ?)`
     )
+    // legacy-read: data written by Agent Loft <=1.6.5
     .all(`${ORCA_SESSION_ADDRESS_PREFIX}${onlyTo}`, `orca_session_id:${onlyTo}`, onlyTo)
   return new Set(
     rows.flatMap((row) => (typeof row.run_id === 'string' ? [`run:${row.run_id}`] : []))

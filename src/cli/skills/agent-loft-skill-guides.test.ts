@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { createGlobalSettingsFixture } from '../../shared/settings/global-settings-test-fixture'
@@ -7,6 +7,7 @@ import { BUNDLED_SKILL_SOURCES } from '../../main/skills/bundled-skill-install/b
 import type { HandlerContext } from '../dispatch/dispatch'
 import { main } from '../index'
 import { BUNDLED_SKILL_GUIDES } from './bundled-skill-guides'
+import { loadCanonicalGuides, requireTopic } from './bundled-skill-guide-table'
 import { SKILL_GUIDE_GET_HANDLER } from './skill-guide-get'
 import { readEnabledHostCapabilities } from './skill-guide-host-gate'
 
@@ -275,16 +276,18 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
   })
 })
 
-it('keeps all eight legacy names addressable without listing duplicates', async () => {
+it('rejects the eight pre-1.7.0 names with a rename hint and ships no orca-* shells', async () => {
   const list = JSON.parse(await runSkillsCli(['skills', 'list', '--json']))
   const names = list.topics.map((entry: { name: string }) => entry.name)
+  const guides = await loadCanonicalGuides()
   for (const suffix of ['cli', 'computer-use', 'emulator', 'emulator-android', 'jira', 'linear', 'per-workspace-env', 'plugin-authoring']) {
     const old = 'orca-' + suffix
     const name = 'agent-loft-' + suffix
     expect(names.filter((key: string) => key === name)).toEqual([name])
     expect(names).not.toContain(old)
-    expect(await runSkillsCli(['skills', 'get', old])).toEqual(await runSkillsCli(['skills', 'get', name]))
-    expect(readFileSync(resolve(REPO_ROOT, 'skills', old, 'SKILL.md'), 'utf8')).toContain('agent-loft skills get ' + name)
-    expect(BUNDLED_SKILL_SOURCES.find((source) => source.name === name)?.aliases).toContain(old)
+    expect(() => requireTopic(new Map([['topic', old]]), guides)).toThrow(
+      `Skill topic "${old}" was renamed to "${name}" in Agent Loft 1.7.0. Run \`agent-loft skills get ${name}\`.`
+    )
+    expect(existsSync(resolve(REPO_ROOT, 'skills', old))).toBe(false)
   }
 })

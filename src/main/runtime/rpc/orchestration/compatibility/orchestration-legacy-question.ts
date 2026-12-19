@@ -9,6 +9,7 @@ import '../../../orchestration/db/dispatch-row-writer'
 import '../../../orchestration/db/attempt-outcome-projection'
 import type { LegacyCompatibilityAuthority } from './orchestration-legacy-authority'
 import {
+  legacyCliCommand,
   normalizeLegacyText,
   operationIdentity,
   parseLegacyOptions,
@@ -76,7 +77,9 @@ export async function handleLegacyAsk(args: {
       )
       if (lostAnswer) {
         const cliCommand =
-          params.compatibilityCliCommand ?? params.compatibilityWindowsCommand ?? 'orca'
+          params.compatibilityCliCommand ??
+          params.compatibilityWindowsCommand ??
+          legacyCliCommand(undefined)
         throw new OrchestrationError(
           'operation_unknown',
           `A matching legacy answer may have been accepted before the update. Run ${cliCommand} orchestration check --terminal ${principal.terminal_handle} before asking again.`

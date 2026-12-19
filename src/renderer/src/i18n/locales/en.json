@@ -26000,7 +26000,8 @@
         "keywordApprove": "approve",
         "keywordApproval": "approval",
         "keywordTrust": "trust",
-        "keywordRevoke": "revoke"
+        "keywordRevoke": "revoke",
+        "legacyOrcaYamlNotice": "This repository still uses orca.yaml. Agent Loft reads it only while agent-loft.yaml is missing; a future version will stop. Rename it to agent-loft.yaml (git mv orca.yaml agent-loft.yaml)."
       },
       "workspaceCleanup": {
         "title": "Workspace Cleanup",

@@ -55,6 +55,7 @@ export function tookOverGoalBlocks(body: AgentJournalItemBody): NativeChatBlock[
  *  divider's words; null for any other prompt. */
 export function tookOverStatusLabel(prompt: string): string | null {
   const text = prompt.trim()
+  // legacy-read: data written by Agent Loft <=1.6.5
   const prefix = [TOOK_OVER_TURN_PREFIX, '[Orca: your owner just handed you the workspace '].find(
     (candidate) => text.startsWith(candidate)
   )

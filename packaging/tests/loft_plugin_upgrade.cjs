@@ -79,7 +79,7 @@ async function check() {
   const sourcePath = join(stage, 'custom')
   fs.mkdirSync(sourcePath)
   fs.writeFileSync(
-    join(sourcePath, 'orca-plugin.json'),
+    join(sourcePath, 'agent-loft-plugin.json'),
     JSON.stringify({
       manifestVersion: 1,
       publisher: 'example',

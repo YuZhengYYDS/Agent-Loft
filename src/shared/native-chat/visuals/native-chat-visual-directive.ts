@@ -5,6 +5,7 @@
 import { WEBHOOK_HOOK_ID_PATTERN } from '../../connector-webhook-id-pattern'
 
 export const NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER = '::agent-loft-visual{'
+// legacy-read: data written by Agent Loft <=1.6.5
 export const LEGACY_VISUAL_MARKER = '::orca-visual{'
 // ::orca-webhook{hook="wh_…"}: the webhook card. Only the hook id is in the line; the card reads the rest from the host.
 export const NATIVE_CHAT_WEBHOOK_DIRECTIVE_MARKER = '::orca-webhook{'

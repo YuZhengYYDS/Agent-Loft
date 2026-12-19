@@ -106,7 +106,7 @@ export function nativeChatVisualsSection(
   skill: NativeChatVisualsSkillLocation,
   scratchFolder?: string
 ): string {
-  const file = join(skill.skillsRoot, skill.legacy ? 'orca-chat-visuals' : NATIVE_CHAT_VISUALS_SKILL_NAME, 'SKILL.md')
+  const file = join(skill.skillsRoot, NATIVE_CHAT_VISUALS_SKILL_NAME, 'SKILL.md')
   return [
     '## Inline visuals',
     '',

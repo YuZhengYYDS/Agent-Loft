@@ -1,4 +1,4 @@
-import { manifestFiles, selectedPath } from '../../../shared/project-file-paths'
+import { authoringManifestPath } from '../../../shared/project-file-paths'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
@@ -56,7 +56,7 @@ function requireLocal(ctx: HandlerContext): void {
 async function readManifest(dir: string): Promise<PluginManifest> {
   let raw: unknown
   try {
-    raw = parseJsonWithoutByteOrderMark(await readFile(await selectedPath(dir, manifestFiles), 'utf8'))
+    raw = parseJsonWithoutByteOrderMark(await readFile(await authoringManifestPath(dir), 'utf8'))
   } catch (error) {
     throw refuse(
       'invalid_argument',

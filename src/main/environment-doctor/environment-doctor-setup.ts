@@ -33,6 +33,27 @@ export async function checkSetup(
         await deps.exists(resolve(context.root, projectFiles[0])),
         await deps.exists(resolve(context.root, projectFiles[1]))
       )
+  const checks = await checkSetupScript(deps, context, file)
+  // legacy-read: repositories set up for Agent Loft <=1.6.5 may still have only orca.yaml.
+  return file === projectFiles[1]
+    ? [
+        check(
+          'setup',
+          'setup.legacyFile',
+          'warn',
+          'This repository uses orca.yaml. Agent Loft still reads it while agent-loft.yaml is missing, but a future version will not.',
+          { remediation: 'Rename orca.yaml to agent-loft.yaml (git mv orca.yaml agent-loft.yaml).' }
+        ),
+        ...checks
+      ]
+    : checks
+}
+
+async function checkSetupScript(
+  deps: EnvironmentDoctorDeps,
+  context: Parameters<typeof checkSetup>[1],
+  file: string
+): Promise<EnvironmentDoctorCheck[]> {
   const yaml = await context.readRepoFile(file)
   const script = yaml ? parseOrcaYaml(yaml)?.scripts.setup?.trim() : undefined
   if (!script) {

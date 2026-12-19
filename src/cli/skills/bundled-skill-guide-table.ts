@@ -37,11 +37,17 @@ export function requireTopic(
       `Missing skill topic. Available topics: ${availableTopics}`
     )
   }
-  // Installed stubs can retain old topics indefinitely, so aliases must remain valid lookup keys.
+  // Aliases stay lookup keys so stale orca-* stubs get a rename hint instead of "unknown topic".
   const guideByTopic = new Map<string, BundledSkillGuide>(
     guides.flatMap((guide) => [guide.name, ...guide.aliases].map((name) => [name, guide]))
   )
   const guide = guideByTopic.get(topic)
+  if (guide && topic !== guide.name && topic.startsWith('orca-')) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `Skill topic "${topic}" was renamed to "${guide.name}" in Agent Loft 1.7.0. Run \`agent-loft skills get ${guide.name}\`.`
+    )
+  }
   if (!guide) {
     throw new RuntimeClientError(
       'invalid_argument',

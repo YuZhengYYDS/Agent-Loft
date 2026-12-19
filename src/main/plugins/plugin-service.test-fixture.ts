@@ -40,7 +40,7 @@ export async function installTestPlugin(
   const pluginDir = join(userDataPath, 'plugins', pluginKey)
   await mkdir(pluginDir, { recursive: true })
   const stagingDir = await mkdtemp(join(pluginDir, 'staging-'))
-  await writeFile(join(stagingDir, 'orca-plugin.json'), JSON.stringify(manifest))
+  await writeFile(join(stagingDir, 'agent-loft-plugin.json'), JSON.stringify(manifest))
   for (const [name, content] of Object.entries(files)) {
     await writeFile(join(stagingDir, name), content)
   }

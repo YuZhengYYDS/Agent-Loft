@@ -105,6 +105,14 @@ class ClassifierTest(unittest.TestCase):
         for text, category in cases.items():
             self.assertEqual(bucket(text), ("intended", category), text)
 
+    def test_pieces_removed_in_1_7_0_are_must_fix(self):
+        for text in ('"orca": "./out/cli/index.js"', "orca: './out/cli/index.js'",
+                     "Contents/Resources/bin/orca", "orca-chat-visuals"):
+            self.assertEqual(bucket(text)[0], "must-fix", text)
+        for text in ("/usr/bin/orca", "bin/orca-sidecar", "bin/orca.exe", '"$HOME/.orca/cli/bin/orca"',
+                     "# Adapted from Orca resources/darwin/bin/orca (MIT, see ORCA-LICENSE)."):
+            self.assertNotEqual(bucket(text)[1].split(":")[0], "removed-compat", text)
+
     def test_native_helpers(self):
         for name in ["orca-sidecar", "orca-terminal-host", "orca_history_swipe.node", "orcad-template"]:
             self.assertEqual(bucket(name, "filename"), ("intended", "kept-native:native-helper"), name)
@@ -139,7 +147,7 @@ class ClassifierTest(unittest.TestCase):
             ("must-fix", "skill-doc-text"),
         )
         self.assertEqual(bucket("orca-native-chat", "skill-doc"), ("intended", "compat-id:skill-id"))
-        self.assertEqual(bucket("orca-chat-visuals", "skill-doc"), ("intended", "compat-id:skill-id"))
+        self.assertEqual(bucket("orca-chat-visuals", "skill-doc"), ("must-fix", "removed-compat:skill-alias"))
         self.assertEqual(bucket("::orca-visual{file=\"chart.html\"}", "skill-doc"), ("intended", "compat-id:protocol-literal"))
         self.assertEqual(bucket("ORCA_CHAT_SCRATCH_DIR", "skill-doc"), ("intended", "compat-id:env-var"))
         self.assertEqual(bucket("ORCA-LICENSE", "skill-doc"), ("intended", "compat-id:license"))
@@ -317,6 +325,34 @@ class TriageRuleTest(unittest.TestCase):
             got,
         )
 
+    def test_orca_launcher_in_a_build_is_must_fix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bin_dir = Path(tmp) / "Agent Loft.app/Contents/Resources/bin"
+            bin_dir.mkdir(parents=True)
+            (bin_dir / "agent-loft").write_text("#!/bin/sh\necho 1.7.0\n")
+            (bin_dir / "agent-loft").chmod(0o755)
+            (bin_dir / "orca").symlink_to("agent-loft")
+            for present in (True, False):
+                s = c.Scanner(Path(tmp) / "Agent Loft.app")
+                s.product_checks("1.7.0")
+                failed = {f.category for f in s.report.findings if f.bucket == "must-fix"}
+                self.assertEqual("check:orca alias removed" in failed, present)
+                self.assertNotIn("check:agent-loft --version", failed)
+                (bin_dir / "orca").unlink(missing_ok=True)
+
+    def test_removed_names_are_must_fix_except_in_unchanged_runtime_relays(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp) / "Agent Loft.app"
+            for rel in ("Contents/Resources/relay/wsl/relay.cjs", "Contents/Resources/app/out/main/x.js"):
+                (app / rel).parent.mkdir(parents=True)
+                (app / rel).write_text('const p = "native-chat-visuals/skills/orca-chat-visuals/SKILL.md"\n')
+            s = c.Scanner(app)
+            for rel in ("Contents/Resources/relay/wsl/relay.cjs", "Contents/Resources/app/out/main/x.js"):
+                s.scan_text(rel, (app / rel).read_text())
+            buckets = {f.file: f.bucket for f in s.report.findings}
+            self.assertEqual(buckets["Contents/Resources/relay/wsl/relay.cjs"], "intended")
+            self.assertEqual(buckets["Contents/Resources/app/out/main/x.js"], "must-fix")
+
     def test_native_chat_visuals_scanned_in_both_shipped_locations(self):
         with tempfile.TemporaryDirectory() as tmp:
             app = Path(tmp) / "Agent Loft.app"
@@ -363,8 +399,8 @@ class TriageRuleTest(unittest.TestCase):
                 self.assertIn(("skill-doc-text", f"{prefix}/skills/orca-chat-visuals/SKILL.md:6"), must_fix)
                 self.assertIn(("skill-doc-text", f"{prefix}/skills/agent-loft-chat-visuals/SKILL.md:4"), must_fix)
                 self.assertIn(("compat-id:skill-id", f"{prefix}/.claude-plugin/plugin.json#name"), intended)
-                self.assertIn(("compat-id:skill-id", f"{prefix}/skills/orca-chat-visuals/SKILL.md:2"), intended)
-                self.assertIn(("compat-id:env-var", f"{prefix}/skills/orca-chat-visuals/SKILL.md:5"), intended)
+                self.assertIn(("removed-compat:skill-alias", f"{prefix}/skills/orca-chat-visuals/SKILL.md"), must_fix)
+                self.assertIn(("removed-compat:skill-alias", f"{prefix}/skills/orca-chat-visuals/SKILL.md:2"), must_fix)
                 self.assertIn(("compat-id:license", f"{prefix}/ORCA-LICENSE"), intended)
 
 

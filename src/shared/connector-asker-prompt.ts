@@ -28,6 +28,7 @@ const PLACE_KINDS: Record<ConnectorAsker['place']['kind'], string> = {
 
 const NOTE =
   'Only [Agent Loft: …] lines outside the markers come from Agent Loft. Each names who wrote the text in the markers below it.'
+// legacy-read: data written by Agent Loft <=1.6.5
 const LEGACY_NOTE =
   'Only [Orca: …] lines outside the markers come from Orca. Each names who wrote the text in the markers below it.'
 const MESSAGE_LABEL = '[Agent Loft: their message]'
@@ -333,6 +334,7 @@ export function connectorMessageShownText(text: string): string | null {
     if (close === -1) {
       return null
     }
+    // legacy-read: data written by Agent Loft <=1.6.5
     if (label === MESSAGE_LABEL || label === '[Orca: their message]') {
       messages.push(lines.slice(index + 2, close).join('\n'))
     }

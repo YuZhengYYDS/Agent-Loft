@@ -3,6 +3,7 @@ import { lstatSync } from 'node:fs'
 import { lstat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
+// legacy-read: data written by Agent Loft <=1.6.5 (repositories' orca.yaml, installed plugins' orca-plugin.json).
 export const projectFiles = ['agent-loft.yaml', 'orca.yaml'] as const
 export const manifestFiles = ['agent-loft-plugin.json', 'orca-plugin.json'] as const
 type Names = typeof projectFiles | typeof manifestFiles
@@ -47,4 +48,32 @@ export async function selectedPath(root: string, names: Names): Promise<string> 
     )
   )
   return join(root, preferredName(root, names, primary, legacy))
+}
+
+export function legacyManifestMessage(dir: string): string {
+  return `${dir} has orca-plugin.json, which Agent Loft 1.7.0 no longer reads. Rename it to agent-loft-plugin.json (mv orca-plugin.json agent-loft-plugin.json in that folder), then try again.`
+}
+
+/** Plugin folders an author or installer names: only agent-loft-plugin.json counts. */
+export function authoringManifestPathSync(dir: string, exists = present): string {
+  const [current, legacy] = manifestFiles.map((name) => join(dir, name))
+  if (!exists(current) && exists(legacy)) {
+    throw new Error(legacyManifestMessage(dir))
+  }
+  return current
+}
+
+export async function authoringManifestPath(dir: string): Promise<string> {
+  const [current, legacy] = await Promise.all(
+    manifestFiles.map((name) =>
+      lstat(join(dir, name)).then(
+        () => true,
+        (error: NodeJS.ErrnoException) => error.code !== 'ENOENT'
+      )
+    )
+  )
+  if (!current && legacy) {
+    throw new Error(legacyManifestMessage(dir))
+  }
+  return join(dir, manifestFiles[0])
 }

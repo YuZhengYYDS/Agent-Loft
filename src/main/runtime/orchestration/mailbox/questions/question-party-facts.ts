@@ -63,6 +63,7 @@ export async function readQuestionPartyFacts(
           : []
       )
       const all = [
+        // legacy-read: data written by Agent Loft <=1.6.5
         ...ids.flatMap((id) => [`agent_loft_session_id:${id}`, `orca_session_id:${id}`]),
         ...runs,
         ...openDispatchMailboxes(db, 'assignee_orca_session_id', ids)

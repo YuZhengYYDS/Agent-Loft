@@ -13,7 +13,7 @@ const PLUGIN_DIR_NAME = 'native-chat-visuals'
 export const NATIVE_CHAT_VISUALS_SKILL_NAME = 'agent-loft-chat-visuals'
 
 /** Its pluginDir contains .claude-plugin/plugin.json and skills/<name>/SKILL.md. */
-export type NativeChatVisualsSkillLocation = NativeChatSkillRoot & { legacy?: true }
+export type NativeChatVisualsSkillLocation = NativeChatSkillRoot
 
 function candidatePluginDirs(): string[] {
   const candidates: string[] = []
@@ -62,10 +62,6 @@ export async function resolveNativeChatVisualsSkillLocation(
   for (const pluginDir of candidates) {
     if (await isComplete(pluginDir, NATIVE_CHAT_VISUALS_SKILL_NAME)) {
       found = { pluginDir, skillsRoot: join(pluginDir, 'skills') }
-      return found
-    }
-    if (await isComplete(pluginDir, 'orca-chat-visuals')) {
-      found = { pluginDir, skillsRoot: join(pluginDir, 'skills'), legacy: true }
       return found
     }
   }

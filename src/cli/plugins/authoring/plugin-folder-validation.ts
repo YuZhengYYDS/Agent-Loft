@@ -1,4 +1,8 @@
-import { manifestFiles, selectedPathSync } from '../../../shared/project-file-paths'
+import {
+  authoringManifestPathSync,
+  legacyManifestMessage,
+  manifestFiles
+} from '../../../shared/project-file-paths'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve, sep } from 'node:path'
@@ -77,14 +81,14 @@ function resolveTargetFile(target: string): string {
     throw new Error(`${target} does not exist`)
   }
   if (!statSync(target).isDirectory()) {
-    return basename(target) === manifestFiles[1]
-      ? selectedPathSync(dirname(target), manifestFiles)
-      : target
+    if (basename(target) === manifestFiles[1]) {
+      throw new Error(legacyManifestMessage(dirname(target)))
+    }
+    return target
   }
-  const found = [
-    selectedPathSync(target, manifestFiles),
-    join(target, PLUGIN_CATALOG_FILENAME)
-  ].find((file) => existsSync(file))
+  const found = [authoringManifestPathSync(target), join(target, PLUGIN_CATALOG_FILENAME)].find(
+    (file) => existsSync(file)
+  )
   if (!found) {
     throw new Error(`${target} has no ${PLUGIN_MANIFEST_FILENAME} or ${PLUGIN_CATALOG_FILENAME}`)
   }

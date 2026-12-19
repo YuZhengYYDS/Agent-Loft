@@ -188,7 +188,8 @@ def _desktop_inventory(manifest: dict, resources: Path) -> None:
 _VISUALS = "native-chat-visuals"
 _PLUGIN = ".claude-plugin/plugin.json"
 _GUIDE = "skills/agent-loft-chat-visuals/SKILL.md"
-_ALIAS = "skills/orca-chat-visuals/SKILL.md"
+# The pinned runtime ships the upstream guide under this name; Agent Loft 1.7.0 ships only _GUIDE.
+_UPSTREAM_GUIDE = "skills/orca-chat-visuals/SKILL.md"
 
 
 def _stage_visuals(resources: Path, core: Path, manifest: dict) -> None:
@@ -197,8 +198,7 @@ def _stage_visuals(resources: Path, core: Path, manifest: dict) -> None:
     hashes = manifest["commonSha256"]
     prefix = _VISUALS + "/"
     previous = {key for key in hashes if key.startswith(prefix)}
-    required = {prefix + _PLUGIN, prefix + _ALIAS}
-    if (previous not in (required, required | {prefix + _GUIDE})
+    if (previous not in ({prefix + _PLUGIN, prefix + _UPSTREAM_GUIDE}, {prefix + _PLUGIN, prefix + _GUIDE})
             or any(key.startswith(prefix) for key in manifest["packagedCommonPaths"])):
         raise ValueError("Unexpected visuals inventory")
     for key in previous:
@@ -207,15 +207,15 @@ def _stage_visuals(resources: Path, core: Path, manifest: dict) -> None:
 
     source = core / "resources" / _VISUALS
     files = {}
-    for name in (_PLUGIN, _GUIDE, _ALIAS):
+    for name in (_PLUGIN, _GUIDE):
         path = source / name
         if path.resolve() != path.absolute() or not path.is_file():
             raise ValueError(f"Unexpected visuals source {path}")
         files[name] = path.read_bytes()
-    if (json.loads(files[_PLUGIN])["name"] != "agent-loft-native-chat"
+    if ((source / _UPSTREAM_GUIDE).exists()
+            or json.loads(files[_PLUGIN])["name"] != "agent-loft-native-chat"
             or b"name: agent-loft-chat-visuals\n" not in files[_GUIDE]
-            or b"::agent-loft-visual{" not in files[_GUIDE]
-            or b"../agent-loft-chat-visuals/SKILL.md" not in files[_ALIAS]):
+            or b"::agent-loft-visual{" not in files[_GUIDE]):
         raise ValueError("Re-prepare the branded visuals plugin")
     for parent in (resources, template):
         root = parent / _VISUALS
@@ -225,6 +225,7 @@ def _stage_visuals(resources: Path, core: Path, manifest: dict) -> None:
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
+    hashes.pop(prefix + _UPSTREAM_GUIDE, None)
     for name in files:
         hashes[prefix + name] = _digest(template / _VISUALS / name)
 

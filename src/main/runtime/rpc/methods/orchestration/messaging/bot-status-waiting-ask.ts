@@ -23,6 +23,7 @@ export function itemUidOfRequest(messageId: string | null): string | null {
     : null
 }
 
+// legacy-read: data written by Agent Loft <=1.6.5
 export function chatHandles(sessionId: string): string[] {
   const root = isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
   return [...new Set([sessionId, root])].flatMap((id) => [
@@ -97,6 +98,7 @@ function* siblingAsks(
 ): Iterable<Ask> {
   const targets = chatHandles(sessionId)
   const cutoff = new Date(Date.now() - BOT_ASK_WAIT_HOURS * 60 * 60 * 1000).toISOString()
+  // legacy-read: data written by Agent Loft <=1.6.5
   const next = db.db.prepare(
     `SELECT m.id, m.created_at, m.sequence
        FROM messages m
