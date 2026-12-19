@@ -48,6 +48,19 @@ public enum TrustedOrcaApplication {
         return canonicalPath(peerBundlePath) == enclosing
     }
 
+    /// Status probes and the long-running agent share the setup app's identity.
+    public static func isSetupWindow(
+        hostID: String, host: String, helperID: String?, bundle: String?,
+        executable: String?, arguments: [String]
+    ) -> Bool {
+        let expected = host + "/Contents/Resources/Agent Loft Computer Use.app"
+        guard isTrusted(bundleId: hostID), helperID == hostID + ".computer-use",
+              bundle == expected, executable == expected + "/Contents/MacOS/agent-loft-computer-use",
+              arguments.count >= 2, arguments.first == executable
+        else { return false }
+        return arguments[1] == "--permission" || arguments[1] == "--permissions"
+    }
+
     private static func canonicalPath(_ path: String) -> String {
         var canonical = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL.path
         while canonical.count > 1 && canonical.hasSuffix("/") {

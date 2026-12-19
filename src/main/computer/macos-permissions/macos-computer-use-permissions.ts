@@ -1,6 +1,5 @@
-import { BUNDLE_ID } from '../../../shared/loft-build'
 import { spawn } from 'node:child_process'
-import { runProcess } from '@orca/process-host'
+import { closeExistingPermissionHelpers, COMPUTER_USE_BUNDLE_ID } from './loft-setup-windows'
 import { assertTeamAllowsComputerUse } from '../computer-team-policy'
 import { RuntimeClientError } from '../runtime-client-error'
 import {
@@ -8,7 +7,7 @@ import {
   COMPUTER_SCREEN_LOCKED_MESSAGE
 } from '../../../shared/computer/computer-use-runtime-types'
 import { isHostShuttingDown } from '../../startup/quit/host-shutdown-state'
-import { readMacosBundleId, resetMacosTccPermission } from '../../macos-permissions/macos-tcc-reset'
+import { resetMacosTccPermission } from '../../macos-permissions/macos-tcc-reset'
 import { resolveMacOSComputerUseAppPath } from '../macos-native/macos-native-provider-paths'
 import { resolveComputerUseHelperUnavailableReason } from './macos-computer-use-permission-status'
 import { computerUsePermissionStatusGate } from './macos-computer-use-permission-status-gate'
@@ -18,8 +17,6 @@ import type {
   ComputerUsePermissionSetupResult,
   ComputerUsePermissionStatusResult
 } from '../../../shared/computer/computer-use-permissions-types'
-
-const DEFAULT_COMPUTER_USE_BUNDLE_ID = BUNDLE_ID + '.computer-use'
 
 // One setup-helper spawn per 5s across every permission, on the monotonic clock; claimed synchronously.
 const SETUP_HELPER_LAUNCH_WINDOW_MS = 5_000
@@ -136,7 +133,7 @@ async function launchSetupHelper(
   }
   assertTeamAllowsComputerUse()
   // Kill and relaunch so a repeated click always brings the helper back to the front.
-  await closeExistingPermissionHelpers()
+  await closeExistingPermissionHelpers(request.helperAppPath)
   if (generation !== setupGeneration || isHostShuttingDown()) {
     return 'cancelled'
   }
@@ -146,7 +143,7 @@ async function launchSetupHelper(
     ['-n', request.helperAppPath, '--args', ...request.helperArgs],
     { detached: true, stdio: 'ignore' }
   )
-  // Measured after the spawn so a slow pkill can't pull the next spawn inside the window.
+  // Measured after the spawn so a slow cleanup can't pull the next spawn inside the window.
   lastLaunch = {
     seq: request.seq,
     coversSeq: setupRequestSeq,
@@ -288,9 +285,9 @@ async function resetComputerUsePermissionsAsync(): Promise<ComputerUsePermission
     throw new RuntimeClientError('accessibility_error', unavailableReason)
   }
 
-  const bundleId = (await readMacosBundleId(helperAppPath)) ?? DEFAULT_COMPUTER_USE_BUNDLE_ID
+  const bundleId = COMPUTER_USE_BUNDLE_ID
   await setupLaunchInFlight?.done.catch(() => {})
-  await closeExistingPermissionHelpers()
+  await closeExistingPermissionHelpers(helperAppPath)
   try {
     await resetTccPermission('Accessibility', bundleId)
     await resetTccPermission('ScreenCapture', bundleId)
@@ -302,23 +299,6 @@ async function resetComputerUsePermissionsAsync(): Promise<ComputerUsePermission
   return {
     ...(await computerUsePermissionStatusGate.read()),
     bundleId
-  }
-}
-
-async function closeExistingPermissionHelpers(): Promise<void> {
-  // Preserve concurrent status probes when replacing permission-setup helpers.
-  const setupHelperPatterns = [
-    'agent-loft-computer-use[[:space:]]+--permission([[:space:]]|$)',
-    'agent-loft-computer-use[[:space:]]+--permissions([[:space:]]|$)'
-  ]
-  for (const pattern of setupHelperPatterns) {
-    // Only actual completion permits a later launch; a timeout can settle before child exit.
-    await runProcess({
-      program: '/usr/bin/pkill',
-      args: ['-f', pattern],
-      timeoutMs: null,
-      stdio: 'ignore'
-    }).catch(() => undefined)
   }
 }
 

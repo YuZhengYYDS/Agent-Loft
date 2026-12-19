@@ -4,6 +4,32 @@ import XCTest
 final class TrustedOrcaApplicationTests: XCTestCase {
     private let helper = "/Applications/Agent Loft.app/Contents/Resources/Agent Loft Computer Use.app"
 
+    func testSetupWindowsAreScopedToHostAndMode() {
+        let binary = helper + "/Contents/MacOS/agent-loft-computer-use"
+        for hostID in TrustedOrcaApplication.trustedBundleIds {
+            let id = hostID + ".computer-use"
+            func accepts(_ args: [String], _ target: String, _ path: String, _ exe: String) -> Bool {
+                TrustedOrcaApplication.isSetupWindow(
+                    hostID: hostID, host: "/Applications/Agent Loft.app", helperID: target,
+                    bundle: path, executable: exe, arguments: args
+                )
+            }
+            let setup = [binary, "--permissions"]
+            XCTAssertTrue(accepts(setup, id, helper, binary))
+            XCTAssertTrue(accepts([binary, "--permission", "screenshots", "--locale", "fr"], id, helper, binary))
+            for other in TrustedOrcaApplication.trustedBundleIds where other != hostID {
+                XCTAssertFalse(accepts(setup, other + ".computer-use", helper, binary))
+            }
+            XCTAssertFalse(accepts(setup, id + ".x", helper, binary))
+            XCTAssertFalse(accepts(setup, id, "/other" + helper, binary))
+            XCTAssertFalse(accepts(setup, id, helper, "/other" + binary))
+            XCTAssertFalse(accepts(["fake", "--permissions"], id, helper, binary))
+            for mode in ["--permission-status", "--agent", "--permissions-extra", "--close-setup-windows"] {
+                XCTAssertFalse(accepts([binary, mode, "--permissions"], id, helper, binary))
+            }
+        }
+    }
+
     func testOnlyAgentLoftBundleIdsAreTrusted() {
         XCTAssertTrue(TrustedOrcaApplication.isTrusted(bundleId: "com.yuzheng.agentloft.studio"))
         XCTAssertTrue(TrustedOrcaApplication.isTrusted(bundleId: "com.yuzheng.agentloft.studio.trial"))

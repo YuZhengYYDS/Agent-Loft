@@ -5657,14 +5657,14 @@ private func isAuthorizedAgentPeer(fd: Int32) -> Bool {
 }
 
 // Preserve argument boundaries, including spaces in the app name. Never inspect env entries.
-private func peerArguments(_ pid: pid_t) -> [String]? {
+private func peerArguments(_ pid: pid_t, setup: Bool = false) -> [String]? {
     var mib = [CTL_KERN, KERN_PROCARGS2, pid]
     var size = Int(sysconf(_SC_ARG_MAX))
     guard size > 4 else { return nil }
     var bytes = [UInt8](repeating: 0, count: size)
     guard sysctl(&mib, 3, &bytes, &size, nil, 0) == 0, size > 4 else { return nil }
     let count = bytes.withUnsafeBytes { $0.loadUnaligned(as: Int32.self) }
-    guard count == 2 || count == 3 else { return nil }
+    guard (2...(setup ? 5 : 3)).contains(count) else { return nil }
     var rest = bytes[4..<size].drop(while: { $0 != 0 }).drop(while: { $0 == 0 })
     var result: [String] = []
     for _ in 0..<count {
@@ -5924,7 +5924,32 @@ private func writeAll(_ data: Data, to fd: Int32) -> Bool {
     }
 }
 
+@MainActor
+private func closeSetupWindows(expectedHostID: String) -> Bool {
+    guard let host = TrustedOrcaApplication.enclosingApplicationPath(helperBundlePath: Bundle.main.bundlePath),
+          TrustedOrcaApplication.isTrusted(bundleId: expectedHostID),
+          Bundle(path: host)?.bundleIdentifier == expectedHostID,
+          let id = Bundle.main.bundleIdentifier, id == expectedHostID + ".computer-use",
+          Bundle.main.bundlePath == host + "/Contents/Resources/Agent Loft Computer Use.app"
+    else { return false }
+    for app in NSRunningApplication.runningApplications(withBundleIdentifier: id) {
+        guard app.processIdentifier > 0, app.processIdentifier != getpid(),
+              let args = peerArguments(app.processIdentifier, setup: true),
+              TrustedOrcaApplication.isSetupWindow(
+                hostID: expectedHostID, host: host, helperID: app.bundleIdentifier,
+                bundle: app.bundleURL?.resolvingSymlinksInPath().path,
+                executable: app.executableURL?.resolvingSymlinksInPath().path, arguments: args
+              ), !app.isTerminated
+        else { continue }
+        if !app.terminate() && !app.isTerminated { return false }
+    }
+    return true
+}
+
 let arguments = Array(CommandLine.arguments.dropFirst())
+if arguments.count == 2 && arguments.first == "--close-setup-windows" {
+    exit(closeSetupWindows(expectedHostID: arguments[1]) ? 0 : 1)
+}
 let permissionLocale = arguments.firstIndex(of: "--locale").flatMap { index -> String? in
     let valueIndex = index + 1
     return valueIndex < arguments.count ? arguments[valueIndex] : nil
