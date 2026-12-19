@@ -1,3 +1,4 @@
+import './cli-process-claim'
 import { isAbsolute } from 'node:path'
 import { accessSync, constants } from 'node:fs'
 import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
