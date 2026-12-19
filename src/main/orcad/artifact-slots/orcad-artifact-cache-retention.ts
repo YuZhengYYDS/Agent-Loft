@@ -3,7 +3,7 @@
 import { readdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { nodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
-import { ORCAD_LOCK_FILE_NAME } from '../instance-lock/orcad-instance-lock'
+import { ORCAD_LOCK_FILE_NAMES } from '../instance-lock/orcad-instance-lock'
 import { readOrcadInstanceLockRecord } from '../instance-lock/orcad-instance-lock-record'
 import { orcadPeerPidIsJudgeableHere } from '../instance-lock/orcad-lock-holder-locality'
 import { materializedOrcadArtifactVersions } from './orcad-artifact-materializer'
@@ -98,14 +98,20 @@ export function liveLocalOrcadServeVersion(
   isAlive: (pid: number) => boolean = isProcessAlive,
   judge: OrcadSlotPeerJudge = defaultOrcadSlotPeerJudge()
 ): string | null {
-  const record = readOrcadInstanceLockRecord(join(userDataPath, ORCAD_LOCK_FILE_NAME))
-  if (!record || record.role === 'desktop') {
-    return null
+  // A 1.7.0 or older serve holds only the legacy lock.
+  for (const name of ORCAD_LOCK_FILE_NAMES) {
+    const record = readOrcadInstanceLockRecord(join(userDataPath, name))
+    if (!record || record.role === 'desktop') {
+      continue
+    }
+    const judgeable = orcadPeerPidIsJudgeableHere(record, judge.self, () =>
+      judge.dataRootIsOnLocalDisk(userDataPath)
+    )
+    if (!judgeable || isAlive(record.pid)) {
+      return record.version
+    }
   }
-  const judgeable = orcadPeerPidIsJudgeableHere(record, judge.self, () =>
-    judge.dataRootIsOnLocalDisk(userDataPath)
-  )
-  return !judgeable || isAlive(record.pid) ? record.version : null
+  return null
 }
 
 async function listNames(directory: string): Promise<string[]> {

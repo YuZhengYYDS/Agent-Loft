@@ -1,5 +1,4 @@
 /** Adopt serving unrecorded orcad under the activation fence only when lock, readiness and installed build identify the same process. Never kill it without census; launching another loses the instance lock. Normal update admission handles version changes. */
-import { ORCAD_LOCK_FILE_NAME } from '../../orcad/instance-lock/orcad-instance-lock'
 import {
   parseOrcadInstanceLockRecord,
   type OrcadLockRecord
@@ -25,7 +24,7 @@ import {
   parseOrcadReadinessWaitOutput,
   readOrcadReadinessNowCommand
 } from '../../managed-server/install/orcad-remote-readiness-wait'
-import { readBoundedOrcadRemoteRecord } from '../../managed-server/install/orcad-remote-record-file'
+import { readOrcadRemoteInstanceLock } from '../../managed-server/install/orcad-remote-record-file'
 import { execOrcadRemote } from '../../managed-server/install/orcad-remote-runtime-control'
 import {
   ORCAD_INSTALL_MODEL,
@@ -62,9 +61,12 @@ async function readLiveLockHolder(
   slot: OrcadSlotOptions,
   preRead?: WslOrcadInstanceLockRead
 ): Promise<LockHolder | null> {
-  const lockPath = joinRemotePath(slot.host, slot.userDataDir, ORCAD_LOCK_FILE_NAME)
-  const read =
-    preRead ?? (await readBoundedOrcadRemoteRecord(slot, lockPath, LOCK_RECORD_MAX_BYTES))
+  const { read } = await readOrcadRemoteInstanceLock(
+    slot,
+    slot.userDataDir,
+    LOCK_RECORD_MAX_BYTES,
+    preRead
+  )
   const lock = read.state === 'present' ? parseOrcadInstanceLockRecord(read.raw) : null
   // Desktop-role or malformed locks identify no orcad to adopt.
   if (!lock || lock.role === 'desktop') {

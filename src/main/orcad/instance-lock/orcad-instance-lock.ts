@@ -54,6 +54,8 @@ import { possiblyReusedPidError } from './orcad-instance-lock-reused-pid'
 export const ORCAD_LOCK_FILE_NAME = 'agent-loft-daemon.lock'
 // legacy-read: Agent Loft <=1.7.0 and older remote servers hold this name.
 export const LEGACY_ORCAD_LOCK_FILE_NAME = 'orcad.lock'
+/** Readers try the current name first; a host from 1.7.0 or older holds only the legacy one. */
+export const ORCAD_LOCK_FILE_NAMES = [ORCAD_LOCK_FILE_NAME, LEGACY_ORCAD_LOCK_FILE_NAME] as const
 // Allow old torn writes time to complete before treating garbled records as abandoned.
 const GARBLED_LOCK_GRACE_MS = 10_000
 

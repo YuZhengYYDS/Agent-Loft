@@ -185,3 +185,29 @@ it('copies the skill digest folder, keeps the old one, and keeps an existing new
     )
   ).toBe('digest')
 })
+
+it('removes copies a crashed start left for this run, but not a live process’s or unrelated files', () => {
+  const { root, profile } = seed170Profile()
+  const uuid = '0f8fad5b-d9cb-469f-a165-70867728950e'
+  const dead = 2_147_483_646
+  const abandoned = [
+    join(profile, `agent-loft-github-cache.db.copying-${dead}-${uuid}`),
+    join(profile, `agent-loft-github-cache.db-wal.copying-${dead}-${uuid}`),
+    join(root, `agent-loft-devices.json.copying-${dead}-${uuid}`)
+  ]
+  const kept = [
+    join(root, `agent-loft-stats.json.copying-${process.pid}-${uuid}`),
+    join(root, `notes.json.copying-${dead}-${uuid}`)
+  ]
+  for (const path of [...abandoned, ...kept]) {
+    writeFileSync(path, 'partial', { mode: 0o600 })
+  }
+
+  migrateLegacyProfileFileNames(root)
+
+  expect(abandoned.filter((path) => existsSync(path))).toEqual([])
+  expect(kept.filter((path) => existsSync(path))).toEqual(kept)
+  expect(readFileSync(join(root, 'agent-loft-profile-index.json.bak'), 'utf8')).toBe(
+    'orca-profile-index.json.bak'
+  )
+})

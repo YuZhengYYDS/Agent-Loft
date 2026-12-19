@@ -77,7 +77,7 @@ if (process.argv.includes('--orcad-smoke-load-check')) {
       runOrcadManagedStopCommandAndExit(process.argv.slice(2))
   )
 } else if (process.argv[2] === ORCAD_RECLAIM_STALE_LOCK_FLAG) {
-  void import('./instance-lock/orcad-stale-lock-reclaim').then(
+  void import('./instance-lock/orcad-stale-lock-reclaim-command').then(
     ({ runOrcadStaleLockReclaimCommandAndExit }) =>
       runOrcadStaleLockReclaimCommandAndExit(process.argv.slice(2))
   )

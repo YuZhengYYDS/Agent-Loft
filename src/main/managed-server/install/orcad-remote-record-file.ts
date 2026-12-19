@@ -4,7 +4,8 @@ import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quo
 import { removeRemoteFileCommand } from '../../ssh/remote-exec/ssh-remote-commands'
 import { execOrcadRemote, type OrcadRemoteExecTarget } from './orcad-remote-runtime-control'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
-import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
+import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
+import { ORCAD_LOCK_FILE_NAMES } from '../../orcad/instance-lock/orcad-instance-lock'
 import {
   orcadRemoteBaseDir,
   orcadWindowsHostOpCommand,
@@ -17,6 +18,26 @@ import {
 
 /** Callers validate the schema of present records. */
 type OrcadRemoteRecordRead = { state: 'absent' } | { state: 'present'; raw: string }
+
+/** The first instance lock present, new name first; absent reports the new name's path. */
+export async function readOrcadRemoteInstanceLock(
+  target: OrcadRemoteExecTarget,
+  userDataDir: string,
+  maxBytes: number,
+  currentRead?: OrcadRemoteRecordRead
+): Promise<{ read: OrcadRemoteRecordRead; lockPath: string }> {
+  const paths = ORCAD_LOCK_FILE_NAMES.map((name) => joinRemotePath(target.host, userDataDir, name))
+  for (const [index, lockPath] of paths.entries()) {
+    const read =
+      index === 0 && currentRead
+        ? currentRead
+        : await readBoundedOrcadRemoteRecord(target, lockPath, maxBytes)
+    if (read.state === 'present') {
+      return { read, lockPath }
+    }
+  }
+  return { read: { state: 'absent' }, lockPath: paths[0] }
+}
 
 function windowsBaseDir(target: OrcadRemoteExecTarget): string {
   if (!target.remoteHome) {

@@ -29,6 +29,8 @@ import {
 // The instance lock (orcad.lock) is held next to the new one, see acquireOrcadInstanceLock.
 export const PROFILE_ROOT_COPIES: readonly (readonly [string, string])[] = [
   ['orca-profile-index.json', 'agent-loft-profile-index.json'],
+  // Read when the main index is damaged.
+  ['orca-profile-index.json.bak', 'agent-loft-profile-index.json.bak'],
   ['orca-e2ee-keypair.json', 'agent-loft-e2ee-keypair.json'],
   ['orca-stats.json', 'agent-loft-stats.json'],
   ['orca-usage-readings.json', 'agent-loft-usage-readings.json'],
@@ -54,6 +56,10 @@ export const PROFILE_FOLDER_COPIES: readonly (readonly [string, string])[] = [
 ]
 
 const SQLITE_COMPANIONS = ['-wal', '-shm', '-journal']
+
+function companionSuffixes(legacy: string): readonly string[] {
+  return legacy.endsWith('.db') ? SQLITE_COMPANIONS : []
+}
 /** Written once a folder's 1.7.0 files are copied; later starts copy nothing. */
 export const LEGACY_COPY_MARKER = '.agent-loft-1.7.1-names-copied'
 
@@ -91,9 +97,40 @@ export function renameLegacyFile(dir: string, legacy: string, current: string): 
   moveOrDrop(from, currentMtime === null || legacyMtime > currentMtime ? to : null)
 }
 
+const STAGED = /^(.+)\.copying-(\d+)-[0-9a-f-]{36}$/
+
+function stagedName(to: string): string {
+  return `${to}.copying-${process.pid}-${randomUUID()}`
+}
+
+function processIsAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'EPERM'
+  }
+}
+
+/** Removes copies a crashed start staged for one of `targets` in `dir`; a live process's are left alone. */
+export function removeAbandonedCopies(dir: string, targets: ReadonlySet<string>): void {
+  let entries: string[]
+  try {
+    entries = readdirSync(dir)
+  } catch {
+    return
+  }
+  for (const entry of entries) {
+    const match = STAGED.exec(entry)
+    if (match && targets.has(match[1]) && !processIsAlive(Number(match[2]))) {
+      rmSync(join(dir, entry), { recursive: true, force: true })
+    }
+  }
+}
+
 /** Copies `from` to `to` through a staged file, with `from`'s permission bits; never replaces `to`. */
 function copyAtomically(from: string, to: string): void {
-  const staged = `${to}.copying-${process.pid}-${randomUUID()}`
+  const staged = stagedName(to)
   try {
     copyFileSync(from, staged, constants.COPYFILE_EXCL)
     chmodSync(staged, statSync(from).mode & 0o7777)
@@ -111,7 +148,7 @@ export function copyLegacyFile(dir: string, legacy: string, current: string): vo
     return
   }
   // A database is copied with its journal files, main file last, so it is never paired with another's WAL.
-  const companions = legacy.endsWith('.db') ? SQLITE_COMPANIONS : []
+  const companions = companionSuffixes(legacy)
   for (const suffix of companions) {
     // Leftovers of an interrupted copy: the main file is missing, so nothing opened them.
     rmSync(to + suffix, { force: true })
@@ -127,6 +164,11 @@ function copyLegacyFiles(dir: string, names: readonly (readonly [string, string]
   if (existsSync(marker)) {
     return
   }
+  const targets = names.flatMap(([legacy, current]) => [
+    current,
+    ...companionSuffixes(legacy).map((suffix) => current + suffix)
+  ])
+  removeAbandonedCopies(dir, new Set(targets))
   let complete = true
   for (const [legacy, current] of names) {
     try {
@@ -173,8 +215,9 @@ export function migrateLegacyHomeFolderNames(homeDirectory: string): void {
   const agents = join(homeDirectory, '.agents')
   const from = join(agents, LEGACY_WRITTEN_DIGESTS_FOLDER)
   const to = join(agents, WRITTEN_DIGESTS_FOLDER)
-  const staged = `${to}.copying-${process.pid}-${randomUUID()}`
+  const staged = stagedName(to)
   try {
+    removeAbandonedCopies(agents, new Set([WRITTEN_DIGESTS_FOLDER]))
     if (lstatSync(from).isDirectory() && !existsSync(to)) {
       cpSync(from, staged, { recursive: true, preserveTimestamps: true, errorOnExist: true })
       renameSync(staged, to)

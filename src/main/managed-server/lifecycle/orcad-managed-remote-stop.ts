@@ -11,7 +11,7 @@ import {
   readOrcadReadinessNowCommand
 } from '../install/orcad-remote-readiness-wait'
 import { execOrcadRemote } from '../install/orcad-remote-runtime-control'
-import { readBoundedOrcadRemoteRecord } from '../install/orcad-remote-record-file'
+import { readOrcadRemoteInstanceLock } from '../install/orcad-remote-record-file'
 import { orcadSlotDir, type OrcadSlotOptions } from '../activation/orcad-recovery-slot'
 import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
@@ -21,7 +21,6 @@ import {
   readOrcadWindowsEncodedAnswer
 } from '../install/orcad-remote-windows-node'
 import { ORCAD_WINDOWS_RUNTIME_MARKER } from '../host-state/orcad-windows-host-script'
-import { ORCAD_LOCK_FILE_NAME } from '../../orcad/instance-lock/orcad-instance-lock'
 import { parseOrcadInstanceLockRecord } from '../../orcad/instance-lock/orcad-instance-lock-record'
 import {
   ORCAD_CANCEL_MANAGED_STOP_FLAG,
@@ -85,8 +84,11 @@ export async function readRemoteOrcadManagedStopTarget(
       `orcad ${version} predates managed stop requests; it can only be stopped by signal.`
     )
   }
-  const lockPath = joinRemotePath(options.host, options.userDataDir, ORCAD_LOCK_FILE_NAME)
-  const lockRead = await readBoundedOrcadRemoteRecord(options, lockPath, LOCK_RECORD_MAX_BYTES)
+  const { read: lockRead, lockPath } = await readOrcadRemoteInstanceLock(
+    options,
+    options.userDataDir,
+    LOCK_RECORD_MAX_BYTES
+  )
   const lock = lockRead.state === 'present' ? parseOrcadInstanceLockRecord(lockRead.raw) : null
   if (!lock || lock.pid !== health.pid || !runtimeId) {
     return refused(

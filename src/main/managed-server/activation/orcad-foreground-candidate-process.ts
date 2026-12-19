@@ -12,7 +12,7 @@ import {
   START_TIME_TOLERANCE_MS,
   startTimesWithinTolerance
 } from '../../daemon/endpoint/identity/daemon-process-start-time'
-import { ORCAD_LOCK_FILE_NAME } from '../../orcad/instance-lock/orcad-instance-lock'
+import { ORCAD_LOCK_FILE_NAMES } from '../../orcad/instance-lock/orcad-instance-lock'
 import { parseOrcadInstanceLockRecord } from '../../orcad/instance-lock/orcad-instance-lock-record'
 import type { OrcadRecordedIdentity } from '../../orcad/instance-lock/orcad-process-start-time'
 
@@ -83,10 +83,18 @@ export async function orcadCandidateWasLastOwner(
   dataRoot: string,
   candidate: OrcadCandidateProcess
 ): Promise<boolean> {
-  const lock = parseOrcadInstanceLockRecord(
-    await readFile(join(dataRoot, ORCAD_LOCK_FILE_NAME), 'utf8').catch(() => '')
+  // A 1.7.0 owner replaces only the legacy lock, so every lock present must still name the candidate.
+  const locks = await Promise.all(
+    ORCAD_LOCK_FILE_NAMES.map((name) => readFile(join(dataRoot, name), 'utf8').catch(() => null))
   )
-  return lock !== null && lock.pid === candidate.pid && sameProcess(lock, candidate)
+  const present = locks.filter((raw): raw is string => raw !== null)
+  return (
+    present.length > 0 &&
+    present.every((raw) => {
+      const lock = parseOrcadInstanceLockRecord(raw)
+      return lock !== null && lock.pid === candidate.pid && sameProcess(lock, candidate)
+    })
+  )
 }
 
 async function probe(
