@@ -52,7 +52,7 @@ class VisualResourcesTest(unittest.TestCase):
         self.assertEqual(self.manifest["commonSha256"]["untouched"], "same")
         for parent in (self.resources, self.template):
             root = parent / "native-chat-visuals"
-            self.assertEqual({str(p.relative_to(root)): p.read_bytes()
+            self.assertEqual({p.relative_to(root).as_posix(): p.read_bytes()
                               for p in root.rglob("*") if p.is_file()}, self.files)
             for name in self.files:
                 self.assertEqual(self.manifest["commonSha256"]["native-chat-visuals/" + name],
