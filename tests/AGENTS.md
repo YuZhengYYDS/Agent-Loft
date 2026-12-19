@@ -7,5 +7,5 @@
   steal focus, or activate the app on the user's desktop. `@headful` is for tests requiring
   real pixels; it does not authorize foreground activation. Never set `ORCA_E2E_FOREGROUND=1`
   on the desktop.
-- Run native-focus and visible-window tests only on an isolated display or CI.
+- Run native-focus and visible-window tests only on an isolated display.
 - Rebuild modified launch-policy code before launching; stale wrappers are unsafe.

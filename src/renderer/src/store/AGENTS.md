@@ -23,4 +23,4 @@ const hasSelection = useAppStoreFields(['activeRepoId', 'activeWorktreeId'], (s)
 
 Replace changed entries immutably and keep unchanged references. For frequent record writes, use [`replaceRecordEntries` or `recordDraft`](./record-transitions/keyed-record-transitions.ts) to record exactly which IDs changed. An unannotated replacement checks all subscribed IDs. An incomplete list of changed IDs can leave a row stale.
 
-CI limits wildcard subscriptions and selectors that return entire frequently updated maps per file. After removing one, run `pnpm check:whole-hot-map-selector-ratchet --prune` and review the baseline diff. Keep performance contracts in `*.performance.test.*` and count selector calls separately from React renders.
+The `check:whole-hot-map-selector-ratchet` baseline limits wildcard subscriptions and selectors that return entire frequently updated maps per file. After removing one, run `pnpm check:whole-hot-map-selector-ratchet --prune` and review the baseline diff. Keep performance contracts in `*.performance.test.*` and count selector calls separately from React renders.

@@ -1,6 +1,6 @@
-# Orca Development Environment
+# Development Environment
 
-Setup details beyond [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md).
+Inherited from Orca. Packaged Agent Loft builds use [`packaging/build.py`](../packaging/README.md) instead of the release steps below.
 
 ## Prerequisites
 

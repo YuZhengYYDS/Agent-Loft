@@ -37,7 +37,7 @@ Production code that adds exports, globals, wrappers, dependency overrides, or c
 
 The only tests allowed to count work. A perf contract:
 
-- lives in a `*.performance.test.{ts,tsx,mjs}` file, which `pnpm test:perf:contracts` (`config/vitest.performance.config.ts`) and its CI job select;
+- lives in a `*.performance.test.{ts,tsx,mjs}` file, which `pnpm test:perf:contracts` (`config/vitest.performance.config.ts`) selects;
 - names, in a comment, the incident it guards (PR number) and fails when that fix is reverted (show it in the PR);
 - counts operations at the layer that owns the behavior (frames sent, store publications, our own listener registrations, admitted launches), against hardcoded values, and never wall time;
 - runs in seconds, with fake clocks.
