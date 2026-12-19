@@ -6,7 +6,6 @@ import { AutomationsSettingsPane } from '../automations/AutomationsSettingsPane'
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { GeneralPane } from '../general/GeneralPane'
 import { IntegrationsHostBadge, IntegrationsPane } from '../integrations/IntegrationsPane'
-import { MobileSettingsPane } from '../mobile/MobileSettingsPane'
 import { OrcaAccountSettingsPane } from '../accounts/orca/OrcaAccountSettingsPane'
 import { ServerOrcaAccountPane } from '../accounts/orca/ServerOrcaAccountPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
@@ -154,38 +153,6 @@ export function renderIntegrationsSettingsSection(
       ) : null}
     </SettingsSection>
   )
-}
-
-export function renderMobileSettingsSection(
-  context: SettingsRenderContext,
-  t: Translate = translate
-): React.JSX.Element | null {
-  const { model, navigation, view } = context
-  const serverName = getSettingsHostServerName(model, t)
-  return model.showDesktopOnlySettings ? (
-    <SettingsSection
-      id="mobile"
-      title={t('auto.components.settings.Settings.c40dadaac8', 'Mobile')}
-      badge="Beta"
-      description={
-        serverName === null
-          ? t(
-              'auto.components.settings.Settings.c6c01ac209',
-              'Control terminals and agents from your phone.'
-            )
-          : t(
-              'components.settings.mobile.remoteHostDescription',
-              'Control terminals and agents on {{host}} from your phone.',
-              { host: serverName }
-            )
-      }
-      searchEntries={navigation.getSectionSearchEntries('mobile')}
-    >
-      {view.isSectionMounted('mobile') ? (
-        <MobileSettingsPane hostScope={model.settingsHostScope} />
-      ) : null}
-    </SettingsSection>
-  ) : null
 }
 
 export function renderAutomationsSettingsSection(

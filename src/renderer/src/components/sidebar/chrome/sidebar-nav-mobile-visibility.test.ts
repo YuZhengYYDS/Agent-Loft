@@ -1,15 +1,19 @@
-import { describe, expect, it } from 'vitest'
-import { shouldShowMobileButton } from './SidebarNav'
+import { expect, it } from 'vitest'
+import { APP_RAIL_DESTINATION_IDS } from '../../app-rail/app-rail-layout'
+import { readFileSync } from 'node:fs'
 
-describe('sidebar Mobile item visibility', () => {
-  it('stays hidden before settings load and when no choice is saved', () => {
-    expect(shouldShowMobileButton(null)).toBe(false)
-    expect(shouldShowMobileButton(undefined)).toBe(false)
-    expect(shouldShowMobileButton({})).toBe(false)
-  })
-
-  it('follows a saved choice', () => {
-    expect(shouldShowMobileButton({ showMobileButton: true })).toBe(true)
-    expect(shouldShowMobileButton({ showMobileButton: false })).toBe(false)
-  })
+it('keeps phone pairing out of the desktop even for previously enabled profiles', () => {
+  expect(APP_RAIL_DESTINATION_IDS).not.toContain('mobile')
+  for (const path of [
+    './SidebarNav.tsx',
+    '../../settings/appearance/AppearanceWindowSidebarSection.tsx',
+    '../../settings/appearance/appearance-sidebar-search.ts',
+    '../../settings/navigation/settings-navigation-capability-sections.ts',
+    '../../../app-shell/AppWorkspaceShell.tsx',
+    '../../../../../main/menu/register-app-menu.ts'
+  ]) {
+    expect(readFileSync(new URL(path, import.meta.url), 'utf8')).not.toMatch(
+      /showMobileButton(?!: boolean)|Show Orca Mobile|MobilePage|MobileSettingsPane/
+    )
+  }
 })

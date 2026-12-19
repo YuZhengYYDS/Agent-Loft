@@ -35,7 +35,6 @@ const SETUP_WORKFLOW_SECTIONS = new Set([
   'setup-guide',
   'general',
   'integrations',
-  'mobile',
   'automations',
   'session-history',
   'workspace-cleanup'
@@ -88,7 +87,6 @@ const LazySetupWorkflowGroup = lazyWithPreload(() =>
           {m.renderGeneralSettingsSection(context, t)}
           {m.renderWorkspaceCleanupSettingsSection(context, t)}
           {m.renderIntegrationsSettingsSection(context, t)}
-          {m.renderMobileSettingsSection(context, t)}
           {m.renderAutomationsSettingsSection(context, t)}
           {m.renderSessionHistorySettingsSection(context, t)}
         </>
