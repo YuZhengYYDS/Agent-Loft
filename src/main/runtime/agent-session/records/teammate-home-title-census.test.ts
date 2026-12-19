@@ -17,7 +17,6 @@ function using(pattern: string): string[] {
         pattern,
         '--',
         'src',
-        'mobile/src',
         ':!*.test.*',
         ':!*.test-*',
         ':!**/locales/**'

@@ -220,10 +220,8 @@ describe('rate-limit provider error catalog C', () => {
     )
   })
 
-  it.each([
-    ['desktop', '../../../renderer/src/i18n/locales'],
-    ['mobile', '../../../../mobile/src/i18n/locales']
-  ])('renders byte-identical English and translated zh-Hant on %s', (_surface, dir) => {
+  it.each([['desktop', '../../../renderer/src/i18n/locales']])(
+    'renders byte-identical English and translated zh-Hant on %s', (_surface, dir) => {
     const english = translatorFor(readJson(`${dir}/en.json`))
     const zhHant = readJson(`${dir}/zh-Hant.json`)
     for (const [, key, message] of CASES) {

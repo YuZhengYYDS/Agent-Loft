@@ -10,7 +10,7 @@ import {
   CONNECTOR_WAKE_MAX_INBOUND_FRAME_BYTES,
   connectorWakeCloseAction,
   type ConnectorWakeCloseAction
-} from '../../../cloud/packages/connector-contract/src/wake-messages'
+} from '../../shared/cloud-contracts/connector-contract/wake-messages'
 import { createRoutedWebSocketAgentSelector } from '../network/websocket-proxy-route'
 
 const HANDSHAKE_TIMEOUT_MS = 15_000

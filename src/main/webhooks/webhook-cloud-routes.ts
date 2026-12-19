@@ -4,7 +4,7 @@ import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import {
   WEBHOOK_OPERATIONS,
   WEBHOOK_ROUTES
-} from '../../../cloud/packages/connector-contract/src/webhook-routes'
+} from '../../shared/cloud-contracts/connector-contract/webhook-routes'
 import { WebhookCallStartAnswer } from '../../shared/connector-webhook-contract'
 import {
   WebhookCalls,
