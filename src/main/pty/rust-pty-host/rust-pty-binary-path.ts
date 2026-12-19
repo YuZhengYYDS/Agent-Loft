@@ -3,6 +3,7 @@ import { access } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
+import { packagedBinaryName } from '../../../shared/native-binary-names'
 import {
   currentWorkerEntryLayout,
   resolveDevCheckoutRoot,
@@ -10,8 +11,12 @@ import {
   type WorkerEntryLayout
 } from '../../worker-threads/worker-thread-entry-path'
 
+function exeSuffix(): string {
+  return process.platform === 'win32' ? '.exe' : ''
+}
+
 function binaryName(): string {
-  return process.platform === 'win32' ? 'orca-terminal-host.exe' : 'orca-terminal-host'
+  return `orca-terminal-host${exeSuffix()}`
 }
 
 function platformArchVariants(): string[] {
@@ -69,6 +74,7 @@ export function rustPtyHostCandidates(
     ...(envBin && isAbsolute(envBin) ? [envBin] : []),
     ...(layout.resourcesPath
       ? [
+          join(layout.resourcesPath, 'bin', packagedBinaryName('terminal-host') + exeSuffix()),
           join(layout.resourcesPath, 'daemon', 'bin', binName),
           join(layout.resourcesPath, 'bin', binName)
         ]

@@ -31,10 +31,9 @@ function install(): void {
   installed = true
   try {
     const addon: unknown = requireNative(
-      join(
-        app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'out/native'),
-        'orca_history_swipe.node'
-      )
+      app.isPackaged
+        ? join(process.resourcesPath, 'agent_loft_history_swipe.node')
+        : join(app.getAppPath(), 'out/native', 'orca_history_swipe.node')
     )
     if (
       typeof addon !== 'object' ||

@@ -1,4 +1,5 @@
 import { connect, type Socket } from 'node:net'
+import { PROVIDER_OWNER_EXECUTABLES } from '../../../shared/native-binary-names'
 import { basename, isAbsolute } from 'node:path'
 import { spawnProcess } from '@orca/process-host'
 import { hostedProviderOwners } from './hosted-provider-owners'
@@ -9,7 +10,6 @@ import {
 } from '../protocol/daemon-provider-process-protocol'
 
 const CONNECT_TIMEOUT_MS = 5_000
-const PROVIDER_OWNER_EXECUTABLE = 'orca-provider-exec'
 
 const launchString = (value: unknown): value is string =>
   typeof value === 'string' && !value.includes('\0')
@@ -23,7 +23,7 @@ function validLaunch(spec: HostedProviderSpawn | undefined): spec is HostedProvi
     isAbsolute(spec.path) &&
     launchString(spec.program) &&
     isAbsolute(spec.program) &&
-    basename(spec.program) === PROVIDER_OWNER_EXECUTABLE &&
+    PROVIDER_OWNER_EXECUTABLES.has(basename(spec.program)) &&
     Array.isArray(spec.args) &&
     spec.args.every(launchString) &&
     launchString(spec.cwd) &&

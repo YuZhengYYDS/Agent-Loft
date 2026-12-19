@@ -2,6 +2,7 @@ import { constants as fsConstants } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { isBunStandaloneRuntime } from '../../../../../shared/runtime/bun-compiled-executable'
+import { packagedBinaryName } from '../../../../../shared/native-binary-names'
 import {
   currentWorkerEntryLayout,
   resolveDevCheckoutRoot,
@@ -58,7 +59,16 @@ export function rustSidecarCandidates(
       ]
     : []
   return [
-    ...(layout.resourcesPath ? [join(layout.resourcesPath, 'bin', binName)] : []),
+    ...(layout.resourcesPath
+      ? [
+          join(
+            layout.resourcesPath,
+            'bin',
+            packagedBinaryName('sidecar') + (process.platform === 'win32' ? '.exe' : '')
+          ),
+          join(layout.resourcesPath, 'bin', binName)
+        ]
+      : []),
     ...(scriptDir ? [join(scriptDir, 'bin', binName), join(scriptDir, binName)] : []),
     join(execDir, 'bin', binName),
     join(execDir, binName),

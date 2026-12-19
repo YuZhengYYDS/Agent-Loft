@@ -74,7 +74,8 @@ function isRustTerminalHostExecutable(commandLine: string): boolean {
   const basename = normalized.slice(
     Math.max(normalized.lastIndexOf('/'), normalized.lastIndexOf('\\')) + 1
   )
-  return basename === 'orca-terminal-host' || basename === 'orca-terminal-host.exe'
+  // legacy-read: a terminal host started by Agent Loft <=1.7.0 keeps its old name across upgrades.
+  return /^(?:agent-loft|orca)-terminal-host(?:\.exe)?$/.test(basename)
 }
 
 export function commandLineMatchesDaemon(

@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { packagedBinaryName } from '../../shared/native-binary-names'
 
 export function resolveProviderExecPath(platform: NodeJS.Platform = process.platform): string {
   const app = getAppEnvironment()
@@ -13,7 +14,7 @@ export function resolveProviderExecPath(platform: NodeJS.Platform = process.plat
   }
   if (process.resourcesPath) {
     return platform === 'darwin'
-      ? join(process.resourcesPath, '..', 'MacOS', 'orca-provider-exec')
+      ? join(process.resourcesPath, '..', 'MacOS', packagedBinaryName('provider-exec', platform))
       : packagedLinuxProviderExecPath()
   }
   return join(app.getAppPath(), 'bin', 'orca-provider-exec')

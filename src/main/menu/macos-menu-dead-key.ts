@@ -11,10 +11,9 @@ export function configureMacMenuDeadKeyGuard(): void {
   }
   try {
     const addon: unknown = requireNative(
-      join(
-        app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'out/native'),
-        'orca_menu_dead_key.node'
-      )
+      app.isPackaged
+        ? join(process.resourcesPath, 'agent_loft_menu_dead_key.node')
+        : join(app.getAppPath(), 'out/native', 'orca_menu_dead_key.node')
     )
     if (
       typeof addon !== 'object' ||

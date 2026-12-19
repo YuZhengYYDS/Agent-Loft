@@ -158,7 +158,9 @@ export async function loadLocalPtyRuntimeSpawn(): Promise<LocalPtySpawn> {
     return (params) => spawnWithRustHost(rustHost, params)
   }
   if (isBunStandaloneRuntime()) {
-    throw new Error('orca-terminal-host binary is missing or failed to start under standalone Bun')
+    throw new Error(
+      'agent-loft-terminal-host binary is missing or failed to start under standalone Bun'
+    )
   }
   const nodePty = await import('node-pty').catch((error: unknown) => {
     reportNodePtyLoadFailure(error)

@@ -1,7 +1,6 @@
 import { basename, isAbsolute } from 'node:path'
+import { PROVIDER_OWNER_EXECUTABLES } from '../../../shared/native-binary-names'
 import type { ProviderRelaySpawnSpec } from '../protocol/daemon-provider-relay-protocol'
-
-const PROVIDER_OWNER_EXECUTABLE = 'orca-provider-exec'
 
 const launchString = (value: unknown): value is string =>
   typeof value === 'string' && !value.includes('\0')
@@ -33,7 +32,7 @@ export function validProviderRelaySpawnSpec(
     isAbsolute(spec.cwd) &&
     launchString(spec.ownerExecutable) &&
     isAbsolute(spec.ownerExecutable) &&
-    basename(spec.ownerExecutable) === PROVIDER_OWNER_EXECUTABLE &&
+    PROVIDER_OWNER_EXECUTABLES.has(basename(spec.ownerExecutable)) &&
     !!spec.env &&
     typeof spec.env === 'object' &&
     Object.entries(spec.env).every(([key, value]) => launchString(key) && launchString(value)) &&
