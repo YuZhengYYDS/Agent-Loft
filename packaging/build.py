@@ -114,13 +114,15 @@ def prepare(*, trial=False, stage=None):
 
 
 def compile_app(offline_deps=None):
+    # Windows keeps the junction in the working directory; build tools compare it with real module paths.
+    core = CORE.resolve()
     env = dict(os.environ, CI="true", HUSKY="0", AGENT_LOFT_BACKGROUND_LAUNCH="1", ORCA_BACKGROUND_LAUNCH="1")
     for name in ("ORCA_POSTHOG_WRITE_KEY", "ORCA_BUILD_IDENTITY", "ORCA_DIAGNOSTICS_TOKEN_URL"):
         env.pop(name, None)
         env.pop(name.replace("ORCA_", "AGENT_LOFT_"), None)
 
     def run(*args):
-        sp.run(args, cwd=CORE, env=env, check=True)
+        sp.run(args, cwd=core, env=env, check=True)
 
     if offline_deps:
         require(sp.check_output(["node", "-p", "process.versions.node.split('.')[0]"], text=True).strip() == "24",
@@ -133,7 +135,7 @@ def compile_app(offline_deps=None):
             require(not destination.exists(), f"Expected a fresh dependency destination: {destination}")
             sp.run(["cp", "-cR", offline_deps.resolve() / folder, destination], check=True)
         sp.run(["node", "--import", "tsx", "--conditions=orca-source", "scripts/build-dist.mjs"],
-               cwd=CORE / "src/packages/process-host", env=env, check=True)
+               cwd=core / "src/packages/process-host", env=env, check=True)
         run("node", "config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs",
             "--fix")
         run("node", "config/scripts/cli-build/build-cli.mjs")
@@ -150,7 +152,7 @@ def compile_app(offline_deps=None):
         raise SystemExit("Install Node 24 and pnpm 12.18.0 first.")
     require(sp.check_output(["node", "-p", "process.versions.node.split('.')[0]"], text=True).strip() == "24",
             "Node 24 required")
-    require(sp.check_output([pnpm, "-v"], cwd=CORE, text=True, env=env).strip() == "12.18.0",
+    require(sp.check_output([pnpm, "-v"], cwd=core, text=True, env=env).strip() == "12.18.0",
             "Use the pnpm version pinned in package.json (12.18.0)")
     run(pnpm, "install", "--ignore-scripts", "--frozen-lockfile")
     if sys.platform == "win32":
@@ -174,7 +176,7 @@ def compile_app(offline_deps=None):
         # Limit simultaneous Rolldown lookups through the Windows dependency junctions.
         env.setdefault("RAYON_NUM_THREADS", "4")
         sp.run(["node", "--import", "tsx", "--conditions=orca-source", "scripts/build-dist.mjs"],
-               cwd=CORE / "src/packages/process-host", env=env, check=True)
+               cwd=core / "src/packages/process-host", env=env, check=True)
     else:
         run("node", "config/scripts/workspace-package-build/build-workspace-packages.mjs")
     run("node", "config/scripts/cli-build/build-cli.mjs")
