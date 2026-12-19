@@ -4,6 +4,7 @@
  * Empty remote selectors to mask the parent env; explicit flags still work, and login profiles can re-export selectors.
  * Omit pane identity: hooks and mobile status assume a live PTY leaf. Resolve worker identity at every spawn, including recovery and clear. */
 
+import { removalKeys, singleCredentials } from '../../../../shared/loft-env'
 import {
   getAppEnvironment,
   hasAppEnvironment
@@ -33,7 +34,7 @@ import {
 import { resolveStructuredWorkerIdentityForSession } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 
 /** Remove inherited pane identity so hooks and the CLI cannot attribute the chat to the host's launching pane; the seal keeps a worker's own handle. */
-export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = [
+export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = removalKeys([
   'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
@@ -43,7 +44,7 @@ export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = [
   ORCA_SCRUB_SAFE_PANE_ENV,
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   ...AGENT_HOOK_RUNTIME_ENV_KEYS
-]
+])
 
 export type SealedStructuredSessionChild = {
   env: Record<string, string>
@@ -69,7 +70,12 @@ export function sealStructuredSessionChild(input: {
   const named = new Set([...Object.keys(identity.commandEnv), ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV])
   return {
     env: { ...identity.env, [ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]: input.spawnToken },
-    envToDelete: input.inheritedEnvToDelete.filter((key) => !named.has(key)),
+    envToDelete: removalKeys([
+      ...input.inheritedEnvToDelete,
+      'AGENT_LOFT_AGENT_SESSION_SPAWN_TOKEN',
+      'AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN',
+      ...REMOTE_RUNTIME_SELECTOR_ENV_KEYS
+    ]).filter((key) => !named.has(key)),
     commandEnv: identity.commandEnv
   }
 }
@@ -91,7 +97,12 @@ export async function sealStructuredSessionChildAsync(input: {
   const named = new Set([...Object.keys(identity.commandEnv), ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV])
   return {
     env: { ...identity.env, [ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]: input.spawnToken },
-    envToDelete: input.inheritedEnvToDelete.filter((key) => !named.has(key)),
+    envToDelete: removalKeys([
+      ...input.inheritedEnvToDelete,
+      'AGENT_LOFT_AGENT_SESSION_SPAWN_TOKEN',
+      'AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN',
+      ...REMOTE_RUNTIME_SELECTOR_ENV_KEYS
+    ]).filter((key) => !named.has(key)),
     commandEnv: identity.commandEnv
   }
 }
@@ -102,16 +113,31 @@ function childIdentity(
 ): { env: Record<string, string>; commandEnv: Record<string, string> } {
   const identity = resolveStructuredWorkerIdentityForSession(sessionId, null)
   const named: Record<string, string> = {
-    ...(identity ? { ORCA_TERMINAL_HANDLE: identity.handle } : {}),
+    ...(identity
+      ? { AGENT_LOFT_TERMINAL_HANDLE: identity.handle, ORCA_TERMINAL_HANDLE: identity.handle }
+      : {}),
+    AGENT_LOFT_AGENT_SESSION_ID: sessionId,
     [ORCA_AGENT_SESSION_ID_ENV]: sessionId,
+    AGENT_LOFT_STRUCTURED_SESSION: '1',
     [ORCA_STRUCTURED_SESSION_ENV]: '1'
   }
-  const env = { ...childEnv, ...named }
+  const env = { ...childEnv }
+  singleCredentials(env)
+  delete env[ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]
+  delete env.ORCA_AGENT_SESSION_TOOL_TOKEN
+  for (const key of REMOTE_RUNTIME_SELECTOR_ENV_KEYS) {
+    delete env[key]
+    delete env[key.replace(/^ORCA_/, 'AGENT_LOFT_')]
+  }
+  delete env.ORCA_TERMINAL_HANDLE
+  delete env.AGENT_LOFT_TERMINAL_HANDLE
+  Object.assign(env, named)
   return { env, commandEnv: { ...named, ...applyThisAppCli(env) } }
 }
 
 /** Without an installed app environment, no user-data root is known; inventing one would write the CLI shim into the wrong directory. */
 function applyThisAppCli(env: Record<string, string>): Record<string, string> {
+  delete env.AGENT_LOFT_CLI_COMMAND
   delete env.ORCA_CLI_COMMAND
   if (!hasAppEnvironment()) {
     return {}
@@ -119,10 +145,16 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
   const app = getAppEnvironment()
   const userDataPath = app.getPath('userData')
   const isPackaged = app.isPackaged()
-  const set: Record<string, string> = { ORCA_USER_DATA_PATH: userDataPath }
+  const set: Record<string, string> = {
+    AGENT_LOFT_USER_DATA_PATH: userDataPath,
+    ORCA_USER_DATA_PATH: userDataPath
+  }
   for (const key of REMOTE_RUNTIME_SELECTOR_ENV_KEYS) {
     set[key] = ''
   }
+  set.AGENT_LOFT_ENVIRONMENT = ''
+  delete env.AGENT_LOFT_PAIRING_CODE
+  delete env.AGENT_LOFT_REMOTE_PAIRING
   Object.assign(env, set)
   const launcher = prependOrcaCliDirToChildPath(env, {
     isPackaged,
@@ -130,8 +162,8 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
     resourcesPath: process.resourcesPath ?? null
   })
   if (launcher) {
-    set.ORCA_CLI_COMMAND = launcher
-    env.ORCA_CLI_COMMAND = launcher
+    set.AGENT_LOFT_CLI_COMMAND = set.ORCA_CLI_COMMAND = launcher
+    env.AGENT_LOFT_CLI_COMMAND = env.ORCA_CLI_COMMAND = launcher
   } else {
     console.warn(
       "[structured-session] This app's CLI launcher did not resolve; the session's child has no ORCA_CLI_COMMAND."
@@ -147,9 +179,14 @@ export function withoutCallerIdentity(
   envToDelete: readonly string[]
 ): { env: Record<string, string>; envToDelete: string[] } {
   const kept = Object.fromEntries(
-    Object.entries(env).filter(([key]) => !CALLER_IDENTITY_ENV.includes(key))
+    Object.entries(env).filter(
+      ([key]) =>
+        !removalKeys(CALLER_IDENTITY_ENV).includes(
+          process.platform === 'win32' ? key.toUpperCase() : key
+        )
+    )
   )
-  return { env: kept, envToDelete: [...new Set([...envToDelete, ...CALLER_IDENTITY_ENV])] }
+  return { env: kept, envToDelete: removalKeys([...envToDelete, ...CALLER_IDENTITY_ENV]) }
 }
 
 /** A chat's seal with no caller, for a shared tool process that a non-chat spawn may start: it keeps
@@ -159,13 +196,16 @@ export function sealSharedToolProcessChild(
   envToDelete: readonly string[]
 ): { env: Record<string, string>; envToDelete: string[] } {
   const caseInsensitive = process.platform === 'win32'
-  const scratchKeys = new Set([NATIVE_CHAT_SCRATCH_DIR_ENV, LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV])
+  const scratchKeys = new Set(
+    removalKeys([NATIVE_CHAT_SCRATCH_DIR_ENV, LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV])
+  )
   const sealed: Record<string, string> = {
     ...Object.fromEntries(
       Object.entries(env).filter(
         ([key]) => !scratchKeys.has(caseInsensitive ? key.toUpperCase() : key)
       )
     ),
+    AGENT_LOFT_STRUCTURED_SESSION: '1',
     [ORCA_STRUCTURED_SESSION_ENV]: '1'
   }
   applyThisAppCli(sealed)
@@ -189,8 +229,8 @@ export function mergeSessionEnvironment(
   }
   const caseInsensitive = platform === 'win32'
   const normalize = (key: string): string => (caseInsensitive ? key.toUpperCase() : key)
-  const shadowed = new Set(Object.keys(agentEnv).map(normalize))
-  const blocked = new Set(inheritedEnvToDelete.map(normalize))
+  const shadowed = new Set(removalKeys(Object.keys(agentEnv).map(normalize)))
+  const blocked = new Set(removalKeys(inheritedEnvToDelete.map(normalize)))
   const filtered: Record<string, string> = {}
   const deletedKeys = new Set<string>(inheritedEnvToDelete)
   for (const [key, value] of Object.entries(sessionEnv)) {

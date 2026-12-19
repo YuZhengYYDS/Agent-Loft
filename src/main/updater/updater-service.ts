@@ -38,7 +38,7 @@ class AgentLoftUpdater extends UpdaterSetup {
       (BUNDLE_ID as string) !== 'com.yuzheng.agentloft.studio' ||
       app.getPath('userData') !== join(app.getPath('appData'), 'Agent Loft') ||
       getMainE2EConfig().userDataDir ||
-      process.env.ORCA_E2E_HEADLESS === '1'
+      (process.env.AGENT_LOFT_E2E_HEADLESS ?? process.env.ORCA_E2E_HEADLESS) === '1'
     ) {
       return
     }

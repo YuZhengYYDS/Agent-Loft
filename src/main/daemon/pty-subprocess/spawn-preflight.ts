@@ -21,7 +21,8 @@ import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-exe
 export const PTY_SPAWN_HEALTH_TIMEOUT_MS = 4_000
 
 function daemonEnvironmentDiagSuffix(): string {
-  const orca = process.env.ORCA_APP_VERSION?.trim() || '0.0.0-dev'
+  const orca =
+    (process.env.AGENT_LOFT_APP_VERSION ?? process.env.ORCA_APP_VERSION)?.trim() || '0.0.0-dev'
   const systemVersion =
     (process as NodeJS.Process & { getSystemVersion?: () => string }).getSystemVersion?.() ||
     release()
@@ -49,7 +50,7 @@ function isExistingDirectory(path: string | undefined): path is string {
 }
 
 function repairDaemonCwd(): string | null {
-  const candidates = [process.env.ORCA_USER_DATA_PATH]
+  const candidates = [process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH]
   try {
     candidates.push(resolveSafePtyDefaultCwd())
   } catch {
@@ -177,9 +178,8 @@ export async function runPtySpawnHealthProbe(
       'Terminal daemon asynchronous I/O is stalled; restart the terminal daemon.'
     )
   }
-  const cwd = isExistingDirectory(process.env.ORCA_USER_DATA_PATH)
-    ? process.env.ORCA_USER_DATA_PATH
-    : resolveSafePtyDefaultCwd()
+  const profile = process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH
+  const cwd = isExistingDirectory(profile) ? profile : resolveSafePtyDefaultCwd()
   const command =
     process.platform === 'win32'
       ? { file: getCmdExePath(), args: ['/d', '/c', 'exit', '0'] }

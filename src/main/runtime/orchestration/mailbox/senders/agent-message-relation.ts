@@ -171,7 +171,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
         ? [db.getDispatchContextById(id)]
         : db.getActiveDispatchMailboxOwners(
             party.terminalHandle ??
-              (party.orcaSessionId ? `orca_session_id:${party.orcaSessionId}` : '')
+              (party.orcaSessionId ? `agent_loft_session_id:${party.orcaSessionId}` : '')
           )
       const matches = candidates.filter((row): row is DispatchContextRow =>
         Boolean(

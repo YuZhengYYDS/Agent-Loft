@@ -31,8 +31,10 @@ export function openCodeStartupPromptEnv(
   return {
     env: {
       ...env,
+      AGENT_LOFT_OPENCODE_STARTUP_PROMPT_SHA256: digest,
       [OPENCODE_STARTUP_PROMPT_SHA256_ENV]: digest,
       [OPENCODE_STARTUP_PROMPT_BODY_ENV]: prompt,
+      AGENT_LOFT_OPENCODE_STARTUP_PROMPT_SHELL: shell,
       [OPENCODE_STARTUP_PROMPT_SHELL_ENV]: shell
     }
   }

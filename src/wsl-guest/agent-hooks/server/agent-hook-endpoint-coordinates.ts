@@ -55,7 +55,7 @@ export function buildRelayHookPtyEnv(coordinates: {
     ORCA_AGENT_HOOK_TRANSPORT: ORCA_HOOK_RAW_JSON_TRANSPORT
   }
   if (coordinates.endpointFileWritten) {
-    env.ORCA_AGENT_HOOK_ENDPOINT = coordinates.endpointFilePath
+    env.AGENT_LOFT_AGENT_HOOK_ENDPOINT = env.ORCA_AGENT_HOOK_ENDPOINT = coordinates.endpointFilePath
   }
   return env
 }

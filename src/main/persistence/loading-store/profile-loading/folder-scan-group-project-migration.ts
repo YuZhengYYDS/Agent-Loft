@@ -57,7 +57,7 @@ export type FolderScanGroupUpgradeResult = {
 
 /**
  * Returns true if the folder-scan group has user-authored setup/archive hooks
- * in persisted hookSettings or has trusted orca.yaml hooks recorded on this host.
+ * in persisted hookSettings or has trusted agent-loft.yaml hooks recorded on this host.
  */
 export function folderScanGroupHasCustomHooks(
   group: ProjectGroup,

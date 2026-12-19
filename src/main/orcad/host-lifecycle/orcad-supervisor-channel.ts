@@ -93,10 +93,12 @@ export function takeOrcadSupervisorChannel(host: SupervisedProcess = process): {
   armed: () => Promise<void>
 } {
   owned =
-    host.env[ORCA_SERVE_SUPERVISOR_IPC_ENV] === ORCAD_SUPERVISOR_IPC_VERSION &&
-    typeof host.send === 'function'
-  const txn = host.env[ORCA_SERVE_CANDIDATE_TXN_ENV]
+    (host.env.AGENT_LOFT_SERVE_SUPERVISOR_IPC ?? host.env[ORCA_SERVE_SUPERVISOR_IPC_ENV]) ===
+      ORCAD_SUPERVISOR_IPC_VERSION && typeof host.send === 'function'
+  const txn = host.env.AGENT_LOFT_SERVE_CANDIDATE_TXN ?? host.env[ORCA_SERVE_CANDIDATE_TXN_ENV]
+  delete host.env.AGENT_LOFT_SERVE_SUPERVISOR_IPC
   delete host.env[ORCA_SERVE_SUPERVISOR_IPC_ENV]
+  delete host.env.AGENT_LOFT_SERVE_CANDIDATE_TXN
   delete host.env[ORCA_SERVE_CANDIDATE_TXN_ENV]
   candidate = owned && txn ? new OrcadCandidateCommit(txn, host) : null
   return { owned, armed: () => candidate?.armed() ?? Promise.resolve() }

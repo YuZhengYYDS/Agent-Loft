@@ -37,7 +37,9 @@ export const HERMES_EVENTS = [
 export const HERMES_SESSION_ENV_NAMES: readonly string[] = [
   ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
   'ORCA_CLI_COMMAND',
-  NATIVE_CHAT_SCRATCH_DIR_ENV
+  'AGENT_LOFT_CLI_COMMAND',
+  NATIVE_CHAT_SCRATCH_DIR_ENV,
+  'AGENT_LOFT_CHAT_SCRATCH_DIR'
 ]
 
 /** Where, under the profile's home, Orca writes each chat's tool environment, named

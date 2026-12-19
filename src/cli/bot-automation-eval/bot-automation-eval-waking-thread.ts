@@ -7,7 +7,7 @@ import WORLD from './bot-automation-eval-slack-world.json'
 import type { StandInIo } from '../bot-orchestration-eval/bot-orchestration-eval-orca'
 
 const USE_REPLY =
-  'That\'s the thread that woke you: answer there with `orca bot reply --text "..."` (your final message is posted there too).'
+  'That\'s the thread that woke you: answer there with `agent-loft bot reply --text "..."` (your final message is posted there too).'
 
 /** A stage call: a file's upload slot, which the CLI sends its bytes to (data: here, as Slack's URL
  *  takes them there). */

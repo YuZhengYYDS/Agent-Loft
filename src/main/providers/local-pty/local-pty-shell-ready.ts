@@ -76,6 +76,7 @@ export function getShellLaunchConfig(
       env: {
         ...inheritedZdotdirEnv(resolveInheritedZdotdir(process.env)),
         ZDOTDIR: `${getShellReadyWrapperRoot()}/zsh`,
+        AGENT_LOFT_SHELL_FEATURES: encodeShellStartupFeatures(wrapperFeatures),
         [SHELL_STARTUP_FEATURE_ENV]: encodeShellStartupFeatures(wrapperFeatures),
         ...(startupCommand !== undefined
           ? { [POSIX_SHELL_STARTUP_COMMAND_ENV]: startupCommand }
@@ -97,6 +98,7 @@ export function getShellLaunchConfig(
     return {
       args,
       env: {
+        AGENT_LOFT_SHELL_FEATURES: encodeShellStartupFeatures(wrapperFeatures),
         [SHELL_STARTUP_FEATURE_ENV]: encodeShellStartupFeatures(wrapperFeatures),
         ...(startupCommand !== undefined
           ? { [POSIX_SHELL_STARTUP_COMMAND_ENV]: startupCommand }

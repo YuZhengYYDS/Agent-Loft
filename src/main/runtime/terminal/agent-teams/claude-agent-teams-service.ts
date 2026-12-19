@@ -54,20 +54,21 @@ export class ClaudeAgentTeamsService {
       TMUX_PANE: leaderPane,
       TERM: 'screen-256color',
       COLORTERM: args.baseEnv.COLORTERM || 'truecolor',
+      AGENT_LOFT_AGENT_TEAMS_TEAM_ID: teamId,
       ORCA_AGENT_TEAMS_TEAM_ID: teamId,
       ORCA_AGENT_TEAMS_TOKEN: token,
+      AGENT_LOFT_AGENT_TEAMS_LEADER_PANE: leaderPane,
       ORCA_AGENT_TEAMS_LEADER_PANE: leaderPane,
+      AGENT_LOFT_AGENT_TEAMS_SHIM_DIR: args.shimDir,
       ORCA_AGENT_TEAMS_SHIM_DIR: args.shimDir
     }
     if (args.shimBin) {
-      env.ORCA_AGENT_TEAMS_SHIM_BIN = args.shimBin
+      env.AGENT_LOFT_AGENT_TEAMS_SHIM_BIN = env.ORCA_AGENT_TEAMS_SHIM_BIN = args.shimBin
     }
-    if (args.baseEnv.ORCA_PAIRING_CODE) {
-      env.ORCA_PAIRING_CODE = args.baseEnv.ORCA_PAIRING_CODE
-    }
-    if (args.baseEnv.ORCA_ENVIRONMENT) {
-      env.ORCA_ENVIRONMENT = args.baseEnv.ORCA_ENVIRONMENT
-    }
+    const pairing = args.baseEnv.AGENT_LOFT_PAIRING_CODE ?? args.baseEnv.ORCA_PAIRING_CODE
+    if (pairing !== undefined) env.ORCA_PAIRING_CODE = pairing
+    const selector = args.baseEnv.AGENT_LOFT_ENVIRONMENT ?? args.baseEnv.ORCA_ENVIRONMENT
+    if (selector !== undefined) env.AGENT_LOFT_ENVIRONMENT = env.ORCA_ENVIRONMENT = selector
     Object.assign(env, teammateMcpRelayEnv(args.baseEnv))
 
     const leader: TeamPane = { fakePaneId: leaderPane, handle: args.leaderHandle, index: 0 }
@@ -93,8 +94,13 @@ export class ClaudeAgentTeamsService {
   /** A lead's spawn gave its terminal the host's MCP servers after its team was made (a plain
    *  `claude --teammate-mode auto`): its teammates get the relay env they need from it too. */
   shareLeadMcpRelayEnv(leadEnv: Readonly<Record<string, string | undefined>>): void {
-    const team = this.teams.get(leadEnv.ORCA_AGENT_TEAMS_TEAM_ID ?? '')
-    if (team && team.token === leadEnv.ORCA_AGENT_TEAMS_TOKEN) {
+    const team = this.teams.get(
+      leadEnv.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? leadEnv.ORCA_AGENT_TEAMS_TEAM_ID ?? ''
+    )
+    if (
+      team &&
+      team.token === (leadEnv.AGENT_LOFT_AGENT_TEAMS_TOKEN ?? leadEnv.ORCA_AGENT_TEAMS_TOKEN)
+    ) {
       Object.assign(team.baseEnv, teammateMcpRelayEnv(leadEnv))
     }
   }

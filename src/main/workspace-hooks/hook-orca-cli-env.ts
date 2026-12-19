@@ -1,3 +1,4 @@
+import { removalKeys } from '../../shared/loft-env'
 import {
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   ORCA_SCRUB_SAFE_PANE_ENV
@@ -9,7 +10,7 @@ import { getManagedWslCliDir, getWslCliCommandName } from '../cli/wsl/wsl-manage
 import { WSL_MANAGED_CLI_PATH_RESTORE } from '../wsl/execution/wsl-managed-cli-path-restore'
 
 // A hook isn't a pane: an Orca started from an Orca terminal must not lend that pane's identity.
-const INHERITED_PANE_IDENTITY_KEYS = [
+const INHERITED_PANE_IDENTITY_KEYS = removalKeys([
   'ORCA_TERMINAL_HANDLE',
   'ORCA_PANE_KEY',
   ORCA_SCRUB_SAFE_PANE_ENV,
@@ -18,7 +19,7 @@ const INHERITED_PANE_IDENTITY_KEYS = [
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   'ORCA_WORKSPACE_ID',
   'ORCA_WORKTREE_ID'
-] as const
+])
 
 /** Give an in-process hook this app's `orca` CLI, as terminals get it. */
 export function applyHostHookOrcaCliEnv(env: Record<string, string | undefined>): void {
@@ -33,7 +34,7 @@ export function applyHostHookOrcaCliEnv(env: Record<string, string | undefined>)
   const childEnv = Object.fromEntries(
     Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined)
   )
-  childEnv.ORCA_USER_DATA_PATH = userDataPath
+  childEnv.AGENT_LOFT_USER_DATA_PATH = childEnv.ORCA_USER_DATA_PATH = userDataPath
   prependOrcaCliDirToChildPath(childEnv, {
     isPackaged: app.isPackaged(),
     userDataPath,
@@ -69,8 +70,11 @@ export function wslHookOrcaCliEnv(): { env: Record<string, string>; scriptPrefix
   return {
     env: {
       ...blankedIdentity,
+      AGENT_LOFT_WSL_CLI_DIR: toLinuxPath(managedCliDir),
       ORCA_WSL_CLI_DIR: toLinuxPath(managedCliDir),
+      AGENT_LOFT_CLI_COMMAND: getWslCliCommandName(app.isPackaged()),
       ORCA_CLI_COMMAND: getWslCliCommandName(app.isPackaged()),
+      AGENT_LOFT_USER_DATA_PATH: toLinuxPath(userDataPath),
       ORCA_USER_DATA_PATH: toLinuxPath(userDataPath)
     },
     scriptPrefix: `${WSL_MANAGED_CLI_PATH_RESTORE}\n`

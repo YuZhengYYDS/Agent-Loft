@@ -1,3 +1,4 @@
+import { manifestFiles, preferredName } from '../../../shared/project-file-paths'
 import {
   isSameGitRepository,
   type PluginMarketplaceEntry
@@ -22,9 +23,15 @@ export async function fillMonorepoReleaseImages(
   entry: PluginMarketplaceEntry,
   catalogUrl: string,
   readBlob: CatalogBlobReader,
-  memo?: CatalogBufferMemo,
+  state: {
+    memo: CatalogBufferMemo
+    listed: ReadonlyMap<string, unknown>
+    failed: ReadonlySet<string>
+  },
   remainingBudget?: number
 ): Promise<{ entry: PluginMarketplaceEntry; readBlob: CatalogBlobReader }> {
+  const { memo } = state
+  const listed = (path: string) => !!state.listed.get(path) || state.failed.has(path)
   const [newest, ...older] = entry.releases ?? []
   const prefix = entry.source.path
   if (
@@ -36,9 +43,19 @@ export async function fillMonorepoReleaseImages(
   ) {
     return { entry, readBlob }
   }
-  const manifestBytes = await readBlob(`${prefix}/orca-plugin.json`, MANIFEST_MAX_BYTES).catch(
-    () => null
-  )
+  // A listed but oversized or unreadable manifest still takes precedence.
+  const [primary, legacy] = manifestFiles.map((name) => `${prefix}/${name}`)
+  const manifestBytes = await readBlob(primary, MANIFEST_MAX_BYTES)
+    .then(async (bytes) => {
+      if (bytes || listed(primary)) {
+        // A zero-byte limit asks the catalog for metadata without loading the old manifest.
+        await readBlob(legacy, 0)
+        preferredName(prefix, manifestFiles, true, listed(legacy))
+        return bytes
+      }
+      return readBlob(legacy, MANIFEST_MAX_BYTES)
+    })
+    .catch(() => null)
   const manifest = manifestBytes ? parseManifest(manifestBytes, memo?.manifests) : null
   const read = new Map<string, Buffer>()
   const images = await catalogImagesFromManifest({

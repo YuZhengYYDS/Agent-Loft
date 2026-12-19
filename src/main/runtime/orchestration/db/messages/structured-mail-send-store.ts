@@ -1,3 +1,4 @@
+import { MAILBOX_BINDINGS_SQL } from '../orca-session-address-sql'
 import type { OrchestrationDb } from '../orchestration-db'
 import { stampQuestionTakes, type MailTaker } from './mail-taker'
 import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
@@ -33,7 +34,8 @@ export function getStructuredMailSends(
 ): StructuredMailSendRow[] {
   return this.db
     .prepare(
-      `SELECT ${SEND_COLUMNS} FROM structured_mail_sends WHERE mailbox_handle = ? ORDER BY minted_at_ms`
+      `SELECT ${SEND_COLUMNS} FROM structured_mail_sends
+       WHERE mailbox_handle IN ${MAILBOX_BINDINGS_SQL} ORDER BY minted_at_ms`
     )
     .all(mailboxHandle)
     .flatMap((row) => readStructuredMailSendRow(row) ?? [])
@@ -46,9 +48,11 @@ export function getStructuredMailSend(
 ): StructuredMailSendRow | undefined {
   const row = this.db
     .prepare(
-      `SELECT ${SEND_COLUMNS} FROM structured_mail_sends WHERE mailbox_handle = ? AND message_id = ?`
+      `SELECT ${SEND_COLUMNS} FROM structured_mail_sends
+       WHERE mailbox_handle IN ${MAILBOX_BINDINGS_SQL} AND message_id = ?
+       ORDER BY mailbox_handle = ? DESC LIMIT 1`
     )
-    .get(mailboxHandle, messageId)
+    .get(mailboxHandle, messageId, mailboxHandle)
   return row && readStructuredMailSendRow(row)
 }
 
@@ -77,7 +81,10 @@ export function getStructuredMailSendsForMessages(
 export function hasStructuredMailSend(this: OrchestrationDb, mailboxHandle: string): boolean {
   return (
     this.db
-      .prepare('SELECT 1 AS held FROM structured_mail_sends WHERE mailbox_handle = ? LIMIT 1')
+      .prepare(
+        `SELECT 1 AS held FROM structured_mail_sends
+         WHERE mailbox_handle IN ${MAILBOX_BINDINGS_SQL} LIMIT 1`
+      )
       .get(mailboxHandle) !== undefined
   )
 }
@@ -125,6 +132,22 @@ export function reserveStructuredMailSend(
   stampDelivered = true
 ): boolean {
   return runLifecycleWriteTransaction(this.db, 'reserve_structured_mail_send', () => {
+    // Under the write lock, retry only a single unambiguous reservation. Older builds
+    // could leave both spellings occupied. Let each original attempt settle independently.
+    const held = this.db
+      .prepare(
+        `SELECT mailbox_handle, operation_id FROM structured_mail_sends
+         WHERE mailbox_handle IN ${MAILBOX_BINDINGS_SQL} AND message_id = ?`
+      )
+      .all(row.mailbox_handle, row.message_id)
+    const original = held[0]?.mailbox_handle
+    if (
+      replacing === undefined
+        ? held.length > 0
+        : held.length !== 1 || held[0]?.operation_id !== replacing || typeof original !== 'string'
+    ) {
+      return false
+    }
     const reserved =
       replacing === undefined
         ? this.db
@@ -151,7 +174,7 @@ export function reserveStructuredMailSend(
               row.session_id,
               row.operation_id,
               row.minted_at_ms,
-              row.mailbox_handle,
+              original,
               row.message_id,
               replacing
             ).changes === 1
@@ -196,28 +219,30 @@ export function moveStructuredMailSends(
   }
   const marks = moving.map(() => '?').join(',')
   const ids = moving.map((row) => row.message_id)
-  const from = moving.map((row) => row.operation_id)
+  const pairs = moving.map(() => '(?, ?)').join(',')
+  const bindings = moving.flatMap((row) => [row.message_id, row.operation_id])
   this.db
     .prepare(
       `UPDATE structured_mail_sends SET operation_id = ?
-        WHERE mailbox_handle = ? AND session_id = ? AND message_id IN (${marks})
-          AND operation_id IN (${marks})`
+        WHERE mailbox_handle IN ${MAILBOX_BINDINGS_SQL} AND session_id = ?
+          AND (message_id, operation_id) IN (VALUES ${pairs})`
     )
-    .run(operationId, first.mailbox_handle, first.session_id, ...ids, ...from)
+    .run(operationId, first.mailbox_handle, first.session_id, ...bindings)
   this.db
     .prepare(
       `UPDATE messages SET whole_offer_operation_id = ?
-        WHERE id IN (${marks}) AND whole_offer_operation_id IN (${marks})`
+        WHERE (id, whole_offer_operation_id) IN (VALUES ${pairs})`
     )
-    .run(operationId, ...ids, ...from)
+    .run(operationId, ...bindings)
   // Point reads are cheaper for tiny cards. Batch larger cards under their shared mailbox.
   if (moving.length > 4 && moving.every((row) => row.mailbox_handle === first.mailbox_handle)) {
     const moved = this.db
       .prepare(
         `SELECT ${SEND_COLUMNS} FROM structured_mail_sends
-          WHERE mailbox_handle = ? AND operation_id = ? AND message_id IN (${marks})`
+          WHERE mailbox_handle IN ${MAILBOX_BINDINGS_SQL} AND session_id = ?
+            AND operation_id = ? AND message_id IN (${marks})`
       )
-      .all(first.mailbox_handle, operationId, ...ids)
+      .all(first.mailbox_handle, first.session_id, operationId, ...ids)
     const movedIds = new Set(moved.map((row) => readStructuredMailSendRow(row)?.message_id))
     return rows.map((row) =>
       row.operation_id !== operationId && movedIds.has(row.message_id)
@@ -234,13 +259,17 @@ export function moveStructuredMailSends(
 }
 
 function deleteCurrentAttempt(db: OrchestrationDb, row: StructuredMailSendRow): boolean {
+  const current = getStructuredMailSend.call(db, row.mailbox_handle, row.message_id)
+  if (!current || current.session_id !== row.session_id || current.operation_id !== row.operation_id) {
+    return false
+  }
   const deleted =
     db.db
       .prepare(
         `DELETE FROM structured_mail_sends
           WHERE mailbox_handle = ? AND message_id = ? AND operation_id = ?`
       )
-      .run(row.mailbox_handle, row.message_id, row.operation_id).changes === 1
+      .run(current.mailbox_handle, row.message_id, row.operation_id).changes === 1
   if (deleted) {
     noteQuestionEdge({ kind: 'mail', ids: [row.message_id] })
   }
@@ -257,7 +286,7 @@ export function releaseStructuredMailSend(
 ): boolean {
   return runLifecycleWriteTransaction(this.db, 'release_structured_mail_send', () => {
     const released = deleteCurrentAttempt(this, row)
-    if (released) {
+    if (released && !getStructuredMailSend.call(this, row.mailbox_handle, row.message_id)) {
       this.markAsUndelivered([row.message_id])
     }
     if (released && !keepWholeOffer) {
@@ -292,7 +321,7 @@ export function retireStructuredMailSend(
       this.db
         .prepare(
           `UPDATE messages SET delivered_at = COALESCE(delivered_at, datetime('now'))
-            WHERE id = ? AND to_handle = ?`
+            WHERE id = ? AND to_handle IN ${MAILBOX_BINDINGS_SQL}`
         )
         .run(row.message_id, row.mailbox_handle)
     }

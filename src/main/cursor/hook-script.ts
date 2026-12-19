@@ -117,7 +117,7 @@ export function getPosixManagedCommand(scriptPath: string, eventName: CursorEven
   const response = getCursorHookResponse(eventName)
   return wrapPosixHookCommand(
     scriptPath,
-    { [CURSOR_HOOK_RESPONSE_ENV]: response },
+    { AGENT_LOFT_CURSOR_HOOK_RESPONSE: response, [CURSOR_HOOK_RESPONSE_ENV]: response },
     { fallbackStdout: response }
   )
 }
@@ -131,7 +131,7 @@ export function getWindowsManagedCommand(scriptPath: string, eventName: CursorEv
   }
   const command = buildWindowsHookPowerShellCommand(
     scriptPath,
-    { [CURSOR_HOOK_RESPONSE_ENV]: response },
+    { AGENT_LOFT_CURSOR_HOOK_RESPONSE: response, [CURSOR_HOOK_RESPONSE_ENV]: response },
     { fallbackStdout: response }
   )
   // PowerShell 5.1 defaults to the ANSI code page when translating hook stdin.

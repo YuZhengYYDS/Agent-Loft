@@ -91,7 +91,10 @@ export function rawOrcaBridgeEntry(
     words = [entry.command, ...args]
     env = stringEntries(entry.env)
   }
-  if (env?.ORCA_USER_DATA_PATH === undefined && !hasOrcaBridgeWords(words)) {
+  if (
+    (env?.AGENT_LOFT_USER_DATA_PATH ?? env?.ORCA_USER_DATA_PATH) === undefined &&
+    !hasOrcaBridgeWords(words)
+  ) {
     return null
   }
   return {

@@ -33,7 +33,7 @@ function getYamlStateCopy(
       return {
         heading: t(
           'auto.components.settings.RepositoryHooksSection.623e0c9f31',
-          '`orca.yaml` could not be parsed'
+          '`agent-loft.yaml` could not be parsed'
         ),
         description: t(
           'auto.components.settings.RepositoryHooksSection.aba825233f',
@@ -44,7 +44,7 @@ function getYamlStateCopy(
       return {
         heading: t(
           'auto.components.settings.RepositoryHooksSection.623e0c9f31',
-          '`orca.yaml` could not be parsed'
+          '`agent-loft.yaml` could not be parsed'
         ),
         description: t(
           'auto.components.settings.RepositoryHooksSection.0cc712b823',
@@ -96,7 +96,7 @@ function ExampleTemplateCard({
       <p className="text-[10px] tracking-[0.18em] text-muted-foreground">
         {t('auto.components.settings.RepositoryHooksSection.175daba180', 'Example')}{' '}
         <code className="rounded bg-muted px-1 py-0.5">
-          {t('auto.components.settings.RepositoryHooksSection.39da2ae12f', 'orca.yaml')}
+          {t('auto.components.settings.RepositoryHooksSection.39da2ae12f', 'agent-loft.yaml')}
         </code>{' '}
         {t('auto.components.settings.RepositoryHooksSection.95a0411b3e', 'template')}
       </p>
@@ -154,11 +154,11 @@ function YamlScriptsDisclosure({
                     loaded
                       ? t(
                           'auto.components.settings.RepositoryHooksSection.yamlDetected',
-                          '<yaml>orca.yaml</yaml> detected'
+                          '<yaml>agent-loft.yaml</yaml> detected'
                         )
                       : t(
                           'auto.components.settings.RepositoryHooksSection.yamlNotDetected',
-                          'No <yaml>orca.yaml</yaml> detected'
+                          'No <yaml>agent-loft.yaml</yaml> detected'
                         )
                   }
                   components={YAML_CODE_COMPONENTS}

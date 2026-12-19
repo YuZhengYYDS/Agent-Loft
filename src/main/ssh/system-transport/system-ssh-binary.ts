@@ -38,8 +38,10 @@ function findSshOnPath(platform: NodeJS.Platform): string | null {
 }
 
 export function findSystemSsh(): string | null {
-  if (process.env.ORCA_SYSTEM_SSH_PATH) {
-    return process.env.ORCA_SYSTEM_SSH_PATH
+  const selectedOverride =
+    process.env.AGENT_LOFT_SYSTEM_SSH_PATH ?? process.env.ORCA_SYSTEM_SSH_PATH
+  if (selectedOverride) {
+    return selectedOverride
   }
   for (const candidate of systemSshPaths(process.platform)) {
     if (existsSync(candidate)) {

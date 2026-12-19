@@ -33,7 +33,10 @@ export function buildObservedSetupCommand(
         script,
         'utf16le'
       ).toString('base64')}`,
-      env: { [WINDOWS_SETUP_RUNNER_ENV]: resolution.runnerScriptPathForShell }
+      env: {
+        AGENT_LOFT_SETUP_RUNNER_PATH: resolution.runnerScriptPathForShell,
+        [WINDOWS_SETUP_RUNNER_ENV]: resolution.runnerScriptPathForShell
+      }
     }
   }
 

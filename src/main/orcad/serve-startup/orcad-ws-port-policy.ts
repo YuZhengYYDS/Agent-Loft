@@ -27,7 +27,7 @@ export function orcadWsPortOptions(
   if (port === undefined) {
     return {}
   }
-  if (!env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]) {
+  if (!(env.AGENT_LOFT_ORCAD_MANAGED_ACTIVATION_ROOT ?? env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV])) {
     return { wsPort: port, preferPinnedWsPort: true, requirePinnedWsPort: true }
   }
   // Clients follow a managed server's published port, but desktop pairings and tunnels are pinned to
@@ -45,7 +45,7 @@ export function clearDesktopRuntimeFallbackPort(
 ): void {
   const saved = readWsFallbackPort(userDataPath)
   if (
-    env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV] &&
+    (env.AGENT_LOFT_ORCAD_MANAGED_ACTIVATION_ROOT ?? env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]) &&
     saved !== undefined &&
     isDesktopRuntimePort(saved)
   ) {

@@ -83,3 +83,16 @@ describe('a kickoff whose agent ended before acknowledging it', () => {
     expect(kickoffNeedsRetry('session-1', { items: [], submissions: [restarted] })).toBe(true)
   })
 })
+
+it('retries a historical kickoff fingerprint but never a similar owner submission', () => {
+  const old = 'Orca: you were just created. Start your first-run setup.'
+  const retry = (text: string) => kickoffNeedsRetry('session-1', {
+    items: [],
+    submissions: [{
+      ...kickoff({ dispatchState: 'rejected', reason: null }),
+      payloadFingerprint: botKickoffFingerprint('session-1', text)
+    }]
+  })
+  expect(retry(old)).toBe(true)
+  expect(retry(old + ' My own writing.')).toBe(false)
+})

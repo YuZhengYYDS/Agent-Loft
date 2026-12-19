@@ -9,8 +9,18 @@ export function restoreOrStripOverlayEnv(
   },
   inheritedEnv: NodeJS.ProcessEnv = process.env
 ): void {
-  const sourceValue = baseEnv[keys.source] ?? inheritedEnv[keys.source]
-  const overlayValue = baseEnv[keys.overlay] ?? inheritedEnv[keys.overlay]
+  const sourceKey = keys.source.replace(/^ORCA_/, 'AGENT_LOFT_')
+  const overlayKey = keys.overlay.replace(/^ORCA_/, 'AGENT_LOFT_')
+  const sourceValue =
+    baseEnv[sourceKey] ??
+    baseEnv[keys.source] ??
+    inheritedEnv[sourceKey] ??
+    inheritedEnv[keys.source]
+  const overlayValue =
+    baseEnv[overlayKey] ??
+    baseEnv[keys.overlay] ??
+    inheritedEnv[overlayKey] ??
+    inheritedEnv[keys.overlay]
   // Source-only markers from older launches still identify an inherited overlay.
   const preservePrimary =
     keys.preserveExplicitPrimary &&
@@ -22,6 +32,8 @@ export function restoreOrStripOverlayEnv(
   } else if (overlayValue && baseEnv[keys.primary] === overlayValue) {
     delete baseEnv[keys.primary]
   }
+  delete baseEnv[overlayKey]
+  delete baseEnv[sourceKey]
   delete baseEnv[keys.overlay]
   delete baseEnv[keys.source]
 }

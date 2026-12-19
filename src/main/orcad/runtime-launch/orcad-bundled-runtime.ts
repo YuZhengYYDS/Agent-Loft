@@ -109,7 +109,11 @@ export function handoffToBundledOrcad(): boolean {
   const child = spawnProcess({
     program: runtime,
     args: [entry, ...process.argv.slice(2)],
-    env: { ...process.env, [ORCAD_BUNDLED_LAUNCHER_ENV]: '1' },
+    env: {
+      ...process.env,
+      AGENT_LOFT_BUNDLED_LAUNCHER_CHANNEL: '1',
+      [ORCAD_BUNDLED_LAUNCHER_ENV]: '1'
+    },
     // Detach so Windows child jobs cannot kill the runtime before launcher-disconnect cleanup.
     detached: true,
     stdio: ['inherit', 'inherit', 'inherit', 'ipc']

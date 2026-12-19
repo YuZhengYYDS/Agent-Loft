@@ -59,7 +59,12 @@ process.on('disconnect', () => {
   void runtime.shutdown()
 })
 
-if (process.platform === 'win32' && process.env[PLUGIN_WORKER_PARENT_WATCHDOG_ENV] === '1') {
+if (
+  process.platform === 'win32' &&
+  (process.env.AGENT_LOFT_PLUGIN_WORKER_PARENT_WATCHDOG ??
+    process.env[PLUGIN_WORKER_PARENT_WATCHDOG_ENV]) === '1'
+) {
+  delete process.env.AGENT_LOFT_PLUGIN_WORKER_PARENT_WATCHDOG
   delete process.env[PLUGIN_WORKER_PARENT_WATCHDOG_ENV]
   const watchdog = startWindowsPluginWorkerParentWatchdog(dieFatally)
   markParentWatchdogShutdown = watchdog.markShutdownStarted

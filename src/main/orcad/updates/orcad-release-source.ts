@@ -68,7 +68,9 @@ export function orcadLinuxServerAssetName(arch: LinuxServerArch): string {
 }
 
 function hasIsolatedProfile(): boolean {
-  return Boolean(process.env.ORCA_E2E_USER_DATA_DIR?.trim())
+  return Boolean(
+    (process.env.AGENT_LOFT_E2E_USER_DATA_DIR ?? process.env.ORCA_E2E_USER_DATA_DIR)?.trim()
+  )
 }
 
 function assertVerifiedReleaseUrl(url: URL, fixtureOrigin?: string): void {
@@ -90,7 +92,11 @@ export function resolveOrcadReleaseBaseUrl(override?: string): {
   fixtureOrigin?: string
 } {
   const trimmed = hasIsolatedProfile()
-    ? (override ?? process.env[ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV])?.trim()
+    ? (
+        override ??
+        process.env.AGENT_LOFT_TEST_ORCAD_UPDATE_RELEASE_BASE_URL ??
+        process.env[ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV]
+      )?.trim()
     : undefined
   if (trimmed) {
     const parsed = new URL(trimmed)

@@ -127,7 +127,10 @@ export function acquireOrcadInstanceLock(
     startedAtMs: readStartedAt(process.pid),
     ...readIncarnation(process.pid),
     identity,
-    version: (hooks.version ?? (() => process.env.ORCA_VERSION ?? 'unknown'))(),
+    version: (
+      hooks.version ??
+      (() => process.env.AGENT_LOFT_VERSION ?? process.env.ORCA_VERSION ?? 'unknown')
+    )(),
     acquiredAt: (hooks.now ?? (() => new Date()))().toISOString(),
     nonce: randomUUID(),
     role: hooks.role ?? 'orcad',

@@ -42,9 +42,17 @@ export const SCHEMA_VERSION = 1
 
 /** Expose the stock root so callers can distinguish an untouched default from a user-selected directory. */
 export function getDefaultWorkspaceDir(homeDir: string): string {
+  return workspaceRoot(homeDir, 'agent-loft')
+}
+
+export function legacyWorkspaceDir(homeDir: string): string {
+  return workspaceRoot(homeDir, 'orca')
+}
+
+function workspaceRoot(homeDir: string, folder: string): string {
   const separator = homeDir.includes('\\') ? '\\' : '/'
   const trimmedHomeDir = homeDir.replace(/[\\/]+$/, '')
-  return [trimmedHomeDir, 'orca', 'workspaces'].join(separator)
+  return [trimmedHomeDir, folder, 'workspaces'].join(separator)
 }
 
 export function getDefaultSettings(homedir: string): GlobalSettings {

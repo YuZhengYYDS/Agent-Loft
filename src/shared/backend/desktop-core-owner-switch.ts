@@ -8,7 +8,7 @@ export function readDesktopCoreOwner(
     : undefined,
   warn: (message: string) => void = (message) => console.warn(message)
 ): DesktopCoreOwner {
-  const raw = env?.[DESKTOP_CORE_OWNER_ENV]?.trim() ?? ''
+  const raw = (env?.AGENT_LOFT_DESKTOP_CORE_OWNER ?? env?.[DESKTOP_CORE_OWNER_ENV])?.trim() ?? ''
   if (raw === '' || raw === 'main') {
     return 'main'
   }

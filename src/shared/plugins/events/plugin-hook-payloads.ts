@@ -71,7 +71,7 @@ export const pluginHookEnvSchema = lazyZodSchema(() =>
         .string()
         .regex(/^[A-Za-z_][A-Za-z0-9_]*$/)
         .max(256)
-        .refine((key) => !key.toUpperCase().startsWith('ORCA_'), 'ORCA_* variables are reserved'),
+        .refine((key) => !/^(?:ORCA|AGENT_LOFT)_/i.test(key), 'ORCA_* variables are reserved'),
       z.string().max(32 * 1024)
     )
     .refine((env) => Object.keys(env).length <= 64, 'at most 64 variables')

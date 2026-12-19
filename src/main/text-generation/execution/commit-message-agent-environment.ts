@@ -40,9 +40,13 @@ function cloneProcessEnv(): Record<string, string> {
 // System-default routing strips only Orca-marked inherited CODEX_HOME overlays; preserve user overrides.
 function withoutOrcaCodexHomeOverride(base: Record<string, string>): Record<string, string> {
   const env = { ...base }
-  if (env.ORCA_CODEX_HOME && env.CODEX_HOME === env.ORCA_CODEX_HOME) {
+  if (
+    (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME) &&
+    env.CODEX_HOME === (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)
+  ) {
     delete env.CODEX_HOME
   }
+  delete env.AGENT_LOFT_CODEX_HOME
   delete env.ORCA_CODEX_HOME
   return env
 }

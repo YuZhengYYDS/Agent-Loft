@@ -19,7 +19,7 @@ export function applyRemoteViewerClipboardEnv(
   if (!options.viewerIsRemote) {
     return
   }
-  env[REMOTE_VIEWER_CLIPBOARD_ENV] = '1'
+  env.AGENT_LOFT_REMOTE_VIEWER_CLIPBOARD = env[REMOTE_VIEWER_CLIPBOARD_ENV] = '1'
   const inherited = options.inheritedEnv ?? process.env
   // Daemons merge their inherited environment after assembly; respect existing values there too.
   const isSet = (key: string): boolean => env[key] !== undefined || inherited[key] !== undefined

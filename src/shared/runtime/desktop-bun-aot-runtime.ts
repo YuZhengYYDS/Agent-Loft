@@ -30,7 +30,7 @@ export function getInstalledBunAotRuntimePath(): string | null {
 export function resolveDesktopBunAotRuntimePath(
   env: NodeJS.ProcessEnv = process.env
 ): string | null {
-  if (env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV] === '1') {
+  if ((env.AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME ?? env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV]) === '1') {
     return null
   }
   const installed = getInstalledBunAotRuntimePath()
@@ -40,7 +40,9 @@ export function resolveDesktopBunAotRuntimePath(
   if (hasAppEnvironment() && getAppEnvironment().isPackaged()) {
     return null
   }
-  const configured = env[ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV]?.trim()
+  const configured = (
+    env.AGENT_LOFT_DESKTOP_BUN_AOT_RUNTIME ?? env[ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV]
+  )?.trim()
   if (!configured || !isAbsolute(configured)) {
     return null
   }

@@ -151,8 +151,9 @@ function packageDigest(files) {
 }
 
 async function buildCurrentManifest() {
+  const aliases = new Set(Object.values(skillRenames).flat())
   const skillDirectories = (await readdir(SKILLS_ROOT, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !aliases.has(entry.name))
     .map((entry) => entry.name)
     .sort(compareCodeUnits)
   const skills = []

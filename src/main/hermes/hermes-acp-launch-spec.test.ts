@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { structuredAgentRuntimeMetadata } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 import { structuredAgentConfiguredArgs } from '../native-chat/agent-launch/structured-agent-configured-args'
 import { acpProcessEnvironment } from '../acp/launch/acp-launch-invocation'
+import { resolveProviderChildEnv } from '../provider-process/provider-process-launch'
 import { HERMES_LAUNCH_SPEC } from './hermes-acp-launch-spec'
 
 const unused = (): never => {
@@ -121,18 +122,21 @@ describe('Hermes chat account home', () => {
   })
 
   it('strips per-chat scratch variables from the spawned Hermes process environment', () => {
-    const processEnv = acpProcessEnvironment({
-      spec: HERMES_LAUNCH_SPEC,
-      env: {
-        HERMES_HOME: root,
-        ORCA_CHAT_SCRATCH_DIR: '/orca-data/chat-scratch/abc',
-        ORCA_CHAT_VISUALS_DIR: '/orca-data/native-chat-visuals/abc'
-      },
-      envToDelete: []
+    const env = {
+      HERMES_HOME: root,
+      ORCA_CHAT_SCRATCH_DIR: 'a',
+      AGENT_LOFT_CHAT_SCRATCH_DIR: 'b',
+      ORCA_CHAT_VISUALS_DIR: 'old-a',
+      AGENT_LOFT_CHAT_VISUALS_DIR: 'old-b'
+    }
+    const launch = { spec: HERMES_LAUNCH_SPEC, env, envToDelete: [] }
+    const shared = acpProcessEnvironment(launch)
+    expect(shared.env).toEqual({ HERMES_HOME: root })
+    expect(resolveProviderChildEnv(shared, env)).toEqual({ HERMES_HOME: root })
+    const dedicated = acpProcessEnvironment({
+      ...launch,
+      spec: { ...launch.spec, sharedToolProcess: undefined }
     })
-    expect(processEnv.env.ORCA_CHAT_SCRATCH_DIR).toBeUndefined()
-    expect(processEnv.env.ORCA_CHAT_VISUALS_DIR).toBeUndefined()
-    expect(processEnv.envToDelete).toContain('ORCA_CHAT_SCRATCH_DIR')
-    expect(processEnv.envToDelete).toContain('ORCA_CHAT_VISUALS_DIR')
+    expect(resolveProviderChildEnv(dedicated, {})).toEqual(env)
   })
 })

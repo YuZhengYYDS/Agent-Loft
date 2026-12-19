@@ -196,7 +196,7 @@ async function readMarketplaceAtCommit(
     index,
     readBlob,
     (entry, read, remainingBudget) =>
-      fillMonorepoReleaseImages(entry, catalogUrl, read, memo, remainingBudget),
+      fillMonorepoReleaseImages(entry, catalogUrl, read, loaded, remainingBudget),
     memo
   )
 }
@@ -237,7 +237,7 @@ async function extractBatchedMarketplaceImages(
       index,
       readBlob,
       (entry, read, remainingBudget) =>
-        fillMonorepoReleaseImages(entry, catalogUrl, read, state.memo, remainingBudget),
+        fillMonorepoReleaseImages(entry, catalogUrl, read, state, remainingBudget),
       state.memo,
       state.blobFetcher !== undefined
     )

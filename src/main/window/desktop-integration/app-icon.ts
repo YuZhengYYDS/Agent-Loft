@@ -129,7 +129,9 @@ function runMacCustomIconCommand(
     options: {
       env: {
         ...process.env,
+        AGENT_LOFT_APP_BUNDLE_PATH: appBundlePath,
         ORCA_APP_BUNDLE_PATH: appBundlePath,
+        AGENT_LOFT_APP_ICON_PATH: iconPath,
         ORCA_APP_ICON_PATH: iconPath
       }
     },
@@ -258,6 +260,7 @@ function clearMacCustomIconMetadata(execFile: ExecFile, appBundlePath: string): 
       options: {
         env: {
           ...process.env,
+          AGENT_LOFT_APP_BUNDLE_PATH: appBundlePath,
           ORCA_APP_BUNDLE_PATH: appBundlePath
         }
       },

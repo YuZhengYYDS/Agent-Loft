@@ -158,7 +158,10 @@ export const WSL_MOVE_ORCHESTRATOR_AUTO_ENV = 'ORCA_WSL_MOVE_AUTO'
 
 /** Whether the orchestrator may start a move on its own now (Stage 2 also needs its rollout). */
 export function wslMoveAutoStartsEnabled(settings: WslHostsSetting | null | undefined): boolean {
-  return process.env[WSL_MOVE_ORCHESTRATOR_AUTO_ENV] !== '0' && wslHostsOptedIn(settings)
+  return (
+    (process.env.AGENT_LOFT_WSL_MOVE_AUTO ?? process.env[WSL_MOVE_ORCHESTRATOR_AUTO_ENV]) !== '0' &&
+    wslHostsOptedIn(settings)
+  )
 }
 
 /** The internal gate itself, less a remote policy block: adding hosts and starting moves need it. */

@@ -14,7 +14,9 @@ import {
 export function resolveDesktopScriptProviderPath(
   platform = desktopScriptPlatform()
 ): string | null {
-  const override = process.env[DESKTOP_SCRIPT_PROVIDER_PATH_ENV]
+  const override =
+    process.env.AGENT_LOFT_COMPUTER_DESKTOP_SCRIPT_PROVIDER_PATH ??
+    process.env[DESKTOP_SCRIPT_PROVIDER_PATH_ENV]
   if (override && existsSync(override)) {
     return override
   }

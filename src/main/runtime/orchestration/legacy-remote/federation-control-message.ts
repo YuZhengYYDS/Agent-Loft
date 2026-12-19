@@ -1,5 +1,5 @@
 import { MESSAGE_TYPES, type MessagePriority, type MessageType } from '../db/orchestration-records'
-import { BOT_ITEM_MAIL_SENDER } from '../../../../shared/bots/bot-item-mail-sender'
+import { isBotItemMailSender } from '../../../../shared/bots/bot-item-mail-sender'
 import {
   BOT_SIDE_CHAT_NOTICE_SENDER,
   callerMailProvenance
@@ -74,7 +74,7 @@ export function importFederatedControlMessage(
   const parsed = parseFederatedControlMessage(params.payload)
   // An older home may have queued the reserved sender; refusing it here would stall the relay behind it.
   const message =
-    parsed.from === BOT_ITEM_MAIL_SENDER || parsed.from === BOT_SIDE_CHAT_NOTICE_SENDER
+    isBotItemMailSender(parsed.from) || parsed.from === BOT_SIDE_CHAT_NOTICE_SENDER
       ? { ...parsed, from: 'unknown' }
       : parsed
   const recipient = `dispatch:${params.dispatchId}`

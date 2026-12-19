@@ -5,6 +5,7 @@ import type {
   StructuredAgentResolutionOperation
 } from '../../native-chat/agent-launch/structured-agent-command-resolution'
 import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import { removalKeys } from '../../../shared/loft-env'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { StructuredAgentLaunchBasis } from '../../runtime/agent-session/launch/structured-agent-launch-composition'
 import { withoutCallerIdentity } from '../../runtime/agent-session/environment/structured-session-child-env'
@@ -105,16 +106,12 @@ export function acpProcessEnvironment(launch: {
   const stripped = withoutCallerIdentity(launch.env, launch.envToDelete)
   // A shared tool process serves multiple chats, so per-chat scratch dirs travel per session, never in process env.
   const caseInsensitive = process.platform === 'win32'
-  const scratchKeys = new Set([NATIVE_CHAT_SCRATCH_DIR_ENV, LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV])
+  const scratchKeys = new Set(
+    removalKeys([NATIVE_CHAT_SCRATCH_DIR_ENV, LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV])
+  )
   const isScratchKey = (key: string) => scratchKeys.has(caseInsensitive ? key.toUpperCase() : key)
   return {
     env: Object.fromEntries(Object.entries(stripped.env).filter(([key]) => !isScratchKey(key))),
-    envToDelete: [
-      ...new Set([
-        ...stripped.envToDelete,
-        NATIVE_CHAT_SCRATCH_DIR_ENV,
-        LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
-      ])
-    ]
+    envToDelete: [...new Set([...stripped.envToDelete, ...scratchKeys])]
   }
 }

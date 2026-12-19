@@ -31,7 +31,7 @@ export async function resolveOrchestrationTerminalHandle(
   if (explicit) {
     return explicit
   }
-  const envHandle = process.env.ORCA_TERMINAL_HANDLE
+  const envHandle = process.env.AGENT_LOFT_TERMINAL_HANDLE ?? process.env.ORCA_TERMINAL_HANDLE
   if (envHandle && envHandle.length > 0) {
     if (flagName === 'from' && options.validateEnvHandle) {
       // Shells can retain stale handles after remint; validate before embedding them in coordinator preambles.
@@ -221,11 +221,17 @@ export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'fro
     )
   }
   // Lifecycle sends can refuse before the structured guard; distinguish missing identity from stale handles.
-  if (hasStructuredSessionMarker() && !process.env.ORCA_TERMINAL_HANDLE) {
+  if (
+    hasStructuredSessionMarker() &&
+    !(process.env.AGENT_LOFT_TERMINAL_HANDLE ?? process.env.ORCA_TERMINAL_HANDLE)
+  ) {
     throw structuredSessionRefusal(flagName)
   }
   // Codex sets CODEX_THREAD_ID after the env filter that can drop Orca identity (#25775).
-  if (process.env.CODEX_THREAD_ID && !process.env.ORCA_TERMINAL_HANDLE) {
+  if (
+    process.env.CODEX_THREAD_ID &&
+    !(process.env.AGENT_LOFT_TERMINAL_HANDLE ?? process.env.ORCA_TERMINAL_HANDLE)
+  ) {
     throw new RuntimeClientError(
       'no_active_sender_terminal',
       'Codex ran this orchestration command without ORCA_TERMINAL_HANDLE. If Codex was started in ' +

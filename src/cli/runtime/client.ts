@@ -69,8 +69,14 @@ export class RuntimeClient {
   constructor(
     userDataPath = getDefaultUserDataPath(),
     private readonly requestTimeoutMs = 60_000,
-    remotePairingCode = process.env.ORCA_PAIRING_CODE ?? process.env.ORCA_REMOTE_PAIRING ?? null,
-    environmentSelector = process.env.ORCA_ENVIRONMENT ?? null,
+    remotePairingCode = process.env.AGENT_LOFT_PAIRING_CODE ??
+      process.env.ORCA_PAIRING_CODE ??
+      process.env.AGENT_LOFT_REMOTE_PAIRING ??
+      process.env.ORCA_REMOTE_PAIRING ??
+      null,
+    environmentSelector = process.env.AGENT_LOFT_ENVIRONMENT ??
+      process.env.ORCA_ENVIRONMENT ??
+      null,
     private readonly cliExecutable = resolveOrchestrationCliExecutable(),
     originalArgs?: readonly string[]
   ) {

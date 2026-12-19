@@ -43,10 +43,14 @@ export async function prepareOpenCodePtyLaunch(options: {
 }): Promise<{ env: Record<string, string> | undefined; command: string | undefined }> {
   let command = options.command
   const env = options.env ? { ...options.env } : undefined
-  const requestedPrompt = env?.[OPENCODE_STARTUP_PROMPT_SHA256_ENV]
-  const body = env?.[OPENCODE_STARTUP_PROMPT_BODY_ENV]
-  const shell = env?.[OPENCODE_STARTUP_PROMPT_SHELL_ENV]
+  const requestedPrompt =
+    env?.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_SHA256 ?? env?.[OPENCODE_STARTUP_PROMPT_SHA256_ENV]
+  const body =
+    env?.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_BODY ?? env?.[OPENCODE_STARTUP_PROMPT_BODY_ENV]
+  const shell =
+    env?.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_SHELL ?? env?.[OPENCODE_STARTUP_PROMPT_SHELL_ENV]
   if (env) {
+    delete env.AGENT_LOFT_OPENCODE_PLUGIN_API
     delete env.ORCA_OPENCODE_PLUGIN_API
     for (const key of intentKeys) {
       delete env[key]
@@ -80,13 +84,14 @@ export async function prepareOpenCodePtyLaunch(options: {
   }
   const launchEnv: Record<string, string> = {
     ...env,
+    AGENT_LOFT_OPENCODE_PLUGIN_API: capabilities.pluginApi,
     ORCA_OPENCODE_PLUGIN_API: capabilities.pluginApi
   }
   options.envToDelete.splice(options.envToDelete.indexOf('ORCA_OPENCODE_PLUGIN_API'), 1)
   if (
     capabilities.promptMode === 'prefill' &&
     !options.wsl &&
-    launchEnv.ORCA_AGENT_LAUNCH_TOKEN &&
+    (launchEnv.AGENT_LOFT_AGENT_LAUNCH_TOKEN ?? launchEnv.ORCA_AGENT_LAUNCH_TOKEN) &&
     requestedPrompt &&
     body &&
     command &&
@@ -106,10 +111,16 @@ export async function prepareOpenCodePtyLaunch(options: {
     ) {
       const endpoint = agentHookServer.endpointFilePath
       if (endpoint) {
-        launchEnv[OPENCODE_STARTUP_PROMPT_SHA256_ENV] = requestedPrompt
+        launchEnv.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_SHA256 = launchEnv[
+          OPENCODE_STARTUP_PROMPT_SHA256_ENV
+        ] = requestedPrompt
+        delete launchEnv.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_BODY
         launchEnv[OPENCODE_STARTUP_PROMPT_BODY_ENV] = body
+        delete launchEnv.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_NONCE
         launchEnv[OPENCODE_STARTUP_PROMPT_NONCE_ENV] = randomUUID()
-        launchEnv[OPENCODE_STARTUP_PROMPT_ENDPOINT_ENV] = endpoint
+        launchEnv.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_ENDPOINT = launchEnv[
+          OPENCODE_STARTUP_PROMPT_ENDPOINT_ENV
+        ] = endpoint
         if (installOpenCodeStartupPromptForLaunch(launchEnv, false, probeEnv)) {
           for (const key of [
             'OPENCODE_CONFIG_DIR',
@@ -122,7 +133,9 @@ export async function prepareOpenCodePtyLaunch(options: {
             }
           }
         }
-        const nonce = launchEnv[OPENCODE_STARTUP_PROMPT_NONCE_ENV]
+        const nonce =
+          launchEnv.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_NONCE ??
+          launchEnv[OPENCODE_STARTUP_PROMPT_NONCE_ENV]
         if (nonce && reserveOpenCodeStartupPrompt(nonce, requestedPrompt)) {
           command = command.slice(0, parsed.spans[last - 1].start).trimEnd()
         } else {

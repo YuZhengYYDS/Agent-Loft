@@ -1,3 +1,4 @@
+import { singleCredentials } from '../../loft-env'
 /** DSH0.1.5-rc.1 and Claude2.1.310 (CLAUDE_CODE_SUBPROCESS_ENV_SCRUB) scrub KEY/TOKEN/SECRET/PASSWORD names, including pane identity. Use scrub-safe aliases without replacing canonical names. */
 
 /** Alias for `ORCA_PANE_KEY`. */
@@ -7,7 +8,11 @@ export const ORCA_SCRUB_SAFE_PANE_ENV = 'ORCA_AGENT_PANE' as const
 export function readCallerPaneKey(
   env: Readonly<Record<string, string | undefined>>
 ): string | undefined {
-  return env[ORCA_SCRUB_SAFE_PANE_ENV] || env.ORCA_PANE_KEY || undefined
+  return (
+    (env.AGENT_LOFT_AGENT_PANE ?? env[ORCA_SCRUB_SAFE_PANE_ENV]) ||
+    (env.AGENT_LOFT_PANE_KEY ?? env.ORCA_PANE_KEY) ||
+    undefined
+  )
 }
 
 /** Alias for `ORCA_AGENT_LAUNCH_TOKEN`. */
@@ -20,13 +25,20 @@ const ALIASES: readonly (readonly [source: string, alias: string])[] = [
 
 /** Drop aliases whose source is absent so inherited parent identity cannot claim this pane's hooks. */
 export function applyScrubSafeAgentEnvAliases(env: Record<string, string>): void {
+  singleCredentials(env)
+  // Never export a second copy of a launch token under the scrub-safe name.
+  delete env[ORCA_SCRUB_SAFE_LAUNCH_ENV]
   for (const [source, alias] of ALIASES) {
+    if (source === 'ORCA_AGENT_LAUNCH_TOKEN') continue
+    const primary = source.replace(/^ORCA_/, 'AGENT_LOFT_')
+    if (env[primary] !== undefined) env[source] = env[primary]
+    delete env.AGENT_LOFT_AGENT_PANE
     const value = env[source]
     if (value === undefined || value === '') {
       delete env[alias]
       continue
     }
-    env[alias] = value
+    env[alias] = env.AGENT_LOFT_AGENT_PANE = value
   }
 }
 

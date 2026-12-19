@@ -83,7 +83,10 @@ export function startOrcadEventLoopWatchdog(options: {
 }): OrcadEventLoopWatchdog | null {
   const env = options.env ?? process.env
   // Debugger pauses block the loop by design.
-  if (env[ORCAD_EVENT_LOOP_WATCHDOG_ENV] === '0' || inspector.url()) {
+  if (
+    (env.AGENT_LOFT_ORCAD_EVENT_LOOP_WATCHDOG ?? env[ORCAD_EVENT_LOOP_WATCHDOG_ENV]) === '0' ||
+    inspector.url()
+  ) {
     return null
   }
   const beat = new SharedArrayBuffer(4)

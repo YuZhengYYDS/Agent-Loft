@@ -82,7 +82,7 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['plugin', 'validate'],
     summary: 'Check a plugin folder, manifest or catalog the way Agent Loft will load it',
-    usage: 'orca plugin validate <dir|orca-plugin.json|orca-catalog.json> [--json]',
+    usage: 'orca plugin validate <dir|agent-loft-plugin.json|orca-catalog.json> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'path'],
     positionalArgs: ['path'],
     notes: [

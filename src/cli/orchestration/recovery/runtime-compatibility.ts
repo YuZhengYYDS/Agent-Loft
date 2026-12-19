@@ -4,25 +4,36 @@ import { RuntimeClientError } from '../../runtime/connection/types'
 // A packaged launcher and a shared tool process publish ORCA_CLI_COMMAND as their executable's path.
 function compatibilityCommand(
   raw: string | undefined
-): 'orca' | 'orca-ide' | 'orca-dev' | undefined {
+): 'agent-loft' | 'orca' | 'orca-ide' | 'orca-dev' | undefined {
   const name = basename((raw ?? '').trim().replaceAll('\\', '/'))
     .replace(/\.(exe|cmd)$/i, '')
     .toLowerCase()
-  return name === 'orca' || name === 'orca-ide' || name === 'orca-dev' ? name : undefined
+  return name === 'agent-loft' || name === 'orca' || name === 'orca-ide' || name === 'orca-dev'
+    ? name
+    : undefined
 }
 
-export function resolveCompatibilityCliCommand(): 'orca' | 'orca-ide' | 'orca-dev' {
+export function resolveCompatibilityCliCommand(): 'agent-loft' | 'orca' | 'orca-ide' | 'orca-dev' {
   return (
-    compatibilityCommand(process.env.ORCA_CLI_COMMAND) ??
-    (process.platform === 'linux' ? 'orca-ide' : 'orca')
+    compatibilityCommand(process.env.AGENT_LOFT_CLI_COMMAND ?? process.env.ORCA_CLI_COMMAND) ??
+    (process.platform === 'darwin'
+      ? 'agent-loft'
+      : process.platform === 'linux'
+        ? 'orca-ide'
+        : 'orca')
   )
 }
 
 export function resolvePackagedWindowsCompatibilityCommand(): 'orca' | 'orca-ide' | undefined {
-  if (process.env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER !== '1') {
+  if (
+    (process.env.AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER ??
+      process.env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER) !== '1'
+  ) {
     return undefined
   }
-  const command = compatibilityCommand(process.env.ORCA_CLI_COMMAND)
+  const command = compatibilityCommand(
+    process.env.AGENT_LOFT_CLI_COMMAND ?? process.env.ORCA_CLI_COMMAND
+  )
   if (command === 'orca' || command === 'orca-ide') {
     return command
   }
@@ -46,8 +57,11 @@ export async function flushOrchestrationStdout(): Promise<void> {
 
 export function isDevCliInvocation(): boolean {
   return (
-    process.env.ORCA_DEV_CLI_INVOCATION === '1' ||
-    (process.env.ORCA_USER_DATA_PATH?.includes('orca-dev') ?? false)
+    (process.env.AGENT_LOFT_DEV_CLI_INVOCATION ?? process.env.ORCA_DEV_CLI_INVOCATION) === '1' ||
+    ((process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH)?.includes(
+      'orca-dev'
+    ) ??
+      false)
   )
 }
 
@@ -61,7 +75,7 @@ export function resolveInvokedCliCommand(): string {
   if (process.platform !== 'linux') {
     return 'orca'
   }
-  const configured = process.env.ORCA_CLI_COMMAND?.trim()
+  const configured = (process.env.AGENT_LOFT_CLI_COMMAND ?? process.env.ORCA_CLI_COMMAND)?.trim()
   if (configured) {
     return basename(configured)
   }
@@ -71,23 +85,19 @@ export function resolveInvokedCliCommand(): string {
   return process.env.ELECTRON_RUN_AS_NODE === '1' ? 'orca-ide' : 'orca'
 }
 
-// Command lines only: leaves `name:orca`, paths, `orca://`, `orca-ide` and quoted `orca` names intact.
-const CLI_COMMAND_WORD = /(^|[\s`(])orca(?=\s|$)/gm
+// Command lines only: leaves `name:orca`, paths, `agent-loft://`, `orca-ide` and quoted `orca` names intact.
+const CLI_COMMAND_WORD = /(^|[\s`(])(?:orca|agent-loft)(?=\s|$)/gm
 // Recovery prose may embed arbitrary user selector values (e.g. `name:my orca project`); rewrite executable positions only.
-const NEXT_STEP_CLI_COMMAND_WORD = /(^|[`$']\s*|\b(?:Run|run)\s+)orca(?=\s|$)/gm
+const NEXT_STEP_CLI_COMMAND_WORD = /(^|[`$']\s*|\b(?:Run|run)\s+)(?:orca|agent-loft)(?=\s|$)/gm
 
 export function withInvokedCliCommand(text: string): string {
   const command = resolveInvokedCliCommand()
-  return command === 'orca'
-    ? text
-    : text.replace(CLI_COMMAND_WORD, (_match, prefix: string) => `${prefix}${command}`)
+  return text.replace(CLI_COMMAND_WORD, (_match, prefix: string) => `${prefix}${command}`)
 }
 
 export function withInvokedCliCommandInNextStep(text: string): string {
   const command = resolveInvokedCliCommand()
-  return command === 'orca'
-    ? text
-    : text.replace(NEXT_STEP_CLI_COMMAND_WORD, (_match, prefix: string) => `${prefix}${command}`)
+  return text.replace(NEXT_STEP_CLI_COMMAND_WORD, (_match, prefix: string) => `${prefix}${command}`)
 }
 
 export function withInvokedCliCommandInErrorData(data: unknown): unknown {

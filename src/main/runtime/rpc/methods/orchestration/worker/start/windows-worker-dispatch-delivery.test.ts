@@ -191,7 +191,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
         devMode: false,
         platform: 'win32'
       })
-    ).resolves.toBe(EXPECTED_POINTER)
+    ).resolves.toBe(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'agent-loft'))
 
     await expect(
       resolveWindowsWorkerStartupPrompt({

@@ -109,7 +109,7 @@ export function listCredentialLikeEnvNames(source: NodeJS.ProcessEnv): string[] 
     .sort((a, b) => a.localeCompare(b))
 }
 
-/** Parse an orca.yaml `passEnv` list. Returns null when the value is malformed. */
+/** Parse an agent-loft.yaml `passEnv` list. Returns null when the value is malformed. */
 export function parseRecipePassEnv(value: unknown): string[] | null {
   if (!Array.isArray(value)) {
     return null

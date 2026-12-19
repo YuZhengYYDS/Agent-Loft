@@ -10,6 +10,7 @@ import { lookAroundPrompt } from './bot-look-around-prompt'
 import {
   BOT_APPEND_FIRST_RUN_RULES,
   BOT_FIRST_RUN_RULES,
+  botRulesBlock,
   buildBotPreamble
 } from './bot-preamble'
 
@@ -91,4 +92,14 @@ describe('Agent Loft 25-agent bot prompts and runtime hints', () => {
       )
     ).toBeNull()
   })
+})
+
+it('emits the exact launcher and current CLI guide in built-in rules', () => {
+  const cli = process.platform === 'win32' ? 'agent-loft' : '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}"'
+  for (const agent of BOT_AGENTS) {
+    const rules = botRulesBlock(agent)
+    expect(rules).toContain(cli + ' skills get agent-loft-cli --reference bots')
+    expect(rules).not.toContain('ORCA_CLI_COMMAND')
+    expect(rules).not.toContain('AGENT_"${')
+  }
 })

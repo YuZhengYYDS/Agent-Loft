@@ -1,3 +1,5 @@
+import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
+import { MAILBOX_BINDINGS_SQL } from '../../db/orca-session-address-sql'
 import type { MessageRow } from '../../db/orchestration-records'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 
@@ -15,6 +17,7 @@ export function isFyi(message: CoalesceFields): boolean {
     message.priority === 'normal' &&
     !message.thread_id &&
     !message.reply_to &&
+    message.from_handle !== BOT_ITEM_MAIL_SENDER &&
     !message.from_handle.startsWith('orca:')
   )
 }
@@ -46,11 +49,11 @@ function scanUnread(
     .prepare(
       `SELECT MAX(sequence) AS through,
               MAX(NOT (type = 'status' AND priority = 'normal' AND thread_id IS NULL
-                AND reply_to IS NULL AND from_handle NOT LIKE 'orca:%')) AS action
+                AND reply_to IS NULL AND from_handle <> ? AND from_handle NOT LIKE 'orca:%')) AS action
          FROM messages
-        WHERE to_handle = ? AND read = 0 AND sequence > ? AND delivered_at IS NULL`
+        WHERE to_handle IN ${MAILBOX_BINDINGS_SQL} AND read = 0 AND sequence > ? AND delivered_at IS NULL`
     )
-    .get(mailboxHandle, after)
+    .get(BOT_ITEM_MAIL_SENDER, mailboxHandle, after)
   return {
     action: Number(row?.action ?? 0) === 1,
     through: Math.max(after, Number(row?.through ?? after))

@@ -35,7 +35,11 @@ export async function runMacosLoginSessionPtyProbe(
       program: MACOS_EXPECT_PATH,
       args: ['-c', EXPECT_LOGIN_PROBE_SCRIPT],
       cwd: accountHome,
-      env: { ...process.env, [LOGIN_PROBE_USERNAME_ENV]: username },
+      env: {
+        ...process.env,
+        AGENT_LOFT_LOGIN_PROBE_USERNAME: username,
+        [LOGIN_PROBE_USERNAME_ENV]: username
+      },
       killOnOutputLimit: true,
       maxOutputBytes,
       signal,

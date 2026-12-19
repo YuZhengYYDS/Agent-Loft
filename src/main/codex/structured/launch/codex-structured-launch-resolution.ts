@@ -206,7 +206,12 @@ export function codexStructuredLaunchPart(
     const tools = await deliverHostMcpServers(record.sessionId, 'Codex', offered, async () => [
       ...(await agentOwnMcpServerNames(
         'codex',
-        { ...environment, CODEX_HOME: codexHome, ORCA_CODEX_HOME: undefined },
+        {
+          ...environment,
+          CODEX_HOME: codexHome,
+          AGENT_LOFT_CODEX_HOME: undefined,
+          ORCA_CODEX_HOME: undefined
+        },
         launchDirectory
       )),
       ...codexArgsMcpServerNames(args)

@@ -130,8 +130,6 @@ export async function resolveWorkerWorktreeName(
   return { name: generated, nameWasGenerated: true }
 }
 
-const SESSION_ADDRESS = 'orca_session_id:'
-
 export async function createWorkerWorktree(args: {
   runtime: OrcaRuntimeService
   db: OrchestrationDb
@@ -226,8 +224,8 @@ export async function createWorkerWorktree(args: {
           noParent: requestedWorktree === 'new-top-level',
           callerTerminalHandle: params.from,
           // A chat caller has no terminal; its session places the create among bots.
-          ...(params.from.startsWith(SESSION_ADDRESS)
-            ? { callerAgentSessionId: params.from.slice(SESSION_ADDRESS.length) }
+          ...(/^(?:orca|agent_loft)_session_id:/.test(params.from)
+            ? { callerAgentSessionId: params.from.slice(params.from.indexOf(':') + 1) }
             : {}),
           orchestrationContext: args.orchestrationContext
         }

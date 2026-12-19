@@ -31,5 +31,5 @@ export function withCodexTerminalServerIsolationEnv(
   if (isCodexTerminalServerIsolationEnabled(settings)) {
     return env
   }
-  return { ...env, [CODEX_ISOLATE_ENV]: '0' }
+  return { ...env, AGENT_LOFT_CODEX_ISOLATE: '0', [CODEX_ISOLATE_ENV]: '0' }
 }

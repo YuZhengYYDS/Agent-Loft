@@ -38,6 +38,9 @@ const SECRET_KEYS = new Set([
   'attachmentId',
   'compatibilityEvidence',
   'orchestrationCompatibilityEvidence',
+  'AGENT_LOFT_AGENT_LAUNCH_TOKEN',
+  'AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_ATTACHMENT',
+  'AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION',
   'ORCA_AGENT_LAUNCH_TOKEN',
   ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV,
   ORCHESTRATION_COMPATIBILITY_ATTACHMENT_ENV
@@ -51,9 +54,9 @@ function boundedValue(value: string | undefined): string | undefined {
 export function readOrchestrationCompatibilityEvidence(
   env: Readonly<Record<string, string | undefined>>
 ): OrchestrationCompatibilityEvidence | undefined {
-  const terminalHandle = boundedValue(env.ORCA_TERMINAL_HANDLE)
+  const terminalHandle = boundedValue(env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE)
   const paneKey = boundedValue(readCallerPaneKey(env))
-  const launchToken = boundedValue(env.ORCA_AGENT_LAUNCH_TOKEN)
+  const launchToken = boundedValue(env.AGENT_LOFT_AGENT_LAUNCH_TOKEN ?? env.ORCA_AGENT_LAUNCH_TOKEN)
   const host = readHostStamp(env)
   if (!terminalHandle && !paneKey && !launchToken && !host) {
     return undefined
@@ -69,10 +72,22 @@ export function readOrchestrationCompatibilityEvidence(
 function readHostStamp(
   env: Readonly<Record<string, string | undefined>>
 ): OrchestrationCompatibilityHostStamp | undefined {
-  const kind = boundedValue(env[ORCHESTRATION_COMPATIBILITY_HOST_KIND_ENV])
-  const hostId = boundedValue(env[ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV])
-  const incarnation = boundedValue(env[ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV])
-  const attachment = boundedValue(env[ORCHESTRATION_COMPATIBILITY_ATTACHMENT_ENV])
+  const kind = boundedValue(
+    env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_HOST_KIND ??
+      env[ORCHESTRATION_COMPATIBILITY_HOST_KIND_ENV]
+  )
+  const hostId = boundedValue(
+    env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_HOST_ID ??
+      env[ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV]
+  )
+  const incarnation = boundedValue(
+    env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION ??
+      env[ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV]
+  )
+  const attachment = boundedValue(
+    env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_ATTACHMENT ??
+      env[ORCHESTRATION_COMPATIBILITY_ATTACHMENT_ENV]
+  )
   if (kind === 'wsl' && hostId && incarnation) {
     return { kind, hostId, distro: incarnation }
   }

@@ -1,3 +1,4 @@
+import { getDefaultWorkspaceDir, legacyWorkspaceDir } from '../../../shared/orca-profiles/constants'
 import { homedir } from 'node:os'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { OrcaWorkspaceLayout } from '../../../shared/worktree/paths/orca-workspace-layout'
@@ -13,35 +14,33 @@ import {
   normalizeTuiAgentArgsRecord,
   normalizeTuiAgentEnvRecord
 } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import { expandLeadingHomePath } from '../../filesystem/home-path-expansion'
-import { normalizeWorkspaceDirInput } from '../../../shared/worktree/paths/workspace-dir-input'
-
-/** A raw ~ or padded absolute path resolves inside each repo (#34944, STA-14308); normalize at the store boundary. */
-export function normalizeWorkspaceDirSetting(
-  settings: Partial<GlobalSettings>
-): Partial<GlobalSettings> {
-  return typeof settings.workspaceDir === 'string'
-    ? {
-        ...settings,
-        workspaceDir: expandLeadingHomePath(
-          normalizeWorkspaceDirInput(settings.workspaceDir, process.platform === 'win32'),
-          homedir()
-        )
-      }
-    : settings
-}
+import { normalizeWorkspaceDirSetting } from './workspace-dir-setting'
+export { normalizeWorkspaceDirSetting }
 
 /** Keep a repaired saved spelling in history so checkouts under its old root keep their visibility. */
 export function normalizeLoadedWorkspaceDirSetting(
   settings: Partial<GlobalSettings>,
   defaults: GlobalSettings
 ): Partial<GlobalSettings> {
-  const normalized = normalizeWorkspaceDirSetting(settings)
+  // Compare the saved value before path normalization. Preserve the old layout for existing checkouts.
+  const home = homedir()
+  const normalized =
+    settings.workspaceDir === legacyWorkspaceDir(home) ||
+    settings.workspaceDir === '~/orca/workspaces'
+      ? { ...settings, workspaceDir: getDefaultWorkspaceDir(home) }
+      : normalizeWorkspaceDirSetting(settings)
   if (normalized.workspaceDir === settings.workspaceDir) {
     return normalized
   }
   const history = buildWorkspaceDirHistoryForUpdate(
-    { ...defaults, ...settings },
+    {
+      ...defaults,
+      ...settings,
+      workspaceDir:
+        settings.workspaceDir === '~/orca/workspaces'
+          ? legacyWorkspaceDir(home)
+          : (settings.workspaceDir ?? defaults.workspaceDir)
+    },
     { workspaceDir: normalized.workspaceDir }
   )
   return history ? { ...normalized, workspaceDirHistory: history } : normalized

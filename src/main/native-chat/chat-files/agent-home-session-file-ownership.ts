@@ -61,7 +61,8 @@ function parseOrcaSessionObject(text: string): Record<string, string | null> | n
       if (
         (k !== SHARED_TOOL_PROCESS_BOT_FIELD &&
           k !== SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD &&
-          !k.startsWith('ORCA_')) ||
+          !k.startsWith('ORCA_') &&
+          !/^AGENT_LOFT_(?:USER_DATA_PATH|AGENT_SESSION_(?:ID|TOOL_TOKEN)|TERMINAL_HANDLE|STRUCTURED_SESSION|CLI_COMMAND|CHAT_SCRATCH_DIR|ENVIRONMENT|RUNTIME_SOURCE_(?:ID|INCARNATION|PROFILE_PATH))$/.test(k)) ||
         (typeof v !== 'string' && v !== null)
       ) {
         return null
@@ -92,8 +93,9 @@ export async function isRemovableOrcaSessionFile(
       return nowMs - file.mtimeMs >= CLOSED_BOT_MARK_MS
     }
   }
-  const fileUserData = record.ORCA_USER_DATA_PATH
-  const rawToken = record[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]
+  const fileUserData = record.AGENT_LOFT_USER_DATA_PATH ?? record.ORCA_USER_DATA_PATH
+  const rawToken =
+    record.AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN ?? record[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]
   return (
     typeof fileUserData === 'string' &&
     fileUserData.trim().length > 0 &&

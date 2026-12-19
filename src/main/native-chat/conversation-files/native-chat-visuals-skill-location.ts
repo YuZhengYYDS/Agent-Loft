@@ -10,10 +10,10 @@ import {
 import type { NativeChatSkillRoot } from '../native-chat-skill-roots'
 
 const PLUGIN_DIR_NAME = 'native-chat-visuals'
-export const NATIVE_CHAT_VISUALS_SKILL_NAME = 'orca-chat-visuals'
+export const NATIVE_CHAT_VISUALS_SKILL_NAME = 'agent-loft-chat-visuals'
 
 /** Its pluginDir contains .claude-plugin/plugin.json and skills/<name>/SKILL.md. */
-export type NativeChatVisualsSkillLocation = NativeChatSkillRoot
+export type NativeChatVisualsSkillLocation = NativeChatSkillRoot & { legacy?: true }
 
 function candidatePluginDirs(): string[] {
   const candidates: string[] = []
@@ -38,11 +38,11 @@ function candidatePluginDirs(): string[] {
   return candidates
 }
 
-async function isComplete(pluginDir: string): Promise<boolean> {
+async function isComplete(pluginDir: string, name: string): Promise<boolean> {
   try {
     await Promise.all([
       access(join(pluginDir, '.claude-plugin', 'plugin.json')),
-      access(join(pluginDir, 'skills', NATIVE_CHAT_VISUALS_SKILL_NAME, 'SKILL.md'))
+      access(join(pluginDir, 'skills', name, 'SKILL.md'))
     ])
     return true
   } catch {
@@ -60,8 +60,12 @@ export async function resolveNativeChatVisualsSkillLocation(
     return found
   }
   for (const pluginDir of candidates) {
-    if (await isComplete(pluginDir)) {
+    if (await isComplete(pluginDir, NATIVE_CHAT_VISUALS_SKILL_NAME)) {
       found = { pluginDir, skillsRoot: join(pluginDir, 'skills') }
+      return found
+    }
+    if (await isComplete(pluginDir, 'orca-chat-visuals')) {
+      found = { pluginDir, skillsRoot: join(pluginDir, 'skills'), legacy: true }
       return found
     }
   }

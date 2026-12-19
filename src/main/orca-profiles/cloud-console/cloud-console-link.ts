@@ -29,8 +29,10 @@ export function cloudConsoleOrigin(
   allowLoopbackHttp: boolean
 ): string {
   return (
-    cleanCloudServiceOrigin(env.ORCA_CLOUD_CONSOLE_URL, allowLoopbackHttp) ??
-    new URL(config.apiBaseUrl).origin
+    cleanCloudServiceOrigin(
+      env.AGENT_LOFT_CLOUD_CONSOLE_URL ?? env.ORCA_CLOUD_CONSOLE_URL,
+      allowLoopbackHttp
+    ) ?? new URL(config.apiBaseUrl).origin
   )
 }
 

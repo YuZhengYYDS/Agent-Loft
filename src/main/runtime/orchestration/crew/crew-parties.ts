@@ -1,6 +1,7 @@
 import { canonicalOrcaSessionFromEdges } from '../addressing/session-lineage/canonical-orca-session-id'
 import type { AgentMessageSender } from '../../../../shared/agent-session/journal/agent-session-message-source'
 import {
+  canonicalSessionAddress,
   formatOrcaSessionAddress,
   isOrcaSessionId,
   type OrcaSessionId,
@@ -121,7 +122,7 @@ export function createCrewPartyRegistry({
           ? formatOrcaSessionAddress(sessionId)
           : ((publicHandle && (aliases.get(publicHandle) ?? base?.addressOf(publicHandle))) ??
             publicHandle ??
-            fallback)
+            (fallback && canonicalSessionAddress(fallback)))
       if (!publicAddress || !isPublicOrchestrationAddress(publicAddress)) {
         return undefined
       }
@@ -142,7 +143,13 @@ export function createCrewPartyRegistry({
         session && isOrcaSessionId(session) ? formatOrcaSessionAddress(session) : null
       ]) {
         if (alias) {
-          registerAlias(alias, publicAddress)
+          const id = parseOrcaSessionAddress(alias)
+          if (id) {
+            registerAlias(formatOrcaSessionAddress(id), publicAddress)
+            registerAlias(`orca_session_id:${id}`, publicAddress)
+          } else {
+            registerAlias(alias, publicAddress)
+          }
         }
       }
       return value

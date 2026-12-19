@@ -41,7 +41,7 @@ export function shouldBypassSingleInstanceLock(options: {
     platform === 'darwin' &&
     !options.isDev &&
     !options.isServeMode &&
-    env[SINGLE_INSTANCE_LOCK_BYPASS_ENV] === '1'
+    (env.AGENT_LOFT_BYPASS_SINGLE_INSTANCE_LOCK ?? env[SINGLE_INSTANCE_LOCK_BYPASS_ENV]) === '1'
   )
 }
 
@@ -55,8 +55,9 @@ export function shouldSkipSingleInstanceLock(options: {
   return (
     options.isDev &&
     !options.isServeMode &&
-    Boolean(env.ORCA_E2E_USER_DATA_DIR) &&
-    env[SINGLE_INSTANCE_LOCK_E2E_ENFORCE_ENV] !== '1'
+    Boolean(env.AGENT_LOFT_E2E_USER_DATA_DIR ?? env.ORCA_E2E_USER_DATA_DIR) &&
+    (env.AGENT_LOFT_E2E_ENFORCE_SINGLE_INSTANCE_LOCK ??
+      env[SINGLE_INSTANCE_LOCK_E2E_ENFORCE_ENV]) !== '1'
   )
 }
 

@@ -70,11 +70,11 @@ worker, do not pass `--on`: ask your coordinator to place it.
    ```
 
    `--environment local` pins a command to this machine whatever
-   `ORCA_ENVIRONMENT` or a pairing code in your shell selects; without it, that
+   `AGENT_LOFT_ENVIRONMENT` or a pairing code in your shell selects; without it, that
    read can be answered by a server and look like this machine's. `<id>` is the
    `id` of that server's `kind: environment` row. Do not add
-   `--host runtime:<id>`: it drops the server's SSH rows. If `ORCA_PAIRING_CODE`
-   or `ORCA_REMOTE_PAIRING` is set in your shell, unset it for the server reads.
+   `--host runtime:<id>`: it drops the server's SSH rows. If `AGENT_LOFT_PAIRING_CODE`
+   or `AGENT_LOFT_REMOTE_PAIRING` is set in your shell, unset it for the server reads.
 
    Match the project by `projectId` (such as `github:owner/repo`); a name must
    match one project id across every answer, or you ask. A `repo:<…>` id exists
@@ -162,7 +162,7 @@ To message an agent that already runs on a paired server, send with `--on`,
 using the same server names as `worker-start --on`:
 
 ```bash
-AGENT_LOFT orchestration send --on <server> --to <term_…|orca_session_id:…|bot:<name>> --type status|handoff|question|dispatch|merge_ready --subject "<text>" --body "<text>"
+AGENT_LOFT orchestration send --on <server> --to <term_…|agent_loft_session_id:…|bot:<name>> --type status|handoff|question|dispatch|merge_ready --subject "<text>" --body "<text>"
 ```
 
 `--on` carries ordinary mail only. `escalation`, `decision_gate`, `worker_done`

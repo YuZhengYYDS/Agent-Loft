@@ -1,3 +1,4 @@
+import { canonicalSessionAddress } from '../../../../shared/agent-session/identity/orca-session-address'
 import type { DeliveryRow, MessageRow, QuestionRow, RunRow } from './orchestration-records'
 
 export const SQLITE_UTC_TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/
@@ -18,6 +19,8 @@ export function exposeMessageTimestamps(message: MessageRow): MessageRow {
   // RPC/CLI consumers need an explicit UTC offset on SQLite's timezone-less timestamps.
   return {
     ...message,
+    from_handle: canonicalSessionAddress(message.from_handle),
+    to_handle: canonicalSessionAddress(message.to_handle),
     created_at: exposeUtcTimestamp(message.created_at) ?? message.created_at,
     delivered_at: exposeUtcTimestamp(message.delivered_at)
   }

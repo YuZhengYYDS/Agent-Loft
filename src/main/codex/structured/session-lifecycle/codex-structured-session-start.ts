@@ -108,7 +108,12 @@ export async function openCodexStructuredSession(
   current()
   const commandEnv = {
     ...launch.commandEnv,
-    ...(launch.visuals ? { [NATIVE_CHAT_SCRATCH_DIR_ENV]: launch.visuals.folder } : {})
+    ...(launch.visuals
+      ? {
+          AGENT_LOFT_CHAT_SCRATCH_DIR: launch.visuals.folder,
+          [NATIVE_CHAT_SCRATCH_DIR_ENV]: launch.visuals.folder
+        }
+      : {})
   }
   const opened = await wait(
     codexBotTools.openCodexThreadFitted(

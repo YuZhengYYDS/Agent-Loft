@@ -221,7 +221,7 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           { method: 'PUT' }
         )
       ),
-    /** Starts the one-trip sign-in; it returns to `loopback` or, without one, to orca://<source>/link. */
+    /** Starts the one-trip sign-in; it returns to `loopback` or, without one, to agent-loft://<source>/link. */
     startConnect: async (
       source: ConnectorConnectSource,
       options: {

@@ -11,7 +11,7 @@ description: >-
   Also use when you are a dispatched worker (a prompt with Task and Dispatch
   IDs: ask, worker_done). Unless the user asks for Agent Loft workers or a named
   agent, searches, reads and research in your workspace stay with your own
-  subagents, even in parallel. Use `orca-cli` to hand work off
+  subagents, even in parallel. Use `agent-loft-cli` to hand work off
   with nothing expected back ("hand off", "handover", "give this to another
   agent", "another worktree"), and for terminal control, shell commands,
   worktree management, and reading or waiting on terminals.
@@ -21,7 +21,7 @@ description: >-
 
 If your prompt has a preamble with Task and Dispatch IDs, you are a worker:
 follow the preamble. To ask your coordinator, run `ask`, then end your turn;
-Agent Loft wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
+Agent Loft wakes you with the answer. To hand work off with nothing back, use `agent-loft-cli`.
 If asked, quote the settings line or report unknown. Never infer effort from numeric `reasoning_effort`.
 
 ## Recipe
@@ -38,7 +38,7 @@ AGENT_LOFT orchestration worker-start --environment local --spec "<task>" --work
 ```
 
 `--environment local` keeps a command on this machine's Agent Loft whatever
-`ORCA_ENVIRONMENT` or a pairing code in your shell selects. Put it on every
+`AGENT_LOFT_ENVIRONMENT` or a pairing code in your shell selects. Put it on every
 start you mean to run here, and on the commands that create or list that
 Run's Tasks and workers (`run-create`, `task-create`, `task-list`,
 `worker-list`) so they reach the same Agent Loft; a start on a paired server takes

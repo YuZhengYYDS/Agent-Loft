@@ -1,7 +1,7 @@
 // Synchronous admission-time owning-bot resolution for Orca-authored item mail: reads only the
 // authoritative `itemOwner` persisted in `messages.payload` and the in-memory bot catalog (zero DB I/O).
 import type { Bot } from '../../shared/bot-types'
-import { BOT_ITEM_MAIL_SENDER } from '../../shared/bots/bot-item-mail-sender'
+import { isBotItemMailSender } from '../../shared/bots/bot-item-mail-sender'
 import { BOT_ITEM_MAIL_ID_PREFIX } from '../../shared/bots/bot-item-note-runs'
 import {
   normalizeBotItemOwner,
@@ -27,7 +27,7 @@ export function botItemOwnerOfMail(
 ): StructuredMailItemOwner {
   return (message): BotItemOwner | null => {
     if (
-      message.from_handle !== BOT_ITEM_MAIL_SENDER ||
+      !isBotItemMailSender(message.from_handle) ||
       !message.id.startsWith(BOT_ITEM_MAIL_ID_PREFIX)
     ) {
       return null

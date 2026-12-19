@@ -3,6 +3,7 @@ import type { ExtraProps } from 'react-markdown'
 import type { CommentMarkdownExtension } from '@/components/comment-markdown/CommentMarkdown'
 import {
   NATIVE_CHAT_VISUAL_TITLE_MAX_LENGTH,
+  LEGACY_VISUAL_MARKER,
   NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER,
   isNativeChatVisualFileName
 } from '../../../../../../shared/native-chat/visuals/native-chat-visual-directive'
@@ -71,7 +72,7 @@ function createVisualExtension(
   }
   return {
     remarkPlugins: nativeChatVisualRemarkPlugins(nonce),
-    extraFlowSyntaxMarkers: [NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER],
+    extraFlowSyntaxMarkers: [NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER, LEGACY_VISUAL_MARKER],
     sanitizeAttributes: { div: [...NATIVE_CHAT_VISUAL_PLACEHOLDER_PROPERTIES] },
     components: { div: VisualPlaceholder }
   }

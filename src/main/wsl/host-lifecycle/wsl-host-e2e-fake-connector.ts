@@ -46,7 +46,7 @@ const fakeWslHostsSchema = () =>
 type FakeWslHostsConfig = z.infer<ReturnType<typeof fakeWslHostsSchema>>
 
 export function readFakeWslHostsConfig(
-  raw = process.env.ORCA_E2E_FAKE_WSL_HOSTS
+  raw = process.env.AGENT_LOFT_E2E_FAKE_WSL_HOSTS ?? process.env.ORCA_E2E_FAKE_WSL_HOSTS
 ): FakeWslHostsConfig | null {
   if (!raw) {
     return null

@@ -343,5 +343,8 @@ export function isOrcaOwnedAgentMcpServer(server: BotToolServer): boolean {
   if ('url' in server) {
     return false
   }
-  return server.env?.ORCA_USER_DATA_PATH !== undefined || hasOrcaBridgeCommand(server)
+  return (
+    (server.env?.AGENT_LOFT_USER_DATA_PATH ?? server.env?.ORCA_USER_DATA_PATH) !== undefined ||
+    hasOrcaBridgeCommand(server)
+  )
 }

@@ -54,7 +54,8 @@ export function normalizeIdleSuspendMs(value: number | null | undefined): number
 }
 
 export function resolveDaemonIdleSuspendMs(
-  raw: string | undefined = process.env.ORCA_DAEMON_IDLE_SUSPEND_MS
+  raw: string | undefined = process.env.AGENT_LOFT_DAEMON_IDLE_SUSPEND_MS ??
+    process.env.ORCA_DAEMON_IDLE_SUSPEND_MS
 ): number | null {
   if (raw === undefined) {
     return DEFAULT_DAEMON_IDLE_SUSPEND_MS

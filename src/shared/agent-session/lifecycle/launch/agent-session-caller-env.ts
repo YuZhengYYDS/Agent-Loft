@@ -69,6 +69,13 @@ export const REMOTE_RUNTIME_SELECTOR_ENV_KEYS = [
 /** The names that route Orca's CLI, as the seal sets them; a shared process's tools need them too,
  *  and one the seal left unset must not keep the value of whoever started the shared process. */
 export const SHARED_TOOL_PROCESS_CLI_ENV: readonly string[] = [
+  'AGENT_LOFT_STRUCTURED_SESSION',
+  'AGENT_LOFT_USER_DATA_PATH',
+  'AGENT_LOFT_CLI_COMMAND',
+  'AGENT_LOFT_ENVIRONMENT',
+  'AGENT_LOFT_RUNTIME_SOURCE_ID',
+  'AGENT_LOFT_RUNTIME_SOURCE_INCARNATION',
+  'AGENT_LOFT_RUNTIME_SOURCE_PROFILE_PATH',
   ORCA_STRUCTURED_SESSION_ENV,
   'ORCA_USER_DATA_PATH',
   'ORCA_CLI_COMMAND',
@@ -80,6 +87,8 @@ export const SHARED_TOOL_PROCESS_CLI_ENV: readonly string[] = [
 
 /** What names the calling chat or bot: a process other chats share must never carry one chat's. */
 export const CALLER_IDENTITY_ENV: readonly string[] = [
+  'AGENT_LOFT_AGENT_SESSION_ID',
+  'AGENT_LOFT_TERMINAL_HANDLE',
   ORCA_AGENT_SESSION_ID_ENV,
   'ORCA_TERMINAL_HANDLE',
   BOT_TOOLS_TOKEN_ENV,
@@ -89,18 +98,18 @@ export const CALLER_IDENTITY_ENV: readonly string[] = [
 export function readInjectedBotToken(
   env: Readonly<Record<string, string | undefined>> = process.env
 ): string | undefined {
-  const value = env[BOT_TOOLS_TOKEN_ENV]?.trim()
+  const value = (env.AGENT_LOFT_BOT_TOOLS_TOKEN ?? env[BOT_TOOLS_TOKEN_ENV])?.trim()
   return value ? value : undefined
 }
 
 export function readInjectedAgentSessionId(
   env: Readonly<Record<string, string | undefined>> = process.env
 ): string | undefined {
-  const value = env[ORCA_AGENT_SESSION_ID_ENV]?.trim()
+  const value = (env.AGENT_LOFT_AGENT_SESSION_ID ?? env[ORCA_AGENT_SESSION_ID_ENV])?.trim()
   return value ? value : undefined
 }
 
-/** Match the resolved host mailbox address: workers retain their minted handle; other sessions use orca_session_id:<id>. The CLI cannot call the host resolver. */
+/** Match the resolved host mailbox address: workers retain their minted handle; other sessions use agent_loft_session_id:<id>. The CLI cannot call the host resolver. */
 export function injectedSessionAddress(
   env: Readonly<Record<string, string | undefined>> = process.env
 ): string | undefined {
@@ -108,7 +117,7 @@ export function injectedSessionAddress(
   if (!sessionId) {
     return undefined
   }
-  const ownHandle = env.ORCA_TERMINAL_HANDLE
+  const ownHandle = env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE
   return isStructuredWorkerHandle(ownHandle)
     ? ownHandle
     : `${ORCA_SESSION_ADDRESS_PREFIX}${sessionId}`

@@ -1,14 +1,16 @@
-// Shared desktop/web/mobile visual grammar: ::orca-visual{file="chart.html" title="Usage"}. Must occupy a whole case-sensitive line,
+// Shared desktop/web/mobile visual grammar: ::agent-loft-visual{file="chart.html" title="Usage"}. Must occupy a whole case-sensitive line,
 // with up to three leading spaces/trailing horizontal whitespace or CR. Attributes use lowercase keys and unescaped quoted values
 // (no quote/backslash/control characters). file is required; title optional; reject duplicate keys, ignore unknown keys for newer agents.
 
 import { WEBHOOK_HOOK_ID_PATTERN } from '../../connector-webhook-id-pattern'
 
-export const NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER = '::orca-visual{'
+export const NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER = '::agent-loft-visual{'
+export const LEGACY_VISUAL_MARKER = '::orca-visual{'
 // ::orca-webhook{hook="wh_…"}: the webhook card. Only the hook id is in the line; the card reads the rest from the host.
 export const NATIVE_CHAT_WEBHOOK_DIRECTIVE_MARKER = '::orca-webhook{'
 const DIRECTIVE_MARKERS = [
   NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER,
+  LEGACY_VISUAL_MARKER,
   NATIVE_CHAT_WEBHOOK_DIRECTIVE_MARKER
 ]
 
@@ -121,7 +123,9 @@ function directiveAttributes(rawLine: string, marker: string): Map<string, strin
 export function parseNativeChatVisualDirectiveLine(
   rawLine: string
 ): NativeChatVisualDirective | null {
-  const attributes = directiveAttributes(rawLine, NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER)
+  const attributes =
+    directiveAttributes(rawLine, NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER) ??
+    directiveAttributes(rawLine, LEGACY_VISUAL_MARKER)
   const file = attributes?.get('file')
   if (!attributes || file === undefined || !isNativeChatVisualFileName(file)) {
     return null
@@ -256,7 +260,7 @@ export function withoutNativeChatVisualDirectiveLines(text: string): string {
 
 /** Collect visual filenames referenced outside fenced code blocks in message text. */
 export function collectNativeChatVisualFiles(text: string, out: Set<string>): void {
-  if (!text.includes(NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER)) {
+  if (!text.includes(NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER) && !text.includes(LEGACY_VISUAL_MARKER)) {
     return
   }
   let fence: string | null = null

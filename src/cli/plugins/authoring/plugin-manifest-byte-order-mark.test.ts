@@ -33,7 +33,7 @@ async function addByteOrderMark(path: string): Promise<void> {
 
 async function panelWithBomManifest(): Promise<string> {
   const dir = await pluginFromTemplate('panel')
-  await addByteOrderMark(join(dir, 'orca-plugin.json'))
+  await addByteOrderMark(join(dir, 'agent-loft-plugin.json'))
   return dir
 }
 
@@ -45,7 +45,7 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
-it('loads and validates an orca-plugin.json saved with a UTF-8 BOM', async () => {
+it('loads and validates an agent-loft-plugin.json saved with a UTF-8 BOM', async () => {
   const dir = await panelWithBomManifest()
   const [plugin] = await discoverPlugins({
     pluginsDir: join(root, 'installed'),
@@ -97,7 +97,7 @@ it('validates a theme saved with a UTF-8 BOM as an error but reads it at runtime
 
 it('validates a VM recipe saved with a UTF-8 BOM as an error but reads it at runtime', async () => {
   const dir = await pluginFromTemplate('theme')
-  const manifestPath = join(dir, 'orca-plugin.json')
+  const manifestPath = join(dir, 'agent-loft-plugin.json')
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
   manifest.execution = 'declarative'
   manifest.contributes.vmRecipes = [{ path: 'cloud.json' }]

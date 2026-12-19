@@ -1,3 +1,4 @@
+import { removalKeys } from '../../../../shared/loft-env'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { withCodexTerminalServerIsolationEnv } from '../../../../shared/agent-launch/startup/codex-terminal-server-isolation'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
@@ -38,9 +39,9 @@ export function assemblePtySpawnEnvDeletions(input: {
   }
   let envToDelete =
     mergePtyEnvDeletions(
-      input.callerEnvToDelete?.map((key) =>
+      removalKeys(input.callerEnvToDelete ?? []).map((key) =>
         canonicalAgentSessionStampEnvKey(key, process.platform)
-      ) ?? [],
+      ),
       // Persistent daemons and older SSH hosts must not resurrect a parent Pi's ownership.
       PI_PROCESS_OWNER_ENV_KEYS,
       input.agentTeamsEnvToDelete,
@@ -55,9 +56,11 @@ export function assemblePtySpawnEnvDeletions(input: {
       getInheritedAgentSessionStampEnvKeysToDelete(env),
       input.skipCodexHomeEnv ? CODEX_HOME_ENV_KEYS : [],
       // Persistent daemons must compare their own merged Codex home markers.
-      input.stripInheritedOrcaCodexHome ? ['ORCA_CODEX_HOME'] : [],
+      input.stripInheritedOrcaCodexHome ? ['AGENT_LOFT_CODEX_HOME', 'ORCA_CODEX_HOME'] : [],
       // Scrub stale inherited opt-out when Codex terminal isolation is enabled for this launch.
-      env?.ORCA_CODEX_ISOLATE === undefined ? ['ORCA_CODEX_ISOLATE'] : []
+      (env?.AGENT_LOFT_CODEX_ISOLATE ?? env?.ORCA_CODEX_ISOLATE) === undefined
+        ? ['AGENT_LOFT_CODEX_ISOLATE', 'ORCA_CODEX_ISOLATE']
+        : []
     ) ?? []
   if (input.codexResumeHomeSelected) {
     envToDelete = removeCodexHomeDeletionRequests(envToDelete) ?? []

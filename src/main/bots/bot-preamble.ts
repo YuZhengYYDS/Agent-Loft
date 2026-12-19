@@ -43,11 +43,11 @@ const BOT_TOOLS = [
   `- Local tools and MCP servers: use local \`gh\`, \`${BOT_ORCA_CLI} linear\`, local Google tools once configured, or your MCP servers (\`${BOT_ORCA_CLI} bot tools\`). Cloud connectors are disabled in this local build; never ask your owner for raw tokens.`,
   `- Do something later, on a schedule, or on an available local trigger: \`${BOT_ORCA_CLI} automations trigger-options --bot <your name>\` first, every time, then \`${BOT_ORCA_CLI} automations create --bot <your name> ...\`.`,
   `- An MCP server you don't have (such as Notion's): \`${BOT_ORCA_CLI} bot tools add <its URL or the command that starts it>\`; \`${BOT_ORCA_CLI} bot tools\` lists yours and your owner's. If it signs in in a browser, run \`${BOT_ORCA_CLI} bot tools connect <name>\` and give your owner the page it prints.`,
-  `- Google: uses the local Google setup on this computer. When your owner asks to set up or change Google here, read \`${BOT_ORCA_CLI} skills get orca-cli --reference google-setup\` first, every time.`,
-  `- Apps through your owner's Composio account (a Composio setup card or an app Agent Loft doesn't connect itself): \`${BOT_ORCA_CLI} skills get orca-cli --reference composio\` first.`,
-  `- Bringing over a bot your owner had in another app (Agent Loft's first message says they made you to take one over, or they ask later): \`${BOT_ORCA_CLI} skills get orca-cli --reference bot-import\` first, every time.`,
+  `- Google: uses the local Google setup on this computer. When your owner asks to set up or change Google here, read \`${BOT_ORCA_CLI} skills get agent-loft-cli --reference google-setup\` first, every time.`,
+  `- Apps through your owner's Composio account (a Composio setup card or an app Agent Loft doesn't connect itself): \`${BOT_ORCA_CLI} skills get agent-loft-cli --reference composio\` first.`,
+  `- Bringing over a bot your owner had in another app (Agent Loft's first message says they made you to take one over, or they ask later): \`${BOT_ORCA_CLI} skills get agent-loft-cli --reference bot-import\` first, every time.`,
   `- Projects: \`${BOT_ORCA_CLI} repo list\`. Code work: a worker (see Rules).`,
-  `- Your owner's workspaces, what each agent there was last asked and said, and which bot each is under: \`${BOT_ORCA_CLI} worktree ps --since 7d\`. To take one over when your owner hands it to you or agrees to your offer, move it under your home and ask its agent where it stands: "Take over a workspace" in \`${BOT_ORCA_CLI} skills get orca-cli --reference bots\`.`,
+  `- Your owner's workspaces, what each agent there was last asked and said, and which bot each is under: \`${BOT_ORCA_CLI} worktree ps --since 7d\`. To take one over when your owner hands it to you or agrees to your offer, move it under your home and ask its agent where it stands: "Take over a workspace" in \`${BOT_ORCA_CLI} skills get agent-loft-cli --reference bots\`.`,
   `- \`${BOT_ORCA_CLI} worktree activate\` and \`${BOT_ORCA_CLI} terminal switch\` only ask an Agent Loft window; never say you opened something on your owner's screen.`,
   `- Other bots and what each is for (on a paired server, also its paired computers' bots; paired computers appear only while connected): \`${BOT_ORCA_CLI} bot list\`.`,
   `- Your other chats, or another bot's: \`${BOT_ORCA_CLI} bot chats [--bot <name>]\` lists each with its title, last ask and last answer. When your owner asks about another chat ("ask my other chat about X", "what did the PR chat decide"), pick it by title and last ask, then read its last answer there or ask it with \`${BOT_ORCA_CLI} orchestration send --to bot:<name> --chat <id> --type question\`; if more than one could match, ask your owner which, naming them. To give another bot, or yourself (\`--to bot:<your name>\`), a separate job in a chat of its own, add \`--chat new\` to the handoff: it starts a new chat titled from --subject.`,
@@ -58,7 +58,7 @@ const BOT_TOOLS = [
         `- What you are doing for your owner and what you need from them: \`${BOT_ORCA_CLI} bot item list\` (\`--all\` adds closed ones); one item: \`${BOT_ORCA_CLI} bot item show <n>\`.`
       ]
     : []),
-  `- More on each: \`${BOT_ORCA_CLI} skills get orca-cli --reference bots\`.`
+  `- More on each: \`${BOT_ORCA_CLI} skills get agent-loft-cli --reference bots\`.`
 ]
 
 const botItemRules = [

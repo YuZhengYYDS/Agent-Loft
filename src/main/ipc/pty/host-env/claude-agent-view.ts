@@ -27,7 +27,9 @@ export function applyClaudeAgentViewEnv(
   opts: BuildPtyHostEnvOptions
 ): void {
   stripInheritedClaudePluginDir(env, 'ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR')
+  delete env.AGENT_LOFT_CLAUDE_AGENT_VIEW_PLUGIN_DIR
   delete env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR
+  delete env.AGENT_LOFT_CLAUDE_CONFIG_DIR
   delete env.ORCA_CLAUDE_CONFIG_DIR
   if (
     !opts.agentStatusHooksEnabled ||
@@ -50,8 +52,9 @@ export function applyClaudeAgentViewEnv(
     paths.push(cached.pluginDir)
   }
   env.CLAUDE_CODE_PLUGIN_DIRS = paths.join(delimiter)
-  env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR = cached.pluginDir
-  env.ORCA_CLAUDE_CONFIG_DIR = cached.configDir
+  env.AGENT_LOFT_CLAUDE_AGENT_VIEW_PLUGIN_DIR = env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR =
+    cached.pluginDir
+  env.AGENT_LOFT_CLAUDE_CONFIG_DIR = env.ORCA_CLAUDE_CONFIG_DIR = cached.configDir
 }
 
 export function applyClaudeHookPluginEnv(
@@ -63,7 +66,8 @@ export function applyClaudeHookPluginEnv(
     opts.claudeSideloadRefused !== true &&
     isTuiAgentEnabled('claude', opts.disabledTuiAgents)
   ) {
-    env[CLAUDE_HOOK_PLUGIN_DIR_ENV] = getClaudeHookPluginDir(opts.userDataPath)
+    env.AGENT_LOFT_CLAUDE_HOOK_PLUGIN_DIR = env[CLAUDE_HOOK_PLUGIN_DIR_ENV] =
+      getClaudeHookPluginDir(opts.userDataPath)
   }
 }
 
@@ -82,7 +86,8 @@ export function applyWslClaudeAgentViewEnv(
   }
   const claude = wslHookRelay.getClaudeAgentView(distro)
   if (claude) {
-    env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR = claude.pluginDir
-    env.ORCA_CLAUDE_CONFIG_DIR = claude.configDir
+    env.AGENT_LOFT_CLAUDE_AGENT_VIEW_PLUGIN_DIR = env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR =
+      claude.pluginDir
+    env.AGENT_LOFT_CLAUDE_CONFIG_DIR = env.ORCA_CLAUDE_CONFIG_DIR = claude.configDir
   }
 }

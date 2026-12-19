@@ -69,7 +69,7 @@ export function resolveClaudeAgentTeamsShimBin(
 ): string | null {
   // Windows environments may spell this key Path.
   const pathValue = env[resolvePathEnvKey(env, process.platform)]
-  const rawOverride = env.ORCA_AGENT_TEAMS_SHIM_BIN
+  const rawOverride = env.AGENT_LOFT_AGENT_TEAMS_SHIM_BIN ?? env.ORCA_AGENT_TEAMS_SHIM_BIN
   // Qualify bare overrides before the shim shell can resolve them against its cwd.
   const override = rawOverride
     ? isAbsolute(rawOverride)
@@ -77,7 +77,9 @@ export function resolveClaudeAgentTeamsShimBin(
       : findExecutableOnPath(rawOverride, pathValue)
     : null
   // Inherited team overrides may point at an older leader’s stale GUI binary.
-  const inheritedFromTeam = Boolean(env.ORCA_AGENT_TEAMS_TEAM_ID)
+  const inheritedFromTeam = Boolean(
+    env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? env.ORCA_AGENT_TEAMS_TEAM_ID
+  )
   if (override && !inheritedFromTeam) {
     return override
   }

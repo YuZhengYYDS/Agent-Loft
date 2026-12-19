@@ -28,15 +28,23 @@ export function initializePaneConnectionContext(session: ConnectPanePtySession):
     session.restoredPtyIdForTransport
   )
   session.folderWorkspace = session.ownerContext.folderWorkspace
-  session.workspaceEnv = { ORCA_WORKSPACE_ID: session.deps.worktreeId }
+  session.workspaceEnv = {
+    AGENT_LOFT_WORKSPACE_ID: session.deps.worktreeId,
+    ORCA_WORKSPACE_ID: session.deps.worktreeId
+  }
   if (session.folderWorkspace) {
-    session.workspaceEnv.ORCA_PROJECT_GROUP_ID = session.folderWorkspace.projectGroupId
-    session.workspaceEnv.ORCA_WORKSPACE_ROOT = session.folderWorkspace.folderPath
+    session.workspaceEnv.AGENT_LOFT_PROJECT_GROUP_ID = session.workspaceEnv.ORCA_PROJECT_GROUP_ID =
+      session.folderWorkspace.projectGroupId
+    session.workspaceEnv.AGENT_LOFT_WORKSPACE_ROOT = session.workspaceEnv.ORCA_WORKSPACE_ROOT =
+      session.folderWorkspace.folderPath
   }
   session.paneIdentityEnv = {
     ...session.workspaceEnv,
+    AGENT_LOFT_PANE_KEY: session.cacheKey,
     ORCA_PANE_KEY: session.cacheKey,
+    AGENT_LOFT_TAB_ID: session.deps.tabId,
     ORCA_TAB_ID: session.deps.tabId,
+    AGENT_LOFT_WORKTREE_ID: session.deps.worktreeId,
     ORCA_WORKTREE_ID: session.deps.worktreeId,
     ...(session.launchToken ? { ORCA_AGENT_LAUNCH_TOKEN: session.launchToken } : {})
   }

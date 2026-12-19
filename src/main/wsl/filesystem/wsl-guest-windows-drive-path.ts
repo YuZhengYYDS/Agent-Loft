@@ -53,11 +53,17 @@ export function isWslHostOrcadProcess(
   platform: NodeJS.Platform = process.platform,
   interopRegistered?: () => boolean
 ): boolean {
-  return env[ORCAD_WSL_HOST_ENV] === '1' && isWslGuestProcess(env, platform, interopRegistered)
+  return (
+    (env.AGENT_LOFT_WSL_ORCAD_HOST ?? env[ORCAD_WSL_HOST_ENV]) === '1' &&
+    isWslGuestProcess(env, platform, interopRegistered)
+  )
 }
 
 export async function isWslHostOrcadProcessAsync(): Promise<boolean> {
-  return process.env[ORCAD_WSL_HOST_ENV] === '1' && (await isWslGuestProcessAsync())
+  return (
+    (process.env.AGENT_LOFT_WSL_ORCAD_HOST ?? process.env[ORCAD_WSL_HOST_ENV]) === '1' &&
+    (await isWslGuestProcessAsync())
+  )
 }
 
 /** Decode /proc/mounts octal escapes, including whitespace and backslashes. */

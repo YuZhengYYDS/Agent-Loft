@@ -24,7 +24,7 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'orca-panel-icon-check-'))
   dir = join(root, 'plugin')
   await createPluginFromTemplate({ dir, template: 'panel', publisher: 'acme' })
-  manifest = JSON.parse(await readFile(join(dir, 'orca-plugin.json'), 'utf8'))
+  manifest = JSON.parse(await readFile(join(dir, 'agent-loft-plugin.json'), 'utf8'))
 })
 
 afterEach(async () => {
@@ -39,7 +39,7 @@ async function writeManifest(icon: unknown, overrides: Record<string, unknown> =
     ...overrides,
     contributes: { panels: [{ ...panels[0], icon }] }
   }
-  await writeFile(join(dir, 'orca-plugin.json'), JSON.stringify(next))
+  await writeFile(join(dir, 'agent-loft-plugin.json'), JSON.stringify(next))
 }
 
 async function discoveredIcon(): Promise<unknown> {
@@ -148,7 +148,7 @@ it('warns that a 2-unit stroke is thin in a viewBox larger than 48', async () =>
 it('keeps manifest text in icon warnings on one line', async () => {
   const { panels } = templateSchema.parse(manifest).contributes
   await writeFile(
-    join(dir, 'orca-plugin.json'),
+    join(dir, 'agent-loft-plugin.json'),
     JSON.stringify({
       ...manifest,
       engines: { orca: `>=${PLUGIN_PANEL_PATH_ICON_SINCE}` },
@@ -193,12 +193,12 @@ it(
 
 it('reports icon warnings through validate:plugin', async () => {
   await writeManifest({ path: 'M0 0L1' })
-  const raw = JSON.parse(await readFile(join(dir, 'orca-plugin.json'), 'utf8'))
+  const raw = JSON.parse(await readFile(join(dir, 'agent-loft-plugin.json'), 'utf8'))
   expect(pluginManifestWarnings(raw)).toContainEqual(
     expect.stringContaining('Showing the puzzle icon instead')
   )
   await writeManifest('x.svg', { manifestVersion: 1, engines: { orca: '>=1.4.160' } })
-  const legacy = JSON.parse(await readFile(join(dir, 'orca-plugin.json'), 'utf8'))
+  const legacy = JSON.parse(await readFile(join(dir, 'agent-loft-plugin.json'), 'utf8'))
   expect(pluginManifestWarnings(legacy)).toEqual([
     expect.stringContaining('file icons are not supported')
   ])
@@ -233,7 +233,7 @@ it('reports a repeated icon warning once, and logs it once across discovery refr
   const { panels } = templateSchema.parse(manifest).contributes
   const broken = { ...panels[0], icon: { path: 'M0 0L1' } }
   await writeFile(
-    join(dir, 'orca-plugin.json'),
+    join(dir, 'agent-loft-plugin.json'),
     JSON.stringify({
       ...manifest,
       engines: { orca: `>=${PLUGIN_PANEL_PATH_ICON_SINCE}` },

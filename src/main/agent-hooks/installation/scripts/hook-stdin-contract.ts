@@ -113,6 +113,28 @@ export const POSIX_HOOK_BOUNDED_STDIN: PosixHookStdinReader = {
 }
 
 // POSIX hooks must drain stdin before any no-op exit to prevent agent-side broken pipes.
+// Hook scripts and endpoint files still consume the legacy spelling. Resolve
+// only hook inputs before the first helper, never pass a second token onward.
+const HOOK_INPUTS = [
+  'AGENT_HOOK_PORT',
+  'AGENT_HOOK_TOKEN',
+  'AGENT_HOOK_ENDPOINT',
+  'AGENT_HOOK_ENV',
+  'AGENT_HOOK_VERSION',
+  'AGENT_HOOK_TRANSPORT',
+  'PANE_KEY',
+  'TAB_ID',
+  'WORKTREE_ID',
+  'AGENT_LAUNCH_TOKEN'
+]
+export function hookInputLines(): string[] {
+  return HOOK_INPUTS.map((suffix) => {
+    const name = 'AGENT_LOFT_' + suffix
+    const clear = suffix.endsWith('_TOKEN') ? `; unset ${name}` : ''
+    return `if [ "\${${name}+x}" ]; then export ORCA_${suffix}="$${name}"${clear}; fi`
+  })
+}
+
 export function buildPosixHookPayloadCapture(
   emptyPayloadPolicy: PosixHookEmptyPayloadPolicy = 'exit',
   stdinReader: PosixHookStdinReader = { reader: POSIX_HOOK_STDIN_READER, prelude: [] }
@@ -120,6 +142,7 @@ export function buildPosixHookPayloadCapture(
   const emptyPayloadLines =
     emptyPayloadPolicy === 'empty-object' ? ["  payload='{}'"] : ['  exit 0']
   return [
+    ...hookInputLines(),
     ...stdinReader.prelude,
     `payload=$(${stdinReader.reader})`,
     'if [ -z "$payload" ]; then',

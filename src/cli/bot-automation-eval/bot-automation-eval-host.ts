@@ -184,9 +184,11 @@ export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Pr
     external: ['electron']
   })
   await mkdir(join(dir, 'bin'))
-  const bin = join(dir, 'bin', 'orca')
-  await writeFile(bin, `#!/bin/sh\nexec node "${join(dir, 'orca.cjs')}" "$@"\n`)
-  await chmod(bin, 0o755)
+  for (const name of ['agent-loft', 'orca']) {
+    const bin = join(dir, 'bin', name)
+    await writeFile(bin, `#!/bin/sh\nexec node "${join(dir, 'orca.cjs')}" "$@"\n`)
+    await chmod(bin, 0o755)
+  }
   // A login shell's profile puts the owner's tools back ahead of the shims; this one re-prepends them.
   await mkdir(join(dir, 'zdot'))
   for (const file of ['.zshenv', '.zprofile', '.zshrc']) {
@@ -202,7 +204,7 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
   for (const [key, value] of Object.entries(process.env)) {
     if (
       value !== undefined &&
-      !/^(ORCA_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(key)
+      !/^(AGENT_LOFT_|ORCA_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(key)
     ) {
       env[key] = value
     }
@@ -211,15 +213,20 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
     ...env,
     PATH: `${join(standIn, 'bin')}${delimiter}${env.PATH ?? ''}`,
     ZDOTDIR: join(standIn, 'zdot'),
-    ORCA_CLI_COMMAND: join(standIn, 'bin', 'orca'),
+    AGENT_LOFT_CLI_COMMAND: join(standIn, 'bin', 'agent-loft'),
+    ORCA_CLI_COMMAND: join(standIn, 'bin', 'agent-loft'),
+    AGENT_LOFT_EVAL_STATE: join(evalFolder(home), 'state.json'),
     ORCA_EVAL_STATE: join(evalFolder(home), 'state.json'),
+    AGENT_LOFT_EVAL_LOG: join(evalFolder(home), 'log.jsonl'),
     ORCA_EVAL_LOG: join(evalFolder(home), 'log.jsonl'),
     // A real gh reached past the stand-in (by absolute path) finds no login of the owner's.
     GH_CONFIG_DIR: join(evalFolder(home), 'no-gh'),
     // `orca status` reads the app's metadata directly, past the stand-in; point it at nothing.
+    AGENT_LOFT_USER_DATA_PATH: join(evalFolder(home), 'no-orca'),
     ORCA_USER_DATA_PATH: join(evalFolder(home), 'no-orca'),
     // A bot is a native chat; without these, chat-only commands refuse before the stand-in.
     ORCA_AGENT_SESSION_ID: randomUUID(),
+    AGENT_LOFT_STRUCTURED_SESSION: '1',
     ORCA_STRUCTURED_SESSION: '1',
     // No real publication: Claude's Artifact tool would post to the owner's account.
     CLAUDE_CODE_DISABLE_ARTIFACT: '1',
@@ -241,7 +248,7 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
 }
 
 // Pinned for a comparable run; absent, the agent CLI's own default (which the report names).
-const MODEL = process.env.ORCA_BOT_EVAL_MODEL
+const MODEL = process.env.AGENT_LOFT_BOT_EVAL_MODEL ?? process.env.ORCA_BOT_EVAL_MODEL
 
 export function agentArgs(agent: EvalAgent, preamble: string, message: string, home: string) {
   return agent === 'claude'

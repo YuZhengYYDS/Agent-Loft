@@ -1,3 +1,4 @@
+import { selectedPath, projectFiles } from '../../shared/project-file-paths'
 import { access, mkdtemp, readFile, rm, stat, statfs, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -56,6 +57,7 @@ export function createHostEnvironmentDoctorDeps(
     findCommands: (commands) => findCommandsOnLocalPath(commands, { env: baseEnv() }),
     detectAgents: () => detectInstalledAgents(),
     readFile: (path) => readFile(path, 'utf8').catch(() => null),
+    projectFile: root => selectedPath(root, projectFiles),
     exists: (path) =>
       access(path).then(
         () => true,

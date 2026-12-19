@@ -88,7 +88,7 @@ export function normalizeProjectCommands(value: unknown): OrcaProjectCommand[] {
   return commands
 }
 
-/** Parse names-only secret declarations from orca.yaml; raw values and vault references are ignored by design. */
+/** Parse names-only secret declarations from agent-loft.yaml; raw values and vault references are ignored by design. */
 export function normalizeSecretDeclarations(value: unknown): ProjectSecretDeclaration[] {
   if (!Array.isArray(value)) {
     return []

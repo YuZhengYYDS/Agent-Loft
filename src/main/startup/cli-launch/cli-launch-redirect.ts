@@ -73,7 +73,7 @@ export function maybeRedirectCliLaunch(
     })
     return { redirected: false }
   }
-  if (env[REDIRECT_ATTEMPT_ENV] === '1') {
+  if ((env.AGENT_LOFT_CLI_LAUNCH_REDIRECTED ?? env[REDIRECT_ATTEMPT_ENV]) === '1') {
     process.stderr.write('Unable to start the Orca CLI through Electron node mode.\n')
     return { redirected: true, status: 1 }
   }
@@ -144,12 +144,13 @@ function execDirectServe(
 ): void {
   const childEnv = buildElectronRunAsNodeEnv(env)
   // Do not fence server terminals with the redirect marker; exec sets ELECTRON_RUN_AS_NODE itself.
+  delete childEnv.AGENT_LOFT_CLI_LAUNCH_REDIRECTED
   delete childEnv[REDIRECT_ATTEMPT_ENV]
   if (serve.userDataPath) {
-    childEnv.ORCA_USER_DATA_PATH = serve.userDataPath
+    childEnv.AGENT_LOFT_USER_DATA_PATH = childEnv.ORCA_USER_DATA_PATH = serve.userDataPath
   }
   if (serve.noSandbox) {
-    childEnv[ELECTRON_NO_SANDBOX_REQUEST_ENV] = '1'
+    childEnv.AGENT_LOFT_ELECTRON_NO_SANDBOX = childEnv[ELECTRON_NO_SANDBOX_REQUEST_ENV] = '1'
   }
   try {
     execve(execPath, [execPath, cliEntryPath, ...serve.args], childEnv)
@@ -324,10 +325,11 @@ function getPathApi(platform: NodeJS.Platform): typeof win32 | typeof posix {
 function buildElectronRunAsNodeEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const childEnv = { ...env }
   // Preserve user Node options while hiding them from Electron bootstrap.
-  childEnv.ORCA_NODE_OPTIONS = env.NODE_OPTIONS ?? ''
-  childEnv.ORCA_NODE_REPL_EXTERNAL_MODULE = env.NODE_REPL_EXTERNAL_MODULE ?? ''
+  childEnv.AGENT_LOFT_NODE_OPTIONS = childEnv.ORCA_NODE_OPTIONS = env.NODE_OPTIONS ?? ''
+  childEnv.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE = childEnv.ORCA_NODE_REPL_EXTERNAL_MODULE =
+    env.NODE_REPL_EXTERNAL_MODULE ?? ''
   childEnv.ELECTRON_RUN_AS_NODE = '1'
-  childEnv[REDIRECT_ATTEMPT_ENV] = '1'
+  childEnv.AGENT_LOFT_CLI_LAUNCH_REDIRECTED = childEnv[REDIRECT_ATTEMPT_ENV] = '1'
   delete childEnv.NODE_OPTIONS
   delete childEnv.NODE_REPL_EXTERNAL_MODULE
   return childEnv

@@ -1,3 +1,4 @@
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
 import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
 import type { MessageRow } from '../../db/orchestration-records'
@@ -48,7 +49,7 @@ export function structuredMailWasDeliveredWhole(
   const images = botItemMailImageBlocks(message)
   if (
     !mail ||
-    mail.mailbox !== attempt.mailbox_handle ||
+    canonicalSessionAddress(mail.mailbox) !== canonicalSessionAddress(attempt.mailbox_handle) ||
     !Array.isArray(body.blocks) ||
     body.blocks.length !== 1 + images.length ||
     images.some((image, index) => {

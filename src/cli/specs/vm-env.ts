@@ -9,7 +9,7 @@ export const VM_ENV_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'path', 'run-setup'],
     notes: [
       'Runs on the machine you call it from, against the checkout at --path (default: the current directory).',
-      'Checks required CLIs (git plus what the repo manifests imply), coding-agent CLIs and their sign-in, that the Git remote is reachable and a dry-run push is authorized, the orca.yaml setup script, and free disk space.',
+      'Checks required CLIs (git plus what the repo manifests imply), coding-agent CLIs and their sign-in, that the Git remote is reachable and a dry-run push is authorized, the agent-loft.yaml setup script, and free disk space.',
       'Without --run-setup it only reports whether setup has run here. --run-setup runs scripts.setup again and fails on a nonzero exit; it can take minutes and changes the checkout like a normal setup run.',
       'Exits 1 when any check fails. Warnings keep ok: true, so read every check before calling the environment clean.'
     ],

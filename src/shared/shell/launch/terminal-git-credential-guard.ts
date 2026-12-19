@@ -15,7 +15,10 @@ export function applyTerminalGitCredentialPromptGuard(
     deferGitConfigGuardToHost?: boolean
   }
 ): boolean {
-  const explicitlyGuarded = env[TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV] === 'guard'
+  const explicitlyGuarded =
+    (env.AGENT_LOFT_INTERNAL_TERMINAL_GIT_CREDENTIAL_GUARD_POLICY ??
+      env[TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV]) === 'guard'
+  delete env.AGENT_LOFT_INTERNAL_TERMINAL_GIT_CREDENTIAL_GUARD_POLICY
   delete env[TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV]
 
   const shouldGuard =
@@ -36,6 +39,7 @@ export function applyTerminalGitCredentialPromptGuard(
   }
 
   // The daemon reapplies the guard after merging inherited env; send the policy and scalar guards.
+  delete env.AGENT_LOFT_INTERNAL_TERMINAL_GIT_CREDENTIAL_GUARD_POLICY
   env[TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV] = 'guard'
   for (const [key, value] of Object.entries(guarded)) {
     if (typeof value !== 'string') {

@@ -1,3 +1,4 @@
+import { isExternalLinkProtocol, startsWithExternalLink } from '../../external-link-scheme'
 import {
   PAIRING_OFFER_VERSION,
   PairingOfferSchema,
@@ -35,7 +36,7 @@ export function encodePairingOffer(offer: PairingOffer): string {
     throw new Error('Pairing offer exceeds safe size')
   }
   // Android camera intents and Expo Router retain custom-scheme query parameters more reliably than fragments.
-  return `orca://pair?code=${base64url}`
+  return `agent-loft://pair?code=${base64url}`
 }
 
 export function decodePairingOffer(url: string): PairingOffer {
@@ -44,7 +45,7 @@ export function decodePairingOffer(url: string): PairingOffer {
   }
   const code = extractPairingCodeFromUrl(url)
   if (!code) {
-    throw new Error('Invalid pairing URL: must start with orca://pair and include a pairing code')
+    throw new Error('Invalid pairing URL: must start with agent-loft://pair and include a pairing code')
   }
   return decodePairingBase64(code)
 }
@@ -56,8 +57,8 @@ function extractPairingCodeFromUrl(url: string): string | null {
   } catch {
     return null
   }
-  // Exact pairing host prevents prefix matches such as orca://pairing from carrying runtime credentials.
-  if (parsed.protocol !== 'orca:' || parsed.hostname !== 'pair') {
+  // Exact pairing host prevents prefix matches such as agent-loft://pairing from carrying runtime credentials.
+  if (!isExternalLinkProtocol(parsed.protocol) || parsed.hostname !== 'pair') {
     return null
   }
   if (parsed.pathname !== '' && parsed.pathname !== '/') {
@@ -80,7 +81,7 @@ export function parsePairingCode(input: string): PairingOffer | null {
     return null
   }
   try {
-    if (trimmed.toLowerCase().startsWith('orca://')) {
+    if (startsWithExternalLink(trimmed)) {
       return decodePairingOffer(trimmed)
     }
     return decodePairingBase64(trimmed)
@@ -101,7 +102,7 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return { ok: false, reason: 'extra-text-or-quotes' }
   }
 
-  const isOrcaUrl = trimmed.toLowerCase().startsWith('orca://')
+  const isOrcaUrl = startsWithExternalLink(trimmed)
   let code: string
   if (isOrcaUrl) {
     const extracted = extractPairingCodeFromUrl(trimmed)
@@ -168,7 +169,7 @@ function stripOuterWrappers(value: string): string {
 
 function hasSurroundingQuotesOrExtraText(trimmed: string): boolean {
   const lower = trimmed.toLowerCase()
-  const pairIndex = lower.indexOf('orca://pair')
+  const pairIndex = lower.search(/(?:agent-loft|orca):\/\/pair/)
   if (pairIndex > 0) {
     return true
   }
@@ -178,7 +179,7 @@ function hasSurroundingQuotesOrExtraText(trimmed: string): boolean {
   const unwrapped = stripOuterWrappers(trimmed).trim()
   if (
     unwrapped !== trimmed &&
-    (unwrapped.toLowerCase().startsWith('orca://') || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(unwrapped))
+    (startsWithExternalLink(unwrapped) || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(unwrapped))
   ) {
     return true
   }

@@ -1,3 +1,4 @@
+import { removalKeys } from '../../../shared/loft-env'
 import { isBunAotExecutable } from '../../../shared/runtime/bun-compiled-executable'
 import { getLegacyOpenCodeEnvKeysToDelete } from '../../opencode/status-hooks/legacy-shared-config-dir'
 import { restoreManagedDataAccountEnvironment } from '../../../shared/agent-launch/environment/managed-data-account-environment'
@@ -32,7 +33,7 @@ import { REMOTE_VIEWER_CLIPBOARD_ENV } from '../../../shared/clipboard/remote-vi
 import { ORCAD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { stripInheritedAgentSessionEnv } from '../../../shared/agent-launch/startup/parent-agent-session-env'
 
-const PANE_IDENTITY_ENV_KEYS = [
+const PANE_IDENTITY_ENV_KEYS = removalKeys([
   'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
@@ -44,7 +45,7 @@ const PANE_IDENTITY_ENV_KEYS = [
   REMOTE_VIEWER_CLIPBOARD_ENV,
   // A server's own launch env; a user's `orcad` in this shell is not that server.
   ...ORCAD_SERVER_LAUNCH_ENV_KEYS
-] as const
+])
 const WINDOWS_PATH_ENV_KEY_RE = /^path$/i
 
 function composeGuardedDaemonGitConfigEnv(
@@ -52,7 +53,10 @@ function composeGuardedDaemonGitConfigEnv(
   explicitEnv: Record<string, string> | undefined,
   launchAgent: TuiAgent | undefined
 ): void {
-  const policy = explicitEnv?.[TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV]
+  const policy =
+    explicitEnv?.AGENT_LOFT_INTERNAL_TERMINAL_GIT_CREDENTIAL_GUARD_POLICY ??
+    explicitEnv?.[TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV]
+  delete env.AGENT_LOFT_INTERNAL_TERMINAL_GIT_CREDENTIAL_GUARD_POLICY
   delete env[TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV]
   if (policy !== 'guard' && launchAgent === undefined) {
     return
@@ -65,7 +69,7 @@ function deleteRequestedDaemonEnvKeys(
   env: Record<string, string>,
   keys: readonly string[] | undefined
 ): void {
-  const userDataPath = process.env.ORCA_USER_DATA_PATH
+  const userDataPath = process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH
   if (userDataPath) {
     for (const key of getLegacyOpenCodeEnvKeysToDelete(env, userDataPath, {})) {
       delete env[key]
@@ -74,13 +78,14 @@ function deleteRequestedDaemonEnvKeys(
   // Persistent daemon state may differ from Electron; remove CODEX_HOME only if its Orca overlay owns it.
   const deleteOrcaOwnedCodexHome =
     keys?.includes('ORCA_CODEX_HOME') === true &&
-    env.ORCA_CODEX_HOME !== undefined &&
-    env.CODEX_HOME === env.ORCA_CODEX_HOME
+    (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME) !== undefined &&
+    env.CODEX_HOME === (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)
   // A merged caller config can supersede the daemon's recorded overlay source.
   if (
     keys?.includes('ORCA_OPENCODE_CONFIG_DIR') &&
     (env.OPENCODE_CONFIG_DIR === undefined ||
-      env.OPENCODE_CONFIG_DIR === env.ORCA_OPENCODE_CONFIG_DIR)
+      env.OPENCODE_CONFIG_DIR ===
+        (env.AGENT_LOFT_OPENCODE_CONFIG_DIR ?? env.ORCA_OPENCODE_CONFIG_DIR))
   ) {
     restoreOrStripOverlayEnv(
       env,
@@ -145,7 +150,7 @@ function promoteAgentTeamsShimPath(
   env: Record<string, string>,
   requestedPath: string | undefined
 ): void {
-  if (!env.ORCA_AGENT_TEAMS_TEAM_ID || !requestedPath) {
+  if (!(env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? env.ORCA_AGENT_TEAMS_TEAM_ID) || !requestedPath) {
     return
   }
   const normalizedRequestedPath =
@@ -167,8 +172,13 @@ function removeInheritedDevAgentHookEndpoint(
   env: Record<string, string>,
   explicitEnv: Record<string, string> | undefined
 ): void {
-  if (explicitEnv?.ORCA_AGENT_HOOK_ENV === 'development' && !explicitEnv.ORCA_AGENT_HOOK_ENDPOINT) {
+  if (
+    (explicitEnv?.AGENT_LOFT_AGENT_HOOK_ENV ?? explicitEnv?.ORCA_AGENT_HOOK_ENV) ===
+      'development' &&
+    !(explicitEnv?.AGENT_LOFT_AGENT_HOOK_ENDPOINT ?? explicitEnv?.ORCA_AGENT_HOOK_ENDPOINT)
+  ) {
     // Preserve explicit endpoints used by hooks that scrub token-like environment variables.
+    delete env.AGENT_LOFT_AGENT_HOOK_ENDPOINT
     delete env.ORCA_AGENT_HOOK_ENDPOINT
   }
 }
@@ -183,10 +193,12 @@ export function createDaemonPtyEnvironment(opts: PtySubprocessOptions): Record<s
     TERM: 'xterm-256color',
     COLORTERM: 'truecolor',
     TERM_PROGRAM: 'Orca',
-    TERM_PROGRAM_VERSION: process.env.ORCA_APP_VERSION ?? '0.0.0-dev',
+    TERM_PROGRAM_VERSION:
+      process.env.AGENT_LOFT_APP_VERSION ?? process.env.ORCA_APP_VERSION ?? '0.0.0-dev',
     FORCE_HYPERLINK: '1'
   } satisfies Record<string, string>
-  if (opts.env?.[ORCA_IMAGE_PROTOCOL_ENV] === undefined) {
+  if ((opts.env?.AGENT_LOFT_IMAGE_PROTOCOL ?? opts.env?.[ORCA_IMAGE_PROTOCOL_ENV]) === undefined) {
+    delete env.AGENT_LOFT_IMAGE_PROTOCOL
     delete env[ORCA_IMAGE_PROTOCOL_ENV]
   }
   stripLegacyTerminalShimEnv(env, process.platform)
@@ -205,7 +217,8 @@ export function createDaemonPtyEnvironment(opts: PtySubprocessOptions): Record<s
   if (opts.env?.HISTFILE === undefined) {
     dropInheritedOrcaHistFile(env)
   }
-  if (opts.env?.ORCA_HISTFILE === undefined) {
+  if ((opts.env?.AGENT_LOFT_HISTFILE ?? opts.env?.ORCA_HISTFILE) === undefined) {
+    delete env.AGENT_LOFT_HISTFILE
     delete env.ORCA_HISTFILE
   }
   removeInheritedDevAgentHookEndpoint(env, opts.env)
@@ -260,6 +273,6 @@ export function finalizeDaemonPtyEnvironment(
   }
   // A Bun AOT binary cannot run arbitrary .cjs hook scripts; let hook scripts use their Electron/Node path.
   if (process.platform === 'win32' && !isBunAotExecutable()) {
-    env.ORCA_AGENT_HOOK_NODE = process.execPath
+    env.AGENT_LOFT_AGENT_HOOK_NODE = env.ORCA_AGENT_HOOK_NODE = process.execPath
   }
 }

@@ -235,6 +235,7 @@ export abstract class OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
       ...cleanBaseEnv,
       ...agentTeamsEnv,
       ...this.buildAgentHookPtyEnv?.(),
+      AGENT_LOFT_WORKSPACE_ID: scope.id,
       ORCA_WORKSPACE_ID: scope.id
     }
     if (!scope.folderWorkspace) {
@@ -242,7 +243,9 @@ export abstract class OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
     }
     return {
       ...env,
+      AGENT_LOFT_PROJECT_GROUP_ID: scope.folderWorkspace.projectGroupId,
       ORCA_PROJECT_GROUP_ID: scope.folderWorkspace.projectGroupId,
+      AGENT_LOFT_WORKSPACE_ROOT: scope.folderWorkspace.folderPath,
       ORCA_WORKSPACE_ROOT: scope.folderWorkspace.folderPath
     }
   }

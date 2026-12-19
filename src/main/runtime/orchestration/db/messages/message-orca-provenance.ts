@@ -1,6 +1,6 @@
 import type { WorkerSettings } from '../../../../../shared/orchestration/workers/worker-settings'
 import { OrchestrationError } from '../../orchestration-error'
-import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
+import { isBotItemMailSender } from '../../../../../shared/bots/bot-item-mail-sender'
 
 export const BOT_SIDE_CHAT_NOTICE_SENDER = 'orca:side-chat'
 
@@ -18,7 +18,7 @@ export function callerMailProvenance(msg: {
   if (
     orcaAuthored !== 'item-mail' &&
     orcaAuthored !== 'side-chat-notice' &&
-    (from === BOT_ITEM_MAIL_SENDER || from === BOT_SIDE_CHAT_NOTICE_SENDER)
+    (isBotItemMailSender(from) || from === BOT_SIDE_CHAT_NOTICE_SENDER)
   ) {
     throw new OrchestrationError('invalid_argument', `${from} is Orca's own sender.`)
   }

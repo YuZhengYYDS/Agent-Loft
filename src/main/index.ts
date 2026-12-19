@@ -164,8 +164,8 @@ const handleMacAppActivation = createMacAppActivationHandler({
 })
 
 // Keep local diagnostics, but never upload Agent Loft events to the upstream project.
-process.env.ORCA_TELEMETRY_DISABLED = '1'
-process.env.ORCA_WINDOWS_BRIDGE_ONEHOP = '0'
+process.env.AGENT_LOFT_TELEMETRY_DISABLED = process.env.ORCA_TELEMETRY_DISABLED = '1'
+process.env.AGENT_LOFT_WINDOWS_BRIDGE_ONEHOP = process.env.ORCA_WINDOWS_BRIDGE_ONEHOP = '0'
 
 // Before anything spawns: no child may inherit Orca's std handles.
 clearWindowsStdHandleInheritance()

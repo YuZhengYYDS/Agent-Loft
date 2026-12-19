@@ -33,7 +33,9 @@ export function resolveSetupAgentSequenceLaunchCommand(
   env: Record<string, string | undefined>,
   fallbackCommand: string | undefined
 ): string | undefined {
-  const sequencedStartup = env[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]?.trim()
+  const sequencedStartup = (
+    env.AGENT_LOFT_SEQUENCED_STARTUP_COMMAND ?? env[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]
+  )?.trim()
   return sequencedStartup || fallbackCommand
 }
 
@@ -75,6 +77,7 @@ export function createSequencedSetupAgentCommands(args: {
       startupEnv: {
         [SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]: args.startupCommand,
         // Why env: inlined, the wrappers push the encoded gate past the pane's command-line budget.
+        AGENT_LOFT_SEQUENCED_STARTUP_SCRIPT: getPowerShellAgentWrappers(),
         [SETUP_AGENT_SEQUENCE_STARTUP_SCRIPT_ENV]: getPowerShellAgentWrappers()
       }
     }
@@ -101,6 +104,7 @@ export function createSequencedSetupAgentCommands(args: {
     startupCommand: `bash -c 'eval "$${SETUP_AGENT_SEQUENCE_STARTUP_SCRIPT_ENV}"'`,
     startupEnv: {
       [SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]: args.startupCommand,
+      AGENT_LOFT_SEQUENCED_STARTUP_SCRIPT: startupScript,
       [SETUP_AGENT_SEQUENCE_STARTUP_SCRIPT_ENV]: startupScript
     }
   }

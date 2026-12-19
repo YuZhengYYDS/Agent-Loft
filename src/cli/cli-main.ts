@@ -128,7 +128,7 @@ export async function runCliMain(
       )
     )
     // Every client below uses the default profile; a foreign pane handle must not reach it.
-    if (process.env.ORCA_TERMINAL_HANDLE) {
+    if (process.env.AGENT_LOFT_TERMINAL_HANDLE ?? process.env.ORCA_TERMINAL_HANDLE) {
       const fence = await import('./runtime/connection/runtime-source-fence.js')
       fence.dropForeignTerminalHandle(process.env)
     }
@@ -183,8 +183,11 @@ export async function runCliMain(
           environmentSelector:
             typeof environmentSelector === 'string'
               ? { value: environmentSelector, label: '--environment' }
-              : process.env.ORCA_ENVIRONMENT
-                ? { value: process.env.ORCA_ENVIRONMENT, label: 'ORCA_ENVIRONMENT' }
+              : (process.env.AGENT_LOFT_ENVIRONMENT ?? process.env.ORCA_ENVIRONMENT)
+                ? {
+                    value: process.env.AGENT_LOFT_ENVIRONMENT ?? process.env.ORCA_ENVIRONMENT ?? '',
+                    label: 'ORCA_ENVIRONMENT'
+                  }
                 : null
         })
     // Stored host identities use ids, so canonicalize names before any downstream comparison.
@@ -229,7 +232,10 @@ export async function runCliMain(
         (parsed.flags.has('environment') ||
           parsed.flags.has('pairing-code') ||
           (typeof hostFlag === 'string' && hostFlag.startsWith('runtime:')) ||
-          Boolean(process.env.ORCA_ENVIRONMENT?.trim() || process.env.ORCA_PAIRING_CODE?.trim())),
+          Boolean(
+            (process.env.AGENT_LOFT_ENVIRONMENT ?? process.env.ORCA_ENVIRONMENT)?.trim() ||
+            (process.env.AGENT_LOFT_PAIRING_CODE ?? process.env.ORCA_PAIRING_CODE)?.trim()
+          )),
       remoteServer: describeRemoteServerSelection(parsed.flags),
       conciseOrchestration: parsed.commandPath[0] === 'orchestration' && !parsed.flags.has('full')
     })
@@ -284,8 +290,8 @@ async function runAgentTeamsTmuxShim(argv: string[]): Promise<void> {
     }>(
       'agentTeams.tmuxCompat',
       {
-        teamId: process.env.ORCA_AGENT_TEAMS_TEAM_ID,
-        token: process.env.ORCA_AGENT_TEAMS_TOKEN,
+        teamId: process.env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? process.env.ORCA_AGENT_TEAMS_TEAM_ID,
+        token: process.env.AGENT_LOFT_AGENT_TEAMS_TOKEN ?? process.env.ORCA_AGENT_TEAMS_TOKEN,
         envPane: process.env.TMUX_PANE,
         cwd: process.cwd(),
         argv

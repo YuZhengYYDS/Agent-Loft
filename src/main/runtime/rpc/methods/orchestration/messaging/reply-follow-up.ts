@@ -85,8 +85,13 @@ export function refusedReplyFollowUp(
     const creator = creatorSession(db, replier.identity).sessionId
     const ownWorker = creator !== null && botOfSession(runtime.bots, creator)?.id === senderBot.id
     // The mail's reader: its own address, or the Run it coordinates or the Dispatch it holds.
+    const { address, orcaSessionId, terminalHandle } = replier.identity
     const reader =
-      replier.identity.address === original.to_handle ||
+      address === original.to_handle ||
+      (terminalHandle === null &&
+        orcaSessionId !== null &&
+        parseOrcaSessionAddress(address) === orcaSessionId &&
+        parseOrcaSessionAddress(original.to_handle) === orcaSessionId) ||
       partyReadsRoleMailbox(db, original.to_handle, replier.identity)
     if (ownWorker || reader) {
       return null

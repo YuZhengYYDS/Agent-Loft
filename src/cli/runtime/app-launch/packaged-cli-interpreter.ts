@@ -3,12 +3,15 @@ import { accessSync, constants } from 'node:fs'
 import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
 import { RuntimeClientError } from '../connection/types'
 
-const electron = process.env.ORCA_CLI_ELECTRON_EXECUTABLE
+const electron =
+  process.env.AGENT_LOFT_CLI_ELECTRON_EXECUTABLE ?? process.env.ORCA_CLI_ELECTRON_EXECUTABLE
+delete process.env.AGENT_LOFT_CLI_ELECTRON_EXECUTABLE
 delete process.env.ORCA_CLI_ELECTRON_EXECUTABLE
 const packagedElectron =
   process.platform === 'darwin' && electron && isAbsolute(electron) ? electron : null
 
-const appRoot = process.env.ORCA_CLI_APP_ROOT
+const appRoot = process.env.AGENT_LOFT_CLI_APP_ROOT ?? process.env.ORCA_CLI_APP_ROOT
+delete process.env.AGENT_LOFT_CLI_APP_ROOT
 delete process.env.ORCA_CLI_APP_ROOT
 // A compiled runtime lives in the profile and its __dirname names the build machine's checkout.
 const packagedAppRoot = isBunCompiledExecutable() && appRoot && isAbsolute(appRoot) ? appRoot : null

@@ -12,7 +12,7 @@ export function createOrcadStartupTiming(
   write: (line: string) => void = (line) => console.error(line),
   onPhaseStart?: (name: string) => void
 ) {
-  const enabled = env[ORCAD_STARTUP_TIMING_ENV] === '1'
+  const enabled = (env.AGENT_LOFT_E2E_ORCAD_STARTUP_TIMING ?? env[ORCAD_STARTUP_TIMING_ENV]) === '1'
   const phases: OrcadStartupPhase[] = []
   return {
     async time<T>(name: string, run: () => Promise<T>): Promise<T> {

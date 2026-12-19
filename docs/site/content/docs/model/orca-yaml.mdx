@@ -1,9 +1,11 @@
 ---
-title: orca.yaml & .worktreeinclude
+title: agent-loft.yaml & .worktreeinclude
 description: Local worktree setup, terminal defaults, shared directories, and copied files.
 ---
 
-Put `orca.yaml` and `.worktreeinclude` at the repository root. `orca.yaml` supplies project defaults; `.worktreeinclude` lists ignored files to carry into new worktrees. Commit these configuration files so other users can use the same rules. Keep secrets in the ignored files they refer to.
+Put `agent-loft.yaml` and `.worktreeinclude` at the repository root. `agent-loft.yaml` supplies project defaults; `.worktreeinclude` lists ignored files to carry into new worktrees. Commit these configuration files so other users can use the same rules. Keep secrets in the ignored files they refer to.
+
+Agent Loft 1.6.5 also reads `orca.yaml` when `agent-loft.yaml` is absent. If both exist, only `agent-loft.yaml` is used, even when it is invalid.
 
 This reference covers **local Git worktrees**. [Folder workspaces](/docs/model/worktrees#multi-repo-project-groups--folder-workspaces) do not create a Git checkout or run these copy/share steps. For other execution targets, see [Ways to run Orca](/docs/ways-to-run).
 
@@ -43,7 +45,7 @@ All keys are optional. Script, title, command, and path values must be strings; 
 | `worktree.sharedDirectories` | List of repository-relative directory paths. Only existing, gitignored directories are shared.                                                                                                        | Only the user's Settings shared paths apply.                                  |
 | `environmentRecipes`         | List of per-workspace environment recipes. See [Cloud VMs](/docs/ways-to-run#4-cloud-vms-per-workspace-environments) and the `orca-per-workspace-env` skill for recipe fields and lifecycle commands. | No project recipes.                                                           |
 
-`scripts` and `worktree` must be mappings; `defaultTabs`, `environmentRecipes`, and `sharedDirectories` must be lists. `setupRunPolicy` and `commandSourcePolicy` are **Settings values**, not accepted `orca.yaml` keys.
+`scripts` and `worktree` must be mappings; `defaultTabs`, `environmentRecipes`, and `sharedDirectories` must be lists. `setupRunPolicy` and `commandSourcePolicy` are **Settings values**, not accepted `agent-loft.yaml` keys.
 
 ### Parse failures and limits
 
@@ -64,11 +66,11 @@ The **primary checkout** is the repository folder registered in Orca. It may be 
 
 | Configuration                                         | Read from                                                                                    |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Setup script, setup startup policy, and `defaultTabs` | The **new worktree's** `orca.yaml`.                                                          |
-| Shared directory rules and their source directories   | The **primary checkout's** `orca.yaml` and filesystem.                                       |
+| Setup script, setup startup policy, and `defaultTabs` | The **new worktree's** `agent-loft.yaml`.                                                          |
+| Shared directory rules and their source directories   | The **primary checkout's** `agent-loft.yaml` and filesystem.                                       |
 | Copy rules and their source files                     | The **primary checkout's** `.worktreeinclude` and filesystem.                                |
-| Archive script                                        | The **primary checkout's** `orca.yaml`, executed with the worktree as its working directory. |
-| Issue command                                         | The **primary checkout's** `.orca/issue-command`, then its `orca.yaml`.                      |
+| Archive script                                        | The **primary checkout's** `agent-loft.yaml`, executed with the worktree as its working directory. |
+| Issue command                                         | The **primary checkout's** `.orca/issue-command`, then its `agent-loft.yaml`.                      |
 
 Changing a feature branch's `.worktreeinclude` or shared-directory list does not update the primary checkout. Before creating another worktree, make sure the primary checkout has the intended rules and the ignored source paths. Setup and tab defaults instead follow the revision checked out in the new worktree. These defaults are applied during creation; they do not synchronize existing tabs or files.
 
@@ -76,15 +78,15 @@ Changing a feature branch's `.worktreeinclude` or shared-directory list does not
 
 In **Settings → Repository**, setup can run automatically, ask each time, or be skipped by default. A new repository defaults to running setup. The [CLI](/docs/cli/reference#worktrees) accepts `--setup run|skip|inherit`; `inherit` follows that Settings policy. A valid file does not bypass Orca's command approval.
 
-**Command source & orca.yaml** controls setup and archive scripts:
+**Command source & agent-loft.yaml** controls setup and archive scripts:
 
 | Settings choice                    | Scripts used                                    |
 | ---------------------------------- | ----------------------------------------------- |
-| **orca.yaml only** (`shared-only`) | Only the YAML hook; a local hook is ignored.    |
+| **agent-loft.yaml only** (`shared-only`) | Only the YAML hook; a local hook is ignored.    |
 | **Local only** (`local-only`)      | Only the local hook; the YAML hook is ignored.  |
 | **Run both** (`run-both`)          | YAML first, then local, joined into one script. |
 
-When no source choice is saved, a nonempty local hook selects **Local only** for that hook; otherwise Orca uses **orca.yaml only**. Shared directories are independent of this command-source choice.
+When no source choice is saved, a nonempty local hook selects **Local only** for that hook; otherwise Orca uses **agent-loft.yaml only**. Shared directories are independent of this command-source choice.
 
 Setup runs in a **Setup** terminal. On macOS/Linux, Orca writes a Bash runner with `set -e`; supported shell options on a leading `#!` line are replayed. On native Windows, the runner uses `.cmd` syntax. `if`, `for`, `( )` blocks, `rem`, `::`, labels and `^` continuations run as written, and Orca puts `call` before each command so npm and pnpm `.cmd` shims return to the script. Setup stops after any line that fails, including lines inside blocks; a one-line `for` is checked after its last pass. `exit /b N` sets the setup exit code. A leading POSIX-shell `#!` line opts into Bash only when Git Bash is configured and available; otherwise the `.cmd` runner refuses the script before running any commands. Choosing PowerShell as the terminal does not turn a setup script into PowerShell code.
 
@@ -121,7 +123,7 @@ All three mechanisms take paths relative to the primary checkout and preserve an
 | Mechanism                                         | Source entries                                                                                  | Result in a new local worktree                                                                                                                  |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Settings → Repository → Worktree Shared Paths** | Personal repository setting; existing files or directories.                                     | APFS clone-copy on macOS when available; otherwise a link. A clone has independent contents, while a link shares edits.                         |
-| `worktree.sharedDirectories`                      | Existing, **gitignored directories** listed in the primary `orca.yaml`. Adds to Settings paths. | Always a link to the primary directory, including on APFS. Windows tries a directory junction before a symlink. Edits affect the shared source. |
+| `worktree.sharedDirectories`                      | Existing, **gitignored directories** listed in the primary `agent-loft.yaml`. Adds to Settings paths. | Always a link to the primary directory, including on APFS. Windows tries a directory junction before a symlink. Edits affect the shared source. |
 | `.worktreeinclude`                                | Existing, **gitignored files or directories** listed in the primary checkout.                   | Private copy, using APFS clone-copy when available and ordinary copying otherwise. It never falls back to a shared link.                        |
 
 YAML shared paths normalize backslashes to `/`, remove a leading `./` and trailing `/`, and deduplicate. Absolute paths, drive-prefixed paths, empty path segments, `.`/`..` segments, and any `.git` segment are rejected. A file, missing directory, or non-ignored directory is skipped.

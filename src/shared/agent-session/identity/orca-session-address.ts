@@ -1,9 +1,9 @@
 import { isAgentSessionId } from './agent-session-id'
 import { isTerminalHandle } from '../../terminal/terminal-handle-prefix'
-import { ORCA_SESSION_ADDRESS_PREFIX } from './orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX, hasSessionAddressPrefix } from './orca-session-address-prefix'
 
 /** Orca-minted structured session identity (record id/ORCA_AGENT_SESSION_ID), never provider identity. Orchestration stores bare lineage-root ids after /clear,
- * not live replacement ids; derive mail spelling orca_session_id:<id> alongside run:/dispatch: addresses.
+ * not live replacement ids; derive mail spelling agent_loft_session_id:<id> alongside run:/dispatch: addresses.
  * Resolve execution location from records. PTYs have no id today; never use pane keys because later agents inherit panes. */
 
 declare const orcaSessionIdBrand: unique symbol
@@ -11,7 +11,7 @@ declare const orcaSessionAddressBrand: unique symbol
 
 /** A bare Orca session id; only `isOrcaSessionId` and `parseOrcaSessionAddress` produce one. */
 export type OrcaSessionId = string & { readonly [orcaSessionIdBrand]: true }
-/** An `orca_session_id:<id>` mail address; only `formatOrcaSessionAddress` produces one. */
+/** An `agent_loft_session_id:<id>` mail address; only `formatOrcaSessionAddress` produces one. */
 export type OrcaSessionAddress = string & { readonly [orcaSessionAddressBrand]: true }
 
 export function isOrcaSessionId(id: string): id is OrcaSessionId {
@@ -37,13 +37,24 @@ export function formatOrcaSessionAddress(orcaSessionId: OrcaSessionId): OrcaSess
   return address
 }
 
-/** The bare Orca session id of an `orca_session_id:<id>` address; anything else reads as null. */
+/** The bare Orca session id of an `agent_loft_session_id:<id>` address; anything else reads as null. */
 export function parseOrcaSessionAddress(address: string | null | undefined): OrcaSessionId | null {
-  if (!address?.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) {
+  if (!hasSessionAddressPrefix(address)) {
     return null
   }
-  const id = address.slice(ORCA_SESSION_ADDRESS_PREFIX.length)
+  const id = address.slice(address.indexOf(':') + 1)
   return isOrcaSessionId(id) ? id : null
+}
+
+export function canonicalSessionAddress(address: string): string {
+  const id = parseOrcaSessionAddress(address)
+  return id ? formatOrcaSessionAddress(id) : address
+}
+
+// Only bot chat selectors accept an outer chat: wrapper or a bare id.
+export function parseBotChatSessionId(chat: string): OrcaSessionId | null {
+  const id = chat.startsWith('chat:') ? chat.slice('chat:'.length) : chat
+  return parseOrcaSessionAddress(id) ?? (isOrcaSessionId(id) ? id : null)
 }
 
 function isOrcaSessionAddress(address: string): address is OrcaSessionAddress {

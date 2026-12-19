@@ -86,10 +86,14 @@ export class RuntimeSkillInstallCommands {
   ): Promise<SkillInstallResult> {
     await this.refuseSshDestination(request.destination)
     await this.host.skillTransactionRecovery
+    const configuredOverride =
+      process.env.AGENT_LOFT_SKILL_PACKAGE_DOWNLOAD_ORIGINS ??
+      process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS
     const origins = ['https://storage.googleapis.com']
-    if (!this.host.isPackaged() && process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS) {
+    if (!this.host.isPackaged() && configuredOverride) {
       origins.push(
-        ...process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS.split(',')
+        ...configuredOverride
+          .split(',')
           .map((value) => value.trim())
           .filter(Boolean)
       )
@@ -154,10 +158,14 @@ export class RuntimeSkillInstallCommands {
     try {
       await this.refuseSshDestination(request.destination)
       await this.host.skillTransactionRecovery
+      const configuredOverride =
+        process.env.AGENT_LOFT_SKILL_PACKAGE_DOWNLOAD_ORIGINS ??
+        process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS
       const origins = ['https://storage.googleapis.com']
-      if (!this.host.isPackaged() && process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS) {
+      if (!this.host.isPackaged() && configuredOverride) {
         origins.push(
-          ...process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS.split(',')
+          ...configuredOverride
+            .split(',')
             .map((value) => value.trim())
             .filter(Boolean)
         )

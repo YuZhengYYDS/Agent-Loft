@@ -96,7 +96,11 @@ export function withLaunchPath(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 }
 
 function shellProbeEnv(): NodeJS.ProcessEnv {
-  return withLaunchPath({ ...process.env, [PROBE_MARKER_ENV_VAR]: '1' })
+  return withLaunchPath({
+    ...process.env,
+    AGENT_LOFT_SHELL_PATH_PROBE: '1',
+    [PROBE_MARKER_ENV_VAR]: '1'
+  })
 }
 
 /** Run a synchronous launcher without passing Orca's seeded PATH to its child. */

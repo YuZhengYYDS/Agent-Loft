@@ -50,7 +50,9 @@ function parseBooleanEnvFlag(value: string | undefined): boolean | null {
 export function shouldDisableHttp2ForElectronNetworking(
   options: NetworkCompatibilityOptions = {}
 ): boolean {
-  const envValue = parseBooleanEnvFlag(options.env?.[HTTP1_COMPATIBILITY_ENV_VAR])
+  const envValue = parseBooleanEnvFlag(
+    options.env?.AGENT_LOFT_DISABLE_HTTP2 ?? options.env?.[HTTP1_COMPATIBILITY_ENV_VAR]
+  )
   if (envValue !== null) {
     return envValue
   }
@@ -203,7 +205,10 @@ export function configureDevUserDataPath(isDev: boolean): void {
   const e2eConfig = getMainE2EConfig()
   if (e2eConfig.userDataDir) {
     // Isolate each E2E launch from persisted profiles while leaving the real packaged profile untouched.
-    const e2eHomeDir = process.env.ORCA_E2E_HOME_DIR ?? join(e2eConfig.userDataDir, 'home')
+    const e2eHomeDir =
+      process.env.AGENT_LOFT_E2E_HOME_DIR ??
+      process.env.ORCA_E2E_HOME_DIR ??
+      join(e2eConfig.userDataDir, 'home')
     // Imports can resolve homedir before Electron readiness; reject launches outside disposable Node home.
     if (!areSameE2EHomePath(homedir(), e2eHomeDir)) {
       throw new Error('Refusing to start E2E outside its disposable home boundary')
@@ -220,7 +225,8 @@ export function configureDevUserDataPath(isDev: boolean): void {
   // Keep Chromium sessions and the desktop lock on the same profile, even from an Orca terminal.
   const appData = app.getPath('appData')
   const profile =
-    process.env.AGENT_LOFT_USER_DATA_PATH || app.commandLine.getSwitchValue('user-data-dir')
+    (process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH) ||
+    app.commandLine.getSwitchValue('user-data-dir')
   if (profile && !isAbsolute(profile)) {
     throw new Error('Agent Loft requires an absolute user data path')
   }
@@ -229,7 +235,7 @@ export function configureDevUserDataPath(isDev: boolean): void {
   app.setPath('userData', directory)
   app.setPath('sessionData', directory)
   if (isDev) {
-    process.env.ORCA_DEV_USER_DATA_PATH = directory
+    process.env.AGENT_LOFT_DEV_USER_DATA_PATH = process.env.ORCA_DEV_USER_DATA_PATH = directory
   }
 }
 
@@ -252,7 +258,7 @@ export function configureOrcaUserDataPathEnv(): void {
     throw new Error(serveProfileRefusal)
   }
   // Canonicalize stale inherited profile overrides before CLI modules derive runtime-home paths.
-  process.env.ORCA_USER_DATA_PATH = userDataPath
+  process.env.AGENT_LOFT_USER_DATA_PATH = process.env.ORCA_USER_DATA_PATH = userDataPath
   // An Orca launched from another Orca terminal must own its CLI children.
   stampRuntimeSourceEnv(process.env, null)
 }
@@ -330,7 +336,7 @@ export function installDevParentSignalQuit(isDev: boolean): void {
 export function enableMainProcessGpuFeatures(): void {
   const gpuDisabled =
     app.commandLine.hasSwitch('disable-gpu') ||
-    process.env.ORCA_DISABLE_GPU === '1' ||
+    (process.env.AGENT_LOFT_DISABLE_GPU ?? process.env.ORCA_DISABLE_GPU) === '1' ||
     (process.platform === 'linux' && Boolean(getMainE2EConfig().userDataDir))
   if (gpuDisabled) {
     // Software rendering avoids GPU-process startup failures on Ubuntu/Xvfb E2E and affected GPUs (#21336).

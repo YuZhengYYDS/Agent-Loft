@@ -39,13 +39,14 @@ def _published_for_session(session_id: str, fallback_id: str = "") -> Optional[d
 def _session_env(session_id: str) -> dict[str, Any]:
     published = _published_for_session(session_id)
     # A gateway restarted from a chat's tool keeps that chat's token: only the file's own may reach a tool.
-    env: dict[str, Any] = {}
-    if isinstance(published, dict):
-        for name in SESSION_ENV_NAMES:
-            if name in published:
-                env[name] = published[name]
-    env.setdefault("${ORCA_AGENT_SESSION_TOOL_TOKEN_ENV}", None)
-    env.setdefault("${NATIVE_CHAT_SCRATCH_DIR_ENV}", None)
+    if not isinstance(published, dict):
+        published = {}
+    token = "${ORCA_AGENT_SESSION_TOOL_TOKEN_ENV}"
+    env = {token: published.get(token)}
+    for legacy in ("ORCA_CLI_COMMAND", "${NATIVE_CHAT_SCRATCH_DIR_ENV}"):
+        primary = "AGENT_LOFT_" + legacy[len("ORCA_"):]
+        # An explicit null unsets both names, and an empty string stays empty.
+        env[primary] = env[legacy] = published.get(primary, published.get(legacy))
     return env
 
 

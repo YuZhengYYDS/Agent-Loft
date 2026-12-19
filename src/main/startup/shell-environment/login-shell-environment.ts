@@ -141,8 +141,11 @@ function spawnShellAndReadEnvironment(
   return new Promise((resolve) => {
     let settled = false
     const chunks: Buffer[] = []
-    const hadProbeMarker = env[PROBE_MARKER_ENV_VAR] !== undefined
-    const childEnv = hadProbeMarker ? env : { ...env, [PROBE_MARKER_ENV_VAR]: '1' }
+    const hadProbeMarker =
+      (env.AGENT_LOFT_SHELL_PATH_PROBE ?? env[PROBE_MARKER_ENV_VAR]) !== undefined
+    const childEnv = hadProbeMarker
+      ? env
+      : { ...env, AGENT_LOFT_SHELL_PATH_PROBE: '1', [PROBE_MARKER_ENV_VAR]: '1' }
     const child = spawnProcess({
       program: shell,
       args,

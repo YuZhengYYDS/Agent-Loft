@@ -57,14 +57,18 @@ export async function commitPtyWithOpenCodePromptIntent<
     if (accepted) {
       bindOpenCodeStartupPromptOwner({ ...options, result: accepted })
     } else {
-      const nonce = options.env?.[OPENCODE_STARTUP_PROMPT_NONCE_ENV]
+      const nonce =
+        options.env?.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_NONCE ??
+        options.env?.[OPENCODE_STARTUP_PROMPT_NONCE_ENV]
       if (nonce) {
         claims.cancel(nonce)
       }
     }
     return result
   } catch (error) {
-    const nonce = options.env?.[OPENCODE_STARTUP_PROMPT_NONCE_ENV]
+    const nonce =
+      options.env?.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_NONCE ??
+      options.env?.[OPENCODE_STARTUP_PROMPT_NONCE_ENV]
     if (nonce) {
       claims.cancel(nonce)
     }
@@ -88,9 +92,11 @@ export function bindOpenCodeStartupPromptOwner(options: {
   connectionId?: string | null
 }): void {
   const { env, result, runtime, provider } = options
-  const nonce = env?.[OPENCODE_STARTUP_PROMPT_NONCE_ENV]
-  const digest = env?.[OPENCODE_STARTUP_PROMPT_SHA256_ENV]
-  const launchToken = env?.ORCA_AGENT_LAUNCH_TOKEN
+  const nonce =
+    env?.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_NONCE ?? env?.[OPENCODE_STARTUP_PROMPT_NONCE_ENV]
+  const digest =
+    env?.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_SHA256 ?? env?.[OPENCODE_STARTUP_PROMPT_SHA256_ENV]
+  const launchToken = env?.AGENT_LOFT_AGENT_LAUNCH_TOKEN ?? env?.ORCA_AGENT_LAUNCH_TOKEN
   const incarnation = result.incarnationId
   if (
     options.connectionId ||

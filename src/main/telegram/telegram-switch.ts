@@ -11,7 +11,9 @@ export const TELEGRAM_CONNECTOR_ENV = 'ORCA_TELEGRAM_CONNECTOR'
 export function isTelegramConnectorEnabled(
   env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {}
 ): boolean {
-  const raw = env[TELEGRAM_CONNECTOR_ENV]?.trim().toLowerCase()
+  const raw = (env.AGENT_LOFT_TELEGRAM_CONNECTOR ?? env[TELEGRAM_CONNECTOR_ENV])
+    ?.trim()
+    .toLowerCase()
   return raw !== '0' && raw !== 'false' && !isActiveCloudFlagOff(ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG)
 }
 

@@ -8,7 +8,7 @@ import {
   selectOrchestrationPointerSequence
 } from '../terminal-pointer/mailbox-pointer-eligibility'
 import { runLifecycleWriteTransaction } from '../../db/lifecycle-write-transaction-runner'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { mailTakerKey, sessionMailTaker } from '../../db/messages/mail-taker'
 import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-orca-session'
 
@@ -137,8 +137,8 @@ function linkedWorking(db: OrchestrationDb, facts: QuestionPartyFacts, messageId
 }
 
 function mailboxChatParty(db: OrchestrationDb, toHandle: string): string | null {
-  if (toHandle.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) {
-    const sessionId = toHandle.slice(ORCA_SESSION_ADDRESS_PREFIX.length)
+  if (hasSessionAddressPrefix(toHandle)) {
+    const sessionId = toHandle.slice(toHandle.indexOf(':') + 1)
     return sessionId ? mailTakerKey(sessionMailTaker(sessionId)) : null
   }
   if (toHandle.startsWith('run:')) {

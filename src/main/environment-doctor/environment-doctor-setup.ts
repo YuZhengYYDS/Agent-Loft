@@ -1,4 +1,5 @@
-import { resolve } from 'node:path'
+import { projectFiles, preferredName } from '../../shared/project-file-paths'
+import { basename, resolve } from 'node:path'
 import type { EnvironmentDoctorCheck } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import {
@@ -24,13 +25,22 @@ export async function checkSetup(
     readRepoFile: (relativePath: string) => Promise<string | null>
   }
 ): Promise<EnvironmentDoctorCheck[]> {
-  const yaml = await context.readRepoFile('orca.yaml')
+  const file = deps.projectFile
+    ? basename(await deps.projectFile(context.root))
+    : preferredName(
+        context.root,
+        projectFiles,
+        await deps.exists(resolve(context.root, projectFiles[0])),
+        await deps.exists(resolve(context.root, projectFiles[1]))
+      )
+  const yaml = await context.readRepoFile(file)
   const script = yaml ? parseOrcaYaml(yaml)?.scripts.setup?.trim() : undefined
   if (!script) {
     return [
       context.impliesInstall
-        ? check('setup', 'setup.script', 'warn', 'orca.yaml has no setup script.', {
-            remediation: 'Add scripts.setup to orca.yaml so new workspaces install dependencies.'
+        ? check('setup', 'setup.script', 'warn', 'agent-loft.yaml has no setup script.', {
+            remediation:
+              'Add scripts.setup to agent-loft.yaml so new workspaces install dependencies.'
           })
         : check('setup', 'setup.script', 'pass', 'No setup script is configured.')
     ]
@@ -59,7 +69,9 @@ export async function checkSetup(
         result.timedOut
           ? 'Setup script did not finish in time.'
           : `Setup script exited with code ${result.code ?? 'unknown'}.`,
-        { remediation: withOutputTail('Fix scripts.setup in orca.yaml, then re-run.', result) }
+        {
+          remediation: withOutputTail('Fix scripts.setup in agent-loft.yaml, then re-run.', result)
+        }
       )
     ]
   }

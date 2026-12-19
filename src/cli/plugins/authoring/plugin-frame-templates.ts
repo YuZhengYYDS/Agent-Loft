@@ -20,7 +20,7 @@ export function panel(input: PluginTemplateInput): PluginTemplate {
   return {
     description: 'Right-sidebar panel in a sandboxed frame (needs --approve to load)',
     files: {
-      'orca-plugin.json': manifest(input, 'A sidebar panel.', {
+      'agent-loft-plugin.json': manifest(input, 'A sidebar panel.', {
         execution: 'sandboxed-ui',
         pluginApi: 1,
         contributes: {

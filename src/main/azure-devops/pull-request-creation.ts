@@ -37,7 +37,8 @@ type AzureDevOpsCreateAuthConfig = {
 }
 
 function envValue(name: string): string | null {
-  const value = process.env[name]?.trim() ?? ''
+  const value =
+    (process.env[name.replace(/^ORCA_/, 'AGENT_LOFT_')] ?? process.env[name])?.trim() ?? ''
   return value.length > 0 ? value : null
 }
 

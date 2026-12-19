@@ -15,7 +15,7 @@ orca plugin validate ./plugins/dusk
 orca plugin inspect ./plugins/dusk
 ```
 
-Open `plugins/dusk/orca-plugin.json`. This manifest gives the plugin its ID (`dusk`), version, minimum Orca version, and the path to its theme. Edit the colors in `plugins/dusk/themes/dark.json`. To try the result, add `plugins/dusk` under **Settings → Plugins → ⋯ → Development folders…** and select **Dusk** in **Appearance**.
+Open `plugins/dusk/agent-loft-plugin.json`. This manifest gives the plugin its ID (`dusk`), version, minimum Orca version, and the path to its theme. Edit the colors in `plugins/dusk/themes/dark.json`. To try the result, add `plugins/dusk` under **Settings → Plugins → ⋯ → Development folders…** and select **Dusk** in **Appearance**.
 
 Have a plugin already? Use its directory in the commands below. If it lives in a separate repository, run the release commands there and return to the catalog repository to edit the catalog.
 
@@ -89,7 +89,7 @@ If the plugin lives in another repository, push its release commit there first. 
 3. Share the clone URL and ref with your team. For a catalog on `main`, you can also share a link to a specific listing. Substitute your plugin ID and URL in this example.
 
 ```text
-orca://plugins/acme.dusk?catalog=https%3A%2F%2Fgithub.com%2Facme%2Forca-plugins.git
+agent-loft://plugins/acme.dusk?catalog=https%3A%2F%2Fgithub.com%2Facme%2Forca-plugins.git
 ```
 
 Orca asks before adding an unfamiliar catalog. The recipient can inspect the plugin before installing it.
@@ -104,7 +104,7 @@ In both cases, validate the catalog again, commit it, push, and use **Refresh ca
 
 ## Publish to the community catalog
 
-For a public plugin, read the [listing policy](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-listing-policy.md). Put `orca-plugin.json` at the root of a public GitHub repository, validate it with `orca plugin validate .`, and push the committed plugin. Tag that commit to match the manifest version (for example, `v0.1.0`), push the tag, and add the GitHub repository topic `orca-plugin`.
+For a public plugin, read the [listing policy](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-listing-policy.md). Put `agent-loft-plugin.json` at the root of a public GitHub repository, validate it with `orca plugin validate .`, and push the committed plugin. Tag that commit to match the manifest version (for example, `v0.1.0`), push the tag, and add the GitHub repository topic `orca-plugin`.
 
 The [community catalog](https://github.com/stablyai/orca-community-plugins) is generated automatically. Publish changes through new versions in your repository. Keep private plugins in your own catalog.
 

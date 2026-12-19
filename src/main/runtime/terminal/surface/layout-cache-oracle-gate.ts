@@ -14,12 +14,15 @@ let oracleEnv: boolean | undefined
  *  Read live in unit tests so focused suites can opt in; latched once in e2e hot loops. */
 export function isMainLayoutCacheOracleEnabled(): boolean {
   if (import.meta.env.MODE === 'test') {
-    return process.env[LAYOUT_CACHE_ORACLE_ENV] === '1'
+    return (
+      (process.env.AGENT_LOFT_LAYOUT_CACHE_ORACLE ?? process.env[LAYOUT_CACHE_ORACLE_ENV]) === '1'
+    )
   }
   if (import.meta.env.MODE !== 'e2e') {
     return false
   }
-  oracleEnv ??= process.env[LAYOUT_CACHE_ORACLE_ENV] === '1'
+  oracleEnv ??=
+    (process.env.AGENT_LOFT_LAYOUT_CACHE_ORACLE ?? process.env[LAYOUT_CACHE_ORACLE_ENV]) === '1'
   return oracleEnv
 }
 
@@ -30,7 +33,8 @@ export function failMainLayoutCacheOracle(
 ): never {
   const message = formatOracleMismatch(check, context, diffs)
   console.error(message)
-  const logPath = process.env[LAYOUT_CACHE_ORACLE_LOG_ENV]
+  const logPath =
+    process.env.AGENT_LOFT_LAYOUT_CACHE_ORACLE_LOG ?? process.env[LAYOUT_CACHE_ORACLE_LOG_ENV]
   if (logPath) {
     void appendFile(
       logPath,

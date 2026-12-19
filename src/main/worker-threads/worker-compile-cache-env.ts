@@ -18,7 +18,10 @@ export function inheritedWorkerCompileCacheEnv(
   api: CompileCacheApi = module,
   platform: NodeJS.Platform = process.platform
 ): Record<string, string> {
-  if (env.NODE_COMPILE_CACHE || env[GENERATE_COMPILE_CACHE_ENV]) {
+  if (
+    env.NODE_COMPILE_CACHE ||
+    (env.AGENT_LOFT_GENERATE_COMPILE_CACHE ?? env[GENERATE_COMPILE_CACHE_ENV])
+  ) {
     return {}
   }
   const activeDir = typeof api.getCompileCacheDir === 'function' ? api.getCompileCacheDir() : ''
@@ -32,6 +35,7 @@ export function inheritedWorkerCompileCacheEnv(
   return {
     NODE_COMPILE_CACHE: parentDir,
     ...(platform !== 'darwin' ? { NODE_COMPILE_CACHE_PORTABLE: '1' } : {}),
+    AGENT_LOFT_INTERNAL_COMPILE_CACHE: '1',
     [INTERNAL_COMPILE_CACHE_SENTINEL]: '1'
   }
 }
@@ -49,9 +53,10 @@ export function withInheritedWorkerCompileCacheEnv(
  * activated the cache for this process, preventing grandchildren (shells, git, CLIs) from inheriting it.
  */
 export function stripInternalCompileCacheEnv(env: NodeJS.ProcessEnv = process.env): void {
-  if (env[INTERNAL_COMPILE_CACHE_SENTINEL] !== '1') {
+  if ((env.AGENT_LOFT_INTERNAL_COMPILE_CACHE ?? env[INTERNAL_COMPILE_CACHE_SENTINEL]) !== '1') {
     return
   }
+  delete env.AGENT_LOFT_INTERNAL_COMPILE_CACHE
   delete env[INTERNAL_COMPILE_CACHE_SENTINEL]
   delete env.NODE_COMPILE_CACHE
   delete env.NODE_COMPILE_CACHE_PORTABLE

@@ -1,3 +1,4 @@
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
 import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
 import { restoredMailNeedsRunningAgent } from '../structured-pointer/restored-mail-admission'
@@ -43,13 +44,14 @@ export class StructuredMailStartRetry {
 
   /** Whether a transiently rejected send is due to resend now; schedules the next backoff if not yet due. */
   due(row: StructuredMailSendRow, now = Date.now()): boolean {
-    const state = this.stateFor(row.mailbox_handle, row.session_id)
+    const mailboxHandle = canonicalSessionAddress(row.mailbox_handle)
+    const state = this.stateFor(mailboxHandle, row.session_id)
     if (state.deadline !== null) {
       if (now >= state.deadline) {
-        this.clearDeadline(row.mailbox_handle)
+        this.clearDeadline(mailboxHandle)
         return true
       }
-      this.armTimer(row.mailbox_handle, state.deadline, now)
+      this.armTimer(mailboxHandle, state.deadline, now)
       return false
     }
     // A spent budget holds nothing: new mail goes, as a natural probe, and its acceptance recovers the rest.
@@ -59,7 +61,7 @@ export class StructuredMailStartRetry {
     state.deadline = now + this.delays[state.attempts]!
     state.attempts += 1
     state.mode = 'rejected'
-    this.armTimer(row.mailbox_handle, state.deadline, now)
+    this.armTimer(mailboxHandle, state.deadline, now)
     return false
   }
 
@@ -69,6 +71,7 @@ export class StructuredMailStartRetry {
     rows: readonly StructuredMailSendRow[],
     now = Date.now()
   ): void {
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     const state = this.states.get(mailboxHandle)
     if (!state) {
       return
@@ -97,6 +100,7 @@ export class StructuredMailStartRetry {
     final = false,
     now = Date.now()
   ): boolean {
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     if (final) {
       // An earlier transient refusal's timer would only replay it.
       if (this.states.get(mailboxHandle)?.mode === 'refused') {
@@ -124,6 +128,7 @@ export class StructuredMailStartRetry {
 
   /** Clear pending retry deadline once a fresh send is admitted, preserving non-zero attempt budget until acceptance. */
   clearDeadline(mailboxHandle: string): void {
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     const state = this.states.get(mailboxHandle)
     if (!state) {
       return
@@ -139,6 +144,7 @@ export class StructuredMailStartRetry {
 
   /** Reset the retry attempt budget once a send is accepted; preserves any active deadline for other rejected cards. */
   noteAccepted(mailboxHandle: string): void {
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     const state = this.states.get(mailboxHandle)
     if (!state) {
       return
@@ -152,6 +158,7 @@ export class StructuredMailStartRetry {
 
   /** Whether this owner's mail waits instead of sending: a final failure, or a transient budget pending. */
   held(mailboxHandle: string, sessionId: string): boolean {
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     const state = this.states.get(mailboxHandle)
     return state?.sessionId === sessionId && (state.mode === 'rejected' || state.mode === 'final')
   }
@@ -243,6 +250,7 @@ export class StructuredMailStartRetry {
 
   /** Settlement hooks bound to one mailbox pass; returns undefined for restored mailboxes that must not auto-start. */
   forMailbox(mailboxHandle: string, owner: string | null) {
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     if (restoredMailNeedsRunningAgent(mailboxHandle)) {
       return undefined
     }
@@ -274,6 +282,7 @@ export class StructuredMailStartRetry {
   }
 
   forget(mailboxHandle: string): void {
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     const state = this.states.get(mailboxHandle)
     if (state) {
       this.unindexFinal(mailboxHandle, state.sessionId)

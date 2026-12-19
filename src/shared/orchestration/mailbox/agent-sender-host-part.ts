@@ -1,3 +1,4 @@
+import { canonicalSessionAddress } from '../../agent-session/identity/orca-session-address'
 import type { AgentSenderAssociation, AgentSenderPublication } from './agent-sender-associations'
 import { OverlayMap, type OverlayMapDraft } from './agent-sender-overlay-map'
 
@@ -154,29 +155,31 @@ export class HostPartDraft<Row extends AgentSenderAssociation> {
     for (const row of rows.associations) {
       if (kept(row)) {
         this.onRow()
-        this.touchedClaims.add(row.identity)
+        const identity = canonicalSessionAddress(row.identity)
+        this.touchedClaims.add(identity)
         if (sign > 0) {
-          this.claimRows.add(row.identity, row)
-          this.panes.add(paneId(row), row.identity)
+          this.claimRows.add(identity, row)
+          this.panes.add(paneId(row), identity)
         } else {
-          this.claimRows.remove(row.identity, row)
-          this.panes.remove(paneId(row), row.identity)
+          this.claimRows.remove(identity, row)
+          this.panes.remove(paneId(row), identity)
         }
       }
     }
     for (const [principal, row] of rows.attachments) {
       if (kept(row)) {
         this.onRow()
+        const identity = canonicalSessionAddress(row.identity)
         const touched = this.touchedAttachments.get(principal) ?? new Set<string>()
-        this.touchedAttachments.set(principal, touched.add(row.identity))
+        this.touchedAttachments.set(principal, touched.add(identity))
         const bucket = this.attachmentBucket(principal)
         this.attachmentCounts.set(principal, (this.attachmentCounts.get(principal) ?? 0) + sign)
         if (sign > 0) {
-          bucket.add(row.identity, row)
-          this.attachedPanes.add(paneId(row), [principal, row.identity])
+          bucket.add(identity, row)
+          this.attachedPanes.add(paneId(row), [principal, identity])
         } else {
-          bucket.remove(row.identity, row)
-          this.attachedPanes.remove(paneId(row), [principal, row.identity])
+          bucket.remove(identity, row)
+          this.attachedPanes.remove(paneId(row), [principal, identity])
         }
       }
     }

@@ -32,7 +32,7 @@ let loginSessionProbeInFlight = false
 let loginSessionAcceptedInProcess = false
 
 function isDisabledByEnv(): boolean {
-  const value = process.env[DISABLE_ENV_VAR]
+  const value = process.env.AGENT_LOFT_DISABLE_MACOS_LOGIN_SHELL ?? process.env[DISABLE_ENV_VAR]
   return value === '1' || value === 'true'
 }
 

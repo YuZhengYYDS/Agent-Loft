@@ -34,7 +34,9 @@ export function installHostDaemonProviderRelayRoute(
   host: HostDaemonProviderRelayRouteOptions
 ): boolean {
   const platform = host.platform ?? process.platform
-  const isWslHost = host.isWslHost ?? (() => process.env[ORCAD_WSL_HOST_ENV] === '1')
+  const isWslHost =
+    host.isWslHost ??
+    (() => (process.env.AGENT_LOFT_WSL_ORCAD_HOST ?? process.env[ORCAD_WSL_HOST_ENV]) === '1')
   if (platform === 'win32' || isWslHost()) {
     return false
   }

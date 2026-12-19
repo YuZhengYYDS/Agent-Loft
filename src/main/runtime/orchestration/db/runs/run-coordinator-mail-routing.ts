@@ -1,7 +1,7 @@
 import type Database from '../../../../sqlite/sync-database'
 import type { OrchestrationDb } from '../orchestration-db'
 import { currentRunCoordinatorSessionAddressSql } from './run-coordinator-orca-session'
-import { orcaSessionAddressSql, orcaSessionIdOfAddressSql } from '../orca-session-address-sql'
+import { MAILBOX_BINDINGS_SQL, orcaSessionIdOfAddressSql } from '../orca-session-address-sql'
 import { resetRunMailboxAudienceCache } from '../messages/run-mailbox-audience-cache'
 
 /** Mail to an active Dispatch assignee's address in the same Run is that worker's, not coordinator mail. */
@@ -10,7 +10,7 @@ export function activeDispatchOwnsAddressSql(runIdSql: string, addressSql: strin
     SELECT 1 FROM dispatch_contexts
     WHERE dispatch_contexts.run_id = ${runIdSql}
       AND (dispatch_contexts.assignee_handle = ${addressSql}
-        OR ${orcaSessionAddressSql('dispatch_contexts.assignee_orca_session_id')} = ${addressSql})
+        OR dispatch_contexts.assignee_orca_session_id = ${orcaSessionIdOfAddressSql(addressSql)})
       AND dispatch_contexts.status IN ('pending', 'dispatched')
   )`
 }
@@ -43,7 +43,7 @@ export function workerSeatGrabSql(aliasRow: string): string {
 function coordinatorAliasSql(runIdSql: string, addressSql: string): string {
   return `EXISTS (
     SELECT 1 FROM run_coordinator_handles AS alias
-    WHERE alias.run_id = ${runIdSql} AND alias.terminal_handle = ${addressSql}
+    WHERE alias.run_id = ${runIdSql} AND (alias.terminal_handle = ${addressSql} OR ${orcaSessionIdOfAddressSql('alias.terminal_handle')} = ${orcaSessionIdOfAddressSql(addressSql)})
       AND NOT ${workerSeatGrabSql('alias')}
   )`
 }
@@ -155,7 +155,7 @@ export function routeAllUnreadDirectMessagesToRunMailbox(
   const moved = this.db
     .prepare(
       `UPDATE messages SET to_handle = ?
-       WHERE run_id = ? AND to_handle = ? AND read = 0
+       WHERE run_id = ? AND to_handle IN ${MAILBOX_BINDINGS_SQL} AND read = 0
          AND delivery_contract = 'current_delivery'
          AND NOT ${activeDispatchOwnsAddressSql('messages.run_id', 'messages.to_handle')}
          AND NOT EXISTS (

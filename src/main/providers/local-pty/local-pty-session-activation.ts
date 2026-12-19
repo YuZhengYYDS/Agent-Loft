@@ -78,8 +78,8 @@ export function activateLocalPtySession(args: {
     ptyAgentSessionIds.add(id)
   }
   ptyShellPath.set(id, plan.shellPath)
-  if (env.ORCA_TERMINAL_HANDLE) {
-    ptyTerminalHandle.set(id, env.ORCA_TERMINAL_HANDLE)
+  if (env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE) {
+    ptyTerminalHandle.set(id, env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE)
   }
   if (spawn.worktreeId) {
     ptyWorktreeId.set(id, spawn.worktreeId)
@@ -210,7 +210,8 @@ export function activateLocalPtySession(args: {
 
   const startupCommandDeliveredByWrapper =
     spawn.command !== undefined &&
-    plan.shellReadyLaunch?.env[POSIX_SHELL_STARTUP_COMMAND_ENV] === spawn.command
+    (plan.shellReadyLaunch?.env.AGENT_LOFT_POSIX_SHELL_STARTUP_COMMAND ??
+      plan.shellReadyLaunch?.env[POSIX_SHELL_STARTUP_COMMAND_ENV]) === spawn.command
   if (
     !exitedBeforeSpawnReply &&
     spawn.command &&

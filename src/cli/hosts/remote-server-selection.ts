@@ -20,7 +20,7 @@ export function describeRemoteServerSelection(
     return { label: '--pairing-code', flag: '--pairing-code <same code>' }
   }
   // Checked before --host: the CLI rewrites an ORCA_ENVIRONMENT selection into --host runtime:<id>.
-  const ambientEnvironment = env.ORCA_ENVIRONMENT?.trim()
+  const ambientEnvironment = (env.AGENT_LOFT_ENVIRONMENT ?? env.ORCA_ENVIRONMENT)?.trim()
   if (ambientEnvironment) {
     return { label: `ORCA_ENVIRONMENT=${ambientEnvironment}` }
   }
@@ -35,8 +35,12 @@ export function describeRemoteServerSelection(
   }
   // Same precedence as RuntimeClient: an empty ORCA_PAIRING_CODE still wins and means local.
   const ambientPairing =
-    env.ORCA_PAIRING_CODE !== undefined ? 'ORCA_PAIRING_CODE' : 'ORCA_REMOTE_PAIRING'
-  return env[ambientPairing]?.trim() ? { label: ambientPairing } : undefined
+    (env.AGENT_LOFT_PAIRING_CODE ?? env.ORCA_PAIRING_CODE) !== undefined
+      ? 'ORCA_PAIRING_CODE'
+      : 'ORCA_REMOTE_PAIRING'
+  const primary = ambientPairing.replace(/^ORCA_/, 'AGENT_LOFT_')
+  const selected = env[primary] === undefined ? ambientPairing : primary
+  return env[selected]?.trim() ? { label: selected } : undefined
 }
 
 /** The flag a printed follow-up command repeats, so it reaches the host this output came from. */

@@ -48,7 +48,7 @@ export async function requestSettingsOrcaYamlApproval(
     }
   } catch (error) {
     if (!signal.aborted) {
-      console.error('Failed to review orca.yaml approval:', error)
+      console.error('Failed to review agent-loft.yaml approval:', error)
       showOrcaYamlReviewInspectionError()
     }
   } finally {
@@ -93,7 +93,7 @@ export function OrcaYamlApprovalRow({
 
   const title = t(
     'components.settings.RepositoryHooksSection.orcaYamlApprovalTitle',
-    'orca.yaml scripts'
+    'agent-loft.yaml scripts'
   )
   const description = t(
     'components.settings.RepositoryHooksSection.orcaYamlApprovalDescription',
@@ -127,7 +127,11 @@ export function OrcaYamlApprovalRow({
       forceVisible={forceVisible}
       keywords={searchKeywords(
         [
-          { key: 'auto.components.settings.repository.search.603c68b68c', fallback: 'orca.yaml' },
+          {
+            key: 'auto.components.settings.repository.search.603c68b68c',
+            fallback: 'agent-loft.yaml',
+            aliases: ['orca.yaml']
+          },
           {
             key: 'components.settings.RepositoryHooksSection.keywordApprove',
             fallback: 'approve'
@@ -174,7 +178,7 @@ export function OrcaYamlApprovalRow({
             onClick={() => clearOrcaHookTrustForRepo(repoId)}
             aria-label={t(
               'components.settings.RepositoryHooksSection.revokeOrcaYamlApprovalAria',
-              'Revoke approval of orca.yaml scripts'
+              'Revoke approval of agent-loft.yaml scripts'
             )}
           >
             {t('components.settings.RepositoryHooksSection.revokeOrcaYamlApproval', 'Revoke')}
@@ -188,7 +192,7 @@ export function OrcaYamlApprovalRow({
             onClick={handleApprove}
             aria-label={t(
               'components.settings.RepositoryHooksSection.approveOrcaYamlAria',
-              'Approve orca.yaml scripts'
+              'Approve agent-loft.yaml scripts'
             )}
           >
             {t('components.settings.RepositoryHooksSection.approveOrcaYaml', 'Approve')}

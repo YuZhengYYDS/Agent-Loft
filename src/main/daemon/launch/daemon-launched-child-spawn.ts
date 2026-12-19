@@ -202,12 +202,22 @@ export function spawnDaemonChildProcess(
     ...(isBunCompiledExecutable() && !internalChild ? { BUN_BE_BUN: '1' } : {}),
     ...hostMallocTunablesDaemonEnv(),
     // The detached daemon lacks AppEnvironment; rcfiles must stay outside swept temporary directories.
+    AGENT_LOFT_USER_DATA_PATH: userDataPath,
     ORCA_USER_DATA_PATH: userDataPath,
-    ...(desktopAotRuntime !== null && options.rustPtyHostBin && !process.env.ORCA_TERMINAL_HOST_BIN
-      ? { ORCA_TERMINAL_HOST_BIN: options.rustPtyHostBin }
+    ...(desktopAotRuntime !== null &&
+    options.rustPtyHostBin &&
+    !(process.env.AGENT_LOFT_TERMINAL_HOST_BIN ?? process.env.ORCA_TERMINAL_HOST_BIN)
+      ? {
+          AGENT_LOFT_TERMINAL_HOST_BIN: options.rustPtyHostBin,
+          ORCA_TERMINAL_HOST_BIN: options.rustPtyHostBin
+        }
       : {}),
-    ...(appResourcesPath && !process.env[ORCA_APP_RESOURCES_PATH_ENV]
-      ? { [ORCA_APP_RESOURCES_PATH_ENV]: appResourcesPath }
+    ...(appResourcesPath &&
+    !(process.env.AGENT_LOFT_APP_RESOURCES_PATH ?? process.env[ORCA_APP_RESOURCES_PATH_ENV])
+      ? {
+          AGENT_LOFT_APP_RESOURCES_PATH: appResourcesPath,
+          [ORCA_APP_RESOURCES_PATH_ENV]: appResourcesPath
+        }
       : {})
   }
   deleteEnvKeys(daemonEnv, [ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV])

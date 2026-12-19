@@ -35,7 +35,7 @@ const FORBIDDEN_CLOUD_OR_STALE_PATTERNS: ReadonlyArray<readonly [string, RegExp]
 ]
 
 const DISABLED_REFERENCES_BY_TOPIC: Readonly<Record<string, ReadonlySet<string>>> = {
-  'orca-cli': new Set(['artifacts', 'skill-sharing'])
+  'agent-loft-cli': new Set(['artifacts', 'skill-sharing'])
 }
 
 function assertCleanLocalText(label: string, content: string): void {
@@ -93,7 +93,7 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
     }
     const topicNames = parsed.topics.map((topic) => topic.name)
     expect(topicNames).toEqual(BUNDLED_SKILL_GUIDES.map((guide) => guide.name))
-    expect(topicNames).toContain('orca-cli')
+    expect(topicNames).toContain('agent-loft-cli')
     expect(topicNames).toContain('orchestration')
 
     for (const topic of parsed.topics) {
@@ -106,7 +106,7 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
       assertCleanLocalText(`skills get ${topic.name}`, output)
     }
 
-    const orcaCliGuide = await runSkillsCli(['skills', 'get', 'orca-cli'])
+    const orcaCliGuide = await runSkillsCli(['skills', 'get', 'agent-loft-cli'])
     expect(orcaCliGuide).toContain('`agent-loft` CLI')
     expect(orcaCliGuide).toContain('AGENT_LOFT')
     expect(orcaCliGuide).not.toContain('slack-cards.md')
@@ -133,18 +133,18 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
 
       const fullGuide = await runSkillGetHandlerWithSettings(
         new Map<string, string | boolean>([
-          ['topic', 'orca-cli'],
+          ['topic', 'agent-loft-cli'],
           ['full', true]
         ]),
         settings
       )
-      assertCleanLocalText(`skills get orca-cli --full (${caseName})`, fullGuide)
+      assertCleanLocalText(`skills get agent-loft-cli --full (${caseName})`, fullGuide)
       expect(fullGuide, caseName).not.toContain('references/artifacts.md')
       expect(fullGuide, caseName).not.toContain('references/skill-sharing.md')
 
       const refsList = await runSkillGetHandlerWithSettings(
         new Map<string, string | boolean>([
-          ['topic', 'orca-cli'],
+          ['topic', 'agent-loft-cli'],
           ['references', true]
         ]),
         settings
@@ -160,14 +160,14 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
         await expect(
           runSkillGetHandlerWithSettings(
             new Map<string, string | boolean>([
-              ['topic', 'orca-cli'],
+              ['topic', 'agent-loft-cli'],
               ['reference', gatedRef]
             ]),
             settings
           ),
           `--reference ${gatedRef} (${caseName})`
         ).rejects.toThrow(
-          `Reference "${gatedRef}" for orca-cli is unavailable: the Agent Loft feature it covers is turned off on this host.`
+          `Reference "${gatedRef}" for agent-loft-cli is unavailable: the Agent Loft feature it covers is turned off on this host.`
         )
       }
     }
@@ -200,14 +200,14 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
     const googleSetup = await runSkillsCli([
       'skills',
       'get',
-      'orca-cli',
+      'agent-loft-cli',
       '--reference',
       'google-setup'
     ])
     expect(googleSetup).toContain("your owner's own app home page URL")
     expect(googleSetup).not.toContain('onorca.dev')
 
-    const pluginsRef = await runSkillsCli(['skills', 'get', 'orca-cli', '--reference', 'plugins'])
+    const pluginsRef = await runSkillsCli(['skills', 'get', 'agent-loft-cli', '--reference', 'plugins'])
     expect(pluginsRef).toContain('AGENT_LOFT plugin install <dir>')
     expect(pluginsRef).not.toContain('plugin catalog')
     expect(pluginsRef).not.toContain('plugin update')
@@ -215,7 +215,7 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
     const manifestRef = await runSkillsCli([
       'skills',
       'get',
-      'orca-plugin-authoring',
+      'agent-loft-plugin-authoring',
       '--reference',
       'manifest'
     ])
@@ -223,7 +223,7 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
     expect(manifestRef).not.toContain('Git URL installs')
     expect(manifestRef).not.toContain('official catalog')
 
-    const botsRef = await runSkillsCli(['skills', 'get', 'orca-cli', '--reference', 'bots'])
+    const botsRef = await runSkillsCli(['skills', 'get', 'agent-loft-cli', '--reference', 'bots'])
     expect(botsRef).toContain('AGENT_LOFT bot tools')
     expect(botsRef).toContain("AGENT_LOFT bot reply --text '...'")
     expect(botsRef).toContain('AGENT_LOFT bot reply --text-file <path>')
@@ -262,7 +262,7 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
       expect(source?.text).toBe(skillFile)
       expect(source?.releasedDigests).toContain(digest)
       expect(skillFile).toContain(
-        'If the `ORCA_CLI_COMMAND` environment variable is set, use its value.'
+        'If the `AGENT_LOFT_CLI_COMMAND` environment variable is set, use its value.'
       )
       expect(skillFile).toContain(
         'Otherwise, use `agent-loft` if it is available on `PATH`'
@@ -273,4 +273,18 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
       expect(skillFile).toContain('AGENT_LOFT skills get')
     }
   })
+})
+
+it('keeps all eight legacy names addressable without listing duplicates', async () => {
+  const list = JSON.parse(await runSkillsCli(['skills', 'list', '--json']))
+  const names = list.topics.map((entry: { name: string }) => entry.name)
+  for (const suffix of ['cli', 'computer-use', 'emulator', 'emulator-android', 'jira', 'linear', 'per-workspace-env', 'plugin-authoring']) {
+    const old = 'orca-' + suffix
+    const name = 'agent-loft-' + suffix
+    expect(names.filter((key: string) => key === name)).toEqual([name])
+    expect(names).not.toContain(old)
+    expect(await runSkillsCli(['skills', 'get', old])).toEqual(await runSkillsCli(['skills', 'get', name]))
+    expect(readFileSync(resolve(REPO_ROOT, 'skills', old, 'SKILL.md'), 'utf8')).toContain('agent-loft skills get ' + name)
+    expect(BUNDLED_SKILL_SOURCES.find((source) => source.name === name)?.aliases).toContain(old)
+  }
 })

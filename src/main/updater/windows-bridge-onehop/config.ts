@@ -56,7 +56,9 @@ export function isWindowsBridgeOneHopEnabled(
   env: Readonly<Record<string, string | undefined>> = process.env,
   defaultEnabled: boolean = WINDOWS_BRIDGE_ONEHOP_ENABLED
 ): boolean {
-  const raw = env[WINDOWS_BRIDGE_ONEHOP_ENV]?.trim().toLowerCase()
+  const raw = (env.AGENT_LOFT_WINDOWS_BRIDGE_ONEHOP ?? env[WINDOWS_BRIDGE_ONEHOP_ENV])
+    ?.trim()
+    .toLowerCase()
   if (raw === '0' || raw === 'false') {
     return false
   }

@@ -238,14 +238,22 @@ export function buildWslRelaySpawnEnv(
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     WSL_UTF8: '1',
-    ORCA_AGENT_HOOK_PORT: coords.ORCA_AGENT_HOOK_PORT,
-    ORCA_AGENT_HOOK_TOKEN: coords.ORCA_AGENT_HOOK_TOKEN,
-    ORCA_AGENT_HOOK_ENV: coords.ORCA_AGENT_HOOK_ENV,
-    ORCA_AGENT_HOOK_VERSION: coords.ORCA_AGENT_HOOK_VERSION,
+    ORCA_AGENT_HOOK_PORT: coords.AGENT_LOFT_AGENT_HOOK_PORT ?? coords.ORCA_AGENT_HOOK_PORT,
+    AGENT_LOFT_AGENT_HOOK_PORT: coords.AGENT_LOFT_AGENT_HOOK_PORT ?? coords.ORCA_AGENT_HOOK_PORT,
+    ORCA_AGENT_HOOK_TOKEN: coords.AGENT_LOFT_AGENT_HOOK_TOKEN ?? coords.ORCA_AGENT_HOOK_TOKEN,
+    ORCA_AGENT_HOOK_ENV: coords.AGENT_LOFT_AGENT_HOOK_ENV ?? coords.ORCA_AGENT_HOOK_ENV,
+    AGENT_LOFT_AGENT_HOOK_ENV: coords.AGENT_LOFT_AGENT_HOOK_ENV ?? coords.ORCA_AGENT_HOOK_ENV,
+    ORCA_AGENT_HOOK_VERSION: coords.AGENT_LOFT_AGENT_HOOK_VERSION ?? coords.ORCA_AGENT_HOOK_VERSION,
+    AGENT_LOFT_AGENT_HOOK_VERSION:
+      coords.AGENT_LOFT_AGENT_HOOK_VERSION ?? coords.ORCA_AGENT_HOOK_VERSION,
+    AGENT_LOFT_WSL_HOOK_RELAY_VERSION: bundleVersion,
     [WSL_HOOK_RELAY_VERSION_ENV]: bundleVersion,
+    AGENT_LOFT_WSL_HOOK_INSTANCE: instanceKey,
     [WSL_HOOK_RELAY_INSTANCE_ENV]: instanceKey
   }
+  delete env.AGENT_LOFT_AGENT_HOOK_TOKEN
   // The guest derives its endpoint path; do not translate the Windows endpoint through WSLENV.
+  delete env.AGENT_LOFT_AGENT_HOOK_ENDPOINT
   delete env.ORCA_AGENT_HOOK_ENDPOINT
   addOrcaWslInteropEnv(env as Record<string, string>)
   return env

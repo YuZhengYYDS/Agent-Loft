@@ -28,7 +28,7 @@ export function dispatchMobilePairingUiOpen(
     return false
   }
   pendingOpenMobilePairing = { webContentsId: win.webContents.id, environmentId }
-  if (!process.env.ORCA_BACKGROUND_LAUNCH) {
+  if (!(process.env.AGENT_LOFT_BACKGROUND_LAUNCH ?? process.env.ORCA_BACKGROUND_LAUNCH)) {
     focusWindow()
   }
   if (!win.webContents.isLoadingMainFrame()) {

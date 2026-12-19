@@ -1,3 +1,4 @@
+import { manifestFiles, selectedPath } from '../../../shared/project-file-paths'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
@@ -44,7 +45,7 @@ function refuse(code: string, message: string, nextSteps: string[] = []): Runtim
 
 /** Why local only: the scenario runs the plugin's code here, then Orca on this machine draws it. */
 function requireLocal(ctx: HandlerContext): void {
-  if (process.env.ORCA_CLI_CWD || ctx.client.isRemote) {
+  if ((process.env.AGENT_LOFT_CLI_CWD ?? process.env.ORCA_CLI_CWD) || ctx.client.isRemote) {
     throw refuse(
       'invalid_environment',
       "shot --scenario runs the plugin's code on this machine and shows it in the Agent Loft on this machine, so it does not reach another host. Run it where Agent Loft and the plugin folder are, without --environment."
@@ -55,11 +56,11 @@ function requireLocal(ctx: HandlerContext): void {
 async function readManifest(dir: string): Promise<PluginManifest> {
   let raw: unknown
   try {
-    raw = parseJsonWithoutByteOrderMark(await readFile(join(dir, 'orca-plugin.json'), 'utf8'))
+    raw = parseJsonWithoutByteOrderMark(await readFile(await selectedPath(dir, manifestFiles), 'utf8'))
   } catch (error) {
     throw refuse(
       'invalid_argument',
-      `${dir} has no readable orca-plugin.json: ${error instanceof Error ? error.message : String(error)}`
+      `${dir} has no readable agent-loft-plugin.json: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   const parsed = parsePluginManifest(raw)

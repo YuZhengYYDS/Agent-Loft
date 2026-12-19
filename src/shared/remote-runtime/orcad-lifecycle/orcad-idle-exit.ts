@@ -11,7 +11,7 @@ export const ORCAD_IDLE_EXIT_TIMEOUT_MS = 15 * 60_000
 const ORCAD_E2E_IDLE_TIMEOUT_MAX_MS = 60 * 60_000
 
 export function readOrcadE2EIdleTimeoutMs(env: NodeJS.ProcessEnv): number | null {
-  const raw = env[ORCAD_E2E_IDLE_TIMEOUT_ENV]
+  const raw = env.AGENT_LOFT_E2E_ORCAD_IDLE_TIMEOUT_MS ?? env[ORCAD_E2E_IDLE_TIMEOUT_ENV]
   const value = raw ? Number(raw) : Number.NaN
   return Number.isSafeInteger(value) && value >= 1 && value <= ORCAD_E2E_IDLE_TIMEOUT_MAX_MS
     ? value
@@ -24,7 +24,7 @@ export const WSL_ORCAD_IDLE_EXIT_TIMEOUT_MS = 5 * 60_000
 
 /** Only shortens the default; anything unset, malformed or under a minute keeps it. */
 export function readOrcadIdleTimeoutMs(env: NodeJS.ProcessEnv): number | null {
-  const raw = env[ORCAD_IDLE_TIMEOUT_ENV]
+  const raw = env.AGENT_LOFT_ORCAD_IDLE_TIMEOUT_MS ?? env[ORCAD_IDLE_TIMEOUT_ENV]
   const value = raw ? Number(raw) : Number.NaN
   return Number.isSafeInteger(value) &&
     value >= ORCAD_IDLE_TIMEOUT_MIN_MS &&

@@ -1,5 +1,6 @@
+import { manifestFiles, selectedPathSync } from '../../shared/project-file-paths'
 import { existsSync } from 'node:fs'
-import { isAbsolute, join, resolve } from 'node:path'
+import { isAbsolute, resolve } from 'node:path'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { printPluginResult, requirePluginPathArg } from './plugin-cli-output'
 import { getPresentNonBlankStringFlag } from '../arguments/flags'
@@ -11,7 +12,6 @@ import {
   type UpdateFailure
 } from './plugin-approval-rerun'
 import { isQualifiedPluginKey } from '../../shared/plugins/frames/plugin-tab-key'
-import { PLUGIN_MANIFEST_FILENAME } from '../../shared/plugins/manifest/plugin-manifest'
 import { parsePluginGitInstallInput } from '../../shared/plugins/installation/plugin-git-install-input'
 import type { PluginHostListEntry } from '../../shared/plugins/plugin-list-entry'
 import {
@@ -73,7 +73,7 @@ export function classifyPluginInstallSource(ctx: HandlerContext, value: string):
   const ref = getPresentNonBlankStringFlag(ctx.flags, 'ref')
   const catalog = getPresentNonBlankStringFlag(ctx.flags, 'catalog')
   const localFolder =
-    !ctx.client.isRemote && existsSync(join(resolve(ctx.cwd, value), PLUGIN_MANIFEST_FILENAME))
+    !ctx.client.isRemote && existsSync(selectedPathSync(resolve(ctx.cwd, value), manifestFiles))
   if (looksLikePath(value) || localFolder) {
     const path = resolveHostPluginPath(ctx, value)
     if (ref || catalog) {

@@ -20,8 +20,8 @@ export function shouldSuppressDevEducation(args: {
   const env = args.env ?? process.env
   return (
     args.isDev &&
-    env.ORCA_E2E_USER_DATA_DIR === undefined &&
-    env[DEV_SHOW_FIRST_RUN_EDUCATION_ENV] !== '1'
+    (env.AGENT_LOFT_E2E_USER_DATA_DIR ?? env.ORCA_E2E_USER_DATA_DIR) === undefined &&
+    (env.AGENT_LOFT_DEV_SHOW_FIRST_RUN_EDUCATION ?? env[DEV_SHOW_FIRST_RUN_EDUCATION_ENV]) !== '1'
   )
 }
 

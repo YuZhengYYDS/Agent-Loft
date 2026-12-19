@@ -8,7 +8,9 @@ const MIN_OVERRIDE_ROWS = 100
 const MAX_OVERRIDE_ROWS = DAEMON_RESTORE_SCROLLBACK_ROWS
 
 export function resolveDaemonSessionScrollbackRows(env: NodeJS.ProcessEnv = process.env): number {
-  const raw = env[DAEMON_SESSION_SCROLLBACK_ENV_VAR]?.trim()
+  const raw = (
+    env.AGENT_LOFT_DAEMON_SESSION_SCROLLBACK_ROWS ?? env[DAEMON_SESSION_SCROLLBACK_ENV_VAR]
+  )?.trim()
   if (!raw || !/^\d+$/.test(raw)) {
     return DAEMON_SESSION_SCROLLBACK_ROWS
   }

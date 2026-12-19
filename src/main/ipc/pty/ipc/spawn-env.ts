@@ -99,9 +99,10 @@ export async function assemblePtyIpcSpawnEnv(ctx: PtyIpcSpawnState): Promise<voi
       }
     }
   }
-  ctx.requestedAgentTeamsPath = ctx.baseEnv?.ORCA_AGENT_TEAMS_TEAM_ID
-    ? ctx.baseEnv[resolvePathEnvKey(ctx.baseEnv, process.platform)]
-    : undefined
+  ctx.requestedAgentTeamsPath =
+    (ctx.baseEnv?.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? ctx.baseEnv?.ORCA_AGENT_TEAMS_TEAM_ID)
+      ? ctx.baseEnv[resolvePathEnvKey(ctx.baseEnv, process.platform)]
+      : undefined
   ctx.agentTeamsEnvToDelete = shouldRefreshAgentTeamsEnv ? ['TERM_PROGRAM'] : undefined
   stampPtySpawnPaneEnv(ctx.baseEnv, {
     // Renderer keys select bookkeeping, while environment identity must name this spawn's actual pane.

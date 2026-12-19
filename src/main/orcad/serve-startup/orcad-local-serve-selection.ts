@@ -61,7 +61,7 @@ function electron(reason: string): ServeRuntimeSelection {
 export async function selectServeRuntime(
   input: ServeRuntimeSelectionInput
 ): Promise<ServeRuntimeSelection> {
-  const requested = input.env[SERVE_RUNTIME_ENV]
+  const requested = input.env.AGENT_LOFT_SERVE_RUNTIME ?? input.env[SERVE_RUNTIME_ENV]
   if (requested === SERVE_RUNTIME_ELECTRON) {
     return { kind: 'electron', reason: null }
   }

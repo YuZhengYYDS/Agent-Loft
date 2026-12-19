@@ -93,26 +93,34 @@ export function dropInheritedDevInstanceEnv(
   repoRoot,
   { mode, platform = process.platform } = {}
 ) {
-  const inheritedRoot = env.ORCA_DEV_REPO_ROOT
-  const inDevSession = Boolean(inheritedRoot || env.ORCA_CLI_COMMAND)
+  const inheritedRoot = env.AGENT_LOFT_DEV_REPO_ROOT ?? env.ORCA_DEV_REPO_ROOT
+  const inDevSession = Boolean(
+    inheritedRoot || (env.AGENT_LOFT_CLI_COMMAND ?? env.ORCA_CLI_COMMAND)
+  )
   const fromOtherCheckout = Boolean(
     inheritedRoot && !sameFilesystemPath(inheritedRoot, repoRoot, platform)
   )
-  const hasExplicitProfile = Boolean(mode || env.ORCA_DEV_PROFILE)
+  const hasExplicitProfile = Boolean(mode || (env.AGENT_LOFT_DEV_PROFILE ?? env.ORCA_DEV_PROFILE))
   const hasInheritedUserDataPath = Boolean(
     inDevSession &&
-    env.ORCA_DEV_USER_DATA_PATH &&
-    env.ORCA_USER_DATA_PATH &&
-    sameFilesystemPath(env.ORCA_DEV_USER_DATA_PATH, env.ORCA_USER_DATA_PATH, platform)
+    (env.AGENT_LOFT_DEV_USER_DATA_PATH ?? env.ORCA_DEV_USER_DATA_PATH) &&
+    (env.AGENT_LOFT_USER_DATA_PATH ?? env.ORCA_USER_DATA_PATH) &&
+    sameFilesystemPath(
+      env.AGENT_LOFT_DEV_USER_DATA_PATH ?? env.ORCA_DEV_USER_DATA_PATH,
+      env.AGENT_LOFT_USER_DATA_PATH ?? env.ORCA_USER_DATA_PATH,
+      platform
+    )
   )
   // An explicit override differs from the parent app's own userData; an inherited one matches it.
   if (hasInheritedUserDataPath && (fromOtherCheckout || hasExplicitProfile)) {
+    delete env.AGENT_LOFT_DEV_USER_DATA_PATH
     delete env.ORCA_DEV_USER_DATA_PATH
   }
   if (!fromOtherCheckout) {
     return
   }
   for (const key of RUNNER_DERIVED_ENV_KEYS) {
+    delete env[key.replace(/^ORCA_/, 'AGENT_LOFT_')]
     delete env[key]
   }
 }
@@ -125,14 +133,17 @@ export function resolveDevProfile({
   env = process.env,
   platform = process.platform
 }) {
-  const requested = mode ?? (env.ORCA_DEV_PROFILE || undefined)
+  const requested = mode ?? ((env.AGENT_LOFT_DEV_PROFILE ?? env.ORCA_DEV_PROFILE) || undefined)
   if (requested !== undefined && !DEV_PROFILE_MODES.includes(requested)) {
     throw new Error(
       `ORCA_DEV_PROFILE must be one of ${DEV_PROFILE_MODES.join(', ')} (got ${JSON.stringify(requested)})`
     )
   }
-  if (env.ORCA_DEV_USER_DATA_PATH) {
-    return { kind: 'custom', userDataPath: path.resolve(env.ORCA_DEV_USER_DATA_PATH) }
+  if (env.AGENT_LOFT_DEV_USER_DATA_PATH ?? env.ORCA_DEV_USER_DATA_PATH) {
+    return {
+      kind: 'custom',
+      userDataPath: path.resolve(env.AGENT_LOFT_DEV_USER_DATA_PATH ?? env.ORCA_DEV_USER_DATA_PATH)
+    }
   }
   // Why the main checkout keeps orca-dev: it is the long-lived profile developers already use.
   const kind = requested ?? (isLinkedWorktree(repoRoot) ? 'worktree' : 'shared')
@@ -191,17 +202,28 @@ export function resolveDevCliUserDataPath({
   platform = process.platform
 }) {
   dropInheritedDevInstanceEnv(env, repoRoot, { platform })
-  if (env.ORCA_DEV_USER_DATA_PATH || env.ORCA_DEV_PROFILE) {
-    return resolveDevProfile({ repoRoot, instanceKey: env.ORCA_DEV_INSTANCE_KEY, env, platform })
-      .userDataPath
+  if (
+    (env.AGENT_LOFT_DEV_USER_DATA_PATH ?? env.ORCA_DEV_USER_DATA_PATH) ||
+    (env.AGENT_LOFT_DEV_PROFILE ?? env.ORCA_DEV_PROFILE)
+  ) {
+    return resolveDevProfile({
+      repoRoot,
+      instanceKey: env.AGENT_LOFT_DEV_INSTANCE_KEY ?? env.ORCA_DEV_INSTANCE_KEY,
+      env,
+      platform
+    }).userDataPath
   }
   const record = readDevInstanceRecord(repoRoot)
   // Custom profiles are often temporary; they keep requiring an explicit ORCA_DEV_USER_DATA_PATH.
   if (record && record.profile !== 'custom' && existsSync(record.userData)) {
     return record.userData
   }
-  return resolveDevProfile({ repoRoot, instanceKey: env.ORCA_DEV_INSTANCE_KEY, env, platform })
-    .userDataPath
+  return resolveDevProfile({
+    repoRoot,
+    instanceKey: env.AGENT_LOFT_DEV_INSTANCE_KEY ?? env.ORCA_DEV_INSTANCE_KEY,
+    env,
+    platform
+  }).userDataPath
 }
 
 function canListen(port, host) {
@@ -305,8 +327,9 @@ export async function resolveDevInstancePorts({ forwardedArgs, instanceKey, env 
     RENDERER_PORT_RANGE
   )
   if (rendererPort !== null) {
-    env.ORCA_DEV_RENDERER_PORT = String(rendererPort)
+    env.AGENT_LOFT_DEV_RENDERER_PORT = env.ORCA_DEV_RENDERER_PORT = String(rendererPort)
   } else {
+    delete env.AGENT_LOFT_DEV_RENDERER_PORT
     delete env.ORCA_DEV_RENDERER_PORT
   }
   return { cdpPort, rendererPort, forwardedExtras }

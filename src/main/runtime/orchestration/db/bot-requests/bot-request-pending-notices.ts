@@ -1,5 +1,6 @@
 // The one notice a bot request's sender may get while the request is still open: its chat's agent
 // did not start, or its chat waits on its owner. Never an outcome; the request still ends as it would have.
+import { mailboxBindingsSql } from '../orca-session-address-sql'
 import type { OrchestrationDb } from '../orchestration-db'
 
 export const BOT_REQUEST_PENDING_NOTICE_SCHEMA_SQL = `
@@ -21,7 +22,8 @@ export function claimBotRequestPendingNotice(
         `INSERT OR IGNORE INTO bot_request_pending_notices (message_id)
          SELECT m.id FROM messages m
          JOIN bot_requests r ON r.message_id = m.id
-         JOIN structured_mail_sends s ON s.mailbox_handle = m.to_handle AND s.message_id = m.id
+         JOIN structured_mail_sends s ON s.message_id = m.id
+           AND s.mailbox_handle IN ${mailboxBindingsSql('m.to_handle')}
          WHERE m.id = ?1 AND m.read = 0 AND r.taken_by IS NULL
            AND s.session_id = ?2 AND s.operation_id = ?3
            AND NOT EXISTS (SELECT 1 FROM bot_request_outcomes o WHERE o.message_id = m.id)`

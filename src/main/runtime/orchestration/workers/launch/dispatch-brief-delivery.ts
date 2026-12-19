@@ -57,7 +57,7 @@ export function buildWindowsDispatchBriefPointerForTarget(
   devMode: boolean | undefined,
   runtime?: { requireStore?: () => { getSettings(): AgentLaunchProfileSettings } }
 ): string {
-  const cli = resolveBriefPointerCliCommand(cliTarget ?? { cliCommand: 'orca' }, devMode)
+  const cli = resolveBriefPointerCliCommand(cliTarget ?? { cliCommand: 'agent-loft' }, devMode)
   const sandboxHint = resolveWindowsBriefPointerSandboxHint({
     agent: cliTarget?.agent,
     settings: readRuntimeLaunchProfileSettings(runtime)

@@ -140,7 +140,7 @@ export async function resolveCodexHookAnswer(
 
 function resolveCodexCommandForHookLookup(): Promise<string> {
   // Keep orcad's cached Windows-copy verdict when native WSL discovery misses.
-  return process.env[ORCAD_WSL_HOST_ENV] === '1'
+  return (process.env.AGENT_LOFT_WSL_ORCAD_HOST ?? process.env[ORCAD_WSL_HOST_ENV]) === '1'
     ? Promise.resolve(resolveCodexCommand())
     : resolveCodexCommandAsync({ skipWindowsAppExecutionAliases: true })
 }

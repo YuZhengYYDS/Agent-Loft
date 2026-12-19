@@ -84,7 +84,7 @@ function recipeDestroys(runtime: EphemeralVmRuntimeRecord): boolean {
   if (runtime.cleanupDisabled === true || runtime.recipe?.destroyDisabled === true) {
     return false
   }
-  // Older records carry no recipe snapshot; the destroy then reads orca.yaml, so assume it has one.
+  // Older records carry no recipe snapshot; the destroy then reads agent-loft.yaml, so assume it has one.
   return runtime.recipe ? Boolean(runtime.recipe.destroy) : true
 }
 

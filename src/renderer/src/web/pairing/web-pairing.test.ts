@@ -60,4 +60,16 @@ describe('web pairing input', () => {
       decideWebPairingStartup({ initialPairingInput: otherPairing, storedEnvironment: null })
     ).toMatchObject({ kind: 'auto-save-runtime-offer' })
   })
+
+  it.each(['orca', 'agent-loft'])('reads only valid nested %s links', (scheme) => {
+    const link = `${scheme}://pair?code=${encodeOffer()}`
+    expect(
+      parseWebPairingInput(
+        readPairingInputFromLocation({ hash: `#pair=${encodeURIComponent(link)}`, search: '' })!
+      )
+    ).toMatchObject(offer)
+    for (const bad of [link.replace('pair?', 'pairing?'), link.replace('pair?', 'pair/path?'), `x${link}`]) {
+      expect(parseWebPairingInput(bad)).toBeNull()
+    }
+  })
 })

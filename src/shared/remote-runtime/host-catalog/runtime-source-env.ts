@@ -23,9 +23,13 @@ function boundedValue(value: string | undefined): string | undefined {
 export function readRuntimeSourceStamp(
   env: Readonly<Record<string, string | undefined>>
 ): RuntimeSourceStamp | null {
-  const sourceId = boundedValue(env[RUNTIME_SOURCE_ID_ENV])
-  const incarnation = boundedValue(env[RUNTIME_SOURCE_INCARNATION_ENV])
-  const profilePath = boundedValue(env[RUNTIME_SOURCE_PROFILE_PATH_ENV])
+  const sourceId = boundedValue(env.AGENT_LOFT_RUNTIME_SOURCE_ID ?? env[RUNTIME_SOURCE_ID_ENV])
+  const incarnation = boundedValue(
+    env.AGENT_LOFT_RUNTIME_SOURCE_INCARNATION ?? env[RUNTIME_SOURCE_INCARNATION_ENV]
+  )
+  const profilePath = boundedValue(
+    env.AGENT_LOFT_RUNTIME_SOURCE_PROFILE_PATH ?? env[RUNTIME_SOURCE_PROFILE_PATH_ENV]
+  )
   if (!sourceId || !incarnation) {
     return null
   }
@@ -37,14 +41,19 @@ export function stampRuntimeSourceEnv(
   env: Record<string, string | undefined>,
   stamp: RuntimeSourceStamp | null
 ): void {
+  delete env.AGENT_LOFT_RUNTIME_SOURCE_ID
   delete env[RUNTIME_SOURCE_ID_ENV]
+  delete env.AGENT_LOFT_RUNTIME_SOURCE_INCARNATION
   delete env[RUNTIME_SOURCE_INCARNATION_ENV]
+  delete env.AGENT_LOFT_RUNTIME_SOURCE_PROFILE_PATH
   delete env[RUNTIME_SOURCE_PROFILE_PATH_ENV]
   if (stamp) {
-    env[RUNTIME_SOURCE_ID_ENV] = stamp.sourceId
-    env[RUNTIME_SOURCE_INCARNATION_ENV] = stamp.incarnation
+    env.AGENT_LOFT_RUNTIME_SOURCE_ID = env[RUNTIME_SOURCE_ID_ENV] = stamp.sourceId
+    env.AGENT_LOFT_RUNTIME_SOURCE_INCARNATION = env[RUNTIME_SOURCE_INCARNATION_ENV] =
+      stamp.incarnation
     if (stamp.profilePath) {
-      env[RUNTIME_SOURCE_PROFILE_PATH_ENV] = stamp.profilePath
+      env.AGENT_LOFT_RUNTIME_SOURCE_PROFILE_PATH = env[RUNTIME_SOURCE_PROFILE_PATH_ENV] =
+        stamp.profilePath
     }
   }
 }

@@ -55,6 +55,7 @@ export function captureManagedDataAccountOriginalEnvironment(
   environment: Record<string, string>,
   inlineAuthReference?: string
 ): void {
+  delete environment.AGENT_LOFT_DATA_ACCOUNT_ORIGINAL_ENV
   environment[ORIGINAL_ENV] = JSON.stringify({
     ...Object.fromEntries(
       MANAGED_DATA_ACCOUNT_BASELINE_ENV_KEYS.map((key) => [key, environment[key] ?? null])
@@ -69,11 +70,14 @@ export function restoreManagedDataAccountEnvironment(
   restoreOriginal = true,
   resolveInlineAuth?: (reference: string) => string | undefined
 ): void {
-  const provider = environment.ORCA_DATA_ACCOUNT_PROVIDER
-  const dataHome = environment.ORCA_DATA_ACCOUNT_DATA_HOME
+  const provider =
+    environment.AGENT_LOFT_DATA_ACCOUNT_PROVIDER ?? environment.ORCA_DATA_ACCOUNT_PROVIDER
+  const dataHome =
+    environment.AGENT_LOFT_DATA_ACCOUNT_DATA_HOME ?? environment.ORCA_DATA_ACCOUNT_DATA_HOME
   if (!dataHome) {
     // A System-store resume marks only the provider.
     if (provider === 'opencode') {
+      delete environment.AGENT_LOFT_DATA_ACCOUNT_PROVIDER
       delete environment.ORCA_DATA_ACCOUNT_PROVIDER
     }
     return
@@ -84,7 +88,11 @@ export function restoreManagedDataAccountEnvironment(
   let original: OriginalManagedDataAccountEnv | undefined
   try {
     if (restoreOriginal) {
-      original = parseOriginalEnvironment(JSON.parse(environment[ORIGINAL_ENV] ?? 'null'))
+      original = parseOriginalEnvironment(
+        JSON.parse(
+          environment.AGENT_LOFT_DATA_ACCOUNT_ORIGINAL_ENV ?? environment[ORIGINAL_ENV] ?? 'null'
+        )
+      )
     }
   } catch {
     // Older panes have no baseline snapshot; strip only their owned overrides.
@@ -92,8 +100,10 @@ export function restoreManagedDataAccountEnvironment(
   const ownsOpenCode =
     provider === 'opencode' &&
     environment.XDG_DATA_HOME === dataHome &&
-    environment.ORCA_DATA_ACCOUNT_STATE_HOME !== undefined &&
-    environment.XDG_STATE_HOME === environment.ORCA_DATA_ACCOUNT_STATE_HOME
+    (environment.AGENT_LOFT_DATA_ACCOUNT_STATE_HOME ?? environment.ORCA_DATA_ACCOUNT_STATE_HOME) !==
+      undefined &&
+    environment.XDG_STATE_HOME ===
+      (environment.AGENT_LOFT_DATA_ACCOUNT_STATE_HOME ?? environment.ORCA_DATA_ACCOUNT_STATE_HOME)
   const inlineAuth =
     ownsOpenCode && environment.OPENCODE_AUTH_CONTENT === '' && original?.inlineAuthReference
       ? resolveInlineAuth?.(original.inlineAuthReference)
@@ -113,13 +123,20 @@ export function restoreManagedDataAccountEnvironment(
     }
   }
   restore('XDG_DATA_HOME', dataHome)
-  restore('XDG_STATE_HOME', environment.ORCA_DATA_ACCOUNT_STATE_HOME)
+  restore(
+    'XDG_STATE_HOME',
+    environment.AGENT_LOFT_DATA_ACCOUNT_STATE_HOME ?? environment.ORCA_DATA_ACCOUNT_STATE_HOME
+  )
   if (ownsOpenCode) {
     restore('OPENCODE_AUTH_CONTENT', '')
     restore('OPENCODE_DB', 'opencode.db')
   }
+  delete environment.AGENT_LOFT_DATA_ACCOUNT_DATA_HOME
   delete environment.ORCA_DATA_ACCOUNT_DATA_HOME
+  delete environment.AGENT_LOFT_DATA_ACCOUNT_STATE_HOME
   delete environment.ORCA_DATA_ACCOUNT_STATE_HOME
+  delete environment.AGENT_LOFT_DATA_ACCOUNT_PROVIDER
   delete environment.ORCA_DATA_ACCOUNT_PROVIDER
+  delete environment.AGENT_LOFT_DATA_ACCOUNT_ORIGINAL_ENV
   delete environment[ORIGINAL_ENV]
 }

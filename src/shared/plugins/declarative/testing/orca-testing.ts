@@ -1,3 +1,4 @@
+import { manifestFiles, selectedPathSync } from '../../../project-file-paths'
 /**
  * `orca/testing`: mount a components panel in plain Node (node:test, vitest, bun) against a
  * stand-in Orca, with the real runtime and the real tree validator. Bundled to
@@ -5,7 +6,7 @@
  * the panel and the kit share one `orca` module.
  */
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname } from 'node:path'
 import { parseJsonWithoutByteOrderMark } from '../../../text/byte-order-mark'
 import { createMockHost, type MockHost, type MockHostOptions } from './testing-host'
 import { mountPanel, type MountOptions } from './testing-panel'
@@ -33,12 +34,12 @@ export type { HookDecision, TestWorker, WorkerModule } from './testing-worker'
 export type { TestPanel, PanelIssue, PersistedState } from './testing-panel'
 export type { TestElement, TestQuery, TreeSnapshot } from './testing-tree'
 
-/** The nearest orca-plugin.json, from the working directory up; null when there is none. */
+/** The nearest agent-loft-plugin.json, from the working directory up; null when there is none. */
 function nearestManifest(): Record<string, unknown> | null {
   for (let dir = process.cwd(); ; dir = dirname(dir)) {
     try {
       const manifest = parseJsonWithoutByteOrderMark(
-        readFileSync(join(dir, 'orca-plugin.json'), 'utf8')
+        readFileSync(selectedPathSync(dir, manifestFiles), 'utf8')
       )
       return isRecord(manifest) ? manifest : null
     } catch {

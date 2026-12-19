@@ -65,7 +65,7 @@ export class HostIdentityRotationNotStartedError extends Error {
 }
 
 export function hostInstanceIdFromEnv(env: NodeJS.ProcessEnv = process.env): string | null {
-  const raw = env[ORCA_INSTANCE_ID_ENV]?.trim()
+  const raw = (env.AGENT_LOFT_INSTANCE_ID ?? env[ORCA_INSTANCE_ID_ENV])?.trim()
   return raw ? createHash('sha256').update(`orca-host-instance\0${raw}`).digest('hex') : null
 }
 

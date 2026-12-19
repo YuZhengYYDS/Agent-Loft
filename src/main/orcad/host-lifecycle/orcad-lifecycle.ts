@@ -34,7 +34,10 @@ import { holdOrcadTerminalAdmissionUntilExit } from './managed-stop/orcad-stop-t
 import { acquireProfileStateRuntimeAdmission } from '../../persistence/profile-state/access/profile-state-access'
 import { closeRemoteServerUpdater } from '../../runtime/hosts/management/remote-server-updater'
 
-const bundledLauncherChannel = process.env[ORCAD_BUNDLED_LAUNCHER_ENV] === '1'
+const bundledLauncherChannel =
+  (process.env.AGENT_LOFT_BUNDLED_LAUNCHER_CHANNEL ?? process.env[ORCAD_BUNDLED_LAUNCHER_ENV]) ===
+  '1'
+delete process.env.AGENT_LOFT_BUNDLED_LAUNCHER_CHANNEL
 delete process.env[ORCAD_BUNDLED_LAUNCHER_ENV]
 
 function createIdempotentOrcadCleanup(cleanup: () => Promise<void>): () => Promise<void> {

@@ -29,7 +29,7 @@ type RecipeCatalogEntry = Awaited<
 
 // Keep the nudge short; the skill owns provider choice, setup, authentication and validation.
 const AGENT_PROMPT =
-  'Use the orca-per-workspace-env skill to set up a per-workspace environment for this repo.'
+  'Use the agent-loft-per-workspace-env skill to set up a per-workspace environment for this repo.'
 
 export function EphemeralVmsPane(): React.JSX.Element {
   const t = useTranslate()
@@ -235,7 +235,7 @@ export function EphemeralVmsPane(): React.JSX.Element {
             {setupRepo
               ? t(
                   'auto.components.settings.EphemeralVmsPane.setUpWithAgentHint',
-                  'Starts your default agent in {{repo}}. It edits orca.yaml, runs the doctors until they pass, and opens a PR.',
+                  'Starts your default agent in {{repo}}. It edits agent-loft.yaml, runs the doctors until they pass, and opens a PR.',
                   { repo: setupRepo.displayName }
                 )
               : t(
@@ -285,7 +285,7 @@ export function EphemeralVmsPane(): React.JSX.Element {
             <p className="text-xs text-muted-foreground">
               {t(
                 'auto.components.settings.EphemeralVmsPane.recipesHelp',
-                'Recipes from orca.yaml and enabled plugins show up here, ready to launch a workspace on.'
+                'Recipes from agent-loft.yaml and enabled plugins show up here, ready to launch a workspace on.'
               )}
             </p>
           </div>

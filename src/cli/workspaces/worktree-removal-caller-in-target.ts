@@ -143,7 +143,7 @@ async function resolveCallerTerminal(
   client: CallerTerminalLookupClient,
   env: NodeJS.ProcessEnv
 ): Promise<CallerTerminal | undefined> {
-  const handle = env.ORCA_TERMINAL_HANDLE?.trim()
+  const handle = (env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE)?.trim()
   if (handle) {
     const shown = await showCallerTerminal(client, handle)
     if (shown) {

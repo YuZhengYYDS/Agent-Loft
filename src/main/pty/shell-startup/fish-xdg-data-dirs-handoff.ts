@@ -41,6 +41,7 @@ export function getFishXdgDataDirsLaunchEnv(
   const prefix = inheritedXdgDataDirs ? dataDir : `${dataDir}:${XDG_DATA_DIRS_DEFAULT}`
   return {
     XDG_DATA_DIRS: inheritedXdgDataDirs ? `${prefix}:${inheritedXdgDataDirs}` : prefix,
+    AGENT_LOFT_FISH_XDG_DATA_DIRS_PREFIX: prefix,
     [FISH_XDG_DATA_DIRS_PREFIX_ENV]: prefix
   }
 }

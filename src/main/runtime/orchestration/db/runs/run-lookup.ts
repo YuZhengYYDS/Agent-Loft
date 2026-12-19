@@ -1,3 +1,4 @@
+import { MAILBOX_BINDINGS_SQL } from '../orca-session-address-sql'
 import { dropReaderlessRunQuestions } from '../questions/readerless-run-questions'
 import type { RunRow } from '../orchestration-records'
 import {
@@ -88,7 +89,7 @@ export function getRunMailboxOwnerIdsForHandle(
       `SELECT coordinator.run_id
        FROM run_coordinator_handles AS coordinator
        JOIN runs ON runs.id = coordinator.run_id AND runs.legacy = 0
-       WHERE coordinator.terminal_handle = ? AND NOT ${workerSeatGrabSql('coordinator')}
+       WHERE coordinator.terminal_handle IN ${MAILBOX_BINDINGS_SQL} AND NOT ${workerSeatGrabSql('coordinator')}
        ORDER BY coordinator.run_id`
     )
     .all(terminalHandle)

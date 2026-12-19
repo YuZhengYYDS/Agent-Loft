@@ -161,7 +161,9 @@ export function createInstallPluginsHandler(
         opencodeDir = cached.dir
       } else {
         const overlayId =
-          sanitizeWslHookInstanceKey(env[WSL_HOOK_RELAY_INSTANCE_ENV]) ?? 'wsl-opencode'
+          sanitizeWslHookInstanceKey(
+            env.AGENT_LOFT_WSL_HOOK_INSTANCE ?? env[WSL_HOOK_RELAY_INSTANCE_ENV]
+          ) ?? 'wsl-opencode'
         // Write failure falls back to guest config without status; never pass a Windows overlay path into WSL.
         opencodeDir = pluginOverlay.materializeOpenCode(overlayId, existingSourceDir) ?? undefined
         materialized =
@@ -187,7 +189,9 @@ export function createInstallPluginsHandler(
         opencode2Dir = cached.dir
       } else {
         const overlayId =
-          sanitizeWslHookInstanceKey(env[WSL_HOOK_RELAY_INSTANCE_ENV]) ?? 'wsl-opencode2'
+          sanitizeWslHookInstanceKey(
+            env.AGENT_LOFT_WSL_HOOK_INSTANCE ?? env[WSL_HOOK_RELAY_INSTANCE_ENV]
+          ) ?? 'wsl-opencode2'
         opencode2Dir = pluginOverlay.materializeOpenCode2(overlayId, existingSourceDir) ?? undefined
         materialized2 =
           opencode2Dir && incoming !== null
@@ -232,7 +236,7 @@ export function createInstallPluginsHandler(
     const claude = isGuestClaudeSideloadRefused(env)
       ? null
       : pluginOverlay.claudeAgentView.materialize(
-          env[WSL_HOOK_RELAY_INSTANCE_ENV] ?? 'wsl-claude',
+          env.AGENT_LOFT_WSL_HOOK_INSTANCE ?? env[WSL_HOOK_RELAY_INSTANCE_ENV] ?? 'wsl-claude',
           env.CLAUDE_CONFIG_DIR
         )
     return {

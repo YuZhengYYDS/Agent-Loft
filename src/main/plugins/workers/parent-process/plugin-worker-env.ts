@@ -30,7 +30,11 @@ export function pluginWorkerForkOptions(
   return {
     detached: true,
     stdio: [...pluginWorkerStdio, 'overlapped'],
-    env: { ...env, [PLUGIN_WORKER_PARENT_WATCHDOG_ENV]: '1' }
+    env: {
+      ...env,
+      AGENT_LOFT_PLUGIN_WORKER_PARENT_WATCHDOG: '1',
+      [PLUGIN_WORKER_PARENT_WATCHDOG_ENV]: '1'
+    }
   }
 }
 
@@ -112,8 +116,14 @@ export function buildPluginWorkerEnv(
       env[key === 'SYSTEMROOT' ? 'SystemRoot' : key] = value
     }
   }
-  if (userDataPath) {
-    env.ORCA_USER_DATA_PATH = userDataPath
+  const profile =
+    userDataPath ||
+    ((platform === 'win32'
+      ? windowsLookup.get('AGENT_LOFT_USER_DATA_PATH')
+      : baseEnv.AGENT_LOFT_USER_DATA_PATH) ??
+      env.ORCA_USER_DATA_PATH)
+  if (profile !== undefined) {
+    env.AGENT_LOFT_USER_DATA_PATH = env.ORCA_USER_DATA_PATH = profile
   }
   removeChromiumDisabledSessionBus(env)
   // Workers have no terminal; a git credential prompt would hang or grab the launching terminal.

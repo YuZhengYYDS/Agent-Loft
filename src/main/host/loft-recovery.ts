@@ -38,8 +38,9 @@ export function installRecoveryQuit(app: App, busy: () => boolean, quit: () => v
     cancelRecoveryQuit()
     // A fresh packaged launch computes both userData and sessionData from appData.
     // Never redirect the dying process's open stores to the original profile.
-    delete process.env.ORCA_USER_DATA_PATH
     delete process.env.AGENT_LOFT_USER_DATA_PATH
+    delete process.env.ORCA_USER_DATA_PATH
+    delete process.env.AGENT_LOFT_DEV_USER_DATA_PATH
     delete process.env.ORCA_DEV_USER_DATA_PATH
     try {
       const result: unknown = app.relaunch({ args: ['--retry-loft-credentials'] })

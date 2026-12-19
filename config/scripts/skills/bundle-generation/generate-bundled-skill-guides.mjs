@@ -14,47 +14,47 @@ const SCRIPT_DIR = import.meta.dirname
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '../../..', '..')
 
 const CANONICAL_GUIDE_NAMES = [
-  'orca-computer-use',
+  'agent-loft-computer-use',
   'jira-tickets',
   'linear-tickets',
-  'orca-cli',
-  'orca-emulator',
-  'orca-emulator-android',
-  'orca-jira',
-  'orca-linear',
-  'orca-per-workspace-env',
-  'orca-plugin-authoring',
+  'agent-loft-cli',
+  'agent-loft-emulator',
+  'agent-loft-emulator-android',
+  'agent-loft-jira',
+  'agent-loft-linear',
+  'agent-loft-per-workspace-env',
+  'agent-loft-plugin-authoring',
   'orchestration'
 ]
 
 // Aliases preserve renamed discovery stubs; append ledger entries, never remove them.
 const GUIDE_ALIASES = {
-  'orca-computer-use': skillRenames['orca-computer-use'],
+  'agent-loft-computer-use': skillRenames['agent-loft-computer-use'],
   'jira-tickets': [],
   'linear-tickets': [],
-  'orca-cli': [],
-  'orca-emulator': [],
-  'orca-emulator-android': [],
-  'orca-jira': [],
-  'orca-linear': [],
-  'orca-per-workspace-env': [],
-  'orca-plugin-authoring': [],
+  'agent-loft-cli': skillRenames['agent-loft-cli'],
+  'agent-loft-emulator': skillRenames['agent-loft-emulator'],
+  'agent-loft-emulator-android': skillRenames['agent-loft-emulator-android'],
+  'agent-loft-jira': skillRenames['agent-loft-jira'],
+  'agent-loft-linear': skillRenames['agent-loft-linear'],
+  'agent-loft-per-workspace-env': skillRenames['agent-loft-per-workspace-env'],
+  'agent-loft-plugin-authoring': skillRenames['agent-loft-plugin-authoring'],
   orchestration: []
 }
 
 // Stubbed topics install thin projections but skills get serves full version-matched guides.
 // Only add topics so older full installs can migrate to stubs.
 const STUB_TOPICS = [
-  'orca-computer-use',
+  'agent-loft-computer-use',
   'jira-tickets',
   'linear-tickets',
-  'orca-cli',
-  'orca-emulator',
-  'orca-emulator-android',
-  'orca-jira',
-  'orca-linear',
-  'orca-per-workspace-env',
-  'orca-plugin-authoring',
+  'agent-loft-cli',
+  'agent-loft-emulator',
+  'agent-loft-emulator-android',
+  'agent-loft-jira',
+  'agent-loft-linear',
+  'agent-loft-per-workspace-env',
+  'agent-loft-plugin-authoring',
   'orchestration'
 ]
 
@@ -309,6 +309,13 @@ async function buildArtifacts(repoRoot = REPO_ROOT) {
           { sharedBlocks }
         )
       : markdown
+    // Keep old checkout paths usable without advertising or installing duplicate topics.
+    for (const alias of aliases.filter((key) => key.startsWith('orca-'))) {
+      projections.push({
+        path: path.join(repoRoot, 'skills', alias, 'SKILL.md'),
+        content: `---\nname: ${alias}\ndescription: Compatibility alias for ${name}.\n---\n\nLoad the current guide with agent-loft skills get ${name}.\n`
+      })
+    }
     projections.push({
       path: path.join(repoRoot, 'skills', name, 'SKILL.md'),
       content

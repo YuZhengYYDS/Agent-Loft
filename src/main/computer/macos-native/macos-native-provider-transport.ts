@@ -147,7 +147,10 @@ function spawnProvider(
 ): ChildProcess {
   const args = ['--agent', socketPath, '--token-file', socketTokenPath]
   // Why: a dev helper is not nested in Orca.app, so TCC must judge the helper, not the dev spawner.
-  if (process.env[COMPUTER_SIDECAR_DEV_BUILD_ENV] === '1') {
+  if (
+    (process.env.AGENT_LOFT_COMPUTER_SIDECAR_DEV_BUILD ??
+      process.env[COMPUTER_SIDECAR_DEV_BUILD_ENV]) === '1'
+  ) {
     args.push('--self-responsible')
   }
   const provider = spawn(helperExecutablePath, args, { detached: true, stdio: 'ignore' })

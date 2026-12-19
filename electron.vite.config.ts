@@ -38,17 +38,19 @@ import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-
 
 // Official CI alone injects ORCA_BUILD_IDENTITY (stable|rc) and ORCA_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
 // Compile-time substitution gates telemetry at module load without runtime env fallback; declarations live in src/types/build-constants.d.ts.
-const orcaBuildIdentity = process.env.ORCA_BUILD_IDENTITY
+const orcaBuildIdentity = process.env.AGENT_LOFT_BUILD_IDENTITY ?? process.env.ORCA_BUILD_IDENTITY
 const ORCA_BUILD_IDENTITY_LITERAL =
   orcaBuildIdentity === 'stable' || orcaBuildIdentity === 'rc'
     ? JSON.stringify(orcaBuildIdentity)
     : 'null'
-const orcaPostHogWriteKey = process.env.ORCA_POSTHOG_WRITE_KEY
+const orcaPostHogWriteKey =
+  process.env.AGENT_LOFT_POSTHOG_WRITE_KEY ?? process.env.ORCA_POSTHOG_WRITE_KEY
 const ORCA_POSTHOG_WRITE_KEY_LITERAL =
   typeof orcaPostHogWriteKey === 'string' && orcaPostHogWriteKey.length > 0
     ? JSON.stringify(orcaPostHogWriteKey)
     : 'null'
-const orcaDiagnosticsTokenUrl = process.env.ORCA_DIAGNOSTICS_TOKEN_URL
+const orcaDiagnosticsTokenUrl =
+  process.env.AGENT_LOFT_DIAGNOSTICS_TOKEN_URL ?? process.env.ORCA_DIAGNOSTICS_TOKEN_URL
 const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL =
   typeof orcaDiagnosticsTokenUrl === 'string' && orcaDiagnosticsTokenUrl.length > 0
     ? JSON.stringify(orcaDiagnosticsTokenUrl)
@@ -66,7 +68,7 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
   return `
 ;(() => {
   const env = typeof process !== 'undefined' ? process.env : undefined
-  const mode = env?.ORCA_STARTUP_DIAGNOSTICS
+  const mode = env?.AGENT_LOFT_STARTUP_DIAGNOSTICS ?? env?.ORCA_STARTUP_DIAGNOSTICS
   if (mode !== '1' && mode !== 'trace') {
     return
   }
@@ -89,7 +91,7 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
     openSync = undefined
     writeSync = undefined
   }
-  const diagnosticFile = env?.ORCA_STARTUP_DIAGNOSTICS_FILE
+  const diagnosticFile = env?.AGENT_LOFT_STARTUP_DIAGNOSTICS_FILE ?? env?.ORCA_STARTUP_DIAGNOSTICS_FILE
   if (typeof diagnosticFile === 'string' && diagnosticFile.length > 0 && typeof openSync === 'function') {
     try {
       diagnosticFileDescriptor = openSync(diagnosticFile, 'a', 0o600)
@@ -138,7 +140,7 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
     try {
       const Module = require('node:module')
       const originalLoad = Module._load
-      const parsedTraceLimit = Number(env?.ORCA_STARTUP_DIAGNOSTICS_TRACE_LIMIT ?? 20000)
+      const parsedTraceLimit = Number(env?.AGENT_LOFT_STARTUP_DIAGNOSTICS_TRACE_LIMIT ?? env?.ORCA_STARTUP_DIAGNOSTICS_TRACE_LIMIT ?? 20000)
       const traceLimit = Number.isFinite(parsedTraceLimit) && parsedTraceLimit > 0 ? parsedTraceLimit : 20000
       let traceLineCount = 0
       let traceLimitReported = false
@@ -175,7 +177,10 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
 }
 
 // Dev-only unminified main bundle exposes function names in V8 profiles; releases and pnpm build never read this flag.
-const MAIN_MINIFY: 'oxc' | false = process.env.ORCA_UNMINIFIED_MAIN === '1' ? false : 'oxc'
+const MAIN_MINIFY: 'oxc' | false =
+  (process.env.AGENT_LOFT_UNMINIFIED_MAIN ?? process.env.ORCA_UNMINIFIED_MAIN) === '1'
+    ? false
+    : 'oxc'
 const mainChunkGrouping = createMainChunkGrouping()
 
 export const electronViteConfig: UserConfig = {
@@ -190,7 +195,7 @@ export const electronViteConfig: UserConfig = {
       // Local builds and PR fixtures skip hidden maps unless opted in; official releases always retain them.
       ...(orcaBuildIdentity !== 'stable' &&
       orcaBuildIdentity !== 'rc' &&
-      process.env.ORCA_MAIN_SOURCEMAPS !== '1'
+      (process.env.AGENT_LOFT_MAIN_SOURCEMAPS ?? process.env.ORCA_MAIN_SOURCEMAPS) !== '1'
         ? { sourcemap: false }
         : {}),
       // Forked daemon-entry.js must be unpacked; its Node resolver cannot reach app.asar, and startup-critical JS must survive partial Windows resource copies.

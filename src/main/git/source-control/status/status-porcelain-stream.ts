@@ -24,7 +24,10 @@ const EXPANSION_FALLBACK_RETRY_MS = 60_000
 
 /** Rollback switch: `ORCA_GIT_STATUS_UNTRACKED_EXPANSION=0` restores the plain `-uall` scan. */
 function isUntrackedExpansionEnabled(): boolean {
-  return process.env.ORCA_GIT_STATUS_UNTRACKED_EXPANSION !== '0'
+  return (
+    (process.env.AGENT_LOFT_GIT_STATUS_UNTRACKED_EXPANSION ??
+      process.env.ORCA_GIT_STATUS_UNTRACKED_EXPANSION) !== '0'
+  )
 }
 
 /**

@@ -27,7 +27,10 @@ const QUIET_READ_MARGIN_MS = 500
 
 /** How long after launch (after Setup) an agent may take to become ready before its start fails. */
 export function workerStartReadyDeadlineMs(): number {
-  const override = Number(process.env.ORCA_WORKER_START_READY_DEADLINE_MS)
+  const override = Number(
+    process.env.AGENT_LOFT_WORKER_START_READY_DEADLINE_MS ??
+      process.env.ORCA_WORKER_START_READY_DEADLINE_MS
+  )
   return Number.isFinite(override) && override > 0 ? override : READY_DEADLINE_MS
 }
 

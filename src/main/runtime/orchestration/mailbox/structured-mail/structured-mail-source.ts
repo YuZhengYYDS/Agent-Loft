@@ -1,5 +1,5 @@
 import type { ChatMailPlace } from '../../../../../shared/connectors/external-conversation-link'
-import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
+import { isBotItemMailSender } from '../../../../../shared/bots/bot-item-mail-sender'
 import { AGENT_STATUS_RULE } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
 import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { AgentJournalMessageItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -132,21 +132,21 @@ export function withConversationNotes(
   sender: string
 ): { type: 'text'; text: string }[][] {
   const bound = conversationPlace?.(from)
-  const itemMail = sender === BOT_ITEM_MAIL_SENDER
+  const itemMail = isBotItemMailSender(sender)
   const itemAnswer = `if this needs an answer, give it on the item with \`${cliCommand} bot item comment <n> --text '...'\`, attaching any files with \`--file <path>\` on that comment.`
   const place = itemMail
-    ? `[Orca: ${itemAnswer}${
+    ? `[Agent Loft: ${itemAnswer}${
         !bound
           ? ''
           : bound.answersThere
             ? ` Your final message goes to ${bound.place} with the outcome.`
-            : ` This mail did not come from ${bound.place}, so your final message stays in Orca.`
+            : ` This mail did not come from ${bound.place}, so your final message stays in Agent Loft.`
       }]`
     : !bound
       ? null
       : bound.answersThere
-        ? `[Orca: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
-        : `[Orca: this mail did not come from ${bound.place}, so your final message stays in Orca.]`
+        ? `[Agent Loft: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
+        : `[Agent Loft: this mail did not come from ${bound.place}, so your final message stays in Agent Loft.]`
   const placed = [{ type: 'text' as const, text: place ? `${text}\n\n${place}` : text }]
   if (itemMail || bound?.answersThere) {
     return [placed]

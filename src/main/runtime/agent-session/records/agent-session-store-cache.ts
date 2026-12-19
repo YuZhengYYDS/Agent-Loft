@@ -209,7 +209,9 @@ export function notifyAgentSessionStoreCacheChanges(
     sessionCrewChanges.notify(
       Object.assign(new Set(['records'] as const), {
         recordIds: [...affected],
-        trafficAddresses: new Set([...affected].map((id) => `orca_session_id:${id}`))
+        trafficAddresses: new Set(
+          [...affected].flatMap((id) => [`agent_loft_session_id:${id}`, `orca_session_id:${id}`])
+        )
       })
     )
   } else if (renamed.length) {

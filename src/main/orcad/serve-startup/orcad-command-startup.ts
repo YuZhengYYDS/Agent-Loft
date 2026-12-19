@@ -31,9 +31,15 @@ const defaultBeforeStart = (launch: OrcadLaunch): Promise<unknown> =>
       platform: process.platform,
       arch: process.arch,
       supervisorOwned: launch.supervisorOwned,
-      supervised: process.env[ORCA_SERVE_SUPERVISED_ENV] === '1',
-      managed: Boolean(process.env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]),
-      appImage: Boolean(process.env[ORCA_SERVE_APPIMAGE_ENV])
+      supervised:
+        (process.env.AGENT_LOFT_SERVE_SUPERVISED ?? process.env[ORCA_SERVE_SUPERVISED_ENV]) === '1',
+      managed: Boolean(
+        process.env.AGENT_LOFT_ORCAD_MANAGED_ACTIVATION_ROOT ??
+        process.env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]
+      ),
+      appImage: Boolean(
+        process.env.AGENT_LOFT_SERVE_APPIMAGE ?? process.env[ORCA_SERVE_APPIMAGE_ENV]
+      )
     },
     {
       userDataPath: resolveUserDataPath(),

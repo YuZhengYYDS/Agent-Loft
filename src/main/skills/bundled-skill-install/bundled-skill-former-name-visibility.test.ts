@@ -109,3 +109,14 @@ describe('former-name copy beside a clean canonical keep', () => {
     ])
   })
 })
+
+it('deduplicates an alias and its canonical name and leaves unknown former bytes alone', async () => {
+  const home = await makeSkillHome()
+  const former = join(dirname(home.shared), FORMER_NAME)
+  await writeCopy(former, UNKNOWN_TEXT)
+  const input = { ...serviceInput(home), names: [FORMER_NAME, NAME], sources: [RENAMED] }
+  const plan = await previewBundledSkillInstall(input)
+  expect(plan.skills.map(({ name }) => name)).toEqual([NAME])
+  await autoUpdateInstalledBundledSkills(input)
+  expect(await readFile(join(former, 'SKILL.md'), 'utf8')).toEqual(UNKNOWN_TEXT)
+})

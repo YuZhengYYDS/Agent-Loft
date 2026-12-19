@@ -5,18 +5,18 @@ const launcher = ORCA_CLI_SHELL_LAUNCHER
 
 describe('orcaCliDisplayToolInput', () => {
   it.each([
-    ['input start', `${launcher} bot item list`, 'orca bot item list'],
+    ['input start', `${launcher} bot item list`, 'agent-loft bot item list'],
     [
       'chain',
       `cd ~/home; ${launcher} a && ${launcher} b\nif ${launcher} c; then { ${launcher} d; }; fi`,
-      'cd ~/home; orca a && orca b\nif orca c; then { orca d; }; fi'
+      'cd ~/home; agent-loft a && agent-loft b\nif agent-loft c; then { agent-loft d; }; fi'
     ],
     [
       'env assignment and timeout',
       `FOO=1 ${launcher} a; timeout 30 ${launcher} b`,
-      'FOO=1 orca a; timeout 30 orca b'
+      'FOO=1 agent-loft a; timeout 30 agent-loft b'
     ],
-    ['quoted env assignment', `FOO="a b" BAR='c' ${launcher} a`, `FOO="a b" BAR='c' orca a`],
+    ['quoted env assignment', `FOO="a b" BAR='c' ${launcher} a`, `FOO="a b" BAR='c' agent-loft a`],
     ['launcher in an assignment value', `FOO="${launcher}" ls`, `FOO="${launcher}" ls`],
     ['escaped separator', `echo \\; ${launcher} bot`, `echo \\; ${launcher} bot`],
     [
@@ -33,6 +33,12 @@ describe('orcaCliDisplayToolInput', () => {
 
   it('rewrites only for shell tools', () => {
     expect(orcaCliDisplayToolInput('Grep', `${launcher} bot`)).toBe(`${launcher} bot`)
-    expect(orcaCliDisplayToolInput('exec_command', `${launcher} bot`)).toBe('orca bot')
+    expect(orcaCliDisplayToolInput('exec_command', `${launcher} bot`)).toBe('agent-loft bot')
   })
+})
+
+it('reads the old launcher only in executable positions', () => {
+  const old = '"${ORCA_CLI_COMMAND:-orca}"'
+  expect(orcaCliDisplayToolInput('Bash', `echo '${old}'; ${old} bot list`))
+    .toBe(`echo '${old}'; agent-loft bot list`)
 })

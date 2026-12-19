@@ -26,7 +26,7 @@ vi.mock('../../main/skills/bundled-skill-install/bundled-skill-local-host', () =
 
 const HOME = '/fixture-home'
 const PROFILE = `${HOME}/orca-profile`
-const NAME = 'orca-computer-use'
+const NAME = 'agent-loft-computer-use'
 const SHARED = `${HOME}/.agents/skills/${NAME}`
 const CLAUDE = `${HOME}/.claude/skills/${NAME}`
 const BACKUP = `${HOME}/.agents/.orca-skill-backups/${NAME}-backup`

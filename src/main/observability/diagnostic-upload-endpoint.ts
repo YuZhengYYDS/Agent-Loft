@@ -22,7 +22,8 @@ export function resolveDiagnosticTokenEndpoint(): string | null {
   if (resolveDiagnosticBuildIdentity()) {
     return buildEndpoint
   }
-  const fromEnv = process.env.ORCA_DIAGNOSTICS_TOKEN_URL
+  const fromEnv =
+    process.env.AGENT_LOFT_DIAGNOSTICS_TOKEN_URL ?? process.env.ORCA_DIAGNOSTICS_TOKEN_URL
   if (fromEnv && fromEnv.length > 0) {
     return fromEnv
   }

@@ -1,3 +1,4 @@
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 // Mail restored across a restart goes only to a chat whose agent already runs: recovery starts none,
 // except a cleanly idle-evicted worker or coordinator, or a bot chat the last run did not cut.
 // A later ordinary delivery to the mailbox (a new message, a check) may start one again, as before.
@@ -9,15 +10,15 @@ import type { AgentSessionJournal } from '../../../../native-chat/agent-session-
 const restoredMailboxes = new Set<string>()
 
 export function offerRestoredMailOnlyToRunningAgent(mailboxHandle: string): void {
-  restoredMailboxes.add(mailboxHandle)
+  restoredMailboxes.add(canonicalSessionAddress(mailboxHandle))
 }
 
 export function offerMailToAnyAgent(mailboxHandle: string): void {
-  restoredMailboxes.delete(mailboxHandle)
+  restoredMailboxes.delete(canonicalSessionAddress(mailboxHandle))
 }
 
 export function restoredMailNeedsRunningAgent(mailboxHandle: string): boolean {
-  return restoredMailboxes.has(mailboxHandle)
+  return restoredMailboxes.has(canonicalSessionAddress(mailboxHandle))
 }
 
 /** Set once this start knows what the last run cut (bot-chat-restart-wake.ts): whether a session is a

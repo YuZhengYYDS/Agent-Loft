@@ -175,7 +175,14 @@ export async function launchRelayedPiAgent(
       }
       probeDir = join(dirname(bgDir), folder)
       keep.note = launchNote(launchKey, folder)
-      return { ...spec, env: { ...spec.env, [PI_BACKGROUND_WORK_DIR_ENV]: probeDir } }
+      return {
+        ...spec,
+        env: {
+          ...spec.env,
+          AGENT_LOFT_PI_BACKGROUND_WORK_DIR: probeDir,
+          [PI_BACKGROUND_WORK_DIR_ENV]: probeDir
+        }
+      }
     }
   }
   const relayed = await launchRelayedProviderProcess(processLaunch, relay).catch(refuse)

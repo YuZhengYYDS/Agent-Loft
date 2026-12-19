@@ -16,7 +16,8 @@ import { isSameUserDataPath } from '../../shared/remote-runtime/serve-supervisor
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 
 function getConfiguredHandoffPath(): string | null {
-  const configuredPath = process.env[SERVE_UPDATE_HANDOFF_PATH_ENV]
+  const configuredPath =
+    process.env.AGENT_LOFT_SERVE_UPDATE_HANDOFF_PATH ?? process.env[SERVE_UPDATE_HANDOFF_PATH_ENV]
   if (!configuredPath) {
     return null
   }
@@ -28,7 +29,9 @@ function getConfiguredHandoffPath(): string | null {
 }
 
 // Read once and cleared so agents and nested `orca serve` launches do not inherit the claim.
-const appImageRelaunchTarget = process.env[SERVE_APPIMAGE_RELAUNCH_ENV]
+const appImageRelaunchTarget =
+  process.env.AGENT_LOFT_SERVE_APPIMAGE_RELAUNCH ?? process.env[SERVE_APPIMAGE_RELAUNCH_ENV]
+delete process.env.AGENT_LOFT_SERVE_APPIMAGE_RELAUNCH
 delete process.env[SERVE_APPIMAGE_RELAUNCH_ENV]
 // electron-updater replaces APPIMAGE; only the file the supervisor watches leads to a restart.
 const isAppImageRelaunchSupervised =
@@ -106,7 +109,9 @@ export function installServeSupervisorDisconnectQuit(
     off(event: 'disconnect', listener: () => void): unknown
   } = process
 ): () => void {
-  const isBrowserSidecar = process.env[BROWSER_SIDECAR_OWNER_ENV] === '1'
+  const isBrowserSidecar =
+    (process.env.AGENT_LOFT_BROWSER_SIDECAR_OWNER ?? process.env[BROWSER_SIDECAR_OWNER_ENV]) === '1'
+  delete process.env.AGENT_LOFT_BROWSER_SIDECAR_OWNER
   delete process.env[BROWSER_SIDECAR_OWNER_ENV]
   if (isBrowserSidecar && isServeMode) {
     markBrowserEngineSidecarLaunch()

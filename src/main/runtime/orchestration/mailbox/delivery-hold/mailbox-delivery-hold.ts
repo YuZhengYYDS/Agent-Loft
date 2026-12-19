@@ -115,7 +115,7 @@ export async function readMailboxDeliveryHold(
 export function describeMailboxDeliveryHold(
   recipient: string,
   hold: MailboxDeliveryHold,
-  receiverCli: OrchestrationCliCommand = 'orca'
+  receiverCli: OrchestrationCliCommand = 'agent-loft'
 ): string {
   switch (hold.kind) {
     case 'asleep':

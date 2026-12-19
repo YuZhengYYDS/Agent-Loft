@@ -14,7 +14,9 @@ export function wslMoveAutoMoveQaOverride(
   env: Readonly<Record<string, string | undefined>>,
   appVersion: string
 ): WslHostsAutoMove | null {
-  const value = env[WSL_MOVE_AUTO_MOVE_QA_ENV]?.trim().toLowerCase()
+  const value = (env.AGENT_LOFT_QA_WSL_AUTO_MOVE_STAGE2 ?? env[WSL_MOVE_AUTO_MOVE_QA_ENV])
+    ?.trim()
+    .toLowerCase()
   if (!value || releaseAssetPolicyChannelForAppVersion(appVersion) !== 'next') {
     return null
   }

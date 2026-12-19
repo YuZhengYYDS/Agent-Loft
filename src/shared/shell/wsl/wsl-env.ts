@@ -34,7 +34,7 @@ const PANE_IDENTITY_WSLENV_KEYS = [
 
 /** A Windows shell can spawn WSL tools that inherit only WSLENV-listed variables. */
 export function addTerminalHandleToWslEnv(env: Record<string, string | undefined>): void {
-  if (!env.ORCA_TERMINAL_HANDLE) {
+  if (!(env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE)) {
     return
   }
   addWslEnvKeys(

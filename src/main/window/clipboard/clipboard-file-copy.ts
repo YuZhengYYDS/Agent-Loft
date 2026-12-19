@@ -63,7 +63,11 @@ export async function writeFileToClipboard(
         '-Command',
         `Set-Clipboard -LiteralPath $env:${WINDOWS_CLIPBOARD_FILE_ENV}`
       ],
-      env: { ...process.env, [WINDOWS_CLIPBOARD_FILE_ENV]: clipboardPath }
+      env: {
+        ...process.env,
+        AGENT_LOFT_CLIPBOARD_FILE: clipboardPath,
+        [WINDOWS_CLIPBOARD_FILE_ENV]: clipboardPath
+      }
     })
     return copied ? { ok: true } : { ok: false, reason: 'clipboard-command-failed' }
   }

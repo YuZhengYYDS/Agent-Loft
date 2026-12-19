@@ -46,7 +46,10 @@ export function restartServeSupervisorIfReplaced(deps: ReplacedAppRestartDeps): 
     return
   }
   const env = { ...deps.env }
-  const relocated = Boolean(env[SERVE_SUPERVISOR_APP_ROOT_ENV])
+  const relocated = Boolean(
+    env.AGENT_LOFT_SERVE_SUPERVISOR_APP_ROOT ?? env[SERVE_SUPERVISOR_APP_ROOT_ENV]
+  )
+  delete env.AGENT_LOFT_SERVE_SUPERVISOR_APP_ROOT
   delete env[SERVE_SUPERVISOR_APP_ROOT_ENV]
   // Relocated supervisors must copy the new release rather than rerun their old copy.
   const cliEntry = relocated ? join(deps.appRoot, 'out', 'cli', 'index.js') : deps.argv[1]

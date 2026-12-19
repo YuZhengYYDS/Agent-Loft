@@ -1,7 +1,7 @@
 import { redactString } from '../../../../../shared/observability/redactor'
 import { sliceTailAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
 import { replaceWrappedDispatchCapabilities } from '../../terminal-authority/views/worker-terminal-redaction'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { modelUnavailableCliWarningLines, stopWarningLines } from './chat-worker-error-words'
 import { describeCoordinatorAnswer, describeHelperHold } from './worker-approval-text'
 import type { WorkerTurnStop, WorkerTurnStopReason } from './worker-turn-stop-report'
@@ -129,7 +129,7 @@ export function describeStop(stop: WorkerTurnStop, context: StopContext): string
   if (stop.requestError) {
     const stalled = stop.requestError.usageLimit?.stalledSince !== undefined
     // A settled Dispatch no longer holds the chat: the next step is a retry, whatever ran it.
-    const chat = stop.from.startsWith(ORCA_SESSION_ADDRESS_PREFIX) && !stop.settled
+    const chat = hasSessionAddressPrefix(stop.from) && !stop.settled
     return [
       stalled
         ? `Worker ${stop.from} is still stopped on its usage limit, on task ${context.task}.`
@@ -288,7 +288,7 @@ function describeNextStep(
   }
   if (stop.approval) {
     const { summary, approvalId, allowedActions } = stop.approval
-    const where = stop.from.startsWith(ORCA_SESSION_ADDRESS_PREFIX) ? 'chat' : 'terminal'
+    const where = hasSessionAddressPrefix(stop.from) ? 'chat' : 'terminal'
     const shown = allowedActions.map((action) => (action === 'allow' ? 'Allow' : 'Deny')).join('/')
     const given = [
       ...(summary.detail ? [replaceWrappedDispatchCapabilities(summary.detail).value] : []),

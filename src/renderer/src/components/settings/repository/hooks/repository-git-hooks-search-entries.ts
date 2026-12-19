@@ -42,7 +42,7 @@ export function getRepositoryGitHooksSearchParts(
     orcaYamlApproval: {
       title: t(
         'components.settings.RepositoryHooksSection.orcaYamlApprovalTitle',
-        'orca.yaml scripts'
+        'agent-loft.yaml scripts'
       ),
       description: t(
         'components.settings.RepositoryHooksSection.orcaYamlApprovalDescription',
@@ -52,7 +52,8 @@ export function getRepositoryGitHooksSearchParts(
         repo.displayName,
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.603c68b68c',
-          'orca.yaml'
+          'agent-loft.yaml',
+          { aliases: ['orca.yaml'] }
         ),
         ...translateSearchKeyword(
           'components.settings.RepositoryHooksSection.keywordApprove',
@@ -101,7 +102,8 @@ export function getRepositoryGitHooksSearchParts(
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.9cad92fe77',
-          'orca.yaml hooks'
+          'agent-loft.yaml hooks',
+          { aliases: ['orca.yaml hooks'] }
         ),
         ...translateSearchKeyword('auto.components.settings.repository.search.bf460fded8', 'yaml')
       ]
@@ -131,7 +133,8 @@ export function getRepositoryGitHooksSearchParts(
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.9cad92fe77',
-          'orca.yaml hooks'
+          'agent-loft.yaml hooks',
+          { aliases: ['orca.yaml hooks'] }
         ),
         ...translateSearchKeyword('auto.components.settings.repository.search.bf460fded8', 'yaml')
       ]
@@ -140,7 +143,7 @@ export function getRepositoryGitHooksSearchParts(
       title: t('auto.components.settings.repository.search.cc11699c3d', 'Advanced'),
       description: t(
         'auto.components.settings.repository.search.d141897c90',
-        'Command source and orca.yaml details.'
+        'Command source and agent-loft.yaml details.'
       ),
       keywords: [
         repo.displayName,
@@ -155,7 +158,8 @@ export function getRepositoryGitHooksSearchParts(
         ...translateSearchKeyword('auto.components.settings.repository.search.0432d2fb7c', 'local'),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.603c68b68c',
-          'orca.yaml'
+          'agent-loft.yaml',
+          { aliases: ['orca.yaml'] }
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.fcb8fa8144',
@@ -211,7 +215,7 @@ export function getRepositoryGitHooksSearchParts(
       ),
       description: t(
         'auto.components.settings.repository.search.d42d1e49c0',
-        'File-based linked-issue command configured via orca.yaml and optional local override.'
+        'File-based linked-issue command configured via agent-loft.yaml and optional local override.'
       ),
       keywords: [
         repo.displayName,
@@ -237,7 +241,8 @@ export function getRepositoryGitHooksSearchParts(
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.603c68b68c',
-          'orca.yaml'
+          'agent-loft.yaml',
+          { aliases: ['orca.yaml'] }
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.bc7e504b8e',

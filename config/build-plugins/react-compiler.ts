@@ -2,7 +2,7 @@ import type { Options } from '@vitejs/plugin-react'
 import { reactCompilerExcludedFiles } from './react-compiler-uncompiled-files.mjs'
 
 export function isReactCompilerEnabled(): boolean {
-  return process.env.ORCA_REACT_COMPILER !== '0'
+  return (process.env.AGENT_LOFT_REACT_COMPILER ?? process.env.ORCA_REACT_COMPILER) !== '0'
 }
 
 export const REACT_COMPILER_OPTIONS = { target: '19' } as const

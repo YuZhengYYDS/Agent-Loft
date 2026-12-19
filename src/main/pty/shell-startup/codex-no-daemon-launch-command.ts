@@ -59,7 +59,7 @@ export function planCodexNoDaemonLaunch(launch: LocalCodexLaunch): Promise<strin
     delete env[key]
   }
   if (
-    env.ORCA_CODEX_ISOLATE === '0' ||
+    (env.AGENT_LOFT_CODEX_ISOLATE ?? env.ORCA_CODEX_ISOLATE) === '0' ||
     args.some((arg) => NO_DAEMON_SKIP_ARGS.has(arg) || arg.startsWith('--remote='))
   ) {
     return null

@@ -6,10 +6,10 @@
 
 Choose the executable once and reuse it for every later command:
 
-- If the `ORCA_CLI_COMMAND` environment variable is set, use its value. Agent Loft exports it
+- If the `AGENT_LOFT_CLI_COMMAND` environment variable is set, use its value. Agent Loft exports it
   in sessions it starts when it knows their executable, such as WSL terminals and agent
   chats.
-- Otherwise, in a dev checkout whose session exposes `ORCA_DEV_REPO_ROOT`, use `orca-dev`.
+- Otherwise, in a dev checkout whose session exposes `AGENT_LOFT_DEV_REPO_ROOT`, use `orca-dev`.
 - Otherwise, on Linux outside an Agent Loft-managed terminal, use `orca-ide`. Never run bare
   `orca` there — outside Agent Loft's terminals it normally resolves to the
   GNOME Orca screen reader (`/usr/bin/orca`) and starts speech on the user's machine.
@@ -24,7 +24,7 @@ same way in POSIX shells, PowerShell, and cmd.exe.
 
 If the selected executable cannot run, report its exact error and stop. Do not fall through
 to another executable, which could silently target a different Agent Loft build. Exception: on
-Windows, when `ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Agent Loft supplied the
+Windows, when `AGENT_LOFT_CLI_COMMAND` or `AGENT_LOFT_TERMINAL_HANDLE` is set (Agent Loft supplied the
 executable), a sandboxed shell that reports it as not recognized or access denied before
 Agent Loft itself runs cannot read Agent Loft's install. Re-run that command, and later Agent Loft commands,
 with escalated permissions before giving up.

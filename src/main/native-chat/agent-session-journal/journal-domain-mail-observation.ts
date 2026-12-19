@@ -1,3 +1,4 @@
+import { canonicalSessionAddress } from '../../../shared/agent-session/identity/orca-session-address'
 import type {
   AgentJournalMessageItem,
   AgentJournalSubmission
@@ -134,7 +135,8 @@ export function readJournalDomainMailObservation(
   const source = card && orchestrationMailNotice(readAgentMessageSource(card.body.from))
   const matchesCard =
     !card ||
-    (source?.mailbox === attempt.mailbox_handle &&
+    (source &&
+      canonicalSessionAddress(source.mailbox) === canonicalSessionAddress(attempt.mailbox_handle) &&
       source.messages.filter((member) => member.messageId === attempt.message_id).length === 1)
   const cause =
     state.kind === 'withdrawn' || (!card && !submission)

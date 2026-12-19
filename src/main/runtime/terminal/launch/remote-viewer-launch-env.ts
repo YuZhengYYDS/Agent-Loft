@@ -15,6 +15,7 @@ export function applyRemoteViewerLaunchEnv<
   // Desktop hosts lack headless env; mark remote caller viewer capability explicitly (#10861).
   const env = {
     ...launch.env,
+    AGENT_LOFT_TERMINAL_IMAGE_VIEWER: terminalImageViewerSupported ? '1' : '0',
     [ORCA_TERMINAL_IMAGE_VIEWER_ENV]: terminalImageViewerSupported ? '1' : '0'
   }
   applyRemoteViewerClipboardEnv(env, { launchAgent: agent, viewerIsRemote: true })

@@ -1,8 +1,8 @@
+import { projectFiles, selectedPath, selectedPathSync } from '../../shared/project-file-paths'
 import { readFileSync, existsSync } from 'node:fs'
 import { windowsComSpec } from '@orca/process-host/windows-system-binary'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { isENOENT } from '../filesystem/local-file-io/filesystem-path-containment'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
@@ -62,11 +62,15 @@ async function getHookShell(): Promise<string> {
 
 // A UNC drive-mount repo's file opens only through its drive path.
 export function orcaYamlPath(repoPath: string): string {
-  return windowsFsPath(join(repoPath, 'orca.yaml'))
+  return selectedPathSync(windowsFsPath(repoPath), projectFiles)
+}
+
+export function orcaYamlPathAsync(repoPath: string): Promise<string> {
+  return selectedPath(windowsFsPath(repoPath), projectFiles)
 }
 
 export function loadHooks(repoPath: string): OrcaHooks | null {
-  // An offline bridge project's orca.yaml is reached only over 9P (slice 10): it has no hooks now.
+  // An offline bridge project's agent-loft.yaml is reached only over 9P (slice 10): it has no hooks now.
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return null
   }
@@ -93,7 +97,7 @@ export async function readHooksFileAsync(
   try {
     return {
       exists: true,
-      hooks: parseOrcaYaml(await readFile(orcaYamlPath(repoPath), 'utf-8'))
+      hooks: parseOrcaYaml(await readFile(await orcaYamlPathAsync(repoPath), 'utf-8'))
     }
   } catch (error) {
     return { exists: !isENOENT(error), hooks: null }
@@ -172,7 +176,7 @@ export async function runHook(
   // Failed hooks without an observed exit are unverifiable to the removal gate (#19334).
 ): Promise<{ success: boolean; output: string; exitCode?: number }> {
   const timeoutMs = options.timeoutMs ?? HOOK_TIMEOUT
-  // A caller that already resolved the hooks passes them, so orca.yaml is read once.
+  // A caller that already resolved the hooks passes them, so agent-loft.yaml is read once.
   const hooks = options.hooks ?? (await getEffectiveHooksAsync(repo, hooksPath))
   const script = hooks?.scripts[hookName]
 

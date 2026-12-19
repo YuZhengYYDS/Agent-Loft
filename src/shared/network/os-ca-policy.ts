@@ -14,7 +14,7 @@ export function hasStrippedCaPolicy(
   strippedKeys: readonly string[],
   parentExecArgv: readonly string[] = []
 ): boolean {
-  if (env[ORCA_OS_CA_POLICY_SET_ENV] === '1') {
+  if ((env.AGENT_LOFT_OS_CA_POLICY_SET ?? env[ORCA_OS_CA_POLICY_SET_ENV]) === '1') {
     return true
   }
   if (hasCaPolicyFlagInArgs(parentExecArgv)) {

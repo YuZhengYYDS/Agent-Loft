@@ -92,6 +92,7 @@ export const pi: TerminalMcpAdapter = {
     }
     const env = effectiveLaunchEnv(launch)
     const agentDir =
+      env.AGENT_LOFT_PI_SOURCE_AGENT_DIR ??
       env.ORCA_PI_SOURCE_AGENT_DIR ??
       env.PI_CODING_AGENT_DIR ??
       getDefaultPiAgentDir('pi', undefined)

@@ -66,7 +66,8 @@ export async function initializeInstalledBunAotRuntime(options: {
 }): Promise<boolean> {
   if (
     !options.enabled ||
-    process.env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV] === '1' ||
+    (process.env.AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME ??
+      process.env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV]) === '1' ||
     !resolveBunAotTarget()
   ) {
     setInstalledBunAotRuntimePath(null)

@@ -104,7 +104,7 @@ export function preparationWorkBudget(options: GitWorktreeExecOptions, refresh: 
 
 /** Clamp ORCA_WORKTREE_ADD_TIMEOUT_MS; warn for nonblank rejected/clamped values, not fractional truncation. */
 export function resolveWorktreeAddTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
-  const raw = env.ORCA_WORKTREE_ADD_TIMEOUT_MS?.trim()
+  const raw = (env.AGENT_LOFT_WORKTREE_ADD_TIMEOUT_MS ?? env.ORCA_WORKTREE_ADD_TIMEOUT_MS)?.trim()
   const requested = Math.floor(Number(raw))
   // Guard against values entered in seconds rather than milliseconds.
   const resolved = Number.isNaN(requested)

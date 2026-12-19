@@ -198,7 +198,10 @@ async function captureMainMemorySpike(trigger: {
   record(allocator.status === 'fulfilled' ? allocator.value : { chromiumError: true })
   record(workers.status === 'fulfilled' ? workers.value : { workersError: true })
   span.end()
-  if (process.env[MAIN_ALLOCATION_SAMPLING_ENV] !== '1') {
+  if (
+    (process.env.AGENT_LOFT_MAIN_ALLOCATION_SAMPLING ??
+      process.env[MAIN_ALLOCATION_SAMPLING_ENV]) !== '1'
+  ) {
     return
   }
   // A separate record, so a crash during the sampling window still leaves the spike breakdown.

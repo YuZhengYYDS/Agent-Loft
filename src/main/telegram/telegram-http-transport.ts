@@ -39,7 +39,12 @@ export function buildTelegramReplyParameters(params: {
 }
 
 export function resolveTelegramApiBaseUrl(explicit?: string): string {
-  const raw = (explicit ?? process.env[TELEGRAM_API_BASE_URL_ENV] ?? DEFAULT_TELEGRAM_API_BASE_URL)
+  const raw = (
+    explicit ??
+    process.env.AGENT_LOFT_TELEGRAM_API_BASE_URL ??
+    process.env[TELEGRAM_API_BASE_URL_ENV] ??
+    DEFAULT_TELEGRAM_API_BASE_URL
+  )
     .trim()
     .replace(/\/+$/, '')
   return raw || DEFAULT_TELEGRAM_API_BASE_URL

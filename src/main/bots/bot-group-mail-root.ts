@@ -1,7 +1,7 @@
 // Which group request a mail to a member continues, decided once for delivery and admission.
 import type { BotGroupMember, BotGroupTurn } from '../../shared/bots/bot-group'
 import { BotGroupPeerScopeSchema, type BotGroupPeerScope } from '../../shared/bots/bot-group-schema'
-import { BOT_ITEM_MAIL_SENDER } from '../../shared/bots/bot-item-mail-sender'
+import { isBotItemMailSender } from '../../shared/bots/bot-item-mail-sender'
 import type { MessageRow } from '../runtime/orchestration/db/orchestration-records'
 import { readMessageSenderDispatch } from '../runtime/orchestration/db/messages/message-sender-dispatch'
 import type { BotGroupRuntime } from './bot-group-runtime'
@@ -98,7 +98,7 @@ export function mailRoot(
   member: BotGroupMember,
   mail: Pick<MessageRow, 'id' | 'thread_id' | 'from_handle' | 'reply_to'>
 ): BotGroupPeerScope | null {
-  if (mail.from_handle === BOT_ITEM_MAIL_SENDER) {
+  if (isBotItemMailSender(mail.from_handle)) {
     return ownRequest(groups, groupId, member, mail.id, 'items')
   }
   const db = groups.runtime.getOrchestrationDb()

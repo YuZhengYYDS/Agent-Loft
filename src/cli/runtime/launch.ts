@@ -70,7 +70,7 @@ import {
 const STARTUP_ABORT_MS = 30_000
 
 export function launchOrcaApp(): void {
-  const overrideCommand = process.env.ORCA_OPEN_COMMAND
+  const overrideCommand = process.env.AGENT_LOFT_OPEN_COMMAND ?? process.env.ORCA_OPEN_COMMAND
   if (typeof overrideCommand === 'string' && overrideCommand.trim().length > 0) {
     spawnDetached(overrideCommand, [], { shell: true })
     return
@@ -78,7 +78,8 @@ export function launchOrcaApp(): void {
 
   // Launch on the same profile whose metadata openOrca awaits.
   const userDataPath = resolveLaunchUserDataPath()
-  const overrideExecutable = process.env.ORCA_APP_EXECUTABLE
+  const overrideExecutable =
+    process.env.AGENT_LOFT_APP_EXECUTABLE ?? process.env.ORCA_APP_EXECUTABLE
   if (typeof overrideExecutable === 'string' && overrideExecutable.trim().length > 0) {
     const pinned = pinLaunchUserDataPath(
       [...getExecutableAppArgs(overrideExecutable), BACKGROUND_OPEN_ARG],
@@ -195,7 +196,11 @@ function serveOnce(
   ownedBy?: { onChild: (child: ChildProcess) => void },
   selectedSlot?: Extract<ServeRuntimeSelection, { kind: 'orcad' }>
 ): Promise<number> {
-  if (!selectedSlot && process.env[SERVE_RUNTIME_ENV] === SERVE_RUNTIME_ELECTRON) {
+  if (
+    !selectedSlot &&
+    (process.env.AGENT_LOFT_SERVE_RUNTIME ?? process.env[SERVE_RUNTIME_ENV]) ===
+      SERVE_RUNTIME_ELECTRON
+  ) {
     return serveWithElectron(executable, args, userDataPath)
   }
   return serveSelectedOrcadRuntime({
@@ -244,7 +249,8 @@ function spawnElectronServe(
       : null
   const childEnv = withServeAppImageRelaunch(pinned.env, args.appImageRelaunchTarget ?? null)
   if (handoffPath) {
-    childEnv[SERVE_UPDATE_HANDOFF_PATH_ENV] = handoffPath
+    childEnv.AGENT_LOFT_SERVE_UPDATE_HANDOFF_PATH = childEnv[SERVE_UPDATE_HANDOFF_PATH_ENV] =
+      handoffPath
   }
   const spec: ProcessSpec = {
     program: executable,

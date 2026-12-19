@@ -9,7 +9,9 @@ export const TERMINAL_SPAWN_ADMISSION_ENV_VAR = 'ORCA_TERMINAL_SPAWN_ADMISSION'
 export function resolveTerminalSpawnAdmissionMode(
   env: NodeJS.ProcessEnv = process.env
 ): TerminalSpawnAdmissionMode {
-  return env[TERMINAL_SPAWN_ADMISSION_ENV_VAR]?.trim().toLowerCase() === 'observe'
+  return (env.AGENT_LOFT_TERMINAL_SPAWN_ADMISSION ?? env[TERMINAL_SPAWN_ADMISSION_ENV_VAR])
+    ?.trim()
+    .toLowerCase() === 'observe'
     ? 'observe'
     : 'enforce'
 }

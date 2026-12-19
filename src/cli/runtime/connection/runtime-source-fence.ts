@@ -138,7 +138,7 @@ export function dropForeignTerminalHandle(
   resolveUserDataPath: () => string = getDefaultUserDataPath,
   platform: NodeJS.Platform = process.platform
 ): void {
-  if (!env.ORCA_TERMINAL_HANDLE) {
+  if (!(env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE)) {
     return
   }
   let userDataPath: string
@@ -149,6 +149,7 @@ export function dropForeignTerminalHandle(
     return
   }
   if (isLaunchedByAnotherRuntime(env, userDataPath, platform)) {
+    delete env.AGENT_LOFT_TERMINAL_HANDLE
     delete env.ORCA_TERMINAL_HANDLE
     foreignTerminalHandleDropped = true
   }

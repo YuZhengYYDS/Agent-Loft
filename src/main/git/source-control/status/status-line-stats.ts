@@ -55,7 +55,10 @@ const MAX_STAMPED_PATHS = 512
 
 /** Rollback switch: `ORCA_GIT_STATUS_NUMSTAT_REUSE=0` recomputes every numstat pass. */
 function isNumstatReuseEnabled(): boolean {
-  return process.env.ORCA_GIT_STATUS_NUMSTAT_REUSE !== '0'
+  return (
+    (process.env.AGENT_LOFT_GIT_STATUS_NUMSTAT_REUSE ??
+      process.env.ORCA_GIT_STATUS_NUMSTAT_REUSE) !== '0'
+  )
 }
 
 /** Unstaged working files (unlisted ones would be status rows) plus every `.gitattributes` that applies; null if unstampable. */

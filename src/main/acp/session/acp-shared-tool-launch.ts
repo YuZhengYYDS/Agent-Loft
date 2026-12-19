@@ -8,7 +8,7 @@ import { botToolRelay, MCP_HOST_LIST_RELAY_OWNER } from '../../bots/tool-relay/b
 
 /** Whose relay grant a launch's caller rides on: its bot's, or the host list's. */
 function callerOwner(env: Readonly<Record<string, string>>): string {
-  const token = env[BOT_TOOLS_TOKEN_ENV]
+  const token = env.AGENT_LOFT_BOT_TOOLS_TOKEN ?? env[BOT_TOOLS_TOKEN_ENV]
   return (token ? botToolRelay.botOf(token) : null) ?? MCP_HOST_LIST_RELAY_OWNER
 }
 
@@ -41,7 +41,9 @@ export function acpSharedToolLaunch<
   const kept = !keeps || launched.keepWith(run.sessionId, callerOwner(launch.env))
   // A bot's caller carries its token: unkept, its run ends with the app. Any other chat's runs on
   // as before, its caller in this run's memory only.
-  const appBound = !kept && launch.env[BOT_TOOLS_TOKEN_ENV] !== undefined
+  const appBound =
+    !kept &&
+    (launch.env.AGENT_LOFT_BOT_TOOLS_TOKEN ?? launch.env[BOT_TOOLS_TOKEN_ENV]) !== undefined
   // Until a connection owns it, a failed acquisition drops the session: its run never started.
   let unowned = (): void => launched?.discard()
   return {

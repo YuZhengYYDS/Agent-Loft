@@ -55,18 +55,21 @@ export async function withSelectedCodexHomeForOtherAgent(input: {
     readEnvironmentVariable(input.sessionEnv, 'CODEX_HOME', platform) !== undefined
   if (hasExplicitAgentOverride || hasSurvivingSessionOverride) {
     const hasMarker =
-      readEnvironmentVariable(input.env, 'ORCA_CODEX_HOME', platform) !== undefined ||
-      readEnvironmentVariable(process.env, 'ORCA_CODEX_HOME', platform) !== undefined
+      (readEnvironmentVariable(input.env, 'AGENT_LOFT_CODEX_HOME', platform) ??
+        readEnvironmentVariable(input.env, 'ORCA_CODEX_HOME', platform)) !== undefined ||
+      (readEnvironmentVariable(process.env, 'AGENT_LOFT_CODEX_HOME', platform) ??
+        readEnvironmentVariable(process.env, 'ORCA_CODEX_HOME', platform)) !== undefined
     if (!hasMarker) {
       return { env: input.env, inheritedEnvToDelete: input.inheritedEnvToDelete }
     }
     const nextEnv = { ...input.env }
+    deleteEnvName(nextEnv, 'AGENT_LOFT_CODEX_HOME', platform)
     deleteEnvName(nextEnv, 'ORCA_CODEX_HOME', platform)
     return {
       env: nextEnv,
       inheritedEnvToDelete: appendEnvDeleteKeys(
         input.inheritedEnvToDelete,
-        ['ORCA_CODEX_HOME'],
+        ['AGENT_LOFT_CODEX_HOME', 'ORCA_CODEX_HOME'],
         platform
       )
     }
@@ -79,26 +82,30 @@ export async function withSelectedCodexHomeForOtherAgent(input: {
   }
   if (codexHome) {
     const nextEnv = overlayEnvironmentVariables(input.env, { CODEX_HOME: codexHome }, platform)
+    deleteEnvName(nextEnv, 'AGENT_LOFT_CODEX_HOME', platform)
     deleteEnvName(nextEnv, 'ORCA_CODEX_HOME', platform)
     return {
       env: nextEnv,
       inheritedEnvToDelete: appendEnvDeleteKeys(
         input.inheritedEnvToDelete,
-        ['ORCA_CODEX_HOME'],
+        ['AGENT_LOFT_CODEX_HOME', 'ORCA_CODEX_HOME'],
         platform
       )
     }
   }
   // On System Default or prep failure, strip only a matching PTY-inherited ORCA_CODEX_HOME pair.
   const inheritedMarker =
+    readEnvironmentVariable(input.env, 'AGENT_LOFT_CODEX_HOME', platform) ??
     readEnvironmentVariable(input.env, 'ORCA_CODEX_HOME', platform) ??
+    readEnvironmentVariable(process.env, 'AGENT_LOFT_CODEX_HOME', platform) ??
     readEnvironmentVariable(process.env, 'ORCA_CODEX_HOME', platform)
   if (inheritedMarker === undefined) {
     return { env: input.env, inheritedEnvToDelete: input.inheritedEnvToDelete }
   }
   const nextEnv = { ...input.env }
+  deleteEnvName(nextEnv, 'AGENT_LOFT_CODEX_HOME', platform)
   deleteEnvName(nextEnv, 'ORCA_CODEX_HOME', platform)
-  const deleteKeys = ['ORCA_CODEX_HOME']
+  const deleteKeys = ['AGENT_LOFT_CODEX_HOME', 'ORCA_CODEX_HOME']
   const inheritedCodexHome =
     readEnvironmentVariable(nextEnv, 'CODEX_HOME', platform) ??
     readEnvironmentVariable(process.env, 'CODEX_HOME', platform)

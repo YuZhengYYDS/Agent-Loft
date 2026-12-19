@@ -6,7 +6,11 @@ export function withBundledRendererDev(
   env: NodeJS.ProcessEnv = process.env
 ): UserConfig {
   const renderer = config.renderer
-  if (env.ORCA_DEV_BUNDLED === '0' || !renderer || typeof renderer === 'function') {
+  if (
+    (env.AGENT_LOFT_DEV_BUNDLED ?? env.ORCA_DEV_BUNDLED) === '0' ||
+    !renderer ||
+    typeof renderer === 'function'
+  ) {
     return config
   }
   const rollupOptions = renderer.build?.rollupOptions

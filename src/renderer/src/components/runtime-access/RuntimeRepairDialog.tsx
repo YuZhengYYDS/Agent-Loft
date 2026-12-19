@@ -166,7 +166,7 @@ function RuntimeRepairForm({
           }}
           placeholder={t(
             'auto.components.settings.RuntimeHostAccessForm.accessLinkPlaceholder',
-            'orca://pair?code=...'
+            'agent-loft://pair?code=...'
           )}
           className="min-w-0 font-mono"
         />

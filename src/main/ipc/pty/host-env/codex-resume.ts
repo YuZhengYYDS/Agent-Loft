@@ -178,7 +178,8 @@ export function stripSequencedStartupResumeArgv<T extends Record<string, string>
   env: T,
   launch: CodexResumeLaunch
 ): T {
-  const sequenced = env?.[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]
+  const sequenced =
+    env?.AGENT_LOFT_SEQUENCED_STARTUP_COMMAND ?? env?.[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]
   if (!env || !sequenced || !launch.droppedResumeArgv || !launch.providerSession) {
     return env
   }

@@ -196,8 +196,11 @@ export function attachCrewMutationNotifications(ctor: { prototype: CrewMutationP
   const insert = prototype.insertMessage
   prototype.insertMessage = function (this: OrchestrationDb, message) {
     const result = insert.call(this, message)
-    if (result.type === 'worker_done' && result.to_handle.startsWith('orca_session_id:')) {
-      this.workerDockSources?.invalidate(result.to_handle.slice('orca_session_id:'.length))
+    if (
+      result.type === 'worker_done' &&
+      /^(?:orca|agent_loft)_session_id:/.test(result.to_handle)
+    ) {
+      this.workerDockSources?.invalidate(result.to_handle.slice(result.to_handle.indexOf(':') + 1))
     }
     if (result.type !== 'heartbeat') {
       const notice: CrewInvalidation =

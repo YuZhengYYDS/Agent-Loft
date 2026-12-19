@@ -16,7 +16,8 @@ export class OrcadTerminalsNotDurableError extends Error {
 
 /** Read once and drop it, so nothing orcad starts inherits it. */
 export function takeOrcadServeSupervision(env: NodeJS.ProcessEnv = process.env): boolean {
-  const supervised = env[ORCA_SERVE_SUPERVISED_ENV] === '1'
+  const supervised = (env.AGENT_LOFT_SERVE_SUPERVISED ?? env[ORCA_SERVE_SUPERVISED_ENV]) === '1'
+  delete env.AGENT_LOFT_SERVE_SUPERVISED
   delete env[ORCA_SERVE_SUPERVISED_ENV]
   return supervised
 }

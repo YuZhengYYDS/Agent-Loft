@@ -30,10 +30,11 @@ export function finalizeWindowsLocalPtySpawnEnvironment(args: {
     if (codexHomeWslInfo) {
       if (plan.launchWslDistro && plan.launchWslDistro !== codexHomeWslInfo.distro) {
         delete env.CODEX_HOME
+        delete env.AGENT_LOFT_CODEX_HOME
         delete env.ORCA_CODEX_HOME
       } else {
         env.CODEX_HOME = codexHomeWslInfo.linuxPath
-        env.ORCA_CODEX_HOME = codexHomeWslInfo.linuxPath
+        env.AGENT_LOFT_CODEX_HOME = env.ORCA_CODEX_HOME = codexHomeWslInfo.linuxPath
         // wsl.exe imports custom variables only through WSLENV.
         addWslEnvKeys(env, ['CODEX_HOME', 'ORCA_CODEX_HOME'])
         if (!plan.launchWslDistro) {
@@ -55,6 +56,7 @@ export function finalizeWindowsLocalPtySpawnEnvironment(args: {
     } else if (isHostCodexHomeForWsl(env.CODEX_HOME)) {
       // Host-local CODEX_HOME cannot address WSL Codex; use the guest home.
       delete env.CODEX_HOME
+      delete env.AGENT_LOFT_CODEX_HOME
       delete env.ORCA_CODEX_HOME
     } else if (env.CODEX_HOME) {
       addWslEnvKeys(env, ['CODEX_HOME', 'ORCA_CODEX_HOME'])
@@ -63,10 +65,10 @@ export function finalizeWindowsLocalPtySpawnEnvironment(args: {
       // Managed Claude needs the guest config imported through WSLENV.
       addWslEnvKeys(env, ['CLAUDE_CONFIG_DIR'])
     }
-    if (env[CLAUDE_PROFILE_POINTER_ENV]) {
+    if (env.AGENT_LOFT_CLAUDE_PROFILE_POINTER ?? env[CLAUDE_PROFILE_POINTER_ENV]) {
       addWslEnvKeys(env, [CLAUDE_PROFILE_POINTER_ENV, CLAUDE_INJECTED_CONFIG_DIR_ENV])
     }
-    if (env[ORCA_HERMES_STARTUP_QUERY_ENV] !== undefined) {
+    if ((env.AGENT_LOFT_HERMES_STARTUP_QUERY ?? env[ORCA_HERMES_STARTUP_QUERY_ENV]) !== undefined) {
       // Import the custom query variable so the WSL startup wrapper can consume it.
       addWslEnvKeys(env, [ORCA_HERMES_STARTUP_QUERY_ENV])
     }
@@ -76,19 +78,23 @@ export function finalizeWindowsLocalPtySpawnEnvironment(args: {
   } else if (codexHomeWslInfo || isWslCodexHomeForHost(env.CODEX_HOME)) {
     // Windows cannot use guest Codex paths; clear the alias too or shell-ready would restore it.
     delete env.CODEX_HOME
+    delete env.AGENT_LOFT_CODEX_HOME
     delete env.ORCA_CODEX_HOME
   }
   addTerminalHandleToWslEnv(env)
 
   const shellBasename = pathWin32.basename(plan.shellPath).toLowerCase()
-  const codexLaunchPreflightCommand = env.ORCA_CODEX_LAUNCH_PREFLIGHT
+  const codexLaunchPreflightCommand =
+    env.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT ?? env.ORCA_CODEX_LAUNCH_PREFLIGHT
   if (
     codexLaunchPreflightCommand &&
     (shellBasename === 'cmd.exe' || isWindowsGitBashShellPath(plan.shellPath))
   ) {
     if (shellBasename === 'cmd.exe') {
       // node-pty escapes argv quotes; expand the preflight quote inside cmd.exe instead.
-      env[ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV] = '"'
+      env.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE = env[
+        ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV
+      ] = '"'
     }
     const resolved = resolveWindowsShellLaunchArgs(
       plan.shellPath,

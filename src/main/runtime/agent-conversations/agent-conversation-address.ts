@@ -1,4 +1,7 @@
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/orca-session-address-prefix'
+import {
+  ORCA_SESSION_ADDRESS_PREFIX,
+  hasSessionAddressPrefix
+} from '../../../shared/agent-session/identity/orca-session-address-prefix'
 import {
   isOrcaSessionId,
   parseOrcaSessionAddress,
@@ -40,7 +43,7 @@ export async function resolveAgentConversation(
   if (isTerminalHandle(text)) {
     throw new AgentConversationRefusal(
       CODES.terminalHandle,
-      `${text} is a terminal handle, which changes when the terminal restarts. Use \`orca terminal …\` for it, or the agent's \`orca_session_id:\` from \`orca agent list\`.`
+      `${text} is a terminal handle, which changes when the terminal restarts. Use \`orca terminal …\` for it, or the agent's \`agent_loft_session_id:\` from \`orca agent list\`.`
     )
   }
   const id = orcaSessionIdOf(text)
@@ -106,18 +109,14 @@ export async function resolveAgentConversation(
       )
 }
 
-/** The Orca ID `text` spells: an `orca_session_id:` address or a bare ID. Older IDs spell their
+/** The Orca ID `text` spells: an `agent_loft_session_id:` address or a bare ID. Older IDs spell their
  *  UUID with underscores, so a hyphenated legacy `<agent>_<uuid>` is respelled to match. */
 function orcaSessionIdOf(text: string): OrcaSessionId | null {
-  const bare = (
-    text.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
-      ? text.slice(ORCA_SESSION_ADDRESS_PREFIX.length)
-      : text
-  ).replace(
+  const bare = (hasSessionAddressPrefix(text) ? text.slice(text.indexOf(':') + 1) : text).replace(
     /_([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})$/i,
     '_$1_$2_$3_$4_$5'
   )
-  return text.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
+  return hasSessionAddressPrefix(text)
     ? parseOrcaSessionAddress(`${ORCA_SESSION_ADDRESS_PREFIX}${bare}`)
     : isOrcaSessionId(bare)
       ? bare

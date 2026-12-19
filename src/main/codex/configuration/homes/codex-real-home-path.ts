@@ -8,7 +8,7 @@ import { readPowerShellProfileEnvValues } from '../../../pty/shell-startup/power
 
 export function hasCustomCodexHomeOverride(env: NodeJS.ProcessEnv = process.env): boolean {
   const codexHome = env.CODEX_HOME?.trim()
-  const orcaCodexHome = env.ORCA_CODEX_HOME?.trim()
+  const orcaCodexHome = (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)?.trim()
   const normalizedCodexHome = codexHome ? normalizePathForComparison(codexHome) : undefined
   const normalizedOrcaCodexHome = orcaCodexHome
     ? normalizePathForComparison(orcaCodexHome)
@@ -67,6 +67,15 @@ function getLaunchEnvValue(
   launchEnv: NodeJS.ProcessEnv | undefined,
   key: LaunchEnvKey
 ): string | undefined {
+  if (key === 'ORCA_CODEX_HOME') {
+    if (
+      launchEnv &&
+      (Object.hasOwn(launchEnv, 'AGENT_LOFT_CODEX_HOME') || Object.hasOwn(launchEnv, key))
+    ) {
+      return launchEnv.AGENT_LOFT_CODEX_HOME ?? launchEnv[key]
+    }
+    return process.env.AGENT_LOFT_CODEX_HOME ?? process.env[key]
+  }
   return launchEnv && Object.hasOwn(launchEnv, key) ? launchEnv[key] : process.env[key]
 }
 

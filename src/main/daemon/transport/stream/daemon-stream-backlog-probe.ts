@@ -22,7 +22,8 @@ export function recordDaemonStreamBacklogEvent(
   event: string,
   detail: Record<string, unknown>
 ): void {
-  const filePath = process.env.ORCA_DAEMON_STREAM_BACKLOG_FILE
+  const filePath =
+    process.env.AGENT_LOFT_DAEMON_STREAM_BACKLOG_FILE ?? process.env.ORCA_DAEMON_STREAM_BACKLOG_FILE
   if (!filePath) {
     return
   }
@@ -34,7 +35,8 @@ export function recordDaemonStreamBacklogEvent(
 }
 
 export function startDaemonStreamBacklogProbe(sample: () => StreamBacklogSample): () => void {
-  const filePath = process.env.ORCA_DAEMON_STREAM_BACKLOG_FILE
+  const filePath =
+    process.env.AGENT_LOFT_DAEMON_STREAM_BACKLOG_FILE ?? process.env.ORCA_DAEMON_STREAM_BACKLOG_FILE
   if (!filePath) {
     return () => {}
   }

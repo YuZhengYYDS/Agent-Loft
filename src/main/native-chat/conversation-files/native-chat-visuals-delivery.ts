@@ -81,16 +81,24 @@ export function withNativeChatVisualsEnv(
   visuals: NativeChatVisualsLaunch | null
 ): Record<string, string> {
   const {
+    AGENT_LOFT_CHAT_SCRATCH_DIR: _primaryScratch,
+    AGENT_LOFT_CHAT_VISUALS_DIR: _primaryVisuals,
     [NATIVE_CHAT_SCRATCH_DIR_ENV]: _inherited,
     [LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV]: _inheritedLegacy,
     ...rest
   } = env
-  return visuals ? { ...rest, [NATIVE_CHAT_SCRATCH_DIR_ENV]: visuals.folder } : rest
+  return visuals
+    ? {
+        ...rest,
+        AGENT_LOFT_CHAT_SCRATCH_DIR: visuals.folder,
+        [NATIVE_CHAT_SCRATCH_DIR_ENV]: visuals.folder
+      }
+    : rest
 }
 
-/** Per-chat scratch folder instruction for shared servers that cannot set ORCA_CHAT_SCRATCH_DIR in process env. */
+/** Per-chat scratch folder instruction for shared servers that cannot set AGENT_LOFT_CHAT_SCRATCH_DIR in process env. */
 export function nativeChatVisualsScratchNote(scratchFolder: string): string {
-  return `\`ORCA_CHAT_SCRATCH_DIR\` is intentionally unset in this shared server process environment; ignore any check for it and save inline visual HTML files directly to \`${scratchFolder}\`.`
+  return `\`AGENT_LOFT_CHAT_SCRATCH_DIR\` is intentionally unset in this shared server process environment; ignore any check for it and save inline visual HTML files directly to \`${scratchFolder}\`.`
 }
 
 /** Standing instructions that point an agent which cannot load skills at the visuals skill. */
@@ -98,7 +106,7 @@ export function nativeChatVisualsSection(
   skill: NativeChatVisualsSkillLocation,
   scratchFolder?: string
 ): string {
-  const file = join(skill.skillsRoot, NATIVE_CHAT_VISUALS_SKILL_NAME, 'SKILL.md')
+  const file = join(skill.skillsRoot, skill.legacy ? 'orca-chat-visuals' : NATIVE_CHAT_VISUALS_SKILL_NAME, 'SKILL.md')
   return [
     '## Inline visuals',
     '',
@@ -107,7 +115,7 @@ export function nativeChatVisualsSection(
   ].join('\n')
 }
 
-/** Standing instructions for a shared tool process whose per-session env sets ORCA_CHAT_SCRATCH_DIR. */
+/** Standing instructions for a shared tool process whose per-session env sets AGENT_LOFT_CHAT_SCRATCH_DIR. */
 export function nativeChatSharedToolVisualsSection(
   skill: NativeChatVisualsSkillLocation,
   scratchFolder: string

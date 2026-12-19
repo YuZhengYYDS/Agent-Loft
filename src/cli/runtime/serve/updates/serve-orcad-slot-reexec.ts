@@ -49,10 +49,11 @@ export function reexecSupervisorIntoSlot(options: {
     const nextEnv: NodeJS.ProcessEnv = {
       ...(options.env ?? process.env),
       ELECTRON_RUN_AS_NODE: '1',
+      AGENT_LOFT_SERVE_SUPERVISOR_APP_ROOT: options.baseAppRoot,
       [SERVE_SUPERVISOR_APP_ROOT_ENV]: options.baseAppRoot
     }
     if (hasStrippedCaPolicy(nextEnv, ['BUN_OPTIONS'], options.execArgv ?? process.execArgv)) {
-      nextEnv[ORCA_OS_CA_POLICY_SET_ENV] = '1'
+      nextEnv.AGENT_LOFT_OS_CA_POLICY_SET = nextEnv[ORCA_OS_CA_POLICY_SET_ENV] = '1'
     }
     delete nextEnv.BUN_OPTIONS
     delete nextEnv.BUN_BE_BUN

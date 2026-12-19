@@ -74,6 +74,7 @@ export function buildUnixCliLauncher(
     return `#!/usr/bin/env sh
 set -eu
 export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
+export AGENT_LOFT_USER_DATA_PATH="$ORCA_USER_DATA_PATH"
 unset BUN_BE_BUN BUN_OPTIONS NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
 exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)} --orca-internal-child cli "$@"
 `
@@ -84,26 +85,33 @@ exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)} --orca-internal-chi
     const bunSecurityFlags = runtime === 'bun-compiled' ? ' --config=/dev/null --no-env-file' : ''
     return `#!/usr/bin/env sh
 set -eu
-export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}${bunModeLine}
+export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
+export AGENT_LOFT_USER_DATA_PATH="$ORCA_USER_DATA_PATH"${bunModeLine}
 unset BUN_OPTIONS NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
 exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)}${bunSecurityFlags} ${quotePosixShellDoubleQuotedApostrophe(cliEntryPath)} "$@"
 `
   }
   const cliCommandLine = launcherPath
-    ? `\nexport ORCA_CLI_COMMAND=${quotePosixShellDoubleQuotedApostrophe(launcherPath)}`
+    ? `\nexport ORCA_CLI_COMMAND=${quotePosixShellDoubleQuotedApostrophe(launcherPath)}\nexport AGENT_LOFT_CLI_COMMAND="$ORCA_CLI_COMMAND"`
     : ''
   return `#!/usr/bin/env bash
 set -euo pipefail
 ELECTRON=${quotePosixShellDoubleQuotedApostrophe(execPathValue)}
 CLI=${quotePosixShellDoubleQuotedApostrophe(cliEntryPath)}
 export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
-export ORCA_DEV_CLI_INVOCATION=1${cliCommandLine}
-if [ -z "\${ORCA_APP_EXECUTABLE:-}" ]; then
+export AGENT_LOFT_USER_DATA_PATH="$ORCA_USER_DATA_PATH"
+export ORCA_DEV_CLI_INVOCATION=1
+export AGENT_LOFT_DEV_CLI_INVOCATION="$ORCA_DEV_CLI_INVOCATION"${cliCommandLine}
+if [ -z "\${AGENT_LOFT_APP_EXECUTABLE-\${ORCA_APP_EXECUTABLE:-}}" ]; then
   export ORCA_APP_EXECUTABLE="$ELECTRON"
+  export AGENT_LOFT_APP_EXECUTABLE="$ORCA_APP_EXECUTABLE"
   export ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1
+  export AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT="$ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT"
 fi
 export ORCA_NODE_OPTIONS="\${NODE_OPTIONS-}"
+export AGENT_LOFT_NODE_OPTIONS="$ORCA_NODE_OPTIONS"
 export ORCA_NODE_REPL_EXTERNAL_MODULE="\${NODE_REPL_EXTERNAL_MODULE-}"
+export AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE="$ORCA_NODE_REPL_EXTERNAL_MODULE"
 unset NODE_OPTIONS
 unset NODE_REPL_EXTERNAL_MODULE
 ELECTRON_RUN_AS_NODE=1 exec "$ELECTRON" "$CLI" "$@"
@@ -121,12 +129,18 @@ set "ELECTRON=${escapeWindowsBatchValue(execPathValue)}"
 set "CLI=${escapeWindowsBatchValue(cliEntryPath)}"
 set "ORCA_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"
 setlocal EnableDelayedExpansion
+set "AGENT_LOFT_USER_DATA_PATH=!ORCA_USER_DATA_PATH!"
+if defined AGENT_LOFT_APP_EXECUTABLE set "ORCA_APP_EXECUTABLE=!AGENT_LOFT_APP_EXECUTABLE!"
 if not defined ORCA_APP_EXECUTABLE (
   set "ORCA_APP_EXECUTABLE=!ELECTRON!"
+  set "AGENT_LOFT_APP_EXECUTABLE=!ORCA_APP_EXECUTABLE!"
   set "ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1"
+  set "AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT=!ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT!"
 )
 set "ORCA_NODE_OPTIONS=!NODE_OPTIONS!"
+set "AGENT_LOFT_NODE_OPTIONS=!ORCA_NODE_OPTIONS!"
 set "ORCA_NODE_REPL_EXTERNAL_MODULE=!NODE_REPL_EXTERNAL_MODULE!"
+set "AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE=!ORCA_NODE_REPL_EXTERNAL_MODULE!"
 setlocal DisableDelayedExpansion
 set NODE_OPTIONS=
 set NODE_REPL_EXTERNAL_MODULE=

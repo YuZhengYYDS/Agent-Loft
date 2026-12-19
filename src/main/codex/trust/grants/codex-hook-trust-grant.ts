@@ -233,7 +233,7 @@ export async function grantManagedCodexHookTrust(
   beforeSession?: () => void
 ): Promise<CodexManagedTrustGrantOutcome> {
   try {
-    if (process.env[DISABLE_ENV_FLAG] === '1') {
+    if ((process.env.AGENT_LOFT_DISABLE_CODEX_TRUST_RPC ?? process.env[DISABLE_ENV_FLAG]) === '1') {
       return fallback(plan, 'disabled')
     }
     if (plan.managedEntries.length === 0) {

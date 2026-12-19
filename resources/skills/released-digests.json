@@ -1,6 +1,32 @@
 {
   "schemaVersion": 1,
   "skills": {
+    "agent-loft-cli": [
+      "c8ecb5f24e1e588c705cb89d5cea6bf8aec5ad140d4a5783ead92a535da3108d"
+    ],
+    "agent-loft-computer-use": [
+      "ab69f70e9583d7b48e6953c68b666fb0d68482ee8395380b203381b168079fe3"
+    ],
+    "agent-loft-emulator": [
+      "fbc05917a3378c5680330f131d338664aa0298007e32b7fa0e8835a3dd1e73b4"
+    ],
+    "agent-loft-emulator-android": [
+      "9a47c6bfc509170dc4a9ba4e99fc7558e634cf7db7205ea63af1a01015a04288"
+    ],
+    "agent-loft-jira": [
+      "09dfc7edb577cae6036fb5c9d039855fc198aa690fd164ec20dcd8742eeb6255"
+    ],
+    "agent-loft-linear": [
+      "9f87ec49a35e2cb03593e7db75253ea53810dfc1d9c9187b138689b3116ad25f"
+    ],
+    "agent-loft-per-workspace-env": [
+      "f2163389489d0fb527e102e51652a6f11fb7652b123ae8d30a695f3bb5ad2ffa",
+      "f238fae9991c7116b537b15c6726b65fcae8408615c779ac20999b98431b2d44"
+    ],
+    "agent-loft-plugin-authoring": [
+      "56a6675e9793cdc6ccd23bfe5dd7866a69aba539c90fc80b5f21df68f4bbf9c2",
+      "ac723bd4c74c77ff4d2e45698b0fb1b5c51ab507d143a5c19414dbf881f50550"
+    ],
     "computer-use": [
       "1b6e39080305dea665ce2c05c4c53ad5b49697db874920dab758d7a5cdc8292c",
       "244b06656c849aaaa79c29a6053fd4c2be98933ca10bd1edaeb727ce73ede793",
@@ -19,10 +45,12 @@
       "4f73e36180f7461ed8045d375198dad6520b7a857575a96e6ed48d56fb59ee7d",
       "5534da4000f4f4c87f7dbb263345a213068c0099a1440186adea865e17d90dfe",
       "8ceec0a108bd0ad5cd7d3ea863fdada2241dbd01c4f7d5ff80a4aad5ecd7668d",
+      "cefaa2454528e4de224ad8fdeae217aa420e8429641a095fad23971cadb31869",
       "f472eab75e723a2efac1344ddcca52073b7997926cf88a7b433c2eaebdf78f10",
       "fa1c0556a7cccac21b2113714d66470589bb2be33a0c77098c0f645e37f2eada"
     ],
     "linear-tickets": [
+      "0295da10a2d220efb955ee82759969644ab9aca78cbf2ec960acd0ff581608be",
       "050220f735ce9b0f65520d3ed7fba6f5c1f856a6e8e84093ef564901cfc97ee1",
       "0c3077c93328b9965430cd6951f1a35889b8c0775037870ea3a8bcf303d9d2c5",
       "0d4fa74e40af8b530ff7071eb6f96b136e1c4cb0c02239305bb6d83b67a8214b",
@@ -195,6 +223,7 @@
       "1150a30d854ad1d6c4f107af4c115bac6afd00122e4b011ee5e8f9c49a9d9bab",
       "19ffdc1fe0d2c97dae845e8d636edb16781453ce2ec26f65a323c492ef90da18",
       "1cbb78d008e0a833150096dab7882fdae5b7e72b5b073d4cbcef9642fb421ab0",
+      "24562b900a2d1adc7e53e3673368f198dad39d233489ff1187cd711842101344",
       "24c5392fe1734c3dcf63d1a05ab4ac75eaa70e4d880f590a4a33ec83e4a2cc6a",
       "277dd8372f4b3b1773f8debe6e02eae575f01d568de328ae06d78ba71fc045cb",
       "2c1ac3a94ef4ee085147ee48d813bdcce532f5f6c7040d7836ea7b3d2a882628",

@@ -26,7 +26,8 @@ function speechNodeModulesDirCandidates(): string[] {
   }
   if (getAppEnvironment().isPackaged()) {
     // orcad: only the installed app's copy, which `orca serve` names.
-    const handed = process.env[SPEECH_RECOGNIZER_DIR_ENV]
+    const handed =
+      process.env.AGENT_LOFT_SPEECH_RECOGNIZER_DIR ?? process.env[SPEECH_RECOGNIZER_DIR_ENV]
     return handed ? [handed] : []
   }
   return require.resolve.paths('transcribe-cpp') ?? []

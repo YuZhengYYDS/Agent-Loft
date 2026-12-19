@@ -1,3 +1,4 @@
+import { isFyi, StructuredMailBurstWait } from './structured-mail-coalesce'
 import { afterEach, describe, expect, it } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import '../../db/contract-constants'
@@ -210,8 +211,8 @@ describe('structured mail wake notes', () => {
   const threadPlace = 'Slack #release-check'
   const itemAnswer =
     "if this needs an answer, give it on the item with `orca bot item comment <n> --text '...'`, attaching any files with `--file <path>` on that comment."
-  const staysInOrca = `this mail did not come from ${threadPlace}, so your final message stays in Orca.`
-  const threadReply = `[Orca: your final message and \`orca bot reply\` (with any files) go to ${threadPlace}.]`
+  const staysInOrca = `this mail did not come from ${threadPlace}, so your final message stays in Agent Loft.`
+  const threadReply = `[Agent Loft: your final message and \`orca bot reply\` (with any files) go to ${threadPlace}.]`
 
   afterEach(() => db?.close())
 
@@ -314,21 +315,21 @@ describe('structured mail wake notes', () => {
       () => itemMail('commented', readerSession),
       true,
       true,
-      `[Orca: ${itemAnswer} Your final message goes to ${threadPlace} with the outcome.]`
+      `[Agent Loft: ${itemAnswer} Your final message goes to ${threadPlace} with the outcome.]`
     ],
     [
       'item mail on a bound chat without a thread ask',
       () => itemMail('commented'),
       true,
       false,
-      `[Orca: ${itemAnswer} This mail did not come from ${threadPlace}, so your final message stays in Orca.]`
+      `[Agent Loft: ${itemAnswer} This mail did not come from ${threadPlace}, so your final message stays in Agent Loft.]`
     ],
     [
       'non-comment item mail (owner close) on an unbound chat',
       () => itemMail('status'),
       false,
       false,
-      `[Orca: ${itemAnswer}]`
+      `[Agent Loft: ${itemAnswer}]`
     ],
     ['thread-routed peer answer mail', peerAnswer, true, true, threadReply],
     ['connector-started worker report', () => workerReport('connector'), true, true, threadReply],
@@ -337,14 +338,14 @@ describe('structured mail wake notes', () => {
       () => workerReport(),
       true,
       false,
-      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Orca: ${staysInOrca}]`
+      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Agent Loft: ${staysInOrca}]`
     ],
     [
       'peer agent mail on a bound chat',
       peerQuestion,
       true,
       false,
-      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Orca: ${staysInOrca}]`
+      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Agent Loft: ${staysInOrca}]`
     ],
     [
       'peer agent mail on an unbound chat',
@@ -494,4 +495,22 @@ describe('structured mail answerDeliveryId coalescing', () => {
     expect(members.get(result.messages[0]!.id)?.senders[0]?.answerDeliveryId).toBe('d-teammate')
     expect(members.get(result.messages[1]!.id)?.senders[0]?.answerDeliveryId).toBeUndefined()
   })
+})
+
+it.each(['orca:items', 'agent-loft:items'])('does not delay %s in memory or on a database rescan', async (from) => {
+  const db = new OrchestrationDb(':memory:')
+  const wait = new StructuredMailBurstWait({ idle: async () => true, redrive: () => {} })
+  const to = 'term_receiver'
+  try {
+    const neighbor = db.insertMessage({ from: 'agent-loft:items2', to, subject: 'FYI', type: 'status' })
+    expect(isFyi(neighbor)).toBe(true)
+    expect(await wait.waits(db, to, 's', [neighbor])).toBe(true)
+    const item = db.insertMessage({ from, to, subject: 'Item', type: 'status', orcaAuthored: 'item-mail' })
+    expect(isFyi(item)).toBe(false)
+    expect(await wait.holding(db, to, 's')).toBe(false)
+    expect(db.db.prepare('SELECT from_handle FROM messages WHERE id = ?').get(item.id)?.from_handle).toBe(from)
+  } finally {
+    wait.end(to)
+    db.close()
+  }
 })

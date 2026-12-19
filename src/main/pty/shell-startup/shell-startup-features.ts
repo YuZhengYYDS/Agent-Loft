@@ -48,11 +48,14 @@ export function selectShellStartupFeatures(input: ShellStartupFeatureInput): She
   const wrappedBefore = overlay || input.hasStartupCommand
   const ready = input.waitsForShellReady
   // System zshrc overwrites HISTFILE; bash needs no wrapper for history alone.
-  const history = shell === 'zsh' && (Boolean(input.env.ORCA_HISTFILE) || wrappedBefore)
+  const history =
+    shell === 'zsh' &&
+    (Boolean(input.env.AGENT_LOFT_HISTFILE ?? input.env.ORCA_HISTFILE) || wrappedBefore)
   // Codex isolation defaults ON unless explicitly opted out via ORCA_CODEX_ISOLATE=0; ensure
   // plain Bash/Zsh still install the codex --no-daemon wrapper even without other overlays.
   const codexIsolation =
-    (shell === 'bash' || shell === 'zsh') && input.env.ORCA_CODEX_ISOLATE !== '0'
+    (shell === 'bash' || shell === 'zsh') &&
+    (input.env.AGENT_LOFT_CODEX_ISOLATE ?? input.env.ORCA_CODEX_ISOLATE) !== '0'
 
   const features: ShellStartupFeature[] = []
   if (overlay) {

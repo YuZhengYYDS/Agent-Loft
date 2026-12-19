@@ -167,7 +167,9 @@ export function dropAgentLaunch(args: ResumeSpawnArgs): void {
     args.env = Object.fromEntries(
       Object.entries(args.env).filter(
         ([key, value]) =>
-          key !== 'ORCA_AGENT_LAUNCH_TOKEN' &&
+          !/^(?:AGENT_LOFT|ORCA)_(?:AGENT_LAUNCH(?:_TOKEN)?|SEQUENCED_STARTUP_(?:COMMAND|SCRIPT))$/.test(
+            key
+          ) &&
           key !== 'ORCA_SEQUENCED_STARTUP_COMMAND' &&
           key !== 'ORCA_SEQUENCED_STARTUP_SCRIPT' &&
           agentEnv[key] !== value

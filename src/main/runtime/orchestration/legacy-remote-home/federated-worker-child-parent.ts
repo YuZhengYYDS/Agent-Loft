@@ -6,13 +6,11 @@ import { getCanonicalUserDataPath } from '../../../persistence/loading-store/use
 import type { CrossStoreParentRef } from '../../../../shared/worktree/lineage-types'
 import type { WorkspaceBotOwner } from '../../../../shared/worktree/types'
 import { supportsCrossStoreLineage } from '../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { hasSessionAddressPrefix } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { resolveDispatchCallerWorktreeId } from '../../rpc/methods/orchestration/orchestration-caller-workspace'
 
 const sessionIdOf = (from: string): string | undefined =>
-  from.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
-    ? from.slice(ORCA_SESSION_ADDRESS_PREFIX.length)
-    : undefined
+  hasSessionAddressPrefix(from) ? from.slice(from.indexOf(':') + 1) : undefined
 
 /**
  * The parent a `--on <server>` worktree nests under on this machine: the coordinator's workspace

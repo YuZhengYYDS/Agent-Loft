@@ -1,6 +1,6 @@
 /** Resolve session identity before params, compatibility, receipts and dispatch branching; ids identify same-user callers, not credentials.
  * Refuse paired/SSH/WSL claims, provider ids that rotate on /clear, and non-live leases; a released (sleeping) one may act except as NEEDS_RUNNING_AGENT lists. Session identity overrides declarations and maps workers to minted handles/panes.
- * Without session evidence, a declared orca_session_id: may resolve a worker handle; a chat address alone identifies no caller. */
+ * Without session evidence, a declared agent_loft_session_id: may resolve a worker handle; a chat address alone identifies no caller. */
 import {
   agentSessionLeaseAdmitsWriter,
   agentSessionLeaseIsReleased
@@ -234,7 +234,7 @@ function assertSessionCanAct(sessionId: string, record: AgentSessionRecord, meth
   )
 }
 
-/** A request with no session id that declares an `orca_session_id:` caller: a worker's is its handle. */
+/** A request with no session id that declares an `agent_loft_session_id:` caller: a worker's is its handle. */
 function bindDeclaredSessionAddress(
   db: OrchestrationDb,
   request: RpcRequest,

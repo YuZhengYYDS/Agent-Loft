@@ -1,18 +1,21 @@
+import { managedWindowsCliSetup } from '../../../../../shared/orchestration/workers/dispatch-brief-pointer'
+import { ORCA_CLI_SHELL_LAUNCHER } from '../../../../../shared/cli/orca-cli-display-command'
 import type { WorkerSelection } from '../../../../../shared/orchestration/workers/worker-settings'
 import type { OrchestrationCliCommand } from './orchestration-cli-command'
 import { AGENT_MAIL_ANSWER_RULE } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
 import type { RuntimeAgentPromptWriteOptions } from '../../../terminal/input/agent-prompt-write-options'
 import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/orca-dispatch-status-prompt'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { windowsSandboxCliEscalationRule } from '../../../../../shared/cli/windows-sandbox-cli-escalation'
 
 export type PreambleParams = {
+  managedTerminal?: boolean
   configured?: WorkerSelection
   taskId: string
   // Dispatch ids fence completion authority across retries of one Task.
   dispatchId: string
   taskSpec: string
-  /** A terminal handle, or a session's `orca_session_id:<id>`; a terminal handle is not printed. */
+  /** A terminal handle, or a session's `agent_loft_session_id:<id>`; a terminal handle is not printed. */
   coordinatorHandle: string
   /** The paired Orca's name when it coordinates this worker's Run from another computer. */
   coordinatedFrom?: string
@@ -42,7 +45,7 @@ export type PreambleParams = {
 
 /** A session address names a chat worker; any other handle is a terminal. */
 function isSessionHandle(handle: string): boolean {
-  return handle.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
+  return hasSessionAddressPrefix(handle)
 }
 
 /** A terminal coordinator's handle is not printed: workers splice a second term_ UUID into their own --from (#14570). */
@@ -116,10 +119,41 @@ function checkLines({
 `
 }
 
+// The server owns these PTY variables. Resolve once in the worker's shell, never on the client.
+const managedCliSetup = [
+  'Run this setup and the requested command in the same fresh noninteractive POSIX shell.',
+  'Do not retry a failed operation with another launcher.',
+  '```sh',
+  'case "$HOME" in /*) ;; *) exit 127 ;; esac',
+  'case "$ORCA_USER_DATA_PATH" in "$HOME/.orca"|"$HOME/.orca-"[a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9]) ;; *) exit 127 ;; esac',
+  'bin="$ORCA_USER_DATA_PATH/cli/bin"',
+  '[ ! -L "$ORCA_USER_DATA_PATH" ] && [ ! -L "$ORCA_USER_DATA_PATH/cli" ] && [ ! -L "$bin" ] || exit 127',
+  '[ "$ORCA_CLI_BIN_DIR" = "$bin" ] || exit 127',
+  'case "$ORCA_CLI_COMMAND" in "$bin/orca"|"$bin/agent-loft") ;; *) exit 127 ;; esac',
+  'if [ -e "$bin/agent-loft" ] || [ -L "$bin/agent-loft" ]; then',
+  '  AGENT_LOFT_CLI_COMMAND="$bin/agent-loft"',
+  'else',
+  '  AGENT_LOFT_CLI_COMMAND="$ORCA_CLI_COMMAND"',
+  'fi',
+  '[ ! -L "$AGENT_LOFT_CLI_COMMAND" ] && [ -f "$AGENT_LOFT_CLI_COMMAND" ] && [ -x "$AGENT_LOFT_CLI_COMMAND" ] || exit 127',
+  'export AGENT_LOFT_CLI_COMMAND',
+  '```',
+  'On Windows use PowerShell instead. Replace the quoted launcher in each example with `& $loftCli` after this setup.',
+  '```powershell',
+  managedWindowsCliSetup,
+  '```',
+  '',
+  ''
+].join('\n')
+
 // Place behavior rules beside CLI examples, where agent readers use them.
 export function buildDispatchPreamble(params: PreambleParams): string {
   // Dev agents must reach the dev socket through orca-dev.
-  const cli = params.devMode ? 'orca-dev' : (params.cliCommand ?? 'agent-loft')
+  const cli = params.managedTerminal
+    ? ORCA_CLI_SHELL_LAUNCHER
+    : params.devMode
+      ? 'orca-dev'
+      : (params.cliCommand ?? 'agent-loft')
   const chat = isSessionHandle(params.workerHandle)
   const surface = chat ? 'chat' : 'terminal'
   const postDoneInstructions = buildPostWorkerDoneInstructions({
@@ -142,7 +176,7 @@ Terminals you open with \`${cli} terminal create\` or \`split\` close with this 
 
 === CLI COMMANDS ===
 
-${antigravitySandboxLine(cli, params.runsInAntigravity)}\`\`\`sh
+${params.managedTerminal ? managedCliSetup : ''}${antigravitySandboxLine(cli, params.runsInAntigravity)}\`\`\`sh
 ${checkLines({ chat, unreadMail: params.unreadMail, cli, workerHandle: params.workerHandle })}  # Ask the coordinator, then end your turn; Agent Loft wakes you with the answer.
   # Never use a local question prompt such as AskUserQuestion; the
   # coordinator cannot see or answer it.

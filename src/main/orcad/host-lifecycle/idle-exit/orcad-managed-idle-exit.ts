@@ -23,7 +23,8 @@ export type OrcadManagedIdleExitConfig = { timeoutMs: number; activationRoot: st
 export function resolveOrcadManagedIdleExit(
   env: NodeJS.ProcessEnv
 ): OrcadManagedIdleExitConfig | null {
-  const activationRoot = env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]
+  const activationRoot =
+    env.AGENT_LOFT_ORCAD_MANAGED_ACTIVATION_ROOT ?? env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]
   if (!activationRoot) {
     return null
   }

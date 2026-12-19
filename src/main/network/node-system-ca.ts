@@ -25,13 +25,13 @@ function hasExplicitCaPolicy(env: NodeJS.ProcessEnv): boolean {
   if (
     env.NODE_USE_SYSTEM_CA !== undefined ||
     Boolean(env.NODE_EXTRA_CA_CERTS) ||
-    env[ORCA_OS_CA_POLICY_SET_ENV] === '1'
+    (env.AGENT_LOFT_OS_CA_POLICY_SET ?? env[ORCA_OS_CA_POLICY_SET_ENV]) === '1'
   ) {
     return true
   }
   if (
-    [env.NODE_OPTIONS, env.ORCA_NODE_OPTIONS, env.BUN_OPTIONS].some((v) =>
-      Boolean(v && CA_POLICY_FLAG_RE.test(v.replaceAll('"', '')))
+    [env.NODE_OPTIONS, env.AGENT_LOFT_NODE_OPTIONS ?? env.ORCA_NODE_OPTIONS, env.BUN_OPTIONS].some(
+      (v) => Boolean(v && CA_POLICY_FLAG_RE.test(v.replaceAll('"', '')))
     )
   ) {
     return true

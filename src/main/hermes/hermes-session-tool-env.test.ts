@@ -183,8 +183,12 @@ describe('publishHermesSessionToolEnv', () => {
     expect(HERMES_SESSION_ENV_NAMES).toEqual([
       'ORCA_AGENT_SESSION_TOOL_TOKEN',
       'ORCA_CLI_COMMAND',
-      'ORCA_CHAT_SCRATCH_DIR'
+      'AGENT_LOFT_CLI_COMMAND',
+      'ORCA_CHAT_SCRATCH_DIR',
+      'AGENT_LOFT_CHAT_SCRATCH_DIR'
     ])
+    // Budget ~500 bytes per registered name plus 4 KiB for the Git Bash command.
+    expect(HERMES_SESSION_ENV_NAMES.length * 500 + 4096).toBeLessThan(8192)
     const withdrawA = await publishHermesSessionToolEnv({
       env: { HERMES_HOME: home },
       providerSessionId: 'chat-a',
@@ -203,12 +207,22 @@ describe('publishHermesSessionToolEnv', () => {
       values: {
         ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
         ORCA_CLI_COMMAND: '/bin/orca',
-        ORCA_CHAT_SCRATCH_DIR: null
+        AGENT_LOFT_CLI_COMMAND: '',
+        ORCA_CHAT_SCRATCH_DIR: '/stale',
+        AGENT_LOFT_CHAT_SCRATCH_DIR: '/scratch/b'
       },
       live: () => true,
       mustReach: false
     })
     await writeFile(join(sessionsDir(), 'closed-bot.json'), JSON.stringify({ orcaBot: '1' }))
+    await writeFile(
+      join(sessionsDir(), 'chat-c.json'),
+      JSON.stringify({
+        ORCA_CHAT_SCRATCH_DIR: '/stale',
+        AGENT_LOFT_CHAT_SCRATCH_DIR: null,
+        AGENT_LOFT_CLI_COMMAND: '/bin/agent-loft'
+      })
+    )
     try {
       const pluginFile = join(home, 'plugins', 'orca-status', '__init__.py')
       const script = [
@@ -233,6 +247,7 @@ describe('publishHermesSessionToolEnv', () => {
         '    "mark_exists_after_prompt_error": mark_exists_after_prompt_error,',
         '    "env_a": state["env_fn"]("chat-a"),',
         '    "env_b": state["env_fn"]("chat-b"),',
+        '    "env_c": state["env_fn"]("chat-c"),',
         '    "env_non_orca": state["env_fn"]("plain-cli"),',
         '    "env_closed_bot": state["env_fn"]("closed-bot"),',
         '    "prompt_a_proxy": state["prompt_fn"](mp({"session_id": "chat-a"})),',
@@ -273,28 +288,32 @@ describe('publishHermesSessionToolEnv', () => {
       }
       const [pythonBin, ...pythonArgs] = interpreter
       const { stdout } = await execFileAsync(pythonBin, [...pythonArgs, '-c', script, pluginFile])
+      const cleared = Object.fromEntries(HERMES_SESSION_ENV_NAMES.map((key) => [key, null]))
       expect(JSON.parse(stdout)).toEqual({
-        env_names: ['ORCA_AGENT_SESSION_TOOL_TOKEN', 'ORCA_CLI_COMMAND', 'ORCA_CHAT_SCRATCH_DIR'],
+        env_names: HERMES_SESSION_ENV_NAMES,
         prompt_id: 'orca.inline-visuals',
         mark_exists_after_prompt_error: true,
         env_a: {
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
           ORCA_CLI_COMMAND: '/bin/orca',
-          ORCA_CHAT_SCRATCH_DIR: '/scratch/a'
+          AGENT_LOFT_CLI_COMMAND: '/bin/orca',
+          ORCA_CHAT_SCRATCH_DIR: '/scratch/a',
+          AGENT_LOFT_CHAT_SCRATCH_DIR: '/scratch/a'
         },
         env_b: {
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
-          ORCA_CLI_COMMAND: '/bin/orca',
-          ORCA_CHAT_SCRATCH_DIR: null
+          ORCA_CLI_COMMAND: '',
+          AGENT_LOFT_CLI_COMMAND: '',
+          ORCA_CHAT_SCRATCH_DIR: '/scratch/b',
+          AGENT_LOFT_CHAT_SCRATCH_DIR: '/scratch/b'
         },
-        env_non_orca: {
-          ORCA_AGENT_SESSION_TOOL_TOKEN: null,
-          ORCA_CHAT_SCRATCH_DIR: null
+        env_c: {
+          ...cleared,
+          ORCA_CLI_COMMAND: '/bin/agent-loft',
+          AGENT_LOFT_CLI_COMMAND: '/bin/agent-loft'
         },
-        env_closed_bot: {
-          ORCA_AGENT_SESSION_TOOL_TOKEN: null,
-          ORCA_CHAT_SCRATCH_DIR: null
-        },
+        env_non_orca: cleared,
+        env_closed_bot: cleared,
         prompt_a_proxy: '## Inline visuals\nUse /scratch/a',
         prompt_a_dict: '## Inline visuals\nUse /scratch/a',
         prompt_non_mapping: '',

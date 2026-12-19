@@ -68,7 +68,7 @@ function throughOrcaExec(
     name: server.name,
     command: viaCmd ? 'cmd' : cli.launcher,
     args: viaCmd ? ['/c', cli.launcher, ...args.map(cmdShimArgument)] : args,
-    env: { ORCA_USER_DATA_PATH: cli.userDataPath }
+    env: { AGENT_LOFT_USER_DATA_PATH: cli.userDataPath, ORCA_USER_DATA_PATH: cli.userDataPath }
   }
 }
 

@@ -1,3 +1,4 @@
+import { MAILBOX_BINDINGS_SQL } from '../../db/orca-session-address-sql'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 
@@ -150,7 +151,7 @@ function unreadNotice(
   const row = runtime
     .getOrchestrationDb()
     .db.prepare(
-      `SELECT id, body FROM messages WHERE thread_id = ? AND to_handle = ? AND id <> ? AND read = 0
+      `SELECT id, body FROM messages WHERE thread_id = ? AND to_handle IN ${MAILBOX_BINDINGS_SQL} AND id <> ? AND read = 0
        ORDER BY sequence DESC LIMIT 1`
     )
     .get(question.message_id, `dispatch:${question.dispatch_id}`, question.message_id)

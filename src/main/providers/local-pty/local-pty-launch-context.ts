@@ -1,3 +1,4 @@
+import { removalKeys } from '../../../shared/loft-env'
 import { basename, delimiter, win32 as pathWin32 } from 'node:path'
 import { splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
@@ -8,7 +9,7 @@ import { REMOTE_VIEWER_CLIPBOARD_ENV } from '../../../shared/clipboard/remote-vi
 import { ORCAD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { isLocalCounterPtyId } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 
-const PANE_IDENTITY_ENV_KEYS = [
+const PANE_IDENTITY_ENV_KEYS = removalKeys([
   'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
@@ -18,7 +19,7 @@ const PANE_IDENTITY_ENV_KEYS = [
   REMOTE_VIEWER_CLIPBOARD_ENV,
   // A server's own launch env; a user's `orcad` in this shell is not that server.
   ...ORCAD_SERVER_LAUNCH_ENV_KEYS
-] as const
+])
 
 export function getDefaultCwd(): string {
   return resolveSafePtyDefaultCwd()
@@ -39,7 +40,7 @@ export function promoteAgentTeamsShimPath(
   env: Record<string, string>,
   requestedPath: string | undefined
 ): void {
-  if (!env.ORCA_AGENT_TEAMS_TEAM_ID || !requestedPath) {
+  if (!(env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? env.ORCA_AGENT_TEAMS_TEAM_ID) || !requestedPath) {
     return
   }
   const normalizedRequestedPath =

@@ -1,6 +1,7 @@
 // Rolldown loads a shared chunk's dependencies (thousands of modules) before an entry's first import
 // runs, so the built Electron host entries drop inherited Orca identity from their banner instead.
 import type { Plugin } from 'vite'
+import { singleNames } from '../../src/shared/loft-env'
 import {
   AGENT_TEAMS_TEAM_ID_ENV,
   INHERITED_ORCA_IDENTITY_ENV_KEYS,
@@ -21,10 +22,17 @@ export function createInheritedOrcaIdentityDropBanner(): string {
   return `${MARKER}
 ;(() => {
   const env = process.env
-  if (env[${JSON.stringify(AGENT_TEAMS_TEAM_ID_ENV)}]) {
+  if (env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? env[${JSON.stringify(AGENT_TEAMS_TEAM_ID_ENV)}]) {
     for (const key of ${JSON.stringify(INHERITED_ORCA_TEAM_ENV_KEYS)}) delete env[key]
   }
   for (const key of ${JSON.stringify(INHERITED_ORCA_IDENTITY_ENV_KEYS)}) delete env[key]
+  for (const suffix of ${JSON.stringify(singleNames)}) {
+    const primary = 'AGENT_LOFT_' + suffix
+    if (env[primary] !== undefined) {
+      env['ORCA_' + suffix] = env[primary]
+      delete env[primary]
+    }
+  }
 })();
 `
 }

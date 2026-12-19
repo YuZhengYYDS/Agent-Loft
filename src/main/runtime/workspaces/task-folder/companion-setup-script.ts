@@ -1,3 +1,4 @@
+import { projectFiles, selectedPath } from '../../../../shared/project-file-paths'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { TaskFolderMemberCheckout } from '../../../../shared/project/task-folder/task-folder-types'
@@ -39,7 +40,7 @@ function windowsCmdQuote(value: string): string {
 
 async function readCompanionSetupScript(checkoutPath: string): Promise<string | null> {
   try {
-    const raw = await fs.readFile(path.join(checkoutPath, 'orca.yaml'), 'utf8')
+    const raw = await fs.readFile(await selectedPath(checkoutPath, projectFiles), 'utf8')
     const script = parseOrcaYaml(raw)?.scripts?.setup?.trim()
     return script || null
   } catch {
@@ -47,7 +48,7 @@ async function readCompanionSetupScript(checkoutPath: string): Promise<string | 
   }
 }
 
-/** Collect trust-checked `orca.yaml` setup scripts for companion primary git members. */
+/** Collect trust-checked `agent-loft.yaml` setup scripts for companion primary git members. */
 export async function resolveTrustedCompanionSetupSteps(args: {
   anchorRepo: WorkspaceHookOwner
   anchorCheckoutPath: string
@@ -99,7 +100,7 @@ export async function resolveTrustedCompanionSetupSteps(args: {
       (contentHash === args.approved.approvedSetupHash ||
         args.approved.approvedSetupHashes?.includes(contentHash) === true)
     if (!approved) {
-      // Always fail closed: companion orca.yaml scripts require explicit hash approval.
+      // Always fail closed: companion agent-loft.yaml scripts require explicit hash approval.
       return { steps: [], untrustedMismatch: { contentHash, scriptContent: script } }
     }
 

@@ -47,7 +47,8 @@ export const AgentLaunchAccountEnv = lazyZodSchema(() =>
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: 'Invalid account path' })
       }
     }
-    const injected = env[CLAUDE_INJECTED_CONFIG_DIR_ENV]
+    const injected =
+      env.AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR ?? env[CLAUDE_INJECTED_CONFIG_DIR_ENV]
     if (injected !== undefined && injected !== env.CLAUDE_CONFIG_DIR) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

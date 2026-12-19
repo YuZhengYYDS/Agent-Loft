@@ -199,7 +199,7 @@ export async function materializeCompanionMembersForWorktree(args: {
   const rollbacks: TaskFolderRollbackItem[] = []
 
   try {
-    // Also copy anchor repo's orca.yaml worktree.include files if configured.
+    // Also copy anchor repo's agent-loft.yaml worktree.include files if configured.
     const anchorInclude = await readWorktreeIncludeFromOrcaYaml(plan.anchor.sourcePath)
     await copyWorktreeIncludedFiles(plan.anchor.sourcePath, anchorCheckoutPath, anchorInclude)
 

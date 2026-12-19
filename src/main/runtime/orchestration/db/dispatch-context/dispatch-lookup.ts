@@ -1,3 +1,5 @@
+import { MAILBOX_BINDINGS_SQL } from '../orca-session-address-sql'
+import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { listSessionDispatchesForPresentation } from './dispatch-presentation'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import type { DispatchContextRow } from '../orchestration-records'
@@ -23,6 +25,7 @@ const BY_PANE_SUFFIX = `assignee_pane_key IS NOT NULL AND instr(assignee_pane_ke
 const assigneeLookups = (status: string) => ({
   // Unary + on the binding avoids recompiling ordered reads when the handle changes.
   byHandle: assigneeSql('assignee_handle = +?', status),
+  bySession: assigneeSql(`assignee_handle IN ${MAILBOX_BINDINGS_SQL}`, status),
   byPaneKey: assigneeSql('assignee_pane_key = ?', status),
   byPaneSuffix: assigneeSql(BY_PANE_SUFFIX, status)
 })
@@ -87,7 +90,7 @@ export function getActiveDispatchMailboxOwners(
   const rawByHandle = this.db
     .prepare(
       `SELECT ${DISPATCH_CONTEXT_COLUMN_LIST} FROM dispatch_contexts
-       WHERE assignee_handle = ? AND status IN ('pending', 'dispatched')
+       WHERE assignee_handle IN ${MAILBOX_BINDINGS_SQL} AND status IN ('pending', 'dispatched')
        ORDER BY rowid DESC`
     )
     .all(handle)
@@ -185,7 +188,9 @@ function findDispatchForAssignee(
   const read = (statement: string, value: string) =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: each statement selects the schema-pinned Dispatch projection.
     db.db.prepare(statement).get(value) as DispatchContextRow | undefined
-  const byHandle = handle === null ? undefined : read(sql.byHandle, handle)
+  const byAddress =
+    kind === 'active' && parseOrcaSessionAddress(handle) ? sql.bySession : sql.byHandle
+  const byHandle = handle === null ? undefined : read(byAddress, handle)
   if (byHandle || !paneKey) {
     return byHandle
   }

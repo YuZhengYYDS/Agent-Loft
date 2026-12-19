@@ -165,7 +165,10 @@ export class ComputerSidecarProcess {
 
     const baseEnv = {
       ...process.env,
+      AGENT_LOFT_COMPUTER_SIDECAR: '1',
       ORCA_COMPUTER_SIDECAR: '1',
+      AGENT_LOFT_COMPUTER_SIDECAR_DEV_BUILD:
+        hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0',
       [COMPUTER_SIDECAR_DEV_BUILD_ENV]:
         hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0'
     }
@@ -198,7 +201,8 @@ export class ComputerSidecarProcess {
             process.platform === 'darwin' &&
             typeof process.resourcesPath === 'string' &&
             process.execPath === `${dirname(process.resourcesPath)}/MacOS/Agent Loft` &&
-            this.entryPath === `${process.resourcesPath}/app.asar.unpacked/out/main/computer-sidecar.js`
+            this.entryPath ===
+              `${process.resourcesPath}/app.asar.unpacked/out/main/computer-sidecar.js`
               ? process.execPath
               : undefined,
           execArgv: isBunStandaloneRuntime() ? [] : ['--max-semi-space-size=4'],

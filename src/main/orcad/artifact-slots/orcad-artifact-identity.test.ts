@@ -71,3 +71,12 @@ describe('standalone orcad artifact identity without mobile-web/manifest.json', 
     expect(mutatedVersion).not.toBe(readVersion)
   })
 })
+
+it('invalidates an existing slot when the visual guide or legacy entry changes', async () => {
+  const dir = seedStandaloneSlot('darwin-arm64')
+  for (const skill of ['agent-loft-chat-visuals', 'orca-chat-visuals']) {
+    const before = await readOrcadArtifactIdentity(dir)
+    writeFileSync(join(dir, 'native-chat-visuals', 'skills', skill, 'SKILL.md'), 'changed')
+    expect(await readOrcadArtifactIdentity(dir)).not.toEqual(before)
+  }
+})

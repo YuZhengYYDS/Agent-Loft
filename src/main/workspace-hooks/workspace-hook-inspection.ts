@@ -8,7 +8,7 @@ import { MAX_ORCA_YAML_BYTES } from '../../shared/workspace-setup/orca-yaml-file
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { blockedWslDistroForPath } from '../wsl/filesystem/wsl-unc-access-gate'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
-import { orcaYamlPath } from './hooks'
+import { orcaYamlPathAsync } from './hooks'
 import { iterateLfScriptLines } from './setup-runner-script-text'
 
 // Unknown keys suggest a newer config format; let the UI offer an update.
@@ -39,7 +39,7 @@ export async function inspectWorkspaceHooks(
   repo: Pick<WorkspaceHookOwner, 'path' | 'kind'>,
   background?: boolean
 ) {
-  // An offline bridge project's orca.yaml is reached only over 9P (slice 10): no hooks, as loadHooks.
+  // An offline bridge project's agent-loft.yaml is reached only over 9P (slice 10): no hooks, as loadHooks.
   if (wslBridgeOfflineDistroOfPath(repo.path)) {
     return { status: 'ok' as const, hasHooks: false, hooks: null, mayNeedUpdate: false }
   }
@@ -66,7 +66,7 @@ export async function inspectWorkspaceHooks(
 }
 
 async function readWorkspaceHookConfig(repo: Pick<WorkspaceHookOwner, 'path' | 'kind'>) {
-  const yamlPath = orcaYamlPath(repo.path)
+  const yamlPath = await orcaYamlPathAsync(repo.path)
   let content: string
   try {
     const { buffer } = await readNodeFileWithinLimit(yamlPath, MAX_ORCA_YAML_BYTES, {

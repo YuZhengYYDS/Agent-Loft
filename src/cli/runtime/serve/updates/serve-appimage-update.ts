@@ -54,7 +54,11 @@ export function withServeAppImageRelaunch(
   env: NodeJS.ProcessEnv,
   relaunchTarget: string | null
 ): NodeJS.ProcessEnv {
-  return { ...env, [SERVE_APPIMAGE_RELAUNCH_ENV]: relaunchTarget ?? '' }
+  return {
+    ...env,
+    AGENT_LOFT_SERVE_APPIMAGE_RELAUNCH: relaunchTarget ?? '',
+    [SERVE_APPIMAGE_RELAUNCH_ENV]: relaunchTarget ?? ''
+  }
 }
 
 /** The AppImage an update may replace in place for this supervisor to restart from; null keeps updates manual. */
@@ -160,11 +164,12 @@ function appImageEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
     delete next[name]
   }
   // Restore NODE_OPTIONS before the new launcher moves it aside again.
-  if (env.ORCA_NODE_OPTIONS) {
-    next.NODE_OPTIONS = env.ORCA_NODE_OPTIONS
+  if (env.AGENT_LOFT_NODE_OPTIONS ?? env.ORCA_NODE_OPTIONS) {
+    next.NODE_OPTIONS = env.AGENT_LOFT_NODE_OPTIONS ?? env.ORCA_NODE_OPTIONS
   }
-  if (env.ORCA_NODE_REPL_EXTERNAL_MODULE) {
-    next.NODE_REPL_EXTERNAL_MODULE = env.ORCA_NODE_REPL_EXTERNAL_MODULE
+  if (env.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE ?? env.ORCA_NODE_REPL_EXTERNAL_MODULE) {
+    next.NODE_REPL_EXTERNAL_MODULE =
+      env.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE ?? env.ORCA_NODE_REPL_EXTERNAL_MODULE
   }
   return next
 }

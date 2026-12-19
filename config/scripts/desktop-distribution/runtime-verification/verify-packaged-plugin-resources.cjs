@@ -93,7 +93,11 @@ function verifyPackagedPluginResources(resourcesDir) {
     if (!fromRoot || fromRoot === '..' || fromRoot.startsWith(`..${sep}`) || isAbsolute(fromRoot)) {
       throw new Error('[verify-packaged-plugin-resources] bundled plugin path escapes launch root')
     }
-    const manifest = readJsonFile(join(pluginRoot, 'orca-plugin.json'), 'plugin manifest')
+    const primary = join(pluginRoot, 'agent-loft-plugin.json')
+    const legacy = join(pluginRoot, 'orca-plugin.json')
+    const usePrimary = lstatSync(primary, { throwIfNoEntry: false })
+    if (usePrimary && existsSync(legacy)) console.warn('Using only agent-loft-plugin.json in', pluginRoot)
+    const manifest = readJsonFile(usePrimary ? primary : legacy, 'plugin manifest')
     if (`${manifest.publisher}.${manifest.id}` !== entry.pluginKey) {
       throw new Error(
         `[verify-packaged-plugin-resources] manifest identity does not match ${entry.pluginKey}`

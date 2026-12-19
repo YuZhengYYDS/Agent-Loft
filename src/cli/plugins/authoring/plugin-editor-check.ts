@@ -1,5 +1,5 @@
+import { manifestFiles, selectedPath } from '../../../shared/project-file-paths'
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type {
   PluginEditorCheckIssue,
@@ -28,7 +28,7 @@ export async function checkPluginEditors(
   appRoot?: string
 ): Promise<PluginEditorCheck[]> {
   const parsed = parsePluginManifest(
-    JSON.parse(await readFile(join(dir, 'orca-plugin.json'), 'utf8'))
+    JSON.parse(await readFile(await selectedPath(dir, manifestFiles), 'utf8'))
   )
   const editors = parsed.ok ? parsed.manifest.contributes.customEditors : []
   if (editors.length === 0) {

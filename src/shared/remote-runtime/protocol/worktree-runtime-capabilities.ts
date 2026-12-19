@@ -54,7 +54,7 @@ export const WORKTREE_REMOVE_BRANCH_POLICY_RUNTIME_CAPABILITY =
 // strip it and stop the caller's own terminal before replying (#47665).
 export const WORKTREE_REMOVE_REPLY_BEFORE_CALLER_STOP_RUNTIME_CAPABILITY =
   'worktree.remove-reply-before-caller-stop.v1' as const
-// A failed running archive hook blocks deletion. This does not prove a hook was found: unreadable SSH orca.yaml is indistinguishable from absence (#20196).
+// A failed running archive hook blocks deletion. This does not prove a hook was found: unreadable SSH agent-loft.yaml is indistinguishable from absence (#20196).
 // Advertise the gate so callers need not risk their checkout by probing a failure (#19334).
 export const WORKTREE_ARCHIVE_FAILURE_BLOCKING_RUNTIME_CAPABILITY =
   'worktree.archive-failure-blocking.v1' as const

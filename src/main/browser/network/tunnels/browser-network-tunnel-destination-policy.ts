@@ -161,7 +161,10 @@ export function reserveBrowserTunnelOrcaListenerPort(port: number): () => void {
 }
 
 export function isBrowserTunnelPolicyDisabled(env: Record<string, string | undefined>): boolean {
-  return env[BROWSER_TUNNEL_ALLOW_ALL_DESTINATIONS_ENV] === '1'
+  return (
+    (env.AGENT_LOFT_BROWSER_TUNNEL_ALLOW_ALL_DESTINATIONS ??
+      env[BROWSER_TUNNEL_ALLOW_ALL_DESTINATIONS_ENV]) === '1'
+  )
 }
 
 export function browserTunnelAddressBlockReason(

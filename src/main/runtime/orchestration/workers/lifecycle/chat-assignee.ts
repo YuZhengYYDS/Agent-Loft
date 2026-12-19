@@ -90,7 +90,7 @@ export function closedChatWorkersForSession(
   const rows = db.db
     .prepare(
       `SELECT ${DISPATCH_CONTEXT_COLUMN_LIST} FROM dispatch_contexts
-        WHERE status IN ('pending', 'dispatched') AND substr(assignee_handle, 1, ?) = ?`
+        WHERE status IN ('pending', 'dispatched') AND (substr(assignee_handle, 1, ?) = ? OR substr(assignee_handle, 1, 16) = 'orca_session_id:')`
     )
     .all(ORCA_SESSION_ADDRESS_PREFIX.length, ORCA_SESSION_ADDRESS_PREFIX)
   const closed: ClosedChatWorker[] = []

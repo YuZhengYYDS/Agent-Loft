@@ -182,7 +182,9 @@ type ResolveInput = {
 
 /** Enable scopes only after a successful property probe; report limits only when kernel files confirm them. */
 export function resolveTerminalScopes(input: ResolveInput): TerminalScopeResolution {
-  const parsed = parsePtyProcessCeiling(input.env[PTY_PROCESS_CEILING_ENV])
+  const parsed = parsePtyProcessCeiling(
+    input.env.AGENT_LOFT_TERMINAL_PROCESS_CEILING ?? input.env[PTY_PROCESS_CEILING_ENV]
+  )
   const limit = parsed.kind === 'limit' ? parsed.limit : null
   const memoryRequest = requestedTerminalMemoryLimits(input.env)
   const memoryRequested = memoryRequest.properties.length + memoryRequest.invalid.length > 0

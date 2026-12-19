@@ -27,7 +27,7 @@ export function resolveLocalPluginPath(
   command: string
 ): string {
   rejectRemoteSelectionFlags(ctx.flags, `agent-loft plugin ${command}; it works on local files`)
-  if (process.env.ORCA_CLI_CWD) {
+  if (process.env.AGENT_LOFT_CLI_CWD ?? process.env.ORCA_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
       `agent-loft plugin ${command} works on the files of the machine that runs it, but this shell forwards agent-loft to the Agent Loft host. Write and check the plugin files on this machine directly, or run the command on the Agent Loft host.`

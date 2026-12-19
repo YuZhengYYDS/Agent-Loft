@@ -11,8 +11,9 @@ export function checkServeUserDataPath(options: {
   platform?: NodeJS.Platform
 }): string | null {
   const env = options.env ?? process.env
-  const expected = env[SERVE_USER_DATA_PATH_ENV]
+  const expected = env.AGENT_LOFT_SERVE_USER_DATA_PATH ?? env[SERVE_USER_DATA_PATH_ENV]
   // Consume the expectation so hosted terminals cannot inherit stale profile fences.
+  delete env.AGENT_LOFT_SERVE_USER_DATA_PATH
   delete env[SERVE_USER_DATA_PATH_ENV]
   if (!options.isServeMode || !expected) {
     return null

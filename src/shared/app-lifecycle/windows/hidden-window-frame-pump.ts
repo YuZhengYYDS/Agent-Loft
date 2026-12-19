@@ -12,7 +12,9 @@ export function shouldPumpHiddenWindowFrames(
   env: Readonly<Record<string, string | undefined>>,
   platform: NodeJS.Platform
 ): boolean {
-  return platform === 'win32' && env.ORCA_BACKGROUND_LAUNCH === '1'
+  return (
+    platform === 'win32' && (env.AGENT_LOFT_BACKGROUND_LAUNCH ?? env.ORCA_BACKGROUND_LAUNCH) === '1'
+  )
 }
 
 export function formatHiddenWindowFramePumpArgument(): string {

@@ -39,8 +39,8 @@ export function redactEphemeralVmRecipeDiagnosticText(text: string): string {
   }
   return redactSensitiveJsonValues(
     stripCredentialsFromMessage(text).replace(
-      /orca:\/\/pair\?code=[A-Za-z0-9_-]+/g,
-      'orca://pair?code=[redacted]'
+      /(?:agent-loft|orca):\/\/pair\?code=[A-Za-z0-9_-]+/g,
+      'agent-loft://pair?code=[redacted]'
     )
   )
 }

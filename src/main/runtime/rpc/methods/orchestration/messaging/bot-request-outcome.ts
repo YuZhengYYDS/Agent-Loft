@@ -265,10 +265,10 @@ function ownedRunMailboxes(db: OrchestrationDb, onlyTo: string): Set<string> {
       `SELECT h.run_id AS run_id
          FROM run_coordinator_handles h
          JOIN runs r ON r.id = h.run_id
-        WHERE h.terminal_handle = ?
+        WHERE h.terminal_handle IN (?, ?)
           AND (r.coordinator_orca_session_id IS NULL OR r.coordinator_orca_session_id = ?)`
     )
-    .all(`${ORCA_SESSION_ADDRESS_PREFIX}${onlyTo}`, onlyTo)
+    .all(`${ORCA_SESSION_ADDRESS_PREFIX}${onlyTo}`, `orca_session_id:${onlyTo}`, onlyTo)
   return new Set(
     rows.flatMap((row) => (typeof row.run_id === 'string' ? [`run:${row.run_id}`] : []))
   )

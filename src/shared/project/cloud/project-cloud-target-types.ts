@@ -24,6 +24,6 @@ export type ProjectCloudTarget = {
   githubInstallationId?: string
   secretProviderMode: ProjectCloudSecretProviderMode
   externalVault?: ProjectCloudExternalVaultConfig
-  /** Optional cloud-specific build script override when not authored in orca.yaml `scripts.initialize`. */
+  /** Optional cloud-specific build script override when not authored in agent-loft.yaml `scripts.initialize`. */
   installScriptOverride?: string
 }

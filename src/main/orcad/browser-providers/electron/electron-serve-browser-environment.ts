@@ -20,10 +20,13 @@ export function electronServeEnvironment(userDataPath: string): NodeJS.ProcessEn
     delete environment[key]
   }
   // Keep Electron's native home override active in isolated sidecars.
-  if (process.env.ORCA_E2E_USER_DATA_DIR || process.env.ORCA_E2E_HOME_DIR) {
-    environment.ORCA_E2E_USER_DATA_DIR = userDataPath
+  if (
+    (process.env.AGENT_LOFT_E2E_USER_DATA_DIR ?? process.env.ORCA_E2E_USER_DATA_DIR) ||
+    (process.env.AGENT_LOFT_E2E_HOME_DIR ?? process.env.ORCA_E2E_HOME_DIR)
+  ) {
+    environment.AGENT_LOFT_E2E_USER_DATA_DIR = environment.ORCA_E2E_USER_DATA_DIR = userDataPath
   }
   // Older installed apps hide without forwarding opens if given ORCA_BACKGROUND_LAUNCH.
-  environment.ORCA_ORCAD_SIDECAR = '1'
+  environment.AGENT_LOFT_ORCAD_SIDECAR = environment.ORCA_ORCAD_SIDECAR = '1'
   return environment
 }

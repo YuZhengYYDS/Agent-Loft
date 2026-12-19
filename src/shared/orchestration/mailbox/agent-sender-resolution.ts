@@ -27,7 +27,7 @@ export function agentSenderIdentities(
   const sessionId = orcaSessionId ?? parseOrcaSessionAddress(address)
   return [
     dispatchId ? `dispatch:${dispatchId}` : undefined,
-    sessionId ? `orca_session_id:${sessionId}` : undefined,
+    sessionId ? `agent_loft_session_id:${sessionId}` : undefined,
     terminalHandle && !terminalHandle.startsWith('dispatch:') ? terminalHandle : undefined,
     address.startsWith('dispatch:') ? address : undefined
   ].filter((identity): identity is string => Boolean(identity))
@@ -43,7 +43,7 @@ export function agentMessageActivitySender(
   }
   const session = sender.party.orcaSessionId ?? parseOrcaSessionAddress(sender.party.address)
   const address = session
-    ? `orca_session_id:${session}`
+    ? `agent_loft_session_id:${session}`
     : dispatchId
       ? `dispatch:${dispatchId}`
       : sender.party.address.startsWith('dispatch:')
@@ -88,7 +88,7 @@ export function resolveAgentSenderAssociation<
     }
     if (location) {
       const role = address.startsWith('dispatch:') || dispatchId !== undefined
-      const stableSession = identity.startsWith('orca_session_id:')
+      const stableSession = /^(?:orca|agent_loft)_session_id:/.test(identity)
       if (
         (identity.startsWith('dispatch:') || (role && !stableSession)) &&
         location.dispatchActor !== true

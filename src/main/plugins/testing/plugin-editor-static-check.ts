@@ -288,6 +288,6 @@ export async function checkPluginEditorEntry(
     }
   }
 
-  await visit(entryPath, 'orca-plugin.json')
+  await visit(entryPath, 'agent-loft-plugin.json')
   return { files: [...seen].sort(), issues, warnings }
 }

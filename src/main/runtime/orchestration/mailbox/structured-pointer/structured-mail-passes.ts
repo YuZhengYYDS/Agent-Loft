@@ -1,3 +1,4 @@
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { noteQuestionEdge } from '../../db/messages/question-edges'
 
 /** One delivery pass per mailbox at a time: edges that arrive during a pass run one more after it,
@@ -16,11 +17,12 @@ export class StructuredMailPasses {
   >()
 
   has(mailboxHandle: string): boolean {
-    return this.inFlight.has(mailboxHandle)
+    return this.inFlight.has(canonicalSessionAddress(mailboxHandle))
   }
 
   /** Waits until the current pass and any queued reruns for this mailbox finish. */
   whenIdle(mailbox: string): Promise<void> {
+    mailbox = canonicalSessionAddress(mailbox)
     if (!this.inFlight.has(mailbox)) {
       return Promise.resolve()
     }
@@ -34,6 +36,7 @@ export class StructuredMailPasses {
 
   /** A failed escalation waits behind current work without polling its mailbox. */
   afterPass = async <T>(mailbox: string, run: () => Promise<T>): Promise<T> => {
+    mailbox = canonicalSessionAddress(mailbox)
     const previous = this.escalationTails.get(mailbox)
     const pending = (async () => {
       await previous?.catch(() => {})
@@ -56,6 +59,8 @@ export class StructuredMailPasses {
     pass: (reservedTypes?: ReadonlySet<string>) => Promise<void>,
     failed: () => void
   ): Promise<void> {
+    const original = mailboxHandle
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     if (this.inFlight.has(mailboxHandle)) {
       const reserved = this.rerun.get(mailboxHandle)?.reserved ?? new Set<string>()
       reservedTypes?.forEach((type) => reserved.add(type))
@@ -71,7 +76,7 @@ export class StructuredMailPasses {
     } finally {
       this.inFlight.delete(mailboxHandle)
       // However the pass ended, a question its handover held is decided again.
-      noteQuestionEdge({ kind: 'mailbox', mailbox: mailboxHandle })
+      noteQuestionEdge({ kind: 'mailbox', mailbox: original })
       const rerun = this.rerun.get(mailboxHandle)
       if (rerun) {
         this.rerun.delete(mailboxHandle)

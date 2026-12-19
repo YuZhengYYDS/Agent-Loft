@@ -1,3 +1,4 @@
+import { singleCredentials } from '../../../shared/loft-env'
 import {
   ORCA_SCRUB_SAFE_PANE_ENV,
   ORCA_SCRUB_SAFE_LAUNCH_ENV
@@ -47,10 +48,17 @@ function applyWslenvPassthrough(
   env: Record<string, string | undefined>,
   passthroughEntries: string[]
 ): void {
+  singleCredentials(env)
   const entries = parseWslenvEntries(env.WSLENV)
   for (const entry of passthroughEntries) {
     const variableName = entry.split('/')[0]
-    if (env[variableName]) {
+    // Preserve the exact passthrough list and path translation flags.
+    const primary = variableName.replace(/^ORCA_/, 'AGENT_LOFT_')
+    if (primary !== variableName && env[primary] !== undefined) {
+      env[variableName] = env[primary]
+      upsertWslenvEntry(entries, entry.replace(/^ORCA_/, 'AGENT_LOFT_'))
+    }
+    if (env[variableName] !== undefined) {
       upsertWslenvEntry(entries, entry)
     }
   }
@@ -72,9 +80,13 @@ function worktreeSetupWslenvEntries(env: Record<string, string | undefined>): st
 /** Adds the host environment values required by a WSL PTY and its guest relay. */
 export function addOrcaWslInteropEnv(env: Record<string, string>): void {
   // Local and daemon WSL spawns resolve the same content-addressed host wrapper tree.
-  env.ORCA_SHELL_READY_ROOT = getShellReadyWrapperRoot()
+  env.AGENT_LOFT_SHELL_READY_ROOT = env.ORCA_SHELL_READY_ROOT = getShellReadyWrapperRoot()
   // The hook endpoint starts as a host path; guest relay discovery can replace it with an already-Linux path.
-  const endpointFlag = env.ORCA_AGENT_HOOK_ENDPOINT?.startsWith('/') ? 'u' : 'p'
+  const endpointFlag = (
+    env.AGENT_LOFT_AGENT_HOOK_ENDPOINT ?? env.ORCA_AGENT_HOOK_ENDPOINT
+  )?.startsWith('/')
+    ? 'u'
+    : 'p'
   // Only guest overlays may cross; translating inherited Windows overlays would make OpenCode adopt host config.
   const opencodeOverlayEntries = (['OPENCODE_CONFIG_DIR', 'ORCA_OPENCODE_CONFIG_DIR'] as const)
     .filter((name) => env[name]?.startsWith('/'))
@@ -120,11 +132,15 @@ export function addOrcaWslInteropEnv(env: Record<string, string>): void {
     'ORCA_WSL_HOOK_RELAY_VERSION/u',
     'ORCA_WSL_HOOK_INSTANCE/u',
     'ORCA_OMP_SOURCE_AGENT_DIR/p',
-    `ORCA_OMP_STATUS_EXTENSION/${env.ORCA_OMP_STATUS_EXTENSION?.startsWith('/') ? 'u' : 'p'}`,
-    ...(env.ORCA_PI_SOURCE_AGENT_DIR?.startsWith('/') ? ['ORCA_PI_SOURCE_AGENT_DIR/u'] : []),
+    `ORCA_OMP_STATUS_EXTENSION/${(env.AGENT_LOFT_OMP_STATUS_EXTENSION ?? env.ORCA_OMP_STATUS_EXTENSION)?.startsWith('/') ? 'u' : 'p'}`,
+    ...((env.AGENT_LOFT_PI_SOURCE_AGENT_DIR ?? env.ORCA_PI_SOURCE_AGENT_DIR)?.startsWith('/')
+      ? ['ORCA_PI_SOURCE_AGENT_DIR/u']
+      : []),
     `${ORCA_IMAGE_PROTOCOL_ENV}/u`,
     'CLAUDE_CODE_FORCE_TERMINAL_IMAGES/u',
-    ...(env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR?.startsWith('/')
+    ...((
+      env.AGENT_LOFT_CLAUDE_AGENT_VIEW_PLUGIN_DIR ?? env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR
+    )?.startsWith('/')
       ? ['ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR/u', 'ORCA_CLAUDE_CONFIG_DIR/u']
       : []),
     // Forward only Orca's clipboard marker; a host SSH session must not leak into bare guest shells.
@@ -142,16 +158,24 @@ export function stampWslOrchestrationCompatibilityHost(
   hostId: string | null | undefined,
   distro: string | null | undefined
 ): void {
+  delete env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_HOST_KIND
   delete env[ORCHESTRATION_COMPATIBILITY_HOST_KIND_ENV]
+  delete env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_HOST_ID
   delete env[ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV]
+  delete env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION
   delete env[ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV]
+  delete env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_ATTACHMENT
   delete env[ORCHESTRATION_COMPATIBILITY_ATTACHMENT_ENV]
   const normalizedHostId = hostId?.trim()
   const normalizedDistro = distro?.trim()
   if (!normalizedHostId || !normalizedDistro) {
     return
   }
-  env[ORCHESTRATION_COMPATIBILITY_HOST_KIND_ENV] = 'wsl'
-  env[ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV] = normalizedHostId
+  env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_HOST_KIND = env[
+    ORCHESTRATION_COMPATIBILITY_HOST_KIND_ENV
+  ] = 'wsl'
+  env.AGENT_LOFT_ORCHESTRATION_COMPATIBILITY_HOST_ID = env[
+    ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV
+  ] = normalizedHostId
   env[ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV] = normalizedDistro
 }

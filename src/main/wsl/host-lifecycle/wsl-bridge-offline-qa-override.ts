@@ -9,7 +9,9 @@ export function wslBridgeOfflineQaOverride(
   env: Readonly<Record<string, string | undefined>>,
   appVersion: string
 ): boolean | null {
-  const value = env[WSL_BRIDGE_OFFLINE_QA_ENV]?.trim().toLowerCase()
+  const value = (env.AGENT_LOFT_QA_WSL_BRIDGE_OFFLINE ?? env[WSL_BRIDGE_OFFLINE_QA_ENV])
+    ?.trim()
+    .toLowerCase()
   if (!value || releaseAssetPolicyChannelForAppVersion(appVersion) !== 'next') {
     return null
   }

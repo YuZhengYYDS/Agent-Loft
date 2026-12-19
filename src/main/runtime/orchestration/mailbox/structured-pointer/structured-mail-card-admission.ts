@@ -1,3 +1,4 @@
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 /** Hand a chat one card for a pass's mail: one operation id, a reservation per message. */
 
 import type { MessageRow } from '../../db/orchestration-records'
@@ -73,6 +74,13 @@ export async function admitStructuredMailCard<TWaiter extends OrchestrationMessa
 ): Promise<StructuredMailAdmitStep> {
   const sessionId = target.sessionId
   const again = isResend(input) ? input : null
+  // Replay with the original address so the card and its withdrawal receipt keep their identity.
+  if (
+    again?.length &&
+    canonicalSessionAddress(again[0]!.row.mailbox_handle) === canonicalSessionAddress(mailboxHandle)
+  ) {
+    mailboxHandle = again[0]!.row.mailbox_handle
+  }
   const members = (
     isResend(input)
       ? input.flatMap(({ row }) => db.getMessageById(row.message_id) ?? [])

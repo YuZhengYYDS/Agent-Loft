@@ -45,7 +45,10 @@ export function checkDaemonHealthWithCoverage(
     const fallbackCoverage = ptySpawnHealthPlatformCoverage()
     const resolveVerdict = (verdict: DaemonHealth): void =>
       resolve({ verdict, coverage: fallbackCoverage })
-    if (process.env[E2E_FORCE_DAEMON_HEALTH_UNREACHABLE_ENV] === '1') {
+    if (
+      (process.env.AGENT_LOFT_E2E_FORCE_DAEMON_HEALTH_UNREACHABLE ??
+        process.env[E2E_FORCE_DAEMON_HEALTH_UNREACHABLE_ENV]) === '1'
+    ) {
       resolveVerdict('unreachable')
       return
     }

@@ -26,7 +26,7 @@ function createNodeAppEnvironment(): AppEnvironment {
   const host = createNodeServiceEnvironment({
     getPath: resolveOrcadPath,
     getAppPath: () => resolveOrcadInstallRoot(),
-    getVersion: () => process.env.ORCA_VERSION ?? '0.0.0-orcad',
+    getVersion: () => process.env.AGENT_LOFT_VERSION ?? process.env.ORCA_VERSION ?? '0.0.0-orcad',
     isPackaged: () => true,
     getCliLauncherPath: getOrcadCliLauncherPath
   })
@@ -58,7 +58,8 @@ export function stampOrcadAppVersion(installRoot: () => string = resolveOrcadIns
   }
   if (typeof version === 'string' && version.length > 0) {
     // The CLI shows the product release. Paired clients compare engine versions.
-    process.env.ORCA_APP_VERSION = version === PRODUCT_VERSION ? UPSTREAM_VERSION : version
+    process.env.AGENT_LOFT_APP_VERSION = process.env.ORCA_APP_VERSION =
+      version === PRODUCT_VERSION ? UPSTREAM_VERSION : version
   }
 }
 

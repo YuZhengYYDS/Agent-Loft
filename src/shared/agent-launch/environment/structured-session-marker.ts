@@ -3,5 +3,5 @@
 export const ORCA_STRUCTURED_SESSION_ENV = 'ORCA_STRUCTURED_SESSION'
 
 export function hasStructuredSessionMarker(env: NodeJS.ProcessEnv = process.env): boolean {
-  return (env[ORCA_STRUCTURED_SESSION_ENV] ?? '').length > 0
+  return (env.AGENT_LOFT_STRUCTURED_SESSION ?? env[ORCA_STRUCTURED_SESSION_ENV] ?? '').length > 0
 }

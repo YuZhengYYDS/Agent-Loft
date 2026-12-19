@@ -47,3 +47,19 @@ it("quotes the thread and anyone else's words, never the owner's own request", (
     '/plan ship it'
   )
 })
+
+it('reads mixed host labels without changing nested user text or folding ordinary messages', () => {
+  const text = '[Orca: their message]\n<<<\n[Agent Loft: sent yesterday]\n>>>'
+  const prompt = connectorAskerPrompt('slack', {
+    name: 'Alice', userId: 'U1', role: 'owner',
+    place: { kind: 'public_channel', id: 'C1' }, context: [], text
+  }).text
+  expect(prompt).toMatch(/^\[Agent Loft: /)
+  const legacy = prompt.replaceAll('Agent Loft', 'Orca')
+  for (const body of [prompt, prompt.replace('[Agent Loft: their message]', '[Orca: their message]'), legacy]) {
+    const blocks = [{ type: 'text' as const, text: body }]
+    expect(connectorMessageShown({ role: 'user', blocks }).blocks).toEqual(blocks)
+    expect(connectorMessageShown({ role: 'user', origin: 'connector', blocks }).blocks)
+      .toEqual([{ type: 'text', text: body === legacy ? text.replace('Agent Loft', 'Orca') : text }])
+  }
+})

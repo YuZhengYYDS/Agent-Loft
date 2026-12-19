@@ -8,7 +8,7 @@ const TICK_MS = 25
 const REPORT_EVERY_MS = 5_000
 
 export function isMainThreadDiagnosticsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env[MAIN_THREAD_DIAGNOSTICS_ENV] === '1'
+  return (env.AGENT_LOFT_MAIN_THREAD_DIAGNOSTICS ?? env[MAIN_THREAD_DIAGNOSTICS_ENV]) === '1'
 }
 
 // Skip Git global options together with their separate values.

@@ -29,7 +29,7 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
     let result: RuntimeRpcSuccess<{ browserPageId: string }>
     try {
       const worktree = await getScopedBrowserWorktreeSelector(flags, cwd, client)
-      const fromTabId = process.env.ORCA_TAB_ID
+      const fromTabId = process.env.AGENT_LOFT_TAB_ID ?? process.env.ORCA_TAB_ID
       result = await client.call<{ browserPageId: string }>(
         'browser.openUrl',
         { url, worktree, ...(fromTabId ? { fromTabId } : {}) },
@@ -94,7 +94,7 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
     const worktree = await getScopedBrowserWorktreeSelector(flags, cwd, client)
     // Why the caller's tab: the split should sit beside the terminal that ran the command, not
     // wherever the user last clicked. Spread conditionally so a plain create keeps its old payload.
-    const callerTabId = process.env.ORCA_TAB_ID
+    const callerTabId = process.env.AGENT_LOFT_TAB_ID ?? process.env.ORCA_TAB_ID
     const result = await client.call<{ browserPageId: string }>(
       'browser.tabCreate',
       {

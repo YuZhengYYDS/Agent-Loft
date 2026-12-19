@@ -8,7 +8,7 @@ description: >-
 
 # Jira tickets
 
-Resolve the Agent Loft executable using this skill's discovery stub, then load `AGENT_LOFT skills get orca-jira` for current command and site-selection details. `AGENT_LOFT` below is a placeholder for that executable.
+Resolve the Agent Loft executable using this skill's discovery stub, then load `AGENT_LOFT skills get agent-loft-jira` for current command and site-selection details. `AGENT_LOFT` below is a placeholder for that executable.
 
 Read the current issue with `AGENT_LOFT jira issue <key-or-browse-url> --json` before planning a Jira-linked task. Use `AGENT_LOFT jira comment list <key> --json` when comments provide required context. Keep the selected site ID with the issue: identical keys can exist on several sites.
 

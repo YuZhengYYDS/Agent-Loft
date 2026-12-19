@@ -13,15 +13,17 @@ export function applyTerminalImageEnvironment(
   inlineImages: boolean | undefined,
   headlessHost: boolean | undefined
 ): boolean {
-  const viewer = env[ORCA_TERMINAL_IMAGE_VIEWER_ENV]
+  const viewer = env.AGENT_LOFT_TERMINAL_IMAGE_VIEWER ?? env[ORCA_TERMINAL_IMAGE_VIEWER_ENV]
+  delete env.AGENT_LOFT_TERMINAL_IMAGE_VIEWER
   delete env[ORCA_TERMINAL_IMAGE_VIEWER_ENV]
   const enabled =
     (viewer === undefined ? !headlessHost : viewer === '1') &&
     resolveTerminalInlineImagesEnabled(inlineImages) &&
     !envToDelete.includes(ORCA_IMAGE_PROTOCOL_ENV)
   if (enabled) {
-    env[ORCA_IMAGE_PROTOCOL_ENV] = ORCA_IMAGE_PROTOCOL_VALUE
+    env.AGENT_LOFT_IMAGE_PROTOCOL = env[ORCA_IMAGE_PROTOCOL_ENV] = ORCA_IMAGE_PROTOCOL_VALUE
   } else {
+    delete env.AGENT_LOFT_IMAGE_PROTOCOL
     delete env[ORCA_IMAGE_PROTOCOL_ENV]
     // Older PTY daemons unconditionally stamp the hint.
     if (!envToDelete.includes(ORCA_IMAGE_PROTOCOL_ENV)) {

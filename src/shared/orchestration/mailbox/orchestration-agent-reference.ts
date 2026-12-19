@@ -1,4 +1,7 @@
-import { parseOrcaSessionAddress } from '../../agent-session/identity/orca-session-address'
+import {
+  parseOrcaSessionAddress,
+  canonicalSessionAddress
+} from '../../agent-session/identity/orca-session-address'
 
 export type OrchestrationAgentReference = {
   label: string
@@ -33,16 +36,17 @@ export function mayHoldAgentReferences(text: string): boolean {
 }
 
 export function agentReferenceToken(reference: OrchestrationAgentReference): string {
-  return `@${reference.label}${AGENT_REFERENCE_MARK}${reference.address})`
+  return `@${reference.label}${AGENT_REFERENCE_MARK}${canonicalSessionAddress(reference.address)})`
 }
 
 /** The routing line a sent message ends with, one per mentioned agent. */
 export function agentReferenceNote(label: string, address: string): string {
+  address = canonicalSessionAddress(address)
   return `[Agent Loft agent "${label}": ${address} — message it with agent-loft orchestration send --to ${address} --subject '<topic>' --body '<message>']`
 }
 
 export function terminalAgentReference(reference: OrchestrationAgentReference): string | null {
   return isPublicOrchestrationAddress(reference.address)
-    ? `${printableAgentLabel(reference.label)}${AGENT_REFERENCE_MARK}${reference.address}) `
+    ? `${printableAgentLabel(reference.label)}${AGENT_REFERENCE_MARK}${canonicalSessionAddress(reference.address)}) `
     : null
 }

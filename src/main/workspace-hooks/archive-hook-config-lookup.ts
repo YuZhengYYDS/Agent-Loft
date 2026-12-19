@@ -7,7 +7,7 @@ import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import { MAX_ORCA_YAML_BYTES } from '../../shared/workspace-setup/orca-yaml-file-limit'
 import type { OrcaHooks } from '../../shared/workspace-setup/orca-yaml-hook-types'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
-import { orcaYamlPath } from './hooks'
+import { orcaYamlPathAsync } from './hooks'
 
 const MAX_CACHED_ORCA_YAML_ENTRIES = 128
 
@@ -28,7 +28,7 @@ function rememberOrcaYamlHooks(path: string, fingerprint: string, hooks: OrcaHoo
 }
 
 export async function loadHooksAsync(repoPath: string): Promise<OrcaHooks | null> {
-  const yamlPath = orcaYamlPath(repoPath)
+  const yamlPath = await orcaYamlPathAsync(repoPath)
   let fileStats: Stats
   try {
     fileStats = await stat(yamlPath)

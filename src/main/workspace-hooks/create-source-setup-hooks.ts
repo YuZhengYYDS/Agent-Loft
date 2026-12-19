@@ -1,3 +1,4 @@
+import { projectFiles, preferredName } from '../../shared/project-file-paths'
 import type { Repo } from '../../shared/repository/repo-types'
 import type { OrcaHooks } from '../../shared/workspace-setup/orca-yaml-hook-types'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
@@ -44,7 +45,7 @@ export type CreateSourceSetupHooksRuntime = {
 class DeadlinePassed extends Error {}
 
 /**
- * The orca.yaml hooks at the ref a create will check out. Undefined when that ref can't be read in
+ * The agent-loft.yaml hooks at the ref a create will check out. Undefined when that ref can't be read in
  * time; callers then read the project checkout, as before, and the host's created-worktree check stays the backstop.
  */
 export async function readCreateSourceSetupHooks(args: {
@@ -148,13 +149,21 @@ async function readOrcaYamlAtRef(
   gitOptions: LocalGitExecOptions
 ): Promise<{ hooks: OrcaHooks | null } | undefined> {
   const { stdout: entry } = await gitExecFileAsync(
-    ['ls-tree', '--end-of-options', ref, '--', 'orca.yaml'],
+    ['ls-tree', '--end-of-options', ref, '--', ...projectFiles],
     {
       cwd: repo.path,
       ...gitOptions
     }
   )
-  const trimmed = entry.trim()
+  const entries = entry.trim().split('\n')
+  const find = (name: string) => entries.find((line) => line.endsWith(`\t${name}`))
+  const name = preferredName(
+    repo.path,
+    projectFiles,
+    !!find(projectFiles[0]),
+    !!find(projectFiles[1])
+  )
+  const trimmed = find(name)
   if (!trimmed) {
     return { hooks: null }
   }

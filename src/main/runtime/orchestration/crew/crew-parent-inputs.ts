@@ -1,3 +1,4 @@
+import { parseOrcaSessionAddress } from '../../../../shared/agent-session/identity/orca-session-address'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { readCrewAssignmentIds } from './crew-query'
@@ -67,11 +68,9 @@ const localColumns = `d.id, d.task_id AS task, d.run_id AS run, r.home_database 
 
 export function readCrewParentInputs(db: OrchestrationDb, addresses: string[], panes: string[]) {
   const handles = JSON.stringify(addresses.filter((value) => value.startsWith('term_')))
-  const sessions = JSON.stringify(
-    addresses
-      .filter((value) => value.startsWith('orca_session_id:'))
-      .map((value) => value.slice(16))
-  )
+  const sessions = JSON.stringify([
+    ...new Set(addresses.map(parseOrcaSessionAddress).filter(Boolean))
+  ])
   const ids = JSON.stringify(
     addresses.filter((value) => value.startsWith('dispatch:')).map((value) => value.slice(9))
   )

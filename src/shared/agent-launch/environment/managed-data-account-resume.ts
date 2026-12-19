@@ -24,5 +24,5 @@ export function managedDataAccountResumeEnv(session: {
     return {}
   }
   const accountId = session.filePath.match(store)?.[1] ?? SYSTEM_DATA_ACCOUNT_RESUME_ID
-  return { [MANAGED_DATA_ACCOUNT_RESUME_ENV]: accountId }
+  return { AGENT_LOFT_DATA_ACCOUNT_ID: accountId, [MANAGED_DATA_ACCOUNT_RESUME_ENV]: accountId }
 }

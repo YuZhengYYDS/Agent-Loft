@@ -27,7 +27,9 @@ export function configureLinuxDevShmUsage(): void {
   if (process.platform !== 'linux') {
     return
   }
-  const override = (process.env[DEV_SHM_OVERRIDE_ENV_VAR] ?? '').trim().toLowerCase()
+  const override = (process.env.AGENT_LOFT_DEV_SHM ?? process.env[DEV_SHM_OVERRIDE_ENV_VAR] ?? '')
+    .trim()
+    .toLowerCase()
   const reading = readDevShm()
   const reason =
     override === 'off' || override === 'force'

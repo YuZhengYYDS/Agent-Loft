@@ -200,3 +200,14 @@ describe('the mail header', () => {
     expect(text.slice(...content.body!)).toBe(row.body)
   })
 })
+
+it('reserves both exact item senders and writes the current reply command for people', () => {
+  for (const from_handle of ['orca:items', 'agent-loft:items']) {
+    const row = message({ from_handle, delivery_contract: 'current_delivery' })
+    expect(formatMessageBanner(row)).not.toContain('[Reply:')
+    expect(formatMessageBanner(row)).toContain('(' + from_handle + ')')
+    expect(row.from_handle).toBe(from_handle)
+    expect(formatMessageBanner({ ...row, from_handle: from_handle + '-copy' }))
+      .toContain('[Reply: agent-loft orchestration reply')
+  }
+})

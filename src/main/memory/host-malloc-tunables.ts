@@ -23,10 +23,11 @@ export function hostMallocTunablesLaunchEnv(): OrcadLaunchEnvEntry[] {
 
 /** Run before this process starts any child. */
 export function claimHostMallocTunables(env: NodeJS.ProcessEnv = process.env): void {
-  const value = env[HOST_MALLOC_TUNABLES_ENV]
+  const value = env.AGENT_LOFT_HOST_MALLOC_TUNABLES ?? env[HOST_MALLOC_TUNABLES_ENV]
   if (value === undefined) {
     return
   }
+  delete env.AGENT_LOFT_HOST_MALLOC_TUNABLES
   delete env[HOST_MALLOC_TUNABLES_ENV]
   if (env[GLIBC_TUNABLES] === value) {
     delete env[GLIBC_TUNABLES]
@@ -36,5 +37,11 @@ export function claimHostMallocTunables(env: NodeJS.ProcessEnv = process.env): v
 
 /** Only the daemon, another host process, inherits what this one claimed. */
 export function hostMallocTunablesDaemonEnv(): Record<string, string> {
-  return claimed === null ? {} : { [GLIBC_TUNABLES]: claimed, [HOST_MALLOC_TUNABLES_ENV]: claimed }
+  return claimed === null
+    ? {}
+    : {
+        [GLIBC_TUNABLES]: claimed,
+        AGENT_LOFT_HOST_MALLOC_TUNABLES: claimed,
+        [HOST_MALLOC_TUNABLES_ENV]: claimed
+      }
 }

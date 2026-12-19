@@ -79,7 +79,7 @@ export const spawnSourceControlAgent: SpawnSourceControlAgent = (input) => {
       delete spawnEnv[key]
     }
   }
-  spawnEnv[ORCA_AGENT_HOOKS_DISABLED_ENV] = '1'
+  spawnEnv.AGENT_LOFT_AGENT_HOOKS_DISABLED = spawnEnv[ORCA_AGENT_HOOKS_DISABLED_ENV] = '1'
   if (process.platform === 'win32' && wslDistro) {
     // Apply command assignments after guest login-shell setup, never to the Windows launcher.
     const commandEntries = Object.entries(input.commandEnv ?? {}).filter(

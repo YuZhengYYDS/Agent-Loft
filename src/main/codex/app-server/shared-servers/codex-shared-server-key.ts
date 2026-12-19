@@ -1,3 +1,4 @@
+import { removalKeys } from '../../../../shared/loft-env'
 import { createHash, randomUUID } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -19,13 +20,13 @@ import { parseTomlKeyPath } from '../../configuration/toml/config-toml-key-path'
 const THREAD_UNLOAD_DELAY = 'thread_unload_delay_secs'
 
 /** Per-chat keys: each thread gets them through shell_environment_policy.set, never the shared env. */
-const PER_CHAT_ENV_KEYS = [
+const PER_CHAT_ENV_KEYS = removalKeys([
   ORCA_AGENT_SESSION_ID_ENV,
   ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
   'ORCA_TERMINAL_HANDLE',
   NATIVE_CHAT_SCRATCH_DIR_ENV,
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
-] as const
+])
 
 export type CodexSharedServerFreshStartCheck = (
   chatLaunch: CodexAppServerLaunch,

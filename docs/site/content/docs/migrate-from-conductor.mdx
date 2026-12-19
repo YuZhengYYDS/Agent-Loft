@@ -22,7 +22,7 @@ Timeline: Conductor Cloud shuts down on November 20, 2026, and the Conductor des
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Workspace                                  | [Worktree](/docs/model/worktrees) — its own branch, files, and agent terminals                                                                |
 | `~/conductor/workspaces/<repo>/<name>`     | Shown in Orca where they are (hidden by default); new Orca workspaces go in Orca's workspace folder                                           |
-| `conductor.json` setup and archive scripts | `scripts.setup` and `scripts.archive` in `orca.yaml`                                                                                          |
+| `conductor.json` setup and archive scripts | `scripts.setup` and `scripts.archive` in `agent-loft.yaml`                                                                                          |
 | Run button and actions                     | [Quick Commands](/docs/terminal#quick-commands) — one click opens a terminal tab and runs it                                                  |
 | `CONDUCTOR_ROOT_PATH`                      | `ORCA_ROOT_PATH` — Orca still sets `CONDUCTOR_ROOT_PATH` for setup and archive scripts                                                        |
 | `CONDUCTOR_WORKSPACE_PATH`                 | `ORCA_WORKTREE_PATH`                                                                                                                          |
@@ -69,7 +69,7 @@ If a workspace is missing from the list, run `git worktree list` in the checkout
 Open a worktree in the repo and ask your agent:
 
 ```text
-Convert this repo's Conductor config (conductor.json or .conductor/settings.toml) into orca.yaml,
+Convert this repo's Conductor config (conductor.json or .conductor/settings.toml) into agent-loft.yaml,
 following https://orca.dev/docs/migrate-from-conductor. Map CONDUCTOR_* variables to ORCA_*,
 drop CONDUCTOR_PORT, and list the run actions so I can save them as Quick Commands.
 ```
@@ -80,9 +80,9 @@ To do it by hand, pick one of the two options below for setup and archive script
 
 When a project has a `conductor.json` and no Orca setup yet, the sidebar shows an **Add a setup script** card: _Found a setup command in conductor.json_. Click **Save local setup**. Orca saves the `setup` and `archive` scripts as local commands in **Settings → Repository**, then runs `setup` in every new worktree in that project and `archive` before deleting one. The run script is skipped — save it as a [Quick Command](#run-button-and-actions-quick-commands) — and `.conductor/settings.toml` isn't read, so copy its commands by hand.
 
-### Option B: commit `orca.yaml` (your whole team)
+### Option B: commit `agent-loft.yaml` (your whole team)
 
-Put the scripts in `orca.yaml` at the repo root:
+Put the scripts in `agent-loft.yaml` at the repo root:
 
 ```yaml
 scripts:
@@ -96,12 +96,12 @@ scripts:
 - `setup` runs in each new worktree right after Orca creates it.
 - `archive` runs before Orca deletes a worktree.
 
-Merge `orca.yaml` to your default branch and pull it into the checkout from step 1. New worktrees read `setup` from the branch they start from, and deletes read `archive` from that checkout. See [Worktrees](/docs/model/worktrees) for the full lifecycle.
+Merge `agent-loft.yaml` to your default branch and pull it into the checkout from step 1. New worktrees read `setup` from the branch they start from, and deletes read `archive` from that checkout. See [Worktrees](/docs/model/worktrees) for the full lifecycle.
 
 <Callout title="Did both?">
-  If you saved the card before adding `orca.yaml`, the project's **Command source & orca.yaml**
-  setting (**Settings → Repository**) is **Local only**, which ignores `orca.yaml` scripts. Set it
-  to **orca.yaml only**. Avoid **Run both** here — it runs the local commands and the `orca.yaml`
+  If you saved the card before adding `agent-loft.yaml`, the project's **Command source & agent-loft.yaml**
+  setting (**Settings → Repository**) is **Local only**, which ignores `agent-loft.yaml` scripts. Set it
+  to **agent-loft.yaml only**. Avoid **Run both** here — it runs the local commands and the `agent-loft.yaml`
   scripts back to back, so the same migrated commands would run twice.
 </Callout>
 

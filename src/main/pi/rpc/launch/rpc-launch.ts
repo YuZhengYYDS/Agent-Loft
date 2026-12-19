@@ -206,9 +206,17 @@ export function buildPiRpcLaunch(options: PiRpcLaunchOptions): ProviderProcessLa
     env: {
       ...options.env,
       ...(options.backgroundWork
-        ? { [PI_BACKGROUND_WORK_DIR_ENV]: options.backgroundWork.directory }
+        ? {
+            AGENT_LOFT_PI_BACKGROUND_WORK_DIR: options.backgroundWork.directory,
+            [PI_BACKGROUND_WORK_DIR_ENV]: options.backgroundWork.directory
+          }
         : {}),
-      ...(options.botTools ? { [PI_BOT_TOOLS_ENV]: options.botTools.servers } : {})
+      ...(options.botTools
+        ? {
+            AGENT_LOFT_PI_BOT_TOOLS: options.botTools.servers,
+            [PI_BOT_TOOLS_ENV]: options.botTools.servers
+          }
+        : {})
     },
     envToDelete: [...(options.envToDelete ?? [])]
   }

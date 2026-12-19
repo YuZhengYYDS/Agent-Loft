@@ -170,7 +170,7 @@ export function workerPanel(input: PluginTemplateInput): PluginTemplate {
     description:
       'Components panel backed by its own TypeScript worker: requests, posts and storage, no build step (needs --approve to load)',
     files: {
-      'orca-plugin.json': manifest(input, 'A sidebar panel and the worker that answers it.', {
+      'agent-loft-plugin.json': manifest(input, 'A sidebar panel and the worker that answers it.', {
         execution: 'trusted-worker',
         pluginApi: 1,
         main: 'src/worker.ts',

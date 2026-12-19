@@ -1,3 +1,4 @@
+import { MAILBOX_BINDINGS_SQL } from '../orca-session-address-sql'
 import { undeliveredInboxQuery, type UndeliveredInboxOptions } from './undelivered-inbox-query'
 import { noteQuestionEdge } from './question-edges'
 import { schedulePruneReadMessagesFromAudienceCache } from './run-mailbox-audience-cache'
@@ -65,7 +66,7 @@ export function hasUnreadMessages(this: OrchestrationDb, toHandle: string): bool
     this.db
       .prepare(
         `SELECT 1 FROM messages
-         WHERE to_handle = ? AND read = 0 AND delivery_contract = 'current_delivery'
+         WHERE to_handle IN ${MAILBOX_BINDINGS_SQL} AND read = 0 AND delivery_contract = 'current_delivery'
          LIMIT 1`
       )
       .get(toHandle) !== undefined
@@ -85,7 +86,7 @@ export function getUnreadMessages(
   return selectMessageRows(
     this,
     `FROM messages
-         WHERE to_handle = ? AND read = 0 AND delivery_contract = 'current_delivery'${typeSql}${runOwnedSql}
+         WHERE to_handle IN ${MAILBOX_BINDINGS_SQL} AND read = 0 AND delivery_contract = 'current_delivery'${typeSql}${runOwnedSql}
          ORDER BY sequence`,
     toHandle,
     ...(types ?? [])
@@ -162,7 +163,7 @@ export function getUndeliveredUnreadMailboxHandles(this: OrchestrationDb): strin
 export function getAllMessages(this: OrchestrationDb, toHandle: string, limit = 20): MessageRow[] {
   return selectMessageRows(
     this,
-    'FROM messages WHERE to_handle = ? ORDER BY sequence DESC LIMIT ?',
+    `FROM messages WHERE to_handle IN ${MAILBOX_BINDINGS_SQL} ORDER BY sequence DESC LIMIT ?`,
     toHandle,
     limit
   )
@@ -190,7 +191,7 @@ export function markAsDelivered(this: OrchestrationDb, ids: string[], mailboxHan
       `UPDATE messages
        SET delivered_at = datetime('now'), pointer_enter_pending = 0,
            pointer_pty_id = NULL, pointer_process_incarnation = NULL
-       WHERE to_handle = ? AND id IN (${placeholders})`,
+       WHERE to_handle IN ${MAILBOX_BINDINGS_SQL} AND id IN (${placeholders})`,
     [mailboxHandle]
   )
 }
@@ -215,7 +216,7 @@ export function areUnreadMessages(this: OrchestrationDb, toHandle: string, ids: 
     const row = this.db
       .prepare(
         `SELECT COUNT(*) AS count FROM messages INDEXED BY idx_messages_id
-         WHERE to_handle = ? AND read = 0 AND delivery_contract = 'current_delivery'
+         WHERE to_handle IN ${MAILBOX_BINDINGS_SQL} AND read = 0 AND delivery_contract = 'current_delivery'
            AND id IN (${placeholders})`
       )
       .get(toHandle, ...batch) as { count: number }
@@ -276,8 +277,8 @@ export function getAllMessagesForHandle(
   // Why: splitting runId lets SQLite walk idx_messages_(run_)to_handle_sequence in order without a temp B-tree sort.
   const hasRunId = runId != null
   const sql = hasRunId
-    ? `SELECT ${MESSAGE_COLUMN_LIST} FROM messages WHERE run_id = ? AND to_handle = ? ${typeFilter} ORDER BY sequence DESC LIMIT ?`
-    : `SELECT ${MESSAGE_COLUMN_LIST} FROM messages WHERE to_handle = ? ${typeFilter} ORDER BY sequence DESC LIMIT ?`
+    ? `SELECT ${MESSAGE_COLUMN_LIST} FROM messages WHERE run_id = ? AND to_handle IN ${MAILBOX_BINDINGS_SQL} ${typeFilter} ORDER BY sequence DESC LIMIT ?`
+    : `SELECT ${MESSAGE_COLUMN_LIST} FROM messages WHERE to_handle IN ${MAILBOX_BINDINGS_SQL} ${typeFilter} ORDER BY sequence DESC LIMIT ?`
   const args = hasRunId ? [runId, toHandle, ...typeArgs, limit] : [toHandle, ...typeArgs, limit]
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: MESSAGE_COLUMN_LIST names every column of MessageRow, enabling SyncDatabase statement caching.
   return exposeMessageListTimestamps(this.db.prepare(sql).all(...args) as MessageRow[])
@@ -293,7 +294,7 @@ export function getThreadMessagesFor(
   if (afterSequence !== undefined) {
     return selectMessageRows(
       this,
-      'FROM messages WHERE thread_id = ? AND to_handle = ? AND sequence > ? ORDER BY sequence ASC',
+      `FROM messages WHERE thread_id = ? AND to_handle IN ${MAILBOX_BINDINGS_SQL} AND sequence > ? ORDER BY sequence ASC`,
       threadId,
       toHandle,
       afterSequence
@@ -301,7 +302,7 @@ export function getThreadMessagesFor(
   }
   return selectMessageRows(
     this,
-    'FROM messages WHERE thread_id = ? AND to_handle = ? ORDER BY sequence ASC',
+    `FROM messages WHERE thread_id = ? AND to_handle IN ${MAILBOX_BINDINGS_SQL} ORDER BY sequence ASC`,
     threadId,
     toHandle
   )

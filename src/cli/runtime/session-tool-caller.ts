@@ -117,7 +117,9 @@ async function readRequiredSharedProviderSession(
       "This command's Agent Loft session identity file was unreadable, so it ran nothing. Start a new chat and try again."
     )
   }
-  const fileToken = readNonEmptyString(published[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV])
+  const fileToken = readNonEmptyString(
+    published.AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN ?? published[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]
+  )
   if (!fileToken) {
     throw new RuntimeClientError(
       'session_tool_caller_missing',
@@ -139,18 +141,26 @@ function applyPublishedSessionCliEnv(
     return
   }
   for (const key of SHARED_TOOL_PROCESS_CLI_ENV) {
+    if (key.startsWith('AGENT_LOFT_')) continue
     // The packaged Windows launcher owns ORCA_CLI_COMMAND ('orca' | 'orca-ide'); don't clobber or clear it.
-    if (key === 'ORCA_CLI_COMMAND' && env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER === '1') {
+    if (
+      key === 'ORCA_CLI_COMMAND' &&
+      (env.AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER ?? env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER) ===
+        '1'
+    ) {
       continue
     }
-    if (!(key in published)) {
+    const primary = key.replace(/^ORCA_/, 'AGENT_LOFT_')
+    if (!(key in published) && !(primary in published)) {
       continue
     }
-    const value = published[key]
+    const value = primary in published ? published[primary] : published[key]
+    delete env[primary]
     if (value === null) {
       delete env[key]
     } else if (typeof value === 'string') {
       env[key] = value
+      if (!/TOKEN|PAIRING/.test(key)) env[key.replace(/^ORCA_/, 'AGENT_LOFT_')] = value
     }
   }
 }
@@ -181,9 +191,14 @@ export function isInertAntigravityMcpConnect(
   flags: ReadonlyMap<string, string | boolean>,
   env: NodeJS.ProcessEnv
 ): boolean {
-  const inSharedAgy = env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]?.trim() === 'antigravity'
+  const inSharedAgy =
+    (
+      env.AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER ?? env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]
+    )?.trim() === 'antigravity'
   const inDirectAcp =
-    hasStructuredSessionMarker(env) && env[ORCA_ACP_DIRECT_MCP_AGENT_ENV]?.trim() === 'antigravity'
+    hasStructuredSessionMarker(env) &&
+    (env.AGENT_LOFT_ACP_DIRECT_MCP_AGENT ?? env[ORCA_ACP_DIRECT_MCP_AGENT_ENV])?.trim() ===
+      'antigravity'
   if (
     commandPath.length !== 2 ||
     commandPath[0] !== 'mcp' ||
@@ -211,9 +226,13 @@ export async function adoptSessionToolCaller(
   env: NodeJS.ProcessEnv,
   trade: (token: string) => Promise<unknown>
 ): Promise<void> {
-  let token = env[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]?.trim()
+  let token = (
+    env.AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN ?? env[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]
+  )?.trim()
   let matched: Record<string, unknown> | undefined
-  const sharedProvider = env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]?.trim()
+  const sharedProvider = (
+    env.AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER ?? env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]
+  )?.trim()
   if (!token && sharedProvider) {
     const required = await readRequiredSharedProviderSession(env, sharedProvider)
     if (required) {
@@ -234,7 +253,9 @@ export async function adoptSessionToolCaller(
   if (!matched && !sharedProvider) {
     const entries = await readPluginPublishedSessions(env)
     matched = entries.find(
-      (entry) => entry.record[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV] === token
+      (entry) =>
+        (entry.record.AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN ??
+          entry.record[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]) === token
     )?.record
   }
   // Load the session's CLI routing env before trading the token so the local client connects to this session's Orca.
@@ -243,6 +264,7 @@ export async function adoptSessionToolCaller(
   // The shared process's own identity is whichever chat started it.
   for (const key of CALLER_IDENTITY_ENV) {
     delete env[key]
+    delete env[key.replace(/^ORCA_/, 'AGENT_LOFT_')]
   }
   const answer = await trade(token).catch((error: unknown) => {
     throw new RuntimeClientError(
@@ -258,9 +280,11 @@ export async function adoptSessionToolCaller(
     )
   }
   for (const key of CALLER_IDENTITY_ENV) {
-    const value = caller[key]
+    if (key.startsWith('AGENT_LOFT_')) continue
+    const value = caller[key.replace(/^ORCA_/, 'AGENT_LOFT_')] ?? caller[key]
     if (typeof value === 'string' && value.length > 0) {
       env[key] = value
+      if (!/TOKEN|PAIRING/.test(key)) env[key.replace(/^ORCA_/, 'AGENT_LOFT_')] = value
     }
   }
 }

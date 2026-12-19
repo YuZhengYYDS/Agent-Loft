@@ -1,3 +1,4 @@
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
 import { ORCHESTRATION_READINESS_TIMEOUT_MS } from '../../../../../shared/orchestration/orchestration-timing-budgets'
 
@@ -16,7 +17,8 @@ export class StructuredMailOverdue {
    *  Timed per attempt and per journal epoch: a newer attempt, or the same one read in a newer epoch,
    *  starts its own clock, so an earlier observation can never make it overdue. */
   overdue(row: StructuredMailSendRow, epoch: string, idle: boolean, now = Date.now()): boolean {
-    const sends = this.since.get(row.mailbox_handle) ?? new Map<string, number>()
+    const mailboxHandle = canonicalSessionAddress(row.mailbox_handle)
+    const sends = this.since.get(mailboxHandle) ?? new Map<string, number>()
     const key = `${sendKey(row)}\0${epoch}`
     if (!idle) {
       // A working or held chat hands it over at its own pace.
@@ -25,18 +27,19 @@ export class StructuredMailOverdue {
     }
     const since = sends.get(key) ?? now
     sends.set(key, since)
-    this.since.set(row.mailbox_handle, sends)
+    this.since.set(mailboxHandle, sends)
     const left = since + ORCHESTRATION_READINESS_TIMEOUT_MS - now
     if (left <= 0) {
       sends.delete(key)
       return true
     }
-    this.schedule(row.mailbox_handle, left)
+    this.schedule(mailboxHandle, left)
     return false
   }
 
   /** After a settle: forget the mailbox's sends that are no longer waiting. */
   keepOnly(mailboxHandle: string, waiting: readonly StructuredMailSendRow[]): void {
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     const sends = this.since.get(mailboxHandle)
     if (sends) {
       const kept = new Set(waiting.map(sendKey))
@@ -79,6 +82,7 @@ export class StructuredMailOverdue {
 
   /** Nothing of the mailbox is left in any chat. */
   forget(mailboxHandle: string): void {
+    mailboxHandle = canonicalSessionAddress(mailboxHandle)
     this.since.delete(mailboxHandle)
     clearTimeout(this.timers.get(mailboxHandle))
     this.timers.delete(mailboxHandle)

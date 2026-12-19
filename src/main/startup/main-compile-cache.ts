@@ -114,7 +114,7 @@ export function scheduleMacMainCompileCachePrune(
   if (
     platform !== 'darwin' ||
     !isPackaged ||
-    env[MAIN_COMPILE_CACHE_GENERATE_ENV] ||
+    (env.AGENT_LOFT_GENERATE_COMPILE_CACHE ?? env[MAIN_COMPILE_CACHE_GENERATE_ENV]) ||
     env.NODE_COMPILE_CACHE
   ) {
     return false
@@ -226,7 +226,10 @@ export function runMainCompileCacheGenerationPreflight(
 ): boolean {
   const env = options.env ?? process.env
   const isPackaged = options.isPackaged ?? app.isPackaged
-  if (env[MAIN_COMPILE_CACHE_GENERATE_ENV] !== '1' || !isPackaged) {
+  if (
+    (env.AGENT_LOFT_GENERATE_COMPILE_CACHE ?? env[MAIN_COMPILE_CACHE_GENERATE_ENV]) !== '1' ||
+    !isPackaged
+  ) {
     return false
   }
   // Only the entry shim can authorize a macOS generation launch from the staging marker.
@@ -236,7 +239,7 @@ export function runMainCompileCacheGenerationPreflight(
   ) {
     return false
   }
-  env.ORCA_BACKGROUND_LAUNCH = '1'
+  env.AGENT_LOFT_BACKGROUND_LAUNCH = env.ORCA_BACKGROUND_LAUNCH = '1'
   const hideDock = options.hideDock ?? (() => app.dock?.hide())
   try {
     hideDock()

@@ -160,18 +160,18 @@ function failedWorkerStartReceipt(args: WorkerStartFailureArgs): unknown {
     ...(warning ? { warning } : {}),
     ...(releasable
       ? {
-          recovery: `This start left a worker session open. Close it with: orca orchestration worker-release --dispatch ${args.dispatchId}`
+          recovery: `This start left a worker session open. Close it with: agent-loft orchestration worker-release --dispatch ${args.dispatchId}`
         }
       : {}),
     ...(unknown
       ? {
           nextCommands: [
-            `orca orchestration worker-show --dispatch ${args.dispatchId} --json`,
-            `orca orchestration worker-abandon --dispatch ${args.dispatchId} --json`
+            `agent-loft orchestration worker-show --dispatch ${args.dispatchId} --json`,
+            `agent-loft orchestration worker-abandon --dispatch ${args.dispatchId} --json`
           ]
         }
       : hostCap
-        ? { nextCommands: ['orca orchestration worker-list --terminal-state reclaimable --json'] }
+        ? { nextCommands: ['agent-loft orchestration worker-list --terminal-state reclaimable --json'] }
         : {})
   }
 }

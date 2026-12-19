@@ -17,8 +17,10 @@ const claimKey = (row: CrewParentClaim) => JSON.stringify([row.family, row.home,
 
 function sameWorker(a: CrewParentClaim, b: CrewParentClaim, registry: Registry): boolean {
   if (a.session && b.session) {
-    const identity = registry.addressOf(`orca_session_id:${a.session}`)
-    return Boolean(identity && identity === registry.addressOf(`orca_session_id:${b.session}`))
+    const identity = registry.addressOf(`agent_loft_session_id:${a.session}`)
+    return Boolean(
+      identity && identity === registry.addressOf(`agent_loft_session_id:${b.session}`)
+    )
   }
   return Boolean(
     a.process &&
@@ -49,7 +51,7 @@ export function crewParentRelations(
       return false
     }
     if (row.session) {
-      return registry.addressOf(`orca_session_id:${row.session}`) === self.address
+      return registry.addressOf(`agent_loft_session_id:${row.session}`) === self.address
     }
     return Boolean(
       (row.handle && registry.addressOf(row.handle) === self.address) ||

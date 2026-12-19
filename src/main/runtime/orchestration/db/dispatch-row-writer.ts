@@ -1,3 +1,4 @@
+import { MAILBOX_BINDINGS_SQL } from './orca-session-address-sql'
 import type Database from '../../../sqlite/sync-database'
 import { DISPATCH_PANE_KEY_MATCH_SUFFIX_SQL } from './pane-key-match'
 import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
@@ -80,7 +81,7 @@ FROM tasks
 WHERE id = ? AND status = 'ready'
   AND NOT EXISTS (
     SELECT 1 FROM dispatch_contexts active
-    WHERE active.assignee_handle = ?
+    WHERE active.assignee_handle IN ${MAILBOX_BINDINGS_SQL}
       AND active.status IN ('pending', 'dispatched')
   )
   AND (

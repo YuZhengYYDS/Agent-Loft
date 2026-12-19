@@ -6,7 +6,7 @@ export const MCP_STDIO_TARGET_ENV = 'ORCA_MCP_STDIO_TARGET'
 const MAX_TARGET_CHUNKS = 128
 
 function readEnvTarget(): McpCommandLaunchInput | null {
-  let raw = process.env[MCP_STDIO_TARGET_ENV] ?? ''
+  let raw = process.env.AGENT_LOFT_MCP_STDIO_TARGET ?? process.env[MCP_STDIO_TARGET_ENV] ?? ''
   if (!raw) {
     const parts: string[] = []
     for (let i = 0; i < MAX_TARGET_CHUNKS; i += 1) {

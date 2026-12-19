@@ -103,7 +103,8 @@ export function installedElectronCandidates(
       ...(environment.ProgramFiles ? [joinPath(environment.ProgramFiles, 'Orca', 'Orca.exe')] : [])
     ]
   }
-  const servedAppImage = environment[ORCA_SERVE_APPIMAGE_ENV]
+  const servedAppImage =
+    environment.AGENT_LOFT_SERVE_APPIMAGE ?? environment[ORCA_SERVE_APPIMAGE_ENV]
   return [
     joinPath(homePath, '.local', 'bin', 'orca-ide'),
     '/usr/local/bin/orca-ide',
@@ -258,7 +259,9 @@ export async function resolveOrcadBrowserProvider(
   }
 
   // Read configuration before probing drivers so missing drivers cannot look like missing configuration.
-  const chromiumExecutable = environment.ORCA_BROWSER_EXECUTABLE?.trim()
+  const chromiumExecutable = (
+    environment.AGENT_LOFT_BROWSER_EXECUTABLE ?? environment.ORCA_BROWSER_EXECUTABLE
+  )?.trim()
   if (!chromiumExecutable) {
     return declined(electronFailure ?? { reason: 'unconfigured' })
   }

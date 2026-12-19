@@ -184,6 +184,7 @@ export function planHermesStartupQuery(args: {
   const command = buildQueryCommand(argv, args.shell)
   const env = {
     ...args.agentEnv,
+    AGENT_LOFT_HERMES_STARTUP_QUERY: args.prompt,
     [ORCA_HERMES_STARTUP_QUERY_ENV]: args.prompt
   }
   const envSize = Object.entries(env).reduce((total, [key, value]) => {

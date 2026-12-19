@@ -110,10 +110,15 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const supportsProfileCookieClear = engineHas(BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY)
     const supportsEngineScreencast = engineHas(BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY)
     const localStreamSidecar = canBrowse && isBrowserEngineSidecarLaunch()
-    const disableSharedControl = process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL === '1'
-    const disablePairedParking = process.env.ORCA_E2E_DISABLE_PAIRED_TERMINAL_PARKING === '1'
+    const disableSharedControl =
+      (process.env.AGENT_LOFT_E2E_DISABLE_RUNTIME_SHARED_CONTROL ??
+        process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL) === '1'
+    const disablePairedParking =
+      (process.env.AGENT_LOFT_E2E_DISABLE_PAIRED_TERMINAL_PARKING ??
+        process.env.ORCA_E2E_DISABLE_PAIRED_TERMINAL_PARKING) === '1'
     const disableAuthSessionTabs =
-      process.env.ORCA_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY === '1'
+      (process.env.AGENT_LOFT_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY ??
+        process.env.ORCA_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY) === '1'
     const durablePromptDelivery = supportsDurableTerminalPromptDelivery()
     const remoteUpdater = isRemoteServerUpdaterConfigured()
     const hasUsageRateLimits = this.getUsageRateLimits() !== null
@@ -122,13 +127,17 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       isBrowserIdentityModeStoreInitialized() || Boolean(runtimeBrowserEngineIdentity())
     const localWslSource = servesLocalWslMigrationSource()
     const wslMovedPaneHistory =
-      localWslSource || process.env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
+      localWslSource ||
+      (process.env.AGENT_LOFT_E2E_WSL_MOVE_DESTINATION ??
+        process.env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV]) === '1'
     const hasOrcaAccount = hasOrcaServerSignInInstalled()
     const hasGoogleConnect = hasGoogleConnectInstalled()
     const hasManagedServer = Boolean(getManagedServerActions())
     const hasRecipeVmWaker = Boolean(getRecipeVmWaker())
     const desktopBrowserBridge = isDesktopBrowserBridgeHostEnabled()
-    const olderUnreadHost = process.env.ORCA_E2E_OLDER_UNREAD_HOST === '1'
+    const olderUnreadHost =
+      (process.env.AGENT_LOFT_E2E_OLDER_UNREAD_HOST ?? process.env.ORCA_E2E_OLDER_UNREAD_HOST) ===
+      '1'
     const mobileWebBundle = hasValidBundledMobileWebBundle()
 
     const settings = this.store?.getSettings?.()

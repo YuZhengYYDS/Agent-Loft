@@ -6,6 +6,9 @@ const ALLOW = 'allow'
 /** [command, ALLOW or text the refusal names]: Bash first, then PowerShell. */
 const BASH: readonly (readonly [string, string])[] = [
   ['gh pr view 12 --repo o/r', ALLOW],
+  ['agent-loft bot list', ALLOW],
+  ['agent-loft bot chats open chat:1', 'changes which tabs are open'],
+  ['"${AGENT_LOFT_CLI_COMMAND:-agent-loft}" bot list', ALLOW],
   ['orca bot list', ALLOW],
   ['orca bot item show 3', ALLOW],
   ['orca bot chats --bot ranger', ALLOW],

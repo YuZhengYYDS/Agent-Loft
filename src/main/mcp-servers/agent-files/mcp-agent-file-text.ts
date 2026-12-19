@@ -79,7 +79,7 @@ export function otherOrcasServerNames(
       return server &&
         isOrcaOwnedAgentMcpServer(server) &&
         !('url' in server) &&
-        server.env?.ORCA_USER_DATA_PATH !== userDataPath
+        (server.env?.AGENT_LOFT_USER_DATA_PATH ?? server.env?.ORCA_USER_DATA_PATH) !== userDataPath
         ? [name]
         : []
     })

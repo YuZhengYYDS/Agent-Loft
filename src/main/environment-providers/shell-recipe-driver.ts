@@ -1,4 +1,4 @@
-// orca.yaml environment recipes and plugin VM recipes as an environment provider: each lifecycle
+// agent-loft.yaml environment recipes and plugin VM recipes as an environment provider: each lifecycle
 // call runs the recipe's shell step, exactly as the runtime service did before the driver seam.
 import { z } from 'zod'
 import type { OrcaVmRecipe } from '../../shared/workspace-setup/orca-yaml-hook-types'

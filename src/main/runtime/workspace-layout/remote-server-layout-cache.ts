@@ -148,7 +148,8 @@ export class RemoteServerLayoutCache {
     }
     if (
       (import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test') &&
-      process.env[LAYOUT_CACHE_ORACLE_ENV] === '1' &&
+      (process.env.AGENT_LOFT_LAYOUT_CACHE_ORACLE ?? process.env[LAYOUT_CACHE_ORACLE_ENV]) ===
+        '1' &&
       this.layouts.size <= MAX_LAYOUT_CACHE_ORACLE_WORKSPACES
     ) {
       verifyRemoteDesktopTranslation(this, key, entry.translated)
@@ -305,7 +306,8 @@ export class RemoteServerLayoutCache {
     this._seq = frame.seq
     if (
       (import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test') &&
-      process.env[LAYOUT_CACHE_ORACLE_ENV] === '1' &&
+      (process.env.AGENT_LOFT_LAYOUT_CACHE_ORACLE ?? process.env[LAYOUT_CACHE_ORACLE_ENV]) ===
+        '1' &&
       this.layouts.size <= MAX_LAYOUT_CACHE_ORACLE_WORKSPACES
     ) {
       verifyRemoteCacheIndexes(this, staged.keys())

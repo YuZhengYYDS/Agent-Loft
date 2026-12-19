@@ -3,7 +3,7 @@
 import type { ConnectorActionArgs } from '../../shared/connector-action-contract'
 import { CLI_BOOLEAN_FLAGS, CLI_GLOBAL_VALUE_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import {
-  BOT_CLI_PREFIX,
+  BOT_CLI_PREFIXES,
   chainParts,
   characterRefusal,
   type LookAroundShell,
@@ -141,10 +141,8 @@ function cliPositionalWords(args: readonly string[]): string[] {
 /** Why one part of a chain is not a read the run may make, or null when it is. */
 function partRefusal(part: string, shell: LookAroundShell): string | null {
   const read = part.replace(TRAILING_REDIRECT[shell], '')
-  const inner =
-    shell === 'bash' && read.startsWith(BOT_CLI_PREFIX)
-      ? `orca ${read.slice(BOT_CLI_PREFIX.length)}`
-      : read
+  const prefix = shell === 'bash' && BOT_CLI_PREFIXES.find((value) => read.startsWith(value))
+  const inner = prefix ? `orca ${read.slice(prefix.length)}` : read
   const parsed = words(inner)
   if (!parsed) {
     return shellSyntaxRefusal(inner)
@@ -160,7 +158,8 @@ function partRefusal(part: string, shell: LookAroundShell): string | null {
   if (parsed.length === 0) {
     return notARead('an empty command runs nothing')
   }
-  const [program, ...rest] = parsed.map((word) => word.text)
+  const [binary, ...rest] = parsed.map((word) => word.text)
+  const program = binary === 'agent-loft' ? 'orca' : binary
   // A bare name, so PATH picks the real program, not `./gh` or `node_modules/.bin/git`; an
   // environment assignment (`FOO=1 gh`) is no name at all.
   const allowed = Object.hasOwn(READ_COMMANDS, program) ? READ_COMMANDS[program] : undefined

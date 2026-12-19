@@ -70,7 +70,9 @@ function buildMacDaemonLaunchJob(
 ): Record<string, unknown> {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
+    AGENT_LOFT_USER_DATA_PATH: options.userDataPath,
     ORCA_USER_DATA_PATH: options.userDataPath,
+    AGENT_LOFT_PROVIDER_HOST: '1',
     ORCA_PROVIDER_HOST: '1'
   }
   // Plain Node does not use Electron’s Node-mode switch or inherited IPC descriptors.

@@ -8,7 +8,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca agent list [--worktree <selector>] [--state <state>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'state'],
     notes: [
-      "Lists agents in this Agent Loft host's workspaces: chats and terminal agents alike, each with its `orca_session_id:` ID. A terminal agent shows no ID until it first reports to Agent Loft.",
+      "Lists agents in this Agent Loft host's workspaces: chats and terminal agents alike, each with its `agent_loft_session_id:` ID. A terminal agent shows no ID until it first reports to Agent Loft.",
       'A chat keeps its ID across /clear; a terminal agent gets a new one when /clear starts a new conversation.',
       '--state keeps agents in one state: working, blocked, waiting or done. blocked and waiting both mean the agent needs a person; which one appears depends on the agent, so check both.',
       'To see which agent CLIs are installed and can be launched, use `orca agent installed`.',
@@ -24,10 +24,10 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],
     notes: [
-      '<id> is the `orca_session_id:` ID from `orca agent list` or Copy Agent Loft Session ID.',
+      '<id> is the `agent_loft_session_id:` ID from `orca agent list` or Copy Agent Loft Session ID.',
       'An agent resumed in two panes shows both; one that is closed shows none. A listed sleeping terminal agent shows its last state and where it wakes when its workspace is reopened.'
     ],
-    examples: ['orca agent show orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json']
+    examples: ['orca agent show agent_loft_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json']
   },
   {
     path: ['agent', 'read'],
@@ -42,8 +42,8 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
       'A terminal agent can be read while Agent Loft knows where its transcript is: while it is open, or asleep in a workspace. On Windows, a sleeping agent that ran in WSL can be read once its tab is reopened.'
     ],
     examples: [
-      'orca agent read orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --limit 10',
-      'orca agent read orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json'
+      'orca agent read agent_loft_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --limit 10',
+      'orca agent read agent_loft_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json'
     ]
   },
   {
@@ -60,7 +60,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
       'If the reply is lost, rerun the exact command with `--retry-request <request-id>`: it only replays the earlier send, never sends twice, and refuses when the host no longer has its receipt. Replay is available while the host still retains the receipt (normally up to about 30 days), only on the same host and from the same caller.'
     ],
     examples: [
-      'orca agent send orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 "Run the tests again" --json'
+      'orca agent send agent_loft_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 "Run the tests again" --json'
     ]
   },
   {

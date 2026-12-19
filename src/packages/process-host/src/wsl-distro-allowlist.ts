@@ -113,7 +113,8 @@ function readAllowlist(value: string): ReadonlySet<string> | null {
 
 /** Throw before a wsl.exe call reaches a distro the allowlist excludes. Unset: returns at once. */
 export function assertWslDistroAllowed(program: string, args: readonly string[] | string): void {
-  const value = process.env[WSL_DISTRO_ALLOWLIST_ENV]
+  const value =
+    process.env.AGENT_LOFT_INTERNAL_WSL_DISTRO_ALLOWLIST ?? process.env[WSL_DISTRO_ALLOWLIST_ENV]
   if (value === undefined) {
     return
   }

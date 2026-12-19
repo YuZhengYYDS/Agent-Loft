@@ -28,7 +28,9 @@ export async function withSpawnTerminalMcpServers(
     connectionId: string | undefined
   }
 ): Promise<{ command: string | undefined; pane: TerminalMcpPaneLaunch | null }> {
-  const sequenced = launch.env[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]
+  const sequenced =
+    launch.env.AGENT_LOFT_SEQUENCED_STARTUP_COMMAND ??
+    launch.env[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]
   const result = await withTerminalMcpServers({
     launchAgent: launch.launchAgent,
     command: sequenced ?? launch.command,
@@ -46,6 +48,7 @@ export async function withSpawnTerminalMcpServers(
     return result
   }
   if (result.command !== undefined && result.command !== sequenced) {
+    delete launch.env.AGENT_LOFT_SEQUENCED_STARTUP_COMMAND
     launch.env[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV] = result.command
   }
   return { command: launch.command, pane: result.pane }

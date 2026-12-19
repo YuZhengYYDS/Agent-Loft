@@ -66,11 +66,15 @@ export function buildInheritedLocalPtyEnvironment(
     COLORTERM: 'truecolor',
     TERM_PROGRAM: 'Orca',
     // TUIs gate features on version; plain-node/test launches lack the app version.
-    TERM_PROGRAM_VERSION: process.env.ORCA_APP_VERSION ?? '0.0.0-dev',
+    TERM_PROGRAM_VERSION:
+      process.env.AGENT_LOFT_APP_VERSION ?? process.env.ORCA_APP_VERSION ?? '0.0.0-dev',
     // supports-hyperlinks rejects Orca by name despite xterm supporting OSC 8; force support.
     FORCE_HYPERLINK: '1'
   } satisfies Record<string, string>
-  if (explicitEnv?.[ORCA_IMAGE_PROTOCOL_ENV] === undefined) {
+  if (
+    (explicitEnv?.AGENT_LOFT_IMAGE_PROTOCOL ?? explicitEnv?.[ORCA_IMAGE_PROTOCOL_ENV]) === undefined
+  ) {
+    delete spawnEnv.AGENT_LOFT_IMAGE_PROTOCOL
     delete spawnEnv[ORCA_IMAGE_PROTOCOL_ENV]
   }
   removeUnspecifiedPaneIdentityEnv(spawnEnv, explicitEnv)

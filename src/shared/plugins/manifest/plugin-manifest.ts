@@ -42,7 +42,7 @@ import {
 } from '../contributions/plugin-execution-profile'
 
 /**
- * Plugin manifest v1 and v2 (`orca-plugin.json` at the plugin root). The
+ * Plugin manifest v1 and v2 (`agent-loft-plugin.json` at the plugin root). The
  * `contributes` key names deliberately mirror common Electron-ecosystem
  * manifest conventions so future adapters stay cheap.
  *
@@ -253,7 +253,7 @@ export {
   pluginCommandIdSchema
 } from './plugin-manifest-fields'
 
-export const PLUGIN_MANIFEST_FILENAME = 'orca-plugin.json'
+export const PLUGIN_MANIFEST_FILENAME = 'agent-loft-plugin.json'
 
 /** Canonical install identity: `<publisher>.<id>` (also the install dir name). The publisher
  *  must be the derived one, never the file's own. */

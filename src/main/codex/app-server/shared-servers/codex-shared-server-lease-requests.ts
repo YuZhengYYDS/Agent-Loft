@@ -52,10 +52,11 @@ function withLeaseTag(
   chatEnv: Readonly<Record<string, string>>
 ): Record<string, unknown> {
   const policy = Object.fromEntries(
-    Object.entries({ ...chatEnv, [CODEX_SHARED_LEASE_ENV]: leaseId }).map(([key, value]) => [
-      `shell_environment_policy.set.${key}`,
-      value
-    ])
+    Object.entries({
+      ...chatEnv,
+      AGENT_LOFT_CODEX_SHARED_LEASE: leaseId,
+      [CODEX_SHARED_LEASE_ENV]: leaseId
+    }).map(([key, value]) => [`shell_environment_policy.set.${key}`, value])
   )
   const config =
     typeof params?.config === 'object' && params.config !== null && !Array.isArray(params.config)

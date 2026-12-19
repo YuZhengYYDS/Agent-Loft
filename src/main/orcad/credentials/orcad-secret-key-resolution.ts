@@ -192,7 +192,7 @@ export async function resolveState(
 ): Promise<StoreState> {
   const platform = options.platform ?? process.platform
   const env = options.env ?? process.env
-  if (env[ORCAD_PLAINTEXT_SECRETS_ENV] === 'plaintext') {
+  if ((env.AGENT_LOFT_HEADLESS_SECRET_STORE ?? env[ORCAD_PLAINTEXT_SECRETS_ENV]) === 'plaintext') {
     return { kind: 'plaintext', reason: describeOrcadPlaintextOptOut() }
   }
   // Disposable runs must not alter persistent keys or re-seal credentials that outlive them.

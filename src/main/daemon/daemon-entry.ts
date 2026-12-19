@@ -176,7 +176,9 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => void shutdown('SIGINT'))
 
   // Inject verdicts for e2e: fabricating macOS audit-session death requires privileged PAM teardown.
-  const e2eProbeFile = process.env.ORCA_E2E_LOGIN_SESSION_PROBE_FILE
+  const e2eProbeFile =
+    process.env.AGENT_LOFT_E2E_LOGIN_SESSION_PROBE_FILE ??
+    process.env.ORCA_E2E_LOGIN_SESSION_PROBE_FILE
   const readE2eVerdict = (): string => {
     try {
       return readFileSync(e2eProbeFile as string, 'utf8').trim()
@@ -234,7 +236,7 @@ async function main(): Promise<void> {
     providerSpawn:
       process.platform === 'darwin' &&
       process.ppid === 1 &&
-      process.env.ORCA_PROVIDER_HOST === '1' &&
+      (process.env.AGENT_LOFT_PROVIDER_HOST ?? process.env.ORCA_PROVIDER_HOST) === '1' &&
       process.execPath.endsWith('/Orca Agents.app/Contents/MacOS/Orca Agents'),
     ...(pidPath ? { pidPath } : {}),
     ...(launchNonce ? { launchNonce } : {}),
@@ -309,7 +311,9 @@ async function main(): Promise<void> {
 }
 
 // Tests and build-orcad.mjs load checks import this module without starting a daemon.
-const isDirectExecution = !process.env.VITEST && !process.env.ORCA_DAEMON_ENTRY_LOAD_CHECK
+const isDirectExecution =
+  !process.env.VITEST &&
+  !(process.env.AGENT_LOFT_DAEMON_ENTRY_LOAD_CHECK ?? process.env.ORCA_DAEMON_ENTRY_LOAD_CHECK)
 if (isDirectExecution) {
   main().catch((err) => {
     console.error('[daemon] Fatal:', err)

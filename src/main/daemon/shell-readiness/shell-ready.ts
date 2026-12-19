@@ -32,7 +32,7 @@ import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 const ORCA_USER_DATA_PATH_ENV = 'ORCA_USER_DATA_PATH'
 
 function getShellReadyWrapperBaseDir(): string {
-  const userDataPath = process.env[ORCA_USER_DATA_PATH_ENV]
+  const userDataPath = process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env[ORCA_USER_DATA_PATH_ENV]
   // Isolate content-addressed trees from older daemons that overwrite the legacy shell-ready directory.
   // Temp fallback serves old/test launchers; production supplies ORCA_USER_DATA_PATH.
   // Only file sizes are checked, so do not use the shared-temp fallback in production.
@@ -89,7 +89,9 @@ function ensureShellReadyWrappers(): boolean {
 
 export function resolvePtyShellPath(env: Record<string, string>): string {
   if (process.platform === 'win32') {
-    return env.ORCA_TERMINAL_WINDOWS_SHELL || 'powershell.exe'
+    return (
+      (env.AGENT_LOFT_TERMINAL_WINDOWS_SHELL ?? env.ORCA_TERMINAL_WINDOWS_SHELL) || 'powershell.exe'
+    )
   }
   return env.SHELL || process.env.SHELL || '/bin/zsh'
 }
@@ -134,11 +136,14 @@ export function addWslShellReadyFeatureEnv(
   env: Record<string, string>,
   hasStartupCommand: boolean
 ): void {
+  delete env.AGENT_LOFT_SHELL_FEATURES
   delete env[SHELL_STARTUP_FEATURE_ENV]
   if (!hasStartupCommand) {
     return
   }
-  env[SHELL_STARTUP_FEATURE_ENV] = encodeShellStartupFeatures(['ready'])
+  env.AGENT_LOFT_SHELL_FEATURES = env[SHELL_STARTUP_FEATURE_ENV] = encodeShellStartupFeatures([
+    'ready'
+  ])
   addWslEnvKeys(env, [`${SHELL_STARTUP_FEATURE_ENV}/u`])
 }
 
@@ -183,6 +188,7 @@ export function getShellLaunchConfig(
       env: {
         ...inheritedZdotdirEnv(resolveInheritedZdotdir(zdotdirSource)),
         ZDOTDIR: join(getShellReadyWrapperRoot(), 'zsh'),
+        AGENT_LOFT_SHELL_FEATURES: encodeShellStartupFeatures(features),
         [SHELL_STARTUP_FEATURE_ENV]: encodeShellStartupFeatures(features)
       },
       supportsReadyMarker: features.includes('ready')
@@ -196,6 +202,7 @@ export function getShellLaunchConfig(
     return {
       args: ['--rcfile', join(getShellReadyWrapperRoot(), 'bash', 'rcfile')],
       env: {
+        AGENT_LOFT_SHELL_FEATURES: encodeShellStartupFeatures(features),
         [SHELL_STARTUP_FEATURE_ENV]: encodeShellStartupFeatures(features)
       },
       supportsReadyMarker: features.includes('ready')

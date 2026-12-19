@@ -71,7 +71,10 @@ export type EventLoopPowerContext = {
 }
 
 export function isEventLoopDelayProbeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(env.ORCA_E2E_USER_DATA_DIR) || env[EVENT_LOOP_DELAY_PROBE_ENV] === '1'
+  return (
+    Boolean(env.AGENT_LOFT_E2E_USER_DATA_DIR ?? env.ORCA_E2E_USER_DATA_DIR) ||
+    (env.AGENT_LOFT_EVENT_LOOP_DELAY_PROBE ?? env[EVENT_LOOP_DELAY_PROBE_ENV]) === '1'
+  )
 }
 
 function mainThreadCpuMs(): number {

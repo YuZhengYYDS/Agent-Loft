@@ -28,7 +28,9 @@ export function rustPtyHostCandidates(
   const binName = binaryName()
   const execDir = dirname(process.execPath)
   const scriptDir = resolveEntryScriptDir()
-  const envBin = process.env.ORCA_TERMINAL_HOST_BIN?.trim()
+  const envBin = (
+    process.env.AGENT_LOFT_TERMINAL_HOST_BIN ?? process.env.ORCA_TERMINAL_HOST_BIN
+  )?.trim()
   // Never resolve relative to process.cwd(): a cloned repo could plant native/orca-terminal-host/...
   const checkoutRoot = resolveDevCheckoutRoot(layout)
   const devCandidates = checkoutRoot
@@ -87,7 +89,7 @@ export function isRustPtyHostEnabled(): boolean {
   if (isBunStandaloneRuntime()) {
     return true
   }
-  return process.env.ORCA_USE_RUST_PTY_HOST !== '0'
+  return (process.env.AGENT_LOFT_USE_RUST_PTY_HOST ?? process.env.ORCA_USE_RUST_PTY_HOST) !== '0'
 }
 
 export async function resolveRustPtyHostBinaryCandidates(

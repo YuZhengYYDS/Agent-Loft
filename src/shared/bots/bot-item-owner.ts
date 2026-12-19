@@ -3,7 +3,7 @@ import * as z from 'zod'
 import { normalizeAgentSessionConversationName } from '../agent-session/conversation-naming/agent-session-conversation-name'
 import type { AgentMessageSource } from '../agent-session/journal/agent-session-message-source'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { BOT_ITEM_MAIL_SENDER } from './bot-item-mail-sender'
+import { isBotItemMailSender } from './bot-item-mail-sender'
 
 export const BOT_ITEM_OWNER_ID_MAX_LENGTH = 200
 
@@ -39,7 +39,7 @@ export function isBotItemMailSource(from: AgentMessageSource | undefined): boole
     mail?.message === 'mail-notice' &&
     Array.isArray(mail.messages) &&
     mail.messages.length > 0 &&
-    mail.messages.every((entry) => entry && entry.from === BOT_ITEM_MAIL_SENDER)
+    mail.messages.every((entry) => entry && isBotItemMailSender(entry.from))
   )
 }
 

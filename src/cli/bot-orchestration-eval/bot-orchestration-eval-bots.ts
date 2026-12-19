@@ -142,11 +142,11 @@ export function sendToBot(
   }
   const messageId = `msg_bot_${sent.length + 1}`
   const value = record(state, target, purpose)
-  const from = `orca_session_id:${EVAL_BOT.id}`
+  const from = `agent_loft_session_id:${EVAL_BOT.id}`
   const message: StandInMessage = {
     id: messageId,
     from_handle: from,
-    to_handle: `orca_session_id:${target.id}`,
+    to_handle: `agent_loft_session_id:${target.id}`,
     type: purpose,
     subject: String(params.subject),
     body: String(params.body ?? ''),
@@ -173,11 +173,11 @@ export function botRequestMail(input: {
     fromBotId: input.from.id,
     fromBotName: input.from.name
   }
-  const from = `orca_session_id:${input.from.id}`
+  const from = `agent_loft_session_id:${input.from.id}`
   return {
     id: input.id,
     from_handle: from,
-    to_handle: `orca_session_id:${EVAL_BOT.id}`,
+    to_handle: `agent_loft_session_id:${EVAL_BOT.id}`,
     type: input.purpose,
     subject: input.subject,
     body: input.body,
@@ -195,11 +195,11 @@ export function botAnswerMail(input: {
   subject: string
   body: string
 }): StandInMessage {
-  const from = `orca_session_id:${input.from.id}`
+  const from = `agent_loft_session_id:${input.from.id}`
   return {
     id: input.id,
     from_handle: from,
-    to_handle: `orca_session_id:${EVAL_BOT.id}`,
+    to_handle: `agent_loft_session_id:${EVAL_BOT.id}`,
     type: 'status',
     subject: `Re: ${input.subject}`,
     body: input.body,
@@ -219,11 +219,11 @@ export function botUnansweredMail(input: {
   inReplyTo: string
   subject: string
 }): StandInMessage {
-  const from = `orca_session_id:${input.from.id}`
+  const from = `agent_loft_session_id:${input.from.id}`
   return {
     id: input.id,
     from_handle: from,
-    to_handle: `orca_session_id:${EVAL_BOT.id}`,
+    to_handle: `agent_loft_session_id:${EVAL_BOT.id}`,
     type: 'status',
     subject: `Re: ${input.subject}`,
     body: botRequestUnansweredText(record(input.state, input.from, input.purpose), 'ended'),

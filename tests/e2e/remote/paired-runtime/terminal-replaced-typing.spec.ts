@@ -63,7 +63,7 @@ async function startServe(env: NodeJS.ProcessEnv, port: number): Promise<ServeHo
       const timer = setTimeout(() => reject(new Error(`orca serve not ready: ${text}`)), 120_000)
       stdout.on('data', (chunk: Buffer) => {
         text += chunk.toString('utf8')
-        const match = /"url"\s*:\s*"(orca:\/\/[^"]+)"/.exec(text)
+        const match = /"url"\s*:\s*"((?:agent-loft|orca):\/\/[^"]+)"/.exec(text)
         if (match) {
           clearTimeout(timer)
           resolve(match[1])

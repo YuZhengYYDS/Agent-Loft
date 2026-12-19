@@ -64,7 +64,7 @@ export async function writeGitHubCacheRowsOffMain(
   options: { busyTimeoutMs: number; importedLegacyFileHash: string | null }
 ): Promise<void> {
   const response =
-    process.env[INLINE_ENV] === '1'
+    (process.env.AGENT_LOFT_GITHUB_CACHE_WRITER_INLINE ?? process.env[INLINE_ENV]) === '1'
       ? commitGitHubCacheRows({ id: 0, dataFile, rows, ...options })
       : await getQueue().dispatch((id) => ({ id, dataFile, rows, ...options }), WRITE_TIMEOUT_MS)
   if (!response.ok) {

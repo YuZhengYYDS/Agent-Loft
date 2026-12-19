@@ -1,7 +1,7 @@
 // A new bot speaks first. When that first turn ends before it says anything (stopped, a crash, a
 // restart), Orca sends it once more the next time the bot's page opens, so a new bot never sits silent.
 import type { AgentJournalSnapshot } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { BOT_CREATED_KICKOFF } from '../../shared/bot-created-kickoff'
+import { BOT_CREATED_KICKOFF, LEGACY_KICKOFF } from '../../shared/bot-created-kickoff'
 import { botFirstKickoff } from '../../shared/bots/bot-import'
 import { agentSessionSendBodyFingerprint } from '../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { isUnansweredStructuredAgentSessionDispatch } from '../../shared/agent-session/requests/structured-agent-session-unanswered-dispatch'
@@ -15,6 +15,20 @@ export function botKickoffFingerprint(sessionId: string, kickoff = BOT_CREATED_K
   })
 }
 
+// Compare old journal fingerprints without changing a stored submission or owner-provided text.
+function kickoffFingerprints(sessionId: string, text: string): Set<string> {
+  const matches = new Set([botKickoffFingerprint(sessionId, text)])
+  if (text === BOT_CREATED_KICKOFF || text.startsWith(BOT_CREATED_KICKOFF + ' ')) {
+    const tail = text.slice(BOT_CREATED_KICKOFF.length)
+    const legacy = LEGACY_KICKOFF + tail.replace(
+      /skills get agent-loft-cli --reference (bot-import|bots)`( first\.| says\.)$/,
+      'skills get orca-cli --reference $1`$2'
+    )
+    matches.add(botKickoffFingerprint(sessionId, legacy))
+  }
+  return matches
+}
+
 /** True when the Chat holds Orca's kickoff and nothing that reached the agent from its owner, its turn
  *  has ended (or it was refused), and the bot said nothing. On its own Orca resends it once, only when
  *  the kickoff is all the Chat holds; the owner's Try again (`asked`) resends it whenever that holds. */
@@ -24,8 +38,8 @@ export function kickoffNeedsRetry(
   asked = false,
   kickoffText = BOT_CREATED_KICKOFF
 ): boolean {
-  const kickoff = botKickoffFingerprint(sessionId, kickoffText)
-  const kickoffs = submissions.filter((submission) => submission.payloadFingerprint === kickoff)
+  const fingerprints = kickoffFingerprints(sessionId, kickoffText)
+  const kickoffs = submissions.filter((submission) => fingerprints.has(submission.payloadFingerprint))
   // Anything the owner sent that reached the agent ends it; one its failed start refused never
   // did, so Try again still sends. Unasked, any other send ends it.
   if (
@@ -33,7 +47,7 @@ export function kickoffNeedsRetry(
     (!asked && submissions.length !== 1) ||
     submissions.some(
       (submission) =>
-        submission.payloadFingerprint !== kickoff && submission.dispatchState !== 'rejected'
+        !fingerprints.has(submission.payloadFingerprint) && submission.dispatchState !== 'rejected'
     )
   ) {
     return false
@@ -81,11 +95,11 @@ export async function retryBotKickoff(
   try {
     const kickoff = botFirstKickoff(bot)
     const sends = await deps.fingerprints(bot.chatSessionId)
-    const fingerprint = botKickoffFingerprint(bot.chatSessionId, kickoff)
+    const fingerprints = kickoffFingerprints(bot.chatSessionId, kickoff)
     // Asked, the owner's own sends are read too: one that never reached the agent leaves it unset.
     if (
-      !sends.some((send) => send.fingerprint === fingerprint) ||
-      (!asked && (sends.length !== 1 || sends[0].fingerprint !== fingerprint))
+      !sends.some((send) => fingerprints.has(send.fingerprint)) ||
+      (!asked && sends.length !== 1)
     ) {
       return false
     }

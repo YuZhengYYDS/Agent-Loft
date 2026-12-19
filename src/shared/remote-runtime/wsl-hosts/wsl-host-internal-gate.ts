@@ -6,7 +6,7 @@ const GATE_OFF_VALUES = new Set(['0', 'false', 'off', 'no'])
 export function isWslHostsInternalGateOpen(
   env: Readonly<Record<string, string | undefined>>
 ): boolean {
-  const value = env[WSL_HOSTS_INTERNAL_GATE_ENV]
+  const value = env.AGENT_LOFT_INTERNAL_WSL_HOSTS ?? env[WSL_HOSTS_INTERNAL_GATE_ENV]
   if (value === undefined) {
     return true
   }
@@ -63,9 +63,10 @@ export function publishWslHostsGateState(
 ): void {
   resolvedHere = state !== null
   if (state === null) {
+    delete env.AGENT_LOFT_WSL_HOSTS_GATE_STATE
     delete env[WSL_HOSTS_GATE_STATE_ENV]
   } else {
-    env[WSL_HOSTS_GATE_STATE_ENV] = state
+    env.AGENT_LOFT_WSL_HOSTS_GATE_STATE = env[WSL_HOSTS_GATE_STATE_ENV] = state
   }
 }
 
@@ -77,7 +78,7 @@ export function ignoreInheritedWslHostsGateState(): void {
 function inheritedGateState(
   env: Readonly<Record<string, string | undefined>>
 ): WslHostsGateState | null {
-  const value = env[WSL_HOSTS_GATE_STATE_ENV]
+  const value = env.AGENT_LOFT_WSL_HOSTS_GATE_STATE ?? env[WSL_HOSTS_GATE_STATE_ENV]
   return value === 'open' || value === 'serve-only' || value === 'closed' ? value : null
 }
 

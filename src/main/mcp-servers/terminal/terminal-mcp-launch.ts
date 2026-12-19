@@ -212,8 +212,11 @@ export async function withTerminalMcpServers(
       shell: input.shell
     }),
     ...(input.codexHome ? { CODEX_HOME: input.codexHome } : {}),
+    AGENT_LOFT_CODEX_HOME: undefined,
     ORCA_CODEX_HOME: undefined,
+    AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR: undefined,
     [CLAUDE_INJECTED_CONFIG_DIR_ENV]: undefined,
+    AGENT_LOFT_CLAUDE_USER_CONFIG_DIR: undefined,
     [CLAUDE_USER_CONFIG_DIR_ENV]: undefined
   }
   const commandSlice = unwrapAgentCommandSlice(command, input.shell)
@@ -253,7 +256,7 @@ export async function withTerminalMcpServers(
     .deliver(
       {
         servers: tools.servers,
-        token: tools.env[MCP_TOKEN_ENV] ?? null,
+        token: tools.env.AGENT_LOFT_MCP_TOKEN ?? tools.env[MCP_TOKEN_ENV] ?? null,
         command,
         shell: input.shell,
         env: input.env,
@@ -324,7 +327,7 @@ function relayEnv(
     return value === undefined ? {} : { [key]: value }
   }
   const merged = withSessionMcpToolsEnv({ ...given('NO_PROXY'), ...given('no_proxy') }, tools)
-  const token = tools.env[MCP_TOKEN_ENV]
+  const token = tools.env.AGENT_LOFT_MCP_TOKEN ?? tools.env[MCP_TOKEN_ENV]
   return {
     NO_PROXY: merged.NO_PROXY!,
     no_proxy: merged.no_proxy!,

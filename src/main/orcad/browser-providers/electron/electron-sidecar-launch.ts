@@ -51,7 +51,11 @@ export async function launchElectronSidecarRuntime(options: {
       ...headlessServeOzonePlatformSwitches(process.platform),
       `--user-data-dir=${userDataPath}`
     ],
-    env: { ...electronServeEnvironment(userDataPath), [BROWSER_SIDECAR_OWNER_ENV]: '1' },
+    env: {
+      ...electronServeEnvironment(userDataPath),
+      AGENT_LOFT_BROWSER_SIDECAR_OWNER: '1',
+      [BROWSER_SIDECAR_OWNER_ENV]: '1'
+    },
     stdio: ['pipe', 'pipe', 'pipe', 'ipc'],
     serialization: 'json'
   })

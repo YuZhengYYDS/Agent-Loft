@@ -1,6 +1,6 @@
 // One "Connect Linear" / "Connect GitHub" / Sign in with Slack trip per host and source, as every setup surface sees it.
 // The host runs the trip as its own Orca account; this window opens its page in this computer's
-// regular browser (returning via an `orca://` deep link) or in the server's own Orca browser tab.
+// regular browser (returning via an `agent-loft://` deep link) or in the server's own Orca browser tab.
 import { refreshAfterConnectorConnect } from './connector-connect-refresh'
 import {
   CONNECTOR_TRIP_CANCELLED as CANCELLED,

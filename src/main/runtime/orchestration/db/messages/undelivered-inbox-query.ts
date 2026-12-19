@@ -1,3 +1,4 @@
+import { MAILBOX_BINDINGS_SQL, mailboxBindingsSql } from '../orca-session-address-sql'
 import type { MessageType } from '../orchestration-records'
 import type { OrchestrationDb } from '../orchestration-db'
 import { runOwnsDirectMessageSql } from '../runs/run-coordinator-mail-routing'
@@ -16,14 +17,14 @@ export function undeliveredInboxQuery(
   options?: UndeliveredInboxOptions
 ) {
   const conditions = [
-    'to_handle = ?',
+    `to_handle IN ${MAILBOX_BINDINGS_SQL}`,
     'read = 0',
     'delivered_at IS NULL',
     'pointer_enter_pending = 0',
     "delivery_contract = 'current_delivery'",
     `(type <> 'escalation' OR NOT EXISTS (
       SELECT 1 FROM structured_mail_sends
-      WHERE mailbox_handle = messages.to_handle AND message_id = messages.id
+      WHERE mailbox_handle IN ${mailboxBindingsSql('messages.to_handle')} AND message_id = messages.id
     ))`,
     ...(options?.excludeRunOwnedDirect ? [`NOT ${runOwnsDirectMessageSql('messages')}`] : [])
   ]

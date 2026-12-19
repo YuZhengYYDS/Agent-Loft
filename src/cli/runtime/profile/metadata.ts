@@ -74,8 +74,9 @@ export function getDefaultUserDataPath(
   platform: NodeJS.Platform = process.platform,
   homeDir = homedir()
 ): string {
-  if (process.env.ORCA_USER_DATA_PATH) {
-    return process.env.ORCA_USER_DATA_PATH
+  const selectedOverride = process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH
+  if (selectedOverride) {
+    return selectedOverride
   }
   return getPlatformUserDataPath(platform, homeDir)
 }

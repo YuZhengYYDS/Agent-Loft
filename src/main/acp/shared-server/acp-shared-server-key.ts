@@ -1,5 +1,6 @@
 // Deterministic launch identity for a shared ACP server: chats share a process only when binary,
 // version/mtime generation, launch flags, auth/account selection, and shared environment match.
+import { removalKeys } from '../../../shared/loft-env'
 import { createHash } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -31,12 +32,12 @@ import { resolveRelativeSharedServerArgs } from './acp-shared-server-temp'
 
 export { AcpSharedServerIdleTimers, withSharedServerTempDirectory } from './acp-shared-server-temp'
 
-const PER_CHAT_ENV_KEYS: readonly string[] = [
+const PER_CHAT_ENV_KEYS: readonly string[] = removalKeys([
   ...CALLER_IDENTITY_ENV,
   ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
   NATIVE_CHAT_SCRATCH_DIR_ENV,
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
-]
+])
 
 export type AcpSharedServerSpec = {
   key: string
@@ -119,7 +120,8 @@ export async function acpSharedServerSpec(input: {
     delete env[key]
   }
   if (input.sharedToolProvider) {
-    env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV] = input.sharedToolProvider
+    env.AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER = env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV] =
+      input.sharedToolProvider
   }
   const args = input.resolveArgs
     ? [

@@ -3,6 +3,7 @@
 // desktop app, Electron serve, orcad, the terminal daemon) is never such a child itself, so any copy it
 // inherited names a terminal or agent of whichever Orca launched it, and a child holding it could pass
 // as that owner terminal.
+import { removalKeys, singleCredentials } from '../../../../shared/loft-env'
 import {
   BOT_TOOLS_TOKEN_ENV,
   MCP_TOKEN_ENV,
@@ -25,7 +26,7 @@ export { REMOTE_RUNTIME_SELECTOR_ENV_KEYS }
 /** Set on an agent-teams leader pane (claude-agent-teams-service.ts). */
 export const AGENT_TEAMS_TEAM_ID_ENV = 'ORCA_AGENT_TEAMS_TEAM_ID'
 
-export const INHERITED_ORCA_IDENTITY_ENV_KEYS = [
+export const INHERITED_ORCA_IDENTITY_ENV_KEYS = removalKeys([
   'ORCA_TERMINAL_HANDLE',
   ...AGENT_PANE_HOOK_ENV_KEYS,
   ...ORCA_AGENT_SESSION_CALLER_ENV_KEYS,
@@ -52,15 +53,15 @@ export const INHERITED_ORCA_IDENTITY_ENV_KEYS = [
   ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV,
   ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV,
   ORCHESTRATION_COMPATIBILITY_ATTACHMENT_ENV
-] as const
+])
 
 /** Also a user's own override (claude-agent-teams-shim-env.ts), so dropped only beside a team's id. */
-export const INHERITED_ORCA_TEAM_ENV_KEYS = ['ORCA_AGENT_TEAMS_SHIM_BIN'] as const
+export const INHERITED_ORCA_TEAM_ENV_KEYS = removalKeys(['ORCA_AGENT_TEAMS_SHIM_BIN'])
 
 /** Run by each host process before it starts any child, so every spawn path starts from a clean env.
  *  The built Electron main runs the same drop from its banner (config/build-plugins). */
 export function dropInheritedOrcaIdentityEnv(env: NodeJS.ProcessEnv = process.env): void {
-  if (env[AGENT_TEAMS_TEAM_ID_ENV]) {
+  if (env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? env[AGENT_TEAMS_TEAM_ID_ENV]) {
     for (const key of INHERITED_ORCA_TEAM_ENV_KEYS) {
       delete env[key]
     }
@@ -68,4 +69,5 @@ export function dropInheritedOrcaIdentityEnv(env: NodeJS.ProcessEnv = process.en
   for (const key of INHERITED_ORCA_IDENTITY_ENV_KEYS) {
     delete env[key]
   }
+  singleCredentials(env)
 }

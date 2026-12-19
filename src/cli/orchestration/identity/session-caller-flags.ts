@@ -6,7 +6,10 @@ import {
   injectedSessionAddress,
   readInjectedAgentSessionId
 } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/orca-session-address-prefix'
+import {
+  ORCA_SESSION_ADDRESS_PREFIX,
+  hasSessionAddressPrefix
+} from '../../../shared/agent-session/identity/orca-session-address-prefix'
 import { isBackgroundWakeSender } from '../../../shared/orchestration/mailbox/background-wake-sender'
 
 export function refuseConflictingSessionCallerFlags(
@@ -56,6 +59,7 @@ function isSendAsBackgroundWake(
 function namesInjectedSession(value: string, sessionId: string, env: NodeJS.ProcessEnv): boolean {
   return (
     value === sessionId ||
+    value === `orca_session_id:${sessionId}` ||
     value === `${ORCA_SESSION_ADDRESS_PREFIX}${sessionId}` ||
     value === injectedSessionAddress(env)
   )
@@ -67,8 +71,7 @@ export function sessionAddressForHost(
   sessionId: string,
   env: NodeJS.ProcessEnv = process.env
 ): string | undefined {
-  return value.startsWith(ORCA_SESSION_ADDRESS_PREFIX) &&
-    !namesInjectedSession(value, sessionId, env)
+  return hasSessionAddressPrefix(value) && !namesInjectedSession(value, sessionId, env)
     ? value
     : undefined
 }

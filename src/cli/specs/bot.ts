@@ -9,7 +9,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     summary:
       'Propose a new bot to your owner as a card in your chat; it is created only when they accept',
     usage:
-      'orca bot create --offer --name <name> --purpose <one sentence> [--on <saved Agent Loft server>] [--template <id>] [--agent <agent>] [--model <id>] [--effort <level>] [--watches <text>] [--does <text>] [--reports <text>] [--worktree <selector>]... [--json]',
+      'agent-loft bot create --offer --name <name> --purpose <one sentence> [--on <saved Agent Loft server>] [--template <id>] [--agent <agent>] [--model <id>] [--effort <level>] [--watches <text>] [--does <text>] [--reports <text>] [--worktree <selector>]... [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'name',
@@ -28,10 +28,10 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     repeatableFlags: ['worktree'],
     booleanFlags: ['offer'],
     notes: [
-      "Run it from a bot's chat when your owner asks for a new bot, or work fits no bot `orca bot list` shows. Nothing is created until they press Create bot (or Edit it first).",
+      "Run it from a bot's chat when your owner asks for a new bot, or work fits no bot `agent-loft bot list` shows. Nothing is created until they press Create bot (or Edit it first).",
       '--on names the saved Agent Loft server where the bot would live. Omit it to propose a bot on this chat’s computer. --environment still selects the runtime receiving the command. A remote offer requires remote creation support to accept and cannot include --worktree.',
       '--purpose becomes the first line of its SOUL.md, written before its first turn; it starts by reading and reporting only. --template takes a built-in template id (pr-review, release, support…; a wrong id lists them all) and fills --name, --purpose, --watches, --does and --reports when you leave them out.',
-      "--worktree takes id:<id> or name:<workspace name>, as `orca worktree ps` shows them; the new bot's first turn takes each over. Repeat it for several.",
+      "--worktree takes id:<id> or name:<workspace name>, as `agent-loft worktree ps` shows them; the new bot's first turn takes each over. Repeat it for several.",
       '--agent: the agent the new bot runs on (claude, codex…; a wrong id lists them all). Your owner sees it on the card and can change it. Default: the agent you run on.',
       '--model and --effort propose a model id and reasoning effort for that agent.'
     ]
@@ -39,18 +39,18 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['bot', 'list'],
     summary: 'List the bots you can reach, what each is for, and the address that reaches it',
-    usage: 'orca bot list [--json]',
+    usage: 'agent-loft bot list [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       ...BOT_NOTES,
-      "What each is for is the first paragraph of its SOUL.md. `orca orchestration send --to bot:<name>` mails that bot's Chat.",
+      "What each is for is the first paragraph of its SOUL.md. `agent-loft orchestration send --to bot:<name>` mails that bot's Chat.",
       "It also lists paired servers' bots (`--on <server>`) and, on a paired server, its connected paired computers with the bots each lets this Agent Loft ask (`--on-client <computer>`)."
     ]
   },
   {
     path: ['bot', 'set'],
     summary: 'Set the model or reasoning effort an existing bot uses',
-    usage: 'orca bot set --bot <name> [--model <id>] [--effort <level>] [--json]',
+    usage: 'agent-loft bot set --bot <name> [--model <id>] [--effort <level>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'bot', 'model', 'effort'],
     notes: [
       'Pass --model, --effort or both. A choice you leave out keeps its current value.',
@@ -61,41 +61,41 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'chats'],
     summary:
       "List a bot's chats: each one's id, title, last activity, and what it was last asked and said",
-    usage: 'orca bot chats [--bot <name>] [--all] [--json]',
+    usage: 'agent-loft bot chats [--bot <name>] [--all] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'bot', 'all'],
     notes: [
       ...BOT_NOTES,
       "Run from a bot's chat it lists that bot's own chats, this one marked; --bot lists another bot's. Each row starts with the chat's id, the only thing --chat takes; the title only helps match your owner's words.",
       'Closed chats, such as earlier Home Chats and chats Agent Loft closed once finished or quiet, take no mail and are hidden; --all shows them too.',
-      '`orca orchestration send --to bot:<name> --chat <id> --type question|handoff` mails that chat instead of the Home Chat, and its answer comes back to you the same way. Your own other chats take mail too, --chat new starts a new one titled from --subject, and with no --chat it lands in the Home Chat; only the chat you send from is refused.'
+      '`agent-loft orchestration send --to bot:<name> --chat <id> --type question|handoff` mails that chat instead of the Home Chat, and its answer comes back to you the same way. Your own other chats take mail too, --chat new starts a new one titled from --subject, and with no --chat it lands in the Home Chat; only the chat you send from is refused.'
     ]
   },
   {
     path: ['bot', 'asks'],
     summary:
       'List your newest asks: pending, answered-delivered, answered, answered-not-delivered or cancelled:<cause>',
-    usage: 'orca bot asks [--json]',
+    usage: 'agent-loft bot asks [--json]',
     allowedFlags: [...GLOBAL_FLAGS]
   },
   {
     path: ['bot', 'chats', 'open'],
-    summary: "Open one of a bot's chats in its tab bar, by the id `orca bot chats` prints",
-    usage: 'orca bot chats open <chat-id> [--bot <name>] [--focus] [--json]',
+    summary: "Open one of a bot's chats in its tab bar, by the id `agent-loft bot chats` prints",
+    usage: 'agent-loft bot chats open <chat-id> [--bot <name>] [--focus] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'bot', 'chat', 'focus'],
     positionalArgs: ['chat'],
     notes: [
       ...BOT_NOTES,
       "Gives a chat its tab in the bot's home again, with its history. That works for a running chat that is not shown (an Agent Loft restart can drop its tab) and for most closed chats, such as a task chat Agent Loft closed once its task finished. --focus also makes it the active tab in the host's Agent Loft window.",
-      'The id may carry its chat: prefix. `orca bot chats --all` lists closed chats with their ids.'
+      'The id may carry its chat: prefix. `agent-loft bot chats --all` lists closed chats with their ids.'
     ],
-    examples: ['orca bot chats open chat:orca_session_id:2f9e... --bot ranger --focus']
+    examples: ['agent-loft bot chats open chat:agent_loft_session_id:2f9e... --bot ranger --focus']
   },
   {
     path: ['bot', 'new-chat'],
     hidden: true,
     summary:
       'Start a new Home Chat: the bot forgets this conversation but keeps its soul and memory',
-    usage: 'orca bot new-chat [--bot <name>] [--json]',
+    usage: 'agent-loft bot new-chat [--bot <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'bot'],
     notes: [
       'The old chat stays in history. Run from a bot’s Home Chat it starts that bot’s, once its owner asks.'
@@ -105,7 +105,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'memory', 'forget'],
     hidden: true,
     summary: 'Take a fact out of MEMORY.md',
-    usage: 'orca bot memory forget --fact <text> [--bot <name>] [--json]',
+    usage: 'agent-loft bot memory forget --fact <text> [--bot <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'fact', 'bot'],
     notes: [
       'Pass the fact’s words, or its whole line. Every line stating it goes.',
@@ -116,7 +116,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'suggest'],
     hidden: true,
     summary: 'From a look-around run: add one next step to the owner’s Suggestions',
-    usage: 'orca bot suggest --title <text> --why <text> --ask <text> [--link <url>] [--json]',
+    usage: 'agent-loft bot suggest --title <text> --why <text> --ask <text> [--link <url>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'title', 'why', 'ask', 'link'],
     notes: [
       'Run it from a look-around run; at most 5 a run. --ask is the exact message Start puts in the bot’s message box.'
@@ -125,11 +125,11 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['bot', 'reply'],
     summary: 'Reply with text in the conversation that woke this bot',
-    usage: 'orca bot reply (--text <text> | --text-file <path|->) [--json]',
+    usage: 'agent-loft bot reply (--text <text> | --text-file <path|->) [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file'],
     notes: [
       'Run from a bot chat linked to a Telegram, Feishu / Lark or iMessage conversation on this host. Only text is supported. --text-file reads the contents as text, not as an attachment. Use --text-file - to read from stdin.',
-      'For GitHub or Linear, use `gh` or `orca linear` directly.'
+      'For GitHub or Linear, use `gh` or `agent-loft linear` directly.'
     ]
   },
   {
@@ -137,10 +137,10 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     summary:
       'Show, per service, which tool to use, who it acts as, whether it is signed in, and where this bot is',
     usage:
-      'orca bot connectors [--offer <slack|linear|github|google|webhook> [--workspace <name>]] [--json]',
+      'agent-loft bot connectors [--offer <slack|linear|github|google|webhook> [--workspace <name>]] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'offer', 'workspace'],
     notes: [
-      "Run it from a bot's chat. GitHub and Linear act as the bot's owner (gh, orca linear); Slack is the bot itself (orca slack). A service that isn't signed in prints the one line to tell its owner.",
+      "Run it from a bot's chat. GitHub and Linear act as the bot's owner (gh, agent-loft linear); Slack is the bot itself (agent-loft slack). A service that isn't signed in prints the one line to tell its owner.",
       "Lists each workspace the bot is in (and each Linear workspace's teams) as refs for automations.",
       '--offer shows the owner a Connect card in this chat; when the turn answers a Slack, Linear or GitHub thread, the answer says what to tell the owner there (on Slack, a line that gets an Open in Agent Loft link). --workspace names a workspace or org they asked for that is not listed. Already connected: it says so and shows no card. Signed out of Agent Loft: a connector the bot has, or webhook, shows a Sign in line instead.'
     ]
@@ -148,7 +148,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['bot', 'import', 'sources'],
     summary: 'List the bots OpenClaw, Hermes and OpenBot keep on this computer, and their folders',
-    usage: 'orca bot import sources [--json]',
+    usage: 'agent-loft bot import sources [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: ['Reads folder names only; it opens no config, keys or databases.']
   },
@@ -156,7 +156,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'import', 'read'],
     summary:
       "Read another app's file for an import, with anything that looks like a secret left out",
-    usage: 'orca bot import read <file|folder|->',
+    usage: 'agent-loft bot import read <file|folder|->',
     allowedFlags: [...GLOBAL_FLAGS, 'path'],
     positionalArgs: ['path'],
     notes: [
@@ -168,7 +168,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'import', 'plan'],
     summary:
       'Show your owner your plan for bringing a bot over from another app, as a card in your chat',
-    usage: 'orca bot import plan --file <plan.json> [--json]',
+    usage: 'agent-loft bot import plan --file <plan.json> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'file'],
     notes: [
       'Run it from your chat. The file is JSON: {"app","name","again"?,"items":[{"group":"comes|changed|already|stays","what","to"?,"why"}]}.',
@@ -178,7 +178,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['bot', 'import', 'done'],
     summary: 'Show your owner what an import brought over, as a summary card in your chat',
-    usage: 'orca bot import done --file <done.json> [--json]',
+    usage: 'agent-loft bot import done --file <done.json> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'file'],
     notes: [
       'Run it from your chat. The file is JSON: {"app","name","created":[{"kind":"soul|memory|abilities|automations|tools|other","what","detail"?}],"stayed":[...],"paused":<schedules created paused>}.'
@@ -188,7 +188,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'tools'],
     summary:
       "List a bot's own tools (MCP servers) and the ones it gets from your Claude Code or Codex",
-    usage: 'orca bot tools [--bot <name>] [--json]',
+    usage: 'agent-loft bot tools [--bot <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'bot'],
     notes: [
       'Run from a bot’s chat it lists that bot’s tools; a tool that needs a sign-in or won’t start says so.'
@@ -197,25 +197,25 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['bot', 'tools', 'add'],
     summary: 'Give a bot a tool of its own: an MCP server by its URL or the command that starts it',
-    usage: 'orca bot tools add <url|command> [--name <name>] [--bot <name>] [--json]',
+    usage: 'agent-loft bot tools add <url|command> [--name <name>] [--bot <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'source', 'name', 'bot'],
     positionalArgs: ['source'],
     notes: [
-      'Quote a command: orca bot tools add "npx -y @notionhq/notion-mcp-server". Only this bot gets it; it keeps every tool from your own setup too.',
-      'A server that signs in in a browser needs `orca bot tools connect <name>` once.'
+      'Quote a command: agent-loft bot tools add "npx -y @notionhq/notion-mcp-server". Only this bot gets it; it keeps every tool from your own setup too.',
+      'A server that signs in in a browser needs `agent-loft bot tools connect <name>` once.'
     ]
   },
   {
     path: ['bot', 'tools', 'rm'],
     summary: "Remove one of a bot's own tools",
-    usage: 'orca bot tools rm <name> [--bot <name>] [--json]',
+    usage: 'agent-loft bot tools rm <name> [--bot <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'name', 'bot'],
     positionalArgs: ['name']
   },
   {
     path: ['bot', 'tools', 'connect'],
     summary: "Sign one of a bot's own tools in, in the browser",
-    usage: 'orca bot tools connect <name> [--finish <address>] [--bot <name>] [--json]',
+    usage: 'agent-loft bot tools connect <name> [--finish <address>] [--bot <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'name', 'bot', 'finish'],
     positionalArgs: ['name'],
     notes: [
@@ -228,7 +228,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'work', 'list'],
     hidden: true,
     summary: 'List the work a bot started: each worker, its state, PR link, age and source',
-    usage: 'orca bot work list [--bot <name>] [--json]',
+    usage: 'agent-loft bot work list [--bot <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'bot'],
     notes: ['Run from a bot’s chat it lists that bot’s work.']
   },
@@ -236,7 +236,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'work', 'forget'],
     hidden: true,
     summary: "Forget this conversation's work, so its next request starts a new worker",
-    usage: 'orca bot work forget [--json]',
+    usage: 'agent-loft bot work forget [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       'Run it from the conversation, only when its owner says to forget the work or start fresh.'
@@ -247,7 +247,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     hidden: true,
     summary: 'Change what a bot looks for, how often, or turn Look around on or off',
     usage:
-      'orca bot look-around set [--bot <name>] [--on|--off] [--every every-4h|every-2h|twice-daily|mornings] [--weekdays-only|--every-day] [--focus <text>] [--json]',
+      'agent-loft bot look-around set [--bot <name>] [--on|--off] [--every every-4h|every-2h|twice-daily|mornings] [--weekdays-only|--every-day] [--focus <text>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'bot',

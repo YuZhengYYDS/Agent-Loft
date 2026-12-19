@@ -109,7 +109,7 @@ export const ConnectorConnectStart = lazyZodSchema(() =>
 )
 export const ConnectorConnectWait = lazyZodSchema(() => z.object({ tripId: z.uuid() }))
 export const ConnectorConnectCancel = lazyZodSchema(() => z.object({ source: Source }))
-/** The "Open Orca" fallback's result, from orca://<source>/link; the host checks its shape. */
+/** The "Open Orca" fallback's result, from agent-loft://<source>/link; the host checks its shape. */
 export const ConnectorConnectRedeemParams = lazyZodSchema(() =>
   z.object({
     source: Source,

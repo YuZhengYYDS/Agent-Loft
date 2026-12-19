@@ -92,7 +92,7 @@ function storedRecipient(db: OrchestrationDb, to: string): string | null {
   const aliases = db.db
     .prepare(
       `SELECT rc.terminal_handle FROM run_coordinator_handles rc
-       WHERE rc.run_id = ? AND rc.terminal_handle LIKE 'orca_session_id:%' AND NOT ${workerSeatGrabSql('rc')}`
+       WHERE rc.run_id = ? AND (rc.terminal_handle GLOB 'agent_loft_session_id:*' OR rc.terminal_handle GLOB 'orca_session_id:*') AND NOT ${workerSeatGrabSql('rc')}`
     )
     .all(run.id)
     .flatMap((row) => parseOrcaSessionAddress(String(row.terminal_handle)) ?? [])
