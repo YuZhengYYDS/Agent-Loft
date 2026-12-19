@@ -1,0 +1,548 @@
+--- /dev/null
++++ b/src/main/runtime/orchestration/db/bot-groups/bot-group-batch-read.test.ts
+@@ -0,0 +1,85 @@
++import { expect, it, vi } from 'vitest'
++import { createBotGroupTables } from '../../../../bots/bot-group-store-tables'
++import Database from '../../../../sqlite/sync-database'
++import {
++  appendBotGroupMessage,
++  bindBotGroupWorker,
++  getBotGroupMessage,
++  listBotGroupMessages,
++  listBotGroupRoomMessages,
++  listPendingBotGroupTurns,
++  markBotGroupOperationsDelivered
++} from './bot-group-messages-db'
++
++function post(id: string, threadId?: string) {
++  return {
++    id,
++    threadId,
++    groupId: 'g',
++    author: { kind: 'owner' as const },
++    createdAt: 1,
++    text: 'question',
++    turns: Array.from({ length: 8 }, (_, i) => ({
++      operationId: id + i,
++      botId: String(i),
++      botName: 'Bot ' + i,
++      avatar: null,
++      agent: 'claude' as const,
++      sessionId: 'session-' + i,
++      workerDispatchIds: ['stale']
++    }))
++  }
++}
++
++it('hydrates a page in a single worker query, ordered within each operation and scoped to the room', () => {
++  const db = new Database(':memory:')
++  try {
++    createBotGroupTables(db)
++    const conn = { db }
++    const a = appendBotGroupMessage.call(conn, post('a'))
++    const b = appendBotGroupMessage.call(conn, post('b', 'thread'))
++    const c = appendBotGroupMessage.call(conn, post('c'))
++    bindBotGroupWorker.call(conn, 'z', 'a1')
++    bindBotGroupWorker.call(conn, 'other', 'b2')
++    bindBotGroupWorker.call(conn, 'a', 'a1')
++    bindBotGroupWorker.call(conn, 'last', 'c7')
++    const prepares = vi.spyOn(db, 'prepare')
++    const room = listBotGroupRoomMessages.call(conn, 'g', undefined)
++    expect(prepares).toHaveBeenCalledTimes(2)
++    prepares.mockRestore()
++    expect(room.map((m) => m.sequence)).toEqual([a.sequence, c.sequence])
++    expect(room[0].turns[1].workerDispatchIds).toEqual(['z', 'a'])
++    expect(room[0].turns[2].workerDispatchIds).toBeUndefined()
++    expect(room[1].turns[7].workerDispatchIds).toEqual(['last'])
++    expect(listBotGroupRoomMessages.call(conn, 'g', 'thread')).toEqual([
++      getBotGroupMessage.call(conn, b.id)
++    ])
++    expect(listBotGroupMessages.call(conn, 'g', 1, b.sequence)).toEqual([room[0]])
++    expect(listBotGroupRoomMessages.call(conn, 'g', 'absent')).toEqual([])
++  } finally {
++    db.close()
++  }
++})
++
++it('shares a post only within one recovery read and ignores dangling pending operations', () => {
++  const db = new Database(':memory:')
++  try {
++    createBotGroupTables(db)
++    const conn = { db }
++    const message = post('q')
++    appendBotGroupMessage.call(conn, message, new Map(message.turns.map((t) => [t.operationId, ''])))
++    db.exec("INSERT INTO bot_group_pending VALUES ('orphan', 'g', '')")
++    const first = listPendingBotGroupTurns.call(conn)
++    expect(first).toHaveLength(8)
++    expect(new Set(first.map((row) => row.message)).size).toBe(1)
++    expect(first.every(({ message, turn }) => message.turns.includes(turn))).toBe(true)
++    bindBotGroupWorker.call(conn, 'new', 'q5')
++    markBotGroupOperationsDelivered.call(conn, ['q1', 'q2'])
++    const second = listPendingBotGroupTurns.call(conn)
++    expect(second).toHaveLength(6)
++    expect(second.find((row) => row.turn.operationId === 'q5')?.turn.workerDispatchIds).toEqual(['new'])
++    expect(first.find((row) => row.turn.operationId === 'q5')?.turn.workerDispatchIds).toBeUndefined()
++  } finally {
++    db.close()
++  }
++})
+--- a/src/main/runtime/orchestration/db/bot-groups/bot-group-messages-db.ts
++++ b/src/main/runtime/orchestration/db/bot-groups/bot-group-messages-db.ts
+@@ -26,22 +26,48 @@
+ export type PendingGroupTurn = { message: BotGroupMessage; turn: BotGroupTurn }
+ export type UnreadBotGroupRoomMailRow = { id: string; thread_id: string | null }
+ 
+-function messageRowFromDb(
+-  conn: OrchestrationDbConnection,
+-  row: Record<string, unknown>
+-): BotGroupMessage {
+-  const message = MessageRecordSchema.parse(JSON.parse(String(row.record)))
+-  const workers = conn.db.prepare(
+-    'SELECT dispatch_id FROM bot_group_worker_operations WHERE operation_id = ? ORDER BY rowid'
+-  )
+-  return {
+-    ...message,
+-    sequence: Number(row.sequence),
+-    turns: message.turns.map(({ workerDispatchIds: _stored, ...turn }) => {
+-      const dispatchIds = workers.all(turn.operationId).map((worker) => String(worker.dispatch_id))
+-      return dispatchIds.length > 0 ? { ...turn, workerDispatchIds: dispatchIds } : turn
+-    })
+-  }
++// The relation owns dispatch IDs. Resolve every turn on a page in one indexed read,
++// with constant SQL text regardless of how many members answered each post.
++function messagesFromDb(
++  { db }: OrchestrationDbConnection,
++  rows: Record<string, unknown>[]
++): BotGroupMessage[] {
++  const turns: BotGroupTurn[] = []
++  const messages = rows.map((row) => {
++    const message = MessageRecordSchema.parse(JSON.parse(String(row.record)))
++    for (const turn of message.turns) {
++      // Freshly parsed records are private to this read. Never trust legacy stored IDs.
++      delete turn.workerDispatchIds
++      turns.push(turn)
++    }
++    return { ...message, sequence: Number(row.sequence) }
++  })
++  if (!turns.length) {
++    return messages
++  }
++  if (turns.length === 1) {
++    const ids = db
++      .prepare(
++        'SELECT dispatch_id FROM bot_group_worker_operations WHERE operation_id = ? ORDER BY rowid'
++      )
++      .all(turns[0].operationId)
++    if (ids.length) {
++      turns[0].workerDispatchIds = ids.map((worker) => String(worker.dispatch_id))
++    }
++    return messages
++  }
++  // Drive the indexed lookup from the short input list rather than scanning the
++  // dispatch table. The array position lets us attach IDs without a second map.
++  const workers = db
++    .prepare(`SELECT input.key AS turn_index, worker.dispatch_id FROM json_each(?) input
++      CROSS JOIN bot_group_worker_operations worker ON worker.operation_id = input.value
++      ORDER BY input.key, worker.rowid`)
++    .all(JSON.stringify(turns.map((turn) => turn.operationId)))
++  for (const worker of workers) {
++    const turn = turns[Number(worker.turn_index)]
++    ;(turn.workerDispatchIds ??= []).push(String(worker.dispatch_id))
++  }
++  return messages
+ }
+ 
+ function linkOperation(
+@@ -60,13 +86,12 @@
+   limit = 40,
+   beforeSequence = Number.MAX_SAFE_INTEGER
+ ): BotGroupMessage[] {
+-  return this.db
++  const rows = this.db
+     .prepare(
+       'SELECT sequence, record FROM bot_group_messages WHERE group_id = ? AND sequence < ? ORDER BY sequence DESC LIMIT ?'
+     )
+     .all(groupId, beforeSequence, limit)
+-    .toReversed()
+-    .map((row) => messageRowFromDb(this, row))
++  return messagesFromDb(this, rows.reverse())
+ }
+ 
+ export function listBotGroupRoomMessages(
+@@ -76,14 +101,13 @@
+   limit = 40,
+   beforeSequence = Number.MAX_SAFE_INTEGER
+ ): BotGroupMessage[] {
+-  return this.db
++  const rows = this.db
+     .prepare(
+       `SELECT sequence, record FROM bot_group_messages WHERE group_id = ? AND sequence < ?
+          AND coalesce(json_extract(record, '$.threadId'), '') = ? ORDER BY sequence DESC LIMIT ?`
+     )
+     .all(groupId, beforeSequence, threadId ?? '', limit)
+-    .toReversed()
+-    .map((row) => messageRowFromDb(this, row))
++  return messagesFromDb(this, rows.reverse())
+ }
+ 
+ export function getBotGroupMessage(
+@@ -93,7 +117,7 @@
+   const row = this.db
+     .prepare('SELECT sequence, record FROM bot_group_messages WHERE id = ?')
+     .get(id)
+-  return row ? messageRowFromDb(this, row) : null
++  return row ? messagesFromDb(this, [row])[0] : null
+ }
+ 
+ export function getBotGroupRemoteAskMessage(
+@@ -200,11 +224,23 @@
+ }
+ 
+ export function listPendingBotGroupTurns(this: OrchestrationDbConnection): PendingGroupTurn[] {
++  // Crash recovery can replay one post for every member. Join only small keys,
++  // then decode and retain one immutable snapshot per distinct post for this pass.
++  const posts = new Map<string, BotGroupMessage | null>()
+   return this.db
+-    .prepare('SELECT operation_id FROM bot_group_pending')
++    .prepare(`SELECT p.operation_id, o.message_id FROM bot_group_pending p
++      LEFT JOIN bot_group_operations o ON o.operation_id = p.operation_id`)
+     .all()
+     .flatMap((row) => {
+-      const message = getBotGroupOperationMessage.call(this, String(row.operation_id))
++      if (row.message_id === null) {
++        return []
++      }
++      const id = String(row.message_id)
++      let message = posts.get(id)
++      if (message === undefined) {
++        message = getBotGroupMessage.call(this, id)
++        posts.set(id, message)
++      }
+       const turn = message?.turns.find((turn) => turn.operationId === row.operation_id)
+       return message && turn ? [{ message, turn }] : []
+     })
+--- /dev/null
++++ b/src/renderer/src/components/bots/use-bot-group-transcript.test.ts
+@@ -0,0 +1,122 @@
++// @vitest-environment happy-dom
++import { act, cleanup, renderHook } from '@testing-library/react'
++import { afterEach, expect, it, vi } from 'vitest'
++import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
++import type { BotGroupTranscript } from '../../../../shared/bots/bot-group-transcript'
++import { readBotGroupTranscript } from '../../../../shared/bots/bot-group-transcript'
++import { useBotGroupTranscript } from './use-bot-group-transcript'
++
++const rpc = vi.hoisted(() => vi.fn())
++vi.mock('@/lib/bot-group-rpc', () => ({ callBotGroupRpc: rpc }))
++vi.mock('./bot-presentation', () => ({ botErrorText: String }))
++
++function page(id: string, start: number, count = 1, revision = 1): BotGroupTranscript {
++  return {
++    group: {
++      id,
++      hostId: 'local',
++      name: id,
++      folder: 'room',
++      folderWorkspaceId: 'room',
++      createdAt: 1,
++      members: [],
++      revision,
++      replyMode: { kind: 'all' }
++    },
++    messages: Array.from({ length: count }, (_, index) => ({
++      id: id + (start + index),
++      groupId: id,
++      sequence: start + index,
++      text: 'body',
++      author: { kind: 'owner' },
++      createdAt: index,
++      turns: []
++    })),
++    hasEarlier: start > 1
++  }
++}
++
++function notify(group: string) {
++  emitBotsChangedWindowEvent('local', { kinds: ['groups'], groupIds: [group] })
++}
++
++afterEach(() => {
++  cleanup()
++  rpc.mockReset()
++})
++
++it('drains one pending refresh after a failed read and ignores unrelated room notices', async () => {
++  const first = Promise.withResolvers<BotGroupTranscript>()
++  const error = vi.fn()
++  rpc.mockReturnValueOnce(first.promise).mockResolvedValueOnce(page('events', 2))
++  const { result } = renderHook(() => useBotGroupTranscript({ id: 'events', hostId: 'local' }, undefined, true, error))
++  await act(async () => {
++    for (let n = 0; n < 32; n++) notify('events')
++    expect(rpc).toHaveBeenCalledTimes(1)
++    first.reject(new Error('interrupted'))
++  })
++  expect(result.current.data?.messages[0].sequence).toBe(2)
++  expect(error.mock.calls).toEqual([[null]])
++  notify('unrelated')
++  expect(rpc).toHaveBeenCalledTimes(2)
++})
++
++it('cancels pending work and drops stale results when switching thread and host visibility', async () => {
++  const old = Promise.withResolvers<BotGroupTranscript>()
++  const error = vi.fn()
++  const id = 'switch'
++  const next = page(id, 1)
++  next.messages[0].threadId = 'thread'
++  rpc.mockReturnValueOnce(old.promise).mockResolvedValueOnce(next)
++  const { result, rerender } = renderHook(
++    ({ thread, visible }: { thread?: string; visible: boolean }) =>
++      useBotGroupTranscript({ id, hostId: 'local' }, thread, visible, error),
++    { initialProps: { thread: '', visible: true } }
++  )
++  const signal: AbortSignal = rpc.mock.calls[0][3]
++  notify(id)
++  rerender({ thread: 'thread', visible: true })
++  expect(signal.aborted).toBe(true)
++  await act(async () => old.resolve(page(id, 2, 1, 42)))
++  expect(result.current.data).toEqual(next)
++  rerender({ thread: 'thread', visible: false })
++  notify(id)
++  expect(rpc).toHaveBeenCalledTimes(2)
++})
++
++it('keeps active history through overlapping refresh and paging, then reloads evicted history', async () => {
++  const id = 'pages'
++  const older = Promise.withResolvers<BotGroupTranscript>()
++  rpc.mockResolvedValueOnce(page(id, 41, 40)).mockReturnValueOnce(older.promise)
++    .mockResolvedValueOnce(page(id, 42, 40)).mockResolvedValueOnce(page(id, 42, 40))
++    .mockResolvedValueOnce(page(id, 2, 40))
++  const error = vi.fn()
++  const useData = () => useBotGroupTranscript({ id, hostId: 'local' }, undefined, true, error)
++  const view = renderHook(useData)
++  await act(async () => {})
++  await act(async () => {
++    void view.result.current.loadEarlier()
++    void view.result.current.loadEarlier()
++    notify(id)
++  })
++  await act(async () => older.resolve(page(id, 1, 40)))
++  expect(view.result.current.data?.messages).toHaveLength(81)
++  expect(rpc).toHaveBeenCalledTimes(3)
++  view.unmount()
++  const next = renderHook(useData)
++  expect(next.result.current.data?.messages).toHaveLength(40)
++  expect(next.result.current.data?.hasEarlier).toBe(true)
++  await act(async () => {})
++  await act(async () => { await next.result.current.loadEarlier() })
++  expect(next.result.current.data?.messages).toHaveLength(80)
++  expect(rpc.mock.calls[4][2].beforeSequence).toBe(42)
++})
++
++it('does not skip replies when a server page starts before the cached suffix', async () => {
++  const current = { ...page('cursor', 5, 40), replyCursor: 8 }
++  const reply = { ...page('cursor', 4, 40), replyCursor: 8 }
++  const read = vi.fn().mockResolvedValueOnce(reply).mockResolvedValueOnce(page('cursor', 0, 0))
++  await readBotGroupTranscript(read, current)
++  expect(read).toHaveBeenCalledTimes(2)
++  expect(read.mock.calls[1][0].replyRange).toMatchObject({ first: 4, throughId: 8, afterId: undefined })
++})
+--- a/src/renderer/src/components/bots/use-bot-group-transcript.ts
++++ b/src/renderer/src/components/bots/use-bot-group-transcript.ts
+@@ -1,4 +1,4 @@
+-import { useEffect, useEffectEvent, useReducer, useRef } from 'react'
++import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+ import { onBotsChanged } from '@/lib/bots-changed-window-event'
+ import type { BotRef } from '@/lib/bot-hosts'
+ import { callBotGroupRpc } from '@/lib/bot-group-rpc'
+@@ -9,11 +9,15 @@
+   readBotGroupTranscript,
+   reduceBotGroupTranscript,
+   type BotGroupTranscript,
++  type BotGroupTranscriptAction,
+   type ReadRoom
+ } from '../../../../shared/bots/bot-group-transcript'
+ 
+ // Kept warm across tab switches so unmounting hidden rooms never flashes "Loading group…".
+ const MAX_CACHED_ROOM_TRANSCRIPTS = 16
++// Keep just a page in the warm cache. The live reader still owns all requested history.
++const CACHED_MESSAGES = 40
++const CACHED_REPLIES = 40
+ const transcriptCache = new Map<string, BotGroupTranscript>()
+ 
+ function roomCacheKey(
+@@ -21,7 +25,7 @@
+   groupId: string | undefined,
+   threadId: string | undefined
+ ): string | null {
+-  return hostId && groupId ? `${hostId}:${groupId}:${threadId ?? ''}` : null
++  return hostId && groupId ? JSON.stringify([hostId, groupId, threadId]) : null
+ }
+ 
+ function readCachedTranscript(key: string | null): BotGroupTranscript | null {
+@@ -39,7 +43,19 @@
+ 
+ function writeCachedTranscript(key: string, transcript: BotGroupTranscript): void {
+   transcriptCache.delete(key)
+-  transcriptCache.set(key, transcript)
++  const trimmed = transcript.messages.length > CACHED_MESSAGES
++  const messages = trimmed ? transcript.messages.slice(-CACHED_MESSAGES) : transcript.messages
++  const replies = trimmed
++    ? transcript.replies?.filter((row) => row.order.after >= messages[0].sequence)
++    : transcript.replies
++  // Don't cache a partial reply range with a cursor that would skip the omitted replies.
++  if ((replies?.length ?? 0) > CACHED_REPLIES) {
++    return
++  }
++  transcriptCache.set(
++    key,
++    trimmed ? { ...transcript, messages, replies, hasEarlier: true } : transcript
++  )
+   while (transcriptCache.size > MAX_CACHED_ROOM_TRANSCRIPTS) {
+     const oldest = transcriptCache.keys().next().value
+     if (oldest === undefined) {
+@@ -61,13 +77,27 @@
+   const groupId = group?.id
+   const hostId = group?.hostId
+   const cacheKey = roomCacheKey(hostId, groupId, threadId)
+-  const [data, apply] = useReducer(reduceBotGroupTranscript, cacheKey, readCachedTranscript)
++  const [room, setRoom] = useState(() => ({ key: cacheKey, data: readCachedTranscript(cacheKey) }))
++  // Revision numbers are local to a room. A new thread can also have no messages yet.
++  useLayoutEffect(() => {
++    if (room.key !== cacheKey) {
++      setRoom({ key: cacheKey, data: readCachedTranscript(cacheKey) })
++    }
++  }, [room.key, cacheKey])
++  const apply = useCallback(
++    (action: BotGroupTranscriptAction) => {
++      setRoom((current) => {
++        if (current.key !== cacheKey) {
++          return current
++        }
++        const data = reduceBotGroupTranscript(current.data, action)
++        return data === current.data ? current : { ...current, data }
++      })
++    },
++    [cacheKey]
++  )
+   const earlier = useRef<ReturnType<typeof earlierBotGroupPage>>(null)
+-  const sameRoom = data !== null && data.group.id === groupId && data.group.hostId === hostId
+-  const active =
+-    sameRoom && (data.messages.length === 0 || data.messages.at(-1)?.threadId === threadId)
+-      ? data
+-      : null
++  const active = room.key === cacheKey ? room.data : null
+   const roomData = useEffectEvent(() => active)
+   useEffect(() => {
+     if (cacheKey && active) {
+@@ -79,48 +109,63 @@
+       return
+     }
+     const ref = { hostId, id: groupId }
+-    let closed = false
++    const controller = new AbortController()
++    const { signal } = controller
+     const readRoom: ReadRoom = (query) =>
+-      callBotGroupRpc(ref, 'bots.groups.read', { groupId, threadId, ...query })
++      callBotGroupRpc(ref, 'bots.groups.read', { groupId, threadId, ...query }, signal)
+     earlier.current = earlierBotGroupPage(
+       readRoom,
+       apply,
+       (error) => setError(botErrorText(error)),
+-      () => !closed
++      () => !signal.aborted
+     )
+-    let request = 0
+-    const read = () => {
+-      const current = ++request
+-      void readBotGroupTranscript(
+-        readRoom,
+-        roomData(),
+-        undefined,
+-        () => !closed && request === current
+-      )
+-        .then((page) => {
+-          if (!closed && request === current) {
++    // Keep one refresh in flight and one dirty bit, independent of user-initiated
++    // history paging. A failed or superseded read still drains the trailing notice.
++    let busy = false
++    let dirty = false
++    const read = async () => {
++      if (busy) {
++        dirty = true
++        return
++      }
++      busy = true
++      try {
++        do {
++          dirty = false
++          try {
++            const page = await readBotGroupTranscript(readRoom, roomData(), undefined, () => !signal.aborted)
++            if (signal.aborted) {
++              return
++            }
++            // Publish complete pages even on a busy host, so sustained traffic cannot starve the reader.
+             apply({ kind: 'recent', page })
+             setError(null)
++          } catch (error) {
++            if (!signal.aborted && !dirty) {
++              setError(botErrorText(error))
++            }
+           }
+-        })
+-        .catch((error: unknown) => !closed && setError(botErrorText(error)))
++        } while (dirty && !signal.aborted)
++      } finally {
++        busy = false
++      }
+     }
+-    read()
+     const stopListening = onBotsChanged(
+       (_host, scope) => {
+         if (botGroupRoomConcerned(scope, groupId)) {
+-          read()
++          void read()
+         }
+       },
+       hostId,
+       { kinds: ['groups'] }
+     )
++    void read()
+     return () => {
+-      closed = true
++      stopListening()
+       earlier.current = null
+-      stopListening()
++      controller.abort()
+     }
+   }, [apply, groupId, hostId, threadId, isVisible, setError])
+   const loadEarlier = () => earlier.current?.(active)
+-  return { data, apply, loadEarlier }
++  return { data: active, apply, loadEarlier }
+ }
+--- a/src/renderer/src/lib/bot-group-rpc.ts
++++ b/src/renderer/src/lib/bot-group-rpc.ts
+@@ -10,8 +10,9 @@
+ export async function callBotGroupRpc<TResult extends { group: BotGroup }>(
+   host: BotOnHost,
+   method: string,
+-  params: unknown
++  params: unknown,
++  signal?: AbortSignal
+ ): Promise<TResult> {
+-  const result = await callBotRpc<TResult>(host, method, params)
++  const result = await callBotRpc<TResult>(host, method, params, signal ? { signal } : undefined)
+   return { ...result, group: stampBotGroupHost(host.hostId, result.group) }
+ }
+--- a/src/shared/bots/bot-group-transcript.ts
++++ b/src/shared/bots/bot-group-transcript.ts
+@@ -37,7 +37,9 @@
+     current?.group.hostId === page.group.hostId &&
+     current.group.id === page.group.id &&
+     sameMembers(current.group, page.group) &&
+-    (current.messages.at(-1)?.sequence ?? 0) >= first
++    // A warm cache may hold only a suffix. Only reuse its reply cursor when
++    // the reducer will also retain those replies after this page arrives.
++    current.messages.some((message) => message.id === messages[0].id)
+       ? current
+       : null
+   const range: BotGroupReplyRange = {

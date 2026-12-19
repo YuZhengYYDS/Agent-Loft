@@ -65,8 +65,10 @@ def prepare(archive, *, trial=False):
         source = artifact(archive, f"source-{VERSION}.tgz",
                           f"https://codeload.github.com/{LOCK['repository']}/tar.gz/refs/tags/v{VERSION}",
                           LOCK["sourceSha256"])
-        with tempfile.TemporaryDirectory(prefix="loft-src-", dir=ROOT) as folder:
-            stage = Path(folder) / "source"
+        # Match the Windows watcher exclusion during extraction as well as after the rename.
+        windows = sys.platform == "win32"
+        with tempfile.TemporaryDirectory(prefix="loft-" if windows else "loft-src-", dir=ROOT) as folder:
+            stage = Path(folder) / (CORE.name if windows else "source")
             stage.mkdir()
             sp.run(["tar", "-xzf", source, "--strip-components=1", "-C", stage], check=True)
             require((stage / "LICENSE").read_bytes() == (HERE / "ORCA-LICENSE").read_bytes(),

@@ -1,0 +1,146 @@
+--- a/src/renderer/src/lib/pane-manager/terminal-rendering/terminal-webgl-hidden-canvas-release.performance.test.ts
++++ b/src/renderer/src/lib/pane-manager/terminal-rendering/terminal-webgl-hidden-canvas-release.performance.test.ts
+@@ -605,11 +605,54 @@
+     releaseMod.stopReleasingWebglCanvasBacking(canvas)
+   })
+ 
+-  // #70364: Windows and Linux retain six contexts across tabs and shrink to four on full worktree hide.
+-  it.each(['Windows', 'Linux'])(
+-    'retains six tab contexts on %s and preserves true LRU order across six-to-four synchronized transitions',
+-    async (userAgent) => {
+-      vi.stubGlobal('navigator', { userAgent })
++  it('shares a Windows hidden context budget across tabs and worktrees, protecting synchronized frames', async () => {
++    vi.stubGlobal('navigator', { userAgent: 'Windows', platform: 'Win32' })
++    const control = await import('./pane-rendering-control')
++    const held = createFakePane({ syncOutput: true })
++    const idle = createFakePane()
++    const recent = createFakePane()
++    control.suspendPaneManagerRendering(held, () => [held], true, 'tab')
++    control.suspendPaneManagerRendering(idle, () => [idle], true, 'tab')
++    control.suspendPaneManagerRendering(recent, () => [recent], true, 'full')
++    expect(held.webglAddon).not.toBeNull()
++    expect(idle.webglAddon).toBeNull()
++    expect(recent.webglAddon).not.toBeNull()
++    expect(control.canLightResumePaneRendering((visit) => [idle].some(visit))).toBe(false)
++    control.resumeLightTabPaneRendering([held], held)
++    control.resumeLightTabPaneRendering([recent], recent)
++  })
++
++  it('releases suspended Windows panes early and restores without collapsing visible siblings', async () => {
++    vi.stubGlobal('navigator', { userAgent: 'Windows', platform: 'Win32' })
++    const mod = await import('./terminal-webgl-hidden-canvas-release')
++    const hidden = createFakeCanvas()
++    const visible = createFakeCanvas()
++    for (const canvas of [hidden, visible]) {
++      mod.releaseWebglCanvasBackingWhileHidden(
++        canvas,
++        () => true,
++        () => {
++          canvas.width = 800
++          canvas.height = 600
++        },
++        undefined,
++        canvas
++      )
++      FakeResizeObserver.instances.at(-1)!.trigger(canvas, 800, 600)
++    }
++    mod.setWebglPaneSuspended(hidden, true)
++    await vi.advanceTimersByTimeAsync(5_000)
++    expect([hidden.width, visible.width]).toEqual([0, 800])
++    mod.setWebglPaneSuspended(hidden, false)
++    expect([hidden.width, hidden.height]).toEqual([800, 600])
++    mod.stopReleasingWebglCanvasBacking(hidden)
++    mod.stopReleasingWebglCanvasBacking(visible)
++  })
++
++  it(
++    'retains six Linux tab contexts and preserves true LRU order across six-to-four synchronized transitions',
++    async () => {
++      vi.stubGlobal('navigator', { userAgent: 'Linux' })
+       const control = await import('./pane-rendering-control')
+       const split = Array.from({ length: 6 }, () => createFakePane())
+       control.suspendPaneManagerRendering(split, () => split, true, {
+--- a/src/renderer/src/lib/pane-manager/terminal-rendering/terminal-webgl-hidden-canvas-release.ts
++++ b/src/renderer/src/lib/pane-manager/terminal-rendering/terminal-webgl-hidden-canvas-release.ts
+@@ -17,6 +17,7 @@
+   type CanvasReleaseRecord
+ } from './terminal-webgl-canvas-observers'
+ import { cancelPendingSyncPresent } from './terminal-render-pause-release'
++import { isWindowsRendererHost } from './terminal-webgl-auto-policy'
+ export {
+   createHiddenWebglReleaseHooks,
+   releaseHiddenWebglResources,
+@@ -28,6 +29,11 @@
+ export const HIDDEN_WEBGL_CANVAS_RELEASE_DELAY_MS = 30_000
+ export const CHAT_COVER_WEBGL_CANVAS_RELEASE_DELAY_MS = 5_000
+ const SYNC_FRAME_COLLAPSE_RETRY_MS = 250
++
++// Only explicit pane suspension qualifies. Preserve the grace period on resize and minimize.
++function suspendedDeadline(now: number): number {
++  return now + (isWindowsRendererHost() ? 5_000 : HIDDEN_WEBGL_CANVAS_RELEASE_DELAY_MS)
++}
+ 
+ const releasesByCanvas = new WeakMap<HTMLCanvasElement, CanvasReleaseRecord>()
+ const canvasByTerminal = new WeakMap<object, HTMLCanvasElement>()
+@@ -219,7 +225,7 @@
+     suspended: initiallySuspended,
+     boxHiddenDeadline: now + HIDDEN_WEBGL_CANVAS_RELEASE_DELAY_MS,
+     occludedDeadline: initiallyOccluded ? now + CHAT_COVER_WEBGL_CANVAS_RELEASE_DELAY_MS : null,
+-    suspendedDeadline: initiallySuspended ? now + HIDDEN_WEBGL_CANVAS_RELEASE_DELAY_MS : null,
++    suspendedDeadline: initiallySuspended ? suspendedDeadline(now) : null,
+     atlasShrunk: false,
+     released: false,
+     tracked: true,
+@@ -281,7 +287,7 @@
+     return
+   }
+   release.suspended = suspended
+-  release.suspendedDeadline = suspended ? Date.now() + HIDDEN_WEBGL_CANVAS_RELEASE_DELAY_MS : null
++  release.suspendedDeadline = suspended ? suspendedDeadline(Date.now()) : null
+   release.syncHiddenState()
+ }
+ 
+--- a/src/renderer/src/lib/pane-manager/terminal-rendering/terminal-webgl-hidden-retention.ts
++++ b/src/renderer/src/lib/pane-manager/terminal-rendering/terminal-webgl-hidden-retention.ts
+@@ -9,6 +9,7 @@
+   type RetainedHiddenEntry
+ } from './terminal-webgl-hidden-retention-ops'
+ import { createFrameStateReader } from './terminal-webgl-sync-frame-scan'
++import { isWindowsRendererHost } from './terminal-webgl-auto-policy'
+ 
+ export type { HiddenWebglRetentionOwner }
+ 
+@@ -17,16 +18,21 @@
+ // so keep the lower budget on full worktree hides.
+ const MAX_RETAINED_HIDDEN_WEBGL_CONTEXTS_MACOS = 12
+ const MAX_RETAINED_HIDDEN_WEBGL_CONTEXTS_NON_MACOS = 4
+-// Match TERMINAL_TAB_HOT_RETAIN_LIMIT for single-pane tabs. Each split still costs one slot.
++// ANGLE retains driver memory even after the drawing buffers collapse. Keep two recent
++// hidden contexts for quick switches, independently of the mounted xterm/PTY budget.
++const MAX_RETAINED_WINDOWS_CONTEXTS = 2
+ const MAX_RETAINED_DESKTOP_TAB_CONTEXTS = 6
+ 
+ export function maxRetainedHiddenWebglContexts(mode: 'full' | 'tab'): number {
+   if (typeof navigator !== 'undefined') {
+     const { userAgent, maxTouchPoints } = navigator
++    if (isWindowsRendererHost()) {
++      return MAX_RETAINED_WINDOWS_CONTEXTS
++    }
+     if (userAgent.includes('Macintosh') && !(maxTouchPoints > 0)) {
+       return MAX_RETAINED_HIDDEN_WEBGL_CONTEXTS_MACOS
+     }
+-    if (mode === 'tab' && /Windows|Linux/.test(userAgent) && !userAgent.includes('Android')) {
++    if (mode === 'tab' && userAgent.includes('Linux') && !userAgent.includes('Android')) {
+       return MAX_RETAINED_DESKTOP_TAB_CONTEXTS
+     }
+   }
+@@ -76,7 +82,8 @@
+   hovered: boolean
+ ): void {
+   const limit = maxRetainedHiddenWebglContexts('tab')
+-  const prioritizeHover = hovered && limit === MAX_RETAINED_DESKTOP_TAB_CONTEXTS
++  const prioritizeHover =
++    hovered && (limit === MAX_RETAINED_DESKTOP_TAB_CONTEXTS || isWindowsRendererHost())
+   let spare = limit - retainedEntries.reduce((sum, entry) => sum + liveContextCount(entry), 0)
+   if (focus !== 'pending') {
+     pendingFocus.delete(lease)
