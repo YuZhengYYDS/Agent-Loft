@@ -9,12 +9,12 @@ export type LogStreamChild = ChildProcessByStdio<Writable, Readable, Readable>
 
 // TCC can attribute terminal access to the detached helper independently of the main app.
 const ORCA_RESPONSIBLE_IDENTIFIERS = new Set([
-  'com.yuzheng.agentloft.studio',
-  'com.yuzheng.agentloft.studio.helper',
-  'com.yuzheng.agentloft.studio.dev',
-  'com.yuzheng.agentloft.studio.dev.helper',
-  'com.yuzheng.agentloft.studio.local',
-  'com.yuzheng.agentloft.studio.local.helper'
+  LOFT_BUNDLE_ID,
+  `${LOFT_BUNDLE_ID}.helper`,
+  `${LOFT_BUNDLE_ID}.dev`,
+  `${LOFT_BUNDLE_ID}.dev.helper`,
+  `${LOFT_BUNDLE_ID}.local`,
+  `${LOFT_BUNDLE_ID}.local.helper`
 ])
 
 const WATCHED_SERVICES = new Set([

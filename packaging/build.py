@@ -103,8 +103,6 @@ def prepare(*, trial=False, stage=None):
             env = dict(os.environ, GIT_CEILING_DIRECTORIES=folder)
             for patch in patches:
                 sp.run(["git", "apply", "--whitespace=nowarn", patch], cwd=source, env=env, check=True)
-            if trial:
-                loft_build.apply_trial_bundle_id(source)
             source.rename(stage)
         if windows:
             import _winapi
@@ -232,7 +230,6 @@ def main():
     if opts.offline_deps:
         require(opts.prepare_only or opts.compile_only or opts.runtime,
                 "Offline packaging requires --runtime")
-        require(not opts.trial, "Offline helper pins apply only to production")
     if not (opts.prepare_only or opts.compile_only):
         require(windows or sys.platform == "darwin", "Desktop packaging requires Windows x64 or macOS")
         if windows:

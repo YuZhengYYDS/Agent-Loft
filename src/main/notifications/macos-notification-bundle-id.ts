@@ -1,4 +1,4 @@
-const MACOS_PACKAGED_BUNDLE_ID = 'com.yuzheng.agentloft.studio'
+const MACOS_PACKAGED_BUNDLE_ID = LOFT_BUNDLE_ID
 
 // Dev launches run a rebranded Electron.app whose bundle ID the launcher exports.
 export function getMacosNotificationBundleId(): string {

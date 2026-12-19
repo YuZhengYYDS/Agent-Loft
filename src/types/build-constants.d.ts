@@ -9,3 +9,6 @@ declare const ORCA_DIAGNOSTICS_TOKEN_URL: string | null
 
 // Full commit the build was made from (`git rev-parse HEAD`); official skill installs pin to it.
 declare const ORCA_BUILD_COMMIT: string
+
+// Bundle ID of the build (production or trial), from the generated src/shared/loft-build.ts.
+declare const LOFT_BUNDLE_ID: string
