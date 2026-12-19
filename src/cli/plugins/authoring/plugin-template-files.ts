@@ -50,13 +50,12 @@ ${body}
 ## Develop
 
 \`\`\`sh
-orca plugin validate .
-orca plugin dev watch .    # loads this folder into Orca and prints its logs and reloads; Ctrl-C unloads it
+agent-loft plugin validate .
+agent-loft plugin dev watch .    # Load in Agent Loft and watch for changes. Press Ctrl-C to stop.
 \`\`\`
 
-Orca names the publisher after where the plugin is installed from: the GitHub or GitLab owner of
-its repository, or \`local\` for a folder. See
-https://github.com/stablyai/orca/blob/main/docs/reference/plugin-authoring.md.
+For local folders, the publisher defaults to \`local\`.
+Run \`agent-loft plugin --help\` to see the available commands.
 `
 }
 
