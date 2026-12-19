@@ -21,6 +21,7 @@ import { tunneledOrcadPairingCode } from './orcad-tunneled-pairing'
 import { OrcadManagedPairingRepairFailedError } from './orcad-managed-pairing-repair-failure'
 import { quotePosixShellUnlessPlain } from '../../../shared/shell/launch/shell-argument-quoting'
 import { RUNTIME_SERVER_REPLACED_STATUS_CODE } from '../../../shared/remote-runtime/host-status/runtime-host-status'
+import { hostCliCommand } from '../../../shared/cli/host-cli-command'
 
 /** Unreachable proves no identity; unpaired is a refusal sealed by the pinned server key. */
 export type OrcadTunnelIdentity =
@@ -76,7 +77,7 @@ export class OrcadManagedIdentityError extends Error {
         'to the host as a different SSH user, or the server was reinstalled), so reconnecting ' +
         `won’t restore access. To pair with the host’s current server, open the ⋯ menu on ` +
         `${environmentName} in Settings › Remote Orca Servers and choose Forget… (or run ` +
-        `\`orca environment forget --environment ${selector} --yes\`), then click ` +
+        `\`${hostCliCommand()} environment forget --environment ${selector} --yes\`), then click ` +
         'Connect on the SSH host',
       detail
     )

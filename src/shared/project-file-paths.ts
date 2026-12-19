@@ -54,6 +54,11 @@ export function legacyManifestMessage(dir: string): string {
   return `${dir} has orca-plugin.json, which Agent Loft 1.7.0 no longer reads. Rename it to agent-loft-plugin.json (mv orca-plugin.json agent-loft-plugin.json in that folder), then try again.`
 }
 
+/** A new install source (a Git repository or catalog entry) that still ships only the old manifest. */
+export function legacySourceManifestMessage(source: string): string {
+  return `${source} has orca-plugin.json, which Agent Loft 1.7.0 no longer reads. Its author must rename it to agent-loft-plugin.json (git mv orca-plugin.json agent-loft-plugin.json); then install it again.`
+}
+
 /** Plugin folders an author or installer names: only agent-loft-plugin.json counts. */
 export function authoringManifestPathSync(dir: string, exists = present): string {
   const [current, legacy] = manifestFiles.map((name) => join(dir, name))

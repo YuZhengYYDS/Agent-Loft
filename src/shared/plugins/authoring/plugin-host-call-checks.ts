@@ -10,6 +10,7 @@ import {
 } from '../workers/plugin-host-api'
 import { PLUGIN_HOST_HAS_SINCE, pluginHostMethodRelease } from '../workers/plugin-host-api-releases'
 import { stripScriptComments } from '../../text/script-comment-stripping'
+import { hostCliCommand } from '../../cli/host-cli-command'
 
 /** What reading one plugin file gave: its text, why it was not read, or null when absent. */
 export type PluginCodeRead = { text: string } | { skipped: string } | null
@@ -250,7 +251,7 @@ export async function pluginHostCallFindings(
     if (spec === null) {
       failure = `${call.file}: calls host method "${call.name}", which Agent Loft's ${thisHostApi} does not have; it is unreleased or misspelled`
     } else if (spec.proposed) {
-      failure = `${call.file}: calls proposed host method "${call.name}"; only development plugins (orca plugin dev) may call it until it is released`
+      failure = `${call.file}: calls proposed host method "${call.name}"; only development plugins (\`${hostCliCommand()} plugin dev\`) may call it until it is released`
     }
     if (failure !== null && guardWorks && guarded.has(call.name)) {
       warnings.push(`${failure}; the orca.host.has('${call.name}') guard skips it`)

@@ -131,12 +131,12 @@ const launch = (agent: TuiAgent, command: string): TerminalMcpLaunchInput => ({
 describe('the host list in an agent terminal', () => {
   it('gives an Agent Teams lead the config after the args its claude-teams subcommand forwards to claude', async () => {
     const hostFolder = await hostList()
-    const input = launch('claude-agent-teams', 'orca claude-teams --foo')
+    const input = launch('claude-agent-teams', 'agent-loft claude-teams --foo')
     const { command, pane } = await withTerminalMcpServers(input, { relay, hostFolder })
 
     const parsed = tokenizeStartupCommand(command!, 'posix')
     const tokens = parsed.ok ? parsed.tokens : []
-    expect(tokens.slice(0, 2)).toEqual(['orca', 'claude-teams'])
+    expect(tokens.slice(0, 2)).toEqual(['agent-loft', 'claude-teams'])
     expect(tokens[2]).toBe('--foo')
     expect(tokens[3]).toMatch(/^--mcp-config=/)
     expect(command).not.toContain(TOKEN)

@@ -23,6 +23,7 @@ import type * as LinearAgentResults from '../../../../shared/linear/agent-result
 import { RuntimeLinearCreateCommands } from './runtime-linear-create-commands'
 import { requireConnectedWorkspaces } from '../../../linear/issues/context/linear-connected-workspaces'
 import { resolveWorkspaceSelector } from '../../../linear/issues/context/workspace-selector-resolution'
+import { hostCliCommand } from '../../../../shared/cli/host-cli-command'
 
 export class RuntimeLinearCommentCommands extends RuntimeLinearCreateCommands {
   async linearIssueAddComment(
@@ -289,7 +290,7 @@ export class RuntimeLinearCommentCommands extends RuntimeLinearCreateCommands {
     cause?: string
   ): LinearAgentAccessError {
     const issue = comment.issue.identifier
-    const readBack = `orca linear issue ${issue} --comments --workspace ${workspaceId} --json`
+    const readBack = `${hostCliCommand()} linear issue ${issue} --comments --workspace ${workspaceId} --json`
     return linearError(
       'linear_write_unconfirmed',
       `Linear may have applied the comment ${verb}, but Orca could not confirm it.`,

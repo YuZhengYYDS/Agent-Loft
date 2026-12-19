@@ -82,7 +82,12 @@ function resolveTargetFile(target: string): string {
   }
   if (!statSync(target).isDirectory()) {
     if (basename(target) === manifestFiles[1]) {
-      throw new Error(legacyManifestMessage(dirname(target)))
+      const current = join(dirname(target), manifestFiles[0])
+      throw new Error(
+        existsSync(current)
+          ? `Agent Loft 1.7.0 no longer reads orca-plugin.json. Validate ${current} instead, and delete the old file once nothing else needs it.`
+          : legacyManifestMessage(dirname(target))
+      )
     }
     return target
   }

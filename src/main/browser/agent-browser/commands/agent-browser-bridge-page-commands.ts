@@ -32,6 +32,7 @@ import {
   ExpectedPageUrlGuard,
   getRequestedPageUrl
 } from '../../cdp/input/browser-expected-page-url'
+import { hostCliCommand } from '../../../../shared/cli/host-cli-command'
 
 /** Keep JSON results stable across CLI payload versions. */
 export type BrowserDialogAnswer = { accepted: boolean; browserPageId?: string; checkedUrl?: string }
@@ -99,7 +100,7 @@ export abstract class AgentBrowserBridgeUtilityCommands extends AgentBrowserBrid
     throw new BrowserError(
       'browser_no_dialog',
       passkeyRequest
-        ? `No JavaScript dialog is open on this page. ${formatBrowserPasskeyRequest(passkeyRequest.origin, `orca dialog dismiss --page ${target.browserPageId}`)}`
+        ? `No JavaScript dialog is open on this page. ${formatBrowserPasskeyRequest(passkeyRequest.origin, `${hostCliCommand()} dialog dismiss --page ${target.browserPageId}`)}`
         : 'No JavaScript dialog is open on this page'
     )
   }

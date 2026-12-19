@@ -20,6 +20,7 @@ import {
   type ServeParkRecord,
   type ServeSupervisorRegistration
 } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
+import { hostCliCommand } from '../../../shared/cli/host-cli-command'
 
 export type ServeInstallParkResult =
   | { kind: 'parked' }
@@ -276,10 +277,10 @@ export function serveInstallRefusalMessage(
 ): string {
   const pids = result.pids.slice(0, 10).join(', ')
   if (result.reason === 'unresponsive') {
-    return `Background orca serve services (process IDs: ${pids}) did not pause for the update in time. Agent Loft remains open; retry the update, or stop those services first.`
+    return `Background ${hostCliCommand()} serve services (process IDs: ${pids}) did not pause for the update in time. Agent Loft remains open; retry the update, or stop those services first.`
   }
   if (result.reason === 'busy') {
     return 'Another Agent Loft window is already installing this update. Agent Loft remains open; retry in a minute.'
   }
-  return `Close the other Agent Loft instances (process IDs: ${pids}) before installing this update. Background orca serve instances also need to stop. Agent Loft remains open; retry the update after closing them.`
+  return `Close the other Agent Loft instances (process IDs: ${pids}) before installing this update. Background ${hostCliCommand()} serve instances also need to stop. Agent Loft remains open; retry the update after closing them.`
 }

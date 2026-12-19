@@ -4,6 +4,7 @@ import {
   TerminalHostCapError,
   terminalUsageNotice
 } from './terminal-host-cap-refusal'
+import { hostCliCommand } from '../../../cli/host-cli-command'
 
 describe('terminal host cap', () => {
   it('reads the counts back from any wrapping of the refusal message', () => {
@@ -17,8 +18,9 @@ describe('terminal host cap', () => {
   })
 
   it('names terminal usage from 90% of the cap, and not below it', () => {
+    const cli = hostCliCommand()
     expect(terminalUsageNotice({ terminalsInUse: 231, maxTerminals: 256 })).toBe(
-      '231 of 256 in use on this computer; release finished workers with `orca orchestration worker-release --dispatch <dispatch_id>` (list them with `orca orchestration worker-list --terminal-state reclaimable`)'
+      `231 of 256 in use on this computer; release finished workers with \`${cli} orchestration worker-release --dispatch <dispatch_id>\` (list them with \`${cli} orchestration worker-list --terminal-state reclaimable\`)`
     )
     expect(terminalUsageNotice({ terminalsInUse: 9, maxTerminals: 10 })).toContain('9 of 10')
     expect(terminalUsageNotice({ terminalsInUse: 230, maxTerminals: 256 })).toBeUndefined()

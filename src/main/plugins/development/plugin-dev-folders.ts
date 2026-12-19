@@ -1,5 +1,7 @@
 import { realpath, stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
+import { authoringManifestPath } from '../../../shared/project-file-paths'
+import { hostCliCommand } from '../../../shared/cli/host-cli-command'
 import {
   PLUGIN_INVALID_CODE,
   PLUGIN_NOT_FOUND_CODE,
@@ -130,6 +132,19 @@ export async function loadPluginDevFolder(input: PluginDevLoadInput): Promise<Pl
   const existing = await findStoredPath(stored, real)
   const path = existing ?? real
   if (!existing) {
+    // Folders added before 1.7.0 keep loading; a new one must already use agent-loft-plugin.json.
+    await authoringManifestPath(real).catch((error: unknown) => {
+      throw new PluginCliError(
+        'invalid_argument',
+        error instanceof Error ? error.message : String(error),
+        {
+          path: real,
+          nextSteps: [
+            `Rename orca-plugin.json to agent-loft-plugin.json, then run \`${hostCliCommand()} plugin dev load <dir>\` again.`
+          ]
+        }
+      )
+    })
     input.writes.setDevPluginPaths([...stored, real])
   }
   const pending = refusedAddsOf(service)

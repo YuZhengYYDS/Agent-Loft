@@ -180,5 +180,8 @@ it('scaffolds only the new manifest and refuses an orca-plugin.json folder with 
   writeFileSync(current, '{')
   expect(await readPluginManifestText(dir)).toBe('{')
   expect(await validatePluginTarget(dir)).toMatchObject({ file: current, valid: false })
+  await expect(validatePluginTarget(legacy)).rejects.toThrow(
+    /Validate .*agent-loft-plugin\.json instead/
+  )
   expect(warn).toHaveBeenCalledTimes(1)
 })
