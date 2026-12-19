@@ -1,3 +1,7 @@
+> **Agent Loft desktop.** This repository is the source of the Agent Loft desktop workbench. It is built on [Orca v1.4.312](https://github.com/stablyai/orca/tree/v1.4.312) by Lovecast Inc., used under the MIT license in [LICENSE](LICENSE) (also shipped as [packaging/ORCA-LICENSE](packaging/ORCA-LICENSE)). Agent Loft's own license is [packaging/LICENSE](packaging/LICENSE). Build instructions: [packaging/README.md](packaging/README.md). The original Orca README follows unchanged.
+>
+> **Agent Loft 桌面版。** 本仓库是 Agent Loft 桌面工作台源码，基于 Lovecast Inc. 的 Orca v1.4.312（MIT 许可，见 [LICENSE](LICENSE)）。构建方法见 [packaging/README.md](packaging/README.md)。以下为 Orca 原始 README。
+
 <h1 align="center">
   <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>

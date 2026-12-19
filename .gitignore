@@ -163,3 +163,7 @@ ci-shards/
 /.build/windows-native-benchmark/
 
 .local/static-analysis-research/
+
+# Agent Loft desktop build stage and build-time files (packaging/build.py)
+/.loft-core
+/src/shared/loft-build.ts
