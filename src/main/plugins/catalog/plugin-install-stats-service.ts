@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import { readFile, stat, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
@@ -7,7 +8,7 @@ import {
 import { writePluginFileAtomically } from '../installation/plugin-atomic-file-write'
 import { fetchBoundedJson } from './plugin-bounded-json-fetch'
 
-export const PLUGIN_INSTALL_STATS_URL = 'https://orca.dev/plugins/stats.json'
+export const PLUGIN_INSTALL_STATS_URL = ''
 const PLUGIN_INSTALL_STATS_MAX_BYTES = 2 * 1024 * 1024
 const PLUGIN_INSTALL_STATS_FETCH_TIMEOUT_MS = 30_000
 // Why 6h: the file is rebuilt daily; counts are display-only, so staleness costs nothing.
@@ -50,6 +51,9 @@ export class PluginInstallStatsService {
 
   /** Cached counts by plugin key; starts a background refresh when they are stale. */
   async getInstallCounts(): Promise<Record<string, number>> {
+    if (LOFT_LOCAL_ONLY) {
+      return {}
+    }
     await this.load()
     this.refreshIfStale()
     return this.current?.installs ?? {}
@@ -155,6 +159,9 @@ export async function fetchPluginInstallStats(
   fetcher: typeof fetch = fetch,
   url = PLUGIN_INSTALL_STATS_URL
 ): Promise<PluginInstallStats> {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const json = await fetchBoundedJson(fetcher, url, {
     label: 'plugin install-stats',
     maxBytes: PLUGIN_INSTALL_STATS_MAX_BYTES,

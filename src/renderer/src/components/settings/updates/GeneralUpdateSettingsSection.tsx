@@ -6,17 +6,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
-import { GeneralRemoteServerUpdates } from './GeneralRemoteServerUpdates'
-import { ReleaseChannelSection } from './ReleaseChannelSection'
-import { UpdateDelaySetting } from './UpdateDelaySetting'
-import { AutomaticUpdatesSetting } from './AutomaticUpdatesSetting'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useNow } from '@/lib/window-activity/use-now'
-import {
-  getOrcaCloudTeamCapabilities,
-  teamDisablesUpdatesFor
-} from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
@@ -51,22 +41,6 @@ export function GeneralUpdateSettingsSection({
   const [appVersion, setAppVersion] = useState<string | null>(null)
   const installTarget = useAppStoreKey('retainedUpdateTarget')
   const appIcon = useAppStoreKey('settings', (settings) => settings?.appIcon)
-  const automaticUpdateMode = useAppStoreKey('settings', (settings) =>
-    resolveAutomaticUpdateMode(settings)
-  )
-  const teamPolicy = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
-  )
-  const teamDelayDays = teamPolicy?.updateDelayDays
-  const updatesDisabledByTeam = teamDisablesUpdatesFor(teamPolicy, appVersion)
-  // The delay only matters when something will check: hidden when the team turns updates off, or
-  // when the user turned checks off and the team neither sets a delay nor forces updates.
-  const showUpdateDelay =
-    !updatesDisabledByTeam &&
-    (automaticUpdateMode !== 'off' ||
-      teamDelayDays !== undefined ||
-      teamPolicy?.forceUpdates === true)
   const [failedRestartTarget, setFailedRestartTarget] = useState<typeof installTarget>(null)
   const showManualRestart =
     updateStatus.installOnQuit === true &&
@@ -79,9 +53,6 @@ export function GeneralUpdateSettingsSection({
     60_000,
     updateStatus.state === 'not-available' && Boolean(updateStatus.delayedUpdate)
   )
-  // Hide channel switching behind Option/Alt-click because it can downgrade to unvetted builds.
-  const [channelSwitcherRevealed, setChannelSwitcherRevealed] = useState(false)
-
   useEffect(() => {
     let cancelled = false
     void window.api.updater.getVersion().then((version) => {
@@ -125,8 +96,8 @@ export function GeneralUpdateSettingsSection({
   const model = getUpdateStatusRowModel(updateStatus, {
     showManualRestart,
     retainedVersion: nextRetainedVersion,
-    canSkipDelay: teamDelayDays === undefined,
-    updatesDisabledByTeam,
+    canSkipDelay: false,
+    updatesDisabledByTeam: false,
     now
   })
 
@@ -138,13 +109,6 @@ export function GeneralUpdateSettingsSection({
         // The header sits 4px in; this lines a ghost action's text up with the rows' 20px right edge.
         headerAction ? <div className="pe-2">{headerAction}</div> : undefined
       }
-      onHeaderClick={(event) => {
-        // Only the title reveals channels; an Option-click on the header's Star must stay a star.
-        const onAction = event.target instanceof Element && event.target.closest('button')
-        if (event.altKey && !onAction) {
-          setChannelSwitcherRevealed((revealed) => !revealed)
-        }
-      }}
     >
       <SearchableSetting
         title={t(
@@ -167,12 +131,6 @@ export function GeneralUpdateSettingsSection({
           onRestart={handleRestartToUpdate}
         />
       </SearchableSetting>
-      {isWebClientLocation() ? null : (
-        <AutomaticUpdatesSetting appVersion={appVersion} forceVisible={showAllRows} />
-      )}
-      {showUpdateDelay ? <UpdateDelaySetting forceVisible={showAllRows} /> : null}
-      {channelSwitcherRevealed ? <ReleaseChannelSection /> : null}
-      <GeneralRemoteServerUpdates forceVisible={showAllRows} />
     </SettingsGroup>
   )
 }

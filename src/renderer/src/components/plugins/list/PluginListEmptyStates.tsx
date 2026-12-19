@@ -77,17 +77,12 @@ export function PluginPageMissing({
 }
 
 /** The Installed or Updates filter with nothing installed. */
-export function PluginNoneInstalled({ onBrowse }: { onBrowse: () => void }): React.JSX.Element {
+export function PluginNoneInstalled(_props: { onBrowse: () => void }): React.JSX.Element {
   const t = useTranslate()
   return (
     <PluginCatalogEmptyState
       icon={Blocks}
       title={t('auto.components.settings.PluginManager.noneInstalledTitle', 'No plugins installed')}
-      action={
-        <Button variant="outline" size="sm" onClick={onBrowse}>
-          {t('auto.components.settings.PluginManager.browseAll', 'Browse all plugins')}
-        </Button>
-      }
     />
   )
 }

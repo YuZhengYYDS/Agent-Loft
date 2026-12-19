@@ -90,6 +90,9 @@ export const PLUGIN_INSTALL_METHODS = [
     params: PluginInstallParams,
     handler: async (params, context) => {
       const services = await requireInstallServices()
+      if (params.source.kind !== 'local-path') {
+        throw new Error('Install plugins from a local folder.')
+      }
       const outcome = await installPluginFromCli(
         installDeps(services, context),
         params.source,

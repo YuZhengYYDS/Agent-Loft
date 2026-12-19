@@ -1,4 +1,5 @@
-export const ORCA_CLOUD_OIDC_ISSUER = 'https://oidc.orca.dev'
+import { LOFT_LOCAL_ONLY } from '../../loft-local-only'
+export const ORCA_CLOUD_OIDC_ISSUER = ''
 export const ORCA_CLOUD_OIDC_AUDIENCE = 'sts.amazonaws.com'
 export const ORCA_CLOUD_OIDC_TTL_SECONDS = 300
 
@@ -35,6 +36,9 @@ export function buildProjectOidcClaims(args: {
   issuer?: string
   audience?: string
 }): ProjectOidcClaims {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const iat = Math.floor(args.nowSeconds ?? Date.now() / 1000)
   const ttl = Math.max(60, Math.min(900, args.ttlSeconds ?? ORCA_CLOUD_OIDC_TTL_SECONDS))
   return {
@@ -58,6 +62,9 @@ export function buildAwsOidcTrustPolicyJson(args: {
   issuer?: string
   audience?: string
 }): string {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Project OIDC is unavailable in Agent Loft.')
+  }
   const issuer = args.issuer ?? ORCA_CLOUD_OIDC_ISSUER
   const issuerHost = issuer.replace(/^https?:\/\//, '').replace(/\/+$/, '')
   const audience = args.audience ?? ORCA_CLOUD_OIDC_AUDIENCE

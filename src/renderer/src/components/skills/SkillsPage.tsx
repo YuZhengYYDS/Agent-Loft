@@ -21,7 +21,6 @@ import {
   SkillsEmptyState,
   SkillsListSkeleton,
   SkillsNoMatchesState,
-  SkillsRemoteShareNotice,
   SkillsScanErrorBand
 } from './catalog/skills-page-states'
 import { SkillsPageDialogs } from './SkillsPageDialogs'
@@ -159,19 +158,14 @@ export default function SkillsPage(): React.JSX.Element {
 
   useEffect(() => {
     if (pendingSkillsSharedView) {
-      setView('shared')
-      setFilters(NO_FILTERS)
       clearPendingSkillsSharedView()
     }
   }, [clearPendingSkillsSharedView, pendingSkillsSharedView])
 
   useEffect(() => {
-    if (!pendingSkillShareId) {
-      return
+    if (pendingSkillShareId) {
+      clearPendingSkillShare()
     }
-    setInstallLink(`https://app.orca.dev/skills/share/${pendingSkillShareId}`)
-    setInstallOpen(true)
-    clearPendingSkillShare()
   }, [clearPendingSkillShare, pendingSkillShareId])
 
   const exitSelection = useCallback((): void => {
@@ -350,10 +344,6 @@ export default function SkillsPage(): React.JSX.Element {
       ) : null}
       {deleteFlow.result ? (
         <SkillDeleteResultBand result={deleteFlow.result} onDismiss={deleteFlow.dismissResult} />
-      ) : null}
-
-      {view === 'skills' && hostLabel && !local ? (
-        <SkillsRemoteShareNotice hostLabel={hostLabel} />
       ) : null}
 
       <RailPageScroll as="section" className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto">

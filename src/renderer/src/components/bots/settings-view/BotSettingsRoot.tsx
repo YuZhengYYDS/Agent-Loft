@@ -1,5 +1,5 @@
 // The settings view's root: the bot's card, then Agent, Schedule, Soul and memory, Access and Notifications, then Delete.
-import { useContext, useState } from 'react'
+import { useContext } from 'react'
 import {
   Activity,
   BookOpen,
@@ -10,7 +10,6 @@ import {
   Moon,
   Plug,
   Server,
-  Share2,
   Shield,
   Smile,
   Trash2,
@@ -19,7 +18,6 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAccessRequests } from '@/lib/bot-access-requests'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -47,9 +45,6 @@ import {
 } from '../bot-settings-row-states'
 import { useBotTools } from '../bot-tool-checks'
 import { useDeleteBot } from '../use-delete-bot'
-import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
-import { BotShareFlow } from '../sharing/BotShareFlow'
-import { BotSharedFromLine } from './BotSharedFromLine'
 import { BotSharingGroup } from './BotSharingPage'
 import { useBotComputerName } from './BotComputerPage'
 import type { BotSettingsPage } from './bot-settings-place'
@@ -284,13 +279,9 @@ export function BotSettingsRoot({
   const permissionValue = useBotPermissionRowValue(bot, computer)
   const deleteBot = useDeleteBot(bot)
   const controlsOff = useContext(SettingsControlsOffContext)
-  const shareLabel = t('bots.settingsView.shareAction', 'Share')
-  const sharingOffered = useTeamSharingOffered()
-  const [sharingCopy, setSharingCopy] = useState(false)
   const picture = useBotPictureSetting(bot, update)
   return (
     <>
-      {sharingCopy ? <BotShareFlow bot={bot} onClose={() => setSharingCopy(false)} /> : null}
       <div className="rounded-[10px] bg-foreground/[0.035] p-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <fieldset disabled={controlsOff} className="contents">
@@ -309,27 +300,6 @@ export function BotSettingsRoot({
                 className="text-sm font-semibold leading-5"
               />
             </fieldset>
-            <BotSharedFromLine bot={bot} />
-          </div>
-          <div data-slot="bot-settings-actions" className="flex shrink-0 items-center gap-0.5">
-            <Tooltip>
-              {/* The span keeps the tooltip on hover while the button is off (its host is offline). */}
-              <TooltipTrigger asChild>
-                <span className="inline-flex">
-                  <Button
-                    variant="muted-field-icon"
-                    size="icon-sm"
-                    className="size-7"
-                    aria-label={shareLabel}
-                    disabled={controlsOff}
-                    onClick={() => (sharingOffered ? open('sharing') : setSharingCopy(true))}
-                  >
-                    <Share2 className="size-3.5" />
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">{shareLabel}</TooltipContent>
-            </Tooltip>
           </div>
         </div>
       </div>

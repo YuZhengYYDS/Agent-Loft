@@ -12,12 +12,9 @@ import {
   subscribeLocalRuntimeCapabilityObservation
 } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 import { IMESSAGE_HOST_CAPABILITY } from '../../../../shared/connector-imessage-contract'
-import { MessageCircle, Webhook } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useBotDiscord } from '@/lib/bot-discord-state'
-import { useBotGitHub } from '@/lib/bot-github-state'
 import { useBotLark } from '@/lib/bot-lark-state'
-import { useBotLinear } from '@/lib/bot-linear-state'
 import { imessageState } from '@/lib/bot-imessage-state'
 import { useBotTelegram } from '@/lib/bot-telegram-state'
 import {
@@ -29,12 +26,8 @@ import {
   type Bot
 } from '../../../../shared/bot-types'
 import { localConnectorStartupError } from './bot-connector-status'
-import { DiscordIcon } from '../icons/DiscordIcon'
-import { GitHubIcon } from '../icons/GitHubIcon'
 import { GoogleIcon } from '../icons/GoogleIcon'
 import { LarkIcon } from '../icons/LarkIcon'
-import { LinearIcon } from '../icons/LinearIcon'
-import { SlackIcon } from '../icons/SlackIcon'
 import { TelegramIcon } from '../icons/TelegramIcon'
 import { useWebhooksConnector } from './webhooks/use-webhooks-connector'
 
@@ -59,8 +52,6 @@ export type BotConnector = {
 
 /** Where people can reach a bot, in the order every connector list shows them. */
 export const BOT_CONNECTORS: readonly BotConnector[] = [
-  { id: 'slack', label: 'Slack', Icon: SlackIcon, available: true, add: 'link' },
-  { id: 'discord', label: 'Discord', Icon: DiscordIcon, available: true, add: 'link' },
   {
     id: 'telegram',
     get label() {
@@ -79,18 +70,7 @@ export const BOT_CONNECTORS: readonly BotConnector[] = [
     available: true,
     add: 'link'
   },
-  { id: 'google', label: 'Google', Icon: GoogleIcon, available: true, add: 'link' },
-  { id: 'linear', label: 'Linear', Icon: LinearIcon, available: true, add: 'link' },
-  { id: 'github', label: 'GitHub', Icon: GitHubIcon, available: true, add: 'link' },
-  {
-    id: 'webhooks',
-    get label() {
-      return translate('bots.webhooks.name', 'Webhooks')
-    },
-    Icon: Webhook,
-    available: true,
-    add: 'chat'
-  }
+  { id: 'google', label: 'Google', Icon: GoogleIcon, available: true, add: 'link' }
 ]
 
 /** The connectors that link an account, for lists of linked accounts across bots. */
@@ -100,28 +80,16 @@ export const ACCOUNT_CONNECTORS = BOT_CONNECTORS.filter((connector) => connector
 export function useBotConnectorAvailable(
   hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
 ): (connector: BotConnector) => boolean {
-  const linear = useBotLinear(hostId)
-  const github = useBotGitHub(hostId)
-  const discord = useBotDiscord(hostId)
   const telegram = useBotTelegram(hostId)
   const lark = useBotLark(hostId)
   const cloudOn = {
-    linear: cloudHasIt(linear.status),
-    github: cloudHasIt(github.status),
-    discord: discord.status === 'ready' && discord.discord.allowed,
     telegram: localConnectorAvailable(telegram),
     lark: localConnectorAvailable(lark)
   }
   return (connector) =>
     connector.available &&
     connector.add === 'link' &&
-    (connector.id === 'linear' ||
-    connector.id === 'github' ||
-    connector.id === 'discord' ||
-    connector.id === 'telegram' ||
-    connector.id === 'lark'
-      ? cloudOn[connector.id]
-      : true)
+    (connector.id === 'telegram' || connector.id === 'lark' ? cloudOn[connector.id] : true)
 }
 
 /** The same test the bot's Connectors settings use, for connectors a bot's own record shows. */
@@ -198,10 +166,6 @@ export function useBotConnectorState(bot: Bot): {
         ? webhooks === 'added'
         : connectorAdded(bot, connector.id, supported ? linkedId : null)
   }
-}
-
-function cloudHasIt(status: 'loading' | 'off' | 'ready' | 'failed'): boolean {
-  return status === 'ready' || status === 'failed'
 }
 
 export function localConnectorAvailable(view: { status: string; error?: string }): boolean {

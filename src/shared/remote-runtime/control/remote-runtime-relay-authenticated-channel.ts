@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../loft-local-only'
 import type { PairedRuntimeConnection } from '../pairing/paired-runtime-connection'
 import { parseRuntimeRelayEndpoint } from '../pairing/runtime-relay-endpoint'
 import { RemoteRuntimeClientError } from '../remote-runtime-client-error'
@@ -56,6 +57,9 @@ export function relayRuntimeChannelOpener(
   }
 ): AuthenticatedRuntimeChannelOpener {
   return (events) => {
+    if (LOFT_LOCAL_ONLY) {
+      return { ok: false, error: credentialUnavailableError() }
+    }
     const entry = config.store.entry()
     const dial = entry ? credentialToDial(entry, Date.now()) : null
     if (!entry || !dial) {

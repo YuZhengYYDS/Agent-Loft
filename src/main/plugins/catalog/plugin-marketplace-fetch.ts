@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import { tmpdir } from 'node:os'
 import {
   PLUGIN_MARKETPLACE_FILENAME,
@@ -75,6 +76,9 @@ export async function fetchPluginMarketplace(
   source: PluginMarketplaceRegisteredSource,
   options: FetchPluginMarketplaceOptions = {}
 ): Promise<PluginMarketplaceFetchResult> {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const { url } = source.source
   const cached = options.cachedSnapshot
   if (cached?.schemaVersion === 2) {

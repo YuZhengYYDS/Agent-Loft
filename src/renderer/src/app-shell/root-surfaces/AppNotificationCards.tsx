@@ -11,7 +11,6 @@ import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/pr
 import { AppRailIntroHost } from '../../components/app-rail/intro/AppRailIntroHost'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { NotificationCardStack } from '../../components/notifications/NotificationCardStack'
-import { StarNagCard } from '../../components/star-nag/StarNagCard'
 import { WorkspaceCleanupRunCard } from '../../components/workspace-cleanup/removal/run/WorkspaceCleanupRunCard'
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { OverlayBoundary } from './app-root-surface-boundaries'
@@ -34,12 +33,6 @@ const UpdateCard = lazy(() =>
     default: module.UpdateCard
   }))
 )
-const UnexpectedSignoutCard = lazy(() =>
-  import('../../components/unexpected-signout/UnexpectedSignoutCard').then((module) => ({
-    default: module.UnexpectedSignoutCard
-  }))
-)
-
 export const AGENT_CLI_INVITE_AFTER_ONBOARDING_MS = 48 * 60 * 60 * 1000
 
 /** New users get the auto-update ask once they've lived with Orca for two days. */
@@ -144,21 +137,9 @@ export function AppNotificationCards({
             </OverlayBoundary>
           </Suspense>
         ) : null}
-        {mainWindow ? (
-          <Suspense fallback={null}>
-            <OverlayBoundary boundaryId="overlay.unexpected-signout" resetKey={activeView}>
-              <UnexpectedSignoutCard />
-            </OverlayBoundary>
-          </Suspense>
-        ) : null}
         <OverlayBoundary boundaryId="overlay.workspace-cleanup-run" resetKey={activeView}>
           <WorkspaceCleanupRunCard />
         </OverlayBoundary>
-        {mainWindow ? (
-          <OverlayBoundary boundaryId="overlay.star-nag" resetKey={activeView}>
-            <StarNagCard />
-          </OverlayBoundary>
-        ) : null}
         {mainWindow ? (
           <OverlayBoundary boundaryId="overlay.codex-shared-settings-notice" resetKey={activeView}>
             <CodexSharedSettingsNoticeCard />

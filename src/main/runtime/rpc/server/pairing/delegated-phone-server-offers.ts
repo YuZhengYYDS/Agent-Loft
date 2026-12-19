@@ -10,7 +10,7 @@ import type {
   PairedDesktopMobileOfferResult,
   PairedDesktopRevokeMobileResult
 } from '../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import type { MobilePairingOffer, PairingOfferUnavailable } from '../runtime-rpc-pairing-types'
+import type { MobilePairingOffer } from '../runtime-rpc-pairing-types'
 import { isPairedMobileDevice, type DeviceEntry } from './device-entry'
 import {
   getDefaultPairingAddress,
@@ -22,14 +22,8 @@ import type { RuntimeRpcMobilePairing } from '../runtime-rpc-mobile-pairing'
 // Unscanned chained offers expire quickly so a leaked QR stops working on its own.
 const DELEGATED_OFFER_TTL_MS = 10 * 60 * 1000
 
-const NO_LAN_ROUTE_GUIDANCE =
-  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with Orca Relay on your computer, or open this server to your network.'
-
-const DESKTOP_NO_LAN_ROUTE_GUIDANCE =
-  'This host only listens on itself, so your phone can’t reach it on your local network. Use Orca Relay instead.'
-
-const NO_ROUTE_GUIDANCE =
-  'Sign this server in to Orca so your phone can reach it through Orca Relay while your computer sleeps.'
+const NO_LAN_ROUTE_GUIDANCE = 'No direct route is available on this network.'
+const DIRECT_PAIRING_ONLY = 'Only direct pairing is available in Agent Loft.'
 
 type ChainedOfferServer = Pick<
   RuntimeRpcMobilePairing,
@@ -51,7 +45,6 @@ export async function createDelegatedPhoneServerOffer(
     {
       connectionMode: params.connectionMode ?? 'local-only',
       name: caller.name,
-      fallbackToLocalOnRelayFailure: true,
       noLanGuidance: NO_LAN_ROUTE_GUIDANCE,
       revokedGuidance: 'This phone was unpaired.'
     },
@@ -82,8 +75,7 @@ export async function createPairedDesktopMobileOffer(
       connectionMode: params.connectionMode,
       rotate: params.rotate,
       name: `Mobile ${new Date().toLocaleDateString()}`,
-      fallbackToLocalOnRelayFailure: false,
-      noLanGuidance: DESKTOP_NO_LAN_ROUTE_GUIDANCE,
+      noLanGuidance: NO_LAN_ROUTE_GUIDANCE,
       revokedGuidance: 'This computer’s pairing was revoked.'
     },
     lookup
@@ -104,12 +96,14 @@ async function createChainedMobileOffer(
     connectionMode: 'automatic' | 'local-only'
     rotate?: boolean
     name: string
-    fallbackToLocalOnRelayFailure: boolean
     noLanGuidance: string
     revokedGuidance: string
   },
   lookup?: DefaultRouteInterfaceLookup
 ): Promise<PairedDesktopMobileOfferResult> {
+  if (options.connectionMode !== 'local-only') {
+    return { available: false, reason: 'no_route', guidance: DIRECT_PAIRING_ONLY }
+  }
   // STA-2370: never widen for a chained offer. A direct route only when the listener already answers off this host.
   const bound = server.getBoundWebSocketHost()
   const address =
@@ -139,31 +133,13 @@ async function mintOffer(
   server: Pick<RuntimeRpcMobilePairing, 'createMobilePairingOffer'>,
   offer: Omit<Parameters<RuntimeRpcMobilePairing['createMobilePairingOffer']>[0], 'connectionMode'>,
   address: string | null,
-  options: {
-    connectionMode: 'automatic' | 'local-only'
-    fallbackToLocalOnRelayFailure: boolean
-    noLanGuidance: string
-  }
+  options: { noLanGuidance: string }
 ): Promise<PairedDesktopMobileOfferResult> {
-  const direct = address !== null
-  if (options.connectionMode === 'automatic') {
-    // The server's own Relay sign-in and team policy decide whether it can mint here.
-    const relayed = await server.createMobilePairingOffer({ ...offer, connectionMode: 'automatic' })
-    // A newer request took the mint's turn: retrying beats a LAN-only pairing that refuses Relay.
-    if (
-      relayed.available ||
-      !options.fallbackToLocalOnRelayFailure ||
-      !address ||
-      relayed.relayFailure?.code === 'relay_request_superseded'
-    ) {
-      return answer(relayed, direct)
-    }
-  }
   if (!address) {
     return {
       available: false,
       reason: 'no_route',
-      guidance: options.connectionMode === 'automatic' ? NO_ROUTE_GUIDANCE : options.noLanGuidance
+      guidance: options.noLanGuidance
     }
   }
   return answer(
@@ -177,8 +153,7 @@ function answer(offer: MobilePairingOffer, direct: boolean): PairedDesktopMobile
     return {
       available: false,
       reason: offer.reason,
-      guidance: phoneGuidance(offer),
-      ...(offer.relayFailure ? { relayFailure: offer.relayFailure } : {})
+      guidance: offer.guidance
     }
   }
   return {
@@ -188,20 +163,6 @@ function answer(offer: MobilePairingOffer, direct: boolean): PairedDesktopMobile
     connectionMode: offer.connectionMode,
     direct,
     offerExpiresAt: offer.offerExpiresAt
-  }
-}
-
-// The caller can act on the server's Relay sign-in; anything else is worth one more try.
-function phoneGuidance(offer: PairingOfferUnavailable): string {
-  switch (offer.relayFailure?.code) {
-    case undefined:
-      return offer.reason === 'relay_mint_failed' ? NO_ROUTE_GUIDANCE : offer.guidance
-    case 'relay_signed_out':
-      return NO_ROUTE_GUIDANCE
-    case 'relay_not_entitled':
-      return 'Orca Relay isn’t included with the Orca account this server is signed in to.'
-    default:
-      return 'Orca Relay could not create a pairing invite for this server. Try again.'
   }
 }
 

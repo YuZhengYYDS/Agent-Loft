@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import { net } from 'electron'
 import { parse } from 'yaml'
 import {
@@ -14,7 +15,7 @@ import { raceWithAbort } from './updater-release-delay'
 
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
+const RELEASES_DOWNLOAD_BASE = 'https://github.com/YuZhengYYDS/Agent-Loft/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {
@@ -81,6 +82,9 @@ export function requestReleaseHead(
   redirect: 'manual' | 'follow' = 'manual',
   signal?: AbortSignal
 ): Promise<ReleaseHeadResponse | null> {
+  if (LOFT_LOCAL_ONLY) {
+    return Promise.resolve(null)
+  }
   if (signal?.aborted) {
     return Promise.resolve(null)
   }
@@ -150,7 +154,7 @@ async function getReleaseAssetReadiness(
     forceManualRedirect ||
     (process.platform === 'win32' &&
       (isRelativeAsset ||
-        /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName)))
+        /^https:\/\/github\.com\/YuZhengYYDS\/Agent-Loft\/releases\/download\//i.test(assetName)))
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, assetName.split('/').findLast(Boolean) ?? assetName)
     : assetName

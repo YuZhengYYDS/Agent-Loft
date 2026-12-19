@@ -78,6 +78,13 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
   }
 
   async createMobilePairingOffer(args: MobilePairingOfferArgs): Promise<MobilePairingOffer> {
+    // Refuse a stale or forged request before changing listener exposure or touching device keys.
+    if (args.connectionMode !== 'local-only') {
+      return pairingUnavailable(
+        'relay_mint_failed',
+        'Only direct pairing is available in Agent Loft.'
+      )
+    }
     // Network pairing opts into LAN exposure before advertising a direct endpoint.
     try {
       if (args.exposure !== 'as-bound') {
@@ -92,54 +99,8 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
     }
     const reach = args.reach ?? 'network'
     const offerArgs = { ...args, reach }
-    if (args.connectionMode === 'local-only') {
-      this.mobilePairingOfferGeneration += 1
-      return this.createMobilePairingOfferSerial(offerArgs, this.mobilePairingOfferGeneration)
-    }
-    const address = args.address ?? null
-    const rotate = args.rotate === true
-    const inFlight = this.mobileRelayPairingOfferInFlight
-    if (
-      inFlight?.generation === this.mobilePairingOfferGeneration &&
-      inFlight.address === address &&
-      inFlight.reach === reach &&
-      inFlight.createdByDeviceId === args.createdByDeviceId &&
-      (inFlight.rotate || !rotate)
-    ) {
-      return inFlight.request
-    }
-    // Why: every request that is not coalesced above supersedes the older one, rotating or not.
-    const generation = ++this.mobilePairingOfferGeneration
-    const request = this.mobileRelayPairingOfferQueue.then(() =>
-      generation === this.mobilePairingOfferGeneration
-        ? this.createMobilePairingOfferSerial(offerArgs, generation)
-        : this.relayPairingRequestSuperseded()
-    )
-    this.mobileRelayPairingOfferQueue = request.then(
-      () => undefined,
-      () => undefined
-    )
-    this.mobileRelayPairingOfferInFlight = {
-      generation,
-      address,
-      reach,
-      rotate,
-      createdByDeviceId: args.createdByDeviceId,
-      request
-    }
-    void request.then(
-      () => {
-        if (this.mobileRelayPairingOfferInFlight?.request === request) {
-          this.mobileRelayPairingOfferInFlight = null
-        }
-      },
-      () => {
-        if (this.mobileRelayPairingOfferInFlight?.request === request) {
-          this.mobileRelayPairingOfferInFlight = null
-        }
-      }
-    )
-    return request
+    this.mobilePairingOfferGeneration += 1
+    return this.createMobilePairingOfferSerial(offerArgs, this.mobilePairingOfferGeneration)
   }
 
   protected async createMobilePairingOfferSerial(

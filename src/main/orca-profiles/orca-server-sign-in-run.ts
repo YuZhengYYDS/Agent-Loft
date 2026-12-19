@@ -32,7 +32,6 @@ import {
   type ServerSignInApprovalDeps
 } from './orca-server-sign-in-approval'
 
-const DEFAULT_SERVER_CLIENT_ID = 'orca-server'
 const HOSTED_CODE_PAGE_PATH = '/v1/desktop/auth/server-sign-in/code'
 // The cloud's code lives 5 minutes; a flow nobody finishes stops holding the host after 10.
 const FLOW_TTL_MS = 10 * 60 * 1000
@@ -79,7 +78,7 @@ export async function runServerSignIn(
     throw new Error(`Orca can't save your sign-in on this server: ${storage.reason}`)
   }
   assertMayStart(deps, intentOf(provider))
-  const clientId = deps.env?.ORCA_CLOUD_SERVER_CLIENT_ID?.trim() || DEFAULT_SERVER_CLIENT_ID
+  const clientId = config.clientId
   const probe = deps.probe ?? probeOrcaServerSignIn
   if (!(await probe(config, clientId))) {
     throw new Error("Orca Cloud doesn't support server sign-in yet.")

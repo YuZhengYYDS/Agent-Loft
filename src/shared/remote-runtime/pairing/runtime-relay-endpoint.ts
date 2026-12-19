@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../loft-local-only'
 import * as z from 'zod'
 import { unshippedTestSwitchOn } from '../../app-lifecycle/unshipped-test-switch'
 import { RemoteRuntimeClientError } from '../remote-runtime-client-error'
@@ -15,6 +16,9 @@ const RUNTIME_RELAY_PAIRING_TEST_SWITCH = 'ORCA_TEST_RUNTIME_RELAY_PAIRING'
 
 /** Both sides: a host mints runtime offers with a Relay invite, a client pairs over it. */
 export function runtimeRelayPairingTestSwitchOn(): boolean {
+  if (LOFT_LOCAL_ONLY) {
+    return false
+  }
   return unshippedTestSwitchOn(RUNTIME_RELAY_PAIRING_TEST_SWITCH)
 }
 

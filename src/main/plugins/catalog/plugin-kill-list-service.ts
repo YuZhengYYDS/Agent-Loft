@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import {
   findKilledPlugin,
   isPluginKillListTooFarInFuture,
@@ -8,7 +9,7 @@ import {
 import { PluginKillListStore } from './plugin-kill-list-store'
 import { fetchBoundedJson } from './plugin-bounded-json-fetch'
 
-export const PLUGIN_KILL_LIST_URL = 'https://orca.dev/plugins/kill-list.json'
+export const PLUGIN_KILL_LIST_URL = ''
 const PLUGIN_KILL_LIST_DOWNLOAD_LIMIT = 4 * 1024 * 1024
 // Why: revocations must reach sessions that stay open for days, not only fresh launches.
 export const PLUGIN_KILL_LIST_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000
@@ -72,6 +73,9 @@ export class PluginKillListService {
   }
 
   refresh(): Promise<PluginKillList> {
+    if (LOFT_LOCAL_ONLY) {
+      return Promise.resolve(this.currentList ?? emptyKillList())
+    }
     const refresh = this.refreshChain
       .catch(() => this.currentList ?? emptyKillList())
       .then(() => this.performRefresh())
@@ -103,6 +107,9 @@ export class PluginKillListService {
 
   /** Keeps a background refresh running while plugins are on; stops it when they are off. */
   syncPeriodicRefresh(enabled: boolean, intervalMs = PLUGIN_KILL_LIST_REFRESH_INTERVAL_MS): void {
+    if (LOFT_LOCAL_ONLY) {
+      return
+    }
     if (!enabled) {
       this.dispose()
       return
@@ -156,6 +163,9 @@ export async function fetchPluginKillList(
   fetcher: typeof fetch = fetch,
   url = PLUGIN_KILL_LIST_URL
 ): Promise<PluginKillList> {
+  if (LOFT_LOCAL_ONLY) {
+    return emptyKillList()
+  }
   const json = await fetchBoundedJson(fetcher, url, {
     label: 'plugin kill-list',
     maxBytes: PLUGIN_KILL_LIST_DOWNLOAD_LIMIT,

@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
 import { MAIN_RELEASE_REPO, normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import {
@@ -34,6 +35,9 @@ async function fetchGithubJson(
   fetchFn: OrcadUpdatePolicyFetch,
   signal?: AbortSignal
 ): Promise<unknown> {
+  if (LOFT_LOCAL_ONLY) {
+    return null
+  }
   try {
     const base = resolveOrcadReleaseBaseUrl().fixtureOrigin ?? 'https://api.github.com'
     const timeout = AbortSignal.timeout(RELEASE_AGE_FETCH_TIMEOUT_MS)

@@ -3,10 +3,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { Store } from '../../persistence/loading-store/store'
 import { getUserPluginsDir } from '../../plugins/discovery/plugin-discovery'
-import {
-  installPluginFromGit,
-  installPluginFromLocalPath
-} from '../../plugins/installation/plugin-install'
+import { installPluginFromLocalPath } from '../../plugins/installation/plugin-install'
 import { uninstallInstalledPlugin } from '../../plugins/installation/plugin-uninstall'
 import { assertTeamAllowsUncatalogedPlugin } from '../../plugins/installation/plugin-team-install-policy'
 import { readApprovedPluginNewFileTemplate } from '../../plugins/contributions/plugin-new-file-template'
@@ -17,7 +14,6 @@ import {
   isAllowedPluginGitUrl,
   PLUGIN_COMMIT_PATTERN
 } from '../../../shared/plugins/installation/plugin-install-lockfile'
-import { resolvePluginGitSource } from '../../plugins/installation/plugin-git-ref-resolution'
 import { listPluginsForClients } from '../../plugins/discovery/plugin-client-list'
 import type { PluginService } from '../../plugins/plugin-service'
 import { rendererPanelOwner } from './plugin-panel-owner-key'
@@ -42,13 +38,6 @@ const installArgsSchema = lazyZodSchema(() =>
       expectedCommit: z.string().regex(PLUGIN_COMMIT_PATTERN).optional()
     })
   ])
-)
-
-const resolveGitSourceArgsSchema = lazyZodSchema(() =>
-  z.object({
-    url: z.string().trim().min(1).refine(isAllowedPluginGitUrl, 'git URL must use HTTPS or SSH'),
-    ref: z.string().trim().max(4096)
-  })
 )
 
 const removeArgsSchema = lazyZodSchema(() =>
@@ -85,36 +74,29 @@ export function registerPluginManagementHandlers(
     )
   })
 
-  ipc.handle('plugins:resolveGitSource', async (_event, args: unknown) =>
-    resolvePluginGitSource(resolveGitSourceArgsSchema.parse(args))
-  )
+  ipc.handle('plugins:resolveGitSource', () => {
+    throw new Error('Install plugins from a local folder.')
+  })
 
   ipc.handle('plugins:install', async (_event, args: unknown) => {
     assertTeamAllowsUncatalogedPlugin()
     await pluginService.whenReady()
     const parsed = parsePluginInstallArgs(args)
+    if (parsed.kind !== 'local-path') {
+      throw new Error('Install plugins from a local folder.')
+    }
     const pluginsDir = getUserPluginsDir(pluginService.options.userDataPath)
     const hostVersion = pluginService.options.hostVersion
     const blockedPluginReason = (pluginKey: string): string | null => {
       const block = pluginService.options.getPluginKillListEntry?.(pluginKey)
       return block?.team ? null : (block?.reason ?? null)
     }
-    const result =
-      parsed.kind === 'local-path'
-        ? await installPluginFromLocalPath({
-            pluginsDir,
-            sourcePath: parsed.path,
-            hostVersion,
-            blockedPluginReason
-          })
-        : await installPluginFromGit({
-            pluginsDir,
-            url: parsed.url,
-            ref: parsed.ref,
-            ...(parsed.expectedCommit ? { expectedCommit: parsed.expectedCommit } : {}),
-            hostVersion,
-            blockedPluginReason
-          })
+    const result = await installPluginFromLocalPath({
+      pluginsDir,
+      sourcePath: parsed.path,
+      hostVersion,
+      blockedPluginReason
+    })
     if (result.ok) {
       await pluginService.refresh()
     }

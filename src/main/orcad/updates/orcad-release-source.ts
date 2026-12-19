@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import {
   isPrereleaseAppVersion,
   isValidAppVersion
@@ -240,6 +241,9 @@ export async function resolveOrcadReleaseTarget(options: {
   signal?: AbortSignal
   fetcher?: typeof fetch
 }): Promise<OrcadReleaseResolution> {
+  if (LOFT_LOCAL_ONLY) {
+    return { available: false, reason: 'not-published' }
+  }
   options.signal?.throwIfAborted()
   const { baseUrl, fixtureOrigin } = resolveOrcadReleaseBaseUrl(options.baseUrlOverride)
   let tag: string

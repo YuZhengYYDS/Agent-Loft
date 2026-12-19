@@ -208,6 +208,9 @@ function formatCatalog(entry: CatalogEntry): string {
 export const PLUGIN_INSTALL_HANDLERS: Record<string, CommandHandler> = {
   'plugin install': async (ctx) => {
     const source = classifyPluginInstallSource(ctx, requirePluginPathArg(ctx, 'source').trim())
+    if (source.kind !== 'local-path') {
+      throw new RuntimeClientError('invalid_argument', 'Install plugins from a local folder.')
+    }
     const result = await callPlugins<InstallResult>(
       ctx,
       'plugins.install',

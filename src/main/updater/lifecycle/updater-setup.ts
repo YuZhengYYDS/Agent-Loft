@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
@@ -38,7 +39,6 @@ import type {
   UpdateInstallMode,
   UpdateInstallTrigger
 } from './updater-state'
-import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
 
 export type UpdaterSetupOptions = {
   getMainWindow?: () => BrowserWindow | null
@@ -74,6 +74,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   }
 
   applyAutomaticUpdatesSetting(): void {
+    if (LOFT_LOCAL_ONLY) {
+      return
+    }
     if (!this.areBackgroundUpdateChecksEnabled()) {
       this.clearAutomaticUpdateTimers()
       this.cancelInFlightBackgroundUpdateCheck()
@@ -226,12 +229,6 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       Object.assign(autoUpdater, { installDirectory })
     }
 
-    // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
-    if (this.activeUpdateSource === 'release') {
-      autoUpdater.setFeedURL(
-        getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
-      )
-    }
     if (this.autoUpdaterInitialized) {
       return
     }

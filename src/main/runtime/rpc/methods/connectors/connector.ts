@@ -1,3 +1,4 @@
+import { requireCloudService } from '../../../../../shared/loft-local-only'
 /** connector.* conversation handlers act on this host's seam, regardless of caller. */
 
 import {
@@ -96,6 +97,7 @@ export const CONNECTOR_METHODS = [
         wakeReplyDrainers(context.runtime)
         return { status: 'queued' as const, place: target.place, local: true as const }
       }
+      requireCloudService()
       const cloud = context.runtime.getConnectorCloud()
       const acknowledge =
         cloud && 'sessionId' in params

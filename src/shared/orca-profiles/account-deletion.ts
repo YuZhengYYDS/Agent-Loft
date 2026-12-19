@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../loft-local-only'
 import type { OrcaProfileAuthStatus } from './orca-profiles'
 
 export const ORCA_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY = 'account.selfDelete'
@@ -35,6 +36,9 @@ export type AccountDeletionStartResult =
 export function isOrcaAccountSelfDeleteAvailable(
   auth: OrcaProfileAuthStatus | null | undefined
 ): boolean {
+  if (LOFT_LOCAL_ONLY) {
+    return false
+  }
   return (
     auth?.state === 'connected' &&
     auth.capabilities?.flags[ORCA_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY] === true

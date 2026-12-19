@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from './loft-local-only'
 import type { HostAccountSignInPhase } from './agent-accounts/host-account-sign-in-types'
 import type { OrcaCloudOrgSummary } from './orca-profiles/orca-profiles'
 
@@ -62,8 +63,6 @@ export type OrcaAccountApprovalPrompt = {
 // that computer's word for which site its Orca Cloud is.
 // Why a prefix and not `new URL().origin`: React Native's URL reads parts with regexes, not a real
 // parser. The computer always sends the normalized link, so its text starts with the origin and `/`.
-// Keep in step with PRODUCTION_API_BASE_URL in profile-cloud-auth-config.ts if the sign-in host moves.
-const ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES: readonly string[] = ['https://login.onorca.dev/']
 
 /** Whether `url` has the same http(s) origin as `expectedUrl` (an origin or endpoint URL) with no userinfo. */
 export function isOnOrcaCloudOrigin(url: string, expectedUrl: string): boolean {
@@ -81,12 +80,8 @@ export function isOnOrcaCloudOrigin(url: string, expectedUrl: string): boolean {
   }
 }
 
-/** Whether `url` is a page of Orca Cloud's own sign-in site (configured origin, or production by default). */
-export function isOrcaCloudSignInPage(url: string, configuredOrigin?: string | null): boolean {
-  if (configuredOrigin) {
-    return isOnOrcaCloudOrigin(url, configuredOrigin)
-  }
-  return ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
+export function isOrcaCloudSignInPage(_url: string, _configuredOrigin?: string | null): boolean {
+  return false
 }
 
 export type OrcaAccountSignInPrompt = OrcaAccountAuthorizeRequest | OrcaAccountApprovalPrompt
@@ -134,6 +129,9 @@ export function buildOrcaAccountAuthorizeUrl(
   redirectUri: string,
   signInFrom: OrcaAccountSignInFrom
 ): string {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const url = new URL(request.authorizeEndpoint)
   url.searchParams.set('client_id', request.clientId)
   url.searchParams.set('response_type', 'code')

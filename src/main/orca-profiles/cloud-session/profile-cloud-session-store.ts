@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -128,6 +129,9 @@ export function saveOrcaCloudSession(
   session: OrcaCloudSession,
   options: { spentOnFailure?: boolean; requireSealed?: boolean } = {}
 ): OrcaCloudSessionPersistence {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const key = orcaCloudSessionKey(profileId, userDataPath)
   try {
     const persistence = writeOrcaCloudSession(
@@ -178,6 +182,9 @@ export function readOrcaCloudSession(
   profileId: string,
   userDataPath: string
 ): OrcaCloudSessionReadResult {
+  if (LOFT_LOCAL_ONLY) {
+    return { status: 'missing', persistence: 'none' }
+  }
   const cacheKey = orcaCloudSessionKey(profileId, userDataPath)
   retryUnsavedRotation(cacheKey)
   const unsaved = unsavedRotations.get(cacheKey)
@@ -233,6 +240,9 @@ export async function readStoredTeamPolicySession(
   profileId: string,
   userDataPath: string
 ): Promise<OrcaCloudSession | undefined> {
+  if (LOFT_LOCAL_ONLY) {
+    return undefined
+  }
   try {
     const contents = await readFile(getOrcaCloudSessionPath(profileId, userDataPath), 'utf-8')
     const result = decodeStoredOrcaCloudSession(contents)
@@ -243,6 +253,9 @@ export async function readStoredTeamPolicySession(
 }
 
 export function clearOrcaCloudSession(profileId: string, userDataPath: string): void {
+  if (LOFT_LOCAL_ONLY) {
+    return
+  }
   const key = orcaCloudSessionKey(profileId, userDataPath)
   unsavedRotations.delete(key)
   memorySessions.delete(key)

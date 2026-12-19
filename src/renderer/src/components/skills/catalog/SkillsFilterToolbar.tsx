@@ -87,13 +87,7 @@ export function SkillsFilterToolbar({
                 value: kind,
                 label: sourceKindLabel(kind, t),
                 count: totalCount === null ? null : sourceCounts[kind]
-              })),
-              {
-                value: 'shared',
-                label: t('auto.components.skills.SkillsPage.sharedLinks', 'Shared links'),
-                count: linkCountKnown ? linkCount : null,
-                separatorBefore: true
-              }
+              }))
             ]}
           />
         }

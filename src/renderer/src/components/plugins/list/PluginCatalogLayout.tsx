@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Search, X } from 'lucide-react'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
+import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { Tabs, TabsList, TabsTrigger } from '../../ui/tabs'
@@ -56,18 +55,14 @@ export function PluginCatalogLayout({
   filter,
   listFilter,
   onFilterChange,
-  onAllReselect,
   search,
   onSearchChange,
   installedCount,
-  totalCount,
-  updateCount,
   toolbar,
   filters,
   children
 }: PluginCatalogLayoutProps): React.JSX.Element {
   const t = useTranslate()
-  const intlLocale = useIntlLocale()
   const catalog = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const section = catalog.current
@@ -104,34 +99,12 @@ export function PluginCatalogLayout({
                 'Plugin filter'
               )}
             >
-              <TabsTrigger value="all" onClick={filter === 'all' ? onAllReselect : undefined}>
-                {t('auto.components.pluginCatalog.PluginCatalogLayout.all', 'All')}
-                {totalCount !== null ? (
-                  <span className="text-xs font-normal tabular-nums text-muted-foreground @max-[300px]/plugin-list:sr-only">
-                    {uiNumberFormat({}, intlLocale).format(totalCount)}
-                  </span>
-                ) : null}
-              </TabsTrigger>
               <TabsTrigger value="installed">
                 {t('auto.components.pluginCatalog.PluginCatalogLayout.installed', 'Installed')}
                 <span className="text-xs font-normal tabular-nums text-muted-foreground">
                   {installedCount}
                 </span>
               </TabsTrigger>
-              <TabsTrigger value="available">
-                {t(
-                  'auto.components.pluginCatalog.PluginCatalogLayout.notInstalled',
-                  'Not installed'
-                )}
-              </TabsTrigger>
-              {updateCount > 0 ? (
-                <TabsTrigger value="updates">
-                  {t('auto.components.pluginCatalog.PluginCatalogLayout.updates', 'Updates')}
-                  <span className="text-xs font-normal tabular-nums text-muted-foreground">
-                    {updateCount}
-                  </span>
-                </TabsTrigger>
-              ) : null}
             </TabsList>
           </Tabs>
           <div className="relative min-w-56 grow @max-xl/plugin-list:order-last @max-xl/plugin-list:basis-full">

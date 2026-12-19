@@ -44,7 +44,6 @@ export function buildSettingsNavigationMetadata(
     showAgentDashboardExperiment = false,
     showBunAotRuntimeExperiment = false,
     isLinearConnected = false,
-    accountSelfDeleteAvailable = false,
     mcpServersAvailable = false,
     defaultWorktreeHostAvailable = false,
     promptCacheTimerEnabled = false,
@@ -99,7 +98,7 @@ export function buildSettingsNavigationMetadata(
       bunAotRuntime: showBunAotRuntimeExperiment
     },
     isLinearConnected,
-    accountSelfDeleteAvailable,
+    accountSelfDeleteAvailable: false,
     mcpServersAvailable,
     defaultWorktreeHostAvailable,
     promptCacheTimerEnabled,
@@ -122,5 +121,5 @@ export function buildSettingsNavigationMetadata(
     // Directly above Projects, as bots sit above the projects in the sidebar.
     ...buildBotSettingsSections(options),
     ...buildProjectSettingsSections(options, reposById, t)
-  ]
+  ].filter(({ id }) => !['orca-account', 'artifacts', 'share-skills', 'shared-links'].includes(id))
 }

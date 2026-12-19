@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../shared/loft-local-only'
 import { agentCliPolicy } from '../../shared/updater/agent-cli-update-mode'
 import type {
   AccountDeletionPreviewResult,
@@ -175,6 +176,9 @@ export class OrcaAccountService {
   async refreshAuth(options?: {
     notifyUnchanged?: boolean
   }): Promise<RefreshCurrentOrcaProfileAuthResult> {
+    if (LOFT_LOCAL_ONLY) {
+      return { status: 'unconfigured', auth: this.getAuthStatus() }
+    }
     const previous = options?.notifyUnchanged === false ? this.getAuthStatus() : undefined
     const result = await refreshCurrentOrcaProfileAuth(this.userDataPath())
     const statusChanged =
@@ -206,6 +210,9 @@ export class OrcaAccountService {
   }
 
   async signOut(): Promise<SignOutCurrentOrcaProfileResult> {
+    if (LOFT_LOCAL_ONLY) {
+      throw new Error('Cloud services are unavailable in Agent Loft.')
+    }
     for (const listener of this.signOutListeners) {
       listener()
     }

@@ -9,12 +9,7 @@ import { searchKeywords, translateSearchKeyword } from '../search/settings-searc
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
 import { getGeneralSupportSearchEntries } from './general-support-search'
-import {
-  getAutomaticUpdatesSearchEntry,
-  getCheckForUpdatesSearchEntry,
-  getRemoteServerUpdatesSearchEntry,
-  getUpdateDelaySearchEntry
-} from '../updates/updates-search'
+import { getCheckForUpdatesSearchEntry } from '../updates/updates-search'
 import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
 
 export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() => [
@@ -207,17 +202,9 @@ type GeneralUpdateSearchOptions = {
 }
 
 export function getGeneralUpdateSearchEntries(
-  options: GeneralUpdateSearchOptions = {}
+  _options: GeneralUpdateSearchOptions = {}
 ): SettingsSearchEntry[] {
-  const includeAutomaticUpdates = options.includeAutomaticUpdates ?? !isWebClientLocation()
-  const includeUpdateDelay = options.includeUpdateDelay ?? true
-  const includeRemoteServerUpdates = options.includeRemoteServerUpdates === true
-  return [
-    ...(includeAutomaticUpdates ? [getAutomaticUpdatesSearchEntry()] : []),
-    getCheckForUpdatesSearchEntry(),
-    ...(includeUpdateDelay ? [getUpdateDelaySearchEntry()] : []),
-    ...(includeRemoteServerUpdates ? [getRemoteServerUpdatesSearchEntry()] : [])
-  ]
+  return [getCheckForUpdatesSearchEntry()]
 }
 
 type GeneralPaneSearchOptions = GeneralUpdateSearchOptions & {

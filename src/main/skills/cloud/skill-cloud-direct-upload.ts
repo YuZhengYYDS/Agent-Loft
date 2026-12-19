@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import { randomBytes } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
@@ -50,6 +51,9 @@ export async function uploadSkillPackageToSignedPolicy(input: {
   fetcher?: typeof fetch
   timeoutMs?: number
 }): Promise<void> {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const policyUrl = new URL(input.policy.url)
   if (policyUrl.protocol !== 'https:' || policyUrl.username || policyUrl.password) {
     throw new Error('skill-cloud-upload-url-invalid')

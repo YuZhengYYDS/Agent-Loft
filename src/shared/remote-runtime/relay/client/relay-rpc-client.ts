@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../loft-local-only'
 import { isRpcResponse, type RpcResponse } from '../../rpc/rpc-response-shape'
 import type { RelayPhoneHello } from '../mobile-relay-phone-protocol'
 import type { PairedE2EEClientCredential } from './paired-e2ee-v2-physical-channel'
@@ -46,6 +47,9 @@ export function connectRelayRpcClient(
   },
   events: RelayRpcClientEvents = {}
 ): RelayRpcClient {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const requestTimeoutMs = args.requestTimeoutMs ?? 30_000
   const credentialFields = relayRequestCredentialFields(args.authCredential)
   const pending = new Map<string, PendingRequest>()

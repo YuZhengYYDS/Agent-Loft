@@ -1,4 +1,4 @@
-import { ChevronDown, Folder, GitBranch, Plus } from 'lucide-react'
+import { ChevronDown, Folder, Plus } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { RAIL_PAGE_HIDE_NARROW } from '@/components/rail-page/RailPageHeader'
@@ -40,10 +40,6 @@ export function PluginAddMenu({
         <DropdownMenuItem onSelect={() => onChoose('local-path')}>
           <Folder />
           {t('auto.components.settings.PluginAddMenu.folder', 'From a folder…')}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => onChoose('git')}>
-          <GitBranch />
-          {t('auto.components.settings.PluginAddMenu.git', 'From a Git URL…')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

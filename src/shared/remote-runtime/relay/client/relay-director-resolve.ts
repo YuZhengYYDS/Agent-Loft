@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../loft-local-only'
 import * as z from 'zod'
 import { parseRetryAfterHeaderMs } from '../../../network/retry-after-header'
 import type { MobileRelayEndpoint } from '../mobile-relay-credential-contract'
@@ -68,6 +69,9 @@ export async function resolveRelayEndpoint(args: {
   fetchImpl?: (url: string, init: RequestInit) => Promise<Response>
   timeoutMs?: number
 }): Promise<MobileRelayEndpoint> {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const fetchImpl = args.fetchImpl ?? fetch
   let answered = false
   const directorFetch = async (url: string, init: RequestInit): Promise<Response> => {

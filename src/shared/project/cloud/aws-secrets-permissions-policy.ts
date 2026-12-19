@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../loft-local-only'
 import {
   ORCA_CLOUD_OIDC_AUDIENCE,
   ORCA_CLOUD_OIDC_ISSUER,
@@ -71,6 +72,9 @@ export function buildAwsOidcCliSetupScript(args: {
   roleName?: string
   includeKmsDecrypt?: boolean
 }): string {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const roleName = args.roleName?.trim() || 'orca-secrets-reader'
   const trustPolicy = buildAwsOidcTrustPolicyJson({
     projectId: args.projectId,

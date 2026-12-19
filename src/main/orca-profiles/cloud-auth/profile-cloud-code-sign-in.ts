@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import type { ConnectCurrentOrcaProfileResult } from '../../../shared/orca-profiles/orca-profiles'
 import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
 import { exchangeOrcaCloudAuthCode } from './profile-cloud-client'
@@ -18,6 +19,9 @@ export async function signInCurrentOrcaProfileWithCode(
   code: OrcaCloudAuthorizationCode,
   guards: CloudSessionCommitGuards = {}
 ): Promise<ConnectCurrentOrcaProfileResult> {
+  if (LOFT_LOCAL_ONLY) {
+    throw new Error('Cloud services are unavailable in Agent Loft.')
+  }
   const active = ensureActiveOrcaProfile(userDataPath)
   const attempt = beginCloudConnectAttempt()
   const auth = () => getCurrentOrcaProfileAuthStatus(userDataPath)

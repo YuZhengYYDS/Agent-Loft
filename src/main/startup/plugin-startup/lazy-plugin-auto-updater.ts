@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import { BrowserWindow } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
@@ -41,6 +42,9 @@ export class LazyPluginAutoUpdater {
   }
 
   sync(enabled: boolean): void {
+    if (LOFT_LOCAL_ONLY) {
+      return
+    }
     if (this.disposed) {
       return
     }

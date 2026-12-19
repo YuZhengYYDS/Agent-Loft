@@ -1,5 +1,3 @@
-import { cleanCloudServiceOrigin } from '../../../shared/network/cloud-service-url'
-
-export function resolvePushGatewayOrigin(env: NodeJS.ProcessEnv, packaged: boolean): string {
-  return cleanCloudServiceOrigin(env.ORCA_PUSH_GATEWAY_URL, !packaged) ?? 'https://push.onorca.dev'
+export function resolvePushGatewayOrigin(_env: NodeJS.ProcessEnv, _packaged: boolean): string {
+  throw new Error('Cloud services are unavailable in Agent Loft.')
 }

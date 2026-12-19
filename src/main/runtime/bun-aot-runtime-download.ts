@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../shared/loft-local-only'
 import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import { access, chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises'
@@ -52,6 +53,9 @@ export function resolveBunAotTarget(
   platform: NodeJS.Platform = process.platform,
   arch: string = process.arch
 ): { platform: SupportedBunAotPlatform; arch: SupportedBunAotArch } | null {
+  if (LOFT_LOCAL_ONLY) {
+    return null
+  }
   if (platform !== 'darwin' && platform !== 'linux' && platform !== 'win32') {
     return null
   }

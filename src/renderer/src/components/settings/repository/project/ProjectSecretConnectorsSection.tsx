@@ -122,7 +122,7 @@ export function ProjectSecretConnectorsSection({
           {
             key: 'settings.project.search.connector',
             fallback: 'connector',
-            aliases: ['oidc', 'aws', '1password', 'iam']
+            aliases: ['aws', '1password', 'iam']
           },
           { key: 'auto.components.settings.accounts.search.9f70aa706c', fallback: 'provider' },
           { key: 'settings.project.search.secretsManager', fallback: 'secrets manager' },

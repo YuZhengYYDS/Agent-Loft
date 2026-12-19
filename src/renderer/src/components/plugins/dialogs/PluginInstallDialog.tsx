@@ -46,11 +46,10 @@ export function PluginInstallDialog({
   open,
   onOpenChange,
   onInstall,
-  initialKind = 'local-path',
   resolveGitSource = resolveGitSourceInMain
 }: PluginInstallDialogProps): React.JSX.Element {
   const t = useTranslate()
-  const [kind, setKind] = useState<'local-path' | 'git'>(initialKind)
+  const [kind, setKind] = useState<'local-path' | 'git'>('local-path')
   const [localPath, setLocalPath] = useState('')
   const [gitUrl, setGitUrl] = useState('')
   // Why a separate step: the user sees the exact version and commit before anything downloads.
@@ -174,9 +173,6 @@ export function PluginInstallDialog({
             >
               <TabsTrigger value="local-path">
                 {t('auto.components.settings.PluginInstallDialog.localTab', 'Local folder')}
-              </TabsTrigger>
-              <TabsTrigger value="git">
-                {t('auto.components.settings.PluginInstallDialog.gitTab', 'Git URL')}
               </TabsTrigger>
             </TabsList>
             <TabsContent value="local-path" className="space-y-2 pt-2">

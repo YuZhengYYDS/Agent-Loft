@@ -1,9 +1,5 @@
-import { cleanCloudServiceOrigin } from '../../shared/network/cloud-service-url'
+export const DEFAULT_CONNECTOR_ORIGIN = ''
 
-// The connector's canonical host. connector.onorca.dev still serves the same service, so released
-// desktops that default to it keep working.
-export const DEFAULT_CONNECTOR_ORIGIN = 'https://connector.orca.dev'
-
-export function resolveConnectorOrigin(env: NodeJS.ProcessEnv, packaged: boolean): string {
-  return cleanCloudServiceOrigin(env.ORCA_CONNECTOR_URL, !packaged) ?? DEFAULT_CONNECTOR_ORIGIN
+export function resolveConnectorOrigin(_env: NodeJS.ProcessEnv, _packaged: boolean): string {
+  throw new Error('Cloud services are unavailable in Agent Loft.')
 }

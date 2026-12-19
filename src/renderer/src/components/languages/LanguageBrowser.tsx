@@ -46,7 +46,7 @@ export function LanguageBrowser({
     useLanguageReadiness((state) => state.detection) ?? getRendererLanguageDetection()
   const catalogError = useLanguageReadiness((state) => state.error)
   // Why: plugins run only in the desktop app, so the web client can't browse or install packs.
-  const catalogSupported = !isWebClientLocation()
+  const catalogSupported = false
   const catalog = useLanguagePackCatalog()
   // Why no toast: the picker stays open above the toast layer, and its check and footer confirm it.
   const selection = useLanguagePackSelection(onboarding, { announce: false })

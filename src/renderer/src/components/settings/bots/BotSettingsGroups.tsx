@@ -1,26 +1,19 @@
 // Settings › Bots below the switches: each Orca account's Slack, Linear and GitHub once, then each
 // computer's own group (its Enable switch, connectors, Google and Composio key).
 import React, { useSyncExternalStore } from 'react'
-import { ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
+import { ChevronRight, Laptop, Server } from 'lucide-react'
 import {
   ACCOUNT_CONNECTORS,
   type BotConnector,
   botsLinkSummary,
   useBotConnectorAvailable
 } from '@/components/bots/bot-connectors'
-import { BotHostSignInNotice } from '@/components/bots/BotConnectorsHostNotice'
 import { ComposioKeyControl } from '@/components/bots/composio/ComposioKeyControl'
 import { useComposioEventsHolder } from '@/components/bots/composio/composio-key-client'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
-import { DiscordAccountSettings } from '@/components/bots/discord/DiscordAccountSettings'
-import { GitHubAccountSettings } from '@/components/bots/github/GitHubAccountSettings'
 import { GoogleAccountSettings } from '@/components/bots/google/GoogleAccountSettings'
 import { useGoogleHost } from '@/components/bots/google/google-connect-client'
-import { LinearAccountSettings } from '@/components/bots/linear/LinearAccountSettings'
-import {
-  slackWorkspaces,
-  SlackWorkspacesSettings
-} from '@/components/bots/slack/SlackWorkspacesSettings'
+import { slackWorkspaces } from '@/components/bots/slack/SlackWorkspacesSettings'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { translate } from '@/i18n/i18n'
@@ -102,36 +95,8 @@ function SettingsGroup({
   )
 }
 
-/** An Orca account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
-export function BotAccountGroup({ account }: { account: BotSettingsAccount }): React.JSX.Element {
-  const t = useTranslate()
-  const computers = account.computers.join(', ')
-  return (
-    <SettingsGroup
-      icon={UserRound}
-      title={account.email ?? t('settings.bots.group.noAccount', 'Orca account')}
-      detail={
-        !account.email
-          ? t('settings.bots.group.notSignedIn', 'Not signed in · {{computers}}', { computers })
-          : account.own
-            ? t('settings.bots.group.yourAccount', 'your account · {{computers}}', { computers })
-            : computers
-      }
-    >
-      <SlackWorkspacesSettings
-        hostId={account.hostId}
-        botHostIds={account.hostIds}
-        account={account.email}
-      />
-      <LinearAccountSettings hostId={account.hostId} hostName={account.hostName} />
-      <DiscordAccountSettings
-        hostId={account.hostId}
-        botHostIds={account.hostIds}
-        hostName={account.hostName}
-      />
-      <GitHubAccountSettings hostId={account.hostId} hostName={account.hostName} />
-    </SettingsGroup>
-  )
+export function BotAccountGroup(_props: { account: BotSettingsAccount }): null {
+  return null
 }
 
 function connectorSummary(
@@ -180,9 +145,6 @@ function ComputerConnectors({ computer }: { computer: BotSettingsComputer }): Re
               })
         }
       />
-      {computer.local ? null : (
-        <BotHostSignInNotice hostId={computer.hostId} host={computer.name} />
-      )}
       <ul className="divide-y divide-border rounded-md border border-border">
         {ACCOUNT_CONNECTORS.filter(
           (c) => (c.id !== 'telegram' && c.id !== 'lark') || available(c)

@@ -26,7 +26,6 @@ import {
 } from '../catalog/PluginCatalogGroups'
 import { PluginBrowseAll } from '../catalog/PluginBrowseAll'
 import { usePluginBrowseList } from '../catalog/use-plugin-browse-list'
-import { PluginListToolbar } from './PluginListToolbar'
 import { PluginCategoryChips } from './PluginCategoryChips'
 import {
   PluginAllInstalled,
@@ -93,7 +92,7 @@ export function PluginManager({
 }: PluginManagerProps): React.JSX.Element {
   const t = useTranslate()
   const [search, setSearch] = useState('')
-  const [chosenTab, setTab] = useState<PluginCatalogFilter>('all')
+  const [chosenTab, setTab] = useState<PluginCatalogFilter>('installed')
   const [listFilter, setListFilter] = useState<PluginListFilter>(NO_PLUGIN_LIST_FILTER)
   const { openKey, open, back } = page
   usePluginBrowseRequest({ page, setTab, setSearch, setListFilter })
@@ -335,17 +334,7 @@ export function PluginManager({
         filters={
           <PluginCategoryChips entries={allEntries} filter={listFilter} onChange={setListFilter} />
         }
-        toolbar={
-          <PluginListToolbar
-            updateCount={filter === 'updates' ? updates.length : 0}
-            onUpdateAll={() => updateDialog.open(updates)}
-            filter={listFilter}
-            sources={catalog.sources}
-            onFilterChange={setListFilter}
-            refreshBusy={catalog.refreshBusy}
-            onRefresh={() => void catalog.refresh()}
-          />
-        }
+        toolbar={null}
       >
         {catalog.error && catalog.sources.length > 0 ? (
           <CatalogNotice

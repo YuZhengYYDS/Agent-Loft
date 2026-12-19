@@ -1,13 +1,11 @@
 import type React from 'react'
 import { AppWindow, Folder, GitFork } from 'lucide-react'
-import { useEffect, useRef } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { CliSection } from '../cli/install/CliSection'
 import { GeneralEditorSettingsSection } from '../editor/GeneralEditorSettingsSection'
 import { GeneralAutoSaveSetting } from '../editor/GeneralAutoSaveSetting'
-import { GeneralSupportStarAction } from './GeneralSupportSection'
 import { GeneralUpdateSettingsSection } from '../updates/GeneralUpdateSettingsSection'
 import {
   GeneralWorkspaceSettingsSection,
@@ -22,8 +20,6 @@ import {
   getGeneralPreviewTabsSearchEntry,
   getGeneralUpdatesCardSearchEntries
 } from './general-search'
-import { isUpdateDelaySettingVisible } from '../updates/updates-search'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
 import { getGeneralEditorSearchDescriptors } from '../editor/general-editor-search'
 import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
@@ -44,7 +40,6 @@ import { GeneralSearchResults } from './GeneralSearchResults'
 import { getGeneralSubPageTitle, type GeneralSubPage } from './general-sub-pages'
 import { useOpenInMenuDraft } from './OpenInMenuSetting'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import { appStoreActions } from '@/store/actions'
 
 export function getDesktopPlatformFromUserAgent(userAgent: string): 'darwin' | 'win32' | 'other' {
   if (userAgent.includes('Mac')) {
@@ -90,36 +85,7 @@ type GeneralPaneProps = {
 
 export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
   const query = useAppStoreKey('settingsSearchQuery')
-  const includeUpdateDelay = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    isUpdateDelaySettingVisible(
-      props.settings,
-      getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
-    )
-  )
-  const includeRemoteServerUpdates = useAppStoreKey(
-    'remoteServerUpdates',
-    (remoteServerUpdates) => remoteServerUpdates.size > 0
-  )
-  const refreshRemoteUpdates = appStoreActions.refreshRemoteServerUpdates
-  const remoteUpdatesRequested = useRef(false)
-  const aboutMatches = matchesSettingsSearch(
-    query,
-    getGeneralUpdatesCardSearchEntries({
-      includeUpdateDelay,
-      includeRemoteServerUpdates
-    })
-  )
-  const showAbout = !props.subPage && aboutMatches
-  useEffect(() => {
-    if (showAbout && !remoteUpdatesRequested.current) {
-      remoteUpdatesRequested.current = true
-      // Passive check: an options-less check keeps earlier failure details; the server list
-      // reports its own check's failure.
-      refreshRemoteUpdates().catch((error: unknown) =>
-        console.warn('[remote-server-updates] passive check failed:', error)
-      )
-    }
-  }, [showAbout, refreshRemoteUpdates])
+  const aboutMatches = matchesSettingsSearch(query, getGeneralUpdatesCardSearchEntries())
   return (
     <GeneralPaneView
       key={props.subPage ?? 'root'}
@@ -334,9 +300,7 @@ function GeneralRootSettings({
           wslCapabilitiesLoading={wslCapabilitiesLoading}
         />
       ) : null}
-      {aboutMatches ? (
-        <GeneralUpdateSettingsSection headerAction={<GeneralSupportStarAction />} />
-      ) : null}
+      {aboutMatches ? <GeneralUpdateSettingsSection /> : null}
     </>
   )
 }

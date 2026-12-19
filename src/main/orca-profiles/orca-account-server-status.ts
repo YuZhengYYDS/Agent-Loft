@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../shared/loft-local-only'
 import type {
   OrcaAccountServerStatus,
   OrcaAccountStorage
@@ -9,6 +10,9 @@ import { sealedStorageRefusal } from './cloud-session/profile-cloud-session-seal
 /** Plain text, unavailable, withheld and memory-only storage are refused; the host-key seal is
  * allowed with its warning shown. */
 export function readOrcaAccountStorage(): OrcaAccountStorage {
+  if (LOFT_LOCAL_ONLY) {
+    return { kind: 'refused', reason: 'Cloud sign-in is unavailable in Agent Loft.' }
+  }
   const refusal = sealedStorageRefusal()
   const sealing = refusal === null ? getSecretStore().describeSealing?.() : undefined
   if (refusal !== null || !sealing || sealing.kind === 'none') {

@@ -87,8 +87,8 @@ function requirePairingOwner(client: RuntimeClient): void {
 export const PAIR_HANDLERS: Record<string, CommandHandler> = {
   pair: async ({ client, flags, json }) => {
     const mobile = flags.get('mobile') === true
-    if (flags.get('relay') === true && !mobile) {
-      throw new RuntimeClientError('invalid_argument', '--relay applies only with --mobile')
+    if (flags.has('relay')) {
+      throw new RuntimeClientError('invalid_argument', 'Mobile relay is unavailable.')
     }
     if (flags.get('grant-desktop-control') === true && mobile) {
       throw new RuntimeClientError(
@@ -99,7 +99,6 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
     const params: PairingCreateOfferParams = {
       scope: mobile ? 'mobile' : 'runtime',
       address: getOptionalStringFlag(flags, 'address'),
-      relay: flags.get('relay') === true,
       grantDesktopControl: flags.get('grant-desktop-control') === true,
       rotate: flags.get('rotate') === true,
       ...(await callerTerminal(client))

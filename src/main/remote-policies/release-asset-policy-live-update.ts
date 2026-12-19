@@ -1,3 +1,4 @@
+import { LOFT_LOCAL_ONLY } from '../../shared/loft-local-only'
 import { join } from 'node:path'
 import { readFetchResponseTextWithinLimit } from '../../shared/network/fetch-response-body'
 import {
@@ -154,6 +155,9 @@ export class ReleaseAssetPolicyLiveUpdater<P extends { revision: number }> {
   ) {}
 
   async start(): Promise<void> {
+    if (LOFT_LOCAL_ONLY) {
+      return
+    }
     this.stop()
     if (!this.deps.isPackaged) {
       return

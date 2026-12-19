@@ -17,6 +17,13 @@ function buildRoutes(groups: readonly HandlerGroup[]): Map<string, HandlerGroup>
   const table = new Map<string, HandlerGroup>()
   for (const group of groups) {
     for (const key of group.keys) {
+      if (
+        /^(?:(?:auth|artifacts|slack|webhooks) |skills share$|bot connectors$|plugin (?:catalog |update$))/.test(
+          key
+        )
+      ) {
+        continue
+      }
       const owner = table.get(key)
       if (owner) {
         throw new Error(

@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { PluginImageCache } from '../../plugins/media/plugin-image-cache'
 import { getPluginDesktopFrameServices } from '../../plugins/panels/desktop-actions/plugin-frame-desktop-services'
 import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-host-version'
-import { app, BrowserWindow, net } from 'electron'
+import { app, BrowserWindow } from 'electron'
 import { performance } from 'node:perf_hooks'
 import { PluginService } from '../../plugins/plugin-service'
 import { PluginKillListService } from '../../plugins/catalog/plugin-kill-list-service'
@@ -10,7 +10,6 @@ import { PluginInstallStatsService } from '../../plugins/catalog/plugin-install-
 import { getCatalogManagingTeams } from '../../plugins/catalog/plugin-marketplace-team-policy'
 import { createLazyPluginMarketplaceServicesLoader } from './lazy-plugin-marketplace-services'
 import { LazyPluginAutoUpdater } from './lazy-plugin-auto-updater'
-import { isPluginAutoUpdateOn } from '../../../shared/plugins/catalog/plugin-update-policy'
 import { getPluginsDataDir } from '../../plugins/discovery/plugin-discovery'
 import { bundledPluginRootForApp } from '../../plugins/bootstrap/plugin-bundled-bootstrap'
 import { resolvePluginHostEntryPath } from '../../plugins/workers/parent-process/plugin-host-process'
@@ -44,7 +43,6 @@ import {
 } from '../../plugins/installation/plugin-team-install-policy'
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
 import {
-  createOfficialMarketplaceSeedRequester,
   createPluginAutoUpdateStartupController,
   createPluginEffectiveEnablementSync
 } from './plugin-startup-background-tasks'
@@ -60,9 +58,6 @@ export type InitializeMainProcessPluginsOptions = {
   consumeTeamPolicyWake?: () => boolean
   isDisposed?: () => boolean
 }
-
-const warnSafetyListRefresh = (error: unknown): void =>
-  console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
 
 export async function initializeMainProcessPlugins(
   core: DesktopCore,
@@ -95,10 +90,7 @@ export async function initializeMainProcessPlugins(
     const getPluginBlock = (key: string) => killListService.find(key) ?? findTeamPluginBlock(key)
     const installStatsService = new PluginInstallStatsService({
       pluginsDataDir,
-      // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
-      isFetchAllowed: () =>
-        isPluginSystemEffectivelyEnabled(store.getSettings()) &&
-        (app.isPackaged || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
+      isFetchAllowed: () => false
     })
     core.pluginInstallStatsService = installStatsService
     const unsubscribeInstallStats = installStatsService.onChanged(() => {
@@ -125,11 +117,6 @@ export async function initializeMainProcessPlugins(
       getPluginBlock
     })
     core.ensurePluginMarketplaceServices = ensureMarketplaceServices
-    const requestOfficialMarketplaceSeed = createOfficialMarketplaceSeedRequester({
-      core,
-      store,
-      ensureMarketplaceServices
-    })
     const bundledPluginRoot = bundledPluginRootForApp(app)
     const appearance = createDesktopPluginAppearance(
       store,
@@ -170,8 +157,6 @@ export async function initializeMainProcessPlugins(
     })
     core.pluginAutoUpdater = pluginAutoUpdater
     core.pluginUpdateReviewNotices = { take: () => pluginAutoUpdater.takeReviewNotices() }
-    // Why packaged only (like the safety list): dev and e2e runs must not update fixtures unasked.
-    const autoUpdateScheduled = app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1'
     rollbacks.push(registerPluginImageProtocol(core, pluginImageCache))
     const requestBundledPluginBootstrap = createLazyBundledPluginBootstrapRequester(
       core,
@@ -192,23 +177,17 @@ export async function initializeMainProcessPlugins(
       core,
       pluginService,
       delayMs: PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS,
-      isAutoUpdateWanted: () =>
-        isPluginSystemEffectivelyEnabled(store.getSettings()) &&
-        isPluginAutoUpdateOn(store.getSettings()),
-      syncPluginAutoUpdate: (enabled) => {
-        if (autoUpdateScheduled) {
-          pluginAutoUpdater.sync(enabled)
-        }
-      }
+      isAutoUpdateWanted: () => false,
+      syncPluginAutoUpdate: () => {}
     })
     rollbacks.push(() => autoUpdateStartup.dispose())
     const effectiveEnablementSync = createPluginEffectiveEnablementSync({
       store,
-      isPackaged: app.isPackaged,
+      isPackaged: false,
       requestBundledPluginBootstrap,
-      requestOfficialMarketplaceSeed,
-      refreshKillList: () => void killListService.refresh().catch(warnSafetyListRefresh),
-      syncKillListPeriodicRefresh: (enabled) => killListService.syncPeriodicRefresh(enabled),
+      requestOfficialMarketplaceSeed: () => {},
+      refreshKillList: () => {},
+      syncKillListPeriodicRefresh: () => {},
       autoUpdateStartup
     })
     rollbacks.push(
@@ -281,20 +260,7 @@ export async function initializeMainProcessPlugins(
         core.stopTeamPluginPolicy = null
       }
     })
-    if (app.isPackaged && effectivelyEnabled) {
-      void killListService.refresh().catch(warnSafetyListRefresh)
-      killListService.syncPeriodicRefresh(true)
-    }
     requestBundledPluginBootstrap()
-    if (activatedAtRuntime) {
-      requestOfficialMarketplaceSeed()
-    } else if (effectivelyEnabled) {
-      setTimeout(() => {
-        if (net.isOnline()) {
-          requestOfficialMarketplaceSeed()
-        }
-      }, PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS).unref?.()
-    }
   } catch (error) {
     runRollbacks()
     throw error

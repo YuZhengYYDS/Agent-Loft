@@ -1,3 +1,4 @@
+import { isCloudRpc } from '../../../../shared/loft-local-only'
 import type {
   RpcEnvelopeMeta,
   RpcMethod,
@@ -74,7 +75,7 @@ export function admitRpcRequest<M extends RpcMethod | RpcStreamingMethod>(
     }
     return reject(errorResponse(rawRequest.id, meta, 'forbidden', denial))
   }
-  if (!method) {
+  if (!method || isCloudRpc(rawRequest.method)) {
     return reject(
       errorResponse(rawRequest.id, meta, 'method_not_found', `Unknown method: ${rawRequest.method}`)
     )
