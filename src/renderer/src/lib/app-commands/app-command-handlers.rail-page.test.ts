@@ -67,6 +67,16 @@ it('on a rail page the list commands return to Workspaces with the list showing 
     for (const savedOpen of [true, false]) {
       setUp(true, savedOpen)
       OPEN_PAGE[id](useAppStore.getState())
+      if (id === 'artifacts') {
+        // Old settings may still name this disabled destination. Its action must leave the workspace intact.
+        expect(useAppStore.getState()).toMatchObject({
+          activeView: 'terminal',
+          sidebarOpen: savedOpen,
+          sidebarBody: 'workspaces',
+          sidebarWidth: 312
+        })
+        continue
+      }
       expect(useAppStore.getState().activeView).toBe(id)
       expect(handlers().get('sidebar.left.toggle')?.()).toBe(true)
       expect(useAppStore.getState()).toMatchObject({
