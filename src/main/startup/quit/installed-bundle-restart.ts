@@ -6,10 +6,8 @@ import {
 import { isSystemSessionEnding } from '../../crash-reporting/process-exits/expected-teardown-state'
 import { mainProcessState as state } from '../main-process-state'
 import { createInstalledBundleRestartGate } from './installed-bundle-restart-gate'
-import {
-  installedBundleLoadFailed,
-  offerQuitForReplacedBundle
-} from './installed-bundle-load-failure'
+import { offerQuitForReplacedBundle } from './installed-bundle-load-failure'
+import { isInstalledBundleReplaced } from './installed-bundle-replacement'
 
 export function isQuittingOrUpdating(): boolean {
   return (
@@ -21,7 +19,7 @@ export function isQuittingOrUpdating(): boolean {
 }
 
 export const installedBundleRestart = createInstalledBundleRestartGate({
-  isInstalledBundleReplaced: async () => installedBundleLoadFailed(),
+  isInstalledBundleReplaced: () => isInstalledBundleReplaced(),
   isQuitting: isQuittingOrUpdating,
   offerQuit: offerQuitForReplacedBundle,
   recordRendererExitBreadcrumb: () =>

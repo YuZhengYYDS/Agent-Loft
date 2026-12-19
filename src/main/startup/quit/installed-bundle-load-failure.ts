@@ -1,7 +1,8 @@
-// The only sign this app trusts that its installed bundle was replaced or removed while it runs:
-// one of its own files (a chunk or a worker entry) fails to load as missing under the bundle path.
-// Heuristics (timestamps, inodes, focus checks) broke healthy installs, so there are none.
-// Plain-Node entries import this too; there process.resourcesPath is unset and nothing is noted.
+// The installed bundle was replaced or removed under this running process: seen either by the
+// launch identity check (installed-bundle-replacement) or, here, by one of the app's own files (a
+// chunk or a worker entry) failing to load as missing under the bundle path. Either way this process
+// offers to quit, once per run, and never relaunches itself. Plain-Node entries import this too;
+// there process.resourcesPath is unset and nothing is noted.
 
 const MISSING_CODES: ReadonlySet<unknown> = new Set([
   'MODULE_NOT_FOUND',
@@ -28,12 +29,19 @@ export function noteBundleLoadFailure(error: unknown): void {
   if (!root || !MISSING_CODES.has(Reflect.get(error, 'code')) || !where.includes(root)) {
     return
   }
-  failed = true
-  listener?.()
+  markInstalledBundleReplaced()
+}
+
+/** Either signal: noted once, final for the run. */
+export function markInstalledBundleReplaced(): void {
+  if (!failed) {
+    failed = true
+    listener?.()
+  }
 }
 
 /** Final for the run: this process stays the build it started as until it quits. */
-export function installedBundleLoadFailed(): boolean {
+export function installedBundleReplacedSeen(): boolean {
   return failed
 }
 

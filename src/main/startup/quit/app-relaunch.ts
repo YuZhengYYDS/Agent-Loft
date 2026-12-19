@@ -12,7 +12,7 @@ import type { Store } from '../../persistence/loading-store/store'
 import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/profile-persistence-deadline'
 import { quitProcess } from './process-quit-request'
 import {
-  installedBundleLoadFailed,
+  installedBundleReplacedSeen,
   offerQuitForReplacedBundle
 } from './installed-bundle-load-failure'
 
@@ -53,7 +53,7 @@ export function relaunchApp(
   data?: CrashReportBreadcrumbData,
   options?: Electron.RelaunchOptions
 ): void {
-  if (installedBundleLoadFailed()) {
+  if (installedBundleReplacedSeen()) {
     recordDurableCrashBreadcrumb(
       'app_relaunch_failed',
       { reason },

@@ -250,8 +250,8 @@ function startInstalledBundleReplacedWatch(fallbackMs: number): void {
       import('./quit/installed-bundle-replaced-prompt'),
       import('./quit/process-quit-request')
     ])
-      .then(([{ createInstalledBundleQuitPrompt }, { quitProcess }]) => {
-        const offerQuit = createInstalledBundleQuitPrompt({
+      .then(([{ createInstalledBundleReplacedWatch }, { quitProcess }]) => {
+        const watch = createInstalledBundleReplacedWatch({
           readChange: readInstalledBundleChange,
           isQuitting: isQuittingOrUpdating,
           showMessageBox: (options) => {
@@ -268,8 +268,9 @@ function startInstalledBundleReplacedWatch(fallbackMs: number): void {
               installedVersion: change.installedVersion
             })
         })
-        bundleLoad.setInstalledBundleQuitOffer(offerQuit)
-        bundleLoad.onInstalledBundleLoadFailure(() => void offerQuit())
+        app.on('browser-window-focus', watch.onAppFocused)
+        bundleLoad.setInstalledBundleQuitOffer(watch.offerQuit)
+        bundleLoad.onInstalledBundleLoadFailure(() => void watch.offerQuit())
       })
       .catch((error: unknown) =>
         console.warn('[startup] Could not load installed bundle replaced watch:', error)

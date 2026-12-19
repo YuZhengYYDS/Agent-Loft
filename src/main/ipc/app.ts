@@ -16,7 +16,10 @@ import {
   scheduleAppRelaunchExit,
   setBeforeRelaunchHook
 } from '../startup/quit/app-relaunch'
-import { isInstalledBundleReplaced } from '../startup/quit/installed-bundle-replacement'
+import {
+  isInstalledBundleReplaced,
+  recordLaunchBundleIdentity
+} from '../startup/quit/installed-bundle-replacement'
 import { setWindowMaterialSuppressed } from '../window/presentation/window-material-suppression'
 import { resolveSenderWindow } from '../window/app-window-routing'
 import { isFullTrustUIRenderer } from './ui'
@@ -133,6 +136,7 @@ function resolveDevFeatureWallAssetDir(): string {
 
 export function registerAppHandlers(store: Store, options: RegisterAppHandlersOptions): void {
   setBeforeRelaunchHook(options.onBeforeRelaunch)
+  recordLaunchBundleIdentity()
   if (
     (process.env.AGENT_LOFT_E2E_MENU_BAR ?? process.env.ORCA_E2E_MENU_BAR) === '1' &&
     (process.env.AGENT_LOFT_E2E_USER_DATA_DIR ?? process.env.ORCA_E2E_USER_DATA_DIR)

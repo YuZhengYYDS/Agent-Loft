@@ -9,29 +9,65 @@ export type InstalledBundleReplacedPromptDeps = {
   /** A normal quit; the person opens the app again, since macOS rechecks permissions only then. */
   quit: () => void
   recordBreadcrumb: (change: InstalledBundleChange) => void
+  now?: () => number
 }
+
+// Focus is the moment before the user clicks something that may lazy-load; stat once per return, not per event burst.
+const RECHECK_MIN_INTERVAL_MS = 30_000
 
 /**
  * A native dialog, because the renderer's own update card is a lazy chunk and is exactly what
- * fails to load once the archive underneath it has been replaced (#13171). Shown once per run:
- * Later is final, renderer crashes and relaunch requests included.
+ * fails to load once the archive underneath it has been replaced (#13171).
  */
-export function createInstalledBundleQuitPrompt(
-  deps: InstalledBundleReplacedPromptDeps
-): () => Promise<boolean> {
-  let shown: Promise<boolean> | null = null
-  return () => {
-    if (shown) {
-      return shown.then(() => false)
+export function createInstalledBundleReplacedWatch(deps: InstalledBundleReplacedPromptDeps): {
+  onAppFocused: () => void
+  /** Also for renderer crashes, relaunch requests and failed loads; true when the person quit. */
+  offerQuit: () => Promise<boolean>
+} {
+  const now = deps.now ?? Date.now
+  let lastCheckedAt = Number.NEGATIVE_INFINITY
+  let prompted: Promise<boolean> | null = null
+  let checking = false
+  // Once per run: Later is final, renderer crashes and relaunch requests included.
+  const offerQuit = (): Promise<boolean> => {
+    if (prompted) {
+      return prompted.then(() => false)
     }
     if (deps.isQuitting()) {
       return Promise.resolve(false)
     }
-    shown = deps.readChange().then((change) => {
+    prompted = deps.readChange().then((change) => {
       deps.recordBreadcrumb(change)
       return presentInstalledBundleReplacedPrompt(change, deps)
     })
-    return shown.catch(() => false)
+    return prompted.catch(() => false)
+  }
+  const check = async (): Promise<void> => {
+    const change = await deps.readChange()
+    if (!change.changed || prompted || deps.isQuitting()) {
+      return
+    }
+    await offerQuit()
+  }
+  return {
+    onAppFocused: () => {
+      if (
+        prompted ||
+        checking ||
+        deps.isQuitting() ||
+        now() - lastCheckedAt < RECHECK_MIN_INTERVAL_MS
+      ) {
+        return
+      }
+      lastCheckedAt = now()
+      checking = true
+      void check()
+        .catch(() => undefined)
+        .finally(() => {
+          checking = false
+        })
+    },
+    offerQuit
   }
 }
 

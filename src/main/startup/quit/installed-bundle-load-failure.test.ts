@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterAll, expect, it, vi } from 'vitest'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 import {
-  installedBundleLoadFailed,
+  installedBundleReplacedSeen,
   onInstalledBundleLoadFailure
 } from './installed-bundle-load-failure'
 
@@ -26,13 +26,13 @@ it('notes only a missing file of the app bundle itself, once, through a real wor
   // A missing file elsewhere (a user's plugin, a temp folder) says nothing about the bundle.
   const elsewhere = spawnWorkerThread(join(outside, 'gone.js'), { name: 'orca-usage-scan' })
   expect((await failure(elsewhere)).code).toMatch(/MODULE_NOT_FOUND/)
-  expect(installedBundleLoadFailed()).toBe(false)
+  expect(installedBundleReplacedSeen()).toBe(false)
 
   const entry = join(resources, 'app.asar', 'out', 'main', 'chunk-gone.js')
   for (let i = 0; i < 2; i += 1) {
     const gone = spawnWorkerThread(entry, { name: 'orca-usage-scan' })
     expect((await failure(gone)).code).toMatch(/MODULE_NOT_FOUND/)
   }
-  expect(installedBundleLoadFailed()).toBe(true)
+  expect(installedBundleReplacedSeen()).toBe(true)
   expect(listener).toHaveBeenCalledTimes(1)
 })

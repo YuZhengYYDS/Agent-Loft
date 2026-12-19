@@ -1,5 +1,5 @@
 import type { App, BrowserWindow } from 'electron'
-import { installedBundleLoadFailed } from '../startup/quit/installed-bundle-load-failure'
+import { installedBundleReplacedSeen } from '../startup/quit/installed-bundle-load-failure'
 
 let temporary: string | undefined
 let pending: 'retry' | 'exit' | undefined
@@ -44,7 +44,7 @@ export function installRecoveryQuit(app: App, busy: () => boolean, quit: () => v
     delete process.env.AGENT_LOFT_DEV_USER_DATA_PATH
     delete process.env.ORCA_DEV_USER_DATA_PATH
     // A replaced bundle is opened anew by the person; this process never relaunches it.
-    if (installedBundleLoadFailed()) {
+    if (installedBundleReplacedSeen()) {
       console.warn('Agent Loft 已在磁盘上被替换，请手动重新打开后重试迁移。')
       return
     }
