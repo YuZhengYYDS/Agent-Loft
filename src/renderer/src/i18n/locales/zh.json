@@ -35465,5 +35465,20 @@
       "hostAsleep": "{{host}} 已休眠。唤醒后，这些转发将恢复正常：在其上打开终端即可唤醒。",
       "hostNeedsUpdate": "需要先在 {{machine}} 上更新 {{host}}，这些转发才能正常工作。"
     }
+  },
+  "loft": {
+    "google": {
+      "personalAppDomain": "请使用你自己的应用首页、隐私政策和已获授权的域名。"
+    },
+    "mobile": {
+      "sidebar": "显示本地配对按钮",
+      "sidebarDescription": "在侧边栏中显示本地设备配对的快捷入口。"
+    },
+    "pairing": {
+      "directRoute": "当前网络没有可用的直连路径。"
+    }
+  },
+  "skills": {
+    "localEmpty": "扫描的技能文件夹为空。添加本地技能后，请刷新列表。"
   }
 }

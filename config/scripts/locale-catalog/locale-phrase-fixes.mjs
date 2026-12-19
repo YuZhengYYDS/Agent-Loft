@@ -3,8 +3,8 @@ import { ZH_PHRASE_FIXES_ROUND5 } from './locale-zh-phrase-fixes-round5.mjs'
 
 import { JA_PHRASE_FIXES } from './locale-ja-phrase-fixes.mjs'
 
-// Why: Orca names the Agent concept 智能体; 代理 stays for proxy and user-agent copy.
-const ZH_AGENT_SOURCE = /(?<!user[ -])(?:sub)?agents?\b/i
+// The product name alone must not turn a network proxy (代理) into an agent (智能体).
+const ZH_AGENT_SOURCE = /(?<!user[ -])(?:sub)?agent(?! Loft\b)s?\b/i
 
 export const LOCALE_PHRASE_FIXES = {
   ko: [

@@ -36102,5 +36102,20 @@
       "hostAsleep": "{{host}} est en veille. Ces redirections fonctionneront à nouveau dès son réveil : ouvrez un terminal dessus pour le réveiller.",
       "hostNeedsUpdate": "{{host}} doit être mis à jour sur {{machine}} pour que ces redirections fonctionnent."
     }
+  },
+  "loft": {
+    "google": {
+      "personalAppDomain": "Utilisez la page d’accueil, les règles de confidentialité et le domaine autorisé de votre propre application."
+    },
+    "mobile": {
+      "sidebar": "Afficher le bouton de jumelage local",
+      "sidebarDescription": "Afficher un raccourci pour jumeler des appareils en local dans la barre latérale."
+    },
+    "pairing": {
+      "directRoute": "Aucune connexion directe n’est possible sur ce réseau."
+    }
+  },
+  "skills": {
+    "localEmpty": "Les dossiers de skills analysés sont vides. Ajoutez un skill local, puis actualisez la liste."
   }
 }

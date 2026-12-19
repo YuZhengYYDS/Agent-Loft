@@ -36107,5 +36107,20 @@
       "hostAsleep": "{{host}} está suspenso. Estes encaminhamentos voltam a funcionar assim que ele for despertado: abra um terminal nele para despertá-lo.",
       "hostNeedsUpdate": "{{host}} precisa de uma atualização em {{machine}} para que estes encaminhamentos funcionem."
     }
+  },
+  "loft": {
+    "google": {
+      "personalAppDomain": "Use a página inicial, a política de privacidade e o domínio autorizado do seu próprio app."
+    },
+    "mobile": {
+      "sidebar": "Mostrar botão de pareamento local",
+      "sidebarDescription": "Mostrar na barra lateral um atalho para parear dispositivos localmente."
+    },
+    "pairing": {
+      "directRoute": "Não há uma rota direta disponível nesta rede."
+    }
+  },
+  "skills": {
+    "localEmpty": "As pastas de skills escaneadas estão vazias. Adicione uma skill local e atualize a lista."
   }
 }

@@ -35465,5 +35465,20 @@
       "hostAsleep": "{{host}} 已休眠。喚醒後，這些轉送將恢復正常：在其上開啟終端機即可喚醒。",
       "hostNeedsUpdate": "需要先在 {{machine}} 上更新 {{host}}，這些轉送才能正常運作。"
     }
+  },
+  "loft": {
+    "google": {
+      "personalAppDomain": "請使用自己的應用程式首頁、隱私權政策和已授權網域。"
+    },
+    "mobile": {
+      "sidebar": "顯示本機配對按鈕",
+      "sidebarDescription": "在側邊欄顯示本機裝置配對的捷徑。"
+    },
+    "pairing": {
+      "directRoute": "目前的網路無法直接連線。"
+    }
+  },
+  "skills": {
+    "localEmpty": "掃描的技能資料夾為空。新增本機技能後，請重新整理清單。"
   }
 }

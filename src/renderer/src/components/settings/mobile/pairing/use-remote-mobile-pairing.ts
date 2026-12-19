@@ -1,3 +1,5 @@
+// @protected-copy scope=file
+// Keep direct connection failures and device revocation results under host control.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useMountedRef } from '@/hooks/useMountedRef'

@@ -1,3 +1,5 @@
+// @protected-copy scope=file
+// The account actions and shared sign-in status still need protection without the cloud dialog.
 import React from 'react'
 import { Loader2, LogIn, LogOut, Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'

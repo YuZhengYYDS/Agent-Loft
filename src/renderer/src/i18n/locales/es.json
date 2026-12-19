@@ -36102,5 +36102,20 @@
       "hostAsleep": "{{host}} está en reposo. Estos reenvíos volverán a funcionar cuando se reactive: abre una terminal en él para reactivarlo.",
       "hostNeedsUpdate": "{{host}} necesita una actualización en {{machine}} antes de que estos reenvíos funcionen."
     }
+  },
+  "loft": {
+    "google": {
+      "personalAppDomain": "Usa la página de inicio, la política de privacidad y el dominio autorizado de tu propia aplicación."
+    },
+    "mobile": {
+      "sidebar": "Mostrar el botón de vinculación local",
+      "sidebarDescription": "Mostrar un acceso directo para vincular dispositivos localmente en la barra lateral."
+    },
+    "pairing": {
+      "directRoute": "No hay una ruta directa disponible en esta red."
+    }
+  },
+  "skills": {
+    "localEmpty": "Las carpetas de skills analizadas están vacías. Añade una skill local y actualiza la lista."
   }
 }

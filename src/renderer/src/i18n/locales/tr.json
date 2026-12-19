@@ -35465,5 +35465,20 @@
       "hostAsleep": "{{host}} uyku modunda. Uyandırıldığında bu yönlendirmeler tekrar çalışır: uyandırmak için üzerinde bir terminal açın.",
       "hostNeedsUpdate": "Bu yönlendirmelerin çalışması için {{machine}} üzerinde {{host}} güncellenmelidir."
     }
+  },
+  "loft": {
+    "google": {
+      "personalAppDomain": "Kendi uygulamanızın ana sayfasını, gizlilik politikasını ve yetkilendirilmiş alan adını kullanın."
+    },
+    "mobile": {
+      "sidebar": "Yerel eşleştirme düğmesini göster",
+      "sidebarDescription": "Kenar çubuğunda cihazları yerel olarak eşleştirmek için bir kısayol gösterin."
+    },
+    "pairing": {
+      "directRoute": "Bu ağda doğrudan bağlantı kurulamıyor."
+    }
+  },
+  "skills": {
+    "localEmpty": "Taranan beceri klasörleri boş. Yerel bir beceri ekledikten sonra listeyi yenileyin."
   }
 }

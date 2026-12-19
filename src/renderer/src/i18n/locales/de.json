@@ -35462,5 +35462,20 @@
       "hostAsleep": "{{host}} befindet sich im Ruhezustand. Diese Weiterleitungen funktionieren wieder, sobald er aufgeweckt wird: Öffne ein Terminal darauf, um ihn aufzuwecken.",
       "hostNeedsUpdate": "{{host}} benötigt ein Update auf {{machine}}, bevor diese Weiterleitungen funktionieren."
     }
+  },
+  "loft": {
+    "google": {
+      "personalAppDomain": "Verwende die Startseite, die Datenschutzerklärung und die autorisierte Domain deiner eigenen App."
+    },
+    "mobile": {
+      "sidebar": "Schaltfläche für die lokale Kopplung anzeigen",
+      "sidebarDescription": "In der Seitenleiste eine Verknüpfung zum lokalen Koppeln von Geräten anzeigen."
+    },
+    "pairing": {
+      "directRoute": "In diesem Netzwerk ist keine direkte Verbindung möglich."
+    }
+  },
+  "skills": {
+    "localEmpty": "Die durchsuchten Skill-Ordner sind leer. Füge einen lokalen Skill hinzu und aktualisiere dann die Liste."
   }
 }

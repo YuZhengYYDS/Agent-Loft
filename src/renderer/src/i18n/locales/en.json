@@ -35589,5 +35589,20 @@
   "rightSidebar": {
     "loadingNamedPanel": "Loading {{panel}}…",
     "loadingPanel": "Loading panel…"
+  },
+  "loft": {
+    "google": {
+      "personalAppDomain": "Use your own application home page, privacy policy and authorized domain."
+    },
+    "mobile": {
+      "sidebar": "Show local pairing button",
+      "sidebarDescription": "Show a shortcut to local device pairing in the sidebar."
+    },
+    "pairing": {
+      "directRoute": "No direct route is available on this network."
+    }
+  },
+  "skills": {
+    "localEmpty": "The scanned skill folders are empty. Refresh after adding a local skill."
   }
 }
