@@ -2331,9 +2331,7 @@
     "settingsView": {
       "memoryFiles_one": "{{count}} file",
       "memoryFiles_other": "{{count}} files",
-      "shareAction": "Share",
-      "youAndOthers_one": "You and {{count}} other",
-      "youAndOthers_other": "You and {{count}} others"
+      "shareAction": "Share"
     },
     "share": {
       "ownersComputer": "{{name}}’s computer",

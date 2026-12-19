@@ -3576,9 +3576,6 @@
       "slackConnected": "Conectado",
       "enable": "Ativar bots",
       "enableDescription": "Mostra os bots neste computador, incluindo os bots dos seus servidores, e permite que os bots deste computador recebam mensagens e executem automações. Ao desativar, eles ficam ocultos; as pastas, a memória e os chats deles continuam onde estão.",
-      "slackStatus": {
-        "updateNeeded": "Atualização necessária"
-      },
       "avatarSlackNote": "O Slack recebe a imagem, mas não a cor nem a roupa.",
       "noLinearBots": "Nenhum bot no Linear ainda",
       "noGitHubBots": "Nenhum bot no GitHub ainda",
@@ -32997,16 +32994,6 @@
       "toolConnected": "Conectados: {{count}} · {{custody}}",
       "keyRejected": "Chave não aceita",
       "keyRejectedRow": "Todos os apps do Composio do {{bot}} estão pausados até a chave ser substituída. Suas conexões ficam no Composio.",
-      "events": {
-        "title": "Fazer o Composio chamar {{bot}} em {{trigger}}",
-        "replaceNote": "Seu projeto no Composio já envia os eventos para outro endereço. Ao configurar isto, eles passam a ser enviados para cá, e aquele endereço deixa de recebê-los.",
-        "replace": "Substituir e configurar",
-        "setUp": "Configurar",
-        "byHand": "Configuração manual",
-        "done": "✓ Configurado",
-        "chosenByHand": "Fazendo no Composio",
-        "oneAddressNote": "O Agent Loft ativa o {{trigger}} para seu login. Os eventos do seu projeto no Composio chegam ao Agent Loft em um endereço só, e cada um vai para o bot correspondente."
-      },
       "removeKey": {
         "title": "Remover sua chave do Composio?",
         "description": "Seus bots perdem os apps do Composio. Seus logins nos apps continuam no Composio.",
@@ -33033,13 +33020,6 @@
       "addTool": "Adicionar",
       "checkLimit": "Verificar novamente",
       "planLimitDetail": "O Composio bloqueia as chamadas até o próximo mês ou uma troca de plano.",
-      "byHand": {
-        "copy": "Copie o endereço de {{bot}}.",
-        "paste": "No Composio, abra as configurações do seu projeto, depois Webhooks, e cole o endereço.",
-        "open": "Abrir Composio",
-        "done": "Pronto",
-        "doneNote": "O Agent Loft então ativa o {{trigger}} e salva o segredo de assinatura do Composio."
-      },
       "disconnectTitle": "Desconectar {{app}}?",
       "disconnectNote": "{{bot}} não pode mais usar o {{app}}. Você pode conectar novamente a qualquer momento.",
       "viaComposio": "via Composio",
@@ -33098,9 +33078,6 @@
       "shareAction": "Compartilhar",
       "sharing": "Compartilhamento",
       "sharingOn": "Ativado",
-      "youAndOthers_one": "Você e mais {{count}} pessoa",
-      "youAndOthers_other": "Você e mais {{count}} pessoas",
-      "youAndOthers_many": "Você e mais {{count}} pessoas",
       "pathCopied": "Caminho copiado",
       "computerOnHostFoot": "Os conectores, as ferramentas e os arquivos dele ficam em {{host}}. As configurações de todos os bots de {{host}} estão em Configurações › Bots.",
       "computerFoot": "Os conectores, as ferramentas e os arquivos dele ficam neste computador.",
@@ -33113,7 +33090,6 @@
       "schedule": "Agenda",
       "soulAndMemory": "Alma e memória",
       "access": "Acesso",
-      "whoCanAsk": "Quem pode perguntar",
       "name": "Nome do bot",
       "rename": "Renomear {{name}}",
       "agent": "Agente e modelo",
@@ -33984,8 +33960,7 @@
       "lastLooked": "última olhada {{when}}",
       "lastTidied": "última arrumação {{when}}",
       "toolsFrom": "{{count}} de {{agent}}",
-      "toolsMore": "mais {{count}} de {{agent}}",
-      "onlyYou": "Só você"
+      "toolsMore": "mais {{count}} de {{agent}}"
     },
     "page": {
       "serverDownTitle": "Não é possível acessar {{host}}",

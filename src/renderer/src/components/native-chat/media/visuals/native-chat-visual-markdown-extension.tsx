@@ -5,6 +5,7 @@ import {
   NATIVE_CHAT_VISUAL_TITLE_MAX_LENGTH,
   LEGACY_VISUAL_MARKER,
   NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER,
+  NATIVE_CHAT_WEBHOOK_DIRECTIVE_MARKER,
   isNativeChatVisualFileName
 } from '../../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatInlineVisual } from './NativeChatInlineVisual'
@@ -62,7 +63,11 @@ function createVisualExtension(
   return {
     remarkPlugins: nativeChatVisualRemarkPlugins(nonce),
     // legacy-read: data written by Agent Loft <=1.6.5
-    extraFlowSyntaxMarkers: [NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER, LEGACY_VISUAL_MARKER],
+    extraFlowSyntaxMarkers: [
+      NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER,
+      LEGACY_VISUAL_MARKER,
+      NATIVE_CHAT_WEBHOOK_DIRECTIVE_MARKER
+    ],
     sanitizeAttributes: { div: [...NATIVE_CHAT_VISUAL_PLACEHOLDER_PROPERTIES] },
     components: { div: VisualPlaceholder }
   }

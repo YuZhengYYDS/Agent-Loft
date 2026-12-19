@@ -2405,9 +2405,6 @@
       "slackConnected": "Bağlandı",
       "enable": "Botları etkinleştir",
       "enableDescription": "Sunucularınızdakiler dahil botları bu bilgisayarda gösterir. Bu bilgisayardaki botların mesaj almasını ve otomasyon çalıştırmasını sağlar. Kapatınca botlar gizlenir; klasörleri, hafızaları ve sohbetleri korunur.",
-      "slackStatus": {
-        "updateNeeded": "Güncelleme gerekiyor"
-      },
       "avatarSlackNote": "Slack'e yalnızca resim gönderilir; renk ve kıyafet gönderilmez.",
       "avatarSlackNoteColor": "Slack'e yalnızca resim gönderilir; renk gönderilmez.",
       "noLinearBots": "Linear’da henüz bot yok",
@@ -32148,8 +32145,6 @@
       "shareAction": "Paylaş",
       "sharing": "Paylaşım",
       "sharingOn": "Açık",
-      "youAndOthers_one": "Siz ve {{count}} kişi daha",
-      "youAndOthers_other": "Siz ve {{count}} kişi daha",
       "pathCopied": "Yol kopyalandı",
       "computerOnHostFoot": "Bağlayıcıları, araçları ve dosyaları {{host}} üzerinde bulunur. {{host}} üzerindeki tüm botların ayarları Ayarlar › Botlar bölümündedir.",
       "computerFoot": "Bağlayıcıları, araçları ve dosyaları bu bilgisayarda bulunur.",
@@ -32162,7 +32157,6 @@
       "schedule": "Zamanlama",
       "soulAndMemory": "Kişilik ve hafıza",
       "access": "Erişim",
-      "whoCanAsk": "Kimler sorabilir",
       "name": "Bot adı",
       "rename": "{{name}} adını değiştir",
       "agent": "Ajan ve model",
@@ -33082,16 +33076,6 @@
       "toolConnected": "{{count}} uygulama bağlı · {{custody}}",
       "keyRejected": "Anahtar kabul edilmedi",
       "keyRejectedRow": "Anahtar değiştirilene kadar {{bot}} botunun tüm Composio uygulamaları duraklatıldı. Bağlantılarınız Composio’da korunur.",
-      "events": {
-        "title": "{{trigger}} tetiklendiğinde Composio, {{bot}} botunu çağırsın",
-        "replaceNote": "Composio projeniz şu anda olayları başka bir adrese gönderiyor. Kurulumu tamamlarsanız olaylar buraya gönderilir; önceki adrese artık ulaşmaz.",
-        "replace": "Değiştir ve kur",
-        "setUp": "Kur",
-        "byHand": "Elle kurulum",
-        "done": "✓ Kuruldu",
-        "chosenByHand": "Bu adımı Composio’da yapıyorum",
-        "oneAddressNote": "Agent Loft, oturumunuz için {{trigger}} tetikleyicisini etkinleştirir. Composio projenizdeki tüm olaylar tek bir adresten Agent Loft’ya ulaşır ve her biri ilgili bota iletilir."
-      },
       "removeKey": {
         "title": "Composio anahtarınız kaldırılsın mı?",
         "description": "Botlarınız Composio uygulamalarına erişimini kaybeder. Uygulamalarınızdaki oturumlar Composio’da korunur.",
@@ -33118,13 +33102,6 @@
       "addTool": "Ekle",
       "checkLimit": "Yeniden kontrol et",
       "planLimitDetail": "Yeni bir ay başlayana veya başka bir plana geçene kadar Composio çağrıları durdurur.",
-      "byHand": {
-        "copy": "{{bot}} botunun adresini kopyalayın.",
-        "paste": "Composio’da proje ayarlarını açın. “Webhooks” bölümüne gidip adresi yapıştırın.",
-        "open": "Composio’yu aç",
-        "done": "Tamam",
-        "doneNote": "Ardından Agent Loft, {{trigger}} tetikleyicisini etkinleştirir ve Composio’nun imzalama anahtarını kaydeder."
-      },
       "disconnectTitle": "{{app}} bağlantısı kesilsin mi?",
       "disconnectNote": "{{bot}} artık {{app}} uygulamasını kullanamaz. İstediğiniz zaman yeniden bağlayabilirsiniz.",
       "viaComposio": "Composio üzerinden",
@@ -33226,8 +33203,7 @@
       "lastLooked": "son göz atma {{when}}",
       "lastTidied": "son toparlama {{when}}",
       "toolsFrom": "{{agent}} ajanından {{count}}",
-      "toolsMore": "{{agent}} ajanından {{count}} tane daha",
-      "onlyYou": "Yalnızca siz"
+      "toolsMore": "{{agent}} ajanından {{count}} tane daha"
     },
     "page": {
       "serverDownTitle": "{{host}} adresine ulaşılamıyor",

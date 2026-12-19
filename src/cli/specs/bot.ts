@@ -118,7 +118,8 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'suggest'],
     hidden: true,
     summary: 'From a look-around run: add one next step to the owner’s Suggestions',
-    usage: 'agent-loft bot suggest --title <text> --why <text> --ask <text> [--link <url>] [--json]',
+    usage:
+      'agent-loft bot suggest --title <text> --why <text> --ask <text> [--link <url>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'title', 'why', 'ask', 'link'],
     notes: [
       'Run it from a look-around run; at most 5 a run. --ask is the exact message Start puts in the bot’s message box.'
@@ -132,19 +133,6 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'Run from a bot chat linked to a Telegram, Feishu / Lark or iMessage conversation on this host. Only text is supported. --text-file reads the contents as text, not as an attachment. Use --text-file - to read from stdin.',
       'For GitHub or Linear, use `gh` or `agent-loft linear` directly.'
-    ]
-  },
-  {
-    path: ['bot', 'connectors'],
-    summary:
-      'Show, per service, which tool to use, who it acts as, whether it is signed in, and where this bot is',
-    usage:
-      'agent-loft bot connectors [--offer <slack|linear|github|google|webhook> [--workspace <name>]] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'offer', 'workspace'],
-    notes: [
-      "Run it from a bot's chat. GitHub and Linear act as the bot's owner (gh, agent-loft linear); Slack is the bot itself (agent-loft slack). A service that isn't signed in prints the one line to tell its owner.",
-      "Lists each workspace the bot is in (and each Linear workspace's teams) as refs for automations.",
-      '--offer shows the owner a Connect card in this chat; when the turn answers a Slack, Linear or GitHub thread, the answer says what to tell the owner there (on Slack, a line that gets an Open in Agent Loft link). --workspace names a workspace or org they asked for that is not listed. Already connected: it says so and shows no card. Signed out of Agent Loft: a connector the bot has, or webhook, shows a Sign in line instead.'
     ]
   },
   {

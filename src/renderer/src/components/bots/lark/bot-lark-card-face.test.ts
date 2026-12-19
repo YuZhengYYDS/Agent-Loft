@@ -253,22 +253,14 @@ describe('larkCardFace', () => {
     }
     const entries = botConnectorEntries(
       {
-        slack: null,
-        linear: null,
-        github: null,
-        members: [],
         larkApps: [nameless]
       },
       {
-        slack: () => ({ workspace: null, needsOwner: false, updateNeeded: false }),
-        linearNeedsOwner: () => false,
         larkNeedsOwner: () => false,
-        github: { installations: [], needsOwner: false },
         google: null,
         composio: { key: undefined, added: false, unread: false, connections: [] },
         tools: null,
         words: {
-          webhooks: 'Webhooks',
           viaComposio: 'via Composio',
           composioApps: 'Composio apps',
           titleSeparator: ' · '

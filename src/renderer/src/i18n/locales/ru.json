@@ -2098,9 +2098,6 @@
       "slackConnected": "Подключено",
       "enable": "Включить ботов",
       "enableDescription": "Показывает ботов на этом компьютере, включая ботов на ваших серверах, и позволяет ботам этого компьютера принимать сообщения и запускать автоматизации. Если выключить, они скроются; их папки, память и чаты останутся на месте.",
-      "slackStatus": {
-        "updateNeeded": "Требуется обновление"
-      },
       "avatarSlackNote": "В Slack передаётся только картинка, без цвета и наряда.",
       "avatarSlackNoteColor": "Slack получает изображение, но не цвет.",
       "noLinearBots": "Ботов в Linear пока нет",
@@ -33612,7 +33609,6 @@
       "schedule": "Расписание",
       "soulAndMemory": "Личность и память",
       "access": "Доступ",
-      "whoCanAsk": "Кто может обращаться",
       "name": "Имя бота",
       "rename": "Переименовать {{name}}",
       "agent": "Агент и модель",
@@ -33649,10 +33645,6 @@
       "unreadOffline": "{{file}} откроется, когда {{host}} снова будет доступен.",
       "items": "Элементы",
       "sharingOn": "Включено",
-      "youAndOthers_one": "Вы и ещё {{count}} человек",
-      "youAndOthers_other": "Вы и ещё {{count}} человека",
-      "youAndOthers_few": "Вы и ещё {{count}} человека",
-      "youAndOthers_many": "Вы и ещё {{count}} человек",
       "tidyUpShort": {
         "day": "Каждый день",
         "sevenDays": "Каждые 7 дней"
@@ -34311,16 +34303,6 @@
       "toolConnected": "Подключено: {{count}} · {{custody}}",
       "keyRejected": "Ключ не принят",
       "keyRejectedRow": "Все приложения Composio у {{bot}} приостановлены, пока ключ не заменят. Ваши подключения сохранены в Composio.",
-      "events": {
-        "title": "Пусть Composio обращается к {{bot}} при событии: {{trigger}}",
-        "replaceNote": "Ваш проект Composio уже отправляет свои события на другой адрес. После этой настройки они пойдут сюда, а тот адрес перестанет их получать.",
-        "replace": "Заменить и настроить",
-        "setUp": "Настроить",
-        "byHand": "Настроить вручную",
-        "done": "✓ Настроено",
-        "chosenByHand": "Вручную в Composio",
-        "oneAddressNote": "Agent Loft включает {{trigger}} для вашего входа. События вашего проекта Composio приходят в Agent Loft на один адрес, и каждое уходит нужному боту."
-      },
       "removeKey": {
         "title": "Удалить ключ Composio?",
         "description": "Ваши боты потеряют приложения Composio. Данные для входа в ваши приложения останутся в Composio.",
@@ -34347,13 +34329,6 @@
       "addTool": "Добавить",
       "checkLimit": "Проверить снова",
       "planLimitDetail": "Composio блокирует вызовы до начала нового месяца или смены тарифа.",
-      "byHand": {
-        "copy": "Скопируйте адрес {{bot}}.",
-        "paste": "В Composio откройте настройки проекта, затем Webhooks и вставьте его.",
-        "open": "Открыть Composio",
-        "done": "Готово",
-        "doneNote": "После этого Agent Loft включит {{trigger}} и сохранит секрет подписи Composio."
-      },
       "disconnectTitle": "Отключить {{app}}?",
       "disconnectNote": "{{bot}} больше не сможет использовать {{app}}. Вы можете подключить его снова в любой момент.",
       "viaComposio": "через Composio",
@@ -34457,8 +34432,7 @@
       "lastLooked": "последний просмотр {{when}}",
       "lastTidied": "последнее упорядочивание {{when}}",
       "toolsFrom": "{{count}} из {{agent}}",
-      "toolsMore": "ещё {{count}} из {{agent}}",
-      "onlyYou": "Только вы"
+      "toolsMore": "ещё {{count}} из {{agent}}"
     },
     "page": {
       "serverDownTitle": "Не удаётся связаться с {{host}}",

@@ -46,7 +46,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 function openBotWhoCanAsk(botId: string): void {
-  openBotSettings(botId, 'who-can-ask')
+  openBotSettings(botId, 'connectors')
 }
 
 function sameRequest(a: HostAccessRequest, b: HostAccessRequest): boolean {

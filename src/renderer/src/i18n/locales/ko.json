@@ -1089,9 +1089,6 @@
       "slackConnected": "연결됨",
       "enable": "봇 활성화",
       "enableDescription": "서버에 있는 봇을 포함해 이 컴퓨터에 봇을 표시하고, 이 컴퓨터의 봇이 메시지를 받고 자동화를 실행하게 합니다. 끄면 봇이 숨겨지며, 봇의 폴더, 메모리, 채팅은 그대로 남습니다.",
-      "slackStatus": {
-        "updateNeeded": "업데이트 필요"
-      },
       "avatarSlackNote": "Slack에는 사진만 적용되고 색상과 의상은 적용되지 않습니다.",
       "avatarSlackNoteColor": "Slack에는 사진만 적용되고 색상은 적용되지 않습니다.",
       "noLinearBots": "아직 Linear에 봇 없음",
@@ -30867,8 +30864,7 @@
       "lastLooked": "마지막 둘러보기 {{when}}",
       "lastTidied": "마지막 정리 {{when}}",
       "toolsFrom": "{{agent}}에서 {{count}}개",
-      "toolsMore": "{{agent}}에서 {{count}}개 더",
-      "onlyYou": "나만"
+      "toolsMore": "{{agent}}에서 {{count}}개 더"
     },
     "page": {
       "serverDownTitle": "{{host}}에 연결할 수 없음",
@@ -32777,16 +32773,6 @@
       "toolConnected": "{{count}}개 연결됨 · {{custody}}",
       "keyRejected": "키가 거부됨",
       "keyRejectedRow": "키를 교체할 때까지 {{bot}}의 모든 Composio 앱이 일시 중지됩니다. 연결은 Composio에 그대로 유지됩니다.",
-      "events": {
-        "title": "{{trigger}} 발생 시 Composio가 {{bot}}을(를) 호출하도록 설정",
-        "replaceNote": "Composio 프로젝트가 이미 다른 주소로 이벤트를 보내고 있습니다. 이렇게 설정하면 이벤트가 대신 여기로 오고, 기존 주소로는 더 이상 가지 않습니다.",
-        "replace": "교체하고 설정",
-        "setUp": "설정하기",
-        "byHand": "직접 설정",
-        "done": "✓ 설정됨",
-        "chosenByHand": "Composio에서 직접 설정",
-        "oneAddressNote": "Agent Loft가 내 연결 계정에 {{trigger}} 트리거를 켭니다. Composio 프로젝트의 이벤트는 하나의 주소로 Agent Loft에 도착하고, 각 이벤트는 해당하는 봇에게 전달됩니다."
-      },
       "removeKey": {
         "title": "Composio 키를 제거할까요?",
         "description": "봇이 더 이상 Composio 앱을 사용할 수 없습니다. 앱 로그인 정보는 Composio에 그대로 남습니다.",
@@ -32813,13 +32799,6 @@
       "addTool": "추가",
       "checkLimit": "다시 확인",
       "planLimitDetail": "새 달이 시작되거나 요금제를 바꿀 때까지 Composio가 호출을 중단합니다.",
-      "byHand": {
-        "copy": "{{bot}}의 주소를 복사하세요.",
-        "paste": "Composio에서 프로젝트 설정의 Webhooks를 열고 붙여넣으세요.",
-        "open": "Composio 열기",
-        "done": "완료",
-        "doneNote": "그러면 Agent Loft가 {{trigger}}을(를) 켜고 Composio의 서명 시크릿을 저장합니다."
-      },
       "disconnectTitle": "{{app}} 연결을 해제할까요?",
       "disconnectNote": "{{bot}}은(는) 더 이상 {{app}}을(를) 사용할 수 없습니다. 언제든 다시 연결할 수 있습니다.",
       "viaComposio": "Composio 경유",
@@ -33088,7 +33067,6 @@
       "schedule": "일정",
       "soulAndMemory": "소울과 메모리",
       "access": "접근",
-      "whoCanAsk": "요청할 수 있는 사람",
       "name": "봇 이름",
       "rename": "{{name}} 이름 바꾸기",
       "agent": "에이전트 및 모델",
@@ -33121,8 +33099,6 @@
         "twiceDaily": "하루 두 번",
         "mornings": "매일 아침"
       },
-      "youAndOthers_one": "나 외 {{count}}명",
-      "youAndOthers_other": "나 외 {{count}}명",
       "shareAction": "공유",
       "sharingOn": "켜짐",
       "project": "프로젝트",

@@ -27,12 +27,10 @@ const VIRTUAL_SPACE = -1
 const NONCE_PROPERTY = 'dataOrcaVisual'
 const FILE_PROPERTY = 'dataOrcaVisualFile'
 const TITLE_PROPERTY = 'dataOrcaVisualTitle'
-const HOOK_PROPERTY = 'dataOrcaVisualHook'
 export const NATIVE_CHAT_VISUAL_PLACEHOLDER_PROPERTIES = [
   NONCE_PROPERTY,
   FILE_PROPERTY,
-  TITLE_PROPERTY,
-  HOOK_PROPERTY
+  TITLE_PROPERTY
 ] as const
 
 function parseDirectiveLine(
@@ -142,38 +140,45 @@ function hasChildren(node: RootContent): node is RootContent & ChildList {
   return 'children' in node && Array.isArray(node.children)
 }
 
-/** Mount only standalone top-level directives within the per-message cap; render nested/excess directives as authored text. */
+/** Mount standalone top-level visual directives within the per-message cap; hide legacy webhook directives; render nested/excess directives as authored text. */
 function placeVisuals(
   parent: ChildList,
   isRoot: boolean,
   nonce: string,
   mounted: { count: number }
 ): void {
-  parent.children = parent.children.map((child) => {
+  const next: RootContent[] = []
+  for (const child of parent.children) {
     if (child.type === 'nativeChatVisual') {
+      // Legacy ::orca-webhook{hook=…} directives from older transcripts have no local card; drop cleanly without consuming visual quota.
+      if (child.hookId !== null) {
+        if (!isRoot) {
+          next.push(literalParagraph(child))
+        }
+        continue
+      }
       if (!isRoot || mounted.count >= NATIVE_CHAT_VISUAL_MAX_PER_MESSAGE) {
-        return literalParagraph(child)
+        next.push(literalParagraph(child))
+        continue
       }
       mounted.count += 1
       child.data = {
         hName: 'div',
         hProperties: {
           [NONCE_PROPERTY]: nonce,
-          ...(child.hookId
-            ? { [HOOK_PROPERTY]: child.hookId }
-            : {
-                [FILE_PROPERTY]: child.file,
-                ...(child.title ? { [TITLE_PROPERTY]: child.title } : {})
-              })
+          [FILE_PROPERTY]: child.file,
+          ...(child.title ? { [TITLE_PROPERTY]: child.title } : {})
         }
       }
-      return child
+      next.push(child)
+      continue
     }
     if (hasChildren(child)) {
       placeVisuals(child, false, nonce, mounted)
     }
-    return child
-  })
+    next.push(child)
+  }
+  parent.children = next
 }
 
 /** Use an unguessable per-message nonce so reply HTML cannot forge mountable placeholders. */

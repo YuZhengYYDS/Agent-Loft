@@ -2153,9 +2153,6 @@
       "permissionHostUnreadableOnHost": "Default: can’t read {{host}} right now · From {{link}} on {{host}}",
       "enable": "Enable bots",
       "enableDescription": "Shows bots on this computer, including bots on your servers, and lets this computer’s bots take messages and run automations. Turning this off hides them; their folders, memory and chats stay where they are.",
-      "slackStatus": {
-        "updateNeeded": "Update needed"
-      },
       "avatarSlackNote": "Slack gets the picture, not the color or outfit.",
       "avatarSlackNoteColor": "Slack gets the picture, not the color.",
       "noLinearBots": "No bots on Linear yet",
@@ -31866,16 +31863,6 @@
       "toolConnected": "{{count}} connected · {{custody}}",
       "keyRejected": "Key not accepted",
       "keyRejectedRow": "All of {{bot}}’s Composio apps are paused until the key is replaced. Your connections are kept at Composio.",
-      "events": {
-        "title": "Have Composio call {{bot}} on {{trigger}}",
-        "replaceNote": "Your Composio project already sends its events to another address. Setting this up sends them here instead, and that address stops getting them.",
-        "replace": "Replace and set up",
-        "setUp": "Set it up",
-        "byHand": "Manual setup",
-        "done": "✓ Set up",
-        "chosenByHand": "Doing it in Composio",
-        "oneAddressNote": "Agent Loft turns on {{trigger}} for your sign-in. Your Composio project’s events come to Agent Loft at one address, and each goes to the bot it’s for."
-      },
       "removeKey": {
         "title": "Remove your Composio key?",
         "description": "Your bots lose their Composio apps. Your app sign-ins stay at Composio.",
@@ -31902,13 +31889,6 @@
       "addTool": "Add",
       "checkLimit": "Check again",
       "planLimitDetail": "Composio stops calls until a new month or plan.",
-      "byHand": {
-        "copy": "Copy {{bot}}’s address.",
-        "paste": "In Composio, open your project’s settings, then Webhooks, and paste it.",
-        "open": "Open Composio",
-        "done": "Done",
-        "doneNote": "Agent Loft then turns on {{trigger}} and saves Composio’s signing secret."
-      },
       "disconnectTitle": "Disconnect {{app}}?",
       "disconnectNote": "{{bot}} can no longer use {{app}}. You can connect it again any time.",
       "viaComposio": "via Composio",
@@ -32873,8 +32853,7 @@
       "lastLooked": "last looked {{when}}",
       "lastTidied": "last tidied {{when}}",
       "toolsFrom": "{{count}} from {{agent}}",
-      "toolsMore": "{{count}} more from {{agent}}",
-      "onlyYou": "Only you"
+      "toolsMore": "{{count}} more from {{agent}}"
     },
     "page": {
       "serverDownTitle": "Can’t reach {{host}}",
@@ -33030,7 +33009,6 @@
       "schedule": "Schedule",
       "soulAndMemory": "Soul and memory",
       "access": "Access",
-      "whoCanAsk": "Who can ask",
       "name": "Bot name",
       "rename": "Rename {{name}}",
       "agent": "Agent and model",
@@ -33067,8 +33045,6 @@
         "day": "Every day",
         "sevenDays": "Every 7 days"
       },
-      "youAndOthers_one": "You and {{count}} other",
-      "youAndOthers_other": "You and {{count}} others",
       "shareAction": "Share",
       "sharingOn": "On",
       "project": "Project",

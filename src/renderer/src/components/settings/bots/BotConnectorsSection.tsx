@@ -53,12 +53,6 @@ function BotConnectorEntryCard({
 }): React.JSX.Element | null {
   const { title } = entry
   switch (entry.kind) {
-    case 'slack':
-    case 'linear':
-    case 'discord':
-    case 'github':
-    case 'webhooks':
-      return null
     case 'imessage':
       return <BotIMessageCard bot={bot} card={entry.imessage} />
     case 'telegram':
@@ -81,14 +75,6 @@ function BotConnectorEntryCard({
     case 'app':
       return <BotToolAppRow bot={bot} entry={entry} title={title} />
   }
-}
-
-/** The bot page's Connectors tab when the bot has none: what they're for, and Add a connector. */
-/** No connectors yet: their logos, what they're for, and Add a connector. */
-export function BotNoConnectors({ bot }: { bot: Bot }): React.JSX.Element {
-  return (
-    <AddConnectorButton bot={bot} trigger={(open) => <NoConnectors bot={bot} onAdd={open} />} />
-  )
 }
 
 function NoConnectors({ bot, onAdd }: { bot: Bot; onAdd: (() => void) | null }): React.JSX.Element {
@@ -177,14 +163,7 @@ export function BotConnectorsSection({
 }): React.JSX.Element {
   const t = useTranslate()
   const inventory = useBotConnectorInventory(bot, 'apps')
-  const entries = inventory.entries.filter(
-    (entry) =>
-      entry.kind !== 'webhooks' &&
-      entry.kind !== 'slack' &&
-      entry.kind !== 'linear' &&
-      entry.kind !== 'discord' &&
-      entry.kind !== 'github'
-  )
+  const { entries } = inventory
   const page = useBotConnectorPage(bot, entries, inventory.unresolved)
   // Keyed by host and bot too, so showing another bot gives each of its rows a fresh mount.
   const rows = entries.map((entry) => (

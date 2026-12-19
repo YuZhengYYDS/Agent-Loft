@@ -2319,9 +2319,6 @@
       "slackConnected": "Verbunden",
       "enable": "Bots aktivieren",
       "enableDescription": "Zeigt Bots auf diesem Computer an, auch Bots auf deinen Servern, und lässt die Bots dieses Computers Nachrichten annehmen und Automatisierungen ausführen. Wenn du das ausschaltest, werden sie ausgeblendet; ihre Ordner, ihr Gedächtnis und ihre Chats bleiben erhalten.",
-      "slackStatus": {
-        "updateNeeded": "Update erforderlich"
-      },
       "avatarSlackNote": "Slack erhält das Bild, nicht die Farbe oder das Outfit.",
       "avatarSlackNoteColor": "Slack erhält das Bild, nicht die Farbe.",
       "noLinearBots": "Noch keine Bots in Linear",
@@ -30713,8 +30710,7 @@
       "lastLooked": "letztes Umsehen {{when}}",
       "lastTidied": "zuletzt aufgeräumt {{when}}",
       "toolsFrom": "{{count}} von {{agent}}",
-      "toolsMore": "Weitere von {{agent}}: {{count}}",
-      "onlyYou": "Nur du"
+      "toolsMore": "Weitere von {{agent}}: {{count}}"
     },
     "page": {
       "serverDownTitle": "{{host}} nicht erreichbar",
@@ -32634,16 +32630,6 @@
       "toolConnected": "{{count}} verbunden · {{custody}}",
       "keyRejected": "Schlüssel nicht akzeptiert",
       "keyRejectedRow": "Alle Composio-Apps von {{bot}} sind pausiert, bis der Schlüssel ersetzt wird. Deine Verbindungen bleiben bei Composio erhalten.",
-      "events": {
-        "title": "{{bot}} bei {{trigger}} von Composio aufrufen lassen",
-        "replaceNote": "Dein Composio-Projekt sendet seine Ereignisse bereits an eine andere Adresse. Mit dieser Einrichtung gehen sie stattdessen hierher, und die andere Adresse erhält sie nicht mehr.",
-        "replace": "Ersetzen und einrichten",
-        "setUp": "Einrichten",
-        "byHand": "Manuelle Einrichtung",
-        "done": "✓ Eingerichtet",
-        "chosenByHand": "Wird in Composio erledigt",
-        "oneAddressNote": "Agent Loft aktiviert {{trigger}} für deine Anmeldung. Die Ereignisse deines Composio-Projekts kommen an einer einzigen Adresse bei Agent Loft an, und jedes geht an den Bot, für den es bestimmt ist."
-      },
       "removeKey": {
         "title": "Deinen Composio-Schlüssel entfernen?",
         "description": "Deine Bots verlieren ihre Composio-Apps. Deine App-Anmeldungen bleiben bei Composio.",
@@ -32670,13 +32656,6 @@
       "addTool": "Hinzufügen",
       "checkLimit": "Erneut prüfen",
       "planLimitDetail": "Composio stoppt Aufrufe bis zum nächsten Monat oder bis du den Tarif wechselst.",
-      "byHand": {
-        "copy": "Kopiere die Adresse von {{bot}}.",
-        "paste": "Öffne in Composio die Einstellungen deines Projekts, dann Webhooks, und füge sie dort ein.",
-        "open": "Composio öffnen",
-        "done": "Fertig",
-        "doneNote": "Agent Loft aktiviert dann {{trigger}} und speichert das Signatur-Secret von Composio."
-      },
       "disconnectTitle": "Verbindung zu {{app}} trennen?",
       "disconnectNote": "{{bot}} kann {{app}} nicht mehr verwenden. Du kannst die App jederzeit wieder verbinden.",
       "viaComposio": "über Composio",
@@ -32950,7 +32929,6 @@
       "schedule": "Zeitplan",
       "soulAndMemory": "Seele und Gedächtnis",
       "access": "Zugriff",
-      "whoCanAsk": "Wer fragen darf",
       "name": "Bot-Name",
       "rename": "{{name}} umbenennen",
       "agent": "Agent und Modell",
@@ -32983,8 +32961,6 @@
         "twiceDaily": "Zweimal täglich",
         "mornings": "Morgens"
       },
-      "youAndOthers_one": "Du und {{count}} weitere Person",
-      "youAndOthers_other": "Du und {{count}} weitere Personen",
       "shareAction": "Teilen",
       "sharingOn": "Ein",
       "tidyUpShort": {

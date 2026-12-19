@@ -196,16 +196,13 @@ export const narrow = panel({
 /** No items yet: the empty line shrinks under the ask. */
 export const noItems = panel({ workers: [NOTE], items: [] })
 
-// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Needs you reads only these fields.
-const GITHUB = {
-  kind: 'github',
-  key: 'github:w1',
-  title: { service: 'GitHub', name: null },
+const GOOGLE: BotConnectorEntry = {
+  kind: 'google',
+  key: 'google',
+  title: { service: 'Google', name: null },
   needsOwner: true
-} as BotConnectorEntry
-const SIGN_IN: BotNeedView[] = [
-  { kind: 'connector', key: 'connector:github:w1', connector: GITHUB }
-]
+}
+const SIGN_IN: BotNeedView[] = [{ kind: 'connector', key: 'connector:google', connector: GOOGLE }]
 const STOPPED = ['Nightly PR sweep', 'Morning digest'].map((name, index) => ({
   ...fixtureAutomation(`a-${index}`, name, 'FREQ=DAILY;BYHOUR=9'),
   needsSignIn: true,

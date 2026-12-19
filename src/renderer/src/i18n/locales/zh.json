@@ -1355,9 +1355,6 @@
       "slackConnected": "已连接",
       "enable": "启用 bots",
       "enableDescription": "在此电脑上显示 bots（包括你服务器上的 bots），并允许此电脑上的 bots 接收消息和运行自动化。关闭后会隐藏它们；它们的文件夹、记忆和聊天仍保留在原处",
-      "slackStatus": {
-        "updateNeeded": "需要更新"
-      },
       "avatarSlackNote": "Slack 会同步头像，但不包括颜色或装扮",
       "avatarSlackNoteColor": "Slack 会同步头像，但不包括颜色",
       "noLinearBots": "Linear 上还没有 bots",
@@ -32614,8 +32611,7 @@
       "lastLooked": "上次巡视：{{when}}",
       "lastTidied": "上次整理：{{when}}",
       "toolsFrom": "来自 {{agent}} 的 {{count}} 个",
-      "toolsMore": "另有 {{count}} 个来自 {{agent}}",
-      "onlyYou": "仅你"
+      "toolsMore": "另有 {{count}} 个来自 {{agent}}"
     },
     "waits": {
       "cancel": "取消",
@@ -32752,7 +32748,6 @@
       "schedule": "计划",
       "soulAndMemory": "灵魂与记忆",
       "access": "访问权限",
-      "whoCanAsk": "谁可以提问",
       "name": "Bot 名称",
       "rename": "重命名 {{name}}",
       "agent": "智能体和模型",
@@ -32784,11 +32779,9 @@
         "twiceDaily": "每天两次",
         "mornings": "每天早上"
       },
-      "youAndOthers_other": "你和另外 {{count}} 人",
       "shareAction": "分享",
       "sharingOn": "已开启",
       "memoryFiles_one": "{{count}} 个文件",
-      "youAndOthers_one": "你和另外 {{count}} 人",
       "tidyUpShort": {
         "day": "每天",
         "sevenDays": "每 7 天"
@@ -33163,16 +33156,6 @@
       "toolConnected": "已连接 {{count}} 个 · {{custody}}",
       "keyRejected": "密钥未被接受",
       "keyRejectedRow": "在替换密钥之前，{{bot}} 的所有 Composio 应用都将暂停。你的连接仍保留在 Composio 中",
-      "events": {
-        "title": "让 Composio 在 {{trigger}} 触发时调用 {{bot}}",
-        "replaceNote": "你的 Composio 项目已将事件发送到另一个地址。完成此设置后，事件将改为发送到这里，原地址将不再收到事件",
-        "replace": "替换并设置",
-        "setUp": "立即设置",
-        "byHand": "手动设置",
-        "done": "✓ 已设置",
-        "chosenByHand": "在 Composio 中手动设置",
-        "oneAddressNote": "Agent Loft 会为你登录的账户启用 {{trigger}}。你的 Composio 项目的事件都会发送到 Agent Loft 的同一个地址，再分别转给对应的 bot"
-      },
       "removeKey": {
         "title": "要移除你的 Composio 密钥吗？",
         "description": "你的 bots 将无法再使用 Composio 应用。你的应用登录信息仍保留在 Composio 中",
@@ -33199,13 +33182,6 @@
       "addTool": "添加",
       "checkLimit": "重新检查",
       "planLimitDetail": "Composio 会暂停调用，直到新的月份开始或你更换套餐",
-      "byHand": {
-        "copy": "复制 {{bot}} 的地址",
-        "paste": "在 Composio 中打开项目设置，进入 Webhooks，然后粘贴该地址",
-        "open": "打开 Composio",
-        "done": "完成",
-        "doneNote": "随后 Agent Loft 会启用 {{trigger}}，并保存 Composio 的签名密钥"
-      },
       "disconnectTitle": "要断开与 {{app}} 的连接吗？",
       "disconnectNote": "{{bot}} 将无法再使用 {{app}}。你可以随时重新连接",
       "viaComposio": "通过 Composio",

@@ -1291,9 +1291,6 @@
       "slackConnected": "接続済み",
       "enable": "ボットを有効にする",
       "enableDescription": "サーバー上のボットも含め、このコンピュータにボットを表示します。このコンピュータ上のボットはメッセージの受信とオートメーションの実行ができるようになります。オフにすると非表示になりますが、フォルダー、メモリー、チャットはそのまま残ります。",
-      "slackStatus": {
-        "updateNeeded": "更新が必要"
-      },
       "avatarSlackNote": "Slack には画像のみが反映され、色や服装は反映されません。",
       "avatarSlackNoteColor": "Slack には画像が反映され、色は反映されません。",
       "noLinearBots": "Linear 上のボットはまだありません",
@@ -30925,8 +30922,7 @@
       "lastLooked": "最後の見回り {{when}}",
       "lastTidied": "最後の整理 {{when}}",
       "toolsFrom": "{{agent}} から {{count}} 件",
-      "toolsMore": "{{agent}} からさらに {{count}} 件",
-      "onlyYou": "自分のみ"
+      "toolsMore": "{{agent}} からさらに {{count}} 件"
     },
     "page": {
       "serverDownTitle": "{{host}} に接続できません",
@@ -32835,16 +32831,6 @@
       "toolConnected": "{{count}} 件接続済み · {{custody}}",
       "keyRejected": "キーが受け付けられませんでした",
       "keyRejectedRow": "キーが置き換えられるまで、{{bot}} の Composio アプリはすべて一時停止中です。接続は Composio に保持されます。",
-      "events": {
-        "title": "{{trigger}} のときに Composio から {{bot}} を呼び出す",
-        "replaceNote": "Composio プロジェクトはすでに別のアドレスにイベントを送信しています。この設定を行うと、イベントは代わりにここへ送信され、そのアドレスには届かなくなります。",
-        "replace": "置き換えて設定",
-        "setUp": "設定する",
-        "byHand": "手動で設定",
-        "done": "✓ 設定しました",
-        "chosenByHand": "Composio で設定",
-        "oneAddressNote": "Agent Loft は接続済みのアカウントで {{trigger}} を有効にします。Composio プロジェクトのイベントは 1 つのアドレスで Agent Loft に届き、それぞれ対象のボットに送られます。"
-      },
       "removeKey": {
         "title": "Composio のキーを削除しますか？",
         "description": "ボットは Composio のアプリを使えなくなります。アプリのサインイン情報は Composio に残ります。",
@@ -32871,13 +32857,6 @@
       "addTool": "追加",
       "checkLimit": "再確認",
       "planLimitDetail": "翌月になるかプランを変更するまで、Composio は呼び出しを停止します。",
-      "byHand": {
-        "copy": "{{bot}} のアドレスをコピーしてください。",
-        "paste": "Composio でプロジェクトの設定を開き、Webhooks を開いて貼り付けてください。",
-        "open": "Composio を開く",
-        "done": "完了",
-        "doneNote": "その後、Agent Loft が {{trigger}} をオンにし、Composio の署名シークレットを保存します。"
-      },
       "disconnectTitle": "{{app}} を切断しますか？",
       "disconnectNote": "{{bot}} は {{app}} を使えなくなります。いつでも再接続できます。",
       "viaComposio": "Composio 経由",
@@ -33151,7 +33130,6 @@
       "schedule": "スケジュール",
       "soulAndMemory": "ソウルとメモリー",
       "access": "アクセス",
-      "whoCanAsk": "質問できる人",
       "name": "ボット名",
       "rename": "{{name}} の名前を変更",
       "agent": "Agent とモデル",
@@ -33184,8 +33162,6 @@
         "twiceDaily": "1 日 2 回",
         "mornings": "毎朝"
       },
-      "youAndOthers_one": "あなたと他 {{count}} 人",
-      "youAndOthers_other": "あなたと他 {{count}} 人",
       "shareAction": "共有",
       "sharingOn": "オン",
       "tidyUpShort": {

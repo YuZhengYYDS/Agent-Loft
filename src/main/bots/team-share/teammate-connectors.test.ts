@@ -157,20 +157,10 @@ async function connectorsSeenBy(scope: RpcCallerScope) {
     SignInsAnswer.parse(await call(scope, 'bots.composio.connections', botId)).connections
   )
   const rows = botConnectorEntries(bot, {
-    slack: (teamId) => ({ workspace: `Slack ${teamId}`, needsOwner: false, updateNeeded: false }),
-    linearNeedsOwner: () => false,
-    github: {
-      installations: [
-        { installationId: '7', accountLogin: 'acme', repositories: null },
-        { installationId: '9', accountLogin: 'removed-org', repositories: null }
-      ],
-      needsOwner: false
-    },
     google: { emails: ['owner@acme.dev'] },
     composio: { key: 'ok', added: true, unread: false, connections: signIns },
     tools: { own, problems },
     words: {
-      webhooks: 'Webhooks',
       viaComposio: 'via Composio',
       composioApps: 'Apps',
       titleSeparator: ' · '
@@ -181,16 +171,7 @@ async function connectorsSeenBy(scope: RpcCallerScope) {
 
 it('lists the host’s connectors and their status for a teammate as for the owner', async () => {
   const owners = await connectorsSeenBy(OWNER)
-  expect(owners.map((row) => row.key)).toEqual([
-    'slack:T1',
-    'slack:T2',
-    'linear:L1',
-    'github:7',
-    'google',
-    'webhooks',
-    'composio:c1',
-    'app:vercel'
-  ])
+  expect(owners.map((row) => row.key)).toEqual(['google', 'composio:c1', 'app:vercel'])
   // Reading them sends the owner's window, desktop and phones nothing.
   const probe = ownerWindowProbe(runtime, fake({}), 'folder:home-shared')
   try {

@@ -114,15 +114,11 @@ export function botConnectorEntries(
   t: Translate = translate
 ): BotConnectorEntry[] {
   return sharedBotConnectorEntries(bot, {
-    slack: () => ({ workspace: null, needsOwner: false, updateNeeded: false }),
-    linearNeedsOwner: () => false,
-    discordNeedsOwner: () => false,
     telegramNeedsOwner: (tg) => {
       const tone = telegramCardFace(tg, telegram).status?.tone
       return tone === 'attention'
     },
     larkNeedsOwner: (app) => larkCardFace(app, lark).status?.tone === 'attention',
-    github: { installations: [], needsOwner: false },
     google:
       google.status === 'ready'
         ? { emails: google.google.accounts.map((account) => account.email) }
@@ -138,7 +134,6 @@ export function botConnectorEntries(
         ? { own: tools.tools.own, problems: tools.problems }
         : null,
     words: {
-      webhooks: t('bots.webhooks.name', 'Webhooks'),
       viaComposio: t('bots.composio.viaComposio', 'via Composio'),
       composioApps: t('bots.composio.toolName', 'Composio apps'),
       titleSeparator: botConnectorTitleSeparator()

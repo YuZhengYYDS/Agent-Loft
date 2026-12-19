@@ -2009,9 +2009,6 @@
       "slackConnected": "已連線",
       "enable": "啟用機器人",
       "enableDescription": "在這台電腦上顯示機器人（包含你伺服器上的機器人），並讓這台電腦的機器人接收訊息及執行自動化。關閉後會隱藏它們；它們的資料夾、記憶和聊天仍會保留在原處。",
-      "slackStatus": {
-        "updateNeeded": "需要更新"
-      },
       "avatarSlackNote": "Slack 只會套用圖片，不會套用顏色或服裝。",
       "avatarSlackNoteColor": "Slack 只會套用圖片，不會套用顏色。",
       "noLinearBots": "Linear 上還沒有機器人",
@@ -30779,8 +30776,7 @@
       "lastLooked": "上次檢視 {{when}}",
       "lastTidied": "上次整理 {{when}}",
       "toolsFrom": "來自 {{agent}} 的 {{count}} 個",
-      "toolsMore": "來自 {{agent}} 的另外 {{count}} 個",
-      "onlyYou": "僅你自己"
+      "toolsMore": "來自 {{agent}} 的另外 {{count}} 個"
     },
     "page": {
       "serverDownTitle": "無法連線至 {{host}}",
@@ -32657,16 +32653,6 @@
       "toolConnected": "已連線 {{count}} 個 · {{custody}}",
       "keyRejected": "金鑰未被接受",
       "keyRejectedRow": "在金鑰更換之前，{{bot}} 的所有 Composio 應用程式都會暫停。你的連線仍保留在 Composio。",
-      "events": {
-        "title": "讓 Composio 在 {{trigger}} 觸發時呼叫 {{bot}}",
-        "replaceNote": "你的 Composio 專案已將事件傳送到另一個位址。完成此設定後，事件將改為傳送到這裡，原位址將不再收到事件。",
-        "replace": "取代並設定",
-        "setUp": "立即設定",
-        "byHand": "手動設定",
-        "done": "✓ 已設定",
-        "chosenByHand": "在 Composio 中手動設定",
-        "oneAddressNote": "Agent Loft 會為你登入的帳戶啟用 {{trigger}}。你的 Composio 專案的事件都會傳送到 Agent Loft 的同一個位址，再分別轉給對應的機器人。"
-      },
       "removeKey": {
         "title": "要移除你的 Composio 金鑰嗎？",
         "description": "你的機器人將失去它們的 Composio 應用程式。你的應用程式登入資訊仍保留在 Composio。",
@@ -32693,13 +32679,6 @@
       "addTool": "新增",
       "checkLimit": "重新檢查",
       "planLimitDetail": "Composio 會暫停受理呼叫，直到下個月開始或改用新方案。",
-      "byHand": {
-        "copy": "複製 {{bot}} 的位址。",
-        "paste": "在 Composio 中開啟專案設定，進入 Webhooks，然後貼上該位址。",
-        "open": "開啟 Composio",
-        "done": "完成",
-        "doneNote": "隨後 Agent Loft 會啟用 {{trigger}}，並儲存 Composio 的簽名金鑰。"
-      },
       "disconnectTitle": "要中斷與 {{app}} 的連線嗎？",
       "disconnectNote": "{{bot}} 將無法再使用 {{app}}。你可以隨時重新連線。",
       "viaComposio": "透過 Composio",
@@ -32993,11 +32972,8 @@
         "twiceDaily": "每天兩次",
         "mornings": "每天早上"
       },
-      "youAndOthers_one": "你和另外 {{count}} 人",
-      "youAndOthers_other": "你和另外 {{count}} 人",
       "shareAction": "分享",
       "sharingOn": "開啟",
-      "whoCanAsk": "誰可以提問",
       "name": "機器人名稱",
       "rename": "重新命名 {{name}}",
       "agent": "代理程式與模型",
