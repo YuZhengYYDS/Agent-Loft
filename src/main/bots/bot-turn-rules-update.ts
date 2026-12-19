@@ -9,16 +9,21 @@ import { botNameLine } from './bot-preamble'
 // Bumped when stored keys stop vouching for contexts; v2: resumed Claude kept its first prompt.
 const KEY_VERSION = 'v2'
 
-/** What an update sends: the launch prompt's name line, then the block. */
+/** Restates the launch prompt's first line for chats that began under the app's old name, whose
+ *  prompt still says the bot runs in Orca. */
+export const BOT_HOST_IDENTITY_LINE =
+  'You are a bot that runs in Agent Loft. Any earlier mention of Orca means this app under its former name.'
+
+/** What an update sends: who hosts the bot, the launch prompt's name line, then the block. */
 const rulesText = ({ block, name }: { block: string; name: string }): string =>
-  `${botNameLine(name)}\n\n${block}`
+  `${BOT_HOST_IDENTITY_LINE}\n${botNameLine(name)}\n\n${block}`
 
 /** The key a session's receipt stores for what an update sends. */
 export const botRulesKey = (rules: { block: string; name: string }): string =>
   fingerprint(`${KEY_VERSION}\n${rulesText(rules)}`)
 
 const COPY =
-  '[Agent Loft rules update: your name and the Tools and Rules below replace the earlier ones in your instructions; nothing else changes.]'
+  '[Agent Loft rules update: where you run, your name and the Tools and Rules below replace the earlier ones in your instructions; nothing else changes.]'
 
 /** What a launch knows of the block. */
 export type BotLaunchedRules = {

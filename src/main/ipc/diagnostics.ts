@@ -209,6 +209,14 @@ async function confirmBundleUpload(bundle: CollectedBundle): Promise<boolean> {
   return result.response === 0
 }
 
+/** Agent Loft has no support service: a packaged build never sends or deletes a bundle, whatever
+ *  endpoint the build constants or the environment name. Review files are still made locally. */
+export function diagnosticUploadEndpoint(
+  packaged: boolean = app.isPackaged === true
+): string | null {
+  return packaged ? null : resolveDiagnosticTokenEndpoint()
+}
+
 export function registerDiagnosticsHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   ipc.handle('diagnostics:getStatus', (): DiagnosticsStatus => {
     return getDiagnosticsStatus()
@@ -243,6 +251,10 @@ export function registerDiagnosticsHandlers(ipc: IpcHandleRegistrar = ipcMain): 
   ipc.handle(
     'diagnostics:uploadBundle',
     async (_event, bundleSubmissionId: unknown): Promise<UploadBundleIpcResult> => {
+      // Refuse before asking: no confirmation dialog for an upload that cannot happen.
+      if (!diagnosticUploadEndpoint()) {
+        throw diagnosticsBundleFailure('sendingNotConfigured')
+      }
       // Accept only main-retained payload IDs, never renderer-supplied bytes.
       const pendingForConfirmation = getPendingBundleForUpload(bundleSubmissionId)
       // Recheck consent in case it changed after collection.
@@ -258,7 +270,7 @@ export function registerDiagnosticsHandlers(ipc: IpcHandleRegistrar = ipcMain): 
       if (!getDiagnosticsStatus().bundleEnabled) {
         throw diagnosticsBundleFailure('sendingDisabled')
       }
-      const tokenEndpoint = resolveDiagnosticTokenEndpoint()
+      const tokenEndpoint = diagnosticUploadEndpoint()
       if (!tokenEndpoint) {
         throw diagnosticsBundleFailure('sendingNotConfigured')
       }
@@ -317,7 +329,7 @@ export function registerDiagnosticsHandlers(ipc: IpcHandleRegistrar = ipcMain): 
     if (!isTicketId(ticketId)) {
       throw new Error('ticketId has invalid format')
     }
-    const tokenEndpoint = resolveDiagnosticTokenEndpoint()
+    const tokenEndpoint = diagnosticUploadEndpoint()
     if (!tokenEndpoint) {
       throw diagnosticsBundleFailure('deleteNotConfigured')
     }

@@ -10,16 +10,25 @@ import {
 import {
   filterHostCapabilityBlocks,
   hasHostCapabilityBlocks,
-  readEnabledHostCapabilities
+  readEnabledHostCapabilities,
+  referenceHostCapability
 } from './skill-guide-host-gate'
 
 type GuideSelection = { full: boolean; reference: string | null; listReferences: boolean }
-type HostGate = (markdown: string) => Promise<string>
+/** `reference` names the whole reference being served, which may itself be host-gated. */
+type HostGate = (markdown: string, reference?: string) => Promise<string>
 
-// Query the host at most once, and only when the served text has host-gated blocks.
+// Query the host at most once, and only when the served text is host-gated.
 function createHostGate(ctx: HandlerContext): HostGate {
   let enabled: ReturnType<typeof readEnabledHostCapabilities> | undefined
-  return async (markdown) => {
+  return async (markdown, reference) => {
+    const capability = reference === undefined ? null : referenceHostCapability(reference)
+    if (capability) {
+      enabled ??= readEnabledHostCapabilities(ctx)
+      if (!(await enabled).has(capability)) {
+        return ''
+      }
+    }
     if (!hasHostCapabilityBlocks(markdown)) {
       return markdown
     }
@@ -81,7 +90,7 @@ async function servedReferences(
   const references = await Promise.all(
     requireReferences(guide).map(async ({ name, markdown }) => ({
       name,
-      markdown: await gate(markdown)
+      markdown: await gate(markdown, name)
     }))
   )
   return references.filter((reference) => reference.markdown.trim().length > 0)
@@ -103,7 +112,7 @@ async function requireReference(
       `Unknown reference "${requested}" for ${guide.name}. Available: ${available}`
     )
   }
-  const markdown = await gate(match.markdown)
+  const markdown = await gate(match.markdown, match.name)
   if (markdown.trim().length === 0) {
     throw new RuntimeClientError(
       'invalid_argument',

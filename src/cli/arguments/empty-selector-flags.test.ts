@@ -446,15 +446,6 @@ describe('empty selector flags', () => {
       [['title', 't']],
       `dispatch:ctx_1${REPEATED_FLAG_SEPARATOR}`
     ],
-    // A blank repeated --skill used to share only the skills that survived the drop.
-    ['skills share', 'skill', ['skills', 'share'], [['bundle-name', 'team-skills']]],
-    [
-      'skills share (blank among skills)',
-      'skill',
-      ['skills', 'share'],
-      [['bundle-name', 'team-skills']],
-      `orca-cli${REPEATED_FLAG_SEPARATOR}`
-    ],
     // A blank repeated --item used to create the list with only the tasks that survived the drop.
     [
       'slack list (blank among items)',
@@ -507,18 +498,16 @@ describe('empty selector flags', () => {
       ]
     ]
   ] as const)('%s rejects a blank --%s', async (_name, flag, path, base, value: string = '') => {
-    // Slack verbs and bot reply refuse outside a bot session before they read any flag.
-    if (path[0] === 'slack' || (path[0] === 'bot' && path[1] === 'reply')) {
+    // Bot reply refuses outside a bot session before it reads any flag.
+    if (path[0] === 'bot' && path[1] === 'reply') {
       vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, 'session-1')
-    }
-    // `orca skills share` refuses a forwarded invocation before it reads any flag.
-    if (path[0] === 'skills') {
-      vi.stubEnv('ORCA_CLI_CWD', undefined)
     }
     const { client, call } = clientWithSpy()
     const flags = new Map<string, string | boolean>([...base, [flag, value]])
+    // The local build has no Slack or webhooks commands: they are refused before any flag is read.
+    const removed = path[0] === 'slack' || path[0] === 'webhooks'
     await expect(dispatch([...path], { flags, client, cwd: '/tmp', json: true })).rejects.toThrow(
-      `Missing value for --${flag}`
+      removed ? `Unknown command: ${path.join(' ')}` : `Missing value for --${flag}`
     )
     expect(call).not.toHaveBeenCalled()
   })

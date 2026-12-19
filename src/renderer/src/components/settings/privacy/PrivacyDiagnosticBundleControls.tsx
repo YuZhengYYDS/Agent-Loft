@@ -7,6 +7,12 @@ import { Button } from '../../ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 
+/** Agent Loft has no support service, so a packaged build offers no way to send or delete a
+ *  diagnostic file; main refuses both anyway. Development builds keep the upstream flow. */
+export function diagnosticsUploadOffered(): boolean {
+  return import.meta.env.DEV === true
+}
+
 export function PrivacyDiagnosticBundleControls({
   status,
   bundle,
@@ -24,7 +30,8 @@ export function PrivacyDiagnosticBundleControls({
   onDiscard,
   onCopyTicket,
   onDeleteUploadedBundle,
-  onDismissTicket
+  onDismissTicket,
+  uploadOffered = diagnosticsUploadOffered()
 }: {
   readonly status: DiagnosticsStatusPayload | null
   readonly bundle: DiagnosticsBundlePayload | null
@@ -43,6 +50,8 @@ export function PrivacyDiagnosticBundleControls({
   readonly onCopyTicket: () => Promise<void>
   readonly onDeleteUploadedBundle: () => Promise<void>
   readonly onDismissTicket: () => void
+  /** Whether sending and deleting sent files are offered; local files are always offered. */
+  readonly uploadOffered?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   if (ticketId) {
@@ -60,18 +69,20 @@ export function PrivacyDiagnosticBundleControls({
             'Copy reference ID'
           )}
         </Button>
-        <Button
-          variant="destructive"
-          size="sm"
-          disabled={deletingTicket}
-          onClick={() => void onDeleteUploadedBundle()}
-        >
-          <ActionIcon busy={deletingTicket} icon={<Trash2 className="size-3.5" />} />
-          {t(
-            'auto.components.settings.PrivacyDiagnosticBundleControls.7f14a1733c',
-            'Delete sent file'
-          )}
-        </Button>
+        {uploadOffered ? (
+          <Button
+            variant="destructive"
+            size="sm"
+            disabled={deletingTicket}
+            onClick={() => void onDeleteUploadedBundle()}
+          >
+            <ActionIcon busy={deletingTicket} icon={<Trash2 className="size-3.5" />} />
+            {t(
+              'auto.components.settings.PrivacyDiagnosticBundleControls.7f14a1733c',
+              'Delete sent file'
+            )}
+          </Button>
+        ) : null}
         <Button variant="ghost" size="sm" disabled={deletingTicket} onClick={onDismissTicket}>
           <Check className="size-3.5" />
           {t('auto.components.settings.PrivacyDiagnosticBundleControls.2ae9a6b63e', 'Done')}
@@ -95,25 +106,27 @@ export function PrivacyDiagnosticBundleControls({
             'Open review file'
           )}
         </Button>
-        <Button
-          size="sm"
-          title={
-            previewOpened
-              ? undefined
-              : t(
-                  'auto.components.settings.PrivacyDiagnosticBundleControls.d8be621237',
-                  'Open the review file first.'
-                )
-          }
-          disabled={!previewOpened || uploading}
-          onClick={() => void onUpload()}
-        >
-          <ActionIcon busy={uploading} icon={<UploadCloud className="size-3.5" />} />
-          {t(
-            'auto.components.settings.PrivacyDiagnosticBundleControls.aca2c8a367',
-            'Send to support'
-          )}
-        </Button>
+        {uploadOffered ? (
+          <Button
+            size="sm"
+            title={
+              previewOpened
+                ? undefined
+                : t(
+                    'auto.components.settings.PrivacyDiagnosticBundleControls.d8be621237',
+                    'Open the review file first.'
+                  )
+            }
+            disabled={!previewOpened || uploading}
+            onClick={() => void onUpload()}
+          >
+            <ActionIcon busy={uploading} icon={<UploadCloud className="size-3.5" />} />
+            {t(
+              'auto.components.settings.PrivacyDiagnosticBundleControls.aca2c8a367',
+              'Send to support'
+            )}
+          </Button>
+        ) : null}
         <Button variant="ghost" size="sm" disabled={discarding} onClick={() => void onDiscard()}>
           <ActionIcon busy={discarding} icon={<X className="size-3.5" />} />
           {t('auto.components.settings.PrivacyDiagnosticBundleControls.a5acaffdb6', 'Discard')}
@@ -150,7 +163,7 @@ export function getDiagnosticBundleDescription(
   },
   t: Translate = translate
 ): string {
-  if (ticketId) {
+  if (ticketId && diagnosticsUploadOffered()) {
     return t(
       'auto.components.settings.PrivacyDiagnosticBundleControls.61676df223',
       'Diagnostics sent. Share this reference ID with support: {{value0}}.',
@@ -162,19 +175,19 @@ export function getDiagnosticBundleDescription(
     if (previewOpened) {
       return t(
         'auto.components.settings.PrivacyDiagnosticBundleControls.fd7b3891af',
-        'You opened the review file ({{value0}}). Send that file to support, or discard it.',
+        'You opened the local diagnostic file ({{value0}}). Keep it to inspect or share yourself, or discard it.',
         { value0: size }
       )
     }
     return t(
       'auto.components.settings.PrivacyDiagnosticBundleControls.62340d4439',
-      'Your review file is ready ({{value0}}). Open it to see what would be sent, then choose whether to send it to support.',
+      'Your local diagnostic file is ready ({{value0}}). Open it to inspect or share yourself, or discard it.',
       { value0: size }
     )
   }
   return t(
     'auto.components.settings.PrivacyDiagnosticBundleControls.19ec5e29b3',
-    'Collects recent app activity and errors into a redacted file you can review before sending. Nothing is uploaded until you choose to send it.'
+    'Collects recent app activity and errors into a redacted local diagnostic file you can inspect or share yourself. Nothing is uploaded.'
   )
 }
 

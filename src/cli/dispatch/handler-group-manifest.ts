@@ -246,9 +246,9 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   ...HOST_HANDLER_GROUPS,
   {
-    name: 'skill-sharing',
-    keys: ['skills installed', 'skills share'],
-    load: async () => (await import('../skills/skill-sharing.js')).SKILL_SHARING_HANDLERS
+    name: 'skills-installed',
+    keys: ['skills installed'],
+    load: async () => (await import('../skills/skills-installed.js')).SKILLS_INSTALLED_HANDLERS
   },
   ...PLUGIN_HANDLER_GROUPS,
   {

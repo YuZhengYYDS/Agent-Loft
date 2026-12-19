@@ -35,7 +35,7 @@ const FORBIDDEN_CLOUD_OR_STALE_PATTERNS: ReadonlyArray<readonly [string, RegExp]
 ]
 
 const DISABLED_REFERENCES_BY_TOPIC: Readonly<Record<string, ReadonlySet<string>>> = {
-  'agent-loft-cli': new Set(['artifacts', 'skill-sharing'])
+  'agent-loft-cli': new Set(['artifacts', 'skill-sharing', 'slack-cards'])
 }
 
 function assertCleanLocalText(label: string, content: string): void {
@@ -195,7 +195,7 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
         assertCleanLocalText(`skills get ${guide.name} --reference ${reference.name}`, output)
       }
     }
-    expect(referenceCount).toBeGreaterThanOrEqual(28)
+    expect(referenceCount).toBeGreaterThanOrEqual(27)
 
     const googleSetup = await runSkillsCli([
       'skills',
