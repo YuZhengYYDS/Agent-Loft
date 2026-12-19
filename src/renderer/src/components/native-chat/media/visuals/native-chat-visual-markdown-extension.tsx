@@ -72,6 +72,7 @@ function createVisualExtension(
   }
   return {
     remarkPlugins: nativeChatVisualRemarkPlugins(nonce),
+    // legacy-read: data written by Agent Loft <=1.6.5
     extraFlowSyntaxMarkers: [NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER, LEGACY_VISUAL_MARKER],
     sanitizeAttributes: { div: [...NATIVE_CHAT_VISUAL_PLACEHOLDER_PROPERTIES] },
     components: { div: VisualPlaceholder }

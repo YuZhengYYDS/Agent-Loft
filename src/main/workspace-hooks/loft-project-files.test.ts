@@ -163,7 +163,7 @@ it('uses only one script on disk and at a git ref, including invalid and danglin
     warning.mock.calls.filter(([msg]) => String(msg).includes('Using only agent-loft.yaml'))
   ).toHaveLength(1)
 })
-it('scaffolds only the new manifest and validates a legacy directory without bypassing a broken primary', async () => {
+it('scaffolds only the new manifest and refuses an orca-plugin.json folder with a rename hint', async () => {
   const dir = join(root, 'panel')
   await createPluginFromTemplate({ dir, template: 'panel', publisher: 'acme' })
   const current = join(dir, 'agent-loft-plugin.json')
@@ -171,11 +171,17 @@ it('scaffolds only the new manifest and validates a legacy directory without byp
   expect(existsSync(legacy)).toBe(false)
   expect((await validatePluginTarget(dir)).valid).toBe(true)
   renameSync(current, legacy)
-  expect(enclosingPluginFolder(join(dir, 'src'))).toBe(dir)
-  expect((await validatePluginTarget(dir)).valid).toBe(true)
+  const hint = /orca-plugin\.json.*Rename it to agent-loft-plugin\.json/
+  expect(() => enclosingPluginFolder(join(dir, 'src'))).toThrow(hint)
+  await expect(validatePluginTarget(dir)).rejects.toThrow(hint)
+  await expect(validatePluginTarget(legacy)).rejects.toThrow(hint)
+  expect(await readPluginManifestText(dir)).toBe(readFileSync(legacy, 'utf8'))
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   writeFileSync(current, '{')
   expect(await readPluginManifestText(dir)).toBe('{')
-  expect(await validatePluginTarget(legacy)).toMatchObject({ file: current, valid: false })
+  expect(await validatePluginTarget(dir)).toMatchObject({ file: current, valid: false })
+  await expect(validatePluginTarget(legacy)).rejects.toThrow(
+    /Validate .*agent-loft-plugin\.json instead/
+  )
   expect(warn).toHaveBeenCalledTimes(1)
 })

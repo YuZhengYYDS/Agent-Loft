@@ -265,6 +265,7 @@ export async function deleteOrcaChat(
     runtime,
     chat.records.flatMap((record) => [
       `agent_loft_session_id:${record.sessionId}`,
+      // legacy-read: data written by Agent Loft <=1.6.5
       `orca_session_id:${record.sessionId}`
     ])
   )

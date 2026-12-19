@@ -146,6 +146,7 @@ export function createCrewPartyRegistry({
           const id = parseOrcaSessionAddress(alias)
           if (id) {
             registerAlias(formatOrcaSessionAddress(id), publicAddress)
+            // legacy-read: data written by Agent Loft <=1.6.5
             registerAlias(`orca_session_id:${id}`, publicAddress)
           } else {
             registerAlias(alias, publicAddress)

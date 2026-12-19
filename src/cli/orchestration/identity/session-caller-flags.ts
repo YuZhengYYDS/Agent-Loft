@@ -59,6 +59,7 @@ function isSendAsBackgroundWake(
 function namesInjectedSession(value: string, sessionId: string, env: NodeJS.ProcessEnv): boolean {
   return (
     value === sessionId ||
+    // legacy-read: data written by Agent Loft <=1.6.5
     value === `orca_session_id:${sessionId}` ||
     value === `${ORCA_SESSION_ADDRESS_PREFIX}${sessionId}` ||
     value === injectedSessionAddress(env)

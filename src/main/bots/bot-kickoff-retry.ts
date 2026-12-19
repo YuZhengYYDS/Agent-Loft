@@ -20,6 +20,7 @@ function kickoffFingerprints(sessionId: string, text: string): Set<string> {
   const matches = new Set([botKickoffFingerprint(sessionId, text)])
   if (text === BOT_CREATED_KICKOFF || text.startsWith(BOT_CREATED_KICKOFF + ' ')) {
     const tail = text.slice(BOT_CREATED_KICKOFF.length)
+    // legacy-read: data written by Agent Loft <=1.6.5
     const legacy = LEGACY_KICKOFF + tail.replace(
       /skills get agent-loft-cli --reference (bot-import|bots)`( first\.| says\.)$/,
       'skills get orca-cli --reference $1`$2'

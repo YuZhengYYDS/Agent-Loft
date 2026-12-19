@@ -128,6 +128,7 @@ export function unwrapCodexPowerShell(command: string): string | null {
 }
 
 /** How a bot's preamble names this session's own CLI on POSIX; Orca seals the variable. */
+// legacy-read: data written by Agent Loft <=1.6.5
 export const BOT_CLI_PREFIXES = [`${ORCA_CLI_SHELL_LAUNCHER} `, `${LEGACY_CLI_SHELL_LAUNCHER} `]
 
 /** Shell syntax a look-around command may not use, named for the refusal, with the matched text or not. */

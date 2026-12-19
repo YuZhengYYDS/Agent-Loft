@@ -36,11 +36,9 @@ class MacLauncherTest(unittest.TestCase):
         self.launcher.parent.mkdir(parents=True)
         shutil.copyfile(STUDIO / "macos-cli", self.launcher)
         self.launcher.chmod(0o755)
-        self.link = self.home / "bin/orca"
+        self.link = self.home / "bin/agent-loft"
         self.link.parent.mkdir()
-        legacy = self.launcher.with_name("orca")
-        legacy.symlink_to(self.launcher.name)
-        (self.home / "actual").symlink_to(legacy)
+        (self.home / "actual").symlink_to(self.launcher)
         self.link.symlink_to("../actual")
         self.plist = self.contents / "Info.plist"
         self.plist.write_bytes(plistlib.dumps({"CFBundleExecutable": "Agent Loft"}))
@@ -54,7 +52,7 @@ class MacLauncherTest(unittest.TestCase):
 
     def run_cli(self, *args, **env):
         return subprocess.run(
-            ["/bin/zsh", "-f", "-c", 'exec orca "$@"', "test", *args],
+            ["/bin/zsh", "-f", "-c", 'exec agent-loft "$@"', "test", *args],
             env={"HOME": str(self.home), "PATH": f"{self.link.parent}:/usr/bin:/bin",
                  "ORCA_BACKGROUND_LAUNCH": "1", **env},
             cwd=self.home, capture_output=True, text=True, timeout=10, check=False,
@@ -182,7 +180,7 @@ class PackagedTrialTest(unittest.TestCase):
         self.assertFalse((resources / "app-update.yml").exists())
         self.assertEqual((resources / "agent-loft-trial").read_text().strip(), bundle.profile_name(True))
         self.assertEqual((resources / "bin/agent-loft").read_bytes(), (STUDIO / "macos-cli").read_bytes())
-        self.assertTrue((resources / "bin/orca").samefile(resources / "bin/agent-loft"))
+        self.assertFalse(os.path.lexists(resources / "bin/orca"))
         for name in ("orca-local-build.json", "app.asar.unpacked/out/package.json"):
             self.assertEqual(json.loads((resources / name).read_text())["version"], VERSION)
 
@@ -199,11 +197,10 @@ class PackagedTrialTest(unittest.TestCase):
                     env=env, cwd=home, timeout=30, text=True,
                 )
 
-            for command in ("agent-loft", "orca"):
-                self.assertEqual(invoke(command, "--version"), VERSION + "\n")
-                help_text = invoke(command, "--help")
-                self.assertIn("Usage: agent-loft ", help_text)
-                self.assertNotRegex(help_text, r"\b[Oo]rca\b")
-                commands = json.loads(invoke(command, "agent-context", "--json"))["commands"]
-                self.assertTrue(any(c["command"] == "repo list" for c in commands))
-                self.assertTrue(all(c["usage"].startswith("agent-loft ") for c in commands))
+            self.assertEqual(invoke("agent-loft", "--version"), VERSION + "\n")
+            help_text = invoke("agent-loft", "--help")
+            self.assertIn("Usage: agent-loft ", help_text)
+            self.assertNotRegex(help_text, r"\b[Oo]rca\b")
+            commands = json.loads(invoke("agent-loft", "agent-context", "--json"))["commands"]
+            self.assertTrue(any(c["command"] == "repo list" for c in commands))
+            self.assertTrue(all(c["usage"].startswith("agent-loft ") for c in commands))

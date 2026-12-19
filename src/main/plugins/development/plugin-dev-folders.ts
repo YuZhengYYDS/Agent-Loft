@@ -1,5 +1,7 @@
 import { realpath, stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
+import { newDevFolderManifestError } from '../artifacts/plugin-manifest-file'
+import { hostCliCommand } from '../../../shared/cli/host-cli-command'
 import {
   PLUGIN_INVALID_CODE,
   PLUGIN_NOT_FOUND_CODE,
@@ -21,6 +23,7 @@ export type PluginDevFolderService = PluginCliApprovalService & {
   options: PluginCliApprovalService['options'] & {
     isPluginSystemEnabled: () => boolean
     getDevPluginPaths: () => string[]
+    getLegacyDevPluginPaths?: () => string[]
   }
   refresh: () => Promise<void>
   getDiscovered: () => readonly DiscoveredPlugin[]
@@ -129,6 +132,19 @@ export async function loadPluginDevFolder(input: PluginDevLoadInput): Promise<Pl
   const stored = service.options.getDevPluginPaths()
   const existing = await findStoredPath(stored, real)
   const path = existing ?? real
+  // Refused before saving; Settings saves first, so discovery runs the same check on every load.
+  const manifestError = await newDevFolderManifestError(
+    path,
+    service.options.getLegacyDevPluginPaths?.() ?? []
+  )
+  if (manifestError) {
+    throw new PluginCliError('invalid_argument', manifestError, {
+      path,
+      nextSteps: [
+        `Rename orca-plugin.json to agent-loft-plugin.json, then run \`${hostCliCommand()} plugin dev load <dir>\` again.`
+      ]
+    })
+  }
   if (!existing) {
     input.writes.setDevPluginPaths([...stored, real])
   }

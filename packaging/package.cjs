@@ -43,7 +43,7 @@ async function assemble() {
   }
   Object.assign(version, {
     version: product.version,
-    bin: {'agent-loft': './out/cli/index.js', orca: './out/cli/index.js'},
+    bin: {'agent-loft': './out/cli/index.js'},
     name: 'agent-loft', productName: 'Agent Loft', description: 'Agent Loft · Developer workbench with a pixel office',
     homepage: 'https://github.com/YuZhengYYDS/Agent-Loft', author: 'Agent Loft contributors and Orca contributors'
   })

@@ -7,14 +7,12 @@ fail() {
     exit 1
 }
 
-# Resolve only launcher-owned settings. An empty new value masks a stale legacy value.
+# AGENT_LOFT_* is the public spelling; this launcher and the app read the internal ORCA_* one.
+# An empty public value masks a stale internal one.
 for suffix in CLI_COMMAND CLI_HANDOFF USER_DATA_PATH DISABLE_BUN_AOT_RUNTIME BACKGROUND_LAUNCH; do
     primary=AGENT_LOFT_$suffix
-    legacy=ORCA_$suffix
     if [[ ${!primary+x} ]]; then
-        export "$legacy=${!primary}"
-    elif [[ ${!legacy+x} ]]; then
-        export "$primary=${!legacy}"
+        export "ORCA_$suffix=${!primary}"
     fi
 done
 # Legacy handoff targets and hook shims only understand the original spelling.

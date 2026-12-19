@@ -226,6 +226,7 @@ export function buildDefaultSettings(args: {
     disabledPlugins: [],
     pluginConsents: {},
     devPluginPaths: [],
+    legacyDevPluginPaths: [],
     claudeAgentTeamsDefaultDisabledMigrated: true,
     sshRemoteCliControlExistingHostsMigrated: true,
     skipDeleteWorktreeConfirm: false,

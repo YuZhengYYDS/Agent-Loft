@@ -121,6 +121,7 @@ const SHOW = defineMethod({
   }
 })
 
+// legacy-read: data written by Agent Loft <=1.6.5
 const WORKER_REF = /^(dispatch:|orca_session_id:|agent_loft_session_id:|term_|ctx_)/i
 function fail(code: BotItemError['code'], msg: string): never {
   throw new BotItemError(code, msg)

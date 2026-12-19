@@ -16,6 +16,8 @@ export type PluginSystemSettings = {
   pluginConsents: Record<string, string>
   /** Local directories loaded as dev-mode plugins (manifest hot-reload). */
   devPluginPaths: string[]
+  /** Dev paths stored when 1.7.0 first loaded; only these may still use orca-plugin.json. */
+  legacyDevPluginPaths?: string[]
   /** Built-in action ids the person keeps for Orca: no plugin command runs in their place. */
   pluginReplacementsOff?: string[]
   /** Qualified plugin key → hosts the person always allows its frames to open. Main-only. */

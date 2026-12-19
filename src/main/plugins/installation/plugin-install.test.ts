@@ -43,7 +43,7 @@ async function writePluginSource(
 ): Promise<void> {
   const panelEntry = options.panelEntry ?? 'panel.html'
   await writeFile(
-    join(root, 'orca-plugin.json'),
+    join(root, 'agent-loft-plugin.json'),
     JSON.stringify({
       manifestVersion: 1,
       id: options.id ?? 'demo',

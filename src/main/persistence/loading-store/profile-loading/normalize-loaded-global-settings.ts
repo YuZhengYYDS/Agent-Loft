@@ -1,3 +1,4 @@
+import { legacyDevPluginPathsAtLoad } from '../../../../shared/plugins/development/legacy-dev-plugin-paths'
 import { normalizeAgentDefaultSurface } from '../../../../shared/native-chat/settings/native-chat-providers'
 import { normalizeUsageLimitAutoContinueDefaultOn } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
 import { normalizeNativeChatAppearanceSettings } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
@@ -229,6 +230,7 @@ export function normalizeLoadedGlobalSettings(
     ...migratedAgentYoloDefaults,
     ...migratedAgentPermission,
     claudeAgentTeamsDefaultDisabledMigrated: true,
+    legacyDevPluginPaths: legacyDevPluginPathsAtLoad(parsed.settings),
     sshRemoteCliControlExistingHostsMigrated: true,
     agentWorkspaceTrustExistingReposMigrated: true,
     openInApplications: normalizeOpenInApplications(parsed.settings?.openInApplications, {

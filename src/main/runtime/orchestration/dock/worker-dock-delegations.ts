@@ -89,6 +89,7 @@ function storedRecipient(db: OrchestrationDb, to: string): string | null {
   if (run.coordinator_handle !== null || run.coordinator_pane_key !== null) {
     return null
   }
+  // legacy-read: data written by Agent Loft <=1.6.5
   const aliases = db.db
     .prepare(
       `SELECT rc.terminal_handle FROM run_coordinator_handles rc

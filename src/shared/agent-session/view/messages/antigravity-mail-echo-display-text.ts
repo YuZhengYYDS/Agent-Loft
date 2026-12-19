@@ -43,6 +43,7 @@ const isNote = (line: string, prefix: string): boolean =>
 const isMailPadding = (line: string): boolean =>
   !line.trim() ||
   isNote(line, '[Agent mail. ') ||
+  // legacy-read: data written by Agent Loft <=1.6.5
   isNote(line, '[Orca: ') ||
   isNote(line, '[Agent Loft: ')
 

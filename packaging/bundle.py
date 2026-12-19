@@ -1,5 +1,6 @@
 """Assemble the signed Agent Loft Mac application in an isolated staging directory."""
 import json
+import os
 import plistlib
 import shutil
 import subprocess as sp
@@ -148,9 +149,8 @@ def bundle(original, destination, *, trial=False, helper_source=None):
         launcher = resources / "bin/agent-loft"
         shutil.copyfile(ROOT / "packaging/macos-cli", launcher)
         launcher.chmod(0o755)
-        legacy = launcher.with_name("orca")
-        legacy.unlink(missing_ok=True)
-        legacy.symlink_to(launcher.name)
+        # The orca command was removed in 1.7.0; drop the runtime's upstream launcher too.
+        launcher.with_name("orca").unlink(missing_ok=True)
         if trial:
             (resources / "agent-loft-trial").write_text(profile_name(True) + "\n")
         info["CFBundleIdentifier"] = app_id
@@ -174,7 +174,8 @@ def bundle(original, destination, *, trial=False, helper_source=None):
             pinned_helpers.verify(resources)
         notification_probe.verify(contents / "MacOS" / notification_probe.EXECUTABLE, app_id)
         verify_cli(launcher, scratch / "cli-home")
-        verify_cli(legacy, scratch / "legacy-cli-home")
+        if os.path.lexists(launcher.with_name("orca")):
+            raise ValueError("The removed orca launcher is still in Resources/bin")
         app.rename(destination)
     print(destination)
 

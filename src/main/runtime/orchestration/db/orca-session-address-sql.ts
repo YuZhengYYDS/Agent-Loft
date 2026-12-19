@@ -6,6 +6,7 @@ export function orcaSessionAddressSql(orcaSessionIdSql: string): string {
 }
 
 /** The bare id a session address names, NULL for anything else; comparing ids lets the id index serve. */
+// legacy-read: data written by Agent Loft <=1.6.5
 export function orcaSessionIdOfAddressSql(addressSql: string): string {
   return `(CASE WHEN substr(${addressSql}, 1, ${ORCA_SESSION_ADDRESS_PREFIX.length}) = '${ORCA_SESSION_ADDRESS_PREFIX}'
     THEN substr(${addressSql}, ${ORCA_SESSION_ADDRESS_PREFIX.length + 1})
@@ -14,6 +15,7 @@ export function orcaSessionIdOfAddressSql(addressSql: string): string {
 
 // One bound address, two indexed lookups. Do not rewrite history, message bodies,
 // provider handles or arbitrary strings containing a prefix.
+// legacy-read: data written by Agent Loft <=1.6.5
 export function mailboxBindingsSql(address: '?' | 'm.to_handle' | 'messages.to_handle'): string {
   return `(
   WITH address(value) AS (SELECT ${address}),

@@ -1,4 +1,4 @@
-import { manifestFiles, selectedPathSync } from '../../../shared/project-file-paths'
+import { authoringManifestPathSync } from '../../../shared/project-file-paths'
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
@@ -11,7 +11,7 @@ export function enclosingPluginFolder(
   exists: (path: string) => boolean = existsSync
 ): string | null {
   for (let dir = cwd; ; dir = dirname(dir)) {
-    if (exists(selectedPathSync(dir, manifestFiles, exists))) {
+    if (exists(authoringManifestPathSync(dir, exists))) {
       return dir
     }
     if (exists(join(dir, '.git')) || dirname(dir) === dir) {

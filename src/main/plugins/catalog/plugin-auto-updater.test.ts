@@ -36,7 +36,7 @@ function manifestOf(version: string): ValidDiscoveredPlugin['manifest'] {
 
 async function install(pluginsDir: string, version: string) {
   const sourcePath = await tempRoot()
-  await writeFile(join(sourcePath, 'orca-plugin.json'), JSON.stringify(manifestOf(version)))
+  await writeFile(join(sourcePath, 'agent-loft-plugin.json'), JSON.stringify(manifestOf(version)))
   return installPluginFromLocalPath({ pluginsDir, sourcePath, hostVersion: '1.4.0' })
 }
 

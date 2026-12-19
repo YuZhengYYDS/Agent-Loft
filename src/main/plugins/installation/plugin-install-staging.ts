@@ -26,6 +26,7 @@ import { renameWithWindowsRetry } from '../../filesystem/windows-rename-retry'
 import { hashPluginTree } from '../artifacts/plugin-content-hash'
 import { publishPluginInstall } from './plugin-install-publication'
 import { readPluginManifestText } from '../artifacts/plugin-manifest-file'
+import { legacySourceManifestRefusal } from './plugin-install-source-manifest'
 import { pluginInstallTrustError } from './plugin-install-trust'
 import { pluginCatalogTakeoverError } from './plugin-catalog-install-guard'
 import { readPluginLockfile } from './plugin-install-lockfile-store'
@@ -153,6 +154,10 @@ export async function installStagedPluginTree(input: {
   /** Runs inside the install lock only after all validation succeeds, right before publication. */
   beforePublish?: () => Promise<void>
 }): Promise<PluginInstallResult> {
+  const legacyRefusal = await legacySourceManifestRefusal(input.stagingDir, input.source)
+  if (legacyRefusal) {
+    return { ok: false, error: legacyRefusal }
+  }
   const sourceInspection = await inspectPluginInstallTree({
     rootDir: input.stagingDir,
     hostVersion: input.hostVersion,

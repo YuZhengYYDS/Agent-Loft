@@ -87,6 +87,7 @@ export function closedChatWorkersForSession(
   if (!store) {
     return []
   }
+  // legacy-read: data written by Agent Loft <=1.6.5
   const rows = db.db
     .prepare(
       `SELECT ${DISPATCH_CONTEXT_COLUMN_LIST} FROM dispatch_contexts

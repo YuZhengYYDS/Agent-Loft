@@ -1,6 +1,7 @@
 // Refuses public-address peers at TCP accept, before HTTP parsing or the WebSocket upgrade.
 import { classifyNetworkSource, normalizeSourceAddress } from './network-source-class'
 import { OnLinkPrefixes } from './on-link-prefixes'
+import { hostCliCommand } from '../../../../../../shared/cli/host-cli-command'
 
 const REFUSAL_LOG_INTERVAL_MS = 60 * 60_000
 
@@ -31,7 +32,7 @@ export class PublicSourceRefusal implements WebSocketSourceGuard {
       this.lastLogAt = now
       this.log(
         `[runtime] Refused a connection from public address ${normalizeSourceAddress(remoteAddress)}. ` +
-          'This server accepts localhost, LAN and Tailscale addresses; restart orca serve with ' +
+          `This server accepts localhost, LAN and Tailscale addresses; restart ${hostCliCommand()} serve with ` +
           '--allow-public to accept public addresses. Further refusals this hour are not logged.'
       )
     }

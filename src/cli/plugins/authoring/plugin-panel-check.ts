@@ -1,4 +1,4 @@
-import { manifestFiles, selectedPath } from '../../../shared/project-file-paths'
+import { authoringManifestPath } from '../../../shared/project-file-paths'
 import { existsSync, realpathSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, sep } from 'node:path'
@@ -138,7 +138,7 @@ async function checkTargets(
   panelId?: string
 ): Promise<{ panels: CheckTarget[]; main: { path: string; url: string } | null }> {
   const parsed = parsePluginManifest(
-    parseJsonWithoutByteOrderMark(await readFile(await selectedPath(dir, manifestFiles), 'utf8'))
+    parseJsonWithoutByteOrderMark(await readFile(await authoringManifestPath(dir), 'utf8'))
   )
   if (!parsed.ok) {
     return { panels: [], main: null }

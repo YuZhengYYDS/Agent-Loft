@@ -1,4 +1,4 @@
-import { manifestFiles, selectedPathSync } from '../../../shared/project-file-paths'
+import { authoringManifestPathSync } from '../../../shared/project-file-paths'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -55,7 +55,13 @@ export async function installPluginFromLocalPath(input: {
   blockedPluginReason?: (pluginKey: string) => string | null
 }): Promise<PluginInstallResult> {
   return serializePluginMutation(input.pluginsDir, async () => {
-    if (!existsSync(selectedPathSync(input.sourcePath, manifestFiles))) {
+    let manifest: string
+    try {
+      manifest = authoringManifestPathSync(input.sourcePath)
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) }
+    }
+    if (!existsSync(manifest)) {
       return { ok: false, error: `no ${PLUGIN_MANIFEST_FILENAME} found in ${input.sourcePath}` }
     }
     const reinstall = await installedPublisherFor(

@@ -42,6 +42,7 @@ import {
   serverSignInSteps,
   type OrcaSignInServer
 } from '../../../../shared/bots/host-orca-sign-in'
+import { hostCliCommand } from '../../../../shared/cli/host-cli-command'
 
 export { ConnectorActError } from './connector-act-error'
 
@@ -53,7 +54,7 @@ function searchedWorkspace(target: ReplyTarget | null | undefined): string {
   if (!workspace) {
     throw new ConnectorActError(
       'connector_invalid_request',
-      "Name the Slack workspace to search: `agent-loft slack find --search '<words>' --workspace <name>` (`orca bot connectors` lists them)."
+      `Name the Slack workspace to search: \`${hostCliCommand()} slack find --search '<words>' --workspace <name>\` (\`${hostCliCommand()} bot connectors\` lists them).`
     )
   }
   return `slack:${workspace}:workspace`

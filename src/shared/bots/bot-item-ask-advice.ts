@@ -209,6 +209,7 @@ function hasJargon(words: string): boolean {
     if (isPath(token)) {
       continue
     }
+    // legacy-read: data written by Agent Loft <=1.6.5
     if (token.includes('agent_loft_session_id:') || token.includes('orca_session_id:')) {
       return true
     }

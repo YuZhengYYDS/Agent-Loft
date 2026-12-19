@@ -3,6 +3,7 @@ import { escapeRegex } from '../text/regex-escaping'
 
 /** How bot prompts launch this session's Orca CLI on POSIX shells; a login shell's PATH can name another install. */
 export const ORCA_CLI_SHELL_LAUNCHER = '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}"'
+// legacy-read: data written by Agent Loft <=1.6.5
 export const LEGACY_CLI_SHELL_LAUNCHER = '"${ORCA_CLI_COMMAND:-orca}"'
 
 // A run position: input start or a command separator, then any reserved word, env assignment or

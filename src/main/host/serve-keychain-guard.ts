@@ -3,6 +3,7 @@ import {
   probeMacosKeychainReachability
 } from './macos-keychain-reachability'
 import { withholdSafeStorage } from './safe-storage-availability'
+import { hostCliCommand } from '../../shared/cli/host-cli-command'
 
 /** Probe headless macOS keychains in a bounded child before secret access; desktop sessions can answer prompts (#25453). */
 export async function withholdUnreachableKeychainForServe(
@@ -24,6 +25,6 @@ export async function withholdUnreachableKeychainForServe(
   const reason = describeKeychainUnavailable(reachability.reason)
   withholdSafeStorage(reason)
   ;(deps.warn ?? console.warn)(
-    `[secrets] Secrets are unavailable for this run: ${reason}. Orca will not use the keychain until it restarts, so sealed settings such as a saved proxy URL are not applied. Start orca serve from a logged-in desktop session, or unlock the login keychain, to seal credentials.`
+    `[secrets] Secrets are unavailable for this run: ${reason}. Orca will not use the keychain until it restarts, so sealed settings such as a saved proxy URL are not applied. Start ${hostCliCommand()} serve from a logged-in desktop session, or unlock the login keychain, to seal credentials.`
   )
 }

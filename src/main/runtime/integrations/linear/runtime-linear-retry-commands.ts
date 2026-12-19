@@ -6,6 +6,7 @@ import {
 import type { LinearAgentWriteTarget } from './linear-agent-write-target'
 import type { LinearCreateFieldIntent } from './linear-create-field-intent'
 import { RuntimeLinearCommandBase } from './runtime-linear-command-base'
+import { hostCliCommand } from '../../../../shared/cli/host-cli-command'
 
 export class RuntimeLinearRetryCommands extends RuntimeLinearCommandBase {
   public linearCreateStyleUnconfirmed(
@@ -28,7 +29,7 @@ export class RuntimeLinearRetryCommands extends RuntimeLinearCommandBase {
     const pinned =
       verb === 'create'
         ? [
-            'orca linear create',
+            `${hostCliCommand()} linear create`,
             `--workspace=${this.commandToken(workspaceId, 'WORKSPACE_ID')}`,
             `--write-id=${this.commandToken(writeId, 'WRITE_ID')}`,
             '--title TITLE_HERE',
@@ -42,7 +43,7 @@ export class RuntimeLinearRetryCommands extends RuntimeLinearCommandBase {
             ).concat(this.linearCreateFieldRetryTokens(extra.createFields))
           ].join(' ')
         : [
-            `orca linear ${verb === 'attach' ? 'attach' : 'comment add'}`,
+            `${hostCliCommand()} linear ${verb === 'attach' ? 'attach' : 'comment add'}`,
             this.commandToken(target?.issue.identifier ?? '', 'ISSUE_ID'),
             `--workspace=${this.commandToken(workspaceId, 'WORKSPACE_ID')}`,
             `--write-id=${this.commandToken(writeId, 'WRITE_ID')}`,

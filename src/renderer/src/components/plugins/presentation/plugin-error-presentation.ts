@@ -8,6 +8,10 @@ function errorText(cause: unknown): string {
 
 export function pluginInstallErrorMessage(cause: unknown): string {
   const detail = errorText(cause)
+  if (detail.includes('orca-plugin.json') && detail.includes('no longer reads')) {
+    // Keep the rename instruction; it names the folder.
+    return cause instanceof Error ? cause.message : String(cause)
+  }
   if (
     (detail.includes('agent-loft-plugin.json') || detail.includes('orca-plugin.json')) &&
     /(missing|unreadable|no )/.test(detail)
@@ -84,6 +88,7 @@ export function invalidPluginErrorMessage(
   }
   if (
     detail.includes('missing agent-loft-plugin.json') ||
+    // legacy-read: data written by Agent Loft <=1.6.5
     detail.includes('missing orca-plugin.json')
   ) {
     return t(

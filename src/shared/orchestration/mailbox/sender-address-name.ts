@@ -4,6 +4,7 @@ import { ORCA_SESSION_ADDRESS_PREFIX } from '../../agent-session/identity/orca-s
 import { isTerminalHandle } from '../../terminal/terminal-handle-prefix'
 
 const SHOWN_SESSION_ID_LENGTH = 8
+// legacy-read: data written by Agent Loft <=1.6.5
 const ORCA_ADDRESS = new RegExp(`^(dispatch:|run:|orca_session_id:|${ORCA_SESSION_ADDRESS_PREFIX})`)
 /** What a send with no `--from` is recorded as; it names no one. */
 const UNNAMED_SENDER = 'unknown'

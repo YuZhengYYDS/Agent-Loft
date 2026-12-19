@@ -9,6 +9,7 @@ import {
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationEntryCaller } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
+import { hostCliCommand } from '../../../../../shared/cli/host-cli-command'
 import {
   isReplayOnlyRequest,
   retryNotReplayable
@@ -244,7 +245,7 @@ export class OrchestrationMutationExecutor {
             ? {
                 requestId,
                 dispatchId: recovery.dispatchId,
-                recoveryCommand: `orca orchestration worker-show --dispatch ${recovery.dispatchId} --json`
+                recoveryCommand: `${hostCliCommand()} orchestration worker-show --dispatch ${recovery.dispatchId} --json`
               }
             : { requestId }
         )

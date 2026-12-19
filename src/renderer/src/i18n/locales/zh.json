@@ -24856,7 +24856,8 @@
         "folderSetupDescription": "创建新工作区后运行的本地脚本和共享脚本",
         "folderArchiveDescription": "移除工作区前运行的本地脚本和共享脚本",
         "folderSetupFieldDescription": "在新工作区创建后运行，可用于创建子工作树、安装依赖、复制 env 文件",
-        "folderArchiveFieldDescription": "在移除工作区前运行"
+        "folderArchiveFieldDescription": "在移除工作区前运行",
+        "legacyOrcaYamlNotice": "此仓库仍在使用 orca.yaml。Agent Loft 只在没有 agent-loft.yaml 时读取它，将来的版本会停止读取。请改名为 agent-loft.yaml（git mv orca.yaml agent-loft.yaml）。"
       },
       "workspaceCleanup": {
         "folderCluster": {

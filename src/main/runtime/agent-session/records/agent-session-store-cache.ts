@@ -210,6 +210,7 @@ export function notifyAgentSessionStoreCacheChanges(
       Object.assign(new Set(['records'] as const), {
         recordIds: [...affected],
         trafficAddresses: new Set(
+          // legacy-read: data written by Agent Loft <=1.6.5
           [...affected].flatMap((id) => [`agent_loft_session_id:${id}`, `orca_session_id:${id}`])
         )
       })

@@ -102,7 +102,7 @@ describe('plugin catalog re-registered under another URL spelling', () => {
     let version = 0
     vi.mocked(checkoutPluginGitSource).mockImplementation(async ({ destination }) => {
       await writeFile(
-        join(destination, 'orca-plugin.json'),
+        join(destination, 'agent-loft-plugin.json'),
         JSON.stringify({
           manifestVersion: 1,
           id: 'demo',
@@ -233,7 +233,7 @@ describe('plugin catalog re-registered under another URL spelling', () => {
     const nextCommit = 'c'.repeat(40)
     vi.mocked(checkoutPluginGitSource).mockImplementation(async ({ destination }) => {
       await writeFile(
-        join(destination, 'orca-plugin.json'),
+        join(destination, 'agent-loft-plugin.json'),
         JSON.stringify({
           manifestVersion: 1,
           id: 'demo',
@@ -318,7 +318,7 @@ describe('plugin catalog re-registered under another URL spelling', () => {
     // 3. Same catalog, moved plugin repo, checkout matches and succeeds: consent is revoked before publish.
     vi.mocked(checkoutPluginGitSource).mockImplementation(async ({ destination }) => {
       await writeFile(
-        join(destination, 'orca-plugin.json'),
+        join(destination, 'agent-loft-plugin.json'),
         JSON.stringify({
           manifestVersion: 1,
           id: 'demo',

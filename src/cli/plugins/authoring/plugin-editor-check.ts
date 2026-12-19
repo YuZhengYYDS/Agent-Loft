@@ -1,4 +1,4 @@
-import { manifestFiles, selectedPath } from '../../../shared/project-file-paths'
+import { authoringManifestPath } from '../../../shared/project-file-paths'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import type {
@@ -28,7 +28,7 @@ export async function checkPluginEditors(
   appRoot?: string
 ): Promise<PluginEditorCheck[]> {
   const parsed = parsePluginManifest(
-    JSON.parse(await readFile(await selectedPath(dir, manifestFiles), 'utf8'))
+    JSON.parse(await readFile(await authoringManifestPath(dir), 'utf8'))
   )
   const editors = parsed.ok ? parsed.manifest.contributes.customEditors : []
   if (editors.length === 0) {

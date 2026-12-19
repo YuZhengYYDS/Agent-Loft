@@ -20,9 +20,8 @@ class LauncherTest(unittest.TestCase):
             binary.write_text("""#!/bin/bash
 set -eu
 [[ ${ORCA_PAIRING_CODE-} == fixture && ! ${AGENT_LOFT_PAIRING_CODE+x} ]] || exit 70
-[[ $ORCA_USER_DATA_PATH == "$AGENT_LOFT_USER_DATA_PATH" ]] || exit 71
 [[ $2 == --version ]] || exit 72
-printf '%s' "$AGENT_LOFT_USER_DATA_PATH"
+printf '%s|%s' "${AGENT_LOFT_USER_DATA_PATH-unset}" "$ORCA_USER_DATA_PATH"
 """)
             binary.chmod(0o700)
             (contents / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "Fixture"}))
@@ -33,19 +32,18 @@ printf '%s' "$AGENT_LOFT_USER_DATA_PATH"
             main.parent.mkdir()
             shutil.copyfile(Path(__file__).resolve().parents[1] / "macos-cli", main)
             main.chmod(0o700)
-            legacy = main.with_name("orca")
-            legacy.symlink_to(main.name)
-            for command in [legacy, main]:
-                for preferred in [None, "", str(home / "new path")]:
-                    with self.subTest(command=command.name, preferred=preferred):
-                        env = dict(HOME=str(home), PATH="/usr/bin:/bin",
-                                   ORCA_USER_DATA_PATH=str(home / "custom"),
-                                   ORCA_PAIRING_CODE="fixture")
-                        if preferred is not None:
-                            env.update(AGENT_LOFT_USER_DATA_PATH=preferred,
-                                       AGENT_LOFT_PAIRING_CODE="fixture", ORCA_PAIRING_CODE="stale")
-                        result = subprocess.check_output([command, "--version"], env=env, text=True)
-                        self.assertEqual(result, preferred if preferred is not None else env["ORCA_USER_DATA_PATH"])
+            # 1.7.0 copies AGENT_LOFT_* to the internal ORCA_* only, never back.
+            for preferred in [None, "", str(home / "new path")]:
+                with self.subTest(preferred=preferred):
+                    env = dict(HOME=str(home), PATH="/usr/bin:/bin",
+                               ORCA_USER_DATA_PATH=str(home / "custom"),
+                               ORCA_PAIRING_CODE="fixture")
+                    if preferred is not None:
+                        env.update(AGENT_LOFT_USER_DATA_PATH=preferred,
+                                   AGENT_LOFT_PAIRING_CODE="fixture", ORCA_PAIRING_CODE="stale")
+                    result = subprocess.check_output([main, "--version"], env=env, text=True)
+                    expected = f"unset|{home / 'custom'}" if preferred is None else f"{preferred}|{preferred}"
+                    self.assertEqual(result, expected)
 
 
 if __name__ == "__main__":
