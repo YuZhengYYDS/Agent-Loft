@@ -1,8 +1,12 @@
+import { existsSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { AgentHookInstallStatus } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { CLAUDE_HOOK_PLUGIN_NAME } from '../../../shared/agent-hook-listener/providers/claude/claude-hook-plugin'
+import {
+  CLAUDE_HOOK_PLUGIN_NAME,
+  LEGACY_CLAUDE_HOOK_PLUGIN_NAME
+} from '../../../shared/agent-hook-listener/providers/claude/claude-hook-plugin'
 import type { HooksConfig } from '../../agent-hooks/installation/configuration/hook-config-schema'
 import { writeHooksJsonAsync } from '../../agent-hooks/installation/configuration/hooks-json-write-async'
 
@@ -41,6 +45,10 @@ export function getClaudeHookPluginDir(userDataPath: string): string {
   return join(userDataPath, 'claude-hook-plugin', CLAUDE_HOOK_PLUGIN_NAME)
 }
 
+function legacyClaudeHookPluginDir(userDataPath: string): string {
+  return join(userDataPath, 'claude-hook-plugin', LEGACY_CLAUDE_HOOK_PLUGIN_NAME)
+}
+
 /** A Claude started with a config folder Orca never hooked loads these through its pane's shell function. */
 export function publishClaudeHookPlugin(
   agent: AgentHookInstallStatus['agent'],
@@ -49,16 +57,26 @@ export function publishClaudeHookPlugin(
   if (agent !== 'claude') {
     return
   }
-  const root = getClaudeHookPluginDir(getAppEnvironment().getPath('userData'))
+  const userDataPath = getAppEnvironment().getPath('userData')
+  const legacy = legacyClaudeHookPluginDir(userDataPath)
   enqueue('publish', async () => {
+    const hooks = { hooks: buildHooks() ?? {} }
+    const root = getClaudeHookPluginDir(userDataPath)
     await writeHooksJsonAsync(join(root, '.claude-plugin', 'plugin.json'), PLUGIN_MANIFEST)
-    await writeHooksJsonAsync(join(root, 'hooks', 'hooks.json'), { hooks: buildHooks() ?? {} })
+    await writeHooksJsonAsync(join(root, 'hooks', 'hooks.json'), hooks)
+    // Kept current, never created: panes from before the upgrade still point at it.
+    if (existsSync(legacy)) {
+      await writeHooksJsonAsync(join(legacy, 'hooks', 'hooks.json'), hooks)
+    }
   })
 }
 
 export function removeClaudeHookPlugin(agent: AgentHookInstallStatus['agent']): void {
   if (agent === 'claude') {
-    const root = getClaudeHookPluginDir(getAppEnvironment().getPath('userData'))
-    enqueue('removal', () => rm(root, { recursive: true, force: true }))
+    const userDataPath = getAppEnvironment().getPath('userData')
+    enqueue('removal', async () => {
+      await rm(getClaudeHookPluginDir(userDataPath), { recursive: true, force: true })
+      await rm(legacyClaudeHookPluginDir(userDataPath), { recursive: true, force: true })
+    })
   }
 }

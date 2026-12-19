@@ -281,7 +281,7 @@ function buildMacosTccLoginSpec(
       '-p',
       '-c',
       trampoline,
-      'orca-tcc-login',
+      'agent-loft-tcc-login',
       shellEnvValue,
       file,
       ...args
