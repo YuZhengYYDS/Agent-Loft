@@ -1,0 +1,10 @@
+--- a/src/shared/file-watch/watcher-ignore-dirs.ts
++++ b/src/shared/file-watch/watcher-ignore-dirs.ts
+@@ -15,5 +15,6 @@
+   '.turbo',
+   '.jj',
+   '.pytest_cache',
+-  '.codegraph'
++  '.codegraph',
++  '.loft-core'
+ ]
