@@ -1,12 +1,12 @@
 # Agent Loft 桌面版 · Windows x64
 
-[English](#english) · [项目首页](../README.md)
+[English](#english) · [项目首页](../README.md) · [Windows 性能更新与实测](WINDOWS-PERFORMANCE.md)
 
-此构建使用 v1.6.4 的 Electron 工作台，包含像素办公室、项目和 Git 工作区、集成终端、对话及 Bots。目标为 Intel 或 AMD 的 64 位 Windows。Windows ARM64 需要另一套原生依赖。
+此构建使用 v1.6.5 的 Electron 工作台，包含像素办公室、项目和 Git 工作区、集成终端、对话及 Bots。目标为 Intel 或 AMD 的 64 位 Windows。Windows ARM64 需要另一套原生依赖。
 
 ## 使用便携包
 
-1. 在 PowerShell 执行 `Get-FileHash .\Agent-Loft-1.6.4-Windows-x64.zip -Algorithm SHA256`，与可信构建产出的同名 `.sha256` 文件核对。当前 Windows 包未做 Authenticode 签名，请核对来源和文件完整性。
+1. 在 PowerShell 执行 `Get-FileHash .\Agent-Loft-1.6.5-Windows-x64.zip -Algorithm SHA256`，与可信构建产出的同名 `.sha256` 文件核对。当前 Windows 包未做 Authenticode 签名，请核对来源和文件完整性。
 2. 完整解压至较短的本地路径，打开 `Agent Loft\Agent Loft.exe`。请保留整个文件夹。运行桌面版无需安装 Python、Node、Rust 或 macOS 辅助程序。
 3. 安装 Git for Windows 以及计划使用的智能体 CLI，完成各自的登录。在工作台中添加本地目录或 Git 仓库。点击标题栏的「像素办公室」切换工位，按 `Ctrl+Shift+G` 打开源代码控制。
 4. 可在设置中注册 CLI。目录中还保留了内部恢复命令使用的 `orca.exe` 兼容入口。若同时安装了 Orca，建议用完整路径调用，避免两个程序的命令互相覆盖。
@@ -21,6 +21,8 @@
 
 ## 配置和更新
 
+- 在首次设置的「系统」模式下可以预览深色或浅色外观。离开外观页后恢复跟随系统。若要固定外观，请选择「深色」或「浅色」模式。
+- 使用 Antigravity 对话需要官方 CLI `agy.exe`。若只检测到桌面应用，工作台会提示安装 CLI。默认安装位置为 `%LOCALAPPDATA%\agy\bin\agy.exe`。
 - 用户数据保存在 `%APPDATA%\Agent Loft`。可用 `AGENT_LOFT_USER_DATA_PATH` 指定独立的绝对路径。终端宿主可能在 `%LOCALAPPDATA%\Agent Loft` 保留运行副本。便携包仍会在本机保存数据。
 - 凭据沿用 AES-256-GCM。Windows 版通过当前用户的 [Windows DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) 保护随机密钥，并限制 `.loft-vault\key.dpapi` 的访问权限。同一用户下运行的其他程序也可能解密它。迁移机器或账户时请准备重新登录。请勿把 Mac 的 `.loft-vault/key` 复制到 Windows 当作密钥使用。
 - 若出现「临时会话」，请退出并检查 Windows 账户、目录访问权限和完整备份。密钥缺失或无法读取时，应用保留原有数据，在隔离目录运行，临时更改不会合并。
@@ -35,7 +37,7 @@
 ```powershell
 npm install --global pnpm@12.18.0
 rustup target add x86_64-pc-windows-msvc
-python -X utf8 -B studio/build.py --zip dist/Agent-Loft-1.6.4-Windows-x64.zip
+python -X utf8 -B studio/build.py --zip dist/Agent-Loft-1.6.5-Windows-x64.zip
 ```
 
 - 构建脚本从 [upstream.json](upstream.json) 读取固定版本和 SHA-256，只解包上游安装程序。可使用 `--source <tgz>` 和 `--runtime <exe>` 传入已缓存的同版文件。可用 `LOFT_PNPM` 指定 pnpm 可执行文件。
@@ -50,7 +52,9 @@ node studio/tools/smoke_windows.cjs "dist/Agent Loft"
 
 ## English
 
-The Windows x64 port uses the v1.6.4 Electron workbench. Verify the ZIP against the trusted build's SHA-256, extract the entire folder, then run `Agent Loft\Agent Loft.exe`. The Windows build is unsigned. Install Git and sign in to each agent CLI you use. The app includes its runtime. Open Source Control with `Ctrl+Shift+G`. Use `resources\bin\agent-loft.exe` directly if your PATH already contains Orca.
+The Windows x64 port uses the v1.6.5 Electron workbench. Verify the ZIP against the trusted build's SHA-256, extract the entire folder, then run `Agent Loft\Agent Loft.exe`. The Windows build is unsigned. Install Git and sign in to each agent CLI you use. The app includes its runtime. Open Source Control with `Ctrl+Shift+G`. Use `resources\bin\agent-loft.exe` directly if your PATH already contains Orca.
+
+In System mode, onboarding previews both looks and follows the OS again when you leave the appearance step. Select Dark or Light to keep a fixed mode. Antigravity chat requires the official `agy.exe` CLI. If only the desktop app is detected, the workbench shows installation guidance.
 
 The profile lives under `%APPDATA%\Agent Loft`. To isolate a profile, set `AGENT_LOFT_USER_DATA_PATH` to an absolute path. Windows protects the AES-256-GCM key in `.loft-vault\key.dpapi` with current-user DPAPI and restricted file permissions. Other processes under your user account may decrypt it. Keep the profile and its key together. A new account or machine may require fresh sign-ins. If the app starts a temporary session, exit and restore the original account, permissions and matching backup. Temporary edits are isolated. On the default profile, Check for updates requests the public GitHub release list and looks for a matching Windows x64 ZIP. GitHub can see your IP address. The Windows build does not schedule checks or install updates. Close the old version and extract the new one manually.
 
