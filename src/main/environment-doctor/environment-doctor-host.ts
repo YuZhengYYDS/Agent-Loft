@@ -69,7 +69,7 @@ export function createHostEnvironmentDoctorDeps(
       return Number(stats.bavail) * Number(stats.bsize)
     },
     runSetupScript: async ({ worktreePath, rootPath, script }) => {
-      const dir = await mkdtemp(join(tmpdir(), 'orca-env-doctor-'))
+      const dir = await mkdtemp(join(tmpdir(), 'agent-loft-env-doctor-'))
       try {
         // Like Orca's runner: Windows uses cmd unless the script's shebang asks for a POSIX shell.
         const bash =

@@ -79,7 +79,7 @@ export async function startWatcherDeliveryCanary(
   let canaryDir: string
   let lastEventAt = 0
   try {
-    canaryDir = configuredCanaryDir ?? mkdtempSync(join(tmpdir(), 'orca-watcher-canary-'))
+    canaryDir = configuredCanaryDir ?? mkdtempSync(join(tmpdir(), 'agent-loft-watcher-canary-'))
     const watcher = await loadParcelWatcher()
     // Pin the native OS backend so the canary never probes for Watchman.
     const opts = withDefaultParcelWatcherBackend()

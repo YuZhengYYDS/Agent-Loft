@@ -188,7 +188,7 @@ async function addClaudeAccount({ client, cwd, json }: HandlerContext): Promise<
 }
 
 async function addCodexAccount({ client, cwd, json }: HandlerContext): Promise<void> {
-  const codexHome = mkdtempSync(join(tmpdir(), 'orca-account-add-codex-'))
+  const codexHome = mkdtempSync(join(tmpdir(), 'agent-loft-account-add-codex-'))
   const session: InteractiveLoginSession = {
     child: null,
     registering: false,

@@ -49,7 +49,7 @@ function supports(version: string): boolean {
 export async function selectPluginTestNode(
   deps: Dependencies = defaults()
 ): Promise<PluginTestNode> {
-  const empty = await mkdtemp(join(tmpdir(), 'orca-plugin-node-'))
+  const empty = await mkdtemp(join(tmpdir(), 'agent-loft-plugin-node-'))
   const probe = await deps
     .run({
       program: 'node',

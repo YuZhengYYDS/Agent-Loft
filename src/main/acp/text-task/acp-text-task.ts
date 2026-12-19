@@ -134,7 +134,7 @@ export class AcpTextTasks {
       if (!launch) {
         return null
       }
-      cwd = await mkdtemp(join(tmpdir(), 'orca-chat-name-'))
+      cwd = await mkdtemp(join(tmpdir(), 'agent-loft-chat-name-'))
       if (spec.agent === 'grok') {
         cwd = await realpath(cwd)
       }

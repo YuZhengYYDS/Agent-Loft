@@ -168,7 +168,7 @@ function assertZshLoginShell(): void {
 /** Bundles the stand-in once; `bin/orca` runs it. */
 export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Promise<void> }> {
   assertZshLoginShell()
-  const dir = await mkdtemp(join(tmpdir(), 'orca-bot-eval-cli-'))
+  const dir = await mkdtemp(join(tmpdir(), 'agent-loft-bot-eval-cli-'))
   await build({
     entryPoints: {
       orca: join(__dirname, 'bot-automation-eval-orca.ts'),

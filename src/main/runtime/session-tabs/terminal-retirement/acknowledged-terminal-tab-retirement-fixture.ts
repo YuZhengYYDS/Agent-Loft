@@ -30,7 +30,7 @@ function deferred(): { promise: Promise<void>; resolve: () => void } {
 }
 
 export async function createAcknowledgedTabRetirementFixture(bound = false) {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-close-ack-'))
+  const directory = mkdtempSync(join(tmpdir(), 'agent-loft-close-ack-'))
   const databasePath = join(directory, 'profile-state.db')
   const authority = new DelayedAuthority(
     new ProfileStateSqliteAuthority(databasePath, 'ack-retirement')

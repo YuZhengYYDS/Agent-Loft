@@ -41,7 +41,7 @@ export async function preflightOrcadNativeRuntime(
   }
   // Ensure the async Rust sidecar probe settles before the first watcher subscribe.
   const rustSidecar = await awaitRustSidecarProbe()
-  const directory = await mkdtemp(join(tmpdir(), 'orca-native-ready-'))
+  const directory = await mkdtemp(join(tmpdir(), 'agent-loft-native-ready-'))
   const supervisor = new WatcherProcessSupervisor({
     ...(rustSidecar
       ? {}
