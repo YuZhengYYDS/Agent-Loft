@@ -123,7 +123,7 @@ describe('automations watch-pr', () => {
 
   it('refuses a bot without GitHub, and what is not one pull request or one deadline', async () => {
     await expect(watchPr([PR, '--bot', 'ranger'], { github: null })).rejects.toThrow(
-      /no GitHub connector/
+      /unavailable in this build.*automations trigger-options/
     )
     await expect(watchPr([PR])).rejects.toThrow(/^watch-pr needs --bot <name>$/)
     const refused = (argv: string[]) => watchPr(['--bot', 'ranger', ...argv])

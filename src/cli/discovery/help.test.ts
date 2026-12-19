@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { findCommandSpec, isCommandGroup } from '../arguments/args'
 import { COMMAND_SPECS } from '../specs'
+import { buildAgentContext } from './agent-context'
+import { ROOT_HELP_TEXT_PRIMARY } from './root-help-text-primary'
 import { formatCommandHelp, formatGroupHelp } from './help'
 
 describe('formatGroupHelp', () => {
@@ -62,4 +64,29 @@ describe('formatCommandHelp', () => {
       .map((spec) => spec.path.join(' '))
     expect(bareForce).toEqual([])
   })
+})
+
+it('describes available Agent Loft commands consistently in root help and agent context', () => {
+  const { commands } = buildAgentContext(COMMAND_SPECS)
+  const names = commands.map((spec) => spec.command)
+  for (const key of [
+    'bot reply',
+    'automations trigger-options',
+    'plugin install',
+    'skills install'
+  ]) {
+    expect(ROOT_HELP_TEXT_PRIMARY).toContain(key)
+    expect(names).toContain(key)
+  }
+  expect(names).toContain('bot composio setup')
+  expect(names).not.toContain('bot composio events')
+  expect(names).not.toContain('automations watch-pr')
+  const reply = commands.find((spec) => spec.command === 'bot reply')
+  expect(reply?.flags).toEqual(expect.arrayContaining(['text', 'text-file']))
+  expect(reply?.flags).not.toContain('card-file')
+  for (const text of [ROOT_HELP_TEXT_PRIMARY, JSON.stringify(commands)]) {
+    expect(text).not.toMatch(
+      /skills share|artifacts share|plugin (catalog|update)|bot connectors|slack (post|find)|webhooks list|(?:agent-loft|orca) auth login/
+    )
+  }
 })

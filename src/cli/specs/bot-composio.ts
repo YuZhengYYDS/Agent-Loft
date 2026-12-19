@@ -15,14 +15,11 @@ export const BOT_COMPOSIO_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['bot', 'composio', 'events'],
-    summary:
-      "Put the card in this bot's chat that sends a Composio trigger's events to one of its webhooks",
+    hidden: true,
+    summary: 'Composio event delivery is unavailable in this build',
     usage:
       'orca bot composio events --hook <hook id> --trigger <TRIGGER_SLUG> [--config <json>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'hook', 'trigger', 'config'],
-    notes: [
-      "Make the webhook's automation first; `orca webhooks list --bot <name>` gives its hook id.",
-      "One click on the card points the Composio project's events at the hook, saves Composio's signing secret on it and turns the trigger on. Your owner's answer reaches you as \"Card composio-setup/events answered: …\"."
-    ]
+    notes: ['Use `orca bot composio setup` to configure direct access to an app.']
   }
 ]

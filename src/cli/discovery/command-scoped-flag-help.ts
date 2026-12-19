@@ -15,6 +15,18 @@ const AGENT_ID_FLAG_HELP =
 const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
 
+const BOT_AUTOMATION_FLAGS = {
+  'runs-in': '--runs-in new|chat|chat:<id>  Choose a new conversation or an existing bot chat',
+  'results-to': '--results-to chat|none  Send the result to chat or keep it in the run',
+  by: '--by <ISO time>        Set a deadline for a one-time run'
+}
+
+const AUTOMATION_FLAGS = {
+  ...BOT_AUTOMATION_FLAGS,
+  once: '--once                 Run once on a matching event or at the deadline',
+  setup: '--setup run|skip       Set the setup policy for new worktrees'
+}
+
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
@@ -164,7 +176,31 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'terminal wait': {
     for: '--for exit|tui-idle    Wait condition to satisfy'
   },
+  'bot reply': {
+    'text-file': '--text-file <path|->   Read the reply from a file or stdin'
+  },
+  'bot composio events': {
+    trigger: '--trigger <TRIGGER_SLUG>  Composio trigger identifier'
+  },
+  'automations create': {
+    ...AUTOMATION_FLAGS,
+    agent: '--agent <id>           Override the agent for a new bot conversation',
+    bot: '--bot <name>           Run this automation as a bot',
+    on: '--on <event>           Start on a matching bot event (repeatable)'
+  },
+  'automations edit': {
+    ...AUTOMATION_FLAGS,
+    agent: '--agent <id|bot>       Set the agent or restore the bot default',
+    on: '--on <event|none>      Replace or clear bot events (repeatable)'
+  },
+  'automations trigger-options': {
+    bot: '--bot <name>           Show events enabled for this bot',
+    source: '--source gmail|calendar  Limit the list to one event source'
+  },
   'automations watch-pr': {
+    ...BOT_AUTOMATION_FLAGS,
+    pr: '--pr <owner/repo#n>    Pull request to watch',
+    agent: '--agent <id>           Override the agent for a new bot conversation',
     for: '--for <length>         Deadline this long from now, like 45m, 2h or 1h30m, up to a year (default 2h; not with --by)'
   },
   'orchestration check': {

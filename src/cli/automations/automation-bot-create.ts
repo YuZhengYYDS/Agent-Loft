@@ -12,7 +12,7 @@ import type {
 } from '../../shared/automations/automation-definition'
 import { BOT_AGENTS, BOT_HELD_BACK_AGENTS, isBotAgent, type Bot } from '../../shared/bot-types'
 import { botAutomationSetup, chatRunAgentSetupRefusal } from '../../shared/bots/bot-agent-setup'
-import { botEventTriggerRefusal } from '../../shared/bot-event-sources'
+import { botEventTriggerRefusal, cloudEventRules } from '../../shared/bot-event-sources'
 import type { HandlerContext } from '../dispatch/dispatch'
 import {
   getOptionalPositiveIntegerFlag,
@@ -139,10 +139,7 @@ function parseResultsTo(raw: string | undefined): AutomationBotResultsTo | undef
   if (place && kind === 'linear') {
     return { linearIssue: place }
   }
-  throw new RuntimeClientError(
-    'invalid_argument',
-    '--results-to must be chat, thread, none, channel:<channel> or linear:<issue>'
-  )
+  throw new RuntimeClientError('invalid_argument', '--results-to must be chat or none')
 }
 
 // A run started only by Slack, GitHub or Linear events answers in that event's thread unless told
@@ -275,7 +272,12 @@ export async function createBotAutomation(
   // Checked here too, since an older host saves the rule and it never fires.
   const refusal = botEventTriggerRefusal(bot, on ?? [])
   if (refusal) {
-    throw new RuntimeClientError('invalid_argument', refusal)
+    throw new RuntimeClientError(
+      'invalid_argument',
+      cloudEventRules(on ?? []).length
+        ? 'This event source is unavailable in this build. Run `agent-loft automations trigger-options` for supported events.'
+        : refusal
+    )
   }
   const item = await automationItemFlag(client, flags, bot.id)
   const runsInDefault = !flags.has('runs-in') || (once && target.runsIn === 'chat' && !target.chat)

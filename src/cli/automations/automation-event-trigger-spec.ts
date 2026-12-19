@@ -137,7 +137,7 @@ export function formatAutomationEventTrigger(trigger: AutomationEventTrigger): s
 export function parseAutomationEventTrigger(spec: string): AutomationEventTrigger {
   const [head, ...rest] = tokensOf(spec)
   if (!head || head[3] === undefined) {
-    throw invalid(`--on needs an event such as slack.mentioned, not "${spec}".`)
+    throw invalid(`--on needs an event such as gmail.new_email, not "${spec}".`)
   }
   if (head[3] === 'webhook.call') {
     return parseWebhookTrigger(spec, entriesOf(spec, rest))

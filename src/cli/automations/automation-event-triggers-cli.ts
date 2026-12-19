@@ -20,15 +20,14 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import { getScheduleFlag } from './automation-handler-flags'
 import { callBots, findBot, type BotsListResult } from '../bots/bot'
-import { botEventSources, wontFireNote } from '../../shared/bot-event-sources'
+import { cloudEventRules, wontFireNote } from '../../shared/bot-event-sources'
 import type { AutomationListPayload } from './automation-format'
 import type { AutomationOnce } from '../../shared/automation-once'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
 
 type Flags = Map<string, string | boolean>
 
 export const AUTOMATION_EVENT_TRIGGER_HANDLERS: Record<string, CommandHandler> = {
-  // The same on every host, so it answers without one unless --bot asks which connectors a bot has.
+  // The same on every host, so it answers without one unless --bot asks whether the bot has Google access.
   'automations trigger-options': async ({ flags, client, json }) => {
     const source = parseAutomationEventSource(getOptionalStringFlag(flags, 'source'))
     const selector = getPresentStringFlag(flags, 'bot')
@@ -40,7 +39,7 @@ export const AUTOMATION_EVENT_TRIGGER_HANDLERS: Record<string, CommandHandler> =
     const guide = formatAutomationTriggerOptions(source, bot)
     const result = {
       events,
-      ...(bot ? { connected: botEventSources(bot) } : {}),
+      ...(bot ? { connected: offeredEventSources(undefined, bot) } : {}),
       guide
     }
     printResult({ id: 'local', ok: true, result, _meta: { runtimeId: 'local' } }, json, () => guide)
@@ -54,7 +53,7 @@ export function getEventTriggersFlag(flags: Flags): AutomationEventTrigger[] | u
   }
   const specs = getRepeatedStringFlag(flags, 'on')
   if (specs.length === 0) {
-    throw new RuntimeClientError('invalid_argument', '--on needs an event, such as slack.mentioned')
+    throw new RuntimeClientError('invalid_argument', '--on needs an event, such as gmail.new_email')
   }
   if (specs.includes('none')) {
     if (specs.length > 1) {
@@ -95,10 +94,7 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
   if (withRules.length === 0) {
     return listed
   }
-  const { bots, webhooks, connectorStatus, signInServer } = await callBots<BotsListResult>(
-    client,
-    'bots.list'
-  ).then(
+  const { bots } = await callBots<BotsListResult>(client, 'bots.list').then(
     ({ result }) => result,
     (): BotsListResult => ({ bots: [], threadReplies: false })
   )
@@ -107,15 +103,9 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
     const bot = bots.find((entry) => entry.id === target?.botId)
     const note =
       bot &&
-      wontFireNote(
-        {
-          ...bot,
-          webhooks,
-          cloudSignedOut: orcaCloudNeedsSignIn(connectorStatus),
-          ...(signInServer !== undefined ? { signInServer } : {})
-        },
-        on ?? []
-      )
+      (cloudEventRules(on ?? []).length
+        ? 'This automation includes events unavailable in this build. Run `agent-loft automations trigger-options` for supported events.'
+        : wontFireNote(bot, on ?? []))
     return note ? [[id, note] as const] : []
   })
   return notes.length > 0

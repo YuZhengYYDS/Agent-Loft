@@ -5,7 +5,11 @@ import {
   offeredEvents,
   parseAutomationEventTrigger
 } from './automation-event-trigger-spec'
-import { formatAutomationTriggerOptions } from './automation-trigger-options'
+import {
+  formatAutomationTriggerOptions,
+  offeredEventSources,
+  parseAutomationEventSource
+} from './automation-trigger-options'
 
 const WORKFLOW_RUN = 'https://github.com/acme/widgets/actions/runs/9000000001'
 
@@ -304,51 +308,44 @@ describe('--on trigger specs', () => {
     }
   })
 
-  it("offers newer GitHub events and webhooks according to the bot's cloud capabilities", () => {
+  it('keeps legacy event codes readable', () => {
     const bot = { name: 'Scout', github: {} }
-    const older = formatAutomationTriggerOptions('github', bot)
-    expect(older).not.toContain('github.ci_passed  when')
-    expect(older).not.toContain('label=<name>')
-    expect(older).toContain('github.ci_failed  when')
-    expect(older).toContain("Scout's Orca Cloud doesn't send github.ci_passed")
     expect(offeredEvents('github', bot)).not.toContain('ci_passed')
     expect(offeredEvents('github', bot)).toContain('ci_failed')
-    const newer = { ...bot, githubEvents2: true }
-    expect(formatAutomationTriggerOptions('github', newer)).toContain('github.ci_passed  when')
-    expect(formatAutomationTriggerOptions('github', newer)).toContain('label=<name>')
-    expect(formatAutomationTriggerOptions('github', newer)).not.toContain("doesn't send")
-    expect(offeredEvents('github', newer)).toContain('security_alert')
+    expect(offeredEvents('github', { ...bot, githubEvents2: true })).toContain('security_alert')
     expect(offeredEvents('slack', bot)).toEqual(['mentioned', 'message', 'reaction'])
-    expect(formatAutomationTriggerOptions(undefined, { name: 'Scout' })).not.toContain(
-      'webhook.call'
-    )
-    expect(formatAutomationTriggerOptions(undefined, { name: 'Scout', webhooks: true })).toContain(
-      'webhook.call'
+  })
+
+  it('advertises only local events even when an old host reports cloud capabilities', () => {
+    const bot = {
+      name: 'Scout',
+      google: true,
+      github: {},
+      webhooks: true,
+      cloudSignedOut: true,
+      signInServer: 'box1'
+    }
+    expect(offeredEventSources(undefined, bot)).toEqual(['gmail', 'calendar'])
+    const guide = formatAutomationTriggerOptions(undefined, bot)
+    expect(guide).toContain('gmail.new_email')
+    expect(guide).toContain('calendar.starting_soon')
+    expect(guide).not.toMatch(/auth login|bot connectors|--offer|webhook|slack|github|linear/i)
+    expect(formatAutomationTriggerOptions('gmail', bot)).not.toContain('calendar.starting_soon')
+    for (const source of ['github', 'slack', 'linear', 'webhook'] as const) {
+      expect(offeredEventSources(source, bot)).toEqual([])
+      expect(formatAutomationTriggerOptions(source, bot)).toContain('unavailable')
+    }
+    expect(() => parseAutomationEventSource('constructor')).toThrow(
+      '--source must be gmail or calendar'
     )
   })
 
-  it('says which host is not signed in to Orca Cloud, and on a headless server how it signs in', () => {
-    const desktop = formatAutomationTriggerOptions(undefined, {
-      name: 'Scout',
-      cloudSignedOut: true,
-      signInServer: null
-    })
-    expect(desktop).toContain(
-      "This computer isn't signed in to Orca Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Orca Cloud"
-    )
-    expect(desktop).not.toContain('orca auth login')
-    // An older host doesn't say whether it has a window: its terminal sign-in stays in view.
-    const older = formatAutomationTriggerOptions(undefined, { name: 'Scout', cloudSignedOut: true })
-    expect(older).toContain(
-      "This computer isn't signed in to Orca Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Orca Cloud"
-    )
-    expect(older).toContain('On a server with no Orca window, `orca auth login` on it signs it in.')
-    const server = formatAutomationTriggerOptions(undefined, {
-      name: 'Scout',
-      cloudSignedOut: true,
-      signInServer: 'box1'
-    })
-    expect(server).toContain("This Orca server (box1) isn't signed in to Orca Cloud")
-    expect(server).toContain('`orca auth login` in a terminal on box1')
+  it('offers schedules and the Google opt-in when a bot has no local event sources', () => {
+    const bot = { name: 'Scout', webhooks: true }
+    expect(offeredEventSources(undefined, bot)).toEqual([])
+    const guide = formatAutomationTriggerOptions(undefined, bot)
+    expect(guide).toContain('agent-loft google bot')
+    expect(guide).toContain('--once --by')
+    expect(guide).not.toMatch(/auth login|bot connectors|--offer|webhook|slack|github|linear/i)
   })
 })
