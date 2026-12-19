@@ -2,7 +2,7 @@
 import plistlib
 import subprocess as sp
 
-EXECUTABLE = "orca-notification-status"
+EXECUTABLE = "agent-loft-notification-status"
 
 
 def verify(path, identifier):
