@@ -1,0 +1,65 @@
+import { describe, expect, it, vi } from 'vitest'
+import {
+  BOT_HOST_IDENTITY_LINE,
+  botLaunchedTurnRules,
+  botRulesKey,
+  withBotRulesUpdate
+} from './bot-turn-rules-update'
+import { buildBotPreamble } from './bot-preamble'
+
+const RULES = { block: '## Tools\n\n- one\n\n## Rules\n\n- one', name: 'Scout' }
+
+/** A chat that started under the old build: its context holds a key this build no longer sends. */
+const oldChat = () =>
+  botLaunchedTurnRules({
+    ...RULES,
+    delivered: false,
+    rebuilt: false,
+    recorded: 'key-from-orca-build'
+  })
+
+describe('bot rules update host identity', () => {
+  it('tells a chat from the old build that it runs in Agent Loft and that Orca was its old name', () => {
+    const plan = withBotRulesUpdate(oldChat(), undefined, null, vi.fn())
+    const lines = plan?.text.split('\n') ?? []
+    expect(lines[0]).toMatch(
+      /^\[Agent Loft rules update: where you run, your name and the Tools and Rules/
+    )
+    expect(lines[2]).toBe(BOT_HOST_IDENTITY_LINE)
+    expect(lines[3]).toBe('Your name is Scout. If SOUL.md names you differently, use Scout.')
+    expect(BOT_HOST_IDENTITY_LINE).toContain('runs in Agent Loft')
+    expect(BOT_HOST_IDENTITY_LINE).toMatch(
+      /earlier mention of Orca means this app under its former name/
+    )
+    expect(plan?.text.endsWith(RULES.block)).toBe(true)
+  })
+
+  it('keeps the identity to one short line', () => {
+    expect(BOT_HOST_IDENTITY_LINE).not.toContain('\n')
+    expect(BOT_HOST_IDENTITY_LINE.length).toBeLessThan(120)
+  })
+
+  it('reaches a chat that holds rules from before this line existed, once', () => {
+    const keep = vi.fn()
+    const plan = withBotRulesUpdate(oldChat(), undefined, null, keep)
+    expect(plan?.instructionsKey).toBe(botRulesKey(RULES))
+    plan?.given({ instructionsRecorded: true })
+    const kept = keep.mock.calls.at(-1)?.[0]
+    expect(kept.held).toBe(botRulesKey(RULES))
+    expect(withBotRulesUpdate(kept, undefined, null, vi.fn())).toBeNull()
+  })
+
+  it('sends nothing more to a fresh chat whose launch prompt already says Agent Loft', () => {
+    const fresh = botLaunchedTurnRules({
+      ...RULES,
+      delivered: true,
+      rebuilt: false,
+      recorded: botRulesKey(RULES)
+    })
+    expect(withBotRulesUpdate(fresh, undefined, null, vi.fn())).toBeNull()
+    const preamble = buildBotPreamble({ name: 'Scout', agent: 'claude', soul: null, memory: null })
+    expect(preamble.split('\n')[0]).toBe(
+      'You are Scout, a bot that runs in Agent Loft. Your home is the current folder.'
+    )
+  })
+})

@@ -1,0 +1,104 @@
+// Run from a Windows build checkout against an extracted ZIP. Use a disposable, hidden desktop.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { createRequire } = require('node:module')
+const { execFileSync } = require('node:child_process')
+const core = path.resolve(__dirname, '../../.loft-core')
+const fromCore = createRequire(path.join(core, 'package.json'))
+const { _electron } = fromCore('playwright')
+fromCore('tsx/cjs')
+const { closeElectronAppForE2E } =
+  fromCore('./tests/e2e/desktop/electron-fixtures/electron-process-shutdown.ts')
+const { version } = require('../product.json')
+const appDir = path.resolve(process.argv[2])
+const screenshot = process.argv[3]
+const exe = path.join(appDir, 'Agent Loft.exe')
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'loft-test-'))
+const profile = path.join(home, 'Profile 测试')
+const key = path.join(profile, '.loft-vault', 'key.dpapi')
+
+function environment() {
+  const env = {}
+  for (const name of ['SystemRoot', 'WINDIR', 'ComSpec', 'PATHEXT', 'SystemDrive',
+    'NUMBER_OF_PROCESSORS', 'PROCESSOR_ARCHITECTURE', 'OS']) {
+    if (process.env[name]) env[name] = process.env[name]
+  }
+  env.PATH = [path.join(env.SystemRoot, 'System32'), env.SystemRoot,
+    path.join(env.SystemRoot, 'System32/WindowsPowerShell/v1.0')].join(';')
+  for (const name of ['APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP']) {
+    env[name] = path.join(home, name)
+    fs.mkdirSync(env[name], { recursive: true })
+  }
+  fs.mkdirSync(profile, { recursive: true })
+  return Object.assign(env, {
+    HOME: home, USERPROFILE: home, AGENT_LOFT_USER_DATA_PATH: profile,
+    ORCA_BACKGROUND_LAUNCH: '1', ORCA_E2E_HEADLESS: '1', ORCA_E2E_USER_DATA_DIR: profile,
+    ORCA_E2E_HOME_DIR: home, ORCA_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1'
+  })
+}
+
+function cli(env, ...args) {
+  return execFileSync(path.join(appDir, 'resources/bin/agent-loft.exe'), args, {
+    env, cwd: home, encoding: 'utf8', timeout: 30000, windowsHide: true
+  })
+}
+
+async function launch(env, first) {
+  const app = await _electron.launch({
+    executablePath: exe, cwd: home, env, timeout: 60000,
+    args: ['--user-data-dir=' + profile, '--disable-gpu', '--disable-background-networking']
+  })
+  try {
+    const page = await app.firstWindow({ timeout: 60000 })
+    await page.setViewportSize({ width: 1360, height: 880 })
+    const info = await app.evaluate(({ app }) => ({
+      name: app.getName(), version: app.getVersion(), dir: app.getPath('userData'),
+      arch: process.arch, platform: process.platform, packaged: app.isPackaged
+    }))
+    assert.deepEqual(info, {
+      name: 'Agent Loft', version, dir: profile, arch: 'x64', platform: 'win32', packaged: true
+    })
+    const office = page.locator('[data-loft-office]')
+    await office.waitFor({ timeout: 60000 })
+    const onboarding = page.locator('[data-onboarding-overlay]')
+    if (first) await onboarding.locator('footer > button').click({ timeout: 20000 })
+    await onboarding.waitFor({ state: 'hidden', timeout: 10000 })
+    await office.click({ timeout: 10000 })
+    await page.locator('[data-office-view] [data-desk]').first().waitFor({ timeout: 15000 })
+    assert.equal(await page.locator('[data-office-view] [data-desk]').count(), 3)
+    const status = JSON.parse(cli(env, 'status', '--json'))
+    assert.ok(status.ok && status.result.runtime.reachable)
+    // Playwright may return the Windows cmd.exe wrapper from app.process().
+    assert.equal(status.result.app.pid, await app.evaluate(() => process.pid))
+    assert.equal(status.result.app.desktopWindowStatus, 'available')
+    assert.equal(status.result.runtime.appVersion, version)
+    const terminals = JSON.parse(cli(env, 'terminal', 'list', '--json'))
+    assert.ok(terminals.ok && Array.isArray(terminals.result.terminals))
+    if (first && screenshot) {
+      await page.waitForTimeout(750)
+      await page.screenshot({ path: screenshot })
+    }
+    assert.equal(fs.existsSync(path.join(profile, '.loft-vault', 'key')), false)
+    return fs.readFileSync(key)
+  } finally {
+    await closeElectronAppForE2E(app, { cleanupDaemonsForUserDataDir: profile })
+  }
+}
+
+async function main() {
+  try {
+    const env = environment()
+    assert.equal(cli(env, '--version').trim(), version)
+    assert.match(cli(env, '--help'), /Usage: agent-loft /)
+    const original = await launch(env, true)
+    assert.ok(original.length > 32)
+    const reopened = await launch(env, false)
+    assert.ok(reopened.equals(original), 'The protected key changed after restart')
+    console.log('Windows x64 packaged CLI, desktop, pixel office and profile restart passed')
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 400 })
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1 })

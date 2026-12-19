@@ -1,0 +1,15 @@
+// A leaf with no imports, so the CLI entry can spell a session address without the codec's zod graph.
+export const ORCA_SESSION_ADDRESS_PREFIX = 'agent_loft_session_id:'
+
+export const LEGACY_SESSION_ADDRESS_PREFIX = 'orca_session_id:'
+
+// Syntax only. Callers must still validate the id and resolve ownership.
+export function hasSessionAddressPrefix(
+  value: string | null | undefined
+): value is `agent_loft_session_id:${string}` | `orca_session_id:${string}` {
+  return (
+    !!value &&
+    (value.startsWith(ORCA_SESSION_ADDRESS_PREFIX) ||
+      value.startsWith(LEGACY_SESSION_ADDRESS_PREFIX))
+  )
+}
