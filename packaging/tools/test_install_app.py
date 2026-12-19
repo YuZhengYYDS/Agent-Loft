@@ -131,14 +131,14 @@ int main(void) {
                            input=b"#include <unistd.h>\nint main(void){sleep(30);}")
             with subprocess.Popen([sleeper, "30"]) as child:
                 try:
-                    assert "退出超时" in invoke(source)
-                    assert not marker.exists() and child.poll() is None
-                    assert not list(trash.glob("* (2).app"))
+                    output = invoke(source)
+                    assert "退出超时" in output and "重新打开原版" in output
+                    assert child.poll() is None and not list(trash.glob("* (2).app"))
+                    # The quit app is reopened from its original path.
+                    wait(marker.exists)
                 finally:
                     child.terminate()
             sleeper.unlink()
-            run("open", target)
-            wait(marker.exists)
             output = invoke(archive, answers="y\nn\n")
             assert "dummy-permissions" in output and "CLI 版本 Agent Loft 2.0" in output
             assert "辅助功能" not in output and "重置屏幕录制，请" not in output

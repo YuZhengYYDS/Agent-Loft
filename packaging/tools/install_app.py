@@ -10,6 +10,7 @@ from pathlib import Path
 import plistlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,7 @@ SCRIPT = Path(__file__).resolve()
 HOME = Path.home()
 DEFAULT_ID = "com.yuzheng.agentloft.studio"
 HELPER = "Contents/Resources/Agent Loft Computer Use.app"
+CRASHPAD = "Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler"
 LOG = None
 
 
@@ -87,8 +89,35 @@ def inside_loft(target):
 
 
 def running(target):
-    paths = run("ps", "-axww", "-o", "comm=").splitlines()
-    return [p for p in paths if p.startswith(str(target) + "/")]
+    found = []
+    for line in run("ps", "-axww", "-o", "pid=,comm=").splitlines():
+        pid, _, path = line.strip().partition(" ")
+        path = path.strip()
+        if path.startswith(str(target) + "/"):
+            found.append((int(pid), path))
+    return found
+
+
+def send(pids, sig):
+    for pid in pids:
+        try:
+            os.kill(pid, sig)
+        except ProcessLookupError:
+            pass
+
+
+def stop_crashpad(target, pids):
+    # An orphaned crashpad handler can outlive the app for hours and never exit on its own.
+    crashpad = str(target / CRASHPAD)
+    log(f"只剩崩溃报告进程，结束 {pids}")
+    send(pids, signal.SIGTERM)
+    for _ in range(10):
+        time.sleep(.2)
+        left = [pid for pid, path in running(target) if path == crashpad and pid in pids]
+        if not left:
+            return
+    log(f"强制结束 {left}")
+    send(left, signal.SIGKILL)
 
 
 def quit_app(target, timeout):
@@ -105,15 +134,19 @@ function run(argv) {
             app.terminate
     }
 }""", target, timeout=timeout)
+    crashpad = str(target / CRASHPAD)
     deadline = time.monotonic() + timeout
     while True:
         processes = running(target)
+        if processes and all(path == crashpad for _, path in processes):
+            stop_crashpad(target, [pid for pid, _ in processes])
+            processes = running(target)
         if not processes:
             time.sleep(.4)
             if not running(target):
                 return
         if time.monotonic() >= deadline:
-            raise RuntimeError(f"退出超时，未替换应用 {processes}")
+            raise RuntimeError(f"退出超时，未替换应用 {[path for _, path in processes]}")
         time.sleep(.3)
 
 
@@ -168,20 +201,39 @@ def replace_app(target, trash, staged, old, new, timeout, bundle_id):
         trash.mkdir(parents=True, exist_ok=True)
         if trash.stat().st_dev != target.stat().st_dev:
             raise ValueError("目标与废纸篓必须位于同一卷")
-        quit_app(target, timeout)
-        backup = archive(target, trash, old[0])
     try:
-        log(f"安装到 {target}")
-        staged.rename(target)
-        if inspect_app(target, bundle_id) != new:
-            raise ValueError("安装后签名不匹配")
+        if old:
+            quit_app(target, timeout)
+            backup = archive(target, trash, old[0])
+        try:
+            log(f"安装到 {target}")
+            staged.rename(target)
+            if inspect_app(target, bundle_id) != new:
+                raise ValueError("安装后签名不匹配")
+        except Exception:
+            if target.exists() and not staged.exists():
+                target.rename(staged)
+            if backup:
+                backup.rename(target)
+                backup = None
+                log("已恢复原版")
+            raise
     except Exception:
-        if target.exists() and not staged.exists():
-            target.rename(staged)
-        if backup:
-            backup.rename(target)
-            log("已恢复原版")
+        # Only reopen once the original is back at the target path.
+        if old and backup is None:
+            reopen(target)
         raise
+
+
+def reopen(target):
+    try:
+        main = str(target / "Contents/MacOS" / info(target)["CFBundleExecutable"])
+        if any(path == main for _, path in running(target)):
+            return
+        log(f"重新打开原版 {target}")
+        run("open", target)
+    except Exception as exc:
+        log(f"重新打开原版失败 {exc}")
 
 
 def finish(target, new, bundle_id, reset, restore):
