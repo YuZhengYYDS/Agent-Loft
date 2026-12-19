@@ -6,6 +6,31 @@
 +  "extends": "./loft-tsconfig/tsconfig.node.json",
    "include": [
      "../electron.vite.config.*",
+@@ -23,6 +23,24 @@
+     "../src/cli/runtime/connection/types.ts",
+     "../src/cli/runtime/connection/runtime-access-denied.ts",
+     "../src/cli/runtime/connection/runtime-pid-liveness.ts",
++    // loft-project-files.test.ts checks the CLI plugin scaffolding, and its imports.
++    "../src/cli/plugins/authoring/plugin-components-template.ts",
++    "../src/cli/plugins/authoring/plugin-content-templates.ts",
++    "../src/cli/plugins/authoring/plugin-create.ts",
++    "../src/cli/plugins/authoring/plugin-display-name.ts",
++    "../src/cli/plugins/authoring/plugin-editor-template.ts",
++    "../src/cli/plugins/authoring/plugin-folder-validation.ts",
++    "../src/cli/plugins/authoring/plugin-frame-templates.ts",
++    "../src/cli/plugins/authoring/plugin-hook-template.ts",
++    "../src/cli/plugins/authoring/plugin-template-files.ts",
++    "../src/cli/plugins/authoring/plugin-template-names.ts",
++    "../src/cli/plugins/authoring/plugin-templates.ts",
++    "../src/cli/plugins/authoring/plugin-test-node.ts",
++    "../src/cli/plugins/authoring/plugin-test-runner.ts",
++    "../src/cli/plugins/authoring/plugin-type-files.ts",
++    "../src/cli/plugins/authoring/plugin-worker-panel-template.ts",
++    "../src/cli/plugins/view/plugin-shot-default-dir.ts",
++    "../src/cli/runtime/app-launch/packaged-cli-interpreter.ts",
+     // The eval stand-in bot-eval-stand-in-contract.test.ts holds to the real runtime, and its imports.
+     "../src/cli/bot-automation-eval/bot-automation-eval-host.ts",
+     "../src/cli/bot-automation-eval/bot-automation-eval-owner-tools.ts",
 --- a/config/tsconfig.web.json
 +++ b/config/tsconfig.web.json
 @@ -1,4 +1,4 @@
