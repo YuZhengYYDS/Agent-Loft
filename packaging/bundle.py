@@ -74,7 +74,7 @@ def rename_native_helpers(contents):
     for old, new in NATIVE_RENAMES:
         (contents / old).rename(contents / new)
     left = sorted(str(p.relative_to(contents)) for folder, pattern in (
-        ("MacOS", "orca*"), ("Resources/bin", "orca*"), ("Resources", "orca_*.node"))
+        ("MacOS", "orca[-_]*"), ("Resources/bin", "orca[-_]*"), ("Resources", "orca_*.node"))
         for p in (contents / folder).glob(pattern))
     if left:
         raise ValueError(f"Unrenamed native helpers: {left}")

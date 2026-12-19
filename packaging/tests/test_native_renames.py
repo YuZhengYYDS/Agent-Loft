@@ -19,6 +19,7 @@ class NativeRenameTest(unittest.TestCase):
             (contents / old).parent.mkdir(parents=True, exist_ok=True)
             (contents / old).write_text(old)
         (contents / "Resources/orca-local-build.json").write_text("{}")
+        (contents / "Resources/bin/orca").write_text("removed later by bundle()")
         for name in extra:
             (contents / name).write_text(name)
         return contents
