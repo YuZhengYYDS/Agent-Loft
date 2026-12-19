@@ -5,7 +5,6 @@ import {
   pickAllowedEnv,
   RUNTIME_ENV_ALLOWLIST
 } from '../../../ai-vault/scan-service/session-scanner-service-env'
-import { refuseStartFromReplacedBundle } from '../../../worker-threads/replaced-bundle-starts'
 
 const PROCESS_ENTRY_FILENAME = 'wsl-transcript-fs-process-entry.js'
 
@@ -44,7 +43,6 @@ export function resolveWslTranscriptFsProcessEntryPath(
 }
 
 export function forkWslTranscriptFsProcess(): ChildProcess {
-  refuseStartFromReplacedBundle('WSL transcript filesystem process')
   const entryPath = resolveWslTranscriptFsProcessEntryPath(__dirname)
   if (!existsSync(entryPath)) {
     throw new Error(`WSL transcript filesystem process entry not found: ${entryPath}`)

@@ -40,6 +40,7 @@ import {
 } from './main-window/main-window-actions'
 import { readInstalledBundleChange } from './quit/installed-bundle-replacement'
 import { isQuittingOrUpdating } from './quit/installed-bundle-restart'
+import * as bundleLoad from './quit/installed-bundle-load-failure'
 import { createElectronRuntimeDesktopHostPorts } from '../host/electron-runtime-host-ports'
 import type { Store } from '../persistence/loading-store/store'
 import type { RuntimeDesktopWindowStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -247,11 +248,10 @@ function startInstalledBundleReplacedWatch(fallbackMs: number): void {
   runAfterFirstWindowShown(() => {
     void Promise.all([
       import('./quit/installed-bundle-replaced-prompt'),
-      import('./quit/process-quit-request'),
-      import('../worker-threads/replaced-bundle-starts')
+      import('./quit/process-quit-request')
     ])
-      .then(([prompt, { quitProcess }, starts]) => {
-        const watch = prompt.createInstalledBundleReplacedWatch({
+      .then(([{ createInstalledBundleQuitPrompt }, { quitProcess }]) => {
+        const offerQuit = createInstalledBundleQuitPrompt({
           readChange: readInstalledBundleChange,
           isQuitting: isQuittingOrUpdating,
           showMessageBox: (options) => {
@@ -268,10 +268,8 @@ function startInstalledBundleReplacedWatch(fallbackMs: number): void {
               installedVersion: change.installedVersion
             })
         })
-        starts.setInstalledBundleQuitOffer(watch.offerQuit)
-        app.on('browser-window-focus', watch.onAppFocused)
-        starts.onBundleFileMissing(watch.checkNow)
-        setInterval(watch.onAppFocused, prompt.INSTALLED_BUNDLE_RECHECK_INTERVAL_MS).unref()
+        bundleLoad.setInstalledBundleQuitOffer(offerQuit)
+        bundleLoad.onInstalledBundleLoadFailure(() => void offerQuit())
       })
       .catch((error: unknown) =>
         console.warn('[startup] Could not load installed bundle replaced watch:', error)

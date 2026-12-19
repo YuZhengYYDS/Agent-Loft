@@ -202,9 +202,9 @@ export class ClaudeOpenTurn {
     this.cycleTurn = turn
   }
 
-  commandInterruptRequested(turnId: string): void {
+  commandInterruptRequested(turnId: string, requested = true): void {
     if (this.current?.command && this.current.turnId === turnId) {
-      this.current.command.interruptRequested = true
+      this.current.command.interruptRequested = requested
     }
   }
 

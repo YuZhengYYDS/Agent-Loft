@@ -6,12 +6,7 @@ import {
 } from '../../shared/runtime/bun-compiled-executable'
 import { ensureWorkerSendLedger, releaseWorkerSendLedgerSlot } from './worker-send-ledger'
 import type { WorkerThreadRole } from './worker-thread-roles'
-import {
-  BUNDLE_REPLACED_CODE,
-  bundleReplacedError,
-  noteWorkerFailure,
-  startsFromReplacedBundleRefused
-} from './replaced-bundle-starts'
+import { noteBundleLoadFailure } from '../startup/quit/installed-bundle-load-failure'
 
 /** V8's default CodeRange (512 MB on x64) costs every worker ~600 MB of address space, so a few
  * workers exhaust a `ulimit -v` host (#37538). Worker JIT code stays far below this. */
@@ -64,8 +59,6 @@ export type WorkerThreadObserver = {
 }
 
 let observer: WorkerThreadObserver | undefined
-// Fails through the owner's usual worker-error path, without reading the replaced build's files.
-const REPLACED_BUNDLE_WORKER = `throw Object.assign(new Error(${JSON.stringify(bundleReplacedError('worker').message)}), { code: '${BUNDLE_REPLACED_CODE}' })`
 /** Thread id per spawned worker; owners may strip every listener (removeAllListeners). */
 const spawned = new Map<Worker, number>()
 
@@ -102,11 +95,8 @@ export function spawnWorkerThread(
     isBunCompiledExecutable()
       ? join(dirname(process.execPath), basename(filename))
       : filename
-  // Inline sources (node: built-ins only) still run; a file from the replaced build never loads.
-  const replaced = startsFromReplacedBundleRefused() && !options.eval
-  const worker = new Worker(replaced ? REPLACED_BUNDLE_WORKER : resolvedFilename, {
+  const worker = new Worker(resolvedFilename, {
     ...options,
-    ...(replaced ? { eval: true } : {}),
     resourceLimits: {
       codeRangeSizeMb: WORKER_CODE_RANGE_MB,
       maxYoungGenerationSizeMb: WORKER_MAX_YOUNG_GENERATION_MB,
@@ -115,6 +105,14 @@ export function spawnWorkerThread(
     }
   })
   spawned.set(worker, worker.threadId)
+  // Seen before the owner's listeners, without adding one: an unheard error still throws as before.
+  const emit = worker.emit.bind(worker)
+  worker.emit = (event: string | symbol, ...args: unknown[]) => {
+    if (event === 'error') {
+      noteBundleLoadFailure(args[0])
+    }
+    return emit(event, ...args)
+  }
   try {
     observer?.spawned(worker, options.name)
   } catch {
@@ -122,8 +120,5 @@ export function spawnWorkerThread(
   }
   // After the observer's listeners, so a failure report still reads this worker's ledger entry.
   worker.once('exit', releaseExitedWorkers)
-  if (!replaced) {
-    worker.on('error', noteWorkerFailure)
-  }
   return worker
 }

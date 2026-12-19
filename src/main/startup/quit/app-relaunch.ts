@@ -11,11 +11,10 @@ import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-d
 import type { Store } from '../../persistence/loading-store/store'
 import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/profile-persistence-deadline'
 import { quitProcess } from './process-quit-request'
-import { checkInstalledBundleReplaced } from './installed-bundle-replacement'
 import {
-  offerQuitForReplacedBundle,
-  startsFromReplacedBundleRefused
-} from '../../worker-threads/replaced-bundle-starts'
+  installedBundleLoadFailed,
+  offerQuitForReplacedBundle
+} from './installed-bundle-load-failure'
 
 let beforeRelaunchHook: (() => void | Promise<void>) | undefined
 
@@ -25,7 +24,7 @@ export function setBeforeRelaunchHook(hook: (() => void | Promise<void>) | undef
 
 /** Restart through normal quit so daemon terminals survive for reattachment; main-owned prompts share this with app:restart. */
 export async function restartApp(reason: AppRelaunchReason): Promise<void> {
-  await relaunchAppChecked(reason)
+  relaunchApp(reason)
   await quitForRegisteredRelaunch()
 }
 
@@ -47,28 +46,18 @@ export type AppRelaunchReason =
   | 'windows-administrator'
   | 'wsl-drive-conversion'
 
-/** relaunchApp after a fresh look at the installed bundle; async callers use this one. */
-export async function relaunchAppChecked(
-  reason: AppRelaunchReason,
-  data?: CrashReportBreadcrumbData,
-  options?: Electron.RelaunchOptions
-): Promise<void> {
-  await checkInstalledBundleReplaced()
-  relaunchApp(reason, data, options)
-}
-
-/** Throws when nothing was registered. Once the bundle was replaced it registers nothing and offers
- *  the quit prompt: a relaunch by this process keeps its old identity for macOS permission checks. */
+/** Throws when nothing was registered. Once the bundle failed to load it registers nothing and
+ *  offers the quit prompt: a relaunch by this process keeps its old identity for macOS permissions. */
 export function relaunchApp(
   reason: AppRelaunchReason,
   data?: CrashReportBreadcrumbData,
   options?: Electron.RelaunchOptions
 ): void {
-  if (startsFromReplacedBundleRefused()) {
+  if (installedBundleLoadFailed()) {
     recordDurableCrashBreadcrumb(
       'app_relaunch_failed',
       { reason },
-      'installed-bundle-replaced',
+      'bundle-replaced',
       undefined,
       'sync'
     )

@@ -3,6 +3,7 @@ import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/
 import { removeBootstrapFatalExitGuard } from './bootstrap-fatal-exit-guard'
 import { isNativePtyException } from '../../daemon/pty-subprocess/daemon-native-pty-exception'
 import { quitAfterFatalException } from './fatal-exception-quit'
+import { noteBundleLoadFailure } from '../quit/installed-bundle-load-failure'
 
 type FatalMainProcessErrorKind = 'main_uncaught_exception' | 'main_unhandled_rejection'
 
@@ -150,6 +151,7 @@ export function installUncaughtExceptionQuitGuard(
 ): void {
   let quitting = false
   process.on('uncaughtException', (error: unknown): void => {
+    noteBundleLoadFailure(error)
     const errorCode = readErrorProperty(error, 'code')
     // A local PTY that died under us is not a main-process fault (same rule as the daemon and orcad).
     if (errorCode === 'EIO' || errorCode === 'EPIPE' || isBenignNativePtyFault(error)) {
@@ -171,6 +173,7 @@ export function installUncaughtExceptionQuitGuard(
 export function installUnhandledRejectionLogging(): void {
   installElectronNavigationWarningRedaction()
   process.on('unhandledRejection', (reason) => {
+    noteBundleLoadFailure(reason)
     recordFatalMainProcessError('main_unhandled_rejection', reason)
   })
 }

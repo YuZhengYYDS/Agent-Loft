@@ -23,7 +23,7 @@ vi.mock('electron', () => ({
   }
 }))
 vi.mock('../startup/quit/app-relaunch', () => ({
-  relaunchAppChecked: async (...args: unknown[]) => mocks.relaunchApp(...args),
+  relaunchApp: mocks.relaunchApp,
   announceRuntimeRelaunch: mocks.announceRuntimeRelaunch,
   scheduleAppRelaunchExit: mocks.scheduleAppRelaunchExit,
   setBeforeRelaunchHook: () => {},
@@ -31,7 +31,6 @@ vi.mock('../startup/quit/app-relaunch', () => ({
 }))
 vi.mock('../startup/quit/process-quit-request', () => ({ quitProcess: mocks.quitProcess }))
 vi.mock('../startup/quit/installed-bundle-replacement', () => ({
-  recordLaunchBundleIdentity: () => {},
   isInstalledBundleReplaced: () => false
 }))
 vi.mock('./renderer-requests/app-restart-request', () => ({

@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto'
 import type { FileHandle } from 'node:fs/promises'
 import { open } from '../../filesystem/asar-transparent-fs'
 
@@ -102,32 +101,6 @@ export async function readAsarPackageVersion(asarPath: string): Promise<string |
     return isRecord(manifest) && typeof manifest.version === 'string' && manifest.version.length > 0
       ? manifest.version
       : null
-  } catch {
-    return null
-  } finally {
-    await file.close()
-  }
-}
-
-/** SHA-256 of an asar archive's header, which lists every file's size, offset and content hash. */
-export async function readAsarHeaderDigest(asarPath: string): Promise<string | null> {
-  if (!asarPath.endsWith('.asar')) {
-    return null
-  }
-  let file: FileHandle
-  try {
-    file = await open(asarPath, 'r')
-  } catch {
-    return null
-  }
-  try {
-    const preamble = await readExact(file, PICKLE_PREAMBLE_BYTES, 0)
-    const headerPickleSize = preamble?.readUInt32LE(4) ?? 0
-    if (!preamble || preamble.readUInt32LE(0) !== 4 || headerPickleSize > MAX_HEADER_BYTES) {
-      return null
-    }
-    const header = await readExact(file, HEADER_PICKLE_OFFSET + headerPickleSize, 0)
-    return header ? createHash('sha256').update(header).digest('hex') : null
   } catch {
     return null
   } finally {

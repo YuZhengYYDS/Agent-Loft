@@ -7,11 +7,9 @@ import {
   SttWorkerChildProcess,
   type SttWorkerProcess
 } from './stt-worker-process'
-import { refuseStartFromReplacedBundle } from '../worker-threads/replaced-bundle-starts'
 
 /** A native crash or hang in the recognizer stays out of the app's main process. */
 export function spawnSttUtilityProcess(options: { cpuOnly: boolean }): SttWorkerProcess {
-  refuseStartFromReplacedBundle('speech recognizer')
   const child = utilityProcess.fork(getSttWorkerPath(), [], {
     serviceName: STT_UTILITY_PROCESS_NAME,
     execArgv: ['--js-flags=--max-semi-space-size=4'],

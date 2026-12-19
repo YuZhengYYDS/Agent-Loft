@@ -11,15 +11,12 @@ import type { MarkdownDocument } from '../../shared/file-listing/file-document'
 import type { FloatingTerminalCwdRequest } from '../../shared/ui-chrome/ui-chrome-types'
 import {
   announceRuntimeRelaunch,
-  relaunchAppChecked,
+  relaunchApp,
   runBeforeRelaunchCleanup,
   scheduleAppRelaunchExit,
   setBeforeRelaunchHook
 } from '../startup/quit/app-relaunch'
-import {
-  isInstalledBundleReplaced,
-  recordLaunchBundleIdentity
-} from '../startup/quit/installed-bundle-replacement'
+import { isInstalledBundleReplaced } from '../startup/quit/installed-bundle-replacement'
 import { setWindowMaterialSuppressed } from '../window/presentation/window-material-suppression'
 import { resolveSenderWindow } from '../window/app-window-routing'
 import { isFullTrustUIRenderer } from './ui'
@@ -136,7 +133,6 @@ function resolveDevFeatureWallAssetDir(): string {
 
 export function registerAppHandlers(store: Store, options: RegisterAppHandlersOptions): void {
   setBeforeRelaunchHook(options.onBeforeRelaunch)
-  recordLaunchBundleIdentity()
   if (
     (process.env.AGENT_LOFT_E2E_MENU_BAR ?? process.env.ORCA_E2E_MENU_BAR) === '1' &&
     (process.env.AGENT_LOFT_E2E_USER_DATA_DIR ?? process.env.ORCA_E2E_USER_DATA_DIR)
@@ -273,7 +269,7 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
 
   ipcMain.handle('app:relaunch', async () => {
     // Register first: a failure rejects the renderer before cleanup closes anything.
-    await relaunchAppChecked('renderer-request')
+    relaunchApp('renderer-request')
     // Delay teardown so the renderer can paint Restarting after cleanup.
     await runBeforeRelaunchCleanup(options.onBeforeRelaunch)
     await announceRuntimeRelaunch()
@@ -296,7 +292,7 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
     if (routeAppRestartRequest(event.sender) === 'handed-to-main-window') {
       return
     }
-    await relaunchAppChecked('admin-restart')
+    relaunchApp('admin-restart')
     await runBeforeRelaunchCleanup(options.onBeforeRelaunch)
     await announceRuntimeRelaunch()
     // Normal quit flushes daemon checkpoints and telemetry.
@@ -304,9 +300,9 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
   })
 
   ipcMain.handle('app:restartAsAdministrator', async () => {
-    const { prepareWindowsAdministratorRestart: prepare } =
+    const { prepareWindowsAdministratorRestart } =
       await import('../windows/windows-administrator-restart')
-    await relaunchAppChecked('windows-administrator', undefined, prepare())
+    relaunchApp('windows-administrator', undefined, prepareWindowsAdministratorRestart())
     await runBeforeRelaunchCleanup(options.onBeforeRelaunch)
     await announceRuntimeRelaunch()
     setTimeout(quitProcess, 150)

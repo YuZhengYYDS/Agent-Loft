@@ -56,8 +56,9 @@ export async function interruptClaudeTurnOnly(
   }
   const boundedTimeoutMs = Math.min(timeoutMs ?? CLAUDE_STOP_GRACE_MS, CLAUDE_STOP_GRACE_MS)
   // A stopped command (compaction) without a boundary ends cancelled, never as a failed turn.
-  if (session.translator?.commandTurnId === request.turnId) {
-    session.translator.commandInterruptRequested(request.turnId)
+  const command = session.translator?.commandTurnId === request.turnId
+  if (command) {
+    session.translator?.commandInterruptRequested(request.turnId)
   }
   try {
     await interruptMarkingOpenCards(session, () =>
@@ -65,6 +66,10 @@ export async function interruptClaudeTurnOnly(
     )
     return { cancelled: true, turnId: request.turnId }
   } catch (error) {
+    // Refused: nothing stopped the command, so its own end (a failure, say) stands.
+    if (command) {
+      session.translator?.commandInterruptRequested(request.turnId, false)
+    }
     if (error instanceof ClaudeControlRequestError) {
       const detail = providerDiagnosticOf(error)
       return { cancelled: false, refusal: detail ? { detail } : {} }

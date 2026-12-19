@@ -64,7 +64,8 @@ export type ClaudeJournalTranslator = {
   readonly commandTurnId: string | null
   beginCommand: (start: ClaudeCommandStart) => void
   forgetCommand: (turnId: string) => void
-  commandInterruptRequested: (turnId: string) => void
+  /** `false` withdraws it: the interrupt was refused, so the command's own end stands. */
+  commandInterruptRequested: (turnId: string, requested?: boolean) => void
   readonly turnCycle: Pick<
     ClaudeOpenTurn,
     'openedInLiveProviderCycle' | 'ownsLiveProviderCycle' | 'confirmProviderCycle' | 'identity'

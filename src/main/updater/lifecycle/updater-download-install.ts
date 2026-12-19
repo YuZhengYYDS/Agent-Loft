@@ -21,9 +21,9 @@ import { UpdaterInstallAdmission } from './updater-install-admission'
 import { prepareThisProcessShipItStaging } from '../mac-install/shipit-leftover-recovery'
 import type { UpdateInstallTrigger } from './updater-state'
 import {
-  offerQuitForReplacedBundle,
-  startsFromReplacedBundleRefused
-} from '../../worker-threads/replaced-bundle-starts'
+  installedBundleLoadFailed,
+  offerQuitForReplacedBundle
+} from '../../startup/quit/installed-bundle-load-failure'
 
 export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
   private macStagingTimer: ReturnType<typeof setTimeout> | null = null
@@ -36,7 +36,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
       return { accepted: false, reason: 'busy' }
     }
     // A replaced bundle is quit and opened anew; an install relaunch by this process is not.
-    if (startsFromReplacedBundleRefused()) {
+    if (installedBundleLoadFailed()) {
       void offerQuitForReplacedBundle()
       return { accepted: false, reason: 'unsupported-install' }
     }
