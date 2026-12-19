@@ -27,7 +27,7 @@ import {
 } from '../../../shared/plugins/approval/plugin-consent-fingerprint'
 import { validateDeclaredPluginArtifacts } from '../artifacts/plugin-artifact-validation'
 import { validatePluginFontArtifacts } from '../media/plugin-font-files'
-import { readPluginManifestText } from '../artifacts/plugin-manifest-file'
+import { readPluginManifestText, refusedLegacyDevFolder } from '../artifacts/plugin-manifest-file'
 import { readPluginCurrentPointer } from '../installation/plugin-current-pointer'
 import { readPluginLockfile } from '../installation/plugin-install-lockfile-store'
 import { hashPluginTree } from '../artifacts/plugin-content-hash'
@@ -268,6 +268,7 @@ async function readInstalledPlugins(
 export async function discoverPlugins(options: {
   pluginsDir: string
   devPluginPaths: readonly string[]
+  legacyDevPluginPaths?: readonly string[]
   hostVersion: string
   requiredPluginKeys?: readonly string[] | undefined
   persistLockfileRecovery?: boolean
@@ -308,7 +309,8 @@ export async function discoverPlugins(options: {
     // Why read the count first: a save during the read bumps it again and schedules another refresh.
     const devChangeCount = pluginDevChangeCount(devPath)
     const plugin = {
-      ...(await readManifestDir(devPath, options.hostVersion, true)),
+      ...((await refusedLegacyDevFolder(devPath, options.legacyDevPluginPaths)) ??
+        (await readManifestDir(devPath, options.hostVersion, true))),
       devChangeCount
     }
     // Dev paths override installed identities; two dev paths still cannot claim one identity.

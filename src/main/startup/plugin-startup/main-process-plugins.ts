@@ -135,6 +135,8 @@ export async function initializeMainProcessPlugins(
         getCatalogManagingTeams(source, getActiveTeamCapabilities()),
       getPluginConsents: () => normalizePluginConsents(store.getSettings().pluginConsents),
       getDevPluginPaths: () => normalizePluginIdList(store.getSettings().devPluginPaths),
+      getLegacyDevPluginPaths: () =>
+        normalizePluginIdList(store.getSettings().legacyDevPluginPaths),
       getKeybindings: () => core.keybindings?.getOverrides() ?? {},
       getFloatingWorkspaceShortcutsActive: () =>
         core.keybindings?.committedFloatingWorkspaceShortcutsActive() === true,

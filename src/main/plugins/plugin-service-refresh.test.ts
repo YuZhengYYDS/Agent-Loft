@@ -181,7 +181,7 @@ async function createApprovedDevService(overrides: Partial<PluginServiceOptions>
   const devDir = join(userDataPath, 'dev-alpha')
   await mkdir(devDir)
   await writeFile(
-    join(devDir, 'orca-plugin.json'),
+    join(devDir, 'agent-loft-plugin.json'),
     JSON.stringify(testPluginManifest({ id: 'alpha', ...WORKER_PLUGIN_MANIFEST }))
   )
   await writeFile(join(devDir, 'worker.js'), 'export default async function () {}')

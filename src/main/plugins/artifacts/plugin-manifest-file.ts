@@ -1,4 +1,8 @@
-import { manifestFiles, selectedPath } from '../../../shared/project-file-paths'
+import {
+  authoringManifestPath,
+  manifestFiles,
+  selectedPath
+} from '../../../shared/project-file-paths'
 import { createReadStream } from 'node:fs'
 import { PLUGIN_MANIFEST_FILENAME } from '../../../shared/plugins/manifest/plugin-manifest'
 import { withoutByteOrderMark } from '../../../shared/text/byte-order-mark'
@@ -25,4 +29,27 @@ export async function readPluginManifestFileText(rootDir: string): Promise<strin
 export async function readPluginManifestText(rootDir: string): Promise<string> {
   // Why strip here: every caller parses this text as JSON, and an editor's BOM is not a syntax error.
   return withoutByteOrderMark(await readPluginManifestFileText(rootDir))
+}
+
+/** Why one check: the CLI and Settings both add dev folders, and discovery loads every stored one. */
+export async function newDevFolderManifestError(
+  path: string,
+  legacyDevPluginPaths: readonly string[]
+): Promise<string | null> {
+  if (legacyDevPluginPaths.includes(path)) {
+    return null
+  }
+  return authoringManifestPath(path).then(
+    () => null,
+    (error: unknown) => (error instanceof Error ? error.message : String(error))
+  )
+}
+
+/** A dev folder discovery lists as invalid, with the rename hint, instead of loading it. */
+export async function refusedLegacyDevFolder(
+  path: string,
+  legacyDevPluginPaths: readonly string[] = []
+): Promise<{ pluginKey?: string; rootDir: string; error: string; isDev: boolean } | null> {
+  const error = await newDevFolderManifestError(path, legacyDevPluginPaths)
+  return error ? { rootDir: path, error, isDev: true } : null
 }

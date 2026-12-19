@@ -7,8 +7,8 @@ import type {
   PluginActivationState,
   PluginConsentLists
 } from '../../shared/plugins/approval/plugin-consent-state'
+import { discoverServicePlugins } from './discovery/plugin-service-discovery'
 import {
-  discoverPlugins,
   getPluginsDataDir,
   getUserPluginsDir,
   type DiscoveredPlugin,
@@ -195,10 +195,8 @@ export class PluginService {
       this.panels.revokeAll()
     }
     const next = enabled
-      ? await discoverPlugins({
-          pluginsDir: getUserPluginsDir(this.options.userDataPath),
+      ? await discoverServicePlugins(this.options, {
           devPluginPaths: devPaths,
-          hostVersion: this.options.hostVersion,
           requiredPluginKeys: consentLists.requiredPlugins
         })
       : []

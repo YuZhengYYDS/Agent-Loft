@@ -41,7 +41,10 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'orca-dev-consent-'))
   dir = join(root, 'plugin')
   await mkdir(join(dir, 'recipes'), { recursive: true })
-  await writeFile(join(dir, 'orca-plugin.json'), JSON.stringify(manifest('CmdOrCtrl+Shift+9')))
+  await writeFile(
+    join(dir, 'agent-loft-plugin.json'),
+    JSON.stringify(manifest('CmdOrCtrl+Shift+9'))
+  )
   await writeFile(join(dir, 'worker.js'), 'export function activate() {}\n')
   await writeFile(join(dir, 'recipes', 'vm.json'), '{"create":"a"}')
 })
@@ -59,6 +62,9 @@ it('binds a dev folder approval to its shortcuts and recipes but not its worker 
   const recipeEdited = await consentFingerprint()
   expect(recipeEdited).not.toBe(approved)
 
-  await writeFile(join(dir, 'orca-plugin.json'), JSON.stringify(manifest('CmdOrCtrl+Shift+8')))
+  await writeFile(
+    join(dir, 'agent-loft-plugin.json'),
+    JSON.stringify(manifest('CmdOrCtrl+Shift+8'))
+  )
   expect(await consentFingerprint()).not.toBe(recipeEdited)
 })

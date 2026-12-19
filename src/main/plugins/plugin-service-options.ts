@@ -18,6 +18,8 @@ export type PluginServiceOptions = {
   getCatalogManagingTeams?: (source: { url: string; ref: string }) => string[] | undefined
   getPluginConsents: () => Record<string, string>
   getDevPluginPaths: () => string[]
+  /** Dev paths stored before 1.7.0; absent means none, so every dev folder needs agent-loft-plugin.json. */
+  getLegacyDevPluginPaths?: () => string[]
   getKeybindings?: () => KeybindingOverrides
   getFloatingWorkspaceShortcutsActive?: () => boolean
   /** False on a new profile: plugin aliases of the Workspace board own no chord there. */

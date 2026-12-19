@@ -18,6 +18,7 @@ import {
 } from './plugin-discovery'
 import { readPluginLockfile } from '../installation/plugin-install-lockfile-store'
 import { buildPluginList } from './plugin-list-projection'
+import { discoverServicePlugins } from './plugin-service-discovery'
 import type { PluginListProjectionContext } from './plugin-list-projection-context'
 import type { PluginHostListEntry } from '../../../shared/plugins/plugin-list-entry'
 import type { PluginService } from '../plugin-service'
@@ -31,12 +32,7 @@ async function discoveredForClients(
   if (pluginService.options.isPluginSystemEnabled()) {
     return pluginService.getDiscovered()
   }
-  return discoverPlugins({
-    pluginsDir: getUserPluginsDir(pluginService.options.userDataPath),
-    devPluginPaths: pluginService.options.getDevPluginPaths(),
-    hostVersion: pluginService.options.hostVersion,
-    persistLockfileRecovery: false
-  })
+  return discoverServicePlugins(pluginService.options, { persistLockfileRecovery: false })
 }
 
 /**
@@ -80,6 +76,7 @@ export async function listInstalledPluginsWhileDisabled(input: {
     discoverPlugins({
       pluginsDir,
       devPluginPaths: normalizePluginIdList(input.settings.devPluginPaths),
+      legacyDevPluginPaths: normalizePluginIdList(input.settings.legacyDevPluginPaths),
       hostVersion: pluginHostVersion(input.appVersion),
       persistLockfileRecovery: false
     }),
@@ -123,6 +120,7 @@ export async function readInstalledPluginManifestWhileDisabled(input: {
   const discovered = await discoverPlugins({
     pluginsDir: getUserPluginsDir(input.userDataPath),
     devPluginPaths: normalizePluginIdList(input.settings.devPluginPaths),
+    legacyDevPluginPaths: normalizePluginIdList(input.settings.legacyDevPluginPaths),
     hostVersion: pluginHostVersion(input.appVersion),
     persistLockfileRecovery: false
   })

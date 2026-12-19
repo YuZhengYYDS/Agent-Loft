@@ -1,6 +1,6 @@
 import { realpath, stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
-import { authoringManifestPath } from '../../../shared/project-file-paths'
+import { newDevFolderManifestError } from '../artifacts/plugin-manifest-file'
 import { hostCliCommand } from '../../../shared/cli/host-cli-command'
 import {
   PLUGIN_INVALID_CODE,
@@ -23,6 +23,7 @@ export type PluginDevFolderService = PluginCliApprovalService & {
   options: PluginCliApprovalService['options'] & {
     isPluginSystemEnabled: () => boolean
     getDevPluginPaths: () => string[]
+    getLegacyDevPluginPaths?: () => string[]
   }
   refresh: () => Promise<void>
   getDiscovered: () => readonly DiscoveredPlugin[]
@@ -131,20 +132,20 @@ export async function loadPluginDevFolder(input: PluginDevLoadInput): Promise<Pl
   const stored = service.options.getDevPluginPaths()
   const existing = await findStoredPath(stored, real)
   const path = existing ?? real
-  if (!existing) {
-    // Folders added before 1.7.0 keep loading; a new one must already use agent-loft-plugin.json.
-    await authoringManifestPath(real).catch((error: unknown) => {
-      throw new PluginCliError(
-        'invalid_argument',
-        error instanceof Error ? error.message : String(error),
-        {
-          path: real,
-          nextSteps: [
-            `Rename orca-plugin.json to agent-loft-plugin.json, then run \`${hostCliCommand()} plugin dev load <dir>\` again.`
-          ]
-        }
-      )
+  // Refused before saving; Settings saves first, so discovery runs the same check on every load.
+  const manifestError = await newDevFolderManifestError(
+    path,
+    service.options.getLegacyDevPluginPaths?.() ?? []
+  )
+  if (manifestError) {
+    throw new PluginCliError('invalid_argument', manifestError, {
+      path,
+      nextSteps: [
+        `Rename orca-plugin.json to agent-loft-plugin.json, then run \`${hostCliCommand()} plugin dev load <dir>\` again.`
+      ]
     })
+  }
+  if (!existing) {
     input.writes.setDevPluginPaths([...stored, real])
   }
   const pending = refusedAddsOf(service)
