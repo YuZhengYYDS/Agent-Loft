@@ -37,4 +37,24 @@ describe('formatCliUserFacingDetail', () => {
     ).toBe('WSL（Ubuntu）未在時限內回應。它可能仍在啟動中；請再試一次。')
     expect(formatCliUserFacingDetail('Unknown CLI status detail')).toBe('Unknown CLI status detail')
   })
+
+  it('localizes Agent Loft CLI registration prompts across terminal, WSL, and Windows shells', async () => {
+    await setRendererUiLanguage('zh-Hant')
+
+    expect(
+      formatCliUserFacingDetail(
+        'Register /usr/local/bin/agent-loft to use Agent Loft from the terminal.'
+      )
+    ).toBe('註冊 /usr/local/bin/agent-loft 以從終端機使用 Agent Loft。')
+    expect(
+      formatCliUserFacingDetail('Register /usr/local/bin/agent-loft to use Agent Loft from WSL.')
+    ).toBe('註冊 /usr/local/bin/agent-loft 以從 WSL 使用 Agent Loft。')
+    expect(
+      formatCliUserFacingDetail(
+        'Register C:\\Program Files\\Agent Loft\\agent-loft.cmd to use Agent Loft from Command Prompt or PowerShell.'
+      )
+    ).toBe(
+      '註冊 C:\\Program Files\\Agent Loft\\agent-loft.cmd 以從命令提示字元或 PowerShell 使用 Agent Loft。'
+    )
+  })
 })

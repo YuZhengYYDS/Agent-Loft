@@ -173,9 +173,9 @@ function registerPathToken(raw: string | undefined): string {
   return trimmed.length > 0 ? trimmed : 'orca'
 }
 
-/** Map stable English "Register … to use Orca from …" status details. */
+/** Map stable English "Register … to use Agent Loft from …" status details. */
 function formatRegisterCliDetail(normalized: string): string | null {
-  const wsl = normalized.match(/^Register\s*(.*?)\s+to use Orca from WSL\.?$/i)
+  const wsl = normalized.match(/^Register\s*(.*?)\s+to use Agent Loft from WSL\.?$/i)
   if (wsl) {
     return translate(
       'auto.lib.cli.detail.registerForWsl',
@@ -183,7 +183,7 @@ function formatRegisterCliDetail(normalized: string): string | null {
       { path: registerPathToken(wsl[1]) }
     )
   }
-  const terminal = normalized.match(/^Register\s*(.*?)\s+to use Orca from the terminal\.?$/i)
+  const terminal = normalized.match(/^Register\s*(.*?)\s+to use Agent Loft from the terminal\.?$/i)
   if (terminal) {
     return translate(
       'auto.lib.cli.detail.registerForTerminal',
@@ -192,7 +192,7 @@ function formatRegisterCliDetail(normalized: string): string | null {
     )
   }
   const windowsShell = normalized.match(
-    /^Register\s*(.*?)\s+to use Orca from Command Prompt or PowerShell\.?$/i
+    /^Register\s*(.*?)\s+to use Agent Loft from Command Prompt or PowerShell\.?$/i
   )
   if (windowsShell) {
     return translate(
