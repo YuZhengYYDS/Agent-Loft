@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { TelemetryConsentState } from '../../../../../shared/telemetry/telemetry-consent-types'
@@ -43,7 +44,7 @@ export function envVarNameForReason(reason: EnvBlockedReason): string {
     return 'DO_NOT_TRACK'
   }
   if (reason === 'orca_disabled') {
-    return 'ORCA_TELEMETRY_DISABLED'
+    return 'AGENT_LOFT_TELEMETRY_DISABLED'
   }
   return 'CI'
 }
@@ -75,6 +76,10 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
   }, [settings.telemetry?.optedIn])
 
   const blocked = computeBlockedReason(consent)
+  // Desktop startup forces telemetry off even when the bridge cannot report consent.
+  // Preserve explicit reasons and leave genuine pending consent alone in development and on web.
+  const displayReason =
+    blocked?.reason ?? (!import.meta.env.DEV && !isWebClientLocation() ? 'version' : null)
   const toggleChecked = settings.telemetry?.optedIn === true
 
   const handleToggle = async (): Promise<void> => {
@@ -102,15 +107,15 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
             <ShieldCheck className="size-4" />
-            <Label>
-              {t('auto.components.settings.PrivacyPane.fe904ac984', 'Share anonymous usage data')}
-            </Label>
+            <Label>{t('auto.components.settings.PrivacyPane.fe904ac984', 'Usage telemetry')}</Label>
           </div>
           <p className="text-xs text-muted-foreground">
-            {t(
-              'auto.components.settings.PrivacyPane.8bfdd23a88',
-              'Help us figure out what to build next. Orca sends anonymous counts of which features you use and where things break.'
-            )}{' '}
+            {consent && !displayReason
+              ? t(
+                  'auto.components.settings.PrivacyPane.8bfdd23a88',
+                  'Anonymous feature usage and error counts'
+                )
+              : null}{' '}
             <button
               type="button"
               className="underline underline-offset-2 hover:text-foreground"
@@ -121,46 +126,41 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
           </p>
         </div>
         <Switch
-          checked={toggleChecked}
-          aria-label={t(
-            'auto.components.settings.PrivacyPane.fe904ac984',
-            'Share anonymous usage data'
-          )}
-          aria-describedby={blocked ? PRIVACY_PANE_BLOCKED_HELPER_ID : undefined}
-          disabled={blocked !== null || inFlight}
+          checked={consent !== null && !displayReason && toggleChecked}
+          aria-label={t('auto.components.settings.PrivacyPane.fe904ac984', 'Usage telemetry')}
+          aria-describedby={displayReason ? PRIVACY_PANE_BLOCKED_HELPER_ID : undefined}
+          disabled={!consent || displayReason !== null || inFlight}
           onCheckedChange={() => void handleToggle()}
         />
       </div>
 
-      {blocked ? <BlockedHelper blocked={blocked} id={PRIVACY_PANE_BLOCKED_HELPER_ID} /> : null}
+      {displayReason ? (
+        <BlockedHelper reason={displayReason} id={PRIVACY_PANE_BLOCKED_HELPER_ID} />
+      ) : null}
       <PrivacyDiagnosticsSection />
     </SettingsGroup>
   )
 }
 
-function BlockedHelper({ blocked, id }: { blocked: BlockedReason; id: string }): React.JSX.Element {
+function BlockedHelper({
+  reason,
+  id
+}: {
+  reason: EnvBlockedReason | 'version'
+  id: string
+}): React.JSX.Element {
   const t = useTranslate()
   return (
     <div id={id} className="pb-2 text-xs text-muted-foreground">
-      {blocked.reason === 'ci' ? (
-        <p>
-          {t(
-            'auto.components.settings.PrivacyPane.e3970bbbf5',
-            'Telemetry is disabled because a CI environment variable is set. Unset it and restart.'
-          )}
-        </p>
-      ) : (
-        <p>
-          {t('auto.components.settings.PrivacyPane.79a0f3c16c', 'Telemetry is disabled by the')}{' '}
-          <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">
-            {envVarNameForReason(blocked.reason)}
-          </code>{' '}
-          {t(
-            'auto.components.settings.PrivacyPane.36e0e2e63b',
-            'environment variable. Unset it and restart to re-enable.'
-          )}
-        </p>
-      )}
+      {reason === 'do_not_track' ? <code>DO_NOT_TRACK</code> : null}{' '}
+      {reason === 'ci'
+        ? t('auto.components.settings.PrivacyPane.e3970bbbf5', 'Telemetry is disabled in CI.')
+        : import.meta.env.DEV
+          ? t('auto.components.settings.PrivacyPane.79a0f3c16c', 'Telemetry is disabled.')
+          : t(
+              'auto.components.settings.PrivacyPane.36e0e2e63b',
+              'Telemetry is disabled in this version.'
+            )}
     </div>
   )
 }

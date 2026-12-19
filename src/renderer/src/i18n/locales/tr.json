@@ -11437,7 +11437,7 @@
           "19ec5e29b3": "Son uygulama etkinliğini ve hataları, kendiniz inceleyebileceğiniz veya paylaşabileceğiniz sansürlenmiş bir yerel tanılama dosyasında toplar. Hiçbir şey yüklenmez."
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Yerel uygulama tanılaması",
+          "af2fc82cde": "Yerel tanılama dosyaları",
           "c18cbe45df": "Gönderilen tanılama bilgileri silindi",
           "7a4944595b": "Referans kimliği kopyalanamadı",
           "13eb2c65a1": "Referans kimliği kopyalandı",
@@ -11447,12 +11447,12 @@
           "a2b3505c77": "İnceleme dosyası oluşturuldu"
         },
         "PrivacyPane": {
-          "36e0e2e63b": "ortam değişkeni. Yeniden etkinleştirmek için değişkeni kaldırın ve yeniden başlatın.",
-          "79a0f3c16c": "Telemetri şu nedenle devre dışı:",
-          "e3970bbbf5": "Bir CI ortam değişkeni ayarlandığı için telemetri devre dışı. Değişkeni kaldırın ve yeniden başlatın.",
-          "fe904ac984": "Anonim kullanım verilerini paylaş",
+          "36e0e2e63b": "Bu sürümde telemetri kapalı.",
+          "79a0f3c16c": "Telemetri kapalı.",
+          "e3970bbbf5": "CI ortamında telemetri kapalı.",
+          "fe904ac984": "Kullanım telemetrisi",
           "77410e0566": "Gizlilik politikası",
-          "8bfdd23a88": "Sırada neyi geliştireceğimizi belirlememize yardımcı olun. Orca, hangi özellikleri kullandığınızın ve nerede sorun yaşandığının anonim sayımlarını gönderir."
+          "8bfdd23a88": "Anonim özellik kullanım ve hata sayıları"
         },
         "QuickCommandsList": {
           "noSearchMatches": "Bu aramayla eşleşen komut yok."
@@ -13704,21 +13704,21 @@
             "e058a3c98d": "Telemetri ortam değişkenleri",
             "1686c07fee": "destek",
             "c0494ff48a": "tanılama",
-            "8b08f32366": "Yerel uygulama tanılama denetimleri.",
-            "6d258d2ed6": "Tanılama",
+            "8b08f32366": "Tanılama dosyası oluşturma durumu",
+            "6d258d2ed6": "Yerel tanılama dosyaları",
             "ead1deded2": "paylaş",
             "27a27b2f63": "vazgeç",
             "4d4bb76bf4": "katıl",
             "b021b9cb81": "anonim",
             "79c319948b": "kullanım",
             "77d3180def": "telemetri",
-            "b707cc3981": "Anonim özellik kullanım olayları göndererek Orca'nın geliştirilmesine yardımcı olun.",
+            "b707cc3981": "Anonim özellik kullanım ve hata sayıları",
             "2b5a5c312f": "posthog",
             "4104f6f0f3": "analitik",
             "10124159f1": "gizlilik",
-            "aa3b794c17": "Anonim ürün kullanım verileri, tanılama ve telemetri denetimleri.",
+            "aa3b794c17": "Telemetri durumu ve yerel tanılama",
             "a966af0840": "Gizlilik ve Telemetri",
-            "6776226be7": "Anonim Kullanım Verilerini Paylaş"
+            "6776226be7": "Kullanım telemetrisi"
           }
         },
         "quick": {
@@ -14572,9 +14572,9 @@
           "followsGlobalDefault": "Bu proje Ayarlar > Proje çalışma zamanı'ndaki varsayılanı izler."
         },
         "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 ayarlı; yerel tanılama dosyaları oluşturma devre dışı.",
-          "63d03261d1": "AGENT_LOFT_TELEMETRY_DISABLED=1 ayarlı; yerel tanılama dosyaları oluşturma devre dışı.",
-          "d37e92a06b": "AGENT_LOFT_DIAGNOSTICS_DISABLED=1 ayarlı; uygulama tanılaması kapalı.",
+          "5a7cbe069a": "DO_NOT_TRACK — Tanılama dosyası oluşturma kapalı. Yerel günlük kaydı devam ediyor.",
+          "63d03261d1": "Telemetri kapalı. Tanılama dosyası oluşturma kapalı. Yerel günlük kaydı devam ediyor.",
+          "d37e92a06b": "Ortam ayarları yerel günlük kaydını ve tanılama dosyası oluşturmayı devre dışı bırakıyor.",
           "5ebb31e1fb": "CI'de çalışıyor; tanılama kapalı.",
           "e27c8d45bf": "Tanılama bir ortam değişkeni tarafından devre dışı bırakıldı."
         },

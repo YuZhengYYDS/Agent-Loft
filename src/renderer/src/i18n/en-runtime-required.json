@@ -810,6 +810,21 @@
           "62340d4439": "Your local diagnostic file is ready ({{value0}}). Open it to inspect or share yourself, or discard it.",
           "fd7b3891af": "You opened the local diagnostic file ({{value0}}). Keep it to inspect or share yourself, or discard it."
         },
+        "PrivacyDiagnosticsRows": {
+          "5a7cbe069a": "DO_NOT_TRACK — Diagnostic file creation is disabled. Local logging remains enabled.",
+          "63d03261d1": "Telemetry is disabled. Diagnostic file creation is disabled. Local logging remains enabled.",
+          "d37e92a06b": "Local logging and diagnostic file creation are disabled by the environment."
+        },
+        "PrivacyDiagnosticsSection": {
+          "af2fc82cde": "Local diagnostic files"
+        },
+        "PrivacyPane": {
+          "36e0e2e63b": "Telemetry is disabled in this version.",
+          "79a0f3c16c": "Telemetry is disabled.",
+          "8bfdd23a88": "Anonymous feature usage and error counts",
+          "e3970bbbf5": "Telemetry is disabled in CI.",
+          "fe904ac984": "Usage telemetry"
+        },
         "ProjectWindowsRuntimeSetting": {
           "activeTaskPlural": "{{count}} active tasks",
           "activeTaskSingular": "{{count}} active task",
@@ -871,6 +886,15 @@
         "computerUseSummary": {
           "permissionsRequired_one": "{{value0}} permission required before agents can operate app windows.",
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
+        },
+        "privacy": {
+          "search": {
+            "6776226be7": "Usage telemetry",
+            "6d258d2ed6": "Local diagnostic files",
+            "8b08f32366": "Diagnostic file creation status",
+            "aa3b794c17": "Telemetry status and local diagnostics",
+            "b707cc3981": "Anonymous feature usage and error counts"
+          }
         },
         "restartServer": {
           "terminalsRunning_one": "{{count}} terminal is still running on this host. Close it, then restart Orca’s server.",

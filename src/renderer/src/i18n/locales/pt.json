@@ -9878,21 +9878,21 @@
             "e058a3c98d": "Variáveis de ambiente de telemetria",
             "1686c07fee": "suporte",
             "c0494ff48a": "diagnósticos",
-            "8b08f32366": "Controles de diagnósticos locais do aplicativo.",
-            "6d258d2ed6": "Diagnósticos",
+            "8b08f32366": "Status da criação de arquivos de diagnóstico",
+            "6d258d2ed6": "Arquivos de diagnóstico locais",
             "ead1deded2": "compartilhar",
             "27a27b2f63": "sair",
             "4d4bb76bf4": "aderir",
             "b021b9cb81": "anônimo",
             "79c319948b": "uso",
             "77d3180def": "telemetria",
-            "b707cc3981": "Ajude a melhorar o Orca enviando eventos anônimos de uso de recursos.",
+            "b707cc3981": "Contagens anônimas de uso de recursos e erros",
             "2b5a5c312f": "posthog",
             "4104f6f0f3": "análises",
             "10124159f1": "privacidade",
-            "aa3b794c17": "Controles de dados de uso anônimos do produto, diagnósticos e telemetria.",
+            "aa3b794c17": "Status da telemetria e diagnósticos locais",
             "a966af0840": "Privacidade e Telemetria",
-            "6776226be7": "Compartilhar Dados de Uso Anônimos"
+            "6776226be7": "Telemetria de uso"
           }
         },
         "PluginSettingsRow": {
@@ -11509,7 +11509,7 @@
           "c3dfb3840e": "Chave de API"
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Diagnósticos locais do app",
+          "af2fc82cde": "Arquivos de diagnóstico locais",
           "c18cbe45df": "Diagnósticos enviados excluídos",
           "7a4944595b": "Não foi possível copiar o ID de referência",
           "13eb2c65a1": "ID de referência copiado",
@@ -11606,12 +11606,12 @@
           "ff28e99b54": "Transcrição da OpenAI"
         },
         "PrivacyPane": {
-          "36e0e2e63b": "variável de ambiente. Remova-a e reinicie para reativar.",
-          "79a0f3c16c": "A telemetria está desativada pela",
-          "e3970bbbf5": "A telemetria está desativada porque uma variável de ambiente de CI está definida. Remova-a e reinicie.",
-          "fe904ac984": "Compartilhar dados de uso anônimos",
+          "36e0e2e63b": "A telemetria está desativada nesta versão.",
+          "79a0f3c16c": "A telemetria está desativada.",
+          "e3970bbbf5": "A telemetria está desativada em CI.",
+          "fe904ac984": "Telemetria de uso",
           "77410e0566": "Política de privacidade",
-          "8bfdd23a88": "Ajude-nos a descobrir o que construir a seguir. O Orca envia contagens anônimas de quais recursos você usa e onde as coisas quebram."
+          "8bfdd23a88": "Contagens anônimas de uso de recursos e erros"
         },
         "RepositorySourceControlAiSection": {
           "112f3b934f": "IA de Controle de Versão"
@@ -11740,9 +11740,9 @@
           "2c248fcc27": "Pré-visualizar tema"
         },
         "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 está definido — a criação de arquivos de diagnóstico locais está desativada.",
-          "63d03261d1": "AGENT_LOFT_TELEMETRY_DISABLED=1 está definido — a criação de arquivos de diagnóstico locais está desativada.",
-          "d37e92a06b": "AGENT_LOFT_DIAGNOSTICS_DISABLED=1 está definido — os diagnósticos do app estão desativados.",
+          "5a7cbe069a": "DO_NOT_TRACK — A criação de arquivos de diagnóstico está desativada. O registro local continua ativo.",
+          "63d03261d1": "A telemetria está desativada. A criação de arquivos de diagnóstico está desativada. O registro local continua ativo.",
+          "d37e92a06b": "O ambiente desativa o registro local e a criação de arquivos de diagnóstico.",
           "5ebb31e1fb": "Executando em CI — os diagnósticos estão desativados.",
           "e27c8d45bf": "Os diagnósticos estão desativados por uma variável de ambiente."
         },

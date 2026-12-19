@@ -11431,7 +11431,7 @@
           "19ec5e29b3": "Fasst aktuelle App-Aktivitäten und Fehler in einer lokalen Diagnosedatei mit unkenntlich gemachten sensiblen Daten zusammen, die du selbst prüfen oder teilen kannst. Es wird nichts hochgeladen."
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Lokale App-Diagnose",
+          "af2fc82cde": "Lokale Diagnosedateien",
           "c18cbe45df": "Gesendete Diagnosedaten gelöscht",
           "7a4944595b": "Referenz-ID konnte nicht kopiert werden",
           "13eb2c65a1": "Referenz-ID kopiert",
@@ -11441,12 +11441,12 @@
           "a2b3505c77": "Datei zur Prüfung erstellt"
         },
         "PrivacyPane": {
-          "36e0e2e63b": "deaktiviert. Zum erneuten Aktivieren die Variable entfernen und neu starten.",
-          "79a0f3c16c": "Telemetrie ist durch die Umgebungsvariable",
-          "e3970bbbf5": "Telemetrie ist deaktiviert, weil eine CI-Umgebungsvariable gesetzt ist. Die Variable entfernen und neu starten.",
-          "fe904ac984": "Anonyme Nutzungsdaten teilen",
+          "36e0e2e63b": "In dieser Version ist die Telemetrie deaktiviert.",
+          "79a0f3c16c": "Die Telemetrie ist deaktiviert.",
+          "e3970bbbf5": "In CI ist die Telemetrie deaktiviert.",
+          "fe904ac984": "Nutzungstelemetrie",
           "77410e0566": "Datenschutzerklärung",
-          "8bfdd23a88": "Hilft bei der Entscheidung, welche Funktionen als Nächstes entwickelt werden. Orca sendet anonymisierte Zählwerte zur Nutzung von Funktionen und zu auftretenden Fehlern."
+          "8bfdd23a88": "Anonyme Statistik zu Funktionsnutzung und Fehlern"
         },
         "QuickCommandsList": {
           "noSearchMatches": "Keine Befehle entsprechen dieser Suche."
@@ -13698,21 +13698,21 @@
             "e058a3c98d": "Telemetrie-Umgebungsvariablen",
             "1686c07fee": "Support",
             "c0494ff48a": "Diagnose",
-            "8b08f32366": "Steuerelemente für lokale App-Diagnosedaten.",
-            "6d258d2ed6": "Diagnose",
+            "8b08f32366": "Status der Erstellung von Diagnosedateien",
+            "6d258d2ed6": "Lokale Diagnosedateien",
             "ead1deded2": "teilen",
             "27a27b2f63": "Widersprechen",
             "4d4bb76bf4": "Einwilligen",
             "b021b9cb81": "Anonym",
             "79c319948b": "Nutzung",
             "77d3180def": "Telemetrie",
-            "b707cc3981": "Zur Verbesserung von Orca anonyme Ereignisse zur Funktionsnutzung senden.",
+            "b707cc3981": "Anonyme Statistik zu Funktionsnutzung und Fehlern",
             "2b5a5c312f": "posthog",
             "4104f6f0f3": "Analyse",
             "10124159f1": "Datenschutz",
-            "aa3b794c17": "Anonyme Produktnutzungsdaten, Diagnosen und Telemetrie-Einstellungen.",
+            "aa3b794c17": "Telemetriestatus und lokale Diagnose",
             "a966af0840": "Datenschutz & Telemetrie",
-            "6776226be7": "Anonyme Nutzungsdaten teilen"
+            "6776226be7": "Nutzungstelemetrie"
           }
         },
         "quick": {
@@ -14566,9 +14566,9 @@
           "followsGlobalDefault": "Dieses Projekt folgt der Standardeinstellung unter Einstellungen > Projektlaufzeitumgebung."
         },
         "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 ist gesetzt – das Erstellen lokaler Diagnosedateien ist deaktiviert.",
-          "63d03261d1": "AGENT_LOFT_TELEMETRY_DISABLED=1 ist gesetzt – das Erstellen lokaler Diagnosedateien ist deaktiviert.",
-          "d37e92a06b": "AGENT_LOFT_DIAGNOSTICS_DISABLED=1 ist gesetzt – die App-Diagnose ist ausgeschaltet.",
+          "5a7cbe069a": "DO_NOT_TRACK — Das Erstellen von Diagnosedateien ist deaktiviert. Die lokale Protokollierung bleibt aktiv.",
+          "63d03261d1": "Die Telemetrie ist deaktiviert. Das Erstellen von Diagnosedateien ist deaktiviert. Die lokale Protokollierung bleibt aktiv.",
+          "d37e92a06b": "Die Umgebung deaktiviert die lokale Protokollierung und das Erstellen von Diagnosedateien.",
           "5ebb31e1fb": "Ausführung in CI – die Diagnose ist ausgeschaltet.",
           "e27c8d45bf": "Die Diagnose ist durch eine Umgebungsvariable deaktiviert."
         },

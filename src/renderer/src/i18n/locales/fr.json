@@ -11206,7 +11206,7 @@
           "19ec5e29b3": "Collecte l'activité récente de l'app et les erreurs dans un fichier de diagnostic local expurgé que vous pouvez consulter ou partager vous-même. Rien n'est téléversé."
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Diagnostics locaux de l'app",
+          "af2fc82cde": "Fichiers de diagnostic locaux",
           "c18cbe45df": "Diagnostics envoyés supprimés",
           "7a4944595b": "Impossible de copier l'ID de référence",
           "13eb2c65a1": "ID de référence copié",
@@ -11216,12 +11216,12 @@
           "a2b3505c77": "Fichier de révision créé"
         },
         "PrivacyPane": {
-          "36e0e2e63b": "variable d'environnement. Supprimez-la et redémarrez pour réactiver.",
-          "79a0f3c16c": "La télémétrie est désactivée par la",
-          "e3970bbbf5": "La télémétrie est désactivée car une variable d'environnement CI est définie. Supprimez-la et redémarrez.",
-          "fe904ac984": "Partager les données d'utilisation anonymes",
+          "36e0e2e63b": "La télémétrie est désactivée dans cette version.",
+          "79a0f3c16c": "La télémétrie est désactivée.",
+          "e3970bbbf5": "La télémétrie est désactivée en CI.",
+          "fe904ac984": "Télémétrie d’utilisation",
           "77410e0566": "Politique de confidentialité",
-          "8bfdd23a88": "Aidez-nous à décider quoi développer ensuite. Orca envoie anonymement des comptages des fonctionnalités que vous utilisez et des endroits où ça casse."
+          "8bfdd23a88": "Statistiques anonymes sur les fonctions utilisées et les erreurs"
         },
         "QuickCommandsList": {
           "noSearchMatches": "Aucune commande ne correspond à cette recherche."
@@ -13473,21 +13473,21 @@
             "e058a3c98d": "Variables d'environnement de télémétrie",
             "1686c07fee": "assistance",
             "c0494ff48a": "diagnostics",
-            "8b08f32366": "Contrôles de diagnostics locaux de l'app.",
-            "6d258d2ed6": "Diagnostics",
+            "8b08f32366": "État de la création de fichiers de diagnostic",
+            "6d258d2ed6": "Fichiers de diagnostic locaux",
             "ead1deded2": "partager",
             "27a27b2f63": "refuser",
             "4d4bb76bf4": "accepter",
             "b021b9cb81": "anonyme",
             "79c319948b": "utilisation",
             "77d3180def": "télémétrie",
-            "b707cc3981": "Aidez à améliorer Orca en envoyant des événements anonymes d'utilisation des fonctionnalités.",
+            "b707cc3981": "Statistiques anonymes sur les fonctions utilisées et les erreurs",
             "2b5a5c312f": "posthog",
             "4104f6f0f3": "analytique",
             "10124159f1": "confidentialité",
-            "aa3b794c17": "Données d'utilisation anonymes du produit, diagnostics et contrôles de télémétrie.",
+            "aa3b794c17": "État de la télémétrie et diagnostics locaux",
             "a966af0840": "Confidentialité & télémétrie",
-            "6776226be7": "Partager les données d'utilisation anonymes"
+            "6776226be7": "Télémétrie d’utilisation"
           }
         },
         "quick": {
@@ -14342,9 +14342,9 @@
           "followsGlobalDefault": "Ce projet suit la valeur par défaut de Paramètres > Runtime du projet."
         },
         "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 est défini — la création de fichiers de diagnostic locaux est désactivée.",
-          "63d03261d1": "AGENT_LOFT_TELEMETRY_DISABLED=1 est défini — la création de fichiers de diagnostic locaux est désactivée.",
-          "d37e92a06b": "AGENT_LOFT_DIAGNOSTICS_DISABLED=1 est défini — les diagnostics de l'app sont désactivés.",
+          "5a7cbe069a": "DO_NOT_TRACK — La création de fichiers de diagnostic est désactivée. La journalisation locale reste active.",
+          "63d03261d1": "La télémétrie est désactivée. La création de fichiers de diagnostic est désactivée. La journalisation locale reste active.",
+          "d37e92a06b": "L’environnement désactive la journalisation locale et la création de fichiers de diagnostic.",
           "5ebb31e1fb": "Exécution en CI — diagnostics désactivés.",
           "e27c8d45bf": "Les diagnostics sont désactivés par une variable d'environnement."
         },

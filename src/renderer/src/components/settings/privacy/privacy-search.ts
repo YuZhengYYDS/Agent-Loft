@@ -14,7 +14,7 @@ export const getPrivacyPaneSearchEntries = createLocalizedCatalog(() => [
     title: translate('auto.components.settings.privacy.search.a966af0840', 'Privacy & telemetry'),
     description: translate(
       'auto.components.settings.privacy.search.aa3b794c17',
-      'Anonymous product usage data, diagnostics, and telemetry controls.'
+      'Telemetry status and local diagnostics'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.privacy.search.10124159f1', 'privacy'),
@@ -29,13 +29,10 @@ export const getPrivacyPaneSearchEntries = createLocalizedCatalog(() => [
     ]
   },
   {
-    title: translate(
-      'auto.components.settings.privacy.search.6776226be7',
-      'Share anonymous usage data'
-    ),
+    title: translate('auto.components.settings.privacy.search.6776226be7', 'Usage telemetry'),
     description: translate(
       'auto.components.settings.privacy.search.b707cc3981',
-      'Help improve Orca by sending anonymous feature-usage events.'
+      'Anonymous feature usage and error counts'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.privacy.search.77d3180def', 'telemetry'),
@@ -48,10 +45,13 @@ export const getPrivacyPaneSearchEntries = createLocalizedCatalog(() => [
   },
   {
     targetSectionId: PRIVACY_SETTING_ANCHORS.diagnostics,
-    title: translate('auto.components.settings.privacy.search.6d258d2ed6', 'Diagnostics'),
+    title: translate(
+      'auto.components.settings.privacy.search.6d258d2ed6',
+      'Local diagnostic files'
+    ),
     description: translate(
       'auto.components.settings.privacy.search.8b08f32366',
-      'Local app diagnostics controls.'
+      'Diagnostic file creation status'
     ),
     keywords: [
       ...translateSearchKeyword(

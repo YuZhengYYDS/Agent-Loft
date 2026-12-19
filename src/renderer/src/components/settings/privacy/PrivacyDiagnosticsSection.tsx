@@ -274,9 +274,13 @@ export function PrivacyDiagnosticsSection(): React.JSX.Element {
         icon={<FileText className="size-4" />}
         title={t(
           'auto.components.settings.PrivacyDiagnosticsSection.af2fc82cde',
-          'Local app diagnostics'
+          'Local diagnostic files'
         )}
-        description={getDiagnosticBundleDescription({ bundle, previewOpened, ticketId }, t)}
+        description={
+          status?.bundleEnabled
+            ? getDiagnosticBundleDescription({ bundle, previewOpened, ticketId }, t)
+            : null
+        }
       >
         <PrivacyDiagnosticBundleControls
           status={status}
@@ -312,17 +316,17 @@ function DiagnosticsDisabledStateNote({
     reason === 'do_not_track'
       ? t(
           'auto.components.settings.PrivacyDiagnosticsRows.5a7cbe069a',
-          'DO_NOT_TRACK=1 is set — creating local diagnostic files is disabled.'
+          'DO_NOT_TRACK — Diagnostic file creation is disabled. Local logging remains enabled.'
         )
       : reason === 'orca_telemetry_disabled'
         ? t(
             'auto.components.settings.PrivacyDiagnosticsRows.63d03261d1',
-            'AGENT_LOFT_TELEMETRY_DISABLED=1 is set — creating local diagnostic files is disabled.'
+            'Telemetry is disabled. Diagnostic file creation is disabled. Local logging remains enabled.'
           )
         : reason === 'orca_diagnostics_disabled'
           ? t(
               'auto.components.settings.PrivacyDiagnosticsRows.d37e92a06b',
-              'AGENT_LOFT_DIAGNOSTICS_DISABLED=1 is set — app diagnostics are off.'
+              'Local logging and diagnostic file creation are disabled by the environment.'
             )
           : reason === 'ci'
             ? t(
@@ -349,7 +353,7 @@ function PrivacyDiagnosticsRow({
 }: {
   icon: React.ReactNode
   title: string
-  description: string
+  description: string | null
   children: React.ReactNode
 }): React.JSX.Element {
   return (
@@ -362,7 +366,7 @@ function PrivacyDiagnosticsRow({
         <div className="mt-0.5 text-muted-foreground">{icon}</div>
         <div className="min-w-0 space-y-0.5">
           <Label className="text-sm">{title}</Label>
-          <p className="text-xs text-muted-foreground">{description}</p>
+          {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
         </div>
       </div>
       <div className="flex max-w-full flex-wrap items-center gap-2">{children}</div>

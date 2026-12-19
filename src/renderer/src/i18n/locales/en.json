@@ -11465,7 +11465,7 @@
           "19ec5e29b3": "Collects recent app activity and errors into a redacted local diagnostic file you can inspect or share yourself. Nothing is uploaded."
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Local app diagnostics",
+          "af2fc82cde": "Local diagnostic files",
           "c18cbe45df": "Sent diagnostics deleted",
           "7a4944595b": "Could not copy reference ID",
           "13eb2c65a1": "Reference ID copied",
@@ -11475,12 +11475,12 @@
           "a2b3505c77": "Review file created"
         },
         "PrivacyPane": {
-          "36e0e2e63b": "environment variable. Unset it and restart to re-enable.",
-          "79a0f3c16c": "Telemetry is disabled by the",
-          "e3970bbbf5": "Telemetry is disabled because a CI environment variable is set. Unset it and restart.",
-          "fe904ac984": "Share anonymous usage data",
+          "36e0e2e63b": "Telemetry is disabled in this version.",
+          "79a0f3c16c": "Telemetry is disabled.",
+          "e3970bbbf5": "Telemetry is disabled in CI.",
+          "fe904ac984": "Usage telemetry",
           "77410e0566": "Privacy policy",
-          "8bfdd23a88": "Help us figure out what to build next. Orca sends anonymous counts of which features you use and where things break."
+          "8bfdd23a88": "Anonymous feature usage and error counts"
         },
         "QuickCommandsList": {
           "noSearchMatches": "No commands match this search."
@@ -13732,21 +13732,21 @@
             "e058a3c98d": "Telemetry environment variables",
             "1686c07fee": "support",
             "c0494ff48a": "diagnostics",
-            "8b08f32366": "Local app diagnostics controls.",
-            "6d258d2ed6": "Diagnostics",
+            "8b08f32366": "Diagnostic file creation status",
+            "6d258d2ed6": "Local diagnostic files",
             "ead1deded2": "share",
             "27a27b2f63": "opt out",
             "4d4bb76bf4": "opt in",
             "b021b9cb81": "anonymous",
             "79c319948b": "usage",
             "77d3180def": "telemetry",
-            "b707cc3981": "Help improve Orca by sending anonymous feature-usage events.",
+            "b707cc3981": "Anonymous feature usage and error counts",
             "2b5a5c312f": "posthog",
             "4104f6f0f3": "analytics",
             "10124159f1": "privacy",
-            "aa3b794c17": "Anonymous product usage data, diagnostics, and telemetry controls.",
+            "aa3b794c17": "Telemetry status and local diagnostics",
             "a966af0840": "Privacy & telemetry",
-            "6776226be7": "Share anonymous usage data"
+            "6776226be7": "Usage telemetry"
           }
         },
         "quick": {
@@ -14600,9 +14600,9 @@
           "followsGlobalDefault": "This project follows the default in Settings > Project Runtime."
         },
         "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 is set — creating local diagnostic files is disabled.",
-          "63d03261d1": "AGENT_LOFT_TELEMETRY_DISABLED=1 is set — creating local diagnostic files is disabled.",
-          "d37e92a06b": "AGENT_LOFT_DIAGNOSTICS_DISABLED=1 is set — app diagnostics are off.",
+          "5a7cbe069a": "DO_NOT_TRACK — Diagnostic file creation is disabled. Local logging remains enabled.",
+          "63d03261d1": "Telemetry is disabled. Diagnostic file creation is disabled. Local logging remains enabled.",
+          "d37e92a06b": "Local logging and diagnostic file creation are disabled by the environment.",
           "5ebb31e1fb": "Running in CI — diagnostics are off.",
           "e27c8d45bf": "Diagnostics are disabled by an environment variable."
         },

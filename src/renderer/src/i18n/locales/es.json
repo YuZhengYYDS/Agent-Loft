@@ -10545,7 +10545,7 @@
           "19ec5e29b3": "Recopila actividad reciente y errores de la app en un archivo de diagnóstico local depurado que puedes revisar o compartir por tu cuenta. No se sube nada."
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Diagnósticos locales de la app",
+          "af2fc82cde": "Archivos de diagnóstico locales",
           "c18cbe45df": "Se eliminaron los diagnósticos enviados",
           "7a4944595b": "No se pudo copiar el ID de referencia",
           "13eb2c65a1": "ID de referencia copiado",
@@ -10555,12 +10555,12 @@
           "a2b3505c77": "Archivo de revisión creado"
         },
         "PrivacyPane": {
-          "36e0e2e63b": "variable de entorno. Quítala y reinicia para volver a habilitarla.",
-          "79a0f3c16c": "La telemetría está desactivada por el",
-          "e3970bbbf5": "La telemetría está desactivada porque hay una variable de entorno de CI configurada. Quítala y reinicia.",
-          "fe904ac984": "Compartir datos de uso anónimos",
+          "36e0e2e63b": "La telemetría está desactivada en esta versión.",
+          "79a0f3c16c": "La telemetría está desactivada.",
+          "e3970bbbf5": "La telemetría está desactivada en CI.",
+          "fe904ac984": "Telemetría de uso",
           "77410e0566": "Política de privacidad",
-          "8bfdd23a88": "Ayúdanos a descubrir qué crear a continuación. Orca envía recuentos anónimos de qué funciones usas y dónde fallan las cosas."
+          "8bfdd23a88": "Recuentos anónimos de uso de funciones y errores"
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "Quitar {{value0}}",
@@ -12802,21 +12802,21 @@
             "e058a3c98d": "Variables de entorno de telemetría",
             "1686c07fee": "soporte",
             "c0494ff48a": "diagnósticos",
-            "8b08f32366": "Controles de diagnósticos locales de la aplicación.",
-            "6d258d2ed6": "Diagnósticos",
+            "8b08f32366": "Estado de la creación de archivos de diagnóstico",
+            "6d258d2ed6": "Archivos de diagnóstico locales",
             "ead1deded2": "compartir",
             "27a27b2f63": "optar por no participar",
             "4d4bb76bf4": "optar por participar",
             "b021b9cb81": "anónimo",
             "79c319948b": "uso",
             "77d3180def": "telemetría",
-            "b707cc3981": "Ayude a mejorar Orca enviando eventos anónimos de uso de funciones.",
+            "b707cc3981": "Recuentos anónimos de uso de funciones y errores",
             "2b5a5c312f": "posthog",
             "4104f6f0f3": "analíticas",
             "10124159f1": "privacidad",
-            "aa3b794c17": "Datos anónimos de uso del producto, diagnósticos y controles de telemetría.",
+            "aa3b794c17": "Estado de la telemetría y diagnósticos locales",
             "a966af0840": "Privacidad y telemetría",
-            "6776226be7": "Compartir datos de uso anónimos"
+            "6776226be7": "Telemetría de uso"
           }
         },
         "quick": {
@@ -13741,9 +13741,9 @@
           "followsGlobalDefault": "Este proyecto sigue el valor predeterminado de Configuración > Runtime del proyecto."
         },
         "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 está configurado: crear archivos de diagnóstico locales está deshabilitado.",
-          "63d03261d1": "AGENT_LOFT_TELEMETRY_DISABLED=1 está configurado: crear archivos de diagnóstico locales está deshabilitado.",
-          "d37e92a06b": "AGENT_LOFT_DIAGNOSTICS_DISABLED=1 está configurado: los diagnósticos de la app están desactivados.",
+          "5a7cbe069a": "DO_NOT_TRACK — La creación de archivos de diagnóstico está desactivada. El registro local sigue activo.",
+          "63d03261d1": "La telemetría está desactivada. La creación de archivos de diagnóstico está desactivada. El registro local sigue activo.",
+          "d37e92a06b": "El entorno desactiva el registro local y la creación de archivos de diagnóstico.",
           "5ebb31e1fb": "Se está ejecutando en CI: los diagnósticos están desactivados.",
           "e27c8d45bf": "Los diagnósticos están desactivados por una variable de entorno."
         },
