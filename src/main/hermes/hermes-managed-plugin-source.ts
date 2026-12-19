@@ -1,3 +1,4 @@
+import { agentLoftEnvName } from '../../shared/loft-env'
 import { createHash } from 'node:crypto'
 import {
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
@@ -182,8 +183,8 @@ def _pane_env() -> Optional[dict[str, str]]:
     if client_env is None:
         return None
     env = dict(client_env)
-    env.setdefault("ORCA_PANE_KEY", env.get("${ORCA_SCRUB_SAFE_PANE_ENV}", ""))
-    env.setdefault("ORCA_AGENT_LAUNCH_TOKEN", env.get("${ORCA_SCRUB_SAFE_LAUNCH_ENV}", ""))
+    env.setdefault("ORCA_PANE_KEY", env.get("${agentLoftEnvName(ORCA_SCRUB_SAFE_PANE_ENV)}") or env.get("${ORCA_SCRUB_SAFE_PANE_ENV}", ""))
+    env.setdefault("ORCA_AGENT_LAUNCH_TOKEN", env.get("${agentLoftEnvName(ORCA_SCRUB_SAFE_LAUNCH_ENV)}") or env.get("${ORCA_SCRUB_SAFE_LAUNCH_ENV}", ""))
     return env
 
 

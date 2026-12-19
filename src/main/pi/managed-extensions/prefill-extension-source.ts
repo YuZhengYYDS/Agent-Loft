@@ -1,4 +1,5 @@
 import type { PiAgentKind } from '../../../shared/agent-launch/catalog/pi-agent-kind'
+import { agentLoftEnvName } from '../../../shared/loft-env'
 
 export const ORCA_PI_PREFILL_EXTENSION_FILE = 'orca-prefill.ts'
 
@@ -21,13 +22,15 @@ export function getPiPrefillHandlerSourceLines(
   wrapInStatusOwner = false
 ): string[] {
   const envVar = PREFILL_ENV_VAR_BY_KIND[kind]
+  const loftVar = agentLoftEnvName(envVar)
   const register = wrapInStatusOwner && kind === 'omp' ? 'onStatus' : 'pi.on'
   return [
     `  ${register}('session_start', async (event, ctx) => {`,
     '    if (!(process.env.AGENT_LOFT_PANE_KEY || process.env.ORCA_PANE_KEY) || ctx?.hasUI === false) return',
     ...(kind === 'pi' ? ["    if (event.reason !== 'startup') return"] : []),
-    `    const prefill = process.env.${envVar}`,
+    `    const prefill = process.env.${loftVar} ?? process.env.${envVar}`,
     "    if (!prefill || typeof ctx?.ui?.setEditorText !== 'function') return",
+    `    delete process.env.${loftVar}`,
     `    delete process.env.${envVar}`,
     '    try {',
     '      ctx.ui.setEditorText(prefill)',

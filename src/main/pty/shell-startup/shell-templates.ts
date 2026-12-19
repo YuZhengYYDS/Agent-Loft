@@ -1,7 +1,11 @@
 import { FISH_CWD_REPORT_BLOCK } from '../../../shared/shell/fish-cwd-report'
 import { ORCA_CLI_FISH_PATH_RESTORE } from '../../../shared/shell/launch/orca-cli-shell-path'
 import { SHELL_STARTUP_FEATURE_ENV } from './shell-startup-features'
-import { POSIX_SHELL_STARTUP_COMMAND_ENV } from './posix-shell-startup-command'
+import {
+  LOFT_SHELL_STARTUP_COMMAND_ENV,
+  POSIX_SHELL_STARTUP_COMMAND_ENV
+} from './posix-shell-startup-command'
+import { agentLoftEnvName } from '../../../shared/loft-env'
 
 export const ZSH_WRAPPER_DIR_MARKER_FILE = '.orca-shell-wrapper'
 
@@ -10,17 +14,19 @@ export const ZSH_WRAPPER_DIR_MARKER_CONTENT = `# Orca-generated zsh startup wrap
 # as the user's ZDOTDIR. Do not edit; the whole directory is regenerated.
 `
 
+const LOFT_SHELL_FEATURES = agentLoftEnvName(SHELL_STARTUP_FEATURE_ENV)
+
 // Consume feature env before user config so children cannot inherit the selection.
 export const ZSH_FEATURE_CHANNEL_BLOCK = `builtin typeset -ga _orca_shell_features
-_orca_shell_features=(\${(s:,:)\${${SHELL_STARTUP_FEATURE_ENV}:-}})
-builtin unset ${SHELL_STARTUP_FEATURE_ENV}
+_orca_shell_features=(\${(s:,:)\${${LOFT_SHELL_FEATURES}:-\${${SHELL_STARTUP_FEATURE_ENV}:-}}})
+builtin unset ${LOFT_SHELL_FEATURES} ${SHELL_STARTUP_FEATURE_ENV}
 # Consume now: user config can drop the deferred hook, leaving exported history state to leak into children.
 builtin typeset -g _orca_histfile="\${AGENT_LOFT_HISTFILE:-}"
 builtin unset AGENT_LOFT_HISTFILE
 __orca_has_feature() { (( \${_orca_shell_features[(Ie)$1]} )) }`
 
-export const BASH_FEATURE_CHANNEL_BLOCK = `_orca_shell_features=",\${${SHELL_STARTUP_FEATURE_ENV}:-},"
-builtin unset ${SHELL_STARTUP_FEATURE_ENV}
+export const BASH_FEATURE_CHANNEL_BLOCK = `_orca_shell_features=",\${${LOFT_SHELL_FEATURES}:-\${${SHELL_STARTUP_FEATURE_ENV}:-}},"
+builtin unset ${LOFT_SHELL_FEATURES} ${SHELL_STARTUP_FEATURE_ENV}
 __orca_has_feature() { [[ "$_orca_shell_features" == *",$1,"* ]]; }`
 
 export const SHELL_STARTUP_IDENTITY_MARKER_BLOCK = `__orca_has_feature identity && printf "\\033]777;orca-shell-start:%s\\007" "$$"`
@@ -65,10 +71,10 @@ export function getZshShellReadyMarkerRegistrationBlock(
   fi`
   const startupCommandBlock = supportsStartupCommand
     ? `
-  if (( \${+${POSIX_SHELL_STARTUP_COMMAND_ENV}} )); then
-    BUFFER="\$${POSIX_SHELL_STARTUP_COMMAND_ENV}"
+  if (( \${+${LOFT_SHELL_STARTUP_COMMAND_ENV}} || \${+${POSIX_SHELL_STARTUP_COMMAND_ENV}} )); then
+    BUFFER="\${${LOFT_SHELL_STARTUP_COMMAND_ENV}-\${${POSIX_SHELL_STARTUP_COMMAND_ENV}-}}"
     CURSOR=\${#BUFFER}
-    builtin unset ${POSIX_SHELL_STARTUP_COMMAND_ENV}
+    builtin unset ${LOFT_SHELL_STARTUP_COMMAND_ENV} ${POSIX_SHELL_STARTUP_COMMAND_ENV}
     zle accept-line
   fi`
     : ''
@@ -98,8 +104,10 @@ export function getFishShellReadyInitCommand(
 ): string {
   const readyMarkerBlock = emitReadyMarker ? `  builtin printf "${escapedMarker}"\n` : ''
   const startupCommandBlock = supportsStartupCommand
-    ? `  if set -q ${POSIX_SHELL_STARTUP_COMMAND_ENV}
+    ? `  if set -q ${LOFT_SHELL_STARTUP_COMMAND_ENV}; or set -q ${POSIX_SHELL_STARTUP_COMMAND_ENV}
     set -l __orca_command "\$${POSIX_SHELL_STARTUP_COMMAND_ENV}"
+    set -q ${LOFT_SHELL_STARTUP_COMMAND_ENV}; and set __orca_command "\$${LOFT_SHELL_STARTUP_COMMAND_ENV}"
+    set -e ${LOFT_SHELL_STARTUP_COMMAND_ENV}
     set -e ${POSIX_SHELL_STARTUP_COMMAND_ENV}
     builtin printf '%s\\n' "$__orca_command"
     eval "$__orca_command"

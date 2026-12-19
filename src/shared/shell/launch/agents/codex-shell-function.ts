@@ -10,6 +10,8 @@ import {
 import { agentLoftEnvName } from '../../../loft-env'
 
 const IMAGE_PROTOCOL_ENV = agentLoftEnvName(ORCA_IMAGE_PROTOCOL_ENV)
+const LOFT_REMOTE_VIEWER_CLIPBOARD_ENV = agentLoftEnvName(REMOTE_VIEWER_CLIPBOARD_ENV)
+const FISH_REMOTE_VIEWER_CLIPBOARD = `begin; test "$${LOFT_REMOTE_VIEWER_CLIPBOARD_ENV}" = 1; or test "$${REMOTE_VIEWER_CLIPBOARD_ENV}" = 1; end`
 
 // Embed launch-prep/--no-daemon wrappers on all hosts. Codex 0.156+ otherwise shares CODEX_HOME servers with the first tab’s Orca hooks/env and lifetime (#22873). agents/queue/--remote require sharing; any -c opts out.
 const CODEX_SHARED_SERVER_ARGS = ['agents', 'queue', '--remote'] as const
@@ -49,7 +51,7 @@ if ! typeset -f codex >/dev/null 2>&1 && [[ -n "\${__orca_codex_binary:-}" && -x
   function codex {
     # Why local: zsh's warn_create_global warns for each global a function creates.
     local __orca_codex_arg __orca_codex_isolate="\${AGENT_LOFT_CODEX_ISOLATE:-1}" __orca_codex_identity="\${AGENT_LOFT_CODEX_ISOLATE:-1}"
-    if [[ "\${${REMOTE_VIEWER_CLIPBOARD_ENV}:-}" == 1 && -z "\${SSH_CONNECTION+x}" && -z "\${SSH_TTY+x}" ]]; then
+    if [[ "\${${LOFT_REMOTE_VIEWER_CLIPBOARD_ENV}:-\${${REMOTE_VIEWER_CLIPBOARD_ENV}:-}}" == 1 && -z "\${SSH_CONNECTION+x}" && -z "\${SSH_TTY+x}" ]]; then
       local -x SSH_CONNECTION='${CODEX_REMOTE_VIEWER_SSH_CONNECTION}'
     fi
     if [[ -n "\${AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT:-}" && -x "\${AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT}" ]]; then
@@ -93,7 +95,7 @@ if test "$__orca_codex_type" = file
     end
     if test "$AGENT_LOFT_CODEX_ISOLATE" != 0; and not string match -qr -- '${CODEX_SHARED_SERVER_ARG_PATTERN}' $argv
 ${CODEX_COMMAND_IDENTITY_ENV_KEYS.map((key) => `      test -n "$${key}"; and not string match -q -- "*'*" "$${key}"; and set argv -c "${identitySetArg(key, `$${key}`)}" $argv`).join('\n')}
-      if test "$SSH_CONNECTION" = '${CODEX_REMOTE_VIEWER_SSH_CONNECTION}'; or begin; test "$${REMOTE_VIEWER_CLIPBOARD_ENV}" = 1; and not set -q SSH_CONNECTION; and not set -q SSH_TTY; end
+      if test "$SSH_CONNECTION" = '${CODEX_REMOTE_VIEWER_SSH_CONNECTION}'; or begin; ${FISH_REMOTE_VIEWER_CLIPBOARD}; and not set -q SSH_CONNECTION; and not set -q SSH_TTY; end
         set argv -c "${CLEAR_SSH_MARKER_ARG}" $argv
       end
     end
@@ -102,7 +104,7 @@ ${CODEX_COMMAND_IDENTITY_ENV_KEYS.map((key) => `      test -n "$${key}"; and not
     end
     # A top-level and-chain keeps -l scoped to this function on fish before 3.5.
     test "$${IMAGE_PROTOCOL_ENV}" = '${ORCA_IMAGE_PROTOCOL_VALUE}'; and not set -q KITTY_WINDOW_ID; and set -lx KITTY_WINDOW_ID '${CODEX_KITTY_WINDOW_ID}'
-    if test "$${REMOTE_VIEWER_CLIPBOARD_ENV}" = 1; and not set -q SSH_CONNECTION; and not set -q SSH_TTY
+    if ${FISH_REMOTE_VIEWER_CLIPBOARD}; and not set -q SSH_CONNECTION; and not set -q SSH_TTY
       set -lx SSH_CONNECTION '${CODEX_REMOTE_VIEWER_SSH_CONNECTION}'
       command codex $argv
     else
