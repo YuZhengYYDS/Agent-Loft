@@ -45,6 +45,10 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   return {
     ...actual,
     open: async (...args: Parameters<typeof actual.open>) => {
+      // The 1.7.0 orcad.lock held beside it refreshes the same way; these gates watch one lock.
+      if (!String(args[0]).endsWith('agent-loft-daemon.lock')) {
+        return actual.open(...args)
+      }
       gate.openCalls += 1
       let done!: () => void
       const settled = new Promise<void>((resolve) => {

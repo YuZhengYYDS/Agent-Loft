@@ -1,4 +1,19 @@
-import { existsSync, lstatSync, readdirSync, renameSync, unlinkSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import {
+  chmodSync,
+  constants,
+  copyFileSync,
+  cpSync,
+  existsSync,
+  linkSync,
+  lstatSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  unlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { join } from 'node:path'
 import {
   LEGACY_RUNTIME_METADATA_FILE,
@@ -9,10 +24,10 @@ import {
   WRITTEN_DIGESTS_FOLDER
 } from '../../skills/bundled-skill-install/bundled-skill-written-digests'
 
-// Names Agent Loft <=1.7.0 wrote in the profile root, each with the name it has now.
-// The instance lock (orcad.lock) moves only inside acquireOrcadInstanceLock, never under a holder.
-export const PROFILE_ROOT_RENAMES: readonly (readonly [string, string])[] = [
-  [LEGACY_RUNTIME_METADATA_FILE, PRIMARY_RUNTIME_METADATA_FILE],
+// Data files Agent Loft <=1.7.0 wrote in the profile root, each with the name it has now. They are
+// copied, not moved, so a rollback to 1.7.0 still finds them; remove the old copies after 1.8.0.
+// The instance lock (orcad.lock) is held next to the new one, see acquireOrcadInstanceLock.
+export const PROFILE_ROOT_COPIES: readonly (readonly [string, string])[] = [
   ['orca-profile-index.json', 'agent-loft-profile-index.json'],
   ['orca-e2ee-keypair.json', 'agent-loft-e2ee-keypair.json'],
   ['orca-stats.json', 'agent-loft-stats.json'],
@@ -30,7 +45,7 @@ export const PROFILE_ROOT_RENAMES: readonly (readonly [string, string])[] = [
 ]
 
 // The same for every profiles/<id> folder.
-export const PROFILE_FOLDER_RENAMES: readonly (readonly [string, string])[] = [
+export const PROFILE_FOLDER_COPIES: readonly (readonly [string, string])[] = [
   ['orca-secret-protection.json', 'agent-loft-secret-protection.json'],
   ['orca-worktree-removals.json', 'agent-loft-worktree-removals.json'],
   ['orca-workspace-cleanup-runs.json', 'agent-loft-workspace-cleanup-runs.json'],
@@ -39,6 +54,8 @@ export const PROFILE_FOLDER_RENAMES: readonly (readonly [string, string])[] = [
 ]
 
 const SQLITE_COMPANIONS = ['-wal', '-shm', '-journal']
+/** Written once a folder's 1.7.0 files are copied; later starts copy nothing. */
+export const LEGACY_COPY_MARKER = '.agent-loft-1.7.1-names-copied'
 
 function mtimeOrNull(path: string): number | null {
   try {
@@ -62,7 +79,7 @@ function moveOrDrop(from: string, to: string | null): void {
   }
 }
 
-/** Moves one old file to its new name; when both exist, the newer copy wins and the other goes. */
+/** Moves a file only the running app uses (runtime metadata) to its new name; the newer copy wins. */
 export function renameLegacyFile(dir: string, legacy: string, current: string): void {
   const from = join(dir, legacy)
   const to = join(dir, current)
@@ -71,24 +88,67 @@ export function renameLegacyFile(dir: string, legacy: string, current: string): 
     return
   }
   const currentMtime = mtimeOrNull(to)
-  const keepLegacy = currentMtime === null || legacyMtime > currentMtime
-  // A database moves with its journal files so SQLite never pairs a file with another's WAL.
-  const suffixes = legacy.endsWith('.db') ? ['', ...SQLITE_COMPANIONS] : ['']
-  for (const suffix of suffixes) {
-    if (keepLegacy && suffix) {
-      moveOrDrop(to + suffix, null)
+  moveOrDrop(from, currentMtime === null || legacyMtime > currentMtime ? to : null)
+}
+
+/** Copies `from` to `to` through a staged file, with `from`'s permission bits; never replaces `to`. */
+function copyAtomically(from: string, to: string): void {
+  const staged = `${to}.copying-${process.pid}-${randomUUID()}`
+  try {
+    copyFileSync(from, staged, constants.COPYFILE_EXCL)
+    chmodSync(staged, statSync(from).mode & 0o7777)
+    linkSync(staged, to)
+  } finally {
+    rmSync(staged, { force: true })
+  }
+}
+
+/** Copies one 1.7.0 file to its new name when only the old one exists; the old file stays for a rollback. */
+export function copyLegacyFile(dir: string, legacy: string, current: string): void {
+  const from = join(dir, legacy)
+  const to = join(dir, current)
+  if (!existsSync(from) || existsSync(to)) {
+    return
+  }
+  // A database is copied with its journal files, main file last, so it is never paired with another's WAL.
+  const companions = legacy.endsWith('.db') ? SQLITE_COMPANIONS : []
+  for (const suffix of companions) {
+    // Leftovers of an interrupted copy: the main file is missing, so nothing opened them.
+    rmSync(to + suffix, { force: true })
+    if (existsSync(from + suffix)) {
+      copyAtomically(from + suffix, to + suffix)
     }
-    if (mtimeOrNull(from + suffix) !== null) {
-      moveOrDrop(from + suffix, keepLegacy ? to + suffix : null)
+  }
+  copyAtomically(from, to)
+}
+
+function copyLegacyFiles(dir: string, names: readonly (readonly [string, string])[]): void {
+  const marker = join(dir, LEGACY_COPY_MARKER)
+  if (existsSync(marker)) {
+    return
+  }
+  let complete = true
+  for (const [legacy, current] of names) {
+    try {
+      copyLegacyFile(dir, legacy, current)
+    } catch (error) {
+      complete = false
+      console.warn(`[profile-files] Could not copy ${join(dir, legacy)}:`, error)
+    }
+  }
+  if (complete) {
+    try {
+      writeFileSync(marker, '', { mode: 0o600 })
+    } catch (error) {
+      console.warn(`[profile-files] Could not mark ${dir} as copied:`, error)
     }
   }
 }
 
 /** Run before the profile's files are read, while this process holds the profile lock. */
 export function migrateLegacyProfileFileNames(userDataPath: string): void {
-  for (const [legacy, current] of PROFILE_ROOT_RENAMES) {
-    renameLegacyFile(userDataPath, legacy, current)
-  }
+  renameLegacyFile(userDataPath, LEGACY_RUNTIME_METADATA_FILE, PRIMARY_RUNTIME_METADATA_FILE)
+  copyLegacyFiles(userDataPath, PROFILE_ROOT_COPIES)
   let profiles: string[] = []
   try {
     profiles = readdirSync(join(userDataPath, 'profiles'))
@@ -104,24 +164,26 @@ export function migrateLegacyProfileFileNames(userDataPath: string): void {
     } catch {
       continue
     }
-    for (const [legacy, current] of PROFILE_FOLDER_RENAMES) {
-      renameLegacyFile(dir, legacy, current)
-    }
+    copyLegacyFiles(dir, PROFILE_FOLDER_COPIES)
   }
 }
 
-/** Folders Agent Loft <=1.7.0 made in the home folder; a folder already at the new name is kept. */
+/** Folders Agent Loft <=1.7.0 made in the home folder, copied; a folder already at the new name is kept. */
 export function migrateLegacyHomeFolderNames(homeDirectory: string): void {
   const agents = join(homeDirectory, '.agents')
   const from = join(agents, LEGACY_WRITTEN_DIGESTS_FOLDER)
   const to = join(agents, WRITTEN_DIGESTS_FOLDER)
+  const staged = `${to}.copying-${process.pid}-${randomUUID()}`
   try {
     if (lstatSync(from).isDirectory() && !existsSync(to)) {
-      renameSync(from, to)
+      cpSync(from, staged, { recursive: true, preserveTimestamps: true, errorOnExist: true })
+      renameSync(staged, to)
     }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-      console.warn(`[profile-files] Could not move ${from}:`, error)
+      console.warn(`[profile-files] Could not copy ${from}:`, error)
     }
+  } finally {
+    rmSync(staged, { recursive: true, force: true })
   }
 }
