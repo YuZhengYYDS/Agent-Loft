@@ -76,11 +76,11 @@ THEME_LOOK_KEYS = {
     "components.onboarding.theme.looks.orcaLight",
 }
 
-# Fix Chinese capitalization typos for technical compat identifiers (`orca.yaml`, `orca-linear`).
+# Fix Chinese capitalization typos for technical compat identifiers (`agent-loft.yaml`, `agent-loft-linear`).
 ZH_COMPAT_OVERRIDES = {
-    "auto.components.settings.RepositoryHooksSection.d88b6ff88f": "仅 orca.yaml",
-    "auto.components.settings.repository.search.9cad92fe77": "orca.yaml 挂钩",
-    "auto.components.settings.linear.agent.skill.search.orcaLinear": "orca-linear",
+    "auto.components.settings.RepositoryHooksSection.d88b6ff88f": "仅 agent-loft.yaml",
+    "auto.components.settings.repository.search.9cad92fe77": "agent-loft.yaml 挂钩",
+    "auto.components.settings.linear.agent.skill.search.orcaLinear": "agent-loft-linear",
 }
 
 # Accurate 11-locale copy for:
@@ -663,6 +663,35 @@ KEY_TEMPLATE = {
     "components.settings.mobile.remote.relayOnlyNote": "cloud_disabled_host",
     "menu.showMobileButton": "mobile_pairing_disabled_label",
     "settings.mobile.teamDisabledRelay": "cloud_relay_disabled",
+    # Retired unmounted Mobile / Relay / Account keys neutralized across all 11 locales (Patch 85)
+    "auto.components.mobile.MobileHero.266c18c105": "mobile_pairing_disabled",
+    "auto.components.mobile.MobileHero.5410d55d79": "mobile_pairing_disabled_label",
+    "auto.components.mobile.MobileHero.e75647ace0": "mobile_pairing_disabled",
+    "auto.components.mobile.MobileHero.openAppAndScan": "mobile_pairing_disabled",
+    "auto.components.mobile.MobileHero.pairingQrError": "mobile_pairing_disabled",
+    "auto.components.mobile.MobilePageToolbar.9883b58693": "mobile_pairing_disabled_label",
+    "auto.components.mobile.MobileRelayMintFailureNotice.notEntitledTitle": "cloud_relay_disabled",
+    "auto.components.mobile.MobileRelayMintFailureNotice.rateLimitedBody": "cloud_relay_disabled",
+    "auto.components.mobile.MobileRelayMintFailureNotice.reconnectBody": "cloud_relay_disabled",
+    "auto.components.mobile.MobileRelayMintFailureNotice.reconnectTitle": "cloud_disabled",
+    "auto.components.mobile.MobileRelayMintFailureNotice.retryingTitle": "cloud_relay_label",
+    "auto.components.mobile.MobileRelayMintFailureNotice.signInBody": "cloud_relay_disabled",
+    "auto.components.mobile.MobileRelayMintFailureNotice.signInTitle": "cloud_relay_disabled",
+    "auto.components.mobile.MobileRelayMintFailureNotice.unavailableTitle": "cloud_relay_disabled",
+    "auto.components.mobile.PhoneCarousel.89c7713645": "mobile_pairing_disabled_label",
+    "auto.components.mobile.WindowsFirewallNotice.blocked-title": "mobile_pairing_disabled_label",
+    "auto.components.mobile.WindowsFirewallNotice.public-description": "mobile_pairing_disabled",
+    "auto.components.mobile.WindowsFirewallNotice.relay-note": "cloud_relay_disabled",
+    "auto.components.mobile.WindowsFirewallNotice.repair-success": "mobile_pairing_disabled",
+    "auto.components.settings.MobilePairingSetupSection.overview": "mobile_pairing_disabled",
+    "auto.components.settings.MobilePane.dd3cd78d04": "mobile_pairing_disabled_label",
+    "auto.components.settings.MobilePane.pairingQrError": "mobile_pairing_disabled",
+    "auto.components.settings.MobileRelayBetaNotice.notice": "cloud_relay_disabled",
+    "auto.components.settings.MobileSettingsPane.installOutro": "mobile_pairing_disabled",
+    "auto.components.settings.mobile.settings.search.682293cadf": "mobile_pairing_disabled",
+    "auto.components.settings.mobile.settings.search.b305668a18": "mobile_pairing_disabled_label",
+    "components.mobile.web.pairFromTerminal": "mobile_pairing_disabled",
+    "components.settings.orcaAccount.server.signInThere": "cloud_disabled_host",
 }
 
 # Renderer-bundled user-visible copy & plugin schema files in src/shared/ (strictly excludes
@@ -739,6 +768,313 @@ SHARED_RENDERER_COPY_FILES = [
     "shared/text-generation/output/agent-output-failure-copy.ts",
     "shared/text-generation/text-generation-failure-copy.ts",
     "shared/workspace-view/workspace-view-options.ts",
+    "shared/agent-launch/choices/opencode-model-refusals.ts",
+    "shared/agent-launch/startup/omp-fresh-launch.ts",
+    "shared/bots/bot-connector-offer.ts",
+    "shared/browser/cookies/browser-cookie-import-failure-copy.ts",
+    "shared/browser/cookies/cookie-import-sites.ts",
+    "shared/connectors/slack-mirror-state.ts",
+    "shared/feature-education/contextual-tours/contextual-tours.ts",
+    "shared/feature-education/feature-tips.ts",
+    "shared/github/work-items/work-item-target.ts",
+    "shared/google/google-bot-accounts.ts",
+    "shared/host-copy/antigravity-host-copy.ts",
+    "shared/host-copy/google-host-copy.ts",
+    "shared/host-copy/host-copy.ts",
+    "shared/native-chat/transcript/continuation/native-chat-orca-stop-words.ts",
+    "shared/plugins/catalog/plugin-detail-fields.ts",
+    "shared/plugins/catalog/plugin-marketplace.ts",
+    "shared/plugins/contributions/plugin-command-contribution.ts",
+    "shared/plugins/manifest/plugin-engine-floor.ts",
+    "shared/plugins/manifest/plugin-panel-icon-fallback.ts",
+    "shared/remote-runtime/control/remote-runtime-shared-control-socket-generation.ts",
+    "shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-failure-copy.ts",
+    "shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store.ts",
+    "shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-write-ahead-store.ts",
+    "shared/remote-runtime/host-store/runtime-environment-managed-orcad-operations.ts",
+    "shared/remote-runtime/host-store/runtime-environment-store-list-cache.ts",
+    "shared/remote-runtime/host-store/runtime-environment-store-records.ts",
+    "shared/remote-runtime/pairing/remote-pairing-address.ts",
+    "shared/remote-runtime/requests/remote-runtime-request-own-socket.ts",
+    "shared/remote-runtime/wsl-hosts/wsl-host-stopped-message.ts",
+    "shared/skills/bundled/bundled-skill-summary.ts",
+    "shared/source-control/hosted-review/stacked-hosted-review-failure-copy.ts",
+    "shared/terminal/pty/lifecycle/terminal-spawn-error-copy.ts",
+    "shared/text-generation/chat-naming-failure-copy.ts",
+    "shared/updater/updater-failure-copy.ts",
+    "shared/worktree/removal/removal.ts",
+    "shared/bots/bot-connector-offer-thread-note.ts",
+    "shared/orchestration/fleet/orchestration-fleet-projection.ts",
+    "shared/plugins/authoring/plugin-host-call-checks.ts",
+    "shared/plugins/frames/plugin-custom-editor-bridge.ts",
+    "shared/remote-runtime/remote-runtime-client-framing.ts",
+]
+
+# Main-process files containing non-i18n user/agent-visible Orca error/status copy.
+# Excludes protocol markers, ownership headers (WRAPPER_HEADER, Managed by Orca), and Patch 87 files.
+MAIN_NON_I18N_ERROR_FILES = [
+    "main/acp/process/acp-kept-session.ts",
+    "main/acp/session/acp-session-ending.ts",
+    "main/acp/text-task/acp-text-task-launch.ts",
+    "main/ai-vault/runtime-hosts/ai-vault-runtime-scan.ts",
+    "main/ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation.ts",
+    "main/ai-vault/scanners/orca-journal/session-scanner-orca-journal-sqlite-capture.ts",
+    "main/ai-vault/scanners/orca-journal/session-scanner-orca-journal-worker.ts",
+    "main/ai-vault/structured-sessions/structured-chat-conversation-copy.ts",
+    "main/antigravity/antigravity-chat-auth-settings.ts",
+    "main/antigravity/antigravity-orca-home-config-sync.ts",
+    "main/antigravity/native-account-host.ts",
+    "main/antigravity/native-credential-backend.ts",
+    "main/antigravity/native-credential-slot.ts",
+    "main/antigravity/native-linux-credentials.ts",
+    "main/artifacts/artifact-cloud-auth-context.ts",
+    "main/artifacts/artifact-cloud-service.ts",
+    "main/artifacts/artifact-guarded-secure-write.ts",
+    "main/automations/bot-trigger-people.ts",
+    "main/automations/dispatch/automation-dispatch-request.ts",
+    "main/automations/launch/automation-chat-agent-launch.ts",
+    "main/automations/launch/automation-launch-gate.ts",
+    "main/automations/observation/run-completion-watcher.ts",
+    "main/backend-desktop/backend-desktop-capabilities.ts",
+    "main/backend-desktop/backend-document-port-broker.ts",
+    "main/bots/bot-of-caller.ts",
+    "main/bots/bot-run-message-body.ts",
+    "main/bots/bot-run-turn-watch.ts",
+    "main/bots/bot-tool-credential-envelope.ts",
+    "main/bots/bot-tools-file.ts",
+    "main/bots/sharing/bot-share-service.ts",
+    "main/bots/sharing/bot-share-sources.ts",
+    "main/bots/tool-relay/bot-tool-relay.ts",
+    "main/browser/cdp/commands/cdp-page-navigation-commands.ts",
+    "main/browser/desktop-browser-bridge/desktop-browser-bridge-renderer-scope.ts",
+    "main/browser/extensions/actions/browser-extension-popup-host.ts",
+    "main/browser/extensions/api-runtime/browser-extension-worker-shim-source.ts",
+    "main/browser/extensions/api/downloads.ts",
+    "main/browser/extensions/api/privacy.ts",
+    "main/browser/extensions/api/windows.ts",
+    "main/browser/extensions/installation/browser-extension-load-directory.ts",
+    "main/browser/extensions/profile-storage/browser-extension-data-removal.ts",
+    "main/browser/extensions/tabs-and-windows/browser-extension-tab-open.ts",
+    "main/browser/extensions/web-store/browser-extension-webstore-bridge-host.ts",
+    "main/browser/extensions/web-store/browser-extension-webstore-install-flow.ts",
+    "main/browser/extensions/web-store/browser-extension-webstore-updater.ts",
+    "main/browser/guest-lifecycle/manager/registration/browser-manager-registration.ts",
+    "main/browser/network/tunnels/remote-browser-socks-client-owner.ts",
+    "main/claude/agent-view/agent-view-plugin.ts",
+    "main/cli/appimage/appimage-registration-lock.ts",
+    "main/codex-accounts/account-management/codex-account-registration.ts",
+    "main/codex-accounts/managed-homes/codex-config-mirror.ts",
+    "main/codex-accounts/managed-homes/codex-managed-home-path.ts",
+    "main/codex/app-server/shared-servers/codex-shared-server-open-work.ts",
+    "main/codex/app-server/shared-servers/codex-shared-server.ts",
+    "main/codex/hooks/reconciliation/codex-real-home-hook-install.ts",
+    "main/codex/structured/background-work/codex-background-terminals.ts",
+    "main/codex/structured/launch/codex-bot-launch-options.ts",
+    "main/codex/structured/prompts/codex-server-request-disposition.ts",
+    "main/codex/structured/session-lifecycle/codex-mcp-enabled-write.ts",
+    "main/codex/structured/session-lifecycle/codex-session-mcp.ts",
+    "main/codex/structured/session-lifecycle/codex-structured-provider-events.ts",
+    "main/codex/trust/project-trust/codex-project-trust-transaction.ts",
+    "main/composio/composio-api.ts",
+    "main/composio/composio-bots.ts",
+    "main/composio/composio-events.ts",
+    "main/connector-cloud/connector-ref-resolution.ts",
+    "main/connector-cloud/connector-transport.ts",
+    "main/credentials/saved-credential-readability.ts",
+    "main/daemon/health/daemon-liveness-report.ts",
+    "main/daemon/process-scopes/daemon-rttime-limit.ts",
+    "main/ephemeral-vm/workspace-removal.ts",
+    "main/ephemeral-vm/workspace-resume.ts",
+    "main/git/worktrees/catalog/wsl-worktree-git-path.ts",
+    "main/git/worktrees/removal/windows-worktree-removal.ts",
+    "main/google/google-account-tokens.ts",
+    "main/google/google-api-client.ts",
+    "main/google/google-drive-files.ts",
+    "main/google/google-drive-read.ts",
+    "main/google/google-gmail-read.ts",
+    "main/google/google-gmail-ref.ts",
+    "main/google/google-gmail-write.ts",
+    "main/hermes/hermes-session-tool-env.ts",
+    "main/host/desktop-http-relay.ts",
+    "main/ipc/orca-uninstall.ts",
+    "main/ipc/register-core-handlers/register-core-handlers.ts",
+    "main/ipc/runtime-environments/connectivity/runtime-environment-remove-handler.ts",
+    "main/ipc/runtime-environments/managed-orcad/orcad-delta-move-handlers.ts",
+    "main/ipc/speech.ts",
+    "main/ipc/ssh/ssh-target-crud-handlers.ts",
+    "main/ipc/wsl/wsl-host-forget.ts",
+    "main/ipc/wsl/wsl-host-handlers.ts",
+    "main/linear/issues/mcp-issue-list-cursor.ts",
+    "main/local-builds/local-build-candidate.ts",
+    "main/local-builds/local-build-compatibility.ts",
+    "main/managed-data-accounts/service.ts",
+    "main/managed-server/activation/orcad-activation-fence-hold.ts",
+    "main/managed-server/activation/orcad-installed-activation.ts",
+    "main/managed-server/activation/orcad-stopped-incumbent-plan.ts",
+    "main/managed-server/activation/orcad-update-plan.ts",
+    "main/managed-server/install/orcad-install-artifacts.ts",
+    "main/managed-server/install/orcad-local-install.ts",
+    "main/managed-server/install/orcad-remote-context.ts",
+    "main/managed-server/lifecycle/orcad-managed-runtime-context.ts",
+    "main/managed-server/lifecycle/orcad-managed-tunnel-active.ts",
+    "main/managed-server/lifecycle/orcad-managed-tunnel-manager.ts",
+    "main/managed-server/lifecycle/orcad-managed-tunnel-target.ts",
+    "main/managed-server/lifecycle/orcad-managed-tunnel-transport.ts",
+    "main/managed-server/lifecycle/orcad-rollback-admission.ts",
+    "main/managed-server/lifecycle/orcad-rollback-safety.ts",
+    "main/managed-server/lifecycle/orcad-runtime-decommission.ts",
+    "main/managed-server/lifecycle/orcad-runtime-deployment.ts",
+    "main/managed-server/lifecycle/orcad-stdio-bridge.ts",
+    "main/managed-server/lifecycle/orcad-terminal-census-client.ts",
+    "main/managed-server/lifecycle/orcad-tunneled-pairing.ts",
+    "main/managed-server/migration/catalog/orcad-migration-catalog-client.ts",
+    "main/managed-server/migration/cutover/orcad-migration-cutover-coordinator.ts",
+    "main/mcp-servers/agent-configs/agent-config-file-write.ts",
+    "main/mcp-servers/mcp-server-connection.ts",
+    "main/mcp-servers/shared-process/shared-mcp-peer.ts",
+    "main/minimax/minimax-credential-commands.ts",
+    "main/native-chat/agent-session-journal/journal-legacy-content-proof.ts",
+    "main/native-chat/agent-session-journal/journal-legacy-proof-copies.ts",
+    "main/native-chat/agent-session-wire/operations/structured-agent-session-refusal-message.ts",
+    "main/native-chat/agent-session-wire/startup/structured-agent-session-start-provider-answer.ts",
+    "main/native-chat/agent-session-wire/termination/structured-agent-session-child-close.ts",
+    "main/node-runtime/managed-runtime-release-install.ts",
+    "main/opencode/text-tasks/wsl/opencode-wsl-text-task.ts",
+    "main/orca-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts",
+    "main/orca-profiles/orca-cloud-server-sign-in-probe.ts",
+    "main/orca-profiles/orca-cloud-server-sign-in-requests.ts",
+    "main/orca-profiles/orca-server-sign-in-run.ts",
+    "main/orca-profiles/storage/new-profile-state.ts",
+    "main/orcad/browser-providers/electron/electron-sidecar-method-routing.ts",
+    "main/orcad/credentials/orcad-secret-store.ts",
+    "main/orcad/launcher.ts",
+    "main/orcad/runtime-launch/orcad-bundled-runtime.ts",
+    "main/orcad/runtime-launch/orcad-profile-preflight.ts",
+    "main/persistence/migrating-orcad-catalog/source/catalog/orcad-migration-manifest-export.ts",
+    "main/persistence/profile-state/startup/profile-state-store-factory.ts",
+    "main/plugins/activation/plugin-activation-policy.ts",
+    "main/plugins/catalog/plugin-marketplace-provenance.ts",
+    "main/plugins/catalog/plugin-marketplace-service.ts",
+    "main/plugins/storage/plugin-secrets-store.ts",
+    "main/plugins/view/plugin-view-capture.ts",
+    "main/plugins/view/plugin-view-chrome-shot.ts",
+    "main/plugins/view/plugin-view-desktop.ts",
+    "main/plugins/view/plugin-view-editor-shot.ts",
+    "main/plugins/view/plugin-view-renderer-relay.ts",
+    "main/plugins/view/plugin-view-replay-shot.ts",
+    "main/plugins/view/plugin-view-target.ts",
+    "main/ripgrep/bundled-ripgrep-path.ts",
+    "main/runtime/browser-host/commands/browser-host-page-command-admission.ts",
+    "main/runtime/desktop-browser-bridge/desktop-browser-bridge-registry.ts",
+    "main/runtime/desktop-browser-bridge/remote-cli-browser-scope.ts",
+    "main/runtime/mobile-desktop-relay/relay-antigravity-host-probes.ts",
+    "main/runtime/mobile-desktop-relay/relay-github-authority.ts",
+    "main/runtime/mobile-desktop-relay/relayed-phone-replies.ts",
+    "main/runtime/mobile-desktop-relay/relayed-request-preflight.ts",
+    "main/runtime/orca-runtime-bot-shares.ts",
+    "main/runtime/orchestration/addressing/orchestration-party.ts",
+    "main/runtime/orchestration/crew/crew-parties.ts",
+    "main/runtime/orchestration/db/remote-owned/remote-owned-import.ts",
+    "main/runtime/orchestration/db/tasks/task-start-claim.ts",
+    "main/runtime/orchestration/federation/client-asks/client-ask-queue.ts",
+    "main/runtime/orchestration/workers/approvals/chat-worker-approval-prompt.ts",
+    "main/runtime/rpc/google-caller-api.ts",
+    "main/runtime/rpc/methods/accounts/accounts.ts",
+    "main/runtime/rpc/methods/accounts/data-account-methods.ts",
+    "main/runtime/rpc/methods/agent-hooks/agent-hooks.ts",
+    "main/runtime/rpc/methods/bots-composio-events.ts",
+    "main/runtime/rpc/methods/bots-composio-ingress.ts",
+    "main/runtime/rpc/methods/bots-composio.ts",
+    "main/runtime/rpc/methods/bots-connect.ts",
+    "main/runtime/rpc/methods/bots-connector-offer.ts",
+    "main/runtime/rpc/methods/bots-connectors.ts",
+    "main/runtime/rpc/methods/bots-google-setup-saved-key.ts",
+    "main/runtime/rpc/methods/bots-google-setup-write-checks.ts",
+    "main/runtime/rpc/methods/bots-google-setup.ts",
+    "main/runtime/rpc/methods/bots-import.ts",
+    "main/runtime/rpc/methods/bots-remote-offers.ts",
+    "main/runtime/rpc/methods/bots-request-outcome.ts",
+    "main/runtime/rpc/methods/bots-templates.ts",
+    "main/runtime/rpc/methods/bots-tools-host-mcp.ts",
+    "main/runtime/rpc/methods/bots-tools-owned-sign-in.ts",
+    "main/runtime/rpc/methods/browser/browser-profile-rpc-methods.ts",
+    "main/runtime/rpc/methods/client-state/client-ui.ts",
+    "main/runtime/rpc/methods/connector-act-error.ts",
+    "main/runtime/rpc/methods/connector-act.ts",
+    "main/runtime/rpc/methods/orca-account.ts",
+    "main/runtime/rpc/methods/orchestration/caller-show.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/client-ask-send.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/legacy-attachment-recipient-refusal.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/send-group.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/send-point-to-point.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/send-question-link.ts",
+    "main/runtime/rpc/methods/orchestration/worker/follow-up/worker-follow-up-placement.ts",
+    "main/runtime/rpc/methods/orchestration/worker/start/readiness/deliver-worker-dispatch-preamble.ts",
+    "main/runtime/rpc/methods/orchestration/worker/worker-approval-answer.ts",
+    "main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts",
+    "main/runtime/rpc/methods/skills/skills-share-method.ts",
+    "main/runtime/rpc/methods/terminal/terminal-quick-command-client-capabilities.ts",
+    "main/runtime/rpc/server/runtime-client-relay-admission.ts",
+    "main/runtime/session-tabs/chat/migrated-folder-workspace-rekey.ts",
+    "main/runtime/terminal/launch/terminal-shell-override-host-support.ts",
+    "main/runtime/terminal/title/runtime-terminal-names.ts",
+    "main/runtime/workspaces/sleep/runtime-workspace-sleep-operations.ts",
+    "main/runtime/workspaces/task-folder/reviewed-member-action.ts",
+    "main/skills/cloud/skill-cloud-auth.ts",
+    "main/source-control/hosted-review-creation.ts",
+    "main/ssh/authentication/ssh-auth-resolution.ts",
+    "main/ssh/legacy-relay/cli/legacy-relay-cli-caller.ts",
+    "main/updater/lifecycle/serve-supervisor-install-park.ts",
+    "main/updater/mac-install/macos-update-running-instances.ts",
+    "main/webhooks/webhook-hooks.ts",
+    "main/workspaces/catalog/folder-repo-git-conversion.ts",
+    "main/workspaces/catalog/provisioned-root-checkout.ts",
+    "main/workspaces/removal/worktree-removal-lifetime.ts",
+    "main/antigravity/antigravity-chat-account.ts",
+    "main/computer/macos-permissions/macos-computer-use-permissions.ts",
+    "main/managed-server/activation/orcad-running-version-adoption.ts",
+    "main/managed-server/lifecycle/orcad-managed-serving.ts",
+    "main/mcp-servers/mcp-host-list.ts",
+    "main/native-chat/agent-launch/structured-agent-command-resolution.ts",
+    "main/orcad/browser-providers/electron/electron-sidecar-cookie-approval.ts",
+    "main/orcad/browser-providers/electron/electron-sidecar-session-tabs.ts",
+    "main/persistence/moving-wsl-projects/terminal-state/wsl-move-slept-scrollback.ts",
+    "main/plugins/commands/plugin-command-replacement-deadline.ts",
+    "main/plugins/consent/plugin-confirmation-gate.ts",
+    "main/plugins/view/plugin-host-renderer-actions.ts",
+    "main/plugins/workers/host-api/plugin-host-panel-method-bindings.ts",
+    "main/plugins/workers/host-api/plugin-host-project-visibility-binding.ts",
+    "main/plugins/workers/host-api/plugin-host-runtime-call.ts",
+    "main/plugins/workers/host-api/plugin-host-status-bar-method-bindings.ts",
+    "main/runtime/browser/installation/runtime-browser-commands-factory.ts",
+    "main/runtime/browser/tabs/browser-tab-creation.ts",
+    "main/runtime/integrations/linear/runtime-linear-team-write-commands.ts",
+    "main/runtime/mobile-desktop-relay/delegated-phone-grants.ts",
+    "main/runtime/orchestration/db/messages/message-orca-provenance.ts",
+    "main/runtime/orchestration/db/remote-owned/remote-owned-schema-sql.ts",
+    "main/runtime/orchestration/db/remote-owned/remote-start-answer.ts",
+    "main/runtime/orchestration/federation/peer-mail/peer-mail-delivery.ts",
+    "main/runtime/orchestration/federation/remote-owned/remote-owned-calls.ts",
+    "main/runtime/orchestration/federation/remote-owned/remote-owned-start.ts",
+    "main/runtime/orchestration/legacy-remote-home/federation-sync.ts",
+    "main/runtime/orchestration/legacy-remote-home/pinned-federated-server.ts",
+    "main/runtime/rpc/methods/orchestration/access/peer-run-access.ts",
+    "main/runtime/rpc/methods/orchestration/access/worker-approval-access.ts",
+    "main/runtime/rpc/methods/orchestration/chat-assignee-admission.ts",
+    "main/runtime/rpc/methods/orchestration/federation/peer-mail-methods.ts",
+    "main/runtime/rpc/methods/orchestration/federation/peer-run-methods.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/finished-worker-mail.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/peer-mail-local-caller.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/peer-mail-reply.ts",
+    "main/runtime/rpc/methods/orchestration/messaging/reply-method.ts",
+    "main/runtime/rpc/methods/orchestration/runs/run-scope.ts",
+    "main/runtime/rpc/methods/orchestration/worker-dock-methods.ts",
+    "main/runtime/rpc/methods/preflight/workspace-agent-models.ts",
+    "main/runtime/workspaces/lineage/cross-store-parent-store-check.ts",
+    "main/ssh/remote-host/node-toolchain/ssh-remote-node-install-guidance.ts",
+    "main/ssh/remote-host/node-toolchain/ssh-remote-node-resolution.ts",
+    "main/startup/profile-startup/profile-state-recovery-preflight.ts",
 ]
 
 # Files with exact-match upstream lookup strings handled line-by-line in 60-brand-cleanup.patch,
@@ -1009,8 +1345,43 @@ def _brand_ts_string_literals(text):
                     i += 2
                     depth = 1
                     expr_start = i
+                    eprev = "{"
                     while i < n and depth > 0:
                         ec = text[i]
+                        if ec == "/" and i + 1 < n and text[i + 1] == "/":
+                            end = text.find("\n", i)
+                            i = n if end == -1 else end + 1
+                            continue
+                        if ec == "/" and i + 1 < n and text[i + 1] == "*":
+                            end = text.find("*/", i + 2)
+                            i = n if end == -1 else end + 2
+                            continue
+                        if ec == "/" and can_start_regex(eprev):
+                            j = i + 1
+                            in_class = False
+                            valid = False
+                            while j < n:
+                                rc = text[j]
+                                if rc == "\\":
+                                    j += 2
+                                    continue
+                                if rc == "\n":
+                                    break
+                                if rc == "[":
+                                    in_class = True
+                                elif rc == "]":
+                                    in_class = False
+                                elif rc == "/" and not in_class:
+                                    j += 1
+                                    while j < n and text[j].isalpha():
+                                        j += 1
+                                    valid = True
+                                    break
+                                j += 1
+                            if valid:
+                                i = j
+                                eprev = "/"
+                                continue
                         if ec in ("'", '"', "`"):
                             q = ec
                             i += 1
@@ -1022,6 +1393,7 @@ def _brand_ts_string_literals(text):
                                     i += 1
                                     break
                                 i += 1
+                            eprev = q
                             continue
                         if ec == "{":
                             depth += 1
@@ -1032,6 +1404,8 @@ def _brand_ts_string_literals(text):
                                 out.append("}")
                                 i += 1
                                 break
+                        if not ec.isspace():
+                            eprev = ec
                         i += 1
                     seg_start = i
                     continue
@@ -1064,7 +1438,7 @@ def renderer_sources():
         ):
             continue
         targets.append((path, True))
-    for rel in SHARED_RENDERER_COPY_FILES:
+    for rel in (*SHARED_RENDERER_COPY_FILES, *MAIN_NON_I18N_ERROR_FILES):
         path = SRC / rel
         if path.is_file():
             targets.append((path, False))
@@ -1226,6 +1600,9 @@ def desktop():
         "main/lark/lark-prompt-delivery.ts": [" in Orca", "'Answered in Orca'"],
         "main/external-conversations/slack-mirror-cloud.ts": ["|| 'Orca'"],
         "main/external-conversations/local-connector-replies.ts": ["outcomeSentence(outcome, 'Orca'"],
+        "main/browser/extensions/installation/browser-extension-worker-shim-injection.ts": [
+            "Orca supports Manifest V3 extensions only"
+        ],
         "main/browser/identity/mode/browser-identity-mode-store.ts": [
             "Browser identity data was written by a newer Orca; update Orca,"
         ],

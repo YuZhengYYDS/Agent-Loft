@@ -51,6 +51,7 @@ def _publish_plugin(path: Path, key: str) -> None:
     meta.update(id=key.split(".")[1], name=name, version="1.0.1", publisher=_PUBLISHER,
                 repository=_REPOSITORY, homepage=_REPOSITORY, license="MIT",
                 author={"name": "Agent Loft contributors", "url": _REPOSITORY})
+    manifest = manifest.rename(path / "agent-loft-plugin.json")
     _write_json(manifest, meta)
     readme = path / "README.md"
     if readme.exists():
@@ -184,6 +185,50 @@ def _desktop_inventory(manifest: dict, resources: Path) -> None:
         raise ValueError("Unexpected mobile reference in server template")
 
 
+_VISUALS = "native-chat-visuals"
+_PLUGIN = ".claude-plugin/plugin.json"
+_GUIDE = "skills/agent-loft-chat-visuals/SKILL.md"
+_ALIAS = "skills/orca-chat-visuals/SKILL.md"
+
+
+def _stage_visuals(resources: Path, core: Path, manifest: dict) -> None:
+    """Replace both pinned copies from the branded source before slot verification."""
+    template = resources / "orcad-template"
+    hashes = manifest["commonSha256"]
+    prefix = _VISUALS + "/"
+    previous = {key for key in hashes if key.startswith(prefix)}
+    required = {prefix + _PLUGIN, prefix + _ALIAS}
+    if (previous not in (required, required | {prefix + _GUIDE})
+            or any(key.startswith(prefix) for key in manifest["packagedCommonPaths"])):
+        raise ValueError("Unexpected visuals inventory")
+    for key in previous:
+        if hashes[key] != _digest(template / key):
+            raise ValueError(f"Unexpected server template file {key}")
+
+    source = core / "resources" / _VISUALS
+    files = {}
+    for name in (_PLUGIN, _GUIDE, _ALIAS):
+        path = source / name
+        if path.resolve() != path.absolute() or not path.is_file():
+            raise ValueError(f"Unexpected visuals source {path}")
+        files[name] = path.read_bytes()
+    if (json.loads(files[_PLUGIN])["name"] != "agent-loft-native-chat"
+            or b"name: agent-loft-chat-visuals\n" not in files[_GUIDE]
+            or b"::agent-loft-visual{" not in files[_GUIDE]
+            or b"../agent-loft-chat-visuals/SKILL.md" not in files[_ALIAS]):
+        raise ValueError("Re-prepare the branded visuals plugin")
+    for parent in (resources, template):
+        root = parent / _VISUALS
+        if root.exists():
+            shutil.rmtree(root)
+        for name, data in files.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+    for name in files:
+        hashes[prefix + name] = _digest(template / _VISUALS / name)
+
+
 def prepare_loft_server_template(resources: Path, core: Path) -> None:
     """Run on the desktop stage after excluding mobile files, before package.cjs."""
     resources, core = resources.resolve(), core.resolve()
@@ -204,7 +249,8 @@ def prepare_loft_server_template(resources: Path, core: Path) -> None:
     here = Path(__file__).resolve().parent
     lock = json.loads((here / "upstream.json").read_bytes())
     stamp = (core / ".loft-source").read_text().splitlines()
-    for name in ("20-cloud-off.patch", "22-cli-help.patch", "56-loft-server.patch"):
+    for name in ("20-cloud-off.patch", "22-cli-help.patch", "56-loft-server.patch",
+                 "84-loft-rename.patch"):
         if f"{name} {_digest(here / 'patches' / name)}" not in stamp:
             raise ValueError(f"Re-prepare the server source with {name}")
     package = json.loads((template / "out/package.json").read_bytes())
@@ -232,5 +278,6 @@ def prepare_loft_server_template(resources: Path, core: Path) -> None:
         for name in rebuilt:
             hashes[name] = _digest(out / name)
             shutil.copyfile(out / name, template / name)
+        _stage_visuals(resources, core, manifest)
         index.write_text(json.dumps(manifest, indent=2) + "\n")
         node("--import", "tsx", "-e", _VERIFY, template, out / "verify-slots")

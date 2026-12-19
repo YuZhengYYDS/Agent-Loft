@@ -95,9 +95,10 @@ def prepare(archive, *, trial=False):
 
 
 def compile_app(offline_deps=None):
-    env = dict(os.environ, CI="true", HUSKY="0", ORCA_BACKGROUND_LAUNCH="1")
+    env = dict(os.environ, CI="true", HUSKY="0", AGENT_LOFT_BACKGROUND_LAUNCH="1", ORCA_BACKGROUND_LAUNCH="1")
     for name in ("ORCA_POSTHOG_WRITE_KEY", "ORCA_BUILD_IDENTITY", "ORCA_DIAGNOSTICS_TOKEN_URL"):
         env.pop(name, None)
+        env.pop(name.replace("ORCA_", "AGENT_LOFT_"), None)
 
     def run(*args):
         sp.run(args, cwd=CORE, env=env, check=True)
@@ -105,7 +106,7 @@ def compile_app(offline_deps=None):
     if offline_deps:
         require(sp.check_output(["node", "-p", "process.versions.node.split('.')[0]"], text=True).strip() == "24",
                 "Node 24 required")
-        env.update(COREPACK_ENABLE_NETWORK="0", npm_config_offline="true", ORCA_CLI_BUILD_COMPILER="tsrs")
+        env.update(COREPACK_ENABLE_NETWORK="0", npm_config_offline="true", AGENT_LOFT_CLI_BUILD_COMPILER="tsrs", ORCA_CLI_BUILD_COMPILER="tsrs")
         for folder in ("node_modules", "src/packages/process-host/node_modules",
                        "native/windows-registry/node_modules", "native/windows-notifications/node_modules",
                        "native/windows-security/node_modules"):

@@ -88,6 +88,8 @@ def verify_cli(launcher, home):
     env = {
         "HOME": str(home),
         "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+        "AGENT_LOFT_BACKGROUND_LAUNCH": "1",
+        "AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME": "1",
         "ORCA_BACKGROUND_LAUNCH": "1",
         "ORCA_DISABLE_BUN_AOT_RUNTIME": "1",
     }
@@ -128,6 +130,8 @@ def bundle(original, destination, *, trial=False, helper_source=None):
         rename_executable(contents, info)
         app_id = bundle_id(trial)
         name_helpers(contents, app_id)
+        from tools import notification_probe
+        notification_probe.install(core, contents / "MacOS", app_id)
         if trial:
             replace_native_helpers(resources, scratch, trial)
         else:
@@ -168,6 +172,7 @@ def bundle(original, destination, *, trial=False, helper_source=None):
         sp.run(["codesign", "--verify", "--strict", "--deep", app], check=True)
         if not trial:
             pinned_helpers.verify(resources)
+        notification_probe.verify(contents / "MacOS" / notification_probe.EXECUTABLE, app_id)
         verify_cli(launcher, scratch / "cli-home")
         verify_cli(legacy, scratch / "legacy-cli-home")
         app.rename(destination)

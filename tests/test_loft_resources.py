@@ -39,7 +39,8 @@ class PluginResourcesTest(unittest.TestCase):
         path.write_text(json.dumps(original))
         (plugin / "README.md").write_text("# Themes for Orca\n")
         loft_resources._publish_plugin(plugin, "yuzhengyyds.agent-loft-theme")
-        release = json.loads(path.read_text())
+        self.assertFalse(path.exists())
+        release = json.loads((plugin / "agent-loft-plugin.json").read_text())
         self.assertEqual(release["name"], "Themes for Agent Loft")
         self.assertEqual(release["engines"], original["engines"])
         self.assertEqual(release["license"], "MIT")
@@ -77,10 +78,13 @@ class PackagedPluginTest(unittest.TestCase):
                 before = original / launch / pin["legacyKey"]
                 after = stage / launch / pin["pluginKey"]
                 self.assertFalse((stage / launch / pin["legacyKey"]).exists())
+                self.assertTrue((before / "orca-plugin.json").is_file())
+                self.assertFalse((before / "agent-loft-plugin.json").exists())
                 for path in before.rglob("*"):
                     if path.is_file() and path.name not in ("README.md", "orca-plugin.json"):
                         self.assertEqual(path.read_bytes(), (after / path.relative_to(before)).read_bytes())
-                meta = json.loads((after / "orca-plugin.json").read_bytes())
+                self.assertFalse((after / "orca-plugin.json").exists())
+                meta = json.loads((after / "agent-loft-plugin.json").read_bytes())
                 self.assertEqual(meta["publisher"], "yuzhengyyds")
                 self.assertEqual(meta["repository"], "https://github.com/YuZhengYYDS/Agent-Loft")
                 self.assertEqual(meta["author"]["name"], "Agent Loft contributors")

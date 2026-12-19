@@ -2,7 +2,7 @@
 
 # <img src="web/img/loft.svg" width="40" height="40" align="absmiddle" alt=""> Agent Loft
 
-[![MIT 许可证](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![最新发行版](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.4) [![主分支构建与测试状态](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![macOS arm64 与 Windows x64](https://img.shields.io/badge/Platform-macOS%20arm64%20%7C%20Windows%20x64-64748b?style=flat-square)](#download)
+[![MIT 许可证](https://img.shields.io/github/license/YuZhengYYDS/Agent-Loft?style=flat-square&label=License&color=6366f1)](LICENSE) [![最新发行版](https://img.shields.io/github/v/release/YuZhengYYDS/Agent-Loft?include_prereleases&style=flat-square&label=Release&color=2563eb)](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.5) [![主分支构建与测试状态](https://img.shields.io/github/actions/workflow/status/YuZhengYYDS/Agent-Loft/verify.yml?branch=main&style=flat-square&label=CI)](https://github.com/YuZhengYYDS/Agent-Loft/actions/workflows/verify.yml) [![macOS arm64 与 Windows x64](https://img.shields.io/badge/Platform-macOS%20arm64%20%7C%20Windows%20x64-64748b?style=flat-square)](#download)
 
 **简体中文**　·　[English (EN)](README.en.md)
 
@@ -10,7 +10,7 @@
 
 在同一窗口管理项目与 Git 工作区、开展智能体对话与终端会话、审查 Git 差异、追踪事项，并在 Bots 群组与像素办公室中并行协作。
 
-[📦 下载 v1.6.4](#download)　 [✨ 核心功能](#features)　 [🔐 权限与电脑操控](#permissions)　 [💻 命令行工具](#cli)　 [🛠️ 本机构建](studio/README.md)
+[📦 下载 v1.6.5](#download)　 [🆕 v1.6.5 变更与兼容](#whats-new-165)　 [✨ 核心功能](#features)　 [🔐 权限与电脑操控](#permissions)　 [💻 命令行工具](#cli)　 [🛠️ 本机构建](studio/README.md)
 
 </div>
 
@@ -20,11 +20,11 @@
 
 ## 📦 下载
 
-[**Release v1.6.4**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.4) · 2026 年 12 月 18 日 · [SHA256SUMS.txt 校验文件](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases)
+[**Release v1.6.5**](https://github.com/YuZhengYYDS/Agent-Loft/releases/tag/v1.6.5) · 2026 年 12 月 19 日 · [SHA256SUMS.txt 校验文件](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.5/SHA256SUMS.txt) · [全部版本](https://github.com/YuZhengYYDS/Agent-Loft/releases)
 
 | 系统 | 处理器 | 发行包 | 校验 |
 | --- | --- | --- | --- |
-| 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.4-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/Agent-Loft-1.6.4-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt) |
+| 🍎 macOS 13.4+ | Apple Silicon (arm64) | [Agent-Loft-1.6.5-macOS-arm64.zip](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.5/Agent-Loft-1.6.5-macOS-arm64.zip) | [SHA256SUMS.txt](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.5/SHA256SUMS.txt) |
 
 **Windows x64** · 请参考[便携版构建与验证说明](studio/WINDOWS.md)。上表中的 v1.6.4 发行包适用于 macOS。Windows 便携包尚未签名，完整解压后运行 `Agent Loft\Agent Loft.exe`。
 
@@ -34,14 +34,54 @@
 
 ## 🚀 macOS 首次启动与安全校验
 
-Agent Loft v1.6.4 采用本机临时签名（ad-hoc signing），未经过 Apple 公证。首次使用请按以下步骤核验并启动：
+Agent Loft v1.6.5 采用本机临时签名（ad-hoc signing），未经过 Apple 公证。首次使用请按以下步骤核验并启动：
 
-1. **先验证官方来源与 SHA-256 校验值**：确认压缩包下载自上方官方 GitHub Release，同时下载 [`SHA256SUMS.txt`](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.4/SHA256SUMS.txt)，并在终端计算压缩包校验值与之逐字比对：
+1. **先验证官方来源与 SHA-256 校验值**：确认压缩包下载自上方官方 GitHub Release，同时下载 [`SHA256SUMS.txt`](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.6.5/SHA256SUMS.txt)，并在终端计算压缩包校验值与之逐字比对：
    ```bash
-   shasum -a 256 Agent-Loft-1.6.4-macOS-arm64.zip
+   shasum -a 256 Agent-Loft-1.6.5-macOS-arm64.zip
    ```
 2. **解压并移入应用程序目录**：确认校验值一致后解压，将 `Agent Loft.app` 拖入 `/Applications`（建议避免放在云同步目录，以免扩展属性影响签名校验）。
 3. **通过 macOS 系统界面首次打开**：右键点击 `Agent Loft.app` → 选择 **打开**；若系统提示无法验证开发者，请前往 **系统设置 → 隐私与安全性**，在底部点击 **仍要打开**。
+
+<a id="whats-new-165"></a>
+
+## 🆕 v1.6.5 变更与兼容说明
+
+Agent Loft v1.6.5 全面切换至 `agent-loft` 命名体系，提供**一个发行周期的兼容窗口**（旧别名与旧名称计划在 **v1.7.0** 移除），并完成多项底层隐患修复与界面文案清理：
+
+### 命名切换与 1.6.5 兼容对照
+
+| 类别 | v1.6.5 主名称 | v1.6.5 兼容行为（旧别名计划于 v1.7.0 移除） |
+| --- | --- | --- |
+| **主命令行入口** | `agent-loft` | 应用包内保留 `bin/orca` 符号链接兼容入口（普通终端能否直接裸用 `orca` 取决于该别名是否已在 `PATH` 中；旧别名计划于 v1.7.0 移除）；Bot/Worker 启动模板改用 `"${AGENT_LOFT_CLI_COMMAND:-agent-loft}"`，仍兼容导出与解析 `ORCA_CLI_COMMAND`。 |
+| **8 项内置技能** | `agent-loft-cli`、`agent-loft-computer-use`、`agent-loft-emulator`、`agent-loft-emulator-android`、`agent-loft-jira`、`agent-loft-linear`、`agent-loft-per-workspace-env`、`agent-loft-plugin-authoring` | 保留对应的 `orca-*` 转发壳技能名，在 v1.6.5 期间仍可调用，计划于 v1.7.0 移除。 |
+| **内联聊天可视化** | 插件 `agent-loft-native-chat`、技能 `agent-loft-chat-visuals`、指令 `::agent-loft-visual` | 保留 `orca-chat-visuals` 兼容转发壳与 `::orca-visual` 渲染兼容。 |
+| **仓库配置与插件清单** | `agent-loft.yaml`、`agent-loft-plugin.json` | 缺失新文件时自动回退读取 `orca.yaml` / `orca-plugin.json`；若新旧文件同时存在，仅使用新文件并输出一次警告。 |
+| **深链接与环境变量** | `agent-loft://`、`AGENT_LOFT_*` | 兼容读取 `orca://`；环境变量优先读取 `AGENT_LOFT_*`（显式空值优先），未设置时回退读取 `ORCA_*`。 |
+| **上下文与会话标记** | `[Agent Loft: …]`、`<agent_loft_context>`、`agent-loft:items`、`agent_loft_session_id:` | 双向兼容解析旧标记 `[Orca: …]`、`<orca_context>`、`orca:items`、`orca_session_id:`，不改写已有数据库记录。 |
+
+### 默认工作区与项目目录
+
+- **新默认与建议路径**：新建工作区默认目录改为 **`~/agent-loft/workspaces`**；未自定义时，新项目建议放在 **`~/agent-loft/projects`**（若已配置自定义绝对工作区目录，新项目也会建议使用该自定义目录）。
+- **已有工作区不搬迁**：升级**不会移动**你现有的任何工作区或文件，已登记的工作区路径保持不变；若你的设置此前保存的正好是旧默认值（`~/orca/workspaces`），升级后仅会将*新建*工作区的默认目标更新为 `~/agent-loft/workspaces`，不会改动旧目录中的已有工作区。
+
+### v1.6.5 隐患修复与文案清理
+
+- **对话解析、助手身份与本机边界修复**：
+  - Antigravity 对话解析与折叠逻辑同时识别 `[Agent Loft: …]` 与 `[Orca: …]`；
+  - macOS 通知授权状态探测工具（`orca-notification-status`）按 Agent Loft 标识重新编译并签名；
+  - 移除 macOS 独立浏览器提供程序对 `/Applications/Orca.app` 的回退查找；
+  - 企业托管策略优先读取 Agent Loft Bundle ID（`com.yuzheng.agentloft.studio`）并回退兼容旧 `com.stablyai.orca`，macOS 按键长按偏好（`ApplePressAndHoldEnabled`）按 Agent Loft Bundle ID 写入；
+  - 移除移动端配对 CLI 参数与子命令（`pair --mobile`、`serve --mobile-pairing`、`pair mobile`），桌面端配对继续可用（已运行的桌面端或服务用 `agent-loft pair` 生成访问链接，仅在需要无窗口服务时用 `agent-loft serve`）；
+  - 过滤 8 个依赖云端 Slack/Webhook 的 Bot 模板（保留 16 个本机模板），并将云端事件触发建议改为本机定时或对话按需触发。
+- **多语言目录、报错与帮助文案清理**：
+  - 清理全部 11 份语言包（仅更新文案值，不改键名）与内联回退文案，统一采用 `agent-loft` 命令示例、更新 CLI 注册提示（同时说明保留旧 `orca` 别名）、对齐归档钩子警告文案（`agent-loft.yaml`），并中和已下线的 Mobile/Relay/Account 历史条目，同时保留现役桌面端配对文案（`agent-loft pair`）；
+  - 同步清理主进程、CLI、Preload 与共享层的非 i18n 报错文案、内联可视化技能说明以及 Bot CLI 目录帮助文本，并收紧残留扫描工具 `studio/tools/check_orca_residue.py` 的校验规则。
+- **云端残留清理**：
+  - 沿用旧规则的 Bot 对话会在下次规则更新时收到身份说明，明确其运行在 Agent Loft、Orca 为旧名；
+  - 本版本关闭遥测，正式版不生成诊断包，也不能上传或远程删除；设置里「发送给支持」等按钮已隐藏，隐私页改为显示已停用，普通本机日志照常保留；
+  - 技能里已停用云功能的参考（如 Slack 卡片）不再提供；
+  - 已删除未启用的云端技能分享代码。
 
 <a id="features"></a>
 
@@ -148,7 +188,7 @@ Windows 用户请参阅[配置和更新](studio/WINDOWS.md#配置和更新)。�
 
 ## 💻 命令行工具（`agent-loft`）
 
-桌面应用内置 `agent-loft` 命令行入口。你可以在 Agent Loft 的 **设置** 中将其安装到 `PATH`，或直接调用应用包内路径：
+桌面应用内置主命令行入口 `agent-loft`，并在应用包内保留 `bin/orca` 兼容入口（普通终端能否直接裸用 `orca` 取决于该别名是否已在 `PATH` 中；旧别名计划在 v1.7.0 移除）。你可以在 Agent Loft 的 **设置** 中将 `agent-loft` 安装到 `PATH`，或直接调用应用包内路径：
 
 ```powershell
 # Windows x64
@@ -165,12 +205,15 @@ Windows 用户请参阅[配置和更新](studio/WINDOWS.md#配置和更新)。�
 agent-loft --version
 agent-loft --help
 agent-loft open .
+agent-loft skills get agent-loft-cli
 ```
 
 <details>
-<summary>📋 查看更多 agent-loft 命令行用法</summary>
+<summary>📋 查看更多 agent-loft 命令行用法与兼容说明</summary>
 
-- 使用 `agent-loft <子命令> --help` 查看工作区（`worktree`）、终端（`terminal`）、Bots（`bot`）、自动化（`automations`）及本地插件（`plugin`）等子命令参数。
+- 使用 `agent-loft <子命令> --help` 查看工作区（`worktree`）、终端（`terminal`）、Bots（`bot`）、自动化（`automations`）、技能（`skills`）及本地插件（`plugin`）等子命令参数。
+- 已运行的桌面端（或服务）用 `agent-loft pair` 生成桌面端配对访问链接，仅在需要无窗口服务时用 `agent-loft serve`（移动端配对选项已移除）。未固定绑定时，首次网络配对可能将监听范围从仅回环扩大，请只向可信设备提供访问链接。
+- 在 v1.6.5 兼容期内，应用包内仍保留 `bin/orca` 兼容入口（普通终端能否直接裸用 `orca` 取决于该别名是否已在 `PATH` 中），且旧技能名（如 `orca-cli`、`orca-chat-visuals` 等 9 项 `orca-*` 技能）仍可继续使用，计划于 **v1.7.0** 移除；建议尽快迁移至 `agent-loft` 与 `agent-loft-*`。
 - 命令行直接与本机运行的 Agent Loft 工作台交互，无需额外云端账号或中继服务。
 
 </details>
@@ -179,7 +222,7 @@ agent-loft open .
 
 ## 🛡️ 本地优先与数据隐私
 
-- **纯本机运行**：Agent Loft v1.6.4 为本地优先桌面工作台，不需要云端账号、不启用遥测，也不包含移动端同步或云中继。
+- **纯本机运行**：Agent Loft v1.6.5 为本地优先桌面工作台，不需要云端账号、不启用遥测，也不包含移动端同步或云中继。
 - **版本检查的网络边界**：默认配置下，Windows x64 版仅在手动点击「检查更新」时查询公开的 GitHub 发行列表，正式 macOS 桌面版还会定期检查（见下方「版本检查与手动更新」）；请求不带令牌、Cookie 或用户信息，但 GitHub 能看到你的网络 IP。
 - **本机配置目录**：Windows 保存在 `%APPDATA%\Agent Loft`，macOS 保存在 `~/Library/Application Support/Agent Loft/`。
 - **模型与凭据边界**：各智能体命令行工具使用你本机各自的登录凭据与额度，执行任务时可能将提示词和相关项目文件发送给对应的模型服务商；发起会话前请留意敏感内容。
@@ -202,7 +245,7 @@ Windows x64 请参阅[便携版构建说明](studio/WINDOWS.md)。完整的 macO
 
 ```bash
 # 本机构建 macOS 桌面应用（需 macOS 13.4+ Apple Silicon、Xcode 命令行工具、Python 3.9+、Node.js 24、pnpm 12.18.0、Git、curl、tar）
-# HELPERS 指向从公开的 v1.6.1、v1.6.2 或 v1.6.3 发行包解压出的 Agent Loft.app（提供已验证的 1.6.1 助手）。离线命令见 studio/README.md。
+# HELPERS 指向从公开的 v1.6.1–v1.6.4 发行包解压出的 Agent Loft.app（提供已验证的 1.6.1 助手）。离线命令见 studio/README.md。
 python3 -B studio/build.py --helper-source "$HELPERS" --output "$PWD/dist/Agent Loft.app"
 codesign --verify --strict --deep "$PWD/dist/Agent Loft.app"
 

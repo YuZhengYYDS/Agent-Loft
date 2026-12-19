@@ -1,0 +1,26 @@
+diff --git a/src/main/runtime/rpc/methods/orchestration/messaging/legacy-attachment-recipient-refusal.test.ts b/src/main/runtime/rpc/methods/orchestration/messaging/legacy-attachment-recipient-refusal.test.ts
+index 5913e040f269e866fc344ad1e0e863ce36b951b9..5260ffb07fcfefdb051fb532bf550bfcc489359a 100644
+--- a/src/main/runtime/rpc/methods/orchestration/messaging/legacy-attachment-recipient-refusal.test.ts
++++ b/src/main/runtime/rpc/methods/orchestration/messaging/legacy-attachment-recipient-refusal.test.ts
+@@ -76,9 +76,9 @@
+     setup()
+     attachLegacy()
+     await expect(send(LEGACY)).rejects.toMatchObject({
+       code: 'capability_unsupported',
+-      message: `${LEGACY} is working a Task for another Orca; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
++      message: `${LEGACY} is working a Task for another Agent Loft; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
+       data: REFUSED
+     })
+     delete livePanes[LEGACY]
+     await expect(send(LEGACY)).rejects.toMatchObject({ code: 'capability_unsupported' })
+@@ -120,9 +120,9 @@
+       messages: [{ to_handle: PLAIN }],
+       warnings: expect.arrayContaining([
+         expect.objectContaining({
+           recipient: LEGACY,
+-          message: expect.stringContaining('working a Task for another Orca')
++          message: expect.stringContaining('working a Task for another Agent Loft')
+         })
+       ])
+     })
+     expect([mailTo(LEGACY), mailTo(PLAIN)]).toEqual([{ n: 0 }, { n: 1 }])
