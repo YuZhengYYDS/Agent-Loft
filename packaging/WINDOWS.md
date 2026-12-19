@@ -1,8 +1,8 @@
 # Agent Loft 桌面版 · Windows x64
 
-> 本仓库说明：core.patch 与 patches/ 已成为 Git 提交，品牌化结果已提交；Windows 构建由 `packaging/build.py` 在源码树之上应用 [windows/](windows/) 补丁，不再使用 `--source`。文中的工作流链接指旧 Agent-Loft 仓库。
+> 本仓库说明：core.patch 与 patches/ 已成为 Git 提交，品牌化结果已提交；Windows 构建由 `packaging/build.py` 在源码树之上应用 [windows/](windows/) 补丁，不再使用 `--source`。检出时请保持 LF 换行（`git config --global core.autocrlf false`）。
 >
-> In this repository core.patch and patches/ are commits and the branding is committed. On Windows, `packaging/build.py` applies the [windows/](windows/) patches on top of the tree; `--source` is gone. The workflow link refers to the old Agent-Loft repository.
+> In this repository core.patch and patches/ are commits and the branding is committed. On Windows, `packaging/build.py` applies the [windows/](windows/) patches on top of the tree; `--source` is gone. Check out with LF line endings (`git config --global core.autocrlf false`).
 
 [English](#english) · [项目首页](../README.md)
 
@@ -34,7 +34,7 @@
 
 使用 Windows x64、Git、Python 3.9+、Node.js 24 x64、pnpm 12.18.0、Rust stable（MSVC，含 Cargo）、Visual Studio C++ 构建工具和 Windows SDK，确保 `curl.exe` 与 Windows 自带的 `tar.exe` 可用。建议选择较短的工作目录，避免旧版 MSVC 链接器的路径长度限制。首次构建需要访问 GitHub、npm 和 crates.io。
 
-在干净的仓库根目录运行以下 PowerShell 命令。若已安装对应版本的工具，可跳过安装命令。
+在干净的仓库根目录（先设置 `core.autocrlf false` 再克隆）运行以下 PowerShell 命令。若已安装对应版本的工具，可跳过安装命令。
 
 ```powershell
 npm install --global pnpm@12.18.0
@@ -42,8 +42,8 @@ rustup target add x86_64-pc-windows-msvc
 python -X utf8 -B packaging/build.py --zip dist/Agent-Loft-1.6.4-Windows-x64.zip
 ```
 
-- 构建脚本从 [upstream.json](upstream.json) 读取固定版本和 SHA-256，只解包上游安装程序。可使用 `--source <tgz>` 和 `--runtime <exe>` 传入已缓存的同版文件。可用 `LOFT_PNPM` 指定 pnpm 可执行文件。
-- 补丁顺序为 [core.patch](core.patch)、[通用补丁](patches/) 和 [Windows 补丁](windows/)。脚本编译 CLI、主进程、预加载和渲染页面，重建服务模板和 Windows 启动器，并验证 x64 原生组件、桌面资源和 CLI 版本。图标及 EXE 版本信息来自本项目。
+- 构建脚本从 [upstream.json](upstream.json) 读取固定版本和 SHA-256，只解包上游安装程序。可使用 `--runtime <exe>` 传入已缓存的同版安装程序。可用 `LOFT_PNPM` 指定 pnpm 可执行文件。
+- 脚本在源码树之上应用 [Windows 补丁](windows/)，编译 CLI、主进程、预加载和渲染页面，重建服务模板和 Windows 启动器，并验证 x64 原生组件、桌面资源和 CLI 版本。图标及 EXE 版本信息来自本项目。
 - `dist\Agent Loft` 包含可直接启动的程序。指定 `--zip` 还会生成 ZIP 和对应的校验文件。已有输出不会被覆盖。再次构建请换用新的 `--output` 和 `--zip` 路径。修改补丁后请先移走构建脚本生成的 `.loft-core`。
 - [Windows 工作流](../.github/workflows/windows-studio.yml) 可手动触发，也会检查涉及桌面代码的拉取请求。它验证密钥恢复、手动更新提示与 ASAR 打包，解压 ZIP 后在临时配置中启动两次并检查 CLI 通信和像素办公室。测试不要求登录模型服务。构建产物保留 7 天，工作流不会发布 Release。
 
@@ -58,4 +58,4 @@ The Windows x64 port uses the v1.6.4 Electron workbench. Verify the ZIP against 
 
 The profile lives under `%APPDATA%\Agent Loft`. To isolate a profile, set `AGENT_LOFT_USER_DATA_PATH` to an absolute path. Windows protects the AES-256-GCM key in `.loft-vault\key.dpapi` with current-user DPAPI and restricted file permissions. Other processes under your user account may decrypt it. Keep the profile and its key together. A new account or machine may require fresh sign-ins. If the app starts a temporary session, exit and restore the original account, permissions and matching backup. Temporary edits are isolated. On the default profile, Check for updates requests the public GitHub release list and looks for a matching Windows x64 ZIP. GitHub can see your IP address. The Windows build does not schedule checks or install updates. Close the old version and extract the new one manually.
 
-To build, use the PowerShell commands above in a fresh, short checkout path with Python 3.9+, Git, Node 24 x64, pnpm 12.18.0, Rust stable MSVC, Visual Studio C++ Build Tools, Windows SDK, Windows tar and curl. The builder checks both upstream SHA-256 pins, extracts the installer without launching it and rebuilds the desktop, CLI, server template and native launcher. Pass `--source` and `--runtime` for cached archives. Use a fresh output path and move the generated `.loft-core` aside after changing patches. The [workflow](../.github/workflows/windows-studio.yml) tests and archives the ZIP. Windows computer use, WSL and authenticated provider workflows need separate acceptance testing.
+To build, use the PowerShell commands above in a fresh, short checkout path with Python 3.9+, Git, Node 24 x64, pnpm 12.18.0, Rust stable MSVC, Visual Studio C++ Build Tools, Windows SDK, Windows tar and curl. The builder checks both upstream SHA-256 pins, extracts the installer without launching it and rebuilds the desktop, CLI, server template and native launcher. Pass `--runtime` for a cached installer. Use a fresh output path and move the generated `.loft-core` aside after changing patches. The [workflow](../.github/workflows/windows-studio.yml) tests and archives the ZIP. Windows computer use, WSL and authenticated provider workflows need separate acceptance testing.

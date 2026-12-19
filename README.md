@@ -1,5 +1,7 @@
 # Agent Loft 桌面版
 
+旧版 Python v1.5.0 应用存档于分支 [archive/python-v1.5](https://github.com/YuZhengYYDS/Agent-Loft/tree/archive/python-v1.5)；Windows 版见 [packaging/WINDOWS.md](packaging/WINDOWS.md)。The Python v1.5.0 app is archived on branch [archive/python-v1.5](https://github.com/YuZhengYYDS/Agent-Loft/tree/archive/python-v1.5); Windows guide: [packaging/WINDOWS.md](packaging/WINDOWS.md).
+
 ## 中文
 
 本仓库是 Agent Loft 桌面工作台（macOS 应用）的源码。Agent Loft 在一个窗口里管理多个编码代理（Claude Code、Codex 等）的工作区、终端、任务分派和像素办公室视图，全部在本机运行，不连接云服务。
