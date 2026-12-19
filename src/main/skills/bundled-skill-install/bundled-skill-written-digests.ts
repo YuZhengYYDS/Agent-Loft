@@ -9,8 +9,17 @@ const SHA256_HEX = /^[0-9a-f]{64}$/u
  * dev builds, a CLI, a paired server) shares one skills folder but has its own userData. A build
  * reads what the others wrote, so a copy a newer build installed is not mistaken for a user edit.
  */
-function writtenDigestPath(homeDirectory: string, name: string, digest: string): string {
-  return join(homeDirectory, '.agents', '.orca-skill-digests', name, digest)
+export const WRITTEN_DIGESTS_FOLDER = '.agent-loft-skill-digests'
+// legacy-read: Agent Loft <=1.7.0 recorded digests here; startup moves the local folder.
+export const LEGACY_WRITTEN_DIGESTS_FOLDER = '.orca-skill-digests'
+
+function writtenDigestPath(
+  homeDirectory: string,
+  name: string,
+  digest: string,
+  folder = WRITTEN_DIGESTS_FOLDER
+): string {
+  return join(homeDirectory, '.agents', folder, name, digest)
 }
 
 /** Whether some Orca build on this host installed `SKILL.md` text with this digest. */
@@ -23,8 +32,13 @@ export async function wasBundledSkillDigestWritten(
   if (!SHA256_HEX.test(digest)) {
     return false
   }
-  const stat = await filesystem.stat(writtenDigestPath(homeDirectory, name, digest))
-  return stat?.kind === 'directory'
+  for (const folder of [WRITTEN_DIGESTS_FOLDER, LEGACY_WRITTEN_DIGESTS_FOLDER]) {
+    const stat = await filesystem.stat(writtenDigestPath(homeDirectory, name, digest, folder))
+    if (stat?.kind === 'directory') {
+      return true
+    }
+  }
+  return false
 }
 
 /** One empty marker folder per digest: idempotent, append-only, and safe for concurrent builds. */

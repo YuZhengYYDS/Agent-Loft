@@ -26,7 +26,12 @@ const request: OrcadManagedStopRequest = {
   transactionId: ID,
   version: NEW,
   runtimeId: 'runtime-1',
-  instance: { pid: 42, startedAtMs: 5, nonce: 'nonce', lockPath: '/home/u/.orca/orcad.lock' },
+  instance: {
+    pid: 42,
+    startedAtMs: 5,
+    nonce: 'nonce',
+    lockPath: '/home/u/.orca/agent-loft-daemon.lock'
+  },
   retireIdleDaemon: true
 }
 const dispatched = withOrcadDecommissionStopDispatched(prepared, request, T)

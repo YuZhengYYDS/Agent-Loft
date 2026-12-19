@@ -1,4 +1,8 @@
 import { prepareVault } from '../host/local-vault'
+import {
+  migrateLegacyHomeFolderNames,
+  migrateLegacyProfileFileNames
+} from '../persistence/legacy-file-names/profile-file-renames'
 import { installElectronNativeServices } from '../host/electron-native-services'
 import { captureBackendBootstrap } from '../backend-desktop/backend-supervisor'
 import { app } from 'electron'
@@ -225,6 +229,8 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     return false
   }
   // Both process locks fence recovery and migration before opening any credential store.
+  migrateLegacyProfileFileNames(app.getPath('userData'))
+  migrateLegacyHomeFolderNames(os.homedir())
   prepareVault(app)
   process.env.AGENT_LOFT_USER_DATA_PATH = process.env.ORCA_USER_DATA_PATH = app.getPath('userData')
   // #16761: install the lazy environment accessor immediately after userData selection or early resolves can throw/memoize the wrong profile.

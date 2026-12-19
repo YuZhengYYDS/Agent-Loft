@@ -55,7 +55,7 @@ function makeManagedStopRequest(
       pid: process.pid,
       startedAtMs: 1_700_000_000_000,
       nonce: 'nonce-1',
-      lockPath: join(root, 'orcad.lock')
+      lockPath: join(root, 'agent-loft-daemon.lock')
     },
     retireIdleDaemon: true,
     ...overrides

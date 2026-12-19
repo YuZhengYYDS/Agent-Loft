@@ -12,6 +12,7 @@ import { BackendServiceLifetime } from '../../backend/service-composition'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { OrcadManagedStopInstance } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-stop-request'
 import { acquireOrcadInstanceLock } from '../instance-lock/orcad-instance-lock'
+import { migrateLegacyProfileFileNames } from '../../persistence/legacy-file-names/profile-file-renames'
 import {
   markOrcadRunFailed,
   orcadRunFailed,
@@ -273,6 +274,7 @@ export async function startOrcadWithHost<T extends object>(
       )
     }
   })
+  migrateLegacyProfileFileNames(userDataPath)
   const previous = instanceLock.previousUnexpectedExit
   recordOrcadPreviousUnexpectedExit(previous)
   if (previous) {

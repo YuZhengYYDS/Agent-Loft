@@ -1,6 +1,12 @@
 // Match POSIX state verdicts using staged directory snapshots; avoid extra tar processes and reject symlinks/junctions throughout.
-import { PRIMARY_RUNTIME_METADATA_FILE } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
-import { ORCAD_LOCK_FILE_NAME } from '../../orcad/instance-lock/orcad-instance-lock'
+import {
+  LEGACY_RUNTIME_METADATA_FILE,
+  PRIMARY_RUNTIME_METADATA_FILE
+} from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
+import {
+  LEGACY_ORCAD_LOCK_FILE_NAME,
+  ORCAD_LOCK_FILE_NAME
+} from '../../orcad/instance-lock/orcad-instance-lock'
 import { ORCAD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import { ORCAD_INSTALL_MODEL } from '../install/remote-install-model'
 import { ORCAD_PROFILE_BACKUP_PREFIX } from './orcad-profile-state-compare'
@@ -288,7 +294,7 @@ Object.assign(ops, {
 
   // A live, unreadable or unexpected owner record defers the first activation.
   'owner-admission'(userDataDir) {
-    const owners = ${text([ORCAD_LOCK_FILE_NAME, PRIMARY_RUNTIME_METADATA_FILE])}
+    const owners = ${text([ORCAD_LOCK_FILE_NAME, PRIMARY_RUNTIME_METADATA_FILE, LEGACY_ORCAD_LOCK_FILE_NAME, LEGACY_RUNTIME_METADATA_FILE])}
     for (const name of owners) {
       const file = path.join(userDataDir, name)
       let record

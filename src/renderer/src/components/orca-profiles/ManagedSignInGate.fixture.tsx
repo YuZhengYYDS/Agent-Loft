@@ -100,7 +100,7 @@ export const policyInvalid = defineFixture({
 })
 
 const statusErrorMessage =
-  "EPERM: operation not permitted, open '\\\\fileserver01\\RoamingProfiles\\alexandra.richardson\\AppData\\Roaming\\Orca\\orca-profile-index.json'"
+  "EPERM: operation not permitted, open '\\\\fileserver01\\RoamingProfiles\\alexandra.richardson\\AppData\\Roaming\\Orca\\agent-loft-profile-index.json'"
 
 export const statusErrorLongError = defineFixture({
   width: 720,

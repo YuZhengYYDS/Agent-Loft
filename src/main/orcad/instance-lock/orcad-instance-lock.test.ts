@@ -16,6 +16,7 @@ import type * as NodeFs from 'node:fs'
 import type * as NodeFsPromises from 'node:fs/promises'
 import {
   acquireOrcadInstanceLock,
+  LEGACY_ORCAD_LOCK_FILE_NAME,
   ORCAD_LOCK_FILE_NAME,
   type OrcadInstanceLockHooks
 } from './orcad-instance-lock'
@@ -31,13 +32,13 @@ vi.mock('node:fs', async (importOriginal) => {
   return {
     ...actual,
     renameSync: (from: NodeFs.PathLike, to: NodeFs.PathLike) => {
-      if (afterLockRename.failNext && String(from).endsWith('orcad.lock')) {
+      if (afterLockRename.failNext && String(from).endsWith('agent-loft-daemon.lock')) {
         afterLockRename.failNext = false
         throw Object.assign(new Error('EBUSY: resource busy'), { code: 'EBUSY' })
       }
       actual.renameSync(from, to)
       const contender = afterLockRename.next
-      if (contender && String(from).endsWith('orcad.lock')) {
+      if (contender && String(from).endsWith('agent-loft-daemon.lock')) {
         afterLockRename.next = null
         contender()
       }
@@ -102,6 +103,18 @@ afterEach(() => {
 })
 
 describe('acquireOrcadInstanceLock', () => {
+  it('moves a 1.7.0 orcad.lock to the new name, still refusing its live holder', () => {
+    const root = makeRoot()
+    writeFileSync(join(root, LEGACY_ORCAD_LOCK_FILE_NAME), JSON.stringify(persistedRecord()))
+    expect(() => acquireOrcadInstanceLock(root, hooks({ processIsAlive: () => true }))).toThrow(
+      expect.objectContaining({ code: 'orcad_instance_lock_held' })
+    )
+    expect(readdirSync(root)).toEqual([ORCAD_LOCK_FILE_NAME])
+    const lock = acquireOrcadInstanceLock(root, hooks())
+    expect(lock.path).toBe(join(root, 'agent-loft-daemon.lock'))
+    expect(readdirSync(root)).toEqual(['agent-loft-daemon.lock'])
+  })
+
   it('keeps a live holder whose ticks match though its btime-derived start time drifted', () => {
     const root = makeRoot()
     const incarnation = { linuxStartTicks: '1234', bootId: 'boot-a' }

@@ -72,7 +72,11 @@ describe('profile index store', () => {
         }
       ]
     }
-    writeFileSync(join(testState.dir, 'orca-profile-index.json'), JSON.stringify(index), 'utf-8')
+    writeFileSync(
+      join(testState.dir, 'agent-loft-profile-index.json'),
+      JSON.stringify(index),
+      'utf-8'
+    )
 
     const { ensureActiveOrcaProfile } = await loadProfileIndexStore()
     const activeProfile = ensureActiveOrcaProfile()

@@ -249,7 +249,10 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
   it('does not roll back while another process owns the profile', async () => {
     const profile = await createProfile()
     await rm(join(profile.activeDir, 'orcad-server.js'))
-    await writeFile(join(profile.userDataPath, 'orcad.lock'), JSON.stringify({ pid: process.pid }))
+    await writeFile(
+      join(profile.userDataPath, 'agent-loft-daemon.lock'),
+      JSON.stringify({ pid: process.pid })
+    )
     const recordBefore = await readFile(profile.recordPath, 'utf8')
     expect(await profile.select()).toMatchObject({
       kind: 'blocked',

@@ -64,7 +64,7 @@ describe('UsageReadingsStore', () => {
   function createTempFile(): string {
     const dir = mkdtempSync(join(tmpdir(), 'orca-usage-readings-'))
     tempDirs.push(dir)
-    return join(dir, 'orca-usage-readings.json')
+    return join(dir, 'agent-loft-usage-readings.json')
   }
 
   afterEach(() => {

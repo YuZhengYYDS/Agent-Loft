@@ -10,7 +10,7 @@ const DEFAULT_LOCAL_PROFILE_ID = 'local-default'
 
 /** `null` means malformed index; `undefined` means a pre-profile legacy install. */
 export function readActiveProfileId(userDataPath: string): string | null | undefined {
-  const indexPath = join(userDataPath, 'orca-profile-index.json')
+  const indexPath = join(userDataPath, 'agent-loft-profile-index.json')
   const candidates = [indexPath, `${indexPath}.bak`].filter(existsSync)
   if (candidates.length === 0) {
     return undefined

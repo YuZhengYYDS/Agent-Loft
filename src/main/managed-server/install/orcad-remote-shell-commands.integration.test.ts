@@ -82,7 +82,7 @@ beforeEach(() => {
   mkdirSync(join(dataDir, 'profiles', 'p1'), { recursive: true })
   mkdirSync(join(dataDir, 'daemon'), { recursive: true })
   mkdirSync(versionDir, { recursive: true })
-  writeFileSync(join(dataDir, 'orca-profile-index.json'), '{"v":"before"}')
+  writeFileSync(join(dataDir, 'agent-loft-profile-index.json'), '{"v":"before"}')
   writeFileSync(join(dataDir, 'profiles', 'p1', 'orca-data.json'), '{"repos":"before"}')
   writeFileSync(join(dataDir, 'daemon', 'daemon.sock.token'), 'live-daemon-token')
 })
@@ -190,7 +190,7 @@ describeOnPosix('state snapshot commands, run for real', () => {
   ])(
     'uses one profiles diff for $profiles profile(s) with $files unchanged file(s) each',
     ({ profiles, files, addBackup, commands }) => {
-      rmSync(join(dataDir, 'orca-profile-index.json'))
+      rmSync(join(dataDir, 'agent-loft-profile-index.json'))
       const backup = 'profile-state.db.backup.1-12345678-abcd-4123-8123-123456789abc.db'
       for (let profileIndex = 0; profileIndex < profiles; profileIndex++) {
         const profile = join(dataDir, 'profiles', `test-${profileIndex}`)
@@ -328,7 +328,7 @@ describeOnPosix('state snapshot commands, run for real', () => {
   it('survives a data root whose path contains a quote and a space', () => {
     const nasty = join(root, `it's a dir`)
     mkdirSync(join(nasty, 'profiles'), { recursive: true })
-    writeFileSync(join(nasty, 'orca-profile-index.json'), '{"v":"quoted"}')
+    writeFileSync(join(nasty, 'agent-loft-profile-index.json'), '{"v":"quoted"}')
     expect(
       parseOrcadSnapshotCapture(
         sh(captureOrcadStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
@@ -339,7 +339,7 @@ describeOnPosix('state snapshot commands, run for real', () => {
         sh(compareOrcadStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
       )
     ).toBe(true)
-    writeFileSync(join(nasty, 'orca-profile-index.json'), '{"v":"changed"}')
+    writeFileSync(join(nasty, 'agent-loft-profile-index.json'), '{"v":"changed"}')
     expect(
       orcadSnapshotIsUnchanged(
         sh(compareOrcadStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
@@ -350,7 +350,9 @@ describeOnPosix('state snapshot commands, run for real', () => {
         sh(restoreOrcadStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
       )
     ).toBe('restored')
-    expect(readFileSync(join(nasty, 'orca-profile-index.json'), 'utf8')).toBe('{"v":"quoted"}')
+    expect(readFileSync(join(nasty, 'agent-loft-profile-index.json'), 'utf8')).toBe(
+      '{"v":"quoted"}'
+    )
   })
 })
 

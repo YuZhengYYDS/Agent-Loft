@@ -29,7 +29,7 @@ it("keeps a chat run's provider session id through the automation usage request"
   const dir = mkdtempSync(join(tmpdir(), 'orca-usage-service-'))
   dirs.push(dir)
   writeFileSync(
-    join(dir, 'orca-claude-usage.json'),
+    join(dir, 'agent-loft-claude-usage.json'),
     serializeClaudeUsageReport(botRunClaudeUsageState())
   )
   const service = createUsageService(createTestUsageStoreHost({ userDataPath: dir }))
@@ -58,7 +58,7 @@ it('answers no spend when tracking is turned off while the spend read scans', as
   const dir = mkdtempSync(join(tmpdir(), 'orca-usage-service-'))
   dirs.push(dir)
   writeFileSync(
-    join(dir, 'orca-claude-usage.json'),
+    join(dir, 'agent-loft-claude-usage.json'),
     serializeClaudeUsageReport(botRunClaudeUsageState())
   )
   const refresh = ClaudeUsageStore.prototype.refresh

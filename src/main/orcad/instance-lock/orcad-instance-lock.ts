@@ -49,8 +49,11 @@ import {
   type OrcadLockRecord
 } from './orcad-instance-lock-record'
 import { holdOrcadInstanceLock, type OrcadInstanceLock } from './orcad-instance-lock-hold'
+import { renameLegacyFile } from '../../persistence/legacy-file-names/profile-file-renames'
 
-export const ORCAD_LOCK_FILE_NAME = 'orcad.lock'
+export const ORCAD_LOCK_FILE_NAME = 'agent-loft-daemon.lock'
+// legacy-read: Agent Loft <=1.7.0 and older remote servers hold this name.
+export const LEGACY_ORCAD_LOCK_FILE_NAME = 'orcad.lock'
 // Allow old torn writes time to complete before treating garbled records as abandoned.
 const GARBLED_LOCK_GRACE_MS = 10_000
 
@@ -120,6 +123,7 @@ export function acquireOrcadInstanceLock(
     assertOrcadDataRootIsPrivate(dataRoot, hooks)
   }
 
+  renameLegacyFile(dataRoot, LEGACY_ORCAD_LOCK_FILE_NAME, ORCAD_LOCK_FILE_NAME)
   const lockPath = join(dataRoot, ORCAD_LOCK_FILE_NAME)
   const machineIdentity = (hooks.machineIdentity ?? profileStateAccessMachineIdentity)()
   const record: OrcadLockRecord = {

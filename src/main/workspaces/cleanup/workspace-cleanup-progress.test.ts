@@ -31,7 +31,7 @@ let progressFile: string
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date', 'performance'], now: T0 })
   root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cleanup-progress-')))
-  progressFile = join(root, 'orca-workspace-cleanup-progress.json')
+  progressFile = join(root, 'agent-loft-workspace-cleanup-progress.json')
 })
 
 afterEach(() => {

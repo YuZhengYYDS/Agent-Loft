@@ -266,7 +266,7 @@ export const ORCAD_MACHINE_BOOT_COMMAND =
   'printf "%s\\n" "$orcad_value"; break; fi; done < /proc/stat && date +%s; } 2>/dev/null || :'
 
 /**
- * A served run releases orcad.lock on a clean exit. A reboot ends every run, but only a new boot of
+ * A served run releases agent-loft-daemon.lock on a clean exit. A reboot ends every run, but only a new boot of
  * the machine that answered when the brake engaged proves one: shared homes reach other machines.
  */
 async function latchedRunEndedWithoutCrash(
