@@ -1,0 +1,309 @@
+--- a/src/main/agent-cli-update/agent-cli-installed-version.ts
++++ b/src/main/agent-cli-update/agent-cli-installed-version.ts
+@@ -4,6 +4,10 @@
+ import type { OwnAgentCli } from './agent-cli-own-install'
+ import { agentCliUpdateDefinition } from './agent-cli-update-agents'
+ import { readAgentCliVersion } from '../agent-launch/preflight/agent-cli-version-probe'
++import {
++  forgetBackgroundAgyVersion,
++  readBackgroundAgyVersion
++} from '../agent-launch/preflight/background-agy-version'
+ import { agentModelCatalogInputStamp } from '../native-chat/agent-model-catalog/agent-model-catalog-input-stamp'
+ // An unread version (e.g. a slow first start) is asked again after this, not on every check.
+ const UNREAD_RETRY_MS = 10 * 60_000
+@@ -40,9 +44,13 @@
+   const release = await versionReads.acquire(0)
+   let read: Awaited<ReturnType<typeof readAgentCliVersion>>
+   try {
+-    read = parseVersion
+-      ? await readAgentCliVersion(input, parseVersion)
+-      : await readAgentCliVersion(input)
++    if (agent === 'antigravity' && !recheck && !parseVersion) {
++      read = await readBackgroundAgyVersion(input)
++    } else {
++      read = parseVersion
++        ? await readAgentCliVersion(input, parseVersion)
++        : await readAgentCliVersion(input)
++    }
+   } finally {
+     release()
+   }
+@@ -53,5 +61,8 @@
+ }
+ 
+ export function forgetInstalledVersion(cli: OwnAgentCli): void {
++  if (cli.command === 'agy') {
++    forgetBackgroundAgyVersion()
++  }
+   versions.delete(cli.program)
+ }
+--- /dev/null
++++ b/src/main/agent-launch/preflight/background-agy-version.test.ts
+@@ -0,0 +1,39 @@
++import { mkdtemp, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { expect, it, vi } from 'vitest'
++import { notifyAgentsRefreshedOnHost } from '../../preflight/agents-refreshed-on-host'
++import { readBackgroundAgyVersion } from './background-agy-version'
++
++// A distinct answer per invocation makes accidental sharing or repeated launches observable.
++const issued = vi.hoisted(() => ({ next: 0 }))
++vi.mock('./agent-cli-version-probe', () => ({
++  readAgentCliVersion: async () => {
++    const sequence = ++issued.next
++    return { version: sequence === 4 ? null : `1.5.${sequence}` }
++  }
++}))
++
++it.runIf(process.platform === 'win32')(
++  'shares only matching passive agy reads and retries failures',
++  async () => {
++    const cwd = await mkdtemp(join(tmpdir(), 'agy-probe-'))
++    const program = join(cwd, 'agy.exe')
++    const read = (home = 'a') => readBackgroundAgyVersion({ program, cwd, env: { HOME: home } })
++    try {
++      await writeFile(program, 'initial install')
++      const results = await Promise.all([read(), read(), read()])
++      expect(results.map((result) => result.version)).toEqual(['1.5.1', '1.5.1', '1.5.1'])
++      notifyAgentsRefreshedOnHost()
++      expect((await read()).version).toBe('1.5.1')
++      expect((await read('b')).version).toBe('1.5.2')
++      await writeFile(program, 'replaced')
++      expect((await read('b')).version).toBe('1.5.3')
++      notifyAgentsRefreshedOnHost(true)
++      expect((await read('b')).version).toBeNull()
++      expect((await read('b')).version).toBe('1.5.5')
++    } finally {
++      await rm(cwd, { recursive: true, force: true })
++    }
++  }
++)
+--- /dev/null
++++ b/src/main/agent-launch/preflight/background-agy-version.ts
+@@ -0,0 +1,71 @@
++import { createHash } from 'node:crypto'
++import { basename, isAbsolute } from 'node:path'
++import { fileIdentity } from '../../native-chat/agent-model-catalog/agent-command-paths'
++import { onAgentsRefreshedOnHost } from '../../preflight/agents-refreshed-on-host'
++import { readAgentCliVersion, type AgentCliVersionReader } from './agent-cli-version-probe'
++
++// The host inventory, onboarding and update check overlap. Never reuse this on a chat launch.
++const REUSE_MS = 15_000
++let recent: { key: string; at: number; read: ReturnType<AgentCliVersionReader> } | undefined
++let generation = 0
++
++export function forgetBackgroundAgyVersion(): void {
++  generation++
++  recent = undefined
++}
++
++onAgentsRefreshedOnHost((explicit) => {
++  if (explicit) {
++    forgetBackgroundAgyVersion()
++  }
++})
++
++export const readBackgroundAgyVersion: AgentCliVersionReader = async (input) => {
++  const { program, cwd, env } = input
++  if (
++    process.platform !== 'win32' ||
++    !isAbsolute(program) ||
++    basename(program).toLowerCase() !== 'agy.exe' ||
++    !env ||
++    !cwd ||
++    input.operation ||
++    input.timeoutMs !== undefined ||
++    input.prefixArgs?.length
++  ) {
++    return readAgentCliVersion(input)
++  }
++  const epoch = generation
++  const binary = await fileIdentity(program)
++  if (!binary || epoch !== generation) {
++    return readAgentCliVersion(input)
++  }
++  // The digest avoids retaining the launch environment or any credentials in it.
++  const key = createHash('sha256')
++    .update(
++      JSON.stringify([
++        program,
++        binary.stamp,
++        cwd,
++        Object.keys(env)
++          .sort()
++          .map((k) => [k, env[k]])
++      ])
++    )
++    .digest('hex')
++  const at = performance.now()
++  if (recent?.key === key && at - recent.at < REUSE_MS) {
++    return recent.read
++  }
++  const read = readAgentCliVersion(input)
++  recent = { key, at, read }
++  let ok = false
++  try {
++    const result = await read
++    ok = result.version !== null
++    return result
++  } finally {
++    if (!ok && recent?.read === read) {
++      recent = undefined
++    }
++  }
++}
+--- a/src/main/claude/cli-capabilities/claude-cli-flag-prewarm.ts
++++ b/src/main/claude/cli-capabilities/claude-cli-flag-prewarm.ts
+@@ -10,7 +10,7 @@
+ 
+ const MAX_PREWARMED_FOLDERS = 4
+ 
+-// Probe home and stored local chat folders; cwd-specific shims may select different CLIs.
++// Windows CLI probes start a full runtime. Warm only actual local chats there.
+ export async function prewarmClaudeCliFlags(
+   deps: ClaudeEnvDeps & {
+     cliFlags: Pick<ClaudeCliFlagSupport, 'prewarm'>
+@@ -18,8 +18,7 @@
+   }
+ ): Promise<void> {
+   try {
+-    const sources = await resolveClaudeChildEnvSources(deps)
+-    const folders = new Set([homedir()])
++    const folders = new Set(process.platform === 'win32' ? [] : [homedir()])
+     for (const sessionId of deps.store.listVisibleSessionIds()) {
+       if (folders.size >= MAX_PREWARMED_FOLDERS) {
+         break
+@@ -34,6 +33,10 @@
+         folders.add(record.launchDirectory)
+       }
+     }
++    if (folders.size === 0) {
++      return
++    }
++    const sources = await resolveClaudeChildEnvSources(deps)
+     const env = await claudeProbeEnvAsync(sources)
+     for (const cwd of folders) {
+       deps.cliFlags.prewarm({ command: sources.command, prefixArgs: sources.prefixArgs, cwd, env })
+--- a/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts
++++ b/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts
+@@ -9,6 +9,7 @@
+   launchableRelease,
+   type AgentCliVersionCheck
+ } from '../../../agent-launch/preflight/agent-cli-version-probe'
++import { readBackgroundAgyVersion } from '../../../agent-launch/preflight/background-agy-version'
+ import {
+   resolveStructuredAgentSessionCreateSupport,
+   warnStructuredAgentSessionCreateUnsupported,
+@@ -82,7 +83,8 @@
+       cwd: await once(),
+       env: launch.env
+     },
+-    check.minimumVersions
++    check.minimumVersions,
++    !refreshShellOnMiss && agent === 'antigravity' ? readBackgroundAgyVersion : undefined
+   )
+ }
+ 
+--- a/src/renderer/src/components/bots/avatar-generation-capability-store.ts
++++ b/src/renderer/src/components/bots/avatar-generation-capability-store.ts
+@@ -2,6 +2,7 @@
+ // render whether it has a Generate face. Fetched after startup settles and again on each open.
+ import { useEffect, useSyncExternalStore } from 'react'
+ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
++import { isWindowsUserAgent } from '@/app-shell/platform/user-agent-platform'
+ import { useAppStore } from '@/store'
+ import { scheduleAfterInputQuiet } from '@/lib/window-activity/input-quiet-scheduler'
+ import type {
+@@ -56,7 +57,11 @@
+         // A bridge without this namespace (web fallbacks) answers undefined: no Generate.
+         publish(Array.isArray(found?.agents) ? found.agents : [])
+       },
+-      () => {}
++      () => {
++        if (agents === null) {
++          publish([])
++        }
++      }
+     )
+     .finally(() => {
+       checking = null
+@@ -94,12 +99,16 @@
+  *  and again whenever the launcher detects a different set of installed agents. */
+ export function usePrefetchAvatarCapability(): void {
+   useEffect(() => {
+-    const cancel = scheduleAfterInputQuiet(refreshAvatarCapability, {
+-      delayMs: 3_000,
+-      quietMs: 500,
+-      idleTimeoutMs: 2_000,
+-      maxWaitMs: 10_000
+-    })
++    // On Windows the picker already refreshes on mount. Avoid three speculative CLI launches.
++    const onDemand = isWindowsUserAgent()
++    const cancel = onDemand
++      ? null
++      : scheduleAfterInputQuiet(refreshAvatarCapability, {
++          delayMs: 3_000,
++          quietMs: 500,
++          idleTimeoutMs: 2_000,
++          maxWaitMs: 10_000
++        })
+     let seenIds = useAppStore.getState().detectedAgentIds
+     let seen = detectedAgentsKey(seenIds)
+     const unsubscribe = useAppStore.subscribe((state) => {
+@@ -114,12 +123,12 @@
+       const first = seen === null
+       seen = key
+       // The first detection only confirms what the startup check will ask anyway.
+-      if (!first && key !== null) {
++      if (!first && key !== null && (!onDemand || listeners.size > 0)) {
+         refreshAvatarCapability()
+       }
+     })
+     return () => {
+-      cancel()
++      cancel?.()
+       unsubscribe()
+     }
+   }, [])
+--- a/src/renderer/src/components/bots/AvatarGenerateFace.tsx
++++ b/src/renderer/src/components/bots/AvatarGenerateFace.tsx
+@@ -294,7 +294,9 @@
+       <DescriptionField face={face} onClose={onClose} onSignIn={signIn} />
+       {face.agents.length === 0 ? (
+         <p className="mt-1.5 text-xs text-muted-foreground">
+-          {t('bots.avatar.generate.needsAgent', 'Needs Codex or Grok signed in.')}
++          {face.checkingAgents
++            ? t('bots.settingsView.accountChecking', 'Checking…')
++            : t('bots.avatar.generate.needsAgent', 'Needs Codex or Grok signed in.')}
+         </p>
+       ) : null}
+       <BotPictureRowFold open={note !== null}>
+--- a/src/renderer/src/components/bots/use-avatar-generation.ts
++++ b/src/renderer/src/components/bots/use-avatar-generation.ts
+@@ -61,6 +61,7 @@
+   { owner, onFailed }: AvatarGenerationOptions = {}
+ ): {
+   agents: readonly AvatarImageAgentStatus[]
++  checkingAgents: boolean
+   /** null while no ready capable agent was found. */
+   agent: AvatarImageAgent | null
+   selectAgent: (agent: AvatarImageAgent) => void
+@@ -79,7 +80,8 @@
+   /** Names this host's picture choices for a bot not yet made, for `noteBotPictureChoice`. */
+   choiceKey: string
+ } {
+-  const agents = useAvatarCapability() ?? NO_AGENTS
++  const capability = useAvatarCapability()
++  const agents = capability ?? NO_AGENTS
+   const remembered = useAppStoreKey('settings', (settings) => settings?.avatarGenerationAgent)
+   const [chosen, setChosen] = useState<AvatarImageAgent | null>(null)
+   const agent = pickAvatarAgent(agents, chosen, remembered)
+@@ -194,6 +196,7 @@
+ 
+   return {
+     agents,
++    checkingAgents: capability === null,
+     agent,
+     selectAgent,
+     run,
