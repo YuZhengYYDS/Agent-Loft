@@ -87,7 +87,7 @@ export function buildBareOrcaDispatcherScript(launcherPath: string): string {
     '  exit 127',
     '}',
     // An agent's `orca …` must never start a talking screen reader, even once Orca is gone.
-    'if [ -n "${ORCA_CLI_BIN_DIR-}${ORCA_PANE_KEY-}${ORCA_USER_DATA_PATH-}" ]; then',
+    'if [ -n "${AGENT_LOFT_CLI_BIN_DIR-}${AGENT_LOFT_PANE_KEY-}${AGENT_LOFT_USER_DATA_PATH-}${ORCA_CLI_BIN_DIR-}${ORCA_PANE_KEY-}${ORCA_USER_DATA_PATH-}" ]; then',
     '  [ -x "$launcher" ] && exec "$launcher" "$@"',
     '  gone',
     'fi',

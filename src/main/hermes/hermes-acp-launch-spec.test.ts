@@ -137,6 +137,10 @@ describe('Hermes chat account home', () => {
       ...launch,
       spec: { ...launch.spec, sharedToolProcess: undefined }
     })
-    expect(resolveProviderChildEnv(dedicated, {})).toEqual(env)
+    expect(resolveProviderChildEnv(dedicated, {})).toEqual({
+      HERMES_HOME: root,
+      AGENT_LOFT_CHAT_SCRATCH_DIR: 'b',
+      AGENT_LOFT_CHAT_VISUALS_DIR: 'old-b'
+    })
   })
 })

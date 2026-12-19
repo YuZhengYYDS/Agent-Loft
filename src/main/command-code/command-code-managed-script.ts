@@ -8,6 +8,7 @@ import {
   buildPosixHookSpoolLines,
   buildWindowsHookEnvironmentGuardLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
+import { agentLoftEnvName } from '../../shared/loft-env'
 
 export type CommandCodeManagedScriptTarget = 'local' | 'posix'
 
@@ -73,7 +74,7 @@ export function buildCommandCodeManagedScript(
     '      __orca_env=$(ps eww -p "$__orca_pid" -o command= 2>/dev/null | tr " " "\\n")',
     '    fi',
     // A scrubbed hook may recover identity, but must never cross a background launch.
-    `    if printf '%s\\n' "$__orca_env" | grep -qx '${ORCA_AGENT_HOOKS_DISABLED_ENV}=1'; then return 1; fi`,
+    `    if printf '%s\\n' "$__orca_env" | grep -qx -e '${ORCA_AGENT_HOOKS_DISABLED_ENV}=1' -e '${agentLoftEnvName(ORCA_AGENT_HOOKS_DISABLED_ENV)}=1'; then return 1; fi`,
     '    __orca_value=$(printf "%s\\n" "$__orca_env" | sed -n "s/^${__orca_name}=//p" | head -n 1)',
     '    if [ -n "$__orca_value" ]; then',
     '      printf "%s\\n" "$__orca_value"',
@@ -84,7 +85,7 @@ export function buildCommandCodeManagedScript(
     '  return 1',
     '}',
     '__orca_fill_token_from_ancestor() {',
-    '  __orca_value=$(__orca_read_ancestor_var ORCA_AGENT_HOOK_TOKEN) || return 0',
+    '  __orca_value=$(__orca_read_ancestor_var AGENT_LOFT_AGENT_HOOK_TOKEN || __orca_read_ancestor_var ORCA_AGENT_HOOK_TOKEN) || return 0',
     '  [ -n "$__orca_value" ] && export "ORCA_AGENT_HOOK_TOKEN=$__orca_value"',
     '}',
     '__orca_endpoint_value() {',

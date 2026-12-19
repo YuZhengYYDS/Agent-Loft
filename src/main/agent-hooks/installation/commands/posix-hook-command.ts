@@ -4,10 +4,11 @@ import {
   POSIX_HOOK_STDIN_BACKGROUND_DRAIN_COMMAND,
   POSIX_HOOK_STDIN_DRAIN_COMMAND
 } from '../scripts/hook-stdin-contract'
+import { posixLoftEnvPresence } from '../../../../shared/loft-env-preamble'
 
 // Global hooks also fire outside Orca, where only the drain runs; the alias covers agents that scrub the key.
 // Default-form variables survive Grok prechecks.
-export const POSIX_ORCA_PANE_GUARD = `[ -n "\${ORCA_PANE_KEY-}\${${ORCA_SCRUB_SAFE_PANE_ENV}-}" ]`
+export const POSIX_ORCA_PANE_GUARD = `[ -n "${posixLoftEnvPresence(['PANE_KEY', ORCA_SCRUB_SAFE_PANE_ENV.slice('ORCA_'.length)])}" ]`
 
 // Read by the hook script: the entry runs async, so its output is ignored and nothing waits on it.
 export const POSIX_HOOK_ASYNC_FLAG = 'export ORCA_HOOK_ASYNC=1; '

@@ -10,6 +10,7 @@ import {
   type DetachedRustPtyHostOptions,
   type RustPtyHostEndpoint
 } from './rust-pty-host-endpoint'
+import { withAgentLoftEnv } from '../../../shared/loft-env'
 
 let ensureSpawnHelperPromise: Promise<void> | null = null
 
@@ -51,7 +52,7 @@ export async function spawnNodePtyFallback(
         cols: options.cols ?? 80,
         rows: options.rows ?? 24,
         ...(options.cwd ? { cwd: options.cwd } : {}),
-        ...(options.env ? { env: options.env } : {}),
+        ...(options.env ? { env: withAgentLoftEnv(options.env) } : {}),
         ...(process.platform === 'win32' ? { useConptyDll } : {})
       }),
     file

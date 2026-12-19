@@ -7,6 +7,7 @@ import {
   type AgentStartupShell
 } from './tui-agent-startup-shell'
 import { startupProgramTokenIndex } from './powershell-call-operator'
+import { agentLoftEnvName } from '../../loft-env'
 
 const QUERY_ENV_LIMIT = 24_000
 const QUERY_PLACEHOLDER = '__ORCA_HERMES_STARTUP_QUERY__'
@@ -16,6 +17,7 @@ const POWERSHELL_QUERY_VARIABLE = 'orcaHermesStartupQuery'
 const POWERSHELL_NATIVE_QUERY_VARIABLE = 'orcaHermesNativeQuery'
 
 export const ORCA_HERMES_STARTUP_QUERY_ENV = 'ORCA_HERMES_STARTUP_QUERY'
+const POSIX_QUERY_ENV = agentLoftEnvName(ORCA_HERMES_STARTUP_QUERY_ENV)
 
 function encodePosixEvalScript(command: string): string {
   return Array.from(
@@ -158,7 +160,7 @@ function buildQueryCommand(argv: string[], shell: AgentStartupShell): string {
   )
   const encodedInvocation = encodePosixEvalScript(invocation)
   // Keep the wrapper single-quote-safe for POSIX/pwsh; decode dynamic argv only inside known sh grammar.
-  const script = `${POSIX_QUERY_VARIABLE}="\${${ORCA_HERMES_STARTUP_QUERY_ENV}}"; unset ${ORCA_HERMES_STARTUP_QUERY_ENV}; eval "$(printf %b "${encodedInvocation}")"`
+  const script = `${POSIX_QUERY_VARIABLE}="\${${POSIX_QUERY_ENV}}"; unset ${POSIX_QUERY_ENV}; eval "$(printf %b "${encodedInvocation}")"`
   // Outer quoting is parsed by the typing shell, even though the body uses sh; octal payload escapes only happen to survive POSIX quoting in fish.
   return `sh -c ${quoteStartupArg(script, shell)}`
 }

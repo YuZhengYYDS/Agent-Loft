@@ -3,6 +3,7 @@ import {
   CLAUDE_PROFILE_POINTER_ENV,
   CLAUDE_USER_CONFIG_DIR_ENV
 } from '../../agent-accounts/claude/claude-profile-routing'
+import { agentLoftEnvName } from '../../loft-env'
 import { findAgentExecutableIndex } from './agent-executable-args'
 import {
   isPosixStartupShell,
@@ -17,9 +18,16 @@ export type ClaudeResumeFolder =
   | { kind: 'system-default' }
 
 const CLAUDE_CONFIG_DIR_ENV = 'CLAUDE_CONFIG_DIR'
-const CLAUDE_RESUME_FOLDER_ENV = [CLAUDE_CONFIG_DIR_ENV, CLAUDE_PROFILE_POINTER_ENV]
+const SHELL_PROFILE_POINTER_ENV = agentLoftEnvName(CLAUDE_PROFILE_POINTER_ENV)
+const CLAUDE_RESUME_FOLDER_ENV = [
+  CLAUDE_CONFIG_DIR_ENV,
+  SHELL_PROFILE_POINTER_ENV,
+  CLAUDE_PROFILE_POINTER_ENV
+]
 // A pointer file naming no account, which the `claude` function runs as System default.
-const SYSTEM_DEFAULT_WORD = `${CLAUDE_PROFILE_POINTER_ENV}=/dev/null`
+const SYSTEM_DEFAULT_WORD = `${SHELL_PROFILE_POINTER_ENV}=/dev/null`
+// What 1.7.0 typed for System default.
+const LEGACY_SYSTEM_DEFAULT_WORD = `${CLAUDE_PROFILE_POINTER_ENV}=/dev/null`
 
 // Shells, by name, known to run `NAME=value command` with the assignment on that command alone.
 const PER_COMMAND_ASSIGNMENT_SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish'])
@@ -54,7 +62,11 @@ export const isClaudeLaunchWord = (word: string): boolean =>
 /** A word claudeResumeFolderPrefix puts before `claude`: the tokenizer expands no `~` or `$VAR`,
  *  so a user's own relative folder is left to the shell. */
 function isClaudeResumeFolderWord(word: string): boolean {
-  return word === SYSTEM_DEFAULT_WORD || word.startsWith(`${CLAUDE_CONFIG_DIR_ENV}=/`)
+  return (
+    word === SYSTEM_DEFAULT_WORD ||
+    word === LEGACY_SYSTEM_DEFAULT_WORD ||
+    word.startsWith(`${CLAUDE_CONFIG_DIR_ENV}=/`)
+  )
 }
 
 /** `command`'s `claude` behind the claudeResumeFolderPrefix words right before it: those words,
@@ -105,9 +117,12 @@ export function withClaudeResumeFolderEnv(
   const launched = { ...env }
   for (const word of words) {
     const at = word.indexOf('=')
-    launched[word.slice(0, at)] = word.slice(at + 1)
+    const name = word.slice(0, at)
+    launched[name === SHELL_PROFILE_POINTER_ENV ? CLAUDE_PROFILE_POINTER_ENV : name] = word.slice(
+      at + 1
+    )
   }
-  if (words.includes(SYSTEM_DEFAULT_WORD)) {
+  if (words.includes(SYSTEM_DEFAULT_WORD) || words.includes(LEGACY_SYSTEM_DEFAULT_WORD)) {
     // System default runs in the user's own folder, else Claude's default one.
     const own = launched[CLAUDE_USER_CONFIG_DIR_ENV]
     delete launched[CLAUDE_INJECTED_CONFIG_DIR_ENV]

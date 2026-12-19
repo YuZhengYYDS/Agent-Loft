@@ -35,6 +35,7 @@ import {
   type HookProcessOutcome
 } from './hook-process-result'
 import { archiveProjectEnv, type ArchiveProjectStore } from './archive-project-env'
+import { publishAgentLoftEnv } from '../../shared/loft-env'
 
 const HOOK_TIMEOUT = 120_000
 
@@ -242,6 +243,7 @@ export async function runHook(
   applyHostHookOrcaCliEnv(shellHookEnv)
   Object.assign(shellHookEnv, getSetupEnvVars(repo, cwd, options.identity))
   dropIncoherentCondaActivationEnv(shellHookEnv)
+  publishAgentLoftEnv(shellHookEnv)
 
   return Promise.all([getHookShell(), resolveHookCommand(script)]).then(
     ([shell, hookCommand]) =>

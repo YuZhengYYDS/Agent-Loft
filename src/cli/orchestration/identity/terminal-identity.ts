@@ -234,10 +234,10 @@ export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'fro
   ) {
     throw new RuntimeClientError(
       'no_active_sender_terminal',
-      'Codex ran this orchestration command without ORCA_TERMINAL_HANDLE. If Codex was started in ' +
+      'Codex ran this orchestration command without AGENT_LOFT_TERMINAL_HANDLE. If Codex was started in ' +
         'an Agent Loft terminal, its shell_environment_policy removed it, and relaunching the same way ' +
         'will not restore it. Start Codex by typing `codex` in an Agent Loft terminal, or set ' +
-        'inherit = "all" with include_only listing the variables to keep plus "ORCA_*". ' +
+        'inherit = "all" with include_only listing the variables to keep plus "AGENT_LOFT_*". ' +
         `Pass --${flagName} only with your own terminal's handle — another pane's handle would act on ` +
         'its mailbox.'
     )
@@ -246,6 +246,6 @@ export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'fro
     'no_active_sender_terminal',
     'Could not determine the calling terminal for this orchestration command. ' +
       `Pass --${flagName} with your own terminal's handle — another pane's handle would act on its mailbox — ` +
-      'or run the command inside a live Agent Loft terminal with ORCA_TERMINAL_HANDLE set.'
+      'or run the command inside a live Agent Loft terminal with AGENT_LOFT_TERMINAL_HANDLE set.'
   )
 }

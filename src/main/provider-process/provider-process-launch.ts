@@ -1,5 +1,6 @@
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
 import { removeAppImageRuntimeEnv } from '../pty/shell-startup/appimage-terminal-env'
+import { publishAgentLoftEnv } from '../../shared/loft-env'
 
 export type ProviderProcessLaunch = {
   command: string
@@ -24,5 +25,6 @@ export function resolveProviderChildEnv(
   for (const key of launch.envToDelete ?? []) {
     delete childEnv[key]
   }
+  publishAgentLoftEnv(childEnv)
   return childEnv
 }

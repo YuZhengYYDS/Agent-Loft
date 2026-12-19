@@ -9,6 +9,7 @@ import { RuntimeClientError } from '../connection/types'
 import { serveOrcaApp } from '../launch'
 import { getOptionalServeBind } from './serve-bind-flag'
 import { stripElectronRunAsNode } from '../orca-app-executable'
+import { withAgentLoftEnv } from '../../../shared/loft-env'
 import { resolveCliStatusCaller } from '../status/status-caller'
 import { getServeSuperviseValidationError } from '../serve/supervision/serve-supervised-service'
 import { getOptionalServePort } from './serve-port-flag'
@@ -40,7 +41,7 @@ async function runClaudeAgentTeams(env: Record<string, string>, args: string[]):
   return await new Promise((resolve, reject) => {
     const child = spawn('claude', withTeammateModeAuto(args), {
       stdio: 'inherit',
-      env
+      env: withAgentLoftEnv(env)
     })
     child.once('error', reject)
     child.once('exit', (code, signal) => {

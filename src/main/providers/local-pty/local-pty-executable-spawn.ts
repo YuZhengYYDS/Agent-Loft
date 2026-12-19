@@ -12,6 +12,7 @@ import {
 } from '../shell-launch/macos/tcc-login-shell'
 import { formatLocalPtyEnvironmentDiag } from '../working-directory/validation'
 import { spawnWithSystemConptyFallback } from '../../windows/bundled-conpty-fallback'
+import { withAgentLoftEnv } from '../../../shared/loft-env'
 
 let didEnsureSpawnHelperExecutable = false
 
@@ -144,6 +145,7 @@ function spawnWithConpty(
     (useConptyDll) =>
       ptySpawn(file, args, {
         ...options,
+        ...(options.env ? { env: withAgentLoftEnv(options.env) } : {}),
         ...(process.platform === 'win32' ? { useConptyDll } : {})
       }),
     file
@@ -279,7 +281,7 @@ export function spawnShellWithFallback(params: ShellSpawnParams): ShellSpawnResu
           cols,
           rows,
           cwd,
-          env
+          env: withAgentLoftEnv(env)
         })
         console.warn(
           `[pty] Primary shell "${shellPath}" failed (${primaryError ?? 'unknown error'}), fell back to "${fallback}"`

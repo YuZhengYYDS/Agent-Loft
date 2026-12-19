@@ -10,13 +10,15 @@ import {
   mkdirpRemote,
   dirnamePosix
 } from '../remote/hook-sftp-operations'
+import { withAgentLoftEnvPreamble } from '../../../../shared/loft-env-preamble'
 
 /** POSIX SSH targets only: paths and script payloads follow POSIX conventions. */
 export async function writeManagedScriptRemote(
   sftp: SFTPWrapper,
   remotePath: string,
-  content: string
+  script: string
 ): Promise<void> {
+  const content = withAgentLoftEnvPreamble(script)
   const dir = dirnamePosix(remotePath)
   await mkdirpRemote(sftp, dir)
   try {
