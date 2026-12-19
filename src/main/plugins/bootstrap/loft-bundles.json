@@ -1,0 +1,20 @@
+[
+  {
+    "legacyKey": "stablyai.orca-github-vscode-theme",
+    "legacyHash": "7e17af8557dd0163ee0bc74aca3a6eb227f00bdd4b2ca04a68d78d891a24afb3",
+    "pluginKey": "yuzhengyyds.agent-loft-github-vscode-theme",
+    "contentHash": "62dbb2daa109d83f1a8ec3e28990e59b5dbc3ecf1448201dd920af86b3ddaf6a"
+  },
+  {
+    "legacyKey": "stablyai.orca-multipass-recipes",
+    "legacyHash": "577329442a4e838c367acdd64e7e8b9918d84af14884335a649b3e76ce4d7b09",
+    "pluginKey": "yuzhengyyds.agent-loft-multipass-recipes",
+    "contentHash": "8497fd0177e99cd3fdec4be537c820172a0b59a8c249b84a263cc5420e2ac2f6"
+  },
+  {
+    "legacyKey": "stablyai.orca-vscode-default-themes",
+    "legacyHash": "ce11b29f4c21bedeaa3613e7ce9c4a6863f800e6945754ad1e36d04e24991139",
+    "pluginKey": "yuzhengyyds.agent-loft-vscode-default-themes",
+    "contentHash": "e7342a5a544923893c6dd7e53a776d578973569558270f0babc8b7a079f3e3be"
+  }
+]

@@ -37,6 +37,9 @@ export class PluginBundledBootstrapCoordinator {
       root: this.options.root,
       userDataPath: this.options.userDataPath,
       hostVersion: this.options.hostVersion,
+      ...(this.options.migratePreferences
+        ? { migratePreferences: this.options.migratePreferences }
+        : {}),
       ...(this.options.blockedPluginReason
         ? { blockedPluginReason: this.options.blockedPluginReason }
         : {}),

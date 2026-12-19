@@ -3,6 +3,7 @@ import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-h
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
 import { approveBundledPluginsFromStore } from '../../plugins/bootstrap/plugin-bundled-approval'
+import { migrateBundledPreferences } from '../../plugins/bootstrap/loft-plugin-preferences'
 import { PluginBundledBootstrapCoordinator } from '../../plugins/bootstrap/plugin-bundled-bootstrap-coordinator'
 import type { clearRemovedPluginSettings } from '../../plugins/installation/plugin-removal-settings'
 import type { clearPluginFrameStorage } from '../../plugins/panels/guest-isolation/plugin-frame-guest-sessions'
@@ -51,6 +52,18 @@ export function createLazyBundledPluginBootstrapRequester(
       hostVersion: pluginHostVersion(app.getVersion()),
       isEnabled: () => isPluginSystemEffectivelyEnabled(store.getSettings()),
       blockedPluginReason: (pluginKey) => core.pluginKillListService?.reason(pluginKey) ?? null,
+      migratePreferences: async (legacyKey, pluginKey) => {
+        // Initial discovery may still be finding the user's development overrides.
+        await pluginService.whenReady()
+        if (
+          pluginService.findValidPlugin(legacyKey)?.isDev ||
+          pluginService.findValidPlugin(pluginKey)?.isDev
+        ) {
+          return false
+        }
+        migrateBundledPreferences(store, legacyKey, pluginKey)
+        return true
+      },
       // Load both retirement helpers and persist pending-clear marker before removal starts.
       beforeRetire: async (pluginKey) => {
         const helpers = await loadRetirementHelpers()

@@ -12,6 +12,10 @@ import { inspectPluginInstallTree } from '../installation/plugin-install-staging
 import { readPluginCurrentPointer } from '../installation/plugin-current-pointer'
 import { hashPluginTree } from '../artifacts/plugin-content-hash'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import loftBundles from './loft-bundles.json'
+
+const bundledIdentity = (key: string): boolean =>
+  hasOfficialPluginPublisher(key) || loftBundles.some((pin) => pin.pluginKey === key)
 
 export const BUNDLED_PLUGIN_INDEX_FILENAME = 'bundled-plugins.json'
 const BUNDLED_PLUGIN_INDEX_MAX_BYTES = 64 * 1024
@@ -28,8 +32,8 @@ const bundledPluginIndexSchema = lazyZodSchema(() =>
                 .string()
                 .refine(isQualifiedPluginKey, 'invalid qualified plugin identity')
                 .refine(
-                  hasOfficialPluginPublisher,
-                  'bundled plugins must use the official publisher'
+                  bundledIdentity,
+                  'bundled plugins must use the official publisher or a pinned Agent Loft identity'
                 ),
               path: pluginRelativeDirectorySchema,
               contentHash: z.string().regex(/^[0-9a-f]{64}$/)
@@ -42,6 +46,14 @@ const bundledPluginIndexSchema = lazyZodSchema(() =>
     .superRefine((index, ctx) => {
       const keys = new Set<string>()
       for (const [entryIndex, plugin] of index.plugins.entries()) {
+        const pin = loftBundles.find((entry) => entry.pluginKey === plugin.pluginKey)
+        if (pin && (plugin.path !== pin.pluginKey || plugin.contentHash !== pin.contentHash)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['plugins', entryIndex],
+            message: 'unexpected Agent Loft bundle'
+          })
+        }
         if (keys.has(plugin.pluginKey)) {
           ctx.addIssue({
             code: 'custom',
@@ -97,7 +109,7 @@ async function readBundledPluginIndex(
 
 /** Whether this release ships the plugin; false when the index can't be read. */
 export async function isBundledPluginKey(root: string, pluginKey: string): Promise<boolean> {
-  if (!hasOfficialPluginPublisher(pluginKey)) {
+  if (!bundledIdentity(pluginKey)) {
     return false
   }
   const index = await readBundledPluginIndex(root).catch(() => null)
@@ -134,6 +146,8 @@ export async function bootstrapBundledPlugins(options: {
   userDataPath: string
   hostVersion: string
   blockedPluginReason?: (pluginKey: string) => string | null
+  /** Return false to keep both the previous installation and its settings. */
+  migratePreferences?: (legacyKey: string, pluginKey: string) => boolean | Promise<boolean>
   /** Runs before a retired plugin's files are deleted, e.g. to revoke its consent. */
   beforeRetire?: (pluginKey: string) => void | Promise<void>
   /** Runs after a retired plugin's files are gone, e.g. to clear its frame storage. */
@@ -149,6 +163,19 @@ export async function bootstrapBundledPlugins(options: {
     errors: []
   }
   for (const entry of index.plugins) {
+    const pin = loftBundles.find((item) => item.pluginKey === entry.pluginKey)
+    const legacy = pin && lock.plugins[pin.legacyKey]
+    // Never replace a user's catalog or custom install, including a modified former bundle.
+    if (
+      pin &&
+      legacy &&
+      (legacy.source.kind !== 'bundled' ||
+        legacy.source.bundleId !== pin.legacyKey ||
+        legacy.contentHash !== pin.legacyHash ||
+        !(await bundledInstallIsIntact(pluginsDir, pin.legacyKey, pin.legacyHash)))
+    ) {
+      continue
+    }
     const locked = lock.plugins[entry.pluginKey]
     // Why: a catalog install or update of the same plugin is the user's choice; never downgrade it.
     if (locked && locked.source.kind !== 'bundled') {
@@ -161,6 +188,10 @@ export async function bootstrapBundledPlugins(options: {
       (await bundledInstallIsIntact(pluginsDir, entry.pluginKey, entry.contentHash))
     ) {
       result.unchanged.push(entry.pluginKey)
+      continue
+    }
+    // Never repair over a modified local edition or an unrecognized lock.
+    if (pin && locked) {
       continue
     }
     try {
@@ -196,6 +227,19 @@ export async function bootstrapBundledPlugins(options: {
   }
   // Why: a release that drops a bundled plugin must not leave it installed but unremovable.
   const shipped = new Set(index.plugins.map((entry) => entry.pluginKey))
+  // Only the verified, successfully published replacement can take over preferences.
+  // A missing entry, blocked update, failed install or dev override must keep the old one.
+  const verified = new Set([...result.installed, ...result.unchanged])
+  for (const { legacyKey, pluginKey } of loftBundles) {
+    if (
+      !lock.plugins[legacyKey] ||
+      !verified.has(pluginKey) ||
+      options.blockedPluginReason?.(pluginKey) ||
+      !(await options.migratePreferences?.(legacyKey, pluginKey))
+    ) {
+      shipped.add(legacyKey)
+    }
+  }
   for (const [pluginKey, locked] of Object.entries(lock.plugins)) {
     if (locked.source.kind !== 'bundled' || shipped.has(pluginKey)) {
       continue

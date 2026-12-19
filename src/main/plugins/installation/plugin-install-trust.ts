@@ -1,4 +1,5 @@
 import type { PluginInstallSource } from '../../../shared/plugins/installation/plugin-install-lockfile'
+import loftBundles from '../bootstrap/loft-bundles.json'
 import {
   isOfficialMarketplaceGitSource,
   isOfficialOrganizationGitSource,
@@ -8,8 +9,17 @@ import {
 
 export function pluginInstallTrustError(
   pluginKey: string,
-  source: PluginInstallSource
+  source: PluginInstallSource,
+  contentHash?: string
 ): string | null {
+  const pin = loftBundles.find((entry) => entry.pluginKey === pluginKey)
+  if (pin) {
+    return source.kind === 'bundled' &&
+      source.bundleId === pluginKey &&
+      pin.contentHash === contentHash
+      ? null
+      : 'Agent Loft requires the exact bundled plugin release'
+  }
   if (source.kind === 'bundled') {
     return source.bundleId === pluginKey && hasOfficialPluginPublisher(pluginKey)
       ? null

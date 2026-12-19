@@ -7,6 +7,7 @@ import { enableIfDataPlugin } from '../catalog/plugin-one-click-enable'
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
 import { applyPluginConsent } from '../activation/plugin-enablement'
 import type { PluginService } from '../plugin-service'
+import loftBundles from './loft-bundles.json'
 
 /**
  * Turns on shipped plugins that are content only, as a catalog click would; Orca's own release
@@ -24,9 +25,11 @@ export async function approveBundledContentPlugins(input: {
 }): Promise<void> {
   for (const pluginKey of input.pluginKeys) {
     const plugin = input.findValidPlugin(pluginKey)
+    const pin = loftBundles.find((entry) => entry.pluginKey === pluginKey)
     const { consents, disabledPlugins } = input.readConsentState()
     if (
       !plugin ||
+      (pin && (plugin.isDev || plugin.contentHash !== pin.contentHash)) ||
       disabledPlugins.includes(pluginKey) ||
       consents[pluginKey] === plugin.consentFingerprint
     ) {

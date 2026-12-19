@@ -164,7 +164,11 @@ export async function installStagedPluginTree(input: {
   if (!sourceInspection.ok) {
     return sourceInspection
   }
-  const trustError = pluginInstallTrustError(sourceInspection.pluginKey, input.source)
+  const trustError = pluginInstallTrustError(
+    sourceInspection.pluginKey,
+    input.source,
+    sourceInspection.contentHash
+  )
   if (trustError) {
     return { ok: false, error: trustError }
   }
