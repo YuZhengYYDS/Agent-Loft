@@ -6,6 +6,7 @@ import { isLocalEnvironmentSelector } from '../hosts/local-environment-selector'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { getPresentNonBlankRepeatedStringFlag } from '../arguments/flags'
+import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 import { writeStdoutLine } from '../output/stdout-line'
 import { skillsCliAgentAliases } from './skills-cli-agent-aliases'
 import { loadCanonicalGuides, type BundledSkillGuide } from './bundled-skill-guide-table'
@@ -110,8 +111,8 @@ function formatSkillSelectionHelp(verb: SkillMutationVerb, skillNames: string[])
     `Choose one or more skills to ${verb}:`,
     ...skillNames.map((name) => `  ${name}`),
     '',
-    `Usage: orca skills ${verb} --skill <name> [--skill <name> ...]`,
-    `   or: orca skills ${verb} --all`
+    `Usage: ${resolveInvokedCliCommand()} skills ${verb} --skill <name> [--skill <name> ...]`,
+    `   or: ${resolveInvokedCliCommand()} skills ${verb} --all`
   ].join('\n')
 }
 
@@ -131,10 +132,10 @@ function rejectNonlocalSkillMutationFlags(
   }
   rejectRemoteSelectionFlags(
     nonlocalFlags,
-    `orca skills ${verb}; it writes on the machine that runs it`,
+    `${resolveInvokedCliCommand()} skills ${verb}; it writes on the machine that runs it`,
     {
       nextSteps: [
-        `Run \`orca skills ${verb}\` on the machine whose agents need the skills.`,
+        `Run \`${resolveInvokedCliCommand()} skills ${verb}\` on the machine whose agents need the skills.`,
         'Drop the flag to write on this machine.'
       ]
     }
@@ -160,9 +161,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
     if (process.env.ORCA_CLI_CWD) {
       throw new RuntimeClientError(
         'invalid_environment',
-        `orca skills ${verb} writes to the machine that runs it, but this shell forwards ` +
-          `orca to the Orca host. Run the same orca skills ${verb} command on the machine ` +
-          "you want it on, where it can detect that host's agents."
+        `This shell forwards commands to the Agent Loft host. Run \`${resolveInvokedCliCommand()} skills ${verb}\` directly on the machine whose agents need the skills.`
       )
     }
 
@@ -192,7 +191,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
         : []
     const notInstalledLines = notInstalled.map(
       (name) =>
-        `${name}: not installed, so skipped. Install it with: orca skills install --skill ${name}`
+        `${name}: not installed, so skipped. Install it with: ${resolveInvokedCliCommand()} skills install --skill ${name}`
     )
     // Why the home's own separator: path.join would mix them for a home from another OS.
     const backupFolder = collapseHomePath(
@@ -203,7 +202,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       ? [
           '',
           'Rerun with --force to replace skipped copies where possible. ' +
-            `Orca moves each copy it replaces, including any extra files, to ${backupFolder} first.`
+            `Agent Loft moves each copy it replaces, including any extra files, to ${backupFolder} first.`
         ]
       : []
 
@@ -266,7 +265,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       )
     ])
     if (lines.length === 0 && notInstalledLines.length === 0) {
-      lines.push('No Orca skills are installed here, so there is nothing to update.')
+      lines.push('No Agent Loft skills are installed here, so there is nothing to update.')
     }
     writeStdoutLine([...lines, ...notInstalledLines, ...forceHint].join('\n'))
   }

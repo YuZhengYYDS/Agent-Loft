@@ -10,6 +10,8 @@ import type {
   BundledSkillOpOutcome,
   BundledSkillPlan
 } from '../../shared/skills/bundled/bundled-skill-plan'
+import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
+import { describeOutcomeOpLines } from './bundled-skill-install-lines'
 import { dispatch } from '../dispatch/dispatch'
 import { RuntimeClient } from '../runtime/client'
 import { REPEATED_FLAG_SEPARATOR } from '../arguments/args'
@@ -191,5 +193,67 @@ describe('bundled skill CLI blank skill entries', () => {
     ).rejects.toThrow('Missing value for --skill')
     expect(previewBundledSkillInstall).not.toHaveBeenCalled()
     expect(installBundledSkills).not.toHaveBeenCalled()
+  })
+})
+
+describe('local skill installation messages', () => {
+  async function output(verb: 'install' | 'update', flags: [string, string | boolean][]) {
+    const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true)
+    await dispatch(['skills', verb], {
+      flags: new Map(flags),
+      client: new RuntimeClient(PROFILE, undefined, null, null, 'orca'),
+      cwd: HOME,
+      json: false
+    })
+    return String(stdout.mock.calls[0]?.[0])
+  }
+
+  it.each(['install', 'update'] as const)('explains how to run %s locally', async (verb) => {
+    const command = resolveInvokedCliCommand()
+    expect(await output(verb, [])).toContain(`Usage: ${command} skills ${verb} --skill`)
+    vi.stubEnv('ORCA_CLI_CWD', '/forwarded')
+    await expect(
+      output(verb, [
+        ['all', true],
+        ['dry-run', true]
+      ])
+    ).rejects.toThrow(
+      `This shell forwards commands to the Agent Loft host. Run \`${command} skills ${verb}\``
+    )
+    expect(localBundledSkillInput).not.toHaveBeenCalled()
+  })
+
+  it('shows a missing skill by its original ID without starting installation', async () => {
+    vi.mocked(previewBundledSkillInstall).mockResolvedValue({ ...planFor(), skills: [] })
+    expect(
+      await output('update', [
+        ['skill', NAME],
+        ['dry-run', true]
+      ])
+    ).toContain(`Install it with: ${resolveInvokedCliCommand()} skills install --skill ${NAME}`)
+    expect(installBundledSkills).not.toHaveBeenCalled()
+  })
+
+  it('names Agent Loft when there were no installed skills', async () => {
+    vi.mocked(previewBundledSkillInstall).mockResolvedValue({ ...planFor(), skills: [] })
+    vi.mocked(installBundledSkills).mockResolvedValue({ scope: 'global', skills: [] })
+    expect(await output('update', [['all', true]])).toContain(
+      'No Agent Loft skills are installed here'
+    )
+  })
+
+  it.each(['in-place', 'moved-aside'] as const)('names the retained %s copy once', (source) => {
+    const message = describeOutcomeOpLines(
+      NAME,
+      {
+        path: SHARED,
+        kind: 'replace',
+        status: 'failed',
+        backupRefusal: { path: FORMER, source, onlyNotice: true }
+      },
+      BACKUP
+    ).join(' ')
+    expect(message).toContain(FORMER)
+    expect(message).toContain("Agent Loft won't")
   })
 })
