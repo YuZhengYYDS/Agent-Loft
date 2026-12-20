@@ -13,6 +13,7 @@ import {
   ANTIGRAVITY_EVENTS,
   ANTIGRAVITY_HOOK_BUNDLE_NAME,
   ANTIGRAVITY_MANAGED_SCRIPT_FILE_NAMES,
+  LEGACY_ANTIGRAVITY_HOOK_BUNDLE_NAME,
   type AntigravityEvent
 } from './hook-events'
 import {
@@ -36,8 +37,11 @@ export {
   WINDOWS_ANTIGRAVITY_HOOK_TIMEOUT_SECONDS
 } from './hook-timeout-policy'
 
-export function getBundle(config: HooksConfig): Record<string, unknown> {
-  const existing = config[ANTIGRAVITY_HOOK_BUNDLE_NAME]
+export function getBundle(
+  config: HooksConfig,
+  bundleName: string = ANTIGRAVITY_HOOK_BUNDLE_NAME
+): Record<string, unknown> {
+  const existing = config[bundleName]
   return isPlainObject(existing) ? { ...existing } : {}
 }
 
@@ -185,6 +189,46 @@ function removeManagedCommandsFromBundle(
   return { bundle: next, removed }
 }
 
+/** Takes Agent Loft's hooks out of one bundle, dropping the key once nothing is left in it. */
+function removeManagedCommandsFromKey(
+  config: HooksConfig,
+  bundleName: string,
+  isManagedCommand: ManagedCommandPredicate,
+  raw?: string | null
+): boolean {
+  if (!isPlainObject(config[bundleName])) {
+    return false
+  }
+  const { bundle, removed } = removeManagedCommandsFromBundle(
+    getBundle(config, bundleName),
+    isManagedCommand,
+    indexRawAntigravityBundleFields(raw, bundleName)
+  )
+  if (!removed) {
+    return false
+  }
+  if (Object.keys(bundle).length === 0) {
+    delete config[bundleName]
+  } else {
+    config[bundleName] = bundle
+  }
+  return true
+}
+
+/** The hooks 1.7.x installed under its bundle key; the user's own entries there stay. */
+export function legacyBundleHasManagedCommand(
+  config: HooksConfig,
+  isManagedCommand: ManagedCommandPredicate,
+  raw?: string | null
+): boolean {
+  return removeManagedCommandsFromKey(
+    structuredClone(config),
+    LEGACY_ANTIGRAVITY_HOOK_BUNDLE_NAME,
+    isManagedCommand,
+    raw
+  )
+}
+
 export function buildInstalledConfig(
   config: HooksConfig,
   commandForEvent: (event: AntigravityEvent) => string,
@@ -192,25 +236,28 @@ export function buildInstalledConfig(
   defaultTimeoutSeconds = MANAGED_HOOK_TIMEOUT_SECONDS,
   raw?: string | null
 ): void {
+  // Timeouts a user tuned on 1.7.x hooks carry over to the hooks under the new key.
+  const legacyBundle = getBundle(config, LEGACY_ANTIGRAVITY_HOOK_BUNDLE_NAME)
+  const legacyRawIndex = indexRawAntigravityBundleFields(raw, LEGACY_ANTIGRAVITY_HOOK_BUNDLE_NAME)
+  removeManagedCommandsFromKey(config, LEGACY_ANTIGRAVITY_HOOK_BUNDLE_NAME, isManagedCommand, raw)
   const existingBundle = getBundle(config)
   const rawIndex = indexRawAntigravityBundleFields(raw)
   const { bundle } = removeManagedCommandsFromBundle(existingBundle, isManagedCommand, rawIndex)
 
   for (const event of ANTIGRAVITY_EVENTS) {
-    const previous = existingBundle[event.eventName]
+    const current = existingBundle[event.eventName]
+    const legacy = legacyBundle[event.eventName]
+    const [previous, previousRaw] = Array.isArray(current)
+      ? [current, rawIndex?.get(event.eventName)]
+      : [legacy, legacyRawIndex?.get(event.eventName)]
     const timeout = Array.isArray(previous)
-      ? resolveManagedHookTimeout(
-          previous,
-          rawIndex?.get(event.eventName),
-          isManagedCommand,
-          defaultTimeoutSeconds
-        )
+      ? resolveManagedHookTimeout(previous, previousRaw, isManagedCommand, defaultTimeoutSeconds)
       : defaultTimeoutSeconds
-    const current = Array.isArray(bundle[event.eventName])
+    const kept = Array.isArray(bundle[event.eventName])
       ? (bundle[event.eventName] as HookDefinition[])
       : []
     bundle[event.eventName] = [
-      ...current,
+      ...kept,
       buildEventDefinition(event, commandForEvent(event), timeout)
     ]
   }
@@ -218,18 +265,19 @@ export function buildInstalledConfig(
 }
 
 export function removeInstalledConfig(config: HooksConfig, raw?: string | null): boolean {
-  const { bundle, removed } = removeManagedCommandsFromBundle(
-    getBundle(config),
-    createAntigravityManagedCommandMatcher(),
-    indexRawAntigravityBundleFields(raw)
+  const isManagedCommand = createAntigravityManagedCommandMatcher()
+  const removed = removeManagedCommandsFromKey(
+    config,
+    ANTIGRAVITY_HOOK_BUNDLE_NAME,
+    isManagedCommand,
+    raw
   )
-  if (!removed) {
-    return false
-  }
-  if (Object.keys(bundle).length === 0) {
-    delete config[ANTIGRAVITY_HOOK_BUNDLE_NAME]
-  } else {
-    config[ANTIGRAVITY_HOOK_BUNDLE_NAME] = bundle
-  }
-  return true
+  return (
+    removeManagedCommandsFromKey(
+      config,
+      LEGACY_ANTIGRAVITY_HOOK_BUNDLE_NAME,
+      isManagedCommand,
+      raw
+    ) || removed
+  )
 }

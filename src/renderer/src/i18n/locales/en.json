@@ -4355,7 +4355,7 @@
         "childViewFailed": "Claude could not open this agent. Try again in the Claude pane.",
         "parentNavigationSetup": "Claude could not open the parent conversation. Enable subagent navigation in Settings → Agents, then restart Claude in this pane.",
         "subagentNavigationPolicyBlocked": "Your organization’s Claude policy blocks plugins, so Agent Loft can’t open subagents from the sidebar.",
-        "subagentNavigationSetup": "Enable Claude CLI subagent navigation in Settings → Agents, then launch Claude 2.1.300+ in Agent Loft. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:orca-agent-view.",
+        "subagentNavigationSetup": "Enable Claude CLI subagent navigation in Settings → Agents, then launch Claude 2.1.300+ in Agent Loft. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:agent-loft-agent-view.",
         "permissionPrompt": "Answer Claude’s permission prompt before switching agents."
       },
       "wslHostWindowsDriveRefusal": {

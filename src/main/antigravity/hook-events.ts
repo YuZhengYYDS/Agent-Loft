@@ -1,6 +1,9 @@
 import { LEGACY_ANTIGRAVITY_HOOK_BUNDLE } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
 
-export const ANTIGRAVITY_HOOK_BUNDLE_NAME = LEGACY_ANTIGRAVITY_HOOK_BUNDLE
+export const ANTIGRAVITY_HOOK_BUNDLE_NAME = LOFT_AGENT_CONFIG_NAMES.antigravityHookBundle
+/** 1.7.x's key for the same bundle; install and removal clean Agent Loft's hooks out of it. */
+export const LEGACY_ANTIGRAVITY_HOOK_BUNDLE_NAME = LEGACY_ANTIGRAVITY_HOOK_BUNDLE
 
 export const ANTIGRAVITY_EVENTS = [
   {

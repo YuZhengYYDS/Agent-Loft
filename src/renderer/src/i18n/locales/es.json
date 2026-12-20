@@ -3332,7 +3332,7 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "Activa la navegación de subagentes de Claude CLI en Configuración → Agentes y luego inicia Claude 2.1.300+ en Agent Loft. Comprueba que keybindings.json siga asignando Ctrl+Alt+G, H o V a command:orca-agent-view.",
+        "subagentNavigationSetup": "Activa la navegación de subagentes de Claude CLI en Configuración → Agentes y luego inicia Claude 2.1.300+ en Agent Loft. Comprueba que keybindings.json siga asignando Ctrl+Alt+G, H o V a command:agent-loft-agent-view.",
         "permissionPrompt": "Responde a la solicitud de permiso de Claude antes de cambiar de agente.",
         "openParentConversation": "Abrir la conversación principal",
         "parentViewFailed": "Claude no pudo abrir la conversación principal. Vuelve a intentarlo en el panel de Claude.",
