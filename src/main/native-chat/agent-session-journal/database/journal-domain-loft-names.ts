@@ -15,9 +15,9 @@ import {
   compressJournalWireJson,
   decompressJournalWireBlob,
   JOURNAL_COMPRESSED_WIRE_VERSION
-} from '../journal-domain-item-wire'
+} from '../journal-domain-wire-blob'
 
-// 1.8.0 names in a 1.7.x chat journal: `orca:` item ids become `loft:`, and Agent Loft's own frames
+// 1.8.0 names in a 1.7.x chat journal: 1.7.x item ids take the `loft:` prefix, and Agent Loft's own frames
 // name `loft` as their provider. Only ids and frame providers at known places change; message text,
 // tool input and every other string keep their bytes.
 

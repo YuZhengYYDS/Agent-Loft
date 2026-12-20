@@ -1,7 +1,10 @@
 import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import SyncDatabase from '../sqlite/sync-database'
-import { journalDomainDatabasePath } from '../native-chat/agent-session-journal/database/journal-host-database'
-import { migrateJournalDomainLoftNames } from '../native-chat/agent-session-journal/database/journal-domain-migrations'
+import {
+  JOURNAL_DOMAIN_DATABASE_FILE,
+  migrateJournalDomainLoftNames
+} from '../native-chat/agent-session-journal/database/journal-domain-loft-names-migration'
 import type { JournalDomainLoftNamesHooks } from '../native-chat/agent-session-journal/database/journal-domain-loft-names'
 import type { MigrationStep, MigrationStepResult } from './migration-runner'
 import {
@@ -22,7 +25,7 @@ export function migrateJournalNames(
     return deferral
   }
   for (const dir of profileDataFolders(context.root)) {
-    const path = journalDomainDatabasePath(dir)
+    const path = join(dir, JOURNAL_DOMAIN_DATABASE_FILE)
     if (!existsSync(path)) {
       continue
     }

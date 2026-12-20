@@ -346,7 +346,7 @@ it('carries the earlier journal once for a replacement, including after it has b
         readWith: 'broken-after-restart'
       })
       // Earlier saved transcript remains intact despite the export failure.
-      expect(await journal.reads.itemBody('orca:earlier')).not.toBeNull()
+      expect(await journal.reads.itemBody('loft:earlier')).not.toBeNull()
 
       // Agent-sender turns (body.from) also carry replacement catch-up once and record the receipt.
       const agentTurnLink: AgentSessionProviderHandleLink = {
