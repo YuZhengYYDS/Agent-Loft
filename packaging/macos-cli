@@ -1,0 +1,101 @@
+#!/bin/bash
+# Adapted from Orca resources/darwin/bin/orca (MIT, see ORCA-LICENSE).
+set -euo pipefail
+
+fail() {
+    printf 'Agent Loft CLI: %s\n' "$1" >&2
+    exit 1
+}
+
+# AGENT_LOFT_* is the public spelling; this launcher and the app read the internal ORCA_* one.
+# An empty public value masks a stale internal one.
+for suffix in CLI_COMMAND CLI_HANDOFF USER_DATA_PATH DISABLE_BUN_AOT_RUNTIME BACKGROUND_LAUNCH; do
+    primary=AGENT_LOFT_$suffix
+    if [[ ${!primary+x} ]]; then
+        export "ORCA_$suffix=${!primary}"
+    fi
+done
+# Legacy handoff targets and hook shims only understand the original spelling.
+for suffix in AGENT_HOOK_TOKEN AGENT_LAUNCH_TOKEN AGENT_LAUNCH AGENT_TEAMS_TOKEN \
+    AGENT_SESSION_SPAWN_TOKEN AGENT_SESSION_TOOL_TOKEN MCP_TOKEN BOT_TOOLS_TOKEN \
+    PAIRING_CODE REMOTE_PAIRING CLOUD_AUTH_TOKEN ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION \
+    ORCHESTRATION_COMPATIBILITY_ATTACHMENT AZURE_DEVOPS_TOKEN AZURE_DEVOPS_PAT \
+    AZURE_DEVOPS_ACCESS_TOKEN BITBUCKET_API_TOKEN BITBUCKET_ACCESS_TOKEN GITEA_TOKEN \
+    POSTHOG_WRITE_KEY PROVIDER_SUPERVISOR_SPEC DATA_ACCOUNT_ORIGINAL_ENV MANAGED_POLICY_JSON; do
+    primary=AGENT_LOFT_$suffix
+    if [[ ${!primary+x} ]]; then
+        export "ORCA_$suffix=${!primary}"
+        unset "$primary"
+    fi
+done
+launcher=$(/usr/bin/readlink -f -- "${BASH_SOURCE[0]}") || fail "Cannot resolve the launcher."
+[[ $launcher == *.app/Contents/Resources/bin/agent-loft ]] || fail "Invalid launcher location: $launcher"
+contents=${launcher%/Resources/bin/agent-loft}
+trial="$contents/Resources/agent-loft-trial"
+# Honor explicit session handoffs. A trial must not inherit another install's session.
+session_cli=${ORCA_CLI_COMMAND:-}
+if [[ $session_cli == /* && ${ORCA_CLI_HANDOFF:-} != "$session_cli" &&
+      -f $session_cli && -x $session_cli && ! $session_cli -ef $launcher ]]; then
+    if [[ ! -f $trial ]]; then
+        export AGENT_LOFT_CLI_HANDOFF="$session_cli" ORCA_CLI_HANDOFF="$session_cli"
+        exec "$session_cli" "$@"
+    fi
+    unset ORCA_CLI_COMMAND ORCA_USER_DATA_PATH AGENT_LOFT_CLI_COMMAND AGENT_LOFT_USER_DATA_PATH
+fi
+unset ORCA_CLI_HANDOFF ORCA_CLI_ELECTRON_EXECUTABLE ORCA_CLI_APP_ROOT AGENT_LOFT_CLI_HANDOFF AGENT_LOFT_CLI_ELECTRON_EXECUTABLE AGENT_LOFT_CLI_APP_ROOT
+plist="$contents/Info.plist"
+[[ -f $plist && ! -L $plist ]] || fail "Missing or invalid $plist"
+# Keep trailing newlines visible for validation after command substitution.
+name=$(/usr/bin/plutil -extract CFBundleExecutable raw -expect string -n -o - "$plist" 2>/dev/null &&
+       printf .) || fail "Cannot read CFBundleExecutable from $plist"
+name=${name%.}
+case "$name" in
+    ''|.|..|*/*|*[[:cntrl:]]*) fail "Invalid CFBundleExecutable in $plist" ;;
+esac
+electron="$contents/MacOS/$name"
+app_root="$contents/Resources/app.asar.unpacked"
+cli="$app_root/out/cli/index.js"
+[[ -f $electron && -x $electron && ! -L $electron && ! -L $contents/MacOS ]] ||
+    fail "Missing or invalid executable: $electron"
+[[ -f $cli && -r $cli && $(/usr/bin/readlink -f -- "$cli") == "$cli" ]] ||
+    fail "Missing or invalid CLI entry point: $cli"
+
+export ORCA_NODE_OPTIONS="${NODE_OPTIONS-}"
+export AGENT_LOFT_NODE_OPTIONS="$ORCA_NODE_OPTIONS"
+export ORCA_NODE_REPL_EXTERNAL_MODULE="${NODE_REPL_EXTERNAL_MODULE-}"
+export AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE="$ORCA_NODE_REPL_EXTERNAL_MODULE"
+unset NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE
+if [[ -f $trial && -z ${ORCA_USER_DATA_PATH:-} ]]; then
+    IFS= read -r profile_name < "$trial" || fail "Cannot read the trial profile."
+    [[ $profile_name == "Agent Loft "*' Trial' && $profile_name != */* && ${HOME:-} == /* ]] ||
+        fail "Invalid trial profile or home directory."
+    export ORCA_USER_DATA_PATH="$HOME/Library/Application Support/$profile_name"
+    export AGENT_LOFT_USER_DATA_PATH="$ORCA_USER_DATA_PATH"
+fi
+
+run_electron() {
+    ELECTRON_RUN_AS_NODE=1 exec "$electron" "$cli" "$@"
+}
+
+case "${1-}" in
+    open|serve|profile|-*) run_electron "$@" ;;
+esac
+
+# AOT is optional. Only use the selected profile and this build's version.
+profile=${ORCA_USER_DATA_PATH:-${HOME:+$HOME/Library/Application Support/Agent Loft}}
+if [[ ${ORCA_DISABLE_BUN_AOT_RUNTIME:-} != 1 && $profile == /* && -d $profile/runtime/bun-aot ]] &&
+   version=$(/usr/bin/plutil -extract version raw -expect string -o - "$app_root/out/package.json" 2>/dev/null) &&
+   [[ $version =~ ^[0-9][0-9A-Za-z.+-]*$ && $version != *..* ]]; then
+    dir="$profile/runtime/bun-aot/$version"
+    runtime="$dir/orca-runtime"
+    if [[ -f $dir/.cli-enabled && -f $runtime && -x $runtime && ! -L $runtime ]]; then
+        export ORCA_CLI_ELECTRON_EXECUTABLE="$electron" ORCA_CLI_APP_ROOT="$app_root"
+        export AGENT_LOFT_CLI_APP_ROOT="$ORCA_CLI_APP_ROOT"
+        export AGENT_LOFT_CLI_ELECTRON_EXECUTABLE="$ORCA_CLI_ELECTRON_EXECUTABLE"
+        unset ELECTRON_RUN_AS_NODE BUN_BE_BUN BUN_OPTIONS
+        exec "$runtime" --orca-internal-child cli "$@"
+    fi
+fi
+
+# This ad hoc signed build deliberately omits the upstream Node helper.
+run_electron "$@"

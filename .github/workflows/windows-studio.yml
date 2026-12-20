@@ -3,11 +3,11 @@ name: Windows x64 desktop
 on:
   workflow_dispatch:
   pull_request:
-    paths:
-      - '.github/workflows/windows-studio.yml'
-      - 'studio/**'
-      - 'web/office.js'
-      - 'web/img/**'
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'mobile/**'
+      - 'cloud/**'
 
 permissions:
   contents: read
@@ -15,11 +15,14 @@ permissions:
 jobs:
   desktop:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       PYTHONUTF8: '1'
       ORCA_BACKGROUND_LAUNCH: '1'
     steps:
+      # packaging/build.py copies the working tree and applies packaging/windows patches; keep LF bytes as on macOS.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -31,8 +34,15 @@ jobs:
           node-version: '24'
           architecture: x64
           package-manager-cache: false
+      - name: Check the Windows patches apply
+        shell: pwsh
+        run: |
+          foreach ($patch in Get-ChildItem packaging/windows/*.patch | Sort-Object Name) {
+            git apply --check --whitespace=nowarn $patch.FullName
+            if ($LASTEXITCODE) { throw "$($patch.Name) does not apply" }
+          }
       - name: Test Windows package checks
-        run: python -B -m unittest discover -s studio/tools -p 'test_windows_bundle.py'
+        run: python -B -m unittest discover -s packaging/tools -p 'test_windows_bundle.py'
       - name: Prepare the pinned package manager
         shell: pwsh
         run: |
@@ -43,17 +53,17 @@ jobs:
       - name: Build the desktop and verify the bundled CLI
         shell: pwsh
         run: |
-          $version = (Get-Content studio/product.json -Raw | ConvertFrom-Json).version
-          python -B studio/build.py --zip "dist/Agent-Loft-$version-Windows-x64.zip"
+          $version = (Get-Content packaging/product.json -Raw | ConvertFrom-Json).version
+          python -B packaging/build.py --zip "dist/Agent-Loft-$version-Windows-x64.zip"
       - name: Test ASAR packaging
-        run: node studio/tools/test_package.cjs
+        run: node packaging/tools/test_package.cjs
       - name: Test Windows credential recovery and release notices
         shell: pwsh
         run: |
           $addon = 'windows-security/build/Release/orca_windows_security.node'
           New-Item -ItemType Directory -Force .loft-core/native/windows-security/build/Release | Out-Null
           Copy-Item -LiteralPath "dist/Agent Loft/resources/node_modules/@orca/$addon" -Destination ".loft-core/native/$addon"
-          Set-Location .loft-core
+          Set-Location (Get-Item .loft-core).ResolveLinkTarget($true).FullName
           node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/host/loft-vault.test.ts src/main/updater/loft-releases.test.ts --maxWorkers=2
       - name: Check the ZIP and launch the extracted desktop twice
         shell: pwsh
@@ -65,7 +75,7 @@ jobs:
           New-Item -ItemType Directory -Path $test | Out-Null
           tar.exe -xf $zip -C $test
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node studio/tools/smoke_windows.cjs "$test\Agent Loft"
+          node packaging/tools/smoke_windows.cjs "$test\Agent Loft"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: agent-loft-windows-x64

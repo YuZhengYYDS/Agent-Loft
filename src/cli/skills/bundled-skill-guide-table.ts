@@ -1,0 +1,58 @@
+import { RuntimeClientError } from '../runtime/connection/types'
+
+export type BundledSkillGuideReference = {
+  name: string
+  markdown: string
+}
+
+export type BundledSkillGuide = {
+  name: string
+  description: string
+  markdown: string
+  aliases: readonly string[]
+  references: readonly BundledSkillGuideReference[]
+}
+
+function canonicalGuides(guides: readonly BundledSkillGuide[]): BundledSkillGuide[] {
+  return [...guides].sort((left, right) =>
+    left.name < right.name ? -1 : left.name > right.name ? 1 : 0
+  )
+}
+
+/** Defer the large guide table so unrelated commands avoid its startup cost. */
+export async function loadCanonicalGuides(): Promise<BundledSkillGuide[]> {
+  const { BUNDLED_SKILL_GUIDES } = await import('./bundled-skill-guides.js')
+  return canonicalGuides(BUNDLED_SKILL_GUIDES)
+}
+
+export function requireTopic(
+  flags: Map<string, string | boolean>,
+  guides: BundledSkillGuide[]
+): BundledSkillGuide {
+  const availableTopics = guides.map((guide) => guide.name).join(', ')
+  const topic = flags.get('topic')
+  if (typeof topic !== 'string' || topic.length === 0) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `Missing skill topic. Available topics: ${availableTopics}`
+    )
+  }
+  // Aliases stay lookup keys so stale orca-* stubs get a rename hint instead of "unknown topic".
+  const guideByTopic = new Map<string, BundledSkillGuide>(
+    guides.flatMap((guide) => [guide.name, ...guide.aliases].map((name) => [name, guide]))
+  )
+  const guide = guideByTopic.get(topic)
+  if (guide && topic !== guide.name && topic.startsWith('orca-')) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `Skill topic "${topic}" was renamed to "${guide.name}" in Agent Loft 1.7.0. Run \`agent-loft skills get ${guide.name}\`.`
+    )
+  }
+  if (!guide) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `Unknown skill topic "${topic}". Available topics: ${availableTopics}`
+    )
+  }
+  return guide
+}

@@ -1,0 +1,24 @@
+import type { RefObject } from 'react'
+import type { Button } from '../ui/button'
+import type { ArtifactRequestSource } from './artifact-publish-flow'
+
+export function ArtifactPublishButton(
+  _props: {
+    sourceKey: string
+    createRequest: ArtifactRequestSource
+    className?: string
+    /** For a toolbar whose other buttons use a different style. */
+    variant?: React.ComponentProps<typeof Button>['variant']
+    size?: React.ComponentProps<typeof Button>['size']
+    disabled?: boolean
+  } & (
+    | { anchorRef?: never; open?: never; onOpenChange?: never }
+    | {
+        anchorRef?: RefObject<HTMLButtonElement | null>
+        open: boolean
+        onOpenChange: (open: boolean) => void
+      }
+  )
+): null {
+  return null
+}
