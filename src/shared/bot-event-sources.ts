@@ -100,11 +100,10 @@ function cloudEventNames(rules: readonly EventRule[]): string {
 }
 
 function signedOutRefusal(bot: BotConnectors, rules: readonly EventRule[]): string {
-  const offer = rules[0].source === 'webhook' ? 'webhook' : rules[0].source
   return withServerSignInSteps(
     [
       `${hostNotSignedIn(bot.signInServer)}, and ${cloudEventNames(rules)} reach ${bot.name} through Orca Cloud, so nothing was saved.`,
-      `Run \`agent-loft bot connectors --offer ${offer}\` to show your owner a Sign in line in this chat, then save it again once they say they're signed in.`,
+      'Cloud event connectors are unavailable in local Agent Loft; offer a schedule or one-shot `--once --by` reminder instead, or check local connectors in Settings › Bots.',
       unknownHostSignInHint(bot.signInServer)
     ]
       .filter(Boolean)
@@ -119,7 +118,7 @@ function signedOutRefusal(bot: BotConnectors, rules: readonly EventRule[]): stri
 export function signedOutTriggerOptionsNote(bot: BotConnectors): string {
   return withServerSignInSteps(
     [
-      `${hostNotSignedIn(bot.signInServer)}, and Slack, GitHub, Linear and webhook events reach ${bot.name} through Orca Cloud: before saving one, run \`agent-loft bot connectors --offer <source>\` so your owner sees a Sign in line in this chat, and save it once they say they're signed in.`,
+      `${hostNotSignedIn(bot.signInServer)}, and cloud event triggers (Slack, GitHub, Linear, webhooks) are unavailable in local Agent Loft: check \`agent-loft automations trigger-options --bot ${quotePosixDoubleQuotedUnlessPlain(bot.name)}\` or Settings › Bots for available local triggers and connectors, or use a schedule or one-shot \`--once --by\` reminder.`,
       // An older host doesn't say whether it is a headless server: keep its terminal sign-in in view.
       unknownHostSignInHint(bot.signInServer)
     ]

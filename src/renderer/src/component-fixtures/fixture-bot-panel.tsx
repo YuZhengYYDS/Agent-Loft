@@ -1,6 +1,5 @@
 // The bot right panel as fixtures frame it: a sample bot, its page's store, and the sidebar's real tabs over Activity or Chats.
 import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
-import { withBotConnectorRuntime } from '@/lib/bot-connector-host-calls.test-fixture'
 import { useState } from 'react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -83,7 +82,6 @@ export function stubBotPanel(
                 ? { ok: false, error: { code: METHOD_NOT_FOUND, message: METHOD_NOT_FOUND } }
                 : fallback(request)
     })
-    withBotConnectorRuntime(window.api)
   }
 }
 

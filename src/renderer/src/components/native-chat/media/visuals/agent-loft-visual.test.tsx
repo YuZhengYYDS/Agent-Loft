@@ -45,20 +45,25 @@ function Transcript() {
   const extension = useNativeChatVisualMarkdownExtension('m')
   const content = [
     '::orca-visual{file="old.html" title="Old"}',
+    '::orca-webhook{hook="wh_0123456789abcdef"}',
     '::agent-loft-visual{file="new.html" title="New"}',
     '::agent-loft-visual{file="../unsafe.html"}',
     '::orca-visualx{file="near.html"}',
-    '~~~', '::orca-visual{file="code.html"}', '~~~'
+    '~~~',
+    '::orca-visual{file="code.html"}',
+    '::orca-webhook{hook="wh_fedcba9876543210"}',
+    '~~~'
   ].join('\n\n')
   return <CommentMarkdown content={content} extension={extension} />
 }
 
-it('renders historical and current visuals and leaves invalid or fenced lines alone', async () => {
-  const owner = { target: { kind: 'local' as const }, sessionId: 's', worktreeId: 'wt' }
+const TEST_OWNER = { target: { kind: 'local' as const }, sessionId: 's', worktreeId: 'wt' }
+
+it('renders historical and current visuals, hides legacy webhook directives, and leaves invalid or fenced lines alone', async () => {
   const { container, unmount } = render(
     <TooltipProvider>
       <NativeChatPaneLifetime isVisible conversationKey="s">
-        <NativeChatVisualOwnerContext.Provider value={owner}>
+        <NativeChatVisualOwnerContext.Provider value={TEST_OWNER}>
           <Transcript />
         </NativeChatVisualOwnerContext.Provider>
       </NativeChatPaneLifetime>
@@ -66,7 +71,11 @@ it('renders historical and current visuals and leaves invalid or fenced lines al
   )
   try {
     await waitFor(() => expect(container.querySelectorAll('iframe')).toHaveLength(2))
-    for (const file of ['unsafe.html', 'near.html', 'code.html']) expect(container.textContent).toContain(file)
+    expect(container.textContent).not.toContain('wh_0123456789abcdef')
+    expect(container.querySelector('[data-orca-visual-hook]')).toBeNull()
+    for (const file of ['unsafe.html', 'near.html', 'code.html', 'wh_fedcba9876543210']) {
+      expect(container.textContent).toContain(file)
+    }
   } finally {
     unmount()
   }

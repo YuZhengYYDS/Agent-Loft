@@ -68,11 +68,11 @@ export type LocalSignIns = {
   googleDefault?: GoogleDefaultRead
 }
 
-const OFFER_GOOGLE = '`agent-loft bot connectors --offer google`'
+const OFFER_GOOGLE = 'Settings › Bots (or `agent-loft google connect`)'
 const GOOGLE_HOST_GAPS: Record<Exclude<GoogleHostConnect, 'connected'>, string> = {
-  'no-app': `Google isn't set up on this computer; ${OFFER_GOOGLE} asks your owner to set it up.`,
-  'signed-out': `Nobody is signed in to Google on this computer; ${OFFER_GOOGLE} asks your owner to sign in.`,
-  reconnect: `Google access ended; ${OFFER_GOOGLE} asks your owner to reconnect.`
+  'no-app': `Google isn't set up on this computer; set it up in ${OFFER_GOOGLE}.`,
+  'signed-out': `Nobody is signed in to Google on this computer; sign in via ${OFFER_GOOGLE}.`,
+  reconnect: `Google access ended; reconnect via ${OFFER_GOOGLE}.`
 }
 
 const GOOGLE_STATES: Record<GoogleServiceReadiness['state'], string> = {
@@ -102,11 +102,11 @@ function googleService(
     defaultAccount !== null && googleEmailKey(account.email) === defaultAccount
   const connected = accounts.filter((account) => account.status === 'connected')
   const gap = !allowed
-    ? `Run ${OFFER_GOOGLE} to ask your owner.`
+    ? `Ask your owner to turn Google on in ${OFFER_GOOGLE}.`
     : host === 'connected'
       ? undefined
       : accounts.length === 0 && hostAccounts.length > 0
-        ? `None of the Google accounts on this computer is chosen for you; ${OFFER_GOOGLE} asks your owner.`
+        ? `None of the Google accounts on this computer is chosen for you; configure access in ${OFFER_GOOGLE}.`
         : GOOGLE_HOST_GAPS[host]
   // A signed-out default stays listed: calls without --account still go to it, and fail.
   const signedOutDefault = accounts.find(
@@ -137,7 +137,8 @@ function googleService(
   }
 }
 
-const SLACK_NO_APP = 'Run `agent-loft bot connectors --offer slack` to show your owner a Connect card.'
+const SLACK_NO_APP =
+  'Cloud Slack connectors are unavailable in local Agent Loft; manage local connectors in Settings › Bots.'
 const SLACK_NOT_INSTALLED =
   "Your Slack app isn't installed. Ask your owner to finish its setup, or remove it, under Slack on your page in Orca."
 
@@ -236,7 +237,7 @@ function serviceLines(service: BotConnectorService, botName: string): string[] {
       ? null
       : service.wakes
         ? `  Connected: Orca wakes ${botName} on @mentions and watched events here.`
-        : `  Not connected for wakes: \`agent-loft bot connectors --offer ${service.source}\` to be @mentioned or to watch.`
+        : '  Not connected for wakes (cloud connectors are unavailable in local Agent Loft; manage local connectors in Settings › Bots).'
   return [
     `${name}: \`${service.tool}\`, ${as}. ${state}`,
     ...(service.detail ? [`  ${service.detail}`] : []),

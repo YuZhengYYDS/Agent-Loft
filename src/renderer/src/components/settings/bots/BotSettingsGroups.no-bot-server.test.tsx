@@ -12,12 +12,11 @@ import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { refreshBotHost } from '@/lib/bot-catalog'
-import { BotAccountGroup, BotComputerGroup } from './BotSettingsGroups'
+import { BotComputerGroup } from './BotSettingsGroups'
 
 const SERVER: ExecutionHostId = 'runtime:g16'
 const LOCAL: ExecutionHostId = 'local'
 const SERVER_BOTS: Bot[] = []
-const GOOGLE_ACCOUNTS: unknown[] = []
 // Holds the server's list read until a test lets it answer.
 let serverListed: Promise<void> = Promise.resolve()
 
@@ -28,49 +27,17 @@ const answers: Record<string, (target: unknown) => unknown> = {
       await serverListed
     }
     return {
-      bots: isServer(target) ? SERVER_BOTS : [botOn(LOCAL, 'local-bot', { slack: SLACK })],
+      bots: isServer(target) ? SERVER_BOTS : [botOn(LOCAL, 'local-bot')],
       threadReplies: true
     }
   },
-  'bots.linear.state': () => ({
-    ok: true,
-    value: {
-      installUrl: 'https://linear.app/oauth/install',
-      workspaces: [
-        {
-          workspaceId: 'lin-1',
-          name: 'Acme Engineering',
-          urlKey: 'acme',
-          installed: true,
-          userId: 'u1',
-          userName: 'Alex Kim',
-          defaultBotId: null
-        }
-      ]
-    }
-  }),
-  'bots.github.state': () => ({
-    ok: true,
-    value: {
-      accounts: [
-        { userId: 'gh-1', login: 'alexkim', defaultBotId: null, installations: [] },
-        { userId: 'gh-2', login: 'acme-release', defaultBotId: null, installations: [7] }
-      ],
-      account: null,
-      defaultBotId: null,
-      installations: [{ installationId: 7, accountLogin: 'acme', repositories: null }],
-      installUrl: 'https://github.com/apps/orca/installations/new'
-    }
-  }),
   'google.status': () => ({
     client: { projectId: 'acme-google', clientId: 'id.apps.googleusercontent.com' },
-    accounts: GOOGLE_ACCOUNTS,
+    accounts: [],
     bots: [],
     defaultAccount: null
   })
 }
-
-const SLACK = { appId: 'A1', teamId: 'T04ACME9K' }
 
 function isServer(target: unknown): boolean {
   return (
@@ -138,7 +105,6 @@ afterEach(() => {
   act(() => root.unmount())
   container.remove()
   SERVER_BOTS.length = 0
-  GOOGLE_ACCOUNTS.length = 0
   serverListed = Promise.resolve()
   // The server's kept list is emptied, then it comes back unread, as in a fresh session.
   publishBots([], { threadReplies: true, webhooks: undefined }, SERVER)
@@ -153,40 +119,17 @@ const settle = (): Promise<void> =>
     await new Promise((resolve) => setTimeout(resolve, 0))
   })
 
-/** The server's bots change as its host's list read says, with Settings open. */
-async function serverBotsBecome(bots: Bot[]): Promise<void> {
-  SERVER_BOTS.splice(0, SERVER_BOTS.length, ...bots)
-  await act(async () => {
-    publishBots(SERVER_BOTS, { threadReplies: true, webhooks: undefined }, SERVER)
-  })
-  await settle()
-}
-
 async function showServer({ listed = true } = {}): Promise<void> {
   if (listed) {
     publishBots(SERVER_BOTS, { threadReplies: true, webhooks: undefined }, SERVER)
   }
-  publishBots(
-    [botOn(LOCAL, 'local-bot', { slack: SLACK })],
-    { threadReplies: true, webhooks: undefined },
-    LOCAL
-  )
+  publishBots([botOn(LOCAL, 'local-bot')], { threadReplies: true, webhooks: undefined }, LOCAL)
   await act(async () => {
     root.render(
       <ConfirmationDialogProvider>
         <TooltipProvider>
           <BotComputerGroup
             computer={{ hostId: SERVER, name: 'g16', local: false, state: 'live' }}
-          />
-          <BotAccountGroup
-            account={{
-              email: 'ops@acme.dev',
-              hostId: SERVER,
-              hostName: 'g16',
-              computers: ['g16'],
-              hostIds: [SERVER, LOCAL],
-              own: false
-            }}
           />
         </TooltipProvider>
       </ConfirmationDialogProvider>
@@ -199,58 +142,8 @@ async function showServer({ listed = true } = {}): Promise<void> {
 const LINE = 'Create a bot on g16 to connect this.'
 const buttonLabels = (): string[] =>
   [...container.querySelectorAll('button')].map((button) => button.textContent?.trim() ?? '')
-const count = (text: string, labels: string[]): number =>
-  labels.filter((label) => label === text).length
 
 describe('Settings › Bots for a paired server', () => {
-  it('with no bot, says once to create one there and offers no sign-in that would fail', async () => {
-    await showServer()
-    expect(container.textContent?.split(LINE).length).toBe(2)
-    const labels = buttonLabels()
-    expect(labels).not.toContain('Connect Google')
-    expect(labels).not.toContain('Finish setup')
-    expect(labels).not.toContain('Reconnect')
-    // What needs no page stays.
-    expect(count('Unlink', labels)).toBe(3)
-    expect(labels).toContain('Forget')
-  })
-
-  it('follows the server’s bots live: buttons once it has one, the line again once it has none', async () => {
-    await showServer()
-    expect(container.textContent).toContain(LINE)
-
-    await serverBotsBecome([botOn(SERVER, 'server-bot')])
-    expect(container.textContent).not.toContain(LINE)
-    let labels = buttonLabels()
-    expect(labels).toContain('Connect Google')
-    expect(labels).toContain('Finish setup')
-    // Slack, Linear, and both GitHub users.
-    expect(count('Reconnect', labels)).toBe(4)
-
-    await serverBotsBecome([])
-    expect(container.textContent?.split(LINE).length).toBe(2)
-    labels = buttonLabels()
-    expect(labels).not.toContain('Connect Google')
-    expect(labels).not.toContain('Finish setup')
-    expect(labels).not.toContain('Reconnect')
-  })
-
-  it('with no bot, a Google account Google signed out offers no Reconnect', async () => {
-    GOOGLE_ACCOUNTS.push({
-      email: 'alex@acme.dev',
-      status: 'reconnect',
-      services: [],
-      connectedAt: 1
-    })
-    await showServer()
-    expect(container.textContent).toContain('alex@acme.dev')
-    expect(buttonLabels()).not.toContain('Reconnect')
-
-    await serverBotsBecome([botOn(SERVER, 'server-bot')])
-    // Slack, Linear, both GitHub users, and the Google account.
-    expect(count('Reconnect', buttonLabels())).toBe(5)
-  })
-
   it('says nothing about a missing bot until the server’s list has answered', async () => {
     let answer = (): void => {}
     serverListed = new Promise((resolve) => {

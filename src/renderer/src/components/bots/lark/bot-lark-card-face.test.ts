@@ -109,8 +109,6 @@ describe('larkCardFace', () => {
       desktopBotConnectorEntries(
         { ...testBot, members: [], larkApps: [APP] },
         {
-          slack: { status: 'loading' },
-          linear: { status: 'loading' },
           lark: {
             status: 'ready',
             lark: {
@@ -125,7 +123,6 @@ describe('larkCardFace', () => {
               ]
             }
           },
-          github: { status: 'off' },
           google: { status: 'loading' },
           composio: { status: null, connections: null, error: null },
           tools: { status: 'loading' }
@@ -256,22 +253,14 @@ describe('larkCardFace', () => {
     }
     const entries = botConnectorEntries(
       {
-        slack: null,
-        linear: null,
-        github: null,
-        members: [],
         larkApps: [nameless]
       },
       {
-        slack: () => ({ workspace: null, needsOwner: false, updateNeeded: false }),
-        linearNeedsOwner: () => false,
         larkNeedsOwner: () => false,
-        github: { installations: [], needsOwner: false },
         google: null,
         composio: { key: undefined, added: false, unread: false, connections: [] },
         tools: null,
         words: {
-          webhooks: 'Webhooks',
           viaComposio: 'via Composio',
           composioApps: 'Composio apps',
           titleSeparator: ' · '

@@ -10,7 +10,6 @@ import {
 } from '../../../../../shared/bot-types'
 import type { LocalConnectorHostFailureReason } from '../../../../../shared/connectors/local-connector-host-contract'
 import type { BotConnector } from '../bot-connectors'
-import { RemovedGitHubOrgs } from '../github/RemovedGitHubOrgs'
 import { BotAppBrandLogo } from './BotAppBrandLogo'
 import { BotAppLogo, BotAppRow, BotAppRowButton } from './BotAppRow'
 import {
@@ -147,37 +146,34 @@ export function DirectAppRow({
       : null
   const startupTag = startupError ? t('bots.apps.startupFailedTag', 'Failed') : undefined
   return (
-    <>
-      <BotAppRow
-        logo={<BotAppBrandLogo app={'connector' in row ? row.connector : row.app} size="catalog" />}
-        added={row.added}
-        name={row.name}
-        tag={'tag' in row ? row.tag : startupTag}
-        line={directAppLine(row.app)}
-        action={
-          row.added ? (
-            <span className="flex min-w-0 max-w-1/2 shrink items-center gap-1">
-              {another && connector ? (
-                <AddAnotherButton
-                  label={another.label}
-                  ariaLabel={another.aria}
-                  onClick={() => onAnother(connector.id)}
-                />
-              ) : null}
-              <ManageButton name={row.name} onClick={() => onManage(row)} />
-            </span>
-          ) : (
-            <BotAppRowButton
-              aria-label={t('bots.connectors.addNamed', 'Add {{name}}', { name: row.name })}
-              onClick={() => onAdd(row)}
-            >
-              {t('bots.apps.add', 'Add')}
-            </BotAppRowButton>
-          )
-        }
-      />
-      {row.added && connector?.id === 'github' ? <RemovedGitHubOrgs bot={bot} /> : null}
-    </>
+    <BotAppRow
+      logo={<BotAppBrandLogo app={'connector' in row ? row.connector : row.app} size="catalog" />}
+      added={row.added}
+      name={row.name}
+      tag={'tag' in row ? row.tag : startupTag}
+      line={directAppLine(row.app)}
+      action={
+        row.added ? (
+          <span className="flex min-w-0 max-w-1/2 shrink items-center gap-1">
+            {another && connector ? (
+              <AddAnotherButton
+                label={another.label}
+                ariaLabel={another.aria}
+                onClick={() => onAnother(connector.id)}
+              />
+            ) : null}
+            <ManageButton name={row.name} onClick={() => onManage(row)} />
+          </span>
+        ) : (
+          <BotAppRowButton
+            aria-label={t('bots.connectors.addNamed', 'Add {{name}}', { name: row.name })}
+            onClick={() => onAdd(row)}
+          >
+            {t('bots.apps.add', 'Add')}
+          </BotAppRowButton>
+        )
+      }
+    />
   )
 }
 

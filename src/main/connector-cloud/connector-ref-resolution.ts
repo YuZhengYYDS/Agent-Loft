@@ -32,7 +32,7 @@ function notFound(source: string, input: string): ConnectorRefNotFoundError {
       ? `${repo} isn't among the repositories the Agent Loft GitHub app can reach. ` +
           "If the app was already granted access, open the bot's Connectors settings in the Agent Loft desktop app and choose Refresh on its connected GitHub row. Sign in with a GitHub account that can open the repository, then retry. " +
           "If the app is installed but lacks access, add the repository to the selected repositories under Repository access in the app's GitHub installation settings. For a personal installation, the account owner can do this. For an organization, ask an organization admin. " +
-          "If the app isn't installed for the repository's owner, use `orca bot connectors --offer github`."
+          'Cloud GitHub connectors are unavailable in local Agent Loft; use local `gh` or check Settings › Bots.'
       : `Nothing the bot reaches in ${source} matches "${input}". Pass a link, an id or a ref.`
   )
 }

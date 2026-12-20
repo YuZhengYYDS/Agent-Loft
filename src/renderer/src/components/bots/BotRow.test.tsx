@@ -4,14 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ACTIVITY_HOVER_CARD_REST_MS } from '@/components/activity/thread-preview/activity-thread-hover-card-intent'
 import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 import type { Bot } from '../../../../shared/bot-types'
 import { BotRow } from './BotRow'
-
-vi.mock('./team-share/BotTeamShareDialogHost', () => ({
-  BotTeamShareDialogHost: ({ bot }: { bot: Bot }) => <div role="dialog">{bot.id}</div>
-}))
 
 const bot: Bot = {
   id: 'ada',
@@ -32,46 +27,10 @@ const bot: Bot = {
   updatedAt: 1
 }
 
-let uninstall = (): void => {}
-
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.restoreAllMocks()
-  uninstall()
-  Reflect.deleteProperty(window, 'api')
-})
-
-describe('BotRow context menu', () => {
-  it('Share… opens the Share dialog for that row', async () => {
-    const pending = (): Promise<never> => new Promise(() => {})
-    Reflect.set(window, 'api', {
-      sharedBotHosts: {
-        list: async () => ({ hosts: [], sharing: true }),
-        onChanged: () => () => {}
-      },
-      runtime: { call: pending }
-    })
-    await act(async () => {
-      uninstall = installSharedBotHostCatalog()
-    })
-    render(
-      <ConfirmationDialogProvider>
-        <TooltipProvider>
-          <BotRow
-            bot={bot}
-            home={makeFolderWorkspace({ id: 'fw-ada', folderPath: '/bots/ada' })}
-            isActive={false}
-            onOpen={() => {}}
-          />
-        </TooltipProvider>
-      </ConfirmationDialogProvider>
-    )
-    expect(screen.queryByRole('dialog')).toBeNull()
-    fireEvent.contextMenu(screen.getByText('Ada'))
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Share…' }))
-    expect(screen.getByRole('dialog').textContent).toBe('ada')
-  })
 })
 
 describe('BotRow popped-out window marker icon', () => {

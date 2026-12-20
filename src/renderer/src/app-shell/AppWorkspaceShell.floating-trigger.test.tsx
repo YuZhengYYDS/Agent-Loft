@@ -29,12 +29,6 @@ vi.mock('@/components/bots/sharing/bot-share-receive-open', () => ({
 vi.mock('@/components/bots/hand-to-bot/hand-to-bot-open', () => ({
   useHandToBotRequest: () => null
 }))
-vi.mock('@/components/bots/slack/slack-setup-request', () => ({
-  useSlackSetupRequest: () => null
-}))
-vi.mock('@/components/bots/discord/discord-setup-request', () => ({
-  useDiscordSetupRequest: () => null
-}))
 vi.mock('@/components/bots/telegram/telegram-setup-request', () => ({
   useTelegramSetupRequest: () => null
 }))

@@ -51,11 +51,11 @@ const REQUEST: BotNeedsYouAsks = {
   needs: [
     {
       kind: 'connector',
-      key: 'connector:github',
+      key: 'connector:google',
       connector: {
-        kind: 'github',
-        key: 'github',
-        title: { service: 'GitHub', name: null },
+        kind: 'google',
+        key: 'google',
+        title: { service: 'Google', name: null },
         needsOwner: true
       }
     }

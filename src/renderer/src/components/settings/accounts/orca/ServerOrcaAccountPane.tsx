@@ -9,7 +9,6 @@ import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-hos
 import { isWslHostRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { OrcaAccountServerStatus } from '../../../../../../shared/orca-account-server-sign-in'
 import { accountStatusCopy, OrcaAccountHeader } from './OrcaAccountSettingsPane'
-import { LinkedAccountsSettings } from './LinkedAccountsSettings'
 
 const PROFILE_STATE = {
   'signed-in': 'connected',
@@ -101,9 +100,6 @@ export function ServerOrcaAccountPane({
           </p>
         ) : null}
       </OrcaAccountHeader>
-      {canRead && account?.state === 'signed-in' ? (
-        <LinkedAccountsSettings hostId={hostId} hostName={host} />
-      ) : null}
     </div>
   )
 }

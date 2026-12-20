@@ -59,19 +59,9 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
     load: async () => (await import('./bot-tools.js')).BOT_TOOLS_HANDLERS
   },
   {
-    name: 'webhooks',
-    keys: ['webhooks list', 'webhooks show', 'webhooks calls', 'webhooks check'],
-    load: async () => (await import('../webhooks/webhooks.js')).WEBHOOK_HANDLERS
-  },
-  {
     name: 'bot-reply',
     keys: ['bot reply'],
     load: async () => (await import('./bot-reply.js')).BOT_REPLY_HANDLERS
-  },
-  {
-    name: 'bot-connectors',
-    keys: ['bot connectors'],
-    load: async () => (await import('./bot-connectors.js')).BOT_CONNECTORS_HANDLERS
   },
   {
     name: 'bot-google-setup',

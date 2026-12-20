@@ -29,7 +29,6 @@ import { localConnectorStartupError } from './bot-connector-status'
 import { GoogleIcon } from '../icons/GoogleIcon'
 import { LarkIcon } from '../icons/LarkIcon'
 import { TelegramIcon } from '../icons/TelegramIcon'
-import { useWebhooksConnector } from './webhooks/use-webhooks-connector'
 
 export type BotConnector = {
   id:
@@ -147,23 +146,22 @@ export function useBotConnectorState(bot: Bot): {
       ]
     : BOT_CONNECTORS
   const accountAvailable = useBotConnectorAvailable(bot.hostId)
-  const webhooks = useWebhooksConnector(bot)
-  // Slack, Linear and GitHub set up on the bot's host; an older one can't from here.
+  // Local connectors set up on the bot's host; an older one can't from here.
   const setUpHere = useBotHostHas(bot.hostId, BOTS_CONNECTORS_RUNTIME_CAPABILITY)
   return {
     catalog: catalog.filter(
       (connector) =>
-        (connector.id !== 'webhooks' || webhooks !== null) &&
+        connector.id !== 'webhooks' &&
         (connector.id !== 'telegram' || accountAvailable(connector)) &&
         (connector.id !== 'lark' || accountAvailable(connector))
     ),
     available: (connector) =>
-      connector.id === 'webhooks'
-        ? webhooks !== null
-        : accountAvailable(connector) && (setUpHere || connector.id === 'google'),
+      connector.id !== 'webhooks' &&
+      accountAvailable(connector) &&
+      (setUpHere || connector.id === 'google'),
     added: (connector) =>
       connector.id === 'webhooks'
-        ? webhooks === 'added'
+        ? false
         : connectorAdded(bot, connector.id, supported ? linkedId : null)
   }
 }

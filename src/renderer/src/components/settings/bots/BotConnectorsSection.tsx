@@ -13,17 +13,10 @@ import {
   BotComposioAppRow,
   BotComposioProblemRow
 } from '@/components/bots/composio/BotComposioAppRow'
-import { useWebhooksConnector } from '@/components/bots/webhooks/use-webhooks-connector'
 import { Button } from '@/components/ui/button'
-import { BotDiscordCard } from '@/components/bots/discord/BotDiscordCard'
-import { BotGitHubCard } from '@/components/bots/github/BotGitHubCard'
 import { BotTelegramCard } from '@/components/bots/telegram/BotTelegramCard'
 import { BotGoogleCard } from '@/components/bots/google/BotGoogleCard'
 import { BotLarkCard } from '@/components/bots/lark/BotLarkCard'
-import { BotLinearCard } from '@/components/bots/linear/BotLinearCard'
-import { BotSlackCard } from '@/components/bots/slack/BotSlackCard'
-import { BotWebhooksCard } from '@/components/bots/webhooks/BotWebhooksCard'
-import { BotCloudSignInNotice } from '@/components/bots/BotCloudSignInNotice'
 import { BotConnectorsHostNotice } from '@/components/bots/BotConnectorsHostNotice'
 import {
   BotConnectorPageShown,
@@ -60,24 +53,14 @@ function BotConnectorEntryCard({
 }): React.JSX.Element | null {
   const { title } = entry
   switch (entry.kind) {
-    case 'slack':
-      return <BotSlackCard bot={bot} teamId={entry.teamId} title={title} />
-    case 'linear':
-      return <BotLinearCard bot={bot} linear={entry.linear} title={title} />
-    case 'discord':
-      return <BotDiscordCard bot={bot} server={entry.discord} title={title} />
     case 'imessage':
       return <BotIMessageCard bot={bot} card={entry.imessage} />
     case 'telegram':
       return <BotTelegramCard bot={bot} link={entry.telegram} title={title} />
     case 'lark':
       return <BotLarkCard bot={bot} app={entry.lark} title={title} />
-    case 'github':
-      return <BotGitHubCard bot={bot} installation={entry.installation} title={title} />
     case 'google':
       return <BotGoogleCard bot={bot} title={title} />
-    case 'webhooks':
-      return <BotWebhooksCard bot={bot} title={title} />
     case 'composio':
       return (
         <BotComposioAppRow
@@ -94,14 +77,6 @@ function BotConnectorEntryCard({
   }
 }
 
-/** The bot page's Connectors tab when the bot has none: what they're for, and Add a connector. */
-/** No connectors yet: their logos, what they're for, and Add a connector. */
-export function BotNoConnectors({ bot }: { bot: Bot }): React.JSX.Element {
-  return (
-    <AddConnectorButton bot={bot} trigger={(open) => <NoConnectors bot={bot} onAdd={open} />} />
-  )
-}
-
 function NoConnectors({ bot, onAdd }: { bot: Bot; onAdd: (() => void) | null }): React.JSX.Element {
   const t = useTranslate()
   const available = useBotConnectorAvailable(bot.hostId)
@@ -115,7 +90,7 @@ function NoConnectors({ bot, onAdd }: { bot: Bot; onAdd: (() => void) | null }):
       <p className="max-w-64 text-xs leading-5 text-muted-foreground">
         {t(
           'bots.connectors.emptyNote',
-          'Let people reach {{name}} in Slack, GitHub and Linear, and let it work in your Google and other apps.',
+          'Let people reach {{name}} in Telegram, Feishu / Lark or iMessage, and let it work in your Google and Composio apps.',
           { name: bot.name }
         )}
       </p>
@@ -187,16 +162,9 @@ export function BotConnectorsSection({
   readOnly?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const webhooks = useWebhooksConnector(bot)
   const inventory = useBotConnectorInventory(bot, 'apps')
-  const entries = inventory.entries.filter(
-    (entry) => entry.kind !== 'webhooks' || webhooks === 'added'
-  )
-  const page = useBotConnectorPage(
-    bot,
-    entries,
-    webhooks === null ? [...inventory.unresolved, 'webhooks'] : inventory.unresolved
-  )
+  const { entries } = inventory
+  const page = useBotConnectorPage(bot, entries, inventory.unresolved)
   // Keyed by host and bot too, so showing another bot gives each of its rows a fresh mount.
   const rows = entries.map((entry) => (
     <BotConnectorEntryRow key={botConnectorRowKey(bot, entry.key)} bot={bot} entry={entry} />
@@ -229,12 +197,7 @@ export function BotConnectorsSection({
               title={t('settings.bots.connectors', 'Connectors')}
               onAdd={readOnly ? null : open}
               page={page}
-              notices={
-                <>
-                  <BotCloudSignInNotice bot={bot} webhooks={webhooks === 'added'} />
-                  <BotConnectorsHostNotice bot={bot} />
-                </>
-              }
+              notices={<BotConnectorsHostNotice bot={bot} />}
             >
               <BotConnectorPageShown.Provider value={page}>{rows}</BotConnectorPageShown.Provider>
             </BotConnectorList>

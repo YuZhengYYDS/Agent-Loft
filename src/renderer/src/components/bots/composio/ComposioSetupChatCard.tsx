@@ -19,7 +19,6 @@ import type { ComposioAppSignIn } from '../../../../../shared/composio/composio-
 import type { ComposioSetupCardRef } from '../../../../../shared/composio/composio-setup-card'
 import { GoogleSetupReceipt } from '../google/setup-cards/GoogleSetupCardParts'
 import { ComposioAppLogo } from './ComposioAppLogo'
-import { ComposioEventsCard } from './ComposioEventsCard'
 import { ComposioAppSetUpSteps } from './ComposioAppSetUpSteps'
 import { ComposioKeyForm } from './ComposioKeyForm'
 import {
@@ -323,6 +322,6 @@ export function ComposioSetupChatCard({
     case 'ready':
       return <ReadyCard card={card} bot={bot} botName={bot.name} />
     case 'events':
-      return <ComposioEventsCard card={card} bot={bot} botName={bot.name} />
+      return <p className="text-sm text-chat-foreground-faint">{fallback}</p>
   }
 }

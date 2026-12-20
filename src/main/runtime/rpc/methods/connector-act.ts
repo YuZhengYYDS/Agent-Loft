@@ -54,7 +54,7 @@ function searchedWorkspace(target: ReplyTarget | null | undefined): string {
   if (!workspace) {
     throw new ConnectorActError(
       'connector_invalid_request',
-      `Name the Slack workspace to search: \`${hostCliCommand()} slack find --search '<words>' --workspace <name>\` (\`${hostCliCommand()} bot connectors\` lists them).`
+      `Name the Slack workspace to search: \`${hostCliCommand()} slack find --search '<words>' --workspace <name>\` (check local connectors in Settings › Bots).`
     )
   }
   return `slack:${workspace}:workspace`
@@ -164,7 +164,7 @@ export async function actAsBot(
     throw new ConnectorActError(
       'connector_not_connected',
       cloudStatus === 'ok' && cloud?.isIdle()
-        ? 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `orca bot connectors --offer <slack|linear|github>` to link one.'
+        ? 'Cloud Slack, Linear, and GitHub connectors are unavailable in local Agent Loft; check local connectors in Settings › Bots or `agent-loft bot tools`.'
         : "Agent Loft isn't connected to the cloud service: sign in to the cloud service and connect a bot to Slack, Linear or GitHub, then try again."
     )
   }

@@ -17,11 +17,9 @@ import { SlackIcon } from '@/components/icons/SlackIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { openOwnedHttpLink } from '@/lib/browser/navigation/http-link-routing'
-import { openSlackSetup } from '@/components/bots/slack/slack-setup-request'
 import type { SlackMirrorStatus } from '../../../../../shared/connectors/connector-slack-mirror-contract'
 import {
   slackMirrorView,
-  slackPlaceOfConversation,
   slackThreadUrl,
   type SlackMirrorCopy
 } from '../../../../../shared/connectors/slack-mirror-state'
@@ -85,7 +83,10 @@ export function NativeChatSlackMirrorItem(): React.JSX.Element | null {
                 "Your messages and {{bot}}'s replies also post to this Slack thread",
                 { bot: mirror.botName }
               )
-            : t('components.native-chat.slackMirror.tooltipOff', 'Your messages stay in Agent Loft')}
+            : t(
+                'components.native-chat.slackMirror.tooltipOff',
+                'Your messages stay in Agent Loft'
+              )}
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="start" side="top" sideOffset={6} className="w-72">
@@ -107,18 +108,6 @@ export function NativeChatSlackMirrorItem(): React.JSX.Element | null {
           <p className="text-xs leading-4 text-muted-foreground">{say(view.detail)}</p>
         </div>
         <DropdownMenuSeparator />
-        {view.updateNeeded ? (
-          <DropdownMenuItem // Opens the same app-level Slack setup the bot's Slack card opens.
-            onSelect={() => {
-              const bot = mirror.bot()
-              if (bot) {
-                openSlackSetup(bot, slackPlaceOfConversation(mirror.link)?.teamId)
-              }
-            }}
-          >
-            {t('bots.slack.connection.update', 'Update in Slack')}
-          </DropdownMenuItem>
-        ) : null}
         {url ? (
           <DropdownMenuItem
             onSelect={() =>
