@@ -34,7 +34,7 @@ class PluginResourcesTest(unittest.TestCase):
         )
         self.hook = self.resources / "relay/wsl/wsl-agent-hook-relay.js"
         self.hook.parent.mkdir(parents=True)
-        self.hook.write_text('var x={owner:"stablyai/orca/claude-agent-view"},y="agent-loft-agent-view.json"')
+        self.hook.write_text('var x={owner:"stablyai/orca/claude-agent-view"},y="orca-agent-view.json"')
 
     def test_publish_renames_engines_and_marks_origin(self):
         plugin = self.resources / "example"
