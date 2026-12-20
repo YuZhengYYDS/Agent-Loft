@@ -3,7 +3,7 @@ import { createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
-import { runProcess, spawnProcess } from '@orca/process-host'
+import { runProcess, spawnProcess } from '@agent-loft/process-host'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { setDarwinSocketOwnerHelperPathForTests } from './darwin-socket-owner-helper'
 import {

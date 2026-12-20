@@ -1,6 +1,6 @@
 import { isAbsolute } from 'node:path'
 import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import {
   withCliRuntimeOnPath,
   resolveCliCommand

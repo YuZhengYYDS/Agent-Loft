@@ -8,7 +8,9 @@ vi.mock('../discovery/wsl-background-distro-gate', async (importOriginal) => ({
   ...(await importOriginal<typeof DistroGate>()),
   readWslDistroRunningState: probe
 }))
-vi.mock('@orca/process-host/wsl-distro-allowlist', () => ({ assertWslDistroAllowed: vi.fn() }))
+vi.mock('@agent-loft/process-host/wsl-distro-allowlist', () => ({
+  assertWslDistroAllowed: vi.fn()
+}))
 const isDaemonSessionProvenLive = vi.hoisted(() => vi.fn(async () => false))
 vi.mock('../../runtime/terminal/stop/terminal-update-admission', () => ({
   isDaemonSessionProvenLive

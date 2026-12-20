@@ -1,10 +1,10 @@
 import { basename } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 
 const runProcess = vi.hoisted(() => vi.fn())
 const access = vi.hoisted(() => vi.fn())
-vi.mock('@orca/process-host', () => ({ runProcess }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess }))
 vi.mock(import('node:fs/promises'), async (importOriginal) => ({
   ...(await importOriginal()),
   access

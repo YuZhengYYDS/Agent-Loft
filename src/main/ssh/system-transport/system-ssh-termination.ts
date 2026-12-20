@@ -1,5 +1,5 @@
 import type { ChildProcess } from 'node:child_process'
-import { childProcessHasExited } from '@orca/process-host/process-tree-termination'
+import { childProcessHasExited } from '@agent-loft/process-host/process-tree-termination'
 import {
   captureDescendantSnapshot,
   liveIdentityMatches,

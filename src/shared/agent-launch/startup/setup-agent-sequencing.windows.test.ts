@@ -3,7 +3,7 @@ import { copyFile, link, mkdtemp, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { CLAUDE_HOOK_PLUGIN_DIR_ENV } from '../../agent-hook-listener/providers/claude/claude-hook-plugin'
 import { getPowerShellAgentWrappers } from '../../shell/launch/agents/powershell-agent-wrappers'
 import { quotePowerShellLiteral } from '../../shell/launch/powershell-native-argument'

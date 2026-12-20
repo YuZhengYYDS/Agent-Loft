@@ -10,7 +10,7 @@ const mock = vi.hoisted(() => ({
   close: vi.fn()
 }))
 vi.mock('node:child_process', () => ({ spawn: mock.spawn }))
-vi.mock('@orca/process-host', () => ({ runProcess: mock.run }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess: mock.run }))
 vi.mock('../computer-team-policy', () => ({ assertTeamAllowsComputerUse: vi.fn() }))
 vi.mock('../../startup/quit/host-shutdown-state', () => ({ isHostShuttingDown: () => false }))
 vi.mock('../macos-native/macos-native-provider-paths', () => ({

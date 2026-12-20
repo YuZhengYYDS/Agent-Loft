@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import {
   deferUntilWslDistroRunning,
@@ -44,7 +44,7 @@ vi.mock(
     }))
   })
 )
-vi.mock('@orca/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
 vi.mock('../discovery/wsl-installation', () => ({
   peekWslInstallation: vi.fn(() => 'present'),
   peekWslInstallationAndRefreshIfDue: vi.fn(() => 'present'),

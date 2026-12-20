@@ -3,11 +3,11 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { Duplex } from 'node:stream'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import {
   forceTerminateProcessTree,
   signalProcessTree
-} from '@orca/process-host/process-tree-termination'
+} from '@agent-loft/process-host/process-tree-termination'
 import { copyPath } from '../../../shared/copy-path'
 import {
   createSshOperationAbortError,
@@ -128,7 +128,7 @@ function wrapLocalCommandProcess(child: ChildProcessWithoutNullStreams): RemoteC
   })
 }
 
-/** Local Linux OrcadHostTransport using @orca/process-host sh -c and async node:fs/promises. */
+/** Local Linux OrcadHostTransport using @agent-loft/process-host sh -c and async node:fs/promises. */
 export function createLocalOrcadHostTransport(
   options: LocalOrcadHostTransportOptions = {}
 ): OrcadHostTransport {

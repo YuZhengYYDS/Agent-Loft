@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@agent-loft/process-host'
 import { afterEach, expect, it } from 'vitest'
 import { resolvePinnedBunExecutable } from '../../../config/scripts/tool-invocation/pinned-bun-executable.mjs'
 

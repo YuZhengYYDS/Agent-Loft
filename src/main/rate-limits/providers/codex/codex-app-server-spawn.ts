@@ -5,7 +5,7 @@ import {
   buildWslExecArgs,
   buildWslLoginShellCommand
 } from '../../../../shared/shell/wsl/wsl-login-shell-command'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { windowsSystem32Binary } from '@agent-loft/process-host/windows-system-binary'
 import { readCodexStateDbBackfillPendingStateOffMain } from '../../../codex/history/index/codex-state-db-off-main'
 import {
   hasCodexStateDbBackfillRecoveryGivenUp,

@@ -3,7 +3,7 @@ import { realpath } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { basename, dirname, isAbsolute, join, relative, toNamespacedPath } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type * as WindowsSecurityModule from '@orca/windows-security'
+import type * as WindowsSecurityModule from '@agent-loft/windows-security'
 import { ORCAD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/orcad-distribution/orcad-artifacts'
 import { isBunCompiledExecutable } from '../runtime/bun-compiled-executable'
 
@@ -86,7 +86,8 @@ async function loadOnceAsync(): Promise<WindowsSecurity | { error: string }> {
     ...(compiledExecutable
       ? []
       : [() => join(nativeLookupDirectory, '..', '..', ORCAD_WINDOWS_SECURITY_FILENAME)]),
-    () => trustedPackagePathAsync(requireFromHere.resolve('@orca/windows-security'), appRoots())
+    () =>
+      trustedPackagePathAsync(requireFromHere.resolve('@agent-loft/windows-security'), appRoots())
   ]
   for (const candidate of candidates) {
     try {
@@ -109,7 +110,7 @@ export async function trustedPackagePathAsync(
       return real
     }
   }
-  throw new Error(`refusing @orca/windows-security outside the app: ${real}`)
+  throw new Error(`refusing @agent-loft/windows-security outside the app: ${real}`)
 }
 
 function loadOnce(): WindowsSecurity | { error: string } {
@@ -122,7 +123,7 @@ function loadOnce(): WindowsSecurity | { error: string } {
     ...(compiledExecutable
       ? []
       : [() => join(nativeLookupDirectory, '..', '..', ORCAD_WINDOWS_SECURITY_FILENAME)]),
-    () => trustedPackagePath(requireFromHere.resolve('@orca/windows-security'), appRoots())
+    () => trustedPackagePath(requireFromHere.resolve('@agent-loft/windows-security'), appRoots())
   ]
   for (const candidate of candidates) {
     try {
@@ -157,7 +158,7 @@ export function trustedPackagePath(resolved: string, roots: readonly string[]): 
   if (roots.some((root) => isInsidePackageRoot(real, realpathSync(root)))) {
     return real
   }
-  throw new Error(`refusing @orca/windows-security outside the app: ${real}`)
+  throw new Error(`refusing @agent-loft/windows-security outside the app: ${real}`)
 }
 
 function isInsidePackageRoot(real: string, root: string): boolean {

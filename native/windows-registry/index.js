@@ -10,9 +10,9 @@ function assertAddonContract(loaded) {
   ) {
     const actual = loaded && typeof loaded === 'object' ? loaded.contractVersion : undefined
     const error = new Error(
-      `Stale @orca/windows-registry native addon (contractVersion=${String(actual)}, expected ${REQUIRED_CONTRACT_VERSION}): ` +
+      `Stale @agent-loft/windows-registry native addon (contractVersion=${String(actual)}, expected ${REQUIRED_CONTRACT_VERSION}): ` +
         'older builds return null for unreadable keys and fail open for managed policy. ' +
-        'Rebuild @orca/windows-registry.'
+        'Rebuild @agent-loft/windows-registry.'
     )
     error.code = STALE_ADDON_ERROR_CODE
     throw error

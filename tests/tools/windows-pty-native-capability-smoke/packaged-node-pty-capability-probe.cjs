@@ -75,13 +75,13 @@ function buildGrandchildLaunch(channel, fixtureToken) {
 
 // Prefer the public package extraResources stages; only packages that predate it ship the private out/ copy.
 function packagedProcessHostPath(resourcesDir) {
-  const packageDir = path.join(resourcesDir, 'node_modules', '@orca', 'process-host')
+  const packageDir = path.join(resourcesDir, 'node_modules', '@agent-loft', 'process-host')
   if (existsSync(path.join(packageDir, 'package.json'))) {
     return packageDir
   }
   // A present package without its manifest is broken output, not an older layout.
   if (existsSync(packageDir)) {
-    throw new Error(`packaged @orca/process-host has no package.json: ${packageDir}`)
+    throw new Error(`packaged @agent-loft/process-host has no package.json: ${packageDir}`)
   }
   return path.join(
     resourcesDir,

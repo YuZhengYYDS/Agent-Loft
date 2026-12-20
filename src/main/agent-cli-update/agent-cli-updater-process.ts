@@ -1,6 +1,6 @@
 // Runs an agent CLI's own updater, stopping one that hangs without cutting off one that is slow.
 
-import { runProcess, spawnProcess } from '@orca/process-host'
+import { runProcess, spawnProcess } from '@agent-loft/process-host'
 
 // One waiting on a prompt goes quiet for good; installs silent while downloading opt out.
 export const UPDATER_IDLE_MS = 3 * 60_000

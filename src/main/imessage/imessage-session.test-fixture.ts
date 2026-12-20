@@ -22,7 +22,7 @@ vi.mock('./imessage-switch', () => ({ requireIMessageHost: () => {} }))
 const checks = vi.hoisted((): string[] => [])
 export const scripts: string[] = []
 export const launches: string[][] = []
-vi.mock('@orca/process-host', () => ({
+vi.mock('@agent-loft/process-host', () => ({
   runProcess: async ({
     program,
     args,

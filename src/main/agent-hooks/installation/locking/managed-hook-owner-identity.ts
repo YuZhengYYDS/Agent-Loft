@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 import {
   windowsPowerShellPath,
   windowsSystem32Binary
-} from '@orca/process-host/windows-system-binary'
+} from '@agent-loft/process-host/windows-system-binary'
 import { LEGACY_MANAGED_HOOKS_TMP_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
 
 const runtimeHostIdentity = `runtime:${randomUUID()}`

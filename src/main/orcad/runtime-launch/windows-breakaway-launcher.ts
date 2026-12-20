@@ -3,7 +3,7 @@
 import { closeSync, openSync, readSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-import { quoteWindowsArgument } from '@orca/process-host/windows-command-line'
+import { quoteWindowsArgument } from '@agent-loft/process-host/windows-command-line'
 import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
 import { deleteEnvKeys } from '../../../shared/runtime/install-sibling-require'
 import {

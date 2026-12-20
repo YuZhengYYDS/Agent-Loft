@@ -1,6 +1,6 @@
 import { constants } from 'node:fs'
 import { lstat, open, realpath } from 'node:fs/promises'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { errnoCodeOrUnknown } from '../../shared/errors/errno-code'
 

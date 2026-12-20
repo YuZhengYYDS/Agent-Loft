@@ -7,8 +7,8 @@ const { spawnProcess } = vi.hoisted(() => ({ spawnProcess: vi.fn() }))
 vi.mock('../../../resources/notebook/kernel-bridge.py?asset&asarUnpack', () => ({
   default: 'kernel-bridge.py'
 }))
-vi.mock('@orca/process-host', () => ({ spawnProcess }))
-vi.mock('@orca/process-host/process-tree-termination', () => ({
+vi.mock('@agent-loft/process-host', () => ({ spawnProcess }))
+vi.mock('@agent-loft/process-host/process-tree-termination', () => ({
   forceTerminateProcessTree: vi.fn()
 }))
 

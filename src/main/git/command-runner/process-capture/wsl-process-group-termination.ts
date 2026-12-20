@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import type { ProcessTerminationBarrier } from '@orca/process-host/process-spec'
+import type { ProcessTerminationBarrier } from '@agent-loft/process-host/process-spec'
 import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
 import { runWslProcess } from '../../../wsl/execution/wsl-runner'
 import {

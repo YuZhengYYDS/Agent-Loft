@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync 
 import type * as FsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type * as ProcessHost from '@orca/process-host'
+import type * as ProcessHost from '@agent-loft/process-host'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const fsCounts = vi.hoisted(() => ({
@@ -40,7 +40,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   return { ...wrapped, default: wrapped }
 })
 
-vi.mock('@orca/process-host', async (importOriginal) => {
+vi.mock('@agent-loft/process-host', async (importOriginal) => {
   const actual = await importOriginal<typeof ProcessHost>()
   return {
     ...actual,

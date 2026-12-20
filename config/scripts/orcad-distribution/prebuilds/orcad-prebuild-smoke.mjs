@@ -17,7 +17,7 @@ import {
   ORCAD_TERMINAL_HOST_SLOT_FILE
 } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
 import { ensurePinnedNodeExecutable } from './pinned-node-downloads.mjs'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@agent-loft/process-host'
 
 const require = createRequire(import.meta.url)
 

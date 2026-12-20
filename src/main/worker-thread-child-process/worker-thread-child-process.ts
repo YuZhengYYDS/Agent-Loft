@@ -1,5 +1,5 @@
 import { SHARE_ENV, type Worker } from 'node:worker_threads'
-import { assertWslNotLatchedAbsent } from '@orca/process-host/wsl-not-installed-latch'
+import { assertWslNotLatchedAbsent } from '@agent-loft/process-host/wsl-not-installed-latch'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import { LazyWorkerThreadHost } from '../worker-threads/lazy-worker-thread-host'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'

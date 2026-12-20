@@ -3,10 +3,10 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { StringDecoder } from 'node:string_decoder'
 import type { EphemeralVmRecipeContext } from './ephemeral-vm-recipe-runner'
 import { buildRecipeInheritedEnv } from './ephemeral-vm-recipe-env'
-import { admitProcessTreeKill } from '@orca/process-host/process-tree-kill-gate'
-import { childProcessHasExited } from '@orca/process-host/process-tree-termination'
-import { GrowingByteBuffer } from '@orca/process-host/growing-byte-buffer'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { admitProcessTreeKill } from '@agent-loft/process-host/process-tree-kill-gate'
+import { childProcessHasExited } from '@agent-loft/process-host/process-tree-termination'
+import { GrowingByteBuffer } from '@agent-loft/process-host/growing-byte-buffer'
+import { windowsSystem32Binary } from '@agent-loft/process-host/windows-system-binary'
 
 export const DEFAULT_MAX_CAPTURE_BYTES = 1024 * 1024
 const CANCEL_FORCE_KILL_DELAY_MS = 5_000

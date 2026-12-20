@@ -3,12 +3,12 @@
 // answers initialize from the child's own and passes every other request and notification through.
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { spawnProcess } from '@orca/process-host'
-import type { PipedProcessSpec } from '@orca/process-host/process-spec'
+import { spawnProcess } from '@agent-loft/process-host'
+import type { PipedProcessSpec } from '@agent-loft/process-host/process-spec'
 import {
   forceTerminateProcessTree,
   signalProcessTree
-} from '@orca/process-host/process-tree-termination'
+} from '@agent-loft/process-host/process-tree-termination'
 import {
   isInitializeRequest,
   LoggingMessageNotificationSchema,

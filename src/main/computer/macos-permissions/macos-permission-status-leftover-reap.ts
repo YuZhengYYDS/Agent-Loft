@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 
 // Older builds launched probes through LaunchServices, which could leave one suspended forever.
 const LEFTOVER_PROBE =

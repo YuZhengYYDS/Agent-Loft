@@ -2,7 +2,7 @@ import { chmod, mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 
 import { buildHookProcessCapture, HOOK_PARENT_CAPTURE } from './hook-process-capture'
 import { buildPosixHookMetadataCacheLines } from './hook-post-command'

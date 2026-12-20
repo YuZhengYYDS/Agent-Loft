@@ -1,5 +1,5 @@
 /** A mux forward remains on its master after the client exits; only the master can release it. */
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { buildSshArgs, type SystemSshBuildArgsOptions } from '../system-ssh-args'
 import { findSystemSsh } from '../system-ssh-binary'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'

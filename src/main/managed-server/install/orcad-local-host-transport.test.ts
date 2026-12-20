@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   forceTerminateProcessTree,
   type forceTerminateProcessTree as ForceTerminate
-} from '@orca/process-host/process-tree-termination'
+} from '@agent-loft/process-host/process-tree-termination'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
@@ -25,7 +25,7 @@ import { orcadActivationFenceLockDir } from '../activation/orcad-activation-tran
 import { isLocalOrcadHostTarget } from './orcad-host-transport'
 import { createLocalOrcadHostTransport } from './orcad-local-host-transport'
 
-vi.mock('@orca/process-host/process-tree-termination', async (importOriginal) => {
+vi.mock('@agent-loft/process-host/process-tree-termination', async (importOriginal) => {
   const api = await importOriginal<{ forceTerminateProcessTree: typeof ForceTerminate }>()
   return { ...api, forceTerminateProcessTree: vi.fn(api.forceTerminateProcessTree) }
 })

@@ -1,7 +1,7 @@
 /** Cuts a supervised server over to a staged build under the activation journal, so any interruption ends on one proven slot. */
 import { randomUUID } from 'node:crypto'
 import type { ChildProcess } from 'node:child_process'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { ORCAD_STARTUP_READINESS_TIMEOUT_MS } from '../../../../shared/remote-runtime/orcad-distribution/orcad-profile-preflight'
 import type { ServeOrcaAppArgs } from '../../../../shared/remote-runtime/serve-supervisor/orcad-serve-argv'

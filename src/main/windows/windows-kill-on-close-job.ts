@@ -1,4 +1,4 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import type { ProviderProcessSpawner } from '../provider-process/provider-process-spawn'
 import { windowsJobObjectApi, type WindowsJobObjectApi } from './windows-job-object'
 import { spawnSuspendedChildInJob } from './windows-job-suspended-child'

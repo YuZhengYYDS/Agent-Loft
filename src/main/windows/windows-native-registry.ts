@@ -130,7 +130,7 @@ export function trustedWindowsRegistryPackagePath(
       return resolved
     }
   }
-  throw new Error(`refusing @orca/windows-registry outside the app: ${resolved}`)
+  throw new Error(`refusing @agent-loft/windows-registry outside the app: ${resolved}`)
 }
 
 let packaged: WindowsNativeRegistryModule | undefined
@@ -152,7 +152,7 @@ export function loadWindowsNativeRegistry(): WindowsNativeRegistryModule {
   // Non-Windows installs omit this optional dependency; resolve it only when called.
   if (!packaged) {
     const path = trustedWindowsRegistryPackagePath(
-      requireFromMain.resolve('@orca/windows-registry'),
+      requireFromMain.resolve('@agent-loft/windows-registry'),
       appRoots()
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the package's index.d.ts is this shape.

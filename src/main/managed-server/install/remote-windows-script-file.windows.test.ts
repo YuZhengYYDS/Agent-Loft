@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { powerShellScriptFileCommand } from '../../ssh/remote-exec/ssh-remote-powershell'
 import {
   windowsInstallLockStaleProbeCommand,

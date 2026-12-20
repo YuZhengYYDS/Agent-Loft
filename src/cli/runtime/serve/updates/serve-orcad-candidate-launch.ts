@@ -1,6 +1,6 @@
 /** Starts an update candidate the supervisor owns from its first instruction, and lets it serve only after a durable commit. */
 import type { ChildProcess } from 'node:child_process'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import {
   orcadSupervisorMessage,
   parseOrcadSupervisorMessage,

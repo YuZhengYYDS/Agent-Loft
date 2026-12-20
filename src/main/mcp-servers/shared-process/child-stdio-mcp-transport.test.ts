@@ -1,5 +1,5 @@
 import { once } from 'node:events'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import { ErrorCode, ResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import { expect, it } from 'vitest'
 import { ChildStdioMcpTransport } from './child-stdio-mcp-transport'

@@ -96,7 +96,7 @@ vi.mock('../../../../acp/launch/acp-launch-command', async (original) => ({
     envToDelete: []
   })
 }))
-vi.mock('@orca/process-host', async (original) => ({
+vi.mock('@agent-loft/process-host', async (original) => ({
   ...(await original<object>()),
   spawnProcess: signInLaunch.spawn
 }))

@@ -9,7 +9,11 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from bundle import NAME, PRODUCT_VERSION, ROOT, verify_desktop_payload
-from loft_resources import prepare_loft_resources, prepare_loft_server_template
+from loft_resources import (
+    prepare_loft_resources,
+    prepare_loft_server_template,
+    rename_workspace_packages,
+)
 
 HERE = ROOT / "packaging"
 CORE = ROOT / ".loft-core"
@@ -110,6 +114,7 @@ def bundle_windows(runtime, destination, archive=None):
             require_x64(resources / relative)
         verify_desktop_payload(resources)
         prepare_loft_resources(resources, CORE)
+        rename_workspace_packages(resources, CORE)
         prepare_loft_server_template(resources, CORE)
         sp.run(["node", HERE / "package.cjs", resources, scratch / "asar"], check=True)
         sp.run(["node", HERE / "windows/brand-exe.cjs", app], check=True)

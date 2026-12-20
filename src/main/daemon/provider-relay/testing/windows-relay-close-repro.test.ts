@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import type { ChildProcess } from 'node:child_process'
-import * as ProcessHost from '@orca/process-host'
+import * as ProcessHost from '@agent-loft/process-host'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 type OsBoundary = {
@@ -129,7 +129,7 @@ vi.mock('../../../windows/windows-job-suspended-child', () => ({
   }
 }))
 
-vi.mock('@orca/process-host', async (importOriginal) => {
+vi.mock('@agent-loft/process-host', async (importOriginal) => {
   const actual = await importOriginal<typeof ProcessHost>()
   return {
     ...actual,

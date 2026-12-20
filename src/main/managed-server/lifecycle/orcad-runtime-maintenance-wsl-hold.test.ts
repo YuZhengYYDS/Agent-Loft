@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
   readWslDistroRunningState: vi.fn()
 }))
 
-vi.mock('@orca/process-host', () => ({ spawnProcess: mocks.spawnProcess }))
+vi.mock('@agent-loft/process-host', () => ({ spawnProcess: mocks.spawnProcess }))
 vi.mock('../../ssh/remote-exec/remote-exec-command', () => ({ execCommand: mocks.execCommand }))
 vi.mock('../../wsl/discovery/wsl-background-distro-gate', () => ({
   listConfirmedRunningWslDistros: mocks.listConfirmedRunningWslDistros,

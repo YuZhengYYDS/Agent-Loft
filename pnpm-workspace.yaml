@@ -62,9 +62,9 @@ allowBuilds:
   msw: false
   node-pty: true
   ssh2: false
-  '@orca/windows-notifications': false
-  '@orca/windows-registry': false
-  '@orca/windows-security': false
+  '@agent-loft/windows-notifications': false
+  '@agent-loft/windows-registry': false
+  '@agent-loft/windows-security': false
 
 # Link @types/<peer> beside peer dependents (e.g. React/lucide) for global-virtual-store resolution.
 addMissingPeerTypes: true

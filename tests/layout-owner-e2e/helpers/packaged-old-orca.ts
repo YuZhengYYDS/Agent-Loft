@@ -8,7 +8,7 @@ import {
   type Page,
   type TestInfo
 } from '@stablyai/playwright-test'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { forwardElectronProcessLogs } from './orca-app'
 import { getE2ECompletedOnboardingProfile } from './e2e-completed-onboarding-profile'
 import { getElectronIsolatedKeychainArgs } from './electron-launch-args'

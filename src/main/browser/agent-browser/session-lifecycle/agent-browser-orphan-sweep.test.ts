@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ProcessResult, ProcessSpec } from '@orca/process-host/process-spec'
+import type { ProcessResult, ProcessSpec } from '@agent-loft/process-host/process-spec'
 
 const runProcessMock = vi.fn<(spec: ProcessSpec) => Promise<ProcessResult>>()
-vi.mock('@orca/process-host', () => ({
+vi.mock('@agent-loft/process-host', () => ({
   runProcess: (spec: ProcessSpec) => runProcessMock(spec)
 }))
 

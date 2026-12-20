@@ -136,6 +136,7 @@ def bundle(original, destination, *, trial=False, helper_source=None):
         core = ROOT / ".loft-core"
         mobile_web.prepare_mobile_web(resources, core)
         loft_resources.prepare_loft_resources(resources, core)
+        loft_resources.rename_workspace_packages(resources, core)
         loft_resources.prepare_loft_server_template(resources, core)
         archive_hash = sp.check_output([
             "node", ROOT / "packaging/package.cjs", resources, scratch / "asar"

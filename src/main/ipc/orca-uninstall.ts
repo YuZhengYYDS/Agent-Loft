@@ -2,7 +2,7 @@ import { once } from 'node:events'
 import { homedir } from 'node:os'
 import { app, ipcMain, shell } from 'electron'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
-import { spawnDetachedWithoutInheritance } from '@orca/process-host/isolated-detached-spawn'
+import { spawnDetachedWithoutInheritance } from '@agent-loft/process-host/isolated-detached-spawn'
 import {
   ORCA_UNINSTALL_STEPS,
   type OrcaUninstallFinishAction,

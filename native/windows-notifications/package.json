@@ -1,5 +1,5 @@
 {
-  "name": "@orca/windows-notifications",
+  "name": "@agent-loft/windows-notifications",
   "version": "1.0.0",
   "private": true,
   "description": "Read-only Windows notification suppression state for Orca",

@@ -33,7 +33,7 @@ const LXSS = [
   '    Version    REG_DWORD    0x2',
   ''
 ].join('\r\n')
-vi.mock('@orca/process-host', () => ({
+vi.mock('@agent-loft/process-host', () => ({
   runProcess: async (spec: { program: string }) => {
     spawned.push(spec.program)
     // A reg.exe that times out or fails exits non-zero.

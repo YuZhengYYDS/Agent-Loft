@@ -50,7 +50,7 @@ vi.mock('../../windows/windows-native-registry', () => ({
     }
   })
 }))
-vi.mock('@orca/process-host', () => ({ runProcess }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess }))
 const wsl = vi.hoisted((): WslSetup => ({
   installation: 'present',
   distros: ['Ubuntu'],
@@ -63,7 +63,9 @@ vi.mock('../discovery/wsl-installation', () => ({
   wslServiceRegistryReadable: () => wsl.registryReadable
 }))
 vi.mock('../discovery/distro-catalog', () => ({ getCachedWslDistros: () => wsl.distros }))
-vi.mock('@orca/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
+vi.mock('@agent-loft/process-host/windows-system-binary', () => ({
+  windowsPowerShellPath: () => 'ps'
+}))
 
 const UBUNTU = '\\\\wsl.localhost\\Ubuntu'
 const DEBIAN = '\\\\wsl.localhost\\Debian'

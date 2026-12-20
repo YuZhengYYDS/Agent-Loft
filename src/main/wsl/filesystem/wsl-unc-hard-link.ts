@@ -1,8 +1,8 @@
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
 import { resolveWslInteropSpawnCwdAsync } from '../execution/wsl-interop-spawn-directory'
 import { describeWslProcessFailure } from '../execution/wsl-process-failure'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { windowsSystem32Binary } from '@agent-loft/process-host/windows-system-binary'
 import { parseWslPath } from './unc-path-access'
 import { runAsWslUserAct } from './wsl-unc-access-gate'
 

@@ -2,7 +2,7 @@
 // Orca. The running Orca on this computer hands over the command and its environment, and this
 // process becomes the server (execve), or on Windows starts it and stays as its wrapper, so the
 // values never sit in the agent's config, its command line or its own environment.
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import type { McpServerConnection } from '../../shared/mcp-servers/mcp-servers'
 import { encodeMcpEnvPairs } from '../../shared/mcp-servers/mcp-env-pairs'
 import {

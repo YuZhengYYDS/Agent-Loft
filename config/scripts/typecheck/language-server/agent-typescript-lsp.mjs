@@ -1,6 +1,6 @@
 // Adapt TypeScript 7 pull diagnostics for agent clients that only accept publishDiagnostics.
-import { spawnProcess } from '@orca/process-host'
-import { signalProcessTree } from '@orca/process-host/process-tree-termination'
+import { spawnProcess } from '@agent-loft/process-host'
+import { signalProcessTree } from '@agent-loft/process-host/process-tree-termination'
 import { realpathSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'

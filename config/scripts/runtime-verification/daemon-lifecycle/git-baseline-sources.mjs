@@ -1,4 +1,4 @@
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@agent-loft/process-host'
 import { dirname, resolve } from 'node:path'
 
 // Why: in a blob:none checkout `git show` fetches the blob from the remote, so the

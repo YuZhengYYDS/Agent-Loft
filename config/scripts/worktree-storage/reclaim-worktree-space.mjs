@@ -2,7 +2,7 @@
 import { mkdir } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { lock } from '../../../src/shared/filesystem/file-lock.ts'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 
 export async function reclaimWorktreeSpace({
   repoRoot = process.cwd(),

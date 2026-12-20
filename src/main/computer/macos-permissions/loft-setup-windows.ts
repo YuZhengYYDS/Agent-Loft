@@ -1,7 +1,7 @@
 import { realpath } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { BUNDLE_ID } from '../../../shared/loft-build'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { readMacosBundleId } from '../../macos-permissions/macos-tcc-reset'
 import { RuntimeClientError } from '../runtime-client-error'
 

@@ -102,6 +102,29 @@ def prepare_loft_resources(resources: Path, core: Path) -> None:
     verify("release")
 
 
+def rename_workspace_packages(resources: Path, core: Path) -> None:
+    """Relocate pinned upstream @orca/* runtime packages under @agent-loft/*."""
+    node_modules = resources / "node_modules"
+    old_scope = node_modules / "@orca"
+    new_scope = node_modules / "@agent-loft"
+    if not old_scope.is_dir() or old_scope.is_symlink():
+        raise ValueError(f"Expected upstream @orca runtime packages at {old_scope}")
+    if new_scope.exists() or new_scope.is_symlink():
+        raise ValueError(f"Unexpected existing @agent-loft runtime packages at {new_scope}")
+    old_scope.rename(new_scope)
+    for manifest in sorted(new_scope.glob("*/package.json")):
+        meta = json.loads(manifest.read_bytes())
+        name = meta.get("name")
+        if isinstance(name, str) and name.startswith("@orca/"):
+            meta["name"] = "@agent-loft/" + name.removeprefix("@orca/")
+            _write_json(manifest, meta)
+    registry_index = new_scope / "windows-registry" / "index.js"
+    if registry_index.is_file():
+        shutil.copyfile(core / "native/windows-registry/index.js", registry_index)
+    if not (new_scope / "process-host/package.json").is_file():
+        raise ValueError(f"Missing relocated @agent-loft/process-host in {new_scope}")
+
+
 # Use the upstream slot builders, not the desktop CLI (which has sibling
 # dependencies). The launcher embeds the digest of the completed server.
 _BUILD = """

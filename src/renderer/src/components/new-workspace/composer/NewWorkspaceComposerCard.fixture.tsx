@@ -74,7 +74,7 @@ const SETUP_CONFIG: SetupConfig = {
   kind: 'setup',
   source: 'yaml',
   command:
-    'pnpm install --frozen-lockfile --prefer-offline\npnpm --filter @orca/shared build --mode=production'
+    'pnpm install --frozen-lockfile --prefer-offline\npnpm --filter @agent-loft/shared build --mode=production'
 }
 
 const SETUP_FAILURE: ComposerSetupFailure = {
