@@ -1,11 +1,12 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { LEGACY_AGENT_STATUS_EXTENSION_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 export function writeRelayOmpStatusExtension(homeDir: string, source: string): string | null {
   const directory = join(homeDir, '.orca-relay', 'omp-managed-status-extension')
   try {
     mkdirSync(directory, { recursive: true })
-    const path = join(directory, 'orca-agent-status.ts')
+    const path = join(directory, LEGACY_AGENT_STATUS_EXTENSION_FILE)
     try {
       if (!readFileSync(path, 'utf8').includes('@orca-managed-pi-extension')) {
         return null

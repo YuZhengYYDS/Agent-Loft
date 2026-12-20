@@ -23,6 +23,7 @@ import {
 } from '../../codex/history/shared-store/codex-account-history-cleanup-manifest'
 import { ManagedCodexHomeTemporarilyUnavailableError } from './host-codex-managed-home-ownership'
 import type { CodexManagedHomePath } from './codex-managed-home-path'
+import { LEGACY_WSL_CODEX_ACCOUNTS_MARKER } from '../../../shared/legacy/orca-persisted-names'
 
 const WSL_MANAGED_HOME_TIMEOUT_MS = 5_000
 
@@ -249,7 +250,7 @@ export class CodexManagedHomeLifecycle {
       throw new Error('Could not resolve the active WSL home directory for Codex login.')
     }
 
-    const linuxPath = `${home.replace(/\/$/, '')}/.local/share/orca/codex-accounts/${accountId}/home`
+    const linuxPath = `${home.replace(/\/$/, '')}${LEGACY_WSL_CODEX_ACCOUNTS_MARKER}${accountId}/home`
     const markerPath = `${linuxPath}/.orca-managed-home`
     const created = await runWslProcess({
       distro,

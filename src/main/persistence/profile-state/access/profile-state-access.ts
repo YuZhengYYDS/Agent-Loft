@@ -7,6 +7,7 @@ import {
   reclaimExitedOwner
 } from './profile-state-access-owner'
 import { ProfileStateAccessError } from './profile-state-access-error'
+import { LEGACY_DATA_FILE } from '../../../../shared/legacy/orca-persisted-names'
 
 export type ProfileStateRuntimeAdmission = {
   assertActive(): void
@@ -33,7 +34,7 @@ export function assertProfileStateMaintenance(
   maintenance.assertActive()
   const expectedDirectory = join(root, 'profiles', profile.profileId)
   for (const [path, expectedName] of [
-    [profile.dataFile, 'orca-data.json'],
+    [profile.dataFile, LEGACY_DATA_FILE],
     [profile.databasePath, 'profile-state.db']
   ] as const) {
     if (

@@ -1,8 +1,12 @@
+import {
+  LEGACY_DAEMON_STATE_MUTATION_LOCK_FILE,
+  LEGACY_DATA_FILE
+} from '../../../shared/legacy/orca-persisted-names'
 /** Only rollback-owned state: omit regenerable data and state owned by surviving processes. */
 export const ORCAD_SNAPSHOT_MEMBERS = [
   'agent-loft-profile-index.json',
   // Legacy layouts still supply migration input.
-  'orca-data.json',
+  LEGACY_DATA_FILE,
   'profiles',
   // Preserve cross-profile move recovery across server rollback.
   'profile-move-intents'
@@ -13,7 +17,7 @@ export const ORCAD_SNAPSHOT_EXCLUDED = ['daemon', 'logs'] as const
 
 export const ORCAD_STATE_RESTORE_STAGE_DIRNAME = '.orcad-state-restore-stage'
 
-export const ORCAD_STATE_MUTATION_LOCK_DIRNAME = 'orcad-state-mutation.lock'
+export const ORCAD_STATE_MUTATION_LOCK_DIRNAME = LEGACY_DAEMON_STATE_MUTATION_LOCK_FILE
 
 /** Live mutations outlast stale windows; refresh their activation fence until owner exit. */
 export const ORCAD_STATE_MUTATION_FENCE_HEARTBEAT_SECONDS = 60

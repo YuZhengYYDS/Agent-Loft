@@ -1,7 +1,8 @@
 import type { BrowserCookieImportSource } from './browser-cookie-import-picker-rows'
+import { LEGACY_STORAGE_BROWSER_COOKIE_IMPORT_LAST_USED_SOURCE } from '../../../../../../shared/legacy/orca-persisted-names'
 
 // Every page imports this desktop's browsers, so one remembered source serves them all.
-const LAST_USED_KEY = 'orca.browser.cookieImport.lastUsedSource'
+const LAST_USED_KEY = LEGACY_STORAGE_BROWSER_COOKIE_IMPORT_LAST_USED_SOURCE
 
 export function readBrowserCookieImportLastUsed(): BrowserCookieImportSource | null {
   try {

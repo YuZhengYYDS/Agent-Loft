@@ -2,6 +2,7 @@ import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-contr
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { PATHSPEC_MODE_RESET_GIT_ENV } from '../../git/command-runner/git-environment/git-process-env'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
+import { LEGACY_PRODUCT_NAME } from '../../../shared/legacy/orca-persisted-names'
 
 export const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
 export const GIT_INDEX_LOCKED_DETAIL =
@@ -21,9 +22,9 @@ export const CHECKPOINT_INDEX_CONFIG = [
 ] as const
 
 export const CHECKPOINT_IDENTITY_ENV: NodeJS.ProcessEnv = {
-  GIT_AUTHOR_NAME: 'Orca',
+  GIT_AUTHOR_NAME: LEGACY_PRODUCT_NAME,
   GIT_AUTHOR_EMAIL: 'orca@users.noreply.github.com',
-  GIT_COMMITTER_NAME: 'Orca',
+  GIT_COMMITTER_NAME: LEGACY_PRODUCT_NAME,
   GIT_COMMITTER_EMAIL: 'orca@users.noreply.github.com'
 }
 

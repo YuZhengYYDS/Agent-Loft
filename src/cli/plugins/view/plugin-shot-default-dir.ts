@@ -1,6 +1,7 @@
 import { authoringManifestPathSync } from '../../../shared/project-file-paths'
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
 
 /**
  * The plugin folder `cwd` is in: the nearest directory holding `agent-loft-plugin.json`, looking up no
@@ -25,5 +26,5 @@ export function defaultPluginShotsDir(
   cwd: string,
   exists: (path: string) => boolean = existsSync
 ): string {
-  return join(enclosingPluginFolder(cwd, exists) ?? cwd, '.orca', 'shots')
+  return join(enclosingPluginFolder(cwd, exists) ?? cwd, LEGACY_DOT_DIR, 'shots')
 }

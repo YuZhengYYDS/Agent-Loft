@@ -27,6 +27,7 @@ import {
   type TextShortcutInput
 } from '../../../shared/keybindings/text-input-shortcut-policy'
 import { resolveWindowShortcutDispatch } from '../../../shared/keybindings/window-shortcut-dispatch'
+import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../shared/legacy/orca-persisted-names'
 
 export function installMainWindowShortcutRouting(args: {
   focus: MainWindowFocusLifecycle
@@ -64,7 +65,7 @@ export function installMainWindowShortcutRouting(args: {
     }
     if (
       focusedShortcutContext.context === 'terminal' &&
-      focusedShortcutContext.terminalShortcutPolicy === 'orca-first' &&
+      focusedShortcutContext.terminalShortcutPolicy === LEGACY_SHORTCUT_POLICY_FIRST &&
       windowShortcutActionCapturesTerminal(action)
     ) {
       mainWindow.webContents.send('ui:terminalShortcutCaptured', {

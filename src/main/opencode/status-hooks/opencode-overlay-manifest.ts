@@ -1,8 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { safeRemoveOverlay } from '../../pty/scrollback/overlay-mirror'
+import { LEGACY_OPENCODE_OVERLAY_MANIFEST_FILE } from '../../../shared/legacy/orca-persisted-names'
 
-export const OPENCODE_OVERLAY_MANIFEST_FILE = '.orca-opencode-overlay-manifest.json'
+export const OPENCODE_OVERLAY_MANIFEST_FILE = LEGACY_OPENCODE_OVERLAY_MANIFEST_FILE
 export type OpenCodeOverlayManifest = {
   topLevelEntries: string[]
   pluginEntries: string[]

@@ -17,10 +17,14 @@ import {
   type FeatureWallSetupStepId
 } from '../../../../shared/feature-education/explore/feature-wall-setup-steps'
 import { track } from './telemetry'
+import {
+  LEGACY_STORAGE_SETUP_GUIDE_TELEMETRY_COMPLETED_STEPS_V1,
+  LEGACY_STORAGE_TERMINAL_PANE_SPLIT_TELEMETRY_V1
+} from '../../../../shared/legacy/orca-persisted-names'
 
 const SETUP_GUIDE_TELEMETRY_COMPLETED_STEPS_STORAGE_KEY =
-  'orca.setupGuideTelemetryCompletedSteps.v1'
-const TERMINAL_PANE_SPLIT_TELEMETRY_STORAGE_KEY = 'orca.terminalPaneSplitTelemetry.v1'
+  LEGACY_STORAGE_SETUP_GUIDE_TELEMETRY_COMPLETED_STEPS_V1
+const TERMINAL_PANE_SPLIT_TELEMETRY_STORAGE_KEY = LEGACY_STORAGE_TERMINAL_PANE_SPLIT_TELEMETRY_V1
 
 type FeatureEducationTelemetryEventName = Extract<
   EventName,

@@ -40,10 +40,11 @@ import {
   matchesRecordedGrokSymlinkCleanup,
   recordGrokSymlinkCleanup
 } from './grok-hook-symlink-cleanup-marker'
+import { LEGACY_GROK_HOOK_FILE } from '../../shared/legacy/orca-persisted-names'
 
 function getConfigPath(): string {
   // Use Grok's selected home and a dedicated managed file so unrelated user hook files stay untouched.
-  return join(resolveGrokHomeDir(), 'hooks', 'orca-status.json')
+  return join(resolveGrokHomeDir(), 'hooks', LEGACY_GROK_HOOK_FILE)
 }
 
 function isSymbolicLinkSync(configPath: string): boolean {

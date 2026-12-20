@@ -2,6 +2,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { isDescendantOrEqualExact } from '../../../filesystem/local-file-io/filesystem-path-containment'
+import { LEGACY_DOT_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 export type TaskFolderRootIdentity = {
   rootPath: string
@@ -312,7 +313,7 @@ export async function finalizeTaskFolderRootRemoval(
   if (!identity || !(await verifyTaskFolderRootIdentity(identity))) {
     return
   }
-  const orcaDir = path.join(taskFolderRoot, '.orca')
+  const orcaDir = path.join(taskFolderRoot, LEGACY_DOT_DIR)
   const orcaDirStat = await fs.lstat(orcaDir).catch(() => null)
   if (orcaDirStat && !orcaDirStat.isSymbolicLink() && orcaDirStat.isDirectory()) {
     await fs.rmdir(orcaDir).catch(() => undefined)

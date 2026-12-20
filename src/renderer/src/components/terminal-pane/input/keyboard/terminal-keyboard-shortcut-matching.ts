@@ -10,6 +10,7 @@ import type {
   TerminalShortcutPolicy
 } from '../../../../../../shared/keybindings/types'
 import { isFindQueryTooLarge } from '@/lib/text-search/find-query-bounds'
+import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../../shared/legacy/orca-persisted-names'
 
 export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -72,7 +73,7 @@ export function matchFileSearchShortcut(
   e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey' | 'repeat'>,
   platform: KeybindingPlatform,
   keybindings?: KeybindingOverrides,
-  terminalShortcutPolicy: TerminalShortcutPolicy = 'orca-first'
+  terminalShortcutPolicy: TerminalShortcutPolicy = LEGACY_SHORTCUT_POLICY_FIRST
 ): boolean {
   if (e.repeat) {
     return false

@@ -1,4 +1,5 @@
-const STORAGE_KEY = 'orca.jira.has-workspace.v1'
+import { LEGACY_STORAGE_JIRA_HAS_WORKSPACE_V1 } from '../../../../../../shared/legacy/orca-persisted-names'
+const STORAGE_KEY = LEGACY_STORAGE_JIRA_HAS_WORKSPACE_V1
 
 export function loadJiraLinkedView(): boolean {
   try {

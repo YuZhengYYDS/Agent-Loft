@@ -23,36 +23,52 @@ import {
   LEGACY_WRITTEN_DIGESTS_FOLDER,
   WRITTEN_DIGESTS_FOLDER
 } from '../../skills/bundled-skill-install/bundled-skill-written-digests'
+import {
+  LEGACY_CLAUDE_USAGE_FILE,
+  LEGACY_CODEX_USAGE_FILE,
+  LEGACY_DEVICES_FILE,
+  LEGACY_E2EE_KEYPAIR_FILE,
+  LEGACY_EPHEMERAL_VM_RUNTIMES_FILE,
+  LEGACY_EPHEMERAL_VM_RUNTIMES_WAL_FILE,
+  LEGACY_GITHUB_CACHE_DB_FILE,
+  LEGACY_OPENCODE_USAGE_FILE,
+  LEGACY_PROFILE_INDEX_BACKUP_FILE,
+  LEGACY_PROFILE_INDEX_FILE,
+  LEGACY_SECRET_PROTECTION_FILE,
+  LEGACY_STATS_FILE,
+  LEGACY_USAGE_READINGS_FILE,
+  LEGACY_USAGE_WORKTREE_HISTORY_FILE,
+  LEGACY_WORKSPACE_CLEANUP_PROGRESS_FILE,
+  LEGACY_WORKSPACE_CLEANUP_RUNS_FILE,
+  LEGACY_WORKTREE_REMOVALS_FILE
+} from '../../../shared/legacy/orca-persisted-names'
 
 // Data files Agent Loft <=1.7.0 wrote in the profile root, each with the name it has now. They are
 // copied, not moved, so a rollback to 1.7.0 still finds them; remove the old copies after 1.8.0.
 // The instance lock (orcad.lock) is held next to the new one, see acquireOrcadInstanceLock.
 export const PROFILE_ROOT_COPIES: readonly (readonly [string, string])[] = [
-  ['orca-profile-index.json', 'agent-loft-profile-index.json'],
+  [LEGACY_PROFILE_INDEX_FILE, 'agent-loft-profile-index.json'],
   // Read when the main index is damaged.
-  ['orca-profile-index.json.bak', 'agent-loft-profile-index.json.bak'],
-  ['orca-e2ee-keypair.json', 'agent-loft-e2ee-keypair.json'],
-  ['orca-stats.json', 'agent-loft-stats.json'],
-  ['orca-usage-readings.json', 'agent-loft-usage-readings.json'],
-  ['orca-usage-worktree-history.json', 'agent-loft-usage-worktree-history.json'],
-  ['orca-claude-usage.json', 'agent-loft-claude-usage.json'],
-  ['orca-codex-usage.json', 'agent-loft-codex-usage.json'],
-  ['orca-opencode-usage.json', 'agent-loft-opencode-usage.json'],
-  ['orca-devices.json', 'agent-loft-devices.json'],
-  ['orca-ephemeral-vm-runtimes.json', 'agent-loft-ephemeral-vm-runtimes.json'],
-  [
-    'orca-ephemeral-vm-runtimes-write-ahead.json',
-    'agent-loft-ephemeral-vm-runtimes-write-ahead.json'
-  ]
+  [LEGACY_PROFILE_INDEX_BACKUP_FILE, 'agent-loft-profile-index.json.bak'],
+  [LEGACY_E2EE_KEYPAIR_FILE, 'agent-loft-e2ee-keypair.json'],
+  [LEGACY_STATS_FILE, 'agent-loft-stats.json'],
+  [LEGACY_USAGE_READINGS_FILE, 'agent-loft-usage-readings.json'],
+  [LEGACY_USAGE_WORKTREE_HISTORY_FILE, 'agent-loft-usage-worktree-history.json'],
+  [LEGACY_CLAUDE_USAGE_FILE, 'agent-loft-claude-usage.json'],
+  [LEGACY_CODEX_USAGE_FILE, 'agent-loft-codex-usage.json'],
+  [LEGACY_OPENCODE_USAGE_FILE, 'agent-loft-opencode-usage.json'],
+  [LEGACY_DEVICES_FILE, 'agent-loft-devices.json'],
+  [LEGACY_EPHEMERAL_VM_RUNTIMES_FILE, 'agent-loft-ephemeral-vm-runtimes.json'],
+  [LEGACY_EPHEMERAL_VM_RUNTIMES_WAL_FILE, 'agent-loft-ephemeral-vm-runtimes-write-ahead.json']
 ]
 
 // The same for every profiles/<id> folder.
 export const PROFILE_FOLDER_COPIES: readonly (readonly [string, string])[] = [
-  ['orca-secret-protection.json', 'agent-loft-secret-protection.json'],
-  ['orca-worktree-removals.json', 'agent-loft-worktree-removals.json'],
-  ['orca-workspace-cleanup-runs.json', 'agent-loft-workspace-cleanup-runs.json'],
-  ['orca-workspace-cleanup-progress.json', 'agent-loft-workspace-cleanup-progress.json'],
-  ['orca-github-cache.db', 'agent-loft-github-cache.db']
+  [LEGACY_SECRET_PROTECTION_FILE, 'agent-loft-secret-protection.json'],
+  [LEGACY_WORKTREE_REMOVALS_FILE, 'agent-loft-worktree-removals.json'],
+  [LEGACY_WORKSPACE_CLEANUP_RUNS_FILE, 'agent-loft-workspace-cleanup-runs.json'],
+  [LEGACY_WORKSPACE_CLEANUP_PROGRESS_FILE, 'agent-loft-workspace-cleanup-progress.json'],
+  [LEGACY_GITHUB_CACHE_DB_FILE, 'agent-loft-github-cache.db']
 ]
 
 const SQLITE_COMPANIONS = ['-wal', '-shm', '-journal']

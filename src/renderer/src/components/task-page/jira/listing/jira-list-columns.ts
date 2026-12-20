@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
+import { LEGACY_STORAGE_JIRA_LIST_COLUMNS_V1 } from '../../../../../../shared/legacy/orca-persisted-names'
 
 export type JiraListColumnId =
   | 'key'
@@ -39,7 +40,7 @@ export const JIRA_LIST_COLUMNS: readonly JiraListColumn[] = [
 ]
 
 // Device-local, like Linear display preferences, rather than synced through ui.set.
-const STORAGE_KEY = 'orca.jira.list-columns.v1'
+const STORAGE_KEY = LEGACY_STORAGE_JIRA_LIST_COLUMNS_V1
 
 export function getJiraListColumnLabel(id: JiraListColumnId, t: Translate = translate): string {
   switch (id) {

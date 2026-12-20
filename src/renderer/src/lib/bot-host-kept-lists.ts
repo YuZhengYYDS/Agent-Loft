@@ -11,9 +11,10 @@ import {
   shareIdOfSharedHostId
 } from '../../../shared/workspace/identity/shared-folder-workspace-id'
 import type { BotHostConnectorStatus } from './bot-catalog-snapshot'
+import { LEGACY_PAIRED_HOST_LIST_KEY_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
 // One key per server, so a write carries one server and two windows never overwrite each other's servers.
-const KEY_PREFIX = 'orca.bots.pairedHostList.v2:'
+const KEY_PREFIX = LEGACY_PAIRED_HOST_LIST_KEY_PREFIX
 const RUNTIME_PREFIX = 'runtime:'
 export const KEPT_BOT_LIST_FLUSH_MS = 1_500
 

@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ORCAD_IDLE_TIMEOUT_ENV } from './orcad-idle-exit-env'
+import { LEGACY_DAEMON_IDLE_STOP_FILE } from '../../legacy/orca-persisted-names'
 
 export { ORCAD_IDLE_TIMEOUT_ENV }
 
@@ -34,7 +35,7 @@ export function readOrcadIdleTimeoutMs(env: NodeJS.ProcessEnv): number | null {
 }
 
 /** Written to the data root just before an idle stop; the next start reports and clears it. */
-export const ORCAD_IDLE_STOP_RECORD_FILENAME = 'orcad-idle-stop.json'
+export const ORCAD_IDLE_STOP_RECORD_FILENAME = LEGACY_DAEMON_IDLE_STOP_FILE
 
 export const OrcadIdleStopRecordSchema = lazyZodSchema(() =>
   z.object({

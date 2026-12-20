@@ -15,13 +15,14 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { withFileTransactionLock } from '../filesystem/file-transaction-lock'
+import { LEGACY_CONNECTOR_HOST_PROOF_CONTEXT } from '../../shared/legacy/orca-persisted-names'
 
 export const CONNECTOR_HOST_KEY_FILENAME = 'connector-host-key.json'
 // Set per account when the cloud refused this key for it; that account's mints then ask to
 // replace the key until the cloud accepts (it does only right after a fresh sign-in).
 const RESET_PENDING_PREFIX = 'connector-host-key-reset-pending.'
 const MAX_KEY_FILE_BYTES = 4 * 1024
-const PROOF_CONTEXT = 'orca-connector-host-proof/v1'
+const PROOF_CONTEXT = LEGACY_CONNECTOR_HOST_PROOF_CONTEXT
 
 const KeyFile = lazyZodSchema(() =>
   z.object({ privateKey: z.string().regex(/^[A-Za-z0-9_-]{40,200}$/) }).strict()

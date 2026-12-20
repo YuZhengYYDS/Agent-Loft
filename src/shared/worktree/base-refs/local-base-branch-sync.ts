@@ -12,6 +12,7 @@ import {
   refExists,
   remoteTrackingMoved
 } from './local-base-branch-sync-checks'
+import { LEGACY_BASE_SYNC_REFLOG_PREFIX } from '../../legacy/orca-persisted-names'
 
 export type LocalBaseBranchSyncRequest = {
   localBranch: string
@@ -104,7 +105,7 @@ export async function syncLocalBaseBranchToRemote(
             'update-ref',
             '--no-deref',
             '-m',
-            `orca: sync ${localBranch} to remote, local commits on ${backupBranch}`,
+            `${LEGACY_BASE_SYNC_REFLOG_PREFIX}${localBranch} to remote, local commits on ${backupBranch}`,
             '--stdin'
           ],
           `${verifyRemote}create ${backupRef} ${localOid}\nupdate ${fullRef} ${remoteOid} ${localOid}\n`

@@ -5,8 +5,9 @@ import type { AppState } from '@/store/types'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { normalizeRuntimePathForComparison } from '../../../../../shared/file-access/cross-platform-path'
 import { resolveWorktreeOperationRoute } from '../../workspace/ownership/worktree-operation-route'
+import { LEGACY_STORAGE_QUICK_OPEN_HISTORY_V1 } from '../../../../../shared/legacy/orca-persisted-names'
 
-const STORAGE_KEY = 'orca.quick-open-history.v1'
+const STORAGE_KEY = LEGACY_STORAGE_QUICK_OPEN_HISTORY_V1
 const EMPTY_HISTORY: readonly string[] = []
 const MAX_HISTORY_SCOPES = 64
 const MAX_HISTORY_FILES = 100

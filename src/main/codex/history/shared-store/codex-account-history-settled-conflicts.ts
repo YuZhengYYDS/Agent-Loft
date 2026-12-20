@@ -6,9 +6,10 @@ import { MERGE_PENDING_SUFFIX } from '../../../filesystem/merged-directory-link'
 import { COPIES_TRASH_DIR, writeFileByStagedRename } from './codex-account-history-cleanup-manifest'
 import { readEntries } from './codex-account-history-folder-listing'
 import { WRITER_LOCKS } from './codex-thread-writer-locks'
+import { LEGACY_HISTORY_SETTLED_CONFLICTS_FILE } from '../../../../shared/legacy/orca-persisted-names'
 
 /** Merge folders a shared pass left holding only kept conflicts, so repeat passes skip their walk. */
-export const SETTLED_CONFLICTS_FILE = '.orca-history-settled-conflicts.json'
+export const SETTLED_CONFLICTS_FILE = LEGACY_HISTORY_SETTLED_CONFLICTS_FILE
 // The store may drop a conflicting name later (a deleted thread), so look again now and then; the
 // jitter keeps homes settled in one launch from all walking again in one later launch.
 const RECHECK_MS = 7 * 24 * 60 * 60_000

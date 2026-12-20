@@ -1,7 +1,8 @@
 import { hkdfSync } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { LEGACY_DAEMON_START_KEY_INFO } from '../../../../shared/legacy/orca-persisted-names'
 
-const DAEMON_START_BASE_KEY_INFO = 'orca daemon-client-start-key v1'
+const DAEMON_START_BASE_KEY_INFO = LEGACY_DAEMON_START_KEY_INFO
 
 /** The daemon's auth token, or '' when it is missing so the endpoint is still probed. */
 export function readDaemonClientToken(tokenPath: string): string {

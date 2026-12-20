@@ -34,6 +34,7 @@ import {
   requestFrontDialogViewerZoom,
   requestViewerZoom
 } from '@/components/editor/viewer-viewport/viewer-zoom-request'
+import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../shared/legacy/orca-persisted-names'
 
 export function registerZoomIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(
@@ -157,7 +158,7 @@ export function registerZoomIpcBridge(unsubs: (() => void)[]): void {
       const action = { type: 'zoom', direction } as const
       if (
         context === 'terminal' &&
-        terminalShortcutPolicy === 'orca-first' &&
+        terminalShortcutPolicy === LEGACY_SHORTCUT_POLICY_FIRST &&
         windowShortcutActionCapturesTerminal(action)
       ) {
         const actionId = getWindowShortcutActionId(action)

@@ -1,8 +1,9 @@
 /** Read hourly-build keyring keys for one-time file migration without modifying the keyring. */
 import { runProcess } from '@orca/process-host'
 import type { ProcessResult, ProcessSpec } from '@orca/process-host/process-spec'
+import { LEGACY_HEADLESS_SECRET_STORE_SERVICE } from '../../../shared/legacy/orca-persisted-names'
 
-const SERVICE = 'orca-headless-secret-store'
+const SERVICE = LEGACY_HEADLESS_SECRET_STORE_SERVICE
 // Locked keychains must not hang startup.
 const KEYRING_TIMEOUT_MS = 5_000
 

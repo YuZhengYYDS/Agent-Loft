@@ -5,6 +5,7 @@ import {
   PACK_REFS_TIMEOUT_MS,
   PACKED_REFS_LOCK_POLL_MS
 } from '../../../../shared/git/maintenance/repo-ref-maintenance-policy'
+import { LEGACY_PACKED_REFS_OWNER_FILE } from '../../../../shared/legacy/orca-persisted-names'
 
 // Minimum lock age before recovery considers an attributed pack abandoned.
 const ABANDONED_LOCK_AGE_MS = PACK_REFS_TIMEOUT_MS
@@ -24,7 +25,7 @@ export class PackRefsLockOwnership {
   constructor(gitCommonDir: string) {
     const path = isWindowsAbsolutePathLike(gitCommonDir) ? win32 : posix
     this.lockPath = path.join(gitCommonDir, 'packed-refs.lock')
-    this.markerPath = path.join(gitCommonDir, 'packed-refs.orca-owner')
+    this.markerPath = path.join(gitCommonDir, LEGACY_PACKED_REFS_OWNER_FILE)
   }
 
   async claim(now = Date.now()): Promise<PackRefsLockClaim> {

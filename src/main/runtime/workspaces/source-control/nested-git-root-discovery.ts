@@ -3,6 +3,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { DiscoveredGitRepoRoot } from '../../../../shared/project/source-control/multi-repo-source-control-types'
 import { isCanonicalPathContained } from '../task-folder/task-folder-symlink'
+import { LEGACY_DOT_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 export type NestedGitDiscoveryOptions = {
   /** Maximum directory depth below workspaceRoot to scan (default: 2). */
@@ -17,7 +18,7 @@ export type NestedGitDiscoveryOptions = {
 
 const DEFAULT_SKIP_DIRS = new Set([
   '.git',
-  '.orca',
+  LEGACY_DOT_DIR,
   '.next',
   '.nuxt',
   '.turbo',

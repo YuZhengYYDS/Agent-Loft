@@ -1,6 +1,7 @@
 import type { FeatureTip, FeatureTipId } from '../../../../shared/feature-education/feature-tips'
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
+import { LEGACY_FEATURE_TIP_CLI } from '../../../../shared/legacy/orca-persisted-names'
 
 type FeatureTipCopy = Pick<FeatureTip, 'title' | 'description' | 'ctaLabel'>
 
@@ -23,7 +24,7 @@ const getFeatureTipCopyById = createLocalizedCatalog(
       ),
       ctaLabel: translate('featureTips.sessionSearch.cta', 'Enable session search')
     },
-    'orca-cli': {
+    [LEGACY_FEATURE_TIP_CLI]: {
       title: translate('featureTips.orcaCli.title', 'Let agents drive Agent Loft with the Agent Loft CLI'),
       description: translate(
         'featureTips.orcaCli.description',

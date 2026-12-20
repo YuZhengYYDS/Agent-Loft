@@ -10,6 +10,7 @@ import type { BotItemsRemote } from '../../../../../bots/bot-items-ops'
 import type { BotItemRecord } from '../../../../../bots/bot-items-schema'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
+import { LEGACY_SESSION_ADDRESS } from '../../../../../../shared/legacy/orca-persisted-names'
 
 type Ask = { id: string; purpose: string; record: string }
 
@@ -28,7 +29,7 @@ export function chatHandles(sessionId: string): string[] {
   const root = isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
   return [...new Set([sessionId, root])].flatMap((id) => [
     `agent_loft_session_id:${id}`,
-    `orca_session_id:${id}`
+    `${LEGACY_SESSION_ADDRESS}${id}`
   ])
 }
 

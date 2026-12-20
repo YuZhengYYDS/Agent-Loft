@@ -3,6 +3,10 @@ import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { hardenExistingSecureFile } from '../../../shared/secure-storage/secure-file'
 import { MOBILE_PAIRING_USERDATA_FILES } from '../../runtime/rpc/server/pairing/mobile-pairing-files'
+import {
+  LEGACY_DATA_FILE,
+  LEGACY_GITHUB_CACHE_JSON_FILE
+} from '../../../shared/legacy/orca-persisted-names'
 
 // Capture after dev redirection but before app.setName changes path casing and loses case-sensitive data.
 let _dataFile: string | null = null
@@ -11,21 +15,21 @@ let _userDataDir: string | null = null
 export function initDataPath(): void {
   const userDataDir = getAppEnvironment().getPath('userData')
   _userDataDir = userDataDir
-  _dataFile = join(userDataDir, 'orca-data.json')
+  _dataFile = join(userDataDir, LEGACY_DATA_FILE)
 }
 
 export function getDataFile(): string {
   if (!_dataFile) {
     const userDataDir = getAppEnvironment().getPath('userData')
     _userDataDir = userDataDir
-    _dataFile = join(userDataDir, 'orca-data.json')
+    _dataFile = join(userDataDir, LEGACY_DATA_FILE)
   }
   return _dataFile
 }
 
 // Cache polls use a disposable sidecar to avoid full-profile rewrites; snapshots accelerate next-launch badges.
 export function getGithubCacheFile(dataFile = getDataFile()): string {
-  return join(dirname(dataFile), 'orca-github-cache.json')
+  return join(dirname(dataFile), LEGACY_GITHUB_CACHE_JSON_FILE)
 }
 
 /** Reuse the path captured before app.setName; late resolution can change casing and strand paired devices. */

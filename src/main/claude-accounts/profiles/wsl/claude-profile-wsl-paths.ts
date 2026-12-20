@@ -1,12 +1,13 @@
 import { basename, posix } from 'node:path'
 import { describeClaudeProfile, type ClaudeProfileDescriptor } from '../claude-profile-paths'
+import { LEGACY_WSL_DATA_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 export function wslClaudeProfile(
   guestHome: string,
   distro: string,
   accountId: string
 ): { dataRoot: string; profile: ClaudeProfileDescriptor } {
-  const dataRoot = posix.join(guestHome, '.local/share/orca')
+  const dataRoot = posix.join(guestHome, LEGACY_WSL_DATA_DIR)
   const profile = describeClaudeProfile(dataRoot, accountId, {
     executionHostId: 'local',
     runtime: 'wsl',

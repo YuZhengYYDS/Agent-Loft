@@ -11,6 +11,7 @@ import {
   type ManagedTomlRegion,
   type RecognizedManagedTable
 } from '../agent-hooks/installation/configuration/managed-toml-ownership'
+import { LEGACY_KIMI_BLOCK_START } from '../../shared/legacy/orca-persisted-names'
 
 export const KIMI_HOOK_EVENTS = [
   'SessionStart',
@@ -25,7 +26,7 @@ export const KIMI_HOOK_EVENTS = [
 ] as const
 
 const MARKERS: ManagedTomlMarkers = {
-  startMarker: '# >>> orca-managed-kimi-hooks (managed by Orca; do not edit) >>>',
+  startMarker: LEGACY_KIMI_BLOCK_START,
   endMarker: '# <<< orca-managed-kimi-hooks <<<'
 }
 const HOOK_TABLE_HEADER = '[[hooks]]'

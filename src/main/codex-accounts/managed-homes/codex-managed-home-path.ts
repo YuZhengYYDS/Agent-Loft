@@ -11,6 +11,7 @@ import {
   assertOwnedHostCodexManagedHomePath,
   readOwnedHostCodexManagedHome
 } from './host-codex-managed-home-ownership'
+import { LEGACY_WSL_CODEX_ACCOUNTS_MARKER } from '../../../shared/legacy/orca-persisted-names'
 
 const WSL_MANAGED_HOME_TIMEOUT_MS = 5_000
 
@@ -90,14 +91,14 @@ export class CodexManagedHomePath {
       })
     }
     if (
-      !wslInfo.linuxPath.includes('/.local/share/orca/codex-accounts/') ||
+      !wslInfo.linuxPath.includes(LEGACY_WSL_CODEX_ACCOUNTS_MARKER) ||
       !wslInfo.linuxPath.endsWith('/home')
     ) {
       throw new Error('Managed WSL Codex home is outside Agent Loft account storage.')
     }
     if (
       expectedAccountId !== undefined &&
-      !wslInfo.linuxPath.endsWith(`/.local/share/orca/codex-accounts/${expectedAccountId}/home`)
+      !wslInfo.linuxPath.endsWith(`${LEGACY_WSL_CODEX_ACCOUNTS_MARKER}${expectedAccountId}/home`)
     ) {
       throw new Error('Managed WSL Codex home does not match its persisted account ID.')
     }
@@ -129,7 +130,7 @@ export class CodexManagedHomePath {
       account.managedHomeRuntime !== 'wsl' ||
       account.wslDistro !== wslInfo.distro ||
       account.wslLinuxHomePath !== wslInfo.linuxPath ||
-      !wslInfo.linuxPath.endsWith(`/.local/share/orca/codex-accounts/${account.id}/home`)
+      !wslInfo.linuxPath.endsWith(`${LEGACY_WSL_CODEX_ACCOUNTS_MARKER}${account.id}/home`)
     ) {
       return
     }

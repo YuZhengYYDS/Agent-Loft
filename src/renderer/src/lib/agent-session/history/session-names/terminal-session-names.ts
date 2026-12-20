@@ -4,12 +4,13 @@ import {
   type AiVaultAgent
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-safe-text-slice'
+import { LEGACY_STORAGE_AI_VAULT_TERMINAL_SESSION_NAMES_V1 } from '../../../../../../shared/legacy/orca-persisted-names'
 
 /**
  * Names the user gave terminal tabs, remembered per agent session so Session History keeps them
  * after the tab closes and a resume can name its new tab. Kept on this client only.
  */
-export const TERMINAL_SESSION_NAMES_STORAGE_KEY = 'orca.aiVault.terminalSessionNames.v1'
+export const TERMINAL_SESSION_NAMES_STORAGE_KEY = LEGACY_STORAGE_AI_VAULT_TERMINAL_SESSION_NAMES_V1
 export const TERMINAL_SESSION_NAMES_MAX_ENTRIES = 500
 const TITLE_MAX_LENGTH = 200
 

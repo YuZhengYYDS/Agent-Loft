@@ -23,6 +23,7 @@ import {
   type TaskFolderRollbackItem
 } from './task-folder-git'
 import { linkNestedCompanion } from './link-nested-companion'
+import { LEGACY_TASK_FOLDER_FILE } from '../../../../shared/legacy/orca-persisted-names'
 
 export type ResolvedWorktreeMember = {
   memberId: string
@@ -291,7 +292,7 @@ export async function materializeCompanionMembersForWorktree(args: {
       updatedAt: now
     }
     await fs.writeFile(
-      path.join(taskRootPath, '.orca-task-folder.json'),
+      path.join(taskRootPath, LEGACY_TASK_FOLDER_FILE),
       JSON.stringify(record, null, 2),
       'utf8'
     )

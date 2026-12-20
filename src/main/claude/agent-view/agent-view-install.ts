@@ -32,6 +32,7 @@ import {
 import { readTextFileRemote } from '../../agent-hooks/installation/remote/hook-text-files-remote'
 import { renamePlain } from '../../agent-hooks/installation/remote/hook-sftp-operations'
 import { CLAUDE_AGENT_VIEW_PLUGIN } from '../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view'
+import { LEGACY_CLAUDE_MANAGED_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 // Called only after the user opts in; a surviving marker remembers deletions and edited chords.
 export function installClaudeAgentView(configPath: string): boolean {
@@ -44,7 +45,7 @@ export function installClaudeAgentView(configPath: string): boolean {
   }
   const marker = join(configDir, markerName)
   const legacyRoot = join(configDir, 'skills', CLAUDE_AGENT_VIEW_PLUGIN)
-  const legacy = readHooksJson(join(legacyRoot, '.claude-plugin', 'orca-managed.json'))
+  const legacy = readHooksJson(join(legacyRoot, '.claude-plugin', LEGACY_CLAUDE_MANAGED_FILE))
   if (legacy?.owner === ownership.owner) {
     writeHooksJson(marker, { ...legacy, setup: 'attempted' })
     rmSync(legacyRoot, { recursive: true, force: true })
@@ -64,7 +65,7 @@ export function installClaudeAgentView(configPath: string): boolean {
 export function removeClaudeAgentView(configPath: string): void {
   const configDir = dirname(configPath)
   const root = join(configDir, 'skills', CLAUDE_AGENT_VIEW_PLUGIN)
-  const legacy = readHooksJson(join(root, '.claude-plugin', 'orca-managed.json'))
+  const legacy = readHooksJson(join(root, '.claude-plugin', LEGACY_CLAUDE_MANAGED_FILE))
   const markerPath = join(configDir, markerName)
   const marker = legacy?.owner === ownership.owner ? legacy : readHooksJson(markerPath)
   if (marker?.owner !== ownership.owner) {
@@ -106,7 +107,9 @@ async function retireLegacyClaudeAgentView(configPath: string): Promise<void> {
   const configDir = dirname(configPath)
   const root = join(configDir, 'skills', CLAUDE_AGENT_VIEW_PLUGIN)
   const legacy = parseHooksJsonText(
-    await readFile(join(root, '.claude-plugin', 'orca-managed.json'), 'utf8').catch(() => '{}')
+    await readFile(join(root, '.claude-plugin', LEGACY_CLAUDE_MANAGED_FILE), 'utf8').catch(
+      () => '{}'
+    )
   )
   const markerPath = join(configDir, markerName)
   const previous = parseHooksJsonText(await readFile(markerPath, 'utf8').catch(() => '{}'))
@@ -147,7 +150,7 @@ export async function removeClaudeAgentViewRemote(
   const root = posix.join(configDir, 'skills', CLAUDE_AGENT_VIEW_PLUGIN)
   const legacy = await readHooksJsonRemote(
     sftp,
-    posix.join(root, '.claude-plugin', 'orca-managed.json')
+    posix.join(root, '.claude-plugin', LEGACY_CLAUDE_MANAGED_FILE)
   )
   const markerPath = posix.join(configDir, markerName)
   const previous = await readHooksJsonRemote(sftp, markerPath)

@@ -1,8 +1,9 @@
 import type { OrchestrationDb } from '../orchestration-db'
+import { LEGACY_SESSION_ADDRESS } from '../../../../../shared/legacy/orca-persisted-names'
 
 // Frozen literals, never the live prefix constant: a migration rewrites what that build wrote.
 const LEGACY_PREFIX = 'session:'
-const CURRENT_PREFIX = 'orca_session_id:'
+const CURRENT_PREFIX = LEGACY_SESSION_ADDRESS
 
 // Rewrite address columns only; bodies, subjects and payload text retain their original content.
 const ADDRESS_COLUMNS = [

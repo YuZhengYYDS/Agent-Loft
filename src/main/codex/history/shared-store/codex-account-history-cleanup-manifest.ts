@@ -16,9 +16,10 @@ import {
   HISTORY_CLEANUP_STAMP
 } from './codex-account-history-cleanup-stamp'
 import { readEntries, regularFiles } from './codex-account-history-folder-listing'
+import { LEGACY_HISTORY_CLEANUP_FILE } from '../../../../shared/legacy/orca-persisted-names'
 
 /** In each account home: the old data sharing left behind, kept until a later release deletes it. */
-export const HISTORY_CLEANUP_MANIFEST = '.orca-history-cleanup.json'
+export const HISTORY_CLEANUP_MANIFEST = LEGACY_HISTORY_CLEANUP_FILE
 /** One form of a rollout whose other form the store holds, kept out so it holds one. */
 export const SET_ASIDE_ROLLOUTS_DIR = '.orca-set-aside-rollouts'
 /**

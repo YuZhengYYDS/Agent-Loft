@@ -11,6 +11,7 @@ import {
   hasSessionAddressPrefix
 } from '../../../shared/agent-session/identity/orca-session-address-prefix'
 import { isBackgroundWakeSender } from '../../../shared/orchestration/mailbox/background-wake-sender'
+import { LEGACY_SESSION_ADDRESS } from '../../../shared/legacy/orca-persisted-names'
 
 export function refuseConflictingSessionCallerFlags(
   spec: CommandSpec | undefined,
@@ -60,7 +61,7 @@ function namesInjectedSession(value: string, sessionId: string, env: NodeJS.Proc
   return (
     value === sessionId ||
     // legacy-read: data written by Agent Loft <=1.6.5
-    value === `orca_session_id:${sessionId}` ||
+    value === `${LEGACY_SESSION_ADDRESS}${sessionId}` ||
     value === `${ORCA_SESSION_ADDRESS_PREFIX}${sessionId}` ||
     value === injectedSessionAddress(env)
   )

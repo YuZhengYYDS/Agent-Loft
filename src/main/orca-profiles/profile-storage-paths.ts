@@ -5,8 +5,9 @@ import {
 } from '../../shared/orca-profiles/profile-state-storage-paths'
 import { hasProfileStateDatabaseFiles } from '../persistence/profile-state/database/profile-state-storage-classification'
 import { join } from 'node:path'
+import { LEGACY_DATA_FILE } from '../../shared/legacy/orca-persisted-names'
 
-const LEGACY_DATA_FILE_NAME = 'orca-data.json'
+const LEGACY_DATA_FILE_NAME = LEGACY_DATA_FILE
 const LEGACY_BROWSER_SESSION_META_FILE_NAME = 'browser-session-meta.json'
 const PROFILE_INDEX_FILE_NAME = 'agent-loft-profile-index.json'
 const PROFILE_BROWSER_SESSION_META_FILE_NAME = 'browser-session-meta.json'

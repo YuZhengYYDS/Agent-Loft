@@ -1,8 +1,9 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { LEGACY_STORAGE_BROWSER_MARKUP_DRAW_HINT_SEEN } from '../../../../../../shared/legacy/orca-persisted-names'
 
 // Offer Draw once per install independently of capped tours; keep it open until dismissal or ineligibility, with no timeout.
-const MARKUP_DRAW_HINT_SEEN_KEY = 'orca.browser.markup-draw-hint-seen'
+const MARKUP_DRAW_HINT_SEEN_KEY = LEGACY_STORAGE_BROWSER_MARKUP_DRAW_HINT_SEEN
 
 // Decline the hint when storage is unavailable to avoid nagging on every open.
 function claimFirstView(): boolean {

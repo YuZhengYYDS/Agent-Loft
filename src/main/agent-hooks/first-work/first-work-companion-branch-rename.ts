@@ -12,6 +12,7 @@ import type {
 import type { FirstWorkAttempt } from './first-work-rename-attempts'
 import { renameCheckedOutBranch } from './first-work-rename-recheck'
 import { reportingVerdictBuilders } from './first-work-rename-verdicts'
+import { LEGACY_TASK_FOLDER_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 /** Task Folder Git companions Orca created on the anchor's generated branch. */
 export function companionsOnBranch(
@@ -92,7 +93,7 @@ async function recordTaskFolderBranch(
   try {
     const identity = await assertRealTaskFolderRoot(taskFolder.root)
     if (identity) {
-      await patchRealManifestFile(identity, path.join(taskFolder.root, '.orca-task-folder.json'), {
+      await patchRealManifestFile(identity, path.join(taskFolder.root, LEGACY_TASK_FOLDER_FILE), {
         branchName: newBranch,
         members
       })

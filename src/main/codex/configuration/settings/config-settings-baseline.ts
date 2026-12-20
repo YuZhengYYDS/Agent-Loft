@@ -8,6 +8,7 @@ import {
   writeFileAtomicallyIfUnchanged
 } from '../../../filesystem/atomic-file-publication'
 import type { CodexRegistrationPromotion } from './config-plugin-registration-promotion'
+import { LEGACY_CONFIG_SETTINGS_BASELINE_FILE } from '../../../../shared/legacy/orca-persisted-names'
 
 /**
  * Tab edits a one-way WSL build (v1.4.27x) kept as marked lines in the managed copy instead of
@@ -35,7 +36,7 @@ export function isGuestCarryForwardEmpty(carry: CodexGuestCarryForward): boolean
   return carry.settings.size === 0 && carry.registrations.length === 0
 }
 
-const SETTINGS_BASELINE_FILE = '.orca-config-settings-baseline.json'
+const SETTINGS_BASELINE_FILE = LEGACY_CONFIG_SETTINGS_BASELINE_FILE
 
 export type CodexSettingsConflict = {
   runtime: string | null

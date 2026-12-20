@@ -43,13 +43,16 @@ export const GUARDED_CATEGORIES = [
   'modules'
 ]
 
-// orca/Orca/ORCA, orcad and agent-loft/agentLoft/AGENT_LOFT all collapse to one spelling, so a renamed item counts as kept.
+// orca/Orca/ORCA, orcad/loftd and agent-loft/agentLoft/AGENT_LOFT all collapse to one spelling, so a
+// renamed item counts as kept (config/scripts/rename/orca-to-loft.mjs: Orcad → Loftd, @orca/ → @agent-loft/).
 export function normalizeName(value) {
   return value
     .replace(/agent[-_ ]?loft[-_ ]?daemon/gi, 'loft-daemon')
     .replace(/orcad(?![a-z])/gi, 'loft-daemon')
+    .replace(/loftd(?![a-z])/gi, 'loft-daemon')
     .replace(/agent[-_ ]?loft/gi, 'loft')
     .replace(/orca/gi, 'loft')
+    .replace(/loft/gi, 'loft')
 }
 
 const SOURCE_EXT = /\.(?:[cm]?ts|tsx|[cm]?js)$/

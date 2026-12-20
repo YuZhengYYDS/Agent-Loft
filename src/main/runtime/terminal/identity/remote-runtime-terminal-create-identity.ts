@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { LEGACY_REMOTE_TERMINAL_CREATE_DOMAIN } from '../../../../shared/legacy/orca-persisted-names'
 
 export function deriveRemoteRuntimeTerminalCreateHandle(
   clientIdentity: string,
@@ -6,7 +7,7 @@ export function deriveRemoteRuntimeTerminalCreateHandle(
   clientMutationId: string
 ): string {
   const digest = createHash('sha256')
-    .update('orca.remote-terminal-create.v2\0')
+    .update(LEGACY_REMOTE_TERMINAL_CREATE_DOMAIN)
     .update(clientIdentity)
     .update('\0')
     .update(worktreeId)

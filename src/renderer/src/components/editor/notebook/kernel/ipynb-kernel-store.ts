@@ -4,6 +4,7 @@ import { createStore } from 'zustand/vanilla'
 import type { PythonEnvironment } from '../../../../../../shared/editor/notebooks/notebook-kernel-types'
 import type { LiveOutputs } from './ipynb-kernel-outputs'
 import { isRecord } from '../document/ipynb-parse'
+import { LEGACY_STORAGE_NOTEBOOK_PYTHON_ENVIRONMENTS } from '../../../../../../shared/legacy/orca-persisted-names'
 
 export type QueuedCell = { key: string; code: string }
 
@@ -46,7 +47,7 @@ const IDLE_SESSION: NotebookKernelSession = {
   interruptStalled: false,
   setup: null
 }
-const ENVIRONMENTS_STORAGE_KEY = 'orca.notebookPythonEnvironments'
+const ENVIRONMENTS_STORAGE_KEY = LEGACY_STORAGE_NOTEBOOK_PYTHON_ENVIRONMENTS
 
 function loadEnvironments(): Record<string, PythonEnvironment> {
   try {

@@ -19,6 +19,7 @@ import {
   type HostTerminalPolicyWatcher
 } from './host-terminal-policy-watch'
 import { SystemPtyLimit } from './system-pty-limit'
+import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
 
 export function hostTerminalPolicyPath(home: string, machine: string | null): string | null {
   if (!machine) {
@@ -28,7 +29,7 @@ export function hostTerminalPolicyPath(home: string, machine: string | null): st
     .update(`${process.platform}:${machine}`)
     .digest('hex')
     .slice(0, 16)
-  return join(home, '.orca', 'host-settings', key, 'terminals.json')
+  return join(home, LEGACY_DOT_DIR, 'host-settings', key, 'terminals.json')
 }
 
 async function readSavedMaximum(path: string): Promise<number | null> {

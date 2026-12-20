@@ -6,6 +6,7 @@ import {
   parseRoutableExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
+import { LEGACY_CONNECTOR_RETURN_KEY_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
 export const CONNECTOR_TRIP_MS = 10 * 60_000
 
@@ -18,7 +19,7 @@ export type PairedConnectorReturn = {
 type ReturnHost = ExecutionHostId | PairedConnectorReturn | null
 const returnHosts = new Map<ConnectorConnectSource, ReturnHost>()
 const storageKey = (source: ConnectorConnectSource): string =>
-  `orca.bots.connectorReturn.v1.${source}`
+  `${LEGACY_CONNECTOR_RETURN_KEY_PREFIX}${source}`
 
 function rememberEndedReturn(source: ConnectorConnectSource): void {
   returnHosts.set(source, null)

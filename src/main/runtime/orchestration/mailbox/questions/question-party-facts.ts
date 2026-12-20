@@ -9,6 +9,7 @@ import {
   resolveLineageRunningSession
 } from '../../addressing/session-lineage/structured-session-lineage'
 import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { LEGACY_SESSION_ADDRESS } from '../../../../../shared/legacy/orca-persisted-names'
 
 export type QuestionPartyReads = {
   /** The chat running this lineage root's conversation now. */
@@ -64,7 +65,7 @@ export async function readQuestionPartyFacts(
       )
       const all = [
         // legacy-read: data written by Agent Loft <=1.6.5
-        ...ids.flatMap((id) => [`agent_loft_session_id:${id}`, `orca_session_id:${id}`]),
+        ...ids.flatMap((id) => [`agent_loft_session_id:${id}`, `${LEGACY_SESSION_ADDRESS}${id}`]),
         ...runs,
         ...openDispatchMailboxes(db, 'assignee_orca_session_id', ids)
       ]

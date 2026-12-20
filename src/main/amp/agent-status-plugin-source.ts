@@ -1,5 +1,9 @@
-export const AMP_PLUGIN_FILE = 'orca-agent-status.ts'
-export const AMP_PLUGIN_MARKER = 'Managed by Orca. Do not edit; changes may be overwritten.'
+import {
+  LEGACY_AGENT_STATUS_EXTENSION_FILE,
+  LEGACY_MANAGED_PLUGIN_MARKER
+} from '../../shared/legacy/orca-persisted-names'
+export const AMP_PLUGIN_FILE = LEGACY_AGENT_STATUS_EXTENSION_FILE
+export const AMP_PLUGIN_MARKER = LEGACY_MANAGED_PLUGIN_MARKER
 
 export function getAmpPluginSource(): string {
   return [

@@ -1,4 +1,5 @@
 import { normalizeRelativePath } from '../../../../shared/file-access/cross-platform-path'
+import { LEGACY_MACHINE_DIR_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
 
 /**
  * Hidden temp sibling of a runtime-relative path, so a failed write never leaves a
@@ -9,5 +10,5 @@ export function runtimeSiblingTempPath(relativePath: string, kind: 'save' | 'upl
   const normalized = normalizeRelativePath(relativePath)
   const dir = normalized.slice(0, normalized.lastIndexOf('/') + 1)
   const nonce = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
-  return `${dir}.orca-${kind}-${nonce}`
+  return `${dir}${LEGACY_MACHINE_DIR_PREFIX}${kind}-${nonce}`
 }

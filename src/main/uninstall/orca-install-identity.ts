@@ -1,6 +1,7 @@
 import { access, readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, join, posix, win32 } from 'node:path'
 import type { OrcaUninstallInstallKind } from '../../shared/uninstall/orca-uninstall-types'
+import { LEGACY_PRODUCT_NAME } from '../../shared/legacy/orca-persisted-names'
 
 export type OrcaInstallIdentity = {
   installKind: OrcaUninstallInstallKind
@@ -72,8 +73,8 @@ async function otherMacBuild(
 
 function windowsInstallDirs(env: NodeJS.ProcessEnv): string[] {
   return [
-    env.LOCALAPPDATA ? win32.join(env.LOCALAPPDATA, 'Programs', 'Orca') : null,
-    env.ProgramFiles ? win32.join(env.ProgramFiles, 'Orca') : null
+    env.LOCALAPPDATA ? win32.join(env.LOCALAPPDATA, 'Programs', LEGACY_PRODUCT_NAME) : null,
+    env.ProgramFiles ? win32.join(env.ProgramFiles, LEGACY_PRODUCT_NAME) : null
   ].filter((dir): dir is string => dir !== null)
 }
 

@@ -21,6 +21,17 @@ describe('feature inventory', () => {
   it('treats renamed items as kept and dropped ones as removed', () => {
     expect(normalizeName('ORCA_PANE_KEY')).toBe(normalizeName('AGENT_LOFT_PANE_KEY'))
     expect(normalizeName('orcad.lock')).toBe(normalizeName('agent-loft-daemon.lock'))
+    for (const [old, renamed] of [
+      ['OrcadMigrationManifest', 'LoftdMigrationManifest'],
+      ['runtimeEnvironments:deployOrcad', 'runtimeEnvironments:deployLoftd'],
+      ['ORCAD_INSTALL_MODEL', 'LOFTD_INSTALL_MODEL'],
+      ['src/main/orcad/orcad-host.ts', 'src/main/loftd/loftd-host.ts'],
+      ['@orca/process-host', '@agent-loft/process-host'],
+      ['window.orca', 'window.loft'],
+      ['orcaProfiles:list', 'loftProfiles:list']
+    ]) {
+      expect(normalizeName(old)).toBe(normalizeName(renamed))
+    }
     expect(normalizeName('orca automations list')).toBe(
       normalizeName('agent-loft automations list')
     )

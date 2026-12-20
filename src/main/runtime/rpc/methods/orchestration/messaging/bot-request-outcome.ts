@@ -29,6 +29,7 @@ import { chatHandles, sessionMailboxes } from './bot-status-waiting-ask'
 import { hasDeliverableFollowUpMail } from '../../../../orchestration/mailbox/questions/question-reconcile'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { botChatWorking, closeEndedHandoffs } from './bot-handoff-end'
+import { LEGACY_SESSION_ADDRESS } from '../../../../../../shared/legacy/orca-persisted-names'
 
 export {
   botAnswerOf,
@@ -269,7 +270,7 @@ function ownedRunMailboxes(db: OrchestrationDb, onlyTo: string): Set<string> {
           AND (r.coordinator_orca_session_id IS NULL OR r.coordinator_orca_session_id = ?)`
     )
     // legacy-read: data written by Agent Loft <=1.6.5
-    .all(`${ORCA_SESSION_ADDRESS_PREFIX}${onlyTo}`, `orca_session_id:${onlyTo}`, onlyTo)
+    .all(`${ORCA_SESSION_ADDRESS_PREFIX}${onlyTo}`, `${LEGACY_SESSION_ADDRESS}${onlyTo}`, onlyTo)
   return new Set(
     rows.flatMap((row) => (typeof row.run_id === 'string' ? [`run:${row.run_id}`] : []))
   )

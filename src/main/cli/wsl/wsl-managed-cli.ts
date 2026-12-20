@@ -10,6 +10,7 @@ import {
 } from '../packaged-assets/bundled-cli-launcher-path'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 import { buildColocatedWslLauncher, buildWslBridgeScript } from './wsl-cli-scripts'
+import { LEGACY_WSL_BRIDGE_SCRIPT_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 /** Packaged builds share `orca-ide` with guest registration; dev builds get their own name. */
 export function getWslCliCommandName(isPackaged: boolean): string {
@@ -43,7 +44,7 @@ export function getManagedWslCliDir(opts: {
   const directory = join(opts.userDataPath, 'wsl-managed-cli', digest)
   const files = [
     [join(directory, getWslCliCommandName(opts.isPackaged)), launcher],
-    [join(directory, 'orca-wsl-bridge.ps1'), bridge]
+    [join(directory, LEGACY_WSL_BRIDGE_SCRIPT_FILE), bridge]
   ] as const
   const ready =
     files.every(([path]) => existsSync(path)) ||

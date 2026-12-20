@@ -19,6 +19,7 @@ import {
   writeOpenCodeInstructionsConfigDir
 } from '../../opencode/opencode-instructions-config-dir'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { LEGACY_INSTRUCTIONS_PATCH_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 /** What a launch adds so the agent's own system prompt carries the instructions. */
 export type AcpInstructionsLaunch = {
@@ -271,7 +272,7 @@ export const deliverDshInstructions = givenEachStart(async ({ text, emptyFolder 
   const release = () => rm(dir, { recursive: true, force: true }).catch(() => undefined)
   try {
     const pluginPath = join(dir, 'orca-instructions.mjs')
-    const patchPath = join(dir, 'orca-instructions.patch.json')
+    const patchPath = join(dir, LEGACY_INSTRUCTIONS_PATCH_FILE)
     const plugin = `export const inject = ['systemPrompt']\nexport function apply(ctx) {\n  ctx.systemPrompt.section({ name: 'orca-instructions', order: 900, text: ${JSON.stringify(text)}, interpolate: false })\n}\n`
     const patch = JSON.stringify([{ insert: [{ id: 'orca-instructions', name: pluginPath }] }])
     await writeFile(pluginPath, plugin, { mode: 0o600 })

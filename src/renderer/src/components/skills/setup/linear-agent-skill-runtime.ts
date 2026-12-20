@@ -4,8 +4,9 @@ import type { SkillDiscoveryTarget } from '../../../../../shared/skills/discover
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { LocalAgentRuntime } from '../../../lib/skills/runtime/skill-runtime-command'
+import { LEGACY_STORAGE_LINEAR_TICKETS_SKILL_SETUP_DISMISSED } from '../../../../../shared/legacy/orca-persisted-names'
 
-const LOCAL_DISMISS_STORAGE_KEY_PREFIX = 'orca.linearTicketsSkill.setupDismissed'
+const LOCAL_DISMISS_STORAGE_KEY_PREFIX = LEGACY_STORAGE_LINEAR_TICKETS_SKILL_SETUP_DISMISSED
 
 export type LinearAgentSkillPromptSettings = Pick<
   GlobalSettings,

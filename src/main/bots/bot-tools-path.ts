@@ -4,8 +4,10 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
 
-export const botToolsPath = (folder: string): string => join(folder, '.orca', 'bot-tools.json')
+export const botToolsPath = (folder: string): string =>
+  join(folder, LEGACY_DOT_DIR, 'bot-tools.json')
 
 const ToolsFile = lazyZodSchema(() =>
   z.object({

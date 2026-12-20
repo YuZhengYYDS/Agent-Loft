@@ -20,6 +20,7 @@ import {
 import { callPlugins } from '../plugin-runtime'
 import { enclosingPluginFolder } from './plugin-shot-default-dir'
 import type { PluginShotReply, PluginShotSaved } from './plugin-view'
+import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
 
 /** What `plugins.shotReplay` answers: a shot of the drawn scenario tree. */
 type PluginShotReplayReply = PluginShotReply & { replay?: true; scenario?: string }
@@ -218,7 +219,7 @@ export async function takePluginScenarioShot(
     request.out ??
     join(
       dir,
-      '.orca',
+      LEGACY_DOT_DIR,
       'shots',
       `${pluginKey}-${panel.id}.${pluginScenarioFileStem(request.scenario)}.png`
     )

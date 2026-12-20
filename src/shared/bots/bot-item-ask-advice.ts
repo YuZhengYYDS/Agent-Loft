@@ -2,6 +2,7 @@
 // Advice only: the ask is already posted as written. Linear and bounded: one pass over a prefix, with
 // fixed-width patterns; code, links and paths are skipped, since the bot marked or linked them.
 import type { BotItemAsk } from './bot-item-ask'
+import { LEGACY_SESSION_ADDRESS } from '../legacy/orca-persisted-names'
 
 export type BotItemAskAdviceCode =
   | 'prose_choices'
@@ -210,7 +211,7 @@ function hasJargon(words: string): boolean {
       continue
     }
     // legacy-read: data written by Agent Loft <=1.6.5
-    if (token.includes('agent_loft_session_id:') || token.includes('orca_session_id:')) {
+    if (token.includes('agent_loft_session_id:') || token.includes(LEGACY_SESSION_ADDRESS)) {
       return true
     }
     for (const raw of token.split(PIECE_SPLIT)) {

@@ -9,6 +9,7 @@ import { createIndexedDbNativeChatComposerDraftStorage } from './native-chat-com
 import type { StructuredAgentSessionTargetSelection } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { isStructuredAgentId } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { LEGACY_NATIVE_CHAT_DRAFT_KEY_PREFIX } from '../../../../../shared/legacy/orca-persisted-names'
 
 export type NativeChatComposerDraftImage = {
   id: string
@@ -218,7 +219,7 @@ export function parseStoredNativeChatComposerDraft(
   }
 }
 
-const LEGACY_LOCAL_STORAGE_PREFIX = 'orca:nativeChatComposerDraft:v1:'
+const LEGACY_LOCAL_STORAGE_PREFIX = LEGACY_NATIVE_CHAT_DRAFT_KEY_PREFIX
 
 /** Remove unreleased legacy localStorage drafts. */
 export function removeLegacyLocalStorageNativeChatComposerDrafts(): void {

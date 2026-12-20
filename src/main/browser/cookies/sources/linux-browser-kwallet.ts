@@ -5,12 +5,13 @@ import {
 } from '../../../linux-secret-service/dbus-session-connection'
 import { dbusBuffer, dbusNumber, dbusString } from '../../../linux-secret-service/dbus-wire-types'
 import { addPortalSecret, type Lookup } from './linux-browser-secret-lookup'
+import { LEGACY_PRODUCT_NAME } from '../../../../shared/legacy/orca-persisted-names'
 
 const KWALLET_SERVICES = [
   { destination: 'org.kde.kwalletd6', path: '/modules/kwalletd6' },
   { destination: 'org.kde.kwalletd5', path: '/modules/kwalletd5' }
 ]
-const KWALLET_APP_ID = 'Orca'
+const KWALLET_APP_ID = LEGACY_PRODUCT_NAME
 const KWALLET_PORTAL_FOLDER = 'xdg-desktop-portal'
 
 async function nameOwner(connection: DbusSessionConnection, name: string): Promise<string | null> {

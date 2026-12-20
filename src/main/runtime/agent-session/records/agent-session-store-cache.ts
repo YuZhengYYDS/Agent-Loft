@@ -17,6 +17,7 @@ import {
   isReadableAgentSessionStoreOperation,
   isReadableAgentSessionStoreRecord
 } from './agent-session-store-row-rules'
+import { LEGACY_SESSION_ADDRESS } from '../../../../shared/legacy/orca-persisted-names'
 
 /** Acknowledgements preserve the writer's installed lease and explicit recovery verdicts. */
 export function applyAgentSessionStoreCacheRows(
@@ -211,7 +212,10 @@ export function notifyAgentSessionStoreCacheChanges(
         recordIds: [...affected],
         trafficAddresses: new Set(
           // legacy-read: data written by Agent Loft <=1.6.5
-          [...affected].flatMap((id) => [`agent_loft_session_id:${id}`, `orca_session_id:${id}`])
+          [...affected].flatMap((id) => [
+            `agent_loft_session_id:${id}`,
+            `${LEGACY_SESSION_ADDRESS}${id}`
+          ])
         )
       })
     )

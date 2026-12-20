@@ -2,7 +2,7 @@
 
 > 仓库已包含桌面源码和品牌资源。`packaging/build.py` 导出当前工作树中的受版本控制文件，在仓库外应用 [Windows 补丁](windows/)。请使用 LF 换行检出源码。
 >
-> Check out the desktop sources with LF line endings. On Windows, `packaging/build.py` exports tracked files from the working tree and applies the [Windows patches](windows/) outside the repository.
+> Check out the desktop sources with LF line endings. On Windows, `packaging/build.py` exports tracked files from the working tree and applies the [Windows patches](windows/) outside the repository. A rename stage of 1.8.0 rewrites them too: `node config/scripts/rename/orca-to-loft.mjs apply --stage <c1..c5> --patches` (see the script header).
 
 [English](#english) · [项目首页](../README.md) · [Windows 性能更新与实测](WINDOWS-PERFORMANCE.md)
 

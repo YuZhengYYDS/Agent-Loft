@@ -9,8 +9,9 @@ import {
   parseStoredNativeChatComposerDraft,
   type StoredNativeChatComposerDraft
 } from './native-chat-composer-draft-storage'
+import { LEGACY_STORAGE_NATIVE_CHAT_COMPOSER_DRAFT_JOURNAL_V1 } from '../../../../../shared/legacy/orca-persisted-names'
 
-const JOURNAL_KEY = 'orca:nativeChatComposerDraftJournal:v1'
+const JOURNAL_KEY = LEGACY_STORAGE_NATIVE_CHAT_COMPOSER_DRAFT_JOURNAL_V1
 // Cap whole drafts and additions separately to protect localStorage quota; always retain tiny removal entries to prevent sent drafts returning.
 export const MAX_JOURNAL_CHARS = 256_000
 export const MAX_JOURNAL_ADDITIONS_CHARS = 800_000

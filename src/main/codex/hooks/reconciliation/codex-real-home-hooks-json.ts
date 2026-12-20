@@ -17,6 +17,7 @@ import {
   getExplicitHomeCodexHookSourcePath as getCodexExplicitHomeHookSourcePath,
   normalizeCodexTrustSourcePath as normalizeCodexHookSourcePath
 } from '../../trust/identity/codex-trust-identity'
+import { LEGACY_CODEX_HOOKS_BACKUP_FILE } from '../../../../shared/legacy/orca-persisted-names'
 
 export function getRealHomeHooksJsonPath(): string {
   return join(getSystemCodexHomePath(), 'hooks.json')
@@ -83,7 +84,7 @@ export function backupRealHomeHooksJsonOnce(
     return
   }
   const backupDir = getRealHomeHookStateDir(userDataPath)
-  const backupPath = join(backupDir, 'hooks.json.pre-orca')
+  const backupPath = join(backupDir, LEGACY_CODEX_HOOKS_BACKUP_FILE)
   if (existsSync(backupPath)) {
     return
   }

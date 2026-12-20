@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { FileFacts } from './codex-account-history-cleanup-manifest'
 import { isFileFacts } from './codex-account-history-cleanup-manifest-shape'
+import { LEGACY_HISTORY_CLEANUP_STAMP_FILE } from '../../../../shared/legacy/orca-persisted-names'
 
 /** What the last shared pass wrote into the manifest, so a repeat pass needn't parse it to skip. */
-export const HISTORY_CLEANUP_STAMP = '.orca-history-cleanup-stamp.json'
+export const HISTORY_CLEANUP_STAMP = LEGACY_HISTORY_CLEANUP_STAMP_FILE
 
 type ManifestIdentity = { ino: string; size: string; mtimeNs: string }
 

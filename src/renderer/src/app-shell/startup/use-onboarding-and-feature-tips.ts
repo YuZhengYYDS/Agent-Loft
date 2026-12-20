@@ -23,6 +23,7 @@ import { useBotsEnabled, useHasBot } from '../../lib/bot-catalog'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 import { appStoreActions } from '@/store/actions'
 import { selectOnboardingSettled } from '@/store/onboarding/onboarding-settled-gate'
+import { LEGACY_FEATURE_TIP_CLI } from '../../../../shared/legacy/orca-persisted-names'
 
 export type OnboardingGate = ReturnType<typeof useOnboardingAndFeatureTips>
 
@@ -195,7 +196,7 @@ export function useOnboardingAndFeatureTips() {
     }
 
     promptedThisSessionRef.current = true
-    if (featureTipsDecision.tipId === 'orca-cli') {
+    if (featureTipsDecision.tipId === LEGACY_FEATURE_TIP_CLI) {
       trackOrcaCliFeatureTipShown('app_open')
     } else if (featureTipsDecision.tipId === 'cmd-j-palette') {
       trackCmdJPaletteFeatureTipShown('app_open')

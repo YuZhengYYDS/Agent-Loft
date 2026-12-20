@@ -1,5 +1,6 @@
 // Which of a bot's panel cards its owner folded, remembered per bot and shared with the sidebar.
 import { useCallback, useSyncExternalStore } from 'react'
+import { LEGACY_STORAGE_BOTS_PANEL_FOLDS } from '../../../../shared/legacy/orca-persisted-names'
 
 // Items groups: the stored flag says the owner flipped the group's default.
 export type BotPanelFoldId =
@@ -13,7 +14,7 @@ export type BotPanelFoldId =
   | 'items-stale'
   | 'items-closed'
 
-const FOLDS_KEY = 'orca.bots.panelFolds'
+const FOLDS_KEY = LEGACY_STORAGE_BOTS_PANEL_FOLDS
 
 type Folds = Record<string, readonly string[]>
 

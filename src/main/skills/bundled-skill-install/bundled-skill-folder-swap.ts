@@ -1,6 +1,10 @@
+import {
+  LEGACY_SKILL_BACKUPS_FOLDER,
+  LEGACY_SKILL_OLD_MARKER
+} from '../../../shared/legacy/orca-persisted-names'
 export const BUNDLED_SKILL_STAGE_MARKER = '.orca-stage-'
 
-export const BUNDLED_SKILL_OLD_MARKER = '.orca-old-'
+export const BUNDLED_SKILL_OLD_MARKER = LEGACY_SKILL_OLD_MARKER
 
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, join } from 'node:path'
@@ -104,7 +108,7 @@ async function putBackRefusedCopy(
 
 /** Backups stay outside skill roots (agents would load them) and projects (they would pollute repos). */
 export function bundledSkillBackupDirectory(homeDirectory: string): string {
-  return join(homeDirectory, '.agents', '.orca-skill-backups')
+  return join(homeDirectory, '.agents', LEGACY_SKILL_BACKUPS_FOLDER)
 }
 
 export function bundledSkillBackupPath(homeDirectory: string, name: string): string {
