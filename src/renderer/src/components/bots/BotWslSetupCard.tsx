@@ -14,7 +14,10 @@ function stepLabel(step: BotWslSetupStage, distro: string, t: Translate): string
     case 'starting-distro':
       return t('bots.new.wslSetup.starting', 'Starting {{distro}}', { distro })
     case 'installing-server':
-      return t('bots.new.wslSetup.installing', 'Installing Agent Loft’s server in ~/.agent-loft-remote')
+      return t(
+        'bots.new.wslSetup.installing',
+        'Installing Agent Loft’s server in ~/.agent-loft-remote'
+      )
     case 'connecting':
       return t('bots.new.wslSetup.connecting', 'Connecting')
     case 'finding-agents':

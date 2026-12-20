@@ -50,6 +50,7 @@ import {
   LEGACY_ACTIVATION_TRANSACTION_DIR,
   LEGACY_DAEMON_ACTIVE_FILE,
   LEGACY_DAEMON_MACHINE_FILE,
+  LEGACY_DOT_DIR,
   LEGACY_FENCE_OWNER_FILE,
   LEGACY_REMOTE_DIR,
   LEGACY_SERVER_LAUNCHER_FILE
@@ -76,7 +77,7 @@ function options() {
     host,
     remoteHome: home,
     nodePath: process.execPath,
-    userDataDir: join(home, '.orca'),
+    userDataDir: join(home, LEGACY_DOT_DIR),
     bindHost: '127.0.0.1',
     port: 0,
     skipIncumbentLaunch: true
@@ -93,7 +94,7 @@ const oldRecord = () => withActivatedVersion(emptyLoftdActivationRecord(), OLD, 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'loftd-host-crossing-'))
   mkdirSync(legacyRoot(), { recursive: true })
-  mkdirSync(join(home, '.orca'), { recursive: true })
+  mkdirSync(join(home, LEGACY_DOT_DIR), { recursive: true })
   writeFileSync(legacyRecordPath(), serializeLoftdActivationRecord(oldRecord()))
 })
 
