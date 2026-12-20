@@ -15,14 +15,13 @@ export function computeLoftdFullVersion(
   { target, agentBrowserFilename, standalone = false }
 ) {
   const hash = createHash('sha256')
+  // Agent Loft builds no mobile page; a package made before 1.7.1 may still carry one.
+  const mobileWebAssets = existsSync(join(artifactDir, ORCAD_MOBILE_WEB_MANIFEST))
+    ? readLoftdMobileWebAssetFilenames(artifactDir)
+    : null
   const filenames = standalone
-    ? loftdStandaloneArtifactFilenames(
-        target,
-        existsSync(join(artifactDir, ORCAD_MOBILE_WEB_MANIFEST))
-          ? readLoftdMobileWebAssetFilenames(artifactDir)
-          : null
-      )
-    : loftdArtifactFilenames(target, readLoftdMobileWebAssetFilenames(artifactDir))
+    ? loftdStandaloneArtifactFilenames(target, mobileWebAssets)
+    : loftdArtifactFilenames(target, mobileWebAssets ?? [])
   for (const filename of filenames) {
     const artifactPath = join(artifactDir, filename)
     if (!existsSync(artifactPath)) {
