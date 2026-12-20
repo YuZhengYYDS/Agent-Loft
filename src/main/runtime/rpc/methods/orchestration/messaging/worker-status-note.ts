@@ -76,7 +76,7 @@ export function isWorkerOwnCoordinatorTarget(
   if (dispatch.creator_handle && to === dispatch.creator_handle) {
     return true
   }
-  if (sameOrcaSession(to, dispatch.creator_orca_session_id)) {
+  if (sameOrcaSession(to, dispatch.creator_loft_session_id)) {
     return true
   }
   const run = db.getRun(dispatch.run_id)
@@ -86,7 +86,7 @@ export function isWorkerOwnCoordinatorTarget(
   if (run.coordinator_handle && to === run.coordinator_handle) {
     return true
   }
-  return sameOrcaSession(to, run.coordinator_orca_session_id)
+  return sameOrcaSession(to, run.coordinator_loft_session_id)
 }
 
 /** Record an active worker's status mail to its own coordinator as a passive progress note,

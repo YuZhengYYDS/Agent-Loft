@@ -63,7 +63,7 @@ export function createWorktreeCatalogWorkerProcessor() {
       nonPrunable,
       (id) => ((metaFlagsById[id] ?? 0) & META_FLAG_EXISTS) !== 0
     )
-    const knownOrcaLayouts = buildKnownOrcaWorkspaceLayouts(settings, repo)
+    const knownLoftLayouts = buildKnownOrcaWorkspaceLayouts(settings, repo)
     const isLegacyRepoForVisibility = isLegacyRepoForExternalWorktreeVisibility(repo)
     const sourceMatcher = createWorktreeVisibilitySourceMatcher(
       [repo.path, ...liveWorktrees.map((w) => w.path)],
@@ -80,7 +80,7 @@ export function createWorktreeCatalogWorkerProcessor() {
         worktree: gitWorktree,
         hasStrongOrcaMeta: ((metaFlagsById[id] ?? 0) & META_FLAG_STRONG_ORCA) !== 0,
         settings,
-        knownOrcaLayouts,
+        knownLoftLayouts,
         visibilitySource
       })
       const selectedCheckout = areRuntimePathsEqual(path, repo.path)

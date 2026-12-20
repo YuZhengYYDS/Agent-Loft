@@ -55,7 +55,7 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
   return (
     <HistoryDeletionSwitch
       {...props}
-      settingKey="deleteOrcaChatsWithWorkspace"
+      settingKey="deleteLoftChatsWithWorkspace"
       search={search}
       // An older host has only the combined switch: keep it visible so it can still be turned off.
       whenUnsupported={<LegacyCombinedHistorySwitch {...props} />}
@@ -213,7 +213,7 @@ function HistoryDeletionSwitch({
 }: HistorySettingProps & {
   settingKey: Extract<
     HostOwnedSettingKey,
-    | 'deleteOrcaChatsWithWorkspace'
+    | 'deleteLoftChatsWithWorkspace'
     | 'deleteAgentTranscriptsWithWorkspace'
     | 'deleteChatHistoryWithWorkspace'
   >

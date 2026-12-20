@@ -110,8 +110,8 @@ export function runBoundToCoordinator(
   run: Pick<
     RunRow,
     | 'coordinator_pane_key'
-    | 'coordinator_orca_session_id'
-    | 'coordinator_orca_session_id_generation'
+    | 'coordinator_loft_session_id'
+    | 'coordinator_loft_session_id_generation'
     | 'consumer_generation'
   >,
   caller: OrchestrationCoordinatorKey

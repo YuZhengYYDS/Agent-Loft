@@ -525,7 +525,7 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
       } else if (mutation === 'strong-orca') {
         metaByHost['repo-narrow::/tmp/repo-narrow'] = {
           ...metaByHost['repo-narrow::/tmp/repo-narrow'],
-          orcaCreatedAt: 1234
+          loftCreatedAt: 1234
         }
         for (const listener of stateListeners) {
           listener(['worktreeMeta'])

@@ -1,6 +1,6 @@
 import type { FeatureTip, FeatureTipId } from '../../../../shared/feature-education/feature-tips'
 import { translate } from '@/i18n/i18n'
-import { LEGACY_FEATURE_TIP_CLI } from '../../../../shared/legacy/orca-persisted-names'
+import { FEATURE_TIP_CLI } from '../../../../shared/feature-education/feature-tips'
 
 const FEATURE_TIP_COPY: Record<
   FeatureTipId,
@@ -42,7 +42,7 @@ const FEATURE_TIP_COPY: Record<
     ctaLabel: () =>
       translate('auto.components.feature.tips.feature.tip.copy.91e2719807', 'Enable session search')
   },
-  [LEGACY_FEATURE_TIP_CLI]: {
+  [FEATURE_TIP_CLI]: {
     title: () =>
       translate(
         'auto.components.feature.tips.feature.tip.copy.3eacedec93',

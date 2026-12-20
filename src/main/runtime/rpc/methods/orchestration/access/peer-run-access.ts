@@ -149,7 +149,7 @@ function assigneeRunId(db: OrchestrationDb, subject: string): string | undefined
   const row = db.db
     .prepare(
       `SELECT run_id FROM dispatch_contexts
-       WHERE assignee_handle = ?1 OR assignee_pane_key = ?1 OR assignee_orca_session_id = ?2
+       WHERE assignee_handle = ?1 OR assignee_pane_key = ?1 OR assignee_loft_session_id = ?2
        ORDER BY rowid DESC LIMIT 1`
     )
     .get(subject, session) as { run_id: string } | undefined

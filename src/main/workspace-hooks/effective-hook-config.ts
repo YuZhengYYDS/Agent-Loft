@@ -93,7 +93,7 @@ export type UnattendedSetupLaunch = {
 }
 
 export type UnattendedSetupTrustContext = {
-  trustedOrcaHooks?: PersistedTrustedOrcaHooks
+  trustedLoftHooks?: PersistedTrustedOrcaHooks
   repos?: readonly { id: string }[]
 }
 
@@ -117,7 +117,7 @@ export function resolveUnattendedSetupLaunch(
   if (policy === 'local-only') {
     return { decision: 'run' }
   }
-  const trustedHooks = trust?.trustedOrcaHooks
+  const trustedHooks = trust?.trustedLoftHooks
   if (trustedHooks) {
     if (canUseRepoWideTrust(trustedHooks, trust?.repos ?? [repo], repo.id)) {
       return { decision: 'run' }
@@ -140,15 +140,15 @@ export function resolveUnattendedSetupDecision(
 
 /** Safely read persisted hook trust from a runtime service; fails closed when UI state is unavailable. */
 export function readUnattendedSetupTrustContext(runtime: {
-  getUIState?: () => { trustedOrcaHooks?: PersistedTrustedOrcaHooks }
+  getUIState?: () => { trustedLoftHooks?: PersistedTrustedOrcaHooks }
   listRepos?: () => readonly { id: string }[]
 }): UnattendedSetupTrustContext | undefined {
   try {
-    const trustedOrcaHooks = runtime.getUIState?.()?.trustedOrcaHooks
-    if (!trustedOrcaHooks) {
+    const trustedLoftHooks = runtime.getUIState?.()?.trustedLoftHooks
+    if (!trustedLoftHooks) {
       return undefined
     }
-    return { trustedOrcaHooks, repos: runtime.listRepos?.() }
+    return { trustedLoftHooks, repos: runtime.listRepos?.() }
   } catch {
     return undefined
   }

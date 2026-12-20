@@ -11,6 +11,7 @@ import type { BotItemRecord } from '../../../../../bots/bot-items-schema'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { LEGACY_SESSION_ADDRESS } from '../../../../../../shared/legacy/orca-persisted-names'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
 
 type Ask = { id: string; purpose: string; record: string }
 
@@ -105,7 +106,7 @@ function* siblingAsks(
        FROM messages m
        CROSS JOIN bot_requests br ON br.message_id = m.id
       WHERE m.from_handle = ?2 AND m.to_handle = ?3
-        AND m.type IN ('question', 'handoff') AND (substr(m.from_handle, 1, 16) = 'orca_session_id:' OR substr(m.from_handle, 1, 22) = 'agent_loft_session_id:')
+        AND m.type IN ('question', 'handoff') AND (substr(m.from_handle, 1, ${LEGACY_SESSION_ADDRESS.length}) = '${LEGACY_SESSION_ADDRESS}' OR substr(m.from_handle, 1, ${ORCA_SESSION_ADDRESS_PREFIX.length}) = '${ORCA_SESSION_ADDRESS_PREFIX}')
         AND m.created_at >= datetime(?4) AND (m.created_at, m.sequence) < (?5, ?6)
         AND br.from_bot_id = ?1 AND br.to_bot_id = ?1 AND br.purpose IN ('question', 'handoff')
         AND br.created_at >= datetime(?4)

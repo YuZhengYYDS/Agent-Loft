@@ -104,7 +104,7 @@ async function startWorker(options?: { asleep?: boolean }) {
   })
   database.markWorkerDispatchReady(dispatch.id)
   database.db
-    .prepare('UPDATE dispatch_contexts SET creator_orca_session_id = ? WHERE id = ?')
+    .prepare('UPDATE dispatch_contexts SET creator_loft_session_id = ? WHERE id = ?')
     .run(COORDINATOR_SESSION, dispatch.id)
 
   const current = await createQueuedMessageTestRig({

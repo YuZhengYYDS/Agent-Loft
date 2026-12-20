@@ -17,7 +17,10 @@ export type KeybindingContext = 'app' | 'terminal' | 'browser'
 
 export type KeybindingPlatform = 'darwin' | 'linux' | 'win32'
 
-export type TerminalShortcutPolicy = 'orca-first' | 'terminal-first'
+export type TerminalShortcutPolicy = 'loft-first' | 'terminal-first'
+
+/** Agent Loft's shortcuts win in a terminal; 1.7.x stored the old product name (settings migrate it). */
+export const LOFT_SHORTCUT_POLICY_FIRST = 'loft-first' satisfies TerminalShortcutPolicy
 
 export type KeybindingMatchOptions = {
   context?: KeybindingContext

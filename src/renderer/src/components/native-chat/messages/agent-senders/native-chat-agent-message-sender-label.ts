@@ -37,22 +37,27 @@ import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtim
 import type { AgentMessageSender } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { useBotForWorkspace } from '@/components/bots/bot-workspace'
+import {
+  AUTOMATIONS_MAIL_SENDER,
+  BACKGROUND_TASKS_MAIL_SENDER,
+  currentLoftMailSender,
+  ITEMS_MAIL_SENDER,
+  SIDE_CHAT_MAIL_SENDER
+} from '../../../../../../shared/orchestration/loft-mail-senders'
 import type { Bot } from '../../../../../../shared/bot-types'
 import { normalizeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useCrossHostSenderBot } from './use-cross-host-sender-bot'
 
 export function systemSenderDisplayLabel(address: string, t: Translate = translate): string | null {
   const { own, suffix } = pairedLabelParts(address)
-  switch (own) {
-    case 'orca:automations':
+  switch (currentLoftMailSender(own)) {
+    case AUTOMATIONS_MAIL_SENDER:
       return `${t('components.native-chat.agentMessage.automationsSender', 'Automations')}${suffix}`
-    // legacy-read: data written by Agent Loft <=1.6.5 (orca:items)
-    case 'agent-loft:items':
-    case 'orca:items':
+    case ITEMS_MAIL_SENDER:
       return `${t('components.native-chat.agentMessage.itemsSender', 'Items')}${suffix}`
-    case 'orca:background-tasks':
+    case BACKGROUND_TASKS_MAIL_SENDER:
       return `${t('components.native-chat.agentMessage.backgroundTasksSender', 'Background tasks')}${suffix}`
-    case 'orca:side-chat':
+    case SIDE_CHAT_MAIL_SENDER:
       return `${t('components.native-chat.agentMessage.sideChatSender', 'Side chat')}${suffix}`
     default:
       return null

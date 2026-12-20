@@ -8,12 +8,9 @@ import {
 } from '../sqlite/sqlite-schema-write-floor'
 import { ensureActiveItemLinksTable } from './bot-items-cleanup-holds-read'
 import {
-  BOT_ITEMS_NEEDS_YOU_ACCOUNTS_INDEX_STEP,
-  BOT_ITEMS_PR_WATCH_STEP,
-  BOT_ITEMS_REASSIGN_STEP,
+  BOT_ITEMS_STEPS_5_TO_9,
   ensureItemsAccountsColumn,
-  NEEDS_YOU_COVERING_INDEXES_SQL,
-  SHARING_PREVIEW_CATCHUP_STEP
+  NEEDS_YOU_COVERING_INDEXES_SQL
 } from './bot-items-accounts-column'
 import type {
   BotItemActor,
@@ -158,13 +155,11 @@ const BOT_ITEMS_STEPS_THROUGH_4: readonly SqliteMigration[] = [
 ]
 
 /** Steps 5-6 match main (#56247, #56615); step 7 catches up older sharing-numbered v5/v6 files;
- *  step 8 rebuilds the Needs you covering indexes to include acts_for_accounts. */
+ *  step 8 rebuilds the Needs you covering indexes to include acts_for_accounts; step 9 is 1.8.0's
+ *  item actor kind. */
 export const BOT_ITEMS_MIGRATIONS: readonly SqliteMigration[] = [
   ...BOT_ITEMS_STEPS_THROUGH_4,
-  BOT_ITEMS_REASSIGN_STEP,
-  BOT_ITEMS_PR_WATCH_STEP,
-  SHARING_PREVIEW_CATCHUP_STEP,
-  BOT_ITEMS_NEEDS_YOU_ACCOUNTS_INDEX_STEP
+  ...BOT_ITEMS_STEPS_5_TO_9
 ]
 
 // Indexes only, applied on every open rather than as a step: a step would make this file read-only
@@ -178,7 +173,7 @@ const BOT_ITEMS_INDEX_SQL = `
   CREATE INDEX IF NOT EXISTS idx_items_planned_owner_activity ON items(owner_bot_id, MAX(last_activity_at, COALESCE(snoozed_until, last_activity_at)) ASC, number ASC) WHERE status = 'planned' AND acts_for_accounts IS NULL;
   CREATE INDEX IF NOT EXISTS idx_item_events_item_mail_owed
     ON item_events(item_uid) WHERE mail = 'owed';
-  CREATE INDEX IF NOT EXISTS idx_item_events_waiting_check_back ON item_events(item_uid, id) WHERE kind = 'commented' AND json_extract(actor, '$.kind') = 'orca' AND json_extract(actor, '$.why') = 'check_back';
+  CREATE INDEX IF NOT EXISTS idx_item_events_waiting_check_back ON item_events(item_uid, id) WHERE kind = 'commented' AND json_extract(actor, '$.kind') = 'loft' AND json_extract(actor, '$.why') = 'check_back';
 `
 
 const ACTIVE_ITEM_LINKS_TRIGGERS_SQL = `

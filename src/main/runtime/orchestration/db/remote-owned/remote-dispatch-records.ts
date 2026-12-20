@@ -121,12 +121,12 @@ export function markRemoteAskerProven(
   db.db
     .prepare(
       `UPDATE remote_dispatches SET asker_proven = 1
-       WHERE dispatch_id = ? AND creator_orca_session_id IS ? AND creator_handle IS ?
+       WHERE dispatch_id = ? AND creator_loft_session_id IS ? AND creator_handle IS ?
          AND creator_turn_source IS ?`
     )
     .run(
       dispatchId,
-      placement.creator_orca_session_id,
+      placement.creator_loft_session_id,
       placement.creator_handle,
       placement.creator_turn_source
     )

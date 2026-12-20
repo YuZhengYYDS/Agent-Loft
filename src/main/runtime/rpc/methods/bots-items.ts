@@ -49,6 +49,8 @@ import {
   botItemsForClient,
   botItemStatusesForClient
 } from './bots-items-waiting-compat'
+import { LEGACY_SESSION_ADDRESS } from '../../../../shared/legacy/orca-persisted-names'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
 
 const LIST = defineMethod({
   name: 'bots.items.list',
@@ -122,7 +124,10 @@ const SHOW = defineMethod({
 })
 
 // legacy-read: data written by Agent Loft <=1.6.5
-const WORKER_REF = /^(dispatch:|orca_session_id:|agent_loft_session_id:|term_|ctx_)/i
+const WORKER_REF = new RegExp(
+  `^(dispatch:|${LEGACY_SESSION_ADDRESS}|${ORCA_SESSION_ADDRESS_PREFIX}|term_|ctx_)`,
+  'i'
+)
 function fail(code: BotItemError['code'], msg: string): never {
   throw new BotItemError(code, msg)
 }

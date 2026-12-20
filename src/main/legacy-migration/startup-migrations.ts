@@ -4,6 +4,11 @@ import { HOME_STEPS, homeMigrationRoot, type HomeMigrationContext } from './home
 import { findLiveLegacyHolder, type LegacyHolderHooks } from './legacy-holders'
 import { runLegacyMigrations, type MigrationRunOutcome } from './migration-runner'
 import { PROFILE_STEPS, type ProfileMigrationContext } from './profile-file-steps'
+import { DATABASE_STEP } from './database-steps'
+import { BROWSER_PARTITION_STEP } from './browser-partition-steps'
+
+/** Files first: the database and partition steps find everything under its 1.8.0 name. */
+const ALL_PROFILE_STEPS = [...PROFILE_STEPS, DATABASE_STEP, BROWSER_PARTITION_STEP]
 
 export type StartupMigrationCaller = 'desktop' | 'loftd' | 'cli'
 
@@ -46,7 +51,7 @@ export function runStartupMigrations(options: StartupMigrationOptions): StartupM
   const profile = runLegacyMigrations<ProfileMigrationContext>({
     root: options.userDataPath,
     appVersion: PRODUCT_VERSION,
-    steps: PROFILE_STEPS,
+    steps: ALL_PROFILE_STEPS,
     context: { holders: options.holders },
     caller: options.caller
   })

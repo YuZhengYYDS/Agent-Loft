@@ -246,7 +246,7 @@ export async function sendBotItemMail(
   // Only mailed asks show in the chat; comments and status moves stay in the item's Activity, and
   // Orca's own automated mail (e.g. 3-day check-backs) wakes the bot without an extra chat note card.
   const actor = leadActor(bot.id, owed.changes)
-  const by = actor?.kind === 'orca' ? null : noteBy(runtime, bot, actor)
+  const by = actor?.kind === 'loft' ? null : noteBy(runtime, bot, actor)
   if (
     by !== null &&
     by !== 'owner' &&

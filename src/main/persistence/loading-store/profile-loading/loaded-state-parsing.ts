@@ -38,6 +38,7 @@ import { normalizeLoadedProfileState } from './normalize-loaded-profile-state'
 
 import type { StoreRuntimeState } from '../store-runtime-state'
 import type { LoadedCohortMigrationOperations } from './loaded-cohort-migrations'
+import { applyLoftSettingsNames } from './loft-settings-names-migration'
 
 type LoadedProfileState = PersistedState & {
   settings: PersistedState['settings'] & { experimentalNativeChat?: unknown }
@@ -116,6 +117,10 @@ export class LoadedStateParsingOperations {
         if (parsed === undefined) {
           throw new Error('Profile state startup snapshot is missing')
         }
+        // 1.8.0 names first: every later step reads the new keys.
+        applyLoftSettingsNames(parsed, () => {
+          this.runtime.loadNeedsSave = true
+        })
         rawSavedProfile = parsed
         parsed = this.cohorts.migrateCohortSeeds(parsed, true)
         // Freeze audience before defaults or migrations alter the saved Chat UI state.

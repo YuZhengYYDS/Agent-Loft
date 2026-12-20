@@ -60,7 +60,7 @@ describe('worktree metadata saved under another Unicode spelling of a listed pat
     const store = createStore()
     const repo = makeRepo({ id: 'repo-1', path: '/v/repo', externalWorktreeVisibility: 'hide' })
     store.addRepo(repo)
-    store.setWorktreeMeta(local(nfdId), { displayName: 'Old task', orcaCreatedAt: 1, sortOrder: 7 })
+    store.setWorktreeMeta(local(nfdId), { displayName: 'Old task', loftCreatedAt: 1, sortOrder: 7 })
     return { store, repo }
   }
 
@@ -197,7 +197,7 @@ describe('worktree metadata saved under another Unicode spelling of a listed pat
     store.addRepo(repo)
     // The first host to write a locator owns its raw metadata, session and lineage buckets.
     store.setWorktreeMeta(hostWorktreeTarget({ id: nfdId, hostId: 'ssh:box' }), {})
-    store.setWorktreeMeta(local(nfdId), { displayName: 'Old task', orcaCreatedAt: 1 })
+    store.setWorktreeMeta(local(nfdId), { displayName: 'Old task', loftCreatedAt: 1 })
 
     buildDetectedGitWorktrees(store, repo, gitRows)
 

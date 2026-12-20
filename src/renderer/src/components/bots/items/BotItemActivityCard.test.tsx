@@ -45,7 +45,7 @@ it("shows Orca's own status move as a plain row, not an avatar card", () => {
   const move: BotItemEvent = {
     id: 'o1',
     kind: 'status',
-    actor: { kind: 'orca', why: 'usage-limit' },
+    actor: { kind: 'loft', why: 'usage-limit' },
     data: { from: 'working', to: 'waiting' },
     at: 1
   }
@@ -75,14 +75,14 @@ it('hides the sender header on Orca-authored comments while keeping person and a
     {
       id: 'c2',
       kind: 'commented',
-      actor: { kind: 'orca', why: 'check_back' },
+      actor: { kind: 'loft', why: 'check_back' },
       data: { text: 'Waited 3 days on "credentials" with nothing set to wake you.' },
       at: at + 60_000
     },
     {
       id: 'c3',
       kind: 'commented',
-      actor: { kind: 'orca', why: 'bot-status' },
+      actor: { kind: 'loft', why: 'bot-status' },
       data: { text: 'Status from QA Helper: Smoke suite passed.' },
       at: at + 120_000
     },

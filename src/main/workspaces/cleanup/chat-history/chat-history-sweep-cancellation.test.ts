@@ -15,7 +15,7 @@ it('retries newly copied chats once a cancelled sweep finishes draining', async 
   const abort = new AbortController()
   let onCopied: ((id: string) => void) | undefined
   const settings = partialRuntimeStore({
-    getSettings: () => ({ deleteOrcaChatsWithWorkspace: true })
+    getSettings: () => ({ deleteLoftChatsWithWorkspace: true })
   })
   const schedule = new ChatHistorySweepSchedule(settings, abort.signal, (listener) => {
     onCopied = listener
@@ -58,7 +58,7 @@ it('makes the next hourly sweep due when a targeted retry times out', async () =
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
   const abort = new AbortController()
   const copied = Promise.withResolvers<(id: string) => void>()
-  const store = partialRuntimeStore({ getSettings: () => ({ deleteOrcaChatsWithWorkspace: true }) })
+  const store = partialRuntimeStore({ getSettings: () => ({ deleteLoftChatsWithWorkspace: true }) })
   const schedule = new ChatHistorySweepSchedule(store, abort.signal, (listener) => {
     copied.resolve(listener)
     return () => {}

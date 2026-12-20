@@ -559,7 +559,7 @@ class World {
         }
         // A chat worker: its Dispatch names its session.
         this.db.db
-          .prepare('UPDATE dispatch_contexts SET assignee_orca_session_id = ? WHERE id = ?')
+          .prepare('UPDATE dispatch_contexts SET assignee_loft_session_id = ? WHERE id = ?')
           .run(`W-${worker.dispatchId}`, worker.dispatchId)
         worker.state = 'running'
         this.db.markWorkerDispatchReady(worker.dispatchId)
@@ -592,7 +592,7 @@ class World {
         this.pending = this.pending.filter((m) => m.mailbox !== `dispatch:${worker.dispatchId}`)
         if (
           op.failed ||
-          !this.db.getDispatchContextById(worker.dispatchId)?.assignee_orca_session_id
+          !this.db.getDispatchContextById(worker.dispatchId)?.assignee_loft_session_id
         ) {
           this.db.failDispatch(worker.dispatchId, 'worker exited', { workerProcessExited: true })
         } else {

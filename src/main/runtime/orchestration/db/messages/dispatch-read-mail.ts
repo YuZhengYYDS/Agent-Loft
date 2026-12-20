@@ -125,13 +125,13 @@ export function coordinatorRecipients(
     const creator = db.getDispatchContextById(dispatch.creator_dispatch_id)
     add(creator?.assignee_handle)
     add(
-      creator?.assignee_orca_session_id &&
-        formatOrcaSessionAddress(creator.assignee_orca_session_id)
+      creator?.assignee_loft_session_id &&
+        formatOrcaSessionAddress(creator.assignee_loft_session_id)
     )
   }
   add(dispatch.creator_handle)
   add(
-    dispatch.creator_orca_session_id && formatOrcaSessionAddress(dispatch.creator_orca_session_id)
+    dispatch.creator_loft_session_id && formatOrcaSessionAddress(dispatch.creator_loft_session_id)
   )
   const run = db.getRun(dispatch.run_id)
   add(run?.coordinator_handle)
@@ -167,7 +167,7 @@ export function coordinatorReach(
       if (!Number.isNaN(worker.completedAt)) {
         return []
       }
-      const session = worker.assignee_orca_session_id
+      const session = worker.assignee_loft_session_id
       return session && isOrcaSessionId(session)
         ? [worker.assignee_handle, formatOrcaSessionAddress(session)]
         : [worker.assignee_handle]
@@ -203,7 +203,7 @@ export function coordinatorReach(
 function nonCreatorRunWorkers(db: OrchestrationDb, dispatchId: string) {
   return db.db
     .prepare(
-      `SELECT d.id, d.assignee_handle, d.assignee_pane_key, d.assignee_orca_session_id, d.created_at, d.completed_at
+      `SELECT d.id, d.assignee_handle, d.assignee_pane_key, d.assignee_loft_session_id, d.created_at, d.completed_at
          FROM dispatch_contexts d JOIN dispatch_contexts own ON own.id = ?
         WHERE d.run_id = own.run_id AND d.id IS NOT own.creator_dispatch_id`
     )
@@ -217,7 +217,7 @@ function nonCreatorRunWorkers(db: OrchestrationDb, dispatchId: string) {
               id,
               assignee_handle: handle,
               assignee_pane_key: text(row.assignee_pane_key),
-              assignee_orca_session_id: text(row.assignee_orca_session_id),
+              assignee_loft_session_id: text(row.assignee_loft_session_id),
               createdAt: parseDispatchUtcMs(text(row.created_at)),
               completedAt: Date.parse(text(row.completed_at) ?? '')
             }

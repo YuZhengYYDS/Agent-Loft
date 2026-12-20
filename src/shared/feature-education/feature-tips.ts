@@ -4,13 +4,14 @@ import {
 } from './interactions/feature-interactions'
 import type { FeatureInteractionId } from './interactions/feature-interaction-catalog'
 import type { TelemetrySettings } from '../telemetry/telemetry-settings-types'
-import { LEGACY_FEATURE_TIP_CLI } from '../legacy/orca-persisted-names'
+/** The CLI tip; 1.7.x saved it as FEATURE_TIP_CLI (settings migrate the seen ids). */
+export const FEATURE_TIP_CLI = 'loft-cli' satisfies FeatureTipId
 
 export type FeatureTipId =
   | 'chat-ui-here'
   | 'bots-teammate'
   | 'voice-dictation'
-  | 'orca-cli'
+  | 'loft-cli'
   | 'cmd-j-palette'
   | 'agent-session-search'
 
@@ -126,7 +127,7 @@ export const FEATURE_TIPS = [
     completedByFeatureInteractions: []
   },
   {
-    id: LEGACY_FEATURE_TIP_CLI,
+    id: FEATURE_TIP_CLI,
     priority: 'new',
     title: 'Let agents drive Agent Loft with the Agent Loft CLI',
     description: 'Enable agents to coordinate child worktrees and communicate between worktrees.',
@@ -187,7 +188,7 @@ export function normalizeFeatureTipIds(value: unknown): FeatureTipSeenId[] {
 export function getCompletedFeatureTipIds(state: CompletedFeatureTipState): Set<FeatureTipId> {
   const completedIds = new Set<FeatureTipId>()
   if (state.cliInstalled) {
-    completedIds.add(LEGACY_FEATURE_TIP_CLI)
+    completedIds.add(FEATURE_TIP_CLI)
   }
   if (state.voiceDictationEnabled) {
     completedIds.add('voice-dictation')

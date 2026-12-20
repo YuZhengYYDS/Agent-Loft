@@ -1,6 +1,7 @@
 import type SyncDatabase from '../sqlite/sync-database'
 import type { SqliteMigration } from '../sqlite/sqlite-schema-write-floor'
 import { BOT_PR_WATCH_MIGRATION_SQL } from './bot-pr-watch-tables'
+import { BOT_ITEMS_LOFT_ACTOR_STEP } from './bot-items-loft-actor-step'
 
 // Whose item it is: the teammates' Orca accounts (a JSON array) when a chat for them made it; NULL is
 // the owner's, which every older row and every older build's insert reads as. Added at open, not as a
@@ -100,3 +101,12 @@ function inWriteTransaction(db: SyncDatabase, write: () => void): void {
     throw error
   }
 }
+
+/** Steps 5-9, after the four v1.4.287 and earlier know. */
+export const BOT_ITEMS_STEPS_5_TO_9: readonly SqliteMigration[] = [
+  BOT_ITEMS_REASSIGN_STEP,
+  BOT_ITEMS_PR_WATCH_STEP,
+  SHARING_PREVIEW_CATCHUP_STEP,
+  BOT_ITEMS_NEEDS_YOU_ACCOUNTS_INDEX_STEP,
+  BOT_ITEMS_LOFT_ACTOR_STEP
+]

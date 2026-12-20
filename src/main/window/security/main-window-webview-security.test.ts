@@ -406,7 +406,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
     const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
     await applyProxySettingsToSession(localSession, {}, { env: {} })
 
-    const routePartition = `persist:orca-browser-v1-${'a'.repeat(64)}`
+    const routePartition = `persist:loft-browser-v1-${'a'.repeat(64)}`
     const routeSession = session.fromPartition(routePartition)
     vi.spyOn(browserRouteSessionRegistry, 'getPartitionForSession').mockImplementation(
       (candidate) => (candidate === routeSession ? routePartition : null)

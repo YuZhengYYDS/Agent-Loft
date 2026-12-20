@@ -20,7 +20,7 @@ const route = createSecondaryWindowShortcutRouter(notify)
 const routeKeyDown = (event: KeyboardEvent): void =>
   route(event, detected, {
     keybindings,
-    terminalShortcutPolicy: 'orca-first',
+    terminalShortcutPolicy: 'loft-first',
     floatingWorkspaceShortcutsActive: false
   })
 

@@ -213,7 +213,7 @@ export abstract class LegacyWorkerRuntimeRecovery extends RuntimeWorkspaceSessio
     }
     const dispatch = db.getDispatchContextById(dispatchId)
     // A chat's Dispatch names its session; only a terminal worker has a screen to read.
-    const handle = dispatch?.assignee_orca_session_id ? null : dispatch?.assignee_handle
+    const handle = dispatch?.assignee_loft_session_id ? null : dispatch?.assignee_handle
     const start: UnconfirmedWorkerStart =
       handle && isTerminalHandle(handle) && !isStructuredWorkerHandle(handle)
         ? {

@@ -20,7 +20,9 @@ import {
   type BotItemStatus,
   type BotItemWorkerState
 } from './bot-items'
+import { LOFT_ITEM_ACTOR_KIND } from './bot-item-actor-kind'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import { LEGACY_ACTOR_KIND } from '../legacy/orca-persisted-names'
 
 const WORKER_STATES = hostUnionArms<BotItemWorkerState>({
   working: true,
@@ -122,16 +124,28 @@ const linkSchema: z.ZodType<BotItemLinkView, unknown> = lazyZodSchema(() =>
   ])
 )
 
+// legacy-read: a 1.7.x host sends Agent Loft's own events as the old kind.
+const currentActorKind = (value: unknown): unknown =>
+  value && typeof value === 'object' && (value as { kind?: unknown }).kind === LEGACY_ACTOR_KIND
+    ? { ...value, kind: LOFT_ITEM_ACTOR_KIND }
+    : value
+
 const actorSchema: z.ZodType<BotItemActor, unknown> = lazyZodSchema(() =>
-  z.discriminatedUnion('kind', [
-    z.looseObject({ kind: z.literal('bot'), botId: z.string(), chatId: z.string() }),
-    z.looseObject({
-      kind: z.literal('owner'),
-      device: salvagedOptional('device', z.string()),
-      person: salvagedOptional('person', z.looseObject({ accountId: z.string(), name: z.string() }))
-    }),
-    z.looseObject({ kind: z.literal('orca'), why: z.string() })
-  ])
+  z.preprocess(
+    currentActorKind,
+    z.discriminatedUnion('kind', [
+      z.looseObject({ kind: z.literal('bot'), botId: z.string(), chatId: z.string() }),
+      z.looseObject({
+        kind: z.literal('owner'),
+        device: salvagedOptional('device', z.string()),
+        person: salvagedOptional(
+          'person',
+          z.looseObject({ accountId: z.string(), name: z.string() })
+        )
+      }),
+      z.looseObject({ kind: z.literal(LOFT_ITEM_ACTOR_KIND), why: z.string() })
+    ])
+  )
 )
 
 export const BotItemEventSchema: z.ZodType<BotItemEvent, unknown> = lazyZodSchema(() =>

@@ -53,7 +53,7 @@ function makeStore(
     getSettings: () => ({
       workspaceDir: workspaces,
       nestWorkspaces: opts.nest ?? true,
-      deleteOrcaChatsWithWorkspace: true,
+      deleteLoftChatsWithWorkspace: true,
       deleteAgentTranscriptsWithWorkspace: true,
       telemetry: {
         installId: 'test-install',
@@ -382,7 +382,7 @@ describe('chat_history_cleanup_run telemetry', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'performance'] })
     const store = partialRuntimeStore({
       getSettings: () => ({
-        deleteOrcaChatsWithWorkspace: true,
+        deleteLoftChatsWithWorkspace: true,
         deleteAgentTranscriptsWithWorkspace: true
       })
     })

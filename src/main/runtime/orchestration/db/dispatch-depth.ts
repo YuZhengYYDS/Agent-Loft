@@ -88,22 +88,22 @@ export type RecordedCreatorIdentity = ReturnType<typeof recordedCreatorIdentity>
 
 export type CreatorTurnSourcePredecessor = {
   creator_handle: string | null
-  creator_orca_session_id: string | null
+  creator_loft_session_id: string | null
   creator_turn_source: DispatchCreatorTurnSource | null
   creator_answer_delivery_id?: string | null
 }
 
 function sameCreatorParty(
   creator: Pick<RecordedCreatorIdentity, 'creatorHandle' | 'creatorOrcaSessionId'>,
-  predecessor: Pick<CreatorTurnSourcePredecessor, 'creator_handle' | 'creator_orca_session_id'>
+  predecessor: Pick<CreatorTurnSourcePredecessor, 'creator_handle' | 'creator_loft_session_id'>
 ): boolean {
-  if (creator.creatorOrcaSessionId && predecessor.creator_orca_session_id) {
-    if (!isOrcaSessionId(predecessor.creator_orca_session_id)) {
+  if (creator.creatorOrcaSessionId && predecessor.creator_loft_session_id) {
+    if (!isOrcaSessionId(predecessor.creator_loft_session_id)) {
       return false
     }
     return (
       canonicalOrcaSessionId(creator.creatorOrcaSessionId) ===
-      canonicalOrcaSessionId(predecessor.creator_orca_session_id)
+      canonicalOrcaSessionId(predecessor.creator_loft_session_id)
     )
   }
   return Boolean(creator.creatorHandle && creator.creatorHandle === predecessor.creator_handle)
@@ -140,7 +140,7 @@ function findActiveDispatchForCreator(
   const row = this.db
     .prepare(
       `SELECT ${DISPATCH_CONTEXT_COLUMN_LIST} FROM dispatch_contexts
-       WHERE assignee_orca_session_id = ? AND status IN ('pending', 'dispatched')
+       WHERE assignee_loft_session_id = ? AND status IN ('pending', 'dispatched')
        ORDER BY rowid DESC LIMIT 1`
     )
     .get(creator.orcaSessionId)

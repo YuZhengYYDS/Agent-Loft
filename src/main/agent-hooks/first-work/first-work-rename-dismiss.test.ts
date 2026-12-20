@@ -23,8 +23,8 @@ const FAILED_META: WorktreeMeta = {
   isPinned: false,
   sortOrder: 0,
   lastActivityAt: 1,
-  orcaCreationSource: 'desktop',
-  orcaCreatedAt: 1,
+  loftCreationSource: 'desktop',
+  loftCreatedAt: 1,
   firstAgentMessageRenameError: 'Generation timed out after 60s.'
 }
 

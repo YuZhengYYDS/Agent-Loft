@@ -8,6 +8,7 @@ import { normalizeWorkspaceDocHistoryEntries } from './workspace-doc-history'
 import { isDocPreviewUrl } from '../document-preview/doc-preview-scheme'
 import { salvagingArray } from '../validation/zod-salvage'
 import { browserPageAnnotationSchema } from '../browser/annotations/browser-page-annotation-schema'
+import { currentPartitionName } from '../browser/loft-partition-names'
 
 const browserLoadErrorSchema = lazyZodSchema(() =>
   z.object({
@@ -39,7 +40,7 @@ export const browserWorkspaceSchema: z.ZodType<BrowserWorkspace> = lazyZodSchema
       label: z.string().optional(),
       sessionProfileId: z.string().nullable().optional(),
       // Preserve isolated storage across restarts even if the profile mirror is stale; tolerate pre-field sessions (#6923).
-      sessionPartition: z.string().nullable().optional(),
+      sessionPartition: z.string().overwrite(currentPartitionName).nullable().optional(),
       activePageId: z.string().nullable().optional(),
       pageIds: z.array(z.string()).optional(),
       clientHost: browserTabClientHostSchema.optional(),

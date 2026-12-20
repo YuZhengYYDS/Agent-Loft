@@ -105,7 +105,7 @@ describe('bot worktree auto-cleanup recheck and freshness invariants', () => {
     const effects = JSON.stringify([{ kind: 'worktree', id: worktreeId, action: 'created_child' }])
     db.db
       .prepare(
-        `INSERT INTO runs (id, objective, coordinator_orca_session_id)
+        `INSERT INTO runs (id, objective, coordinator_loft_session_id)
          VALUES ('run-bot', 'bot', 'orca-bot'), ('run-human', 'human', 'orca-human')`
       )
       .run()

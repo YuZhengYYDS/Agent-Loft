@@ -7,6 +7,7 @@ import type {
   PersistedBrowserPage,
   PersistedOpenFile
 } from '../../../shared/workspace-session/workspace-session-state-types'
+import { currentPartitionName } from '../../../shared/browser/loft-partition-names'
 
 export const OVERLAY_VERSION = 1
 export const MIGRATED_WINDOW_KEY = '__migrated__'
@@ -63,9 +64,11 @@ function parseBucket(raw: unknown): WindowOverlayBucket | null {
           ...(typeof meta.sessionProfileId === 'string' || meta.sessionProfileId === null
             ? { sessionProfileId: meta.sessionProfileId }
             : {}),
-          ...(typeof meta.sessionPartition === 'string' || meta.sessionPartition === null
-            ? { sessionPartition: meta.sessionPartition }
-            : {})
+          ...(typeof meta.sessionPartition === 'string'
+            ? { sessionPartition: currentPartitionName(meta.sessionPartition) }
+            : meta.sessionPartition === null
+              ? { sessionPartition: null }
+              : {})
         }
       }
     }

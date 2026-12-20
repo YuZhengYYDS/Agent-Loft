@@ -502,7 +502,7 @@ it.each(['orca:items', 'agent-loft:items'])('does not delay %s in memory or on a
   const wait = new StructuredMailBurstWait({ idle: async () => true, redrive: () => {} })
   const to = 'term_receiver'
   try {
-    const neighbor = db.insertMessage({ from: 'agent-loft:items2', to, subject: 'FYI', type: 'status' })
+    const neighbor = db.insertMessage({ from: 'term_sender', to, subject: 'FYI', type: 'status' })
     expect(isFyi(neighbor)).toBe(true)
     expect(await wait.waits(db, to, 's', [neighbor])).toBe(true)
     const item = db.insertMessage({ from, to, subject: 'Item', type: 'status', orcaAuthored: 'item-mail' })

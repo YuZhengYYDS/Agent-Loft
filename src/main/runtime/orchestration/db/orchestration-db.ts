@@ -38,6 +38,7 @@ import { installOrchestrationCacheRevisions } from './cache-revisions/orchestrat
 import { installUnreadWorkerReportDispatchesSchema } from './messages/unread-worker-report-dispatches-schema'
 import { installOpenBotRequestsSchema } from './bot-requests/bot-request-open-index'
 import { WorkerDockSourcePresence } from './worker-dock-source-presence'
+import { applyOrchestrationLoftNamesOnOpen } from './schema/migrate-v59-loft-names'
 
 class OrchestrationDbCore {
   readonly crewChanges = new CrewChanges()
@@ -132,6 +133,8 @@ class OrchestrationDbCore {
       PRAGMA analysis_limit = 400;
       PRAGMA optimize = 0x10002;
     `)
+    // Before createTables, whose IF NOT EXISTS columns and indexes use the 1.8.0 names.
+    applyOrchestrationLoftNamesOnOpen(this.db)
     createTables.call(this as unknown as OrchestrationDb)
     // Read before migrate, which drops the capture triggers it may need to rebuild around.
     const removedWorkCaptureWasIntact = isRemovedWorkCaptureIntact(this.db)
@@ -226,7 +229,7 @@ class OrchestrationDbCore {
       const db = this as unknown as OrchestrationDb
       const sessions = new Set<string>()
       for (const id of changed) {
-        const sessionId = db.getDispatchContextById(id)?.creator_orca_session_id
+        const sessionId = db.getDispatchContextById(id)?.creator_loft_session_id
         if (sessionId) {
           sessions.add(sessionId)
         }

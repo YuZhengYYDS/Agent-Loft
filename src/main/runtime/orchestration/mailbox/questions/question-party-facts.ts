@@ -67,7 +67,7 @@ export async function readQuestionPartyFacts(
         // legacy-read: data written by Agent Loft <=1.6.5
         ...ids.flatMap((id) => [`agent_loft_session_id:${id}`, `${LEGACY_SESSION_ADDRESS}${id}`]),
         ...runs,
-        ...openDispatchMailboxes(db, 'assignee_orca_session_id', ids)
+        ...openDispatchMailboxes(db, 'assignee_loft_session_id', ids)
       ]
       mailboxes.set(
         party,
@@ -103,8 +103,8 @@ export async function readQuestionPartyFacts(
 /** The taker key a Dispatch's worker takes mail as: its chat's lineage root, or its terminal. */
 export function dispatchParty(db: OrchestrationDb, dispatchId: string): string | null {
   const dispatch = db.getDispatchContextById(dispatchId)
-  if (dispatch?.assignee_orca_session_id) {
-    return mailTakerKey(sessionMailTaker(dispatch.assignee_orca_session_id))
+  if (dispatch?.assignee_loft_session_id) {
+    return mailTakerKey(sessionMailTaker(dispatch.assignee_loft_session_id))
   }
   return dispatch?.assignee_handle ? `terminal:${dispatch.assignee_handle}` : null
 }

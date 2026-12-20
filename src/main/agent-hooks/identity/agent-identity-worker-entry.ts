@@ -8,13 +8,15 @@ import * as OrcaAddress from '../../../shared/agent-session/identity/loft-sessio
 import type { AgentProviderKey } from './agent-provider-key'
 import * as Protocol from './agent-identity-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
+import { renameLegacySessionColumn } from './agent-identity-legacy-column'
 
 installWorkerSendLedger('orca-agent-identity')
 
-/** Bump only with additive DDL below; a newer file opens read-only, never rebuilt. */
-const SCHEMA_VERSION = 1
+/** Bump only with additive DDL below; a newer file opens read-only, never rebuilt. v2 (1.8.0) renamed
+ *  the session id column, so 1.7.x opens a v2 file read-only. */
+const SCHEMA_VERSION = 2
 const SCHEMA_SQL = `CREATE TABLE IF NOT EXISTS identities(
-  orca_session_id TEXT PRIMARY KEY,
+  loft_session_id TEXT PRIMARY KEY,
   agent TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
@@ -24,28 +26,28 @@ CREATE TABLE IF NOT EXISTS provider_links(
   agent TEXT NOT NULL,
   provider_session_id TEXT NOT NULL,
   locator TEXT NOT NULL,
-  orca_session_id TEXT NOT NULL REFERENCES identities(orca_session_id),
+  loft_session_id TEXT NOT NULL REFERENCES identities(loft_session_id),
   UNIQUE(execution_host, wsl_distro, agent, provider_session_id, locator)
 );`
 
-const SELECT_LINK = `SELECT orca_session_id FROM provider_links
+const SELECT_LINK = `SELECT loft_session_id FROM provider_links
   WHERE execution_host = ? AND wsl_distro = ? AND agent = ? AND provider_session_id = ? AND locator = ?`
 // Reverse lookups for `orca agent` reads: indexes only, so older builds open the file unchanged.
-const LOOKUP_INDEX_SQL = `CREATE INDEX IF NOT EXISTS provider_links_by_orca_session
-  ON provider_links(orca_session_id);
+const LOOKUP_INDEX_SQL = `CREATE INDEX IF NOT EXISTS provider_links_by_loft_session
+  ON provider_links(loft_session_id);
 CREATE INDEX IF NOT EXISTS provider_links_by_provider_session
   ON provider_links(provider_session_id);`
 
-type ReverseLookupColumn = 'orca_session_id' | 'provider_session_id'
+type ReverseLookupColumn = 'loft_session_id' | 'provider_session_id'
 
 const PROVIDER_SESSION_ID_MATCH_LIMIT = 8
 
 function querySql(column: ReverseLookupColumn, index: string): string {
   const from = `FROM provider_links INDEXED BY ${quoteIdentifier(index)}`
-  return column === 'orca_session_id'
+  return column === 'loft_session_id'
     ? `SELECT execution_host, wsl_distro, agent, provider_session_id, locator ${from}
-       WHERE orca_session_id = ? LIMIT 1`
-    : `SELECT DISTINCT orca_session_id ${from}
+       WHERE loft_session_id = ? LIMIT 1`
+    : `SELECT DISTINCT loft_session_id ${from}
        WHERE provider_session_id = ? LIMIT ${PROVIDER_SESSION_ID_MATCH_LIMIT}`
 }
 
@@ -162,7 +164,7 @@ export class AgentIdentityStore {
 
   lookup(key: AgentProviderKey): OrcaAddress.OrcaSessionId | null {
     const row = this.db.prepare(SELECT_LINK).get(...keyBindings(key))
-    const id = row?.orca_session_id
+    const id = row?.loft_session_id
     return typeof id === 'string' && OrcaAddress.isOrcaSessionId(id) ? id : null
   }
 
@@ -183,11 +185,11 @@ export class AgentIdentityStore {
       }
       const minted = OrcaAddress.createOrcaSessionId(randomUUID)
       this.db
-        .prepare('INSERT INTO identities(orca_session_id, agent, created_at) VALUES (?, ?, ?)')
+        .prepare('INSERT INTO identities(loft_session_id, agent, created_at) VALUES (?, ?, ?)')
         .run(minted, key.agent, Date.now())
       this.db
         .prepare(
-          `INSERT INTO provider_links(execution_host, wsl_distro, agent, provider_session_id, locator, orca_session_id)
+          `INSERT INTO provider_links(execution_host, wsl_distro, agent, provider_session_id, locator, loft_session_id)
            VALUES (?, ?, ?, ?, ?, ?)`
         )
         .run(...keyBindings(key), minted)
@@ -204,13 +206,13 @@ export class AgentIdentityStore {
   /** Whether this host minted `id`; terminal identities are never chat records. */
   has(id: string): boolean {
     return (
-      this.db.prepare('SELECT 1 FROM identities WHERE orca_session_id = ?').get(id) !== undefined
+      this.db.prepare('SELECT 1 FROM identities WHERE loft_session_id = ?').get(id) !== undefined
     )
   }
 
   /** The provider conversation `id` names: each mint links exactly one key. */
   providerKeyOf(id: string): AgentProviderKey | null | Protocol.ReverseLookupUnavailable {
-    const sql = this.reverse.sqlFor('orca_session_id')
+    const sql = this.reverse.sqlFor('loft_session_id')
     if (!sql) {
       return Protocol.REVERSE_LOOKUP_UNAVAILABLE
     }
@@ -237,7 +239,7 @@ export class AgentIdentityStore {
     return this.db
       .prepare(sql)
       .all(providerSessionId)
-      .map((row) => row.orca_session_id)
+      .map((row) => row.loft_session_id)
       .filter(
         (id): id is OrcaAddress.OrcaSessionId =>
           typeof id === 'string' && OrcaAddress.isOrcaSessionId(id)
@@ -275,6 +277,7 @@ function openIdentityDatabase(
     if (stored < SCHEMA_VERSION) {
       db.exec('BEGIN IMMEDIATE')
       try {
+        renameLegacySessionColumn(db)
         db.exec(SCHEMA_SQL)
         db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`)
         db.exec('COMMIT')

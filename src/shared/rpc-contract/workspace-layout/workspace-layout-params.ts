@@ -16,6 +16,7 @@ import {
   NewGroupSplit
 } from './workspace-layout-terminal-tab-params'
 import { buildWorkspaceLayoutPaneCommands } from './workspace-layout-pane-commands'
+import { currentPartitionName } from '../../browser/loft-partition-names'
 
 export const LayoutSubscribeParams = lazyZodSchema(() =>
   z
@@ -92,7 +93,8 @@ function buildWorkspaceLayoutApplySchema() {
     browserTabId: z.string().min(1),
     pageId: z.string().min(1),
     profileId: z.string().min(1).nullable().optional(),
-    sessionPartition: z.string().min(1).nullable().optional(),
+    // A 1.7.x client sends its old partition name; store the 1.8.0 one.
+    sessionPartition: z.string().min(1).overwrite(currentPartitionName).nullable().optional(),
     groupId: z.string().min(1).optional(),
     afterTabId: z.string().min(1).optional(),
     index: z.number().int().nonnegative().optional(),

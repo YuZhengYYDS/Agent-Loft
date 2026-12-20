@@ -54,7 +54,7 @@ export function observeUnconfirmedWorkerStart(
 ): void {
   const dispatch = db.getDispatchContextById(dispatchId)
   const worker = db.getWorkerDispatch(dispatchId)
-  const chat = dispatch?.assignee_orca_session_id
+  const chat = dispatch?.assignee_loft_session_id
   const from =
     chat && isOrcaSessionId(chat)
       ? formatOrcaSessionAddress(canonicalOrcaSessionId(chat))

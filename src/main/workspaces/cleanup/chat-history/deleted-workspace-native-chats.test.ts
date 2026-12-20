@@ -72,7 +72,7 @@ function selectedChatsFixture() {
     getSettings: () => ({
       workspaceDir,
       nestWorkspaces: true,
-      deleteOrcaChatsWithWorkspace: true,
+      deleteLoftChatsWithWorkspace: true,
       deleteAgentTranscriptsWithWorkspace: true
     })
   } as unknown as RuntimeStore
@@ -153,7 +153,7 @@ it('stops between native chat folders when their sweep budget is spent', async (
 it('rejects a preview after its expiresAt deadline passes', async () => {
   const { store, signal } = selectedChatsFixture()
   const readSettings = store.getSettings
-  store.getSettings = () => ({ ...readSettings(), deleteOrcaChatsWithWorkspace: false })
+  store.getSettings = () => ({ ...readSettings(), deleteLoftChatsWithWorkspace: false })
   const oldChats = new OldOrcaChats(store, signal, new ChatHistorySweepSchedule(store, signal))
   const preview = await oldChats.preview()
   expect(preview).not.toBeNull()

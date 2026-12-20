@@ -158,7 +158,7 @@ describe('floating workspace default cohort', () => {
         floatingTerminalEnabled: settings.floatingTerminalEnabled,
         claudeCodeThemeSync: settings.claudeCodeThemeSync,
         claudeCodeThemeSyncOffer: settings.claudeCodeThemeSyncOffer,
-        deleteOrcaChatsWithWorkspace: settings.deleteOrcaChatsWithWorkspace,
+        deleteLoftChatsWithWorkspace: settings.deleteLoftChatsWithWorkspace,
         deleteAgentTranscriptsWithWorkspace: settings.deleteAgentTranscriptsWithWorkspace
       }
     }
@@ -185,7 +185,7 @@ describe('floating workspace default cohort', () => {
       floatingTerminalEnabled: false,
       claudeCodeThemeSync: false,
       claudeCodeThemeSyncOffer: 'pending',
-      deleteOrcaChatsWithWorkspace: true,
+      deleteLoftChatsWithWorkspace: true,
       deleteAgentTranscriptsWithWorkspace: false
     })
     rmSync(testState.dir, { recursive: true, force: true })

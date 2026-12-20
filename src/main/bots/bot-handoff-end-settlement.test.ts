@@ -282,7 +282,7 @@ function startWorker(): string {
   }).dispatch.id
   db.db
     .prepare(
-      "UPDATE dispatch_contexts SET creator_orca_session_id = 'chat', status = 'dispatched' WHERE id = ?"
+      "UPDATE dispatch_contexts SET creator_loft_session_id = 'chat', status = 'dispatched' WHERE id = ?"
     )
     .run(id)
   return id

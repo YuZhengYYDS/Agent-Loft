@@ -9,7 +9,7 @@ import { createRootDispatch } from '../root-dispatch-test-fixture'
 const runId = 'run_legacy_local'
 const NEW_INDEXES = [
   'idx_dispatch_contexts_origin',
-  'idx_dispatch_creator_orca_session_id',
+  'idx_dispatch_creator_loft_session_id',
   'idx_dispatch_creator_pane_key',
   'idx_bot_requests_send',
   'idx_bot_requests_awaiting',
@@ -76,7 +76,7 @@ describe('v47-v48 bot dispatch migrations', () => {
   function expectCurrentSchema(path: string, seededTaskId?: string): void {
     const db = new OrchestrationDb(path)
     try {
-      expect(db.db.pragma('user_version', { simple: true })).toBe(58)
+      expect(db.db.pragma('user_version', { simple: true })).toBe(59)
       expect(db.hasColumn('dispatch_contexts', 'chat_lineage')).toBe(true)
       expect(db.hasColumn('dispatch_contexts', 'acts_for')).toBe(true)
       expect(db.hasColumn('dispatch_contexts', 'starter_person')).toBe(true)

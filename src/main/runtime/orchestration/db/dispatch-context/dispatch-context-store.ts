@@ -169,7 +169,7 @@ export function listDispatchIdsCreatedBySession(
 ): string[] {
   const rows = this.db
     .prepare(
-      'SELECT id FROM dispatch_contexts WHERE creator_orca_session_id = ? ORDER BY rowid DESC LIMIT ?'
+      'SELECT id FROM dispatch_contexts WHERE creator_loft_session_id = ? ORDER BY rowid DESC LIMIT ?'
     )
     .all(orcaSessionId, limit)
   return rows.flatMap((row) =>
@@ -182,18 +182,18 @@ export function listDispatchIdsCreatedBySession(
 // UNION ALL avoids 4 temp B-tree sorts across all joined columns; pane branches skip rows already matched by session.
 export const DISPATCH_LINKS_CREATED_BY_ANY_SQL = `
   SELECT ${DISPATCH_LINK_COLUMNS} FROM dispatch_contexts d ${DISPATCH_LINK_JOINS}
-  WHERE d.creator_orca_session_id IN (SELECT value FROM json_each(?1))
+  WHERE d.creator_loft_session_id IN (SELECT value FROM json_each(?1))
   UNION ALL
   SELECT ${DISPATCH_LINK_COLUMNS} FROM dispatch_contexts d ${DISPATCH_LINK_JOINS}
   WHERE d.creator_pane_key IN (SELECT value FROM json_each(?2))
-    AND (d.creator_orca_session_id IS NULL OR d.creator_orca_session_id NOT IN (SELECT value FROM json_each(?1)))
+    AND (d.creator_loft_session_id IS NULL OR d.creator_loft_session_id NOT IN (SELECT value FROM json_each(?1)))
   UNION ALL
   SELECT ${REMOTE_DISPATCH_LINK_COLUMNS} FROM remote_dispatches rd ${REMOTE_DISPATCH_LINK_JOINS}
-  WHERE rd.creator_orca_session_id IN (SELECT value FROM json_each(?1))
+  WHERE rd.creator_loft_session_id IN (SELECT value FROM json_each(?1))
   UNION ALL
   SELECT ${REMOTE_DISPATCH_LINK_COLUMNS} FROM remote_dispatches rd ${REMOTE_DISPATCH_LINK_JOINS}
   WHERE rd.creator_pane_key IN (SELECT value FROM json_each(?2))
-    AND (rd.creator_orca_session_id IS NULL OR rd.creator_orca_session_id NOT IN (SELECT value FROM json_each(?1)))`
+    AND (rd.creator_loft_session_id IS NULL OR rd.creator_loft_session_id NOT IN (SELECT value FROM json_each(?1)))`
 
 /** Every Dispatch these chats or panes created, of any age, here or on a paired server that runs it
  *  as its own, with only the columns that place it. */

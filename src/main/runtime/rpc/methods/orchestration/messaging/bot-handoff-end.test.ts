@@ -62,6 +62,6 @@ it("seeks the chat's own running dispatches, never other chats' or its finished 
     .all(SUCCESSOR, ROOT)
     .map((row) => String(row.detail))
   expect(plan).toEqual([
-    'SEARCH dispatch_contexts USING INDEX idx_dispatch_active_creator_orca_session (creator_orca_session_id=?)'
+    'SEARCH dispatch_contexts USING INDEX idx_dispatch_active_creator_loft_session (creator_loft_session_id=?)'
   ])
 })

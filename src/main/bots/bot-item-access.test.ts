@@ -154,7 +154,7 @@ function startWorker(
   const handle = 'session' in runsIn ? `orca_session_id:${runsIn.session}` : runsIn.terminal
   db.db
     .prepare(
-      'UPDATE dispatch_contexts SET assignee_handle = ?, assignee_orca_session_id = ? WHERE id = ?'
+      'UPDATE dispatch_contexts SET assignee_handle = ?, assignee_loft_session_id = ? WHERE id = ?'
     )
     .run(handle, 'session' in runsIn ? runsIn.session : null, dispatch.id)
   return handle

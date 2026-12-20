@@ -105,7 +105,7 @@ describe('the creator of a worker a paired server runs', () => {
 
   const stamp = (dispatchId: string) => {
     const row = getRemoteDispatch(home, dispatchId)
-    return { creator: row?.creator_orca_session_id, worktree: row?.worktree_id }
+    return { creator: row?.creator_loft_session_id, worktree: row?.worktree_id }
   }
 
   it('a start this Orca never heard answered (restart) keeps its workspace from the queue', () => {

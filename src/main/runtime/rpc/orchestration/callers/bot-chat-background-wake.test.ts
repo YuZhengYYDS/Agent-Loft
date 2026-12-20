@@ -94,12 +94,12 @@ describe("a background job's exit wake to the bot chat that started it", () => {
 
   it('wakes the chat once, as ordinary mail, when sent as that chat', async () => {
     const id = await delivered(wake({ from: 'orca:background-tasks' }, SESSION_X))
-    expect(h.db.getMessageById(id)?.from_handle).toBe('orca:background-tasks')
+    expect(h.db.getMessageById(id)?.from_handle).toBe('agent-loft:background-tasks')
   })
 
   it('wakes the chat once, as ordinary mail, from a helper with no identity', async () => {
     const id = await delivered(wake({ from: 'orca-bg-wake' }))
-    expect(h.db.getMessageById(id)?.from_handle).toBe('orca:background-tasks')
+    expect(h.db.getMessageById(id)?.from_handle).toBe('agent-loft:background-tasks')
   })
 
   it("never lends the wake sender to a chat's mail for anyone else", async () => {

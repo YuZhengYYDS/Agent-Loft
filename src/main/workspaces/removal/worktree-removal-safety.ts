@@ -15,16 +15,16 @@ import {
   type WorktreeProofAccess
 } from './worktree-orphan-gitdir-proof'
 
-const ORCA_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['orcaCreationSource']>>([
+const ORCA_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['loftCreationSource']>>([
   'desktop',
   'runtime',
   'cli',
   'ssh'
 ])
 const ORCA_OWNED_PROVENANCE_META_KEYS = [
-  'orcaCreatedAt',
-  'orcaCreationSource',
-  'orcaCreationWorkspaceLayout',
+  'loftCreatedAt',
+  'loftCreationSource',
+  'loftCreationWorkspaceLayout',
   'automationProvenance',
   'cliProvenance',
   'orchestrationProvenance',
@@ -33,8 +33,8 @@ const ORCA_OWNED_PROVENANCE_META_KEYS = [
 ] as const
 type UnregisteredOrcaCleanupMeta = Pick<
   WorktreeMeta,
-  | 'orcaCreatedAt'
-  | 'orcaCreationSource'
+  | 'loftCreatedAt'
+  | 'loftCreationSource'
   | 'createdAt'
   | 'createdWithAgent'
   | 'pushTarget'
@@ -174,12 +174,12 @@ export function canCleanupUnregisteredOrcaWorktreeDirectory(args: {
 }
 
 function hasCurrentOrcaCreationProvenance(
-  meta: Pick<WorktreeMeta, 'orcaCreatedAt' | 'orcaCreationSource'> | null | undefined
+  meta: Pick<WorktreeMeta, 'loftCreatedAt' | 'loftCreationSource'> | null | undefined
 ): boolean {
   return (
-    typeof meta?.orcaCreatedAt === 'number' &&
-    !!meta.orcaCreationSource &&
-    ORCA_CREATION_SOURCES.has(meta.orcaCreationSource)
+    typeof meta?.loftCreatedAt === 'number' &&
+    !!meta.loftCreationSource &&
+    ORCA_CREATION_SOURCES.has(meta.loftCreationSource)
   )
 }
 

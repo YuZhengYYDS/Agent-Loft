@@ -211,7 +211,7 @@ it('stops a worker once for a double-clicked and then retried dock Stop', async 
   })
   db.db
     .prepare(
-      "UPDATE dispatch_contexts SET creator_orca_session_id = '11111111-1111-4111-8111-111111111111' WHERE id = ?"
+      "UPDATE dispatch_contexts SET creator_loft_session_id = '11111111-1111-4111-8111-111111111111' WHERE id = ?"
     )
     .run(dispatch.id)
   db.db

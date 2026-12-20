@@ -12,7 +12,9 @@ import {
   refExists,
   remoteTrackingMoved
 } from './local-base-branch-sync-checks'
-import { LEGACY_BASE_SYNC_REFLOG_PREFIX } from '../../legacy/orca-persisted-names'
+
+/** Reflog message prefix of a base sync; <=1.7.x wrote LEGACY_BASE_SYNC_REFLOG_PREFIX. */
+export const BASE_SYNC_REFLOG_PREFIX = 'loft: sync '
 
 export type LocalBaseBranchSyncRequest = {
   localBranch: string
@@ -105,7 +107,7 @@ export async function syncLocalBaseBranchToRemote(
             'update-ref',
             '--no-deref',
             '-m',
-            `${LEGACY_BASE_SYNC_REFLOG_PREFIX}${localBranch} to remote, local commits on ${backupBranch}`,
+            `${BASE_SYNC_REFLOG_PREFIX}${localBranch} to remote, local commits on ${backupBranch}`,
             '--stdin'
           ],
           `${verifyRemote}create ${backupRef} ${localOid}\nupdate ${fullRef} ${remoteOid} ${localOid}\n`

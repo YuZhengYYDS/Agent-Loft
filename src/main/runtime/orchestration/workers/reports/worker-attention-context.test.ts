@@ -25,7 +25,7 @@ function startedWorker(): string {
     startOptions: { agent: 'codex' }
   })
   db.db
-    .prepare('UPDATE dispatch_contexts SET creator_orca_session_id = ? WHERE id = ?')
+    .prepare('UPDATE dispatch_contexts SET creator_loft_session_id = ? WHERE id = ?')
     .run(SESSION, dispatch.id)
   return dispatch.id
 }

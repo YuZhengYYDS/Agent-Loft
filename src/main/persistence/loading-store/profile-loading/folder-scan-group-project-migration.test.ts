@@ -59,7 +59,7 @@ describe('folder-scan ProjectGroup migration to Multi-Repo Project', () => {
 
     const state = buildBaseState({
       ui: {
-        trustedOrcaHooks: {
+        trustedLoftHooks: {
           [projectGroupHookTrustKey(hookedGroup)]: {
             setup: { contentHash: 'abc123', approvedAt: 1 }
           }

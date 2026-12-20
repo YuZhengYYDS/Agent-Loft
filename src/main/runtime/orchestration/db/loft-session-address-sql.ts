@@ -1,3 +1,4 @@
+import { LEGACY_SESSION_ADDRESS } from '../../../../shared/legacy/orca-persisted-names'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/loft-session-address-prefix'
 
 /** Format bare ids as session addresses (NULL stays NULL); never strip addresses and risk matching handles or Runs. */
@@ -10,7 +11,7 @@ export function orcaSessionAddressSql(orcaSessionIdSql: string): string {
 export function orcaSessionIdOfAddressSql(addressSql: string): string {
   return `(CASE WHEN substr(${addressSql}, 1, ${ORCA_SESSION_ADDRESS_PREFIX.length}) = '${ORCA_SESSION_ADDRESS_PREFIX}'
     THEN substr(${addressSql}, ${ORCA_SESSION_ADDRESS_PREFIX.length + 1})
-    WHEN substr(${addressSql}, 1, 16) = 'orca_session_id:' THEN substr(${addressSql}, 17) END)`
+    WHEN substr(${addressSql}, 1, ${LEGACY_SESSION_ADDRESS.length}) = '${LEGACY_SESSION_ADDRESS}' THEN substr(${addressSql}, ${LEGACY_SESSION_ADDRESS.length + 1}) END)`
 }
 
 // One bound address, two indexed lookups. Do not rewrite history, message bodies,
@@ -22,8 +23,8 @@ export function mailboxBindingsSql(address: '?' | 'm.to_handle' | 'messages.to_h
        parsed(id) AS (SELECT ${orcaSessionIdOfAddressSql('value')} FROM address)
   SELECT value FROM address
   UNION ALL
-  SELECT CASE WHEN substr(value, 1, 16) = 'orca_session_id:'
-    THEN '${ORCA_SESSION_ADDRESS_PREFIX}' ELSE 'orca_session_id:' END || id
+  SELECT CASE WHEN substr(value, 1, ${LEGACY_SESSION_ADDRESS.length}) = '${LEGACY_SESSION_ADDRESS}'
+    THEN '${ORCA_SESSION_ADDRESS_PREFIX}' ELSE '${LEGACY_SESSION_ADDRESS}' END || id
   FROM address, parsed WHERE length(id) BETWEEN 8 AND 128
     AND id NOT GLOB '*[^a-zA-Z0-9_-]*' AND id NOT GLOB 'term_*'
     AND id NOT GLOB 'structworker_*' AND instr(id, char(0)) = 0

@@ -75,6 +75,7 @@ export function migrate(this: OrchestrationDb): void {
     migrateV55.call(this, current)
     migrateV56.call(this, current)
     migrateV58.call(this, current)
+    // v59 (1.8.0 names) ran in open() before createTables: see applyOrchestrationLoftNamesOnOpen.
     this.createMailboxDeliveryIndexesIfPossible()
     // Recreate derived objects after table rebuilds; existing views would prevent RENAME.
     this.db.exec(DERIVED_DELIVERY_SCHEMA_SQL)

@@ -57,19 +57,19 @@ describe('resolveUnattendedSetupLaunch', () => {
     const repo = makeRepo()
     const trusted = withOrcaHookRepoAlwaysTrusted({}, repo.id, 1)
 
-    expect(resolveUnattendedSetupLaunch(repo, undefined, { trustedOrcaHooks: trusted })).toEqual({
+    expect(resolveUnattendedSetupLaunch(repo, undefined, { trustedLoftHooks: trusted })).toEqual({
       decision: 'run'
     })
     // Respect explicit project skip-by-default even on trusted repos.
     expect(
       resolveUnattendedSetupLaunch(makeRepo({ setupRunPolicy: 'skip-by-default' }), undefined, {
-        trustedOrcaHooks: trusted
+        trustedLoftHooks: trusted
       })
     ).toEqual({ decision: 'skip' })
     // Cross-host repo.id collision must not honor repo-wide trust without a setup hash.
     expect(
       resolveUnattendedSetupLaunch(repo, undefined, {
-        trustedOrcaHooks: trusted,
+        trustedLoftHooks: trusted,
         repos: [{ id: repo.id }, { id: repo.id }]
       })
     ).toEqual({ decision: 'skip', skippedUnapprovedSharedHooks: true })
@@ -81,7 +81,7 @@ describe('resolveUnattendedSetupLaunch', () => {
     const approvedHash = hashOrcaHookTrustContent(approvedScript)
     const trusted = withOrcaHookScriptConfirmed({}, repo.id, 'setup', approvedHash, 1)
 
-    const launch = resolveUnattendedSetupLaunch(repo, 'inherit', { trustedOrcaHooks: trusted })
+    const launch = resolveUnattendedSetupLaunch(repo, 'inherit', { trustedLoftHooks: trusted })
     expect(launch).toEqual({ decision: 'run', approvedSetupHashes: [approvedHash] })
 
     // Matching branch passes trust check and runs setup.

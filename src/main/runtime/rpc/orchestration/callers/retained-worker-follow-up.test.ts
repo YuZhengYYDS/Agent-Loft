@@ -307,8 +307,8 @@ describe('follow-up custody for retained worker chats', () => {
     expect(h.records.get(SESSION_Y)?.permissionMode).toBe('full-access')
     expect(h.db.getDispatchContextById(newOwner)).toMatchObject({
       assignee_handle: handle,
-      assignee_orca_session_id: SESSION_Y,
-      creator_orca_session_id: SESSION_X
+      assignee_loft_session_id: SESSION_Y,
+      creator_loft_session_id: SESSION_X
     })
   })
 
@@ -335,7 +335,7 @@ describe('follow-up custody for retained worker chats', () => {
     expect(h.db.getDispatchContextById(successor)).toMatchObject({
       status: 'dispatched',
       assignee_handle: NATIVE_ADDRESS,
-      assignee_orca_session_id: NATIVE_SESSION,
+      assignee_loft_session_id: NATIVE_SESSION,
       follow_up_of_dispatch_id: dispatchId
     })
     expect(h.db.getTask(String(continued.taskId))).toMatchObject({ status: 'dispatched' })

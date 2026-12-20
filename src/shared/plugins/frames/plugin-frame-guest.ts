@@ -1,23 +1,21 @@
 import { sha256 } from '@noble/hashes/sha256'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils'
-import {
-  LEGACY_PLUGIN_FRAME_PROTOCOL,
-  LEGACY_PLUGIN_FRAME_SCHEME,
-  LEGACY_PLUGIN_PARTITION_PREFIX
-} from '../../legacy/orca-persisted-names'
+import { PLUGIN_PARTITION_PREFIX } from '../../browser/loft-partition-names'
 
 /**
  * Desktop plugin frames run as `<webview>` guests, one partition (session, process, storage) per
- * plugin, served from `orca-plugin-frame://<key>/<path>`. Main and renderer derive the same key.
+ * plugin, served from `agent-loft-plugin-frame://<key>/<path>`. Main and renderer derive the same key.
  * See docs/reference/plugin-isolated-frames.md.
  */
 
-export const PLUGIN_FRAME_SCHEME = LEGACY_PLUGIN_FRAME_SCHEME
-export const PLUGIN_FRAME_PARTITION_PREFIX = LEGACY_PLUGIN_PARTITION_PREFIX
+/** 1.7.x served `LEGACY_PLUGIN_FRAME_SCHEME`; storage follows the origin, so 1.8.0 clears the old one. */
+export const PLUGIN_FRAME_SCHEME = 'agent-loft-plugin-frame'
+const PLUGIN_FRAME_PROTOCOL = `${PLUGIN_FRAME_SCHEME}:`
+export const PLUGIN_FRAME_PARTITION_PREFIX = PLUGIN_PARTITION_PREFIX
 /** `sendToHost` / `webview.send` channel carrying the `{orca:1, …}` envelopes. */
-export const PLUGIN_FRAME_IPC_CHANNEL = LEGACY_PLUGIN_FRAME_SCHEME
+export const PLUGIN_FRAME_IPC_CHANNEL = PLUGIN_FRAME_SCHEME
 /** Preload → host only: modifier chords from trusted keydowns, the one source of a guest save. */
-export const PLUGIN_FRAME_KEY_CHANNEL = 'orca-plugin-frame-key'
+export const PLUGIN_FRAME_KEY_CHANNEL = `${PLUGIN_FRAME_SCHEME}-key`
 /** One-shot main-world handoff from the guest preload to Orca's injected frame shell. */
 export const PLUGIN_FRAME_TRANSPORT_GLOBAL = '__orcaPluginFrameTransport'
 /** One-shot main-world hook letting Orca's declarative boot script post `ui.*` events. */
@@ -43,7 +41,7 @@ export function pluginFramePartition(frameKey: string): string {
   return `${PLUGIN_FRAME_PARTITION_PREFIX}${frameKey}`
 }
 
-/** The frame key of an `orca-plugin-` partition, or null for any other partition. */
+/** The frame key of a plugin partition, or null for any other partition. */
 export function readPluginFramePartitionKey(partition: string): string | null {
   if (!partition.startsWith(PLUGIN_FRAME_PARTITION_PREFIX)) {
     return null
@@ -80,7 +78,7 @@ export function parsePluginFrameUrl(url: string): PluginFrameUrlTarget | null {
     return null
   }
   if (
-    parsed.protocol !== LEGACY_PLUGIN_FRAME_PROTOCOL ||
+    parsed.protocol !== PLUGIN_FRAME_PROTOCOL ||
     !isPluginFrameKey(parsed.hostname) ||
     parsed.username !== '' ||
     parsed.password !== '' ||
@@ -126,7 +124,7 @@ export function parsePluginFrameUrl(url: string): PluginFrameUrlTarget | null {
 export function isPluginFrameOriginUrl(url: string, frameKey: string): boolean {
   try {
     const parsed = new URL(url)
-    return parsed.protocol === LEGACY_PLUGIN_FRAME_PROTOCOL && parsed.hostname === frameKey
+    return parsed.protocol === PLUGIN_FRAME_PROTOCOL && parsed.hostname === frameKey
   } catch {
     return false
   }

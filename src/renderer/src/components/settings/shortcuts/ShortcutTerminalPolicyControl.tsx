@@ -55,7 +55,7 @@ export function ShortcutTerminalPolicyControl({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="orca-first">
+              <SelectItem value="loft-first">
                 {t(
                   'auto.components.settings.ShortcutTerminalPolicyControl.63308571d8',
                   'Agent Loft first'

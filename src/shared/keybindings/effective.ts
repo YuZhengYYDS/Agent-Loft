@@ -18,7 +18,7 @@ import {
   normalizeOptionsForAction,
   canonicalizeDigitIndexBinding
 } from './normalization'
-import { LEGACY_SHORTCUT_POLICY_FIRST } from '../legacy/orca-persisted-names'
+import { LOFT_SHORTCUT_POLICY_FIRST } from './types'
 
 const defaultBindingsCache = new WeakMap<
   readonly string[],
@@ -220,7 +220,7 @@ export function getEffectiveKeybindingsForDefinition(
 export function normalizeTerminalShortcutPolicy(
   policy: TerminalShortcutPolicy | null | undefined
 ): TerminalShortcutPolicy {
-  return policy === 'terminal-first' ? 'terminal-first' : LEGACY_SHORTCUT_POLICY_FIRST
+  return policy === 'terminal-first' ? 'terminal-first' : LOFT_SHORTCUT_POLICY_FIRST
 }
 
 const TUI_CONFLICT_ACTIONS = new Set<KeybindingActionId>([
@@ -291,7 +291,7 @@ export function keybindingIsActiveInContext(
   }
   // Why: Orca-first keeps app shortcuts inside terminals; terminal-first is the escape hatch for shells and TUIs.
   if (
-    normalizeTerminalShortcutPolicy(options.terminalShortcutPolicy) === LEGACY_SHORTCUT_POLICY_FIRST
+    normalizeTerminalShortcutPolicy(options.terminalShortcutPolicy) === LOFT_SHORTCUT_POLICY_FIRST
   ) {
     return true
   }
