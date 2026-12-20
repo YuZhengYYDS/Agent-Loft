@@ -61,6 +61,8 @@ export type SharedControlLogicalSubscription<TResult = unknown> = {
   idlePassive?: boolean
   /** The paired machine's own host it is relayed to, with every call on its channel. */
   executionHost?: `runtime:${string}`
+  /** Whether the host answering it advertised 1.8.0 wire names; absent for a relayed stream. */
+  peerUsesLoftWireNames?: () => boolean
 }
 
 export type SharedControlReadyWaiter = {

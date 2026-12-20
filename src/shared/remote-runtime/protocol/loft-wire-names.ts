@@ -124,9 +124,17 @@ function currentWireCodes(value: unknown): unknown {
 
 /**
  * A reply from a 1.7.x peer in 1.8.0 names: an error reply's code and message, the keys 1.8.0 renamed
- * in any result, and the codes inside a renamed method's result (migration blockers).
+ * in any result, and the codes inside a renamed method's result (migration blockers). Returned as is
+ * when `peerUsesLoftWireNames`: the peer's status advertised runtime.loft-wire-names.v1.
  */
-export function currentWireResponse<T extends { ok: boolean }>(response: T, method?: string): T {
+export function currentWireResponse<T extends { ok: boolean }>(
+  response: T,
+  method?: string,
+  peerUsesLoftWireNames = false
+): T {
+  if (peerUsesLoftWireNames) {
+    return response
+  }
   if (response.ok) {
     const { result } = response as unknown as { result?: unknown }
     const keyed = withCurrentWireKeys(result)

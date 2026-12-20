@@ -1,5 +1,8 @@
 import { sendSharedControlRequest } from './remote-runtime-shared-control-connection-actions'
-import { observeRemoteRuntimeHostStatusCapabilities } from '../remote-runtime-client-framing'
+import {
+  hostUsesLoftWireNames,
+  observeRemoteRuntimeHostStatusCapabilities
+} from '../remote-runtime-client-framing'
 import type { RuntimeRequestGuard } from '../rpc/runtime-rpc-envelope'
 import type { PairedRuntimeConnection } from '../pairing/paired-runtime-connection'
 import { requestSharedControl } from '../requests/remote-runtime-shared-control-requests'
@@ -64,7 +67,8 @@ export class SharedControlRequests {
       retireRequestId: (requestId) => this.host.retiredRequestIds.retire(requestId),
       signal
     })
-    if (method !== 'status.get') {
+    // A relayed status is the machine's own host's, not this host's.
+    if (method !== 'status.get' || envelope?.executionHost) {
       return pending
     }
     return pending.then((response) => {
@@ -111,6 +115,7 @@ export class SharedControlRequests {
         }),
       closeSubscription: (requestId) => this.host.closeSubscription(requestId),
       executionHost: stream?.executionHost,
+      peerUsesLoftWireNames: () => hostUsesLoftWireNames(this.host.connection().hostPublicKeyB64),
       binaryChannel: binaryChannels
         ? {
             assign: (subscription) => binaryChannels.assign(subscription, stream!),

@@ -9,6 +9,10 @@ import {
 } from '../../legacy/orca-persisted-names'
 import { isCloudRpc } from '../../loft-local-only'
 import {
+  hostUsesLoftWireNames,
+  observeRemoteRuntimeHostStatusCapabilities
+} from '../remote-runtime-client-framing'
+import {
   isLoftInternalChildFlag,
   LOFT_INTERNAL_CHILD_FLAG
 } from '../../runtime/loftd-internal-child'
@@ -116,5 +120,17 @@ describe('wire names between 1.7.x and 1.8.0 peers', () => {
     expect(isLoftInternalChildFlag(LOFT_INTERNAL_CHILD_FLAG)).toBe(true)
     expect(isLoftInternalChildFlag(LEGACY_WIRE_INTERNAL_CHILD_FLAG)).toBe(true)
     expect(isLoftInternalChildFlag('--other')).toBe(false)
+  })
+
+  it('skips the old-name walk only while the host’s last status advertised 1.8.0 names', () => {
+    const host = 'host-key'
+    const legacy = `${LEGACY_WIRE_LOFTD_CODE_PREFIX}x`
+    const reply = { ok: false as const, error: { code: legacy, message: legacy } }
+    const read = () => currentWireResponse(reply, undefined, hostUsesLoftWireNames(host)).error
+    expect(read().code).toBe('loftd_x')
+    observeRemoteRuntimeHostStatusCapabilities(host, { runtimeId: 'r', capabilities: PEER_180 })
+    expect(read()).toBe(reply.error)
+    observeRemoteRuntimeHostStatusCapabilities(host, { runtimeId: 'r', capabilities: PEER_17X })
+    expect(read().code).toBe('loftd_x')
   })
 })

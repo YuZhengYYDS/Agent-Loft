@@ -18,6 +18,7 @@ import type { RuntimeRpcResponse } from './rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from './session-graph/runtime-session-contracts'
 import { serializeRemoteRuntimePayload } from './remote-runtime-memory-limits'
 import { parseRemoteRuntimeJsonText } from './requests/remote-runtime-request-frames'
+import { LOFT_WIRE_NAMES_RUNTIME_CAPABILITY } from './protocol/loftd-runtime-capabilities'
 
 // Why: a host refusing v2 may be updated while this process runs; try v2 again after a while.
 const V2_REFUSAL_MEMORY_MS = 30 * 60_000
@@ -30,6 +31,13 @@ const policies = new Map<
 
 // Hosts whose `status.get` advertised hardware-accelerated AES-256-GCM E2EE v2 frames.
 const aes256GcmHosts = new Set<string>()
+// Hosts whose last `status.get` advertised 1.8.0 wire names: their replies need no 1.7.x key walk.
+const loftWireNamesHosts = new Set<string>()
+
+/** False for a host not yet seen or last seen as 1.7.x, so its replies are still read for old names. */
+export function hostUsesLoftWireNames(hostPublicKeyB64: string | undefined): boolean {
+  return hostPublicKeyB64 !== undefined && loftWireNamesHosts.has(hostPublicKeyB64)
+}
 
 export function observeRemoteRuntimeHostStatusCapabilities(
   hostPublicKeyB64: string,
@@ -50,6 +58,11 @@ export function observeRemoteRuntimeHostStatusCapabilities(
     aes256GcmHosts.add(hostPublicKeyB64)
   } else {
     aes256GcmHosts.delete(hostPublicKeyB64)
+  }
+  if (statusResult.capabilities.includes(LOFT_WIRE_NAMES_RUNTIME_CAPABILITY)) {
+    loftWireNamesHosts.add(hostPublicKeyB64)
+  } else {
+    loftWireNamesHosts.delete(hostPublicKeyB64)
   }
 }
 
