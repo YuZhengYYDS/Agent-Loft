@@ -1,4 +1,5 @@
 // Target claims preserve environment identity so interrupted deploys resume the same registration.
+import { loftdManagedRemotePort } from './loftd-managed-remote-port'
 import { LOFTD_HOST_APP_VERSION } from '../activation/loftd-host-version-admission'
 import { randomUUID } from 'node:crypto'
 import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
@@ -9,7 +10,6 @@ import {
   redactRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import {
-  LOFTD_MANAGED_REMOTE_PORT,
   type LoftdManagedDeferral,
   type LoftdManagedDeployResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
@@ -107,7 +107,7 @@ export async function createManagedLoftdEnvironment(
     try {
       const connection = await connectionManager.connect(claimed)
       let context = await resolveLoftdRemoteContext(claimed, connection, args.signal)
-      const slot = managedLoftdSlot(context, LOFTD_MANAGED_REMOTE_PORT, args.signal)
+      const slot = managedLoftdSlot(context, loftdManagedRemotePort(), args.signal)
       const recovery = await recoverInterruptedLoftdActivation(slot)
       if (recovery.outcome === 'pending' || recovery.outcome === 'refused') {
         throw new Error(recovery.reason)
@@ -154,7 +154,7 @@ export async function createManagedLoftdEnvironment(
         claimed,
         connection,
         tunnel.remotePort,
-        { ...tunnel, preferredPort: LOFTD_MANAGED_REMOTE_PORT }
+        { ...tunnel, preferredPort: loftdManagedRemotePort() }
       )
       const environment = await addManagedLoftdEnvironment(userDataPath, {
         id: environmentId,
@@ -164,7 +164,7 @@ export async function createManagedLoftdEnvironment(
           sshTargetId: claimed.id,
           sshTargetGeneration: targetGeneration,
           localPort,
-          remotePort: LOFTD_MANAGED_REMOTE_PORT
+          remotePort: loftdManagedRemotePort()
         }
       })
       environmentRegistered = true

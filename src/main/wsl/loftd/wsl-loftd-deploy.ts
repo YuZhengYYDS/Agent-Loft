@@ -1,10 +1,10 @@
 import type { WslHostDeferredUpdate } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import { loftdManagedRemotePort } from '../../managed-server/lifecycle/loftd-managed-remote-port'
 import { loftLoftdContext } from '../../managed-server/install/loftd-remote-context'
 import type { WslLoftdLaunch, WslLoftdDeployOptions } from './wsl-loftd-launch-contract'
 /** D1/D2b/D8 reuse SSH installation, activation journals/fences and admission over wsl.exe. C5 pairs through the reported loopback port. */
 import { LOFTD_HOST_APP_VERSION } from '../../managed-server/activation/loftd-host-version-admission'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { LOFTD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { recoverInterruptedLoftdActivation } from '../../managed-server/activation/loftd-activation-recovery'
 import { readLoftdActivationRecord } from '../../managed-server/activation/loftd-activation-record-store'
@@ -99,7 +99,7 @@ async function launchOverTransport(
   const { connectState, launchIdentity } = first
   let context = first.context
   const hints = wslLoftdConnectStateHints(connectState, context.activationRecord)
-  let slot = managedLoftdSlot(context, LOFTD_MANAGED_REMOTE_PORT, signal)
+  let slot = managedLoftdSlot(context, loftdManagedRemotePort(), signal)
   // The connect snapshot read the new root; a 1.7.x install is checked in its own.
   const recovery = await recoverInterruptedLoftdActivation(
     slot,
@@ -234,7 +234,7 @@ async function launchOverTransport(
   clearLoftdUpdateFailedThisLaunch(failureHost)
   if (context.hostLayout === 'legacy') {
     context = await loftLoftdContext(context, signal)
-    slot = managedLoftdSlot(context, LOFTD_MANAGED_REMOTE_PORT, signal)
+    slot = managedLoftdSlot(context, loftdManagedRemotePort(), signal)
   }
   options.onStage?.('connecting')
   // A holder, not a let: control flow would not see the probe closure set it.
@@ -306,7 +306,7 @@ async function launchOverTransport(
       outcome: 'ready',
       distro: name,
       distroId: await distroId,
-      port: loftdBoundPort(serving.readiness) ?? LOFTD_MANAGED_REMOTE_PORT,
+      port: loftdBoundPort(serving.readiness) ?? loftdManagedRemotePort(),
       fullVersion: serving.fullVersion,
       pid,
       readiness: serving.readiness,
