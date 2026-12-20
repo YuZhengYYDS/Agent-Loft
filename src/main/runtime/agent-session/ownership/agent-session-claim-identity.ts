@@ -25,6 +25,20 @@ import {
   LEGACY_AGENT_SESSION_WORKTREE_CLAIM_DOMAIN
 } from '../../../../shared/legacy/orca-persisted-names'
 
+const CLAIM_DOMAINS = {
+  current: {
+    identity: 'agent-loft-agent-session-claim-v1',
+    worktree: 'agent-loft-agent-session-worktree-v1'
+  },
+  legacy: {
+    identity: LEGACY_AGENT_SESSION_CLAIM_DOMAIN,
+    worktree: LEGACY_AGENT_SESSION_WORKTREE_CLAIM_DOMAIN
+  }
+} as const
+
+/** `legacy` for a 1.7.x daemon that outlived the upgrade: its owners hold 1.7.x digests. */
+export type AgentSessionClaimNaming = keyof typeof CLAIM_DOMAINS
+
 const COORDINATION_KEY_BYTES = 32
 const COORDINATION_KEY_FILE = 'agent-session-authority.key'
 const TRANSCRIPT_PATH_MAX_BYTES = 16 * 1024
@@ -106,42 +120,52 @@ export class AgentSessionClaimSigner {
     namespace: ProviderExecutionNamespace
     identity: CanonicalAgentSessionIdentity
     canonicalWorktreeId: string
+    naming?: AgentSessionClaimNaming
   }): AgentSessionExecutionClaim {
-    const namespaceFields = [
-      args.namespace.machine,
-      args.namespace.principal,
-      args.namespace.container,
-      args.namespace.providerRoot
-    ]
-    const identityFields = [
-      LEGACY_AGENT_SESSION_CLAIM_DOMAIN,
-      this.authorityDomainId,
-      ...namespaceFields,
-      args.identity.agent,
-      args.identity.providerSession.key,
-      args.identity.providerSession.id,
-      args.identity.agent === 'pi' || args.identity.agent === 'prime-agent'
-        ? (args.identity.providerSession.transcriptPath ?? '')
-        : ''
-    ]
-    const worktreeFields = [
-      LEGACY_AGENT_SESSION_WORKTREE_CLAIM_DOMAIN,
-      this.authorityDomainId,
-      ...namespaceFields,
-      args.canonicalWorktreeId
-    ]
-    return {
+    const naming = args.naming ?? 'current'
+    const claim = {
       digestVersion: AGENT_SESSION_CLAIM_DIGEST_VERSION,
       keyId: this.keyId,
-      identityDigest: createHmac('sha256', this.key)
-        .update(encodeFields(identityFields))
-        .digest('base64url'),
-      worktreeScopeDigest: createHmac('sha256', this.key)
-        .update(encodeFields(worktreeFields))
-        .digest('base64url'),
+      identityDigest: this.identityDigest(args, naming),
+      worktreeScopeDigest: this.hmac([
+        CLAIM_DOMAINS[naming].worktree,
+        this.authorityDomainId,
+        ...namespaceFields(args.namespace),
+        args.canonicalWorktreeId
+      ]),
       agent: args.identity.agent
     }
+    // Lets a record a 1.7.x daemon wrote under the old digest still match this claim.
+    return naming === 'legacy'
+      ? claim
+      : { ...claim, legacyIdentityDigest: this.identityDigest(args, 'legacy') }
   }
+
+  private identityDigest(
+    args: { namespace: ProviderExecutionNamespace; identity: CanonicalAgentSessionIdentity },
+    naming: AgentSessionClaimNaming
+  ): string {
+    const { identity } = args
+    return this.hmac([
+      CLAIM_DOMAINS[naming].identity,
+      this.authorityDomainId,
+      ...namespaceFields(args.namespace),
+      identity.agent,
+      identity.providerSession.key,
+      identity.providerSession.id,
+      identity.agent === 'pi' || identity.agent === 'prime-agent'
+        ? (identity.providerSession.transcriptPath ?? '')
+        : ''
+    ])
+  }
+
+  private hmac(fields: readonly string[]): string {
+    return createHmac('sha256', this.key).update(encodeFields(fields)).digest('base64url')
+  }
+}
+
+function namespaceFields(namespace: ProviderExecutionNamespace): string[] {
+  return [namespace.machine, namespace.principal, namespace.container, namespace.providerRoot]
 }
 
 export function loadAgentSessionClaimSigner(

@@ -15,6 +15,11 @@ import {
   renamePartitionsInJson
 } from '../../../../shared/browser/loft-partition-names'
 import { currentWorktreeMetaNames } from '../../../../shared/worktree/loft-worktree-meta-names'
+import { readPluginConsentMoves } from './plugin-consent-moves-file'
+import {
+  applyPluginConsentMoves,
+  type PluginConsentMoves
+} from '../../../../shared/plugins/approval/plugin-consent-moves'
 
 const [LEGACY_TRUSTED_HOOKS, LEGACY_DELETE_CHATS, LEGACY_HISTORY_NOTICE] = LEGACY_SETTINGS_KEYS
 
@@ -81,7 +86,11 @@ function migrateMetaMap(map: unknown): boolean {
  * product name. Runs on the raw saved profile before any normalizer reads it, so a restored backup
  * or another host's copy migrates too; `markNeedsSave` writes the new names back.
  */
-export function applyLoftSettingsNames(state: unknown, markNeedsSave: () => void): void {
+export function applyLoftSettingsNames(
+  state: unknown,
+  markNeedsSave: () => void,
+  pluginConsentMoves: PluginConsentMoves = readPluginConsentMoves()
+): void {
   if (!isRecord(state)) {
     return
   }
@@ -95,6 +104,10 @@ export function applyLoftSettingsNames(state: unknown, markNeedsSave: () => void
       changed = true
     }
     changed = migrateSettingValues(settings) || changed
+    // Plugins re-hashed at startup keep the approval their 1.7.x install had.
+    if (isRecord(settings.pluginConsents)) {
+      changed = applyPluginConsentMoves(settings.pluginConsents, pluginConsentMoves) || changed
+    }
   }
   const ui = state.ui
   if (isRecord(ui)) {

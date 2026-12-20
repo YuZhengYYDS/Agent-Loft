@@ -130,11 +130,11 @@ export class DaemonPtyRouter implements IPtyProvider {
     return adapter.supportsGitCredentialGuardHost()
   }
 
-  supportsAgentSessionClaims(): boolean {
-    // Resumable PTYs can belong to legacy generations, so every route must support claims.
-    return this.allAdapters().every((adapter) => adapter.supportsAgentSessionClaims())
-  }
+  // Resumable PTYs can belong to legacy generations, so every route must support claims.
+  supportsAgentSessionClaims = (): boolean =>
+    this.allAdapters().every((adapter) => adapter.supportsAgentSessionClaims())
 
+  agentSessionClaimNaming = (): 'current' | 'legacy' => this.current.agentSessionClaimNaming()
   providesAgentSessionOwnerListings(ptyId: string): boolean {
     // Unknown routes cannot make omitted owners authoritative; a preserved daemon may still own the ID.
     return (

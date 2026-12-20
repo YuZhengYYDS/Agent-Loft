@@ -1,5 +1,6 @@
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
+  browserRoutePartitionStorageScopes,
   deriveBrowserRoutePartitionStorageScope,
   deriveLocalSshBrowserRoutePartitionStorageScope
 } from './browser-route-identity'
@@ -58,18 +59,26 @@ export async function collectOrphanedBrowserRoutePartitionStorage(
       removeDirectory: dependencies.removePartitionDirectory
     })
   )
+  // Both scopes: a jar 1.7.x bound keeps its scope and must not look orphaned.
   const liveStorageScopes = new Set(
-    (await listEnvironments(getRuntimeEnvironmentRegistryRoot())).map((environment) =>
-      deriveBrowserRoutePartitionStorageScope({ loftProfileId, environmentId: environment.id })
+    (await listEnvironments(getRuntimeEnvironmentRegistryRoot())).flatMap((environment) =>
+      browserRoutePartitionStorageScopes((naming) =>
+        deriveBrowserRoutePartitionStorageScope(
+          { loftProfileId, environmentId: environment.id },
+          naming
+        )
+      )
     )
   )
   if (!listLocalSshTargetIds) {
     return []
   }
   for (const targetId of listLocalSshTargetIds()) {
-    liveStorageScopes.add(
-      deriveLocalSshBrowserRoutePartitionStorageScope({ loftProfileId, targetId })
-    )
+    for (const scope of browserRoutePartitionStorageScopes((naming) =>
+      deriveLocalSshBrowserRoutePartitionStorageScope({ loftProfileId, targetId }, naming)
+    )) {
+      liveStorageScopes.add(scope)
+    }
   }
   const orphans = findOrphanedBrowserRoutePartitions(dependencies, liveStorageScopes)
   if (orphans.length === 0) {
@@ -89,10 +98,9 @@ export async function clearBrowserRoutePartitionStorageForEnvironment(
     return { clearedPartitions: [], livePartitions: [] }
   }
   const dependencies = storageDependencies()
-  const partitions = findBrowserRoutePartitionsForStorageScope(
-    dependencies,
-    deriveBrowserRoutePartitionStorageScope({ loftProfileId, environmentId })
-  )
+  const partitions = browserRoutePartitionStorageScopes((naming) =>
+    deriveBrowserRoutePartitionStorageScope({ loftProfileId, environmentId }, naming)
+  ).flatMap((scope) => findBrowserRoutePartitionsForStorageScope(dependencies, scope))
   if (partitions.length === 0) {
     return { clearedPartitions: [], livePartitions: [] }
   }
@@ -109,10 +117,9 @@ export async function clearBrowserRoutePartitionStorageForLocalSshTarget(
     return { clearedPartitions: [], livePartitions: [] }
   }
   const dependencies = storageDependencies()
-  const partitions = findBrowserRoutePartitionsForStorageScope(
-    dependencies,
-    deriveLocalSshBrowserRoutePartitionStorageScope({ loftProfileId, targetId })
-  )
+  const partitions = browserRoutePartitionStorageScopes((naming) =>
+    deriveLocalSshBrowserRoutePartitionStorageScope({ loftProfileId, targetId }, naming)
+  ).flatMap((scope) => findBrowserRoutePartitionsForStorageScope(dependencies, scope))
   if (partitions.length === 0) {
     return { clearedPartitions: [], livePartitions: [] }
   }

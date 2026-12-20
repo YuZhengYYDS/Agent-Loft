@@ -83,12 +83,13 @@ const options = {
   },
   beforeRetire: (key) => clearRemovedPluginSettings(store, key)
 }
-// 1.8.0 cannot install old-API plugins, so write the installs older releases left behind.
+// 1.8.0 cannot install old-API plugins, so write the installs older releases left behind,
+// under the 1.7.x tree-hash domain they used.
 async function seed(profile, editions) {
   const dir = getUserPluginsDir(profile)
   const lock = await readPluginLockfile(dir)
   for (const { pluginKey, tree } of editions) {
-    const hashed = await hashPluginTree(tree)
+    const hashed = await hashPluginTree(tree, { legacyDomain: true })
     assert.ok(hashed.ok)
     fs.cpSync(tree, join(dir, pluginKey, hashed.hash), { recursive: true })
     await writePluginCurrentPointer(join(dir, pluginKey), hashed.hash)
@@ -247,7 +248,8 @@ async function check() {
   const previous = join(stage, 'previous-profile')
   const editions = pins.map(previousEdition)
   for (const [i, edition] of editions.entries()) {
-    assert.deepEqual(pins[i].previousHashes, [(await hashPluginTree(edition.tree)).hash])
+    const legacy = await hashPluginTree(edition.tree, { legacyDomain: true })
+    assert.equal(pins[i].previousHashes[0], legacy.hash)
   }
   await seed(previous, editions)
   const edited = join(

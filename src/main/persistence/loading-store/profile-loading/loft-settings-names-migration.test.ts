@@ -94,3 +94,16 @@ describe('profile settings saved by 1.7.x', () => {
     expect(state).toEqual(migrated)
   })
 })
+
+it('moves a re-hashed plugin approval only while it still names the 1.7.x fingerprint', () => {
+  const state = { settings: { pluginConsents: { 'a.moved': 'old', 'b.reapproved': 'newer' } } }
+  let saves = 0
+  const moves = {
+    'a.moved': { from: 'old', to: 'new' },
+    'b.reapproved': { from: 'old', to: 'new' }
+  }
+  applyLoftSettingsNames(state, () => saves++, moves)
+  expect(state.settings.pluginConsents).toEqual({ 'a.moved': 'new', 'b.reapproved': 'newer' })
+  applyLoftSettingsNames(state, () => saves++, moves)
+  expect(saves).toBe(1)
+})

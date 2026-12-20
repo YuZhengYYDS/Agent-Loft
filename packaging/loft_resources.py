@@ -23,19 +23,21 @@ _REPOSITORY = "https://github.com/YuZhengYYDS/Agent-Loft"
 _UPSTREAM_MARKETPLACE_SHA256 = "fe8e65d2cc44dab0cdaae1232124f24ccb708c5551c04dd4aa94178cb00485d5"
 _PUBLISHER = "yuzhengyyds"
 _VERIFY_PLUGINS = """
-const {hashPackagedPluginTree, verifyPackagedPluginResources} =
+const {LEGACY_PLUGIN_TREE_HASH_DOMAIN, hashPackagedPluginTree, verifyPackagedPluginResources} =
   require('./config/scripts/desktop-distribution/runtime-verification/verify-packaged-plugin-resources.cjs')
 const {join} = require('node:path')
 const [root, phase] = process.argv.slice(1)
-if (phase === 'source') {
+const legacyDomain = phase === 'source'
+if (legacyDomain) {
   const entries = require('./src/main/plugins/bootstrap/loft-bundles.json')
   for (const {legacyKey, legacyHash} of entries) {
-    if (hashPackagedPluginTree(join(root, 'plugins/launch', legacyKey)) !== legacyHash) {
+    const tree = join(root, 'plugins/launch', legacyKey)
+    if (hashPackagedPluginTree(tree, LEGACY_PLUGIN_TREE_HASH_DOMAIN) !== legacyHash) {
       throw Error('Unexpected original bundle ' + legacyKey)
     }
   }
 }
-verifyPackagedPluginResources(root)
+verifyPackagedPluginResources(root, {legacyDomain})
 """
 
 

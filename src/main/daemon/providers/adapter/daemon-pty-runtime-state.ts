@@ -313,6 +313,11 @@ export abstract class DaemonPtyRuntimeState {
     return this.protocolVersion >= AGENT_SESSION_CLAIM_DAEMON_PROTOCOL_VERSION
   }
 
+  agentSessionClaimNaming(): 'current' | 'legacy' {
+    const identity = this.client.getDaemonIdentity()
+    return identity && !identity.loftStartKey ? 'legacy' : 'current'
+  }
+
   providesAgentSessionOwnerListings(_ptyId: string): boolean {
     return this.supportsAgentSessionClaims()
   }

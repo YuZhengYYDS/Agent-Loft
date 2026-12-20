@@ -1,5 +1,6 @@
 import {
   deriveBrowserRoutePartition,
+  legacyBrowserRoutePartitionIdentity,
   type BrowserRoutePartitionIdentity,
   type DerivedBrowserRoutePartition
 } from './browser-route-identity'
@@ -26,6 +27,46 @@ export type ResolvedBrowserRoutePartition = DerivedBrowserRoutePartition & {
 
 // Adopt old partition names to preserve cookies across restarts and re-pairing.
 export function resolveBrowserRoutePartitionBinding(
+  migration: BrowserRoutePartitionMigration
+): ResolvedBrowserRoutePartition {
+  const resolved = resolveCurrentBinding(migration)
+  // A test's own derivation has no 1.7.x counterpart.
+  const custom =
+    (migration.derivePartition ?? deriveBrowserRoutePartition) !== deriveBrowserRoutePartition
+  if (custom || migration.bindings.get(resolved.partition) !== null) {
+    return resolved
+  }
+  return findLegacyBinding(migration) ?? resolved
+}
+
+/**
+ * A jar 1.7.x bound, found by the exact 1.7.x derivation of this route and returned as stored:
+ * the binding keeps its name, fingerprint and scope, so its logins stay where they are.
+ */
+function findLegacyBinding(
+  migration: BrowserRoutePartitionMigration
+): ResolvedBrowserRoutePartition | null {
+  const { bindings } = migration
+  const derive = (identity: BrowserRoutePartitionIdentity): DerivedBrowserRoutePartition =>
+    deriveBrowserRoutePartition(legacyBrowserRoutePartitionIdentity(identity), 'legacy')
+  for (const identity of [migration.identity, migration.compatibleIdentity]) {
+    const partition =
+      identity && bindings.findPartitionByFingerprint(derive(identity).bindingFingerprint)
+    const fingerprint = partition ? bindings.get(partition) : null
+    if (partition && fingerprint) {
+      return { partition, bindingFingerprint: fingerprint }
+    }
+  }
+  if (migration.legacyIdentity) {
+    const legacy = derive(migration.legacyIdentity)
+    if (bindings.get(legacy.partition) === legacy.bindingFingerprint) {
+      return legacy
+    }
+  }
+  return null
+}
+
+function resolveCurrentBinding(
   migration: BrowserRoutePartitionMigration
 ): ResolvedBrowserRoutePartition {
   const { bindings, legacyIdentity, storageScope } = migration

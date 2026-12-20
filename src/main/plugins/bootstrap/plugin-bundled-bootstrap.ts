@@ -131,13 +131,15 @@ async function resolveBundlePath(root: string, path: string): Promise<string> {
 async function bundledInstallIsIntact(
   pluginsDir: string,
   pluginKey: string,
-  contentHash: string
+  contentHash: string,
+  /** 1.7.x editions (`legacyHash`, `previousHashes`) carry the old-domain hash. */
+  legacyDomain = false
 ): Promise<boolean> {
   const pluginDir = join(pluginsDir, pluginKey)
   if ((await readPluginCurrentPointer(pluginDir).catch(() => null)) !== contentHash) {
     return false
   }
-  const hashed = await hashPluginTree(join(pluginDir, contentHash))
+  const hashed = await hashPluginTree(join(pluginDir, contentHash), { legacyDomain })
   return hashed.ok && hashed.hash === contentHash
 }
 
@@ -172,7 +174,7 @@ export async function bootstrapBundledPlugins(options: {
       (legacy.source.kind !== 'bundled' ||
         legacy.source.bundleId !== pin.legacyKey ||
         legacy.contentHash !== pin.legacyHash ||
-        !(await bundledInstallIsIntact(pluginsDir, pin.legacyKey, pin.legacyHash)))
+        !(await bundledInstallIsIntact(pluginsDir, pin.legacyKey, pin.legacyHash, true)))
     ) {
       continue
     }
@@ -199,7 +201,7 @@ export async function bootstrapBundledPlugins(options: {
         locked.source.kind === 'bundled' &&
         locked.source.bundleId === entry.pluginKey &&
         pin.previousHashes.includes(locked.contentHash) &&
-        (await bundledInstallIsIntact(pluginsDir, entry.pluginKey, locked.contentHash))
+        (await bundledInstallIsIntact(pluginsDir, entry.pluginKey, locked.contentHash, true))
       )
     ) {
       continue

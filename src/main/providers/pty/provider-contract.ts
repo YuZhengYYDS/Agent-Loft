@@ -151,6 +151,9 @@ export type IPtyProvider = {
   supportsGitCredentialGuardHost?: (sessionId?: string) => boolean
   /** Explicit false selects pre-claim legacy spawn for a preserved old daemon. */
   supportsAgentSessionClaims?: (options?: PtyProbeOptions) => boolean | Promise<boolean>
+  /** `legacy` while new spawns go to a 1.7.x daemon (no `loftStartKey` hello), whose owners hold
+   *  1.7.x-domain claim digests. */
+  agentSessionClaimNaming?: () => 'current' | 'legacy'
   /** Whether missing claim metadata in this PTY's process listing proves absence. */
   providesAgentSessionOwnerListings?: (ptyId: string) => boolean
   supportsFencedTermination?: (id: string, requireIdle?: true) => boolean
