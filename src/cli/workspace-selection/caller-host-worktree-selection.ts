@@ -184,7 +184,7 @@ export function selectEnclosingWorktreeSelectionOnHost(
           purpose === 'orchestration-caller'
             ? [
                 'This command needs your own caller identity; selecting a target workspace cannot supply it.',
-                'Run the command in your own live Agent Loft terminal with ORCA_TERMINAL_HANDLE preserved.'
+                'Run the command in your own live Agent Loft terminal with AGENT_LOFT_TERMINAL_HANDLE preserved.'
               ]
             : [
                 'Inspect a chosen workspace with `agent-loft worktree show --worktree <selector> --json`.',

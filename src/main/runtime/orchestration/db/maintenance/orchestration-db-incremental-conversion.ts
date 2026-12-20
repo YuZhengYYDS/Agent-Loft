@@ -5,6 +5,7 @@ import { spawnProcess } from '@orca/process-host'
 import type Database from '../../../../sqlite/sync-database'
 import { removeStaleDurableWriteTempFiles } from '../../../../filesystem/durable-file-write'
 import { settleWithinMs } from '../../../../startup/quit/quit-teardown-deadline'
+import { jsEnvRead } from '../../../../../shared/loft-env'
 
 const MIB = 1024 * 1024
 // Measured 78.7 MiB live in a 133.7 MiB file at ~1.05 s on SSD, well within CONVERSION_BUDGET_MS;
@@ -104,7 +105,7 @@ parentPort.once('message', () => {
 
 const conversionChildSource = `
 const { Worker } = require('node:worker_threads');
-const { filename, budgetMs } = JSON.parse(process.env.ORCA_ORCHESTRATION_CONVERSION);
+const { filename, budgetMs } = JSON.parse(${jsEnvRead('ORCA_ORCHESTRATION_CONVERSION')});
 const stop = () => process.kill(process.pid, 'SIGKILL');
 setTimeout(stop, budgetMs);
 process.stdin.on('end', stop).on('error', stop);

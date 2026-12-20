@@ -17,6 +17,7 @@ import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { ClaudeAgentTeamsService } from '../../runtime/terminal/agent-teams/claude-agent-teams-service'
 import type { AgentTeamsTerminalApi } from '../../runtime/terminal/agent-teams/claude-agent-teams-types'
 import { withTerminalMcpServers, type TerminalMcpLaunchInput } from './terminal-mcp-launch'
+import { RELAY_AUTHORIZATION } from './codex-terminal-mcp-args'
 
 const dirs: string[] = []
 const tempDir = (prefix: string): string => {
@@ -201,7 +202,7 @@ describe('the host list in an agent terminal', () => {
       keyed: {
         type: 'http',
         url: 'http://127.0.0.1:4100/mcp-servers/cred-keyed-1/mcp',
-        headers: { authorization: 'Bearer ${ORCA_MCP_TOKEN}' }
+        headers: { authorization: RELAY_AUTHORIZATION }
       },
       pg: {
         type: 'stdio',
@@ -252,7 +253,7 @@ describe('the host list in an agent terminal', () => {
       pg: {
         type: 'http',
         url: 'http://127.0.0.1:4100/mcp-processes/id-pg-000001/mcp',
-        headers: { authorization: 'Bearer ${ORCA_MCP_TOKEN}' }
+        headers: { authorization: RELAY_AUTHORIZATION }
       }
     })
     expect(config).not.toContain('hunter2')

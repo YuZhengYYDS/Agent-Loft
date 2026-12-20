@@ -17,22 +17,22 @@ describe('prepareMcpCommandLaunch ORCA_USER_DATA_PATH boundary', () => {
       baseEnv: sealedBase,
       preserveUserDataPath: true
     })
-    expect(bridged.env.ORCA_USER_DATA_PATH).toBe('/custom/orca-profile')
-    expect(bridged.env.ORCA_AGENT_SESSION_ID).toBe('chat-1')
+    expect(bridged.env.AGENT_LOFT_USER_DATA_PATH).toBe('/custom/orca-profile')
+    expect(bridged.env.AGENT_LOFT_AGENT_SESSION_ID).toBe('chat-1')
     expect(bridged.env.ELECTRON_RUN_AS_NODE).toBeUndefined()
     expect(bridged.env.ORCA_MCP_STDIO_TARGET).toBeUndefined()
 
     // Default callers (orca mcp connect / exec) and non-structured shells still strip it.
     expect(
       prepareMcpCommandLaunch(server, process.cwd(), { platform: 'linux', baseEnv: sealedBase }).env
-        .ORCA_USER_DATA_PATH
+        .AGENT_LOFT_USER_DATA_PATH
     ).toBeUndefined()
     expect(
       prepareMcpCommandLaunch(server, process.cwd(), {
         platform: 'linux',
         baseEnv: { ORCA_USER_DATA_PATH: '/custom/orca-profile', ORCA_STRUCTURED_SESSION: '' },
         preserveUserDataPath: true
-      }).env.ORCA_USER_DATA_PATH
+      }).env.AGENT_LOFT_USER_DATA_PATH
     ).toBeUndefined()
   })
 

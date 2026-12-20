@@ -8,6 +8,7 @@ import {
   OPENCODE_STARTUP_PROMPT_CLAIM_PATH,
   OPENCODE_STARTUP_PROMPT_BODY_ENV
 } from '../../../shared/agent-launch/startup/opencode-startup-prompt'
+import { jsEnvRead } from '../../../shared/loft-env'
 
 export function getOpenCodeStartupPromptSource(): string {
   return String.raw`
@@ -37,10 +38,10 @@ async function claimStartupPrompt(nonce, digest, endpoint, requestId) {
 }
 async function submitStartupPrompt(ctx) {
   const noop = async () => {};
-  const digest = process.env.${OPENCODE_STARTUP_PROMPT_SHA256_ENV};
-  const nonce = process.env.${OPENCODE_STARTUP_PROMPT_NONCE_ENV};
-  const endpoint = process.env.${OPENCODE_STARTUP_PROMPT_ENDPOINT_ENV};
-  const prompt = process.env.${OPENCODE_STARTUP_PROMPT_BODY_ENV};
+  const digest = ${jsEnvRead(OPENCODE_STARTUP_PROMPT_SHA256_ENV)};
+  const nonce = ${jsEnvRead(OPENCODE_STARTUP_PROMPT_NONCE_ENV)};
+  const endpoint = ${jsEnvRead(OPENCODE_STARTUP_PROMPT_ENDPOINT_ENV)};
+  const prompt = ${jsEnvRead(OPENCODE_STARTUP_PROMPT_BODY_ENV)};
   if (!${JSON.stringify(OPENCODE_NATIVE_PROMPT_VERSIONS)}.includes(ctx?.app?.version) || !/^[a-f0-9]{64}$/.test(digest || "") || !nonce || !endpoint || !prompt) return noop;
   const input = ctx.renderer?.keyInput;
   if (typeof ctx.storage?.memory !== "function" || typeof input?.on !== "function" ||

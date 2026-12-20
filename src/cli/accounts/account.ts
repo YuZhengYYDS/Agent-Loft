@@ -6,7 +6,7 @@ import { delimiter, join } from 'node:path'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { stripElectronRunAsNode } from '../runtime/orca-app-executable'
+import { agentChildEnv } from '../runtime/orca-app-executable'
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import {
   buildWslExecArgs,
@@ -86,7 +86,7 @@ async function runAgentLoginInTerminal(
 ): Promise<void> {
   if (command === 'opencode') {
     command = await resolveOpenCodeLoginCommand(
-      addAgentNodePaths({ ...stripElectronRunAsNode(process.env), ...extraEnv }),
+      addAgentNodePaths({ ...agentChildEnv(), ...extraEnv }),
       session
     )
   }
@@ -95,7 +95,7 @@ async function runAgentLoginInTerminal(
     // Put the CLI's own Node ahead of newer version-manager bins to keep the command/runtime pair intact.
     const env = withCliRuntimeOnPath(
       resolvedCommand,
-      addAgentNodePaths({ ...stripElectronRunAsNode(process.env), ...extraEnv })
+      addAgentNodePaths({ ...agentChildEnv(), ...extraEnv })
     )
     const consoleStdio = stdioForWindowsInteractiveChild(json)
     let child: ReturnType<typeof spawnProcess>

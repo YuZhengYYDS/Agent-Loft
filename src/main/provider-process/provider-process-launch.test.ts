@@ -29,7 +29,7 @@ describe('resolveProviderChildEnv', () => {
 
     expect(env).toEqual({
       PATH: '/home/u/.config/orca/linux-orca-cli-shim:/usr/bin',
-      ORCA_CLI_COMMAND: '/home/u/.config/orca/linux-orca-cli-shim/orca',
+      AGENT_LOFT_CLI_COMMAND: '/home/u/.config/orca/linux-orca-cli-shim/orca',
       HOME: '/home/u'
     })
   })

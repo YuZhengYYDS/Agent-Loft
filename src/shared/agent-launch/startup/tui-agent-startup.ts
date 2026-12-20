@@ -1,4 +1,5 @@
 import { withFreshOmpLaunch, isFreshOmpLaunchCommand } from './omp-fresh-launch'
+import { agentLoftEnvName } from '../../loft-env'
 import { withOmpDraftCleanup } from './omp-draft-launch'
 import '../../agent-status/process/shell-process-detection'
 import type { SleepingAgentLaunchConfig } from '../../agent-session/lifecycle/agent-session-resume'
@@ -282,7 +283,11 @@ export function buildAgentDraftLaunchPlan(args: {
       ...(args.agentEnv ? { env: { ...args.agentEnv } } : {})
     }
   } else if (config.draftPromptEnvVar) {
-    const clearVar = clearEnvCommand(config.draftPromptEnvVar, shell)
+    // macOS and Linux spawns rename the draft; clear both so it cannot outlive the launch.
+    const clearVar = clearEnvCommand(
+      [agentLoftEnvName(config.draftPromptEnvVar), config.draftPromptEnvVar],
+      shell
+    )
     plan = {
       agent,
       launchCommand:

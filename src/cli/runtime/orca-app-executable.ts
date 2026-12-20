@@ -9,6 +9,7 @@ import {
   SERVE_SUPERVISOR_APP_ROOT_ENV
 } from './serve/supervision/serve-supervisor-relocation'
 import { RuntimeClientError } from './connection/types'
+import { publishAgentLoftEnv } from '../../shared/loft-env'
 
 export function getExecutableAppArgs(executable: string): string[] {
   const args =
@@ -83,6 +84,13 @@ export function stripElectronRunAsNode(env: NodeJS.ProcessEnv): NodeJS.ProcessEn
   delete next[ELECTRON_NO_SANDBOX_REQUEST_ENV]
   // Only the relocated supervisor may override its app root.
   delete next[SERVE_SUPERVISOR_APP_ROOT_ENV]
+  return next
+}
+
+/** For agents and tools the CLI starts: they see AGENT_LOFT_* names only. */
+export function agentChildEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const next = stripElectronRunAsNode(env)
+  publishAgentLoftEnv(next)
   return next
 }
 

@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { grantDirAclAsync } from '../../../windows/windows-directory-acl'
 import { isPermissionError } from '../../../filesystem/permission-errors'
 import { renameOverLockedTargetAsync } from './locked-executable-rename'
+import { withAgentLoftEnvPreamble } from '../../../../shared/loft-env-preamble'
 
 type ExistingScript = { exists: false } | { exists: true; content: Buffer | null }
 
@@ -93,10 +94,11 @@ export async function restoreManagedScript(
 
 async function writeManagedScriptAtomically(
   scriptPath: string,
-  content: string | Buffer,
+  script: string | Buffer,
   allowMissing: boolean,
   moveLockedTargetAside = false
 ): Promise<boolean> {
+  const content = typeof script === 'string' ? withAgentLoftEnvPreamble(script) : script
   const existing = await readExistingScript(scriptPath)
   if (!existing.exists && !allowMissing) {
     return false

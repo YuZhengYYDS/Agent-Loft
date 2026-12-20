@@ -1,6 +1,11 @@
 import { basename, win32 as pathWin32 } from 'node:path'
+import { agentLoftEnvName } from '../../../shared/loft-env'
 
 export const POSIX_SHELL_STARTUP_COMMAND_ENV = 'ORCA_POSIX_SHELL_STARTUP_COMMAND'
+// Spawns rename the handoff on macOS and Linux; Windows keeps both names.
+export const LOFT_SHELL_STARTUP_COMMAND_ENV = agentLoftEnvName(POSIX_SHELL_STARTUP_COMMAND_ENV)
+const NEW = LOFT_SHELL_STARTUP_COMMAND_ENV
+const OLD = POSIX_SHELL_STARTUP_COMMAND_ENV
 
 export function supportsPosixShellStartupCommand(shellPath: string): boolean {
   const shellName = pathWin32.basename(basename(shellPath)).toLowerCase()
@@ -8,7 +13,7 @@ export function supportsPosixShellStartupCommand(shellPath: string): boolean {
 }
 
 export function getBashStartupCommandPromptBlock(): string {
-  return `if [[ \${${POSIX_SHELL_STARTUP_COMMAND_ENV}+present} == present ]]; then
+  return `if [[ \${${NEW}+present}\${${OLD}+present} == present* ]]; then
   __orca_remove_startup_command_prompt_hook() {
     local __orca_item
     local -a __orca_remaining=()
@@ -26,8 +31,8 @@ export function getBashStartupCommandPromptBlock(): string {
   }
   __orca_run_startup_command() {
     __orca_in_startup_command=1
-    local __orca_command="$${POSIX_SHELL_STARTUP_COMMAND_ENV}" __orca_status
-    unset ${POSIX_SHELL_STARTUP_COMMAND_ENV}
+    local __orca_command="\${${NEW}-\${${OLD}-}}" __orca_status
+    unset ${NEW} ${OLD}
     __orca_remove_startup_command_prompt_hook
     unset -f __orca_remove_startup_command_prompt_hook
     builtin history -s "$__orca_command" 2>/dev/null || true

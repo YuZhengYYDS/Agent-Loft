@@ -13,6 +13,7 @@ import {
 } from '../../shared/shell/command-resolution/node-cli-command-resolution'
 import { ORCA_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
 import { overlayEnvironmentVariables } from '../../shared/shell/launch/environment-overlay'
+import { publishAgentLoftEnv } from '../../shared/loft-env'
 
 export type McpCommandLaunchInput = {
   command: string
@@ -102,14 +103,18 @@ export function prepareMcpCommandLaunch(
     (readEnvValue(baseEnv, ORCA_STRUCTURED_SESSION_ENV, platform)?.length ?? 0) > 0
   const cleaned: NodeJS.ProcessEnv = {}
   for (const [key, value] of Object.entries(baseEnv)) {
-    const normalized = platform === 'win32' ? key.toLowerCase() : key
+    // Both spellings of a launcher variable stay out of the server's environment.
+    const legacyKey = key.replace(/^AGENT_LOFT_/i, 'ORCA_')
+    const normalized = platform === 'win32' ? legacyKey.toLowerCase() : legacyKey
     const isUserDataPath =
-      platform === 'win32' ? normalized === 'orca_user_data_path' : key === 'ORCA_USER_DATA_PATH'
+      platform === 'win32'
+        ? normalized === 'orca_user_data_path'
+        : legacyKey === 'ORCA_USER_DATA_PATH'
     const isLauncher =
       platform === 'win32'
         ? LAUNCHER_ENV_LOWER.has(normalized) ||
           normalized.startsWith(STDIO_TARGET_CHUNK_PREFIX_LOWER)
-        : LAUNCHER_ENV.has(key) || key.startsWith(STDIO_TARGET_CHUNK_PREFIX)
+        : LAUNCHER_ENV.has(legacyKey) || legacyKey.startsWith(STDIO_TARGET_CHUNK_PREFIX)
     if (!isLauncher || (keepUserDataPath && isUserDataPath)) {
       cleaned[key] = value
     }
@@ -127,6 +132,7 @@ export function prepareMcpCommandLaunch(
     Object.keys(restored).length > 0
       ? overlayEnvironmentVariables(cleaned, restored, platform)
       : cleaned
+  publishAgentLoftEnv(withRestored, platform)
   const env = overlayEnvironmentVariables(withRestored, server.env, platform)
   const expanded =
     server.command.startsWith('~/') || (platform === 'win32' && server.command.startsWith('~\\'))
@@ -170,7 +176,9 @@ export async function runMcpCommandBridge(
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    process.stderr.write(`agent-loft mcp connect: couldn't start ${connection.command}: ${message}\n`)
+    process.stderr.write(
+      `agent-loft mcp connect: couldn't start ${connection.command}: ${message}\n`
+    )
     return 1
   }
   const normalize = options.normalizeForAntigravity === true

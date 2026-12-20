@@ -2,6 +2,7 @@
 // hosts ask it before evicting; native chat runs Pi as a child, so the question arrives as a file in
 // a private folder (never a prompt or dialog, which other extensions and the model would see) and
 // the answer leaves as a status line.
+import { jsEnvRead } from '../../../../shared/loft-env'
 
 export const PI_BACKGROUND_WORK_STATUS_KEY = 'orca-background-work'
 export const PI_BACKGROUND_WORK_DIR_ENV = 'ORCA_PI_BACKGROUND_WORK_DIR'
@@ -54,7 +55,7 @@ export function getPiBackgroundWorkBridgeSource(): string {
     '',
     'export default function (pi) {',
     '  const registry = sessionLivenessRegistry()',
-    `  const dir = process.env.${PI_BACKGROUND_WORK_DIR_ENV}`,
+    `  const dir = ${jsEnvRead(PI_BACKGROUND_WORK_DIR_ENV)}`,
     '  let close = null',
     "  pi.on('session_start', (_event, ctx) => {",
     '    close?.()',

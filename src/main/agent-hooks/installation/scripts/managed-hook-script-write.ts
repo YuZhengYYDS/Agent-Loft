@@ -11,13 +11,15 @@ import { randomUUID } from 'node:crypto'
 import { grantDirAcl } from '../../../windows/windows-directory-acl'
 import { isPermissionError } from '../../../filesystem/permission-errors'
 import { renameOverLockedTarget } from './locked-executable-rename'
+import { withAgentLoftEnvPreamble } from '../../../../shared/loft-env-preamble'
 
 // Atomic replacement protects scripts being read by in-flight hooks.
 export function writeManagedScript(
   scriptPath: string,
-  content: string | Buffer,
+  script: string | Buffer,
   options: { moveLockedTargetAside?: boolean } = {}
 ): void {
+  const content = typeof script === 'string' ? withAgentLoftEnvPreamble(script) : script
   const dir = dirname(scriptPath)
   mkdirSync(dir, { recursive: true })
 

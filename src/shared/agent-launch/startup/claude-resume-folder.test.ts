@@ -112,9 +112,9 @@ describe('claudeResumeFolderPrefix', () => {
           env: {
             HOME: root,
             PATH: bin,
-            ORCA_CLAUDE_PROFILE_POINTER: pointer,
+            AGENT_LOFT_CLAUDE_PROFILE_POINTER: pointer,
             CLAUDE_CONFIG_DIR: homeB,
-            ORCA_CLAUDE_INJECTED_CONFIG_DIR: homeB
+            AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR: homeB
           },
           encoding: 'utf8'
         })

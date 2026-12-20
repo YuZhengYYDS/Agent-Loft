@@ -23,6 +23,7 @@ import {
   type BufferedPtyEvent,
   type RustPtySpawnOptions
 } from './rust-pty-wire'
+import { withAgentLoftEnv } from '../../../shared/loft-env'
 
 export type { RustPtySpawnOptions }
 
@@ -221,7 +222,7 @@ export class RustPtyHostClient {
       ptyId: this.nextPtyId++,
       file,
       args,
-      options,
+      options: options.env ? { ...options, env: withAgentLoftEnv(options.env) } : options,
       conptyDllPathPromise: this.conptyDllPathPromise,
       isClosed: () => this.closed,
       rpc: this.rpc,

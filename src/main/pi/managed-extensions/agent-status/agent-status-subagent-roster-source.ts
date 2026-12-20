@@ -79,7 +79,7 @@ export function getPiSubagentSnapshotSourceLines(): string[] {
     "let nativeChatRosterText = ''",
     'let nativeChatPublishQueued = false',
     'function captureNativeChatUi(ctx): void {',
-    '  if (process.env.ORCA_STRUCTURED_SESSION && !isOmpRuntime()) nativeChatUi = ctx?.ui ?? null',
+    '  if ((process.env.AGENT_LOFT_STRUCTURED_SESSION || process.env.ORCA_STRUCTURED_SESSION) && !isOmpRuntime()) nativeChatUi = ctx?.ui ?? null',
     '}',
     // Keep native chat frames within host byte/entry caps; prioritize settling previously published ids.
     'function nativeChatRosterChanged(): void {',

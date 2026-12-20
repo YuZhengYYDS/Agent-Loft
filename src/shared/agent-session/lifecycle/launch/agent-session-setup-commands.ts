@@ -266,9 +266,9 @@ function claudeSystemSignInCommand(
     )
   }
   const script =
-    'if [ -n "${ORCA_CLAUDE_INJECTED_CONFIG_DIR:-}" ] && [ "${CLAUDE_CONFIG_DIR:-}" = "$ORCA_CLAUDE_INJECTED_CONFIG_DIR" ]; then ' +
-    'if [ -n "${ORCA_CLAUDE_USER_CONFIG_DIR:-}" ]; then export CLAUDE_CONFIG_DIR="$ORCA_CLAUDE_USER_CONFIG_DIR"; else unset CLAUDE_CONFIG_DIR; fi; fi; ' +
-    `unset ORCA_CLAUDE_INJECTED_CONFIG_DIR ORCA_CLAUDE_PROFILE_POINTER; exec ${login ?? 'claude auth login'}`
+    'if [ -n "${AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR:-}" ] && [ "${CLAUDE_CONFIG_DIR:-}" = "$AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR" ]; then ' +
+    'if [ -n "${AGENT_LOFT_CLAUDE_USER_CONFIG_DIR:-}" ]; then export CLAUDE_CONFIG_DIR="$AGENT_LOFT_CLAUDE_USER_CONFIG_DIR"; else unset CLAUDE_CONFIG_DIR; fi; fi; ' +
+    `unset AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR AGENT_LOFT_CLAUDE_PROFILE_POINTER ORCA_CLAUDE_INJECTED_CONFIG_DIR ORCA_CLAUDE_PROFILE_POINTER; exec ${login ?? 'claude auth login'}`
   return `sh -c ${quoteStartupArg(script, shell)}`
 }
 

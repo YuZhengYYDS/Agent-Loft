@@ -17,6 +17,8 @@ import {
 import {
   ORCAD_LOCAL_SERVE_SELECTION_ENTRY,
   ORCAD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS,
+  LEGACY_SERVE_RUNTIME_DAEMON,
+  SERVE_RUNTIME_DAEMON,
   SERVE_RUNTIME_ENV,
   parseServeRuntimeSelection,
   type ServeRuntimeSelection
@@ -60,11 +62,17 @@ export async function resolveLocalServeRuntime(
 ): Promise<ServeRuntimeSelection> {
   // orcad has no updater; keep Electron for packaged macOS update handoffs unless orcad is asked for,
   // e.g. over SSH with no desktop login, where Electron cannot start.
-  if (options.usesMacUpdateHandoff && (options.env ?? process.env)[SERVE_RUNTIME_ENV] !== 'orcad') {
+  const env = options.env ?? process.env
+  const requested = env.AGENT_LOFT_SERVE_RUNTIME ?? env[SERVE_RUNTIME_ENV]
+  if (
+    options.usesMacUpdateHandoff &&
+    requested !== SERVE_RUNTIME_DAEMON &&
+    requested !== LEGACY_SERVE_RUNTIME_DAEMON
+  ) {
     return {
       kind: 'electron',
       reason:
-        'packaged macOS serve stays on Electron so paired clients can still update it (orcad has no app updater)'
+        'packaged macOS serve stays on Electron so paired clients can still update it (agent-loft-daemon has no app updater)'
     }
   }
   // A compiled Bun AOT `orcad` binary cannot run BUN_BE_BUN=1 selection scripts and IS the server runtime itself.

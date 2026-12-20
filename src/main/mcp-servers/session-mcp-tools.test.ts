@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BotToolServer } from '../../shared/bot-tools'
 import { SessionMcpTools, withSessionMcpToolsEnv } from './session-mcp-tools'
+import { RELAY_AUTHORIZATION } from './terminal/codex-terminal-mcp-args'
 
 const relay = { grant: async () => ({ origin: 'http://127.0.0.1:1', token: 'token' }) }
 const calendar: BotToolServer = {
@@ -82,14 +83,14 @@ describe('a launch bound to this run of Orca', () => {
         name: 'calendar',
         url: 'http://127.0.0.1:1/mcp-servers/calendar-credential/mcp',
         transport: 'http',
-        headers: { authorization: 'Bearer ${ORCA_MCP_TOKEN}' }
+        headers: { authorization: RELAY_AUTHORIZATION }
       },
       publicHttp,
       {
         name: 'git',
         url: 'http://127.0.0.1:1/mcp-processes/shared-git-id/mcp',
         transport: 'http',
-        headers: { authorization: 'Bearer ${ORCA_MCP_TOKEN}' }
+        headers: { authorization: RELAY_AUTHORIZATION }
       }
     ])
   })

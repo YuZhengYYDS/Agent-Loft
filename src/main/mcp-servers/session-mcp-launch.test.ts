@@ -31,6 +31,7 @@ import {
   sessionLaunchToolsOutdated,
   sessionMcpLaunchTools
 } from './session-mcp-launch'
+import { RELAY_AUTHORIZATION } from './terminal/codex-terminal-mcp-args'
 
 const dirs: string[] = []
 const tempDir = (prefix: string): string => {
@@ -111,7 +112,7 @@ describe('the MCP servers a chat launches with', () => {
       name: 'sentry',
       url: 'http://127.0.0.1:4100/mcp-servers/cred-sentry-1/mcp',
       transport: 'http',
-      headers: { authorization: 'Bearer ${ORCA_MCP_TOKEN}' }
+      headers: { authorization: RELAY_AUTHORIZATION }
     })
     expect(chat.tools.env).toEqual({ ORCA_MCP_TOKEN: 'the-token' })
 

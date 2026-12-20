@@ -9,10 +9,10 @@ import {
 } from '../../../shared/agent-launch/startup/agent-executable-args'
 import { tokenizeStartupCommand } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { findOptionOccurrence } from '../../../shared/cli/command-option-occurrence'
-import { MCP_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+
 import { readOpenCodeInlineConfig } from '../../opencode/opencode-inline-config'
 import { withOpenCodeStandaloneServer } from '../../opencode/opencode-private-server'
-import { codexTerminalMcpArgs } from './codex-terminal-mcp-args'
+import { codexTerminalMcpArgs, RELAY_TOKEN_ENV } from './codex-terminal-mcp-args'
 import {
   cliRefusal,
   launchFileBasename,
@@ -230,7 +230,7 @@ const opencode: TerminalMcpAdapter = {
         ) {
           return []
         }
-        const server = shimmed(withTokenReference(given, `{env:${MCP_TOKEN_ENV}}`), platform)
+        const server = shimmed(withTokenReference(given, `{env:${RELAY_TOKEN_ENV}}`), platform)
         return [
           [
             server.name,

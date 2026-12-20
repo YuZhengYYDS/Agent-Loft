@@ -10,11 +10,12 @@ import {
   type AgentStartupShell
 } from './tui-agent-startup-shell'
 import { withPowerShellCallOperator } from './powershell-call-operator'
+import { posixEnvRead } from '../../loft-env'
 
 export const CODEX_EXECUTABLE = /^codex(\.(exe|cmd|bat|ps1))?$/i
 
 const POSIX_PREFIX = `/bin/sh -c ${quoteStartupArg(
-  `if [ "$${ORCA_IMAGE_PROTOCOL_ENV}" = ${ORCA_IMAGE_PROTOCOL_VALUE} ] && [ -z "\${KITTY_WINDOW_ID+x}" ]; then export KITTY_WINDOW_ID=${CODEX_KITTY_WINDOW_ID}; fi; exec "$@"`,
+  `if [ "${posixEnvRead(ORCA_IMAGE_PROTOCOL_ENV)}" = ${ORCA_IMAGE_PROTOCOL_VALUE} ] && [ -z "\${KITTY_WINDOW_ID+x}" ]; then export KITTY_WINDOW_ID=${CODEX_KITTY_WINDOW_ID}; fi; exec "$@"`,
   'posix'
 )} orca-codex `
 const POWERSHELL_PREFIX =
