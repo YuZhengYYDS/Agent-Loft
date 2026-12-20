@@ -13,7 +13,7 @@ const manifest = (key: string) => ({
   publisher: 'acme',
   name: 'Demo',
   version: '0.1.0',
-  engines: { orca: '>=1.4.246' },
+  engines: { 'agent-loft': '>=1.4.246' },
   execution: 'trusted-worker',
   pluginApi: 1,
   main: 'worker.js',

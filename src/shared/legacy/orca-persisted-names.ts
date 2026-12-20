@@ -346,6 +346,10 @@ export const LEGACY_HEADLESS_SECRET_STORE_SERVICE = 'orca-headless-secret-store'
 // --- 14. Reflog message of the local base-branch sync ---------------------------------------------
 export const LEGACY_BASE_SYNC_REFLOG_PREFIX = 'orca: sync '
 
+// --- 15. Plugin SDK name of <=1.7.x plugins (engines key, window global, module), read only to refuse
+// them. Their generated `.orca/{types,shots}` is LEGACY_DOT_DIR.
+export const LEGACY_PLUGIN_SDK_NAME = 'orca'
+
 // --- Key derivation, signatures and hashes: renaming one changes keys and ids already stored --------
 export const LEGACY_SECRET_STORE_KEY_INFO = 'orca-headless-secret-store/v1'
 export const LEGACY_SECRET_STORE_CHECK = 'orca-headless-secret-store/check'

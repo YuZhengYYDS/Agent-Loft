@@ -20,6 +20,7 @@ import {
 } from '../../../shared/plugins/installation/plugin-publisher-derivation'
 import { splitQualifiedPluginKey } from '../../../shared/plugins/catalog/plugin-marketplace'
 import { pluginManifestCompatibilityError } from '../../../shared/plugins/manifest/plugin-manifest-compatibility'
+import { OLD_PLUGIN_API_PREFIX } from '../../../shared/plugins/manifest/plugin-sdk-names'
 import {
   fingerprintPluginConsent,
   hasDeclarativePluginContributions,
@@ -99,14 +100,9 @@ async function readManifestDir(
   try {
     rawText = await readPluginManifestText(rootDir)
   } catch (error) {
-    return {
-      rootDir,
-      error:
-        error instanceof Error && error.message.includes('exceeds')
-          ? error.message
-          : `missing ${PLUGIN_MANIFEST_FILENAME}`,
-      isDev
-    }
+    const message = error instanceof Error ? error.message : ''
+    const shown = message.includes('exceeds') || message.startsWith(OLD_PLUGIN_API_PREFIX)
+    return { rootDir, error: shown ? message : `missing ${PLUGIN_MANIFEST_FILENAME}`, isDev }
   }
   let raw: unknown
   try {
@@ -130,11 +126,11 @@ async function readManifestDir(
   )
   const pluginKey = qualifiedPluginKey(manifest)
   logPluginManifestWarnings(rootDir, pluginKey, parsed.warnings ?? [])
-  if (!satisfiesOrcaEngineRange(hostVersion, manifest.engines.orca)) {
+  if (!satisfiesOrcaEngineRange(hostVersion, manifest.engines['agent-loft'])) {
     return {
       pluginKey,
       rootDir,
-      error: `requires Agent Loft ${manifest.engines.orca} (this is ${hostVersion})`,
+      error: `requires Agent Loft ${manifest.engines['agent-loft']} (this is ${hostVersion})`,
       isDev
     }
   }

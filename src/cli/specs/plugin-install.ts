@@ -11,21 +11,21 @@ export const PLUGIN_INSTALL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['plugin', 'install'],
     summary: 'Install a plugin from a local folder',
-    usage: 'orca plugin install <dir> [--approve <fingerprint>] [--json]',
+    usage: 'agent-loft plugin install <dir> [--approve <fingerprint>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'source', 'approve'],
     positionalArgs: ['source'],
     notes: [APPROVE_NOTE, EXIT_CODES_NOTE],
-    examples: ['orca plugin install ./my-plugin']
+    examples: ['agent-loft plugin install ./my-plugin']
   },
   {
     path: ['plugin', 'uninstall'],
     summary: 'Remove an installed plugin',
-    usage: 'orca plugin uninstall <plugin-key> [--json]',
+    usage: 'agent-loft plugin uninstall <plugin-key> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'plugin'],
     positionalArgs: ['plugin'],
     notes: [
-      'Never needs approval. Removes its files, approval and theme choices. Bundled plugins can only be disabled; development folders use `orca plugin dev unload`.'
+      'Never needs approval. Removes its files, approval and theme choices. Bundled plugins can only be disabled; development folders use `agent-loft plugin dev unload`.'
     ],
-    examples: ['orca plugin uninstall acme.notes-panel']
+    examples: ['agent-loft plugin uninstall acme.notes-panel']
   }
 ]

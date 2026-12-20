@@ -166,17 +166,15 @@ it('scaffolds only the new manifest and refuses an orca-plugin.json folder with 
   expect(existsSync(legacy)).toBe(false)
   expect((await validatePluginTarget(dir)).valid).toBe(true)
   renameSync(current, legacy)
-  const hint = /orca-plugin\.json.*Rename it to agent-loft-plugin\.json/
+  const hint = /old plugin API \(orca-plugin\.json\).*mv orca-plugin\.json agent-loft-plugin\.json/
   expect(() => enclosingPluginFolder(join(dir, 'src'))).toThrow(hint)
   await expect(validatePluginTarget(dir)).rejects.toThrow(hint)
   await expect(validatePluginTarget(legacy)).rejects.toThrow(hint)
-  expect(await readPluginManifestText(dir)).toBe(readFileSync(legacy, 'utf8'))
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  await expect(readPluginManifestText(dir)).rejects.toThrow(hint)
   writeFileSync(current, '{')
   expect(await readPluginManifestText(dir)).toBe('{')
   expect(await validatePluginTarget(dir)).toMatchObject({ file: current, valid: false })
   await expect(validatePluginTarget(legacy)).rejects.toThrow(
     /Validate .*agent-loft-plugin\.json instead/
   )
-  expect(warn).toHaveBeenCalledTimes(1)
 })

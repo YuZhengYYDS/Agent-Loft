@@ -29,6 +29,19 @@ const {
   discoverPlugins
 } = require('./src/main/plugins/discovery/plugin-discovery.ts')
 const { pluginMarketplaceSchema } = require('./src/shared/plugins/catalog/plugin-marketplace.ts')
+const {
+  writePluginLockfile
+} = require('./src/main/plugins/installation/plugin-install-lockfile-store.ts')
+const {
+  writePluginCurrentPointer
+} = require('./src/main/plugins/installation/plugin-current-pointer.ts')
+const { hashPluginTree } = require('./src/main/plugins/artifacts/plugin-content-hash.ts')
+const {
+  LEGACY_PLUGIN_SDK_NAME,
+  LEGACY_PLUGIN_MANIFEST_FILE
+} = require('./src/shared/legacy/orca-persisted-names.ts')
+const { PLUGIN_ENGINES_KEY } = require('./src/shared/plugins/manifest/plugin-sdk-names.ts')
+const [PLUGIN_MANIFEST_FILE] = require('./src/shared/project-file-paths.ts').manifestFiles
 const root = join(stage, 'plugins/launch')
 const userDataPath = join(stage, 'profile')
 const hostVersion = '1.4.312'
@@ -36,15 +49,15 @@ const pluginsDir = getUserPluginsDir(userDataPath)
 const github = pins.find((p) => p.pluginKey.endsWith('github-vscode-theme'))
 const vscode = pins.find((p) => p.pluginKey.endsWith('default-themes'))
 const recipe = pins.find((p) => p.pluginKey.endsWith('multipass-recipes'))
-const original = { root: join(old, 'plugins/launch'), userDataPath, hostVersion }
+const oldRoot = join(old, 'plugins/launch')
 const custom = 'example.custom'
-const before = 'plugin:' + github.legacyKey + '/github-dark-default'
-const after = 'plugin:' + github.pluginKey + '/github-dark-default'
+const before = `plugin:${github.legacyKey}/github-dark-default`
+const after = `plugin:${github.pluginKey}/github-dark-default`
 const config = {
   disabledPlugins: [vscode.legacyKey, custom],
   pluginAppThemeDark: before,
   editorThemeDark: before,
-  editorThemeLight: 'plugin:' + custom + '/light',
+  editorThemeLight: `plugin:${custom}/light`,
   terminalThemeDark: before,
   terminalPluginPalettes: [{ id: before, colors: { background: '#0d1117' } }],
   pluginConsents: { [github.legacyKey]: 'old', [custom]: 'keep' },
@@ -70,12 +83,57 @@ const options = {
   },
   beforeRetire: (key) => clearRemovedPluginSettings(store, key)
 }
+// 1.8.0 cannot install old-API plugins, so write the installs older releases left behind.
+async function seed(profile, editions) {
+  const dir = getUserPluginsDir(profile)
+  const lock = await readPluginLockfile(dir)
+  for (const { pluginKey, tree } of editions) {
+    const hashed = await hashPluginTree(tree)
+    assert.ok(hashed.ok)
+    fs.cpSync(tree, join(dir, pluginKey, hashed.hash), { recursive: true })
+    await writePluginCurrentPointer(join(dir, pluginKey), hashed.hash)
+    const source = { kind: 'bundled', bundleId: pluginKey }
+    lock.plugins[pluginKey] = {
+      pluginKey,
+      version: '1.0.0',
+      source,
+      resolvedCommit: null,
+      contentHash: hashed.hash,
+      consentFingerprint: 'old',
+      installedAt: 1
+    }
+  }
+  await writePluginLockfile(dir, lock)
+}
+const seedOriginal = (profile) =>
+  seed(
+    profile,
+    require(join(oldRoot, 'bundled-plugins.json')).plugins.map((entry) => ({
+      pluginKey: entry.pluginKey,
+      tree: join(oldRoot, entry.path)
+    }))
+  )
+/** The 1.7.x edition differs only in its manifest's version and engines key. */
+function previousEdition(pin) {
+  const tree = join(stage, 'previous', pin.pluginKey)
+  fs.cpSync(join(root, pin.pluginKey), tree, { recursive: true })
+  const file = join(tree, PLUGIN_MANIFEST_FILE)
+  const meta = JSON.parse(fs.readFileSync(file, 'utf8'))
+  meta.version = '1.0.1'
+  meta.engines = { [LEGACY_PLUGIN_SDK_NAME]: meta.engines[PLUGIN_ENGINES_KEY] }
+  fs.writeFileSync(file, `${JSON.stringify(meta, null, 2)}\n`)
+  return { pluginKey: pin.pluginKey, tree }
+}
+
 async function check() {
   assert.deepEqual(
     pluginMarketplaceSchema.parse(require(join(root, 'orca-marketplace.json'))).plugins,
     []
   )
-  assert.equal((await bootstrapBundledPlugins(original)).installed.length, 2)
+  for (const entry of require(join(oldRoot, 'bundled-plugins.json')).plugins) {
+    assert.ok(fs.existsSync(join(oldRoot, entry.path, LEGACY_PLUGIN_MANIFEST_FILE)))
+  }
+  await seedOriginal(userDataPath)
   const sourcePath = join(stage, 'custom')
   fs.mkdirSync(sourcePath)
   fs.writeFileSync(
@@ -86,7 +144,7 @@ async function check() {
       id: 'custom',
       name: 'Custom',
       version: '1.0.0',
-      engines: { orca: '>=1.0.0' },
+      engines: { 'agent-loft': '>=1.0.0' },
       pluginApi: 1,
       capabilities: []
     })
@@ -103,9 +161,10 @@ async function check() {
   )
   assert.deepEqual(first.retired.sort(), [github.legacyKey, vscode.legacyKey].sort())
   assert.deepEqual(config.disabledPlugins, [vscode.pluginKey, custom])
-  for (const field of ['pluginAppThemeDark', 'editorThemeDark', 'terminalThemeDark'])
+  for (const field of ['pluginAppThemeDark', 'editorThemeDark', 'terminalThemeDark']) {
     assert.equal(config[field], after)
-  assert.equal(config.editorThemeLight, 'plugin:' + custom + '/light')
+  }
+  assert.equal(config.editorThemeLight, `plugin:${custom}/light`)
   assert.deepEqual(config.terminalPluginPalettes, [
     { id: after, colors: { background: '#0d1117' } }
   ])
@@ -161,7 +220,7 @@ async function check() {
   assert.equal(clone.ok, false)
   assert.match(clone.error, /exact bundled plugin release/)
   const modified = join(stage, 'modified')
-  await bootstrapBundledPlugins({ ...original, userDataPath: modified })
+  await seedOriginal(modified)
   const originalReadme = join(
     getUserPluginsDir(modified),
     github.legacyKey,
@@ -185,9 +244,31 @@ async function check() {
   assert.ok(!retained.unchanged.includes(github.pluginKey))
   assert.match(fs.readFileSync(localFile, 'utf8'), /local edits$/)
 
+  // An intact 1.7.x edition (old plugin API) upgrades in place; a modified one is kept.
+  const previous = join(stage, 'previous-profile')
+  const editions = pins.map(previousEdition)
+  for (const [i, edition] of editions.entries()) {
+    assert.deepEqual(pins[i].previousHashes, [(await hashPluginTree(edition.tree)).hash])
+  }
+  await seed(previous, editions)
+  const edited = join(
+    getUserPluginsDir(previous),
+    recipe.pluginKey,
+    recipe.previousHashes[0],
+    'README.md'
+  )
+  fs.appendFileSync(edited, 'local edits')
+  const upgraded = await bootstrapBundledPlugins({ ...options, userDataPath: previous })
+  assert.deepEqual(upgraded.errors, [])
+  assert.deepEqual(upgraded.installed, [github.pluginKey, vscode.pluginKey])
+  const upgradedLock = (await readPluginLockfile(getUserPluginsDir(previous))).plugins
+  assert.equal(upgradedLock[github.pluginKey].contentHash, github.contentHash)
+  assert.equal(upgradedLock[recipe.pluginKey].contentHash, recipe.previousHashes[0])
+  assert.match(fs.readFileSync(edited, 'utf8'), /local edits$/)
+
   // A blocked or tampered replacement must not retire the original or rewrite preferences.
   const fresh = join(stage, 'blocked')
-  await bootstrapBundledPlugins({ ...original, userDataPath: fresh })
+  await seedOriginal(fresh)
   fs.appendFileSync(join(root, github.pluginKey, 'README.md'), 'altered')
   const changed = []
   const failed = await bootstrapBundledPlugins({

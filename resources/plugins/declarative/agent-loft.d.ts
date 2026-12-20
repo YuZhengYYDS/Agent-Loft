@@ -1,21 +1,21 @@
-// Author typings for Orca components panels (`"ui": "components"`): the runtime API.
-// `orca plugin types` joins this file with orca-components*.d.ts (the catalog) and installs
-// types/orca-services.d.ts, which adds `shell`, `files`, `on`, `plugin`, `storage`, `settings` and
+// Author typings for Agent Loft components panels (`"ui": "components"`): the runtime API.
+// `agent-loft plugin types` joins this file with agent-loft-components*.d.ts (the catalog) and installs
+// types/agent-loft-services.d.ts, which adds `shell`, `files`, `on`, `plugin`, `storage`, `settings` and
 // `secrets` to this module. Mirrors src/shared/plugins/declarative/ (checked by
 // plugin-declarative-typings.test.ts); host methods are generated from the host API.
 
-declare module 'orca' {
-  export type OrcaElement = { readonly $$typeof: symbol }
-  export type OrcaNode =
-    | OrcaElement
+declare module 'agent-loft' {
+  export type LoftElement = { readonly $$typeof: symbol }
+  export type LoftNode =
+    | LoftElement
     | string
     | number
     | boolean
     | null
     | undefined
-    | readonly OrcaNode[]
+    | readonly LoftNode[]
   /** Catalog tags are JSX-only: write `<Stack>`, never call `Stack()`. */
-  export type OrcaComponent<P> = (props: P) => OrcaNode
+  export type LoftComponent<P> = (props: P) => LoftNode
   /** Read with `read()`; reading while rendering re-renders when it changes. */
   export type ReadonlyAtom<T> = { readonly __orcaAtom: T }
   /** Changed with `set()` or `update()`. */
@@ -31,7 +31,7 @@ declare module 'orca' {
     | { [key: string]: JsonValue }
 
   export const Fragment: unique symbol
-  export function h(type: unknown, props: object | null, ...children: OrcaNode[]): OrcaElement
+  export function h(type: unknown, props: object | null, ...children: LoftNode[]): LoftElement
 
   /**
    * Where a keyed atom survives: this panel run, every run of the plugin, per workspace, or the
@@ -59,7 +59,7 @@ declare module 'orca' {
   /** Replaces the value with `updater(previous)`. Batched; throws while rendering. */
   export function update<T>(atom: Atom<T>, updater: (previous: T) => T): void
   /** Optional: the module's default export is mounted automatically. */
-  export function mount(component: () => OrcaNode): void
+  export function mount(component: () => LoftNode): void
 
   /** Passed to the module's optional `export function setup(ctx)`. */
   export type PanelContext = {
@@ -103,17 +103,17 @@ declare module 'orca' {
     "settings.get": { params: Record<string, never> | undefined; result: { settings: Record<string, JsonValue> } }
     /** Writes one setting the plugin owns. */
     "settings.set": { params: { key: string; value: JsonValue }; result: { ok: true } }
-    /** Opens an http:, https: or mailto: URL in the default browser. Needs a click or key press in the frame; desktop app only. Orca asks the person before an http(s) host the plugin was not allowed; `opened` is false if they cancel. */
+    /** Opens an http:, https: or mailto: URL in the default browser. Needs a click or key press in the frame; desktop app only. Agent Loft asks the person before an http(s) host the plugin was not allowed; `opened` is false if they cancel. */
     "shell.openExternal": { params: { url: string }; result: { opened: boolean; reason?: "cancelled" | "consent-unavailable" } }
-    /** Offers data (a string or ArrayBuffer, up to 64 MiB) in Orca's save dialog; the plugin never learns the path. Needs a click or key press in the frame; desktop app only. */
+    /** Offers data (a string or ArrayBuffer, up to 64 MiB) in Agent Loft's save dialog; the plugin never learns the path. Needs a click or key press in the frame; desktop app only. */
     "files.saveAs": { params: { suggestedName?: string; mimeType?: string; data: string | ArrayBuffer }; result: { status: "saved" | "cancelled" } }
-    /** Asks the plugin's own worker to run the handler it registered with `orca.panels.handle(name)`, starting the worker if needed; resolves with what the handler returned. `unknown_method` when no handler has that name. */
+    /** Asks the plugin's own worker to run the handler it registered with `loft.panels.handle(name)`, starting the worker if needed; resolves with what the handler returned. `unknown_method` when no handler has that name. */
     "plugin.request": { params: { name: string; input?: JsonValue; timeoutMs?: number }; result: { output: JsonValue } }
     /** The agents in the focused workspace, or in the one `workspaceId` names (rejected when no workspace has it): their terminal, title, agent kind, status, session and dispatched task. `agent.status.changed` reports each change after. `blocked` and `waiting` both mean the agent needs a person; which one appears depends on the agent. */
     "agents.list": { params: { workspaceId?: string } | undefined; result: { agents: { terminalId: string | null; title: string | null; agent: string | null; state: "working" | "blocked" | "waiting" | "done"; stateStartedAt: number; sessionId?: string | null; task?: { title: string } | null }[] } }
-    /** Delivers a workspace, agent or editor event to this panel as `orca.on(event)`; needs the event's read capability, when it has one. The frame APIs call it for you. */
+    /** Delivers a workspace, agent or editor event to this panel as `loft.on(event)`; needs the event's read capability, when it has one. The frame APIs call it for you. */
     "events.subscribe": { params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" }; result: { ok: true } }
-    /** The font family, size, weight, line height, ligatures, word wrap and minimap Orca's file editor uses now, editor zoom included. `editor.typography.changed` reports each change after. */
+    /** The font family, size, weight, line height, ligatures, word wrap and minimap Agent Loft's file editor uses now, editor zoom included. `editor.typography.changed` reports each change after. */
     "editor.readTypography": { params: Record<string, never> | undefined; result: { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean } }
   }
   /** Workspace and agent events `on(event)` delivers, with the read capability of their domain. */
@@ -138,13 +138,13 @@ declare module 'orca' {
         ? [params?: HostMethods[K]['params'], options?: HostCallOptions]
         : [params: HostMethods[K]['params'], options?: HostCallOptions]
     ): Promise<HostMethods[K]['result']>
-    /** Whether this Orca offers `method` to this panel. */
+    /** Whether this Agent Loft offers `method` to this panel. */
     has(method: string): boolean
   }
-  /** The host API this Orca implements. */
+  /** The host API this Agent Loft implements. */
   export const api: { readonly major: number; readonly minor: number }
   export const env: {
-    /** Orca's UI language (BCP-47). */
+    /** Agent Loft's UI language (BCP-47). */
     readonly locale: string
     /** Reading it while rendering re-renders on light/dark switches. */
     readonly theme: Theme
@@ -153,19 +153,19 @@ declare module 'orca' {
   export const ui: {
     /** Grows with the component catalog. */
     readonly catalog: number
-    /** Whether this Orca draws `component` (and accepts `prop` on it, when given). */
+    /** Whether this Agent Loft draws `component` (and accepts `prop` on it, when given). */
     has(component: string, prop?: string): boolean
   }
 }
 
-declare module 'orca/jsx-runtime' {
-  import type { OrcaElement, OrcaNode } from 'orca'
-  export { Fragment } from 'orca'
-  export function jsx(type: unknown, props: object, key?: string | number): OrcaElement
-  export function jsxs(type: unknown, props: object, key?: string | number): OrcaElement
+declare module 'agent-loft/jsx-runtime' {
+  import type { LoftElement, LoftNode } from 'agent-loft'
+  export { Fragment } from 'agent-loft'
+  export function jsx(type: unknown, props: object, key?: string | number): LoftElement
+  export function jsxs(type: unknown, props: object, key?: string | number): LoftElement
   export namespace JSX {
-    type Element = OrcaElement
-    type ElementType = (props: never) => OrcaNode
+    type Element = LoftElement
+    type ElementType = (props: never) => LoftNode
     type ElementChildrenAttribute = { children: unknown }
     type IntrinsicAttributes = { key?: string | number }
     // No lowercase tags: panels never render DOM.
@@ -173,8 +173,8 @@ declare module 'orca/jsx-runtime' {
   }
 }
 
-declare module 'orca/jsx-dev-runtime' {
-  import type { OrcaElement } from 'orca'
-  export { Fragment, JSX } from 'orca/jsx-runtime'
-  export function jsxDEV(type: unknown, props: object, key?: string | number): OrcaElement
+declare module 'agent-loft/jsx-dev-runtime' {
+  import type { LoftElement } from 'agent-loft'
+  export { Fragment, JSX } from 'agent-loft/jsx-runtime'
+  export function jsxDEV(type: unknown, props: object, key?: string | number): LoftElement
 }

@@ -27,7 +27,7 @@ async function writePlugin(root: string, publisher: string, id: string): Promise
       publisher,
       name: 'Plugin',
       version: '1.0.0',
-      engines: { orca: '>=1.0.0' },
+      engines: { 'agent-loft': '>=1.0.0' },
       pluginApi: 1,
       capabilities: []
     })

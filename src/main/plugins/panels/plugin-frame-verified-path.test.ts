@@ -31,7 +31,7 @@ async function installedPlugin(files: Record<string, string>) {
     publisher: 'samples',
     name: 'Demo',
     version: '1.0.0',
-    engines: { orca: '>=1.0.0' },
+    engines: { 'agent-loft': '>=1.0.0' },
     pluginApi: 1,
     capabilities: []
   })

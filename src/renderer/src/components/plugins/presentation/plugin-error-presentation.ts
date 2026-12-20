@@ -2,6 +2,13 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { LEGACY_PLUGIN_MANIFEST_FILE } from '../../../../../shared/legacy/orca-persisted-names'
+import { OLD_PLUGIN_API_PREFIX } from '../../../../../shared/plugins/manifest/plugin-sdk-names'
+
+/** The loader's own words: they name the old and the new name, which no translation can. */
+function oldPluginApiDetail(detail: string): string | null {
+  const start = detail.indexOf(OLD_PLUGIN_API_PREFIX)
+  return start === -1 ? null : detail.slice(start)
+}
 
 function errorText(cause: unknown): string {
   return (cause instanceof Error ? cause.message : String(cause)).toLowerCase()
@@ -9,9 +16,9 @@ function errorText(cause: unknown): string {
 
 export function pluginInstallErrorMessage(cause: unknown): string {
   const detail = errorText(cause)
-  if (detail.includes(LEGACY_PLUGIN_MANIFEST_FILE) && detail.includes('no longer reads')) {
-    // Keep the rename instruction; it names the folder.
-    return cause instanceof Error ? cause.message : String(cause)
+  const oldApi = oldPluginApiDetail(cause instanceof Error ? cause.message : String(cause))
+  if (oldApi) {
+    return oldApi
   }
   if (
     (detail.includes('agent-loft-plugin.json') || detail.includes(LEGACY_PLUGIN_MANIFEST_FILE)) &&
@@ -73,12 +80,16 @@ export function pluginInstallErrorMessage(cause: unknown): string {
   )
 }
 
-/** `installed`: a copy Orca installed, so its user can't edit the manifest; dev folders can. */
+/** `installed`: a copy Agent Loft installed, so its user can't edit the manifest; dev folders can. */
 export function invalidPluginErrorMessage(
   detailValue: string,
   installed = false,
   t: Translate = translate
 ): string {
+  const oldApi = oldPluginApiDetail(detailValue)
+  if (oldApi) {
+    return oldApi
+  }
   const detail = detailValue.toLowerCase()
   // Why everything but a version gap: the user of an installed copy can't fix its files.
   if (installed && !detail.includes('requires agent loft') && !detail.includes('requires orca')) {
@@ -87,11 +98,7 @@ export function invalidPluginErrorMessage(
       "This version can't load in this Agent Loft. Update or reinstall it."
     )
   }
-  if (
-    detail.includes('missing agent-loft-plugin.json') ||
-    // legacy-read: data written by Agent Loft <=1.6.5
-    detail.includes('missing orca-plugin.json')
-  ) {
+  if (detail.includes('missing agent-loft-plugin.json')) {
     return t(
       'auto.components.settings.pluginError.invalidManifestMissing',
       'The plugin root is missing agent-loft-plugin.json. Add it, then refresh plugins.'

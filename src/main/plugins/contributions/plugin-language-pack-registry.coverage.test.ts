@@ -100,7 +100,7 @@ async function loadPack(locale: string, entries: [string, string][]) {
       publisher: 'samples',
       name: locale,
       version: '1.0.0',
-      engines: { orca: '>=1.0.0' },
+      engines: { 'agent-loft': '>=1.0.0' },
       pluginApi: 1,
       capabilities: [],
       contributes: { languagePacks: [{ locale, path: `locales/${locale}.json` }] }

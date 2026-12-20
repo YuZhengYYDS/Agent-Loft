@@ -85,7 +85,7 @@ function resolveTargetFile(target: string): string {
       const current = join(dirname(target), manifestFiles[0])
       throw new Error(
         existsSync(current)
-          ? `Agent Loft 1.7.0 no longer reads orca-plugin.json. Validate ${current} instead, and delete the old file once nothing else needs it.`
+          ? `${manifestFiles[1]} is not read. Validate ${current} instead, and delete the old file.`
           : legacyManifestMessage(dirname(target))
       )
     }
@@ -160,7 +160,7 @@ export async function validatePluginTarget(target: string): Promise<PluginValida
 }
 
 export type PluginInspection = PluginValidationReport & {
-  /** What `orca plugin install` of these exact files would record; absent when unhashable. */
+  /** What `agent-loft plugin install` of these exact files would record; absent when unhashable. */
   contentHash?: string
   fileCount?: number
   totalBytes?: number

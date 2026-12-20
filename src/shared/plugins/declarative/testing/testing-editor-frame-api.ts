@@ -1,4 +1,4 @@
-/** The `window.orca` an editor frame gets, as much of it as mockEditorHost's tests drive. */
+/** The `window.loft` an editor frame gets, as much of it as mockEditorHost's tests drive. */
 
 export type MockEditorSession = {
   readonly value: unknown

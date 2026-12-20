@@ -1,9 +1,9 @@
 import type { PLUGIN_DECLARATIVE_MESSAGES } from '../plugin-declarative-message-names'
 import type { OrcaAtom } from './declarative-atoms'
-import type { OrcaComponent } from './declarative-elements'
+import type { LoftComponent } from './declarative-elements'
 
 export type OrcaDisposable = { dispose(): void }
-/** The guest's `window.orca` (frame preload and shell), or a fake in tests. */
+/** The guest's `window.loft` (frame preload and shell), or a fake in tests. */
 export type OrcaBridge = {
   api?: { major: number; minor: number }
   locale?: string
@@ -72,7 +72,7 @@ export type OrcaDeclarativeRuntime = {
   readonly document: string
   /** Hydrates, runs `setup`, then mounts the default export. */
   boot(module: OrcaPanelModule): Promise<void>
-  mount(component: OrcaComponent): void
+  mount(component: LoftComponent): void
   unmount(): void
   mounted(): boolean
   /** Handles a host `ui.event`; false unless its callback is in the tree it names. */

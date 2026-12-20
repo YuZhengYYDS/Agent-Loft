@@ -9,7 +9,7 @@ import {
   type PluginTemplateInput
 } from './plugin-template-files'
 
-// The rich-editor recipe as a starting point: a TypeScript editor on `orca.document.session`, its
+// The rich-editor recipe as a starting point: a TypeScript editor on `loft.document.session`, its
 // sync tested in Node with `mockEditorHost`. Sandboxed frame code, so loading it needs `--approve`.
 
 const MAIN_TS = `import { start } from './sync'
@@ -47,7 +47,7 @@ export function mergeText(base: string, outside: string, mine: string): string {
 
 /** The only code that talks to Agent Loft: sends edits, keeps unsaved typing, merges outside writes. */
 export function start() {
-  const document = orca.document
+  const document = loft.document
   if (!document) {
     throw new Error('this file runs as a custom editor')
   }
@@ -55,7 +55,7 @@ export function start() {
 }
 `
 
-const SYNC_TEST_TS = `import { assert, mockEditorHost, test } from 'orca/testing'
+const SYNC_TEST_TS = `import { assert, mockEditorHost, test } from 'agent-loft/testing'
 import { start } from './sync'
 
 test('merges an outside write that lands while an edit waits', async () => {
@@ -105,7 +105,7 @@ export function editor(input: PluginTemplateInput): PluginTemplate {
       }),
       'README.md': readme(
         input,
-        `A custom editor for \`${extension}\` files, in TypeScript with no build step. \`editor/sync.ts\` keeps the file in step through \`orca.document.session\` (replace its stand-in \`mergeText\` with your format's merge), and \`editor/main.ts\` is the view. \`agent-loft plugin test .\` runs \`editor/sync.test.ts\` in Node with \`mockEditorHost\`; \`agent-loft plugin check .\` reads every file the editor loads; \`agent-loft plugin shot <plugin-key> --editor <file>\` saves a PNG of it. \`"frame": "isolated"\` keeps it to the Agent Loft desktop app. Loading it needs approval: \`agent-loft plugin dev watch .\` prints the exact access and the \`--approve\` fingerprint.`
+        `A custom editor for \`${extension}\` files, in TypeScript with no build step. \`editor/sync.ts\` keeps the file in step through \`loft.document.session\` (replace its stand-in \`mergeText\` with your format's merge), and \`editor/main.ts\` is the view. \`agent-loft plugin test .\` runs \`editor/sync.test.ts\` in Node with \`mockEditorHost\`; \`agent-loft plugin check .\` reads every file the editor loads; \`agent-loft plugin shot <plugin-key> --editor <file>\` saves a PNG of it. \`"frame": "isolated"\` keeps it to the Agent Loft desktop app. Loading it needs approval: \`agent-loft plugin dev watch .\` prints the exact access and the \`--approve\` fingerprint.`
       ),
       ...COMMON_FILES
     }

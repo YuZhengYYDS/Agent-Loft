@@ -6,11 +6,20 @@ import { runProcess } from '@agent-loft/process-host'
 import { getPackagedAppRoot } from '../../runtime/app-launch/packaged-cli-interpreter'
 import { selectPluginTestNode, type PluginTestNode } from './plugin-test-node'
 import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
+import { PLUGIN_DOT_DIR } from '../../../shared/plugins/manifest/plugin-sdk-names'
 
-/** Plugin test files `orca plugin test` runs. */
+/** Plugin test files `agent-loft plugin test` runs. */
 export const PLUGIN_TEST_FILE = /\.test\.(?:tsx?|mts|jsx?|mjs)$/i
-// Not plugin sources: dependencies, Orca's own generated files, VCS and build output.
-const SKIPPED_DIRS = new Set(['node_modules', LEGACY_DOT_DIR, '.git', 'dist', 'out', 'coverage'])
+// Not plugin sources: dependencies, generated files (also <=1.7.x's), VCS and build output.
+const SKIPPED_DIRS = new Set([
+  'node_modules',
+  PLUGIN_DOT_DIR,
+  LEGACY_DOT_DIR,
+  '.git',
+  'dist',
+  'out',
+  'coverage'
+])
 
 /** The app this CLI belongs to: `<Resources>/app.asar.unpacked` when packaged, else the checkout. */
 export const pluginAppRoot = (): string =>
@@ -20,10 +29,10 @@ export const pluginAppRoot = (): string =>
 export function pluginTestingFiles(appRoot = pluginAppRoot()) {
   const dir = join(appRoot, 'resources', 'plugins', 'declarative')
   return {
-    runtime: join(dir, 'orca-runtime.mjs'),
-    testing: join(dir, 'orca-testing.mjs'),
-    hooks: join(dir, 'orca-test-hooks.mjs'),
-    register: join(dir, 'orca-test-register.mjs')
+    runtime: join(dir, 'agent-loft-runtime.mjs'),
+    testing: join(dir, 'agent-loft-testing.mjs'),
+    hooks: join(dir, 'agent-loft-test-hooks.mjs'),
+    register: join(dir, 'agent-loft-test-register.mjs')
   }
 }
 
@@ -76,14 +85,14 @@ export default {
   ],
   resolve: {
     alias: [
-      { find: /^orca$/, replacement: ${path(files.runtime)} },
-      { find: /^orca\\/jsx-(?:dev-)?runtime$/, replacement: ${path(files.runtime)} },
-      { find: /^orca\\/testing$/, replacement: ${path(files.testing)} }
+      { find: /^agent-loft$/, replacement: ${path(files.runtime)} },
+      { find: /^agent-loft\\/jsx-(?:dev-)?runtime$/, replacement: ${path(files.runtime)} },
+      { find: /^agent-loft\\/testing$/, replacement: ${path(files.testing)} }
     ]
   },
   test: {
     include: ['**/*.test.{ts,tsx,mts,js,jsx,mjs}'],
-    exclude: ['**/node_modules/**', '**/.orca/**'],
+    exclude: ['**/node_modules/**', '**/.agent-loft/**', '**/.orca/**'],
     // One runtime instance for the panel and the kit: never let vite-node externalize them.
     server: { deps: { inline: [/resources[\\\\/]plugins[\\\\/]declarative/] } }
   }
@@ -108,11 +117,11 @@ export async function runPluginTests(options: {
   const env = { ...process.env, ...node.env, ORCA_PLUGIN_TEST_ROOT: options.dir }
   let args: string[]
   if (selected.runner === 'vitest' && selected.entry) {
-    const configDir = join(options.dir, LEGACY_DOT_DIR, 'test')
+    const configDir = join(options.dir, PLUGIN_DOT_DIR, 'test')
     await mkdir(configDir, { recursive: true })
-    // `.orca/` is Orca's generated folder; it keeps itself out of Git.
-    if (!existsSync(join(options.dir, LEGACY_DOT_DIR, '.gitignore'))) {
-      await writeFile(join(options.dir, LEGACY_DOT_DIR, '.gitignore'), '*\n')
+    // `.agent-loft/` is the generated folder; it keeps itself out of Git.
+    if (!existsSync(join(options.dir, PLUGIN_DOT_DIR, '.gitignore'))) {
+      await writeFile(join(options.dir, PLUGIN_DOT_DIR, '.gitignore'), '*\n')
     }
     const config = join(configDir, 'vitest.config.mjs')
     await writeFile(config, pluginVitestConfig(testing))

@@ -72,7 +72,7 @@ export const pluginCatalogReleaseSchema = z
       .regex(/^\d+\.\d+\.\d+$/, 'must be an x.y.z version')
       .meta(
         pluginFieldDoc(
-          "The manifest's `engines.orca` without `>=`. Older Agent Loft lists the plugin but will not install it.",
+          'The manifest\'s `engines["agent-loft"]` without `>=`. Older Agent Loft lists the plugin but will not install it.',
           NEXT,
           [NEXT]
         )
@@ -223,7 +223,7 @@ export function pluginCatalogReleaseEntry(
     commit: pinned.commit,
     contentHash: pinned.contentHash,
     execution: manifest.execution,
-    minimumOrca: manifest.engines.orca.replace(/^>=/, ''),
+    minimumOrca: manifest.engines['agent-loft'].replace(/^>=/, ''),
     name: manifest.name,
     contributes: pluginContributionSummary(manifest),
     ...(capabilities.length > 0 ? { capabilities } : {}),
@@ -255,7 +255,7 @@ export function pluginCatalogReleaseError(input: {
   if (manifest.execution !== release.execution) {
     return 'execution profile does not match the catalog release'
   }
-  if (manifest.engines.orca !== `>=${release.minimumOrca}`) {
+  if (manifest.engines['agent-loft'] !== `>=${release.minimumOrca}`) {
     return 'Agent Loft compatibility does not match the catalog release'
   }
   if (

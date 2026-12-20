@@ -128,7 +128,7 @@ export function pluginPanelIconEngineFloorError(raw: unknown): string | null {
   if (!isPluginJsonObject(raw) || raw.manifestVersion !== 2 || !isPluginJsonObject(raw.engines)) {
     return null
   }
-  const declared = raw.engines.orca
+  const declared = raw.engines['agent-loft']
   if (typeof declared !== 'string' || !orcaEngineRangeSchema.safeParse(declared).success) {
     return null
   }
@@ -140,5 +140,5 @@ export function pluginPanelIconEngineFloorError(raw: unknown): string | null {
   )
   return index === -1
     ? null
-    : `engines.orca: must be at least >=${PLUGIN_PANEL_PATH_ICON_SINCE}, because contributes.panels[${index}].icon needs Agent Loft ${PLUGIN_PANEL_PATH_ICON_SINCE}`
+    : `engines["agent-loft"]: must be at least >=${PLUGIN_PANEL_PATH_ICON_SINCE}, because contributes.panels[${index}].icon needs Agent Loft ${PLUGIN_PANEL_PATH_ICON_SINCE}`
 }

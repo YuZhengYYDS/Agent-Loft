@@ -79,7 +79,7 @@ function walk(
   return current
 }
 
-/** The release a manifest must at least declare in engines.orca, and the field that needs it. */
+/** The release a manifest must at least declare in engines["agent-loft"], and the field that needs it. */
 export function pluginEngineFloor(
   schema: z.core.$ZodType,
   manifest: unknown
@@ -89,23 +89,23 @@ export function pluginEngineFloor(
   return floor ? { version: floor.version, field: formatPluginSchemaPath(floor.path) } : null
 }
 
-/** Why enforced: an older Orca reports "requires Orca >=X" only when engines.orca covers every
+/** Why enforced: an older Orca reports "requires Orca >=X" only when engines["agent-loft"] covers every
  *  field the plugin uses, so authors may not under-declare it. */
 export function validatePluginEngineFloor(
   schema: z.core.$ZodType,
-  manifest: { engines: { orca: string } },
+  manifest: { engines: { 'agent-loft': string } },
   ctx: RefinementCtx
 ): void {
   // Why: an unreadable range already has its own issue; a floor message on top is noise.
-  if (!orcaEngineRangeSchema.safeParse(manifest.engines.orca).success) {
+  if (!orcaEngineRangeSchema.safeParse(manifest.engines['agent-loft']).success) {
     return
   }
   const floor = pluginEngineFloor(schema, manifest)
-  const declared = manifest.engines.orca.slice(2)
+  const declared = manifest.engines['agent-loft'].slice(2)
   if (floor && !satisfiesOrcaEngineRange(declared, `>=${floor.version}`)) {
     ctx.addIssue({
       code: 'custom',
-      path: ['engines', 'orca'],
+      path: ['engines', 'agent-loft'],
       message: `must be at least >=${floor.version}, because ${floor.field} needs Agent Loft ${floor.version}`
     })
   }

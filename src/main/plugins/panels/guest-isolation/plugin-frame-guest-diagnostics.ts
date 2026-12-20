@@ -15,7 +15,7 @@ import {
 
 /**
  * Author diagnostics for plugin `<webview>` guests: console errors, warnings and uncaught
- * exceptions go to the plugin's log buffer (`orca plugin logs`), and `orca plugin dev inspect`
+ * exceptions go to the plugin's log buffer (`agent-loft plugin logs`), and `agent-loft plugin dev inspect`
  * opens DevTools for its live guests.
  */
 
@@ -89,7 +89,7 @@ const ORCA_STACK_FRAME = new RegExp(`^\\s+at (?:.*\\()?${PLUGIN_FRAME_RESERVED_S
 // `at Array.forEach (<anonymous>)`, `at new Promise (<anonymous>)`: engine frames with no source.
 const SOURCELESS_STACK_FRAME = /^\s+at (?:.*\((?:<anonymous>|native)\)|<anonymous>|native)\s*$/
 
-/** Drops stack lines inside Orca's guest runtime (`__orca/orca-runtime.mjs`) and the engine's. */
+/** Drops stack lines inside Orca's guest runtime (`__orca/agent-loft-runtime.mjs`) and the engine's. */
 export function withoutOrcaStackFrames(text: string): string {
   return text
     .split('\n')
@@ -244,7 +244,7 @@ export function openPluginFrameGuestDevTools(pluginKey: string): number {
   return opened
 }
 
-/** The plugin's live guests, for `orca plugin shot` to wait on the one it captures. */
+/** The plugin's live guests, for `agent-loft plugin shot` to wait on the one it captures. */
 export function livePluginFrameGuests(pluginKey: string): WebContents[] {
   return [...(guestsByPlugin.get(pluginKey) ?? [])].filter((guest) => !guest.isDestroyed())
 }

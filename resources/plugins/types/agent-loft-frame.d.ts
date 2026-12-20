@@ -1,7 +1,7 @@
-// Author typings for `window.orca` in plugin panels and custom editors (`sandboxed-ui`).
+// Author typings for `window.loft` in plugin panels and custom editors (`sandboxed-ui`).
 // Mirrors src/shared/plugins/frames/plugin-panel-shell.ts (checked by plugin-frame-typings.test.ts).
 
-declare module 'orca/frame' {
+declare module 'agent-loft/frame' {
   import type {
     Disposable,
     HostApi,
@@ -11,13 +11,13 @@ declare module 'orca/frame' {
     SecretsApi,
     SettingsApi,
     StorageApi
-  } from 'orca/host'
+  } from 'agent-loft/host'
 
   export type FrameTheme = { colorScheme: 'light' | 'dark' }
   /** `bytes` documents come from editors whose manifest sets `"contentKind": "bytes"`. */
   export type EditorContent = { kind: 'text'; text: string } | { kind: 'bytes'; bytes: ArrayBuffer }
   export type EditorDocument = {
-    /** Rises with each document Orca sends, not with your own edits. */
+    /** Rises with each document Agent Loft sends, not with your own edits. */
     readonly version: number
     readonly readOnly: boolean
     readonly content: EditorContent
@@ -29,14 +29,14 @@ declare module 'orca/frame' {
   }
   /** The whole new content, made against document `baseVersion`. */
   export type EditorEdit = { baseVersion: number; content: EditorContent }
-  /** Payloads of `orca.on(event, handler)`: frame events, and workspace and agent events (each
+  /** Payloads of `loft.on(event, handler)`: frame events, and workspace and agent events (each
    *  needs the read capability of its domain: `workspace:read` or `agent:read`). */
   export type FrameEvents = PluginEvents & {
     /** The `--orca-*` variables and the `light`/`dark` class on `<html>` already changed. */
     theme: FrameTheme
-    /** Custom editors: a new document; `orca.document.onDidChange` is the usual way to listen. */
+    /** Custom editors: a new document; `loft.document.onDidChange` is the usual way to listen. */
     'editor.document': EditorDocument
-    /** Custom editors: post pending edits before a save; Orca waits for a returned promise. */
+    /** Custom editors: post pending edits before a save; Agent Loft waits for a returned promise. */
     'editor.flush': undefined
   }
   export type SaveAsOptions = {
@@ -47,7 +47,7 @@ declare module 'orca/frame' {
   export type EditorDocumentApi = {
     /** The latest document, with your accepted edits' content at the same version. */
     get(): Promise<EditorDocument>
-    /** Replays the current document, then each one Orca sends when the file changes outside. */
+    /** Replays the current document, then each one Agent Loft sends when the file changes outside. */
     onDidChange(handler: (document: EditorDocument) => void): Disposable
     /** Rejects with `conflict`, `too_large` or `not_permitted` (read-only). */
     applyEdit(edit: EditorEdit): Promise<null>
@@ -59,14 +59,14 @@ declare module 'orca/frame' {
     decode?: (content: EditorContent) => T
     encode?: (value: T) => EditorContent
     /** On a conflict `base` is the last accepted value; when the file changes on disk under the
-     *  tab's unsaved edits, `base` is the disk content those edits started from and Orca skips its
-     *  banner. Without it the outside document wins, or Orca shows its banner. */
+     *  tab's unsaved edits, `base` is the disk content those edits started from and Agent Loft skips its
+     *  banner. Without it the outside document wins, or Agent Loft shows its banner. */
     merge?: (base: T, outside: T, mine: T) => T
     /** Wait after the last change before sending it; default 250. */
     debounceMs?: number
   }
   export type EditorSession<T> = {
-    /** The latest value, including changes Orca has not accepted yet. */
+    /** The latest value, including changes Agent Loft has not accepted yet. */
     readonly value: T
     readonly readOnly: boolean
     /** Schedules an edit; one is in flight at a time and later changes coalesce. No-op read-only. */
@@ -77,14 +77,14 @@ declare module 'orca/frame' {
     onReplace(handler: (value: T) => void): Disposable
     dispose(): void
   }
-  export type OrcaFrameApi = {
+  export type LoftFrameApi = {
     readonly api: HostApiVersion
     readonly host: HostApi<'panel' | 'editor'>
     on<E extends keyof FrameEvents>(
       event: E,
       handler: (payload: FrameEvents[E]) => unknown
     ): Disposable
-    /** Orca's UI language as a BCP-47 tag. */
+    /** Agent Loft's UI language as a BCP-47 tag. */
     readonly locale: string
     /** Your plugin's own worker: `request` its handlers, hear what it `post`s. */
     readonly plugin: PluginBridgeApi
@@ -96,7 +96,7 @@ declare module 'orca/frame' {
     readonly secrets: SecretsApi
     /** Desktop isolated frames only; needs a click or key press in the frame. */
     readonly shell?: {
-      /** `reason`: the person cancelled, or Orca's window was hidden so nobody could confirm. */
+      /** `reason`: the person cancelled, or Agent Loft's window was hidden so nobody could confirm. */
       openExternal(
         url: string
       ): Promise<{ opened: boolean; reason?: 'cancelled' | 'consent-unavailable' }>
@@ -105,12 +105,12 @@ declare module 'orca/frame' {
     readonly files?: {
       saveAs(options: SaveAsOptions): Promise<{ status: 'saved' | 'cancelled' }>
     }
-    /** Custom editors only. Orca keeps no undo history for them: Cmd/Ctrl+Z reaches the frame. */
+    /** Custom editors only. Agent Loft keeps no undo history for them: Cmd/Ctrl+Z reaches the frame. */
     readonly document?: EditorDocumentApi
   }
 
   global {
-    /** Defined by Orca's frame shell before any plugin script runs; also `window.orca`. */
-    var orca: OrcaFrameApi
+    /** Defined by Agent Loft's frame shell before any plugin script runs; also `window.loft`. */
+    var loft: LoftFrameApi
   }
 }

@@ -1,24 +1,24 @@
-// Test kit for components panels: `orca plugin test` runs *.test.ts(x) files in plain Node.
-declare module 'orca/testing' {
+// Test kit for components panels: `agent-loft plugin test` runs *.test.ts(x) files in plain Node.
+declare module 'agent-loft/testing' {
   import type {
     JsonValue,
-    OrcaEvents,
-    OrcaNode,
+    LoftEvents,
+    LoftNode,
     PanelContext,
     PluginPanelEvents,
     PluginRequestInput,
     PluginRequestOutput,
     PluginRequests,
     Undeclared
-  } from 'orca'
+  } from 'agent-loft'
   import type {
-    OrcaWorkerApi,
+    LoftWorkerApi,
     PluginEventName,
     PluginEvents,
     PluginHookName,
     PluginHooks
-  } from 'orca/worker'
-  import type { EditorContent, OrcaFrameApi } from 'orca/frame'
+  } from 'agent-loft/worker'
+  import type { EditorContent, LoftFrameApi } from 'agent-loft/frame'
 
   /** One element of the drawn panel. Actions take it, or a query that finds it. */
   export type TestElement = {
@@ -36,7 +36,7 @@ declare module 'orca/testing' {
   }
   /**
    * Every field given must match; `text` and `label` match exactly (whitespace folded) or by RegExp.
-   * Finders see what Orca draws: not the content of unselected tabs or closed Collapsibles.
+   * Finders see what Agent Loft draws: not the content of unselected tabs or closed Collapsibles.
    */
   export type TestQuery = {
     type?: string
@@ -51,11 +51,11 @@ declare module 'orca/testing' {
     props?: Record<string, unknown>
     children?: (TreeSnapshot | string)[]
   }
-  /** `plugin`: the panel threw. `refused`: Orca would refuse what it drew or persisted. */
+  /** `plugin`: the panel threw. `refused`: Agent Loft would refuse what it drew or persisted. */
   export type PanelIssue = { kind: 'plugin' | 'refused'; message: string; stack?: string }
   export type HostError = Error & { code: string; retryable: boolean; retryAfterMs?: number }
 
-  /** A call Orca itself would refuse, recorded even when the plugin caught the error. */
+  /** A call Agent Loft itself would refuse, recorded even when the plugin caught the error. */
   export type MockHostRefusal = { method: string; code: string; message: string }
   export type MockHost = {
     /** Every call that reached the host, in order, refused ones included. */
@@ -79,7 +79,7 @@ declare module 'orca/testing' {
       | ((input: PluginRequestInput<K>) => PluginRequestOutput<K> | Promise<PluginRequestOutput<K>>)
   } & Record<string, unknown>
   export type MockHostOptions = {
-    /** Granted capabilities; defaults to those the plugin's orca-plugin.json declares. */
+    /** Granted capabilities; defaults to those the plugin's agent-loft-plugin.json declares. */
     capabilities?: readonly string[]
     /** Each method's answer: a value, or a function of the params that may throw `hostError(...)`.
      *  Overrides the built-in storage, settings, secrets and `requests`. */
@@ -92,7 +92,7 @@ declare module 'orca/testing' {
     secrets?: Record<string, string>
   }
   /**
-   * A stand-in Orca host that refuses what Orca refuses, with the same codes: a missing
+   * A stand-in Agent Loft host that refuses what Agent Loft refuses, with the same codes: a missing
    * capability, bad params, a method panels cannot call, and a user-gesture method
    * (`shell.openExternal`, `files.saveAs`) without a press first.
    */
@@ -112,13 +112,13 @@ declare module 'orca/testing' {
   export type MockEditorEdit = {
     baseVersion: number
     content: EditorContent
-    /** The refusal's code, such as `conflict`; absent when Orca applied the edit. */
+    /** The refusal's code, such as `conflict`; absent when Agent Loft applied the edit. */
     refused?: string
   }
   export type MockEditorHost = {
-    /** The frame API, also installed as `globalThis.orca`. */
-    readonly orca: OrcaFrameApi
-    /** The file as Orca holds it now; undefined for a bytes file. */
+    /** The frame API, also installed as `globalThis.loft`. */
+    readonly loft: LoftFrameApi
+    /** The file as Agent Loft holds it now; undefined for a bytes file. */
     readonly text: string | undefined
     readonly bytes: Uint8Array | undefined
     /** Rises with each document sent to the editor. */
@@ -130,15 +130,15 @@ declare module 'orca/testing' {
     /** Refuses the next edit with `conflict`, after landing `outside` first when given. */
     conflictNext(outside?: string | ArrayBuffer | Uint8Array): void
     /** As a save does: asks the editor for pending edits and waits for its answer (1 s);
-     *  rejects, as Orca refuses to save, after an edit too large to apply. */
+     *  rejects, as Agent Loft refuses to save, after an edit too large to apply. */
     flush(): Promise<void>
     setTheme(colorScheme: 'light' | 'dark'): void
-    /** Removes `globalThis.orca`. */
+    /** Removes `globalThis.loft`. */
     dispose(): void
   }
   /**
-   * A stand-in for Orca's custom editor host, backed by an in-memory file: installs
-   * `globalThis.orca` with the real frame shell's document API and `session()`, so sync logic
+   * A stand-in for Agent Loft's custom editor host, backed by an in-memory file: installs
+   * `globalThis.loft` with the real frame shell's document API and `session()`, so sync logic
    * tests in Node. Answers only document calls. One at a time: a new one disposes the last.
    */
   export function mockEditorHost(
@@ -158,7 +158,7 @@ declare module 'orca/testing' {
     persisted?: { plugin?: Record<string, unknown>; workspace?: Record<string, unknown> }
   }
   export type PanelModule = {
-    default?: () => OrcaNode
+    default?: () => LoftNode
     setup?: (ctx: PanelContext) => void | (() => void)
   }
   type Target = TestElement | TestQuery
@@ -166,9 +166,9 @@ declare module 'orca/testing' {
   export type TestPanel = {
     readonly host: MockHost
     readonly errors: readonly PanelIssue[]
-    /** Props and components Orca would drop, as Orca would warn. */
+    /** Props and components Agent Loft would drop, as Agent Loft would warn. */
     readonly warnings: readonly string[]
-    /** Host calls Orca would refuse (a missing capability, no press), even ones the panel caught. */
+    /** Host calls Agent Loft would refuse (a missing capability, no press), even ones the panel caught. */
     readonly refusals: readonly MockHostRefusal[]
     /** What persisted atoms hold now, by scope and key; `storage` is the plugin's storage. */
     readonly persisted: {
@@ -211,17 +211,17 @@ declare module 'orca/testing' {
     collapse(target: Target, key: string): Promise<void>
     selectItem(target: Target, key: string): Promise<void>
     activateItem(target: Target, key: string): Promise<void>
-    /** Tree: the items Orca shows expanded. */
+    /** Tree: the items Agent Loft shows expanded. */
     expandedOf(target: Target): string[]
-    /** Table: the column keys Orca shows at `width` px (wide when omitted), after `hideBelow`. */
+    /** Table: the column keys Agent Loft shows at `width` px (wide when omitted), after `hideBelow`. */
     columnsOf(target: Target, view?: { width?: number }): string[]
-    /** Table: row keys in the order Orca draws them. */
+    /** Table: row keys in the order Agent Loft draws them. */
     rowsOf(target: Target): string[]
-    /** What Orca shows in a value control: text, a flag, a number, a tab, or selected keys. */
+    /** What Agent Loft shows in a value control: text, a flag, a number, a tab, or selected keys. */
     valueOf(target: Target): unknown
-    /** An Orca event: `theme`, or a workspace or agent event the panel subscribed to. */
-    emit<E extends keyof OrcaEvents>(event: E, payload: OrcaEvents[E]): Promise<void>
-    /** What the plugin's worker posts with `orca.panels.post`; `plugin.on` handlers hear it. */
+    /** An Agent Loft event: `theme`, or a workspace or agent event the panel subscribed to. */
+    emit<E extends keyof LoftEvents>(event: E, payload: LoftEvents[E]): Promise<void>
+    /** What the plugin's worker posts with `loft.panels.post`; `plugin.on` handlers hear it. */
     post<K extends keyof PluginPanelEvents>(event: K, payload: PluginPanelEvents[K]): Promise<void>
     post<N extends string>(
       event: Undeclared<N, PluginPanelEvents>,
@@ -235,17 +235,17 @@ declare module 'orca/testing' {
   }
   /**
    * Mounts a panel module (`import * as panel from './panel'`) or its component, with the real
-   * runtime and Orca's own checks, and resolves once it has drawn. Mounting again starts over:
+   * runtime and Agent Loft's own checks, and resolves once it has drawn. Mounting again starts over:
    * every atom goes back to its initial value.
    */
   export function mount(
-    target: PanelModule | (() => OrcaNode),
+    target: PanelModule | (() => LoftNode),
     options?: MountOptions
   ): Promise<TestPanel>
 
   /** A worker `main` module: `import * as worker from './worker'`. */
   export type WorkerModule = {
-    default?: (orca: OrcaWorkerApi) => unknown
+    default?: (loft: LoftWorkerApi) => unknown
     deactivate?: () => unknown
     [name: string]: unknown
   }
@@ -255,25 +255,25 @@ declare module 'orca/testing' {
     events?: readonly string[]
     /** Commands it may register; defaults to the manifest's `contributes.commands`. */
     commands?: readonly string[]
-    /** Hooks Orca runs through it (a name, or `{ event, onError }`); defaults to the manifest's
+    /** Hooks Agent Loft runs through it (a name, or `{ event, onError }`); defaults to the manifest's
      *  `contributes.hooks`. */
     hooks?: readonly (string | { event: string; onError?: 'pass' | 'deny' })[]
   }
-  /** What a hook chain decided: Orca goes on with `event` (as changed), or a handler refused. */
+  /** What a hook chain decided: Agent Loft goes on with `event` (as changed), or a handler refused. */
   export type HookDecision<H extends PluginHookName> =
     | { kind: 'continue'; event: PluginHooks[H]['event'] }
     | { kind: 'deny'; reason: string }
   export type TestWorker = {
     readonly host: MockHost
-    /** What the worker passed to `orca.log`. */
+    /** What the worker passed to `loft.log`. */
     readonly logs: readonly string[]
     readonly refusals: readonly MockHostRefusal[]
-    /** What the worker sent with `orca.panels.post`, in order. */
+    /** What the worker sent with `loft.panels.post`, in order. */
     readonly posts: readonly { event: string; payload?: unknown; panel?: string }[]
-    /** Delivers an event as Orca would (checked against Orca's payload schema) and waits for every handler. */
+    /** Delivers an event as Agent Loft would (checked against Agent Loft's payload schema) and waits for every handler. */
     emit<E extends PluginEventName>(event: E, payload: PluginEvents[E]): Promise<void>
     readonly hooks: {
-      /** Runs a hook as Orca would, with this worker as the only plugin: the same deadline, the
+      /** Runs a hook as Agent Loft would, with this worker as the only plugin: the same deadline, the
        *  fields `next` may change, and the same checks on its result. A throw or timeout counts as
        *  passing and lands in `logs`. */
       fire<H extends PluginHookName>(
@@ -283,7 +283,7 @@ declare module 'orca/testing' {
     }
     /** Runs a registered command and resolves with its result. */
     command(commandId: string, args?: unknown): Promise<unknown>
-    /** A panel's `plugin.request`, answered by the worker's `orca.panels.handle`; `panel` names the
+    /** A panel's `plugin.request`, answered by the worker's `loft.panels.handle`; `panel` names the
      *  calling panel's contribution id. An unhandled name rejects with `unknown_method`. */
     request<K extends keyof PluginRequests>(
       name: K,
@@ -299,25 +299,25 @@ declare module 'orca/testing' {
     deactivate(): Promise<void>
   }
   /**
-   * Calls the worker's default-exported `activate(orca)` with the `orca` object Orca passes, backed
-   * by `mockHost` (worker methods, the manifest's capabilities). `.ts` mains load as Orca loads them.
+   * Calls the worker's default-exported `activate(loft)` with the `loft` object Agent Loft passes, backed
+   * by `mockHost` (worker methods, the manifest's capabilities). `.ts` mains load as Agent Loft loads them.
    */
   export function mountWorker(
     module: WorkerModule,
     options?: MountWorkerOptions
   ): Promise<TestWorker>
 
-  /** One render `orca plugin check` makes: the host it runs on, persisted values, and Orca events
+  /** One render `agent-loft plugin check` makes: the host it runs on, persisted values, and Agent Loft events
    *  delivered after it first draws. */
   export type CheckScenario = MockHostOptions & {
     persisted?: MountOptions['persisted']
     theme?: 'light' | 'dark'
     events?: readonly {
-      [E in keyof OrcaEvents]: { event: E; payload: OrcaEvents[E] }
-    }[keyof OrcaEvents][]
+      [E in keyof LoftEvents]: { event: E; payload: LoftEvents[E] }
+    }[keyof LoftEvents][]
   }
   /**
-   * Named scenarios for `orca plugin check`, as the default export of `<entry>.check.ts` beside the
+   * Named scenarios for `agent-loft plugin check`, as the default export of `<entry>.check.ts` beside the
    * panel (`src/panel.check.ts` for `src/panel.tsx`). Check renders the panel once per scenario,
    * with the plugin's worker on the same host; without the file it renders once with defaults.
    */

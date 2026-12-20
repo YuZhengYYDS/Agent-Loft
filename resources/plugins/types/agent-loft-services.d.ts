@@ -1,10 +1,10 @@
 // Author typings for what a plugin reaches outside its own UI: shell and files, events, the panel
-// ↔ worker contract and the plugin's own storage, settings and secrets. Merges into module 'orca'
-// (orca.d.ts), which components panels import; 'orca/host' re-exports the shared types for frames
+// ↔ worker contract and the plugin's own storage, settings and secrets. Merges into module 'agent-loft'
+// (agent-loft.d.ts), which components panels import; 'agent-loft/host' re-exports the shared types for frames
 // and workers. Mirrors declarative-sdk.ts, plugin-panel-shell-facades.ts and
 // plugin-worker-orca-api.ts.
 
-declare module 'orca' {
+declare module 'agent-loft' {
   /** Needs a press on one of the panel's controls; see "User gestures". */
   export const shell: {
     openExternal(url: string): Promise<HostMethods['shell.openExternal']['result']>
@@ -17,25 +17,25 @@ declare module 'orca' {
   }
   /** Events a panel can subscribe to: the theme, and workspace and agent events (each needs the
    *  read capability of its domain: `workspace:read` or `agent:read`). */
-  export type OrcaEvents = {
+  export type LoftEvents = {
     theme: { colorScheme: 'light' | 'dark' }
   } & PluginEvents
-  export function on<E extends keyof OrcaEvents>(
+  export function on<E extends keyof LoftEvents>(
     event: E,
-    handler: (payload: OrcaEvents[E]) => void
+    handler: (payload: LoftEvents[E]) => void
   ): Disposable
   /**
    * Your panel ↔ worker contract, declared once with declaration merging and imported by both
    * sides, so requests and their answers are typed end to end:
    *
-   *     declare module 'orca' {
+   *     declare module 'agent-loft' {
    *       interface PluginRequests { 'todos.list': { input: { done?: boolean }; output: Todo[] } }
    *       interface PluginPanelEvents { 'todos.changed': { count: number } }
    *     }
    */
   // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface
   export interface PluginRequests {}
-  /** Events your worker sends with `orca.panels.post(event, payload)`. */
+  /** Events your worker sends with `loft.panels.post(event, payload)`. */
   // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface
   export interface PluginPanelEvents {}
   /** What a declared request takes; `undefined` when it declares no `input`. */
@@ -60,7 +60,7 @@ declare module 'orca' {
   export type Undeclared<N extends string, Declared> = N extends keyof Declared ? never : N
   /** Your plugin's own worker. */
   export type PluginBridgeApi = {
-    /** Runs the worker handler `orca.panels.handle(name)` registered, starting the worker if it
+    /** Runs the worker handler `loft.panels.handle(name)` registered, starting the worker if it
      *  is not running. Rejects with `unknown_method` (no such handler), `timeout`, `unavailable`
      *  (no worker), or the `code` the handler threw. */
     request<K extends keyof PluginRequests>(
@@ -72,7 +72,7 @@ declare module 'orca' {
       input?: JsonValue,
       options?: PluginRequestOptions
     ): Promise<JsonValue>
-    /** What the worker posts with `orca.panels.post(event, payload)`. */
+    /** What the worker posts with `loft.panels.post(event, payload)`. */
     on<K extends keyof PluginPanelEvents>(
       event: K,
       handler: (payload: PluginPanelEvents[K]) => void

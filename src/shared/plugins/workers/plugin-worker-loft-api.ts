@@ -1,4 +1,4 @@
-/** The `orca` object a worker's `activate(orca)` receives; shared so orca/testing hands tests the same one. */
+/** The `orca` object a worker's `activate(loft)` receives; shared so orca/testing hands tests the same one. */
 import type { PluginEventName } from '../manifest/plugin-manifest'
 import { PLUGIN_V1_EVENT_ALIASES } from '../contributions/plugin-event-contribution'
 import { isPluginHookName, type PluginHookName } from '../contributions/plugin-hook-contribution'
@@ -26,7 +26,7 @@ type HostCall = (
 ) => Promise<unknown>
 type DataListener = (change: { key: string }) => void
 
-/** API surface handed to a plugin's `activate(orca)` export (host API 1). */
+/** API surface handed to a plugin's `activate(loft)` export (host API 1). */
 export type PluginWorkerOrcaApi = {
   api: { readonly major: number; readonly minor: number }
   commands: {
@@ -180,10 +180,10 @@ export function createPluginWorkerOrcaApi(input: {
     hooks: Object.freeze({
       on(event: PluginHookName, handler: PluginHookHandler) {
         if (!isPluginHookName(event)) {
-          throw new TypeError(`orca.hooks.on: unknown hook ${String(event)}`)
+          throw new TypeError(`loft.hooks.on: unknown hook ${String(event)}`)
         }
         if (typeof handler !== 'function') {
-          throw new TypeError('orca.hooks.on needs a handler function')
+          throw new TypeError('loft.hooks.on needs a handler function')
         }
         const handlers = tables.hooks.get(event) ?? new Set()
         tables.hooks.set(event, handlers)
@@ -199,7 +199,7 @@ export function createPluginWorkerOrcaApi(input: {
       handle(name: string, handler: PluginPanelRequestHandler) {
         pluginBridgeNameSchema.parse(name)
         if (typeof handler !== 'function') {
-          throw new TypeError('orca.panels.handle needs a handler function')
+          throw new TypeError('loft.panels.handle needs a handler function')
         }
         tables.panelRequests.set(name, handler)
         return {

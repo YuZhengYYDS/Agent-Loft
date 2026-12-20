@@ -272,7 +272,7 @@ export async function mountPanel(
       emit(event, payload)
       await settled()
     },
-    /** What the plugin's worker posts with `orca.panels.post`; `plugin.on` handlers hear it. */
+    /** What the plugin's worker posts with `loft.panels.post`; `plugin.on` handlers hear it. */
     async post(event: string, payload: unknown): Promise<void> {
       data.post(event, payload)
       await settled()

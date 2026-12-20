@@ -24,7 +24,7 @@ export const PLUGIN_FRAME_TRANSPORT_GLOBAL = '__orcaPluginFrameTransport'
 export const PLUGIN_DECLARATIVE_POST_GLOBAL = '__orcaDeclarativePost'
 /** Orca-served files under the reserved prefix (plugin-frame-protocol.ts). */
 export const PLUGIN_DECLARATIVE_HOST_FILE = 'declarative-host.html'
-export const PLUGIN_DECLARATIVE_RUNTIME_FILE = 'orca-runtime.mjs'
+export const PLUGIN_DECLARATIVE_RUNTIME_FILE = 'agent-loft-runtime.mjs'
 /** Paths under this prefix are reserved for files Orca ships; plugin files there are never served. */
 export const PLUGIN_FRAME_RESERVED_SEGMENT = '__orca'
 

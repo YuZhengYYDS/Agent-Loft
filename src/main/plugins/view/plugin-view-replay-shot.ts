@@ -35,7 +35,9 @@ export async function shootPluginReplay(
       `The scenario's tree is invalid: ${parsed.error}`,
       {
         reason: 'invalid_tree',
-        nextSteps: ['`orca plugin check` shows what the panel draws and why Agent Loft refuses it.']
+        nextSteps: [
+          '`agent-loft plugin check` shows what the panel draws and why Agent Loft refuses it.'
+        ]
       }
     )
   }

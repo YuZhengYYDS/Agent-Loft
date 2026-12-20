@@ -1,18 +1,24 @@
 import type { PluginCatalogRelease } from '../catalog/plugin-catalog-release'
 import { satisfiesOrcaEngineRange } from './plugin-manifest'
+import { OLD_PLUGIN_ENGINES_MESSAGE, usesOnlyOldPluginEngines } from './plugin-sdk-names'
 
 /** Newest manifest format this build reads. */
 export const PLUGIN_MANIFEST_VERSION_CURRENT = 2
 
-/** Lenient pre-read of a manifest the strict schema rejected. A plugin built for a newer Orca
+/** Lenient pre-read of a manifest the strict schema rejected. A plugin built for a newer Agent Loft
  *  fails on fields this build has never heard of; naming the version gap is the useful fix. */
 export function pluginManifestCompatibilityError(raw: unknown, hostVersion: string): string | null {
   if (typeof raw !== 'object' || raw === null) {
     return null
   }
+  if (usesOnlyOldPluginEngines(raw)) {
+    return OLD_PLUGIN_ENGINES_MESSAGE
+  }
   const engines = 'engines' in raw ? raw.engines : undefined
   const range =
-    typeof engines === 'object' && engines !== null && 'orca' in engines ? engines.orca : undefined
+    typeof engines === 'object' && engines !== null && 'agent-loft' in engines
+      ? engines['agent-loft']
+      : undefined
   // Why only the leading floor: a later range grammar (`>=1.6.0 <2`) must still name the gap here.
   const floor = typeof range === 'string' ? /^\s*(>=\d+\.\d+\.\d+)/.exec(range)?.[1] : undefined
   if (typeof range === 'string' && floor && !satisfiesOrcaEngineRange(hostVersion, floor)) {
@@ -24,7 +30,7 @@ export function pluginManifestCompatibilityError(raw: unknown, hostVersion: stri
     Number.isInteger(version) &&
     version > PLUGIN_MANIFEST_VERSION_CURRENT
   ) {
-    return `requires Orca support for manifest format ${version} (this is ${hostVersion})`
+    return `requires Agent Loft support for manifest format ${version} (this is ${hostVersion})`
   }
   return null
 }

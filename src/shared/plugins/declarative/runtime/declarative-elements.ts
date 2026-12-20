@@ -5,17 +5,17 @@ export const Fragment = Symbol.for('orca.declarative.fragment')
 
 export type OrcaProps = Record<string, unknown>
 /** Loosely typed on purpose: author-facing prop types live in the published `orca` typings. */
-export type OrcaComponent = (props: OrcaProps) => unknown
-export type OrcaElementType = string | typeof Fragment | OrcaComponent
+export type LoftComponent = (props: OrcaProps) => unknown
+export type OrcaElementType = string | typeof Fragment | LoftComponent
 
-export type OrcaElement = {
+export type LoftElement = {
   readonly $$typeof: typeof ORCA_ELEMENT
   readonly type: OrcaElementType
   readonly props: OrcaProps
   readonly key: string | undefined
 }
 
-export function isOrcaElement(value: unknown): value is OrcaElement {
+export function isOrcaElement(value: unknown): value is LoftElement {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -24,7 +24,7 @@ export function isOrcaElement(value: unknown): value is OrcaElement {
   )
 }
 
-function createElement(type: OrcaElementType, props: OrcaProps, key: unknown): OrcaElement {
+function createElement(type: OrcaElementType, props: OrcaProps, key: unknown): LoftElement {
   return Object.freeze({
     $$typeof: ORCA_ELEMENT,
     type,
@@ -34,7 +34,7 @@ function createElement(type: OrcaElementType, props: OrcaProps, key: unknown): O
 }
 
 /** Automatic runtime (`jsx`/`jsxs`/`jsxDEV`): children arrive inside `props`. */
-export function jsx(type: OrcaElementType, props: OrcaProps | null, key?: unknown): OrcaElement {
+export function jsx(type: OrcaElementType, props: OrcaProps | null, key?: unknown): LoftElement {
   const { key: propKey, ...rest } = props ?? {}
   return createElement(type, rest, key ?? propKey)
 }
@@ -44,7 +44,7 @@ export function h(
   type: OrcaElementType,
   props: OrcaProps | null,
   ...children: unknown[]
-): OrcaElement {
+): LoftElement {
   const { key, ...rest } = props ?? {}
   if (children.length > 0) {
     rest.children = children.length === 1 ? children[0] : children

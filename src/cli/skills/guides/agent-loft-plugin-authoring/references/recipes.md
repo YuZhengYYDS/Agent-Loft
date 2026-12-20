@@ -10,16 +10,16 @@ plugin is `trusted-worker`. `AGENT_LOFT plugin create <dir> --template worker-pa
 (protocol, worker, panel and tests for both); example `hello-worker-panel` adds settings and events.
 
 - Declare the contract once in a file both include (`src/protocol.ts`):
-  `declare module 'orca' { interface PluginRequests { 'todos.list': { input: { done?: boolean }; output: Todo[] } } interface PluginPanelEvents { 'todos.changed': { count: number } } }`.
+  `declare module 'agent-loft' { interface PluginRequests { 'todos.list': { input: { done?: boolean }; output: Todo[] } } interface PluginPanelEvents { 'todos.changed': { count: number } } }`.
   Declared names are typed on both sides; any other name carries JSON.
-- Worker: `orca.panels.handle(name, async (input, { panel, signal }) => output)` answers;
-  `orca.panels.post(event, payload, { panel? })` pushes to every open panel of the plugin, or to
+- Worker: `loft.panels.handle(name, async (input, { panel, signal }) => output)` answers;
+  `loft.panels.post(event, payload, { panel? })` pushes to every open panel of the plugin, or to
   `panel.id` from a request. Answers are JSON (1 MiB); posts 256 KiB, 200 per 10 s.
-- Panel: `plugin.request(name, input, { signal, timeoutMs })` (frames: `orca.plugin.request`)
+- Panel: `plugin.request(name, input, { signal, timeoutMs })` (frames: `loft.plugin.request`)
   starts the worker when needed; `plugin.on(event, handler)` hears posts. It rejects with
   `unknown_method` (no handler), `timeout` (default 30 s, max 120 s; the handler's `signal` aborts
   then and when the panel closes), `unavailable` (no worker), or the `code` the handler threw.
-- The worker's `main` must `export default function activate(orca)`; a named
+- The worker's `main` must `export default function activate(loft)`; a named
   `export function activate` is never called. It runs once when the worker starts; an optional
   `export function deactivate()` is awaited before it stops. An idle worker stops and restarts on
   its next command, event or panel request.
@@ -31,7 +31,7 @@ plugin is `trusted-worker`. `AGENT_LOFT plugin create <dir> --template worker-pa
 - Every surface shares the plugin's `storage` (`storage:own`), `settings` (`settings:own`) and
   `secrets` (`secrets:own`), each with `onDidChange(({ key }) => ...)` heard on all surfaces.
 - `atom('todos', [], { persist: 'storage' })` keeps an atom in storage under its key: the worker
-  reads `orca.storage.get('todos')`, and its writes update the atom. Unversioned.
+  reads `loft.storage.get('todos')`, and its writes update the atom. Unversioned.
 - `contributes.settings` (with `settings:own`) declares settings the user edits under the plugin
   in Agent Loft's Settings: `{ key, title, type: 'string'|'number'|'integer'|'boolean', default, enum,
   minimum, maximum, multiline, ... }`. `settings.get(key)` reads the user's value or the default.
@@ -39,7 +39,7 @@ plugin is `trusted-worker`. `AGENT_LOFT plugin create <dir> --template worker-pa
 ## Live agent status in a panel
 
 `sandboxed-ui` is enough; capabilities `agent:read` and `workspace:read`. Panels hear workspace and
-agent events with `on(...)` (frames: `orca.on`) without `contributes.events`.
+agent events with `on(...)` (frames: `loft.on`) without `contributes.events`.
 
 1. In `setup(ctx)`, `host.call('agents.list')` once: each agent's `terminalId`, `title`, `agent`,
    `state` and `stateStartedAt` in the focused workspace.
@@ -57,18 +57,18 @@ agent events with `on(...)` (frames: `orca.on`) without `contributes.events`.
 ## Reacting to events in a worker
 
 List each in `contributes.events` (`{ "on": "<event>" }`) with the capability `references/events.md`
-shows, then `orca.events.on(event, handler)` in `activate(orca)`. Fire one at the dev plugin with
+shows, then `loft.events.on(event, handler)` in `activate(loft)`. Fire one at the dev plugin with
 `AGENT_LOFT plugin dev emit . <event> --data '<json>'`, or unit-test it with `mountWorker` (see
 `references/workflow.md`).
 
 ## A status bar item a worker updates
 
 Declare it in `contributes.statusBarItems` (`{ "id", "text"?, "icon"?, "tone"?, "tooltip"?,
-"command"? }`, `engines.orca` `>=1.4.248`); a static item needs only `declarative`, and pressing it
+"command"? }`, `engines["agent-loft"]` `>=1.4.248`); a static item needs only `declarative`, and pressing it
 runs `command`, one of the plugin's own `contributes.commands`. Items sit on the right; add
-`"alignment": "left"` (`engines.orca` `>=1.4.300`) to put one at the left edge, before the usage
+`"alignment": "left"` (`engines["agent-loft"]` `>=1.4.300`) to put one at the left edge, before the usage
 meters. From a worker, change it with
-`orca.host.call('statusBar.update', { id, text, tone, tooltip, visible })`; fields you leave out
+`loft.host.call('statusBar.update', { id, text, tone, tooltip, visible })`; fields you leave out
 keep their value and `visible: false` hides it. Bind a key to the same command with
 `contributes.keybindings` (`{ "command", "key": "Mod+Shift+K" }`).
 `AGENT_LOFT plugin shot <plugin-key> --status-bar` saves a PNG of the status bar with the item drawn.
@@ -76,12 +76,12 @@ keep their value and `visible: false` hides it. Bind a key to the same command w
 ## Changing or refusing what Agent Loft does (hooks)
 
 `trusted-worker` with `main`; list each hook in `contributes.hooks` (`{ "event": "terminal.send" }`)
-and set `engines.orca` to at least `>=1.4.248`. Events, results and what `next` may change are in
+and set `engines["agent-loft"]` to at least `>=1.4.248`. Events, results and what `next` may change are in
 `references/host-api.md` (Hooks). Start from `AGENT_LOFT plugin create <dir> --template hook`.
 
 ```ts
-export default function activate(orca: OrcaWorkerApi) {
-  orca.hooks.on('terminal.send', (event) => {
+export default function activate(loft: LoftWorkerApi) {
+  loft.hooks.on('terminal.send', (event) => {
     if (event.text.includes('rm -rf /')) return { deny: 'blocked by my mod' }
     // Returning nothing passes the event on unchanged; `next({ ...event, text })` rewrites it.
   })
@@ -105,8 +105,8 @@ can't be detected yet.
 Return `{ deny }` to stop, nothing (or `next(event)`) to pass. Past 2 s or on a throw Agent Loft carries
 on as if the hook passed and logs it (`AGENT_LOFT plugin logs`); a guard that must fail closed lists the
 hook as `{ "event": "terminal.send", "onError": "deny" }`. Decide before any other awaited call:
-`await orca.host.call('notifications.show', …)` ahead of `return { deny }` can throw or time out and
-let the action through, so count blocks after deciding (`void orca.host.call(...)`). Unit-test with
+`await loft.host.call('notifications.show', …)` ahead of `return { deny }` can throw or time out and
+let the action through, so count blocks after deciding (`void loft.host.call(...)`). Unit-test with
 `(await mountWorker(worker)).hooks.fire('terminal.send', event)`, which returns
 `{ kind: 'continue', event }` or `{ kind: 'deny', reason }`; against the loaded dev plugin,
 `AGENT_LOFT plugin dev hook . terminal.send --data '<json>'` prints the same decision.
@@ -115,19 +115,19 @@ let the action through, so count blocks after deciding (`void orca.host.call(...
 
 A `sandboxed-ui` custom editor around a canvas or diagram library; start from
 `AGENT_LOFT plugin create <dir> --template editor`. Set `"frame": "isolated"` on the editor
-(`engines.orca` `>=1.4.248`) so browser clients open the file in Source instead of a fallback.
+(`engines["agent-loft"]` `>=1.4.248`) so browser clients open the file in Source instead of a fallback.
 There is no bundler or network: copy the library's ESM build into the plugin and map it,
 `<script type="importmap">{ "imports": { "lib": "./vendor/lib.js" } }</script>` (16 MiB a script,
 1 MiB a `.ts` file; no `eval`). For types, write a small declaration beside the copied file
 (`vendor/lib.d.ts` for `lib.js`, `.d.mts` for `.mjs`) with only the exports you use, and import
 it by relative path; a package's split `.d.ts` files rarely resolve once copied. Style from the `--orca-*` variables in `references/host-api.md`
-and redo it on `orca.on('theme', ...)`. Agent Loft keeps no undo for editors: the library's own undo
+and redo it on `loft.on('theme', ...)`. Agent Loft keeps no undo for editors: the library's own undo
 gets Cmd/Ctrl+Z.
 
 ```ts
 // editor/sync.ts: the only code that talks to Agent Loft; merge by id, never by array position.
 export const start = () =>
-  orca.document.session<Scene>({
+  loft.document.session<Scene>({
     decode: (content) => (content.kind === 'text' ? JSON.parse(content.text) : { elements: [] }),
     encode: (scene) => ({ kind: 'text', text: JSON.stringify(scene) }),
     merge: (base, outside, mine) => mergeById(base, outside, mine)
@@ -136,7 +136,7 @@ export const start = () =>
 // library.onChange((scene) => doc.change(scene)), doc.onReplace((scene) => library.load(scene)).
 
 // editor/sync.test.ts, run by `AGENT_LOFT plugin test`:
-import { assert, mockEditorHost, test } from 'orca/testing'
+import { assert, mockEditorHost, test } from 'agent-loft/testing'
 test('merges an agent write that lands while an edit waits', async () => {
   const host = mockEditorHost({ text: '{"elements":[]}' })
   const doc = await (await import('./sync.ts')).start()
@@ -173,8 +173,8 @@ replacement) need `workspace:write` and the desktop app. Panels get none.
 ## Replacing one of Agent Loft's own actions
 
 Give a worker command `"replaces": "view.tasks"` (any action a declarative `action` may name;
-`engines.orca` `>=1.4.248`) and register it with `orca.commands.register`. Agent Loft runs it when that
+`engines["agent-loft"]` `>=1.4.248`) and register it with `loft.commands.register`. Agent Loft runs it when that
 action fires from its shortcut, the palette or a menu, and its own action when the worker fails or
-takes over 2 s. To wrap Agent Loft's own, call `orca.host.call('commands.run', { action: 'view.tasks' })`
+takes over 2 s. To wrap Agent Loft's own, call `loft.host.call('commands.run', { action: 'view.tasks' })`
 (`workspace:write`) from the command: it always runs the built-in. The person can switch the
 replacement back on the plugin's page.

@@ -16,9 +16,9 @@ const scriptJson = (value: unknown): string => JSON.stringify(value).replaceAll(
  */
 export function buildPluginDeclarativeHostBody(entry: string): string {
   const imports = {
-    orca: RUNTIME_PATH,
-    'orca/jsx-runtime': RUNTIME_PATH,
-    'orca/jsx-dev-runtime': RUNTIME_PATH
+    'agent-loft': RUNTIME_PATH,
+    'agent-loft/jsx-runtime': RUNTIME_PATH,
+    'agent-loft/jsx-dev-runtime': RUNTIME_PATH
   }
   const entryPath = `/${normalizePluginManifestEntryPath(entry).split('/').map(encodeURIComponent).join('/')}`
   return (
@@ -39,7 +39,7 @@ export function buildPluginDeclarativeHostBody(entry: string): string {
     '} catch (error) {\n' +
     // The runtime's report names the plugin file and line; the fallback covers a runtime that failed.
     "  if (runtime && typeof runtime.report === 'function') runtime.report(error)\n" +
-    // Why the console too: main routes guest console errors to `orca plugin logs`.
+    // Why the console too: main routes guest console errors to `agent-loft plugin logs`.
     '  else { console.error((error && error.stack) || String(error)); report(error) }\n' +
     '}\n' +
     '</script>\n'

@@ -15,7 +15,7 @@ const { validatePluginFile, pluginManifestWarnings, parsePluginFileText } = load
   'installation/plugin-file-validation.ts'
 )
 const { parsePluginManifest } = loadPluginSchemaModule('manifest/plugin-manifest.ts')
-// Why the CLI's main entry: `orca plugin validate` and `release-entry` run these same checks, and
+// Why the CLI's main entry: `agent-loft plugin validate` and `release-entry` run these same checks, and
 // the printed contentHash must be what Orca computes at install.
 const { pluginCatalogReleaseForHead } = loadPluginSchemaModule(
   '../../main/plugins/catalog/plugin-catalog-release-entry.ts'
@@ -23,11 +23,11 @@ const { pluginCatalogReleaseForHead } = loadPluginSchemaModule(
 const { validateDeclaredPluginArtifacts, validatePluginInstallContent } = loadPluginSchemaModule(
   '../../main/plugins/artifacts/plugin-artifact-validation.ts'
 )
-// Why shared: `orca plugin validate` runs these same host-call checks.
+// Why shared: `agent-loft plugin validate` runs these same host-call checks.
 const { validatePluginHostCalls } = loadPluginSchemaModule(
   '../../main/plugins/artifacts/plugin-host-call-validation.ts'
 )
-// Why shared: `orca plugin validate` runs these same strict artifact checks.
+// Why shared: `agent-loft plugin validate` runs these same strict artifact checks.
 const { strictPluginArtifactErrors, strictPluginArtifactWarnings } = loadPluginSchemaModule(
   'authoring/plugin-strict-artifact-checks.ts'
 )
@@ -68,7 +68,9 @@ async function installContentErrors(root, manifest) {
   return errors
 }
 
-const { selectedPathSync, manifestFiles } = loadPluginSchemaModule('../project-file-paths.ts')
+const { authoringManifestPathSync, manifestFiles } = loadPluginSchemaModule(
+  '../project-file-paths.ts'
+)
 const targets = process.argv.slice(2)
 if (targets.length === 0) {
   console.error(
@@ -83,10 +85,22 @@ for (const target of targets) {
     failed = true
     continue
   }
-  const files = statSync(target).isDirectory()
-    ? [selectedPathSync(target, manifestFiles), path.join(target, 'orca-catalog.json')]
-        .filter((file) => existsSync(file))
-    : [path.basename(target) === manifestFiles[1] ? selectedPathSync(path.dirname(target), manifestFiles) : target]
+  let files
+  try {
+    files = statSync(target).isDirectory()
+      ? [authoringManifestPathSync(target), path.join(target, 'orca-catalog.json')].filter((file) =>
+          existsSync(file)
+        )
+      : [
+          path.basename(target) === manifestFiles[1]
+            ? authoringManifestPathSync(path.dirname(target))
+            : target
+        ]
+  } catch (error) {
+    console.error(`${target}: ${error instanceof Error ? error.message : String(error)}`)
+    failed = true
+    continue
+  }
   if (files.length === 0) {
     console.error(`${target}: no agent-loft-plugin.json or orca-catalog.json`)
     failed = true

@@ -37,7 +37,7 @@ export type PluginDevEmitService = PluginDevFolderLookup & {
 export type PluginDevEmitResult = {
   pluginKey: string
   event: PluginEventName
-  /** `panels`: open panels of this plugin that subscribed with `orca.on(event)`. */
+  /** `panels`: open panels of this plugin that subscribed with `loft.on(event)`. */
   delivered: { worker: boolean; panels: number }
 }
 
@@ -107,7 +107,7 @@ function skipError(
     case 'not-subscribed':
       return new PluginCliError('invalid_argument', `Nothing in ${key} listens for ${event}.`, {
         nextSteps: [
-          `A worker hears it with { "on": "${event}" } in contributes.events; an open panel hears it once it calls orca.on('${event}', …).${capabilityNote(event)}`
+          `A worker hears it with { "on": "${event}" } in contributes.events; an open panel hears it once it calls loft.on('${event}', …).${capabilityNote(event)}`
         ]
       })
     case 'not-approved':
@@ -120,7 +120,9 @@ function skipError(
       return new PluginCliError(
         'invalid_argument',
         `${key} was not granted ${PLUGIN_EVENT_CAPABILITY[event] ?? 'approval'}, which ${event} needs.`,
-        { nextSteps: ['Add the capability, then reload with `agent-loft plugin dev reload <dir>`.'] }
+        {
+          nextSteps: ['Add the capability, then reload with `agent-loft plugin dev reload <dir>`.']
+        }
       )
   }
 }
@@ -139,7 +141,7 @@ export function assertPluginSystemEnabled(service: {
   }
 }
 
-/** `orca plugin dev emit`: one event through the real delivery rules, at one development plugin. */
+/** `agent-loft plugin dev emit`: one event through the real delivery rules, at one development plugin. */
 export async function emitPluginDevEvent(input: {
   service: PluginDevEmitService
   target: PluginDevFolderTarget

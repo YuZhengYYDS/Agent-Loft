@@ -2,7 +2,7 @@ import { describePluginErrorForLog } from './declarative-error-location'
 import { sliceAtCodeUnitLimit } from '../../../text/surrogate-safe-text-slice'
 import { PLUGIN_DECLARATIVE_MESSAGES } from '../plugin-declarative-message-names'
 import { hostAtom, read, subscribeAtom, trackAtomReads, type OrcaAtom } from './declarative-atoms'
-import type { OrcaComponent } from './declarative-elements'
+import type { LoftComponent } from './declarative-elements'
 import type {
   OrcaDeclarativeRuntime,
   OrcaDisposable,
@@ -49,7 +49,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
   )
   const panel = createPanelContext(retention.start)
   const { context } = panel
-  let component: OrcaComponent | null = null
+  let component: LoftComponent | null = null
   let revision = 0
   let lastRenderAt = Number.NEGATIVE_INFINITY
   /** Callback tables by revision: the one on screen (accepted) plus every newer one. */
@@ -88,7 +88,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
   }
 
   function report(error: unknown): void {
-    // Main routes guest console errors to `orca plugin logs`; this text is located like the banner.
+    // Main routes guest console errors to `agent-loft plugin logs`; this text is located like the banner.
     console.error(describePluginErrorForLog(error))
     const stack =
       error instanceof Error && error.stack ? sliceAtCodeUnitLimit(error.stack, 8192) : undefined

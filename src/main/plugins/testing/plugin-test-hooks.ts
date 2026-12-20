@@ -1,11 +1,16 @@
-import { manifestFiles, selectedPathSync } from '../../../shared/project-file-paths'
 /**
- * Node module hooks for running a plugin's own tests in plain Node: `orca` and `orca/testing`
- * resolve to the files Orca ships beside this one, and plugin sources (.ts, .tsx, .mts, .jsx) are
- * transpiled and resolved exactly as Orca's build-less loader does, so a test runs the code Orca
- * runs. Bundled to resources/plugins/declarative/orca-test-hooks.mjs (see orca-test-register.mjs).
+ * Node module hooks for running a plugin's own tests in plain Node: `agent-loft` and
+ * `agent-loft/testing` resolve to the files Agent Loft ships beside this one, and plugin sources
+ * (.ts, .tsx, .mts, .jsx) are transpiled and resolved exactly as Agent Loft's build-less loader
+ * does, so a test runs the code Agent Loft runs. Bundled to resources/plugins/declarative/agent-loft-test-hooks.mjs (see agent-loft-test-register.mjs).
  */
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { authoringManifestPathSync } from '../../../shared/project-file-paths'
+import {
+  isOldPluginModuleSpecifier,
+  oldPluginModuleMessage,
+  PLUGIN_MODULE
+} from '../../../shared/plugins/manifest/plugin-sdk-names'
 import { readFile } from 'node:fs/promises'
 import { posix, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -33,10 +38,10 @@ type LoadResult = {
 type NextLoad = (url: string, context: unknown) => Promise<LoadResult>
 
 const ORCA_FILES: Record<string, string> = {
-  orca: './orca-runtime.mjs',
-  'orca/jsx-runtime': './orca-runtime.mjs',
-  'orca/jsx-dev-runtime': './orca-runtime.mjs',
-  'orca/testing': './orca-testing.mjs'
+  [PLUGIN_MODULE]: './agent-loft-runtime.mjs',
+  [`${PLUGIN_MODULE}/jsx-runtime`]: './agent-loft-runtime.mjs',
+  [`${PLUGIN_MODULE}/jsx-dev-runtime`]: './agent-loft-runtime.mjs',
+  [`${PLUGIN_MODULE}/testing`]: './agent-loft-testing.mjs'
 }
 const SOURCE_EXTENSION = /\.(?:tsx?|mts|jsx)$/i
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/i
@@ -63,7 +68,7 @@ const isFile = (path: string): boolean => existsSync(path) && statSync(path).isF
 function workerEntryUrl(): string | null {
   try {
     const manifest = parseJsonWithoutByteOrderMark(
-      readFileSync(selectedPathSync(pluginRoot, manifestFiles), 'utf8')
+      readFileSync(authoringManifestPathSync(pluginRoot), 'utf8')
     )
     const main =
       typeof manifest === 'object' && manifest !== null && 'main' in manifest ? manifest.main : null
@@ -118,6 +123,9 @@ export async function resolve(
   context: ResolveContext,
   nextResolve: NextResolve
 ): Promise<ResolveResult> {
+  if (isOldPluginModuleSpecifier(specifier)) {
+    throw new Error(oldPluginModuleMessage(specifier))
+  }
   const orcaFile = ORCA_FILES[specifier]
   if (orcaFile) {
     return { url: new URL(orcaFile, import.meta.url).href, shortCircuit: true }
@@ -172,10 +180,10 @@ export async function load(url: string, context: unknown, nextLoad: NextLoad): P
   return { format: 'module', source: transpiled.code, shortCircuit: true }
 }
 
-// `orca plugin check` imports this bundle for its static editor check; Node's hooks ignore it.
+// `agent-loft plugin check` imports this bundle for its static editor check; Node's hooks ignore it.
 export { checkPluginEditorEntry } from './plugin-editor-static-check'
 
-/** The same transform, for a Vite plugin (`orca plugin test` with the plugin's own vitest). */
+/** The same transform, for a Vite plugin (`agent-loft plugin test` with the plugin's own vitest). */
 export function transformPluginSourceForTest(path: string, source: string): string {
   const transpiled = transpilePluginSource(path, source)
   if (!transpiled.ok) {

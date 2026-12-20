@@ -18,7 +18,7 @@ const parsed = parsePluginManifest({
   id: 'entry-paths',
   name: 'Entry Paths',
   version: '1.0.0',
-  engines: { orca: '>=1.4.300' },
+  engines: { 'agent-loft': '>=1.4.300' },
   pluginApi: 1,
   capabilities: [],
   contributes: {
@@ -52,8 +52,8 @@ it('finds host calls in modules relative to the manifest entry directory', async
     join(rootDir, 'panels', 'main %.tsx'),
     "import './helper.js'\nimport '../../ignored.js'"
   )
-  await writeFile(join(rootDir, 'panels', 'helper.js'), "orca.host.call('workspace.missingHelper')")
-  await writeFile(join(rootDir, 'ignored.js'), "orca.host.call('workspace.missingIgnored')")
+  await writeFile(join(rootDir, 'panels', 'helper.js'), "loft.host.call('workspace.missingHelper')")
+  await writeFile(join(rootDir, 'ignored.js'), "loft.host.call('workspace.missingIgnored')")
 
   const { errors } = await validatePluginHostCalls(rootDir, manifest)
   expect(errors.map((error) => error.split(':')[0])).toEqual(['panels/helper.js'])

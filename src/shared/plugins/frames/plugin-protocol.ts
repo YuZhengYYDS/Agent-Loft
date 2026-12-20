@@ -5,7 +5,7 @@ import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 /**
  * The one wire envelope between Orca and plugin code: worker fork channel, panel frames and custom
- * editor frames. It is internal: frames talk through the shell's `window.orca`, workers through the
+ * editor frames. It is internal: frames talk through the shell's `window.loft`, workers through the
  * `orca` object handed to `activate`, so the envelope can change without breaking plugins.
  * Ids are per direction: a `res` answers the other side's `req` with the same id.
  */

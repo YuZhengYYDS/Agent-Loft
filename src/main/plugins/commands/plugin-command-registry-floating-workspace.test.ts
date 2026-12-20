@@ -23,7 +23,7 @@ function plugin(
     publisher: 'samples',
     name: id,
     version: '1.0.0',
-    engines: { orca: '>=1.4.160' },
+    engines: { 'agent-loft': '>=1.4.160' },
     pluginApi: 1,
     capabilities: [],
     contributes: { commands: [command], keybindings: [{ command: command.id, key }] }

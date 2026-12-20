@@ -1,6 +1,6 @@
 /**
- * Main asks the desktop renderer to show a plugin panel or editor (`orca plugin open`) and, for
- * `orca plugin shot`, to report where the drawn panel sits so main can capture that rect. Only
+ * Main asks the desktop renderer to show a plugin panel or editor (`agent-loft plugin open`) and, for
+ * `agent-loft plugin shot`, to report where the drawn panel sits so main can capture that rect. Only
  * renderer state changes: nothing here shows, raises or focuses a window.
  */
 
@@ -114,7 +114,7 @@ export type PluginViewDrawnPanel = {
   pendingRequests?: number
   /** One result per requested act. */
   actions?: PluginShotActResult[]
-  /** An editor capture: the frame asked for its document (`orca.document.get` or `onDidChange`). */
+  /** An editor capture: the frame asked for its document (`loft.document.get` or `onDidChange`). */
   subscribed?: boolean
   /** An editor capture's guest, exactly: other tabs of the same editor share its URL. */
   guestContentsId?: number

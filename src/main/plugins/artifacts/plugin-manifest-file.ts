@@ -1,8 +1,4 @@
-import {
-  authoringManifestPath,
-  manifestFiles,
-  selectedPath
-} from '../../../shared/project-file-paths'
+import { authoringManifestPath } from '../../../shared/project-file-paths'
 import { createReadStream } from 'node:fs'
 import { PLUGIN_MANIFEST_FILENAME } from '../../../shared/plugins/manifest/plugin-manifest'
 import { withoutByteOrderMark } from '../../../shared/text/byte-order-mark'
@@ -10,11 +6,11 @@ import { withoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 // Bound startup/preview metadata reads independently of artifact payload sizes.
 export const PLUGIN_MANIFEST_MAX_BYTES = 1024 * 1024
 
-/** The manifest text with any BOM kept, for strict checks that must reject what older Orca cannot read. */
+/** The manifest text with any BOM kept, for strict checks that must reject what older Agent Loft cannot read. */
 export async function readPluginManifestFileText(rootDir: string): Promise<string> {
   const chunks: Buffer[] = []
   let totalBytes = 0
-  const stream = createReadStream(await selectedPath(rootDir, manifestFiles))
+  const stream = createReadStream(await authoringManifestPath(rootDir))
   for await (const chunk of stream) {
     const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
     totalBytes += bytes.byteLength

@@ -16,7 +16,7 @@ function manifestWith(panels: unknown[]): Record<string, unknown> {
     id: 'player',
     name: 'Player',
     version: '1.0.0',
-    engines: { orca: `>=${PLUGIN_PANEL_WHEN_HIDDEN_SINCE}` },
+    engines: { 'agent-loft': `>=${PLUGIN_PANEL_WHEN_HIDDEN_SINCE}` },
     pluginApi: 1,
     contributes: { panels },
     capabilities: []
@@ -73,7 +73,7 @@ describe('panel whenHidden', () => {
     }
     const floorTooLow = parsePluginManifest({
       ...manifestWith([{ ...panel, whenHidden: 'keep' }]),
-      engines: { orca: '>=1.4.290' }
+      engines: { 'agent-loft': '>=1.4.290' }
     })
     expect(floorTooLow).toMatchObject({ ok: false })
   })

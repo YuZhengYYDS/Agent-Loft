@@ -1,8 +1,8 @@
-// Author typings for the `orca` object a `trusted-worker` plugin's `activate(orca)` receives.
-// Type-only: `import type { OrcaWorkerApi } from 'orca/worker'`; there is no runtime module.
+// Author typings for the `loft` object a `trusted-worker` plugin's `activate(loft)` receives.
+// Type-only: `import type { LoftWorkerApi } from 'agent-loft/worker'`; there is no runtime module.
 // Mirrors src/main/plugins/workers/plugin-host-runtime.ts (checked by plugin-worker-typings.test.ts).
 
-declare module 'orca/worker' {
+declare module 'agent-loft/worker' {
   import type {
     Disposable,
     HostApi,
@@ -20,7 +20,7 @@ declare module 'orca/worker' {
     SettingsApi,
     StorageApi,
     Undeclared
-  } from 'orca/host'
+  } from 'agent-loft/host'
 
   export type {
     Disposable,
@@ -31,9 +31,9 @@ declare module 'orca/worker' {
     PluginEvents,
     PluginHookName,
     PluginHooks
-  } from 'orca/host'
+  } from 'agent-loft/host'
 
-  /** `signal` aborts when Orca stops waiting for the command. */
+  /** `signal` aborts when Agent Loft stops waiting for the command. */
   export type CommandContext = { signal: AbortSignal }
   /** The open panel or editor that asked; `id` stays the same while it stays open. */
   export type PanelCaller = { id: string; surface: 'panel' | 'editor'; contributionId: string }
@@ -78,10 +78,10 @@ declare module 'orca/worker' {
     | PluginHooks[H]['result']
     | void
     | Promise<HookContinue | PluginHooks[H]['result'] | void>
-  export type OrcaWorkerApi = {
+  export type LoftWorkerApi = {
     readonly api: HostApiVersion
     readonly commands: {
-      /** A string result is shown as-is in Orca; anything else as JSON. */
+      /** A string result is shown as-is in Agent Loft; anything else as JSON. */
       register(
         commandId: string,
         handler: (args: unknown, context: CommandContext) => unknown
@@ -97,7 +97,7 @@ declare module 'orca/worker' {
     readonly hooks: {
       /** Only hooks listed in `contributes.hooks` run. Return `next(event)` to go on (with the
        *  fields the hook allows changed), a result such as `{ deny: reason }` to stop, or nothing
-       *  to pass. Plugins run in turn, then Orca acts; past 2 s, or on a throw, Orca carries on as
+       *  to pass. Plugins run in turn, then Agent Loft acts; past 2 s, or on a throw, Agent Loft carries on as
        *  if this plugin passed and logs it. */
       on<H extends PluginHookName>(hook: H, handler: HookHandler<H>): Disposable
     }
@@ -112,12 +112,12 @@ declare module 'orca/worker' {
     readonly secrets: SecretsApi
     /** Consented capability kinds; informational, the host re-checks every call. */
     readonly grantedCapabilities: readonly string[]
-    /** Lands in `orca plugin logs`. */
+    /** Lands in `agent-loft plugin logs`. */
     log(message: string): void
   }
   /** A worker's `main` must export it as the DEFAULT export (`export default function
-   *  activate(orca)`); Orca calls it once when the worker starts and never calls a named
+   *  activate(loft)`); Agent Loft calls it once when the worker starts and never calls a named
    *  `activate`. An optional `export function deactivate()` is awaited, for up to 2 seconds,
    *  before it stops. */
-  export type Activate = (orca: OrcaWorkerApi) => void | Promise<void>
+  export type Activate = (loft: LoftWorkerApi) => void | Promise<void>
 }

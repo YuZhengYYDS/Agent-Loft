@@ -9,6 +9,8 @@ import {
   pluginFrameMethodsFor,
   pluginHostApiMinorFor
 } from '../workers/plugin-host-api'
+import { OLD_PLUGIN_FRAME_GLOBAL_MESSAGE, PLUGIN_FRAME_GLOBAL } from '../manifest/plugin-sdk-names'
+import { LEGACY_PLUGIN_SDK_NAME } from '../../legacy/orca-persisted-names'
 
 /** Prepend CSP before any untrusted panel HTML: opaque origins alone still permit CORS fetch/beacons. Parsed CSP survives
  * DOM removal and later CSP can only tighten it. Open head/html exposes design tokens to plugin CSS.
@@ -39,7 +41,7 @@ export type PluginFrameSurface = 'panel' | 'editor'
  *  a declarative host page also gets Orca's boot script a way to post `ui.*` events. */
 type FrameTransport = 'parent' | 'guest' | 'declarative-guest'
 
-/** The frozen `window.orca` every frame gets before plugin code runs: the public frame API.
+/** The frozen `window.loft` every frame gets before plugin code runs: the public frame API.
  *  The envelope underneath is internal. `api` and `has` start from this host's table, so they work
  *  synchronously; `hello` confirms them and carries the theme. */
 function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport): string {
@@ -53,10 +55,13 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
     events: FRAME_EVENTS,
     editor: EDITOR_METHODS,
     // Iframes get no user-gesture API at all: Orca cannot verify their gestures. A components
-    // panel's hidden guest never has activation; its `orca` module routes these through the
+    // panel's hidden guest never has activation; its `agent-loft` module routes these through the
     // press grant with host.call instead.
     user: transport === 'guest' ? PLUGIN_FRAME_USER_METHODS : null,
     tokensStyleId: PANEL_SHELL_TOKENS_STYLE_ID,
+    global: PLUGIN_FRAME_GLOBAL,
+    oldGlobal: LEGACY_PLUGIN_SDK_NAME,
+    oldGlobalMessage: OLD_PLUGIN_FRAME_GLOBAL_MESSAGE,
     maxPending: 256,
     deadlineMs: 120_000,
     // A save dialog waits on the person, so gesture methods get a long deadline.
@@ -107,7 +112,7 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
     }) : []
   }
   function on(name, fn) {
-    if (typeof fn !== 'function') throw new TypeError('orca.on needs a handler')
+    if (typeof fn !== 'function') throw new TypeError('loft.on needs a handler')
     var set = listeners.get(name) || new Set()
     listeners.set(name, set)
     var entry = function (payload) { return fn(payload) }
@@ -193,7 +198,7 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
       })
     }
   }
-  var orca = {
+  var loft = {
     host: Object.freeze({
       call: call,
       has: function (method) { return methods.indexOf(method) >= 0 }
@@ -201,10 +206,10 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
     on: on
   }
 ${PLUGIN_FRAME_FACADES_SCRIPT}  if (C.user) {
-    orca.shell = Object.freeze({
+    loft.shell = Object.freeze({
       openExternal: function (url) { return userCall(C.user.openExternal, { url: String(url) }) }
     })
-    orca.files = Object.freeze({
+    loft.files = Object.freeze({
       saveAs: function (options) {
         var o = options || {}
         var data = ArrayBuffer.isView(o.data)
@@ -219,8 +224,8 @@ ${PLUGIN_FRAME_FACADES_SCRIPT}  if (C.user) {
       }
     })
   }
-  Object.defineProperty(orca, 'api', { get: function () { return api }, enumerable: true })
-  Object.defineProperty(orca, 'locale', {
+  Object.defineProperty(loft, 'api', { get: function () { return api }, enumerable: true })
+  Object.defineProperty(loft, 'locale', {
     get: function () { return locale || navigator.language }, enumerable: true
   })
 ${PLUGIN_FRAME_DOCUMENT_SCRIPT}  if (C.surface === 'editor') {
@@ -232,7 +237,11 @@ ${PLUGIN_FRAME_DOCUMENT_SCRIPT}  if (C.surface === 'editor') {
       } })
     }, true)
   }
-  Object.defineProperty(window, 'orca', { value: Object.freeze(orca), writable: false, configurable: false })
+  Object.defineProperty(window, C.global, { value: Object.freeze(loft), writable: false, configurable: false })
+  // Why a throwing getter: code written for <=1.7.x must fail with the rename, not as undefined.
+  Object.defineProperty(window, C.oldGlobal, {
+    get: function () { throw new TypeError(C.oldGlobalMessage) }, configurable: false
+  })
   if (C.declarativePost) {
     // One-shot for Orca's boot script, which deletes it before importing the plugin module.
     Object.defineProperty(window, C.declarativePost, { configurable: true, value: function (event, payload) {

@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "description": "A reviewed starter lifecycle for disposable Multipass workspaces.",
   "repository": "https://github.com/stablyai/orca-multipass-recipes",
-  "engines": { "orca": ">=1.4.0" },
+  "engines": { "agent-loft": ">=1.4.0" },
   "pluginApi": 1,
   "contributes": {
     "vmRecipes": [{ "path": "recipes/ubuntu-lts.json" }]

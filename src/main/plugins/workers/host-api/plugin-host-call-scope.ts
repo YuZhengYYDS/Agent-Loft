@@ -17,7 +17,7 @@ export type PluginHostCallScope = {
   panel?: PluginPanelCaller
   /** Modifier keys of the Link or Markdown link click that made the call, if one did. */
   click?: PluginLinkClick
-  /** Writes to the plugin's log (`orca plugin logs`). */
+  /** Writes to the plugin's log (`agent-loft plugin logs`). */
   log?: (line: string) => void
   /** Aborts when the worker that made the call cancels it or exits. */
   signal?: AbortSignal
