@@ -170,7 +170,8 @@ describe('orca-to-loft matcher', () => {
     expect(byLine('Orca_User_Data_Path:')).toEqual([null, 'env'])
     expect(byLine('orca_mcp_stdio_target_0:')).toEqual([null, 'env'])
     expect(byLine('process.env.ORCAD_TEST_PROBE_PIDS')).toEqual([null, 'env'])
-    expect(byLine("Pick<AppState, 'orcaProfileAuthStatus'>")).toEqual(['c4', 'string'])
+    // Coupled type-level property key stays out of both C3 and C4 (held as property-key)
+    expect(byLine("Pick<AppState, 'orcaProfileAuthStatus'>")).toEqual([null, 'property-key'])
     // Type-level property keys and spyOn method names move with C3 identifiers
     expect(byLine("'orcadDeployment'")).toEqual(['c3', 'identifier-string'])
     expect(byLine("'orcaMcpServerNames'>")).toEqual(['c3', 'identifier-string'])
@@ -197,6 +198,220 @@ describe('orca-to-loft matcher', () => {
     expect(afterC3).toContain("Omit<KnownEnv, 'loftMcpServerNames'>")
     expect(afterC3).toContain("AcpLaunch['loftMcpServerNames']")
     expect(afterC3).toContain("vi.spyOn(svc, 'loftMethod')")
+  })
+
+  it('refuses to rename property positions in C4 and C5 while keeping non-property renames', () => {
+    const script = [
+      '// Orca keeps connections alive.',
+      "// Read x.orcaY, x?.orcaY, x['orcaY'], { orcaY: 1 }, const { orcaY } = obj",
+      'const obj = {',
+      "  orcaY: 'Open Orca',",
+      "  'orca-key': 'orca:inner-event',",
+      '  "orcaQuoted": 1,',
+      "  ['orcaComputed']: 2,",
+      '  orcaMethod() {},',
+      "  'orca-method'() {},",
+      '  get orcaGetter() { return 1 },',
+      "  set 'orca-setter'(_v) {},",
+      '  orcaShorthand',
+      '}',
+      "const a = x.orcaY + x?.orcaY + x['orcaY'] + x?.['orca-key'] + x[`orcaTpl`]",
+      'interface Foo {',
+      '  orcaY: string',
+      "  'orca-key'?: number",
+      "  readonly 'orca-ro': boolean",
+      '  orcaIfaceMethod(): void',
+      '}',
+      "type Bar = { orcaY: string; 'orca-key': number }",
+      "type Rec = Record<'orca-record-key', string>",
+      'class Service {',
+      '  orcaProp = 1',
+      "  'orca-class-key' = 2",
+      '  get orcaClassGetter() { return 1 }',
+      "  set 'orca-class-setter'(_v: number) {}",
+      '  orcaClassMethod() {}',
+      '  constructor(public orcaCtorProp: string) {}',
+      '}',
+      "const schema = z.object({ orcaY: z.string(), 'orca-key': z.number() })",
+      "const strictSchema = z.strictObject({ orcaStrict: z.string(), 'orca-strict': z.number() })",
+      "const extSchema = schema.extend({ orcaExt: z.boolean(), 'orca-ext': z.string() })",
+      "const pickedSchema = schema.pick({ orcaY: true, 'orca-key': true })",
+      "const omittedSchema = schema.omit({ orcaY: true, 'orca-key': true })",
+      'const { orcaY } = obj',
+      "const { orcaY: alias, 'orca-key': k } = obj",
+      "function take({ orcaY, 'orca-param-key': pk }: Bar) { return [orcaY, pk] }",
+      "window.dispatchEvent(new Event('orca:bots-changed'))",
+      "const ternary = ok ? 'orca-left' : 'orca-right'",
+      "const list = ['orca-item']",
+      "switch (kind) { case 'orcad_browser': break }"
+    ].join('\n')
+    const json = [
+      '{',
+      '  "orcaKey": "Open Orca",',
+      '  "orca-nested": {',
+      '    "orcaChild": "orca:json-event"',
+      '  }',
+      '}'
+    ].join('\n')
+    const doc = [
+      'Orca runs locally.',
+      '',
+      "Inline code `x.orcaY`, `x?.orcaY`, `x['orcaY']`, `{ orcaY: 1 }` stays put.",
+      '',
+      '```ts',
+      "const v = { orcaY: 'Open Orca', 'orca-key': 1, orcaShorthand }",
+      "const s = z.object({ orcaY: z.string(), 'orca-key': z.number() })",
+      'interface DocIface { orcaY: string }',
+      'const { orcaY, orcaZ: alias } = v',
+      "const read = v.orcaY + v?.orcaY + v['orcaY']",
+      '```',
+      '',
+      '```json',
+      '{ "orcaJsonKey": "Open Orca" }',
+      '```'
+    ].join('\n')
+
+    const scriptFile = 'src/shared/x/props.ts'
+    const jsonFile = 'src/shared/x/props.json'
+    const docFile = 'docs/props.md'
+    const ctx = treeContext(
+      [scriptFile, jsonFile, docFile, FROZEN_FILE],
+      new Map([
+        [scriptFile, script],
+        [jsonFile, json],
+        [docFile, doc],
+        [FROZEN_FILE, '']
+      ])
+    )
+
+    const scriptMatches = analyzeFile(scriptFile, script, { ...ctx, fileWords: new Set() })
+    const matchIn = (text, matches, needle) => {
+      const idx = text.indexOf(needle) + needle.search(/orca|Orca|ORCA/)
+      const m = matches.find((x) => x.start <= idx && x.end > idx)
+      return m && [m.stage, m.category]
+    }
+
+    // String property keys, bracket accesses, and comment property positions are cleanly held as property-key
+    expect(matchIn(script, scriptMatches, "'orca-key': 'orca:inner-event'")).toEqual([
+      null,
+      'property-key'
+    ])
+    expect(matchIn(script, scriptMatches, '"orcaQuoted": 1')).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "['orcaComputed']: 2")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "'orca-method'()")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "set 'orca-setter'")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "x['orcaY']")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "x?.['orca-key']")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, 'x[`orcaTpl`]')).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "'orca-key'?: number")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "readonly 'orca-ro'")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "Record<'orca-record-key'")).toEqual([
+      null,
+      'property-key'
+    ])
+    expect(matchIn(script, scriptMatches, "'orca-class-key' = 2")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "set 'orca-class-setter'")).toEqual([
+      null,
+      'property-key'
+    ])
+    expect(matchIn(script, scriptMatches, "z.object({ orcaY: z.string(), 'orca-key'")).toEqual([
+      'c3',
+      'identifier'
+    ])
+    expect(matchIn(script, scriptMatches, "'orca-key': z.number()")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "'orca-strict': z.number()")).toEqual([
+      null,
+      'property-key'
+    ])
+    expect(matchIn(script, scriptMatches, "'orca-ext': z.string()")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "pick({ orcaY: true, 'orca-key'")).toEqual([
+      'c3',
+      'identifier'
+    ])
+    expect(matchIn(script, scriptMatches, "'orca-key': true })")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "'orca-key': k")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "'orca-param-key': pk")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, 'x.orcaY,')).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, 'x?.orcaY,')).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, "x['orcaY'],")).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, '{ orcaY: 1 }')).toEqual([null, 'property-key'])
+    expect(matchIn(script, scriptMatches, 'const { orcaY } = obj')).toEqual([null, 'property-key'])
+
+    // C4 leaves all property positions untouched while renaming non-property strings
+    const afterC4 = applyMatches(script, scriptMatches, 'c4')
+    expect(afterC4).toContain("orcaY: 'Open Agent Loft',")
+    expect(afterC4).toContain("'orca-key': 'loft:inner-event',")
+    expect(afterC4).toContain('"orcaQuoted": 1,')
+    expect(afterC4).toContain("['orcaComputed']: 2,")
+    expect(afterC4).toContain('orcaMethod() {},')
+    expect(afterC4).toContain("'orca-method'() {},")
+    expect(afterC4).toContain('get orcaGetter()')
+    expect(afterC4).toContain("set 'orca-setter'")
+    expect(afterC4).toContain('orcaShorthand')
+    expect(afterC4).toContain("x.orcaY + x?.orcaY + x['orcaY'] + x?.['orca-key'] + x[`orcaTpl`]")
+    expect(afterC4).toContain('orcaY: string')
+    expect(afterC4).toContain("'orca-key'?: number")
+    expect(afterC4).toContain("readonly 'orca-ro': boolean")
+    expect(afterC4).toContain("Record<'orca-record-key', string>")
+    expect(afterC4).toContain('orcaProp = 1')
+    expect(afterC4).toContain("'orca-class-key' = 2")
+    expect(afterC4).toContain('constructor(public orcaCtorProp: string)')
+    expect(afterC4).toContain("z.object({ orcaY: z.string(), 'orca-key': z.number() })")
+    expect(afterC4).toContain(
+      "z.strictObject({ orcaStrict: z.string(), 'orca-strict': z.number() })"
+    )
+    expect(afterC4).toContain("schema.extend({ orcaExt: z.boolean(), 'orca-ext': z.string() })")
+    expect(afterC4).toContain("schema.pick({ orcaY: true, 'orca-key': true })")
+    expect(afterC4).toContain("schema.omit({ orcaY: true, 'orca-key': true })")
+    expect(afterC4).toContain('const { orcaY } = obj')
+    expect(afterC4).toContain("const { orcaY: alias, 'orca-key': k } = obj")
+    expect(afterC4).toContain("function take({ orcaY, 'orca-param-key': pk }: Bar)")
+    expect(afterC4).toContain("new Event('loft:bots-changed')")
+    expect(afterC4).toContain("ok ? 'loft-left' : 'loft-right'")
+    expect(afterC4).toContain("const list = ['loft-item']")
+    expect(afterC4).toContain("case 'loftd_browser':")
+
+    // C5 renames prose comments while leaving every code and comment property position untouched
+    const afterC5 = applyMatches(script, scriptMatches, 'c5')
+    expect(afterC5).toContain('// Agent Loft keeps connections alive.')
+    expect(afterC5).toContain(
+      "// Read x.orcaY, x?.orcaY, x['orcaY'], { orcaY: 1 }, const { orcaY } = obj"
+    )
+    expect(afterC5).toContain("orcaY: 'Open Orca',")
+    expect(afterC5).toContain("'orca-key': 'orca:inner-event',")
+
+    // JSON: object keys held as property-key, values still renamed in C4
+    const jsonMatches = analyzeFile(jsonFile, json, { ...ctx, fileWords: new Set() })
+    expect(matchIn(json, jsonMatches, '"orcaKey"')).toEqual([null, 'property-key'])
+    expect(matchIn(json, jsonMatches, '"orca-nested"')).toEqual([null, 'property-key'])
+    expect(matchIn(json, jsonMatches, '"orcaChild"')).toEqual([null, 'property-key'])
+    const jsonAfterC4 = applyMatches(json, jsonMatches, 'c4')
+    expect(jsonAfterC4).toContain('"orcaKey": "Open Agent Loft",')
+    expect(jsonAfterC4).toContain('"orca-nested": {')
+    expect(jsonAfterC4).toContain('"orcaChild": "loft:json-event"')
+
+    // Markdown docs (C5): prose & non-property strings rename, property positions in code stay held
+    const docMatches = analyzeFile(docFile, doc, { ...ctx, fileWords: new Set() })
+    expect(matchIn(doc, docMatches, 'x.orcaY')).toEqual([null, 'property-key'])
+    expect(matchIn(doc, docMatches, 'x?.orcaY')).toEqual([null, 'property-key'])
+    expect(matchIn(doc, docMatches, "x['orcaY']")).toEqual([null, 'property-key'])
+    expect(matchIn(doc, docMatches, '{ orcaY: 1 }')).toEqual([null, 'property-key'])
+    expect(matchIn(doc, docMatches, '"orcaJsonKey"')).toEqual([null, 'property-key'])
+    const docAfterC5 = applyMatches(doc, docMatches, 'c5')
+    expect(docAfterC5).toContain('Agent Loft runs locally.')
+    expect(docAfterC5).toContain(
+      "Inline code `x.orcaY`, `x?.orcaY`, `x['orcaY']`, `{ orcaY: 1 }` stays put."
+    )
+    expect(docAfterC5).toContain(
+      "const v = { orcaY: 'Open Agent Loft', 'orca-key': 1, orcaShorthand }"
+    )
+    expect(docAfterC5).toContain(
+      "const s = z.object({ orcaY: z.string(), 'orca-key': z.number() })"
+    )
+    expect(docAfterC5).toContain('interface DocIface { orcaY: string }')
+    expect(docAfterC5).toContain('const { orcaY, orcaZ: alias } = v')
+    expect(docAfterC5).toContain("const read = v.orcaY + v?.orcaY + v['orcaY']")
+    expect(docAfterC5).toContain('{ "orcaJsonKey": "Open Agent Loft" }')
   })
 
   it('reads the frozen file, whose export names the rename cannot change', () => {

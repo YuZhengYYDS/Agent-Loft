@@ -244,6 +244,8 @@ const HELD_NOTES = {
   persisted:
     'persisted value (overlaps src/shared/legacy/orca-persisted-names.ts); migrated by M1–M5',
   'persisted-key': 'persisted JSON/settings key used as an identifier; migrated by M-line',
+  'property-key':
+    'property-position key or member access (object/JSON key, bracket access, type/class/Zod member, destructuring); held out of C4 and C5',
   'string-coupled-key':
     'identifier coupled to an unchanged runtime string key (AppStore hook, lookup/i18n/telemetry key, SQLite JSON path, guest/IPC property); deferred to C4/M5',
   env: 'ORCA_* environment name (loft-env.ts layer); target AGENT_LOFT_*, not in C1–C5',

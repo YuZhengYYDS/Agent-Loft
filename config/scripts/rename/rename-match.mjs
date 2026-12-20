@@ -16,6 +16,11 @@ import {
   respell
 } from './rename-rules.mjs'
 import { segmentScript } from './js-segments.mjs'
+import {
+  findCommentPropertyKeyRanges,
+  findDocPropertyKeyRanges,
+  findPropertyKeyRanges
+} from './property-positions.mjs'
 
 // ---------------------------------------------------------------------------------------------
 // Per-file analysis.
@@ -211,7 +216,16 @@ export function analyzeFile(file, text, ctx) {
   // In code only the global and the manifest key are public; a local `orca` variable is renamed with its uses.
   const sdkCode = rangesOf(text, PLUGIN_SDK_PATTERNS.slice(0, 3))
   const frozen = frozenRanges(text, ctx.frozen)
-  const typeKeys = fileKind(file) === 'script' ? typeKeyRanges(text) : []
+  const kind = fileKind(file)
+  const typeKeys = kind === 'script' ? typeKeyRanges(text) : []
+  const propKeys =
+    kind === 'script'
+      ? findPropertyKeyRanges(text, false)
+      : kind === 'json'
+        ? findPropertyKeyRanges(text, true)
+        : kind === 'doc'
+          ? findDocPropertyKeyRanges(text)
+          : []
   const matches = []
   const taken = []
   const add = (m) => {
@@ -316,6 +330,9 @@ export function analyzeFile(file, text, ctx) {
       continue
     }
 
+    const commentPropKeys =
+      seg.ctx === 'comment' ? findCommentPropertyKeyRanges(body, seg.start) : []
+
     STEM_RE.lastIndex = 0
     for (const m of body.matchAll(STEM_RE)) {
       const s = seg.start + m.index
@@ -392,7 +409,7 @@ export function analyzeFile(file, text, ctx) {
       if (
         stage === 'c4' &&
         seg.kind === 'string' &&
-        fileKind(file) === 'script' &&
+        kind === 'script' &&
         /^[A-Za-z_$][\w$]*$/.test(body) &&
         !STRING_COUPLED_KEYS.has(body) &&
         isIdentifierStringContext(text, seg, typeKeys)
@@ -405,6 +422,10 @@ export function analyzeFile(file, text, ctx) {
           stage: 'c3',
           category: 'identifier-string'
         })
+        continue
+      }
+      if (overlaps(propKeys, s, e) || overlaps(commentPropKeys, s, e)) {
+        fixed(s, e, 'property-key')
         continue
       }
       if (
