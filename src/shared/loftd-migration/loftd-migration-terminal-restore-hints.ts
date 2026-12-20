@@ -36,10 +36,10 @@ export function isLoftdMigrationTerminalRestoreHintCwd(value: string): boolean {
 const HintSchema = lazyZodSchema(() =>
   z.object({
     paneKey: z.string().refine(isLoftdMigrationTerminalRestoreHintPaneKey, {
-      message: 'orcad_migration_terminal_restore_hint_pane_key_invalid'
+      message: 'loftd_migration_terminal_restore_hint_pane_key_invalid'
     }),
     cwd: z.string().refine(isLoftdMigrationTerminalRestoreHintCwd, {
-      message: 'orcad_migration_terminal_restore_hint_cwd_invalid'
+      message: 'loftd_migration_terminal_restore_hint_cwd_invalid'
     })
   })
 )
@@ -57,7 +57,7 @@ export const LoftdMigrationTerminalRestoreHintsDocumentSchema = lazyZodSchema(()
         if (seen.has(hint.paneKey)) {
           context.addIssue({
             code: 'custom',
-            message: 'orcad_migration_terminal_restore_hint_duplicate'
+            message: 'loftd_migration_terminal_restore_hint_duplicate'
           })
           return
         }
@@ -74,9 +74,9 @@ export function parseLoftdMigrationTerminalRestoreHintsDocument(
     const message = parsed.error.issues[0]?.message ?? ''
     // Zod's own messages (wrong version, missing field) collapse into one stable code.
     throw new Error(
-      message.startsWith('orcad_migration_terminal_restore_')
+      message.startsWith('loftd_migration_terminal_restore_')
         ? message
-        : 'orcad_migration_terminal_restore_hints_invalid'
+        : 'loftd_migration_terminal_restore_hints_invalid'
     )
   }
   return {
@@ -89,13 +89,13 @@ export function parseLoftdMigrationTerminalRestoreHintsText(
   text: string
 ): LoftdMigrationTerminalRestoreHintsDocument {
   if (text.length > MAX_LOFTD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES) {
-    throw new Error('orcad_migration_terminal_restore_hints_too_large')
+    throw new Error('loftd_migration_terminal_restore_hints_too_large')
   }
   let value: unknown
   try {
     value = JSON.parse(text)
   } catch {
-    throw new Error('orcad_migration_terminal_restore_hints_not_json')
+    throw new Error('loftd_migration_terminal_restore_hints_not_json')
   }
   return parseLoftdMigrationTerminalRestoreHintsDocument(value)
 }

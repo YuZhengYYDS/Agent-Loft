@@ -23,7 +23,7 @@ it('delivers the completed measurement after focus returns without measuring aga
   const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(true)
   const preview = Promise.withResolvers<OldLoftChatsPreview>()
   call.mockImplementation((_target, method) =>
-    method === 'workspaceCleanup.orcaChatHistoryDiskUsage'
+    method === 'workspaceCleanup.loftChatHistoryDiskUsage'
       ? Promise.resolve({ bytes: 8_000_000_000 })
       : preview.promise
   )
@@ -74,7 +74,7 @@ it('re-measures when a retained preview expires before focus returns', async () 
   }
   let measures = 0
   call.mockImplementation((_target, method) => {
-    if (method === 'workspaceCleanup.orcaChatHistoryDiskUsage') {
+    if (method === 'workspaceCleanup.loftChatHistoryDiskUsage') {
       return Promise.resolve({ bytes: 8_000_000_000 })
     }
     measures += 1

@@ -24,7 +24,7 @@ export async function readLoftdRollbackBarrierTarget(
     ? target
     : {
         ...target,
-        code: 'orcad_rollback_terminal_barrier_unavailable',
+        code: 'loftd_rollback_terminal_barrier_unavailable',
         reason:
           `${target.reason} A rollback needs orcad to prove no terminal runs at its stop; ` +
           'nothing was changed.'
@@ -69,7 +69,7 @@ export function rollbackBarrierRefusal(
     case 'withdrawn':
       return {
         outcome: 'failed',
-        code: 'orcad_rollback_stop_withdrawn',
+        code: 'loftd_rollback_stop_withdrawn',
         reason: barrier.reason,
         retainFence: false,
         restartIncumbent: false
@@ -77,7 +77,7 @@ export function rollbackBarrierRefusal(
     case 'unsettled':
       return {
         outcome: 'failed',
-        code: 'orcad_rollback_stop_incomplete',
+        code: 'loftd_rollback_stop_incomplete',
         reason: `${barrier.reason} Nothing was restored.`,
         retainFence: true,
         restartIncumbent: false
@@ -85,7 +85,7 @@ export function rollbackBarrierRefusal(
     case 'unproven':
       return {
         outcome: 'refused',
-        code: 'orcad_rollback_terminals_at_stop',
+        code: 'loftd_rollback_terminals_at_stop',
         reason: barrier.reason,
         retainFence: false,
         restartIncumbent: true

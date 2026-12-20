@@ -59,7 +59,7 @@ async function cleanupFailedProvider(
   try {
     await processHandle.stop()
   } catch (cleanupError) {
-    throw new LoftdBrowserCleanupError([startupError, cleanupError], 'orcad_browser_cleanup_failed')
+    throw new LoftdBrowserCleanupError([startupError, cleanupError], 'loftd_browser_cleanup_failed')
   }
   throw startupError
 }

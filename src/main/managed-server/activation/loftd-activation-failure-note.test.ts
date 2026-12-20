@@ -67,7 +67,7 @@ async function busyReason(slot: ReturnType<typeof slotFor>): Promise<string> {
   })
   expect(result).toMatchObject({
     outcome: 'pending',
-    code: 'orcad_recovery_transaction_still_fresh'
+    code: 'loftd_recovery_transaction_still_fresh'
   })
   return 'reason' in result ? result.reason : ''
 }

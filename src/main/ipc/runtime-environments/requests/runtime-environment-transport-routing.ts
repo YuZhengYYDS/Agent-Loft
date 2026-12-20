@@ -37,6 +37,10 @@ import {
   runtimeEnvironmentManualDisconnectReason
 } from '../connectivity/runtime-environment-manual-disconnect'
 import { traceTrackedRpcCall } from '../../../observability/slow-rpc-trace'
+import {
+  currentWireResponse,
+  runtimeEnvironmentWireMethod
+} from './runtime-environment-wire-method'
 
 const DEFAULT_REMOTE_RUNTIME_TIMEOUT_MS = 15_000
 const ENVIRONMENT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -79,25 +83,28 @@ export async function callPairedRuntimeEnvironment(
   envelope?: Rpc.RuntimeOrchestrationEnvelope,
   options?: CallOptions
 ): Promise<Rpc.RuntimeRpcResponse<unknown>> {
+  const sent = await runtimeEnvironmentWireMethod(userDataPath, selector, method, timeoutMs)
   return traceTrackedRpcCall(
     {
       scope: 'remote',
-      method,
+      method: sent,
       // A selector may be the user's environment name; trace only opaque ids.
       ...(ENVIRONMENT_ID_PATTERN.test(selector) ? { environmentId: selector } : {}),
       params,
       signals: [options?.signal]
     },
-    () =>
-      callPairedRuntimeEnvironmentInner(
-        userDataPath,
-        selector,
-        method,
-        params,
-        timeoutMs,
-        expectedEnvironmentPairingRevision,
-        envelope,
-        options
+    async () =>
+      currentWireResponse(
+        await callPairedRuntimeEnvironmentInner(
+          userDataPath,
+          selector,
+          sent,
+          params,
+          timeoutMs,
+          expectedEnvironmentPairingRevision,
+          envelope,
+          options
+        )
       )
   )
 }

@@ -22,8 +22,8 @@ export class LoftdStdioBridgeUnavailableError extends Error {
 }
 
 export const LOFTD_TUNNEL_UNAVAILABLE_REASON = 'ssh_tunnel_unavailable'
-export const LOFTD_WINDOWS_LAUNCH_REFUSED_CODE = 'orcad_windows_launch_refused'
-export const LOFTD_WINDOWS_COMMAND_LINE_UNSAFE_CODE = 'orcad_windows_command_line_unsafe'
+export const LOFTD_WINDOWS_LAUNCH_REFUSED_CODE = 'loftd_windows_launch_refused'
+export const LOFTD_WINDOWS_COMMAND_LINE_UNSAFE_CODE = 'loftd_windows_command_line_unsafe'
 
 export type LoftdHostUnavailableReason =
   | 'unsupported_host'
@@ -76,7 +76,7 @@ export function loftdCandidateLaunchFailureCode(error: unknown): string {
   return code === LOFTD_WINDOWS_LAUNCH_REFUSED_CODE ||
     code === LOFTD_WINDOWS_COMMAND_LINE_UNSAFE_CODE
     ? code
-    : 'orcad_candidate_launch_failed'
+    : 'loftd_candidate_launch_failed'
 }
 
 export function classifyLoftdHostUnavailable(failure: unknown): LoftdHostUnavailableReason | null {

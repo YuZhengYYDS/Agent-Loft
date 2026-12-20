@@ -9,7 +9,7 @@ import {
 } from '../../../shared/legacy/orca-persisted-names'
 
 export class LoftdRemoteLaunchUnsupportedError extends Error {
-  readonly code = 'orcad_remote_launch_unsupported_host'
+  readonly code = 'loftd_remote_launch_unsupported_host'
   constructor(hostLabel: string) {
     super(
       `This orcad command does not run on a ${hostLabel} host. The install transaction is ` +
@@ -54,22 +54,22 @@ export function posixProcessAliveShellFunction(
       '*) echo UNKNOWN; exit 0;; esac; }; '
     : 'kill -0 "$1" 2>/dev/null || return 1; '
   return (
-    `orcad_alive() { ${probe}` +
-    'orcad_stat=$(ps -o stat= -p "$1" 2>/dev/null) && [ -n "$orcad_stat" ] || ' +
+    `loftd_alive() { ${probe}` +
+    'loftd_stat=$(ps -o stat= -p "$1" 2>/dev/null) && [ -n "$loftd_stat" ] || ' +
     // Field 3 of /proc/<pid>/stat follows the last ")": comm itself may hold spaces or parens.
-    'orcad_stat=$(cat "/proc/$1/stat" 2>/dev/null) && orcad_stat=${orcad_stat##*") "}; ' +
-    'case "$orcad_stat" in Z*) return 1;; esac; return 0; };'
+    'loftd_stat=$(cat "/proc/$1/stat" 2>/dev/null) && loftd_stat=${loftd_stat##*") "}; ' +
+    'case "$loftd_stat" in Z*) return 1;; esac; return 0; };'
   )
 }
 
 /** Prints a PID's full argv: prefers `/proc` on Linux to avoid 80-col `ps` truncation, falls back to `ps -ww` on BSD/macOS. */
 export function posixProcessArgsShellFunction(): string {
   return (
-    'orcad_args() { if [ -r "/proc/$1/cmdline" ]; then ' +
-    'orcad_argv=$(tr "\\000" " " 2>/dev/null < "/proc/$1/cmdline") || return 1; ' +
+    'loftd_args() { if [ -r "/proc/$1/cmdline" ]; then ' +
+    'loftd_argv=$(tr "\\000" " " 2>/dev/null < "/proc/$1/cmdline") || return 1; ' +
     // Kernel threads and zombies have no argv; their stat line still names them.
-    '[ -n "$orcad_argv" ] || orcad_argv=$(cat "/proc/$1/stat" 2>/dev/null) || return 1; ' +
-    'else orcad_argv=$(ps -ww -o args= -p "$1" 2>/dev/null) && [ -n "$orcad_argv" ] || return 1; fi; ' +
-    'printf "%s\\n" "$orcad_argv"; };'
+    '[ -n "$loftd_argv" ] || loftd_argv=$(cat "/proc/$1/stat" 2>/dev/null) || return 1; ' +
+    'else loftd_argv=$(ps -ww -o args= -p "$1" 2>/dev/null) && [ -n "$loftd_argv" ] || return 1; fi; ' +
+    'printf "%s\\n" "$loftd_argv"; };'
   )
 }

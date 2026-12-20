@@ -162,7 +162,7 @@ export type BundledSkillInstallResult = {
 
 const BundledSkillForceSchema = lazyZodSchema(() => z.array(z.string().min(1).max(4096)).max(256))
 
-/** Frozen strict skills.bundled-orca.v1 request for the host’s own global homes; adding fields requires a new capability because older hosts reject them. */
+/** Frozen strict skills.bundled-loft.v1 request for the host’s own global homes; adding fields requires a new capability because older hosts reject them. */
 export const BundledSkillPlanRequestSchema = lazyZodSchema(() =>
   z.strictObject({
     force: BundledSkillForceSchema.optional(),

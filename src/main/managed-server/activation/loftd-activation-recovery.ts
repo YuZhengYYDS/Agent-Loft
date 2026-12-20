@@ -49,7 +49,7 @@ export type LoftdActivationRecoveryResult =
 
 type LoftdActivationRecoveryOptions = LoftdIncumbentRecoveryOptions
 
-export const LOFTD_RECOVERY_UNVERIFIABLE_CODE = 'orcad_recovery_unverifiable'
+export const LOFTD_RECOVERY_UNVERIFIABLE_CODE = 'loftd_recovery_unverifiable'
 
 /** Both pre-fence answers, read moments ago on this connect; they only skip the same two reads. */
 export type LoftdActivationIdlePreRead = { transactionAbsent: boolean; fenceOpen: boolean }
@@ -91,7 +91,7 @@ export async function recoverInterruptedLoftdActivation(
         : ''
       return {
         outcome: 'pending',
-        code: 'orcad_recovery_transaction_still_fresh',
+        code: 'loftd_recovery_transaction_still_fresh',
         reason: `The activation fence is held by a run that may still be working. ${failed}Retry after the install lock recovery window.`
       }
     }
@@ -127,7 +127,7 @@ async function reconcileLoftdTransaction(
       return {
         outcome: 'refused',
         verdict: stop.verdict,
-        code: 'orcad_recovery_rollback_stop_unsettled',
+        code: 'loftd_recovery_rollback_stop_unsettled',
         reason: stop.reason
       }
     }

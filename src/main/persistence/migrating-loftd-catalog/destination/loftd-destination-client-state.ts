@@ -62,7 +62,7 @@ function prepareMobileSelections(
         existing &&
         serializeLoftdMigrationValue(existing) !== serializeLoftdMigrationValue(selection)
       ) {
-        throw new Error(`orcad_migration_client_state_conflict:mobile:${deviceId}:${worktreeId}`)
+        throw new Error(`loftd_migration_client_state_conflict:mobile:${deviceId}:${worktreeId}`)
       }
       const deviceSelections = (result[deviceId] ??= {})
       deviceSelections[worktreeId] = structuredClone(selection)

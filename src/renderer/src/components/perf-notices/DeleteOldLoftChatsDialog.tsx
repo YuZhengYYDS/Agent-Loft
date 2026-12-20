@@ -46,7 +46,7 @@ export async function requestOldLoftChatDeletion(previewId: string): Promise<Old
   return withTimeout(
     callRuntimeRpc<OldLoftChatsDeletion>(
       runtimeTargetForOwnerEnvironment(null),
-      'workspaceCleanup.deleteOldOrcaChats',
+      'workspaceCleanup.deleteOldLoftChats',
       { previewId, replyBy: Date.now() + timeoutMs },
       { timeoutMs }
     ),

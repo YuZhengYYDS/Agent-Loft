@@ -72,7 +72,7 @@ export const LOFTD_UPDATE_ADMISSION_FENCE_MS = 60_000
 export const LOFTD_UPDATE_ADMISSION_STOP_BY_MS = LOFTD_UPDATE_ADMISSION_FENCE_MS - 15_000
 
 /** RPC a managed orcad answers with its census; clients call it only when advertised. */
-export const LOFTD_TERMINAL_CENSUS_METHOD = 'orcad.terminalCensus'
+export const LOFTD_TERMINAL_CENSUS_METHOD = 'loftd.terminalCensus'
 
 export const LoftdTerminalCensusParamsSchema = lazyZodSchema(() =>
   z.object({

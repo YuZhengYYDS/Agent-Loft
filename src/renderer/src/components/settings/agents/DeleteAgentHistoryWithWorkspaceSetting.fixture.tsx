@@ -50,7 +50,7 @@ function mockHistorySizes(): void {
             result: { bytes: 53_500_000_000, rollouts: 41_905, complete: true }
           }
         }
-        if (method === 'workspaceCleanup.orcaChatHistoryDiskUsage') {
+        if (method === 'workspaceCleanup.loftChatHistoryDiskUsage') {
           return {
             id: 'fixture',
             ok: true,

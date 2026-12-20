@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import {
+  LEGACY_WIRE_CAPABILITIES,
+  LEGACY_WIRE_INTERNAL_CHILD_FLAG,
+  LEGACY_WIRE_LOFTD_CODE_PREFIX,
+  LEGACY_WIRE_RPC_METHODS,
+  LEGACY_WIRE_SERVER_READY_TYPE
+} from '../../legacy/orca-persisted-names'
+import { isCloudRpc } from '../../loft-local-only'
+import {
+  isLoftInternalChildFlag,
+  LOFT_INTERNAL_CHILD_FLAG
+} from '../../runtime/loftd-internal-child'
+import {
+  advertisesCapability,
+  currentWireName,
+  currentWireResponse,
+  isServerReadyType,
+  LOFT_SERVER_READY_TYPE,
+  rpcMethodForPeer
+} from './loft-wire-names'
+import {
+  LOFT_WIRE_NAMES_RUNTIME_CAPABILITY,
+  LOFTD_RUNTIME_CAPABILITIES
+} from './loftd-runtime-capabilities'
+
+const PEER_180 = [LOFT_WIRE_NAMES_RUNTIME_CAPABILITY]
+const PEER_17X = ['runtime.status.v1']
+
+describe('wire names between 1.7.x and 1.8.0 peers', () => {
+  it('sends each renamed method by the name its peer knows, and reads both', () => {
+    expect(Object.keys(LEGACY_WIRE_RPC_METHODS)).toHaveLength(23)
+    for (const [current, legacy] of Object.entries(LEGACY_WIRE_RPC_METHODS)) {
+      expect(current).not.toBe(legacy)
+      expect(rpcMethodForPeer(current, PEER_180)).toBe(current)
+      expect(rpcMethodForPeer(current, PEER_17X)).toBe(legacy)
+      expect(rpcMethodForPeer(current, null)).toBe(legacy)
+      expect(currentWireName(legacy)).toBe(current)
+      expect(currentWireName(current)).toBe(current)
+    }
+    expect(rpcMethodForPeer('terminal.create', PEER_17X)).toBe('terminal.create')
+  })
+
+  it('advertises the marker and reads a capability under either name', () => {
+    expect(LOFTD_RUNTIME_CAPABILITIES).toContain(LOFT_WIRE_NAMES_RUNTIME_CAPABILITY)
+    for (const [current, legacy] of Object.entries(LEGACY_WIRE_CAPABILITIES)) {
+      expect(advertisesCapability([legacy], current)).toBe(true)
+      expect(advertisesCapability([current], current)).toBe(true)
+      expect(advertisesCapability(['other.v1'], current)).toBe(false)
+      expect(currentWireName(legacy)).toBe(current)
+    }
+  })
+
+  it('reads a 1.7.x error code in its 1.8.0 spelling, code and message', () => {
+    const legacy = `${LEGACY_WIRE_LOFTD_CODE_PREFIX}migration_stage_failed`
+    const reply = currentWireResponse({
+      ok: false as const,
+      error: { code: legacy, message: `${legacy}:${LEGACY_WIRE_LOFTD_CODE_PREFIX}blob_missing` }
+    })
+    expect(reply.error).toEqual({
+      code: 'loftd_migration_stage_failed',
+      message: 'loftd_migration_stage_failed:loftd_blob_missing'
+    })
+    const current = { ok: false as const, error: { code: 'loftd_x', message: 'no_loftd_y' } }
+    expect(currentWireResponse(current)).toBe(current)
+  })
+
+  it('reads the blocker codes in a renamed method’s result, and leaves other results alone', () => {
+    const owned = `${LEGACY_WIRE_LOFTD_CODE_PREFIX}migration_target_owned`
+    const legacyMethod = LEGACY_WIRE_RPC_METHODS['loftd.migration.catalogState']
+    const result = { blocking: [{ code: owned, detail: owned }], state: 'staged' }
+    for (const method of ['loftd.migration.catalogState', legacyMethod]) {
+      expect(currentWireResponse({ ok: true, result }, method)).toEqual({
+        ok: true,
+        result: {
+          blocking: [{ code: 'loftd_migration_target_owned', detail: owned }],
+          state: 'staged'
+        }
+      })
+    }
+    const unrenamed = { ok: true, result: { code: owned } }
+    expect(currentWireResponse(unrenamed, 'terminal.create')).toBe(unrenamed)
+  })
+
+  it('keeps every cloud RPC refused under its 1.7.x name', () => {
+    for (const [current, legacy] of Object.entries(LEGACY_WIRE_RPC_METHODS)) {
+      expect(isCloudRpc(legacy), legacy).toBe(isCloudRpc(current))
+    }
+    expect(isCloudRpc('loftAccount.signOut')).toBe(true)
+  })
+
+  it('accepts the readiness type and internal-child flag either version sends', () => {
+    expect(isServerReadyType(LOFT_SERVER_READY_TYPE)).toBe(true)
+    expect(isServerReadyType(LEGACY_WIRE_SERVER_READY_TYPE)).toBe(true)
+    expect(isServerReadyType('other')).toBe(false)
+    expect(isLoftInternalChildFlag(LOFT_INTERNAL_CHILD_FLAG)).toBe(true)
+    expect(isLoftInternalChildFlag(LEGACY_WIRE_INTERNAL_CHILD_FLAG)).toBe(true)
+    expect(isLoftInternalChildFlag('--other')).toBe(false)
+  })
+})

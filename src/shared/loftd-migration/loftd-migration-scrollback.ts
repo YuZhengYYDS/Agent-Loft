@@ -71,10 +71,10 @@ export function parseLoftdMigrationSnapshotUploadStates(
     return undefined
   }
   if (!Array.isArray(value) || value.length !== snapshots.length) {
-    throw new Error('orcad_migration_snapshot_transfer_unsupported')
+    throw new Error('loftd_migration_snapshot_transfer_unsupported')
   }
   return snapshots.map((expected, index) => {
-    const record = requiredRecord(value[index], 'orcad_migration_snapshot_state_invalid')
+    const record = requiredRecord(value[index], 'loftd_migration_snapshot_state_invalid')
     if (
       record.tabId !== expected.tabId ||
       record.leafId !== expected.leafId ||
@@ -85,7 +85,7 @@ export function parseLoftdMigrationSnapshotUploadStates(
       Number(record.receivedBytes) < 0 ||
       Number(record.receivedBytes) > expected.byteLength
     ) {
-      throw new Error('orcad_migration_snapshot_state_invalid')
+      throw new Error('loftd_migration_snapshot_state_invalid')
     }
     return { ...expected, receivedBytes: Number(record.receivedBytes) }
   })
@@ -95,7 +95,7 @@ export function parseLoftdMigrationSnapshotChunkResult(
   value: unknown,
   request: LoftdMigrationSnapshotChunkRequest
 ): LoftdMigrationSnapshotChunkResult {
-  const record = requiredRecord(value, 'orcad_migration_snapshot_chunk_result_invalid')
+  const record = requiredRecord(value, 'loftd_migration_snapshot_chunk_result_invalid')
   const acknowledgedOffset =
     request.offset + decodeLoftdMigrationSnapshotChunk(request.bytesBase64).length
   if (
@@ -105,7 +105,7 @@ export function parseLoftdMigrationSnapshotChunkResult(
     !Number.isSafeInteger(record.acknowledgedOffset) ||
     Number(record.acknowledgedOffset) !== acknowledgedOffset
   ) {
-    throw new Error('orcad_migration_snapshot_chunk_result_invalid')
+    throw new Error('loftd_migration_snapshot_chunk_result_invalid')
   }
   return {
     migrationId: request.migrationId,
@@ -130,7 +130,7 @@ export function parseLoftdMigrationTerminalScrollbackSnapshots(
     snapshots.reduce((total, entry) => total + entry.byteLength, 0) >
     MAX_LOFTD_MIGRATION_SCROLLBACK_TOTAL_BYTES
   ) {
-    throw new Error('orcad_migration_dormant_scrollback_snapshots_too_large')
+    throw new Error('loftd_migration_dormant_scrollback_snapshots_too_large')
   }
   return snapshots
 }
@@ -145,18 +145,18 @@ export function assertLoftdMigrationScrollbackReferences(
     for (const [leafId, ref] of Object.entries(layout.scrollbackRefsByLeafId ?? {})) {
       const descriptor = expected.get(`${tabId}\0${leafId}`)
       if (!descriptor || descriptor.ref !== ref) {
-        throw new Error('orcad_migration_dormant_scrollback_reference_invalid')
+        throw new Error('loftd_migration_dormant_scrollback_reference_invalid')
       }
       referenceCount += 1
     }
   }
   if (referenceCount !== snapshots.length) {
-    throw new Error('orcad_migration_dormant_scrollback_reference_invalid')
+    throw new Error('loftd_migration_dormant_scrollback_reference_invalid')
   }
 }
 
 export function decodeLoftdMigrationSnapshotChunk(bytesBase64: string): Buffer {
-  return decodeLoftdMigrationChunk(bytesBase64, 'orcad_migration_snapshot_chunk_invalid')
+  return decodeLoftdMigrationChunk(bytesBase64, 'loftd_migration_snapshot_chunk_invalid')
 }
 
 /** One canonical, non-empty chunk of at most the shared transfer size; `error` names the channel. */
@@ -173,25 +173,25 @@ export function decodeLoftdMigrationChunk(bytesBase64: string, error: string): B
 }
 
 function parseSnapshot(value: unknown): LoftdMigrationTerminalScrollbackSnapshot {
-  const record = requiredRecord(value, 'orcad_migration_dormant_scrollback_snapshot_invalid')
-  const ref = requiredString(record.ref, 'orcad_migration_dormant_scrollback_ref_invalid')
-  const sha256 = requiredString(record.sha256, 'orcad_migration_dormant_scrollback_digest_invalid')
+  const record = requiredRecord(value, 'loftd_migration_dormant_scrollback_snapshot_invalid')
+  const ref = requiredString(record.ref, 'loftd_migration_dormant_scrollback_ref_invalid')
+  const sha256 = requiredString(record.sha256, 'loftd_migration_dormant_scrollback_digest_invalid')
   if (
     !SnapshotRef.safeParse(ref).success ||
     !LoftdMigrationDigestSchema.safeParse(sha256).success
   ) {
-    throw new Error('orcad_migration_dormant_scrollback_identity_invalid')
+    throw new Error('loftd_migration_dormant_scrollback_identity_invalid')
   }
   if (
     !Number.isSafeInteger(record.byteLength) ||
     Number(record.byteLength) < 1 ||
     Number(record.byteLength) > TERMINAL_SCROLLBACK_STORE_BYTE_LIMIT
   ) {
-    throw new Error('orcad_migration_dormant_scrollback_size_invalid')
+    throw new Error('loftd_migration_dormant_scrollback_size_invalid')
   }
   return {
-    tabId: requiredString(record.tabId, 'orcad_migration_dormant_scrollback_tab_invalid'),
-    leafId: requiredString(record.leafId, 'orcad_migration_dormant_scrollback_leaf_invalid'),
+    tabId: requiredString(record.tabId, 'loftd_migration_dormant_scrollback_tab_invalid'),
+    leafId: requiredString(record.leafId, 'loftd_migration_dormant_scrollback_leaf_invalid'),
     ref,
     sha256,
     byteLength: Number(record.byteLength)

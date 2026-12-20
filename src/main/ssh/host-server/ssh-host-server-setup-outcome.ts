@@ -92,5 +92,5 @@ async function unfinished(
     }
   }
   deps.recordUnavailable(target, unavailable)
-  return { route: 'unserved', reason: 'orcad_unavailable', detail: unavailable }
+  return { route: 'unserved', reason: 'loftd_unavailable', detail: unavailable }
 }

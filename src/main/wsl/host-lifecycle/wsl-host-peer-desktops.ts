@@ -7,6 +7,7 @@ import {
   LoftdPeerDesktopsResultSchema
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-peer-desktops-contract'
 import { wslHostClientInstanceId } from './wsl-host-client-instance'
+import { advertisesCapability } from '../../../shared/remote-runtime/protocol/loft-wire-names'
 
 export type WslHostPeerDesktops =
   | { kind: 'none' }
@@ -27,7 +28,7 @@ export async function readWslHostPeerDesktops(
   clientInstanceId = wslHostClientInstanceId()
 ): Promise<WslHostPeerDesktops> {
   const status = StatusCapabilitiesSchema.parse(await call('status.get', undefined))
-  if (!status.capabilities?.includes(LOFTD_PEER_DESKTOPS_RUNTIME_CAPABILITY)) {
+  if (!advertisesCapability(status.capabilities, LOFTD_PEER_DESKTOPS_RUNTIME_CAPABILITY)) {
     return { kind: 'unsupported' }
   }
   const { peers } = LoftdPeerDesktopsResultSchema.parse(

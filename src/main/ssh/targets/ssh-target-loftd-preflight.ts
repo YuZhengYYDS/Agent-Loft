@@ -53,7 +53,7 @@ export function preflightLoftdMigrationExport(
   if (terminalLeases.length > 0) {
     // A relay PTY cannot move to orcad; its work must finish first.
     blockers.push({
-      code: 'orcad_migration_direct_ssh_terminal_leases',
+      code: 'loftd_migration_direct_ssh_terminal_leases',
       category: 'live-or-unverifiable',
       terminalLeases
     })
@@ -107,13 +107,13 @@ export function onlyLeavableLoftdMigrationBlockers(
   const blocking = blockers.filter(isBlockingLoftdMigrationBlocker)
   return (
     blocking.length > 0 &&
-    blocking.every((blocker) => blocker.code === 'orcad_migration_dependent_state')
+    blocking.every((blocker) => blocker.code === 'loftd_migration_dependent_state')
   )
 }
 
 export function isBlockingLoftdMigrationBlocker(blocker: LoftdMigrationBlocker): boolean {
   return (
     blocker.category !== 'drainable-static-state' &&
-    blocker.code !== 'orcad_migration_saved_port_forwards'
+    blocker.code !== 'loftd_migration_saved_port_forwards'
   )
 }

@@ -18,7 +18,7 @@ export function heldDataRootOwnerFromLoftdLog(log: string): HeldDataRootOwner | 
   }
   const failure = log.slice(last)
   // Node prints the refusal's own `code` property after its stack; transient lock_held races name no owner.
-  if (!failure.includes("code: 'orcad_instance_lock_held'")) {
+  if (!failure.includes("code: 'loftd_instance_lock_held'")) {
     return null
   }
   const match = HELD_DATA_ROOT_OWNER.exec(failure)

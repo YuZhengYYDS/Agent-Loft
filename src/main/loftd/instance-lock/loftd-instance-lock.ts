@@ -160,7 +160,7 @@ function acquireLockFile(
     mkdirSync(dataRoot, { recursive: true, mode: 0o700 })
   } catch (error) {
     throw new LoftdInstanceLockError(
-      'orcad_data_root_unusable',
+      'loftd_data_root_unusable',
       `Cannot create the orcad data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
@@ -206,7 +206,7 @@ function acquireLockFile(
         return false
       }
       throw new LoftdInstanceLockError(
-        'orcad_data_root_unusable',
+        'loftd_data_root_unusable',
         `Cannot write the orcad instance lock ${lockPath}: ${error instanceof Error ? error.message : String(error)}`
       )
     } finally {
@@ -262,7 +262,7 @@ function acquireLockFile(
   if (existingContents === null) {
     // Unreadable records cannot prove their holder exited.
     throw new LoftdInstanceLockError(
-      'orcad_instance_lock_unreadable',
+      'loftd_instance_lock_unreadable',
       `The orcad instance lock at ${lockPath} is unreadable or larger than ` +
         `${MAX_LOFTD_LOCK_BYTES} bytes. Refusing to reclaim it without proof that its holder ` +
         'has exited. Stop orcad and remove the stale lock manually.'
@@ -276,13 +276,13 @@ function acquireLockFile(
       return lockFor()
     }
     throw new LoftdInstanceLockError(
-      'orcad_instance_lock_held',
+      'loftd_instance_lock_held',
       `The orcad instance lock at ${lockPath} is still being written by another process. Retry.`
     )
   }
   if (existing.identity !== identity) {
     throw new LoftdInstanceLockError(
-      'orcad_instance_lock_foreign_identity',
+      'loftd_instance_lock_foreign_identity',
       `The orcad data root ${dataRoot} is locked by identity ${existing.identity} (pid ` +
         `${existing.pid}); this process runs as ${identity}. Two identities sharing one data ` +
         'root corrupts it. Give each its own ORCA_USER_DATA.'
@@ -315,7 +315,7 @@ function acquireLockFile(
   }
   if (verdict !== null && verdict !== 'differs') {
     throw new LoftdInstanceLockError(
-      'orcad_instance_lock_held',
+      'loftd_instance_lock_held',
       `${describeLockHolder(existing)} (pid ${existing.pid}, started ` +
         `${existing.acquiredAt || 'unknown'}) already owns the data root ${dataRoot}. Stop it ` +
         'before starting another, or use a different ORCA_USER_DATA.'

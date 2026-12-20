@@ -42,7 +42,7 @@ export function readLoftdStopReceipt<T extends { request: LoftdManagedStopReques
   const path = loftdStopReceiptPath(request, kind)
   try {
     if (!lstatSync(path).isFile()) {
-      throw new Error('orcad_stop_receipt_unverifiable')
+      throw new Error('loftd_stop_receipt_unverifiable')
     }
   } catch (error) {
     if (hasErrorCode(error, 'ENOENT')) {
@@ -54,14 +54,14 @@ export function readLoftdStopReceipt<T extends { request: LoftdManagedStopReques
     JSON.parse(readNodeFileSyncWithinLimit(path, RECEIPT_MAX_BYTES).buffer.toString('utf8'))
   )
   if (loftdManagedStopRequestKey(receipt.request) !== loftdManagedStopRequestKey(request)) {
-    throw new Error('orcad_stop_receipt_mismatch')
+    throw new Error('loftd_stop_receipt_mismatch')
   }
   return receipt
 }
 
 function writeReceipt(request: LoftdManagedStopRequest, kind: ReceiptKind, receipt: unknown): void {
   if (!writeDurableSecureJsonFile(loftdStopReceiptPath(request, kind), receipt)) {
-    throw new Error('orcad_stop_receipt_permissions_unconfirmed')
+    throw new Error('loftd_stop_receipt_permissions_unconfirmed')
   }
 }
 

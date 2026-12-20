@@ -28,26 +28,26 @@ export function parseClientHostedBrowserCloseIntents(
     !Array.isArray(value) ||
     value.length > MAX_LOFTD_MIGRATION_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS
   ) {
-    throw new Error('orcad_migration_dormant_client_close_intents_invalid')
+    throw new Error('loftd_migration_dormant_client_close_intents_invalid')
   }
   const seen = new Set<string>()
   return value.map((entry) => {
-    const record = requiredRecord(entry, 'orcad_migration_dormant_client_close_intent_invalid')
+    const record = requiredRecord(entry, 'loftd_migration_dormant_client_close_intent_invalid')
     if (
       typeof record.sourceEnvironmentId !== 'string' ||
       !record.sourceEnvironmentId ||
       record.sourceEnvironmentId.length > 256
     ) {
-      throw new Error('orcad_migration_dormant_client_close_intent_environment_invalid')
+      throw new Error('loftd_migration_dormant_client_close_intent_environment_invalid')
     }
     if (typeof record.browserPageId !== 'string' || !record.browserPageId) {
-      throw new Error('orcad_migration_dormant_client_close_intent_page_invalid')
+      throw new Error('loftd_migration_dormant_client_close_intent_page_invalid')
     }
     if (typeof record.worktreeId !== 'string' || !record.worktreeId) {
-      throw new Error('orcad_migration_dormant_client_close_intent_worktree_invalid')
+      throw new Error('loftd_migration_dormant_client_close_intent_worktree_invalid')
     }
     if (!Number.isSafeInteger(record.closedAt) || Number(record.closedAt) < 0) {
-      throw new Error('orcad_migration_dormant_client_close_intent_timestamp_invalid')
+      throw new Error('loftd_migration_dormant_client_close_intent_timestamp_invalid')
     }
     const parsed = {
       sourceEnvironmentId: record.sourceEnvironmentId,
@@ -57,7 +57,7 @@ export function parseClientHostedBrowserCloseIntents(
     } satisfies LoftdMigrationClientHostedBrowserCloseIntent
     const key = `${parsed.sourceEnvironmentId}\0${parsed.browserPageId}\0${parsed.worktreeId}`
     if (seen.has(key)) {
-      throw new Error('orcad_migration_dormant_client_close_intent_duplicate')
+      throw new Error('loftd_migration_dormant_client_close_intent_duplicate')
     }
     seen.add(key)
     return parsed
@@ -65,28 +65,28 @@ export function parseClientHostedBrowserCloseIntents(
 }
 
 export function parseMobileSelections(value: unknown): PersistedMobileClientTabSelections {
-  const record = requiredRecord(value, 'orcad_migration_dormant_mobile_selections_invalid')
+  const record = requiredRecord(value, 'loftd_migration_dormant_mobile_selections_invalid')
   const result: PersistedMobileClientTabSelections = {}
   let count = 0
   for (const [deviceId, byWorktree] of Object.entries(record)) {
     if (!deviceId || !isRecord(byWorktree)) {
-      throw new Error('orcad_migration_dormant_mobile_selections_invalid')
+      throw new Error('loftd_migration_dormant_mobile_selections_invalid')
     }
     const entries: PersistedMobileClientTabSelections[string] = {}
     for (const [worktreeId, rawSelection] of Object.entries(byWorktree)) {
       if (!worktreeId || !isRecord(rawSelection)) {
-        throw new Error('orcad_migration_dormant_mobile_selection_invalid')
+        throw new Error('loftd_migration_dormant_mobile_selection_invalid')
       }
       const activeTabId = nullableString(rawSelection.activeTabId)
       const activeGroupId = nullableString(rawSelection.activeGroupId)
       const activeTabIdByGroupId = requiredRecord(
         rawSelection.activeTabIdByGroupId,
-        'orcad_migration_dormant_mobile_selection_tabs_invalid'
+        'loftd_migration_dormant_mobile_selection_tabs_invalid'
       )
       const tabs: Record<string, string> = {}
       for (const [groupId, tabId] of Object.entries(activeTabIdByGroupId)) {
         if (!groupId || typeof tabId !== 'string' || !tabId) {
-          throw new Error('orcad_migration_dormant_mobile_selection_tabs_invalid')
+          throw new Error('loftd_migration_dormant_mobile_selection_tabs_invalid')
         }
         tabs[groupId] = tabId
       }
@@ -98,7 +98,7 @@ export function parseMobileSelections(value: unknown): PersistedMobileClientTabS
           recentTabIds.every((tabId): tabId is string => typeof tabId === 'string' && !!tabId)
         )
       ) {
-        throw new Error('orcad_migration_dormant_mobile_selection_tabs_invalid')
+        throw new Error('loftd_migration_dormant_mobile_selection_tabs_invalid')
       }
       if (!activeTabId && !activeGroupId && Object.keys(tabs).length === 0) {
         continue
@@ -111,7 +111,7 @@ export function parseMobileSelections(value: unknown): PersistedMobileClientTabS
       }
       count += 1
       if (count > MAX_LOFTD_MIGRATION_CLIENT_SELECTIONS) {
-        throw new Error('orcad_migration_dormant_mobile_selections_too_many')
+        throw new Error('loftd_migration_dormant_mobile_selections_too_many')
       }
     }
     if (Object.keys(entries).length > 0) {
@@ -122,7 +122,7 @@ export function parseMobileSelections(value: unknown): PersistedMobileClientTabS
 }
 
 export function parseUiRouting(value: unknown): LoftdMigrationUiRoutingState {
-  const record = requiredRecord(value, 'orcad_migration_dormant_ui_routing_invalid')
+  const record = requiredRecord(value, 'loftd_migration_dormant_ui_routing_invalid')
   const result: LoftdMigrationUiRoutingState = {}
   if ('lastActiveRepoId' in record) {
     result.lastActiveRepoId = nullableString(record.lastActiveRepoId)
@@ -139,15 +139,15 @@ export function parseUiRouting(value: unknown): LoftdMigrationUiRoutingState {
   if ('showDotfilesByWorktree' in record) {
     const entries = requiredRecord(
       record.showDotfilesByWorktree,
-      'orcad_migration_dormant_ui_dotfiles_invalid'
+      'loftd_migration_dormant_ui_dotfiles_invalid'
     )
     if (Object.keys(entries).length > MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES) {
-      throw new Error('orcad_migration_dormant_ui_routing_too_many')
+      throw new Error('loftd_migration_dormant_ui_routing_too_many')
     }
     result.showDotfilesByWorktree = {}
     for (const [key, enabled] of Object.entries(entries)) {
       if (!key || typeof enabled !== 'boolean') {
-        throw new Error('orcad_migration_dormant_ui_dotfiles_invalid')
+        throw new Error('loftd_migration_dormant_ui_dotfiles_invalid')
       }
       result.showDotfilesByWorktree[key] = enabled
     }
@@ -161,13 +161,13 @@ export function parseUiRouting(value: unknown): LoftdMigrationUiRoutingState {
   if ('manualRepoOrder' in record) {
     const entries = record.manualRepoOrder
     if (!Array.isArray(entries) || entries.length > MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES) {
-      throw new Error('orcad_migration_dormant_ui_routing_invalid')
+      throw new Error('loftd_migration_dormant_ui_routing_invalid')
     }
     result.manualRepoOrder = entries.map((entry) => {
-      const parsed = requiredRecord(entry, 'orcad_migration_dormant_ui_manual_order_invalid')
+      const parsed = requiredRecord(entry, 'loftd_migration_dormant_ui_manual_order_invalid')
       const hostId = parsed.hostId
       if (!isWorkspaceHostId(hostId) || typeof parsed.repoId !== 'string' || !parsed.repoId) {
-        throw new Error('orcad_migration_dormant_ui_manual_order_invalid')
+        throw new Error('loftd_migration_dormant_ui_manual_order_invalid')
       }
       const orderEntry: ManualRepoOrderEntry = { hostId, repoId: parsed.repoId }
       return orderEntry
@@ -175,7 +175,7 @@ export function parseUiRouting(value: unknown): LoftdMigrationUiRoutingState {
   }
   if ('workspaceHostScope' in record) {
     if (!isWorkspaceHostScope(record.workspaceHostScope)) {
-      throw new Error('orcad_migration_dormant_ui_host_scope_invalid')
+      throw new Error('loftd_migration_dormant_ui_host_scope_invalid')
     }
     result.workspaceHostScope = record.workspaceHostScope
   }
@@ -187,7 +187,7 @@ export function parseUiRouting(value: unknown): LoftdMigrationUiRoutingState {
       )
       const hostIds: WorkspaceHostOrder = ids.filter(isWorkspaceHostId)
       if (hostIds.length !== ids.length) {
-        throw new Error('orcad_migration_dormant_ui_visible_hosts_invalid')
+        throw new Error('loftd_migration_dormant_ui_visible_hosts_invalid')
       }
       result.visibleWorkspaceHostIds = hostIds
     } else {
@@ -201,14 +201,14 @@ export function parseUiRouting(value: unknown): LoftdMigrationUiRoutingState {
     )
     const hostIds: WorkspaceHostOrder = ids.filter(isWorkspaceHostId)
     if (hostIds.length !== ids.length) {
-      throw new Error('orcad_migration_dormant_ui_host_order_invalid')
+      throw new Error('loftd_migration_dormant_ui_host_order_invalid')
     }
     result.workspaceHostOrder = hostIds
   }
   if ('automationHostFilter' in record) {
     const filter = requiredRecord(
       record.automationHostFilter,
-      'orcad_migration_dormant_ui_automation_filter_invalid'
+      'loftd_migration_dormant_ui_automation_filter_invalid'
     )
     if (filter.kind === 'all') {
       result.automationHostFilter = { kind: 'all' }
@@ -220,21 +220,21 @@ export function parseUiRouting(value: unknown): LoftdMigrationUiRoutingState {
     ) {
       result.automationHostFilter = { kind: 'host', hostKey: filter.hostKey }
     } else {
-      throw new Error('orcad_migration_dormant_ui_automation_filter_invalid')
+      throw new Error('loftd_migration_dormant_ui_automation_filter_invalid')
     }
   }
   if ('acknowledgedAgentsByPaneKey' in record) {
     const entries = requiredRecord(
       record.acknowledgedAgentsByPaneKey,
-      'orcad_migration_dormant_ui_acknowledgements_invalid'
+      'loftd_migration_dormant_ui_acknowledgements_invalid'
     )
     if (Object.keys(entries).length > MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES) {
-      throw new Error('orcad_migration_dormant_ui_routing_too_many')
+      throw new Error('loftd_migration_dormant_ui_routing_too_many')
     }
     result.acknowledgedAgentsByPaneKey = {}
     for (const [key, timestamp] of Object.entries(entries)) {
       if (!key || typeof timestamp !== 'number' || !Number.isFinite(timestamp) || timestamp <= 0) {
-        throw new Error('orcad_migration_dormant_ui_acknowledgements_invalid')
+        throw new Error('loftd_migration_dormant_ui_acknowledgements_invalid')
       }
       result.acknowledgedAgentsByPaneKey[key] = timestamp
     }

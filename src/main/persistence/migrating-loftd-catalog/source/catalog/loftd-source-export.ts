@@ -117,7 +117,7 @@ export class LoftdSourceExportPersistence {
     const descriptor: LoftdMigrationTerminalScrollbackSnapshot | undefined =
       manifest.payload.dormantState?.terminalScrollbackSnapshots?.find((entry) => entry.ref === ref)
     if (!descriptor) {
-      throw new Error('orcad_migration_source_snapshot_unknown')
+      throw new Error('loftd_migration_source_snapshot_unknown')
     }
     const runtime = this[loftdSourceExportContext]
     return readLoftdMigrationSourceScrollbackChunk({

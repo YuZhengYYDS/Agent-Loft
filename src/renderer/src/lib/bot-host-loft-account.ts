@@ -1,4 +1,4 @@
-// Each bot host's own Orca sign-in as that host reports it (`orcaAccount.*`), and the one
+// Each bot host's own Orca sign-in as that host reports it (`loftAccount.*`), and the one
 // "Sign <server> in to Orca" per host: the host starts an approve-in-browser sign-in, this window
 // opens its page where that host's own pages open, and the host finishes on its own.
 import { useEffect, useSyncExternalStore } from 'react'
@@ -78,7 +78,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-/** Reads the host's sign-in again; an older Orca without `orcaAccount.status` reads as unknown. */
+/** Reads the host's sign-in again; an older Orca without `loftAccount.status` reads as unknown. */
 export function refreshBotHostLoftAccount(
   hostId: ExecutionHostId,
   { fresh = false, signal }: { fresh?: boolean; signal?: AbortSignal } = {}
@@ -97,7 +97,7 @@ export function refreshBotHostLoftAccount(
   const current = (): boolean => botHostGeneration(hostId) === generation
   const reading = callRuntimeRpc<LoftAccountServerStatus>(
     botHostTarget(hostId),
-    'orcaAccount.status',
+    'loftAccount.status',
     undefined,
     { admissionSignal: signal }
   )
@@ -253,7 +253,7 @@ export async function startBotHostSignIn(hostId: ExecutionHostId, _bot?: BotRef)
   try {
     flow = await callRuntimeRpc<LoftAccountSignInStatus>(
       botHostTarget(hostId),
-      'orcaAccount.signIn.start',
+      'loftAccount.signIn.start',
       { approveInBrowser: true, switchAccount }
     )
   } catch (error) {
@@ -264,7 +264,7 @@ export async function startBotHostSignIn(hostId: ExecutionHostId, _bot?: BotRef)
   }
   if (entry.startAttempt !== attempt) {
     if (entry.signIn.phase !== 'starting' && flow.flowId !== entry.flowId) {
-      void callRuntimeRpc(botHostTarget(hostId), 'orcaAccount.signIn.cancel', {
+      void callRuntimeRpc(botHostTarget(hostId), 'loftAccount.signIn.cancel', {
         flowId: flow.flowId
       }).catch(() => undefined)
     }
@@ -339,7 +339,7 @@ export function cancelBotHostSignIn(hostId: ExecutionHostId): void {
   entry.flowId = null
   setSignIn(hostId, IDLE)
   if (flowId) {
-    void callRuntimeRpc(botHostTarget(hostId), 'orcaAccount.signIn.cancel', { flowId }).catch(
+    void callRuntimeRpc(botHostTarget(hostId), 'loftAccount.signIn.cancel', { flowId }).catch(
       () => undefined
     )
   }

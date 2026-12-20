@@ -98,14 +98,14 @@ export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
     handler: (params, ctx) => readCodexHistoryDiskUsage(params.consumerId, ctx)
   }),
   defineMethod({
-    name: 'workspaceCleanup.orcaChatHistoryDiskUsage',
+    name: 'workspaceCleanup.loftChatHistoryDiskUsage',
     permission: 'workspace',
     share: 'not-shared',
     params: null,
     handler: () => readLoftChatHistoryDiskUsage(getProfileUserDataPath())
   }),
   defineMethod({
-    name: 'workspaceCleanup.oldOrcaChats',
+    name: 'workspaceCleanup.oldLoftChats',
     permission: 'workspace',
     share: 'not-shared',
     params: null,
@@ -113,7 +113,7 @@ export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
       (await ensureWorkspaceCleanupRunner(runtime)).oldLoftChats.preview()
   }),
   defineMethod({
-    name: 'workspaceCleanup.deleteOldOrcaChats',
+    name: 'workspaceCleanup.deleteOldLoftChats',
     permission: 'workspace',
     share: 'not-shared',
     params: WorkspaceCleanupDeleteOldLoftChatsParams,

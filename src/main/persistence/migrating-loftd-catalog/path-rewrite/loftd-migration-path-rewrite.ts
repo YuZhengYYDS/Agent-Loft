@@ -101,7 +101,7 @@ function renameKeys(node: Record<string, unknown>, map: (value: string) => strin
     return
   }
   if (new Set(entries.map(([key]) => key)).size !== entries.length) {
-    throw new Error('orcad_migration_path_rewrite_key_collision')
+    throw new Error('loftd_migration_path_rewrite_key_collision')
   }
   for (const key of Object.keys(node)) {
     delete node[key]

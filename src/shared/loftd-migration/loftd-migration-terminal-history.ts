@@ -63,11 +63,11 @@ export function parseLoftdMigrationTerminalHistoryText(
   try {
     value = JSON.parse(text)
   } catch {
-    throw new Error('orcad_migration_terminal_history_not_json')
+    throw new Error('loftd_migration_terminal_history_not_json')
   }
   const parsed = DocumentSchema.safeParse(value)
   if (!parsed.success) {
-    throw new Error('orcad_migration_terminal_history_invalid')
+    throw new Error('loftd_migration_terminal_history_invalid')
   }
   return parsed.data
 }

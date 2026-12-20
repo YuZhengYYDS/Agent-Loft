@@ -25,7 +25,8 @@ import { readSealedFrame } from '../remote-runtime-sealed-frame'
 import { RemoteRuntimeRequestResponseRouter } from './remote-runtime-request-response-router'
 import {
   prepareRuntimeSocketRequest,
-  prepareCurrentRuntimeRequest
+  prepareCurrentRuntimeRequest,
+  selectRequestForStatus
 } from './remote-runtime-request-preparation'
 import type {
   RuntimeRequestPreparation,
@@ -176,9 +177,9 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
       async function sendPreparedRpc(status?: unknown): Promise<void> {
         try {
           if (requestSelection) {
-            const selectedParams = requestSelection.paramsForStatus(status)
+            const selected = selectRequestForStatus(requestSelection, status)
             releaseRemoteRuntimePreparedRequest(pendingRequest)
-            pendingRequest.preparedRequest = prepare(selectedParams)
+            pendingRequest.preparedRequest = prepare(...selected)
           }
           await prepareCurrentRuntimeRequest({
             connection,

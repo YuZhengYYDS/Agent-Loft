@@ -46,19 +46,19 @@ function requireTarget(claims: TargetClaims, targetId: string): SshTarget & { ge
 // Give link-specific recovery steps; bare codes and host-conversion wording are unhelpful here.
 function sshAccessBlockerMessage(targetId: string, blocker: LoftdMigrationBlocker): string {
   switch (blocker.code) {
-    case 'orcad_migration_dependent_state':
+    case 'loftd_migration_dependent_state':
       return `This SSH target is still used by saved Orca state: ${dependentStateSummary(blocker.dependencies)}. Remove it, or link SSH access through an SSH target with nothing saved.`
-    case 'orcad_migration_direct_ssh_repositories':
-    case 'orcad_migration_direct_ssh_folder_workspaces':
+    case 'loftd_migration_direct_ssh_repositories':
+    case 'loftd_migration_direct_ssh_folder_workspaces':
       return 'This SSH target already has direct SSH projects. Remove them, or link SSH access through another SSH target.'
-    case 'orcad_migration_direct_ssh_terminal_leases':
+    case 'loftd_migration_direct_ssh_terminal_leases':
       return 'This SSH target still owns terminal sessions. Close them before linking SSH access.'
-    case 'orcad_migration_saved_port_forwards':
+    case 'loftd_migration_saved_port_forwards':
       return 'This SSH target has saved port forwards. Remove them, or link SSH access through another SSH target.'
-    case 'orcad_migration_target_not_found':
-    case 'orcad_migration_target_owned':
-    case 'orcad_migration_owner_unrecorded':
-    case 'orcad_migration_dependency_unverifiable':
+    case 'loftd_migration_target_not_found':
+    case 'loftd_migration_target_owned':
+    case 'loftd_migration_owner_unrecorded':
+    case 'loftd_migration_dependency_unverifiable':
       return loftdTargetBlockerMessage(targetId, blocker)
   }
 }
@@ -71,7 +71,7 @@ function requireAccessOnlyTarget(claims: TargetClaims, targetId: string, environ
     .blockers.filter(
       (entry) =>
         !(
-          entry.code === 'orcad_migration_target_owned' &&
+          entry.code === 'loftd_migration_target_owned' &&
           getManagedLoftdFenceEnvironmentId(target) === environmentId
         )
     )

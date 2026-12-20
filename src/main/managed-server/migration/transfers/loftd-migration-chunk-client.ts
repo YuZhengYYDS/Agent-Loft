@@ -26,16 +26,16 @@ export async function stageRemoteLoftdMigrationSnapshotChunk(
 ): Promise<LoftdMigrationSnapshotChunkResult> {
   const pairing = parsePairingCode(pairingCode)
   if (!pairing) {
-    throw new Error('orcad_migration_pairing_code_invalid')
+    throw new Error('loftd_migration_pairing_code_invalid')
   }
   const response = await sendSupportedMigrationRequest(
     pairing,
-    'orcad.migration.stageSnapshotChunk',
+    'loftd.migration.stageSnapshotChunk',
     request,
     options
   )
   if (!response.ok) {
-    throw new Error(`orcad_migration_snapshot_failed:${response.error.message}`)
+    throw new Error(`loftd_migration_snapshot_failed:${response.error.message}`)
   }
   return parseLoftdMigrationSnapshotChunkResult(response.result, request)
 }
@@ -47,11 +47,11 @@ export async function stageRemoteLoftdMigrationBlobChunk(
 ): Promise<LoftdMigrationBlobChunkResult> {
   const pairing = parsePairingCode(pairingCode)
   if (!pairing) {
-    throw new Error('orcad_migration_pairing_code_invalid')
+    throw new Error('loftd_migration_pairing_code_invalid')
   }
   const response = await sendSupportedMigrationRequest(
     pairing,
-    'orcad.migration.stageBlobChunk',
+    'loftd.migration.stageBlobChunk',
     request,
     options,
     false,
@@ -65,7 +65,7 @@ export async function stageRemoteLoftdMigrationBlobChunk(
     }
   )
   if (!response.ok) {
-    throw new Error(`orcad_migration_blob_failed:${response.error.message}`)
+    throw new Error(`loftd_migration_blob_failed:${response.error.message}`)
   }
   return parseLoftdMigrationBlobChunkResult(response.result, request)
 }

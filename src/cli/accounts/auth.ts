@@ -14,16 +14,19 @@ import {
 import { type AuthInterruptSource, processInterrupts } from './auth-interrupts'
 import { assertHostCapability, driveHostSignIn } from './host-sign-in-driver'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
+import { rpcMethodForPeer } from '../../shared/remote-runtime/protocol/loft-wire-names'
 
-function assertHostSupportsSignIn(
+/** Resolves to `method` as this host names it: a 1.7.x host serves the account methods by old names. */
+async function assertHostSupportsSignIn(
   ctx: HandlerContext,
   capability: string = LOFT_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
-): Promise<void> {
-  return assertHostCapability(
+): Promise<(method: string) => string> {
+  const capabilities = await assertHostCapability(
     ctx,
     capability,
     'The running Agent Loft on this host is too old to sign in from the terminal. Update Agent Loft on this host and try again.'
   )
+  return (method) => rpcMethodForPeer(method, capabilities)
 }
 
 function rejectRemoteFlags(ctx: HandlerContext, command: string): void {
@@ -92,14 +95,23 @@ export async function runAuthLogin(
     throw new RuntimeClientError('invalid_argument', 'Missing a value for --org.')
   }
   // Hosts from before approve-in-browser would show a paste prompt this command no longer reads.
-  await assertHostSupportsSignIn(ctx, LOFT_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
-  const started = await ctx.client.call<LoftAccountSignInStatus>('orcaAccount.signIn.start', {
-    switchAccount: ctx.flags.get('switch') === true,
-    approveInBrowser: true
-  })
+  const named = await assertHostSupportsSignIn(
+    ctx,
+    LOFT_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY
+  )
+  const started = await ctx.client.call<LoftAccountSignInStatus>(
+    named('loftAccount.signIn.start'),
+    {
+      switchAccount: ctx.flags.get('switch') === true,
+      approveInBrowser: true
+    }
+  )
   const done = await driveHostSignIn(ctx, {
     flow: started.result,
-    methods: { wait: 'orcaAccount.signIn.wait', cancel: 'orcaAccount.signIn.cancel' },
+    methods: {
+      wait: named('loftAccount.signIn.wait'),
+      cancel: named('loftAccount.signIn.cancel')
+    },
     interrupts,
     accepts: (waiting) => isLoftAccountApprovalPrompt(waiting.prompt),
     onWaiting: async (waiting) => {
@@ -107,7 +119,8 @@ export async function runAuthLogin(
       if (!isLoftAccountApprovalPrompt(prompt)) {
         return
       }
-      const before = (await ctx.client.call<LoftAccountServerStatus>('orcaAccount.status')).result
+      const before = (await ctx.client.call<LoftAccountServerStatus>(named('loftAccount.status')))
+        .result
       const warning = describeStorageWarning(before)
       process.stderr.write(
         [
@@ -140,7 +153,7 @@ export async function runAuthLogin(
   let account = done.account
   if (typeof orgFlag === 'string') {
     account = (
-      await ctx.client.call<LoftAccountServerStatus>('orcaAccount.selectOrg', {
+      await ctx.client.call<LoftAccountServerStatus>(named('loftAccount.selectOrg'), {
         orgId: findOrg(account, orgFlag)
       })
     ).result
@@ -160,8 +173,8 @@ export const AUTH_HANDLERS: Record<string, CommandHandler> = {
   'auth login': (ctx) => runAuthLogin(ctx),
   'auth status': async (ctx) => {
     rejectRemoteFlags(ctx, 'agent-loft auth status')
-    await assertHostSupportsSignIn(ctx)
-    const status = await ctx.client.call<LoftAccountServerStatus>('orcaAccount.status')
+    const named = await assertHostSupportsSignIn(ctx)
+    const status = await ctx.client.call<LoftAccountServerStatus>(named('loftAccount.status'))
     printResult(status, ctx.json, formatStatus)
     if (status.result.state !== 'signed-in') {
       process.exitCode = 1
@@ -169,8 +182,8 @@ export const AUTH_HANDLERS: Record<string, CommandHandler> = {
   },
   'auth logout': async (ctx) => {
     rejectRemoteFlags(ctx, 'agent-loft auth logout')
-    await assertHostSupportsSignIn(ctx)
-    const status = await ctx.client.call<LoftAccountServerStatus>('orcaAccount.signOut')
+    const named = await assertHostSupportsSignIn(ctx)
+    const status = await ctx.client.call<LoftAccountServerStatus>(named('loftAccount.signOut'))
     printResult(status, ctx.json, formatStatus)
   }
 }

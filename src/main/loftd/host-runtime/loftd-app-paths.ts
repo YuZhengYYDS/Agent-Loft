@@ -38,7 +38,7 @@ export function resolveLoftdInstallRoot(scriptPath = process.argv[1]): string {
   const target = isBunCompiledExecutable(scriptPath) ? process.execPath : scriptPath
   if (!target) {
     throw new Error(
-      'orcad_install_root_unavailable — process.argv[1] is unset, so this process has no ' +
+      'loftd_install_root_unavailable — process.argv[1] is unset, so this process has no ' +
         'bundle root to resolve sibling entry points against'
     )
   }

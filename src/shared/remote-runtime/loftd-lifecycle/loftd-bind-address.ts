@@ -8,7 +8,7 @@ LOOPBACK_ADDRESSES.addSubnet('127.0.0.0', 8, 'ipv4')
 LOOPBACK_ADDRESSES.addAddress('::1', 'ipv6')
 
 export class LoftdBindAddressError extends Error {
-  readonly code = 'orcad_invalid_bind_address'
+  readonly code = 'loftd_invalid_bind_address'
 }
 
 /** Require literal IPs so DNS cannot silently choose a public/private bind interface. */

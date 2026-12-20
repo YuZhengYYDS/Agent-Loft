@@ -38,7 +38,7 @@ export function exportedLoftdMigrationBlobSource(
     readChunk: async (descriptor, offset, maxBytes) => {
       const blob = blobs.find((entry) => sameLoftdMigrationBlob(entry.descriptor, descriptor))
       if (!blob) {
-        throw new Error(`orcad_migration_source_blob_changed:${descriptor.blobKind}`)
+        throw new Error(`loftd_migration_source_blob_changed:${descriptor.blobKind}`)
       }
       return blob.bytes.subarray(offset, offset + maxBytes)
     }
@@ -82,7 +82,7 @@ export async function transferLoftdMigrationBlobs(
         bytes.length > LOFTD_MIGRATION_BLOB_CHUNK_BYTES ||
         offset + bytes.length > blob.byteLength
       ) {
-        throw new Error(`orcad_migration_source_blob_changed:${blob.blobKind}`)
+        throw new Error(`loftd_migration_source_blob_changed:${blob.blobKind}`)
       }
       const request: LoftdMigrationBlobChunkRequest = {
         migrationId: transfer.manifest.migrationId,
@@ -100,7 +100,7 @@ export async function transferLoftdMigrationBlobs(
 async function readStagedState(transfer: LoftdMigrationBlobTransfer): Promise<StagedCatalogState> {
   const state = await transfer.destination.readState(transfer.manifest)
   if (state.state !== 'staged') {
-    throw new Error('orcad_migration_blob_catalog_not_staged')
+    throw new Error('loftd_migration_blob_catalog_not_staged')
   }
   return state
 }
@@ -115,7 +115,7 @@ function receivedOffsets(
     const blob = wanted.get(loftdMigrationBlobIdentity(upload))
     // A reused key with different bytes is another capture; restaging would mix them.
     if (!blob || !sameLoftdMigrationBlob(blob, upload)) {
-      throw new Error(`orcad_migration_blob_descriptor_conflict:${upload.blobKind}`)
+      throw new Error(`loftd_migration_blob_descriptor_conflict:${upload.blobKind}`)
     }
     offsets.set(loftdMigrationBlobIdentity(upload), upload.receivedBytes)
   }
@@ -126,7 +126,7 @@ function assertAllReceived(transfer: LoftdMigrationBlobTransfer, state: StagedCa
   const received = receivedOffsets(transfer, state)
   for (const blob of transfer.blobs) {
     if (received.get(loftdMigrationBlobIdentity(blob)) !== blob.byteLength) {
-      throw new Error(`orcad_migration_blob_transfer_incomplete:${blob.blobKind}`)
+      throw new Error(`loftd_migration_blob_transfer_incomplete:${blob.blobKind}`)
     }
   }
 }
@@ -139,7 +139,7 @@ async function stageChunkWithRecovery(
   try {
     const result = await transfer.destination.stageChunk(request)
     if (result.receivedBytes !== expectedOffset) {
-      throw new Error('orcad_migration_blob_ack_invalid')
+      throw new Error('loftd_migration_blob_ack_invalid')
     }
     return result.receivedBytes
   } catch (error) {

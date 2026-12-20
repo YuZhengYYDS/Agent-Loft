@@ -261,8 +261,8 @@ async function readMachineBoot(slot: ManagedLoftdSlot): Promise<MachineBoot | nu
 export const ORCAD_MACHINE_BOOT_COMMAND =
   '{ cat /proc/sys/kernel/random/boot_id && uname -n && cat /etc/machine-id && ' +
   // Builtins: minimal distros ship no awk (#65477).
-  'while read -r orcad_key orcad_value; do if [ "$orcad_key" = btime ]; then ' +
-  'printf "%s\\n" "$orcad_value"; break; fi; done < /proc/stat && date +%s; } 2>/dev/null || :'
+  'while read -r loftd_key loftd_value; do if [ "$loftd_key" = btime ]; then ' +
+  'printf "%s\\n" "$loftd_value"; break; fi; done < /proc/stat && date +%s; } 2>/dev/null || :'
 
 /**
  * A served run releases agent-loft-daemon.lock on a clean exit. A reboot ends every run, but only a new boot of

@@ -59,7 +59,7 @@ export function openLoftdSecret(keys: LoftdSealingKeys, sealed: Buffer): string 
   const magic = sealed.subarray(0, MAGIC.length)
   const legacy = magic.equals(LEGACY_MAGIC)
   if (sealed.length < header || (!legacy && !magic.equals(MAGIC))) {
-    throw new Error('orcad_secret_not_sealed_by_this_host')
+    throw new Error('loftd_secret_not_sealed_by_this_host')
   }
   const decipher = createDecipheriv(
     'aes-256-gcm',

@@ -55,7 +55,7 @@ import { errorMessage } from '../../../shared/errors/error-message'
 
 type Outcome = Extract<LoftdDeployResult, { outcome: 'installed-not-activated' }>
 
-export const LOFTD_ACTIVATION_POLICY_REFUSED_CODE = 'orcad_activation_policy_refused'
+export const LOFTD_ACTIVATION_POLICY_REFUSED_CODE = 'loftd_activation_policy_refused'
 
 export async function activateInstalledLoftd(
   options: LoftdDeployOptions & { localLoftdDir: string },
@@ -89,7 +89,7 @@ export async function activateInstalledLoftd(
     candidateBuildHash = computeLocalLoftdBuildHash(options.localLoftdDir)
   } catch (error) {
     return notActivated(
-      'orcad_candidate_identity_unreadable',
+      'loftd_candidate_identity_unreadable',
       `The ${fullVersion} bundle at ${options.localLoftdDir} has no readable launcher to prove ` +
         `which build a launch serves: ${errorMessage(error)} Nothing was stopped.`,
       { startCheckFailed: true }
@@ -119,7 +119,7 @@ export async function activateInstalledLoftd(
     const resolved = await resolveTransactionIncumbent(options, record.active, leaveStopped)
     if ('unverified' in resolved) {
       return notActivated(
-        'orcad_incumbent_identity_unverifiable',
+        'loftd_incumbent_identity_unverifiable',
         `The active orcad ${record.active} build identity could not be verified before ` +
           `stopping it: ${resolved.unverified} Nothing was stopped.`
       )
@@ -179,7 +179,7 @@ export async function activateInstalledLoftd(
       prepare: () => writeLoftdActivationTransaction(options, transaction),
       stale: () =>
         notActivated(
-          'orcad_update_terminal_census_unavailable',
+          'loftd_update_terminal_census_unavailable',
           'The terminal count went stale before the current server could be stopped, so nothing ' +
             'was stopped. Agent Loft will try the update again.'
         ),
@@ -203,7 +203,7 @@ export async function activateInstalledLoftd(
     }
     if (fenced.stopped) {
       return notActivated(
-        'orcad_outgoing_stop_incomplete',
+        'loftd_outgoing_stop_incomplete',
         `${fenced.stopped.reason} No snapshot was taken and the candidate was not started. Agent Loft ` +
           'requires matching runtime readiness before signaling an incumbent and confirmed exit ' +
           'before snapshotting.'

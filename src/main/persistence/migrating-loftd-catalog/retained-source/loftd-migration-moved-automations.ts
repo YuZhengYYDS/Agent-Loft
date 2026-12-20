@@ -106,7 +106,7 @@ export async function enableRemoteLoftdAutomation(
 ): Promise<boolean> {
   const pairing = parsePairingCode(pairingCode)
   if (!pairing) {
-    throw new Error('orcad_migration_pairing_code_invalid')
+    throw new Error('loftd_migration_pairing_code_invalid')
   }
   try {
     const shown = await sendSupportedMigrationRequest(

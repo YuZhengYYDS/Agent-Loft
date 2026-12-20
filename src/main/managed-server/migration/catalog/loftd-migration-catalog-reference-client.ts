@@ -11,10 +11,11 @@ import {
   sendSupportedMigrationRequest,
   type CatalogRequestOptions
 } from './loftd-migration-request'
+import { advertisesCapability } from '../../../../shared/remote-runtime/protocol/loft-wire-names'
 
 /** Unlike migration-unsupported, this refusal cannot prove no earlier stage exists. */
 export const LOFTD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED =
-  'orcad_migration_destination_abort_by_reference_unsupported:Update Orca on this host to cancel this move.'
+  'loftd_migration_destination_abort_by_reference_unsupported:Update Orca on this host to cancel this move.'
 
 /** Abort by manifest identity when the full request cannot fit the sealed frame. */
 export async function abortRemoteLoftdMigrationCatalogByReference(
@@ -24,20 +25,21 @@ export async function abortRemoteLoftdMigrationCatalogByReference(
 ): Promise<LoftdMigrationCatalogReferenceAbortResult> {
   const pairing = parsePairingCode(pairingCode)
   if (!pairing) {
-    throw new Error('orcad_migration_pairing_code_invalid')
+    throw new Error('loftd_migration_pairing_code_invalid')
   }
   let supportsReference = false
   let response: RuntimeRpcResponse<unknown>
   try {
     response = await sendSupportedMigrationRequest(
       pairing,
-      'orcad.migration.abortCatalogByReference',
+      'loftd.migration.abortCatalogByReference',
       { migrationId: manifest.migrationId, manifestSha256: manifest.manifestSha256 },
       options,
       false,
       null,
       (capabilities) => {
-        supportsReference = capabilities.includes(
+        supportsReference = advertisesCapability(
+          capabilities,
           LOFTD_MIGRATION_CATALOG_ABORT_BY_REFERENCE_RUNTIME_CAPABILITY
         )
         if (!supportsReference) {
@@ -57,7 +59,7 @@ export async function abortRemoteLoftdMigrationCatalogByReference(
     throw error
   }
   if (!response.ok) {
-    throw new Error(`orcad_migration_abort_failed:${response.error.message}`)
+    throw new Error(`loftd_migration_abort_failed:${response.error.message}`)
   }
   return parseLoftdMigrationCatalogReferenceAbortResult(response.result, manifest)
 }

@@ -50,7 +50,7 @@ export async function rollBackUnchangedLoftdActivation(
       async () => {
         if (await readLoftdActivationTransaction(options)) {
           return refuse(
-            'orcad_boot_rollback_transaction_pending',
+            'loftd_boot_rollback_transaction_pending',
             'An interrupted activation must be reconciled first.',
             true
           )
@@ -58,20 +58,20 @@ export async function rollBackUnchangedLoftdActivation(
         const record = await readLoftdActivationRecordStrict(options)
         if (record.active !== input.activeVersion) {
           return refuse(
-            'orcad_boot_rollback_record_changed',
+            'loftd_boot_rollback_record_changed',
             'Another run changed the activation record.',
             true
           )
         }
         if (!record.snapshot) {
           return refuse(
-            'orcad_boot_rollback_snapshot_missing',
+            'loftd_boot_rollback_snapshot_missing',
             'The activation record names no pre-activation snapshot.'
           )
         }
         const predecessor = await input.provePredecessor(record)
         if ('refusal' in predecessor) {
-          return refuse('orcad_boot_rollback_no_safe_predecessor', predecessor.refusal)
+          return refuse('loftd_boot_rollback_no_safe_predecessor', predecessor.refusal)
         }
         const owner = parseInitialLoftdActivationAdmission(
           await execLoftdRemote(
@@ -110,11 +110,11 @@ export async function rollBackUnchangedLoftdActivation(
         return { outcome: 'rolled-back', record: rolledBack }
       },
       () =>
-        refuse('orcad_boot_rollback_fence_held', 'Another run holds the activation fence.', true)
+        refuse('loftd_boot_rollback_fence_held', 'Another run holds the activation fence.', true)
     )
   } catch (error) {
     return refuse(
-      'orcad_boot_rollback_unverifiable',
+      'loftd_boot_rollback_unverifiable',
       `The rollback preconditions could not be verified: ${errorMessage(error)}`
     )
   }

@@ -93,7 +93,7 @@ if [[ ${ORCA_DISABLE_BUN_AOT_RUNTIME:-} != 1 && $profile == /* && -d $profile/ru
         export AGENT_LOFT_CLI_APP_ROOT="$ORCA_CLI_APP_ROOT"
         export AGENT_LOFT_CLI_ELECTRON_EXECUTABLE="$ORCA_CLI_ELECTRON_EXECUTABLE"
         unset ELECTRON_RUN_AS_NODE BUN_BE_BUN BUN_OPTIONS
-        exec "$runtime" --orca-internal-child cli "$@"
+        exec "$runtime" --loft-internal-child cli "$@"
     fi
 fi
 

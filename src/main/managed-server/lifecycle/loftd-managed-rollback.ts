@@ -41,7 +41,7 @@ export async function rollbackManagedLoftdEnvironment(
       if (!target) {
         return {
           outcome: 'refused',
-          code: 'orcad_rollback_no_target',
+          code: 'loftd_rollback_no_target',
           reason: 'This server has no previous version to roll back to.'
         }
       }
@@ -66,8 +66,8 @@ export async function rollbackManagedLoftdEnvironment(
           outcome: 'refused',
           code:
             census.liveSessions === null
-              ? 'orcad_rollback_census_unavailable'
-              : 'orcad_rollback_terminals_running',
+              ? 'loftd_rollback_census_unavailable'
+              : 'loftd_rollback_terminals_running',
           reason:
             census.liveSessions === null
               ? 'The server could not count its terminals and kept chats. Retry when it answers.'
@@ -111,7 +111,7 @@ function migrationRollbackRefusal(
   if (findIncompleteManagedLoftdMigration(userDataPath, environment.id)) {
     return {
       outcome: 'refused',
-      code: 'orcad_rollback_migration_in_progress',
+      code: 'loftd_rollback_migration_in_progress',
       reason: 'A migration into this server is still running. Finish it before rolling back.'
     }
   }
@@ -119,7 +119,7 @@ function migrationRollbackRefusal(
   if (migratedAt && (activatedAt === null || Date.parse(activatedAt) < Date.parse(migratedAt))) {
     return {
       outcome: 'refused',
-      code: 'orcad_rollback_crosses_migration',
+      code: 'loftd_rollback_crosses_migration',
       reason:
         "The previous version's state predates the projects migrated onto this server; " +
         'rolling back would lose them. Deploy forward instead.'

@@ -129,7 +129,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     const boot = await profile.select()
     expect(boot).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_recovery_changed_state',
+      code: 'loftd_recovery_changed_state',
       slot: ACTIVE,
       retry: false
     })
@@ -144,7 +144,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     await writeFile(profile.recordPath, '{"schemaVersion":2,"active":"0.1.0+cccccccccccc"}')
     expect(await profile.select()).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_boot_record_unreadable'
+      code: 'loftd_boot_record_unreadable'
     })
   })
 
@@ -155,7 +155,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     await legacy.writeRecord({ previous: null })
     expect(await legacy.select()).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_boot_rollback_no_safe_predecessor',
+      code: 'loftd_boot_rollback_no_safe_predecessor',
       slot: ACTIVE
     })
 
@@ -167,7 +167,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     })
     expect(await replaced.select()).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_boot_rollback_no_safe_predecessor'
+      code: 'loftd_boot_rollback_no_safe_predecessor'
     })
 
     const exact = await createProfile()
@@ -204,7 +204,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
       const recordBefore = await readFile(profile.recordPath, 'utf8')
       expect(await profile.select(), lost).toMatchObject({
         kind: 'blocked',
-        code: 'orcad_boot_rollback_no_safe_predecessor',
+        code: 'loftd_boot_rollback_no_safe_predecessor',
         slot: ACTIVE
       })
       expect(await readFile(profile.recordPath, 'utf8')).toBe(recordBefore)
@@ -222,7 +222,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
       const boot = await profile.select()
       expect(boot, JSON.stringify(damaged)).toMatchObject({
         kind: 'blocked',
-        code: 'orcad_boot_record_unreadable',
+        code: 'loftd_boot_record_unreadable',
         retry: false
       })
       expect(boot.kind === 'blocked' && boot.diagnostic).toContain(profile.recordPath)
@@ -235,7 +235,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     const journal = join(interrupted.userDataPath, '.orca-remote', '.orcad-activation-transaction')
     await mkdir(journal, { recursive: true })
     await writeFile(join(journal, 'transaction.json'), '{"operation":"activate"}')
-    expect(await interrupted.select()).toMatchObject({ code: 'orcad_boot_record_unreadable' })
+    expect(await interrupted.select()).toMatchObject({ code: 'loftd_boot_record_unreadable' })
     expect(await readFile(interrupted.recordPath, 'utf8')).toBe(v1('"active":7,'))
 
     const absent = await createProfile()
@@ -256,7 +256,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     const recordBefore = await readFile(profile.recordPath, 'utf8')
     expect(await profile.select()).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_initial_runtime_live',
+      code: 'loftd_initial_runtime_live',
       retry: true
     })
     expect(await readFile(profile.recordPath, 'utf8')).toBe(recordBefore)
@@ -333,7 +333,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
           throw new Error('ENOEXEC')
         }
       })
-    ).toMatchObject({ kind: 'blocked', code: 'orcad_boot_reexec_failed', slot: ACTIVE })
+    ).toMatchObject({ kind: 'blocked', code: 'loftd_boot_reexec_failed', slot: ACTIVE })
   })
 })
 

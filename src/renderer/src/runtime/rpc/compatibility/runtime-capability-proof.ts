@@ -15,6 +15,7 @@ import {
   throwIfSignalAborted,
   waitForPromiseWithSignal
 } from '../../../../../shared/concurrency/abort-signal-reason'
+import { advertisesCapability } from '../../../../../shared/remote-runtime/protocol/loft-wire-names'
 
 export async function runtimeEnvironmentSupportsCapability(
   environmentId: string,
@@ -91,8 +92,8 @@ async function resolveRuntimeEnvironmentCapabilities(
     ) {
       return null
     }
-    const supported = capabilities.map(
-      (capability) => entry.status!.capabilities?.includes(capability) === true
+    const supported = capabilities.map((capability) =>
+      advertisesCapability(entry.status!.capabilities, capability)
     )
     if (missesRequired(supported)) {
       // Keep protocol proof for this legacy call; next capability decision must observe in-place upgrades.
@@ -140,8 +141,8 @@ async function resolveRuntimeEnvironmentCapabilities(
     getRuntimeEnvironmentStatus(trimmed, timeoutMs),
     admissionSignal
   )
-  const supported = capabilities.map(
-    (capability) => status.capabilities?.includes(capability) === true
+  const supported = capabilities.map((capability) =>
+    advertisesCapability(status.capabilities, capability)
   )
   const resolved = runtimeCompatibilityChecks.get(trimmed)
   // Why runtimeId: a status publication may have replaced the entry with its own copy.

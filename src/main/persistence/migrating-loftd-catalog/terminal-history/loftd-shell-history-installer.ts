@@ -56,7 +56,7 @@ export function assertLoftdMigrationShellHistoryValid(
   )
   // Refuse foreign-worktree history before commit to avoid silently losing it.
   if (!catalogOwnsWorktree(catalog, worktreeId)) {
-    throw new Error('orcad_migration_shell_history_worktree_not_migrated')
+    throw new Error('loftd_migration_shell_history_worktree_not_migrated')
   }
 }
 

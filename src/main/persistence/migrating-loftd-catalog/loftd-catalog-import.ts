@@ -114,7 +114,7 @@ export class LoftdCatalogImportPersistence {
     }
     const staged = context.runtime.state.loftdMigrationStagedCatalogs ?? []
     if (staged.length >= MAX_LOFTD_MIGRATION_STAGED_CATALOGS) {
-      throw new Error('orcad_migration_staging_capacity_exceeded')
+      throw new Error('loftd_migration_staging_capacity_exceeded')
     }
     const stagedAt = now().toISOString()
     context.runtime.state.loftdMigrationStagedCatalogs = [
@@ -168,7 +168,7 @@ export class LoftdCatalogImportPersistence {
       return current
     }
     if (current.state !== 'staged') {
-      throw new Error('orcad_migration_catalog_not_staged')
+      throw new Error('loftd_migration_catalog_not_staged')
     }
     const blobRoot = context.runtime.loftdMigrationBlobRoot
     assertLoftdMigrationSnapshotsReady(manifest, context.runtime.terminalScrollbackSnapshotStorage)
@@ -281,7 +281,7 @@ function assertCommittedReceipt(
   manifest: LoftdMigrationManifest
 ): void {
   if (receipt.manifestSha256 !== manifest.manifestSha256) {
-    throw new Error('orcad_migration_id_reused_with_different_manifest')
+    throw new Error('loftd_migration_id_reused_with_different_manifest')
   }
   assertLoftdMigrationReceiptMatchesManifest(receipt, manifest)
 }

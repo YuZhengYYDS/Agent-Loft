@@ -49,7 +49,7 @@ function censusRefusal(census: LoftdTerminalCensus): Refusal | null {
   if (census.liveSessions === null) {
     return refuse(
       'unverifiable',
-      'orcad_decommission_census_unavailable',
+      'loftd_decommission_census_unavailable',
       'The terminal daemon did not answer a session count, so decommissioning could end ' +
         'running work. Retry when the host answers.'
     )
@@ -57,7 +57,7 @@ function censusRefusal(census: LoftdTerminalCensus): Refusal | null {
   if (census.liveSessions > 0) {
     return refuse(
       'live',
-      'orcad_decommission_terminals_running',
+      'loftd_decommission_terminals_running',
       `This host still has ${describeLoftdLiveWork(census.liveSessions, census.liveRelays)}. ` +
         'Close them before decommissioning the server.'
     )
@@ -76,7 +76,7 @@ export async function decommissionRemoteLoftd(
       if (!sameLoftdActivationRecord(record, options.record)) {
         return refuse(
           'unverifiable',
-          'orcad_decommission_record_changed',
+          'loftd_decommission_record_changed',
           'The host activation record changed since it was reviewed. Refresh and try again.'
         )
       }
@@ -84,7 +84,7 @@ export async function decommissionRemoteLoftd(
       if (!activeVersion) {
         return refuse(
           'unverifiable',
-          'orcad_decommission_nothing_active',
+          'loftd_decommission_nothing_active',
           'No orcad version is active on this host, so there is nothing to decommission.'
         )
       }
@@ -107,7 +107,7 @@ export async function decommissionRemoteLoftd(
       const stale = (): Refusal =>
         refuse(
           'unverifiable',
-          'orcad_decommission_census_stale',
+          'loftd_decommission_census_stale',
           'The terminal count may have gone stale before stopping the server. Retry when ready.'
         )
       const dispatch = async (admissionDeadline?: number, stillFenced?: () => boolean) => {
@@ -155,11 +155,11 @@ export async function decommissionRemoteLoftd(
         return stale()
       }
       if (settlement.state === 'withdrawn') {
-        return refuse(settlement.verdict, 'orcad_decommission_stop_withdrawn', settlement.reason)
+        return refuse(settlement.verdict, 'loftd_decommission_stop_withdrawn', settlement.reason)
       }
       if (settlement.state === 'unsettled') {
         lock.retain()
-        return refuse(settlement.verdict, 'orcad_decommission_stop_unsettled', settlement.reason)
+        return refuse(settlement.verdict, 'loftd_decommission_stop_unsettled', settlement.reason)
       }
       transaction = withLoftdDecommissionProcessExited(transaction, now())
       await writeLoftdActivationTransaction(options, transaction)
@@ -181,14 +181,14 @@ function fencedCensusRefusal(census: LoftdTerminalCensus): Refusal | null {
   if (!census.admissionClosedUntil || census.chatSessions == null) {
     return refuse(
       'unverifiable',
-      'orcad_decommission_census_unavailable',
+      'loftd_decommission_census_unavailable',
       'The server could not fence new launches and count live work. Retry when the host answers.'
     )
   }
   if (census.chatSessions > 0) {
     return refuse(
       'live',
-      'orcad_decommission_chats_running',
+      'loftd_decommission_chats_running',
       'Chats are still running on this host. Close them before decommissioning the server.'
     )
   }

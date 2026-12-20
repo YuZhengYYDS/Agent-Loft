@@ -65,7 +65,7 @@ export async function rollbackLoftd(input: LoftdRollbackOptions): Promise<LoftdR
           ) {
             return {
               outcome: 'refused',
-              code: 'orcad_rollback_record_changed',
+              code: 'loftd_rollback_record_changed',
               reason:
                 'The host activation record changed while this rollback was waiting. Refresh the ' +
                 'host state and review the new rollback target before trying again.'

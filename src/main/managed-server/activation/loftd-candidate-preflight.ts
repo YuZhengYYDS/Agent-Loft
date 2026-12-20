@@ -6,7 +6,7 @@ import {
 
 type LoftdCandidatePreflightFailure = {
   // A failed preflight is remembered as host incompatibility; an unanswered one is retried next connect.
-  code: 'orcad_candidate_preflight_failed' | 'orcad_candidate_preflight_unanswered'
+  code: 'loftd_candidate_preflight_failed' | 'loftd_candidate_preflight_unanswered'
   failure: string
 }
 
@@ -30,8 +30,8 @@ export async function preflightLoftdCandidate(
     return {
       code:
         error instanceof LoftdPreflightUnansweredError
-          ? 'orcad_candidate_preflight_unanswered'
-          : 'orcad_candidate_preflight_failed',
+          ? 'loftd_candidate_preflight_unanswered'
+          : 'loftd_candidate_preflight_failed',
       failure: `Candidate profile preflight failed; the incumbent was not stopped: ${errorMessage(error)}`
     }
   }

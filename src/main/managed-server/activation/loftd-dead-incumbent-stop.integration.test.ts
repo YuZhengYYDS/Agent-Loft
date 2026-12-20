@@ -141,7 +141,7 @@ describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness',
         },
         {
           wake: async () => {
-            throw new Error('orcad_instance_lock_held')
+            throw new Error('loftd_instance_lock_held')
           },
           probe: vi.fn(),
           readBuildHash: vi.fn(),

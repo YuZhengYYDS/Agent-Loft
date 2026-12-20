@@ -17,7 +17,7 @@ const MIGRATION = '|migrated-by-new'
 export type CrashMode = 'before' | 'after'
 
 export function isReadinessRead(command: string): boolean {
-  return command.startsWith('head -c ') || command.includes('orcad_readiness_wait')
+  return command.startsWith('head -c ') || command.includes('loftd_readiness_wait')
 }
 
 const WAKE_OWNER = '.orca-fence-owner'

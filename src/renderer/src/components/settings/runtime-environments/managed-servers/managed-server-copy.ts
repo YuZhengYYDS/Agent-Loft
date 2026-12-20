@@ -93,35 +93,35 @@ export function uncountedForceUpdateMessage(t: Translate = translate): string {
 
 export function conversionBlockerLabel(blocker: LoftdMigrationBlocker): string {
   switch (blocker.code) {
-    case 'orcad_migration_target_not_found':
+    case 'loftd_migration_target_not_found':
       return translate(
         'auto.components.settings.managedServers.blocker.notFound',
         'The SSH host is gone.'
       )
-    case 'orcad_migration_target_owned':
-    case 'orcad_migration_owner_unrecorded':
+    case 'loftd_migration_target_owned':
+    case 'loftd_migration_owner_unrecorded':
       return translate(
         'auto.components.settings.managedServers.blocker.owned',
         'Agent Loft already runs on this SSH host.'
       )
-    case 'orcad_migration_direct_ssh_repositories':
-    case 'orcad_migration_direct_ssh_folder_workspaces':
+    case 'loftd_migration_direct_ssh_repositories':
+    case 'loftd_migration_direct_ssh_folder_workspaces':
       return translate(
         'auto.components.settings.managedServers.blocker.catalog',
         'Projects on this host cannot move yet.'
       )
-    case 'orcad_migration_direct_ssh_terminal_leases':
+    case 'loftd_migration_direct_ssh_terminal_leases':
       return translate(
         'auto.components.settings.managedServers.blocker.terminals',
         'Terminals on this host are still running ({{count}}). Close them first.',
         { count: blocker.terminalLeases.length }
       )
-    case 'orcad_migration_saved_port_forwards':
+    case 'loftd_migration_saved_port_forwards':
       return translate(
         'auto.components.settings.managedServers.blocker.portForwards',
         'Saved port forwards stay with the SSH host.'
       )
-    case 'orcad_migration_dependent_state':
+    case 'loftd_migration_dependent_state':
       return translate(
         'auto.components.settings.managedServers.blocker.dependents',
         'State that cannot move yet: {{kinds}}.',
@@ -131,7 +131,7 @@ export function conversionBlockerLabel(blocker: LoftdMigrationBlocker): string {
             .join(', ')
         }
       )
-    case 'orcad_migration_dependency_unverifiable':
+    case 'loftd_migration_dependency_unverifiable':
       return translate(
         'auto.components.settings.managedServers.blocker.unverifiable',
         'Agent Loft could not read its saved {{sources}}, so it cannot tell what would move.',
@@ -142,32 +142,32 @@ export function conversionBlockerLabel(blocker: LoftdMigrationBlocker): string {
 
 // Main's refusal codes, grouped by what the user does next; its English `reason` never reaches UI.
 const LIVE_TERMINAL_CODES = new Set([
-  'orcad_initial_runtime_live',
-  'orcad_update_strands_live_terminals',
-  'orcad_update_terminals_running',
-  'orcad_update_ends_in_process_terminals',
-  'orcad_rollback_orphans_live_terminals',
-  'orcad_rollback_strands_live_terminals',
-  'orcad_recovery_orphans_live_terminals',
-  'orcad_stop_still_running'
+  'loftd_initial_runtime_live',
+  'loftd_update_strands_live_terminals',
+  'loftd_update_terminals_running',
+  'loftd_update_ends_in_process_terminals',
+  'loftd_rollback_orphans_live_terminals',
+  'loftd_rollback_strands_live_terminals',
+  'loftd_recovery_orphans_live_terminals',
+  'loftd_stop_still_running'
 ])
 const UNVERIFIABLE_CODES = new Set([
-  'orcad_initial_runtime_unverifiable',
-  'orcad_update_terminal_census_unavailable',
-  'orcad_update_daemon_protocol_unverifiable',
-  'orcad_incumbent_identity_unverifiable',
-  'orcad_candidate_preflight_unanswered',
-  'orcad_rollback_active_identity_unverifiable',
-  'orcad_rollback_census_unavailable',
-  'orcad_rollback_daemon_protocol_unverifiable',
-  'orcad_rollback_snapshot_unverifiable',
-  'orcad_recovery_census_required',
-  'orcad_recovery_unverifiable',
-  'orcad_stop_cancel_unverifiable'
+  'loftd_initial_runtime_unverifiable',
+  'loftd_update_terminal_census_unavailable',
+  'loftd_update_daemon_protocol_unverifiable',
+  'loftd_incumbent_identity_unverifiable',
+  'loftd_candidate_preflight_unanswered',
+  'loftd_rollback_active_identity_unverifiable',
+  'loftd_rollback_census_unavailable',
+  'loftd_rollback_daemon_protocol_unverifiable',
+  'loftd_rollback_snapshot_unverifiable',
+  'loftd_recovery_census_required',
+  'loftd_recovery_unverifiable',
+  'loftd_stop_cancel_unverifiable'
 ])
 const MIGRATION_CODES = new Set([
-  'orcad_rollback_migration_in_progress',
-  'orcad_rollback_crosses_migration'
+  'loftd_rollback_migration_in_progress',
+  'loftd_rollback_crosses_migration'
 ])
 
 export function managedServerOutcomeLabel(
@@ -179,26 +179,26 @@ export function managedServerOutcomeLabel(
   t: Translate = translate
 ): string {
   const code = result.code ?? ''
-  if (code === 'orcad_stop_active_environment') {
+  if (code === 'loftd_stop_active_environment') {
     return t(
       'auto.components.settings.managedServers.outcome.defaultServerRowMenu',
       'Not done: this server is the default host for new projects. Change the default from a server’s ⋯ menu before stopping it.'
     )
   }
   // Checked before verdicts: Stop reports a held host as unverifiable.
-  if (code === 'orcad_activation_recovery_required') {
+  if (code === 'loftd_activation_recovery_required') {
     return t(
       'auto.components.settings.managedServers.outcome.recoveryRequired',
       'Not done: an interrupted update or stop holds this host. Use Recover or Cancel stop if Agent Loft offers it, then try again.'
     )
   }
-  if (code === 'orcad_snapshot_space_insufficient') {
+  if (code === 'loftd_snapshot_space_insufficient') {
     return t(
       'auto.components.settings.managedServers.outcome.snapshotSpace',
       'Not done: this host has no room for the copy Agent Loft takes before updating. Free space on the host, then try again.'
     )
   }
-  if (code === 'orcad_activation_policy_refused') {
+  if (code === 'loftd_activation_policy_refused') {
     return t(
       'auto.components.settings.managedServers.outcome.policyRefused',
       'Not done: Agent Loft won’t activate this build on this host. Check the host and update again, or update Agent Loft first if a newer Agent Loft last ran it.'
@@ -210,7 +210,7 @@ export function managedServerOutcomeLabel(
       'Not done: a newer Agent Loft last ran this host’s server. Update Agent Loft, then try again.'
     )
   }
-  if (code === 'orcad_candidate_preflight_failed') {
+  if (code === 'loftd_candidate_preflight_failed') {
     return t(
       'auto.components.settings.managedServers.outcome.preflightFailed',
       'Not done: the new Agent Loft server failed its startup check on this host, so Agent Loft left the host as it was.'
@@ -252,13 +252,13 @@ export function managedServerOutcomeLabel(
       'Not done: a move onto this server is unfinished. Resume it first.'
     )
   }
-  if (code === 'orcad_outgoing_stop_incomplete') {
+  if (code === 'loftd_outgoing_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.stopIncomplete',
       'Not done: Agent Loft couldn’t confirm the current server exited, so it did not start the update. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'
     )
   }
-  if (code === 'orcad_rollback_stop_incomplete') {
+  if (code === 'loftd_rollback_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.rollbackStopIncomplete',
       'Not done: Agent Loft couldn’t confirm the current server exited, so it did not roll back. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'

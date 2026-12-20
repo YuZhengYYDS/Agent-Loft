@@ -298,7 +298,7 @@ function recordChangedRefusal(
 ): Extract<LoftdTransactionRecoveryPlan, { action: 'refuse' }> {
   return {
     action: 'refuse',
-    code: 'orcad_recovery_activation_record_changed',
+    code: 'loftd_recovery_activation_record_changed',
     reason:
       `The activation record matches neither side of the interrupted ${transaction.operation}. ` +
       'Preserving the activation fence for operator inspection.'

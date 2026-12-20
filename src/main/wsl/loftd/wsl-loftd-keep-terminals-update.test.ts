@@ -49,10 +49,10 @@ describe('Update now (terminals keep running) on a WSL host', () => {
   it('holds while chats run, since the restart would end their turns', () => {
     expect(plan(liveCensus(2), keepTerminals)).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_chats_running'
+      code: 'loftd_update_chats_running'
     })
     // So the row offers no keep-terminals button while chats run either.
-    expect(plan(liveCensus(2), undefined)).toMatchObject({ code: 'orcad_update_chats_running' })
+    expect(plan(liveCensus(2), undefined)).toMatchObject({ code: 'loftd_update_chats_running' })
     expect(plan(liveCensus(0), undefined)).toMatchObject({
       code: LOFTD_UPDATE_TERMINALS_RUNNING_CODE
     })
@@ -63,14 +63,14 @@ describe('Update now (terminals keep running) on a WSL host', () => {
     for (const unknown of [liveCensus(undefined), { ...liveCensus(0), chatSessions: null }]) {
       expect(plan(unknown, keepTerminals)).toMatchObject({
         action: 'defer',
-        code: 'orcad_update_chats_uncounted'
+        code: 'loftd_update_chats_uncounted'
       })
       expect(plan(unknown, true)).toMatchObject({ action: 'proceed' })
     }
     // Plain Update reports the same hold, so no row offers passing terminals that loops back here.
     expect(plan(liveCensus(undefined), undefined)).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_chats_uncounted'
+      code: 'loftd_update_chats_uncounted'
     })
   })
 
@@ -118,7 +118,7 @@ describe('Update now (terminals keep running) on a WSL host', () => {
   // The row offers Update anyway with stopped-server copy only when the census proved the server stopped (#52171).
   it('marks a deferral over a stopped incumbent', async () => {
     const deployed = {
-      code: 'orcad_update_terminal_census_unavailable',
+      code: 'loftd_update_terminal_census_unavailable',
       reason: 'r',
       fullVersion: 'v2',
       forceable: true as const
@@ -167,7 +167,7 @@ describe('Update now (terminals keep running) on a WSL host', () => {
     // Alive again: its in-process terminals and running chats still hold the update.
     expect(plan({ ...liveCensus(0), inProcessSessions: 2 }, force)).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_ends_in_process_terminals'
+      code: 'loftd_update_ends_in_process_terminals'
     })
     expect(plan(liveCensus(2), force)).toMatchObject({ action: 'defer' })
   })

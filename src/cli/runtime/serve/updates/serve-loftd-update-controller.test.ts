@@ -240,7 +240,7 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
       held-- > 0
         ? {
             kind: 'blocked',
-            code: 'orcad_boot_fence_held',
+            code: 'loftd_boot_fence_held',
             slot: null,
             retry: true,
             diagnostic: 'Another run holds the activation fence.'

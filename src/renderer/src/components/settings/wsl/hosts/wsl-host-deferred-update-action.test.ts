@@ -37,9 +37,9 @@ describe('wslHostDeferredUpdateRequest', () => {
 
   it('keeps plain Update for deferrals passing terminals could not cover', () => {
     for (const other of [
-      deferred('orcad_update_chats_running'),
-      deferred('orcad_update_ends_in_process_terminals'),
-      deferred('orcad_update_terminal_census_unavailable'),
+      deferred('loftd_update_chats_running'),
+      deferred('loftd_update_ends_in_process_terminals'),
+      deferred('loftd_update_terminal_census_unavailable'),
       deferred(LOFTD_UPDATE_TERMINALS_RUNNING_CODE, { forceable: false }),
       // An older main names no incumbent to pin to.
       deferred(LOFTD_UPDATE_TERMINALS_RUNNING_CODE, { incumbentVersion: undefined }),
@@ -58,7 +58,7 @@ describe('wslHostDeferredUpdateRequest', () => {
 
 // A server that stopped and couldn't restart: plain Update defers again, so the row confirms an Update anyway (#52171).
 describe('a deferral over a stopped server', () => {
-  const stopped = deferred('orcad_update_terminal_census_unavailable', { incumbentStopped: true })
+  const stopped = deferred('loftd_update_terminal_census_unavailable', { incumbentStopped: true })
 
   it('opens the Update anyway confirm instead of a plain Update', () => {
     expect(wslHostDeferredUpdateAction(stopped)).toBe('repair-stopped-server')
@@ -69,7 +69,7 @@ describe('a deferral over a stopped server', () => {
       pastLiveTerminals: { incumbentVersion: '1.0.0' }
     })
     expect(
-      wslHostUpdateAnywayRequest(deferred('orcad_update_terminal_census_unavailable'))
+      wslHostUpdateAnywayRequest(deferred('loftd_update_terminal_census_unavailable'))
         .pastLiveTerminals
     ).toEqual({ incumbentVersion: '1.0.0', uncounted: true })
   })
@@ -87,7 +87,7 @@ describe('a deferral over a stopped server', () => {
   })
 
   it('tells a stopped server with unattachable terminals to close them first', () => {
-    const strands = deferred('orcad_update_strands_live_terminals', {
+    const strands = deferred('loftd_update_strands_live_terminals', {
       incumbentStopped: true,
       forceable: false
     })

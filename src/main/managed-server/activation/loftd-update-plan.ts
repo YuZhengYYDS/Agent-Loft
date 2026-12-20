@@ -40,7 +40,7 @@ export function recountLostInProcessCount(
     typeof recounted.inProcessSessions !== 'number'
     ? {
         action: 'defer',
-        code: 'orcad_update_terminal_census_unavailable',
+        code: 'loftd_update_terminal_census_unavailable',
         reason:
           'The server could not count the terminals it runs itself right before the stop, so ' +
           'nothing was stopped. Agent Loft will try the update again.'
@@ -52,11 +52,11 @@ export function recountLostInProcessCount(
 export type LoftdUpdateForce = boolean | 'live-terminals'
 
 export type LoftdUpdateDeferCode =
-  | 'orcad_update_terminals_running'
-  | 'orcad_update_terminal_census_unavailable'
-  | 'orcad_update_strands_live_terminals'
-  | 'orcad_update_daemon_protocol_unverifiable'
-  | 'orcad_update_ends_in_process_terminals'
+  | 'loftd_update_terminals_running'
+  | 'loftd_update_terminal_census_unavailable'
+  | 'loftd_update_strands_live_terminals'
+  | 'loftd_update_daemon_protocol_unverifiable'
+  | 'loftd_update_ends_in_process_terminals'
   | typeof LOFTD_UPDATE_CHATS_RUNNING_CODE
   | typeof LOFTD_UPDATE_CHATS_UNCOUNTED_CODE
 
@@ -82,7 +82,7 @@ export function planLoftdUpdate(input: {
   if (inProcess > 0) {
     return {
       action: 'defer',
-      code: 'orcad_update_ends_in_process_terminals',
+      code: 'loftd_update_ends_in_process_terminals',
       reason:
         `${inProcess} terminal${inProcess === 1 ? ' runs' : 's run'} inside the orcad process ` +
         'itself because its terminal daemon is degraded or not running. Any restart ends ' +
@@ -100,7 +100,7 @@ export function planLoftdUpdate(input: {
   if (crossing.state === 'strands-live-terminals') {
     return {
       action: 'defer',
-      code: 'orcad_update_strands_live_terminals',
+      code: 'loftd_update_strands_live_terminals',
       reason:
         `A terminal daemon on this host speaks ${describeDaemonProtocols(crossing.unattachable)}, ` +
         `which orcad ${input.candidateVersion} cannot attach to. Restarting now would leave ` +
@@ -140,7 +140,7 @@ export function planLoftdUpdate(input: {
   if (liveSessions === null && input.census.unansweredBecause && input.force !== true) {
     return {
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable',
+      code: 'loftd_update_terminal_census_unavailable',
       reason:
         `${input.census.unansweredBecause} So this update cannot tell whether work is running ` +
         'on the host, and it waits. Retry once that clears.'
@@ -149,7 +149,7 @@ export function planLoftdUpdate(input: {
   if (input.force && crossing.state === 'unverifiable') {
     return {
       action: 'defer',
-      code: 'orcad_update_daemon_protocol_unverifiable',
+      code: 'loftd_update_daemon_protocol_unverifiable',
       ...(forceable ? { forceable: true } : {}),
       // Under full force an unwoken incumbent still names its check, not a silent daemon (#51014).
       reason: input.census.unansweredBecause
@@ -165,7 +165,7 @@ export function planLoftdUpdate(input: {
     if (input.force !== true) {
       return {
         action: 'defer',
-        code: 'orcad_update_terminal_census_unavailable',
+        code: 'loftd_update_terminal_census_unavailable',
         ...(forceable ? { forceable: true } : {}),
         reason:
           'The terminal daemon did not answer a session count, so this update cannot tell ' +
@@ -210,7 +210,7 @@ export function planLoftdUpdate(input: {
   if (liveSessions > 0 && !input.force) {
     return {
       action: 'defer',
-      code: 'orcad_update_terminals_running',
+      code: 'loftd_update_terminals_running',
       reason:
         `This host has ${describeLoftdLiveWork(liveSessions, input.census.liveRelays)}. ` +
         'The restart would not kill them — the daemon is preserved — but the host would run ' +

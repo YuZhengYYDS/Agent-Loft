@@ -41,7 +41,7 @@ export const SSH_HOST_SERVER_REASON_VALUES = [
   'other'
 ] as const
 
-/** A conversion refusal's code without its `orcad_migration_` prefix. */
+/** A conversion refusal's code without its `loftd_migration_` prefix. */
 export const SSH_HOST_SERVER_REFUSAL_VALUES = [
   'none',
   'already_managed',
@@ -56,7 +56,7 @@ export const SSH_HOST_SERVER_REFUSAL_VALUES = [
   'other'
 ] as const
 
-/** A deploy's deferral code without its `orcad_` prefix, or why orcad can't run on the host. */
+/** A deploy's deferral code without its `loftd_` prefix, or why orcad can't run on the host. */
 export const SSH_HOST_SERVER_FAILURE_VALUES = [
   ...UNAVAILABLE_REASONS,
   'activation_recovery_required',

@@ -28,18 +28,18 @@ export type LoftdManagedDeferral = {
 }
 
 /** The one deferral Update anyway may pass: counted terminals the daemon carries across. */
-export const LOFTD_UPDATE_TERMINALS_RUNNING_CODE = 'orcad_update_terminals_running'
+export const LOFTD_UPDATE_TERMINALS_RUNNING_CODE = 'loftd_update_terminals_running'
 
 /** Deferrals over a census no daemon answered; force passes them only once the candidate proves no daemon is running. */
 const LOFTD_UPDATE_UNCOUNTED_TERMINALS_CODES: ReadonlySet<string> = new Set([
-  'orcad_update_terminal_census_unavailable',
-  'orcad_update_daemon_protocol_unverifiable'
+  'loftd_update_terminal_census_unavailable',
+  'loftd_update_daemon_protocol_unverifiable'
 ])
 
 /** Chats run inside the server, so a restart ends their turns; only a confirmed full force passes. */
-export const LOFTD_UPDATE_CHATS_RUNNING_CODE = 'orcad_update_chats_running'
+export const LOFTD_UPDATE_CHATS_RUNNING_CODE = 'loftd_update_chats_running'
 /** The server did not count its chats (older builds don't), so passing live terminals may end some. */
-export const LOFTD_UPDATE_CHATS_UNCOUNTED_CODE = 'orcad_update_chats_uncounted'
+export const LOFTD_UPDATE_CHATS_UNCOUNTED_CODE = 'loftd_update_chats_uncounted'
 
 export function isLoftdUpdateChatsDeferral(code: string): boolean {
   return code === LOFTD_UPDATE_CHATS_RUNNING_CODE || code === LOFTD_UPDATE_CHATS_UNCOUNTED_CODE
@@ -88,7 +88,7 @@ export type LoftdManagedRollbackResult =
   | { outcome: 'refused' | 'failed'; code: string; reason: string }
 
 /** A recovery that needs the operator to accept restoring a snapshot over changed state. */
-export const LOFTD_RECOVERY_CHANGED_STATE_CODE = 'orcad_recovery_changed_state'
+export const LOFTD_RECOVERY_CHANGED_STATE_CODE = 'loftd_recovery_changed_state'
 
 export type LoftdManagedRecoveryResult =
   | { outcome: 'none' }

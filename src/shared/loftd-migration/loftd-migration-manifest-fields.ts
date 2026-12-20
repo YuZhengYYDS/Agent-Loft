@@ -23,7 +23,7 @@ export function boundedArray<T>(
   parse: (entry: unknown) => T,
   label: string
 ): T[] {
-  return boundedList(value, maximum, parse, `orcad_migration_manifest_${label}`)
+  return boundedList(value, maximum, parse, `loftd_migration_manifest_${label}`)
 }
 
 export function assertUniqueKeys<T>(values: T[], key: (value: T) => string, error: string): void {
@@ -34,7 +34,7 @@ export function assertUniqueKeys<T>(values: T[], key: (value: T) => string, erro
 }
 
 export function assertUniqueIds(values: { id: string }[], label: string): void {
-  assertUniqueKeys(values, (value) => value.id, `orcad_migration_manifest_${label}_duplicate_id`)
+  assertUniqueKeys(values, (value) => value.id, `loftd_migration_manifest_${label}_duplicate_id`)
 }
 
 export function boundedStringArray(

@@ -36,11 +36,11 @@ export type LoftdMigrationTerminalLease = Pick<
 
 export type LoftdMigrationBlocker =
   | {
-      code: 'orcad_migration_target_not_found'
+      code: 'loftd_migration_target_not_found'
       category: 'registration'
     }
   | {
-      code: 'orcad_migration_target_owned'
+      code: 'loftd_migration_target_owned'
       category: 'exclusive-ownership'
       holder:
         | { kind: 'runtime'; runtimeId: string }
@@ -48,36 +48,36 @@ export type LoftdMigrationBlocker =
     }
   | {
       /** Owned by the asking environment, but no durable record of why. */
-      code: 'orcad_migration_owner_unrecorded'
+      code: 'loftd_migration_owner_unrecorded'
       category: 'exclusive-ownership'
     }
   | {
-      code: 'orcad_migration_direct_ssh_repositories'
+      code: 'loftd_migration_direct_ssh_repositories'
       category: 'drainable-static-state'
       repositories: LoftdMigrationRepository[]
     }
   | {
-      code: 'orcad_migration_direct_ssh_folder_workspaces'
+      code: 'loftd_migration_direct_ssh_folder_workspaces'
       category: 'drainable-static-state'
       folderWorkspaces: LoftdMigrationFolderWorkspace[]
     }
   | {
-      code: 'orcad_migration_direct_ssh_terminal_leases'
+      code: 'loftd_migration_direct_ssh_terminal_leases'
       category: 'live-or-unverifiable'
       terminalLeases: LoftdMigrationTerminalLease[]
     }
   | {
-      code: 'orcad_migration_saved_port_forwards'
+      code: 'loftd_migration_saved_port_forwards'
       category: 'client-owned-state'
       portForwards: SavedPortForward[]
     }
   | {
-      code: 'orcad_migration_dependent_state'
+      code: 'loftd_migration_dependent_state'
       category: 'client-owned-state'
       dependencies: LoftdMigrationDependency[]
     }
   | {
-      code: 'orcad_migration_dependency_unverifiable'
+      code: 'loftd_migration_dependency_unverifiable'
       category: 'live-or-unverifiable'
       sources: LoftdMigrationDependencyKind[]
     }

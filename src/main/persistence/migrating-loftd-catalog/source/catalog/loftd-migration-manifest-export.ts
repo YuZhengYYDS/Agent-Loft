@@ -170,7 +170,7 @@ function moveAutomationRunsToBlob(payload: LoftdMigrationCatalogPayload): {
         `(${formatFileSize(bytes.length, 'up')}, limit ${formatFileSize(maxBytes, 'down')}). ` +
         `Delete automations you no longer need from this host's projects; their run history goes ` +
         `with them. Then reconnect. ` +
-        `(orcad_migration_automation_run_history_too_large)`
+        `(loftd_migration_automation_run_history_too_large)`
     )
   }
   const ref = { sha256: createHash('sha256').update(bytes).digest('hex'), byteLength: bytes.length }

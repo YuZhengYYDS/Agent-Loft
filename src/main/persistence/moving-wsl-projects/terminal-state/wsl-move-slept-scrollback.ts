@@ -148,7 +148,7 @@ export function wslMoveTerminalHistoryBlobs(
       readChunk: async (requested, offset, maxBytes) => {
         const entry = byKey.get(requested.key)
         if (!entry || entry.sha256 !== requested.sha256) {
-          throw new Error(`orcad_migration_source_blob_changed:${requested.blobKind}`)
+          throw new Error(`loftd_migration_source_blob_changed:${requested.blobKind}`)
         }
         const length = Math.max(0, Math.min(maxBytes, entry.byteLength - offset))
         const chunk = Buffer.alloc(length)

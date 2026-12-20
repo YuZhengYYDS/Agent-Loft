@@ -1,6 +1,13 @@
 import { basename } from 'node:path'
+import { LEGACY_WIRE_INTERNAL_CHILD_FLAG } from '../legacy/orca-persisted-names'
 
-export const LOFT_INTERNAL_CHILD_FLAG = '--orca-internal-child'
+export const LOFT_INTERNAL_CHILD_FLAG = '--loft-internal-child'
+// 1.7.x binaries (remote hosts, rollback slots) only know the legacy flag; switch in 1.9.0.
+export const LOFT_INTERNAL_CHILD_SENT_FLAG = LEGACY_WIRE_INTERNAL_CHILD_FLAG
+
+export function isLoftInternalChildFlag(arg: string | undefined): boolean {
+  return arg === LOFT_INTERNAL_CHILD_FLAG || arg === LEGACY_WIRE_INTERNAL_CHILD_FLAG
+}
 
 export const LOFT_INTERNAL_CHILD_NAMES = [
   'cli',
@@ -62,5 +69,5 @@ export function buildLoftInternalChildArgs(
   childName: LoftInternalChildName,
   args: readonly string[] = []
 ): string[] {
-  return [LOFT_INTERNAL_CHILD_FLAG, childName, ...args]
+  return [LOFT_INTERNAL_CHILD_SENT_FLAG, childName, ...args]
 }

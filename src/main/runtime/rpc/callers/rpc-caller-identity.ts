@@ -2,6 +2,7 @@
 
 import type { RpcDispatchStreamingOptions } from '../dispatch/dispatcher-stream-options'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../../shared/remote-runtime/cli-agent-caller-capability'
+import { advertisesCapability } from '../../../../shared/remote-runtime/protocol/loft-wire-names'
 
 export type RpcCallerIdentity =
   /** The `orca` CLI over the runtime socket, and the in-process bridges that relay it. */
@@ -49,7 +50,7 @@ export function resolveRpcCallerIdentity(
   const deviceId = transport?.pairedDeviceId?.trim()
   if (deviceId) {
     // Leaving the claim out only lets the caller act as the person (view-following, taking a page back from an agent).
-    return transport?.clientCapabilities?.includes(CLI_AGENT_CALLER_CLIENT_CAPABILITY)
+    return advertisesCapability(transport?.clientCapabilities, CLI_AGENT_CALLER_CLIENT_CAPABILITY)
       ? { kind: 'paired-device', deviceId, agent: true }
       : { kind: 'paired-device', deviceId }
   }

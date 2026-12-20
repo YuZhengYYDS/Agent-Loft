@@ -23,7 +23,7 @@ describe('evaluateOrcadNativePreflightReport', () => {
       isBunStandalone: () => true,
       checkNodePty
     })
-    expect(report).toEqual({ type: 'orcad_native_preflight', status: 'ok', reason: null })
+    expect(report).toEqual({ type: 'loftd_native_preflight', status: 'ok', reason: null })
     expect(checkNodePty).not.toHaveBeenCalled()
   })
 
@@ -35,7 +35,7 @@ describe('evaluateOrcadNativePreflightReport', () => {
       checkNodePty
     })
     expect(report).toEqual({
-      type: 'orcad_native_preflight',
+      type: 'loftd_native_preflight',
       status: 'blocked',
       reason: 'rust_pty_host_unavailable'
     })
@@ -48,7 +48,7 @@ describe('evaluateOrcadNativePreflightReport', () => {
       isBunStandalone: () => true
     })
     expect(report).toEqual({
-      type: 'orcad_native_preflight',
+      type: 'loftd_native_preflight',
       status: 'unverifiable',
       reason: 'unknown'
     })
@@ -69,7 +69,7 @@ describe('evaluateOrcadNativePreflightReport', () => {
     })
     expect(checkNodePty).toHaveBeenCalledTimes(1)
     expect(report).toEqual({
-      type: 'orcad_native_preflight',
+      type: 'loftd_native_preflight',
       status: 'blocked',
       reason: 'load_failed'
     })

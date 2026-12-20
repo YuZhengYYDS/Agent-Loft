@@ -1,11 +1,11 @@
 import process from 'node:process'
 import {
-  isLoftInternalChildName,
-  LOFT_INTERNAL_CHILD_FLAG
+  isLoftInternalChildFlag,
+  isLoftInternalChildName
 } from '../../../../src/shared/runtime/loftd-internal-child'
 
 async function bootLoftdBunBinary(): Promise<void> {
-  if (process.argv[2] === LOFT_INTERNAL_CHILD_FLAG) {
+  if (isLoftInternalChildFlag(process.argv[2])) {
     const childName = process.argv[3] ?? ''
     const remainingArgs = process.argv.slice(4)
     if (!isLoftInternalChildName(childName)) {

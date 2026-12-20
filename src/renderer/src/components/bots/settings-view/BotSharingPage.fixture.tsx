@@ -52,7 +52,7 @@ function stub(bot: Bot, link: boolean): void {
   installSharedBotHostCatalog()
   stubBots([bot], undefined, {
     results: {
-      'orcaAccount.status': {
+      'loftAccount.status': {
         state: 'signed-in',
         email: 'jinwoo@stably.ai',
         displayName: 'Jinwoo'

@@ -136,7 +136,7 @@ export function isTerminalSignInWaitError(error: unknown): boolean {
   return message.includes('no longer active')
 }
 
-/** Bounded exponential backoff for transient `orcaAccount.signIn.wait` errors; null stops retrying. */
+/** Bounded exponential backoff for transient `loftAccount.signIn.wait` errors; null stops retrying. */
 export function signInWaitRetryDelayMs(consecutiveFailures: number): number | null {
   return consecutiveFailures > MAX_WAIT_FAILURES
     ? null
@@ -164,7 +164,7 @@ export async function waitBotHostSignInStep(
       // Never wake an idle-stopped WSL host just to poll an abandoned sign-in flow (E9).
       const next = await callRuntimeRpc<LoftAccountSignInStatus>(
         botHostTarget(hostId),
-        'orcaAccount.signIn.wait',
+        'loftAccount.signIn.wait',
         { flowId: flow.flowId, afterRevision: flow.revision },
         { timeoutMs: WAIT_TIMEOUT_MS, wake: false }
       )

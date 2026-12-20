@@ -54,13 +54,13 @@ export function assertLoftdMigrationTerminalHistoryValid(
 ): void {
   const document = decodeDocument(readFileSync(path))
   if (loftdMigrationTerminalHistoryKey(document.paneKey) !== key) {
-    throw new Error('orcad_migration_terminal_history_key_mismatch')
+    throw new Error('loftd_migration_terminal_history_key_mismatch')
   }
   if (!isTerminalCheckpointFile(document.checkpoint)) {
-    throw new Error('orcad_migration_terminal_history_checkpoint_invalid')
+    throw new Error('loftd_migration_terminal_history_checkpoint_invalid')
   }
   if (findPaneWorktreeId(manifest, document.paneKey) === null) {
-    throw new Error('orcad_migration_terminal_history_pane_not_moved')
+    throw new Error('loftd_migration_terminal_history_pane_not_moved')
   }
 }
 
@@ -171,7 +171,7 @@ function decodeDocument(bytes: Uint8Array): LoftdMigrationTerminalHistoryDocumen
   try {
     text = UTF8.decode(bytes)
   } catch {
-    throw new Error('orcad_migration_terminal_history_not_utf8')
+    throw new Error('loftd_migration_terminal_history_not_utf8')
   }
   return parseLoftdMigrationTerminalHistoryText(text)
 }

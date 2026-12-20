@@ -38,11 +38,11 @@ export function normalizeLoftdMigrationStagedCatalogs(
 
 function parseStagedCatalog(value: unknown): LoftdMigrationStagedCatalog {
   if (!isRecord(value) || value.version !== LOFTD_MIGRATION_MANIFEST_VERSION) {
-    throw new Error('orcad_migration_staged_catalog_invalid')
+    throw new Error('loftd_migration_staged_catalog_invalid')
   }
   const stagedAt = typeof value.stagedAt === 'string' ? value.stagedAt : ''
   if (!Number.isFinite(Date.parse(stagedAt))) {
-    throw new Error('orcad_migration_staged_at_invalid')
+    throw new Error('loftd_migration_staged_at_invalid')
   }
   return {
     version: LOFTD_MIGRATION_MANIFEST_VERSION,

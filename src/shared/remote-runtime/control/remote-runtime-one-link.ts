@@ -128,6 +128,7 @@ export async function sendRemoteRuntimeRequestOnOneLink<TResult>(
   }
 ): Promise<RuntimeRpcResponse<TResult>> {
   let params = call.params
+  let method = call.method
   // The status and the call it vets must reach one socket, as on a socket of its own: a link that
   // reconnects between them may have reached a restarted host.
   let statusSocket: number | null = null
@@ -142,27 +143,22 @@ export async function sendRemoteRuntimeRequestOnOneLink<TResult>(
     )
     call.validateStatus?.(status)
     if (call.requestSelection) {
-      params = call.requestSelection.paramsForStatus(status.ok ? status.result : undefined)
+      const result = status.ok ? status.result : undefined
+      params = call.requestSelection.paramsForStatus(result)
+      method = call.requestSelection.methodForStatus?.(result) ?? method
     }
   }
-  const sent = link.request<TResult>(
-    call.method,
-    params,
-    call.timeoutMs,
-    call.envelope,
-    call.signal,
-    {
-      prepareRequest: call.prepareRequest,
-      prepareGuard: call.prepareGuard,
-      responseTimeoutMs: call.responseTimeoutMs,
-      beforeSend: () => {
-        if (statusSocket !== null && link.socketGeneration.peek() !== statusSocket) {
-          throw remoteRuntimeUnavailableError('Remote runtime connection changed before sending.')
-        }
-        call.requestSelection?.onDispatch?.()
+  const sent = link.request<TResult>(method, params, call.timeoutMs, call.envelope, call.signal, {
+    prepareRequest: call.prepareRequest,
+    prepareGuard: call.prepareGuard,
+    responseTimeoutMs: call.responseTimeoutMs,
+    beforeSend: () => {
+      if (statusSocket !== null && link.socketGeneration.peek() !== statusSocket) {
+        throw remoteRuntimeUnavailableError('Remote runtime connection changed before sending.')
       }
+      call.requestSelection?.onDispatch?.()
     }
-  )
+  })
   return await sent
 }
 

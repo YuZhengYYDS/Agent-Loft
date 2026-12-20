@@ -85,7 +85,7 @@ export async function convertSshTargetToManagedLoftd(
     (entry) => entry.id === fenced.destinationEnvironmentId
   )
   if (!environment || !environmentMatchesManagedLoftdCutover(environment, fenced)) {
-    throw new Error('orcad_migration_destination_environment_mismatch')
+    throw new Error('loftd_migration_destination_environment_mismatch')
   }
   // Record before commit so crashes cannot allow rollback across migrated state.
   await recordManagedLoftdMigration(
@@ -134,7 +134,7 @@ export async function convertSshTargetToManagedLoftd(
     )
   })
   if (committed.phase !== 'destination-committed' && committed.phase !== 'source-retired') {
-    throw new Error(`orcad_migration_commit_not_proven:${committed.phase}`)
+    throw new Error(`loftd_migration_commit_not_proven:${committed.phase}`)
   }
   let automationsLeftDisabled = 0
   if (committed.phase === 'destination-committed') {
@@ -169,7 +169,7 @@ async function fenceOrResume(
   const { claims, targetStore } = requireManagedLoftdInfrastructure()
   const target = targetStore.getTarget(args.sshTargetId)
   if (!target) {
-    return refuse('unverifiable', 'orcad_migration_target_not_found', 'The SSH host is gone.')
+    return refuse('unverifiable', 'loftd_migration_target_not_found', 'The SSH host is gone.')
   }
   const store = targetStore.getLoftdMigrationSource()
   const censusHost = args.censusHost
@@ -197,12 +197,12 @@ async function fenceOrResume(
     (environment) => getLoftdSshDeployment(environment)?.sshTargetId === target.id
   )
   if (converted) {
-    return refuse('live', 'orcad_migration_already_managed', 'Orca already runs on this SSH host.')
+    return refuse('live', 'loftd_migration_already_managed', 'Orca already runs on this SSH host.')
   }
   // Source fencing rechecks leases after acquisition.
   const terminalProof = await source.assessTerminals()
   if (terminalProof.verdict === 'live' || terminalProof.verdict === 'unverifiable') {
-    return refuse(terminalProof.verdict, 'orcad_migration_terminals', terminalProof.reason)
+    return refuse(terminalProof.verdict, 'loftd_migration_terminals', terminalProof.reason)
   }
   source.retireProvenExitedTerminals(terminalProof)
   await args.releaseDirectSession?.(target.id)
@@ -264,7 +264,7 @@ function requireJournaledCutover(
 ): LoftdMigrationSourceCutover {
   const journaled = findLoftdMigrationSourceCutoverForTarget(userDataPath, fenced.sshTargetId)
   if (journaled?.migrationId !== fenced.migrationId) {
-    throw new Error('orcad_migration_source_fence_lost')
+    throw new Error('loftd_migration_source_fence_lost')
   }
   return journaled
 }

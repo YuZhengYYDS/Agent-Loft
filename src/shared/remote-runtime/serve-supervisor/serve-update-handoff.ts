@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { LEGACY_WIRE_SERVE_READY_MESSAGE } from '../../legacy/orca-persisted-names'
 
 export const SERVE_UPDATE_HANDOFF_PATH_ENV = 'ORCA_SERVE_UPDATE_HANDOFF_PATH'
 // The AppImage a Linux supervisor restarts from once replaced; empty when it watches none.
@@ -30,8 +31,12 @@ export type ServeUpdateHandoffState =
       runtimeId: string
     }
 
+export const SERVE_READY_MESSAGE = 'loft:serve-ready'
+/** Sent under the 1.7.x name in 1.8.0: the supervisor is the build being replaced, which may be 1.7.x. */
+export const SERVE_READY_SENT_MESSAGE = LEGACY_WIRE_SERVE_READY_MESSAGE
+
 export type ServeSupervisorMessage = {
-  type: 'orca:serve-ready'
+  type: typeof SERVE_READY_MESSAGE | typeof LEGACY_WIRE_SERVE_READY_MESSAGE
   version: string
   runtimeId: string
 }
@@ -69,7 +74,7 @@ export function parseServeSupervisorMessage(value: unknown): ServeSupervisorMess
   }
   const message = value as Record<string, unknown>
   if (
-    message.type !== 'orca:serve-ready' ||
+    (message.type !== SERVE_READY_MESSAGE && message.type !== LEGACY_WIRE_SERVE_READY_MESSAGE) ||
     typeof message.version !== 'string' ||
     message.version.length === 0 ||
     typeof message.runtimeId !== 'string' ||

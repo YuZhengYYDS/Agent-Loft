@@ -108,7 +108,7 @@ export function parseLoftdMigrationSourceCutover(value: unknown): LoftdMigration
     source.sshTargetGeneration !== record.sshTargetGeneration ||
     manifest.destinationEnvironmentId !== record.destinationEnvironmentId
   ) {
-    throw new Error('orcad_migration_cutover_binding_mismatch')
+    throw new Error('loftd_migration_cutover_binding_mismatch')
   }
   return { ...record, manifest }
 }

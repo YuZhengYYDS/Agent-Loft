@@ -21,25 +21,25 @@ export function wslLoftdSlotProcessProbeCommand(
   const slot = quotePosixShell(`${slotDir.replace(/\/+$/u, '')}/`)
   const daemonDir = quotePosixShell(joinRemotePath(host, userDataDir, 'daemon'))
   const inSlot =
-    'grep -F -e "$orcad_slot" -e "$orcad_real/" | ' + `grep -vF -- ${PROBE_MARKER} | grep -q .`
+    'grep -F -e "$loftd_slot" -e "$loftd_real/" | ' + `grep -vF -- ${PROBE_MARKER} | grep -q .`
   return [
-    `orcad_slot=${slot}; orcad_ddir=${daemonDir}; : ${PROBE_MARKER};`,
+    `loftd_slot=${slot}; loftd_ddir=${daemonDir}; : ${PROBE_MARKER};`,
     // Node realpaths its entry, so a daemon behind a symlinked home names the resolved slot.
-    'orcad_real=$(cd "$orcad_slot" 2>/dev/null && pwd -P) && [ -n "$orcad_real" ] || { echo UNKNOWN; exit 0; };',
+    'loftd_real=$(cd "$loftd_slot" 2>/dev/null && pwd -P) && [ -n "$loftd_real" ] || { echo UNKNOWN; exit 0; };',
     posixProcessArgsShellFunction(),
     // A live daemon whose pid file names it must be identified, not skipped.
-    'for orcad_df in "$orcad_ddir"/daemon-v*.pid; do [ -f "$orcad_df" ] || continue;',
-    'orcad_dp=$(sed -n \'s/.*"pid":\\([0-9][0-9]*\\).*/\\1/p\' "$orcad_df" | head -n 1);',
-    '[ -n "$orcad_dp" ] || continue; kill -0 "$orcad_dp" 2>/dev/null || continue;',
-    'orcad_da=$(orcad_args "$orcad_dp") || { echo UNKNOWN; exit 0; };',
-    `printf '%s\\n' "$orcad_da" | ${inSlot} && { echo LIVE; exit 0; };`,
+    'for loftd_df in "$loftd_ddir"/daemon-v*.pid; do [ -f "$loftd_df" ] || continue;',
+    'loftd_dp=$(sed -n \'s/.*"pid":\\([0-9][0-9]*\\).*/\\1/p\' "$loftd_df" | head -n 1);',
+    '[ -n "$loftd_dp" ] || continue; kill -0 "$loftd_dp" 2>/dev/null || continue;',
+    'loftd_da=$(loftd_args "$loftd_dp") || { echo UNKNOWN; exit 0; };',
+    `printf '%s\\n' "$loftd_da" | ${inSlot} && { echo LIVE; exit 0; };`,
     'done;',
     // Capture first so the filters below never list themselves.
-    'if orcad_all=$(ps -ww -eo args= 2>/dev/null) && [ -n "$orcad_all" ]; then :;',
+    'if loftd_all=$(ps -ww -eo args= 2>/dev/null) && [ -n "$loftd_all" ]; then :;',
     'elif [ -r /proc/self/cmdline ]; then',
-    'orcad_all=$(for orcad_p in /proc/[0-9]*; do tr "\\000" " " < "$orcad_p/cmdline" 2>/dev/null; echo; done);',
+    'loftd_all=$(for loftd_p in /proc/[0-9]*; do tr "\\000" " " < "$loftd_p/cmdline" 2>/dev/null; echo; done);',
     'else echo UNKNOWN; exit 0; fi;',
-    `if printf '%s\\n' "$orcad_all" | ${inSlot}; then echo LIVE; else echo DEAD; fi`
+    `if printf '%s\\n' "$loftd_all" | ${inSlot}; then echo LIVE; else echo DEAD; fi`
   ].join(' ')
 }
 

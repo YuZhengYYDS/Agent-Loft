@@ -41,6 +41,6 @@ export function sameLoftdRepositoryConfiguration(current: Repo, incoming: Repo):
 
 export function assertSameValue(left: unknown, right: unknown, label: string): void {
   if (serializeLoftdMigrationValue(left) !== serializeLoftdMigrationValue(right)) {
-    throw new Error(`orcad_migration_dormant_id_conflict:${label}`)
+    throw new Error(`loftd_migration_dormant_id_conflict:${label}`)
   }
 }

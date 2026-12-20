@@ -49,9 +49,9 @@ function pidCommand(context: WslContext, fullVersion: string): string {
  */
 function launchModeCommand(context: WslContext, fullVersion: string): string {
   return (
-    `orcad_lp=$(cat ${pidFile(context, fullVersion)} 2>/dev/null); case "$orcad_lp" in "" | *[!0-9]*) ;; ` +
-    `*) orcad_le=$(tr '\\0' '\\n' 2>/dev/null < "/proc/$orcad_lp/environ"); ` +
-    `if [ -n "$orcad_le" ]; then if printf '%s\\n' "$orcad_le" | ` +
+    `loftd_lp=$(cat ${pidFile(context, fullVersion)} 2>/dev/null); case "$loftd_lp" in "" | *[!0-9]*) ;; ` +
+    `*) loftd_le=$(tr '\\0' '\\n' 2>/dev/null < "/proc/$loftd_lp/environ"); ` +
+    `if [ -n "$loftd_le" ]; then if printf '%s\\n' "$loftd_le" | ` +
     `grep -qx ${quotePosixShell(`${ORCAD_WSL_HOST_ENV}=1`)}; then echo ${WSL_HOST_LAUNCH}; ` +
     `else echo ${OTHER_LAUNCH}; fi; fi;; esac`
   )

@@ -141,7 +141,7 @@ async function decide(
         deps.recordUnavailable(target, LOFTD_TUNNEL_UNAVAILABLE_REASON)
         return {
           route: 'unserved',
-          reason: 'orcad_unavailable',
+          reason: 'loftd_unavailable',
           detail: LOFTD_TUNNEL_UNAVAILABLE_REASON
         }
       }
@@ -175,10 +175,10 @@ async function decide(
   const recorded = deps.recordedUnavailable(target)
   if (recorded) {
     trace.recorded = true
-    return { route: 'unserved', reason: 'orcad_unavailable', detail: recorded }
+    return { route: 'unserved', reason: 'loftd_unavailable', detail: recorded }
   }
   if (!deps.hasTemplate()) {
-    return { route: 'unserved', reason: 'orcad_unavailable', detail: 'artifacts_unavailable' }
+    return { route: 'unserved', reason: 'loftd_unavailable', detail: 'artifacts_unavailable' }
   }
   if (deps.isEmptyHost(target)) {
     try {
@@ -269,7 +269,7 @@ async function afterConversion(
     case 'deferred':
       return deferred(target, deps, result, false)
     case 'refused':
-      if (result.code === 'orcad_migration_terminals') {
+      if (result.code === 'loftd_migration_terminals') {
         return { route: 'unserved', reason: relayTerminalReason(result.verdict) }
       }
       return {

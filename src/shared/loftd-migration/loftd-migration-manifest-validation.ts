@@ -36,10 +36,10 @@ export const MAX_LOFTD_MIGRATION_IMPORT_RECEIPTS = 64
 
 export function parseLoftdMigrationManifest(value: unknown): LoftdMigrationManifest {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_invalid')
+    throw new Error('loftd_migration_manifest_invalid')
   }
   if (value.version !== LOFTD_MIGRATION_MANIFEST_VERSION) {
-    throw new Error('orcad_migration_manifest_version_unsupported')
+    throw new Error('loftd_migration_manifest_version_unsupported')
   }
   const migrationId = requiredString(value.migrationId, 'migrationId')
   const createdAt = requiredDate(value.createdAt, 'createdAt')
@@ -47,7 +47,7 @@ export function parseLoftdMigrationManifest(value: unknown): LoftdMigrationManif
   const payload = parseLoftdMigrationCatalogPayload(value.payload)
   const manifestSha256 = requiredString(value.manifestSha256, 'manifestSha256')
   if (!/^[a-f0-9]{64}$/.test(manifestSha256)) {
-    throw new Error('orcad_migration_manifest_digest_invalid')
+    throw new Error('loftd_migration_manifest_digest_invalid')
   }
   const manifest: LoftdMigrationManifest = {
     version: LOFTD_MIGRATION_MANIFEST_VERSION,
@@ -67,7 +67,7 @@ export function parseLoftdMigrationManifest(value: unknown): LoftdMigrationManif
   }
   const bytes = new TextEncoder().encode(JSON.stringify(manifest)).byteLength
   if (bytes > MAX_LOFTD_MIGRATION_MANIFEST_BYTES) {
-    throw new Error('orcad_migration_manifest_too_large')
+    throw new Error('loftd_migration_manifest_too_large')
   }
   assertLocalWslScopeMatchesPayload(manifest)
   return manifest
@@ -105,7 +105,7 @@ export function normalizeLoftdMigrationImportReceipts(
 /** Without the manifest's size bound: commit also checks a payload rebuilt with blob-borne rows. */
 export function parseLoftdMigrationCatalogPayload(value: unknown): LoftdMigrationCatalogPayload {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_payload_invalid')
+    throw new Error('loftd_migration_manifest_payload_invalid')
   }
   const repositories = boundedArray(
     value.repositories,
@@ -149,18 +149,18 @@ export function parseLoftdMigrationCatalogPayload(value: unknown): LoftdMigratio
 
 function parseSource(value: unknown): LoftdMigrationManifestSource {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_source_invalid')
+    throw new Error('loftd_migration_manifest_source_invalid')
   }
   if (value.kind === 'local-wsl') {
     return parseLocalWslSource(value)
   }
   // An explicit 'ssh-relay' is refused too: SSH has exactly one encoding, so one digest.
   if (value.kind !== undefined) {
-    throw new Error('orcad_migration_manifest_source_kind_unsupported')
+    throw new Error('loftd_migration_manifest_source_kind_unsupported')
   }
   const generation = value.sshTargetGeneration
   if (generation !== null && (!Number.isSafeInteger(generation) || Number(generation) < 1)) {
-    throw new Error('orcad_migration_manifest_source_generation_invalid')
+    throw new Error('loftd_migration_manifest_source_generation_invalid')
   }
   return {
     sshTargetId: requiredString(value.sshTargetId, 'source.sshTargetId'),
@@ -172,7 +172,7 @@ function parseSource(value: unknown): LoftdMigrationManifestSource {
 function parseRepository(value: unknown): Repo {
   const copy = structuredClone(value)
   if (!isMigratedRepository(copy)) {
-    throw new Error('orcad_migration_manifest_repository_invalid')
+    throw new Error('loftd_migration_manifest_repository_invalid')
   }
   return copy
 }
@@ -181,7 +181,7 @@ function parseRepository(value: unknown): Repo {
 // the client's own load normalized them.
 function isMigratedRepository(value: unknown): value is Repo {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_repository_invalid')
+    throw new Error('loftd_migration_manifest_repository_invalid')
   }
   requiredString(value.id, 'repository.id')
   requiredString(value.path, 'repository.path')
@@ -189,7 +189,7 @@ function isMigratedRepository(value: unknown): value is Repo {
   requiredString(value.badgeColor, 'repository.badgeColor')
   requiredFiniteNumber(value.addedAt, 'repository.addedAt')
   if (value.kind !== undefined && value.kind !== 'git' && value.kind !== 'folder') {
-    throw new Error('orcad_migration_manifest_repository_kind_invalid')
+    throw new Error('loftd_migration_manifest_repository_kind_invalid')
   }
   return true
 }
@@ -197,7 +197,7 @@ function isMigratedRepository(value: unknown): value is Repo {
 function parseProjectGroup(value: unknown): ProjectGroup {
   const copy = structuredClone(value)
   if (!isMigratedProjectGroup(copy)) {
-    throw new Error('orcad_migration_manifest_project_group_invalid')
+    throw new Error('loftd_migration_manifest_project_group_invalid')
   }
   return copy
 }
@@ -206,7 +206,7 @@ function parseProjectGroup(value: unknown): ProjectGroup {
 // the client's own load normalized them.
 function isMigratedProjectGroup(value: unknown): value is ProjectGroup {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_project_group_invalid')
+    throw new Error('loftd_migration_manifest_project_group_invalid')
   }
   requiredString(value.id, 'projectGroup.id')
   requiredString(value.name, 'projectGroup.name')
@@ -214,19 +214,19 @@ function isMigratedProjectGroup(value: unknown): value is ProjectGroup {
   requiredFiniteNumber(value.createdAt, 'projectGroup.createdAt')
   requiredFiniteNumber(value.updatedAt, 'projectGroup.updatedAt')
   if (value.parentPath !== null && typeof value.parentPath !== 'string') {
-    throw new Error('orcad_migration_manifest_project_group_parent_path_invalid')
+    throw new Error('loftd_migration_manifest_project_group_parent_path_invalid')
   }
   if (value.parentGroupId !== null && typeof value.parentGroupId !== 'string') {
-    throw new Error('orcad_migration_manifest_project_group_parent_invalid')
+    throw new Error('loftd_migration_manifest_project_group_parent_invalid')
   }
   if (typeof value.isCollapsed !== 'boolean') {
-    throw new Error('orcad_migration_manifest_project_group_collapsed_invalid')
+    throw new Error('loftd_migration_manifest_project_group_collapsed_invalid')
   }
   if (value.color !== null && typeof value.color !== 'string') {
-    throw new Error('orcad_migration_manifest_project_group_color_invalid')
+    throw new Error('loftd_migration_manifest_project_group_color_invalid')
   }
   if (!['manual', 'folder-scan', 'migration'].includes(String(value.createdFrom))) {
-    throw new Error('orcad_migration_manifest_project_group_origin_invalid')
+    throw new Error('loftd_migration_manifest_project_group_origin_invalid')
   }
   return true
 }
@@ -234,7 +234,7 @@ function isMigratedProjectGroup(value: unknown): value is ProjectGroup {
 function parseFolderWorkspace(value: unknown): FolderWorkspace {
   const copy = structuredClone(value)
   if (!isMigratedFolderWorkspace(copy)) {
-    throw new Error('orcad_migration_manifest_folder_workspace_invalid')
+    throw new Error('loftd_migration_manifest_folder_workspace_invalid')
   }
   return copy
 }
@@ -243,7 +243,7 @@ function parseFolderWorkspace(value: unknown): FolderWorkspace {
 // the client's own load normalized them.
 function isMigratedFolderWorkspace(value: unknown): value is FolderWorkspace {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_folder_workspace_invalid')
+    throw new Error('loftd_migration_manifest_folder_workspace_invalid')
   }
   requiredString(value.id, 'folderWorkspace.id')
   requiredString(value.projectGroupId, 'folderWorkspace.projectGroupId')
@@ -255,7 +255,7 @@ function isMigratedFolderWorkspace(value: unknown): value is FolderWorkspace {
   requiredFiniteNumber(value.updatedAt, 'folderWorkspace.updatedAt')
   for (const key of ['isArchived', 'isUnread', 'isPinned'] as const) {
     if (typeof value[key] !== 'boolean') {
-      throw new Error(`orcad_migration_manifest_folder_workspace_${key}_invalid`)
+      throw new Error(`loftd_migration_manifest_folder_workspace_${key}_invalid`)
     }
   }
   return true
@@ -263,11 +263,11 @@ function isMigratedFolderWorkspace(value: unknown): value is FolderWorkspace {
 
 function parseReceipt(value: unknown): LoftdMigrationImportReceipt {
   if (!isRecord(value) || value.version !== LOFTD_MIGRATION_MANIFEST_VERSION) {
-    throw new Error('orcad_migration_receipt_invalid')
+    throw new Error('loftd_migration_receipt_invalid')
   }
   const manifestSha256 = requiredString(value.manifestSha256, 'receipt.manifestSha256')
   if (!/^[a-f0-9]{64}$/.test(manifestSha256)) {
-    throw new Error('orcad_migration_receipt_digest_invalid')
+    throw new Error('loftd_migration_receipt_digest_invalid')
   }
   return {
     version: LOFTD_MIGRATION_MANIFEST_VERSION,

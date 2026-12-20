@@ -84,7 +84,7 @@ export function writeLoftdMigrationSourceCutover(
     !existing.some((entry) => entry.migrationId === parsed.migrationId) &&
     inFlight.length >= MAX_LOFTD_MIGRATION_SOURCE_CUTOVERS
   ) {
-    throw new Error('orcad_migration_cutover_capacity_exceeded')
+    throw new Error('loftd_migration_cutover_capacity_exceeded')
   }
   journals.write(userDataPath, parsed)
 }

@@ -68,7 +68,7 @@ export function assertLoftdMigrationBlobContentsValid(
       check({ key: descriptor.key, path, manifest })
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error)
-      throw new Error(`orcad_migration_blob_content_invalid:${descriptor.blobKind}:${reason}`)
+      throw new Error(`loftd_migration_blob_content_invalid:${descriptor.blobKind}:${reason}`)
     }
   }
 }
@@ -206,10 +206,10 @@ function decodeUtf8(bytes: Buffer): string {
   try {
     return UTF8.decode(bytes)
   } catch {
-    throw new Error('orcad_migration_terminal_restore_hints_not_utf8')
+    throw new Error('loftd_migration_terminal_restore_hints_not_utf8')
   }
 }
 
 function isHintFormatError(error: unknown): boolean {
-  return error instanceof Error && error.message.startsWith('orcad_migration_terminal_restore_')
+  return error instanceof Error && error.message.startsWith('loftd_migration_terminal_restore_')
 }

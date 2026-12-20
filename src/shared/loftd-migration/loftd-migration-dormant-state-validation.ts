@@ -36,9 +36,9 @@ import {
 
 export const LOFTD_MIGRATION_DORMANT_STATE_VERSION = 1 as const
 export function parseLoftdMigrationDormantState(value: unknown): LoftdMigrationDormantStatePayload {
-  const record = requiredRecord(value, 'orcad_migration_dormant_state_invalid')
+  const record = requiredRecord(value, 'loftd_migration_dormant_state_invalid')
   if (record.version !== LOFTD_MIGRATION_DORMANT_STATE_VERSION) {
-    throw new Error('orcad_migration_dormant_state_version_unsupported')
+    throw new Error('loftd_migration_dormant_state_version_unsupported')
   }
   const payload: LoftdMigrationDormantStatePayload = {
     version: LOFTD_MIGRATION_DORMANT_STATE_VERSION,
@@ -93,7 +93,7 @@ export function parseLoftdMigrationDormantState(value: unknown): LoftdMigrationD
       : { clientState: parseLoftdMigrationClientState(record.clientState) })
   }
   if (payload.automationRuns && payload.automationRunHistory) {
-    throw new Error('orcad_migration_dormant_automation_run_history_conflict')
+    throw new Error('loftd_migration_dormant_automation_run_history_conflict')
   }
   assertUnique(payload.worktreeMeta, (entry) => entry.worktreeId, 'worktree_meta')
   assertUnique(payload.worktreeMeta, (entry) => entry.sourceKey, 'worktree_meta_source')
@@ -126,7 +126,7 @@ export function assertLoftdMigrationDormantStateReferences(args: {
   }
   for (const entry of args.dormantState.worktreeMeta) {
     if (!owns(entry.worktreeId) || entry.meta.hostId !== 'local') {
-      throw new Error('orcad_migration_dormant_worktree_meta_scope_invalid')
+      throw new Error('loftd_migration_dormant_worktree_meta_scope_invalid')
     }
   }
   for (const entry of args.dormantState.worktreeLineage) {
@@ -135,7 +135,7 @@ export function assertLoftdMigrationDormantStateReferences(args: {
       !owns(entry.worktreeId) ||
       !owns(entry.lineage.parentWorktreeId)
     ) {
-      throw new Error('orcad_migration_dormant_worktree_lineage_scope_invalid')
+      throw new Error('loftd_migration_dormant_worktree_lineage_scope_invalid')
     }
   }
   for (const entry of args.dormantState.workspaceLineage) {
@@ -144,17 +144,17 @@ export function assertLoftdMigrationDormantStateReferences(args: {
       !owns(entry.childWorkspaceKey) ||
       !owns(entry.lineage.parentWorkspaceKey)
     ) {
-      throw new Error('orcad_migration_dormant_workspace_lineage_scope_invalid')
+      throw new Error('loftd_migration_dormant_workspace_lineage_scope_invalid')
     }
   }
   for (const preset of args.dormantState.sparsePresets) {
     if (!args.repositoryIds.has(preset.repoId)) {
-      throw new Error('orcad_migration_dormant_sparse_preset_scope_invalid')
+      throw new Error('loftd_migration_dormant_sparse_preset_scope_invalid')
     }
   }
   for (const entry of args.dormantState.retiredWorktreeNames) {
     if (!args.repositoryIds.has(entry.repoId)) {
-      throw new Error('orcad_migration_dormant_retired_names_scope_invalid')
+      throw new Error('loftd_migration_dormant_retired_names_scope_invalid')
     }
   }
   for (const entry of args.dormantState.retiredWorktreeNamespaces) {
@@ -162,7 +162,7 @@ export function assertLoftdMigrationDormantStateReferences(args: {
       !entry.namespaceKey.startsWith('local:') ||
       entry.sourceNamespaceKeys.some((key) => !key.startsWith('ssh:'))
     ) {
-      throw new Error('orcad_migration_dormant_retirement_namespace_scope_invalid')
+      throw new Error('loftd_migration_dormant_retirement_namespace_scope_invalid')
     }
   }
   if (args.dormantState.workspaceSession) {

@@ -36,13 +36,13 @@ describe('orcad migration blob staging', () => {
     ])
     expect(stage(manifest, descriptor, 0, first).receivedBytes).toBe(first.length)
     expect(() => stage(manifest, descriptor, 0, Buffer.from('different'))).toThrow(
-      'orcad_migration_blob_retry_mismatch'
+      'loftd_migration_blob_retry_mismatch'
     )
     expect(() => stage(manifest, descriptor, first.length + 1, Buffer.from('x'))).toThrow(
-      'orcad_migration_blob_offset_invalid'
+      'loftd_migration_blob_offset_invalid'
     )
     expect(() => stage(manifest, descriptor, first.length, bytes)).toThrow(
-      'orcad_migration_blob_offset_invalid'
+      'loftd_migration_blob_offset_invalid'
     )
     stage(manifest, descriptor, first.length, bytes.subarray(first.length))
 
@@ -61,11 +61,11 @@ describe('orcad migration blob staging', () => {
 
     stage(manifest, descriptor, 0, bytes.subarray(0, 4))
     expect(() => assertLoftdMigrationBlobsReady(manifest, root)).toThrow(
-      `orcad_migration_blob_incomplete:shell-history:${descriptor.key}`
+      `loftd_migration_blob_incomplete:shell-history:${descriptor.key}`
     )
     stage(manifest, descriptor, 4, Buffer.alloc(bytes.length - 4, 0x78))
     expect(() => assertLoftdMigrationBlobsReady(manifest, root)).toThrow(
-      'orcad_migration_blob_digest_mismatch'
+      'loftd_migration_blob_digest_mismatch'
     )
     expect(existsSync(getLoftdMigrationReceivedBlobPath(root, manifest, descriptor))).toBe(false)
   })
@@ -80,7 +80,7 @@ describe('orcad migration blob staging', () => {
     writeFileSync(finalPath, 'other')
 
     expect(() => commitLoftdMigrationBlobs(manifest, root)).toThrow(
-      'orcad_migration_blob_destination_conflict:terminal-restore-hints:migration'
+      'loftd_migration_blob_destination_conflict:terminal-restore-hints:migration'
     )
     writeFileSync(finalPath, bytes)
     assertLoftdMigrationBlobsReady(manifest, root)

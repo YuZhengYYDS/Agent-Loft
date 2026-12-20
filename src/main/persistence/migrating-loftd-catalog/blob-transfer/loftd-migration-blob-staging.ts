@@ -82,7 +82,7 @@ export function stageLoftdMigrationBlobChunk(
   const manifest = requireStagedLoftdMigrationManifest(
     args.stagedManifest,
     args.request,
-    'orcad_migration_blob_catalog_not_staged'
+    'loftd_migration_blob_catalog_not_staged'
   )
   const descriptor = parseLoftdMigrationBlobDescriptor(args.request.blob)
   const bytes = decodeLoftdMigrationBlobChunk(args.request.bytesBase64)
@@ -92,7 +92,7 @@ export function stageLoftdMigrationBlobChunk(
   )
   if (existing && !sameLoftdMigrationBlob(existing, descriptor)) {
     // Replacing staged bytes requires abort and restage.
-    throw new Error(`orcad_migration_blob_descriptor_conflict:${descriptor.blobKind}`)
+    throw new Error(`loftd_migration_blob_descriptor_conflict:${descriptor.blobKind}`)
   }
   if (!existing) {
     assertLoftdMigrationBlobSet([...staged, descriptor])
@@ -140,16 +140,16 @@ export function assertLoftdMigrationBlobsReady(
     const label = `${upload.blobKind}:${upload.key}`
     const finalStatus = inspectReceivedBlob(root, manifest, upload)
     if (finalStatus === 'conflict') {
-      throw new Error(`orcad_migration_blob_destination_conflict:${label}`)
+      throw new Error(`loftd_migration_blob_destination_conflict:${label}`)
     }
     if (upload.receivedBytes !== upload.byteLength) {
-      throw new Error(`orcad_migration_blob_incomplete:${label}`)
+      throw new Error(`loftd_migration_blob_incomplete:${label}`)
     }
     if (
       finalStatus !== 'matching' &&
       !loftdMigrationFileMatches(stagedBlobPath(root, manifest, upload), upload)
     ) {
-      throw new Error(`orcad_migration_blob_digest_mismatch:${label}`)
+      throw new Error(`loftd_migration_blob_digest_mismatch:${label}`)
     }
   }
 }
@@ -179,7 +179,7 @@ export function readLoftdMigrationBlob(
       return readFileSync(path)
     }
   }
-  throw new Error(`orcad_migration_blob_incomplete:${descriptor.blobKind}:${descriptor.key}`)
+  throw new Error(`loftd_migration_blob_incomplete:${descriptor.blobKind}:${descriptor.key}`)
 }
 
 /** Reject missing or extra blobs, including leftovers from another capture. */
@@ -200,7 +200,7 @@ export function assertLoftdMigrationBlobSetMatches(
   }
   for (const identity of receivedBlobIdentities(root, manifest)) {
     if (!wanted.has(identity)) {
-      throw new Error('orcad_migration_blob_set_mismatch')
+      throw new Error('loftd_migration_blob_set_mismatch')
     }
   }
   for (const descriptor of expected) {
@@ -224,7 +224,7 @@ export function commitLoftdMigrationBlobs(manifest: LoftdMigrationManifest, root
       stagedPath: stagedBlobPath(root, manifest, descriptor),
       finalPath,
       expected: descriptor,
-      conflictError: `orcad_migration_blob_destination_conflict:${descriptor.blobKind}:${descriptor.key}`
+      conflictError: `loftd_migration_blob_destination_conflict:${descriptor.blobKind}:${descriptor.key}`
     })
     directories.add(dirname(finalPath))
   }
@@ -253,7 +253,7 @@ export function pruneLoftdMigrationBlobStaging(
 }
 
 function blobSetMismatch(descriptor: LoftdMigrationBlobDescriptor): Error {
-  return new Error(`orcad_migration_blob_set_mismatch:${descriptor.blobKind}:${descriptor.key}`)
+  return new Error(`loftd_migration_blob_set_mismatch:${descriptor.blobKind}:${descriptor.key}`)
 }
 
 function receivedBlobIdentities(root: string, manifest: LoftdMigrationManifest): string[] {

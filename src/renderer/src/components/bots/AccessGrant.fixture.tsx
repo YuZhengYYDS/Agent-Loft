@@ -76,7 +76,7 @@ function setup(): void {
     result:
       method === 'status.get'
         ? status
-        : method === 'orcaAccount.status'
+        : method === 'loftAccount.status'
           ? {
               state: 'signed-in',
               displayName: 'Alex Morgan',

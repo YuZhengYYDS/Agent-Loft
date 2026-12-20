@@ -17,8 +17,8 @@ export type HostIdentityResetResult =
   | { status: 'incomplete'; message: string }
 
 const RUNNING_LOCK_CODES: ReadonlySet<string> = new Set([
-  'orcad_instance_lock_held',
-  'orcad_instance_lock_holder_unverifiable'
+  'loftd_instance_lock_held',
+  'loftd_instance_lock_holder_unverifiable'
 ])
 
 /** Holds the profile lock so no running Orca reads or rewrites the files mid-rotation. */

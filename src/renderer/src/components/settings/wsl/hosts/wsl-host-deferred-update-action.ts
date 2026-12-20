@@ -92,7 +92,7 @@ export function wslHostUpdateAnywayRequest(
 }
 
 // The update planner's code for a live daemon the candidate cannot attach.
-const LOFTD_UPDATE_STRANDS_LIVE_TERMINALS_CODE = 'orcad_update_strands_live_terminals'
+const LOFTD_UPDATE_STRANDS_LIVE_TERMINALS_CODE = 'loftd_update_strands_live_terminals'
 
 /** The row's line for a deferred update; a stopped server is not an unreachable host (#52171). */
 export function wslHostDeferredUpdateLine(

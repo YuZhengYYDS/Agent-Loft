@@ -5,17 +5,18 @@ import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../shared/
 import { LOFTD_MIGRATION_CATALOG_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
 import { sendRemoteRuntimeRequestOnSocket } from '../../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { advertisesCapability } from '../../../../shared/remote-runtime/protocol/loft-wire-names'
 
 /** Missing capability/method is definite refusal; other failures require catalog re-read because a lost reply may hide staged state. */
-export const LOFTD_MIGRATION_DESTINATION_UNSUPPORTED = 'orcad_migration_destination_unsupported'
+export const LOFTD_MIGRATION_DESTINATION_UNSUPPORTED = 'loftd_migration_destination_unsupported'
 
 /** Refuse older destinations that would silently strip extra agent arguments. */
 export const LOFTD_MIGRATION_DESTINATION_EXTRA_AGENT_ARGS_UNSUPPORTED =
-  'orcad_migration_destination_extra_agent_args_unsupported:Update Orca on this host to use extra arguments.'
+  'loftd_migration_destination_extra_agent_args_unsupported:Update Orca on this host to use extra arguments.'
 
 /** Unsupported source kinds are refused before any staging request. */
 export const LOFTD_MIGRATION_DESTINATION_SOURCE_KIND_UNSUPPORTED =
-  'orcad_migration_destination_source_kind_unsupported:Update Orca on this host to move this project to it.'
+  'loftd_migration_destination_source_kind_unsupported:Update Orca on this host to move this project to it.'
 
 export type CatalogRequestOptions = {
   signal?: AbortSignal
@@ -43,15 +44,20 @@ export async function sendSupportedMigrationRequest(
     undefined,
     (status) => {
       if (!status.ok) {
-        throw new Error(`orcad_migration_status_failed:${status.error.message}`)
+        throw new Error(`loftd_migration_status_failed:${status.error.message}`)
       }
       if (
         options.expectedRuntimeId !== undefined &&
         status._meta?.runtimeId !== options.expectedRuntimeId
       ) {
-        throw new Error('orcad_migration_destination_runtime_mismatch')
+        throw new Error('loftd_migration_destination_runtime_mismatch')
       }
-      if (!status.result.capabilities?.includes(LOFTD_MIGRATION_CATALOG_RUNTIME_CAPABILITY)) {
+      if (
+        !advertisesCapability(
+          status.result.capabilities,
+          LOFTD_MIGRATION_CATALOG_RUNTIME_CAPABILITY
+        )
+      ) {
         throw new Error(LOFTD_MIGRATION_DESTINATION_UNSUPPORTED)
       }
       if (
@@ -62,7 +68,7 @@ export async function sendSupportedMigrationRequest(
       }
       if (
         requiredSourceCapability !== null &&
-        !status.result.capabilities?.includes(requiredSourceCapability)
+        !advertisesCapability(status.result.capabilities, requiredSourceCapability)
       ) {
         throw new Error(LOFTD_MIGRATION_DESTINATION_SOURCE_KIND_UNSUPPORTED)
       }
@@ -80,7 +86,7 @@ export async function sendSupportedMigrationRequest(
     options.expectedRuntimeId !== undefined &&
     response._meta?.runtimeId !== options.expectedRuntimeId
   ) {
-    throw new Error('orcad_migration_destination_runtime_mismatch')
+    throw new Error('loftd_migration_destination_runtime_mismatch')
   }
   return response
 }

@@ -112,7 +112,7 @@ export async function rollbackLoftdLocked(
   if (!snapshot || !options.record.active) {
     return {
       outcome: 'refused',
-      code: 'orcad_rollback_no_active',
+      code: 'loftd_rollback_no_active',
       reason: 'No orcad version is active on this host, so there is nothing to roll back from.'
     }
   }
@@ -125,7 +125,7 @@ export async function rollbackLoftdLocked(
     }
     return {
       outcome: 'refused',
-      code: 'orcad_rollback_active_identity_unverifiable',
+      code: 'loftd_rollback_active_identity_unverifiable',
       reason: `The active orcad identity could not be verified: ${errorMessage(error)} Nothing was changed.`
     }
   }
@@ -211,7 +211,7 @@ export async function rollbackLoftdLocked(
     const recovered = await putIncumbentBack(options, lock, transaction, incumbent)
     return {
       outcome: 'failed',
-      code: 'orcad_rollback_rescue_snapshot_failed',
+      code: 'loftd_rollback_rescue_snapshot_failed',
       reason:
         'The current state could not be preserved in a rescue snapshot, so the data root was ' +
         `not replaced. ${recovered}`
@@ -236,7 +236,7 @@ export async function rollbackLoftdLocked(
     const recovered = await putIncumbentBack(options, lock, transaction, incumbent)
     return {
       outcome: 'failed',
-      code: 'orcad_rollback_restore_failed',
+      code: 'loftd_rollback_restore_failed',
       reason: `The pre-activation snapshot could not be restored (${restored}). ${recovered}`
     }
   }
@@ -264,7 +264,7 @@ export async function rollbackLoftdLocked(
     })
     return {
       outcome: 'failed',
-      code: launchError === undefined ? verdict.code : 'orcad_rollback_target_launch_failed',
+      code: launchError === undefined ? verdict.code : 'loftd_rollback_target_launch_failed',
       reason: await withLoftdLogTail(
         options,
         targetDir,

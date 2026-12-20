@@ -184,7 +184,7 @@ export function decommissionWslHostLoftd(
         return {
           outcome: 'refused',
           verdict: 'unverifiable',
-          code: 'orcad_wsl_host_serving_instance_unproven',
+          code: 'loftd_wsl_host_serving_instance_unproven',
           reason:
             'the orcad this computer was connected to is not the one the distro records as active, so Agent Loft could not prove it stopped.'
         }

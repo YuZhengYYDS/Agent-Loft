@@ -123,7 +123,7 @@ it('restores prepared intent after a stale journal write and releases only its a
     }
   })
 
-  expect(stop).toMatchObject({ outcome: 'refused', code: 'orcad_decommission_census_stale' })
+  expect(stop).toMatchObject({ outcome: 'refused', code: 'loftd_decommission_census_stale' })
   expect(phases).toEqual(['prepared', 'stop-dispatched', 'prepared'])
   expect(host.activeVersion()).toBe(OLD)
   expect(host.alive.has(OLD)).toBe(true)
@@ -185,10 +185,10 @@ const rollbackOptions = {
 }
 
 it.each([
-  [1, 0, 62_000, 'orcad_rollback_chats_running'],
-  [0, 1, 62_000, 'orcad_rollback_chats_running'],
-  [0, null, 62_000, 'orcad_rollback_census_unavailable'],
-  [0, 0, undefined, 'orcad_rollback_census_unavailable']
+  [1, 0, 62_000, 'loftd_rollback_chats_running'],
+  [0, 1, 62_000, 'loftd_rollback_chats_running'],
+  [0, null, 62_000, 'loftd_rollback_census_unavailable'],
+  [0, 0, undefined, 'loftd_rollback_census_unavailable']
 ])(
   'leaves a modern incumbent and its state serving when chat proof fails (%s, %s, %s)',
   async (initial, final, deadline, code) => {

@@ -27,7 +27,7 @@ describe('managedAuthRpcFence', () => {
       }
     })
 
-    expect(isRpcMethodAllowedUnderManagedGate('orcaAccount.signIn.start')).toBe(true)
+    expect(isRpcMethodAllowedUnderManagedGate('loftAccount.signIn.start')).toBe(true)
     expect(isRpcMethodAllowedUnderManagedGate('status.get')).toBe(true)
     expect(isRpcMethodAllowedUnderManagedGate('workspace.list')).toBe(false)
 
@@ -37,7 +37,7 @@ describe('managedAuthRpcFence', () => {
 
     expect(
       managedAuthRpcFence(
-        { id: '1', method: 'orcaAccount.signIn.start', params: {}, authToken: 'test' },
+        { id: '1', method: 'loftAccount.signIn.start', params: {}, authToken: 'test' },
         META
       )
     ).toBeNull()

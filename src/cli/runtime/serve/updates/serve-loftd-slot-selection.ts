@@ -266,7 +266,7 @@ export async function selectSupervisedLoftdBoot(
   } catch (error) {
     return {
       kind: 'blocked',
-      code: 'orcad_boot_record_unreadable',
+      code: 'loftd_boot_record_unreadable',
       slot: null,
       retry: false,
       diagnostic: `The server's activation state could not be read, so nothing was started and no slot was chosen: ${errorMessage(error)} The record, slots and snapshots were left unchanged; repair or remove the record to recover.`

@@ -29,7 +29,7 @@ export type LoftdTunnelIdentity =
   /** `sealed`: the pinned key's handshake itself refused (close 4001/4003), not a guess from an odd answer. */
   | { verdict: 'foreign' | 'unreachable' | 'unpaired'; detail: string; sealed?: true }
 
-export const ORCAD_IDENTITY_MISMATCH_CODE = 'orcad_identity_mismatch'
+export const ORCAD_IDENTITY_MISMATCH_CODE = 'loftd_identity_mismatch'
 
 /** `foreign-port`: another process answered; `replaced-server`: the host's own slot serves another key. */
 export type LoftdIdentityMismatchKind = 'foreign-port' | 'replaced-server'
@@ -133,7 +133,7 @@ export function managedLoftdRefusalNeedingUserCode(error: unknown): string | nul
   return error instanceof LoftdManagedPairingRepairFailedError ? 'unauthorized' : null
 }
 
-export const ORCAD_PAIRING_REJECTED_CODE = 'orcad_pairing_rejected'
+export const ORCAD_PAIRING_REJECTED_CODE = 'loftd_pairing_rejected'
 
 export class LoftdManagedPairingRejectedError extends Error {
   readonly code = ORCAD_PAIRING_REJECTED_CODE
@@ -220,7 +220,10 @@ export function deployedLoftdTunnelChecks(
         ? verifyLoftdPairingIdentity(pairedRuntimeConnectionFromOffer(pairing), {
             runtimeId: readiness.runtimeId || null
           })
-        : { verdict: 'foreign', detail: 'This host’s Agent Loft server published an invalid pairing.' }
+        : {
+            verdict: 'foreign',
+            detail: 'This host’s Agent Loft server published an invalid pairing.'
+          }
     }
   }
 }

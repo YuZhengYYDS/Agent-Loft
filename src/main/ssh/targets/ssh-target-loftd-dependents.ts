@@ -68,14 +68,14 @@ export function collectDependentStateBlockers(
   const blockers: LoftdMigrationBlocker[] = []
   if (dependencies.length > 0) {
     blockers.push({
-      code: 'orcad_migration_dependent_state',
+      code: 'loftd_migration_dependent_state',
       category: 'client-owned-state',
       dependencies
     })
   }
   if (unreadable.length > 0) {
     blockers.push({
-      code: 'orcad_migration_dependency_unverifiable',
+      code: 'loftd_migration_dependency_unverifiable',
       category: 'live-or-unverifiable',
       sources: unreadable
     })
@@ -99,7 +99,7 @@ export function collectUntransferredDependentBlockers(
   } catch {
     return [
       {
-        code: 'orcad_migration_dependency_unverifiable',
+        code: 'loftd_migration_dependency_unverifiable',
         category: 'live-or-unverifiable',
         sources: [...CENSUS_DEPENDENCY_KINDS]
       }
@@ -112,7 +112,7 @@ export function collectUntransferredDependentBlockers(
     }
   )
   return dependencies.length > 0
-    ? [{ code: 'orcad_migration_dependent_state', category: 'client-owned-state', dependencies }]
+    ? [{ code: 'loftd_migration_dependent_state', category: 'client-owned-state', dependencies }]
     : []
 }
 

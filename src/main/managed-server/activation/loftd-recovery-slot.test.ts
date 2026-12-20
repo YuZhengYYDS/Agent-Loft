@@ -132,7 +132,7 @@ describe('ensureOrcadSlotServing', () => {
       )
     ).toMatchObject({
       decision: 'defer',
-      code: 'orcad_initial_runtime_live',
+      code: 'loftd_initial_runtime_live',
       livePid: '1234',
       liveStartedAt: '2026-12-06T10:00:00.000Z'
     })
@@ -149,7 +149,7 @@ describe('ensureOrcadSlotServing', () => {
   it('keeps a plain retry when orcad refused a lock that is still being written', async () => {
     writeFileSync(join(dataRoot, ORCAD_LOCK_FILE_NAME), '{')
     host.log = refusedStartupFailure()
-    expect(host.log).toContain("code: 'orcad_instance_lock_held'")
+    expect(host.log).toContain("code: 'loftd_instance_lock_held'")
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
 
@@ -161,7 +161,7 @@ describe('ensureOrcadSlotServing', () => {
   it('keeps a plain retry when orcad could not judge a holder on another machine', async () => {
     host.log = format(
       LOFTD_STARTUP_FAILURE_PREFIX,
-      new LoftdInstanceLockError('orcad_instance_lock_holder_unverifiable', 'held on login1')
+      new LoftdInstanceLockError('loftd_instance_lock_holder_unverifiable', 'held on login1')
     )
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
@@ -198,7 +198,7 @@ describe('ensureOrcadSlotServing', () => {
     )
     expect(runProbe()).toMatchObject({
       decision: 'defer',
-      code: 'orcad_initial_runtime_unverifiable'
+      code: 'loftd_initial_runtime_unverifiable'
     })
 
     // Unknown machineIdentity with a different bootId and live PID must remain LIVE, not CLEAR.
@@ -212,7 +212,7 @@ describe('ensureOrcadSlotServing', () => {
     )
     expect(runProbe()).toMatchObject({
       decision: 'defer',
-      code: 'orcad_initial_runtime_live',
+      code: 'loftd_initial_runtime_live',
       livePid: String(process.pid),
       liveStartedAt: '2026-12-06T10:00:00.000Z'
     })

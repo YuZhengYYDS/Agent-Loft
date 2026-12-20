@@ -74,7 +74,7 @@ export function loftdLockHolderUnverifiableError(lock: {
       : ''
   const cloneHint = lock.cloneMachine ? ` ${loftdCloneMachineHint(lock.cloneMachine.role)}` : ''
   return new LoftdInstanceLockError(
-    'orcad_instance_lock_holder_unverifiable',
+    'loftd_instance_lock_holder_unverifiable',
     `${lock.holder} holds the data root ${lock.dataRoot}${lock.foreign || lock.cloneMachine ? ' from another machine' : ''}. ` +
       'Orca cannot check from here whether it is still running, because this data root may be ' +
       `shared with other machines. Stop it there. If it is not running anywhere, ${reclaim}` +

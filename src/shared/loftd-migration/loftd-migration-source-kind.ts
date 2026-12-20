@@ -19,7 +19,7 @@ export type LoftdMigrationSourceKind =
   | typeof LOFTD_MIGRATION_SSH_RELAY_SOURCE_KIND
   | LoftdMigrationNonSshSourceKind
 
-export const LOFTD_MIGRATION_SOURCE_KIND_UNKNOWN = 'orcad_migration_source_kind_unknown'
+export const LOFTD_MIGRATION_SOURCE_KIND_UNKNOWN = 'loftd_migration_source_kind_unknown'
 
 /** A manifest source as it travels: this build may not know every field a newer peer signed. */
 export type LoftdMigrationWireSource = Readonly<Record<string, unknown>>
@@ -62,7 +62,7 @@ export function requireLoftdMigrationSshSource(
   source: LoftdMigrationManifestSource
 ): LoftdMigrationSshManifestSource {
   if (isLoftdMigrationLocalWslSource(source)) {
-    throw new Error('orcad_migration_source_not_ssh')
+    throw new Error('loftd_migration_source_not_ssh')
   }
   return source
 }

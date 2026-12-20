@@ -140,21 +140,21 @@ export const SKILL_METHODS = [
   }),
   // The host plans Orca's skills on its own disk; a paired client never sends a WSL target.
   defineMethod({
-    name: 'skills.planBundledOrca',
+    name: 'skills.planBundledLoft',
     permission: 'workspace',
     share: 'not-shared',
     params: BundledSkillPlanRequestSchema,
     handler: (params, { runtime }) => runtime.planLocalBundledSkills(params)
   }),
   defineMethod({
-    name: 'skills.executeBundledOrca',
+    name: 'skills.executeBundledLoft',
     permission: 'skills-admin',
     share: 'not-shared',
     params: BundledSkillExecuteRequestSchema,
     handler: (params, { runtime }) => runtime.executeLocalBundledSkills(params)
   }),
   defineMethod({
-    name: 'skills.autoUpdateBundledOrca',
+    name: 'skills.autoUpdateBundledLoft',
     permission: 'skills-admin',
     share: 'not-shared',
     params: BundledSkillAutoUpdateRequestSchema,
