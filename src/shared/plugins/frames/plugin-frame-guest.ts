@@ -1,5 +1,10 @@
 import { sha256 } from '@noble/hashes/sha256'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils'
+import {
+  LEGACY_PLUGIN_FRAME_PROTOCOL,
+  LEGACY_PLUGIN_FRAME_SCHEME,
+  LEGACY_PLUGIN_PARTITION_PREFIX
+} from '../../legacy/orca-persisted-names'
 
 /**
  * Desktop plugin frames run as `<webview>` guests, one partition (session, process, storage) per
@@ -7,10 +12,10 @@ import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils'
  * See docs/reference/plugin-isolated-frames.md.
  */
 
-export const PLUGIN_FRAME_SCHEME = 'orca-plugin-frame'
-export const PLUGIN_FRAME_PARTITION_PREFIX = 'persist:orca-plugin-'
+export const PLUGIN_FRAME_SCHEME = LEGACY_PLUGIN_FRAME_SCHEME
+export const PLUGIN_FRAME_PARTITION_PREFIX = LEGACY_PLUGIN_PARTITION_PREFIX
 /** `sendToHost` / `webview.send` channel carrying the `{orca:1, …}` envelopes. */
-export const PLUGIN_FRAME_IPC_CHANNEL = 'orca-plugin-frame'
+export const PLUGIN_FRAME_IPC_CHANNEL = LEGACY_PLUGIN_FRAME_SCHEME
 /** Preload → host only: modifier chords from trusted keydowns, the one source of a guest save. */
 export const PLUGIN_FRAME_KEY_CHANNEL = 'orca-plugin-frame-key'
 /** One-shot main-world handoff from the guest preload to Orca's injected frame shell. */
@@ -75,7 +80,7 @@ export function parsePluginFrameUrl(url: string): PluginFrameUrlTarget | null {
     return null
   }
   if (
-    parsed.protocol !== `${PLUGIN_FRAME_SCHEME}:` ||
+    parsed.protocol !== LEGACY_PLUGIN_FRAME_PROTOCOL ||
     !isPluginFrameKey(parsed.hostname) ||
     parsed.username !== '' ||
     parsed.password !== '' ||
@@ -121,7 +126,7 @@ export function parsePluginFrameUrl(url: string): PluginFrameUrlTarget | null {
 export function isPluginFrameOriginUrl(url: string, frameKey: string): boolean {
   try {
     const parsed = new URL(url)
-    return parsed.protocol === `${PLUGIN_FRAME_SCHEME}:` && parsed.hostname === frameKey
+    return parsed.protocol === LEGACY_PLUGIN_FRAME_PROTOCOL && parsed.hostname === frameKey
   } catch {
     return false
   }

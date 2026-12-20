@@ -8,10 +8,11 @@ import {
   type SecretStore
 } from '../../shared/secure-storage/secret-store'
 import { providerRelayRoute } from '../provider-relay/provider-relay-route'
+import { LEGACY_MCP_SERVER_SET_KEY_INFO } from '../../shared/legacy/orca-persisted-names'
 
 const SECRET_FILE = 'mcp-server-set-key.sealed'
 const SECRET_HEX = /^[0-9a-f]{64}$/
-const DAEMON_START_KEY_INFO = 'orca mcp-server-set-key v1'
+const DAEMON_START_KEY_INFO = LEGACY_MCP_SERVER_SET_KEY_INFO
 
 let secret: Promise<Buffer | null> | null = null
 let runOnly: Buffer | null = null

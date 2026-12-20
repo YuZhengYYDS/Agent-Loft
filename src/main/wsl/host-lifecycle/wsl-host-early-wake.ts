@@ -5,8 +5,9 @@
  */
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { LEGACY_WSL_HOST_WAKE_FILE } from '../../../shared/legacy/orca-persisted-names'
 
-const WAKE_FILE = 'orca-wsl-host-wake.json'
+const WAKE_FILE = LEGACY_WSL_HOST_WAKE_FILE
 
 export function deleteLegacyWslHostWakeList(userDataPath: string): void {
   try {

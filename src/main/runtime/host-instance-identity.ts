@@ -15,8 +15,12 @@ import {
 } from './rpc/server/pairing/mobile-pairing-files'
 import { HOST_INSTALLATION_FILENAME } from './hosts/platform-probe/host-descriptor'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import {
+  LEGACY_HOST_INSTANCE_DOMAIN,
+  LEGACY_HOST_INSTANCE_FILE
+} from '../../shared/legacy/orca-persisted-names'
 
-export const HOST_INSTANCE_FILENAME = 'orca-host-instance.json'
+export const HOST_INSTANCE_FILENAME = LEGACY_HOST_INSTANCE_FILE
 export const ORCA_INSTANCE_ID_ENV = 'ORCA_INSTANCE_ID'
 const MAX_HOST_INSTANCE_FILE_BYTES = 4 * 1024
 const IDENTITY_FILENAMES = [
@@ -66,7 +70,9 @@ export class HostIdentityRotationNotStartedError extends Error {
 
 export function hostInstanceIdFromEnv(env: NodeJS.ProcessEnv = process.env): string | null {
   const raw = (env.AGENT_LOFT_INSTANCE_ID ?? env[ORCA_INSTANCE_ID_ENV])?.trim()
-  return raw ? createHash('sha256').update(`orca-host-instance\0${raw}`).digest('hex') : null
+  return raw
+    ? createHash('sha256').update(`${LEGACY_HOST_INSTANCE_DOMAIN}${raw}`).digest('hex')
+    : null
 }
 
 function isMissing(error: unknown): boolean {

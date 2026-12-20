@@ -16,8 +16,12 @@ import {
   validateRemoteHome,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
+import {
+  LEGACY_DAEMON_MACHINE_FILE,
+  LEGACY_MACHINE_DIR_PREFIX
+} from '../../../shared/legacy/orca-persisted-names'
 
-export const ORCAD_MACHINE_CLAIM_FILENAME = 'orcad-machine.json'
+export const ORCAD_MACHINE_CLAIM_FILENAME = LEGACY_DAEMON_MACHINE_FILE
 export const ORCAD_MACHINE_HOMES_DIRNAME = 'hosts'
 export const ORCAD_MACHINE_CLAIM_SCHEMA_VERSION = 1
 
@@ -324,5 +328,5 @@ export function orcadMachineDataRoot(
   loginHome: string,
   machineKey: string
 ): string {
-  return joinRemotePath(host, loginHome, `.orca-${machineKey.slice(0, 8)}`)
+  return joinRemotePath(host, loginHome, `${LEGACY_MACHINE_DIR_PREFIX}${machineKey.slice(0, 8)}`)
 }

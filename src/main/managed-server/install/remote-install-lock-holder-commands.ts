@@ -1,5 +1,6 @@
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import type { InstallLockOwnerFile } from './remote-install-lock-commands'
+import { LEGACY_INSTALL_LOCK_HOLDER_TAG } from '../../../shared/legacy/orca-persisted-names'
 
 /** Inside the mkdir lock: shared-flocked by the owner's holder and every fenced command; its
  * content marks the lock flock-backed. Old builds never write it, so their locks keep today's rules. */
@@ -7,7 +8,7 @@ export const INSTALL_LOCK_HOLDER_FILENAME = '.holder-flock'
 // The holder's pid, so an owner that gave up on it can stop it before it marks the lock late.
 const HOLDER_PID_FILENAME = '.holder-pid'
 // In the holder's own command line beside its token, so a kill can check the pid is still that holder.
-const HOLDER_ARGV_TAG = 'orca-install-lock-holder'
+const HOLDER_ARGV_TAG = LEGACY_INSTALL_LOCK_HOLDER_TAG
 const HOLDER_MARKER = 'held'
 /** Exit status of a fenced command whose lock another owner now holds. */
 export const INSTALL_LOCK_FENCE_EXIT_CODE = 75

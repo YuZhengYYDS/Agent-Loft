@@ -13,6 +13,7 @@ import {
   clearedInto
 } from '../addressing/session-lineage/structured-session-lineage'
 import type { CrewReadDependencies, CrewIdentityRead } from './crew-read-dependencies'
+import { LEGACY_SESSION_ADDRESS } from '../../../../shared/legacy/orca-persisted-names'
 
 export type Party = AgentMessageSender['party'] & { paneKey: string | null }
 
@@ -147,7 +148,7 @@ export function createCrewPartyRegistry({
           if (id) {
             registerAlias(formatOrcaSessionAddress(id), publicAddress)
             // legacy-read: data written by Agent Loft <=1.6.5
-            registerAlias(`orca_session_id:${id}`, publicAddress)
+            registerAlias(`${LEGACY_SESSION_ADDRESS}${id}`, publicAddress)
           } else {
             registerAlias(alias, publicAddress)
           }

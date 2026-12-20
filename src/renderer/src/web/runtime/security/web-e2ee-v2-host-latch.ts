@@ -3,9 +3,10 @@ import {
   type PairedE2EEFramingPolicy,
   type PairedE2EEV2LatchStore
 } from '../../../../../shared/remote-runtime/e2ee/paired-e2ee-framing-policy'
+import { LEGACY_STORAGE_WEB_E2EE_V2_HOSTS_V1 } from '../../../../../shared/legacy/orca-persisted-names'
 
 // Hosts (by pinned public key) that took capability-carrying v2 token auth from this browser.
-const STORAGE_KEY = 'orca.web.e2eeV2Hosts.v1'
+const STORAGE_KEY = LEGACY_STORAGE_WEB_E2EE_V2_HOSTS_V1
 const MAX_LATCHED_HOSTS = 128
 
 function readLatchedHosts(): string[] {

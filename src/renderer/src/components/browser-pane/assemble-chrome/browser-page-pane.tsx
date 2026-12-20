@@ -46,6 +46,7 @@ import { openSshRoutedUrlInSystemBrowser } from '@/lib/workspace-ports/forwarded
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useBrowserPageViewportSizeFeedback } from '../host-guest/viewport/use-browser-page-viewport-size-feedback'
 import { useHasFixedPageViewport } from '../host-guest/viewport/browser-page-agent-viewport'
+import { LEGACY_BROWSER_SSH_PARTITION_PREFIX } from '../../../../../shared/legacy/orca-persisted-names'
 
 export function BrowserPagePane({
   browserTab,
@@ -288,7 +289,7 @@ export function BrowserPagePane({
   // Why: synchronous webview URL access blocks render; navigation handlers update this cache before their store writes can re-render the pane.
   const liveBrowserUrl = getLiveBrowserUrl(browserTab.id) ?? browserTab.url
   // An SSH-routed page's localhost is the SSH host's; the system browser reaches it only through a forward.
-  const sshRouted = Boolean(sessionPartition?.startsWith('persist:orca-browser-v1-'))
+  const sshRouted = Boolean(sessionPartition?.startsWith(LEGACY_BROWSER_SSH_PARTITION_PREFIX))
   const sshPortForwards = useSshRoutedPagePortForwards(worktreeId, sshRouted)
   const openExternalUrl = (url: string): void =>
     sshRouted ? openSshRoutedUrlInSystemBrowser(url, sshPortForwards) : void openSystemHttpLink(url)

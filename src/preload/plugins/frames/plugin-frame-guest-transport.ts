@@ -1,6 +1,6 @@
-/** Why written out: the sandboxed preload can't load shared chunks; the test pins these to
- *  plugin-frame-guest.ts. */
-export const PRELOAD_PLUGIN_FRAME_IPC_CHANNEL = 'orca-plugin-frame'
+import { LEGACY_PLUGIN_FRAME_SCHEME } from '../../../shared/legacy/orca-persisted-names'
+/** The sandboxed preload is one self-contained bundle; the test pins these to plugin-frame-guest.ts. */
+export const PRELOAD_PLUGIN_FRAME_IPC_CHANNEL = LEGACY_PLUGIN_FRAME_SCHEME
 export const PRELOAD_PLUGIN_FRAME_TRANSPORT_GLOBAL = '__orcaPluginFrameTransport'
 export const PRELOAD_PLUGIN_FRAME_KEY_CHANNEL = 'orca-plugin-frame-key'
 

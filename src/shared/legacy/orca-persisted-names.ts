@@ -1,0 +1,347 @@
+// FROZEN. Names Agent Loft <=1.7.x wrote to disk, other programs' configs, browser storage, databases
+// and key derivations. The 1.8.0 rename (config/scripts/rename/orca-to-loft.mjs) skips this file and
+// every string that contains one of these values; the 1.8.0 migrations read the old names from here.
+// Never change a value. Add a name when you find another persisted one. Export names must not contain
+// the old product name (the rename would change their uses but not this file).
+
+// --- 1. Files in the profile folder (userData, profiles/<id>) and on hosts --------------------------
+export const LEGACY_DATA_FILE = 'orca-data.json'
+export const LEGACY_PROFILE_INDEX_FILE = 'orca-profile-index.json'
+export const LEGACY_PROFILE_INDEX_BACKUP_FILE = 'orca-profile-index.json.bak'
+export const LEGACY_E2EE_KEYPAIR_FILE = 'orca-e2ee-keypair.json'
+export const LEGACY_STATS_FILE = 'orca-stats.json'
+export const LEGACY_USAGE_READINGS_FILE = 'orca-usage-readings.json'
+export const LEGACY_USAGE_WORKTREE_HISTORY_FILE = 'orca-usage-worktree-history.json'
+export const LEGACY_CLAUDE_USAGE_FILE = 'orca-claude-usage.json'
+export const LEGACY_CODEX_USAGE_FILE = 'orca-codex-usage.json'
+export const LEGACY_OPENCODE_USAGE_FILE = 'orca-opencode-usage.json'
+export const LEGACY_MUSE_USAGE_FILE = 'orca-muse-usage.json'
+export const LEGACY_DEVICES_FILE = 'orca-devices.json'
+export const LEGACY_EPHEMERAL_VM_RUNTIMES_FILE = 'orca-ephemeral-vm-runtimes.json'
+export const LEGACY_EPHEMERAL_VM_RUNTIMES_WAL_FILE = 'orca-ephemeral-vm-runtimes-write-ahead.json'
+export const LEGACY_EPHEMERAL_VM_RUNTIME_FEATURES_FILE = 'orca-ephemeral-vm-runtime-features.json'
+export const LEGACY_SECRET_PROTECTION_FILE = 'orca-secret-protection.json'
+export const LEGACY_WORKTREE_REMOVALS_FILE = 'orca-worktree-removals.json'
+export const LEGACY_WORKSPACE_CLEANUP_RUNS_FILE = 'orca-workspace-cleanup-runs.json'
+export const LEGACY_WORKSPACE_CLEANUP_PROGRESS_FILE = 'orca-workspace-cleanup-progress.json'
+export const LEGACY_WORKSPACE_CLEANUP_SCAN_FILE = 'orca-workspace-cleanup-scan.json'
+export const LEGACY_WORKSPACE_SPACE_ANALYSIS_FILE = 'orca-workspace-space-analysis.json'
+export const LEGACY_GITHUB_CACHE_DB_FILE = 'orca-github-cache.db'
+export const LEGACY_GITHUB_CACHE_JSON_FILE = 'orca-github-cache.json'
+export const LEGACY_GOOGLE_SETUP_RUNS_FILE = 'orca-google-setup-runs.json'
+export const LEGACY_GOOGLE_TRIGGERS_FILE = 'orca-google-triggers.json'
+export const LEGACY_HOST_INSTANCE_FILE = 'orca-host-instance.json'
+export const LEGACY_COMPOSIO_SETUP_HOMES_FILE = 'orca-composio-setup-homes.json'
+export const LEGACY_RELAY_REGION_PREFERENCE_FILE = 'orca-relay-region-preference.json'
+export const LEGACY_RUNTIME_METADATA_FILE_NAME = 'orca-runtime.json'
+export const LEGACY_RUNTIME_RESTARTING_FILE = 'orca-runtime-restarting.json'
+export const LEGACY_ENVIRONMENTS_FILE = 'orca-environments.json'
+export const LEGACY_ENVIRONMENT_SIDECAR_FILE = 'orca-environment-sidecar.json'
+export const LEGACY_EXTENSION_API_TOKEN_FILE = 'orca-extension-api-token.json'
+export const LEGACY_EXTENSION_ORIGINAL_MANIFEST_FILE = 'orca-original-manifest.json'
+export const LEGACY_EXTENSION_WORKER_WRAPPER_FILE = 'orca-background.js'
+export const LEGACY_WSL_HOST_DEPLOYMENTS_FILE = 'orca-wsl-host-deployments.json'
+export const LEGACY_WSL_HOST_WAKE_FILE = 'orca-wsl-host-wake.json'
+export const LEGACY_WSL_HOSTS_KEPT_FOR_PEERS_FILE = 'orca-wsl-hosts-kept-for-peers.json'
+export const LEGACY_WSL_BRIDGE_SCRIPT_FILE = 'orca-wsl-bridge.ps1'
+export const LEGACY_REQUIRED_UPDATE_FILE = 'required-orca-update.json'
+export const LEGACY_INSTRUCTIONS_PATCH_FILE = 'orca-instructions.patch.json'
+export const LEGACY_DAEMON_ACTIVE_FILE = 'orcad-active.json'
+export const LEGACY_DAEMON_MACHINE_FILE = 'orcad-machine.json'
+export const LEGACY_DAEMON_IDLE_STOP_FILE = 'orcad-idle-stop.json'
+export const LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE = 'orcad-held-fence-tokens.json'
+export const LEGACY_DAEMON_PENDING_ACTIVATION_FILE = 'orcad-pending-activation.json'
+export const LEGACY_DAEMON_UPDATE_NOTICE_FILE = 'orcad-update-notice.json'
+export const LEGACY_DAEMON_PROCESS_FILE = '.orcad-process.json'
+export const LEGACY_DAEMON_LOG_FILE = 'orcad.log'
+export const LEGACY_SERVE_LOG_FILE = 'orca-serve.log'
+// Hidden marker and bookkeeping files next to user data (Codex homes, overlays, task folders, temp folders).
+export const LEGACY_CONFIG_SETTINGS_BASELINE_FILE = '.orca-config-settings-baseline.json'
+export const LEGACY_HISTORY_CLEANUP_STAMP_FILE = '.orca-history-cleanup-stamp.json'
+export const LEGACY_HISTORY_CLEANUP_FILE = '.orca-history-cleanup.json'
+export const LEGACY_HISTORY_COPIES_KEPT_ADDED_FILE = '.orca-history-copies-kept.added.jsonl'
+export const LEGACY_HISTORY_COPIES_KEPT_FILE = '.orca-history-copies-kept.json'
+export const LEGACY_HISTORY_COPIES_OVERSIZED_FILE = '.orca-history-copies-oversized.json'
+export const LEGACY_HISTORY_SETTLED_CONFLICTS_FILE = '.orca-history-settled-conflicts.json'
+export const LEGACY_HOOK_TRUST_PROVENANCE_FILE = '.orca-hook-trust-provenance.json'
+export const LEGACY_OPENCODE_OVERLAY_MANIFEST_FILE = '.orca-opencode-overlay-manifest.json'
+export const LEGACY_PI_OVERLAY_MANIFEST_FILE = '.orca-pi-overlay-manifest.json'
+export const LEGACY_OMP_OVERLAY_MIGRATION_MARKER_FILE = '.orca-omp-overlay-migration-complete'
+export const LEGACY_TEMP_OWNER_FILE = '.orca-owner.json'
+export const LEGACY_WORKTREE_PREP_FILE = '.orca-prep.json'
+export const LEGACY_TASK_FOLDER_FILE = '.orca-task-folder.json'
+export const LEGACY_SESSION_COPY_ASIDE_SUFFIX_NAME = '.orca-legacy-copy'
+export const LEGACY_SESSION_COPY_ASIDE_INFIX = '.orca-legacy-copy.'
+export const LEGACY_SKILL_DIGESTS_FOLDER = '.orca-skill-digests'
+export const LEGACY_SKILL_OLD_MARKER = '.orca-old-'
+export const LEGACY_SKILL_BACKUPS_FOLDER = '.orca-skill-backups'
+export const LEGACY_TERMINAL_ATTRIBUTION_DIR = 'orca-terminal-attribution'
+export const LEGACY_PACKED_REFS_OWNER_FILE = 'packed-refs.orca-owner'
+
+// --- 2. Locks, sockets, pipes and pids (held next to the new names while 1.7.x may still run) -----
+export const LEGACY_DAEMON_LOCK_FILE = 'orcad.lock'
+export const LEGACY_DAEMON_STATE_MUTATION_LOCK_FILE = 'orcad-state-mutation.lock'
+export const LEGACY_DAEMON_STATE_SOCKET_FILE = 'orcad-state.server.sock'
+export const LEGACY_WSL_CLI_LOCK_FILE = '.orca-wsl-cli.lock'
+export const LEGACY_INSTALL_LOCK_HOLDER_TAG = 'orca-install-lock-holder'
+export const LEGACY_WSL_DISTRO_HOLDER_MARKER = 'orca-wsl-distro-holder'
+export const LEGACY_TERMINAL_HOST_PIPE_PREFIX = '\\\\?\\pipe\\orca-terminal-host-v'
+export const LEGACY_PTY_HOST_PIPE_PREFIX = '\\\\.\\pipe\\orca-pty-host-v1-'
+export const LEGACY_RUNTIME_RPC_PIPE_PREFIX = '\\\\.\\pipe\\orca-'
+export const LEGACY_RELAY_PIPE_PREFIX = '\\\\.\\pipe\\orca-relay-'
+export const LEGACY_AGENT_PIPE_PREFIX = '\\\\.\\pipe\\orca-agent-'
+export const LEGACY_CGROUP_SCOPE_PREFIX = 'app-orca-'
+
+// --- 3. Host, remote-host and WSL folders --------------------------------------------------------
+export const LEGACY_DOT_DIR = '.orca'
+export const LEGACY_REMOTE_DIR = '.orca-remote'
+/** `~/.orca-<machine key prefix>` on remote hosts. */
+export const LEGACY_MACHINE_DIR_PREFIX = '.orca-'
+export const LEGACY_MACHINE_DIR_PATTERN = /^\.orca-[a-f0-9]{8}$/u
+export const LEGACY_WSL_DOT_DIR = '.orca-wsl'
+export const LEGACY_WSL_HOOK_RELAY_DIR = '.orca-wsl/hook-relay'
+export const LEGACY_WSL_BROWSER_NETWORK_RELAY_DIR = '.orca-wsl/browser-network'
+export const LEGACY_WSL_DATA_DIR = '.local/share/orca'
+export const LEGACY_WSL_CODEX_ACCOUNTS_MARKER = '/.local/share/orca/codex-accounts/'
+export const LEGACY_AGENT_HOOKS_DIR = '/.orca/agent-hooks/'
+export const LEGACY_MANAGED_HOOKS_TMP_PREFIX = 'orca-managed-hooks-'
+
+// --- 4. Files in workspaces, repositories and plugin folders -------------------------------------
+// `<folder>/.orca/{bot-tools.json,agent-files-ledger.json,sign-in/}`, plugin `.orca/{types,shots}`: LEGACY_DOT_DIR.
+export const LEGACY_REPO_CONFIG_FILE = 'orca.yaml'
+export const LEGACY_PLUGIN_MANIFEST_FILE = 'orca-plugin.json'
+
+// --- 5. Renderer localStorage and sessionStorage keys (each LEGACY_STORAGE_* export is one key) -----
+export const LEGACY_STORAGE_AGENT_CLI_UPDATE_CARD_V1 = 'orca.agentCliUpdateCard.v1'
+export const LEGACY_STORAGE_AI_VAULT_TERMINAL_SESSION_NAMES_V1 =
+  'orca.aiVault.terminalSessionNames.v1'
+export const LEGACY_STORAGE_AI_VAULT_VIEW_OPTIONS_V1 = 'orca.aiVault.viewOptions.v1'
+export const LEGACY_STORAGE_BOTS_IMPORT_NUDGE_DISMISSED = 'orca.bots.import-nudge-dismissed'
+export const LEGACY_STORAGE_BOTS_PANEL_CLOSED = 'orca.bots.panelClosed'
+export const LEGACY_STORAGE_BOTS_PANEL_FOLDS = 'orca.bots.panelFolds'
+export const LEGACY_STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION =
+  'orca.browser.annotate-palette-position'
+export const LEGACY_STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION_V2 =
+  'orca.browser.annotate-palette-position-v2'
+export const LEGACY_STORAGE_BROWSER_COOKIE_IMPORT_LAST_USED_SOURCE =
+  'orca.browser.cookieImport.lastUsedSource'
+export const LEGACY_STORAGE_BROWSER_COOKIE_IMPORT_ONLY_PAGE_SITE =
+  'orca.browser.cookieImport.onlyPageSite'
+export const LEGACY_STORAGE_BROWSER_MARKUP_DRAW_HINT_SEEN = 'orca.browser.markup-draw-hint-seen'
+export const LEGACY_STORAGE_BROWSER_USE_ENABLED = 'orca.browserUse.enabled'
+export const LEGACY_STORAGE_BROWSER_USE_ENABLED_MIGRATED_TO_SETTINGS =
+  'orca.browserUse.enabled.migratedToSettings'
+export const LEGACY_STORAGE_CSV_COLUMN_WIDTHS_V1 = 'orca.csv.column-widths.v1'
+export const LEGACY_STORAGE_DESKTOP_CREATED_SERVER_TABS_V1 = 'orca.desktop-created-server-tabs.v1'
+export const LEGACY_STORAGE_DEVELOPER_PERMISSIONS_LOCAL_NETWORK_LAST_SUCCESS_V1 =
+  'orca.developer-permissions.local-network-last-success.v1'
+export const LEGACY_STORAGE_FEATURE_WALL_COMPLETED_AGENT_STEPS_V1 =
+  'orca.featureWall.completedAgentSteps.v1'
+export const LEGACY_STORAGE_FEATURE_WALL_COMPLETED_REVIEW_STEPS_V1 =
+  'orca.featureWall.completedReviewSteps.v1'
+export const LEGACY_STORAGE_FEATURE_WALL_COMPLETED_WORKBENCH_STEPS_V1 =
+  'orca.featureWall.completedWorkbenchSteps.v1'
+export const LEGACY_STORAGE_FEATURE_WALL_COMPLETED_WORKFLOWS_V1 =
+  'orca.featureWall.completedWorkflows.v1'
+export const LEGACY_STORAGE_FEATURE_WALL_VISITED_AGENT_STEPS_V1 =
+  'orca.featureWall.visitedAgentSteps.v1'
+export const LEGACY_STORAGE_FEATURE_WALL_VISITED_REVIEW_STEPS_V1 =
+  'orca.featureWall.visitedReviewSteps.v1'
+export const LEGACY_STORAGE_FEATURE_WALL_VISITED_WORKBENCH_STEPS_V1 =
+  'orca.featureWall.visitedWorkbenchSteps.v1'
+export const LEGACY_STORAGE_FEATURE_WALL_VISITED_WORKFLOWS_V1 =
+  'orca.featureWall.visitedWorkflows.v1'
+export const LEGACY_STORAGE_FEEDBACK_DRAFT_ACROSS_UPDATE = 'orca.feedbackDraftAcrossUpdate'
+export const LEGACY_STORAGE_GITHUB_PROJECT_COLUMN_WIDTHS = 'orca.githubProject.columnWidths'
+export const LEGACY_STORAGE_GITHUB_PROJECT_HIDDEN_COLUMNS = 'orca.githubProject.hiddenColumns'
+export const LEGACY_STORAGE_GITHUB_PROJECT_ROADMAP_ZOOM = 'orca.githubProject.roadmapZoom'
+export const LEGACY_STORAGE_JIRA_BOARD_COLUMN_ORDER_V1 = 'orca.jira.board-column-order.v1'
+export const LEGACY_STORAGE_JIRA_COPY_PROMPT_TEMPLATE_V1 = 'orca.jira.copy-prompt-template.v1'
+export const LEGACY_STORAGE_JIRA_HAS_WORKSPACE_V1 = 'orca.jira.has-workspace.v1'
+export const LEGACY_STORAGE_JIRA_LIST_COLUMNS_V1 = 'orca.jira.list-columns.v1'
+export const LEGACY_STORAGE_JIRA_VIEW_MODE_V1 = 'orca.jira.view-mode.v1'
+export const LEGACY_STORAGE_LINEAR_ISSUE_VIEW_V1 = 'orca.linear.issue-view.v1'
+export const LEGACY_STORAGE_LINEAR_TICKETS_SKILL_SETUP_DISMISSED =
+  'orca.linearTicketsSkill.setupDismissed'
+export const LEGACY_STORAGE_MAIN_BLOCKING_CALL_V1 = 'orca.main-blocking-call.v1'
+export const LEGACY_STORAGE_MAIN_PANE_RESUME_BANNERS_SHOWN = 'orca.mainPaneResumeBannersShown'
+export const LEGACY_STORAGE_MERMAID_DIAGRAM_SIZES = 'orca.mermaid.diagramSizes'
+export const LEGACY_STORAGE_MERMAID_PELE_DIAGRAM_SIZES = 'orca.mermaid.peleDiagramSizes'
+export const LEGACY_STORAGE_MOBILE_SIDEBAR_ONBOARDING_DISMISSED =
+  'orca.mobile.sidebar-onboarding-dismissed'
+export const LEGACY_STORAGE_NATIVE_CHAT_RECENT_MENTIONS = 'orca.nativeChat.recentMentions'
+export const LEGACY_STORAGE_NOTEBOOK_PYTHON_ENVIRONMENTS = 'orca.notebookPythonEnvironments'
+export const LEGACY_STORAGE_ORCHESTRATION_ENABLED = 'orca.orchestration.enabled'
+export const LEGACY_STORAGE_ORCHESTRATION_SETUP_DISMISSED = 'orca.orchestration.setupDismissed'
+export const LEGACY_STORAGE_PDF_SCALE_PREFERENCES_V1 = 'orca.pdf.scale-preferences.v1'
+export const LEGACY_STORAGE_PERF_NOTICES_V1 = 'orca.perfNotices.v1'
+export const LEGACY_STORAGE_PLUGIN_APP_THEME_LAST_APPLIED = 'orca.pluginAppTheme.lastApplied'
+export const LEGACY_STORAGE_PREVIEW_LINK_ROUTING_PREFERENCE_DIALOG =
+  'orca.previewLinkRoutingPreferenceDialog'
+export const LEGACY_STORAGE_QUICK_OPEN_HISTORY_V1 = 'orca.quick-open-history.v1'
+export const LEGACY_STORAGE_SETUP_GUIDE_TELEMETRY_COMPLETED_STEPS_V1 =
+  'orca.setupGuideTelemetryCompletedSteps.v1'
+export const LEGACY_STORAGE_SEVERED_TERMINAL_DAEMON_BANNER_DISMISSED =
+  'orca.severedTerminalDaemonBanner.dismissed'
+export const LEGACY_STORAGE_TERMINAL_PANE_SPLIT_TELEMETRY_V1 = 'orca.terminalPaneSplitTelemetry.v1'
+export const LEGACY_STORAGE_WEB_APP_RAIL_DEFAULTS_COHORT_V1 = 'orca.web.appRailDefaultsCohort.v1'
+export const LEGACY_STORAGE_WEB_DEFAULTS_COHORT_V1 = 'orca.web.defaultsCohort.v1'
+export const LEGACY_STORAGE_WEB_E2EE_V2_HOSTS_V1 = 'orca.web.e2eeV2Hosts.v1'
+export const LEGACY_STORAGE_WEB_GITHUB_CACHE_V1 = 'orca.web.githubCache.v1'
+export const LEGACY_STORAGE_WEB_KEYBINDINGS_V1 = 'orca.web.keybindings.v1'
+export const LEGACY_STORAGE_WEB_NON_MAC_SEARCH_KEYBINDING_SEED_V1 =
+  'orca.web.nonMacSearchKeybindingSeed.v1'
+export const LEGACY_STORAGE_WEB_ONBOARDING_V1 = 'orca.web.onboarding.v1'
+export const LEGACY_STORAGE_WEB_PENDING_EXPLORER_ROOTS_V1 = 'orca.web.pendingExplorerRoots.v1'
+export const LEGACY_STORAGE_WEB_RUNTIME_ENVIRONMENT_V1 = 'orca.web.runtimeEnvironment.v1'
+export const LEGACY_STORAGE_WEB_SEARCH_KEYBINDING_SEED_V1 = 'orca.web.searchKeybindingSeed.v1'
+export const LEGACY_STORAGE_WEB_SETTINGS_V1 = 'orca.web.settings.v1'
+export const LEGACY_STORAGE_WEB_UI_V1 = 'orca.web.ui.v1'
+export const LEGACY_STORAGE_WEB_WORKSPACE_SESSION_V1 = 'orca.web.workspaceSession.v1'
+export const LEGACY_STORAGE_WORKER_LARGE_SEND_LOG_V1 = 'orca.worker-large-send-log.v1'
+export const LEGACY_STORAGE_WORKER_SEND_LEDGER_V1 = 'orca.worker-send-ledger.v1'
+export const LEGACY_STORAGE_WORKSPACE_BOARD_MOVED_HINT_SEEN_V1 =
+  'orca.workspaceBoardMovedHintSeen.v1'
+export const LEGACY_STORAGE_WORKSPACE_CLEANUP_UNSAVED_EDITOR_REPORTER_ID =
+  'orca.workspaceCleanup.unsavedEditorReporterId'
+export const LEGACY_STORAGE_WSL_DRIVE_UNC_RENDERER_REWRITES_V1 =
+  'orca.wsl-drive-unc.renderer-rewrites.v1'
+export const LEGACY_STORAGE_WSL_MOVE_RENDERER_REWRITES_V1 = 'orca.wsl-move.renderer-rewrites.v1'
+export const LEGACY_STORAGE_LAZY_CHUNK_RELOAD_ATTEMPTED = 'orca:lazy-chunk-reload-attempted'
+export const LEGACY_STORAGE_LAZY_CHUNK_RESTART_ATTEMPTED = 'orca:lazy-chunk-restart-attempted'
+export const LEGACY_STORAGE_NATIVE_CHAT_COMPOSER_DRAFT_JOURNAL_V1 =
+  'orca:nativeChatComposerDraftJournal:v1'
+export const LEGACY_STORAGE_PR_COMMENT_PRESENTATION = 'orca:pr-comment-presentation'
+export const LEGACY_STORAGE_RENDER_DESYNC_SENTINEL = 'orca:render-desync-sentinel'
+export const LEGACY_STORAGE_STRUCTURED_AGENT_LAUNCH_CANCELLED_SESSIONS_V1 =
+  'orca:structuredAgentLaunchCancelledSessions:v1'
+export const LEGACY_STORAGE_STRUCTURED_AGENT_LAUNCHES_V1 = 'orca:structuredAgentLaunches:v1'
+export const LEGACY_STORAGE_TERMINAL_STARTUP_TIMING = 'orca:terminal-startup-timing'
+// Keys that end in an id: migrate by prefix (drafts and the unsent outbox are user data).
+export const LEGACY_NATIVE_CHAT_DRAFT_KEY_PREFIX = 'orca:nativeChatComposerDraft:v1:'
+export const LEGACY_STRUCTURED_SESSION_OUTBOX_KEY_PREFIX =
+  'orca:desktopStructuredAgentSessionOutbox:v1:'
+export const LEGACY_PAIRED_HOST_LIST_KEY_PREFIX = 'orca.bots.pairedHostList.v2:'
+export const LEGACY_PREFLIGHT_BANNER_KEY_PREFIX = 'orca.preflightBanner.dismissed.'
+export const LEGACY_TERMINAL_SHORTCUT_NOTICE_KEY_PREFIX = 'orca.terminalShortcutCapturedNotice.'
+export const LEGACY_CONNECTOR_RETURN_KEY_PREFIX = 'orca.bots.connectorReturn.v1.'
+export const LEGACY_COPY_CONTEXT_HINT_KEY_PREFIX = 'orca.copy-context-hint.'
+export const LEGACY_LINEAR_CURSOR_PREFIX = 'orca.linear.v1.'
+
+// --- 6. SQLite columns, indexes and values in agent-session/orchestration/bot databases -----------
+export const LEGACY_SESSION_ID_COLUMNS = [
+  'coordinator_orca_session_id',
+  'coordinator_orca_session_id_generation',
+  'creator_orca_session_id',
+  'assignee_orca_session_id'
+] as const
+export const LEGACY_SESSION_ID_FIELDS = [
+  'coordinatorOrcaSessionId',
+  'creatorOrcaSessionId',
+  'assigneeOrcaSessionId'
+] as const
+/** Item ids `orca:<kind>` (orca:codex, orca:claude, orca:bot, …): range scans use [prefix, end). */
+export const LEGACY_ITEM_ID_PREFIX = 'orca:'
+export const LEGACY_ITEM_ID_RANGE_END = 'orca;'
+/** Session addresses; SQL compares `substr(x, 1, 16)` against it. */
+export const LEGACY_SESSION_ADDRESS = 'orca_session_id:'
+/** `actor.kind`, `provider`, `source` and other discriminants stored as JSON. */
+export const LEGACY_ACTOR_KIND = 'orca'
+export const LEGACY_MANAGED_RUNTIME_ID_PREFIX = 'managed-orcad:'
+export const LEGACY_SERVE_RUNTIME_DAEMON_NAME = 'orcad'
+
+// --- 7. Settings and persisted JSON keys and values (profile-state.db, worktree metadata) ---------
+export const LEGACY_SETTINGS_KEYS = [
+  'trustedOrcaHooks',
+  'deleteOrcaChatsWithWorkspace',
+  'orcaChatHistoryNoticeEligible',
+  'orcaCreatedAt',
+  'orcaCreationSource',
+  'orcaCreationWorkspaceLayout',
+  'knownOrcaLayouts'
+] as const
+export const LEGACY_SHORTCUT_POLICY_FIRST = 'orca-first'
+export const LEGACY_FEATURE_TIP_CLI = 'orca-cli'
+
+// --- 8. Electron session partitions (cookies and logins of the built-in browser) -----------------
+export const LEGACY_BROWSER_PARTITION = 'persist:orca-browser'
+export const LEGACY_BROWSER_ROUTE_PARTITION_PREFIX = 'persist:orca-browser-v'
+export const LEGACY_BROWSER_SSH_PARTITION_PREFIX = 'persist:orca-browser-v1-'
+export const LEGACY_BROWSER_UNMINTED_PARTITION_PREFIX = 'persist:orca-browser-unminted-'
+export const LEGACY_BROWSER_SESSION_PARTITION_PREFIX = 'persist:orca-browser-session-'
+export const LEGACY_PROFILE_PARTITION_PREFIX = 'persist:orca-profile-'
+export const LEGACY_PLUGIN_PARTITION_PREFIX = 'persist:orca-plugin-'
+export const LEGACY_PARTITION_PATTERN = /^persist:orca-[A-Za-z0-9_-]+$/
+export const LEGACY_ROUTE_PARTITION_PATTERN = /^persist:orca-browser-v1-[a-f0-9]{64}$/
+
+// --- 9. URL schemes whose origin keeps data, and links stored in chat history ---------------------
+export const LEGACY_PLUGIN_FRAME_SCHEME = 'orca-plugin-frame'
+export const LEGACY_PLUGIN_FRAME_PROTOCOL = 'orca-plugin-frame:'
+export const LEGACY_IMAGE_REFERENCE_SCHEME = 'orca-image:'
+export const LEGACY_VISUAL_DIRECTIVE_MARKER = '::orca-visual{'
+export const LEGACY_IDEA_DIRECTIVE_MARKER = '::orca-idea{'
+
+// --- 10. Written into other programs' configuration ------------------------------------------------
+/** ~/.copilot/hooks/orca.json and the Claude Code theme file. */
+export const LEGACY_COPILOT_HOOK_FILE = 'orca.json'
+export const LEGACY_GROK_HOOK_FILE = 'orca-status.json'
+export const LEGACY_KIRO_HOOK_FILE = 'orca-agent-status.json'
+export const LEGACY_AGENT_STATUS_EXTENSION_FILE = 'orca-agent-status.ts'
+export const LEGACY_CODEX_HOOKS_BACKUP_FILE = 'hooks.json.pre-orca'
+export const LEGACY_CODEX_PROFILE_NAME = 'orca-agent-status'
+export const LEGACY_CODEX_PROFILE_BLOCK_START = '# BEGIN ORCA AGENT STATUS HOOKS'
+export const LEGACY_CODEX_PROFILE_BLOCK_END = '# END ORCA AGENT STATUS HOOKS'
+export const LEGACY_CLAUDE_HOOK_PLUGIN = 'orca-status-hooks'
+export const LEGACY_CLAUDE_AGENT_VIEW_FILE = 'orca-agent-view.json'
+export const LEGACY_CLAUDE_MANAGED_FILE = 'orca-managed.json'
+export const LEGACY_MANAGED_PLUGIN_MARKER =
+  'Managed by Orca. Do not edit; changes may be overwritten.'
+export const LEGACY_DSH_BLOCK_START =
+  '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>'
+export const LEGACY_KIMI_BLOCK_START =
+  '# >>> orca-managed-kimi-hooks (managed by Orca; do not edit) >>>'
+export const LEGACY_MCP_BLOCK_START = '# BEGIN ORCA MCP SERVERS'
+export const LEGACY_MCP_BLOCK_END = '# END ORCA MCP SERVERS'
+export const LEGACY_HERMES_VISUALS_SECTION_ID = 'orca.inline-visuals'
+/** Claude Code theme name, KWallet application id, OAuth client_name, git checkpoint author. */
+export const LEGACY_PRODUCT_NAME = 'Orca'
+
+// --- 11. Keychain ----------------------------------------------------------------------------------
+export const LEGACY_HEADLESS_SECRET_STORE_SERVICE = 'orca-headless-secret-store'
+
+// --- 12. Windows: %LOCALAPPDATA%\Orca (install.lock, relocated host), ProgIDs: config/nsis, patch 81.
+
+// --- 13. Theme plugin ids `stablyai.orca-*`: legacyKey in src/main/plugins/bootstrap/loft-bundles.json.
+
+// --- 14. Reflog message of the local base-branch sync ---------------------------------------------
+export const LEGACY_BASE_SYNC_REFLOG_PREFIX = 'orca: sync '
+
+// --- Key derivation, signatures and hashes: renaming one changes keys and ids already stored --------
+export const LEGACY_SECRET_STORE_KEY_INFO = 'orca-headless-secret-store/v1'
+export const LEGACY_SECRET_STORE_CHECK = 'orca-headless-secret-store/check'
+export const LEGACY_DAEMON_START_KEY_INFO = 'orca daemon-client-start-key v1'
+export const LEGACY_MCP_SERVER_SET_KEY_INFO = 'orca mcp-server-set-key v1'
+export const LEGACY_CONNECTOR_HOST_PROOF_CONTEXT = 'orca-connector-host-proof/v1'
+export const LEGACY_RELAY_HOST_PROOF_DOMAIN = 'orca-relay-host-proof/v1'
+export const LEGACY_RELAY_HOST_CHALLENGE_DOMAIN = 'orca-relay-host-challenge/v1'
+export const LEGACY_PUSH_HOST_PROOF_DOMAIN = 'orca-push-host-proof/v1'
+export const LEGACY_PUSH_HOST_CHALLENGE_DOMAIN = 'orca-push-host-challenge/v1'
+export const LEGACY_DEVICE_PROOF_DOMAIN = 'orca-device-proof/v1'
+export const LEGACY_MOBILE_E2EE_V2_TRANSCRIPT_DOMAIN = 'orca-mobile-e2ee/v2/transcript'
+export const LEGACY_DAEMON_AUDIT_INCARNATION_DOMAIN = 'orca:daemon-audit-eligibility:incarnation:v1'
+export const LEGACY_REMOTE_TERMINAL_CREATE_DOMAIN = 'orca.remote-terminal-create.v2\0'
+export const LEGACY_PLUGIN_TREE_HASH_DOMAIN = 'orca-plugin-tree-v1\0'
+export const LEGACY_PLUGIN_MARKETPLACE_SOURCE_DOMAIN = 'orca-plugin-marketplace-source-v1\0'
+export const LEGACY_HOST_INSTANCE_DOMAIN = 'orca-host-instance\0'
+export const LEGACY_UNPACKED_EXTENSION_DOMAIN = 'orca-unpacked:'
+export const LEGACY_LINEAR_CREATE_DOMAIN = 'orca-linear-create:'
+
+// --- Wire names of relays already running on remote hosts --------------------------------------
+// src/main/ssh/legacy-relay talks only to relay.js processes Orca <=1.4.224 started; no version
+// deploys them again. The WSL guest relay prints the same ready line (relay version 0.1.0).
+export const LEGACY_RELAY_CLI_METHOD = 'orca.cli'
+export const LEGACY_RELAY_CLI_POST_OUTPUT_METHOD = 'orca.cli.postOutput'
+export const LEGACY_RELAY_SENTINEL = 'ORCA-RELAY v0.1.0 READY\n'
+export const LEGACY_RELAY_SENTINEL_PREFIX = 'ORCA-RELAY v'
+export const LEGACY_RELAY_BRIDGE_CLIENT_ID_PREFIX = 'orca-legacy-relay-bridge:'
+export const LEGACY_RELAY_WINDOWS_PIPE_PREFIX = 'orca-relay-'

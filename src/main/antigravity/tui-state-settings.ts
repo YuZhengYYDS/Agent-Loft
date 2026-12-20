@@ -28,6 +28,7 @@ import { ConcurrentFileEditError } from '../filesystem/concurrent-file-edit-guar
 import { getAntigravityTuiStateScript } from './tui-state-script'
 
 export { getAntigravityTuiStateScript } from './tui-state-script'
+import { LEGACY_AGENT_HOOKS_DIR } from '../../shared/legacy/orca-persisted-names'
 
 const MAX_CAS_ATTEMPTS = 3
 const POSIX_SCRIPT = 'antigravity-tui-state.sh'
@@ -186,7 +187,7 @@ export async function removeLocalAntigravityTuiStateSettings(
 export async function installRemoteAntigravityTuiStateSettings(sftp: SFTPWrapper, homeDir: string) {
   const home = homeDir.replace(/\/$/, '')
   const settingsPath = `${home}/.gemini/antigravity-cli/settings.json`
-  const scriptPath = `${home}/.orca/agent-hooks/${POSIX_SCRIPT}`
+  const scriptPath = `${home}${LEGACY_AGENT_HOOKS_DIR}${POSIX_SCRIPT}`
   const command = getAntigravityTuiStatePosixCommand(scriptPath)
   try {
     let scriptWritten = false

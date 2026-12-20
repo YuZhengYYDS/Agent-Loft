@@ -7,9 +7,13 @@ import {
   parseHostChallengeTranscript,
   readTranscriptUint64
 } from '../hosts/identity/host-challenge-envelope'
+import {
+  LEGACY_PUSH_HOST_CHALLENGE_DOMAIN,
+  LEGACY_PUSH_HOST_PROOF_DOMAIN
+} from '../../../shared/legacy/orca-persisted-names'
 
-const PUSH_HOST_PROOF_TRANSCRIPT_DOMAIN = 'orca-push-host-proof/v1'
-const PUSH_HOST_CHALLENGE_PLAINTEXT_DOMAIN = 'orca-push-host-challenge/v1'
+const PUSH_HOST_PROOF_TRANSCRIPT_DOMAIN = LEGACY_PUSH_HOST_PROOF_DOMAIN
+const PUSH_HOST_CHALLENGE_PLAINTEXT_DOMAIN = LEGACY_PUSH_HOST_CHALLENGE_DOMAIN
 const PUSH_HOST_PROOF_CLOCK_SKEW_MS = 30_000
 const MAX_PUSH_HOST_PROOF_CHALLENGE_WINDOW_MS = 10_000
 const PUSH_HOST_PROOF_TRANSCRIPT_FIELD_COUNT = 10

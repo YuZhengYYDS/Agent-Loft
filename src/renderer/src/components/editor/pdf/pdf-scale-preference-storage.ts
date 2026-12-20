@@ -3,8 +3,9 @@ import {
   readFileViewPreference,
   writeFileViewPreference
 } from '../view-mode/file-view-preference-storage'
+import { LEGACY_STORAGE_PDF_SCALE_PREFERENCES_V1 } from '../../../../../shared/legacy/orca-persisted-names'
 
-export const PDF_SCALE_PREFERENCES_STORAGE_KEY = 'orca.pdf.scale-preferences.v1'
+export const PDF_SCALE_PREFERENCES_STORAGE_KEY = LEGACY_STORAGE_PDF_SCALE_PREFERENCES_V1
 
 export function readPdfScalePreference(preferenceKey: string): PdfScalePreference | null {
   const value = readFileViewPreference(PDF_SCALE_PREFERENCES_STORAGE_KEY, preferenceKey)

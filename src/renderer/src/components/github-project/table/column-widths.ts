@@ -1,7 +1,8 @@
 // Keep cosmetic widths per device in localStorage; frozen columns use pixels, later columns use fr weights.
 import type { GitHubProjectField } from '../../../../../shared/github/projects/project-types'
+import { LEGACY_STORAGE_GITHUB_PROJECT_COLUMN_WIDTHS } from '../../../../../shared/legacy/orca-persisted-names'
 
-const STORAGE_KEY = 'orca.githubProject.columnWidths'
+const STORAGE_KEY = LEGACY_STORAGE_GITHUB_PROJECT_COLUMN_WIDTHS
 
 export const DEFAULT_TITLE_WIDTH = 360
 export const DEFAULT_FIELD_WIDTH = 140

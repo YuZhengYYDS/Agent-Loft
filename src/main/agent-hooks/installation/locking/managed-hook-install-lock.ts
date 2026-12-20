@@ -14,6 +14,7 @@ import {
   readManagedHookHostIdentity,
   readManagedHookProcessIdentity
 } from './managed-hook-owner-identity'
+import { LEGACY_DOT_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 const LOCK_WAIT_TIMEOUT_MS = 10_000
 const LOCK_RETRY_MS = 20
@@ -49,7 +50,7 @@ async function acquireInstallLock(
   suppliedHostIdentity?: string,
   waitTimeoutMs = LOCK_WAIT_TIMEOUT_MS
 ): Promise<() => Promise<void>> {
-  const lockParent = join(home, '.orca')
+  const lockParent = join(home, LEGACY_DOT_DIR)
   const lockPath = join(lockParent, 'managed-hook-install.lock')
   await mkdir(lockParent, { recursive: true })
   const hostIdentity = suppliedHostIdentity ?? (await readManagedHookHostIdentity())

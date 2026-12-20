@@ -1,10 +1,14 @@
 import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } from 'node:crypto'
+import {
+  LEGACY_SECRET_STORE_CHECK,
+  LEGACY_SECRET_STORE_KEY_INFO
+} from '../../../shared/legacy/orca-persisted-names'
 
 // Leading NUL keeps sealed files distinguishable from legacy plaintext credentials.
 const MAGIC = Buffer.from([0x00, 0x4f, 0x48, 0x01])
 const IV_BYTES = 12
 const TAG_BYTES = 16
-const KEY_INFO = 'orca-headless-secret-store/v1'
+const KEY_INFO = LEGACY_SECRET_STORE_KEY_INFO
 
 export const ORCAD_MASTER_KEY_BYTES = 32
 
@@ -15,7 +19,7 @@ export function deriveOrcadSealingKey(masterKey: Buffer, hostBinding: string): B
 
 /** Detect wrong keys without needing a sealed credential sample. */
 export function orcadSealingKeyCheck(key: Buffer): string {
-  return createHmac('sha256', key).update('orca-headless-secret-store/check').digest('hex')
+  return createHmac('sha256', key).update(LEGACY_SECRET_STORE_CHECK).digest('hex')
 }
 
 export function sealOrcadSecret(key: Buffer, plainText: string): Buffer {

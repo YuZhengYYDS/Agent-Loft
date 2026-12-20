@@ -5,8 +5,9 @@ import {
   writeFileViewPreference
 } from '../../../view-mode/file-view-preference-storage'
 import type { CsvTableMutation } from '../../document/csv-text-document'
+import { LEGACY_STORAGE_CSV_COLUMN_WIDTHS_V1 } from '../../../../../../../shared/legacy/orca-persisted-names'
 
-export const CSV_COLUMN_WIDTHS_STORAGE_KEY = 'orca.csv.column-widths.v1'
+export const CSV_COLUMN_WIDTHS_STORAGE_KEY = LEGACY_STORAGE_CSV_COLUMN_WIDTHS_V1
 export type CsvColumnWidths = Record<number, number>
 
 export function readCsvColumnWidths(fileKey: string): CsvColumnWidths {

@@ -27,9 +27,10 @@ import {
   writeJsonDocument,
   type JsonObject
 } from './keybinding-file-parser'
+import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
 
 export function getUserKeybindingsPath(homePath: string): string {
-  const base = hasAppEnvironment() ? profileStateRoot() : join(homePath, '.orca')
+  const base = hasAppEnvironment() ? profileStateRoot() : join(homePath, LEGACY_DOT_DIR)
   return join(base, 'keybindings.json')
 }
 

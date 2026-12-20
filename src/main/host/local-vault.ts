@@ -3,6 +3,7 @@ import { BUNDLE_ID } from '../../shared/loft-build'
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import { readdirSync, renameSync, rmSync, closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { LEGACY_DATA_FILE } from '../../shared/legacy/orca-persisted-names'
 import { createRequire } from 'node:module'
 import type { App } from 'electron'
 
@@ -112,7 +113,7 @@ function inspectLocalProfile(root: string, temp: string, key?: Buffer): void {
     const db = join(folder,'profile-state.db')
     const active = bytes(db)
     if (active) database(active,db)
-    const json = join(folder,'orca-data.json')
+    const json = join(folder,LEGACY_DATA_FILE)
     const primary = bytes(json)
     if (primary?.length) profile(JSON.parse(primary.toString('utf8')))
     if (!primary?.length && !active) {

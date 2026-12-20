@@ -1,6 +1,7 @@
 import type { LocalNetworkConnectionTestResult } from '../../../../../shared/app-lifecycle/permissions/developer-permissions-types'
+import { LEGACY_STORAGE_DEVELOPER_PERMISSIONS_LOCAL_NETWORK_LAST_SUCCESS_V1 } from '../../../../../shared/legacy/orca-persisted-names'
 
-const STORAGE_KEY = 'orca.developer-permissions.local-network-last-success.v1'
+const STORAGE_KEY = LEGACY_STORAGE_DEVELOPER_PERMISSIONS_LOCAL_NETWORK_LAST_SUCCESS_V1
 
 export type LocalNetworkConnectionSuccess = Pick<
   LocalNetworkConnectionTestResult,

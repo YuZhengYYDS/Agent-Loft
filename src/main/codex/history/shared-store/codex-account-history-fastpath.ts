@@ -25,6 +25,7 @@ import {
 } from './codex-account-memories-migration'
 import { hasExpectedSharedSqliteHome } from './codex-account-sqlite-home-config'
 import { WRITER_LOCKS } from './codex-thread-writer-locks'
+import { LEGACY_DOT_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 // Created in the store when missing, so a first account still links its history.
 export const STORE_DIRECTORIES = ['sessions', 'archived_sessions', 'rollout-migrations']
@@ -63,7 +64,7 @@ export function isSharedDirectoryName(name: string): boolean {
   return (
     !PRIVATE_DIRECTORIES.has(name) &&
     !isMemoryDirectoryName(name) &&
-    !name.startsWith('.orca') &&
+    !name.startsWith(LEGACY_DOT_DIR) &&
     !name.endsWith(MERGE_PENDING_SUFFIX)
   )
 }

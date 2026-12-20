@@ -5,9 +5,13 @@ import { ORCA_PI_AGENT_STATUS_EXTENSION_FILE } from './agent-status/agent-status
 import { ORCA_PI_PREFILL_EXTENSION_FILE } from './prefill-extension-source'
 import { ORCA_PI_EXTENSION_FILE } from './titlebar-extension-source'
 import { isSafeDescendCandidate } from '../../pty/scrollback/overlay-mirror'
+import {
+  LEGACY_OMP_OVERLAY_MIGRATION_MARKER_FILE as PERSISTED_OMP_OVERLAY_MIGRATION_MARKER_FILE,
+  LEGACY_PI_OVERLAY_MANIFEST_FILE as PERSISTED_PI_OVERLAY_MANIFEST_FILE
+} from '../../../shared/legacy/orca-persisted-names'
 
-const LEGACY_PI_OVERLAY_MANIFEST_FILE = '.orca-pi-overlay-manifest.json'
-const LEGACY_OMP_OVERLAY_MIGRATION_MARKER_FILE = '.orca-omp-overlay-migration-complete'
+const LEGACY_PI_OVERLAY_MANIFEST_FILE = PERSISTED_PI_OVERLAY_MANIFEST_FILE
+const LEGACY_OMP_OVERLAY_MIGRATION_MARKER_FILE = PERSISTED_OMP_OVERLAY_MIGRATION_MARKER_FILE
 const PI_AGENT_SETTINGS_FILE = 'settings.json'
 const SQLITE_DATABASE_EXTENSION = '.db'
 const SQLITE_SIDECAR_SUFFIXES = ['-wal', '-shm', '-journal'] as const

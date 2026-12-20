@@ -8,6 +8,7 @@ import { githubLatestReleaseAsset } from '../node-runtime/github-latest-release'
 import { requireRuntimeAnswersVersion } from '../node-runtime/managed-runtime-version-check'
 import { isMuslHost } from '../node-runtime/linux-libc-probe'
 import { parseCliVersion } from '../../shared/app-lifecycle/identity/app-version'
+import { LEGACY_PRODUCT_NAME } from '../../shared/legacy/orca-persisted-names'
 
 const LABEL = 'OMP'
 
@@ -64,7 +65,8 @@ export const OMP_MANAGED_CLI: ManagedAgentCli = {
     root: (dataDirectory) => join(dataDirectory, 'agent-runtimes', 'omp'),
     ...followLatestRelease(fetchLatestPin),
     // OMP reads this beside its bin folder and leaves updates to the named manager instead of replacing itself.
-    prepare: (folder) => writeFile(join(folder, 'manager.json'), JSON.stringify({ name: 'Orca' })),
+    prepare: (folder) =>
+      writeFile(join(folder, 'manager.json'), JSON.stringify({ name: LEGACY_PRODUCT_NAME })),
     validate: (folder, pin, signal) =>
       requireRuntimeAnswersVersion(
         executable(folder),

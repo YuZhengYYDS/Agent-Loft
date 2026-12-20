@@ -6,13 +6,13 @@ import { runProcess } from '@orca/process-host'
 import type { ProcessResult } from '@orca/process-host/process-spec'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { cgroupPathFromProcLine, userManagerOutlivesCaller } from './daemon-user-manager-lifetime'
+import { LEGACY_CGROUP_SCOPE_PREFIX as LEGACY_SCOPE_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
 const SYSTEMD_RUN_BINARY = 'systemd-run'
 export const DAEMON_SCOPE_UNIT_PREFIX = 'orca-daemon-'
 export const SYSTEMD_BOOT_PATH = '/run/systemd/system'
 const SYSTEMD_RUN_PROBE_TIMEOUT_MS = 2_000
 export const SYSTEMD_SCOPE_MIGRATION_TIMEOUT_MS = 5_000
-const LEGACY_SCOPE_PREFIX = 'app-orca-'
 /** Systemd D-Bus UINT64_MAX encoding for `TasksMax=infinity`. */
 export const SYSTEMD_TASKS_MAX_INFINITY = '18446744073709551615'
 

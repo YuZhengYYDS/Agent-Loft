@@ -1,7 +1,8 @@
 import type { SshTarget, SshTargetOwner } from './ssh-types'
+import { LEGACY_MANAGED_RUNTIME_ID_PREFIX } from '../../legacy/orca-persisted-names'
 
 /** The runtime id phase-3 builds wrote into `owner` before the fence moved to `orcadFence`. */
-const LEGACY_MANAGED_ORCAD_RUNTIME_ID_PREFIX = 'managed-orcad:'
+const LEGACY_MANAGED_ORCAD_RUNTIME_ID_PREFIX = LEGACY_MANAGED_RUNTIME_ID_PREFIX
 
 /** The managed Orca server this host serves, or null for a direct SSH host. */
 export function getManagedOrcadFenceEnvironmentId(

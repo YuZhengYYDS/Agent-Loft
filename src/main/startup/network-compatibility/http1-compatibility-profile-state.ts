@@ -4,6 +4,7 @@ import { profileStateJsonExportPaths } from '../../persistence/profile-state/leg
 import { hasProfileStateAuthorityMarker } from '../../persistence/profile-state/database/profile-state-authority-marker'
 import { profileStateDatabaseBackups } from '../../persistence/profile-state/backup/profile-state-backup-path'
 import { hasProfileStateDatabaseFiles } from '../../persistence/profile-state/database/profile-state-storage-classification'
+import { LEGACY_DATA_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 // Keep the pre-ready graph small; this stable ID mirrors DEFAULT_LOCAL_ORCA_PROFILE_ID.
 const DEFAULT_LOCAL_PROFILE_ID = 'local-default'
@@ -47,7 +48,7 @@ export function readPersistedHttp1CompatibilityMode(userDataPath: string): boole
   const profileDataFile =
     activeProfileId === undefined
       ? undefined
-      : join(userDataPath, 'profiles', activeProfileId, 'orca-data.json')
+      : join(userDataPath, 'profiles', activeProfileId, LEGACY_DATA_FILE)
   const profileDatabaseFile =
     activeProfileId === undefined
       ? undefined
@@ -65,7 +66,7 @@ export function readPersistedHttp1CompatibilityMode(userDataPath: string): boole
     // Unseeded non-default profiles use defaults; install-level JSON belongs to another profile.
     return false
   }
-  const dataFile = profileDataFile ?? join(userDataPath, 'orca-data.json')
+  const dataFile = profileDataFile ?? join(userDataPath, LEGACY_DATA_FILE)
   // Lost SQLite authority must not revive stale JSON in the pre-ready path.
   try {
     if (
@@ -107,7 +108,7 @@ export function hasMissingProfileStateDatabaseWithRetainedAuthority(
   if (hasProfileStateDatabaseFiles(databaseFile)) {
     return false
   }
-  const dataFile = join(profileDirectory, 'orca-data.json')
+  const dataFile = join(profileDirectory, LEGACY_DATA_FILE)
   try {
     return (
       hasProfileStateAuthorityMarker(databaseFile) ||

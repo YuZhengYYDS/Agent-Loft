@@ -6,6 +6,7 @@ import { isPluginSourceModulePath } from '../../../shared/plugins/frames/plugin-
 import { parsePluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
 import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 import { pluginAppRoot } from './plugin-test-runner'
+import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
 
 /** Plugin-relative folder `orca plugin types` owns; dev hashing and loading skip it. */
 export const PLUGIN_TYPES_DIR = '.orca/types'
@@ -84,7 +85,7 @@ export async function writePluginTypeFiles(pluginDir: string): Promise<string[]>
   const typings = await readOrcaAuthorTypings()
   const files: Record<string, string> = { '.orca/.gitignore': '*\n' }
   for (const [dir, text] of Object.entries(typings)) {
-    await mkdir(join(pluginDir, '.orca', 'types', dir), { recursive: true })
+    await mkdir(join(pluginDir, LEGACY_DOT_DIR, 'types', dir), { recursive: true })
     files[`${PLUGIN_TYPES_DIR}/${dir}/index.d.ts`] = GENERATED_NOTE + text
   }
   files[`${PLUGIN_TYPES_DIR}/tsconfig.json`] = `${JSON.stringify(TYPES_TSCONFIG, null, 2)}\n`
@@ -97,7 +98,7 @@ export async function writePluginTypeFiles(pluginDir: string): Promise<string[]>
 /** A folder gets typings on dev load when it has them, its tsconfig wants them, or it has a
  *  TS/TSX entry or a components panel. */
 export async function pluginFolderWantsTypes(pluginDir: string): Promise<boolean> {
-  if (existsSync(join(pluginDir, '.orca', 'types'))) {
+  if (existsSync(join(pluginDir, LEGACY_DOT_DIR, 'types'))) {
     return true
   }
   const tsconfig = await readFile(join(pluginDir, 'tsconfig.json'), 'utf8').catch(() => '')

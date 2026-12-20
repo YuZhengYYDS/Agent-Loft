@@ -9,6 +9,7 @@ import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { TOGGLE_QUICK_COMMANDS_MENU_EVENT } from '@/lib/terminal/quick-commands/quick-commands-menu-events'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
+import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../shared/legacy/orca-persisted-names'
 
 type UseTabBarQuickCommandsShortcutParams = {
   isFocused: boolean
@@ -42,7 +43,7 @@ export function useTabBarQuickCommandsShortcut({
   const keybindings = useAppStoreKey('keybindings')
   const terminalShortcutPolicy = useAppStoreKey(
     'settings',
-    (settings) => settings?.terminalShortcutPolicy ?? 'orca-first'
+    (settings) => settings?.terminalShortcutPolicy ?? LEGACY_SHORTCUT_POLICY_FIRST
   )
   const activeView = useAppStoreKey('activeView')
 

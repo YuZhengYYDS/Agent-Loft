@@ -8,9 +8,10 @@ import { resolveWslInteropSpawnCwd } from '../execution/wsl-interop-spawn-direct
 import { resolveWslExecutablePath } from '../execution/wsl-executable-path'
 import { pinnedWslHostLinuxUser } from '../orcad/wsl-orcad-host-user'
 import type { WslDistroHolderChild } from './wsl-distro-holder-types'
+import { LEGACY_WSL_DISTRO_HOLDER_MARKER } from '../../../shared/legacy/orca-persisted-names'
 
 /** `$0` of the holder's shell; the token that identifies our holder in a process command line. */
-export const WSL_DISTRO_HOLDER_MARKER = 'orca-wsl-distro-holder'
+export const WSL_DISTRO_HOLDER_MARKER = LEGACY_WSL_DISTRO_HOLDER_MARKER
 
 /** How often the holder looks for orcad's release request; also the floor on how soon it ends. */
 export const WSL_DISTRO_HOLDER_POLL_SECONDS = 15

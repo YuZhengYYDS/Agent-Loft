@@ -9,6 +9,7 @@ import type { BotHomeOf } from '../../shared/bots/bot-home-of'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { writePluginFileAtomically } from '../plugins/installation/plugin-atomic-file-write'
 import { getDataFile } from '../persistence/loading-store/user-data-path'
+import { LEGACY_COMPOSIO_SETUP_HOMES_FILE } from '../../shared/legacy/orca-persisted-names'
 
 const HomeSchema = lazyZodSchema(() =>
   z.union([z.literal('owner'), z.object({ accountId: z.string().min(1).max(200) })])
@@ -25,7 +26,7 @@ export class ComposioSetupHomes {
 
   constructor(
     private readonly path: () => string = () =>
-      join(dirname(getDataFile()), 'orca-composio-setup-homes.json')
+      join(dirname(getDataFile()), LEGACY_COMPOSIO_SETUP_HOMES_FILE)
   ) {}
 
   /** Reads the file once; every read and write after it sees what it held. */

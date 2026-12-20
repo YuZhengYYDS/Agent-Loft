@@ -4,6 +4,7 @@ import {
   joinRemotePath,
   type RemoteHostPlatform
 } from '../../remote-host/ssh-remote-platform'
+import { LEGACY_RELAY_PIPE_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
 
 function relayEndpointForHost(
   hostPlatform: RemoteHostPlatform,
@@ -17,7 +18,7 @@ function relayEndpointForHost(
     .update(`${remoteDir}\0${sockName}`)
     .digest('hex')
     .slice(0, 20)
-  return `\\\\.\\pipe\\orca-relay-${endpointHash}`
+  return `${LEGACY_RELAY_PIPE_PREFIX}${endpointHash}`
 }
 
 export function windowsRelayPipePathsForSocketName(

@@ -50,10 +50,11 @@ import {
 } from './orcad-instance-lock-record'
 import { holdOrcadInstanceLock, type OrcadInstanceLock } from './orcad-instance-lock-hold'
 import { possiblyReusedPidError } from './orcad-instance-lock-reused-pid'
+import { LEGACY_DAEMON_LOCK_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 export const ORCAD_LOCK_FILE_NAME = 'agent-loft-daemon.lock'
 // legacy-read: Agent Loft <=1.7.0 and older remote servers hold this name.
-export const LEGACY_ORCAD_LOCK_FILE_NAME = 'orcad.lock'
+export const LEGACY_ORCAD_LOCK_FILE_NAME = LEGACY_DAEMON_LOCK_FILE
 /** Readers try the current name first; a host from 1.7.0 or older holds only the legacy one. */
 export const ORCAD_LOCK_FILE_NAMES = [ORCAD_LOCK_FILE_NAME, LEGACY_ORCAD_LOCK_FILE_NAME] as const
 // Allow old torn writes time to complete before treating garbled records as abandoned.

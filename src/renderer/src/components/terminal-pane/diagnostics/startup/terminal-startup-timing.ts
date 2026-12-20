@@ -1,6 +1,7 @@
 import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
+import { LEGACY_STORAGE_TERMINAL_STARTUP_TIMING } from '../../../../../../shared/legacy/orca-persisted-names'
 
-export const TERMINAL_STARTUP_TIMING_KEY = 'orca:terminal-startup-timing'
+export const TERMINAL_STARTUP_TIMING_KEY = LEGACY_STORAGE_TERMINAL_STARTUP_TIMING
 type Disposable = { dispose(): void }
 type Phase = 'connected' | 'liveData' | 'submitted' | 'writeStarted' | 'parsed' | 'renderEvent'
 type Finish = 'observed' | 'timeout' | 'disposed' | 'replaced' | 'error'

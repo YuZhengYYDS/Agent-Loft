@@ -5,12 +5,13 @@ import { PROFILE_STATE_DATABASE_FILE_NAME } from '../../../shared/orca-profiles/
 import { getActiveProfileStateLocation } from '../../persistence/profile-state/offline-access/profile-state-active-location'
 import { readProfileStateDomain } from '../../persistence/profile-state/documents/profile-state-domain-reader'
 import { classifyProfileStateStorage } from '../../persistence/profile-state/database/profile-state-storage-classification'
+import { LEGACY_DATA_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 /** Inspect SSH targets without creating, locking or migrating state owned by the next serve host. */
 export function serveProfileHasSshTargets(userDataPath: string): boolean {
   // Before profile indexes existed, state lived at the legacy root paths.
   const location = getActiveProfileStateLocation(userDataPath) ?? {
-    dataFile: join(userDataPath, 'orca-data.json'),
+    dataFile: join(userDataPath, LEGACY_DATA_FILE),
     databaseFile: join(userDataPath, PROFILE_STATE_DATABASE_FILE_NAME),
     profileId: DEFAULT_LOCAL_ORCA_PROFILE_ID
   }

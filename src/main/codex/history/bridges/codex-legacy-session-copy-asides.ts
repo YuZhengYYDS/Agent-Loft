@@ -1,10 +1,11 @@
 import { lstatIfPresent } from './codex-legacy-session-copy-name-ops'
+import { LEGACY_SESSION_COPY_ASIDE_SUFFIX_NAME } from '../../../../shared/legacy/orca-persisted-names'
 
 /**
  * The legacy copy's own bytes stay under `<name>.orca-legacy-copy.<attempt>` once its source is
  * linked in; each attempt reserves a name of its own, so no step ever replaces or removes one.
  */
-export const LEGACY_SESSION_COPY_ASIDE_SUFFIX = '.orca-legacy-copy'
+export const LEGACY_SESSION_COPY_ASIDE_SUFFIX = LEGACY_SESSION_COPY_ASIDE_SUFFIX_NAME
 /** Attempts that each keep an aside name; past this a copy settles as kept. */
 export const LEGACY_SESSION_COPY_MAX_ASIDES = 16
 

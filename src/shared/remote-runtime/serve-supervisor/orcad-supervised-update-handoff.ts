@@ -1,10 +1,15 @@
 /** Files the standalone server and its `orca serve --supervise` parent exchange across a cutover. */
 import { join } from 'node:path'
 import type { OrcadHealth } from '../orcad-distribution/orcad-health-types'
+import {
+  LEGACY_DAEMON_PENDING_ACTIVATION_FILE,
+  LEGACY_DAEMON_UPDATE_NOTICE_FILE,
+  LEGACY_REMOTE_DIR
+} from '../../legacy/orca-persisted-names'
 
-export const ORCAD_REMOTE_DIRNAME = '.orca-remote'
-export const ORCAD_PENDING_ACTIVATION_FILENAME = 'orcad-pending-activation.json'
-export const ORCAD_UPDATE_NOTICE_FILENAME = 'orcad-update-notice.json'
+export const ORCAD_REMOTE_DIRNAME = LEGACY_REMOTE_DIR
+export const ORCAD_PENDING_ACTIVATION_FILENAME = LEGACY_DAEMON_PENDING_ACTIVATION_FILE
+export const ORCAD_UPDATE_NOTICE_FILENAME = LEGACY_DAEMON_UPDATE_NOTICE_FILE
 
 /** Version-stable slot files; a newer tarball's full manifest is unknown to an older supervisor. */
 export const ORCAD_TARBALL_CORE_ARTIFACTS: readonly string[] = [

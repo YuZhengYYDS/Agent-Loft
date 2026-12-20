@@ -32,6 +32,7 @@ import { codexPooledRunFromRecord } from '../../codex/app-server/shared-servers/
 import { sharedCodexServerPool } from '../../codex/app-server/shared-servers/codex-shared-server-pool'
 import { holdClosedStructuredAgentSessionSends } from '../agent-session-wire/delivery/structured-agent-session-queued-pause'
 import { unsettledQueuedMessages } from '../agent-session-wire/delivery/structured-agent-session-queued-stop'
+import { LEGACY_SESSION_ADDRESS } from '../../../shared/legacy/orca-persisted-names'
 
 type ChatHost = NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>
 
@@ -266,7 +267,7 @@ export async function deleteOrcaChat(
     chat.records.flatMap((record) => [
       `agent_loft_session_id:${record.sessionId}`,
       // legacy-read: data written by Agent Loft <=1.6.5
-      `orca_session_id:${record.sessionId}`
+      `${LEGACY_SESSION_ADDRESS}${record.sessionId}`
     ])
   )
   if (bot) {

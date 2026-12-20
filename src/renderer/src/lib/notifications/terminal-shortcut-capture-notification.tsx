@@ -11,8 +11,9 @@ import type { KeybindingActionId, KeybindingOverrides } from '../../../../shared
 import { useAppStore } from '../../store/index'
 import { translate } from '@/i18n/i18n'
 import { localizedKeybindingTitle } from '@/components/settings/shortcuts/keybinding-title-copy'
+import { LEGACY_TERMINAL_SHORTCUT_NOTICE_KEY_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
 
-const STORAGE_PREFIX = 'orca.terminalShortcutCapturedNotice.'
+const STORAGE_PREFIX = LEGACY_TERMINAL_SHORTCUT_NOTICE_KEY_PREFIX
 const NOTICE_DURATION_MS = 20_000
 
 function hasShownNotice(actionId: KeybindingActionId): boolean {

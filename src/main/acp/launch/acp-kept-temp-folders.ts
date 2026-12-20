@@ -13,8 +13,9 @@ import {
 import { launchPreparationFailure } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { resolveSharedServerTempRoot } from '../shared-server/acp-shared-server-process'
+import { LEGACY_TEMP_OWNER_FILE } from '../../../shared/legacy/orca-persisted-names'
 
-export const ACP_KEPT_TEMP_OWNER_FILE = '.orca-owner.json'
+export const ACP_KEPT_TEMP_OWNER_FILE = LEGACY_TEMP_OWNER_FILE
 const activeFolders = new Set<string>()
 const heldFolders = new Map<string, () => void>()
 const ownerSchema = lazyZodSchema(() => {

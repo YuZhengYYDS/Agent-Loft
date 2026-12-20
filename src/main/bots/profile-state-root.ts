@@ -4,6 +4,11 @@ import { basename, dirname, join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
+import {
+  LEGACY_DOT_DIR,
+  LEGACY_MACHINE_DIR_PATTERN,
+  LEGACY_PRODUCT_NAME
+} from '../../shared/legacy/orca-persisted-names'
 
 export type ProfileStatePaths = {
   userData: string
@@ -13,7 +18,7 @@ export type ProfileStatePaths = {
 }
 
 // A shared-home SSH server's per-machine data root, `~/.orca-<machine key prefix>`.
-const MACHINE_DATA_ROOT = /^\.orca-[a-f0-9]{8}$/u
+const MACHINE_DATA_ROOT = LEGACY_MACHINE_DIR_PATTERN
 
 function defaultAppDataPath(home: string): string {
   if (process.platform === 'darwin') {
@@ -28,7 +33,8 @@ function defaultAppDataPath(home: string): string {
 function resolveProfileStatePaths(userDataPath?: string): ProfileStatePaths {
   const home = homedir()
   const hasEnv = hasAppEnvironment()
-  const userData = userDataPath ?? (hasEnv ? getCanonicalUserDataPath() : join(home, '.orca'))
+  const userData =
+    userDataPath ?? (hasEnv ? getCanonicalUserDataPath() : join(home, LEGACY_DOT_DIR))
   const appData = hasEnv ? getAppEnvironment().getPath('appData') : defaultAppDataPath(home)
   return {
     userData,
@@ -47,14 +53,14 @@ export function profileStateRoot(paths: ProfileStatePaths = resolveProfileStateP
   const standardProfiles = [
     join(paths.appData, 'orca'),
     join(paths.appData, 'orca-dev'),
-    join(paths.home, '.orca'),
-    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Orca')] : [])
+    join(paths.home, LEGACY_DOT_DIR),
+    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, LEGACY_PRODUCT_NAME)] : [])
   ].map(comparable)
   const machineDataRoot =
     comparable(dirname(paths.userData)) === comparable(paths.home) &&
     MACHINE_DATA_ROOT.test(basename(userData))
   return standardProfiles.includes(userData) || machineDataRoot
-    ? join(paths.home, '.orca')
+    ? join(paths.home, LEGACY_DOT_DIR)
     : paths.userData
 }
 
@@ -65,7 +71,7 @@ export function connectorStateFolder(
   paths?: Omit<ProfileStatePaths, 'userData'>
 ): string {
   const resolved = paths
-    ? { ...paths, userData: userDataPath ?? join(paths.home, '.orca') }
+    ? { ...paths, userData: userDataPath ?? join(paths.home, LEGACY_DOT_DIR) }
     : resolveProfileStatePaths(userDataPath)
   return join(profileStateRoot(resolved), connector)
 }

@@ -13,6 +13,7 @@ import {
   type PluginMarketplaceGitSource
 } from '../../../shared/plugins/catalog/plugin-marketplace'
 import { writePluginFileAtomically } from '../installation/plugin-atomic-file-write'
+import { LEGACY_PLUGIN_MARKETPLACE_SOURCE_DOMAIN } from '../../../shared/legacy/orca-persisted-names'
 
 export const PLUGIN_MARKETPLACE_SOURCE_LIMIT = 64
 export const PLUGIN_MARKETPLACE_SOURCE_ID_PATTERN = /^[0-9a-f]{32}$/
@@ -74,7 +75,7 @@ const SNAPSHOT_FILE_MAX_BYTES = 16 * 1024 * 1024
 export function marketplaceSourceId(source: PluginMarketplaceGitSource): string {
   const parsed = pluginMarketplaceGitSourceSchema.parse(source)
   return createHash('sha256')
-    .update(`orca-plugin-marketplace-source-v1\0${parsed.url}\0${parsed.ref}`)
+    .update(`${LEGACY_PLUGIN_MARKETPLACE_SOURCE_DOMAIN}${parsed.url}\0${parsed.ref}`)
     .digest('hex')
     .slice(0, 32)
 }

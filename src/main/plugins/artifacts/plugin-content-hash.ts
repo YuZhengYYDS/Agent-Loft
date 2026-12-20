@@ -3,6 +3,10 @@ import { createReadStream } from 'node:fs'
 import { lstat, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { pluginPathSegmentError } from '../../../shared/plugins/installation/plugin-path-safety'
+import {
+  LEGACY_DOT_DIR,
+  LEGACY_PLUGIN_TREE_HASH_DOMAIN
+} from '../../../shared/legacy/orca-persisted-names'
 
 // Immutable installs use sorted path/content hashes and reject symlinks to stay self-contained.
 
@@ -16,7 +20,7 @@ type PluginFile = { path: string; size: number }
 // .git, so nothing they run escapes the content hash.
 export const DEV_FOLDER_SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
   '.git',
-  '.orca',
+  LEGACY_DOT_DIR,
   'node_modules'
 ])
 
@@ -112,7 +116,7 @@ export async function hashPluginTree(
     }
     const hash = createHash('sha256')
     // Length framing prevents delimiter-containing paths/bytes from sharing a hash preimage.
-    hash.update('orca-plugin-tree-v1\0')
+    hash.update(LEGACY_PLUGIN_TREE_HASH_DOMAIN)
     let totalBytes = 0
     let fileCount = 0
     for (const file of files) {

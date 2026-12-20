@@ -1,6 +1,7 @@
 import { linearError } from './context/linear-access-errors'
+import { LEGACY_LINEAR_CURSOR_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
-export const ISSUE_LIST_CURSOR_PREFIX = 'orca.linear.v1.'
+export const ISSUE_LIST_CURSOR_PREFIX = LEGACY_LINEAR_CURSOR_PREFIX
 
 export function encodeIssueListCursor(workspaceId: string, providerCursor: string): string {
   return (

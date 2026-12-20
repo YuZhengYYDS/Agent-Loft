@@ -25,6 +25,7 @@ import type {
   KeybindingOverrides
 } from '../../../../../shared/keybindings/types'
 import { appStoreActions } from '@/store/actions'
+import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../shared/legacy/orca-persisted-names'
 
 const EMPTY_COMMON_OVERRIDES: KeybindingOverrides = {}
 
@@ -33,7 +34,7 @@ export function ShortcutsPane(): React.JSX.Element {
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const terminalShortcutPolicy = useAppStoreKey(
     'settings',
-    (settings) => settings?.terminalShortcutPolicy ?? 'orca-first'
+    (settings) => settings?.terminalShortcutPolicy ?? LEGACY_SHORTCUT_POLICY_FIRST
   )
   const updateSettings = appStoreActions.updateSettings
   const disableKeybindingAction = appStoreActions.disableKeybindingAction

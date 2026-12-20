@@ -1,7 +1,8 @@
 // Share Windows/guest relay paths, methods and exit codes (docs/agent-status-over-wsl.md, STA-1515).
+import { LEGACY_WSL_HOOK_RELAY_DIR } from '../../legacy/orca-persisted-names'
 
 /** Guest-side install dir for the relay bundle, relative to `$HOME`. */
-export const WSL_HOOK_RELAY_DIR = '.orca-wsl/hook-relay'
+export const WSL_HOOK_RELAY_DIR = LEGACY_WSL_HOOK_RELAY_DIR
 export const WSL_HOOK_RELAY_BUNDLE_NAME = 'wsl-agent-hook-relay.js'
 export const WSL_HOOK_RELAY_VERSION_FILE = '.version'
 

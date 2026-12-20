@@ -5,19 +5,30 @@ import {
 } from '../../../../../shared/feature-education/explore/feature-wall-workflows'
 import type { ReviewStepId } from '../../../../../shared/feature-education/explore/review-steps'
 import type { WorkbenchStepId } from '../../../../../shared/feature-education/explore/workbench-steps'
+import {
+  LEGACY_STORAGE_FEATURE_WALL_COMPLETED_AGENT_STEPS_V1,
+  LEGACY_STORAGE_FEATURE_WALL_COMPLETED_REVIEW_STEPS_V1,
+  LEGACY_STORAGE_FEATURE_WALL_COMPLETED_WORKBENCH_STEPS_V1,
+  LEGACY_STORAGE_FEATURE_WALL_COMPLETED_WORKFLOWS_V1,
+  LEGACY_STORAGE_FEATURE_WALL_VISITED_AGENT_STEPS_V1,
+  LEGACY_STORAGE_FEATURE_WALL_VISITED_REVIEW_STEPS_V1,
+  LEGACY_STORAGE_FEATURE_WALL_VISITED_WORKBENCH_STEPS_V1,
+  LEGACY_STORAGE_FEATURE_WALL_VISITED_WORKFLOWS_V1
+} from '../../../../../shared/legacy/orca-persisted-names'
 
 const PERSISTED_WORKFLOW_IDS = new Set<FeatureWallWorkflowId>(FEATURE_WALL_WORKFLOW_IDS)
-const VISITED_WORKFLOWS_STORAGE_KEY = 'orca.featureWall.visitedWorkflows.v1'
-const COMPLETED_WORKFLOWS_STORAGE_KEY = 'orca.featureWall.completedWorkflows.v1'
+const VISITED_WORKFLOWS_STORAGE_KEY = LEGACY_STORAGE_FEATURE_WALL_VISITED_WORKFLOWS_V1
+const COMPLETED_WORKFLOWS_STORAGE_KEY = LEGACY_STORAGE_FEATURE_WALL_COMPLETED_WORKFLOWS_V1
 const PERSISTED_AGENT_STEP_IDS = new Set<AgentsStepId>(['statuses', 'usage', 'orchestration'])
-const VISITED_AGENT_STEPS_STORAGE_KEY = 'orca.featureWall.visitedAgentSteps.v1'
-const COMPLETED_AGENT_STEPS_STORAGE_KEY = 'orca.featureWall.completedAgentSteps.v1'
+const VISITED_AGENT_STEPS_STORAGE_KEY = LEGACY_STORAGE_FEATURE_WALL_VISITED_AGENT_STEPS_V1
+const COMPLETED_AGENT_STEPS_STORAGE_KEY = LEGACY_STORAGE_FEATURE_WALL_COMPLETED_AGENT_STEPS_V1
 const PERSISTED_WORKBENCH_STEP_IDS = new Set<WorkbenchStepId>(['terminal', 'editor', 'browser'])
-const VISITED_WORKBENCH_STEPS_STORAGE_KEY = 'orca.featureWall.visitedWorkbenchSteps.v1'
-const COMPLETED_WORKBENCH_STEPS_STORAGE_KEY = 'orca.featureWall.completedWorkbenchSteps.v1'
+const VISITED_WORKBENCH_STEPS_STORAGE_KEY = LEGACY_STORAGE_FEATURE_WALL_VISITED_WORKBENCH_STEPS_V1
+const COMPLETED_WORKBENCH_STEPS_STORAGE_KEY =
+  LEGACY_STORAGE_FEATURE_WALL_COMPLETED_WORKBENCH_STEPS_V1
 const PERSISTED_REVIEW_STEP_IDS = new Set<ReviewStepId>(['notes', 'pr-view', 'ship'])
-const VISITED_REVIEW_STEPS_STORAGE_KEY = 'orca.featureWall.visitedReviewSteps.v1'
-const COMPLETED_REVIEW_STEPS_STORAGE_KEY = 'orca.featureWall.completedReviewSteps.v1'
+const VISITED_REVIEW_STEPS_STORAGE_KEY = LEGACY_STORAGE_FEATURE_WALL_VISITED_REVIEW_STEPS_V1
+const COMPLETED_REVIEW_STEPS_STORAGE_KEY = LEGACY_STORAGE_FEATURE_WALL_COMPLETED_REVIEW_STEPS_V1
 
 export function normalizeFeatureWallVisitedWorkflows(value: unknown): FeatureWallWorkflowId[] {
   if (!Array.isArray(value)) {

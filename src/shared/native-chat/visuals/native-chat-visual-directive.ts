@@ -3,10 +3,14 @@
 // (no quote/backslash/control characters). file is required; title optional; reject duplicate keys, ignore unknown keys for newer agents.
 
 import { WEBHOOK_HOOK_ID_PATTERN } from '../../connector-webhook-id-pattern'
+import {
+  LEGACY_IDEA_DIRECTIVE_MARKER as PERSISTED_IDEA_DIRECTIVE_MARKER,
+  LEGACY_VISUAL_DIRECTIVE_MARKER
+} from '../../legacy/orca-persisted-names'
 
 export const NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER = '::agent-loft-visual{'
 // legacy-read: data written by Agent Loft <=1.6.5
-export const LEGACY_VISUAL_MARKER = '::orca-visual{'
+export const LEGACY_VISUAL_MARKER = LEGACY_VISUAL_DIRECTIVE_MARKER
 // ::orca-webhook{hook="wh_…"}: the webhook card. Only the hook id is in the line; the card reads the rest from the host.
 export const NATIVE_CHAT_WEBHOOK_DIRECTIVE_MARKER = '::orca-webhook{'
 const DIRECTIVE_MARKERS = [
@@ -199,7 +203,7 @@ function fenceStep(fence: string | null, bare: string): { fence: string | null; 
 }
 
 // Bots wrote ::orca-idea{text="…"} lines in their first message until 2026-11-09; old transcripts still hold them.
-const LEGACY_IDEA_DIRECTIVE_MARKER = '::orca-idea{'
+const LEGACY_IDEA_DIRECTIVE_MARKER = PERSISTED_IDEA_DIRECTIVE_MARKER
 
 /** Old transcripts' idea lines as plain list lines of their text; fenced code keeps them as written. */
 export function withLegacyNativeChatIdeasAsList(text: string): string {

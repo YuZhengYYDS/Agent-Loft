@@ -1,6 +1,7 @@
 // @protected-copy: install refusals and trust-event errors.
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { LEGACY_PLUGIN_MANIFEST_FILE } from '../../../../../shared/legacy/orca-persisted-names'
 
 function errorText(cause: unknown): string {
   return (cause instanceof Error ? cause.message : String(cause)).toLowerCase()
@@ -8,12 +9,12 @@ function errorText(cause: unknown): string {
 
 export function pluginInstallErrorMessage(cause: unknown): string {
   const detail = errorText(cause)
-  if (detail.includes('orca-plugin.json') && detail.includes('no longer reads')) {
+  if (detail.includes(LEGACY_PLUGIN_MANIFEST_FILE) && detail.includes('no longer reads')) {
     // Keep the rename instruction; it names the folder.
     return cause instanceof Error ? cause.message : String(cause)
   }
   if (
-    (detail.includes('agent-loft-plugin.json') || detail.includes('orca-plugin.json')) &&
+    (detail.includes('agent-loft-plugin.json') || detail.includes(LEGACY_PLUGIN_MANIFEST_FILE)) &&
     /(missing|unreadable|no )/.test(detail)
   ) {
     return translate(

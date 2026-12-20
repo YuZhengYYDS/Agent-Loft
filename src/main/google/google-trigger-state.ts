@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { writeFileAtomically } from '../filesystem/atomic-file-publication'
 import { getDataFile } from '../persistence/loading-store/user-data-path'
+import { LEGACY_GOOGLE_TRIGGERS_FILE } from '../../shared/legacy/orca-persisted-names'
 
 const StateSchema = lazyZodSchema(() =>
   z.object({
@@ -28,7 +29,7 @@ const StateSchema = lazyZodSchema(() =>
 export type GoogleTriggerState = z.infer<typeof StateSchema>
 
 export const googleTriggerStatePath = () =>
-  join(dirname(getDataFile()), 'orca-google-triggers.json')
+  join(dirname(getDataFile()), LEGACY_GOOGLE_TRIGGERS_FILE)
 
 export const listenerKey = (botId: string, account: string) => `${botId} ${account}`
 

@@ -19,9 +19,10 @@ import {
   type KnownRuntimeEnvironment,
   type PersistedRuntimeEnvironment
 } from '../host-catalog/runtime-environments'
+import { LEGACY_ENVIRONMENT_SIDECAR_FILE } from '../../legacy/orca-persisted-names'
 
 // Shipped builds strip unknown environment fields on routine writes; preserve newer state in this untouched sidecar.
-const SIDECAR_FILE = 'orca-environment-sidecar.json'
+const SIDECAR_FILE = LEGACY_ENVIRONMENT_SIDECAR_FILE
 export const MAX_SIDECAR_FILE_BYTES = 1024 * 1024
 
 const SidecarBindingSchema = lazyZodSchema(() =>

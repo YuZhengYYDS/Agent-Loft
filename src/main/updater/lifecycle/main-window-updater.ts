@@ -24,6 +24,7 @@ import type {
   watchEmergencyUpdateFloor
 } from '../releases/updater-emergency-policy'
 import type { applyEmergencyUpdateFloor } from '../releases/updater-release-policy'
+import { LEGACY_REQUIRED_UPDATE_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 const UPDATER_SETUP_FALLBACK_MS = 15_000
 // The cold electron-updater load must not compete with the first window's other deferred startup work.
@@ -120,7 +121,7 @@ function buildUpdaterSetupOptions(
           scope && {
             file: join(
               getOrcaProfileDirectory(scope.profileId, scope.root),
-              'required-orca-update.json'
+              LEGACY_REQUIRED_UPDATE_FILE
             ),
             accountId: scope.userId
           }

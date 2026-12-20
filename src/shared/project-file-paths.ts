@@ -2,12 +2,13 @@
 import { lstatSync } from 'node:fs'
 import { lstat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { LEGACY_PLUGIN_MANIFEST_FILE, LEGACY_REPO_CONFIG_FILE } from './legacy/orca-persisted-names'
 
 export const projectFile = 'agent-loft.yaml'
 // Remove in 1.8.0: only its existence is checked, to tell repositories that still have it to rename it.
-export const unreadProjectFile = 'orca.yaml'
+export const unreadProjectFile = LEGACY_REPO_CONFIG_FILE
 // legacy-read: data written by Agent Loft <=1.6.5 (installed plugins' orca-plugin.json).
-export const manifestFiles = ['agent-loft-plugin.json', 'orca-plugin.json'] as const
+export const manifestFiles = ['agent-loft-plugin.json', LEGACY_PLUGIN_MANIFEST_FILE] as const
 type Names = typeof manifestFiles
 const warned = new Set<string>()
 

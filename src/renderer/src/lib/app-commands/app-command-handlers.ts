@@ -33,6 +33,7 @@ import type {
 import { shortcutPlatform } from '../../app-shell/chrome/app-window-chrome'
 import '../../hooks/app-commands/use-app-shortcut-actions'
 import type { useAppShortcutActions } from '../../hooks/app-commands/use-app-shortcut-actions'
+import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../shared/legacy/orca-persisted-names'
 
 type AppStoreState = ReturnType<typeof useAppStore.getState>
 
@@ -103,7 +104,7 @@ export function createAppCommandHandlers(
     if (
       input &&
       keybindingContext === 'terminal' &&
-      (terminalShortcutPolicy ?? 'orca-first') === 'orca-first'
+      (terminalShortcutPolicy ?? LEGACY_SHORTCUT_POLICY_FIRST) === LEGACY_SHORTCUT_POLICY_FIRST
     ) {
       showTerminalShortcutCaptureNotification({
         actionId,

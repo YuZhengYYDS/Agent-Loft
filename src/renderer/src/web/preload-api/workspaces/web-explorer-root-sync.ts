@@ -2,10 +2,11 @@ import type { PreloadApi } from '../../../../../preload/api-types'
 import type { PairedUiState } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
 import { readJson, writeJson } from '../web-storage'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
+import { LEGACY_STORAGE_WEB_PENDING_EXPLORER_ROOTS_V1 } from '../../../../../shared/legacy/orca-persisted-names'
 
 type Roots = NonNullable<PairedUiState['explorerDisplayRootByWorktree']>
 type Updates = Parameters<PreloadApi['ui']['set']>[0]
-const PENDING_ROOTS_KEY = 'orca.web.pendingExplorerRoots.v1'
+const PENDING_ROOTS_KEY = LEGACY_STORAGE_WEB_PENDING_EXPLORER_ROOTS_V1
 
 /** Queues explorer-root writes per host until supported and acknowledged, surviving hydration and browser reloads. */
 export function createWebExplorerRootSync() {

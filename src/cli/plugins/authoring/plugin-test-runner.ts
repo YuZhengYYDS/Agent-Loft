@@ -5,11 +5,12 @@ import { pathToFileURL } from 'node:url'
 import { runProcess } from '@orca/process-host'
 import { getPackagedAppRoot } from '../../runtime/app-launch/packaged-cli-interpreter'
 import { selectPluginTestNode, type PluginTestNode } from './plugin-test-node'
+import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
 
 /** Plugin test files `orca plugin test` runs. */
 export const PLUGIN_TEST_FILE = /\.test\.(?:tsx?|mts|jsx?|mjs)$/i
 // Not plugin sources: dependencies, Orca's own generated files, VCS and build output.
-const SKIPPED_DIRS = new Set(['node_modules', '.orca', '.git', 'dist', 'out', 'coverage'])
+const SKIPPED_DIRS = new Set(['node_modules', LEGACY_DOT_DIR, '.git', 'dist', 'out', 'coverage'])
 
 /** The app this CLI belongs to: `<Resources>/app.asar.unpacked` when packaged, else the checkout. */
 export const pluginAppRoot = (): string =>
@@ -107,11 +108,11 @@ export async function runPluginTests(options: {
   const env = { ...process.env, ...node.env, ORCA_PLUGIN_TEST_ROOT: options.dir }
   let args: string[]
   if (selected.runner === 'vitest' && selected.entry) {
-    const configDir = join(options.dir, '.orca', 'test')
+    const configDir = join(options.dir, LEGACY_DOT_DIR, 'test')
     await mkdir(configDir, { recursive: true })
     // `.orca/` is Orca's generated folder; it keeps itself out of Git.
-    if (!existsSync(join(options.dir, '.orca', '.gitignore'))) {
-      await writeFile(join(options.dir, '.orca', '.gitignore'), '*\n')
+    if (!existsSync(join(options.dir, LEGACY_DOT_DIR, '.gitignore'))) {
+      await writeFile(join(options.dir, LEGACY_DOT_DIR, '.gitignore'), '*\n')
     }
     const config = join(configDir, 'vitest.config.mjs')
     await writeFile(config, pluginVitestConfig(testing))

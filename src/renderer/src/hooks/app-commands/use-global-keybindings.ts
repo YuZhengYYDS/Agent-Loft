@@ -45,6 +45,7 @@ import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyb
 import { selectFloatingWorkspaceShortcutsActive } from '@/store/slices/keybindings/floating-workspace-shortcuts-selector'
 import { isAgentTerminalPreviewTarget } from '../../components/dashboard/terminal-preview/agent-terminal-preview-target'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
+import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../shared/legacy/orca-persisted-names'
 
 /** Register window listeners once; each key event reads the latest committed shortcut state through a ref. */
 export function useGlobalKeybindings(args: {
@@ -92,7 +93,10 @@ export function useGlobalKeybindings(args: {
         terminalShortcutPolicy
       }: Pick<AppShortcutState, 'keybindings' | 'terminalShortcutPolicy'>
     ): void => {
-      if (context !== 'terminal' || (terminalShortcutPolicy ?? 'orca-first') !== 'orca-first') {
+      if (
+        context !== 'terminal' ||
+        (terminalShortcutPolicy ?? LEGACY_SHORTCUT_POLICY_FIRST) !== LEGACY_SHORTCUT_POLICY_FIRST
+      ) {
         return
       }
       showTerminalShortcutCaptureNotification({

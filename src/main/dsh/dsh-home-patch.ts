@@ -1,8 +1,9 @@
 /** Edit only Orca's marker-delimited region in the user-owned YAML patch layer. */
 
 import { DSH_HOOK_EXECUTOR_PACKAGE } from './dsh-hook-packages'
+import { LEGACY_DSH_BLOCK_START } from '../../shared/legacy/orca-persisted-names'
 
-const START_MARKER = '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>'
+const START_MARKER = LEGACY_DSH_BLOCK_START
 const END_MARKER = '# <<< orca-managed-dsh-hooks <<<'
 
 /** DSH targets patch rows by ID, so keep this stable. */

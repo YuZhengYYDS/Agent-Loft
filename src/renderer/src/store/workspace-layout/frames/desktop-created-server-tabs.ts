@@ -3,8 +3,9 @@
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '@/store/types'
 import type { HeldDrawnTabs } from '@/store/workspace-layout/frames/workspace-layout-frame-held-tabs'
+import { LEGACY_STORAGE_DESKTOP_CREATED_SERVER_TABS_V1 } from '../../../../../shared/legacy/orca-persisted-names'
 
-const STORAGE_KEY = 'orca.desktop-created-server-tabs.v1'
+const STORAGE_KEY = LEGACY_STORAGE_DESKTOP_CREATED_SERVER_TABS_V1
 
 type Entry = { environmentId: string; worktreeId: string; ids: Set<string> }
 

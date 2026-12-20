@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react'
 import { usePairedMobileDevices } from '../../mobile/paired-mobile-devices'
+import { LEGACY_STORAGE_MOBILE_SIDEBAR_ONBOARDING_DISMISSED } from '../../../../../shared/legacy/orca-persisted-names'
 
-const DISMISS_KEY = 'orca.mobile.sidebar-onboarding-dismissed'
+const DISMISS_KEY = LEGACY_STORAGE_MOBILE_SIDEBAR_ONBOARDING_DISMISSED
 
 function readDismissed(): boolean {
   try {

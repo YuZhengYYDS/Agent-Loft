@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { LEGACY_RUNTIME_METADATA_FILE_NAME } from '../../legacy/orca-persisted-names'
 
 export type RuntimeTransportMetadata =
   | {
@@ -41,7 +42,7 @@ export function findTransport(
 
 export const PRIMARY_RUNTIME_METADATA_FILE = 'agent-loft-runtime.json'
 // legacy-read: Agent Loft <=1.7.0 and older remote servers publish this name.
-export const LEGACY_RUNTIME_METADATA_FILE = 'orca-runtime.json'
+export const LEGACY_RUNTIME_METADATA_FILE = LEGACY_RUNTIME_METADATA_FILE_NAME
 
 export function getRuntimeMetadataPath(userDataPath: string): string {
   return join(userDataPath, PRIMARY_RUNTIME_METADATA_FILE)

@@ -7,6 +7,7 @@ import { quoteWindowsArgumentLikeLibuv } from '@orca/process-host/windows-comman
 import type { ProcessSpec } from '@orca/process-host/process-spec'
 import { detachInheritedReadable } from '../provider-process/provider-child'
 import type { WindowsJobObjectApi } from './windows-job-object'
+import { LEGACY_AGENT_PIPE_PREFIX } from '../../shared/legacy/orca-persisted-names'
 
 /** Top-level so an inherited output socket retains no reference to its departed child. */
 function destroyEndedSocket(this: Socket): void {
@@ -230,7 +231,7 @@ export function spawnSuspendedChildInJob(
   api: WindowsJobObjectApi,
   job: unknown,
   spec: ProcessSpec,
-  pipePrefix = `\\\\.\\pipe\\orca-agent-${process.pid}-${randomUUID()}`
+  pipePrefix = `${LEGACY_AGENT_PIPE_PREFIX}${process.pid}-${randomUUID()}`
 ): SuspendedJobSpawn | null {
   const { spawnSuspendedInJob, resumeSpawned, terminateSpawned } = api
   const stdio = spec.stdio ?? ['pipe', 'pipe', 'pipe']

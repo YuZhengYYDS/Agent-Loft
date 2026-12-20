@@ -1,3 +1,4 @@
+import { LEGACY_FEATURE_TIP_CLI } from '../../legacy/orca-persisted-names'
 export type FeatureWallTileId =
   | 'tile-01'
   | 'tile-02'
@@ -160,7 +161,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     gifPath: 'tile-09.webp',
     posterPath: 'tile-09.poster.jpg',
     recordedAtPath: 'tile-09.recorded-at.json',
-    owner: 'orca-cli',
+    owner: LEGACY_FEATURE_TIP_CLI,
     docsUrl: 'https://github.com/YuZhengYYDS/Agent-Loft#readme'
   },
   {

@@ -3,6 +3,11 @@ import { z } from 'zod'
 import type { MultiplexerTransport } from '../../protocol/ssh-multiplexer-transport-writer'
 import { SshChannelMultiplexer } from '../../protocol/ssh-channel-multiplexer'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import {
+  LEGACY_RELAY_BRIDGE_CLIENT_ID_PREFIX,
+  LEGACY_RELAY_CLI_METHOD,
+  LEGACY_RELAY_CLI_POST_OUTPUT_METHOD
+} from '../../../../shared/legacy/orca-persisted-names'
 
 const PROTOCOL_VERSION = 1
 const OPEN_CLIENT_TIMEOUT_MS = 10_000
@@ -20,6 +25,11 @@ const OWNER_RETRY_BUDGET_MS = 35_000
 export const REMOTE_CLI_UNAVAILABLE =
   'This terminal was started by an older version of Orca, so orca commands are unavailable ' +
   'in it. Run them in a new terminal on this host.'
+
+/** The relay tells a returning owner from a different client by this id; keep what older versions sent. */
+export function legacyRelayBridgeClientId(targetId: string): string {
+  return `${LEGACY_RELAY_BRIDGE_CLIENT_ID_PREFIX}${targetId}`
+}
 
 export type LegacyRelayOwnerClaim = { ownerGeneration: number; ownerLease: string }
 
@@ -143,12 +153,12 @@ export class LegacyRelayClient {
     // The old relay forwards `orca` commands run inside its terminals to its attached client;
     // without a server this says why instead of "Method not found".
     const closed = new AbortController()
-    mux.onRequest('orca.cli', (params) =>
+    mux.onRequest(LEGACY_RELAY_CLI_METHOD, (params) =>
       cliServer
         ? cliServer.cli(params, closed.signal)
         : Promise.reject(new Error(REMOTE_CLI_UNAVAILABLE))
     )
-    mux.onRequest('orca.cli.postOutput', (params) =>
+    mux.onRequest(LEGACY_RELAY_CLI_POST_OUTPUT_METHOD, (params) =>
       cliServer
         ? cliServer.postOutput(params, closed.signal)
         : Promise.reject(new Error(REMOTE_CLI_UNAVAILABLE))

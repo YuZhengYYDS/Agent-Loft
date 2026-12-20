@@ -4,6 +4,7 @@ import {
   LEGACY_SESSION_COPY_MAX_ASIDES
 } from '../bridges/codex-legacy-session-copy'
 import type { RolloutName } from './codex-rollout-names'
+import { LEGACY_SESSION_COPY_ASIDE_INFIX } from '../../../../shared/legacy/orca-persisted-names'
 
 /**
  * An old session copy's own bytes, kept beside the name once its source was linked in. Only
@@ -28,5 +29,5 @@ export function legacyCopyAsideNames(managedHome: string, stem: string): Rollout
 
 /** A swap's empty reservation or probe: it holds no chat, so it never decides a deletion. */
 export function isEmptyLegacyCopyName(path: string, size: number): boolean {
-  return size === 0 && basename(path).includes(`${LEGACY_SESSION_COPY_ASIDE_SUFFIX}.`)
+  return size === 0 && basename(path).includes(LEGACY_SESSION_COPY_ASIDE_INFIX)
 }

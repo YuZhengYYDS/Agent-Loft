@@ -1,6 +1,7 @@
 import type { JiraIssue } from '../../../../../../shared/jira/jira-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { LEGACY_STORAGE_JIRA_COPY_PROMPT_TEMPLATE_V1 } from '../../../../../../shared/legacy/orca-persisted-names'
 
 export function buildJiraIssuePrompt(issue: JiraIssue): string {
   return `Complete Jira issue ${issue.key}: ${issue.title}\n\n${issue.url}${issue.description?.trim() ? `\n\n${issue.description.trim()}` : ''}`
@@ -43,7 +44,7 @@ export function renderJiraPromptTemplate(
     .trim()
 }
 
-const CUSTOM_TEMPLATE_KEY = 'orca.jira.copy-prompt-template.v1'
+const CUSTOM_TEMPLATE_KEY = LEGACY_STORAGE_JIRA_COPY_PROMPT_TEMPLATE_V1
 export function loadCustomJiraPromptTemplate(): string {
   try {
     return localStorage.getItem(CUSTOM_TEMPLATE_KEY) ?? '$jira-issue\n\n$other-prompt'

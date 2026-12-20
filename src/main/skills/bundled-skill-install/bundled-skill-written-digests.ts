@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import type { BundledSkillObserved } from '../../../shared/skills/bundled/bundled-skill-plan'
 import type { BundledSkillFilesystem } from './bundled-skill-filesystem'
+import { LEGACY_SKILL_DIGESTS_FOLDER } from '../../../shared/legacy/orca-persisted-names'
 
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 
@@ -11,7 +12,7 @@ const SHA256_HEX = /^[0-9a-f]{64}$/u
  */
 export const WRITTEN_DIGESTS_FOLDER = '.agent-loft-skill-digests'
 // legacy-read: Agent Loft <=1.7.0 recorded digests here; startup moves the local folder.
-export const LEGACY_WRITTEN_DIGESTS_FOLDER = '.orca-skill-digests'
+export const LEGACY_WRITTEN_DIGESTS_FOLDER = LEGACY_SKILL_DIGESTS_FOLDER
 
 function writtenDigestPath(
   homeDirectory: string,

@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { prepareOrcadSecretStore } from '../host-runtime/orcad-host-adapters'
+import { LEGACY_DATA_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 export async function prepareOrcadSecretStoreAndMigrate(userDataPath: string): Promise<void> {
   const { getSecretStore } = await import('../../../shared/secure-storage/secret-store')
@@ -10,5 +11,5 @@ export async function prepareOrcadSecretStoreAndMigrate(userDataPath: string): P
   if (await prepareOrcadSecretStore(orcadCredentialRoot(), userDataPath)) {
     await migratePlaintextCredentials(getSecretStore())
   }
-  reportSecretProtectionGap({ dataFile: join(userDataPath, 'orca-data.json') })
+  reportSecretProtectionGap({ dataFile: join(userDataPath, LEGACY_DATA_FILE) })
 }

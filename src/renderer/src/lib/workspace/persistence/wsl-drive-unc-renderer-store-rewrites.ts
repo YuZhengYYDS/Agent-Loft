@@ -17,8 +17,9 @@ import type {
   WslDriveUncRendererKeys
 } from '../../../../../shared/wsl-move/wsl-drive-unc-renderer-store-keys'
 import { WSL_MOVE_RENDERER_REWRITE_STORE_IDS } from '../../../../../shared/wsl-move/wsl-move-renderer-rewrite-types'
+import { LEGACY_STORAGE_WSL_DRIVE_UNC_RENDERER_REWRITES_V1 } from '../../../../../shared/legacy/orca-persisted-names'
 
-const APPLIED_STORAGE_KEY = 'orca.wsl-drive-unc.renderer-rewrites.v1'
+const APPLIED_STORAGE_KEY = LEGACY_STORAGE_WSL_DRIVE_UNC_RENDERER_REWRITES_V1
 const MAX_APPLIED_MARKERS = 256
 
 type StoreId = (typeof WSL_MOVE_RENDERER_REWRITE_STORE_IDS)[number]

@@ -1,7 +1,8 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { LEGACY_DOT_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 // Parallel Orca instances must share one user-wide script path.
 export function getSharedManagedScriptPath(scriptFileName: string): string {
-  return join(homedir(), '.orca', 'agent-hooks', scriptFileName)
+  return join(homedir(), LEGACY_DOT_DIR, 'agent-hooks', scriptFileName)
 }

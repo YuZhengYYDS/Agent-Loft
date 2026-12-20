@@ -29,6 +29,7 @@ import {
 } from './agent-session-history-page-bounds'
 import { shortenedAgentJournalItem } from './agent-session-item-wire-form'
 import { jsonBytes } from './json-string-shortening'
+import { LEGACY_ITEM_ID_PREFIX } from '../../../../../shared/legacy/orca-persisted-names'
 
 /** Reserve room for several rows per page. */
 export const BOUNDED_FRAME_ROW_BYTES = BOUNDED_FRAME_CONTENT_BUDGET_BYTES / 8
@@ -54,9 +55,9 @@ const SEMANTIC_PROVIDER_FRAMES = new Set([
   `claude:${CLAUDE_LOCAL_COMMAND_OUTPUT_FRAME_KIND}`,
   `codex:${CODEX_MODEL_REROUTE_FRAME_KIND}`,
   `codex:${CODEX_AUTO_REVIEW_COMPLETED_FRAME}`,
-  `orca:${AGENT_ACCOUNT_SWITCH_FRAME_KIND}`,
-  `orca:${AGENT_PERMISSION_NEXT_MESSAGE_FRAME_KIND}`,
-  `orca:${BOT_CREATE_OFFER_DESTINATION_FRAME_KIND}`
+  `${LEGACY_ITEM_ID_PREFIX}${AGENT_ACCOUNT_SWITCH_FRAME_KIND}`,
+  `${LEGACY_ITEM_ID_PREFIX}${AGENT_PERMISSION_NEXT_MESSAGE_FRAME_KIND}`,
+  `${LEGACY_ITEM_ID_PREFIX}${BOT_CREATE_OFFER_DESTINATION_FRAME_KIND}`
 ])
 
 function exceedsUtf8Bytes(text: string, maxBytes: number): boolean {

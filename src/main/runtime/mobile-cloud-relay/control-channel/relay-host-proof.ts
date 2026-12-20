@@ -7,9 +7,13 @@ import {
   parseHostChallengeTranscript,
   readTranscriptUint64
 } from '../../hosts/identity/host-challenge-envelope'
+import {
+  LEGACY_RELAY_HOST_CHALLENGE_DOMAIN,
+  LEGACY_RELAY_HOST_PROOF_DOMAIN
+} from '../../../../shared/legacy/orca-persisted-names'
 
-const HOST_PROOF_TRANSCRIPT_DOMAIN = 'orca-relay-host-proof/v1'
-const HOST_CHALLENGE_PLAINTEXT_DOMAIN = 'orca-relay-host-challenge/v1'
+const HOST_PROOF_TRANSCRIPT_DOMAIN = LEGACY_RELAY_HOST_PROOF_DOMAIN
+const HOST_CHALLENGE_PLAINTEXT_DOMAIN = LEGACY_RELAY_HOST_CHALLENGE_DOMAIN
 // Covers routine NTP drift without extending the signed challenge window.
 const RELAY_HOST_PROOF_CLOCK_SKEW_MS = 30_000
 const MAX_HOST_PROOF_CHALLENGE_WINDOW_MS = 10_000

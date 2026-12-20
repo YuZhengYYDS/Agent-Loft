@@ -1,3 +1,8 @@
+import {
+  LEGACY_EXTENSION_API_TOKEN_FILE,
+  LEGACY_EXTENSION_ORIGINAL_MANIFEST_FILE,
+  LEGACY_EXTENSION_WORKER_WRAPPER_FILE
+} from '../../legacy/orca-persisted-names'
 /**
  * Wire contract between Orca's worker API shim and main's per-session protocol handler.
  *
@@ -18,12 +23,12 @@ export const BROWSER_EXTENSION_WORKER_SHIM_FILE = 'orca-extension-api.js'
 /** A classic worker's own script, moved beside its declared path, which Orca's wrapper takes. */
 export const BROWSER_EXTENSION_ORIGINAL_WORKER_FILE = 'orca-original-worker.js'
 /** Older builds' worker wrapper, left in the folders they prepared; this build never loads it. */
-export const BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE = 'orca-background.js'
-export const BROWSER_EXTENSION_WORKER_TOKEN_FILE = 'orca-extension-api-token.json'
+export const BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE = LEGACY_EXTENSION_WORKER_WRAPPER_FILE
+export const BROWSER_EXTENSION_WORKER_TOKEN_FILE = LEGACY_EXTENSION_API_TOKEN_FILE
 /** Orca's content script, listed first in each of the extension's isolated-world content scripts. */
 export const BROWSER_EXTENSION_CONTENT_SCRIPT_FILE = 'orca-content-script-api.js'
 /** The extension's own manifest, kept so a later shim or Orca update can rewrite from it. */
-export const BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE = 'orca-original-manifest.json'
+export const BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE = LEGACY_EXTENSION_ORIGINAL_MANIFEST_FILE
 
 /** Body of every POST; `request` is a BrowserExtensionInvokeRequest for calls, absent for events. */
 export type BrowserExtensionWorkerRequestBody = { token: string; request?: unknown }
