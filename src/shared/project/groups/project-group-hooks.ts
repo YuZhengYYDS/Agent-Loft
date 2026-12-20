@@ -9,8 +9,8 @@ export type GroupHookCheckResult = {
   hasHooks: boolean
   hooks: OrcaHooks | null
   mayNeedUpdate: boolean
-  /** The hooks come from orca.yaml because agent-loft.yaml is missing. */
-  legacyFile?: true
+  /** agent-loft.yaml is missing but an orca.yaml, which is no longer read, exists. */
+  unreadOrcaYaml?: true
   unavailable?: 'wsl-distro-stopped' | 'wsl-distro-unverifiable'
   hookSettings?: RepoHookSettings
   setupRunPolicy: SetupRunPolicy

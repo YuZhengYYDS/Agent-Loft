@@ -120,7 +120,7 @@ export function useSettingsStoreModel() {
   )
 
   const [repoHooksMap, setRepoHooksMap] = useState<
-    Record<string, Pick<HookCheckResult, 'hasHooks' | 'hooks' | 'mayNeedUpdate' | 'legacyFile'>>
+    Record<string, Pick<HookCheckResult, 'hasHooks' | 'hooks' | 'mayNeedUpdate' | 'unreadOrcaYaml'>>
   >({})
   const systemPrefersDark = useSystemPrefersDark()
   const isWindows = isWindowsUserAgent()

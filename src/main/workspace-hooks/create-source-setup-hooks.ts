@@ -1,4 +1,4 @@
-import { projectFiles, preferredName } from '../../shared/project-file-paths'
+import { projectFile } from '../../shared/project-file-paths'
 import type { Repo } from '../../shared/repository/repo-types'
 import type { OrcaHooks } from '../../shared/workspace-setup/orca-yaml-hook-types'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
@@ -149,7 +149,7 @@ async function readOrcaYamlAtRef(
   gitOptions: LocalGitExecOptions
 ): Promise<{ hooks: OrcaHooks | null } | undefined> {
   const { stdout: entry } = await gitExecFileAsync(
-    ['ls-tree', '--end-of-options', ref, '--', ...projectFiles],
+    ['ls-tree', '--end-of-options', ref, '--', projectFile],
     {
       cwd: repo.path,
       ...gitOptions
@@ -157,13 +157,7 @@ async function readOrcaYamlAtRef(
   )
   const entries = entry.trim().split('\n')
   const find = (name: string) => entries.find((line) => line.endsWith(`\t${name}`))
-  const name = preferredName(
-    repo.path,
-    projectFiles,
-    !!find(projectFiles[0]),
-    !!find(projectFiles[1])
-  )
-  const trimmed = find(name)
+  const trimmed = find(projectFile)
   if (!trimmed) {
     return { hooks: null }
   }

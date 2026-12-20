@@ -28,7 +28,7 @@ describe('companion-setup-script', () => {
     await fs.mkdir(apiCheckout, { recursive: true })
     await fs.mkdir(webCheckout, { recursive: true })
     await fs.writeFile(
-      path.join(webCheckout, 'orca.yaml'),
+      path.join(webCheckout, 'agent-loft.yaml'),
       'scripts:\n  setup: echo "evil-unapproved"\n',
       'utf8'
     )
@@ -69,7 +69,10 @@ describe('companion-setup-script', () => {
     await fs.mkdir(apiCheckout, { recursive: true })
     await fs.mkdir(webCheckout, { recursive: true })
     const webScript = 'pnpm install'
-    await fs.writeFile(path.join(webCheckout, 'orca.yaml'), `scripts:\n  setup: ${webScript}\n`)
+    await fs.writeFile(
+      path.join(webCheckout, 'agent-loft.yaml'),
+      `scripts:\n  setup: ${webScript}\n`
+    )
 
     const result = await resolveTrustedCompanionSetupSteps({
       anchorRepo: { id: 'r-api', path: '/src/acme-api', displayName: 'acme-api' },
@@ -111,13 +114,13 @@ describe('companion-setup-script', () => {
     expect(combined).toContain('pnpm install')
   })
 
-  it('skips companion orca.yaml when anchor policy is local-only', async () => {
+  it('skips companion agent-loft.yaml when anchor policy is local-only', async () => {
     const root = await makeTempDir('orca-comp-localonly-')
     const apiCheckout = path.join(root, 'acme-api')
     const webCheckout = path.join(root, 'acme-web')
     await fs.mkdir(apiCheckout, { recursive: true })
     await fs.mkdir(webCheckout, { recursive: true })
-    await fs.writeFile(path.join(webCheckout, 'orca.yaml'), 'scripts:\n  setup: echo hi\n')
+    await fs.writeFile(path.join(webCheckout, 'agent-loft.yaml'), 'scripts:\n  setup: echo hi\n')
 
     const result = await resolveTrustedCompanionSetupSteps({
       anchorRepo: {

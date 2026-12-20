@@ -78,7 +78,10 @@ function getCommandSourcePolicyOptions(
   return [
     {
       policy: 'shared-only',
-      label: t('auto.components.settings.RepositoryHooksSection.d88b6ff88f', 'agent-loft.yaml only'),
+      label: t(
+        'auto.components.settings.RepositoryHooksSection.d88b6ff88f',
+        'agent-loft.yaml only'
+      ),
       description: t(
         'auto.components.settings.RepositoryHooksSection.29397e8bbc',
         'Run only committed repo commands; ignore local commands.'
@@ -221,8 +224,7 @@ export function RepositoryHookCommandSourceSetting({
         ),
         ...translateSearchKeyword(
           'auto.components.settings.RepositoryHooksSection.39da2ae12f',
-          'agent-loft.yaml',
-          { aliases: ['orca.yaml'] }
+          'agent-loft.yaml'
         ),
         ...translateSearchKeyword(
           'auto.components.settings.RepositoryHooksSection.d2b3016c20',

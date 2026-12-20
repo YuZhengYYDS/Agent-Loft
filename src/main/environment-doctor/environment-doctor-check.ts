@@ -31,7 +31,6 @@ export type EnvironmentDoctorDeps = {
   findCommands: (commands: readonly string[]) => Promise<Set<string>>
   detectAgents: () => Promise<string[]>
   readFile: (path: string) => Promise<string | null>
-  projectFile?: (root: string) => Promise<string>
   exists: (path: string) => Promise<boolean>
   isDirectory: (path: string) => Promise<boolean>
   freeBytes: (path: string) => Promise<number | null>

@@ -1,5 +1,5 @@
-import { projectFiles, preferredName } from '../../shared/project-file-paths'
-import { basename, resolve } from 'node:path'
+import { resolve } from 'node:path'
+import { projectFile, unreadProjectFile } from '../../shared/project-file-paths'
 import type { EnvironmentDoctorCheck } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import {
@@ -25,28 +25,22 @@ export async function checkSetup(
     readRepoFile: (relativePath: string) => Promise<string | null>
   }
 ): Promise<EnvironmentDoctorCheck[]> {
-  const file = deps.projectFile
-    ? basename(await deps.projectFile(context.root))
-    : preferredName(
-        context.root,
-        projectFiles,
-        await deps.exists(resolve(context.root, projectFiles[0])),
-        await deps.exists(resolve(context.root, projectFiles[1]))
-      )
-  const checks = await checkSetupScript(deps, context, file)
-  // legacy-read: repositories set up for Agent Loft <=1.6.5 may still have only orca.yaml.
-  return file === projectFiles[1]
+  const checks = await checkSetupScript(deps, context, projectFile)
+  return (await hasOnlyUnreadProjectFile(deps, context.root))
     ? [
-        check(
-          'setup',
-          'setup.legacyFile',
-          'warn',
-          'This repository uses orca.yaml. Agent Loft still reads it while agent-loft.yaml is missing, but a future version will not.',
-          { remediation: 'Rename orca.yaml to agent-loft.yaml (git mv orca.yaml agent-loft.yaml).' }
-        ),
+        check('setup', 'setup.unreadOrcaYaml', 'warn', 'orca.yaml is no longer read.', {
+          remediation: 'Run git mv orca.yaml agent-loft.yaml.'
+        }),
         ...checks
       ]
     : checks
+}
+
+async function hasOnlyUnreadProjectFile(deps: EnvironmentDoctorDeps, root: string) {
+  return (
+    !(await deps.exists(resolve(root, projectFile))) &&
+    (await deps.exists(resolve(root, unreadProjectFile)))
+  )
 }
 
 async function checkSetupScript(

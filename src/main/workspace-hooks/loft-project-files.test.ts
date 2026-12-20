@@ -5,7 +5,6 @@ import {
   writeFileSync,
   readFileSync,
   rmSync,
-  symlinkSync,
   renameSync,
   existsSync
 } from 'node:fs'
@@ -17,9 +16,9 @@ import { normalizeLoadedWorkspaceDirSetting } from '../persistence/applying-sett
 import { getDefaultCreateProjectParent } from '../runtime/repositories/default-create-project-parent'
 import { computeWorktreePath } from '../ipc/worktrees/paths/worktree-logic'
 import { checkSetup } from '../environment-doctor/environment-doctor-setup'
-import { selectedPath, projectFiles } from '../../shared/project-file-paths'
 import { buildKnownOrcaWorkspaceLayouts } from '../../shared/worktree/visibility/ownership'
 import { loadHooks, readHooksFileAsync } from './hooks'
+import { inspectWorkspaceHooks } from './workspace-hook-inspection'
 import { makeHookTestRepo } from './hooks-test-fixtures'
 import {
   readCreateSourceSetupHooks,
@@ -111,36 +110,34 @@ it('opens a registered checkout after two starts and creates only future branche
     expect(getDefaultCreateProjectParent({ ...defaults, workspaceDir: custom })).toBe(custom)
   }
 })
-it('uses only one script on disk and at a git ref, including invalid and dangling primaries', async () => {
-  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+it('ignores orca.yaml on disk, at a git ref and in the doctor, only hinting that it exists', async () => {
   const runSetupScript = vi.fn(async () => ({ code: 0, stdout: '', stderr: '', timedOut: false }))
+  const exists = async (path: string) => existsSync(path)
   const doctor = () =>
-    checkSetup(
-      {
-        projectFile: (directory: string) => selectedPath(directory, projectFiles),
-        runSetupScript
-      } as unknown as Parameters<typeof checkSetup>[0],
-      {
-        root,
-        runSetup: true,
-        impliesInstall: true,
-        checkout: { kind: 'not-checkout' },
-        readRepoFile: async (name) => readFileSync(join(root, name), 'utf8')
-      }
-    )
-  const current = join(root, 'agent-loft.yaml')
+    checkSetup({ runSetupScript, exists } as unknown as Parameters<typeof checkSetup>[0], {
+      root,
+      runSetup: true,
+      impliesInstall: true,
+      checkout: { kind: 'not-checkout' },
+      readRepoFile: async (name) =>
+        existsSync(join(root, name)) ? readFileSync(join(root, name), 'utf8') : null
+    })
+  const hint = async () => {
+    const result = await inspectWorkspaceHooks({ path: root, kind: 'git' })
+    return 'unreadOrcaYaml' in result ? result.unreadOrcaYaml : undefined
+  }
   writeFileSync(join(root, 'orca.yaml'), 'scripts:\n  setup: echo legacy\n')
-  expect(loadHooks(root)?.scripts.setup).toBe('echo legacy')
-  writeFileSync(current, 'scripts:\n  setup: echo primary\n')
-  expect(loadHooks(root)?.scripts.setup).toBe('echo primary')
-  expect((await readHooksFileAsync(root)).hooks?.scripts.setup).toBe('echo primary')
-  await doctor()
-  expect(runSetupScript).toHaveBeenCalledExactlyOnceWith(
-    expect.objectContaining({ script: 'echo primary' })
-  )
+  expect(loadHooks(root)).toBeNull()
+  expect((await readHooksFileAsync(root)).exists).toBe(false)
+  expect(await hint()).toBe(true)
+  expect((await doctor()).map((c) => [c.id, c.status])).toContainEqual([
+    'setup.unreadOrcaYaml',
+    'warn'
+  ])
+  expect(runSetupScript).not.toHaveBeenCalled()
   git(root, 'init', '-b', 'main')
   git(root, 'add', '.')
-  git(root, 'commit', '-m', 'both')
+  git(root, 'commit', '-m', 'legacy only')
   const inspect = () =>
     readCreateSourceSetupHooks({
       repo: { ...makeHookTestRepo(), path: root },
@@ -148,20 +145,18 @@ it('uses only one script on disk and at a git ref, including invalid and danglin
       runtime: {} as CreateSourceSetupHooksRuntime,
       gitOptions: {}
     })
-  expect((await inspect())?.hooks?.scripts.setup).toBe('echo primary')
-  writeFileSync(current, 'scripts: [')
-  git(root, 'commit', '-am', 'broken')
   expect(await inspect()).toEqual({ hooks: null })
-  expect(await readHooksFileAsync(root)).toEqual({ exists: true, hooks: null })
-  expect(loadHooks(root)).toBeNull()
-  await doctor()
-  expect(runSetupScript).toHaveBeenCalledTimes(1)
-  rmSync(current)
-  symlinkSync('absent', current)
-  expect((await readHooksFileAsync(root)).hooks).toBeNull()
-  expect(
-    warning.mock.calls.filter(([msg]) => String(msg).includes('Using only agent-loft.yaml'))
-  ).toHaveLength(1)
+  writeFileSync(join(root, 'agent-loft.yaml'), 'scripts:\n  setup: echo primary\n')
+  git(root, 'add', '.')
+  git(root, 'commit', '-m', 'current')
+  expect(loadHooks(root)?.scripts.setup).toBe('echo primary')
+  expect((await inspect())?.hooks?.scripts.setup).toBe('echo primary')
+  const checks = await doctor()
+  expect(runSetupScript).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ script: 'echo primary' })
+  )
+  expect(JSON.stringify(checks)).not.toContain('orca.yaml')
+  expect(await hint()).toBeUndefined()
 })
 it('scaffolds only the new manifest and refuses an orca-plugin.json folder with a rename hint', async () => {
   const dir = join(root, 'panel')

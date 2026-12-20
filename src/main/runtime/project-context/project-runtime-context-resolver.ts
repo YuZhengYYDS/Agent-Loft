@@ -1,4 +1,5 @@
-import { projectFiles, selectedPath } from '../../../shared/project-file-paths'
+import { join } from 'node:path'
+import { projectFile } from '../../../shared/project-file-paths'
 import fs from 'node:fs/promises'
 import type { Store } from '../../persistence/loading-store/store'
 import type { Project } from '../../../shared/project/project-types'
@@ -120,7 +121,7 @@ async function readLocalOrcaYamlSecrets(
     return undefined
   }
   try {
-    const raw = await fs.readFile(await selectedPath(repo.path, projectFiles), 'utf8')
+    const raw = await fs.readFile(join(repo.path, projectFile), 'utf8')
     return parseOrcaYaml(raw)?.secrets
   } catch {
     return undefined

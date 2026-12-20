@@ -129,8 +129,7 @@ export function OrcaYamlApprovalRow({
         [
           {
             key: 'auto.components.settings.repository.search.603c68b68c',
-            fallback: 'agent-loft.yaml',
-            aliases: ['orca.yaml']
+            fallback: 'agent-loft.yaml'
           },
           {
             key: 'components.settings.RepositoryHooksSection.keywordApprove',

@@ -173,17 +173,17 @@ describe('readHooksFileAsync', () => {
     await expect(readHooksFileAsync(repoDir)).resolves.toEqual({ exists: false, hooks: null })
   })
 
-  it('returns exists=true and hooks=null when orca.yaml is unreadable (non-ENOENT)', async () => {
+  it('returns exists=true and hooks=null when agent-loft.yaml is unreadable (non-ENOENT)', async () => {
     const repoDir = makeTempRepo()
-    // Directory at orca.yaml yields EISDIR, not ENOENT, on every platform.
-    mkdirSync(join(repoDir, 'orca.yaml'))
+    // Directory at agent-loft.yaml yields EISDIR, not ENOENT, on every platform.
+    mkdirSync(join(repoDir, 'agent-loft.yaml'))
 
     await expect(readHooksFileAsync(repoDir)).resolves.toEqual({ exists: true, hooks: null })
   })
 
-  it('returns exists=true and parsed hooks for a valid orca.yaml', async () => {
+  it('returns exists=true and parsed hooks for a valid agent-loft.yaml', async () => {
     const repoDir = makeTempRepo()
-    writeFileSync(join(repoDir, 'orca.yaml'), 'scripts:\n  setup: echo hi\n', 'utf-8')
+    writeFileSync(join(repoDir, 'agent-loft.yaml'), 'scripts:\n  setup: echo hi\n', 'utf-8')
 
     const result = await readHooksFileAsync(repoDir)
     expect(result.exists).toBe(true)

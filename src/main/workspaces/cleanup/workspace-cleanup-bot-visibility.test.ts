@@ -69,7 +69,7 @@ describe('PR 5 manual bot holds and kept-reason receipt visibility', () => {
       g(['commit', '-m', 'init'])
       const activePath = addWorktree('bot/active', join(root, 'a'))
       const sharedPath = addWorktree('bot/shared', join(root, 's'))
-      writeFileSync(join(repoPath, 'orca.yaml'), 'scripts:\n  archive: echo teardown\n')
+      writeFileSync(join(repoPath, 'agent-loft.yaml'), 'scripts:\n  archive: echo teardown\n')
 
       const repo: Repo = { id: 'r1', path: repoPath, displayName: 'a', badgeColor: '', addedAt: 0 }
       const activeId = composeWorktreeId(repo.id, activePath)

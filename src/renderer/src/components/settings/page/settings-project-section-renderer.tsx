@@ -142,7 +142,7 @@ export function renderProjectSettingsSections(
                 repo={repo}
                 yamlHooks={repoHooksState?.hooks ?? null}
                 hasHooksFile={repoHooksState?.hasHooks ?? false}
-                legacyHooksFile={repoHooksState?.legacyFile === true}
+                unreadOrcaYaml={repoHooksState?.unreadOrcaYaml === true}
                 hooksInspectionReady={Boolean(repoHooksState)}
                 mayNeedUpdate={repoHooksState?.mayNeedUpdate ?? false}
                 updateRepo={model.updateRepo}

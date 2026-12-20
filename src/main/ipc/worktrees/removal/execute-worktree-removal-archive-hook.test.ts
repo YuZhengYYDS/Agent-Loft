@@ -48,7 +48,7 @@ async function setupFixture(
   const repoPath = join(scratchDir, 'repo')
   await git(['init', '-q', '-b', 'main', repoPath], scratchDir)
   await writeFile(join(repoPath, 'seed.txt'), 'seed\n')
-  await writeFile(join(repoPath, 'orca.yaml'), orcaYaml)
+  await writeFile(join(repoPath, 'agent-loft.yaml'), orcaYaml)
   await git(['add', '-A'], repoPath)
   const commit =
     '-c user.email=a@b.invalid -c user.name=t -c maintenance.auto=false commit -qm seed'

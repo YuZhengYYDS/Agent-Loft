@@ -52,8 +52,7 @@ export function getRepositoryGitHooksSearchParts(
         repo.displayName,
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.603c68b68c',
-          'agent-loft.yaml',
-          { aliases: ['orca.yaml'] }
+          'agent-loft.yaml'
         ),
         ...translateSearchKeyword(
           'components.settings.RepositoryHooksSection.keywordApprove',
@@ -102,8 +101,7 @@ export function getRepositoryGitHooksSearchParts(
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.9cad92fe77',
-          'agent-loft.yaml hooks',
-          { aliases: ['orca.yaml hooks'] }
+          'agent-loft.yaml hooks'
         ),
         ...translateSearchKeyword('auto.components.settings.repository.search.bf460fded8', 'yaml')
       ]
@@ -133,8 +131,7 @@ export function getRepositoryGitHooksSearchParts(
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.9cad92fe77',
-          'agent-loft.yaml hooks',
-          { aliases: ['orca.yaml hooks'] }
+          'agent-loft.yaml hooks'
         ),
         ...translateSearchKeyword('auto.components.settings.repository.search.bf460fded8', 'yaml')
       ]
@@ -158,8 +155,7 @@ export function getRepositoryGitHooksSearchParts(
         ...translateSearchKeyword('auto.components.settings.repository.search.0432d2fb7c', 'local'),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.603c68b68c',
-          'agent-loft.yaml',
-          { aliases: ['orca.yaml'] }
+          'agent-loft.yaml'
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.fcb8fa8144',
@@ -241,8 +237,7 @@ export function getRepositoryGitHooksSearchParts(
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.603c68b68c',
-          'agent-loft.yaml',
-          { aliases: ['orca.yaml'] }
+          'agent-loft.yaml'
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.bc7e504b8e',

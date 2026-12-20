@@ -46,7 +46,7 @@ const makeRepo = async (name: string, yaml?: string) => {
   const p = join(scratchDir, name)
   await mkdir(p, { recursive: true })
   if (yaml !== undefined) {
-    await writeFile(join(p, 'orca.yaml'), yaml)
+    await writeFile(join(p, 'agent-loft.yaml'), yaml)
   }
   return p
 }
@@ -58,15 +58,15 @@ beforeEach(async () => {
 afterEach(() => rm(scratchDir, { recursive: true, force: true }))
 
 describe('hasEffectiveArchiveScriptAsync performance contracts', () => {
-  it('reads unchanged orca.yaml once across N=10 and 10N=100 lookups, and invalidates on change', async () => {
+  it('reads unchanged agent-loft.yaml once across N=10 and 10N=100 lookups, and invalidates on change', async () => {
     const p = await makeRepo('cached', 'scripts:\n  archive: echo cleanup\n')
     for (let i = 0; i < 110; i += 1) {
       expect(await check(p)).toBe(true)
     }
     expect(reads.count).toBe(1)
 
-    await writeFile(join(p, 'orca.yaml'), 'scripts:\n  setup: echo setup-only\n')
-    await utimes(join(p, 'orca.yaml'), new Date(2e12), new Date(2e12))
+    await writeFile(join(p, 'agent-loft.yaml'), 'scripts:\n  setup: echo setup-only\n')
+    await utimes(join(p, 'agent-loft.yaml'), new Date(2e12), new Date(2e12))
     for (let i = 0; i < 10; i += 1) {
       expect(await check(p)).toBe(false)
     }
@@ -118,8 +118,8 @@ describe('hasEffectiveArchiveScriptAsync performance contracts', () => {
     pauseNext.gate = gate.promise
     const first = check(p)
     await vi.waitFor(() => expect(reads.count).toBe(2))
-    await writeFile(join(p, 'orca.yaml'), 'scripts:\n  archive: echo v2\n')
-    await utimes(join(p, 'orca.yaml'), new Date(2.1e12), new Date(2.1e12))
+    await writeFile(join(p, 'agent-loft.yaml'), 'scripts:\n  archive: echo v2\n')
+    await utimes(join(p, 'agent-loft.yaml'), new Date(2.1e12), new Date(2.1e12))
     expect(await check(p)).toBe(true)
     expect(reads.count).toBe(3)
     gate.resolve()

@@ -22,7 +22,7 @@ afterEach(() => {
 it('does not split an emoji at the transcript head/tail or remediation tail cuts', async () => {
   repoPath = mkdtempSync(join(tmpdir(), 'orca-vm-doctor-'))
   writeFileSync(
-    join(repoPath, 'orca.yaml'),
+    join(repoPath, 'agent-loft.yaml'),
     'environmentRecipes:\n  - id: vm1\n    name: VM\n    create: create-vm\n    destroy: none\n'
   )
   const a7999 = 'a'.repeat(7_999)

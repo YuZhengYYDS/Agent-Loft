@@ -51,7 +51,7 @@ type RepositoryPaneProps = {
   repo: Repo
   yamlHooks: OrcaHooks | null
   hasHooksFile: boolean
-  legacyHooksFile?: boolean
+  unreadOrcaYaml?: boolean
   hooksInspectionReady: boolean
   mayNeedUpdate: boolean
   updateRepo: (
@@ -81,7 +81,7 @@ export function RepositoryPane({
   repo,
   yamlHooks,
   hasHooksFile,
-  legacyHooksFile = false,
+  unreadOrcaYaml = false,
   hooksInspectionReady,
   mayNeedUpdate,
   updateRepo,
@@ -185,7 +185,7 @@ export function RepositoryPane({
         gitRepo={repo}
         yamlHooks={yamlHooks}
         hasHooksFile={hasHooksFile}
-        legacyHooksFile={legacyHooksFile}
+        unreadOrcaYaml={unreadOrcaYaml}
         hooksInspectionReady={hooksInspectionReady}
         mayNeedUpdate={mayNeedUpdate}
         copiedTemplate={copiedTemplate}
