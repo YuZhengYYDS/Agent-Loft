@@ -10,9 +10,10 @@ import {
 import { providerRelayRoute } from '../provider-relay/provider-relay-route'
 import { LEGACY_MCP_SERVER_SET_KEY_INFO } from '../../shared/legacy/orca-persisted-names'
 
-const SECRET_FILE = 'mcp-server-set-key.sealed'
+export const MCP_SERVER_SET_KEY_SECRET_FILE = 'mcp-server-set-key.sealed'
+const SECRET_FILE = MCP_SERVER_SET_KEY_SECRET_FILE
 const SECRET_HEX = /^[0-9a-f]{64}$/
-const DAEMON_START_KEY_INFO = LEGACY_MCP_SERVER_SET_KEY_INFO
+const DAEMON_START_KEY_INFO = 'agent-loft mcp-server-set-key v1'
 
 let secret: Promise<Buffer | null> | null = null
 let runOnly: Buffer | null = null
@@ -48,6 +49,13 @@ function daemonStartSecret(): Promise<Buffer> {
   return inFlightDaemonKey
 }
 
+/** A daemon 1.7.x started keeps the agents it kept matching under the old purpose. */
+function startKeyPurpose(client: { getDaemonIdentity(): { loftStartKey?: true } | null }): string {
+  return client.getDaemonIdentity()?.loftStartKey
+    ? DAEMON_START_KEY_INFO
+    : LEGACY_MCP_SERVER_SET_KEY_INFO
+}
+
 async function resolveDaemonStartSecret(): Promise<Buffer> {
   const client = await providerRelayRoute()
     ?.current()
@@ -57,7 +65,7 @@ async function resolveDaemonStartSecret(): Promise<Buffer> {
     if (daemonStartKey?.nonce === nonce) {
       return daemonStartKey.key
     }
-    const derived = client.deriveStartKey?.(DAEMON_START_KEY_INFO) ?? null
+    const derived = client.deriveStartKey?.(startKeyPurpose(client)) ?? null
     if (derived) {
       daemonStartKey = { nonce: derived.launchNonce, key: derived.key }
       return derived.key
@@ -70,7 +78,7 @@ async function resolveDaemonStartSecret(): Promise<Buffer> {
       return fallback
     }
     if (currentNonce) {
-      const retried = client.deriveStartKey?.(DAEMON_START_KEY_INFO) ?? null
+      const retried = client.deriveStartKey?.(startKeyPurpose(client)) ?? null
       if (retried) {
         daemonStartKey = { nonce: retried.launchNonce, key: retried.key }
         return retried.key

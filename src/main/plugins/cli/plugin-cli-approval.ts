@@ -1,6 +1,6 @@
 import {
   buildPluginApprovalRequest,
-  pluginApprovalFingerprint,
+  matchesPluginApprovalFingerprint,
   PluginApprovalRequiredError,
   pluginNeedsCliApproval,
   PluginNotFoundError,
@@ -85,7 +85,7 @@ export async function approvePluginFromCli(input: {
     if (input.approvalFingerprint === undefined) {
       throw new PluginApprovalRequiredError(request)
     }
-    if (input.approvalFingerprint !== pluginApprovalFingerprint(subject(plugin))) {
+    if (!matchesPluginApprovalFingerprint(subject(plugin), input.approvalFingerprint)) {
       throw new PluginApprovalRequiredError(request, true)
     }
   }

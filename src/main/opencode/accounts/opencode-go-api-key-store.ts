@@ -3,7 +3,8 @@ import { LEGACY_OPENCODE_GO_API_KEY_ENVELOPE } from '../../../shared/legacy/orca
 
 const store = createEncryptedApiKeyFileStore({
   fileName: 'opencode-go-api-key.enc',
-  envelopePrefix: LEGACY_OPENCODE_GO_API_KEY_ENVELOPE,
+  envelopePrefix: 'agent-loft-opencode-go-api-key:v1:',
+  legacyEnvelopePrefix: LEGACY_OPENCODE_GO_API_KEY_ENVELOPE,
   providerLabel: 'OpenCode Go',
   logScope: 'opencode-go'
 })

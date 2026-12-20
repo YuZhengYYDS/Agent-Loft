@@ -198,6 +198,7 @@ export class DaemonClientConnections {
                 ...(identity.toolRelayFront ? { toolRelayFront: true } : {}),
                 ...(windowsReleasableHostJob ? { windowsReleasableHostJob: true } : {}),
                 ...(this.options.isRetainedForChats?.() ? { retainedForChats: true } : {}),
+                loftStartKey: true,
                 pid: process.pid,
                 startedAtMs: identity.startedAtMs,
                 launchNonce: identity.launchNonce,

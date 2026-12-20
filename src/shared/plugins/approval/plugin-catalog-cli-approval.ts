@@ -16,9 +16,25 @@ export type PluginCatalogApprovalRequest = {
 }
 
 /** Bound to the exact URL and branch added, so approving one catalog never adds another. */
-export function pluginCatalogApprovalFingerprint(source: { url: string; ref: string }): string {
-  const canonical = JSON.stringify([LEGACY_PLUGIN_CATALOG_APPROVAL_DOMAIN, source.url, source.ref])
+export function pluginCatalogApprovalFingerprint(
+  source: { url: string; ref: string },
+  domain = 'agent-loft-plugin-catalog-approval-v1'
+): string {
+  const canonical = JSON.stringify([domain, source.url, source.ref])
   return `cat1-${createHash('sha256').update(canonical).digest('hex').slice(0, 32)}`
+}
+
+/** A `--approve` value a 1.7.x host printed still names the same catalog. */
+export function matchesPluginCatalogApprovalFingerprint(
+  source: { url: string; ref: string },
+  fingerprint: string | undefined
+): boolean {
+  return (
+    fingerprint !== undefined &&
+    (fingerprint === pluginCatalogApprovalFingerprint(source) ||
+      fingerprint ===
+        pluginCatalogApprovalFingerprint(source, LEGACY_PLUGIN_CATALOG_APPROVAL_DOMAIN))
+  )
 }
 
 export function buildPluginCatalogApprovalRequest(source: {

@@ -3,7 +3,10 @@ import type {
   AgentJournalRenderItem
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { parseAgentJournalItemKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { claudePromptUuidForSubmission } from '../../claude/structured/lifecycle/claude-structured-session-id'
+import {
+  claudePromptUuidForSubmission,
+  legacyClaudePromptUuidForSubmission
+} from '../../claude/structured/lifecycle/claude-structured-session-id'
 import { JOURNAL_KEY_BATCH_KEYS, journalKeyBatch } from './journal-key-batches'
 
 export const JOURNAL_HISTORY_ITEMS_LIMIT = 4_096
@@ -280,9 +283,15 @@ export function readClaudeHistoryPrompts(
     if (parseAgentJournalItemKey(itemId)?.provider !== 'orca') {
       continue
     }
-    const uuid = claudePromptUuidForSubmission(sessionId, itemId)
-    if (wanted.has(uuid)) {
-      result.push({ uuid, itemId })
+    // History a 1.7.x build sent carries the old-domain uuid.
+    for (const uuid of [
+      claudePromptUuidForSubmission(sessionId, itemId),
+      legacyClaudePromptUuidForSubmission(sessionId, itemId)
+    ]) {
+      if (wanted.has(uuid)) {
+        result.push({ uuid, itemId })
+        break
+      }
     }
   }
   return result

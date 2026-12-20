@@ -25,15 +25,17 @@ import {
   ORCAD_PLAINTEXT_SECRETS_ENV
 } from './loftd-secret-protection-gap'
 import {
-  deriveLoftdSealingKey,
+  deriveLoftdSealingKeys,
+  matchesLoftdSealingKeyCheck,
   LOFTD_MASTER_KEY_BYTES,
-  loftdSealingKeyCheck
+  loftdSealingKeyCheck,
+  type LoftdSealingKeys
 } from './loftd-secret-sealing'
 
 export type StoreState =
   | { kind: 'pending' }
   | { kind: 'plaintext'; reason: string }
-  | { kind: 'ready'; key: Buffer; gap: string | null }
+  | { kind: 'ready'; keys: LoftdSealingKeys; gap: string | null }
   | { kind: 'unavailable'; message: string }
 
 export type LoftdSecretStorePrepareOptions = {
@@ -68,7 +70,7 @@ function newFileRecord(machineId: string | null): StoredKeyState {
     backend: 'host-file',
     key: master.toString('base64'),
     hostBound: machineId !== null,
-    check: loftdSealingKeyCheck(deriveLoftdSealingKey(master, machineId ?? ''))
+    check: loftdSealingKeyCheck(deriveLoftdSealingKeys(master, machineId ?? ''))
   }
 }
 
@@ -81,7 +83,7 @@ async function migrateKeyringRecord(
   const found = reader ? await reader(stored.account) : { failure: 'no OS keyring is reachable' }
   const master = 'key' in found ? decodeMasterKey(found.key) : null
   const matches =
-    master !== null && loftdSealingKeyCheck(deriveLoftdSealingKey(master, '')) === stored.check
+    master !== null && matchesLoftdSealingKeyCheck(deriveLoftdSealingKeys(master, ''), stored.check)
   const record: StoredKeyState =
     master && matches
       ? {
@@ -143,11 +145,11 @@ async function loadStoredRecord(
   if (!master || binding === null) {
     return unavailable('this machine no longer reports the machine ID its key is bound to')
   }
-  const key = deriveLoftdSealingKey(master, binding)
-  if (loftdSealingKeyCheck(key) !== stored.check) {
+  const keys = deriveLoftdSealingKeys(master, binding)
+  if (!matchesLoftdSealingKeyCheck(keys, stored.check)) {
     return unavailable('its key is bound to a different machine ID')
   }
-  return { kind: 'ready', key, gap: describeLoftdHostKeyGap(stored.hostBound) }
+  return { kind: 'ready', keys, gap: describeLoftdHostKeyGap(stored.hostBound) }
 }
 
 /**

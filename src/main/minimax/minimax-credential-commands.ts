@@ -4,6 +4,7 @@ import {
   getMiniMaxSessionCookieProtection,
   hasMiniMaxSessionCookie,
   COOKIE_ENVELOPE_PREFIX,
+  LEGACY_COOKIE_ENVELOPE_PREFIX,
   getMiniMaxCookiePath,
   saveMiniMaxSessionCookie
 } from './minimax-cookie-store'
@@ -47,6 +48,7 @@ async function cookieUnreadable(): Promise<ReturnType<typeof savedCredentialUnre
   return savedCredentialUnreadable({
     path: getMiniMaxCookiePath(),
     envelopePrefix: COOKIE_ENVELOPE_PREFIX,
+    legacyEnvelopePrefix: LEGACY_COOKIE_ENVELOPE_PREFIX,
     legacyRaw: true
   })
 }

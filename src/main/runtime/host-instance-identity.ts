@@ -66,11 +66,20 @@ export class HostIdentityRotationNotStartedError extends Error {
   }
 }
 
-export function hostInstanceIdFromEnv(env: NodeJS.ProcessEnv = process.env): string | null {
+const HOST_INSTANCE_DOMAIN = 'agent-loft-host-instance\0'
+
+function instanceIdUnder(domain: string, env: NodeJS.ProcessEnv): string | null {
   const raw = (env.AGENT_LOFT_INSTANCE_ID ?? env[LOFT_INSTANCE_ID_ENV])?.trim()
-  return raw
-    ? createHash('sha256').update(`${LEGACY_HOST_INSTANCE_DOMAIN}${raw}`).digest('hex')
-    : null
+  return raw ? createHash('sha256').update(`${domain}${raw}`).digest('hex') : null
+}
+
+export function hostInstanceIdFromEnv(env: NodeJS.ProcessEnv = process.env): string | null {
+  return instanceIdUnder(HOST_INSTANCE_DOMAIN, env)
+}
+
+/** What 1.7.x recorded for the same variable; read only to re-record it under the new domain. */
+export function legacyHostInstanceIdFromEnv(env: NodeJS.ProcessEnv = process.env): string | null {
+  return instanceIdUnder(LEGACY_HOST_INSTANCE_DOMAIN, env)
 }
 
 function isMissing(error: unknown): boolean {
@@ -273,7 +282,8 @@ export function rotateHostIdentity(
 export function ensureHostInstanceIdentity(
   userDataPath: string,
   instanceId: string | null = hostInstanceIdFromEnv(),
-  write: HostIdentityWrite = writeDurableSecureJsonFile
+  write: HostIdentityWrite = writeDurableSecureJsonFile,
+  legacyInstanceId: string | null = legacyHostInstanceIdFromEnv()
 ): HostIdentityOutcome {
   const markerPath = join(userDataPath, HOST_INSTANCE_FILENAME)
   const { marker: stored, malformed } = readMarkerFile(markerPath)
@@ -292,6 +302,13 @@ export function ensureHostInstanceIdentity(
     discardStagedIdentity(userDataPath)
   }
   if (!instanceId || stored?.instanceId === instanceId) {
+    return { kind: 'unchanged' }
+  }
+  // The same instance as 1.7.x recorded it: re-record, never rotate. A failed write retries next start.
+  if (stored?.instanceId && stored.instanceId === legacyInstanceId) {
+    try {
+      write(markerPath, markerFor(instanceId))
+    } catch {}
     return { kind: 'unchanged' }
   }
   if (!stored?.instanceId) {

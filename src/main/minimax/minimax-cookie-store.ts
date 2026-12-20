@@ -10,9 +10,11 @@ import { profileStateRoot } from '../bots/profile-state-root'
 import { join } from 'node:path'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
 import { LEGACY_MINIMAX_COOKIE_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
+import { credentialEnvelopePrefixOf } from '../credentials/credential-envelope-prefix'
 
 const MINIMAX_COOKIE_FILE = 'minimax-session-cookie.enc'
-export const COOKIE_ENVELOPE_PREFIX = LEGACY_MINIMAX_COOKIE_ENVELOPE
+export const COOKIE_ENVELOPE_PREFIX = 'agent-loft-minimax-cookie:v1:'
+export const LEGACY_COOKIE_ENVELOPE_PREFIX = LEGACY_MINIMAX_COOKIE_ENVELOPE
 let cachedMiniMaxCookie: string | null = null
 let warnedMiniMaxCookieStatusHardenFailure = false
 
@@ -35,10 +37,14 @@ function encodeCookieEnvelope(kind: MiniMaxCookieEnvelope['kind'], payload: Buff
 
 function decodeCookieEnvelope(raw: Buffer): MiniMaxCookieEnvelope | null {
   const text = raw.toString('utf8')
-  if (!text.startsWith(COOKIE_ENVELOPE_PREFIX)) {
+  const prefix = credentialEnvelopePrefixOf(text, {
+    envelopePrefix: COOKIE_ENVELOPE_PREFIX,
+    legacyEnvelopePrefix: LEGACY_COOKIE_ENVELOPE_PREFIX
+  })
+  if (prefix === null) {
     return null
   }
-  const rest = text.slice(COOKIE_ENVELOPE_PREFIX.length)
+  const rest = text.slice(prefix.length)
   const separator = rest.indexOf(':')
   if (separator === -1) {
     throw new Error('MiniMax session cookie could not be decrypted')

@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto'
-import {
-  LEGACY_CLAUDE_PROMPT_UUID_DOMAIN,
-  LEGACY_CLAUDE_SESSION_UUID_PREFIX
-} from '../../../../shared/legacy/orca-persisted-names'
+import { LEGACY_CLAUDE_PROMPT_UUID_DOMAIN } from '../../../../shared/legacy/orca-persisted-names'
+
+// Once a chat has a head, Claude's own id is stored; these only name conversations not yet begun.
+const SESSION_UUID_PREFIX = 'agent-loft-claude:'
+const PROMPT_UUID_DOMAIN = 'agent-loft-claude:prompt'
 
 /** A stable UUID (v4 layout) for the Claude conversation behind an Orca chat. */
 export function claudeSessionIdForLoftSession(
@@ -11,18 +12,26 @@ export function claudeSessionIdForLoftSession(
 ): string {
   return stableUuid(
     clearOperationId
-      ? `${LEGACY_CLAUDE_SESSION_UUID_PREFIX}${sessionId}:context-clear:${clearOperationId}`
-      : `${LEGACY_CLAUDE_SESSION_UUID_PREFIX}${sessionId}`
+      ? `${SESSION_UUID_PREFIX}${sessionId}:context-clear:${clearOperationId}`
+      : `${SESSION_UUID_PREFIX}${sessionId}`
   )
 }
 
 /** Stable across retries so a rewind always names the same conversation. */
 export function claudeSessionIdForRewind(sessionId: string, rewindOperationId: string): string {
-  return stableUuid(`${LEGACY_CLAUDE_SESSION_UUID_PREFIX}${sessionId}:rewind:${rewindOperationId}`)
+  return stableUuid(`${SESSION_UUID_PREFIX}${sessionId}:rewind:${rewindOperationId}`)
 }
 
 /** Fresh submissions have fresh keys; only provably unwritten input may reuse one. */
 export function claudePromptUuidForSubmission(
+  sessionId: string,
+  submissionItemKey: string
+): string {
+  return stableUuid(JSON.stringify([PROMPT_UUID_DOMAIN, sessionId, submissionItemKey]))
+}
+
+/** The uuid 1.7.x sent for the same submission; Claude transcripts it wrote still carry it. */
+export function legacyClaudePromptUuidForSubmission(
   sessionId: string,
   submissionItemKey: string
 ): string {

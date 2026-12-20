@@ -15,7 +15,8 @@ import { LEGACY_OPENAI_COMPATIBLE_SPEECH_ENVELOPE } from '../../shared/legacy/or
 // URL, model and key are sealed together so a key can never be sent to a host it wasn't saved for.
 const store = createEncryptedApiKeyFileStore({
   fileName: 'openai-compatible-speech-provider.enc',
-  envelopePrefix: LEGACY_OPENAI_COMPATIBLE_SPEECH_ENVELOPE,
+  envelopePrefix: 'agent-loft-openai-compatible-speech:v1:',
+  legacyEnvelopePrefix: LEGACY_OPENAI_COMPATIBLE_SPEECH_ENVELOPE,
   providerLabel: 'OpenAI-compatible speech provider',
   logScope: 'speech'
 })

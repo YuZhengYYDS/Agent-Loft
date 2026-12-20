@@ -1,9 +1,10 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import type * as Os from 'node:os'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { _resetSecretStoreForTests, setSecretStore } from '../../shared/secure-storage/secret-store'
+import { LEGACY_DEEPSEEK_API_KEY_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
 
 const homeState = vi.hoisted(() => ({ dir: '' }))
 
@@ -23,7 +24,8 @@ import type { ProviderRateLimits } from '../../shared/agent-usage/rate-limits/ra
 function createStoreInstance() {
   return createEncryptedApiKeyFileStore({
     fileName: 'deepseek-api-key.enc',
-    envelopePrefix: 'orca-deepseek-api-key:v1:',
+    envelopePrefix: 'agent-loft-deepseek-api-key:v1:',
+    legacyEnvelopePrefix: LEGACY_DEEPSEEK_API_KEY_ENVELOPE,
     providerLabel: 'DeepSeek',
     logScope: 'deepseek'
   })
@@ -93,12 +95,28 @@ describe('createEncryptedApiKeyFileStore cross-process invalidation', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     writeFileSync(
       processA.envelopeFile().path,
-      `orca-deepseek-api-key:v1:encrypted:${Buffer.from('other-app-seal', 'utf8').toString('base64')}`,
+      `agent-loft-deepseek-api-key:v1:encrypted:${Buffer.from('other-app-seal', 'utf8').toString('base64')}`,
       'utf8'
     )
     await expect(processA.read()).rejects.toThrow('DeepSeek API key could not be decrypted')
     await expect(processA.read()).rejects.toThrow('DeepSeek API key could not be decrypted')
     errorSpy.mockRestore()
+  })
+
+  it('reads a key 1.7.x saved under its prefix and saves it back under the new one', async () => {
+    const store = createStoreInstance()
+    const sealed = Buffer.from('sealed:sk-from-1.7', 'utf8').toString('base64')
+    writeFileSync(
+      store.envelopeFile().path,
+      `${LEGACY_DEEPSEEK_API_KEY_ENVELOPE}encrypted:${sealed}`,
+      'utf8'
+    )
+    expect(await store.read()).toBe('sk-from-1.7')
+    await store.save('sk-from-1.7')
+    expect(readFileSync(store.envelopeFile().path, 'utf8')).toBe(
+      `agent-loft-deepseek-api-key:v1:encrypted:${sealed}`
+    )
+    expect(await createStoreInstance().read()).toBe('sk-from-1.7')
   })
 
   it('stops sending forgotten bearer and uses rotated bearer in DeepSeek usage polling, even during Retry-After', async () => {

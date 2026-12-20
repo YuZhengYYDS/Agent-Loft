@@ -51,6 +51,7 @@ import {
   PROFILE_FILE_NAMES,
   type ProfileFileName
 } from '../../shared/loft-persisted-names'
+import { rekeyPluginMarketplaceSources } from '../plugins/catalog/plugin-marketplace-source-rekey'
 
 export type ProfileMigrationContext = MigrationStepContext & { holders?: LegacyHolderHooks }
 
@@ -182,6 +183,20 @@ export const PROFILE_STEPS: readonly MigrationStep<ProfileMigrationContext>[] = 
   {
     id: '1.8.0/codex-hooks-backup',
     run: (context) => legacyHolderDeferral(context) ?? moveCodexHooksBackup(context)
+  },
+  {
+    id: '1.8.0/plugin-marketplace-ids',
+    run: (context) => {
+      const deferral = legacyHolderDeferral(context)
+      if (deferral) {
+        return deferral
+      }
+      const rekeyed = rekeyPluginMarketplaceSources(context.root)
+      if (rekeyed.length > 0) {
+        context.log(`re-keyed ${rekeyed.length} plugin catalog source(s)`)
+      }
+      return { status: 'done' }
+    }
   }
 ]
 

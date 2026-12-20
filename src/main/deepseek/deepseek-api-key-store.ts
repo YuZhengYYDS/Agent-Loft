@@ -1,11 +1,12 @@
 import { createEncryptedApiKeyFileStore } from '../credentials/encrypted-api-key-file-store'
 import { LEGACY_DEEPSEEK_API_KEY_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
 
-export const DEEPSEEK_API_KEY_ENVELOPE_PREFIX = LEGACY_DEEPSEEK_API_KEY_ENVELOPE
+export const DEEPSEEK_API_KEY_ENVELOPE_PREFIX = 'agent-loft-deepseek-api-key:v1:'
 
 const deepSeekApiKeyStore = createEncryptedApiKeyFileStore({
   fileName: 'deepseek-api-key.enc',
   envelopePrefix: DEEPSEEK_API_KEY_ENVELOPE_PREFIX,
+  legacyEnvelopePrefix: LEGACY_DEEPSEEK_API_KEY_ENVELOPE,
   providerLabel: 'DeepSeek',
   logScope: 'deepseek'
 })

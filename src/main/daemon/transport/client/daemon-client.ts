@@ -191,7 +191,7 @@ export class DaemonClient {
       this.authenticatedStartKey = token.replaceAuthenticatedStartBaseKey(
         this.authenticatedStartKey,
         hello.token,
-        controlHello.identity?.launchNonce
+        controlHello.identity
       )
       this.connected = true
       this.observedAuthenticatedDisconnect = false

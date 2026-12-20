@@ -196,6 +196,7 @@ describe('a profile a live 1.7.x process still uses', () => {
       '1.8.0/profile-files',
       '1.8.0/codex-home-files',
       '1.8.0/codex-hooks-backup',
+      '1.8.0/plugin-marketplace-ids',
       '1.8.0/databases',
       '1.8.0/browser-partitions'
     ]

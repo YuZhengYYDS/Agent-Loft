@@ -4,7 +4,8 @@ import { LEGACY_COMPOSIO_API_KEY_ENVELOPE } from '../../shared/legacy/orca-persi
 
 const store = createEncryptedApiKeyFileStore({
   fileName: 'composio-api-key.enc',
-  envelopePrefix: LEGACY_COMPOSIO_API_KEY_ENVELOPE,
+  envelopePrefix: 'agent-loft-composio-api-key:v1:',
+  legacyEnvelopePrefix: LEGACY_COMPOSIO_API_KEY_ENVELOPE,
   providerLabel: 'Composio',
   logScope: 'composio'
 })

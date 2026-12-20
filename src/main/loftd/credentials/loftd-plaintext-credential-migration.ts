@@ -19,18 +19,26 @@ import { getSecretPath as getBitbucketSecretPath } from '../../bitbucket/credent
 import { getOpenAiKeyPath } from '../../speech/openai-api-key-store'
 import {
   API_KEY_ENVELOPE_PREFIX,
-  getZcodePlanApiKeyPath
+  getZcodePlanApiKeyPath,
+  LEGACY_API_KEY_ENVELOPE_PREFIX
 } from '../../zcode/zcode-plan-api-key-store'
-import { COOKIE_ENVELOPE_PREFIX, getMiniMaxCookiePath } from '../../minimax/minimax-cookie-store'
+import {
+  COOKIE_ENVELOPE_PREFIX,
+  getMiniMaxCookiePath,
+  LEGACY_COOKIE_ENVELOPE_PREFIX
+} from '../../minimax/minimax-cookie-store'
+import { credentialEnvelopePrefixOf } from '../../credentials/credential-envelope-prefix'
 import { miniMaxApiKeyEnvelopeFile } from '../../minimax/minimax-api-key-store'
 import { deepSeekApiKeyEnvelopeFile } from '../../deepseek/deepseek-api-key-store'
 import { openCodeGoApiKeyEnvelopeFile } from '../../opencode/accounts/opencode-go-api-key-store'
 import { composioKeyEnvelopeFile } from '../../composio/composio-key-store'
 import { openAiCompatibleSpeechProviderEnvelopeFile } from '../../speech/openai-compatible-speech-provider-store'
 
-type PlaintextCredentialTarget = {
+export type PlaintextCredentialTarget = {
   path: string
   envelopePrefix?: string
+  /** The prefix 1.7.x wrote; the file is rewritten under `envelopePrefix`. */
+  legacyEnvelopePrefix?: string
   /** Legacy files can contain bare credentials without an envelope. */
   raw?: boolean
 }
@@ -51,15 +59,24 @@ export function loftdCredentialRoot(): string {
   return profileStateRoot()
 }
 
-function listPlaintextCredentialTargets(): PlaintextCredentialTarget[] {
+export function listPlaintextCredentialTargets(): PlaintextCredentialTarget[] {
   return [
     { path: getWorkspaceTokenPath(LEGACY_WORKSPACE_ID), raw: true },
     ...encFilesIn(getWorkspaceTokenDir()).map((path) => ({ path, raw: true })),
     ...encFilesIn(getJiraTokenDir()).map((path) => ({ path, raw: true })),
     { path: getBitbucketSecretPath(), raw: true },
     { path: getOpenAiKeyPath(), raw: true },
-    { path: getMiniMaxCookiePath(), envelopePrefix: COOKIE_ENVELOPE_PREFIX, raw: true },
-    { path: getZcodePlanApiKeyPath(), envelopePrefix: API_KEY_ENVELOPE_PREFIX },
+    {
+      path: getMiniMaxCookiePath(),
+      envelopePrefix: COOKIE_ENVELOPE_PREFIX,
+      legacyEnvelopePrefix: LEGACY_COOKIE_ENVELOPE_PREFIX,
+      raw: true
+    },
+    {
+      path: getZcodePlanApiKeyPath(),
+      envelopePrefix: API_KEY_ENVELOPE_PREFIX,
+      legacyEnvelopePrefix: LEGACY_API_KEY_ENVELOPE_PREFIX
+    },
     miniMaxApiKeyEnvelopeFile(),
     deepSeekApiKeyEnvelopeFile(),
     openCodeGoApiKeyEnvelopeFile(),
@@ -74,8 +91,11 @@ async function sealTarget(store: SecretStore, target: PlaintextCredentialTarget)
   hardenExistingSecureFile(target.path)
   const unchanged = (): boolean => readFileSync(target.path).equals(original)
   const text = original.toString('utf8')
-  if (target.envelopePrefix && text.startsWith(target.envelopePrefix)) {
-    const plaintextTag = `${target.envelopePrefix}plaintext:`
+  const prefix = target.envelopePrefix
+    ? credentialEnvelopePrefixOf(text, { ...target, envelopePrefix: target.envelopePrefix })
+    : null
+  if (target.envelopePrefix && prefix !== null) {
+    const plaintextTag = `${prefix}plaintext:`
     if (!text.startsWith(plaintextTag)) {
       return false
     }
