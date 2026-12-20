@@ -4,7 +4,7 @@ import { LEGACY_ITEMS_MAIL_SENDER } from '../legacy/orca-persisted-names'
 export const BOT_ITEM_MAIL_SENDERS = ['agent-loft:items', LEGACY_ITEMS_MAIL_SENDER] as const
 
 /** The sender item mail names (ITEMS_MAIL_SENDER). */
-export const BOT_ITEM_MAIL_SENDER = BOT_ITEM_MAIL_SENDERS[0]
+export const BOT_ITEM_MAIL_SENDER: string = BOT_ITEM_MAIL_SENDERS[0]
 
 export function isBotItemMailSender(value: unknown): boolean {
   return BOT_ITEM_MAIL_SENDERS.some((sender) => sender === value)
