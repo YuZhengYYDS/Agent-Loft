@@ -10,7 +10,12 @@ export function formatPluginSchemaPath(path: readonly PropertyKey[]): string {
   let formatted = ''
   for (const segment of path) {
     formatted +=
-      typeof segment === 'number' ? `[${segment}]` : `${formatted ? '.' : ''}${String(segment)}`
+      typeof segment === 'number'
+        ? `[${segment}]`
+        : // Why brackets: `engines["agent-loft"]` is how a manifest key with a dash is written.
+          typeof segment === 'string' && !/^[A-Za-z_$][\w$]*$/.test(segment)
+          ? `[${JSON.stringify(segment)}]`
+          : `${formatted ? '.' : ''}${String(segment)}`
   }
   return formatted || '(root)'
 }

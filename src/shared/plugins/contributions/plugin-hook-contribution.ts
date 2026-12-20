@@ -18,7 +18,7 @@ export const PLUGIN_HOOK_LIMIT = PLUGIN_HOOK_NAMES.length
 
 export type PluginHookName = (typeof PLUGIN_HOOK_NAMES)[number]
 
-/** The release each hook arrived in; engines.orca must cover every one a plugin lists. */
+/** The release each hook arrived in; engines["agent-loft"] must cover every one a plugin lists. */
 export const PLUGIN_HOOK_SINCE: Record<PluginHookName, string> = {
   'terminal.send': PLUGIN_HOOKS_SINCE,
   'workspace.create.before': PLUGIN_HOOKS_SINCE,
@@ -40,7 +40,7 @@ export function isPluginHookName(name: string): name is PluginHookName {
 export const pluginHookContributionSchema = z
   .object({
     event: z.enum(PLUGIN_HOOK_NAMES).meta({
-      ...pluginFieldDoc('Hook the worker handles with `orca.hooks.on`.', PLUGIN_HOOKS_SINCE),
+      ...pluginFieldDoc('Hook the worker handles with `loft.hooks.on`.', PLUGIN_HOOKS_SINCE),
       [PLUGIN_ENUM_SINCE_KEY]: PLUGIN_HOOK_SINCE
     }),
     onError: z

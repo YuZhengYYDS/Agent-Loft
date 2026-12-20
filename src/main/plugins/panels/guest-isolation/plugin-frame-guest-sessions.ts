@@ -146,7 +146,7 @@ function ensureSession(frameKey: string): Promise<Session> {
 
 // Why the app path: resources/ ships inside app.asar, and dev and e2e run from the checkout.
 const readDeclarativeRuntime = (): Promise<Uint8Array> =>
-  readFile(join(app.getAppPath(), 'resources', 'plugins', 'declarative', 'orca-runtime.mjs'))
+  readFile(join(app.getAppPath(), 'resources', 'plugins', 'declarative', 'agent-loft-runtime.mjs'))
 
 /** The URL a contribution's guest loads: its HTML entry, or Orca's host page for a module. */
 function contributionUrl(

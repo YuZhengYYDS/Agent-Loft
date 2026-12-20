@@ -1,10 +1,10 @@
-// Orca components panel catalog 2 (since Orca 1.4.247) and later: layout and feedback components.
-// Part of the `orca` module with orca.d.ts, orca-components.d.ts and orca-components-data.d.ts.
+// Agent Loft components panel catalog 2 (since Agent Loft 1.4.247) and later: layout and feedback components.
+// Part of the `agent-loft` module with agent-loft.d.ts, agent-loft-components.d.ts and agent-loft-components-data.d.ts.
 
-declare module 'orca' {
-  import type { Align, Gap, IconName, Leaf, OrcaComponent, Tone, WithChildren } from 'orca'
+declare module 'agent-loft' {
+  import type { Align, Gap, IconName, Leaf, LoftComponent, Tone, WithChildren } from 'agent-loft'
 
-  /** Holds only `Tab`; Orca draws the selected tab's children. */
+  /** Holds only `Tab`; Agent Loft draws the selected tab's children. */
   export type TabsProps = WithChildren & {
     label: string
     value?: string
@@ -79,12 +79,12 @@ declare module 'orca' {
     background?: 'none' | 'muted' | 'card' | Tone
   }
 
-  export const Tabs: OrcaComponent<TabsProps>
-  export const Tab: OrcaComponent<TabProps>
-  export const Collapsible: OrcaComponent<CollapsibleProps>
-  export const Toolbar: OrcaComponent<ToolbarProps>
-  export const Grid: OrcaComponent<GridProps>
-  export const Callout: OrcaComponent<CalloutProps>
-  export const Skeleton: OrcaComponent<SkeletonProps>
-  export const Box: OrcaComponent<BoxProps>
+  export const Tabs: LoftComponent<TabsProps>
+  export const Tab: LoftComponent<TabProps>
+  export const Collapsible: LoftComponent<CollapsibleProps>
+  export const Toolbar: LoftComponent<ToolbarProps>
+  export const Grid: LoftComponent<GridProps>
+  export const Callout: LoftComponent<CalloutProps>
+  export const Skeleton: LoftComponent<SkeletonProps>
+  export const Box: LoftComponent<BoxProps>
 }

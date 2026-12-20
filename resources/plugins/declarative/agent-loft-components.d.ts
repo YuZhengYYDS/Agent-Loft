@@ -1,9 +1,9 @@
-// Orca components panel catalog: the components `orca` exports and their props. Part of the `orca`
-// module with orca.d.ts, orca-components-layout.d.ts and orca-components-data.d.ts; checked by
+// Agent Loft components panel catalog: the components `agent-loft` exports and their props. Part of the `agent-loft`
+// module with agent-loft.d.ts, agent-loft-components-layout.d.ts and agent-loft-components-data.d.ts; checked by
 // plugin-declarative-typings.test.ts.
 
-declare module 'orca' {
-  import type { OrcaComponent, OrcaNode } from 'orca'
+declare module 'agent-loft' {
+  import type { LoftComponent, LoftNode } from 'agent-loft'
 
   export type Gap = 'none' | 'xs' | 'sm' | 'md' | 'lg'
   export type Align = 'start' | 'center' | 'end' | 'stretch'
@@ -70,7 +70,7 @@ declare module 'orca' {
     | 'agent'
     | 'link'
 
-  export type WithChildren = { children?: OrcaNode }
+  export type WithChildren = { children?: LoftNode }
   export type Leaf = { children?: never }
   /** A fixed-height scroll area, so long content does not push the rest of the panel away. */
   export type MaxHeight = 'sm' | 'md' | 'lg' | 'none'
@@ -127,7 +127,7 @@ declare module 'orca' {
     onPress?: Press
   }
   /**
-   * Orca keeps the text as the person types. `defaultValue` seeds it; a changed `value` replaces
+   * Agent Loft keeps the text as the person types. `defaultValue` seeds it; a changed `value` replaces
    * it (an echo of what was typed does not). `value` without `onChange` is read-only.
    */
   export type InputProps = Leaf & {
@@ -171,7 +171,7 @@ declare module 'orca' {
   export type LinkProps = WithChildren & { href?: string; onPress?: Press }
   export type CodeProps = WithChildren & { block?: boolean }
 
-  // Catalog 2, since Orca 1.4.247: check `ui.has()` when your minimum Orca is older.
+  // Catalog 2, since Agent Loft 1.4.247: check `ui.has()` when your minimum Agent Loft is older.
   export type TextareaProps = Leaf & {
     label: string
     labelHidden?: boolean
@@ -231,30 +231,30 @@ declare module 'orca' {
     error?: string
     required?: boolean
   }
-  export const Stack: OrcaComponent<StackProps>
-  export const Row: OrcaComponent<RowProps>
-  export const Text: OrcaComponent<TextProps>
-  export const Heading: OrcaComponent<HeadingProps>
-  export const Button: OrcaComponent<ButtonProps>
-  export const IconButton: OrcaComponent<IconButtonProps>
-  export const Badge: OrcaComponent<BadgeProps>
-  export const Card: OrcaComponent<CardProps>
-  export const List: OrcaComponent<ListProps>
-  export const ListItem: OrcaComponent<ListItemProps>
-  export const Input: OrcaComponent<InputProps>
-  export const Switch: OrcaComponent<SwitchProps>
-  export const Select: OrcaComponent<SelectProps>
-  export const Separator: OrcaComponent<SeparatorProps>
-  export const Progress: OrcaComponent<ProgressProps>
-  export const Spinner: OrcaComponent<SpinnerProps>
-  export const EmptyState: OrcaComponent<EmptyStateProps>
-  export const Link: OrcaComponent<LinkProps>
-  export const Code: OrcaComponent<CodeProps>
-  export const Textarea: OrcaComponent<TextareaProps>
-  export const Checkbox: OrcaComponent<CheckboxProps>
-  export const RadioGroup: OrcaComponent<RadioGroupProps>
-  export const Slider: OrcaComponent<SliderProps>
-  export const Field: OrcaComponent<FieldProps>
+  export const Stack: LoftComponent<StackProps>
+  export const Row: LoftComponent<RowProps>
+  export const Text: LoftComponent<TextProps>
+  export const Heading: LoftComponent<HeadingProps>
+  export const Button: LoftComponent<ButtonProps>
+  export const IconButton: LoftComponent<IconButtonProps>
+  export const Badge: LoftComponent<BadgeProps>
+  export const Card: LoftComponent<CardProps>
+  export const List: LoftComponent<ListProps>
+  export const ListItem: LoftComponent<ListItemProps>
+  export const Input: LoftComponent<InputProps>
+  export const Switch: LoftComponent<SwitchProps>
+  export const Select: LoftComponent<SelectProps>
+  export const Separator: LoftComponent<SeparatorProps>
+  export const Progress: LoftComponent<ProgressProps>
+  export const Spinner: LoftComponent<SpinnerProps>
+  export const EmptyState: LoftComponent<EmptyStateProps>
+  export const Link: LoftComponent<LinkProps>
+  export const Code: LoftComponent<CodeProps>
+  export const Textarea: LoftComponent<TextareaProps>
+  export const Checkbox: LoftComponent<CheckboxProps>
+  export const RadioGroup: LoftComponent<RadioGroupProps>
+  export const Slider: LoftComponent<SliderProps>
+  export const Field: LoftComponent<FieldProps>
 
   export type ComponentName =
     | 'Stack'

@@ -19,6 +19,8 @@ def _check_hook_owner(script: Path) -> None:
 
 
 _REPOSITORY = "https://github.com/YuZhengYYDS/Agent-Loft"
+# The runtime's catalog index (format 1, the name 1.8.0 stopped reading). Removed from the release.
+_UPSTREAM_MARKETPLACE_SHA256 = "fe8e65d2cc44dab0cdaae1232124f24ccb708c5551c04dd4aa94178cb00485d5"
 _PUBLISHER = "yuzhengyyds"
 _VERIFY_PLUGINS = """
 const {hashPackagedPluginTree, verifyPackagedPluginResources} =
@@ -48,7 +50,11 @@ def _publish_plugin(path: Path, key: str) -> None:
     if key != f"{_PUBLISHER}.agent-loft-{meta['id'].removeprefix('orca-')}":
         raise ValueError(f"Unexpected plugin identity {key}")
     name = meta["name"].removesuffix(" for Orca") + " for Agent Loft"
-    meta.update(id=key.split(".")[1], name=name, version="1.0.1", publisher=_PUBLISHER,
+    # 1.8.0 removed the old plugin API names; the runtime's bundles still declare engines.orca.
+    if list(meta["engines"]) != ["orca"]:
+        raise ValueError(f"Unexpected plugin engines in {key}")
+    meta.update(id=key.split(".")[1], name=name, version="1.0.2", publisher=_PUBLISHER,
+                engines={"agent-loft": meta["engines"]["orca"]},
                 repository=_REPOSITORY, homepage=_REPOSITORY, license="MIT",
                 author={"name": "Agent Loft contributors", "url": _REPOSITORY})
     manifest = manifest.rename(path / "agent-loft-plugin.json")
@@ -69,12 +75,31 @@ def _publish_plugin(path: Path, key: str) -> None:
     shutil.copyfile(Path(__file__).with_name("ORCA-LICENSE"), path / "ORCA-LICENSE")
 
 
+# The signed runtime ships the plugin SDK files under the names 1.8.0 removed.
+_PLUGIN_SDK = (("plugins/types", ".d.ts"), ("plugins/declarative", ".d.ts"),
+               ("app.asar.unpacked/resources/plugins/declarative", ".mjs"))
+
+
+def _replace_plugin_sdk(resources: Path, core: Path) -> None:
+    for relative, suffix in _PLUGIN_SDK:
+        target = resources / relative
+        source = core / "resources" / relative.removeprefix("app.asar.unpacked/resources/")
+        new = sorted(p.name for p in source.iterdir() if p.name.endswith(suffix))
+        old = sorted(p.name for p in target.iterdir() if p.name.endswith(suffix))
+        if (not new or target.is_symlink() or any((target / name).is_symlink() for name in old)
+                or old != sorted(name.replace("agent-loft", "orca", 1) for name in new)):
+            raise ValueError(f"Unexpected plugin SDK files in {relative}")
+        for name in old:
+            (target / name).unlink()
+        for name in new:
+            shutil.copyfile(source / name, target / name)
+
+
 def prepare_loft_resources(resources: Path, core: Path) -> None:
     """Publish pinned local derivatives. Preserve program bytes and SDK identities."""
     _check_hook_owner(resources / "relay/wsl/wsl-agent-hook-relay.js")
     target = resources / "plugins/launch/orca-marketplace.json"
-    source = core / "resources/plugins/launch/loft-marketplace.json"
-    if target.is_symlink() or target.read_bytes() != source.read_bytes():
+    if target.is_symlink() or sha256(target.read_bytes()).hexdigest() != _UPSTREAM_MARKETPLACE_SHA256:
         raise ValueError("Unexpected packaged plugin marketplace")
     root = target.parent
     pins = json.loads((core / "src/main/plugins/bootstrap/loft-bundles.json").read_bytes())
@@ -96,8 +121,8 @@ def prepare_loft_resources(resources: Path, core: Path) -> None:
         directory.rename(root / key)
         entries.append({"pluginKey": key, "path": key, "contentHash": pin["contentHash"]})
     _write_json(root / "bundled-plugins.json", {"version": 1, "plugins": entries})
-    # The old catalog format allows Git sources only. Keep the required file empty.
-    _write_json(target, {"name": "Agent Loft", "owner": _PUBLISHER, "plugins": []})
+    target.unlink()
+    _replace_plugin_sdk(resources, core)
     verify("release")
 
 

@@ -15046,7 +15046,7 @@
           "title": "目錄來源",
           "description": "列出外掛的 Git 存放庫",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS 或 SSH，含 orca-catalog.json",
+          "urlDescription": "HTTPS 或 SSH，含 agent-loft-catalog.json",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git 引用",
           "refDescription": "分支、標籤或提交",

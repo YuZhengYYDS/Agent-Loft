@@ -1,4 +1,8 @@
 import { z } from 'zod'
+import {
+  LEGACY_PLUGIN_CATALOG_FILE,
+  LEGACY_PLUGIN_MARKETPLACE_FILE
+} from '../../legacy/orca-persisted-names'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import { pluginCatalogReleaseSchema, type PluginCatalogRelease } from './plugin-catalog-release'
@@ -18,13 +22,26 @@ import {
 } from '../manifest/plugin-schema-field-docs'
 
 /**
- * The plugin catalog (`orca-catalog.json`). The name never changes; `catalogVersion` does, and
+ * The plugin catalog (`agent-loft-catalog.json`). The name never changes; `catalogVersion` does, and
  * only for a change older clients cannot ignore. Everything below is tolerant by design: a
  * catalog only lists, and installing re-checks the exact bytes, so an older client keeps
  * whatever it can understand instead of losing the whole catalog. CI and `validate` are the
  * strict checks.
  */
-export const PLUGIN_CATALOG_FILENAME = 'orca-catalog.json'
+export const PLUGIN_CATALOG_FILENAME = 'agent-loft-catalog.json'
+/** The <=1.7.x indexes (catalog format 2, then frozen format 1); 1.8.0 refuses a repository with only these. */
+export const LEGACY_PLUGIN_CATALOG_FILES = [
+  LEGACY_PLUGIN_CATALOG_FILE,
+  LEGACY_PLUGIN_MARKETPLACE_FILE
+] as const
+
+export function oldCatalogFileMessage(file: string, where: string): string {
+  const fix =
+    file === LEGACY_PLUGIN_CATALOG_FILE
+      ? `rename the file (git mv ${file} ${PLUGIN_CATALOG_FILENAME})`
+      : `publish ${PLUGIN_CATALOG_FILENAME} (catalog format ${PLUGIN_CATALOG_VERSION})`
+  return `This catalog uses the old plugin API (${file}); update it to ${PLUGIN_CATALOG_FILENAME} (${where}). Its author must ${fix}.`
+}
 export const PLUGIN_CATALOG_VERSION = 2
 export const PLUGIN_CATALOG_RELEASE_LIMIT = 32
 
@@ -83,7 +100,7 @@ export const pluginCatalogEntrySchema = lazyZodSchema(() =>
         .refine((releases) => releases.length > 0, 'needs at least one release this Orca can read')
         .meta({
           ...pluginFieldDoc(
-            `Installable releases, newest first. Orca installs the first one whose \`minimumOrca\` it meets, so keep older releases listed when you raise \`engines.orca\`. At most ${PLUGIN_CATALOG_RELEASE_LIMIT}.`,
+            `Installable releases, newest first. Orca installs the first one whose \`minimumOrca\` it meets, so keep older releases listed when you raise \`engines["agent-loft"]\`. At most ${PLUGIN_CATALOG_RELEASE_LIMIT}.`,
             NEXT
           ),
           minItems: 1,

@@ -25,7 +25,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
   worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`.
 - **Network is denied at the session**, not by CSP. "No network" means the frame itself makes no
   connections, requests or DNS lookups. The one way data leaves is a URL the person agrees to open:
-  `orca.shell.openExternal` needs a click or key press, and Orca asks before opening a host this plugin
+  `loft.shell.openExternal` needs a click or key press, and Orca asks before opening a host this plugin
   was not allowed before (see Host APIs below).
   - `webRequest.onBeforeRequest` cancels every URL that is not `orca-plugin-frame://<key>/`, `data:`, `blob:`
     or `devtools:`.
@@ -56,8 +56,8 @@ Every plugin frame on desktop is an Electron `<webview>`:
   that caps bytes and rate in the isolated world and relays the `{orca:1, kind, …}` envelopes with
   `ipcRenderer.sendToHost('orca-plugin-frame', msg, userActivation)` / `ipcRenderer.on('orca-plugin-frame')`;
   `userActivation` is read in the isolated world, so page script cannot forge it. Why not
-  `contextBridge.exposeInMainWorld('orca', …)`: it drops `error.code`/`retryable` on rejected calls and
-  freezes getters such as `orca.api`, and a sandboxed preload cannot share code chunks with main. The host
+  `contextBridge.exposeInMainWorld('loft', …)`: it drops `error.code`/`retryable` on rejected calls and
+  freezes getters such as `loft.api`, and a sandboxed preload cannot share code chunks with main. The host
   renderer uses `webview.send` and the `ipc-message` event. Envelope validation, budgets, sessions and
   capability gating are unchanged. A custom editor's declared `entry` gets the editor API; every other
   document gets the panel API.
@@ -74,7 +74,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
   `src/main/plugins/panels/guest-isolation/plugin-frame-isolation.ts`. `ORCA_PLUGIN_ISOLATED_FRAMES=0` turns guests off
   for one machine and `=1` on, overriding the
   `experimentalPluginIsolatedFrames` setting; all are main-process only. Off, frames use the `srcdoc` iframe
-  (never offered `orca.shell`/`orca.files`), and components panels say they are not available.
+  (never offered `loft.shell`/`loft.files`), and components panels say they are not available.
 - **Compatibility**: existing single-file plugins load unchanged. Browser clients (serve/web) have no
   `<webview>` and keep the `srcdoc` iframe; multi-file assets need the desktop app. With isolation on, a
   desktop guest that cannot be set up fails closed (the panel shows its load error and its session is
@@ -87,9 +87,9 @@ Every plugin frame on desktop is an Electron `<webview>`:
   are read whole (16 MiB cap). A declared HTML entry is a document whatever its extension. Path segments
   ending in a dot or space are refused.
 - **Source modules**: `.ts`, `.tsx`, `.mts` and `.jsx` are read whole (1 MiB cap), digest-checked like
-  any script, then transpiled with sucrase on one shared, lazily started worker thread (types stripped, automatic JSX for `orca`, lines
+  any script, then transpiled with sucrase on one shared, lazily started worker thread (types stripped, automatic JSX for `agent-loft`, lines
   kept, inline source map) and served as `text/javascript`. Relative imports are rewritten to exact
-  files from the verified file list (the disk, for a dev tree); `orca` and URLs are left to the import
+  files from the verified file list (the disk, for a dev tree); `agent-loft` and URLs are left to the import
   map and CSP; any other bare import is served as a module that throws, naming the file and import.
   Results are cached in main by sha256 of the source, transpiler version and options. A transform
   still running 2 s after the worker is ready is cut short: the worker is terminated and the next
@@ -102,7 +102,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
 - **Diagnostics**: each guest's `console-message` errors and warnings (uncaught exceptions included) go to
   its plugin's log buffer with URLs reduced to plugin-relative paths, capped at 20 lines per plugin per
   10 s and 2000 characters a line (`plugin-frame-guest-diagnostics.ts`). `plugins.devInspect` (CLI
-  `orca plugin dev inspect`) opens detached DevTools for live guests; headless hosts refuse it.
+  `agent-loft plugin dev inspect`) opens detached DevTools for live guests; headless hosts refuse it.
 - **Integrity**: a navigation re-hashes the plugin tree, at most every 2 s per tree; any other request
   (including `fetch` of an `.html` file) reuses a check from the last 10 s. The hash records each file's
   digest, and documents, scripts, styles, JSON, SVG and WASM are served only if their bytes still match
@@ -119,14 +119,14 @@ never opens on another machine. A components panel's hidden guest never has acti
 press on a stationary Orca-drawn control grants one call (see
 [User gestures](./plugin-declarative-ui.md#user-gestures)).
 
-- `orca.shell.openExternal(url)`: `http:`/`https:`/`mailto:` only, opened in the OS browser. Anything
+- `loft.shell.openExternal(url)`: `http:`/`https:`/`mailto:` only, opened in the OS browser. Anything
   in the URL leaves the machine, so for an `http:`/`https:` host this plugin has not been allowed, Orca
   first shows "<Plugin> wants to open <host>" with the URL (truncated to 300 characters), Open / Cancel,
   and "Always allow <host> for this plugin". The choice is kept per plugin and host (with port) in main's
   settings (`pluginExternalHostGrants`, which the renderer cannot write) and cleared on uninstall.
   `mailto:` opens without asking: it fills a draft the person still has to send. Resolves
   `{ opened: false }` when the person cancels.
-- `orca.files.saveAs({ suggestedName, mimeType, data })`: Orca shows its save dialog; the plugin never sees
+- `loft.files.saveAs({ suggestedName, mimeType, data })`: Orca shows its save dialog; the plugin never sees
   the chosen path. `data` is a string or `ArrayBuffer`, capped at 64 MiB. Resolves with
   `{ status: 'saved' }`, or `{ status: 'cancelled' }` when the person cancels. Any `mimeType` is accepted;
   the dialog filter comes from the suggested name's extension. Executable, script, installer, shortcut and
@@ -138,4 +138,4 @@ press on a stationary Orca-drawn control grants one call (see
   consented and not kill-listed right before it writes, opens a tab or sends terminal input, so a save
   dialog left open while the plugin is disabled or uninstalled writes nothing. Dialogs and rate budgets bind
   to the window whose frame made the call (its WebContents travels with the IPC call).
-- `orca.locale`: Orca's UI locale from `hello` (guests' `navigator.language` follows the OS).
+- `loft.locale`: Orca's UI locale from `hello` (guests' `navigator.language` follows the OS).

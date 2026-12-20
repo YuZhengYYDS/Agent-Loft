@@ -13977,7 +13977,7 @@
           "title": "카탈로그 소스",
           "description": "플러그인 목록이 있는 Git 저장소",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS 또는 SSH, orca-catalog.json 포함",
+          "urlDescription": "HTTPS 또는 SSH, agent-loft-catalog.json 포함",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git ref",
           "refDescription": "브랜치, 태그 또는 커밋",

@@ -15032,7 +15032,7 @@
           "title": "Marktplatzquellen",
           "description": "Marktplätze sind auf eine Referenz fixierte Git-Repositorys. Für private Repositorys verwendet Agent Loft die vorhandenen Git-Zugangsdaten des Systems.",
           "urlLabel": "Git-URL",
-          "urlDescription": "Eine HTTPS- oder SSH-URL zu einem Repository verwenden, das orca-marketplace.json enthält.",
+          "urlDescription": "Eine HTTPS- oder SSH-URL zu einem Repository verwenden, das agent-loft-catalog.json enthält.",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git-Referenz",
           "refDescription": "Einen Branch, Tag oder Commit auswählen. Jeder abgerufene Index wird mit einem genauen Commit erfasst.",

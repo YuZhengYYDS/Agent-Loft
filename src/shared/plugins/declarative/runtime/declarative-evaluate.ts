@@ -2,7 +2,7 @@ import {
   PLUGIN_DECLARATIVE_EDIT_PROP,
   pluginDeclarativeValueControl
 } from '../plugin-declarative-message-names'
-import { Fragment, isOrcaElement, type OrcaComponent } from './declarative-elements'
+import { Fragment, isOrcaElement, type LoftComponent } from './declarative-elements'
 import { sliceAtCodeUnitLimit } from '../../../text/surrogate-safe-text-slice'
 
 export type OrcaWireNode = {
@@ -120,7 +120,7 @@ function hashId(text: string): string {
  * prop name, so the same control keeps the same id across renders.
  */
 export function evaluateOrcaTree(
-  component: OrcaComponent,
+  component: LoftComponent,
   /** Newest edit id processed per value control's onChange callback. */
   editsSeen: ReadonlyMap<string, number> = new Map()
 ): OrcaEvaluation {
@@ -214,7 +214,7 @@ export function evaluateOrcaTree(
     } else if (typeof type === 'string') {
       out.push(hostNode(type, props, key, parentPath, depth))
     } else {
-      throw new TypeError('invalid element type; import components from "orca"')
+      throw new TypeError('invalid element type; import components from "agent-loft"')
     }
   }
 

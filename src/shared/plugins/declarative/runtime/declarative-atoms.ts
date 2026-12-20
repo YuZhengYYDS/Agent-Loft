@@ -87,7 +87,7 @@ function create<T>(initial: T, fields: Partial<AtomState<T>> = {}): OrcaAtom<T> 
 
 /**
  * Puts every atom back to its initial value and forgets persisted snapshots. A guest installs one
- * runtime before the plugin loads, so this matters only to `orca/testing`, which mounts a module
+ * runtime before the plugin loads, so this matters only to `agent-loft/testing`, which mounts a module
  * many times in one process.
  */
 export function resetAtoms(): void {
@@ -300,7 +300,7 @@ export function applyStorageValue(key: string, value: unknown): void {
 }
 
 /**
- * `orca plugin shot --act`: remembers every plugin-written atom's value; the returned function
+ * `agent-loft plugin shot --act`: remembers every plugin-written atom's value; the returned function
  * sets them back as plugin code would, so persisted atoms store their old values again.
  */
 export function captureAtomValues(): () => void {

@@ -1,11 +1,11 @@
 /**
- * Entry of the guest `orca` module (also `orca/jsx-runtime` and `orca/jsx-dev-runtime`). Bundled
- * to resources/plugins/declarative/orca-runtime.mjs by config/scripts/build-plugin-declarative-runtime.mjs.
- * Orca's host page installs the runtime, imports the panel module and boots it.
+ * Entry of the guest `agent-loft` module (also `agent-loft/jsx-runtime` and `agent-loft/jsx-dev-runtime`). Bundled
+ * to resources/plugins/declarative/agent-loft-runtime.mjs by config/scripts/build-plugin-declarative-runtime.mjs.
+ * Agent Loft's host page installs the runtime, imports the panel module and boots it.
  */
 import { installPluginSourceMapHook } from './declarative-source-maps'
 import { read, resetAtoms } from './declarative-atoms'
-import type { OrcaComponent } from './declarative-elements'
+import type { LoftComponent } from './declarative-elements'
 import {
   createOrcaDeclarativeRuntime,
   type OrcaBridge,
@@ -20,7 +20,7 @@ export { atom, derived, read, set, update } from './declarative-atoms'
 export { Fragment, h, jsx, jsx as jsxs, jsx as jsxDEV } from './declarative-elements'
 
 let runtime: OrcaDeclarativeRuntime | null = null
-let pendingMount: OrcaComponent | null = null
+let pendingMount: LoftComponent | null = null
 
 function isOrcaBridge(value: unknown): value is OrcaBridge {
   return (
@@ -30,7 +30,7 @@ function isOrcaBridge(value: unknown): value is OrcaBridge {
 
 function globalBridge(): OrcaBridge | null {
   const scope: object = globalThis
-  const candidate: unknown = 'orca' in scope ? scope.orca : undefined
+  const candidate: unknown = 'loft' in scope ? scope.loft : undefined
   return isOrcaBridge(candidate) ? candidate : null
 }
 
@@ -42,7 +42,7 @@ function documentColorScheme(): OrcaColorScheme | undefined {
   return root.classList.contains('light') ? 'light' : 'dark'
 }
 
-/** Starts the runtime; `bridge` defaults to the preload's `window.orca`. Replaces any earlier one. */
+/** Starts the runtime; `bridge` defaults to the preload's `window.loft`. Replaces any earlier one. */
 export function installOrcaDeclarativeRuntime(
   options: Pick<OrcaRuntimeOptions, 'post'> & Partial<OrcaRuntimeOptions>
 ): OrcaDeclarativeRuntime {
@@ -69,7 +69,7 @@ export function installOrcaDeclarativeRuntime(
 }
 
 /** Renders `component` as the panel. A module's default export is mounted the same way. */
-export function mount(component: OrcaComponent): void {
+export function mount(component: LoftComponent): void {
   if (runtime) {
     runtime.mount(component)
   } else {

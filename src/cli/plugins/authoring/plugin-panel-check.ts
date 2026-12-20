@@ -31,7 +31,7 @@ export type PluginPanelCheck = {
   elements: number
   /** What a person notices first, one line each (headings, callouts, empty states, table sizes). */
   summary: string[]
-  /** The drawn tree as plain data (handlers as `[handler]`); `orca plugin check --json` only. */
+  /** The drawn tree as plain data (handlers as `[handler]`); `agent-loft plugin check --json` only. */
   tree?: unknown
   /** With `drawnTree`: the validated tree exactly as Orca draws it, handlers as `{ $callback }`. */
   drawnTree?: PluginDeclarativeNode | null
@@ -197,7 +197,7 @@ async function runCheckChild(dir: string, input: CheckChildInput, appRoot?: stri
 
 /**
  * The scenario names `<entry>.check.ts` defines for a panel, in order; empty without the file.
- * Loads the fixture (it may import `orca/testing`), but mounts nothing.
+ * Loads the fixture (it may import `agent-loft/testing`), but mounts nothing.
  */
 export async function readPluginCheckScenarioNames(
   dir: string,

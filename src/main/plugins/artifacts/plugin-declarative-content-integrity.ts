@@ -1,5 +1,5 @@
 import { basename } from 'node:path'
-import { manifestFiles, selectedPath } from '../../../shared/project-file-paths'
+import { authoringManifestPath } from '../../../shared/project-file-paths'
 import { hasDeclarativePluginContributions } from '../../../shared/plugins/approval/plugin-consent-fingerprint'
 import type { PluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
 import { hashPluginTree, type PluginTreeHashResult } from './plugin-content-hash'
@@ -18,7 +18,7 @@ export async function hashDeclarativePluginContent(
     return hashPluginTree(rootDir)
   }
   const bound = [
-    basename(await selectedPath(rootDir, manifestFiles)),
+    basename(await authoringManifestPath(rootDir)),
     ...manifest.contributes.vmRecipes.map(({ path }) => path)
   ]
   return hashPluginTree(rootDir, {

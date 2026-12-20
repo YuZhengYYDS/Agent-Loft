@@ -15527,7 +15527,7 @@
           "title": "Источники каталогов",
           "description": "Каталоги — это закреплённые репозитории Git. Для приватных репозиториев Agent Loft использует существующие системные учётные данные Git.",
           "urlLabel": "URL Git",
-          "urlDescription": "Используйте URL репозитория через HTTPS или SSH, содержащего orca-marketplace.json.",
+          "urlDescription": "Используйте URL репозитория через HTTPS или SSH, содержащего agent-loft-catalog.json.",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Ссылка Git",
           "refDescription": "Выберите ветку, тег или коммит. Каждый загруженный индекс сохраняется с точным коммитом.",

@@ -36,14 +36,14 @@ Exit codes: `0` ok, `1` error, `2` `plugin_invalid`, `3` `approval_required` or 
 
 1. `plugin create` into a new folder. Leave out `--publisher`: Agent Loft names the publisher `local`
    for a folder; an `orca-` id prefix is reserved. `components` is a TSX
-   panel with no build step; `.ts`/`.tsx` files load as written, importing only `orca` and
+   panel with no build step; `.ts`/`.tsx` files load as written, importing only `agent-loft` and
    relative files. `plugin types <dir>` (also run by `plugin dev load`) writes the typings to
-   `.orca/types/`, which the plugin's `tsconfig.json` extends.
+   `.agent-loft/types/`, which the plugin's `tsconfig.json` extends.
 2. Edit the files. For manifest, component, host API, event and testing contracts, load
    `AGENT_LOFT skills get agent-loft-plugin-authoring` and its bundled references.
 3. `plugin validate` until it passes. It is offline and never runs plugin code. For components
    panels, `plugin check` also renders each panel once in Node and reports runtime errors with
-   file:line, and `plugin test` runs the plugin's `*.test.ts(x)` files with `orca/testing`.
+   file:line, and `plugin test` runs the plugin's `*.test.ts(x)` files with `agent-loft/testing`.
    Both run the plugin's code unsandboxed on this machine: use them only on code you trust.
 4. `plugin dev load <dir>` adds the folder to Settings → Plugins → Development folders on the
    Agent Loft host and loads it. Agent Loft reloads it, and restarts its worker, when its files change; run
@@ -57,14 +57,14 @@ Exit codes: `0` ok, `1` error, `2` `plugin_invalid`, `3` `approval_required` or 
    run it in a background terminal and read its output. Ctrl-C unloads the folder it loaded.
    `plugin dev emit <dir|plugin-key> <event> --data '<json>'` fires a test event at a
    development plugin's worker (if it lists the event in `contributes.events`) and its open
-   panels that subscribed with `orca.on`; the payload is checked against the event's schema.
+   panels that subscribed with `loft.on`; the payload is checked against the event's schema.
    Handler errors show in `plugin logs` and the watch.
    `plugin dev request <dir|plugin-key> <name> --data '<json>'` calls the worker's
-   `orca.panels.handle(name)` handler as a panel's `plugin.request` would and prints
+   `loft.panels.handle(name)` handler as a panel's `plugin.request` would and prints
    `{ pluginKey, name, result }`; a handler failure is `plugin_request_failed` with the worker's
    code in `error.data.requestCode`.
 5. See what you built: `plugin shot <plugin-key> --json` writes a PNG of a panel exactly as Agent Loft
-   draws it (default `.orca/shots/<plugin-key>-<panel>.png`, in the plugin folder when run inside
+   draws it (default `.agent-loft/shots/<plugin-key>-<panel>.png`, in the plugin folder when run inside
    one; `--width` applies to that capture only, and `--theme` too but only while Agent Loft's window is
    hidden or minimized, else `themeApplied: false` with a `themeReason`) and lists the errors the
    panel showed or logged; read the image file. A components panel's shot also waits for its

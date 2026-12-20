@@ -28,7 +28,7 @@ const MAX_REFERENCES_PER_FILE = 256
 const MAX_QUEUED = 512
 const IMPORT_SUFFIXES = ['', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.jsx', '/index.js']
 
-// Why a `host` receiver: `orca.host.call` survives bundling, and an unrelated `fn.call('a.b')` must not count.
+// Why a `host` receiver: `loft.host.call` survives bundling, and an unrelated `fn.call('a.b')` must not count.
 const HOST_CALL = /\bhost\s*\??\.\s*(call|has)\s*(?:\?\.\s*)?\(\s*(['"`])([A-Za-z]\w*(?:\.\w+)+)\2/g
 // Why any argument: `has(method)` with a variable is feature detection too.
 const ANY_HAS_CALL = /\bhost\s*\??\.\s*has\s*(?:\?\.\s*)?\(/
@@ -229,10 +229,10 @@ function firstPer(calls: HostCall[], keyOf: (call: HostCall) => string): HostCal
 const thisHostApi = `Host API ${PLUGIN_HOST_API_MAJOR}.${PLUGIN_HOST_API_MINOR}`
 
 /**
- * Host calls this Orca or the declared `engines.orca` cannot serve. Why errors only for unknown
+ * Host calls this Orca or the declared `engines["agent-loft"]` cannot serve. Why errors only for unknown
  * and proposed methods: those fail on every released Orca, while a floor or surface miss may sit
  * behind a guard or in code that surface never runs, which a text scan cannot see. An unknown call
- * is a warning once the plugin calls `orca.host.has` at all; a proposed one needs a literal guard.
+ * is a warning once the plugin calls `loft.host.has` at all; a proposed one needs a literal guard.
  * Each deprecation warning starts `deprecated host method <name>`; catalog tooling matches it.
  */
 export async function pluginHostCallFindings(
@@ -240,7 +240,7 @@ export async function pluginHostCallFindings(
   read: PluginCodeReader
 ): Promise<PluginHostCallFindings> {
   const { calls, guarded, detects, notes } = await scanHostCalls(manifest, read)
-  const declared = manifest.engines.orca.slice(2)
+  const declared = manifest.engines['agent-loft'].slice(2)
   // Why: on Orca before `host.has`, the guard throws, so it protects nothing.
   const guardWorks = satisfiesOrcaEngineRange(declared, `>=${PLUGIN_HOST_HAS_SINCE}`)
   const errors: string[] = []
@@ -254,10 +254,10 @@ export async function pluginHostCallFindings(
       failure = `${call.file}: calls proposed host method "${call.name}"; only development plugins (\`${hostCliCommand()} plugin dev\`) may call it until it is released`
     }
     if (failure !== null && guardWorks && guarded.has(call.name)) {
-      warnings.push(`${failure}; the orca.host.has('${call.name}') guard skips it`)
+      warnings.push(`${failure}; the loft.host.has('${call.name}') guard skips it`)
     } else if (failure !== null && guardWorks && detects && spec === null) {
       // Why loose: a guard's argument may be a variable, so any has() may cover this call.
-      warnings.push(`${failure}; the plugin calls orca.host.has, which may guard it`)
+      warnings.push(`${failure}; the plugin calls loft.host.has, which may guard it`)
     } else if (failure !== null) {
       errors.push(failure)
     } else if (spec?.deprecatedSince !== undefined) {
@@ -284,7 +284,7 @@ export async function pluginHostCallFindings(
       !(guardWorks && guarded.has(call.name))
     ) {
       warnings.push(
-        `engines.orca: must be at least >=${needs}, because ${call.file} calls host method "${call.name}", which needs Agent Loft ${needs}; or guard the call with orca.host.has('${call.name}')${guardWorks ? '' : ` and engines.orca >=${PLUGIN_HOST_HAS_SINCE}, where orca.host.has arrived`}`
+        `engines["agent-loft"]: must be at least >=${needs}, because ${call.file} calls host method "${call.name}", which needs Agent Loft ${needs}; or guard the call with loft.host.has('${call.name}')${guardWorks ? '' : ` and engines["agent-loft"] >=${PLUGIN_HOST_HAS_SINCE}, where loft.host.has arrived`}`
       )
     }
   }

@@ -6,7 +6,7 @@ resolved; pass `--json` and branch on `error.code`.
 ## dev watch
 
 `AGENT_LOFT plugin dev watch <dir> [--check] [--shot <out-dir> [--shot-panel <id>]] [--approve <fp>] --json`
-loads the folder (refreshing `.orca/types`) and prints one JSON object per line:
+loads the folder (refreshing `.agent-loft/types`) and prints one JSON object per line:
 
 - `loaded`, `unloaded`, `disconnected`, `warning`.
 - `log`: what panels, editors and the worker print. Console errors and uncaught exceptions read
@@ -38,7 +38,7 @@ re-checks changed commands and shortcuts), `AGENT_LOFT plugin dev unload <dir>`.
 - `AGENT_LOFT plugin shot <plugin-key> [--panel <id>] [--theme light|dark] [--width <px>] [--out <png>] --json`
   waits for the panel's current code to draw and, for a components panel, for its host calls
   (`plugin.request` included) to answer and redraw (at most 3s more), then writes a PNG cropped to
-  it (default `.orca/shots/<plugin-key>-<panel>.png` in the plugin folder when run inside one, else
+  it (default `.agent-loft/shots/<plugin-key>-<panel>.png` in the plugin folder when run inside one, else
   in `<cwd>`) and returns `{ path, width, height, theme, themeApplied, themeReason?, settled,
   errors, pendingRequests?, actions?, restored? }`. `pendingRequests` above 0 means a worker had
   not answered, so the PNG may show the loading state. Check a narrow `--width` and both themes. `--theme` applies only while Agent Loft's
@@ -68,7 +68,7 @@ re-checks changed commands and shortcuts), `AGENT_LOFT plugin dev unload <dir>`.
   `errors` has what the render reported; an unknown name fails and lists the scenarios. Limits:
   a still frame (host-owned control values start from the tree's props), images show their
   placeholder, no `--act`, local only (no `--environment`), and Agent Loft's window must be hidden
-  or minimized. Default file `.orca/shots/<plugin-key>-<panel>.<scenario>.png`.
+  or minimized. Default file `.agent-loft/shots/<plugin-key>-<panel>.<scenario>.png`.
 - `AGENT_LOFT plugin open <plugin-key> [--panel <id> | --editor <file>]` shows the panel in the right
   sidebar, or a file in the plugin's custom editor. Neither raises the window. `--editor` opens the
   file in the workspace that holds it (its real path counts: `/tmp` is `/private/tmp`), or else
@@ -79,7 +79,7 @@ re-checks changed commands and shortcuts), `AGENT_LOFT plugin dev unload <dir>`.
 The editor loop: edit the editor's code (a `dev watch` reloads it), then
 `AGENT_LOFT plugin shot <dir> --editor <file> [--theme light|dark] [--width <px>] [--height <px>]
 [--act '<json>'] --json`, then read the PNG. It opens the file like `plugin open --editor`, loads
-the editor afresh, waits for it to get its document and ask for it (`orca.document.get` or
+the editor afresh, waits for it to get its document and ask for it (`loft.document.get` or
 `onDidChange`) and paint, then captures exactly the editor with the window hidden. `--act` is real
 input in the editor's own CSS pixels: `[{"click":[200,150]},{"drag":[[200,150],[400,300]]},
 {"key":"r"}]` (`key` takes a name such as `Enter` and optional `"modifiers":["meta"]`), each
@@ -89,11 +89,11 @@ acts on the file itself and keeps its tab open), and a shot without acts closes 
 opened. Edits only mark the tab dirty, as typing does: to write them to disk, end an `--in-place`
 `--act` with `{"key":"s","modifiers":["meta"]}` (`"control"` on Linux and Windows). Before each `key` Agent Loft focuses the editor's guest, so a canvas keeps getting keys. It exits 1 and lists `errors` when the editor threw, was blocked by its
 content policy, or never asked for its document within 5s; the PNG is written anyway. The theme
-and size are put back. Default file `.orca/shots/<plugin-key>-<editor>.png`.
+and size are put back. Default file `.agent-loft/shots/<plugin-key>-<editor>.png`.
 
 `AGENT_LOFT plugin shot <dir> --status-bar [--theme light|dark]` captures Agent Loft's status bar, where your
 status bar items draw, and `--window` the whole window, both from the hidden window. Default files
-`.orca/shots/<plugin-key>-status-bar.png` and `-window.png`.
+`.agent-loft/shots/<plugin-key>-status-bar.png` and `-window.png`.
 
 - Both need the desktop app with a workspace. With none showing, a shot selects one of this
   machine's workspaces in the hidden window. A shot never changes the view: it fails with
@@ -108,10 +108,10 @@ status bar items draw, and `--window` the whole window, both from the hidden win
 `AGENT_LOFT plugin dev emit <dir|plugin-key> <event> --data '<json>'` fires a test event under the real
 rules (approved dev plugin, the event's capability, payload checked against its schema). The
 worker hears it when it lists the event in `contributes.events`; each open panel hears it once it
-called `orca.on(event, …)`. Nothing listening is refused. Handler errors arrive as `log` lines.
+called `loft.on(event, …)`. Nothing listening is refused. Handler errors arrive as `log` lines.
 
 `AGENT_LOFT plugin dev request <dir|plugin-key> <name> --data '<json>'` calls the worker's
-`orca.panels.handle(name, …)` handler the way a panel's `plugin.request` does (approved dev plugin
+`loft.panels.handle(name, …)` handler the way a panel's `plugin.request` does (approved dev plugin
 with `main`; the worker starts if needed) and prints `{ pluginKey, name, result }`. A failure is
 `plugin_request_failed` with the worker's code in `error.data.requestCode` (`unknown_method`,
 `timeout`, ...). `--panel <id>` sets the caller panel id; `--timeout-ms` the handler's deadline.
@@ -121,14 +121,14 @@ with `main`; the worker starts if needed) and prints `{ pluginKey, name, result 
 Both run the plugin's code on this machine, outside Agent Loft's sandbox: only on code you trust.
 
 - `AGENT_LOFT plugin test [dir] --json` runs every `*.test.ts(x)` (also `.mts`, `.js(x)`, `.mjs`),
-  skipping `node_modules`, `.orca`, `dist` and dot-folders, with `node:test` or the plugin's own
+  skipping `node_modules`, `.agent-loft`, `.orca`, `dist` and dot-folders, with `node:test` or the plugin's own
   vitest. Stdout is `{ ok, result: { runner, code, node: 'system' | 'orca', files } }`; the exit
   code is the runner's (`plugin_tests_failed`).
 - `AGENT_LOFT plugin check [dir] --json` validates, then renders each components panel once against a
   stand-in host with the manifest's capabilities: what it threw (`file:line:col`), layouts Agent Loft
   would refuse, props it would drop, and host calls Agent Loft would refuse (`host refused …` warnings,
   even when the panel caught the error). With a worker (`main`), it mounts the worker on the same
-  host first, so the panel's `plugin.request` reaches its `orca.panels.handle` handlers; a worker
+  host first, so the panel's `plugin.request` reaches its `loft.panels.handle` handlers; a worker
   that fails to activate is an issue named `worker (<file>): …`. Each result carries a `summary`
   of what drew (headings, callouts, empty states, table sizes, the selected tab) and, with
   `--json`, the whole `tree`: read them to confirm each scenario shows what it should. Exit `0`,
@@ -143,7 +143,7 @@ them beside its entry (`src/panel.check.ts` for `src/panel.tsx`); check renders 
 scenario, each on a fresh host with the worker, and labels each result with `scenario`:
 
 ```ts
-import { defineCheck } from 'orca/testing'
+import { defineCheck } from 'agent-loft/testing'
 
 export default defineCheck({
   empty: {},
@@ -182,14 +182,14 @@ export default defineCheck({
   `capabilities`), plus `persisted` and `theme` as `mount()` takes them, and `events` delivered in
   order after the first draw. `requests` stubs a name; any other goes to the worker.
 - Add one per state worth seeing: empty, busy, an error answer (`hostError(code)` in `results`).
-- Agent Loft itself never loads `*.check.ts`; it may import `orca/testing`.
+- Agent Loft itself never loads `*.check.ts`; it may import `agent-loft/testing`.
 
-### Panels with orca/testing
+### Panels with agent-loft/testing
 
 Put tests next to the panel (`src/panel.test.tsx`; the components template writes one):
 
 ```tsx
-import { afterEach, assert, mount, test, type TestPanel } from 'orca/testing'
+import { afterEach, assert, mount, test, type TestPanel } from 'agent-loft/testing'
 import * as panelModule from './panel'
 
 let panel: TestPanel | undefined
@@ -222,13 +222,13 @@ test('adds a task', async () => {
 - Mount the module, never call its default export. A control with `value` but no `onChange` is
   read-only, so `type`/`toggle` throw on it.
 
-### Workers with orca/testing
+### Workers with agent-loft/testing
 
 `mountWorker(main, { host, events, commands })` calls the module's default-exported
-`activate(orca)` with Agent Loft's worker `orca` backed by `mockHost`, loading `.ts` mains as Agent Loft does.
+`activate(loft)` with Agent Loft's worker `loft` backed by `mockHost`, loading `.ts` mains as Agent Loft does.
 
 ```ts
-import { assert, mountWorker, test } from 'orca/testing'
+import { assert, mountWorker, test } from 'agent-loft/testing'
 import * as main from './worker'
 
 test('answers the panel and notifies on blocked agents', async () => {
@@ -246,12 +246,12 @@ test('answers the panel and notifies on blocked agents', async () => {
 })
 ```
 
-- Its `activate(orca)` must be the module's default export. Events, commands and capabilities
+- Its `activate(loft)` must be the module's default export. Events, commands and capabilities
   default to the manifest's (`mountWorker(main, { host, events, commands })` overrides).
 - `emit` delivers only events `contributes.events` lists, checks the payload and waits for every
   handler. `request(name, input, { panel })` is a panel's `plugin.request` answered by
-  `orca.panels.handle`; `posts` records `orca.panels.post`; `command(id, args)` runs a registered
-  command; `logs` holds `orca.log` lines; `refusals` the host calls Agent Loft would refuse (assert `[]`);
+  `loft.panels.handle`; `posts` records `loft.panels.post`; `command(id, args)` runs a registered
+  command; `logs` holds `loft.log` lines; `refusals` the host calls Agent Loft would refuse (assert `[]`);
   `deactivate()` runs the module's `deactivate`.
 - Seed storage, settings and secrets with `mockHost({ storage, settings, secrets })` as `{ host }`;
   a panel mounted on the same host sees the same data.

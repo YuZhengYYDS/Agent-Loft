@@ -19,8 +19,8 @@ Pass `--json` to every `AGENT_LOFT plugin` command and branch on `error.code`, n
 - **Your files:** a new folder, ideally its own Git repository, with `agent-loft-plugin.json` at its
   root, made by `AGENT_LOFT plugin create` (never overwrites). Paths are on the machine that runs Agent Loft;
   with `--environment` pass an absolute path on that server.
-- **Types:** `AGENT_LOFT plugin types <dir>` (also run by `dev watch`) writes `.orca/types/` for every
-  surface; the plugin's `tsconfig.json` extends `./.orca/types/tsconfig.json`. Never edit `.orca/`.
+- **Types:** `AGENT_LOFT plugin types <dir>` (also run by `dev watch`) writes `.agent-loft/types/` for every
+  surface; the plugin's `tsconfig.json` extends `./.agent-loft/types/tsconfig.json`. Never edit `.agent-loft/`.
 - **Ground truth:** the references below match this Agent Loft. Read them instead of guessing.
 
 ## Pick the shape
@@ -33,19 +33,19 @@ Use the lowest `execution` profile that covers the request; it decides what the 
 | A terminal color palette                                                            | `data`; `contributes.terminalThemes`                                | `--template terminal-theme`                      |
 | File icons                                                                          | `data`; `contributes.iconThemes`                                    | `--template icon-theme`                          |
 | Highlighting for a language                                                         | `data`; `contributes.syntaxes` (TextMate grammar)                   | `--template syntax`; example `orca-gleam-syntax` |
-| Agent Loft's UI in another language                                                       | `data`; `contributes.languagePacks`                                 | `--template language-pack`                       |
+| Agent Loft's UI in another language                                                 | `data`; `contributes.languagePacks`                                 | `--template language-pack`                       |
 | A custom view or editor for a file type                                             | `sandboxed-ui`; `contributes.customEditors`, optionally `newFiles`  | `--template editor`                              |
 | A sidebar panel of lists, forms, buttons, status                                    | `sandboxed-ui`; `panels` entry `.tsx` with `"ui": "components"`     | `--template components`; example `hello-tsx`     |
 | A sidebar panel needing its own HTML, canvas or libraries                           | `sandboxed-ui`; `panels` entry `.html` (or `.ts`/`.tsx`)            | `--template panel`                               |
-| A palette command or shortcut for a built-in Agent Loft action                            | `declarative`; `commands[].action`, `keybindings`                   | hand-written; fields in `references/manifest.md` |
+| A palette command or shortcut for a built-in Agent Loft action                      | `declarative`; `commands[].action`, `keybindings`                   | hand-written; fields in `references/manifest.md` |
 | A command that runs code, storage, secrets, terminal text                           | `trusted-worker`; `main`, `commands` (no `action`), `capabilities`  | example `hello-orca`                             |
 | A panel backed by its own Node code, storage or settings                            | `trusted-worker`; `main`, a panel, `capabilities`, `settings`       | `--template worker-panel`                        |
-| Settings the user edits in Agent Loft's Settings                                          | `contributes.settings` and `settings:own`                           | `references/manifest.md`                         |
+| Settings the user edits in Agent Loft's Settings                                    | `contributes.settings` and `settings:own`                           | `references/manifest.md`                         |
 | Reacting to workspace or agent status changes                                       | `trusted-worker`; `main`, `contributes.events`, `*:read` capability | example `hello-orca`                             |
 | Changing or refusing terminal text, workspace creates or agent launches and prompts | `trusted-worker`; `main`, `contributes.hooks`                       | `--template hook`; `references/recipes.md`       |
 | A virtual machine environment recipe                                                | `declarative`; `contributes.vmRecipes`                              | hand-written; fields in `references/manifest.md` |
 | A status bar item (a worker can update it)                                          | `declarative`; `contributes.statusBarItems`                         | `references/recipes.md`                          |
-| An MCP server for agents Agent Loft launches                                              | `declarative`; `contributes.mcpServers`                             | hand-written; fields in `references/manifest.md` |
+| An MCP server for agents Agent Loft launches                                        | `declarative`; `contributes.mcpServers`                             | hand-written; fields in `references/manifest.md` |
 
 Use `AGENT_LOFT plugin create <dir> --template <name>` to scaffold starting templates. Sidebar cards, task sources,
 connections and skills are reserved and not buildable yet: say so instead of faking
@@ -56,17 +56,17 @@ with `terminal:send` can.
 
 - `.ts`, `.tsx`, `.mts` and `.jsx` load as written; transpiling never type-checks, so run
   `npx tsc -p .`.
-- Panels and frame scripts import only `orca`, `orca/*` and relative files (`./todos` finds
+- Panels and frame scripts import only `agent-loft`, `agent-loft/*` and relative files (`./todos` finds
   `todos.tsx`, `todos.ts`, then `todos/index.*`). A bare package such as `react` fails: copy its
-  ESM files in, or bundle with `--external:orca --external:'orca/*'` (example `hello-components`).
+  ESM files in, or bundle with `--external:agent-loft --external:'agent-loft/*'` (example `hello-components`).
 - A worker `main` is `.js`, `.mjs`, `.ts` or `.mts`. Bare imports resolve as Node does, but do not
-  commit `node_modules/`; bundle npm dependencies. `orca/worker` is types only: `import type`.
+  commit `node_modules/`; bundle npm dependencies. `agent-loft/worker` is types only: `import type`.
 
 ## The loop
 
 1. `AGENT_LOFT plugin create ./my-plugin --template components --json`. Leave out `--publisher`.
 2. In a background terminal, run `AGENT_LOFT plugin dev watch ./my-plugin --check --shot
-   ./my-plugin/.orca/shots --json` and keep reading it (events in `references/workflow.md`).
+   ./my-plugin/.agent-loft/shots --json` and keep reading it (events in `references/workflow.md`).
    Consent exits `3`: see [Approval](#approval).
 3. Edit and save. Each save prints `reloaded`, a `check` of what each panel drew or threw, and a
    `shot` whose `path` is a PNG of the panel exactly as Agent Loft draws it: read the image and fix
@@ -75,7 +75,7 @@ with `terminal:send` can.
 4. `AGENT_LOFT plugin test <dir> --json` after changes, and `AGENT_LOFT plugin check <dir> --json` before you
    finish (it runs the worker; add states in `src/panel.check.ts`, see `references/workflow.md`).
    For a worker, `AGENT_LOFT plugin dev emit . <event> --data '{...}'` fires a test event and
-   `AGENT_LOFT plugin dev request . <name> --data '{...}'` calls an `orca.panels.handle` handler.
+   `AGENT_LOFT plugin dev request . <name> --data '{...}'` calls an `loft.panels.handle` handler.
 5. To show the user, `AGENT_LOFT plugin open <plugin-key> --panel <id>`. Ctrl-C stops the watch.
 
 ## Ship
@@ -99,10 +99,10 @@ fingerprint Agent Loft did not give you. New capabilities or changed commands pr
 
 ## Gotchas
 
-- `engines.orca` must cover the newest `Since` you use (`references/manifest.md`); components,
+- `engines["agent-loft"]` must cover the newest `Since` you use (`references/manifest.md`); components,
   build-less entries and leaving out `publisher` need `>=1.4.246`. Ids starting `orca-` are reserved.
-- `plugin validate` also checks each literal `orca.host.call('name')`: an unknown or proposed
-  method fails (warns when the plugin feature-detects with `orca.host.has`); one newer than `engines.orca` or
+- `plugin validate` also checks each literal `loft.host.call('name')`: an unknown or proposed
+  method fails (warns when the plugin feature-detects with `loft.host.has`); one newer than `engines["agent-loft"]` or
   wrong for the surface warns. The plugin directory runs it on the latest Agent Loft release.
 - `update(atom, fn)` takes an updater only; `set(atom, value)` stores a value. Both throw while
   rendering. Components panels have no hooks and no DOM: state lives in atoms.
@@ -112,12 +112,12 @@ fingerprint Agent Loft did not give you. New capabilities or changed commands pr
 - A save that fails to load keeps the last good render with an inline `file:line:col` error.
 - No network: requests outside the plugin's files fail. Ship assets and load them relatively.
 - `shell.openExternal` and `files.saveAs` need a press on a settled control; never call on load.
-- A worker's `main` must `export default function activate(orca)`.
-- A worker save restarts the worker and drops its in-memory state; keep counters and caches you need across saves in `orca.storage`.
+- A worker's `main` must `export default function activate(loft)`.
+- A worker save restarts the worker and drops its in-memory state; keep counters and caches you need across saves in `loft.storage`.
 - A plugin holds at most 2,000 files and 50 MiB; each transpiled file 1 MiB.
-- Custom editors: sync with `orca.document.session()`. `plugin check` fails on an editor's syntax
+- Custom editors: sync with `loft.document.session()`. `plugin check` fails on an editor's syntax
   errors, missing files and refused imports without running it (and warns on `eval`); test its
-  sync in Node with `mockEditorHost({ text })` from `orca/testing` (`replace`, `conflictNext`,
+  sync in Node with `mockEditorHost({ text })` from `agent-loft/testing` (`replace`, `conflictNext`,
   `flush`, `edits`).
 
 ## Conditional references
@@ -133,5 +133,5 @@ need (`--references` lists them; `--full` if `--reference` is rejected).
 | Writing a components panel: components, props, atoms, `host`                         | `references/components.md` |
 | Calling the host from a worker, frame or panel; capabilities                         | `references/host-api.md`   |
 | Subscribing to worker, frame or panel events and their payloads                      | `references/events.md`     |
-| Writing or fixing `agent-loft-plugin.json`, choosing `engines.orca`                        | `references/manifest.md`   |
-| Running any `AGENT_LOFT plugin` command you have not used in this task                     | `references/cli.md`        |
+| Writing or fixing `agent-loft-plugin.json`, choosing `engines["agent-loft"]`         | `references/manifest.md`   |
+| Running any `AGENT_LOFT plugin` command you have not used in this task               | `references/cli.md`        |

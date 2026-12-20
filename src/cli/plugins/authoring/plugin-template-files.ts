@@ -1,4 +1,4 @@
-/** File helpers shared by the `orca plugin create` templates. */
+/** File helpers shared by the `agent-loft plugin create` templates. */
 
 import { localPluginPublisher } from '../../../shared/plugins/installation/plugin-publisher-derivation'
 import { PLUGIN_DERIVED_PUBLISHER_SINCE } from '../../../shared/plugins/manifest/plugin-schema-field-docs'
@@ -23,7 +23,7 @@ export function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`
 }
 
-/** `engine`: a newer `engines.orca` floor, for templates that use newer fields. */
+/** `engine`: a newer `engines["agent-loft"]` floor, for templates that use newer fields. */
 export function manifest(
   input: PluginTemplateInput,
   description: string,
@@ -37,7 +37,7 @@ export function manifest(
     name: input.name,
     version: '0.1.0',
     description,
-    engines: { orca: engine },
+    engines: { 'agent-loft': engine },
     ...fields
   })
 }
@@ -60,8 +60,8 @@ Run \`agent-loft plugin --help\` to see the available commands.
 }
 
 // Why -text: Git must not rewrite line endings, or the content hash differs per checkout.
-// `.orca/` holds the typings `orca plugin types` writes; they are regenerated, never committed.
+// `.agent-loft/` holds the typings `agent-loft plugin types` writes; they are regenerated, never committed.
 export const COMMON_FILES = {
   '.gitattributes': '* -text\n',
-  '.gitignore': 'node_modules/\n.orca/\n'
+  '.gitignore': 'node_modules/\n.agent-loft/\n'
 }

@@ -1,6 +1,6 @@
 # Plugin themes
 
-Plugins contribute three kinds of theme through `orca-plugin.json` `contributes`:
+Plugins contribute three kinds of theme through `agent-loft-plugin.json` `contributes`:
 `themes` (app colors), `terminalThemes` (an ANSI palette) and, separately, icon themes.
 Each entry is `{ "id", "title", "path" }` (format 1 manifests used `label`) pointing at a JSON
 file of at most 16 KiB, or 64 KiB for an icon theme.
@@ -33,7 +33,7 @@ file of at most 16 KiB, or 64 KiB for an icon theme.
 - Values must also look the same wherever Orca paints them. CSS system colors (`Canvas`,
   `CanvasText`, `Field`, `Highlight`, `AccentColor`, legacy ones like `WindowText`, …),
   `light-dark()`, relative colors (`rgb(from …)`), escapes and comments are refused:
-  `orca plugin validate` reports them, and an installed theme that uses one keeps Orca's
+  `agent-loft plugin validate` reports them, and an installed theme that uses one keeps Orca's
   built-in color for that token (and for tokens derived from it) while the rest of the theme
   still paints.
 - Each text/surface pair (for example `--background`/`--foreground`,

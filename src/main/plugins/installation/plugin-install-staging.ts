@@ -71,10 +71,10 @@ async function readInstallManifest(
     const incompatible = pluginManifestCompatibilityError(raw, hostVersion)
     return { ok: false, error: incompatible ?? `invalid manifest: ${parsed.error}` }
   }
-  if (!satisfiesOrcaEngineRange(hostVersion, parsed.manifest.engines.orca)) {
+  if (!satisfiesOrcaEngineRange(hostVersion, parsed.manifest.engines['agent-loft'])) {
     return {
       ok: false,
-      error: `plugin requires Agent Loft ${parsed.manifest.engines.orca} (this is ${hostVersion})`
+      error: `plugin requires Agent Loft ${parsed.manifest.engines['agent-loft']} (this is ${hostVersion})`
     }
   }
   return { ok: true, manifest: parsed.manifest }

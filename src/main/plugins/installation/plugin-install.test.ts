@@ -50,7 +50,7 @@ async function writePluginSource(
       publisher: 'samples',
       name: 'Demo',
       version: '1.0.0',
-      engines: { orca: '>=1.0.0' },
+      engines: { 'agent-loft': '>=1.0.0' },
       pluginApi: 1,
       contributes: {
         panels: [{ id: 'panel', title: 'Panel', entry: panelEntry }],

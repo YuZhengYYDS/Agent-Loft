@@ -64,7 +64,7 @@ export type PluginFrameProtocolDependencies = {
   now?: () => number
   /** The host's current theme, baked into each document so the first paint matches. */
   currentTheme?: () => PluginFrameTheme | null
-  /** Bytes of resources/plugins/declarative/orca-runtime.mjs, the guest `orca` module. */
+  /** Bytes of resources/plugins/declarative/agent-loft-runtime.mjs, the guest `orca` module. */
   readDeclarativeRuntime?: () => Promise<Uint8Array>
   /** Transpiles `.ts/.tsx/.mts/.jsx`; shared across sessions so its cache is too. */
   compileSourceModule?: PluginSourceModuleCompiler

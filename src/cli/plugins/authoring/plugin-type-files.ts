@@ -6,22 +6,22 @@ import { isPluginSourceModulePath } from '../../../shared/plugins/frames/plugin-
 import { parsePluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
 import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 import { pluginAppRoot } from './plugin-test-runner'
-import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
+import { PLUGIN_DOT_DIR, PLUGIN_MODULE } from '../../../shared/plugins/manifest/plugin-sdk-names'
 
-/** Plugin-relative folder `orca plugin types` owns; dev hashing and loading skip it. */
-export const PLUGIN_TYPES_DIR = '.orca/types'
+/** Plugin-relative folder `agent-loft plugin types` owns; dev hashing and loading skip it. */
+export const PLUGIN_TYPES_DIR = `${PLUGIN_DOT_DIR}/types`
 
-/** Host, frame (`window.orca`), worker (`orca/worker`) and test kit (`orca/testing`) typings,
+/** Host, frame (`window.loft`), worker (`agent-loft/worker`) and test kit (`agent-loft/testing`) typings,
  *  under resources/plugins/types. */
 const PLUGIN_SURFACE_TYPINGS = [
-  { dir: 'orca-host', file: 'orca-host.d.ts' },
-  { dir: 'orca-frame', file: 'orca-frame.d.ts' },
-  { dir: 'orca-worker', file: 'orca-worker.d.ts' },
-  { dir: 'orca-services', file: 'orca-services.d.ts' },
-  { dir: 'orca-testing', file: 'orca-testing.d.ts' }
+  { dir: 'agent-loft-host', file: 'agent-loft-host.d.ts' },
+  { dir: 'agent-loft-frame', file: 'agent-loft-frame.d.ts' },
+  { dir: 'agent-loft-worker', file: 'agent-loft-worker.d.ts' },
+  { dir: 'agent-loft-services', file: 'agent-loft-services.d.ts' },
+  { dir: 'agent-loft-testing', file: 'agent-loft-testing.d.ts' }
 ] as const
 
-// Why one tsconfig the plugin extends: the typings and JSX settings then track the Orca that wrote
+// Why one tsconfig the plugin extends: the typings and JSX settings then track the Agent Loft that wrote
 // them, and a plugin's own `include` cannot drop them (typeRoots resolve against this file).
 const TYPES_TSCONFIG = {
   compilerOptions: {
@@ -33,22 +33,22 @@ const TYPES_TSCONFIG = {
     allowImportingTsExtensions: true,
     isolatedModules: true,
     jsx: 'react-jsx',
-    jsxImportSource: 'orca',
+    jsxImportSource: 'agent-loft',
     lib: ['ES2022', 'DOM'],
-    // tsc 7 reaches `orca` via the symlinked path and the typeRoots via the realpath, so a plugin
+    // tsc 7 reaches `agent-loft` via the symlinked path and the typeRoots via the realpath, so a plugin
     // under a symlink (macOS /tmp) loads the typings twice (TS2300 duplicate identifiers).
     preserveSymlinks: true,
     typeRoots: ['.'],
-    types: ['orca', ...PLUGIN_SURFACE_TYPINGS.map(({ dir }) => dir)]
+    types: [PLUGIN_MODULE, ...PLUGIN_SURFACE_TYPINGS.map(({ dir }) => dir)]
   }
 }
 
-/** The `orca` module's typings, split by size; written as one `orca/index.d.ts`. */
+/** The `agent-loft` module's typings, split by size; written as one `agent-loft/index.d.ts`. */
 export const ORCA_MODULE_TYPINGS = [
-  'orca.d.ts',
-  'orca-components.d.ts',
-  'orca-components-layout.d.ts',
-  'orca-components-data.d.ts'
+  'agent-loft.d.ts',
+  'agent-loft-components.d.ts',
+  'agent-loft-components-layout.d.ts',
+  'agent-loft-components-data.d.ts'
 ] as const
 
 const GENERATED_NOTE =
@@ -69,23 +69,25 @@ async function readOrcaPluginTypings(typingsRoot: string): Promise<string> {
   return parts.join('\n')
 }
 
-/** Every typings file `orca plugin types` writes, keyed by its `.orca/types` folder. */
+/** Every typings file `agent-loft plugin types` writes, keyed by its `.agent-loft/types` folder. */
 export async function readOrcaAuthorTypings(): Promise<Record<string, string>> {
   const typingsRoot = defaultTypingsRoot()
-  const typings: Record<string, string> = { orca: await readOrcaPluginTypings(typingsRoot) }
+  const typings: Record<string, string> = {
+    [PLUGIN_MODULE]: await readOrcaPluginTypings(typingsRoot)
+  }
   for (const { dir, file } of PLUGIN_SURFACE_TYPINGS) {
     typings[dir] = await readFile(join(typingsRoot, 'types', file), 'utf8')
   }
   return typings
 }
 
-/** Writes `.orca/types/<folder>/index.d.ts` per typings file, a `tsconfig.json` listing them, and
- *  a `.gitignore` that ignores `.orca/`. */
+/** Writes `.agent-loft/types/<folder>/index.d.ts` per typings file, a `tsconfig.json` listing them, and
+ *  a `.gitignore` that ignores `.agent-loft/`. */
 export async function writePluginTypeFiles(pluginDir: string): Promise<string[]> {
   const typings = await readOrcaAuthorTypings()
-  const files: Record<string, string> = { '.orca/.gitignore': '*\n' }
+  const files: Record<string, string> = { [`${PLUGIN_DOT_DIR}/.gitignore`]: '*\n' }
   for (const [dir, text] of Object.entries(typings)) {
-    await mkdir(join(pluginDir, LEGACY_DOT_DIR, 'types', dir), { recursive: true })
+    await mkdir(join(pluginDir, PLUGIN_DOT_DIR, 'types', dir), { recursive: true })
     files[`${PLUGIN_TYPES_DIR}/${dir}/index.d.ts`] = GENERATED_NOTE + text
   }
   files[`${PLUGIN_TYPES_DIR}/tsconfig.json`] = `${JSON.stringify(TYPES_TSCONFIG, null, 2)}\n`
@@ -98,7 +100,7 @@ export async function writePluginTypeFiles(pluginDir: string): Promise<string[]>
 /** A folder gets typings on dev load when it has them, its tsconfig wants them, or it has a
  *  TS/TSX entry or a components panel. */
 export async function pluginFolderWantsTypes(pluginDir: string): Promise<boolean> {
-  if (existsSync(join(pluginDir, LEGACY_DOT_DIR, 'types'))) {
+  if (existsSync(join(pluginDir, PLUGIN_DOT_DIR, 'types'))) {
     return true
   }
   const tsconfig = await readFile(join(pluginDir, 'tsconfig.json'), 'utf8').catch(() => '')

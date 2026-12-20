@@ -12,7 +12,11 @@ import {
   validatePluginInstallContent
 } from '../../../main/plugins/artifacts/plugin-artifact-validation'
 import { validatePluginHostCalls } from '../../../main/plugins/artifacts/plugin-host-call-validation'
-import { PLUGIN_CATALOG_FILENAME } from '../../../shared/plugins/catalog/plugin-catalog'
+import {
+  LEGACY_PLUGIN_CATALOG_FILES,
+  oldCatalogFileMessage,
+  PLUGIN_CATALOG_FILENAME
+} from '../../../shared/plugins/catalog/plugin-catalog'
 import {
   pluginApprovalGrants,
   pluginNeedsCliApproval,
@@ -85,9 +89,13 @@ function resolveTargetFile(target: string): string {
       const current = join(dirname(target), manifestFiles[0])
       throw new Error(
         existsSync(current)
-          ? `Agent Loft 1.7.0 no longer reads orca-plugin.json. Validate ${current} instead, and delete the old file once nothing else needs it.`
+          ? `${manifestFiles[1]} is not read. Validate ${current} instead, and delete the old file.`
           : legacyManifestMessage(dirname(target))
       )
+    }
+    const oldCatalog = LEGACY_PLUGIN_CATALOG_FILES.find((name) => name === basename(target))
+    if (oldCatalog) {
+      throw new Error(oldCatalogFileMessage(oldCatalog, dirname(target)))
     }
     return target
   }
@@ -95,7 +103,12 @@ function resolveTargetFile(target: string): string {
     (file) => existsSync(file)
   )
   if (!found) {
-    throw new Error(`${target} has no ${PLUGIN_MANIFEST_FILENAME} or ${PLUGIN_CATALOG_FILENAME}`)
+    const oldCatalog = LEGACY_PLUGIN_CATALOG_FILES.find((name) => existsSync(join(target, name)))
+    throw new Error(
+      oldCatalog
+        ? oldCatalogFileMessage(oldCatalog, target)
+        : `${target} has no ${PLUGIN_MANIFEST_FILENAME} or ${PLUGIN_CATALOG_FILENAME}`
+    )
   }
   return found
 }
@@ -160,7 +173,7 @@ export async function validatePluginTarget(target: string): Promise<PluginValida
 }
 
 export type PluginInspection = PluginValidationReport & {
-  /** What `orca plugin install` of these exact files would record; absent when unhashable. */
+  /** What `agent-loft plugin install` of these exact files would record; absent when unhashable. */
   contentHash?: string
   fileCount?: number
   totalBytes?: number

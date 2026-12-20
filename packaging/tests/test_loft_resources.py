@@ -36,7 +36,7 @@ class PluginResourcesTest(unittest.TestCase):
         self.hook.parent.mkdir(parents=True)
         self.hook.write_text('var x={owner:"stablyai/orca/claude-agent-view"},y="orca-agent-view.json"')
 
-    def test_publish_preserves_sdk_and_marks_origin(self):
+    def test_publish_renames_engines_and_marks_origin(self):
         plugin = self.resources / "example"
         plugin.mkdir()
         path = plugin / "orca-plugin.json"
@@ -47,7 +47,7 @@ class PluginResourcesTest(unittest.TestCase):
         self.assertFalse(path.exists())
         release = json.loads((plugin / "agent-loft-plugin.json").read_text())
         self.assertEqual(release["name"], "Themes for Agent Loft")
-        self.assertEqual(release["engines"], original["engines"])
+        self.assertEqual(release["engines"], {"agent-loft": ">=1.4.0"})
         self.assertEqual(release["license"], "MIT")
         self.assertIn("Lovecast Inc.", (plugin / "ORCA-LICENSE").read_text())
         self.assertIn("stablyai", (plugin / "README.md").read_text())
@@ -71,7 +71,8 @@ class PackagedPluginTest(unittest.TestCase):
         original = Path(RUNTIME)
         with tempfile.TemporaryDirectory() as folder:
             stage = Path(folder)
-            for part in ("plugins/launch", "relay/wsl"):
+            sdk = [part for part, _ in loft_resources._PLUGIN_SDK]
+            for part in ("plugins/launch", "relay/wsl", *sdk):
                 shutil.copytree(original / part, stage / part)
             loft_resources.prepare_loft_resources(stage, CORE)
             hook = Path("relay/wsl/wsl-agent-hook-relay.js")
@@ -95,12 +96,18 @@ class PackagedPluginTest(unittest.TestCase):
                 self.assertEqual(meta["author"]["name"], "Agent Loft contributors")
                 self.assertEqual(meta["license"], "MIT")
                 self.assertIn("Agent Loft", meta["name"])
-                self.assertIn("orca", meta["engines"])
+                self.assertEqual(list(meta["engines"]), ["agent-loft"])
                 self.assertNotIn("signature", meta)
                 self.assertIn("Lovecast Inc.", (after / "ORCA-LICENSE").read_text())
             for path in (stage / launch).rglob("*"):
                 if path.is_file():
                     self.assertNotRegex(path.read_bytes(), rb"github\.com/stablyai|Themes for Orca")
+            for part, suffix in loft_resources._PLUGIN_SDK:
+                names = sorted(p.name for p in (stage / part).iterdir())
+                self.assertTrue(names and all(n.startswith("agent-loft") and n.endswith(suffix) for n in names))
+                source = CORE / "resources" / part.removeprefix("app.asar.unpacked/resources/")
+                for name in names:
+                    self.assertEqual((stage / part / name).read_bytes(), (source / name).read_bytes())
             subprocess.run([
                 "node", "--import", "tsx", "-e",
                 Path(__file__).with_name("loft_plugin_upgrade.cjs").read_text(), stage, original.resolve(),

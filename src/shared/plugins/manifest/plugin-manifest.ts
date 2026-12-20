@@ -29,6 +29,13 @@ import { pluginPanelWhenHiddenWarnings } from './plugin-panel-when-hidden'
 import { formatPluginSchemaIssues } from './plugin-schema-issues'
 import { pluginApiMajorSchema } from '../workers/plugin-host-api-major'
 import {
+  OLD_PLUGIN_ENGINES_MESSAGE,
+  PLUGIN_ENGINES_KEY,
+  usesOnlyOldPluginEngines,
+  withoutOldPluginEngines
+} from './plugin-sdk-names'
+import { LEGACY_PLUGIN_SDK_NAME } from '../../legacy/orca-persisted-names'
+import {
   pluginFieldDoc,
   pluginPathFieldDoc,
   PLUGIN_DERIVED_PUBLISHER_SINCE,
@@ -46,7 +53,7 @@ import {
  * `contributes` key names deliberately mirror common Electron-ecosystem
  * manifest conventions so future adapters stay cheap.
  *
- * Lives in `shared` so the desktop app, the headless `orca serve` runtime,
+ * Lives in `shared` so the desktop app, the headless `agent-loft serve` runtime,
  * the relay, and the CLI validate manifests identically (SSH/remote parity).
  */
 
@@ -70,7 +77,7 @@ const authorFields = {
 }
 const authorDoc = pluginFieldDoc('Who maintains the plugin.', V1)
 const enginesFields = {
-  orca: orcaEngineRangeSchema.meta(
+  [PLUGIN_ENGINES_KEY]: orcaEngineRangeSchema.meta(
     pluginFieldDoc(
       `Oldest Agent Loft release this plugin runs on, as \`>=x.y.z\`. Raise it to the newest "Since" of any field you use; a format 2 manifest needs at least \`>=${NEXT}\`, because older Agent Loft cannot read format 2.`,
       V1,
@@ -133,7 +140,7 @@ const pluginManifestFields = {
     .optional()
     .meta(
       pluginPathFieldDoc(
-        `Node entry run in an out-of-process plugin worker: a \`.js\`/\`.mjs\` module, or a \`.ts\`/\`.mts\` module that Agent Loft transpiles when it loads (needs \`engines.orca\` \`>=${PLUGIN_SOURCE_MODULES_SINCE}\`). Requires the \`trusted-worker\` execution profile, and is required by it, by \`contributes.events\`, by \`contributes.hooks\` and by any command without an \`action\`.`,
+        `Node entry run in an out-of-process plugin worker: a \`.js\`/\`.mjs\` module, or a \`.ts\`/\`.mts\` module that Agent Loft transpiles when it loads (needs \`engines["agent-loft"]\` \`>=${PLUGIN_SOURCE_MODULES_SINCE}\`). Requires the \`trusted-worker\` execution profile, and is required by it, by \`contributes.events\`, by \`contributes.hooks\` and by any command without an \`action\`.`,
         V1,
         ['dist/main.mjs']
       )
@@ -182,7 +189,7 @@ export const pluginManifestV2Object = z
     publisher: pluginIdSchema.optional().meta({
       deprecated: true,
       ...pluginFieldDoc(
-        `Deprecated: leave it out. Agent Loft derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines.orca\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Agent Loft requires it; if you keep it for older Agent Loft, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`orca\`) and ids starting \`orca-\` install only from Agent Loft's official catalog.`,
+        `Deprecated: leave it out. Agent Loft derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines["agent-loft"]\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Agent Loft requires it; if you keep it for older Agent Loft, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`orca\`) and ids starting \`orca-\` install only from Agent Loft's official catalog.`,
         V1,
         ['acme']
       )
@@ -222,15 +229,15 @@ function buildPluginManifestSchema(enforceEngineFloor: boolean) {
   )
 }
 
-/** Authoring schema: also refuses an engines.orca below the newest field it uses. */
+/** Authoring schema: also refuses an `engines["agent-loft"]` below the newest field it uses. */
 export const pluginManifestSchema = buildPluginManifestSchema(true)
-// Why no floor at runtime: the floor only lets older hosts say "requires Orca X"; a host that
-// parses every field and meets engines.orca runs the plugin fine, so refusing it strands installs.
+// Why no floor at runtime: the floor only lets older hosts say "requires Agent Loft X"; a host that
+// parses every field and meets engines["agent-loft"] runs the plugin fine, so refusing it strands installs.
 const hostPluginManifestSchema = buildPluginManifestSchema(false)
 
 /** The manifest file as written; format 2 may leave `publisher` out. */
 export type PluginManifest = z.infer<typeof pluginManifestSchema>
-/** A manifest whose `publisher` Orca derived from its source (withPluginPublisher). */
+/** A manifest whose `publisher` Agent Loft derived from its source (withPluginPublisher). */
 export type PluginManifestWithPublisher = PluginManifest & { publisher: string }
 export {
   PLUGIN_PANEL_LIMIT,
@@ -265,13 +272,21 @@ export type PluginManifestParseResult =
   /** `warnings`: advice that did not stop the load, such as a panel icon shown as `puzzle`. */
   { ok: true; manifest: PluginManifest; warnings?: string[] } | { ok: false; error: string }
 
+const MIXED_ENGINES_WARNING = `engines.${LEGACY_PLUGIN_SDK_NAME} is ignored; Agent Loft reads engines["${PLUGIN_ENGINES_KEY}"]`
+
 function parseWith(schema: typeof pluginManifestSchema, raw: unknown): PluginManifestParseResult {
-  const drawable = withDrawablePluginPanelIcons(raw)
+  // Why before the schema: a <=1.7.x manifest would otherwise list every old name as unknown.
+  if (usesOnlyOldPluginEngines(raw)) {
+    return { ok: false, error: OLD_PLUGIN_ENGINES_MESSAGE }
+  }
+  const current = withoutOldPluginEngines(raw)
+  const drawable = withDrawablePluginPanelIcons(current)
   const parsed = schema.safeParse(drawable.raw)
   if (parsed.success) {
     // Why unique: panels sharing a title and an icon problem would repeat the same line.
     const warnings = [
       ...new Set([
+        ...(current === raw ? [] : [MIXED_ENGINES_WARNING]),
         ...drawable.warnings,
         ...pluginPanelWhenHiddenWarnings(parsed.data.contributes.panels)
       ])
@@ -299,8 +314,8 @@ export function parsePluginManifest(raw: unknown): PluginManifestParseResult {
   return iconFloor ? { ok: false, error: iconFloor } : parsed
 }
 
-/** Runtime read for install, discovery and update. Callers must still check engines.orca
- *  against the host, which is what actually gates loading. */
+/** Runtime read for install, discovery and update. Callers must still check
+ *  `engines["agent-loft"]` against the host, which is what actually gates loading. */
 export function parseHostPluginManifest(raw: unknown): PluginManifestParseResult {
   return parseWith(hostPluginManifestSchema, raw)
 }

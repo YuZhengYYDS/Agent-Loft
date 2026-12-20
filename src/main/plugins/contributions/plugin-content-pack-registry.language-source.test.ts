@@ -83,7 +83,7 @@ function manifest(id: string, files: Record<string, string>): PluginManifest {
     publisher: 'samples',
     name: id,
     version: '1.0.0',
-    engines: { orca: '>=1.0.0' },
+    engines: { 'agent-loft': '>=1.0.0' },
     pluginApi: 1,
     capabilities: [],
     contributes: {
@@ -106,7 +106,7 @@ async function writePlugin(
   const pluginDir = join(userDataPath, 'plugins', pluginKey)
   const stagingDir = join(pluginDir, 'staging')
   for (const [path, text] of Object.entries({
-    'orca-plugin.json': JSON.stringify(pluginManifest),
+    'agent-loft-plugin.json': JSON.stringify(pluginManifest),
     ...files
   })) {
     await mkdir(join(stagingDir, path, '..'), { recursive: true })

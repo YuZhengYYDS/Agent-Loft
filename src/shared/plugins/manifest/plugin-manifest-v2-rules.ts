@@ -47,19 +47,22 @@ export function validatePluginManifestV2Rules(manifest: V2RuleSubject, ctx: Refi
 /** Why authoring only: Orca before PLUGIN_DERIVED_PUBLISHER_SINCE requires `publisher`, so a
  *  manifest without it must say "requires Orca X" there instead of failing to parse. */
 export function validateOmittedPublisherFloor(
-  manifest: { publisher?: string; engines: { orca: string } },
+  manifest: { publisher?: string; engines: { 'agent-loft': string } },
   ctx: RefinementCtx
 ): void {
   if (
     manifest.publisher !== undefined ||
-    !orcaEngineRangeSchema.safeParse(manifest.engines.orca).success ||
-    satisfiesOrcaEngineRange(manifest.engines.orca.slice(2), `>=${PLUGIN_DERIVED_PUBLISHER_SINCE}`)
+    !orcaEngineRangeSchema.safeParse(manifest.engines['agent-loft']).success ||
+    satisfiesOrcaEngineRange(
+      manifest.engines['agent-loft'].slice(2),
+      `>=${PLUGIN_DERIVED_PUBLISHER_SINCE}`
+    )
   ) {
     return
   }
   ctx.addIssue({
     code: 'custom',
-    path: ['engines', 'orca'],
+    path: ['engines', 'agent-loft'],
     message: `must be at least >=${PLUGIN_DERIVED_PUBLISHER_SINCE} when publisher is left out, because older Agent Loft requires publisher`
   })
 }
@@ -71,7 +74,7 @@ const engineBelow = (range: string, version: string): boolean =>
 /** Why authoring only: older Orca serves a `.tsx` entry as raw bytes, so it must not install it. */
 export function validateSourceModuleEntryFloor(
   manifest: {
-    engines: { orca: string }
+    engines: { 'agent-loft': string }
     main?: string
     contributes: {
       panels: readonly { entry: string }[]
@@ -84,10 +87,10 @@ export function validateSourceModuleEntryFloor(
   const usesSource = [...panels, ...customEditors].some((item) =>
     isPluginSourceModulePath(item.entry)
   )
-  if (usesSource && engineBelow(manifest.engines.orca, PLUGIN_SOURCE_MODULES_SINCE)) {
+  if (usesSource && engineBelow(manifest.engines['agent-loft'], PLUGIN_SOURCE_MODULES_SINCE)) {
     ctx.addIssue({
       code: 'custom',
-      path: ['engines', 'orca'],
+      path: ['engines', 'agent-loft'],
       message: `must be at least >=${PLUGIN_SOURCE_MODULES_SINCE} when a panel or editor entry is a .ts, .tsx, .mts or .jsx file, because older Agent Loft does not transpile it`
     })
   }
@@ -101,10 +104,10 @@ export function validateSourceModuleEntryFloor(
       path: ['main'],
       message: 'a worker runs in Node with no JSX; use a .ts, .mts, .js or .mjs file'
     })
-  } else if (engineBelow(manifest.engines.orca, PLUGIN_SOURCE_MODULES_SINCE)) {
+  } else if (engineBelow(manifest.engines['agent-loft'], PLUGIN_SOURCE_MODULES_SINCE)) {
     ctx.addIssue({
       code: 'custom',
-      path: ['engines', 'orca'],
+      path: ['engines', 'agent-loft'],
       message: `must be at least >=${PLUGIN_SOURCE_MODULES_SINCE} when main is a .ts or .mts file, because older Agent Loft does not transpile it`
     })
   }

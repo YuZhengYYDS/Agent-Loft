@@ -31,7 +31,7 @@ export function canRemoveInstalledPlugin(
 
 /**
  * Removes an installed plugin with its approval, disabled flag and theme choices. Shared by the
- * Plugins page and `orca plugin uninstall`; false when the key is bundled, dev-only or unknown.
+ * Plugins page and `agent-loft plugin uninstall`; false when the key is bundled, dev-only or unknown.
  */
 export async function uninstallInstalledPlugin(input: {
   pluginService: UninstallingPluginService

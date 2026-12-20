@@ -401,7 +401,7 @@ var PLUGIN_DECLARATIVE_MESSAGES = {
   persist: "ui.persist",
   /** guest → host, `{ document, entries: [{ key, version, value? }] }`: keyed memory atoms changed. */
   retain: "ui.retain",
-  /** host → guest, `{ document }`: remember every atom's value before `orca plugin shot --act`. */
+  /** host → guest, `{ document }`: remember every atom's value before `agent-loft plugin shot --act`. */
   snapshot: "ui.snapshot",
   /** host → guest, `{ document }`: put the atoms back to the last `ui.snapshot`. */
   restore: "ui.restore"
@@ -762,7 +762,7 @@ function evaluateOrcaTree(component, editsSeen = /* @__PURE__ */ new Map()) {
     } else if (typeof type === "string") {
       out.push(hostNode(type, props, key, parentPath, depth));
     } else {
-      throw new TypeError('invalid element type; import components from "orca"');
+      throw new TypeError('invalid element type; import components from "agent-loft"');
     }
   }
   const root = [];
@@ -1487,7 +1487,7 @@ function createOrcaDataSdk(bridge) {
   return { plugin: plugin2, storage: storage2, settings: settings2, secrets: secrets2 };
 }
 
-// src/shared/plugins/declarative/runtime/orca-module.ts
+// src/shared/plugins/declarative/runtime/loft-module.ts
 var runtime = null;
 var pendingMount = null;
 function isOrcaBridge(value) {
@@ -1495,7 +1495,7 @@ function isOrcaBridge(value) {
 }
 function globalBridge() {
   const scope = globalThis;
-  const candidate = "orca" in scope ? scope.orca : void 0;
+  const candidate = "loft" in scope ? scope.loft : void 0;
   return isOrcaBridge(candidate) ? candidate : null;
 }
 function documentColorScheme() {

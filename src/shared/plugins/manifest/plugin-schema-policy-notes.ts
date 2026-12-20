@@ -1,5 +1,8 @@
-import { PLUGIN_CATALOG_FILENAME, PLUGIN_CATALOG_VERSION } from '../catalog/plugin-catalog'
-import { PLUGIN_MARKETPLACE_FILENAME } from '../catalog/plugin-marketplace'
+import {
+  LEGACY_PLUGIN_CATALOG_FILES,
+  PLUGIN_CATALOG_FILENAME,
+  PLUGIN_CATALOG_VERSION
+} from '../catalog/plugin-catalog'
 import { PLUGIN_SCHEMA_SINCE_V1 } from './plugin-schema-field-docs'
 import {
   PLUGIN_PLANNED_CONTRIBUTION_POINTS,
@@ -16,11 +19,11 @@ export const PLUGIN_MANIFEST_POLICY_NOTES: readonly string[] = [
   '## Versions and compatibility',
   '',
   '- **What runs is strict.** Orca refuses a manifest with any key it does not know, at every level, so an older Orca never silently ignores something a plugin relies on.',
-  '- **`engines.orca` is the only version gate.** It must be at least the newest `Since` of every field and every value (capability, event, built-in action) the manifest uses. `pnpm validate:plugin` and catalog CI enforce it, so an older Orca can always say "requires Orca >=X (this is Y)" instead of listing unknown fields.',
+  '- **`engines["agent-loft"]` is the only version gate.** It must be at least the newest `Since` of every field and every value (capability, event, built-in action) the manifest uses. `pnpm validate:plugin` and catalog CI enforce it, so an older Orca can always say "requires Orca >=X (this is Y)" instead of listing unknown fields.',
   '- **`pluginApi` is optional.** It names the major version of the host API ([reference](plugin-host-api.md)), which only grows within major 1; Orca refuses a major it does not implement. Only `sandboxed-ui` and `trusted-worker` plugins call that API, so `data` and `declarative` plugins must leave it out.',
   '- **`terminal:send` needs `trusted-worker`.** Panels get no host method that types into a terminal, so Orca refuses the capability on any other profile instead of asking the user to grant something the plugin can never use.',
   '- **New fields, contribution points and values are additive.** They arrive with a `Since` version; nothing else changes. `manifestVersion` rises only if an existing field changes meaning.',
-  '- **Deprecation.** A field to be removed is marked deprecated here and keeps working for at least one release; it is removed only together with a higher `engines.orca` requirement, and its name is never reused.',
+  '- **Deprecation.** A field to be removed is marked deprecated here and keeps working for at least one release; it is removed only together with a higher `engines["agent-loft"]` requirement, and its name is never reused.',
   `- **Reserved contribution points.** ${reservedKeys.slice(0, -1).join(', ')} and ${reservedKeys.at(-1)} are held for planned features and must stay empty until their format is defined. Each will arrive as an additive point with its own \`Since\`, without a new manifest format. \`skills\` keeps the meaning agent-plugin formats such as Claude Code's give it; \`agents\` stays unclaimed because those formats use it for subagent files.`,
   '',
   '## Planned contribution points',
@@ -45,8 +48,9 @@ export const PLUGIN_CATALOG_POLICY_NOTES: readonly string[] = [
   '## Versions and compatibility',
   '',
   `- **What only lists is tolerant.** A catalog never decides what runs (installing re-checks the exact bytes), so Orca keeps whatever it can read: unknown keys are ignored at every level, an entry it cannot read is skipped, an invalid display-only field is dropped, a list over its limit is trimmed, and a repeated \`id\` keeps the first entry. Validation in CI is where these become errors.`,
-  `- **The file name never changes.** \`catalogVersion\` (now ${PLUGIN_CATALOG_VERSION}) rises only for a change older clients cannot ignore; an Orca that sees a higher number refuses the catalog with "update Orca to browse this catalog" rather than misreading it.`,
-  '- **Releases are a list, newest first.** Orca offers the first release whose `minimumOrca` it meets, so keep the previous release listed when a new one raises `engines.orca`; Orca shows "Needs Orca X" only when none fits.',
+  `- **The file is \`${PLUGIN_CATALOG_FILENAME}\`.** Agent Loft 1.8.0 does not read the \`${LEGACY_PLUGIN_CATALOG_FILES.join('` or `')}\` of earlier releases and refuses a catalog that publishes only those.`,
+  `- **The file name does not change again.** \`catalogVersion\` (now ${PLUGIN_CATALOG_VERSION}) rises only for a change older clients cannot ignore; an Orca that sees a higher number refuses the catalog with "update Orca to browse this catalog" rather than misreading it.`,
+  '- **Releases are a list, newest first.** Orca offers the first release whose `minimumOrca` it meets, so keep the previous release listed when a new one raises `engines["agent-loft"]`; Orca shows "Needs Orca X" only when none fits.',
   '',
   '## Publisher names and trust',
   '',
@@ -86,13 +90,5 @@ export const PLUGIN_CATALOG_POLICY_NOTES: readonly string[] = [
   'For a README:',
   '',
   '```md',
-  '```',
-  '',
-  '## Clients before format 2',
-  '',
-  `Orca reads \`${PLUGIN_CATALOG_FILENAME}\` first and falls back to \`${PLUGIN_MARKETPLACE_FILENAME}\`. That older file is frozen: shipped clients reject any key they do not know, so it carries only \`name\`, \`owner\` and each plugin's \`id\`, \`source\`, \`description\` and \`categories\`, and leaves out plugins with a \`source.path\`, which those clients would install from the repository root. Generate it from \`${PLUGIN_CATALOG_FILENAME}\` rather than editing two files:`,
-  '',
-  '```sh',
-  `node config/scripts/export-legacy-plugin-catalog.mjs ${PLUGIN_CATALOG_FILENAME} ${PLUGIN_MARKETPLACE_FILENAME}`,
   '```'
 ]

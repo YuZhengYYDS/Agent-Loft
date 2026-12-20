@@ -13988,7 +13988,7 @@
           "title": "目录来源",
           "description": "列出插件的 Git 仓库",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS 或 SSH，需包含 orca-catalog.json",
+          "urlDescription": "HTTPS 或 SSH，需包含 agent-loft-catalog.json",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git 引用",
           "refDescription": "分支、标签或提交",

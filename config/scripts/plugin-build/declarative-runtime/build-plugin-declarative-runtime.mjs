@@ -1,5 +1,5 @@
 // Bundle the files Orca ships for components panels into resources/plugins/declarative/:
-// the guest `orca` module, the `orca/testing` kit, and the Node hooks `orca plugin test` runs with.
+// the guest `orca` module, the `agent-loft/testing` kit, and the Node hooks `agent-loft plugin test` runs with.
 // `--check` fails when a checked-in file is stale instead of rewriting it.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -10,14 +10,14 @@ const OUTPUT_DIR = path.join(ROOT, 'resources', 'plugins', 'declarative')
 const DECLARATIVE = path.join(ROOT, 'src', 'shared', 'plugins', 'declarative')
 const TESTING = path.join(ROOT, 'src', 'main', 'plugins', 'testing')
 
-export const DECLARATIVE_RUNTIME_OUTPUT = path.join(OUTPUT_DIR, 'orca-runtime.mjs')
+export const DECLARATIVE_RUNTIME_OUTPUT = path.join(OUTPUT_DIR, 'agent-loft-runtime.mjs')
 
 /** The kit and the panel must share one runtime instance, so the kit imports the shipped file. */
 const runtimeAsSibling = {
   name: 'orca-runtime-as-sibling',
   setup(builder) {
     builder.onResolve({ filter: /runtime\/orca-module$/ }, () => ({
-      path: './orca-runtime.mjs',
+      path: './agent-loft-runtime.mjs',
       external: true
     }))
   }
@@ -25,26 +25,26 @@ const runtimeAsSibling = {
 
 const BUNDLES = [
   {
-    file: 'orca-runtime.mjs',
+    file: 'agent-loft-runtime.mjs',
     entry: path.join(DECLARATIVE, 'runtime', 'loft-module.ts'),
     source: 'src/shared/plugins/declarative/runtime/',
     platform: 'browser'
   },
   {
-    file: 'orca-testing.mjs',
+    file: 'agent-loft-testing.mjs',
     entry: path.join(DECLARATIVE, 'testing', 'loft-testing.ts'),
     source: 'src/shared/plugins/declarative/testing/',
     platform: 'node',
     plugins: [runtimeAsSibling]
   },
   {
-    file: 'orca-test-hooks.mjs',
+    file: 'agent-loft-test-hooks.mjs',
     entry: path.join(TESTING, 'plugin-test-hooks.ts'),
     source: 'src/main/plugins/testing/',
     platform: 'node'
   },
   {
-    file: 'orca-test-register.mjs',
+    file: 'agent-loft-test-register.mjs',
     entry: path.join(TESTING, 'plugin-test-register.ts'),
     source: 'src/main/plugins/testing/',
     platform: 'node'

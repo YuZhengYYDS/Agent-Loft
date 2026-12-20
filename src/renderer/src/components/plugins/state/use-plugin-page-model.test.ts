@@ -40,7 +40,7 @@ function previewOf(listing: PluginMarketplaceHostListing): PluginMarketplaceHost
     name: 'Test Runner',
     publisher: 'example',
     version: listing.release!.version,
-    engines: { orca: '>=1.4.245' },
+    engines: { 'agent-loft': '>=1.4.245' },
     contributes: {}
   })
   if (!parsed.ok) {

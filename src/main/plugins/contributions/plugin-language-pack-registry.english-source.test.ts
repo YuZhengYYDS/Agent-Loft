@@ -96,7 +96,7 @@ async function packPlugin(entries: [string, string][]): Promise<ValidDiscoveredP
       publisher: 'samples',
       name: 'Pack',
       version: '1.0.0',
-      engines: { orca: '>=1.0.0' },
+      engines: { 'agent-loft': '>=1.0.0' },
       pluginApi: 1,
       capabilities: [],
       contributes: { languagePacks: [{ locale: 'pt-BR', path: 'locales/pt-BR.json' }] }

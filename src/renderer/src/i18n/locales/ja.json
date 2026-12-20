@@ -13977,7 +13977,7 @@
           "title": "カタログのソース",
           "description": "プラグインを掲載する Git リポジトリ",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS または SSH (orca-catalog.json を含む)",
+          "urlDescription": "HTTPS または SSH (agent-loft-catalog.json を含む)",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git の ref",
           "refDescription": "ブランチ、タグ、またはコミット",

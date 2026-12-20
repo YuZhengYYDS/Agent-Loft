@@ -5,7 +5,7 @@ import {
 } from '../plugin-declarative-message-names'
 import type { OrcaBridge, OrcaDisposable, OrcaTheme } from './declarative-renderer'
 
-/** The same facade frames get as `window.orca`, typed in orca.d.ts. */
+/** The same facade frames get as `window.loft`, typed in agent-loft.d.ts. */
 export type OrcaHostCallOptions = { signal?: AbortSignal; timeoutMs?: number }
 type SdkSource = { bridge: () => OrcaBridge | null; theme: () => OrcaTheme }
 

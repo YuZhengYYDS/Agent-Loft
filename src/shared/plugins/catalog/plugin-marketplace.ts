@@ -13,9 +13,8 @@ import { parseGitRepositoryIdentity } from './plugin-git-repository-identity'
 
 const NEXT = PLUGIN_MANIFEST_V2_SINCE
 
-// Why frozen: v1 entries are strict, so shipped clients reject any new field. New catalogs live
-// in orca-catalog.json (plugin-catalog.ts); this file is generated from it for old clients.
-export const PLUGIN_MARKETPLACE_FILENAME = 'orca-marketplace.json'
+// Why frozen: v1 entries are strict, so builds that read catalog format 1 reject any new field.
+// Catalogs live in agent-loft-catalog.json (plugin-catalog.ts); this shape stays for cached snapshots.
 export const PLUGIN_MARKETPLACE_ENTRY_LIMIT = 2_048
 export const PLUGIN_MARKETPLACE_CATEGORY_LIMIT = 16
 

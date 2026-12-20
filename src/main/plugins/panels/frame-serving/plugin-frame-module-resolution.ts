@@ -3,6 +3,11 @@ import {
   PLUGIN_MODULE_RESOLVE_EXTENSIONS,
   pluginModuleCandidatePaths
 } from '../../source-loading/plugin-module-candidate-paths'
+import {
+  isOldPluginModuleSpecifier,
+  isPluginModuleSpecifier,
+  oldPluginModuleMessage
+} from '../../../../shared/plugins/manifest/plugin-sdk-names'
 
 export type PluginModuleSpecifierResolution =
   | { kind: 'keep' }
@@ -15,9 +20,6 @@ export type PluginFileExists = (relativePath: string) => Promise<boolean>
 /** Maps an alternate spelling to the verified plugin-relative path on disk, or null. */
 export type PluginFileAliasResolver = (relativePath: string) => Promise<string | null>
 
-const isOrcaSpecifier = (specifier: string): boolean =>
-  specifier === 'orca' || specifier.startsWith('orca/')
-
 // Why kept: URLs are not bare names; the guest CSP decides whether they load.
 const isUrlSpecifier = (specifier: string): boolean => /^[a-z][a-z0-9+.-]*:/i.test(specifier)
 
@@ -28,7 +30,7 @@ function relativeSpecifier(fromPath: string, toPath: string): string {
 }
 
 /**
- * Maps one import of `fromPath` to an exact plugin file. `orca` and URLs are left for the import
+ * Maps one import of `fromPath` to an exact plugin file. `agent-loft` and URLs are left for the import
  * map and CSP; any other bare name is refused, because there is no bundler to provide it.
  */
 export async function resolvePluginModuleSpecifier(
@@ -37,13 +39,16 @@ export async function resolvePluginModuleSpecifier(
   exists: PluginFileExists,
   resolveAlias?: PluginFileAliasResolver
 ): Promise<PluginModuleSpecifierResolution> {
-  if (isOrcaSpecifier(specifier) || isUrlSpecifier(specifier)) {
+  if (isPluginModuleSpecifier(specifier) || isUrlSpecifier(specifier)) {
     return { kind: 'keep' }
+  }
+  if (isOldPluginModuleSpecifier(specifier)) {
+    return { kind: 'refuse', reason: oldPluginModuleMessage(specifier) }
   }
   if (!specifier.startsWith('./') && !specifier.startsWith('../') && !specifier.startsWith('/')) {
     return {
       kind: 'refuse',
-      reason: `cannot import "${specifier}": plugins load without a bundler, so only "orca" and relative files can be imported. Copy the package's ESM files into the plugin and import them by a relative path.`
+      reason: `cannot import "${specifier}": plugins load without a bundler, so only "agent-loft" and relative files can be imported. Copy the package's ESM files into the plugin and import them by a relative path.`
     }
   }
   const [pathPart] = specifier.split(/[?#]/, 1)

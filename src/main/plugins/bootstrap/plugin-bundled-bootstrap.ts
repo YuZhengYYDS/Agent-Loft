@@ -191,7 +191,17 @@ export async function bootstrapBundledPlugins(options: {
       continue
     }
     // Never repair over a modified local edition or an unrecognized lock.
-    if (pin && locked) {
+    // Why previousHashes: an intact older edition (e.g. 1.7.x, old plugin API) must still upgrade.
+    if (
+      pin &&
+      locked &&
+      !(
+        locked.source.kind === 'bundled' &&
+        locked.source.bundleId === entry.pluginKey &&
+        pin.previousHashes.includes(locked.contentHash) &&
+        (await bundledInstallIsIntact(pluginsDir, entry.pluginKey, locked.contentHash))
+      )
+    ) {
       continue
     }
     try {

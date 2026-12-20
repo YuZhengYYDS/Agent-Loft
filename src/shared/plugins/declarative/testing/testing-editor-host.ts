@@ -1,3 +1,4 @@
+import { PLUGIN_FRAME_GLOBAL } from '../../manifest/plugin-sdk-names'
 import { runInThisContext } from 'node:vm'
 import {
   isMockEditorFrameApi,
@@ -25,7 +26,7 @@ import {
 } from '../../frames/plugin-protocol'
 
 /**
- * A stand-in for Orca's custom editor host: runs the frame shell's real `window.orca` (document
+ * A stand-in for Orca's custom editor host: runs the frame shell's real `window.loft` (document
  * API and session included) against an in-memory file, so editor sync logic tests in plain Node.
  */
 
@@ -44,8 +45,8 @@ export type MockEditorEdit = {
   refused?: string
 }
 export type MockEditorHost = {
-  /** The frame API, also installed as `globalThis.orca`. */
-  readonly orca: MockEditorFrameApi
+  /** The frame API, also installed as `globalThis.loft`. */
+  readonly loft: MockEditorFrameApi
   /** The file as Orca holds it now: text, or undefined for a bytes file. */
   readonly text: string | undefined
   readonly bytes: Uint8Array | undefined
@@ -93,14 +94,14 @@ function copy(content: CustomEditorContent): CustomEditorContent {
   return content.kind === 'text' ? content : { kind: 'bytes', bytes: content.bytes.slice(0) }
 }
 
-/** Installs `globalThis.orca` for a custom editor over `file`; one at a time, like `mount`. */
+/** Installs `globalThis.loft` for a custom editor over `file`; one at a time, like `mount`. */
 export function mockEditorHost(
   file: MockEditorFile,
   options: MockEditorHostOptions = {}
 ): MockEditorHost {
   current?.dispose()
   if (!SHELL_SCRIPT) {
-    throw new Error('orca/testing: the frame shell script is missing')
+    throw new Error('agent-loft/testing: the frame shell script is missing')
   }
   let content = toContent('text' in file ? file.text : file.bytes)
   const kind = content.kind
@@ -227,14 +228,18 @@ export function mockEditorHost(
     `(function (window, document, navigator) {\n'use strict'\n${SHELL_SCRIPT}\n})`
   )
   run(frameWindow, frameDocument, { language: options.locale ?? 'en-US' })
-  const orca: unknown = Object.getOwnPropertyDescriptor(frameWindow, 'orca')?.value
-  if (!isMockEditorFrameApi(orca)) {
-    throw new Error('orca/testing: the frame shell did not define window.orca')
+  const loft: unknown = Object.getOwnPropertyDescriptor(frameWindow, PLUGIN_FRAME_GLOBAL)?.value
+  if (!isMockEditorFrameApi(loft)) {
+    throw new Error('agent-loft/testing: the frame shell did not define window.loft')
   }
-  Object.defineProperty(globalThis, 'orca', { value: orca, configurable: true, writable: true })
+  Object.defineProperty(globalThis, PLUGIN_FRAME_GLOBAL, {
+    value: loft,
+    configurable: true,
+    writable: true
+  })
 
   const host: MockEditorHost = {
-    orca,
+    loft,
     get text() {
       return content.kind === 'text' ? content.text : undefined
     },
@@ -283,8 +288,8 @@ export function mockEditorHost(
     dispose() {
       disposed = true
       flushes.clear()
-      if (Object.getOwnPropertyDescriptor(globalThis, 'orca')?.value === orca) {
-        Reflect.deleteProperty(globalThis, 'orca')
+      if (Object.getOwnPropertyDescriptor(globalThis, PLUGIN_FRAME_GLOBAL)?.value === loft) {
+        Reflect.deleteProperty(globalThis, PLUGIN_FRAME_GLOBAL)
       }
       if (current === host) {
         current = null

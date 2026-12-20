@@ -14,7 +14,7 @@ import {
   resolveLocalPluginPath
 } from '../plugin-cli-output'
 import { writePluginTypeFiles } from './plugin-type-files'
-import { findPluginTestFiles, runPluginTests } from './plugin-test-runner'
+import { findPluginTestFiles, oldPluginApiReason, runPluginTests } from './plugin-test-runner'
 import { checkPluginPanels, formatPluginPanelCheck } from './plugin-panel-check'
 import { checkPluginEditors, formatPluginEditorCheck } from './plugin-editor-check'
 import { RuntimeClientError } from '../../runtime/connection/types'
@@ -137,7 +137,7 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
       [
         `Wrote Agent Loft plugin typings into ${dir}:`,
         ...files.map((file) => `  ${file}`),
-        'Extend them from tsconfig.json: { "extends": "./.orca/types/tsconfig.json" }'
+        'Extend them from tsconfig.json: { "extends": "./.agent-loft/types/tsconfig.json" }'
       ].join('\n')
     )
   },
@@ -154,6 +154,12 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
         nextSteps: [
           'Add one next to the panel, e.g. src/panel.test.tsx; see `agent-loft plugin create --template components`.'
         ]
+      })
+    }
+    const oldApi = await oldPluginApiReason(dir)
+    if (oldApi) {
+      throw new RuntimeClientError(PLUGIN_INVALID_CODE, oldApi, {
+        nextSteps: [`Update the plugin, then run \`${resolveInvokedCliCommand()} plugin check\`.`]
       })
     }
     const result = await runPluginTests({ dir, files, quietStdout: ctx.json })

@@ -10,9 +10,9 @@ describe('commands.register', () => {
     let current: { dispose(): void } | undefined
     const mounted = await mountWorker(
       {
-        default(orca: PluginWorkerOrcaApi) {
-          stale = orca.commands.register('ping', handler)
-          current = orca.commands.register('ping', handler)
+        default(loft: PluginWorkerOrcaApi) {
+          stale = loft.commands.register('ping', handler)
+          current = loft.commands.register('ping', handler)
         }
       },
       { host: createMockHost({}, []), events: [], commands: ['ping'], hooks: [] }

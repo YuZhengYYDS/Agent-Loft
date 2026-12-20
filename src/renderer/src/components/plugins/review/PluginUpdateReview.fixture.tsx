@@ -37,7 +37,7 @@ function manifest(version: string, extra: Record<string, unknown> = {}): PluginM
     execution: 'sandboxed-ui',
     description: 'Draw and edit .excalidraw diagrams.',
     license: 'MIT',
-    engines: { orca: '>=1.4.248' },
+    engines: { 'agent-loft': '>=1.4.248' },
     capabilities: [],
     contributes: { customEditors: [editor('excalidraw', ['.excalidraw', '.excalidraw.json'])] },
     ...extra
@@ -156,7 +156,7 @@ function mermaidManifest(version: string, extra: Record<string, unknown> = {}): 
     execution: 'sandboxed-ui',
     description: 'Live Mermaid previews.',
     license: 'MIT',
-    engines: { orca: '>=1.4.248' },
+    engines: { 'agent-loft': '>=1.4.248' },
     capabilities: [],
     contributes: { customEditors: [editor('mermaid', ['.mmd'])] },
     ...extra

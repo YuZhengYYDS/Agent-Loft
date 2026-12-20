@@ -1,8 +1,8 @@
-import { manifestFiles, selectedPathSync } from '../../../project-file-paths'
+import { authoringManifestPathSync } from '../../../project-file-paths'
 /**
- * `orca/testing`: mount a components panel in plain Node (node:test, vitest, bun) against a
+ * `agent-loft/testing`: mount a components panel in plain Node (node:test, vitest, bun) against a
  * stand-in Orca, with the real runtime and the real tree validator. Bundled to
- * resources/plugins/declarative/orca-testing.mjs, which imports the runtime from its own folder so
+ * resources/plugins/declarative/agent-loft-testing.mjs, which imports the runtime from its own folder so
  * the panel and the kit share one `orca` module.
  */
 import { readFileSync } from 'node:fs'
@@ -39,7 +39,7 @@ function nearestManifest(): Record<string, unknown> | null {
   for (let dir = process.cwd(); ; dir = dirname(dir)) {
     try {
       const manifest = parseJsonWithoutByteOrderMark(
-        readFileSync(selectedPathSync(dir, manifestFiles), 'utf8')
+        readFileSync(authoringManifestPathSync(dir), 'utf8')
       )
       return isRecord(manifest) ? manifest : null
     } catch {
@@ -89,7 +89,7 @@ export function mockHost(options: MockHostOptions = {}): MockHost {
 }
 
 /**
- * Runs a worker module's default-exported `activate(orca)` against a stand-in host. Events and
+ * Runs a worker module's default-exported `activate(loft)` against a stand-in host. Events and
  * commands default to those the manifest lists; `emit`, `command` and `deactivate` drive it.
  */
 export function mountWorker(
@@ -117,7 +117,7 @@ export function mount(
   return mountPanel(target, { ...options, host: options.host ?? mockHost() })
 }
 
-/** Scenarios for `orca plugin check`: export them as the default of `<entry>.check.ts` beside the
+/** Scenarios for `agent-loft plugin check`: export them as the default of `<entry>.check.ts` beside the
  *  panel. Check renders the panel once per scenario, each on its own mock host. */
 export function defineCheck<S extends Record<string, Record<string, unknown>>>(scenarios: S): S {
   return scenarios

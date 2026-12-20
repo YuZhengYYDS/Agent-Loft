@@ -28,7 +28,7 @@ function manifestOf(version: string): ValidDiscoveredPlugin['manifest'] {
     publisher: 'samples',
     name: 'Demo',
     version,
-    engines: { orca: '>=1.0.0' },
+    engines: { 'agent-loft': '>=1.0.0' },
     pluginApi: 1,
     capabilities: []
   })

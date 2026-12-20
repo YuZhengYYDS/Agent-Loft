@@ -78,15 +78,23 @@ export async function resolveHostPluginFolder(path: string): Promise<string> {
       'invalid_argument',
       `${path} is not an absolute path on the Agent Loft host.`,
       {
-        nextSteps: ['Pass the plugin folder as an absolute path on the machine that runs Agent Loft.']
+        nextSteps: [
+          'Pass the plugin folder as an absolute path on the machine that runs Agent Loft.'
+        ]
       }
     )
   }
   const real = await realpath(path).catch(() => null)
   if (!real || !(await stat(real)).isDirectory()) {
-    throw new PluginCliError('invalid_argument', `${path} is not a folder on the Agent Loft host.`, {
-      nextSteps: ['Check the path; development folders must be on the machine that runs Agent Loft.']
-    })
+    throw new PluginCliError(
+      'invalid_argument',
+      `${path} is not a folder on the Agent Loft host.`,
+      {
+        nextSteps: [
+          'Check the path; development folders must be on the machine that runs Agent Loft.'
+        ]
+      }
+    )
   }
   return real
 }
@@ -141,7 +149,7 @@ export async function loadPluginDevFolder(input: PluginDevLoadInput): Promise<Pl
     throw new PluginCliError('invalid_argument', manifestError, {
       path,
       nextSteps: [
-        `Rename orca-plugin.json to agent-loft-plugin.json, then run \`${hostCliCommand()} plugin dev load <dir>\` again.`
+        `Update the plugin to the Agent Loft plugin API (start by renaming its manifest to agent-loft-plugin.json), then run \`${hostCliCommand()} plugin dev load <dir>\` again.`
       ]
     })
   }
