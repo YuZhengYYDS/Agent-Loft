@@ -2,7 +2,8 @@
 // the servers a new session gets. Read only, so a launch never writes the list.
 import { createHash } from 'node:crypto'
 import { lstat, stat } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
+import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
 import type { BotToolServer } from '../../shared/bot-tools'
 import {
   ALL_MCP_SERVER_WORKSPACES,
@@ -239,6 +240,14 @@ const isEnoent = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
 
 async function isLaunchBotToolsAbsent(launchDirectory: string): Promise<boolean> {
+  // A 1.7.x folder not moved yet (a symlink is never moved) may still hold the workspace's tools.
+  const legacyAbsent = await lstat(join(launchDirectory, LEGACY_DOT_DIR)).then(
+    () => false,
+    (error: unknown) => isEnoent(error)
+  )
+  if (!legacyAbsent) {
+    return false
+  }
   const launchLoftState = await lstat(dirname(botToolsPath(launchDirectory))).then(
     (entry) => (entry.isDirectory() && !entry.isSymbolicLink() ? 'dir' : 'reject'),
     (error: unknown) => (isEnoent(error) ? 'absent' : 'reject')
@@ -255,8 +264,8 @@ async function isLaunchBotToolsAbsent(launchDirectory: string): Promise<boolean>
   )
 }
 
-/** True only when `<hostFolder>`'s parent is reachable, `<hostFolder>/.orca` was never created,
- *  and `<launchDirectory>` has no `.orca/bot-tools.json`. Fails closed on any other error or symlink. */
+/** True only when `<hostFolder>`'s parent is reachable, neither its 1.8.0 nor its 1.7.x dot folder was
+ *  ever created, and `<launchDirectory>` has no bot-tools.json. Fails closed on any other error or symlink. */
 export async function isHostMcpConfigDirAbsent(
   hostFolder: string,
   launchDirectory: string
@@ -281,12 +290,16 @@ export async function isHostMcpConfigDirAbsent(
   if (!hostDirAbsentOrPlainDir) {
     return false
   }
-  const [loftDirAbsent, launchBotToolsAbsent] = await Promise.all([
-    lstat(dirname(botToolsPath(hostFolder))).then(
+  const dotDirAbsent = (path: string): Promise<boolean> =>
+    lstat(path).then(
       () => false,
       (error: unknown) => isEnoent(error)
-    ),
+    )
+  // A 1.7.x folder not yet moved still means servers were configured once.
+  const [loftDirAbsent, legacyDirAbsent, launchBotToolsAbsent] = await Promise.all([
+    dotDirAbsent(dirname(botToolsPath(hostFolder))),
+    dotDirAbsent(join(hostFolder, LEGACY_DOT_DIR)),
     isLaunchBotToolsAbsent(launchDirectory)
   ])
-  return loftDirAbsent && launchBotToolsAbsent
+  return loftDirAbsent && legacyDirAbsent && launchBotToolsAbsent
 }
