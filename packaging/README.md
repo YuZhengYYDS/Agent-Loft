@@ -10,7 +10,7 @@ macOS 正式版（离线依赖、固定 1.6.1 助手，建议用独立的 HOME/T
 python3 -B packaging/build.py --runtime "$CACHE/Orca-1.4.312-arm64-mac.zip" \
   --offline-deps "$DEPS" --helper-source "$HELPERS" --output "$work/Agent Loft.app"
 codesign --verify --strict --deep "$work/Agent Loft.app"
-python3 -B packaging/tools/check_orca_residue.py "$work/Agent Loft.app" --expect-version 1.7.0
+python3 -B packaging/tools/check_orca_residue.py "$work/Agent Loft.app" --expect-version 1.7.1
 ```
 
 试用版：`python3 -B packaging/build.py --trial --output "$work/Agent Loft Trial.app"`（不加 `--offline-deps` 时走 pnpm 安装依赖；加 `--offline-deps "$DEPS" --runtime …` 则离线编译，助手从源码构建，不需要 `--helper-source`）。Windows：见 [WINDOWS.md](WINDOWS.md)，`windows/*.patch` 只在 Windows 上叠加。
