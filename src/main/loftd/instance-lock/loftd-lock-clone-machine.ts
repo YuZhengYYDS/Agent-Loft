@@ -1,10 +1,10 @@
+import type { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../shared/loft-persisted-names'
 // Images cloned with one /etc/machine-id look like one machine to every PID check (#32918).
 import { statSync } from 'node:fs'
 import process from 'node:process'
 import { ORCA_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
 import type { LoftdPeerMachine } from './loftd-lock-holder-locality'
 import { currentLinuxBootStartedAtMs } from '../../persistence/profile-state/access/profile-state-access-identity'
-import type { LEGACY_LOFTD_LOCK_ROLE } from '../../../shared/legacy/orca-persisted-names'
 
 const CLONE_MACHINE_ID_HINT =
   'Machines cloned from one image share /etc/machine-id, so Orca cannot tell them apart. If the Orca ' +
@@ -81,7 +81,9 @@ export function startLoftdLockHeartbeat(beat: () => void): () => void {
   return () => clearInterval(heartbeat)
 }
 
-export function loftdCloneMachineHint(role: typeof LEGACY_LOFTD_LOCK_ROLE | 'desktop'): string {
+export function loftdCloneMachineHint(
+  role: typeof LOFT_LOFTD_LIFECYCLE_NAMES.lockRole | 'desktop'
+): string {
   const ownData = role === 'desktop' ? '' : ` ${CLONE_OWN_DATA_HINT}`
   return `${CLONE_MACHINE_ID_HINT}${ownData}`
 }

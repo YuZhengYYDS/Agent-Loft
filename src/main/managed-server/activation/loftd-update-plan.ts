@@ -59,6 +59,7 @@ export type LoftdUpdateDeferCode =
   | 'loftd_update_ends_in_process_terminals'
   | typeof LOFTD_UPDATE_CHATS_RUNNING_CODE
   | typeof LOFTD_UPDATE_CHATS_UNCOUNTED_CODE
+  | 'loftd_host_crossing_waits_for_idle'
 
 /** Defer live-session mixed-build pairs unless the operator chooses force; force cannot authorize an unsupported daemon protocol. */
 export function planLoftdUpdate(input: {

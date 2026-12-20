@@ -60,6 +60,8 @@ import {
 type Outcome = Extract<LoftdDeployResult, { outcome: 'installed-not-activated' }>
 
 export const LOFTD_ACTIVATION_POLICY_REFUSED_CODE = 'loftd_activation_policy_refused'
+import { crossingPlanner, serveCrossedSlotFromLoftDataRoot } from './loftd-crossing-data-root'
+
 const LOFTD_HOST_CROSSING_UNSETTLED_CODE = 'loftd_host_crossing_unsettled'
 
 export async function activateInstalledLoftd(
@@ -83,7 +85,10 @@ export async function activateInstalledLoftd(
   }
   const { record, crossing } = located
   const legacy = crossing ? legacyLoftdHostView(options, crossing.legacyRemoteHome) : null
-  const planFor = loftdUpdatePlanner(record, fullVersion, options.force)
+  const planFor = crossingPlanner(
+    loftdUpdatePlanner(record, fullVersion, options.force),
+    crossing !== null
+  )
   const census = censusForLockedRecord(options, record)
   let plan = planFor(census)
   if (plan.action === 'noop') {
@@ -309,5 +314,7 @@ export async function activateInstalledLoftd(
   transaction = withLoftdActivationCandidateReady(transaction, recordAfter, now())
   await writeLoftdActivationTransaction(options, transaction)
   await writeLoftdActivationRecord(options, recordAfter)
+  const identity = { version: fullVersion, remoteDir, buildHash: candidateBuildHash }
+  await serveCrossedSlotFromLoftDataRoot(options, identity, crossingInput?.loftUserDataDir)
   return { outcome: 'installed-and-activated', fullVersion, verdict }
 }

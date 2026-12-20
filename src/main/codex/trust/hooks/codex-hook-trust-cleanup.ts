@@ -31,6 +31,8 @@ import {
   removeStaleWslCodexManagedHookTrustEntries
 } from '../grants/codex-managed-trust-reconciliation'
 import type { CodexTrustGrantLedgerHome } from '../grants/codex-trust-grant-ledger'
+import { LEGACY_AGENT_HOOKS_DIR } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_HOOKS_DIR } from '../../../../shared/loft-persisted-names'
 import type { CodexHookHashes } from './codex-hook-trust-derivation'
 import type { CodexWslRuntimeHookInstallPlan } from '../../hooks/installation/codex-wsl-hook-install-plan'
 
@@ -176,14 +178,17 @@ export function removeStaleWslRuntimeManagedHookTrustEntries(
   desiredEntries: readonly CodexTrustEntry[],
   priorLedgerHomes: readonly CodexTrustGrantLedgerHome[] = []
 ): void {
-  removeStaleWslCodexManagedHookTrustEntries({
-    tomlPath,
-    runtimeHomePath: pathWin32.dirname(tomlPath),
-    desiredEntries,
-    managedEventLabels: CODEX_MANAGED_EVENT_LABELS,
-    timeoutSec: MANAGED_HOOK_TIMEOUT_SECONDS,
-    buildManagedCommand: (linuxRuntimeHome) =>
-      wrapReadablePosixHookCommand(`${linuxRuntimeHome}/.orca/agent-hooks/codex-hook.sh`),
-    priorLedgerHomes
-  })
+  // 1.7.x ran the script from the runtime home's old dot folder; its trust goes stale the same way.
+  for (const hooksDir of [LOFT_AGENT_HOOKS_DIR, LEGACY_AGENT_HOOKS_DIR]) {
+    removeStaleWslCodexManagedHookTrustEntries({
+      tomlPath,
+      runtimeHomePath: pathWin32.dirname(tomlPath),
+      desiredEntries,
+      managedEventLabels: CODEX_MANAGED_EVENT_LABELS,
+      timeoutSec: MANAGED_HOOK_TIMEOUT_SECONDS,
+      buildManagedCommand: (linuxRuntimeHome) =>
+        wrapReadablePosixHookCommand(`${linuxRuntimeHome}${hooksDir}codex-hook.sh`),
+      priorLedgerHomes
+    })
+  }
 }

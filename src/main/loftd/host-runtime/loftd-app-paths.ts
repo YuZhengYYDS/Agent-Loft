@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import type { AppPathName } from '../../../shared/app-lifecycle/app-environment'
 import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
+import { LOFT_DOT_DIR } from '../../../shared/loft-persisted-names'
 
 export { isBunCompiledExecutable }
 
@@ -20,7 +21,8 @@ export function resolveUserDataPath(): string {
     return explicit
   }
   const xdg = env('XDG_DATA_HOME')
-  return xdg ? join(xdg, 'Orca') : join(homedir(), '.orca')
+  // A 1.7.x `~/.orca` moves here at startup (server-data-root-steps.ts).
+  return xdg ? join(xdg, 'Orca') : join(homedir(), LOFT_DOT_DIR)
 }
 
 function resolveAppDataPath(): string {

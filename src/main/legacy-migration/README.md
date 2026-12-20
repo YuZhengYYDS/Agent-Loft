@@ -47,7 +47,7 @@ locks and before any store opens, the daemon starts or profile files are read:
 | Caller | Where |
 |---|---|
 | Desktop app | `src/main/startup/main-process-preflight.ts` (`runDesktopStartupMigrations`) |
-| loftd: headless serve, SSH and WSL host servers | `startOrcadWithHost` in `src/main/loftd/host-lifecycle/loftd-lifecycle.ts` |
+| loftd: headless serve, SSH and WSL host servers | `startLoftdWithHost` in `src/main/loftd/host-lifecycle/loftd-lifecycle.ts` |
 | CLI commands that read profile files directly | `src/cli/runtime/profile/cli-app-environment.ts`, `src/cli/profiles/profile-state-location.ts` (`runCliStartupMigrations`) |
 
 The terminal daemon (`src/main/daemon`) has no call of its own. Only the desktop app and loftd
@@ -80,7 +80,7 @@ keys and values in `profile-state.db` are renamed when the profile loads, which 
 
 Not here: the remote and WSL host side (`orcad-*` host files, `~/.orca-remote`, `~/.orca-<key>`,
 the remote `~/.orca` data root, `.orca-wsl`, `~/.local/share/orca`, WSL Codex homes, cgroup scope
-names) is M2b. Each hook installer also renames or cleans its own 1.7.x files (plugins, markers,
+names) is M2b, below. Each hook installer also renames or cleans its own 1.7.x files (plugins, markers,
 config blocks) when it reconciles, so a 1.7.x that reinstalls them is cleaned again on the next start.
 
 Renderer steps (browser storage of the app's own pages, recorded in `loft.migrations.v1` in
@@ -105,5 +105,27 @@ parts that stay under both names, because a 1.7.x process can still be running b
 Activation records stamp Agent Loft's release (`ORCAD_HOST_APP_VERSION`), not the engine version
 every build shares, so a 1.7.x desktop sees a host a later release activated as newer and keeps it.
 
-M2b-1 moves the remote install root (`~/.orca-remote`) during activation; M2b-2 moves the server
-data roots, `.orca-wsl` and `~/.local/share/orca` in loftd startup and leaves tombstones.
+M2b-1 moves the remote install root (`~/.orca-remote`) during activation. The first 1.8.0
+activation on a 1.7.x host waits until no terminal is open there, verifies the new server on the
+old data root (so a rejection restarts 1.7.x on untouched data), commits, and restarts it on the
+new root. M2b-2's step `1.8.0/server-data-root` then runs in loftd startup, before the instance lock
+(`startLoftdWithHost`, `server-data-root-steps.ts`):
+
+| Old | New | Afterwards the old name is |
+|---|---|---|
+| `~/.orca`, `~/.orca-<key>` (server data roots) | `~/.agent-loft`, `~/.agent-loft-<key>` | a notice file; a name both held keeps the 1.7.x copy in `moved-from-1.7/<time>/` |
+| `~/.orca-remote` (login home), `~/.orca-remote/hosts/<key>/.orca-remote` | archived in the new install root's `moved-from-1.7/install-root-<time>` | a notice file, once its record is retired and no takeover is open (`server-install-root-retire.ts`) |
+| `.orca-wsl` in a WSL guest home | `.agent-loft-wsl` (relays are reinstalled there) | a notice file; its contents are archived |
+
+The step refuses (startup fails, nothing moves) while a process still holds the old root (its
+`orcad.lock`, the 1.7.1 instance lock or a terminal daemon pid file) or while the 1.7.x record beside
+the slot is still live, i.e. before the 1.8.0 commit. A crash part way is finished on the next start.
+A 1.7.x desktop then fails on the notice files before it uploads anything.
+
+Lifecycle records and lines a slot writes (`loftd_managed_stop_*`, `loftd_idle_stop`, lock role
+`loftd`, `loft_profile_state_ready`) use the new names; readers accept both. The MCP held-file infix
+is `.agent-loft-held-` (1.7.x held files are still put back), and the managed-hook host token adopts
+the 1.7.x one. Still under the old names: WSL `~/.local/share/orca` (Codex account homes that running
+sessions use as `CODEX_HOME`, whose paths the desktop stores), slot entry files (`orcad.js` …), the
+scope/slice/ledger names (a 1.7.x terminal daemon can outlive the app update), and the desktop-local
+`orcad-held-fence-tokens.json`.

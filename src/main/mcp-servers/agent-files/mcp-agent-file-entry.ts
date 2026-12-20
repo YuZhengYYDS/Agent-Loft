@@ -7,6 +7,7 @@ import type { McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
 import type { ManagedTomlMarkers } from '../../agent-hooks/installation/configuration/managed-toml-ownership'
 import { cmdShimArgument } from '../../bots/bot-tools-claude'
 import {
+  LEGACY_MCP_AGENT_FILE_HELD_INFIX,
   LEGACY_MCP_BLOCK_END,
   LEGACY_MCP_BLOCK_START
 } from '../../../shared/legacy/orca-persisted-names'
@@ -69,7 +70,12 @@ export function mcpHostServerNameOfEntry(
 
 /** Where this instance holds an agent's file while it decides whether it can delete it. */
 export function mcpAgentFileHeldPath(path: string, userDataPath: string): string {
-  return `${path}.orca-held-${instanceHash(userDataPath).slice(0, 12)}`
+  return `${path}${LOFT_AGENT_CONFIG_NAMES.mcpAgentFileHeldInfix}${instanceHash(userDataPath).slice(0, 12)}`
+}
+
+/** Where 1.7.x held it; a removal it left mid-way is put back the same way. */
+export function legacyMcpAgentFileHeldPath(path: string, userDataPath: string): string {
+  return `${path}${LEGACY_MCP_AGENT_FILE_HELD_INFIX}${instanceHash(userDataPath).slice(0, 12)}`
 }
 
 /** The marker lines around this instance's block in a TOML file. */

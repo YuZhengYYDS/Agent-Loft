@@ -1,8 +1,8 @@
 // Share Windows/guest relay paths, methods and exit codes (docs/agent-status-over-wsl.md, STA-1515).
-import { LEGACY_WSL_DOT_DIR, LEGACY_WSL_HOOK_RELAY_DIR } from '../../legacy/orca-persisted-names'
+import { LOFT_WSL_DOT_DIR, LOFT_WSL_HOOK_RELAY_DIR } from '../../loft-persisted-names'
 
 /** Guest-side install dir for the relay bundle, relative to `$HOME`. */
-export const WSL_HOOK_RELAY_DIR = LEGACY_WSL_HOOK_RELAY_DIR
+export const WSL_HOOK_RELAY_DIR = LOFT_WSL_HOOK_RELAY_DIR
 export const WSL_HOOK_RELAY_BUNDLE_NAME = 'wsl-agent-hook-relay.js'
 export const WSL_HOOK_RELAY_VERSION_FILE = '.version'
 
@@ -41,7 +41,7 @@ export type WslFsResult<T extends object = object> = ({ ok: true } & T) | WslFsF
 /** Restart-stable per-instance endpoint directory. Rewrite the same file so surviving agents discover fresh port/token values. */
 export function wslHookRelayEndpointDir(guestHome: string, instanceKey: string): string {
   const home = guestHome.endsWith('/') ? guestHome.slice(0, -1) : guestHome
-  return `${home}/${LEGACY_WSL_DOT_DIR}/agent-hooks/instance-${instanceKey}`
+  return `${home}/${LOFT_WSL_DOT_DIR}/agent-hooks/instance-${instanceKey}`
 }
 
 /** Keep instance keys shell/path-inert on both sides of the boundary. */

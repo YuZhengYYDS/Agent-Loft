@@ -47,6 +47,8 @@ export type LoftdDeployOptions = {
   /** `legacy` when only a 1.7.x install exists: `remoteHome` is its home and this deploy moves it to `loftRemoteHome`. */
   hostLayout?: LoftdHostLayout
   loftRemoteHome?: string
+  /** With `legacy`: the data root the committed server moves to. */
+  loftUserDataDir?: string
   /** An already assembled bundle; otherwise materialize the packaged template for this host. */
   localLoftdDir?: string
   /** The bundle's runtime target; read from `localOrcadDir` or probed when absent. */
@@ -193,7 +195,8 @@ export async function deployLoftd(
               return activate(tracked.control, {
                 legacyRemoteHome: legacy.remoteHome,
                 legacyFenceToken,
-                retained: tracked.retained
+                retained: tracked.retained,
+                loftUserDataDir: requested.loftUserDataDir
               })
             },
             () => held(legacy),
@@ -222,6 +225,7 @@ function splitHostCrossing(requested: LoftdDeployOptions): {
   const {
     hostLayout: _layout,
     loftRemoteHome,
+    loftUserDataDir: _dataDir,
     preRead: _preRead,
     sameVersionFencedByCaller: _fenced,
     ...rest

@@ -4,11 +4,17 @@ import {
   LEGACY_ACTIVATION_TRANSACTION_DIR,
   LEGACY_DAEMON_ACTIVE_FILE,
   LEGACY_DAEMON_MACHINE_FILE,
+  LEGACY_DOT_DIR,
   LEGACY_FENCE_OWNER_FILE,
   LEGACY_MACHINE_CLAIM_ARBITER_DIR,
+  LEGACY_MACHINE_DIR_PREFIX,
   LEGACY_STATE_SNAPSHOTS_DIR
 } from '../../../shared/legacy/orca-persisted-names'
-import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
+import {
+  LOFT_DOT_DIR,
+  LOFT_HOST_INSTALL_NAMES,
+  LOFT_MACHINE_DIR_PREFIX
+} from '../../../shared/loft-persisted-names'
 import {
   LEGACY_LOFTD_INSTALL_MODEL,
   ORCAD_INSTALL_MODEL,
@@ -26,6 +32,9 @@ type LoftdHostLayoutNames = {
   stateSnapshots: string
   activationTransactionDir: string
   fenceOwner: string
+  /** The server data root in a login home, and the prefix of a machine-keyed one beside it. */
+  dataDir: string
+  machineDataDirPrefix: string
 }
 
 const LAYOUTS: Record<LoftdHostLayout, LoftdHostLayoutNames> = {
@@ -37,7 +46,9 @@ const LAYOUTS: Record<LoftdHostLayout, LoftdHostLayoutNames> = {
     machineClaimArbiter: LOFT_HOST_INSTALL_NAMES.machineClaimArbiter,
     stateSnapshots: LOFT_HOST_INSTALL_NAMES.stateSnapshots,
     activationTransactionDir: LOFT_HOST_INSTALL_NAMES.activationTransactionDir,
-    fenceOwner: LOFT_HOST_INSTALL_NAMES.fenceOwner
+    fenceOwner: LOFT_HOST_INSTALL_NAMES.fenceOwner,
+    dataDir: LOFT_DOT_DIR,
+    machineDataDirPrefix: LOFT_MACHINE_DIR_PREFIX
   },
   legacy: {
     model: LEGACY_LOFTD_INSTALL_MODEL,
@@ -47,7 +58,9 @@ const LAYOUTS: Record<LoftdHostLayout, LoftdHostLayoutNames> = {
     machineClaimArbiter: LEGACY_MACHINE_CLAIM_ARBITER_DIR,
     stateSnapshots: LEGACY_STATE_SNAPSHOTS_DIR,
     activationTransactionDir: LEGACY_ACTIVATION_TRANSACTION_DIR,
-    fenceOwner: LEGACY_FENCE_OWNER_FILE
+    fenceOwner: LEGACY_FENCE_OWNER_FILE,
+    dataDir: LEGACY_DOT_DIR,
+    machineDataDirPrefix: LEGACY_MACHINE_DIR_PREFIX
   }
 }
 

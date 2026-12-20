@@ -28,7 +28,6 @@ import { readRemoteHomeCommand } from '../../ssh/remote-exec/ssh-remote-commands
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
   isWindowsRemoteHost,
-  joinRemotePath,
   normalizeRemoteHome,
   validateRemoteHome,
   type RemoteHostPlatform
@@ -60,6 +59,8 @@ export type LoftdRemoteContext<Target extends LoftdHostTarget = SshTarget> = {
   loftRemoteHome?: string
   target: Target
   userDataDir: string
+  /** The data root the server moves to once a legacy-layout deploy commits. */
+  loftUserDataDir?: string
 }
 
 export async function resolveLoftdRemoteContext<Target extends LoftdHostTarget = SshTarget>(
@@ -92,7 +93,8 @@ export async function resolveLoftdRemoteContext<Target extends LoftdHostTarget =
   const {
     loftdHome: remoteHome,
     legacyLoftdHome,
-    userDataDir
+    userDataDir,
+    legacyUserDataDir
   } = await resolveLoftdMachineHome(remote, !isWslLoftdHostTarget(target), known.loginHome)
   let firstLibcProbeOutput = known.firstLibcProbeOutput
   const serverTarget = await resolveLoftdRuntimeTarget({
@@ -144,7 +146,8 @@ export async function resolveLoftdRemoteContext<Target extends LoftdHostTarget =
       hostLayout: 'legacy',
       loftRemoteHome: remoteHome,
       target,
-      userDataDir
+      userDataDir: legacyUserDataDir,
+      loftUserDataDir: userDataDir
     }
   }
   return {
@@ -202,6 +205,7 @@ export async function resolveLoftdMachineHome(
   /** Where a 1.7.x install with the same placement lives. */
   legacyLoftdHome: string
   userDataDir: string
+  legacyUserDataDir: string
 }> {
   const { host } = remote
   if (!keyByMachine || isWindowsRemoteHost(host)) {
@@ -216,7 +220,7 @@ export async function resolveLoftdMachineHome(
       loginHome,
       loftdHome: loginHome,
       legacyLoftdHome: loginHome,
-      userDataDir: joinRemotePath(host, loginHome, LEGACY_DOT_DIR)
+      ...loginHomeDataRoots(host, loginHome)
     }
   }
   const probe = parseLoftdMachineHomeProbe(
@@ -260,7 +264,7 @@ export async function resolveLoftdMachineHome(
       loginHome,
       loftdHome: loginHome,
       legacyLoftdHome: loginHome,
-      userDataDir: joinRemotePath(host, loginHome, LEGACY_DOT_DIR)
+      ...loginHomeDataRoots(host, loginHome)
     }
   }
   const loftdHome = loftdMachineHomeDir(host, loginHome, decision.machineKey)
@@ -269,16 +273,34 @@ export async function resolveLoftdMachineHome(
     loginHome,
     loftdHome,
     legacyLoftdHome: loftdMachineHomeDir(host, loginHome, decision.machineKey, 'legacy'),
-    userDataDir: loftdMachineDataRoot(host, loginHome, decision.machineKey)
+    userDataDir: loftdMachineDataRoot(host, loginHome, decision.machineKey),
+    legacyUserDataDir: loftdMachineDataRoot(host, loginHome, decision.machineKey, 'legacy')
+  }
+}
+
+function loginHomeDataRoots(
+  host: RemoteHostPlatform,
+  loginHome: string
+): { userDataDir: string; legacyUserDataDir: string } {
+  return {
+    userDataDir: loftdMachineDataRoot(host, loginHome, null),
+    legacyUserDataDir: loftdMachineDataRoot(host, loginHome, null, 'legacy')
   }
 }
 
 /** Spread into exec targets built from a context so a 1.7.x install is read in its own layout. */
 export function loftdContextLayout(
-  context: Pick<LoftdRemoteContext<LoftdHostTarget>, 'hostLayout' | 'loftRemoteHome'>
-): { hostLayout?: 'legacy'; loftRemoteHome?: string } {
+  context: Pick<
+    LoftdRemoteContext<LoftdHostTarget>,
+    'hostLayout' | 'loftRemoteHome' | 'loftUserDataDir'
+  >
+): { hostLayout?: 'legacy'; loftRemoteHome?: string; loftUserDataDir?: string } {
   return context.hostLayout === 'legacy'
-    ? { hostLayout: 'legacy', loftRemoteHome: context.loftRemoteHome }
+    ? {
+        hostLayout: 'legacy',
+        loftRemoteHome: context.loftRemoteHome,
+        loftUserDataDir: context.loftUserDataDir
+      }
     : {}
 }
 
@@ -290,12 +312,17 @@ export async function loftLoftdContext<C extends LoftdRemoteContext<LoftdHostTar
   if (context.hostLayout !== 'legacy' || !context.loftRemoteHome) {
     return context
   }
-  const { hostLayout: _layout, loftRemoteHome, ...rest } = context
+  const { hostLayout: _layout, loftRemoteHome, loftUserDataDir, ...rest } = context
   const activationRecord = await readLoftdActivationRecord({
     conn: context.connection,
     host: context.host,
     remoteHome: loftRemoteHome,
     signal
   })
-  return { ...rest, remoteHome: loftRemoteHome, activationRecord } as C
+  return {
+    ...rest,
+    remoteHome: loftRemoteHome,
+    userDataDir: loftUserDataDir ?? rest.userDataDir,
+    activationRecord
+  } as C
 }

@@ -1,6 +1,8 @@
 import type { BackendTerminalIpcHost } from './backend-terminal-ipc-host'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { startLoftdWithHost } from '../loftd/host-lifecycle/loftd-lifecycle'
+import { resolveLoftdInstallRoot } from '../loftd/host-runtime/loftd-app-paths'
+import { settleLegacyHostFolders } from '../legacy-migration/server-data-root-steps'
 import type { LoftdHandle, LoftdOptions } from '../loftd/serve-startup/loftd-start-contract'
 import type { AutomationService } from '../automations/automation-service'
 import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
@@ -44,6 +46,8 @@ export async function startBackendCore(host: BackendCoreHost): Promise<LoftdHand
   const { userDataPath } = host
   let closeObservability = (): Promise<void> => Promise.resolve()
   const profileShutdown = new BackendCoreProfileShutdown()
+  // Before the instance lock: that lock lives in the folder a host server's first start moves.
+  settleLegacyHostFolders(userDataPath, () => resolveLoftdInstallRoot())
   const { readiness, instance, stop } = await startLoftdWithHost(
     userDataPath,
     (registerCleanup) =>

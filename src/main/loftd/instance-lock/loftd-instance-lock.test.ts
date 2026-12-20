@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../shared/loft-persisted-names'
 import {
   chmodSync,
   mkdirSync,
@@ -257,7 +258,7 @@ describe('acquireOrcadInstanceLock', () => {
     const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
     const remote = persistedRecord({ nonce: 'machine-b', machineIdentity: 'machine-b' })
     writeFileSync(lockPath, JSON.stringify(remote))
-    for (const role of ['orcad', 'desktop'] as const) {
+    for (const role of [LOFT_LOFTD_LIFECYCLE_NAMES.lockRole, 'desktop'] as const) {
       expect(() => acquireLoftdInstanceLock(root, hooks({ role }))).toThrow(
         expect.objectContaining({
           code: 'loftd_instance_lock_holder_unverifiable',

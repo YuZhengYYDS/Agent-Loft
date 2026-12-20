@@ -10,6 +10,7 @@ import {
   LEGACY_DOT_DIR,
   LEGACY_MACHINE_DIR_PREFIX
 } from '../../../../../shared/legacy/orca-persisted-names'
+import { LOFT_DOT_DIR, LOFT_MACHINE_DIR_PREFIX } from '../../../../../shared/loft-persisted-names'
 import { windowsSandboxCliEscalationRule } from '../../../../../shared/cli/windows-sandbox-cli-escalation'
 
 export type PreambleParams = {
@@ -135,7 +136,8 @@ const managedCliSetup = [
   'else',
   '  data="$ORCA_USER_DATA_PATH" dir="$ORCA_CLI_BIN_DIR" cmd="$ORCA_CLI_COMMAND"',
   'fi',
-  `case "$data" in "$HOME/${LEGACY_DOT_DIR}"|"$HOME/${LEGACY_MACHINE_DIR_PREFIX}"${'[a-f0-9]'.repeat(8)}) ;; *) exit 127 ;; esac`,
+  // 1.8.0 host servers serve from the new data roots; older ones from the 1.7.x names.
+  `case "$data" in "$HOME/${LOFT_DOT_DIR}"|"$HOME/${LOFT_MACHINE_DIR_PREFIX}"${'[a-f0-9]'.repeat(8)}|"$HOME/${LEGACY_DOT_DIR}"|"$HOME/${LEGACY_MACHINE_DIR_PREFIX}"${'[a-f0-9]'.repeat(8)}) ;; *) exit 127 ;; esac`,
   'bin="$data/cli/bin"',
   '[ ! -L "$data" ] && [ ! -L "$data/cli" ] && [ ! -L "$bin" ] || exit 127',
   '[ "$dir" = "$bin" ] || exit 127',
