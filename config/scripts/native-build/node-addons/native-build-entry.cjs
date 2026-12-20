@@ -20,9 +20,9 @@ function nativeRuntimeModules(platform = process.platform) {
     'node-pty',
     ...(platform === 'win32'
       ? [
-          '@orca/windows-notifications',
-          '@orca/windows-registry',
-          '@orca/windows-security',
+          '@agent-loft/windows-notifications',
+          '@agent-loft/windows-registry',
+          '@agent-loft/windows-security',
           '@vscode/windows-process-tree'
         ]
       : [])

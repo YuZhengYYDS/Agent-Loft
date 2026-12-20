@@ -1,5 +1,5 @@
 import { once } from 'node:events'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import { describe, expect, it, vi } from 'vitest'
 import { isLoopbackSshHost, waitForWslSshUpgradeHold } from './wsl-ssh-upgrade-hold'
 

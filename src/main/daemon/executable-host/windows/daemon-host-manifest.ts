@@ -51,11 +51,11 @@ export type DaemonHostSources = {
 }
 
 export function daemonHostProcessPackageDir(sources: DaemonHostSources): string {
-  return join(sources.resourcesPath, 'node_modules', '@orca', 'process-host')
+  return join(sources.resourcesPath, 'node_modules', '@agent-loft', 'process-host')
 }
 
 export function daemonHostWindowsRegistryDir(sources: DaemonHostSources): string {
-  return join(sources.resourcesPath, 'node_modules', '@orca', 'windows-registry')
+  return join(sources.resourcesPath, 'node_modules', '@agent-loft', 'windows-registry')
 }
 
 function daemonHostNodePtyDir(sources: DaemonHostSources): string {

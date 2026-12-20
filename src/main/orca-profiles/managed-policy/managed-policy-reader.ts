@@ -1,6 +1,6 @@
 import { lstat, readFile } from 'node:fs/promises'
 import { userInfo } from 'node:os'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import {
   parseRawManagedPolicy,
   type OrcaManagedPolicyLoadState

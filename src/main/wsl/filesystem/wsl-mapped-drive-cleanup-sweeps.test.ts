@@ -46,14 +46,16 @@ vi.mock('../discovery/wsl-background-distro-gate', async (importOriginal) => ({
   ...(await importOriginal<typeof DistroGate>()),
   readWslDistroRunningState: async () => 'stopped'
 }))
-vi.mock('@orca/process-host', () => ({
+vi.mock('@agent-loft/process-host', () => ({
   runProcess: async () => ({
     code: 0,
     timedOut: false,
     stdout: 'L||\\\\wsl.localhost\\orca-qa-own'
   })
 }))
-vi.mock('@orca/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
+vi.mock('@agent-loft/process-host/windows-system-binary', () => ({
+  windowsPowerShellPath: () => 'ps'
+}))
 
 const platform = process.platform
 const onDrive = (calls: unknown[][]): unknown[] =>

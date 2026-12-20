@@ -13,7 +13,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { makeTreeReadOnly } from '../artifact-storage/reflink-copy/space-sharing-copy.mjs'
 import { reclaimElectronDists } from './reclaim-electron-dists.mjs'
 

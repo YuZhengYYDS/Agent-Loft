@@ -2,16 +2,16 @@ import { getEventListeners, once } from 'node:events'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type * as ProcessHost from '@orca/process-host'
-import { spawnProcess } from '@orca/process-host'
-import { windowsPowerShellPath } from '@orca/process-host/windows-system-binary'
+import type * as ProcessHost from '@agent-loft/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
+import { windowsPowerShellPath } from '@agent-loft/process-host/windows-system-binary'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const spawnHook: {
   onChild?: (child: { stdout: { destroy: (err: Error) => void } | null }) => void
 } = vi.hoisted(() => ({}))
 
-vi.mock('@orca/process-host', async (importOriginal) => {
+vi.mock('@agent-loft/process-host', async (importOriginal) => {
   const actual = await importOriginal<typeof ProcessHost>()
   return {
     ...actual,

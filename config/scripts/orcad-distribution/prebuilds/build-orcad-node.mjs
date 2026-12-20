@@ -12,7 +12,7 @@ import { orcadNodeRuntimeRelativePath } from '../../../../src/shared/remote-runt
 import { ORCAD_PREBUILDS_DIR } from './build-orcad-prebuilds.mjs'
 import { findSlotProblems, readManifest } from './orcad-prebuild-slot-contents.mjs'
 import { ensurePinnedNodeExecutable } from './pinned-node-downloads.mjs'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@agent-loft/process-host'
 import { currentTarget } from './server-build-target.mjs'
 
 const root = resolve(import.meta.dirname, '../../../..')

@@ -180,7 +180,7 @@ function selectDirectTests(root, related) {
   return { files: [...direct], error: null }
 }
 
-// Why before importing @orca/process-host: its dist is what this builds, and a cache hit skips both.
+// Why before importing @agent-loft/process-host: its dist is what this builds, and a cache hit skips both.
 function buildWorkspacePackages(root, env) {
   const pnpm = resolvePnpmCliInvocation()
   const result = spawnSync(pnpm.command, [...pnpm.prefixArgs, 'run', 'build:packages'], {
@@ -441,7 +441,7 @@ export async function main(root, argv) {
   ) {
     buildWorkspacePackages(root, env)
   }
-  const { runProcess, runProcessSync } = await import('@orca/process-host')
+  const { runProcess, runProcessSync } = await import('@agent-loft/process-host')
   const { resolvePinnedBunExecutable } =
     await import('../../tool-invocation/pinned-bun-executable.mjs')
   let resolvedBun

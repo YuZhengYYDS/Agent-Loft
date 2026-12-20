@@ -45,8 +45,8 @@ import {
   recordSubprocessSpawn,
   startMainThreadChurnProbe
 } from '../diagnostics/main-thread-churn-probe'
-import { setSpawnObserver } from '@orca/process-host/spawn-observer'
-import { setDefaultProcessLauncher } from '@orca/process-host'
+import { setSpawnObserver } from '@agent-loft/process-host/spawn-observer'
+import { setDefaultProcessLauncher } from '@agent-loft/process-host'
 import { launchPlainProcessSpecOnPosixWorker } from '../git/command-runner/process-capture/process-spec-worker-launch'
 import { reserveServeStdoutForReadiness } from '../server/serve-stdout-boundary'
 import { createServeDesktopActivationGate } from './serve-launch/serve-desktop-activation'

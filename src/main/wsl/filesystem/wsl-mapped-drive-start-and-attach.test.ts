@@ -27,8 +27,10 @@ vi.mock('../discovery/wsl-background-distro-gate', async (importOriginal) => ({
   ...(await importOriginal<typeof DistroGate>()),
   readWslDistroRunningState: state.readState
 }))
-vi.mock('@orca/process-host', () => ({ runProcess: state.runProcess }))
-vi.mock('@orca/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess: state.runProcess }))
+vi.mock('@agent-loft/process-host/windows-system-binary', () => ({
+  windowsPowerShellPath: () => 'ps'
+}))
 vi.mock('node:fs', async (importOriginal) => {
   const actual = await importOriginal<typeof NodeFs>()
   const realpath = Object.assign(actual.realpath, {

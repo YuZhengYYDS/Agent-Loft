@@ -1,7 +1,7 @@
 // Launch the real CLI so runtime selection exercises its orcad default and Electron override/fallback.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import { createElectronHomeIsolation } from '../../../desktop/electron-fixtures/electron-home-isolation'
 import { getE2ECompletedOnboardingProfile } from '../../../desktop/electron-fixtures/e2e-completed-onboarding-profile'
 import { resolveElectronExecutable } from '../../../desktop/daemon-lifecycle/daemon-generation-runtime-fixture'

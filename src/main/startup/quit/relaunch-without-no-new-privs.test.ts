@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type * as ProcessHost from '@orca/process-host'
+import type * as ProcessHost from '@agent-loft/process-host'
 import { FD_CLOSING_EXEC_ARGS } from '../../daemon/launch/daemon-fd-closing-exec'
 import { relaunchWithoutNoNewPrivs } from './relaunch-without-no-new-privs'
 
@@ -25,7 +25,7 @@ const { relaunch, spawnProcess, spawned } = vi.hoisted(() => {
 })
 
 vi.mock('electron', () => ({ app: { relaunch } }))
-vi.mock('@orca/process-host', async (importActual) => {
+vi.mock('@agent-loft/process-host', async (importActual) => {
   const actual = await importActual<typeof ProcessHost>()
   spawnProcess.mockImplementation((...args: Parameters<typeof actual.spawnProcess>) => {
     const child = actual.spawnProcess(...args)

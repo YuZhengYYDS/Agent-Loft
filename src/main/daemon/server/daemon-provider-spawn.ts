@@ -1,7 +1,7 @@
 import { connect, type Socket } from 'node:net'
 import { PROVIDER_OWNER_EXECUTABLES } from '../../../shared/native-binary-names'
 import { basename, isAbsolute } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import { hostedProviderOwners } from './hosted-provider-owners'
 import {
   HOSTED_PROVIDER_PIPE_FDS,

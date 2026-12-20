@@ -4,7 +4,9 @@ const { ptySpawn } = vi.hoisted(() => ({ ptySpawn: vi.fn() }))
 
 vi.mock('node-pty', () => ({ spawn: ptySpawn }))
 vi.mock('../../windows/windows-pty-job', () => ({ assignHostProcessToKillOnCloseJob: vi.fn() }))
-vi.mock('@orca/process-host/wsl-distro-allowlist', () => ({ assertWslDistroAllowed: vi.fn() }))
+vi.mock('@agent-loft/process-host/wsl-distro-allowlist', () => ({
+  assertWslDistroAllowed: vi.fn()
+}))
 vi.mock('../process-scopes/terminal-scopes-runtime', () => ({
   wrapPtySpawnInTerminalScope: (file: string, args: string[], env: Record<string, string>) => ({
     file,

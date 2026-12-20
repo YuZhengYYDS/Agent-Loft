@@ -200,7 +200,7 @@ async function extractToTemporaryCatalog(root, tempDir) {
     { describeProcessFailure },
     { resolvePinnedBunExecutable }
   ] = await Promise.all([
-    import('@orca/process-host'),
+    import('@agent-loft/process-host'),
     import('../../tool-invocation/process-failure-message.mjs'),
     import('../../tool-invocation/pinned-bun-executable.mjs')
   ])

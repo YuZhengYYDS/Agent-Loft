@@ -2,7 +2,7 @@ import { captureJournalLegacySourceReceipt } from './database/journal-legacy-sou
 import { existsSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import { afterEach, expect, it } from 'vitest'
 import {
   acquireJournalLegacyFileLock,

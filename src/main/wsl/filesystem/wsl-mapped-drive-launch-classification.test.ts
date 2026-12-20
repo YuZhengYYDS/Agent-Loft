@@ -20,7 +20,7 @@ vi.mock('../discovery/wsl-background-distro-gate', async (importOriginal) => ({
   ...(await importOriginal<typeof DistroGate>()),
   readWslDistroRunningState: readState
 }))
-vi.mock('@orca/process-host', () => ({ runProcess }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess }))
 const wsl = vi.hoisted((): WslSetup => ({
   installation: 'present',
   distros: ['Ubuntu'],
@@ -33,7 +33,9 @@ vi.mock('../discovery/wsl-installation', () => ({
   wslServiceRegistryReadable: () => wsl.registryReadable
 }))
 vi.mock('../discovery/distro-catalog', () => ({ getCachedWslDistros: () => wsl.distros }))
-vi.mock('@orca/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
+vi.mock('@agent-loft/process-host/windows-system-binary', () => ({
+  windowsPowerShellPath: () => 'ps'
+}))
 
 const { classifierSays, classifierWaits } = installMappedDriveClassifierHarness({
   readState,

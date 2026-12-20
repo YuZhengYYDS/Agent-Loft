@@ -99,7 +99,9 @@ function loadRegistryPackageWithSeededAddon(addonExports: unknown): WindowsNativ
   nodeRequire.cache[resolvedAddonPath] = seededModule
   const loaded: unknown = nodeRequire(resolvedIndexPath)
   if (!isWindowsNativeRegistryModule(loaded)) {
-    throw new Error('Loaded @orca/windows-registry package does not match expected module shape')
+    throw new Error(
+      'Loaded @agent-loft/windows-registry package does not match expected module shape'
+    )
   }
   return loaded
 }
@@ -131,7 +133,7 @@ describe('windows native registry addon error contract', () => {
     }
 
     expect(() => staleRegistry.getRegistryKey(staleRegistry.HK.LM, 'SECURITY')).toThrow(
-      /Stale @orca\/windows-registry native addon/
+      /Stale @agent-loft\/windows-registry native addon/
     )
     // Repeat call must still fail closed (stale binary must never be cached).
     const policy = await readWindowsManagedPolicy(undefined, regExeBlocked, (path) =>
@@ -210,7 +212,7 @@ describe('windows native registry addon error contract', () => {
     const packagedReleaseDir = join(
       resourcesDir,
       'node_modules',
-      '@orca',
+      '@agent-loft',
       'windows-registry',
       'build',
       'Release'

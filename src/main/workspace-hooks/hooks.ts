@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { projectFile } from '../../shared/project-file-paths'
 import { readFileSync, existsSync } from 'node:fs'
-import { windowsComSpec } from '@orca/process-host/windows-system-binary'
+import { windowsComSpec } from '@agent-loft/process-host/windows-system-binary'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access, readFile } from 'node:fs/promises'
 import { isENOENT } from '../filesystem/local-file-io/filesystem-path-containment'
@@ -26,8 +26,8 @@ import { spawn } from 'node:child_process'
 import {
   forceTerminateProcessTree,
   signalProcessTree
-} from '@orca/process-host/process-tree-termination'
-import { createOutputSink } from '@orca/process-host/bounded-output-sink'
+} from '@agent-loft/process-host/process-tree-termination'
+import { createOutputSink } from '@agent-loft/process-host/bounded-output-sink'
 import { decodeWindowsShellOutput } from '../windows/windows-shell-output-decoding'
 import {
   hookProcessError,

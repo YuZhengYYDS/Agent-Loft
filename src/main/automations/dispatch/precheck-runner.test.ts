@@ -7,7 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import {
   childProcessHasExited,
   processGroupExists
-} from '@orca/process-host/process-tree-termination'
+} from '@agent-loft/process-host/process-tree-termination'
 import { wrapRemoteCommandForPosixShell } from '../../ssh/remote-exec/ssh-posix-command-wrapper'
 import { getSshConnectionManager } from '../../ssh/targets/ssh-target-registry'
 import { runAutomationPrecheck } from './precheck-runner'

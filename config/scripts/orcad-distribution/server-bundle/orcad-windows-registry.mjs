@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@agent-loft/process-host'
 import { ORCAD_WINDOWS_REGISTRY_FILENAME } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
 import { windowsRegistryAddonOutput } from '../../native-build/windows/build-windows-registry-addon.mjs'
 

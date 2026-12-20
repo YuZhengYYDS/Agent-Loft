@@ -1,4 +1,4 @@
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { existsSync } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { userInfo } from 'node:os'

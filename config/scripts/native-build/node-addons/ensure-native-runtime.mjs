@@ -12,7 +12,7 @@ import {
   stageWindowsProcessTreeNodeAddonApiHeaders,
   windowsProcessTreeAddonPath
 } from '../windows/windows-process-tree-gyp-rebuild.mjs'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@agent-loft/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import { ensureUnpackagedProviderExec } from '../posix/unpackaged-provider-exec.mjs'
 import {
@@ -333,15 +333,15 @@ function loadNativeModule(moduleName) {
     }
     return
   }
-  if (moduleName === '@orca/windows-notifications') {
+  if (moduleName === '@agent-loft/windows-notifications') {
     require(moduleName).getFocusAssistState()
     return
   }
-  if (moduleName === '@orca/windows-registry') {
+  if (moduleName === '@agent-loft/windows-registry') {
     probeWindowsRegistryModule(require, moduleName)
     return
   }
-  if (moduleName === '@orca/windows-security') {
+  if (moduleName === '@agent-loft/windows-security') {
     const security = require(moduleName)
     // currentUserSid loads the addon; a stale build that still loads lacks the newest export.
     if (

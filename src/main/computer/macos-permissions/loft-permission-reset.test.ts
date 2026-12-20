@@ -11,7 +11,7 @@ const mock = vi.hoisted(() => ({
   invalidate: vi.fn()
 }))
 vi.mock('node:fs/promises', () => ({ realpath: mock.realpath }))
-vi.mock('@orca/process-host', () => ({ runProcess: mock.run }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess: mock.run }))
 vi.mock('../computer-team-policy', () => ({ assertTeamAllowsComputerUse: vi.fn() }))
 vi.mock('../../startup/quit/host-shutdown-state', () => ({ isHostShuttingDown: () => false }))
 vi.mock('../macos-native/macos-native-provider-paths', () => ({

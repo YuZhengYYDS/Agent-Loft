@@ -254,7 +254,7 @@ describe('materializeRelocatedDaemonHost', () => {
         installDir,
         'resources',
         'node_modules',
-        '@orca',
+        '@agent-loft',
         'windows-registry',
         'build',
         'Release',
@@ -469,7 +469,7 @@ describe('daemon-host copy with the production manifest', () => {
 
 describe('processHostExportsPresentAsync', () => {
   it('rejects a staged process-host copy missing an export the install declares', async () => {
-    const installed = join(installDir, 'resources', 'node_modules', '@orca', 'process-host')
+    const installed = join(installDir, 'resources', 'node_modules', '@agent-loft', 'process-host')
     const staged = join(tempDir, 'staged-process-host')
     mkdirSync(join(staged, 'dist'), { recursive: true })
     writeFileSync(join(staged, 'package.json'), readFileSync(join(installed, 'package.json')))

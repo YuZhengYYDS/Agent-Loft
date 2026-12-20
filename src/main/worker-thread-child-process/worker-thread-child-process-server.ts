@@ -2,9 +2,9 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import {
   nativeExecutableResolver,
   type NativeExecutableSelection
-} from '@orca/process-host/native-executable-resolution'
-import { createPosixGroupTermination } from '@orca/process-host/posix-group-termination'
-import { spawnProcess } from '@orca/process-host'
+} from '@agent-loft/process-host/native-executable-resolution'
+import { createPosixGroupTermination } from '@agent-loft/process-host/posix-group-termination'
+import { spawnProcess } from '@agent-loft/process-host'
 import { boundWorkerChildOutputAfterExit } from './worker-thread-bounded-output-drain'
 import {
   isWindowsProcessStartTimeAvailable,

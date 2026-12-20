@@ -29,7 +29,7 @@ function codeError(code: string): Error {
 
 // The package as the app ships it: inside this checkout.
 const PACKAGE_PATH = resolve(import.meta.dirname, '../../../native/windows-registry/index.js')
-const isPackage = (id: string) => id === '@orca/windows-registry' || id.endsWith('index.js')
+const isPackage = (id: string) => id === '@agent-loft/windows-registry' || id.endsWith('index.js')
 
 /** The fake require: `staged` answers for the slot's binding, the package always loads. */
 function requireAnswers(staged: () => unknown, packagePath = PACKAGE_PATH): void {

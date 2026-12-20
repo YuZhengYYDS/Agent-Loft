@@ -7,8 +7,8 @@ import {
   ORCAD_VERSION_FILENAME
 } from '../../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import { isBunAotExecutable } from '../../../../shared/runtime/bun-compiled-executable'
-import { runProcess, spawnProcess } from '@orca/process-host'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import { runProcess, spawnProcess } from '@agent-loft/process-host'
+import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import { deleteEnvKeys } from '../../../../shared/runtime/install-sibling-require'
 import {
   hasStrippedCaPolicy,

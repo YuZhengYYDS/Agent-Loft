@@ -1,6 +1,6 @@
 import { once } from 'node:events'
-import { spawnProcess } from '@orca/process-host'
-import type { PipedProcessSpawner } from '@orca/process-host/process-spec'
+import { spawnProcess } from '@agent-loft/process-host'
+import type { PipedProcessSpawner } from '@agent-loft/process-host/process-spec'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
 import {
   commandLineLength,

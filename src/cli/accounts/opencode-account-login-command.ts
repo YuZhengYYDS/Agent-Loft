@@ -1,11 +1,11 @@
 import type { ChildProcess } from 'node:child_process'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import {
   forceTerminateProcessTree,
   signalProcessTree
-} from '@orca/process-host/process-tree-termination'
-import { inFlightWindowsTreeKill } from '@orca/process-host/windows-tree-kill'
-import { createOutputSink } from '@orca/process-host/bounded-output-sink'
+} from '@agent-loft/process-host/process-tree-termination'
+import { inFlightWindowsTreeKill } from '@agent-loft/process-host/windows-tree-kill'
+import { createOutputSink } from '@agent-loft/process-host/bounded-output-sink'
 import {
   resolveCliCommand,
   withCliRuntimeOnPath

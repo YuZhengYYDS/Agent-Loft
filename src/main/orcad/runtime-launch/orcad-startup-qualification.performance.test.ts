@@ -1,7 +1,7 @@
 import type * as NodeFs from 'node:fs'
 import { readFile, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type * as ProcessHost from '@orca/process-host'
+import type * as ProcessHost from '@agent-loft/process-host'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NODE_RUNTIME_PIN } from '../../../shared/node-runtime/node-runtime-pin'
 import { readOrcadArtifactIdentity } from '../artifact-slots/orcad-artifact-identity'
@@ -34,7 +34,7 @@ vi.mock('node:fs', async (importOriginal) => {
 })
 
 // The disposable startup child, standing in with the same full read of the installed bytes it does.
-vi.mock('@orca/process-host', async (importOriginal) => ({
+vi.mock('@agent-loft/process-host', async (importOriginal) => ({
   ...(await importOriginal<typeof ProcessHost>()),
   runProcess: async (spec: { args: string[] }) => ({
     code: 0,

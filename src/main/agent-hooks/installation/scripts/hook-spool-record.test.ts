@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 
 import { buildPosixHookSpoolLines } from './hook-stdin-contract'
 import { getManagedScript as getClaudeManagedScript } from '../../../claude/hooks/hook-script'

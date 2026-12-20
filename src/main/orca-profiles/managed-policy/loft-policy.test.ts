@@ -14,7 +14,7 @@ vi.mock('node:os', async (importOriginal) => ({
   ...(await importOriginal<typeof import('node:os')>()),
   userInfo: () => ({ username: 'fixture' })
 }))
-vi.mock('@orca/process-host', () => ({
+vi.mock('@agent-loft/process-host', () => ({
   runProcess: async ({ args }: { args: string[] }) => ({
     code: 0,
     stdout: JSON.stringify({

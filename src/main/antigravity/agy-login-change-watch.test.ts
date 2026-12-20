@@ -60,7 +60,7 @@ const readKeyring = async (slot: 'legacy' | 'unified') => {
   return raw ? parseAntigravityNativeCredential(raw) : null
 }
 
-vi.mock('@orca/process-host', () => ({
+vi.mock('@agent-loft/process-host', () => ({
   spawnProcess: () => {
     state.spawns += 1
     return state.agy

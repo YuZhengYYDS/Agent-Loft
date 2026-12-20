@@ -1,4 +1,4 @@
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { app } from 'electron'
 import { posix } from 'node:path'
 import { pathToFileURL } from 'node:url'

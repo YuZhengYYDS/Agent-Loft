@@ -7,7 +7,7 @@ import {
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { CodexSharedServerLease } from '../../app-server/shared-servers/codex-shared-server-lease'
 import { stopCodexDedicatedSubtree } from '../../app-server/shared-servers/codex-thread-subtree-stop'
-import { closeProcessRegistry } from '@orca/process-host/close-process-registry'
+import { closeProcessRegistry } from '@agent-loft/process-host/close-process-registry'
 import {
   cancelCodexAcquisitionAttempt,
   type CodexAcquisitionRegistry,

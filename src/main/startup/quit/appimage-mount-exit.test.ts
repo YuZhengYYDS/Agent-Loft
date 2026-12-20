@@ -2,7 +2,7 @@ import { spawn as nodeSpawn, spawnSync } from 'node:child_process'
 import type * as fs from 'node:fs'
 import type * as fsPromises from 'node:fs/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import type * as DaemonFdClosingExec from '../../daemon/launch/daemon-fd-closing-exec'
 import {
   FD_CLOSING_EXEC_ARGS,
@@ -20,7 +20,7 @@ vi.mock('../../updater/linux-package/appimage-runtime-identity', () => ({
   resolveAppImageRuntimeIdentity: vi.fn()
 }))
 
-vi.mock('@orca/process-host', () => ({
+vi.mock('@agent-loft/process-host', () => ({
   spawnProcess: vi.fn(() => ({ once: vi.fn(), unref: vi.fn() }))
 }))
 

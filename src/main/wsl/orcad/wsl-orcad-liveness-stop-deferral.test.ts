@@ -1,6 +1,6 @@
 // A stop's wait for a running distro: an idle stop never relaunches, and a stopped host stops asking.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 import type { SystemPowerLifecycleListener } from '../../power/system-power-lifecycle'
 import {
@@ -18,7 +18,7 @@ import { WslOrcadLivenessSupervisor } from './wsl-orcad-liveness-supervisor'
 import type { WslOrcadConnectOptions } from './wsl-orcad-connection'
 import { WSL_ORCAD_HEARTBEAT_MS } from './wsl-orcad-liveness-state'
 
-vi.mock('@orca/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
 vi.mock('../discovery/wsl-installation', () => ({
   peekWslInstallation: vi.fn(() => 'present'),
   peekWslInstallationAndRefreshIfDue: vi.fn(() => 'present'),

@@ -1,5 +1,5 @@
-import { dropInheritedNiceBoost } from '@orca/process-host/native-process-spawn'
-import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
+import { dropInheritedNiceBoost } from '@agent-loft/process-host/native-process-spawn'
+import { assertWslDistroAllowed } from '@agent-loft/process-host/wsl-distro-allowlist'
 import { constants as fsConstants } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'

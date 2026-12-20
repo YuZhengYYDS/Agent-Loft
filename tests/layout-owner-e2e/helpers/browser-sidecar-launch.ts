@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import { BROWSER_SIDECAR_OWNER_ENV } from '../../../src/shared/browser/runtime/browser-sidecar-lifetime'
 import { resolveElectronExecutable } from './daemon-generation-runtime-fixture'
 import { getOrcaElectronLaunchArgs } from './electron-launch-args'

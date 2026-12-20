@@ -60,7 +60,7 @@ jobs:
         run: |
           $addon = 'windows-security/build/Release/orca_windows_security.node'
           New-Item -ItemType Directory -Force .loft-core/native/windows-security/build/Release | Out-Null
-          Copy-Item -LiteralPath "dist/Agent Loft/resources/node_modules/@orca/$addon" -Destination ".loft-core/native/$addon"
+          Copy-Item -LiteralPath "dist/Agent Loft/resources/node_modules/@agent-loft/$addon" -Destination ".loft-core/native/$addon"
           Set-Location (Get-Item .loft-core).ResolveLinkTarget($true).FullName
           node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/host/loft-vault.test.ts src/main/updater/loft-releases.test.ts --maxWorkers=2
       - name: Check the ZIP and launch the extracted desktop twice

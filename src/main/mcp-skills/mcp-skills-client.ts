@@ -1,6 +1,6 @@
-import { spawnProcess } from '@orca/process-host'
-import { createPosixGroupTermination } from '@orca/process-host/posix-group-termination'
-import { forceTerminateProcessTree } from '@orca/process-host/process-tree-termination'
+import { spawnProcess } from '@agent-loft/process-host'
+import { createPosixGroupTermination } from '@agent-loft/process-host/posix-group-termination'
+import { forceTerminateProcessTree } from '@agent-loft/process-host/process-tree-termination'
 import {
   abortSignalReason,
   waitForPromiseWithSignal

@@ -18,8 +18,10 @@ vi.mock('../../wsl/discovery/wsl-background-distro-gate', async (importOriginal)
   ...(await importOriginal<typeof DistroGate>()),
   readWslDistroRunningState: async () => 'stopped'
 }))
-vi.mock('@orca/process-host', () => ({ runProcess }))
-vi.mock('@orca/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess }))
+vi.mock('@agent-loft/process-host/windows-system-binary', () => ({
+  windowsPowerShellPath: () => 'ps'
+}))
 vi.mock('../../wsl/discovery/wsl-installation', () => ({
   peekWslInstallation: () => 'present',
   readWslInstallation: async () => 'present',

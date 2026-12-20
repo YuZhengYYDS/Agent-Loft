@@ -2,7 +2,7 @@
 // unsupported packaging/runtime/native conditions fall back to Electron with a diagnostic.
 import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { deleteEnvKeys } from '../../../shared/runtime/install-sibling-require'
 import {
   NODE_RUNTIME_ASSETS,

@@ -3,7 +3,7 @@
 
 import { lstat, readdir, readFile, readlink, realpath, stat } from 'node:fs/promises'
 import { basename, dirname } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { LSOF_NONBLOCKING_ARGS } from '../../shared/process-observation/lsof-nonblocking-args'
 import { captureProcessTable } from '../../shared/process-observation/tables/process-table-ps-capture'
 import { psLocaleEnvironment } from '../../shared/process-observation/tables/ps-locale-environment'

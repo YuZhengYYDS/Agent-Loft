@@ -3,7 +3,7 @@ import {
   ORCAD_WSL_HOLDER_RELEASE_FILENAME
 } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-exit'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
-import { spawnDetachedWithoutInheritance } from '@orca/process-host/isolated-detached-spawn'
+import { spawnDetachedWithoutInheritance } from '@agent-loft/process-host/isolated-detached-spawn'
 import { resolveWslInteropSpawnCwd } from '../execution/wsl-interop-spawn-directory'
 import { resolveWslExecutablePath } from '../execution/wsl-executable-path'
 import { pinnedWslHostLinuxUser } from '../orcad/wsl-orcad-host-user'

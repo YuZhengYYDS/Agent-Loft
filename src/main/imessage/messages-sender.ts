@@ -1,4 +1,4 @@
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@agent-loft/process-host'
 import { canonicalPeer, participantPattern } from '../../shared/imessage-address'
 import type { Send } from './selfchat-engine'
 import { requireIMessageHost } from './imessage-switch'

@@ -18,13 +18,15 @@ vi.mock('../discovery/wsl-background-distro-gate', async (importOriginal) => ({
   ...(await importOriginal<typeof DistroGate>()),
   readWslDistroRunningState: readState
 }))
-vi.mock('@orca/process-host', () => ({ runProcess }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess }))
 vi.mock('../discovery/wsl-installation', () => ({
   peekWslInstallation: () => 'present',
   readWslInstallation: async () => 'present',
   wslServiceRegistryReadable: () => true
 }))
-vi.mock('@orca/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
+vi.mock('@agent-loft/process-host/windows-system-binary', () => ({
+  windowsPowerShellPath: () => 'ps'
+}))
 
 const platform = process.platform
 const SHARE = '\\\\wsl.localhost\\orca-qa-own'

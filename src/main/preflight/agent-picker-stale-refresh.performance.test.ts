@@ -20,7 +20,7 @@ const mockState = vi.hoisted(() => {
   }
 })
 
-vi.mock('@orca/process-host', () => ({
+vi.mock('@agent-loft/process-host', () => ({
   spawnProcess: vi.fn(() => {
     mockState.spawnProcessCalls += 1
     const fail = mockState.failNextShellProbe

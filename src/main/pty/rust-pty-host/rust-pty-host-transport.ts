@@ -1,4 +1,4 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import type net from 'node:net'
 import type { Readable, Writable } from 'node:stream'
 import type { RustPtyHostEndpoint } from './rust-pty-host-endpoint'

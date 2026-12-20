@@ -7,8 +7,8 @@ import { removeTreeSync } from '../../file-write/windows-transient-lock-removal'
 import {
   parseWindowsCmdShim,
   resolveWindowsCmdShim
-} from '@orca/process-host/windows-cmd-shim-resolution'
-import '@orca/process-host'
+} from '@agent-loft/process-host/windows-cmd-shim-resolution'
+import '@agent-loft/process-host'
 import {
   REAL_AGENT_BROWSER_CMD,
   REAL_CODEX_CMD,

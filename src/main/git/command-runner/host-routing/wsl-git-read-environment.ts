@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
-import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { assertWslDistroAllowed } from '@agent-loft/process-host/wsl-distro-allowlist'
+import { windowsSystem32Binary } from '@agent-loft/process-host/windows-system-binary'
 import {
   buildWslCapturedLoginShellCommand,
   buildWslExecArgs

@@ -7,7 +7,7 @@ import type {
   OnElicitation,
   SpawnOptions as ClaudeAgentSdkSpawnOptions
 } from '@anthropic-ai/claude-agent-sdk'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 import {
   spawnManagedProviderProcess,
   type ManagedProviderProcess

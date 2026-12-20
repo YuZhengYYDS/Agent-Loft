@@ -4,7 +4,7 @@ import {
   recoverableOrchestrationArgs,
   resolveOrchestrationCliExecutable
 } from './orchestration-recovery-command'
-import { quoteWindowsCmdArgument } from '@orca/process-host/windows-command-line'
+import { quoteWindowsCmdArgument } from '@agent-loft/process-host/windows-command-line'
 import {
   escapePowerShellNativeArgQuotesExpression,
   quotePowerShellLiteral,

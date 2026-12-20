@@ -8,7 +8,7 @@ const LAUNCHER_PID = BASE_PID + 1
 const SERVER_PID = BASE_PID + 2
 const TAGGED_PID = BASE_PID + 3
 
-vi.mock('@orca/process-host', () => ({
+vi.mock('@agent-loft/process-host', () => ({
   runProcess: async () => ({
     code: 0,
     timedOut: false,

@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
-import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
+import { windowsSystem32Binary } from '@agent-loft/process-host/windows-system-binary'
+import { assertWslDistroAllowed } from '@agent-loft/process-host/wsl-distro-allowlist'
 import type { WindowsHostInteractiveLoginSpawn } from '../providers/shell-launch/windows/windows-interactive-login-spawn'
 import type { CodexRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
 import type { CodexRateLimitResetResult } from '../../shared/agent-usage/rate-limits/rate-limit-types'

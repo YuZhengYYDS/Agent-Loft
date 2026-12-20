@@ -112,7 +112,7 @@ export function installNativeBenchmarkObserver(api, output, environment = proces
 if (process.env.ORCA_NATIVE_BENCHMARK_TRACE) {
   const require = createRequire(import.meta.url)
   installNativeBenchmarkObserver(
-    require('@orca/process-host'),
+    require('@agent-loft/process-host'),
     process.env.ORCA_NATIVE_BENCHMARK_TRACE
   )
 }

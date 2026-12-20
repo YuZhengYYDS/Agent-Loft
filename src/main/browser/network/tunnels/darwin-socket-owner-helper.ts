@@ -2,7 +2,7 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { access, constants } from 'node:fs/promises'
 import { isIP } from 'node:net'
 import { dirname, join } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@agent-loft/process-host'
 
 // Bundled next to the app executable; it names the account holding a loopback connection's client end.
 const HELPER_EXECUTABLE = 'agent-loft-socket-owner'

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import * as processHost from '@orca/process-host'
+import * as processHost from '@agent-loft/process-host'
 import { readGitBaselineSources } from './git-baseline-sources.mjs'
 
 const roots = []

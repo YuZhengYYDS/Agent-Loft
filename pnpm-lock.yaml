@@ -237,12 +237,12 @@ importers:
 
   .:
     dependencies:
+      '@agent-loft/process-host':
+        specifier: workspace:*
+        version: link:src/packages/process-host
       '@anthropic-ai/claude-agent-sdk':
         specifier: 0.3.346
         version: 0.3.346(@anthropic-ai/sdk@0.122.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(zod@4.6.7)
-      '@orca/process-host':
-        specifier: workspace:*
-        version: link:src/packages/process-host
       '@parcel/watcher':
         specifier: ^2.6.0
         version: 2.6.0
@@ -695,13 +695,13 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.3)(@types/use-sync-external-store@0.0.6)(react@19.3.1)(use-sync-external-store@1.6.0(@types/react@19.3.3)(react@19.3.1))
     optionalDependencies:
-      '@orca/windows-notifications':
+      '@agent-loft/windows-notifications':
         specifier: workspace:*
         version: link:native/windows-notifications
-      '@orca/windows-registry':
+      '@agent-loft/windows-registry':
         specifier: workspace:*
         version: link:native/windows-registry
-      '@orca/windows-security':
+      '@agent-loft/windows-security':
         specifier: workspace:*
         version: link:native/windows-security
       '@transcribe-cpp/darwin-arm64-metal':

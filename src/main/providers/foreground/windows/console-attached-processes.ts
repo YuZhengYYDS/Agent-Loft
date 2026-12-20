@@ -1,4 +1,4 @@
-import { forkProcess } from '@orca/process-host/fork-process'
+import { forkProcess } from '@agent-loft/process-host/fork-process'
 import type { ChildProcess } from 'node:child_process'
 import type { WindowsPaneProcessInventory, WindowsProcessCandidate } from './process-rows'
 

@@ -16,7 +16,7 @@ const hooks = vi.hoisted(() => ({
 }))
 vi.mock('electron', () => ({ get safeStorage() { throw new Error('unexpected safe storage') } }))
 vi.mock('../macos-keychain/generic-password', () => ({ readKeychainPassword: hooks.read, execSecurityCommand: hooks.run }))
-vi.mock('@orca/process-host', () => ({ runProcess: hooks.run }))
+vi.mock('@agent-loft/process-host', () => ({ runProcess: hooks.run }))
 vi.mock('../foreign-sqlite-readers/foreign-sqlite-reader-spawn', () => ({ readCursorDesktopProfile: async () => ({ status: 'missing' }) }))
 
 it('authenticates version, nonce, ciphertext and tag', () => {
