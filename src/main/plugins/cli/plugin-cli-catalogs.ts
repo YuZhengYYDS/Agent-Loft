@@ -1,5 +1,6 @@
 import {
   buildPluginCatalogApprovalRequest,
+  matchesPluginCatalogApprovalFingerprint,
   PluginCatalogApprovalRequiredError
 } from '../../../shared/plugins/approval/plugin-catalog-cli-approval'
 import {
@@ -77,7 +78,7 @@ export async function addPluginCatalogFromCli(
     return { added: false, catalog: pluginCliCatalogEntry(refreshed) }
   }
   const request = buildPluginCatalogApprovalRequest(source)
-  if (input.approvalFingerprint !== request.approvalFingerprint) {
+  if (!matchesPluginCatalogApprovalFingerprint(source, input.approvalFingerprint)) {
     throw new PluginCatalogApprovalRequiredError(request, input.approvalFingerprint !== undefined)
   }
   const added = await deps.catalogs.marketplace.addSource(source).catch((error: unknown) => {
@@ -106,9 +107,13 @@ export async function removePluginCatalogFromCli(
   }
   const [state] = matches
   if (state.official) {
-    throw new PluginCliError('invalid_argument', "Agent Loft's official catalog cannot be removed.", {
-      nextSteps: []
-    })
+    throw new PluginCliError(
+      'invalid_argument',
+      "Agent Loft's official catalog cannot be removed.",
+      {
+        nextSteps: []
+      }
+    )
   }
   await deps.catalogs.marketplace.removeSource(state.id)
   return { removed: pluginCliCatalogEntry(state) }

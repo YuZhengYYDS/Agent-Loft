@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { cpSync, mkdtempSync, readdirSync } from 'node:fs'
+import { cpSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -14,6 +14,7 @@ import {
   ensureHostInstanceIdentity,
   hostInstanceIdFromEnv,
   HOST_INSTANCE_FILENAME,
+  legacyHostInstanceIdFromEnv,
   rotateHostIdentity,
   type HostIdentityWrite
 } from './host-instance-identity'
@@ -146,5 +147,30 @@ describe('ensureHostInstanceIdentity', () => {
     ).not.toThrow()
     expect((await identity(dir)).registry.validateToken(before.token)).toBeNull()
     expect(readdirSync(dir).filter((name) => name.endsWith('.next'))).toEqual([])
+  })
+  it('re-records a 1.7.x instance id under the new domain once, keeping pairings', async () => {
+    const env = { ORCA_INSTANCE_ID: 'vm-a' }
+    const legacy = legacyHostInstanceIdFromEnv(env)
+    writeDurableSecureJsonFile(join(dir, HOST_INSTANCE_FILENAME), { v: 1, instanceId: legacy })
+    const before = await pairedHost(dir)
+    const marker = () => JSON.parse(readFileSync(join(dir, HOST_INSTANCE_FILENAME), 'utf8'))
+
+    // A crash writing the marker neither rotates nor loses the old record; the next start finishes.
+    expect(
+      ensureHostInstanceIdentity(dir, vmA, failingWriteOf(HOST_INSTANCE_FILENAME), legacy)
+    ).toEqual({ kind: 'unchanged' })
+    expect(marker().instanceId).toBe(legacy)
+    expect(ensureHostInstanceIdentity(dir, vmA, writeDurableSecureJsonFile, legacy)).toEqual({
+      kind: 'unchanged'
+    })
+    expect(marker()).toEqual({ v: 1, instanceId: vmA })
+    expect(ensureHostInstanceIdentity(dir, vmA, writeDurableSecureJsonFile, legacy)).toEqual({
+      kind: 'unchanged'
+    })
+
+    const after = await identity(dir)
+    expect(after.publicKeyB64).toBe(before.publicKeyB64)
+    expect(after.installationId).toBe(before.installationId)
+    expect(after.registry.validateToken(before.token)).not.toBeNull()
   })
 })

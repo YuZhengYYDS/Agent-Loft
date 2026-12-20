@@ -10,9 +10,11 @@ import { profileStateRoot } from '../bots/profile-state-root'
 import { join } from 'node:path'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
 import { LEGACY_ZCODE_PLAN_API_KEY_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
+import { credentialEnvelopePrefixOf } from '../credentials/credential-envelope-prefix'
 
 const ZCODE_PLAN_API_KEY_FILE = 'zcode-plan-api-key.enc'
-export const API_KEY_ENVELOPE_PREFIX = LEGACY_ZCODE_PLAN_API_KEY_ENVELOPE
+export const API_KEY_ENVELOPE_PREFIX = 'agent-loft-zcode-plan-api-key:v1:'
+export const LEGACY_API_KEY_ENVELOPE_PREFIX = LEGACY_ZCODE_PLAN_API_KEY_ENVELOPE
 let cachedZcodePlanApiKey: string | null = null
 let warnedZcodePlanApiKeyStatusHardenFailure = false
 
@@ -31,10 +33,14 @@ function encodeApiKeyEnvelope(kind: ZcodePlanApiKeyEnvelope['kind'], payload: Bu
 
 function decodeApiKeyEnvelope(raw: Buffer): ZcodePlanApiKeyEnvelope {
   const text = raw.toString('utf8')
-  if (!text.startsWith(API_KEY_ENVELOPE_PREFIX)) {
+  const prefix = credentialEnvelopePrefixOf(text, {
+    envelopePrefix: API_KEY_ENVELOPE_PREFIX,
+    legacyEnvelopePrefix: LEGACY_API_KEY_ENVELOPE_PREFIX
+  })
+  if (prefix === null) {
     throw new Error('GLM Coding Plan API key could not be decrypted')
   }
-  const rest = text.slice(API_KEY_ENVELOPE_PREFIX.length)
+  const rest = text.slice(prefix.length)
   const separator = rest.indexOf(':')
   if (separator === -1) {
     throw new Error('GLM Coding Plan API key could not be decrypted')

@@ -40,6 +40,8 @@ export type DaemonEndpointIdentity = {
   /** Windows: daemon owns its kill-on-close host job through a releasable handle for live handover. */
   windowsReleasableHostJob?: true
   retainedForChats?: true
+  /** Started by Agent Loft 1.8.0 or later; a 1.7.x start's keys keep the old derivation. */
+  loftStartKey?: true
   /** Original launch socket/token paths when the daemon rebound from a staged endpoint. */
   launchSocketPath?: string
   launchTokenPath?: string

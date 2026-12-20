@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { removeTreeSync } from '../../shared/file-write/windows-transient-lock-removal'
 import { _resetSecretStoreForTests, setSecretStore } from '../../shared/secure-storage/secret-store'
 import { BrowserPasswordStore } from './browser-password-store'
+import { LEGACY_BROWSER_PASSWORD_VAULT_FORMAT } from '../../shared/legacy/orca-persisted-names'
 
 const SEAL_PREFIX = 'sealed:'
 
@@ -56,7 +57,15 @@ describe('BrowserPasswordStore', () => {
     expect(onDisk).not.toContain('alice')
     expect(onDisk).not.toContain('example.com')
     expect(onDisk).not.toContain('hunter2')
-    expect(JSON.parse(onDisk)).toMatchObject({ version: 1, format: 'orca-browser-passwords-v1' })
+    expect(JSON.parse(onDisk)).toMatchObject({
+      version: 1,
+      format: 'agent-loft-browser-passwords-v1'
+    })
+    // A vault 1.7.x wrote carries its own format name and must still open.
+    writeFileSync(
+      filePath,
+      JSON.stringify({ ...JSON.parse(onDisk), format: LEGACY_BROWSER_PASSWORD_VAULT_FORMAT })
+    )
 
     const reopened = newStore()
     const list = reopened.list()

@@ -3,6 +3,7 @@ import type { ProfileProjectDomainMoveIntent } from './profile-project-move-reco
 
 import {
   profileProjectDomainDigests,
+  matchesProfileProjectDomainFingerprint,
   profileProjectDomainFingerprint,
   type ProfileProjectDomainChanges
 } from './profile-project-domain-changes'
@@ -53,6 +54,6 @@ function matches(
   return (
     snapshot.revision === revision &&
     snapshot.documents !== undefined &&
-    profileProjectDomainFingerprint(profileProjectDomainDigests(snapshot.documents)) === hash
+    matchesProfileProjectDomainFingerprint(profileProjectDomainDigests(snapshot.documents), hash)
   )
 }

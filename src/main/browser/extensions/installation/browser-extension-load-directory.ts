@@ -64,9 +64,15 @@ export function chromeExtensionIdFromKey(base64Key: string): string {
  * knowable before loading; this key fixes the id per source folder before the worker starts.
  */
 function unpackedManifestKey(sourceDirectory: string): string {
-  return createHash('sha256')
-    .update(`${LEGACY_UNPACKED_EXTENSION_DOMAIN}${resolve(sourceDirectory)}`)
-    .digest('base64')
+  const path = resolve(sourceDirectory)
+  const keyUnder = (domain: string): string =>
+    createHash('sha256').update(`${domain}${path}`).digest('base64')
+  // A folder 1.7.x installed keeps its id, and with it the extension's storage and settings.
+  const legacyKey = keyUnder(LEGACY_UNPACKED_EXTENSION_DOMAIN)
+  const installed = getBrowserExtensionInstallStore().get(chromeExtensionIdFromKey(legacyKey))
+  return installed?.source === 'unpacked' && resolve(installed.path) === path
+    ? legacyKey
+    : keyUnder('agent-loft-unpacked:')
 }
 
 function parseManifest(text: string): Record<string, unknown> {

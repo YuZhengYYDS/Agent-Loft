@@ -159,10 +159,13 @@ function uniqueCapabilities(capabilities: readonly PluginCapability[]): PluginCa
 }
 
 /** Binds key, version, content and every grant shown, so no other plugin, build or access reuses it. */
-export function pluginApprovalFingerprint(subject: ApprovalSubject): string {
+export function pluginApprovalFingerprint(
+  subject: ApprovalSubject,
+  domain = 'agent-loft-plugin-approval-v1'
+): string {
   const grants = pluginApprovalGrants(subject.manifest)
   const canonical = JSON.stringify([
-    LEGACY_PLUGIN_APPROVAL_DOMAIN,
+    domain,
     subject.pluginKey,
     subject.manifest.version,
     subject.consentFingerprint,
@@ -172,6 +175,18 @@ export function pluginApprovalFingerprint(subject: ApprovalSubject): string {
     grants.contributions.map((item) => [item.kind, item.name, item.detail ?? null])
   ])
   return `ap1-${createHash('sha256').update(canonical).digest('hex').slice(0, 32)}`
+}
+
+/** A `--approve` value a 1.7.x host printed still names the same grants. */
+export function matchesPluginApprovalFingerprint(
+  subject: ApprovalSubject,
+  fingerprint: string | undefined
+): boolean {
+  return (
+    fingerprint !== undefined &&
+    (fingerprint === pluginApprovalFingerprint(subject) ||
+      fingerprint === pluginApprovalFingerprint(subject, LEGACY_PLUGIN_APPROVAL_DOMAIN))
+  )
 }
 
 export function buildPluginApprovalRequest(

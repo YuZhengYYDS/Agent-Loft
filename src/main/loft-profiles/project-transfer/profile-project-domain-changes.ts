@@ -18,12 +18,26 @@ export type ProfileProjectDomainChanges = {
   replacements: { domain: string; payload: string | null }[]
 }
 
+const MOVE_DOMAINS_DOMAIN = 'agent-loft-profile-move-domains-v2:'
+
 export function profileProjectDomainFingerprint(
-  domains: readonly ProfileProjectDomainDigest[]
+  domains: readonly ProfileProjectDomainDigest[],
+  prefix = MOVE_DOMAINS_DOMAIN
 ): string {
   const pairs = domains.map(({ domain, hash }) => [domain, hash])
   pairs.sort(([left = ''], [right = '']) => (left < right ? -1 : left > right ? 1 : 0))
-  return hashProfileStateJson(`${LEGACY_PROFILE_MOVE_DOMAINS_DOMAIN}${JSON.stringify(pairs)}`)
+  return hashProfileStateJson(`${prefix}${JSON.stringify(pairs)}`)
+}
+
+/** A move intent 1.7.x left behind carries its fingerprint under the old domain. */
+export function matchesProfileProjectDomainFingerprint(
+  domains: readonly ProfileProjectDomainDigest[],
+  hash: string
+): boolean {
+  return (
+    profileProjectDomainFingerprint(domains) === hash ||
+    profileProjectDomainFingerprint(domains, LEGACY_PROFILE_MOVE_DOMAINS_DOMAIN) === hash
+  )
 }
 
 export function profileProjectDomainDigests(
@@ -130,8 +144,11 @@ export function validateProfileProjectDomainChanges(
     replacements.push(mutation)
   }
   if (
-    profileProjectDomainFingerprint(applyDomainDigests(before, replacements)) !== value.afterHash ||
-    profileProjectDomainFingerprint(before) === value.afterHash
+    !matchesProfileProjectDomainFingerprint(
+      applyDomainDigests(before, replacements),
+      value.afterHash
+    ) ||
+    matchesProfileProjectDomainFingerprint(before, value.afterHash)
   ) {
     throw new Error('Profile move domain changes do not match their fingerprint')
   }

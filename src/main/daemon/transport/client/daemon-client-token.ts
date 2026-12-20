@@ -1,8 +1,9 @@
 import { hkdfSync } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { LEGACY_DAEMON_START_KEY_INFO } from '../../../../shared/legacy/orca-persisted-names'
+import type { DaemonEndpointIdentity } from '../../protocol/daemon-hello-protocol'
 
-const DAEMON_START_BASE_KEY_INFO = LEGACY_DAEMON_START_KEY_INFO
+const DAEMON_START_BASE_KEY_INFO = 'agent-loft daemon-client-start-key v1'
 
 /** The daemon's auth token, or '' when it is missing so the endpoint is still probed. */
 export function readDaemonClientToken(tokenPath: string): string {
@@ -20,15 +21,18 @@ export function readDaemonClientToken(tokenPath: string): string {
 export function replaceAuthenticatedStartBaseKey(
   previous: Buffer | null,
   token: string,
-  launchNonce: string | undefined
+  daemon: Pick<DaemonEndpointIdentity, 'launchNonce' | 'loftStartKey'> | null | undefined
 ): Buffer | null {
   previous?.fill(0)
+  const launchNonce = daemon?.launchNonce
   if (!token || !launchNonce) {
     return null
   }
+  // A daemon 1.7.x started keyed the agents it kept under the old derivation.
+  const info = daemon?.loftStartKey ? DAEMON_START_BASE_KEY_INFO : LEGACY_DAEMON_START_KEY_INFO
   const seed = Buffer.from(token, 'utf8')
   try {
-    return Buffer.from(hkdfSync('sha256', seed, launchNonce, DAEMON_START_BASE_KEY_INFO, 32))
+    return Buffer.from(hkdfSync('sha256', seed, launchNonce, info, 32))
   } finally {
     seed.fill(0)
   }

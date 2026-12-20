@@ -7,7 +7,8 @@ import { writeSecureFile } from '../../../../shared/secure-storage/secure-file'
 import { isValidCdpCookie, type CdpCookie } from '../browser-cdp-cookie'
 import { LEGACY_BROWSER_COOKIE_SNAPSHOT_FORMAT } from '../../../../shared/legacy/orca-persisted-names'
 
-const SNAPSHOT_FORMAT = LEGACY_BROWSER_COOKIE_SNAPSHOT_FORMAT
+// A snapshot 1.7.x wrote is read as is and takes the new format at its next write.
+const SNAPSHOT_FORMAT = 'agent-loft-browser-session-cookies-v1'
 const SNAPSHOT_DIRECTORY = 'browser-session-cookies'
 const ROUTE_SNAPSHOT_DIRECTORY = 'route-partitions'
 const MAX_ALTERNATE_SNAPSHOTS = 3
@@ -115,7 +116,8 @@ export async function readSessionCookieSnapshotState(
   }
   if (
     !isRecord(persisted) ||
-    persisted.format !== SNAPSHOT_FORMAT ||
+    (persisted.format !== SNAPSHOT_FORMAT &&
+      persisted.format !== LEGACY_BROWSER_COOKIE_SNAPSHOT_FORMAT) ||
     typeof persisted.cookies !== 'string' ||
     (persisted.alternates !== undefined && !isStringArray(persisted.alternates))
   ) {

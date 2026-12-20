@@ -10,7 +10,8 @@ import { LEGACY_BROWSER_PASSWORD_VAULT_FORMAT } from '../../shared/legacy/orca-p
  * so a fill or reveal unseals exactly one. Sealing goes through the host's SecretStore.
  */
 
-const VAULT_FORMAT = LEGACY_BROWSER_PASSWORD_VAULT_FORMAT
+// A vault 1.7.x wrote is read as is and takes the new format at its next write.
+const VAULT_FORMAT = 'agent-loft-browser-passwords-v1'
 
 type PersistedVault = {
   version: 1
@@ -186,7 +187,7 @@ function parsePersistedVault(text: string): PersistedVault | null {
   if (
     !isRecord(value) ||
     value.version !== 1 ||
-    value.format !== VAULT_FORMAT ||
+    (value.format !== VAULT_FORMAT && value.format !== LEGACY_BROWSER_PASSWORD_VAULT_FORMAT) ||
     typeof value.index !== 'string' ||
     !isRecord(value.passwords)
   ) {

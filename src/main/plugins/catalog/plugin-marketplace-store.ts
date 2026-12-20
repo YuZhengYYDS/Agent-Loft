@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -13,7 +12,9 @@ import {
   type PluginMarketplaceGitSource
 } from '../../../shared/plugins/catalog/plugin-marketplace'
 import { writePluginFileAtomically } from '../installation/plugin-atomic-file-write'
-import { LEGACY_PLUGIN_MARKETPLACE_SOURCE_DOMAIN } from '../../../shared/legacy/orca-persisted-names'
+import { marketplaceSourceId } from './plugin-marketplace-source-id'
+
+export { legacyMarketplaceSourceId, marketplaceSourceId } from './plugin-marketplace-source-id'
 
 export const PLUGIN_MARKETPLACE_SOURCE_LIMIT = 64
 export const PLUGIN_MARKETPLACE_SOURCE_ID_PATTERN = /^[0-9a-f]{32}$/
@@ -71,14 +72,6 @@ export type PluginMarketplaceDefaultSource = 'community'
 
 const SOURCE_FILE_MAX_BYTES = 2 * 1024 * 1024
 const SNAPSHOT_FILE_MAX_BYTES = 16 * 1024 * 1024
-
-export function marketplaceSourceId(source: PluginMarketplaceGitSource): string {
-  const parsed = pluginMarketplaceGitSourceSchema.parse(source)
-  return createHash('sha256')
-    .update(`${LEGACY_PLUGIN_MARKETPLACE_SOURCE_DOMAIN}${parsed.url}\0${parsed.ref}`)
-    .digest('hex')
-    .slice(0, 32)
-}
 
 export class PluginMarketplaceStore {
   private readonly sourcesPath: string

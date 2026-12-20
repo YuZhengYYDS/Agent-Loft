@@ -6,9 +6,9 @@ import {
   VISIBLE_MESSAGE_WHERE,
   type LoftJournalVisibleMessages
 } from './session-scanner-loft-journal-sqlite-read'
-import { LEGACY_JOURNAL_PREFIX_HASH_DOMAIN } from '../../../../shared/legacy/orca-persisted-names'
 
-const LOFT_JOURNAL_PREFIX_HASH_VERSION = LEGACY_JOURNAL_PREFIX_HASH_DOMAIN
+// A resume point saved by 1.7.x no longer matches, so that transcript is read once in full.
+const LOFT_JOURNAL_PREFIX_HASH_VERSION = 'agent-loft-journal-prefix-v1'
 
 export type LoftJournalPrefixScope = LoftJournalVisibleMessages & {
   db: SyncDatabase

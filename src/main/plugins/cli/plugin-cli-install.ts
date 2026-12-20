@@ -1,5 +1,6 @@
 import {
   buildPluginApprovalRequest,
+  matchesPluginApprovalFingerprint,
   pluginNeedsCliApproval,
   PluginApprovalRequiredError,
   PluginCliError,
@@ -187,23 +188,23 @@ export async function settlePluginCliCandidate(
     const update: PluginApprovalUpdateInfo | undefined = previous
       ? { fromVersion: previous.version, growth, repositoryMoved }
       : undefined
-    const request = buildPluginApprovalRequest(
-      {
-        pluginKey,
-        manifest: candidate.manifest,
-        consentFingerprint: candidate.consentFingerprint,
-        contentIdentity: candidate.contentHash,
-        isDev: false
-      },
-      action,
-      { source: candidate.source, ...(update ? { update } : {}) }
-    )
+    const approvalSubject = {
+      pluginKey,
+      manifest: candidate.manifest,
+      consentFingerprint: candidate.consentFingerprint,
+      contentIdentity: candidate.contentHash,
+      isDev: false
+    }
+    const request = buildPluginApprovalRequest(approvalSubject, action, {
+      source: candidate.source,
+      ...(update ? { update } : {})
+    })
     request.nextSteps.push(
       previous
         ? `Nothing changed: ${pluginKey} ${previous.version} stays as it is until this is approved.`
         : 'Nothing was installed.'
     )
-    if (approvalFingerprint !== request.approvalFingerprint) {
+    if (!matchesPluginApprovalFingerprint(approvalSubject, approvalFingerprint)) {
       throw new PluginApprovalRequiredError(request, approvalFingerprint !== undefined)
     }
   }

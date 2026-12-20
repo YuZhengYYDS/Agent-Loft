@@ -1,13 +1,15 @@
 import { readFile } from 'node:fs/promises'
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
+import {
+  credentialEnvelopePrefixOf,
+  type CredentialEnvelopeFile
+} from './credential-envelope-prefix'
 
 export type SavedCredentialUnreadable =
   /** Desktop safeStorage and orcad host keys cannot decrypt each other's files in ~/.orca. */
   'sealed-elsewhere' | 'unreadable'
 
-export type SavedCredentialFile = {
-  path: string
-  envelopePrefix: string
+export type SavedCredentialFile = CredentialEnvelopeFile & {
   /** Accept legacy files that have no envelope metadata to inspect. */
   legacyRaw?: boolean
 }
@@ -38,10 +40,11 @@ export async function savedCredentialUnreadable(
     }
     return 'unreadable'
   }
-  if (!text.startsWith(file.envelopePrefix)) {
+  const prefix = credentialEnvelopePrefixOf(text, file)
+  if (prefix === null) {
     return file.legacyRaw ? undefined : 'unreadable'
   }
-  const rest = text.slice(file.envelopePrefix.length)
+  const rest = text.slice(prefix.length)
   const separator = rest.indexOf(':')
   const kind = separator === -1 ? null : rest.slice(0, separator)
   if (kind === 'plaintext') {

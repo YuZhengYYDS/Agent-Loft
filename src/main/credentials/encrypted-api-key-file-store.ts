@@ -13,10 +13,14 @@ import { isUnreadableError } from '../../shared/secure-storage/secure-file'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
 import { fileStatSignature } from '../filesystem/file-stat-signature'
 import { ApiKeyFileUnreadableError } from './api-key-file-unreadable-error'
+import {
+  credentialEnvelopePrefixOf,
+  type CredentialEnvelopeFile
+} from './credential-envelope-prefix'
 
 type EncryptedApiKeyFileStore = {
   /** Envelope location and prefix used by orcad's plaintext migration. */
-  envelopeFile: () => { path: string; envelopePrefix: string }
+  envelopeFile: () => CredentialEnvelopeFile
   protection: () => Promise<SecretAtRestProtection | null>
   has: () => Promise<boolean>
   save: (key: string) => Promise<void>
@@ -27,11 +31,13 @@ type EncryptedApiKeyFileStore = {
 export function createEncryptedApiKeyFileStore({
   fileName,
   envelopePrefix,
+  legacyEnvelopePrefix,
   providerLabel,
   logScope
 }: {
   fileName: string
   envelopePrefix: string
+  legacyEnvelopePrefix: string
   providerLabel: string
   logScope: string
 }): EncryptedApiKeyFileStore {
@@ -91,10 +97,11 @@ export function createEncryptedApiKeyFileStore({
 
   function decodeApiKeyEnvelope(raw: Buffer): ApiKeyEnvelope {
     const text = raw.toString('utf8')
-    if (!text.startsWith(envelopePrefix)) {
+    const prefix = credentialEnvelopePrefixOf(text, { envelopePrefix, legacyEnvelopePrefix })
+    if (prefix === null) {
       throw new Error(`${providerLabel} API key could not be decrypted`)
     }
-    const rest = text.slice(envelopePrefix.length)
+    const rest = text.slice(prefix.length)
     const separator = rest.indexOf(':')
     if (separator === -1) {
       throw new Error(`${providerLabel} API key could not be decrypted`)
@@ -168,7 +175,9 @@ export function createEncryptedApiKeyFileStore({
       )
       return
     }
-    if (process.platform === 'darwin') throw new Error('secrets_unavailable: refusing plaintext storage')
+    if (process.platform === 'darwin') {
+      throw new Error('secrets_unavailable: refusing plaintext storage')
+    }
     console.warn(
       `[${logScope}] safeStorage encryption unavailable — storing ${providerLabel} API key in plaintext`
     )
@@ -267,6 +276,6 @@ export function createEncryptedApiKeyFileStore({
     read: () => inCredentialFileOrder(getApiKeyPath(), read),
     clear: () => inCredentialFileOrder(getApiKeyPath(), clear),
     protection: () => inCredentialFileOrder(getApiKeyPath(), protection),
-    envelopeFile: () => ({ path: getApiKeyPath(), envelopePrefix })
+    envelopeFile: () => ({ path: getApiKeyPath(), envelopePrefix, legacyEnvelopePrefix })
   }
 }

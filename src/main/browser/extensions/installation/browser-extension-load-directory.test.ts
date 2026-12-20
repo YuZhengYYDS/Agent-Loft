@@ -12,6 +12,8 @@ import { runInNewContext } from 'node:vm'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
+import { createHash } from 'node:crypto'
+import { LEGACY_UNPACKED_EXTENSION_DOMAIN } from '../../../../shared/legacy/orca-persisted-names'
 
 const mocks = vi.hoisted(() => ({
   userData: '',
@@ -182,6 +184,45 @@ describe('extension load directories', () => {
     )
     expect(refreshed.extensionId).toBe(first.extensionId)
     expect(refreshed.directory).toBe(first.directory)
+  })
+
+  it('keeps the id 1.7.x gave an installed unpacked folder; a new folder gets the new one', async () => {
+    const manifest = { manifest_version: 3, name: 'Old', version: '1' }
+    const installed = join(mocks.userData, 'dev', 'installed-by-1.7')
+    const fresh = join(mocks.userData, 'dev', 'added-in-1.8')
+    writeExtension(installed, manifest)
+    writeExtension(fresh, manifest)
+    const legacyId = chromeExtensionIdFromKey(
+      createHash('sha256')
+        .update(`${LEGACY_UNPACKED_EXTENSION_DOMAIN}${installed}`)
+        .digest('base64')
+    )
+    getBrowserExtensionInstallStore().save({
+      id: legacyId,
+      name: 'Old',
+      version: '1',
+      path: installed,
+      source: 'unpacked',
+      iconPath: null,
+      permissions: [],
+      hostPermissions: [],
+      optionsPage: null
+    })
+
+    expect(await browserExtensionIdForUnpackedFolder(installed)).toBe(legacyId)
+    const loaded = await prepareBrowserExtensionDirectory({ source: 'unpacked', path: installed })
+    expect(loaded.extensionId).toBe(legacyId)
+    const again = await prepareBrowserExtensionDirectory(
+      { source: 'unpacked', path: installed },
+      { refresh: true }
+    )
+    expect(again.extensionId).toBe(legacyId)
+    const freshId = await browserExtensionIdForUnpackedFolder(fresh)
+    expect(freshId).not.toBe(
+      chromeExtensionIdFromKey(
+        createHash('sha256').update(`${LEGACY_UNPACKED_EXTENSION_DOMAIN}${fresh}`).digest('base64')
+      )
+    )
   })
 
   // An older build (after a downgrade) would write its wrapper over this worker.

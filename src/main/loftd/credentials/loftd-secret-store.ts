@@ -7,7 +7,7 @@ import {
   type LoftdSecretStorePrepareOptions,
   type StoreState
 } from './loftd-secret-key-resolution'
-import { openLoftdSecret, sealLoftdSecret } from './loftd-secret-sealing'
+import { openLoftdSecret, sealLoftdSecret, type LoftdSealingKeys } from './loftd-secret-sealing'
 import { describeLoftdHostKeyGap } from './loftd-secret-protection-gap'
 
 export type LoftdSecretStore = SecretStore & {
@@ -18,9 +18,9 @@ export function createLoftdSecretStore(
   log: (message: string) => void = (message) => console.warn(message)
 ): LoftdSecretStore {
   let state: StoreState = { kind: 'pending' }
-  const readyKey = (): Buffer => {
+  const readyKey = (): LoftdSealingKeys => {
     if (state.kind === 'ready') {
-      return state.key
+      return state.keys
     }
     throw new Error(
       state.kind === 'unavailable'

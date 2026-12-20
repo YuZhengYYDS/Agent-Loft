@@ -3,7 +3,8 @@ import { LEGACY_MINIMAX_API_KEY_ENVELOPE } from '../../shared/legacy/orca-persis
 
 const store = createEncryptedApiKeyFileStore({
   fileName: 'minimax-api-key.enc',
-  envelopePrefix: LEGACY_MINIMAX_API_KEY_ENVELOPE,
+  envelopePrefix: 'agent-loft-minimax-api-key:v1:',
+  legacyEnvelopePrefix: LEGACY_MINIMAX_API_KEY_ENVELOPE,
   providerLabel: 'MiniMax',
   logScope: 'minimax'
 })

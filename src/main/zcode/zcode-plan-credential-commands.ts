@@ -4,6 +4,7 @@ import {
   getZcodePlanApiKeyProtection,
   hasZcodePlanApiKey,
   API_KEY_ENVELOPE_PREFIX,
+  LEGACY_API_KEY_ENVELOPE_PREFIX,
   getZcodePlanApiKeyPath,
   saveZcodePlanApiKey
 } from './zcode-plan-api-key-store'
@@ -31,7 +32,8 @@ export async function getZcodePlanCredentialsStatus(): Promise<ZcodePlanCredenti
 async function apiKeyUnreadable(): Promise<ReturnType<typeof savedCredentialUnreadable>> {
   return savedCredentialUnreadable({
     path: getZcodePlanApiKeyPath(),
-    envelopePrefix: API_KEY_ENVELOPE_PREFIX
+    envelopePrefix: API_KEY_ENVELOPE_PREFIX,
+    legacyEnvelopePrefix: LEGACY_API_KEY_ENVELOPE_PREFIX
   })
 }
 
