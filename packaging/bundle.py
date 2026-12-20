@@ -59,6 +59,26 @@ def name_helpers(contents, app_id):
 
 UPSTREAM_HELPERS = ("Orca Menu Bar.app", "Orca Computer Use.app")
 
+# Native helpers from the signed runtime, renamed so no process or file in the bundle says orca.
+NATIVE_RENAMES = (
+    *((f"MacOS/orca-{name}", f"MacOS/agent-loft-{name}") for name in (
+        "keyboard-layout", "notification-status", "process-footprint", "provider-exec", "socket-owner")),
+    *((f"Resources/bin/orca-{name}", f"Resources/bin/agent-loft-{name}") for name in ("sidecar", "terminal-host")),
+    *((f"Resources/orca_{name}.node", f"Resources/agent_loft_{name}.node") for name in (
+        "history_swipe", "menu_dead_key", "shipit_scheduling")),
+)
+
+
+def rename_native_helpers(contents):
+    """Signatures of standalone Mach-O files do not depend on their file names."""
+    for old, new in NATIVE_RENAMES:
+        (contents / old).rename(contents / new)
+    left = sorted(str(p.relative_to(contents)) for folder, pattern in (
+        ("MacOS", "orca[-_]*"), ("Resources/bin", "orca[-_]*"), ("Resources", "orca_*.node"))
+        for p in (contents / folder).glob(pattern))
+    if left:
+        raise ValueError(f"Unrenamed native helpers: {left}")
+
 
 def replace_native_helpers(resources, scratch, trial=False):
     """Only ship helpers built from this prepared source in private staging."""
@@ -131,6 +151,7 @@ def bundle(original, destination, *, trial=False, helper_source=None):
         rename_executable(contents, info)
         app_id = bundle_id(trial)
         name_helpers(contents, app_id)
+        rename_native_helpers(contents)
         from tools import notification_probe
         notification_probe.install(core, contents / "MacOS", app_id)
         if trial:

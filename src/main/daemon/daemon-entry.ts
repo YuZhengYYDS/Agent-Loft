@@ -90,7 +90,7 @@ async function main(): Promise<void> {
   const runtimeDir = dirname(tokenPath)
   const ownerFilePath = terminalHostOwnerFilePath(runtimeDir)
   startDaemonScopeDeathWatch({ daemonScope, ownerFilePath, log })
-  // Detached orca-terminal-host lives alongside daemon endpoints in its own scope so PTYs survive upgrades.
+  // Detached agent-loft-terminal-host lives alongside daemon endpoints in its own scope so PTYs survive upgrades.
   const hostScopeController = createTerminalHostScopeController({
     daemonScope,
     ownerId: process.platform === 'linux' ? null : launchNonce,

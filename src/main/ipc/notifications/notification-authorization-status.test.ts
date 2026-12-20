@@ -30,7 +30,7 @@ it('maps isolated helper responses without requesting or delivering notification
       )
       expect(await readNotificationAuthorizationStatus()).toBe(status)
       expect(exec).toHaveBeenLastCalledWith(
-        '/fixture/Contents/MacOS/orca-notification-status',
+        '/fixture/Contents/MacOS/agent-loft-notification-status',
         [],
         { timeout: 4000 },
         expect.any(Function)

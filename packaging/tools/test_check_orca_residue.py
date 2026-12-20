@@ -117,6 +117,23 @@ class ClassifierTest(unittest.TestCase):
         for name in ["orca-sidecar", "orca-terminal-host", "orca_history_swipe.node", "orcad-template"]:
             self.assertEqual(bucket(name, "filename"), ("intended", "kept-native:native-helper"), name)
 
+    def test_old_native_file_names_in_the_bundle_are_must_fix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp) / "Agent Loft.app"
+            for rel in ("Contents/MacOS/orca-provider-exec", "Contents/Resources/bin/orca-sidecar",
+                        "Contents/Resources/orca_history_swipe.node", "Contents/Resources/orcad-template/x",
+                        "Contents/MacOS/agent-loft-provider-exec"):
+                (app / rel).parent.mkdir(parents=True, exist_ok=True)
+                (app / rel).write_bytes(b"\0")
+            s = c.Scanner(app)
+            s.scan_tree()
+            found = {f.file: (f.bucket, f.category) for f in s.report.findings}
+        self.assertEqual(found["Contents/MacOS/orca-provider-exec"], ("must-fix", "native-file-name"))
+        self.assertEqual(found["Contents/Resources/bin/orca-sidecar"], ("must-fix", "native-file-name"))
+        self.assertEqual(found["Contents/Resources/orca_history_swipe.node"], ("must-fix", "native-file-name"))
+        self.assertEqual(found["Contents/Resources/orcad-template"], ("intended", "kept-native:native-helper"))
+        self.assertNotIn("Contents/MacOS/agent-loft-provider-exec", found)
+
     def test_mixed_text_is_not_hidden_by_allowlist(self):
         # An env var next to a visible brand word must still fail.
         self.assertEqual(bucket("Set ORCA_PORT before starting Orca", "renderer"), ("must-fix", "renderer-text"))

@@ -41,7 +41,7 @@ function ensureBundledProviderExec(
 /** Packaged path the main process resolves; macOS keeps it beside the app executable. */
 function packagedProviderExecPath(resourcesDir, platform) {
   return platform === 'darwin'
-    ? join(resourcesDir, '..', 'MacOS', PROVIDER_EXEC_EXECUTABLE)
+    ? join(resourcesDir, '..', 'MacOS', 'agent-loft-provider-exec')
     : join(resourcesDir, 'bin', PROVIDER_EXEC_EXECUTABLE)
 }
 

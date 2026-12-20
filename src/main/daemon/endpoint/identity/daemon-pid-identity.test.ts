@@ -68,6 +68,13 @@ describe('commandLineMatchesDaemon', () => {
         '/tmp/daemon-v65.token'
       )
     ).toBe(true)
+    expect(
+      commandLineMatchesDaemon(
+        `/Applications/Agent Loft.app/Contents/Resources/bin/agent-loft-terminal-host --socket /tmp/daemon-v65.sock --token /tmp/daemon-v65.token`,
+        '/tmp/daemon-v65.sock',
+        '/tmp/daemon-v65.token'
+      )
+    ).toBe(true)
     // Packaged macOS staged the binary under userData, whose path has a space and no `.app/`.
     const macUserData = '/Users/alice/Library/Application Support/Orca'
     const macStagedBin = `${macUserData}/rust-daemon-host/0123456789abcdef/orca-terminal-host`

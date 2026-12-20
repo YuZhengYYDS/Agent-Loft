@@ -27,11 +27,11 @@ if (process.env.ORCA_REUSE_MACOS_NATIVE_HELPERS === '1') {
   const cachedOutputs = [
     'native/computer-use-macos/.build/release/agent-loft-computer-use',
     'native/computer-use-macos/.build/release/Agent Loft Computer Use.app/Contents/MacOS/agent-loft-computer-use',
-    'native/keyboard-layout-macos/.build/release/orca-keyboard-layout',
+    'native/keyboard-layout-macos/.build/release/agent-loft-keyboard-layout',
     'native/menu-bar-macos/.build/release/Agent Loft Menu Bar.app/Contents/MacOS/agent-loft-menu-bar',
-    'native/notification-status-macos/.build/release/orca-notification-status',
-    'native/process-footprint-macos/.build/release/orca-process-footprint',
-    'native/socket-owner-macos/.build/release/orca-socket-owner'
+    'native/notification-status-macos/.build/release/agent-loft-notification-status',
+    'native/process-footprint-macos/.build/release/agent-loft-process-footprint',
+    'native/socket-owner-macos/.build/release/agent-loft-socket-owner'
   ]
   if (cachedOutputs.every((rel) => existsSync(path.join(repoRoot, rel)))) {
     console.log('[native-build] reusing cached macOS native helpers')
