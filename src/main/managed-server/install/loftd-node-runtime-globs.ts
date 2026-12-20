@@ -5,14 +5,14 @@ import {
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { RELAY_REMOTE_DIR } from './remote-install-root'
+import { LOFTD_REMOTE_DIR } from './remote-install-root'
 import { ORCAD_MACHINE_HOMES_DIRNAME } from '../host-state/loftd-machine-home'
 
 /** POSIX shell glob words for orcad's pinned Node runtimes; machine homes may hold other architectures, so callers must self-test each match. */
 export function loftdPosixNodeRuntimeGlobs(): [string, string] {
-  const store = `${RELAY_REMOTE_DIR}/${ORCAD_RUNTIMES_DIRNAME}/${ORCAD_NODE_RUNTIME_DIR_PREFIX}`
+  const store = `${LOFTD_REMOTE_DIR}/${ORCAD_RUNTIMES_DIRNAME}/${ORCAD_NODE_RUNTIME_DIR_PREFIX}`
   const executable = `/${ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE}`
-  const machineStores = `${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}/`
+  const machineStores = `${LOFTD_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}/`
   return [
     `"$HOME"/${quotePosixShell(store)}*${quotePosixShell(executable)}`,
     `"$HOME"/${quotePosixShell(machineStores)}*/${quotePosixShell(store)}*${quotePosixShell(executable)}`
@@ -21,9 +21,9 @@ export function loftdPosixNodeRuntimeGlobs(): [string, string] {
 
 /** POSIX shell glob words for installed standalone Bun `orcad` slots (used by stdio bridge when no Node store is present). */
 export function loftdPosixStandaloneBinaryGlobs(): [string, string] {
-  const base = `${RELAY_REMOTE_DIR}/`
+  const base = `${LOFTD_REMOTE_DIR}/`
   const executable = `/${ORCAD_STANDALONE_POSIX_EXECUTABLE}`
-  const machineStores = `${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}/`
+  const machineStores = `${LOFTD_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}/`
   return [
     `"$HOME"/${quotePosixShell(base)}*${quotePosixShell(executable)}`,
     `"$HOME"/${quotePosixShell(machineStores)}*/${quotePosixShell(base)}*${quotePosixShell(executable)}`

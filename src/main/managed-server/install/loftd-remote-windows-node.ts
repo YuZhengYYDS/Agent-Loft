@@ -16,7 +16,7 @@ import {
   execCommand,
   isUnconfirmedSshCommandTermination
 } from '../../ssh/remote-exec/remote-exec-command'
-import { RELAY_REMOTE_DIR } from './remote-install-root'
+import { LOFTD_REMOTE_DIR } from './remote-install-root'
 import {
   joinRemotePath,
   remoteDirname,
@@ -90,7 +90,7 @@ export function loftdWindowsNodeCommandLine(executable: string, args: readonly s
 }
 
 export function loftdRemoteBaseDir(host: RemoteHostPlatform, remoteHome: string): string {
-  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR)
+  return joinRemotePath(host, remoteHome, LOFTD_REMOTE_DIR)
 }
 
 export function loftdWindowsBaseDir(host: RemoteHostPlatform, slotDir: string): string {

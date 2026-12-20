@@ -2,19 +2,17 @@
 import { join } from 'node:path'
 import type { LoftdHealth } from '../loftd-distribution/loftd-health-types'
 import {
-  LEGACY_DAEMON_PENDING_ACTIVATION_FILE,
-  LEGACY_DAEMON_UPDATE_NOTICE_FILE,
-  LEGACY_REMOTE_DIR,
   LEGACY_SERVER_ENTRY_FILE,
   LEGACY_SERVER_LAUNCHER_FILE,
   LEGACY_SIDECAR_BINARY,
   LEGACY_TERMINAL_HOST_BINARY,
   LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE
 } from '../../legacy/orca-persisted-names'
+import { LOFT_HOST_INSTALL_NAMES } from '../../loft-persisted-names'
 
-export const LOFTD_REMOTE_DIRNAME = LEGACY_REMOTE_DIR
-export const LOFTD_PENDING_ACTIVATION_FILENAME = LEGACY_DAEMON_PENDING_ACTIVATION_FILE
-export const LOFTD_UPDATE_NOTICE_FILENAME = LEGACY_DAEMON_UPDATE_NOTICE_FILE
+export const LOFTD_REMOTE_DIRNAME = LOFT_HOST_INSTALL_NAMES.remoteDir
+export const LOFTD_PENDING_ACTIVATION_FILENAME = LOFT_HOST_INSTALL_NAMES.pendingActivation
+export const LOFTD_UPDATE_NOTICE_FILENAME = LOFT_HOST_INSTALL_NAMES.updateNotice
 
 /** Version-stable slot files; a newer tarball's full manifest is unknown to an older supervisor. */
 export const LOFTD_TARBALL_CORE_ARTIFACTS: readonly string[] = [

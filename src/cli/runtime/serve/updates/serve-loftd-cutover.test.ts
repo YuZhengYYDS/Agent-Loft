@@ -52,7 +52,7 @@ vi.mock('../../../../main/managed-server/loftd-serve-update-runtime', async (ori
 
 const INCUMBENT_PID = 2 ** 22 + 4242
 /** Every host command of a settlement runs under the fence; one after it is work the supervisor waits on. */
-const FENCED_COMMAND = '.orca-fence-owner'
+const FENCED_COMMAND = '.loftd-fence-owner'
 const CLEAN_EXIT: ServeChildExit = { pid: INCUMBENT_PID, code: 0, signal: null }
 afterEach(() => resetSupervisedServeStop())
 
@@ -252,7 +252,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
     const reached = Promise.withResolvers<void>()
     const resume = Promise.withResolvers<void>()
     const conn = recordingTransport([], undefined, (command) => {
-      if (profile.candidate() && command.includes('orcad-active.json')) {
+      if (profile.candidate() && command.includes('loftd-active.json')) {
         reached.resolve()
         return resume.promise
       }
@@ -276,7 +276,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
     for (const failure of [true, 'after'] as const) {
       const profile = await createCutoverProfile()
       const conn = recordingTransport([], (command) =>
-        profile.candidate() && command.includes('orcad-active.json') && command.includes('printf')
+        profile.candidate() && command.includes('loftd-active.json') && command.includes('printf')
           ? failure
           : false
       )
@@ -473,11 +473,11 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
     const profile = await createCutoverProfile()
     const before = await profile.record()
     const beforeState = await readFile(join(profile.userDataPath, PROFILE_MEMBER), 'utf8')
-    const snapshotsDir = join(profile.userDataPath, '.orca-remote', 'orcad-state-snapshots')
+    const snapshotsDir = join(profile.userDataPath, '.agent-loft-remote', 'loftd-state-snapshots')
     const snapshotsBefore = await readdir(snapshotsDir)
     const commands: string[] = []
     const observed = recordingTransport(commands, undefined, (command) => {
-      if (command.includes('orcad-active.json')) {
+      if (command.includes('loftd-active.json')) {
         requestSupervisedServeStop()
       }
       return undefined

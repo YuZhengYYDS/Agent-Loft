@@ -11,7 +11,7 @@ import {
   type InstallLockOwnerFile
 } from './remote-install-lock-commands'
 import { stealInstallLock } from './remote-install-lock-steal'
-import { RELAY_REMOTE_DIR } from './remote-install-root'
+import { LOFTD_REMOTE_DIR } from './remote-install-root'
 import { removeRemoteTreeCommand } from '../../ssh/remote-exec/ssh-remote-commands'
 import {
   isWindowsRemoteHost,
@@ -29,7 +29,7 @@ export type HeldRuntimeStoreLock = {
 }
 
 export function remoteNodeRuntimeStoreDir(host: RemoteHostPlatform, remoteHome: string): string {
-  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, ORCAD_RUNTIMES_DIRNAME)
+  return joinRemotePath(host, remoteHome, LOFTD_REMOTE_DIR, ORCAD_RUNTIMES_DIRNAME)
 }
 
 function lockDir(host: RemoteHostPlatform, storeDir: string): string {

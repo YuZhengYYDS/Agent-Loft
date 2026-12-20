@@ -1,6 +1,6 @@
 // Unreadable activation records must fail closed; treating them as absent could overwrite a live install and its rollback target.
 import type { LoftdHostTransport } from '../install/loftd-host-transport'
-import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
+import { LOFTD_REMOTE_DIR } from '../install/remote-install-root'
 import {
   ORCAD_ACTIVATION_FILENAME,
   emptyLoftdActivationRecord,
@@ -26,7 +26,7 @@ type ActivationRecordTarget = {
 }
 
 export function loftdActivationPath(host: RemoteHostPlatform, remoteHome: string): string {
-  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, ORCAD_ACTIVATION_FILENAME)
+  return joinRemotePath(host, remoteHome, LOFTD_REMOTE_DIR, ORCAD_ACTIVATION_FILENAME)
 }
 
 async function readActivationRecordState(

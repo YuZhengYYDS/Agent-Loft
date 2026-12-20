@@ -2,7 +2,7 @@
 import { execLoftdStateMutation } from '../host-state/loftd-state-mutation-exec'
 import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
+import { LOFTD_REMOTE_DIR } from '../install/remote-install-root'
 import { LOFTD_STATE_SNAPSHOT_DIR, type LoftdActivationRecord } from './loftd-activation-record'
 import type { LoftdSnapshotVerdict } from './loftd-activation-transaction'
 import type {
@@ -51,7 +51,7 @@ export function loftdSnapshotPath(options: LoftdSlotOptions, dirName: string): s
   return joinRemotePath(
     options.host,
     options.remoteHome,
-    RELAY_REMOTE_DIR,
+    LOFTD_REMOTE_DIR,
     LOFTD_STATE_SNAPSHOT_DIR,
     dirName
   )

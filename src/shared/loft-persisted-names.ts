@@ -161,3 +161,18 @@ export const LOFT_DAEMON_NAMES = {
   shortLedgerDirPrefix: '/tmp/.loftd-',
   hostTerminalLedgerDir: 'loftd-host-terminals'
 } as const
+
+/** The managed server's install root on remote and WSL hosts and the names in it. 1.8.0 installs
+ *  here; 1.7.x installed under LEGACY_REMOTE_DIR, which a 1.8.0 desktop reads only to take a host over. */
+export const LOFT_HOST_INSTALL_NAMES = {
+  remoteDir: '.agent-loft-remote',
+  slotPrefix: 'loftd',
+  activationRecord: 'loftd-active.json',
+  machineClaim: 'loftd-machine.json',
+  machineClaimArbiter: 'loftd-machine.arbiter',
+  stateSnapshots: 'loftd-state-snapshots',
+  activationTransactionDir: '.loftd-activation-transaction',
+  fenceOwner: '.loftd-fence-owner',
+  pendingActivation: 'loftd-pending-activation.json',
+  updateNotice: 'loftd-update-notice.json'
+} as const

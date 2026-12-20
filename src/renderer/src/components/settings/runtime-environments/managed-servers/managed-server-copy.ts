@@ -255,13 +255,13 @@ export function managedServerOutcomeLabel(
   if (code === 'loftd_outgoing_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.stopIncomplete',
-      'Not done: Agent Loft couldn’t confirm the current server exited, so it did not start the update. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'
+      'Not done: Agent Loft couldn’t confirm the current server exited, so it did not start the update. Check orcad.log in the server’s install folder under ~/.agent-loft-remote on the host before trying again.'
     )
   }
   if (code === 'loftd_rollback_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.rollbackStopIncomplete',
-      'Not done: Agent Loft couldn’t confirm the current server exited, so it did not roll back. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'
+      'Not done: Agent Loft couldn’t confirm the current server exited, so it did not roll back. Check orcad.log in the server’s install folder under ~/.agent-loft-remote on the host before trying again.'
     )
   }
   if (result.outcome === 'deferred' || result.outcome === 'pending') {

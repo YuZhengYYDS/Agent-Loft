@@ -1,7 +1,8 @@
 // Shared-home hosts need per-machine state and runtime GC: a PID can prove ownership only on the machine that issued it (#29059).
+import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
-import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
+import { LOFTD_REMOTE_DIR } from '../install/remote-install-root'
 import {
   machineKeyOf,
   namedMachineHome,
@@ -16,12 +17,9 @@ import {
   validateRemoteHome,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import {
-  LEGACY_DAEMON_MACHINE_FILE,
-  LEGACY_MACHINE_DIR_PREFIX
-} from '../../../shared/legacy/orca-persisted-names'
+import { LEGACY_MACHINE_DIR_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
-export const ORCAD_MACHINE_CLAIM_FILENAME = LEGACY_DAEMON_MACHINE_FILE
+export const ORCAD_MACHINE_CLAIM_FILENAME = LOFT_HOST_INSTALL_NAMES.machineClaim
 export const ORCAD_MACHINE_HOMES_DIRNAME = 'hosts'
 export const LOFTD_MACHINE_CLAIM_SCHEMA_VERSION = 1
 
@@ -94,10 +92,10 @@ type LoftdMachineOwnershipUnresolvedCause = 'stopped-install' | 'unattributed-ow
 
 /** Probe home ownership once, using the same machine identity sources as profile-state access. */
 export function loftdMachineHomeProbeCommand(host: RemoteHostPlatform): string {
-  const claim = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`)}`
+  const claim = `"$HOME"/${quotePosixShell(`${LOFTD_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`)}`
   const access = `"$HOME"/${quotePosixShell(ACCESS_ROOT)}`
-  const homes = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}`)}`
-  const activation = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_ACTIVATION_FILENAME}`)}`
+  const homes = `"$HOME"/${quotePosixShell(`${LOFTD_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}`)}`
+  const activation = `"$HOME"/${quotePosixShell(`${LOFTD_REMOTE_DIR}/${ORCAD_ACTIVATION_FILENAME}`)}`
   return [
     `printf '%s\\n' "$HOME"; echo ${SECTION};`,
     host.os === 'darwin'
@@ -270,7 +268,7 @@ export function decideLoftdMachineHome(
   }
   if (claim.state === 'unreadable') {
     throw new Error(
-      `orcad cannot tell which machine owns ${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}: ${claim.reason}`
+      `orcad cannot tell which machine owns ${LOFTD_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}: ${claim.reason}`
     )
   }
   if (claim.state === 'present') {
@@ -300,17 +298,17 @@ export function loftdMachineOwnershipUnresolvedMessage(
   cause: LoftdMachineOwnershipUnresolvedCause = 'stopped-install'
 ): string {
   const claim = JSON.stringify({ schemaVersion: LOFTD_MACHINE_CLAIM_SCHEMA_VERSION, machineKey })
-  const path = `~/${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`
+  const path = `~/${LOFTD_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`
   const why =
     cause === 'stopped-install'
       ? 'that stopped server left no record of its own'
       : 'the older Orca server there recorded only a hostname, which does not identify its machine'
   return (
-    `Orca can't tell which machine set up the Orca server in ~/${RELAY_REMOTE_DIR}: ` +
+    `Orca can't tell which machine set up the Orca server in ~/${LOFTD_REMOTE_DIR}: ` +
     `this home may be shared by several machines, and ${why}. ` +
     'If another machine set it up, connect to that one and run the command shown there. ' +
     `If ${hostname ?? 'this machine'} set it up, run this on it, then reconnect: ` +
-    `mkdir -p ~/${RELAY_REMOTE_DIR} && printf '%s' '${claim}' > ${path}`
+    `mkdir -p ~/${LOFTD_REMOTE_DIR} && printf '%s' '${claim}' > ${path}`
   )
 }
 
@@ -319,7 +317,7 @@ export function loftdMachineHomeDir(
   loginHome: string,
   machineKey: string
 ): string {
-  return joinRemotePath(host, loginHome, RELAY_REMOTE_DIR, ORCAD_MACHINE_HOMES_DIRNAME, machineKey)
+  return joinRemotePath(host, loginHome, LOFTD_REMOTE_DIR, ORCAD_MACHINE_HOMES_DIRNAME, machineKey)
 }
 
 /** Keep data roots shallow beside ~/.orca so long shared-home paths fit Unix socket limits. */

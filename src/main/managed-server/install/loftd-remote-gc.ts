@@ -23,7 +23,7 @@ import {
   joinRemotePath,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { RELAY_REMOTE_DIR } from './remote-install-root'
+import { LOFTD_REMOTE_DIR } from './remote-install-root'
 import { loftdWindowsHomeOpCommand } from './loftd-remote-windows-node'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { LOFTD_INSTALL_COMPLETE_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
@@ -127,7 +127,7 @@ async function windowsLiveCandidates(
   candidates: readonly string[]
 ): Promise<readonly string[] | null> {
   const dirs = candidates.map((name) =>
-    joinRemotePath(options.host, options.remoteHome, RELAY_REMOTE_DIR, name)
+    joinRemotePath(options.host, options.remoteHome, LOFTD_REMOTE_DIR, name)
   )
   let output: string
   try {
@@ -169,7 +169,7 @@ async function recentlyStagedCandidates(
       joinRemotePath(
         options.host,
         options.remoteHome,
-        RELAY_REMOTE_DIR,
+        LOFTD_REMOTE_DIR,
         name,
         LOFTD_INSTALL_COMPLETE_FILENAME
       )

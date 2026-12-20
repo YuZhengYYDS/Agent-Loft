@@ -1,6 +1,5 @@
 // Preserve legacy relay directories until the relay-era upgrade window closes.
 import type { RemoteInstallTransport } from './remote-install-transport'
-import { RELAY_REMOTE_DIR } from './remote-install-root'
 import { execHostCommand } from '../../ssh/remote-exec/remote-host-exec'
 import {
   posixLockAgeSecondsAssignment,
@@ -61,7 +60,7 @@ export async function gcOldRemoteInstallVersions(
   host: RemoteHostPlatform = DEFAULT_REMOTE_HOST,
   options: RemoteInstallGcOptions
 ): Promise<boolean> {
-  const baseDir = joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR)
+  const baseDir = joinRemotePath(host, remoteHome, model.remoteDir)
   const currentDirName = remoteBasename(currentDirAbsPath, host)
   let listing: string
   try {

@@ -7,6 +7,7 @@ import {
 } from './loftd-activation-record'
 import { isSnapshotCaptureCommand } from './testing/loftd-snapshot-capture-command'
 import { sshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
+import { LOFT_HOST_INSTALL_NAMES as HOST } from '../../../shared/loft-persisted-names'
 
 export const OLD = '0.1.0+aa01'
 export const NEW = '0.2.0+bb01'
@@ -20,7 +21,7 @@ export function isReadinessRead(command: string): boolean {
   return command.startsWith('head -c ') || command.includes('loftd_readiness_wait')
 }
 
-const WAKE_OWNER = '.orca-fence-owner'
+const WAKE_OWNER = HOST.fenceOwner
 const FENCE_GUARD =
   /^\[ "\$\(cat '[^']*' 2>\/dev\/null\)" = '([^']*)' \] \|\| \{ echo (__ORCAD_FENCE_LOST__; exit 75|SUPERSEDED; exit 0); \};\s*/u
 
@@ -109,7 +110,7 @@ export class FakeLoftdHost {
     this.mutate(() => {
       if (path.endsWith('transaction.json')) {
         this.journal = contents
-      } else if (path.endsWith('orcad-active.json')) {
+      } else if (path.endsWith(HOST.activationRecord)) {
         this.record = contents
       }
     })
@@ -159,8 +160,8 @@ export class FakeLoftdHost {
         ? '__ORCAD_RECORD_ABSENT__\n'
         : `__ORCAD_RECORD_PRESENT__\n${this.wakeOwner}`
     }
-    const version = /\/orcad-(\d+\.\d+\.\d+\+[0-9a-f]+)/u.exec(command)?.[1] ?? null
-    const snapshot = /orcad-state-snapshots\/([A-Za-z0-9][A-Za-z0-9.+-]*)/u.exec(command)?.[1]
+    const version = new RegExp(`/${HOST.slotPrefix}-(\\d+\\.\\d+\\.\\d+\\+[0-9a-f]+)`, 'u').exec(command)?.[1] ?? null
+    const snapshot = new RegExp(`${HOST.stateSnapshots}/([A-Za-z0-9][A-Za-z0-9.+-]*)`, 'u').exec(command)?.[1]
     if (
       command.includes('__ORCAD_RECORD_PRESENT__') &&
       command.includes('agent-loft-daemon.lock')

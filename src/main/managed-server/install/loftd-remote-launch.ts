@@ -13,7 +13,7 @@ import {
   remoteDirname,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { RELAY_REMOTE_DIR } from './remote-install-root'
+import { LOFTD_REMOTE_DIR } from './remote-install-root'
 import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 import {
   assertPosixLoftdHost as assertPosixHost,
@@ -104,7 +104,7 @@ export function loftdLaunchCommand(
   const baseDir = remoteDirname(spec.remoteInstallDir, host)
   // Tighten only the managed root, never an unrelated custom-slot parent.
   const privateDirs = [
-    ...(remoteBasename(baseDir, host) === RELAY_REMOTE_DIR ? [baseDir] : []),
+    ...(remoteBasename(baseDir, host) === LOFTD_REMOTE_DIR ? [baseDir] : []),
     spec.remoteInstallDir
   ]
   // Capture in the launching shell; detached subshell variables do not return here.

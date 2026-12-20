@@ -61,7 +61,7 @@ const host = getRemoteHostPlatform('linux-x64')
 let root = ''
 let dataDir = ''
 let snapshotDir = ''
-const baseDir = (): string => join(root, '.orca-remote')
+const baseDir = (): string => join(root, '.agent-loft-remote')
 let versionDir = ''
 const launchedPids = new Set<number>()
 // Every case runs the Linux-host commands through /bin/sh, which Windows does not have.
@@ -78,7 +78,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'orcad-shell-'))
   dataDir = join(root, '.orca')
   snapshotDir = join(root, 'snapshots', 'pre-0.2.0+bb01-1000')
-  versionDir = join(root, '.orca-remote', 'orcad-0.2.0+bb01')
+  versionDir = join(root, '.agent-loft-remote', 'loftd-0.2.0+bb01')
   mkdirSync(join(dataDir, 'profiles', 'p1'), { recursive: true })
   mkdirSync(join(dataDir, 'daemon'), { recursive: true })
   mkdirSync(versionDir, { recursive: true })
@@ -471,21 +471,21 @@ describeOnPosix('commands on a distro without awk or ps (#65477)', () => {
   it('lists only install and tombstone dirs for GC, at most the cap', () => {
     const base = join(root, 'gc')
     for (const name of [
-      'orcad-0.1.0+aa01',
-      'orcad-0.2.0+bb01.gc-tombstone.1.2',
+      'loftd-0.1.0+aa01',
+      'loftd-0.2.0+bb01.gc-tombstone.1.2',
       'orcad-junk',
       'relay-0.1.0'
     ]) {
       mkdirSync(join(base, name), { recursive: true })
     }
-    writeFileSync(join(base, 'orcad-0.3.0'), 'a file, not a dir')
+    writeFileSync(join(base, 'loftd-0.3.0'), 'a file, not a dir')
     const list = listRemoteInstallBaseDirsCommand(host, base, ORCAD_INSTALL_MODEL)
     expect(both(list).trim().split('\n').sort()).toEqual([
-      'orcad-0.1.0+aa01',
-      'orcad-0.2.0+bb01.gc-tombstone.1.2'
+      'loftd-0.1.0+aa01',
+      'loftd-0.2.0+bb01.gc-tombstone.1.2'
     ])
     for (let index = 0; index < MAX_REMOTE_INSTALL_GC_LISTING_ENTRIES + 6; index++) {
-      mkdirSync(join(base, `orcad-1.0.${index}`))
+      mkdirSync(join(base, `loftd-1.0.${index}`))
     }
     expect(both(list).trim().split('\n')).toHaveLength(MAX_REMOTE_INSTALL_GC_LISTING_ENTRIES)
     expect(

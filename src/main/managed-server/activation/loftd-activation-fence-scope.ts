@@ -1,9 +1,10 @@
 // Resumed stale holders must prove their generation on-host before every step, preventing writes or release under a successor's fence.
+import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 
-export const ORCAD_FENCE_OWNER_FILENAME = '.orca-fence-owner'
+export const ORCAD_FENCE_OWNER_FILENAME = LOFT_HOST_INSTALL_NAMES.fenceOwner
 export const ORCAD_FENCE_LOST_MARKER = '__ORCAD_FENCE_LOST__'
 /** EX_TEMPFAIL: this superseded generation cannot retry its step. */
 export const ORCAD_FENCE_LOST_EXIT = 75

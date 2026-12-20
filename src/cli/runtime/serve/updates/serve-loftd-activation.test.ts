@@ -232,7 +232,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     // An interrupted update's recovery must not commit over a damaged record.
     const interrupted = await createProfile()
     await writeFile(interrupted.recordPath, v1('"active":7,'))
-    const journal = join(interrupted.userDataPath, '.orca-remote', '.orcad-activation-transaction')
+    const journal = join(interrupted.userDataPath, '.agent-loft-remote', '.loftd-activation-transaction')
     await mkdir(journal, { recursive: true })
     await writeFile(join(journal, 'transaction.json'), '{"operation":"activate"}')
     expect(await interrupted.select()).toMatchObject({ code: 'loftd_boot_record_unreadable' })
@@ -270,7 +270,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     const interrupted = recordingTransport([], (command) => {
       // The record write is the first command naming the record after the state comparison.
       compared ||= command.includes(SNAPSHOT)
-      return compared && command.includes('orcad-active.json') && /\bmv\b/u.test(command)
+      return compared && command.includes('loftd-active.json') && /\bmv\b/u.test(command)
     })
     expect(await profile.select(interrupted)).toMatchObject({ kind: 'blocked', slot: ACTIVE })
     expect(await readFile(profile.recordPath, 'utf8')).toBe(recordBefore)
@@ -282,8 +282,8 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     await mkdir(
       join(
         profile.userDataPath,
-        '.orca-remote',
-        '.orcad-activation-transaction',
+        '.agent-loft-remote',
+        '.loftd-activation-transaction',
         RELAY_INSTALL_LOCK_NAME
       ),
       { recursive: true }

@@ -1,4 +1,5 @@
 // Journal before mutation and retain until the recorded slot is restored; recordAfter/core matching determines commit during recovery.
+import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
 import {
   parseLoftdActivationRecord,
   coreLoftdActivationRecord,
@@ -20,18 +21,18 @@ import {
 import { errorMessage } from '../../../shared/errors/error-message'
 import type { LoftdCandidateProcess } from './loftd-foreground-candidate-process'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
-import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
+import { LOFTD_REMOTE_DIR } from '../install/remote-install-root'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import type { LoftdManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 
 export const LOFTD_ACTIVATION_TRANSACTION_FILENAME = 'transaction.json'
-export const LOFTD_ACTIVATION_TRANSACTION_DIRNAME = '.orcad-activation-transaction'
+export const LOFTD_ACTIVATION_TRANSACTION_DIRNAME = LOFT_HOST_INSTALL_NAMES.activationTransactionDir
 
 export function loftdActivationTransactionRoot(
   host: RemoteHostPlatform,
   remoteHome: string
 ): string {
-  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, LOFTD_ACTIVATION_TRANSACTION_DIRNAME)
+  return joinRemotePath(host, remoteHome, LOFTD_REMOTE_DIR, LOFTD_ACTIVATION_TRANSACTION_DIRNAME)
 }
 
 export function loftdActivationFenceLockDir(host: RemoteHostPlatform, remoteHome: string): string {

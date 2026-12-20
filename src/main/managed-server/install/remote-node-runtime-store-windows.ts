@@ -14,7 +14,7 @@ import {
   RUNTIME_STORE_TOMBSTONE_PREFIX,
   runtimeStoreInventoryCommand
 } from './remote-node-runtime-store-inventory'
-import { RELAY_REMOTE_DIR } from './remote-install-root'
+import { LOFTD_REMOTE_DIR } from './remote-install-root'
 import {
   isWindowsRemoteHost,
   joinRemotePath,
@@ -30,7 +30,7 @@ export function hostRuntimeStoreInventoryCommand(
   remoteHome: string
 ): string {
   return isWindowsRemoteHost(host)
-    ? windowsRuntimeStoreInventoryCommand(joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR))
+    ? windowsRuntimeStoreInventoryCommand(joinRemotePath(host, remoteHome, LOFTD_REMOTE_DIR))
     : runtimeStoreInventoryCommand(host, remoteHome)
 }
 
