@@ -6,7 +6,11 @@ import {
   CLAUDE_AGENT_VIEW_SHORTCUTS,
   normalizeClaudeAgentViewChord
 } from '../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view'
-import { LEGACY_CLAUDE_AGENT_VIEW_FILE } from '../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_CLAUDE_AGENT_VIEW_FILE,
+  LEGACY_CLAUDE_AGENT_VIEW_OWNER
+} from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 
 export function withClaudeAgentViewShortcut(config: HooksConfig): HooksConfig | null {
   const bindings = config.bindings ?? []
@@ -48,8 +52,10 @@ export function withClaudeAgentViewShortcut(config: HooksConfig): HooksConfig | 
     : null
 }
 
-export const ownership = { owner: 'stablyai/orca/claude-agent-view' }
-export const markerName = LEGACY_CLAUDE_AGENT_VIEW_FILE
+export const ownership = { owner: LEGACY_CLAUDE_AGENT_VIEW_OWNER }
+export const markerName = LOFT_AGENT_CONFIG_NAMES.claudeAgentViewFile
+/** 1.7.x's name for the same marker; the first install or refresh renames it. */
+export const legacyMarkerName = LEGACY_CLAUDE_AGENT_VIEW_FILE
 
 function shortcutOwnership(config: HooksConfig, next: HooksConfig): HooksConfig {
   const block = config !== next && Array.isArray(next.bindings) ? next.bindings.at(-1) : undefined

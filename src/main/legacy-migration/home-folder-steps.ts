@@ -8,6 +8,7 @@ import { LOFT_DOT_DIR, LOFT_HOME_NAMES } from '../../shared/loft-persisted-names
 import { findLiveLegacyHolder, type LegacyHolderHooks } from './legacy-holders'
 import { moveLegacyPath } from './legacy-moves'
 import { moveCodexHomeBookkeeping } from './codex-home-steps'
+import { moveAgentHooksFolder } from './agent-hooks-folder-step'
 import type { MigrationStep, MigrationStepContext, MigrationStepResult } from './migration-runner'
 
 export type HomeMigrationContext = MigrationStepContext & {
@@ -97,7 +98,8 @@ const STEPS: readonly MigrationStep<HomeMigrationContext>[] = [
   {
     id: '1.8.0/codex-system-home-files',
     run: (context) => moveCodexHomeBookkeeping([join(context.homeDir, '.codex')])
-  }
+  },
+  { id: '1.8.0/agent-hooks-folder', run: (context) => moveAgentHooksFolder(context) }
 ]
 
 export const HOME_STEPS: readonly MigrationStep<HomeMigrationContext>[] = STEPS.map((step) => ({

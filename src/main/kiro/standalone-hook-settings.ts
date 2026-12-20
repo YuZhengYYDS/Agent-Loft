@@ -7,8 +7,9 @@ import {
   kiroListHookRunsManagedCommand
 } from './hook-settings'
 import { LEGACY_KIRO_HOOK_FILE } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
 
-const KIRO_STANDALONE_HOOKS_FILE_NAME = LEGACY_KIRO_HOOK_FILE
+const KIRO_STANDALONE_HOOKS_FILE_NAME = LOFT_AGENT_CONFIG_NAMES.kiroHookFile
 
 /** V3 triggers (kiro-cli 2.27+); the docs' `PromptSubmit`/`AgentStop` spellings are dropped on load. */
 export const KIRO_STANDALONE_HOOK_TRIGGERS = [
@@ -23,6 +24,11 @@ export const KIRO_STANDALONE_HOOK_TRIGGERS = [
 // V3 reads global hooks from $KIRO_HOME/hooks since kiro-cli 2.31 (2.29 used ~/.kiro/hooks).
 export function getKiroStandaloneHooksFilePath(): string {
   return join(resolveKiroHomeDir(), 'hooks', KIRO_STANDALONE_HOOKS_FILE_NAME)
+}
+
+/** 1.7.x's file, which a 1.7.x app still running may write again. */
+export function getLegacyKiroStandaloneHooksFilePath(): string {
+  return join(resolveKiroHomeDir(), 'hooks', LEGACY_KIRO_HOOK_FILE)
 }
 
 export function getKiroRemoteStandaloneHooksFilePath(

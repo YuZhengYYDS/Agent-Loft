@@ -14,11 +14,12 @@ import {
   buildHermesSessionEnvPythonSnippet,
   HERMES_VISUALS_PROMPT_SECTION_ID
 } from './hermes-managed-plugin-session-env'
-import { LEGACY_MANAGED_PLUGIN_MARKER } from '../../shared/legacy/orca-persisted-names'
+import { MANAGED_PLUGIN_MARKER } from '../agent-hooks/installation/managed-plugin-marker'
+import { LEGACY_HERMES_PLUGIN_NAME } from '../../shared/legacy/orca-persisted-names'
 export { HERMES_VISUALS_PROMPT_SECTION_ID }
 
-export const HERMES_PLUGIN_NAME = 'orca-status'
-export const HERMES_PLUGIN_MARKER = LEGACY_MANAGED_PLUGIN_MARKER
+export const HERMES_PLUGIN_NAME = LEGACY_HERMES_PLUGIN_NAME
+export const HERMES_PLUGIN_MARKER = MANAGED_PLUGIN_MARKER
 
 export const HERMES_EVENTS = [
   'on_session_start',

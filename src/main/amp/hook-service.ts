@@ -23,6 +23,7 @@ import {
   readLocalPluginState,
   statusFromState
 } from './managed-plugin-install-status'
+import { LEGACY_AGENT_STATUS_EXTENSION_FILE } from '../../shared/legacy/orca-persisted-names'
 
 async function writeTextFileAtomic(
   filePath: string,
@@ -45,6 +46,18 @@ async function writeTextFileAtomic(
     content,
     isCurrent
   )
+}
+
+// Amp loads every plugin file: 1.7.x's copy (which a running 1.7.x may write again) would post twice.
+function removeLegacyPlugin(pluginPath: string): void {
+  const legacyPath = join(dirname(pluginPath), LEGACY_AGENT_STATUS_EXTENSION_FILE)
+  try {
+    if (isManagedPlugin(readFileSync(legacyPath, 'utf-8'))) {
+      unlinkSync(legacyPath)
+    }
+  } catch {
+    // Absent or unreadable: not ours to delete.
+  }
 }
 
 export class AmpHookService {
@@ -72,6 +85,7 @@ export class AmpHookService {
       return replaceable && (options?.shouldContinue?.() ?? true)
     }
     await writeTextFileAtomic(pluginPath, getAmpPluginSource(), isWritable)
+    removeLegacyPlugin(pluginPath)
     return this.getStatus()
   }
 
@@ -104,6 +118,7 @@ export class AmpHookService {
   remove(): AgentHookInstallStatus {
     const pluginPath = getPluginPath()
     const state = readLocalPluginState(pluginPath)
+    removeLegacyPlugin(pluginPath)
     if (state.kind === 'managed') {
       unlinkSync(pluginPath)
       return this.getStatus()

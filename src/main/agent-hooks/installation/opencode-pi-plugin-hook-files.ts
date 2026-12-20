@@ -26,6 +26,12 @@ import { LOFT_OPENCODE_PLUGIN_FILE } from '../../opencode/status-hooks/overlay-d
 import { LOFT_PI_AGENT_STATUS_EXTENSION_FILE } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
 import { LOFT_PI_PREFILL_EXTENSION_FILE } from '../../pi/managed-extensions/prefill-extension-source'
 import { LOFT_PI_EXTENSION_FILE } from '../../pi/managed-extensions/titlebar-extension-source'
+import { LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT } from '../../../shared/agent-launch/plugins/opencode/opencode-legacy-plugins'
+import {
+  isManagedPiExtensionSource,
+  LEGACY_PI_EXTENSION_FILES
+} from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 
 /** OpenCode and Pi load Orca's status code as plugin files, outside the hook registry. */
 export type PluginHookAgent = 'opencode' | 'pi' | 'omp' | 'prime-agent'
@@ -37,13 +43,17 @@ export type PluginHookRemoval = PluginHookFiles & { error: string | null }
 type Locations = { homeDir?: string; openCodeConfigDir?: string }
 
 // Every generated OpenCode plugin reads Orca's hook endpoint variables.
-const OPENCODE_MARKER = 'ORCA_AGENT_HOOK_'
-const PI_MARKER = '@orca-managed-pi-extension'
-const OPENCODE_PLUGIN_FILES = [LOFT_OPENCODE_PLUGIN_FILE, 'orca-opencode2-status.js']
+const OPENCODE_MARKERS = ['AGENT_LOFT_AGENT_HOOK_', 'ORCA_AGENT_HOOK_']
+const OPENCODE_PLUGIN_FILES = [
+  LOFT_OPENCODE_PLUGIN_FILE,
+  LOFT_AGENT_CONFIG_NAMES.opencode2StatusPlugin,
+  ...Object.values(LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT)
+]
 const PI_EXTENSION_FILES = [
   LOFT_PI_EXTENSION_FILE,
   LOFT_PI_PREFILL_EXTENSION_FILE,
-  LOFT_PI_AGENT_STATUS_EXTENSION_FILE
+  LOFT_PI_AGENT_STATUS_EXTENSION_FILE,
+  ...LEGACY_PI_EXTENSION_FILES
 ]
 const PI_HOMES: readonly { agent: PluginHookAgent; dir: string }[] = [
   { agent: 'pi', dir: '.pi' },
@@ -51,18 +61,21 @@ const PI_HOMES: readonly { agent: PluginHookAgent; dir: string }[] = [
   { agent: 'prime-agent', dir: '.prime' }
 ]
 
-async function hasMarker(path: string, marker: string): Promise<boolean> {
+async function hasMarker(path: string, isOurs: (source: string) => boolean): Promise<boolean> {
   try {
-    return (await readFile(path, 'utf8')).includes(marker)
+    return isOurs(await readFile(path, 'utf8'))
   } catch {
     return false
   }
 }
 
-async function withMarker(paths: string[], marker: string): Promise<string[]> {
-  const marked = await Promise.all(paths.map((path) => hasMarker(path, marker)))
+async function withMarker(paths: string[], isOurs: (source: string) => boolean): Promise<string[]> {
+  const marked = await Promise.all(paths.map((path) => hasMarker(path, isOurs)))
   return paths.filter((_, index) => marked[index])
 }
+
+const isOpenCodeStatusPlugin = (source: string): boolean =>
+  OPENCODE_MARKERS.some((marker) => source.includes(marker))
 
 function openCodeCandidates(configDir: string): string[] {
   const pluginsDir = join(configDir, 'plugins')
@@ -77,15 +90,17 @@ export async function findPluginHookFiles(locations: Locations = {}): Promise<Pl
   const home = locations.homeDir ?? homedir()
   const configDir = locations.openCodeConfigDir ?? resolveOpenCodeConfigDirectory()
   const entries = await Promise.all([
-    withMarker(openCodeCandidates(configDir), OPENCODE_MARKER).then((paths): PluginHookFiles => ({
-      agent: 'opencode',
-      paths
-    })),
+    withMarker(openCodeCandidates(configDir), isOpenCodeStatusPlugin).then(
+      (paths): PluginHookFiles => ({
+        agent: 'opencode',
+        paths
+      })
+    ),
     ...PI_HOMES.map(async ({ agent, dir }): Promise<PluginHookFiles> => ({
       agent,
       paths: await withMarker(
         PI_EXTENSION_FILES.map((file) => join(home, dir, 'agent', 'extensions', file)),
-        PI_MARKER
+        isManagedPiExtensionSource
       )
     }))
   ])

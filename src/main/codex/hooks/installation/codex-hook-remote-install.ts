@@ -27,6 +27,7 @@ import {
   wrapReadablePosixHookCommand
 } from '../definitions/codex-hook-definition'
 import { getManagedScript } from '../definitions/codex-hook-script'
+import { LOFT_AGENT_HOOKS_DIR } from '../../../../shared/loft-persisted-names'
 
 export async function installCodexHooksRemote(
   sftp: SFTPWrapper,
@@ -41,7 +42,7 @@ export async function installCodexHooksRemote(
   const redirectedCodexHome = options?.codexHomeDir?.replace(/\/$/, '')
   const remoteScriptPath = redirectedCodexHome
     ? `${redirectedCodexHome}/.orca/agent-hooks/codex-hook.sh`
-    : `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/codex-hook.sh`
+    : `${remoteHome.replace(/\/$/, '')}${LOFT_AGENT_HOOKS_DIR}codex-hook.sh`
   try {
     const config = await readHooksJsonRemote(sftp, remoteConfigPath)
     if (!config) {

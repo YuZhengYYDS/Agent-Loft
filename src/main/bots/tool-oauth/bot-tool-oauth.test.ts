@@ -223,7 +223,7 @@ describe('Orca signing in to a bot’s app', () => {
     const attempt = await beginBotToolSignIn(key, { redirectUri: REDIRECT })
 
     expect(app.hitsTo('/register')[0]!.body).toMatchObject({
-      client_name: 'Orca',
+      client_name: 'Agent Loft',
       redirect_uris: [REDIRECT],
       grant_types: ['authorization_code', 'refresh_token'],
       scope: 'read offline_access',

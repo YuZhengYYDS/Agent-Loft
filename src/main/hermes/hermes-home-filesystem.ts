@@ -6,11 +6,11 @@ import { getHermesHome } from './hermes-default-home'
 import { resolveHooksJsonWritePath } from '../agent-hooks/installation/configuration/hook-config-write-path'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import {
-  HERMES_PLUGIN_MARKER,
   HERMES_PLUGIN_NAME,
   getPluginInitSource,
   getPluginManifest
 } from './hermes-managed-plugin-source'
+import { hasManagedPluginMarker } from '../agent-hooks/installation/managed-plugin-marker'
 
 export function getConfigPath(home = getHermesHome()): string {
   return join(home, 'config.yaml')
@@ -86,7 +86,7 @@ export function getPluginFilesState(pluginDir = getPluginDir()): {
   for (const filePath of [getManifestPath(pluginDir), getInitPath(pluginDir)]) {
     try {
       const content = readFileSync(filePath, 'utf-8')
-      if (content.includes(HERMES_PLUGIN_MARKER)) {
+      if (hasManagedPluginMarker(content)) {
         managedCount += 1
       } else {
         hasUnmanaged = true

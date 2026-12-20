@@ -1,9 +1,7 @@
-import {
-  LEGACY_AGENT_STATUS_EXTENSION_FILE,
-  LEGACY_MANAGED_PLUGIN_MARKER
-} from '../../shared/legacy/orca-persisted-names'
-export const AMP_PLUGIN_FILE = LEGACY_AGENT_STATUS_EXTENSION_FILE
-export const AMP_PLUGIN_MARKER = LEGACY_MANAGED_PLUGIN_MARKER
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
+import { MANAGED_PLUGIN_MARKER } from '../agent-hooks/installation/managed-plugin-marker'
+export const AMP_PLUGIN_FILE = LOFT_AGENT_CONFIG_NAMES.agentStatusExtensionFile
+export const AMP_PLUGIN_MARKER = MANAGED_PLUGIN_MARKER
 
 export function getAmpPluginSource(): string {
   return [

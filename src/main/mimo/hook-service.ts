@@ -10,11 +10,14 @@ import {
   mkdirSync,
   readdirSync,
   renameSync,
+  rmSync,
   statSync,
   writeFileSync
 } from 'node:fs'
 import { getOpenCodeFamilyPluginSource } from '../opencode/status-hooks/plugin-source/status-plugin-module-source'
 import { sourceOverlayDirName } from '../opencode/status-hooks/overlay-dir-names'
+import { LEGACY_MIMOCODE_STATUS_PLUGIN_FILE } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
 import {
   clearOpenCodeOverlayManifestEntries,
   readOpenCodeOverlayManifest,
@@ -27,7 +30,7 @@ import {
   safeRemoveOverlay
 } from '../pty/scrollback/overlay-mirror'
 
-const LOFT_MIMOCODE_PLUGIN_FILE = 'orca-mimocode-status.js'
+const LOFT_MIMOCODE_PLUGIN_FILE = LOFT_AGENT_CONFIG_NAMES.mimocodeStatusPlugin
 const MIMOCODE_HOOKS_DIR = 'mimocode-hooks'
 const PLUGIN_ONLY_CONFIG_DIR = 'config'
 const SOURCE_CONFIG_OVERLAYS_DIR = 'config-overlays'
@@ -68,7 +71,10 @@ function mirrorConfigDir(sourceConfigDir: string, targetConfigDir: string): void
         throw new Error('MiMo overlay plugins folder is not a real directory')
       }
       for (const pluginName of readdirSync(sourcePath)) {
-        if (pluginName !== LOFT_MIMOCODE_PLUGIN_FILE) {
+        if (
+          pluginName !== LOFT_MIMOCODE_PLUGIN_FILE &&
+          pluginName !== LEGACY_MIMOCODE_STATUS_PLUGIN_FILE
+        ) {
           mirrorInto(join(sourcePath, pluginName), overlayPlugins, pluginName)
           manifest.pluginEntries.push(pluginName)
         }
@@ -111,6 +117,8 @@ export class MimoCodeHookService {
         join(pluginsDir, LOFT_MIMOCODE_PLUGIN_FILE),
         getOpenCodeFamilyPluginSource('/hook/mimo-code', { emitSessionStart: false })
       )
+      // This overlay is Agent Loft's own; 1.7.x's copy would report every event twice.
+      rmSync(join(pluginsDir, LEGACY_MIMOCODE_STATUS_PLUGIN_FILE), { force: true })
     } catch {
       return fallback
     }

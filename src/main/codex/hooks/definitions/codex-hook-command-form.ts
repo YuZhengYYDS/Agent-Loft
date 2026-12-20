@@ -1,10 +1,14 @@
 import { posixLoftEnvPresence, posixLoftEnvValue } from '../../../../shared/loft-env-preamble'
+import { LEGACY_CODEX_HOOK_FORM_MARKER } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_HOOKS_FOLDER, LOFT_DOT_DIR } from '../../../../shared/loft-persisted-names'
 
 // Shared HOME builds must freeze command bytes per form to avoid rewrite/trust loops.
 // Bump the form to change bytes; preserve entries from higher forms.
-export const CODEX_HOOK_COMMAND_FORM = 3
+// Form 4 (1.8.0) moved the shared script to ~/.agent-loft/agent-hooks.
+export const CODEX_HOOK_COMMAND_FORM = 4
 
-const FORM_MARKER = /orca-agent-hook-form=(\d+)/
+// 1.8.0 keeps the marker's name so 1.7.x recognises form 4 as newer and leaves it alone.
+const FORM_MARKER = new RegExp(`${LEGACY_CODEX_HOOK_FORM_MARKER}(\\d+)`)
 const STATUS_MESSAGE_FORM = 2
 
 /** Unmarked commands (Windows, SSH, WSL) cannot tell older builds the entry changed, so they stay unnamed. */
@@ -23,11 +27,11 @@ const WINDOWS_BARE_PATH = /^[A-Za-z0-9_.:/~-]+$/
 function buildPosixCommand(): string {
   const rootSet = posixLoftEnvPresence(['AGENT_HOOK_ROOT'])
   const rootScript = `"${posixLoftEnvValue('AGENT_HOOK_ROOT')}/agent-hooks/codex-hook.sh"`
-  const sharedScript = '"${HOME-}/.orca/agent-hooks/codex-hook.sh"'
+  const sharedScript = `"\${HOME-}/${LOFT_DOT_DIR}/${LOFT_AGENT_HOOKS_FOLDER}/codex-hook.sh"`
   // The root branch stays dormant until Orca sets its root; shared hooks require a pane and port.
   // Outside Orca or with hooks off, only drain stdin, preserving the frozen command bytes.
   return [
-    `: orca-agent-hook-form=${CODEX_HOOK_COMMAND_FORM};`,
+    `: ${LEGACY_CODEX_HOOK_FORM_MARKER}${CODEX_HOOK_COMMAND_FORM};`,
     `if [ -n "${posixLoftEnvPresence(['PANE_KEY'])}" ] && [ -n "${rootSet}" ] && [ -f ${rootScript} ]; then /bin/sh ${rootScript} || :;`,
     `elif [ -z "${rootSet}" ] && [ -n "${posixLoftEnvPresence(['PANE_KEY'])}" ] && [ -n "${posixLoftEnvPresence(['AGENT_HOOK_PORT'])}" ] && [ -f ${sharedScript} ]; then /bin/sh ${sharedScript} || :;`,
     `else ${POSIX_STDIN_DRAIN}; fi`
@@ -68,7 +72,7 @@ function buildWindowsCommand(scriptPath: string, env: WindowsDirectoryEnv): stri
 }
 
 /**
- * Only Windows embeds scriptPath (~/.orca/agent-hooks); bytes depend on it and the machine's Windows directory.
+ * Only Windows embeds scriptPath (~/.agent-loft/agent-hooks); bytes depend on it and the machine's Windows directory.
  */
 export function buildCodexHookCommand(
   scriptPath: string,

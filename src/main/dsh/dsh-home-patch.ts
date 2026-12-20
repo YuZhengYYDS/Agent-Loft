@@ -1,13 +1,22 @@
 /** Edit only Orca's marker-delimited region in the user-owned YAML patch layer. */
 
 import { DSH_HOOK_EXECUTOR_PACKAGE } from './dsh-hook-packages'
-import { LEGACY_DSH_BLOCK_START } from '../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_DSH_BLOCK_END,
+  LEGACY_DSH_BLOCK_START
+} from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
 
-const START_MARKER = LEGACY_DSH_BLOCK_START
-const END_MARKER = '# <<< orca-managed-dsh-hooks <<<'
+const START_MARKER = LOFT_AGENT_CONFIG_NAMES.dshBlockStart
+const END_MARKER = LOFT_AGENT_CONFIG_NAMES.dshBlockEnd
+// 1.7.x's block is still ours: install replaces it and remove strips it.
+const MARKER_PAIRS: readonly (readonly [string, string])[] = [
+  [START_MARKER, END_MARKER],
+  [LEGACY_DSH_BLOCK_START, LEGACY_DSH_BLOCK_END]
+]
 
 /** DSH targets patch rows by ID, so keep this stable. */
-const MANAGED_ROW_ID = 'orca-agent-hooks'
+const MANAGED_ROW_ID = LOFT_AGENT_CONFIG_NAMES.dshRowId
 
 const EMPTY_FLOW_SEQUENCE = '[]'
 
@@ -18,17 +27,43 @@ function splitLines(text: string): string[] {
 }
 
 export function findManagedDshPatchRegion(text: string): ManagedDshPatchRegion | null {
+  return findManagedDshPatchRegions(splitLines(text))[0] ?? null
+}
+
+/** Every managed block (1.8.0's or 1.7.x's), in file order. */
+function findManagedDshPatchRegions(lines: readonly string[]): ManagedDshPatchRegion[] {
+  const regions: ManagedDshPatchRegion[] = []
   // Use the nearest start marker so orphan starts cannot extend deletion across user rows.
-  let startLine = -1
-  for (const [index, line] of splitLines(text).entries()) {
+  let open: { startLine: number; end: string } | null = null
+  for (const [index, line] of lines.entries()) {
     const trimmed = line.trim()
-    if (trimmed === START_MARKER) {
-      startLine = index
-    } else if (trimmed === END_MARKER && startLine !== -1) {
-      return { startLine, endLine: index }
+    const pair = MARKER_PAIRS.find(([start]) => start === trimmed)
+    if (pair) {
+      open = { startLine: index, end: pair[1] }
+    } else if (open && trimmed === open.end) {
+      regions.push({ startLine: open.startLine, endLine: index })
+      open = null
     }
   }
-  return null
+  return regions
+}
+
+/** `lines` without every managed block; `insert` goes where the first one was. */
+function replaceRegions(
+  lines: readonly string[],
+  regions: readonly ManagedDshPatchRegion[],
+  insert: readonly string[]
+): string[] {
+  const next: string[] = []
+  let cursor = 0
+  for (const [index, region] of regions.entries()) {
+    next.push(...lines.slice(cursor, region.startLine))
+    if (index === 0) {
+      next.push(...insert)
+    }
+    cursor = region.endLine + 1
+  }
+  return [...next, ...lines.slice(cursor)]
 }
 
 function buildManagedBlock(managedHooksPath: string): string[] {
@@ -70,10 +105,6 @@ export function readManagedDshHooksConfigPath(text: string): string | undefined 
     }
   }
   return undefined
-}
-
-function stripRegion(lines: string[], region: ManagedDshPatchRegion): string[] {
-  return [...lines.slice(0, region.startLine), ...lines.slice(region.endLine + 1)]
 }
 
 function isBlank(line: string): boolean {
@@ -119,13 +150,9 @@ function joinPreservingTrailingNewline(lines: readonly string[]): string {
 export function applyManagedDshPatch(text: string, managedHooksPath: string): string | null {
   const lines = splitLines(text)
   const block = buildManagedBlock(managedHooksPath)
-  const region = findManagedDshPatchRegion(text)
-  if (region) {
-    return joinPreservingTrailingNewline([
-      ...lines.slice(0, region.startLine),
-      ...block,
-      ...lines.slice(region.endLine + 1)
-    ])
+  const regions = findManagedDshPatchRegions(lines)
+  if (regions.length > 0) {
+    return joinPreservingTrailingNewline(replaceRegions(lines, regions, block))
   }
   if (isDshPatchFileUnappendable(text)) {
     return null
@@ -142,11 +169,12 @@ export function applyManagedDshPatch(text: string, managedHooksPath: string): st
 }
 
 export function removeManagedDshPatch(text: string): { text: string; changed: boolean } {
-  const region = findManagedDshPatchRegion(text)
-  if (!region) {
+  const lines = splitLines(text)
+  const regions = findManagedDshPatchRegions(lines)
+  if (regions.length === 0) {
     return { text, changed: false }
   }
-  const kept = withoutTrailingBlanks(stripRegion(splitLines(text), region))
+  const kept = withoutTrailingBlanks(replaceRegions(lines, regions, []))
   // Restore an empty sequence because a comments-only document is not a patch-entry list.
   const body = kept.every((line) => isBlank(line) || isComment(line))
     ? [...kept, EMPTY_FLOW_SEQUENCE]

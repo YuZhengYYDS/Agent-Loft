@@ -1,13 +1,23 @@
 import { getSystem32ExePath } from '../../../windows/windows-command-paths'
 import { isSafeUnicodeWindowsBatchHookPath, wrapWindowsHookCommand } from './windows-hook-command'
+import { HOOK_SCRIPT_DOT_DIR_PATTERN } from './hook-script-dot-dirs'
 
 // Strict ASCII drive-letter file path with no spaces, quotes, wildcards, double backslashes,
 // trailing slashes, extra colons, or cmd.exe/PowerShell metacharacters.
 const SAFE_WINDOWS_CMD_FILE_PATH = /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*[A-Za-z0-9_.~-]+$/
 const SAFE_WINDOWS_CMD_EXE_PATH = /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*System32\\cmd\.exe$/i
-const SAFE_LOFT_MANAGED_WINDOWS_CMD_PATH =
-  /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*\.orca\\agent-hooks\\[A-Za-z0-9_.~-]+$/i
-const LOFT_AGENT_HOOKS_SEGMENT = /(?:^|[\\/])\.orca[\\/]agent-hooks[\\/][^\\/\s"']+$/i
+const SAFE_LOFT_MANAGED_WINDOWS_CMD_PATH = new RegExp(
+  String.raw`^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*${HOOK_SCRIPT_DOT_DIR_PATTERN}\\agent-hooks\\[A-Za-z0-9_.~-]+$`,
+  'i'
+)
+const LOFT_AGENT_HOOKS_SEGMENT = new RegExp(
+  String.raw`(?:^|[\\/])${HOOK_SCRIPT_DOT_DIR_PATTERN}[\\/]agent-hooks[\\/][^\\/\s"']+$`,
+  'i'
+)
+const AGENT_HOOKS_FOLDER_SEGMENT = new RegExp(
+  String.raw`[\\/]${HOOK_SCRIPT_DOT_DIR_PATTERN}[\\/]agent-hooks[\\/]`,
+  'i'
+)
 
 const GUARDED_CMD_PATTERN =
   /^([^\s;&|<>\r\n"']+)\s+\/d\s+\/v:off\s+\/c\s+"if exist ([^\s;&|<>\r\n"'()^%!]+) \(call ([^\s;&|<>\r\n"'()^%!]+) 2>nul \|\| exit \/b 0\)(?: else \(echo \{\}\))?"$/i
@@ -97,9 +107,9 @@ function isSafeEncodedPowerShellGuard(command: string): boolean {
 }
 
 /**
- * True when an already-matched managed Windows command points into Orca's `.orca/agent-hooks`
- * directory and lacks a non-hanging missing-script guard (so startup refresh should repair it
- * even after `~/.orca/agent-hooks` has been removed).
+ * True when an already-matched managed Windows command points into an `agent-hooks` directory
+ * (`.agent-loft` or 1.7.x's) and lacks a non-hanging missing-script guard (so startup refresh
+ * should repair it even after that directory has been removed).
  */
 export function shouldRepairOrphanedWindowsHookCommand(command: string): boolean {
   const trimmed = command.trim()
@@ -113,7 +123,7 @@ export function shouldRepairOrphanedWindowsHookCommand(command: string): boolean
   if (encodedMatch) {
     try {
       const decoded = Buffer.from(encodedMatch[1], 'base64').toString('utf16le')
-      return /[\\/]\.orca[\\/]agent-hooks[\\/]/i.test(decoded)
+      return AGENT_HOOKS_FOLDER_SEGMENT.test(decoded)
     } catch {
       return false
     }

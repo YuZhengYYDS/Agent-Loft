@@ -2,12 +2,13 @@ import { serializeClaudeAgentViewConfig } from './agent-view-config-lock'
 import {
   ownership,
   markerName,
+  legacyMarkerName,
   planClaudeAgentViewInstall,
   planClaudeAgentViewDisable,
   planOwnedBindingRemoval
 } from './agent-view-binding-plan'
 import { dirname, join, posix } from 'node:path'
-import { existsSync, rmSync } from 'node:fs'
+import { existsSync, renameSync, rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { readFile, rm } from 'node:fs/promises'
 import type { SFTPWrapper } from 'ssh2'
@@ -30,13 +31,29 @@ import {
   writeHooksJsonRemote
 } from '../../agent-hooks/installation/configuration/hooks-json-remote'
 import { readTextFileRemote } from '../../agent-hooks/installation/remote/hook-text-files-remote'
-import { renamePlain } from '../../agent-hooks/installation/remote/hook-sftp-operations'
+import { renamePlain, unlink } from '../../agent-hooks/installation/remote/hook-sftp-operations'
 import { CLAUDE_AGENT_VIEW_PLUGIN } from '../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view'
 import { LEGACY_CLAUDE_MANAGED_FILE } from '../../../shared/legacy/orca-persisted-names'
+
+/** Moves 1.7.x's marker (which a running 1.7.x may write again) to the 1.8.0 name. */
+export function adoptLegacyClaudeAgentViewMarker(configDir: string): void {
+  const legacyPath = join(configDir, legacyMarkerName)
+  if (!existsSync(legacyPath) || readHooksJson(legacyPath)?.owner !== ownership.owner) {
+    return
+  }
+  const markerPath = join(configDir, markerName)
+  if (existsSync(markerPath)) {
+    rmSync(legacyPath, { force: true })
+  } else {
+    renameSync(legacyPath, markerPath)
+  }
+  rmSync(`${legacyPath}.bak`, { force: true })
+}
 
 // Called only after the user opts in; a surviving marker remembers deletions and edited chords.
 export function installClaudeAgentView(configPath: string): boolean {
   const configDir = dirname(configPath)
+  adoptLegacyClaudeAgentViewMarker(configDir)
   const keybindings = join(configDir, 'keybindings.json')
   const { raw, config: rawConfig } = readHooksJsonWithRaw(keybindings)
   const config = raw === null ? rawConfig : parseClaudeAgentViewBindings(raw)
@@ -64,6 +81,7 @@ export function installClaudeAgentView(configPath: string): boolean {
 
 export function removeClaudeAgentView(configPath: string): void {
   const configDir = dirname(configPath)
+  adoptLegacyClaudeAgentViewMarker(configDir)
   const root = join(configDir, 'skills', CLAUDE_AGENT_VIEW_PLUGIN)
   const legacy = readHooksJson(join(root, '.claude-plugin', LEGACY_CLAUDE_MANAGED_FILE))
   const markerPath = join(configDir, markerName)
@@ -105,6 +123,7 @@ export function refreshClaudeAgentView(configPath: string): Promise<void> {
 
 async function retireLegacyClaudeAgentView(configPath: string): Promise<void> {
   const configDir = dirname(configPath)
+  adoptLegacyClaudeAgentViewMarker(configDir)
   const root = join(configDir, 'skills', CLAUDE_AGENT_VIEW_PLUGIN)
   const legacy = parseHooksJsonText(
     await readFile(join(root, '.claude-plugin', LEGACY_CLAUDE_MANAGED_FILE), 'utf8').catch(
@@ -153,7 +172,15 @@ export async function removeClaudeAgentViewRemote(
     posix.join(root, '.claude-plugin', LEGACY_CLAUDE_MANAGED_FILE)
   )
   const markerPath = posix.join(configDir, markerName)
-  const previous = await readHooksJsonRemote(sftp, markerPath)
+  const legacyMarkerPath = posix.join(configDir, legacyMarkerName)
+  const legacyMarker = await readHooksJsonRemote(sftp, legacyMarkerPath).catch(() => null)
+  const currentMarker = await readHooksJsonRemote(sftp, markerPath)
+  const previous =
+    currentMarker?.owner === ownership.owner
+      ? currentMarker
+      : legacyMarker?.owner === ownership.owner
+        ? legacyMarker
+        : currentMarker
   const marker =
     legacy?.owner === ownership.owner ? legacy : previous?.cleanupPending === true ? previous : null
   if (marker?.owner !== ownership.owner) {
@@ -171,12 +198,19 @@ export async function removeClaudeAgentViewRemote(
     markerPath,
     retirementMarker(previous, marker, config, (planned?.removals.length ?? 0) > 0)
   )
+  if (legacyMarker?.owner === ownership.owner) {
+    await unlink(sftp, legacyMarkerPath).catch(() => {})
+  }
   if (planned && raw !== undefined && raw !== null && planned.removals.length > 0) {
     await writeHooksJsonRemote(sftp, keybindings, planned.config, {
       serialized: removeClaudeAgentViewBindings(raw, planned.removals)
     })
   }
   if (legacy?.owner === ownership.owner) {
-    await renamePlain(sftp, root, posix.join(configDir, `orca-agent-view-retired-${randomUUID()}`))
+    await renamePlain(
+      sftp,
+      root,
+      posix.join(configDir, `agent-loft-agent-view-retired-${randomUUID()}`)
+    )
   }
 }

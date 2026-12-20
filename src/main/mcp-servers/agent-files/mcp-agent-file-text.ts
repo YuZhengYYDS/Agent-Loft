@@ -36,6 +36,15 @@ export type McpAgentFileEdit = {
   agent: McpFileAgent
   format: McpAgentFileFormat
   markers: ManagedTomlMarkers
+  /** 1.7.x's markers: their block is this instance's too and goes on the next write. */
+  legacyMarkers?: ManagedTomlMarkers
+}
+
+/** Whether `text` holds this instance's TOML block under either marker. */
+export function hasOwnTomlBlock(edit: McpAgentFileEdit, text: string): boolean {
+  return [edit.markers, edit.legacyMarkers].some(
+    (markers) => markers !== undefined && text.includes(markers.startMarker)
+  )
 }
 
 /** How the entry is spelled in the agent's file: Droid wants its transport named. */
@@ -132,7 +141,9 @@ export function withoutLoftEntries(
   unrecordedUserDataPath?: string
 ): string {
   if (edit.format === 'toml') {
-    const blocks = findManagedTomlBlocks(text, edit.markers).filter((block) => block.terminated)
+    const blocks = [edit.markers, edit.legacyMarkers]
+      .flatMap((markers) => (markers ? findManagedTomlBlocks(text, markers) : []))
+      .filter((block) => block.terminated)
     return stripManagedTomlRegions(text, blocks).text
   }
   const key = SERVERS_KEY[edit.agent]

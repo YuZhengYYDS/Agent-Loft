@@ -1,5 +1,6 @@
-import { access, readdir, rm, rmdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { existsSync } from 'node:fs'
+import { readdir, rm, rmdir } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import {
   getAgentHookConfigPaths,
   type AgentHookInstallStatus
@@ -45,6 +46,7 @@ import {
 } from './loft-uninstall-detail-copy'
 import { loftUninstallErrorText as errorText } from './loft-uninstall-error-text'
 import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
+import { getSharedManagedScriptDir } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 
 /** What the desktop app supplies to the cleanup. */
 export type LoftUninstallHost = {
@@ -70,6 +72,11 @@ export type LoftUninstallHost = {
 
 const PLUGIN_AGENTS: ReadonlySet<string> = new Set(['opencode', 'pi', 'omp', 'prime-agent'])
 
+/** The hook scripts folder, and the 1.7.x one an older install may have left. */
+function hookScriptDirs(homeDir: string): string[] {
+  return [getSharedManagedScriptDir(homeDir), join(homeDir, LEGACY_DOT_DIR, 'agent-hooks')]
+}
+
 function isLoftOwnedCli(status: CliInstallStatus | null): status is CliInstallStatus {
   return status !== null && (status.state === 'installed' || status.state === 'stale')
 }
@@ -93,8 +100,7 @@ export async function buildLoftUninstallPlan(host: LoftUninstallHost): Promise<L
     detail: null
   }))
   const cli = await host.getCliStatus().catch(() => null)
-  const scripts = join(host.homeDir, LEGACY_DOT_DIR, 'agent-hooks')
-  const scriptsMissing = await access(scripts).catch(() => true)
+  const scripts = hookScriptDirs(host.homeDir).find((dir) => existsSync(dir))
   return {
     installKind: host.identity.installKind,
     agents: [...registryAgents, ...pluginAgents],
@@ -109,7 +115,7 @@ export async function buildLoftUninstallPlan(host: LoftUninstallHost): Promise<L
         }
       : null,
     backgroundService: await serviceEntry(host),
-    hookScripts: !scriptsMissing
+    hookScripts: scripts
       ? { location: collapseHomePath(scripts, host.homeDir), state: 'present', detail: null }
       : null,
     hosts: await host.listHosts(),
@@ -241,11 +247,12 @@ async function runHookScripts(
     return { ...entry, state: 'kept-shared', detail: stillUsedByAgentsDetail(names) }
   }
   try {
-    const dir = join(host.homeDir, LEGACY_DOT_DIR, 'agent-hooks')
-    await rm(dir, { recursive: true, force: true })
-    const loftDir = join(host.homeDir, LEGACY_DOT_DIR)
-    if ((await readdir(loftDir).catch(() => ['?'])).length === 0) {
-      await rmdir(loftDir)
+    for (const dir of hookScriptDirs(host.homeDir)) {
+      await rm(dir, { recursive: true, force: true })
+      const parent = dirname(dir)
+      if ((await readdir(parent).catch(() => ['?'])).length === 0) {
+        await rmdir(parent)
+      }
     }
     return { ...entry, state: 'removed', detail: null }
   } catch (error) {

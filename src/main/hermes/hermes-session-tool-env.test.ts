@@ -291,7 +291,7 @@ describe('publishHermesSessionToolEnv', () => {
       const cleared = Object.fromEntries(HERMES_SESSION_ENV_NAMES.map((key) => [key, null]))
       expect(JSON.parse(stdout)).toEqual({
         env_names: HERMES_SESSION_ENV_NAMES,
-        prompt_id: 'orca.inline-visuals',
+        prompt_id: 'loft.inline-visuals',
         mark_exists_after_prompt_error: true,
         env_a: {
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',

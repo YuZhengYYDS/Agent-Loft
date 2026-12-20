@@ -64,8 +64,10 @@ time they are read: `adoptWorkspaceEntry`, `adoptLegacyFile` and `adoptCodexHome
 | `1.8.0/home-dot-folder` | `~/.orca/{host-settings, claude-theme-sync.json}` → `~/.agent-loft/` (deferred while a 1.7.x server serves from `~/.orca`) |
 | `1.8.0/home-skill-folders` | `~/.agents/.orca-skill-{digests,backups}` → `.agent-loft-skill-*` |
 | `1.8.0/codex-system-home-files` | Agent Loft bookkeeping in `~/.codex` |
+| `1.8.0/agent-hooks-folder` | `~/.orca/agent-hooks` → `~/.agent-loft/agent-hooks`, and every hook command in other programs' config that runs a script from it; old Copilot, Grok and Kiro hook files → `agent-loft*` names. Codex hooks re-trust through the new command form instead. |
 | `1.8.0/profile-files` | `orca-*.json`/`.db` in userData and `profiles/<id>` → `agent-loft-*`; drops 1.7.1 copies and staged copies |
 | `1.8.0/codex-home-files` | Bookkeeping in the profile's Codex runtime home and managed account homes |
+| `1.8.0/codex-hooks-backup` | `codex-real-home-hooks/hooks.json.pre-orca` → `hooks.json.pre-agent-loft` |
 | `1.8.0/databases` | `orchestration.db` session columns, indexes and addresses (schema v59); `bot-items.sqlite` item actor kind (step 9) |
 | `1.8.0/browser-partitions` | `persist:orca-<rest>` → `persist:loft-<rest>` in browser JSON metadata, then `Partitions/orca-*` and route cookie snapshots; plugin partitions are marked to be cleared |
 
@@ -75,8 +77,8 @@ keys and values in `profile-state.db` are renamed when the profile loads, which 
 
 Not here: the remote and WSL host side (`orcad-*` host files, `~/.orca-remote`, `~/.orca-<key>`,
 the remote `~/.orca` data root, `.orca-wsl`, `~/.local/share/orca`, WSL Codex homes, cgroup scope
-names) is M2b. `~/.orca/agent-hooks` and the managed-hook install lock are M3
-(`1.8.0/agent-hooks-folder`).
+names) is M2b. Each hook installer also renames or cleans its own 1.7.x files (plugins, markers,
+config blocks) when it reconciles, so a 1.7.x that reinstalls them is cleaned again on the next start.
 
 Renderer steps (browser storage of the app's own pages, recorded in `loft.migrations.v1` in
 localStorage, not in this runner) live in `src/renderer/src/legacy-migration/`:

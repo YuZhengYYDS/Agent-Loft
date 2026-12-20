@@ -20,9 +20,9 @@ describe.skipIf(process.platform === 'win32')('upgrading Gemini hooks from 1.7.0
   })
 
   it('rewrites the 1.7.0 script and registrations and keeps the user’s own settings', async () => {
-    const scriptPath = join(home, '.orca', 'agent-hooks', 'gemini-hook.sh')
+    const scriptPath = join(home, '.agent-loft', 'agent-hooks', 'gemini-hook.sh')
     const settingsPath = join(home, '.gemini', 'settings.json')
-    mkdirSync(join(home, '.orca', 'agent-hooks'), { recursive: true })
+    mkdirSync(join(home, '.agent-loft', 'agent-hooks'), { recursive: true })
     mkdirSync(join(home, '.gemini'))
     // 1.7.0 wrote the same body with no AGENT_LOFT_* preamble and an ORCA_*-only pane guard.
     const script170 = getManagedScript()

@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, realpathSync, rmSync, statSync } from 'node:fs'
+import { readFileSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs'
 import { realpath, stat, writeFile } from 'node:fs/promises'
+import { LEGACY_GROK_SYMLINK_CLEANUP_SUFFIX } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
 
 type SymlinkCleanupMarker = {
   realPath: string
@@ -10,7 +12,16 @@ type SymlinkCleanupMarker = {
 }
 
 function markerPath(configPath: string): string {
-  return `${configPath}.orca-cleaned-symlink`
+  return `${configPath}${LOFT_AGENT_CONFIG_NAMES.grokSymlinkCleanupSuffix}`
+}
+
+/** Carries 1.7.x's marker along when its hook file moves to the 1.8.0 name. */
+export function renameGrokSymlinkCleanupMarker(legacyConfigPath: string, configPath: string): void {
+  try {
+    renameSync(`${legacyConfigPath}${LEGACY_GROK_SYMLINK_CLEANUP_SUFFIX}`, markerPath(configPath))
+  } catch {
+    // No marker: the file was not a cleaned symlink.
+  }
 }
 
 function hash(contents: string): string {

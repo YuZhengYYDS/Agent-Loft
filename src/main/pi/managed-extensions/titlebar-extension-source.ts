@@ -1,8 +1,9 @@
 import { getPiTitlebarLifetimeSourceLines } from './titlebar-extension-lifetime-source'
 import type { PiAgentKind } from '../../../shared/agent-launch/catalog/pi-agent-kind'
+import { PI_TITLEBAR_EXTENSION_FILE } from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
 import { getPiOmpRuntimeDetectionSourceLines } from './agent-status/agent-status-runtime-detection-source'
 
-export const LOFT_PI_EXTENSION_FILE = 'orca-titlebar-spinner.ts'
+export const LOFT_PI_EXTENSION_FILE = PI_TITLEBAR_EXTENSION_FILE
 
 export function getPiTitlebarExtensionSource(kind: PiAgentKind = 'pi'): string {
   // OMP paints this marker natively; detect bare-shell OMP too, which can run inside a Pi-kind pane.

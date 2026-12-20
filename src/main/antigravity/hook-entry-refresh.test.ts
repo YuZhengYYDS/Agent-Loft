@@ -43,7 +43,7 @@ function seedWindowsLaunchers(): void {
   if (process.platform !== 'win32') {
     return
   }
-  const dir = join(home.dir, '.orca', 'agent-hooks')
+  const dir = join(home.dir, '.agent-loft', 'agent-hooks')
   mkdirSync(dir, { recursive: true })
   for (const name of [
     'antigravity-hook.cmd',
@@ -72,7 +72,7 @@ describe('Antigravity startup hook refresh', () => {
     seed('{ "orca-status": { "Stop": [{"command":"echo user"}] }, "other": 1 }\n')
     const scriptPath = join(
       home.dir,
-      '.orca',
+      '.agent-loft',
       'agent-hooks',
       process.platform === 'win32' ? 'antigravity-hook.cmd' : 'antigravity-hook.sh'
     )
@@ -163,7 +163,7 @@ describe('Antigravity startup hook refresh', () => {
         rmSync(
           join(
             home.dir,
-            '.orca',
+            '.agent-loft',
             'agent-hooks',
             missing === 'core' ? 'antigravity-hook.cmd' : 'antigravity-pre-tool-use.cmd'
           )

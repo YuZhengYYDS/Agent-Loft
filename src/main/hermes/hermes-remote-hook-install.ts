@@ -10,11 +10,11 @@ import { installLoftStatusContent, refreshProfileLoftStatusContent } from './her
 import { UNMANAGED_HERMES_PLUGIN_DETAIL } from './hermes-home-filesystem'
 import { hermesActiveProfileName } from '../../shared/hermes/hermes-active-profile-home'
 import {
-  HERMES_PLUGIN_MARKER,
   HERMES_PLUGIN_NAME,
   getPluginInitSource,
   getPluginManifest
 } from './hermes-managed-plugin-source'
+import { hasManagedPluginMarker } from '../agent-hooks/installation/managed-plugin-marker'
 
 type RemotePluginFiles = {
   manifest: string | null
@@ -38,8 +38,8 @@ async function readRemotePluginFiles(
 
 function hasUnmanagedRemotePluginFile(files: RemotePluginFiles): boolean {
   return (
-    (files.manifest !== null && !files.manifest.includes(HERMES_PLUGIN_MARKER)) ||
-    (files.init !== null && !files.init.includes(HERMES_PLUGIN_MARKER))
+    (files.manifest !== null && !hasManagedPluginMarker(files.manifest)) ||
+    (files.init !== null && !hasManagedPluginMarker(files.init))
   )
 }
 
@@ -112,8 +112,8 @@ async function installRemoteManagedProfiles(sftp: SFTPWrapper, hermesHome: strin
     try {
       const existingPlugin = await readRemotePluginFiles(sftp, pluginDir)
       const managed =
-        existingPlugin.manifest?.includes(HERMES_PLUGIN_MARKER) &&
-        existingPlugin.init?.includes(HERMES_PLUGIN_MARKER)
+        hasManagedPluginMarker(existingPlugin.manifest) &&
+        hasManagedPluginMarker(existingPlugin.init)
       // The active profile gets Orca's copy unless the user keeps their own there.
       if (active ? hasUnmanagedRemotePluginFile(existingPlugin) : !managed) {
         continue

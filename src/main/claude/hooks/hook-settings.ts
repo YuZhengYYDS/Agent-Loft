@@ -28,6 +28,7 @@ import {
   claudeManagedHookForms,
   withClaudeAsyncPermissionRequest
 } from './claude-async-permission-request'
+import { LOFT_AGENT_HOOKS_FOLDER, LOFT_DOT_DIR } from '../../../shared/loft-persisted-names'
 
 export type ClaudeCompatibleHookSettings = {
   configDirName: '.claude' | '.openclaude' | '.qoder' | '.qoder-cn' | '.qwen' | '.codebuddy'
@@ -172,10 +173,9 @@ export function getWindowsManagedLifecycleHook(scriptPath: string): HookCommandC
 }
 
 function getWindowsPowerShellLifecycleCommand(scriptPath: string): string {
-  const scriptFileName = win32.basename(scriptPath)
-  const quotedRelativePath = quotePowerShellLiteral(`.orca\\agent-hooks\\${scriptFileName}`)
+  const relativePath = win32.join(LOFT_DOT_DIR, LOFT_AGENT_HOOKS_FOLDER, win32.basename(scriptPath))
   return (
-    `$scriptPath = Join-Path $env:USERPROFILE ${quotedRelativePath}; ` +
+    `$scriptPath = Join-Path $env:USERPROFILE ${quotePowerShellLiteral(relativePath)}; ` +
     'if (Test-Path -LiteralPath $scriptPath -PathType Leaf) { & $scriptPath; exit $LASTEXITCODE }; ' +
     "[Console]::In.ReadToEnd() | Out-Null; Write-Output '{}'; exit 0"
   )

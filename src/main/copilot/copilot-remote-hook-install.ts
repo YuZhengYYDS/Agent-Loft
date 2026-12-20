@@ -12,6 +12,9 @@ import {
 import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
 import { COPILOT_EVENTS, getPosixManagedCommand } from './copilot-managed-hook-definitions'
 import { getManagedScript } from './copilot-managed-script'
+import { retireLegacyHookFileRemote } from '../agent-hooks/installation/configuration/legacy-hook-file'
+import { LEGACY_COPILOT_HOOK_FILE } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES, LOFT_AGENT_HOOKS_DIR } from '../../shared/loft-persisted-names'
 
 function getRemoteManagedHookDefinition(command: string): HookDefinition {
   return { type: 'command', bash: command, timeoutSec: 5 }
@@ -22,8 +25,8 @@ export async function installCopilotHooksRemote(
   remoteHome: string
 ): Promise<AgentHookInstallStatus> {
   const home = remoteHome.replace(/\/$/, '')
-  const remoteConfigPath = `${home}/.copilot/hooks/orca.json`
-  const remoteScriptPath = `${home}/.orca/agent-hooks/copilot-hook.sh`
+  const remoteConfigPath = `${home}/.copilot/hooks/${LOFT_AGENT_CONFIG_NAMES.copilotHookFile}`
+  const remoteScriptPath = `${home}${LOFT_AGENT_HOOKS_DIR}copilot-hook.sh`
 
   try {
     const config = await readHooksJsonRemote(sftp, remoteConfigPath)
@@ -33,7 +36,7 @@ export async function installCopilotHooksRemote(
         state: 'error',
         configPath: remoteConfigPath,
         managedHooksPresent: false,
-        detail: 'Could not parse remote Copilot hooks/orca.json'
+        detail: `Could not parse remote Copilot hooks/${LOFT_AGENT_CONFIG_NAMES.copilotHookFile}`
       }
     }
 
@@ -68,6 +71,11 @@ export async function installCopilotHooksRemote(
     // SSH uses POSIX scripts on every local OS; publish the script before config can reference it.
     await writeManagedScriptRemote(sftp, remoteScriptPath, getManagedScript('posix'))
     await writeHooksJsonRemote(sftp, remoteConfigPath, config)
+    await retireLegacyHookFileRemote(
+      sftp,
+      `${home}/.copilot/hooks/${LEGACY_COPILOT_HOOK_FILE}`,
+      isManagedCommand
+    )
 
     return {
       agent: 'copilot',

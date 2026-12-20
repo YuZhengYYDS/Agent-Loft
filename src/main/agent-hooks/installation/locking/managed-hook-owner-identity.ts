@@ -7,7 +7,7 @@ import {
   windowsPowerShellPath,
   windowsSystem32Binary
 } from '@agent-loft/process-host/windows-system-binary'
-import { LEGACY_MANAGED_HOOKS_TMP_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_MANAGED_HOOKS_TMP_PREFIX } from '../../../../shared/loft-persisted-names'
 
 const runtimeHostIdentity = `runtime:${randomUUID()}`
 const runtimeProcessIdentity = `runtime:${randomUUID()}`
@@ -69,7 +69,7 @@ async function readDurableHostToken(): Promise<string | undefined> {
   if ((process.platform !== 'linux' && process.platform !== 'darwin') || uid === undefined) {
     return undefined
   }
-  const directory = join('/var', 'tmp', `${LEGACY_MANAGED_HOOKS_TMP_PREFIX}${uid}`)
+  const directory = join('/var', 'tmp', `${LOFT_MANAGED_HOOKS_TMP_PREFIX}${uid}`)
   const tokenPath = join(directory, 'host-id')
   try {
     await mkdir(directory, { recursive: true, mode: 0o700 })

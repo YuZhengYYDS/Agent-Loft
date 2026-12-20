@@ -349,6 +349,11 @@ export const LEGACY_COPILOT_HOOK_FILE = 'orca.json'
 export const LEGACY_GROK_HOOK_FILE = 'orca-status.json'
 export const LEGACY_KIRO_HOOK_FILE = 'orca-agent-status.json'
 export const LEGACY_AGENT_STATUS_EXTENSION_FILE = 'orca-agent-status.ts'
+// The other Pi-family extensions in `<agent dir>/extensions`, and the line that marks them as ours.
+export const LEGACY_PI_TITLEBAR_EXTENSION_FILE = 'orca-titlebar-spinner.ts'
+export const LEGACY_PI_PREFILL_EXTENSION_FILE = 'orca-prefill.ts'
+export const LEGACY_PI_MANAGED_EXTENSION_MARKER = '@orca-managed-pi-extension'
+export const LEGACY_PI_MCP_SERVERS_EXTENSION_FILE = 'orca-mcp-servers.ts'
 export const LEGACY_CODEX_HOOKS_BACKUP_FILE = 'hooks.json.pre-orca'
 export const LEGACY_CODEX_PROFILE_NAME = 'orca-agent-status'
 export const LEGACY_CODEX_PROFILE_BLOCK_START = '# BEGIN ORCA AGENT STATUS HOOKS'
@@ -356,15 +361,39 @@ export const LEGACY_CODEX_PROFILE_BLOCK_END = '# END ORCA AGENT STATUS HOOKS'
 export const LEGACY_CLAUDE_HOOK_PLUGIN = 'orca-status-hooks'
 export const LEGACY_CLAUDE_AGENT_VIEW_FILE = 'orca-agent-view.json'
 export const LEGACY_CLAUDE_MANAGED_FILE = 'orca-managed.json'
+/** `owner` inside the agent-view marker; 1.8.0 keeps writing it so both versions recognise the file. */
+export const LEGACY_CLAUDE_AGENT_VIEW_OWNER = 'stablyai/orca/claude-agent-view'
 export const LEGACY_MANAGED_PLUGIN_MARKER =
   'Managed by Orca. Do not edit; changes may be overwritten.'
 export const LEGACY_DSH_BLOCK_START =
   '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>'
 export const LEGACY_KIMI_BLOCK_START =
   '# >>> orca-managed-kimi-hooks (managed by Orca; do not edit) >>>'
+export const LEGACY_DSH_BLOCK_END = '# <<< orca-managed-dsh-hooks <<<'
+export const LEGACY_KIMI_BLOCK_END = '# <<< orca-managed-kimi-hooks <<<'
+/** `id` of the DSH patch row inside the managed block. */
+export const LEGACY_DSH_ROW_ID = 'orca-agent-hooks'
 export const LEGACY_MCP_BLOCK_START = '# BEGIN ORCA MCP SERVERS'
 export const LEGACY_MCP_BLOCK_END = '# END ORCA MCP SERVERS'
 export const LEGACY_HERMES_VISUALS_SECTION_ID = 'orca.inline-visuals'
+/** `<hermes home>/plugins/orca-status` and its entry in config.yaml `plugins`. 1.8.0 keeps this name. */
+export const LEGACY_HERMES_PLUGIN_NAME = 'orca-status'
+/** Antigravity hooks.json bundle key holding Agent Loft's hooks (beside user entries). 1.8.0 keeps this name. */
+export const LEGACY_ANTIGRAVITY_HOOK_BUNDLE = 'orca-status'
+// OpenCode/OpenCode 2/MimoCode status plugins (`<config>/plugins/<file>`, TUI copy `<stem>-tui/tui.js`).
+export const LEGACY_OPENCODE_STATUS_PLUGIN_FILE = 'orca-opencode-status.js'
+export const LEGACY_OPENCODE2_STATUS_PLUGIN_FILE = 'orca-opencode2-status.js'
+export const LEGACY_MIMOCODE_STATUS_PLUGIN_FILE = 'orca-mimocode-status.js'
+/** `<grok hooks file>.orca-cleaned-symlink`: records a cleanup made through a user's symlink. */
+export const LEGACY_GROK_SYMLINK_CLEANUP_SUFFIX = '.orca-cleaned-symlink'
+/** Codex hook command form marker. 1.8.0 keeps writing it: 1.7.x leaves a higher form alone. */
+export const LEGACY_CODEX_HOOK_FORM_MARKER = 'orca-agent-hook-form='
+/** `theme` in Claude Code's settings.json when it selects `themes/orca.json`. */
+export const LEGACY_CLAUDE_THEME_SETTING = 'custom:orca'
+/** Theme file under Claude Code's `themes/`. */
+export const LEGACY_CLAUDE_THEME_FILE = 'orca.json'
+/** Author and committer email of chat checkpoint commits. */
+export const LEGACY_CHECKPOINT_AUTHOR_EMAIL = 'orca@users.noreply.github.com'
 /** Claude Code theme name, KWallet application id, OAuth client_name, git checkpoint author. */
 export const LEGACY_PRODUCT_NAME = 'Orca'
 

@@ -6,6 +6,11 @@ import { basename } from 'node:path'
 import type { McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
 import type { ManagedTomlMarkers } from '../../agent-hooks/installation/configuration/managed-toml-ownership'
 import { cmdShimArgument } from '../../bots/bot-tools-claude'
+import {
+  LEGACY_MCP_BLOCK_END,
+  LEGACY_MCP_BLOCK_START
+} from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 
 export type McpAgentFileEntry = { command: string; args: string[]; env: Record<string, string> }
 
@@ -71,7 +76,16 @@ export function mcpAgentFileHeldPath(path: string, userDataPath: string): string
 export function mcpAgentFileMarkers(userDataPath: string): ManagedTomlMarkers {
   const tag = instanceHash(userDataPath).slice(0, 12)
   return {
-    startMarker: `# BEGIN ORCA MCP SERVERS ${tag}`,
-    endMarker: `# END ORCA MCP SERVERS ${tag}`
+    startMarker: `${LOFT_AGENT_CONFIG_NAMES.mcpBlockStart} ${tag}`,
+    endMarker: `${LOFT_AGENT_CONFIG_NAMES.mcpBlockEnd} ${tag}`
+  }
+}
+
+/** 1.7.x's marker lines for the same block, which the next write replaces. */
+export function legacyMcpAgentFileMarkers(userDataPath: string): ManagedTomlMarkers {
+  const tag = instanceHash(userDataPath).slice(0, 12)
+  return {
+    startMarker: `${LEGACY_MCP_BLOCK_START} ${tag}`,
+    endMarker: `${LEGACY_MCP_BLOCK_END} ${tag}`
   }
 }

@@ -3,9 +3,9 @@ import {
   SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../native-chat/conversation-files/native-chat-scratch-env'
-import { LEGACY_HERMES_VISUALS_SECTION_ID } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
 
-export const HERMES_VISUALS_PROMPT_SECTION_ID = LEGACY_HERMES_VISUALS_SECTION_ID
+export const HERMES_VISUALS_PROMPT_SECTION_ID = LOFT_AGENT_CONFIG_NAMES.hermesVisualsSectionId
 
 /** Python helpers injected into `orca-status/__init__.py` for per-session env and inline visuals prompt delivery. */
 export function buildHermesSessionEnvPythonSnippet(): string {

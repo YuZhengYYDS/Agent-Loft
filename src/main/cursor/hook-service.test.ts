@@ -102,10 +102,10 @@ describe('CursorHookService Windows upgrade, refresh, and cleanup', () => {
 
   it('migrates legacy PowerShell hooks on refresh, preserves user hooks, and cleans up on remove', async () => {
     const configPath = join(homeDir, '.cursor', 'hooks.json')
-    const corePath = join(homeDir, '.orca', 'agent-hooks', 'cursor-hook.cmd')
+    const corePath = join(homeDir, '.agent-loft', 'agent-hooks', 'cursor-hook.cmd')
     const wrapperPath = join(
       homeDir,
-      '.orca',
+      '.agent-loft',
       'agent-hooks',
       CURSOR_WINDOWS_PROMPT_WRAPPER_FILE_NAME
     )
@@ -190,9 +190,11 @@ describe('CursorHookService Windows upgrade, refresh, and cleanup', () => {
 
     expect(readHooksJson(configPath)?.hooks).toEqual({})
     expect(
-      existsSync(join(homeDir, '.orca', 'agent-hooks', CURSOR_WINDOWS_PROMPT_WRAPPER_FILE_NAME))
+      existsSync(
+        join(homeDir, '.agent-loft', 'agent-hooks', CURSOR_WINDOWS_PROMPT_WRAPPER_FILE_NAME)
+      )
     ).toBe(false)
-    expect(existsSync(join(homeDir, '.orca', 'agent-hooks', 'cursor-hook.cmd'))).toBe(false)
+    expect(existsSync(join(homeDir, '.agent-loft', 'agent-hooks', 'cursor-hook.cmd'))).toBe(false)
   })
 })
 
@@ -209,7 +211,7 @@ describe.skipIf(process.platform === 'win32')('CursorHookService remote install'
 
   it('wraps remote commands in /bin/sh -c and strips retired events', async () => {
     const configPath = join(remoteHome, '.cursor', 'hooks.json')
-    const remoteScriptPath = `${remoteHome}/.orca/agent-hooks/cursor-hook.sh`
+    const remoteScriptPath = `${remoteHome}/.agent-loft/agent-hooks/cursor-hook.sh`
     const legacyPrompt = getPosixManagedCommand(remoteScriptPath, 'beforeSubmitPrompt')
     const legacyRetired = getPosixManagedCommand(remoteScriptPath, 'stop')
 
