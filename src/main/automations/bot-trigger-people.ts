@@ -11,8 +11,6 @@ import {
   needsGitHub2,
   needsWorkflows
 } from '../../shared/automation-github-triggers'
-import { botLinearWorkspaces, botSlackApps, type Bot } from '../../shared/bot-types'
-import type { BotsCloudClient } from '../connector-cloud/bots-cloud-client'
 
 type Person = { id: string; name: string }
 /** The people a source lists for the query; null when Orca Cloud can't say now. */
@@ -234,7 +232,9 @@ async function person(
   const query = written.replace(/^@/, '').trim()
   const found = await search(source, query)
   if (found === null) {
-    throw new Error(`The cloud service couldn't look up "${written}" right now. Try again in a moment.`)
+    throw new Error(
+      `The cloud service couldn't look up "${written}" right now. Try again in a moment.`
+    )
   }
   // One id is one person, however many of the bot's workspaces list them (a Slack Enterprise Grid user).
   const exact = found.filter((listed) => matchesPersonName(source, listed, query))
@@ -252,28 +252,4 @@ async function person(
       ? `No one the bot sees in ${source} is named "${written}".`
       : `"${written}" names no one person exactly; pass one of these ids: ${listed.join(', ')}`
   )
-}
-
-/**
- * The people each of the bot's connectors lists, through Orca Cloud, in every workspace it is in; one
- * name under two ids is two people. Null only when no workspace could say.
- */
-export function cloudTriggerPeopleSearch(
-  client: BotsCloudClient,
-  bot: Pick<Bot, 'id' | 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces'>
-): TriggerPeopleSearch {
-  return async (source, query) => {
-    const lookups =
-      source === 'slack'
-        ? botSlackApps(bot).map((app) => client.slackMembers(bot.id, query, app.teamId, true))
-        : source === 'linear'
-          ? botLinearWorkspaces(bot).map((linear) =>
-              client.linearMembers(linear.workspaceId, query)
-            )
-          : [client.githubUsers(query)]
-    const listed = await Promise.all(lookups)
-    return listed.some((result) => result.ok)
-      ? listed.flatMap((result) => (result.ok ? result.value.members : []))
-      : null
-  }
 }

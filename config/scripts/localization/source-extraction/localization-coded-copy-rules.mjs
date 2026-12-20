@@ -35,8 +35,7 @@ export const ENGLISH_CATALOG_PATH = path.join(
 // Bots code whose thrown messages reach toasts and error lines as they are.
 export const ERROR_MESSAGE_PREFIXES = [
   'src/renderer/src/components/bots/',
-  'src/renderer/src/components/settings/bots/',
-  'mobile/src/bots/'
+  'src/renderer/src/components/settings/bots/'
 ]
 
 export function catalogDataKind(relativePath, node) {

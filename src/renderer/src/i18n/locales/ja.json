@@ -35288,11 +35288,6 @@
       "finishingInOrca": "Agent Loft で完了処理中"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "{{source}} にサインインしました"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "クラッシュ診断データが大きすぎるため安全にコピーできません。",

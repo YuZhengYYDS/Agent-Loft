@@ -35924,11 +35924,6 @@
       "finishingInOrca": "Finalisation dans Agent Loft"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "Connecté à {{source}}"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "Les diagnostics de plantage sont trop volumineux pour être copiés en toute sécurité.",

@@ -35300,11 +35300,6 @@
       "finishingInOrca": "正在 Agent Loft 中完成"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "已登录 {{source}}"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "崩溃诊断信息过大，无法安全复制。",

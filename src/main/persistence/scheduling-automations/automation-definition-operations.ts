@@ -18,7 +18,7 @@ import {
   assertAutomationExtraAgentArgs,
   storedExtraAgentArgs
 } from '../../../shared/automations/launch/automation-extra-agent-args-record'
-import { settleAutomationTriggers } from '../../webhooks/webhook-rule-check'
+import { assertAutomationEventTriggers } from '../../../shared/automation-event-triggers'
 import { deriveAutomationExecutionTargetForCreate } from '../../../shared/automations/ownership/automation-execution-target'
 import {
   assertAutomationDestination,
@@ -156,6 +156,13 @@ export function createAutomation(
   operations.recordCreated()
   operations.flush()
   return automationWithLaunchSetup(automation)
+}
+
+export function settleAutomationTriggers(automation: Automation): void {
+  if (!automation.on?.length) {
+    delete automation.on
+  }
+  assertAutomationEventTriggers(automation)
 }
 
 export { updateAutomation } from './automation-definition-update'

@@ -1,4 +1,4 @@
-// Mirror of cloud/packages/connector-contract/src/pr-event-messages.ts for the machine side.
+// Mirror of the retired cloud connector pr-event-messages contract for the machine side.
 // Copies, not imports: the CLI compiles src/shared with rootDir src, so it can't reach cloud files.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'

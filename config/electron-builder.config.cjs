@@ -370,8 +370,6 @@ module.exports = {
     '!out/runtimes{,/**/*}',
     '!out/node-runtime-cache{,/**/*}',
     '!config{,/**/*}',
-    // Cloud services deploy separately; their sources are not desktop runtime resources.
-    '!cloud{,/**/*}',
     // Release archives and other build staging are not runtime resources.
     '!.build{,/**/*}',
     // Worktree-local build, typecheck, test, and lint caches are development inputs.
@@ -379,7 +377,6 @@ module.exports = {
     '!.tmp{,/**/*}',
     '!.mcp.json',
     '!docs{,/**/*}',
-    '!mobile{,/**/*}',
     '!native{,/**/*}',
     '!skills{,/**/*}',
     '!tests{,/**/*}',
@@ -801,7 +798,10 @@ module.exports = {
       await signMacStandaloneHelper(packagedTerminalHostBin, 'orca terminal host', context.packager)
       // Strip unreachable foreign CPU slices from host-macOS fat binaries before signing.
       thinMacFatResourceBinaries(resourcesDir, macSliceArch(context.arch, 'macOS binary thinning'))
-      await signMacComputerUseHelper(join(resourcesDir, 'Agent Loft Computer Use.app'), context.packager)
+      await signMacComputerUseHelper(
+        join(resourcesDir, 'Agent Loft Computer Use.app'),
+        context.packager
+      )
       const menuBarApp = join(resourcesDir, 'Agent Loft Menu Bar.app')
       if (!existsSync(join(menuBarApp, 'Contents', 'MacOS', 'agent-loft-menu-bar'))) {
         throw new Error('Missing Agent Loft Menu Bar helper app')

@@ -36622,11 +36622,6 @@
       "finishingInOrca": "Завершение в Agent Loft"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "Выполнен вход в {{source}}"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "Диагностические данные сбоя слишком велики для безопасного копирования.",

@@ -16,8 +16,6 @@
 1 src/main/cli/appimage/appimage-serve-preparation.ts
 1 src/main/codex-accounts/login/codex-login-session.ts
 1 src/main/codex/configuration/homes/codex-windows-sandbox-read-grant.ts
-1 src/main/composio/composio-upkeep.ts
-1 src/main/connector-cloud/connector-wake-socket.ts
 1 src/main/crash-reporting/memory/pre-gone-host-memory.ts
 1 src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
 1 src/main/daemon/admission/host-terminal-ledger.ts
@@ -68,7 +66,6 @@
 1 src/main/startup/diagnostics/event-loop-stall-probe.ts
 1 src/main/startup/main-window/synthetic-title-runtime.ts
 1 src/main/telemetry/wsl-usage-reporter.ts
-1 src/main/webhooks/webhook-recovery-sweep.ts
 1 src/main/wsl/orcad/wsl-orcad-connect-stop-fence.ts
 1 src/renderer/src/app-shell/storage/use-app-session-persistence.ts
 1 src/renderer/src/components/bots/google/google-account-readiness.ts

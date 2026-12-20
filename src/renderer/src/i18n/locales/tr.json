@@ -35288,11 +35288,6 @@
       "finishingInOrca": "Agent Loft’da tamamlanıyor"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "{{source}} ile oturum açıldı"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "Çökme tanılama verileri güvenli bir şekilde kopyalamak için fazla büyük.",

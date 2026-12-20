@@ -26,12 +26,7 @@ export const TYPECHECK_PROJECTS = [
   { config: 'src/packages/process-host/tsconfig.test.json', heapGib: 1 }
 ]
 
-// Selected only by --project: mobile is a separate install, and process-host source is already covered by tsconfig.node.json.
-export const MOBILE_TYPECHECK_PROJECTS = [
-  { config: 'mobile/tsconfig.json', heapGib: 2 },
-  { config: 'mobile/tsconfig.test.json', heapGib: 3 }
-]
-
+// Selected only by --project: process-host source is already covered by tsconfig.node.json.
 export const EXTRA_TYPECHECK_PROJECTS = [
   { config: 'src/packages/process-host/tsconfig.json', heapGib: 1 }
 ]
@@ -106,11 +101,9 @@ export function parseTypecheckOptions(args) {
       options.checkers = Number(argument.slice('--checkers='.length))
     } else if (argument.startsWith('--project=')) {
       const config = argument.slice('--project='.length)
-      const project = [
-        ...TYPECHECK_PROJECTS,
-        ...MOBILE_TYPECHECK_PROJECTS,
-        ...EXTRA_TYPECHECK_PROJECTS
-      ].find((candidate) => candidate.config === config)
+      const project = [...TYPECHECK_PROJECTS, ...EXTRA_TYPECHECK_PROJECTS].find(
+        (candidate) => candidate.config === config
+      )
       if (!project) {
         throw new Error(`Unknown typecheck project: ${config}`)
       }

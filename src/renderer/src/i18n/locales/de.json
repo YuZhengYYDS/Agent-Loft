@@ -35285,11 +35285,6 @@
       "finishingInOrca": "Wird in Agent Loft abgeschlossen"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "Bei {{source}} angemeldet"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "Absturzdiagnosedaten sind zu groß für ein sicheres Kopieren.",

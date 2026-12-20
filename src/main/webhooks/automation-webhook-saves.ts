@@ -7,9 +7,23 @@ import {
 } from '../../shared/automation-event-triggers'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
-import { WEBHOOKS_NOT_CONNECTED } from './webhook-hooks'
-import type { AutomationWebhooks } from './webhook-host-service'
 import type { OrcaSignInServer } from '../../shared/bots/host-orca-sign-in'
+
+const WEBHOOKS_NOT_CONNECTED =
+  'Webhooks need a computer signed in to Agent Loft Cloud. Webhooks are unavailable in local Agent Loft.'
+
+export type AutomationWebhooks = {
+  advertised: () => boolean
+  signedOut: () => boolean
+  settle: (input: {
+    botId: string
+    automationId: string
+    current?: Automation
+    next: AutomationEventTrigger[]
+  }) => Promise<{ on: AutomationEventTrigger[]; operationId?: string }>
+  saved: (operationId?: string) => void
+  abandoned: (operationId: string) => void
+}
 
 export class AutomationWebhookSaves {
   // Only a desktop signed in to Orca Cloud hosts the connector, so only it makes webhooks.

@@ -22,9 +22,7 @@ const FULL_SUITE_TRIGGER =
 // Only module-graph files can make Vitest's `related` selection meaningful.
 const IMPORTABLE = /\.(?:[cm]?[jt]sx?|json|css|scss|svg|html|wasm|ya?ml|txt|sql)$/
 const UNIT_TEST_FILE = /\.test\.[cm]?[jt]sx?$/
-const COLOCATED_TEST_STEMS = new Map([
-  ['config/scripts/preflight/changed-checks/check-changed-mobile-tests.mjs', 'check-changed']
-])
+const COLOCATED_TEST_STEMS = new Map()
 
 const SOURCE_ROOTS = ['src/', 'tests/', 'config/']
 const TEST_FILE = /\.(?:test|spec|e2e|bench)\.[cm]?[jt]sx?$/

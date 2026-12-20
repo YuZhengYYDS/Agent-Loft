@@ -1,6 +1,6 @@
 // Request access asks for this host's bots, answered on the host as the desktop's Orca account, for any paired client.
 import type { Bot } from '../../shared/bot-types'
-import { botTakesAccessRequest, grantAccessRequest } from '../../shared/bots/bot-access-request'
+import { grantAccessRequest } from '../../shared/bots/bot-access-request'
 import type {
   BotAccessDecision,
   BotAccessRedeemOutcome,
@@ -11,7 +11,6 @@ import {
   type BotSlackResult
 } from '../../shared/connector-bot-slack-contract'
 import type { BotUpdateParams } from '../../shared/rpc-contract/bots-params'
-import { withBotsCloudClient } from '../connector-cloud/bots-cloud-client'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
 
 export type BotAccessHostDeps = {
@@ -73,24 +72,11 @@ export async function listHostAccessRequests(
 
 /** Waiting requests, and recent grants whose person the bot does not list yet, for this host's bots. */
 async function readHostAccessRequests(
-  deps: BotAccessHostDeps
+  _deps: BotAccessHostDeps
 ): Promise<
   BotSlackResult<{ waiting: ConnectorAccessRequest[]; granted: ConnectorAccessRequest[] }>
 > {
-  const listed = await withBotsCloudClient(deps.cloud(), (client) => client.accessRequests())
-  if (!listed.ok) {
-    return listed
-  }
-  const bots = deps.bots()
-  const here = (request: ConnectorAccessRequest): boolean =>
-    bots.some((bot) => botTakesAccessRequest(bot, request))
-  return {
-    ok: true,
-    value: {
-      waiting: listed.value.requests.filter(here),
-      granted: (listed.value.granted ?? []).filter(here)
-    }
-  }
+  return { ok: false, error: BOT_SLACK_DESKTOP_ERRORS.signedOut }
 }
 
 /**
@@ -122,9 +108,10 @@ export async function decideHostAccessRequest(
       return { ok: false, error: refused }
     }
   }
-  const decided = await withBotsCloudClient(deps.cloud(), (client) =>
-    client.decideAccessRequest(request.requestId, input.decision)
-  )
+  const decided: BotSlackResult<undefined> = {
+    ok: false,
+    error: BOT_SLACK_DESKTOP_ERRORS.signedOut
+  }
   // Who can ask decides who may make this host run commands, so the device that changed it is kept on record.
   console.info('[bots] access request answered', {
     botId: request.botId,
@@ -201,26 +188,8 @@ export async function redeemHostAccessRequest(
   if (botIds.length === 0 || (link.botId !== undefined && !botIds.includes(link.botId))) {
     return { kind: 'not-here' }
   }
-  const cloud = deps.cloud()
-  if (!cloud) {
+  if (!deps.cloud()) {
     return { kind: 'unsupported' }
   }
-  const redeemed = await withBotsCloudClient(cloud, (client) =>
-    client.redeemAccessRequest(link.token, botIds)
-  )
-  if (redeemed.ok) {
-    return { kind: 'redeemed', botId: redeemed.value.botId, request: redeemed.value }
-  }
-  switch (redeemed.error) {
-    case 'not_owner':
-      return { kind: 'not-owner' }
-    case 'not_here':
-      return { kind: 'not-here' }
-    case 'expired':
-      return { kind: 'expired' }
-    case BOT_SLACK_DESKTOP_ERRORS.signedOut:
-      return { kind: 'unsupported' }
-    default:
-      return { kind: 'failed' }
-  }
+  return { kind: 'unsupported' }
 }

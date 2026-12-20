@@ -1,4 +1,4 @@
-// Mirror of cloud/packages/connector-contract/src/webhook-{names,matcher,messages}.ts for the machine
+// Mirror of src/shared/cloud-contracts/connector-contract/webhook-matcher.ts and retired webhook contracts for the machine
 // side; both test suites check the shared JSON contract corpus.
 // Copies, not imports: the CLI compiles src/shared with rootDir src, so it can't reach cloud files.
 import * as z from 'zod'

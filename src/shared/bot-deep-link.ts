@@ -1,11 +1,5 @@
 import { isExternalLinkProtocol } from './external-link-scheme'
 import { ACCESS_REQUEST_TOKEN_PATTERN } from './connector-bot-access-contract'
-import {
-  CONNECTOR_LINK_TOKEN_PATTERN,
-  parseConnectorLinkUrl,
-  type ConnectorLinkDeepLink,
-  type ConnectorLinkSource
-} from './connectors/connector-return-link-url'
 import { CONNECTOR_SOURCES, type ConnectorSource } from './connectors/external-conversation-link'
 
 /** `agent-loft://bot/<botId>?conversation=<source>:<externalId>`, the "Open in Orca" link on bot thread posts; bare `agent-loft://bot/<botId>` opens the bot's Home. `&botItem=<n>` opens that item instead. */
@@ -19,13 +13,6 @@ export type BotDeepLink = {
   botItem?: number
 }
 
-export {
-  CONNECTOR_LINK_TOKEN_PATTERN,
-  parseConnectorLinkUrl,
-  type ConnectorLinkDeepLink,
-  type ConnectorLinkSource
-}
-
 /** `agent-loft://bot/access-request?t=<token>`, the owner's "Review in Orca" on a request for access to a bot. */
 export type BotAccessRequestDeepLink = { token: string }
 
@@ -35,7 +22,6 @@ export type BotDeepLinkOutcome =
   // `conversation`: this computer has no chat for the link's thread, so it may be another computer's bot.
   | { kind: 'home'; botId: string; conversation?: BotDeepLink['conversation'] }
   | { kind: 'missing' }
-  | ({ kind: 'connector-link' } & ConnectorLinkDeepLink)
   | ({ kind: 'access-request' } & BotAccessRequestDeepLink)
   | { kind: 'bot-share'; shareId: string }
   | { kind: 'bot-item'; botId: string; botItem: number }

@@ -13,7 +13,7 @@ import type {
 } from '../../../shared/automations/automation-definition'
 import { normalizeAutomationPrecheck } from '../../../shared/automations/launch/automation-precheck'
 import { assertAutomationExtraAgentArgs } from '../../../shared/automations/launch/automation-extra-agent-args-record'
-import { settleAutomationTriggers } from '../../webhooks/webhook-rule-check'
+import { settleAutomationTriggers } from './automation-definition-operations'
 import {
   applyAutomationExecutionTarget,
   deriveAutomationExecutionTargetForUpdate

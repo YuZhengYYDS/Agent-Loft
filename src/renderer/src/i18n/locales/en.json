@@ -35500,11 +35500,6 @@
       "finishingInOrca": "Finishing in Agent Loft"
     }
   },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "Signed in to {{source}}"
-    }
-  },
   "crashReporting": {
     "errors": {
       "diagnosticsTooLargeToCopy": "Crash diagnostics are too large to copy safely.",

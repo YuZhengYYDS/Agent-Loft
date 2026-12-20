@@ -1,4 +1,4 @@
-// Mirror of cloud/packages/connector-contract/src/discord-messages.ts for the desktop side.
+// Mirror of the retired cloud connector discord-messages contract for the desktop side.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 
