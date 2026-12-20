@@ -4,6 +4,11 @@ import { resolveOpenCodeConfigDirectory } from '../../../shared/agent-launch/plu
 import { isInstalledOpenCodePluginCurrent } from '../../../shared/agent-launch/plugins/opencode/opencode-installed-plugin'
 import { writeCanonicalOpenCodePluginAtomically } from '../../../shared/agent-launch/plugins/opencode/opencode-plugin-atomic-write'
 import { writeOpenCodeTuiPlugin } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
+import {
+  LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT,
+  removeLegacyOpenCodeStatusPlugin
+} from '../../../shared/agent-launch/plugins/opencode/opencode-legacy-plugins'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 
 const RELAY_HOOKS_DIR = '.orca-relay'
 
@@ -19,9 +24,16 @@ export function installOpenCodePluginInCanonicalConfig(
   try {
     const configDir = resolveOpenCodeConfigDirectory(environment, homeDir)
     const pluginFileName =
-      agent === 'opencode2' ? 'orca-opencode2-status.js' : 'orca-opencode-status.js'
+      agent === 'opencode2'
+        ? LOFT_AGENT_CONFIG_NAMES.opencode2StatusPlugin
+        : LOFT_AGENT_CONFIG_NAMES.opencodeStatusPlugin
     const pluginPath = join(configDir, 'plugins', pluginFileName)
-    if (onlyIfInstalled && !existsSync(pluginPath)) {
+    const legacyPath = join(
+      configDir,
+      'plugins',
+      LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT[pluginFileName]
+    )
+    if (onlyIfInstalled && !existsSync(pluginPath) && !existsSync(legacyPath)) {
       return false
     }
     mkdirSync(join(configDir, 'plugins'), { recursive: true })
@@ -29,6 +41,7 @@ export function installOpenCodePluginInCanonicalConfig(
     if (!isInstalledOpenCodePluginCurrent(pluginPath, source)) {
       writeCanonicalOpenCodePluginAtomically(pluginPath, source)
     }
+    removeLegacyOpenCodeStatusPlugin(configDir, pluginFileName, 'canonical')
     return true
   } catch (err) {
     process.stderr.write(

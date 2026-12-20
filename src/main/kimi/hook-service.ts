@@ -43,7 +43,7 @@ import {
   readManagedKimiHookEvents,
   removeManagedKimiHooks
 } from './kimi-hook-config-toml'
-import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_HOOKS_FOLDER, LOFT_DOT_DIR } from '../../shared/loft-persisted-names'
 
 // Honor the same KIMI_CODE_HOME as the CLI and session scanner.
 function getKimiHome(): string {
@@ -250,8 +250,8 @@ export class KimiHookService {
     const remoteConfigPath = pathPosix.join(remoteHome, '.kimi-code', 'config.toml')
     const remoteScriptPath = pathPosix.join(
       remoteHome,
-      LEGACY_DOT_DIR,
-      'agent-hooks',
+      LOFT_DOT_DIR,
+      LOFT_AGENT_HOOKS_FOLDER,
       POSIX_SCRIPT_FILE_NAME
     )
     try {

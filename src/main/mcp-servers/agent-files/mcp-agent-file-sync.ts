@@ -34,6 +34,7 @@ import {
   mcpAgentFileEntryName,
   mcpAgentFileHeldPath,
   mcpAgentFileMarkers,
+  legacyMcpAgentFileMarkers,
   mcpHostServerNameOfEntry,
   type McpAgentFileEntry
 } from './mcp-agent-file-entry'
@@ -41,6 +42,7 @@ import { McpAgentFileLedger, type McpAgentFileRecord } from './mcp-agent-file-le
 import {
   hasMcpServersTable,
   hasOwnJsonEntries,
+  hasOwnTomlBlock,
   isEmptyMcpAgentFile,
   mcpAgentFileServerNames,
   mcpAgentFileValue,
@@ -104,7 +106,8 @@ async function syncAgentFile(
   const edit: McpAgentFileEdit = {
     agent,
     format: location.format,
-    markers: mcpAgentFileMarkers(deps.userDataPath)
+    markers: mcpAgentFileMarkers(deps.userDataPath),
+    legacyMarkers: legacyMcpAgentFileMarkers(deps.userDataPath)
   }
   // A file Orca wrote where GROK_HOME (or the others) used to point loses its entries too.
   const { files } = await deps.ledger.read()
@@ -197,7 +200,7 @@ async function syncFileOnce(
     nothingToDo &&
     (base === null ||
       (edit.format === 'toml'
-        ? !base.includes(edit.markers.startMarker)
+        ? !hasOwnTomlBlock(edit, base)
         : !base.includes('ORCA_USER_DATA_PATH') ||
           !hasOwnJsonEntries(edit, base, deps.userDataPath)))
   ) {

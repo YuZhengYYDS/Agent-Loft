@@ -2,6 +2,7 @@ import { lstatSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   LEGACY_CLAUDE_USAGE_FILE,
+  LEGACY_CODEX_HOOKS_BACKUP_FILE,
   LEGACY_CODEX_USAGE_FILE,
   LEGACY_COMPOSIO_SETUP_HOMES_FILE,
   LEGACY_DEVICES_FILE,
@@ -45,7 +46,11 @@ import {
 } from './legacy-moves'
 import type { MigrationStep, MigrationStepContext, MigrationStepResult } from './migration-runner'
 import { moveCodexHomeBookkeeping, profileCodexHomes } from './codex-home-steps'
-import { PROFILE_FILE_NAMES, type ProfileFileName } from '../../shared/loft-persisted-names'
+import {
+  LOFT_AGENT_CONFIG_NAMES,
+  PROFILE_FILE_NAMES,
+  type ProfileFileName
+} from '../../shared/loft-persisted-names'
 
 export type ProfileMigrationContext = MigrationStepContext & { holders?: LegacyHolderHooks }
 
@@ -173,5 +178,20 @@ export const PROFILE_STEPS: readonly MigrationStep<ProfileMigrationContext>[] = 
     id: '1.8.0/codex-home-files',
     run: (context) =>
       legacyHolderDeferral(context) ?? moveCodexHomeBookkeeping(profileCodexHomes(context.root))
+  },
+  {
+    id: '1.8.0/codex-hooks-backup',
+    run: (context) => legacyHolderDeferral(context) ?? moveCodexHooksBackup(context)
   }
 ]
+
+/** The user's `~/.codex/hooks.json` from before Agent Loft first edited it (`codex-real-home-hooks`). */
+function moveCodexHooksBackup(context: ProfileMigrationContext): MigrationStepResult {
+  const dir = join(context.root, 'codex-real-home-hooks')
+  moveLegacyPath(
+    join(dir, LEGACY_CODEX_HOOKS_BACKUP_FILE),
+    join(dir, LOFT_AGENT_CONFIG_NAMES.codexHooksBackupFile),
+    { log: context.log }
+  )
+  return { status: 'done' }
+}

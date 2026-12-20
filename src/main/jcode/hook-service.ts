@@ -37,7 +37,7 @@ import {
   getJcodeRemoteManagedCommand,
   JCODE_HOOK_EVENTS
 } from './hook-settings'
-import { LEGACY_AGENT_HOOKS_DIR } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_HOOKS_DIR } from '../../shared/loft-persisted-names'
 
 function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   if (target === 'local' && process.platform === 'win32') {
@@ -197,7 +197,7 @@ export class JcodeHookService {
     // Remote hook execution assumes POSIX; Windows remotes are unsupported.
     const remoteConfigPath = getJcodeRemoteConfigPath(remoteHome)
     const remoteScriptFileName = getJcodePosixManagedScriptFileName()
-    const remoteScriptPath = `${remoteHome.replace(/\/+$/, '')}${LEGACY_AGENT_HOOKS_DIR}${remoteScriptFileName}`
+    const remoteScriptPath = `${remoteHome.replace(/\/+$/, '')}${LOFT_AGENT_HOOKS_DIR}${remoteScriptFileName}`
     try {
       const body = await readTextFileRemote(sftp, remoteConfigPath)
       const content = body === null ? '' : body

@@ -3,10 +3,8 @@ import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { AgentHookInstallStatus } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
-import {
-  CLAUDE_HOOK_PLUGIN_NAME,
-  LEGACY_CLAUDE_HOOK_PLUGIN_NAME
-} from '../../../shared/agent-hook-listener/providers/claude/claude-hook-plugin'
+import { CLAUDE_HOOK_PLUGIN_NAME } from '../../../shared/agent-hook-listener/providers/claude/claude-hook-plugin'
+import { LEGACY_CLAUDE_HOOK_PLUGIN } from '../../../shared/legacy/orca-persisted-names'
 import type { HooksConfig } from '../../agent-hooks/installation/configuration/hook-config-schema'
 import { writeHooksJsonAsync } from '../../agent-hooks/installation/configuration/hooks-json-write-async'
 
@@ -46,7 +44,7 @@ export function getClaudeHookPluginDir(userDataPath: string): string {
 }
 
 function legacyClaudeHookPluginDir(userDataPath: string): string {
-  return join(userDataPath, 'claude-hook-plugin', LEGACY_CLAUDE_HOOK_PLUGIN_NAME)
+  return join(userDataPath, 'claude-hook-plugin', LEGACY_CLAUDE_HOOK_PLUGIN)
 }
 
 /** A Claude started with a config folder Orca never hooked loads these through its pane's shell function. */

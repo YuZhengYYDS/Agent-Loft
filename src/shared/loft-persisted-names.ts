@@ -86,3 +86,50 @@ export const LOFT_PIPE_NAMES = {
   runtimeRpcPrefix: '\\\\.\\pipe\\loft-',
   agentPrefix: '\\\\.\\pipe\\loft-agent-'
 } as const
+
+/** The product name where 1.8.0 writes it into other programs (Claude Code theme, KWallet, OAuth, git). */
+export const LOFT_PRODUCT_NAME = 'Agent Loft'
+/** Author and committer email of chat checkpoint commits. */
+export const LOFT_CHECKPOINT_AUTHOR_EMAIL = 'agent-loft@users.noreply.github.com'
+
+/** `~/.agent-loft/agent-hooks`: hook scripts every agent's hook command runs. */
+export const LOFT_AGENT_HOOKS_FOLDER = 'agent-hooks'
+/** `${home}${LOFT_AGENT_HOOKS_DIR}<script>` on remote hosts. */
+export const LOFT_AGENT_HOOKS_DIR = `/${LOFT_DOT_DIR}/${LOFT_AGENT_HOOKS_FOLDER}/`
+/** `/var/tmp/agent-loft-managed-hooks-<uid>`: the managed-hook install lock's host token. */
+export const LOFT_MANAGED_HOOKS_TMP_PREFIX = 'agent-loft-managed-hooks-'
+/** `~/.agent-loft/managed-hook-install.lock`. */
+export const LOFT_MANAGED_HOOK_INSTALL_LOCK = 'managed-hook-install.lock'
+
+/** Hook files, plugins, block markers and ids Agent Loft writes into other programs' folders. */
+export const LOFT_AGENT_CONFIG_NAMES = {
+  copilotHookFile: 'agent-loft.json',
+  grokHookFile: 'agent-loft-status.json',
+  grokSymlinkCleanupSuffix: '.agent-loft-cleaned-symlink',
+  kiroHookFile: 'agent-loft-agent-status.json',
+  agentStatusExtensionFile: 'agent-loft-agent-status.ts',
+  piTitlebarExtensionFile: 'agent-loft-titlebar-spinner.ts',
+  piPrefillExtensionFile: 'agent-loft-prefill.ts',
+  piManagedExtensionMarker: '@agent-loft-managed-pi-extension',
+  piMcpServersExtensionFile: 'agent-loft-mcp-servers.ts',
+  opencodeStatusPlugin: 'agent-loft-opencode-status.js',
+  opencode2StatusPlugin: 'agent-loft-opencode2-status.js',
+  mimocodeStatusPlugin: 'agent-loft-mimocode-status.js',
+  codexHooksBackupFile: 'hooks.json.pre-agent-loft',
+  claudeHookPlugin: 'agent-loft-status-hooks',
+  claudeAgentViewFile: 'agent-loft-agent-view.json',
+  claudeManagedFile: 'agent-loft-managed.json',
+  /** `<claude config>/themes/agent-loft.json`, selected as `custom:agent-loft`. */
+  claudeThemeFile: 'agent-loft.json',
+  hermesVisualsSectionId: 'loft.inline-visuals',
+  managedPluginMarker: 'Managed by Agent Loft. Do not edit; changes may be overwritten.',
+  dshBlockStart: '# >>> agent-loft-managed-dsh-hooks (managed by Agent Loft; do not edit) >>>',
+  dshBlockEnd: '# <<< agent-loft-managed-dsh-hooks <<<',
+  dshRowId: 'agent-loft-agent-hooks',
+  kimiBlockStart: '# >>> agent-loft-managed-kimi-hooks (managed by Agent Loft; do not edit) >>>',
+  kimiBlockEnd: '# <<< agent-loft-managed-kimi-hooks <<<',
+  mcpBlockStart: '# BEGIN AGENT LOFT MCP SERVERS',
+  mcpBlockEnd: '# END AGENT LOFT MCP SERVERS'
+} as const
+/** `name` of each hook entry in Kiro hook lists: `agent-loft-agent-status-<trigger>`. */
+export const LOFT_KIRO_HOOK_NAME_PREFIX = 'agent-loft-agent-status-'

@@ -21,10 +21,19 @@ import {
   withClaudeThemeOwnership,
   type ClaudeThemeOwnership
 } from './claude-code-theme-ownership'
-import { LEGACY_PRODUCT_NAME } from '../../../shared/legacy/orca-persisted-names'
-import { LOFT_DOT_DIR } from '../../../shared/loft-persisted-names'
+import {
+  LEGACY_CLAUDE_THEME_SETTING,
+  LEGACY_CLAUDE_THEME_FILE,
+  LEGACY_PRODUCT_NAME
+} from '../../../shared/legacy/orca-persisted-names'
+import {
+  LOFT_AGENT_CONFIG_NAMES,
+  LOFT_DOT_DIR,
+  LOFT_PRODUCT_NAME
+} from '../../../shared/loft-persisted-names'
 
-const THEME_SETTING = 'custom:orca'
+const THEME_FILE = LOFT_AGENT_CONFIG_NAMES.claudeThemeFile
+const THEME_SETTING = `custom:${THEME_FILE.replace(/\.json$/, '')}`
 // Why only these: colorblind and ANSI-only themes, and the user's own custom ones, were picked on purpose.
 const REPLACEABLE_THEMES = new Set(['dark', 'light', 'auto'])
 
@@ -33,7 +42,45 @@ export type ClaudeCodeThemeSyncTarget =
   | { enabled: false; terminalBase: string }
 
 function themeFilePath(configDir: string): string {
-  return join(configDir, 'themes', 'orca.json')
+  return join(configDir, 'themes', THEME_FILE)
+}
+
+/**
+ * 1.7.x's theme: a selection of it moves to the 1.8.0 file (same look, new name) and the old file,
+ * once nothing here selects it, goes. Any other selection stays as the user left it.
+ */
+async function adoptLegacyTheme(configDir: string): Promise<string[]> {
+  const legacyPath = join(configDir, 'themes', LEGACY_CLAUDE_THEME_FILE)
+  const legacy = readHooksJson(legacyPath)
+  if (typeof legacy?.base !== 'string' || legacy.name !== LEGACY_PRODUCT_NAME) {
+    return []
+  }
+  const settingsPath = join(configDir, 'settings.json')
+  const settings = readHooksJson(settingsPath)
+  const replaced: string[] = []
+  if (settings?.theme === LEGACY_CLAUDE_THEME_SETTING) {
+    const overrides = (legacy.overrides ?? {}) as Record<string, string>
+    // The file goes first so settings never name a theme Claude Code cannot load.
+    replaced.push(
+      ...(await writeThemeFile(configDir, {
+        name: LOFT_PRODUCT_NAME,
+        base: legacy.base,
+        overrides
+      }))
+    )
+    await withClaudeThemeOwnership(configDir, async () => {
+      const current = readHooksJson(settingsPath)
+      if (current?.theme === LEGACY_CLAUDE_THEME_SETTING) {
+        writeHooksJson(settingsPath, { ...current, theme: THEME_SETTING })
+      }
+    })
+  }
+  const after = readHooksJson(settingsPath)
+  // Unreadable settings might still select it.
+  if (after && after.theme !== LEGACY_CLAUDE_THEME_SETTING) {
+    await rm(legacyPath, { force: true })
+  }
+  return replaced
 }
 
 /** Atomic so Claude Code's theme watcher never reads a half-written file. */
@@ -71,8 +118,12 @@ async function applyToConfigDir(
   owner: string,
   recorded: ClaudeThemeOwnership | undefined
 ): Promise<string[]> {
+  const adopted = await adoptLegacyTheme(configDir).catch((error: unknown) => {
+    console.warn(`[claude-theme] Could not move the 1.7.x theme in ${configDir}:`, error)
+    return [] as string[]
+  })
   // The file goes first so settings never name a theme Claude Code cannot load.
-  const replaced = await writeThemeFile(configDir, theme)
+  const replaced = [...adopted, ...(await writeThemeFile(configDir, theme))]
   const settingsPath = join(configDir, 'settings.json')
   const unlocked = readHooksJson(settingsPath)
   if (!unlocked) {
@@ -140,7 +191,7 @@ function releasedTheme(previousTheme: string | null, terminalBase: string): Clau
   // Claude Code's own default is dark; `auto` follows the terminal background.
   const base =
     previousTheme === null ? 'dark' : previousTheme === 'auto' ? terminalBase : previousTheme
-  return { name: LEGACY_PRODUCT_NAME, base, overrides: {} }
+  return { name: LOFT_PRODUCT_NAME, base, overrides: {} }
 }
 
 /** Writes the replaced theme back into settings.json; the theme to show running sessions, if it reverted. */
@@ -183,7 +234,8 @@ async function restoreConfigDir(
     (error: unknown) => (isDefinitiveAbsence(error) ? ('gone' as const) : ('unreadable' as const))
   )
   const settingsPath = join(configDir, 'settings.json')
-  return await withClaudeThemeOwnership(configDir, async ({ entry, save }) => {
+  const adopted = dirState === 'present' ? await adoptLegacyTheme(configDir).catch(() => []) : []
+  const restore = await withClaudeThemeOwnership(configDir, async ({ entry, save }) => {
     if (!entry || entry.owner !== recorded.owner) {
       return { restored: true, replaced: [] }
     }
@@ -207,8 +259,9 @@ async function restoreConfigDir(
     return { restored: true, replaced }
   }).catch((error: unknown) => {
     console.warn(`[claude-theme] Could not restore ${settingsPath} yet:`, error)
-    return { restored: false, replaced: [] }
+    return { restored: false, replaced: [] as string[] }
   })
+  return { ...restore, replaced: [...adopted, ...restore.replaced] }
 }
 
 /** Where Claude Code runs from Orca: the user's own folder, account homes, and folders hooks reported. */

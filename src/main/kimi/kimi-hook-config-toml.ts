@@ -11,7 +11,11 @@ import {
   type ManagedTomlRegion,
   type RecognizedManagedTable
 } from '../agent-hooks/installation/configuration/managed-toml-ownership'
-import { LEGACY_KIMI_BLOCK_START } from '../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_KIMI_BLOCK_END,
+  LEGACY_KIMI_BLOCK_START
+} from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
 
 export const KIMI_HOOK_EVENTS = [
   'SessionStart',
@@ -26,8 +30,13 @@ export const KIMI_HOOK_EVENTS = [
 ] as const
 
 const MARKERS: ManagedTomlMarkers = {
+  startMarker: LOFT_AGENT_CONFIG_NAMES.kimiBlockStart,
+  endMarker: LOFT_AGENT_CONFIG_NAMES.kimiBlockEnd
+}
+// 1.7.x's block: still ours, so install and remove strip it too.
+const LEGACY_MARKERS: ManagedTomlMarkers = {
   startMarker: LEGACY_KIMI_BLOCK_START,
-  endMarker: '# <<< orca-managed-kimi-hooks <<<'
+  endMarker: LEGACY_KIMI_BLOCK_END
 }
 const HOOK_TABLE_HEADER = '[[hooks]]'
 
@@ -109,6 +118,7 @@ function findOwnedRegions(
 ): ManagedTomlRegion[] {
   return [
     ...findManagedTomlBlocks(configText, MARKERS),
+    ...findManagedTomlBlocks(configText, LEGACY_MARKERS),
     ...recognizeManagedTables(configText, isManagedCommand)
   ]
 }

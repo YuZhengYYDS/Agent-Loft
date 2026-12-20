@@ -14,11 +14,15 @@ import {
 } from './prefill-extension-source'
 import { LOFT_PI_EXTENSION_FILE, getPiTitlebarExtensionSource } from './titlebar-extension-source'
 import { safeRemoveOverlay } from '../../pty/scrollback/overlay-mirror'
+import {
+  isManagedPiExtensionSource,
+  removeLegacyPiExtensions,
+  withManagedPiExtensionMarker
+} from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
 import { migrateLegacyOmpOverlayState } from './legacy-omp-overlay-migration'
 import type { PiAgentKind } from '../../../shared/agent-launch/catalog/pi-agent-kind'
 
 const PI_AGENT_SUBDIR = 'agent'
-export const ORCA_MANAGED_EXTENSION_MARKER = '@orca-managed-pi-extension'
 const OMP_MANAGED_STATUS_EXTENSION_DIR = 'omp-managed-status-extension'
 
 type ManagedExtensionWriteResult = 'written' | 'skipped-user-owned' | 'failed'
@@ -53,10 +57,8 @@ function toSafeOverlayDirName(ptyId: string): string {
   return createHash('sha256').update(ptyId).digest('hex').slice(0, 32)
 }
 
-export function withLoftManagedExtensionMarker(source: string): string {
-  return source.includes(ORCA_MANAGED_EXTENSION_MARKER)
-    ? source
-    : `// ${ORCA_MANAGED_EXTENSION_MARKER}\n${source}`
+export function withOrcaManagedExtensionMarker(source: string): string {
+  return withManagedPiExtensionMarker(source)
 }
 
 export class PiTitlebarExtensionService {
@@ -92,7 +94,7 @@ export class PiTitlebarExtensionService {
     if (installed === source) {
       return 'written'
     }
-    if (installed !== undefined && !installed.includes(ORCA_MANAGED_EXTENSION_MARKER)) {
+    if (installed !== undefined && !isManagedPiExtensionSource(installed)) {
       return 'skipped-user-owned'
     }
 
@@ -141,6 +143,9 @@ export class PiTitlebarExtensionService {
     const statusExtensionPath = join(extensionsDir, LOFT_PI_AGENT_STATUS_EXTENSION_FILE)
     const statusSource = withLoftManagedExtensionMarker(getPiAgentStatusExtensionSource(kind))
     const statusResult = this.writeManagedExtension(statusExtensionPath, statusSource)
+    if (statusResult === 'written') {
+      removeLegacyPiExtensions(extensionsDir)
+    }
 
     return {
       extensionDir: extensionsDir,

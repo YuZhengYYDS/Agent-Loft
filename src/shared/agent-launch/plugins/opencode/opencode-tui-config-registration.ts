@@ -2,7 +2,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { applyEdits, parseTree, type Edit, type ParseError } from 'jsonc-parser'
-import { editJsoncPath, findActiveJsonNode } from '../../../json/jsonc-edit'
+import { editJsoncPath, findActiveJsonNode, removeJsonNode } from '../../../json/jsonc-edit'
 import { splitByteOrderMark } from '../../../text/byte-order-mark'
 import {
   writeCanonicalOpenCodePluginAtomically,
@@ -65,4 +65,41 @@ export function registerOpenCodeTuiPlugin(
       ? writeCanonicalOpenCodePluginAtomically
       : writeOverlayOpenCodePluginAtomically
   write(configPath, bom + updated)
+}
+
+/** Drops `entry` from 1.x's TUI plugin list, keeping every other item and comment. */
+export function unregisterOpenCodeTuiPlugin(
+  configDir: string,
+  entry: string,
+  ownership: 'canonical' | 'overlay'
+): void {
+  const href = pathToFileURL(entry).href
+  for (const configPath of ['tui.jsonc', 'tui.json'].map((name) => join(configDir, name))) {
+    if (!existsSync(configPath)) {
+      continue
+    }
+    const { bom, text } = splitByteOrderMark(readFileSync(configPath, 'utf8'))
+    const errors: ParseError[] = []
+    const list = findActiveJsonNode(parseTree(text, errors, { allowTrailingComma: true }), [
+      'plugin'
+    ])
+    if (errors.length || list?.type !== 'array') {
+      continue
+    }
+    const items = list.children ?? []
+    let next = text
+    // Back to front: a removal only edits text after the previous item.
+    for (let index = items.length - 1; index >= 0; index--) {
+      if (items[index].type === 'string' && items[index].value === href) {
+        next = removeJsonNode(next, items[index], items[index - 1])
+      }
+    }
+    if (next !== text) {
+      const write =
+        ownership === 'canonical'
+          ? writeCanonicalOpenCodePluginAtomically
+          : writeOverlayOpenCodePluginAtomically
+      write(configPath, bom + next)
+    }
+  }
 }

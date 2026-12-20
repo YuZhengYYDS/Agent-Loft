@@ -1,12 +1,14 @@
 // Pi's terminal: an extension Orca loads with it registers the host list's servers for that run.
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { piMcpServersConfig, piMcpServersExtensionSource } from '../../bots/bot-tools-pi'
 import {
   getDefaultPiAgentDir,
-  ORCA_MANAGED_EXTENSION_MARKER,
-  withLoftManagedExtensionMarker
+  withOrcaManagedExtensionMarker
 } from '../../pi/managed-extensions/titlebar-extension-service'
+import { isManagedPiExtensionSource } from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
+import { LEGACY_PI_MCP_SERVERS_EXTENSION_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 import { writePluginFileAtomically } from '../../plugins/installation/plugin-atomic-file-write'
 import {
   cliRefusal,
@@ -22,7 +24,14 @@ import {
 } from './terminal-mcp-delivery'
 
 export const PI_TERMINAL_MCP_SERVERS_ENV = 'ORCA_PI_MCP_SERVERS'
-const PI_TERMINAL_MCP_EXTENSION_FILE = 'orca-mcp-servers.ts'
+const PI_TERMINAL_MCP_EXTENSION_FILE = LOFT_AGENT_CONFIG_NAMES.piMcpServersExtensionFile
+
+async function removeManagedPiExtension(path: string): Promise<void> {
+  const installed = await readFile(path, 'utf8').catch(() => undefined)
+  if (installed !== undefined && isManagedPiExtensionSource(installed)) {
+    await unlink(path).catch(() => {})
+  }
+}
 
 /** Writes Orca's marked extension into the Pi agent dir; a user's own file of that name stays. */
 async function installPiMcpExtension(agentDir: string): Promise<boolean> {
@@ -36,11 +45,13 @@ async function installPiMcpExtension(agentDir: string): Promise<boolean> {
     if (installed === source) {
       return true
     }
-    if (installed !== undefined && !installed.includes(ORCA_MANAGED_EXTENSION_MARKER)) {
+    if (installed !== undefined && !isManagedPiExtensionSource(installed)) {
       return false
     }
     await mkdir(dir, { recursive: true })
     await writePluginFileAtomically(path, source)
+    // 1.7.x's copy would register the servers a second time.
+    await removeManagedPiExtension(join(dir, LEGACY_PI_MCP_SERVERS_EXTENSION_FILE))
     return true
   } catch {
     return false

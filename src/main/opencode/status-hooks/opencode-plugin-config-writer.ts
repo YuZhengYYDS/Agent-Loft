@@ -12,6 +12,7 @@ import {
   writeOpenCodeTuiPlugin,
   writeOpenCodeTuiPluginDirectory
 } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
+import { removeLegacyOpenCodeStatusPlugin } from '../../../shared/agent-launch/plugins/opencode/opencode-legacy-plugins'
 
 let cachedSourceBytes: { source: string; bytes: Buffer } | null = null
 
@@ -53,5 +54,10 @@ export function writeOpenCodePluginConfig(options: {
       ? writeOverlayOpenCodePluginAtomically
       : writeCanonicalOpenCodePluginAtomically
     write(pluginPath, source)
+  }
+  try {
+    removeLegacyOpenCodeStatusPlugin(options.configDir, options.pluginFileName, options.ownership)
+  } catch (error) {
+    console.warn('[OpenCode] Failed to remove the 1.7.x status plugin:', options.configDir, error)
   }
 }

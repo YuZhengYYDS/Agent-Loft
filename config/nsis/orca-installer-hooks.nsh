@@ -221,7 +221,7 @@
       nsExec::Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --orca-uninstall-release-wsl-holders'
       Pop $0
     ${endIf}
-    ; Agent hook entries call the ~/.orca\agent-hooks scripts by bare path. Those scripts outlive the
+    ; Agent hook entries call the ~/.agent-loft\agent-hooks scripts by bare path. Those scripts outlive the
     ; app, but once that folder is removed every agent fails a hook per event, so the last Orca for
     ; this user takes the entries out. Another install, or an unreadable registry, keeps them.
     ; Best effort: the exit code never blocks uninstall.

@@ -38,13 +38,30 @@ import {
 import {
   clearGrokSymlinkCleanupMarker,
   matchesRecordedGrokSymlinkCleanup,
-  recordGrokSymlinkCleanup
+  recordGrokSymlinkCleanup,
+  renameGrokSymlinkCleanupMarker
 } from './grok-hook-symlink-cleanup-marker'
 import { LEGACY_GROK_HOOK_FILE } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
+import { createManagedCommandMatcher } from '../agent-hooks/installation/commands/managed-hook-command-matching'
+import { retireLegacyHookFile } from '../agent-hooks/installation/configuration/legacy-hook-file'
 
 function getConfigPath(): string {
   // Use Grok's selected home and a dedicated managed file so unrelated user hook files stay untouched.
-  return join(resolveGrokHomeDir(), 'hooks', LEGACY_GROK_HOOK_FILE)
+  return join(resolveGrokHomeDir(), 'hooks', LOFT_AGENT_CONFIG_NAMES.grokHookFile)
+}
+
+// 1.7.x's file, which a 1.7.x app still running may write again.
+function retireLegacyConfig(): void {
+  const legacyPath = join(resolveGrokHomeDir(), 'hooks', LEGACY_GROK_HOOK_FILE)
+  const outcome = retireLegacyHookFile(
+    legacyPath,
+    getConfigPath(),
+    createManagedCommandMatcher(getGrokManagedScriptFileName())
+  )
+  if (outcome === 'moved') {
+    renameGrokSymlinkCleanupMarker(legacyPath, getConfigPath())
+  }
 }
 
 function isSymbolicLinkSync(configPath: string): boolean {
@@ -132,6 +149,7 @@ export class GrokHookService {
   }
 
   install(options?: { userInitiated?: boolean }): AgentHookInstallStatus {
+    retireLegacyConfig()
     const configPath = getConfigPath()
     const scriptPath = getGrokManagedScriptPath()
     const snapshot = readHooksJsonWithRaw(configPath)
@@ -203,6 +221,7 @@ export class GrokHookService {
   }
 
   async remove(): Promise<AgentHookInstallStatus> {
+    retireLegacyConfig()
     const configPath = getConfigPath()
     if (process.platform === 'win32') {
       unregisterGrokHookOwnerSync()
@@ -234,6 +253,7 @@ export class GrokHookService {
   }
 
   async removeAsync(): Promise<AgentHookInstallStatus> {
+    retireLegacyConfig()
     const configPath = getConfigPath()
     const ownsWindowsHook = process.platform === 'win32'
     let peerOwnsWindowsHook = false

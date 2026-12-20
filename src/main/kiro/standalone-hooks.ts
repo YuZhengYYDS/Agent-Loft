@@ -15,6 +15,7 @@ import {
   buildKiroStandaloneHooksFile,
   getKiroStandaloneHooksFileConflict,
   getKiroStandaloneHooksFilePath,
+  getLegacyKiroStandaloneHooksFilePath,
   KIRO_STANDALONE_HOOK_TRIGGERS,
   readManagedKiroStandaloneTriggers,
   removeManagedKiroStandaloneHooks
@@ -64,6 +65,7 @@ export function getKiroStandaloneHooksStatus(): AgentHookInstallStatus {
 }
 
 export function installKiroStandaloneHooks(command: string): AgentHookInstallStatus {
+  removeManagedHooksFrom(getLegacyKiroStandaloneHooksFilePath())
   const configPath = getKiroStandaloneHooksFilePath()
   const { raw, config } = readHooksJsonWithRaw(configPath)
   // A file someone else wrote at Orca's name keeps its hooks.
@@ -93,8 +95,7 @@ export async function installKiroStandaloneHooksRemote(
   }
 }
 
-export function removeKiroStandaloneHooks(): AgentHookInstallStatus {
-  const configPath = getKiroStandaloneHooksFilePath()
+function removeManagedHooksFrom(configPath: string): void {
   const { config } = readHooksJsonWithRaw(configPath)
   if (config && readManagedKiroStandaloneTriggers(config).size > 0) {
     if (getKiroStandaloneHooksFileConflict(config) === null) {
@@ -103,6 +104,11 @@ export function removeKiroStandaloneHooks(): AgentHookInstallStatus {
       writeHooksJson(configPath, removeManagedKiroStandaloneHooks(config))
     }
   }
+}
+
+export function removeKiroStandaloneHooks(): AgentHookInstallStatus {
+  removeManagedHooksFrom(getLegacyKiroStandaloneHooksFilePath())
+  removeManagedHooksFrom(getKiroStandaloneHooksFilePath())
   return getKiroStandaloneHooksStatus()
 }
 

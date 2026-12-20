@@ -1,7 +1,7 @@
 // Honor JCODE_HOME so hooks land in the config jcode actually reads.
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
+import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 
 const JCODE_SCRIPT_BASE = 'jcode-hook'
 
@@ -38,7 +38,7 @@ export function getJcodeManagedScriptPath(): string {
 }
 
 export function getSharedJcodeScriptPath(scriptFileName: string): string {
-  return join(homedir(), LEGACY_DOT_DIR, 'agent-hooks', scriptFileName)
+  return getSharedManagedScriptPath(scriptFileName)
 }
 
 // jcode tokenizes commands before direct execution; quote paths to preserve Windows separators and spaces.

@@ -9,6 +9,7 @@ import type { AntigravityEvent } from './hook-events'
 import { getManagedScript } from './hook-script'
 import { buildInstalledConfig, createAntigravityManagedCommandMatcher } from './hooks-json-bundle'
 import { installRemoteAntigravityTuiStateSettings } from './tui-state-settings'
+import { LOFT_AGENT_HOOKS_DIR } from '../../shared/loft-persisted-names'
 
 const MAX_REMOTE_INSTALL_CAS_ATTEMPTS = 3
 
@@ -29,7 +30,7 @@ export async function installAntigravityHooksRemote(
 ): Promise<AgentHookInstallStatus> {
   const home = remoteHome.replace(/\/$/, '')
   const remoteConfigPath = `${home}/.gemini/config/hooks.json`
-  const remoteScriptPath = `${home}/.orca/agent-hooks/antigravity-hook.sh`
+  const remoteScriptPath = `${home}${LOFT_AGENT_HOOKS_DIR}antigravity-hook.sh`
   try {
     const isManagedCommand = createAntigravityManagedCommandMatcher()
     for (let attempt = 0; attempt < MAX_REMOTE_INSTALL_CAS_ATTEMPTS; attempt++) {

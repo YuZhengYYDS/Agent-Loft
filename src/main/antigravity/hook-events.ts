@@ -1,4 +1,6 @@
-export const ANTIGRAVITY_HOOK_BUNDLE_NAME = 'orca-status'
+import { LEGACY_ANTIGRAVITY_HOOK_BUNDLE } from '../../shared/legacy/orca-persisted-names'
+
+export const ANTIGRAVITY_HOOK_BUNDLE_NAME = LEGACY_ANTIGRAVITY_HOOK_BUNDLE
 
 export const ANTIGRAVITY_EVENTS = [
   {

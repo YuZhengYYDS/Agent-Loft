@@ -17,6 +17,7 @@ import {
   HERMES_PLUGIN_NAME,
   HERMES_SESSION_ENV_DIR
 } from './hermes-managed-plugin-source'
+import { hasManagedPluginMarker } from '../agent-hooks/installation/managed-plugin-marker'
 
 const RELOAD_TIMEOUT_MS = 15_000
 const IDENTIFY_TIMEOUT_MS = 2_000
@@ -203,10 +204,11 @@ async function pluginFilesCurrent(home: string): Promise<boolean> {
     )
   )
   // Orca owns the plugin only when both files say so (as getPluginFilesState decides).
-  if (!manifest?.includes(HERMES_PLUGIN_MARKER) || !init?.includes(HERMES_PLUGIN_MARKER)) {
+  if (!hasManagedPluginMarker(manifest) || !hasManagedPluginMarker(init) || !init) {
     return false
   }
-  if (!init.includes(HERMES_PLUGIN_GENERATION)) {
+  // A 1.7.x copy carries the old marker: rewrite it under the new one.
+  if (!init.includes(HERMES_PLUGIN_GENERATION) || !init.includes(HERMES_PLUGIN_MARKER)) {
     await writeFile(join(dir, 'plugin.yaml'), getPluginManifest(), 'utf-8')
     await writeFile(join(dir, '__init__.py'), getPluginInitSource(), 'utf-8')
   }

@@ -9,12 +9,12 @@ from pathlib import Path
 
 
 def _check_hook_owner(script: Path) -> None:
-    # agent-view-binding-plan.ts uses this exact owner for orca-agent-view.json.
-    # Changing it would prevent cleanup of shortcuts we previously installed.
+    # agent-view-binding-plan.ts keeps this exact owner in agent-loft-agent-view.json (1.7.x wrote
+    # it in orca-agent-view.json). Changing it would prevent cleanup of shortcuts we previously installed.
     text = script.read_text(encoding="utf-8")
     if (text.count("stablyai/orca") != 1
-            or '{owner:"stablyai/orca/claude-agent-view"}' not in text
-            or '"orca-agent-view.json"' not in text):
+            or '"stablyai/orca/claude-agent-view"' not in text
+            or '"agent-loft-agent-view.json"' not in text):
         raise ValueError(f"Recheck Claude shortcut ownership in {script}")
 
 

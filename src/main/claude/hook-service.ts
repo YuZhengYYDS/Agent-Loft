@@ -1,9 +1,7 @@
 import { rmSync } from 'node:fs'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import {
-  listClaudeProfileHomes,
-  listClaudeProfileHomesAsync
-} from '../claude-accounts/profiles/claude-profile-homes'
+// oxfmt-ignore
+import { listClaudeProfileHomes, listClaudeProfileHomesAsync } from '../claude-accounts/profiles/claude-profile-homes'
 import type { AgentHookSource } from '../../shared/agent-hook-listener/transport/agent-hook-relay'
 import type { SFTPWrapper } from 'ssh2'
 import type {
@@ -65,6 +63,7 @@ import {
   OPENCLAUDE_MANAGED_HOOK_PLAN,
   type ClaudeManagedHookPlan
 } from './hooks/claude-managed-hook-events'
+import { LOFT_AGENT_HOOKS_DIR } from '../../shared/loft-persisted-names'
 
 type ClaudeHookServiceOptions = {
   agent: AgentHookInstallStatus['agent']
@@ -244,7 +243,7 @@ export class ClaudeHookService {
     // Remote hook installation targets POSIX hosts regardless of the client platform.
     const remoteConfigPath = getRemoteConfigPath(remoteHome, this.options.settings)
     const remoteScriptFileName = getPosixManagedScriptFileName(this.options.settings)
-    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/${remoteScriptFileName}`
+    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}${LOFT_AGENT_HOOKS_DIR}${remoteScriptFileName}`
     try {
       const config = await readHooksJsonRemote(sftp, remoteConfigPath)
       if (!config) {

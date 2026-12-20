@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, renameSync, rmSync } from 'node:fs'
 import {
   observedExistsSync as existsSync,
   readObservedFileSync as readFileSync
@@ -18,6 +18,7 @@ import {
   normalizeCodexTrustSourcePath as normalizeCodexHookSourcePath
 } from '../../trust/identity/codex-trust-identity'
 import { LEGACY_CODEX_HOOKS_BACKUP_FILE } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../../../shared/loft-persisted-names'
 
 export function getRealHomeHooksJsonPath(): string {
   return join(getSystemCodexHomePath(), 'hooks.json')
@@ -76,6 +77,20 @@ export function assertHooksJsonGeneration(
   }
 }
 
+/** `hooks.json.pre-orca` → `hooks.json.pre-agent-loft`; an existing new backup wins. */
+export function moveLegacyCodexHooksBackup(backupDir: string): void {
+  const legacyPath = join(backupDir, LEGACY_CODEX_HOOKS_BACKUP_FILE)
+  const backupPath = join(backupDir, LOFT_AGENT_CONFIG_NAMES.codexHooksBackupFile)
+  if (!existsSync(legacyPath)) {
+    return
+  }
+  if (existsSync(backupPath)) {
+    rmSync(legacyPath, { force: true })
+  } else {
+    renameSync(legacyPath, backupPath)
+  }
+}
+
 export function backupRealHomeHooksJsonOnce(
   userDataPath: string,
   previousRaw: string | null
@@ -84,7 +99,9 @@ export function backupRealHomeHooksJsonOnce(
     return
   }
   const backupDir = getRealHomeHookStateDir(userDataPath)
-  const backupPath = join(backupDir, LEGACY_CODEX_HOOKS_BACKUP_FILE)
+  const backupPath = join(backupDir, LOFT_AGENT_CONFIG_NAMES.codexHooksBackupFile)
+  // 1.7.x's backup holds the user's hooks.json from before Agent Loft first edited it.
+  moveLegacyCodexHooksBackup(backupDir)
   if (existsSync(backupPath)) {
     return
   }

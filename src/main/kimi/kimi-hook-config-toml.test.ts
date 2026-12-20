@@ -9,12 +9,17 @@ import {
   removeManagedKimiHooks,
   type ManagedCommandMatcher
 } from './kimi-hook-config-toml'
+import {
+  LEGACY_KIMI_BLOCK_END,
+  LEGACY_KIMI_BLOCK_START
+} from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
 
 const COMMAND =
-  "if [ -x '/home/u/.orca/agent-hooks/kimi-hook.sh' ]; then /bin/sh '/home/u/.orca/agent-hooks/kimi-hook.sh'; fi"
+  "if [ -x '/home/u/.agent-loft/agent-hooks/kimi-hook.sh' ]; then /bin/sh '/home/u/.agent-loft/agent-hooks/kimi-hook.sh'; fi"
 const isManaged = (command: string | undefined): boolean =>
   typeof command === 'string' && command.includes('agent-hooks/kimi-hook.sh')
-const START_MARKER = '# >>> orca-managed-kimi-hooks (managed by Orca; do not edit) >>>'
+const START_MARKER = LOFT_AGENT_CONFIG_NAMES.kimiBlockStart
 
 function install(
   configText: string,
@@ -30,7 +35,8 @@ function install(
 
 /** Drops only the `# <<< ... <<<` line, the hand-edit that orphans the block. */
 function deleteEndMarker(text: string): string {
-  return text.replace(/\r?\n# <<< orca-managed-kimi-hooks <<<(?=\r?\n|$)/, '')
+  const end = LOFT_AGENT_CONFIG_NAMES.kimiBlockEnd.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return text.replace(new RegExp(String.raw`\r?\n${end}(?=\r?\n|$)`), '')
 }
 
 // #18861: an orphaned start marker used to make every following byte "managed".
@@ -153,7 +159,7 @@ describe('inline hooks array', () => {
 })
 
 describe('TOML basic-string command ownership', () => {
-  const posixCommand = wrapPosixHookCommand('/home/u/.orca/agent-hooks/kimi-hook.sh')
+  const posixCommand = wrapPosixHookCommand('/home/u/.agent-loft/agent-hooks/kimi-hook.sh')
   const isManagedPosix = createManagedCommandMatcher('kimi-hook.sh')
   const installPosix = (configText: string): string =>
     install(configText, posixCommand, isManagedPosix)
@@ -171,5 +177,26 @@ describe('TOML basic-string command ownership', () => {
     const reinstalled = installPosix(deleteEndMarker(first))
     expect(reinstalled).toBe(first)
     expect(reinstalled.match(/^\[\[hooks\]\]$/gm)).toHaveLength(9)
+  })
+})
+
+describe('1.7.x block', () => {
+  const legacyBlock = buildManagedKimiHooksBlock(COMMAND)
+    .replace(LOFT_AGENT_CONFIG_NAMES.kimiBlockStart, LEGACY_KIMI_BLOCK_START)
+    .replace(LOFT_AGENT_CONFIG_NAMES.kimiBlockEnd, LEGACY_KIMI_BLOCK_END)
+  const user = 'default_model = "x"\n\n[[hooks]]\nevent = "Stop"\ncommand = "node mine.mjs"\n'
+
+  it('install swaps it for the new block, keeps user tables, and a rerun is a no-op', () => {
+    const installed = install(`${user}\n${legacyBlock}\n`)
+    expect(installed).not.toContain(LEGACY_KIMI_BLOCK_START)
+    expect(installed).not.toContain(LEGACY_KIMI_BLOCK_END)
+    expect(installed.startsWith(user)).toBe(true)
+    expect(installed.match(/^\[\[hooks\]\]$/gm)).toHaveLength(KIMI_HOOK_EVENTS.length + 1)
+    expect(install(installed)).toBe(installed)
+  })
+
+  it('remove strips it beside the new block', () => {
+    const both = `${install(user)}\n${legacyBlock}\n`
+    expect(removeManagedKimiHooks(both, isManaged).text).toBe(user)
   })
 })

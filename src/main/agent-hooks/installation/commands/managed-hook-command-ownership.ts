@@ -10,6 +10,8 @@ import {
   WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD,
   WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD
 } from '../scripts/hook-stdin-contract'
+// oxfmt-ignore
+import { HOOK_FORM_MARKER_PREFIX, HOOK_SCRIPT_DOT_DIR_PATTERN, RUNTIME_HOME_WINDOWS_BRANCH } from './hook-script-dot-dirs'
 
 const SHELL_METACHAR_PATTERN = /[;&|<>\r\n`]|(?:\$\()/
 const DIRECT_POSIX_SHELL_PREFIX = /^(?:\/bin\/sh|sh|bash)[ \t]+/
@@ -29,11 +31,13 @@ const WINDOWS_CMD_DIRECT_LAUNCHER =
 const POWERSHELL_ENV_ASSIGNMENT = /^\$env:[A-Za-z_][A-Za-z0-9_]*\s*=\s*'(?:[^']|'')*';\s*/i
 const POWERSHELL_TEST_PATH_BRANCH =
   /^if\s*\(\s*Test-Path\s+-LiteralPath\s+'((?:[^']|'')+)'\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*'((?:[^']|'')+)';\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
-const POWERSHELL_HOME_BRANCH =
-  /^(?:\$homePath\s*=\s*\$env:HOME\s+-replace\s+'\^\/\(\[A-Za-z\]\)\/',\s*'\$1:\/';\s*\$scriptPath\s*=\s*Join-Path\s+\$homePath|\$scriptPath\s*=\s*Join-Path\s+\$env:USERPROFILE)\s+'\.orca\\agent-hooks\\([^'\\]+)';\s*if\s*\(\s*Test-Path\s+-LiteralPath\s+\$scriptPath\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*\$scriptPath;\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
+const POWERSHELL_HOME_BRANCH = new RegExp(
+  String.raw`^(?:\$homePath\s*=\s*\$env:HOME\s+-replace\s+'\^\/\(\[A-Za-z\]\)\/',\s*'\$1:\/';\s*\$scriptPath\s*=\s*Join-Path\s+\$homePath|\$scriptPath\s*=\s*Join-Path\s+\$env:USERPROFILE)\s+'${HOOK_SCRIPT_DOT_DIR_PATTERN}\\agent-hooks\\([^'\\]+)';\s*if\s*\(\s*Test-Path\s+-LiteralPath\s+\$scriptPath\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*\$scriptPath;\s*exit\s+\$LASTEXITCODE\s*\}(.*)$`,
+  'i'
+)
 const POSIX_WRAPPER_LEADING_PREFIXES = [
   new RegExp(`^${escapeRegExp(POSIX_HOOK_ASYNC_FLAG)}`),
-  /^:\s+orca-agent-hook-form=\d+;\s*/,
+  HOOK_FORM_MARKER_PREFIX,
   new RegExp(`^${escapeRegExp(HOOK_PARENT_CAPTURE)}`),
   /^\[ -n "\$\{(?:AGENT_LOFT|ORCA)_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
 ]
@@ -203,12 +207,8 @@ function isLoftRuntimeHomeFallback(fallback: string): boolean {
   return match !== null && isLoftPosixFallback(match[1]) && isLoftPosixFallback(match[2])
 }
 
-function isLoftRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
-  const outer = branch
-    .trim()
-    .match(
-      /^if\s+\[\s+-f\s+("\$\{HOME-\}\/\.orca\/agent-hooks\/[^"]+")\s+\];\s+then\s+case\s+"\$\{HOME-\}"\s+in\s+[\s\S]+?\)\s+if\s+\[\s+-f\s+"\$\{SYSTEMROOT-\}\/System32\/WindowsPowerShell\/v1\.0\/powershell\.exe"\s+\];\s+then\s+([\s\S]+?);\s+else\s+([\s\S]+?);\s+fi\s+;;\s+\*\)\s+("\$\{HOME-\}\/\.orca\/agent-hooks\/[^"]+")\s+;;\s+esac;\s+else\s+([\s\S]+?);\s+fi$/
-    )
+function isOrcaRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
+  const outer = branch.trim().match(RUNTIME_HOME_WINDOWS_BRANCH)
   return (
     outer !== null &&
     isManagedScriptPath(outer[1], scriptNames) &&

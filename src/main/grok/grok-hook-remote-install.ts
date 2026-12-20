@@ -9,6 +9,10 @@ import {
 import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
 import { buildInstalledGrokConfig } from './grok-hook-config'
 import { GROK_HOME_ENVELOPE_MAX_LENGTH } from './windows-grok-hook-script'
+import { LOFT_AGENT_CONFIG_NAMES, LOFT_AGENT_HOOKS_DIR } from '../../shared/loft-persisted-names'
+import { createManagedCommandMatcher } from '../agent-hooks/installation/commands/managed-hook-command-matching'
+import { retireLegacyHookFileRemote } from '../agent-hooks/installation/configuration/legacy-hook-file'
+import { LEGACY_GROK_HOOK_FILE } from '../../shared/legacy/orca-persisted-names'
 
 function status(configPath: string, detail: string | null = null): AgentHookInstallStatus {
   return {
@@ -46,8 +50,9 @@ export async function installRemoteGrokHook(
   script: string
 ): Promise<AgentHookInstallStatus> {
   const home = remoteHome.replace(/\/$/, '')
-  const configPath = `${remoteGrokHome(home, remoteGrokHomeDir)}/hooks/orca-status.json`
-  const scriptPath = `${home}/.orca/agent-hooks/grok-hook.sh`
+  const hooksDir = `${remoteGrokHome(home, remoteGrokHomeDir)}/hooks`
+  const configPath = `${hooksDir}/${LOFT_AGENT_CONFIG_NAMES.grokHookFile}`
+  const scriptPath = `${home}${LOFT_AGENT_HOOKS_DIR}grok-hook.sh`
   try {
     const config = await readHooksJsonRemote(sftp, configPath)
     if (!config) {
@@ -56,6 +61,11 @@ export async function installRemoteGrokHook(
     buildInstalledGrokConfig(config, wrapPosixHookCommand(scriptPath), 'grok-hook.sh')
     await writeManagedScriptRemote(sftp, scriptPath, script)
     await writeHooksJsonRemote(sftp, configPath, config)
+    await retireLegacyHookFileRemote(
+      sftp,
+      `${hooksDir}/${LEGACY_GROK_HOOK_FILE}`,
+      createManagedCommandMatcher('grok-hook.sh')
+    )
     return {
       agent: 'grok',
       state: 'installed',

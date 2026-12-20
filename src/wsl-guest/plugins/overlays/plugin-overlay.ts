@@ -26,7 +26,14 @@ import {
   openCodeTuiPluginDirName,
   writeOpenCodeTuiPlugin
 } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
-import { LEGACY_AGENT_STATUS_EXTENSION_FILE } from '../../../shared/legacy/orca-persisted-names'
+import {
+  isManagedPiExtensionSource,
+  PI_STATUS_EXTENSION_FILE,
+  removeLegacyPiExtensions,
+  withManagedPiExtensionMarker
+} from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
+import { LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT } from '../../../shared/agent-launch/plugins/opencode/opencode-legacy-plugins'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 type LegacyOverlayAgentKind = Exclude<PiAgentKind, 'prime-agent'>
 const RELAY_HOOKS_DIR = '.orca-relay'
 const OPENCODE_OVERLAY_SUBDIR = 'opencode-overlays'
@@ -35,22 +42,23 @@ const PI_OVERLAY_SUBDIR_BY_KIND: Record<LegacyOverlayAgentKind, string> = {
   pi: 'pi-overlays',
   omp: 'omp-overlays'
 }
-const OPENCODE_PLUGIN_FILE = 'orca-opencode-status.js'
-const OPENCODE2_PLUGIN_FILE = 'orca-opencode2-status.js'
-// Orca's own entries (either major, file and TUI copy) are never mirrored from user config.
-const LOFT_OPENCODE_PLUGIN_ENTRIES = new Set([
+const OPENCODE_PLUGIN_FILE = LOFT_AGENT_CONFIG_NAMES.opencodeStatusPlugin
+const OPENCODE2_PLUGIN_FILE = LOFT_AGENT_CONFIG_NAMES.opencode2StatusPlugin
+// Agent Loft's own entries (either major, file and TUI copy, 1.7.x names too) are never mirrored.
+const ORCA_OPENCODE_PLUGIN_ENTRIES = new Set([
   OPENCODE_STARTUP_PROMPT_PLUGIN_DIRECTORY,
-  ...[OPENCODE_PLUGIN_FILE, OPENCODE2_PLUGIN_FILE].flatMap((f) => [f, openCodeTuiPluginDirName(f)])
+  ...[
+    OPENCODE_PLUGIN_FILE,
+    OPENCODE2_PLUGIN_FILE,
+    ...Object.values(LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT)
+  ].flatMap((f) => [f, openCodeTuiPluginDirName(f)])
 ])
-const PI_EXTENSION_FILE = LEGACY_AGENT_STATUS_EXTENSION_FILE
+const PI_EXTENSION_FILE = PI_STATUS_EXTENSION_FILE
 const PI_AGENT_SUBDIR = 'agent'
 const OMP_MANAGED_STATUS_EXTENSION_DIR = 'omp-managed-status-extension'
 // Bare OMP uses relay-managed status without creating ~/.omp; match the local installer.
-const ORCA_MANAGED_EXTENSION_MARKER = '@orca-managed-pi-extension'
-function withLoftManagedPiExtensionMarker(source: string): string {
-  return source.includes(ORCA_MANAGED_EXTENSION_MARKER)
-    ? source
-    : `// ${ORCA_MANAGED_EXTENSION_MARKER}\n${source}`
+function withOrcaManagedPiExtensionMarker(source: string): string {
+  return withManagedPiExtensionMarker(source)
 }
 // Select source by launching agent, never disk presence; Pi and OMP share an env key but use different homes.
 const PI_AGENT_HOME_DIR_NAME: Record<PiAgentKind, string> = {
@@ -238,7 +246,7 @@ export class PluginOverlayManager {
 
   private canOverwritePiExtension(path: string): boolean {
     try {
-      return readFileSync(path, 'utf8').includes(ORCA_MANAGED_EXTENSION_MARKER)
+      return isManagedPiExtensionSource(readFileSync(path, 'utf8'))
     } catch {
       return true
     }
@@ -284,6 +292,7 @@ export class PluginOverlayManager {
         return null
       }
       writeFileSync(extensionPath, extensionSource)
+      removeLegacyPiExtensions(extensionsDir)
       return {
         sourceAgentDir,
         statusExtensionPath: extensionPath

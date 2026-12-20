@@ -28,6 +28,9 @@ import {
   getManagedScriptPath
 } from './copilot-managed-script'
 import { installCopilotHooksRemote } from './copilot-remote-hook-install'
+import { retireLegacyHookFile } from '../agent-hooks/installation/configuration/legacy-hook-file'
+import { LEGACY_COPILOT_HOOK_FILE } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../shared/loft-persisted-names'
 
 function getCopilotHome(): string {
   const fromEnv = process.env.COPILOT_HOME?.trim()
@@ -35,7 +38,16 @@ function getCopilotHome(): string {
 }
 
 function getConfigPath(): string {
-  return join(getCopilotHome(), 'hooks', 'orca.json')
+  return join(getCopilotHome(), 'hooks', LOFT_AGENT_CONFIG_NAMES.copilotHookFile)
+}
+
+// 1.7.x's file, which a 1.7.x app still running may write again.
+function retireLegacyConfig(): void {
+  retireLegacyHookFile(
+    join(getCopilotHome(), 'hooks', LEGACY_COPILOT_HOOK_FILE),
+    getConfigPath(),
+    createManagedCommandMatcher(getManagedScriptFileName())
+  )
 }
 
 export class CopilotHookService {
@@ -53,7 +65,7 @@ export class CopilotHookService {
         state: 'error',
         configPath,
         managedHooksPresent: false,
-        detail: 'Could not parse Copilot hooks/orca.json'
+        detail: `Could not parse Copilot hooks/${LOFT_AGENT_CONFIG_NAMES.copilotHookFile}`
       }
     }
 
@@ -111,6 +123,7 @@ export class CopilotHookService {
   }
 
   install(): AgentHookInstallStatus {
+    retireLegacyConfig()
     const configPath = getConfigPath()
     const scriptPath = getManagedScriptPath()
     const config = readHooksJson(configPath)
@@ -120,7 +133,7 @@ export class CopilotHookService {
         state: 'error',
         configPath,
         managedHooksPresent: false,
-        detail: 'Could not parse Copilot hooks/orca.json'
+        detail: `Could not parse Copilot hooks/${LOFT_AGENT_CONFIG_NAMES.copilotHookFile}`
       }
     }
 
@@ -162,6 +175,7 @@ export class CopilotHookService {
   }
 
   remove(): AgentHookInstallStatus {
+    retireLegacyConfig()
     const configPath = getConfigPath()
     if (!existsSync(configPath)) {
       return this.getStatus()
@@ -173,7 +187,7 @@ export class CopilotHookService {
         state: 'error',
         configPath,
         managedHooksPresent: false,
-        detail: 'Could not parse Copilot hooks/orca.json'
+        detail: `Could not parse Copilot hooks/${LOFT_AGENT_CONFIG_NAMES.copilotHookFile}`
       }
     }
 

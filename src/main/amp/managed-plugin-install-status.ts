@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { resolveAbsoluteDirOverride } from '../../shared/file-access/absolute-dir-override'
 import type { AgentHookInstallStatus } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
 import { AMP_PLUGIN_FILE, AMP_PLUGIN_MARKER } from './agent-status-plugin-source'
+import { hasManagedPluginMarker } from '../agent-hooks/installation/managed-plugin-marker'
 
 export type PluginFileState =
   | { kind: 'absent' }
@@ -26,12 +27,12 @@ export function getRemotePluginPath(remoteHome: string): string {
 }
 
 export function isManagedPlugin(content: string): boolean {
-  return content.includes(AMP_PLUGIN_MARKER)
+  return hasManagedPluginMarker(content)
 }
 
 function isCompleteManagedPlugin(content: string): boolean {
   return (
-    isManagedPlugin(content) &&
+    content.includes(AMP_PLUGIN_MARKER) &&
     content.includes('/hook/amp') &&
     content.includes("amp.on('session.start'") &&
     content.includes("amp.on('agent.start'") &&

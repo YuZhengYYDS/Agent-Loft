@@ -1,3 +1,4 @@
+import { LOFT_AGENT_CONFIG_NAMES } from '../../../../shared/loft-persisted-names'
 import {
   getOpenCode2ModuleSource,
   getOpenCode2EventNormalizationSource
@@ -10,7 +11,11 @@ export function getStatusPluginFactorySource(options: {
 }): string[] {
   const expectedAgent = options.expectedAgent ?? (options.emitNextEvents ? 'opencode2' : 'opencode')
   // Both variants share a config directory; duplicate plugin IDs would disable one.
-  const pluginID = expectedAgent === 'opencode2' ? 'orca-opencode2-status' : 'orca-opencode-status'
+  const pluginID = (
+    expectedAgent === 'opencode2'
+      ? LOFT_AGENT_CONFIG_NAMES.opencode2StatusPlugin
+      : LOFT_AGENT_CONFIG_NAMES.opencodeStatusPlugin
+  ).replace(/\.js$/, '')
   return [
     ...(options.emitNextEvents ? getOpenCode2EventNormalizationSource() : []),
     '// OpenCode may call the factory without context; destructuring would crash startup.',

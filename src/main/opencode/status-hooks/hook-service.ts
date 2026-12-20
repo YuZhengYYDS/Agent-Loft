@@ -40,6 +40,8 @@ import { OpenCodeDirGcLifecycle } from './overlay-dir-gc-lifecycle'
 
 import { writeCanonicalOpenCodePluginAtomically } from '../../../shared/agent-launch/plugins/opencode/opencode-plugin-atomic-write'
 import { writeOpenCodePluginConfig } from './opencode-plugin-config-writer'
+import { LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT } from '../../../shared/agent-launch/plugins/opencode/opencode-legacy-plugins'
+import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 
 type OpenCodeHookVariant = {
   pluginFileName: string
@@ -194,8 +196,12 @@ export class OpenCodeHookService {
       ? readdirSync(overlayRoot).map((name) => join(overlayRoot, name))
       : []
     const configDir = resolveOpenCodeConfigDirectory()
+    const legacyFileName = LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT[this.pluginFileName]
     for (const dir of [configDir, ...overlays]) {
-      if (!existsSync(join(dir, 'plugins', this.pluginFileName))) {
+      const installed = [this.pluginFileName, legacyFileName].some(
+        (name) => name && existsSync(join(dir, 'plugins', name))
+      )
+      if (!installed) {
         continue
       }
       try {
@@ -260,8 +266,12 @@ export class OpenCodeHookService {
           mkdirSync(overlayPluginsDir, { recursive: true })
           for (const pluginEntry of readdirSync(resolvedSource, { withFileTypes: true })) {
             // Never mirror Orca’s filename: installation would overwrite the user’s target.
+            const legacyFileName = LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT[this.pluginFileName]
             if (
               pluginEntry.name === this.pluginFileName ||
+              pluginEntry.name === legacyFileName ||
+              (legacyFileName !== undefined &&
+                pluginEntry.name === openCodeTuiPluginDirName(legacyFileName)) ||
               pluginEntry.name === this.tuiOnlyDirectory ||
               (this.installsTuiPlugin &&
                 pluginEntry.name === openCodeTuiPluginDirName(this.pluginFileName))
@@ -317,7 +327,7 @@ export class OpenCodeHookService {
 
 export const openCodeHookService = new OpenCodeHookService()
 export const openCode2HookService = new OpenCodeHookService({
-  pluginFileName: 'orca-opencode2-status.js',
+  pluginFileName: LOFT_AGENT_CONFIG_NAMES.opencode2StatusPlugin,
   legacyHooksDir: OPENCODE2_LEGACY_HOOKS_DIR,
   overlayDir: 'opencode2-config-overlays',
   pluginSource: getOpenCode2PluginSource,

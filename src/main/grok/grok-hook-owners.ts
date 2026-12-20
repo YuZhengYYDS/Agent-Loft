@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { readdir, readFile, rm } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
+import { getSharedManagedScriptDir } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 
 const ownerToken = randomUUID()
 const OWNER_FILE_PATTERN = /^owner-([\da-f-]{36})\.json$/i
@@ -11,7 +10,7 @@ const OWNER_FILE_PATTERN = /^owner-([\da-f-]{36})\.json$/i
 type GrokHookOwner = { token: string; pid: number }
 
 function ownerDirectory(): string {
-  return join(homedir(), LEGACY_DOT_DIR, 'agent-hooks', 'grok-owners')
+  return join(getSharedManagedScriptDir(), 'grok-owners')
 }
 
 function ownerPath(directory = ownerDirectory()): string {
