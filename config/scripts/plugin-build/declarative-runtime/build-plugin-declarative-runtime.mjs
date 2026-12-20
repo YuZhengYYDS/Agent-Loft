@@ -26,13 +26,13 @@ const runtimeAsSibling = {
 const BUNDLES = [
   {
     file: 'agent-loft-runtime.mjs',
-    entry: path.join(DECLARATIVE, 'runtime', 'orca-module.ts'),
+    entry: path.join(DECLARATIVE, 'runtime', 'loft-module.ts'),
     source: 'src/shared/plugins/declarative/runtime/',
     platform: 'browser'
   },
   {
     file: 'agent-loft-testing.mjs',
-    entry: path.join(DECLARATIVE, 'testing', 'orca-testing.ts'),
+    entry: path.join(DECLARATIVE, 'testing', 'loft-testing.ts'),
     source: 'src/shared/plugins/declarative/testing/',
     platform: 'node',
     plugins: [runtimeAsSibling]

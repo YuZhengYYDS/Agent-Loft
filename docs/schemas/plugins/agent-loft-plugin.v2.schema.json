@@ -1,14 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-<<<<<<<< HEAD:docs/schemas/plugins/loft-plugin.v2.schema.json
-  "$id": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/loft-plugin.v2.schema.json",
-  "title": "Orca plugin manifest",
-  "description": "The orca-plugin.json file at the root of an Orca plugin (manifest format 2).",
-========
   "$id": "urn:agent-loft:plugins:agent-loft-plugin.v2.schema.json",
   "title": "Agent Loft plugin manifest",
   "description": "The agent-loft-plugin.json file at the root of an Agent Loft plugin (manifest format 2).",
->>>>>>>> b0f07eaa4 (1.8.0 M4: plugin SDK uses only Agent Loft names):docs/schemas/plugins/agent-loft-plugin.v2.schema.json
   "type": "object",
   "properties": {
     "$schema": {

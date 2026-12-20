@@ -1487,7 +1487,7 @@ function createOrcaDataSdk(bridge) {
   return { plugin: plugin2, storage: storage2, settings: settings2, secrets: secrets2 };
 }
 
-// src/shared/plugins/declarative/runtime/orca-module.ts
+// src/shared/plugins/declarative/runtime/loft-module.ts
 var runtime = null;
 var pendingMount = null;
 function isOrcaBridge(value) {
