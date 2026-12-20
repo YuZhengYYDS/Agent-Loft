@@ -1,3 +1,5 @@
+import { LEGACY_WINDOWS_HOOK_ENV_NAMES } from '../../../../shared/legacy/orca-persisted-names'
+
 export type PosixHookEmptyPayloadPolicy = 'exit' | 'empty-object'
 
 // Use the default PATH to drain stdin on stripped-PATH/NixOS hosts and avoid repo-local cat.
@@ -211,6 +213,16 @@ export function buildPosixHookSpoolLines(
     spoolRecordLine,
     '  chmod 600 "$spool_file" 2>/dev/null || :',
     '}'
+  ]
+}
+
+/** `.cmd` hook prologue: the AGENT_LOFT_* pane name wins; the script body reads the old name until 1.9.0. */
+export function buildWindowsHookSetlocalLines(): string[] {
+  return [
+    'setlocal DisableDelayedExpansion',
+    ...Object.entries(LEGACY_WINDOWS_HOOK_ENV_NAMES).map(
+      ([name, legacy]) => `if defined ${name} set "${legacy}=%${name}%"`
+    )
   ]
 }
 

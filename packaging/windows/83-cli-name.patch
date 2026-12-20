@@ -1,10 +1,19 @@
 --- a/src/cli/orchestration/recovery/runtime-compatibility.ts
 +++ b/src/cli/orchestration/recovery/runtime-compatibility.ts
-@@ -57,5 +57,6 @@
+@@ -4,5 +4,6 @@ import {
+   LEGACY_CLI_COMMAND,
+   LEGACY_DEV_CLI_COMMAND,
+-  LEGACY_IDE_CLI_COMMAND
++  LEGACY_IDE_CLI_COMMAND,
++  LEGACY_WINDOWS_PACKAGED_CLI_LAUNCHER_ENV
+ } from '../../../shared/legacy/orca-persisted-names'
+ 
+@@ -90,5 +91,7 @@ export function isDevCliInvocation(): boolean {
+ // SSH/headless Node CLIs stay `orca`.
  export function resolveInvokedCliCommand(): string {
 -  if (process.platform === 'darwin') {
 +  if (process.platform === 'darwin' ||
-+      (process.platform === 'win32' && process.env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER === '1')) {
++      (process.platform === 'win32' && (process.env.AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER ??
++        process.env[LEGACY_WINDOWS_PACKAGED_CLI_LAUNCHER_ENV]) === '1')) {
      return isDevCliInvocation() ? 'orca-dev' : 'agent-loft'
    }
-   if (process.platform !== 'linux') {

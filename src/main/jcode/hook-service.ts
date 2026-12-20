@@ -19,7 +19,8 @@ import {
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildWindowsHookEnvironmentGuardLines,
   POSIX_HOOK_STDIN_DRAIN_COMMAND,
-  WINDOWS_HOOK_STDIN_DRAIN_COMMAND
+  WINDOWS_HOOK_STDIN_DRAIN_COMMAND,
+  buildWindowsHookSetlocalLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 import {
   applyJcodeManagedHooks,
@@ -45,7 +46,7 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     const payloadFile = '!ORCA_JCODE_PAYLOAD_FILE!'
     return [
       '@echo off',
-      'setlocal DisableDelayedExpansion',
+      ...buildWindowsHookSetlocalLines(),
       // Refresh endpoint credentials for PTYs surviving an Orca restart.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       // Guard before reading: abandoned Windows stdin can hang forever outside Orca (#11549).

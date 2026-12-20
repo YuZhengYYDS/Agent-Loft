@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   SERVE_COMMIT_DEADLINE_MS,
@@ -38,8 +38,9 @@ describe('Windows orcad browser install lock', () => {
   function makeLocalAppData(): { root: string; lockPath: string } {
     const root = mkdtempSync(join(tmpdir(), 'orca-win-install-lock-'))
     dirs.push(root)
-    mkdirSync(join(root, 'Orca'), { recursive: true })
-    return { root, lockPath: windowsInstallLockPath(root) }
+    const lockPath = windowsInstallLockPath(root)
+    mkdirSync(dirname(lockPath), { recursive: true })
+    return { root, lockPath }
   }
 
   it('holds only while a fresh lock names a live installer PID', async () => {
@@ -47,6 +48,8 @@ describe('Windows orcad browser install lock', () => {
     const env = { LOCALAPPDATA: root }
 
     expect(windowsLocalAppDataRoot('C:\\Users\\alice', {})).toBe('C:\\Users\\alice\\AppData\\Local')
+    // %LOCALAPPDATA%\Orca belongs to an upstream Orca install beside Agent Loft.
+    expect(lockPath).toBe(join(root, 'Agent Loft', 'install.lock'))
     expect(openWindowsBrowserInstallPark({ platform: 'linux', env })).toBeNull()
     expect(openWindowsBrowserInstallPark({ platform: 'darwin', env })).toBeNull()
 

@@ -25,15 +25,6 @@
 +    return 'agent-loft.exe'
    }
    return platform === 'darwin' ? 'agent-loft' : 'orca'
---- a/src/main/daemon/executable-host/windows/daemon-host-relocation.ts
-+++ b/src/main/daemon/executable-host/windows/daemon-host-relocation.ts
-@@ -45,5 +45,5 @@
- const HOST_SUBDIR = 'daemon-host'
- // Keep runtimes out of roaming storage; match the NSIS uninstall root in config/nsis/orca-installer-hooks.nsh.
--const LOCAL_HOST_ROOT_NAME = 'Orca'
-+const LOCAL_HOST_ROOT_NAME = 'Agent Loft'
- 
- // Match getDaemonEntryPath() so relocation copies the same entry the install runtime would fork.
 --- a/native/windows-cli-launcher/src/main.rs
 +++ b/native/windows-cli-launcher/src/main.rs
 @@ -1,3 +1,3 @@

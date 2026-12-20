@@ -178,6 +178,7 @@ class PackagedTrialTest(unittest.TestCase):
             for field in ("Identifier=" + identifier, "Signature=adhoc", "TeamIdentifier=not set"):
                 self.assertIn(field, signature.stderr.splitlines())
         self.assertFalse((resources / "app-update.yml").exists())
+        self.assertFalse((resources / "node-compile-cache").exists())
         self.assertEqual((resources / "agent-loft-trial").read_text().strip(), bundle.profile_name(True))
         self.assertEqual((resources / "bin/agent-loft").read_bytes(), (STUDIO / "macos-cli").read_bytes())
         self.assertFalse(os.path.lexists(resources / "bin/orca"))

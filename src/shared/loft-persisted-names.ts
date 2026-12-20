@@ -89,6 +89,8 @@ export const LOFT_PIPE_NAMES = {
 
 /** The product name where 1.8.0 writes it into other programs (Claude Code theme, KWallet, OAuth, git). */
 export const LOFT_PRODUCT_NAME = 'Agent Loft'
+/** `%LOCALAPPDATA%\Agent Loft` on Windows: install.lock and relocated daemon hosts (config/nsis). */
+export const LOFT_WINDOWS_LOCAL_APP_DATA_FOLDER = 'Agent Loft'
 /** Author and committer email of chat checkpoint commits. */
 export const LOFT_CHECKPOINT_AUTHOR_EMAIL = 'agent-loft@users.noreply.github.com'
 

@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { access, mkdir, readdir } from 'node:fs/promises'
 import { join, win32 as winPath } from 'node:path'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import { LOFT_WINDOWS_LOCAL_APP_DATA_FOLDER } from '../../../../shared/loft-persisted-names'
 import { renameWithWindowsRetry } from '../../../filesystem/windows-rename-retry'
 import { currentBuildFingerprint, observedEntrySourcePath } from './daemon-host-observed-builds'
 import { removeDaemonHostTree } from './daemon-host-tree-walk'
@@ -44,7 +45,8 @@ export type RelocatedDaemonHost = {
 
 const HOST_SUBDIR = 'daemon-host'
 // Keep runtimes out of roaming storage; match the NSIS uninstall root in config/nsis/orca-installer-hooks.nsh.
-const LOCAL_HOST_ROOT_NAME = 'Orca'
+// %LOCALAPPDATA%\Orca belongs to an upstream Orca install; Windows builds already used this folder (patch 81).
+const LOCAL_HOST_ROOT_NAME = LOFT_WINDOWS_LOCAL_APP_DATA_FOLDER
 
 // Match getDaemonEntryPath() so relocation copies the same entry the install runtime would fork.
 function resolveEntrySourcePath(resourcesPath: string, observedEntryPath?: string): string {

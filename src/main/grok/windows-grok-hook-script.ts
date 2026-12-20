@@ -1,7 +1,8 @@
 import { buildWindowsAgentHookPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
 import {
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-  buildWindowsHookEnvironmentGuardLines
+  buildWindowsHookEnvironmentGuardLines,
+  buildWindowsHookSetlocalLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 
 /** Matches the envelope length cap used by the POSIX grok-hook branch. */
@@ -16,7 +17,7 @@ export function buildWindowsGrokHookScript(): string {
   return [
     '@echo off',
     // Inherited delayed expansion would consume literal ! characters in Windows paths and pane identity.
-    'setlocal DisableDelayedExpansion',
+    ...buildWindowsHookSetlocalLines(),
     WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
     ...buildWindowsHookEnvironmentGuardLines(),
     'set "ORCA_GROK_HOME="',

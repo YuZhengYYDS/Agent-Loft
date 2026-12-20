@@ -8,7 +8,8 @@ import {
   buildPosixHookPayloadCapture,
   POSIX_HOOK_BOUNDED_STDIN,
   buildPosixHookSpoolLines,
-  buildWindowsHookEnvironmentGuardLines
+  buildWindowsHookEnvironmentGuardLines,
+  buildWindowsHookSetlocalLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from '../agent-hooks/installation/commands/windows-native-hook-executable'
 
@@ -23,7 +24,7 @@ export function getManagedScript(
     return [
       '@echo off',
       // Delayed expansion corrupts literal ! characters in paths and hook coordinates.
-      'setlocal DisableDelayedExpansion',
+      ...buildWindowsHookSetlocalLines(),
       'if /I "%ORCA_ANTIGRAVITY_EVENT%"=="Stop" (',
       '  echo {"decision":""}',
       ') else if /I not "%ORCA_ANTIGRAVITY_EVENT%"=="PreToolUse" (',
@@ -104,7 +105,7 @@ export function getWindowsWrapperScript(eventName: string): string {
   return [
     '@echo off',
     // Preserve literal ! characters in the percent-expanded hooks path.
-    'setlocal DisableDelayedExpansion',
+    ...buildWindowsHookSetlocalLines(),
     `set "ORCA_ANTIGRAVITY_EVENT=${eventName}"`,
     'set "ORCA_ANTIGRAVITY_CORE=%~dp0antigravity-hook.cmd"',
     'if not exist "%ORCA_ANTIGRAVITY_CORE%" goto :missing_core',

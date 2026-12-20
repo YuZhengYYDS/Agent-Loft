@@ -185,6 +185,9 @@ def bundle(original, destination, *, trial=False, helper_source=None):
         for path in [ROOT / "packaging/LICENSE", ROOT / "packaging/ORCA-LICENSE"]:
             shutil.copy2(path, resources / path.name)
         (resources / "app-update.yml").unlink(missing_ok=True)
+        # Upstream V8 cache for upstream main-runtime.js; the Windows package leaves it out too.
+        if (resources / "node-compile-cache").exists():
+            shutil.rmtree(resources / "node-compile-cache")
         metadata = resources / "orca-local-build.json"
         record = json.loads(metadata.read_text())
         record.update(appId=app_id, version=PRODUCT_VERSION,
