@@ -54,7 +54,7 @@ export function normalizeName(value) {
 
 const SOURCE_EXT = /\.(?:[cm]?ts|tsx|[cm]?js)$/
 const NON_PRODUCTION =
-  /(?:^|\/)(?:__tests__|__fixtures__|__mocks__|test-support|testing|fixtures)(?:\/|$)|\.(?:test|spec|fixture|test-fixture|test-harness|performance\.test|e2e)\.[cm]?[jt]sx?$|\.d\.ts$/
+  /(?:^|\/)(?:__tests__|__fixtures__|__mocks__|test-support|testing|fixtures)(?:\/|$)|(?:\.(?:test|spec|test-harness|performance\.test|e2e)|[.-](?:test-)?fixture)\.[cm]?[jt]sx?$|\.d\.ts$/
 
 function walk(root, rel, out) {
   const abs = path.join(root, rel)
