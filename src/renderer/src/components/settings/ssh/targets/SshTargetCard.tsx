@@ -114,7 +114,7 @@ export function SshTargetCard({
     ? `${target.username}@${target.host}:${target.port}`
     : `${target.host}:${target.port}`
   const keyName = sshIdentityFileName(target.identityFile)
-  const servedByOrcaServer =
+  const servedByLoftServer =
     isManagedServerSshHost(target) || state?.managedServer?.kind === 'managed'
 
   const handleCardRef = useCallback((node: HTMLDivElement | null): void => {
@@ -227,7 +227,7 @@ export function SshTargetCard({
           <span className="min-w-0 max-w-full text-sm font-medium">
             <TruncatedSidebarLabel text={target.label} tooltipSide="top" tooltipSideOffset={4} />
           </span>
-          {servedByOrcaServer ? (
+          {servedByLoftServer ? (
             <Badge variant="hostContext" className="self-center">
               {t('auto.components.settings.SshTargetCard.orcaServer', 'Agent Loft server')}
             </Badge>

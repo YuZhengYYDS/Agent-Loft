@@ -4,9 +4,9 @@
 // sees the items acting for someone in it; any other chat the owner's. It only picks the default
 // view: teammates are trusted, so any caller still reads and changes any item it names, and lists
 // everyone's when it asks (`--everyone`).
-import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../shared/agent-session/identity/loft-session-address'
 import type { BotShareCallerScope } from '../runtime/rpc/callers/rpc-caller-scope'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import type { BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import {
   readBotConversationActsFor,
@@ -43,7 +43,7 @@ function chatAudience(sources: BotConversationActsForSources, chatId: string): B
 }
 
 const rootOf = (sessionId: string): string =>
-  isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
+  isLoftSessionId(sessionId) ? canonicalLoftSessionId(sessionId) : sessionId
 
 /** Whom an item added in a chat acts for: that chat's people. */
 export function botItemPeopleOfChat(

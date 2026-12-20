@@ -16,10 +16,10 @@ import {
 import { canPlacePairedPage } from '../../runtime/browser/client-pages/browser-client-page-opening'
 import { openBrowserUrlOnClient } from '../../runtime/browser/client-pages/server-agent-tab-placement'
 import { cloneBrowserClientPage } from '../../runtime/browser/client-pages/browser-client-page-clone'
-import { createOrcadClientTab } from './loftd-client-page-create'
+import { createLoftdClientTab } from './loftd-client-page-create'
 import {
-  orcadBrowserProfileId,
-  orcadProfileLabel,
+  loftdBrowserProfileId,
+  loftdProfileLabel,
   resolveTargetClientPage
 } from './loftd-client-page-profiles'
 import {
@@ -41,7 +41,7 @@ const LOGICAL_TAB_QUERIES = [
   'browserTabSwitch'
 ] as const
 
-export function orcadClientPageCommand<
+export function loftdClientPageCommand<
   K extends
     | 'browserTabCreate'
     | 'browserOpenUrlOnClient'
@@ -54,14 +54,14 @@ export function orcadClientPageCommand<
   engineAvailable: () => boolean,
   engineCanStream?: () => boolean
 ): RuntimeBrowserCommands[K] | undefined
-export function orcadClientPageCommand(
+export function loftdClientPageCommand(
   host: RuntimeBrowserCommandHost,
   name: string,
   forward: Forward,
   engineAvailable: () => boolean,
   engineCanStream?: () => boolean
 ): ((...args: never[]) => unknown) | undefined
-export function orcadClientPageCommand(
+export function loftdClientPageCommand(
   host: RuntimeBrowserCommandHost,
   name: string,
   forward: Forward,
@@ -71,7 +71,7 @@ export function orcadClientPageCommand(
   const logicalTabs = (): BrowserClientPageQueries =>
     new BrowserClientPageQueries(
       host,
-      orcadProfileLabel,
+      loftdProfileLabel,
       engineAvailable() ? engineTabs(forward) : null
     )
   if (name === 'browserOwnListTabs') {
@@ -85,7 +85,7 @@ export function orcadClientPageCommand(
   }
   if (name === 'browserTabCreate') {
     return (...args: Parameters<RuntimeBrowserCommands['browserTabCreate']>) =>
-      createOrcadClientTab(
+      createLoftdClientTab(
         host,
         args,
         forward,
@@ -163,7 +163,7 @@ export function orcadClientPageCommand(
       if (!source) {
         return forward(args)
       }
-      const profile = orcadProfileLabel(orcadBrowserProfileId(params.profileId))
+      const profile = loftdProfileLabel(loftdBrowserProfileId(params.profileId))
       const created = await cloneBrowserClientPage(host, source, profile.id)
       return {
         browserPageId: created.browserPageId,
@@ -180,7 +180,7 @@ export function orcadClientPageCommand(
         return forward(args)
       }
       // Desktop pages here are always on the default profile, so the only valid switch is a no-op.
-      const profile = orcadProfileLabel(orcadBrowserProfileId(args[0].profileId))
+      const profile = loftdProfileLabel(loftdBrowserProfileId(args[0].profileId))
       return {
         browserPageId: page.browserPageId,
         profileId: profile.id,

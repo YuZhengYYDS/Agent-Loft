@@ -2,7 +2,7 @@
 // other chats started on Runs this chat now coordinates. Read-only summaries per owning chat; Stop,
 // Clear and approvals stay with the chat that started the workers.
 import type { OrchestrationDb } from '../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionIdSql } from '../db/runs/run-coordinator-loft-session'
+import { currentRunCoordinatorLoftSessionIdSql } from '../db/runs/run-coordinator-loft-session'
 import {
   WORKER_DOCK_UNVERIFIED_READY_MS,
   type WorkerDockElsewhereEntry
@@ -61,7 +61,7 @@ export const WORKER_DOCK_ELSEWHERE_CANDIDATES_SQL = `SELECT d.target, d.last_at,
          AND f.state IN ('starting', 'ready', 'stopping') AND f.source <> ?1
        JOIN worker_dispatches w ON w.dispatch_id = f.dispatch_id
        WHERE r.legacy = 0 AND r.coordinator_loft_session_id = ?1
-         AND ${currentRunCoordinatorOrcaSessionIdSql('r')} = ?1
+         AND ${currentRunCoordinatorLoftSessionIdSql('r')} = ?1
          AND c.creator_dispatch_id IS NULL`
 
 /** Running workers other chats own that `source` counts (before aging). */

@@ -2,7 +2,7 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../../search/settings-search-keywords'
 
-export const getOrcaAccountSettingsSearchEntries = createLocalizedCatalog(() => [
+export const getLoftAccountSettingsSearchEntries = createLocalizedCatalog(() => [
   {
     title: translate('auto.components.settings.orcaAccount.account', 'Cloud account (disabled)'),
     description: translate(

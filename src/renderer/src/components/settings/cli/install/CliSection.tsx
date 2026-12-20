@@ -4,7 +4,7 @@ import { FolderOpen, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import type { CliInstallStatus } from '../../../../../../shared/cli/cli-install-types'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
-import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
+import { LOFT_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import {
   GLOBAL_AGENT_SKILL_SOURCE_KINDS,
   useInstalledAgentSkill
@@ -98,7 +98,7 @@ export function CliSection({
     loading: cliSkillLoading,
     error: cliSkillError,
     refresh: refreshCliSkill
-  } = useInstalledAgentSkill(ORCA_CLI_SKILL_NAME, {
+  } = useInstalledAgentSkill(LOFT_CLI_SKILL_NAME, {
     discoveryTarget: skillRuntime.discoveryTarget,
     runtimeTarget: skillRuntime.discoveryRuntimeTarget,
     sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
@@ -315,7 +315,7 @@ export function CliSection({
                 'auto.components.settings.CliSection.e8012c03a1',
                 'Enables agents to use Agent Loft workspace, terminal, and progress commands.'
               )}
-              skillNames={[ORCA_CLI_SKILL_NAME]}
+              skillNames={[LOFT_CLI_SKILL_NAME]}
               target={skillRuntime.bundledSkillTarget}
               // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
               terminalRuntime={agentRuntime}

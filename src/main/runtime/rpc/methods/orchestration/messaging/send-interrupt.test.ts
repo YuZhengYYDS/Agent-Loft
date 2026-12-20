@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -185,7 +185,7 @@ describe('orchestration.send --interrupt (chat workers)', () => {
     expect(rig.starts.mock.calls.length).toBe(startsBefore)
 
     expect(db.getDispatchContextById(dispatch.id)?.status).toBe('dispatched')
-    const chatSessionId = parseOrcaSessionAddress(CHAT_ASSIGNEE)!
+    const chatSessionId = parseLoftSessionAddress(CHAT_ASSIGNEE)!
     await expect(
       harness.call(
         'orchestration.send',
@@ -206,7 +206,7 @@ describe('orchestration.send --interrupt (chat workers)', () => {
             address: CHAT_ASSIGNEE,
             terminalHandle: null,
             paneKey: null,
-            orcaSessionId: chatSessionId,
+            loftSessionId: chatSessionId,
             sessionId: chatSessionId,
             workspaceId: 'ws-1'
           }

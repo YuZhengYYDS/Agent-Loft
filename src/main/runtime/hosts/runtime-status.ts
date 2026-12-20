@@ -16,8 +16,8 @@ import {
 import { PAGE_HOSTING_RUNTIME_CAPABILITIES } from '../../../shared/browser/runtime/page-hosting-runtime-capabilities'
 import { isBrowserEngineSidecarLaunch } from '../rpc/callers/browser-engine-sidecar-launch'
 import {
-  hasOrcaServerSignInInstalled,
-  orcaAccountRuntimeCapabilities
+  hasLoftServerSignInInstalled,
+  loftAccountRuntimeCapabilities
 } from '../../loft-profiles/loft-server-sign-in-slot'
 import {
   googleRuntimeCapabilities,
@@ -33,11 +33,11 @@ import {
 } from '../browser/installation/runtime-browser-commands-factory'
 import { isBrowserIdentityModeStoreInitialized } from '../../browser/identity/mode/browser-identity-mode-store'
 import {
-  ORCA_E2E_WSL_MOVE_DESTINATION_ENV,
+  LOFT_E2E_WSL_MOVE_DESTINATION_ENV,
   servesLocalWslMigrationSource
 } from '../../loftd/migration/loftd-migration-wsl-destination'
-import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
-import { advertisedOrcadMigrationDestinationCapabilities } from '../../loftd/migration/loftd-migration-destination-capabilities'
+import { LOFTD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
+import { advertisedLoftdMigrationDestinationCapabilities } from '../../loftd/migration/loftd-migration-destination-capabilities'
 import {
   MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
   USAGE_POLLER_REQUIRED_CAPABILITIES
@@ -87,7 +87,7 @@ import { resolveAvailableWindowsTerminalShell } from '../../../shared/shell/laun
 import { readCachedGitBashAvailability } from '../../pty/shell-startup/git-bash'
 import { buildRuntimeStatusDegradations } from './runtime-status-degradations'
 
-export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
+export abstract class LoftRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
   private cachedCapabilitiesMask = -1
   private cachedCapabilities: NonNullable<RuntimeStatus['capabilities']> | null = null
 
@@ -129,8 +129,8 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const wslMovedPaneHistory =
       localWslSource ||
       (process.env.AGENT_LOFT_E2E_WSL_MOVE_DESTINATION ??
-        process.env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV]) === '1'
-    const hasOrcaAccount = hasOrcaServerSignInInstalled()
+        process.env[LOFT_E2E_WSL_MOVE_DESTINATION_ENV]) === '1'
+    const hasLoftAccount = hasLoftServerSignInInstalled()
     const hasGoogleConnect = hasGoogleConnectInstalled()
     const hasManagedServer = Boolean(getManagedServerActions())
     const hasRecipeVmWaker = Boolean(getRecipeVmWaker())
@@ -166,7 +166,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (hasBrowserIdentity ? 1 << 13 : 0) |
       (localWslSource ? 1 << 14 : 0) |
       (wslMovedPaneHistory ? 1 << 15 : 0) |
-      (hasOrcaAccount ? 1 << 16 : 0) |
+      (hasLoftAccount ? 1 << 16 : 0) |
       (hasGoogleConnect ? 1 << 17 : 0) |
       (hasManagedServer ? 1 << 18 : 0) |
       (hasRecipeVmWaker ? 1 << 19 : 0) |
@@ -221,14 +221,14 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
         // Only initialized identity stores can serve this process-wide, pre-ready mode; orcad serves its engine's.
         ...(hasBrowserIdentity ? [BROWSER_IDENTITY_RUNTIME_CAPABILITY] : []),
         // Only the daemon inside a distro can receive that distro's projects.
-        ...(localWslSource ? [ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY] : []),
+        ...(localWslSource ? [LOFTD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY] : []),
         // Advertise only installed blob kinds; senders refuse unsupported kinds instead of silently losing staged data.
-        ...advertisedOrcadMigrationDestinationCapabilities(),
+        ...advertisedLoftdMigrationDestinationCapabilities(),
         ...(canBrowse ? PAGE_HOSTING_RUNTIME_CAPABILITIES : []),
         // Only an offscreen page swap keeps its viewers' streams; a window's webview remount does not yet.
         ...(hasOffscreen ? [BROWSER_TAB_PROFILE_SWITCH_RUNTIME_CAPABILITY] : []),
         ...(localStreamSidecar ? [BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY] : []),
-        ...(hasOrcaAccount ? orcaAccountRuntimeCapabilities() : []),
+        ...(hasLoftAccount ? loftAccountRuntimeCapabilities() : []),
         ...(hasGoogleConnect ? googleRuntimeCapabilities() : []),
         ...(hasManagedServer
           ? [MANAGED_SERVER_RUNTIME_CAPABILITY, MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY]

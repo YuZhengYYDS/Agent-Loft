@@ -1,10 +1,10 @@
-import type { OrcadInstanceLock } from '../../loftd/instance-lock/loftd-instance-lock-hold'
+import type { LoftdInstanceLock } from '../../loftd/instance-lock/loftd-instance-lock-hold'
 
 // Only Electron preflight can nominate its acquired lock. Other hosts still run the proof.
-let desktop: OrcadInstanceLock | undefined
+let desktop: LoftdInstanceLock | undefined
 
 export async function setJournalRetirementDesktop(
-  lock: OrcadInstanceLock,
+  lock: LoftdInstanceLock,
   packaged: boolean,
   serveMode: boolean
 ): Promise<void> {
@@ -22,6 +22,6 @@ export async function setJournalRetirementDesktop(
   desktop = lock
 }
 
-export function journalRetirementDesktop(): OrcadInstanceLock | undefined {
+export function journalRetirementDesktop(): LoftdInstanceLock | undefined {
   return desktop
 }

@@ -27,7 +27,7 @@ export type UpdateCandidate = {
   preview: PluginMarketplaceHostInstallPreview | null
   error: boolean
   /** Oldest Orca the update runs on, when this Orca is older. */
-  needsOrca: string | null
+  needsLoft: string | null
   /** Read with the preview, so a review's lines are complete before it can be approved. */
   installedManifest: PluginManifest | null
 }
@@ -273,7 +273,7 @@ export function CandidateRow({
   onCheckedChange: (checked: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { entry, preview, error, needsOrca } = candidate
+  const { entry, preview, error, needsLoft } = candidate
   const checkboxId = `plugin-update-${entry.pluginKey}`
   let note: React.ReactNode = null
   if (done) {
@@ -302,13 +302,13 @@ export function CandidateRow({
         {t('auto.components.settings.PluginUpdateAllDialog.current', 'Already installed')}
       </p>
     )
-  } else if (needsOrca) {
+  } else if (needsLoft) {
     note = (
       <p className="text-xs text-status-warning-text">
         {t(
           'auto.components.settings.PluginUpdateAllDialog.needsOrca',
           'Needs Agent Loft {{value0}} or later',
-          { value0: needsOrca }
+          { value0: needsLoft }
         )}
       </p>
     )

@@ -555,8 +555,8 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
     expect(dupExists.fallbackCalls).toBe(1)
     expect(dupExists.result?.some((w) => w.path === '/tmp/repo-narrow/dup/')).toBe(true)
 
-    const strongOrca = await runCase(10, 'strong-orca')
-    expect(strongOrca.fallbackCalls).toBe(1)
+    const strongLoft = await runCase(10, 'strong-orca')
+    expect(strongLoft.fallbackCalls).toBe(1)
 
     const wsDir = await runCase(10, 'workspace-dir')
     expect(wsDir.fallbackCalls).toBe(1)

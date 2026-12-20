@@ -1,7 +1,7 @@
 // WSL-runtime Windows-drive project -> Windows Git (D1c) or Windows; off Windows, or Windows Git with the WSL hosts gate closed, refused.
 import { ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { registerWslDriveUncConversionHandlers } from './wsl-drive-unc-conversion-handlers'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { readWorktreeLinks } from './wsl-drive-worktree-links'
@@ -35,7 +35,7 @@ export const WSL_DRIVE_PROJECT_HANDLER_CHANNELS = [
   'wslDriveProject:ackRetiredNotices'
 ] as const
 
-export function registerWslDriveProjectHandlers(store: Store, runtime: OrcaRuntimeService): void {
+export function registerWslDriveProjectHandlers(store: Store, runtime: LoftRuntimeService): void {
   for (const channel of WSL_DRIVE_PROJECT_HANDLER_CHANNELS) {
     ipcMain.removeHandler(channel)
   }

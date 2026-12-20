@@ -1,6 +1,6 @@
-import type { TransferOrcaProfileProjectArgs } from '../../../shared/loft-profiles/loft-profiles'
+import type { TransferLoftProfileProjectArgs } from '../../../shared/loft-profiles/loft-profiles'
 
-export function transferProjectArgsFromUnknown(args: unknown): TransferOrcaProfileProjectArgs {
+export function transferProjectArgsFromUnknown(args: unknown): TransferLoftProfileProjectArgs {
   if (
     typeof args !== 'object' ||
     args === null ||

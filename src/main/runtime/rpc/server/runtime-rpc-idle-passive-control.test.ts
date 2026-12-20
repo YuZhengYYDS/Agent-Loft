@@ -10,9 +10,9 @@ import { IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY } from '../../../../shared/remot
 import { RUNTIME_IDLE_STOPPED_ERROR_CODE } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-stop-signal'
 import { defineMethod, defineStreamingMethod } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../loft-runtime'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
-import { installOrcadManagedIdleExit } from '../../../loftd/host-lifecycle/idle-exit/loftd-managed-idle-exit'
+import { LoftRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeRpcServer } from './runtime-rpc'
+import { installLoftdManagedIdleExit } from '../../../loftd/host-lifecycle/idle-exit/loftd-managed-idle-exit'
 import { subscribeRemoteRuntimeTransport } from '../../../../shared/remote-runtime/requests/remote-runtime-subscription-transport'
 import { desktopRuntimeClientCapabilities } from '../../../ipc/runtime-environments/connections/runtime-environment-shared-control-policy'
 
@@ -63,8 +63,8 @@ afterEach(async () => {
 
 async function startHostAndDesktop() {
   const userDataPath = mkdtempSync(join(tmpdir(), 'orca-idle-passive-control-'))
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const server = new LoftRuntimeRpcServer({
+    runtime: new LoftRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0,
@@ -167,7 +167,7 @@ describe('a passive desktop control socket', () => {
     )
     cleanups.push(() => ownSocket.close())
     let stopped = false
-    const dispose = installOrcadManagedIdleExit({
+    const dispose = installLoftdManagedIdleExit({
       config: { timeoutMs: 400, activationRoot: tmpdir() },
       ports: {
         readClientActivity: () => server.readClientActivity(),

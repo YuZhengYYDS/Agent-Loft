@@ -5,26 +5,26 @@ import {
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { managedOrcadInstallDir } from './loftd-managed-runtime-context'
-import { resolveOrcadRemoteContext } from '../install/loftd-remote-context'
+import { managedLoftdInstallDir } from './loftd-managed-runtime-context'
+import { resolveLoftdRemoteContext } from '../install/loftd-remote-context'
 import {
-  parseOrcadReadinessWaitOutput,
-  readOrcadReadinessNowCommand
+  parseLoftdReadinessWaitOutput,
+  readLoftdReadinessNowCommand
 } from '../install/loftd-remote-readiness-wait'
 import {
-  execOrcadRemote,
-  type OrcadRemoteExecTarget
+  execLoftdRemote,
+  type LoftdRemoteExecTarget
 } from '../install/loftd-remote-runtime-control'
-import type { OrcadHostTarget, OrcadHostTransport } from '../install/loftd-host-transport'
+import type { LoftdHostTarget, LoftdHostTransport } from '../install/loftd-host-transport'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 
-export type OrcadTunnelPortInput = {
+export type LoftdTunnelPortInput = {
   environment: KnownRuntimeEnvironment
   target: SshTarget
-  connection: OrcadHostTransport
+  connection: LoftdHostTransport
 }
 
-export function orcadBoundPort(readiness: Pick<ServeReadiness, 'boundEndpoint'>): number | null {
+export function loftdBoundPort(readiness: Pick<ServeReadiness, 'boundEndpoint'>): number | null {
   if (!readiness.boundEndpoint) {
     return null
   }
@@ -36,45 +36,45 @@ export function orcadBoundPort(readiness: Pick<ServeReadiness, 'boundEndpoint'>)
   }
 }
 
-async function readManagedOrcadSlotReadiness(
-  target: OrcadRemoteExecTarget & { remoteInstallDir: string }
+async function readManagedLoftdSlotReadiness(
+  target: LoftdRemoteExecTarget & { remoteInstallDir: string }
 ): Promise<ServeReadiness | null> {
-  const parsed = parseOrcadReadinessWaitOutput(
+  const parsed = parseLoftdReadinessWaitOutput(
     target.host,
-    await execOrcadRemote(
+    await execLoftdRemote(
       target,
-      readOrcadReadinessNowCommand(target.host, target.remoteInstallDir)
+      readLoftdReadinessNowCommand(target.host, target.remoteInstallDir)
     )
   )
   return parsed.state === 'ready' ? parsed.readiness : null
 }
 
-export async function readActiveManagedOrcadReadiness(input: {
-  target: OrcadHostTarget
-  connection: OrcadHostTransport
+export async function readActiveManagedLoftdReadiness(input: {
+  target: LoftdHostTarget
+  connection: LoftdHostTransport
 }): Promise<ServeReadiness | null> {
-  const context = await resolveOrcadRemoteContext(input.target, input.connection)
+  const context = await resolveLoftdRemoteContext(input.target, input.connection)
   const active = context.activationRecord.active
   if (!active) {
     return null
   }
-  return readManagedOrcadSlotReadiness({
+  return readManagedLoftdSlotReadiness({
     conn: context.connection,
     host: context.host,
     remoteHome: context.remoteHome,
-    remoteInstallDir: managedOrcadInstallDir(context, active)
+    remoteInstallDir: managedLoftdInstallDir(context, active)
   })
 }
 
-async function readActiveSlotBoundPort(input: OrcadTunnelPortInput): Promise<number | null> {
-  if (!input.environment.orcadDeployment) {
+async function readActiveSlotBoundPort(input: LoftdTunnelPortInput): Promise<number | null> {
+  if (!input.environment.loftdDeployment) {
     return null
   }
-  const readiness = await readActiveManagedOrcadReadiness(input)
-  return readiness ? orcadBoundPort(readiness) : null
+  const readiness = await readActiveManagedLoftdReadiness(input)
+  return readiness ? loftdBoundPort(readiness) : null
 }
 
-export async function resolveManagedOrcadTunnelPort(input: OrcadTunnelPortInput): Promise<number> {
+export async function resolveManagedLoftdTunnelPort(input: LoftdTunnelPortInput): Promise<number> {
   const access = getRuntimeSshAccess(input.environment)
   if (!access) {
     throw new Error('Managed orcad environment is missing its SSH tunnel dependency.')
@@ -92,8 +92,8 @@ export async function resolveManagedOrcadTunnelPort(input: OrcadTunnelPortInput)
 }
 
 /** Missing or unreadable published ports never justify moving an existing tunnel. */
-export async function readManagedOrcadPublishedPort(
-  input: OrcadTunnelPortInput
+export async function readManagedLoftdPublishedPort(
+  input: LoftdTunnelPortInput
 ): Promise<number | null> {
   try {
     return await readActiveSlotBoundPort(input)
@@ -103,14 +103,14 @@ export async function readManagedOrcadPublishedPort(
 }
 
 /** The server key the active slot offers to new pairings; null when unpublished or unreadable. */
-export async function readManagedOrcadPublishedKey(
-  input: OrcadTunnelPortInput
+export async function readManagedLoftdPublishedKey(
+  input: LoftdTunnelPortInput
 ): Promise<string | null> {
-  if (!input.environment.orcadDeployment) {
+  if (!input.environment.loftdDeployment) {
     return null
   }
   try {
-    const readiness = await readActiveManagedOrcadReadiness(input)
+    const readiness = await readActiveManagedLoftdReadiness(input)
     return readiness?.pairing.available
       ? (parsePairingCode(readiness.pairing.url)?.publicKeyB64 ?? null)
       : null

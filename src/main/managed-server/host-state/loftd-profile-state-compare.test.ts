@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { PROFILE_STATE_BACKUP_ID_PATTERN } from '../../persistence/profile-state/backup/profile-state-backup-path'
 import {
-  ORCAD_POSIX_PROFILE_STATE_COMPARE,
+  LOFTD_POSIX_PROFILE_STATE_COMPARE,
   ORCAD_PROFILE_BACKUP_PREFIX
 } from './loftd-profile-state-compare'
 
@@ -114,6 +114,6 @@ describe.skipIf(process.platform === 'win32' || !hasAwk)('profile-state compare'
     }
     const golden = exitCode(AWK_PROFILE_STATE_COMPARE, live, snapshot)
     expect(golden).toBe(expected)
-    expect(exitCode(ORCAD_POSIX_PROFILE_STATE_COMPARE, live, snapshot)).toBe(golden)
+    expect(exitCode(LOFTD_POSIX_PROFILE_STATE_COMPARE, live, snapshot)).toBe(golden)
   })
 })

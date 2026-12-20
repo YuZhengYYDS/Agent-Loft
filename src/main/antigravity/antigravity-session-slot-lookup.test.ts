@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as appEnv from '../../shared/app-lifecycle/app-environment'
-import { initOrcaProfilePaths } from '../loft-profiles/profile-storage-paths'
+import { initLoftProfilePaths } from '../loft-profiles/profile-storage-paths'
 import * as slotLookup from './antigravity-session-slot-lookup'
 import * as store from './antigravity-session-store'
 import { ANTIGRAVITY_TRANSCRIPT_IMPORT as imp } from './antigravity-transcript-import'
@@ -42,7 +42,7 @@ describe('cleared isolated-slot Antigravity resume & import', () => {
       exit: noop,
       getAppMetrics: () => []
     })
-    initOrcaProfilePaths()
+    initLoftProfilePaths()
     try {
       const q = { providerSessionId: id, store: canonical, launchEnv: {}, workspaceCwd: '' }
       const admit = (p: string) => imp.admitTranscriptPath({ store: canonical, transcriptPath: p })
@@ -56,7 +56,7 @@ describe('cleared isolated-slot Antigravity resume & import', () => {
         sessionId: 'chat-adopted',
         geminiDir,
         canonicalAppDataDir: canonical,
-        isOrcaOwnedHome: false,
+        isLoftOwnedHome: false,
         userHome,
         isGoogleLogin: false,
         clearOverrideAuthState: false,
@@ -92,7 +92,7 @@ describe('cleared isolated-slot Antigravity resume & import', () => {
     } finally {
       if (prev) {
         appEnv.setAppEnvironment(prev)
-        initOrcaProfilePaths()
+        initLoftProfilePaths()
       }
     }
   })

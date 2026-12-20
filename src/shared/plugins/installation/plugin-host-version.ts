@@ -1,5 +1,5 @@
 import { PRODUCT_VERSION, UPSTREAM_VERSION } from '../../loft-build'
-import { satisfiesOrcaEngineRange } from '../manifest/plugin-manifest-engine-range'
+import { satisfiesLoftEngineRange } from '../manifest/plugin-manifest-engine-range'
 import {
   PLUGIN_COMPONENTS_CATALOG_2_SINCE,
   PLUGIN_COMPONENTS_CATALOG_4_SINCE,
@@ -54,7 +54,7 @@ export const PLUGIN_SCHEMA_NEWEST_SINCE = [
   PLUGIN_HOST_API_1_9_SINCE,
   PLUGIN_HOST_API_1_10_SINCE,
   PLUGIN_MCP_SERVERS_SINCE
-].reduce((newest, version) => (satisfiesOrcaEngineRange(version, `>=${newest}`) ? version : newest))
+].reduce((newest, version) => (satisfiesLoftEngineRange(version, `>=${newest}`) ? version : newest))
 
 /**
  * The version plugins are gated against. Why not the app version alone: development and local
@@ -66,7 +66,7 @@ export const PLUGIN_SCHEMA_NEWEST_SINCE = [
 export function pluginHostVersion(appVersion: string): string {
   // A product release cannot advertise plugin APIs absent from its embedded engine.
   const engine = appVersion === PRODUCT_VERSION ? UPSTREAM_VERSION : appVersion
-  return satisfiesOrcaEngineRange(engine, `>=${PLUGIN_SCHEMA_NEWEST_SINCE}`)
+  return satisfiesLoftEngineRange(engine, `>=${PLUGIN_SCHEMA_NEWEST_SINCE}`)
     ? engine
     : PLUGIN_SCHEMA_NEWEST_SINCE
 }

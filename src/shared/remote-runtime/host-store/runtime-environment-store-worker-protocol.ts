@@ -36,23 +36,23 @@ export type EnvironmentStoreCommand =
   | { operation: 'markEnvironmentUsed'; args: Parameters<typeof core0.markEnvironmentUsed> }
   | {
       operation: 'addManagedOrcadEnvironment'
-      args: Parameters<typeof core1.addManagedOrcadEnvironment>
+      args: Parameters<typeof core1.addManagedLoftdEnvironment>
     }
   | {
       operation: 'removeManagedOrcadEnvironment'
-      args: Parameters<typeof core1.removeManagedOrcadEnvironment>
+      args: Parameters<typeof core1.removeManagedLoftdEnvironment>
     }
   | {
       operation: 'refreshManagedOrcadPairing'
-      args: Parameters<typeof core1.refreshManagedOrcadPairing>
+      args: Parameters<typeof core1.refreshManagedLoftdPairing>
     }
   | {
       operation: 'moveManagedOrcadLocalPort'
-      args: Parameters<typeof core1.moveManagedOrcadLocalPort>
+      args: Parameters<typeof core1.moveManagedLoftdLocalPort>
     }
   | {
       operation: 'recordManagedOrcadMigration'
-      args: Parameters<typeof core1.recordManagedOrcadMigration>
+      args: Parameters<typeof core1.recordManagedLoftdMigration>
     }
   | {
       operation: 'prepareRuntimeEnvironmentSshAccessLink'
@@ -128,23 +128,23 @@ export type EnvironmentStoreSuccess =
   | { operation: 'markEnvironmentUsed'; value: ReturnType<typeof core0.markEnvironmentUsed> }
   | {
       operation: 'addManagedOrcadEnvironment'
-      value: ReturnType<typeof core1.addManagedOrcadEnvironment>
+      value: ReturnType<typeof core1.addManagedLoftdEnvironment>
     }
   | {
       operation: 'removeManagedOrcadEnvironment'
-      value: ReturnType<typeof core1.removeManagedOrcadEnvironment>
+      value: ReturnType<typeof core1.removeManagedLoftdEnvironment>
     }
   | {
       operation: 'refreshManagedOrcadPairing'
-      value: ReturnType<typeof core1.refreshManagedOrcadPairing>
+      value: ReturnType<typeof core1.refreshManagedLoftdPairing>
     }
   | {
       operation: 'moveManagedOrcadLocalPort'
-      value: ReturnType<typeof core1.moveManagedOrcadLocalPort>
+      value: ReturnType<typeof core1.moveManagedLoftdLocalPort>
     }
   | {
       operation: 'recordManagedOrcadMigration'
-      value: ReturnType<typeof core1.recordManagedOrcadMigration>
+      value: ReturnType<typeof core1.recordManagedLoftdMigration>
     }
   | {
       operation: 'prepareRuntimeEnvironmentSshAccessLink'

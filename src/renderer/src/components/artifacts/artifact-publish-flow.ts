@@ -122,11 +122,11 @@ async function ensureArtifactAccountConnected(): Promise<boolean> {
   if (state.orcaProfileAuthStatus?.state === 'connected') {
     return true
   }
-  return (await state.connectCurrentOrcaProfile())?.status === 'connected'
+  return (await state.connectCurrentLoftProfile())?.status === 'connected'
 }
 
 async function reconnectArtifactAccount(): Promise<boolean> {
-  return (await useAppStore.getState().connectCurrentOrcaProfile())?.status === 'connected'
+  return (await useAppStore.getState().connectCurrentLoftProfile())?.status === 'connected'
 }
 
 function showArtifactPublishedToast(result: ArtifactPublishResult): void {

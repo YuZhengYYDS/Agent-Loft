@@ -8,9 +8,9 @@ import {
 } from '../records/runtime-terminal-state-records'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
-import { OrcaRuntimeWithResolveTerminalPane } from './resolve-terminal-pane'
+import { LoftRuntimeWithResolveTerminalPane } from './resolve-terminal-pane'
 
-export abstract class OrcaRuntimeWithRecoverTerminalPane extends OrcaRuntimeWithResolveTerminalPane {
+export abstract class LoftRuntimeWithRecoverTerminalPane extends LoftRuntimeWithResolveTerminalPane {
   /** Whether the caller's handle still names the pane it asks to recover. */
   private handleNamesRecoveredPane(
     handle: string,

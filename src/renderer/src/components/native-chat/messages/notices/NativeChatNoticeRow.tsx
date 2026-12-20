@@ -27,11 +27,11 @@ import {
   nativeChatNoticeLook,
   type NativeChatNoticeTone
 } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
-import { useNativeChatOrcaStopView } from './native-chat-loft-stop-context'
+import { useNativeChatLoftStopView } from './native-chat-loft-stop-context'
 import { nativeChatTranscriptUsageLimitTurnItemId } from '../../usage/native-chat-usage-limit-dock-state'
 import { NativeChatInterruptedContinueButton } from '../../usage/NativeChatInterruptedContinue'
-import { nativeChatOrcaStopRowText } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-loft-stop-words'
-import { sayNativeChatOrcaStopTranslated } from './native-chat-loft-stop-words-text'
+import { nativeChatLoftStopRowText } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-loft-stop-words'
+import { sayNativeChatLoftStopTranslated } from './native-chat-loft-stop-words-text'
 import { openBotSettings } from '@/components/bots/bot-settings-open'
 import {
   BOT_CONTEXT_NOTE_COPY,
@@ -90,7 +90,7 @@ export function NativeChatNoticeRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const inSubagentSheet = useContext(NativeChatInSubagentSheet)
-  const orcaStopView = useNativeChatOrcaStopView()
+  const loftStopView = useNativeChatLoftStopView()
 
   if (block.presentation === NATIVE_CHAT_GOAL_CHECK_SUMMARY) {
     return <NativeChatGoalCheckNotice text={block.text} />
@@ -244,21 +244,21 @@ export function NativeChatNoticeRow({
     )
   }
   // Name Orca and its host as the stop cause; without host context, preserve the original words.
-  const { orcaStop } = block
-  const { hostLabel, remoteHost, continueAvailable, wslDistro } = orcaStopView
+  const { loftStop } = block
+  const { hostLabel, remoteHost, continueAvailable, wslDistro } = loftStopView
   // A paired server with no name to show is still a remote server; its id is not a name.
   const machine =
-    hostLabel ?? (remoteHost ? sayNativeChatOrcaStopTranslated('unnamedServer') : null)
-  const named = orcaStop !== undefined && machine !== null
+    hostLabel ?? (remoteHost ? sayNativeChatLoftStopTranslated('unnamedServer') : null)
+  const named = loftStop !== undefined && machine !== null
   const continueOffered =
-    orcaStop?.turnItemId !== undefined && orcaStop.turnItemId === orcaStopView.offeredTurnItemId
+    loftStop?.turnItemId !== undefined && loftStop.turnItemId === loftStopView.offeredTurnItemId
   const failure = readWholeAgentSessionFailureFact(block.failure)
   const text = named
-    ? nativeChatOrcaStopRowText(
-        orcaStop.cause,
+    ? nativeChatLoftStopRowText(
+        loftStop.cause,
         machine,
         { continueAvailable, remoteHost },
-        sayNativeChatOrcaStopTranslated
+        sayNativeChatLoftStopTranslated
       )
     : (hostCopyStatusRowText(block, t) ??
       nativeChatFailureNoticeText({
@@ -278,9 +278,9 @@ export function NativeChatNoticeRow({
   if (
     suppressUsageLimitRow &&
     !inSubagentSheet &&
-    block.orcaStop === undefined &&
+    block.loftStop === undefined &&
     failure?.kind === 'usageLimitReached' &&
-    block.usageLimitTurnItemId !== nativeChatTranscriptUsageLimitTurnItemId(orcaStopView)
+    block.usageLimitTurnItemId !== nativeChatTranscriptUsageLimitTurnItemId(loftStopView)
   ) {
     return <NativeChatNoticeAuthRecovery block={block} agentName={agentName} standalone />
   }
@@ -307,7 +307,7 @@ export function NativeChatNoticeRow({
     <div
       // A usage-limit notice copies its error through the transcript's Copy message.
       data-native-chat-message-id={
-        failure?.kind === 'usageLimitReached' && orcaStop === undefined ? messageId : undefined
+        failure?.kind === 'usageLimitReached' && loftStop === undefined ? messageId : undefined
       }
       className={cn(
         'space-y-2 text-sm text-chat-foreground',
@@ -319,7 +319,7 @@ export function NativeChatNoticeRow({
         {Icon ? <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : null}
         <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{text}</p>
         {continueOffered ? (
-          <NativeChatInterruptedContinueButton onContinue={orcaStopView.continueNow} />
+          <NativeChatInterruptedContinueButton onContinue={loftStopView.continueNow} />
         ) : null}
       </div>
       <NativeChatSetupButton failureKind={block.failure?.kind} rowId={messageId} />

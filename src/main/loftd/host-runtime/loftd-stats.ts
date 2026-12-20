@@ -4,7 +4,7 @@ import { feedPRRefreshStats } from '../../stats/pr-refresh-stats-feed'
 import { initStatsPath, StatsCollector } from '../../stats/collector'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 
-export function startOrcadStats(
+export function startLoftdStats(
   userDataPath: string,
   hooks: AgentStatusSource,
   registerCleanup: (cleanup: BackendServiceCleanup) => void,

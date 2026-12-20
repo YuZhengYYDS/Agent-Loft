@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { isStreamingMethod, type RpcMethod, type RpcRegistry } from '../../rpc/core'
 import { admitRpcRequest } from '../../rpc/dispatch/rpc-request-admission-prologue'
 import { BrowserClientPageQueries } from '../client-pages/browser-client-page-queries'
@@ -367,7 +367,7 @@ describe('browser tab listing unifiedTabId and alias resolution', () => {
       ],
       getBots: () => []
     })
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new LoftRuntimeService(store)
     getRuntimeBrowserPageRegistry(runtime).publishClientPage({
       browserPageId: 'page-owner-1',
       workspaceId: worktreeId,

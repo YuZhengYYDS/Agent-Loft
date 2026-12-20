@@ -2,12 +2,12 @@ import { translate } from '@/i18n/i18n'
 import { openSetupScriptSettings } from '@/components/sidebar/setup-script-prompts/open-setup-script-settings'
 import {
   ensureHooksApproved,
-  reviewOrcaYamlApproval
+  reviewLoftYamlApproval
 } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
 import { findHookRepo } from '@/runtime/repo-hooks/hook-owner-resolution'
 import {
   showHookSkippedWarningToast,
-  showOrcaYamlReviewInspectionError,
+  showLoftYamlReviewInspectionError,
   type HookTrustApproval
 } from '@/runtime/repo-hooks/hook-script-confirmation'
 import type { AppState } from '@/store/types'
@@ -206,7 +206,7 @@ function buildReviewAndApproveAction(
     return undefined
   }
   return () => {
-    void reviewOrcaYamlApproval(
+    void reviewLoftYamlApproval(
       getState,
       repoId,
       'archive',
@@ -216,12 +216,12 @@ function buildReviewAndApproveAction(
     ).then(
       (result) => {
         if (result.decision === 'skip' && result.skipReason === 'inspection-failed') {
-          showOrcaYamlReviewInspectionError()
+          showLoftYamlReviewInspectionError()
         }
       },
       (error: unknown) => {
         console.error('Failed to review archive script approval:', error)
-        showOrcaYamlReviewInspectionError()
+        showLoftYamlReviewInspectionError()
       }
     )
   }

@@ -17,7 +17,7 @@ import { isWorkspaceHostId } from './loftd-migration-client-state-value-validati
 import { isRecord } from './loftd-migration-manifest-fields'
 import type { ClientHostedBrowserCloseIntent } from '../workspace-session/client-hosted-browser-close-intent'
 
-export type OrcadMigrationUiRoutingState = {
+export type LoftdMigrationUiRoutingState = {
   lastActiveRepoId?: string | null
   lastActiveWorktreeId?: string | null
   filterRepoIds?: string[]
@@ -31,18 +31,18 @@ export type OrcadMigrationUiRoutingState = {
   acknowledgedAgentsByPaneKey?: Record<string, number>
 }
 
-export type OrcadMigrationClientHostedBrowserCloseIntent = ClientHostedBrowserCloseIntent & {
+export type LoftdMigrationClientHostedBrowserCloseIntent = ClientHostedBrowserCloseIntent & {
   sourceEnvironmentId: string
 }
 
-export type OrcadMigrationClientStatePayload = {
+export type LoftdMigrationClientStatePayload = {
   mobileClientTabSelectionsByDeviceId?: PersistedMobileClientTabSelections
-  uiRouting?: OrcadMigrationUiRoutingState
+  uiRouting?: LoftdMigrationUiRoutingState
   savedPortForwards?: SavedPortForward[]
-  clientHostedBrowserCloseIntents?: OrcadMigrationClientHostedBrowserCloseIntent[]
+  clientHostedBrowserCloseIntents?: LoftdMigrationClientHostedBrowserCloseIntent[]
 }
 
-export function parseOrcadMigrationClientState(value: unknown): OrcadMigrationClientStatePayload {
+export function parseLoftdMigrationClientState(value: unknown): LoftdMigrationClientStatePayload {
   if (!isRecord(value)) {
     throw new Error('orcad_migration_dormant_client_state_invalid')
   }
@@ -71,8 +71,8 @@ export function parseOrcadMigrationClientState(value: unknown): OrcadMigrationCl
   }
 }
 
-export function assertOrcadMigrationClientStateReferences(args: {
-  clientState: OrcadMigrationClientStatePayload | undefined
+export function assertLoftdMigrationClientStateReferences(args: {
+  clientState: LoftdMigrationClientStatePayload | undefined
   repositoryIds: ReadonlySet<string>
   owns: (ownerKey: string) => boolean
 }): void {

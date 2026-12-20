@@ -11,7 +11,7 @@ import {
   wakeWslHostAfterIdleStop
 } from '../../wsl/host-lifecycle/wsl-host-idle-stop'
 import { phoneWakeFor, WslHostPhoneGate } from '../../wsl/host-lifecycle/wsl-host-phone-reach'
-import type { WslOrcadConnection } from '../../wsl/loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnection } from '../../wsl/loftd/wsl-loftd-connection-types'
 import type {
   MobileDesktopRelayHosts,
   MobileDesktopRelayListing
@@ -23,7 +23,7 @@ vi.mock('../../ipc/runtime-environments/status/runtime-environment-contact-loss'
 }))
 
 const ENVIRONMENT_ID = 'wsl-row-reads'
-const bridge: WslOrcadConnection = {
+const bridge: WslLoftdConnection = {
   distro: 'Ubuntu',
   environmentId: ENVIRONMENT_ID,
   localPort: 4000,

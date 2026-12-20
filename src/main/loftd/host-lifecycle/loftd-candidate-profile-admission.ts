@@ -1,5 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises'
-import { orcadCandidateUncommitted } from './loftd-supervisor-channel'
+import { loftdCandidateUncommitted } from './loftd-supervisor-channel'
 import { ProfileStateAccessError } from '../../persistence/profile-state/access/profile-state-access-error'
 
 /** Long enough for the supervisor to see this candidate's instance lock and end its reservation. */
@@ -12,8 +12,8 @@ const CANDIDATE_ADMISSION_RETRY_MS = 50
  * holds the instance lock, so no other server can own the profile in between. The candidate's own
  * admission therefore waits for that reservation to end instead of failing on it.
  */
-export async function admitOrcadToProfile<T>(admit: () => T): Promise<T> {
-  if (!orcadCandidateUncommitted()) {
+export async function admitLoftdToProfile<T>(admit: () => T): Promise<T> {
+  if (!loftdCandidateUncommitted()) {
     return admit()
   }
   const deadline = performance.now() + CANDIDATE_ADMISSION_WAIT_MS

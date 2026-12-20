@@ -2,8 +2,8 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { formatLoftSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { refuseUnclassified } from '../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { orchestrationMailNotice } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -19,7 +19,7 @@ import {
   type QueuedMessageTestRig
 } from '../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
 import { AGENT_SESSION_NOT_ATTACHED } from '../../../../native-chat/agent-session-wire/operations/structured-agent-session-mutation-refusals'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow } from '../../db/orchestration-records'
 import { handOverCoordinatorChatRuns } from '../../db/runs/run-coordinator-handover'
@@ -36,14 +36,14 @@ import {
 import { observeWorker } from '../../workers/turn-stops/worker-presence-report'
 import { sendWorkerReport, stopReportId } from '../../workers/turn-stops/worker-turn-stop-report'
 
-const WORKER = testOrcaSessionId('a5adbf3e-1505-4230-9cf7-453cde2d626a')
-const WORKER_ADDRESS = formatOrcaSessionAddress(WORKER)
-const UNOWNED_WORKER_ADDRESS = formatOrcaSessionAddress(
-  testOrcaSessionId('c7cfde50-3727-6452-be19-675ef04f848c')
+const WORKER = testLoftSessionId('a5adbf3e-1505-4230-9cf7-453cde2d626a')
+const WORKER_ADDRESS = formatLoftSessionAddress(WORKER)
+const UNOWNED_WORKER_ADDRESS = formatLoftSessionAddress(
+  testLoftSessionId('c7cfde50-3727-6452-be19-675ef04f848c')
 )
-const SECOND_COORDINATOR = testOrcaSessionId('b6becf4f-2616-5341-ad08-564def3e737b')
+const SECOND_COORDINATOR = testLoftSessionId('b6becf4f-2616-5341-ad08-564def3e737b')
 
-class Runtime extends OrcaRuntimeService {
+class Runtime extends LoftRuntimeService {
   protected override orchestrationDbPath(): string {
     return join(directory, 'orchestration.sqlite')
   }
@@ -150,16 +150,16 @@ beforeEach(async () => {
     objective: 'Coordinate an idle chat',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId(HOST_TEST_SESSION)
+    coordinatorOrcaSessionId: testLoftSessionId(HOST_TEST_SESSION)
   })
-  const coordinator = testOrcaSessionId(HOST_TEST_SESSION)
+  const coordinator = testLoftSessionId(HOST_TEST_SESSION)
   const lead = db.createTask({ spec: 'Coordinate the worker', runId: run.id })
-  const creator = createRootDispatch(db, lead.id, formatOrcaSessionAddress(coordinator))
+  const creator = createRootDispatch(db, lead.id, formatLoftSessionAddress(coordinator))
   const task = db.createTask({ spec: 'Check worker exit', runId: run.id })
   dispatch = db.createDispatchContext({
     taskId: task.id,
     assigneeHandle: WORKER_ADDRESS,
-    creator: { kind: 'session', orcaSessionId: coordinator },
+    creator: { kind: 'session', loftSessionId: coordinator },
     maxDepth: 10
   })
   mailbox = `dispatch:${creator.id}`
@@ -229,9 +229,9 @@ it('ends a refused escalation retry after the Run loses its coordinator', async 
     expect(send).toHaveBeenCalledTimes(1)
     expect(runtime.pendingRetries()).toBe(2)
   })
-  const coordinator = testOrcaSessionId(HOST_TEST_SESSION)
+  const coordinator = testLoftSessionId(HOST_TEST_SESSION)
   db.unbindOtherRunsForCoordinator(
-    { orcaSessionId: coordinator, terminalHandle: null, paneKey: null },
+    { loftSessionId: coordinator, terminalHandle: null, paneKey: null },
     ''
   )
   await vi.waitFor(() => expect(runtime.pendingRetries()).toBe(0), { timeout: 3_000 })
@@ -259,7 +259,7 @@ it('keeps retrying a refused escalation addressed to an active creator when the 
   runtime.report(db, dispatch)
   await vi.waitFor(() => expect(runtime.pendingRetries()).toBe(1))
   db.unbindOtherRunsForCoordinator(
-    { orcaSessionId: testOrcaSessionId(HOST_TEST_SESSION), terminalHandle: null, paneKey: null },
+    { loftSessionId: testLoftSessionId(HOST_TEST_SESSION), terminalHandle: null, paneKey: null },
     ''
   )
   await expectOneWake()
@@ -305,7 +305,7 @@ it('wakes a coordinator that attaches after a worker exited with no coordinator'
     runId: run.id,
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId(HOST_TEST_SESSION)
+    coordinatorOrcaSessionId: testLoftSessionId(HOST_TEST_SESSION)
   })
   await expectOneWake()
 })
@@ -343,7 +343,7 @@ it('redrives a retained undecided gone presence row when a coordinator attaches'
     runId: run.id,
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId(HOST_TEST_SESSION)
+    coordinatorOrcaSessionId: testLoftSessionId(HOST_TEST_SESSION)
   })
   await expectOneWake()
 })
@@ -447,7 +447,7 @@ it('offers a failed escalation to the replacement coordinator on takeover after 
   runtime.report(db, { ...dispatch, creator_dispatch_id: null })
   await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1))
   db.unbindOtherRunsForCoordinator(
-    { orcaSessionId: testOrcaSessionId(HOST_TEST_SESSION), terminalHandle: null, paneKey: null },
+    { loftSessionId: testLoftSessionId(HOST_TEST_SESSION), terminalHandle: null, paneKey: null },
     ''
   )
   await vi.waitFor(() => expect(runtime.pendingRetries()).toBe(0), { timeout: 3_000 })
@@ -478,7 +478,7 @@ it('offers a failed escalation to the new coordinator on chat handover', async (
   expect(rig.dispatch.mock.calls).toHaveLength(0)
 
   expect(
-    handOverCoordinatorChatRuns(db, testOrcaSessionId(HOST_TEST_SESSION), SECOND_COORDINATOR)
+    handOverCoordinatorChatRuns(db, testLoftSessionId(HOST_TEST_SESSION), SECOND_COORDINATOR)
   ).toBe(true)
   await expectOneWake()
   expect(rig.dispatch.mock.calls[0]?.[0].sessionId).toBe(SECOND_COORDINATOR)

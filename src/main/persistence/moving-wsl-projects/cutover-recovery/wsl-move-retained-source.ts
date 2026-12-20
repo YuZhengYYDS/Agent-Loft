@@ -5,7 +5,7 @@
  * build's tabs and edits inside a moved project stay in the retained rows.
  */
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import type { OrcadRetainedMarker } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-retained-marker'
+import type { LoftdRetainedMarker } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-retained-marker'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   WSL_MOVE_CUTOVER_PHASES,
@@ -107,7 +107,7 @@ export function planWslMoveRetainedMarks(input: {
   const visit = (
     ref: WslMoveRowRef,
     row: IdentityRow,
-    current: OrcadRetainedMarker | undefined
+    current: LoftdRetainedMarker | undefined
   ) => {
     const owner = owners.get(wslMoveRowKey(ref))
     if (!owner) {
@@ -125,7 +125,7 @@ export function planWslMoveRetainedMarks(input: {
     }
     const keptChangedAt =
       current?.migrationId === owner.migrationId ? current.sourceChangedAt : undefined
-    const marker: OrcadRetainedMarker = {
+    const marker: LoftdRetainedMarker = {
       migrationId: owner.migrationId,
       environmentId: owner.destinationEnvironmentId,
       ...(changed ? { sourceChangedAt: keptChangedAt ?? input.now } : {})
@@ -134,12 +134,12 @@ export function planWslMoveRetainedMarks(input: {
   }
   for (const repo of input.repos) {
     if (isLocalWslMoveRow(repo)) {
-      visit({ kind: 'repo', id: repo.id }, repo, repo.orcadRetained)
+      visit({ kind: 'repo', id: repo.id }, repo, repo.loftdRetained)
     }
   }
   for (const folder of input.folderWorkspaces) {
     if (isLocalWslMoveRow(folder)) {
-      visit({ kind: 'folder', id: folder.id }, folder, folder.orcadRetained)
+      visit({ kind: 'folder', id: folder.id }, folder, folder.loftdRetained)
     }
   }
   return plan

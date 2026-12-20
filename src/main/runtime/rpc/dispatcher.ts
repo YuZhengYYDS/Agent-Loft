@@ -12,7 +12,7 @@ import {
 import { guardedRpcCallContext, rpcCallContext } from './rpc-call-context'
 import { successResponse } from './responses/rpc-response'
 import { emulatorProbe, emulatorProbeError } from '../../emulator/emulator-probe'
-import type { OrcaRuntimeService } from '../loft-runtime'
+import type { LoftRuntimeService } from '../loft-runtime'
 import type { OrchestrationEntryCaller } from '../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationDispatchRouting } from './orchestration/orchestration-dispatch-routing'
 import type { RpcDispatchStreamingOptions } from './dispatch/dispatcher-stream-options'
@@ -22,12 +22,12 @@ import { recordRuntimeFeatureInteraction } from './dispatch/runtime-feature-inte
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import { runWithActiveRpcCaller } from './callers/active-call'
 import { admitRpcRequest } from './dispatch/rpc-request-admission-prologue'
-import { resolveOrcadFeatureRequirement, rpcMethodFeatureWait } from './startup/loftd-readiness'
+import { resolveLoftdFeatureRequirement, rpcMethodFeatureWait } from './startup/loftd-readiness'
 import { LazyRpcMethodLoader, type LazyRpcMethodGroup } from './lazy-rpc-method-group'
 import { traceTrackedRpcCall } from '../../observability/slow-rpc-trace'
 
 export type DispatcherOptions = {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   methods: readonly RpcAnyMethodDeclaration[]
   /** Optional lazy method groups loaded on first dispatch of a matching method name. */
   lazyGroups?: readonly LazyRpcMethodGroup[]
@@ -43,7 +43,7 @@ type AdmittedUnaryCall = {
 }
 
 export class RpcDispatcher {
-  private readonly runtime: OrcaRuntimeService
+  private readonly runtime: LoftRuntimeService
   private readonly lazyLoader: LazyRpcMethodLoader
   private readonly orchestrationRouting: OrchestrationDispatchRouting
   private readonly pinnedCallerScope: RpcCallerScope | undefined
@@ -91,7 +91,7 @@ export class RpcDispatcher {
     }
     try {
       const featureWait = rpcMethodFeatureWait(
-        resolveOrcadFeatureRequirement(admission.method.requires, admission.params),
+        resolveLoftdFeatureRequirement(admission.method.requires, admission.params),
         [options?.signal, options?.connectionSignal]
       )
       if (featureWait) {
@@ -138,7 +138,7 @@ export class RpcDispatcher {
     }
     const { method, request, params, caller } = admission
     const featureWait = rpcMethodFeatureWait(
-      resolveOrcadFeatureRequirement(method.requires, params),
+      resolveLoftdFeatureRequirement(method.requires, params),
       [options?.signal, options?.connectionSignal]
     )
     if (featureWait) {

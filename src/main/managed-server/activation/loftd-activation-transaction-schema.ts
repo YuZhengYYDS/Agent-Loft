@@ -1,13 +1,13 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { OrcadManagedStopRequestSchema } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import { LoftdManagedStopRequestSchema } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 import {
   ORCAD_INSTALL_MODEL,
   remoteInstallDirName,
   remoteInstallVersionDirRegex
 } from '../install/remote-install-model'
 
-export const ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION = 1
+export const LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION = 1
 
 const RemoteVersionSchema = lazyZodSchema(() =>
   z
@@ -33,8 +33,8 @@ const SnapshotVerdictSchema = lazyZodSchema(() =>
     state: z.enum(['pending', 'captured', 'empty'])
   })
 )
-const createOrcadActivationTransactionCommonFields = () => ({
-  schemaVersion: z.literal(ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION),
+const createLoftdActivationTransactionCommonFields = () => ({
+  schemaVersion: z.literal(LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION),
   transactionId: z.uuid(),
   startedAt: z.iso.datetime({ offset: true }),
   updatedAt: z.iso.datetime({ offset: true }),
@@ -42,8 +42,8 @@ const createOrcadActivationTransactionCommonFields = () => ({
 })
 
 // Unknown operations must keep older clients from releasing recovery fences.
-export const OrcadActivationTransactionSchema = lazyZodSchema(() => {
-  const commonFields = createOrcadActivationTransactionCommonFields()
+export const LoftdActivationTransactionSchema = lazyZodSchema(() => {
+  const commonFields = createLoftdActivationTransactionCommonFields()
   return z
     .discriminatedUnion('operation', [
       z.object({
@@ -78,7 +78,7 @@ export const OrcadActivationTransactionSchema = lazyZodSchema(() => {
         targetVersion: RemoteVersionSchema,
         recordAfter: z.unknown(),
         rescue: SnapshotVerdictSchema,
-        stopRequest: OrcadManagedStopRequestSchema.optional()
+        stopRequest: LoftdManagedStopRequestSchema.optional()
       }),
       z.object({
         ...commonFields,
@@ -87,11 +87,11 @@ export const OrcadActivationTransactionSchema = lazyZodSchema(() => {
         activeVersion: RemoteVersionSchema,
         recordAfter: z.unknown(),
         /** Persist instance-bound stop intent before sending it to the host. */
-        request: OrcadManagedStopRequestSchema.nullable(),
+        request: LoftdManagedStopRequestSchema.nullable(),
         dispatched: z
           .object({
             phase: z.enum(['stop-dispatched', 'process-exited']),
-            request: OrcadManagedStopRequestSchema
+            request: LoftdManagedStopRequestSchema
           })
           .optional()
       })

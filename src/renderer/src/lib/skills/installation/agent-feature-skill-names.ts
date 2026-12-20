@@ -1,4 +1,4 @@
-export const ORCA_CLI_SKILL_NAME = 'agent-loft-cli'
+export const LOFT_CLI_SKILL_NAME = 'agent-loft-cli'
 export const COMPUTER_USE_SKILL_NAME = 'agent-loft-computer-use'
 export const ORCHESTRATION_SKILL_NAME = 'orchestration'
 export const EPHEMERAL_VMS_SKILL_NAME = 'agent-loft-per-workspace-env'

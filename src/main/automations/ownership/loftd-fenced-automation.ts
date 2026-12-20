@@ -2,27 +2,27 @@ import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../persistence/loading-store/store'
-import { isManagedOrcadSshTarget } from '../../ssh/targets/ssh-target-runtime-ownership'
+import { isManagedLoftdSshTarget } from '../../ssh/targets/ssh-target-runtime-ownership'
 import { moveProjectToManagedHostFirst } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
-import { listOrcadMigrationCutoverChainForTarget } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
+import { listLoftdMigrationCutoverChainForTarget } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
 
-export const ORCAD_FENCED_AUTOMATION = "This automation now runs on its SSH host's Orca server."
+export const LOFTD_FENCED_AUTOMATION = "This automation now runs on its SSH host's Orca server."
 
 /** While a move is in flight, or once it took this row, any desktop write would break or duplicate it. Rows Move anyway left behind stay listed, skipped by managedOrcadHostOf. */
-export function isOrcadFencedAutomation(
+export function isLoftdFencedAutomation(
   store: Pick<Store, 'getSshTarget'>,
   automation: Pick<Automation, 'id' | 'executionTargetType' | 'executionTargetId'>,
   userDataPath: () => string = () => getAppEnvironment().getPath('userData')
 ): boolean {
   if (
     automation.executionTargetType !== 'ssh' ||
-    store.getSshTarget(automation.executionTargetId)?.orcadFence === undefined
+    store.getSshTarget(automation.executionTargetId)?.loftdFence === undefined
   ) {
     return false
   }
   let chain
   try {
-    chain = listOrcadMigrationCutoverChainForTarget(userDataPath(), automation.executionTargetId)
+    chain = listLoftdMigrationCutoverChainForTarget(userDataPath(), automation.executionTargetId)
   } catch {
     return true // An unreadable journal can't show the row stayed behind.
   }
@@ -38,7 +38,7 @@ export function isOrcadFencedAutomation(
 }
 
 /** A desktop row on a host its managed Orca server now serves: it can never run here (#27499). */
-export function managedOrcadHostOf(
+export function managedLoftdHostOf(
   store: Pick<Store, 'getSshTarget' | 'automationOwnerPrecondition'>,
   automation: Pick<Automation, 'id' | 'executionTargetType' | 'executionTargetId'>
 ): SshTarget | null {
@@ -51,7 +51,7 @@ export function managedOrcadHostOf(
         ? automation.executionTargetId
         : null
   const target = targetId ? store.getSshTarget(targetId) : undefined
-  return target && isManagedOrcadSshTarget(target) ? target : null
+  return target && isManagedLoftdSshTarget(target) ? target : null
 }
 
 type SshLandingRow = Pick<Automation, 'executionTargetType' | 'executionTargetId'>
@@ -63,7 +63,7 @@ function landingSshTargetId(row: SshLandingRow, pin: SshLandingPin): string | un
 }
 
 /** A desktop row may not newly land on a managed host: it could never run here. */
-export function refuseManagedOrcadHost(
+export function refuseManagedLoftdHost(
   state: { sshTargets?: readonly SshTarget[] },
   row: SshLandingRow,
   pin: SshLandingPin,
@@ -75,7 +75,7 @@ export function refuseManagedOrcadHost(
     return
   }
   const target = state.sshTargets?.find((entry) => entry.id === targetId)
-  if (target && isManagedOrcadSshTarget(target)) {
+  if (target && isManagedLoftdSshTarget(target)) {
     throw new Error(moveProjectToManagedHostFirst(target.label))
   }
 }

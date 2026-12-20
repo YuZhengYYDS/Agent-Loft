@@ -12,7 +12,7 @@ vi.mock('./antigravity-chat-api-key-store', () => ({
 }))
 
 const { ANTIGRAVITY_LAUNCH_SPEC } = await import('./antigravity-acp-launch-spec')
-const { antigravityAgyOrcaAccountHome } = await import('./antigravity-agy-loft-home')
+const { antigravityAgyLoftAccountHome } = await import('./antigravity-agy-loft-home')
 const { antigravityHostAccountHome } = await import('./antigravity-host-acp')
 const { resolveAcpLaunchInvocation } =
   await import('../acp/launch/acp-structured-launch-resolution')
@@ -26,7 +26,7 @@ afterEach(() => {
 function resolveKeyChat(dataDirectory: string, shell: Record<string, string>, inheritedEnv = {}) {
   return resolveAcpLaunchInvocation(
     ANTIGRAVITY_LAUNCH_SPEC,
-    antigravityAgyOrcaAccountHome(dataDirectory),
+    antigravityAgyLoftAccountHome(dataDirectory),
     {
       resolveEnvironment: async () => shell,
       resolveCommandSettings: () => ({ antigravityChatAuth: { method: 'gemini-api-key' } }),
@@ -206,9 +206,9 @@ it('preserves gateway env, syncs config/config.json, and clears stale override s
   const gatewayJson = JSON.stringify({ gateway: { url: 'http://127.0.0.1:3425', apiKey: 'mp-1' } })
   writeFileSync(join(userConfigDir, 'config.json'), gatewayJson)
 
-  const orcaHome = antigravityAgyOrcaAccountHome(dataDirectory)
-  const orcaPath = join(dataDirectory, 'antigravity-agy-chat')
-  const staleState = join(orcaPath, 'antigravity-acp', 'cache', 'acp-auth-state.json')
+  const loftHome = antigravityAgyLoftAccountHome(dataDirectory)
+  const loftPath = join(dataDirectory, 'antigravity-agy-chat')
+  const staleState = join(loftPath, 'antigravity-acp', 'cache', 'acp-auth-state.json')
   mkdirSync(dirname(staleState), { recursive: true })
   writeFileSync(staleState, '{"methodId":"gemini-api-key"}')
 
@@ -219,7 +219,7 @@ it('preserves gateway env, syncs config/config.json, and clears stale override s
     AGY_LLM_GATEWAY_URL: 'http://127.0.0.1:3425',
     AGY_LLM_GATEWAY_API_KEY: 'mp-env'
   }
-  const personal = await resolveAcpLaunchInvocation(ANTIGRAVITY_LAUNCH_SPEC, orcaHome, {
+  const personal = await resolveAcpLaunchInvocation(ANTIGRAVITY_LAUNCH_SPEC, loftHome, {
     resolveEnvironment: async () => shell,
     resolveCommandSettings: () => ({ antigravityChatAuth: { method: 'oauth-personal' } }),
     resolveCommand: () => '/opt/agy/bin/agy',
@@ -231,11 +231,11 @@ it('preserves gateway env, syncs config/config.json, and clears stale override s
   expect(personal.envToDelete).not.toContain('AGY_LLM_GATEWAY_URL')
 
   await personal.spec.account.prepare?.(personal.env, personal.antigravityChatAuth)
-  expect(readFileSync(join(orcaPath, 'config', 'config.json'), 'utf8')).toBe(gatewayJson)
+  expect(readFileSync(join(loftPath, 'config', 'config.json'), 'utf8')).toBe(gatewayJson)
   expect(existsSync(staleState)).toBe(false)
 
   // Switching back to Enterprise or API key must strip gateway env and remove the synced config.json.
-  const enterprise = await resolveAcpLaunchInvocation(ANTIGRAVITY_LAUNCH_SPEC, orcaHome, {
+  const enterprise = await resolveAcpLaunchInvocation(ANTIGRAVITY_LAUNCH_SPEC, loftHome, {
     resolveEnvironment: async () => shell,
     resolveCommandSettings: () => ({
       antigravityChatAuth: { method: 'oauth-business', gcpProject: 'p', gcpLocation: 'global' }
@@ -247,5 +247,5 @@ it('preserves gateway env, syncs config/config.json, and clears stale override s
   expect(enterprise.env).not.toHaveProperty('AGY_LLM_GATEWAY_URL')
   expect(enterprise.envToDelete).toContain('AGY_LLM_GATEWAY_URL')
   await enterprise.spec.account.prepare?.(enterprise.env, enterprise.antigravityChatAuth)
-  expect(existsSync(join(orcaPath, 'config', 'config.json'))).toBe(false)
+  expect(existsSync(join(loftPath, 'config', 'config.json'))).toBe(false)
 })

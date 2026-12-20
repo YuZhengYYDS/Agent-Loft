@@ -79,7 +79,7 @@ describe('dismissFirstWorkRename', () => {
     // Restart: in-memory settling is gone, only the persisted mark remains.
     resetFirstWorkBranchRenameState()
     const deps = firstWorkRenameDeps(store, runtime)
-    expect(deps.canRenameOrcaCreatedBranch(WORKTREE_ID)).toBe(false)
+    expect(deps.canRenameLoftCreatedBranch(WORKTREE_ID)).toBe(false)
     expect(await getFirstWorkRetryAvailability(WORKTREE_ID, 'local', deps)).toEqual({
       available: false,
       runningAttemptId: null

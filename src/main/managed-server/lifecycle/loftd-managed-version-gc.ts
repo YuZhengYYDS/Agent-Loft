@@ -1,13 +1,13 @@
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { readOrcadActivationRecord } from '../activation/loftd-activation-record-store'
+import { readLoftdActivationRecord } from '../activation/loftd-activation-record-store'
 import {
-  orcadSlotDir,
-  resolveOrcadSlotIdentity,
-  type OrcadSlotOptions
+  loftdSlotDir,
+  resolveLoftdSlotIdentity,
+  type LoftdSlotOptions
 } from '../activation/loftd-recovery-slot'
-import { probeActiveOrcadReadiness } from '../activation/loftd-active-readiness'
-import { gcOldOrcadVersions } from '../install/loftd-remote-gc'
+import { probeActiveLoftdReadiness } from '../activation/loftd-active-readiness'
+import { gcOldLoftdVersions } from '../install/loftd-remote-gc'
 import { nodeRuntimeStorePins } from '../install/pinned-runtime-host-target'
 
 /** null proves no daemon; undefined means its version is unknown. */
@@ -19,8 +19,8 @@ export function provenLiveDaemonVersion(readiness: ServeReadiness): string | nul
   return daemon?.state === 'absent' ? null : undefined
 }
 
-export type ManagedOrcadPruneArgs = {
-  slot: OrcadSlotOptions
+export type ManagedLoftdPruneArgs = {
+  slot: LoftdSlotOptions
   serverTarget: NodeRuntimeTarget
   activeVersion: string
   readiness: ServeReadiness
@@ -28,19 +28,19 @@ export type ManagedOrcadPruneArgs = {
 }
 
 /** True only when GC ran and left no stale version dir behind. */
-export async function pruneManagedOrcadVersions(args: ManagedOrcadPruneArgs): Promise<boolean> {
+export async function pruneManagedLoftdVersions(args: ManagedLoftdPruneArgs): Promise<boolean> {
   const liveDaemonVersion = provenLiveDaemonVersion(args.readiness)
   // Unknown daemon versions could still execute from any candidate tree; skip GC.
   if (liveDaemonVersion === undefined) {
     return false
   }
   try {
-    return await gcOldOrcadVersions({
+    return await gcOldLoftdVersions({
       conn: args.slot.conn,
       host: args.slot.host,
       remoteHome: args.slot.remoteHome,
-      currentDirAbsPath: orcadSlotDir(args.slot, args.activeVersion),
-      record: await readOrcadActivationRecord(args.slot),
+      currentDirAbsPath: loftdSlotDir(args.slot, args.activeVersion),
+      record: await readLoftdActivationRecord(args.slot),
       liveDaemonVersion,
       // Default and compat builds share one runtime store.
       nodeRuntimePins: nodeRuntimeStorePins(args.serverTarget),
@@ -57,24 +57,24 @@ export async function pruneManagedOrcadVersions(args: ManagedOrcadPruneArgs): Pr
 }
 
 /** GC otherwise runs only after an activation, so each deferred release left its staged slot behind (#34149). */
-export async function pruneSupersededOrcadCandidates(
-  slot: OrcadSlotOptions,
+export async function pruneSupersededLoftdCandidates(
+  slot: LoftdSlotOptions,
   serverTarget: NodeRuntimeTarget,
   candidateVersion: string
 ): Promise<void> {
   let readiness: ServeReadiness
   try {
-    const active = (await readOrcadActivationRecord(slot)).active
+    const active = (await readLoftdActivationRecord(slot)).active
     if (!active) {
       return
     }
-    readiness = await probeOrcadSlotReadiness(slot, active)
+    readiness = await probeLoftdSlotReadiness(slot, active)
   } catch (error) {
     // Without the incumbent's daemon version a staged tree may still be executing.
     console.warn('[orcad-gc] Skipped pruning staged orcad versions:', error)
     return
   }
-  await pruneManagedOrcadVersions({
+  await pruneManagedLoftdVersions({
     slot,
     serverTarget,
     activeVersion: candidateVersion,
@@ -84,12 +84,12 @@ export async function pruneSupersededOrcadCandidates(
 }
 
 /** Readiness of the orcad serving `version`, which names its live terminal daemon's build. */
-export async function probeOrcadSlotReadiness(
-  slot: OrcadSlotOptions,
+export async function probeLoftdSlotReadiness(
+  slot: LoftdSlotOptions,
   version: string
 ): Promise<ServeReadiness> {
-  const identity = await resolveOrcadSlotIdentity(slot, version)
-  return probeActiveOrcadReadiness(
+  const identity = await resolveLoftdSlotIdentity(slot, version)
+  return probeActiveLoftdReadiness(
     { ...slot, remoteInstallDir: identity.remoteDir },
     { buildHash: identity.buildHash, fullVersion: identity.version }
   )

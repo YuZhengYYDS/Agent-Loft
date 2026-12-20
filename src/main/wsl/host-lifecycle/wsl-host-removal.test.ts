@@ -6,7 +6,7 @@ import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-su
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostConnector } from './wsl-host-connector-contract'
 import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../loftd/wsl-loftd-host-user'
-import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
+import { LoftdManagedIdentityError } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
 
 const store = vi.hoisted((): { removed: string[]; pending: string[] } => ({
   removed: [],
@@ -37,7 +37,7 @@ function unreachableConnector(): WslHostConnector & { stopCalls: number } {
     stopCalls: 0,
     listDistros: unused,
     startForAdd: unused,
-    readOrcadPublicKey: unused,
+    readLoftdPublicKey: unused,
     connect: unused,
     get: () => null,
     isReachable: unused,
@@ -108,7 +108,7 @@ describe('removing a WSL host whose server Orca cannot reach', () => {
   it("removes it on the first Remove once its account's server holds another key", async () => {
     const connector = unreachableConnector()
     connector.stopServer = async () => {
-      throw OrcadManagedIdentityError.wslHostKeyChanged(record.distro, 'socket closed (1006)')
+      throw LoftdManagedIdentityError.wslHostKeyChanged(record.distro, 'socket closed (1006)')
     }
     const removal = await removeWslHostServer(userDataPath, connector, {
       ...record,
@@ -127,7 +127,7 @@ describe('removing a WSL host whose server Orca cannot reach', () => {
   it('keeps an older sealed port refusal pending, as any unproven stop', async () => {
     const connector = unreachableConnector()
     connector.stopServer = async () => {
-      throw OrcadManagedIdentityError.foreignPort(6800, 'socket closed (4003)', true)
+      throw LoftdManagedIdentityError.foreignPort(6800, 'socket closed (4003)', true)
     }
     const removal = await removeWslHostServer(userDataPath, connector, record)
     expect(removal.removed).toBe(false)

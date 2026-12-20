@@ -62,7 +62,7 @@ export type HttpLinkAction = {
   run: () => void | Promise<void>
 }
 
-export function canSourceOwnerOpenInOrca(
+export function canSourceOwnerOpenInLoft(
   sourceOwner: HttpLinkSourceOwner,
   canOpenOwnedBrowser: boolean
 ): boolean {
@@ -81,7 +81,7 @@ export function httpLinkActionDestinationsFor(
   url?: string,
   worktreeId?: string | null
 ): HttpLinkActionDestinations {
-  if (!canSourceOwnerOpenInOrca(sourceOwner, canOpenOwnedBrowser)) {
+  if (!canSourceOwnerOpenInLoft(sourceOwner, canOpenOwnedBrowser)) {
     return { primary: 'system' }
   }
   return settings?.openLinksInApp === true || isRemoteLoopbackHttpLink(url, sourceOwner, worktreeId)
@@ -229,12 +229,12 @@ export function openRoutedHttpLink(url: string, deps: RoutedHttpLinkOptions): vo
 
   // Prevent native navigation before awaiting the initial routing-preference dialog.
   void Promise.resolve(preferenceDecision)
-    .then((openInOrca) => {
+    .then((openInLoft) => {
       openHttpLink(url, {
         ...(linkContext ? { linkContext } : {}),
         allowRemoteInApp: true,
         worktreeId: deps.worktreeId,
-        forceSystemBrowser: !openInOrca,
+        forceSystemBrowser: !openInLoft,
         sourceOwner,
         ...(deps.onBrowserOpenComplete ? { onBrowserOpenComplete: deps.onBrowserOpenComplete } : {})
       })

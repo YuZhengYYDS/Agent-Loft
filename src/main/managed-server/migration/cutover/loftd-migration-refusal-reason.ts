@@ -1,9 +1,9 @@
 import type {
-  OrcadMigrationBlocker,
-  OrcadMigrationDependencyKind
+  LoftdMigrationBlocker,
+  LoftdMigrationDependencyKind
 } from '../../../../shared/loftd-migration/loftd-migration-preflight'
 
-const DEPENDENCY_WORDS: Record<OrcadMigrationDependencyKind, string> = {
+const DEPENDENCY_WORDS: Record<LoftdMigrationDependencyKind, string> = {
   'saved-port-forward': 'saved port forwards',
   'terminal-lease': 'terminals still running',
   'terminal-recovery': 'terminals waiting to reconnect',
@@ -19,7 +19,7 @@ const DEPENDENCY_WORDS: Record<OrcadMigrationDependencyKind, string> = {
   'ui-routing': 'sidebar settings'
 }
 
-function blockerWords(blocker: OrcadMigrationBlocker): string[] {
+function blockerWords(blocker: LoftdMigrationBlocker): string[] {
   switch (blocker.code) {
     case 'orcad_migration_target_not_found':
       return ['the host is no longer saved']
@@ -49,7 +49,7 @@ function blockerWords(blocker: OrcadMigrationBlocker): string[] {
   }
 }
 
-export function orcadMigrationRefusalReason(blockers: readonly OrcadMigrationBlocker[]): string {
+export function loftdMigrationRefusalReason(blockers: readonly LoftdMigrationBlocker[]): string {
   const words = [...new Set(blockers.flatMap(blockerWords))]
   return words.length > 0
     ? `This SSH host cannot move yet: ${words.join(', ')}.`

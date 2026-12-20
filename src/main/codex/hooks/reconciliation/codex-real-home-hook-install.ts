@@ -20,12 +20,12 @@ import {
 } from '../definitions/codex-hook-definition'
 import {
   type CodexHookHome,
-  findStopgapOrcaHashes,
+  findStopgapLoftHashes,
   getRealHomeCodexHookHome,
-  isKnownOrcaHash,
-  readKnownOrcaHashes
+  isKnownLoftHash,
+  readKnownLoftHashes
 } from '../../trust/hooks/codex-hook-loft-approvals'
-import { getOrcaUserDataPath } from '../../configuration/homes/codex-home-paths'
+import { getLoftUserDataPath } from '../../configuration/homes/codex-home-paths'
 import { mutateRealHomeHooksPreservingUserTrust } from '../../trust/hooks/codex-user-hook-trust-moves'
 import { sweepRealHomeCodexHook } from './codex-real-home-hook-sweep'
 import { runExclusivelyForCodexTrustConfig } from '../../trust/toml/codex-trust-config-mutation-queue'
@@ -168,12 +168,12 @@ function reconcilePass(
     hooks,
     sourcePath: sourcePaths[0],
     material: { events, command: material.command },
-    isOrcaCommand: createManagedCommandMatcher(getCodexManagedScriptFileName()),
+    isLoftCommand: createManagedCommandMatcher(getCodexManagedScriptFileName()),
     convertOlderForms: args.convertOlderForms
   })
   const writeHooks = (nextHooks: Record<string, HookDefinition[]>): void => {
     if (pristineBackup) {
-      backupRealHomeHooksJsonOnce(getOrcaUserDataPath(), previousRaw)
+      backupRealHomeHooksJsonOnce(getLoftUserDataPath(), previousRaw)
     }
     assertHooksJsonGeneration(hooksJsonPath, hooksWritePath, previousRaw)
     writeHooksJson(hooksWritePath, { ...config, hooks: nextHooks }, { preserveMode: true })
@@ -192,16 +192,16 @@ function reconcilePass(
 
   const trustSnapshot = readHookTrustSnapshot(tomlPath)
   const trustStates = trustSnapshot.entries()
-  const knownOrcaHashes = readKnownOrcaHashes(home, material.command)
+  const knownLoftHashes = readKnownLoftHashes(home, material.command)
   // Preserve installed approvals while waiting for Codex to report hashes.
   const hashes =
     args.hashes ??
-    findStopgapOrcaHashes({
+    findStopgapLoftHashes({
       trustStates,
       hooks,
       keySourcePaths: sourcePaths,
       command: material.command,
-      knownOrcaHashes
+      knownLoftHashes
     })
   const approvals = sourcePaths.flatMap((keySource) =>
     plan.managedEntries.flatMap((entry) => {
@@ -213,7 +213,7 @@ function reconcilePass(
     })
   )
   const findStale = (states: ReadonlyMap<string, CodexHookTrustState>): string[] =>
-    findStaleOrcaApprovals(states, events, sourcePaths, knownOrcaHashes, plan)
+    findStaleLoftApprovals(states, events, sourcePaths, knownLoftHashes, plan)
   // A crash-blanked hooks.json was rebuilt from its .bak, so it differs from the disk even when nothing changed.
   const changed = plan.changedLabels.size > 0 || isCrashBlankedFileContent(previousRaw)
   if (
@@ -247,11 +247,11 @@ function reconcilePass(
 }
 
 // Preserve held and untouched slots; stale approvals must carry a known Orca hash.
-function findStaleOrcaApprovals(
+function findStaleLoftApprovals(
   trustStates: ReadonlyMap<string, CodexHookTrustState>,
   events: CodexManagedHookInstallMaterial['events'],
   sourcePaths: readonly string[],
-  knownOrcaHashes: readonly CodexHookHashes[],
+  knownLoftHashes: readonly CodexHookHashes[],
   plan: SettlePlan
 ): string[] {
   const plannedLabels = new Set(events.map((eventName) => CODEX_EVENT_LABEL[eventName]))
@@ -269,7 +269,7 @@ function findStaleOrcaApprovals(
       !plan.untouchedLabels.has(parts.eventLabel) &&
       !held.has(normalizeHookTrustKeyForLookup(key)) &&
       sourcePaths.some((sourcePath) => codexHookSourcePathsEqual(parts.sourcePath, sourcePath)) &&
-      isKnownOrcaHash(knownOrcaHashes, parts.eventLabel, state.trustedHash)
+      isKnownLoftHash(knownLoftHashes, parts.eventLabel, state.trustedHash)
       ? [key]
       : []
   })

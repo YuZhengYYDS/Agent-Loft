@@ -1,13 +1,13 @@
 // Offer "Move anyway" only when a consent-free preview shows it clears the blockers.
 import type { StoreRuntimeState } from '../../../loading-store/store-runtime-state'
-import { collectOrcadMigrationUntransferredDependencyCensus } from '../sessions/loftd-source-dependency-census'
-import { collectOrcadMigrationSourceDormantState } from '../dormancy/loftd-source-dormant-state'
-import type { OrcadMigrationDeltaView } from './loftd-source-delta-view'
+import { collectLoftdMigrationUntransferredDependencyCensus } from '../sessions/loftd-source-dependency-census'
+import { collectLoftdMigrationSourceDormantState } from '../dormancy/loftd-source-dormant-state'
+import type { LoftdMigrationDeltaView } from './loftd-source-delta-view'
 
-export function createOrcadMigrationLeaveBehindView(
+export function createLoftdMigrationLeaveBehindView(
   runtime: Pick<StoreRuntimeState, 'state' | 'terminalScrollbackSnapshotStorage'>,
   targetId: string
-): OrcadMigrationDeltaView {
+): LoftdMigrationDeltaView {
   // Read-only collectors make a shallow copy sufficient.
   const state = {
     ...runtime.state,
@@ -22,15 +22,15 @@ export function createOrcadMigrationLeaveBehindView(
     getRepos: () => state.repos,
     getFolderWorkspaces: () => state.folderWorkspaces,
     getProjectGroups: () => state.projectGroups,
-    collectOrcadMigrationSourceDormantState: (source, catalog, destinationEnvironmentId) =>
-      collectOrcadMigrationSourceDormantState(
+    collectLoftdMigrationSourceDormantState: (source, catalog, destinationEnvironmentId) =>
+      collectLoftdMigrationSourceDormantState(
         state,
         source,
         catalog,
         storage,
         destinationEnvironmentId
       ).payload,
-    inspectOrcadMigrationUntransferredDependencies: (manifest) =>
-      collectOrcadMigrationUntransferredDependencyCensus(state, manifest, storage)
+    inspectLoftdMigrationUntransferredDependencies: (manifest) =>
+      collectLoftdMigrationUntransferredDependencyCensus(state, manifest, storage)
   }
 }

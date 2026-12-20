@@ -8,7 +8,7 @@ const SIDECAR_SPEC = {
   fallbackLabel: 'Node watcher'
 }
 
-export function orcaSidecarFingerprint(
+export function loftSidecarFingerprint(
   root,
   platform,
   arch,
@@ -18,7 +18,7 @@ export function orcaSidecarFingerprint(
   return rustBinaryFingerprint(SIDECAR_SPEC, root, platform, arch, targetTriple, glibcFloor)
 }
 
-export function buildOrcaSidecar(
+export function buildLoftSidecar(
   output,
   arch = process.arch,
   { platform = process.platform, optional = false, glibcFloor = 'desktop' } = {}
@@ -28,7 +28,7 @@ export function buildOrcaSidecar(
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const binName = process.platform === 'win32' ? 'orca-sidecar.exe' : 'orca-sidecar'
-  buildOrcaSidecar(
+  buildLoftSidecar(
     resolve('native/orca-sidecar/.build', `${process.platform}-${process.arch}`, binName),
     process.arch,
     { glibcFloor: parseGlibcFloorArg() }

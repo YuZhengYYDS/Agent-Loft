@@ -12,7 +12,7 @@ import {
   isAntigravityChunkFileName
 } from '../ai-vault/scanners/antigravity/session-scanner-antigravity-paths'
 import type { StructuredAgentSessionGoneRun } from '../native-chat/agent-session-wire/host/structured-agent-session-conversation-open'
-import { isAntigravityAgyOrcaAccountHome } from './antigravity-agy-loft-home'
+import { isAntigravityAgyLoftAccountHome } from './antigravity-agy-loft-home'
 import { getProfileUserDataPath } from '../loft-profiles/profile-storage-paths'
 import {
   antigravitySessionSlotDir,
@@ -198,7 +198,7 @@ export async function findAntigravityTranscriptSource(
     if (record.sessionId) {
       addLogsDir(resolveAntigravitySessionSlot(userDataPath, record.sessionId, trimmed).slotDir)
     }
-    const primary = isAntigravityAgyOrcaAccountHome(home) ? ANTIGRAVITY_ACP_HOME : AGY_CLI_HOME
+    const primary = isAntigravityAgyLoftAccountHome(home) ? ANTIGRAVITY_ACP_HOME : AGY_CLI_HOME
     const fallback = primary === ANTIGRAVITY_ACP_HOME ? AGY_CLI_HOME : ANTIGRAVITY_ACP_HOME
     for (const appDataDir of [primary, fallback]) {
       addLogsDir(join(trimmed, appDataDir))

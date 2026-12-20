@@ -174,15 +174,15 @@ describe('windows-signed-pe-r2-cache', () => {
     const cacheDir = join(rootDir, 'pe-cache')
     mkdirSync(join(inputDir, 'x64', 'signing-stage', 'uninstaller'), { recursive: true })
 
-    const orcaUnsigned = Buffer.from('unsigned-orca-bytes')
-    const orcaSigned = Buffer.from('signed-orca-bytes-with-sig')
+    const loftUnsigned = Buffer.from('unsigned-orca-bytes')
+    const loftSigned = Buffer.from('signed-orca-bytes-with-sig')
     const uninstallerUnsigned = Buffer.from('unsigned-uninstaller')
     const uninstallerSigned = Buffer.from('signed-uninstaller-with-sig')
 
-    const orcaKey = `${sha256(orcaUnsigned)}.exe`
+    const loftKey = `${sha256(loftUnsigned)}.exe`
     const uninstallerKey = `${sha256(uninstallerUnsigned)}.exe`
 
-    writeFileSync(join(inputDir, 'x64', 'signing-stage', 'Orca.exe'), orcaUnsigned)
+    writeFileSync(join(inputDir, 'x64', 'signing-stage', 'Orca.exe'), loftUnsigned)
     writeFileSync(
       join(inputDir, 'x64', 'signing-stage', 'uninstaller', 'orca-uninstaller.exe'),
       uninstallerUnsigned
@@ -190,7 +190,7 @@ describe('windows-signed-pe-r2-cache', () => {
     writeFileSync(join(inputDir, 'x64', 'inner-signing-list.txt'), 'Orca.exe\n')
 
     const store = new Map([
-      [`/orca-signpath-pe-cache/signpath-signed-pe-v1/${orcaKey}`, orcaSigned]
+      [`/orca-signpath-pe-cache/signpath-signed-pe-v1/${loftKey}`, loftSigned]
     ])
     const receivedAuthHeaders = []
     const receivedPutDigests = []
@@ -254,7 +254,7 @@ describe('windows-signed-pe-r2-cache', () => {
       misses: 1,
       errors: 0
     })
-    expect(readFileSync(join(cacheDir, orcaKey))).toEqual(orcaSigned)
+    expect(readFileSync(join(cacheDir, loftKey))).toEqual(loftSigned)
     expect(existsSync(join(cacheDir, uninstallerKey))).toBe(false)
     expect(
       receivedAuthHeaders.every((h) => h?.startsWith('AWS4-HMAC-SHA256 Credential=test-ro-key/'))

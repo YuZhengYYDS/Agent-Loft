@@ -9,7 +9,7 @@ import {
   encodeWindowsPowerShellHookCommand,
   WINDOWS_POWERSHELL_HOOK_SWITCHES
 } from './windows-powershell-hook-launcher'
-import { POSIX_ORCA_PANE_GUARD } from './posix-hook-command'
+import { POSIX_LOFT_PANE_GUARD } from './posix-hook-command'
 
 const MANAGED_SCRIPT_BASE_NAME = /^[A-Za-z0-9_-]+$/
 const WINDOWS_GIT_BASH_RUNTIME_HOME_UNSAFE = '*\\&*|*\\^*|*\\(*|*\\)*|*\\;*|*,*|*=*|*%*|*\\!*'
@@ -27,7 +27,7 @@ function buildPosixBranch(
 ): string {
   const posixScript = `"\${HOME-}/.orca/agent-hooks/${scriptBaseName}.sh"`
   const homeGuard = options.requireHome ? '[ -n "${HOME-}" ] && ' : ''
-  const paneGuard = options.requirePane ? `${POSIX_ORCA_PANE_GUARD} && ` : ''
+  const paneGuard = options.requirePane ? `${POSIX_LOFT_PANE_GUARD} && ` : ''
   const parentCapture =
     scriptBaseName === 'claude-hook' || scriptBaseName === 'openclaude-hook'
       ? HOOK_PARENT_CAPTURE

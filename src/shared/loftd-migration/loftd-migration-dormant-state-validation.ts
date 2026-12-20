@@ -1,28 +1,28 @@
-import type { OrcadMigrationDormantStatePayload } from './loftd-migration-manifest'
+import type { LoftdMigrationDormantStatePayload } from './loftd-migration-manifest'
 import { getRepoIdFromWorktreeId } from '../worktree/id'
 import { parseWorkspaceKey } from '../workspace/identity/workspace-scope'
 import {
-  assertOrcadMigrationDormantWorkspaceSessionReferences,
-  parseOrcadMigrationDormantWorkspaceSession
+  assertLoftdMigrationDormantWorkspaceSessionReferences,
+  parseLoftdMigrationDormantWorkspaceSession
 } from './loftd-migration-dormant-session-validation'
 import {
-  assertOrcadMigrationDormantAutomationReferences,
-  parseOrcadMigrationAutomationRunHistoryRef,
-  parseOrcadMigrationDormantAutomationRuns,
-  parseOrcadMigrationDormantAutomations
+  assertLoftdMigrationDormantAutomationReferences,
+  parseLoftdMigrationAutomationRunHistoryRef,
+  parseLoftdMigrationDormantAutomationRuns,
+  parseLoftdMigrationDormantAutomations
 } from './loftd-migration-dormant-automation-validation'
 import {
-  assertOrcadMigrationScrollbackReferences,
-  parseOrcadMigrationTerminalScrollbackSnapshots
+  assertLoftdMigrationScrollbackReferences,
+  parseLoftdMigrationTerminalScrollbackSnapshots
 } from './loftd-migration-scrollback'
 import {
-  assertOrcadMigrationClientStateReferences,
-  parseOrcadMigrationClientState
+  assertLoftdMigrationClientStateReferences,
+  parseLoftdMigrationClientState
 } from './loftd-migration-client-state'
 import {
   assertUnique,
   boundedArray,
-  MAX_ORCAD_MIGRATION_DORMANT_NAMESPACES,
+  MAX_LOFTD_MIGRATION_DORMANT_NAMESPACES,
   requiredRecord
 } from './loftd-migration-dormant-value-validation'
 import {
@@ -34,14 +34,14 @@ import {
   parseWorktreeMetaEntry
 } from './loftd-migration-dormant-state-entry-validation'
 
-export const ORCAD_MIGRATION_DORMANT_STATE_VERSION = 1 as const
-export function parseOrcadMigrationDormantState(value: unknown): OrcadMigrationDormantStatePayload {
+export const LOFTD_MIGRATION_DORMANT_STATE_VERSION = 1 as const
+export function parseLoftdMigrationDormantState(value: unknown): LoftdMigrationDormantStatePayload {
   const record = requiredRecord(value, 'orcad_migration_dormant_state_invalid')
-  if (record.version !== ORCAD_MIGRATION_DORMANT_STATE_VERSION) {
+  if (record.version !== LOFTD_MIGRATION_DORMANT_STATE_VERSION) {
     throw new Error('orcad_migration_dormant_state_version_unsupported')
   }
-  const payload: OrcadMigrationDormantStatePayload = {
-    version: ORCAD_MIGRATION_DORMANT_STATE_VERSION,
+  const payload: LoftdMigrationDormantStatePayload = {
+    version: LOFTD_MIGRATION_DORMANT_STATE_VERSION,
     worktreeMeta: boundedArray(record.worktreeMeta, parseWorktreeMetaEntry, 'worktree_meta'),
     worktreeLineage: boundedArray(
       record.worktreeLineage,
@@ -63,34 +63,34 @@ export function parseOrcadMigrationDormantState(value: unknown): OrcadMigrationD
       record.retiredWorktreeNamespaces,
       parseRetirementNamespace,
       'retirement_namespaces',
-      MAX_ORCAD_MIGRATION_DORMANT_NAMESPACES
+      MAX_LOFTD_MIGRATION_DORMANT_NAMESPACES
     ),
     ...(record.workspaceSession === undefined
       ? {}
-      : { workspaceSession: parseOrcadMigrationDormantWorkspaceSession(record.workspaceSession) }),
+      : { workspaceSession: parseLoftdMigrationDormantWorkspaceSession(record.workspaceSession) }),
     ...(record.terminalScrollbackSnapshots === undefined
       ? {}
       : {
-          terminalScrollbackSnapshots: parseOrcadMigrationTerminalScrollbackSnapshots(
+          terminalScrollbackSnapshots: parseLoftdMigrationTerminalScrollbackSnapshots(
             record.terminalScrollbackSnapshots
           )
         }),
     ...(record.automations === undefined
       ? {}
-      : { automations: parseOrcadMigrationDormantAutomations(record.automations) }),
+      : { automations: parseLoftdMigrationDormantAutomations(record.automations) }),
     ...(record.automationRuns === undefined
       ? {}
-      : { automationRuns: parseOrcadMigrationDormantAutomationRuns(record.automationRuns) }),
+      : { automationRuns: parseLoftdMigrationDormantAutomationRuns(record.automationRuns) }),
     ...(record.automationRunHistory === undefined
       ? {}
       : {
-          automationRunHistory: parseOrcadMigrationAutomationRunHistoryRef(
+          automationRunHistory: parseLoftdMigrationAutomationRunHistoryRef(
             record.automationRunHistory
           )
         }),
     ...(record.clientState === undefined
       ? {}
-      : { clientState: parseOrcadMigrationClientState(record.clientState) })
+      : { clientState: parseLoftdMigrationClientState(record.clientState) })
   }
   if (payload.automationRuns && payload.automationRunHistory) {
     throw new Error('orcad_migration_dormant_automation_run_history_conflict')
@@ -111,8 +111,8 @@ export function parseOrcadMigrationDormantState(value: unknown): OrcadMigrationD
   return payload
 }
 
-export function assertOrcadMigrationDormantStateReferences(args: {
-  dormantState: OrcadMigrationDormantStatePayload
+export function assertLoftdMigrationDormantStateReferences(args: {
+  dormantState: LoftdMigrationDormantStatePayload
   repositoryIds: ReadonlySet<string>
   folderWorkspaceIds: ReadonlySet<string>
 }): void {
@@ -166,23 +166,23 @@ export function assertOrcadMigrationDormantStateReferences(args: {
     }
   }
   if (args.dormantState.workspaceSession) {
-    assertOrcadMigrationDormantWorkspaceSessionReferences({
+    assertLoftdMigrationDormantWorkspaceSessionReferences({
       session: args.dormantState.workspaceSession,
       owns,
       repositoryIds: args.repositoryIds
     })
   }
-  assertOrcadMigrationScrollbackReferences(
+  assertLoftdMigrationScrollbackReferences(
     args.dormantState.workspaceSession,
     args.dormantState.terminalScrollbackSnapshots ?? []
   )
-  assertOrcadMigrationDormantAutomationReferences({
+  assertLoftdMigrationDormantAutomationReferences({
     automations: args.dormantState.automations ?? [],
     automationRuns: args.dormantState.automationRuns ?? [],
     owns,
     repositoryIds: args.repositoryIds
   })
-  assertOrcadMigrationClientStateReferences({
+  assertLoftdMigrationClientStateReferences({
     clientState: args.dormantState.clientState,
     repositoryIds: args.repositoryIds,
     owns

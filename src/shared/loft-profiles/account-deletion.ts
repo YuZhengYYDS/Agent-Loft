@@ -1,7 +1,7 @@
 import { LOFT_LOCAL_ONLY } from '../loft-local-only'
-import type { OrcaProfileAuthStatus } from './loft-profiles'
+import type { LoftProfileAuthStatus } from './loft-profiles'
 
-export const ORCA_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY = 'account.selfDelete'
+export const LOFT_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY = 'account.selfDelete'
 
 export type AccountDeletionTeamBlocker = {
   name: string | null
@@ -33,14 +33,14 @@ export type AccountDeletionStartResult =
   | { status: 'failed'; error: string; errorCode?: string }
 
 /** UI gate only: the server enforces eligibility on GET/POST /v1/desktop/account/deletion. */
-export function isOrcaAccountSelfDeleteAvailable(
-  auth: OrcaProfileAuthStatus | null | undefined
+export function isLoftAccountSelfDeleteAvailable(
+  auth: LoftProfileAuthStatus | null | undefined
 ): boolean {
   if (LOFT_LOCAL_ONLY) {
     return false
   }
   return (
     auth?.state === 'connected' &&
-    auth.capabilities?.flags[ORCA_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY] === true
+    auth.capabilities?.flags[LOFT_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY] === true
   )
 }

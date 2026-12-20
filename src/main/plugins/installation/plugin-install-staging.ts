@@ -5,7 +5,7 @@ import {
   PLUGIN_MANIFEST_FILENAME,
   parseHostPluginManifest,
   qualifiedPluginKey,
-  satisfiesOrcaEngineRange,
+  satisfiesLoftEngineRange,
   type PluginManifest,
   type PluginManifestWithPublisher
 } from '../../../shared/plugins/manifest/plugin-manifest'
@@ -71,7 +71,7 @@ async function readInstallManifest(
     const incompatible = pluginManifestCompatibilityError(raw, hostVersion)
     return { ok: false, error: incompatible ?? `invalid manifest: ${parsed.error}` }
   }
-  if (!satisfiesOrcaEngineRange(hostVersion, parsed.manifest.engines['agent-loft'])) {
+  if (!satisfiesLoftEngineRange(hostVersion, parsed.manifest.engines['agent-loft'])) {
     return {
       ok: false,
       error: `plugin requires Agent Loft ${parsed.manifest.engines['agent-loft']} (this is ${hostVersion})`

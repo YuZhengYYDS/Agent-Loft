@@ -53,9 +53,9 @@ export const WSL_DRIVE_UNC_STATE_DISPOSITIONS = {
   automations: 'rewrite',
   // Run history stays as it ran, beside its automation.
   automationRuns: 'keep',
-  orcadMigrationImportReceipts: 'keep',
-  orcadMigrationEvictedReceipts: 'keep',
-  orcadMigrationStagedCatalogs: 'keep',
+  loftdMigrationImportReceipts: 'keep',
+  loftdMigrationEvictedReceipts: 'keep',
+  loftdMigrationStagedCatalogs: 'keep',
   onboarding: 'keep',
   featureInteractionTelemetryBuckets: 'keep',
   codexResetCreditAttemptLedger: 'keep',

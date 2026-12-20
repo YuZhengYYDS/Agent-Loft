@@ -6,56 +6,56 @@ import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import { getSecretStore } from '../../../shared/secure-storage/secret-store'
 import {
-  OrcaCloudSessionStorageRefusedError,
+  LoftCloudSessionStorageRefusedError,
   sealedStorageRefusal
 } from './profile-cloud-session-sealing'
 import { isUnreadableError, writeSecureJsonFile } from '../../../shared/secure-storage/secure-file'
 import type {
-  OrcaCloudCapabilities,
-  OrcaCloudOrgSummary,
-  OrcaCloudSessionPersistence
+  LoftCloudCapabilities,
+  LoftCloudOrgSummary,
+  LoftCloudSessionPersistence
 } from '../../../shared/loft-profiles/loft-profiles'
-import { getOrcaProfileDirectory } from '../profile-storage-paths'
-import { allowsPlaintextOrcaCloudSession } from '../cloud-auth/profile-cloud-auth-config'
+import { getLoftProfileDirectory } from '../profile-storage-paths'
+import { allowsPlaintextLoftCloudSession } from '../cloud-auth/profile-cloud-auth-config'
 import {
-  decodeStoredOrcaCloudSession,
+  decodeStoredLoftCloudSession,
   sealedSessionFormat,
   type PersistedEncryptedSession,
   type PersistedPlaintextSession
 } from './profile-cloud-session-codec'
 import { observeActiveTeamSession } from '../cloud-auth/active-team-capabilities'
-import type { OrcaCloudWakeToken } from './profile-cloud-session-exchange'
+import type { LoftCloudWakeToken } from './profile-cloud-session-exchange'
 
-export type OrcaCloudSession = {
+export type LoftCloudSession = {
   accessToken: string
   refreshToken: string
   expiresAt: number
-  capabilities: OrcaCloudCapabilities
-  organizations?: OrcaCloudOrgSummary[]
+  capabilities: LoftCloudCapabilities
+  organizations?: LoftCloudOrgSummary[]
   /** Whose tokens these are, so a profile linked to someone else never uses them. Absent on older files. */
-  identity?: OrcaCloudSessionIdentity
+  identity?: LoftCloudSessionIdentity
   /** The last refresh's wake token, kept so a launch can dial before the next refresh. */
-  wakeToken?: OrcaCloudWakeToken
+  wakeToken?: LoftCloudWakeToken
 }
 
-export type OrcaCloudSessionIdentity = { userId: string; cloudProfileId: string }
+export type LoftCloudSessionIdentity = { userId: string; cloudProfileId: string }
 
-export type OrcaCloudSessionReadResult =
-  | { status: 'found'; session: OrcaCloudSession; persistence: OrcaCloudSessionPersistence }
+export type LoftCloudSessionReadResult =
+  | { status: 'found'; session: LoftCloudSession; persistence: LoftCloudSessionPersistence }
   | { status: 'missing'; persistence: 'none' }
   | { status: 'decrypt-failed'; persistence: 'none'; error: string }
   /** Unlike decrypt-failed, unreadable proves nothing and must not authorize replacement. */
   | { status: 'unreadable'; persistence: 'none'; error: string }
 
-type CachedOrcaCloudSession = {
-  session: OrcaCloudSession
-  persistence: Exclude<OrcaCloudSessionPersistence, 'none'>
+type CachedLoftCloudSession = {
+  session: LoftCloudSession
+  persistence: Exclude<LoftCloudSessionPersistence, 'none'>
 }
 
-const memorySessions = new Map<string, CachedOrcaCloudSession>()
+const memorySessions = new Map<string, CachedLoftCloudSession>()
 export const MAX_MEMORY_CLOUD_SESSIONS = 64
 
-function rememberMemorySession(key: string, session: CachedOrcaCloudSession): void {
+function rememberMemorySession(key: string, session: CachedLoftCloudSession): void {
   memorySessions.delete(key)
   memorySessions.set(key, session)
   while (memorySessions.size > MAX_MEMORY_CLOUD_SESSIONS) {
@@ -67,32 +67,32 @@ function rememberMemorySession(key: string, session: CachedOrcaCloudSession): vo
   }
 }
 
-export function orcaCloudSessionKey(profileId: string, userDataPath: string): string {
+export function loftCloudSessionKey(profileId: string, userDataPath: string): string {
   return `${userDataPath}\0${profileId}`
 }
 
-export function getOrcaCloudSessionPath(profileId: string, userDataPath: string): string {
-  return join(getOrcaProfileDirectory(profileId, userDataPath), 'account-session.json.enc')
+export function getLoftCloudSessionPath(profileId: string, userDataPath: string): string {
+  return join(getLoftProfileDirectory(profileId, userDataPath), 'account-session.json.enc')
 }
 
 // Disk may hold spent tokens: retry unsaved rotations on reads/quit until saved or superseded.
 const unsavedRotations = new Map<
   string,
-  { profileId: string; userDataPath: string; session: OrcaCloudSession }
+  { profileId: string; userDataPath: string; session: LoftCloudSession }
 >()
 
-function writeOrcaCloudSession(
+function writeLoftCloudSession(
   profileId: string,
   userDataPath: string,
-  session: OrcaCloudSession,
+  session: LoftCloudSession,
   requireSealed = false
-): OrcaCloudSessionPersistence {
-  const cacheKey = orcaCloudSessionKey(profileId, userDataPath)
+): LoftCloudSessionPersistence {
+  const cacheKey = loftCloudSessionKey(profileId, userDataPath)
   const secrets = getSecretStore()
   // Checked at write time: the store can change while a remote sign-in waits on the browser.
   const refusal = requireSealed ? sealedStorageRefusal(secrets) : null
   if (refusal) {
-    throw new OrcaCloudSessionStorageRefusedError(refusal)
+    throw new LoftCloudSessionStorageRefusedError(refusal)
   }
   if (secrets.isEncryptionAvailable()) {
     const encrypted: PersistedEncryptedSession = {
@@ -101,19 +101,19 @@ function writeOrcaCloudSession(
       savedAt: Date.now(),
       ciphertext: secrets.encryptString(JSON.stringify(session)).toString('base64')
     }
-    writeSecureJsonFile(getOrcaCloudSessionPath(profileId, userDataPath), encrypted)
+    writeSecureJsonFile(getLoftCloudSessionPath(profileId, userDataPath), encrypted)
     rememberMemorySession(cacheKey, { session, persistence: 'encrypted' })
     return 'encrypted'
   }
 
-  if (allowsPlaintextOrcaCloudSession()) {
+  if (allowsPlaintextLoftCloudSession()) {
     const plaintext: PersistedPlaintextSession = {
       version: 1,
       format: 'dev-plaintext-v1',
       savedAt: Date.now(),
       session
     }
-    writeSecureJsonFile(getOrcaCloudSessionPath(profileId, userDataPath), plaintext)
+    writeSecureJsonFile(getLoftCloudSessionPath(profileId, userDataPath), plaintext)
     rememberMemorySession(cacheKey, { session, persistence: 'dev-plaintext' })
     return 'dev-plaintext'
   }
@@ -123,18 +123,18 @@ function writeOrcaCloudSession(
   return 'memory-only'
 }
 
-export function saveOrcaCloudSession(
+export function saveLoftCloudSession(
   profileId: string,
   userDataPath: string,
-  session: OrcaCloudSession,
+  session: LoftCloudSession,
   options: { spentOnFailure?: boolean; requireSealed?: boolean } = {}
-): OrcaCloudSessionPersistence {
+): LoftCloudSessionPersistence {
   if (LOFT_LOCAL_ONLY) {
     throw new Error('Cloud services are unavailable in Agent Loft.')
   }
-  const key = orcaCloudSessionKey(profileId, userDataPath)
+  const key = loftCloudSessionKey(profileId, userDataPath)
   try {
-    const persistence = writeOrcaCloudSession(
+    const persistence = writeLoftCloudSession(
       profileId,
       userDataPath,
       session,
@@ -151,7 +151,7 @@ export function saveOrcaCloudSession(
     unsavedRotations.set(key, { profileId, userDataPath, session })
     observeActiveTeamSession(userDataPath, profileId, session)
     try {
-      rmSync(getOrcaCloudSessionPath(profileId, userDataPath), { force: true })
+      rmSync(getLoftCloudSessionPath(profileId, userDataPath), { force: true })
     } catch {
       // A spent token left on disk costs one sign-in after restart, never a loop.
     }
@@ -165,27 +165,27 @@ function retryUnsavedRotation(key: string): void {
     return
   }
   try {
-    writeOrcaCloudSession(unsaved.profileId, unsaved.userDataPath, unsaved.session)
+    writeLoftCloudSession(unsaved.profileId, unsaved.userDataPath, unsaved.session)
     unsavedRotations.delete(key)
   } catch {
     // Retry unsaved rotation on the next read or quit flush.
   }
 }
 
-export function flushUnsavedOrcaCloudSessions(): void {
+export function flushUnsavedLoftCloudSessions(): void {
   for (const key of unsavedRotations.keys()) {
     retryUnsavedRotation(key)
   }
 }
 
-export function readOrcaCloudSession(
+export function readLoftCloudSession(
   profileId: string,
   userDataPath: string
-): OrcaCloudSessionReadResult {
+): LoftCloudSessionReadResult {
   if (LOFT_LOCAL_ONLY) {
     return { status: 'missing', persistence: 'none' }
   }
-  const cacheKey = orcaCloudSessionKey(profileId, userDataPath)
+  const cacheKey = loftCloudSessionKey(profileId, userDataPath)
   retryUnsavedRotation(cacheKey)
   const unsaved = unsavedRotations.get(cacheKey)
   if (unsaved) {
@@ -202,13 +202,13 @@ export function readOrcaCloudSession(
     }
   }
 
-  const path = getOrcaCloudSessionPath(profileId, userDataPath)
+  const path = getLoftCloudSessionPath(profileId, userDataPath)
   if (!existsSync(path)) {
     return { status: 'missing', persistence: 'none' }
   }
 
   try {
-    const result = decodeStoredOrcaCloudSession(readFileSync(path, 'utf-8'))
+    const result = decodeStoredLoftCloudSession(readFileSync(path, 'utf-8'))
     if (result.status === 'found' && result.persistence !== 'none') {
       rememberMemorySession(cacheKey, { session: result.session, persistence: result.persistence })
     }
@@ -239,26 +239,26 @@ export function readOrcaCloudSession(
 export async function readStoredTeamPolicySession(
   profileId: string,
   userDataPath: string
-): Promise<OrcaCloudSession | undefined> {
+): Promise<LoftCloudSession | undefined> {
   if (LOFT_LOCAL_ONLY) {
     return undefined
   }
   try {
-    const contents = await readFile(getOrcaCloudSessionPath(profileId, userDataPath), 'utf-8')
-    const result = decodeStoredOrcaCloudSession(contents)
+    const contents = await readFile(getLoftCloudSessionPath(profileId, userDataPath), 'utf-8')
+    const result = decodeStoredLoftCloudSession(contents)
     return result.status === 'found' ? result.session : undefined
   } catch {
     return undefined
   }
 }
 
-export function clearOrcaCloudSession(profileId: string, userDataPath: string): void {
+export function clearLoftCloudSession(profileId: string, userDataPath: string): void {
   if (LOFT_LOCAL_ONLY) {
     return
   }
-  const key = orcaCloudSessionKey(profileId, userDataPath)
+  const key = loftCloudSessionKey(profileId, userDataPath)
   unsavedRotations.delete(key)
   memorySessions.delete(key)
   observeActiveTeamSession(userDataPath, profileId, undefined)
-  rmSync(getOrcaCloudSessionPath(profileId, userDataPath), { force: true })
+  rmSync(getLoftCloudSessionPath(profileId, userDataPath), { force: true })
 }

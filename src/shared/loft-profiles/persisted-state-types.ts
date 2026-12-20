@@ -31,10 +31,10 @@ import type { RetiredNameRegistry } from '../worktree/naming/retired-name-regist
 import type { WorkspaceLineage, WorktreeLineage } from '../worktree/lineage-types'
 import type { WorktreeMeta } from '../worktree/meta-types'
 import type { WorkspaceSessionState } from '../workspace-session/workspace-session-state-types'
-import type { OrcadMigrationEvictedReceipt } from '../loftd-migration/loftd-migration-evicted-receipts'
+import type { LoftdMigrationEvictedReceipt } from '../loftd-migration/loftd-migration-evicted-receipts'
 import type {
-  OrcadMigrationImportReceipt,
-  OrcadMigrationStagedCatalog
+  LoftdMigrationImportReceipt,
+  LoftdMigrationStagedCatalog
 } from '../loftd-migration/loftd-migration-manifest'
 
 export type LegacyPaneKeyAliasEntry = {
@@ -136,11 +136,11 @@ export type PersistedState = {
   botsPermissionDefaultMigrated?: true
   botOfferDrafts?: Record<string, Bot>
   /** Catalogs an orcad imported, so a retried commit returns the same receipt. */
-  orcadMigrationImportReceipts?: OrcadMigrationImportReceipt[]
+  loftdMigrationImportReceipts?: LoftdMigrationImportReceipt[]
   /** Commits whose full receipt aged out of the list above; still answered as committed. */
-  orcadMigrationEvictedReceipts?: OrcadMigrationEvictedReceipt[]
+  loftdMigrationEvictedReceipts?: LoftdMigrationEvictedReceipt[]
   /** Catalogs staged on an orcad and not yet committed or aborted. */
-  orcadMigrationStagedCatalogs?: OrcadMigrationStagedCatalog[]
+  loftdMigrationStagedCatalogs?: LoftdMigrationStagedCatalog[]
   onboarding: OnboardingState
   /** Main-owned telemetry de-dupe marker; never exposed through PersistedUIState. */
   featureInteractionTelemetryBuckets?: FeatureInteractionTelemetryBucketState

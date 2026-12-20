@@ -56,7 +56,7 @@ function isPersonSend(sent: AgentJournalSubmission): boolean {
 }
 
 /** A person typed it in Orca: an automation's run or event, agent mail and deliveries are marked. */
-export function typedInOrcaByPerson(item: AgentJournalRenderItem, sends: PersonSends): boolean {
+export function typedInLoftByPerson(item: AgentJournalRenderItem, sends: PersonSends): boolean {
   const body = item.body
   return (
     body.kind === 'message' &&
@@ -74,9 +74,9 @@ export function typedInOrcaByPerson(item: AgentJournalRenderItem, sends: PersonS
 /** The owner typed it in Orca, as the host itself saw: at its own window. A paired device's account is
  *  only what it declares, so even one matching the host's is not proof; it never makes a turn the
  *  owner's over whom its conversation acts for. No stamp, or any device, is not. */
-export function typedInOrcaByOwner(item: AgentJournalRenderItem, sends: PersonSends): boolean {
+export function typedInLoftByOwner(item: AgentJournalRenderItem, sends: PersonSends): boolean {
   const typedBy = item.body.kind === 'message' ? item.body.typedBy : undefined
-  return typedBy?.by === 'host' && typedInOrcaByPerson(item, sends)
+  return typedBy?.by === 'host' && typedInLoftByPerson(item, sends)
 }
 
 /** Typed on a paired device the host did not find on its own account (another account, or one it

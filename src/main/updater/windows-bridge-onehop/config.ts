@@ -156,7 +156,7 @@ export type OneHopRunnerDeps<
   TToken extends { cancel: () => void } = DefaultOneHopCancellationToken
 > = {
   arch: string
-  isOrcadSidecar: boolean
+  isLoftdSidecar: boolean
   currentVersion: string
   originVersion: string | null
   teamPolicy?: TeamUpdatePolicy

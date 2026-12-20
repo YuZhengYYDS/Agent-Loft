@@ -5,7 +5,7 @@ import { access } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
 import { deleteEnvKeys, nodeModeEnv } from '../../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../../shared/runtime/loftd-internal-child'
+import { buildLoftInternalChildArgs } from '../../../shared/runtime/loftd-internal-child'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { RuntimeClientError } from '../runtime-client-error'
 import { COMPUTER_SIDECAR_DEV_BUILD_ENV } from './computer-sidecar-dev-build-env'
@@ -166,7 +166,7 @@ export class ComputerSidecarProcess {
     const baseEnv = {
       ...process.env,
       AGENT_LOFT_COMPUTER_SIDECAR: '1',
-      ORCA_COMPUTER_SIDECAR: '1',
+      LOFT_COMPUTER_SIDECAR: '1',
       AGENT_LOFT_COMPUTER_SIDECAR_DEV_BUILD:
         hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0',
       [COMPUTER_SIDECAR_DEV_BUILD_ENV]:
@@ -175,7 +175,7 @@ export class ComputerSidecarProcess {
     const child = internalRuntimeExec
       ? spawnProcess({
           program: internalRuntimeExec,
-          args: buildOrcaInternalChildArgs('computer-sidecar'),
+          args: buildLoftInternalChildArgs('computer-sidecar'),
           cwd: dirname(internalRuntimeExec),
           stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
           env: (() => {

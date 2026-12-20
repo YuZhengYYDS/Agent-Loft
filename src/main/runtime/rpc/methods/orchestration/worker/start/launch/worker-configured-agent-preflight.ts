@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../../../loft-runtime'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import { prepareFederationAttachmentWorkerStart } from './worker-start-validation'
@@ -6,7 +6,7 @@ import { prepareFederationAttachmentWorkerStart } from './worker-start-validatio
 type WorkerAgentTarget = { repo?: string; worktree?: string }
 
 export async function resolveWorkerConfiguredAgentParams<T extends { agent?: string }>(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   params: T,
   resolveTarget: () => Promise<WorkerAgentTarget>
 ): Promise<T> {

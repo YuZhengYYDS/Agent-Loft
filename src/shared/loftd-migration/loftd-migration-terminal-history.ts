@@ -8,9 +8,9 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { MAX_PANE_KEY_LEN } from '../agent-hook-listener/listener-limits'
 import { PTY_SESSION_ID_SEPARATOR } from '../terminal/pty/lifecycle/pty-session-id-format'
 import { parsePaneKey } from '../workspace-layout/stable-pane-id'
-import { isOrcadMigrationTerminalRestoreHintCwd } from './loftd-migration-terminal-restore-hints'
+import { isLoftdMigrationTerminalRestoreHintCwd } from './loftd-migration-terminal-restore-hints'
 
-export const ORCAD_MIGRATION_TERMINAL_HISTORY_VERSION = 1
+export const LOFTD_MIGRATION_TERMINAL_HISTORY_VERSION = 1
 
 /** Begins the session part of a moved pane's id (`<worktreeId>@@moved-<key>`). */
 export const MOVED_PANE_HISTORY_SESSION_TAG = 'moved-'
@@ -28,8 +28,8 @@ export function isMovedPaneHistorySessionId(sessionId: string): boolean {
 
 const MAX_TERMINAL_DIMENSION = 10_000
 
-export type OrcadMigrationTerminalHistoryDocument = {
-  version: typeof ORCAD_MIGRATION_TERMINAL_HISTORY_VERSION
+export type LoftdMigrationTerminalHistoryDocument = {
+  version: typeof LOFTD_MIGRATION_TERMINAL_HISTORY_VERSION
   paneKey: string
   /** The shell's last folder on the host; null when the source never knew it. */
   cwd: string | null
@@ -44,11 +44,11 @@ const DimensionSchema = lazyZodSchema(() => z.number().int().min(1).max(MAX_TERM
 const DocumentSchema = lazyZodSchema(() =>
   z
     .object({
-      version: z.literal(ORCAD_MIGRATION_TERMINAL_HISTORY_VERSION),
+      version: z.literal(LOFTD_MIGRATION_TERMINAL_HISTORY_VERSION),
       paneKey: z
         .string()
         .refine((value) => value.length <= MAX_PANE_KEY_LEN && parsePaneKey(value) !== null),
-      cwd: z.string().refine(isOrcadMigrationTerminalRestoreHintCwd).nullable(),
+      cwd: z.string().refine(isLoftdMigrationTerminalRestoreHintCwd).nullable(),
       cols: DimensionSchema,
       rows: DimensionSchema,
       checkpoint: z.record(z.string(), z.unknown())
@@ -56,9 +56,9 @@ const DocumentSchema = lazyZodSchema(() =>
     .strict()
 )
 
-export function parseOrcadMigrationTerminalHistoryText(
+export function parseLoftdMigrationTerminalHistoryText(
   text: string
-): OrcadMigrationTerminalHistoryDocument {
+): LoftdMigrationTerminalHistoryDocument {
   let value: unknown
   try {
     value = JSON.parse(text)

@@ -1,16 +1,16 @@
 import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
 
 import {
-  type OrcadMigrationDormantStatePayload,
-  serializeOrcadMigrationValue
+  type LoftdMigrationDormantStatePayload,
+  serializeLoftdMigrationValue
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { canonicalWorktreeIdentity } from '../../../../shared/worktree/identity'
 import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
 import { omitDefaultWorktreeMetaFields } from '../../../../shared/worktree/metadata/meta-persisted-defaults'
 
-export function assertOrcadDestinationCanonicalMetadata(
+export function assertLoftdDestinationCanonicalMetadata(
   state: PersistedState,
-  entries: OrcadMigrationDormantStatePayload['worktreeMeta']
+  entries: LoftdMigrationDormantStatePayload['worktreeMeta']
 ): void {
   for (const { worktreeId, meta } of entries) {
     const alias = composeWorktreeHostIdentity('local', worktreeId)
@@ -33,8 +33,8 @@ export function assertOrcadDestinationCanonicalMetadata(
         return (
           !current ||
           key !== expectedKey ||
-          serializeOrcadMigrationValue(omitDefaultWorktreeMetaFields(current)) !==
-            serializeOrcadMigrationValue(omitDefaultWorktreeMetaFields(meta))
+          serializeLoftdMigrationValue(omitDefaultWorktreeMetaFields(current)) !==
+            serializeLoftdMigrationValue(omitDefaultWorktreeMetaFields(meta))
         )
       })
     ) {

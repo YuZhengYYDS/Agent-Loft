@@ -12,11 +12,11 @@ import {
   DialogHeader,
   DialogTitle
 } from '../../../ui/dialog'
-import { getManagedOrcadApi } from '../../../../runtime/hosts/installation/managed-loftd-api-availability'
+import { getManagedLoftdApi } from '../../../../runtime/hosts/installation/managed-loftd-api-availability'
 
 /** Offer migration of changes made by an older build or retain the managed server’s version. */
 export function hasSshHostSourceChanged(target: SshTarget): boolean {
-  return Boolean(getManagedOrcadApi() && target.orcadFence?.sourceChangedAt)
+  return Boolean(getManagedLoftdApi() && target.loftdFence?.sourceChangedAt)
 }
 
 export function SshHostKeepServerVersionDialog({
@@ -31,7 +31,7 @@ export function SshHostKeepServerVersionDialog({
   onChanged: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const api = getManagedOrcadApi()
+  const api = getManagedLoftdApi()
   const mountedRef = useMountedRef()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,7 +39,7 @@ export function SshHostKeepServerVersionDialog({
     setError(null)
     onOpenChange(next)
   }
-  if (!api || !target.orcadFence?.sourceChangedAt) {
+  if (!api || !target.loftdFence?.sourceChangedAt) {
     return null
   }
   const keepServerVersion = async (): Promise<void> => {

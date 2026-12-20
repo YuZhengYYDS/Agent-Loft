@@ -2,55 +2,55 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
 import { PRODUCT_VERSION, UPSTREAM_VERSION } from '../../../shared/loft-build'
-import { ORCAD_CLI_PACKAGE_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import { LOFTD_CLI_PACKAGE_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import {
   setAppEnvironment,
   type AppEnvironment
 } from '../../../shared/app-lifecycle/app-environment'
 import { createNodeServiceEnvironment } from '../../backend/node-service-environment'
 import { setSecretStore } from '../../../shared/secure-storage/secret-store'
-import { resolveOrcadInstallRoot, resolveOrcadPath } from './loftd-app-paths'
-import { getOrcadCliLauncherPath } from '../serve-startup/loftd-cli-launcher'
-import { createOrcadSecretStore, type OrcadSecretStore } from '../credentials/loftd-secret-store'
+import { resolveLoftdInstallRoot, resolveLoftdPath } from './loftd-app-paths'
+import { getLoftdCliLauncherPath } from '../serve-startup/loftd-cli-launcher'
+import { createLoftdSecretStore, type LoftdSecretStore } from '../credentials/loftd-secret-store'
 import { setSpeechServiceFactories } from '../../speech/speech-runtime-service'
-import { orcadSpeechServiceFactories } from './loftd-speech-services'
-import { enableOsTrustForOrcaRequests } from '../../network/node-system-ca'
+import { loftdSpeechServiceFactories } from './loftd-speech-services'
+import { enableOsTrustForLoftRequests } from '../../network/node-system-ca'
 
 let quitRegisteredHandlers = (): void => {}
 
-export function runOrcadQuitHandlers(): void {
+export function runLoftdQuitHandlers(): void {
   quitRegisteredHandlers()
 }
 
 function createNodeAppEnvironment(): AppEnvironment {
   const host = createNodeServiceEnvironment({
-    getPath: resolveOrcadPath,
-    getAppPath: () => resolveOrcadInstallRoot(),
+    getPath: resolveLoftdPath,
+    getAppPath: () => resolveLoftdInstallRoot(),
     getVersion: () => process.env.AGENT_LOFT_VERSION ?? process.env.ORCA_VERSION ?? '0.0.0-orcad',
     isPackaged: () => true,
-    getCliLauncherPath: getOrcadCliLauncherPath
+    getCliLauncherPath: getLoftdCliLauncherPath
   })
   quitRegisteredHandlers = host.runQuitHandlers
   return host.environment
 }
 
-let orcadSecretStore: OrcadSecretStore | null = null
+let loftdSecretStore: LoftdSecretStore | null = null
 
-export async function prepareOrcadSecretStore(
+export async function prepareLoftdSecretStore(
   keyDir: string,
   userDataPath: string
 ): Promise<boolean> {
-  if (!orcadSecretStore) {
+  if (!loftdSecretStore) {
     throw new Error('orcad_secret_store_not_installed — call installOrcadHostAdapters() first')
   }
-  return orcadSecretStore.prepare({ keyDir, userDataPath })
+  return loftdSecretStore.prepare({ keyDir, userDataPath })
 }
 
 /** Stamp the bundle’s own release so inherited desktop versions cannot misidentify this server. */
-export function stampOrcadAppVersion(installRoot: () => string = resolveOrcadInstallRoot): void {
+export function stampLoftdAppVersion(installRoot: () => string = resolveLoftdInstallRoot): void {
   let version: unknown
   try {
-    const path = join(installRoot(), ...ORCAD_CLI_PACKAGE_FILENAME.split('/'))
+    const path = join(installRoot(), ...LOFTD_CLI_PACKAGE_FILENAME.split('/'))
     const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'))
     version = parsed && typeof parsed === 'object' && 'version' in parsed ? parsed.version : null
   } catch {
@@ -63,11 +63,11 @@ export function stampOrcadAppVersion(installRoot: () => string = resolveOrcadIns
   }
 }
 
-export function installOrcadHostAdapters(): void {
-  enableOsTrustForOrcaRequests()
-  stampOrcadAppVersion()
+export function installLoftdHostAdapters(): void {
+  enableOsTrustForLoftRequests()
+  stampLoftdAppVersion()
   setAppEnvironment(createNodeAppEnvironment())
-  orcadSecretStore = createOrcadSecretStore()
-  setSecretStore(orcadSecretStore)
-  setSpeechServiceFactories(orcadSpeechServiceFactories)
+  loftdSecretStore = createLoftdSecretStore()
+  setSecretStore(loftdSecretStore)
+  setSpeechServiceFactories(loftdSpeechServiceFactories)
 }

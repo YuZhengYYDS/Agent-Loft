@@ -80,7 +80,7 @@ export function unquoteSinglePosixToken(token: string): string | null {
 }
 
 /** True when every clause is a guard Orca emits: a pane/HOME check or a test of the managed script. */
-export function isOrcaPosixCondition(
+export function isLoftPosixCondition(
   condition: string,
   isManagedScriptPathToken: (token: string) => boolean
 ): boolean {

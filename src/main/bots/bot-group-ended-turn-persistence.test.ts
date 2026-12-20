@@ -8,7 +8,7 @@ import type {
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnOutcome } from '../../shared/agent-status/lifecycle/agent-turn-outcome'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { BOT_GROUP_METHODS } from '../runtime/rpc/methods/bot-groups'
 import { completedGroupReplies } from './bot-group-completed-replies'
 import { readBotGroup } from './bot-group-delivery'
@@ -105,7 +105,7 @@ function openRuntime() {
     notifyBotGroupsChanged: changed
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests exercise real group persistence and RPC with stubbed host ports.
-  const groups = runtimeBotGroups(runtime as unknown as OrcaRuntimeService)
+  const groups = runtimeBotGroups(runtime as unknown as LoftRuntimeService)
   return { groups, changed }
 }
 

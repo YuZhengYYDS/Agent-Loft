@@ -1,7 +1,7 @@
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationDormantStatePayload
+  LoftdMigrationCatalogPayload,
+  LoftdMigrationDormantStatePayload
 } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 import {
@@ -19,10 +19,10 @@ import { compareKeys } from '../catalog/loftd-source-key-order'
 
 const EMPTY_REGISTRY: RetiredNameRegistry = { exhaustedTiers: 0, names: [] }
 
-export function collectOrcadMigrationRetiredWorktreeNamespaces(
+export function collectLoftdMigrationRetiredWorktreeNamespaces(
   state: PersistedState,
-  catalog: OrcadMigrationCatalogPayload
-): OrcadMigrationDormantStatePayload['retiredWorktreeNamespaces'] {
+  catalog: LoftdMigrationCatalogPayload
+): LoftdMigrationDormantStatePayload['retiredWorktreeNamespaces'] {
   const lookup = (targetId: string) => state.sshTargets.find((target) => target.id === targetId)
   const byDestination = new Map<
     string,

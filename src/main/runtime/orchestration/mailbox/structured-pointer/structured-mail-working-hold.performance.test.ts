@@ -5,11 +5,11 @@ import { OrchestrationDb } from '../../db/orchestration-db'
 import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
 import { OrchestrationStructuredMailboxPointerDelivery } from './structured-mailbox-pointer-delivery'
 
-const SESSION = testOrcaSessionId('00000000-0000-4000-8000-000000000001')
+const SESSION = testLoftSessionId('00000000-0000-4000-8000-000000000001')
 const MAILBOX = `orca_session_id:${SESSION}`
 
 describe('working-chat mail hold performance contract', () => {
@@ -143,7 +143,7 @@ describe('working-chat mail hold performance contract', () => {
       from: BOT_ITEM_MAIL_SENDER,
       to: MAILBOX,
       subject: 'item changed',
-      orcaAuthored: 'item-mail'
+      loftAuthored: 'item-mail'
     }).id
     const later = [send('a'), send('b'), send('c')]
     delivery.deliverForHandle(MAILBOX)

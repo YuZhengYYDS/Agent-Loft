@@ -47,7 +47,7 @@ function encFilesIn(dir: string): string[] {
   }
 }
 
-export function orcadCredentialRoot(): string {
+export function loftdCredentialRoot(): string {
   return profileStateRoot()
 }
 

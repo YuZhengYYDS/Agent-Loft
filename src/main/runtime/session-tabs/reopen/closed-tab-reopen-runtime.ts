@@ -1,6 +1,6 @@
 // The runtime layer that keeps main's closed-tab stack: user closes record, session.tabs.reopenClosed pops.
 
-import { OrcaRuntimeWithRelayHostNotices } from '../../construction/loft-runtime-relay-host-notices'
+import { LoftRuntimeWithRelayHostNotices } from '../../construction/loft-runtime-relay-host-notices'
 import type { RuntimeSessionTabsReopenClosedResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { LayoutApplyReply } from '../../../../shared/workspace-layout/workspace-layout-command-types'
 import type {
@@ -28,7 +28,7 @@ type ReopenCaller = {
   person: TabPerson
 }
 
-export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRelayHostNotices {
+export abstract class LoftRuntimeWithClosedTabReopen extends LoftRuntimeWithRelayHostNotices {
   abstract override get workspaceLayoutReads(): WorkspaceLayoutReads
   abstract override applyLayoutCommand(
     command: WindowLayoutCommand,
@@ -62,8 +62,8 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
   private readonly closedTabs = new ClosedTabReopenStack()
 
   override async closeMobileSessionTab(
-    ...args: Parameters<OrcaRuntimeWithRelayHostNotices['closeMobileSessionTab']>
-  ): ReturnType<OrcaRuntimeWithRelayHostNotices['closeMobileSessionTab']> {
+    ...args: Parameters<LoftRuntimeWithRelayHostNotices['closeMobileSessionTab']>
+  ): ReturnType<LoftRuntimeWithRelayHostNotices['closeMobileSessionTab']> {
     const [worktree, tabId, options] = args
     const close = () => super.closeMobileSessionTab(...args)
     // Only main-owned layouts keep a reopen stack; the window keeps its own.

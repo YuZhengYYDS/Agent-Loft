@@ -36,7 +36,7 @@ import {
 } from '../../../persistence/persistence-test-harness'
 import { writeTerminalScrollbackSnapshotSync } from '../../../pty/scrollback/terminal-scrollback-snapshots'
 import type { IPtyProvider, PtySpawnOptions } from '../../../providers/pty/provider-contract'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import type { TerminalMultiplexConnection } from '../../rpc/methods/terminal/terminal-multiplex-connection'
 import { publishMultiplexInitialSnapshot } from '../../rpc/methods/terminal/terminal-multiplex-initial-snapshot'
 import { serializeBudgetedMobileSnapshot } from '../../rpc/methods/terminal/terminal-snapshot-publication'
@@ -179,7 +179,7 @@ describe('parked terminal history restoration through the terminal host', () => 
     workspaces: Record<string, { repoId: string; path: string; connectionId?: string | null }>,
     options: { failSpawnOnce?: boolean } = {}
   ) {
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new LoftRuntimeService(store)
     const spawnedCalls: { sessionId?: string; tabId?: string; leafId?: string }[] = []
     const daemonSeededBySessionId = new Map<string, string>()
     let minted = 0

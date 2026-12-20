@@ -1,19 +1,19 @@
 import type { AgentStatusEntry } from '../contracts/agent-status-types'
 import { getRuntimePathBasename } from '../../file-access/cross-platform-path'
 import {
-  findOrcaDispatchPreambleStart,
-  findOrcaDispatchTaskMarkerIndex,
-  getOrcaDispatchBriefPointerDispatchId,
+  findLoftDispatchPreambleStart,
+  findLoftDispatchTaskMarkerIndex,
+  getLoftDispatchBriefPointerDispatchId,
   ORCA_DISPATCH_STATUS_TASK_MARKER
 } from '../../orchestration/workers/loft-dispatch-status-prompt'
 
-const ORCA_DISPATCH_TASK_MARKER = ORCA_DISPATCH_STATUS_TASK_MARKER
-const ORCA_DISPATCH_TASK_ID_MARKER = 'Your task ID is:'
+const LOFT_DISPATCH_TASK_MARKER = ORCA_DISPATCH_STATUS_TASK_MARKER
+const LOFT_DISPATCH_TASK_ID_MARKER = 'Your task ID is:'
 // Match the generated-title scan budget; previews need only the first nonempty task line.
-const ORCA_DISPATCH_TASK_PREVIEW_SCAN_LIMIT = 512
-const ORCA_DISPATCH_TASK_ID_SCAN_LIMIT = 1024
+const LOFT_DISPATCH_TASK_PREVIEW_SCAN_LIMIT = 512
+const LOFT_DISPATCH_TASK_ID_SCAN_LIMIT = 1024
 // Bound searches past multi-KB CLI preambles so malformed large prompts cannot force a full scan.
-const ORCA_DISPATCH_TASK_MARKER_SCAN_LIMIT = 32_768
+const LOFT_DISPATCH_TASK_MARKER_SCAN_LIMIT = 32_768
 // Pi and OMP put CLI-attached files first, as `<file name="/abs/path">…</file>`, before the typed words.
 const ATTACHED_FILE_LEAD = /^<file name="([^"]+)/
 const ATTACHED_FILE_CLOSER = '</file>'
@@ -21,10 +21,10 @@ const ATTACHED_FILE_CLOSER = '</file>'
 const PASTED_DATA_LEAD = /^(?:\{\s*"[^"]*"\s*:|\[\s*\{\s*"|\[\s*"[^"]*"\s*,|<\?xml\s|<!doctype\s)/i
 
 /** True when the live prompt is still an Orca dispatch turn (not sticky metadata alone). */
-export function isOrcaDispatchPrompt(prompt: string): boolean {
+export function isLoftDispatchPrompt(prompt: string): boolean {
   return (
-    findOrcaDispatchPreambleStart(prompt) !== -1 ||
-    getOrcaDispatchBriefPointerDispatchId(prompt) !== null
+    findLoftDispatchPreambleStart(prompt) !== -1 ||
+    getLoftDispatchBriefPointerDispatchId(prompt) !== null
   )
 }
 
@@ -32,19 +32,19 @@ export function isOrcaDispatchPrompt(prompt: string): boolean {
 export function orchestrationLabelsMatchLiveDispatch(
   entry: Pick<AgentStatusEntry, 'orchestration' | 'prompt'>
 ): boolean {
-  const liveDispatchId = getOrcaDispatchBriefPointerDispatchId(entry.prompt)
+  const liveDispatchId = getLoftDispatchBriefPointerDispatchId(entry.prompt)
   if (liveDispatchId) {
     const orchestrationDispatchId = entry.orchestration?.dispatchId?.trim()
     return Boolean(orchestrationDispatchId && liveDispatchId === orchestrationDispatchId)
   }
-  if (!isOrcaDispatchPrompt(entry.prompt)) {
+  if (!isLoftDispatchPrompt(entry.prompt)) {
     return false
   }
   const orchestrationTaskId = entry.orchestration?.taskId?.trim()
   if (!orchestrationTaskId) {
     return false
   }
-  const liveTaskId = getOrcaDispatchTaskId(entry.prompt)
+  const liveTaskId = getLoftDispatchTaskId(entry.prompt)
   if (!liveTaskId) {
     return true
   }
@@ -59,11 +59,11 @@ export function getAgentRowPrimaryText(
     return (
       entry.orchestration?.displayName?.trim() ||
       entry.orchestration?.taskTitle?.trim() ||
-      getOrcaDispatchTaskPreview(entry.prompt)
+      getLoftDispatchTaskPreview(entry.prompt)
     )
   }
-  if (isOrcaDispatchPrompt(entry.prompt)) {
-    return getOrcaDispatchTaskPreview(entry.prompt)
+  if (isLoftDispatchPrompt(entry.prompt)) {
+    return getLoftDispatchTaskPreview(entry.prompt)
   }
   return getAgentPromptLabel(entry.prompt)
 }
@@ -84,46 +84,46 @@ export function getAgentRowGeneratedTitleText(
   entry: Pick<AgentStatusEntry, 'orchestration' | 'prompt'>
 ): string {
   // Sticky dispatch labels must not rename later work.
-  if (isOrcaDispatchPrompt(entry.prompt)) {
+  if (isLoftDispatchPrompt(entry.prompt)) {
     return getAgentRowPrimaryText(entry)
   }
   return entry.prompt
 }
 
-export function getOrcaDispatchTaskId(prompt: string): string | null {
-  const start = findOrcaDispatchPreambleStart(prompt)
+export function getLoftDispatchTaskId(prompt: string): string | null {
+  const start = findLoftDispatchPreambleStart(prompt)
   if (start === -1) {
     return null
   }
-  const scan = prompt.slice(start, start + ORCA_DISPATCH_TASK_ID_SCAN_LIMIT)
-  const markerIndex = scan.indexOf(ORCA_DISPATCH_TASK_ID_MARKER)
+  const scan = prompt.slice(start, start + LOFT_DISPATCH_TASK_ID_SCAN_LIMIT)
+  const markerIndex = scan.indexOf(LOFT_DISPATCH_TASK_ID_MARKER)
   if (markerIndex === -1) {
     return null
   }
   // Status normalization folds newlines to spaces; delimit task IDs on any whitespace.
-  const afterMarker = scan.slice(markerIndex + ORCA_DISPATCH_TASK_ID_MARKER.length).trimStart()
+  const afterMarker = scan.slice(markerIndex + LOFT_DISPATCH_TASK_ID_MARKER.length).trimStart()
   const idEnd = afterMarker.search(/\s/)
   const idLine = idEnd === -1 ? afterMarker : afterMarker.slice(0, idEnd)
   return idLine || null
 }
 
-function getOrcaDispatchTaskPreview(prompt: string): string {
+function getLoftDispatchTaskPreview(prompt: string): string {
   // Render only bounded marker/preview windows; accept both raw multiline preambles and normalized 200-char single-line task bodies.
-  const start = findOrcaDispatchPreambleStart(prompt)
+  const start = findLoftDispatchPreambleStart(prompt)
   if (start === -1) {
     return ''
   }
   const scan = prompt.slice(
     start,
-    start + ORCA_DISPATCH_TASK_MARKER_SCAN_LIMIT + ORCA_DISPATCH_TASK_PREVIEW_SCAN_LIMIT
+    start + LOFT_DISPATCH_TASK_MARKER_SCAN_LIMIT + LOFT_DISPATCH_TASK_PREVIEW_SCAN_LIMIT
   )
   // Share standalone-marker rules so base-drift subjects cannot impersonate the real task separator.
-  const taskMarkerIndex = findOrcaDispatchTaskMarkerIndex(scan)
+  const taskMarkerIndex = findLoftDispatchTaskMarkerIndex(scan)
   if (taskMarkerIndex === -1) {
     return ''
   }
-  const taskBodyStart = taskMarkerIndex + ORCA_DISPATCH_TASK_MARKER.length
-  const taskBody = scan.slice(taskBodyStart, taskBodyStart + ORCA_DISPATCH_TASK_PREVIEW_SCAN_LIMIT)
+  const taskBodyStart = taskMarkerIndex + LOFT_DISPATCH_TASK_MARKER.length
+  const taskBody = scan.slice(taskBodyStart, taskBodyStart + LOFT_DISPATCH_TASK_PREVIEW_SCAN_LIMIT)
   for (const line of taskBody.split(/\r?\n/)) {
     const preview = line.trim().replace(/\s+/g, ' ')
     if (preview) {

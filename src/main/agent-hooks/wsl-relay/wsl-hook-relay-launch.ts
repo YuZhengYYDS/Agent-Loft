@@ -5,8 +5,8 @@ import { spawnProcess } from '@agent-loft/process-host'
 import { relayBundleCandidates } from '../../wsl/execution/relay-bundle-paths'
 import { withWslGuestLauncherRevision } from '../../wsl/execution/wsl-guest-launcher-revision'
 import {
-  orcadPosixNodeRuntimeGlobs,
-  orcadPosixStandaloneBinaryGlobs
+  loftdPosixNodeRuntimeGlobs,
+  loftdPosixStandaloneBinaryGlobs
 } from '../../managed-server/install/loftd-node-runtime-globs'
 
 import type { MultiplexerTransport } from '../../ssh/protocol/ssh-multiplexer-transport-writer'
@@ -15,7 +15,7 @@ import {
   type waitForWslRelaySentinel,
   type WslRelayStartupFailure
 } from './wsl-hook-relay-sentinel'
-import { addOrcaWslInteropEnv } from '../../pty/shell-startup/wsl-loft-env'
+import { addLoftWslInteropEnv } from '../../pty/shell-startup/wsl-loft-env'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import { resolveWslExecutablePath } from '../../wsl/execution/wsl-executable-path'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
@@ -58,15 +58,15 @@ function guestRelayDirExpr(version: string): string {
 export function buildGuestLaunchScript(version: string): string {
   const dir = guestRelayDirExpr(version)
   // A WSL host distro may have no system node; fall back to orcad's pinned Node or standalone Bun binary.
-  const [orcadRuntime, orcadMachineRuntimes] = orcadPosixNodeRuntimeGlobs()
-  const [standaloneSlots, machineStandaloneSlots] = orcadPosixStandaloneBinaryGlobs()
+  const [loftdRuntime, loftdMachineRuntimes] = loftdPosixNodeRuntimeGlobs()
+  const [standaloneSlots, machineStandaloneSlots] = loftdPosixStandaloneBinaryGlobs()
   return [
     '#!/bin/sh',
     `d="${dir}"`,
     `v="$(cat "$d/${WSL_HOOK_RELAY_VERSION_FILE}" 2>/dev/null || true)"`,
     `[ -n "$${WSL_HOOK_RELAY_VERSION_ENV}" ] && [ "$v" = "$${WSL_HOOK_RELAY_VERSION_ENV}" ] || exit ${WSL_HOOK_RELAY_STALE_EXIT_CODE}`,
     'n=""',
-    `for c in "$(command -v node 2>/dev/null || true)" "$HOME/.nvm/versions/node"/*/bin/node /usr/local/bin/node /usr/bin/node "$HOME/.local/bin/node" ${orcadRuntime} ${orcadMachineRuntimes}; do`,
+    `for c in "$(command -v node 2>/dev/null || true)" "$HOME/.nvm/versions/node"/*/bin/node /usr/local/bin/node /usr/bin/node "$HOME/.local/bin/node" ${loftdRuntime} ${loftdMachineRuntimes}; do`,
     '  [ -n "$c" ] && [ -x "$c" ] || continue',
     `  if "$c" -e 'process.exit(Number(process.versions.node.split(".")[0])>=18?0:1)' 2>/dev/null; then`,
     '    n="$c"',
@@ -255,6 +255,6 @@ export function buildWslRelaySpawnEnv(
   // The guest derives its endpoint path; do not translate the Windows endpoint through WSLENV.
   delete env.AGENT_LOFT_AGENT_HOOK_ENDPOINT
   delete env.ORCA_AGENT_HOOK_ENDPOINT
-  addOrcaWslInteropEnv(env as Record<string, string>)
+  addLoftWslInteropEnv(env as Record<string, string>)
   return env
 }

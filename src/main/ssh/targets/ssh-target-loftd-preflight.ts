@@ -2,43 +2,43 @@
 import { isLiveSshPtyLease } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
-  OrcadMigrationBlocker,
-  OrcadMigrationPreflight
+  LoftdMigrationBlocker,
+  LoftdMigrationPreflight
 } from '../../../shared/loftd-migration/loftd-migration-preflight'
 import {
-  createOrcadMigrationManifest,
-  type OrcadMigrationExportStore
+  createLoftdMigrationManifest,
+  type LoftdMigrationExportStore
 } from '../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
 import {
   collectTargetCatalogBlockers,
-  resolveOrcadPreflightTarget
+  resolveLoftdPreflightTarget
 } from './ssh-target-loftd-claims'
 import { collectUntransferredDependentBlockers } from './ssh-target-loftd-dependents'
 import {
-  preservesOrcadMigrationBridgedPanes,
-  type OrcadMigrationPaneLeasePredicate
+  preservesLoftdMigrationBridgedPanes,
+  type LoftdMigrationPaneLeasePredicate
 } from '../migration-source/loftd-migration-bridged-panes'
 
-export type OrcadMigrationPreflightStore = OrcadMigrationExportStore &
+export type LoftdMigrationPreflightStore = LoftdMigrationExportStore &
   Pick<
     Store,
-    'getSshTarget' | 'getSshRemotePtyLeases' | 'inspectOrcadMigrationUntransferredDependencies'
+    'getSshTarget' | 'getSshRemotePtyLeases' | 'inspectLoftdMigrationUntransferredDependencies'
   >
 
 /** `owner` passes the environment's own fence only when its migration journal is on disk. */
-export function preflightOrcadMigrationExport(
-  store: OrcadMigrationPreflightStore,
+export function preflightLoftdMigrationExport(
+  store: LoftdMigrationPreflightStore,
   targetId: string,
   owner?: { environmentId: string; recorded: boolean },
   /** COMPAT(legacy-relay-bridge): leases a bridged proof left running for the bridge. */
   bridgedPtyIds: readonly string[] = []
-): OrcadMigrationPreflight {
-  const resolved = resolveOrcadPreflightTarget(store, targetId, owner)
+): LoftdMigrationPreflight {
+  const resolved = resolveLoftdPreflightTarget(store, targetId, owner)
   if ('result' in resolved) {
     return resolved.result
   }
   const { target } = resolved
-  const blockers: OrcadMigrationBlocker[] = [...collectTargetCatalogBlockers(store, target)]
+  const blockers: LoftdMigrationBlocker[] = [...collectTargetCatalogBlockers(store, target)]
   const terminalLeases = store
     .getSshRemotePtyLeases(targetId)
     .filter((lease) => isLiveSshPtyLease(lease) && !bridgedPtyIds.includes(lease.ptyId))
@@ -59,25 +59,25 @@ export function preflightOrcadMigrationExport(
     })
   }
   blockers.push(
-    ...collectUntransferredDependentBlockers(store, createOrcadMigrationManifest(store, target))
+    ...collectUntransferredDependentBlockers(store, createLoftdMigrationManifest(store, target))
   )
   return {
     targetId,
     targetLabel: target.label,
-    claimable: !blockers.some(isBlockingOrcadMigrationBlocker),
+    claimable: !blockers.some(isBlockingLoftdMigrationBlocker),
     blockers
   }
 }
 
 /** Confirmed Move anyway can leave saved state, but desktop drafts that cannot be left still block. */
-export function leaveBehindClearsOrcadMigrationBlockers(
-  store: OrcadMigrationPreflightStore & Pick<Store, 'createOrcadMigrationLeaveBehindView'>,
+export function leaveBehindClearsLoftdMigrationBlockers(
+  store: LoftdMigrationPreflightStore & Pick<Store, 'createLoftdMigrationLeaveBehindView'>,
   targetId: string,
   bridgedPtyIds: readonly string[] = [],
-  isBridgedPaneLease?: OrcadMigrationPaneLeasePredicate
+  isBridgedPaneLease?: LoftdMigrationPaneLeasePredicate
 ): boolean {
-  const view = store.createOrcadMigrationLeaveBehindView(targetId)
-  const preflight = preflightOrcadMigrationExport(
+  const view = store.createLoftdMigrationLeaveBehindView(targetId)
+  const preflight = preflightLoftdMigrationExport(
     {
       ...view,
       getSshTarget: (id) => store.getSshTarget(id),
@@ -91,8 +91,8 @@ export function leaveBehindClearsOrcadMigrationBlockers(
   return (
     preflight.claimable &&
     target !== undefined &&
-    preservesOrcadMigrationBridgedPanes(
-      createOrcadMigrationManifest(view, target).payload,
+    preservesLoftdMigrationBridgedPanes(
+      createLoftdMigrationManifest(view, target).payload,
       store.getSshRemotePtyLeases(targetId),
       bridgedPtyIds,
       isBridgedPaneLease
@@ -101,17 +101,17 @@ export function leaveBehindClearsOrcadMigrationBlockers(
 }
 
 /** Only saved state blocks: a confirmed "Move anyway" may leave it on this desktop. */
-export function onlyLeavableOrcadMigrationBlockers(
-  blockers: readonly OrcadMigrationBlocker[]
+export function onlyLeavableLoftdMigrationBlockers(
+  blockers: readonly LoftdMigrationBlocker[]
 ): boolean {
-  const blocking = blockers.filter(isBlockingOrcadMigrationBlocker)
+  const blocking = blockers.filter(isBlockingLoftdMigrationBlocker)
   return (
     blocking.length > 0 &&
     blocking.every((blocker) => blocker.code === 'orcad_migration_dependent_state')
   )
 }
 
-export function isBlockingOrcadMigrationBlocker(blocker: OrcadMigrationBlocker): boolean {
+export function isBlockingLoftdMigrationBlocker(blocker: LoftdMigrationBlocker): boolean {
   return (
     blocker.category !== 'drainable-static-state' &&
     blocker.code !== 'orcad_migration_saved_port_forwards'

@@ -1,12 +1,12 @@
 /** A supervised foreground server's side of its supervisor's IPC channel. Losing the channel ends this process; a candidate serves nothing until its cutover commits. */
 import {
-  ORCA_SERVE_CANDIDATE_TXN_ENV,
-  ORCA_SERVE_SUPERVISOR_IPC_ENV,
-  ORCAD_SUPERVISOR_IPC_VERSION,
-  orcadSupervisorMessage,
-  parseOrcadSupervisorMessage,
-  type OrcadCandidateBound,
-  type OrcadSupervisorMessage
+  LOFT_SERVE_CANDIDATE_TXN_ENV,
+  LOFT_SERVE_SUPERVISOR_IPC_ENV,
+  LOFTD_SUPERVISOR_IPC_VERSION,
+  loftdSupervisorMessage,
+  parseLoftdSupervisorMessage,
+  type LoftdCandidateBound,
+  type LoftdSupervisorMessage
 } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 
 type SupervisedProcess = {
@@ -17,17 +17,17 @@ type SupervisedProcess = {
   off(event: string, listener: (value: unknown) => void): unknown
 }
 
-export class OrcadSupervisorLostError extends Error {
+export class LoftdSupervisorLostError extends Error {
   constructor(reason: string) {
     super(`The update supervisor is gone (${reason}); this server stops without serving.`)
   }
 }
 
 let owned = false
-let candidate: OrcadCandidateCommit | null = null
+let candidate: LoftdCandidateCommit | null = null
 
 /** One cutover's gate: `arm` before the profile is taken, `commit` before anything is served. */
-class OrcadCandidateCommit {
+class LoftdCandidateCommit {
   private readonly lost = Promise.withResolvers<never>()
   private readonly received = new Map<'arm' | 'commit', PromiseWithResolvers<void>>([
     ['arm', Promise.withResolvers<void>()],
@@ -49,7 +49,7 @@ class OrcadCandidateCommit {
   }
 
   private readonly onMessage = (value: unknown): void => {
-    const message = parseOrcadSupervisorMessage(value, this.txn)
+    const message = parseLoftdSupervisorMessage(value, this.txn)
     if (message && message.kind !== 'bound') {
       this.received.get(message.kind)?.resolve()
     }
@@ -58,7 +58,7 @@ class OrcadCandidateCommit {
   private readonly onDisconnect = (): void => this.abort('channel closed')
 
   abort(reason: string): void {
-    this.lost.reject(new OrcadSupervisorLostError(reason))
+    this.lost.reject(new LoftdSupervisorLostError(reason))
   }
 
   private async until(kind: 'arm' | 'commit'): Promise<void> {
@@ -71,8 +71,8 @@ class OrcadCandidateCommit {
   }
 
   /** Reports the bound endpoint privately, then holds until the supervisor's durable commit. */
-  async commit(bound: () => Promise<OrcadCandidateBound>): Promise<void> {
-    const message: OrcadSupervisorMessage = orcadSupervisorMessage(this.txn, {
+  async commit(bound: () => Promise<LoftdCandidateBound>): Promise<void> {
+    const message: LoftdSupervisorMessage = loftdSupervisorMessage(this.txn, {
       kind: 'bound',
       bound: await Promise.race([bound(), this.lost.promise])
     })
@@ -88,47 +88,47 @@ class OrcadCandidateCommit {
 }
 
 /** Reads this launch's supervision once, before anything else can inherit the variables. */
-export function takeOrcadSupervisorChannel(host: SupervisedProcess = process): {
+export function takeLoftdSupervisorChannel(host: SupervisedProcess = process): {
   owned: boolean
   armed: () => Promise<void>
 } {
   owned =
-    (host.env.AGENT_LOFT_SERVE_SUPERVISOR_IPC ?? host.env[ORCA_SERVE_SUPERVISOR_IPC_ENV]) ===
-      ORCAD_SUPERVISOR_IPC_VERSION && typeof host.send === 'function'
-  const txn = host.env.AGENT_LOFT_SERVE_CANDIDATE_TXN ?? host.env[ORCA_SERVE_CANDIDATE_TXN_ENV]
+    (host.env.AGENT_LOFT_SERVE_SUPERVISOR_IPC ?? host.env[LOFT_SERVE_SUPERVISOR_IPC_ENV]) ===
+      LOFTD_SUPERVISOR_IPC_VERSION && typeof host.send === 'function'
+  const txn = host.env.AGENT_LOFT_SERVE_CANDIDATE_TXN ?? host.env[LOFT_SERVE_CANDIDATE_TXN_ENV]
   delete host.env.AGENT_LOFT_SERVE_SUPERVISOR_IPC
-  delete host.env[ORCA_SERVE_SUPERVISOR_IPC_ENV]
+  delete host.env[LOFT_SERVE_SUPERVISOR_IPC_ENV]
   delete host.env.AGENT_LOFT_SERVE_CANDIDATE_TXN
-  delete host.env[ORCA_SERVE_CANDIDATE_TXN_ENV]
-  candidate = owned && txn ? new OrcadCandidateCommit(txn, host) : null
+  delete host.env[LOFT_SERVE_CANDIDATE_TXN_ENV]
+  candidate = owned && txn ? new LoftdCandidateCommit(txn, host) : null
   return { owned, armed: () => candidate?.armed() ?? Promise.resolve() }
 }
 
 /** The supervisor's channel ends this server on disconnect, as the bundled launcher's does. */
-export function orcadSupervisorOwnsLifetime(): boolean {
+export function loftdSupervisorOwnsLifetime(): boolean {
   return owned
 }
 
 /** True while a candidate must answer no client and publish nothing. */
-export function orcadCandidateUncommitted(): boolean {
+export function loftdCandidateUncommitted(): boolean {
   return candidate !== null && !candidate.committed
 }
 
 /** Holds a candidate until its commit and returns the health collector readiness must use: the verdict the supervisor judged is reused, so a launch collects health once either way. */
-export async function commitOrcadCandidateWithHealth(
-  collect: () => Promise<OrcadCandidateBound['health']>,
-  endpoint: () => Omit<OrcadCandidateBound, 'health'>
-): Promise<() => Promise<OrcadCandidateBound['health']>> {
+export async function commitLoftdCandidateWithHealth(
+  collect: () => Promise<LoftdCandidateBound['health']>,
+  endpoint: () => Omit<LoftdCandidateBound, 'health'>
+): Promise<() => Promise<LoftdCandidateBound['health']>> {
   if (!candidate) {
     return collect
   }
-  let health: OrcadCandidateBound['health'] | undefined
+  let health: LoftdCandidateBound['health'] | undefined
   await candidate.commit(async () => ({ ...endpoint(), health: (health = await collect()) }))
   return async () => health ?? collect()
 }
 
 /** A stop must not wait on a commit that will never come. */
-export function abortOrcadCandidateCommit(reason: string): void {
+export function abortLoftdCandidateCommit(reason: string): void {
   if (candidate && !candidate.committed) {
     candidate.abort(reason)
   }

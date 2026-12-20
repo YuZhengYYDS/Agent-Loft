@@ -50,7 +50,7 @@ async function readRegularFileBounded(
   }
 }
 
-function parseOrcaSessionObject(text: string): Record<string, string | null> | null {
+function parseLoftSessionObject(text: string): Record<string, string | null> | null {
   try {
     const parsed: unknown = JSON.parse(text)
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
@@ -75,7 +75,7 @@ function parseOrcaSessionObject(text: string): Record<string, string | null> | n
   }
 }
 
-export async function isRemovableOrcaSessionFile(
+export async function isRemovableLoftSessionFile(
   filePath: string,
   stateDirectory: string,
   platform: NodeJS.Platform,
@@ -83,7 +83,7 @@ export async function isRemovableOrcaSessionFile(
   nowMs: number
 ): Promise<boolean> {
   const file = await readRegularFileBounded(filePath)
-  const record = file ? parseOrcaSessionObject(file.text) : null
+  const record = file ? parseLoftSessionObject(file.text) : null
   if (!file || !record) {
     return false
   }

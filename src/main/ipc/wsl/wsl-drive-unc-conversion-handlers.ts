@@ -12,11 +12,11 @@ import type {
 import { relaunchAppIfPossible } from '../../startup/quit/app-relaunch'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { readProfileProjectTransferState } from '../../loft-profiles/project-transfer/profile-project-domain-state'
-import { getOrcaProfileListState } from '../../loft-profiles/profile-index-store'
+import { getLoftProfileListState } from '../../loft-profiles/profile-index-store'
 import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
 import type { Store } from '../../persistence/loading-store/store'
 import { pauseWslMoveScope } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-pause'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { quitProcess } from '../../startup/quit/process-quit-request'
 import { startWslDriveUncConversion } from '../../wsl/filesystem/wsl-drive-unc-conversion-run'
 import { wslHostsGateOpen, wslHostsOptedIn } from '../../wsl/host-lifecycle/wsl-host-gate'
@@ -40,7 +40,7 @@ export const WSL_DRIVE_UNC_CONVERSION_CHANNELS = [
 
 export function registerWslDriveUncConversionHandlers(
   store: Store,
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
 ): void {
   for (const channel of WSL_DRIVE_UNC_CONVERSION_CHANNELS) {
     ipcMain.removeHandler(channel)
@@ -54,7 +54,7 @@ export function registerWslDriveUncConversionHandlers(
       }
       const request = parseRequest(args)
       const userDataPath = app.getPath('userData')
-      const { activeProfileId } = getOrcaProfileListState()
+      const { activeProfileId } = getLoftProfileListState()
       return startWslDriveUncConversion(
         {
           userDataPath,

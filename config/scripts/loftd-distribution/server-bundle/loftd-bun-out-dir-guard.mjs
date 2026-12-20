@@ -30,7 +30,7 @@ function isStrictSubpath(parentDir, childDir) {
  * Guard recursive deletion of `--out` / `--out-dir` so build scripts cannot wipe `/`, `$HOME`,
  * the repo root, or arbitrary unrelated directories.
  */
-export function assertSafeOrcadBunOutDir(
+export function assertSafeLoftdBunOutDir(
   outDir,
   { root, tmpDir = tmpdir(), homeDir = homedir(), runnerTemp = '', allowUnsafe = false }
 ) {

@@ -3,7 +3,7 @@ import { useAppStore } from '../../store'
 import { SIGN_IN_FAILED_TOAST_ID } from '../../store/slices/loft-profiles/loft-profiles-auth-actions'
 import { subscribeAppStoreKeys } from '../../store/use-app-store-keys'
 
-export function registerOrcaProfileAuthIpcBridge(unsubs: (() => void)[]): void {
+export function registerLoftProfileAuthIpcBridge(unsubs: (() => void)[]): void {
   const api = window.api.orcaProfiles
   let wasConnected = useAppStore.getState().orcaProfileAuthStatus?.state === 'connected'
   unsubs.push(
@@ -19,7 +19,7 @@ export function registerOrcaProfileAuthIpcBridge(unsubs: (() => void)[]): void {
   if (typeof api?.onAuthStatusChanged === 'function') {
     unsubs.push(
       api.onAuthStatusChanged(() => {
-        void useAppStore.getState().fetchOrcaProfileAuthStatus()
+        void useAppStore.getState().fetchLoftProfileAuthStatus()
       })
     )
   }

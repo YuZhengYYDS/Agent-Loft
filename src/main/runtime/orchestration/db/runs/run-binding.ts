@@ -3,7 +3,7 @@ import { OrchestrationError } from '../../orchestration-error'
 import { LEGACY_CONTRACT_VERSION } from '../contract-constants'
 import { isEquivalentPaneKey } from '../pane-key-match'
 import type { OrchestrationDb } from '../orchestration-db'
-import type { OrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
+import type { LoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { findCallerWorkerDispatches, workerRunBindingRefusal } from './worker-run-binding'
 import { repointUnreadRunMail } from './run-coordinator-handover'
 import { noteRunQuestionTakers } from '../questions/run-question-takers'
@@ -20,7 +20,7 @@ export function bindRun(
     coordinatorHandle: string | null
     coordinatorPaneKey: string | null
     /** The coordinator's bare Orca session id when it is a structured session; see orca-session-address. */
-    coordinatorOrcaSessionId?: OrcaSessionId | null
+    coordinatorOrcaSessionId?: LoftSessionId | null
     takeoverLegacy?: boolean
     legacyCoordinatorAuthority?: {
       runId: string
@@ -34,7 +34,7 @@ export function bindRun(
   const coordinator = {
     terminalHandle: params.coordinatorHandle,
     paneKey: params.coordinatorPaneKey,
-    orcaSessionId: params.coordinatorOrcaSessionId ?? null
+    loftSessionId: params.coordinatorOrcaSessionId ?? null
   }
   // Why: the mailboxes this call actually changed; a call that changed none notifies no one.
   const changed = new Set<string>()
@@ -42,7 +42,7 @@ export function bindRun(
   let coordinatorBound = false
   let rebound = false
   // Chats whose Other chats rows count workers on the Runs this call rebinds or unbinds.
-  const coordinatorSources = new Set<OrcaSessionId>()
+  const coordinatorSources = new Set<LoftSessionId>()
   const runMailbox = `run:${params.runId}`
   this.db.exec('BEGIN IMMEDIATE')
   try {
@@ -53,8 +53,8 @@ export function bindRun(
     }
     const sameBinding = runBoundToCoordinator(run, coordinator)
     const previous = runCoordinatorKey(run)
-    if (previous.orcaSessionId !== coordinator.orcaSessionId) {
-      for (const source of [previous.orcaSessionId, coordinator.orcaSessionId]) {
+    if (previous.loftSessionId !== coordinator.loftSessionId) {
+      for (const source of [previous.loftSessionId, coordinator.loftSessionId]) {
         if (source !== null) {
           coordinatorSources.add(source)
         }
@@ -170,8 +170,8 @@ export function bindRun(
     for (const address of unbound) {
       changed.add(address)
     }
-    if (unbound.length > 0 && coordinator.orcaSessionId !== null) {
-      coordinatorSources.add(coordinator.orcaSessionId)
+    if (unbound.length > 0 && coordinator.loftSessionId !== null) {
+      coordinatorSources.add(coordinator.loftSessionId)
     }
     for (const address of new Set([mailboxAddressOf(previous), mailboxAddressOf(coordinator)])) {
       if (address === null) {
@@ -210,7 +210,7 @@ export function bindRun(
         .run(
           coordinator.terminalHandle,
           coordinator.paneKey,
-          coordinator.orcaSessionId,
+          coordinator.loftSessionId,
           params.runId
         )
       changed.add(runMailbox)
@@ -218,10 +218,10 @@ export function bindRun(
       coordinatorBound =
         coordinator.terminalHandle !== null ||
         coordinator.paneKey !== null ||
-        coordinator.orcaSessionId !== null
+        coordinator.loftSessionId !== null
       this.fenceUnacknowledgedMailboxDeliveries(`run:${params.runId}`)
       if (
-        previous.orcaSessionId !== coordinator.orcaSessionId ||
+        previous.loftSessionId !== coordinator.loftSessionId ||
         previous.terminalHandle !== coordinator.terminalHandle
       ) {
         // A pointer the old coordinator was handed points the new one at nothing.
@@ -231,17 +231,17 @@ export function bindRun(
         this.promoteLegacyCoordinatorMailForTakeover(params.runId, retainedCoordinatorHandle)
         movedLegacyMail = true
       }
-    } else if (previous.orcaSessionId !== coordinator.orcaSessionId) {
+    } else if (previous.loftSessionId !== coordinator.loftSessionId) {
       // Same consumer: backfill the session id omitted by an older writer.
       changed.add(runMailbox)
-      coordinatorBound = coordinator.orcaSessionId !== null
+      coordinatorBound = coordinator.loftSessionId !== null
       this.db
         .prepare(
           `UPDATE runs SET coordinator_loft_session_id = ?,
              coordinator_loft_session_id_generation = consumer_generation
            WHERE id = ?`
         )
-        .run(coordinator.orcaSessionId, params.runId)
+        .run(coordinator.loftSessionId, params.runId)
     }
     this.db.exec('COMMIT')
   } catch (error) {

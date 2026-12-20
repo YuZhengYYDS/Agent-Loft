@@ -67,8 +67,8 @@ export function LinkRoutingPreferenceDialogProvider({
   }, [requestPreference])
 
   const settleRequest = useCallback(
-    (request: LinkRoutingPreferenceDialogRequest, openInOrca: boolean) => {
-      request.resolve(openInOrca)
+    (request: LinkRoutingPreferenceDialogRequest, openInLoft: boolean) => {
+      request.resolve(openInLoft)
       setQueue((currentQueue) => {
         if (currentQueue[0]?.id === request.id) {
           return currentQueue.slice(1)

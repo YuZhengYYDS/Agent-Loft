@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { KimiHomeResolution } from '../../../kimi/kimi-runtime-home'
-import { createOrcaI18n, type OrcaI18n } from '../../../../shared/i18n/loft-i18n-instance'
+import { createLoftI18n, type LoftI18n } from '../../../../shared/i18n/loft-i18n-instance'
 import { formatRateLimitUserFacingError } from '../../../../shared/agent-usage/status-copy/rate-limit-user-facing-error'
 import {
   formatKimiSessionExpired,
@@ -26,8 +26,8 @@ function readCatalog(locale: string): Record<string, unknown> {
 async function translatorFor(
   englishResources: Record<string, unknown>,
   locale?: string
-): Promise<OrcaI18n['translate']> {
-  const orca = createOrcaI18n({
+): Promise<LoftI18n['translate']> {
+  const orca = createLoftI18n({
     englishResources,
     loadCatalog: (language) =>
       language === locale ? Promise.resolve(readCatalog(language)) : undefined

@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  getOrcaProfileDataFile,
-  getOrcaProfileStateDatabaseFile
+  getLoftProfileDataFile,
+  getLoftProfileStateDatabaseFile
 } from '../../../../shared/loft-profiles/profile-state-storage-paths'
 import type { ProfileStateOfflineLocation } from './profile-state-offline-settings'
 import { ProfileStateRecoveryCommandError } from '../../../../shared/loft-profiles/profile-state-recovery-command'
@@ -30,8 +30,8 @@ export function getActiveProfileStateLocation(
         parsed.profiles.some((profile) => isRecord(profile) && profile.id === profileId)
       ) {
         return {
-          dataFile: getOrcaProfileDataFile(profileId, userDataPath),
-          databaseFile: getOrcaProfileStateDatabaseFile(profileId, userDataPath),
+          dataFile: getLoftProfileDataFile(profileId, userDataPath),
+          databaseFile: getLoftProfileStateDatabaseFile(profileId, userDataPath),
           profileId
         }
       }

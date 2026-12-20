@@ -114,7 +114,7 @@ export const commonPropsSchema = lazyZodSchema(() =>
       // Empty IDs merge unrelated users/sessions in analytics.
       install_id: z.string().min(1).max(TELEMETRY_INSTALL_ID_MAX_LENGTH),
       session_id: z.string().min(1).max(64),
-      orca_channel: z.enum(['stable', 'rc']),
+      loft_channel: z.enum(['stable', 'rc']),
       onboarding_language_v1: z.enum(['control', 'treatment']).optional(),
       onboarding_agent_surface_v1: z.enum(['control', 'treatment']).optional(),
       chat_ui_launch_tip_v1: z

@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { CONNECTOR_PATHS } from '../../../shared/connectors/connector-cloud-contract'
-import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import type { LoftCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
 
 type RefreshTokenRecord = {
   token: string
@@ -84,7 +84,7 @@ export class LocalStatefulCloudServer {
     await new Promise<void>((r) => srv.close(() => r()))
   }
 
-  authConfig(): OrcaCloudAuthConfig {
+  authConfig(): LoftCloudAuthConfig {
     const ep = (p: string) => `${this.baseUrl}${p}`
     return {
       apiBaseUrl: this.baseUrl,

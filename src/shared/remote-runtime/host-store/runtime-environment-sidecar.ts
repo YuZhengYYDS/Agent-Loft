@@ -48,9 +48,9 @@ const SidecarEntrySchema = lazyZodSchema(() =>
     pendingSshAccessOperation: RuntimeSshAccessOperationSchema.optional(),
     // The managed SSH deployment's tunnel, without a `kind` so older builds read it unchanged.
     // WSL deployments live in wsl-host-deployment-store instead.
-    orcadDeployment: RuntimeSshTunnelLinkSchema.optional(),
+    loftdDeployment: RuntimeSshTunnelLinkSchema.optional(),
     // A rollback to a snapshot older than this would discard the migrated catalog.
-    orcadMigratedAt: z.string().datetime().optional(),
+    loftdMigratedAt: z.string().datetime().optional(),
     // Keeps the overlaid pairing revision monotonic after the access that raised it is removed.
     pairingRevisionFloor: z.number().finite().optional(),
     reconciliation: RuntimeEnvironmentReconciliationRecordSchema.optional()
@@ -168,8 +168,8 @@ function currentEntry(
   }
   // A rebind stopped after its store write: the stored endpoint already names the new tunnel port.
   const localPort = getPreferredLoopbackRuntimePort(environment)
-  return entry.orcadDeployment && localPort !== null
-    ? { ...entry, orcadDeployment: { ...entry.orcadDeployment, localPort } }
+  return entry.loftdDeployment && localPort !== null
+    ? { ...entry, loftdDeployment: { ...entry.loftdDeployment, localPort } }
     : entry
 }
 
@@ -207,8 +207,8 @@ export function overlayRuntimeEnvironmentSidecar(
     ...(current.pendingSshAccessOperation
       ? { pendingSshAccessOperation: current.pendingSshAccessOperation }
       : {}),
-    ...(current.orcadDeployment ? { orcadDeployment: current.orcadDeployment } : {}),
-    ...(current.orcadMigratedAt ? { orcadMigratedAt: current.orcadMigratedAt } : {}),
+    ...(current.loftdDeployment ? { loftdDeployment: current.loftdDeployment } : {}),
+    ...(current.loftdMigratedAt ? { loftdMigratedAt: current.loftdMigratedAt } : {}),
     ...(current.reconciliation ? { reconciliation: current.reconciliation } : {})
   })
   return overlaid.success ? overlaid.data : base
@@ -253,8 +253,8 @@ export function writeRuntimeEnvironmentSidecarEntry(
     ((entry.runtimeId !== undefined && environment.runtimeId === null) ||
       entry.sshAccess !== undefined ||
       entry.pendingSshAccessOperation !== undefined ||
-      entry.orcadDeployment !== undefined ||
-      entry.orcadMigratedAt !== undefined ||
+      entry.loftdDeployment !== undefined ||
+      entry.loftdMigratedAt !== undefined ||
       entry.reconciliation !== undefined ||
       (entry.pairingRevisionFloor ?? basePairingRevision) > basePairingRevision)
   if (entry && hasState) {

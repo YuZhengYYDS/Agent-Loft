@@ -78,7 +78,7 @@ export async function fakeLease(filename: string) {
 }
 
 /** An older Orca's writable open of the original, adding one chat with saved history. */
-export function olderOrcaChat(filename: string, sessionId: string): void {
+export function olderLoftChat(filename: string, sessionId: string): void {
   const { db } = openJournalDatabase(filename)
   runJournalTransaction(db, () => {
     publishJournalSessionEpoch(db, { sessionId, workspaceId: 'workspace' }, 'epoch')
@@ -94,7 +94,7 @@ export function olderOrcaChat(filename: string, sessionId: string): void {
 }
 
 /** An older Orca's later turns in a chat, as a new epoch replacing the old (as its /clear does). */
-export function continueInOlderOrca(filename: string, sessionId: string): void {
+export function continueInOlderLoft(filename: string, sessionId: string): void {
   const { db } = openJournalDatabase(filename)
   runJournalTransaction(db, () => {
     db.prepare("DELETE FROM journal_rows WHERE session_id=? AND epoch<>'continued'").run(sessionId)
@@ -125,7 +125,7 @@ export async function profile(
   if (options.original) {
     options.original(filename)
   } else {
-    olderOrcaChat(filename, 'unopened')
+    olderLoftChat(filename, 'unopened')
   }
   if (options.seed) {
     const { db: legacy } = openJournalDatabase(filename)

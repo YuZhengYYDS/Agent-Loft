@@ -12,8 +12,8 @@ const current = 'agent_loft_session_id:' + id
 
 test('session addresses and nested bot targets use the same validated id', () => {
   for (const address of [old, current]) {
-    assert.equal(codec.formatOrcaSessionAddress(codec.parseOrcaSessionAddress(address)), current)
-    assert.equal(codec.parseOrcaSessionAddress('chat:' + address), null)
+    assert.equal(codec.formatLoftSessionAddress(codec.parseLoftSessionAddress(address)), current)
+    assert.equal(codec.parseLoftSessionAddress('chat:' + address), null)
     assert.equal(codec.parseBotChatSessionId('chat:' + address), id)
     assert.equal(codec.parseBotChatSessionId('chat:chat:' + address), null)
   }
@@ -27,10 +27,10 @@ test('session addresses and nested bot targets use the same validated id', () =>
     'a'.repeat(129)
   ]) {
     for (const prefix of ['orca_session_id:', 'agent_loft_session_id:']) {
-      assert.equal(codec.parseOrcaSessionAddress(prefix + bad), null)
+      assert.equal(codec.parseLoftSessionAddress(prefix + bad), null)
     }
   }
-  assert.equal(codec.parseOrcaSessionAddress('x' + old), null)
+  assert.equal(codec.parseLoftSessionAddress('x' + old), null)
 })
 
 test('inbox reads both generations without rewriting stored addresses or payloads', () => {
@@ -107,8 +107,8 @@ test('structured spawn isolates reused credentials and pane selectors', () => {
 })
 
 test('host drops both generations and keeps unrelated user keys', () => {
-  const { dropInheritedOrcaIdentityEnv } = src('main/ipc/pty/host-env/inherited-orca-identity-env')
-  const env = { ORCA_CUSTOM: 'user' }
+  const { dropInheritedLoftIdentityEnv } = src('main/ipc/pty/host-env/inherited-orca-identity-env')
+  const env = { LOFT_CUSTOM: 'user' }
   for (const prefix of ['ORCA_', 'AGENT_LOFT_'])
     for (const key of [
       'AGENT_SESSION_ID',
@@ -119,8 +119,8 @@ test('host drops both generations and keeps unrelated user keys', () => {
       'TERMINAL_HANDLE'
     ])
       env[prefix + key] = 'fixture'
-  dropInheritedOrcaIdentityEnv(env)
-  assert.deepEqual(env, { ORCA_CUSTOM: 'user' })
+  dropInheritedLoftIdentityEnv(env)
+  assert.deepEqual(env, { LOFT_CUSTOM: 'user' })
 })
 
 test('pairing labels do not contain codes and empty masks fallback', () => {
@@ -134,7 +134,7 @@ test('pairing labels do not contain codes and empty masks fallback', () => {
 })
 
 test('launcher parsing leaves quoted arguments unchanged', () => {
-  const { orcaCliDisplayToolInput: show } = src('shared/cli/orca-cli-display-command')
+  const { loftCliDisplayToolInput: show } = src('shared/cli/orca-cli-display-command')
   for (const exe of ['"${ORCA_CLI_COMMAND:-orca}"', '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}"']) {
     assert.equal(show('Bash', exe + ' agent list'), 'agent-loft agent list')
     assert.equal(show('Bash', "echo '" + exe + "'"), "echo '" + exe + "'")
@@ -220,7 +220,7 @@ test('POSIX hook uses a single token and preserves an explicitly empty selector'
 })
 
 test('WSL bridge forwards only selected pane inputs and one hook token', () => {
-  const { addOrcaWslInteropEnv } = src('main/pty/shell-startup/wsl-orca-env')
+  const { addLoftWslInteropEnv } = src('main/pty/shell-startup/wsl-orca-env')
   const env = {
     AGENT_LOFT_USER_DATA_PATH: 'custom',
     AGENT_LOFT_AGENT_HOOK_TOKEN: 'fixture',
@@ -229,7 +229,7 @@ test('WSL bridge forwards only selected pane inputs and one hook token', () => {
     AGENT_LOFT_AGENT_SESSION_ID: id,
     AGENT_LOFT_UNKNOWN: 'unrelated'
   }
-  addOrcaWslInteropEnv(env)
+  addLoftWslInteropEnv(env)
   assert.equal(env.ORCA_USER_DATA_PATH, 'custom')
   assert.equal(env.ORCA_AGENT_HOOK_TOKEN, 'fixture')
   assert.ok(!('AGENT_LOFT_AGENT_HOOK_TOKEN' in env))
@@ -274,7 +274,7 @@ test('custom overlay restoration never replaces a newer user directory', () => {
 
 test('bundled banner removes both identities before imports and normalizes retained credentials', () => {
   const {
-    createInheritedOrcaIdentityDropBanner
+    createInheritedLoftIdentityDropBanner
   } = require('../build-plugins/inherited-loft-identity-banner')
   const env = {
     AGENT_LOFT_GITEA_TOKEN: 'fixture',
@@ -283,7 +283,7 @@ test('bundled banner removes both identities before imports and normalizes retai
     ORCA_AGENT_SESSION_ID: id,
     AGENT_LOFT_AGENT_SESSION_ID: id
   }
-  require('node:vm').runInNewContext(createInheritedOrcaIdentityDropBanner(), { process: { env } })
+  require('node:vm').runInNewContext(createInheritedLoftIdentityDropBanner(), { process: { env } })
   assert.deepEqual(env, { ORCA_GITEA_TOKEN: 'fixture' })
 })
 

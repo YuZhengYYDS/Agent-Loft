@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import {
   recordPeerQuestionOut,
   settlePeerQuestionsOut,
@@ -17,7 +17,7 @@ describe('paired-question lookups by thread', () => {
     getTerminalHandleForPaneKey: () => null,
     notifyMessageArrived: () => {},
     notifyPeerMailReturned: () => {}
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoftRuntimeService
 
   beforeEach(() => {
     db = new OrchestrationDb(':memory:')

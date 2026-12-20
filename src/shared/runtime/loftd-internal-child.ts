@@ -1,8 +1,8 @@
 import { basename } from 'node:path'
 
-export const ORCA_INTERNAL_CHILD_FLAG = '--orca-internal-child'
+export const LOFT_INTERNAL_CHILD_FLAG = '--orca-internal-child'
 
-export const ORCA_INTERNAL_CHILD_NAMES = [
+export const LOFT_INTERNAL_CHILD_NAMES = [
   'cli',
   'daemon-entry',
   'daemon-relay-entry',
@@ -17,11 +17,11 @@ export const ORCA_INTERNAL_CHILD_NAMES = [
   'owner-admission'
 ] as const
 
-export type OrcaInternalChildName = (typeof ORCA_INTERNAL_CHILD_NAMES)[number]
+export type LoftInternalChildName = (typeof LOFT_INTERNAL_CHILD_NAMES)[number]
 
-const INTERNAL_CHILD_NAME_SET: ReadonlySet<string> = new Set(ORCA_INTERNAL_CHILD_NAMES)
+const INTERNAL_CHILD_NAME_SET: ReadonlySet<string> = new Set(LOFT_INTERNAL_CHILD_NAMES)
 
-const ENTRY_FILENAME_TO_CHILD_NAME: Readonly<Record<string, OrcaInternalChildName>> = {
+const ENTRY_FILENAME_TO_CHILD_NAME: Readonly<Record<string, LoftInternalChildName>> = {
   'cli-entry.js': 'cli',
   'cli-entry.cjs': 'cli',
   'cli-entry.ts': 'cli',
@@ -45,22 +45,22 @@ const ENTRY_FILENAME_TO_CHILD_NAME: Readonly<Record<string, OrcaInternalChildNam
   'plugin-host-entry.ts': 'plugin-host-entry'
 }
 
-export function isOrcaInternalChildName(value: string): value is OrcaInternalChildName {
+export function isLoftInternalChildName(value: string): value is LoftInternalChildName {
   return INTERNAL_CHILD_NAME_SET.has(value)
 }
 
-export function resolveOrcaInternalChildName(
+export function resolveLoftInternalChildName(
   entryPathOrName: string
-): OrcaInternalChildName | null {
-  if (isOrcaInternalChildName(entryPathOrName)) {
+): LoftInternalChildName | null {
+  if (isLoftInternalChildName(entryPathOrName)) {
     return entryPathOrName
   }
   return ENTRY_FILENAME_TO_CHILD_NAME[basename(entryPathOrName)] ?? null
 }
 
-export function buildOrcaInternalChildArgs(
-  childName: OrcaInternalChildName,
+export function buildLoftInternalChildArgs(
+  childName: LoftInternalChildName,
   args: readonly string[] = []
 ): string[] {
-  return [ORCA_INTERNAL_CHILD_FLAG, childName, ...args]
+  return [LOFT_INTERNAL_CHILD_FLAG, childName, ...args]
 }

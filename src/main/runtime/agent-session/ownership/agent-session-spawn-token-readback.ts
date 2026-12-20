@@ -3,12 +3,12 @@
 
 import { readFile } from 'node:fs/promises'
 import type { AgentSessionProcessIdentity } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { agentLoftEnvName } from '../../../../shared/loft-env'
 
 export function spawnTokenFromEnvironBlock(
   block: string,
-  variable: string = ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV
+  variable: string = LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV
 ): string | null {
   const entries = block.split('\0')
   // Agents started since 1.7.1 carry the AGENT_LOFT_* spelling.

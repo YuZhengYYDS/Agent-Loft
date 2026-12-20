@@ -180,7 +180,7 @@ class PierreTokenizerState implements Monaco.languages.IState {
     readonly epoch: number = line.epoch
   ) {}
 
-  orcaSpliceLines(changes: readonly Monaco.editor.IModelContentChange[]): void {
+  loftSpliceLines(changes: readonly Monaco.editor.IModelContentChange[]): void {
     try {
       this.session.spliceLines(changes)
     } catch {

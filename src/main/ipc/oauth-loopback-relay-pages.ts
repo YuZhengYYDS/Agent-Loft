@@ -1,9 +1,9 @@
 import type { OauthLoopbackOutcome } from '../../shared/oauth-loopback-ipc'
 import { translateMain } from '../i18n/main-i18n'
-import { orcaCallbackOutcome } from '../loft-profiles/cloud-auth/profile-cloud-callback-page'
+import { loftCallbackOutcome } from '../loft-profiles/cloud-auth/profile-cloud-callback-page'
 
 export const oauthLoopbackOutcomeHtml = ({ ok, heading, line }: OauthLoopbackOutcome): string =>
-  orcaCallbackOutcome({
+  loftCallbackOutcome({
     ok,
     heading:
       heading ??
@@ -21,7 +21,7 @@ export const oauthLoopbackOutcomeHtml = ({ ok, heading, line }: OauthLoopbackOut
   })
 
 export const oauthLoopbackHoldPendingHtml = (): string =>
-  orcaCallbackOutcome({
+  loftCallbackOutcome({
     ok: null,
     heading: translateMain('auth.callback.finishingInOrca', 'Finishing in Orca'),
     line: translateMain(

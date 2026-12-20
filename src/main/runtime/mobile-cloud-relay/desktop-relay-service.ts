@@ -1,6 +1,6 @@
-import type { OrcaCloudAuthConfig } from '../../loft-profiles/cloud-auth/profile-cloud-auth-config'
+import type { LoftCloudAuthConfig } from '../../loft-profiles/cloud-auth/profile-cloud-auth-config'
 import type { MobilePairingConnectionContext } from '../rpc/server/runtime-rpc-pairing-types'
-import type { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
+import type { LoftRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import type {
   DeviceCredentialInstalled,
   PairingGetEndpointsParams,
@@ -28,10 +28,10 @@ import { createRelayRegionPreferenceReader } from './region-selection/relay-regi
 import { createRelayNetworkRoutes } from './relay-network-routes'
 
 type DesktopRelayServiceOptions = {
-  authConfig: OrcaCloudAuthConfig
+  authConfig: LoftCloudAuthConfig
   userDataPath: string
   appVersion: string
-  runtimeRpc: OrcaRuntimeRpcServer
+  runtimeRpc: LoftRuntimeRpcServer
   onStatus: MobileRelayStatusPublisher
 }
 
@@ -44,7 +44,7 @@ const PHONE_REQUEST_READINESS_WAIT_MS = 10_000
 export class DesktopRelayService {
   private readonly coordinator: RelayAuthCoordinator
   private readonly revokeOutbox: RelayRevokeOutbox
-  private readonly runtimeRpc: OrcaRuntimeRpcServer
+  private readonly runtimeRpc: LoftRuntimeRpcServer
   private readonly demandLedger: RelayDemandLedger
   private demandExpiryTimer: ReturnType<typeof setTimeout> | null = null
   private livenessTimer: ReturnType<typeof setInterval> | null = null

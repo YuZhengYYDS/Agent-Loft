@@ -1,32 +1,32 @@
-import type { OrcadMigrationClientHostedBrowserCloseIntent } from '../../../../../shared/loftd-migration/loftd-migration-client-state'
+import type { LoftdMigrationClientHostedBrowserCloseIntent } from '../../../../../shared/loftd-migration/loftd-migration-client-state'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import {
-  orcadMigrationOwnerMatchesScope,
-  unqualifyOrcadMigrationOwnerKey,
-  type OrcadMigrationSourceScope
+  loftdMigrationOwnerMatchesScope,
+  unqualifyLoftdMigrationOwnerKey,
+  type LoftdMigrationSourceScope
 } from '../catalog/loftd-source-scope'
 
 export function collectCloseIntents(
   state: PersistedState,
-  scope: OrcadMigrationSourceScope,
+  scope: LoftdMigrationSourceScope,
   destinationEnvironmentId: string | undefined,
   eligibleSession: WorkspaceSessionState | undefined,
   onBlocked: () => void
-): OrcadMigrationClientHostedBrowserCloseIntent[] | undefined {
+): LoftdMigrationClientHostedBrowserCloseIntent[] | undefined {
   const eligiblePages = new Set<string>()
   for (const [ownerKey, pages] of Object.entries(
     eligibleSession?.clientHostedBrowserPagesByWorktree ?? {}
   )) {
-    if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (!loftdMigrationOwnerMatchesScope(ownerKey, scope)) {
       continue
     }
-    const worktreeId = unqualifyOrcadMigrationOwnerKey(ownerKey)
+    const worktreeId = unqualifyLoftdMigrationOwnerKey(ownerKey)
     for (const page of pages) {
       eligiblePages.add(`${worktreeId}\0${page.browserPageId}`)
     }
   }
-  const result: OrcadMigrationClientHostedBrowserCloseIntent[] = []
+  const result: LoftdMigrationClientHostedBrowserCloseIntent[] = []
   const seen = new Set<string>()
   const sessions = [
     state.workspaceSession,
@@ -42,10 +42,10 @@ export function collectCloseIntents(
         continue
       }
       for (const intent of intents) {
-        if (!orcadMigrationOwnerMatchesScope(intent.worktreeId, scope)) {
+        if (!loftdMigrationOwnerMatchesScope(intent.worktreeId, scope)) {
           continue
         }
-        const worktreeId = unqualifyOrcadMigrationOwnerKey(intent.worktreeId)
+        const worktreeId = unqualifyLoftdMigrationOwnerKey(intent.worktreeId)
         const key = `${sourceEnvironmentId}\0${intent.browserPageId}\0${worktreeId}`
         // The client still owes closes for pages that did not migrate.
         if (

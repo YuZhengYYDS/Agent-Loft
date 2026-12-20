@@ -1,22 +1,22 @@
 import {
-  orcadMigrationAutomationRunHistoryBlob,
-  withOrcadMigrationAutomationRunHistory
+  loftdMigrationAutomationRunHistoryBlob,
+  withLoftdMigrationAutomationRunHistory
 } from '../../../../shared/loftd-migration/loftd-migration-automation-run-history'
-import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
-import { readOrcadMigrationBlob } from '../blob-transfer/loftd-migration-blob-staging'
+import type { LoftdMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { readLoftdMigrationBlob } from '../blob-transfer/loftd-migration-blob-staging'
 
 /** The manifest signs the history's digest, so its rows import with the catalog or not at all. */
 export function withStagedAutomationRunHistory(
-  manifest: OrcadMigrationManifest,
+  manifest: LoftdMigrationManifest,
   blobRoot: string
-): OrcadMigrationManifest {
+): LoftdMigrationManifest {
   const ref = manifest.payload.dormantState?.automationRunHistory
   if (!ref) {
     return manifest
   }
-  const descriptor = orcadMigrationAutomationRunHistoryBlob(ref)
-  return withOrcadMigrationAutomationRunHistory(
+  const descriptor = loftdMigrationAutomationRunHistoryBlob(ref)
+  return withLoftdMigrationAutomationRunHistory(
     manifest,
-    readOrcadMigrationBlob(manifest, blobRoot, descriptor).toString('utf8')
+    readLoftdMigrationBlob(manifest, blobRoot, descriptor).toString('utf8')
   )
 }

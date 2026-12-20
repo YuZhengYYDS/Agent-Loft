@@ -3,17 +3,17 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
-  ORCAD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
-  OrcadMigrationChunkBase64Schema,
-  OrcadMigrationDigestSchema,
-  OrcadMigrationIdentitySchema,
-  decodeOrcadMigrationChunk
+  LOFTD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
+  LoftdMigrationChunkBase64Schema,
+  LoftdMigrationDigestSchema,
+  LoftdMigrationIdentitySchema,
+  decodeLoftdMigrationChunk
 } from './loftd-migration-scrollback'
 import { requiredRecord } from './loftd-migration-dormant-value-validation'
 import { assertUniqueKeys } from './loftd-migration-manifest-fields'
-import { ORCAD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY } from '../remote-runtime/protocol/loftd-runtime-capabilities'
+import { LOFTD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY } from '../remote-runtime/protocol/loftd-runtime-capabilities'
 
-export const ORCAD_MIGRATION_BLOB_KINDS = [
+export const LOFTD_MIGRATION_BLOB_KINDS = [
   'terminal-restore-hints',
   'shell-history',
   'agent-session-records',
@@ -21,9 +21,9 @@ export const ORCAD_MIGRATION_BLOB_KINDS = [
   'automation-run-history'
 ] as const
 
-export type OrcadMigrationBlobKind = (typeof ORCAD_MIGRATION_BLOB_KINDS)[number]
+export type LoftdMigrationBlobKind = (typeof LOFTD_MIGRATION_BLOB_KINDS)[number]
 
-type OrcadMigrationBlobKindContract = {
+type LoftdMigrationBlobKindContract = {
   /** Filename-safe, dot-free and lowercase, so a key is one path segment on any filesystem. */
   key: RegExp
   maxBytes: number
@@ -32,9 +32,9 @@ type OrcadMigrationBlobKindContract = {
 
 const MIB = 1024 * 1024
 
-export const ORCAD_MIGRATION_BLOB_KIND_CONTRACTS: Record<
-  OrcadMigrationBlobKind,
-  OrcadMigrationBlobKindContract
+export const LOFTD_MIGRATION_BLOB_KIND_CONTRACTS: Record<
+  LoftdMigrationBlobKind,
+  LoftdMigrationBlobKindContract
 > = {
   // One JSON document per migration; the received directory already scopes it to the migration.
   'terminal-restore-hints': {
@@ -69,19 +69,19 @@ export const ORCAD_MIGRATION_BLOB_KIND_CONTRACTS: Record<
 }
 
 // The same bound the shared chunk decoder enforces for both channels.
-export const ORCAD_MIGRATION_BLOB_CHUNK_BYTES = ORCAD_MIGRATION_SCROLLBACK_CHUNK_BYTES
-export const MAX_ORCAD_MIGRATION_BLOBS = 1024
-export const MAX_ORCAD_MIGRATION_BLOB_TOTAL_BYTES = 256 * MIB
+export const LOFTD_MIGRATION_BLOB_CHUNK_BYTES = LOFTD_MIGRATION_SCROLLBACK_CHUNK_BYTES
+export const MAX_LOFTD_MIGRATION_BLOBS = 1024
+export const MAX_LOFTD_MIGRATION_BLOB_TOTAL_BYTES = 256 * MIB
 
 /** Byte-for-byte what the destination must hold; empty content is sent as no blob at all. */
-export type OrcadMigrationBlobDescriptor = {
-  blobKind: OrcadMigrationBlobKind
+export type LoftdMigrationBlobDescriptor = {
+  blobKind: LoftdMigrationBlobKind
   key: string
   sha256: string
   byteLength: number
 }
 
-export type OrcadMigrationBlobUploadState = OrcadMigrationBlobDescriptor & {
+export type LoftdMigrationBlobUploadState = LoftdMigrationBlobDescriptor & {
   receivedBytes: number
 }
 
@@ -91,16 +91,16 @@ export const ORCAD_MIGRATION_DESTINATION_BLOB_KIND_UNSUPPORTED =
 // Windows refuses these as file names whatever the extension, so a key must never be one.
 const WINDOWS_RESERVED_FILE_NAME = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?$/i
 
-export const OrcadMigrationBlobDescriptorSchema = lazyZodSchema(() =>
+export const LoftdMigrationBlobDescriptorSchema = lazyZodSchema(() =>
   z
     .object({
-      blobKind: z.enum(ORCAD_MIGRATION_BLOB_KINDS),
+      blobKind: z.enum(LOFTD_MIGRATION_BLOB_KINDS),
       key: z.string().max(256),
-      sha256: OrcadMigrationDigestSchema,
+      sha256: LoftdMigrationDigestSchema,
       byteLength: z.number().int().min(1)
     })
     .superRefine((value, context) => {
-      const contract = ORCAD_MIGRATION_BLOB_KIND_CONTRACTS[value.blobKind]
+      const contract = LOFTD_MIGRATION_BLOB_KIND_CONTRACTS[value.blobKind]
       if (!contract.key.test(value.key) || WINDOWS_RESERVED_FILE_NAME.test(value.key)) {
         context.addIssue({
           code: 'custom',
@@ -114,28 +114,28 @@ export const OrcadMigrationBlobDescriptorSchema = lazyZodSchema(() =>
 )
 
 // Not strict: an older host must ignore optional fields a newer client adds.
-export const OrcadMigrationBlobChunkRequestSchema = lazyZodSchema(() =>
+export const LoftdMigrationBlobChunkRequestSchema = lazyZodSchema(() =>
   z.object({
-    migrationId: OrcadMigrationIdentitySchema,
-    manifestSha256: OrcadMigrationDigestSchema,
-    blob: OrcadMigrationBlobDescriptorSchema,
-    offset: z.number().int().nonnegative().max(MAX_ORCAD_MIGRATION_BLOB_TOTAL_BYTES),
-    bytesBase64: OrcadMigrationChunkBase64Schema
+    migrationId: LoftdMigrationIdentitySchema,
+    manifestSha256: LoftdMigrationDigestSchema,
+    blob: LoftdMigrationBlobDescriptorSchema,
+    offset: z.number().int().nonnegative().max(MAX_LOFTD_MIGRATION_BLOB_TOTAL_BYTES),
+    bytesBase64: LoftdMigrationChunkBase64Schema
   })
 )
 
-export type OrcadMigrationBlobChunkRequest = z.infer<typeof OrcadMigrationBlobChunkRequestSchema>
+export type LoftdMigrationBlobChunkRequest = z.infer<typeof LoftdMigrationBlobChunkRequestSchema>
 
-export type OrcadMigrationBlobChunkResult = {
+export type LoftdMigrationBlobChunkResult = {
   migrationId: string
   manifestSha256: string
-  blobKind: OrcadMigrationBlobKind
+  blobKind: LoftdMigrationBlobKind
   key: string
   receivedBytes: number
 }
 
-export function parseOrcadMigrationBlobDescriptor(value: unknown): OrcadMigrationBlobDescriptor {
-  const parsed = OrcadMigrationBlobDescriptorSchema.safeParse(value)
+export function parseLoftdMigrationBlobDescriptor(value: unknown): LoftdMigrationBlobDescriptor {
+  const parsed = LoftdMigrationBlobDescriptorSchema.safeParse(value)
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message ?? 'orcad_migration_blob_descriptor_invalid')
   }
@@ -147,28 +147,28 @@ export function parseOrcadMigrationBlobDescriptor(value: unknown): OrcadMigratio
   }
 }
 
-export function assertOrcadMigrationBlobSet(
-  descriptors: readonly OrcadMigrationBlobDescriptor[]
+export function assertLoftdMigrationBlobSet(
+  descriptors: readonly LoftdMigrationBlobDescriptor[]
 ): void {
-  if (descriptors.length > MAX_ORCAD_MIGRATION_BLOBS) {
+  if (descriptors.length > MAX_LOFTD_MIGRATION_BLOBS) {
     throw new Error('orcad_migration_blobs_too_many')
   }
-  assertUniqueKeys([...descriptors], orcadMigrationBlobIdentity, 'orcad_migration_blob_duplicate')
+  assertUniqueKeys([...descriptors], loftdMigrationBlobIdentity, 'orcad_migration_blob_duplicate')
   const total = descriptors.reduce((sum, entry) => sum + entry.byteLength, 0)
-  if (total > MAX_ORCAD_MIGRATION_BLOB_TOTAL_BYTES) {
+  if (total > MAX_LOFTD_MIGRATION_BLOB_TOTAL_BYTES) {
     throw new Error('orcad_migration_blobs_too_large')
   }
 }
 
-export function orcadMigrationBlobIdentity(
-  descriptor: Pick<OrcadMigrationBlobDescriptor, 'blobKind' | 'key'>
+export function loftdMigrationBlobIdentity(
+  descriptor: Pick<LoftdMigrationBlobDescriptor, 'blobKind' | 'key'>
 ): string {
   return `${descriptor.blobKind}\0${descriptor.key}`
 }
 
-export function sameOrcadMigrationBlob(
-  left: OrcadMigrationBlobDescriptor,
-  right: OrcadMigrationBlobDescriptor
+export function sameLoftdMigrationBlob(
+  left: LoftdMigrationBlobDescriptor,
+  right: LoftdMigrationBlobDescriptor
 ): boolean {
   return (
     left.blobKind === right.blobKind &&
@@ -180,30 +180,30 @@ export function sameOrcadMigrationBlob(
 
 /** The channel plus each kind's capability; empty when nothing is sent. */
 export function requiredMigrationBlobCapabilities(
-  descriptors: readonly Pick<OrcadMigrationBlobDescriptor, 'blobKind'>[]
+  descriptors: readonly Pick<LoftdMigrationBlobDescriptor, 'blobKind'>[]
 ): string[] {
   if (descriptors.length === 0) {
     return []
   }
   const kinds = new Set(descriptors.map((entry) => entry.blobKind))
   return [
-    ORCAD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY,
-    ...ORCAD_MIGRATION_BLOB_KINDS.filter((kind) => kinds.has(kind)).map(
-      (kind) => ORCAD_MIGRATION_BLOB_KIND_CONTRACTS[kind].capability
+    LOFTD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY,
+    ...LOFTD_MIGRATION_BLOB_KINDS.filter((kind) => kinds.has(kind)).map(
+      (kind) => LOFTD_MIGRATION_BLOB_KIND_CONTRACTS[kind].capability
     )
   ]
 }
 
 /** The first kind the destination cannot install, so the refusal names what would be lost. */
 export function findUnsupportedMigrationBlobKind(
-  descriptors: readonly Pick<OrcadMigrationBlobDescriptor, 'blobKind'>[],
+  descriptors: readonly Pick<LoftdMigrationBlobDescriptor, 'blobKind'>[],
   capabilities: readonly string[]
-): OrcadMigrationBlobKind | null {
+): LoftdMigrationBlobKind | null {
   const advertised = new Set(capabilities)
   for (const descriptor of descriptors) {
     if (
-      !advertised.has(ORCAD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY) ||
-      !advertised.has(ORCAD_MIGRATION_BLOB_KIND_CONTRACTS[descriptor.blobKind].capability)
+      !advertised.has(LOFTD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY) ||
+      !advertised.has(LOFTD_MIGRATION_BLOB_KIND_CONTRACTS[descriptor.blobKind].capability)
     ) {
       return descriptor.blobKind
     }
@@ -211,28 +211,28 @@ export function findUnsupportedMigrationBlobKind(
   return null
 }
 
-export function orcadMigrationBlobKindUnsupportedBlocker(kind: OrcadMigrationBlobKind): string {
+export function loftdMigrationBlobKindUnsupportedBlocker(kind: LoftdMigrationBlobKind): string {
   return `${ORCAD_MIGRATION_DESTINATION_BLOB_KIND_UNSUPPORTED}:${kind}:Update Orca on this host to move this project's ${kind} to it.`
 }
 
-export function decodeOrcadMigrationBlobChunk(bytesBase64: string): Buffer {
-  return decodeOrcadMigrationChunk(bytesBase64, 'orcad_migration_blob_chunk_invalid')
+export function decodeLoftdMigrationBlobChunk(bytesBase64: string): Buffer {
+  return decodeLoftdMigrationChunk(bytesBase64, 'orcad_migration_blob_chunk_invalid')
 }
 
 /** Absent on hosts that predate blobs or hold none staged; both mean every blob starts at 0. */
-export function parseOrcadMigrationBlobUploadStates(
+export function parseLoftdMigrationBlobUploadStates(
   value: unknown
-): OrcadMigrationBlobUploadState[] | undefined {
+): LoftdMigrationBlobUploadState[] | undefined {
   if (value === undefined) {
     return undefined
   }
-  if (!Array.isArray(value) || value.length > MAX_ORCAD_MIGRATION_BLOBS) {
+  if (!Array.isArray(value) || value.length > MAX_LOFTD_MIGRATION_BLOBS) {
     throw new Error('orcad_migration_blob_state_invalid')
   }
   const uploads = value.map((entry) => {
     // Fails closed on an unknown kind by design: only blobs this desktop staged can appear here.
     const record = requiredRecord(entry, 'orcad_migration_blob_state_invalid')
-    const descriptor = parseOrcadMigrationBlobDescriptor(record)
+    const descriptor = parseLoftdMigrationBlobDescriptor(record)
     if (
       !Number.isSafeInteger(record.receivedBytes) ||
       Number(record.receivedBytes) < 0 ||
@@ -242,16 +242,16 @@ export function parseOrcadMigrationBlobUploadStates(
     }
     return { ...descriptor, receivedBytes: Number(record.receivedBytes) }
   })
-  assertOrcadMigrationBlobSet(uploads)
+  assertLoftdMigrationBlobSet(uploads)
   return uploads
 }
 
-export function parseOrcadMigrationBlobChunkResult(
+export function parseLoftdMigrationBlobChunkResult(
   value: unknown,
-  request: OrcadMigrationBlobChunkRequest
-): OrcadMigrationBlobChunkResult {
+  request: LoftdMigrationBlobChunkRequest
+): LoftdMigrationBlobChunkResult {
   const record = requiredRecord(value, 'orcad_migration_blob_chunk_result_invalid')
-  const receivedBytes = request.offset + decodeOrcadMigrationBlobChunk(request.bytesBase64).length
+  const receivedBytes = request.offset + decodeLoftdMigrationBlobChunk(request.bytesBase64).length
   if (
     record.migrationId !== request.migrationId ||
     record.manifestSha256 !== request.manifestSha256 ||
@@ -271,7 +271,7 @@ export function parseOrcadMigrationBlobChunkResult(
 }
 
 /** Kinds this build's destination accepts: installed after commit, or imported by the commit itself. */
-export const ORCAD_MIGRATION_INSTALLABLE_BLOB_KINDS: readonly OrcadMigrationBlobKind[] = [
+export const LOFTD_MIGRATION_INSTALLABLE_BLOB_KINDS: readonly LoftdMigrationBlobKind[] = [
   'terminal-restore-hints',
   'shell-history',
   'terminal-history',
@@ -279,11 +279,11 @@ export const ORCAD_MIGRATION_INSTALLABLE_BLOB_KINDS: readonly OrcadMigrationBlob
 ]
 
 /** Moved panes' terminal history installs only on a WSL host, the one destination a WSL move has. */
-export function advertisedOrcadMigrationBlobCapabilities(host: { wslHost: boolean }): string[] {
+export function advertisedLoftdMigrationBlobCapabilities(host: { wslHost: boolean }): string[] {
   return [
-    ORCAD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY,
-    ...ORCAD_MIGRATION_INSTALLABLE_BLOB_KINDS.filter(
+    LOFTD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY,
+    ...LOFTD_MIGRATION_INSTALLABLE_BLOB_KINDS.filter(
       (kind) => kind !== 'terminal-history' || host.wslHost
-    ).map((kind) => ORCAD_MIGRATION_BLOB_KIND_CONTRACTS[kind].capability)
+    ).map((kind) => LOFTD_MIGRATION_BLOB_KIND_CONTRACTS[kind].capability)
   ]
 }

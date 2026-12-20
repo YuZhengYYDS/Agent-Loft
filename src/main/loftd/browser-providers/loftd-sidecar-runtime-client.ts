@@ -47,7 +47,7 @@ async function resolveTrustedSidecarEndpoint(metadata: RuntimeMetadata): Promise
   return transport.endpoint
 }
 
-export async function sendOrcadSidecarRequest(
+export async function sendLoftdSidecarRequest(
   metadata: RuntimeMetadata,
   method: string,
   params: unknown,
@@ -154,13 +154,13 @@ const SidecarBinaryFrame = lazyZodSchema(() =>
   z.object({ ok: z.literal(true), binary: z.string() })
 )
 
-export type OrcadSidecarStreamHandle = {
+export type LoftdSidecarStreamHandle = {
   close: () => void
   done: Promise<void>
   sendAck: (sidecarSubscriptionId: string, seq: number) => boolean
 }
 
-export async function openOrcadSidecarStream(
+export async function openLoftdSidecarStream(
   metadata: RuntimeMetadata,
   method: string,
   params: unknown,
@@ -169,7 +169,7 @@ export async function openOrcadSidecarStream(
     onBinary: (bytes: Uint8Array) => void
     onError: (error: Error) => void
   }
-): Promise<OrcadSidecarStreamHandle> {
+): Promise<LoftdSidecarStreamHandle> {
   const socket = createConnection(await resolveTrustedSidecarEndpoint(metadata))
   const requestId = randomUUID()
   const ackPrefix = `${requestId}:ack:`

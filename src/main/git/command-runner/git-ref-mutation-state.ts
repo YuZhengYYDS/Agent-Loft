@@ -6,7 +6,7 @@ import { beginGitRefMutation } from '../refs/git-ref-change-signal'
 
 const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints/'
 
-function isOrcaCheckpointUpdateRef(flags: readonly string[], stdin: string | undefined): boolean {
+function isLoftCheckpointUpdateRef(flags: readonly string[], stdin: string | undefined): boolean {
   if (flags.includes('--stdin')) {
     if (!stdin) {
       return false
@@ -42,7 +42,7 @@ export function trackGitRefMutation(args: readonly string[], stdin?: string): ()
       'commit-tree',
       'read-tree'
     ].includes(command) ||
-    (command === 'update-ref' && isOrcaCheckpointUpdateRef(flags, stdin)) ||
+    (command === 'update-ref' && isLoftCheckpointUpdateRef(flags, stdin)) ||
     (command === 'restore' && flags.includes('--staged')) ||
     (command === 'apply' && flags.includes('--cached')) ||
     (command === 'merge-tree' && flags.includes('--write-tree'))

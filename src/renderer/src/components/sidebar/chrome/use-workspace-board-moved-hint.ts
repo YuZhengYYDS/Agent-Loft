@@ -1,7 +1,7 @@
 import React from 'react'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useOrcaWindowForegroundFocused } from '@/attention/use-loft-window-foreground-focused'
+import { useLoftWindowForegroundFocused } from '@/attention/use-loft-window-foreground-focused'
 import { selectRailPageHidesWorkspaceList } from '@/components/app-rail/app-rail-layout'
 import { STORAGE_WORKSPACE_BOARD_MOVED_HINT_SEEN_V1 } from '../../../../../shared/browser-storage/browser-storage-keys'
 
@@ -52,7 +52,7 @@ export function useWorkspaceBoardMovedHint(): WorkspaceBoardMovedHint {
   const phaseRef = React.useRef(phase)
   const persistedUIReady = useAppStoreKey('persistedUIReady')
   const boardUsedBeforeLaunch = useAppStoreKey('workspaceBoardUsedBeforeLaunch')
-  const windowFocused = useOrcaWindowForegroundFocused(phase === 'idle')
+  const windowFocused = useLoftWindowForegroundFocused(phase === 'idle')
   const listVisible = !useAppStore(selectRailPageHidesWorkspaceList)
 
   React.useEffect(() => {

@@ -6,7 +6,7 @@ import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
 import type { AgentJournalMessageItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { orchestrationMailNotice } from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
 import {
   botItemMailOwner,
@@ -17,7 +17,7 @@ import { setAgentSessionAttachmentStore } from '../../../../native-chat/agent-se
 import type { StructuredMailboxPointerHost } from './structured-mailbox-pointer-host-contract'
 import { OrchestrationStructuredMailboxPointerDelivery } from './structured-mailbox-pointer-delivery'
 
-const SESSION = testOrcaSessionId('00000000-0000-4000-8000-000000000010')
+const SESSION = testLoftSessionId('00000000-0000-4000-8000-000000000010')
 const MAILBOX = `orca_session_id:${SESSION}`
 
 async function drain(): Promise<void> {
@@ -72,7 +72,7 @@ describe('structured mail: non-image ORCA:ITEMS folding', () => {
       to: MAILBOX,
       subject,
       ...(payload ? { payload: JSON.stringify(payload) } : {}),
-      orcaAuthored: 'item-mail'
+      loftAuthored: 'item-mail'
     }).id
 
   const cardIds = () =>

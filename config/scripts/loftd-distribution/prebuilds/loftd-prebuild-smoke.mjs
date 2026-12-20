@@ -12,9 +12,9 @@ import {
   slotNeedsTerminalHost
 } from './loftd-prebuild-slot-contents.mjs'
 import {
-  ORCAD_PROVIDER_EXEC_SLOT_FILE,
-  ORCAD_TERMINAL_HOST_FILENAME,
-  ORCAD_TERMINAL_HOST_SLOT_FILE
+  LOFTD_PROVIDER_EXEC_SLOT_FILE,
+  LOFTD_TERMINAL_HOST_FILENAME,
+  LOFTD_TERMINAL_HOST_SLOT_FILE
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 import { ensurePinnedNodeExecutable } from './pinned-node-downloads.mjs'
 import { runProcessSync } from '@agent-loft/process-host'
@@ -46,7 +46,7 @@ function compatAddonPaths(slot, nodePtyDir) {
     : []
 }
 
-export async function runOrcadPrebuildSmoke({ slot, prebuildsDir }) {
+export async function runLoftdPrebuildSmoke({ slot, prebuildsDir }) {
   const problems = findSlotProblems(readManifest(prebuildsDir), prebuildsDir, [slot])
   if (problems.length > 0) {
     throw new Error(`[orcad-prebuilds] cannot smoke ${slot}: ${problems.join('; ')}`)
@@ -75,11 +75,11 @@ export async function runOrcadPrebuildSmoke({ slot, prebuildsDir }) {
     )
   }
   if (slotNeedsProviderExec(slot)) {
-    smokeProviderExec(slot, join(prebuildsDir, slot, ...ORCAD_PROVIDER_EXEC_SLOT_FILE.split('/')))
+    smokeProviderExec(slot, join(prebuildsDir, slot, ...LOFTD_PROVIDER_EXEC_SLOT_FILE.split('/')))
   }
   if (slotNeedsTerminalHost(slot)) {
     smokeTerminalHost(
-      join(prebuildsDir, slot, ...ORCAD_TERMINAL_HOST_SLOT_FILE.split('/')),
+      join(prebuildsDir, slot, ...LOFTD_TERMINAL_HOST_SLOT_FILE.split('/')),
       stageDir
     )
   }
@@ -92,7 +92,7 @@ function smokeTerminalHost(source, stageDir) {
   const {
     verifyPackagedRustTerminalHostBoots
   } = require('../../desktop-distribution/runtime-verification/verify-packaged-rust-terminal-host.cjs')
-  const staged = join(stageDir, ...ORCAD_TERMINAL_HOST_FILENAME.split('/'))
+  const staged = join(stageDir, ...LOFTD_TERMINAL_HOST_FILENAME.split('/'))
   mkdirSync(dirname(staged), { recursive: true })
   cpSync(source, staged)
   chmodSync(staged, 0o755)

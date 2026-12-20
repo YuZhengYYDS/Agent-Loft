@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type {
-  OrcaProfileCloudSummary,
-  OrcaProfileSummary
+  LoftProfileCloudSummary,
+  LoftProfileSummary
 } from '../../../shared/loft-profiles/loft-profiles'
 import {
   bestEffortFsyncDirectorySync,
@@ -10,7 +10,7 @@ import {
 } from '../../../shared/secure-storage/secure-file'
 import { clearArtifactCreateIntents } from '../../artifacts/artifact-create-intent-store'
 import { clearArtifactShareRecords } from '../../artifacts/artifact-share-record-store'
-import { getOrcaProfileDirectory } from '../profile-storage-paths'
+import { getLoftProfileDirectory } from '../profile-storage-paths'
 
 type ArtifactCloudCleanupMarker = {
   version: 1
@@ -19,10 +19,10 @@ type ArtifactCloudCleanupMarker = {
 }
 
 function cleanupMarkerPath(profileId: string, userDataPath: string): string {
-  return join(getOrcaProfileDirectory(profileId, userDataPath), 'artifact-cloud-cleanup.json')
+  return join(getLoftProfileDirectory(profileId, userDataPath), 'artifact-cloud-cleanup.json')
 }
 
-export function artifactCloudIdentity(cloud: OrcaProfileCloudSummary | undefined): string {
+export function artifactCloudIdentity(cloud: LoftProfileCloudSummary | undefined): string {
   return cloud
     ? JSON.stringify([cloud.userId, cloud.cloudProfileId, cloud.activeOrgId ?? ''])
     : 'local'
@@ -31,7 +31,7 @@ export function artifactCloudIdentity(cloud: OrcaProfileCloudSummary | undefined
 export function prepareArtifactCloudCleanup(
   profileId: string,
   userDataPath: string,
-  targetCloud: OrcaProfileCloudSummary | undefined
+  targetCloud: LoftProfileCloudSummary | undefined
 ): void {
   writeDurableSecureJsonFile(cleanupMarkerPath(profileId, userDataPath), {
     version: 1,
@@ -71,7 +71,7 @@ function readCleanupMarker(
 export function artifactCloudCleanupNeedsCommit(
   profileId: string,
   userDataPath: string,
-  targetCloud: OrcaProfileCloudSummary | undefined
+  targetCloud: LoftProfileCloudSummary | undefined
 ): boolean {
   const marker = readCleanupMarker(profileId, userDataPath)
   return (
@@ -82,7 +82,7 @@ export function artifactCloudCleanupNeedsCommit(
 export function commitArtifactCloudCleanup(
   profileId: string,
   userDataPath: string,
-  targetCloud: OrcaProfileCloudSummary | undefined
+  targetCloud: LoftProfileCloudSummary | undefined
 ): void {
   const targetIdentity = artifactCloudIdentity(targetCloud)
   const marker = readCleanupMarker(profileId, userDataPath)
@@ -99,7 +99,7 @@ export function commitArtifactCloudCleanup(
 export function completeArtifactCloudCleanupIfCommitted(
   profileId: string,
   userDataPath: string,
-  currentCloud: OrcaProfileCloudSummary | undefined
+  currentCloud: LoftProfileCloudSummary | undefined
 ): void {
   const marker = readCleanupMarker(profileId, userDataPath)
   if (
@@ -111,13 +111,13 @@ export function completeArtifactCloudCleanupIfCommitted(
   clearArtifactCreateIntents(profileId, userDataPath)
   clearArtifactShareRecords(profileId, userDataPath)
   rmSync(cleanupMarkerPath(profileId, userDataPath), { force: true })
-  bestEffortFsyncDirectorySync(getOrcaProfileDirectory(profileId, userDataPath))
+  bestEffortFsyncDirectorySync(getLoftProfileDirectory(profileId, userDataPath))
 }
 
 function assertArtifactCloudCleanupReady(
   profileId: string,
   userDataPath: string,
-  currentCloud: OrcaProfileCloudSummary | undefined
+  currentCloud: LoftProfileCloudSummary | undefined
 ): void {
   const marker = readCleanupMarker(profileId, userDataPath)
   if (
@@ -129,7 +129,7 @@ function assertArtifactCloudCleanupReady(
 }
 
 export function prepareArtifactCloudUse(
-  profile: Pick<OrcaProfileSummary, 'id' | 'cloud'>,
+  profile: Pick<LoftProfileSummary, 'id' | 'cloud'>,
   userDataPath: string
 ): void {
   completeArtifactCloudCleanupIfCommitted(profile.id, userDataPath, profile.cloud)

@@ -28,7 +28,7 @@ vi.mock('../wsl/host-lifecycle/wsl-host-gate', () => ({
   wslHostsServing: () => false
 }))
 vi.mock('../loft-profiles/profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { id: 'profile' }, profileDirectory: '/profile' })
+  ensureActiveLoftProfile: () => ({ profile: { id: 'profile' }, profileDirectory: '/profile' })
 }))
 vi.mock('../loft-profiles/cloud-auth/initialize-team-capabilities', () => ({
   initializeTeamCapabilities: async () => {}

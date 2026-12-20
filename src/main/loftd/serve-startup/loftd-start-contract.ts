@@ -1,7 +1,7 @@
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcadManagedStopContext } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import type { LoftdManagedStopContext } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 
-export type OrcadOptions = {
+export type LoftdOptions = {
   port?: number
   json?: boolean
   noPairing?: boolean
@@ -21,8 +21,8 @@ export type OrcadOptions = {
   webClientRoot?: string
 }
 
-export type OrcadHandle = {
+export type LoftdHandle = {
   readiness: ServeReadiness
-  managedStop: OrcadManagedStopContext
+  managedStop: LoftdManagedStopContext
   stop(): Promise<void>
 }

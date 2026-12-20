@@ -4,14 +4,14 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { AgentLaunchRuntime } from '../../../shared/agent-launch/startup/agent-launch-runtime'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
 import { getDefaultSettings } from '../../../shared/loft-profiles/constants'
 import type { RuntimeTerminalCreate } from '../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { TerminalCreateOptions } from '../../runtime/terminal/launch/terminal-create-options'
 import type { RuntimeManagedWorktreeCreateArgs } from '../../runtime/workspaces/creation/runtime-managed-worktree-create-types'
-import { OrcaRuntimeWithTerminalCreateDeduplication } from '../../runtime/terminal/launch/terminal-create-deduplication'
+import { LoftRuntimeWithTerminalCreateDeduplication } from '../../runtime/terminal/launch/terminal-create-deduplication'
 import { resolveAgentTerminalCreateOptions } from '../../runtime/terminal/launch/runtime-agent-terminal-startup'
 import {
   buildWorktreeStartupForAgent,
@@ -34,8 +34,8 @@ const repo: Repo = {
 }
 const target: AutomationRepoRunTarget = { ok: true, cwd: repo.path, repo }
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: exposes two real prototype methods to call on the fake runtime below
-const deduplication = OrcaRuntimeWithTerminalCreateDeduplication.prototype as unknown as {
-  launchAgentTerminal: OrcaRuntimeService['launchAgentTerminal']
+const deduplication = LoftRuntimeWithTerminalCreateDeduplication.prototype as unknown as {
+  launchAgentTerminal: LoftRuntimeService['launchAgentTerminal']
   deliverTerminalStartupFollowup: (
     terminal: RuntimeTerminalCreate,
     opts: TerminalCreateOptions,
@@ -72,7 +72,7 @@ function harness(mode: Mode, delivered: boolean) {
         displayName: 'wt1'
       }
     }),
-    launchAgentTerminal(...args: Parameters<OrcaRuntimeService['launchAgentTerminal']>) {
+    launchAgentTerminal(...args: Parameters<LoftRuntimeService['launchAgentTerminal']>) {
       return deduplication.launchAgentTerminal.apply(this, args)
     },
     // The real host plan for a cmd terminal, then the host's own post-start delivery.
@@ -108,7 +108,7 @@ function harness(mode: Mode, delivered: boolean) {
   }
   const launch = (prompt: string) =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these launches call only the runtime methods defined above
-    launchAutomationTerminalAgent(runtime as unknown as OrcaRuntimeService, {
+    launchAutomationTerminalAgent(runtime as unknown as LoftRuntimeService, {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a terminal launch reads only these automation fields
       automation: {
         id: 'auto-1',

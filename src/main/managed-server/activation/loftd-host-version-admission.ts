@@ -1,14 +1,14 @@
 /** Reject activation over state a newer host build may already have migrated. */
 import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
-import type { OrcadActivationRecord } from './loftd-activation-record'
+import type { LoftdActivationRecord } from './loftd-activation-record'
 
-export type OrcadHostVersionRefusal = 'host-newer'
+export type LoftdHostVersionRefusal = 'host-newer'
 
-export function refuseOrcadHostDowngrade(
-  record: OrcadActivationRecord,
+export function refuseLoftdHostDowngrade(
+  record: LoftdActivationRecord,
   candidateVersion: string,
   appVersion: string
-): OrcadHostVersionRefusal | null {
+): LoftdHostVersionRefusal | null {
   // Restarting the stopped build cannot downgrade state.
   if (record.active === null && record.previous === candidateVersion) {
     return null

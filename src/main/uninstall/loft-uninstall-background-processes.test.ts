@@ -5,11 +5,11 @@ import type * as MainI18n from '../i18n/main-i18n'
 import { translateMain } from '../i18n/main-i18n'
 import type { ServeServiceRun } from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
 import type {
-  OrcaUninstallPlan,
-  OrcaUninstallSimpleEntry
+  LoftUninstallPlan,
+  LoftUninstallSimpleEntry
 } from '../../shared/uninstall/loft-uninstall-types'
 import { runBackgroundService, serviceEntry } from './loft-uninstall-background-processes'
-import type { OrcaUninstallHost } from './loft-uninstall-cleanup'
+import type { LoftUninstallHost } from './loft-uninstall-cleanup'
 
 vi.mock('../i18n/main-i18n', async (importOriginal) => {
   const actual = await importOriginal<typeof MainI18n>()
@@ -22,9 +22,9 @@ describe.skipIf(process.platform !== 'linux')('app uninstall background service'
     state: 'present',
     detail: null
   } as const
-  function planFor(entry: OrcaUninstallSimpleEntry | null): OrcaUninstallPlan {
+  function planFor(entry: LoftUninstallSimpleEntry | null): LoftUninstallPlan {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runBackgroundService reads only backgroundService.
-    return { backgroundService: entry } as OrcaUninstallPlan
+    return { backgroundService: entry } as LoftUninstallPlan
   }
   const plan = planFor(backgroundService)
 
@@ -38,7 +38,7 @@ describe.skipIf(process.platform !== 'linux')('app uninstall background service'
     const reply = JSON.stringify({ type: 'as', data: [`${managerDir}.control`, managerDir] })
     const host = (run: ServeServiceRun) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runBackgroundService reads only these fields.
-      ({ platform: 'linux', homeDir: home, uid: 1000, runServiceManager: run }) as OrcaUninstallHost
+      ({ platform: 'linux', homeDir: home, uid: 1000, runServiceManager: run }) as LoftUninstallHost
     return { root, unit, reply, host }
   }
 

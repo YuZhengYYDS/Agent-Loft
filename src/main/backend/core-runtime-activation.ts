@@ -1,49 +1,49 @@
 import type { BackendCoreHost } from './core-runtime'
-import type { OrcadHandle } from '../loftd/serve-startup/loftd-start-contract'
+import type { LoftdHandle } from '../loftd/serve-startup/loftd-start-contract'
 import type { BackendCoreProfileShutdown } from './core-profile-shutdown'
 import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
-  describeOrcadBindExposure,
-  resolveOrcadBindHost
+  describeLoftdBindExposure,
+  resolveLoftdBindHost
 } from '../../shared/remote-runtime/loftd-lifecycle/loftd-bind-address'
 import {
-  startOrcadAgentSessionRecordStoreOpen,
-  stopOrcadStructuredAgentSessions
+  startLoftdAgentSessionRecordStoreOpen,
+  stopLoftdStructuredAgentSessions
 } from '../loftd/host-lifecycle/loftd-lifecycle'
 import type { BackendServiceCleanup } from './service-composition'
 import { closeRemoteServerUpdater } from '../runtime/hosts/management/remote-server-updater'
-import { bindOrcadStopTerminalAdmission } from '../loftd/host-lifecycle/managed-stop/loftd-stop-terminal-admission'
-import { beginOrcadIdleExit } from '../loftd/host-lifecycle/idle-exit/loftd-managed-idle-exit-host'
+import { bindLoftdStopTerminalAdmission } from '../loftd/host-lifecycle/managed-stop/loftd-stop-terminal-admission'
+import { beginLoftdIdleExit } from '../loftd/host-lifecycle/idle-exit/loftd-managed-idle-exit-host'
 import {
-  orcadSchedulersKeepHostBusy,
-  startOrcadSchedulers
+  loftdSchedulersKeepHostBusy,
+  startLoftdSchedulers
 } from '../loftd/host-runtime/loftd-schedulers'
 import {
   changedAiVaultSearchSettings,
   type AiVaultSearchSettings
 } from '../../shared/ai-vault/search/ai-vault-search-settings'
 import { adoptWslHostLoginEnvironmentLogged } from '../loftd/host-runtime/loftd-wsl-host-login-environment'
-import { createOrcadStartupTimingForHost } from '../loftd/diagnostics/loftd-startup-timing'
-import { restoreOrcadTerminalAuthority } from '../loftd/host-runtime/loftd-restored-terminal-authority'
-import { installOrcadFeatureReadiness } from '../runtime/rpc/startup/loftd-readiness'
+import { createLoftdStartupTimingForHost } from '../loftd/diagnostics/loftd-startup-timing'
+import { restoreLoftdTerminalAuthority } from '../loftd/host-runtime/loftd-restored-terminal-authority'
+import { installLoftdFeatureReadiness } from '../runtime/rpc/startup/loftd-readiness'
 import { isAgentStatusHooksEnabled } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import {
-  commitOrcadCandidateWithHealth,
-  orcadCandidateUncommitted
+  commitLoftdCandidateWithHealth,
+  loftdCandidateUncommitted
 } from '../loftd/host-lifecycle/loftd-supervisor-channel'
-import { installOrcadConnectorHost } from '../loftd/loftd-loft-account'
+import { installLoftdConnectorHost } from '../loftd/loftd-loft-account'
 import {
-  attachOrcadRuntimeServices,
-  installOrcadDaemonProviderRelayRoute,
-  maintainOrcadOrchestrationDbAtQuit,
-  publishOrcadRuntimeGraph,
-  registerOrcadRuntimeShutdownSteps,
-  repairOrcadDuplicatePtyPanes,
-  startOrcadHostSearchAndModels,
-  startOrcadManagedRuntimeReleases
+  attachLoftdRuntimeServices,
+  installLoftdDaemonProviderRelayRoute,
+  maintainLoftdOrchestrationDbAtQuit,
+  publishLoftdRuntimeGraph,
+  registerLoftdRuntimeShutdownSteps,
+  repairLoftdDuplicatePtyPanes,
+  startLoftdHostSearchAndModels,
+  startLoftdManagedRuntimeReleases
 } from '../loftd/host-runtime/loftd-runtime-attachments'
 
 export async function activateBackendRuntime(
@@ -51,8 +51,8 @@ export async function activateBackendRuntime(
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
   profileShutdown: BackendCoreProfileShutdown,
   setObservabilityCleanup: (close: () => Promise<void>) => void
-): Promise<Pick<OrcadHandle, 'readiness'>> {
-  const { time: timed, report } = createOrcadStartupTimingForHost(host.onProgress)
+): Promise<Pick<LoftdHandle, 'readiness'>> {
+  const { time: timed, report } = createLoftdStartupTimingForHost(host.onProgress)
   // Overlap login-shell probing with imports and store startup.
   const loginEnvironment = adoptWslHostLoginEnvironmentLogged()
   const { ready: daemonStartup } = await prepareBackendDaemon(
@@ -60,28 +60,28 @@ export async function activateBackendRuntime(
     timed,
     registerCleanup
   )
-  const { attachSharedRuntimeHostPorts, bindSharedRuntimeAgentHooks, createSharedOrcaRuntime } =
+  const { attachSharedRuntimeHostPorts, bindSharedRuntimeAgentHooks, createSharedLoftRuntime } =
     await import('./shared-runtime-construction')
-  const { createOrcadRuntimeRpcServer } = await import('../loftd/host-runtime/loftd-runtime-rpc')
+  const { createLoftdRuntimeRpcServer } = await import('../loftd/host-runtime/loftd-runtime-rpc')
   const { registerHeadlessPtyRuntime } = await import('../ipc/pty/register-headless-runtime')
   const { getLocalPtyProvider } = await import('../ipc/pty/provider/registry')
-  const { installOrcadObservability } = await import('../loftd/diagnostics/loftd-observability')
-  setObservabilityCleanup(installOrcadObservability())
+  const { installLoftdObservability } = await import('../loftd/diagnostics/loftd-observability')
+  setObservabilityCleanup(installLoftdObservability())
   const { ServeReadinessPublisher } = await import('../server/serve-readiness')
   const { servePublishMode } = await import('../server/serve-pairing-readiness')
-  const { buildOrcadServeReadiness } = await import('../loftd/serve-startup/loftd-serve-readiness')
-  const { createOrcadProfileStateStartup } =
+  const { buildLoftdServeReadiness } = await import('../loftd/serve-startup/loftd-serve-readiness')
+  const { createLoftdProfileStateStartup } =
     await import('../loftd/profile-state/loftd-profile-state-startup')
   const { daemonOwnsFreshPersistentPtys, getDaemonProvider } =
     await import('../daemon/providers/lifecycle/daemon-provider-state')
   const { resolveDaemonSessionScrollbackRows } =
     await import('../daemon/sessions/daemon-session-scrollback-window')
-  const { collectOrcadHealth } = await import('../loftd/diagnostics/loftd-health')
+  const { collectLoftdHealth } = await import('../loftd/diagnostics/loftd-health')
   const { agentHookServer } = await import('../agent-hooks/server/agent-hook-server')
   await import('../agent-hooks/installation/managed-agent-hook-controls')
   const { installHookStatusSessionTabsRepublish } =
     await import('../agent-hooks/runtime/hook-status-session-tabs-republish')
-  const { startOrcadAgentHookServer, startOrcadManagedAgentHooks, stopOrcadAgentListeners } =
+  const { startLoftdAgentHookServer, startLoftdManagedAgentHooks, stopLoftdAgentListeners } =
     await import('../loftd/host-runtime/loftd-managed-agent-hooks')
   const { AgentStatusObservedPaneIdentities, AgentStatusObservedPaneIdentityCapture } =
     await import('../runtime/terminal/identity/agent-status-observed-pane-identity')
@@ -97,11 +97,11 @@ export async function activateBackendRuntime(
   // commit while one still reads would rebuild its history caches on this thread.
   let returnFreePagesAtStop: (() => Promise<void>) | undefined
   registerCleanup(({ failed }) => (failed ? undefined : returnFreePagesAtStop?.()))
-  registerCleanup(() => stopOrcadAgentListeners(agentHookServer))
+  registerCleanup(() => stopLoftdAgentListeners(agentHookServer))
   registerCleanup(() => uninstallHookStatusRepublish())
   registerCleanup(() => uninstallObservedStatusIdentity())
   registerCleanup(profileShutdown.finalize)
-  registerCleanup(stopOrcadStructuredAgentSessions)
+  registerCleanup(stopLoftdStructuredAgentSessions)
   registerCleanup(() => disposeWatcherProcessAndWait())
   // An update's download, staging and collection must not outlive the host that started them.
   registerCleanup(closeRemoteServerUpdater)
@@ -112,38 +112,38 @@ export async function activateBackendRuntime(
   await timed('cli-launcher', () => host.prepareCliLauncher()).catch((error: unknown) => {
     console.warn('[orcad] Could not prepare the profile CLI launcher', error)
   })
-  const idleExitStartup = beginOrcadIdleExit(runtimeUserDataPath)
-  const { applyOrcadSessionScannerIdleTimeout } =
+  const idleExitStartup = beginLoftdIdleExit(runtimeUserDataPath)
+  const { applyLoftdSessionScannerIdleTimeout } =
     await import('../loftd/host-runtime/loftd-session-scanner-idle')
-  await applyOrcadSessionScannerIdleTimeout()
+  await applyLoftdSessionScannerIdleTimeout()
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
   const { store: profileStore, authority: profileStateAuthority } = await timed('profile', () =>
-    createOrcadProfileStateStartup(runtimeUserDataPath)
+    createLoftdProfileStateStartup(runtimeUserDataPath)
   )
   profileShutdown.store = profileStore
   await host.prepareFirstRunEducation?.(profileStore)
-  installOrcadDaemonProviderRelayRoute(daemonStartup, profileStore)
-  const { installOrcadUsageService } = await import('../loftd/host-runtime/loftd-usage-service')
-  const usageClients = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup)
+  installLoftdDaemonProviderRelayRoute(daemonStartup, profileStore)
+  const { installLoftdUsageService } = await import('../loftd/host-runtime/loftd-usage-service')
+  const usageClients = installLoftdUsageService(profileStore, runtimeUserDataPath, registerCleanup)
   registerCleanup(() => worktreeRemovalLifetime.close())
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
   const observedStatusCapture = new AgentStatusObservedPaneIdentityCapture(observedPaneIdentities)
   uninstallObservedStatusIdentity = observedStatusCapture.subscribe(agentHookServer)
-  const { startOrcadStats } = await import('../loftd/host-runtime/loftd-stats')
-  const stats = startOrcadStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
-  await startOrcadAgentHookServer(agentHookServer, {
+  const { startLoftdStats } = await import('../loftd/host-runtime/loftd-stats')
+  const stats = startLoftdStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
+  await startLoftdAgentHookServer(agentHookServer, {
     env: host.agentHookEnv ?? 'production',
     userDataPath: runtimeUserDataPath,
     endpointNamespace: host.agentHookEndpointNamespace,
     statusHooksEnabled: isAgentStatusHooksEnabled(profileStore.getSettings()),
-    holdIngress: orcadCandidateUncommitted()
+    holdIngress: loftdCandidateUncommitted()
   })
 
   // Reconcile, daemon and runtime all consume this environment.
   await timed('login-env-wait', () => loginEnvironment)
-  const managedAgentHooks = startOrcadManagedAgentHooks(
+  const managedAgentHooks = startLoftdManagedAgentHooks(
     profileStore,
     (enabled) => agentHookServer.setStatusHooksEnabled(enabled),
     registerCleanup
@@ -153,23 +153,23 @@ export async function activateBackendRuntime(
   const { installLegacyJournalRetirementRelay } =
     await import('../native-chat/agent-session-journal/journal-legacy-retirement-relay')
   registerCleanup(installLegacyJournalRetirementRelay())
-  const chatJournal = await startOrcadAgentSessionRecordStoreOpen(profileStore)
+  const chatJournal = await startLoftdAgentSessionRecordStoreOpen(profileStore)
 
   // Install the daemon provider before PTY handlers can route their first call.
   await daemonStartup
 
   // Runtime constructor callbacks use this index only after it is installed.
   let sessionSearch: { apply(settings: AiVaultSearchSettings): void; dispose(): void } | null = null
-  const { orcadCodexAccountHomes } =
+  const { loftdCodexAccountHomes } =
     await import('../loftd/account-launch/loftd-codex-account-homes')
   const getSettings = () => profileStore.getSettings()
-  const codexAccountHomes = orcadCodexAccountHomes(getSettings, registerCleanup)
+  const codexAccountHomes = loftdCodexAccountHomes(getSettings, registerCleanup)
 
   // Gates open where each phase finishes today; RPC starts after all of them.
-  const featureReadiness = installOrcadFeatureReadiness()
-  const { createOrcadAccountServices } =
+  const featureReadiness = installLoftdFeatureReadiness()
+  const { createLoftdAccountServices } =
     await import('../loftd/account-launch/loftd-account-services')
-  const accountLaunch = createOrcadAccountServices({
+  const accountLaunch = createLoftdAccountServices({
     store: profileStore,
     setClaudeStatusLineListener: (listener) =>
       agentHookServer.setClaudeStatusLineListener(listener),
@@ -178,12 +178,12 @@ export async function activateBackendRuntime(
   })
   const { loadAgentSessionClaimSigner } =
     await import('../runtime/agent-session/ownership/agent-session-claim-identity')
-  const { createOrcadPairedEnvironmentOptions } =
+  const { createLoftdPairedEnvironmentOptions } =
     await import('../loftd/host-runtime/loftd-paired-environment-options')
-  const pairedEnvironments = createOrcadPairedEnvironmentOptions()
+  const pairedEnvironments = createLoftdPairedEnvironmentOptions()
   const getAdditionalCodexHomePaths = (): readonly string[] =>
     codexAccountHomes.listSessionHomes().concat(accountLaunch?.listCodexSessionHomes() ?? [])
-  const { runtime } = createSharedOrcaRuntime({
+  const { runtime } = createSharedLoftRuntime({
     store: profileStore,
     stats,
     agentSessionClaimSigner: loadAgentSessionClaimSigner(runtimeUserDataPath, runtimeUserDataPath),
@@ -208,10 +208,10 @@ export async function activateBackendRuntime(
       }
     }
   })
-  bindOrcadStopTerminalAdmission(runtime.terminalUpdateAdmission)
+  bindLoftdStopTerminalAdmission(runtime.terminalUpdateAdmission)
   profileShutdown.paneGrids = profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
-  const relay = await attachOrcadRuntimeServices({
+  const relay = await attachLoftdRuntimeServices({
     runtime,
     store: profileStore,
     userDataPath: runtimeUserDataPath,
@@ -219,13 +219,13 @@ export async function activateBackendRuntime(
     attachAccounts: () => accountLaunch?.attachToRuntime(runtime)
   })
   // Restore prior desktop-pushed account selection before automations or CLI launches.
-  const { restoreOrcadHostAccountLaunchEnv } =
+  const { restoreLoftdHostAccountLaunchEnv } =
     await import('../loftd/account-launch/loftd-host-account-launch-env-store')
-  restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
+  restoreLoftdHostAccountLaunchEnv(runtime, runtimeUserDataPath)
   featureReadiness.open('accounts')
-  sessionSearch = await startOrcadHostSearchAndModels(profileStore, runtimeUserDataPath)
+  sessionSearch = await startLoftdHostSearchAndModels(profileStore, runtimeUserDataPath)
   featureReadiness.open('sessionSearch')
-  await repairOrcadDuplicatePtyPanes(profileStore, runtime)
+  await repairLoftdDuplicatePtyPanes(profileStore, runtime)
 
   // Status changes must republish session.tabs to paired clients.
   const getRuntime = () => runtime
@@ -250,12 +250,12 @@ export async function activateBackendRuntime(
   // Recover browser/orchestration authority before clients attach to the runtime graph.
   attachSharedRuntimeHostPorts(runtime, {})
 
-  await restoreOrcadTerminalAuthority(runtime, timed, featureReadiness)
+  await restoreLoftdTerminalAuthority(runtime, timed, featureReadiness)
   runtime.agentTransitions.seedRestoredRows()
   void runtime.sidebarFacts?.reconcileSortStampTiers(getLocalPtyProvider())
 
-  registerOrcadRuntimeShutdownSteps(runtime, profileStore, registerCleanup)
-  returnFreePagesAtStop = () => maintainOrcadOrchestrationDbAtQuit(runtime)
+  registerLoftdRuntimeShutdownSteps(runtime, profileStore, registerCleanup)
+  returnFreePagesAtStop = () => maintainLoftdOrchestrationDbAtQuit(runtime)
   // Recovery establishes terminal/dispatch identities before fencing observations; replay startup statuses into the resume recorder too.
   const hooks = bindSharedRuntimeAgentHooks(
     runtime,
@@ -264,21 +264,21 @@ export async function activateBackendRuntime(
     observedStatusCapture
   )
   registerCleanup(hooks)
-  await publishOrcadRuntimeGraph(runtime)
+  await publishLoftdRuntimeGraph(runtime)
 
-  const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)
+  const connector = await installLoftdConnectorHost(runtime, profileStore, registerCleanup)
 
-  const bindHost = resolveOrcadBindHost(host.options.bind)
-  const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
+  const bindHost = resolveLoftdBindHost(host.options.bind)
+  const rpc = createLoftdRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
   pairedEnvironments.bindRpc(rpc)
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   await timed('rpc', () => rpc.start())
   // Nothing below may reach a client until a candidate's supervisor has durably committed it.
-  const collectHealth = await commitOrcadCandidateWithHealth(
+  const collectHealth = await commitLoftdCandidateWithHealth(
     () =>
-      collectOrcadHealth(
+      collectLoftdHealth(
         getAppEnvironment().getVersion(),
         profileStateAuthority,
         idleExitStartup.previousIdleStop
@@ -304,12 +304,12 @@ export async function activateBackendRuntime(
     .catch((error) => {
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
-  const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
+  const { automations } = startLoftdSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
   relay.start(rpc)
-  console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
+  console.error(`[orcad] ${describeLoftdBindExposure(bindHost)}`)
 
-  const readiness = await buildOrcadServeReadiness({
+  const readiness = await buildLoftdServeReadiness({
     options: host.options,
     runtimeId: runtime.getRuntimeId(),
     rpc,
@@ -319,15 +319,15 @@ export async function activateBackendRuntime(
   await new ServeReadinessPublisher().publish(readiness, servePublishMode(host.options))
   // Background chat-journal maintenance, CI-line watches and runtime release reclaim start once this host is serving.
   chatJournal.serving(runtime)
-  await startOrcadManagedRuntimeReleases(runtime)
+  await startLoftdManagedRuntimeReleases(runtime)
   report()
   managedAgentHooks.readinessPublished()
 
   await idleExitStartup.start({
     rpc,
     agentStates: () => agentHookServer.getStatusSnapshot(),
-    hasStagedMigration: () => profileStore.hasStagedOrcadMigrationCatalog(),
-    automationsBusy: () => orcadSchedulersKeepHostBusy(runtime, profileStore),
+    hasStagedMigration: () => profileStore.hasStagedLoftdMigrationCatalog(),
+    automationsBusy: () => loftdSchedulersKeepHostBusy(runtime, profileStore),
     emulatorsBusy: async () =>
       (await runtime.getEmulatorBridge()?.hasLiveManagedSessions()) ?? false,
     registerCleanup

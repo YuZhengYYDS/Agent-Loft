@@ -3,40 +3,40 @@ import type { Automation } from '../../../../shared/automations/automation-defin
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { isRepoOnCatalogHost } from '../../../../shared/execution-host/execution-host'
-import type { OrcadMigrationSourceCutover } from '../../../../shared/loftd-migration/loftd-migration-source-cutover'
+import type { LoftdMigrationSourceCutover } from '../../../../shared/loftd-migration/loftd-migration-source-cutover'
 import type { SshManagedServerLinkedProject } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
 import type { Store } from '../../../persistence/loading-store/store'
 import {
-  abortOrcadMigrationCutover,
-  type OrcadMigrationDestinationCatalog
+  abortLoftdMigrationCutover,
+  type LoftdMigrationDestinationCatalog
 } from '../cutover/loftd-migration-cutover-coordinator'
 
-import { writeOrcadMigrationSourceCutover } from '../../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
+import { writeLoftdMigrationSourceCutover } from '../../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
 import {
-  orcadSourceStoreWithout,
-  type OrcadDeltaSourceStore
+  loftdSourceStoreWithout,
+  type LoftdDeltaSourceStore
 } from '../cutover/loftd-migration-delta-plan'
 
-import { createOrcadMigrationManifest } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
-import type { OrcadMigrationSourceCutoverPort } from '../cutover/loftd-migration-source'
+import { createLoftdMigrationManifest } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
+import type { LoftdMigrationSourceCutoverPort } from '../cutover/loftd-migration-source'
 import { sshRelayMigrationCutoverPort } from '../../../ssh/migration-source/loftd-migration-ssh-relay-source'
-import { orcadCatalogFingerprint } from '../../../persistence/migrating-loftd-catalog/retained-source/loftd-retained-source'
+import { loftdCatalogFingerprint } from '../../../persistence/migrating-loftd-catalog/retained-source/loftd-retained-source'
 import {
   folderWorkspacesHeldByServer,
-  type OrcadServerFolderCatalog
+  type LoftdServerFolderCatalog
 } from './loftd-server-folder-workspaces'
 
 import { projectGroupsHeldByServer, serverHeldProjectGroups } from './loftd-server-project-groups'
 
-import type { SshTargetOrcadClaims } from '../../../ssh/targets/ssh-target-loftd-claims'
-import type { OrcadServerRepository } from './loftd-server-repositories'
+import type { SshTargetLoftdClaims } from '../../../ssh/targets/ssh-target-loftd-claims'
+import type { LoftdServerRepository } from './loftd-server-repositories'
 
 /** Match only server-local checkouts. Same-id rows can survive earlier moves into stopped-server profiles (#29560); nested remote rows identify different hosts. */
 export function repositoriesHeldByServer(
-  incoming: readonly OrcadServerRepository[],
-  server: readonly OrcadServerRepository[]
+  incoming: readonly LoftdServerRepository[],
+  server: readonly LoftdServerRepository[]
 ): { otherId: string[]; sameId: string[] } {
   const serverIdsByPath = new Map<string, Set<string>>()
   for (const repo of server.filter(isRepoOnCatalogHost)) {
@@ -58,10 +58,10 @@ export function repositoriesHeldByServer(
 
 /** Link older same-id imports so retained desktop state cannot overwrite server edits. A commit awaiting journal update must resume instead. */
 async function serverHeldRowsToLink(
-  cutover: OrcadMigrationSourceCutover,
-  destination: OrcadMigrationDestinationCatalog,
-  server: readonly OrcadServerRepository[],
-  serverFolders: OrcadServerFolderCatalog
+  cutover: LoftdMigrationSourceCutover,
+  destination: LoftdMigrationDestinationCatalog,
+  server: readonly LoftdServerRepository[],
+  serverFolders: LoftdServerFolderCatalog
 ): Promise<{ repositoryIds: string[]; folderWorkspaceIds: string[]; projectGroupIds: string[] }> {
   const { payload } = cutover.manifest
   const held = repositoriesHeldByServer(payload.repositories, server)
@@ -81,17 +81,17 @@ async function serverHeldRowsToLink(
       }
 }
 
-function linkedOrcadMigrationSource(
+function linkedLoftdMigrationSource(
   store: Store,
   cutover: Pick<
-    OrcadMigrationSourceCutover,
+    LoftdMigrationSourceCutover,
     | 'sshTargetId'
     | 'destinationEnvironmentId'
     | 'linkedRepositoryIds'
     | 'linkedProjectGroupIds'
     | 'linkedFolderWorkspaceIds'
   >
-): (() => OrcadDeltaSourceStore) | undefined {
+): (() => LoftdDeltaSourceStore) | undefined {
   const linked = cutover.linkedRepositoryIds ?? []
   const linkedGroups = cutover.linkedProjectGroupIds ?? []
   const linkedFolders = cutover.linkedFolderWorkspaceIds ?? []
@@ -103,7 +103,7 @@ function linkedOrcadMigrationSource(
     if (!target) {
       throw new Error('orcad_migration_source_fence_lost')
     }
-    return orcadSourceStoreWithout(
+    return loftdSourceStoreWithout(
       store,
       target,
       {
@@ -117,21 +117,21 @@ function linkedOrcadMigrationSource(
   }
 }
 
-export function linkedOrcadMigrationCutoverPort(args: {
+export function linkedLoftdMigrationCutoverPort(args: {
   userDataPath: string
   store: Store
-  claims: SshTargetOrcadClaims
-  cutover: OrcadMigrationSourceCutover
-}): OrcadMigrationSourceCutoverPort {
+  claims: SshTargetLoftdClaims
+  cutover: LoftdMigrationSourceCutover
+}): LoftdMigrationSourceCutoverPort {
   return sshRelayMigrationCutoverPort({
     userDataPath: args.userDataPath,
     store: args.store,
     claims: args.claims,
-    freshSource: linkedOrcadMigrationSource(args.store, args.cutover)
+    freshSource: linkedLoftdMigrationSource(args.store, args.cutover)
   })
 }
 
-const NO_SERVER_FOLDERS: OrcadServerFolderCatalog = { folderWorkspaces: [], projectGroups: [] }
+const NO_SERVER_FOLDERS: LoftdServerFolderCatalog = { folderWorkspaces: [], projectGroups: [] }
 
 function leaseWorkspaceOwner(worktreeId: string): string | undefined {
   const scope = parseWorkspaceKey(worktreeId)
@@ -141,7 +141,7 @@ function leaseWorkspaceOwner(worktreeId: string): string | undefined {
 /** Linking omits the original tab; refuse if the relay bridge still needs it or a live shell would be stranded. */
 function assertNoRelayTerminalsIn(
   store: Pick<Store, 'getSshRemotePtyLeases'>,
-  cutover: OrcadMigrationSourceCutover,
+  cutover: LoftdMigrationSourceCutover,
   linked: readonly string[],
   linkedFolders: readonly string[]
 ): void {
@@ -173,13 +173,13 @@ function assertNoRelayTerminalsIn(
   }
 }
 
-export function linkedOrcadMigrationProjects(
+export function linkedLoftdMigrationProjects(
   store: {
-    getRepos(): OrcadServerRepository[]
+    getRepos(): LoftdServerRepository[]
     getFolderWorkspaces(): Pick<FolderWorkspace, 'id' | 'folderPath'>[]
     listAutomations(): Pick<Automation, 'projectId' | 'runContext'>[]
   },
-  cutover: Pick<OrcadMigrationSourceCutover, 'linkedRepositoryIds' | 'linkedFolderWorkspaceIds'>
+  cutover: Pick<LoftdMigrationSourceCutover, 'linkedRepositoryIds' | 'linkedFolderWorkspaceIds'>
 ): SshManagedServerLinkedProject[] {
   const linked = new Set(cutover.linkedRepositoryIds ?? [])
   const linkedFolders = new Set(cutover.linkedFolderWorkspaceIds ?? [])
@@ -205,14 +205,14 @@ export function linkedOrcadMigrationProjects(
 export async function linkServerHeldRepositories(args: {
   userDataPath: string
   store: Store
-  claims: SshTargetOrcadClaims
-  cutover: OrcadMigrationSourceCutover
-  destination: OrcadMigrationDestinationCatalog
-  serverRepositories: () => Promise<OrcadServerRepository[]>
+  claims: SshTargetLoftdClaims
+  cutover: LoftdMigrationSourceCutover
+  destination: LoftdMigrationDestinationCatalog
+  serverRepositories: () => Promise<LoftdServerRepository[]>
   /** Absent: the server's folder workspaces aren't read, so none of them link. */
-  serverFolderCatalog?: () => Promise<OrcadServerFolderCatalog>
+  serverFolderCatalog?: () => Promise<LoftdServerFolderCatalog>
   now?: () => Date
-}): Promise<OrcadMigrationSourceCutover> {
+}): Promise<LoftdMigrationSourceCutover> {
   const { cutover, userDataPath } = args
   if (cutover.phase !== 'source-fenced' && cutover.phase !== 'destination-staged') {
     return cutover
@@ -233,7 +233,7 @@ export async function linkServerHeldRepositories(args: {
     return cutover
   }
   assertNoRelayTerminalsIn(args.store, cutover, linked, folders)
-  const source = linkedOrcadMigrationCutoverPort(args)
+  const source = linkedLoftdMigrationCutoverPort(args)
   // Re-export only after verifying the original fenced source still matches.
   source.verifyFence(cutover)
   const linkedRepositoryIds = [...new Set([...(cutover.linkedRepositoryIds ?? []), ...linked])]
@@ -259,17 +259,17 @@ export async function linkServerHeldRepositories(args: {
     ...(linkedProjectGroupIds.length > 0 ? { linkedProjectGroupIds } : {}),
     ...(linkedFolderWorkspaceIds.length > 0 ? { linkedFolderWorkspaceIds } : {})
   }
-  const view = linkedOrcadMigrationSource(args.store, { ...cutover, ...linkedIds })?.()
+  const view = linkedLoftdMigrationSource(args.store, { ...cutover, ...linkedIds })?.()
   const target = args.store.getSshTarget(cutover.sshTargetId)
   if (!view || !target) {
     throw new Error('orcad_migration_source_fence_lost')
   }
-  const manifest = createOrcadMigrationManifest(view, target, {
+  const manifest = createLoftdMigrationManifest(view, target, {
     migrationId: cutover.migrationId,
     destinationEnvironmentId: cutover.destinationEnvironmentId,
     now: () => new Date(cutover.manifest.createdAt)
   })
-  const relinked: OrcadMigrationSourceCutover = {
+  const relinked: LoftdMigrationSourceCutover = {
     ...cutover,
     phase: 'source-fenced',
     updatedAt: (args.now ?? (() => new Date()))().toISOString(),
@@ -278,13 +278,13 @@ export async function linkServerHeldRepositories(args: {
     ...linkedIds,
     // Retained rows include linked projects, so baseline the entire fenced source.
     sourceBaselineFingerprint:
-      cutover.sourceBaselineFingerprint ?? orcadCatalogFingerprint(cutover.manifest.payload)
+      cutover.sourceBaselineFingerprint ?? loftdCatalogFingerprint(cutover.manifest.payload)
   }
-  const aborted = await abortOrcadMigrationCutover(
+  const aborted = await abortLoftdMigrationCutover(
     { userDataPath, store: args.store, claims: args.claims, destination: args.destination, source },
     cutover.migrationId,
     // Relinking continues the same move/server, so retain its fence.
-    async () => writeOrcadMigrationSourceCutover(userDataPath, relinked)
+    async () => writeLoftdMigrationSourceCutover(userDataPath, relinked)
   )
   if (aborted.outcome !== 'released') {
     throw new Error(aborted.code)

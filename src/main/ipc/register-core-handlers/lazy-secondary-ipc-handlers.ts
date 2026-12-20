@@ -1,6 +1,6 @@
 import type { KeybindingService } from '../../keybindings/keybinding-service'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { StatsCollector } from '../../stats/collector'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 
@@ -70,7 +70,7 @@ export const AVATAR_GENERATION_IPC_CHANNELS = [
 export function registerLazySecondaryIpcHandlers(
   store: Store,
   stats: StatsCollector,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   keybindings?: KeybindingService
 ): void {
   registerLazyIpcHandleGroup(HOSTED_REVIEW_IPC_CHANNELS, async (ipc) => {

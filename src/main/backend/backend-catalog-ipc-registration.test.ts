@@ -11,7 +11,7 @@ import {
   withPlatform
 } from '../persistence/persistence-test-harness'
 import { getCompletedNestedRepoScan } from '../ipc/repos/nested-repo-scan-ipc'
-import { OrcaRuntimeService } from '../runtime/loft-runtime'
+import { LoftRuntimeService } from '../runtime/loft-runtime'
 import { getDefaultPersistedState } from '../../shared/loft-profiles/constants'
 import { prepareWindowsHostGitEnvironment } from '../git/command-runner/host-routing/windows-host-git-environment'
 import * as windowsShell from '../startup/shell-environment/windows-shell-path-hydration'
@@ -32,7 +32,7 @@ it('shares one catalog between desktop and runtime mutations and broadcasts each
   testState.dir = await mkdtemp(join(tmpdir(), 'backend-catalog-'))
   const store = createStore()
   store.addRepo(makeRepo({ path: testState.dir }))
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   const progress: unknown[] = []
   const host = createBackendCoreIpcHost({
     sendToRenderer(sender, channel, args) {

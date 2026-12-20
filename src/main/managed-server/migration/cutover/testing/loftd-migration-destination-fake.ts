@@ -1,26 +1,26 @@
 import { vi, type Mock } from 'vitest'
 import type {
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogState,
+  LoftdMigrationManifest
 } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
-import { parseOrcadMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest-validation'
-import { advertisedOrcadMigrationDestinationCapabilities } from '../../../../loftd/migration/loftd-migration-destination-capabilities'
-import { assertOrcadMigrationManifestDigest } from '../../../../loftd/migration/loftd-migration-manifest-digest'
+import { parseLoftdMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest-validation'
+import { advertisedLoftdMigrationDestinationCapabilities } from '../../../../loftd/migration/loftd-migration-destination-capabilities'
+import { assertLoftdMigrationManifestDigest } from '../../../../loftd/migration/loftd-migration-manifest-digest'
 import type { Store } from '../../../../persistence/loading-store/store'
-import type { OrcadMigrationDestinationCatalog } from '../loftd-migration-cutover-coordinator'
+import type { LoftdMigrationDestinationCatalog } from '../loftd-migration-cutover-coordinator'
 
-type Catalog = OrcadMigrationDestinationCatalog
+type Catalog = LoftdMigrationDestinationCatalog
 
-export type FakeOrcadMigrationDestination = { commits: number } & {
+export type FakeLoftdMigrationDestination = { commits: number } & {
   [Method in keyof Catalog]: Mock<Catalog[Method]>
 }
 
 /** Model idempotent stage and receipt-keyed commit with separate catalog state for each migration, including later deltas. */
-export function fakeOrcadMigrationDestination(): FakeOrcadMigrationDestination {
+export function fakeLoftdMigrationDestination(): FakeLoftdMigrationDestination {
   const states = new Map<string, 'absent' | 'staged' | 'committed'>()
-  const stateOf = (manifest: Pick<OrcadMigrationManifest, 'migrationId'>) =>
+  const stateOf = (manifest: Pick<LoftdMigrationManifest, 'migrationId'>) =>
     states.get(manifest.migrationId) ?? 'absent'
-  const view = (manifest: OrcadMigrationManifest): OrcadMigrationCatalogState => {
+  const view = (manifest: LoftdMigrationManifest): LoftdMigrationCatalogState => {
     const state = stateOf(manifest)
     const base = { migrationId: manifest.migrationId, manifestSha256: manifest.manifestSha256 }
     if (state === 'committed') {
@@ -43,25 +43,25 @@ export function fakeOrcadMigrationDestination(): FakeOrcadMigrationDestination {
       ? { ...base, state, stagedAt: '2026-10-01T00:00:00.000Z', snapshotUploads: [] }
       : { ...base, state }
   }
-  const destination: FakeOrcadMigrationDestination = {
+  const destination: FakeLoftdMigrationDestination = {
     commits: 0,
-    readState: vi.fn<Catalog['readState']>(async (manifest: OrcadMigrationManifest) =>
+    readState: vi.fn<Catalog['readState']>(async (manifest: LoftdMigrationManifest) =>
       view(manifest)
     ),
-    stage: vi.fn<Catalog['stage']>(async (manifest: OrcadMigrationManifest) => {
+    stage: vi.fn<Catalog['stage']>(async (manifest: LoftdMigrationManifest) => {
       if (stateOf(manifest) === 'absent') {
         states.set(manifest.migrationId, 'staged')
       }
       return view(manifest)
     }),
-    commit: vi.fn<Catalog['commit']>(async (manifest: OrcadMigrationManifest) => {
+    commit: vi.fn<Catalog['commit']>(async (manifest: LoftdMigrationManifest) => {
       if (stateOf(manifest) === 'staged') {
         states.set(manifest.migrationId, 'committed')
         destination.commits += 1
       }
       return view(manifest)
     }),
-    abort: vi.fn<Catalog['abort']>(async (manifest: OrcadMigrationManifest) => {
+    abort: vi.fn<Catalog['abort']>(async (manifest: LoftdMigrationManifest) => {
       const aborted = stateOf(manifest) === 'staged'
       if (aborted) {
         states.set(manifest.migrationId, 'absent')
@@ -88,24 +88,24 @@ export function fakeOrcadMigrationDestination(): FakeOrcadMigrationDestination {
 }
 
 /** A host server's real import, behind manifests sent as the RPC handler receives them. */
-export function storeBackedOrcadMigrationDestination(server: Store): Catalog {
-  const sent = (manifest: OrcadMigrationManifest): OrcadMigrationManifest => {
+export function storeBackedLoftdMigrationDestination(server: Store): Catalog {
+  const sent = (manifest: LoftdMigrationManifest): LoftdMigrationManifest => {
     const raw = JSON.parse(JSON.stringify(manifest))
-    assertOrcadMigrationManifestDigest(raw)
-    return parseOrcadMigrationManifest(raw)
+    assertLoftdMigrationManifestDigest(raw)
+    return parseLoftdMigrationManifest(raw)
   }
   return {
-    readState: async (manifest) => server.getOrcadMigrationCatalogState(sent(manifest)),
-    stage: async (manifest) => server.stageOrcadMigrationCatalog(sent(manifest)),
-    commit: async (manifest) => server.commitStagedOrcadMigrationCatalog(sent(manifest)),
+    readState: async (manifest) => server.getLoftdMigrationCatalogState(sent(manifest)),
+    stage: async (manifest) => server.stageLoftdMigrationCatalog(sent(manifest)),
+    commit: async (manifest) => server.commitStagedLoftdMigrationCatalog(sent(manifest)),
     abort: async (manifest) => {
-      const result = server.abortStagedOrcadMigrationCatalog(sent(manifest))
+      const result = server.abortStagedLoftdMigrationCatalog(sent(manifest))
       return result.aborted ? result : { ...result, durableAbsent: true as const }
     },
     abortByReference: async (reference) =>
-      server.abortStagedOrcadMigrationCatalogByReference(reference),
-    stageChunk: async (request) => server.stageOrcadMigrationSnapshotChunk(request),
-    readCapabilities: async () => advertisedOrcadMigrationDestinationCapabilities(),
-    stageBlobChunk: async (request) => server.stageOrcadMigrationBlobChunk(request)
+      server.abortStagedLoftdMigrationCatalogByReference(reference),
+    stageChunk: async (request) => server.stageLoftdMigrationSnapshotChunk(request),
+    readCapabilities: async () => advertisedLoftdMigrationDestinationCapabilities(),
+    stageBlobChunk: async (request) => server.stageLoftdMigrationBlobChunk(request)
   }
 }

@@ -6,7 +6,7 @@ import type {
   ProjectConfig,
   ProjectUpdateArgs
 } from '../../../../../../shared/project/project-types'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
+import type { LoftHooks } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import { useAppStore } from '@/store/index'
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useTranslate } from '@/i18n/use-translate'
@@ -31,7 +31,7 @@ const SECRETS_DOCS_URL = 'https://github.com/YuZhengYYDS/Agent-Loft#readme'
 
 type ProjectSecretsSectionProps = {
   project: Project | null
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoftHooks | null
   updateProject?: (
     projectId: string,
     updates: ProjectUpdateArgs['updates']

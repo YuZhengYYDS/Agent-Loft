@@ -11,7 +11,7 @@ const { mockState, rpcCallMock } = vi.hoisted(() => {
     settingsSearchQuery: '',
     runtimeEnvironments: [
       { id: 'ssh-berlin', name: 'Berlin SSH' },
-      { id: 'wsl-ubuntu', name: 'Ubuntu', orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
+      { id: 'wsl-ubuntu', name: 'Ubuntu', loftdDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
     ]
   }
   return { mockState, rpcCallMock: vi.fn() }

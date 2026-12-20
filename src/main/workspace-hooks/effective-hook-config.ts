@@ -1,13 +1,13 @@
 import { getDefaultRepoHookSettings } from '../../shared/workspace-setup/repo-hook-settings-defaults'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import {
-  approvedOrcaHookContentHashes,
+  approvedLoftHookContentHashes,
   canUseRepoWideTrust
 } from '../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
-  PersistedTrustedOrcaHooks,
+  LoftHooks,
+  PersistedTrustedLoftHooks,
   SetupRunPolicy
 } from '../../shared/workspace-setup/loft-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
@@ -35,8 +35,8 @@ function getEffectiveHookScript(
 
 export function getEffectiveHooksFromConfig(
   repo: WorkspaceHookOwner,
-  yamlHooks: OrcaHooks | null
-): OrcaHooks | null {
+  yamlHooks: LoftHooks | null
+): LoftHooks | null {
   const localSetup = repo.hookSettings?.scripts.setup
   const localArchive = repo.hookSettings?.scripts.archive
   const rawPolicy = repo.hookSettings?.commandSourcePolicy
@@ -93,7 +93,7 @@ export type UnattendedSetupLaunch = {
 }
 
 export type UnattendedSetupTrustContext = {
-  trustedLoftHooks?: PersistedTrustedOrcaHooks
+  trustedLoftHooks?: PersistedTrustedLoftHooks
   repos?: readonly { id: string }[]
 }
 
@@ -122,7 +122,7 @@ export function resolveUnattendedSetupLaunch(
     if (canUseRepoWideTrust(trustedHooks, trust?.repos ?? [repo], repo.id)) {
       return { decision: 'run' }
     }
-    const approvedSetupHashes = approvedOrcaHookContentHashes(trustedHooks, repo.id, 'setup')
+    const approvedSetupHashes = approvedLoftHookContentHashes(trustedHooks, repo.id, 'setup')
     if (approvedSetupHashes.length > 0) {
       return { decision: 'run', approvedSetupHashes }
     }
@@ -140,7 +140,7 @@ export function resolveUnattendedSetupDecision(
 
 /** Safely read persisted hook trust from a runtime service; fails closed when UI state is unavailable. */
 export function readUnattendedSetupTrustContext(runtime: {
-  getUIState?: () => { trustedLoftHooks?: PersistedTrustedOrcaHooks }
+  getUIState?: () => { trustedLoftHooks?: PersistedTrustedLoftHooks }
   listRepos?: () => readonly { id: string }[]
 }): UnattendedSetupTrustContext | undefined {
   try {
@@ -174,7 +174,7 @@ export function formatUnattendedSetupSkipWarning(args: {
 }
 
 export function getDefaultTabsLaunch(
-  hooks: OrcaHooks | null,
+  hooks: LoftHooks | null,
   repo: WorkspaceHookOwner,
   decision: SetupDecision = 'inherit'
 ): WorktreeDefaultTabsLaunch | undefined {

@@ -14,7 +14,7 @@ import {
   DesktopSecretsSealParamsSchema,
   DesktopSecretsUnsealParamsSchema
 } from '../../shared/backend/desktop-secrets-contract'
-import { createOrcadSecretStore } from '../loftd/credentials/loftd-secret-store'
+import { createLoftdSecretStore } from '../loftd/credentials/loftd-secret-store'
 import {
   CredentialDecryptionError,
   readStoredCredentialToken,
@@ -28,15 +28,15 @@ describe('integration-credential-file async secret sealing', () => {
 
   beforeEach(async () => {
     dir = mkdtempSync(join(tmpdir(), 'orca-integration-cred-'))
-    const orcadStore = createOrcadSecretStore()
-    await orcadStore.prepare({
+    const loftdStore = createLoftdSecretStore()
+    await loftdStore.prepare({
       keyDir: dir,
       platform: 'linux',
       env: {},
       legacyKeyring: null,
       machineIdentity: () => '0123456789abcdef0123456789abcdef'
     })
-    syncStore = orcadStore
+    syncStore = loftdStore
   })
 
   afterEach(() => {

@@ -9,7 +9,7 @@ import { closeTerminalTabInWorkspaceSession } from '../../../../shared/workspace
 import { ProfileStateSqliteAuthority } from '../../../persistence/profile-state/profile-state-sqlite-authority'
 import { DelayedAuthority } from '../../../persistence/loading-store/profile-writing/profile-state-delayed-authority-fixture'
 import { Store } from '../../../persistence/loading-store/store'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { buildHeadlessMobileSessionTerminalTabs } from '../../terminal/surface/mobile-session-terminal-projection'
 import { setRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
 import { advanceTerminalTopologyRevision } from '../../../persistence/terminal-topology/pane-ownership/terminal-topology-membership'
@@ -94,7 +94,7 @@ export async function createAcknowledgedTabRetirementFixture(bound = false) {
     requestRenderer: () => Promise.reject(new Error('unexpected renderer request')),
     holdRendererPublication: () => () => {}
   })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   runtime.attachWindow(1)
   if (bound) {
     runtime.registerPty('pty-a', ACK_WORKTREE, null, {

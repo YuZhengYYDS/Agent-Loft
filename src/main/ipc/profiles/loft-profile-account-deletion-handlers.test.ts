@@ -5,7 +5,7 @@ import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
 } from '../../../shared/loft-profiles/account-deletion'
-import type { OrcaProfileAuthStatus } from '../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileAuthStatus } from '../../../shared/loft-profiles/loft-profiles'
 
 const TRUSTED_WEB_CONTENTS_ID = 7
 
@@ -18,7 +18,7 @@ vi.mock('electron', () => ({
 }))
 
 import { registerAppWindow, resetAppWindowRegistryForTests } from '../../window/app-window-registry'
-import { registerOrcaProfileAccountDeletionHandlers } from './loft-profile-account-deletion-handlers'
+import { registerLoftProfileAccountDeletionHandlers } from './loft-profile-account-deletion-handlers'
 
 type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown
 
@@ -46,7 +46,7 @@ function createSenderEvent(
   } as unknown as IpcMainInvokeEvent
 }
 
-const SIGNED_IN_AUTH_STATUS: OrcaProfileAuthStatus = {
+const SIGNED_IN_AUTH_STATUS: LoftProfileAuthStatus = {
   activeProfileId: 'local-default',
   configured: true,
   state: 'connected',
@@ -61,7 +61,7 @@ const SIGNED_IN_AUTH_STATUS: OrcaProfileAuthStatus = {
 
 describe('orcaProfiles account deletion IPC security boundary', () => {
   let handlers: Map<string, Handler>
-  let getAuthStatus: ReturnType<typeof vi.fn<() => OrcaProfileAuthStatus>>
+  let getAuthStatus: ReturnType<typeof vi.fn<() => LoftProfileAuthStatus>>
   let accountDeletionPreview: ReturnType<typeof vi.fn<() => Promise<AccountDeletionPreviewResult>>>
   let accountDeletionStart: ReturnType<
     typeof vi.fn<(email: string, expectedUserId: string) => Promise<AccountDeletionStartResult>>
@@ -81,11 +81,11 @@ describe('orcaProfiles account deletion IPC security boundary', () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: registry reads only lifecycle methods and webContents on the registered window.
     registerAppWindow(mainWindow as unknown as BrowserWindow, { kind: 'main', restore: 'none' })
     handlers = new Map<string, Handler>()
-    getAuthStatus = vi.fn<() => OrcaProfileAuthStatus>(() => SIGNED_IN_AUTH_STATUS)
+    getAuthStatus = vi.fn<() => LoftProfileAuthStatus>(() => SIGNED_IN_AUTH_STATUS)
     accountDeletionPreview = vi.fn<() => Promise<AccountDeletionPreviewResult>>()
     accountDeletionStart =
       vi.fn<(email: string, expectedUserId: string) => Promise<AccountDeletionStartResult>>()
-    registerOrcaProfileAccountDeletionHandlers(
+    registerLoftProfileAccountDeletionHandlers(
       { getAuthStatus, accountDeletionPreview, accountDeletionStart },
       {
         handle: (channel, handler) => {

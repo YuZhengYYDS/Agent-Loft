@@ -2,7 +2,7 @@ import { chmodSync, statSync } from 'node:fs'
 import process from 'node:process'
 import { restrictWindowsPathSync } from '../../../shared/secure-storage/secure-path-windows-acl'
 
-type OrcadInstanceLockCode =
+type LoftdInstanceLockCode =
   | 'orcad_data_root_unusable'
   | 'orcad_data_root_wrong_owner'
   | 'orcad_data_root_shared'
@@ -12,9 +12,9 @@ type OrcadInstanceLockCode =
   | 'orcad_instance_lock_foreign_identity'
   | 'orcad_instance_lock_unreadable'
 
-export class OrcadInstanceLockError extends Error {
+export class LoftdInstanceLockError extends Error {
   constructor(
-    readonly code: OrcadInstanceLockCode,
+    readonly code: LoftdInstanceLockCode,
     message: string
   ) {
     super(message)
@@ -22,22 +22,22 @@ export class OrcadInstanceLockError extends Error {
   }
 }
 
-export type OrcadDataRootPrivacyHooks = {
+export type LoftdDataRootPrivacyHooks = {
   platform?: NodeJS.Platform
   restrictWindowsDataRoot?: (dataRoot: string) => boolean
 }
 
 /** Repair owned directory permissions before refusing: roots contain credentials and session state. */
-export function assertOrcadDataRootIsPrivate(
+export function assertLoftdDataRootIsPrivate(
   dataRoot: string,
-  hooks: OrcadDataRootPrivacyHooks
+  hooks: LoftdDataRootPrivacyHooks
 ): void {
   // Windows synthesizes POSIX mode bits; restrict and verify real ACLs instead.
   if ((hooks.platform ?? process.platform) === 'win32') {
     const restrict =
       hooks.restrictWindowsDataRoot ?? ((path: string) => restrictWindowsPathSync(path, true))
     if (!restrict(dataRoot)) {
-      throw new OrcadInstanceLockError(
+      throw new LoftdInstanceLockError(
         'orcad_data_root_shared',
         `Could not restrict the orcad data root ${dataRoot} to this user. orcad keeps ` +
           'private session and credential state there, so it refuses to start. Point ORCA_USER_DATA at a ' +
@@ -50,14 +50,14 @@ export function assertOrcadDataRootIsPrivate(
   try {
     stats = statSync(dataRoot)
   } catch (error) {
-    throw new OrcadInstanceLockError(
+    throw new LoftdInstanceLockError(
       'orcad_data_root_unusable',
       `Cannot stat the orcad data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   const uid = process.getuid?.()
   if (uid !== undefined && stats.uid !== uid) {
-    throw new OrcadInstanceLockError(
+    throw new LoftdInstanceLockError(
       'orcad_data_root_wrong_owner',
       `The orcad data root ${dataRoot} is owned by uid ${stats.uid}, not by uid ${uid} running ` +
         'this process. Give orcad its own data root (ORCA_USER_DATA) or chown this one.'
@@ -75,13 +75,13 @@ export function assertOrcadDataRootIsPrivate(
   try {
     mode = statSync(dataRoot).mode
   } catch (error) {
-    throw new OrcadInstanceLockError(
+    throw new LoftdInstanceLockError(
       'orcad_data_root_unusable',
       `Cannot stat the orcad data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   if ((mode & 0o077) !== 0) {
-    throw new OrcadInstanceLockError(
+    throw new LoftdInstanceLockError(
       'orcad_data_root_shared',
       `The orcad data root ${dataRoot} is accessible to other users (mode ` +
         `${(mode & 0o777).toString(8)}) and could not be tightened. orcad keeps ` +

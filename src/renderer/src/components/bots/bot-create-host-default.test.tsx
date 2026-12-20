@@ -56,7 +56,7 @@ beforeEach(() => {
         name: 'Ubuntu (WSL)',
         endpoints: [],
         preferredEndpointId: null,
-        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' }
+        loftdDeployment: { kind: 'wsl', distro: 'Ubuntu' }
       }
     ] as never
   })

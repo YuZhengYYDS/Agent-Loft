@@ -6,9 +6,9 @@ import {
 } from '../../../../shared/agent-launch/catalog/pi-agent-kind'
 import { readSessionShellStartupEnvVar } from '../../../pty/shell-startup/shell-startup-env'
 import { getAgentLaunchExecutableName } from '../../../../shared/agent-launch/startup/agent-command-line-intent'
-import { AGENT_HOOK_RUNTIME_ENV_KEYS, ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from './spawn-env-keys'
+import { AGENT_HOOK_RUNTIME_ENV_KEYS, LOFT_AGENT_SESSION_CALLER_ENV_KEYS } from './spawn-env-keys'
 import {
-  ORCA_HOST_CREDENTIAL_ENV_KEYS,
+  LOFT_HOST_CREDENTIAL_ENV_KEYS,
   PARENT_AGENT_SESSION_STAMP_ENV_KEYS
 } from '../../../../shared/agent-launch/startup/parent-agent-session-env'
 
@@ -74,7 +74,7 @@ export function clearPiAgentShadowEnv(baseEnv: Record<string, string>, kind: PiA
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR
     delete baseEnv.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_STATUS_EXTENSION
-    delete baseEnv.ORCA_PRIME_AGENT_STATUS_EXTENSION
+    delete baseEnv.LOFT_PRIME_AGENT_STATUS_EXTENSION
     return
   }
   delete baseEnv.AGENT_LOFT_PI_CODING_AGENT_DIR
@@ -174,8 +174,8 @@ export function getInheritedAgentSessionStampEnvKeysToDelete(
   // Explicit nested-agent stamps survive; structured-session caller keys never belong to terminal panes.
   return [
     ...PARENT_AGENT_SESSION_STAMP_ENV_KEYS.filter((key) => env[key] === undefined),
-    ...ORCA_HOST_CREDENTIAL_ENV_KEYS.filter((key) => env[key] === undefined),
-    ...ORCA_AGENT_SESSION_CALLER_ENV_KEYS,
+    ...LOFT_HOST_CREDENTIAL_ENV_KEYS.filter((key) => env[key] === undefined),
+    ...LOFT_AGENT_SESSION_CALLER_ENV_KEYS,
     // A pane is never a Claude background job; an inherited job dir would silence its agent hooks.
     'CLAUDE_JOB_DIR'
   ]
@@ -212,12 +212,12 @@ export function resolveOpenCodeSourceConfigDir(
   inheritedEnv: NodeJS.ProcessEnv = process.env
 ): string | undefined {
   const configDir = baseEnv.OPENCODE_CONFIG_DIR ?? inheritedEnv.OPENCODE_CONFIG_DIR
-  const orcaConfigDir =
+  const loftConfigDir =
     baseEnv.AGENT_LOFT_OPENCODE_CONFIG_DIR ??
     baseEnv.ORCA_OPENCODE_CONFIG_DIR ??
     inheritedEnv.AGENT_LOFT_OPENCODE_CONFIG_DIR ??
     inheritedEnv.ORCA_OPENCODE_CONFIG_DIR
-  if (configDir && orcaConfigDir && configDir !== orcaConfigDir) {
+  if (configDir && loftConfigDir && configDir !== loftConfigDir) {
     return configDir
   }
   const sourceDir =
@@ -230,7 +230,7 @@ export function resolveOpenCodeSourceConfigDir(
   }
 
   // Matching public/private paths identify Orca-owned state, not user config to mirror into child Orcas.
-  if (configDir && orcaConfigDir && configDir === orcaConfigDir) {
+  if (configDir && loftConfigDir && configDir === loftConfigDir) {
     return undefined
   }
 

@@ -6,7 +6,7 @@ import {
 import { wasWslDistroSeenRunningWithin } from '../discovery/wsl-distro-seen-running'
 import { WSL_UNC_RUNNING_LEASE_MS } from '../filesystem/wsl-path-blocked-distro'
 import { EXIT_SETTLE_MS } from './wsl-loftd-liveness-evidence'
-import type { WslOrcadLivenessDependencies } from './wsl-loftd-liveness-state'
+import type { WslLoftdLivenessDependencies } from './wsl-loftd-liveness-state'
 
 /**
  * The liveness supervisor's running read. An exit or re-verify always lists afresh. A heartbeat
@@ -15,13 +15,13 @@ import type { WslOrcadLivenessDependencies } from './wsl-loftd-liveness-state'
  * proving watch nothing would have reported a `wsl --terminate` since that list, and the full
  * verify's identity exec would boot the distro again (E9). Never reuses a stale "stopped".
  */
-export function readWslOrcadLivenessRunning({
+export function readWslLoftdLivenessRunning({
   distro,
   exitedAt,
   probedAfter,
   trigger,
   watchProving
-}: Parameters<WslOrcadLivenessDependencies['readRunning']>[0]): Promise<WslRunningDistrosRead> {
+}: Parameters<WslLoftdLivenessDependencies['readRunning']>[0]): Promise<WslRunningDistrosRead> {
   if (
     trigger === 'heartbeat' &&
     (wasWslDistroSeenRunningWithin(distro, WSL_UNC_RUNNING_LEASE_MS) ||

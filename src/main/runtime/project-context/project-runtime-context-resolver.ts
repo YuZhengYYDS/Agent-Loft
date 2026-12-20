@@ -9,7 +9,7 @@ import type {
   ProjectSecretDeclaration
 } from '../../../shared/project/project-config-types'
 import { getRepoRoutingConnectionId } from '../../../shared/execution-host/execution-host'
-import { parseOrcaYaml } from '../../../shared/workspace-setup/loft-yaml'
+import { parseLoftYaml } from '../../../shared/workspace-setup/loft-yaml'
 import { getHostProjectSecretBindingStore } from '../../credentials/project-secrets/host-project-secret-binding-store'
 import {
   isAllowedProjectSecretEnvName,
@@ -109,7 +109,7 @@ function resolvePrimaryMemberRepoIds(
   return repoIds
 }
 
-async function readLocalOrcaYamlSecrets(
+async function readLocalLoftYamlSecrets(
   store: ProjectRuntimeContextStore,
   repoId: string | undefined
 ): Promise<ProjectSecretDeclaration[] | undefined> {
@@ -122,7 +122,7 @@ async function readLocalOrcaYamlSecrets(
   }
   try {
     const raw = await fs.readFile(join(repo.path, projectFile), 'utf8')
-    return parseOrcaYaml(raw)?.secrets
+    return parseLoftYaml(raw)?.secrets
   } catch {
     return undefined
   }
@@ -202,7 +202,7 @@ export async function resolveProjectRuntimeContext(
 
   const primaryMemberRepoIds = resolvePrimaryMemberRepoIds(args.store, project)
   const yamlRepoId = args.repoId ?? primaryMemberRepoIds[0]
-  const yamlSecrets = await readLocalOrcaYamlSecrets(args.store, yamlRepoId)
+  const yamlSecrets = await readLocalLoftYamlSecrets(args.store, yamlRepoId)
   const mergedDeclarations = mergeSecretDeclarations(
     project.config?.secretDeclarations,
     yamlSecrets

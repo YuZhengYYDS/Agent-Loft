@@ -7,8 +7,8 @@ import type { Automation } from '../../../../../shared/automations/automation-de
 import { getAutomationRunRepoId } from '../../../../../shared/automations/history/automation-run-identity'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationManifestSource
+  LoftdMigrationCatalogPayload,
+  LoftdMigrationManifestSource
 } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 import type {
@@ -16,16 +16,16 @@ import type {
   WorkspaceRunContext
 } from '../../../../../shared/work-items/task-source-context'
 import {
-  createOrcadMigrationExportScope,
-  orcadMigrationScopeOwnsWholeHost,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationOwnsRepoId,
-  type OrcadMigrationSourceScope,
-  unqualifyOrcadMigrationOwnerKey
+  createLoftdMigrationExportScope,
+  loftdMigrationScopeOwnsWholeHost,
+  loftdMigrationOwnerMatchesScope,
+  loftdMigrationOwnsRepoId,
+  type LoftdMigrationSourceScope,
+  unqualifyLoftdMigrationOwnerKey
 } from '../catalog/loftd-source-scope'
 import { compareKeys } from '../catalog/loftd-source-key-order'
 
-export type OrcadMigrationSourceAutomationInspection = {
+export type LoftdMigrationSourceAutomationInspection = {
   automations: Automation[]
   automationRuns: AutomationRun[]
   blockedAutomationCount: number
@@ -38,12 +38,12 @@ export type OrcadMigrationSourceAutomationInspection = {
   inFlight: { automations: number; runs: number; runIds: string[] }
 }
 
-export function collectOrcadMigrationSourceAutomationState(
+export function collectLoftdMigrationSourceAutomationState(
   state: PersistedState,
-  source: OrcadMigrationManifestSource,
-  catalog: OrcadMigrationCatalogPayload
-): OrcadMigrationSourceAutomationInspection {
-  const scope = createOrcadMigrationExportScope({ source, catalog, repos: state.repos })
+  source: LoftdMigrationManifestSource,
+  catalog: LoftdMigrationCatalogPayload
+): LoftdMigrationSourceAutomationInspection {
+  const scope = createLoftdMigrationExportScope({ source, catalog, repos: state.repos })
   const touchedAutomations = state.automations.filter((entry) =>
     automationTouchesScope(entry, scope)
   )
@@ -59,7 +59,7 @@ export function collectOrcadMigrationSourceAutomationState(
   let blockedRunCount = 0
   const enabledAtSourceIds: string[] = []
   const runningAutomationNames: string[] = []
-  const inFlight: OrcadMigrationSourceAutomationInspection['inFlight'] = {
+  const inFlight: LoftdMigrationSourceAutomationInspection['inFlight'] = {
     automations: 0,
     runs: 0,
     runIds: []
@@ -114,7 +114,7 @@ export function collectOrcadMigrationSourceAutomationState(
 
 export function automationTouchesScope(
   automation: Automation,
-  scope: OrcadMigrationSourceScope
+  scope: LoftdMigrationSourceScope
 ): boolean {
   return (
     (automation.executionTargetType === 'ssh' && automation.executionTargetId === scope.targetId) ||
@@ -122,22 +122,22 @@ export function automationTouchesScope(
     (scope.targetGeneration !== null &&
       automation.executionTargetId === scope.targetId &&
       automation.executionTargetGeneration === scope.targetGeneration) ||
-    orcadMigrationOwnsRepoId(scope, getAutomationRunRepoId(automation)) ||
-    orcadMigrationOwnerMatchesScope(automation.workspaceId, scope) ||
+    loftdMigrationOwnsRepoId(scope, getAutomationRunRepoId(automation)) ||
+    loftdMigrationOwnerMatchesScope(automation.workspaceId, scope) ||
     contextTouchesScope(automation.runContext, scope) ||
     contextTouchesScope(automation.sourceContext, scope)
   )
 }
 
-function runTouchesScope(run: AutomationRun, scope: OrcadMigrationSourceScope): boolean {
+function runTouchesScope(run: AutomationRun, scope: LoftdMigrationSourceScope): boolean {
   return (
-    orcadMigrationOwnerMatchesScope(run.workspaceId, scope) ||
+    loftdMigrationOwnerMatchesScope(run.workspaceId, scope) ||
     contextTouchesScope(run.runContext, scope) ||
     contextTouchesScope(run.sourceContext, scope)
   )
 }
 
-function automationCanTransfer(automation: Automation, scope: OrcadMigrationSourceScope): boolean {
+function automationCanTransfer(automation: Automation, scope: LoftdMigrationSourceScope): boolean {
   if (scope.kind === 'local-wsl') {
     // This desktop schedules it today; the host's scheduler takes over, re-enabled after commit.
     return (
@@ -162,7 +162,7 @@ function automationCanTransfer(automation: Automation, scope: OrcadMigrationSour
   )
 }
 
-function runContextCanTransfer(run: AutomationRun, scope: OrcadMigrationSourceScope): boolean {
+function runContextCanTransfer(run: AutomationRun, scope: LoftdMigrationSourceScope): boolean {
   return (
     ownerCanTransfer(run.workspaceId, scope) &&
     contextCanTransfer(run.runContext, scope) &&
@@ -170,29 +170,29 @@ function runContextCanTransfer(run: AutomationRun, scope: OrcadMigrationSourceSc
   )
 }
 
-function ownerCanTransfer(value: string | null, scope: OrcadMigrationSourceScope): boolean {
-  return value === null || orcadMigrationOwnerMatchesScope(value, scope)
+function ownerCanTransfer(value: string | null, scope: LoftdMigrationSourceScope): boolean {
+  return value === null || loftdMigrationOwnerMatchesScope(value, scope)
 }
 
 function contextTouchesScope(
   context: WorkspaceRunContext | TaskSourceContext | null | undefined,
-  scope: OrcadMigrationSourceScope
+  scope: LoftdMigrationSourceScope
 ): boolean {
-  if (!orcadMigrationScopeOwnsWholeHost(scope)) {
+  if (!loftdMigrationScopeOwnsWholeHost(scope)) {
     return (
       (!context?.hostId || context.hostId === scope.hostId) &&
-      orcadMigrationOwnsRepoId(scope, context?.repoId)
+      loftdMigrationOwnsRepoId(scope, context?.repoId)
     )
   }
   return (
     context?.hostId === scope.hostId ||
-    (!context?.hostId && orcadMigrationOwnsRepoId(scope, context?.repoId))
+    (!context?.hostId && loftdMigrationOwnsRepoId(scope, context?.repoId))
   )
 }
 
 function contextCanTransfer(
   context: WorkspaceRunContext | TaskSourceContext | null | undefined,
-  scope: OrcadMigrationSourceScope
+  scope: LoftdMigrationSourceScope
 ): boolean {
   if (!context) {
     return true
@@ -243,5 +243,5 @@ function projectContextToDestination<T extends WorkspaceRunContext | TaskSourceC
 }
 
 function projectOwnerToDestination(value: string | null): string | null {
-  return value === null ? null : unqualifyOrcadMigrationOwnerKey(value)
+  return value === null ? null : unqualifyLoftdMigrationOwnerKey(value)
 }

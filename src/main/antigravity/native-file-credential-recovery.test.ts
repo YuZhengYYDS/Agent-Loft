@@ -20,7 +20,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { agyCredentialPresence } from './agy-credential-presence'
 import { agyDiscoveryHomeArgs } from './agy-discovery-home'
-import { copyAgyLoginIntoOrcaHome } from './agy-login-copy'
+import { copyAgyLoginIntoLoftHome } from './agy-login-copy'
 import { credential } from './native-account-test-fixtures'
 import { CREDENTIAL_LOCK_STALE_MS } from './native-file-credential-lock'
 import { antigravityCredentialStageDir } from './native-file-credential-stage'
@@ -219,7 +219,7 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
     const chatHome = mkdtempSync(join(tmpdir(), 'agy-chat-home-'))
     dirs.push(chatHome)
     mkdirSync(join(chatHome, 'antigravity-acp'), { recursive: true, mode: 0o700 })
-    expect(await copyAgyLoginIntoOrcaHome(chatHome, launchHome.userHome, true)).toBe(true)
+    expect(await copyAgyLoginIntoLoftHome(chatHome, launchHome.userHome, true)).toBe(true)
     expect(readFileSync(launchHome.tokenPath, 'utf8')).toBe(expected)
     expect(readFileSync(join(chatHome, 'antigravity-acp', 'antigravity-oauth-token'), 'utf8')).toBe(
       expected
@@ -359,7 +359,7 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
     writeFileSync(join(chatHome, 'antigravity-acp', 'antigravity-oauth-token'), chosen, {
       mode: 0o600
     })
-    expect(await copyAgyLoginIntoOrcaHome(chatHome, postCommitHome, true)).toBe(true)
+    expect(await copyAgyLoginIntoLoftHome(chatHome, postCommitHome, true)).toBe(true)
     expect(existsSync(join(chatHome, 'antigravity-acp', 'antigravity-oauth-token'))).toBe(false)
     expect(existsSync(postCommitToken)).toBe(false)
     expect(await agyCredentialPresence(postCommitHome, { env: { SSH_TTY: '1' } })).toBe('absent')
@@ -424,7 +424,7 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
     writeFileSync(join(chatHome, 'antigravity-acp', 'antigravity-oauth-token'), chosen, {
       mode: 0o600
     })
-    expect(await copyAgyLoginIntoOrcaHome(chatHome, launchHome.userHome, true)).toBe(true)
+    expect(await copyAgyLoginIntoLoftHome(chatHome, launchHome.userHome, true)).toBe(true)
     expect(existsSync(launchHome.tokenPath)).toBe(false)
     expect(existsSync(join(chatHome, 'antigravity-acp', 'antigravity-oauth-token'))).toBe(false)
     assertArchivedOffPath(launchHome.stageDir)

@@ -8,8 +8,8 @@ import { remoteFileContentBudget } from '../files/files-remote-content-budget'
 import { remoteRpcResultExceedsContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 import { agentHookServer } from '../../../../agent-hooks/server/agent-hook-server'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionAddress
+  formatLoftSessionAddress,
+  type LoftSessionAddress
 } from '../../../../../shared/agent-session/identity/loft-session-address'
 import {
   TerminalAgentId,
@@ -91,7 +91,7 @@ export const TERMINAL_QUERY_METHODS = [
     handler: async (
       params,
       { runtime, callerScope }
-    ): Promise<{ orcaSessionId: OrcaSessionAddress | null }> => {
+    ): Promise<{ loftSessionId: LoftSessionAddress | null }> => {
       // The caller's own list in the workspace: a teammate's sleeping pane is saved in theirs.
       const { list } = resolveTabListTarget(runtime.bots.list(), params.worktreeId, callerScope)
       // Re-read on each look: the pane may wake or sleep while the worker answers.
@@ -102,7 +102,7 @@ export const TERMINAL_QUERY_METHODS = [
             params.paneKey
           ]
       )
-      return { orcaSessionId: id ? formatOrcaSessionAddress(id) : null }
+      return { loftSessionId: id ? formatLoftSessionAddress(id) : null }
     }
   }),
   defineMethod({

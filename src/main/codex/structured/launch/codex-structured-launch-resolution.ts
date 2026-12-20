@@ -43,7 +43,7 @@ import type { CodexStructuredLaunch } from '../session-lifecycle/codex-structure
 import { codexStructuredPermissionPolicy } from '../../../../shared/agent-launch/permissions/codex-permission-policy'
 import { codexArgsMcpServerNames, codexStructuredLaunchArgs } from './codex-structured-launch-args'
 import { codexReadOnlyThreadConfig } from '../prompts/codex-structured-read-only'
-import { codexOrcaHooksOffArgs } from './codex-structured-loft-hooks-off'
+import { codexLoftHooksOffArgs } from './codex-structured-loft-hooks-off'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
@@ -250,7 +250,7 @@ export function codexStructuredLaunchPart(
         // A token this app's tool relay issued for this run ends with it, so the agent does too.
         ...(tools.appBound ? { appBoundGrants: true as const } : {}),
         // Before the user's args: a later -c table replaces this one, so their hooks.state wins.
-        args: [...prefixArgs, ...codexOrcaHooksOffArgs(codexHome), ...args, 'app-server'],
+        args: [...prefixArgs, ...codexLoftHooksOffArgs(codexHome), ...args, 'app-server'],
         codexHome: accountHome.path,
         launchAccount,
         resumeThreadId,

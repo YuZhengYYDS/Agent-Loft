@@ -1,6 +1,6 @@
 import { resolve, relative, isAbsolute, posix, sep, win32 } from 'node:path'
 import type { WorktreePathSettings } from './worktree-path-settings'
-import type { OrcaWorkspaceLayout } from '../../../../shared/worktree/paths/loft-workspace-layout'
+import type { LoftWorkspaceLayout } from '../../../../shared/worktree/paths/loft-workspace-layout'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   isWindowsAbsolutePathLike,
@@ -192,7 +192,7 @@ export function getWorktreePathSettings(
 export function getWorktreeCreationLayout(
   repo: WorktreeBasePathRepo,
   settings: WorktreePathSettings
-): OrcaWorkspaceLayout {
+): LoftWorkspaceLayout {
   return {
     path: getEffectiveWorktreeBasePath(repo, settings),
     nestWorkspaces: settings.nestWorkspaces

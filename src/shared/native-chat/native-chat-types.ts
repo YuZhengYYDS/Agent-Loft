@@ -17,7 +17,7 @@ import type {
   AgentSessionBackgroundTaskRunState
 } from '../agent-session/background-tasks/agent-session-background-task-wire'
 import type { AgentSessionTokenUsage } from '../agent-session/conversation-context/agent-session-context-usage'
-import type { AgentSessionOrcaStop } from '../agent-session/lifecycle/stopping/agent-session-loft-stop'
+import type { AgentSessionLoftStop } from '../agent-session/lifecycle/stopping/agent-session-loft-stop'
 import type { AgentSessionFailureFact } from '../agent-session/failures/agent-session-failure'
 import type {
   AgentJournalBoundedPayload,
@@ -78,7 +78,7 @@ export type NativeChatTextBlock = {
   /** On a CI result line: when Orca recorded the result, shown as the line's time. */
   ciResultAt?: number
   /** On the line about a reply Orca's own stop cut off: why, and the turn it cut. */
-  orcaStop?: AgentSessionOrcaStop & { turnItemId?: string }
+  loftStop?: AgentSessionLoftStop & { turnItemId?: string }
   /** On the "Forked from" divider: the source chat it links to. */
   forkedFrom?: AgentSessionForkedFromMark
   /** On a harness-switched divider: which harnesses the chat switched between. */
@@ -302,7 +302,7 @@ export type NativeChatMessage = NativeChatJournalRowFields & {
   /** On Orca's own turn to a bot it just created: a notice row, never the person's bubble. On an
    *  owner's card answer: nothing, since the card shows its receipt. On Orca's turn handing the bot a
    *  workspace: a divider, and the owner's goal as their words. */
-  orcaNotice?: 'bot-created' | 'card-answer' | 'took-over'
+  loftNotice?: 'bot-created' | 'card-answer' | 'took-over'
   /** Beside `took-over`: what its divider and goal show. */
   tookOver?: TookOverNotice
   /** On a bot automation run's message: the run, drawn as the automation's row, never the person's. */

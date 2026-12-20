@@ -1,5 +1,5 @@
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { readOlderOrcaChatsPending } from '../../../../native-chat/agent-session-journal/journal-legacy-chats-pending'
+import { readOlderLoftChatsPending } from '../../../../native-chat/agent-session-journal/journal-legacy-chats-pending'
 import { sessionIdFromStructuredWorkerIncarnation } from './structured-worker-incarnation'
 
 /** The store forgets a session only at rest and after its /clear successor, so a root gone from a
@@ -20,7 +20,7 @@ export async function structuredWorkerSessionForgotten(
       store.getRecord(sessionId) === null &&
       !store.isSessionUnreadable(sessionId) &&
       !host.hasSession(sessionId) &&
-      !(await readOlderOrcaChatsPending(host.deps.journalDatabase))
+      !(await readOlderLoftChatsPending(host.deps.journalDatabase))
     )
   } catch {
     return false

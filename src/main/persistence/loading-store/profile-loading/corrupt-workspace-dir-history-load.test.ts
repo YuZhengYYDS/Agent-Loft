@@ -9,7 +9,7 @@ import { rmSync, mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { getDefaultPersistedState } from '../../../../shared/loft-profiles/constants'
-import { buildKnownOrcaWorkspaceLayouts } from '../../../../shared/worktree/visibility/ownership'
+import { buildKnownLoftWorkspaceLayouts } from '../../../../shared/worktree/visibility/ownership'
 
 vi.mock('electron', () => ({
   app: { getPath: () => testState.dir },
@@ -57,11 +57,11 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
     const settings = (await createStore()).getSettings()
 
     expect(settings.workspaceDirHistory).toEqual([validLayout])
-    expect(buildKnownOrcaWorkspaceLayouts(settings, { path: 'D:/repos/app' })).toContainEqual(
+    expect(buildKnownLoftWorkspaceLayouts(settings, { path: 'D:/repos/app' })).toContainEqual(
       validLayout
     )
     expect(() =>
-      buildKnownOrcaWorkspaceLayouts(settings, { path: '\\\\wsl.localhost\\Ubuntu\\home\\me\\app' })
+      buildKnownLoftWorkspaceLayouts(settings, { path: '\\\\wsl.localhost\\Ubuntu\\home\\me\\app' })
     ).not.toThrow()
   })
 

@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { stageOrcadWindowsRegistry } from './loftd-windows-registry.mjs'
+import { stageLoftdWindowsRegistry } from './loftd-windows-registry.mjs'
 
 const roots = []
 
@@ -36,14 +36,14 @@ const built = (root, arch) =>
 it('stages the built addon into every Windows slot', () => {
   const root = tempRoot()
   fakeAddon(built(root, 'x64'), 0x8664)
-  stageOrcadWindowsRegistry(root, join(root, 'out'), 'win32-x64', { platform: 'linux' })
+  stageLoftdWindowsRegistry(root, join(root, 'out'), 'win32-x64', { platform: 'linux' })
   expect(existsSync(join(root, 'out', 'windows-registry.node'))).toBe(true)
 })
 
 it('fails the build when the addon is missing, rather than ship a slot without it', () => {
   const root = tempRoot()
   expect(() =>
-    stageOrcadWindowsRegistry(root, join(root, 'out'), 'win32-arm64', { platform: 'darwin' })
+    stageLoftdWindowsRegistry(root, join(root, 'out'), 'win32-arm64', { platform: 'darwin' })
   ).toThrow(/requires the Windows registry addon/)
 })
 
@@ -51,12 +51,12 @@ it('refuses an addon built for the other architecture', () => {
   const root = tempRoot()
   fakeAddon(built(root, 'arm64'), 0x8664)
   expect(() =>
-    stageOrcadWindowsRegistry(root, join(root, 'out'), 'win32-arm64', { platform: 'linux' })
+    stageLoftdWindowsRegistry(root, join(root, 'out'), 'win32-arm64', { platform: 'linux' })
   ).toThrow(/registry addon has/)
 })
 
 it('stages nothing for other targets', () => {
   const root = tempRoot()
-  stageOrcadWindowsRegistry(root, join(root, 'out'), 'linux-x64', { platform: 'linux' })
+  stageLoftdWindowsRegistry(root, join(root, 'out'), 'linux-x64', { platform: 'linux' })
   expect(existsSync(join(root, 'out', 'windows-registry.node'))).toBe(false)
 })

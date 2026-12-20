@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { AutomationChatLaunchRequest } from './automation-chat-agent-launch'
 import { reuseAutomationChat } from './automation-chat-session-reuse'
 
@@ -26,7 +26,7 @@ function reuse(savedWorkspaceId: string, automationWorkspaceId: string) {
   const runtime = {
     openAgentSessionRecordStore: async () => store,
     ensureStructuredAgentSessionHost: async () => undefined
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoftRuntimeService
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: reuse reads only these fields.
   const request = {
     automation: {

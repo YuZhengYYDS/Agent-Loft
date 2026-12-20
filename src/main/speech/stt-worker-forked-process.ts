@@ -6,7 +6,7 @@ import {
   isBunStandaloneRuntime
 } from '../../shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../shared/runtime/loftd-internal-child'
+import { buildLoftInternalChildArgs } from '../../shared/runtime/loftd-internal-child'
 import { getSttWorkerPath } from './stt-worker-paths'
 import {
   logSttWorkerStderr,
@@ -21,7 +21,7 @@ export function spawnSttForkedProcess(options: { cpuOnly: boolean }): SttWorkerP
   const child = isBunAotExecutable()
     ? spawnProcess({
         program: process.execPath,
-        args: buildOrcaInternalChildArgs('run-script', [modulePath]),
+        args: buildLoftInternalChildArgs('run-script', [modulePath]),
         cwd: dirname(process.execPath),
         serialization: 'advanced',
         stdio: ['ignore', 'ignore', 'pipe', 'ipc'],

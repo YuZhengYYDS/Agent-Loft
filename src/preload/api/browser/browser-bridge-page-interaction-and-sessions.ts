@@ -144,7 +144,7 @@ export const browserPageInteractionAndSessionsApi = {
     ) => callback(data)
     return subscribeToIpc('browser:pane-focus', listener)
   },
-  onOpenLinkInOrcaTab: (
+  onOpenLinkInLoftTab: (
     callback: (event: { browserPageId: string; url: string; activate?: boolean }) => void
   ): (() => void) => {
     const listener = (

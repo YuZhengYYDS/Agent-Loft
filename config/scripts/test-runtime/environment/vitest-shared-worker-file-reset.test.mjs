@@ -66,7 +66,7 @@ describe('vitest-shared-worker-file-reset', () => {
     globalThis.setInterval = originalTimers.setInterval
     globalThis.clearTimeout = originalTimers.clearTimeout
     globalThis.clearInterval = originalTimers.clearInterval
-    delete globalThis.__orcaTestLateGlobal
+    delete globalThis['__orcaTestLateGlobal']
   })
 
   async function runSetupFile() {
@@ -98,7 +98,7 @@ describe('vitest-shared-worker-file-reset', () => {
     mocker.evaluatedModules.idToModuleMap.set('/node_modules/vitest/dist/chunk.js', vitestInternal)
 
     // Simulate a late import installing a configurable global between files.
-    globalThis.__orcaTestLateGlobal = 'leaked'
+    globalThis['__orcaTestLateGlobal'] = 'leaked'
 
     // Next file's setup should drop the global and invalidate evaluated app modules.
     await runSetupFile()
@@ -138,7 +138,7 @@ describe('vitest-shared-worker-file-reset', () => {
     expect(owner.evaluated).toBe(true)
 
     await runSetupFile()
-    expect(globalThis.__orcaTestNonConfigurableGlobal).toBe('fixed')
+    expect(globalThis['__orcaTestNonConfigurableGlobal']).toBe('fixed')
     expect(owner.evaluated).toBe(true)
     expect(owner.exports).toEqual({ owner: true })
     expect(owner.importers.size).toBe(1)

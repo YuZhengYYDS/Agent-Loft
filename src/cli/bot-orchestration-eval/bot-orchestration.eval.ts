@@ -125,7 +125,7 @@ it('hands code work to workers and reports back', { timeout: 4 * 60 * 60 * 1000 
   )
   const scenarios = chosen.filter((scenario) => !scenario.pending)
   // Without it the orca project has no files: a bot can't dig in, or read before handing off.
-  if (!(process.env.AGENT_LOFT_BOT_EVAL_ORCA_CHECKOUT ?? process.env.ORCA_BOT_EVAL_ORCA_CHECKOUT)) {
+  if (!(process.env.AGENT_LOFT_BOT_EVAL_LOFT_CHECKOUT ?? process.env.ORCA_BOT_EVAL_ORCA_CHECKOUT)) {
     throw new Error('Set ORCA_BOT_EVAL_ORCA_CHECKOUT to a clean orca checkout the bots may read.')
   }
   const version = await agentVersion(agent)

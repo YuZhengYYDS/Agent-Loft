@@ -1,5 +1,5 @@
 import type { DesktopCore } from './desktop-core'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { memoizeSuccessfulLoad } from '../../shared/concurrency/memoize-successful-load'
 import { registerWorkspaceCleanupRunnerLoader } from '../workspaces/cleanup/workspace-cleanup-runner-registry'
@@ -12,7 +12,7 @@ export const WORKTREE_TRASH_SWEEP_FALLBACK_MS = 15_000
 
 export function registerDeferredDesktopCoreServices(
   _core: DesktopCore,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   store: Store,
   isQuitting: () => boolean,
   providerMaintenanceReady: Promise<void>
@@ -41,7 +41,7 @@ export function registerDeferredDesktopCoreServices(
 }
 
 export function scheduleDeferredMaintenance(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   store: Store,
   deps: {
     paths: { userData: string }
@@ -101,7 +101,7 @@ export function scheduleDeferredMaintenance(
   }
   afterFirstWindow(() => {
     void import('../loftd/artifact-slots/loftd-artifact-cache-retention')
-      .then(({ pruneDesktopOrcadArtifactCache }) => pruneDesktopOrcadArtifactCache(paths.userData))
+      .then(({ pruneDesktopLoftdArtifactCache }) => pruneDesktopLoftdArtifactCache(paths.userData))
       .catch((error) => {
         console.warn('[orcad-artifacts] Failed to bound the slot cache:', error)
       })
@@ -136,14 +136,14 @@ export function startDeferredProviderSync(
   void providerMaintenanceReady.then(async () => {
     const [
       { startCodexStateDbBackfillRecoveryInBackground },
-      { getOrcaManagedCodexHomePath },
+      { getLoftManagedCodexHomePath },
       { startMcpAgentFileSync }
     ] = await Promise.all([
       import('../codex/history/index/codex-state-db-backfill-recovery'),
       import('../codex/configuration/homes/codex-home-paths'),
       import('../mcp-servers/agent-files/mcp-agent-file-sync')
     ])
-    startCodexStateDbBackfillRecoveryInBackground(getOrcaManagedCodexHomePath())
+    startCodexStateDbBackfillRecoveryInBackground(getLoftManagedCodexHomePath())
     registerCleanup(startMcpAgentFileSync())
   })
   if (process.platform === 'linux') {

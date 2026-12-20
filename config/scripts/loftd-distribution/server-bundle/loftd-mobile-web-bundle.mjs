@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import {
   ORCAD_MOBILE_WEB_DIR,
   ORCAD_MOBILE_WEB_MANIFEST,
-  orcadMobileWebAssetFilenames
+  loftdMobileWebAssetFilenames
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 
 const { MOBILE_WEB_BUNDLE_DIR, assertMobileWebBundleBuilt } = createRequire(import.meta.url)(
@@ -15,7 +15,7 @@ const { assertNoDarkOutputOfOffSwitches } = createRequire(import.meta.url)(
 )
 
 // Require a fresh built page as beforePack does: an orcad package without it cannot serve phones.
-export function stageOrcadMobileWebBundle(outputDir, bundleDir = MOBILE_WEB_BUNDLE_DIR) {
+export function stageLoftdMobileWebBundle(outputDir, bundleDir = MOBILE_WEB_BUNDLE_DIR) {
   // The release template refuses the variable itself.
   assertNoDarkOutputOfOffSwitches([bundleDir])
   assertMobileWebBundleBuilt(bundleDir)
@@ -23,8 +23,8 @@ export function stageOrcadMobileWebBundle(outputDir, bundleDir = MOBILE_WEB_BUND
   cpSync(bundleDir, join(outputDir, ...ORCAD_MOBILE_WEB_DIR.split('/')), { recursive: true })
 }
 
-export function readOrcadMobileWebAssetFilenames(packageDir) {
-  return orcadMobileWebAssetFilenames(
+export function readLoftdMobileWebAssetFilenames(packageDir) {
+  return loftdMobileWebAssetFilenames(
     readFileSync(join(packageDir, ...ORCAD_MOBILE_WEB_MANIFEST.split('/')), 'utf8')
   )
 }

@@ -3,7 +3,7 @@ import { matchesChromiumPattern } from '../chromium-match-pattern'
 import { matchesExtensionMatchPattern } from '../../../../shared/browser/extensions/browser-extension-match-pattern'
 
 /** Query keys Orca answers; the preload strips them before Electron's native query runs. */
-export type OrcaTabQuery = {
+export type LoftTabQuery = {
   active?: boolean
   highlighted?: boolean
   currentWindow?: boolean
@@ -18,7 +18,7 @@ export type OrcaTabQuery = {
   groupId?: number
 }
 
-export type OrcaTabQueryContext = {
+export type LoftTabQueryContext = {
   callerWindowId: number | null
   lastFocusedWindowId: number | null
   windowTypeById: ReadonlyMap<number, string>
@@ -36,10 +36,10 @@ function windowMatches(
 }
 
 /** chrome.tabs.query semantics for the fields Electron cannot know (window, activation, status). */
-export function matchesOrcaTabQuery(
+export function matchesLoftTabQuery(
   tab: chrome.tabs.Tab,
-  query: OrcaTabQuery,
-  context: OrcaTabQueryContext
+  query: LoftTabQuery,
+  context: LoftTabQueryContext
 ): boolean {
   if (query.active !== undefined && tab.active !== query.active) {
     return false

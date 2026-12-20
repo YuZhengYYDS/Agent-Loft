@@ -2,7 +2,7 @@ import type * as React from 'react'
 import type { RefObject } from 'react'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type {
-  OrcaHooks,
+  LoftHooks,
   SetupAgentStartupPolicy
 } from '../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { GitHubRepositoryIdentity } from '../../../../shared/github/repositories/repository-identity'
@@ -11,8 +11,8 @@ import type { IssueCommandReadResult } from '@/runtime/repo-hooks/runtime-hooks-
 import type { SmartSourceSelection } from './linked-work-items/source-selection-decisions'
 
 export type ComposerAsyncModel = {
-  yamlHooks: OrcaHooks | null
-  setYamlHooks: React.Dispatch<React.SetStateAction<OrcaHooks | null>>
+  yamlHooks: LoftHooks | null
+  setYamlHooks: React.Dispatch<React.SetStateAction<LoftHooks | null>>
   checkedHooksContextKey: string | null
   setCheckedHooksContextKey: React.Dispatch<React.SetStateAction<string | null>>
   loadedIssueCommand: { contextKey: string; result: IssueCommandReadResult } | null

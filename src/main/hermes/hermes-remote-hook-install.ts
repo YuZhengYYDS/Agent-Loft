@@ -6,7 +6,7 @@ import {
   readTextFileRemote,
   writeTextFileRemoteAtomic
 } from '../agent-hooks/installation/remote/hook-text-files-remote'
-import { installOrcaStatusContent, refreshProfileOrcaStatusContent } from './hermes-config-yaml'
+import { installLoftStatusContent, refreshProfileLoftStatusContent } from './hermes-config-yaml'
 import { UNMANAGED_HERMES_PLUGIN_DETAIL } from './hermes-home-filesystem'
 import { hermesActiveProfileName } from '../../shared/hermes/hermes-active-profile-home'
 import {
@@ -119,7 +119,7 @@ async function installRemoteManagedProfiles(sftp: SFTPWrapper, hermesHome: strin
         continue
       }
       const configPath = `${home}/config.yaml`
-      const update = (content: string | null) => refreshProfileOrcaStatusContent(content, active)
+      const update = (content: string | null) => refreshProfileLoftStatusContent(content, active)
       const existing = await readTextFileRemote(sftp, configPath)
       const next = update(existing)
       if (next.content !== null) {
@@ -154,7 +154,7 @@ export async function installHermesHooksRemote(
       }
     }
     const existing = await readTextFileRemote(sftp, remoteConfigPath)
-    const next = installOrcaStatusContent(existing)
+    const next = installLoftStatusContent(existing)
     if (next.content === null) {
       return {
         agent: 'hermes',
@@ -169,7 +169,7 @@ export async function installHermesHooksRemote(
     const updated = await updateRemoteConfigAtomic(
       sftp,
       remoteConfigPath,
-      installOrcaStatusContent,
+      installLoftStatusContent,
       { existing, next }
     )
     if (!updated.ok) {

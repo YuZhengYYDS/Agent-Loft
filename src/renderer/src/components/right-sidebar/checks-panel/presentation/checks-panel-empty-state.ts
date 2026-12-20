@@ -23,8 +23,8 @@ import { branchBlockerState, safetyBlockerState } from './checks-panel-blocker-c
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
 import type { GitPushTarget } from '../../../../../../shared/worktree/types'
 import { hasUpstreamPatchIdCollision } from '../../../../../../shared/git/remotes/git-upstream-status'
-import type { OrcaRebaseMarker } from '../../source-control/panel/worktree-operation-store'
-import { orcaRebaseMarkerMatchesCollisionHead } from '../../source-control/sync/loft-rebase-marker'
+import type { LoftRebaseMarker } from '../../source-control/panel/worktree-operation-store'
+import { loftRebaseMarkerMatchesCollisionHead } from '../../source-control/sync/loft-rebase-marker'
 
 /** Decide copy/actions/composer together so uncertainty never reads as no review; see docs/design/pr-panel-refresh-guidance.md. */
 export function getChecksPanelReviewState(
@@ -281,7 +281,7 @@ export function checksPanelOperationLabel(
 /** Twins need Pull (merge both) or Force Push; only Orca's own matching rebase makes Force Push the one step. */
 export function checksPanelDivergedTwins(
   remoteStatus: GitUpstreamStatus | undefined,
-  orcaRebase: OrcaRebaseMarker | null,
+  loftRebase: LoftRebaseMarker | null,
   branch: string,
   pushTarget?: GitPushTarget
 ): ChecksPanelReviewStateInput['divergedTwins'] {
@@ -294,7 +294,7 @@ export function checksPanelDivergedTwins(
     : remoteStatus.pushesToUpstream === true
   return {
     action:
-      pushesToUpstream && orcaRebaseMarkerMatchesCollisionHead(orcaRebase, branch, remoteStatus)
+      pushesToUpstream && loftRebaseMarkerMatchesCollisionHead(loftRebase, branch, remoteStatus)
         ? 'force_push'
         : 'pull',
     upstream: remoteStatus.upstreamName

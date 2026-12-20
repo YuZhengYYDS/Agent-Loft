@@ -3,7 +3,7 @@ import { userInfo } from 'node:os'
 import { runProcess } from '@agent-loft/process-host'
 import {
   parseRawManagedPolicy,
-  type OrcaManagedPolicyLoadState
+  type LoftManagedPolicyLoadState
 } from '../../../shared/loft-profiles/loft-managed-policy'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
@@ -29,7 +29,7 @@ function isPackagedBuild(): boolean {
 async function readDevOverrideManagedPolicy(
   env: NodeJS.ProcessEnv,
   packaged: boolean
-): Promise<OrcaManagedPolicyLoadState | null> {
+): Promise<LoftManagedPolicyLoadState | null> {
   if (packaged || env.NODE_ENV === 'production') {
     return null
   }
@@ -72,7 +72,7 @@ function isMissingFileError(error: unknown): boolean {
 
 async function readMacOsManagedPolicy(
   paths: readonly string[] = getMacOsManagedPreferencesPaths(safeUsername())
-): Promise<OrcaManagedPolicyLoadState> {
+): Promise<LoftManagedPolicyLoadState> {
   for (const plistPath of paths) {
     let stats
     try {
@@ -143,7 +143,7 @@ export type WindowsNativeRegKeyReader = (
   path: string
 ) => Record<string, WindowsNativeRegistryValue | undefined> | null | undefined
 
-function invalidWindowsPolicy(error: string): OrcaManagedPolicyLoadState {
+function invalidWindowsPolicy(error: string): LoftManagedPolicyLoadState {
   return { status: 'invalid', source: 'windows-registry', error }
 }
 
@@ -156,7 +156,7 @@ function invalidWindowsPolicy(error: string): OrcaManagedPolicyLoadState {
 function readWindowsManagedPolicyFromNativeRegistry(
   regKey: string,
   readNativeKey: WindowsNativeRegKeyReader
-): OrcaManagedPolicyLoadState {
+): LoftManagedPolicyLoadState {
   let values: ReturnType<WindowsNativeRegKeyReader>
   try {
     values = readNativeKey(regKey.replace(/^HKLM\\/i, ''))
@@ -197,7 +197,7 @@ export async function readWindowsManagedPolicy(
     const registry = loadWindowsNativeRegistry()
     return registry.getRegistryKey(registry.HK.LM, path)
   }
-): Promise<OrcaManagedPolicyLoadState> {
+): Promise<LoftManagedPolicyLoadState> {
   try {
     const result = await queryKey(regKey)
     if (!result.timedOut && !result.outputTruncated && result.code === 0) {
@@ -243,7 +243,7 @@ export async function readWindowsManagedPolicy(
 export async function readLinuxManagedPolicyFromPath(
   policyPath: string = LINUX_MANAGED_POLICY_PATH,
   options: { requireRootOwner?: boolean } = {}
-): Promise<OrcaManagedPolicyLoadState> {
+): Promise<LoftManagedPolicyLoadState> {
   const requireRootOwner = options.requireRootOwner ?? true
   let stats
   try {
@@ -303,7 +303,7 @@ export async function loadManagedPolicy(options?: {
   platform?: NodeJS.Platform
   env?: NodeJS.ProcessEnv
   packaged?: boolean
-}): Promise<OrcaManagedPolicyLoadState> {
+}): Promise<LoftManagedPolicyLoadState> {
   const env = options?.env ?? process.env
   const packaged = options?.packaged ?? isPackagedBuild()
   const devOverride = await readDevOverrideManagedPolicy(env, packaged)

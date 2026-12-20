@@ -2,7 +2,7 @@ import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:f
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   DaemonRequestTimeoutError,
   PROVIDER_RELAY_SPAWN_UNPROVEN
@@ -397,7 +397,7 @@ describe('acp-shared-server-relay', () => {
         command: '/usr/bin/agy',
         args: ['acp'],
         cwd: home,
-        env: { HOME: home, [ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]: 'tok-pin-1' }
+        env: { HOME: home, [LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV]: 'tok-pin-1' }
       }
     }
     await expect(

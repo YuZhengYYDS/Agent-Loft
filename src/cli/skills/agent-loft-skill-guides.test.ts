@@ -107,12 +107,12 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
       assertCleanLocalText(`skills get ${topic.name}`, output)
     }
 
-    const orcaCliGuide = await runSkillsCli(['skills', 'get', 'agent-loft-cli'])
-    expect(orcaCliGuide).toContain('`agent-loft` CLI')
-    expect(orcaCliGuide).toContain('AGENT_LOFT')
-    expect(orcaCliGuide).not.toContain('slack-cards.md')
-    expect(orcaCliGuide).not.toContain('references/artifacts.md')
-    expect(orcaCliGuide).not.toContain('references/skill-sharing.md')
+    const loftCliGuide = await runSkillsCli(['skills', 'get', 'agent-loft-cli'])
+    expect(loftCliGuide).toContain('`agent-loft` CLI')
+    expect(loftCliGuide).toContain('AGENT_LOFT')
+    expect(loftCliGuide).not.toContain('slack-cards.md')
+    expect(loftCliGuide).not.toContain('references/artifacts.md')
+    expect(loftCliGuide).not.toContain('references/skill-sharing.md')
   })
 
   it('unconditionally disables cloud artifact/skill publishing across default settings, legacy sharing=true, and explicit --reference calls', async () => {

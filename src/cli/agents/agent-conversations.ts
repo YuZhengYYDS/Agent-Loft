@@ -105,9 +105,9 @@ async function callAgentMethod<TResult>(client: RuntimeClient, method: string, p
   })
 }
 
-function address(row: { orcaSessionId: string | null }): string {
-  return row.orcaSessionId
-    ? `${ORCA_SESSION_ADDRESS_PREFIX}${row.orcaSessionId}`
+function address(row: { loftSessionId: string | null }): string {
+  return row.loftSessionId
+    ? `${ORCA_SESSION_ADDRESS_PREFIX}${row.loftSessionId}`
     : 'none yet (Agent Loft names a terminal agent after its first report)'
 }
 
@@ -143,7 +143,7 @@ function formatAgentList(result: WithAnnotatedHostScope<AgentListResult>): strin
 }
 
 function formatAgentShow(result: AgentShowResult): string {
-  const id = `${ORCA_SESSION_ADDRESS_PREFIX}${result.orcaSessionId}`
+  const id = `${ORCA_SESSION_ADDRESS_PREFIX}${result.loftSessionId}`
   if (result.places.length === 0) {
     return `Agent ${id} (${result.kind}) isn't open in any workspace right now.`
   }

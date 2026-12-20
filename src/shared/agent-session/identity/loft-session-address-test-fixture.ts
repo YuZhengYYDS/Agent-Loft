@@ -1,8 +1,8 @@
-import { isOrcaSessionId, type OrcaSessionId } from './loft-session-address'
+import { isLoftSessionId, type LoftSessionId } from './loft-session-address'
 
 /** A literal Orca session id for a test, checked by the same predicate production uses. */
-export function testOrcaSessionId(id: string): OrcaSessionId {
-  if (!isOrcaSessionId(id)) {
+export function testLoftSessionId(id: string): LoftSessionId {
+  if (!isLoftSessionId(id)) {
     throw new Error(`Not an Orca session id: ${id}`)
   }
   return id

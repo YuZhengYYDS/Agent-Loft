@@ -77,7 +77,7 @@ function makeSender(
     party: {
       address,
       terminalHandle: address.startsWith('term_') ? address : null,
-      orcaSessionId: null
+      loftSessionId: null
     },
     name,
     ...extra

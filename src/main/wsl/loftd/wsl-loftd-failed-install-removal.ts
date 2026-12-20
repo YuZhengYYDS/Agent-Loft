@@ -1,27 +1,27 @@
 /** A slot this connect uploaded whose candidate then failed its start check is deleted, so the next connect re-uploads it instead of relaunching the same broken bytes. */
-import { readOrcadActivationRecord } from '../../managed-server/activation/loftd-activation-record-store'
-import { orcadGcPinnedDirNames } from '../../managed-server/activation/loftd-activation-record'
+import { readLoftdActivationRecord } from '../../managed-server/activation/loftd-activation-record-store'
+import { loftdGcPinnedDirNames } from '../../managed-server/activation/loftd-activation-record'
 import {
-  probeOrcadSlotReadiness,
+  probeLoftdSlotReadiness,
   provenLiveDaemonVersion
 } from '../../managed-server/lifecycle/loftd-managed-version-gc'
-import { withOrcadActivationLock } from '../../managed-server/activation/loftd-activation-lock'
+import { withLoftdActivationLock } from '../../managed-server/activation/loftd-activation-lock'
 import { removeRemoteInstallVersionDir } from '../../managed-server/install/remote-install-gc'
 import {
   ORCAD_INSTALL_MODEL,
   remoteInstallDirName
 } from '../../managed-server/install/remote-install-model'
-import { readOrcadGcTransactionPins } from '../../managed-server/activation/loftd-gc-transaction-pins'
+import { readLoftdGcTransactionPins } from '../../managed-server/activation/loftd-gc-transaction-pins'
 import {
-  orcadSlotDir,
-  type OrcadSlotOptions
+  loftdSlotDir,
+  type LoftdSlotOptions
 } from '../../managed-server/activation/loftd-recovery-slot'
-import type { OrcadDeployResult } from '../../managed-server/install/loftd-remote-deploy'
-import { isWslOrcadSlotInUse } from './wsl-loftd-slot-process-probe'
+import type { LoftdDeployResult } from '../../managed-server/install/loftd-remote-deploy'
+import { isWslLoftdSlotInUse } from './wsl-loftd-slot-process-probe'
 
-export async function removeFailedFreshWslOrcadInstall(
-  slot: OrcadSlotOptions,
-  deployed: OrcadDeployResult
+export async function removeFailedFreshWslLoftdInstall(
+  slot: LoftdSlotOptions,
+  deployed: LoftdDeployResult
 ): Promise<void> {
   if (
     deployed.outcome !== 'installed-not-activated' ||
@@ -33,7 +33,7 @@ export async function removeFailedFreshWslOrcadInstall(
   const version = deployed.fullVersion
   try {
     // Under the activation fence, so no activator can preflight or launch this slot meanwhile.
-    const outcome = await withOrcadActivationLock(
+    const outcome = await withLoftdActivationLock(
       slot,
       async () => {
         if (!(await mayRemove(slot, version))) {
@@ -42,9 +42,9 @@ export async function removeFailedFreshWslOrcadInstall(
         const removed = await removeRemoteInstallVersionDir(
           slot.conn,
           ORCAD_INSTALL_MODEL,
-          orcadSlotDir(slot, version),
+          loftdSlotDir(slot, version),
           slot.host,
-          { isDirLive: (dir) => isWslOrcadSlotInUse(slot, dir) }
+          { isDirLive: (dir) => isWslLoftdSlotInUse(slot, dir) }
         )
         return removed ? 'removed' : 'in-use'
       },
@@ -62,19 +62,19 @@ export async function removeFailedFreshWslOrcadInstall(
 }
 
 /** The GC's pins: active, rollback target, the active daemon's build and any journaled slot. */
-async function mayRemove(slot: OrcadSlotOptions, version: string): Promise<boolean> {
+async function mayRemove(slot: LoftdSlotOptions, version: string): Promise<boolean> {
   const dirName = remoteInstallDirName(ORCAD_INSTALL_MODEL, version)
-  const record = await readOrcadActivationRecord(slot)
+  const record = await readLoftdActivationRecord(slot)
   // Nothing active serves terminals; a daemon the rejected candidate left here is caught by the process probe.
   const liveDaemonVersion = record.active
-    ? provenLiveDaemonVersion(await probeOrcadSlotReadiness(slot, record.active))
+    ? provenLiveDaemonVersion(await probeLoftdSlotReadiness(slot, record.active))
     : null
   if (liveDaemonVersion === undefined) {
     return false
   }
-  if (orcadGcPinnedDirNames(record, liveDaemonVersion).includes(dirName)) {
+  if (loftdGcPinnedDirNames(record, liveDaemonVersion).includes(dirName)) {
     return false
   }
-  const transaction = await readOrcadGcTransactionPins(slot, { callerHoldsFence: true })
+  const transaction = await readLoftdGcTransactionPins(slot, { callerHoldsFence: true })
   return transaction.state === 'pinned' && !transaction.dirNames.includes(dirName)
 }

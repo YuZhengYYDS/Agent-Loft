@@ -2,12 +2,12 @@
 import type { Translate } from '@/i18n/use-translate'
 import {
   MAX_MANAGED_OFFLINE_GRACE_HOURS,
-  type OrcaManagedAuthGateState
+  type LoftManagedAuthGateState
 } from '../../../../shared/loft-profiles/loft-managed-policy'
 
 /** The policy error in the UI language; read failures carry no code and keep the English. */
 export function managedPolicyErrorText(
-  gate: Pick<OrcaManagedAuthGateState, 'error' | 'errorCode'>,
+  gate: Pick<LoftManagedAuthGateState, 'error' | 'errorCode'>,
   t: Translate
 ): string | undefined {
   switch (gate.errorCode) {

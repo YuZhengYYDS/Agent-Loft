@@ -6,8 +6,8 @@ import type { DesktopPairingNotification } from '../../../../shared/remote-runti
 import { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { OrcaRuntimeService } from '../../loft-runtime'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoftRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeRpcServer } from './runtime-rpc'
 import { readRuntimeMetadata } from './runtime-metadata'
 import { sendRequest } from './runtime-rpc-test-harness'
 
@@ -42,8 +42,8 @@ function assertAvailableOffer(value: unknown): {
 describe('desktop pairing notifications', () => {
   it('emits cli-offer-created for owner RPC offers and device-paired once on first sighting', async () => {
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-desktop-pairing-notice-'))
-    const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+    const server = new LoftRuntimeRpcServer({
+      runtime: new LoftRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0

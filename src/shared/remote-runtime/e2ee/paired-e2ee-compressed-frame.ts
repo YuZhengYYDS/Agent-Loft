@@ -15,7 +15,7 @@ export function compressedFramesDisabled(): boolean {
   return (
     typeof process !== 'undefined' &&
     (process.env?.AGENT_LOFT_DISABLE_MOBILE_COMPRESSED_FRAMES ??
-      process.env?.ORCA_DISABLE_MOBILE_COMPRESSED_FRAMES) === '1'
+      process.env?.LOFT_DISABLE_MOBILE_COMPRESSED_FRAMES) === '1'
   )
 }
 

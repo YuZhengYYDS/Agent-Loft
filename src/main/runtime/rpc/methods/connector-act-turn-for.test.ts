@@ -123,7 +123,7 @@ function context(callerSessionId?: string) {
             address: `orca_session_id:${callerSessionId}`,
             terminalHandle: null,
             paneKey: null,
-            orcaSessionId: callerSessionId,
+            loftSessionId: callerSessionId,
             sessionId: callerSessionId,
             workspaceId: 'w'
           }

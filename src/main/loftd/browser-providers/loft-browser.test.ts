@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import {
   installedElectronCandidates,
   resolveInstalledElectronExecutable,
-  resolveOrcadBrowserProvider
+  resolveLoftdBrowserProvider
 } from './loftd-browser-provider'
 
 const launched = vi.hoisted(() => vi.fn())
@@ -29,7 +29,7 @@ it('uses only configured Chromium on macOS and never launches the old desktop', 
       resolveAgentBrowserBinary: () => '/mock/driver'
     }
     for (const path of ['', join(userDataPath, 'missing'), process.execPath]) {
-      const result = await resolveOrcadBrowserProvider({
+      const result = await resolveLoftdBrowserProvider({
         ...options,
         environment: { ORCA_BROWSER_EXECUTABLE: path }
       })

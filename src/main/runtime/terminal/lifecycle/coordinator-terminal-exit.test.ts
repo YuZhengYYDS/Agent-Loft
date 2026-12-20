@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { getQuestionTaker } from '../../orchestration/db/messages/mail-taker'
 import { dropReaderlessRunQuestions } from '../../orchestration/db/questions/readerless-run-questions'
@@ -16,7 +16,7 @@ const SIBLING_LEAF = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
 
 describe("a Run whose coordinator's terminal ended", () => {
   let db: OrchestrationDb
-  let runtime: OrcaRuntimeService
+  let runtime: LoftRuntimeService
   let runId: string
   let dispatchId: string
 
@@ -32,7 +32,7 @@ describe("a Run whose coordinator's terminal ended", () => {
       flushOrThrow: () => undefined
     })
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fake carries every store method a terminal exit reaches.
-    runtime = new OrcaRuntimeService(store as never)
+    runtime = new LoftRuntimeService(store as never)
     runtime.setOrchestrationDb(db)
     registerBoundPty(runtime, 'pty-c', 'wt', null, {
       tabId: 'tab_c',
@@ -132,7 +132,7 @@ describe("a Run whose coordinator's terminal ended", () => {
       flushOrThrow: () => undefined
     })
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fake carries every store method a renderer close reaches.
-    const window = new OrcaRuntimeService(store as never)
+    const window = new LoftRuntimeService(store as never)
     window.setOrchestrationDb(db)
     db.bindRun({ runId, coordinatorHandle: null, coordinatorPaneKey: `tab_s:${OTHER_LEAF}` })
     if (sleptTerminal) {

@@ -1,5 +1,5 @@
 import { decodeSavedLocalTerminalIds } from '../../restoring-sessions/saved-local-terminal-ids'
-import { serializeOrcadMigrationValue } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { serializeLoftdMigrationValue } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { isRecord } from '../../../../shared/loftd-migration/loftd-migration-manifest-fields'
 import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
@@ -30,15 +30,15 @@ const MERGED_SESSION_RECORD_FIELDS = [
   'sleepingAgentSessionsByPaneKey'
 ] as const satisfies readonly (keyof WorkspaceSessionState)[]
 
-export type PreparedOrcadMigrationWorkspaceSession = {
+export type PreparedLoftdMigrationWorkspaceSession = {
   incoming: WorkspaceSessionState | undefined
   merged: WorkspaceSessionState | undefined
 }
 
-export function prepareOrcadMigrationWorkspaceSession(
+export function prepareLoftdMigrationWorkspaceSession(
   incoming: WorkspaceSessionState | undefined,
   state: PersistedState
-): PreparedOrcadMigrationWorkspaceSession {
+): PreparedLoftdMigrationWorkspaceSession {
   if (!incoming) {
     return { incoming: undefined, merged: undefined }
   }
@@ -66,8 +66,8 @@ function hasSessionFocus(session: WorkspaceSessionState): boolean {
   )
 }
 
-export function applyPreparedOrcadMigrationWorkspaceSession(
-  prepared: PreparedOrcadMigrationWorkspaceSession,
+export function applyPreparedLoftdMigrationWorkspaceSession(
+  prepared: PreparedLoftdMigrationWorkspaceSession,
   state: PersistedState
 ): void {
   if (prepared.merged) {
@@ -88,7 +88,7 @@ function assertNoSessionRecordConflicts(
       const current = existingRecord[key]
       if (
         current !== undefined &&
-        serializeOrcadMigrationValue(current) !== serializeOrcadMigrationValue(value)
+        serializeLoftdMigrationValue(current) !== serializeLoftdMigrationValue(value)
       ) {
         throw new Error(
           `orcad_migration_dormant_id_conflict:workspace_session:${String(field)}:${key}`
@@ -102,8 +102,8 @@ function assertNoSessionEntityConflicts(
   existing: WorkspaceSessionState,
   incoming: WorkspaceSessionState
 ): void {
-  const existingOwners = collectOrcadMigrationSessionEntityOwners(existing)
-  for (const [key, owner] of collectOrcadMigrationSessionEntityOwners(incoming)) {
+  const existingOwners = collectLoftdMigrationSessionEntityOwners(existing)
+  for (const [key, owner] of collectLoftdMigrationSessionEntityOwners(incoming)) {
     if (owner === '\0') {
       throw new Error(`orcad_migration_dormant_id_conflict:workspace_session:${key}`)
     }
@@ -114,11 +114,11 @@ function assertNoSessionEntityConflicts(
   }
 }
 
-export function collectOrcadMigrationSessionEntityOwners(
+export function collectLoftdMigrationSessionEntityOwners(
   session: WorkspaceSessionState
 ): Map<string, string> {
   const owners = new Map<string, string>()
-  visitOrcadMigrationSessionEntities(session, (key, owner) => {
+  visitLoftdMigrationSessionEntities(session, (key, owner) => {
     const current = owners.get(key)
     // Mark every duplicate, even same-owner repeats within the incoming payload.
     owners.set(key, current === undefined ? owner : '\0')
@@ -127,7 +127,7 @@ export function collectOrcadMigrationSessionEntityOwners(
 }
 
 /** Unique kind:id identities and their owning worktree or tab. */
-export function visitOrcadMigrationSessionEntities(
+export function visitLoftdMigrationSessionEntities(
   session: WorkspaceSessionState,
   add: (key: string, owner: string) => void
 ): void {

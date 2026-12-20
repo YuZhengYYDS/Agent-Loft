@@ -1,7 +1,7 @@
 import { readFile, realpath } from 'node:fs/promises'
 import { posix } from 'node:path'
 import { WslHostWindowsDriveRefusalError } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
-import { isWslHostOrcadProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { isWslHostLoftdProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 import {
   parseWindowsDriveMountInfo,
   type WindowsDriveMount
@@ -14,7 +14,7 @@ export type WslHostWindowsDriveGuardDeps = {
 }
 
 const defaultDeps: WslHostWindowsDriveGuardDeps = {
-  isWslHost: () => isWslHostOrcadProcess(),
+  isWslHost: () => isWslHostLoftdProcess(),
   // Read per check (project adds only), so a drive mounted after orcad started is still caught.
   readMounts: async () =>
     parseWindowsDriveMountInfo(await readFile('/proc/self/mountinfo', 'utf8').catch(() => '')),

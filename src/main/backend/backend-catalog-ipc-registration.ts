@@ -13,7 +13,7 @@ import { registerProjectWorkspaceHandlers } from '../ipc/repos/project-workspace
 import { registerProjectGroupHandlers } from '../ipc/repos/project-group-handlers'
 import { registerFolderWorkspaceHandlers } from '../ipc/repos/folder-workspace-handlers'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { configureWindowsHostGitEnvironmentReadiness } from '../git/command-runner/host-routing/windows-host-git-environment'
 import { installProjectRuntimeGitRouter } from '../workspaces/execution-host/project-runtime-git-router'
 
@@ -48,7 +48,7 @@ export async function installBackendWindowsGitEnvironment(
 export function registerBackendCatalogIpcHandlers(options: {
   registrar: IpcHandleRegistrar
   store: Store
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   hasLiveDesktopRenderer: () => boolean
   hostSend: (
     senderId: number | null,
@@ -106,7 +106,7 @@ const BASE_REF_QUERY_CHANNELS = [
 export function registerCatalogHandlers(
   mainWindow: Parameters<typeof registerRepoCatalogHandlers>[0],
   store: Store,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   registrar: IpcHandleRegistrar,
   registerLazy: typeof registerLazyIpcHandleGroup,
   broadcastWhenWslDistroRunning?: (distro: string, key: string) => void

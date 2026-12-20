@@ -4,14 +4,14 @@ import { z } from 'zod'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { WslHostConnector } from './wsl-host-connector-contract'
 import type {
-  WslOrcadConnection,
-  WslOrcadConnectionDependencies
+  WslLoftdConnection,
+  WslLoftdConnectionDependencies
 } from '../loftd/wsl-loftd-connection-types'
 import type {
-  WslOrcadConnectIntent,
-  WslOrcadConnectionStatus
+  WslLoftdConnectIntent,
+  WslLoftdConnectionStatus
 } from '../loftd/wsl-loftd-connection-status'
-import { defaultWslOrcadEnvironmentId } from '../loftd/wsl-loftd-deploy'
+import { defaultWslLoftdEnvironmentId } from '../loftd/wsl-loftd-deploy'
 import {
   stopWslHostServer,
   wslHostRuntimeStopSteps,
@@ -56,7 +56,7 @@ export function readFakeWslHostsConfig(
 
 export function createFakeWslHostConnector(
   config: FakeWslHostsConfig,
-  onChange: NonNullable<WslOrcadConnectionDependencies['onChange']>,
+  onChange: NonNullable<WslLoftdConnectionDependencies['onChange']>,
   options: {
     isKnownDistro: (distro: string) => boolean | Promise<boolean>
     runtime: WslHostRuntimeAccess
@@ -64,7 +64,7 @@ export function createFakeWslHostConnector(
 ): WslHostConnector {
   const offer = parsePairingCode(config.pairingCode)
   const port = offer ? Number(new URL(offer.endpoint).port) : 0
-  const active = new Map<string, WslOrcadConnection>()
+  const active = new Map<string, WslLoftdConnection>()
   const key = (distro: string): string => distro.toLowerCase()
   const readDistros = (): z.infer<ReturnType<typeof fakeDistrosSchema>> =>
     config.distrosFile
@@ -74,15 +74,15 @@ export function createFakeWslHostConnector(
   const isStopped = (distro: string): boolean =>
     Boolean(config.distrosFile) &&
     readDistros().some((entry) => key(entry.name) === key(distro) && entry.state === 'stopped')
-  const dropBridge = (distro: string, status: WslOrcadConnectionStatus): void => {
+  const dropBridge = (distro: string, status: WslLoftdConnectionStatus): void => {
     if (active.delete(key(distro))) {
       onChange(distro, null, status)
     }
   }
   const connect = async (
     distro: string,
-    intent?: WslOrcadConnectIntent
-  ): Promise<WslOrcadConnection> => {
+    intent?: WslLoftdConnectIntent
+  ): Promise<WslLoftdConnection> => {
     // Same guard as the real connector: nothing starts for a host that is gone.
     if (!(await options.isKnownDistro(distro))) {
       throw new Error(`${distro} is no longer a WSL host; Agent Loft will not start anything for it.`)
@@ -108,9 +108,9 @@ export function createFakeWslHostConnector(
       appendFileSync(config.connectLogFile, `${distro}\n`)
     }
     onChange(distro, null, { state: 'connecting' })
-    const connection: WslOrcadConnection = {
+    const connection: WslLoftdConnection = {
       distro,
-      environmentId: defaultWslOrcadEnvironmentId(distro),
+      environmentId: defaultWslLoftdEnvironmentId(distro),
       localPort: port,
       remotePort: port,
       fullVersion: 'e2e',
@@ -134,7 +134,7 @@ export function createFakeWslHostConnector(
         id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
       })),
     startForAdd: async () => {},
-    readOrcadPublicKey: async () => null,
+    readLoftdPublicKey: async () => null,
     connect,
     get: (distro) => active.get(key(distro)) ?? null,
     isReachable: async (distro) => !isStopped(distro) && active.has(key(distro)),

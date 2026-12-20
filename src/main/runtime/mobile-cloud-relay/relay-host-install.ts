@@ -1,16 +1,16 @@
 import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 // The cloud relay on any host: the desktop app, Electron `orca serve` and orcad.
-import { getOrcaCloudAuthConfig } from '../../loft-profiles/cloud-auth/profile-cloud-auth-config'
+import { getLoftCloudAuthConfig } from '../../loft-profiles/cloud-auth/profile-cloud-auth-config'
 import { onTeamFeatureBlockChanged } from '../../loft-profiles/cloud-auth/active-team-capabilities'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/loft-profiles/loft-cloud-team-policy'
-import type { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/loft-profiles/loft-cloud-team-policy'
+import type { LoftRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import { RELAY_HOST_CLOSE_REASON } from '../../../shared/remote-runtime/relay/relay-host-close-reason'
 import type { MobileRelayStatusPublisher } from '../../../shared/remote-runtime/relay/mobile-relay-status'
 import type { DesktopRelayService } from './desktop-relay-service'
 import { createDesktopRelayServiceInstaller } from './desktop-relay-service-installer'
 
 export type RelayHostOptions = {
-  runtimeRpc: OrcaRuntimeRpcServer
+  runtimeRpc: LoftRuntimeRpcServer
   /** This host's own data folder, so the relay serves its own Orca account and keys. */
   userDataPath: string
   appVersion: string
@@ -47,7 +47,7 @@ export function installRelayHost(options: RelayHostOptions): RelayHost {
     whenNetworkReady: options.whenNetworkReady,
     isFenced: options.isFenced,
     create: async () => {
-      const cloudAuth = getOrcaCloudAuthConfig()
+      const cloudAuth = getLoftCloudAuthConfig()
       if (!cloudAuth.configured) {
         return null
       }
@@ -65,7 +65,7 @@ export function installRelayHost(options: RelayHostOptions): RelayHost {
     }
   })
   const stopWatchingPolicy = onTeamFeatureBlockChanged(
-    ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay,
+    LOFT_CLOUD_TEAM_POLICY_FLAGS.mobileRelay,
     (blocked) => {
       if (signingOut || options.isFenced()) {
         return

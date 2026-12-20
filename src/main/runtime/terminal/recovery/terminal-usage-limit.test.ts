@@ -19,7 +19,7 @@ import {
   createClaudeAutomaticTerminalAdapter
 } from '../../session-lifecycle/projection/automatic-terminal-adapters'
 import { createCodexAutomaticTerminalAdapter } from '../../session-lifecycle/projection/codex-automatic-terminal-adapter'
-import { OrcaRuntimeWithTerminalCreateDeduplication } from '../launch/terminal-create-deduplication'
+import { LoftRuntimeWithTerminalCreateDeduplication } from '../launch/terminal-create-deduplication'
 import {
   makeMockRuntime,
   makePty,
@@ -115,7 +115,7 @@ function makeClaudeHarness(options?: {
           onSettled: followup.resolve
         }
         Reflect.apply(
-          OrcaRuntimeWithTerminalCreateDeduplication.prototype['deliverTerminalStartupFollowup'],
+          LoftRuntimeWithTerminalCreateDeduplication.prototype['deliverTerminalStartupFollowup'],
           { deliverStartupFollowup: options?.followup?.deliver ?? (async () => true) },
           [{ handle: nextPtyId }, { startupFollowup }, options?.followup?.adopted ?? false]
         )

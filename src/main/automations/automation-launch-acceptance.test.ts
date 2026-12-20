@@ -14,7 +14,7 @@ import { STRUCTURED_AGENT_SESSION_START_WAIT_MS } from '../native-chat/agent-ses
 import { TERMINAL_AGENT_START_LIMIT_MS } from './dispatch/automation-launch-steps'
 import { resolveWorktreeAddTimeoutMs } from '../git/worktrees/worktree-operation-options'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { BotGroupRuntime } from '../bots/bot-group-runtime'
 import type { BotGroupMessage } from '../../shared/bots/bot-group'
 import {
@@ -113,7 +113,7 @@ async function reusedChatService() {
       })
     }),
     ensureStructuredAgentSessionHost: async () => {}
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoftRuntimeService
   const service = new AutomationService(store, {
     terminalLauncher: {
       launch: async () => ({ workspaceId: 'r1::wt1', terminalSessionId: 'unused' }),
@@ -399,7 +399,7 @@ describe('a launch counts as taken once its agent has the prompt', () => {
       openedAgentSessionRecordStore: () => null,
       setAutomationService: () => {},
       notifyAutomationsChanged: () => {}
-    } as unknown as OrcaRuntimeService
+    } as unknown as LoftRuntimeService
     const service = createRuntimeAutomationService({
       store,
       runtime,

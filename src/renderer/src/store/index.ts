@@ -51,7 +51,7 @@ import { createCommitMessageGenerationSlice } from './slices/hosted-review/gener
 import { createPinnedTabCloseConfirmSlice } from './slices/tabs/pinned-tab-close-confirm'
 import { createRecentlyClosedTerminalTabsSlice } from './terminals/tabs/recently-closed-terminal-tabs'
 import { createRecentlyClosedTabsSlice } from './slices/tabs/recently-closed-tabs'
-import { createOrcaProfilesSlice } from './slices/loft-profiles/create-loft-profiles-slice'
+import { createLoftProfilesSlice } from './slices/loft-profiles/create-loft-profiles-slice'
 import { createNewIssueDraftSlice } from './slices/task-creation/new-issue-draft'
 import { createFeedbackDraftSlice } from './slices/feedback/feedback-draft'
 import { createTaskCreationDraftsSlice } from './slices/task-creation/task-creation-drafts'
@@ -154,7 +154,7 @@ export const useAppStore = createChunkedStore<AppState>()(
               ...createPinnedTabCloseConfirmSlice(...a),
               ...createRecentlyClosedTerminalTabsSlice(...a),
               ...createRecentlyClosedTabsSlice(...a),
-              ...createOrcaProfilesSlice(...a),
+              ...createLoftProfilesSlice(...a),
               ...createNewIssueDraftSlice(...a),
               ...createFeedbackDraftSlice(...a),
               ...createTaskCreationDraftsSlice(...a),

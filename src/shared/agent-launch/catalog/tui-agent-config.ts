@@ -1,7 +1,7 @@
 import type { TuiAgent } from './tui-agent'
 import {
-  getOrcaCliCommandNameForPlatform,
-  skipsLinuxOrcaCliRename
+  getLoftCliCommandNameForPlatform,
+  skipsLinuxLoftCliRename
 } from '../../cli/orca-cli-command-name'
 import type { TuiAgentConfig, TuiAgentConfigSource } from './tui-agent-config-types'
 import { MINIMAX_CODE_SUBCOMMANDS } from '../../agent-status/process/minimax-code-non-interactive-command'
@@ -43,9 +43,9 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     detectUnsupportedRuntimes: ['win32', 'wsl'],
     launchCmd: 'orca claude-teams',
     launchCmdByPlatform: {
-      darwin: `${getOrcaCliCommandNameForPlatform('darwin')} claude-teams`,
-      linux: `${getOrcaCliCommandNameForPlatform('linux')} claude-teams`,
-      win32: `${getOrcaCliCommandNameForPlatform('win32')} claude-teams`
+      darwin: `${getLoftCliCommandNameForPlatform('darwin')} claude-teams`,
+      linux: `${getLoftCliCommandNameForPlatform('linux')} claude-teams`,
+      win32: `${getLoftCliCommandNameForPlatform('win32')} claude-teams`
     },
     expectedProcess: 'claude',
     promptInjectionMode: 'stdin-after-start',
@@ -374,7 +374,7 @@ export function getTuiAgentLaunchCommand(
   platform: NodeJS.Platform,
   opts?: { isRemote?: boolean }
 ): string {
-  if (platform === 'linux' && skipsLinuxOrcaCliRename(opts?.isRemote)) {
+  if (platform === 'linux' && skipsLinuxLoftCliRename(opts?.isRemote)) {
     return config.launchCmd
   }
   return config.launchCmdByPlatform?.[platform] ?? config.launchCmd

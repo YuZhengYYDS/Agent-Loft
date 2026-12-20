@@ -27,8 +27,8 @@ import { RUNTIME_ENVIRONMENT_DIAGNOSTICS_CHANNEL } from '../../../shared/remote-
 import { RUNTIME_ENVIRONMENT_CATALOG_CHANGED_CHANNEL } from '../../../shared/remote-runtime/host-catalog/runtime-environment-catalog-channel'
 import { RELAYED_WSL_HOST_LIST_STALE_CHANNEL } from '../../../shared/remote-runtime/relay/relayed-wsl-host-list-channel'
 import {
-  WSL_ORCAD_ACCOUNT_NOT_APPLIED_CHANNEL,
-  type WslOrcadAccountNotAppliedEvent
+  WSL_LOFTD_ACCOUNT_NOT_APPLIED_CHANNEL,
+  type WslLoftdAccountNotAppliedEvent
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-loftd-account-notice'
 import {
   subscribeRuntimeEnvironmentFromPreload,
@@ -36,7 +36,7 @@ import {
   type RuntimeEnvironmentSubscriptionHandle
 } from '../../runtime/runtime-environment-subscriptions'
 import type { PreloadApi } from '../../api-types'
-import { managedOrcadApi } from './managed-loftd-api'
+import { managedLoftdApi } from './managed-loftd-api'
 import { runtimePortForwardsApi } from './runtime-port-forwards-api'
 import { getWslHostsApi } from '../wsl/wsl-hosts-api'
 
@@ -121,13 +121,13 @@ export const runtimeEnvironmentsApi = {
     return subscribeToIpc(RUNTIME_ENVIRONMENT_DIAGNOSTICS_CHANNEL, listener)
   },
   onWslAccountNotApplied: (
-    callback: (event: WslOrcadAccountNotAppliedEvent) => void
+    callback: (event: WslLoftdAccountNotAppliedEvent) => void
   ): (() => void) => {
     const listener = (
       _event: Electron.IpcRendererEvent,
-      data: WslOrcadAccountNotAppliedEvent
+      data: WslLoftdAccountNotAppliedEvent
     ): void => callback(data)
-    return subscribeToIpc(WSL_ORCAD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
+    return subscribeToIpc(WSL_LOFTD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
   },
   prepareBrowserClientHostPlacement: (args) =>
     ipcRenderer.invoke('runtimeEnvironments:prepareBrowserClientHostPlacement', args),
@@ -181,7 +181,7 @@ export const runtimeEnvironmentsApi = {
     }
   ): Promise<RuntimeEnvironmentSubscriptionHandle> =>
     subscribeRuntimeEnvironmentFromPreload(ipcRenderer, args, callbacks),
-  managedOrcad: managedOrcadApi,
+  managedLoftd: managedLoftdApi,
   portForwards: runtimePortForwardsApi,
   wslHosts: getWslHostsApi()
 } satisfies PreloadApi['runtimeEnvironments']

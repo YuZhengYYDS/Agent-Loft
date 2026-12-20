@@ -1,17 +1,17 @@
 import { mainSessionFetch } from '../network/main-session-fetch'
-import type { OrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
+import type { LoftCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
 
 const PROBE_TIMEOUT_MS = 10_000
 
 /** Whether Orca Cloud accepts server sign-ins; checked before any browser opens because a
  * browser-side `unauthorized_client` never reaches the host. */
-export type OrcaServerSignInProbe = (
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
+export type LoftServerSignInProbe = (
+  config: Pick<LoftCloudAuthConfig, 'apiBaseUrl'>,
   clientId: string
 ) => Promise<boolean>
 
-export async function probeOrcaServerSignIn(
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
+export async function probeLoftServerSignIn(
+  config: Pick<LoftCloudAuthConfig, 'apiBaseUrl'>,
   clientId: string
 ): Promise<boolean> {
   const url = new URL(

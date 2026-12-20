@@ -173,7 +173,7 @@ export function createPluginFrameRequestHandler(
       return notFound()
     }
     if (target.reserved) {
-      const body = await readOrcaFile(dependencies, plugin, target.segments, request.url)
+      const body = await readLoftFile(dependencies, plugin, target.segments, request.url)
       return body ? bufferedResponse(request, body.contentType, body.bytes) : notFound()
     }
     try {
@@ -281,7 +281,7 @@ export function createPluginFrameRequestHandler(
 }
 
 /** `__orca/*`: only files Orca ships, never the plugin's own files under that name. */
-async function readOrcaFile(
+async function readLoftFile(
   dependencies: PluginFrameProtocolDependencies,
   plugin: ValidDiscoveredPlugin,
   segments: readonly string[],

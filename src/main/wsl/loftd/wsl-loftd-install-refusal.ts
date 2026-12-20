@@ -3,7 +3,7 @@ import type {
   WslDistroHolder,
   WslDistroHolderEnsureResult
 } from '../discovery/wsl-distro-holder-types'
-import { WslOrcadNotInstalledError } from './wsl-loftd-connection-errors'
+import { WslLoftdNotInstalledError } from './wsl-loftd-connection-errors'
 
 /**
  * Refuses before anything is materialized or installed. A holder this connect spawned is released
@@ -23,5 +23,5 @@ export async function refuseUninstalled(
   if (held === 'spawned') {
     await holder.release(distro).catch(() => {})
   }
-  throw new WslOrcadNotInstalledError(distro)
+  throw new WslLoftdNotInstalledError(distro)
 }

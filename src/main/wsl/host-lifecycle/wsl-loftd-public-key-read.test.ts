@@ -7,7 +7,7 @@ import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store
 import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-support'
 import { readWslAccountFacts, WSL_ACCOUNT_FACTS_COMMAND } from '../loftd/wsl-loftd-account-facts'
 import { wslAccountKeysCommand } from './wsl-host-account-migration'
-import { orcadPublicKeyCommand } from './wsl-host-ssh-loftd-conflict'
+import { loftdPublicKeyCommand } from './wsl-host-ssh-loftd-conflict'
 
 const PUBLIC = 'UFVCTElDLWtleS1iYXNlNjQtUFVCTElDLWtleS0xMjM='
 const SECRET = 'U0VDUkVULWtleS1iYXNlNjQtU0VDUkVULWtleS0xMjM='
@@ -37,7 +37,7 @@ describe.skipIf(process.platform === 'win32')('reading an orcad key file in the 
     it(`prints only the public key from a ${layout} file`, () => {
       const dir = home(contents)
       // The Add-time SSH conflict read and the facts probe's key line.
-      expect(run(orcadPublicKeyCommand('$HOME'), { HOME: dir }).trim()).toBe(PUBLIC)
+      expect(run(loftdPublicKeyCommand('$HOME'), { HOME: dir }).trim()).toBe(PUBLIC)
       const [userLine = '', keyLine = '', peerLine = ''] = run(WSL_ACCOUNT_FACTS_COMMAND, {
         HOME: dir
       }).split('\n')

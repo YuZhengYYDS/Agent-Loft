@@ -18,7 +18,7 @@ import {
   createElectronHomeIsolation
 } from './electron-home-isolation'
 import type { RuntimeDesktopPairingOffer } from './paired-electron-client'
-import type { OrcaCliResult } from './compiled-orca-cli'
+import type { LoftCliResult } from './compiled-orca-cli'
 import {
   cleanPackagedInheritedEnv,
   collectCleanupFailures,
@@ -200,12 +200,12 @@ function packagedCliEntry(executablePath: string): string {
 }
 
 /** The packaged build's own CLI against the runtime whose profile is `userDataDir`. */
-export async function runPackagedOrcaCli(
+export async function runPackagedLoftCli(
   executablePath: string,
   userDataDir: string,
   args: string[],
   timeoutMs = 120_000
-): Promise<OrcaCliResult> {
+): Promise<LoftCliResult> {
   const result = await runProcess({
     program: executablePath,
     args: [packagedCliEntry(executablePath), ...args],
@@ -213,7 +213,7 @@ export async function runPackagedOrcaCli(
     timeoutMs,
     maxOutputBytes: 4 * 1024 * 1024
   })
-  let json: OrcaCliResult['json'] = null
+  let json: LoftCliResult['json'] = null
   try {
     json = JSON.parse(result.stdout)
   } catch {

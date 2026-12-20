@@ -1,22 +1,22 @@
 import type {
-  OrcaProfileCloudSummary,
-  OrcaProfileListState
+  LoftProfileCloudSummary,
+  LoftProfileListState
 } from '../../../shared/loft-profiles/loft-profiles'
 import { hasAllowedOrgMembership } from '../../../shared/loft-profiles/loft-managed-auth-gate'
 import { hostCopyEnglish, type HostCopyCode } from '../../../shared/host-copy/host-copy'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
-import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
-import { revokeOrcaCloudSession } from '../cloud-auth/profile-cloud-client'
+import type { LoftCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import { revokeLoftCloudSession } from '../cloud-auth/profile-cloud-client'
 import {
   cloudConnectLinkEpoch,
   isCloudConnectAttemptSuperseded,
   markCloudConnectAttemptLinked
 } from '../cloud-auth/profile-cloud-connect-attempts'
-import { linkOrcaProfileToCloud } from '../cloud-auth/profile-cloud-index'
+import { linkLoftProfileToCloud } from '../cloud-auth/profile-cloud-index'
 import { loadOrCreateProfileIndex, readProfileIndex } from '../profile-index-store'
-import { getOrcaProfileIndexPath } from '../profile-storage-paths'
-import type { OrcaCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
-import type { OrcaCloudSession, OrcaCloudSessionReadResult } from './profile-cloud-session-store'
+import { getLoftProfileIndexPath } from '../profile-storage-paths'
+import type { LoftCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
+import type { LoftCloudSession, LoftCloudSessionReadResult } from './profile-cloud-session-store'
 import {
   readCloudSession,
   restoreCloudSession,
@@ -44,7 +44,7 @@ export type CloudSessionCommitGuards = {
 }
 
 export type CloudSessionCommitOutcome =
-  | { status: 'committed'; list: OrcaProfileListState }
+  | { status: 'committed'; list: LoftProfileListState }
   | { status: 'cancelled' }
   | {
       status: 'refused'
@@ -55,11 +55,11 @@ export type CloudSessionCommitOutcome =
     }
 
 type CommitArgs = {
-  config: OrcaCloudAuthConfig
+  config: LoftCloudAuthConfig
   profileId: string
   userDataPath: string
   attempt: number
-  exchange: OrcaCloudSessionExchangeResponse
+  exchange: LoftCloudSessionExchangeResponse
   guards?: CloudSessionCommitGuards
 }
 
@@ -130,9 +130,9 @@ function installExchangedSession(args: CommitArgs): CloudSessionCommitOutcome {
   signInCloudSession(profileId, userDataPath, exchange, {
     requireSealed: guards.requireSealedStorage
   })
-  let list: OrcaProfileListState
+  let list: LoftProfileListState
   try {
-    list = linkOrcaProfileToCloud(profileId, exchange.cloud, userDataPath, exchange.capabilities)
+    list = linkLoftProfileToCloud(profileId, exchange.cloud, userDataPath, exchange.capabilities)
   } catch (error) {
     const published = readPublishedList(profileId, userDataPath, exchange.cloud)
     if (!published) {
@@ -154,7 +154,7 @@ function installExchangedSession(args: CommitArgs): CloudSessionCommitOutcome {
 function profileCloud(
   profileId: string,
   userDataPath: string
-): OrcaProfileCloudSummary | undefined {
+): LoftProfileCloudSummary | undefined {
   const profile = loadOrCreateProfileIndex(userDataPath).profiles.find((p) => p.id === profileId)
   if (!profile) {
     throw new Error('unknown_orca_profile')
@@ -165,9 +165,9 @@ function profileCloud(
 // A restored session must carry the identity it had, or a later reader could take it for the new
 // account's; one nobody can attribute is not restored.
 function attributed(
-  previous: OrcaCloudSessionReadResult,
-  cloud: OrcaProfileCloudSummary | undefined
-): OrcaCloudSessionReadResult {
+  previous: LoftCloudSessionReadResult,
+  cloud: LoftProfileCloudSummary | undefined
+): LoftCloudSessionReadResult {
   if (previous.status !== 'found' || previous.session.identity) {
     return previous
   }
@@ -181,10 +181,10 @@ function attributed(
 function readPublishedList(
   profileId: string,
   userDataPath: string,
-  cloud: OrcaProfileCloudSummary
-): OrcaProfileListState | null {
+  cloud: LoftProfileCloudSummary
+): LoftProfileListState | null {
   try {
-    const index = readProfileIndex(getOrcaProfileIndexPath(userDataPath))
+    const index = readProfileIndex(getLoftProfileIndexPath(userDataPath))
     const linked = index?.profiles.find((profile) => profile.id === profileId)?.cloud
     return index &&
       linked?.userId === cloud.userId &&
@@ -197,9 +197,9 @@ function readPublishedList(
 }
 
 // Best effort: a session nobody keeps should not stay live in the cloud's machine list.
-function revokeInBackground(config: OrcaCloudAuthConfig, session: OrcaCloudSession): void {
+function revokeInBackground(config: LoftCloudAuthConfig, session: LoftCloudSession): void {
   void Promise.resolve()
-    .then(() => revokeOrcaCloudSession(config, session))
+    .then(() => revokeLoftCloudSession(config, session))
     .catch(() => console.warn('[orca-account] Could not revoke an unused sign-in'))
 }
 

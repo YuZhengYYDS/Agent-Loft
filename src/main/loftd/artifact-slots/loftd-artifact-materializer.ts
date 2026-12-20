@@ -8,24 +8,24 @@ import {
   ORCAD_MOBILE_WEB_DIR,
   ORCAD_MOBILE_WEB_MANIFEST,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_SERVER_TARGET_FILENAME,
+  LOFTD_SERVER_TARGET_FILENAME,
   ORCAD_TEMPLATE_MANIFEST_FILENAME,
   ORCAD_TEMPLATE_TARGETS_DIR,
-  ORCAD_VERSION_FILENAME,
+  LOFTD_VERSION_FILENAME,
   compareCodeUnits,
-  isOrcadMobileWebAssetPath
+  isLoftdMobileWebAssetPath
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import {
   pinnedNodeRuntimeAsset,
   type NodeRuntimeTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
-import { findOrcadCachePath } from '../../node-runtime/loftd-cache-path'
+import { findLoftdCachePath } from '../../node-runtime/loftd-cache-path'
 import type { PinnedRuntimeMaterializeOptions } from '../../node-runtime/pinned-runtime-materializer'
 import {
-  readOrcadArtifactVerificationRecord,
-  type OrcadArtifactVerificationRecord
+  readLoftdArtifactVerificationRecord,
+  type LoftdArtifactVerificationRecord
 } from './loftd-artifact-verification-record'
-import { orcadArtifactSlotName } from './loftd-artifact-slot-name'
+import { loftdArtifactSlotName } from './loftd-artifact-slot-name'
 import {
   recordedSlotFromSignatures,
   rememberVerification,
@@ -40,11 +40,11 @@ import {
 } from './loftd-template-sources'
 import {
   isStandaloneBunTemplateManifest,
-  OrcadTemplateManifestSchema,
+  LoftdTemplateManifestSchema,
   resolveManifestTarget,
-  type OrcadTemplateManifest
+  type LoftdTemplateManifest
 } from './loftd-template-manifest'
-import { OrcadArtifactsUnavailableError } from '../diagnostics/loftd-host-unavailable'
+import { LoftdArtifactsUnavailableError } from '../diagnostics/loftd-host-unavailable'
 
 type MaterializeOptions = PinnedRuntimeMaterializeOptions & {
   templateDir?: string
@@ -57,19 +57,19 @@ const materializations = new Map<string, Promise<string>>()
 // Retain handed-out slots: concurrent deployments may still be reading them.
 const materializedVersions = new Set<string>()
 // Callers that trust no record on disk (SSH, local serve) remember what this process hashed.
-const processVerificationRecords = new Map<string, OrcadArtifactVerificationRecord>()
+const processVerificationRecords = new Map<string, LoftdArtifactVerificationRecord>()
 
-export function materializedOrcadArtifactVersions(): ReadonlySet<string> {
+export function materializedLoftdArtifactVersions(): ReadonlySet<string> {
   return materializedVersions
 }
 
 /** Reference the runtime separately from the verified slot. */
-export async function materializeOrcadArtifact(
+export async function materializeLoftdArtifact(
   target: NodeRuntimeTarget,
   options: MaterializeOptions = {}
 ): Promise<string> {
   options.signal?.throwIfAborted()
-  const templateDir = options.templateDir ?? resolveOrcadTemplateDir()
+  const templateDir = options.templateDir ?? resolveLoftdTemplateDir()
   const cacheRoot =
     options.cacheRoot ?? join(getAppEnvironment().getPath('userData'), 'orcad-artifacts')
   const trustVerificationRecord = options.trustVerificationRecord === true
@@ -80,7 +80,7 @@ export async function materializeOrcadArtifact(
     return waitForPromiseWithSignal(existing, options.signal)
   }
   // Cancellation detaches one caller; the bounded cache fill still serves other deployments.
-  const pending = assembleOrcadArtifact({
+  const pending = assembleLoftdArtifact({
     templateDir,
     cacheRoot,
     target,
@@ -90,11 +90,11 @@ export async function materializeOrcadArtifact(
   return waitForPromiseWithSignal(pending, options.signal)
 }
 
-export async function assembleOrcadArtifact(args: {
+export async function assembleLoftdArtifact(args: {
   templateDir: string
   cacheRoot: string
   target: NodeRuntimeTarget
-  manifest?: OrcadTemplateManifest
+  manifest?: LoftdTemplateManifest
   now?: () => number
   /** Disabled for SSH/local serve: no record on disk, only what this process already hashed. */
   trustVerificationRecord?: boolean
@@ -112,7 +112,7 @@ export async function assembleOrcadArtifact(args: {
   const targetRoot = join(args.cacheRoot, args.target)
   const nowMs = (args.now ?? Date.now)()
   const record = trust
-    ? await readOrcadArtifactVerificationRecord(targetRoot)
+    ? await readLoftdArtifactVerificationRecord(targetRoot)
     : (processVerificationRecords.get(targetRoot) ?? null)
   const identity = await verifiedArtifactIdentity(sources, expected, record, nowMs)
   const remember = (slot: Parameters<typeof rememberVerification>[3]): Promise<void> =>
@@ -127,9 +127,9 @@ export async function assembleOrcadArtifact(args: {
     record && record.contentDigest === identity.contentDigest && sameHashes(record, sourceHashes)
       ? record.slot
       : null
-  let verifiedSlot: OrcadArtifactVerificationRecord['slot'] = null
-  const cached = await findOrcadCachePath(
-    (attempt) => join(targetRoot, orcadArtifactSlotName(fullVersion, attempt)),
+  let verifiedSlot: LoftdArtifactVerificationRecord['slot'] = null
+  const cached = await findLoftdCachePath(
+    (attempt) => join(targetRoot, loftdArtifactSlotName(fullVersion, attempt)),
     async (path) => {
       if (await slotMatchesRecord(path, fullVersion, sources, recordedSlot, nowMs)) {
         verifiedSlot = recordedSlot
@@ -168,7 +168,7 @@ export async function assembleOrcadArtifact(args: {
         await chmod(destination, 0o755)
       }
     }
-    await writeFile(join(stagingDir, ORCAD_VERSION_FILENAME), `${fullVersion}\n`, { mode: 0o600 })
+    await writeFile(join(stagingDir, LOFTD_VERSION_FILENAME), `${fullVersion}\n`, { mode: 0o600 })
     if (!(await verifyCompleteArtifact(stagingDir, fullVersion, sources, sourceHashes, nowMs))) {
       throw new Error('Orcad artifact sources changed while copying')
     }
@@ -190,7 +190,7 @@ export async function assembleOrcadArtifact(args: {
 }
 
 /** Read asset names from the verified template manifest without extra WSL-wake file reads. */
-function templateMobileWebAssets(manifest: OrcadTemplateManifest): string[] {
+function templateMobileWebAssets(manifest: LoftdTemplateManifest): string[] {
   const prefix = `${ORCAD_MOBILE_WEB_DIR}/`
   if (
     manifest.schemaVersion === 5 &&
@@ -204,7 +204,7 @@ function templateMobileWebAssets(manifest: OrcadTemplateManifest): string[] {
   )
   // Asset names become slot copy destinations; reject paths that escape.
   const unsafe = assets.find(
-    (filename) => !isOrcadMobileWebAssetPath(filename.slice(prefix.length))
+    (filename) => !isLoftdMobileWebAssetPath(filename.slice(prefix.length))
   )
   if (unsafe) {
     throw new Error(`Packaged orcad template names an unsafe page asset: ${unsafe}`)
@@ -212,8 +212,8 @@ function templateMobileWebAssets(manifest: OrcadTemplateManifest): string[] {
   return assets.sort(compareCodeUnits)
 }
 
-async function readTemplateManifest(templateDir: string): Promise<OrcadTemplateManifest> {
-  return OrcadTemplateManifestSchema.parse(
+async function readTemplateManifest(templateDir: string): Promise<LoftdTemplateManifest> {
+  return LoftdTemplateManifestSchema.parse(
     JSON.parse(await readFile(join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME), 'utf8'))
   )
 }
@@ -221,12 +221,12 @@ async function readTemplateManifest(templateDir: string): Promise<OrcadTemplateM
 async function verifyTemplateMarkers(
   templateDir: string,
   target: NodeRuntimeTarget,
-  manifest: OrcadTemplateManifest
+  manifest: LoftdTemplateManifest
 ): Promise<void> {
   const resolvedTarget = resolveManifestTarget(manifest, target)
   const targetDir = join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR, resolvedTarget)
   if (
-    (await readFile(join(targetDir, ORCAD_SERVER_TARGET_FILENAME), 'utf8')).trim() !==
+    (await readFile(join(targetDir, LOFTD_SERVER_TARGET_FILENAME), 'utf8')).trim() !==
     resolvedTarget
   ) {
     throw new Error(`Packaged orcad template target identity does not match ${resolvedTarget}`)
@@ -244,10 +244,10 @@ async function verifyTemplateMarkers(
   }
 }
 
-export function getOrcadTemplateCandidates(): string[] {
+export function getLoftdTemplateCandidates(): string[] {
   const candidates: string[] = []
   const configuredOverride =
-    process.env.AGENT_LOFT_ORCAD_TEMPLATE_PATH ?? process.env.ORCA_ORCAD_TEMPLATE_PATH
+    process.env.AGENT_LOFT_LOFTD_TEMPLATE_PATH ?? process.env.ORCA_ORCAD_TEMPLATE_PATH
   if (configuredOverride) {
     candidates.push(configuredOverride)
   }
@@ -262,19 +262,19 @@ export function getOrcadTemplateCandidates(): string[] {
   return [...new Set(candidates)]
 }
 
-export function hasOrcadTemplate(): boolean {
-  return getOrcadTemplateCandidates().some((candidate) => existsSync(candidate))
+export function hasLoftdTemplate(): boolean {
+  return getLoftdTemplateCandidates().some((candidate) => existsSync(candidate))
 }
 
-function resolveOrcadTemplateDir(): string {
-  const found = getOrcadTemplateCandidates().find((candidate) => existsSync(candidate))
+function resolveLoftdTemplateDir(): string {
+  const found = getLoftdTemplateCandidates().find((candidate) => existsSync(candidate))
   if (!found) {
-    throw new OrcadArtifactsUnavailableError('The packaged orcad deployment template is missing')
+    throw new LoftdArtifactsUnavailableError('The packaged orcad deployment template is missing')
   }
   return found
 }
 
-export function resetOrcadArtifactMaterializationsForTests(): void {
+export function resetLoftdArtifactMaterializationsForTests(): void {
   materializations.clear()
   processVerificationRecords.clear()
 }

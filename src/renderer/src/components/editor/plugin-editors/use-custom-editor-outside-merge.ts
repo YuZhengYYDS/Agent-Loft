@@ -14,7 +14,7 @@ import {
 } from '../save/queue/editor-save-disk-precondition'
 import type { CustomEditorHost } from './plugin-custom-editor-host-types'
 import {
-  ORCA_EDITOR_FILE_SAVED_EVENT,
+  LOFT_EDITOR_FILE_SAVED_EVENT,
   type EditorFileSavedDetail
 } from '../autosave/editor-autosave'
 
@@ -143,7 +143,7 @@ export async function mergeOutsideChangeIntoEditor(
     // The tab's saved text (what its dirty state compares to) is now this disk text, as after a
     // save; otherwise typing back to the old ancestor would look clean while disk differs.
     window.dispatchEvent(
-      new CustomEvent<EditorFileSavedDetail>(ORCA_EDITOR_FILE_SAVED_EVENT, {
+      new CustomEvent<EditorFileSavedDetail>(LOFT_EDITOR_FILE_SAVED_EVENT, {
         detail: { fileId, content: disk, recordViewIds: [fileId] }
       })
     )

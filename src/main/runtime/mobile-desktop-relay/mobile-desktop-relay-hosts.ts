@@ -1,5 +1,5 @@
 import type { RelayedClientAudience } from '../../../shared/remote-runtime/relay/relayed-client-audience'
-import type { ManagedOrcadDeploymentSummary } from '../../../shared/execution-host/managed-loftd-execution-host'
+import type { ManagedLoftdDeploymentSummary } from '../../../shared/execution-host/managed-loftd-execution-host'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { RuntimeEnvironmentSource } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { RuntimeEnvironmentStatus } from '../../../shared/remote-runtime/host-status/runtime-host-status'
@@ -25,7 +25,7 @@ export type MobileDesktopRelayHostListing = {
   id: string
   name: string
   source?: RuntimeEnvironmentSource
-  orcadDeployment?: ManagedOrcadDeploymentSummary | null
+  loftdDeployment?: ManagedLoftdDeploymentSummary | null
   /** This desktop's own WSL host's distro; absent for any other server. */
   wslDistro?: string
   pairingRevision: number

@@ -1,6 +1,6 @@
 import * as pdfjsLib from 'pdfjs-dist'
 import { buildPdfJsDocumentOptions } from './pdf-js-document-options'
-import { createOrcaMediaRangeTransport } from './pdf-loft-media-range-transport'
+import { createLoftMediaRangeTransport } from './pdf-loft-media-range-transport'
 import { translate } from '@/i18n/i18n'
 
 type PdfLoadingTask = ReturnType<typeof pdfjsLib.getDocument>
@@ -75,7 +75,7 @@ export function createPdfDocumentLoader({
         'url' in source
           ? source.length
             ? {
-                range: createOrcaMediaRangeTransport(source.url, source.length, (error) =>
+                range: createLoftMediaRangeTransport(source.url, source.length, (error) =>
                   failRange(error)
                 )
               }

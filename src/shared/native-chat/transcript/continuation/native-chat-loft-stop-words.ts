@@ -1,8 +1,8 @@
-import type { AgentSessionOrcaStopCause } from '../../../agent-session/lifecycle/stopping/agent-session-loft-stop'
+import type { AgentSessionLoftStopCause } from '../../../agent-session/lifecycle/stopping/agent-session-loft-stop'
 import { joinSentences } from '../../../text/sentence-joining'
 
 /** English pieces; desktop translates each with the same fallback, the phone keeps English. */
-export const NATIVE_CHAT_ORCA_STOP_COPY = {
+export const NATIVE_CHAT_LOFT_STOP_COPY = {
   update: 'Agent Loft on {{machine}} restarted for an update while this response was in progress.',
   quit: 'Agent Loft on {{machine}} was closed while this response was in progress.',
   crash: 'Agent Loft on {{machine}} stopped unexpectedly while this response was in progress.',
@@ -14,20 +14,20 @@ export const NATIVE_CHAT_ORCA_STOP_COPY = {
   unnamedServer: 'the remote server'
 } as const
 
-export type NativeChatOrcaStopCopyId = keyof typeof NATIVE_CHAT_ORCA_STOP_COPY
-export type NativeChatOrcaStopSay = (id: NativeChatOrcaStopCopyId, machine?: string) => string
+export type NativeChatLoftStopCopyId = keyof typeof NATIVE_CHAT_LOFT_STOP_COPY
+export type NativeChatLoftStopSay = (id: NativeChatLoftStopCopyId, machine?: string) => string
 
-export const sayNativeChatOrcaStopEnglish: NativeChatOrcaStopSay = (id, machine) =>
+export const sayNativeChatLoftStopEnglish: NativeChatLoftStopSay = (id, machine) =>
   machine === undefined
-    ? NATIVE_CHAT_ORCA_STOP_COPY[id]
-    : NATIVE_CHAT_ORCA_STOP_COPY[id].replace('{{machine}}', () => machine)
+    ? NATIVE_CHAT_LOFT_STOP_COPY[id]
+    : NATIVE_CHAT_LOFT_STOP_COPY[id].replace('{{machine}}', () => machine)
 
 /** Base wording on host continuation support so the sentence stays stable as the button changes. */
-export function nativeChatOrcaStopRowText(
-  cause: AgentSessionOrcaStopCause,
+export function nativeChatLoftStopRowText(
+  cause: AgentSessionLoftStopCause,
   machine: string,
   options: { continueAvailable: boolean; remoteHost: boolean },
-  say: NativeChatOrcaStopSay = sayNativeChatOrcaStopEnglish
+  say: NativeChatLoftStopSay = sayNativeChatLoftStopEnglish
 ): string {
   // The unnamed server's words fit after "Orca on", not at a sentence's start.
   const unnamedReboot = cause === 'reboot' && machine === say('unnamedServer')

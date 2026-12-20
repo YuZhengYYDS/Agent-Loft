@@ -1,16 +1,16 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
+import type { LoftCloudAuthConfig } from './profile-cloud-auth-config'
 import { getActiveManagedPolicy } from '../managed-policy/managed-policy-state'
 import { serveHeldLoopbackCallback } from './loopback-callback'
 import {
-  orcaCallbackReceivedPage,
-  orcaCloudCallbackOutcome,
-  type OrcaCloudCallbackOutcome
+  loftCallbackReceivedPage,
+  loftCloudCallbackOutcome,
+  type LoftCloudCallbackOutcome
 } from './profile-cloud-callback-page'
 
-export type OrcaCloudAuthorizationCode = {
+export type LoftCloudAuthorizationCode = {
   code: string
   codeVerifier: string
   nonce: string
@@ -18,9 +18,9 @@ export type OrcaCloudAuthorizationCode = {
   state: string
 }
 
-export type OrcaCloudBrowserReturn = OrcaCloudAuthorizationCode & {
+export type LoftCloudBrowserReturn = LoftCloudAuthorizationCode & {
   /** Ends the browser tab with the real outcome; only the first answer counts. */
-  respond: (outcome: OrcaCloudCallbackOutcome) => void
+  respond: (outcome: LoftCloudCallbackOutcome) => void
 }
 
 const AUTH_TIMEOUT_MS = 5 * 60 * 1000
@@ -39,7 +39,7 @@ function createCodeChallenge(verifier: string): string {
 }
 
 /** The secret half (verifier) stays with the host that redeems the code; the rest goes into the link. */
-export function createOrcaCloudPkceSecrets(): {
+export function createLoftCloudPkceSecrets(): {
   codeVerifier: string
   codeChallenge: string
   nonce: string
@@ -54,26 +54,26 @@ export function createOrcaCloudPkceSecrets(): {
   }
 }
 
-export function beginOrcaCloudPkceFlow(
-  config: OrcaCloudAuthConfig,
+export function beginLoftCloudPkceFlow(
+  config: LoftCloudAuthConfig,
   localProfileId: string,
   options: {
     openBrowser: (url: string) => Promise<void>
     onAuthorizeUrl?: (url: string) => void
     signal?: AbortSignal
   }
-): Promise<OrcaCloudBrowserReturn> {
-  const { codeVerifier, codeChallenge, nonce, state } = createOrcaCloudPkceSecrets()
+): Promise<LoftCloudBrowserReturn> {
+  const { codeVerifier, codeChallenge, nonce, state } = createLoftCloudPkceSecrets()
   let redirectUri = ''
 
-  const returned = serveHeldLoopbackCallback<OrcaCloudAuthorizationCode>({
+  const returned = serveHeldLoopbackCallback<LoftCloudAuthorizationCode>({
     path: '/auth/callback',
     timeoutMs: AUTH_TIMEOUT_MS,
     signal: options.signal,
     // The tab waits for the code exchange so it never claims a sign-in the app did not finish.
     hold: {
-      received: orcaCallbackReceivedPage(),
-      pending: orcaCloudCallbackOutcome({
+      received: loftCallbackReceivedPage(),
+      pending: loftCloudCallbackOutcome({
         status: 'failed',
         error: 'orca_cloud_auth_response_timeout'
       }),
@@ -139,6 +139,6 @@ export function beginOrcaCloudPkceFlow(
   })
   return returned.then(({ value, answer }) => ({
     ...value,
-    respond: (outcome) => answer(orcaCloudCallbackOutcome(outcome))
+    respond: (outcome) => answer(loftCloudCallbackOutcome(outcome))
   }))
 }

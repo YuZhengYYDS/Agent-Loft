@@ -24,8 +24,8 @@ import {
 import { openRemoteRuntimeWebSocket } from '../../../../shared/remote-runtime/requests/remote-runtime-request-websocket'
 import { defineStreamingMethod } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../loft-runtime'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoftRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeRpcServer } from './runtime-rpc'
 
 // Echoes each binary frame back with its own tag, until its connection goes away.
 const echo = defineStreamingMethod({
@@ -88,8 +88,8 @@ afterEach(async () => {
 
 async function connect(clientCapabilities: string[]) {
   const userDataPath = mkdtempSync(join(tmpdir(), 'orca-binary-channels-'))
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const server = new LoftRuntimeRpcServer({
+    runtime: new LoftRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0,

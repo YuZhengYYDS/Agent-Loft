@@ -1,5 +1,5 @@
 import { ORCHESTRATION_READINESS_TIMEOUT_MS } from '../../../shared/orchestration/orchestration-timing-budgets'
-import type { OrcaRuntimeService } from '../loft-runtime'
+import type { LoftRuntimeService } from '../loft-runtime'
 import {
   TerminalWorkerRestartResume,
   type TerminalWorkerRestartResumeDeps
@@ -10,10 +10,10 @@ import {
   paneConversation,
   paneLiveSessions
 } from '../orchestration/workers/restart-resume/pane-runs-conversation'
-import { OrcaRuntimeWithWindowlessTerminalActivity } from '../sidebar-inputs/temporal/loft-runtime-windowless-terminal-activity'
+import { LoftRuntimeWithWindowlessTerminalActivity } from '../sidebar-inputs/temporal/loft-runtime-windowless-terminal-activity'
 
 type RestartResumeRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'resumeAgentSessionInWorkspace'
   | 'getOrchestrationDispatchAuthority'
   | 'getTerminalPaneKey'
@@ -40,7 +40,7 @@ export function unrefTimer(run: () => void, delayMs: number): { cancel: () => vo
 /** Like a start's brief, the continue prompt's Enter is held while it would answer a dialog or
  *  submit someone's typing. */
 export async function sendRestartContinuePrompt(
-  runtime: Pick<OrcaRuntimeService, 'sendTerminalAgentPrompt'>,
+  runtime: Pick<LoftRuntimeService, 'sendTerminalAgentPrompt'>,
   handle: string,
   prompt: string,
   requestId: string
@@ -120,7 +120,7 @@ function createTerminalWorkerRestartResume(
 }
 
 /** Holds the terminal-worker restart resume, built once every terminal and launch method it uses exists. */
-export abstract class OrcaRuntimeWithTerminalWorkerRestartResume extends OrcaRuntimeWithWindowlessTerminalActivity {
+export abstract class LoftRuntimeWithTerminalWorkerRestartResume extends LoftRuntimeWithWindowlessTerminalActivity {
   private offersNoticeQueued = false
   protected readonly terminalWorkerRestartResume = createTerminalWorkerRestartResume(this, {
     resumeWorkOnRestart: () => this.store?.getSettings?.()?.nativeChatResumeWorkOnRestart === true,

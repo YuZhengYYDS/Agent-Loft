@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AgentPermissionChoice } from '../../../../../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import * as appEnvironment from '../../../../../../../shared/app-lifecycle/app-environment'
 import { windowsSandboxCliEscalationRule } from '../../../../../../../shared/cli/windows-sandbox-cli-escalation'
-import { OrcaRuntimeService } from '../../../../../loft-runtime'
+import { LoftRuntimeService } from '../../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { deliverWorkerDispatchPreamble } from './readiness/deliver-worker-dispatch-preamble'
 
@@ -58,10 +58,10 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
         terminalOwnership: 'created'
       })
 
-      const runtime = new OrcaRuntimeService(null)
+      const runtime = new LoftRuntimeService(null)
       vi.spyOn(runtime, 'requireStore').mockReturnValue(
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture supplies only the store methods read by brief pointer delivery.
-        makeWindowsStore(permission) as unknown as ReturnType<OrcaRuntimeService['requireStore']>
+        makeWindowsStore(permission) as unknown as ReturnType<LoftRuntimeService['requireStore']>
       )
       runtime.setOrchestrationDb(db)
       const sent: string[] = []

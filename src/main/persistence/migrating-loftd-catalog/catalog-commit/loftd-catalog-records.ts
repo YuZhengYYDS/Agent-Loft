@@ -1,18 +1,18 @@
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import {
-  serializeOrcadMigrationValue,
-  type OrcadMigrationImportReceipt,
-  type OrcadMigrationManifest
+  serializeLoftdMigrationValue,
+  type LoftdMigrationImportReceipt,
+  type LoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { isRepoOnCatalogHost } from '../../../../shared/execution-host/execution-host'
-import { assertOrcadMigrationStagedCatalogClaims } from './loftd-staged-catalog-claims'
+import { assertLoftdMigrationStagedCatalogClaims } from './loftd-staged-catalog-claims'
 import {
-  toOrcadDestinationFolderWorkspace,
-  toOrcadDestinationProjectGroup,
-  toOrcadDestinationRepository
+  toLoftdDestinationFolderWorkspace,
+  toLoftdDestinationProjectGroup,
+  toLoftdDestinationRepository
 } from '../destination/loftd-destination-catalog-projection'
 import {
   syncProjectHostSetupCompatibilityState,
@@ -20,25 +20,25 @@ import {
 } from '../../loading-store/project-catalog/repo-lifecycle-operations'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
 import {
-  applyPreparedOrcadMigrationDormantState,
-  prepareOrcadMigrationDormantState,
-  type PreparedOrcadMigrationDormantState
+  applyPreparedLoftdMigrationDormantState,
+  prepareLoftdMigrationDormantState,
+  type PreparedLoftdMigrationDormantState
 } from '../destination/loftd-dormant-state-records'
-import { sameOrcadRepositoryConfiguration, selectNewRows } from './loftd-catalog-row-identity'
+import { sameLoftdRepositoryConfiguration, selectNewRows } from './loftd-catalog-row-identity'
 
-export type PreparedOrcadMigrationCatalog = {
+export type PreparedLoftdMigrationCatalog = {
   repositories: Repo[]
   projectGroups: ProjectGroup[]
   folderWorkspaces: FolderWorkspace[]
   newRepositories: Repo[]
   newProjectGroups: ProjectGroup[]
   newFolderWorkspaces: FolderWorkspace[]
-  dormantState: PreparedOrcadMigrationDormantState
+  dormantState: PreparedLoftdMigrationDormantState
 }
 
-export function assertSameOrcadMigrationManifest(
-  staged: OrcadMigrationManifest,
-  requested: OrcadMigrationManifest
+export function assertSameLoftdMigrationManifest(
+  staged: LoftdMigrationManifest,
+  requested: LoftdMigrationManifest
 ): void {
   if (staged.manifestSha256 !== requested.manifestSha256) {
     throw new Error('orcad_migration_id_reused_with_different_manifest')
@@ -46,19 +46,19 @@ export function assertSameOrcadMigrationManifest(
 }
 
 // No live PTY migrates, so compare the incoming dormant session as is.
-export function prepareOrcadMigrationCatalog(
-  manifest: OrcadMigrationManifest,
+export function prepareLoftdMigrationCatalog(
+  manifest: LoftdMigrationManifest,
   state: StoreRuntimeState['state']
-): PreparedOrcadMigrationCatalog {
-  assertOrcadMigrationStagedCatalogClaims(manifest, state.orcadMigrationStagedCatalogs ?? [])
-  const repositories = manifest.payload.repositories.map(toOrcadDestinationRepository)
-  const projectGroups = manifest.payload.projectGroups.map(toOrcadDestinationProjectGroup)
-  const folderWorkspaces = manifest.payload.folderWorkspaces.map(toOrcadDestinationFolderWorkspace)
+): PreparedLoftdMigrationCatalog {
+  assertLoftdMigrationStagedCatalogClaims(manifest, state.loftdMigrationStagedCatalogs ?? [])
+  const repositories = manifest.payload.repositories.map(toLoftdDestinationRepository)
+  const projectGroups = manifest.payload.projectGroups.map(toLoftdDestinationProjectGroup)
+  const folderWorkspaces = manifest.payload.folderWorkspaces.map(toLoftdDestinationFolderWorkspace)
   const newRepositories = selectNewRows(
     repositories,
     state.repos,
     catalogConflict('repository'),
-    sameOrcadRepositoryConfiguration
+    sameLoftdRepositoryConfiguration
   )
   const newProjectGroups = selectNewRows(
     projectGroups,
@@ -77,7 +77,7 @@ export function prepareOrcadMigrationCatalog(
     folderWorkspaces,
     existingProjectGroups: state.projectGroups
   })
-  const dormantState = prepareOrcadMigrationDormantState(manifest, state)
+  const dormantState = prepareLoftdMigrationDormantState(manifest, state)
   return {
     repositories,
     projectGroups,
@@ -89,23 +89,23 @@ export function prepareOrcadMigrationCatalog(
   }
 }
 
-export function applyPreparedOrcadMigrationCatalog(
-  prepared: PreparedOrcadMigrationCatalog,
+export function applyPreparedLoftdMigrationCatalog(
+  prepared: PreparedLoftdMigrationCatalog,
   state: StoreRuntimeState['state'],
   repos: RepoLifecycleOperations
 ): void {
   state.projectGroups.push(...prepared.newProjectGroups)
   state.repos.push(...prepared.newRepositories)
   state.folderWorkspaces.push(...prepared.newFolderWorkspaces)
-  applyPreparedOrcadMigrationDormantState(prepared.dormantState, state)
+  applyPreparedLoftdMigrationDormantState(prepared.dormantState, state)
   if (prepared.newRepositories.length > 0) {
     syncProjectHostSetupCompatibilityState(repos)
   }
 }
 
-export function assertOrcadMigrationReceiptMatchesManifest(
-  receipt: OrcadMigrationImportReceipt,
-  manifest: OrcadMigrationManifest
+export function assertLoftdMigrationReceiptMatchesManifest(
+  receipt: LoftdMigrationImportReceipt,
+  manifest: LoftdMigrationManifest
 ): void {
   const expected = {
     source: manifest.source,
@@ -119,7 +119,7 @@ export function assertOrcadMigrationReceiptMatchesManifest(
     projectGroupIds: receipt.projectGroupIds,
     folderWorkspaceIds: receipt.folderWorkspaceIds
   }
-  if (serializeOrcadMigrationValue(actual) !== serializeOrcadMigrationValue(expected)) {
+  if (serializeLoftdMigrationValue(actual) !== serializeLoftdMigrationValue(expected)) {
     throw new Error('orcad_migration_receipt_manifest_mismatch')
   }
 }

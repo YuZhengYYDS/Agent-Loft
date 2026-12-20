@@ -1,5 +1,5 @@
 import {
-  botGroupOrcaContinue,
+  botGroupLoftContinue,
   botGroupSendOperation,
   isBotGroupMemberSession,
   type BotGroup,
@@ -57,7 +57,7 @@ export async function groupPeerScope(
   const joined =
     rootOperation && sent && sent !== rootOperation && person(rootOperation) && person(sent)
   const operationId =
-    (submission && botGroupOrcaContinue(submission)) || joined ? sent : rootOperation
+    (submission && botGroupLoftContinue(submission)) || joined ? sent : rootOperation
   const message = operationId ? groups.store.operationMessage(operationId) : null
   const turn = message?.turns.find(
     (turn) => turn.operationId === operationId && turn.sessionId === sessionId

@@ -1,6 +1,6 @@
 import { clampOrchestrationAskTimeoutMs } from '../../../../../shared/orchestration/mailbox/orchestration-ask-timeout'
 import type { RpcRequest } from '../../core'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import '../../../orchestration/db/orchestration-db'
 import { LEGACY_CONTRACT_VERSION } from '../../../orchestration/db/contract-constants'
@@ -17,7 +17,7 @@ import {
 } from './orchestration-legacy-operation'
 
 export async function handleLegacyAsk(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   authority: LegacyCompatibilityAuthority
   request: RpcRequest
   params: LegacyAskParams

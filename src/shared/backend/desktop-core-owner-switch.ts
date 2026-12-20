@@ -27,4 +27,4 @@ export const ORCA_DESKTOP_CORE_OWNER: DesktopCoreOwner =
       ? 'backend'
       : 'main'
     : readDesktopCoreOwner()
-export const ORCA_DESKTOP_CORE_OWNER_IS_BACKEND = ORCA_DESKTOP_CORE_OWNER === 'backend'
+export const LOFT_DESKTOP_CORE_OWNER_IS_BACKEND = ORCA_DESKTOP_CORE_OWNER === 'backend'

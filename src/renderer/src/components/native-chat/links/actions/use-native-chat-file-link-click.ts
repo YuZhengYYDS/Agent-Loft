@@ -18,7 +18,7 @@ import type { NativeChatFileLinkContext } from './native-chat-file-link-context'
 import { nativeChatPlainLinkClickBehavior } from './native-chat-link-click-behavior'
 import {
   showFileLinkUnresolvedToast,
-  showFileOrcaBrowserOpenFailureToast
+  showFileLoftBrowserOpenFailureToast
 } from './native-chat-file-link-toasts'
 import {
   nativeChatFileLinkActions,
@@ -111,7 +111,7 @@ function openNativeChatFileHref(
     ...(options.explicitDestination
       ? {
           explicitDestination: options.explicitDestination,
-          onBrowserOpenFailure: () => showFileOrcaBrowserOpenFailureToast(target.absolutePath)
+          onBrowserOpenFailure: () => showFileLoftBrowserOpenFailureToast(target.absolutePath)
         }
       : {})
   })

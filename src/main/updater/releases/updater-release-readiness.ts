@@ -179,7 +179,7 @@ async function getReleaseAssetReadiness(
   return (await raceWithAbort(load, signal)) ?? 'unavailable'
 }
 
-export const ORCA_SERVER_SHA256SUMS_ASSET = 'orca-server-sha256sums.txt'
+export const LOFT_SERVER_SHA256SUMS_ASSET = 'orca-server-sha256sums.txt'
 
 export function isLinuxHeadlessServerTarget(target: {
   hostPlatform?: NodeJS.Platform
@@ -194,7 +194,7 @@ export async function probeRemoteServerTagReadiness(
   signal?: AbortSignal
 ): Promise<PlatformManifestStatus> {
   const assetNames = isLinuxHeadlessServerTarget(target)
-    ? [ORCA_SERVER_SHA256SUMS_ASSET]
+    ? [LOFT_SERVER_SHA256SUMS_ASSET]
     : target.hostPlatform
       ? getUpdateManifestNamesForPlatform(target.hostPlatform)
       : []

@@ -1,16 +1,16 @@
 // Sentinels skip noisy login profiles; base64 framing prevents PowerShell text decoding from corrupting bytes.
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
-  orcadPosixNodeRuntimeGlobs,
-  orcadPosixStandaloneBinaryGlobs
+  loftdPosixNodeRuntimeGlobs,
+  loftdPosixStandaloneBinaryGlobs
 } from '../install/loftd-node-runtime-globs'
 
-export type OrcadStdioBridgeMode = 'raw' | 'base64'
+export type LoftdStdioBridgeMode = 'raw' | 'base64'
 
 export const ORCAD_STDIO_BRIDGE_READY = 'ORCA-STDIO-BRIDGE READY'
 // Refused server ports do not mean the bridge runtime is missing.
 export const ORCAD_STDIO_BRIDGE_REFUSED = 'ORCA-STDIO-BRIDGE REFUSED'
-export const ORCAD_STDIO_BRIDGE_NO_NODE = 'ORCA-STDIO-BRIDGE NO_NODE'
+export const LOFTD_STDIO_BRIDGE_NO_NODE = 'ORCA-STDIO-BRIDGE NO_NODE'
 const HALF_CLOSE_GRACE_MS = 30_000
 
 const text = JSON.stringify
@@ -63,10 +63,10 @@ export const ORCAD_STDIO_BRIDGE_FUNCTION = `function orcadStdioBridge(port, mode
 }`
 
 /** Shared machine homes may contain other architectures' runtimes; self-test before exec. */
-export function orcadPosixStdioBridgeCommand(port: number): string {
+export function loftdPosixStdioBridgeCommand(port: number): string {
   const script = `${ORCAD_STDIO_BRIDGE_FUNCTION}\norcadStdioBridge(Number(process.argv[1]), 'raw')`
-  const [runtimeStore, machineRuntimeStores] = orcadPosixNodeRuntimeGlobs()
-  const [standaloneSlots, machineStandaloneSlots] = orcadPosixStandaloneBinaryGlobs()
+  const [runtimeStore, machineRuntimeStores] = loftdPosixNodeRuntimeGlobs()
+  const [standaloneSlots, machineStandaloneSlots] = loftdPosixStandaloneBinaryGlobs()
   return [
     `for runtime in ${runtimeStore}`,
     `${machineRuntimeStores}; do`,
@@ -81,7 +81,7 @@ export function orcadPosixStdioBridgeCommand(port: number): string {
     `exec "$runtime" --orca-internal-child stdio-bridge ${String(port)};`,
     `elif BUN_BE_BUN=1 "$runtime" --config=/dev/null --no-env-file -e 0 >/dev/null 2>&1; then`,
     `exec env BUN_BE_BUN=1 "$runtime" --config=/dev/null --no-env-file -e ${quotePosixShell(script)} ${String(port)}; fi; fi;`,
-    `done; echo ${quotePosixShell(ORCAD_STDIO_BRIDGE_NO_NODE)}; exit 127`
+    `done; echo ${quotePosixShell(LOFTD_STDIO_BRIDGE_NO_NODE)}; exit 127`
   ].join(' ')
 }
 
@@ -92,7 +92,7 @@ export function orcadPosixStdioBridgeCommand(port: number): string {
  * 0.9 when there is no `gnucat`, and refused dials all fall through to the Node bridge, which
  * reports the refusal sentinel.
  */
-export function orcadBashStdioBridgeCommand(port: number): string {
+export function loftdBashStdioBridgeCommand(port: number): string {
   const relay = [
     // POSIXLY_CORRECT would make a failed `exec` redirection exit the shell before the fallback.
     'set +o posix; relay_cat=cat;',
@@ -114,7 +114,7 @@ export function orcadBashStdioBridgeCommand(port: number): string {
   ].join(' ')
   // Carry the Node bridge once, as data both shells can run.
   return [
-    `orca_node_bridge=${quotePosixShell(orcadPosixStdioBridgeCommand(port))};`,
+    `orca_node_bridge=${quotePosixShell(loftdPosixStdioBridgeCommand(port))};`,
     'if command -v bash >/dev/null 2>&1; then unset BASH_ENV;',
     `exec bash -c ${quotePosixShell(relay)} orca-stdio-bridge "$orca_node_bridge"; fi;`,
     'eval "$orca_node_bridge"'

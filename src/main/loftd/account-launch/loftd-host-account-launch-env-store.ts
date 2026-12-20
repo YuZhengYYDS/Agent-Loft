@@ -6,13 +6,13 @@ import {
   HostAccountLaunchEnvParams,
   type HostAccountLaunchEnv
 } from '../../../shared/agent-launch/startup/host-account-launch-env'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
-import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
+import { isWslHostLoftdProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { createWslHostClaudeProfileRefresh } from './loftd-wsl-host-claude-profile-refresh'
 
 const FILE_NAME = 'host-account-launch-env.json'
 
-export function readOrcadHostAccountLaunchEnv(userDataPath: string): HostAccountLaunchEnv | null {
+export function readLoftdHostAccountLaunchEnv(userDataPath: string): HostAccountLaunchEnv | null {
   let raw: string
   try {
     raw = readFileSync(join(userDataPath, FILE_NAME), 'utf8')
@@ -27,7 +27,7 @@ export function readOrcadHostAccountLaunchEnv(userDataPath: string): HostAccount
   }
 }
 
-export function writeOrcadHostAccountLaunchEnv(
+export function writeLoftdHostAccountLaunchEnv(
   userDataPath: string,
   launchEnv: HostAccountLaunchEnv
 ): void {
@@ -42,16 +42,16 @@ export function writeOrcadHostAccountLaunchEnv(
   }
 }
 
-export function restoreOrcadHostAccountLaunchEnv(
-  runtime: Pick<OrcaRuntimeService, 'restoreHostAccountLaunchEnv'>,
+export function restoreLoftdHostAccountLaunchEnv(
+  runtime: Pick<LoftRuntimeService, 'restoreHostAccountLaunchEnv'>,
   userDataPath: string,
-  isWslHost: () => boolean = isWslHostOrcadProcess
+  isWslHost: () => boolean = isWslHostLoftdProcess
 ): void {
   // Why only a WSL host: only there does a desktop push accounts into account folders in this distro.
   const wslHost = isWslHost()
   runtime.restoreHostAccountLaunchEnv(
-    readOrcadHostAccountLaunchEnv(userDataPath),
-    (launchEnv) => writeOrcadHostAccountLaunchEnv(userDataPath, launchEnv),
+    readLoftdHostAccountLaunchEnv(userDataPath),
+    (launchEnv) => writeLoftdHostAccountLaunchEnv(userDataPath, launchEnv),
     wslHost
       ? { expectDesktopPush: true, refreshClaudeProfile: createWslHostClaudeProfileRefresh() }
       : {}

@@ -16,9 +16,9 @@ import {
 import type { BotChatTreeHost } from './bot-chat-tree-host'
 import type { BotChatTreeDispatch } from '../../shared/bots/bot-chat-tree-model'
 import { isBotOwnChat } from './bot-own-chat'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../shared/agent-session/identity/loft-session-address'
 import { readSessionParties } from '../runtime/orchestration/addressing/session-party-reader'
-import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { createCanonicalLoftSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import type { BotConversationActsForSources } from './bot-conversation-acts-for'
 import type { AgentWorkerWorkspace } from '../runtime/workspaces/process-listing/agent-workspace-set'
 import { isWorkOf, readWorkPeople, type WorkPerson } from './team-share/work-person'
@@ -134,11 +134,11 @@ async function ownSideChats(
     return []
   }
   // One party read for the bot's side chats, not two lookups for each.
-  const root = createCanonicalOrcaSessionResolver(store)
+  const root = createCanonicalLoftSessionResolver(store)
   const parties = readSessionParties(
     db,
     sides.flatMap(({ record }) =>
-      isOrcaSessionId(record.sessionId) ? [root(record.sessionId)] : []
+      isLoftSessionId(record.sessionId) ? [root(record.sessionId)] : []
     )
   )
   // The chats tree lists a Dispatch worker in the home as a side chat; the line counts it as a worker.

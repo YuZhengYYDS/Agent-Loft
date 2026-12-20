@@ -18,10 +18,10 @@ import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 import {
-  ORCAD_PROVIDER_EXEC_SLOT_FILE,
-  ORCAD_TERMINAL_HOST_SLOT_FILE
+  LOFTD_PROVIDER_EXEC_SLOT_FILE,
+  LOFTD_TERMINAL_HOST_SLOT_FILE
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
-import { buildOrcaTerminalHost } from '../../native-build/build-loft-terminal-host.mjs'
+import { buildLoftTerminalHost } from '../../native-build/build-loft-terminal-host.mjs'
 import { buildProviderExec } from '../../native-build/posix/build-provider-exec.mjs'
 import {
   assertCompatSlotHost,
@@ -272,13 +272,13 @@ async function build() {
     : []
   // Compiled here, with the slot's own toolchain, so it meets the same libc floor as its addons.
   const providerExec = slotNeedsProviderExec(slot)
-    ? [[ORCAD_PROVIDER_EXEC_SLOT_FILE, buildProviderExec({ target: slot })]]
+    ? [[LOFTD_PROVIDER_EXEC_SLOT_FILE, buildProviderExec({ target: slot })]]
     : []
   const terminalHost = slotNeedsTerminalHost(slot)
     ? [
         [
-          ORCAD_TERMINAL_HOST_SLOT_FILE,
-          buildOrcaTerminalHost(
+          LOFTD_TERMINAL_HOST_SLOT_FILE,
+          buildLoftTerminalHost(
             join(ROOT, 'native', 'orca-terminal-host', '.build', slot, 'orca-terminal-host'),
             process.arch,
             { glibcFloor: 'server' }
@@ -363,8 +363,8 @@ async function main() {
     return
   }
   if (process.argv.includes('--smoke')) {
-    const { runOrcadPrebuildSmoke } = await import('./loftd-prebuild-smoke.mjs')
-    await runOrcadPrebuildSmoke({ slot: slotName(), prebuildsDir: PREBUILDS_DIR })
+    const { runLoftdPrebuildSmoke } = await import('./loftd-prebuild-smoke.mjs')
+    await runLoftdPrebuildSmoke({ slot: slotName(), prebuildsDir: PREBUILDS_DIR })
     return
   }
   await build()

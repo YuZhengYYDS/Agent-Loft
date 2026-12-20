@@ -1,10 +1,10 @@
 import type {
-  OrcadMigrationClientStatePayload,
-  OrcadMigrationUiRoutingState
+  LoftdMigrationClientStatePayload,
+  LoftdMigrationUiRoutingState
 } from '../../../../../shared/loftd-migration/loftd-migration-client-state'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationManifestSource
+  LoftdMigrationCatalogPayload,
+  LoftdMigrationManifestSource
 } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 import type {
   PersistedMobileClientTabSelection,
@@ -14,30 +14,30 @@ import type { WorkspaceSessionState } from '../../../../../shared/workspace-sess
 import { sessionPartitions } from '../sessions/loftd-source-workspace-session-fragments'
 import { collectCloseIntents } from './loftd-source-client-browser-intents'
 import {
-  createOrcadMigrationExportScope,
-  orcadMigrationScopeOwnsWholeHost,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationOwnsRepoId,
-  unqualifyOrcadMigrationOwnerKey
+  createLoftdMigrationExportScope,
+  loftdMigrationScopeOwnsWholeHost,
+  loftdMigrationOwnerMatchesScope,
+  loftdMigrationOwnsRepoId,
+  unqualifyLoftdMigrationOwnerKey
 } from '../catalog/loftd-source-scope'
 import { paneBelongsToTabs } from '../../../../../shared/workspace-session/workspace-session-pane-ownership'
 
-export type OrcadMigrationSourceClientStateInspection = {
-  payload: OrcadMigrationClientStatePayload | undefined
+export type LoftdMigrationSourceClientStateInspection = {
+  payload: LoftdMigrationClientStatePayload | undefined
   /** Duplicate closes are folded into the existing workspace-session blocker. */
   blockedCount: number
   /** Presentation state that cannot move stays behind. */
   blockedCounts: { 'saved-port-forward': number }
 }
 
-export function collectOrcadMigrationSourceClientState(
+export function collectLoftdMigrationSourceClientState(
   state: PersistedState,
-  source: OrcadMigrationManifestSource,
-  catalog: OrcadMigrationCatalogPayload,
+  source: LoftdMigrationManifestSource,
+  catalog: LoftdMigrationCatalogPayload,
   destinationEnvironmentId: string | undefined,
   eligibleSession: WorkspaceSessionState | undefined
-): OrcadMigrationSourceClientStateInspection {
-  const scope = createOrcadMigrationExportScope({ source, catalog, repos: state.repos })
+): LoftdMigrationSourceClientStateInspection {
+  const scope = createLoftdMigrationExportScope({ source, catalog, repos: state.repos })
   const blockedCounts = { 'saved-port-forward': 0 }
   let blockedCount = 0
   const mobile = collectMobileSelections(state, scope, eligibleSession)
@@ -62,7 +62,7 @@ export function collectOrcadMigrationSourceClientState(
       blockedCount += 1
     }
   )
-  const clientState: OrcadMigrationClientStatePayload = {
+  const clientState: LoftdMigrationClientStatePayload = {
     ...(mobile && Object.keys(mobile).length > 0
       ? { mobileClientTabSelectionsByDeviceId: mobile }
       : {}),
@@ -81,14 +81,14 @@ export function collectOrcadMigrationSourceClientState(
 
 function collectMobileSelections(
   state: PersistedState,
-  scope: ReturnType<typeof createOrcadMigrationExportScope>,
+  scope: ReturnType<typeof createLoftdMigrationExportScope>,
   session: WorkspaceSessionState | undefined
 ):
-  | NonNullable<OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']>
+  | NonNullable<LoftdMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']>
   | undefined {
   const eligible = session ? collectEligibleSessionIdentity(session, scope) : null
   const result: NonNullable<
-    OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
+    LoftdMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
   > = {}
   const destinationKeys = new Set<string>()
   for (const [deviceId, selections] of Object.entries(
@@ -96,10 +96,10 @@ function collectMobileSelections(
   )) {
     const projected: Record<string, PersistedMobileClientTabSelection> = {}
     for (const [ownerKey, selection] of Object.entries(selections)) {
-      if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+      if (!loftdMigrationOwnerMatchesScope(ownerKey, scope)) {
         continue
       }
-      const destinationKey = unqualifyOrcadMigrationOwnerKey(ownerKey)
+      const destinationKey = unqualifyLoftdMigrationOwnerKey(ownerKey)
       const representable = representableMobileSelection(selection, eligible)
       if (!representable || destinationKeys.has(`${deviceId}\0${destinationKey}`)) {
         continue
@@ -116,25 +116,25 @@ function collectMobileSelections(
 
 function collectUiRouting(
   state: PersistedState,
-  scope: ReturnType<typeof createOrcadMigrationExportScope>,
+  scope: ReturnType<typeof createLoftdMigrationExportScope>,
   session: WorkspaceSessionState | undefined
-): OrcadMigrationUiRoutingState | undefined {
+): LoftdMigrationUiRoutingState | undefined {
   const ui = state.ui
-  const result: OrcadMigrationUiRoutingState = {}
-  if (ui.lastActiveRepoId && orcadMigrationOwnsRepoId(scope, ui.lastActiveRepoId)) {
+  const result: LoftdMigrationUiRoutingState = {}
+  if (ui.lastActiveRepoId && loftdMigrationOwnsRepoId(scope, ui.lastActiveRepoId)) {
     result.lastActiveRepoId = ui.lastActiveRepoId
   }
-  if (ui.lastActiveWorktreeId && orcadMigrationOwnerMatchesScope(ui.lastActiveWorktreeId, scope)) {
-    result.lastActiveWorktreeId = unqualifyOrcadMigrationOwnerKey(ui.lastActiveWorktreeId)
+  if (ui.lastActiveWorktreeId && loftdMigrationOwnerMatchesScope(ui.lastActiveWorktreeId, scope)) {
+    result.lastActiveWorktreeId = unqualifyLoftdMigrationOwnerKey(ui.lastActiveWorktreeId)
   }
   const dotfiles = Object.entries(ui.showDotfilesByWorktree ?? {})
-    .filter(([ownerKey]) => orcadMigrationOwnerMatchesScope(ownerKey, scope))
-    .map(([ownerKey, enabled]) => [unqualifyOrcadMigrationOwnerKey(ownerKey), enabled] as const)
+    .filter(([ownerKey]) => loftdMigrationOwnerMatchesScope(ownerKey, scope))
+    .map(([ownerKey, enabled]) => [unqualifyLoftdMigrationOwnerKey(ownerKey), enabled] as const)
   if (dotfiles.length > 0) {
     result.showDotfilesByWorktree = Object.fromEntries(dotfiles)
   }
   const dismissed = (ui.setupScriptPromptDismissedRepoIds ?? []).filter((repoId) =>
-    orcadMigrationOwnsRepoId(scope, repoId)
+    loftdMigrationOwnsRepoId(scope, repoId)
   )
   if (dismissed.length > 0) {
     result.setupScriptPromptDismissedRepoIds = dismissed
@@ -166,14 +166,14 @@ function collectUiRouting(
 /** Include source-owned tabs from every partition. */
 function collectSourceOwnedTabIds(
   state: PersistedState,
-  scope: ReturnType<typeof createOrcadMigrationExportScope>
+  scope: ReturnType<typeof createLoftdMigrationExportScope>
 ): Set<string> {
   const tabIds = new Set<string>()
   for (const [hostId, session] of sessionPartitions(state, 'local')) {
     for (const [ownerKey, tabs] of Object.entries(session.tabsByWorktree ?? {})) {
       if (
-        (orcadMigrationScopeOwnsWholeHost(scope) && hostId === scope.hostId) ||
-        orcadMigrationOwnerMatchesScope(ownerKey, scope)
+        (loftdMigrationScopeOwnsWholeHost(scope) && hostId === scope.hostId) ||
+        loftdMigrationOwnerMatchesScope(ownerKey, scope)
       ) {
         tabs.forEach((tab) => tabIds.add(tab.id))
       }
@@ -186,23 +186,23 @@ type EligibleSessionIdentity = { tabIds: ReadonlySet<string>; groupIds: Readonly
 
 function collectEligibleSessionIdentity(
   session: WorkspaceSessionState,
-  scope: ReturnType<typeof createOrcadMigrationExportScope>
+  scope: ReturnType<typeof createLoftdMigrationExportScope>
 ): EligibleSessionIdentity {
   const tabIds = new Set<string>()
   const groupIds = new Set<string>()
   for (const [ownerKey, tabs] of Object.entries(session.tabsByWorktree ?? {})) {
-    if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (!loftdMigrationOwnerMatchesScope(ownerKey, scope)) {
       continue
     }
     tabs.forEach((tab) => tabIds.add(tab.id))
   }
   for (const [ownerKey, tabs] of Object.entries(session.unifiedTabs ?? {})) {
-    if (orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (loftdMigrationOwnerMatchesScope(ownerKey, scope)) {
       tabs.forEach((tab) => tabIds.add(tab.id))
     }
   }
   for (const [ownerKey, groups] of Object.entries(session.tabGroups ?? {})) {
-    if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (!loftdMigrationOwnerMatchesScope(ownerKey, scope)) {
       continue
     }
     groups.forEach((group) => groupIds.add(group.id))

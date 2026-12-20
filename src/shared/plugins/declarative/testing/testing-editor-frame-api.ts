@@ -28,7 +28,7 @@ export type MockEditorFrameApi = {
 
 /** The frame shell's view of the page it runs in. */
 export type MockEditorShellWindow = {
-  __orcaPluginFrameTransport: {
+  __loftPluginFrameTransport: {
     send(message: unknown): void
     subscribe(receive: (message: unknown) => void): void
   }

@@ -6,7 +6,7 @@ import { resetServeHostIdentity } from './serve-reset-identity'
 import { loadOrCreateE2EEKeypair } from '../../main/runtime/rpc/server/pairing/e2ee-keypair'
 import { DeviceRegistry } from '../../main/runtime/rpc/server/pairing/device-registry'
 import {
-  acquireOrcadInstanceLock,
+  acquireLoftdInstanceLock,
   ORCAD_LOCK_FILE_NAME
 } from '../../main/loftd/instance-lock/loftd-instance-lock'
 import {
@@ -45,12 +45,12 @@ describe('resetServeHostIdentity', () => {
     expect(existsSync(lockPath)).toBe(false)
 
     // What an orcad killed before releasing its lock leaves behind; the pid is past any pid_max.
-    const crashed = acquireOrcadInstanceLock(before.dir)
+    const crashed = acquireLoftdInstanceLock(before.dir)
     crashed.release()
     writeFileSync(lockPath, JSON.stringify({ ...crashed.record, pid: 99_999_999 }))
     await resetServeHostIdentity(before.dir)
 
-    const next = acquireOrcadInstanceLock(before.dir)
+    const next = acquireLoftdInstanceLock(before.dir)
     try {
       expect(next.previousUnexpectedExit).toMatchObject({ pid: 99_999_999 })
     } finally {
@@ -60,7 +60,7 @@ describe('resetServeHostIdentity', () => {
 
   it('refuses while an Orca holds the profile lock and changes nothing', async () => {
     const before = pairedProfile()
-    const lock = acquireOrcadInstanceLock(before.dir)
+    const lock = acquireLoftdInstanceLock(before.dir)
     try {
       await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop Orca/)
     } finally {
@@ -75,7 +75,7 @@ describe('resetServeHostIdentity', () => {
     async () => {
       const before = pairedProfile()
       chmodSync(before.dir, 0o755)
-      const lock = acquireOrcadInstanceLock(before.dir, { role: 'desktop' })
+      const lock = acquireLoftdInstanceLock(before.dir, { role: 'desktop' })
       try {
         await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop Orca/)
       } finally {

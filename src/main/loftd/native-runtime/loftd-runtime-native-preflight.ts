@@ -11,7 +11,7 @@ import { WatcherProcessSupervisor } from '../../ipc/filesystem/watcher-process/s
 import { awaitRustSidecarProbe } from '../../ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-launch'
 import { isWatcherProcessFailure } from '../../ipc/filesystem/watcher-process/parcel-watcher-process-failure'
 import { resolveWatcherProcessEntryPath } from '../../ipc/filesystem/watcher-process/parcel-watcher-entry-path'
-import { resolveOrcadInstallRoot } from '../host-runtime/loftd-app-paths'
+import { resolveLoftdInstallRoot } from '../host-runtime/loftd-app-paths'
 import {
   isWindowsProcessTableAvailable,
   isWindowsProcessStartTimeAvailable,
@@ -23,7 +23,7 @@ import { WindowsProcessTableTimeoutError } from '../../windows/windows-process-t
 // Antivirus and cold arm64 conpty startup can exceed the steady-state budget.
 const WINDOWS_FIRST_PTY_PROBE_TIMEOUT_MS = 15_000
 
-export async function preflightOrcadNativeRuntime(
+export async function preflightLoftdNativeRuntime(
   options: { nativeFeatures?: boolean } = {}
 ): Promise<void> {
   if (process.platform === 'win32') {
@@ -45,7 +45,7 @@ export async function preflightOrcadNativeRuntime(
   const supervisor = new WatcherProcessSupervisor({
     ...(rustSidecar
       ? {}
-      : { entryPath: resolveWatcherProcessEntryPath(resolveOrcadInstallRoot(), false) }),
+      : { entryPath: resolveWatcherProcessEntryPath(resolveLoftdInstallRoot(), false) }),
     useInProcessVitestFallback: false
   })
   const cancellation = new AbortController()

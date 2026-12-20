@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { formatOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { formatLoftSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { testLoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { makeTestBot } from '../../../../../bots/bot.test-fixture'
 import { getFollowUpDispatch } from '../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
@@ -39,8 +39,8 @@ vi.mock(
   })
 )
 
-const SESSION_ASKER = testOrcaSessionId('1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e')
-const ADDRESS_ASKER = formatOrcaSessionAddress(SESSION_ASKER)
+const SESSION_ASKER = testLoftSessionId('1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e')
+const ADDRESS_ASKER = formatLoftSessionAddress(SESSION_ASKER)
 const BOT_FOLDER_ID = 'bot-docs'
 const BOT_HOME_WORKSPACE = folderWorkspaceKey(BOT_FOLDER_ID)
 const hostScope = JSON.stringify({ kind: 'local', hostId: 'local' })
@@ -98,7 +98,7 @@ describe('orchestration.send concurrent active-dispatch settlement race', () => 
     const { dispatch, task } = h.db.createStartingWorkerDispatch({
       taskSpec: 'Active worker task',
       taskRunId: runId,
-      creator: { kind: 'session', orcaSessionId: SESSION_X },
+      creator: { kind: 'session', loftSessionId: SESSION_X },
       maxDepth: 3,
       startOptions: { agent: 'claude' },
       runtimeEpoch: h.runtime.getRuntimeId()

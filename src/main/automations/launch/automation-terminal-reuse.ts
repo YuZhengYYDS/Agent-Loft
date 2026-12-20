@@ -10,7 +10,7 @@ import {
 } from '../../../shared/automations/history/automation-session-reuse'
 import { readCodexPaneAccount } from '../../codex/configuration/homes/codex-pane-account-registry'
 import { isStaleCodexPaneRecord } from '../../codex/configuration/homes/codex-stale-pane-accounts'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { deliverTerminalAgentLaunchPrompt } from '../../runtime/rpc/methods/agent-launch/agent-launch-terminal-prompt'
 import { AutomationDispatchRefusedError } from '../dispatch/automation-launch-runner'
 import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
@@ -22,7 +22,7 @@ import type { AutomationTerminalAgentLaunch } from './automation-terminal-launch
 const UNREPORTED_IDLE_PROBE_TIMEOUT_MS = 250
 
 async function probeUnreportedPaneIdle(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   session: { handle: string; previous: ReusableAutomationRun },
   signal: AbortSignal
 ): Promise<'idle' | 'busy' | 'fallback'> {
@@ -50,7 +50,7 @@ async function probeUnreportedPaneIdle(
 }
 
 async function launchedOnAnotherCodexAccount(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   agentId: Automation['agentId'],
   ptyId: string
 ): Promise<boolean> {
@@ -64,7 +64,7 @@ async function launchedOnAnotherCodexAccount(
 }
 
 export async function sendToReusableSession(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   request: {
     automation: Automation
     run: Pick<AutomationRun, 'id'>

@@ -319,7 +319,7 @@ export function agentMcpServerMergeKey(configName: string, server: BotToolServer
 
 const ORCA_LAUNCHER = /(^|[\\/])orca(-[a-z]+)?(\.(cmd|exe))?$/i
 
-export const hasOrcaBridgeWords = (words: readonly string[]): boolean =>
+export const hasLoftBridgeWords = (words: readonly string[]): boolean =>
   words.some(
     (word, index) =>
       ORCA_LAUNCHER.test(word) &&
@@ -328,23 +328,23 @@ export const hasOrcaBridgeWords = (words: readonly string[]): boolean =>
   )
 
 /** Whether the server runs Orca's own `orca mcp connect` / `orca mcp exec` bridge command. */
-export function hasOrcaBridgeCommand(server: BotToolServer): boolean {
+export function hasLoftBridgeCommand(server: BotToolServer): boolean {
   if ('url' in server) {
     return false
   }
-  return hasOrcaBridgeWords([server.command, ...server.args])
+  return hasLoftBridgeWords([server.command, ...server.args])
 }
 
 /**
  * An entry Orca keeps in an agent's file itself: the `orca mcp connect` / `orca mcp exec` bridge,
  * possibly behind `cmd /c`, which pins Orca's data folder. Never listed as the agent's own.
  */
-export function isOrcaOwnedAgentMcpServer(server: BotToolServer): boolean {
+export function isLoftOwnedAgentMcpServer(server: BotToolServer): boolean {
   if ('url' in server) {
     return false
   }
   return (
     (server.env?.AGENT_LOFT_USER_DATA_PATH ?? server.env?.ORCA_USER_DATA_PATH) !== undefined ||
-    hasOrcaBridgeCommand(server)
+    hasLoftBridgeCommand(server)
   )
 }

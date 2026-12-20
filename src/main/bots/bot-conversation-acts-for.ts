@@ -13,7 +13,7 @@ import {
   botHomePlaceholderAccount,
   type BotHomeOf
 } from '../../shared/bots/bot-home-of'
-import { createChatOrcaSessionIdResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { createChatLoftSessionIdResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { chatWorkPerson } from './team-share/chat-work-person'
 
 export type BotConversationActsForSources = {
@@ -82,7 +82,7 @@ export function botHomeOfChat(
   bot: Pick<Bot, 'shares'>,
   sessionId: string
 ): BotHomeOf {
-  const root = createChatOrcaSessionIdResolver()(sessionId)
+  const root = createChatLoftSessionIdResolver()(sessionId)
   return botHomesOfChats(sources, bot, [root]).get(root) ?? 'owner'
 }
 

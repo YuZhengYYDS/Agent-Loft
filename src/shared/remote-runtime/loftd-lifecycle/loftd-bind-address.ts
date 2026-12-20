@@ -7,29 +7,29 @@ const LOOPBACK_ADDRESSES = new BlockList()
 LOOPBACK_ADDRESSES.addSubnet('127.0.0.0', 8, 'ipv4')
 LOOPBACK_ADDRESSES.addAddress('::1', 'ipv6')
 
-export class OrcadBindAddressError extends Error {
+export class LoftdBindAddressError extends Error {
   readonly code = 'orcad_invalid_bind_address'
 }
 
 /** Require literal IPs so DNS cannot silently choose a public/private bind interface. */
-export function resolveOrcadBindHost(raw?: string): string {
+export function resolveLoftdBindHost(raw?: string): string {
   if (raw === undefined) {
     return ORCAD_LOOPBACK_BIND_HOST
   }
   const value = raw.trim()
   if (value === '') {
-    throw new OrcadBindAddressError('--bind expects an address')
+    throw new LoftdBindAddressError('--bind expects an address')
   }
   if (value === 'localhost') {
     return ORCAD_LOOPBACK_BIND_HOST
   }
   if (value.includes('%')) {
-    throw new OrcadBindAddressError(
+    throw new LoftdBindAddressError(
       `--bind does not support scoped IPv6 addresses (got '${value}'). Use an unscoped literal IPv6 address.`
     )
   }
   if (isIP(value) === 0) {
-    throw new OrcadBindAddressError(
+    throw new LoftdBindAddressError(
       `--bind expects a literal IP address (got '${value}'). Hostnames are refused because ` +
         'DNS decides which interface would be bound. Use 127.0.0.1 for loopback, or ' +
         '0.0.0.0 to expose every interface.'
@@ -53,7 +53,7 @@ export function bindHostIsNetworkExposed(host: string): boolean {
   return !isLoopbackBindHost(host)
 }
 
-export function describeOrcadBindExposure(host: string): string {
+export function describeLoftdBindExposure(host: string): string {
   return bindHostIsNetworkExposed(host)
     ? `orcad is bound to ${host} and is reachable from the network. Anything that can reach ` +
         'this port can attempt pairing.'

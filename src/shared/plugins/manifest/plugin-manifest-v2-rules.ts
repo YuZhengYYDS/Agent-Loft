@@ -5,7 +5,7 @@ import {
   type PluginExecutionProfile
 } from '../contributions/plugin-execution-profile'
 import { pluginCapabilityReachable } from '../capabilities/plugin-capability-reach'
-import { orcaEngineRangeSchema, satisfiesOrcaEngineRange } from './plugin-manifest-engine-range'
+import { loftEngineRangeSchema, satisfiesLoftEngineRange } from './plugin-manifest-engine-range'
 import {
   PLUGIN_DERIVED_PUBLISHER_SINCE,
   PLUGIN_SOURCE_MODULES_SINCE
@@ -52,8 +52,8 @@ export function validateOmittedPublisherFloor(
 ): void {
   if (
     manifest.publisher !== undefined ||
-    !orcaEngineRangeSchema.safeParse(manifest.engines['agent-loft']).success ||
-    satisfiesOrcaEngineRange(
+    !loftEngineRangeSchema.safeParse(manifest.engines['agent-loft']).success ||
+    satisfiesLoftEngineRange(
       manifest.engines['agent-loft'].slice(2),
       `>=${PLUGIN_DERIVED_PUBLISHER_SINCE}`
     )
@@ -68,8 +68,8 @@ export function validateOmittedPublisherFloor(
 }
 
 const engineBelow = (range: string, version: string): boolean =>
-  orcaEngineRangeSchema.safeParse(range).success &&
-  !satisfiesOrcaEngineRange(range.slice(2), `>=${version}`)
+  loftEngineRangeSchema.safeParse(range).success &&
+  !satisfiesLoftEngineRange(range.slice(2), `>=${version}`)
 
 /** Why authoring only: older Orca serves a `.tsx` entry as raw bytes, so it must not install it. */
 export function validateSourceModuleEntryFloor(

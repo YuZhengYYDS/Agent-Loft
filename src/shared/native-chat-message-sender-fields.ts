@@ -16,7 +16,7 @@ export function nativeChatMessageSenderFields(
   role: NativeChatMessage['role']
 ): Pick<
   NativeChatMessage,
-  'from' | 'asker' | 'typist' | 'itemOwner' | 'orcaNotice' | 'tookOver' | 'automationRun'
+  'from' | 'asker' | 'typist' | 'itemOwner' | 'loftNotice' | 'tookOver' | 'automationRun'
 > {
   if (body.kind !== 'message' || role !== 'user') {
     return {}
@@ -28,11 +28,11 @@ export function nativeChatMessageSenderFields(
     return { automationRun }
   }
   if (body.origin === 'bot-created' || body.origin === 'card-answer') {
-    return { orcaNotice: body.origin }
+    return { loftNotice: body.origin }
   }
   if (body.origin === 'took-over') {
     const tookOver = readTookOverNotice(body.tookOver)
-    return { orcaNotice: 'took-over', ...(tookOver ? { tookOver } : {}) }
+    return { loftNotice: 'took-over', ...(tookOver ? { tookOver } : {}) }
   }
   const from = readAgentMessageSource(body.from)
   const asker = body.origin === 'connector' ? readConnectorMessageAsker(body.asker) : undefined

@@ -68,7 +68,7 @@ function createSshState({ served }: { served: boolean }): ServedSshRuntimeChanne
       ? [
           {
             id: 'env-ssh-1',
-            orcadDeployment: {
+            loftdDeployment: {
               kind: 'ssh',
               sshTargetId: 'ssh-target-1'
             }

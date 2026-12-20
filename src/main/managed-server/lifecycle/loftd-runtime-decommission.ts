@@ -1,55 +1,55 @@
 // Keep claims, tunnels and registration until the host proves server exit.
 import type {
-  OrcadManagedCancelStopResult,
-  OrcadManagedForgetResult,
-  OrcadManagedStopResult
+  LoftdManagedCancelStopResult,
+  LoftdManagedForgetResult,
+  LoftdManagedStopResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import type { OrcadDaemonRetirementVerdict } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
-import { removeManagedOrcadEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
+import type { LoftdDaemonRetirementVerdict } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import { removeManagedLoftdEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { findManagedSshTwin } from '../../../shared/remote-runtime/host-catalog/runtime-environment-host-key-match'
 import type {
   KnownRuntimeEnvironment,
-  OrcadSshDeploymentLink
+  LoftdSshDeploymentLink
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { recoverInterruptedOrcadActivation } from '../activation/loftd-activation-recovery'
-import { withStaleOrcadActivationRecoveryLock } from '../activation/loftd-activation-lock'
-import { readOrcadActivationTransaction } from '../activation/loftd-activation-transaction-store'
-import { reconcileOrcadDecommission } from './loftd-decommission-recovery'
-import { cancelRemoteOrcadManagedStop } from './loftd-managed-remote-stop'
+import { recoverInterruptedLoftdActivation } from '../activation/loftd-activation-recovery'
+import { withStaleLoftdActivationRecoveryLock } from '../activation/loftd-activation-lock'
+import { readLoftdActivationTransaction } from '../activation/loftd-activation-transaction-store'
+import { reconcileLoftdDecommission } from './loftd-decommission-recovery'
+import { cancelRemoteLoftdManagedStop } from './loftd-managed-remote-stop'
 import {
-  managedOrcadSlot,
-  requireManagedOrcadInfrastructure,
-  resolveLinkedOrcadContext
+  managedLoftdSlot,
+  requireManagedLoftdInfrastructure,
+  resolveLinkedLoftdContext
 } from './loftd-managed-runtime-context'
-import { closeOrcadManagedTunnel, ensureOrcadManagedTunnel } from './loftd-managed-tunnel'
-import { clearManagedOrcadUpdateDeferral } from './loftd-managed-update-deferrals'
-import { removeOrcadMigrationJournalsForDestination } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
-import { decommissionRemoteOrcad } from '../install/loftd-remote-decommission'
-import { withManagedOrcadLifecycle } from './loftd-managed-lifecycle'
+import { closeLoftdManagedTunnel, ensureLoftdManagedTunnel } from './loftd-managed-tunnel'
+import { clearManagedLoftdUpdateDeferral } from './loftd-managed-update-deferrals'
+import { removeLoftdMigrationJournalsForDestination } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
+import { decommissionRemoteLoftd } from '../install/loftd-remote-decommission'
+import { withManagedLoftdLifecycle } from './loftd-managed-lifecycle'
 import { collectManagedTerminalCensus } from './loftd-terminal-census-client'
 import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
 
-type ManagedOrcadStopPolicy = {
+type ManagedLoftdStopPolicy = {
   isActiveEnvironment: (environmentId: string) => boolean
   retireLocalState: (environmentId: string) => Promise<void> | void
   /** Runs inside the host's lifecycle, so a Connect queued behind the unlink still wins. */
   releaseHostTransport: (sshTargetId: string) => Promise<void>
 }
 
-type Refusal = Extract<OrcadManagedStopResult, { outcome: 'refused' }>
-type Stopped = { version: string | null; retirement: OrcadDaemonRetirementVerdict | null }
+type Refusal = Extract<LoftdManagedStopResult, { outcome: 'refused' }>
+type Stopped = { version: string | null; retirement: LoftdDaemonRetirementVerdict | null }
 
 function refuse(verdict: Refusal['verdict'], code: string, reason: string): Refusal {
   return { outcome: 'refused', verdict, code, reason }
 }
 
-export async function stopManagedOrcadEnvironment(
+export async function stopManagedLoftdEnvironment(
   userDataPath: string,
   args: { selector: string; signal?: AbortSignal },
-  policy: ManagedOrcadStopPolicy
-): Promise<OrcadManagedStopResult> {
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
+  policy: ManagedLoftdStopPolicy
+): Promise<LoftdManagedStopResult> {
+  return await withManagedLoftdLifecycle(userDataPath, args.selector, async (managed) => {
     const { environment, deployment } = managed
     if (policy.isActiveEnvironment(environment.id)) {
       return refuse(
@@ -75,23 +75,23 @@ export async function stopManagedOrcadEnvironment(
 }
 
 /** Forget local state without assuming host exit; later connects may relink a still-running server. */
-export async function forgetManagedOrcadEnvironment(
+export async function forgetManagedLoftdEnvironment(
   userDataPath: string,
   args: { selector: string },
-  policy: ManagedOrcadStopPolicy
-): Promise<OrcadManagedForgetResult> {
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, (managed) =>
+  policy: ManagedLoftdStopPolicy
+): Promise<LoftdManagedForgetResult> {
+  return await withManagedLoftdLifecycle(userDataPath, args.selector, (managed) =>
     forgetLinkedEnvironment(userDataPath, managed, policy)
   )
 }
 
 /** Forget one of two saved entries for one managed server; the other keeps managing it, so the host is not contacted. */
-export async function forgetRedundantManagedOrcadEnvironment(
+export async function forgetRedundantManagedLoftdEnvironment(
   userDataPath: string,
   args: { selector: string },
-  policy: ManagedOrcadStopPolicy
-): Promise<OrcadManagedForgetResult> {
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
+  policy: ManagedLoftdStopPolicy
+): Promise<LoftdManagedForgetResult> {
+  return await withManagedLoftdLifecycle(userDataPath, args.selector, async (managed) => {
     // Checked in the queue and unlinked in the same tick, so two Removes cannot each count the other as the twin.
     if (!findManagedSshTwin(await listEnvironments(userDataPath), managed.environment)) {
       return refuse(
@@ -109,9 +109,9 @@ async function forgetLinkedEnvironment(
   {
     environment,
     deployment
-  }: { environment: KnownRuntimeEnvironment; deployment: OrcadSshDeploymentLink },
-  policy: ManagedOrcadStopPolicy
-): Promise<OrcadManagedForgetResult> {
+  }: { environment: KnownRuntimeEnvironment; deployment: LoftdSshDeploymentLink },
+  policy: ManagedLoftdStopPolicy
+): Promise<LoftdManagedForgetResult> {
   if (policy.isActiveEnvironment(environment.id)) {
     return refuse(
       'live',
@@ -131,16 +131,16 @@ async function forgetLinkedEnvironment(
 async function stopRemote(
   userDataPath: string,
   environment: KnownRuntimeEnvironment,
-  deployment: OrcadSshDeploymentLink,
+  deployment: LoftdSshDeploymentLink,
   signal?: AbortSignal,
   retried = false
 ): Promise<Stopped | Refusal> {
-  const context = await resolveLinkedOrcadContext(environment, deployment, signal)
-  const slot = managedOrcadSlot(context, deployment.remotePort, signal)
-  const transaction = await readOrcadActivationTransaction(slot)
+  const context = await resolveLinkedLoftdContext(environment, deployment, signal)
+  const slot = managedLoftdSlot(context, deployment.remotePort, signal)
+  const transaction = await readLoftdActivationTransaction(slot)
   if (transaction?.operation === 'decommission') {
     // Resume the exact interrupted stop from its journal.
-    const recovered = await recoverInterruptedOrcadActivation(slot)
+    const recovered = await recoverInterruptedLoftdActivation(slot)
     if (recovered.outcome === 'recovered' && recovered.activeVersion === null) {
       return { version: transaction.activeVersion, retirement: null }
     }
@@ -178,7 +178,7 @@ async function stopRemote(
     return { version: null, retirement: null }
   }
   const census = await collectManagedTerminalCensus(userDataPath, environment, record)
-  const result = await decommissionRemoteOrcad({
+  const result = await decommissionRemoteLoftd({
     ...slot,
     record,
     census,
@@ -194,35 +194,35 @@ async function stopRemote(
 async function unlinkEnvironmentLocally(
   userDataPath: string,
   environment: KnownRuntimeEnvironment,
-  deployment: OrcadSshDeploymentLink,
-  policy: ManagedOrcadStopPolicy
+  deployment: LoftdSshDeploymentLink,
+  policy: ManagedLoftdStopPolicy
 ): Promise<void> {
   // Remove registration before releasing claims so crashes leave a resumable hidden target.
-  await removeManagedOrcadEnvironment(userDataPath, environment.id)
+  await removeManagedLoftdEnvironment(userDataPath, environment.id)
   await policy.retireLocalState(environment.id)
-  await closeOrcadManagedTunnel(environment.id)
-  const { claims } = requireManagedOrcadInfrastructure()
+  await closeLoftdManagedTunnel(environment.id)
+  const { claims } = requireManagedLoftdInfrastructure()
   claims.releaseForUserRemoval(deployment.sshTargetId, environment.id)
-  clearManagedOrcadUpdateDeferral(environment.id)
+  clearManagedLoftdUpdateDeferral(environment.id)
   await claims.flush()
   // Clear journals after the fence; stale leftovers are recoverable on later conversion.
-  removeOrcadMigrationJournalsForDestination(userDataPath, deployment.sshTargetId, environment.id)
+  removeLoftdMigrationJournalsForDestination(userDataPath, deployment.sshTargetId, environment.id)
   // No server serves the host now, and an unserved host never stays connected.
   await policy.releaseHostTransport(deployment.sshTargetId)
 }
 
-export async function cancelManagedOrcadStop(
+export async function cancelManagedLoftdStop(
   userDataPath: string,
   args: { selector: string; signal?: AbortSignal }
-): Promise<OrcadManagedCancelStopResult> {
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
+): Promise<LoftdManagedCancelStopResult> {
+  return await withManagedLoftdLifecycle(userDataPath, args.selector, async (managed) => {
     const { environment, deployment } = managed
-    const context = await resolveLinkedOrcadContext(environment, deployment, args.signal)
-    const slot = managedOrcadSlot(context, deployment.remotePort, args.signal)
-    let result: OrcadManagedCancelStopResult
+    const context = await resolveLinkedLoftdContext(environment, deployment, args.signal)
+    const slot = managedLoftdSlot(context, deployment.remotePort, args.signal)
+    let result: LoftdManagedCancelStopResult
     try {
-      result = await withStaleOrcadActivationRecoveryLock(slot, async (lock) => {
-        const transaction = await readOrcadActivationTransaction(slot)
+      result = await withStaleLoftdActivationRecoveryLock(slot, async (lock) => {
+        const transaction = await readLoftdActivationTransaction(slot)
         if (transaction?.operation !== 'decommission') {
           if (transaction) {
             lock.retain()
@@ -234,7 +234,7 @@ export async function cancelManagedOrcadStop(
           return { outcome: 'already-stopped' }
         }
         if (transaction.request) {
-          const cancellation = await cancelRemoteOrcadManagedStop(slot, transaction.request)
+          const cancellation = await cancelRemoteLoftdManagedStop(slot, transaction.request)
           if (cancellation.outcome !== 'canceled') {
             lock.retain()
             return {
@@ -245,7 +245,7 @@ export async function cancelManagedOrcadStop(
             }
           }
         }
-        const kept = await reconcileOrcadDecommission(slot, {
+        const kept = await reconcileLoftdDecommission(slot, {
           action: 'keep-serving',
           version: transaction.activeVersion
         })
@@ -272,7 +272,7 @@ export async function cancelManagedOrcadStop(
       throw error
     }
     if (result.outcome === 'canceled') {
-      await ensureOrcadManagedTunnel(userDataPath, environment.id)
+      await ensureLoftdManagedTunnel(userDataPath, environment.id)
     }
     return result
   })

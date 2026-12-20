@@ -69,21 +69,21 @@ function disposeContextualTourGlobalKeyGuard(): void {
     return
   }
   const guardedWindow = window as Window & {
-    __orcaContextualTourGlobalKeyGuardInstalled?: boolean
+    __loftContextualTourGlobalKeyGuardInstalled?: boolean
   }
-  if (!guardedWindow.__orcaContextualTourGlobalKeyGuardInstalled) {
+  if (!guardedWindow.__loftContextualTourGlobalKeyGuardInstalled) {
     return
   }
   removeAppKeyListener('keydown', handleContextualTourGlobalKeyDown)
-  delete guardedWindow.__orcaContextualTourGlobalKeyGuardInstalled
+  delete guardedWindow.__loftContextualTourGlobalKeyGuardInstalled
 }
 
 if (typeof window !== 'undefined') {
   const guardedWindow = window as Window & {
-    __orcaContextualTourGlobalKeyGuardInstalled?: boolean
+    __loftContextualTourGlobalKeyGuardInstalled?: boolean
   }
-  if (!guardedWindow.__orcaContextualTourGlobalKeyGuardInstalled) {
-    guardedWindow.__orcaContextualTourGlobalKeyGuardInstalled = true
+  if (!guardedWindow.__loftContextualTourGlobalKeyGuardInstalled) {
+    guardedWindow.__loftContextualTourGlobalKeyGuardInstalled = true
     addAppKeyListener('keydown', handleContextualTourGlobalKeyDown)
   }
 }

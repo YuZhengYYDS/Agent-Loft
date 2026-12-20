@@ -9,12 +9,12 @@ import { closeSync, mkdirSync, openSync, readSync, rmSync, writeFileSync } from 
 import { join } from 'node:path'
 
 import {
-  type OrcadMigrationBlobDescriptor,
-  ORCAD_MIGRATION_BLOB_KIND_CONTRACTS
+  type LoftdMigrationBlobDescriptor,
+  LOFTD_MIGRATION_BLOB_KIND_CONTRACTS
 } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import {
-  ORCAD_MIGRATION_TERMINAL_HISTORY_VERSION,
-  type OrcadMigrationTerminalHistoryDocument
+  LOFTD_MIGRATION_TERMINAL_HISTORY_VERSION,
+  type LoftdMigrationTerminalHistoryDocument
 } from '../../../../shared/loftd-migration/loftd-migration-terminal-history'
 import {
   isTerminalLeafId,
@@ -27,8 +27,8 @@ import { parsePtySessionId } from '../../../../shared/terminal/pty/lifecycle/pty
 import { collectLeafIds } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import type { ColdRestoreInfo } from '../../../daemon/history/restoration/terminal-history-cold-restore-info'
 import type { TerminalCheckpointFile } from '../../../daemon/protocol/daemon-checkpoint-file'
-import type { OrcadMigrationBlobSource } from '../../../managed-server/migration/transfers/loftd-migration-blob-coordinator'
-import { orcadMigrationTerminalHistoryKey } from '../../migrating-loftd-catalog/terminal-history/loftd-terminal-history-installer'
+import type { LoftdMigrationBlobSource } from '../../../managed-server/migration/transfers/loftd-migration-blob-coordinator'
+import { loftdMigrationTerminalHistoryKey } from '../../migrating-loftd-catalog/terminal-history/loftd-terminal-history-installer'
 import type { WslMoveDriverDeps } from '../execution/wsl-move-driver-ports'
 import {
   wslMoveHostLinuxCwd,
@@ -48,7 +48,7 @@ export type WslMoveSleptScrollback = {
 }
 
 export const WSL_MOVE_SLEPT_SPOOL_DIR = 'wsl-move-slept-scrollback'
-const MAX_HISTORY_BYTES = ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['terminal-history'].maxBytes
+const MAX_HISTORY_BYTES = LOFTD_MIGRATION_BLOB_KIND_CONTRACTS['terminal-history'].maxBytes
 
 export function emptyWslMoveSleptScrollback(): WslMoveSleptScrollback {
   return { buffers: new Map(), problems: [], dispose: () => {} }
@@ -122,18 +122,18 @@ export function wslMoveTerminalHistoryBlobs(
     }
   }
 ): {
-  descriptors: OrcadMigrationBlobDescriptor[]
-  source: OrcadMigrationBlobSource
+  descriptors: LoftdMigrationBlobDescriptor[]
+  source: LoftdMigrationBlobSource
 } {
   const byKey = new Map<string, WslMoveSleptBuffer>()
-  const descriptors: OrcadMigrationBlobDescriptor[] = []
+  const descriptors: LoftdMigrationBlobDescriptor[] = []
   const layouts = manifest.payload.dormantState?.workspaceSession?.terminalLayoutsByTabId ?? {}
   for (const [paneKey, entry] of slept.buffers) {
     const pane = parsePaneKey(paneKey)
     if (!pane || !collectLeafIds(layouts[pane.tabId]?.root).includes(pane.leafId)) {
       continue
     }
-    const key = orcadMigrationTerminalHistoryKey(paneKey)
+    const key = loftdMigrationTerminalHistoryKey(paneKey)
     byKey.set(key, entry)
     descriptors.push({
       blobKind: 'terminal-history',
@@ -211,8 +211,8 @@ export async function readWslMoveSleptScrollbackFromHistory(
       const shellCwd = pane.shellCwd && /^\/(?!\/)/.test(pane.shellCwd) ? pane.shellCwd : null
       const cwd =
         shellCwd ?? wslMoveHostLinuxCwd(detection.restoreInfo.cwd, pane, distro, mappedDrives)
-      const document: OrcadMigrationTerminalHistoryDocument = {
-        version: ORCAD_MIGRATION_TERMINAL_HISTORY_VERSION,
+      const document: LoftdMigrationTerminalHistoryDocument = {
+        version: LOFTD_MIGRATION_TERMINAL_HISTORY_VERSION,
         paneKey: pane.paneKey,
         cwd,
         cols: detection.restoreInfo.cols,

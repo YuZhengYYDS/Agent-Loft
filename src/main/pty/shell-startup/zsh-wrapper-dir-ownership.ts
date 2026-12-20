@@ -4,7 +4,7 @@ import { ZSH_WRAPPER_DIR_MARKER_FILE } from './shell-templates'
 
 type EnvLike = Record<string, string | undefined>
 
-export function isOrcaOwnedZshWrapperDir(dir: string): boolean {
+export function isLoftOwnedZshWrapperDir(dir: string): boolean {
   const normalized = dir.replace(/\/+$/, '')
   if (!normalized) {
     return false
@@ -20,7 +20,7 @@ function usableInheritedZdotdir(value: string | undefined): string | null {
     return null
   }
   const normalized = value.replace(/\/+$/, '')
-  if (!normalized || isOrcaOwnedZshWrapperDir(normalized)) {
+  if (!normalized || isLoftOwnedZshWrapperDir(normalized)) {
     return null
   }
   try {

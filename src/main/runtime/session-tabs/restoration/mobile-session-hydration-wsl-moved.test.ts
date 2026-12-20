@@ -12,7 +12,7 @@ import {
   closeTrackedTopologyStores,
   openTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 
 const cleanups: (() => void | Promise<void>)[] = []
 afterEach(async () => {
@@ -47,7 +47,7 @@ it('rebuilds a moved workspace from the record when its retained row is gone', a
   const dir = mkdtempSync(join(tmpdir(), 'orca-moved-hydration-'))
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
   cleanups.push(closeTrackedTopologyStores)
-  const runtime = new OrcaRuntimeService(await openTopologyStore(dir))
+  const runtime = new LoftRuntimeService(await openTopologyStore(dir))
 
   runtime.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(undefined, {
     workspaceSession: sessionWithChatGroup()

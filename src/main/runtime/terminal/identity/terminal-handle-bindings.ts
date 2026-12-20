@@ -1,5 +1,5 @@
 import type { TerminalIdentityReadContext } from '../query/terminal-identity-read-context'
-import { OrcaRuntimeWithBuildPtyTerminalSummary } from '../query/pty-terminal-summary'
+import { LoftRuntimeWithBuildPtyTerminalSummary } from '../query/pty-terminal-summary'
 import {
   buildLeafTerminalHandleRecord,
   type PtyIncarnationHandleRecord
@@ -13,7 +13,7 @@ import { startedMainTerminalSurfaces } from '../surface/main-terminal-surfaces'
 import type { TerminalHandleAccess } from '../../agent-senders/runtime-agent-sender-associations'
 import { readIssuedTerminalHandlesFromIdentity } from './terminal-issued-handle-reader'
 
-export abstract class OrcaRuntimeWithBindPtyIncarnationHandle extends OrcaRuntimeWithBuildPtyTerminalSummary {
+export abstract class LoftRuntimeWithBindPtyIncarnationHandle extends LoftRuntimeWithBuildPtyTerminalSummary {
   protected bindPtyIncarnationHandle(
     retained: PtyIncarnationHandleRecord,
     leaf: RuntimeLeafRecord

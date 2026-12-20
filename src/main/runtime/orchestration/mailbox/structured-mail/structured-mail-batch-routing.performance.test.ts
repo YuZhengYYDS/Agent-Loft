@@ -6,7 +6,7 @@ import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
 import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import type { ChatMailPlace } from '../../../../../shared/connectors/external-conversation-link'
 import { isConversationReport } from '../../../../external-conversations/external-conversation-turn-opener'
 import {
@@ -18,7 +18,7 @@ import { resendStructuredMailCards } from '../structured-pointer/structured-mail
 import { StructuredMailAuthority } from './structured-mail-custody'
 import type { AgentJournalMessageItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 
-const SESSION = testOrcaSessionId('00000000-0000-4000-8000-000000000001')
+const SESSION = testLoftSessionId('00000000-0000-4000-8000-000000000001')
 const COORDINATOR = `orca_session_id:${SESSION}`
 
 describe('folded mail conversation-routing performance contract', () => {
@@ -47,7 +47,7 @@ describe('folded mail conversation-routing performance contract', () => {
       creator: { kind: 'terminal', handle: COORDINATOR, turnSource: 'connector' },
       maxDepth: Number.MAX_SAFE_INTEGER
     })
-    const orcaDispatch = mixed
+    const loftDispatch = mixed
       ? db.createDispatchContext({
           taskId: db.createTask({ runId: run.id, spec: 'orca work' }).id,
           assigneeHandle: 'term_orca_worker',
@@ -56,15 +56,15 @@ describe('folded mail conversation-routing performance contract', () => {
         })
       : null
     const messages = Array.from({ length: count }, (_, index) => {
-      const useOrca = mixed && index > 0
+      const useLoft = mixed && index > 0
       return db.insertMessage({
         runId: run.id,
-        from: useOrca ? 'term_orca_worker' : 'term_connector_worker',
+        from: useLoft ? 'term_orca_worker' : 'term_connector_worker',
         to: mailboxHandle,
         subject: `report ${index}`,
         body: `body ${index}`,
         type: 'escalation',
-        senderDispatchId: useOrca ? orcaDispatch!.id : connectorDispatch.id
+        senderDispatchId: useLoft ? loftDispatch!.id : connectorDispatch.id
       })
     })
     return { db, mailboxHandle, messages }
@@ -175,7 +175,7 @@ describe('folded mail conversation-routing performance contract', () => {
         coordinatorHandle: coordinatorKind === 'terminal' ? 'term_peer_coordinator' : null,
         coordinatorPaneKey: null,
         ...(coordinatorKind === 'chat'
-          ? { coordinatorOrcaSessionId: testOrcaSessionId('00000000-0000-4000-8000-000000000002') }
+          ? { coordinatorOrcaSessionId: testLoftSessionId('00000000-0000-4000-8000-000000000002') }
           : {})
       })
       const mailboxHandle = COORDINATOR
@@ -385,7 +385,7 @@ describe('folded mail conversation-routing performance contract', () => {
     (count) => {
       const db = new OrchestrationDb(':memory:')
       dbs.push(db)
-      const coordSession = testOrcaSessionId('11111111-1111-4111-8111-111111111111')
+      const coordSession = testLoftSessionId('11111111-1111-4111-8111-111111111111')
       const run = db.createRun({
         objective: 'historical answers perf',
         coordinatorHandle: `orca_session_id:${coordSession}`,

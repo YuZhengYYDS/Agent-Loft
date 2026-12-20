@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 
-export function OrcaProfileSignOutConfirmDialog({
+export function LoftProfileSignOutConfirmDialog({
   open,
   onOpenChange,
   onConfirm,

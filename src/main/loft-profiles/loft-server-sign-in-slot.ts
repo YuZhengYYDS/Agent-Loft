@@ -1,18 +1,18 @@
 import {
-  ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
-  ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
+  LOFT_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
+  LOFT_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
 } from '../../shared/loft-account-runtime-capabilities'
-import type { OrcaServerSignIn } from './loft-server-sign-in'
+import type { LoftServerSignIn } from './loft-server-sign-in'
 
-export type OrcaServerSignInSource = OrcaServerSignIn | (() => Promise<OrcaServerSignIn>)
+export type LoftServerSignInSource = LoftServerSignIn | (() => Promise<LoftServerSignIn>)
 
-let installedSource: OrcaServerSignInSource | null = null
-let resolvedInstance: OrcaServerSignIn | null = null
-let loadingPromise: Promise<OrcaServerSignIn | null> | null = null
+let installedSource: LoftServerSignInSource | null = null
+let resolvedInstance: LoftServerSignIn | null = null
+let loadingPromise: Promise<LoftServerSignIn | null> | null = null
 let generation = 0
 
 /** One account per host process; the runtime advertises the capability only once installed. */
-export function installOrcaServerSignIn(server: OrcaServerSignInSource | null): void {
+export function installLoftServerSignIn(server: LoftServerSignInSource | null): void {
   generation += 1
   resolvedInstance?.dispose()
   resolvedInstance = typeof server === 'function' ? null : server
@@ -20,11 +20,11 @@ export function installOrcaServerSignIn(server: OrcaServerSignInSource | null): 
   loadingPromise = null
 }
 
-export function getOrcaServerSignIn(): OrcaServerSignIn | null {
+export function getLoftServerSignIn(): LoftServerSignIn | null {
   return resolvedInstance
 }
 
-export function resolveOrcaServerSignIn(): Promise<OrcaServerSignIn | null> {
+export function resolveLoftServerSignIn(): Promise<LoftServerSignIn | null> {
   if (resolvedInstance) {
     return Promise.resolve(resolvedInstance)
   }
@@ -58,16 +58,16 @@ export function resolveOrcaServerSignIn(): Promise<OrcaServerSignIn | null> {
   return loadingPromise
 }
 
-export function hasOrcaServerSignInInstalled(): boolean {
+export function hasLoftServerSignInInstalled(): boolean {
   return installedSource !== null
 }
 
 /** Only a host that installed its account sign-in can be signed in by a client. */
-export function orcaAccountRuntimeCapabilities(): string[] {
+export function loftAccountRuntimeCapabilities(): string[] {
   return installedSource
     ? [
-        ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY,
-        ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY
+        LOFT_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY,
+        LOFT_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY
       ]
     : []
 }

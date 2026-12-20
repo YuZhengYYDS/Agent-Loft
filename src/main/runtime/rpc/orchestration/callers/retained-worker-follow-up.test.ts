@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { formatLoftSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { dispatchReportMailbox } from '../../../orchestration/workers/reports/dispatch-report-mailbox'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import { observeWorkerWorking } from '../../../orchestration/workers/turn-stops/worker-working-observation'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import {
   mintStructuredWorkerHandle,
   mintStructuredWorkerPaneKey,
@@ -65,9 +65,9 @@ const worktree = {
 }
 
 const paneKey = mintStructuredWorkerPaneKey(SESSION_Y)
-const SUCCESSOR = testOrcaSessionId('8c673b73-db35-4202-a1b7-9d9dacfd17fb')
-const NATIVE_SESSION = testOrcaSessionId('2df381c4-5547-40d1-832e-f1ba372df683')
-const NATIVE_ADDRESS = formatOrcaSessionAddress(NATIVE_SESSION)
+const SUCCESSOR = testLoftSessionId('8c673b73-db35-4202-a1b7-9d9dacfd17fb')
+const NATIVE_SESSION = testLoftSessionId('2df381c4-5547-40d1-832e-f1ba372df683')
+const NATIVE_ADDRESS = formatLoftSessionAddress(NATIVE_SESSION)
 const processIncarnation = structuredWorkerProcessIncarnation(SESSION_Y)
 const hostScope = JSON.stringify({ kind: 'local', hostId: 'local' })
 
@@ -107,7 +107,7 @@ describe('follow-up custody for retained worker chats', () => {
     const { dispatch } = h.db.createStartingWorkerDispatch({
       taskSpec: 'Earlier work',
       taskRunId: runId,
-      creator: { kind: 'session', orcaSessionId: SESSION_X },
+      creator: { kind: 'session', loftSessionId: SESSION_X },
       maxDepth: 3,
       startOptions: { agent: 'claude' },
       runtimeEpoch: h.runtime.getRuntimeId()
@@ -617,7 +617,7 @@ describe('follow-up custody for retained worker chats', () => {
     const { dispatch } = h.db.createStartingWorkerDispatch({
       taskSpec: 'Competing explicit start',
       taskRunId: runId,
-      creator: { kind: 'session', orcaSessionId: SESSION_X },
+      creator: { kind: 'session', loftSessionId: SESSION_X },
       maxDepth: 3,
       startOptions: { terminal: handle },
       runtimeEpoch: h.runtime.getRuntimeId()
@@ -640,7 +640,7 @@ describe('follow-up custody for retained worker chats', () => {
       const { dispatch, task } = h.db.createStartingWorkerDispatch({
         taskSpec: 'Interrupted continuation',
         taskRunId: runId,
-        creator: { kind: 'session', orcaSessionId: SESSION_X },
+        creator: { kind: 'session', loftSessionId: SESSION_X },
         maxDepth: 3,
         startOptions: {},
         runtimeEpoch: 'previous-runtime',
@@ -686,7 +686,7 @@ describe('follow-up custody for retained worker chats', () => {
       const { dispatch, task } = h.db.createStartingWorkerDispatch({
         taskSpec: 'Work from an older runtime',
         taskRunId: runId,
-        creator: { kind: 'session', orcaSessionId: SESSION_X },
+        creator: { kind: 'session', loftSessionId: SESSION_X },
         maxDepth: 3,
         startOptions: {},
         runtimeEpoch: 'legacy-runtime'
@@ -717,7 +717,7 @@ describe('follow-up custody for retained worker chats', () => {
             state,
             stage: 'authority_attached'
           })
-          const runtime = new OrcaRuntimeService()
+          const runtime = new LoftRuntimeService()
           runtime.setOrchestrationDb(db)
           await runtime.reportUnconfirmedWorkerStart(dispatch.id)
           await runtime.reportUnconfirmedWorkerStart(dispatch.id)

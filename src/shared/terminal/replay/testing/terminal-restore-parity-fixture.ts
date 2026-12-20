@@ -2,7 +2,7 @@
 import { Terminal } from '@xterm/headless'
 import { SerializeAddon } from '@xterm/addon-serialize'
 import { Unicode11Addon } from '@xterm/addon-unicode11'
-import { activateOrcaTerminalUnicodeProvider } from '../../appearance/terminal-unicode-provider'
+import { activateLoftTerminalUnicodeProvider } from '../../appearance/terminal-unicode-provider'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT } from '../terminal-scrollback-policy'
 import {
   readSavedCursorRegister,
@@ -30,7 +30,7 @@ export function createRendererParityTerminal(dims: { cols: number; rows: number 
   const serializeAddon = new SerializeAddon()
   terminal.loadAddon(serializeAddon)
   terminal.loadAddon(new Unicode11Addon())
-  activateOrcaTerminalUnicodeProvider(terminal)
+  activateLoftTerminalUnicodeProvider(terminal)
   return { terminal, serializeAddon }
 }
 

@@ -29,7 +29,7 @@ import { JournalSqlStatusContext } from './journal-sql-status-context'
 import {
   readJournalSqlUsageLimitCut,
   readJournalSqlUsageLimitCutBounded,
-  readJournalSqlOrcaStopCut
+  readJournalSqlLoftStopCut
 } from './journal-sql-status-cuts'
 import { readTerminalUsageLimitStatus } from './journal-sql-usage-limit-lookup'
 import { readJournalSqlSweepCut } from './journal-sql-signed-out-continue'
@@ -222,7 +222,7 @@ function read(
       }
       return operation.kind === 'usage-limit-cut'
         ? { kind: 'usage-limit-cut', cut: readJournalSqlUsageLimitCut(state) }
-        : { kind: 'orca-stop-cut', cut: readJournalSqlOrcaStopCut(state) }
+        : { kind: 'orca-stop-cut', cut: readJournalSqlLoftStopCut(state) }
     }
     case 'input-read':
       return { kind: 'input-read', result: readJournalSqlInput(scope, operation.operation) }

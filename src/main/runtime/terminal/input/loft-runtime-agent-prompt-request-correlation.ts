@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithHookSilentSendGuard } from './terminal-hook-silent-send-guard'
+import { LoftRuntimeWithHookSilentSendGuard } from './terminal-hook-silent-send-guard'
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
 import type { RuntimeTerminalPromptDelivery } from '../../../../shared/terminal/runtime/runtime-terminal-send-contract'
 import type {
@@ -17,7 +17,7 @@ import {
 } from './agent-prompt-aftermath'
 import { mapExplicitAgentStateToRuntimeTerminalStatus } from '../../workspaces/process-listing/runtime-worktree-status-projection'
 
-export abstract class OrcaRuntimeWithAgentPromptRequestCorrelation extends OrcaRuntimeWithHookSilentSendGuard {
+export abstract class LoftRuntimeWithAgentPromptRequestCorrelation extends LoftRuntimeWithHookSilentSendGuard {
   private readonly agentPromptCorrelation = new AgentPromptRequestCorrelation()
 
   getTerminalPromptRequestBinding(handle: string): {

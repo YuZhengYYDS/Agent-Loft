@@ -38,7 +38,7 @@ function cloneProcessEnv(): Record<string, string> {
 }
 
 // System-default routing strips only Orca-marked inherited CODEX_HOME overlays; preserve user overrides.
-function withoutOrcaCodexHomeOverride(base: Record<string, string>): Record<string, string> {
+function withoutLoftCodexHomeOverride(base: Record<string, string>): Record<string, string> {
   const env = { ...base }
   if (
     (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME) &&
@@ -147,8 +147,8 @@ export async function prepareLocalCommitMessageAgentEnv(
         return {
           ok: true,
           env: codexHomeForTarget
-            ? { ...withoutOrcaCodexHomeOverride(base), CODEX_HOME: codexHomeForTarget }
-            : withoutOrcaCodexHomeOverride(base)
+            ? { ...withoutLoftCodexHomeOverride(base), CODEX_HOME: codexHomeForTarget }
+            : withoutLoftCodexHomeOverride(base)
         }
       }
       if (codexHomePath && wslCodexHome) {
@@ -159,7 +159,7 @@ export async function prepareLocalCommitMessageAgentEnv(
         ok: true,
         env: codexHomePath
           ? { ...base, CODEX_HOME: codexHomePath }
-          : withoutOrcaCodexHomeOverride(base)
+          : withoutLoftCodexHomeOverride(base)
       }
     }
 

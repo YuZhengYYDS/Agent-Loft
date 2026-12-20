@@ -1,7 +1,7 @@
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 
 export type FederationRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'syncOrchestrationFederatedDispatch'
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'

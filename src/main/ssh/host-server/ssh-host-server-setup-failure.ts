@@ -1,7 +1,7 @@
 import type { SshManagedServerNodeDownloadBlocked } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { isNodeDistMirrorAttempt } from '../../../shared/node-runtime/node-dist-mirror'
 import { isSftpSessionClosedError } from '../file-transfer/ssh-file-transfer-abort'
-import { OrcadLaunchReadinessError } from '../../managed-server/activation/loftd-active-readiness'
+import { LoftdLaunchReadinessError } from '../../managed-server/activation/loftd-active-readiness'
 
 // Bounds a failure's detail; the host log tail inside it is already capped.
 const MAX_FAILURE_DETAIL_CHARS = 16_000
@@ -18,7 +18,7 @@ export type SetupFailure = {
 export function setupFailure(failure: unknown): SetupFailure {
   return {
     detail: failure instanceof Error ? failure.message : String(failure),
-    ...(failure instanceof OrcadLaunchReadinessError && failure.code ? { code: failure.code } : {}),
+    ...(failure instanceof LoftdLaunchReadinessError && failure.code ? { code: failure.code } : {}),
     ...(lostContact(failure) ? { contactLost: true as const } : {}),
     ...nodeDownloadBlocked(failure)
   }

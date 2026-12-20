@@ -7,12 +7,12 @@ import { botOfHomeWorkspace } from '../../../../../../shared/bots/bot-homes'
 import { resolveBotMcpWorkspaceKey } from '../../../../../bots/bot-project-session-context'
 import { defineMethod } from '../../../core'
 import {
-  refuseRemovedOrcaReconnect,
-  withOrcaMcpChanges,
-  withOrcaMcpSource
+  refuseRemovedLoftReconnect,
+  withLoftMcpChanges,
+  withLoftMcpSource
 } from '../../../../../mcp-servers/session-host-mcp-delivery'
 import {
-  readRunningOrcaMcpMeta,
+  readRunningLoftMcpMeta,
   withKnownSessionMcpServers
 } from '../../../../../mcp-servers/session-mcp-at-rest'
 import { agentSessionPinnedLaunchDirectory } from '../../../../agent-session/records/agent-session-record-launch-directory'
@@ -52,7 +52,7 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
         : undefined
       const refused =
         operation.action === 'reconnect' && changes
-          ? refuseRemovedOrcaReconnect(sessionId, operation.server, changes)
+          ? refuseRemovedLoftReconnect(sessionId, operation.server, changes)
           : null
       const workspaceKey = isBot
         ? resolveBotMcpWorkspaceKey(
@@ -67,13 +67,13 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
           : manage
             ? await manage(record, operation).then(
                 async (result) => {
-                  const orcaMeta = await readRunningOrcaMcpMeta(
+                  const loftMeta = await readRunningLoftMcpMeta(
                     sessionId,
                     saved.provider,
                     workspaceKey,
                     result
                   ).catch(() => undefined)
-                  return withOrcaMcpSource(sessionId, result, orcaMeta)
+                  return withLoftMcpSource(sessionId, result, loftMeta)
                 },
                 (error: unknown) => ({
                   status: 'failed',
@@ -82,7 +82,7 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
               )
             : { status: 'unsupported' }
       if (!knows) {
-        return withOrcaMcpChanges(answer, changes)
+        return withLoftMcpChanges(answer, changes)
       }
       const known = await withKnownSessionMcpServers(answer, {
         sessionId,
@@ -96,7 +96,7 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
         running,
         manages: manage !== undefined
       })
-      return withOrcaMcpChanges(known, changes)
+      return withLoftMcpChanges(known, changes)
     }
   })
 ]

@@ -1,61 +1,61 @@
 /** Unchanged state makes restoring the snapshot a no-op, so rollback is one atomic record write. Any doubt keeps record and snapshot. */
-import { execOrcadRemote } from '../install/loftd-remote-runtime-control'
-import { orcadRemoteBaseDir } from '../install/loftd-remote-windows-node'
+import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
+import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 import {
-  compareOrcadStateSnapshotCommand,
-  orcadSnapshotIsUnchanged
+  compareLoftdStateSnapshotCommand,
+  loftdSnapshotIsUnchanged
 } from '../host-state/loftd-state-snapshot'
-import { ORCAD_RECOVERY_CHANGED_STATE_CODE } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { LOFTD_RECOVERY_CHANGED_STATE_CODE } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { withOrcadActivationLock } from './loftd-activation-lock'
-import { withRolledBackVersion, type OrcadActivationRecord } from './loftd-activation-record'
+import { withLoftdActivationLock } from './loftd-activation-lock'
+import { withRolledBackVersion, type LoftdActivationRecord } from './loftd-activation-record'
 import {
-  readOrcadActivationRecordStrict,
-  writeOrcadActivationRecord
+  readLoftdActivationRecordStrict,
+  writeLoftdActivationRecord
 } from './loftd-activation-record-store'
-import { readOrcadActivationTransaction } from './loftd-activation-transaction-store'
+import { readLoftdActivationTransaction } from './loftd-activation-transaction-store'
 import {
-  initialOrcadActivationAdmissionCommand,
-  parseInitialOrcadActivationAdmission
+  initialLoftdActivationAdmissionCommand,
+  parseInitialLoftdActivationAdmission
 } from './loftd-initial-activation-admission'
-import { orcadSnapshotPath } from './loftd-incumbent-recovery'
-import type { OrcadSlotOptions } from './loftd-recovery-slot'
+import { loftdSnapshotPath } from './loftd-incumbent-recovery'
+import type { LoftdSlotOptions } from './loftd-recovery-slot'
 
-export type OrcadUnchangedStateRollback =
-  | { outcome: 'rolled-back'; record: OrcadActivationRecord }
+export type LoftdUnchangedStateRollback =
+  | { outcome: 'rolled-back'; record: LoftdActivationRecord }
   /** `retry` marks a refusal another run or a later boot may clear by itself. */
   | { outcome: 'refused'; code: string; retry: boolean; reason: string }
 
-export async function rollBackUnchangedOrcadActivation(
-  options: OrcadSlotOptions,
+export async function rollBackUnchangedLoftdActivation(
+  options: LoftdSlotOptions,
   input: {
     /** The unusable active slot; a record that moved on is not this caller's to roll back. */
     activeVersion: string
     /** Proves the exact predecessor and names a slot dir whose runtime can run the owner probe. */
     provePredecessor: (
-      record: OrcadActivationRecord
+      record: LoftdActivationRecord
     ) => Promise<{ runtimeDir: string } | { refusal: string }>
     now?: () => Date
   }
-): Promise<OrcadUnchangedStateRollback> {
-  const refuse = (code: string, reason: string, retry = false): OrcadUnchangedStateRollback => ({
+): Promise<LoftdUnchangedStateRollback> {
+  const refuse = (code: string, reason: string, retry = false): LoftdUnchangedStateRollback => ({
     outcome: 'refused',
     code,
     retry,
     reason
   })
   try {
-    return await withOrcadActivationLock<OrcadUnchangedStateRollback>(
+    return await withLoftdActivationLock<LoftdUnchangedStateRollback>(
       options,
       async () => {
-        if (await readOrcadActivationTransaction(options)) {
+        if (await readLoftdActivationTransaction(options)) {
           return refuse(
             'orcad_boot_rollback_transaction_pending',
             'An interrupted activation must be reconciled first.',
             true
           )
         }
-        const record = await readOrcadActivationRecordStrict(options)
+        const record = await readLoftdActivationRecordStrict(options)
         if (record.active !== input.activeVersion) {
           return refuse(
             'orcad_boot_rollback_record_changed',
@@ -73,10 +73,10 @@ export async function rollBackUnchangedOrcadActivation(
         if ('refusal' in predecessor) {
           return refuse('orcad_boot_rollback_no_safe_predecessor', predecessor.refusal)
         }
-        const owner = parseInitialOrcadActivationAdmission(
-          await execOrcadRemote(
+        const owner = parseInitialLoftdActivationAdmission(
+          await execLoftdRemote(
             options,
-            initialOrcadActivationAdmissionCommand(
+            initialLoftdActivationAdmissionCommand(
               options.host,
               options.userDataDir,
               predecessor.runtimeDir,
@@ -87,26 +87,26 @@ export async function rollBackUnchangedOrcadActivation(
         if (owner.decision !== 'proceed') {
           return refuse(owner.code, owner.reason, true)
         }
-        const snapshotDir = orcadSnapshotPath(options, record.snapshot.dirName)
-        const comparison = await execOrcadRemote(
+        const snapshotDir = loftdSnapshotPath(options, record.snapshot.dirName)
+        const comparison = await execLoftdRemote(
           options,
-          compareOrcadStateSnapshotCommand(
+          compareLoftdStateSnapshotCommand(
             options.host,
             options.userDataDir,
             snapshotDir,
-            orcadRemoteBaseDir(options.host, options.remoteHome)
+            loftdRemoteBaseDir(options.host, options.remoteHome)
           )
         ).catch(() => '')
-        if (!orcadSnapshotIsUnchanged(comparison)) {
+        if (!loftdSnapshotIsUnchanged(comparison)) {
           return refuse(
-            ORCAD_RECOVERY_CHANGED_STATE_CODE,
+            LOFTD_RECOVERY_CHANGED_STATE_CODE,
             `Profile state changed since the snapshot at ${snapshotDir} (or the comparison ` +
               'could not be made), so the previous build was not started against it. The ' +
               'snapshot is retained.'
           )
         }
         const rolledBack = withRolledBackVersion(record, (input.now ?? (() => new Date()))())
-        await writeOrcadActivationRecord(options, rolledBack)
+        await writeLoftdActivationRecord(options, rolledBack)
         return { outcome: 'rolled-back', record: rolledBack }
       },
       () =>

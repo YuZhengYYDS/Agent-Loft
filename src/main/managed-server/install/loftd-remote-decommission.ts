@@ -1,51 +1,51 @@
 // Journal instance-bound stop under the activation fence; refuse live/unknown terminal census and deactivate only after proven exit.
 import { randomUUID } from 'node:crypto'
-import type { OrcadActivationRecord } from '../activation/loftd-activation-record'
+import type { LoftdActivationRecord } from '../activation/loftd-activation-record'
 import {
-  readOrcadActivationRecord,
-  writeOrcadActivationRecord
+  readLoftdActivationRecord,
+  writeLoftdActivationRecord
 } from '../activation/loftd-activation-record-store'
-import { sameOrcadActivationRecord } from '../activation/loftd-activation-transaction'
-import { writeOrcadActivationTransaction } from '../activation/loftd-activation-transaction-store'
-import { withOrcadActivationLock } from '../activation/loftd-activation-lock'
-import { orcadActivationFenceRefusal } from '../activation/loftd-activation-fence-hold'
+import { sameLoftdActivationRecord } from '../activation/loftd-activation-transaction'
+import { writeLoftdActivationTransaction } from '../activation/loftd-activation-transaction-store'
+import { withLoftdActivationLock } from '../activation/loftd-activation-lock'
+import { loftdActivationFenceRefusal } from '../activation/loftd-activation-fence-hold'
 import { runFencedStop } from '../activation/loftd-fenced-stop'
 import {
-  committedOrcadDecommissionRecord,
-  createOrcadDecommissionTransaction,
-  withOrcadDecommissionProcessExited,
-  withOrcadDecommissionStopDispatched
+  committedLoftdDecommissionRecord,
+  createLoftdDecommissionTransaction,
+  withLoftdDecommissionProcessExited,
+  withLoftdDecommissionStopDispatched
 } from '../lifecycle/loftd-decommission-transaction'
 import {
-  createOrcadManagedStopRequest,
-  readRemoteOrcadManagedStopTarget
+  createLoftdManagedStopRequest,
+  readRemoteLoftdManagedStopTarget
 } from '../lifecycle/loftd-managed-remote-stop'
-import { settleOrcadDecommissionStop } from '../lifecycle/loftd-decommission-stop'
-import type { OrcadSlotOptions } from '../activation/loftd-recovery-slot'
-import type { OrcadDecommissionResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-decommission'
+import { settleLoftdDecommissionStop } from '../lifecycle/loftd-decommission-stop'
+import type { LoftdSlotOptions } from '../activation/loftd-recovery-slot'
+import type { LoftdDecommissionResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-decommission'
 import {
-  describeOrcadLiveWork,
-  ORCAD_UPDATE_ADMISSION_FENCE_MS,
-  type OrcadTerminalCensus
+  describeLoftdLiveWork,
+  LOFTD_UPDATE_ADMISSION_FENCE_MS,
+  type LoftdTerminalCensus
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
-import type { OrcadTerminalCensusRequestOptions } from '../lifecycle/loftd-terminal-census-client'
+import type { LoftdTerminalCensusRequestOptions } from '../lifecycle/loftd-terminal-census-client'
 
-type OrcadDecommissionOptions = OrcadSlotOptions & {
+type LoftdDecommissionOptions = LoftdSlotOptions & {
   /** Refuse if the host record changed since caller review. */
-  record: OrcadActivationRecord
+  record: LoftdActivationRecord
   /** Fresh census must prove no live or uncounted terminals. */
-  census: OrcadTerminalCensus
-  fencedCensus?: (options: OrcadTerminalCensusRequestOptions) => Promise<OrcadTerminalCensus>
+  census: LoftdTerminalCensus
+  fencedCensus?: (options: LoftdTerminalCensusRequestOptions) => Promise<LoftdTerminalCensus>
   now?: () => Date
 }
 
-type Refusal = Extract<OrcadDecommissionResult, { outcome: 'refused' }>
+type Refusal = Extract<LoftdDecommissionResult, { outcome: 'refused' }>
 
 function refuse(verdict: Refusal['verdict'], code: string, reason: string): Refusal {
   return { outcome: 'refused', verdict, code, reason }
 }
 
-function censusRefusal(census: OrcadTerminalCensus): Refusal | null {
+function censusRefusal(census: LoftdTerminalCensus): Refusal | null {
   if (census.liveSessions === null) {
     return refuse(
       'unverifiable',
@@ -58,22 +58,22 @@ function censusRefusal(census: OrcadTerminalCensus): Refusal | null {
     return refuse(
       'live',
       'orcad_decommission_terminals_running',
-      `This host still has ${describeOrcadLiveWork(census.liveSessions, census.liveRelays)}. ` +
+      `This host still has ${describeLoftdLiveWork(census.liveSessions, census.liveRelays)}. ` +
         'Close them before decommissioning the server.'
     )
   }
   return null
 }
 
-export async function decommissionRemoteOrcad(
-  options: OrcadDecommissionOptions
-): Promise<OrcadDecommissionResult> {
+export async function decommissionRemoteLoftd(
+  options: LoftdDecommissionOptions
+): Promise<LoftdDecommissionResult> {
   const now = options.now ?? ((): Date => new Date())
-  return withOrcadActivationLock(
+  return withLoftdActivationLock(
     options,
     async (lock) => {
-      const record = await readOrcadActivationRecord(options)
-      if (!sameOrcadActivationRecord(record, options.record)) {
+      const record = await readLoftdActivationRecord(options)
+      if (!sameLoftdActivationRecord(record, options.record)) {
         return refuse(
           'unverifiable',
           'orcad_decommission_record_changed',
@@ -92,18 +92,18 @@ export async function decommissionRemoteOrcad(
       if (census) {
         return census
       }
-      const target = await readRemoteOrcadManagedStopTarget(options, activeVersion)
+      const target = await readRemoteLoftdManagedStopTarget(options, activeVersion)
       if (target.state === 'refused') {
         return refuse(target.verdict, target.code, target.reason)
       }
 
-      let transaction = createOrcadDecommissionTransaction({
+      let transaction = createLoftdDecommissionTransaction({
         transactionId: randomUUID(),
         recordBefore: { ...record, active: activeVersion },
         now: now()
       })
       const prepared = transaction
-      const prepare = () => writeOrcadActivationTransaction(options, prepared)
+      const prepare = () => writeLoftdActivationTransaction(options, prepared)
       const stale = (): Refusal =>
         refuse(
           'unverifiable',
@@ -112,19 +112,19 @@ export async function decommissionRemoteOrcad(
         )
       const dispatch = async (admissionDeadline?: number, stillFenced?: () => boolean) => {
         lock.retainOnError()
-        const stopRequest = createOrcadManagedStopRequest(
+        const stopRequest = createLoftdManagedStopRequest(
           target.context,
           transaction.transactionId,
           admissionDeadline
         )
         // Persist the exact request before the command may deliver it.
-        transaction = withOrcadDecommissionStopDispatched(prepared, stopRequest, now())
-        await writeOrcadActivationTransaction(options, transaction)
+        transaction = withLoftdDecommissionStopDispatched(prepared, stopRequest, now())
+        await writeLoftdActivationTransaction(options, transaction)
         if (stillFenced && !stillFenced()) {
           await prepare()
           return { state: 'stale' as const }
         }
-        return settleOrcadDecommissionStop(options, stopRequest, stillFenced)
+        return settleLoftdDecommissionStop(options, stopRequest, stillFenced)
       }
       let settlement: Awaited<ReturnType<typeof dispatch>>
       const count = options.fencedCensus
@@ -132,7 +132,7 @@ export async function decommissionRemoteOrcad(
         const fenced = await runFencedStop({
           admissionFenceId: transaction.transactionId,
           recountCensus: (admissionFenceId) =>
-            count({ admissionFenceId, closeAdmissionForMs: ORCAD_UPDATE_ADMISSION_FENCE_MS }),
+            count({ admissionFenceId, closeAdmissionForMs: LOFTD_UPDATE_ADMISSION_FENCE_MS }),
           releaseIncumbentAdmission: async (admissionFenceId) => {
             await count({ admissionFenceId, closeAdmissionForMs: 0 })
           },
@@ -161,9 +161,9 @@ export async function decommissionRemoteOrcad(
         lock.retain()
         return refuse(settlement.verdict, 'orcad_decommission_stop_unsettled', settlement.reason)
       }
-      transaction = withOrcadDecommissionProcessExited(transaction, now())
-      await writeOrcadActivationTransaction(options, transaction)
-      await writeOrcadActivationRecord(options, committedOrcadDecommissionRecord(transaction))
+      transaction = withLoftdDecommissionProcessExited(transaction, now())
+      await writeLoftdActivationTransaction(options, transaction)
+      await writeLoftdActivationRecord(options, committedLoftdDecommissionRecord(transaction))
       return {
         outcome: 'decommissioned',
         version: activeVersion,
@@ -171,13 +171,13 @@ export async function decommissionRemoteOrcad(
       }
     },
     async () => {
-      const refusal = await orcadActivationFenceRefusal(options, 'stop')
+      const refusal = await loftdActivationFenceRefusal(options, 'stop')
       return refuse('unverifiable', refusal.code, refusal.reason)
     }
   )
 }
 
-function fencedCensusRefusal(census: OrcadTerminalCensus): Refusal | null {
+function fencedCensusRefusal(census: LoftdTerminalCensus): Refusal | null {
   if (!census.admissionClosedUntil || census.chatSessions == null) {
     return refuse(
       'unverifiable',

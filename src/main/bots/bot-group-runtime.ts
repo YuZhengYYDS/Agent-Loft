@@ -11,7 +11,7 @@ import type {
   StructuredMailboxPointerHost,
   StructuredMailOwner
 } from '../runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { botGroupRoomMembers, isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { notifyLocalBotOwnershipGone } from '../persistence/window-ownership-item-gone'
@@ -54,16 +54,16 @@ import { botGroupRoomChat } from './bot-group-automation-run'
 import { nameBotGroupMemberChats } from './bot-group-member-chat-names'
 import type { BotChatLookup } from '../runtime/integrations/automations/runtime-automation-target'
 
-const runtimes = new WeakMap<OrcaRuntimeService, BotGroupRuntime>()
+const runtimes = new WeakMap<LoftRuntimeService, BotGroupRuntime>()
 
 /** Cached home folder ids of loaded bot groups without lazily opening SQLite on alert paths. */
-export function loadedBotGroupHomeFolderIds(runtime: OrcaRuntimeService): readonly string[] {
+export function loadedBotGroupHomeFolderIds(runtime: LoftRuntimeService): readonly string[] {
   return runtimes.get(runtime)?.homeFolderIds() ?? []
 }
 /** The bot acting in the group home `workspaceKey`: the member whose chat the session is,
  *  else the room's reply bot, else its first member. */
 export function groupHomeMemberBot(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   workspaceKey: string,
   sessionId: string | undefined
 ): { botId: string; folderWorkspaceId: string } | undefined {
@@ -87,7 +87,7 @@ export function groupHomeMemberBot(
 }
 /** `homeChat`, also finding the group rooms a bot is a member of, where its automations may run. */
 export function withGroupRoomChats(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   homeChat: BotChatLookup
 ): BotChatLookup {
   return async (bot, id) =>
@@ -96,7 +96,7 @@ export function withGroupRoomChats(
 
 /** Cached snapshot of local bot groups for ownership checks without opening SQLite or querying when Bots is off. */
 export function listLocalBotGroupsForOwnership(
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
 ): readonly Pick<BotGroup, 'id' | 'folderWorkspaceId' | 'name'>[] {
   if (!runtime.bots.enabled()) {
     return []
@@ -115,7 +115,7 @@ export function listLocalBotGroupsForOwnership(
   }
 }
 
-export function runtimeBotGroups(runtime: OrcaRuntimeService): BotGroupRuntime {
+export function runtimeBotGroups(runtime: LoftRuntimeService): BotGroupRuntime {
   let groups = runtimes.get(runtime)
   if (!groups) {
     groups = new BotGroupRuntime(runtime)
@@ -125,7 +125,7 @@ export function runtimeBotGroups(runtime: OrcaRuntimeService): BotGroupRuntime {
 }
 
 /** The room a group member session talks in; null for any other session. */
-export function botGroupRoomOfSession(runtime: OrcaRuntimeService, sessionId: string) {
+export function botGroupRoomOfSession(runtime: LoftRuntimeService, sessionId: string) {
   return isBotGroupMemberSession(sessionId)
     ? runtimeBotGroups(runtime).store.memberOf(sessionId)
     : null
@@ -133,7 +133,7 @@ export function botGroupRoomOfSession(runtime: OrcaRuntimeService, sessionId: st
 
 /** A member's turn ended, so its reply is in the room: the group's home reads unread until seen.
  *  Where the host owns unread it skips a room on screen; elsewhere the open room clears it. */
-export function markBotGroupRoomUnread(runtime: OrcaRuntimeService, sessionId: string): void {
+export function markBotGroupRoomUnread(runtime: LoftRuntimeService, sessionId: string): void {
   const group = botGroupRoomOfSession(runtime, sessionId)?.group
   if (!group) {
     return
@@ -152,7 +152,7 @@ export function markBotGroupRoomUnread(runtime: OrcaRuntimeService, sessionId: s
  *  restart left between reservation and native admission. */
 /** Bot rules for a chat's mail: group rules for group members, and a paused bot's chats hold
  *  theirs; other sessions pass through. */
-export function botMailOwner(runtime: OrcaRuntimeService): StructuredMailOwner {
+export function botMailOwner(runtime: LoftRuntimeService): StructuredMailOwner {
   return {
     mailHeld: (sessionId) => pausedBotChatHoldsMail(runtime, sessionId),
     beforeSend: (input) =>
@@ -165,7 +165,7 @@ export function botMailOwner(runtime: OrcaRuntimeService): StructuredMailOwner {
 }
 
 export function assertBotGroupQueuedMessageAllowed(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   sessionId: string,
   messageId: string
 ): void {
@@ -175,7 +175,7 @@ export function assertBotGroupQueuedMessageAllowed(
 }
 
 export function isBotGroupHomeFolderWorkspace(
-  runtime: Partial<Pick<OrcaRuntimeService, 'getExistingOrchestrationDb'>>,
+  runtime: Partial<Pick<LoftRuntimeService, 'getExistingOrchestrationDb'>>,
   folderWorkspaceId: string
 ): boolean {
   const orchestration = runtime.getExistingOrchestrationDb?.()
@@ -188,7 +188,7 @@ export function isBotGroupHomeFolderWorkspace(
 }
 
 export function assertNotBotGroupHomeFolderWorkspace(
-  runtime: Partial<Pick<OrcaRuntimeService, 'getExistingOrchestrationDb'>>,
+  runtime: Partial<Pick<LoftRuntimeService, 'getExistingOrchestrationDb'>>,
   folderWorkspaceId: string
 ): void {
   if (isBotGroupHomeFolderWorkspace(runtime, folderWorkspaceId)) {
@@ -198,7 +198,7 @@ export function assertNotBotGroupHomeFolderWorkspace(
   }
 }
 
-export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () => boolean): void {
+export function startBotGroupsSoon(runtime: LoftRuntimeService, isCurrent: () => boolean): void {
   setTimeout(() => {
     // A database closed before this ran (shutdown, tests) has nothing left to start.
     const warn = (error: unknown) => console.warn('[bot-groups] start was cut short', error)
@@ -241,7 +241,7 @@ export class BotGroupRuntime {
     { state: 'checking' | 'answered' | 'open'; at: number }
   >()
 
-  constructor(readonly runtime: OrcaRuntimeService) {
+  constructor(readonly runtime: LoftRuntimeService) {
     this.store = new BotGroupStore(runtime.getOrchestrationDb())
   }
 

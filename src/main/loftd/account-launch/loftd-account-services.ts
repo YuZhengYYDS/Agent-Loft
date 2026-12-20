@@ -1,5 +1,5 @@
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type {
   GetSelectedCodexHomePath,
   PrepareClaudeAuth,
@@ -17,7 +17,7 @@ import { createCodexSessionResumeLaunchPreparation } from '../../codex/history/r
 import { prepareCodexAiVaultSessionResume } from '../../codex/history/resume/codex-ai-vault-session-resume'
 import { resolveHostCodexSessionSourceHome } from '../../codex/history/rollouts/codex-session-source-home'
 import { resolveHostAgentBaseEnvironment } from '../../runtime/agent-session/environment/structured-agent-shell-environment'
-import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { isWslHostLoftdProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 
 type StructuredLaunchInput = {
@@ -25,7 +25,7 @@ type StructuredLaunchInput = {
   pollWindowsSandboxMarker?: boolean
 }
 
-type OrcadAccountServices = {
+type LoftdAccountServices = {
   prepareCodexHome: ReturnType<typeof createCodexRuntimeHomeLaunchPreparation>
   prepareClaudeAuth: PrepareClaudeAuth
   /** Pin auto-resume to the account home that recorded the session. */
@@ -41,7 +41,7 @@ type OrcadAccountServices = {
   listCodexSessionHomes: () => string[]
   attachToRuntime: (
     runtime: Pick<
-      OrcaRuntimeService,
+      LoftRuntimeService,
       | 'setAccountServices'
       | 'setCommitMessageAgentEnvironmentResolvers'
       | 'getAutomaticSwitchRuntime'
@@ -50,7 +50,7 @@ type OrcadAccountServices = {
 }
 
 /** WSL accounts remain desktop-owned, including pushed CODEX_HOME and structured launch selection. */
-export function createOrcadAccountServices(args: {
+export function createLoftdAccountServices(args: {
   store: Store
   setClaudeStatusLineListener: (
     listener: ((event: ClaudeStatusLineRateLimits) => void) | null
@@ -62,8 +62,8 @@ export function createOrcadAccountServices(args: {
     readLaunchHome: (launchEnv?: NodeJS.ProcessEnv) => string | null
   }
   isWslHost?: () => boolean
-}): OrcadAccountServices | null {
-  if ((args.isWslHost ?? isWslHostOrcadProcess)()) {
+}): LoftdAccountServices | null {
+  if ((args.isWslHost ?? isWslHostLoftdProcess)()) {
     return null
   }
   const { store, clientCodexHomes } = args
@@ -81,7 +81,7 @@ export function createOrcadAccountServices(args: {
   })
   const prepareClaudeAuth: PrepareClaudeAuth = (target) =>
     services.claudeRuntimeAuth.prepareForClaudeLaunch(target)
-  let attachedRuntime: Pick<OrcaRuntimeService, 'getAutomaticSwitchRuntime'> | null = null
+  let attachedRuntime: Pick<LoftRuntimeService, 'getAutomaticSwitchRuntime'> | null = null
   const resumeLaunch = createCodexSessionResumeLaunchPreparation({
     getRuntimeHome: () => codexRuntimeHome,
     getSettings: () => store.getSettings(),

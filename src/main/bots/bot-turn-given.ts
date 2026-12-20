@@ -43,7 +43,7 @@ export type BotTurnGiven = BotTurnSkills & {
   /** The journal read through at the last turn end; null before the first. */
   scannedThrough: number | null
   /** Orca's Tools and Rules: the host's now, and what the agent holds. */
-  orcaRules: BotTurnRules
+  loftRules: BotTurnRules
 }
 
 /** What a launch gave its agent: the files when `delivered`, memory/ as the session's agent last saw
@@ -55,7 +55,7 @@ export function launchedBotTurnGiven(launch: {
   delivered: boolean
   memoryRecord: number
   skillProjects: string | null
-  orcaRules: BotLaunchedRules
+  loftRules: BotLaunchedRules
   /** What the session's launch before this one left. */
   prior: BotTurnGiven | undefined
   /** It carries on the earlier conversation; a fresh one (/clear, a provider switch, a portable
@@ -83,7 +83,7 @@ export function launchedBotTurnGiven(launch: {
     skillsNow: null,
     skills: fingerprint(null),
     skillProjects: launch.skillProjects,
-    orcaRules: botLaunchedTurnRules(launch.orcaRules)
+    loftRules: botLaunchedTurnRules(launch.loftRules)
   }
 }
 
@@ -92,7 +92,7 @@ export function launchedBotTurnGiven(launch: {
  *  copy turns unknown and the next turn sends both; the row still names only a file that changed
  *  since the chat last had it. */
 export function rewoundBotTurnFiles(entry: BotTurnGiven, held: Held): Partial<BotTurnGiven> {
-  if (held !== null || entry.orcaRules.recorded === null) {
+  if (held !== null || entry.loftRules.recorded === null) {
     return {}
   }
   return {

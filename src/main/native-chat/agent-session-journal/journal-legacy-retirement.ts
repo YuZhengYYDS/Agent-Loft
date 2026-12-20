@@ -2,11 +2,11 @@ import {
   JournalLegacyIneligibleError,
   legacyProofFailureOutcome
 } from './journal-legacy-retention-error'
-import { ownsOrcadProfileDirectory } from '../../loftd/instance-lock/loftd-instance-lock-hold'
+import { ownsLoftdProfileDirectory } from '../../loftd/instance-lock/loftd-instance-lock-hold'
 import {
   journalDatabasePath,
   journalDomainDatabasePath,
-  journalRunningOrcaVersion
+  journalRunningLoftVersion
 } from './database/journal-host-database'
 import {
   legacyDestinationIdentity,
@@ -75,11 +75,11 @@ export class JournalLegacyRetirement {
     boundary: () => Promise<boolean>,
     private readonly report: (error: unknown) => void,
     private readonly ownsProfile = () =>
-      ownsOrcadProfileDirectory(directory, journalRetirementDesktop()),
+      ownsLoftdProfileDirectory(directory, journalRetirementDesktop()),
     private readonly lock = acquireJournalLegacyFileLock,
     rest: (started: number) => Promise<void> = async () => {},
     private readonly eligibility = createJournalLegacyFileEligibility(),
-    private readonly version = journalRunningOrcaVersion(),
+    private readonly version = journalRunningLoftVersion(),
     deletes: boolean | (() => boolean) = () => legacyJournalRetirementDeletes(directory)
   ) {
     this.filename = journalDatabasePath(directory)

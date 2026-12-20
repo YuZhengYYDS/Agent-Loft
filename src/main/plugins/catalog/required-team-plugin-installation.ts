@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS as flags } from '../../../shared/loft-profiles/loft-cloud-team-policy'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS as flags } from '../../../shared/loft-profiles/loft-cloud-team-policy'
 import { marketplaceSourceId } from './plugin-marketplace-store'
 import type { PluginMarketplaceInstaller } from './plugin-marketplace-installer'
 import type { PluginMarketplaceService } from './plugin-marketplace-service'

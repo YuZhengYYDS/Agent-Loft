@@ -1,64 +1,64 @@
 // Journal before mutation and retain until the recorded slot is restored; recordAfter/core matching determines commit during recovery.
 import {
-  parseOrcadActivationRecord,
-  coreOrcadActivationRecord,
-  serializeOrcadActivationRecord,
-  type OrcadActivationRecord
+  parseLoftdActivationRecord,
+  coreLoftdActivationRecord,
+  serializeLoftdActivationRecord,
+  type LoftdActivationRecord
 } from './loftd-activation-record'
 import {
-  type ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
-  OrcadActivationTransactionSchema
+  type LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
+  LoftdActivationTransactionSchema
 } from './loftd-activation-transaction-schema'
 import {
-  orcadDecommissionJournal,
-  orcadDecommissionTransactionDefect,
-  planOrcadDecommissionRecovery,
-  type OrcadDecommissionRecoveryPlan,
-  type OrcadDecommissionTransaction
+  loftdDecommissionJournal,
+  loftdDecommissionTransactionDefect,
+  planLoftdDecommissionRecovery,
+  type LoftdDecommissionRecoveryPlan,
+  type LoftdDecommissionTransaction
 } from '../lifecycle/loftd-decommission-transaction'
 import { errorMessage } from '../../../shared/errors/error-message'
-import type { OrcadCandidateProcess } from './loftd-foreground-candidate-process'
+import type { LoftdCandidateProcess } from './loftd-foreground-candidate-process'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import type { LoftdManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 
-export const ORCAD_ACTIVATION_TRANSACTION_FILENAME = 'transaction.json'
-export const ORCAD_ACTIVATION_TRANSACTION_DIRNAME = '.orcad-activation-transaction'
+export const LOFTD_ACTIVATION_TRANSACTION_FILENAME = 'transaction.json'
+export const LOFTD_ACTIVATION_TRANSACTION_DIRNAME = '.orcad-activation-transaction'
 
-export function orcadActivationTransactionRoot(
+export function loftdActivationTransactionRoot(
   host: RemoteHostPlatform,
   remoteHome: string
 ): string {
-  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, ORCAD_ACTIVATION_TRANSACTION_DIRNAME)
+  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, LOFTD_ACTIVATION_TRANSACTION_DIRNAME)
 }
 
-export function orcadActivationFenceLockDir(host: RemoteHostPlatform, remoteHome: string): string {
+export function loftdActivationFenceLockDir(host: RemoteHostPlatform, remoteHome: string): string {
   return joinRemotePath(
     host,
-    orcadActivationTransactionRoot(host, remoteHome),
+    loftdActivationTransactionRoot(host, remoteHome),
     RELAY_INSTALL_LOCK_NAME
   )
 }
 
-export function orcadActivationTransactionPath(
+export function loftdActivationTransactionPath(
   host: RemoteHostPlatform,
   remoteHome: string
 ): string {
   return joinRemotePath(
     host,
-    orcadActivationTransactionRoot(host, remoteHome),
-    ORCAD_ACTIVATION_TRANSACTION_FILENAME
+    loftdActivationTransactionRoot(host, remoteHome),
+    LOFTD_ACTIVATION_TRANSACTION_FILENAME
   )
 }
 
-export type OrcadSnapshotVerdict = {
+export type LoftdSnapshotVerdict = {
   dirName: string
   state: 'pending' | 'captured' | 'empty'
 }
 
-export type OrcadActivateTransaction = {
-  schemaVersion: typeof ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
+export type LoftdActivateTransaction = {
+  schemaVersion: typeof LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
   transactionId: string
   operation: 'activate'
   phase: 'prepared' | 'incumbent-stopped' | 'snapshot-captured' | 'candidate-ready'
@@ -67,15 +67,15 @@ export type OrcadActivateTransaction = {
   candidateVersion: string
   /** Retain the initiating app version when recovery finishes the activation commit. */
   candidateAppVersion?: string | null
-  recordBefore: OrcadActivationRecord
-  recordAfter: OrcadActivationRecord | null
-  snapshot: OrcadSnapshotVerdict
+  recordBefore: LoftdActivationRecord
+  recordAfter: LoftdActivationRecord | null
+  snapshot: LoftdSnapshotVerdict
   /** A foreground candidate has no slot PID file; journaled before it may take the profile. */
-  candidateProcess?: OrcadCandidateProcess
+  candidateProcess?: LoftdCandidateProcess
 }
 
-export type OrcadRollbackTransaction = {
-  schemaVersion: typeof ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
+export type LoftdRollbackTransaction = {
+  schemaVersion: typeof LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
   transactionId: string
   operation: 'rollback'
   phase:
@@ -88,41 +88,41 @@ export type OrcadRollbackTransaction = {
   updatedAt: string
   incumbentVersion: string
   targetVersion: string
-  recordBefore: OrcadActivationRecord
-  recordAfter: OrcadActivationRecord
-  rescue: OrcadSnapshotVerdict
-  stopRequest?: OrcadManagedStopRequest
+  recordBefore: LoftdActivationRecord
+  recordAfter: LoftdActivationRecord
+  rescue: LoftdSnapshotVerdict
+  stopRequest?: LoftdManagedStopRequest
 }
 
-export type OrcadActivationTransaction =
-  | OrcadActivateTransaction
-  | OrcadRollbackTransaction
-  | OrcadDecommissionTransaction
+export type LoftdActivationTransaction =
+  | LoftdActivateTransaction
+  | LoftdRollbackTransaction
+  | LoftdDecommissionTransaction
 
-type OrcadActivationTransactionReadResult =
+type LoftdActivationTransactionReadResult =
   | { state: 'absent' }
-  | { state: 'ok'; transaction: OrcadActivationTransaction }
+  | { state: 'ok'; transaction: LoftdActivationTransaction }
   | { state: 'unreadable'; reason: string }
 
 /** Recovery must quiesce the launched slot before undoing state. */
-type OrcadTransactionRecoveryPlan =
+type LoftdTransactionRecoveryPlan =
   | { action: 'stabilize-committed'; activeVersion: string | null }
   /** Candidate passed readiness; only committing its journaled activation record remains. */
-  | { action: 'finish-commit'; record: OrcadActivationRecord }
+  | { action: 'finish-commit'; record: LoftdActivationRecord }
   | {
       action: 'undo'
       /** Slot that may have used state after the handoff. */
       launchedVersion: string | null
       activeVersion: string | null
-      restoreState: OrcadSnapshotVerdict | null
-      launchedFromState?: OrcadSnapshotVerdict | null
+      restoreState: LoftdSnapshotVerdict | null
+      launchedFromState?: LoftdSnapshotVerdict | null
     }
-  | OrcadDecommissionRecoveryPlan
+  | LoftdDecommissionRecoveryPlan
   | { action: 'refuse'; code: string; reason: string }
 
-export function parseOrcadActivationTransaction(
+export function parseLoftdActivationTransaction(
   raw: string | null
-): OrcadActivationTransactionReadResult {
+): LoftdActivationTransactionReadResult {
   if (raw === null || raw.trim() === '') {
     return { state: 'absent' }
   }
@@ -132,7 +132,7 @@ export function parseOrcadActivationTransaction(
   } catch (error) {
     return unreadable(`transaction is not JSON: ${errorMessage(error)}`)
   }
-  const parsed = OrcadActivationTransactionSchema.safeParse(json)
+  const parsed = LoftdActivationTransactionSchema.safeParse(json)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
     const path = issue?.path.length ? issue.path.join('.') : 'transaction'
@@ -154,7 +154,7 @@ export function parseOrcadActivationTransaction(
       recordBefore: recordBefore.record,
       recordAfter: after.record
     }
-    const defect = orcadDecommissionTransactionDefect(transaction)
+    const defect = loftdDecommissionTransactionDefect(transaction)
     return defect ? unreadable(defect) : { state: 'ok', transaction }
   }
   if (parsed.data.operation === 'activate') {
@@ -204,35 +204,35 @@ export function parseOrcadActivationTransaction(
   }
 }
 
-export function serializeOrcadActivationTransaction(
-  transaction: OrcadActivationTransaction & { fenceToken?: string }
+export function serializeLoftdActivationTransaction(
+  transaction: LoftdActivationTransaction & { fenceToken?: string }
 ): string {
   // Decommission serialization must preserve any existing fenceToken.
   const journal =
-    transaction.operation === 'decommission' ? orcadDecommissionJournal(transaction) : transaction
+    transaction.operation === 'decommission' ? loftdDecommissionJournal(transaction) : transaction
   return `${JSON.stringify(journal, null, 2)}\n`
 }
 
-export function planOrcadTransactionRecovery(
-  transaction: OrcadActivationTransaction,
-  currentRecord: OrcadActivationRecord
-): OrcadTransactionRecoveryPlan {
+export function planLoftdTransactionRecovery(
+  transaction: LoftdActivationTransaction,
+  currentRecord: LoftdActivationRecord
+): LoftdTransactionRecoveryPlan {
   if (transaction.operation === 'decommission') {
-    const committed = sameOrcadActivationRecord(currentRecord, transaction.recordAfter)
-    return committed || sameOrcadActivationRecord(currentRecord, transaction.recordBefore)
-      ? planOrcadDecommissionRecovery(transaction, committed)
+    const committed = sameLoftdActivationRecord(currentRecord, transaction.recordAfter)
+    return committed || sameLoftdActivationRecord(currentRecord, transaction.recordBefore)
+      ? planLoftdDecommissionRecovery(transaction, committed)
       : recordChangedRefusal(transaction)
   }
   if (
     transaction.recordAfter &&
-    sameOrcadActivationRecord(currentRecord, transaction.recordAfter)
+    sameLoftdActivationRecord(currentRecord, transaction.recordAfter)
   ) {
     return {
       action: 'stabilize-committed',
       activeVersion: transaction.recordAfter.active
     }
   }
-  if (!sameOrcadActivationRecord(currentRecord, transaction.recordBefore)) {
+  if (!sameLoftdActivationRecord(currentRecord, transaction.recordBefore)) {
     return recordChangedRefusal(transaction)
   }
   if (transaction.phase === 'candidate-ready' || transaction.phase === 'target-ready') {
@@ -265,27 +265,27 @@ export function planOrcadTransactionRecovery(
 }
 
 export function rollbackStartingState(
-  transaction: Pick<OrcadRollbackTransaction, 'recordBefore'>
-): OrcadSnapshotVerdict | null {
+  transaction: Pick<LoftdRollbackTransaction, 'recordBefore'>
+): LoftdSnapshotVerdict | null {
   const snapshot = transaction.recordBefore.snapshot
   return snapshot ? { dirName: snapshot.dirName, state: 'captured' } : null
 }
 
-export function sameOrcadActivationRecord(
-  left: OrcadActivationRecord,
-  right: OrcadActivationRecord
+export function sameLoftdActivationRecord(
+  left: LoftdActivationRecord,
+  right: LoftdActivationRecord
 ): boolean {
   return (
-    serializeOrcadActivationRecord(coreOrcadActivationRecord(left)) ===
-    serializeOrcadActivationRecord(coreOrcadActivationRecord(right))
+    serializeLoftdActivationRecord(coreLoftdActivationRecord(left)) ===
+    serializeLoftdActivationRecord(coreLoftdActivationRecord(right))
   )
 }
 
 function parseNestedRecord(
   value: unknown,
   field: string
-): { state: 'ok'; record: OrcadActivationRecord } | { state: 'unreadable'; reason: string } {
-  const parsed = parseOrcadActivationRecord(JSON.stringify(value))
+): { state: 'ok'; record: LoftdActivationRecord } | { state: 'unreadable'; reason: string } {
+  const parsed = parseLoftdActivationRecord(JSON.stringify(value))
   return parsed.state === 'ok'
     ? { state: 'ok', record: parsed.record }
     : unreadable(
@@ -294,8 +294,8 @@ function parseNestedRecord(
 }
 
 function recordChangedRefusal(
-  transaction: OrcadActivationTransaction
-): Extract<OrcadTransactionRecoveryPlan, { action: 'refuse' }> {
+  transaction: LoftdActivationTransaction
+): Extract<LoftdTransactionRecoveryPlan, { action: 'refuse' }> {
   return {
     action: 'refuse',
     code: 'orcad_recovery_activation_record_changed',

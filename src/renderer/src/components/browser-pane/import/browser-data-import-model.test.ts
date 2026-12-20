@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildBrowserImportSourceOptions,
   defaultBrowserImportSourceOption,
-  resolveActiveOrcaProfileAccountEmail,
+  resolveActiveLoftProfileAccountEmail,
   type DetectedImportBrowser
 } from './browser-data-import-model'
 
@@ -20,7 +20,7 @@ const CHROME_MULTI_PROFILE: DetectedImportBrowser = {
 describe('resolveActiveOrcaProfileAccountEmail', () => {
   it('returns the cloud email from orcaProfileAuthStatus when loaded', () => {
     expect(
-      resolveActiveOrcaProfileAccountEmail({
+      resolveActiveLoftProfileAccountEmail({
         orcaProfileAuthStatus: { cloud: { email: 'alex@example.com' } },
         activeOrcaProfileId: 'profile-1',
         orcaProfiles: [{ id: 'profile-1', cloud: { email: 'stale@example.org' } }]
@@ -30,7 +30,7 @@ describe('resolveActiveOrcaProfileAccountEmail', () => {
 
   it('falls back to the active profile in orcaProfiles while auth status is null', () => {
     expect(
-      resolveActiveOrcaProfileAccountEmail({
+      resolveActiveLoftProfileAccountEmail({
         orcaProfileAuthStatus: null,
         activeOrcaProfileId: 'profile-2',
         orcaProfiles: [
@@ -43,7 +43,7 @@ describe('resolveActiveOrcaProfileAccountEmail', () => {
 
   it('ignores stale orcaProfiles cloud metadata after sign-out clears authStatus.cloud', () => {
     expect(
-      resolveActiveOrcaProfileAccountEmail({
+      resolveActiveLoftProfileAccountEmail({
         orcaProfileAuthStatus: {},
         activeOrcaProfileId: 'profile-1',
         orcaProfiles: [{ id: 'profile-1', cloud: { email: 'alex@example.com' } }]

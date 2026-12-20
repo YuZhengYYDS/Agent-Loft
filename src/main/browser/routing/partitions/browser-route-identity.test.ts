@@ -6,14 +6,14 @@ import {
 } from './browser-route-identity'
 
 const identity = {
-  orcaProfileId: 'orca/profile:alpha',
+  loftProfileId: 'orca/profile:alpha',
   browserProfileId: 'browser/profile:default',
   authorityConnectionIdentity: 'paired/runtime:authority',
   executionHostIdentity: 'ssh/target:private.example'
 }
 
 const pinnedIdentity = {
-  orcaProfileId: 'orca/profile:alpha',
+  loftProfileId: 'orca/profile:alpha',
   browserProfileId: 'browser/profile:default',
   authorityConnectionIdentity: 'paired-runtime:authority-a',
   executionHostIdentity: '["orca-browser-execution-host-storage",1,"authority","env-a"]'
@@ -23,12 +23,12 @@ describe('browser route partition identity', () => {
   it('keeps delimiter-containing components structurally distinct', () => {
     const left = deriveBrowserRoutePartition({
       ...identity,
-      orcaProfileId: 'a',
+      loftProfileId: 'a',
       browserProfileId: 'b:c'
     })
     const right = deriveBrowserRoutePartition({
       ...identity,
-      orcaProfileId: 'a:b',
+      loftProfileId: 'a:b',
       browserProfileId: 'c'
     })
 
@@ -38,7 +38,7 @@ describe('browser route partition identity', () => {
   it('makes every identity component load-bearing', () => {
     const derived = [
       identity,
-      { ...identity, orcaProfileId: 'orca/profile:beta' },
+      { ...identity, loftProfileId: 'orca/profile:beta' },
       { ...identity, browserProfileId: 'browser/profile:work' },
       { ...identity, authorityConnectionIdentity: 'paired/runtime:other' },
       { ...identity, executionHostIdentity: 'ssh/target:other.example' }
@@ -59,20 +59,20 @@ describe('browser route partition identity', () => {
 
   it('scopes partition ownership to one orca profile and one environment', () => {
     const scope = deriveBrowserRoutePartitionStorageScope({
-      orcaProfileId: 'orca/profile:alpha',
+      loftProfileId: 'orca/profile:alpha',
       environmentId: 'environment-a'
     })
 
     expect(scope).toBe('2821c92c85c9724ddb6136aeeec266a84fc5a9ea00f61faacef8db89bea79fb4')
     expect(
       deriveBrowserRoutePartitionStorageScope({
-        orcaProfileId: 'orca/profile:alpha',
+        loftProfileId: 'orca/profile:alpha',
         environmentId: 'environment-b'
       })
     ).not.toBe(scope)
     expect(
       deriveBrowserRoutePartitionStorageScope({
-        orcaProfileId: 'orca/profile:beta',
+        loftProfileId: 'orca/profile:beta',
         environmentId: 'environment-a'
       })
     ).not.toBe(scope)

@@ -3,7 +3,7 @@ import type * as FsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { simulateWslHostDrive } from '../../../terminal/launch/wsl-host-drive-test-harness'
 import { RpcDispatcher } from '../../dispatcher'
 import { PROJECT_RUNTIME_METHODS } from './project-runtime-rpc-methods'
@@ -44,7 +44,7 @@ describe('project.update members on a WSL host', () => {
         updateProject,
         requireStore: () => store,
         getRuntimeId: () => 'runtime-test'
-      } as unknown as OrcaRuntimeService,
+      } as unknown as LoftRuntimeService,
       methods: PROJECT_RUNTIME_METHODS
     })
     const response = await dispatcher.dispatch(

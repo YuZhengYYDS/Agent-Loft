@@ -1,4 +1,4 @@
-import { serializeOrcadMigrationValue } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
+import { serializeLoftdMigrationValue } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import { mergeWorkspaceSessions } from '../../../../loft-profiles/project-transfer/profile-project-session-state'
 import { SESSION_FIELDS_PRUNED_BY_OWNER_KEY } from '../../../../loft-profiles/project-transfer/profile-project-session-field-disposition'
@@ -56,7 +56,7 @@ export function mergeSessionFragments(
     owners.forEach((key) => ownerKeys.add(key))
     for (const field of OWNER_KEYED_FIELDS) {
       for (const [key, value] of Object.entries(fragment[field] ?? {})) {
-        keyedValues.set(`${field}\0${key}`, serializeOrcadMigrationValue(value))
+        keyedValues.set(`${field}\0${key}`, serializeLoftdMigrationValue(value))
       }
     }
     merged = mergeWorkspaceSessions(merged, fragment)
@@ -134,7 +134,7 @@ function agreesOnOwner(
     }
     const value: unknown = Object.getOwnPropertyDescriptor(fragment[field] ?? {}, ownerKey)?.value
     const seen = keyedValues.get(`${field}\0${ownerKey}`)
-    return value === undefined || seen === undefined || seen === serializeOrcadMigrationValue(value)
+    return value === undefined || seen === undefined || seen === serializeLoftdMigrationValue(value)
   })
 }
 

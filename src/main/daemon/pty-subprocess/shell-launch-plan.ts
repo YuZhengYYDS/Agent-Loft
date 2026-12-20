@@ -7,7 +7,7 @@ import {
   isHostCodexHomeForWsl,
   isWslCodexHomeForHost
 } from '../../pty/shell-startup/codex-home-wsl-env'
-import { addOrcaWslInteropEnv } from '../../pty/shell-startup/wsl-loft-env'
+import { addLoftWslInteropEnv } from '../../pty/shell-startup/wsl-loft-env'
 import { seedStartupPromptSuppressionEnv } from '../../pty/shell-startup/shell-startup-prompt-suppression-env'
 import {
   resolveSafePtyDefaultCwd,
@@ -185,7 +185,7 @@ export function createPtyShellLaunchPlan(
       delete env.ORCA_CODEX_HOME
     }
     if (pathWin32.basename(shellPath).toLowerCase() === 'wsl.exe') {
-      addOrcaWslInteropEnv(env)
+      addLoftWslInteropEnv(env)
       addWslShellReadyFeatureEnv(env, Boolean(opts.command))
     }
     addTerminalHandleToWslEnv(env)

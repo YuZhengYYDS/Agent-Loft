@@ -1,14 +1,14 @@
-import type { OrcadMigrationCatalogState } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationCatalogState } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 
-export async function resolveDurableOrcadCatalogMutation(
-  mutate: () => Promise<OrcadMigrationCatalogState>,
-  read: () => Promise<OrcadMigrationCatalogState>,
-  accepted: (state: OrcadMigrationCatalogState) => boolean
+export async function resolveDurableLoftdCatalogMutation(
+  mutate: () => Promise<LoftdMigrationCatalogState>,
+  read: () => Promise<LoftdMigrationCatalogState>,
+  accepted: (state: LoftdMigrationCatalogState) => boolean
 ) {
   try {
     return await mutate()
   } catch (mutationError) {
-    let observed: OrcadMigrationCatalogState
+    let observed: LoftdMigrationCatalogState
     try {
       observed = await read()
     } catch {

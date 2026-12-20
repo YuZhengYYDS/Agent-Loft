@@ -279,7 +279,7 @@ const unreachableDetails: RuntimeHostDetails = {
 }
 const wslDefault: PublicKnownRuntimeEnvironment = {
   ...environment('wsl-ubuntu', 'Ubuntu (WSL)', 'ws://192.0.2.16:6768'),
-  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
+  loftdDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
 }
 const LONG_COMPUTER_NAME = 'design-review-workstation-with-a-very-long-computer-name'
 

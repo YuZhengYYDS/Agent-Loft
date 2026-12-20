@@ -34,7 +34,7 @@ import {
   requireSetupCaller,
   startComposioSetupHome
 } from './bots-setup-home'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import {
   InvalidArgumentError,
   notShared,
@@ -46,12 +46,12 @@ import { ownerOnly } from './bots-caller-gates'
 import { botToolsHome } from './bots-tools'
 
 const instances = new WeakMap<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   { bots: ComposioBots; setup: ComposioSetup; events: ComposioEvents }
 >()
 
 /** This runtime's Composio pieces, made on first use. */
-export function instanceOf(runtime: OrcaRuntimeService) {
+export function instanceOf(runtime: LoftRuntimeService) {
   let instance = instances.get(runtime)
   if (!instance) {
     const bots: ComposioBots = new ComposioBots({
@@ -106,11 +106,11 @@ export function instanceOf(runtime: OrcaRuntimeService) {
 }
 
 /** This runtime's Composio apps, made on first use. */
-export function composioBotsOf(runtime: OrcaRuntimeService): ComposioBots {
+export function composioBotsOf(runtime: LoftRuntimeService): ComposioBots {
   return instanceOf(runtime).bots
 }
 
-function botOf(runtime: OrcaRuntimeService, botId: string) {
+function botOf(runtime: LoftRuntimeService, botId: string) {
   const bot = runtime.bots.list().find((entry) => entry.id === botId)
   if (!bot) {
     throw new InvalidArgumentError('bot_not_found')

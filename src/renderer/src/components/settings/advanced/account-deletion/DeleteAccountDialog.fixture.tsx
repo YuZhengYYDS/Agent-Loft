@@ -2,17 +2,17 @@ import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
 } from '../../../../../../shared/loft-profiles/account-deletion'
-import type { OrcaProfileAuthStatus } from '../../../../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileAuthStatus } from '../../../../../../shared/loft-profiles/loft-profiles'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaUninstallPanel } from '../uninstall/LoftUninstallSection'
-import type { OrcaUninstallModel } from '../uninstall/use-loft-uninstall'
+import { LoftUninstallPanel } from '../uninstall/LoftUninstallSection'
+import type { LoftUninstallModel } from '../uninstall/use-loft-uninstall'
 import { DeleteAccountDialog } from './DeleteAccountDialog'
 import { DeleteAccountSection } from './DeleteAccountSection'
 
 const EMAIL = 'jane@example.com'
 
-const CONNECTED_AUTH_STATUS: OrcaProfileAuthStatus = {
+const CONNECTED_AUTH_STATUS: LoftProfileAuthStatus = {
   activeProfileId: 'local-default',
   configured: true,
   state: 'connected',
@@ -43,13 +43,13 @@ const READY_PREVIEW: AccountDeletionPreviewResult = {
 
 const noop = (): void => {}
 
-const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
+const UNINSTALL_PREVIEW_MODEL: LoftUninstallModel = {
   plan: {
     installKind: 'mac-app',
     agents: [
       {
         agent: 'claude',
-        paths: [{ path: '~/.claude/settings.json', orcaData: null }],
+        paths: [{ path: '~/.claude/settings.json', loftData: null }],
         state: 'present',
         detail: null
       }
@@ -68,7 +68,7 @@ const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
       state: 'present',
       detail: null
     },
-    otherOrcaBuildName: null,
+    otherLoftBuildName: null,
     appPath: '/Applications/Orca.app',
     removeAppCommand: null
   },
@@ -117,7 +117,7 @@ export const advancedSection = defineFixture({
   render: () => (
     <div className="settings-view-shell space-y-8 bg-background p-8 text-foreground">
       <SettingsGroup title="Uninstall">
-        <OrcaUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
+        <LoftUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
       </SettingsGroup>
       <SettingsGroup title="Orca account">
         <DeleteAccountSection />

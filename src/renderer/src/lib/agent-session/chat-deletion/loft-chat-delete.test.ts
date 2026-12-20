@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { replaceRuntimeEnvironmentRevisions } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
-import { useDeleteOrcaChat } from './loft-chat-delete'
+import { useDeleteLoftChat } from './loft-chat-delete'
 
 const calls = vi.hoisted((): unknown[] => [])
 vi.mock('@/components/dismiss/confirmation/confirmation-dialog-context', () => ({
@@ -30,7 +30,7 @@ it('pins a relayed WSL host chat delete to its paired machine, following only sa
     retired: [],
     sameHost: [{ id, fromRevision: 10, toRevision: 20 }]
   })
-  const deleteChat = renderHook(() => useDeleteOrcaChat()).result.current
+  const deleteChat = renderHook(() => useDeleteLoftChat()).result.current
   expect(await deleteChat({ hostId, sessionId: 'listed', pairingRevision: 10 })).toBe(true)
   expect(await deleteChat({ hostId, sessionId: 'bot-row' })).toBe(true)
   expect(calls).toEqual([

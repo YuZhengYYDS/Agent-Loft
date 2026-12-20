@@ -63,7 +63,7 @@ export type AcpStructuredLaunch = StructuredAgentCommand &
     /** The bot's own tools and `spec.ownMcpServers`, opened with each session; absent: none. */
     mcpServers?: McpServer[]
     /** Names of Orca-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
-    orcaMcpServerNames?: readonly string[]
+    loftMcpServerNames?: readonly string[]
     /** Whether this launch runs in a bot home (tracks Antigravity MCP scope even when empty). */
     botScopedMcp?: true
     /** True only when the non-bot host MCP config file and `.orca` directory are absent (`ENOENT`). */
@@ -265,7 +265,7 @@ export function acpStructuredLaunchPart(
     const visualsLoaded =
       skillLoaded ?? (delivered.visuals || spec.sharedToolProcess?.deliverVisuals ? visuals : null)
     const launched = overlayLaunchEnvironment(afterSkill, process.platform, instructions?.env)
-    const { mcpServers, orcaMcpServerNames, toolsKey } = await launchMcp.resolveAcpLaunchMcpServers(
+    const { mcpServers, loftMcpServerNames, toolsKey } = await launchMcp.resolveAcpLaunchMcpServers(
       spec,
       deps.dataDirectory,
       mcp,
@@ -296,7 +296,7 @@ export function acpStructuredLaunchPart(
         ...(allowUserOverrides ? {} : { allowUserOverrides: false }),
         ...visualsPack.fields,
         ...(mcpServers.length > 0 ? { mcpServers } : {}),
-        orcaMcpServerNames,
+        loftMcpServerNames,
         ...(tools.botId || basis.readOnly ? { botScopedMcp: true as const } : {}),
         ...(tools.hostMcpConfigAbsent && !tools.botId && !basis.readOnly
           ? { hostMcpConfigAbsent: true as const }

@@ -207,7 +207,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     const { dispatch } = db.createStartingWorkerDispatch({
       taskSpec: 'Check the install docs',
       taskRunId: run.id,
-      creator: { kind: 'session', orcaSessionId: caller(RANGER_THREAD).orcaSessionId },
+      creator: { kind: 'session', loftSessionId: caller(RANGER_THREAD).loftSessionId },
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
@@ -294,8 +294,8 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
 
   it("does not suggest the new coordinator's question to the chat that handed over its Run", async () => {
     const { uid } = addItem('Fix the install docs')
-    const oldCoordinator = caller(RANGER_THREAD).orcaSessionId
-    const newCoordinator = caller(RANGER_THIRD_CHAT).orcaSessionId
+    const oldCoordinator = caller(RANGER_THREAD).loftSessionId
+    const newCoordinator = caller(RANGER_THIRD_CHAT).loftSessionId
     const run = mail.db.createRun({
       objective: 'Review the docs',
       coordinatorHandle: null,

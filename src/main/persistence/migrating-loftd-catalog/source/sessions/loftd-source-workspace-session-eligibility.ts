@@ -6,12 +6,12 @@ import type {
   WorkspaceSessionState
 } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import {
-  orcadMigrationOwnerKeyIsAmbiguous,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationOwnsRepoId,
-  orcadMigrationScopeOwnsWholeHost,
-  unqualifyOrcadMigrationOwnerKey,
-  type OrcadMigrationSourceScope
+  loftdMigrationOwnerKeyIsAmbiguous,
+  loftdMigrationOwnerMatchesScope,
+  loftdMigrationOwnsRepoId,
+  loftdMigrationScopeOwnsWholeHost,
+  unqualifyLoftdMigrationOwnerKey,
+  type LoftdMigrationSourceScope
 } from '../catalog/loftd-source-scope'
 import {
   paneBelongsToTabs,
@@ -21,23 +21,23 @@ import {
 /** Name unsupported live work and remedies; stale/unowned rows stay in the retained profile. */
 export function collectUnsupportedSessionItems(
   session: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope,
+  scope: LoftdMigrationSourceScope,
   sourceHostPartition: boolean,
   terminalTabIds: ReadonlySet<string>,
   /** A resume record is orphaned only if no partition lists its tab. */
   sourceTerminalTabIds: ReadonlySet<string>
 ): string[] {
-  const owns = (ownerKey: string): boolean => orcadMigrationOwnerMatchesScope(ownerKey, scope)
+  const owns = (ownerKey: string): boolean => loftdMigrationOwnerMatchesScope(ownerKey, scope)
   // A WSL move takes some of host `local`'s projects; the others, and rows a past move retained,
   // stay on this desktop untouched, so only the selected projects' rows can refuse it.
-  const wholeHost = sourceHostPartition && orcadMigrationScopeOwnsWholeHost(scope)
+  const wholeHost = sourceHostPartition && loftdMigrationScopeOwnsWholeHost(scope)
   // In a WSL move, an unattributable key that may be the selected project's refuses rather than
   // staying behind; an SSH conversion keeps its own matching.
   const matches = (ownerKey: string): boolean =>
     Boolean(ownerKey) &&
     (wholeHost ||
       owns(ownerKey) ||
-      (scope.kind === 'local-wsl' && orcadMigrationOwnerKeyIsAmbiguous(ownerKey, scope)))
+      (scope.kind === 'local-wsl' && loftdMigrationOwnerKeyIsAmbiguous(ownerKey, scope)))
   const items: string[] = []
   // Foreign projects stay behind; unsaved drafts still require preservation.
   if (wholeHost) {
@@ -82,7 +82,7 @@ export function collectUnsupportedSessionItems(
         ...tabs
           .filter(
             (tab) =>
-              tab.executionHostId !== undefined && !isOrcadSourceTabHost(tab.executionHostId, scope)
+              tab.executionHostId !== undefined && !isLoftdSourceTabHost(tab.executionHostId, scope)
           )
           .map(
             (tab) =>
@@ -110,7 +110,7 @@ export function isUnsavedDraftItem(item: string): boolean {
 }
 
 export function worktreeLabel(ownerKey: string): string {
-  const raw = unqualifyOrcadMigrationOwnerKey(ownerKey)
+  const raw = unqualifyLoftdMigrationOwnerKey(ownerKey)
   const separator = raw.indexOf('::')
   return separator === -1 ? raw : raw.slice(separator + 2)
 }
@@ -118,19 +118,19 @@ export function worktreeLabel(ownerKey: string): string {
 export function projectDormantSessionFocus(
   source: WorkspaceSessionState,
   transferred: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope,
+  scope: LoftdMigrationSourceScope,
   terminalTabIds: ReadonlySet<string>
 ): void {
   // Carry host focus only for dormant entities already included in the session.
-  if (orcadMigrationOwnsRepoId(scope, source.activeRepoId)) {
+  if (loftdMigrationOwnsRepoId(scope, source.activeRepoId)) {
     transferred.activeRepoId = source.activeRepoId
   }
-  if (source.activeWorktreeId && orcadMigrationOwnerMatchesScope(source.activeWorktreeId, scope)) {
-    transferred.activeWorktreeId = unqualifyOrcadMigrationOwnerKey(source.activeWorktreeId)
+  if (source.activeWorktreeId && loftdMigrationOwnerMatchesScope(source.activeWorktreeId, scope)) {
+    transferred.activeWorktreeId = unqualifyLoftdMigrationOwnerKey(source.activeWorktreeId)
   }
   const activeWorkspaceKey =
-    source.activeWorkspaceKey && orcadMigrationOwnerMatchesScope(source.activeWorkspaceKey, scope)
-      ? unqualifyOrcadMigrationOwnerKey(source.activeWorkspaceKey)
+    source.activeWorkspaceKey && loftdMigrationOwnerMatchesScope(source.activeWorkspaceKey, scope)
+      ? unqualifyLoftdMigrationOwnerKey(source.activeWorkspaceKey)
       : null
   if (activeWorkspaceKey && isWorkspaceKey(activeWorkspaceKey)) {
     transferred.activeWorkspaceKey = activeWorkspaceKey
@@ -147,7 +147,7 @@ export function projectDormantSessionFocus(
 export function projectMainOwnedSshMigrationFocus(
   localSession: WorkspaceSessionState,
   fragment: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope,
+  scope: LoftdMigrationSourceScope,
   terminalTabIds: ReadonlySet<string>
 ): void {
   if (scope.hostId === LOCAL_EXECUTION_HOST_ID) {
@@ -162,16 +162,16 @@ export function projectMainOwnedSshMigrationFocus(
 }
 
 /** Older builds stamped 'local' on tabs created in an SSH worktree; its owner key proves the host. */
-export function isOrcadSourceTabHost(
+export function isLoftdSourceTabHost(
   executionHostId: string,
-  scope: OrcadMigrationSourceScope
+  scope: LoftdMigrationSourceScope
 ): boolean {
   return executionHostId === scope.hostId || executionHostId === LOCAL_EXECUTION_HOST_ID
 }
 
 export function projectSessionToDestination(
   session: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope
+  scope: LoftdMigrationSourceScope
 ): WorkspaceSessionState {
   const projected = structuredClone(session)
   for (const tabs of Object.values(projected.unifiedTabs ?? {})) {
@@ -187,7 +187,7 @@ export function projectSessionToDestination(
 export function transferableSleepingAgentSession(
   record: SleepingAgentSessionRecord,
   session: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope,
+  scope: LoftdMigrationSourceScope,
   terminalTabIds: ReadonlySet<string>
 ): boolean {
   return (
@@ -200,7 +200,7 @@ export function transferableSleepingAgentSession(
 /** Closed panes keep their resume evidence on the source; migrating must not resurrect their tabs. */
 function retainedOrphanedSleepingAgentSession(
   record: SleepingAgentSessionRecord,
-  scope: OrcadMigrationSourceScope,
+  scope: LoftdMigrationSourceScope,
   sourceTerminalTabIds: ReadonlySet<string>
 ): boolean {
   const ownTab = record.tabId ?? record.paneKey.slice(0, record.paneKey.lastIndexOf(':'))
@@ -214,10 +214,10 @@ function retainedOrphanedSleepingAgentSession(
 
 function sleepingAgentSessionMayLeave(
   record: SleepingAgentSessionRecord,
-  scope: OrcadMigrationSourceScope
+  scope: LoftdMigrationSourceScope
 ): boolean {
   return (
-    orcadMigrationOwnerMatchesScope(record.worktreeId, scope) &&
+    loftdMigrationOwnerMatchesScope(record.worktreeId, scope) &&
     (record.connectionId == null || record.connectionId === scope.targetId) &&
     // Legacy worker fences remain authoritative even after removal from the current type.
     (!('automaticResumeBlockedBy' in record) || record.automaticResumeBlockedBy === undefined)

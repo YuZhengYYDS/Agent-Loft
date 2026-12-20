@@ -2,8 +2,8 @@ import { expect, it, vi } from 'vitest'
 import type { AgentChatPermissionChoice } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { AgentPermissionSettings } from '../../../../../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import { codexStructuredPermissionPolicy } from '../../../../../../../shared/agent-launch/permissions/codex-permission-policy'
-import { formatOrcaSessionAddress } from '../../../../../../../shared/agent-session/identity/loft-session-address'
-import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { formatLoftSessionAddress } from '../../../../../../../shared/agent-session/identity/loft-session-address'
+import { testLoftSessionId } from '../../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { refuse } from '../../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { agentSessionConversationView } from '../../../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import {
@@ -28,8 +28,8 @@ import { createWorkerReleaseFixture, isStartReceipt } from '../release/worker-re
 import { startWorker } from '../worker-start-method'
 import { workerChatPermissionMode, type CoordinatorChatPermission } from './worker-chat-permission'
 
-const SESSION = testOrcaSessionId('4a1f6c2e-8b3d-4e7a-9c15-0d2b6e8f1a37')
-const ADDRESS = formatOrcaSessionAddress(SESSION)
+const SESSION = testLoftSessionId('4a1f6c2e-8b3d-4e7a-9c15-0d2b6e8f1a37')
+const ADDRESS = formatLoftSessionAddress(SESSION)
 const WORKSPACE = 'repo::worktree'
 const TEAMMATE: BotRequestAsker = {
   kind: 'person',
@@ -306,7 +306,7 @@ it.each<Case>([
     address: ADDRESS,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: SESSION,
+    loftSessionId: SESSION,
     sessionId: SESSION,
     workspaceId: WORKSPACE
   }

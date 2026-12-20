@@ -17,13 +17,13 @@ import {
   parsePairingCode
 } from '../../../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import type { RpcRequest } from '../../core'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
-import { OrcaRuntimeRpcServer } from '../runtime-rpc'
+import { LoftRuntimeRpcServer } from '../runtime-rpc'
 import type { DeviceEntry } from './device-entry'
 
-class TestRpcServer extends OrcaRuntimeRpcServer {
+class TestRpcServer extends LoftRuntimeRpcServer {
   inspectPairedDesktopGate(device: DeviceEntry) {
     return this.pairedDesktopMobileOffers(device, undefined)
   }
@@ -84,7 +84,7 @@ describe('paired desktop mobile offers security boundary', () => {
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-paired-desktop-mobile-offer-'))
     const server = new TestRpcServer({
-      runtime: new OrcaRuntimeService(),
+      runtime: new LoftRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0

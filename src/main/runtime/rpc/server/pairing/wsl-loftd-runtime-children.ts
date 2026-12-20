@@ -8,7 +8,7 @@ export function hostsRuntimeChildren(
 ): boolean {
   return (
     platform === 'linux' &&
-    (env.AGENT_LOFT_WSL_ORCAD_HOST ?? env[ORCAD_WSL_HOST_ENV]) === '1' &&
+    (env.AGENT_LOFT_WSL_LOFTD_HOST ?? env[ORCAD_WSL_HOST_ENV]) === '1' &&
     Boolean(env.WSL_DISTRO_NAME?.trim() || env.WSL_INTEROP?.trim())
   )
 }

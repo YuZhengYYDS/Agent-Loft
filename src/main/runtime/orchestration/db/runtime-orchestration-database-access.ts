@@ -25,9 +25,9 @@ import { closeOrphanedTerminalApprovals } from '../workers/approvals/terminal-ap
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { createRuntimeRestoredMailRedrive } from '../mailbox/notifications/restored-mail-redrive'
 import { ChatWorkerModelWait } from '../workers/turn-stops/chat-worker-model-wait'
-import { OrcaRuntimeWithAutomationApiOperations } from '../../workspaces/persisted-surfaces/automation-api-operations'
+import { LoftRuntimeWithAutomationApiOperations } from '../../workspaces/persisted-surfaces/automation-api-operations'
 
-export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWithAutomationApiOperations {
+export abstract class RuntimeOrchestrationDatabaseAccess extends LoftRuntimeWithAutomationApiOperations {
   protected readonly chatWorkerModelWait = new ChatWorkerModelWait({
     ...this.workerTurnStopReportDeps,
     getDb: () => this.getExistingOrchestrationDb(),

@@ -1,6 +1,6 @@
 // The replay-safe launches running on each runtime, so a retry with the same operation joins them.
 import type { AgentLaunchResult } from '../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 
 type ActiveAgentLaunch = {
   fingerprint: string
@@ -8,12 +8,12 @@ type ActiveAgentLaunch = {
 }
 
 const activeAgentLaunchesByRuntime = new WeakMap<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   Map<string, ActiveAgentLaunch>
 >()
 
 export function activeAgentLaunchesFor(
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
 ): Map<string, ActiveAgentLaunch> {
   let active = activeAgentLaunchesByRuntime.get(runtime)
   if (!active) {

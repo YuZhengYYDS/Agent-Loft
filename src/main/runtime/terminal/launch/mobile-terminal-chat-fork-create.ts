@@ -1,5 +1,5 @@
 import {
-  OrcaRuntimeWithCreateMobileSessionTerminal,
+  LoftRuntimeWithCreateMobileSessionTerminal,
   type MobileTerminalCreateOptions,
   type OwnedMobileTerminalCreateOptions
 } from './mobile-terminal-create'
@@ -45,7 +45,7 @@ export function resolveSavedChatForkAnchor(
   return group && tab ? { afterDesktopTabId: tab.id, targetGroupId: group.id } : {}
 }
 
-export abstract class OrcaRuntimeWithMobileChatForkCreate extends OrcaRuntimeWithCreateMobileSessionTerminal {
+export abstract class LoftRuntimeWithMobileChatForkCreate extends LoftRuntimeWithCreateMobileSessionTerminal {
   protected abstract captureReadyGraphEpoch(): number
   protected abstract assertStableReadyGraph(expectedGraphEpoch: number): void
   protected abstract createRuntimeOwnedMobileSessionTerminal(

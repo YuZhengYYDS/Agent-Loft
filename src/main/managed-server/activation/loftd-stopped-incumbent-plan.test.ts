@@ -1,29 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import {
-  UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
-  type OrcadTerminalCensus
+  UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
+  type LoftdTerminalCensus
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
-import { emptyOrcadActivationRecord } from './loftd-activation-record'
+import { emptyLoftdActivationRecord } from './loftd-activation-record'
 import { asksCandidateForLiveDaemons, awaitsCandidateDaemonProbe } from './loftd-activation-census'
-import { planOrcadUpdate, type OrcadUpdateForce } from './loftd-update-plan'
+import { planLoftdUpdate, type LoftdUpdateForce } from './loftd-update-plan'
 
 const record = {
-  ...emptyOrcadActivationRecord(),
+  ...emptyLoftdActivationRecord(),
   active: '0.1.0+old',
   activatedAt: '2026-11-01T00:00:00.000Z'
 }
 const facts = { protocolVersion: 63, previousProtocolVersions: [61] }
 
 // What the WSL incumbent reader reports once a failed wake left orcad proven dead (#52171).
-const stopped: OrcadTerminalCensus = {
-  ...UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+const stopped: LoftdTerminalCensus = {
+  ...UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
   inProcessSessions: 0,
   incumbentStopped: true,
   unansweredBecause: 'orcad 0.1.0+old is not running and could not be started: boom'
 }
 
-function plan(daemons: number[] | undefined, force?: OrcadUpdateForce) {
-  return planOrcadUpdate({
+function plan(daemons: number[] | undefined, force?: LoftdUpdateForce) {
+  return planLoftdUpdate({
     record,
     candidateVersion: '0.1.0+new',
     census: stopped,
@@ -74,7 +74,7 @@ describe('planning an update past a stopped incumbent', () => {
     expect(asks).toBe(true)
     expect(awaitsCandidateDaemonProbe(stopped, plan(undefined), asks)).toBe(true)
     // An unanswered census that is not a proven-stopped incumbent still defers before any probe.
-    const unanswered = { ...UNVERIFIABLE_ORCAD_TERMINAL_CENSUS }
+    const unanswered = { ...UNVERIFIABLE_LOFTD_TERMINAL_CENSUS }
     expect(asksCandidateForLiveDaemons(unanswered, undefined)).toBe(false)
   })
 })

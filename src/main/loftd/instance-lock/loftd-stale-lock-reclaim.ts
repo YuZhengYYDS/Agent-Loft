@@ -6,16 +6,16 @@ import { hostname } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
 import {
-  acquireOrcadInstanceLock,
-  ORCAD_LOCK_FILE_NAMES,
-  type OrcadInstanceLockHooks
+  acquireLoftdInstanceLock,
+  LOFTD_LOCK_FILE_NAMES,
+  type LoftdInstanceLockHooks
 } from './loftd-instance-lock'
-import { parseOrcadInstanceLockRecord, type OrcadLockRecord } from './loftd-instance-lock-record'
+import { parseLoftdInstanceLockRecord, type LoftdLockRecord } from './loftd-instance-lock-record'
 import { readBoundedLockFile } from './loftd-instance-lock-reclaim'
-import { orcadLockHolderLocality } from './loftd-lock-holder-locality'
-import { ORCAD_LOCK_FRESH_MS, orcadLockPeer, orcadLockSelf } from './loftd-lock-clone-machine'
-import { orcadDataRootIsOnLocalDisk } from './loftd-data-root-locality'
-import { readOrcadProcessIncarnation } from './loftd-process-start-time'
+import { loftdLockHolderLocality } from './loftd-lock-holder-locality'
+import { ORCAD_LOCK_FRESH_MS, loftdLockPeer, loftdLockSelf } from './loftd-lock-clone-machine'
+import { loftdDataRootIsOnLocalDisk } from './loftd-data-root-locality'
+import { readLoftdProcessIncarnation } from './loftd-process-start-time'
 import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
 import { readRuntimeMetadata } from '../../runtime/rpc/server/runtime-metadata'
@@ -25,59 +25,59 @@ import {
 } from '../../runtime/rpc/server/runtime-rpc-socket-metadata'
 import {
   ORCAD_STALE_LOCK_DATA_ROOT_FLAG,
-  ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES,
-  type OrcadReclaimHintRuntime,
-  type OrcadStaleLockEvidence,
-  type OrcadStaleLockReclaimStatus
+  LOFTD_STALE_LOCK_RECLAIM_EXIT_CODES,
+  type LoftdReclaimHintRuntime,
+  type LoftdStaleLockEvidence,
+  type LoftdStaleLockReclaimStatus
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim'
 
 const ENDPOINT_PROBE_TIMEOUT_MS = 1_500
 
 /** Silent requires OS-confirmed absence of a listener; errors leave ownership unknown. */
-export type OrcadEndpointProbe = 'answers' | 'silent' | 'unknown'
+export type LoftdEndpointProbe = 'answers' | 'silent' | 'unknown'
 
-export type OrcadStaleLockReclaimHooks = {
+export type LoftdStaleLockReclaimHooks = {
   now?: () => number
   hostname?: () => string
   bootId?: () => string | null
   bootStartedAtMs?: () => number | null
   machineIdentity?: () => string | null
   dataRootIsOnLocalDisk?: (dataRoot: string) => boolean
-  probeEndpoint?: (endpoint: string) => Promise<OrcadEndpointProbe>
-  lockHooks?: OrcadInstanceLockHooks
+  probeEndpoint?: (endpoint: string) => Promise<LoftdEndpointProbe>
+  lockHooks?: LoftdInstanceLockHooks
 }
 
-export type OrcadStaleLockReclaimResult = {
-  status: OrcadStaleLockReclaimStatus
+export type LoftdStaleLockReclaimResult = {
+  status: LoftdStaleLockReclaimStatus
   exitCode: number
   lockPath: string
   message: string
-  evidence?: OrcadStaleLockEvidence
+  evidence?: LoftdStaleLockEvidence
 }
 
-export async function reclaimStaleOrcadInstanceLock(
+export async function reclaimStaleLoftdInstanceLock(
   dataRoot: string,
   options: {
     yes: boolean
     expectNonce?: string
-    hintRuntime: OrcadReclaimHintRuntime | null
+    hintRuntime: LoftdReclaimHintRuntime | null
   },
-  hooks: OrcadStaleLockReclaimHooks = {}
-): Promise<OrcadStaleLockReclaimResult> {
+  hooks: LoftdStaleLockReclaimHooks = {}
+): Promise<LoftdStaleLockReclaimResult> {
   // A 1.7.0 or older orcad leaves only orcad.lock; both names are checked and reclaimed together.
-  const lockPaths = ORCAD_LOCK_FILE_NAMES.map((name) => join(dataRoot, name))
+  const lockPaths = LOFTD_LOCK_FILE_NAMES.map((name) => join(dataRoot, name))
   const present = lockPaths.flatMap((path) => {
     const contents = readBoundedLockFile(path)
     return contents === null && lockIsAbsent(path) ? [] : [{ path, contents }]
   })
   const lockPath = present[0]?.path ?? lockPaths[0]
   const result = (
-    status: OrcadStaleLockReclaimStatus,
+    status: LoftdStaleLockReclaimStatus,
     message: string,
-    evidence?: OrcadStaleLockEvidence
-  ): OrcadStaleLockReclaimResult => ({
+    evidence?: LoftdStaleLockEvidence
+  ): LoftdStaleLockReclaimResult => ({
     status,
-    exitCode: ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES[status],
+    exitCode: LOFTD_STALE_LOCK_RECLAIM_EXIT_CODES[status],
     lockPath,
     message,
     ...(evidence ? { evidence } : {})
@@ -90,14 +90,14 @@ export async function reclaimStaleOrcadInstanceLock(
     )
   }
   const currentBoot = (hooks.bootId ?? currentBootId)()
-  const holders: OrcadLockRecord[] = []
-  let firstEvidence: OrcadStaleLockEvidence | undefined
+  const holders: LoftdLockRecord[] = []
+  let firstEvidence: LoftdStaleLockEvidence | undefined
   for (const { path, contents } of present) {
     // Permission or I/O errors can hide a lock; only absence permits none.
     if (contents === null) {
       return result('refused', `The lock ${path} cannot be read. Check it by hand.`)
     }
-    const holder = parseOrcadInstanceLockRecord(contents)
+    const holder = parseLoftdInstanceLockRecord(contents)
     if (!holder) {
       return result('refused', `The lock ${path} is not a complete record. Check it by hand.`)
     }
@@ -134,7 +134,7 @@ export async function reclaimStaleOrcadInstanceLock(
   }
   try {
     // Normal acquisition rechecks identity and atomically reclaims only this record.
-    acquireOrcadInstanceLock(dataRoot, {
+    acquireLoftdInstanceLock(dataRoot, {
       ...hooks.lockHooks,
       reclaimHintRuntime: options.hintRuntime,
       // Also reclaim abandoned reclaimers from earlier boots of this host.
@@ -152,19 +152,19 @@ export async function reclaimStaleOrcadInstanceLock(
 async function checkStaleLock(
   dataRoot: string,
   lockPath: string,
-  holder: OrcadLockRecord,
+  holder: LoftdLockRecord,
   bootId: string | null,
-  hooks: OrcadStaleLockReclaimHooks
-): Promise<{ refusal: string } | { evidence: OrcadStaleLockEvidence }> {
+  hooks: LoftdStaleLockReclaimHooks
+): Promise<{ refusal: string } | { evidence: LoftdStaleLockEvidence }> {
   const machineIdentity = (hooks.machineIdentity ?? profileStateAccessMachineIdentity)()
   // Judge as a normal start does, so "a normal start reclaims it" stays true.
-  const self = orcadLockSelf(
+  const self = loftdLockSelf(
     { ...(machineIdentity ? { machineIdentity } : {}), ...(bootId ? { bootId } : {}) },
     (hooks.now ?? Date.now)(),
     hooks.bootStartedAtMs?.()
   )
-  const locality = orcadLockHolderLocality(orcadLockPeer(holder, lockPath), self, () =>
-    (hooks.dataRootIsOnLocalDisk ?? orcadDataRootIsOnLocalDisk)(dataRoot)
+  const locality = loftdLockHolderLocality(loftdLockPeer(holder, lockPath), self, () =>
+    (hooks.dataRootIsOnLocalDisk ?? loftdDataRootIsOnLocalDisk)(dataRoot)
   )
   if (locality === 'local') {
     return {
@@ -196,7 +196,7 @@ async function checkStaleLock(
   if (!endpoints) {
     return { refusal: 'The runtime record in the data root cannot be read.' }
   }
-  const probe = hooks.probeEndpoint ?? probeOrcadEndpoint
+  const probe = hooks.probeEndpoint ?? probeLoftdEndpoint
   for (const endpoint of endpoints) {
     const answer = await probe(endpoint)
     if (answer === 'answers') {
@@ -243,7 +243,7 @@ async function holderEndpoints(dataRoot: string, pid: number): Promise<string[] 
   return [...endpoints]
 }
 
-export function probeOrcadEndpoint(endpoint: string): Promise<OrcadEndpointProbe> {
+export function probeLoftdEndpoint(endpoint: string): Promise<LoftdEndpointProbe> {
   let target: { path: string } | { host: string; port: number }
   try {
     const url = /^wss?:\/\//u.test(endpoint) ? new URL(endpoint) : null
@@ -257,7 +257,7 @@ export function probeOrcadEndpoint(endpoint: string): Promise<OrcadEndpointProbe
   }
   return new Promise((resolve) => {
     const socket = createConnection(target)
-    const finish = (answer: OrcadEndpointProbe): void => {
+    const finish = (answer: LoftdEndpointProbe): void => {
       clearTimeout(timer)
       socket.destroy()
       resolve(answer)
@@ -271,7 +271,7 @@ export function probeOrcadEndpoint(endpoint: string): Promise<OrcadEndpointProbe
 }
 
 function currentBootId(): string | null {
-  return readOrcadProcessIncarnation(process.pid)?.bootId ?? null
+  return readLoftdProcessIncarnation(process.pid)?.bootId ?? null
 }
 
 function lockIsAbsent(path: string): boolean {
@@ -291,8 +291,8 @@ function statOrNull(path: string): { mtimeMs: number } | null {
   }
 }
 
-export function printOrcadStaleLockReclaimResult(
-  result: OrcadStaleLockReclaimResult,
+export function printLoftdStaleLockReclaimResult(
+  result: LoftdStaleLockReclaimResult,
   json: boolean
 ): void {
   if (json) {

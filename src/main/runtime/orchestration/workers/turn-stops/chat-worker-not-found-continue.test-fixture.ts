@@ -1,9 +1,9 @@
 import { expect } from 'vitest'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionId
+  formatLoftSessionAddress,
+  type LoftSessionId
 } from '../../../../../shared/agent-session/identity/loft-session-address'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalItemKey } from '../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { acpLaunchSpecFor } from '../../../../acp/launch/acp-launch-registry'
@@ -26,8 +26,8 @@ import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
 
-export const COORDINATOR = testOrcaSessionId('8d2e4f60-1a3b-4c5d-9e7f-0a1b2c3d4e5f')
-export const WORKER = testOrcaSessionId('3c1f7a2e-9b4d-4e6a-8f20-6d5b1c9e7a41')
+export const COORDINATOR = testLoftSessionId('8d2e4f60-1a3b-4c5d-9e7f-0a1b2c3d4e5f')
+export const WORKER = testLoftSessionId('3c1f7a2e-9b4d-4e6a-8f20-6d5b1c9e7a41')
 export const EXACT_404_WARNING = '\u26a0 NOT_FOUND (code 404): Requested entity was not found.'
 
 const disposals: (() => Promise<void>)[] = []
@@ -67,7 +67,7 @@ export function translateAntigravityTurn(chunks: string[], promptId = 'prompt-1'
 export async function createSupervisedHarness(options?: {
   agent?: 'antigravity' | 'claude'
   supervised?: boolean
-  sessionId?: OrcaSessionId
+  sessionId?: LoftSessionId
   queuedAgentMessageOwed?: NonNullable<
     NonNullable<Parameters<typeof createQueuedMessageTestRig>[0]>['hostDeps']
   >['queuedAgentMessageOwed']
@@ -133,8 +133,8 @@ export async function createSupervisedHarness(options?: {
   const dispatch = supervised
     ? db.createDispatchContext({
         taskId: task.id,
-        assigneeHandle: formatOrcaSessionAddress(sessionId),
-        creator: { kind: 'session', orcaSessionId: COORDINATOR },
+        assigneeHandle: formatLoftSessionAddress(sessionId),
+        creator: { kind: 'session', loftSessionId: COORDINATOR },
         maxDepth: Number.MAX_SAFE_INTEGER
       })
     : null
@@ -241,7 +241,7 @@ export async function createSupervisedHarness(options?: {
         message: 'mail-notice' as const,
         mailbox: `dispatch:${dispatch!.id}`,
         dispatchId: dispatch!.id,
-        messages: [{ messageId: 'm1', runId: run.id, from: formatOrcaSessionAddress(COORDINATOR) }]
+        messages: [{ messageId: 'm1', runId: run.id, from: formatLoftSessionAddress(COORDINATOR) }]
       }
     }
   }

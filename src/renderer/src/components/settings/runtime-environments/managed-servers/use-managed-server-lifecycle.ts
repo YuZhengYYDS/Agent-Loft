@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import {
-  orcadUpdateAnywayConfirmation,
-  ORCAD_RECOVERY_CHANGED_STATE_CODE,
-  type OrcadManagedPastLiveTerminals,
-  type OrcadManagedRuntimeStatus
+  loftdUpdateAnywayConfirmation,
+  LOFTD_RECOVERY_CHANGED_STATE_CODE,
+  type LoftdManagedPastLiveTerminals,
+  type LoftdManagedRuntimeStatus
 } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { ManagedOrcadPreloadApi } from '../../../../../../preload/api/runtime/managed-loftd-api'
+import type { ManagedLoftdPreloadApi } from '../../../../../../preload/api/runtime/managed-loftd-api'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { managedServerOutcomeLabel } from './managed-server-copy'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -23,16 +23,16 @@ export type ManagedServerAction =
   | 'forget'
 
 export type ManagedServerLifecycle = {
-  status: OrcadManagedRuntimeStatus | null
+  status: LoftdManagedRuntimeStatus | null
   statusError: string | null
-  recovery: OrcadManagedRuntimeStatus['recovery']
+  recovery: LoftdManagedRuntimeStatus['recovery']
   busy: ManagedServerAction | 'status' | null
   confirmingStop: boolean
   confirmingForget: boolean
   confirmingRestore: boolean
   /** An Update deferred only by running or uncounted terminals, which Update anyway restarts past. */
-  confirmingForceUpdate: OrcadManagedPastLiveTerminals | null
-  setConfirmingForceUpdate: (value: OrcadManagedPastLiveTerminals | null) => void
+  confirmingForceUpdate: LoftdManagedPastLiveTerminals | null
+  setConfirmingForceUpdate: (value: LoftdManagedPastLiveTerminals | null) => void
   setConfirmingStop: (value: boolean) => void
   setConfirmingForget: (value: boolean) => void
   setConfirmingRestore: (value: boolean) => void
@@ -53,23 +53,23 @@ export function useManagedServerLifecycle({
   environment,
   onChanged
 }: {
-  api: ManagedOrcadPreloadApi
+  api: ManagedLoftdPreloadApi
   environment: Pick<PublicKnownRuntimeEnvironment, 'id'>
   onChanged: () => void
 }): ManagedServerLifecycle {
   const mountedRef = useMountedRef()
-  const [status, setStatus] = useState<OrcadManagedRuntimeStatus | null>(null)
+  const [status, setStatus] = useState<LoftdManagedRuntimeStatus | null>(null)
   const [statusError, setStatusError] = useState<string | null>(null)
   const [busy, setBusy] = useState<ManagedServerAction | 'status' | null>(null)
   const [confirmingStop, setStopConfirmation] = useState(false)
   const [confirmingForget, setForgetConfirmation] = useState(false)
   const [confirmingRestore, setRestoreConfirmation] = useState(false)
   const [forceUpdateRequest, setForceUpdateRequest] =
-    useState<OrcadManagedPastLiveTerminals | null>(null)
+    useState<LoftdManagedPastLiveTerminals | null>(null)
   // Why one choke point: the row shows one confirmation, so opening any closes the rest.
   const openConfirmation = (
     open: 'stop' | 'forget' | 'restore' | 'forceUpdate' | null,
-    forceUpdate: OrcadManagedPastLiveTerminals | null = null
+    forceUpdate: LoftdManagedPastLiveTerminals | null = null
   ): void => {
     setStopConfirmation(open === 'stop')
     setForgetConfirmation(open === 'forget')
@@ -79,7 +79,7 @@ export function useManagedServerLifecycle({
   const setConfirmingStop = (value: boolean): void => openConfirmation(value ? 'stop' : null)
   const setConfirmingForget = (value: boolean): void => openConfirmation(value ? 'forget' : null)
   const setConfirmingRestore = (value: boolean): void => openConfirmation(value ? 'restore' : null)
-  const setConfirmingForceUpdate = (value: OrcadManagedPastLiveTerminals | null): void =>
+  const setConfirmingForceUpdate = (value: LoftdManagedPastLiveTerminals | null): void =>
     openConfirmation(value ? 'forceUpdate' : null, value)
   // Why derived: another desktop's activation, a stop or a migration voids the confirmation.
   const confirmingForceUpdate =
@@ -139,7 +139,7 @@ export function useManagedServerLifecycle({
                 : action === 'forget'
                   ? await api.forget(selector)
                   : await api.cancelStop(selector)
-      const forceable = action === 'update' ? orcadUpdateAnywayConfirmation(result) : null
+      const forceable = action === 'update' ? loftdUpdateAnywayConfirmation(result) : null
       const message = forceable ? null : outcomeMessage(result)
       if (mountedRef.current) {
         if (forceable) {
@@ -159,7 +159,7 @@ export function useManagedServerLifecycle({
         action === 'recover' &&
         result.outcome === 'refused' &&
         'code' in result &&
-        result.code === ORCAD_RECOVERY_CHANGED_STATE_CODE
+        result.code === LOFTD_RECOVERY_CHANGED_STATE_CODE
       ) {
         setConfirmingRestore(true)
       }

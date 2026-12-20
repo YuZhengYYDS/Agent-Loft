@@ -12,7 +12,7 @@ import {
   workerIdentityName,
   type WorkerIdentity
 } from '../../workers/identity/worker-identity'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import {
   agentMessageSenderName,
   type AgentMessageSender
@@ -107,7 +107,7 @@ export function senderParty(
     return {
       address,
       terminalHandle: null,
-      orcaSessionId: db?.getFederatedDispatch(id)
+      loftSessionId: db?.getFederatedDispatch(id)
         ? null
         : (db?.getDispatchContextById(id)?.assignee_loft_session_id ?? null)
     }
@@ -120,7 +120,7 @@ export function senderParty(
     return {
       address,
       terminalHandle: coordinator?.terminalHandle ?? null,
-      orcaSessionId: coordinator?.orcaSessionId ?? null
+      loftSessionId: coordinator?.loftSessionId ?? null
     }
   }
   try {
@@ -128,7 +128,7 @@ export function senderParty(
     return party
   } catch {
     // If worker identity is lost, retain only what its address proves.
-    return { address, terminalHandle: null, orcaSessionId: parseOrcaSessionAddress(address) }
+    return { address, terminalHandle: null, loftSessionId: parseLoftSessionAddress(address) }
   }
 }
 

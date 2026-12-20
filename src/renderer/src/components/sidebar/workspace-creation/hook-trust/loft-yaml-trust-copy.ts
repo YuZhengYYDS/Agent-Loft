@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { OrcaHookTrustKind as ScriptKind } from '../../../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
+import type { LoftHookTrustKind as ScriptKind } from '../../../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 
 type SkippedSetupReviewCopy = {
   title: string

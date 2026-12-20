@@ -5,7 +5,7 @@ import {
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import { ORCHESTRATION_REPLY_METHOD } from '../../../rpc/methods/orchestration/messaging/reply-method'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import {
   partialRuntimeStore,
   storeFolderWorkspace
@@ -179,7 +179,7 @@ it('holds manual Sleep through the sender receipt and keeps its bell until mail 
     ...getDefaultWorkspaceSession(),
     sleepingAgentSessionsByPaneKey: { [paneKey]: manual }
   }
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LoftRuntimeService(
     partialRuntimeStore({
       getWorkspaceSession: () => session,
       getWorkspaceSessionHostIds: () => ['local']
@@ -317,7 +317,7 @@ it('releases a restart-orphaned launch or an unlaunched claim and wakes the pane
       ...getDefaultWorkspaceSession(),
       sleepingAgentSessionsByPaneKey: { [paneKey]: slept }
     }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LoftRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => session,
         getWorkspaceSessionHostIds: () => ['local'],
@@ -372,7 +372,7 @@ it('clears the original workspace hold and custody when another terminal replies
     launchToken: 'token'
   })
   let written: (host: ExecutionHostId | null) => void = () => {}
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LoftRuntimeService(
     partialRuntimeStore({
       getFolderWorkspace: () =>
         storeFolderWorkspace({
@@ -462,7 +462,7 @@ it('wakes a Run coordinator that slept after its pane moved to another tab', asy
     ...getDefaultWorkspaceSession(),
     sleepingAgentSessionsByPaneKey: { [paneKey]: moved }
   }
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LoftRuntimeService(
     partialRuntimeStore({
       getWorkspaceSession: () => session,
       getWorkspaceSessionHostIds: () => ['local'],
@@ -499,7 +499,7 @@ it('listens to crew changes only while an agent sleeps', async () => {
   const db = new OrchestrationDb(':memory:')
   let session: WorkspaceSessionState = getDefaultWorkspaceSession()
   let sessionWritten: (hostId: ExecutionHostId | null) => void = () => {}
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LoftRuntimeService(
     partialRuntimeStore({
       getWorkspaceSession: () => session,
       getWorkspaceSessionHostIds: () => ['local'],
@@ -537,7 +537,7 @@ it("wakes a Run coordinator whose sleep reached main only after its Run's mail a
   const db = new OrchestrationDb(':memory:')
   let session: WorkspaceSessionState = getDefaultWorkspaceSession()
   let sessionWritten: (hostId: ExecutionHostId | null) => void = () => {}
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LoftRuntimeService(
     partialRuntimeStore({
       getWorkspaceSession: () => session,
       getWorkspaceSessionHostIds: () => ['local'],

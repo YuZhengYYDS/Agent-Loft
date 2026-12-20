@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { idleLiveChatCount, liveChatCount } from './fleet-gate-chat-memory.mjs'
 import { copyProfile } from './fleet-gate-copies.mjs'
-import { LinuxOrcaCensus, measureSample, stableLowest } from './fleet-gate-loft-process-census.mjs'
+import { LinuxLoftCensus, measureSample, stableLowest } from './fleet-gate-loft-process-census.mjs'
 import {
   createChatBurst,
   pointClaudeAtStub,
@@ -286,7 +286,7 @@ export async function appMemorySoakOnce({
   const stub = writeClaudeStub(path.join(runDir, 'stub'), repoRoot)
   const label = `soak-${arm}-${sha.slice(0, 11)}`
   // One census for the whole soak, so a process counted at the baseline can't silently drop out later.
-  const census = process.platform === 'linux' ? new LinuxOrcaCensus() : null
+  const census = process.platform === 'linux' ? new LinuxLoftCensus() : null
   const copy = await launchCopy({
     buildDir,
     runDir,

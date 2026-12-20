@@ -4,7 +4,7 @@ import type {
   RunRow
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import { interruptedAcknowledgedCheck } from '../routing'
 import { checkWorkerMailbox } from './check-worker'
 import { acknowledgedOnlyReceipt, handsOverBatch } from './mailbox-message-receipt'
@@ -33,7 +33,7 @@ export type RecoveredRunChecker = {
 export async function checkRunPendingMail(
   args: {
     params: z.infer<typeof CheckParams>
-    runtime: OrcaRuntimeService
+    runtime: LoftRuntimeService
     db: OrchestrationDb
     run: RunRow
     handle: string
@@ -113,7 +113,7 @@ export async function checkRunPendingMail(
     residual &&
     residual.run_id !== run.id &&
     (residual.assignee_loft_session_id === null ||
-      residual.assignee_loft_session_id === caller.orcaSessionId) &&
+      residual.assignee_loft_session_id === caller.loftSessionId) &&
     callerHoldsDispatchPane(residual, paneKey) &&
     assigneeRun(residual)?.id === run.id &&
     (residualAck || !db.hasOutstandingMailboxDelivery(address))

@@ -5,21 +5,21 @@
  * else, and every fenced decision, still reads the host.
  */
 import {
-  emptyOrcadActivationRecord,
-  parseOrcadActivationRecord,
-  type OrcadActivationReadResult,
-  type OrcadActivationRecord
+  emptyLoftdActivationRecord,
+  parseLoftdActivationRecord,
+  type LoftdActivationReadResult,
+  type LoftdActivationRecord
 } from '../../managed-server/activation/loftd-activation-record'
 import {
-  orcadActivationPath,
-  readOrcadActivationRecord
+  loftdActivationPath,
+  readLoftdActivationRecord
 } from '../../managed-server/activation/loftd-activation-record-store'
 import {
-  orcadActivationFenceLockDir,
-  orcadActivationTransactionPath,
-  parseOrcadActivationTransaction
+  loftdActivationFenceLockDir,
+  loftdActivationTransactionPath,
+  parseLoftdActivationTransaction
 } from '../../managed-server/activation/loftd-activation-transaction'
-import { execOrcadRemote } from '../../managed-server/install/loftd-remote-runtime-control'
+import { execLoftdRemote } from '../../managed-server/install/loftd-remote-runtime-control'
 import { probeInstallLockExistsCommand } from '../../managed-server/install/remote-install-lock-commands'
 import { ORCAD_LOCK_FILE_NAME } from '../../loftd/instance-lock/loftd-instance-lock'
 import {
@@ -28,7 +28,7 @@ import {
   type WslGuestIdentity
 } from '../execution/wsl-guest-process-identity'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
 import {
   isWindowsRemoteHost,
   joinRemotePath,
@@ -40,17 +40,17 @@ const RECORD_MAX_BYTES = 64 * 1024
 const SECTION_END = '__ORCA_WSL_CONNECT_STATE_END__'
 
 /** The guest's identity read for the pid the lock named, so liveness needs no second exec. */
-export type WslOrcadLockHolderIdentity = { pid: number; guest: WslGuestIdentity }
+export type WslLoftdLockHolderIdentity = { pid: number; guest: WslGuestIdentity }
 
-export type WslOrcadInstanceLockRead =
+export type WslLoftdInstanceLockRead =
   | { state: 'absent' }
-  | { state: 'present'; raw: string; holder?: WslOrcadLockHolderIdentity }
+  | { state: 'present'; raw: string; holder?: WslLoftdLockHolderIdentity }
 
-export type WslOrcadConnectStateSnapshot = {
-  activation: OrcadActivationReadResult
+export type WslLoftdConnectStateSnapshot = {
+  activation: LoftdActivationReadResult
   transactionAbsent: boolean
   /** Null when the lock could not be read; the caller then reads it itself. */
-  instanceLock: WslOrcadInstanceLockRead | null
+  instanceLock: WslLoftdInstanceLockRead | null
   fenceOpen: boolean
 }
 
@@ -63,14 +63,14 @@ type SnapshotPaths = {
 
 function snapshotPaths(host: RemoteHostPlatform, remoteHome: string, userDataDir: string) {
   return {
-    activation: orcadActivationPath(host, remoteHome),
-    transaction: orcadActivationTransactionPath(host, remoteHome),
+    activation: loftdActivationPath(host, remoteHome),
+    transaction: loftdActivationTransactionPath(host, remoteHome),
     instanceLock: joinRemotePath(host, userDataDir, ORCAD_LOCK_FILE_NAME),
-    fence: orcadActivationFenceLockDir(host, remoteHome)
+    fence: loftdActivationFenceLockDir(host, remoteHome)
   }
 }
 
-export function wslOrcadConnectStateCommand(
+export function wslLoftdConnectStateCommand(
   host: RemoteHostPlatform,
   paths: SnapshotPaths
 ): string {
@@ -116,7 +116,7 @@ function parseSection(text: string): Section | null {
 function withHolderIdentity(
   lock: { state: 'present'; raw: string },
   section: string
-): WslOrcadInstanceLockRead {
+): WslLoftdInstanceLockRead {
   const match = /^PID (\d+)\n([\s\S]*)$/.exec(section)
   if (!match) {
     return lock
@@ -127,7 +127,7 @@ function withHolderIdentity(
 }
 
 /** Null unless the output has exactly the shape the command prints. */
-export function parseWslOrcadConnectState(output: string): WslOrcadConnectStateSnapshot | null {
+export function parseWslLoftdConnectState(output: string): WslLoftdConnectStateSnapshot | null {
   const parts = output.split(`\n${SECTION_END}\n`)
   if (parts.length !== 5) {
     return null
@@ -141,10 +141,10 @@ export function parseWslOrcadConnectState(output: string): WslOrcadConnectStateS
     activation:
       activation.state === 'unreadable'
         ? { state: 'unreadable', reason: 'the connect snapshot could not read it' }
-        : parseOrcadActivationRecord(activation.state === 'present' ? activation.raw : null),
+        : parseLoftdActivationRecord(activation.state === 'present' ? activation.raw : null),
     transactionAbsent:
       transaction.state !== 'unreadable' &&
-      parseOrcadActivationTransaction(transaction.state === 'present' ? transaction.raw : null)
+      parseLoftdActivationTransaction(transaction.state === 'present' ? transaction.raw : null)
         .state === 'absent',
     instanceLock:
       instanceLock.state === 'unreadable'
@@ -160,49 +160,49 @@ export function parseWslOrcadConnectState(output: string): WslOrcadConnectStateS
  * Reads the activation record through the snapshot, keeping the snapshot for later hints. Falls
  * back to the plain record read (which fails closed on an unreadable record) when it can't answer.
  */
-export function createWslOrcadConnectStateReader() {
-  let snapshot: WslOrcadConnectStateSnapshot | null = null
+export function createWslLoftdConnectStateReader() {
+  let snapshot: WslLoftdConnectStateSnapshot | null = null
   return {
     // No hints when the record came from the fallback read rather than the snapshot.
-    snapshot: (): WslOrcadConnectStateSnapshot | null =>
+    snapshot: (): WslLoftdConnectStateSnapshot | null =>
       snapshot?.activation.state === 'unreadable' ? null : snapshot,
     readActivationRecord: async (target: {
-      conn: OrcadHostTransport
+      conn: LoftdHostTransport
       host: RemoteHostPlatform
       signal?: AbortSignal
       remoteHome: string
       userDataDir: string
-    }): Promise<OrcadActivationRecord> => {
+    }): Promise<LoftdActivationRecord> => {
       if (!isWindowsRemoteHost(target.host)) {
         const paths = snapshotPaths(target.host, target.remoteHome, target.userDataDir)
         // A failed snapshot only costs the per-file reads; an aborted signal stops those too.
-        const output = await execOrcadRemote(
+        const output = await execLoftdRemote(
           target,
-          wslOrcadConnectStateCommand(target.host, paths)
+          wslLoftdConnectStateCommand(target.host, paths)
         ).catch(() => null)
-        snapshot = output === null ? null : parseWslOrcadConnectState(output)
+        snapshot = output === null ? null : parseWslLoftdConnectState(output)
       }
       const activation = snapshot?.activation
       if (activation?.state === 'ok') {
         return activation.record
       }
       return activation?.state === 'absent'
-        ? emptyOrcadActivationRecord()
-        : readOrcadActivationRecord(target)
+        ? emptyLoftdActivationRecord()
+        : readLoftdActivationRecord(target)
     }
   }
 }
 
 /** Later steps take the snapshot's hints only while the record it read is still the one acted on. */
-export function wslOrcadConnectStateHints(
-  snapshot: WslOrcadConnectStateSnapshot | null,
-  snapshotRecord: OrcadActivationRecord
+export function wslLoftdConnectStateHints(
+  snapshot: WslLoftdConnectStateSnapshot | null,
+  snapshotRecord: LoftdActivationRecord
 ) {
-  const current = (record: OrcadActivationRecord) => (record === snapshotRecord ? snapshot : null)
+  const current = (record: LoftdActivationRecord) => (record === snapshotRecord ? snapshot : null)
   return {
-    instanceLock: (record: OrcadActivationRecord): WslOrcadInstanceLockRead | undefined =>
+    instanceLock: (record: LoftdActivationRecord): WslLoftdInstanceLockRead | undefined =>
       current(record)?.instanceLock ?? undefined,
-    deployPreRead: (record: OrcadActivationRecord) => {
+    deployPreRead: (record: LoftdActivationRecord) => {
       const fresh = current(record)
       return fresh ? { preRead: { record, fenceOpen: fresh.fenceOpen } } : {}
     }

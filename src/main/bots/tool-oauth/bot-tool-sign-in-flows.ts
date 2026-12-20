@@ -10,8 +10,8 @@ import { commitBotToolOAuth, readBotToolOAuth } from '../bot-tool-credentials'
 import { onBotToolCredentialEnded } from '../bot-tool-credential-ended'
 import { serveLoopbackCallback } from '../../loft-profiles/cloud-auth/loopback-callback'
 import {
-  orcaCallbackOutcome,
-  orcaCallbackReceivedPage
+  loftCallbackOutcome,
+  loftCallbackReceivedPage
 } from '../../loft-profiles/cloud-auth/profile-cloud-callback-page'
 import {
   ATTEMPT_TTL_MS,
@@ -123,12 +123,12 @@ export async function completeFlowSignIn(
 function outcomePage(failure: BotToolSignInFailure | null): string {
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   return failure
-    ? orcaCallbackOutcome({
+    ? loftCallbackOutcome({
         ok: false,
         heading: translate('auth.callback.couldNotSignIn', 'Couldn’t sign in'),
         line: failedLine(failure)
       })
-    : orcaCallbackOutcome({
+    : loftCallbackOutcome({
         ok: true,
         heading: translate('bots.toolApp.signedIn', 'Signed in'),
         line: translate(
@@ -251,7 +251,7 @@ export async function serveFlowSignIn(
           }
     },
     successPage: {
-      received: orcaCallbackReceivedPage(),
+      received: loftCallbackReceivedPage(),
       finish: async (query) => outcomePage(await finish(attempt!, query))
     },
     onListening: async (port) => {

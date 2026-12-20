@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { sendRestartContinuePrompt } from '../../construction/loft-runtime-terminal-worker-restart-resume'
 
 const COMPOSER = '\x1b[?2004h\x1b[?1049h› Ask Codex to do anything\r\n'
@@ -20,7 +20,7 @@ it.each([
 ])(
   'a worker $prompt presses Enter only into its own composer (dialog=$dialog, input=$input)',
   async ({ prompt, dialog, input, enter }) => {
-    const runtime = new OrcaRuntimeService()
+    const runtime = new LoftRuntimeService()
     const writes: string[] = []
     let seq = 1
     runtime.setPtyController({

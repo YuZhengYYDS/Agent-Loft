@@ -7,7 +7,7 @@ import type {
   AgentJournalRenderItem
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { completedGroupReplies } from './bot-group-completed-replies'
 import { indexFrozenBotGroupJournal } from './bot-group-frozen-turn-items'
 import { noteBotGroupMemberReply } from './bot-group-latest'
@@ -87,7 +87,7 @@ it('publishes final room prose while keeping legacy archived answers in context'
     notifyBotGroupsChanged: () => {}
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: settlement and history only use these runtime ports.
-  const groups = runtimeBotGroups(runtime as unknown as OrcaRuntimeService)
+  const groups = runtimeBotGroups(runtime as unknown as LoftRuntimeService)
   const { store } = groups
   const groupId = 'room-1'
   store.put({

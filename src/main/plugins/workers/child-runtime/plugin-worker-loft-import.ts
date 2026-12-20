@@ -6,11 +6,11 @@ import {
 } from '../../../../shared/plugins/manifest/plugin-sdk-names'
 
 /** The plugin SDK module or one of its subpaths, under the current or the <=1.7.x name. */
-export const isOrcaSpecifier = (specifier: string): boolean =>
+export const isLoftSpecifier = (specifier: string): boolean =>
   isPluginModuleSpecifier(specifier) || isOldPluginModuleSpecifier(specifier)
 
 /** Why a worker cannot import `agent-loft` at run time; `agent-loft plugin test` says the same. */
-export function pluginWorkerOrcaImportMessage(specifier: string): string {
+export function pluginWorkerLoftImportMessage(specifier: string): string {
   if (isOldPluginModuleSpecifier(specifier)) {
     return oldPluginModuleMessage(specifier)
   }

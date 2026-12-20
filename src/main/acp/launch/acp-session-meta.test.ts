@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { acpSessionOpenFields } from './acp-session-meta'
-import { antigravityOrcaHostSessionMeta } from '../../antigravity/antigravity-loft-host-prompt'
+import { antigravityLoftHostSessionMeta } from '../../antigravity/antigravity-loft-host-prompt'
 import type { InitializeResponse } from '../generated/acp-protocol.generated'
 
 const WITH_APPEND: InitializeResponse = {
@@ -40,12 +40,12 @@ describe('acpSessionOpenFields', () => {
       }
     })
 
-    const hostOnly = antigravityOrcaHostSessionMeta(WITH_APPEND)
+    const hostOnly = antigravityLoftHostSessionMeta(WITH_APPEND)
     expect(hostOnly).toBeDefined()
     expect(acpSessionOpenFields({ spec: {} }, hostOnly, false, true)).toEqual({})
   })
 
   it('omits Antigravity host session meta when systemPrompt.append is not advertised', () => {
-    expect(antigravityOrcaHostSessionMeta(WITHOUT_APPEND)).toBeUndefined()
+    expect(antigravityLoftHostSessionMeta(WITHOUT_APPEND)).toBeUndefined()
   })
 })

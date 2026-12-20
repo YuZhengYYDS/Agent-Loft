@@ -15,7 +15,7 @@ vi.mock('../../../telemetry/deleted-chats-telemetry', () => ({
 }))
 
 const empty = { deleted: 0, failed: 0, freedBytes: 0 }
-const swept = { transcripts: empty, orcaChats: empty }
+const swept = { transcripts: empty, loftChats: empty }
 const selected = new Map([['chat', { bytes: 1024, lastUsedAt: 1 }]])
 
 function fixture() {
@@ -40,7 +40,7 @@ it('does not start deleting until the settings write resolves, and leaves chats 
   const { schedule, settings, replyBy } = fixture()
   const write = Promise.withResolvers<void>()
   const writing = Promise.withResolvers<void>()
-  const result = schedule.deleteOrcaChats(selected, replyBy, () => {
+  const result = schedule.deleteLoftChats(selected, replyBy, () => {
     writing.resolve()
     return write.promise
   })
@@ -54,7 +54,7 @@ it('does not start deleting until the settings write resolves, and leaves chats 
 
 it('reports that the setting outcome is unknown when its writer loses the reply', async () => {
   const { schedule, replyBy, settings } = fixture()
-  const result = await schedule.deleteOrcaChats(selected, replyBy, async () => {
+  const result = await schedule.deleteLoftChats(selected, replyBy, async () => {
     settings.deleteLoftChatsWithWorkspace = true
     throw new ProfileStateWriterError('worker-exit', 'Write reply lost', 'indeterminate')
   })
@@ -69,12 +69,12 @@ it('reports background cleanup only when the host has a deletion in flight', asy
   const work = Promise.withResolvers<typeof swept>()
   vi.mocked(deleteChatHistoryOfDeletedWorkspaces).mockImplementation(
     (_store, _signal, _ids, options) => {
-      options!.orcaChatDeletion!.started('chat')
+      options!.loftChatDeletion!.started('chat')
       started.resolve()
       return work.promise
     }
   )
-  const result = schedule.deleteOrcaChats(selected, replyBy, async () => {
+  const result = schedule.deleteLoftChats(selected, replyBy, async () => {
     settings.deleteLoftChatsWithWorkspace = true
   })
   await started.promise
@@ -87,13 +87,13 @@ it('counts an acknowledged commit when the sweep stops before finishing post-com
   const { schedule, replyBy, abort } = fixture()
   vi.mocked(deleteChatHistoryOfDeletedWorkspaces).mockImplementation(
     async (_store, _signal, _ids, options) => {
-      options!.orcaChatDeletion!.started('chat')
-      options!.orcaChatDeletion!.settled('chat', true)
+      options!.loftChatDeletion!.started('chat')
+      options!.loftChatDeletion!.settled('chat', true)
       abort.abort()
       return swept
     }
   )
-  expect(await schedule.deleteOrcaChats(selected, replyBy, async () => {})).toEqual({
+  expect(await schedule.deleteLoftChats(selected, replyBy, async () => {})).toEqual({
     status: 'done',
     deleted: 1,
     bytes: 1024,
@@ -112,7 +112,7 @@ it('refuses a confirmation that expired behind a transcript sweep', async () => 
   })
   const scheduled = schedule.sweepIfDue('startup', Date.now())
   await started.promise
-  const result = schedule.deleteOrcaChats(selected, replyBy, async () => {
+  const result = schedule.deleteLoftChats(selected, replyBy, async () => {
     settings.deleteLoftChatsWithWorkspace = true
   })
   vi.setSystemTime(replyBy)
@@ -129,7 +129,7 @@ it('reports the chats as not checked when the sweep throws before deleting them'
     new Error('Previous sweep is still stopping')
   )
   expect(
-    await schedule.deleteOrcaChats(selected, replyBy, async () => {
+    await schedule.deleteLoftChats(selected, replyBy, async () => {
       settings.deleteLoftChatsWithWorkspace = true
     })
   ).toEqual({ status: 'not-checked', left: 1 })

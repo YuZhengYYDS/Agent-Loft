@@ -1,9 +1,9 @@
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 
 export type TerminalInputSource = 'desktop' | 'programmatic' | 'mobile' | 'legacy'
 export class TerminalInputPausedError extends Error {}
 
-type InputDriver = Pick<OrcaRuntimeService, 'getDriver'>
+type InputDriver = Pick<LoftRuntimeService, 'getDriver'>
 
 export function isTerminalInputPaused(
   runtime: InputDriver,

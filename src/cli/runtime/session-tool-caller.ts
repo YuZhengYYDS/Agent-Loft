@@ -4,9 +4,9 @@ import { join } from 'node:path'
 import { hasStructuredSessionMarker } from '../../shared/agent-launch/environment/structured-session-marker'
 import {
   CALLER_IDENTITY_ENV,
-  ORCA_ACP_DIRECT_MCP_AGENT_ENV,
+  LOFT_ACP_DIRECT_MCP_AGENT_ENV,
   ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
-  ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV,
+  LOFT_SHARED_TOOL_PROCESS_PROVIDER_ENV,
   SHARED_TOOL_PROCESS_BOT_FIELD,
   SHARED_TOOL_PROCESS_CLI_ENV,
   SHARED_TOOL_PROCESS_SESSION_FILES,
@@ -193,11 +193,11 @@ export function isInertAntigravityMcpConnect(
 ): boolean {
   const inSharedAgy =
     (
-      env.AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER ?? env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]
+      env.AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER ?? env[LOFT_SHARED_TOOL_PROCESS_PROVIDER_ENV]
     )?.trim() === 'antigravity'
   const inDirectAcp =
     hasStructuredSessionMarker(env) &&
-    (env.AGENT_LOFT_ACP_DIRECT_MCP_AGENT ?? env[ORCA_ACP_DIRECT_MCP_AGENT_ENV])?.trim() ===
+    (env.AGENT_LOFT_ACP_DIRECT_MCP_AGENT ?? env[LOFT_ACP_DIRECT_MCP_AGENT_ENV])?.trim() ===
       'antigravity'
   if (
     commandPath.length !== 2 ||
@@ -231,7 +231,7 @@ export async function adoptSessionToolCaller(
   )?.trim()
   let matched: Record<string, unknown> | undefined
   const sharedProvider = (
-    env.AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER ?? env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]
+    env.AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER ?? env[LOFT_SHARED_TOOL_PROCESS_PROVIDER_ENV]
   )?.trim()
   if (!token && sharedProvider) {
     const required = await readRequiredSharedProviderSession(env, sharedProvider)

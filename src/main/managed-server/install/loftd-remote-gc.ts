@@ -1,5 +1,5 @@
 // GC only orcad-owned slots; pin active, rollback, live-daemon and journal versions, skipping collection when recovery state is unreadable.
-import type { OrcadHostTransport } from './loftd-host-transport'
+import type { LoftdHostTransport } from './loftd-host-transport'
 import {
   execCommand,
   isUnconfirmedSshCommandTermination
@@ -7,34 +7,34 @@ import {
 import { ORCAD_INSTALL_MODEL } from './remote-install-model'
 import { gcOldRemoteInstallVersions } from './remote-install-gc'
 import {
-  orcadGcPinnedDirNames,
-  orcadInstallDirNames,
-  type OrcadActivationRecord
+  loftdGcPinnedDirNames,
+  loftdInstallDirNames,
+  type LoftdActivationRecord
 } from '../activation/loftd-activation-record'
 import {
   ORCAD_NEVER_LAUNCHED,
-  orcadLivenessAnswerBlocksGc,
-  orcadLivenessProbeCommand
+  loftdLivenessAnswerBlocksGc,
+  loftdLivenessProbeCommand
 } from './loftd-remote-launch'
 import { gcRemoteNodeRuntimeStore } from './remote-node-runtime-store-gc'
-import { readOrcadGcTransactionPins } from '../activation/loftd-gc-transaction-pins'
+import { readLoftdGcTransactionPins } from '../activation/loftd-gc-transaction-pins'
 import {
   isWindowsRemoteHost,
   joinRemotePath,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import { RELAY_REMOTE_DIR } from './remote-install-root'
-import { orcadWindowsHomeOpCommand } from './loftd-remote-windows-node'
+import { loftdWindowsHomeOpCommand } from './loftd-remote-windows-node'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { ORCAD_INSTALL_COMPLETE_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import { LOFTD_INSTALL_COMPLETE_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { ORCAD_WINDOWS_LIVENESS_MANY_MARKER } from '../host-state/loftd-windows-host-script'
 
-type OrcadGcOptions = {
-  conn: OrcadHostTransport
+type LoftdGcOptions = {
+  conn: LoftdHostTransport
   host: RemoteHostPlatform
   remoteHome: string
   currentDirAbsPath: string
-  record: OrcadActivationRecord
+  record: LoftdActivationRecord
   /** A live daemon can still execute an outgoing bundle no longer active or previous; keep its bytes. */
   liveDaemonVersion?: string | null
   /** Further versions something still executes from, such as older daemon generations. */
@@ -49,13 +49,13 @@ type OrcadGcOptions = {
 }
 
 /** True when no stale version dir was left behind (skipped, kept or unlistable ones make it false). */
-export async function gcOldOrcadVersions(options: OrcadGcOptions): Promise<boolean> {
+export async function gcOldLoftdVersions(options: LoftdGcOptions): Promise<boolean> {
   const keepDays = options.keepStagedWithinDays
   if (keepDays !== undefined && isWindowsRemoteHost(options.host)) {
     // The Windows host script cannot date staged builds, so keep them all.
     return false
   }
-  const transaction = await readOrcadGcTransactionPins(options)
+  const transaction = await readLoftdGcTransactionPins(options)
   if (transaction.state === 'keep-all') {
     console.warn('[orcad-gc] An activation transaction is unreadable or unjournaled; skipping GC.')
     return false
@@ -69,8 +69,8 @@ export async function gcOldOrcadVersions(options: OrcadGcOptions): Promise<boole
     options.host,
     {
       pinnedDirNames: [
-        ...orcadGcPinnedDirNames(options.record, options.liveDaemonVersion),
-        ...orcadInstallDirNames(options.extraPinnedVersions ?? []),
+        ...loftdGcPinnedDirNames(options.record, options.liveDaemonVersion),
+        ...loftdInstallDirNames(options.extraPinnedVersions ?? []),
         ...transaction.dirNames
       ],
       // Screen Windows candidates together, then recheck dead candidates individually under the GC claim.
@@ -85,7 +85,7 @@ export async function gcOldOrcadVersions(options: OrcadGcOptions): Promise<boole
               }
             }
           : {}),
-      isDirLive: (dir) => isOrcadInstallDirLive(options, dir),
+      isDirLive: (dir) => isLoftdInstallDirLive(options, dir),
       ...(options.removeIncomplete ? { removeIncomplete: true } : {}),
       signal: options.signal
     }
@@ -102,16 +102,16 @@ export async function gcOldOrcadVersions(options: OrcadGcOptions): Promise<boole
 }
 
 /** True unless the slot's orcad is proven not running from `dir`. */
-export async function isOrcadInstallDirLive(
-  options: Pick<OrcadGcOptions, 'conn' | 'host' | 'signal'>,
+export async function isLoftdInstallDirLive(
+  options: Pick<LoftdGcOptions, 'conn' | 'host' | 'signal'>,
   dir: string
 ): Promise<boolean> {
   try {
-    const probe = await execCommand(options.conn, orcadLivenessProbeCommand(options.host, dir), {
+    const probe = await execCommand(options.conn, loftdLivenessProbeCommand(options.host, dir), {
       wrapCommand: options.host.commandDialect !== 'powershell',
       signal: options.signal
     })
-    return orcadLivenessAnswerBlocksGc(probe)
+    return loftdLivenessAnswerBlocksGc(probe)
   } catch (error) {
     if (isUnconfirmedSshCommandTermination(error)) {
       throw error
@@ -123,7 +123,7 @@ export async function isOrcadInstallDirLive(
 
 /** Null means unknown host state and keeps every candidate; otherwise pin anything not proven dead. */
 async function windowsLiveCandidates(
-  options: OrcadGcOptions,
+  options: LoftdGcOptions,
   candidates: readonly string[]
 ): Promise<readonly string[] | null> {
   const dirs = candidates.map((name) =>
@@ -133,7 +133,7 @@ async function windowsLiveCandidates(
   try {
     output = await execCommand(
       options.conn,
-      orcadWindowsHomeOpCommand(options.host, options.remoteHome, 'liveness-many', dirs),
+      loftdWindowsHomeOpCommand(options.host, options.remoteHome, 'liveness-many', dirs),
       { wrapCommand: false, signal: options.signal }
     )
   } catch (error) {
@@ -157,7 +157,7 @@ async function windowsLiveCandidates(
 
 /** Null on any failure or unanswerable date, which keeps every candidate. */
 async function recentlyStagedCandidates(
-  options: OrcadGcOptions,
+  options: LoftdGcOptions,
   candidates: readonly string[],
   days: number
 ): Promise<readonly string[] | null> {
@@ -171,7 +171,7 @@ async function recentlyStagedCandidates(
         options.remoteHome,
         RELAY_REMOTE_DIR,
         name,
-        ORCAD_INSTALL_COMPLETE_FILENAME
+        LOFTD_INSTALL_COMPLETE_FILENAME
       )
     )
     // A find without -mtime must read as unknown, not as an old build.

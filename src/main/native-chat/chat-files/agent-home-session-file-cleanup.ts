@@ -15,9 +15,9 @@ import { ANTIGRAVITY_ACP_HOME } from '../../../shared/agent-session/lifecycle/pr
 import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { antigravityOrcaHomeFolder } from '../../antigravity/antigravity-agy-loft-home'
+import { antigravityLoftHomeFolder } from '../../antigravity/antigravity-agy-loft-home'
 import { inSessionFileTurn } from '../../hermes/hermes-session-file-queue'
-import { isRemovableOrcaSessionFile, normalizeHomePath } from './agent-home-session-file-ownership'
+import { isRemovableLoftSessionFile, normalizeHomePath } from './agent-home-session-file-ownership'
 import type {
   ChatFileCleanupCandidate,
   ChatFileCleanupEntry,
@@ -120,7 +120,7 @@ async function collectProviderHomes(
       } else if (
         place.provider === 'antigravity' &&
         home.variable === 'GEMINI_HOME' &&
-        antigravityOrcaHomeFolder(home) !== null
+        antigravityLoftHomeFolder(home) !== null
       ) {
         rawHomes.push(join(trimmed, ANTIGRAVITY_ACP_HOME))
       }
@@ -150,7 +150,7 @@ export function createAgentHomeSessionFileEntry(
   const platform = deps.platform ?? process.platform
   const now = deps.now ?? Date.now
   const checkRemovable = (filePath: string, atMs: number) =>
-    isRemovableOrcaSessionFile(filePath, deps.stateDirectory, platform, deps.isTokenLive, atMs)
+    isRemovableLoftSessionFile(filePath, deps.stateDirectory, platform, deps.isTokenLive, atMs)
   const limitReached = (candidates: readonly ChatFileCleanupCandidate[], inspected: number) =>
     candidates.length >= MAX_CANDIDATES_PER_SWEEP || inspected >= MAX_FILES_INSPECTED_PER_SWEEP
 

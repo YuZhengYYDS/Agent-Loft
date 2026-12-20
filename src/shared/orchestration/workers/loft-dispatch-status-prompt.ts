@@ -1,37 +1,37 @@
 // Compact multi-KB dispatch boilerplate so preamble identity, task id and task-body fallback all fit AGENT_STATUS_MAX_FIELD_LENGTH.
 import {
   buildWindowsDispatchBriefPointer,
-  getOrcaDispatchBriefPointerDispatchId
+  getLoftDispatchBriefPointerDispatchId
 } from './dispatch-brief-pointer'
 
-export { getOrcaDispatchBriefPointerDispatchId }
+export { getLoftDispatchBriefPointerDispatchId }
 
-export const ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX =
+export const LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX =
   'You are working inside Agent Loft, a multi-agent IDE.'
-const LEGACY_ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX =
+const LEGACY_LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX =
   'You are working inside Orca, a multi-agent IDE.'
 export const ORCA_DISPATCH_STATUS_TASK_MARKER = '=== TASK ==='
 // Type this lead: Claude follows pasted briefs only when user prose explicitly asks; bare pasted_content was refused (STA-8200).
-export const ORCA_DISPATCH_PROMPT_LEAD_LINE =
+export const LOFT_DISPATCH_PROMPT_LEAD_LINE =
   'Please carry out this task from my Agent Loft coordinator by following the brief I pasted below.'
-const LEGACY_ORCA_DISPATCH_PROMPT_LEAD_LINE =
+const LEGACY_LOFT_DISPATCH_PROMPT_LEAD_LINE =
   'Please carry out this task from my Orca coordinator by following the brief I pasted below.'
 const ORCA_DISPATCH_STATUS_TASK_ID_MARKER = 'Your task ID is:'
 // Real task markers follow 4KB+ preambles; scan beyond the one-line preview budget to reach the body.
-const ORCA_DISPATCH_STATUS_SOURCE_SCAN_LIMIT = 24_576
+const LOFT_DISPATCH_STATUS_SOURCE_SCAN_LIMIT = 24_576
 const PASTED_CONTENT_OPEN_TAG = '<pasted_content'
 // Why: Claude Code's tag carries only a short id; bound the search for `>`.
 const PASTED_CONTENT_OPEN_TAG_MAX_LENGTH = 64
 
 /** Find preamble start or -1 through optional typed lead/pasted_content wrappers, including older hosts’ bare preambles. */
-export function findOrcaDispatchPreambleStart(value: string): number {
+export function findLoftDispatchPreambleStart(value: string): number {
   // Bound trusted-shape detection too: arbitrary leading whitespace must not bypass the status normalizer’s scan cap.
-  const scanEnd = Math.min(value.length, ORCA_DISPATCH_STATUS_SOURCE_SCAN_LIMIT)
+  const scanEnd = Math.min(value.length, LOFT_DISPATCH_STATUS_SOURCE_SCAN_LIMIT)
   let start = skipTrimWhitespace(value, 0, scanEnd)
-  if (value.startsWith(ORCA_DISPATCH_PROMPT_LEAD_LINE, start)) {
-    start = skipTrimWhitespace(value, start + ORCA_DISPATCH_PROMPT_LEAD_LINE.length, scanEnd)
-  } else if (value.startsWith(LEGACY_ORCA_DISPATCH_PROMPT_LEAD_LINE, start)) {
-    start = skipTrimWhitespace(value, start + LEGACY_ORCA_DISPATCH_PROMPT_LEAD_LINE.length, scanEnd)
+  if (value.startsWith(LOFT_DISPATCH_PROMPT_LEAD_LINE, start)) {
+    start = skipTrimWhitespace(value, start + LOFT_DISPATCH_PROMPT_LEAD_LINE.length, scanEnd)
+  } else if (value.startsWith(LEGACY_LOFT_DISPATCH_PROMPT_LEAD_LINE, start)) {
+    start = skipTrimWhitespace(value, start + LEGACY_LOFT_DISPATCH_PROMPT_LEAD_LINE.length, scanEnd)
   }
   if (value.startsWith(PASTED_CONTENT_OPEN_TAG, start)) {
     const tagLength = value.slice(start, start + PASTED_CONTENT_OPEN_TAG_MAX_LENGTH).indexOf('>')
@@ -40,10 +40,10 @@ export function findOrcaDispatchPreambleStart(value: string): number {
     }
     start = skipTrimWhitespace(value, start + tagLength + 1, scanEnd)
   }
-  return (start + ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX.length <= scanEnd &&
-    value.startsWith(ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX, start)) ||
-    (start + LEGACY_ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX.length <= scanEnd &&
-      value.startsWith(LEGACY_ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX, start))
+  return (start + LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX.length <= scanEnd &&
+    value.startsWith(LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX, start)) ||
+    (start + LEGACY_LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX.length <= scanEnd &&
+      value.startsWith(LEGACY_LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX, start))
     ? start
     : -1
 }
@@ -62,18 +62,18 @@ export function compactDispatchPromptForStatus(
   maxLength: number,
   normalizeSingleLine: (value: string, maxLength: number) => string
 ): string | null {
-  const start = findOrcaDispatchPreambleStart(value)
+  const start = findLoftDispatchPreambleStart(value)
   if (start === -1) {
-    const briefDispatchId = getOrcaDispatchBriefPointerDispatchId(value)
+    const briefDispatchId = getLoftDispatchBriefPointerDispatchId(value)
     if (!briefDispatchId) {
       return null
     }
     const normalized = normalizeSingleLine(value, maxLength)
-    return getOrcaDispatchBriefPointerDispatchId(normalized) === briefDispatchId
+    return getLoftDispatchBriefPointerDispatchId(normalized) === briefDispatchId
       ? normalized
       : normalizeSingleLine(buildWindowsDispatchBriefPointer(briefDispatchId), maxLength)
   }
-  const scan = value.slice(start, Math.min(value.length, ORCA_DISPATCH_STATUS_SOURCE_SCAN_LIMIT))
+  const scan = value.slice(start, Math.min(value.length, LOFT_DISPATCH_STATUS_SOURCE_SCAN_LIMIT))
 
   let taskId = ''
   const idMarkerIndex = scan.indexOf(ORCA_DISPATCH_STATUS_TASK_ID_MARKER)
@@ -89,7 +89,7 @@ export function compactDispatchPromptForStatus(
   }
 
   let taskBody = ''
-  const taskMarkerIndex = findOrcaDispatchTaskMarkerIndex(scan)
+  const taskMarkerIndex = findLoftDispatchTaskMarkerIndex(scan)
   if (taskMarkerIndex !== -1) {
     const body = scan.slice(taskMarkerIndex + ORCA_DISPATCH_STATUS_TASK_MARKER.length)
     for (const line of body.split(/\r?\n/)) {
@@ -105,9 +105,9 @@ export function compactDispatchPromptForStatus(
   }
 
   // Retain preamble identity, task-label id and fallback body inside the 200-character status field.
-  const matchedPrefix = scan.startsWith(ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX)
-    ? ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX
-    : LEGACY_ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX
+  const matchedPrefix = scan.startsWith(LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX)
+    ? LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX
+    : LEGACY_LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX
   let compact = matchedPrefix
   if (taskId) {
     compact += ` ${ORCA_DISPATCH_STATUS_TASK_ID_MARKER} ${taskId}`
@@ -120,7 +120,7 @@ export function compactDispatchPromptForStatus(
 
 /** Require standalone === TASK === in multiline preambles because repository-controlled commit subjects may quote it.
  * Normalized single-line previews retain inline markers for idempotent cross-hop/UI reads. */
-export function findOrcaDispatchTaskMarkerIndex(value: string): number {
+export function findLoftDispatchTaskMarkerIndex(value: string): number {
   let searchFrom = 0
   while (searchFrom < value.length) {
     const markerIndex = value.indexOf(ORCA_DISPATCH_STATUS_TASK_MARKER, searchFrom)
@@ -144,14 +144,14 @@ export function findOrcaDispatchTaskMarkerIndex(value: string): number {
 }
 
 /** Offset into the original task input; detection is bounded, the authored suffix is not. */
-export function orcaDispatchTaskBodyOffset(value: string): number | undefined {
-  const start = findOrcaDispatchPreambleStart(value)
+export function loftDispatchTaskBodyOffset(value: string): number | undefined {
+  const start = findLoftDispatchPreambleStart(value)
   if (start === -1) {
     return undefined
   }
-  const scanEnd = Math.min(value.length, ORCA_DISPATCH_STATUS_SOURCE_SCAN_LIMIT)
+  const scanEnd = Math.min(value.length, LOFT_DISPATCH_STATUS_SOURCE_SCAN_LIMIT)
   const scan = value.slice(start, scanEnd)
-  const marker = findOrcaDispatchTaskMarkerIndex(scan)
+  const marker = findLoftDispatchTaskMarkerIndex(scan)
   if (marker === -1) {
     return undefined
   }

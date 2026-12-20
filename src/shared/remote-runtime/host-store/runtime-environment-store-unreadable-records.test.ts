@@ -16,8 +16,8 @@ import {
   writeRuntimeEnvironmentSidecarEntry
 } from './runtime-environment-sidecar'
 import {
-  addManagedOrcadEnvironment,
-  removeManagedOrcadEnvironment
+  addManagedLoftdEnvironment,
+  removeManagedLoftdEnvironment
 } from './runtime-environment-managed-loftd-operations'
 import { readPersistedEnvironmentStore } from './runtime-environment-store-file'
 
@@ -123,7 +123,7 @@ describe('runtime environment store with records this build cannot read', () => 
       userDataPath,
       readPersistedEnvironmentStore(userDataPath).environments,
       alpha,
-      { orcadMigratedAt: new Date(0).toISOString() }
+      { loftdMigratedAt: new Date(0).toISOString() }
     )
 
     expect(readJson(getRuntimeEnvironmentSidecarPath(userDataPath)).entries?.future).toEqual(
@@ -138,11 +138,11 @@ describe('runtime environment store with records this build cannot read', () => 
     }
 
     function setup() {
-      const pinned = addManagedOrcadEnvironment(userDataPath, {
+      const pinned = addManagedLoftdEnvironment(userDataPath, {
         id: 'pinned',
         name: 'Pinned',
         pairingCode: encodePairingOffer({ ...pairing, endpoint: 'ws://127.0.0.1:41000/runtime' }),
-        orcadDeployment: tunnel,
+        loftdDeployment: tunnel,
         now: 100
       })
       const other = add('Other')
@@ -159,7 +159,7 @@ describe('runtime environment store with records this build cannot read', () => 
       const { pinned, other, sidecarPath } = setup()
       const storeBefore = readFileSync(getEnvironmentStorePath(userDataPath), 'utf8')
 
-      expect(() => removeManagedOrcadEnvironment(userDataPath, pinned.id)).toThrow(
+      expect(() => removeManagedLoftdEnvironment(userDataPath, pinned.id)).toThrow(
         'newer version of Orca'
       )
       expect(readFileSync(getEnvironmentStorePath(userDataPath), 'utf8')).toBe(storeBefore)

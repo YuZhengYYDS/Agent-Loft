@@ -1,36 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type {
-  OrcaUninstallFinishAction,
-  OrcaUninstallPlan,
-  OrcaUninstallRunStepArgs,
-  OrcaUninstallStep
+  LoftUninstallFinishAction,
+  LoftUninstallPlan,
+  LoftUninstallRunStepArgs,
+  LoftUninstallStep
 } from '../../../../../../shared/uninstall/loft-uninstall-types'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { translate } from '@/i18n/i18n'
 import {
-  markOrcaUninstallStepFailed,
-  mergeOrcaUninstallStepResult,
-  runOrcaUninstallSteps,
+  markLoftUninstallStepFailed,
+  mergeLoftUninstallStepResult,
+  runLoftUninstallSteps,
   shouldRemoveHookScriptsAfterAgentRetry
 } from './loft-uninstall-plan-state'
 
-export type OrcaUninstallPhase = 'idle' | 'running' | 'done'
+export type LoftUninstallPhase = 'idle' | 'running' | 'done'
 
-export type OrcaUninstallModel = {
-  plan: OrcaUninstallPlan | null
+export type LoftUninstallModel = {
+  plan: LoftUninstallPlan | null
   loadFailed: boolean
-  phase: OrcaUninstallPhase
-  runningStep: OrcaUninstallStep | null
+  phase: LoftUninstallPhase
+  runningStep: LoftUninstallStep | null
   /** `step` or `step:id` keys with a retry in flight. */
   retrying: ReadonlySet<string>
   start: () => void
-  retry: (args: OrcaUninstallRunStepArgs) => void
+  retry: (args: LoftUninstallRunStepArgs) => void
   reload: () => void
-  finish: (action: OrcaUninstallFinishAction) => void
+  finish: (action: LoftUninstallFinishAction) => void
 }
 
-export function orcaUninstallRetryKey(step: OrcaUninstallStep, id?: string): string {
+export function loftUninstallRetryKey(step: LoftUninstallStep, id?: string): string {
   return id ? `${step}:${id}` : step
 }
 
@@ -38,23 +38,23 @@ const failureDetail = (): string =>
   translate('settings.uninstall.stepFailed', 'Agent Loft could not finish this step.')
 
 /** Loads the plan on mount (the collapsed summary names every part) and drives the step runner. */
-export function useOrcaUninstall(): OrcaUninstallModel {
+export function useLoftUninstall(): LoftUninstallModel {
   const mountedRef = useMountedRef()
-  const [plan, setPlan] = useState<OrcaUninstallPlan | null>(null)
+  const [plan, setPlan] = useState<LoftUninstallPlan | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
-  const [phase, setPhase] = useState<OrcaUninstallPhase>('idle')
-  const [runningStep, setRunningStep] = useState<OrcaUninstallStep | null>(null)
+  const [phase, setPhase] = useState<LoftUninstallPhase>('idle')
+  const [runningStep, setRunningStep] = useState<LoftUninstallStep | null>(null)
   const [retrying, setRetrying] = useState<ReadonlySet<string>>(() => new Set())
-  const planRef = useRef<OrcaUninstallPlan | null>(null)
+  const planRef = useRef<LoftUninstallPlan | null>(null)
 
-  const applyPlan = useCallback((next: OrcaUninstallPlan): void => {
+  const applyPlan = useCallback((next: LoftUninstallPlan): void => {
     planRef.current = next
     setPlan(next)
   }, [])
 
   const reload = useCallback((): void => {
     setLoadFailed(false)
-    window.api.orcaUninstall.getPlan().then(
+    window.api.loftUninstall.getPlan().then(
       (next) => {
         if (mountedRef.current) {
           applyPlan(next)
@@ -79,9 +79,9 @@ export function useOrcaUninstall(): OrcaUninstallModel {
       return
     }
     setPhase('running')
-    void runOrcaUninstallSteps(
+    void runLoftUninstallSteps(
       initial,
-      (args) => window.api.orcaUninstall.runStep(args),
+      (args) => window.api.loftUninstall.runStep(args),
       failureDetail(),
       (next, step) => {
         if (mountedRef.current) {
@@ -97,23 +97,23 @@ export function useOrcaUninstall(): OrcaUninstallModel {
   }, [applyPlan, mountedRef, phase])
 
   const retry = useCallback(
-    (args: OrcaUninstallRunStepArgs): void => {
-      const run = (stepArgs: OrcaUninstallRunStepArgs): void => {
-        const keys = stepArgs.only?.map((id) => orcaUninstallRetryKey(stepArgs.step, id)) ?? [
-          orcaUninstallRetryKey(stepArgs.step)
+    (args: LoftUninstallRunStepArgs): void => {
+      const run = (stepArgs: LoftUninstallRunStepArgs): void => {
+        const keys = stepArgs.only?.map((id) => loftUninstallRetryKey(stepArgs.step, id)) ?? [
+          loftUninstallRetryKey(stepArgs.step)
         ]
         setRetrying((prev) => new Set([...prev, ...keys]))
-        const fold = (update: (current: OrcaUninstallPlan) => OrcaUninstallPlan): void => {
+        const fold = (update: (current: LoftUninstallPlan) => LoftUninstallPlan): void => {
           if (mountedRef.current && planRef.current) {
             // Into the latest plan, since retries can finish out of order.
             applyPlan(update(planRef.current))
           }
         }
-        window.api.orcaUninstall
+        window.api.loftUninstall
           .runStep(stepArgs)
           .then(
             (next) => {
-              fold((current) => mergeOrcaUninstallStepResult(current, next, stepArgs))
+              fold((current) => mergeLoftUninstallStepResult(current, next, stepArgs))
               // The run kept the scripts for the agent that failed; now nothing uses them.
               if (
                 stepArgs.step === 'agent-hooks' &&
@@ -126,7 +126,7 @@ export function useOrcaUninstall(): OrcaUninstallModel {
             },
             (error) => {
               console.error(`[uninstall] retry of ${stepArgs.step} failed:`, error)
-              fold((current) => markOrcaUninstallStepFailed(current, stepArgs, failureDetail()))
+              fold((current) => markLoftUninstallStepFailed(current, stepArgs, failureDetail()))
             }
           )
           .finally(() => {
@@ -140,8 +140,8 @@ export function useOrcaUninstall(): OrcaUninstallModel {
     [applyPlan, mountedRef]
   )
 
-  const finish = useCallback((action: OrcaUninstallFinishAction): void => {
-    window.api.orcaUninstall.finish(action).catch((error) => {
+  const finish = useCallback((action: LoftUninstallFinishAction): void => {
+    window.api.loftUninstall.finish(action).catch((error) => {
       console.error(`[uninstall] finish(${action}) failed:`, error)
       toast.error(translate('settings.uninstall.finishFailed', 'Agent Loft could not do that.'))
     })

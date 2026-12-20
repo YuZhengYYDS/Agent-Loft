@@ -468,7 +468,7 @@ describe('ACP close wind-down vs person Stop turn verdicts', () => {
     expect(verdictOf(cutTurn!)).toBe('interruption')
     expect(
       itemsAfterUpdate.some(
-        (item) => item.body.kind === 'status' && item.body.orcaStop?.cause === 'update'
+        (item) => item.body.kind === 'status' && item.body.loftStop?.cause === 'update'
       )
     ).toBe(true)
     expect(await chat.rig.restartOffers()).toMatchObject([

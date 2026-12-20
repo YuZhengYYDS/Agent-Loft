@@ -1,5 +1,5 @@
 // WSL exec skips shell setup; hydrate login-shell credentials/proxies before git and daemon startup.
-import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { isWslHostLoftdProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { PROBE_MARKER_ENV_VAR } from '../../startup/shell-environment/hydrate-shell-path'
 import { resolveLoginShellEnvironment } from '../../startup/shell-environment/login-shell-environment'
 
@@ -67,7 +67,7 @@ export async function adoptWslHostLoginEnvironment(
       env: { ...env, [PROBE_MARKER_ENV_VAR]: '1' },
       timeoutMs: 10_000
     }),
-  isWslHost: () => boolean = () => isWslHostOrcadProcess(env)
+  isWslHost: () => boolean = () => isWslHostLoftdProcess(env)
 ): Promise<string[]> {
   if (!isWslHost()) {
     return []

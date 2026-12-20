@@ -14,7 +14,7 @@ import {
 import { tellSenderNotStarted } from './bot-request-sender-notice'
 import { resolveBareOrchestrationRecipient } from './recipient-routing'
 import { replyFollowUp, chatReader, refusedReplyFollowUp } from './reply-follow-up'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 // The pending notice's advice must start the failed chat's turn when its sender follows it, from
@@ -127,7 +127,7 @@ it('a chat coordinating a Run replies to the notice in its Run mailbox', async (
     objective: 'Ranger run',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId(RANGER_THREAD)
+    coordinatorOrcaSessionId: testLoftSessionId(RANGER_THREAD)
   })
   const { request, notice } = await notStartedNotice(RANGER_THREAD)
   expect(notice.to_handle).toBe(`run:${run.id}`)
@@ -264,7 +264,7 @@ it('does not let another chat of the same bot answer a Run notice', async () => 
     objective: 'same bot, other chat',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId(RANGER_THREAD)
+    coordinatorOrcaSessionId: testLoftSessionId(RANGER_THREAD)
   })
   const { notice } = await notStartedNotice(RANGER_THREAD, legacyDocs)
   expect(notice.to_handle).toBe(`run:${run.id}`)

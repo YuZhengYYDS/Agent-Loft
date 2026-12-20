@@ -41,10 +41,10 @@ function oomKillVerdict(params: {
   if (params.vmstatDelta === undefined) {
     return undefined
   }
-  const orcaCgroupQuiet =
+  const loftCgroupQuiet =
     params.cgroupDelta === 0 &&
     (params.cgroupGroupDelta === undefined || params.cgroupGroupDelta === 0)
-  return orcaCgroupQuiet && params.daemonCovered
+  return loftCgroupQuiet && params.daemonCovered
     ? 'oom-kill-outside-orca-cgroups'
     : 'host-oom-kill-unattributed'
 }

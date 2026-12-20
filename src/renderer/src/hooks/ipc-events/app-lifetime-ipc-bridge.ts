@@ -46,7 +46,7 @@ import { registerRuntimePortForwardsIpcBridge } from './runtime-events/runtime-p
 import { registerEphemeralVmLifecycleIpcBridge } from '../../runtime/ephemeral-vm/ephemeral-vm-lifecycle-ipc-bridge'
 import { registerMobileAndTerminalCloseIpcBridge } from './mobile-driver/mobile-terminal-close-ipc-bridge'
 import { registerMobileDriverIpcBridge } from './mobile-driver/mobile-driver-ipc-bridge'
-import { registerOrcaProfileAuthIpcBridge } from '../../components/loft-profiles/loft-profile-auth-ipc-bridge'
+import { registerLoftProfileAuthIpcBridge } from '../../components/loft-profiles/loft-profile-auth-ipc-bridge'
 import { registerPluginViewIpcBridge } from '../../components/plugins/view/plugin-view-ipc-bridge'
 import { registerPluginLinkIpcBridge } from '../../components/plugins/declarative/plugin-link-ipc-bridge'
 import { registerPreflightWslRetryIpcBridge } from '../../runtime/hosts/wsl/preflight-wsl-retry-ipc-bridge'
@@ -204,7 +204,7 @@ export function installAppLifetimeIpcEvents(): () => void {
   registerQuitAndStopAllSessionsIpcBridge(unsubs)
   registerAppRestartRequestIpcBridge(unsubs)
   registerBackgroundWorkerPausedIpcBridge(unsubs)
-  registerOrcaProfileAuthIpcBridge(unsubs)
+  registerLoftProfileAuthIpcBridge(unsubs)
   registerWorkspaceShortcutIpcBridge(unsubs)
   registerOsMarkdownFileOpenBridge(unsubs)
   registerBotDeepLinkIpcBridge(unsubs)

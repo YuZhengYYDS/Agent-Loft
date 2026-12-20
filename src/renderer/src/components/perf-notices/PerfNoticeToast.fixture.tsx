@@ -4,7 +4,7 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import { Toaster } from '../ui/sonner'
 import { showPerfNotice } from './perf-notice-toast'
 
-function OrcaChatHistoryTip(): React.JSX.Element {
+function LoftChatHistoryTip(): React.JSX.Element {
   useEffect(() => {
     showPerfNotice(
       {
@@ -41,9 +41,9 @@ function DiskAlmostFullTip(): React.JSX.Element {
   )
 }
 
-export const orcaChatHistory = defineFixture({
+export const loftChatHistory = defineFixture({
   width: 520,
-  render: () => <OrcaChatHistoryTip />,
+  render: () => <LoftChatHistoryTip />,
   interact: async () => {
     const deadline = performance.now() + 3000
     while (

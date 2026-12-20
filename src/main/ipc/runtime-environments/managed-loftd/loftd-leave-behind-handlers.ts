@@ -4,7 +4,7 @@ import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { getSshTargetRegistryStore } from '../../../ssh/targets/ssh-target-registry'
 import { requiredString } from './loftd-runtime-lifecycle-handlers'
 
-export function registerOrcadLeaveBehindHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
+export function registerLoftdLeaveBehindHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   ipc.handle(
     'runtimeEnvironments:allowOrcadMoveLeavingBehind',
     (_event, args: { sshTargetId: string }): void => {

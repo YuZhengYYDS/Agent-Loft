@@ -33,7 +33,7 @@ export type NativeChatBotKickoffView = {
 export const NativeChatBotKickoffContext = createContext<NativeChatBotKickoffView | null>(null)
 
 function nativeChatKickoffLive(messages: readonly NativeChatMessage[]): boolean {
-  const kickoff = messages.findLastIndex((message) => message.orcaNotice === 'bot-created')
+  const kickoff = messages.findLastIndex((message) => message.loftNotice === 'bot-created')
   return kickoff !== -1 && !messages.slice(kickoff + 1).some((message) => message.role === 'user')
 }
 
@@ -94,7 +94,7 @@ export function useNativeChatBotKickoffView(
     () =>
       bot === null
         ? null
-        : (structure.find((message) => message.orcaNotice === 'bot-created')?.id ?? null),
+        : (structure.find((message) => message.loftNotice === 'bot-created')?.id ?? null),
     [bot, structure]
   )
   return useMemo(

@@ -1,8 +1,8 @@
 import { BrowserWindow } from 'electron'
 import {
-  ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
-  ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL,
-  type OrcaCloudSignInProgress
+  LOFT_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
+  LOFT_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL,
+  type LoftCloudSignInProgress
 } from '../../../shared/loft-profiles/loft-profiles'
 import {
   getActiveAgentCliPolicy,
@@ -25,8 +25,8 @@ function broadcast(channel: string, ...args: unknown[]): void {
   }
 }
 
-export function broadcastOrcaProfileAuthStatusChanged(): void {
-  broadcast(ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL)
+export function broadcastLoftProfileAuthStatusChanged(): void {
+  broadcast(LOFT_PROFILE_AUTH_STATUS_CHANGED_CHANNEL)
 }
 
 const MAX_TIMEOUT_MS = 2_147_483_647
@@ -61,7 +61,7 @@ export function broadcastTeamPolicyChanges(): void {
       const next = snapshot()
       if (next !== previous) {
         previous = next
-        broadcastOrcaProfileAuthStatusChanged()
+        broadcastLoftProfileAuthStatusChanged()
       }
       scheduleGraceExpiryCheck()
     }, delayMs)
@@ -72,15 +72,15 @@ export function broadcastTeamPolicyChanges(): void {
     const next = snapshot()
     if (next !== previous) {
       previous = next
-      broadcastOrcaProfileAuthStatusChanged()
+      broadcastLoftProfileAuthStatusChanged()
     }
     scheduleGraceExpiryCheck()
   })
   scheduleGraceExpiryCheck()
 }
 
-export function broadcastOrcaProfileSignInProgressChanged(
-  progress: OrcaCloudSignInProgress | null
+export function broadcastLoftProfileSignInProgressChanged(
+  progress: LoftCloudSignInProgress | null
 ): void {
-  broadcast(ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, progress)
+  broadcast(LOFT_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, progress)
 }

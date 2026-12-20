@@ -44,7 +44,7 @@ export type ResolvedSourceControlAiGenerationParams = {
   agentId: TuiAgent | 'custom'
   model: string
   /** Orca passed its own default (spec.defaultModelId) because no available model was picked. */
-  usesOrcaDefaultModel?: boolean
+  usesLoftDefaultModel?: boolean
   thinkingLevel?: string
   customPrompt?: string
   commandInputTemplate?: string
@@ -265,7 +265,7 @@ export function resolveSourceControlAiForOperation(
       params: {
         agentId: resolvedAgent,
         model: model.id,
-        ...(pickedModel ? {} : { usesOrcaDefaultModel: true }),
+        ...(pickedModel ? {} : { usesLoftDefaultModel: true }),
         thinkingLevel,
         ...commonParams,
         ...(customAgentCommand ? { customAgentCommand } : {}),

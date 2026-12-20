@@ -1,19 +1,19 @@
-import { OrcaAccountService } from '../loft-profiles/loft-account-service'
+import { LoftAccountService } from '../loft-profiles/loft-account-service'
 import { botAccountSwitchBlocker } from '../bots/bot-account-switch-blocker'
 import { mainProcessConnectorCloud, refreshSharedBotHosts } from './cloud-startup/cloud-lifecycle'
 import { mainProcessState as state } from './main-process-state'
 import { redeclarePairedDesktopAccounts } from '../ipc/runtime-environments/connections/runtime-environment-request-connections'
-import { broadcastOrcaProfileAuthStatusChanged } from '../ipc/profiles/loft-profile-auth-status-broadcast'
+import { broadcastLoftProfileAuthStatusChanged } from '../ipc/profiles/loft-profile-auth-status-broadcast'
 import { scheduleTeamPolicyRefresh } from '../loft-profiles/cloud-auth/team-policy-refresh'
 
-export function createDesktopOrcaAccountService(
+export function createDesktopLoftAccountService(
   openBrowser: (url: string) => Promise<void>
-): OrcaAccountService {
-  const account = new OrcaAccountService({
+): LoftAccountService {
+  const account = new LoftAccountService({
     openBrowser,
     accountBoundLinks: botAccountSwitchBlocker({
       bots: () => state.core.runtime?.bots ?? null,
-      profileId: () => state.activeOrcaProfile?.profile.id ?? null
+      profileId: () => state.activeLoftProfile?.profile.id ?? null
     }),
     hooks: {
       onAuthMutation: () => {
@@ -22,7 +22,7 @@ export function createDesktopOrcaAccountService(
         mainProcessConnectorCloud()?.accountChanged()
         refreshSharedBotHosts()
         redeclarePairedDesktopAccounts()
-        broadcastOrcaProfileAuthStatusChanged()
+        broadcastLoftProfileAuthStatusChanged()
       },
       onSignedIn: () => mainProcessConnectorCloud()?.signedIn(),
       // Only sign-out fences paired phones; reasonless quit/relaunch must not look like logout.

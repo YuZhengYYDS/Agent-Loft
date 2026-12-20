@@ -1,29 +1,29 @@
-import { parseOrcadMigrationSnapshotChunkResult } from '../../../../shared/loftd-migration/loftd-migration-scrollback'
+import { parseLoftdMigrationSnapshotChunkResult } from '../../../../shared/loftd-migration/loftd-migration-scrollback'
 import type {
-  OrcadMigrationSnapshotChunkRequest,
-  OrcadMigrationSnapshotChunkResult
+  LoftdMigrationSnapshotChunkRequest,
+  LoftdMigrationSnapshotChunkResult
 } from '../../../../shared/loftd-migration/loftd-migration-scrollback'
 
 import {
   findUnsupportedMigrationBlobKind,
-  orcadMigrationBlobKindUnsupportedBlocker,
-  parseOrcadMigrationBlobChunkResult
+  loftdMigrationBlobKindUnsupportedBlocker,
+  parseLoftdMigrationBlobChunkResult
 } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 
 import type {
-  OrcadMigrationBlobChunkRequest,
-  OrcadMigrationBlobChunkResult
+  LoftdMigrationBlobChunkRequest,
+  LoftdMigrationBlobChunkResult
 } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
 import type { CatalogRequestOptions } from '../catalog/loftd-migration-request'
 import { sendSupportedMigrationRequest } from '../catalog/loftd-migration-request'
 
-export async function stageRemoteOrcadMigrationSnapshotChunk(
+export async function stageRemoteLoftdMigrationSnapshotChunk(
   pairingCode: string,
-  request: OrcadMigrationSnapshotChunkRequest,
+  request: LoftdMigrationSnapshotChunkRequest,
   options: CatalogRequestOptions = {}
-): Promise<OrcadMigrationSnapshotChunkResult> {
+): Promise<LoftdMigrationSnapshotChunkResult> {
   const pairing = parsePairingCode(pairingCode)
   if (!pairing) {
     throw new Error('orcad_migration_pairing_code_invalid')
@@ -37,14 +37,14 @@ export async function stageRemoteOrcadMigrationSnapshotChunk(
   if (!response.ok) {
     throw new Error(`orcad_migration_snapshot_failed:${response.error.message}`)
   }
-  return parseOrcadMigrationSnapshotChunkResult(response.result, request)
+  return parseLoftdMigrationSnapshotChunkResult(response.result, request)
 }
 
-export async function stageRemoteOrcadMigrationBlobChunk(
+export async function stageRemoteLoftdMigrationBlobChunk(
   pairingCode: string,
-  request: OrcadMigrationBlobChunkRequest,
+  request: LoftdMigrationBlobChunkRequest,
   options: CatalogRequestOptions = {}
-): Promise<OrcadMigrationBlobChunkResult> {
+): Promise<LoftdMigrationBlobChunkResult> {
   const pairing = parsePairingCode(pairingCode)
   if (!pairing) {
     throw new Error('orcad_migration_pairing_code_invalid')
@@ -60,12 +60,12 @@ export async function stageRemoteOrcadMigrationBlobChunk(
     (capabilities) => {
       const unsupported = findUnsupportedMigrationBlobKind([request.blob], capabilities)
       if (unsupported) {
-        throw new Error(orcadMigrationBlobKindUnsupportedBlocker(unsupported))
+        throw new Error(loftdMigrationBlobKindUnsupportedBlocker(unsupported))
       }
     }
   )
   if (!response.ok) {
     throw new Error(`orcad_migration_blob_failed:${response.error.message}`)
   }
-  return parseOrcadMigrationBlobChunkResult(response.result, request)
+  return parseLoftdMigrationBlobChunkResult(response.result, request)
 }

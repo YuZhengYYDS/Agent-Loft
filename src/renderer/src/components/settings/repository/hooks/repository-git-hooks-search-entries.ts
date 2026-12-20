@@ -39,7 +39,7 @@ export function getRepositoryGitHooksSearchParts(
 ) {
   const translateSearchKeyword = searchKeywordTranslator(t)
   return {
-    orcaYamlApproval: {
+    loftYamlApproval: {
       title: t(
         'components.settings.RepositoryHooksSection.orcaYamlApprovalTitle',
         'agent-loft.yaml scripts'
@@ -255,7 +255,7 @@ export function getRepositoryGitHooksSearchEntries(
 ): SettingsSearchEntry[] {
   const parts = getRepositoryGitHooksSearchParts(repo, t)
   return [
-    ...(repo.id && isProjectGroupHookTrustKey(repo.id) ? [] : [parts.orcaYamlApproval]),
+    ...(repo.id && isProjectGroupHookTrustKey(repo.id) ? [] : [parts.loftYamlApproval]),
     parts.setup,
     ...(options.showArchive === false ? [] : [parts.archive]),
     parts.advanced,

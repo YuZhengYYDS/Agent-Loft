@@ -2,12 +2,12 @@ import {
   broadcastToFullWindowsOrFallback,
   type BroadcastableWindow
 } from '../../../host/full-window-broadcast-port'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import { notifyWorktreesChanged } from '../worktree-remote'
 import { runWorktreeChangeInvalidators } from './worktree-change-invalidators'
 
 type WorktreeCatalogRemoteClientNotifier = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'notifyWorktreeCatalogChangedForRemoteClients'
   | 'notifyWorktreeHeadsPatchedForRemoteClients'
   | 'notifyGitStatusChangedForRemoteClients'

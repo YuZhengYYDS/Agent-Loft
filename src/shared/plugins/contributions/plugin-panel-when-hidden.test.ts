@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { pluginPanelContributionSchema } from './plugin-panel-contribution'
 import { PLUGIN_PANEL_WHEN_HIDDEN_SINCE } from '../manifest/plugin-schema-field-docs'
 import { PLUGIN_SCHEMA_NEWEST_SINCE } from '../installation/plugin-host-version'
-import { satisfiesOrcaEngineRange } from '../manifest/plugin-manifest-engine-range'
+import { satisfiesLoftEngineRange } from '../manifest/plugin-manifest-engine-range'
 import { pluginEngineFloor } from '../manifest/plugin-engine-floor'
 import { parsePluginManifest } from '../manifest/plugin-manifest'
 
@@ -59,7 +59,7 @@ describe('panel whenHidden', () => {
 
   it('is read by this build', () => {
     expect(
-      satisfiesOrcaEngineRange(PLUGIN_SCHEMA_NEWEST_SINCE, `>=${PLUGIN_PANEL_WHEN_HIDDEN_SINCE}`)
+      satisfiesLoftEngineRange(PLUGIN_SCHEMA_NEWEST_SINCE, `>=${PLUGIN_PANEL_WHEN_HIDDEN_SINCE}`)
     ).toBe(true)
   })
 

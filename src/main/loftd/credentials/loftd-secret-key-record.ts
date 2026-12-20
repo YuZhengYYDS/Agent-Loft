@@ -18,7 +18,7 @@ import {
   writeSecureFile
 } from '../../../shared/secure-storage/secure-file'
 import { restrictWindowsFile } from '../../../shared/secure-storage/secure-path-windows-acl'
-import { ORCAD_MASTER_KEY_BYTES } from './loftd-secret-sealing'
+import { LOFTD_MASTER_KEY_BYTES } from './loftd-secret-sealing'
 import {
   hasErrorCode,
   isProcessAlive
@@ -81,7 +81,7 @@ function parseStoredState(raw: string): StoredKeyState | null {
 
 export function decodeMasterKey(encoded: string): Buffer | null {
   const key = Buffer.from(encoded, 'base64')
-  return key.length === ORCAD_MASTER_KEY_BYTES ? key : null
+  return key.length === LOFTD_MASTER_KEY_BYTES ? key : null
 }
 
 function machineTag(machineId: string | null): string {
@@ -92,7 +92,7 @@ function machineTag(machineId: string | null): string {
 }
 
 /** Machine-specific records prevent hosts sharing a home from overwriting each other's keys. */
-export function orcadSecretStateFileName(machineId: string | null): string {
+export function loftdSecretStateFileName(machineId: string | null): string {
   return `orcad-secret-store-${machineTag(machineId)}.json`
 }
 

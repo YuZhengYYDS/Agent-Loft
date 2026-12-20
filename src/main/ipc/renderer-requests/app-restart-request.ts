@@ -3,7 +3,7 @@ import { mainWindowWebContents, senderIs, windowOfSender } from '../../window/ap
 import { isFullTrustRendererSender } from './main-renderer-sender-trust'
 
 /** Orca's own app windows; webviews, guests and other windows never qualify. */
-export function isOrcaAppWindowRenderer(sender: WebContents): boolean {
+export function isLoftAppWindowRenderer(sender: WebContents): boolean {
   if (sender.isDestroyed() || sender.getType() !== 'window') {
     return false
   }
@@ -15,7 +15,7 @@ export function isOrcaAppWindowRenderer(sender: WebContents): boolean {
  * a companion or secondary window's request is handed to it. 'restart' means main restarts now.
  */
 export function routeAppRestartRequest(sender: WebContents): 'restart' | 'handed-to-main-window' {
-  if (!isOrcaAppWindowRenderer(sender)) {
+  if (!isLoftAppWindowRenderer(sender)) {
     throw new Error('Unauthorized app restart request')
   }
   if (senderIs(sender, 'main')) {

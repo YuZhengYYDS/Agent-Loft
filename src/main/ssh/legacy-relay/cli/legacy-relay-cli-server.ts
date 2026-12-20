@@ -10,7 +10,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { DESKTOP_BROWSER_BRIDGE_SETTING_LABEL } from '../../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import type { RpcResponse } from '../../../runtime/rpc/core'
 import {
   assertLegacyRelayCliScope,
@@ -65,7 +65,7 @@ const LEGACY_RELAY_CLI_HELP =
 
 type LegacyRelayCliServerDeps = {
   targetId: string
-  runtime: () => OrcaRuntimeService | null
+  runtime: () => LoftRuntimeService | null
   /** The per-host switch, read on every call so turning it off applies to the next command. */
   remoteCliControl: () => boolean
   livePane: (paneKey: string) => LegacyRelayLivePane | null
@@ -173,7 +173,7 @@ function callerFingerprint(targetId: string, env: Record<string, string>): strin
 }
 
 type Invocation = {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   caller: LegacyRelayCliCaller
   env: Record<string, string>
   fingerprint: string

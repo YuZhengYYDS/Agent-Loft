@@ -1,5 +1,5 @@
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { isPotentiallyLiveRemoteAttachment } from '../../../../orchestration/db/federation/remote-attachment-liveness'
 import type { BareRecipientResolution } from './recipient-routing'
@@ -98,7 +98,7 @@ export function legacyAttachmentError(
 
 /** Store-time recheck for a bare terminal recipient resolved before an await. */
 export function refuseLegacyAttachedRecipient(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   db: OrchestrationDb,
   to: string,
   nothingDone: string,

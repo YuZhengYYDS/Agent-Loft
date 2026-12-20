@@ -16,7 +16,7 @@ import type { BotAccountShare } from '../../shared/bots/bot-team-shares'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { withCallerHome } from '../runtime/rpc/methods/automations/runs-in-caller-chat'
 import type { BotRunFields } from '../bots/bot-run-message-body'
 import { readBotActingTurn } from '../bots/bot-request-asker'
@@ -73,7 +73,7 @@ const runtime = {
   showAutomation: () => {
     throw new Error('gone')
   }
-} as unknown as OrcaRuntimeService
+} as unknown as LoftRuntimeService
 
 function installBotChats(): void {
   const home = folderWorkspaceKey(bot.folderWorkspaceId)

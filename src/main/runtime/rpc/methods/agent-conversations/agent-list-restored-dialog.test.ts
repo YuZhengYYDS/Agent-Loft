@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../../../terminal/layout/bind-first-pane.test-fixture'
 import { RpcDispatcher } from '../../dispatcher'
@@ -67,7 +67,7 @@ async function listAfterRestart(state: 'waiting' | 'working', screen: string) {
     receivedAt: FIXED_NOW - 2 * 60 * 60_000,
     stateStartedAt: FIXED_NOW - 2 * 60 * 60_000
   })
-  const runtime = new OrcaRuntimeService(store, undefined, {
+  const runtime = new LoftRuntimeService(store, undefined, {
     getAgentStatusSnapshot: () => [restoredRow]
   })
   runtime.setPtyController({

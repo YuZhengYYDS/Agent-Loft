@@ -6,16 +6,16 @@ export const AGENT_SESSION_PHONE_DELETE_RUNTIME_CAPABILITY =
 
 /** `workers`: the chat is a worker an orchestration still waits on; `group`: a group room member's
  *  chat, which the room still uses; `home`: a managed agent's live Home Chat. */
-export type OrcaChatDeleteRefusal = 'workers' | 'group' | 'home' | 'not-found' | 'unavailable'
+export type LoftChatDeleteRefusal = 'workers' | 'group' | 'home' | 'not-found' | 'unavailable'
 
 export type ChatDeleteSettings = {
   /** Why: a deleted chat never comes back; keep this skip separate from other deletions. */
   skipDeleteChatConfirm: boolean
 }
 
-export type OrcaChatDeleteResult =
+export type LoftChatDeleteResult =
   | { outcome: 'deleted' }
-  | { outcome: 'refused'; reason: OrcaChatDeleteRefusal }
+  | { outcome: 'refused'; reason: LoftChatDeleteRefusal }
 
 type ChatDeleteTranslate = (
   key: string,
@@ -24,9 +24,9 @@ type ChatDeleteTranslate = (
 ) => string
 
 /** What a refused delete says, on the desktop and the phone. */
-export function orcaChatDeleteRefusalText(
+export function loftChatDeleteRefusalText(
   t: ChatDeleteTranslate,
-  reason: OrcaChatDeleteRefusal
+  reason: LoftChatDeleteRefusal
 ): string {
   if (reason === 'group') {
     return t('chats.delete.groupRoom', "A group room's chat can't be deleted")

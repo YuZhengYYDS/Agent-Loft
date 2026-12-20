@@ -35,7 +35,7 @@ vi.mock('../../../git/worktrees/catalog/worktree-list-reader', async (importOrig
 import { addWorktree } from '../../../git/worktrees/creation/worktree-add'
 import { listDetectedGitWorktrees } from './detected-worktree-scan-cache'
 import { registerDetectedWorktreeScanInvalidation } from './register-detected-worktree-scan-invalidation'
-import { extendOrcaWorktreeSettle, runOrcaWorktreeMutation } from './loft-worktree-mutation-echo'
+import { extendLoftWorktreeSettle, runLoftWorktreeMutation } from './loft-worktree-mutation-echo'
 import {
   closeWorktreeRemovalRecords,
   failedWorktreeRemovals,
@@ -183,7 +183,7 @@ function rendererHarness() {
   }
   // Desktop and runtime creates send their full notice at once and keep the repo settling for the rearm.
   const notifyCreated = (): void => {
-    extendOrcaWorktreeSettle(repo.id)
+    extendLoftWorktreeSettle(repo.id)
     notifyChangedNow()
   }
   return {
@@ -210,7 +210,7 @@ it('lists once per Orca create while watcher echoes of the add arrive', async ()
   const addDone = new Promise<void>((resolve) => {
     added = resolve
   })
-  const create = runOrcaWorktreeMutation(repo.id, async () => {
+  const create = runLoftWorktreeMutation(repo.id, async () => {
     const result = await addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
     added()
     // A large checkout keeps the add running past the watcher debounce.
@@ -240,7 +240,7 @@ it('releases echoes already covered by a later full notice without another list'
   const { gitCommon, notice, notifyChangedNow, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   const before = worktreeListRuns.count
-  await runOrcaWorktreeMutation(repo.id, async () => {
+  await runLoftWorktreeMutation(repo.id, async () => {
     const result = await addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
     notice(gitCommon)
     return result
@@ -263,7 +263,7 @@ it('lists twice for a desktop create whose immediate notice lands among its echo
   const { gitCommon, notice, notifyCreated, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   const before = worktreeListRuns.count
-  await runOrcaWorktreeMutation(repo.id, async () => {
+  await runLoftWorktreeMutation(repo.id, async () => {
     const result = await addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
     notice(gitCommon)
     return result
@@ -286,7 +286,7 @@ it('lists twice for a runtime create that notifies before any echo', async () =>
   const { gitCommon, notice, notifyCreated, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   const before = worktreeListRuns.count
-  await runOrcaWorktreeMutation(repo.id, () =>
+  await runLoftWorktreeMutation(repo.id, () =>
     addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
   )
   notifyCreated()
@@ -319,7 +319,7 @@ async function preparedDesktopCreate(name: string, harness: ReturnType<typeof re
     repo.path,
     getWorktreePathSettings(repo, minimalStore.getSettings(), undefined)
   )
-  const attempt = await runOrcaWorktreeMutation(repo.id, async () => {
+  const attempt = await runLoftWorktreeMutation(repo.id, async () => {
     const consumed = await consumePreparedWorktreeCreate({
       repoPath: repo.path,
       workspaceRoot,
@@ -373,7 +373,7 @@ it('lists once for a prepared create, and a burst rearm joins its echoes', async
 it('delivers an external add that lands among the echoes of an Orca create', async () => {
   const { gitCommon, notice, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
-  await runOrcaWorktreeMutation(repo.id, () =>
+  await runLoftWorktreeMutation(repo.id, () =>
     addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
   )
   notice(gitCommon)

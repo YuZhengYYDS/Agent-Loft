@@ -19,7 +19,7 @@ import {
   closeTestStores,
   testState
 } from '../../../persistence/persistence-test-harness'
-import { initOrcaProfilePaths } from '../../../loft-profiles/profile-storage-paths'
+import { initLoftProfilePaths } from '../../../loft-profiles/profile-storage-paths'
 import { closeTestJournalHostDatabases } from '../../../native-chat/agent-session-journal/store-lifecycle/journal-host-database-test-support'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
@@ -29,7 +29,7 @@ import {
 import { openTestAgentSessionRecordStoreSlot } from '../records/agent-session-record-store-test-harness'
 import { seedTestAgentSessionRecordStore } from '../records/agent-session-record-store-persistence.test-fixture'
 import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { withChatTabChanges } from '../../session-tabs/chat/agent-session-tab-layout'
 import { collectSavedStructuredAgentSessionIds } from './saved-structured-agent-session-restoration'
 import { chatTabCommandsSettled } from '../../terminal/layout/session-layout-apply.test-fixture'
@@ -74,8 +74,8 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true, maxRetries: 5 })
 })
 
-export class AuthorityRuntime extends OrcaRuntimeService {
-  constructor(...args: ConstructorParameters<typeof OrcaRuntimeService>) {
+export class AuthorityRuntime extends LoftRuntimeService {
+  constructor(...args: ConstructorParameters<typeof LoftRuntimeService>) {
     super(...args)
     runtimes.add(this)
   }
@@ -128,7 +128,7 @@ export async function authorityProfile(
   } = {},
   profile = createStore()
 ) {
-  initOrcaProfilePaths()
+  initLoftProfilePaths()
   const group = profile.createProjectGroup({
     name: 'Chats',
     parentPath: root,

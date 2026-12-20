@@ -1,18 +1,18 @@
 import type {
-  OrcadMigrationLocalWslManifestSource,
-  OrcadMigrationManifest
+  LoftdMigrationLocalWslManifestSource,
+  LoftdMigrationManifest
 } from './loftd-migration-manifest'
 import {
-  MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
-  MAX_ORCAD_MIGRATION_REPOSITORIES,
+  MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES,
+  MAX_LOFTD_MIGRATION_REPOSITORIES,
   boundedStringArray,
   requiredString
 } from './loftd-migration-manifest-fields'
-import { isOrcadMigrationLocalWslSource } from './loftd-migration-source-kind'
+import { isLoftdMigrationLocalWslSource } from './loftd-migration-source-kind'
 
 export function parseLocalWslSource(
   value: Record<string, unknown>
-): OrcadMigrationLocalWslManifestSource {
+): LoftdMigrationLocalWslManifestSource {
   // A non-SSH source naming an SSH target could only be a confused or forged manifest.
   if (value.sshTargetId !== undefined) {
     throw new Error('orcad_migration_manifest_source_invalid')
@@ -29,12 +29,12 @@ export function parseLocalWslSource(
       : { distroGuid: requiredString(value.distroGuid, 'source.distroGuid') }),
     scopeRepoIds: boundedStringArray(
       value.scopeRepoIds,
-      MAX_ORCAD_MIGRATION_REPOSITORIES,
+      MAX_LOFTD_MIGRATION_REPOSITORIES,
       'source.scopeRepoIds_invalid'
     ),
     scopeFolderWorkspaceIds: boundedStringArray(
       value.scopeFolderWorkspaceIds,
-      MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
+      MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES,
       'source.scopeFolderWorkspaceIds_invalid'
     ),
     generation: Number(generation)
@@ -42,9 +42,9 @@ export function parseLocalWslSource(
 }
 
 /** The catalog a WSL source moves is exactly its declared scope; the host never infers scope. */
-export function assertLocalWslScopeMatchesPayload(manifest: OrcadMigrationManifest): void {
+export function assertLocalWslScopeMatchesPayload(manifest: LoftdMigrationManifest): void {
   const { source, payload } = manifest
-  if (!isOrcadMigrationLocalWslSource(source)) {
+  if (!isLoftdMigrationLocalWslSource(source)) {
     return
   }
   const sameIds = (declared: readonly string[], rows: readonly { id: string }[]): boolean => {

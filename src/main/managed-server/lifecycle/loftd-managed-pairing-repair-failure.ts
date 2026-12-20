@@ -1,6 +1,6 @@
 export const ORCAD_PAIRING_REPAIR_FAILED_CODE = 'orcad_pairing_repair_failed'
 
-export class OrcadManagedPairingRepairFailedError extends Error {
+export class LoftdManagedPairingRepairFailedError extends Error {
   readonly code = ORCAD_PAIRING_REPAIR_FAILED_CODE
   constructor(reason: string) {
     super(

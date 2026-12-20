@@ -10,7 +10,7 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import * as browserMetadataRedaction from '../../../../shared/browser/browser-metadata-redaction'
 import * as serveBundleCoordination from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import { setRuntimeBrowserCommandsFactory } from '../../../runtime/browser/installation/runtime-browser-commands-factory'
-import { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import * as sidecarClient from '../loftd-sidecar-runtime-client'
 import * as sidecarLaunch from './electron-sidecar-launch'
 import * as sidecarProfile from './electron-sidecar-profile'
@@ -92,7 +92,7 @@ async function setupFleet() {
       BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY
     ]
   })
-  vi.spyOn(sidecarClient, 'sendOrcadSidecarRequest').mockImplementation(async (_meta, method) => {
+  vi.spyOn(sidecarClient, 'sendLoftdSidecarRequest').mockImplementation(async (_meta, method) => {
     if (method === 'browser.tabCreate') {
       return { browserPageId: `sidecar-${++nextSidecarId}` }
     }
@@ -130,7 +130,7 @@ async function setupFleet() {
     }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal store double for headless runtime.
-  const runtime = new OrcaRuntimeService(store as never)
+  const runtime = new LoftRuntimeService(store as never)
   vi.spyOn(runtime, 'resolveBrowserWorkspace').mockImplementation(async (selector) => {
     const id = selector.startsWith('id:') ? selector.slice(3) : selector
     const ws = workspaceById.get(id)

@@ -13,7 +13,7 @@ import {
   JOURNAL_LEGACY_CONVERTED_BY,
   journalDatabasePath,
   journalDomainDatabasePath,
-  journalRunningOrcaVersion
+  journalRunningLoftVersion
 } from './journal-host-database'
 import { tryFoldJournalTextTails } from '../journal-text-tail'
 import { JOURNAL_DOMAIN_SCHEMA_VERSION, migrateJournalDomainSchema } from '../journal-domain-schema'
@@ -37,7 +37,7 @@ export async function initializeJournalDomainDatabase(stateDirectory: string): P
     console.warn('[agent-session-journal] removing an abandoned initializer failed', error)
   }
   if (existsSync(destination)) {
-    absorbOlderOrcaWrites(stateDirectory, destination)
+    absorbOlderLoftWrites(stateDirectory, destination)
     return destination
   }
   const temporary = mkdtempSync(join(stateDirectory, `.journal-domain-import-${process.pid}-`))
@@ -84,7 +84,7 @@ function writeJournalInitMetaAndCheckpoint(
   meta.run(JOURNAL_LEGACY_SOURCE_RECEIPT, JSON.stringify(sourceReceipt))
   meta.run(JOURNAL_LEGACY_REVISIONS_KEPT, '1')
   // An unknown version is no later than any, and waits for a launch that knows its own.
-  meta.run(JOURNAL_LEGACY_CONVERTED_BY, journalRunningOrcaVersion() ?? 'unknown')
+  meta.run(JOURNAL_LEGACY_CONVERTED_BY, journalRunningLoftVersion() ?? 'unknown')
   const checkpoint = db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get()
   if (checkpoint?.busy !== 0 || checkpoint.log !== checkpoint.checkpointed) {
     throw new Error('chat initialization could not fold its private WAL')
@@ -92,7 +92,7 @@ function writeJournalInitMetaAndCheckpoint(
 }
 
 /** Best effort: a failure leaves the original unabsorbed for the next launch, never blocks chats. */
-function absorbOlderOrcaWrites(stateDirectory: string, destination: string): void {
+function absorbOlderLoftWrites(stateDirectory: string, destination: string): void {
   try {
     const { db, readOnly } = openJournalDomainDatabase(destination)
     try {

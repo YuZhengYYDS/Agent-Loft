@@ -3,24 +3,24 @@ import {
   HOST_ANTIGRAVITY_CHAT_NAMING_SETTING_RUNTIME_CAPABILITY,
   HOST_CHAT_AUTO_NAME_SETTING_RUNTIME_CAPABILITY
 } from '../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
-import type { WslOrcadHostAccountPush } from './wsl-loftd-host-account-push'
+import type { WslLoftdHostAccountPush } from './wsl-loftd-host-account-push'
 import {
-  createWslOrcadHostPushQueue,
-  pushToWslOrcadHostWithRetry,
+  createWslLoftdHostPushQueue,
+  pushToWslLoftdHostWithRetry,
   WSL_HOST_PUSH_RETRY_DELAYS_MS
 } from './wsl-loftd-host-push-retry'
 
-const queue = createWslOrcadHostPushQueue()
+const queue = createWslLoftdHostPushQueue()
 
 export type WslHostChatNaming = { nativeChatAutoName: boolean; antigravityChatNaming: boolean }
 
 /** Reads the switches when sent, so quick toggles end on the latest values. */
-export function pushWslOrcadHostChatAutoName(
-  push: Pick<WslOrcadHostAccountPush, 'environmentId' | 'hostSupports' | 'call'>,
+export function pushWslLoftdHostChatAutoName(
+  push: Pick<WslLoftdHostAccountPush, 'environmentId' | 'hostSupports' | 'call'>,
   readNaming: () => WslHostChatNaming,
   retryDelaysMs: readonly number[] = WSL_HOST_PUSH_RETRY_DELAYS_MS
 ): Promise<void> {
-  return pushToWslOrcadHostWithRetry(
+  return pushToWslLoftdHostWithRetry(
     queue,
     push.environmentId,
     async () => {

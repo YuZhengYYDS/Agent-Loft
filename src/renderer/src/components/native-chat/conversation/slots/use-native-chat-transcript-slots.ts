@@ -28,7 +28,7 @@ import { useNativeChatAntigravityAuth } from '../../antigravity-auth/native-chat
 import { antigravityNoticeOffersAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { nativeChatUsageLimitNoticeDraws } from './native-chat-usage-limit-notice-row'
-import { useNativeChatOrcaStopView } from '../../messages/notices/native-chat-loft-stop-context'
+import { useNativeChatLoftStopView } from '../../messages/notices/native-chat-loft-stop-context'
 import { nativeChatTranscriptUsageLimitTurnItemId } from '../../usage/native-chat-usage-limit-dock-state'
 import { useUsageLimitContinueClock } from '../../usage/use-usage-limit-continue-clock'
 import {
@@ -72,17 +72,17 @@ export function useNativeChatTranscriptSlots({
   const antigravityAuth = useNativeChatAntigravityAuth()
   const authDetection = antigravityAuth?.detection ?? null
   const authKeyAndAdc = antigravityAuth?.keyAndAdc ?? false
-  const orcaStopView = useNativeChatOrcaStopView()
-  const transcriptUsageLimitTurn = nativeChatTranscriptUsageLimitTurnItemId(orcaStopView)
+  const loftStopView = useNativeChatLoftStopView()
+  const transcriptUsageLimitTurn = nativeChatTranscriptUsageLimitTurnItemId(loftStopView)
   const hasStopView =
-    orcaStopView.usageLimitCut !== undefined || orcaStopView.currentTurnItemId !== undefined
-  const usageLimitCutTurnId = orcaStopView.usageLimitCut?.turnItemId
+    loftStopView.usageLimitCut !== undefined || loftStopView.currentTurnItemId !== undefined
+  const usageLimitCutTurnId = loftStopView.usageLimitCut?.turnItemId
   const {
     usageLimitTurnItemId,
     currentTurnItemId,
     usageLimitContinueAt,
     usageLimitLimitedAccount
-  } = orcaStopView
+  } = loftStopView
   const usageLimitContinueClockAt =
     usageLimitLimitedAccount === undefined &&
     usageLimitContinueAt !== undefined &&

@@ -12,10 +12,10 @@ import {
   callRuntimeEnvironment
 } from '../requests/runtime-environment-transport-routing'
 import { rendererOrchestrationEnvelope } from '../connections/runtime-environment-shared-control-envelope'
-import { withWslOrcadAccountEnv } from '../../../wsl/loftd/wsl-loftd-account-env'
+import { withWslLoftdAccountEnv } from '../../../wsl/loftd/wsl-loftd-account-env'
 import {
-  observeWslOrcadHostResponse,
-  wslOrcadHostSupports
+  observeWslLoftdHostResponse,
+  wslLoftdHostSupports
 } from '../../../wsl/loftd/wsl-loftd-host-environments'
 import {
   isHostSpawnFencedForWslMoveUndo,
@@ -105,12 +105,12 @@ export async function callFromWindow(
     callParams
   )
   // Every renderer request to a paired host passes this account environment boundary.
-  const accounts = await withWslOrcadAccountEnv({
+  const accounts = await withWslLoftdAccountEnv({
     environmentId: environment.id,
     method: args.method,
     params: callParams,
     hostSupports: (capability) =>
-      wslOrcadHostSupports(environment.id, capability, () =>
+      wslLoftdHostSupports(environment.id, capability, () =>
         callRuntimeEnvironment(
           getUserDataPath(),
           environment.id,
@@ -161,7 +161,7 @@ export async function callFromWindow(
     }
     throw error
   }
-  observeWslOrcadHostResponse(environment.id, args.method, response)
+  observeWslLoftdHostResponse(environment.id, args.method, response)
   recordAnswer?.(environment, args.method, response)
   return isRuntimeEnvironmentManuallyDisconnected(environment.id)
     ? manuallyDisconnectedResponse(environment)

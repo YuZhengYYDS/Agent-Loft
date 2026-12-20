@@ -7,10 +7,10 @@ import { removalKeys, singleCredentials } from '../../../../shared/loft-env'
 import {
   BOT_TOOLS_TOKEN_ENV,
   MCP_TOKEN_ENV,
-  ORCA_ACP_DIRECT_MCP_AGENT_ENV,
-  ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
+  LOFT_ACP_DIRECT_MCP_AGENT_ENV,
+  LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV,
   ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
-  ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV,
+  LOFT_SHARED_TOOL_PROCESS_PROVIDER_ENV,
   REMOTE_RUNTIME_SELECTOR_ENV_KEYS
 } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
@@ -19,21 +19,21 @@ import {
   ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV,
   ORCHESTRATION_COMPATIBILITY_HOST_KIND_ENV
 } from '../../../../shared/orchestration/orchestration-compatibility-evidence'
-import { AGENT_PANE_HOOK_ENV_KEYS, ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from './spawn-env-keys'
+import { AGENT_PANE_HOOK_ENV_KEYS, LOFT_AGENT_SESSION_CALLER_ENV_KEYS } from './spawn-env-keys'
 
 export { REMOTE_RUNTIME_SELECTOR_ENV_KEYS }
 
 /** Set on an agent-teams leader pane (claude-agent-teams-service.ts). */
 export const AGENT_TEAMS_TEAM_ID_ENV = 'ORCA_AGENT_TEAMS_TEAM_ID'
 
-export const INHERITED_ORCA_IDENTITY_ENV_KEYS = removalKeys([
+export const INHERITED_LOFT_IDENTITY_ENV_KEYS = removalKeys([
   'ORCA_TERMINAL_HANDLE',
   ...AGENT_PANE_HOOK_ENV_KEYS,
-  ...ORCA_AGENT_SESSION_CALLER_ENV_KEYS,
-  ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
+  ...LOFT_AGENT_SESSION_CALLER_ENV_KEYS,
+  LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV,
   ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
-  ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV,
-  ORCA_ACP_DIRECT_MCP_AGENT_ENV,
+  LOFT_SHARED_TOOL_PROCESS_PROVIDER_ENV,
+  LOFT_ACP_DIRECT_MCP_AGENT_ENV,
   // Shared Antigravity server exports these to child shells; strip so nested providers cannot inherit them.
   'ANTIGRAVITY_CONVERSATION_ID',
   'ANTIGRAVITY_APP_DATA_DIR',
@@ -56,17 +56,17 @@ export const INHERITED_ORCA_IDENTITY_ENV_KEYS = removalKeys([
 ])
 
 /** Also a user's own override (claude-agent-teams-shim-env.ts), so dropped only beside a team's id. */
-export const INHERITED_ORCA_TEAM_ENV_KEYS = removalKeys(['ORCA_AGENT_TEAMS_SHIM_BIN'])
+export const INHERITED_LOFT_TEAM_ENV_KEYS = removalKeys(['ORCA_AGENT_TEAMS_SHIM_BIN'])
 
 /** Run by each host process before it starts any child, so every spawn path starts from a clean env.
  *  The built Electron main runs the same drop from its banner (config/build-plugins). */
-export function dropInheritedOrcaIdentityEnv(env: NodeJS.ProcessEnv = process.env): void {
+export function dropInheritedLoftIdentityEnv(env: NodeJS.ProcessEnv = process.env): void {
   if (env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? env[AGENT_TEAMS_TEAM_ID_ENV]) {
-    for (const key of INHERITED_ORCA_TEAM_ENV_KEYS) {
+    for (const key of INHERITED_LOFT_TEAM_ENV_KEYS) {
       delete env[key]
     }
   }
-  for (const key of INHERITED_ORCA_IDENTITY_ENV_KEYS) {
+  for (const key of INHERITED_LOFT_IDENTITY_ENV_KEYS) {
     delete env[key]
   }
   singleCredentials(env)

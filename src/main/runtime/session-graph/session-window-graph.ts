@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithIncrementalWindowGraph } from './session-window-graph-incremental'
+import { LoftRuntimeWithIncrementalWindowGraph } from './session-window-graph-incremental'
 import {
   HEADLESS_RUNTIME_WINDOW_ID,
   type RuntimeRendererSyncWindowGraph,
@@ -18,7 +18,7 @@ import * as windowGraphLeaves from './window-graph-stale-leaves'
 
 type Graph = RuntimeSyncWindowGraph
 
-export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithIncrementalWindowGraph {
+export abstract class LoftRuntimeWithSyncWindowGraph extends LoftRuntimeWithIncrementalWindowGraph {
   /** Layout-owner builds: main's panes in place of the window's (session-tabs-inventory.ts). */
   protected abstract withMainSurfaces(
     windowId: number,

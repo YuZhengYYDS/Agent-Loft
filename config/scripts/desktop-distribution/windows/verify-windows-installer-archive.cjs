@@ -4,10 +4,10 @@ const {
   ORCAD_TEMPLATE_MANIFEST_FILENAME
 } = require('../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
 const {
-  isOrcadTemplateRequired
+  isLoftdTemplateRequired
 } = require('../../loftd-distribution/template/packaged-loftd-template.cjs')
 const {
-  listOrcadTemplateResourcePaths
+  listLoftdTemplateResourcePaths
 } = require('../../loftd-distribution/template/verify-packaged-loftd-template.cjs')
 
 const ORCAD_TEMPLATE_MANIFEST_ARCHIVE_PATH = `resources/orcad-template/${ORCAD_TEMPLATE_MANIFEST_FILENAME}`
@@ -95,8 +95,8 @@ function findUnsupportedNsis7zEntries(entries) {
 }
 
 /** Computes every installer-relative `resources/...` path referenced by `orcad-template.json`. */
-function expectedOrcadTemplatePayloadPaths(manifest) {
-  return listOrcadTemplateResourcePaths(manifest).map((relPath) => `resources/${relPath}`)
+function expectedLoftdTemplatePayloadPaths(manifest) {
+  return listLoftdTemplateResourcePaths(manifest).map((relPath) => `resources/${relPath}`)
 }
 
 async function resolveSevenZipBinary(sevenZaPath) {
@@ -138,7 +138,7 @@ async function verifyWindowsInstallerArchive(installerPath, options = {}) {
   const manifestEntry = fileByPath.get(ORCAD_TEMPLATE_MANIFEST_ARCHIVE_PATH)
   let checkedTemplatePaths = 0
   if (!manifestEntry) {
-    if (isOrcadTemplateRequired(env)) {
+    if (isLoftdTemplateRequired(env)) {
       throw new Error(
         `[verify-windows-installer-archive] ${basename(installerPath)} is missing ${ORCAD_TEMPLATE_MANIFEST_ARCHIVE_PATH}`
       )
@@ -153,7 +153,7 @@ async function verifyWindowsInstallerArchive(installerPath, options = {}) {
       }
     )
     const manifest = JSON.parse(manifestJson)
-    const expectedPaths = expectedOrcadTemplatePayloadPaths(manifest)
+    const expectedPaths = expectedLoftdTemplatePayloadPaths(manifest)
     const missing = expectedPaths.filter((archivePath) => !fileByPath.has(archivePath))
     if (missing.length > 0) {
       const sample = missing
@@ -180,7 +180,7 @@ module.exports = {
   NSIS_DECODABLE_7Z_CODECS,
   buildSevenZipExtractArgs,
   buildSevenZipListArgs,
-  expectedOrcadTemplatePayloadPaths,
+  expectedLoftdTemplatePayloadPaths,
   findUnsupportedNsis7zEntries,
   parseSevenZipTechnicalListing,
   verifyWindowsInstallerArchive

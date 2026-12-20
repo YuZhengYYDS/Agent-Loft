@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { ORCA_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE } from '../../workspace-setup/loft-yaml'
-import type { OrcaVmRecipe } from '../../workspace-setup/loft-yaml-hook-types'
+import { LOFT_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE } from '../../workspace-setup/loft-yaml'
+import type { LoftVmRecipe } from '../../workspace-setup/loft-yaml-hook-types'
 import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../legacy/orca-persisted-names'
 
 const recipeCommandSchema = lazyZodSchema(() =>
@@ -17,7 +17,7 @@ const pluginVmRecipeArtifactSchema = lazyZodSchema(() =>
   z
     .object({
       schemaVersion: z.literal(1),
-      id: z.string().regex(ORCA_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE),
+      id: z.string().regex(LOFT_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE),
       name: z.string().trim().min(1).max(128),
       description: z.string().trim().min(1).max(1024).optional(),
       checkoutMode: z.enum([LEGACY_EPHEMERAL_VM_CHECKOUT_MODE, 'provisioned-root']).optional(),
@@ -43,7 +43,7 @@ export type PluginVmRecipeCommand = {
   command: string
 }
 
-export function parsePluginVmRecipeArtifact(raw: string): OrcaVmRecipe {
+export function parsePluginVmRecipeArtifact(raw: string): LoftVmRecipe {
   const parsed = pluginVmRecipeArtifactSchema.parse(JSON.parse(raw))
   const destroyDisabled = parsed.destroy === 'none'
   return {
@@ -59,7 +59,7 @@ export function parsePluginVmRecipeArtifact(raw: string): OrcaVmRecipe {
   }
 }
 
-export function listPluginVmRecipeCommands(recipe: OrcaVmRecipe): PluginVmRecipeCommand[] {
+export function listPluginVmRecipeCommands(recipe: LoftVmRecipe): PluginVmRecipeCommand[] {
   return [
     { phase: 'create', command: recipe.create },
     ...(recipe.suspend ? [{ phase: 'suspend' as const, command: recipe.suspend }] : []),

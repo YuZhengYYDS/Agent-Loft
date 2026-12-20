@@ -88,7 +88,7 @@ function mailOpener(itemId: string, toConversation: boolean): AgentJournalRender
       kind: 'agent',
       senders: [
         {
-          party: { address: 'agent:layout-owner', terminalHandle: null, orcaSessionId: null },
+          party: { address: 'agent:layout-owner', terminalHandle: null, loftSessionId: null },
           name: 'Layout owner',
           relation: toConversation ? 'worker' : 'none',
           ...(toConversation ? { toConversation: true as const } : {})

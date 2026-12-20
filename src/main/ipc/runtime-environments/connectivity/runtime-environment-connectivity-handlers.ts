@@ -66,7 +66,7 @@ import {
   disconnectRuntimeEnvironmentForUser,
   liftSshUserDisconnectForEnvironment
 } from '../../ssh/ssh-host-user-disconnect'
-import { observeWslOrcadHostResponse } from '../../../wsl/loftd/wsl-loftd-host-environments'
+import { observeWslLoftdHostResponse } from '../../../wsl/loftd/wsl-loftd-host-environments'
 import {
   assertWslHostReachable,
   isGatedOffWslHost
@@ -240,7 +240,7 @@ function registerPassiveStatusHandler(getUserDataPath: () => string): void {
         args.timeoutMs,
         { observeOnly: args.observeOnly, force: args.force }
       )
-      observeWslOrcadHostResponse(environment.id, 'status.get', response)
+      observeWslLoftdHostResponse(environment.id, 'status.get', response)
       if (isRuntimeEnvironmentManuallyDisconnected(environment.id)) {
         return manuallyDisconnectedResponse(environment)
       }

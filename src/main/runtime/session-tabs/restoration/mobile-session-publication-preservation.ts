@@ -4,8 +4,8 @@ import {
   syncRuntimeBrowserTabsForWorktree
 } from '../../session-lifecycle/projection/server-popup-browser-tabs'
 import { toWireTabList, windowOwns } from '../person/person-workspace-target'
-import type { OrcaRuntimeWithScheduleMobileSessionTabsChanged as Publication } from '../publication/session-tabs-change-publication'
-import { OrcaRuntimeWithMergePreservedHeadlessMobileSessionTabs } from './mobile-session-preservation'
+import type { LoftRuntimeWithScheduleMobileSessionTabsChanged as Publication } from '../publication/session-tabs-change-publication'
+import { LoftRuntimeWithMergePreservedHeadlessMobileSessionTabs } from './mobile-session-preservation'
 import type {
   RuntimeMobileSessionBrowserTab,
   RuntimeMobileSessionSnapshotTab
@@ -27,7 +27,7 @@ import type {
   ClientHostedBrowserRowsEvent
 } from '../../../../shared/browser/client-hosting/client-hosted-browser-rows'
 
-export abstract class OrcaRuntimeWithStoredMobileSnapshotHasStalePreservedTab extends OrcaRuntimeWithMergePreservedHeadlessMobileSessionTabs {
+export abstract class LoftRuntimeWithStoredMobileSnapshotHasStalePreservedTab extends LoftRuntimeWithMergePreservedHeadlessMobileSessionTabs {
   protected abstract getListedBrowserTabsByPageId(
     ...args: Parameters<Publication['getListedBrowserTabsByPageId']>
   ): ReturnType<Publication['getListedBrowserTabsByPageId']>

@@ -7,11 +7,11 @@ import {
 } from '../../../../shared/automations/history/automation-run'
 import type { Automation } from '../../../../shared/automations/automation-definition'
 import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
-import { serializeOrcadMigrationValue } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { serializeLoftdMigrationValue } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { reseedOffZoneNextRuns } from '../../scheduling-automations/automation-zone-reseed'
 import { selectNewRows } from '../catalog-commit/loftd-catalog-row-identity'
 
-export type PreparedOrcadMigrationAutomationState = {
+export type PreparedLoftdMigrationAutomationState = {
   incomingAutomations: Automation[]
   incomingRuns: AutomationRun[]
   newAutomations: Automation[]
@@ -23,16 +23,16 @@ function sameAutomationConfiguration(current: Automation, incoming: Automation):
   const { nextRunAt: _current, ...currentConfiguration } = current
   const { nextRunAt: _incoming, ...incomingConfiguration } = incoming
   return (
-    serializeOrcadMigrationValue(currentConfiguration) ===
-    serializeOrcadMigrationValue(incomingConfiguration)
+    serializeLoftdMigrationValue(currentConfiguration) ===
+    serializeLoftdMigrationValue(incomingConfiguration)
   )
 }
 
-export function prepareOrcadMigrationAutomationState(
+export function prepareLoftdMigrationAutomationState(
   automations: readonly Automation[] | undefined,
   runs: readonly AutomationRun[] | undefined,
   state: PersistedState
-): PreparedOrcadMigrationAutomationState {
+): PreparedLoftdMigrationAutomationState {
   const incomingAutomations = (automations ?? []).map((entry) =>
     structuredClone(automationCanonicalDefinition(entry))
   )
@@ -60,8 +60,8 @@ export function prepareOrcadMigrationAutomationState(
   return { incomingAutomations, incomingRuns, newAutomations, newRuns }
 }
 
-export function applyPreparedOrcadMigrationAutomationState(
-  prepared: PreparedOrcadMigrationAutomationState,
+export function applyPreparedLoftdMigrationAutomationState(
+  prepared: PreparedLoftdMigrationAutomationState,
   state: PersistedState
 ): void {
   if (prepared.newAutomations.length > 0) {

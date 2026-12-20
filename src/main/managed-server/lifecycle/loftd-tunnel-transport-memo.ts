@@ -1,14 +1,14 @@
-export type OrcadTunnelTransport = 'tcp_forward' | 'stdio_bridge'
+export type LoftdTunnelTransport = 'tcp_forward' | 'stdio_bridge'
 
-const transports = new Map<string, OrcadTunnelTransport>()
+const transports = new Map<string, LoftdTunnelTransport>()
 
-export function rememberOrcadTunnelTransport(
+export function rememberLoftdTunnelTransport(
   targetId: string,
-  transport: OrcadTunnelTransport
+  transport: LoftdTunnelTransport
 ): void {
   transports.set(targetId, transport)
 }
 
-export function knownOrcadTunnelTransport(targetId: string): OrcadTunnelTransport | null {
+export function knownLoftdTunnelTransport(targetId: string): LoftdTunnelTransport | null {
   return transports.get(targetId) ?? null
 }

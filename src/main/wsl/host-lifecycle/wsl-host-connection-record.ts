@@ -11,8 +11,8 @@ import type {
   WslHostAddProgress,
   WslHostStatus
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
-import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnectionStatus } from '../loftd/wsl-loftd-connection-status'
 import type { WslLivenessUnverifiableReason } from '../loftd/wsl-loftd-liveness-verdict'
 import { pinWslHostLinuxUsers } from '../loftd/wsl-loftd-host-user'
 
@@ -20,7 +20,7 @@ import { pinWslHostLinuxUsers } from '../loftd/wsl-loftd-host-user'
 export async function persistWslHostConnection(
   userDataPath: string,
   record: WslHostDeploymentRecord,
-  connection: WslOrcadConnection
+  connection: WslLoftdConnection
 ): Promise<boolean> {
   try {
     return (
@@ -41,7 +41,7 @@ export async function persistWslHostConnection(
 export async function saveWslHostConnection(
   deps: { userDataPath: () => string; pairingChanged: (environmentId: string) => void },
   record: WslHostDeploymentRecord | null,
-  connections: { get(distro: string): WslOrcadConnection | null } | null
+  connections: { get(distro: string): WslLoftdConnection | null } | null
 ): Promise<void> {
   const connection = record ? connections?.get(record.distro) : null
   if (
@@ -55,8 +55,8 @@ export async function saveWslHostConnection(
 
 export function toWslHostStatus(
   record: WslHostDeploymentRecord,
-  status: WslOrcadConnectionStatus,
-  connection: WslOrcadConnection | null = null
+  status: WslLoftdConnectionStatus,
+  connection: WslLoftdConnection | null = null
 ): WslHostStatus {
   return {
     environmentId: record.environmentId,
@@ -76,8 +76,8 @@ export function toWslHostStatus(
 
 /** A ready host pinned to an account that is no longer the distro's default says so (#49180). */
 function runsAsOtherUserDetail(
-  status: WslOrcadConnectionStatus,
-  connection: WslOrcadConnection | null
+  status: WslLoftdConnectionStatus,
+  connection: WslLoftdConnection | null
 ): WslHostStatusDetail | null {
   const user = connection?.linuxUser
   const defaultUser = connection?.defaultLinuxUser
@@ -110,7 +110,7 @@ function codedDetail(
 
 function wslHostStatusDetail(
   record: WslHostDeploymentRecord,
-  status: WslOrcadConnectionStatus
+  status: WslLoftdConnectionStatus
 ): WslHostStatusDetail {
   if (status.state === 'unverifiable') {
     const { text, code } = wslHostStatusDetailText(UNVERIFIABLE_DETAIL_CODES[status.reason])
@@ -130,7 +130,7 @@ function wslHostStatusDetail(
 /** Only a connecting change names what an Add waits for; null for every other state. */
 export function wslHostAddProgress(
   distro: string,
-  status: WslOrcadConnectionStatus
+  status: WslLoftdConnectionStatus
 ): WslHostAddProgress | null {
   if (status.state !== 'connecting') {
     return null

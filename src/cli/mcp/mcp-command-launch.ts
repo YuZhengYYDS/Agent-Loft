@@ -11,7 +11,7 @@ import {
   resolveCliCommand,
   withCliRuntimeOnPath
 } from '../../shared/shell/command-resolution/node-cli-command-resolution'
-import { ORCA_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
+import { LOFT_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
 import { overlayEnvironmentVariables } from '../../shared/shell/launch/environment-overlay'
 import { publishAgentLoftEnv } from '../../shared/loft-env'
 
@@ -100,7 +100,7 @@ export function prepareMcpCommandLaunch(
   const homeDir = options.homeDir ?? homedir()
   const keepUserDataPath =
     options.preserveUserDataPath === true &&
-    (readEnvValue(baseEnv, ORCA_STRUCTURED_SESSION_ENV, platform)?.length ?? 0) > 0
+    (readEnvValue(baseEnv, LOFT_STRUCTURED_SESSION_ENV, platform)?.length ?? 0) > 0
   const cleaned: NodeJS.ProcessEnv = {}
   for (const [key, value] of Object.entries(baseEnv)) {
     // Both spellings of a launcher variable stay out of the server's environment.

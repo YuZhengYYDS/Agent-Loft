@@ -101,7 +101,7 @@ export const STREAM_ACK_WINDOW_CHUNKS = 4
 
 // Large git results follow as bulk-lane git.responseChunk frames; older relays return plain results.
 export type GitResponseStreamMarker = {
-  __orcaGitResponseStream: { streamId: number; totalBytes: number; chunkCount: number }
+  __loftGitResponseStream: { streamId: number; totalBytes: number; chunkCount: number }
 }
 
 export const RelayErrorCode = {

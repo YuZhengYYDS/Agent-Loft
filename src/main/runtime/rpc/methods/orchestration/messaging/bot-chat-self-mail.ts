@@ -1,13 +1,13 @@
 // Whether a bot's mail lands in its own chat: the chats it may not mail, and the wake it may.
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { isBackgroundWakeSender } from '../../../../../../shared/orchestration/mailbox/background-wake-sender'
-import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import type { ActingMail, ReceivingBot } from './bot-recipient'
 
 /** Whether mail to `receiving` lands in a chat other than the sending one: a new chat always does, and
  *  the bot's name lands in its Home Chat (made on first use). The /clear root names each chat. */
 export function toOtherChat(receiving: ReceivingBot, senderSessionId: string | null): boolean {
-  if (!senderSessionId || !isOrcaSessionId(senderSessionId)) {
+  if (!senderSessionId || !isLoftSessionId(senderSessionId)) {
     return false
   }
   if (receiving.newChat) {
@@ -15,10 +15,10 @@ export function toOtherChat(receiving: ReceivingBot, senderSessionId: string | n
   }
   const home = receiving.via === 'alias' ? receiving.bot.chatSessionId : null
   const chat = receiving.chat ?? home
-  if (!chat || !isOrcaSessionId(chat)) {
+  if (!chat || !isLoftSessionId(chat)) {
     return receiving.via === 'alias'
   }
-  return canonicalOrcaSessionId(chat) !== canonicalOrcaSessionId(senderSessionId)
+  return canonicalLoftSessionId(chat) !== canonicalLoftSessionId(senderSessionId)
 }
 
 /** A background job's exit wake to its own chat is that chat's mail, not a request: sent as the chat

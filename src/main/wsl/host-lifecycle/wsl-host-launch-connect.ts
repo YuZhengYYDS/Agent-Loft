@@ -9,7 +9,7 @@ import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/hos
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { isWslHostRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { WslHostStatus } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
+import type { WslLoftdConnectionStatus } from '../loftd/wsl-loftd-connection-status'
 import {
   deferUntilWslDistroRunning,
   readConfirmedRunningWslDistros
@@ -18,7 +18,7 @@ import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { sameWslDistro } from './wsl-host-add-admission'
 import { isWslHostIdleStopped } from './wsl-host-idle-stop'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
 import { isNoBootRefusal } from '../loftd/wsl-loftd-connection-errors'
 
 export type WslHostLaunchPort = {
@@ -31,8 +31,8 @@ export type WslHostLaunchPort = {
   status: (environmentId: string) => WslHostStatus | undefined
   publish: (
     record: WslHostDeploymentRecord,
-    status: WslOrcadConnectionStatus,
-    connection?: WslOrcadConnection | null
+    status: WslLoftdConnectionStatus,
+    connection?: WslLoftdConnection | null
   ) => void
   onStatusesChanged: (listener: () => void) => () => void
 }
@@ -44,10 +44,10 @@ export type WslHostLaunchSkip =
   | 'update-pending'
   | 'already-handled'
 
-const CONNECTING: WslOrcadConnectionStatus = { state: 'connecting' }
-const READY: WslOrcadConnectionStatus = { state: 'ready', census: null }
-const CLOSED: WslOrcadConnectionStatus = { state: 'closed' }
-const STOPPED: WslOrcadConnectionStatus = {
+const CONNECTING: WslLoftdConnectionStatus = { state: 'connecting' }
+const READY: WslLoftdConnectionStatus = { state: 'ready', census: null }
+const CLOSED: WslLoftdConnectionStatus = { state: 'closed' }
+const STOPPED: WslLoftdConnectionStatus = {
   state: 'distro-stopped',
   terminals: 'exited',
   recovering: false
@@ -214,7 +214,7 @@ async function pairedAsWslHost(
     const environment = await resolveEnvironment(port.deps.userDataPath(), record.environmentId)
     return (
       isWslHostRuntimeEnvironment(environment) &&
-      sameWslDistro(environment.orcadDeployment.distro, record.distro)
+      sameWslDistro(environment.loftdDeployment.distro, record.distro)
     )
   } catch {
     return false

@@ -5,7 +5,7 @@
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { createOrcaRpc } from './live-remote-freeze-rpc.mjs'
+import { createLoftRpc } from './live-remote-freeze-rpc.mjs'
 import { startStatusWatchdog } from './live-remote-status-watchdog.mjs'
 import { BoundedLiveFreezeHistory } from './live-freeze-bounded-history.mjs'
 import {
@@ -58,8 +58,8 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-const rpc = createOrcaRpc({ envName })
-const { orcaJsonSync, orcaJsonAsync, runReconnectRefreshStorm, runRestartProxy } = rpc
+const rpc = createLoftRpc({ envName })
+const { loftJsonSync, loftJsonAsync, runReconnectRefreshStorm, runRestartProxy } = rpc
 
 async function mapPool(items, concurrency, worker) {
   const results = Array.from({ length: items.length })
@@ -83,12 +83,12 @@ function floodCommand(marker) {
   return `node -e ${JSON.stringify(script)} ${JSON.stringify(marker)}`
 }
 
-function sampleOrcaIfPossible() {
+function sampleLoftIfPossible() {
   if (process.platform !== 'darwin') {
     return null
   }
   try {
-    const status = orcaJsonSync(['status'], { local: true }).result
+    const status = loftJsonSync(['status'], { local: true }).result
     const pid = status?.app?.pid
     if (!pid) {
       return null
@@ -105,7 +105,7 @@ function sampleOrcaIfPossible() {
 }
 
 function listLiveTerminalHandles() {
-  const listed = orcaJsonSync(['terminal', 'list'])
+  const listed = loftJsonSync(['terminal', 'list'])
   const terms = listed.result?.terminals || []
   return terms
     .filter((t) => typeof t.handle === 'string' && t.handle.startsWith('term_'))
@@ -133,14 +133,14 @@ async function main() {
     `[realistic-freeze] scenario=${scenario} env=${envName} create=${createCount} idleMs=${idleMs} openCount=${openCount} paceMs=${paceMs}`
   )
 
-  const local = orcaJsonSync(['status'], { local: true })
-  const remote = orcaJsonSync(['status'])
+  const local = loftJsonSync(['status'], { local: true })
+  const remote = loftJsonSync(['status'])
   notes.push(
     `local version=${local.result?.runtime?.appVersion} pid=${local.result?.app?.pid}`,
     `remote version=${remote.result?.runtime?.appVersion} state=${remote.result?.runtime?.state}`
   )
 
-  const worktrees = orcaJsonSync(['worktree', 'list']).result
+  const worktrees = loftJsonSync(['worktree', 'list']).result
   const wtList = worktrees?.worktrees || worktrees?.items || worktrees || []
   if (!Array.isArray(wtList) || wtList.length === 0) {
     throw new Error(`No worktrees on environment ${envName}`)
@@ -162,7 +162,7 @@ async function main() {
         }
         const marker = `REALISTIC_${Date.now()}_${i}`
         try {
-          const createdTerm = await orcaJsonAsync(
+          const createdTerm = await loftJsonAsync(
             [
               'terminal',
               'create',
@@ -216,7 +216,7 @@ async function main() {
 
   try {
     const parkHandle = openList[0]
-    const parked = await orcaJsonAsync(['terminal', 'switch', '--terminal', parkHandle], {
+    const parked = await loftJsonAsync(['terminal', 'switch', '--terminal', parkHandle], {
       timeoutMs: 60_000
     })
     notes.push(`park switch ms=${parked.elapsedMs.toFixed(0)} handle=${parkHandle}`)
@@ -283,7 +283,7 @@ async function main() {
         batch.map(async (handle, batchIndex) => {
           const index = offset + batchIndex
           try {
-            const sw = await orcaJsonAsync(['terminal', 'switch', '--terminal', handle], {
+            const sw = await loftJsonAsync(['terminal', 'switch', '--terminal', handle], {
               timeoutMs: opTimeoutMs
             })
             return { handle, index, ms: sw.elapsedMs, ok: true, timedOut: false }
@@ -373,7 +373,7 @@ async function main() {
     for (let i = 0; i < openList.length; i += 1) {
       const handle = openList[i]
       try {
-        const sw = await orcaJsonAsync(['terminal', 'switch', '--terminal', handle], {
+        const sw = await loftJsonAsync(['terminal', 'switch', '--terminal', handle], {
           timeoutMs: opTimeoutMs
         })
         openOk += 1
@@ -447,7 +447,7 @@ async function main() {
   let statusHangMs = 0
   const statusStarted = performance.now()
   try {
-    const statusProbe = await orcaJsonAsync(['status'], {
+    const statusProbe = await loftJsonAsync(['status'], {
       local: true,
       timeoutMs: permanentTimeoutMs
     })
@@ -462,7 +462,7 @@ async function main() {
 
   let memoryProbeMs = null
   try {
-    const mem = await orcaJsonAsync(['diagnostics', 'memory'], {
+    const mem = await loftJsonAsync(['diagnostics', 'memory'], {
       local: true,
       timeoutMs: permanentTimeoutMs
     })
@@ -509,7 +509,7 @@ async function main() {
 
   let samplePath = null
   if (signals.softFreeze || signals.hardFreeze || fullApp.foreverUiLockupObserved) {
-    samplePath = sampleOrcaIfPossible()
+    samplePath = sampleLoftIfPossible()
     if (samplePath) {
       notes.push(`sample=${samplePath}`)
     } else {

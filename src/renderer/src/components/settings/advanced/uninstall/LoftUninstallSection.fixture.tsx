@@ -1,18 +1,18 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import type {
-  OrcaUninstallEntryState,
-  OrcaUninstallHostEntry,
-  OrcaUninstallInstallKind,
-  OrcaUninstallPath,
-  OrcaUninstallPlan
+  LoftUninstallEntryState,
+  LoftUninstallHostEntry,
+  LoftUninstallInstallKind,
+  LoftUninstallPath,
+  LoftUninstallPlan
 } from '../../../../../../shared/uninstall/loft-uninstall-types'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaUninstallPanel } from './LoftUninstallSection'
-import type { OrcaUninstallModel, OrcaUninstallPhase } from './use-loft-uninstall'
+import { LoftUninstallPanel } from './LoftUninstallSection'
+import type { LoftUninstallModel, LoftUninstallPhase } from './use-loft-uninstall'
 
-const CODEX_ACCOUNT_HOOKS: OrcaUninstallPath = {
+const CODEX_ACCOUNT_HOOKS: LoftUninstallPath = {
   path: '~/Library/Application Support/orca/codex-accounts/3f2a9c1e-5b7d-4e8a-9c61-2d4f8b0e7a15/home/hooks.json',
-  orcaData: { kind: 'codex-account', relative: 'hooks.json' }
+  loftData: { kind: 'codex-account', relative: 'hooks.json' }
 }
 
 const AGENTS: [string, string[]][] = [
@@ -39,7 +39,7 @@ const AGENTS: [string, string[]][] = [
 
 type HostKind = 'connected' | 'offline'
 
-function makeHost(kind: HostKind, state: OrcaUninstallEntryState): OrcaUninstallHostEntry {
+function makeHost(kind: HostKind, state: LoftUninstallEntryState): LoftUninstallHostEntry {
   const connected = kind === 'connected'
   return {
     hostId: connected ? 'openclaw' : 'gpu-box',
@@ -51,17 +51,17 @@ function makeHost(kind: HostKind, state: OrcaUninstallEntryState): OrcaUninstall
 }
 
 function makePlan(
-  state: (part: string) => OrcaUninstallEntryState,
-  installKind: OrcaUninstallInstallKind = 'mac-app',
-  otherOrcaBuildName: string | null = 'Orca RC',
+  state: (part: string) => LoftUninstallEntryState,
+  installKind: LoftUninstallInstallKind = 'mac-app',
+  otherLoftBuildName: string | null = 'Orca RC',
   hosts: readonly HostKind[] = ['connected']
-): OrcaUninstallPlan {
+): LoftUninstallPlan {
   return {
     installKind,
     agents: AGENTS.map(([agent, paths]) => ({
       agent,
       paths:
-        agent === 'codex' ? [CODEX_ACCOUNT_HOOKS] : paths.map((path) => ({ path, orcaData: null })),
+        agent === 'codex' ? [CODEX_ACCOUNT_HOOKS] : paths.map((path) => ({ path, loftData: null })),
       state: state(`agent:${agent}`),
       detail: state(`agent:${agent}`) === 'error' ? 'Permission denied' : null
     })),
@@ -87,7 +87,7 @@ function makePlan(
       state: state('daemon'),
       detail: state('daemon') === 'error' ? 'Timed out waiting for daemon self-shutdown' : null
     },
-    otherOrcaBuildName,
+    otherLoftBuildName,
     appPath: '/Applications/Orca.app',
     removeAppCommand: installKind === 'mac-homebrew' ? 'brew uninstall --cask orca' : null
   }
@@ -96,10 +96,10 @@ function makePlan(
 const noop = (): void => {}
 
 function model(
-  plan: OrcaUninstallPlan,
-  phase: OrcaUninstallPhase,
-  runningStep: OrcaUninstallModel['runningStep'] = null
-): OrcaUninstallModel {
+  plan: LoftUninstallPlan,
+  phase: LoftUninstallPhase,
+  runningStep: LoftUninstallModel['runningStep'] = null
+): LoftUninstallModel {
   return {
     plan,
     loadFailed: false,
@@ -113,12 +113,12 @@ function model(
   }
 }
 
-function Frame({ value }: { value: OrcaUninstallModel }): React.JSX.Element {
+function Frame({ value }: { value: LoftUninstallModel }): React.JSX.Element {
   return (
     <div className="settings-view-shell bg-background p-8 text-foreground">
       <div>
         <SettingsGroup title="Uninstall">
-          <OrcaUninstallPanel model={value} />
+          <LoftUninstallPanel model={value} />
         </SettingsGroup>
       </div>
     </div>

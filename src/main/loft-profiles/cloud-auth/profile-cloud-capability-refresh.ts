@@ -1,30 +1,30 @@
-import type { RefreshCurrentOrcaProfileAuthResult } from '../../../shared/loft-profiles/loft-profiles'
-import { getOrcaCloudAuthConfig, isOrcaCloudDevAuthEnabled } from './profile-cloud-auth-config'
-import { getOrcaProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
+import type { RefreshCurrentLoftProfileAuthResult } from '../../../shared/loft-profiles/loft-profiles'
+import { getLoftCloudAuthConfig, isLoftCloudDevAuthEnabled } from './profile-cloud-auth-config'
+import { getLoftProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
 import {
-  refreshOrcaCloudCapabilities,
+  refreshLoftCloudCapabilities,
   uploadDesktopReportAfterCapabilityRefresh
 } from './profile-cloud-client'
-import { ensureActiveOrcaProfile } from '../profile-index-store'
-import { refreshDevOrcaCloudProfile } from './profile-cloud-dev-service'
+import { ensureActiveLoftProfile } from '../profile-index-store'
+import { refreshDevLoftCloudProfile } from './profile-cloud-dev-service'
 import {
   commitCloudSessionCapabilities,
   takeCloudSessionTicket,
   type CloudSessionTicket
 } from '../cloud-session/profile-cloud-session-owner'
-import { runWithFreshOrcaCloudSession } from '../cloud-session/profile-cloud-session-refresh'
+import { runWithFreshLoftCloudSession } from '../cloud-session/profile-cloud-session-refresh'
 
-export async function refreshCurrentOrcaProfileAuth(
+export async function refreshCurrentLoftProfileAuth(
   userDataPath: string
-): Promise<RefreshCurrentOrcaProfileAuthResult> {
-  const active = ensureActiveOrcaProfile(userDataPath)
+): Promise<RefreshCurrentLoftProfileAuthResult> {
+  const active = ensureActiveLoftProfile(userDataPath)
   const auth = () =>
-    getOrcaProfileAuthStatusFromProfile(ensureActiveOrcaProfile(userDataPath), userDataPath)
+    getLoftProfileAuthStatusFromProfile(ensureActiveLoftProfile(userDataPath), userDataPath)
   if (!active.profile.cloud) {
     return { status: 'local', auth: auth() }
   }
-  if (isOrcaCloudDevAuthEnabled()) {
-    const result = refreshDevOrcaCloudProfile(active, userDataPath)
+  if (isLoftCloudDevAuthEnabled()) {
+    const result = refreshDevLoftCloudProfile(active, userDataPath)
     if (result.status !== 'updated') {
       return { status: 'reconnect-required', auth: auth() }
     }
@@ -35,14 +35,14 @@ export async function refreshCurrentOrcaProfileAuth(
       profiles: result.list.profiles
     }
   }
-  const configState = getOrcaCloudAuthConfig()
+  const configState = getLoftCloudAuthConfig()
   if (!configState.configured) {
     return { status: 'unconfigured', auth: auth() }
   }
   try {
     const cloud = active.profile.cloud
     let ticket: CloudSessionTicket | undefined
-    const operation = await runWithFreshOrcaCloudSession(
+    const operation = await runWithFreshLoftCloudSession(
       configState.config,
       active,
       userDataPath,
@@ -56,7 +56,7 @@ export async function refreshCurrentOrcaProfileAuth(
         }
         // Take the ticket after refresh because refreshing may relink the session.
         ticket = takeCloudSessionTicket(active.profile.id, userDataPath)
-        return { session, refresh: await refreshOrcaCloudCapabilities(configState.config, session) }
+        return { session, refresh: await refreshLoftCloudCapabilities(configState.config, session) }
       }
     )
     if (operation.status !== 'ok' || !ticket) {

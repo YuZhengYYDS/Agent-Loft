@@ -11,7 +11,7 @@ import {
   type ConnectLogin
 } from '../../../shared/cloud-contracts/connector-contract/connect-login-seal'
 import {
-  ensureOrcaDir,
+  ensureLoftDir,
   ensureWorkspaceTokenDir,
   getWorkspaceLoginPath
 } from './linear-credential-paths'
@@ -49,7 +49,7 @@ export async function saveWorkspaceLogin(
     ) {
       return
     }
-    await ensureOrcaDir()
+    await ensureLoftDir()
     await ensureWorkspaceTokenDir()
     await writeEncryptedCredential(
       'Linear',

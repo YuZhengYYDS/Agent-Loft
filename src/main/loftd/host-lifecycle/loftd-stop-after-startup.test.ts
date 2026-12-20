@@ -7,9 +7,9 @@ import {
   configureRemoteServerUpdater,
   resetRemoteServerUpdaterForTests
 } from '../../runtime/hosts/management/remote-server-updater'
-import { createOrcadRemoteUpdaterController } from '../updates/loftd-remote-updater'
-import { installOrcadShutdownSignals } from './loftd-lifecycle'
-import { stopOrcadAfterStartup } from './loftd-stop-after-startup'
+import { createLoftdRemoteUpdaterController } from '../updates/loftd-remote-updater'
+import { installLoftdShutdownSignals } from './loftd-lifecycle'
+import { stopLoftdAfterStartup } from './loftd-stop-after-startup'
 
 const roots: string[] = []
 afterEach(async () => {
@@ -21,7 +21,7 @@ afterEach(async () => {
 async function serverWithStalledDownload(events: string[]) {
   const userDataPath = await mkdtemp(join(tmpdir(), 'orcad-stop-'))
   roots.push(userDataPath)
-  const updater = await createOrcadRemoteUpdaterController({
+  const updater = await createLoftdRemoteUpdaterController({
     arch: 'x64',
     userDataPath,
     installRoot: join(userDataPath, 'base', 'orcad'),
@@ -61,8 +61,8 @@ describe('a stop that arrives while startup is still finishing', () => {
     // RPC already serves; readiness, and so startup, has not finished.
     const startup = Promise.withResolvers<{ stop: () => Promise<void> }>()
     const exited = Promise.withResolvers<number>()
-    const requestShutdown = installOrcadShutdownSignals(
-      () => stopOrcadAfterStartup(startup.promise),
+    const requestShutdown = installLoftdShutdownSignals(
+      () => stopLoftdAfterStartup(startup.promise),
       15_000,
       { exit: (code) => exited.resolve(code) }
     )
@@ -95,8 +95,8 @@ describe('a managed stop that is still preparing', () => {
     const updater = await serverWithStalledDownload(events)
     const preparation = Promise.withResolvers<void>()
     const exited = Promise.withResolvers<number>()
-    const requestShutdown = installOrcadShutdownSignals(
-      () => stopOrcadAfterStartup(Promise.resolve({ stop: async () => {} })),
+    const requestShutdown = installLoftdShutdownSignals(
+      () => stopLoftdAfterStartup(Promise.resolve({ stop: async () => {} })),
       15_000,
       { exit: (code) => exited.resolve(code) }
     )

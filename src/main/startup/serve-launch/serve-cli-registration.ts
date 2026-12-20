@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { openAppImageRuntimeIdentity } from '../../updater/linux-package/appimage-runtime-identity'
 import { prepareAppImageCopyForServe } from '../../cli/appimage/appimage-serve-preparation'
 import { CliInstaller } from '../../cli/cli-installer'
-import { installLinuxBareOrcaDispatcher } from '../../cli/launchers/linux-bare-loft-dispatcher'
+import { installLinuxBareLoftDispatcher } from '../../cli/launchers/linux-bare-loft-dispatcher'
 
 /** Headless serve has no renderer to run the normal cli:install flow, so it registers here. */
 export async function registerCliForHeadlessServe(): Promise<void> {
@@ -48,7 +48,7 @@ export async function registerCliForHeadlessServe(): Promise<void> {
   // Linux installs orca-ide; Claude Team invokes bare orca, requiring a best-effort user-local dispatcher.
   if (process.platform === 'linux' && app.isPackaged && process.resourcesPath) {
     try {
-      const dispatcher = await installLinuxBareOrcaDispatcher({
+      const dispatcher = await installLinuxBareLoftDispatcher({
         resourcesPath: process.resourcesPath,
         ...(appImageDeadlineAt === undefined ? {} : { appImageDeadlineAt })
       })

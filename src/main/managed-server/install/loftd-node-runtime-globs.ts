@@ -9,7 +9,7 @@ import { RELAY_REMOTE_DIR } from './remote-install-root'
 import { ORCAD_MACHINE_HOMES_DIRNAME } from '../host-state/loftd-machine-home'
 
 /** POSIX shell glob words for orcad's pinned Node runtimes; machine homes may hold other architectures, so callers must self-test each match. */
-export function orcadPosixNodeRuntimeGlobs(): [string, string] {
+export function loftdPosixNodeRuntimeGlobs(): [string, string] {
   const store = `${RELAY_REMOTE_DIR}/${ORCAD_RUNTIMES_DIRNAME}/${ORCAD_NODE_RUNTIME_DIR_PREFIX}`
   const executable = `/${ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE}`
   const machineStores = `${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}/`
@@ -20,7 +20,7 @@ export function orcadPosixNodeRuntimeGlobs(): [string, string] {
 }
 
 /** POSIX shell glob words for installed standalone Bun `orcad` slots (used by stdio bridge when no Node store is present). */
-export function orcadPosixStandaloneBinaryGlobs(): [string, string] {
+export function loftdPosixStandaloneBinaryGlobs(): [string, string] {
   const base = `${RELAY_REMOTE_DIR}/`
   const executable = `/${ORCAD_STANDALONE_POSIX_EXECUTABLE}`
   const machineStores = `${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}/`

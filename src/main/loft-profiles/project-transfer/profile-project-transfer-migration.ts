@@ -3,7 +3,7 @@ import {
   seedTelemetryOnlyProfileJson
 } from '../../persistence/loading-store/profile-loading/new-profile-cohort-seeds'
 import { migrateProfileStateToSqlite } from '../../persistence/profile-state/startup/profile-state-migration'
-import { getOrcaProfileDataFile, getOrcaProfileStateDatabaseFile } from '../profile-storage-paths'
+import { getLoftProfileDataFile, getLoftProfileStateDatabaseFile } from '../profile-storage-paths'
 import type { ReadProfileStateResult } from './profile-project-state-file'
 import {
   readProfileProjectTransferState,
@@ -17,8 +17,8 @@ export function migrateProfileProjectTransferParticipant(
   snapshot: ReadProfileStateResult
 ): ReadProfileProjectTransferResult {
   const migrated = migrateProfileStateToSqlite({
-    dataFile: getOrcaProfileDataFile(profileId, userDataPath),
-    databaseFile: getOrcaProfileStateDatabaseFile(profileId, userDataPath),
+    dataFile: getLoftProfileDataFile(profileId, userDataPath),
+    databaseFile: getLoftProfileStateDatabaseFile(profileId, userDataPath),
     profileId,
     expectedLegacyJson: snapshot.serialized,
     // A target without state is new; '{}' would load as an existing profile.

@@ -3,7 +3,7 @@ import { listServerRows } from './loftd-server-catalog-rows'
 import type { CatalogRequestOptions } from './loftd-migration-request'
 
 /** The destination host's runtime capabilities, read before a migration transfers its blobs. */
-export async function readRemoteOrcadMigrationCapabilities(
+export async function readRemoteLoftdMigrationCapabilities(
   pairingCode: string,
   options: CatalogRequestOptions = {}
 ): Promise<readonly string[]> {

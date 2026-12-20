@@ -36,7 +36,7 @@ export function collectBrowserRendererPids<TSession>(
   isBrowserSession: (session: TSession) => boolean
 ): Set<number> {
   const browserPids = new Set<number>()
-  const orcaUiPids = new Set<number>()
+  const loftUiPids = new Set<number>()
   const sessionCache = new Map<TSession, boolean>()
 
   const classifySession = (candidate: TSession): boolean => {
@@ -59,14 +59,14 @@ export function collectBrowserRendererPids<TSession>(
       if (wc.isDestroyed?.()) {
         continue
       }
-      const target = classifySession(wc.session) ? browserPids : orcaUiPids
+      const target = classifySession(wc.session) ? browserPids : loftUiPids
       addWebContentsPids(target, wc)
     } catch {
       // Skip WebContents torn down concurrently while snapshotting.
     }
   }
 
-  for (const pid of orcaUiPids) {
+  for (const pid of loftUiPids) {
     browserPids.delete(pid)
   }
   return browserPids

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionId
+  formatLoftSessionAddress,
+  type LoftSessionId
 } from '../../../../shared/agent-session/identity/loft-session-address'
-import { testOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import type { WorkerDockSnapshot } from '../../../../shared/orchestration/dock/worker-dock'
 import { OrchestrationDb } from '../db/orchestration-db'
 import { handOverCoordinatorChatRuns } from '../db/runs/run-coordinator-handover'
@@ -16,9 +16,9 @@ import { readWorkerDock } from './worker-dock-read'
 import { subscribeWorkerDock } from './worker-dock-stream'
 
 // OLD was a Home Chat whose worker still runs; NEW replaced it and took its Run over.
-const OLD = testOrcaSessionId('6f7a8b9c-adbe-4cf0-8a1b-5d6e7f8a9b0c')
-const NEW = testOrcaSessionId('7a8b9cad-becf-4d01-9b2c-6e7f8a9b0c1d')
-const OTHER = testOrcaSessionId('8b9cadbe-cfd0-4e12-8c3d-7f8a9b0c1d2e')
+const OLD = testLoftSessionId('6f7a8b9c-adbe-4cf0-8a1b-5d6e7f8a9b0c')
+const NEW = testLoftSessionId('7a8b9cad-becf-4d01-9b2c-6e7f8a9b0c1d')
+const OTHER = testLoftSessionId('8b9cadbe-cfd0-4e12-8c3d-7f8a9b0c1d2e')
 
 let db: OrchestrationDb
 beforeEach(() => {
@@ -26,10 +26,10 @@ beforeEach(() => {
 })
 afterEach(() => db.close())
 
-function workerOn(runId: string, creator: OrcaSessionId): string {
+function workerOn(runId: string, creator: LoftSessionId): string {
   const task = db.createTask({ runId, spec: 'Scan' })
   return db.createStartingWorkerDispatch({
-    creator: { kind: 'session', orcaSessionId: creator },
+    creator: { kind: 'session', loftSessionId: creator },
     maxDepth: 10,
     taskId: task.id,
     startOptions: { agent: 'codex' }
@@ -47,19 +47,19 @@ function takenOverWorker(): { id: string; runId: string } {
 function settle(id: string, state: string) {
   db.db.prepare('UPDATE worker_dispatches SET state = ? WHERE dispatch_id = ?').run(state, id)
 }
-const read = (session: OrcaSessionId) =>
+const read = (session: LoftSessionId) =>
   readWorkerDock(db, {
-    party: formatOrcaSessionAddress(session),
+    party: formatLoftSessionAddress(session),
     direction: 'around',
     currentOnly: true
   })
-const own = (session: OrcaSessionId) => read(session).identities.map((row) => row.dispatchId)
+const own = (session: LoftSessionId) => read(session).identities.map((row) => row.dispatchId)
 const elsewhere = (snapshot: WorkerDockSnapshot | undefined) =>
   (snapshot?.elsewhere ?? []).map((row) => [row.source, row.running])
-const open = (session: OrcaSessionId, seen: WorkerDockSnapshot[]) =>
+const open = (session: LoftSessionId, seen: WorkerDockSnapshot[]) =>
   subscribeWorkerDock(
     db,
-    formatOrcaSessionAddress(session),
+    formatLoftSessionAddress(session),
     (value) => seen.push(value),
     undefined,
     true,
@@ -124,8 +124,8 @@ describe('workers on Runs a chat took over', () => {
     expect(elsewhere(read(NEW))).toEqual([[OLD, 1]])
     // NEW also handed OLD work by mail, so both arms reach OLD's ready worker.
     db.insertMessage({
-      from: formatOrcaSessionAddress(NEW),
-      to: formatOrcaSessionAddress(OLD),
+      from: formatLoftSessionAddress(NEW),
+      to: formatLoftSessionAddress(OLD),
       subject: 'Run the scan',
       type: 'handoff'
     })
@@ -140,7 +140,7 @@ describe('workers on Runs a chat took over', () => {
     const idleRead = () =>
       readWorkerDock(
         db,
-        { party: formatOrcaSessionAddress(NEW), direction: 'around', currentOnly: true },
+        { party: formatLoftSessionAddress(NEW), direction: 'around', currentOnly: true },
         {
           refreshElsewhere: (ready) => {
             refreshWorkerDockElsewhereActivity(db, NEW, ready, runtime)

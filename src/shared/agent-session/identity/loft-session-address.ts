@@ -6,57 +6,57 @@ import { ORCA_SESSION_ADDRESS_PREFIX, hasSessionAddressPrefix } from './loft-ses
  * not live replacement ids; derive mail spelling agent_loft_session_id:<id> alongside run:/dispatch: addresses.
  * Resolve execution location from records. PTYs have no id today; never use pane keys because later agents inherit panes. */
 
-declare const orcaSessionIdBrand: unique symbol
-declare const orcaSessionAddressBrand: unique symbol
+declare const loftSessionIdBrand: unique symbol
+declare const loftSessionAddressBrand: unique symbol
 
 /** A bare Orca session id; only `isOrcaSessionId` and `parseOrcaSessionAddress` produce one. */
-export type OrcaSessionId = string & { readonly [orcaSessionIdBrand]: true }
+export type LoftSessionId = string & { readonly [loftSessionIdBrand]: true }
 /** An `agent_loft_session_id:<id>` mail address; only `formatOrcaSessionAddress` produces one. */
-export type OrcaSessionAddress = string & { readonly [orcaSessionAddressBrand]: true }
+export type LoftSessionAddress = string & { readonly [loftSessionAddressBrand]: true }
 
-export function isOrcaSessionId(id: string): id is OrcaSessionId {
+export function isLoftSessionId(id: string): id is LoftSessionId {
   return isAgentSessionId(id) && !isTerminalHandle(id)
 }
 
 /** A plain random UUID; the agent is on the record, never in the ID. */
-export function createOrcaSessionId(randomUuid: () => string): OrcaSessionId {
+export function createLoftSessionId(randomUuid: () => string): LoftSessionId {
   const id = randomUuid()
   // Always true for a UUID; the check brands the id without a type assertion.
-  if (!isOrcaSessionId(id)) {
+  if (!isLoftSessionId(id)) {
     throw new Error(`Not an Agent Loft session id: ${id}`)
   }
   return id
 }
 
-export function formatOrcaSessionAddress(orcaSessionId: OrcaSessionId): OrcaSessionAddress {
-  const address = `${ORCA_SESSION_ADDRESS_PREFIX}${orcaSessionId}`
+export function formatLoftSessionAddress(loftSessionId: LoftSessionId): LoftSessionAddress {
+  const address = `${ORCA_SESSION_ADDRESS_PREFIX}${loftSessionId}`
   // Always true for a checked id; the check brands the address without a type assertion.
-  if (!isOrcaSessionAddress(address)) {
-    throw new Error(`Not an Agent Loft session id: ${orcaSessionId}`)
+  if (!isLoftSessionAddress(address)) {
+    throw new Error(`Not an Agent Loft session id: ${loftSessionId}`)
   }
   return address
 }
 
 /** The bare Orca session id of an `agent_loft_session_id:<id>` address; anything else reads as null. */
-export function parseOrcaSessionAddress(address: string | null | undefined): OrcaSessionId | null {
+export function parseLoftSessionAddress(address: string | null | undefined): LoftSessionId | null {
   if (!hasSessionAddressPrefix(address)) {
     return null
   }
   const id = address.slice(address.indexOf(':') + 1)
-  return isOrcaSessionId(id) ? id : null
+  return isLoftSessionId(id) ? id : null
 }
 
 export function canonicalSessionAddress(address: string): string {
-  const id = parseOrcaSessionAddress(address)
-  return id ? formatOrcaSessionAddress(id) : address
+  const id = parseLoftSessionAddress(address)
+  return id ? formatLoftSessionAddress(id) : address
 }
 
 // Only bot chat selectors accept an outer chat: wrapper or a bare id.
-export function parseBotChatSessionId(chat: string): OrcaSessionId | null {
+export function parseBotChatSessionId(chat: string): LoftSessionId | null {
   const id = chat.startsWith('chat:') ? chat.slice('chat:'.length) : chat
-  return parseOrcaSessionAddress(id) ?? (isOrcaSessionId(id) ? id : null)
+  return parseLoftSessionAddress(id) ?? (isLoftSessionId(id) ? id : null)
 }
 
-function isOrcaSessionAddress(address: string): address is OrcaSessionAddress {
-  return parseOrcaSessionAddress(address) !== null
+function isLoftSessionAddress(address: string): address is LoftSessionAddress {
+  return parseLoftSessionAddress(address) !== null
 }

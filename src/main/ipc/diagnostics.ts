@@ -17,7 +17,7 @@ import { diagnosticsBundleFailure } from '../../shared/diagnostics/bundles/diagn
 import type { CollectedBundle } from '../observability/bundle'
 import type { UploadBundleResult } from '../observability/diagnostic-bundle-upload'
 import {
-  resolveDiagnosticOrcaChannel,
+  resolveDiagnosticLoftChannel,
   resolveDiagnosticTokenEndpoint
 } from '../observability/diagnostic-upload-endpoint'
 import { openPathWithSystemDefault } from '../system-default-open-path'
@@ -240,7 +240,7 @@ export function registerDiagnosticsHandlers(ipc: IpcHandleRegistrar = ipcMain): 
         platform: osPlatform(),
         arch: osArch(),
         osRelease: osRelease(),
-        orcaChannel: resolveDiagnosticOrcaChannel(),
+        loftChannel: resolveDiagnosticLoftChannel(),
         ...(lookbackMinutes !== undefined ? { lookbackMinutes } : {})
       })
       rememberBundle(bundle)

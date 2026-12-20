@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { chmodSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import process from 'node:process'
-import { ORCAD_EXTERNAL_MODULES } from '../loftd-distribution/server-bundle/loftd-entry-build.mjs'
+import { LOFTD_EXTERNAL_MODULES } from '../loftd-distribution/server-bundle/loftd-entry-build.mjs'
 import { verifyNativeBinaryFormat } from '../native-build/native-binary-format.mjs'
 
 const ROOT = join(import.meta.dirname, '../../..')
@@ -40,7 +40,7 @@ const supportsNoSource = helpText.includes('--no-compile-function-source')
 mkdirSync(outDir, { recursive: true })
 
 const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
-const externals = [...ORCAD_EXTERNAL_MODULES, 'cpu-features']
+const externals = [...LOFTD_EXTERNAL_MODULES, 'cpu-features']
 const bunArgs = [
   'build',
   join(ROOT, 'src', 'cli', 'index.ts'),

@@ -14,7 +14,7 @@ import {
   scanWorkspacePortsForTarget,
   workspacePortRuntimeTargetKey
 } from '@/lib/workspace-ports/workspace-port-actions'
-import { resolvePortOpenInOrcaBrowser } from '@/lib/workspace-ports/workspace-port-browser-open'
+import { resolvePortOpenInLoftBrowser } from '@/lib/workspace-ports/workspace-port-browser-open'
 import { resolveLocalhostLabelRouteForPort } from '@/lib/workspace-ports/workspace-port-localhost-label-selector'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -224,7 +224,7 @@ export function LocalWorkspacePortsPanel({
         runtimeTarget,
         createBrowserTab,
         setRemoteBrowserPageHandle,
-        openInOrcaBrowser: resolvePortOpenInOrcaBrowser({
+        openInLoftBrowser: resolvePortOpenInLoftBrowser({
           settings: useAppStore.getState().settings,
           event,
           isMac: navigator.userAgent.includes('Mac')

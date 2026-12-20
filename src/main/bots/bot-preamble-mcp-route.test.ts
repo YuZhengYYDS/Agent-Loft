@@ -1,7 +1,7 @@
 // An MCP server the bot is asked to use isn't blocked by a signed-out native connector (#69097).
 import { describe, expect, it } from 'vitest'
 import { BOT_AGENTS } from '../../shared/bot-types'
-import { BOT_ORCA_CLI, botRulesSections } from './bot-preamble'
+import { BOT_LOFT_CLI, botRulesSections } from './bot-preamble'
 import { withTeamSharingOn } from './team-share/team-sharing-switch.test-fixture'
 
 /** The one line of `text` holding `needle`, so a clause is checked in its own bullet. */
@@ -15,7 +15,7 @@ function expectMcpRoute(): void {
   for (const agent of BOT_AGENTS) {
     const { tools, rules, block } = botRulesSections(agent)
 
-    expect(tools).toContain(`\`${BOT_ORCA_CLI} bot tools\``)
+    expect(tools).toContain(`\`${BOT_LOFT_CLI} bot tools\``)
     expect(block).not.toContain('bot connectors')
     expect(block).not.toContain('artifacts share')
     expect(block).not.toContain('webhooks list')
@@ -25,20 +25,20 @@ function expectMcpRoute(): void {
     const signIn = bullet(rules, 'never work around it')
     expect(signIn).toContain('never work around it and never ask for a token.')
     expect(signIn).toContain(
-      `Using one of your MCP servers (\`${BOT_ORCA_CLI} bot tools\`) when asked to is not working around it`
+      `Using one of your MCP servers (\`${BOT_LOFT_CLI} bot tools\`) when asked to is not working around it`
     )
     expect(signIn).toContain('you pass on its own sign-in error.')
     expect(signIn).not.toContain('signed out here')
 
     const woken = bullet(rules, 'Never comment, review or post there')
-    expect(woken).toContain(`\`${BOT_ORCA_CLI} linear\` or an MCP server: that would answer twice`)
+    expect(woken).toContain(`\`${BOT_LOFT_CLI} linear\` or an MCP server: that would answer twice`)
     expect(woken).toContain('Labels, assignees, status and other edits there are fine')
 
     const elsewhere = bullet(rules, 'Anywhere else, do the work')
     expect(elsewhere).toContain(
       'comment or message you write with `gh` or an MCP server for someone other than your owner'
     )
-    expect(elsewhere).toContain(`\`${BOT_ORCA_CLI} linear\` adds it itself`)
+    expect(elsewhere).toContain(`\`${BOT_LOFT_CLI} linear\` adds it itself`)
     expect(elsewhere).not.toContain('(Slack is always you')
   }
 }

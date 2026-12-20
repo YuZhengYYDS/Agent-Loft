@@ -4,7 +4,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostConnector } from './wsl-host-connector-contract'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
 import { WslHostService } from './wsl-host-service'
 import { noteWslHostIdleStop } from './wsl-host-idle-stop'
 import { resetWslHostSwitchOffStateReadsForTests } from './wsl-host-switch-off-gate'
@@ -28,7 +28,7 @@ vi.mock('./wsl-host-connection-record', async (importOriginal) => ({
 beforeEach(() => resetWslHostSwitchOffStateReadsForTests())
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the service only stores it
-const connection = {} as WslOrcadConnection
+const connection = {} as WslLoftdConnection
 
 function service(enabled: boolean, reachability: () => string = () => 'unreachable') {
   const connect = vi.fn(async () => connection)

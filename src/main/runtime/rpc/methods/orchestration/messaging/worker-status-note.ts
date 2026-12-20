@@ -1,12 +1,12 @@
 // A worker's `send --type status` to its own coordinator (run or creator dispatch) records a
 // passive progress note on its dispatch instead of inserting waking mail.
 import {
-  isOrcaSessionId,
-  parseOrcaSessionAddress
+  isLoftSessionId,
+  parseLoftSessionAddress
 } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { ORCHESTRATION_PROGRESS_NOTE_MAX } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
 import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-safe-text-slice'
-import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { isDispatchAssignee } from '../../../../orchestration/db/dispatch-context/dispatch-lookup'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { DispatchContextRow } from '../../../../orchestration/db/orchestration-records'
@@ -49,16 +49,16 @@ export function formatWorkerStatusNote(subject: string, body?: string): string {
   return boundProgressNote(combined)
 }
 
-function sameOrcaSession(a: string | null | undefined, b: string | null | undefined): boolean {
+function sameLoftSession(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) {
     return false
   }
-  const sessionA = parseOrcaSessionAddress(a) ?? (isOrcaSessionId(a) ? a : null)
-  const sessionB = parseOrcaSessionAddress(b) ?? (isOrcaSessionId(b) ? b : null)
+  const sessionA = parseLoftSessionAddress(a) ?? (isLoftSessionId(a) ? a : null)
+  const sessionB = parseLoftSessionAddress(b) ?? (isLoftSessionId(b) ? b : null)
   if (!sessionA || !sessionB) {
     return false
   }
-  return canonicalOrcaSessionId(sessionA) === canonicalOrcaSessionId(sessionB)
+  return canonicalLoftSessionId(sessionA) === canonicalLoftSessionId(sessionB)
 }
 
 /** Whether `to` addresses the worker's own coordinator (its Run, creator Dispatch, or creator chat/terminal). */
@@ -76,7 +76,7 @@ export function isWorkerOwnCoordinatorTarget(
   if (dispatch.creator_handle && to === dispatch.creator_handle) {
     return true
   }
-  if (sameOrcaSession(to, dispatch.creator_loft_session_id)) {
+  if (sameLoftSession(to, dispatch.creator_loft_session_id)) {
     return true
   }
   const run = db.getRun(dispatch.run_id)
@@ -86,7 +86,7 @@ export function isWorkerOwnCoordinatorTarget(
   if (run.coordinator_handle && to === run.coordinator_handle) {
     return true
   }
-  return sameOrcaSession(to, run.coordinator_loft_session_id)
+  return sameLoftSession(to, run.coordinator_loft_session_id)
 }
 
 /** Record an active worker's status mail to its own coordinator as a passive progress note,

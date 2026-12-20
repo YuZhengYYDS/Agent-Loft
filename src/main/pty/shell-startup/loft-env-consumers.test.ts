@@ -45,14 +45,14 @@ const SELF_OWNED = new Set([
 const ENV_READ =
   /(?:\$\{?[+#]?|\$env:|set -q |process\.env(?:\.|\[['"])|env(?:\.get\(|\[)['"]|environ(?:\.get\(|\[)['"]|getenv\(['"])(ORCA_[A-Z0-9_]*[A-Z0-9])/g
 
-function renamedOrcaNames(names: Iterable<string>): string[] {
+function renamedLoftNames(names: Iterable<string>): string[] {
   return [...new Set(names)].filter(
     (name) => agentLoftEnvName(name) !== name && !SELF_OWNED.has(name)
   )
 }
 
 function unreadableNewNames(text: string): string[] {
-  return renamedOrcaNames([...text.matchAll(ENV_READ)].map((m) => m[1])).filter(
+  return renamedLoftNames([...text.matchAll(ENV_READ)].map((m) => m[1])).filter(
     (name) => !text.includes(agentLoftEnvName(name))
   )
 }

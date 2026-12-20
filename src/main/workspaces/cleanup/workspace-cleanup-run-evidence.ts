@@ -1,5 +1,5 @@
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { worktreeIdentityKey } from '../../../shared/worktree/id'
 import {
   applyWorkspaceCleanupRepoOverride,
@@ -78,7 +78,7 @@ export type WorkspaceCleanupWorkspace = {
 
 async function scanTargets(
   store: RuntimeStore,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   worktreeIds: string[],
   signal: AbortSignal | undefined,
   readAutomationIndex: () => BotAutomationIndex,
@@ -116,7 +116,7 @@ async function scanTargets(
  * re-check, to that workspace and its folder siblings as listed now when `withFolderSiblings` is set. */
 export async function collectWorkspaceCleanupWorkspaces(args: {
   store: RuntimeStore
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   globalRules: WorkspaceCleanupRules
   now: number
   /** Wall-clock reader evaluated after Git/bot-item reads so closed-review TTL checks use decision time. */

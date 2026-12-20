@@ -9,7 +9,7 @@ import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/ag
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { ORCA_CLI_SHELL_LAUNCHER } from '../../shared/cli/orca-cli-display-command'
 import { createClaudeJournalTranslator } from '../claude/structured/journal/claude-structured-journal-translation'
 import { claudeTurnLifecycleIdentity } from '../claude/structured/turns/claude-turn-lifecycle-item'
@@ -55,7 +55,7 @@ let nextSessionCounter = 200
 
 async function createRealHarness(options?: { botKind?: 'bot' | 'bot-chat' }) {
   nextSessionCounter += 1
-  const sessionId = testOrcaSessionId(String(nextSessionCounter).padStart(8, '0'))
+  const sessionId = testLoftSessionId(String(nextSessionCounter).padStart(8, '0'))
   const paneKey = chatPaneKey(sessionId)
   const journalDb = createFollowupJournalDb(sessionId)
 

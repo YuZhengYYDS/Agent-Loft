@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readWorkers } from '../../../../bots/bot-work-workers-read'
 import type { BotWorkRuntime } from '../../../../bots/bot-work-runtime'
 import { runtimeBotActivityHost } from '../../../../bots/bot-activity-host'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import {
   readDispatchFleetEvidence,
   readDispatchWorkers
@@ -28,8 +28,8 @@ import {
   mintStructuredWorkerHandle,
   structuredWorkerProcessIncarnation
 } from '../../terminal-authority/structured-sessions/structured-worker-identity'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { formatLoftSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -188,14 +188,14 @@ describe('dispatch worker reads stay off the runtime thread', () => {
   })
 
   it('runs bot activity recordedWorkers creator lookup on the orchestration reader thread', async () => {
-    const creatorSessionId = testOrcaSessionId('01950000-0000-7000-8000-000000000001')
+    const creatorSessionId = testLoftSessionId('01950000-0000-7000-8000-000000000001')
     const task = db.createTask({
       runId: 'run_legacy_local',
       spec: 'Bot task',
       taskTitle: 'Bot task'
     })
     const { dispatch } = db.createStartingWorkerDispatch({
-      creator: { kind: 'session', orcaSessionId: creatorSessionId },
+      creator: { kind: 'session', loftSessionId: creatorSessionId },
       maxDepth: 50,
       taskId: task.id,
       startOptions: { agent: 'codex' }
@@ -205,9 +205,9 @@ describe('dispatch worker reads stay off the runtime thread', () => {
     const prepareSpy = vi.spyOn(db.db, 'prepare')
 
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: recordedWorkers reads only getOrchestrationDb and getOrchestrationFleetAgentStatusSnapshot.
-    const host = runtimeBotActivityHost(createRuntime() as unknown as OrcaRuntimeService)
+    const host = runtimeBotActivityHost(createRuntime() as unknown as LoftRuntimeService)
     const recorded = await host.recordedWorkers({
-      orcaSessionIds: [creatorSessionId],
+      loftSessionIds: [creatorSessionId],
       paneKeys: []
     })
 
@@ -225,9 +225,9 @@ describe('dispatch worker reads stay off the runtime thread', () => {
   })
 
   it('keeps non-structured, structured-worker, and /clear-successor chat status rows while dropping unrelated chats', () => {
-    const structuredSession = testOrcaSessionId('01950000-0000-7000-8000-000000000010')
-    const chatSession = testOrcaSessionId('01950000-0000-7000-8000-000000000011')
-    const clearedSuccessor = testOrcaSessionId('01950000-0000-7000-8000-000000000012')
+    const structuredSession = testLoftSessionId('01950000-0000-7000-8000-000000000010')
+    const chatSession = testLoftSessionId('01950000-0000-7000-8000-000000000011')
+    const clearedSuccessor = testLoftSessionId('01950000-0000-7000-8000-000000000012')
     const records = new Map<string, Record<string, unknown>>([
       [structuredSession, { sessionId: structuredSession, location: { executionHostId: 'local' } }],
       [
@@ -280,7 +280,7 @@ describe('dispatch worker reads stay off the runtime thread', () => {
     const chatTask = db.createTask({ runId: 'run_legacy_local', spec: 'Chat worker' })
     const chatDispatch = db.createDispatchContext({
       taskId: chatTask.id,
-      assigneeHandle: formatOrcaSessionAddress(chatSession),
+      assigneeHandle: formatLoftSessionAddress(chatSession),
       creator: { kind: 'system' },
       maxDepth: 50
     })

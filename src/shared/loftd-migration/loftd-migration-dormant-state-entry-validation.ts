@@ -1,9 +1,9 @@
 import type {
-  OrcadMigrationDormantRetiredNames,
-  OrcadMigrationDormantRetirementNamespace,
-  OrcadMigrationDormantWorktreeLineage,
-  OrcadMigrationDormantWorkspaceLineage,
-  OrcadMigrationDormantWorktreeMeta
+  LoftdMigrationDormantRetiredNames,
+  LoftdMigrationDormantRetirementNamespace,
+  LoftdMigrationDormantWorktreeLineage,
+  LoftdMigrationDormantWorkspaceLineage,
+  LoftdMigrationDormantWorktreeMeta
 } from './loftd-migration-manifest'
 import type { SparsePreset } from '../worktree/create-types'
 import type { WorkspaceLineage, WorktreeLineage } from '../worktree/lineage-types'
@@ -23,7 +23,7 @@ import {
 
 const MAX_RETIRED_NAMES = 2_048
 
-export function parseWorktreeMetaEntry(value: unknown): OrcadMigrationDormantWorktreeMeta {
+export function parseWorktreeMetaEntry(value: unknown): LoftdMigrationDormantWorktreeMeta {
   const record = requiredRecord(value, 'orcad_migration_dormant_worktree_meta_invalid')
   const meta = structuredClone(record.meta)
   if (!isMigratedWorktreeMeta(meta)) {
@@ -52,7 +52,7 @@ function isMigratedWorktreeMeta(value: unknown): value is WorktreeMeta {
   return true
 }
 
-export function parseWorktreeLineageEntry(value: unknown): OrcadMigrationDormantWorktreeLineage {
+export function parseWorktreeLineageEntry(value: unknown): LoftdMigrationDormantWorktreeLineage {
   const record = requiredRecord(value, 'orcad_migration_dormant_worktree_lineage_invalid')
   const lineage = parseWorktreeLineage(record.lineage)
   return {
@@ -62,7 +62,7 @@ export function parseWorktreeLineageEntry(value: unknown): OrcadMigrationDormant
   }
 }
 
-export function parseWorkspaceLineageEntry(value: unknown): OrcadMigrationDormantWorkspaceLineage {
+export function parseWorkspaceLineageEntry(value: unknown): LoftdMigrationDormantWorkspaceLineage {
   const record = requiredRecord(value, 'orcad_migration_dormant_workspace_lineage_invalid')
   const lineage = parseWorkspaceLineage(record.lineage)
   return {
@@ -169,7 +169,7 @@ function isMigratedSparsePreset(value: unknown): value is SparsePreset {
   return true
 }
 
-export function parseRetiredNames(value: unknown): OrcadMigrationDormantRetiredNames {
+export function parseRetiredNames(value: unknown): LoftdMigrationDormantRetiredNames {
   const record = requiredRecord(value, 'orcad_migration_dormant_retired_names_invalid')
   return {
     repoId: requiredString(record.repoId, 'orcad_migration_dormant_retired_names_repo_invalid'),
@@ -177,7 +177,7 @@ export function parseRetiredNames(value: unknown): OrcadMigrationDormantRetiredN
   }
 }
 
-export function parseRetirementNamespace(value: unknown): OrcadMigrationDormantRetirementNamespace {
+export function parseRetirementNamespace(value: unknown): LoftdMigrationDormantRetirementNamespace {
   const record = requiredRecord(value, 'orcad_migration_dormant_retirement_namespace_invalid')
   const sourceNamespaceKeys = stringArray(record.sourceNamespaceKeys)
   if (sourceNamespaceKeys.length === 0) {

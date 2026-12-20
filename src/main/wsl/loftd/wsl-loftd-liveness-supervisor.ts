@@ -1,10 +1,10 @@
 /** D2c/C6 classify watch exits against fresh running lists and guest incarnation, publishing through onChange. Boot only for visible demand; background work waits for running evidence. Use monotonic timers and reverify after resume. */
-import type { WslOrcadConnection } from './wsl-loftd-connection-types'
+import type { WslLoftdConnection } from './wsl-loftd-connection-types'
 import { settleExitedDistroRunning } from './wsl-loftd-liveness-stopping-poll'
 import { isNoBootRefusal } from './wsl-loftd-connection-errors'
-import type { WslOrcadConnectIntent, WslOrcadConnectionStatus } from './wsl-loftd-connection-status'
+import type { WslLoftdConnectIntent, WslLoftdConnectionStatus } from './wsl-loftd-connection-status'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
-import { recoverWslOrcad, type WslOrcadRecoveryReason } from './wsl-loftd-liveness-recovery'
+import { recoverWslLoftd, type WslLoftdRecoveryReason } from './wsl-loftd-liveness-recovery'
 import { confirmsRunning, gatherWslLivenessEvidence, revives } from './wsl-loftd-liveness-evidence'
 import {
   attachSupervisedWatch,
@@ -12,7 +12,7 @@ import {
   defaultSchedule,
   ensureHolderQuietly,
   livenessRunningTarget,
-  probeOrcadPort,
+  probeLoftdPort,
   scheduleSupervisedHeartbeat,
   scheduleSupervisedVerify,
   subscribeWake
@@ -24,31 +24,31 @@ import {
   isWatchOrHolderExit,
   noteSupervisedExit,
   newSupervised,
-  WSL_ORCAD_HEARTBEAT_MS,
+  WSL_LOFTD_HEARTBEAT_MS,
   type Supervised,
   type Trigger,
-  type WslOrcadLivenessDependencies,
-  type WslOrcadTimer
+  type WslLoftdLivenessDependencies,
+  type WslLoftdTimer
 } from './wsl-loftd-liveness-state'
 import {
-  classifyWslOrcadLiveness,
+  classifyWslLoftdLiveness,
   type WslLivenessEvidence,
   type WslLivenessVerdict
 } from './wsl-loftd-liveness-verdict'
-import { WslOrcadReconnectBackoff } from './wsl-loftd-reconnect-backoff'
+import { WslLoftdReconnectBackoff } from './wsl-loftd-reconnect-backoff'
 
-export class WslOrcadLivenessSupervisor {
+export class WslLoftdLivenessSupervisor {
   private readonly supervised = new Map<string, Supervised>()
   private readonly now: () => number
-  private readonly schedule: (delayMs: number, task: () => void) => WslOrcadTimer
+  private readonly schedule: (delayMs: number, task: () => void) => WslLoftdTimer
   private readonly heartbeatMs: number
   private readonly unsubscribePower: () => void
   private suspended = false
 
-  constructor(private readonly deps: WslOrcadLivenessDependencies) {
+  constructor(private readonly deps: WslLoftdLivenessDependencies) {
     this.now = deps.monotonicNow ?? (() => performance.now())
     this.schedule = deps.schedule ?? defaultSchedule
-    this.heartbeatMs = deps.heartbeatMs ?? WSL_ORCAD_HEARTBEAT_MS
+    this.heartbeatMs = deps.heartbeatMs ?? WSL_LOFTD_HEARTBEAT_MS
     this.unsubscribePower = subscribeWake(deps.subscribePower, (suspended) => {
       this.suspended = suspended
       if (!suspended) {
@@ -60,14 +60,14 @@ export class WslOrcadLivenessSupervisor {
   }
 
   /** User-initiated, so it may boot the distro. Resolves once the watch is armed. */
-  async connect(distro: string, options: WslOrcadConnectIntent = {}): Promise<WslOrcadConnection> {
+  async connect(distro: string, options: WslLoftdConnectIntent = {}): Promise<WslLoftdConnection> {
     const entry = this.entryFor(distro)
     // Clear prior failures even if the bridge offer is unchanged.
     const reportReady = entry.busy || (entry.state !== null && entry.state !== 'ready')
     // Explicit connect supersedes pending recovery/rechecks and owns rearming.
     const generation = (entry.generation += 1)
     disarmSupervised(entry)
-    let connection: WslOrcadConnection
+    let connection: WslLoftdConnection
     try {
       connection = await this.deps.manager.ensure(entry.distro, options)
     } catch (error) {
@@ -125,19 +125,19 @@ export class WslOrcadLivenessSupervisor {
     if (existing) {
       return existing
     }
-    const backoff = new WslOrcadReconnectBackoff(this.deps.random)
+    const backoff = new WslLoftdReconnectBackoff(this.deps.random)
     const entry = newSupervised(distro, key, this.now(), backoff)
     this.supervised.set(key, entry)
     return entry
   }
 
-  private publish(entry: Supervised, status: WslOrcadConnectionStatus): void {
+  private publish(entry: Supervised, status: WslLoftdConnectionStatus): void {
     entry.state = status.state
     this.deps.manager.publish(entry.distro, status)
   }
 
   /** Records who this orcad is and holds the watch; that identity anchors every later verdict. */
-  private async arm(entry: Supervised, connection: WslOrcadConnection): Promise<void> {
+  private async arm(entry: Supervised, connection: WslLoftdConnection): Promise<void> {
     const generation = entry.generation
     const identity = await this.deps.readIdentity(entry.distro, connection.pid)
     if (entry.generation !== generation) {
@@ -164,7 +164,7 @@ export class WslOrcadLivenessSupervisor {
     }
   }
 
-  private attachWatch(entry: Supervised, connection: WslOrcadConnection) {
+  private attachWatch(entry: Supervised, connection: WslLoftdConnection) {
     return attachSupervisedWatch(
       entry,
       () => this.deps.openWatch(connection),
@@ -243,10 +243,10 @@ export class WslOrcadLivenessSupervisor {
     const connection = this.deps.manager.get(entry.distro)
     await gatherWslLivenessEvidence(evidence, {
       readIdentity: () => this.deps.readIdentity(entry.distro, connection?.pid ?? null),
-      probePort: () => probeOrcadPort(entry, connection, (held) => this.attachWatch(entry, held))
+      probePort: () => probeLoftdPort(entry, connection, (held) => this.attachWatch(entry, held))
     })
     if (entry.generation === generation) {
-      await this.act(entry, classifyWslOrcadLiveness(evidence))
+      await this.act(entry, classifyWslLoftdLiveness(evidence))
     }
   }
 
@@ -312,11 +312,11 @@ export class WslOrcadLivenessSupervisor {
     deferSupervisedUntilRunning(entry, this.deps, verify)
   }
 
-  private async recover(entry: Supervised, reason: WslOrcadRecoveryReason): Promise<void> {
+  private async recover(entry: Supervised, reason: WslLoftdRecoveryReason): Promise<void> {
     const generation = entry.generation
     // Recovery is never a user act: its reconnect re-checks the distro runs right before spawning.
     const requireRunning = this.deps.requireRunning
-    const gated = await recoverWslOrcad(
+    const gated = await recoverWslLoftd(
       {
         distro: entry.distro,
         backoff: entry.backoff,

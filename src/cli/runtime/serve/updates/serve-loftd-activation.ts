@@ -3,60 +3,60 @@ import { randomUUID } from 'node:crypto'
 import type { ChildProcess } from 'node:child_process'
 import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import { errorMessage } from '../../../../shared/errors/error-message'
-import { ORCAD_STARTUP_READINESS_TIMEOUT_MS } from '../../../../shared/remote-runtime/loftd-distribution/loftd-profile-preflight'
-import type { ServeOrcaAppArgs } from '../../../../shared/remote-runtime/serve-supervisor/loftd-serve-argv'
-import type { OrcadHostTransport } from '../../../../main/managed-server/install/loftd-host-transport'
+import { LOFTD_STARTUP_READINESS_TIMEOUT_MS } from '../../../../shared/remote-runtime/loftd-distribution/loftd-profile-preflight'
+import type { ServeLoftAppArgs } from '../../../../shared/remote-runtime/serve-supervisor/loftd-serve-argv'
+import type { LoftdHostTransport } from '../../../../main/managed-server/install/loftd-host-transport'
 import {
-  captureOrcadActivationSnapshot,
+  captureLoftdActivationSnapshot,
   computeRemoteInstallDir,
-  createOrcadActivationTransaction,
+  createLoftdActivationTransaction,
   ORCAD_INSTALL_MODEL,
-  orcadSnapshotDirName,
-  readOrcadActivationRecordStrict,
-  readOrcadCandidateProcess,
-  resolveOrcadActivationReadinessTimeout,
-  withOrcadActivationCandidateProcess,
-  withOrcadActivationIncumbentStopped,
-  withOrcadActivationLock,
-  withOrcadActivationSnapshot,
-  writeOrcadActivationTransaction
+  loftdSnapshotDirName,
+  readLoftdActivationRecordStrict,
+  readLoftdCandidateProcess,
+  resolveLoftdActivationReadinessTimeout,
+  withLoftdActivationCandidateProcess,
+  withLoftdActivationIncumbentStopped,
+  withLoftdActivationLock,
+  withLoftdActivationSnapshot,
+  writeLoftdActivationTransaction
 } from '../../../../main/managed-server/loftd-serve-update-runtime'
 import type { RemoteHostPlatform } from '../../../../main/ssh/remote-host/ssh-remote-platform'
-import { orcadServeProcessSpec } from '../startup/serve-loftd-launch'
+import { loftdServeProcessSpec } from '../startup/serve-loftd-launch'
 import { supervisedStopSignal } from '../supervision/serve-supervised-stop'
 import {
   launchForegroundCandidate,
   type CandidateSupervisionHandoff
 } from './serve-loftd-candidate-launch'
 import {
-  commitActivatedOrcadSlot,
+  commitActivatedLoftdSlot,
   resolveCutoverIncumbent,
-  settleUnactivatedOrcadCandidate
+  settleUnactivatedLoftdCandidate
 } from './serve-loftd-cutover-settlement'
 import {
-  claimPendingOrcadActivationIntent,
-  consumePendingOrcadActivationIntent,
-  refusePendingOrcadActivationIntent,
+  claimPendingLoftdActivationIntent,
+  consumePendingLoftdActivationIntent,
+  refusePendingLoftdActivationIntent,
   type ServeChildExit
 } from './serve-loftd-pending-intent'
-import { resolveOrcadSlotRuntime } from './serve-loftd-pinned-runtime'
+import { resolveLoftdSlotRuntime } from './serve-loftd-pinned-runtime'
 import {
   rememberSupervisorFenceTokens,
   reserveSupervisedProfileState,
-  supervisedOrcadSlotOptions
+  supervisedLoftdSlotOptions
 } from './serve-loftd-recovery-options'
 
 /** A committed candidate that is still running, for ordinary supervision to adopt. */
-export type RunningOrcadCandidate = {
+export type RunningLoftdCandidate = {
   spec: ProcessSpec
   child: ChildProcess
   handoff: CandidateSupervisionHandoff
 }
 
-export type SupervisedOrcadCutoverResult =
+export type SupervisedLoftdCutoverResult =
   | { kind: 'none' }
   /** `running` is null when the child ended during the commit: boot the committed slot. */
-  | { kind: 'activated'; running: RunningOrcadCandidate | null }
+  | { kind: 'activated'; running: RunningLoftdCandidate | null }
   /** State is proven as the incumbent left it: start the incumbent again. */
   | { kind: 'rolled-back' }
   | { kind: 'interrupted' }
@@ -65,24 +65,24 @@ export type SupervisedOrcadCutoverResult =
   /** The journal decides at the next boot selection. */
   | { kind: 'unresolved'; reason: string }
 
-export async function executeSupervisedOrcadCutover(options: {
+export async function executeSupervisedLoftdCutover(options: {
   appRoot: string
   userDataPath: string
-  args: ServeOrcaAppArgs
+  args: ServeLoftAppArgs
   baseEnv: NodeJS.ProcessEnv
   webClientRoot?: string
   speechRecognizerDir?: string
   /** How the server that may have requested the cutover ended. */
   exit: ServeChildExit
-  conn: OrcadHostTransport
+  conn: LoftdHostTransport
   host: RemoteHostPlatform
   spawnChild: (spec: ProcessSpec) => ChildProcess
   readinessTimeoutMs?: number
   log?: (line: string) => void
-}): Promise<SupervisedOrcadCutoverResult> {
+}): Promise<SupervisedLoftdCutoverResult> {
   const { userDataPath } = options
   const isStopped = (): boolean => supervisedStopSignal().aborted
-  const claimed = await claimPendingOrcadActivationIntent({
+  const claimed = await claimPendingLoftdActivationIntent({
     userDataPath,
     exit: options.exit,
     isStopped
@@ -93,28 +93,28 @@ export async function executeSupervisedOrcadCutover(options: {
   const { intent } = claimed
   const { candidateVersion } = intent
   const log = options.log ?? ((line: string) => process.stderr.write(`${line}\n`))
-  const slotOpts = supervisedOrcadSlotOptions(options)
+  const slotOpts = supervisedLoftdSlotOptions(options)
   rememberSupervisorFenceTokens(userDataPath)
 
-  let running: RunningOrcadCandidate | null = null
+  let running: RunningLoftdCandidate | null = null
   let reservation: ReturnType<typeof reserveSupervisedProfileState> | undefined
   const unreserve = (): void => void reservation?.release()
-  const activated = (): SupervisedOrcadCutoverResult => ({ kind: 'activated', running })
+  const activated = (): SupervisedLoftdCutoverResult => ({ kind: 'activated', running })
   try {
-    return await withOrcadActivationLock<SupervisedOrcadCutoverResult>(
+    return await withLoftdActivationLock<SupervisedLoftdCutoverResult>(
       slotOpts,
       async (lock) => {
-        const refuse = async (why: string): Promise<SupervisedOrcadCutoverResult> => {
-          await refusePendingOrcadActivationIntent(userDataPath, intent, why)
+        const refuse = async (why: string): Promise<SupervisedLoftdCutoverResult> => {
+          await refusePendingLoftdActivationIntent(userDataPath, intent, why)
           return { kind: 'rolled-back' }
         }
-        const recordBefore = await readOrcadActivationRecordStrict(slotOpts)
+        const recordBefore = await readLoftdActivationRecordStrict(slotOpts)
         const candidateDir = computeRemoteInstallDir(
           ORCAD_INSTALL_MODEL,
           userDataPath,
           candidateVersion
         )
-        const runtime = await resolveOrcadSlotRuntime(options, candidateDir)
+        const runtime = await resolveLoftdSlotRuntime(options, candidateDir)
         if (!runtime) {
           return refuse(`candidate slot ${candidateVersion} is missing its runtime executable.`)
         }
@@ -137,13 +137,13 @@ export async function executeSupervisedOrcadCutover(options: {
         }
 
         const startedAt = new Date()
-        let transaction = withOrcadActivationIncumbentStopped(
-          createOrcadActivationTransaction({
+        let transaction = withLoftdActivationIncumbentStopped(
+          createLoftdActivationTransaction({
             transactionId: randomUUID(),
             candidateVersion,
             appVersion: intent.candidateAppVersion,
             recordBefore,
-            snapshotDirName: orcadSnapshotDirName(candidateVersion, startedAt.getTime()),
+            snapshotDirName: loftdSnapshotDirName(candidateVersion, startedAt.getTime()),
             now: startedAt
           }),
           startedAt
@@ -152,24 +152,24 @@ export async function executeSupervisedOrcadCutover(options: {
         let journaling = Promise.resolve()
         const journal = (next: typeof transaction): Promise<void> => {
           transaction = next
-          journaling = journaling.then(() => writeOrcadActivationTransaction(slotOpts, next))
+          journaling = journaling.then(() => writeLoftdActivationTransaction(slotOpts, next))
           return journaling
         }
         await journal(transaction)
         lock.retainOnError()
-        await consumePendingOrcadActivationIntent(userDataPath)
+        await consumePendingLoftdActivationIntent(userDataPath)
 
         // The identity write of a candidate that already ended must land before settlement drains the journal.
         let arming: Promise<void> | undefined
         const settle = async (
           why: string,
           launched: boolean,
-          restoredResult: SupervisedOrcadCutoverResult
-        ): Promise<SupervisedOrcadCutoverResult> => {
+          restoredResult: SupervisedLoftdCutoverResult
+        ): Promise<SupervisedLoftdCutoverResult> => {
           await arming?.catch(() => undefined)
           await journaling.catch(() => undefined)
           unreserve()
-          const settled = await settleUnactivatedOrcadCandidate({
+          const settled = await settleUnactivatedLoftdCandidate({
             slotOpts,
             userDataPath,
             intent,
@@ -182,7 +182,7 @@ export async function executeSupervisedOrcadCutover(options: {
           log(`[serve] Server update to ${intent.candidateAppVersion} was not applied: ${why}`)
           return settled.restored ? restoredResult : { kind: 'fenced', reason: settled.reason }
         }
-        const rolledBack: SupervisedOrcadCutoverResult = { kind: 'rolled-back' }
+        const rolledBack: SupervisedLoftdCutoverResult = { kind: 'rolled-back' }
 
         if (isStopped()) {
           return settle('the server was stopped before the cutover.', false, {
@@ -195,7 +195,7 @@ export async function executeSupervisedOrcadCutover(options: {
         } catch (error) {
           return settle(`the profile is in use: ${errorMessage(error)}`, false, rolledBack)
         }
-        const captured = await captureOrcadActivationSnapshot(
+        const captured = await captureLoftdActivationSnapshot(
           slotOpts,
           transaction,
           effectiveRecordBefore
@@ -204,14 +204,14 @@ export async function executeSupervisedOrcadCutover(options: {
           const detail = captured.reason ? `: ${captured.reason}` : ''
           return settle(`profile state could not be snapshotted${detail}.`, false, rolledBack)
         }
-        await journal(withOrcadActivationSnapshot(transaction, captured.state, new Date()))
+        await journal(withLoftdActivationSnapshot(transaction, captured.state, new Date()))
         if (isStopped()) {
           return settle('the server was stopped during the cutover.', false, {
             kind: 'interrupted'
           })
         }
 
-        const spec = orcadServeProcessSpec(
+        const spec = loftdServeProcessSpec(
           {
             kind: 'orcad',
             runtime: runtime.runtime,
@@ -236,26 +236,26 @@ export async function executeSupervisedOrcadCutover(options: {
           transactionId: transaction.transactionId,
           spawnChild: options.spawnChild,
           expected: { buildHash: intent.buildHash, fullVersion: candidateVersion },
-          timeoutMs: resolveOrcadActivationReadinessTimeout(
+          timeoutMs: resolveLoftdActivationReadinessTimeout(
             options.readinessTimeoutMs,
-            ORCAD_STARTUP_READINESS_TIMEOUT_MS
+            LOFTD_STARTUP_READINESS_TIMEOUT_MS
           ),
           // Journaled before the child may take the profile, so recovery can stop exactly this process.
           beforeArm: (child) =>
             (arming = (async () => {
               const candidateProcess =
-                child.pid === undefined ? null : await readOrcadCandidateProcess(child.pid)
+                child.pid === undefined ? null : await readLoftdCandidateProcess(child.pid)
               if (!candidateProcess) {
                 throw new Error('the candidate process could not be identified.')
               }
               await journal(
-                withOrcadActivationCandidateProcess(transaction, candidateProcess, new Date())
+                withLoftdActivationCandidateProcess(transaction, candidateProcess, new Date())
               )
               reservation?.releaseOnceOwnedBy(candidateProcess)
             })()),
           commit: () =>
             (commit = journaling.then(() =>
-              commitActivatedOrcadSlot({
+              commitActivatedLoftdSlot({
                 slotOpts,
                 userDataPath,
                 intent,

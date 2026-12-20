@@ -1,10 +1,10 @@
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import type {
   MessagePriority,
   MessageType
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import {
   isFederatedRelaySender,
   reconcileLifecycleMessage
@@ -41,7 +41,7 @@ type SendReceipt = <T extends object>(receipt: T) => T & { warnings?: SendRecipi
 
 export function sendPointToPointMessage(args: {
   params: SendParamsInput
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   db: OrchestrationDb
   from: string
   to: string
@@ -115,7 +115,7 @@ export function sendPointToPointMessage(args: {
       from,
       to,
       // Keep the chat the sender addressed before routing to the Run or Dispatch mailbox.
-      addressedSession: parseOrcaSessionAddress(params.to) ?? undefined,
+      addressedSession: parseLoftSessionAddress(params.to) ?? undefined,
       subject: params.subject,
       body: params.body,
       type: messageType,

@@ -5,12 +5,12 @@ import {
 } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { encodePairingOffer } from '../../../shared/remote-runtime/pairing/pairing'
-import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
-import type { WslOrcadLaunch } from './wsl-loftd-launch-contract'
-import { resolveWslOrcadPairing } from './wsl-loftd-pairing-identity'
-import { recoverWslOrcad } from './wsl-loftd-liveness-recovery'
-import { WslOrcadReconnectBackoff } from './wsl-loftd-reconnect-backoff'
-import type { WslOrcadConnectionStatus } from './wsl-loftd-connection-status'
+import { LoftdManagedIdentityError } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
+import type { WslLoftdLaunch } from './wsl-loftd-launch-contract'
+import { resolveWslLoftdPairing } from './wsl-loftd-pairing-identity'
+import { recoverWslLoftd } from './wsl-loftd-liveness-recovery'
+import { WslLoftdReconnectBackoff } from './wsl-loftd-reconnect-backoff'
+import type { WslLoftdConnectionStatus } from './wsl-loftd-connection-status'
 
 const readiness: ServeReadiness = {
   runtimeId: 'runtime-new',
@@ -20,7 +20,7 @@ const readiness: ServeReadiness = {
   pairing: { available: false, reason: 'disabled_by_operator', guidance: 'enrolled clients only' }
 }
 
-const launch: Extract<WslOrcadLaunch, { outcome: 'ready' }> = {
+const launch: Extract<WslLoftdLaunch, { outcome: 'ready' }> = {
   outcome: 'ready',
   distro: 'Ubuntu',
   distroId: null,
@@ -44,7 +44,7 @@ const paired: PairingOffer = {
 const foreign = async () => ({ verdict: 'foreign' as const, detail: 'socket closed (1006)' })
 
 async function refusal(ready: typeof launch): Promise<unknown> {
-  return resolveWslOrcadPairing(ready, 41000, paired, foreign).then(
+  return resolveWslLoftdPairing(ready, 41000, paired, foreign).then(
     () => null,
     (error: unknown) => error
   )
@@ -55,7 +55,7 @@ async function refusal(ready: typeof launch): Promise<unknown> {
 describe("a pinned WSL host's foreign answer after its key file changed", () => {
   it('is sealed with the WSL wording only when the key had already changed', async () => {
     const sealed = await refusal({ ...launch, pairedKeyChanged: true })
-    expect(sealed).toBeInstanceOf(OrcadManagedIdentityError)
+    expect(sealed).toBeInstanceOf(LoftdManagedIdentityError)
     expect(sealed).toMatchObject({ sealed: true })
     expect(sealed).toHaveProperty(
       'message',
@@ -83,12 +83,12 @@ describe("a pinned WSL host's foreign answer after its key file changed", () => 
 
   it('reaches liveness recovery as failed, with no backoff retry', async () => {
     const sealed = await refusal({ ...launch, pairedKeyChanged: true })
-    const published: WslOrcadConnectionStatus[] = []
+    const published: WslLoftdConnectionStatus[] = []
     let ensures = 0
-    const verdict = await recoverWslOrcad(
+    const verdict = await recoverWslLoftd(
       {
         distro: 'Ubuntu',
-        backoff: new WslOrcadReconnectBackoff(() => 0),
+        backoff: new WslLoftdReconnectBackoff(() => 0),
         now: () => 0,
         current: () => true,
         wait: async () => {},

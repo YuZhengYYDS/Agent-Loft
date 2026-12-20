@@ -1,10 +1,10 @@
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { OrcadRemoteContext } from '../install/loftd-remote-context'
+import type { LoftdRemoteContext } from '../install/loftd-remote-context'
 
 const mocks = vi.hoisted(() => ({
-  deployOrcad: vi.fn(),
+  deployLoftd: vi.fn(),
   execCommand: vi.fn(),
   spawnProcess: vi.fn(),
   listConfirmedRunningWslDistros: vi.fn(),
@@ -21,7 +21,7 @@ vi.mock('../../wsl/discovery/wsl-background-distro-gate', () => ({
 vi.mock('../../../shared/shell/launch/posix-stdout-fence', () => ({
   buildPosixStdoutFence: (command: string) => ({ command, readStdout: (out: string) => out })
 }))
-vi.mock('../install/loftd-remote-deploy', () => ({ deployOrcad: mocks.deployOrcad }))
+vi.mock('../install/loftd-remote-deploy', () => ({ deployLoftd: mocks.deployLoftd }))
 vi.mock('../../../shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ getVersion: () => '1.0.0' })
 }))
@@ -29,39 +29,39 @@ vi.mock('../../../shared/remote-runtime/host-catalog/runtime-environments', () =
   redactRuntimeEnvironment: (environment: unknown) => environment
 }))
 vi.mock('../../loftd/artifact-slots/loftd-artifact-materializer', () => ({
-  materializeOrcadArtifact: vi.fn()
+  materializeLoftdArtifact: vi.fn()
 }))
-vi.mock('./loftd-already-active-wake', () => ({ wakeAlreadyActiveOrcad: async () => false }))
+vi.mock('./loftd-already-active-wake', () => ({ wakeAlreadyActiveLoftd: async () => false }))
 vi.mock('./loftd-managed-update-deferrals', () => ({
-  clearManagedOrcadUpdateDeferral: vi.fn(),
-  recordManagedOrcadUpdateDeferral: vi.fn()
+  clearManagedLoftdUpdateDeferral: vi.fn(),
+  recordManagedLoftdUpdateDeferral: vi.fn()
 }))
 vi.mock('./loftd-managed-runtime-context', () => ({
-  isForceableOrcadDeferral: () => false,
-  managedOrcadSlot: () => ({}),
-  probeManagedOrcadReadiness: async () => ({ ready: true }),
-  resolveLinkedOrcadContext: vi.fn()
+  isForceableLoftdDeferral: () => false,
+  managedLoftdSlot: () => ({}),
+  probeManagedLoftdReadiness: async () => ({ ready: true }),
+  resolveLinkedLoftdContext: vi.fn()
 }))
 vi.mock('./loftd-managed-version-gc', () => ({
-  pruneManagedOrcadVersions: vi.fn(),
-  pruneSupersededOrcadCandidates: vi.fn()
+  pruneManagedLoftdVersions: vi.fn(),
+  pruneSupersededLoftdCandidates: vi.fn()
 }))
 vi.mock('./loftd-managed-update-failure-memory', () => ({
-  clearOrcadUpdateFailedThisLaunch: vi.fn()
+  clearLoftdUpdateFailedThisLaunch: vi.fn()
 }))
 vi.mock('./loftd-terminal-census-client', () => ({ collectManagedTerminalCensus: vi.fn() }))
 vi.mock('../activation/loftd-fenced-stop', () => ({
   updateTerminalCounts: () => ({ countFirst: async () => ({}) })
 }))
 vi.mock('./loftd-maintenance-pairing-refresh', () => ({
-  refreshMaintainedOrcadPairing: async () => ({ id: 'env-1' })
+  refreshMaintainedLoftdPairing: async () => ({ id: 'env-1' })
 }))
 vi.mock('./loftd-managed-lifecycle', () => ({
-  withManagedOrcadLifecycle: vi.fn(),
+  withManagedLoftdLifecycle: vi.fn(),
   followLaunchedServerPort: vi.fn()
 }))
 
-import { runManagedOrcadUpdate } from './loftd-runtime-maintenance'
+import { runManagedLoftdUpdate } from './loftd-runtime-maintenance'
 
 const WSL_PROBE =
   '5.15.0-microsoft-standard-WSL2\n0d9a2c84-3a1f-4f0e-9b7e-2c5d6e7f8a9b\npid:[4026531836]\n'
@@ -85,7 +85,7 @@ function fakeHoldChild() {
 
 type TargetOverrides = { jumpHost?: string; proxyCommand?: string }
 
-function contextFor(host: string, overrides: TargetOverrides): OrcadRemoteContext {
+function contextFor(host: string, overrides: TargetOverrides): LoftdRemoteContext {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runManagedOrcadUpdate reads only these fields once its collaborators are mocked.
   return {
     activationRecord: {},
@@ -95,17 +95,17 @@ function contextFor(host: string, overrides: TargetOverrides): OrcadRemoteContex
     remoteHome: '/home/u',
     target: { id: 't1', label: 'WSL', host, port: 22, username: 'u', ...overrides },
     userDataDir: '/home/u/.orca'
-  } as unknown as OrcadRemoteContext
+  } as unknown as LoftdRemoteContext
 }
 
 function runUpdate(host: string, overrides: TargetOverrides = {}, signal?: AbortSignal) {
   const managed = { environment: { id: 'env-1' }, deployment: { remotePort: 1 } }
-  return runManagedOrcadUpdate(
+  return runManagedLoftdUpdate(
     '/tmp/user-data',
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only environment.id and deployment.remotePort are read.
-    managed as unknown as Parameters<typeof runManagedOrcadUpdate>[1],
+    managed as unknown as Parameters<typeof runManagedLoftdUpdate>[1],
     contextFor(host, overrides),
-    { localOrcadDir: '/tmp/orcad', signal }
+    { localLoftdDir: '/tmp/orcad', signal }
   )
 }
 
@@ -129,7 +129,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
 
   it('holds a loopback WSL distro for the deploy and releases it afterwards', async () => {
     let heldDuringDeploy = false
-    mocks.deployOrcad.mockImplementation(async () => {
+    mocks.deployLoftd.mockImplementation(async () => {
       heldDuringDeploy = child !== undefined && !child.stdin.writableEnded
       return { outcome: 'already-active', fullVersion: 'v2' }
     })
@@ -142,7 +142,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
   })
 
   it('releases the hold when the deploy fails', async () => {
-    mocks.deployOrcad.mockRejectedValue(new Error('connection closed'))
+    mocks.deployLoftd.mockRejectedValue(new Error('connection closed'))
 
     await expect(runUpdate('127.0.0.1')).rejects.toThrow('connection closed')
 
@@ -150,7 +150,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
   })
 
   it('does not probe or hold WSL for a non-loopback host', async () => {
-    mocks.deployOrcad.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
+    mocks.deployLoftd.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
 
     await expect(runUpdate('build-box.example.com')).resolves.toMatchObject({
       outcome: 'already-current'
@@ -166,7 +166,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
     ['a proxy command', 'win32', { proxyCommand: 'nc %h %p' }]
   ] as const)('does not probe or hold WSL through %s', async (_name, os, overrides) => {
     Object.defineProperty(process, 'platform', { value: os })
-    mocks.deployOrcad.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
+    mocks.deployLoftd.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
 
     await expect(runUpdate('localhost', overrides)).resolves.toMatchObject({
       outcome: 'already-current'
@@ -181,7 +181,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
     mocks.spawnProcess.mockImplementation(() => {
       throw new Error('spawn EPERM')
     })
-    mocks.deployOrcad.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
+    mocks.deployLoftd.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
 
     await expect(runUpdate('localhost')).resolves.toMatchObject({ outcome: 'already-current' })
 
@@ -201,6 +201,6 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
 
     await expect(runUpdate('localhost', {}, cancel.signal)).rejects.toThrow('canceled')
 
-    expect(mocks.deployOrcad).not.toHaveBeenCalled()
+    expect(mocks.deployLoftd).not.toHaveBeenCalled()
   })
 })

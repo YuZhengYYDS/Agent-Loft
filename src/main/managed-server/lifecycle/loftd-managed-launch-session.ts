@@ -1,36 +1,36 @@
-import type { OrcadManagedRestartResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import type { LoftdManagedRestartResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
-  orcadLaunchSshSessionProbeCommand,
-  parseOrcadLaunchSshSession,
-  recordsOrcadLaunchSshSession,
-  type OrcadLaunchSshSession
+  loftdLaunchSshSessionProbeCommand,
+  parseLoftdLaunchSshSession,
+  recordsLoftdLaunchSshSession,
+  type LoftdLaunchSshSession
 } from '../install/loftd-launch-ssh-session'
-import { withManagedOrcadLifecycle } from './loftd-managed-lifecycle'
+import { withManagedLoftdLifecycle } from './loftd-managed-lifecycle'
 import {
-  managedOrcadInstallDir,
-  managedOrcadSlot,
-  requireManagedOrcadEnvironment,
-  requireManagedOrcadInfrastructure,
-  resolveLinkedOrcadContext
+  managedLoftdInstallDir,
+  managedLoftdSlot,
+  requireManagedLoftdEnvironment,
+  requireManagedLoftdInfrastructure,
+  resolveLinkedLoftdContext
 } from './loftd-managed-runtime-context'
-import { resolveOrcadRemoteContext } from '../install/loftd-remote-context'
+import { resolveLoftdRemoteContext } from '../install/loftd-remote-context'
 
-import { rebuildOrcadManagedTunnel } from './loftd-managed-tunnel'
-import { wakeStoppedManagedOrcad } from './loftd-managed-wake'
-import { orcadSlotDir } from '../activation/loftd-recovery-slot'
-import { execOrcadRemote } from '../install/loftd-remote-runtime-control'
+import { rebuildLoftdManagedTunnel } from './loftd-managed-tunnel'
+import { wakeStoppedManagedLoftd } from './loftd-managed-wake'
+import { loftdSlotDir } from '../activation/loftd-recovery-slot'
+import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
 import { collectManagedTerminalCensus } from './loftd-terminal-census-client'
 import { updateTerminalCounts } from '../activation/loftd-fenced-stop'
-import { stopIdleOrcadForRestart } from './loftd-idle-restart-stop'
+import { stopIdleLoftdForRestart } from './loftd-idle-restart-stop'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
-export async function readManagedOrcadLaunchSshSession(
+export async function readManagedLoftdLaunchSshSession(
   userDataPath: string,
   environmentId: string
-): Promise<OrcadLaunchSshSession> {
-  const { deployment } = await requireManagedOrcadEnvironment(userDataPath, environmentId)
-  const { connectionManager, targetStore } = requireManagedOrcadInfrastructure()
+): Promise<LoftdLaunchSshSession> {
+  const { deployment } = await requireManagedLoftdEnvironment(userDataPath, environmentId)
+  const { connectionManager, targetStore } = requireManagedLoftdInfrastructure()
   const target = targetStore.getTarget(deployment.sshTargetId)
   // Background checks must not reconnect hosts the user left.
   const connection =
@@ -40,20 +40,20 @@ export async function readManagedOrcadLaunchSshSession(
   if (!target || !connection) {
     return 'unverifiable'
   }
-  const context = await resolveOrcadRemoteContext(target, connection)
-  if (!recordsOrcadLaunchSshSession(context.host)) {
+  const context = await resolveLoftdRemoteContext(target, connection)
+  if (!recordsLoftdLaunchSshSession(context.host)) {
     return 'not-applicable'
   }
   const active = context.activationRecord.active
   if (!active) {
     return 'not-recorded'
   }
-  return parseOrcadLaunchSshSession(
-    await execOrcadRemote(
+  return parseLoftdLaunchSshSession(
+    await execLoftdRemote(
       { conn: context.connection, host: context.host },
-      orcadLaunchSshSessionProbeCommand(
+      loftdLaunchSshSessionProbeCommand(
         context.host,
-        managedOrcadInstallDir(context, active),
+        managedLoftdInstallDir(context, active),
         context.userDataDir
       )
     )
@@ -61,15 +61,15 @@ export async function readManagedOrcadLaunchSshSession(
 }
 
 /** Restart only without terminals: surviving daemons retain the old SSH-session attribution. */
-export async function restartManagedOrcadEnvironment(
+export async function restartManagedLoftdEnvironment(
   userDataPath: string,
   selector: string
-): Promise<OrcadManagedRestartResult> {
-  return await withManagedOrcadLifecycle(
+): Promise<LoftdManagedRestartResult> {
+  return await withManagedLoftdLifecycle(
     userDataPath,
     selector,
     async ({ environment, deployment }) => {
-      const context = await resolveLinkedOrcadContext(environment, deployment)
+      const context = await resolveLinkedLoftdContext(environment, deployment)
       if (!context.activationRecord.active) {
         const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
         return {
@@ -98,8 +98,8 @@ export async function restartManagedOrcadEnvironment(
           liveRelays: census.liveRelays
         }
       }
-      const slot = managedOrcadSlot(context, deployment.remotePort)
-      const stopped = await stopIdleOrcadForRestart(slot, counts)
+      const slot = managedLoftdSlot(context, deployment.remotePort)
+      const stopped = await stopIdleLoftdForRestart(slot, counts)
       if (stopped.state === 'terminals-running') {
         return {
           outcome: 'terminals-running',
@@ -111,7 +111,7 @@ export async function restartManagedOrcadEnvironment(
         return { outcome: 'not-restarted', reason: stopped.reason }
       }
       // Wake even when daemon retirement failed: the stopped server cannot serve clients.
-      const wake = await wakeStoppedManagedOrcad(slot)
+      const wake = await wakeStoppedManagedLoftd(slot)
       if (wake.outcome !== 'started' && wake.outcome !== 'serving') {
         const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
         return {
@@ -127,16 +127,16 @@ export async function restartManagedOrcadEnvironment(
         }
       }
       // Restart may bind a different port than the existing forward.
-      await rebuildOrcadManagedTunnel(userDataPath, environment.id)
-      const dir = orcadSlotDir(slot, stopped.version)
+      await rebuildLoftdManagedTunnel(userDataPath, environment.id)
+      const dir = loftdSlotDir(slot, stopped.version)
       if (stopped.state === 'daemon-kept') {
         // A retained daemon keeps old attribution, so preserve the warning.
         return { outcome: 'not-restarted', reason: stopped.reason }
       }
-      const session = parseOrcadLaunchSshSession(
-        await execOrcadRemote(
+      const session = parseLoftdLaunchSshSession(
+        await execLoftdRemote(
           slot,
-          orcadLaunchSshSessionProbeCommand(slot.host, dir, slot.userDataDir)
+          loftdLaunchSshSessionProbeCommand(slot.host, dir, slot.userDataDir)
         )
       )
       if (session === 'exited') {

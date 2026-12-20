@@ -1,7 +1,7 @@
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { StructuredAgentSessionHostRequest } from '../../agent-session/installation/structured-agent-session-runtime'
 import { backfillInstalledBotBackgroundChats } from '../../../bots/bot-background-chat-backfill'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import { resolveWorktreeHostRouting } from '../catalog/worktree-launch-host-repo'
@@ -27,7 +27,7 @@ import type { TabPerson } from '../../../bots/team-share/teammate-rules'
 import { loadWorktreePsHelpers, worktreePsView } from './worktree-ps-viewer'
 import { structuredHostBotChatSweeps } from './structured-host-bot-chat-sweeps'
 
-export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEvents {
+export abstract class LoftRuntimeWithGetWorktreePs extends RuntimeChatWorkerEvents {
   protected readonly workerAutoReleaseActivity = new WorkerAutoReleaseActivity(
     () => this._orchestrationDb
   )
@@ -300,7 +300,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
         backfillBotBackgroundChats: () =>
           backfillInstalledBotBackgroundChats(() => this.wiredBots()),
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: OrcaRuntimeService is the concrete subclass of OrcaRuntimeWithGetWorktreePs.
-        ...structuredHostBotChatSweeps(this as unknown as OrcaRuntimeService),
+        ...structuredHostBotChatSweeps(this as unknown as LoftRuntimeService),
         redriveRestoredStructuredMail: () => this.redriveRestoredStructuredMail()
       },
       request

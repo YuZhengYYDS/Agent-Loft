@@ -2,12 +2,12 @@ import { join, basename } from 'node:path'
 import { mkdirSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import {
-  dropInheritedOrcaFishHistory,
+  dropInheritedLoftFishHistory,
   fishHistorySessionName,
   isSafeFishHistorySession,
   resolveFishHistoryDir
 } from './fish-history-session'
-import { dropInheritedOrcaHistFile } from './worktree-history-file-path'
+import { dropInheritedLoftHistFile } from './worktree-history-file-path'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { toLinuxPath } from '../../../shared/file-access/wsl-paths'
 import { getHistoryRoot, getHistoryRootWsl } from './terminal-history-paths'
@@ -208,8 +208,8 @@ export function injectHistoryEnv(
   // Nested Orca launches inherit this value; clear it before any early return to prevent history leaks.
   delete spawnEnv.AGENT_LOFT_HISTFILE
   delete spawnEnv.ORCA_HISTFILE
-  dropInheritedOrcaFishHistory(spawnEnv)
-  dropInheritedOrcaHistFile(spawnEnv)
+  dropInheritedLoftFishHistory(spawnEnv)
+  dropInheritedLoftHistFile(spawnEnv)
 
   const shell = resolveShellKind(shellPath)
   const result: HistoryInjectionResult = {
@@ -269,7 +269,7 @@ export function injectWslFishHistoryEnv(
   wslDistro: string
 ): string | null {
   // Drop inherited Orca sessions even when the caller did not run injectHistoryEnv first.
-  dropInheritedOrcaFishHistory(spawnEnv)
+  dropInheritedLoftFishHistory(spawnEnv)
   if (spawnEnv.fish_history) {
     return null
   }

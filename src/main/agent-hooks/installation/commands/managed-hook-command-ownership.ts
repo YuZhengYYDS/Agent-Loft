@@ -1,6 +1,6 @@
 import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from './windows-native-hook-executable'
 import { parseWindowsGuardedCmdHookCommand } from './windows-guarded-cmd-hook-command'
-import { isOrcaPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
+import { isLoftPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
 import { POSIX_HOOK_ASYNC_FLAG } from './posix-hook-command'
 import { HOOK_PARENT_CAPTURE } from '../scripts/hook-process-capture'
 import {
@@ -108,7 +108,7 @@ function isManagedNativeExecutableCommand(command: string, agentName: string): b
   return args.length === 1 || (args.length === 2 && /^[A-Za-z0-9_.-]+$/.test(args[1]))
 }
 
-function isOrcaPowerShellTail(tail: string): boolean {
+function isLoftPowerShellTail(tail: string): boolean {
   let rest = tail.trim()
   if (rest.startsWith(';')) {
     rest = rest.slice(1).trimStart()
@@ -162,15 +162,15 @@ function isManagedPowerShellScript(script: string, scriptNames: ReadonlySet<stri
     return (
       isManagedScriptPathValue(firstPath, scriptNames) &&
       isManagedScriptPathValue(secondPath, scriptNames) &&
-      isOrcaPowerShellTail(literalMatch[3])
+      isLoftPowerShellTail(literalMatch[3])
     )
   }
 
   const homeMatch = trimmed.match(POWERSHELL_HOME_BRANCH)
-  return homeMatch !== null && scriptNames.has(homeMatch[1]) && isOrcaPowerShellTail(homeMatch[2])
+  return homeMatch !== null && scriptNames.has(homeMatch[1]) && isLoftPowerShellTail(homeMatch[2])
 }
 
-function isOrcaPosixFallback(fallback: string): boolean {
+function isLoftPosixFallback(fallback: string): boolean {
   let rest = fallback.trim()
   rest = rest.replace(/^printf[ \t]+'%s\\n'[ \t]+'[^']*'(?:\\''[^']*')*;\s*/, '')
   rest = rest.replace(/^printf[ \t]+'\{\}\\n';\s*/, '')
@@ -194,16 +194,16 @@ function isOrcaPosixFallback(fallback: string): boolean {
   )
 }
 
-function isOrcaRuntimeHomeFallback(fallback: string): boolean {
+function isLoftRuntimeHomeFallback(fallback: string): boolean {
   const match = fallback
     .trim()
     .match(
       /^case\s+"\$\{OSTYPE-\}"\s+in\s+msys\*\|cygwin\*\|win32\*\)\s+([\s\S]+?)\s+;;\s+\*\)\s+([\s\S]+?)\s+;;\s+esac$/
     )
-  return match !== null && isOrcaPosixFallback(match[1]) && isOrcaPosixFallback(match[2])
+  return match !== null && isLoftPosixFallback(match[1]) && isLoftPosixFallback(match[2])
 }
 
-function isOrcaRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
+function isLoftRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
   const outer = branch
     .trim()
     .match(
@@ -213,9 +213,9 @@ function isOrcaRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet
     outer !== null &&
     isManagedScriptPath(outer[1], scriptNames) &&
     isManagedPowerShellEncodedCommand(outer[2], scriptNames) &&
-    isOrcaPosixFallback(outer[3]) &&
+    isLoftPosixFallback(outer[3]) &&
     isManagedScriptPath(outer[4], scriptNames) &&
-    isOrcaPosixFallback(outer[5])
+    isLoftPosixFallback(outer[5])
   )
 }
 
@@ -229,7 +229,7 @@ function isManagedPosixIfWrapper(command: string, scriptNames: ReadonlySet<strin
   let hasManagedBranch = false
   while (rest.length > 0) {
     if (!isFirst && rest.startsWith('; else ')) {
-      return hasManagedBranch && isOrcaPosixFallback(rest.slice('; else '.length))
+      return hasManagedBranch && isLoftPosixFallback(rest.slice('; else '.length))
     }
     if (!isFirst) {
       if (!rest.startsWith('; elif ')) {
@@ -250,7 +250,7 @@ function isManagedPosixIfWrapper(command: string, scriptNames: ReadonlySet<strin
       nextElif !== -1 && (nextElse === -1 || nextElif < nextElse) ? nextElif : nextElse
     const body = nextIdx === -1 ? afterThen : afterThen.slice(0, nextIdx)
     if (
-      !isOrcaPosixCondition(condition, (path) => isManagedScriptPath(path, scriptNames)) ||
+      !isLoftPosixCondition(condition, (path) => isManagedScriptPath(path, scriptNames)) ||
       !isManagedDirectShellCommand(body, scriptNames)
     ) {
       return false
@@ -279,8 +279,8 @@ function isManagedPosixWrapperCommand(command: string, scriptNames: ReadonlySet<
   )
   if (runtimeHomeMatch) {
     return (
-      isOrcaRuntimeHomeFallback(runtimeHomeMatch[1]) &&
-      isOrcaRuntimeHomeWindowsBranch(runtimeHomeMatch[2], scriptNames) &&
+      isLoftRuntimeHomeFallback(runtimeHomeMatch[1]) &&
+      isLoftRuntimeHomeWindowsBranch(runtimeHomeMatch[2], scriptNames) &&
       isManagedPosixIfWrapper(runtimeHomeMatch[3], scriptNames)
     )
   }

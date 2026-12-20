@@ -147,7 +147,7 @@ describe('the chat-lineage stamp', () => {
     const stamped = start({ kind: 'system' }, { chatLineage: true })
     bind(stamped, `orca_session_id:${sessionId}`)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a well-formed Orca session id.
-    const creator = { kind: 'session', orcaSessionId: sessionId } as Parameters<
+    const creator = { kind: 'session', loftSessionId: sessionId } as Parameters<
       OrchestrationDb['creatorStartsChatWorkers']
     >[0]
     expect(db.creatorStartsChatWorkers(creator)).toBe(true)

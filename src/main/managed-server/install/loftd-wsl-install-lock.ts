@@ -1,4 +1,4 @@
-import type { OrcadHostTransport } from './loftd-host-transport'
+import type { LoftdHostTransport } from './loftd-host-transport'
 import { startInstallLockHolder, type InstallLockHolder } from './remote-install-lock-holder'
 import {
   installLockFenceStatement,
@@ -11,7 +11,7 @@ import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/re
  * fence every install command on it. Null keeps today's unbacked lock. */
 export async function holdInstallLock(
   options: {
-    conn: OrcadHostTransport
+    conn: LoftdHostTransport
     host: RemoteHostPlatform
     localWslHost?: boolean
     signal?: AbortSignal
@@ -20,7 +20,7 @@ export async function holdInstallLock(
   owner: { fileName: string; token: string }
 ): Promise<{
   holder: InstallLockHolder | null
-  conn: OrcadHostTransport
+  conn: LoftdHostTransport
   signal: AbortSignal | undefined
   releaseGate: string
   holderLost?: AbortSignal

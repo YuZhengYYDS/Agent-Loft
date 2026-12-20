@@ -215,7 +215,7 @@ export async function acquireCodexStructuredSession(input: {
               connection: acquisition.connection,
               error,
               // A previously unproven Orca close still owns this exit.
-              ...(exit?.expected ? { closedByOrca: true as const } : {}),
+              ...(exit?.expected ? { closedByLoft: true as const } : {}),
               ...(deps.logger ? { logger: deps.logger } : {}),
               prompts: acquisition.prompts,
               ...(deps.onEvent ? { onEvent: deps.onEvent } : {})

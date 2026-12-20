@@ -1,21 +1,21 @@
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import {
-  orcadMigrationOwnerMatchesScope,
-  type OrcadMigrationSourceScope
+  loftdMigrationOwnerMatchesScope,
+  type LoftdMigrationSourceScope
 } from '../catalog/loftd-source-scope'
 
 export function collectOwnedTerminalTabIds(
   session: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope
+  scope: LoftdMigrationSourceScope
 ): Set<string> {
   const tabIds = new Set(
     Object.entries(session.tabsByWorktree ?? {}).flatMap(([ownerKey, tabs]) =>
-      orcadMigrationOwnerMatchesScope(ownerKey, scope) ? tabs.map((tab) => tab.id) : []
+      loftdMigrationOwnerMatchesScope(ownerKey, scope) ? tabs.map((tab) => tab.id) : []
     )
   )
   for (const [ownerKey, tabs] of Object.entries(session.unifiedTabs ?? {})) {
-    if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (!loftdMigrationOwnerMatchesScope(ownerKey, scope)) {
       continue
     }
     for (const tab of tabs) {
@@ -28,7 +28,7 @@ export function collectOwnedTerminalTabIds(
   return tabIds
 }
 /** The terminal gate proves exit; move layouts without relay handles so destination shells start fresh. */
-export function dropOrcadMigrationTerminalBindings(fragment: WorkspaceSessionState): void {
+export function dropLoftdMigrationTerminalBindings(fragment: WorkspaceSessionState): void {
   for (const tabs of Object.values(fragment.tabsByWorktree ?? {})) {
     for (const tab of tabs) {
       tab.ptyId = null

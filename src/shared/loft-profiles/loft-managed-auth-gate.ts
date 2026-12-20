@@ -1,21 +1,21 @@
-import type { OrcaCloudCapabilities } from './loft-cloud-capabilities'
+import type { LoftCloudCapabilities } from './loft-cloud-capabilities'
 import type {
-  OrcaCloudOrgSummary,
-  OrcaProfileAuthState,
-  OrcaProfileAuthStatus,
-  OrcaProfileCloudSummary
+  LoftCloudOrgSummary,
+  LoftProfileAuthState,
+  LoftProfileAuthStatus,
+  LoftProfileCloudSummary
 } from './loft-profiles'
 import {
   DEFAULT_MANAGED_OFFLINE_GRACE_HOURS,
-  type OrcaManagedAuthGateState,
-  type OrcaManagedPolicyLoadState
+  type LoftManagedAuthGateState,
+  type LoftManagedPolicyLoadState
 } from './loft-managed-policy'
 
 export const MAX_CLOCK_ROLLBACK_TOLERANCE_MS = 5 * 60 * 1000
 
 /** True if the user holds membership in at least one allowed organization (even if not yet active). */
 export function hasAllowedOrgMembership(
-  organizations: readonly OrcaCloudOrgSummary[] | undefined,
+  organizations: readonly LoftCloudOrgSummary[] | undefined,
   activeOrgId: string | undefined,
   allowedOrgIds: readonly string[] | undefined
 ): boolean {
@@ -31,7 +31,7 @@ export function hasAllowedOrgMembership(
 
 /** True only when an allowed organization is actively selected and governing the session. */
 export function sessionMatchesAllowedOrgs(
-  organizations: readonly OrcaCloudOrgSummary[] | undefined,
+  organizations: readonly LoftCloudOrgSummary[] | undefined,
   activeOrgId: string | undefined,
   allowedOrgIds: readonly string[] | undefined
 ): boolean {
@@ -52,7 +52,7 @@ export function sessionMatchesAllowedOrgs(
 }
 
 export function findPreferredAllowedOrgId(
-  organizations: readonly OrcaCloudOrgSummary[] | undefined,
+  organizations: readonly LoftCloudOrgSummary[] | undefined,
   activeOrgId: string | undefined,
   allowedOrgIds: readonly string[] | undefined
 ): string | undefined {
@@ -67,15 +67,15 @@ export function findPreferredAllowedOrgId(
 }
 
 export function evaluateManagedAuthGate(
-  loadState: OrcaManagedPolicyLoadState,
+  loadState: LoftManagedPolicyLoadState,
   auth: {
-    state: OrcaProfileAuthState
-    cloud?: OrcaProfileCloudSummary
-    organizations?: OrcaCloudOrgSummary[]
-    capabilities?: OrcaCloudCapabilities
+    state: LoftProfileAuthState
+    cloud?: LoftProfileCloudSummary
+    organizations?: LoftCloudOrgSummary[]
+    capabilities?: LoftCloudCapabilities
   },
   now = Date.now()
-): OrcaManagedAuthGateState | undefined {
+): LoftManagedAuthGateState | undefined {
   if (loadState.status === 'none') {
     return undefined
   }
@@ -130,6 +130,6 @@ export function evaluateManagedAuthGate(
   return { ...base, blocked: false }
 }
 
-export function isManagedAuthBlocked(auth: OrcaProfileAuthStatus | null | undefined): boolean {
+export function isManagedAuthBlocked(auth: LoftProfileAuthStatus | null | undefined): boolean {
   return auth?.managedGate?.blocked === true
 }

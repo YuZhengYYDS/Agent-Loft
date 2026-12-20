@@ -1,7 +1,7 @@
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { isTeammatePty } from '../records/pty-audience'
 import { TEAMMATE_HOMES_SESSION_PARTITION } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { OrcaRuntimeWithPtyControllerInventoryListing } from './pty-controller-inventory-listing'
+import { LoftRuntimeWithPtyControllerInventoryListing } from './pty-controller-inventory-listing'
 
 import type * as PtyControllerContract from './runtime-pty-controller-contract'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
@@ -32,7 +32,7 @@ import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import { exitingPtyIdsOf } from '../adoption/unshown-live-terminal-placement'
 import { awaitReattachedTerminalPaint } from '../input/terminal-command-paint-record'
 
-export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInventory extends OrcaRuntimeWithPtyControllerInventoryListing {
+export abstract class LoftRuntimeWithRefreshPtyWorktreeRecordsWithControllerInventory extends LoftRuntimeWithPtyControllerInventoryListing {
   protected async refreshPtyWorktreeRecordsWithControllerInventory(
     resolvedWorktrees: ResolvedWorktree[],
     targetWorktreeId: string | null = null,

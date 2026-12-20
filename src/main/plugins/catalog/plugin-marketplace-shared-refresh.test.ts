@@ -100,7 +100,7 @@ describe('refreshInstalledPluginCatalog', () => {
   const plugin = { kind: 'git' as const, url: 'https://example.com/viewer.git', ref: 'main' }
 
   function setup(options: {
-    offered?: { version: string; minimumOrca: string } | 'no-listing'
+    offered?: { version: string; minimumLoft: string } | 'no-listing'
     lookupFails?: boolean
     cached?: boolean
   }) {
@@ -185,7 +185,7 @@ describe('refreshInstalledPluginCatalog', () => {
 
   it('previews a cached newer release this Orca can install without fetching', async () => {
     const { services, refreshSourceShared } = setup({
-      offered: { version: '1.1.0', minimumOrca: '1.0.0' }
+      offered: { version: '1.1.0', minimumLoft: '1.0.0' }
     })
     await refreshInstalledPluginCatalog(services, pluginKey, 50)
     expect(refreshSourceShared).not.toHaveBeenCalled()
@@ -196,10 +196,10 @@ describe('refreshInstalledPluginCatalog', () => {
     ['an unreadable cached listing', { lookupFails: true }],
     [
       'a newer release needing a newer Orca',
-      { offered: { version: '1.1.0', minimumOrca: '9.0.0' } }
+      { offered: { version: '1.1.0', minimumLoft: '9.0.0' } }
     ],
-    ['an older cached release', { offered: { version: '0.9.0', minimumOrca: '1.0.0' } }],
-    ['a non-semver cached release', { offered: { version: 'nightly', minimumOrca: '1.0.0' } }],
+    ['an older cached release', { offered: { version: '0.9.0', minimumLoft: '1.0.0' } }],
+    ['a non-semver cached release', { offered: { version: 'nightly', minimumLoft: '1.0.0' } }],
     ['no cached catalog', { cached: false }]
   ])('waits on the catalog refresh with %s', async (_name, options) => {
     const { services, findPlugin, refreshSourceShared, settle } = setup(options)

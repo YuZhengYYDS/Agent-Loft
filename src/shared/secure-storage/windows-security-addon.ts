@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { basename, dirname, isAbsolute, join, relative, toNamespacedPath } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type * as WindowsSecurityModule from '@agent-loft/windows-security'
-import { ORCAD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/loftd-distribution/loftd-artifacts'
+import { LOFTD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/loftd-distribution/loftd-artifacts'
 import { isBunCompiledExecutable } from '../runtime/bun-compiled-executable'
 
 export type WindowsSecurityAddon = typeof WindowsSecurityModule
@@ -82,10 +82,10 @@ async function loadOnceAsync(): Promise<WindowsSecurity | { error: string }> {
   }
   const failures: string[] = []
   const candidates = [
-    () => join(nativeLookupDirectory, ORCAD_WINDOWS_SECURITY_FILENAME),
+    () => join(nativeLookupDirectory, LOFTD_WINDOWS_SECURITY_FILENAME),
     ...(compiledExecutable
       ? []
-      : [() => join(nativeLookupDirectory, '..', '..', ORCAD_WINDOWS_SECURITY_FILENAME)]),
+      : [() => join(nativeLookupDirectory, '..', '..', LOFTD_WINDOWS_SECURITY_FILENAME)]),
     () =>
       trustedPackagePathAsync(requireFromHere.resolve('@agent-loft/windows-security'), appRoots())
   ]
@@ -119,10 +119,10 @@ function loadOnce(): WindowsSecurity | { error: string } {
   }
   const failures: string[] = []
   const candidates = [
-    () => join(nativeLookupDirectory, ORCAD_WINDOWS_SECURITY_FILENAME),
+    () => join(nativeLookupDirectory, LOFTD_WINDOWS_SECURITY_FILENAME),
     ...(compiledExecutable
       ? []
-      : [() => join(nativeLookupDirectory, '..', '..', ORCAD_WINDOWS_SECURITY_FILENAME)]),
+      : [() => join(nativeLookupDirectory, '..', '..', LOFTD_WINDOWS_SECURITY_FILENAME)]),
     () => trustedPackagePath(requireFromHere.resolve('@agent-loft/windows-security'), appRoots())
   ]
   for (const candidate of candidates) {

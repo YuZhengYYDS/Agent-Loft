@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { win32 as pathWin32 } from 'node:path'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
+import { LOFTD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
 import { readOpenSshDefaultShell } from '../../../shared/shell/launch/openssh-default-shell'
 
 /** Match relay DefaultShell for SSH-managed Windows hosts only; desktop and user-started servers retain their defaults (#9327). */
@@ -11,7 +11,7 @@ export function resolveManagedSshHostLoginShell(
 ): string | undefined {
   if (
     process.platform !== 'win32' ||
-    !(env.AGENT_LOFT_ORCAD_MANAGED_ACTIVATION_ROOT ?? env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV])
+    !(env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV])
   ) {
     return undefined
   }

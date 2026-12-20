@@ -16,7 +16,7 @@ import { windowsRelayConnectCommand } from './ssh-relay-windows-launch-command'
 import { listRemoteInstallBaseDirsCommand } from '../../../managed-server/install/remote-install-gc-listing-command'
 import { joinRemotePath, type RemoteHostPlatform } from '../../remote-host/ssh-remote-platform'
 import { isNodeRuntimeTarget } from '../../../../shared/node-runtime/node-runtime-pin'
-import { orcadNodeRuntimeExecutable } from '../../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import { loftdNodeRuntimeExecutable } from '../../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import {
   nodeRuntimeStoreDir,
   remoteNodeRuntimePresentCommand
@@ -129,7 +129,7 @@ export async function windowsCensusNodePath(
       signal
     }).catch(() => '')
     if (present.trim() === REMOTE_NODE_RUNTIME_READY) {
-      return joinRemotePath(host, runtimeDir, orcadNodeRuntimeExecutable(target))
+      return joinRemotePath(host, runtimeDir, loftdNodeRuntimeExecutable(target))
     }
   }
   return resolveRemoteNodePath(conn, host, { signal }).catch(() => null)

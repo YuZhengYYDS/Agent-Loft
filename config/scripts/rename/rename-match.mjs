@@ -5,6 +5,7 @@ import {
   PLUGIN_SDK_PATTERNS,
   SCHEMES,
   STEM_RE,
+  STRING_COUPLED_KEYS,
   exclusionFor,
   fileKind,
   isExactOnly,
@@ -108,6 +109,96 @@ function isProse(text, s, e) {
   return tail.test(after)
 }
 
+function typeKeyRanges(text) {
+  const out = []
+  const re = /\b(?:Pick|Omit)\s*</g
+  for (const m of text.matchAll(re)) {
+    let i = m.index + m[0].length
+    let depth = 1
+    let paren = 0
+    let bracket = 0
+    let brace = 0
+    let commaPos = -1
+    const n = text.length
+    while (i < n && depth > 0) {
+      const c = text[i]
+      const next = text[i + 1]
+      if (c === '/' && next === '/') {
+        while (i < n && text[i] !== '\n') {
+          i++
+        }
+        continue
+      }
+      if (c === '/' && next === '*') {
+        const close = text.indexOf('*/', i + 2)
+        i = close === -1 ? n : close + 2
+        continue
+      }
+      if (c === "'" || c === '"' || c === '`') {
+        const q = c
+        i++
+        while (i < n && text[i] !== q) {
+          i += text[i] === '\\' ? 2 : 1
+        }
+        i++
+        continue
+      }
+      if (c === '=' && next === '>') {
+        i += 2
+        continue
+      }
+      if (c === '(') {
+        paren++
+      } else if (c === ')') {
+        paren--
+      } else if (c === '[') {
+        bracket++
+      } else if (c === ']') {
+        bracket--
+      } else if (c === '{') {
+        brace++
+      } else if (c === '}') {
+        brace--
+      } else if (paren === 0 && bracket === 0 && brace === 0) {
+        if (c === '<') {
+          depth++
+        } else if (c === '>') {
+          depth--
+          if (depth === 0) {
+            if (commaPos !== -1) {
+              out.push([commaPos + 1, i])
+            }
+            break
+          }
+        } else if (c === ',' && depth === 1 && commaPos === -1) {
+          commaPos = i
+        }
+      }
+      i++
+    }
+  }
+  return out
+}
+
+function isIdentifierStringContext(text, seg, typeKeys) {
+  if (overlaps(typeKeys, seg.start, seg.end)) {
+    return true
+  }
+  const quoteStart = seg.start - 1
+  const quoteEnd = seg.end + 1
+  const before = text.slice(Math.max(0, quoteStart - 80), quoteStart)
+  const after = text.slice(quoteEnd, Math.min(text.length, quoteEnd + 20))
+  // TypeScript indexed-access type: `SomeType['orcaProp']`
+  if (/\b[A-Z][a-z]\w*(?:<[^>\n]*>)?\s*\[\s*$/.test(before) && /^\s*\]/.test(after)) {
+    return true
+  }
+  // Test spy method names: `vi.spyOn(target, 'orcaMethod')` / `jest.spyOn(target, 'orcaMethod')`
+  if (/\bspyOn\s*\([^,\n]+,\s*$/.test(before)) {
+    return true
+  }
+  return false
+}
+
 /**
  * Every Orca match in one file with the stage that renames it (null: no C stage; see `category`).
  * @returns {{start:number,end:number,from:string,to:string|null,stage:string|null,category:string}[]}
@@ -120,6 +211,7 @@ export function analyzeFile(file, text, ctx) {
   // In code only the global and the manifest key are public; a local `orca` variable is renamed with its uses.
   const sdkCode = rangesOf(text, PLUGIN_SDK_PATTERNS.slice(0, 3))
   const frozen = frozenRanges(text, ctx.frozen)
+  const typeKeys = fileKind(file) === 'script' ? typeKeyRanges(text) : []
   const matches = []
   const taken = []
   const add = (m) => {
@@ -237,8 +329,18 @@ export function analyzeFile(file, text, ctx) {
         continue
       }
       const word = wordAt(text, s, e)
-      if (word.text.startsWith('ORCA_') && (ctx.envNames.has(word.text) || word.text === 'ORCA_')) {
-        fixed(word.start, word.end, 'env', `AGENT_LOFT_${word.text.slice(5)}`)
+      const upper = word.text.toUpperCase()
+      if (
+        (upper.startsWith('ORCA_') || upper.startsWith('ORCAD_')) &&
+        (ctx.envNames.has(upper) ||
+          upper === 'ORCA_' ||
+          upper === 'ORCAD_' ||
+          /^ORCA_MCP_STDIO_TARGET_\d+$/.test(upper))
+      ) {
+        const target = upper.startsWith('ORCAD_')
+          ? `AGENT_LOFT_DAEMON_${upper.slice(6)}`
+          : `AGENT_LOFT_${upper.slice(5)}`
+        fixed(word.start, word.end, 'env', target)
         continue
       }
       if (seg.ctx === 'code') {
@@ -249,6 +351,10 @@ export function analyzeFile(file, text, ctx) {
         }
         if (!isExactOnly(word.text) && ctx.frozen.includes(word.text)) {
           fixed(word.start, word.end, 'persisted-key')
+          continue
+        }
+        if (STRING_COUPLED_KEYS.has(word.text)) {
+          fixed(word.start, word.end, 'string-coupled-key')
           continue
         }
         const to = renameTokens(word.text)
@@ -281,13 +387,15 @@ export function analyzeFile(file, text, ctx) {
         continue
       }
       const stage = seg.ctx === 'comment' || seg.ctx === 'doc' ? 'c5' : 'c4'
-      // A string that is exactly an identifier names a property or a union member (Pick<T, 'orcaX'>,
-      // Record keys): it moves with the identifiers in C3.
+      // Only rename string literals in C3 when they sit in a TypeScript type-key position
+      // (Pick/Omit keys, PascalType['prop']) or spyOn(target, 'method'); runtime strings stay in C4.
       if (
         stage === 'c4' &&
         seg.kind === 'string' &&
         fileKind(file) === 'script' &&
-        /^[A-Za-z_$][\w$]*$/.test(body)
+        /^[A-Za-z_$][\w$]*$/.test(body) &&
+        !STRING_COUPLED_KEYS.has(body) &&
+        isIdentifierStringContext(text, seg, typeKeys)
       ) {
         add({
           start: s,

@@ -1,7 +1,7 @@
 import type { IpcMainInvokeEvent } from 'electron'
 import { expect, it, vi } from 'vitest'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { StatsCollector } from '../../stats/collector'
 import { registerLazySecondaryIpcHandlers } from './lazy-secondary-ipc-handlers'
 
@@ -25,7 +25,7 @@ it('answers the Google setup file picker from the window handlers alone', async 
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: registration and the picker never read these.
     {} as StatsCollector,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: registration and the picker never read these.
-    {} as OrcaRuntimeService
+    {} as LoftRuntimeService
   )
   const pick = handlers.get('googleSetup:pickClientFile')
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the picker only passes the sender to the mocked BrowserWindow lookup.

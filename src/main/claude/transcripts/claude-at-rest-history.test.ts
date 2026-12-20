@@ -236,7 +236,7 @@ it('emits one divider across consecutive external turns or rewind+forward, and a
   await reconciler.reconcile({ record: view, journal, logger })
   expect(await countStatuses(journal)).toBe(1)
 
-  const orcaView = agentSessionConversationView({
+  const loftView = agentSessionConversationView({
     ...record,
     providerHandleChain: [
       {
@@ -252,7 +252,7 @@ it('emits one divider across consecutive external turns or rewind+forward, and a
     ...rows2,
     ...claudeTurn('3', 'd2', 20, 'Ext 3', 'Ext reply 3')
   ])
-  await reconciler.reconcile({ record: orcaView, journal, logger })
+  await reconciler.reconcile({ record: loftView, journal, logger })
   expect(await countStatuses(journal)).toBe(2)
 
   const rw1 = [...BASE_CLAUDE_ROWS, ...claudeTurn('-rw1', 'u0', 10, 'Rewound 1', 'Rewound reply 1')]

@@ -1,5 +1,5 @@
 import { MAILBOX_BINDINGS_SQL } from '../../db/loft-session-address-sql'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 
 type QuestionState = {
@@ -23,7 +23,7 @@ function questionAnswerWaitHandle(question: { dispatch_id: string; message_id: s
 
 /** A waiting ask takes its own answer; otherwise the answer is Dispatch mail that wakes the worker. */
 export function deliverQuestionAnswer(
-  runtime: Pick<OrcaRuntimeService, 'notifyMessageWaiters' | 'notifyMessageArrived'>,
+  runtime: Pick<LoftRuntimeService, 'notifyMessageWaiters' | 'notifyMessageArrived'>,
   question: { message_id: string; dispatch_id: string }
 ): void {
   if (!runtime.notifyMessageWaiters(questionAnswerWaitHandle(question))) {
@@ -55,7 +55,7 @@ export function askedQuestionReceipt(
 /** The older waiting form of ask, kept for callers that still wait (older CLIs, --wait, --resume). */
 export async function waitForQuestionAnswer(args: {
   runtime: Pick<
-    OrcaRuntimeService,
+    LoftRuntimeService,
     'waitForMessage' | 'getOrchestrationDb' | 'notifyMessageArrived'
   >
   questionId: string
@@ -145,7 +145,7 @@ export async function waitForQuestionAnswer(args: {
 
 /** The unread notice telling this question's worker it went unanswered. */
 function unreadNotice(
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  runtime: Pick<LoftRuntimeService, 'getOrchestrationDb'>,
   question: QuestionState
 ): { id: string; body: string } | undefined {
   const row = runtime

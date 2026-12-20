@@ -230,11 +230,11 @@ export function queuedMessageShowsAsCard(
     message.state === 'returned' ||
     !!message.paused ||
     queuePaused ||
-    !isOrcaNoticeSend(message.body)
+    !isLoftNoticeSend(message.body)
   )
 }
 
-function isOrcaNoticeSend(body: AgentSessionQueuedMessage['body']): boolean {
+function isLoftNoticeSend(body: AgentSessionQueuedMessage['body']): boolean {
   return (
     body.origin === 'bot-created' || body.origin === 'card-answer' || body.origin === 'took-over'
   )

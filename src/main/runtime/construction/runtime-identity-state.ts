@@ -78,7 +78,7 @@ import { AttachedWindowPublishers } from '../session-graph/attached-window-publi
 
 export type ClientHostedPageObservation = MobileSessionTabSubscription | symbol
 
-export abstract class OrcaRuntimeWithRuntimeId extends RuntimeBotConstructionHooks {
+export abstract class LoftRuntimeWithRuntimeId extends RuntimeBotConstructionHooks {
   protected getLeafKey(tabId: string, leafId: string): string {
     return `${tabId}::${leafId}`
   }

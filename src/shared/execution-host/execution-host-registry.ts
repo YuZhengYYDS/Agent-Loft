@@ -15,7 +15,7 @@ import type { RuntimeEnvironmentSource } from '../remote-runtime/host-catalog/ru
 import type { GlobalSettings } from '../settings/global-settings-types'
 import type { Repo } from '../repository/repo-types'
 import { isRepoOnProjectsHiddenHost } from '../project/catalog/hidden-projects'
-import { annotateManagedOrcadExecutionHosts } from './managed-loftd-execution-host'
+import { annotateManagedLoftdExecutionHosts } from './managed-loftd-execution-host'
 import {
   annotateRelayedWslHosts,
   readRelayedWslHosts
@@ -228,7 +228,7 @@ export function buildExecutionHostRegistry(args: {
     addRuntimeHost(hosts, view.environmentId, view.label, undefined, undefined)
   }
   annotateRelayedWslHosts(hosts)
-  annotateManagedOrcadExecutionHosts({
+  annotateManagedLoftdExecutionHosts({
     hosts,
     runtimeEnvironments: args.runtimeEnvironments ?? [],
     sshConnectionStates: args.sshConnectionStates

@@ -1,12 +1,12 @@
 import { app } from 'electron'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { agentSessionRecordStoreHostServing } from '../../runtime/agent-session/records/agent-session-record-store-serving'
 import { isHostShuttingDown } from '../quit/host-shutdown-state'
 import { mainProcessState as state } from '../main-process-state'
 import { provideManagedAgentDetection } from '../../runtime/rpc/methods/host-management/managed-copy-detection'
 import {
-  admitOrcadProviderRelaySpawn,
-  bindOrcadStopTerminalAdmission
+  admitLoftdProviderRelaySpawn,
+  bindLoftdStopTerminalAdmission
 } from '../../loftd/host-lifecycle/managed-stop/loftd-stop-terminal-admission'
 import { installHostDaemonProviderRelayRoute } from '../../provider-relay/host-daemon-provider-relay-route'
 
@@ -18,7 +18,7 @@ let windowFence: Promise<unknown> = Promise.resolve()
 /** Serve boots the saved-chat writer now; desktop waits for the first-window fence, so window creation keeps the disk. */
 export function beginChatJournalStartup(
   runtime: Pick<
-    OrcaRuntimeService,
+    LoftRuntimeService,
     'beginStructuredAgentSessionStartupOpen' | 'terminalUpdateAdmission'
   >,
   serveMode: boolean
@@ -26,14 +26,14 @@ export function beginChatJournalStartup(
   // Detection counts Orca's copies from launch, before the release reclaim in chatJournalHostServing.
   provideManagedAgentDetection()
   if (serveMode) {
-    bindOrcadStopTerminalAdmission(runtime.terminalUpdateAdmission)
+    bindLoftdStopTerminalAdmission(runtime.terminalUpdateAdmission)
     // Before the journal opens: kept chats are judged against the daemon from their first read.
     installHostDaemonProviderRelayRoute({
       daemonReady: () => state.localPtyProviderStartupReady,
       appVersion: app.getVersion(),
       settings: () => state.store?.getSettings(),
       bots: () => state.store?.getBots() ?? null,
-      admitSpawn: admitOrcadProviderRelaySpawn
+      admitSpawn: admitLoftdProviderRelaySpawn
     })
     runtime.beginStructuredAgentSessionStartupOpen(serving.promise)
     return

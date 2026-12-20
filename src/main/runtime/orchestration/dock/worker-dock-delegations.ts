@@ -2,8 +2,8 @@
 // sender's island can show the work running in the chat it handed work to. Written in the mail's own
 // savepoint; bot handoffs from before this existed are backfilled once, in bounded pages.
 import type { OrchestrationDb } from '../db/orchestration-db'
-import { parseOrcaSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
-import { currentRunCoordinatorOrcaSessionId } from '../db/runs/run-coordinator-loft-session'
+import { parseLoftSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
+import { currentRunCoordinatorLoftSessionId } from '../db/runs/run-coordinator-loft-session'
 import { workerSeatGrabSql } from '../db/runs/run-coordinator-mail-routing'
 import { runLifecycleWriteTransaction } from '../db/lifecycle-write-transaction-runner'
 import { exposeUtcTimestamp } from '../db/utc-timestamp'
@@ -51,7 +51,7 @@ export function handoffMailbox(
   recipient: { to: string; runId: string | undefined },
   address: string
 ): { to: string; runId: string | undefined; addressedSession?: string } {
-  const addressedSession = parseOrcaSessionAddress(address)
+  const addressedSession = parseLoftSessionAddress(address)
   return {
     to: recipient.to,
     runId: recipient.runId,
@@ -65,7 +65,7 @@ function root(sessionId: string | null | undefined): string | null {
 
 /** The chat a stored recipient names: a session, a Dispatch's assignee, or a local Run's coordinator. */
 function storedRecipient(db: OrchestrationDb, to: string): string | null {
-  const session = parseOrcaSessionAddress(to)
+  const session = parseLoftSessionAddress(to)
   if (session) {
     return session
   }
@@ -83,7 +83,7 @@ function storedRecipient(db: OrchestrationDb, to: string): string | null {
     return null
   }
   // Resolved as the mail is stored, so the current coordinator is the one the mail reached.
-  const current = currentRunCoordinatorOrcaSessionId(run)
+  const current = currentRunCoordinatorLoftSessionId(run)
   if (current) {
     return current
   }
@@ -98,7 +98,7 @@ function storedRecipient(db: OrchestrationDb, to: string): string | null {
        WHERE rc.run_id = ? AND (rc.terminal_handle GLOB '${ORCA_SESSION_ADDRESS_PREFIX}*' OR rc.terminal_handle GLOB '${LEGACY_SESSION_ADDRESS}*') AND NOT ${workerSeatGrabSql('rc')}`
     )
     .all(run.id)
-    .flatMap((row) => parseOrcaSessionAddress(String(row.terminal_handle)) ?? [])
+    .flatMap((row) => parseLoftSessionAddress(String(row.terminal_handle)) ?? [])
   const roots = new Set(aliases.map((alias) => workerDockSourceOfSession(alias)))
   // Several chats once coordinated it: never guess which one the mail meant.
   return roots.size === 1 ? aliases[0]! : null
@@ -153,7 +153,7 @@ export function recordWorkerDockDelegation(
   if (mail.type !== 'handoff' || mail.delegation === false) {
     return null
   }
-  const source = root(parseOrcaSessionAddress(mail.from))
+  const source = root(parseLoftSessionAddress(mail.from))
   const target = root(mail.addressedSession ?? storedRecipient(db, mail.to))
   if (!source || !target || source === target) {
     return null
@@ -252,7 +252,7 @@ export function backfillWorkerDockDelegations(
       if (row.purpose !== 'handoff' || row.type !== 'handoff' || to.startsWith('run:')) {
         continue
       }
-      const source = root(parseOrcaSessionAddress(String(row.from_handle)))
+      const source = root(parseLoftSessionAddress(String(row.from_handle)))
       const target = root(storedRecipient(db, to))
       const at = Date.parse(exposeUtcTimestamp(String(row.created_at)) ?? '')
       if (

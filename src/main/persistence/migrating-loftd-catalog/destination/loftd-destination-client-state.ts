@@ -1,22 +1,22 @@
 import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
 import type {
-  OrcadMigrationClientStatePayload,
-  OrcadMigrationUiRoutingState
+  LoftdMigrationClientStatePayload,
+  LoftdMigrationUiRoutingState
 } from '../../../../shared/loftd-migration/loftd-migration-client-state'
-import { serializeOrcadMigrationValue } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { serializeLoftdMigrationValue } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 
-export type PreparedOrcadMigrationClientState = {
-  incoming: OrcadMigrationClientStatePayload | undefined
+export type PreparedLoftdMigrationClientState = {
+  incoming: LoftdMigrationClientStatePayload | undefined
   mobileSelections: NonNullable<
-    OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
+    LoftdMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
   >
-  uiRouting: OrcadMigrationUiRoutingState | undefined
+  uiRouting: LoftdMigrationUiRoutingState | undefined
 }
 
-export function prepareOrcadMigrationClientState(
-  incoming: OrcadMigrationClientStatePayload | undefined,
+export function prepareLoftdMigrationClientState(
+  incoming: LoftdMigrationClientStatePayload | undefined,
   state: PersistedState
-): PreparedOrcadMigrationClientState {
+): PreparedLoftdMigrationClientState {
   const mobileSelections = prepareMobileSelections(
     incoming?.mobileClientTabSelectionsByDeviceId,
     state
@@ -29,8 +29,8 @@ export function prepareOrcadMigrationClientState(
   }
 }
 
-export function applyPreparedOrcadMigrationClientState(
-  prepared: PreparedOrcadMigrationClientState,
+export function applyPreparedLoftdMigrationClientState(
+  prepared: PreparedLoftdMigrationClientState,
   state: PersistedState
 ): void {
   if (Object.keys(prepared.mobileSelections).length > 0) {
@@ -48,11 +48,11 @@ export function applyPreparedOrcadMigrationClientState(
 }
 
 function prepareMobileSelections(
-  incoming: OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId'],
+  incoming: LoftdMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId'],
   state: PersistedState
-): NonNullable<OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']> {
+): NonNullable<LoftdMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']> {
   const result: NonNullable<
-    OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
+    LoftdMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
   > = {}
   const current = state.mobileClientTabSelectionsByDeviceId ?? {}
   for (const [deviceId, selections] of Object.entries(incoming ?? {})) {
@@ -60,7 +60,7 @@ function prepareMobileSelections(
       const existing = current[deviceId]?.[worktreeId]
       if (
         existing &&
-        serializeOrcadMigrationValue(existing) !== serializeOrcadMigrationValue(selection)
+        serializeLoftdMigrationValue(existing) !== serializeLoftdMigrationValue(selection)
       ) {
         throw new Error(`orcad_migration_client_state_conflict:mobile:${deviceId}:${worktreeId}`)
       }
@@ -71,15 +71,15 @@ function prepareMobileSelections(
   return result
 }
 
-type UiRoutingKey = keyof OrcadMigrationUiRoutingState
+type UiRoutingKey = keyof LoftdMigrationUiRoutingState
 type UiRoutingFieldMerge<K extends UiRoutingKey> =
   /** Per-window filters stay on the desktop. */
   | 'desktop-only'
   /** Preserve the server's existing value. */
-  | ((ui: PersistedState['ui'], value: NonNullable<OrcadMigrationUiRoutingState[K]>) => void)
+  | ((ui: PersistedState['ui'], value: NonNullable<LoftdMigrationUiRoutingState[K]>) => void)
 
 // View state cannot block a move: preserve server values and merge acknowledgements by latest time.
-export const ORCAD_MIGRATION_UI_ROUTING_MERGE: {
+export const LOFTD_MIGRATION_UI_ROUTING_MERGE: {
   readonly [K in UiRoutingKey]: UiRoutingFieldMerge<K>
 } = {
   lastActiveRepoId: (ui, value) => {
@@ -116,13 +116,13 @@ export const ORCAD_MIGRATION_UI_ROUTING_MERGE: {
   automationHostFilter: 'desktop-only'
 }
 
-const UI_ROUTING_KEYS = Object.keys(ORCAD_MIGRATION_UI_ROUTING_MERGE).filter(isUiRoutingKey)
+const UI_ROUTING_KEYS = Object.keys(LOFTD_MIGRATION_UI_ROUTING_MERGE).filter(isUiRoutingKey)
 
 function isUiRoutingKey(key: string): key is UiRoutingKey {
-  return Object.hasOwn(ORCAD_MIGRATION_UI_ROUTING_MERGE, key)
+  return Object.hasOwn(LOFTD_MIGRATION_UI_ROUTING_MERGE, key)
 }
 
-function applyUiRouting(route: OrcadMigrationUiRoutingState, state: PersistedState): void {
+function applyUiRouting(route: LoftdMigrationUiRoutingState, state: PersistedState): void {
   for (const key of UI_ROUTING_KEYS) {
     mergeUiRoutingField(key, route, state.ui)
   }
@@ -130,10 +130,10 @@ function applyUiRouting(route: OrcadMigrationUiRoutingState, state: PersistedSta
 
 function mergeUiRoutingField<K extends UiRoutingKey>(
   key: K,
-  route: OrcadMigrationUiRoutingState,
+  route: LoftdMigrationUiRoutingState,
   ui: PersistedState['ui']
 ): void {
-  const merge = ORCAD_MIGRATION_UI_ROUTING_MERGE[key]
+  const merge = LOFTD_MIGRATION_UI_ROUTING_MERGE[key]
   const value = route[key]
   if (merge !== 'desktop-only' && value !== undefined && value !== null) {
     merge(ui, value)

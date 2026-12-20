@@ -26,7 +26,7 @@ function installStore(store: {
   record?: boolean
   unreadable?: boolean
   open?: boolean
-  olderOrcaChats?: 'unabsorbed' | 'unreadable'
+  olderLoftChats?: 'unabsorbed' | 'unreadable'
 }): void {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the forgotten check reads only `hasSession`, the store's `readOnly`, `getRecord` and `isSessionUnreadable`, and the journal's legacy absorb state.
   setStructuredAgentSessionHost({
@@ -38,10 +38,10 @@ function installStore(store: {
         isSessionUnreadable: (id: string) => id === SESSION && store.unreadable === true
       },
       journalDatabase: {
-        stateDirectory: store.olderOrcaChats === 'unabsorbed' ? UNABSORBED_ORIGINAL : NO_ORIGINAL,
+        stateDirectory: store.olderLoftChats === 'unabsorbed' ? UNABSORBED_ORIGINAL : NO_ORIGINAL,
         readers: {
           database: async () => {
-            if (store.olderOrcaChats === 'unreadable') {
+            if (store.olderLoftChats === 'unreadable') {
               throw new Error('journal reader closed')
             }
             return { kind: 'legacy-absorbed', receipt: null, kept: true }
@@ -60,12 +60,12 @@ it.each([
   { name: 'read from a newer build', store: { readOnly: true }, forgotten: false },
   {
     name: 'gone while an older Orca journal may still add it',
-    store: { olderOrcaChats: 'unabsorbed' as const },
+    store: { olderLoftChats: 'unabsorbed' as const },
     forgotten: false
   },
   {
     name: 'gone but the older Orca journal state is unreadable',
-    store: { olderOrcaChats: 'unreadable' as const },
+    store: { olderLoftChats: 'unreadable' as const },
     forgotten: false
   }
 ])('proves a chat worker ended only when its session is $name', async ({ store, forgotten }) => {

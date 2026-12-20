@@ -7,13 +7,13 @@ const PREVIEW_RANGE_READ_MAX_BYTES = 4 * 1024 * 1024
  * pdf.js only fetches ranges over http(s); this reads an orca-media grant's ranges over IPC, which
  * main answers only for the renderer that minted it, so the scheme needs no fetch or CORS.
  */
-export function createOrcaMediaRangeTransport(
+export function createLoftMediaRangeTransport(
   url: string,
   length: number,
   onFailure: (error: unknown) => void
 ): PDFDataRangeTransport {
   let aborted = false
-  class OrcaMediaRangeTransport extends PDFDataRangeTransport {
+  class LoftMediaRangeTransport extends PDFDataRangeTransport {
     override requestDataRange(begin: number, end: number): void {
       void readRange(url, begin, end, () => aborted)
         .then((chunk) => {
@@ -33,7 +33,7 @@ export function createOrcaMediaRangeTransport(
       aborted = true
     }
   }
-  return new OrcaMediaRangeTransport(length, null)
+  return new LoftMediaRangeTransport(length, null)
 }
 
 async function readRange(

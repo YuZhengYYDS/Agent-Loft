@@ -2,7 +2,7 @@
 import { statSync } from 'node:fs'
 import process from 'node:process'
 import { ORCA_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
-import type { OrcadPeerMachine } from './loftd-lock-holder-locality'
+import type { LoftdPeerMachine } from './loftd-lock-holder-locality'
 import { currentLinuxBootStartedAtMs } from '../../persistence/profile-state/access/profile-state-access-identity'
 import type { LEGACY_LOFTD_LOCK_ROLE } from '../../../shared/legacy/orca-persisted-names'
 
@@ -17,17 +17,17 @@ const CLONE_OWN_DATA_HINT =
   'shared home applies it everywhere; for `orca serve` set ORCA_USER_DATA.'
 
 /** Lock heartbeats refresh the record's mtime well inside this window. */
-export const ORCAD_LOCK_HEARTBEAT_MS = 60_000
-export const ORCAD_LOCK_FRESH_MS = 5 * ORCAD_LOCK_HEARTBEAT_MS
+export const LOFTD_LOCK_HEARTBEAT_MS = 60_000
+export const ORCAD_LOCK_FRESH_MS = 5 * LOFTD_LOCK_HEARTBEAT_MS
 
 /**
  * Images cloned with one /etc/machine-id (and often one hostname) differ only by boot. A record from
  * another boot is this machine's own unless it was written after this boot began; staleness lets a
  * crashed clone's record go. Hostnames are ignored: renames change them and clones repeat them.
  */
-export function orcadPeerIsLiveCloneMachine(
-  peer: OrcadPeerMachine,
-  self: OrcadPeerMachine,
+export function loftdPeerIsLiveCloneMachine(
+  peer: LoftdPeerMachine,
+  self: LoftdPeerMachine,
   dataRootIsOnLocalDisk: () => boolean,
   platform: NodeJS.Platform = process.platform
 ): boolean {
@@ -50,10 +50,10 @@ export function orcadPeerIsLiveCloneMachine(
 }
 
 /** A heartbeat refreshes the lock file's mtime; the record's own time covers older versions. */
-export function orcadLockPeer(
-  record: OrcadPeerMachine & { acquiredAt: string },
+export function loftdLockPeer(
+  record: LoftdPeerMachine & { acquiredAt: string },
   lockPath: string | null
-): OrcadPeerMachine {
+): LoftdPeerMachine {
   let mtimeMs = 0
   try {
     mtimeMs = lockPath === null ? 0 : statSync(lockPath).mtimeMs
@@ -66,22 +66,22 @@ export function orcadLockPeer(
 }
 
 /** This machine as judged against peers: its boot start dates records from earlier boots. */
-export function orcadLockSelf(
-  self: OrcadPeerMachine,
+export function loftdLockSelf(
+  self: LoftdPeerMachine,
   nowMs: number,
   bootStartedAtMs: number | null = currentLinuxBootStartedAtMs()
-): OrcadPeerMachine {
+): LoftdPeerMachine {
   return { ...self, nowMs, ...(bootStartedAtMs === null ? {} : { bootStartedAtMs }) }
 }
 
 /** Beat well inside the freshness window so a machine sharing this machine-id can see the holder lives. */
-export function startOrcadLockHeartbeat(beat: () => void): () => void {
-  const heartbeat = setInterval(beat, ORCAD_LOCK_HEARTBEAT_MS)
+export function startLoftdLockHeartbeat(beat: () => void): () => void {
+  const heartbeat = setInterval(beat, LOFTD_LOCK_HEARTBEAT_MS)
   heartbeat.unref()
   return () => clearInterval(heartbeat)
 }
 
-export function orcadCloneMachineHint(role: typeof LEGACY_LOFTD_LOCK_ROLE | 'desktop'): string {
+export function loftdCloneMachineHint(role: typeof LEGACY_LOFTD_LOCK_ROLE | 'desktop'): string {
   const ownData = role === 'desktop' ? '' : ` ${CLONE_OWN_DATA_HINT}`
   return `${CLONE_MACHINE_ID_HINT}${ownData}`
 }

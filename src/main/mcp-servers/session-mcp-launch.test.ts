@@ -17,7 +17,7 @@ import { changeBotToolEntries, writeBotToolServers } from '../bots/bot-tools-fil
 import { mcpAgentFileEntry, mcpAgentFileEntryName } from './agent-files/mcp-agent-file-entry'
 import { setMcpServerAgentEnabled } from './mcp-host-list'
 import { mcpServerConnection } from './mcp-server-connection'
-import { initOrcaProfilePaths } from '../loft-profiles/profile-storage-paths'
+import { initLoftProfilePaths } from '../loft-profiles/profile-storage-paths'
 import { withKnownSessionMcpServers } from './session-mcp-at-rest'
 import {
   deliverHostMcpServers,
@@ -492,7 +492,7 @@ describe('the MCP servers a chat launches with', () => {
       exit: () => {},
       getAppMetrics: () => []
     })
-    initOrcaProfilePaths()
+    initLoftProfilePaths()
 
     const bridge = (id: string) =>
       mcpAgentFileEntry(

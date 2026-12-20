@@ -3,7 +3,7 @@
 
 import { isQuietBotResult, stripQuietBotMarker } from '../../../bot-quiet-result'
 import { collapseRepeatedReplyPrefixes } from '../../../orchestration/mailbox/reply-subject'
-import { stripAntigravityOrcaContextPrefix } from './antigravity-loft-context-prefix'
+import { stripAntigravityLoftContextPrefix } from './antigravity-loft-context-prefix'
 import {
   METADATA_CLOSE,
   METADATA_OPEN,
@@ -262,7 +262,7 @@ export function antigravityMailEchoDisplayText(
     return undefined
   }
   const afterOpen = normalized.slice(openIndex + REQUEST_OPEN.length).replace(/^(?:[ \t]*\n)+/, '')
-  const unwrapped = stripAntigravityOrcaContextPrefix(afterOpen)
+  const unwrapped = stripAntigravityLoftContextPrefix(afterOpen)
   const lines = unwrapped.split('\n')
   if (!isMailBannerAt(lines, 0)) {
     return undefined

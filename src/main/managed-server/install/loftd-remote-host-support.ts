@@ -8,7 +8,7 @@ import {
   LEGACY_DAEMON_PROCESS_FILE
 } from '../../../shared/legacy/orca-persisted-names'
 
-export class OrcadRemoteLaunchUnsupportedError extends Error {
+export class LoftdRemoteLaunchUnsupportedError extends Error {
   readonly code = 'orcad_remote_launch_unsupported_host'
   constructor(hostLabel: string) {
     super(
@@ -19,14 +19,14 @@ export class OrcadRemoteLaunchUnsupportedError extends Error {
   }
 }
 
-export function assertPosixOrcadHost(host: RemoteHostPlatform): void {
+export function assertPosixLoftdHost(host: RemoteHostPlatform): void {
   if (isWindowsRemoteHost(host)) {
-    throw new OrcadRemoteLaunchUnsupportedError('Windows')
+    throw new LoftdRemoteLaunchUnsupportedError('Windows')
   }
 }
 
 /** Candidate stdout containing readiness; bounded below even if other output follows. */
-export const ORCAD_READINESS_FILENAME = '.orcad-readiness'
+export const LOFTD_READINESS_FILENAME = '.orcad-readiness'
 export const ORCAD_LOG_FILENAME = LEGACY_DAEMON_LOG_FILE
 // Candidate stdout is untrusted in size; never read runaway output whole.
 export const ORCAD_READINESS_MAX_BYTES = 256 * 1024
@@ -38,7 +38,7 @@ export const ORCAD_PID_MACHINE_FILENAME = `${ORCAD_PID_FILENAME}-machine`
 export const ORCAD_LAUNCH_MACHINE_COMMAND = 'cat /proc/sys/kernel/random/boot_id&&uname -n'
 
 /** Windows pairs PID with creation time because PID reuse alone cannot identify the process. */
-export const ORCAD_WINDOWS_PROCESS_FILENAME = LEGACY_DAEMON_PROCESS_FILE
+export const LOFTD_WINDOWS_PROCESS_FILENAME = LEGACY_DAEMON_PROCESS_FILE
 
 /** ESRCH text: bash, dash and BusyBox print "No such process"; zsh and ksh print it lowercase (#34149). */
 export const POSIX_NO_SUCH_PROCESS_CASE = '*[Nn]"o such process"*'

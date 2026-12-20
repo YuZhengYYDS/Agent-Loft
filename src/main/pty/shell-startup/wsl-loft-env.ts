@@ -78,7 +78,7 @@ function worktreeSetupWslenvEntries(env: Record<string, string | undefined>): st
 }
 
 /** Adds the host environment values required by a WSL PTY and its guest relay. */
-export function addOrcaWslInteropEnv(env: Record<string, string>): void {
+export function addLoftWslInteropEnv(env: Record<string, string>): void {
   // Local and daemon WSL spawns resolve the same content-addressed host wrapper tree.
   env.AGENT_LOFT_SHELL_READY_ROOT = env.ORCA_SHELL_READY_ROOT = getShellReadyWrapperRoot()
   // The hook endpoint starts as a host path; guest relay discovery can replace it with an already-Linux path.

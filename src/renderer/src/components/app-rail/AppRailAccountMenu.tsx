@@ -3,7 +3,7 @@ import { Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
-import type { OrcaProfileCloudSummary } from '../../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileCloudSummary } from '../../../../shared/loft-profiles/loft-profiles'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -25,10 +25,10 @@ const LazyAppRailAccountMenuContent = lazyWithRetry(
   { reloadKey: 'app-rail-account-menu-content' }
 )
 
-const LazyOrcaProfileSignOutConfirmDialog = lazyWithRetry(
+const LazyLoftProfileSignOutConfirmDialog = lazyWithRetry(
   () =>
     import('@/components/loft-profiles/LoftProfileSignOutConfirmDialog').then((module) => ({
-      default: module.OrcaProfileSignOutConfirmDialog
+      default: module.LoftProfileSignOutConfirmDialog
     })),
   { reloadKey: 'orca-profile-sign-out-confirm-dialog' }
 )
@@ -37,7 +37,7 @@ export type AppRailAccount = { name: string; email: string | undefined; initial:
 
 /** How the signed-in account reads on the rail: its name (else email, else `fallbackName`) and that name's initial. */
 export function appRailAccount(
-  cloud: OrcaProfileCloudSummary | undefined,
+  cloud: LoftProfileCloudSummary | undefined,
   fallbackName: string
 ): AppRailAccount {
   const email = cloud?.email.trim() || undefined
@@ -104,7 +104,7 @@ export function AppRailAccountMenu({
       return
     }
     setSigningOut(true)
-    const result = await useAppStore.getState().signOutCurrentOrcaProfile()
+    const result = await useAppStore.getState().signOutCurrentLoftProfile()
     setSigningOut(false)
     if (result) {
       setSignOutOpen(false)
@@ -195,7 +195,7 @@ export function AppRailAccountMenu({
       ) : null}
       {hasOpenedSignOut ? (
         <React.Suspense fallback={null}>
-          <LazyOrcaProfileSignOutConfirmDialog
+          <LazyLoftProfileSignOutConfirmDialog
             open={signOutOpen}
             onOpenChange={setSignOutOpen}
             onConfirm={() => void confirmSignOut()}

@@ -12,15 +12,15 @@ import {
 } from '../../../shared/runtime/bun-compiled-executable'
 import {
   deleteEnvKeys,
-  ORCA_APP_RESOURCES_PATH_ENV
+  LOFT_APP_RESOURCES_PATH_ENV
 } from '../../../shared/runtime/install-sibling-require'
 import {
-  ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV,
+  LOFT_DESKTOP_BUN_AOT_RUNTIME_ENV,
   resolveDesktopBunAotRuntimePath
 } from '../../../shared/runtime/desktop-bun-aot-runtime'
 import {
-  buildOrcaInternalChildArgs,
-  resolveOrcaInternalChildName
+  buildLoftInternalChildArgs,
+  resolveLoftInternalChildName
 } from '../../../shared/runtime/loftd-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { hostMallocTunablesDaemonEnv } from '../../memory/host-malloc-tunables'
@@ -159,7 +159,7 @@ export function usesBunAotForDaemonChild(
     (isBunAotExecutable() || desktopAotRuntime !== null) &&
     !options.appImage &&
     !options.extractedGeneration &&
-    resolveOrcaInternalChildName(options.forkEntryPath) !== null
+    resolveLoftInternalChildName(options.forkEntryPath) !== null
   )
 }
 
@@ -192,7 +192,7 @@ export function spawnDaemonChildProcess(
       : undefined
   const internalChild =
     (isBunAotExecutable() || desktopAotRuntime !== null) && !appImage && !extractedGeneration
-      ? resolveOrcaInternalChildName(forkEntryPath)
+      ? resolveLoftInternalChildName(forkEntryPath)
       : null
   const daemonV8Flags = 'bun' in process.versions ? [] : [...DAEMON_V8_FLAGS]
   // Plain Node avoids Electron display initialization interfering with node-pty spawn-helper.
@@ -213,14 +213,14 @@ export function spawnDaemonChildProcess(
         }
       : {}),
     ...(appResourcesPath &&
-    !(process.env.AGENT_LOFT_APP_RESOURCES_PATH ?? process.env[ORCA_APP_RESOURCES_PATH_ENV])
+    !(process.env.AGENT_LOFT_APP_RESOURCES_PATH ?? process.env[LOFT_APP_RESOURCES_PATH_ENV])
       ? {
           AGENT_LOFT_APP_RESOURCES_PATH: appResourcesPath,
-          [ORCA_APP_RESOURCES_PATH_ENV]: appResourcesPath
+          [LOFT_APP_RESOURCES_PATH_ENV]: appResourcesPath
         }
       : {})
   }
-  deleteEnvKeys(daemonEnv, [ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV])
+  deleteEnvKeys(daemonEnv, [LOFT_DESKTOP_BUN_AOT_RUNTIME_ENV])
   if (isBunStandaloneRuntime() || desktopAotRuntime !== null) {
     deleteEnvKeys(daemonEnv, internalChild ? ['BUN_OPTIONS', 'BUN_BE_BUN'] : ['BUN_OPTIONS'])
   }
@@ -259,7 +259,7 @@ export function spawnDaemonChildProcess(
       : internalChild
         ? {
             command: desktopAotRuntime ?? relocatedExecPath ?? process.execPath,
-            args: buildOrcaInternalChildArgs(internalChild, [...scriptArgs, ...scopeArgs]),
+            args: buildLoftInternalChildArgs(internalChild, [...scriptArgs, ...scopeArgs]),
             env: daemonEnv
           }
         : {

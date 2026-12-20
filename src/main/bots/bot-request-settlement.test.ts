@@ -41,7 +41,7 @@ import type {
   AgentJournalSnapshot,
   AgentJournalTurnJoin
 } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import type { BotRequestRecord } from './bot-request-view'
 import { TerminalHostCapError } from '../../shared/terminal/pty/lifecycle/terminal-host-cap-refusal'
 import { exposeUtcTimestamp } from '../runtime/orchestration/db/utc-timestamp'
@@ -70,7 +70,7 @@ vi.mock('./bot-chat-session', async (original) => ({
 
 const target = { sessionId: 'chat', epoch: 'epoch' }
 // The chat as orchestration records its starts' creator.
-const CHAT_SESSION = testOrcaSessionId('00000000-0000-4000-8000-00000000c4a7')
+const CHAT_SESSION = testLoftSessionId('00000000-0000-4000-8000-00000000c4a7')
 const turnOf = (id: string) => codexTurnLifecycleIdentity('chat', id)
 const TURN_A = turnOf('turn-a')
 const TURN_B = turnOf('turn-b')
@@ -106,7 +106,7 @@ beforeEach(() => {
     objective: 'asker',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId('00000000-0000-4000-8000-00000000a5c0')
+    coordinatorOrcaSessionId: testLoftSessionId('00000000-0000-4000-8000-00000000a5c0')
   }).id
 })
 afterEach(() => {
@@ -122,7 +122,7 @@ const runtime = () =>
     bots: { list: () => [] },
     readMachineName: () => 'Receiving computer',
     orchestrationSenderNames: {
-      sender: () => ({ name: 'Helper', party: { orcaSessionId: null } })
+      sender: () => ({ name: 'Helper', party: { loftSessionId: null } })
     },
     getLiveTerminalPaneKey: () => null,
     ensureStructuredAgentSessionHost: async () => {},
@@ -344,7 +344,7 @@ it('names the host terminal cap when a worker start the failed turn made was ref
   // The chat's own worker start, refused at the cap while its turn ran.
   const task = db.createTask({ runId, spec: 'review' })
   const { dispatch } = db.createStartingWorkerDispatch({
-    creator: { kind: 'session', orcaSessionId: CHAT_SESSION },
+    creator: { kind: 'session', loftSessionId: CHAT_SESSION },
     maxDepth: Number.MAX_SAFE_INTEGER,
     taskId: task.id,
     startOptions: {}
@@ -837,7 +837,7 @@ it('relays a pending notice as plain mail and keeps the question open on its hom
   }
 })
 
-const UNVERIFIED_ASKER = `orca_session_id:${testOrcaSessionId('00000000-0000-4000-8000-0000000000a3')}`
+const UNVERIFIED_ASKER = `orca_session_id:${testLoftSessionId('00000000-0000-4000-8000-0000000000a3')}`
 const fromUnverified = (id: string): void => {
   db.db.prepare('UPDATE messages SET from_handle = ? WHERE id = ?').run(UNVERIFIED_ASKER, id)
 }

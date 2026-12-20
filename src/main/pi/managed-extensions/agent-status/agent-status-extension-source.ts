@@ -8,7 +8,7 @@ import { getPiAgentStatusWslCurlSourceLines } from './agent-status-wsl-curl-sour
 import { getPiSubagentSnapshotSourceLines } from './agent-status-subagent-roster-source'
 import { LEGACY_AGENT_STATUS_EXTENSION_FILE } from '../../../../shared/legacy/orca-persisted-names'
 
-export const ORCA_PI_AGENT_STATUS_EXTENSION_FILE = LEGACY_AGENT_STATUS_EXTENSION_FILE
+export const LOFT_PI_AGENT_STATUS_EXTENSION_FILE = LEGACY_AGENT_STATUS_EXTENSION_FILE
 
 /** Self-contained source runs inside Pi-family agents without Orca module imports. */
 export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): string {

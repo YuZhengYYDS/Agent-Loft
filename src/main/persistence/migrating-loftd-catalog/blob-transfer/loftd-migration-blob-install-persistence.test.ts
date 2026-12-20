@@ -12,23 +12,23 @@ import type * as NodeFsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/loftd-migration/loftd-migration-manifest-validation'
-import type { OrcadMigrationImportReceipt } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { LOFTD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/loftd-migration/loftd-migration-manifest-validation'
+import type { LoftdMigrationImportReceipt } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { getDefaultPersistedState } from '../../../../shared/loft-profiles/constants'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { TerminalTab } from '../../../../shared/workspace-layout/terminal-tab-types'
 import { getDaemonHistoryDir } from '../../../daemon/launch/daemon-launch-paths'
 import { directoryFsyncSupported } from '../../../filesystem/directory-fsync-support.test-support'
 import { getHistorySessionDirName } from '../../../daemon/history/storage/history-paths'
-import { ORCA_E2E_WSL_MOVE_DESTINATION_ENV } from '../../../loftd/migration/loftd-migration-wsl-destination'
+import { LOFT_E2E_WSL_MOVE_DESTINATION_ENV } from '../../../loftd/migration/loftd-migration-wsl-destination'
 import { claimMovedPaneHistorySession } from '../../../runtime/session-lifecycle/projection/moved-pane-history-claim'
 import {
   movedPaneHistorySessionId,
-  orcadMigrationTerminalHistoryKey
+  loftdMigrationTerminalHistoryKey
 } from '../terminal-history/loftd-terminal-history-installer'
-import { OrcadTerminalRestoreHintStore } from '../terminal-history/loftd-terminal-restore-hint-store'
-import { OrcadMigrationBlobInstallPersistence } from './loftd-migration-blob-install-persistence'
-import { getOrcadMigrationReceivedBlobPath } from './loftd-migration-blob-staging'
+import { LoftdTerminalRestoreHintStore } from '../terminal-history/loftd-terminal-restore-hint-store'
+import { LoftdMigrationBlobInstallPersistence } from './loftd-migration-blob-install-persistence'
+import { getLoftdMigrationReceivedBlobPath } from './loftd-migration-blob-staging'
 
 /** fsyncs and removals in call order, so the test can tell what was durable before the blob went. */
 const syscalls: { op: 'fsync' | 'rm'; path: string }[] = []
@@ -75,7 +75,7 @@ describe('OrcadMigrationBlobInstallPersistence terminal history', () => {
 
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), 'orca-moved-history-'))
-    vi.stubEnv(ORCA_E2E_WSL_MOVE_DESTINATION_ENV, '1')
+    vi.stubEnv(LOFT_E2E_WSL_MOVE_DESTINATION_ENV, '1')
   })
 
   afterEach(() => {
@@ -85,8 +85,8 @@ describe('OrcadMigrationBlobInstallPersistence terminal history', () => {
 
   // #53168: the history must be durable before its blob goes, and a first start must wait for it.
   it('makes the moved session durable before deleting its blob, and a first start claims it', async () => {
-    const migration: OrcadMigrationImportReceipt = {
-      version: ORCAD_MIGRATION_MANIFEST_VERSION,
+    const migration: LoftdMigrationImportReceipt = {
+      version: LOFTD_MIGRATION_MANIFEST_VERSION,
       migrationId: `migration-${randomUUID()}`,
       manifestSha256: 'a'.repeat(64),
       source: {
@@ -105,9 +105,9 @@ describe('OrcadMigrationBlobInstallPersistence terminal history', () => {
     const tabId = `tab-${randomUUID()}`
     const leafId = randomUUID()
     const paneKey = makePaneKey(tabId, leafId)
-    const blob = getOrcadMigrationReceivedBlobPath(root, migration, {
+    const blob = getLoftdMigrationReceivedBlobPath(root, migration, {
       blobKind: 'terminal-history',
-      key: orcadMigrationTerminalHistoryKey(paneKey)
+      key: loftdMigrationTerminalHistoryKey(paneKey)
     })
     mkdirSync(dirname(blob), { recursive: true })
     writeFileSync(
@@ -132,26 +132,26 @@ describe('OrcadMigrationBlobInstallPersistence terminal history', () => {
       createdAt: 0
     }
     const defaults = getDefaultPersistedState(root)
-    const runtime: ConstructorParameters<typeof OrcadMigrationBlobInstallPersistence>[0] = {
+    const runtime: ConstructorParameters<typeof LoftdMigrationBlobInstallPersistence>[0] = {
       state: {
         ...defaults,
-        orcadMigrationImportReceipts: [migration],
+        loftdMigrationImportReceipts: [migration],
         workspaceSession: { ...defaults.workspaceSession, tabsByWorktree: { [worktreeId]: [tab] } }
       },
-      orcadMigrationBlobRoot: root,
-      orcadTerminalRestoreHints: new OrcadTerminalRestoreHintStore(root),
+      loftdMigrationBlobRoot: root,
+      loftdTerminalRestoreHints: new LoftdTerminalRestoreHintStore(root),
       paneShellPath: () => '/bin/bash',
       deferredShellHistoryWorktreeIds: new Set<string>(),
       writeGeneration: 0,
       lastDurableWriteGeneration: 0,
-      orcadMigrationCommitWriteGenerations: new Map<string, number>()
+      loftdMigrationCommitWriteGenerations: new Map<string, number>()
     }
-    const persistence = new OrcadMigrationBlobInstallPersistence(runtime)
+    const persistence = new LoftdMigrationBlobInstallPersistence(runtime)
     const historyRoot = getDaemonHistoryDir()
     const directoryFsync = directoryFsyncSupported(historyRoot)
     syscalls.length = 0
 
-    persistence.installPendingOrcadMigrationReceivedBlobs()
+    persistence.installPendingLoftdMigrationReceivedBlobs()
     const claimed = await claimMovedPaneHistorySession({
       worktreeId,
       tab: { parentTabId: tabId, leafId },

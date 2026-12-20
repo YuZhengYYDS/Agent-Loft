@@ -27,7 +27,7 @@ import { structuredAgentSessionConversationFence } from './host/structured-agent
 import type { HostUsageLimitCut } from './recovery/structured-agent-session-usage-limit-chain'
 
 /** Writing the same id again revises the note in place. */
-export async function writeStructuredAgentSessionOrcaNote(
+export async function writeStructuredAgentSessionLoftNote(
   host: Pick<StructuredAgentSessionHost, 'deps' | 'conversation'>,
   sessionId: string,
   clientMessageId: string,
@@ -92,7 +92,7 @@ export function createAutomaticSwitchNoteWriter(
     const baseId = automaticSwitchNoteClientMessageId(cut.turnItemId)
     const clientMessageId = hop !== undefined ? `${baseId}:${hop}` : baseId
     try {
-      await writeStructuredAgentSessionOrcaNote(host, id, clientMessageId, {
+      await writeStructuredAgentSessionLoftNote(host, id, clientMessageId, {
         kind: 'status',
         text,
         tone: 'notice',
@@ -219,7 +219,7 @@ export function createAutomaticSwitchNoteWriter(
 }
 
 /** Removes a note written under `clientMessageId`. */
-export async function removeStructuredAgentSessionOrcaNote(
+export async function removeStructuredAgentSessionLoftNote(
   host: Pick<StructuredAgentSessionHost, 'deps' | 'conversation'>,
   sessionId: string,
   clientMessageId: string

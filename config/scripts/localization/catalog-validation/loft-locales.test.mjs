@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { SUPPORTED_UI_LOCALES } from '../../../../src/shared/i18n/ui-locale'
-import { createOrcaI18n } from '../../../../src/shared/i18n/loft-i18n-instance'
+import { createLoftI18n } from '../../../../src/shared/i18n/loft-i18n-instance'
 import { repairTranslatedValue } from '../../locale-catalog/locale-translation-policy.mjs'
 import { collectGlossaryViolations } from './locale-glossary-checks.mjs'
 
@@ -19,7 +19,7 @@ const keys = [
 ]
 
 it.each(SUPPORTED_UI_LOCALES)('renders local setup and pairing copy in %s', async (locale) => {
-  const { i18n, translate } = createOrcaI18n({
+  const { i18n, translate } = createLoftI18n({
     englishResources: catalog('en-runtime-required'),
     loadCatalog: async (language) => catalog(`locales/${language}`)
   })

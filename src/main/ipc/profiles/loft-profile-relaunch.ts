@@ -2,13 +2,13 @@ import { BrowserWindow, dialog, type WebContents } from 'electron'
 import { relaunchApp, type AppRelaunchReason } from '../../startup/quit/app-relaunch'
 import { quitProcess } from '../../startup/quit/process-quit-request'
 import { translateMain } from '../../i18n/main-i18n'
-import type { OrcaProfileAppExit } from '../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileAppExit } from '../../../shared/loft-profiles/loft-profiles'
 
 type ProfileRelaunchReason = Extract<AppRelaunchReason, `profile-${string}`>
 
 export type ProfileReopenNotice = 'profile-switched' | 'project-moved'
 
-async function showReopenOrcaNotice(
+async function showReopenLoftNotice(
   sender: WebContents,
   notice: ProfileReopenNotice
 ): Promise<void> {
@@ -36,7 +36,7 @@ export function scheduleProfileRelaunch(
   reason: ProfileRelaunchReason,
   sender: WebContents,
   reopenNotice?: ProfileReopenNotice
-): OrcaProfileAppExit {
+): LoftProfileAppExit {
   if (!sender.isDestroyed()) {
     sender.send('app:restart-committed')
   }
@@ -49,7 +49,7 @@ export function scheduleProfileRelaunch(
   } catch {
     // The profile change cannot be undone, so Orca still quits; relaunchApp recorded the failure.
     if (reopenNotice) {
-      void showReopenOrcaNotice(sender, reopenNotice)
+      void showReopenLoftNotice(sender, reopenNotice)
         .catch(() => {})
         .then(scheduleQuit)
     } else {

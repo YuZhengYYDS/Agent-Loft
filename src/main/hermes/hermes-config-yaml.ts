@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'yaml'
 
-import { ORCA_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
+import { LOFT_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
 import {
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   ORCA_SCRUB_SAFE_PANE_ENV
@@ -25,7 +25,7 @@ export const HERMES_CLIENT_ENV_PASSTHROUGH: readonly string[] = [
   RUNTIME_SOURCE_ID_ENV,
   RUNTIME_SOURCE_INCARNATION_ENV,
   RUNTIME_SOURCE_PROFILE_PATH_ENV,
-  ORCA_STRUCTURED_SESSION_ENV,
+  LOFT_STRUCTURED_SESSION_ENV,
   'ORCA_CLI_COMMAND',
   'ORCA_CLI_BIN_DIR',
   'ORCA_USER_DATA_PATH',
@@ -124,18 +124,18 @@ function updatePassthrough(
     : { ...config, terminal: { ...terminal, client_env_passthrough: next } }
 }
 
-function addOrcaPassthrough(config: HermesConfig): HermesConfig {
+function addLoftPassthrough(config: HermesConfig): HermesConfig {
   return updatePassthrough(config, (names) => [
     ...names,
     ...HERMES_CLIENT_ENV_PASSTHROUGH.filter((name) => !names.includes(name))
   ])
 }
 
-export function installOrcaStatusConfig(config: HermesConfig): HermesConfig {
-  return addOrcaPassthrough(enablePlugin(config))
+export function installLoftStatusConfig(config: HermesConfig): HermesConfig {
+  return addLoftPassthrough(enablePlugin(config))
 }
 
-export function removeOrcaStatusConfig(config: HermesConfig): HermesConfig {
+export function removeLoftStatusConfig(config: HermesConfig): HermesConfig {
   return updatePassthrough(disablePlugin(config), (names) =>
     names.filter((name) => !HERMES_CLIENT_ENV_PASSTHROUGH.includes(name))
   )
@@ -166,12 +166,12 @@ function updateWithPluginFallback(
   return next.content === null ? updateConfigContent(content, pluginOnly) : next
 }
 
-export function installOrcaStatusContent(content: string | null) {
-  return updateWithPluginFallback(content, installOrcaStatusConfig, enablePlugin)
+export function installLoftStatusContent(content: string | null) {
+  return updateWithPluginFallback(content, installLoftStatusConfig, enablePlugin)
 }
 
-export function removeOrcaStatusContent(content: string | null) {
-  return updateWithPluginFallback(content, removeOrcaStatusConfig, disablePlugin)
+export function removeLoftStatusContent(content: string | null) {
+  return updateWithPluginFallback(content, removeLoftStatusConfig, disablePlugin)
 }
 
 export function getConfigEnablement(config: HermesConfig): {
@@ -199,7 +199,7 @@ export function getConfigEnablement(config: HermesConfig): {
 
 /** A named profile's passthrough, refreshed only while the user keeps orca-status enabled there; a
  *  profile Hermes runs (`wanted`) also gets it enabled unless the user disabled it. Null skips the profile. */
-export function refreshProfileOrcaStatusContent(
+export function refreshProfileLoftStatusContent(
   content: string | null,
   wanted: boolean
 ): { content: string | null } {
@@ -212,6 +212,6 @@ export function refreshProfileOrcaStatusContent(
     return { content: null }
   }
   return wanted
-    ? installOrcaStatusContent(content)
-    : updateConfigContent(content, addOrcaPassthrough)
+    ? installLoftStatusContent(content)
+    : updateConfigContent(content, addLoftPassthrough)
 }

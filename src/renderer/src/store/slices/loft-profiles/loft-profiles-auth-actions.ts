@@ -4,11 +4,11 @@ import { translate } from '@/i18n/i18n'
 import { hostCopyCodeText } from '@/lib/host-copy/host-copy-text'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type {
-  ConnectCurrentOrcaProfileResult,
-  CreateCloudLinkedOrcaProfileResult,
-  RefreshCurrentOrcaProfileAuthResult,
-  SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult
+  ConnectCurrentLoftProfileResult,
+  CreateCloudLinkedLoftProfileResult,
+  RefreshCurrentLoftProfileAuthResult,
+  SelectLoftProfileOrgResult,
+  SignOutCurrentLoftProfileResult
 } from '../../../../../shared/loft-profiles/loft-profiles'
 import type { AppState } from '../../types'
 
@@ -26,30 +26,30 @@ function showSignInFailedToast(description: string): void {
   )
 }
 
-export type OrcaProfilesAuthActions = {
-  createCloudLinkedOrcaProfile: (args: {
+export type LoftProfilesAuthActions = {
+  createCloudLinkedLoftProfile: (args: {
     orgId?: string
     name?: string
-  }) => Promise<CreateCloudLinkedOrcaProfileResult | null>
-  connectCurrentOrcaProfile: () => Promise<ConnectCurrentOrcaProfileResult | null>
-  refreshCurrentOrcaProfileAuth: () => Promise<RefreshCurrentOrcaProfileAuthResult | null>
-  signOutCurrentOrcaProfile: (options?: {
+  }) => Promise<CreateCloudLinkedLoftProfileResult | null>
+  connectCurrentLoftProfile: () => Promise<ConnectCurrentLoftProfileResult | null>
+  refreshCurrentLoftProfileAuth: () => Promise<RefreshCurrentLoftProfileAuthResult | null>
+  signOutCurrentLoftProfile: (options?: {
     suppressSuccessToast?: boolean
-  }) => Promise<SignOutCurrentOrcaProfileResult | null>
-  selectOrcaProfileOrg: (orgId: string) => Promise<SelectOrcaProfileOrgResult | null>
+  }) => Promise<SignOutCurrentLoftProfileResult | null>
+  selectLoftProfileOrg: (orgId: string) => Promise<SelectLoftProfileOrgResult | null>
 }
 
-export const createOrcaProfilesAuthActions: StateCreator<
+export const createLoftProfilesAuthActions: StateCreator<
   AppState,
   [],
   [],
-  OrcaProfilesAuthActions
+  LoftProfilesAuthActions
 > = (set, get) => {
   let nextConnectAttempt = 0
   let appliedConnectAttempt = 0
 
   return {
-    createCloudLinkedOrcaProfile: async (args) => {
+    createCloudLinkedLoftProfile: async (args) => {
       try {
         const result = await window.api.orcaProfiles.createCloudLinked(args)
         set({
@@ -91,7 +91,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
       }
     },
 
-    connectCurrentOrcaProfile: async () => {
+    connectCurrentLoftProfile: async () => {
       const attempt = ++nextConnectAttempt
       try {
         // Pending PKCE must not block retry; newer linked waits supersede older callbacks.
@@ -157,7 +157,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
       }
     },
 
-    refreshCurrentOrcaProfileAuth: async () => {
+    refreshCurrentLoftProfileAuth: async () => {
       try {
         const result = await window.api.orcaProfiles.refreshAuth()
         set({
@@ -195,7 +195,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
       }
     },
 
-    signOutCurrentOrcaProfile: async (options) => {
+    signOutCurrentLoftProfile: async (options) => {
       nextConnectAttempt += 1
       appliedConnectAttempt = nextConnectAttempt
       toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
@@ -221,7 +221,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
       }
     },
 
-    selectOrcaProfileOrg: async (orgId) => {
+    selectLoftProfileOrg: async (orgId) => {
       try {
         const result = await window.api.orcaProfiles.selectOrg({ orgId })
         set({

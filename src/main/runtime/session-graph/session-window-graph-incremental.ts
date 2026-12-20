@@ -1,6 +1,6 @@
 // Incremental window-graph install and shared post-install finalization for OrcaRuntimeWithSyncWindowGraph.
 
-import { OrcaRuntimeWithSleptLeafHandles } from './slept-leaf-handles'
+import { LoftRuntimeWithSleptLeafHandles } from './slept-leaf-handles'
 import {
   HEADLESS_RUNTIME_WINDOW_ID,
   type RuntimeRendererSyncWindowGraph,
@@ -20,7 +20,7 @@ import * as windowGraphLeaves from './window-graph-stale-leaves'
 
 type Graph = RuntimeSyncWindowGraph
 
-export abstract class OrcaRuntimeWithIncrementalWindowGraph extends OrcaRuntimeWithSleptLeafHandles {
+export abstract class LoftRuntimeWithIncrementalWindowGraph extends LoftRuntimeWithSleptLeafHandles {
   protected readonly leafRecordReuse = new LeafRecordReuse()
   protected lastInstalledGraphToken: symbol | null = null
   protected lastInstalledGraphStructureVersion = -1
@@ -51,9 +51,9 @@ export abstract class OrcaRuntimeWithIncrementalWindowGraph extends OrcaRuntimeW
 
   protected finishInstalledWindowGraph(
     args: FinishInstalledWindowGraphArgs<
-      ReturnType<OrcaRuntimeWithIncrementalWindowGraph['admitWindowPublisher']>,
-      ReturnType<OrcaRuntimeWithIncrementalWindowGraph['beginScopedSessionTitleAuthority']>,
-      ReturnType<OrcaRuntimeWithIncrementalWindowGraph['captureSessionTitleAuthority']> | null
+      ReturnType<LoftRuntimeWithIncrementalWindowGraph['admitWindowPublisher']>,
+      ReturnType<LoftRuntimeWithIncrementalWindowGraph['beginScopedSessionTitleAuthority']>,
+      ReturnType<LoftRuntimeWithIncrementalWindowGraph['captureSessionTitleAuthority']> | null
     >
   ): void {
     this.markGraphReady(args.windowId)
@@ -124,12 +124,12 @@ export abstract class OrcaRuntimeWithIncrementalWindowGraph extends OrcaRuntimeW
     rendererGraph: Graph | RuntimeRendererSyncWindowGraph
     graphDelta: ComposedGraphDelta | null
     trackedMainOwned: ReadonlySet<string> | null
-    rendererGeneration: ReturnType<OrcaRuntimeWithIncrementalWindowGraph['admitWindowPublisher']>
+    rendererGeneration: ReturnType<LoftRuntimeWithIncrementalWindowGraph['admitWindowPublisher']>
     scopedTitleAuthority: ReturnType<
-      OrcaRuntimeWithIncrementalWindowGraph['beginScopedSessionTitleAuthority']
+      LoftRuntimeWithIncrementalWindowGraph['beginScopedSessionTitleAuthority']
     >
     previousTitleAuthority: ReturnType<
-      OrcaRuntimeWithIncrementalWindowGraph['captureSessionTitleAuthority']
+      LoftRuntimeWithIncrementalWindowGraph['captureSessionTitleAuthority']
     > | null
   }): Set<string> | null {
     const { windowId, graph, rendererGraph, graphDelta, rendererGeneration } = args

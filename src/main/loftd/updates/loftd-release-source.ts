@@ -6,7 +6,7 @@ import {
 import { readFetchResponseBytesWithinLimit } from '../../../shared/network/fetch-response-body'
 import { MAIN_RELEASE_REPO, normalizeTagToVersion } from '../../../shared/updater/release-channel'
 
-export const ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV = 'ORCA_TEST_ORCAD_UPDATE_RELEASE_BASE_URL'
+export const LOFTD_UPDATE_RELEASE_BASE_URL_TEST_ENV = 'ORCA_TEST_ORCAD_UPDATE_RELEASE_BASE_URL'
 
 const DEFAULT_RELEASES_BASE_URL = `https://github.com/${MAIN_RELEASE_REPO}/releases`
 const CHECKSUMS_FILENAME = 'orca-server-sha256sums.txt'
@@ -24,7 +24,7 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]'])
 
 export type LinuxServerArch = 'x64' | 'arm64'
 
-export type OrcadReleaseTarget = {
+export type LoftdReleaseTarget = {
   tag: string
   version: string
   assetName: string
@@ -33,7 +33,7 @@ export type OrcadReleaseTarget = {
 }
 
 /** Version alone is not identity: a tag can be republished, and two releases can list one checksum. */
-function isSameOrcadRelease(staged: OrcadReleaseTarget, checked: OrcadReleaseTarget): boolean {
+function isSameLoftdRelease(staged: LoftdReleaseTarget, checked: LoftdReleaseTarget): boolean {
   return (
     staged.tag === checked.tag &&
     staged.version === checked.version &&
@@ -47,23 +47,23 @@ function isSameOrcadRelease(staged: OrcadReleaseTarget, checked: OrcadReleaseTar
  * Whether a staged build still answers a check, so the next download need not stage it again:
  * only the same published archive, still in its slot. A slot that cannot be probed does not stand.
  */
-export async function stagedOrcadReleaseStands(
-  staged: { release: OrcadReleaseTarget; remoteDir: string } | null,
-  checked: OrcadReleaseTarget,
+export async function stagedLoftdReleaseStands(
+  staged: { release: LoftdReleaseTarget; remoteDir: string } | null,
+  checked: LoftdReleaseTarget,
   isSlotComplete: (remoteDir: string) => Promise<boolean>
 ): Promise<boolean> {
   return (
     staged !== null &&
-    isSameOrcadRelease(staged.release, checked) &&
+    isSameLoftdRelease(staged.release, checked) &&
     (await isSlotComplete(staged.remoteDir).catch(() => false))
   )
 }
 
-export type OrcadReleaseResolution =
-  | { available: true; release: OrcadReleaseTarget }
+export type LoftdReleaseResolution =
+  | { available: true; release: LoftdReleaseTarget }
   | { available: false; reason: 'not-published' | 'asset-missing' | 'non-stable-latest' }
 
-export function orcadLinuxServerAssetName(arch: LinuxServerArch): string {
+export function loftdLinuxServerAssetName(arch: LinuxServerArch): string {
   return `orca-server-linux-${arch}.tar.gz`
 }
 
@@ -87,15 +87,15 @@ function assertVerifiedReleaseUrl(url: URL, fixtureOrigin?: string): void {
   }
 }
 
-export function resolveOrcadReleaseBaseUrl(override?: string): {
+export function resolveLoftdReleaseBaseUrl(override?: string): {
   baseUrl: string
   fixtureOrigin?: string
 } {
   const trimmed = hasIsolatedProfile()
     ? (
         override ??
-        process.env.AGENT_LOFT_TEST_ORCAD_UPDATE_RELEASE_BASE_URL ??
-        process.env[ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV]
+        process.env.AGENT_LOFT_TEST_LOFTD_UPDATE_RELEASE_BASE_URL ??
+        process.env[LOFTD_UPDATE_RELEASE_BASE_URL_TEST_ENV]
       )?.trim()
     : undefined
   if (trimmed) {
@@ -167,7 +167,7 @@ export async function fetchWithVerifiedRedirects(
   throw new Error(`Release request exceeded ${MAX_REDIRECT_HOPS} redirects.`)
 }
 
-export function parseOrcadSha256Sums(text: string, assetName: string): string | null {
+export function parseLoftdSha256Sums(text: string, assetName: string): string | null {
   const matches = new Set<string>()
   for (const rawLine of text.split(/\r?\n/u)) {
     const line = rawLine.trim()
@@ -240,18 +240,18 @@ async function resolveLatestStableTag(
   return { tag, version: releaseTagVersion(tag) }
 }
 
-export async function resolveOrcadReleaseTarget(options: {
+export async function resolveLoftdReleaseTarget(options: {
   arch: LinuxServerArch
   targetTag?: string
   baseUrlOverride?: string
   signal?: AbortSignal
   fetcher?: typeof fetch
-}): Promise<OrcadReleaseResolution> {
+}): Promise<LoftdReleaseResolution> {
   if (LOFT_LOCAL_ONLY) {
     return { available: false, reason: 'not-published' }
   }
   options.signal?.throwIfAborted()
-  const { baseUrl, fixtureOrigin } = resolveOrcadReleaseBaseUrl(options.baseUrlOverride)
+  const { baseUrl, fixtureOrigin } = resolveLoftdReleaseBaseUrl(options.baseUrlOverride)
   let tag: string
   let version: string
   if (options.targetTag) {
@@ -274,7 +274,7 @@ export async function resolveOrcadReleaseTarget(options: {
     version = latest.version
   }
 
-  const assetName = orcadLinuxServerAssetName(options.arch)
+  const assetName = loftdLinuxServerAssetName(options.arch)
   const downloadBase = `${baseUrl}/download/${encodeURIComponent(tag)}`
   const checksumsUrl = `${downloadBase}/${CHECKSUMS_FILENAME}`
   const { response } = await fetchWithVerifiedRedirects(checksumsUrl, {
@@ -296,7 +296,7 @@ export async function resolveOrcadReleaseTarget(options: {
     await readFetchResponseBytesWithinLimit(response, MAX_CHECKSUMS_BYTES)
   )
   options.signal?.throwIfAborted()
-  const expectedSha256 = parseOrcadSha256Sums(text, assetName)
+  const expectedSha256 = parseLoftdSha256Sums(text, assetName)
   if (!expectedSha256) {
     return { available: false, reason: 'asset-missing' }
   }

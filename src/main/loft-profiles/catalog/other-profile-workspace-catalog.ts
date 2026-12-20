@@ -1,10 +1,10 @@
 import { lstatSync, readFileSync } from 'node:fs'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import {
-  getOrcaProfileDataFile,
-  getOrcaProfileStateDatabaseFile,
+  getLoftProfileDataFile,
+  getLoftProfileStateDatabaseFile,
   getProfileUserDataPath,
-  getOrcaProfileIndexPath
+  getLoftProfileIndexPath
 } from '../profile-storage-paths'
 import { readProfileIndex } from '../profile-index-store'
 import { readProfileStateDomains } from '../../persistence/profile-state/documents/profile-state-domain-reader'
@@ -29,7 +29,7 @@ export function readOtherProfileWorkspaceCatalog(
 ): ProfileWorkspaceIds & { unreadableProfiles: number } {
   const ids = new Set<string>()
   const repoIds = new Set<string>()
-  const index = readProfileIndex(getOrcaProfileIndexPath(userDataPath))
+  const index = readProfileIndex(getLoftProfileIndexPath(userDataPath))
   if (!index) {
     return { ids, repoIds, unreadableProfiles: 0 }
   }
@@ -53,7 +53,7 @@ function readProfileWorktreeIds(
   profileId: string,
   userDataPath: string
 ): ProfileWorkspaceIds | null {
-  const databaseFile = getOrcaProfileStateDatabaseFile(profileId, userDataPath)
+  const databaseFile = getLoftProfileStateDatabaseFile(profileId, userDataPath)
   // A present database is authoritative; stale JSON fallback could falsely orphan live history.
   const databasePresence = profileStateDatabasePresence(databaseFile)
   if (databasePresence === 'present') {
@@ -62,7 +62,7 @@ function readProfileWorktreeIds(
   if (databasePresence === 'unreadable') {
     return null
   }
-  const dataFile = getOrcaProfileDataFile(profileId, userDataPath)
+  const dataFile = getLoftProfileDataFile(profileId, userDataPath)
   try {
     assertNoRetainedProfileStateExports({ dataFile, databaseFile, profileId })
   } catch {

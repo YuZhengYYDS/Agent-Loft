@@ -1,11 +1,11 @@
 /** Carry classified codes only; telemetry maps them to enums without host names, paths or messages. */
 import type {
-  OrcadManagedConversionResult,
-  OrcadManagedDeployResult
+  LoftdManagedConversionResult,
+  LoftdManagedDeployResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { HostServerOnConnectResult } from './ssh-host-server-on-connect'
-import { classifyOrcadHostUnavailable } from '../../loftd/diagnostics/loftd-host-unavailable'
+import { classifyLoftdHostUnavailable } from '../../loftd/diagnostics/loftd-host-unavailable'
 
 export type HostServerConnectEvent =
   | {
@@ -94,7 +94,7 @@ export function decidedEvent(
 }
 
 function hostServerFailureCode(error: unknown): string | null {
-  const unavailable = classifyOrcadHostUnavailable(error)
+  const unavailable = classifyLoftdHostUnavailable(error)
   if (unavailable) {
     return unavailable
   }
@@ -152,7 +152,7 @@ export function reportHostServerDeploy(
   report: HostServerReport,
   target: SshTarget,
   trace: HostServerDecisionTrace,
-  result: OrcadManagedDeployResult
+  result: LoftdManagedDeployResult
 ): void {
   if (result.outcome === 'deferred') {
     reportHostServerEvent(report, target, {
@@ -169,7 +169,7 @@ export function reportHostServerConversion(
   report: HostServerReport,
   target: SshTarget,
   trace: HostServerDecisionTrace,
-  result: OrcadManagedConversionResult
+  result: LoftdManagedConversionResult
 ): void {
   const durationMs = sinceMs(trace.conversionStartedAt)
   if (result.outcome === 'converted') {

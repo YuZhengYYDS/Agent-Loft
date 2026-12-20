@@ -8,12 +8,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import '../../loftd/diagnostics/loftd-host-unavailable'
 import './loftd-stdio-bridge'
 import {
-  orcadPosixStdioBridgeCommand,
-  type OrcadStdioBridgeMode
+  loftdPosixStdioBridgeCommand,
+  type LoftdStdioBridgeMode
 } from './loftd-stdio-bridge-script'
-import { OrcadStdioBridgeBase64Encoder, OrcadStdioBridgeDecoder } from './loftd-stdio-bridge-stream'
+import { LoftdStdioBridgeBase64Encoder, LoftdStdioBridgeDecoder } from './loftd-stdio-bridge-stream'
 import { spawnLocalBridgeChannel, startEchoServer } from './loftd-stdio-bridge-test-channel'
-import { ORCAD_WINDOWS_HOST_SCRIPT } from '../host-state/loftd-windows-host-script'
+import { LOFTD_WINDOWS_HOST_SCRIPT } from '../host-state/loftd-windows-host-script'
 
 import type { RemoteCommandChannel } from '../install/remote-install-transport'
 
@@ -36,11 +36,11 @@ const PAYLOAD = Buffer.from(Array.from({ length: 4096 }, (_, index) => index % 2
 
 async function roundTrip(
   channel: RemoteCommandChannel,
-  mode: OrcadStdioBridgeMode
+  mode: LoftdStdioBridgeMode
 ): Promise<Buffer> {
-  const decoder = new OrcadStdioBridgeDecoder(mode)
+  const decoder = new LoftdStdioBridgeDecoder(mode)
   channel.pipe(decoder)
-  const input = mode === 'base64' ? new OrcadStdioBridgeBase64Encoder() : new PassThrough()
+  const input = mode === 'base64' ? new LoftdStdioBridgeBase64Encoder() : new PassThrough()
   input.pipe(channel)
   input.write(PAYLOAD)
   const received: Buffer[] = []
@@ -75,7 +75,7 @@ describe.runIf(POSIX)('the POSIX stdio bridge command', () => {
     const home = posixHome(true)
     const channel = spawnLocalBridgeChannel(
       '/bin/sh',
-      ['-c', orcadPosixStdioBridgeCommand(echo.port)],
+      ['-c', loftdPosixStdioBridgeCommand(echo.port)],
       {
         ...process.env,
         HOME: home
@@ -98,7 +98,7 @@ describe.runIf(POSIX)('the POSIX stdio bridge command', () => {
     symlinkSync(process.execPath, join(bin, 'node'))
     const channel = spawnLocalBridgeChannel(
       '/bin/sh',
-      ['-c', orcadPosixStdioBridgeCommand(echo.port)],
+      ['-c', loftdPosixStdioBridgeCommand(echo.port)],
       { ...process.env, HOME: home }
     )
     expect((await roundTrip(channel, 'raw')).equals(PAYLOAD)).toBe(true)
@@ -108,7 +108,7 @@ describe.runIf(POSIX)('the POSIX stdio bridge command', () => {
 describe('the Windows host script’s stdio-bridge op', () => {
   it('frames every byte as base64 lines both ways', async () => {
     const script = join(scratch, 'orcad-host-script.js')
-    writeFileSync(script, ORCAD_WINDOWS_HOST_SCRIPT)
+    writeFileSync(script, LOFTD_WINDOWS_HOST_SCRIPT)
     const channel = spawnLocalBridgeChannel(process.execPath, [
       script,
       'stdio-bridge',
@@ -120,7 +120,7 @@ describe('the Windows host script’s stdio-bridge op', () => {
 
 describe('reading a bridge channel', () => {
   it('skips what a login profile prints before the sentinel, and keeps bytes after it', async () => {
-    const decoder = new OrcadStdioBridgeDecoder('raw')
+    const decoder = new LoftdStdioBridgeDecoder('raw')
     const signals: string[] = []
     decoder.on('signal', (signal: string) => signals.push(signal))
     const out: Buffer[] = []
@@ -133,7 +133,7 @@ describe('reading a bridge channel', () => {
   })
 
   it('decodes base64 lines a PowerShell host rewrote with CRLF', async () => {
-    const decoder = new OrcadStdioBridgeDecoder('base64')
+    const decoder = new LoftdStdioBridgeDecoder('base64')
     const out: Buffer[] = []
     decoder.on('data', (chunk: Buffer) => out.push(chunk))
     decoder.end(Buffer.from('ORCA-STDIO-BRIDGE READY\r\nAAE=\r\n\r\n/w==\r\n'))

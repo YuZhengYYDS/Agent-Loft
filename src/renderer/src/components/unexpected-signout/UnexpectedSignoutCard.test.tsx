@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getDefaultUIState } from '../../../../shared/loft-profiles/constants'
-import type { OrcaProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
 import type { PersistedUIState } from '../../../../shared/loft-profiles/persisted-ui-state-types'
 import { useAppStore } from '../../store/index'
 import { UnexpectedSignoutCard } from './UnexpectedSignoutCard'
@@ -16,7 +16,7 @@ const SAMPLE_CLOUD = {
   linkedAt: 1_700_000_000_000
 }
 
-function reconnectStatus(unexpectedSignoutEventId?: string): OrcaProfileAuthStatus {
+function reconnectStatus(unexpectedSignoutEventId?: string): LoftProfileAuthStatus {
   return {
     activeProfileId: 'local-default',
     configured: true,
@@ -29,7 +29,7 @@ function reconnectStatus(unexpectedSignoutEventId?: string): OrcaProfileAuthStat
   }
 }
 
-const CONNECTED_STATUS: OrcaProfileAuthStatus = {
+const CONNECTED_STATUS: LoftProfileAuthStatus = {
   activeProfileId: 'local-default',
   configured: true,
   state: 'connected',
@@ -37,7 +37,7 @@ const CONNECTED_STATUS: OrcaProfileAuthStatus = {
   cloud: SAMPLE_CLOUD
 }
 
-const EXPLICIT_SIGNED_OUT_STATUS: OrcaProfileAuthStatus = {
+const EXPLICIT_SIGNED_OUT_STATUS: LoftProfileAuthStatus = {
   activeProfileId: 'local-default',
   configured: true,
   state: 'local',
@@ -61,7 +61,7 @@ async function flushMicrotasks(): Promise<void> {
 
 function createHarness(initialUI: Partial<PersistedUIState> = {}) {
   let persistedUI: PersistedUIState = { ...getDefaultUIState(), ...initialUI }
-  let currentAuthStatus: OrcaProfileAuthStatus = CONNECTED_STATUS
+  let currentAuthStatus: LoftProfileAuthStatus = CONNECTED_STATUS
 
   const uiSet = vi.fn(async (patch: Partial<PersistedUIState>) => {
     persistedUI = { ...persistedUI, ...patch }
@@ -73,7 +73,7 @@ function createHarness(initialUI: Partial<PersistedUIState> = {}) {
     orcaProfiles: { authStatus }
   })
 
-  const launch = (status: OrcaProfileAuthStatus): ReturnType<typeof render> => {
+  const launch = (status: LoftProfileAuthStatus): ReturnType<typeof render> => {
     cleanup()
     currentAuthStatus = status
     useAppStore.setState(initial, true)
@@ -83,10 +83,10 @@ function createHarness(initialUI: Partial<PersistedUIState> = {}) {
     return render(<UnexpectedSignoutCard />)
   }
 
-  const pushAuthStatus = async (status: OrcaProfileAuthStatus): Promise<void> => {
+  const pushAuthStatus = async (status: LoftProfileAuthStatus): Promise<void> => {
     currentAuthStatus = status
     await act(async () => {
-      await useAppStore.getState().fetchOrcaProfileAuthStatus()
+      await useAppStore.getState().fetchLoftProfileAuthStatus()
     })
   }
 

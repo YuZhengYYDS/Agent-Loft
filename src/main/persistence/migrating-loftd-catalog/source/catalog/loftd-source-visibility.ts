@@ -7,18 +7,18 @@ import {
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
 import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
-import type { OrcadMigrationSourceCutover } from '../../../../../shared/loftd-migration/loftd-migration-source-cutover'
+import type { LoftdMigrationSourceCutover } from '../../../../../shared/loftd-migration/loftd-migration-source-cutover'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { SshTarget } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../loading-store/store'
 import {
-  orcadSourceFolderWorkspaceIds,
-  orcadSourceTargetIdsForFolder,
-  projectGroupBelongsToAnyOrcadSource,
-  repoBelongsToAnyOrcadSource
+  loftdSourceFolderWorkspaceIds,
+  loftdSourceTargetIdsForFolder,
+  projectGroupBelongsToAnyLoftdSource,
+  repoBelongsToAnyLoftdSource
 } from './loftd-source-ownership'
 
-import { listOrcadMigrationSourceCutovers } from '../../cutover-journals/loftd-migration-cutover-journal'
+import { listLoftdMigrationSourceCutovers } from '../../cutover-journals/loftd-migration-cutover-journal'
 import { orderMigrationJournalChain } from '../../cutover-journals/migration-journal-directory'
 import {
   withoutWslMovedFolderWorkspaces,
@@ -34,17 +34,17 @@ export function hiddenRetainedSourceTargetIds(
   getUserDataPath: () => string,
   targets: readonly SshTarget[]
 ): string[] {
-  const fenced = targets.filter((target) => target.orcadFence && !target.orcadFence.sourceChangedAt)
+  const fenced = targets.filter((target) => target.loftdFence && !target.loftdFence.sourceChangedAt)
   if (fenced.length === 0) {
     return []
   }
-  let cutovers: OrcadMigrationSourceCutover[]
+  let cutovers: LoftdMigrationSourceCutover[]
   try {
-    cutovers = listOrcadMigrationSourceCutovers(getUserDataPath())
+    cutovers = listLoftdMigrationSourceCutovers(getUserDataPath())
   } catch {
     return fenced.map((target) => target.id) // An unreadable journal keeps every fenced host hidden.
   }
-  const cutoversByTargetId = new Map<string, OrcadMigrationSourceCutover[]>()
+  const cutoversByTargetId = new Map<string, LoftdMigrationSourceCutover[]>()
   for (const cutover of cutovers) {
     const list = cutoversByTargetId.get(cutover.sshTargetId)
     if (list) {
@@ -55,7 +55,7 @@ export function hiddenRetainedSourceTargetIds(
   }
   const hidden: string[] = []
   for (const target of fenced) {
-    let head: OrcadMigrationSourceCutover | null
+    let head: LoftdMigrationSourceCutover | null
     try {
       const chain = orderMigrationJournalChain(
         cutoversByTargetId.get(target.id) ?? [],
@@ -71,7 +71,7 @@ export function hiddenRetainedSourceTargetIds(
       head !== null &&
       (head.phase === 'destination-committed' ||
         head.phase === 'source-retired' ||
-        head.destinationEnvironmentId !== target.orcadFence!.environmentId)
+        head.destinationEnvironmentId !== target.loftdFence!.environmentId)
     ) {
       hidden.push(target.id)
     }
@@ -80,12 +80,12 @@ export function hiddenRetainedSourceTargetIds(
 }
 
 /** Freeze fenced ssh: partitions: renderer saves could mutate in-flight source or strip retained rows after commit. */
-export function isFrozenOrcadSourceSessionPartition(
+export function isFrozenLoftdSourceSessionPartition(
   store: Pick<Store, 'getSshTarget'>,
   hostId: string | null | undefined
 ): boolean {
   const parsed = parseExecutionHostId(hostId)
-  const fence = parsed?.kind === 'ssh' ? store.getSshTarget(parsed.targetId)?.orcadFence : undefined
+  const fence = parsed?.kind === 'ssh' ? store.getSshTarget(parsed.targetId)?.loftdFence : undefined
   return fence !== undefined && !fence.sourceChangedAt
 }
 
@@ -104,7 +104,7 @@ function reposShownWith(allRepos: Repo[], hiddenTargets: ReadonlySet<string>): R
   if (hiddenTargets.size === 0) {
     return repos
   }
-  return repos.filter((repo) => !repoBelongsToAnyOrcadSource(repo, hiddenTargets))
+  return repos.filter((repo) => !repoBelongsToAnyLoftdSource(repo, hiddenTargets))
 }
 
 function projectGroupsShownWith(
@@ -114,7 +114,7 @@ function projectGroupsShownWith(
   if (hiddenTargets.size === 0) {
     return groups
   }
-  return groups.filter((group) => !projectGroupBelongsToAnyOrcadSource(group, hiddenTargets))
+  return groups.filter((group) => !projectGroupBelongsToAnyLoftdSource(group, hiddenTargets))
 }
 
 /** Keep local groups that merely contain host-owned projects. */
@@ -141,7 +141,7 @@ export function visibleFolderWorkspaces(
     folderWorkspaces
   }
   const hiddenIds = new Set(
-    hidden.flatMap((targetId) => [...orcadSourceFolderWorkspaceIds(state, targetId)])
+    hidden.flatMap((targetId) => [...loftdSourceFolderWorkspaceIds(state, targetId)])
   )
   return folderWorkspaces.filter((workspace) => !hiddenIds.has(workspace.id))
 }
@@ -156,14 +156,14 @@ export function visibleFolderWorkspace(
   if (!row || withoutWslMovedFolderWorkspaces([row]).length === 0) {
     return null
   }
-  const fenced = store.getSshTargets().filter((target) => target.orcadFence)
+  const fenced = store.getSshTargets().filter((target) => target.loftdFence)
   if (fenced.length === 0) {
     return row
   }
   const group = store.getProjectGroup(row.projectGroupId)
   // Why: only legacy rows without a stamped host infer it from the whole group tree and repos.
   const legacy = !parseExecutionHostId(row.executionHostId)
-  const owners = orcadSourceTargetIdsForFolder(
+  const owners = loftdSourceTargetIdsForFolder(
     {
       repos: legacy ? store.getRepos() : [],
       projectGroups: legacy ? store.getProjectGroups() : group ? [group] : [],

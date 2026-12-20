@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { OrcadManagedRestartResult } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import type { LoftdManagedRestartResult } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type { SshManagedServerStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { translate } from '@/i18n/i18n'
@@ -14,11 +14,11 @@ import {
   DialogHeader,
   DialogTitle
 } from '../../../ui/dialog'
-import { getManagedOrcadApi } from '../../../../runtime/hosts/installation/managed-loftd-api-availability'
+import { getManagedLoftdApi } from '../../../../runtime/hosts/installation/managed-loftd-api-availability'
 
 /** Offered only when the launching SSH session proved ended. */
 export function canRestartSshHostServer(status: SshManagedServerStatus | undefined): boolean {
-  return Boolean(getManagedOrcadApi() && status?.kind === 'managed' && status.launchSessionEnded)
+  return Boolean(getManagedLoftdApi() && status?.kind === 'managed' && status.launchSessionEnded)
 }
 
 /** Restart macOS managed servers to restore local-network access (#25934); main refuses running terminals and never ends them. */
@@ -34,7 +34,7 @@ export function SshHostRestartServerDialog({
   onChanged: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const api = getManagedOrcadApi()
+  const api = getManagedLoftdApi()
   const mountedRef = useMountedRef()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -97,7 +97,7 @@ export function SshHostRestartServerDialog({
   )
 }
 
-function refusalText(result: Exclude<OrcadManagedRestartResult, { outcome: 'restarted' }>): string {
+function refusalText(result: Exclude<LoftdManagedRestartResult, { outcome: 'restarted' }>): string {
   if (result.outcome === 'not-restarted') {
     return result.reason
   }

@@ -41,7 +41,7 @@ import type { TerminalQuickCommandMenuHost } from '@/lib/terminal/quick-commands
 import { TerminalQuickCommandsSubmenu } from '../quick-commands/TerminalQuickCommandsSubmenu'
 import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMenu'
 import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
-import { CopyOrcaIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyLoftSessionIdMenuItem'
+import { CopyLoftIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyLoftSessionIdMenuItem'
 
 type TerminalContextMenuProps = {
   open: boolean
@@ -339,8 +339,8 @@ function TerminalContextMenuItems({
         </DropdownMenuItem>
       ) : null}
       {agentIdCopy ? (
-        <CopyOrcaIdMenuItem
-          resolveOrcaSessionId={agentIdCopy.resolve}
+        <CopyLoftIdMenuItem
+          resolveLoftSessionId={agentIdCopy.resolve}
           onSettled={agentIdCopy.focusPane}
           copy={{
             label: t(

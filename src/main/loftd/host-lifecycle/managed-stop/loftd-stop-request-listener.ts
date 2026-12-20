@@ -3,26 +3,26 @@ import { unlinkSync, watch, type FSWatcher } from 'node:fs'
 import { access, constants } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import {
-  ORCAD_STOP_REQUEST_FILENAME,
-  type OrcadManagedStopContext,
-  type OrcadManagedStopRequest
+  LOFTD_STOP_REQUEST_FILENAME,
+  type LoftdManagedStopContext,
+  type LoftdManagedStopRequest
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 import {
-  orcadManagedStopRequestPath,
-  validateOrcadManagedStopRequest
+  loftdManagedStopRequestPath,
+  validateLoftdManagedStopRequest
 } from './loftd-managed-stop-request'
-import { claimOrcadManagedStopDecision } from './loftd-managed-stop-decision'
-import { cancelOrcadManagedStop } from './loftd-managed-stop-cancellation'
+import { claimLoftdManagedStopDecision } from './loftd-managed-stop-decision'
+import { cancelLoftdManagedStop } from './loftd-managed-stop-cancellation'
 import {
-  holdOrcadTerminalAdmissionUntilExit,
-  ownsOrcadStopAdmissionFence
+  holdLoftdTerminalAdmissionUntilExit,
+  ownsLoftdStopAdmissionFence
 } from './loftd-stop-terminal-admission'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import { watchedDirectoryDeletionCheck } from '../../../../shared/file-watch/windows-deleted-directory-watch'
-import { ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS } from './loftd-stop-deadlines'
-import { runBoundedOrcadStopPrepare } from './loftd-bounded-stop-prepare'
+import { LOFTD_MANAGED_STOP_PREPARE_DEADLINE_MS } from './loftd-stop-deadlines'
+import { runBoundedLoftdStopPrepare } from './loftd-bounded-stop-prepare'
 
-export type OrcadStopRequestListener = { close(): void }
+export type LoftdStopRequestListener = { close(): void }
 
 const DEFAULT_POLL_INTERVAL_MS = 1_000
 
@@ -31,7 +31,7 @@ function listenForRequest<T>(
   consume: (path: string) => T | null,
   onRequest: (request: T) => void,
   pollIntervalMs: number
-): OrcadStopRequestListener {
+): LoftdStopRequestListener {
   let closed = false
   let lastFailure: string | null = null
   const check = (): void => {
@@ -92,25 +92,25 @@ function listenForRequest<T>(
   }
 }
 
-export function installOrcadStopRequestListeners(
-  onRequest: (managedStop?: OrcadManagedStopRequest) => void,
+export function installLoftdStopRequestListeners(
+  onRequest: (managedStop?: LoftdManagedStopRequest) => void,
   options: {
     installRoot: string
-    managedStop?: OrcadManagedStopContext
+    managedStop?: LoftdManagedStopContext
     /** Optional bounded preparation before onRequest; callers may instead prepare inside shutdown. */
-    beforeManagedStop?: (request: OrcadManagedStopRequest, signal: AbortSignal) => Promise<void>
+    beforeManagedStop?: (request: LoftdManagedStopRequest, signal: AbortSignal) => Promise<void>
     prepareDeadlineMs?: number
     pollIntervalMs?: number
   }
-): OrcadStopRequestListener {
+): LoftdStopRequestListener {
   const pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS
   const prepareDeadlineMs = Math.max(
     0,
-    options.prepareDeadlineMs ?? ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS
+    options.prepareDeadlineMs ?? LOFTD_MANAGED_STOP_PREPARE_DEADLINE_MS
   )
   // Initial checks can close listeners synchronously before setup returns.
   let closed = false
-  const listeners: OrcadStopRequestListener[] = []
+  const listeners: LoftdStopRequestListener[] = []
   const close = (): void => {
     closed = true
     for (const listener of listeners) {
@@ -124,7 +124,7 @@ export function installOrcadStopRequestListeners(
       }
       listeners.push(
         listenForRequest(
-          join(options.installRoot, ORCAD_STOP_REQUEST_FILENAME),
+          join(options.installRoot, LOFTD_STOP_REQUEST_FILENAME),
           (path) => {
             try {
               unlinkSync(path)
@@ -153,21 +153,21 @@ export function installOrcadStopRequestListeners(
     const prepare = options.beforeManagedStop
     listeners.push(
       listenForRequest(
-        orcadManagedStopRequestPath(managedStop.instance),
+        loftdManagedStopRequestPath(managedStop.instance),
         (path) => {
-          const request = validateOrcadManagedStopRequest(managedStop, path)
-          const decision = claimOrcadManagedStopDecision(request, 'dispatched', () =>
-            ownsOrcadStopAdmissionFence(request)
+          const request = validateLoftdManagedStopRequest(managedStop, path)
+          const decision = claimLoftdManagedStopDecision(request, 'dispatched', () =>
+            ownsLoftdStopAdmissionFence(request)
           )
           if (decision !== 'dispatched') {
-            cancelOrcadManagedStop(request, decision)
+            cancelLoftdManagedStop(request, decision)
             if (decision === 'canceled') {
               throw new Error('orcad_managed_stop_canceled')
             }
             return null
           }
           if (request.admissionDeadline !== undefined) {
-            holdOrcadTerminalAdmissionUntilExit()
+            holdLoftdTerminalAdmissionUntilExit()
           }
           return request
         },
@@ -177,7 +177,7 @@ export function installOrcadStopRequestListeners(
             onRequest(request)
             return
           }
-          void runBoundedOrcadStopPrepare(
+          void runBoundedLoftdStopPrepare(
             (signal) => prepare(request, signal),
             prepareDeadlineMs,
             `[orcad] managed stop preparation exceeded ${prepareDeadlineMs}ms — continuing shutdown`

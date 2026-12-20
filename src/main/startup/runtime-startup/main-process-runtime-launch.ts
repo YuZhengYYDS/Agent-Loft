@@ -4,9 +4,9 @@ import {
   getCanonicalUserDataPath,
   migrateMobilePairingDataToCanonicalUserDataPath
 } from '../../persistence/loading-store/user-data-path'
-import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { resolveServePinnedBindHost } from '../serve-launch/serve-pinned-bind-host'
-import { isOrcadSidecarLaunch } from '../../window/activation/foreground-activation-policy'
+import { isLoftdSidecarLaunch } from '../../window/activation/foreground-activation-policy'
 import type { MainWindowOpenOptions } from '../../window/main-window/main-window-contracts'
 import { registerLazyMobileHandlers } from '../../ipc/register-lazy-mobile-handlers'
 import { createRuntimeEnvironmentMobileRelayHosts } from '../../ipc/runtime-environments/mobile-relay/runtime-environment-mobile-relay-hosts'
@@ -43,7 +43,7 @@ export type MainProcessRuntimeLaunchOptions = {
 function installRuntimeRpc(
   runtime: RuntimeService,
   serveOptions: ServeOptions | null
-): OrcaRuntimeRpcServer {
+): LoftRuntimeRpcServer {
   // Migrate pairing credentials from late-resolved userData before switching to the canonical path.
   migrateMobilePairingDataToCanonicalUserDataPath(app.getPath('userData'))
   // Use OS-assigned ports for concurrent E2E Electron instances to avoid EADDRINUSE.
@@ -59,11 +59,11 @@ function installRuntimeRpc(
   // STA-1511: separate dev port from packaged Orca so pairing/repro URLs do not fall back unpredictably.
   const devWsPort = !app.isPackaged && !isE2E ? 6769 : undefined
   const pinnedBindHost = resolveServePinnedBindHost({
-    orcadSidecar: isOrcadSidecarLaunch(),
+    loftdSidecar: isLoftdSidecarLaunch(),
     serveOptions
   })
   const installRemoteHooks = state.core.installRemoteManagedAgentHooks
-  const runtimeRpc = new OrcaRuntimeRpcServer({
+  const runtimeRpc = new LoftRuntimeRpcServer({
     runtime,
     // Pairing must use pre-setName canonical userData or restarts can lose devices.
     userDataPath: getCanonicalUserDataPath(),
@@ -153,7 +153,7 @@ function installRuntimeRpc(
 }
 
 async function launchDesktopMode(
-  runtimeRpc: OrcaRuntimeRpcServer,
+  runtimeRpc: LoftRuntimeRpcServer,
   shellPathReady: Promise<void>,
   desktopWindow: BrowserWindow | null,
   openMainWindow: MainProcessRuntimeLaunchOptions['openMainWindow']
@@ -258,7 +258,7 @@ export async function initializeMainProcessRuntimeLaunch(
       logStartupMilestone('install-dir-acl-repair-blocking-done', { mode: aclGate })
     }
   }
-  if (!serveOptions && state.activeOrcaProfile) {
+  if (!serveOptions && state.activeLoftProfile) {
     installDesktopWindowOwnershipAdapter({
       runtime,
       nativeSettings: state.nativeSettings,
@@ -267,7 +267,7 @@ export async function initializeMainProcessRuntimeLaunch(
       getKeybindings: () => state.core.keybindings?.getOverrides()
     })
     // Subscribe synchronously and start the async read off the primary window's critical path.
-    const windowListReady = appWindowList.initialize(state.activeOrcaProfile.profileDirectory)
+    const windowListReady = appWindowList.initialize(state.activeLoftProfile.profileDirectory)
     void runtime.windowOwnership.beginRestore(windowListReady)
   }
   let desktopWindow: BrowserWindow | null = null

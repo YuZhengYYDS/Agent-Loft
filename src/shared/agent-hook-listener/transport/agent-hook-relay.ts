@@ -221,9 +221,9 @@ export const AGENT_HOOK_PANE_ROOT_METHOD = 'agent_hook.paneRoot' as const
 export const AGENT_HOOK_INSTALL_PLUGINS_METHOD = 'agent_hook.installPlugins' as const
 
 /** Read each WSL relay start; 0 disables remote hooks. */
-export const ORCA_FEATURE_REMOTE_AGENT_HOOKS_ENV = 'ORCA_FEATURE_REMOTE_AGENT_HOOKS' as const
+export const LOFT_FEATURE_REMOTE_AGENT_HOOKS_ENV = 'ORCA_FEATURE_REMOTE_AGENT_HOOKS' as const
 
 export function isWslAgentHookRelayEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  const raw = env.AGENT_LOFT_FEATURE_REMOTE_AGENT_HOOKS ?? env[ORCA_FEATURE_REMOTE_AGENT_HOOKS_ENV]
+  const raw = env.AGENT_LOFT_FEATURE_REMOTE_AGENT_HOOKS ?? env[LOFT_FEATURE_REMOTE_AGENT_HOOKS_ENV]
   return raw === undefined || !['', '0'].includes(raw.trim())
 }

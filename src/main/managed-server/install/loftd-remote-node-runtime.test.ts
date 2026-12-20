@@ -18,7 +18,7 @@ import {
 } from '../../../shared/node-runtime/node-runtime-pin'
 import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import {
-  ensureRemoteOrcadNodeRuntime,
+  ensureRemoteLoftdNodeRuntime,
   installNodeRuntimeFromHostArchiveCommand,
   nodeRuntimeStoreDir,
   probeRemoteNodeRuntimeCommand,
@@ -30,8 +30,8 @@ import {
   REMOTE_NODE_RUNTIME_READY,
   REMOTE_NODE_RUNTIME_SELFTEST_FAILED
 } from './loftd-remote-node-runtime-report'
-import { orcadNodeSlotRuntimeCommand } from './loftd-remote-runtime'
-import { createLocalOrcadHostTransport } from './loftd-local-host-transport'
+import { loftdNodeSlotRuntimeCommand } from './loftd-remote-runtime'
+import { createLocalLoftdHostTransport } from './loftd-local-host-transport'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 const directories: string[] = []
@@ -82,7 +82,7 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
     expect(runtimeDir).toBe(join(root, 'runtimes', `node-${sha}`))
     mkdirSync(join(runtimeDir, 'bin'), { recursive: true })
     writeFileSync(join(runtimeDir, 'bin', 'node'), '#!/bin/sh\n', { mode: 0o755 })
-    expect(sh(`${orcadNodeSlotRuntimeCommand(host, slotDir)}echo "$orcad_runtime"`)).toBe(
+    expect(sh(`${loftdNodeSlotRuntimeCommand(host, slotDir)}echo "$orcad_runtime"`)).toBe(
       join(runtimeDir, 'bin', 'node')
     )
   })
@@ -205,7 +205,7 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
       const body = '#!/bin/sh\necho v24.99.1\n'
       writeFileSync(executable, body, { mode: 0o755 })
       const options = {
-        conn: createLocalOrcadHostTransport(),
+        conn: createLocalLoftdHostTransport(),
         host: getRemoteHostPlatform('linux-x64'),
         slotDir: join(root, 'orcad-0.1.0+111111111111'),
         target: 'linux-x64-glibc',
@@ -214,17 +214,17 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
         expectedNodeSha256: createHash('sha256').update(body).digest('hex'),
         expectedNodeVersion: '24.99.1'
       } as const
-      await expect(ensureRemoteOrcadNodeRuntime(options)).resolves.toMatchObject({
+      await expect(ensureRemoteLoftdNodeRuntime(options)).resolves.toMatchObject({
         transfer: 'uploaded'
       })
-      await expect(ensureRemoteOrcadNodeRuntime(options)).resolves.toMatchObject({
+      await expect(ensureRemoteLoftdNodeRuntime(options)).resolves.toMatchObject({
         transfer: 'cached'
       })
       await expect(
-        ensureRemoteOrcadNodeRuntime({ ...options, expectedNodeVersion: '24.99.2' })
+        ensureRemoteLoftdNodeRuntime({ ...options, expectedNodeVersion: '24.99.2' })
       ).rejects.toThrow()
       await expect(
-        ensureRemoteOrcadNodeRuntime({ ...options, expectedNodeSha256: 'f'.repeat(64) })
+        ensureRemoteLoftdNodeRuntime({ ...options, expectedNodeSha256: 'f'.repeat(64) })
       ).rejects.toThrow('ORCA_NODE_RUNTIME_HASH_MISMATCH')
       expect(
         existsSync(

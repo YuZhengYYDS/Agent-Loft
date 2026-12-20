@@ -1,16 +1,16 @@
-import type { OrcadManagedRuntimeStatus } from '../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import { countOrcadTerminals } from '../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdManagedRuntimeStatus } from '../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { countLoftdTerminals } from '../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 
 function count(value: number | null): string {
   return value === null ? 'unverifiable' : String(value)
 }
 
-export function formatManagedServerStatus(status: OrcadManagedRuntimeStatus): string {
+export function formatManagedServerStatus(status: LoftdManagedRuntimeStatus): string {
   const lines = [
     `Active version: ${status.activeVersion ?? 'none'}${status.activeAppVersion ? ` (runtime ${status.activeAppVersion})` : ''}`,
     `Previous version: ${status.previousVersion ?? 'none'}${status.rollbackAvailable ? ' (rollback available)' : ''}`,
-    `Live terminals: ${count(countOrcadTerminals(status.terminals))}`
+    `Live terminals: ${count(countLoftdTerminals(status.terminals))}`
   ]
   if (status.recovery) {
     lines.push(

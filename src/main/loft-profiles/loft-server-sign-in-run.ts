@@ -1,23 +1,23 @@
 import { hostname } from 'node:os'
 import {
-  isOnOrcaCloudOrigin,
-  type OrcaAccountMachinePlatform,
-  type OrcaAccountServerStatus,
-  type OrcaAccountSignInIntent,
-  type OrcaAccountSignInPrompt
+  isOnLoftCloudOrigin,
+  type LoftAccountMachinePlatform,
+  type LoftAccountServerStatus,
+  type LoftAccountSignInIntent,
+  type LoftAccountSignInPrompt
 } from '../../shared/loft-account-server-sign-in'
 import { HostCopyError } from '../../shared/host-copy/host-copy-error'
 import type { CallerOwnedSignInChannel } from '../runtime/caller-owned-sign-in-contract'
-import type { OrcaAccountService } from './loft-account-service'
+import type { LoftAccountService } from './loft-account-service'
 import {
-  getOrcaCloudAuthConfig,
-  type OrcaCloudAuthConfig
+  getLoftCloudAuthConfig,
+  type LoftCloudAuthConfig
 } from './cloud-auth/profile-cloud-auth-config'
-import { createOrcaCloudPkceSecrets } from './cloud-auth/profile-cloud-pkce'
-import { readOrcaAccountStorage } from './loft-account-server-status'
+import { createLoftCloudPkceSecrets } from './cloud-auth/profile-cloud-pkce'
+import { readLoftAccountStorage } from './loft-account-server-status'
 import {
-  probeOrcaServerSignIn,
-  type OrcaServerSignInProbe
+  probeLoftServerSignIn,
+  type LoftServerSignInProbe
 } from './loft-cloud-server-sign-in-probe'
 import { cloudConnectLinkEpoch } from './cloud-auth/profile-cloud-connect-attempts'
 import {
@@ -37,18 +37,18 @@ const HOSTED_CODE_PAGE_PATH = '/v1/desktop/auth/server-sign-in/code'
 const FLOW_TTL_MS = 10 * 60 * 1000
 
 export type SignInCode = { code: string; state: string; redirectUri: string }
-export type SignInResult = { account: OrcaAccountServerStatus }
+export type SignInResult = { account: LoftAccountServerStatus }
 // The flow's kind stays on the host; clients still see only the intent.
-export type SignInProvider = OrcaAccountSignInIntent | `${OrcaAccountSignInIntent}:approve`
-type SignInChannel = CallerOwnedSignInChannel<OrcaAccountSignInPrompt, SignInCode>
+export type SignInProvider = LoftAccountSignInIntent | `${LoftAccountSignInIntent}:approve`
+type SignInChannel = CallerOwnedSignInChannel<LoftAccountSignInPrompt, SignInCode>
 
-export type OrcaServerSignInDeps = {
+export type LoftServerSignInDeps = {
   account: Pick<
-    OrcaAccountService,
+    LoftAccountService,
     'getAuthStatus' | 'signInWithCode' | 'selectOrg' | 'signOut' | 'refreshAuth'
   > &
-    Partial<Pick<OrcaAccountService, 'onSignOutStarted' | 'signInContext'>>
-  probe?: OrcaServerSignInProbe
+    Partial<Pick<LoftAccountService, 'onSignOutStarted' | 'signInContext'>>
+  probe?: LoftServerSignInProbe
   env?: NodeJS.ProcessEnv
   machineLabel?: () => string
   platform?: NodeJS.Platform
@@ -60,30 +60,30 @@ export type OrcaServerSignInDeps = {
 /** Runs one sign-in on the host: the PKCE secrets are made and kept here, and only the exchange
  * result leaves. Paste mode waits for a relayed code; approve mode polls Orca Cloud. */
 export async function runServerSignIn(
-  deps: OrcaServerSignInDeps,
+  deps: LoftServerSignInDeps,
   provider: SignInProvider,
   channel: SignInChannel,
-  publish: () => OrcaAccountServerStatus
+  publish: () => LoftAccountServerStatus
 ): Promise<SignInResult> {
   // Bound before any await: a sign-out or another sign-in after this point makes this one stale.
   const epoch = cloudConnectLinkEpoch()
   const isSuperseded = (): boolean => cloudConnectLinkEpoch() !== epoch
-  const configState = getOrcaCloudAuthConfig(deps.env)
+  const configState = getLoftCloudAuthConfig(deps.env)
   if (!configState.configured) {
     throw new Error(configState.setupMessage)
   }
   const config = configState.config
-  const storage = readOrcaAccountStorage()
+  const storage = readLoftAccountStorage()
   if (storage.kind === 'refused') {
     throw new Error(`Agent Loft can't save your sign-in on this server: ${storage.reason}`)
   }
   assertMayStart(deps, intentOf(provider))
   const clientId = config.clientId
-  const probe = deps.probe ?? probeOrcaServerSignIn
+  const probe = deps.probe ?? probeLoftServerSignIn
   if (!(await probe(config, clientId))) {
     throw new Error("The cloud service doesn't support server sign-in yet.")
   }
-  const pkce = createOrcaCloudPkceSecrets()
+  const pkce = createLoftCloudPkceSecrets()
   const authorizeOrigin = new URL(config.authorizeEndpoint).origin
   const hostedCodePageUrl = `${authorizeOrigin}${HOSTED_CODE_PAGE_PATH}`
   const binding = {
@@ -147,8 +147,8 @@ export async function runServerSignIn(
 
 /** Starts an Orca Cloud sign-in request and waits for the person to approve it in a browser. */
 async function awaitApproval(
-  deps: OrcaServerSignInDeps,
-  config: OrcaCloudAuthConfig,
+  deps: LoftServerSignInDeps,
+  config: LoftCloudAuthConfig,
   binding: ServerSignInRequestBody,
   channel: SignInChannel,
   isSuperseded: () => boolean
@@ -161,7 +161,7 @@ async function awaitApproval(
     moveContext(deps)
   )
   // Only show a link on the Orca Cloud this host signs in to.
-  if (!isOnOrcaCloudOrigin(request.verificationUrl, config.authorizeEndpoint)) {
+  if (!isOnLoftCloudOrigin(request.verificationUrl, config.authorizeEndpoint)) {
     throw new Error('The cloud service sent a sign-in link for another site. Start again.')
   }
   channel.onPrompt({
@@ -189,7 +189,7 @@ async function awaitApproval(
 }
 
 /** For the approval page: the account this host was on, and who its bots' links belong to. */
-function moveContext(deps: OrcaServerSignInDeps): ServerSignInMoveContext | undefined {
+function moveContext(deps: LoftServerSignInDeps): ServerSignInMoveContext | undefined {
   const context = deps.account.signInContext?.()
   if (!context?.previous && !context?.links) {
     return undefined
@@ -211,13 +211,13 @@ function moveContext(deps: OrcaServerSignInDeps): ServerSignInMoveContext | unde
 const MOVE_CONTEXT_MAX_OWNERS = 8
 const MOVE_CONTEXT_MAX_BOT_NAMES = 5
 
-function assertMayStart(deps: OrcaServerSignInDeps, intent: OrcaAccountSignInIntent): void {
+function assertMayStart(deps: LoftServerSignInDeps, intent: LoftAccountSignInIntent): void {
   if (intent === 'sign-in' && deps.account.getAuthStatus().state === 'connected') {
     throw new Error('This server is already signed in. Use Switch account to change it.')
   }
 }
 
-export function intentOf(provider: SignInProvider): OrcaAccountSignInIntent {
+export function intentOf(provider: SignInProvider): LoftAccountSignInIntent {
   return provider.startsWith('switch-account') ? 'switch-account' : 'sign-in'
 }
 
@@ -228,7 +228,7 @@ function describeExchangeFailure(error: string): string {
     : error
 }
 
-function machinePlatform(platform: NodeJS.Platform): OrcaAccountMachinePlatform {
+function machinePlatform(platform: NodeJS.Platform): LoftAccountMachinePlatform {
   return platform === 'darwin' ? 'macos' : platform === 'win32' ? 'windows' : 'linux'
 }
 

@@ -3,8 +3,8 @@ import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quo
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
 import {
   ORCAD_MACHINE_CLAIM_FILENAME,
-  ORCAD_MACHINE_CLAIM_SCHEMA_VERSION,
-  parseOrcadMachineClaim
+  LOFTD_MACHINE_CLAIM_SCHEMA_VERSION,
+  parseLoftdMachineClaim
 } from './loftd-machine-home'
 import { dfAvailableKb } from './remote-filesystem-space'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
@@ -25,9 +25,9 @@ const CLAIM_STEP_TEXT = {
   empty: (_base: string, claim: string) => `${claim} was empty right after it was written`
 }
 
-type OrcadMachineClaimStep = keyof typeof CLAIM_STEP_TEXT
+type LoftdMachineClaimStep = keyof typeof CLAIM_STEP_TEXT
 
-function isClaimStep(step: string | undefined): step is OrcadMachineClaimStep {
+function isClaimStep(step: string | undefined): step is LoftdMachineClaimStep {
   return step !== undefined && Object.hasOwn(CLAIM_STEP_TEXT, step)
 }
 
@@ -35,7 +35,7 @@ function isClaimStep(step: string | undefined): step is OrcadMachineClaimStep {
 const NEARLY_FULL_KB = 1024
 
 /** Publish via exclusive hard link or prefilled atomic arbiter rename; print the winning claim or a bounded failure verdict. */
-export function orcadMachineClaimCommand(
+export function loftdMachineClaimCommand(
   host: RemoteHostPlatform,
   loginHome: string,
   machineKey: string
@@ -55,11 +55,11 @@ export function orcadMachineClaimCommand(
   const nestedStage = remoteDir(ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME, stageName)
   const body = quotePosixShell(
     JSON.stringify({
-      schemaVersion: ORCAD_MACHINE_CLAIM_SCHEMA_VERSION,
+      schemaVersion: LOFTD_MACHINE_CLAIM_SCHEMA_VERSION,
       machineKey
     })
   )
-  const fail = (step: OrcadMachineClaimStep, detail = ''): string =>
+  const fail = (step: LoftdMachineClaimStep, detail = ''): string =>
     `orca_claim_fail ${step} ${detail || "''"}`
   return [
     `orca_claim_fail() { printf '${ORCAD_MACHINE_CLAIM_FAILED} %s %s\\n' "$1" "$(printf %s "$2" | tr '\\n' ' ' | cut -c 1-300)";`,
@@ -80,7 +80,7 @@ export function orcadMachineClaimCommand(
   ].join(' ')
 }
 
-export function readOrcadMachineClaimAnswer(
+export function readLoftdMachineClaimAnswer(
   output: string
 ): { state: 'present'; machineKey: string } | { state: 'failed'; message: string } {
   const lines = output.split('\n').map((line) => line.trim())
@@ -90,7 +90,7 @@ export function readOrcadMachineClaimAnswer(
   if (!failed) {
     // Scan lines because gateways can merge shell stderr into the claim reply (#30491).
     for (const line of lines.toReversed()) {
-      const read = parseOrcadMachineClaim(line)
+      const read = parseLoftdMachineClaim(line)
       if (read.state === 'present') {
         return read
       }

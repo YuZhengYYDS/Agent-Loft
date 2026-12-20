@@ -10,7 +10,7 @@ import {
   type TerminalReadinessCreation,
   type LaunchedAgentReadinessRuntime
 } from '../../../terminal/wait/launched-agent-composer-readiness'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { assertAgentPromptRequestActive } from '../../../terminal/input/agent-prompt-signals'
 import {
   createLaunchedAgentWriteGuard,
@@ -27,7 +27,7 @@ const PRE_PASTE_KEY_SETTLE_MS = 100
 
 export type TerminalPromptRuntime = LaunchedAgentReadinessRuntime &
   LaunchedAgentWriteGuardRuntime &
-  Pick<OrcaRuntimeService, 'sendTerminalAgentPrompt'>
+  Pick<LoftRuntimeService, 'sendTerminalAgentPrompt'>
 
 type ReadinessClock = { now: () => number; sleep: (ms: number) => Promise<void> }
 

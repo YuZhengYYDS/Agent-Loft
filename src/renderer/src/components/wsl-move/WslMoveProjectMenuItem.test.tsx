@@ -19,7 +19,7 @@ const repo = (path: string) => ({ id: 'r', path, displayName: 'r', addedAt: 0 })
 const ubuntuHost = {
   id: 'wsl:ubuntu',
   name: 'Ubuntu',
-  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' }
+  loftdDeployment: { kind: 'wsl', distro: 'Ubuntu' }
 }
 
 function rightClick(path: string, environments: unknown[]): ReturnType<typeof vi.fn> {

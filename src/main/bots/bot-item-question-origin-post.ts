@@ -2,7 +2,7 @@
 // eligible) in the Slack thread or DM its chat answers, and edited in place if settled in Orca first.
 import type { Bot } from '../../shared/bot-types'
 import { formatBotItemNumber } from '../../shared/bots/bot-items'
-import { hostNotSignedIn, type OrcaSignInServer } from '../../shared/bots/host-loft-sign-in'
+import { hostNotSignedIn, type LoftSignInServer } from '../../shared/bots/host-loft-sign-in'
 import type { ConnectorActionResponse } from '../../shared/connector-action-contract'
 import {
   CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE,
@@ -76,7 +76,7 @@ export type BotItemQuestionOriginDeps = {
     proceed: () => boolean
   ) => Promise<ConnectorResult<unknown>> | null
   signedOut: () => boolean
-  signInServer?: () => OrcaSignInServer
+  signInServer?: () => LoftSignInServer
   note: (botId: string, chatId: string, noteId: string, text: string) => Promise<unknown>
   posted: Map<string, PostedOriginAsk>
   wasPressed?: (uid: string, askEventId: number) => boolean

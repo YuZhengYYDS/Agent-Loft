@@ -1,78 +1,78 @@
 /** Journal durably before mutation so interrupted deploys can finish or recover. Release the fence only once the host is provably settled on one slot. */
-import { orcadRemoteBaseDir } from '../install/loftd-remote-windows-node'
+import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 import { randomUUID } from 'node:crypto'
-import type { OrcadDeployOptions, OrcadDeployResult } from '../install/loftd-remote-deploy'
+import type { LoftdDeployOptions, LoftdDeployResult } from '../install/loftd-remote-deploy'
 import { withActivatedVersion } from './loftd-activation-record'
 import {
-  readOrcadActivationRecord,
-  writeOrcadActivationRecord
+  readLoftdActivationRecord,
+  writeLoftdActivationRecord
 } from './loftd-activation-record-store'
-import { launchAndJudgeOrcadSlot } from './loftd-candidate-launch-verdict'
+import { launchAndJudgeLoftdSlot } from './loftd-candidate-launch-verdict'
 import { recountLostInProcessCount } from './loftd-update-plan'
 import {
   asksCandidateForLiveDaemons,
   awaitsCandidateDaemonProbe,
   censusForLockedRecord,
   countedLockedRecord,
-  orcadUpdatePlanner,
-  type OrcadUpdatePlan
+  loftdUpdatePlanner,
+  type LoftdUpdatePlan
 } from './loftd-activation-census'
 import { runFencedStop } from './loftd-fenced-stop'
 import { ORCAD_LOG_FILENAME } from '../install/loftd-remote-host-support'
 import {
-  ORCAD_SNAPSHOT_SPACE_INSUFFICIENT_CODE,
-  orcadSnapshotRoomRefusal
+  LOFTD_SNAPSHOT_SPACE_INSUFFICIENT_CODE,
+  loftdSnapshotRoomRefusal
 } from '../host-state/loftd-snapshot-room'
-import { orcadSnapshotDirName } from '../host-state/loftd-state-snapshot'
-import { captureOrcadActivationSnapshot } from './loftd-activation-snapshot-capture'
+import { loftdSnapshotDirName } from '../host-state/loftd-state-snapshot'
+import { captureLoftdActivationSnapshot } from './loftd-activation-snapshot-capture'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
-import { computeLocalOrcadBuildHash } from '../install/loftd-local-build-hash'
-import { preflightOrcadCandidate } from './loftd-candidate-preflight'
-import type { OrcadActivationLockControl } from './loftd-activation-lock'
-import type { OrcadActivateTransaction } from './loftd-activation-transaction'
+import { computeLocalLoftdBuildHash } from '../install/loftd-local-build-hash'
+import { preflightLoftdCandidate } from './loftd-candidate-preflight'
+import type { LoftdActivationLockControl } from './loftd-activation-lock'
+import type { LoftdActivateTransaction } from './loftd-activation-transaction'
 import {
-  createOrcadActivationTransaction,
-  withOrcadActivationCandidateReady,
-  withOrcadActivationIncumbentStopped,
-  withOrcadActivationSnapshot
+  createLoftdActivationTransaction,
+  withLoftdActivationCandidateReady,
+  withLoftdActivationIncumbentStopped,
+  withLoftdActivationSnapshot
 } from './loftd-activation-transaction-transitions'
-import { writeOrcadActivationTransaction } from './loftd-activation-transaction-store'
-import { execOrcadRemoteOr, withoutAbortSignal } from '../install/loftd-remote-runtime-control'
+import { writeLoftdActivationTransaction } from './loftd-activation-transaction-store'
+import { execLoftdRemoteOr, withoutAbortSignal } from '../install/loftd-remote-runtime-control'
 import {
-  initialOrcadActivationAdmissionCommand,
-  parseInitialOrcadActivationAdmission
+  initialLoftdActivationAdmissionCommand,
+  parseInitialLoftdActivationAdmission
 } from './loftd-initial-activation-admission'
-import { orcadSlotDir, type OrcadSlotIdentity } from './loftd-recovery-slot'
+import { loftdSlotDir, type LoftdSlotIdentity } from './loftd-recovery-slot'
 import {
   resolveTransactionIncumbent,
   restartAfterSnapshotFailure,
   restoreAfterRejectedCandidate,
   stopTransactionIncumbent
 } from './loftd-transaction-incumbent'
-import { withOrcadLogTail } from '../install/loftd-remote-log-tail'
-import { orcadCandidateLaunchFailureCode } from '../../loftd/diagnostics/loftd-host-unavailable'
+import { withLoftdLogTail } from '../install/loftd-remote-log-tail'
+import { loftdCandidateLaunchFailureCode } from '../../loftd/diagnostics/loftd-host-unavailable'
 import { errorMessage } from '../../../shared/errors/error-message'
 
-type Outcome = Extract<OrcadDeployResult, { outcome: 'installed-not-activated' }>
+type Outcome = Extract<LoftdDeployResult, { outcome: 'installed-not-activated' }>
 
-export const ORCAD_ACTIVATION_POLICY_REFUSED_CODE = 'orcad_activation_policy_refused'
+export const LOFTD_ACTIVATION_POLICY_REFUSED_CODE = 'orcad_activation_policy_refused'
 
-export async function activateInstalledOrcad(
-  options: OrcadDeployOptions & { localOrcadDir: string },
+export async function activateInstalledLoftd(
+  options: LoftdDeployOptions & { localLoftdDir: string },
   fullVersion: string,
   remoteDir: string,
-  lock: OrcadActivationLockControl
-): Promise<OrcadDeployResult> {
+  lock: LoftdActivationLockControl
+): Promise<LoftdDeployResult> {
   const now = options.now ?? ((): Date => new Date())
   const notActivated = (
     code: string,
     reason: string,
     extra: { startCheckFailed?: true; forceable?: true } = {}
   ): Outcome => ({ outcome: 'installed-not-activated', fullVersion, code, reason, ...extra })
-  const deferred = (defer: Extract<OrcadUpdatePlan, { action: 'defer' }>): Outcome =>
+  const deferred = (defer: Extract<LoftdUpdatePlan, { action: 'defer' }>): Outcome =>
     notActivated(defer.code, defer.reason, defer.forceable ? { forceable: true } : {})
-  const record = await readOrcadActivationRecord(options)
-  const planFor = orcadUpdatePlanner(record, fullVersion, options.force)
+  const record = await readLoftdActivationRecord(options)
+  const planFor = loftdUpdatePlanner(record, fullVersion, options.force)
   const census = censusForLockedRecord(options, record)
   let plan = planFor(census)
   if (plan.action === 'noop') {
@@ -80,17 +80,17 @@ export async function activateInstalledOrcad(
   }
   const refusal = options.admitRecord?.(record, fullVersion)
   if (refusal) {
-    return notActivated(ORCAD_ACTIVATION_POLICY_REFUSED_CODE, refusal)
+    return notActivated(LOFTD_ACTIVATION_POLICY_REFUSED_CODE, refusal)
   }
   // Read the candidate's identity before any stop: a bundle without the Node launcher
   // (e.g. a standalone Bun build) must refuse here, while the incumbent still serves.
   let candidateBuildHash: string
   try {
-    candidateBuildHash = computeLocalOrcadBuildHash(options.localOrcadDir)
+    candidateBuildHash = computeLocalLoftdBuildHash(options.localLoftdDir)
   } catch (error) {
     return notActivated(
       'orcad_candidate_identity_unreadable',
-      `The ${fullVersion} bundle at ${options.localOrcadDir} has no readable launcher to prove ` +
+      `The ${fullVersion} bundle at ${options.localLoftdDir} has no readable launcher to prove ` +
         `which build a launch serves: ${errorMessage(error)} Nothing was stopped.`,
       { startCheckFailed: true }
     )
@@ -99,7 +99,7 @@ export async function activateInstalledOrcad(
   if (plan.action === 'defer' && !awaitsCandidateDaemonProbe(census, plan, asksCandidate)) {
     return deferred(plan)
   }
-  const preflight = await preflightOrcadCandidate(
+  const preflight = await preflightLoftdCandidate(
     { ...options, remoteInstallDir: remoteDir, fullVersion },
     asksCandidate
   )
@@ -114,7 +114,7 @@ export async function activateInstalledOrcad(
 
   // Proven not running and unstartable (#52171): it is never relaunched here, so its hash is not needed.
   let leaveStopped = census.incumbentStopped === true
-  let incumbent: OrcadSlotIdentity | null = null
+  let incumbent: LoftdSlotIdentity | null = null
   if (record.active) {
     const resolved = await resolveTransactionIncumbent(options, record.active, leaveStopped)
     if ('unverified' in resolved) {
@@ -126,10 +126,10 @@ export async function activateInstalledOrcad(
     }
     incumbent = resolved
   } else {
-    const admission = parseInitialOrcadActivationAdmission(
-      await execOrcadRemoteOr(
+    const admission = parseInitialLoftdActivationAdmission(
+      await execLoftdRemoteOr(
         options,
-        initialOrcadActivationAdmissionCommand(
+        initialLoftdActivationAdmissionCommand(
           options.host,
           options.userDataDir,
           remoteDir,
@@ -143,18 +143,18 @@ export async function activateInstalledOrcad(
   }
 
   // Scan snapshot room before recount so slow scans cannot outdate stop admission.
-  const roomless = await orcadSnapshotRoomRefusal(options, record, fullVersion)
+  const roomless = await loftdSnapshotRoomRefusal(options, record, fullVersion)
   if (roomless) {
-    return notActivated(ORCAD_SNAPSHOT_SPACE_INSUFFICIENT_CODE, roomless)
+    return notActivated(LOFTD_SNAPSHOT_SPACE_INSUFFICIENT_CODE, roomless)
   }
 
   const startedAt = now()
-  let transaction: OrcadActivateTransaction = createOrcadActivationTransaction({
+  let transaction: LoftdActivateTransaction = createLoftdActivationTransaction({
     transactionId: randomUUID(),
     candidateVersion: fullVersion,
     appVersion: options.appVersion,
     recordBefore: record,
-    snapshotDirName: orcadSnapshotDirName(fullVersion, startedAt.getTime()),
+    snapshotDirName: loftdSnapshotDirName(fullVersion, startedAt.getTime()),
     now: startedAt
   })
   const beginMutating = (): void => {
@@ -176,7 +176,7 @@ export async function activateInstalledOrcad(
           recountLostInProcessCount(census, recounted) ?? planFor(recounted, hostDaemonProtocols)
         return plan.action === 'defer' ? deferred(plan) : null
       },
-      prepare: () => writeOrcadActivationTransaction(options, transaction),
+      prepare: () => writeLoftdActivationTransaction(options, transaction),
       stale: () =>
         notActivated(
           'orcad_update_terminal_census_unavailable',
@@ -210,13 +210,13 @@ export async function activateInstalledOrcad(
       )
     }
   } else {
-    await writeOrcadActivationTransaction(options, transaction)
+    await writeLoftdActivationTransaction(options, transaction)
     beginMutating()
   }
-  transaction = withOrcadActivationIncumbentStopped(transaction, now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLoftdActivationIncumbentStopped(transaction, now())
+  await writeLoftdActivationTransaction(options, transaction)
 
-  const captured = await captureOrcadActivationSnapshot(options, transaction, record)
+  const captured = await captureLoftdActivationSnapshot(options, transaction, record)
   if (captured.state === 'failed') {
     const { reason } = captured
     const restarted = incumbent
@@ -226,15 +226,15 @@ export async function activateInstalledOrcad(
       `Could not snapshot ${options.userDataDir} before activating ${fullVersion}` +
         `${reason ? `: ${reason}` : ''}. Agent Loft's persisted state carries no schema version, so ` +
         'without a snapshot a rollback has no way back. Refusing to activate. Fix what stops ' +
-        `the copy (often a full disk or quota on ${orcadRemoteBaseDir(options.host, options.remoteHome)}), ` +
+        `the copy (often a full disk or quota on ${loftdRemoteBaseDir(options.host, options.remoteHome)}), ` +
         `then reconnect.${restarted}`
     )
   }
   const { snapshot } = captured
-  transaction = withOrcadActivationSnapshot(transaction, captured.state, now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLoftdActivationSnapshot(transaction, captured.state, now())
+  await writeLoftdActivationTransaction(options, transaction)
 
-  const { verdict, launchError } = await launchAndJudgeOrcadSlot(options, {
+  const { verdict, launchError } = await launchAndJudgeLoftdSlot(options, {
     remoteInstallDir: remoteDir,
     fullVersion,
     buildHash: candidateBuildHash
@@ -244,11 +244,11 @@ export async function activateInstalledOrcad(
       launchError === undefined
         ? [verdict.code, verdict.reason]
         : [
-            orcadCandidateLaunchFailureCode(launchError),
+            loftdCandidateLaunchFailureCode(launchError),
             `The candidate failed while starting: ${errorMessage(launchError)}`
           ]
     const restored = await restoreAfterRejectedCandidate(options, lock, {
-      launchedDir: orcadSlotDir(options, transaction.candidateVersion),
+      launchedDir: loftdSlotDir(options, transaction.candidateVersion),
       launchedVersion: transaction.candidateVersion,
       transactionStartedAt: transaction.startedAt,
       incumbent,
@@ -258,14 +258,14 @@ export async function activateInstalledOrcad(
     const located =
       `${reason} Candidate stderr is at ` +
       `${joinRemotePath(options.host, remoteDir, ORCAD_LOG_FILENAME)}. ${restored}`
-    return notActivated(code, await withOrcadLogTail(options, remoteDir, located), {
+    return notActivated(code, await withLoftdLogTail(options, remoteDir, located), {
       startCheckFailed: true
     })
   }
 
   const recordAfter = withActivatedVersion(record, fullVersion, snapshot, now(), options.appVersion)
-  transaction = withOrcadActivationCandidateReady(transaction, recordAfter, now())
-  await writeOrcadActivationTransaction(options, transaction)
-  await writeOrcadActivationRecord(options, recordAfter)
+  transaction = withLoftdActivationCandidateReady(transaction, recordAfter, now())
+  await writeLoftdActivationTransaction(options, transaction)
+  await writeLoftdActivationRecord(options, recordAfter)
   return { outcome: 'installed-and-activated', fullVersion, verdict }
 }

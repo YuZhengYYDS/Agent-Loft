@@ -112,14 +112,14 @@ export function UpdateDownloadingContent({
 export function UpdateReadyToInstallContent({
   version,
   requiredByTeam,
-  requiredByOrca,
+  requiredByLoft,
   automaticInstallHeld,
   onRestart,
   onClose
 }: {
   version: string
   requiredByTeam?: boolean
-  requiredByOrca?: boolean
+  requiredByLoft?: boolean
   automaticInstallHeld?: boolean
   onRestart: () => void
   onClose: () => void
@@ -144,7 +144,7 @@ export function UpdateReadyToInstallContent({
         )}
       </div>
       <p className="text-sm text-muted-foreground">
-        {requiredByOrca
+        {requiredByLoft
           ? t(
               'updates.emergencyRequired.summary',
               'Agent Loft {{version}} is required. Restart to update.',

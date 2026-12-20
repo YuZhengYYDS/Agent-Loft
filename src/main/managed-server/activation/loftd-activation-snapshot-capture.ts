@@ -1,44 +1,44 @@
 /** Capture runs only after the incumbent's confirmed exit: a live SQLite WAL is not a backup boundary. */
-import { execOrcadStateMutationOr } from '../host-state/loftd-state-mutation-exec'
-import { orcadSnapshotsRoot } from '../host-state/loftd-snapshot-room'
+import { execLoftdStateMutationOr } from '../host-state/loftd-state-mutation-exec'
+import { loftdSnapshotsRoot } from '../host-state/loftd-snapshot-room'
 import {
-  captureOrcadStateSnapshotCommand,
-  parseOrcadSnapshotCapture
+  captureLoftdStateSnapshotCommand,
+  parseLoftdSnapshotCapture
 } from '../host-state/loftd-state-snapshot'
-import { orcadSnapshotFailureReason } from '../host-state/loftd-state-snapshot-space'
-import { orcadRemoteBaseDir } from '../install/loftd-remote-windows-node'
-import type { OrcadActivationRecord, OrcadStateSnapshot } from './loftd-activation-record'
-import type { OrcadActivateTransaction } from './loftd-activation-transaction'
-import { orcadSnapshotPath } from './loftd-incumbent-recovery'
-import type { OrcadSlotOptions } from './loftd-recovery-slot'
+import { loftdSnapshotFailureReason } from '../host-state/loftd-state-snapshot-space'
+import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
+import type { LoftdActivationRecord, LoftdStateSnapshot } from './loftd-activation-record'
+import type { LoftdActivateTransaction } from './loftd-activation-transaction'
+import { loftdSnapshotPath } from './loftd-incumbent-recovery'
+import type { LoftdSlotOptions } from './loftd-recovery-slot'
 
-export type OrcadActivationSnapshotCapture =
-  | { state: 'captured' | 'empty'; snapshot: OrcadStateSnapshot | null }
+export type LoftdActivationSnapshotCapture =
+  | { state: 'captured' | 'empty'; snapshot: LoftdStateSnapshot | null }
   | { state: 'failed'; reason: string | null }
 
-export async function captureOrcadActivationSnapshot(
-  options: OrcadSlotOptions,
-  transaction: Pick<OrcadActivateTransaction, 'snapshot' | 'candidateVersion' | 'startedAt'>,
-  recordBefore: OrcadActivationRecord
-): Promise<OrcadActivationSnapshotCapture> {
+export async function captureLoftdActivationSnapshot(
+  options: LoftdSlotOptions,
+  transaction: Pick<LoftdActivateTransaction, 'snapshot' | 'candidateVersion' | 'startedAt'>,
+  recordBefore: LoftdActivationRecord
+): Promise<LoftdActivationSnapshotCapture> {
   const { dirName } = transaction.snapshot
-  const output = await execOrcadStateMutationOr(
+  const output = await execLoftdStateMutationOr(
     options,
-    captureOrcadStateSnapshotCommand(
+    captureLoftdStateSnapshotCommand(
       options.host,
       options.userDataDir,
-      orcadSnapshotPath(options, dirName),
-      orcadRemoteBaseDir(options.host, options.remoteHome),
+      loftdSnapshotPath(options, dirName),
+      loftdRemoteBaseDir(options.host, options.remoteHome),
       {
-        snapshotsRoot: orcadSnapshotsRoot(options),
+        snapshotsRoot: loftdSnapshotsRoot(options),
         keep: [dirName, ...(recordBefore.snapshot ? [recordBefore.snapshot.dirName] : [])]
       }
     ),
     'FAILED'
   )
-  const state = parseOrcadSnapshotCapture(output)
+  const state = parseLoftdSnapshotCapture(output)
   if (state === 'failed') {
-    return { state, reason: orcadSnapshotFailureReason(output) }
+    return { state, reason: loftdSnapshotFailureReason(output) }
   }
   return {
     state,

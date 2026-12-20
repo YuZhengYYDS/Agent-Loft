@@ -1,9 +1,9 @@
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
-  isOrcaAccountApprovalPrompt,
-  isOrcaCloudSignInPage,
-  type OrcaAccountApprovalPrompt,
-  type OrcaAccountSignInStatus
+  isLoftAccountApprovalPrompt,
+  isLoftCloudSignInPage,
+  type LoftAccountApprovalPrompt,
+  type LoftAccountSignInStatus
 } from '../../../shared/loft-account-server-sign-in'
 import { translate } from '@/i18n/i18n'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -37,7 +37,7 @@ export function validateBotHostApprovalUrl(
   configuredSignInOrigin: string | null | undefined = useAppStore.getState().orcaProfileAuthStatus
     ?.signInOrigin
 ): OpenApprovalPageResult {
-  if (!isOrcaCloudSignInPage(url, configuredSignInOrigin)) {
+  if (!isLoftCloudSignInPage(url, configuredSignInOrigin)) {
     return {
       ok: false,
       error: translate(
@@ -102,19 +102,19 @@ export function botHostUpdateRequiredError(hostId: ExecutionHostId): string {
 export type WaitingPromptAction =
   | { kind: 'ignore' }
   | { kind: 'fail'; error: string | null }
-  | { kind: 'show'; prompt: OrcaAccountApprovalPrompt }
+  | { kind: 'show'; prompt: LoftAccountApprovalPrompt }
 
 /** Validates a waiting sign-in prompt, opens the browser on the first prompt, and dedupes unchanged repeats. */
 export async function resolveWaitingSignInPrompt(
   hostId: ExecutionHostId,
-  flow: OrcaAccountSignInStatus,
+  flow: LoftAccountSignInStatus,
   opened: boolean,
-  lastPrompt: OrcaAccountApprovalPrompt | null
+  lastPrompt: LoftAccountApprovalPrompt | null
 ): Promise<WaitingPromptAction> {
   if (flow.phase !== 'waiting' || !flow.prompt) {
     return { kind: 'ignore' }
   }
-  if (!isOrcaAccountApprovalPrompt(flow.prompt)) {
+  if (!isLoftAccountApprovalPrompt(flow.prompt)) {
     return { kind: 'fail', error: botHostUpdateRequiredError(hostId) }
   }
   const result = await ensureBotHostApprovalPrompt(flow.prompt.verificationUrl, opened)
@@ -144,7 +144,7 @@ export function signInWaitRetryDelayMs(consecutiveFailures: number): number | nu
 }
 
 export type WaitSignInStepResult =
-  | { ok: true; flow: OrcaAccountSignInStatus }
+  | { ok: true; flow: LoftAccountSignInStatus }
   | { ok: false; error: string }
   | { ok: 'expired' }
   | { ok: 'stopped' }
@@ -152,7 +152,7 @@ export type WaitSignInStepResult =
 /** Waits for one sign-in revision with bounded retries, local deadline, and `wake: false` (E9). */
 export async function waitBotHostSignInStep(
   hostId: ExecutionHostId,
-  flow: OrcaAccountSignInStatus,
+  flow: LoftAccountSignInStatus,
   isCurrent: () => boolean,
   deadlineMs: number
 ): Promise<WaitSignInStepResult> {
@@ -162,7 +162,7 @@ export async function waitBotHostSignInStep(
     }
     try {
       // Never wake an idle-stopped WSL host just to poll an abandoned sign-in flow (E9).
-      const next = await callRuntimeRpc<OrcaAccountSignInStatus>(
+      const next = await callRuntimeRpc<LoftAccountSignInStatus>(
         botHostTarget(hostId),
         'orcaAccount.signIn.wait',
         { flowId: flow.flowId, afterRevision: flow.revision },

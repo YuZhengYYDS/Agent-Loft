@@ -1,35 +1,35 @@
 import {
-  type OrcadMigrationManifest,
-  serializeOrcadMigrationValue
+  type LoftdMigrationManifest,
+  serializeLoftdMigrationValue
 } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
-import { requireOrcadMigrationSshSource } from '../../../../../shared/loftd-migration/loftd-migration-source-kind'
+import { requireLoftdMigrationSshSource } from '../../../../../shared/loftd-migration/loftd-migration-source-kind'
 import { parsePersistedAutomationHostFilter } from '../../../../../shared/automations/ownership/automation-host-filter'
 import { hostStableKey } from '../../../../../shared/automations/ownership/automation-owner-key'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { composeWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
-import type { OrcadMigrationClientStatePayload } from '../../../../../shared/loftd-migration/loftd-migration-client-state'
+import type { LoftdMigrationClientStatePayload } from '../../../../../shared/loftd-migration/loftd-migration-client-state'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 import {
   MAX_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS,
   type ClientHostedBrowserCloseIntent
 } from '../../../../../shared/workspace-session/client-hosted-browser-close-intent'
 import {
-  createOrcadMigrationSourceScope,
-  orcadMigrationOwnerMatchesScope,
-  unqualifyOrcadMigrationOwnerKey
+  createLoftdMigrationSourceScope,
+  loftdMigrationOwnerMatchesScope,
+  unqualifyLoftdMigrationOwnerKey
 } from '../catalog/loftd-source-scope'
 
 /** Mutate a delta-view copy only. */
-export function subtractOrcadMigrationClientState(
+export function subtractLoftdMigrationClientState(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
 ): void {
   const clientState = manifest.payload.dormantState?.clientState
   if (!clientState) {
     return
   }
   const source = manifest.source
-  const scope = createOrcadMigrationSourceScope({
+  const scope = createLoftdMigrationSourceScope({
     source,
     catalog: manifest.payload,
     repos: state.repos
@@ -51,7 +51,7 @@ export function subtractOrcadMigrationClientState(
     }
   }
   const target = state.sshTargets.find(
-    (entry) => entry.id === requireOrcadMigrationSshSource(source).sshTargetId
+    (entry) => entry.id === requireLoftdMigrationSshSource(source).sshTargetId
   )
   if (target && clientState.savedPortForwards) {
     target.portForwards = structuredClone(clientState.savedPortForwards)
@@ -63,9 +63,9 @@ export function subtractOrcadMigrationClientState(
 function subtractCloseIntents(
   state: PersistedState,
   captured: readonly NonNullable<
-    OrcadMigrationClientStatePayload['clientHostedBrowserCloseIntents']
+    LoftdMigrationClientStatePayload['clientHostedBrowserCloseIntents']
   >[number][],
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
 ): void {
   if (captured.length === 0) {
     return
@@ -79,7 +79,7 @@ function subtractCloseIntents(
     throw new Error('orcad_migration_source_close_intent_destination_invalid')
   }
   for (const intent of captured) {
-    const expected = serializeOrcadMigrationValue({
+    const expected = serializeLoftdMigrationValue({
       browserPageId: intent.browserPageId,
       worktreeId: intent.worktreeId,
       closedAt: intent.closedAt
@@ -92,12 +92,12 @@ function subtractCloseIntents(
     const existing = destinationEntries.find(samePage)
     if (sourceIndex === -1) {
       // A flushed retry may already have installed the identical destination intent.
-      if (existing && serializeOrcadMigrationValue(existing) === expected) {
+      if (existing && serializeLoftdMigrationValue(existing) === expected) {
         continue
       }
       throw new Error('orcad_migration_source_close_intent_changed')
     }
-    if (serializeOrcadMigrationValue(sourceEntries[sourceIndex]) !== expected) {
+    if (serializeLoftdMigrationValue(sourceEntries[sourceIndex]) !== expected) {
       throw new Error('orcad_migration_source_close_intent_changed')
     }
     sourceEntries.splice(sourceIndex, 1)
@@ -107,7 +107,7 @@ function subtractCloseIntents(
       next[intent.sourceEnvironmentId] = sourceEntries
     }
     if (existing) {
-      if (serializeOrcadMigrationValue(existing) !== expected) {
+      if (serializeLoftdMigrationValue(existing) !== expected) {
         throw new Error('orcad_migration_close_intent_destination_conflict')
       }
       continue
@@ -130,8 +130,8 @@ function subtractCloseIntents(
 
 function rewriteDesktopUiForDestination(
   state: PersistedState,
-  manifest: OrcadMigrationManifest,
-  scope: ReturnType<typeof createOrcadMigrationSourceScope>
+  manifest: LoftdMigrationManifest,
+  scope: ReturnType<typeof createLoftdMigrationSourceScope>
 ): void {
   const route = manifest.payload.dormantState?.clientState?.uiRouting
   const destinationEnvironmentId = manifest.destinationEnvironmentId
@@ -141,7 +141,7 @@ function rewriteDesktopUiForDestination(
   const destinationHostId = toRuntimeExecutionHostId(destinationEnvironmentId)
   if (
     route.lastActiveWorktreeId &&
-    orcadMigrationOwnerMatchesScope(state.ui.lastActiveWorktreeId, scope)
+    loftdMigrationOwnerMatchesScope(state.ui.lastActiveWorktreeId, scope)
   ) {
     state.ui.lastActiveWorktreeId = composeWorktreeHostIdentity(
       destinationHostId,
@@ -172,9 +172,9 @@ function rewriteDesktopUiForDestination(
   if (route.showDotfilesByWorktree) {
     const next = { ...state.ui.showDotfilesByWorktree }
     for (const [ownerKey, enabled] of Object.entries(next)) {
-      if (orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+      if (loftdMigrationOwnerMatchesScope(ownerKey, scope)) {
         delete next[ownerKey]
-        next[`${destinationHostId}|${unqualifyOrcadMigrationOwnerKey(ownerKey)}`] = enabled
+        next[`${destinationHostId}|${unqualifyLoftdMigrationOwnerKey(ownerKey)}`] = enabled
       }
     }
     state.ui.showDotfilesByWorktree = next

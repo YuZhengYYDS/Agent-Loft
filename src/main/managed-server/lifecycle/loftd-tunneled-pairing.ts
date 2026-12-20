@@ -6,7 +6,7 @@ import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile
 import { classifyRemotePairingHostname } from '../../../shared/remote-runtime/pairing/remote-pairing-address'
 import type { ServeReadiness } from '../../server/serve-readiness'
 
-export function tunneledOrcadPairingCode(
+export function tunneledLoftdPairingCode(
   readiness: ServeReadiness,
   localPort: number,
   pairedOffer?: PairingOffer | null

@@ -1,11 +1,11 @@
 import type { BrowserWindow } from 'electron'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { broadcastToFullWindowsOrFallback } from '../../host/full-window-broadcast-port'
 import { wakeFolderRepoGitUpgradeWatch } from '../worktrees/listing/folder-repo-git-upgrade-wake'
 import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../worktrees/creation/worktree-base-directory-watcher'
 
 type RepoRemoteClientNotifier = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'notifyReposChangedForRemoteClients'
   | 'notifyAutomationsChanged'
   | 'notifyProjectBoundBotMcpScopesChanged'

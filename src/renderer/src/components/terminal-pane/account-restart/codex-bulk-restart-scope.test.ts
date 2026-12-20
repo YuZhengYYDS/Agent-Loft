@@ -143,7 +143,7 @@ describe('codex bulk restart scope and confirmation gate invariants', () => {
     const ptyWslUbuntuLocal1 = 'pty-wsl-ubuntu-1'
     const ptyWslUbuntuLocal2 = 'pty-wsl-ubuntu-2'
     const ptyWslDebianLocal = 'pty-wsl-debian'
-    const ptyWslUbuntuOrcad = toRemoteRuntimePtyId('pty-1', 'env-wsl')
+    const ptyWslUbuntuLoftd = toRemoteRuntimePtyId('pty-1', 'env-wsl')
     const ptyRemoteEnv1A = toRemoteRuntimePtyId('pty-1', 'env-prod')
     const ptyRemoteEnv1B = toRemoteRuntimePtyId('pty-2', 'env-prod')
     const ptyRemoteEnv2 = toRemoteRuntimePtyId('pty-1', 'env-staging')
@@ -173,7 +173,7 @@ describe('codex bulk restart scope and confirmation gate invariants', () => {
           makeTab('t-wsl-u2', 'folder:folder-1', ptyWslUbuntuLocal2)
         ],
         'wt-b': [
-          makeTab('t-orcad-wsl', 'wt-b', ptyWslUbuntuOrcad),
+          makeTab('t-orcad-wsl', 'wt-b', ptyWslUbuntuLoftd),
           makeTab('t-rem-1a', 'wt-b', ptyRemoteEnv1A),
           makeTab('t-rem-1b', 'wt-b', ptyRemoteEnv1B),
           makeTab('t-rem-2', 'wt-b', ptyRemoteEnv2),
@@ -193,7 +193,7 @@ describe('codex bulk restart scope and confirmation gate invariants', () => {
         't-wsl-d': [ptyWslDebianLocal],
         't-host-folder': [ptyHostFolder],
         't-wsl-u2': [ptyWslUbuntuLocal2],
-        't-orcad-wsl': [ptyWslUbuntuOrcad],
+        't-orcad-wsl': [ptyWslUbuntuLoftd],
         't-rem-1a': [ptyRemoteEnv1A],
         't-rem-1b': [ptyRemoteEnv1B],
         't-rem-2': [ptyRemoteEnv2],
@@ -273,7 +273,7 @@ describe('codex bulk restart scope and confirmation gate invariants', () => {
           nextAccountId: 'acct-work-1',
           laneKey: 'wsl:Debian'
         },
-        [ptyWslUbuntuOrcad]: {
+        [ptyWslUbuntuLoftd]: {
           previousAccountLabel: 'Personal',
           nextAccountLabel: 'Work',
           previousAccountId: 'acct-old',
@@ -354,9 +354,9 @@ describe('codex bulk restart scope and confirmation gate invariants', () => {
       collectCodexBulkRestartGroup(state, ptyWslDebianLocal)?.candidates.map((c) => c.ptyId)
     ).toEqual([ptyWslDebianLocal])
     expect(
-      collectCodexBulkRestartGroup(state, ptyWslUbuntuOrcad)?.candidates.map((c) => c.ptyId)
-    ).toEqual([ptyWslUbuntuOrcad])
-    expect(selectCodexBulkRestartPeerCount(state, ptyWslUbuntuOrcad)).toBe(1)
+      collectCodexBulkRestartGroup(state, ptyWslUbuntuLoftd)?.candidates.map((c) => c.ptyId)
+    ).toEqual([ptyWslUbuntuLoftd])
+    expect(selectCodexBulkRestartPeerCount(state, ptyWslUbuntuLoftd)).toBe(1)
 
     // Remote environments group within their own environment ID only.
     expect(

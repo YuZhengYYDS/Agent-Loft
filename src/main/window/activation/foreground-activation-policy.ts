@@ -10,14 +10,14 @@ type ActivationPolicyApp = {
 type PolicyEnv = Readonly<Record<string, string | undefined>>
 
 /** orcad's headless browser provider: a serve process on a throwaway profile that no user drives. */
-export function isOrcadSidecarLaunch(env: PolicyEnv = process.env): boolean {
-  return (env.AGENT_LOFT_ORCAD_SIDECAR ?? env.ORCA_ORCAD_SIDECAR) === '1'
+export function isLoftdSidecarLaunch(env: PolicyEnv = process.env): boolean {
+  return (env.AGENT_LOFT_LOFTD_SIDECAR ?? env.ORCA_ORCAD_SIDECAR) === '1'
 }
 
 function isExplicitBackgroundLaunch(env: PolicyEnv): boolean {
   return (
     (env.AGENT_LOFT_BACKGROUND_LAUNCH ?? env.ORCA_BACKGROUND_LAUNCH) === '1' ||
-    isOrcadSidecarLaunch(env)
+    isLoftdSidecarLaunch(env)
   )
 }
 

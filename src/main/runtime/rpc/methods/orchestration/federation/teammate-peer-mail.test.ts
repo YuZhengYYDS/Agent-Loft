@@ -19,11 +19,11 @@ import {
   type SharedHost
 } from '../../../../../../shared/remote-runtime/pairing/shared-host-keys'
 import nacl from 'tweetnacl'
-import { OrcaRuntimeRpcServer } from '../../../server/runtime-rpc'
+import { LoftRuntimeRpcServer } from '../../../server/runtime-rpc'
 import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { createOrchestrationEnvironmentTransport } from '../../../../../ipc/runtime-environments/requests/orchestration-environment-transport'
 import { noteRemoteRuntimeConnectionReady } from '../../../../../ipc/runtime-environments/connections/runtime-environment-connection-ready'
-import { OrcaRuntimeService } from '../../../../loft-runtime'
+import { LoftRuntimeService } from '../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import {
@@ -171,7 +171,7 @@ const shareOf = (accountId: string, shareId: string) => ({
   addedAt: 1
 })
 
-type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService }
+type Side = { db: OrchestrationDb; runtime: LoftRuntimeService }
 
 function sessionCaller(address: string): OrchestrationSessionCaller {
   const id = address.slice('orca_session_id:'.length)
@@ -180,7 +180,7 @@ function sessionCaller(address: string): OrchestrationSessionCaller {
     address,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: id,
+    loftSessionId: id,
     sessionId: id,
     workspaceId: 'w'
   } as OrchestrationSessionCaller
@@ -200,16 +200,16 @@ describe("a teammate's bots and the agent shared with them", () => {
   let sharesLoaded: Promise<void>
   let shareReads: number
   // The owner's RPC server, once a test needs its share devices; a device it no longer keeps is refused.
-  let ownerServer: OrcaRuntimeRpcServer | null
+  let ownerServer: LoftRuntimeRpcServer | null
 
   function openSide(
     name: string,
     machine: string,
     bots: ReturnType<typeof makeTestBot>[],
-    transport?: ConstructorParameters<typeof OrcaRuntimeService>[2]
+    transport?: ConstructorParameters<typeof LoftRuntimeService>[2]
   ): Side {
     const db = new OrchestrationDb(join(dir, `${name}.db`))
-    const runtime = new OrcaRuntimeService(null, undefined, transport)
+    const runtime = new LoftRuntimeService(null, undefined, transport)
     vi.spyOn(runtime, 'readMachineName').mockReturnValue(machine)
     vi.spyOn(runtime, 'getTerminalHandleForPaneKey').mockReturnValue(null)
     vi.spyOn(runtime.bots, 'list').mockReturnValue(bots)
@@ -689,7 +689,7 @@ describe("a teammate's bots and the agent shared with them", () => {
 
   it('ends a revoked share like a removed paired computer, telling its askers nothing new', async () => {
     mkdirSync(join(dir, 'owner-rpc'))
-    ownerServer = new OrcaRuntimeRpcServer({
+    ownerServer = new LoftRuntimeRpcServer({
       runtime: owner.runtime,
       userDataPath: join(dir, 'owner-rpc'),
       enableWebSocket: true,

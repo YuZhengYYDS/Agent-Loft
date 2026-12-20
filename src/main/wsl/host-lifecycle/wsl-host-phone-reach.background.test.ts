@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { noteWslHostIdleStop } from './wsl-host-idle-stop'
 import { phoneWakeFor, WslHostPhoneGate } from './wsl-host-phone-reach'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
 
 vi.mock('../../ipc/runtime-environments/status/runtime-environment-contact-loss', () => ({
   clearRuntimeEnvironmentContactLoss: () => {}
@@ -88,7 +88,7 @@ describe('a stream a paired client reopens on its own the moment its host stops'
     const environmentId = `wsl-idle-bg-${++next}`
     noteWslHostIdleStop(environmentId)
     const reachability = vi.fn(async () => 'available' as const)
-    const bridged: WslOrcadConnection = {
+    const bridged: WslLoftdConnection = {
       distro: 'Ubuntu',
       environmentId,
       localPort: 4000,

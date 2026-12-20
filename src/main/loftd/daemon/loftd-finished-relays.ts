@@ -10,7 +10,7 @@ export function isSameRelayStart(client: DaemonClient, instance: string): boolea
   return client.isConnected() && client.getDaemonIdentity()?.launchNonce === instance
 }
 
-export async function listOrcadRelays(
+export async function listLoftdRelays(
   client: DaemonClient,
   instance: string,
   deadlineMs: number,
@@ -49,7 +49,7 @@ function relayReadyToReclaim(relay: ProviderRelayInfo): boolean {
   )
 }
 
-export function countOutstandingOrcadRelays(listing: ProviderRelayListResult): number {
+export function countOutstandingLoftdRelays(listing: ProviderRelayListResult): number {
   return listing.closesFinishedRelays === true
     ? listing.relays.reduce((count, relay) => count + Number(!relayReadyToReclaim(relay)), 0)
     : listing.relays.length

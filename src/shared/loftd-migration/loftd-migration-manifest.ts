@@ -1,7 +1,7 @@
 import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-types'
 import type { Automation } from '../automations/automation-definition'
 import type { AutomationRun } from '../automations/history/automation-run'
-import type { OrcadMigrationManifestVersion } from './loftd-migration-manifest-validation'
+import type { LoftdMigrationManifestVersion } from './loftd-migration-manifest-validation'
 import type { ProjectGroup } from '../project/groups/project-group-types'
 import type { Repo } from '../repository/repo-types'
 import type { SparsePreset } from '../worktree/create-types'
@@ -9,24 +9,24 @@ import type { WorkspaceLineage, WorktreeLineage } from '../worktree/lineage-type
 import type { WorktreeMeta } from '../worktree/meta-types'
 import type { RetiredNameRegistry } from '../worktree/naming/retired-name-registry'
 import type { WorkspaceSessionState } from '../workspace-session/workspace-session-state-types'
-import type { OrcadMigrationClientStatePayload } from './loftd-migration-client-state'
+import type { LoftdMigrationClientStatePayload } from './loftd-migration-client-state'
 import type {
-  OrcadMigrationSnapshotUploadState,
-  OrcadMigrationTerminalScrollbackSnapshot
+  LoftdMigrationSnapshotUploadState,
+  LoftdMigrationTerminalScrollbackSnapshot
 } from './loftd-migration-scrollback'
-import type { OrcadMigrationBlobUploadState } from './loftd-migration-blob-transfer'
+import type { LoftdMigrationBlobUploadState } from './loftd-migration-blob-transfer'
 
 import { isRecord } from './loftd-migration-manifest-fields'
 
 /** The relay-era SSH source: on the wire it never carries `kind` (see orcad-migration-source-kind). */
-export type OrcadMigrationSshManifestSource = {
+export type LoftdMigrationSshManifestSource = {
   sshTargetId: string
   sshTargetGeneration: number | null
   targetLabel: string
 }
 
 /** Explicit desktop WSL project scope prevents destination path inference; generation orders delta moves. */
-export type OrcadMigrationLocalWslManifestSource = {
+export type LoftdMigrationLocalWslManifestSource = {
   kind: 'local-wsl'
   distro: string
   /** The distro's registry id, when known: a re-registered distro of the same name is another one. */
@@ -36,99 +36,99 @@ export type OrcadMigrationLocalWslManifestSource = {
   generation: number
 }
 
-export type OrcadMigrationManifestSource =
-  | OrcadMigrationSshManifestSource
-  | OrcadMigrationLocalWslManifestSource
+export type LoftdMigrationManifestSource =
+  | LoftdMigrationSshManifestSource
+  | LoftdMigrationLocalWslManifestSource
 
-export type OrcadMigrationCatalogPayload = {
+export type LoftdMigrationCatalogPayload = {
   repositories: Repo[]
   projectGroups: ProjectGroup[]
   folderWorkspaces: FolderWorkspace[]
-  dormantState?: OrcadMigrationDormantStatePayload
+  dormantState?: LoftdMigrationDormantStatePayload
 }
 
-export type OrcadMigrationDormantWorktreeMeta = {
+export type LoftdMigrationDormantWorktreeMeta = {
   sourceKey: string
   worktreeId: string
   meta: WorktreeMeta
 }
 
-export type OrcadMigrationDormantWorktreeLineage = {
+export type LoftdMigrationDormantWorktreeLineage = {
   sourceKey: string
   worktreeId: string
   lineage: WorktreeLineage
 }
 
-export type OrcadMigrationDormantWorkspaceLineage = {
+export type LoftdMigrationDormantWorkspaceLineage = {
   sourceKey: string
   childWorkspaceKey: string
   lineage: WorkspaceLineage
 }
 
-export type OrcadMigrationDormantRetiredNames = {
+export type LoftdMigrationDormantRetiredNames = {
   repoId: string
   registry: RetiredNameRegistry
 }
 
-export type OrcadMigrationDormantRetirementNamespace = {
+export type LoftdMigrationDormantRetirementNamespace = {
   sourceNamespaceKeys: string[]
   namespaceKey: string
   registry: RetiredNameRegistry
 }
 
-export type OrcadMigrationAutomationRunHistoryRef = {
+export type LoftdMigrationAutomationRunHistoryRef = {
   sha256: string
   byteLength: number
 }
 
-export type OrcadMigrationDormantStatePayload = {
+export type LoftdMigrationDormantStatePayload = {
   version: 1
-  worktreeMeta: OrcadMigrationDormantWorktreeMeta[]
-  worktreeLineage: OrcadMigrationDormantWorktreeLineage[]
-  workspaceLineage: OrcadMigrationDormantWorkspaceLineage[]
+  worktreeMeta: LoftdMigrationDormantWorktreeMeta[]
+  worktreeLineage: LoftdMigrationDormantWorktreeLineage[]
+  workspaceLineage: LoftdMigrationDormantWorkspaceLineage[]
   sparsePresets: SparsePreset[]
-  retiredWorktreeNames: OrcadMigrationDormantRetiredNames[]
-  retiredWorktreeNamespaces: OrcadMigrationDormantRetirementNamespace[]
+  retiredWorktreeNames: LoftdMigrationDormantRetiredNames[]
+  retiredWorktreeNamespaces: LoftdMigrationDormantRetirementNamespace[]
   workspaceSession?: WorkspaceSessionState
-  terminalScrollbackSnapshots?: OrcadMigrationTerminalScrollbackSnapshot[]
+  terminalScrollbackSnapshots?: LoftdMigrationTerminalScrollbackSnapshot[]
   automations?: Automation[]
   /** Inline runs, as older desktops send them; never alongside `automationRunHistory`. */
   automationRuns?: AutomationRun[]
   /** Digest of the runs sent as an `automation-run-history` blob, so history never bounds the manifest. */
-  automationRunHistory?: OrcadMigrationAutomationRunHistoryRef
+  automationRunHistory?: LoftdMigrationAutomationRunHistoryRef
   /** Client-owned durable intent projected to the destination authority. */
-  clientState?: OrcadMigrationClientStatePayload
+  clientState?: LoftdMigrationClientStatePayload
 }
 
-export type OrcadMigrationManifest = {
-  version: OrcadMigrationManifestVersion
+export type LoftdMigrationManifest = {
+  version: LoftdMigrationManifestVersion
   migrationId: string
   createdAt: string
-  source: OrcadMigrationManifestSource
-  payload: OrcadMigrationCatalogPayload
+  source: LoftdMigrationManifestSource
+  payload: LoftdMigrationCatalogPayload
   /** Destination runtime identity used to re-key desktop routing after commit. */
   destinationEnvironmentId?: string
   manifestSha256: string
 }
 
-export type OrcadMigrationImportReceipt = {
-  version: OrcadMigrationManifestVersion
+export type LoftdMigrationImportReceipt = {
+  version: LoftdMigrationManifestVersion
   migrationId: string
   manifestSha256: string
-  source: OrcadMigrationManifestSource
+  source: LoftdMigrationManifestSource
   importedAt: string
   repositoryIds: string[]
   projectGroupIds: string[]
   folderWorkspaceIds: string[]
 }
 
-export type OrcadMigrationStagedCatalog = {
-  version: OrcadMigrationManifestVersion
-  manifest: OrcadMigrationManifest
+export type LoftdMigrationStagedCatalog = {
+  version: LoftdMigrationManifestVersion
+  manifest: LoftdMigrationManifest
   stagedAt: string
 }
 
-export type OrcadMigrationCatalogState =
+export type LoftdMigrationCatalogState =
   | {
       state: 'absent'
       migrationId: string
@@ -139,29 +139,29 @@ export type OrcadMigrationCatalogState =
       migrationId: string
       manifestSha256: string
       stagedAt: string
-      snapshotUploads?: OrcadMigrationSnapshotUploadState[]
+      snapshotUploads?: LoftdMigrationSnapshotUploadState[]
       /** Blobs staged so far; absent from hosts without the blob channel. */
-      blobUploads?: OrcadMigrationBlobUploadState[]
+      blobUploads?: LoftdMigrationBlobUploadState[]
     }
   | {
       state: 'committed'
       migrationId: string
       manifestSha256: string
-      receipt: OrcadMigrationImportReceipt
+      receipt: LoftdMigrationImportReceipt
     }
 
-export type OrcadMigrationCatalogAbortResult = OrcadMigrationCatalogState & {
+export type LoftdMigrationCatalogAbortResult = LoftdMigrationCatalogState & {
   aborted: boolean
   durableAbsent?: true
 }
 
-export type OrcadMigrationCatalogReference = Pick<
-  OrcadMigrationManifest,
+export type LoftdMigrationCatalogReference = Pick<
+  LoftdMigrationManifest,
   'migrationId' | 'manifestSha256'
 >
 
 /** An abort by reference: no receipt, since an evicted one is rebuilt only from the manifest. */
-export type OrcadMigrationCatalogReferenceAbortResult = OrcadMigrationCatalogReference & {
+export type LoftdMigrationCatalogReferenceAbortResult = LoftdMigrationCatalogReference & {
   state: 'absent' | 'committed'
   aborted: boolean
   durableAbsent?: true
@@ -169,13 +169,13 @@ export type OrcadMigrationCatalogReferenceAbortResult = OrcadMigrationCatalogRef
   durableCommitted?: true
 }
 
-export function orcadMigrationManifestHashInput(
-  manifest: Omit<OrcadMigrationManifest, 'manifestSha256'>
+export function loftdMigrationManifestHashInput(
+  manifest: Omit<LoftdMigrationManifest, 'manifestSha256'>
 ): string {
-  return serializeOrcadMigrationValue(manifest)
+  return serializeLoftdMigrationValue(manifest)
 }
 
-export function serializeOrcadMigrationValue(value: unknown): string {
+export function serializeLoftdMigrationValue(value: unknown): string {
   return JSON.stringify(canonicalizeJsonValue(value))
 }
 

@@ -172,7 +172,7 @@ export abstract class BrowserManagerGuestPopupPolicy extends BrowserManagerNavig
       if (this.isAwaitingDownloadFrom(guest.id, ownerContext.rootGuestWebContentsId)) {
         guest.downloadURL(url)
       } else if (
-        this.openLinkInOrcaTab(
+        this.openLinkInLoftTab(
           ownerContext.browserTabId,
           url,
           request.disposition !== 'background-tab',

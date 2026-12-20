@@ -30,7 +30,7 @@ import {
   setupChatOf,
   tellSetupHome
 } from './bots-setup-home'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { googleSetupKeyRefusedLine } from '../../../google/google-setup-key-download'
 import { noWindowAnswersGoogleCards } from '../../../google/google-card-reach'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
@@ -91,7 +91,7 @@ export function whose(
   return { botId: params.botId, actor: isAgentRpcCaller(context.caller) ? 'bot' : 'owner' }
 }
 
-const chatOf = (runtime: OrcaRuntimeService, botId: string): string | undefined =>
+const chatOf = (runtime: LoftRuntimeService, botId: string): string | undefined =>
   setupChatOf(runtime, 'google', botId)
 
 /** A start, stamped with the caller's Home (an agent's, the chat it ran from: from outside its chats
@@ -116,7 +116,7 @@ async function startedIn(
 
 /** A card answer: the run changes, the cards follow, and the bot reads it as its next turn. */
 export async function answerGoogleSetupCard(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   botId: string,
   actor: GoogleSetupActor,
   card: GoogleSetupCard,
@@ -153,7 +153,7 @@ export async function withBlocker(context: RpcContext, botId: string, read: Goog
 
 /** Orca's reading that the key didn't arrive: the owner's card offers recovery, and the bot hears why. */
 export async function recordGoogleSetupKeyMissed(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   botId: string,
   reason: string
 ): Promise<void> {

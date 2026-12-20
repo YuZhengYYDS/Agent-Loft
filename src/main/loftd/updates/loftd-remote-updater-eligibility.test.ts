@@ -12,12 +12,12 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { orcadPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import { loftdPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 import {
-  classifyStandaloneOrcadInstall,
-  configureOrcadRemoteUpdaterForLaunch,
-  orcadRemoteUpdaterLaunchArch,
-  writePendingOrcadActivationIntent
+  classifyStandaloneLoftdInstall,
+  configureLoftdRemoteUpdaterForLaunch,
+  loftdRemoteUpdaterLaunchArch,
+  writePendingLoftdActivationIntent
 } from './loftd-remote-updater-eligibility'
 import {
   getRemoteServerUpdaterSnapshot,
@@ -51,13 +51,13 @@ describe('classifyStandaloneOrcadInstall', () => {
     const bun = await basePackage(`${identity}runtime standalone-bun\n`)
     const invalid = await basePackage(`${identity}runtime something-else\n`)
 
-    await expect(classifyStandaloneOrcadInstall(node.installRoot, node.data)).resolves.toBe(
+    await expect(classifyStandaloneLoftdInstall(node.installRoot, node.data)).resolves.toBe(
       'node-tarball'
     )
-    await expect(classifyStandaloneOrcadInstall(bun.installRoot, bun.data)).resolves.toBe(
+    await expect(classifyStandaloneLoftdInstall(bun.installRoot, bun.data)).resolves.toBe(
       'standalone-bun'
     )
-    await expect(classifyStandaloneOrcadInstall(invalid.installRoot, invalid.data)).resolves.toBe(
+    await expect(classifyStandaloneLoftdInstall(invalid.installRoot, invalid.data)).resolves.toBe(
       'none'
     )
   })
@@ -67,14 +67,14 @@ describe('classifyStandaloneOrcadInstall', () => {
     const slot = join(data, '.orca-remote', 'orcad-0.1.0+bbbbbbbbbbbb')
     await mkdir(slot, { recursive: true })
 
-    await expect(classifyStandaloneOrcadInstall(slot, data)).resolves.toBe('none')
+    await expect(classifyStandaloneLoftdInstall(slot, data)).resolves.toBe('none')
     await writeFile(join(data, '.orca-remote', 'orcad-active.json'), '{}')
-    await expect(classifyStandaloneOrcadInstall(slot, data)).resolves.toBe('activated-slot')
+    await expect(classifyStandaloneLoftdInstall(slot, data)).resolves.toBe('activated-slot')
 
     // The server sees its own root with links resolved while the data root keeps its configured spelling.
     const alias = join(data, '..', 'data-alias')
     await symlink(data, alias, 'junction')
-    await expect(classifyStandaloneOrcadInstall(await realpath(slot), alias)).resolves.toBe(
+    await expect(classifyStandaloneLoftdInstall(await realpath(slot), alias)).resolves.toBe(
       'activated-slot'
     )
   })
@@ -83,7 +83,7 @@ describe('classifyStandaloneOrcadInstall', () => {
 describe('orcadRemoteUpdaterLaunchArch', () => {
   it('allows supervised Linux x64 launches and gates arm64 off', () => {
     expect(
-      orcadRemoteUpdaterLaunchArch({
+      loftdRemoteUpdaterLaunchArch({
         platform: 'linux',
         arch: 'x64',
         supervisorOwned: true,
@@ -92,7 +92,7 @@ describe('orcadRemoteUpdaterLaunchArch', () => {
       })
     ).toBe('x64')
     expect(
-      orcadRemoteUpdaterLaunchArch({
+      loftdRemoteUpdaterLaunchArch({
         platform: 'linux',
         arch: 'arm64',
         supervisorOwned: true,
@@ -104,7 +104,7 @@ describe('orcadRemoteUpdaterLaunchArch', () => {
 
   it('marks supervised-but-ineligible standalone launches as manualOnly without system-package copy', async () => {
     const { installRoot, data } = await basePackage('orca 1.4.300\n')
-    await configureOrcadRemoteUpdaterForLaunch(
+    await configureLoftdRemoteUpdaterForLaunch(
       {
         platform: 'linux',
         arch: 'arm64',
@@ -122,7 +122,7 @@ describe('orcadRemoteUpdaterLaunchArch', () => {
       manualOnly: true
     })
 
-    await configureOrcadRemoteUpdaterForLaunch(
+    await configureLoftdRemoteUpdaterForLaunch(
       {
         platform: 'linux',
         arch: 'x64',
@@ -156,11 +156,11 @@ describe('writePendingOrcadActivationIntent', () => {
     const { data } = await basePackage('orca 1.4.300\n')
     const stop = new AbortController()
 
-    const writing = writePendingOrcadActivationIntent(data, intent, stop.signal)
+    const writing = writePendingLoftdActivationIntent(data, intent, stop.signal)
     stop.abort(new Error('This server is stopping.'))
 
     await expect(writing).rejects.toThrow(/stopping/)
-    expect(existsSync(orcadPendingActivationPath(data))).toBe(false)
+    expect(existsSync(loftdPendingActivationPath(data))).toBe(false)
     await expect(readdir(join(data, '.orca-remote'))).resolves.toEqual([])
   })
 
@@ -180,7 +180,7 @@ describe('writePendingOrcadActivationIntent', () => {
       }
     }
 
-    await expect(writePendingOrcadActivationIntent(data, intent, stop)).rejects.toThrow(/stopping/)
+    await expect(writePendingLoftdActivationIntent(data, intent, stop)).rejects.toThrow(/stopping/)
 
     await expect(readdir(join(data, '.orca-remote'))).resolves.toEqual([])
   })
@@ -188,9 +188,9 @@ describe('writePendingOrcadActivationIntent', () => {
   it('publishes the whole request when nothing stops it', async () => {
     const { data } = await basePackage('orca 1.4.300\n')
 
-    await writePendingOrcadActivationIntent(data, intent, new AbortController().signal)
+    await writePendingLoftdActivationIntent(data, intent, new AbortController().signal)
 
-    expect(JSON.parse(await readFile(orcadPendingActivationPath(data), 'utf8'))).toEqual({
+    expect(JSON.parse(await readFile(loftdPendingActivationPath(data), 'utf8'))).toEqual({
       schemaVersion: 1,
       candidateVersion: '0.1.0+aaaaaaaaaaaa',
       candidateAppVersion: '1.4.301',

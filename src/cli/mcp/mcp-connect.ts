@@ -14,7 +14,7 @@ import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connectio
 import { isLaunchedByAnotherRuntime } from '../runtime/connection/runtime-source-fence'
 import { mcpCallerWorkspace } from './mcp-caller-workspace'
 import { runMcpCommandBridge } from './mcp-command-launch'
-import { readOrcaCliVersion } from '../cli-version'
+import { readLoftCliVersion } from '../cli-version'
 import { bridgeMcpServer } from '../../main/mcp-servers/agent-files/mcp-connect-bridge'
 
 function normalizeConnectError(error: unknown): unknown {
@@ -87,7 +87,7 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
         initial = false
         return readConnection(current, { id, agent, cwd, given })
       },
-      readOrcaCliVersion() ?? '0.0.0',
+      readLoftCliVersion() ?? '0.0.0',
       runMcpCommandBridge,
       cwd,
       { normalizeForAntigravity: agent === 'antigravity' }

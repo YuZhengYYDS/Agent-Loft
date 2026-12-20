@@ -15,7 +15,7 @@ import {
   readNodeFileSyncWithinLimit,
   readNodeFileWithinLimit
 } from '../../../../shared/file-content/node-bounded-file-reader'
-import type { AgentSessionOrcaStopCause } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-loft-stop'
+import type { AgentSessionLoftStopCause } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-loft-stop'
 import {
   AGENT_SESSION_RESUME_TRIGGERS,
   type AgentSessionResumeTrigger
@@ -179,7 +179,7 @@ function readTrigger(value: unknown): AgentSessionResumeTrigger | undefined {
   return AGENT_SESSION_RESUME_TRIGGERS.find((trigger) => trigger === value)
 }
 
-type RecordedEnd = { cause: AgentSessionOrcaStopCause; at?: number }
+type RecordedEnd = { cause: AgentSessionLoftStopCause; at?: number }
 type RecordReading = { startedAt: number; end: RecordedEnd | undefined }
 
 /** Windows Fast Startup keeps uptime across a shutdown, so there only a true restart reads as one. */
@@ -192,7 +192,7 @@ export function systemBootedAt(now = Date.now()): number {
 export function agentSessionRuntimeEndAcrossBoot(
   reading: RecordReading,
   bootedAt: number
-): AgentSessionOrcaStopCause | undefined {
+): AgentSessionLoftStopCause | undefined {
   const { end } = reading
   if (
     end?.cause === 'quit' &&
@@ -234,7 +234,7 @@ function readRecordedEnd(
   path: string,
   runtime: string,
   bootedAt: number
-): AgentSessionOrcaStopCause | undefined {
+): AgentSessionLoftStopCause | undefined {
   try {
     const reading = parseRecord(
       readNodeFileSyncWithinLimit(path, MAX_RUNTIME_RECORD_BYTES).buffer.toString('utf8'),
@@ -288,7 +288,7 @@ export async function previousAgentSessionRuntimeStartedAt(
 export function readAgentSessionRuntimeEnds(
   stateDirectory: string,
   bootedAt: number = systemBootedAt()
-): ReadonlyMap<string, AgentSessionOrcaStopCause> | null {
+): ReadonlyMap<string, AgentSessionLoftStopCause> | null {
   const directory = join(stateDirectory, RUNTIMES_DIRECTORY)
   let names: string[]
   try {
@@ -296,7 +296,7 @@ export function readAgentSessionRuntimeEnds(
   } catch (error) {
     return error instanceof Error && 'code' in error && error.code === 'ENOENT' ? new Map() : null
   }
-  const ends = new Map<string, AgentSessionOrcaStopCause>()
+  const ends = new Map<string, AgentSessionLoftStopCause>()
   for (const name of names) {
     const runtime = RECORD_FILE.exec(name)?.[1]
     const end = runtime ? readRecordedEnd(join(directory, name), runtime, bootedAt) : undefined

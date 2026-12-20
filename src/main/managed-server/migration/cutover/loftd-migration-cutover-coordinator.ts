@@ -1,84 +1,84 @@
 /** Keep source authority until durable destination commit. Verify the fenced export before stage/commit; resolve lost replies by catalog reads and persist journal transitions before returning. Never release a committed destination. */
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogAbortResult,
+  LoftdMigrationCatalogReference,
+  LoftdMigrationCatalogReferenceAbortResult,
+  LoftdMigrationCatalogState,
+  LoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import type {
-  OrcadMigrationSnapshotChunkRequest,
-  OrcadMigrationSnapshotChunkResult
+  LoftdMigrationSnapshotChunkRequest,
+  LoftdMigrationSnapshotChunkResult
 } from '../../../../shared/loftd-migration/loftd-migration-scrollback'
 import type {
-  OrcadMigrationBlobChunkRequest,
-  OrcadMigrationBlobChunkResult
+  LoftdMigrationBlobChunkRequest,
+  LoftdMigrationBlobChunkResult
 } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import type {
-  OrcadMigrationSourceCutover,
-  OrcadMigrationSourceCutoverPhase
+  LoftdMigrationSourceCutover,
+  LoftdMigrationSourceCutoverPhase
 } from '../../../../shared/loftd-migration/loftd-migration-source-cutover'
-import { resolveDurableOrcadCatalogMutation } from './loftd-catalog-durable-mutation'
-import { ORCAD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/loftd-migration-request'
-import { orcadMigrationRequestFits } from '../catalog/loftd-migration-request-budget'
-import { computeOrcadMigrationManifestSha256 } from '../../../loftd/migration/loftd-migration-manifest-digest'
+import { resolveDurableLoftdCatalogMutation } from './loftd-catalog-durable-mutation'
+import { LOFTD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/loftd-migration-request'
+import { loftdMigrationRequestFits } from '../catalog/loftd-migration-request-budget'
+import { computeLoftdMigrationManifestSha256 } from '../../../loftd/migration/loftd-migration-manifest-digest'
 import {
-  listOrcadMigrationSourceCutovers,
-  writeOrcadMigrationSourceCutover
+  listLoftdMigrationSourceCutovers,
+  writeLoftdMigrationSourceCutover
 } from '../../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
-import type { OrcadMigrationSourceCutoverPort } from './loftd-migration-source'
+import type { LoftdMigrationSourceCutoverPort } from './loftd-migration-source'
 import {
-  transferOrcadMigrationSnapshots,
-  type OrcadMigrationSnapshotSource
+  transferLoftdMigrationSnapshots,
+  type LoftdMigrationSnapshotSource
 } from '../transfers/loftd-migration-snapshot-coordinator'
 import {
-  exportedOrcadMigrationBlobSource,
-  transferOrcadMigrationBlobs
+  exportedLoftdMigrationBlobSource,
+  transferLoftdMigrationBlobs
 } from '../transfers/loftd-migration-blob-coordinator'
-import type { OrcadMigrationExportedBlob } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
-import type { OrcadMigrationPreflightStore } from '../../../ssh/targets/ssh-target-loftd-preflight'
+import type { LoftdMigrationExportedBlob } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
+import type { LoftdMigrationPreflightStore } from '../../../ssh/targets/ssh-target-loftd-preflight'
 import { sshRelayMigrationCutoverPort } from '../../../ssh/migration-source/loftd-migration-ssh-relay-source'
-import type { SshTargetOrcadClaims } from '../../../ssh/targets/ssh-target-loftd-claims'
+import type { SshTargetLoftdClaims } from '../../../ssh/targets/ssh-target-loftd-claims'
 
-export type OrcadMigrationDestinationCatalog = {
-  readState: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogState>
-  stage: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogState>
-  commit: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogState>
-  abort: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogAbortResult>
+export type LoftdMigrationDestinationCatalog = {
+  readState: (manifest: LoftdMigrationManifest) => Promise<LoftdMigrationCatalogState>
+  stage: (manifest: LoftdMigrationManifest) => Promise<LoftdMigrationCatalogState>
+  commit: (manifest: LoftdMigrationManifest) => Promise<LoftdMigrationCatalogState>
+  abort: (manifest: LoftdMigrationManifest) => Promise<LoftdMigrationCatalogAbortResult>
   /** Use identity-only abort when the journal's full manifest cannot fit a request. */
   abortByReference: (
-    manifest: OrcadMigrationCatalogReference
-  ) => Promise<OrcadMigrationCatalogReferenceAbortResult>
+    manifest: LoftdMigrationCatalogReference
+  ) => Promise<LoftdMigrationCatalogReferenceAbortResult>
   stageChunk: (
-    request: OrcadMigrationSnapshotChunkRequest
-  ) => Promise<OrcadMigrationSnapshotChunkResult>
+    request: LoftdMigrationSnapshotChunkRequest
+  ) => Promise<LoftdMigrationSnapshotChunkResult>
   /** Read fresh before blobs are sent: each blob kind needs its own capability. */
   readCapabilities: () => Promise<readonly string[]>
   stageBlobChunk: (
-    request: OrcadMigrationBlobChunkRequest
-  ) => Promise<OrcadMigrationBlobChunkResult>
+    request: LoftdMigrationBlobChunkRequest
+  ) => Promise<LoftdMigrationBlobChunkResult>
 }
 
-export type OrcadMigrationCutoverContext = {
+export type LoftdMigrationCutoverContext = {
   userDataPath: string
-  store: OrcadMigrationPreflightStore & OrcadMigrationSnapshotSource
-  claims: SshTargetOrcadClaims
-  destination: OrcadMigrationDestinationCatalog
+  store: LoftdMigrationPreflightStore & LoftdMigrationSnapshotSource
+  claims: SshTargetLoftdClaims
+  destination: LoftdMigrationDestinationCatalog
   /** Rebuild copied stores for each check so concurrent edits remain visible. */
-  freshSource?: () => OrcadMigrationPreflightStore
+  freshSource?: () => LoftdMigrationPreflightStore
   /** The fenced source; defaults to the relay-era SSH target the journal names. */
-  source?: OrcadMigrationSourceCutoverPort
+  source?: LoftdMigrationSourceCutoverPort
   now?: () => Date
 }
 
-function cutoverSource(context: OrcadMigrationCutoverContext): OrcadMigrationSourceCutoverPort {
+function cutoverSource(context: LoftdMigrationCutoverContext): LoftdMigrationSourceCutoverPort {
   return context.source ?? sshRelayMigrationCutoverPort(context)
 }
 
-export async function stageOrcadMigrationDestination(
-  context: OrcadMigrationCutoverContext,
+export async function stageLoftdMigrationDestination(
+  context: LoftdMigrationCutoverContext,
   migrationId: string
-): Promise<OrcadMigrationSourceCutover> {
+): Promise<LoftdMigrationSourceCutover> {
   let cutover = requireCutover(context.userDataPath, migrationId)
   if (cutover.phase === 'destination-committed' || cutover.phase === 'source-retired') {
     return cutover
@@ -89,21 +89,21 @@ export async function stageOrcadMigrationDestination(
   const state =
     read.state === 'committed'
       ? await confirmDurableCommit(destination, cutover.manifest)
-      : await resolveDurableOrcadCatalogMutation(
+      : await resolveDurableLoftdCatalogMutation(
           () => destination.stage(cutover.manifest),
           () => destination.readState(cutover.manifest),
           (observed) => observed.state !== 'absent'
         )
   cutover = recordObservedState(context, cutover, state)
   if (state.state === 'staged') {
-    await transferOrcadMigrationSnapshots({
+    await transferLoftdMigrationSnapshots({
       source: context.store,
       manifest: cutover.manifest,
       state,
       destination: { readState: destination.readState, stageChunk: destination.stageChunk }
     })
-    await transferOrcadMigrationBlobs({
-      source: exportedOrcadMigrationBlobSource(blobs),
+    await transferLoftdMigrationBlobs({
+      source: exportedLoftdMigrationBlobSource(blobs),
       manifest: cutover.manifest,
       blobs: blobs.map((blob) => blob.descriptor),
       destination: {
@@ -116,18 +116,18 @@ export async function stageOrcadMigrationDestination(
   return cutover
 }
 
-export async function commitOrcadMigrationDestination(
-  context: OrcadMigrationCutoverContext,
+export async function commitLoftdMigrationDestination(
+  context: LoftdMigrationCutoverContext,
   migrationId: string
-): Promise<OrcadMigrationSourceCutover> {
-  const staged = await stageOrcadMigrationDestination(context, migrationId)
+): Promise<LoftdMigrationSourceCutover> {
+  const staged = await stageLoftdMigrationDestination(context, migrationId)
   if (staged.phase !== 'destination-staged') {
     return staged
   }
   assertSourceUnchanged(context, staged)
   const { destination } = context
   // A lost commit reply may hide success; catalog read decides the next step.
-  const state = await resolveDurableOrcadCatalogMutation(
+  const state = await resolveDurableLoftdCatalogMutation(
     () => destination.commit(staged.manifest),
     () => destination.readState(staged.manifest),
     (observed) => observed.state === 'committed'
@@ -138,17 +138,17 @@ export async function commitOrcadMigrationDestination(
   return recordObservedState(context, staged, state)
 }
 
-export type OrcadMigrationAbortResult =
+export type LoftdMigrationAbortResult =
   | { outcome: 'released'; evidence: 'catalog-absent' | 'destination-unsupported' }
   | { outcome: 'refused'; code: string; reason: string }
 
 /** Release only on proven destination absence; default drops journal/fence, while delta moves retain the fence. */
-export async function abortOrcadMigrationCutover(
-  context: OrcadMigrationCutoverContext,
+export async function abortLoftdMigrationCutover(
+  context: LoftdMigrationCutoverContext,
   migrationId: string,
-  release: (cutover: OrcadMigrationSourceCutover) => Promise<void> = (cutover) =>
+  release: (cutover: LoftdMigrationSourceCutover) => Promise<void> = (cutover) =>
     cutoverSource(context).releaseFence(cutover)
-): Promise<OrcadMigrationAbortResult> {
+): Promise<LoftdMigrationAbortResult> {
   const cutover = requireCutover(context.userDataPath, migrationId)
   if (cutover.phase === 'destination-committed' || cutover.phase === 'source-retired') {
     return committedRefusal()
@@ -157,7 +157,7 @@ export async function abortOrcadMigrationCutover(
   // Older journals can hold oversized manifests, and rolled-back builds drop unknown fields from newer manifests;
   // identity-only abort must still release them.
   if (
-    !orcadMigrationRequestFits({ manifest: cutover.manifest }) ||
+    !loftdMigrationRequestFits({ manifest: cutover.manifest }) ||
     !manifestDigestMatches(cutover.manifest)
   ) {
     const aborted = await destination.abortByReference(cutover.manifest)
@@ -167,7 +167,7 @@ export async function abortOrcadMigrationCutover(
     await release(cutover)
     return { outcome: 'released', evidence: 'catalog-absent' }
   }
-  let state: OrcadMigrationCatalogState
+  let state: LoftdMigrationCatalogState
   try {
     state = await destination.readState(cutover.manifest)
   } catch (error) {
@@ -194,9 +194,9 @@ export async function abortOrcadMigrationCutover(
 
 /** Committed reads may be unflushed memory; require the idempotent commit acknowledgement to prove durability. */
 export async function confirmDurableCommit(
-  destination: OrcadMigrationDestinationCatalog,
-  manifest: OrcadMigrationManifest
-): Promise<OrcadMigrationCatalogState> {
+  destination: LoftdMigrationDestinationCatalog,
+  manifest: LoftdMigrationManifest
+): Promise<LoftdMigrationCatalogState> {
   const state = await destination.commit(manifest)
   if (state.state !== 'committed') {
     throw new Error(`orcad_migration_commit_not_committed:${state.state}`)
@@ -205,18 +205,18 @@ export async function confirmDurableCommit(
 }
 
 function assertSourceUnchanged(
-  context: OrcadMigrationCutoverContext,
-  cutover: OrcadMigrationSourceCutover
-): OrcadMigrationExportedBlob[] {
+  context: LoftdMigrationCutoverContext,
+  cutover: LoftdMigrationSourceCutover
+): LoftdMigrationExportedBlob[] {
   return cutoverSource(context).verifyFence(cutover)
 }
 
 /** Persist observed state before returning. */
 function recordObservedState(
-  context: OrcadMigrationCutoverContext,
-  cutover: OrcadMigrationSourceCutover,
-  state: OrcadMigrationCatalogState
-): OrcadMigrationSourceCutover {
+  context: LoftdMigrationCutoverContext,
+  cutover: LoftdMigrationSourceCutover,
+  state: LoftdMigrationCatalogState
+): LoftdMigrationSourceCutover {
   if (state.state === 'absent') {
     throw new Error('orcad_migration_destination_catalog_absent')
   }
@@ -233,7 +233,7 @@ function recordObservedState(
   ) {
     throw new Error('orcad_migration_destination_receipt_mismatch')
   }
-  const phase: OrcadMigrationSourceCutoverPhase =
+  const phase: LoftdMigrationSourceCutoverPhase =
     state.state === 'committed' ? 'destination-committed' : 'destination-staged'
   if (phase === cutover.phase) {
     return cutover
@@ -242,20 +242,20 @@ function recordObservedState(
     // Never regress a proven commit.
     return cutover
   }
-  const next: OrcadMigrationSourceCutover = {
+  const next: LoftdMigrationSourceCutover = {
     ...cutover,
     phase,
     updatedAt: (context.now ?? (() => new Date()))().toISOString()
   }
-  writeOrcadMigrationSourceCutover(context.userDataPath, next)
+  writeLoftdMigrationSourceCutover(context.userDataPath, next)
   return next
 }
 
 /** Aborts staging; a failed abort is decided by a re-read, never assumed. */
 export async function abortWithRecovery(
-  destination: OrcadMigrationDestinationCatalog,
-  manifest: OrcadMigrationManifest
-): Promise<OrcadMigrationCatalogState> {
+  destination: LoftdMigrationDestinationCatalog,
+  manifest: LoftdMigrationManifest
+): Promise<LoftdMigrationCatalogState> {
   try {
     return await destination.abort(manifest)
   } catch (abortError) {
@@ -275,8 +275,8 @@ export async function abortWithRecovery(
   }
 }
 
-function requireCutover(userDataPath: string, migrationId: string): OrcadMigrationSourceCutover {
-  const cutover = listOrcadMigrationSourceCutovers(userDataPath).find(
+function requireCutover(userDataPath: string, migrationId: string): LoftdMigrationSourceCutover {
+  const cutover = listLoftdMigrationSourceCutovers(userDataPath).find(
     (entry) => entry.migrationId === migrationId
   )
   if (!cutover) {
@@ -285,7 +285,7 @@ function requireCutover(userDataPath: string, migrationId: string): OrcadMigrati
   return cutover
 }
 
-function committedRefusal(): OrcadMigrationAbortResult {
+function committedRefusal(): LoftdMigrationAbortResult {
   return {
     outcome: 'refused',
     code: 'orcad_migration_committed_source_cannot_be_released',
@@ -293,11 +293,11 @@ function committedRefusal(): OrcadMigrationAbortResult {
   }
 }
 
-function manifestDigestMatches(manifest: OrcadMigrationManifest): boolean {
+function manifestDigestMatches(manifest: LoftdMigrationManifest): boolean {
   const { manifestSha256, ...unsigned } = manifest
-  return computeOrcadMigrationManifestSha256(unsigned) === manifestSha256
+  return computeLoftdMigrationManifestSha256(unsigned) === manifestSha256
 }
 
 function isDestinationUnsupported(error: unknown): boolean {
-  return error instanceof Error && error.message === ORCAD_MIGRATION_DESTINATION_UNSUPPORTED
+  return error instanceof Error && error.message === LOFTD_MIGRATION_DESTINATION_UNSUPPORTED
 }

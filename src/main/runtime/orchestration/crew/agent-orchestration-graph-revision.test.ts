@@ -4,7 +4,7 @@ import '../db/contract-constants'
 import '../db/messages/mailbox-routing-page'
 import '../db/dispatch-row-writer'
 import '../db/attempt-outcome-projection'
-import { testOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import {
   mintStructuredWorkerHandle,
   mintStructuredWorkerPaneKey,
@@ -14,7 +14,7 @@ import { AgentOrchestrationGraphRevision } from './agent-orchestration-graph-rev
 import { createOrchestrationReplyInputs } from './orchestration-reply-inputs'
 import { RuntimeAgentOrchestrationProjection } from './runtime-agent-orchestration-projection'
 
-const WORKER = testOrcaSessionId('ce3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
+const WORKER = testLoftSessionId('ce3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
 let db: OrchestrationDb
 
 afterEach(() => db.close())

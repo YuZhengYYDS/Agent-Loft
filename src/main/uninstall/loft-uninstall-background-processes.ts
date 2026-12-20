@@ -8,17 +8,17 @@ import {
 } from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
 import { collapseHomePath } from '../../shared/skills/bundled/bundled-skill-locations'
 import type {
-  OrcaUninstallPlan,
-  OrcaUninstallSimpleEntry
+  LoftUninstallPlan,
+  LoftUninstallSimpleEntry
 } from '../../shared/uninstall/loft-uninstall-types'
 import { daemonRuntimeDirFor } from '../daemon/endpoint/publication/daemon-runtime-dir'
-import type { OrcaUninstallHost } from './loft-uninstall-cleanup'
+import type { LoftUninstallHost } from './loft-uninstall-cleanup'
 import { translateMain } from '../i18n/main-i18n'
-import { orcaUninstallErrorText as errorText } from './loft-uninstall-error-text'
+import { loftUninstallErrorText as errorText } from './loft-uninstall-error-text'
 
 export async function serviceEntry(
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  host: LoftUninstallHost
+): Promise<LoftUninstallSimpleEntry | null> {
   const units = await listInstalledServeServiceUnits(host.platform, host.homeDir, {
     run: host.runServiceManager ?? runServeServiceManager
   })
@@ -33,8 +33,8 @@ export async function serviceEntry(
 }
 
 export async function terminalDaemonEntry(
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  host: LoftUninstallHost
+): Promise<LoftUninstallSimpleEntry | null> {
   return (await host.isTerminalDaemonLive().catch(() => false))
     ? {
         location: collapseHomePath(daemonRuntimeDirFor(host.userDataPath), host.homeDir),
@@ -45,9 +45,9 @@ export async function terminalDaemonEntry(
 }
 
 export async function runBackgroundService(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  plan: LoftUninstallPlan,
+  host: LoftUninstallHost
+): Promise<LoftUninstallSimpleEntry | null> {
   const entry = plan.backgroundService
   if (!entry || entry.state === 'removed') {
     return entry
@@ -113,9 +113,9 @@ export async function runBackgroundService(
 }
 
 export async function runTerminalDaemon(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  plan: LoftUninstallPlan,
+  host: LoftUninstallHost
+): Promise<LoftUninstallSimpleEntry | null> {
   const entry = plan.terminalDaemon
   if (!entry || entry.state === 'removed') {
     return entry

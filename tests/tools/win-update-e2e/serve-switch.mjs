@@ -56,7 +56,7 @@ function killPid(pid, { tree = false } = {}) {
 }
 
 /** `orca serve` through the installed app's own CLI, on the desktop's profile. */
-async function startOrcaServe(exePath, userDataDir) {
+async function startLoftServe(exePath, userDataDir) {
   const cli = path.join(path.dirname(exePath), 'resources', 'app.asar', 'out', 'cli', 'index.js')
   const child = spawn(
     exePath,
@@ -95,7 +95,7 @@ async function startOrcaServe(exePath, userDataDir) {
 }
 
 /** Windows cannot forward a stop: end the CLI, then orcad (the lock holder), never the daemon. */
-function stopOrcaServe(serve, userDataDir) {
+function stopLoftServe(serve, userDataDir) {
   killPid(serve.child.pid)
   try {
     killPid(JSON.parse(readFileSync(path.join(userDataDir, 'orcad.lock'), 'utf8')).pid)
@@ -165,14 +165,14 @@ async function run(ctx) {
   ctx.session = null
   check('daemon outlives the desktop', isPidAlive(before.pid), `pid ${before.pid}`)
 
-  const serve = await startOrcaServe(installed.exePath, userDataDir)
+  const serve = await startLoftServe(installed.exePath, userDataDir)
   ctx.serve = serve
   const daemon = serve.readiness.health?.terminalDaemon
-  const orcadDaemonPid =
+  const loftdDaemonPid =
     daemon?.state === 'live' && typeof daemon.pid === 'number' ? daemon.pid : null
-  ctx.orcadDaemonPid = orcadDaemonPid
+  ctx.loftdDaemonPid = loftdDaemonPid
   // With same-protocol live handover enabled, orcad may either adopt desktop's relocated daemon or hand it over seamlessly.
-  const adoptedOk = orcadDaemonPid !== null && orcadDaemonPid > 0
+  const adoptedOk = loftdDaemonPid !== null && loftdDaemonPid > 0
   check(
     'orcad adopted or handed over the relocated daemon',
     adoptedOk,
@@ -189,10 +189,10 @@ async function run(ctx) {
   }
   check('terminal keeps running under orcad', await probeHeartbeatAdvancing(heartbeatFile))
   log('acl', execFileSync('icacls', [userDataDir], { encoding: 'utf8' }).trim())
-  stopOrcaServe(serve, userDataDir)
+  stopLoftServe(serve, userDataDir)
   ctx.serve = null
-  const activeAfterOrcadPid = orcadDaemonPid ?? before.pid
-  check('daemon outlives orcad', isPidAlive(activeAfterOrcadPid), `pid ${activeAfterOrcadPid}`)
+  const activeAfterLoftdPid = loftdDaemonPid ?? before.pid
+  check('daemon outlives orcad', isPidAlive(activeAfterLoftdPid), `pid ${activeAfterLoftdPid}`)
 
   ctx.session = await launchInstalledApp({ exePath: installed.exePath, userDataDir })
   await ensureTerminal(ctx.session.page, { allowCreate: false })
@@ -229,7 +229,7 @@ async function main() {
     installDir: null,
     userDataDir: null,
     daemonPid: null,
-    orcadDaemonPid: null
+    loftdDaemonPid: null
   }
   let failed = false
   try {
@@ -243,12 +243,12 @@ async function main() {
   } finally {
     await closeApp(ctx.session?.app).catch(() => {})
     if (ctx.serve) {
-      stopOrcaServe(ctx.serve, ctx.userDataDir)
+      stopLoftServe(ctx.serve, ctx.userDataDir)
     }
     // The daemon's tree holds the marker loop the terminal ran.
     killPid(ctx.daemonPid, { tree: true })
-    if (ctx.orcadDaemonPid && ctx.orcadDaemonPid !== ctx.daemonPid) {
-      killPid(ctx.orcadDaemonPid, { tree: true })
+    if (ctx.loftdDaemonPid && ctx.loftdDaemonPid !== ctx.daemonPid) {
+      killPid(ctx.loftdDaemonPid, { tree: true })
     }
     if (ctx.userDataDir) {
       const currentDaemonPid = scopedDaemon(ctx.userDataDir).pid

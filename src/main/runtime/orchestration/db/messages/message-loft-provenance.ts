@@ -11,7 +11,7 @@ export function isSideChatNoticeSender(from: string | undefined): boolean {
   return from === BOT_SIDE_CHAT_NOTICE_SENDER || from === LEGACY_SIDE_CHAT_MAIL_SENDER
 }
 
-export type OrcaAuthoredMail = 'item-mail' | 'bot-request' | 'side-chat-notice'
+export type LoftAuthoredMail = 'item-mail' | 'bot-request' | 'side-chat-notice'
 
 /** The sender and payload of mail some caller wrote: it may not pose as Orca's own item mail or
  *  carry a bot request's field, which make a receiver admit the payload's image paths. */
@@ -19,12 +19,12 @@ export function callerMailProvenance(msg: {
   from: string
   payload?: string
   workerSettings?: WorkerSettings
-  orcaAuthored?: OrcaAuthoredMail
+  loftAuthored?: LoftAuthoredMail
 }): string | undefined {
-  const { from, payload, orcaAuthored } = msg
+  const { from, payload, loftAuthored } = msg
   if (
-    orcaAuthored !== 'item-mail' &&
-    orcaAuthored !== 'side-chat-notice' &&
+    loftAuthored !== 'item-mail' &&
+    loftAuthored !== 'side-chat-notice' &&
     (isBotItemMailSender(from) || isSideChatNoticeSender(from))
   ) {
     throw new OrchestrationError('invalid_argument', `${from} is Agent Loft's own sender.`)
@@ -44,7 +44,7 @@ export function callerMailProvenance(msg: {
   const reserved = (key: string) =>
     key === 'workerSettings' ||
     key.startsWith('workerSettings.') ||
-    (!orcaAuthored && key === 'botRequest')
+    (!loftAuthored && key === 'botRequest')
   if (!msg.workerSettings && !Object.keys(parsed).some(reserved)) {
     return payload
   }

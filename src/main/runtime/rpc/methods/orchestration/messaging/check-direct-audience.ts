@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { MessageRow, MessageType } from '../../../../orchestration/db/orchestration-records'
 import { ORCHESTRATION_DELIVERY_BATCH_LIMIT } from '../../../../orchestration/db/messages/mailbox-routing-page'
@@ -27,7 +27,7 @@ import {
  *  never have their bodies copied, unrelated types are filtered in SQL before classification, and
  *  unchanged repeated checks never rescan. */
 export function readAudienceFilteredDirectMessages(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   db: OrchestrationDb
   handle: string
   sessionId: string
@@ -69,13 +69,13 @@ export function readAudienceFilteredDirectMessages(args: {
       messages: unseen
     })
     const convEntries: CachedAudienceEntry[] = []
-    const orcaEntries: CachedAudienceEntry[] = []
+    const loftEntries: CachedAudienceEntry[] = []
     for (const row of unseen) {
       const entry: CachedAudienceEntry = { id: row.id, sequence: row.sequence, type: row.type }
-      ;(classified.get(row.id) ? convEntries : orcaEntries).push(entry)
+      ;(classified.get(row.id) ? convEntries : loftEntries).push(entry)
     }
     insertAudienceCacheEntries(args.db, cache, cache.conversation, convEntries)
-    insertAudienceCacheEntries(args.db, cache, cache.orca, orcaEntries)
+    insertAudienceCacheEntries(args.db, cache, cache.orca, loftEntries)
   }
 
   if (args.typeFilter?.length) {

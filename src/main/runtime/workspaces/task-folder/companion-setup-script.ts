@@ -6,8 +6,8 @@ import type { WorkspaceHookOwner } from '../../../../shared/workspace-setup/hook
 import type { SetupDecision, SetupTrustMismatch } from '../../../../shared/worktree/create-types'
 import type { ApprovedSetupHashes } from '../../../../shared/worktree/creation/approved-setup-hashes'
 import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-setup/hooks/hook-command-source-policy'
-import { parseOrcaYaml } from '../../../../shared/workspace-setup/loft-yaml'
-import { hashOrcaHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
+import { parseLoftYaml } from '../../../../shared/workspace-setup/loft-yaml'
+import { hashLoftHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
 
 export type CompanionSetupStep = {
   memberId: string
@@ -41,7 +41,7 @@ function windowsCmdQuote(value: string): string {
 async function readCompanionSetupScript(checkoutPath: string): Promise<string | null> {
   try {
     const raw = await fs.readFile(path.join(checkoutPath, projectFile), 'utf8')
-    const script = parseOrcaYaml(raw)?.scripts?.setup?.trim()
+    const script = parseLoftYaml(raw)?.scripts?.setup?.trim()
     return script || null
   } catch {
     return null
@@ -94,7 +94,7 @@ export async function resolveTrustedCompanionSetupSteps(args: {
       continue
     }
 
-    const contentHash = hashOrcaHookTrustContent(script)
+    const contentHash = hashLoftHookTrustContent(script)
     const approved =
       hasApprovalFilter &&
       (contentHash === args.approved.approvedSetupHash ||

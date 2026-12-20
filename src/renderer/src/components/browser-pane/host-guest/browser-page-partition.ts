@@ -1,6 +1,6 @@
 import type { BrowserSessionProfile } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { ORCA_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
-import { getOrcaProfileBrowserDefaultPartition } from '../../../../../shared/loft-profiles/loft-profiles'
+import { LOFT_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
+import { getLoftProfileBrowserDefaultPartition } from '../../../../../shared/loft-profiles/loft-profiles'
 import { unadmittedBrowserPartition } from '../../../../../shared/browser/profiles/browser-profile-scope'
 import { currentPartitionName } from '../../../../../shared/browser/loft-partition-names'
 
@@ -19,7 +19,7 @@ export function resolveBrowserPagePartition({
 }): string {
   const browserSessionProfiles = localProfiles ?? mirroredProfiles
   const fallbackBrowserPartition = activeOrcaProfileId
-    ? getOrcaProfileBrowserDefaultPartition(activeOrcaProfileId)
+    ? getLoftProfileBrowserDefaultPartition(activeOrcaProfileId)
     : null
   const defaultSessionProfile = browserSessionProfiles.find((p) => p.id === 'default') ?? null
   const sessionProfile = sessionProfileId
@@ -37,6 +37,6 @@ export function resolveBrowserPagePartition({
     sessionProfile?.partition ??
     defaultSessionProfile?.partition ??
     fallbackBrowserPartition ??
-    ORCA_BROWSER_PARTITION
+    LOFT_BROWSER_PARTITION
   )
 }

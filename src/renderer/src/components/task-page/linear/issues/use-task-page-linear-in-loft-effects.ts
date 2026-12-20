@@ -3,7 +3,7 @@ import type { TaskPageLinearListEffectsModel } from './use-task-page-linear-list
 import { useEffect } from 'react'
 import {
   readLinkedLinearIssuesWithLimit,
-  filterLinearIssuesForInOrcaWorkspace
+  filterLinearIssuesForInLoftWorkspace
 } from '@/components/task-page/linear/issues/task-page-linear-in-loft-issues'
 import type { LinearIssue } from '../../../../../../shared/linear/issue-types'
 import { translate } from '@/i18n/i18n'
@@ -17,7 +17,7 @@ function isCurrentLinearRequest(
   return requestRef.current?.signature === signature && requestRef.current?.nonce === nonce
 }
 
-export function useTaskPageLinearInOrcaEffects(model: TaskPageLinearListEffectsModel) {
+export function useTaskPageLinearInLoftEffects(model: TaskPageLinearListEffectsModel) {
   const {
     fetchLinearIssue,
     refreshLinearIssue,
@@ -34,8 +34,8 @@ export function useTaskPageLinearInOrcaEffects(model: TaskPageLinearListEffectsM
     setLinearError,
     linearRefreshNonce,
     lastLinearRequestRef,
-    inOrcaLinkedLinearRefsSignature,
-    inOrcaLinkedLinearRefsRef
+    inLoftLinkedLinearRefsSignature,
+    inLoftLinkedLinearRefsRef
   } = model
   // Why: Has Worktree loads Linear tickets linked on local worktrees, not a Linear list/search query.
   useEffect(() => {
@@ -46,8 +46,8 @@ export function useTaskPageLinearInOrcaEffects(model: TaskPageLinearListEffectsM
       return
     }
     let cancelled = false
-    const linkedRefs = inOrcaLinkedLinearRefsRef.current
-    const requestSignature = `in-orca::${selectedLinearWorkspaceId ?? 'default'}::${inOrcaLinkedLinearRefsSignature}`
+    const linkedRefs = inLoftLinkedLinearRefsRef.current
+    const requestSignature = `in-orca::${selectedLinearWorkspaceId ?? 'default'}::${inLoftLinkedLinearRefsSignature}`
     const previousRequest = lastLinearRequestRef.current
     const isNewSignature = previousRequest?.signature !== requestSignature
     const forceRefresh = linearRefreshNonce > 0 && previousRequest?.nonce !== linearRefreshNonce
@@ -91,7 +91,7 @@ export function useTaskPageLinearInOrcaEffects(model: TaskPageLinearListEffectsM
         consumeLinearRead(lease, view, {
           ...(results
             ? {
-                data: filterLinearIssuesForInOrcaWorkspace(
+                data: filterLinearIssuesForInLoftWorkspace(
                   results.filter((issue): issue is LinearIssue => issue !== null),
                   selectedLinearWorkspaceId
                 )
@@ -125,8 +125,8 @@ export function useTaskPageLinearInOrcaEffects(model: TaskPageLinearListEffectsM
     consumeLinearRead,
     finishLinearLoading,
     fetchLinearIssue,
-    inOrcaLinkedLinearRefsSignature,
-    inOrcaLinkedLinearRefsRef,
+    inLoftLinkedLinearRefsSignature,
+    inLoftLinkedLinearRefsRef,
     lastLinearRequestRef,
     linearConnected,
     linearMode,
@@ -143,4 +143,4 @@ export function useTaskPageLinearInOrcaEffects(model: TaskPageLinearListEffectsM
   ])
   return model
 }
-export type TaskPageLinearInOrcaEffectsModel = ReturnType<typeof useTaskPageLinearInOrcaEffects>
+export type TaskPageLinearInLoftEffectsModel = ReturnType<typeof useTaskPageLinearInLoftEffects>

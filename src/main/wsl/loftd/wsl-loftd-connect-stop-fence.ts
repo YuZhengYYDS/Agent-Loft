@@ -4,11 +4,11 @@
  * the connect fails instead of booting the distro again.
  */
 import { onWslDistroGateNote } from '../discovery/wsl-background-distro-gate'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { WslDistroNotRunningError } from './wsl-loftd-connection-errors'
-import type { WslOrcadDeployOptions } from './wsl-loftd-launch-contract'
+import type { WslLoftdDeployOptions } from './wsl-loftd-launch-contract'
 
 // A previous run's holder has no exit listener here; its process-table row is polled instead.
 export const ADOPTED_HOLDER_POLL_MS = 1_000
@@ -64,7 +64,7 @@ export function openWslConnectStopFence(
 }
 
 /** Every command or upload through `transport` checks the fence before it spawns in the distro. */
-export function fenceTransportOnStop<T extends OrcadHostTransport>(
+export function fenceTransportOnStop<T extends LoftdHostTransport>(
   transport: T,
   fence: WslConnectStopFence
 ): T {
@@ -113,7 +113,7 @@ export function fenceHolderOnStop(
 /** The deploy's transport, holder and re-check; a no-boot connect (with `requireRunning`) fences them. */
 export function wslConnectDeploySpawns(
   distro: string,
-  transport: OrcadHostTransport,
+  transport: LoftdHostTransport,
   { holder }: { holder?: WslDistroHolder },
   {
     requireRunning,
@@ -121,7 +121,7 @@ export function wslConnectDeploySpawns(
   }: { requireRunning?: (distro: string) => Promise<boolean>; requireInstalled?: boolean }
 ): {
   options: Pick<
-    WslOrcadDeployOptions,
+    WslLoftdDeployOptions,
     'holder' | 'createTransport' | 'requireRunning' | 'requireInstalled'
   >
   dispose: () => void

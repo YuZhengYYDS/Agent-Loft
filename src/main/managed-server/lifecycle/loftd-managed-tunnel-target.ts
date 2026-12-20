@@ -4,60 +4,60 @@ import {
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import {
-  readManagedOrcadPublishedKey,
-  readManagedOrcadPublishedPort,
-  resolveManagedOrcadTunnelPort,
-  type OrcadTunnelPortInput
+  readManagedLoftdPublishedKey,
+  readManagedLoftdPublishedPort,
+  resolveManagedLoftdTunnelPort,
+  type LoftdTunnelPortInput
 } from './loftd-managed-bound-port'
 import {
-  OrcadManagedIdentityError,
-  orcadIdentityRefusal,
-  verifyManagedOrcadTunnelIdentity,
-  type OrcadTunnelIdentity
+  LoftdManagedIdentityError,
+  loftdIdentityRefusal,
+  verifyManagedLoftdTunnelIdentity,
+  type LoftdTunnelIdentity
 } from './loftd-managed-tunnel-identity'
-import { managedOrcadSlot } from './loftd-managed-runtime-context'
-import { OrcadCrashLoopError, wakeManagedOrcadUnlessCrashLooping } from './loftd-managed-crash-loop'
-import { resolveOrcadRemoteContext } from '../install/loftd-remote-context'
+import { managedLoftdSlot } from './loftd-managed-runtime-context'
+import { LoftdCrashLoopError, wakeManagedLoftdUnlessCrashLooping } from './loftd-managed-crash-loop'
+import { resolveLoftdRemoteContext } from '../install/loftd-remote-context'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
 import type { PortForwardEntry } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
 
-export type OrcadManagedTunnelTargeting = {
-  resolveRemotePort: (input: OrcadTunnelPortInput) => Promise<number>
-  verifyIdentity: (environment: KnownRuntimeEnvironment) => Promise<OrcadTunnelIdentity>
+export type LoftdManagedTunnelTargeting = {
+  resolveRemotePort: (input: LoftdTunnelPortInput) => Promise<number>
+  verifyIdentity: (environment: KnownRuntimeEnvironment) => Promise<LoftdTunnelIdentity>
   /** Wake only proven-stopped slots before rereading ports after foreign answers. */
-  wakeStoppedServer?: (input: OrcadTunnelPortInput) => Promise<void>
-  readPublishedPort?: (input: OrcadTunnelPortInput) => Promise<number | null>
+  wakeStoppedServer?: (input: LoftdTunnelPortInput) => Promise<void>
+  readPublishedPort?: (input: LoftdTunnelPortInput) => Promise<number | null>
   /** The server key this host's own slot publishes; null when unreadable. */
-  readPublishedKey?: (input: OrcadTunnelPortInput) => Promise<string | null>
+  readPublishedKey?: (input: LoftdTunnelPortInput) => Promise<string | null>
 }
 
 /** `replaced`: the host's own slot answers SSH with a server key other than the pinned one. */
-export type OrcadForwardIdentity =
-  | OrcadTunnelIdentity
+export type LoftdForwardIdentity =
+  | LoftdTunnelIdentity
   | { verdict: 'replaced'; detail: string; environment: { id: string; name: string } }
 
-export const MANAGED_ORCAD_TUNNEL_TARGETING: OrcadManagedTunnelTargeting = {
-  resolveRemotePort: resolveManagedOrcadTunnelPort,
-  verifyIdentity: verifyManagedOrcadTunnelIdentity,
-  wakeStoppedServer: wakeStoppedManagedOrcadForTunnel,
-  readPublishedPort: readManagedOrcadPublishedPort,
-  readPublishedKey: readManagedOrcadPublishedKey
+export const MANAGED_LOFTD_TUNNEL_TARGETING: LoftdManagedTunnelTargeting = {
+  resolveRemotePort: resolveManagedLoftdTunnelPort,
+  verifyIdentity: verifyManagedLoftdTunnelIdentity,
+  wakeStoppedServer: wakeStoppedManagedLoftdForTunnel,
+  readPublishedPort: readManagedLoftdPublishedPort,
+  readPublishedKey: readManagedLoftdPublishedKey
 }
 
 // Stopped slots may have lost their port; waking publishes a new free port for the reread.
-async function wakeStoppedManagedOrcadForTunnel(input: OrcadTunnelPortInput): Promise<void> {
+async function wakeStoppedManagedLoftdForTunnel(input: LoftdTunnelPortInput): Promise<void> {
   const access = getRuntimeSshAccess(input.environment)
   if (!access) {
     return
   }
-  let wake: Awaited<ReturnType<typeof wakeManagedOrcadUnlessCrashLooping>>
+  let wake: Awaited<ReturnType<typeof wakeManagedLoftdUnlessCrashLooping>>
   try {
-    const context = await resolveOrcadRemoteContext(input.target, input.connection)
-    wake = await wakeManagedOrcadUnlessCrashLooping(
+    const context = await resolveLoftdRemoteContext(input.target, input.connection)
+    wake = await wakeManagedLoftdUnlessCrashLooping(
       input.environment.id,
       input.target.label,
-      managedOrcadSlot(context, access.remotePort)
+      managedLoftdSlot(context, access.remotePort)
     )
   } catch (error) {
     // Failed wake does not settle identity; reread and validate the resulting forward.
@@ -66,17 +66,17 @@ async function wakeStoppedManagedOrcadForTunnel(input: OrcadTunnelPortInput): Pr
   }
   // The crash-loop reason beats the foreign-port mismatch the reread would report.
   if (wake.outcome === 'crash-loop') {
-    throw new OrcadCrashLoopError(wake.detail)
+    throw new LoftdCrashLoopError(wake.detail)
   }
 }
 
 /** Tests may trust persisted ports without an identity round trip. */
-export const PERSISTED_PORT_TARGETING: OrcadManagedTunnelTargeting = {
+export const PERSISTED_PORT_TARGETING: LoftdManagedTunnelTargeting = {
   resolveRemotePort: async ({ environment }) => getRuntimeSshAccess(environment)?.remotePort ?? 0,
   verifyIdentity: async () => ({ verdict: 'verified' })
 }
 
-type VerifiedOrcadForwardArgs = {
+type VerifiedLoftdForwardArgs = {
   targetId: string
   connection: SshConnection
   forwards: SshPortForwardManager
@@ -86,12 +86,12 @@ type VerifiedOrcadForwardArgs = {
   /** Without a reread, foreign answers fail immediately. */
   rereadRemotePort?: () => Promise<number>
   /** Omit when the caller validates identity itself. */
-  verify?: (localPort: number) => Promise<OrcadForwardIdentity>
+  verify?: (localPort: number) => Promise<LoftdForwardIdentity>
   stillCurrent: () => boolean | Promise<() => boolean>
 }
 
-export type OrcadTunnelStartChecks = Pick<
-  VerifiedOrcadForwardArgs,
+export type LoftdTunnelStartChecks = Pick<
+  VerifiedLoftdForwardArgs,
   'rereadRemotePort' | 'verify'
 > & {
   /** Persisted preferred port when the server bound elsewhere. */
@@ -99,9 +99,9 @@ export type OrcadTunnelStartChecks = Pick<
 }
 
 export async function environmentForwardChecks(
-  targeting: OrcadManagedTunnelTargeting,
-  input: OrcadTunnelPortInput
-): Promise<Required<Pick<VerifiedOrcadForwardArgs, 'remotePort' | 'rereadRemotePort' | 'verify'>>> {
+  targeting: LoftdManagedTunnelTargeting,
+  input: LoftdTunnelPortInput
+): Promise<Required<Pick<VerifiedLoftdForwardArgs, 'remotePort' | 'rereadRemotePort' | 'verify'>>> {
   return {
     remotePort: await targeting.resolveRemotePort(input),
     rereadRemotePort: async () => {
@@ -124,8 +124,8 @@ export async function environmentForwardChecks(
 }
 
 /** Remove superseded forwards; retry foreign ports once. Pinned-server token refusals fail immediately. */
-export async function forwardToVerifiedOrcad(
-  args: VerifiedOrcadForwardArgs
+export async function forwardToVerifiedLoftd(
+  args: VerifiedLoftdForwardArgs
 ): Promise<PortForwardEntry | null> {
   let remotePort = args.remotePort
   for (let attempt = 0; ; attempt++) {
@@ -152,23 +152,23 @@ export async function forwardToVerifiedOrcad(
     await args.forwards.removeForwardAndWait(forward.id)
     // Token refusal from our pinned server is not a moved port; waking cannot repair pairing.
     if (identity.verdict === 'unpaired') {
-      throw orcadIdentityRefusal(remotePort, identity)
+      throw loftdIdentityRefusal(remotePort, identity)
     }
     // Rereading the port cannot reach the pinned server once the slot itself serves another key.
     if (identity.verdict === 'replaced') {
-      throw OrcadManagedIdentityError.replacedServer(identity.environment, identity.detail)
+      throw LoftdManagedIdentityError.replacedServer(identity.environment, identity.detail)
     }
     const reread =
       attempt === 0 && args.rereadRemotePort ? await args.rereadRemotePort() : remotePort
     if (reread === remotePort || !(await prepareCurrentTunnelCheck(args.stillCurrent))()) {
-      throw orcadIdentityRefusal(remotePort, identity)
+      throw loftdIdentityRefusal(remotePort, identity)
     }
     remotePort = reread
   }
 }
 
 async function addCurrentForward(
-  args: VerifiedOrcadForwardArgs,
+  args: VerifiedLoftdForwardArgs,
   remotePort: number
 ): Promise<PortForwardEntry | null> {
   const forward = await args.forwards.addForward(
@@ -191,7 +191,7 @@ async function addCurrentForward(
 }
 
 async function prepareCurrentTunnelCheck(
-  check: VerifiedOrcadForwardArgs['stillCurrent']
+  check: VerifiedLoftdForwardArgs['stillCurrent']
 ): Promise<() => boolean> {
   const current = await check()
   return typeof current === 'function' ? current : () => current

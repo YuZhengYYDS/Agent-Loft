@@ -1,7 +1,7 @@
 import { removalKeys } from '../../../../shared/loft-env'
 import { ORCA_AGENT_SESSION_ID_ENV } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { CLAUDE_HOOK_PLUGIN_DIR_ENV } from '../../../../shared/agent-hook-listener/providers/claude/claude-hook-plugin'
-import { ORCA_STRUCTURED_SESSION_ENV } from '../../../../shared/agent-launch/environment/structured-session-marker'
+import { LOFT_STRUCTURED_SESSION_ENV } from '../../../../shared/agent-launch/environment/structured-session-marker'
 import {
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   ORCA_SCRUB_SAFE_PANE_ENV
@@ -30,7 +30,7 @@ export const AGENT_PANE_HOOK_ENV_KEYS = removalKeys([
 ])
 
 // Inherited structured-session IDs would make every pane claim the parent orchestration caller.
-export const ORCA_AGENT_SESSION_CALLER_ENV_KEYS = removalKeys([
+export const LOFT_AGENT_SESSION_CALLER_ENV_KEYS = removalKeys([
   ORCA_AGENT_SESSION_ID_ENV,
-  ORCA_STRUCTURED_SESSION_ENV
+  LOFT_STRUCTURED_SESSION_ENV
 ])

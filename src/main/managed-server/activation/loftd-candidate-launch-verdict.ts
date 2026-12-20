@@ -1,14 +1,14 @@
-import { evaluateOrcadActivation, type OrcadActivationVerdict } from './loftd-activation-gate'
-import { orcadActivationTransactionRoot } from './loftd-activation-transaction'
-import type { OrcadReadinessParse } from '../install/loftd-remote-launch'
+import { evaluateLoftdActivation, type LoftdActivationVerdict } from './loftd-activation-gate'
+import { loftdActivationTransactionRoot } from './loftd-activation-transaction'
+import type { LoftdReadinessParse } from '../install/loftd-remote-launch'
 import {
-  launchOrcadAndAwaitReadiness,
-  type OrcadRemoteExecTarget
+  launchLoftdAndAwaitReadiness,
+  type LoftdRemoteExecTarget
 } from '../install/loftd-remote-runtime-control'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 
-type CandidateLaunchTarget = Parameters<typeof launchOrcadAndAwaitReadiness>[0] &
-  OrcadRemoteExecTarget & {
+type CandidateLaunchTarget = Parameters<typeof launchLoftdAndAwaitReadiness>[0] &
+  LoftdRemoteExecTarget & {
     remoteHome: string
     nodePath: string
     userDataDir: string
@@ -17,21 +17,21 @@ type CandidateLaunchTarget = Parameters<typeof launchOrcadAndAwaitReadiness>[0] 
   }
 
 /** Rethrow unconfirmed SSH cleanup: it provides no candidate evidence and must never mean rejection. */
-export async function launchAndJudgeOrcadSlot(
+export async function launchAndJudgeLoftdSlot(
   options: CandidateLaunchTarget,
   slot: { remoteInstallDir: string; fullVersion: string; buildHash: string }
-): Promise<{ verdict: OrcadActivationVerdict; launchError: unknown }> {
-  let parsed: OrcadReadinessParse | null = null
+): Promise<{ verdict: LoftdActivationVerdict; launchError: unknown }> {
+  let parsed: LoftdReadinessParse | null = null
   let launchError: unknown
   try {
-    parsed = await launchOrcadAndAwaitReadiness(options, {
+    parsed = await launchLoftdAndAwaitReadiness(options, {
       remoteInstallDir: slot.remoteInstallDir,
       nodePath: options.nodePath,
       fullVersion: slot.fullVersion,
       userDataDir: options.userDataDir,
       bindHost: options.bindHost,
       port: options.port,
-      activationRoot: orcadActivationTransactionRoot(options.host, options.remoteHome)
+      activationRoot: loftdActivationTransactionRoot(options.host, options.remoteHome)
     })
   } catch (error) {
     if (isUnconfirmedSshCommandTermination(error)) {
@@ -39,7 +39,7 @@ export async function launchAndJudgeOrcadSlot(
     }
     launchError = error
   }
-  const verdict = evaluateOrcadActivation(parsed?.state === 'ready' ? parsed.readiness : null, {
+  const verdict = evaluateLoftdActivation(parsed?.state === 'ready' ? parsed.readiness : null, {
     buildHash: slot.buildHash,
     fullVersion: slot.fullVersion
   })

@@ -4,12 +4,12 @@ import type {
   EphemeralVmRecipeDoctorCheck,
   EphemeralVmRecipeDoctorResult
 } from './ephemeral-vm-recipes'
-import type { OrcaVmRecipe } from '../../workspace-setup/loft-yaml-hook-types'
+import type { LoftVmRecipe } from '../../workspace-setup/loft-yaml-hook-types'
 
 export function doctorEphemeralVmRecipe(args: {
   repoPath: string
   recipeId: string
-  recipes: readonly OrcaVmRecipe[]
+  recipes: readonly LoftVmRecipe[]
   localExecutionSupported?: boolean
 }): EphemeralVmRecipeDoctorResult {
   const checks: EphemeralVmRecipeDoctorCheck[] = []

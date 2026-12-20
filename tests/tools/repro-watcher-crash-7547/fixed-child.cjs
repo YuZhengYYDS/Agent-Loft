@@ -131,7 +131,7 @@ if (!isMainThread && workerData && workerData.role === 'churn') {
   process.exit(0)
 }
 
-function subscribeLikeOrca(dir) {
+function subscribeLikeLoft(dir) {
   let subRef = { current: null }
   stats.subscribes++
   return client
@@ -171,7 +171,7 @@ async function deleteRootLane(baseDir, durationMs, lane) {
     makeTree(dir, 120, 4)
     let subRef
     try {
-      subRef = await subscribeLikeOrca(dir)
+      subRef = await subscribeLikeLoft(dir)
     } catch {
       rmrf(dir)
       round++
@@ -207,7 +207,7 @@ async function unsubChurnLane(baseDir, durationMs, lane) {
   while (Date.now() < end) {
     let subRef
     try {
-      subRef = await subscribeLikeOrca(dir)
+      subRef = await subscribeLikeLoft(dir)
     } catch {
       await sleep(20)
       continue

@@ -34,7 +34,7 @@ import { BOT_CHAT_TREE_METHODS } from './bots-chat-tree'
 import { BOT_MEMORY_METHODS } from './bots-memory'
 import { BOT_KICKOFF_METHODS } from './bots-kickoff'
 import { newHomeChatOf } from './bots-caller-home'
-import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { createChatLoftSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { namedOrCallerBot } from './bots-caller-bot'
 import { deleteBotHandler } from './bots-delete-cleanup'
 import { defineMethod, type RpcContext, notShared } from '../core'
@@ -45,7 +45,7 @@ import { itemsSeenForViewer, itemsViewerOf } from './bots-items-owner-person'
 import { listedBotsFacts, listedNeedsYouFacts, needsLegacyBotCounts } from './bots-list-facts'
 import { normalizeBotSidebarView } from '../../../../shared/bots/bot-sidebar-view'
 import { OWNER_ACTS_FOR } from '../../../../shared/bots/bot-acts-for'
-import { orcaSignInServer } from '../../../bots/loft-sign-in-server'
+import { loftSignInServer } from '../../../bots/loft-sign-in-server'
 import { botShareScopeOf, emptyChatReusableBy } from '../../../bots/team-share/bot-share-chats'
 import { startBotShareSession } from '../../../bots/team-share/bot-share-session-start'
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
@@ -60,7 +60,7 @@ async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
     bot,
     caller,
     callerBot,
-    rootOf: createChatOrcaSessionIdResolver()
+    rootOf: createChatLoftSessionIdResolver()
   })
   // Its old Home's queued messages move over; requests it never read are dropped.
   const sessionId = await runtimeBotChats(runtime).reset(bot.id, of, caller)
@@ -100,7 +100,7 @@ export const BOT_METHODS = [
         }
       }
       const viewer = itemsViewerOf(context)
-      const signInServer = orcaSignInServer(runtime)
+      const signInServer = loftSignInServer(runtime)
       return {
         ...listing,
         // An empty map, not an absent one, says this host keeps item marks: clients tell it from an older host.

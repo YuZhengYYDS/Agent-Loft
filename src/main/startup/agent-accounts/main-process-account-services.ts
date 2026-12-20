@@ -17,8 +17,8 @@ import { browserManager } from '../../browser/guest-lifecycle/manager/browser-ma
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
 import { areFloatingWorkspaceShortcutsActive } from '../../../shared/settings/floating-workspace-cohort'
-import { createDesktopOrcaAccountService } from '../desktop-loft-account-service'
-import { installOrcaServerSignIn } from '../../loft-profiles/loft-server-sign-in-slot'
+import { createDesktopLoftAccountService } from '../desktop-loft-account-service'
+import { installLoftServerSignIn } from '../../loft-profiles/loft-server-sign-in-slot'
 import { installGoogleConnect } from '../../google/google-connect-slot'
 import { setBotToolSignInBrowser } from '../../bots/tool-oauth/bot-tool-sign-in-browser-slot'
 import { createDesktopStatusBarVisibilitySource } from '../../window/window-list/window-status-bar-visibility'
@@ -65,12 +65,12 @@ export async function initializeMainProcessAccountServices(
   core.codexAccounts = services.codexAccounts
   core.claudeRuntimeAuth = services.claudeRuntimeAuth
   core.claudeAccounts = services.claudeAccounts
-  core.orcaAccount = createDesktopOrcaAccountService(openExternal)
-  const orcaAccount = core.orcaAccount
+  core.loftAccount = createDesktopLoftAccountService(openExternal)
+  const loftAccount = core.loftAccount
   // A paired client may sign this host in too (D3); the desktop keeps its own window sign-in.
-  installOrcaServerSignIn(async () => {
-    const { OrcaServerSignIn } = await import('../../loft-profiles/loft-server-sign-in')
-    return new OrcaServerSignIn({ account: orcaAccount })
+  installLoftServerSignIn(async () => {
+    const { LoftServerSignIn } = await import('../../loft-profiles/loft-server-sign-in')
+    return new LoftServerSignIn({ account: loftAccount })
   })
   installGoogleConnect(async () => {
     const { GoogleConnect } = await import('../../google/google-connect')

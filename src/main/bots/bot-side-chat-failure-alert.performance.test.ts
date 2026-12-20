@@ -35,12 +35,12 @@ import type {
   AgentJournalMessageItem,
   AgentJournalSnapshot
 } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { makeTestBot } from './bot.test-fixture'
 
-const HOME = testOrcaSessionId('00000000-0000-4000-8000-000000000011')
-const SIDE = testOrcaSessionId('00000000-0000-4000-8000-000000000012')
+const HOME = testLoftSessionId('00000000-0000-4000-8000-000000000011')
+const SIDE = testLoftSessionId('00000000-0000-4000-8000-000000000012')
 const FOLDER = 'folder-perf-bot'
 const WORKSPACE = folderWorkspaceKey(FOLDER)
 

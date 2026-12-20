@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checksPanelDivergedTwins, getChecksPanelReviewState } from './checks-panel-empty-state'
-import { orcaRebaseMarkerFromResult } from '../../source-control/sync/loft-rebase-marker'
+import { loftRebaseMarkerFromResult } from '../../source-control/sync/loft-rebase-marker'
 import { shouldForcePushWithLeaseForUpstream } from '../../../../../../shared/git/remotes/git-upstream-status'
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
 import type { GitPushTarget } from '../../../../../../shared/worktree/types'
@@ -15,7 +15,7 @@ const twins: GitUpstreamStatus = {
   headOid: 'h1',
   upstreamOid: 'u1'
 }
-const marker = orcaRebaseMarkerFromResult('topic', { integratedUpstreamOid: 'u1', headOid: 'h1' })
+const marker = loftRebaseMarkerFromResult('topic', { integratedUpstreamOid: 'u1', headOid: 'h1' })
 const t = (_key: string, fallback: string, vars?: Record<string, unknown>): string =>
   fallback.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => String(vars?.[name] ?? ''))
 

@@ -2,20 +2,20 @@
 import React from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { useHelpMenuController, type SetupMilestones } from '../sidebar/chrome/help-menu-controller'
-import type { OrcaProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
 import { AppRailAccountMenu } from './AppRailAccountMenu'
 import { AppRail } from './AppRail'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 
-const SIGNED_OUT: OrcaProfileAuthStatus = {
+const SIGNED_OUT: LoftProfileAuthStatus = {
   activeProfileId: 'fixture',
   configured: true,
   state: 'local',
   persistence: 'encrypted'
 }
-const cloudAccount = (displayName: string, email: string): OrcaProfileAuthStatus => ({
+const cloudAccount = (displayName: string, email: string): LoftProfileAuthStatus => ({
   ...SIGNED_OUT,
   state: 'connected',
   cloud: { cloudProfileId: 'c1', userId: 'u1', email, displayName, linkedAt: 1 }
@@ -185,7 +185,7 @@ export const railWithPage = defineFixture({
   width: 900,
   store: {
     orcaProfileAuthStatus: ALEX,
-    signOutCurrentOrcaProfile: async () => {
+    signOutCurrentLoftProfile: async () => {
       useAppStore.setState({ orcaProfileAuthStatus: SIGNED_OUT })
       return { status: 'signed-out', auth: SIGNED_OUT, activeProfileId: 'fixture', profiles: [] }
     }

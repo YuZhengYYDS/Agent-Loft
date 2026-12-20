@@ -78,7 +78,7 @@ function useDefaultHost({
     runtimeEnvironments: [
       publicRuntimeEnvironment({
         id: WSL_ENV,
-        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
+        loftdDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
       }),
       publicRuntimeEnvironment({ id: SERVER_ENV })
     ]

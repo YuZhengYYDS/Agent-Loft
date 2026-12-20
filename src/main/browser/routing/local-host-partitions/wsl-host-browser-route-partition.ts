@@ -22,7 +22,7 @@ import { derivePairedRuntimeBrowserAuthorityIdentity } from '../../client-hosts/
 const OFFLINE_AUTHORITY_RUNTIME_ID = 'wsl-move-offline'
 
 export type WslHostBrowserRouteStorage = {
-  orcaProfileId: string
+  loftProfileId: string
   storageScope: string
   /** Survives re-pairs; pages find the jar through it. */
   authorityConnectionIdentity: string
@@ -36,18 +36,18 @@ export type WslHostBrowserRouteStorageResult =
 
 /** `stable` only for a WSL host whose partition survives every orcad relaunch and re-pair. */
 export function wslHostBrowserRouteStorage(
-  orcaProfileId: string,
+  loftProfileId: string,
   environment: KnownRuntimeEnvironment
 ): WslHostBrowserRouteStorageResult {
   // Why first: without a deployment link the identity is pairing-scoped, so no host kind is stable.
-  if (!environment.orcadDeployment) {
+  if (!environment.loftdDeployment) {
     return { kind: 'unavailable', reason: 'no-stable-partition' }
   }
   if (classifyRuntimeEnvironmentHost(environment).kind !== 'wsl') {
     return { kind: 'unavailable', reason: 'destination-not-wsl-host' }
   }
   const identity = derivePairedRuntimeBrowserAuthorityIdentity({
-    orcaProfileId,
+    loftProfileId,
     environment,
     pairingRevision: environment.pairingRevision ?? environment.createdAt,
     authorityRuntimeId: OFFLINE_AUTHORITY_RUNTIME_ID,
@@ -60,9 +60,9 @@ export function wslHostBrowserRouteStorage(
   return {
     kind: 'stable',
     storage: {
-      orcaProfileId,
+      loftProfileId,
       storageScope: deriveBrowserRoutePartitionStorageScope({
-        orcaProfileId,
+        loftProfileId,
         environmentId: environment.id
       }),
       authorityConnectionIdentity: identity.authorityConnectionIdentity,
@@ -82,7 +82,7 @@ export function bindWslHostBrowserRoutePartition(
   // Why: the host's own pages run natively inside the distro, so they name the authority itself.
   const executionHostIdentity = browserAuthorityExecutionHostStorageIdentity(storage.storageScope)
   const identity = (authorityConnectionIdentity: string): BrowserRoutePartitionIdentity => ({
-    orcaProfileId: storage.orcaProfileId,
+    loftProfileId: storage.loftProfileId,
     browserProfileId,
     authorityConnectionIdentity,
     executionHostIdentity

@@ -148,7 +148,7 @@ function mapOption(
   }
 }
 
-export function mapKittyToOrca(
+export function mapKittyToLoft(
   config: KittyConfig,
   isMacOS: boolean
 ): { diff: Partial<GlobalSettings>; unsupportedKeys: string[] } {

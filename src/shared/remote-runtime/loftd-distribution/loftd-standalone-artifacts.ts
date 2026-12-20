@@ -2,7 +2,7 @@
  * Keep erasable-only TypeScript with zero relative imports so Node build scripts can load via type stripping. */
 
 /** Native executable binaries across POSIX and Windows (`.exe`) for format/arch verification. */
-export function isOrcadNativeBinaryArtifact(filename: string): boolean {
+export function isLoftdNativeBinaryArtifact(filename: string): boolean {
   return /(?:^|\/)(?:(?:orcad|rg|spawn-helper|orca-provider-exec|journal-file-lock|orca-terminal-host|orca-sidecar)|(?:orcad|rg|orca|orca-terminal-host|orca-sidecar|journal-file-lock)\.exe)$/.test(
     filename
   )
@@ -68,7 +68,7 @@ function ripgrepArtifactForTarget(target: string): string {
 }
 
 /** Target-specific binaries in a standalone Bun slot (no Node.js, node-pty, or @parcel/watcher). */
-export function orcadStandaloneTargetNativeArtifacts(target: string): string[] {
+export function loftdStandaloneTargetNativeArtifacts(target: string): string[] {
   const exe = isWindowsTarget(target) ? '.exe' : ''
   const files = [
     `orcad${exe}`,
@@ -95,7 +95,7 @@ export function orcadStandaloneTargetNativeArtifacts(target: string): string[] {
 const STANDALONE_MOBILE_WEB_MANIFEST = 'out/mobile-web/manifest.json'
 
 /** Standalone Bun slot files in hash order for `<os>-<arch>[-<libc>]`. Pass `null` when mobile-web is absent. */
-export function orcadStandaloneArtifactFilenames(
+export function loftdStandaloneArtifactFilenames(
   target: string,
   mobileWebAssets: readonly string[] | null
 ): string[] {
@@ -108,19 +108,19 @@ export function orcadStandaloneArtifactFilenames(
     '.server-target',
     '.build-hash',
     '.aot',
-    ...orcadStandaloneTargetNativeArtifacts(target),
+    ...loftdStandaloneTargetNativeArtifacts(target),
     ...(mobileWebAssets ?? [])
   ]
 }
 
 /** Files shared by every standalone Bun template target; the rest live under `targets/<target>/`. */
-export function orcadStandaloneTemplateCommonFilenames(
+export function loftdStandaloneTemplateCommonFilenames(
   mobileWebAssets: readonly string[]
 ): string[] {
   return [...STANDALONE_COMMON_FILES, ...mobileWebAssets]
 }
 
 /** Files stored under a standalone Bun template's `targets/<target>/`. */
-export function orcadStandaloneTemplateTargetFilenames(target: string): string[] {
-  return ['.server-target', '.build-hash', '.aot', ...orcadStandaloneTargetNativeArtifacts(target)]
+export function loftdStandaloneTemplateTargetFilenames(target: string): string[] {
+  return ['.server-target', '.build-hash', '.aot', ...loftdStandaloneTargetNativeArtifacts(target)]
 }

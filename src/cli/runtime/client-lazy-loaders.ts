@@ -2,8 +2,8 @@
 export const loadWebSocketTransport = async () =>
   await import('./connection/websocket-transport.js')
 
-export const loadOpenLocalOrca = async () =>
-  (await import('./app-launch/open-local-loft.js')).openLocalOrca
+export const loadOpenLocalLoft = async () =>
+  (await import('./app-launch/open-local-loft.js')).openLocalLoft
 
 export const loadResolveRemoteConnection = async () =>
   (await import('./pairing/runtime-remote-pairing.js')).resolveRemoteConnection

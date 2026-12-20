@@ -23,7 +23,7 @@ import { setStructuredAgentSessionHost } from '../../../native-chat/agent-sessio
 import { agentSessionRecordFixture } from '../../../native-chat/testing/agent-session-record-test-fixture'
 import { openTestAgentSessionDatabase } from '../../agent-session/records/agent-session-record-store-test-harness'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { botItemMailId, sendBotItemMail } from './bots-items-mail'
 
 const HOME = '54889ba4-947c-4531-8221-8ab6aea262a9'
@@ -184,7 +184,7 @@ async function createRig() {
   let openedJournals = await mountHost()
   const wakes: { to: string; type: string }[] = []
 
-  const makeRuntime = (): OrcaRuntimeService =>
+  const makeRuntime = (): LoftRuntimeService =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: exercises sendBotItemMail against real item, orchestration, and journal SQLite stores.
     ({
       getOrchestrationDb: () => mail,
@@ -230,7 +230,7 @@ async function createRig() {
               .map((link) => ({ kind: link.kind, ref: link.ref, pr: null }))
           }))
       }
-    }) as unknown as OrcaRuntimeService
+    }) as unknown as LoftRuntimeService
 
   let runtime = makeRuntime()
 

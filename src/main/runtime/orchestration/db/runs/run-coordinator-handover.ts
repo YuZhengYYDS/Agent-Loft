@@ -1,8 +1,8 @@
 // A chat that will never read again hands its Runs to the chat that reads its mail now, so their
 // workers' later reports and asks reach someone instead of waiting on a closed chat.
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionId
+  formatLoftSessionAddress,
+  type LoftSessionId
 } from '../../../../../shared/agent-session/identity/loft-session-address'
 import type { OrchestrationDb } from '../orchestration-db'
 import { noteRunQuestionTakers } from '../questions/run-question-takers'
@@ -24,23 +24,23 @@ export function repointUnreadRunMail(db: OrchestrationDb, runId: string): void {
 /** Every Run `from` coordinates now coordinated from `to`, keeping `to`'s own Runs; true when any moved. */
 export function handOverCoordinatorChatRuns(
   db: OrchestrationDb,
-  from: OrcaSessionId,
-  to: OrcaSessionId
+  from: LoftSessionId,
+  to: LoftSessionId
 ): boolean {
   const runs = db.runsBoundToCoordinator({
-    orcaSessionId: from,
+    loftSessionId: from,
     paneKey: null,
     terminalHandle: null
   })
   if (runs.length === 0 || from === to) {
     return false
   }
-  const changed = new Set<string>([formatOrcaSessionAddress(to)])
+  const changed = new Set<string>([formatLoftSessionAddress(to)])
   db.db.exec('BEGIN IMMEDIATE')
   try {
     for (const run of runs) {
       const mailbox = `run:${run.id}`
-      db.routeAllUnreadDirectMessagesToRunMailbox(run.id, formatOrcaSessionAddress(from))
+      db.routeAllUnreadDirectMessagesToRunMailbox(run.id, formatLoftSessionAddress(from))
       db.db
         .prepare(
           `UPDATE runs

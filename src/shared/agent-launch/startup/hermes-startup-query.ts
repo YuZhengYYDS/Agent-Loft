@@ -68,7 +68,7 @@ function findChatSubcommand(args: readonly string[]): number {
   return -1
 }
 
-function stripOrcaOwnedHermesArgs(args: readonly string[]): string[] {
+function stripLoftOwnedHermesArgs(args: readonly string[]): string[] {
   const normalized: string[] = []
   for (let index = 0; index < args.length; index += 1) {
     const token = args[index]
@@ -137,8 +137,8 @@ function normalizeHermesArgv(
     ...commandPrefix,
     'chat',
     QUERY_ARG_PLACEHOLDER,
-    ...stripOrcaOwnedHermesArgs(baseArgsWithoutChat),
-    ...stripOrcaOwnedHermesArgs(configuredArgsWithoutChat),
+    ...stripLoftOwnedHermesArgs(baseArgsWithoutChat),
+    ...stripLoftOwnedHermesArgs(configuredArgsWithoutChat),
     '--tui'
   ]
 }

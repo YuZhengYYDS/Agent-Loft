@@ -28,7 +28,7 @@ const SHARES: NonNullable<Bot['shares']> = [
   { kind: 'account', shareId: 's2', accountId: 'acc-bo', email: 'bo@x.dev', addedAt: 1 },
   { kind: 'invite', shareId: 's3', email: 'eli@x.dev', addedAt: 1 }
 ]
-const orcaPerson = (userId: string): BotRequestAsker => ({
+const loftPerson = (userId: string): BotRequestAsker => ({
   kind: 'person',
   source: 'orca',
   userId,
@@ -37,7 +37,7 @@ const orcaPerson = (userId: string): BotRequestAsker => ({
 })
 const RECORDS: Record<string, BotRequestAsker[]> = {
   own: [{ kind: 'owner' }],
-  alice: [orcaPerson('acc-alice')],
+  alice: [loftPerson('acc-alice')],
   // Bo asked in Slack, through the Slack login linked to their Orca account.
   boSlack: [
     {
@@ -49,8 +49,8 @@ const RECORDS: Record<string, BotRequestAsker[]> = {
       viaAccount: 'acc-bo'
     }
   ],
-  both: [orcaPerson('acc-alice'), orcaPerson('acc-bo')],
-  stranger: [orcaPerson('acc-gone')]
+  both: [loftPerson('acc-alice'), loftPerson('acc-bo')],
+  stranger: [loftPerson('acc-gone')]
 }
 
 // The real database, so the one batched read is the query that runs.

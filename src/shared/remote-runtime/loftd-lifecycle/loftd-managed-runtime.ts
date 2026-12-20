@@ -1,15 +1,15 @@
 import type { PublicKnownRuntimeEnvironment } from '../host-catalog/runtime-environments'
-import type { OrcadTerminalCensus } from './loftd-terminal-census'
-import type { OrcadMigrationBlocker } from '../../loftd-migration/loftd-migration-preflight'
-import type { OrcadMigrationSourceCutoverPhase } from '../../loftd-migration/loftd-migration-source-cutover'
-import type { OrcadDaemonRetirementVerdict } from './loftd-stop-request'
+import type { LoftdTerminalCensus } from './loftd-terminal-census'
+import type { LoftdMigrationBlocker } from '../../loftd-migration/loftd-migration-preflight'
+import type { LoftdMigrationSourceCutoverPhase } from '../../loftd-migration/loftd-migration-source-cutover'
+import type { LoftdDaemonRetirementVerdict } from './loftd-stop-request'
 import type { SshManagedServerLinkedProject } from '../ssh/ssh-types'
-import type { OrcadStaleLockEvidence } from './loftd-stale-lock-reclaim'
+import type { LoftdStaleLockEvidence } from './loftd-stale-lock-reclaim'
 
-export const ORCAD_MANAGED_REMOTE_PORT = 6_768
+export const LOFTD_MANAGED_REMOTE_PORT = 6_768
 
 /** Refused because terminals are, or may be, still running on the host. */
-export type OrcadManagedRefusal = {
+export type LoftdManagedRefusal = {
   outcome: 'refused'
   verdict: 'live' | 'unverifiable'
   code: string
@@ -18,7 +18,7 @@ export type OrcadManagedRefusal = {
   canLeaveBehind?: true
 }
 
-export type OrcadManagedDeferral = {
+export type LoftdManagedDeferral = {
   outcome: 'deferred'
   candidateVersion: string
   code: string
@@ -28,57 +28,57 @@ export type OrcadManagedDeferral = {
 }
 
 /** The one deferral Update anyway may pass: counted terminals the daemon carries across. */
-export const ORCAD_UPDATE_TERMINALS_RUNNING_CODE = 'orcad_update_terminals_running'
+export const LOFTD_UPDATE_TERMINALS_RUNNING_CODE = 'orcad_update_terminals_running'
 
 /** Deferrals over a census no daemon answered; force passes them only once the candidate proves no daemon is running. */
-const ORCAD_UPDATE_UNCOUNTED_TERMINALS_CODES: ReadonlySet<string> = new Set([
+const LOFTD_UPDATE_UNCOUNTED_TERMINALS_CODES: ReadonlySet<string> = new Set([
   'orcad_update_terminal_census_unavailable',
   'orcad_update_daemon_protocol_unverifiable'
 ])
 
 /** Chats run inside the server, so a restart ends their turns; only a confirmed full force passes. */
-export const ORCAD_UPDATE_CHATS_RUNNING_CODE = 'orcad_update_chats_running'
+export const LOFTD_UPDATE_CHATS_RUNNING_CODE = 'orcad_update_chats_running'
 /** The server did not count its chats (older builds don't), so passing live terminals may end some. */
-export const ORCAD_UPDATE_CHATS_UNCOUNTED_CODE = 'orcad_update_chats_uncounted'
+export const LOFTD_UPDATE_CHATS_UNCOUNTED_CODE = 'orcad_update_chats_uncounted'
 
-export function isOrcadUpdateChatsDeferral(code: string): boolean {
-  return code === ORCAD_UPDATE_CHATS_RUNNING_CODE || code === ORCAD_UPDATE_CHATS_UNCOUNTED_CODE
+export function isLoftdUpdateChatsDeferral(code: string): boolean {
+  return code === LOFTD_UPDATE_CHATS_RUNNING_CODE || code === LOFTD_UPDATE_CHATS_UNCOUNTED_CODE
 }
 
 /** Forcing these may end terminals the server runs itself, so the user confirms that first. */
-export function isOrcadUncountedTerminalsDeferral(code: string): boolean {
-  return ORCAD_UPDATE_UNCOUNTED_TERMINALS_CODES.has(code)
+export function isLoftdUncountedTerminalsDeferral(code: string): boolean {
+  return LOFTD_UPDATE_UNCOUNTED_TERMINALS_CODES.has(code)
 }
 
 /** The confirmation an Update anyway needs after a deferred update, or null when force cannot pass it. */
-export function orcadUpdateAnywayConfirmation(
-  result: { outcome: string } | OrcadManagedDeferral
+export function loftdUpdateAnywayConfirmation(
+  result: { outcome: string } | LoftdManagedDeferral
 ): 'counted' | 'uncounted' | null {
   if (result.outcome !== 'deferred' || !('code' in result) || result.forceable !== true) {
     return null
   }
-  if (result.code === ORCAD_UPDATE_TERMINALS_RUNNING_CODE) {
+  if (result.code === LOFTD_UPDATE_TERMINALS_RUNNING_CODE) {
     return 'counted'
   }
-  return isOrcadUncountedTerminalsDeferral(result.code) ? 'uncounted' : null
+  return isLoftdUncountedTerminalsDeferral(result.code) ? 'uncounted' : null
 }
 
 /** Update anyway passes counted live-terminal deferrals, preserves version admission, and requires the confirmed incumbent build. */
-export type OrcadManagedPastLiveTerminals = {
+export type LoftdManagedPastLiveTerminals = {
   incumbentVersion: string | null
   /** The terminal count was unknown; the user accepted that terminals the server runs itself end. */
   uncounted?: true
 }
 
-export type OrcadManagedDeployResult =
+export type LoftdManagedDeployResult =
   | {
       outcome: 'created' | 'updated' | 'already-current'
       environment: PublicKnownRuntimeEnvironment
       activeVersion: string
     }
-  | OrcadManagedDeferral
+  | LoftdManagedDeferral
 
-export type OrcadManagedRollbackResult =
+export type LoftdManagedRollbackResult =
   | {
       outcome: 'rolled-back'
       environment: PublicKnownRuntimeEnvironment
@@ -88,9 +88,9 @@ export type OrcadManagedRollbackResult =
   | { outcome: 'refused' | 'failed'; code: string; reason: string }
 
 /** A recovery that needs the operator to accept restoring a snapshot over changed state. */
-export const ORCAD_RECOVERY_CHANGED_STATE_CODE = 'orcad_recovery_changed_state'
+export const LOFTD_RECOVERY_CHANGED_STATE_CODE = 'orcad_recovery_changed_state'
 
-export type OrcadManagedRecoveryResult =
+export type LoftdManagedRecoveryResult =
   | { outcome: 'none' }
   | { outcome: 'pending'; code: string; reason: string }
   | {
@@ -99,38 +99,38 @@ export type OrcadManagedRecoveryResult =
       activeVersion: string | null
       environment: PublicKnownRuntimeEnvironment
     }
-  | OrcadManagedRefusal
+  | LoftdManagedRefusal
 
 /** Only a proven `exited` unlinks the server locally; anything less keeps it linked. */
-export type OrcadManagedStopResult =
+export type LoftdManagedStopResult =
   | {
       outcome: 'unlinked'
       verdict: 'exited'
       environmentId: string
       sshTargetId: string
       stoppedVersion: string | null
-      retirement: OrcadDaemonRetirementVerdict | null
+      retirement: LoftdDaemonRetirementVerdict | null
     }
-  | OrcadManagedRefusal
+  | LoftdManagedRefusal
 
 /** Refuse restart with live or unverifiable terminals: the daemon outlives orcad and retains its inherited environment. */
-export type OrcadManagedRestartResult =
+export type LoftdManagedRestartResult =
   | { outcome: 'restarted'; environmentId: string }
   | { outcome: 'terminals-running'; liveSessions: number | null; liveRelays?: number | null }
   | { outcome: 'not-restarted'; reason: string }
 
 /** A dry run, or a confirmation pinned to the lock record that dry run showed. */
-export type OrcadManagedStaleLockReclaimRequest =
+export type LoftdManagedStaleLockReclaimRequest =
   | { yes: false }
   | { yes: true; expectNonce: string }
 
 /** `orcad --reclaim-stale-lock` run on a managed host's active slot (#32177). */
-export type OrcadManagedStaleLockReclaimResult =
+export type LoftdManagedStaleLockReclaimResult =
   | {
       status: 'none' | 'eligible' | 'refused'
       message: string
       lockPath: string
-      evidence?: OrcadStaleLockEvidence
+      evidence?: LoftdStaleLockEvidence
     }
   /** `notRestarted` says why the server did not start again once its lock was cleared. */
   | {
@@ -139,7 +139,7 @@ export type OrcadManagedStaleLockReclaimResult =
       message: string
       lockPath: string
       /** The record the reclaim acted on. */
-      evidence?: OrcadStaleLockEvidence
+      evidence?: LoftdStaleLockEvidence
       notRestarted?: string
     }
   /** No remote reclaim occurred. reclaimWithoutPin requires manual reclaim because the host cannot pin confirmation;
@@ -151,7 +151,7 @@ export type OrcadManagedStaleLockReclaimResult =
   | { status: 'busy'; message: string }
 
 /** Forget only unlinks this desktop; an unreachable server may still run, so its verdict remains unverifiable. */
-export type OrcadManagedForgetResult =
+export type LoftdManagedForgetResult =
   | {
       outcome: 'forgotten'
       verdict: 'unverifiable'
@@ -159,17 +159,17 @@ export type OrcadManagedForgetResult =
       /** Absent for a WSL host, which Orca reaches without SSH. */
       sshTargetId?: string
     }
-  | OrcadManagedRefusal
+  | LoftdManagedRefusal
 
-export type OrcadManagedCancelStopResult =
+export type LoftdManagedCancelStopResult =
   | { outcome: 'none' }
   /** The stop was withdrawn before orcad acted on it; the server keeps serving. */
   | { outcome: 'canceled'; activeVersion: string }
   /** orcad had already exited; finish with stop to unlink the server. */
   | { outcome: 'already-stopped' }
-  | OrcadManagedRefusal
+  | LoftdManagedRefusal
 
-export type OrcadManagedRuntimeStatus = {
+export type LoftdManagedRuntimeStatus = {
   environmentId: string
   sshTargetId: string
   activeVersion: string | null
@@ -202,22 +202,22 @@ export type OrcadManagedRuntimeStatus = {
       }
     | null
   /** Terminals the daemon runs; `null` counts are unverifiable and block updates and stops. */
-  terminals: OrcadTerminalCensus
+  terminals: LoftdTerminalCensus
   /** An unfinished dormant migration into this server; a rollback is refused while it runs. */
   migration: {
     migrationId: string
-    phase: OrcadMigrationSourceCutoverPhase
+    phase: LoftdMigrationSourceCutoverPhase
     startedAt: string
   } | null
   /** The last update this client deferred for this server, cleared once one goes through. */
-  deferredUpdate: (OrcadManagedDeferral & { deferredAt: string }) | null
+  deferredUpdate: (LoftdManagedDeferral & { deferredAt: string }) | null
   /** The Orca release that activated `activeVersion`; absent when unknown or from older desktops. */
   activeAppVersion?: string | null
   /** This desktop's bundled build when Update would move the host to it; absent from older desktops. */
   availableUpdate?: string | null
 }
 
-export type OrcadManagedConversionResult =
+export type LoftdManagedConversionResult =
   | {
       /** Committed on the server and retired from the SSH host. */
       outcome: 'converted'
@@ -228,34 +228,34 @@ export type OrcadManagedConversionResult =
       /** Moved automations the server would not re-enable; they stay off there. */
       automationsLeftDisabled?: number
     }
-  | OrcadManagedDeferral
-  | OrcadManagedRefusal
+  | LoftdManagedDeferral
+  | LoftdManagedRefusal
 
-export type OrcadManagedPendingMigrationRow = {
+export type LoftdManagedPendingMigrationRow = {
   migrationId: string
   environmentId: string
   name: string
   sshTargetId: string
-  phase: OrcadMigrationSourceCutoverPhase
+  phase: LoftdMigrationSourceCutoverPhase
   startedAt: string
 }
 
-export type OrcadDeltaMoveRow = {
+export type LoftdDeltaMoveRow = {
   kind: 'repository' | 'folder-workspace' | 'project-group'
   id: string
   label: string
 }
 
 /** What moving a host's newer projects would add, and what the server will keep as it is. */
-export type OrcadDeltaMovePreview = {
+export type LoftdDeltaMovePreview = {
   sshTargetId: string
   environmentId: string
-  added: OrcadDeltaMoveRow[]
+  added: LoftdDeltaMoveRow[]
   /** Projects an older build changed or removed; the server keeps its own copy of these. */
-  notReflected: { edited: OrcadDeltaMoveRow[]; removed: OrcadDeltaMoveRow[] }
-  blockers: OrcadMigrationBlocker[]
+  notReflected: { edited: LoftdDeltaMoveRow[]; removed: LoftdDeltaMoveRow[] }
+  blockers: LoftdMigrationBlocker[]
 }
 
-export type OrcadDeltaMoveResult =
+export type LoftdDeltaMoveResult =
   | { outcome: 'moved'; migrationId: string }
-  | { outcome: 'refused'; code: string; reason: string; blockers?: OrcadMigrationBlocker[] }
+  | { outcome: 'refused'; code: string; reason: string; blockers?: LoftdMigrationBlocker[] }

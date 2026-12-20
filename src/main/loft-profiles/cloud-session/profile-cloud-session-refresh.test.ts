@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
-import type { ActiveOrcaProfileState } from '../profile-index-store'
-import type { OrcaCloudSession } from './profile-cloud-session-store'
-import type { OrcaProfileSummary } from '../../../shared/loft-profiles/loft-profiles'
+import type { LoftCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import type { ActiveLoftProfileState } from '../profile-index-store'
+import type { LoftCloudSession } from './profile-cloud-session-store'
+import type { LoftProfileSummary } from '../../../shared/loft-profiles/loft-profiles'
 
 const store = vi.hoisted(() => {
-  const state: { session: OrcaCloudSession | null; signedOut: number } = {
+  const state: { session: LoftCloudSession | null; signedOut: number } = {
     session: null,
     signedOut: 0
   }
@@ -20,8 +20,8 @@ vi.mock('./profile-cloud-session-owner', () => ({
     _profileId: string,
     _userDataPath: string,
     _ticket: number,
-    _previous: OrcaCloudSession,
-    next: OrcaCloudSession
+    _previous: LoftCloudSession,
+    next: LoftCloudSession
   ) => {
     store.session = {
       accessToken: next.accessToken,
@@ -34,7 +34,7 @@ vi.mock('./profile-cloud-session-owner', () => ({
   signOutRevokedCloudSession: (
     _profileId: string,
     _userDataPath: string,
-    failed: OrcaCloudSession
+    failed: LoftCloudSession
   ) => {
     if (store.session?.refreshToken !== failed.refreshToken) {
       return false
@@ -45,10 +45,10 @@ vi.mock('./profile-cloud-session-owner', () => ({
   }
 }))
 
-import { OrcaCloudRequestError } from '../cloud-auth/profile-cloud-client'
+import { LoftCloudRequestError } from '../cloud-auth/profile-cloud-client'
 import {
-  readFreshOrcaCloudSession,
-  runWithFreshOrcaCloudSession
+  readFreshLoftCloudSession,
+  runWithFreshLoftCloudSession
 } from './profile-cloud-session-refresh'
 
 const HOUR_MS = 3_600_000
@@ -57,7 +57,7 @@ const HTML_403 = '<html><body><h1>403 Forbidden</h1></body></html>'
 const HTML_502 = '<html><body><h1>502 Bad Gateway</h1></body></html>'
 
 const AUTH = 'https://auth.example.test'
-const config: OrcaCloudAuthConfig = {
+const config: LoftCloudAuthConfig = {
   apiBaseUrl: AUTH,
   authorizeEndpoint: `${AUTH}/authorize`,
   sessionEndpoint: `${AUTH}/session`,
@@ -94,7 +94,7 @@ function sessionReply(refreshToken: string): Response {
   )
 }
 
-function signedIn(expired = true): ActiveOrcaProfileState {
+function signedIn(expired = true): ActiveLoftProfileState {
   seq += 1
   store.signedOut = 0
   store.session = {
@@ -104,7 +104,7 @@ function signedIn(expired = true): ActiveOrcaProfileState {
     capabilities: { flags: {}, refreshedAt: 1 }
   }
   // A fresh profile id keeps the module's single-flight and replay-guard state per test.
-  const profile: OrcaProfileSummary = {
+  const profile: LoftProfileSummary = {
     id: `profile-${seq}`,
     name: 'Profile',
     avatar: { kind: 'initials', initials: 'P', color: 'neutral' },
@@ -181,7 +181,7 @@ describe('refresh failures that must keep the sign-in', () => {
     const active = signedIn()
     answerRefresh = async () => response()
 
-    await settle(readFreshOrcaCloudSession(config, active, '/user-data'))
+    await settle(readFreshLoftCloudSession(config, active, '/user-data'))
 
     expect(store.signedOut).toBe(0)
     expect(store.session).not.toBeNull()
@@ -196,7 +196,7 @@ describe('refresh rejections that end the sign-in', () => {
       answerRefresh = async () =>
         reply(401, JSON.stringify({ error: 'invalid_refresh_token', reason }))
 
-      const result = await settle(readFreshOrcaCloudSession(config, active, '/user-data'))
+      const result = await settle(readFreshLoftCloudSession(config, active, '/user-data'))
 
       expect(result).toEqual({ status: 'reconnect-required' })
       expect(store.signedOut).toBe(1)
@@ -219,7 +219,7 @@ describe('a refresh the server committed but answered too slowly', () => {
       return new Promise<never>(() => undefined)
     }
 
-    const result = await settle(readFreshOrcaCloudSession(config, active, '/user-data'))
+    const result = await settle(readFreshLoftCloudSession(config, active, '/user-data'))
 
     expect(result).toMatchObject({ status: 'found', session: { refreshToken: 'refresh-next' } })
     expect(store.signedOut).toBe(0)
@@ -232,11 +232,11 @@ describe('operations wrapped in a fresh session', () => {
     const active = signedIn(false)
     answerRefresh = async () => sessionReply('refresh-next')
 
-    const result = runWithFreshOrcaCloudSession(config, active, '/user-data', async () => {
-      throw new OrcaCloudRequestError(401)
+    const result = runWithFreshLoftCloudSession(config, active, '/user-data', async () => {
+      throw new LoftCloudRequestError(401)
     })
 
-    await expect(result).rejects.toBeInstanceOf(OrcaCloudRequestError)
+    await expect(result).rejects.toBeInstanceOf(LoftCloudRequestError)
     expect(store.signedOut).toBe(0)
     expect(store.session?.refreshToken).toBe('refresh-next')
   })
@@ -245,8 +245,8 @@ describe('operations wrapped in a fresh session', () => {
     const active = signedIn(false)
     answerRefresh = async () => sessionReply('refresh-next')
 
-    const result = runWithFreshOrcaCloudSession(config, active, '/user-data', async () => {
-      throw new OrcaCloudRequestError(403)
+    const result = runWithFreshLoftCloudSession(config, active, '/user-data', async () => {
+      throw new LoftCloudRequestError(403)
     })
 
     await expect(result).rejects.toMatchObject({ statusCode: 403 })
@@ -258,8 +258,8 @@ describe('operations wrapped in a fresh session', () => {
     let rotation = 0
     answerRefresh = async () => sessionReply(`refresh-next-${++rotation}`)
     const rejectedCall = (): Promise<unknown> =>
-      runWithFreshOrcaCloudSession(config, active, '/user-data', async () => {
-        throw new OrcaCloudRequestError(401)
+      runWithFreshLoftCloudSession(config, active, '/user-data', async () => {
+        throw new LoftCloudRequestError(401)
       }).catch((error: unknown) => error)
 
     const concurrent = await Promise.all([rejectedCall(), rejectedCall(), rejectedCall()])

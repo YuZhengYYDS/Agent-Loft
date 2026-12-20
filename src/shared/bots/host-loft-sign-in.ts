@@ -6,23 +6,23 @@
  * Whether a host's link to Orca Cloud waits on its Orca sign-in: signed out, or signed in with a sign-in
  * Orca Cloud refuses (`needs-sign-in`). Either way nothing reaches its bots until it signs in again.
  */
-export function orcaCloudNeedsSignIn(status: string | null | undefined): boolean {
+export function loftCloudNeedsSignIn(status: string | null | undefined): boolean {
   return status === 'signed-out' || status === 'needs-sign-in'
 }
 
 /** The headless Orca server's hostname, as `orca auth login` and its approval page name it; null on a
  *  computer with Orca's window, which signs in from its own Settings; undefined when an older host
  *  didn't say which it is. */
-export type OrcaSignInServer = string | null | undefined
+export type LoftSignInServer = string | null | undefined
 
 /** "This computer" or "This Orca server (box1)". */
-export function thisHost(server: OrcaSignInServer): string {
+export function thisHost(server: LoftSignInServer): string {
   return server ? `This Orca server (${server})` : 'This computer'
 }
 
 /** "This computer isn't signed in to Orca Cloud" (signed out, or a sign-in Orca Cloud refuses), or
  *  "This Orca server (box1) isn't signed in to Orca Cloud". */
-export function hostNotSignedIn(server: OrcaSignInServer): string {
+export function hostNotSignedIn(server: LoftSignInServer): string {
   return `${thisHost(server)} isn't signed in to Orca Cloud`
 }
 
@@ -31,7 +31,7 @@ export function hostNotSignedIn(server: OrcaSignInServer): string {
  * null on a computer with Orca's window. Only the owner signs in: whoever approves picks the account.
  */
 export function serverSignInSteps(
-  server: OrcaSignInServer,
+  server: LoftSignInServer,
   botName: string,
   reader: 'bot' | 'owner'
 ): string | null {
@@ -46,7 +46,7 @@ export function serverSignInSteps(
 }
 
 /** For a host that didn't say whether it has a window (an older one): how it signs in if it has none. */
-export function unknownHostSignInHint(server: OrcaSignInServer): string | null {
+export function unknownHostSignInHint(server: LoftSignInServer): string | null {
   return server === undefined
     ? 'On a server with no Orca window, `orca auth login` on it signs it in.'
     : null
@@ -55,7 +55,7 @@ export function unknownHostSignInHint(server: OrcaSignInServer): string | null {
 /** `text`, then how a headless server signs in when the host is one. */
 export function withServerSignInSteps(
   text: string,
-  server: OrcaSignInServer,
+  server: LoftSignInServer,
   botName: string,
   reader: 'bot' | 'owner'
 ): string {

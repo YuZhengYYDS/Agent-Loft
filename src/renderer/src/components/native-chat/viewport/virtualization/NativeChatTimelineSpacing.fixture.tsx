@@ -28,7 +28,7 @@ const workerUpdate = (id: string, name: string): NativeChatMessage =>
       kind: 'agent',
       senders: [
         {
-          party: { address: `term_${id}`, terminalHandle: `term_${id}`, orcaSessionId: null },
+          party: { address: `term_${id}`, terminalHandle: `term_${id}`, loftSessionId: null },
           name,
           agent: 'claude',
           relation: 'worker'

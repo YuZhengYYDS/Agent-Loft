@@ -1,6 +1,6 @@
 /** Catalog bounds, shared by the manifest parser and the WSL source's scope lists. */
-export const MAX_ORCAD_MIGRATION_REPOSITORIES = 1_024
-export const MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES = 16_384
+export const MAX_LOFTD_MIGRATION_REPOSITORIES = 1_024
+export const MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES = 16_384
 
 export function boundedList<T>(
   value: unknown,

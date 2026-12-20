@@ -1,5 +1,5 @@
 import { getPtyIpc } from '../pty-host-bindings'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import type { PtyMainBufferSnapshot } from '../../../../shared/terminal/replay/pty-main-buffer-snapshot'
 import { tryGetProviderForPty } from '../provider/registry'
 import { providerSnapshotRequiredPtys } from '../delivery/visibility-state'
@@ -19,7 +19,7 @@ function normalizeSnapshotScrollbackRows(value: unknown): number | undefined {
 }
 
 export function installPtySnapshotIpcHandlers(deps: {
-  runtime?: OrcaRuntimeService
+  runtime?: LoftRuntimeService
   pendingData: PtyPendingDataDrainQueue
 }): void {
   const ipcMain = getPtyIpc()

@@ -1,30 +1,30 @@
 import { rmSync } from 'node:fs'
 import type {
-  OrcadManagedStopCancellation,
-  OrcadManagedStopRequest
+  LoftdManagedStopCancellation,
+  LoftdManagedStopRequest
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
-import { claimOrcadManagedStopDecision } from './loftd-managed-stop-decision'
+import { claimLoftdManagedStopDecision } from './loftd-managed-stop-decision'
 import {
-  orcadManagedStopRequestPath,
-  readOrcadManagedStopRequest
+  loftdManagedStopRequestPath,
+  readLoftdManagedStopRequest
 } from './loftd-managed-stop-request'
 
 /** Dispatched stops cannot be canceled; their completion verdict remains authoritative. */
-export function cancelOrcadManagedStop(
-  request: OrcadManagedStopRequest,
+export function cancelLoftdManagedStop(
+  request: LoftdManagedStopRequest,
   standingCancellation: 'canceled' | null = null
-): OrcadManagedStopCancellation['outcome'] {
-  const outcome = standingCancellation ?? claimOrcadManagedStopDecision(request, 'canceled')
+): LoftdManagedStopCancellation['outcome'] {
+  const outcome = standingCancellation ?? claimLoftdManagedStopDecision(request, 'canceled')
   if (outcome === 'canceled') {
-    withdrawOrcadManagedStopRequest(request)
+    withdrawLoftdManagedStopRequest(request)
   }
   return outcome
 }
 
-export function withdrawOrcadManagedStopRequest(request: OrcadManagedStopRequest): void {
-  const path = orcadManagedStopRequestPath(request.instance)
+export function withdrawLoftdManagedStopRequest(request: LoftdManagedStopRequest): void {
+  const path = loftdManagedStopRequestPath(request.instance)
   try {
-    if (readOrcadManagedStopRequest(path).transactionId === request.transactionId) {
+    if (readLoftdManagedStopRequest(path).transactionId === request.transactionId) {
       rmSync(path, { force: true })
     }
   } catch {

@@ -9,7 +9,7 @@ import {
   findRoleIndex,
   killTextEdit
 } from './computer-driver'
-import { ensureOrcaRuntimeLaunched, parseJsonOutput, runOrcaCli } from './computer-cli-driver'
+import { ensureLoftRuntimeLaunched, parseJsonOutput, runLoftCli } from './computer-cli-driver'
 import {
   clickCapturedTextEditOpenDialog,
   doubleClickTextEditWord
@@ -20,7 +20,7 @@ const e2eOptIn = process.env.ORCA_COMPUTER_E2E === '1'
 
 describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => {
   beforeAll(async () => {
-    await ensureOrcaRuntimeLaunched()
+    await ensureLoftRuntimeLaunched()
     await ensureTextEditLaunched()
   })
 
@@ -30,7 +30,7 @@ describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => 
 
   test('click, type-text, and re-observe show inserted text', async () => {
     const before = parseJsonOutput<{ result: ComputerSnapshotResult }>(
-      (await runOrcaCli(['computer', 'get-app-state', '--app', 'TextEdit', '--json'])).stdout
+      (await runLoftCli(['computer', 'get-app-state', '--app', 'TextEdit', '--json'])).stdout
     )
     const textTarget = findRoleIndex(
       before.result.snapshot.treeText,
@@ -38,7 +38,7 @@ describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => 
     )
     expect(textTarget).toBeGreaterThanOrEqual(0)
 
-    await runOrcaCli([
+    await runLoftCli([
       'computer',
       'click',
       '--app',
@@ -48,10 +48,10 @@ describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => 
     ])
 
     const marker = `orca computer e2e ${Date.now()}`
-    await runOrcaCli(['computer', 'type-text', '--app', 'TextEdit', '--text', marker])
+    await runLoftCli(['computer', 'type-text', '--app', 'TextEdit', '--text', marker])
 
     const after = parseJsonOutput<{ result: ComputerSnapshotResult }>(
-      (await runOrcaCli(['computer', 'get-app-state', '--app', 'TextEdit', '--json'])).stdout
+      (await runLoftCli(['computer', 'get-app-state', '--app', 'TextEdit', '--json'])).stdout
     )
     expect(after.result.snapshot.treeText).toContain(marker)
   })
@@ -78,7 +78,7 @@ describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => 
   test('accessibility text actions work when TextEdit is not frontmost', async () => {
     const before = parseJsonOutput<{ result: ComputerSnapshotResult }>(
       (
-        await runOrcaCli([
+        await runLoftCli([
           'computer',
           'get-app-state',
           '--app',
@@ -95,7 +95,7 @@ describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => 
     )
     expect(textTarget).toBeGreaterThanOrEqual(0)
 
-    await runOrcaCli([
+    await runLoftCli([
       'computer',
       'click',
       '--app',
@@ -106,7 +106,7 @@ describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => 
       '--no-screenshot'
     ])
 
-    await runOrcaCli([
+    await runLoftCli([
       'computer',
       'paste-text',
       '--app',
@@ -119,7 +119,7 @@ describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => 
 
     const selectAll = parseJsonOutput<{ result: ComputerActionResult }>(
       (
-        await runOrcaCli([
+        await runLoftCli([
           'computer',
           'hotkey',
           '--app',
@@ -137,7 +137,7 @@ describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => 
     const marker = `orca unfocused final ${Date.now()}`
     const replacement = parseJsonOutput<{ result: ComputerActionResult }>(
       (
-        await runOrcaCli([
+        await runLoftCli([
           'computer',
           'paste-text',
           '--app',
@@ -157,7 +157,7 @@ describe.skipIf(!isMac || !e2eOptIn)('computer-use macOS e2e (TextEdit)', () => 
 
     const after = parseJsonOutput<{ result: ComputerSnapshotResult }>(
       (
-        await runOrcaCli([
+        await runLoftCli([
           'computer',
           'get-app-state',
           '--app',

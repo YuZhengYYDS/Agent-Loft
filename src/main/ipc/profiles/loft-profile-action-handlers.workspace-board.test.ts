@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { IpcMainInvokeEvent } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaAccountService } from '../../loft-profiles/loft-account-service'
+import type { LoftAccountService } from '../../loft-profiles/loft-account-service'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type * as ProfileStoragePaths from '../../loft-profiles/profile-storage-paths'
@@ -22,17 +22,17 @@ vi.mock('../../loft-profiles/profile-storage-paths', async (importActual) => ({
   getProfileUserDataPath: () => paths.userData
 }))
 vi.mock('../../loft-profiles/profile-index-store', () => ({
-  createLocalOrcaProfile: () => ({ profile: { id: 'created-local' } }),
-  getOrcaProfileListState: () => ({ activeProfileId: 'current', profiles: [] }),
-  setActiveOrcaProfile: () => {}
+  createLocalLoftProfile: () => ({ profile: { id: 'created-local' } }),
+  getLoftProfileListState: () => ({ activeProfileId: 'current', profiles: [] }),
+  setActiveLoftProfile: () => {}
 }))
 vi.mock('../../loft-profiles/managed-policy/managed-policy-state', () => ({
   isSignInRequiredByManagedPolicy: () => false
 }))
 
-import { registerOrcaProfileActionHandlers } from './loft-profile-action-handlers'
+import { registerLoftProfileActionHandlers } from './loft-profile-action-handlers'
 import { readPersistedState } from '../../persistence/persistence-test-harness'
-import { getOrcaProfileDataFile } from '../../loft-profiles/profile-storage-paths'
+import { getLoftProfileDataFile } from '../../loft-profiles/profile-storage-paths'
 
 type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown
 
@@ -46,18 +46,18 @@ function register(creator: Partial<GlobalSettings>): Map<string, Handler> {
       initialize('created-cloud')
       return { status: 'created' }
     }
-  } as unknown as OrcaAccountService
+  } as unknown as LoftAccountService
   const registrar: IpcHandleRegistrar = {
     handle: (channel, handler) => {
       handlers.set(channel, handler)
     }
   }
-  registerOrcaProfileActionHandlers(store, account, {}, registrar)
+  registerLoftProfileActionHandlers(store, account, {}, registrar)
   return handlers
 }
 
 function savedAvailability(profileId: string): boolean | undefined {
-  return readPersistedState(getOrcaProfileDataFile(profileId, paths.userData), profileId).settings
+  return readPersistedState(getLoftProfileDataFile(profileId, paths.userData), profileId).settings
     .workspaceBoardAvailable
 }
 

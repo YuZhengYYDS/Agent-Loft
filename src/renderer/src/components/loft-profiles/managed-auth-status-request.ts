@@ -9,7 +9,7 @@ export function useManagedAuthStatus() {
 
   useEffect(() => {
     if (authStatus === null && !authStatusError) {
-      void appStoreActions.fetchOrcaProfileAuthStatus('initial')
+      void appStoreActions.fetchLoftProfileAuthStatus('initial')
     }
   }, [authStatus, authStatusError])
 
@@ -18,7 +18,7 @@ export function useManagedAuthStatus() {
     authStatusError,
     retrying,
     retry: () => {
-      void appStoreActions.fetchOrcaProfileAuthStatus('retry')
+      void appStoreActions.fetchLoftProfileAuthStatus('retry')
     }
   }
 }

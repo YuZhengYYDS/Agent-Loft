@@ -34,7 +34,7 @@ export const test = electronTest.extend<{
   inventory: async ({}, provideFixture) => {
     await provideFixture({ artifacts: [], artifactsUnavailable: false, artifactRequests: 0 })
   },
-  orcaAppExtraEnv: async ({ inventory }, provideFixture) => {
+  loftAppExtraEnv: async ({ inventory }, provideFixture) => {
     const server = createServer(async (request, response) => {
       const path = request.url?.split('?')[0]
       if (path === '/v1/artifacts') {
@@ -69,7 +69,7 @@ export const test = electronTest.extend<{
         ORCA_ARTIFACTS_API_URL: origin,
         ORCA_CLOUD_API_URL: origin,
         ORCA_CLOUD_CLIENT_ID: 'workbench-fixture',
-        ORCA_CLOUD_DEV_AUTH: '1',
+        LOFT_CLOUD_DEV_AUTH: '1',
         ORCA_CLOUD_DEV_DISPLAY_NAME: 'Example Account',
         ORCA_CLOUD_DEV_EMAIL: 'example@example.invalid'
       })
@@ -155,11 +155,11 @@ export async function seedAutomations(page: Page): Promise<void> {
 }
 
 export async function seedTaskProviders(
-  orcaPage: Page,
+  loftPage: Page,
   jiraIssues: JiraIssue[] = []
 ): Promise<void> {
-  await waitForSessionReady(orcaPage)
-  await orcaPage.evaluate(async (issues) => {
+  await waitForSessionReady(loftPage)
+  await loftPage.evaluate(async (issues) => {
     const store = window.__store!
     const state = store.getState()
     await state.updateSettings({

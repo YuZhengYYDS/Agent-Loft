@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { emptyOrcadActivationRecord } from '../../managed-server/activation/loftd-activation-record'
-import { CURRENT_ORCAD_DAEMON_PROTOCOL } from '../../managed-server/activation/loftd-daemon-protocol-crossing'
-import { planOrcadUpdate } from '../../managed-server/activation/loftd-update-plan'
+import { emptyLoftdActivationRecord } from '../../managed-server/activation/loftd-activation-record'
+import { CURRENT_LOFTD_DAEMON_PROTOCOL } from '../../managed-server/activation/loftd-daemon-protocol-crossing'
+import { planLoftdUpdate } from '../../managed-server/activation/loftd-update-plan'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { readWslOrcadIncumbent, type WslOrcadIncumbentDependencies } from './wsl-loftd-incumbent'
+import { readWslLoftdIncumbent, type WslLoftdIncumbentDependencies } from './wsl-loftd-incumbent'
 
 const record = {
-  ...emptyOrcadActivationRecord(),
+  ...emptyLoftdActivationRecord(),
   active: '0.1.0+old',
   activatedAt: '2026-11-01T00:00:00.000Z'
 }
@@ -15,8 +15,8 @@ const record = {
 type Wake = { outcome: 'unverifiable' } | { outcome: 'fenced' }
 
 async function incumbentAfterWake(wake: Wake) {
-  const census = vi.fn<WslOrcadIncumbentDependencies['census']>()
-  const dependencies: WslOrcadIncumbentDependencies = {
+  const census = vi.fn<WslLoftdIncumbentDependencies['census']>()
+  const dependencies: WslLoftdIncumbentDependencies = {
     wake: async () => wake,
     probe: vi.fn(),
     readBuildHash: vi.fn(),
@@ -24,7 +24,7 @@ async function incumbentAfterWake(wake: Wake) {
     census,
     provenStopped: vi.fn()
   }
-  const incumbent = await readWslOrcadIncumbent(
+  const incumbent = await readWslLoftdIncumbent(
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a refused wake returns before any other context or slot field is read.
     { context: { activationRecord: record } as never, slot: {} as never },
     dependencies
@@ -41,11 +41,11 @@ describe('readWslOrcadIncumbent when the incumbent cannot be woken', () => {
       const incumbent = await incumbentAfterWake({ outcome: 'unverifiable' })
       expect(incumbent.readiness).toBeNull()
       expect(incumbent.census.liveSessions).toBeNull()
-      const plan = planOrcadUpdate({
+      const plan = planLoftdUpdate({
         record,
         candidateVersion: '0.1.0+new',
         census: incumbent.census,
-        candidateDaemonProtocol: CURRENT_ORCAD_DAEMON_PROTOCOL,
+        candidateDaemonProtocol: CURRENT_LOFTD_DAEMON_PROTOCOL,
         force
       })
       expect(plan).toMatchObject({
@@ -72,11 +72,11 @@ describe('readWslOrcadIncumbent when the incumbent cannot be woken', () => {
 // An app update can end the incumbent for good; a wake that fails then must not defer forever (#52171).
 describe('readWslOrcadIncumbent when waking the incumbent fails', () => {
   async function failedWake(
-    provenStopped: WslOrcadIncumbentDependencies['provenStopped'],
+    provenStopped: WslLoftdIncumbentDependencies['provenStopped'],
     failure = new Error('The orcad never published an orca_server_ready line.')
   ) {
-    const census = vi.fn<WslOrcadIncumbentDependencies['census']>()
-    const incumbent = await readWslOrcadIncumbent(
+    const census = vi.fn<WslLoftdIncumbentDependencies['census']>()
+    const incumbent = await readWslLoftdIncumbent(
       {
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a failed wake reads only the record and the slot paths.
         context: {
@@ -102,12 +102,12 @@ describe('readWslOrcadIncumbent when waking the incumbent fails', () => {
     return incumbent
   }
 
-  const plan = (census: Parameters<typeof planOrcadUpdate>[0]['census'], daemons?: number[]) =>
-    planOrcadUpdate({
+  const plan = (census: Parameters<typeof planLoftdUpdate>[0]['census'], daemons?: number[]) =>
+    planLoftdUpdate({
       record,
       candidateVersion: '0.1.0+new',
       census,
-      candidateDaemonProtocol: CURRENT_ORCAD_DAEMON_PROTOCOL,
+      candidateDaemonProtocol: CURRENT_LOFTD_DAEMON_PROTOCOL,
       ...(daemons ? { hostDaemonProtocols: daemons } : {})
     })
 
@@ -134,7 +134,7 @@ describe('readWslOrcadIncumbent when waking the incumbent fails', () => {
 
   it('recounts as uncounted once another client started the incumbent', async () => {
     const provenStopped = vi
-      .fn<WslOrcadIncumbentDependencies['provenStopped']>()
+      .fn<WslLoftdIncumbentDependencies['provenStopped']>()
       .mockResolvedValueOnce(true)
       .mockResolvedValue(false)
     const incumbent = await failedWake(provenStopped)

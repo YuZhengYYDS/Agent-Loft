@@ -1,11 +1,11 @@
-import { canonicalOrcaSessionFromEdges } from '../addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionFromEdges } from '../addressing/session-lineage/canonical-loft-session-id'
 import type { AgentMessageSender } from '../../../../shared/agent-session/journal/agent-session-message-source'
 import {
   canonicalSessionAddress,
-  formatOrcaSessionAddress,
-  isOrcaSessionId,
-  type OrcaSessionId,
-  parseOrcaSessionAddress
+  formatLoftSessionAddress,
+  isLoftSessionId,
+  type LoftSessionId,
+  parseLoftSessionAddress
 } from '../../../../shared/agent-session/identity/loft-session-address'
 import { isPublicOrchestrationAddress } from '../../../../shared/orchestration/mailbox/orchestration-agent-reference'
 import {
@@ -67,10 +67,10 @@ export function createCrewPartyRegistry({
       lineageAliases.set(
         heads[0],
         [...component].sort().map((id) => {
-          if (!isOrcaSessionId(id)) {
+          if (!isLoftSessionId(id)) {
             throw new Error(`Not an Agent Loft session id: ${id}`)
           }
-          return formatOrcaSessionAddress(id)
+          return formatLoftSessionAddress(id)
         })
       )
     }
@@ -119,8 +119,8 @@ export function createCrewPartyRegistry({
       const handle = mismatch ? null : candidateHandle
       const publicHandle = handle?.startsWith('term_') ? handle : null
       const publicAddress =
-        sessionId && isOrcaSessionId(sessionId)
-          ? formatOrcaSessionAddress(sessionId)
+        sessionId && isLoftSessionId(sessionId)
+          ? formatLoftSessionAddress(sessionId)
           : ((publicHandle && (aliases.get(publicHandle) ?? base?.addressOf(publicHandle))) ??
             publicHandle ??
             (fallback && canonicalSessionAddress(fallback)))
@@ -131,7 +131,7 @@ export function createCrewPartyRegistry({
       const value = existing ?? {
         address: publicAddress,
         terminalHandle: publicHandle,
-        orcaSessionId: parseOrcaSessionAddress(publicAddress),
+        loftSessionId: parseLoftSessionAddress(publicAddress),
         paneKey: sessionId ? canonicalPane(sessionId) : pane
       }
       parties.set(publicAddress, value)
@@ -141,12 +141,12 @@ export function createCrewPartyRegistry({
         ...(sessionId ? (lineageAliases.get(sessionId) ?? []) : []),
         mismatch ? null : storedHandle,
         handle,
-        session && isOrcaSessionId(session) ? formatOrcaSessionAddress(session) : null
+        session && isLoftSessionId(session) ? formatLoftSessionAddress(session) : null
       ]) {
         if (alias) {
-          const id = parseOrcaSessionAddress(alias)
+          const id = parseLoftSessionAddress(alias)
           if (id) {
-            registerAlias(formatOrcaSessionAddress(id), publicAddress)
+            registerAlias(formatLoftSessionAddress(id), publicAddress)
             // legacy-read: data written by Agent Loft <=1.6.5
             registerAlias(`${LEGACY_SESSION_ADDRESS}${id}`, publicAddress)
           } else {
@@ -179,7 +179,7 @@ export function createCrewPartyRegistry({
           }
         }
       },
-      commandCanonical: (id: OrcaSessionId) => canonicalOrcaSessionFromEdges(id, clearedFrom),
+      commandCanonical: (id: LoftSessionId) => canonicalLoftSessionFromEdges(id, clearedFrom),
       fork: (identity?: CrewIdentityRead) => build(lookup, identity)
     }
   }

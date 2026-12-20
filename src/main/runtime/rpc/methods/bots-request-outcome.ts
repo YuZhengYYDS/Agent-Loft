@@ -1,7 +1,7 @@
 // How a bot request named by a card in the chat that sent it has ended, and its answer, from Orca's record.
 import { BotRequestOutcomeParams } from '../../../../shared/rpc-contract/bots-look-around-params'
 import type { BotRequestCardReading } from '../../../../shared/bots/bot-request-card'
-import { parseOrcaSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
 import { defineMethod, InvalidArgumentError } from '../core'
 import { isBotAnswerTo } from './orchestration/messaging/bot-request-outcome'
 import { readClientAskOutcome } from './orchestration/messaging/client-ask-card'
@@ -41,7 +41,7 @@ export const BOT_REQUEST_OUTCOME_METHOD = defineMethod({
       // project chat keeps it as the rows its agent was woken by, so a late answer lands at the bottom.
       mailIds: botRequest.from_bot_id ? replies.map((reply) => reply.id) : [],
       // A request is mailed to the chat it runs in: the bot's Chat, a named one, or one made for it.
-      chatId: parseOrcaSessionAddress(request.to_handle),
+      chatId: parseLoftSessionAddress(request.to_handle),
       delivered: true
     }
   }

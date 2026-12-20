@@ -4,39 +4,39 @@ import { app, ipcMain, shell } from 'electron'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 import { spawnDetachedWithoutInheritance } from '@agent-loft/process-host/isolated-detached-spawn'
 import {
-  ORCA_UNINSTALL_STEPS,
-  type OrcaUninstallFinishAction,
-  type OrcaUninstallPlan,
-  type OrcaUninstallRunStepArgs
+  LOFT_UNINSTALL_STEPS,
+  type LoftUninstallFinishAction,
+  type LoftUninstallPlan,
+  type LoftUninstallRunStepArgs
 } from '../../shared/uninstall/loft-uninstall-types'
 import { getClaudeAgentViewService } from '../claude/agent-view/agent-view-service'
 import type { Store } from '../persistence/loading-store/store'
 import { getLinuxRootPackageType } from '../updater/linux-package/linux-update-package-type'
 import {
   findWindowsUninstaller,
-  resolveOrcaInstallIdentity
+  resolveLoftInstallIdentity
 } from '../uninstall/loft-install-identity'
 import {
-  buildOrcaUninstallPlan,
-  runOrcaUninstallStep,
-  type OrcaUninstallHost
+  buildLoftUninstallPlan,
+  runLoftUninstallStep,
+  type LoftUninstallHost
 } from '../uninstall/loft-uninstall-cleanup'
 import {
-  listOrcaUninstallSshHosts,
-  removeOrcaUninstallSshHostHooks
+  listLoftUninstallSshHosts,
+  removeLoftUninstallSshHostHooks
 } from '../uninstall/loft-uninstall-ssh-hosts'
 import { stopTerminalDaemonsForUninstall } from '../daemon/providers/lifecycle/daemon-uninstall-shutdown'
 import { isLocalTerminalDaemonLive } from '../daemon/launch/local-terminal-daemon-stop'
 import { readLocalCliInstallStatus, removeLocalCliRegistration } from './cli'
 
-async function createHost(store: Store): Promise<OrcaUninstallHost> {
+async function createHost(store: Store): Promise<LoftUninstallHost> {
   const userDataPath = app.getPath('userData')
   return {
     platform: process.platform,
     homeDir: homedir(),
     userDataPath,
     uid: process.getuid?.() ?? 0,
-    identity: await resolveOrcaInstallIdentity({
+    identity: await resolveLoftInstallIdentity({
       platform: process.platform,
       isPackaged: app.isPackaged,
       exePath: app.getPath('exe'),
@@ -55,8 +55,8 @@ async function createHost(store: Store): Promise<OrcaUninstallHost> {
     launchSettings: store.getSettings(),
     getCliStatus: readLocalCliInstallStatus,
     removeCli: removeLocalCliRegistration,
-    listHosts: () => listOrcaUninstallSshHosts(userDataPath),
-    removeHostHooks: (hostId) => removeOrcaUninstallSshHostHooks(userDataPath, hostId),
+    listHosts: () => listLoftUninstallSshHosts(userDataPath),
+    removeHostHooks: (hostId) => removeLoftUninstallSshHostHooks(userDataPath, hostId),
     isTerminalDaemonLive: () => isLocalTerminalDaemonLive(userDataPath),
     stopTerminalDaemon: () => stopTerminalDaemonsForUninstall(userDataPath)
   }
@@ -74,30 +74,30 @@ async function openWindowsUninstaller(appPath: string | null): Promise<void> {
   await once(child, 'spawn')
 }
 
-export function registerOrcaUninstallHandlers(
+export function registerLoftUninstallHandlers(
   store: Store,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   // Steps update the plan the renderer last read, so retries keep earlier results.
-  let current: OrcaUninstallPlan | null = null
+  let current: LoftUninstallPlan | null = null
 
-  ipc.handle('orcaUninstall:getPlan', async (): Promise<OrcaUninstallPlan> => {
-    current = await buildOrcaUninstallPlan(await createHost(store))
+  ipc.handle('orcaUninstall:getPlan', async (): Promise<LoftUninstallPlan> => {
+    current = await buildLoftUninstallPlan(await createHost(store))
     return current
   })
 
   ipc.handle(
     'orcaUninstall:runStep',
-    async (_event, args: OrcaUninstallRunStepArgs): Promise<OrcaUninstallPlan> => {
-      if (!ORCA_UNINSTALL_STEPS.includes(args?.step)) {
+    async (_event, args: LoftUninstallRunStepArgs): Promise<LoftUninstallPlan> => {
+      if (!LOFT_UNINSTALL_STEPS.includes(args?.step)) {
         throw new Error(`Unknown uninstall step: ${String(args?.step)}`)
       }
       const only = Array.isArray(args.only)
         ? args.only.filter((id): id is string => typeof id === 'string')
         : undefined
       const host = await createHost(store)
-      current = await runOrcaUninstallStep(
-        current ?? (await buildOrcaUninstallPlan(host)),
+      current = await runLoftUninstallStep(
+        current ?? (await buildLoftUninstallPlan(host)),
         args.step,
         host,
         only
@@ -108,7 +108,7 @@ export function registerOrcaUninstallHandlers(
 
   ipc.handle(
     'orcaUninstall:finish',
-    async (_event, action: OrcaUninstallFinishAction): Promise<void> => {
+    async (_event, action: LoftUninstallFinishAction): Promise<void> => {
       const appPath = current?.appPath ?? (await createHost(store)).identity.appPath
       if (action === 'reveal-app') {
         if (appPath) {

@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url)
 const {
   buildSevenZipExtractArgs,
   buildSevenZipListArgs,
-  expectedOrcadTemplatePayloadPaths,
+  expectedLoftdTemplatePayloadPaths,
   findUnsupportedNsis7zEntries,
   parseSevenZipTechnicalListing
 } = require('./verify-windows-installer-archive.cjs')
@@ -86,7 +86,7 @@ describe('verify-windows-installer-archive', () => {
   })
 
   it('resolves every payload path listed in orcad-template.json', () => {
-    const paths = expectedOrcadTemplatePayloadPaths({
+    const paths = expectedLoftdTemplatePayloadPaths({
       schemaVersion: 5,
       commonSha256: {
         'orcad.js': 'a'.repeat(64),

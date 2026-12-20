@@ -5,15 +5,15 @@ import {
   type FleetEvidenceBinding
 } from '../../../shared/orchestration/fleet/orchestration-fleet-agent-status-evidence'
 import { isValidTerminalTabId } from '../../../shared/workspace-layout/terminal-surfaces/terminal-tab-id'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 
 export type AgentStatusRuntimeEnrichment = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'getAgentStatusTerminalHandleForPaneKey'
   | 'getAgentStatusOrchestrationContextForPaneKey'
   | 'getTerminalProcessIncarnation'
 > &
-  Partial<Pick<OrcaRuntimeService, 'getLaunchStatementForPaneKey'>>
+  Partial<Pick<LoftRuntimeService, 'getLaunchStatementForPaneKey'>>
 
 const MAX_AGENT_STATUS_DROP_TAB_ID_LENGTH = 160
 

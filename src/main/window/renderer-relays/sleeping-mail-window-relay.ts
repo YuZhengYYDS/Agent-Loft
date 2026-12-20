@@ -1,6 +1,6 @@
 import { ipcMain, type BrowserWindow } from 'electron'
 import type { SleepingAgentWakeRequest } from '../../../shared/workspace/lifecycle/workspace-sleep'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { addFanoutListener } from '../../runtime/events/event-listener-fanout'
 import { requestRendererReply } from './renderer-reply-request'
 import { toRuntimeExecutionHostId } from '../../../shared/execution-host/execution-host'
@@ -34,7 +34,7 @@ export function resumeSleepingAgentsInWindow(
 
 export function registerSleepingMailAvailability(
   window: BrowserWindow,
-  runtime: Pick<OrcaRuntimeService, 'retrySleptMailboxWakes' | 'resendSleepingMailWorktrees'>
+  runtime: Pick<LoftRuntimeService, 'retrySleptMailboxWakes' | 'resendSleepingMailWorktrees'>
 ): () => void {
   const releaseSnapshot = addFanoutListener(
     ipcMain,

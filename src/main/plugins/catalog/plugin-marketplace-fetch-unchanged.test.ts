@@ -55,7 +55,7 @@ const cachedSnapshot = {
             commit: COMMIT,
             contentHash: 'b'.repeat(64),
             execution: 'data',
-            minimumOrca: '1.0.0',
+            minimumLoft: '1.0.0',
             images: {
               cover: {
                 path: 'c.png',

@@ -1,18 +1,18 @@
-import type { OrcadMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
-import { subtractOrcadSourceWorktreeMetadata } from '../worktrees/loftd-source-worktree-metadata'
-import { subtractOrcadMigrationSourceAutomationState } from '../automations/loftd-source-automation-subtraction'
-import { subtractOrcadMigrationSourceWorkspaceSession } from '../sessions/loftd-source-workspace-session-subtraction'
-import { subtractOrcadMigrationClientState } from '../clients/loftd-source-client-subtraction'
+import { subtractLoftdSourceWorktreeMetadata } from '../worktrees/loftd-source-worktree-metadata'
+import { subtractLoftdMigrationSourceAutomationState } from '../automations/loftd-source-automation-subtraction'
+import { subtractLoftdMigrationSourceWorkspaceSession } from '../sessions/loftd-source-workspace-session-subtraction'
+import { subtractLoftdMigrationClientState } from '../clients/loftd-source-client-subtraction'
 
 /** Mutate a delta-view copy only. */
-export function subtractOrcadMigrationSourceDormantState(
+export function subtractLoftdMigrationSourceDormantState(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
 ): void {
   // Include state a downgraded build added even when the manifest had none.
-  subtractOrcadSourceWorktreeMetadata(state, manifest)
-  subtractOrcadMigrationSourceAutomationState(state, manifest)
+  subtractLoftdSourceWorktreeMetadata(state, manifest)
+  subtractLoftdMigrationSourceAutomationState(state, manifest)
   const dormant = manifest.payload.dormantState
   if (!dormant) {
     return
@@ -34,7 +34,7 @@ export function subtractOrcadMigrationSourceDormantState(
   for (const entry of dormant.retiredWorktreeNames) {
     delete state.retiredWorktreeNamesByRepo?.[entry.repoId]
   }
-  subtractOrcadMigrationSourceWorkspaceSession(state, manifest)
-  subtractOrcadMigrationClientState(state, manifest)
+  subtractLoftdMigrationSourceWorkspaceSession(state, manifest)
+  subtractLoftdMigrationClientState(state, manifest)
   // Retain snapshot files: the prior durable profile and rollback evidence can still reference them.
 }

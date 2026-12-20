@@ -2,14 +2,14 @@
 import { randomUUID } from 'node:crypto'
 import type { Bot } from '../../shared/bot-types'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId,
-  type OrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId,
+  type LoftSessionId
 } from '../../shared/agent-session/identity/loft-session-address'
 import { botHome, botHomeOfSession, type BotHomeOf } from '../../shared/bots/bot-home-of'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
+import { canonicalLoftSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { BOT_SIDE_CHAT_NOTICE_SENDER } from '../runtime/orchestration/db/messages/message-loft-provenance'
 import { handOverCoordinatorChatRuns } from '../runtime/orchestration/db/runs/run-coordinator-handover'
 import { isBotBackgroundRun } from './bot-background-run-records'
@@ -30,9 +30,9 @@ const LIMIT = 10
 const EMPTY = { handedOver: false, targetSessionId: null, notified: false } as const
 const suppressed = new Map<string, number>()
 
-const toOrcaId = (id: string | null | undefined): OrcaSessionId | null =>
-  id && isOrcaSessionId(id) ? canonicalOrcaSessionId(id) : null
-const rootOf = (id: string) => toOrcaId(id) ?? id
+const toLoftId = (id: string | null | undefined): LoftSessionId | null =>
+  id && isLoftSessionId(id) ? canonicalLoftSessionId(id) : null
+const rootOf = (id: string) => toLoftId(id) ?? id
 
 export const isBotHandoverSuppressed = (botId: string): boolean => suppressed.has(botId)
 export async function withoutBotHandover<T>(botId: string, fn: () => Promise<T>): Promise<T> {
@@ -48,12 +48,12 @@ export async function withoutBotHandover<T>(botId: string, fn: () => Promise<T>)
 export function prepareClosingBotSideChatHandover(
   host: StructuredAgentSessionHost,
   sessionId: string,
-  rt?: Partial<OrcaRuntimeService>,
+  rt?: Partial<LoftRuntimeService>,
   skip?: boolean
 ): (() => Promise<unknown>) | null {
   const bot =
     !skip && rt?.bots && rt.getOrchestrationDb ? botOfSession(rt.bots, sessionId, host) : null
-  const root = bot ? toOrcaId(sessionId) : null
+  const root = bot ? toLoftId(sessionId) : null
   const isHome = Boolean(bot && root && botHomeOfSession(bot, root, rootOf) !== null)
   if (!bot || !root || isHome || suppressed.has(bot.id)) {
     return null
@@ -63,7 +63,7 @@ export function prepareClosingBotSideChatHandover(
     return null
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: production callers pass full runtime.
-  const full = rt as OrcaRuntimeService
+  const full = rt as LoftRuntimeService
   const opts = {
     sessionIds: [sessionId],
     chatId: root,
@@ -79,8 +79,8 @@ export function prepareClosingBotSideChatHandover(
 }
 
 async function retargetAutos(
-  rt: OrcaRuntimeService,
-  autos: ReturnType<NonNullable<OrcaRuntimeService['listAutomations']>>,
+  rt: LoftRuntimeService,
+  autos: ReturnType<NonNullable<LoftRuntimeService['listAutomations']>>,
   homeOf: BotHomeOf
 ) {
   const targets = autos.filter((a) => Boolean(a.bot?.chat))
@@ -115,7 +115,7 @@ async function retargetAutos(
 }
 
 export async function handOverBotChatToHome(
-  rt: OrcaRuntimeService,
+  rt: LoftRuntimeService,
   bot: Bot,
   input: {
     sessionIds: readonly string[]
@@ -129,7 +129,7 @@ export async function handOverBotChatToHome(
   try {
     const raw = input.chatId ? [...input.sessionIds, input.chatId] : input.sessionIds
     const fromIds = [
-      ...new Set(raw.flatMap((id) => (isOrcaSessionId(id) ? [canonicalOrcaSessionId(id), id] : [])))
+      ...new Set(raw.flatMap((id) => (isLoftSessionId(id) ? [canonicalLoftSessionId(id), id] : [])))
     ]
     const chatId = input.chatId ? rootOf(input.chatId) : (fromIds[0] ?? '')
     if (suppressed.has(bot.id) || !chatId) {
@@ -141,7 +141,7 @@ export async function handOverBotChatToHome(
       ? rt.getExistingOrchestrationDb()
       : rt.getOrchestrationDb()
     const matchIds = new Set<string>([...fromIds, chatId])
-    const move = (to: OrcaSessionId) => {
+    const move = (to: LoftSessionId) => {
       if (!db) {
         return false
       }
@@ -163,7 +163,7 @@ export async function handOverBotChatToHome(
           : 'owner'
       return resolvedHome
     }
-    let target = toOrcaId(tgt)
+    let target = toLoftId(tgt)
     let runs: SideChatRuns
     let handedOver = false
     let items: BotItemRecord[] = []
@@ -199,7 +199,7 @@ export async function handOverBotChatToHome(
         const mod = await import('./bot-mail-chat')
         const ensured = await mod.botHomeMailSession(rt, bot, homeOf).catch(() => null)
         // Fall back to saved Home id so transient Home-open errors never strand SQLite custody.
-        target = toOrcaId(ensured) ?? (isRep ? null : toOrcaId(botHome(bot, homeOf)))
+        target = toLoftId(ensured) ?? (isRep ? null : toLoftId(botHome(bot, homeOf)))
         db ??= rt.getExistingOrchestrationDb?.() ?? null
         runs = readSideChatRuns(db, fromIds, true)
       }
@@ -219,7 +219,7 @@ export async function handOverBotChatToHome(
     }
     const matched = autosOf()
     const activeAutos = matched.filter((a) => a.enabled)
-    const to = formatOrcaSessionAddress(target)
+    const to = formatLoftSessionAddress(target)
     const dedupeThread = `side-chat-handover:${to}:${chatId}`
     const sentSql = `SELECT 1 FROM messages INDEXED BY idx_thread WHERE thread_id = ? AND to_handle = ? AND from_handle = ? AND read = 0 LIMIT 1`
     let notified = false
@@ -278,7 +278,7 @@ export async function handOverBotChatToHome(
           subject,
           body,
           payload,
-          orcaAuthored: 'side-chat-notice'
+          loftAuthored: 'side-chat-notice'
         })
         rt.notifyMessageArrived?.(to, 'status')
         notified = true

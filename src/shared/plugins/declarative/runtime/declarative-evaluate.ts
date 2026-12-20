@@ -2,17 +2,17 @@ import {
   PLUGIN_DECLARATIVE_EDIT_PROP,
   pluginDeclarativeValueControl
 } from '../plugin-declarative-message-names'
-import { Fragment, isOrcaElement, type LoftComponent } from './declarative-elements'
+import { Fragment, isLoftElement, type LoftComponent } from './declarative-elements'
 import { sliceAtCodeUnitLimit } from '../../../text/surrogate-safe-text-slice'
 
-export type OrcaWireNode = {
+export type LoftWireNode = {
   type: string
   key: string
   props: Record<string, unknown>
-  children: (OrcaWireNode | string)[]
+  children: (LoftWireNode | string)[]
 }
-export type OrcaCallback = (...args: unknown[]) => unknown
-export type OrcaEvaluation = { tree: OrcaWireNode | null; callbacks: Map<string, OrcaCallback> }
+export type LoftCallback = (...args: unknown[]) => unknown
+export type LoftEvaluation = { tree: LoftWireNode | null; callbacks: Map<string, LoftCallback> }
 
 // Why: a clean error beats a guest stack overflow from a self-rendering component.
 const MAX_EVALUATION_DEPTH = 512
@@ -25,7 +25,7 @@ const IGNORED_PROPS: ReadonlySet<string> = new Set([
   PLUGIN_DECLARATIVE_EDIT_PROP
 ])
 
-function isCallback(value: unknown): value is OrcaCallback {
+function isCallback(value: unknown): value is LoftCallback {
   return typeof value === 'function'
 }
 
@@ -88,7 +88,7 @@ function withoutUndefined(value: unknown): unknown {
   return copy
 }
 
-function assertUniqueKeys(children: (OrcaWireNode | string)[], parent: string): void {
+function assertUniqueKeys(children: (LoftWireNode | string)[], parent: string): void {
   const seen = new Set<string>()
   for (const child of children) {
     if (typeof child !== 'string') {
@@ -119,12 +119,12 @@ function hashId(text: string): string {
  * counting null/false gaps), and every function prop an id derived from the node's key path and the
  * prop name, so the same control keeps the same id across renders.
  */
-export function evaluateOrcaTree(
+export function evaluateLoftTree(
   component: LoftComponent,
   /** Newest edit id processed per value control's onChange callback. */
   editsSeen: ReadonlyMap<string, number> = new Map()
-): OrcaEvaluation {
-  const callbacks = new Map<string, OrcaCallback>()
+): LoftEvaluation {
+  const callbacks = new Map<string, LoftCallback>()
 
   function callbackId(path: string, prop: string): string {
     const base = hashId(`${path}|${prop}`)
@@ -141,7 +141,7 @@ export function evaluateOrcaTree(
     key: string,
     parentPath: string,
     depth: number
-  ): OrcaWireNode {
+  ): LoftWireNode {
     if (!/^[A-Z]/.test(type)) {
       throw new TypeError(
         `<${sliceAtCodeUnitLimit(type, 64)}> is not an Orca component; panels never render DOM`
@@ -169,7 +169,7 @@ export function evaluateOrcaTree(
       wireProps[PLUGIN_DECLARATIVE_EDIT_PROP] =
         typeof id === 'string' ? (editsSeen.get(id) ?? 0) : 0
     }
-    const children: (OrcaWireNode | string)[] = []
+    const children: (LoftWireNode | string)[] = []
     const list = Array.isArray(props.children) ? props.children : [props.children]
     list.forEach((child, index) => emit(child, `#${index}`, '', children, path, depth + 1))
     assertUniqueKeys(children, `<${type}>`)
@@ -181,7 +181,7 @@ export function evaluateOrcaTree(
     value: unknown,
     slot: string,
     scope: string,
-    out: (OrcaWireNode | string)[],
+    out: (LoftWireNode | string)[],
     parentPath: string,
     depth: number
   ): void {
@@ -201,7 +201,7 @@ export function evaluateOrcaTree(
       )
       return
     }
-    if (!isOrcaElement(value)) {
+    if (!isLoftElement(value)) {
       throw new TypeError(`a ${describe(value)} is not a valid child; render a component or text`)
     }
     const { type, props } = value
@@ -218,7 +218,7 @@ export function evaluateOrcaTree(
     }
   }
 
-  const root: (OrcaWireNode | string)[] = []
+  const root: (LoftWireNode | string)[] = []
   emit(component({}), '#0', '', root, '', 0)
   const nodes = root.map((child, index) =>
     typeof child === 'string'

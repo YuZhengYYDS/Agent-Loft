@@ -4,21 +4,21 @@
  * the slot if it stopped. A fence the snapshot saw held, another version active by then, or a busy
  * fence all run the full deploy and wake, as before.
  */
-import type { OrcadActivationRecord } from '../../managed-server/activation/loftd-activation-record'
-import { wakeExpectedOrcadUnderOneFence } from '../../managed-server/lifecycle/loftd-managed-wake'
+import type { LoftdActivationRecord } from '../../managed-server/activation/loftd-activation-record'
+import { wakeExpectedLoftdUnderOneFence } from '../../managed-server/lifecycle/loftd-managed-wake'
 import type {
-  OrcadDeployOptions,
-  OrcadDeployResult
+  LoftdDeployOptions,
+  LoftdDeployResult
 } from '../../managed-server/install/loftd-remote-deploy'
-import type { OrcadSlotOptions } from '../../managed-server/activation/loftd-recovery-slot'
+import type { LoftdSlotOptions } from '../../managed-server/activation/loftd-recovery-slot'
 
-type DeployExtra = Pick<OrcadDeployOptions, 'preRead' | 'sameVersionFencedByCaller'>
+type DeployExtra = Pick<LoftdDeployOptions, 'preRead' | 'sameVersionFencedByCaller'>
 
-export async function deployWslOrcadWithOneFence(
-  slot: OrcadSlotOptions,
-  deploy: (extra: DeployExtra) => Promise<OrcadDeployResult>,
-  hinted: { preRead?: { record: OrcadActivationRecord; fenceOpen: boolean } }
-): Promise<{ deployed: OrcadDeployResult; woken: boolean }> {
+export async function deployWslLoftdWithOneFence(
+  slot: LoftdSlotOptions,
+  deploy: (extra: DeployExtra) => Promise<LoftdDeployResult>,
+  hinted: { preRead?: { record: LoftdActivationRecord; fenceOpen: boolean } }
+): Promise<{ deployed: LoftdDeployResult; woken: boolean }> {
   if (!hinted.preRead?.fenceOpen) {
     return { deployed: await deploy(hinted), woken: false }
   }
@@ -26,7 +26,7 @@ export async function deployWslOrcadWithOneFence(
   if (first.outcome !== 'already-active') {
     return { deployed: first, woken: false }
   }
-  const wake = await wakeExpectedOrcadUnderOneFence(slot, first.fullVersion)
+  const wake = await wakeExpectedLoftdUnderOneFence(slot, first.fullVersion)
   if (wake.outcome === 'replan' || wake.outcome === 'fenced') {
     // The host moved since the snapshot, so this deploy takes no hints.
     return { deployed: await deploy({}), woken: false }

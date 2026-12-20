@@ -20,19 +20,19 @@ type StoredOpenAiKey = {
 const OPENAI_SPEECH_TOKEN_FILE = 'openai-speech-token.enc'
 let cachedOpenAiSpeechApiKey: string | null = null
 
-function getOrcaDir(): string {
+function getLoftDir(): string {
   return profileStateRoot()
 }
 
-async function ensureOrcaDir(): Promise<void> {
-  const dir = getOrcaDir()
+async function ensureLoftDir(): Promise<void> {
+  const dir = getLoftDir()
   if (!(await credentialFileExists(dir))) {
     await mkdir(dir, { recursive: true })
   }
 }
 
 export function getOpenAiKeyPath(): string {
-  return join(getOrcaDir(), OPENAI_SPEECH_TOKEN_FILE)
+  return join(getLoftDir(), OPENAI_SPEECH_TOKEN_FILE)
 }
 
 async function readLegacyJsonStoredOpenAiKey(): Promise<StoredOpenAiKey | null> {
@@ -88,7 +88,7 @@ export async function saveOpenAiSpeechApiKey(apiKey: string): Promise<void> {
     if (!trimmed) {
       throw new Error('OpenAI API key is required')
     }
-    await ensureOrcaDir()
+    await ensureLoftDir()
     if (getSecretStore().isEncryptionAvailable()) {
       await stageCredentialFile(getOpenAiKeyPath(), getSecretStore().encryptString(trimmed))
       cachedOpenAiSpeechApiKey = trimmed

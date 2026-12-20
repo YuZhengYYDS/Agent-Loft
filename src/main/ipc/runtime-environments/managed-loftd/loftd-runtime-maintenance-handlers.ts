@@ -2,18 +2,18 @@ import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { registerManagedServerActions } from '../../../runtime/hosts/management/managed-server-actions-registry'
 import {
-  createManagedOrcadActions,
-  reclaimManagedOrcadStaleLock,
-  restartManagedOrcad,
-  type ManagedOrcadActionOptions
+  createManagedLoftdActions,
+  reclaimManagedLoftdStaleLock,
+  restartManagedLoftd,
+  type ManagedLoftdActionOptions
 } from './managed-loftd-actions'
 import { requiredString } from './loftd-runtime-lifecycle-handlers'
 
-export function registerOrcadRuntimeMaintenanceHandlers(
-  options: ManagedOrcadActionOptions,
+export function registerLoftdRuntimeMaintenanceHandlers(
+  options: ManagedLoftdActionOptions,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
-  const actions = createManagedOrcadActions(options)
+  const actions = createManagedLoftdActions(options)
   // CLI runtime RPC uses these same managedServer actions.
   registerManagedServerActions(actions)
   ipc.handle(
@@ -51,12 +51,12 @@ export function registerOrcadRuntimeMaintenanceHandlers(
       actions.recover(requiredString(args?.selector, 'Server'), args?.acceptChangedState === true)
   )
   ipc.handle('runtimeEnvironments:restartOrcad', async (_event, args: { selector: string }) =>
-    restartManagedOrcad(options, requiredString(args?.selector, 'Server'))
+    restartManagedLoftd(options, requiredString(args?.selector, 'Server'))
   )
   ipc.handle(
     'runtimeEnvironments:reclaimOrcadStaleLock',
     async (_event, args: { selector: string; yes?: boolean; expectNonce?: string }) =>
-      reclaimManagedOrcadStaleLock(
+      reclaimManagedLoftdStaleLock(
         options,
         requiredString(args?.selector, 'Server'),
         // A confirmation without the checked record's nonce could clear a lock written since.

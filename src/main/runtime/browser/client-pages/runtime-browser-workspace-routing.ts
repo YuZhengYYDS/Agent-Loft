@@ -29,7 +29,7 @@ import { runtimeBrowserCommandsFactoryIsAvailable } from '../installation/runtim
 import { canPlacePairedPage } from './browser-client-page-opening'
 import { resolveRemoteCliBrowserScopeSelector } from '../../desktop-browser-bridge/remote-cli-browser-scope'
 import type { RpcContext } from '../../rpc/core'
-import { OrcaRuntimeWithTransitionGraphReloadToTerminalState } from '../../session-graph/session-graph-authority'
+import { LoftRuntimeWithTransitionGraphReloadToTerminalState } from '../../session-graph/session-graph-authority'
 import {
   ownsBrowserTabBarWorkspace,
   resolveBrowserHostWorkspaceSelector
@@ -37,7 +37,7 @@ import {
 import { resolveBrowserPageReference } from '../tabs/browser-page-alias'
 import { readBrowserTabBar } from '../tabs/browser-tab-listing'
 
-export abstract class OrcaRuntimeWithBrowserWorkspaceRouting extends OrcaRuntimeWithTransitionGraphReloadToTerminalState {
+export abstract class LoftRuntimeWithBrowserWorkspaceRouting extends LoftRuntimeWithTransitionGraphReloadToTerminalState {
   async actOnClientPageInitialization(
     params: z.infer<typeof BrowserPageInitializationActionParams>
   ): Promise<void> {

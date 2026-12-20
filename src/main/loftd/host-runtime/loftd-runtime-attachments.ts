@@ -1,17 +1,17 @@
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcadRelay } from '../loftd-relay'
+import type { LoftdRelay } from '../loftd-relay'
 import type { AiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { installOrcadRelayAndAccount } from '../loftd-loft-account'
+import { installLoftdRelayAndAccount } from '../loftd-loft-account'
 import { installHostDaemonProviderRelayRoute } from '../../provider-relay/host-daemon-provider-relay-route'
-import { admitOrcadProviderRelaySpawn } from '../host-lifecycle/managed-stop/loftd-stop-terminal-admission'
+import { admitLoftdProviderRelaySpawn } from '../host-lifecycle/managed-stop/loftd-stop-terminal-admission'
 import { persistLocalQuitResumeRecords } from '../../runtime/terminal/stop/persist-local-quit-resume-records'
 
 /** Before the chat journal opens, so chats kept by the daemon across an orcad restart reattach. */
-export function installOrcadDaemonProviderRelayRoute(
+export function installLoftdDaemonProviderRelayRoute(
   daemonStartup: Promise<unknown>,
   store: Pick<Store, 'getSettings' | 'getBots'>
 ): boolean {
@@ -20,18 +20,18 @@ export function installOrcadDaemonProviderRelayRoute(
     appVersion: getAppEnvironment().getVersion(),
     settings: () => store.getSettings(),
     bots: () => store.getBots(),
-    admitSpawn: admitOrcadProviderRelaySpawn
+    admitSpawn: admitLoftdProviderRelaySpawn
   })
 }
 
 /** Wires store-backed runtime services that orcad owns once the runtime is constructed. */
-export async function attachOrcadRuntimeServices(args: {
-  runtime: OrcaRuntimeService
+export async function attachLoftdRuntimeServices(args: {
+  runtime: LoftRuntimeService
   store: Store
   userDataPath: string
   registerCleanup: (cleanup: BackendServiceCleanup) => void
   attachAccounts: () => void
-}): Promise<OrcadRelay> {
+}): Promise<LoftdRelay> {
   const { runtime, store, userDataPath, registerCleanup } = args
   // Agent detection answers RPC before release reclaim, and must count Orca's copies then too.
   const { provideManagedAgentDetection } =
@@ -62,9 +62,9 @@ export async function attachOrcadRuntimeServices(args: {
   const { installHostPRCache } =
     await import('../../github/pull-requests/refresh/host-pr-cache-backfill')
   installHostPRCache(store, runtime)
-  const { installOrcadEmulatorBridge } = await import('./loftd-emulator-bridge')
-  installOrcadEmulatorBridge(runtime, registerCleanup)
-  const relay = await installOrcadRelayAndAccount(runtime, registerCleanup)
+  const { installLoftdEmulatorBridge } = await import('./loftd-emulator-bridge')
+  installLoftdEmulatorBridge(runtime, registerCleanup)
+  const relay = await installLoftdRelayAndAccount(runtime, registerCleanup)
   // Agents here set Google up through a paired desktop's browser; their key and secret stay here.
   const { installGoogleSetupHostWatch } = await import('../../google/google-setup-host-watch')
   registerCleanup(installGoogleSetupHostWatch(runtime))
@@ -76,14 +76,14 @@ export async function attachOrcadRuntimeServices(args: {
 }
 
 /** Starts session search plus the rule and speech services paired clients read through this host. */
-export async function startOrcadHostSearchAndModels(
+export async function startLoftdHostSearchAndModels(
   store: Store,
   userDataPath: string
 ): Promise<{ apply(settings: AiVaultSearchSettings): void; dispose(): void } | null> {
-  const { installOrcadSessionSearchService } = await import('./loftd-session-search')
+  const { installLoftdSessionSearchService } = await import('./loftd-session-search')
   const { sessionSearchScopeCatalogFromStore } =
     await import('../../ai-vault-search/scope/session-search-store-scope-catalog')
-  const sessionSearch = await installOrcadSessionSearchService({
+  const sessionSearch = await installLoftdSessionSearchService({
     userDataPath,
     getSettings: () => store.getSettings(),
     // Workspace/Project scopes resolve through this host's own registrations, read per search.
@@ -102,9 +102,9 @@ export async function startOrcadHostSearchAndModels(
   return sessionSearch
 }
 
-export async function repairOrcadDuplicatePtyPanes(
+export async function repairLoftdDuplicatePtyPanes(
   store: Store,
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
 ): Promise<void> {
   const { repairDuplicatePtyPanesOnStart } =
     await import('../../runtime/terminal/identity/moved-pane-owner-rekey')
@@ -113,33 +113,33 @@ export async function repairOrcadDuplicatePtyPanes(
 }
 
 /** First RPC clients must see a fully published graph. */
-export async function publishOrcadRuntimeGraph(runtime: OrcaRuntimeService): Promise<void> {
+export async function publishLoftdRuntimeGraph(runtime: LoftRuntimeService): Promise<void> {
   const { publishHeadlessRuntimeGraph } =
     await import('../../runtime/session-graph/headless-runtime-graph')
   publishHeadlessRuntimeGraph(runtime)
   // Only the runtime can identify running shells and install deferred migrated history.
-  void runtime.installPendingOrcadMigrationShellHistory().catch((error: unknown) => {
+  void runtime.installPendingLoftdMigrationShellHistory().catch((error: unknown) => {
     console.error('[orcad-migration] installing pending shell history failed:', error)
   })
 }
 
-export async function startOrcadManagedRuntimeReleases(runtime: OrcaRuntimeService): Promise<void> {
+export async function startLoftdManagedRuntimeReleases(runtime: LoftRuntimeService): Promise<void> {
   const { reclaimManagedRuntimeReleasesAtLaunch, startManagedRuntimeAutoUpdates } =
     await import('../../runtime/rpc/methods/host-management/managed-runtime-install')
   reclaimManagedRuntimeReleasesAtLaunch(runtime)
   startManagedRuntimeAutoUpdates()
 }
 
-export async function maintainOrcadOrchestrationDbAtQuit(
-  runtime: OrcaRuntimeService
+export async function maintainLoftdOrchestrationDbAtQuit(
+  runtime: LoftRuntimeService
 ): Promise<void> {
   const { maintainOrchestrationDbAtQuit } =
     await import('../../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')
   await maintainOrchestrationDbAtQuit(runtime, { convert: false })
 }
 
-export function registerOrcadRuntimeShutdownSteps(
-  runtime: OrcaRuntimeService,
+export function registerLoftdRuntimeShutdownSteps(
+  runtime: LoftRuntimeService,
   store: Store,
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ): void {

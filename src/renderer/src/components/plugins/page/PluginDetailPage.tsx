@@ -8,7 +8,7 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { pluginOfficialLabel } from '../presentation/plugin-official-label'
 import { Button } from '../../ui/button'
 import {
-  needsNewerOrca,
+  needsNewerLoft,
   pluginEntryManagingTeams,
   type PluginListEntry
 } from '../list/plugin-list-entries'
@@ -44,7 +44,7 @@ import { PluginAccessBadge } from './PluginAccessBadge'
 type PluginDetailPageProps = {
   entry: PluginListEntry
   busy: boolean
-  orcaVersion: string | null
+  loftVersion: string | null
   logsState: PluginLogsState | undefined
   handlers: InstalledRowHandlers
   fetchPreview: (listing: NonNullable<PluginListEntry['listing']>) => Promise<PluginPagePreview>
@@ -85,7 +85,7 @@ function sourceLabel(entry: PluginListEntry, t: Translate = translate): string |
 export function PluginDetailPage({
   entry: currentEntry,
   busy,
-  orcaVersion,
+  loftVersion,
   logsState,
   handlers,
   fetchPreview,
@@ -109,7 +109,7 @@ export function PluginDetailPage({
   })
   const { entry, plugin, listing, preview, stale } = model
   const palettes = usePluginArtPalettes(entry.pluginKey, listing?.release?.themePreview)
-  const tooNew = needsNewerOrca(entry.minimumOrca, orcaVersion) !== null
+  const tooNew = needsNewerLoft(entry.minimumLoft, loftVersion) !== null
   // Why: a fetched manifest names the plugin exactly; older catalogs only give its key.
   const name = entry.nameShowsPublisher
     ? entry.name
@@ -241,14 +241,14 @@ export function PluginDetailPage({
           'auto.components.settings.PluginDetailPage.needsOrcaTitle',
           'Needs Agent Loft {{value0}} or later',
           {
-            value0: entry.minimumOrca ?? ''
+            value0: entry.minimumLoft ?? ''
           }
         )}
         body={t(
           'auto.components.settings.PluginDetailPage.needsOrcaBody',
           'You have Agent Loft {{value0}}.',
           {
-            value0: orcaVersion ?? ''
+            value0: loftVersion ?? ''
           }
         )}
       />

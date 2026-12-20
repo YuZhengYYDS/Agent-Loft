@@ -1,6 +1,6 @@
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
-import type { OrcaRuntimeService } from '../../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
@@ -22,7 +22,7 @@ import {
 } from './worker-start-selector-refusal'
 
 type RetryLaunchRuntime = Partial<
-  Pick<OrcaRuntimeService, 'resolveOrchestrationAgentLauncher' | 'resolveOrchestrationWorkerServer'>
+  Pick<LoftRuntimeService, 'resolveOrchestrationAgentLauncher' | 'resolveOrchestrationWorkerServer'>
 >
 
 const REMOTE_LAUNCH_PREFERENCE_MESSAGE =
@@ -296,7 +296,7 @@ async function inheritRemoteRetryWorktree(
 
 function hasServerResolver(
   runtime: RetryLaunchRuntime
-): runtime is Pick<OrcaRuntimeService, 'resolveOrchestrationWorkerServer'> {
+): runtime is Pick<LoftRuntimeService, 'resolveOrchestrationWorkerServer'> {
   return typeof runtime.resolveOrchestrationWorkerServer === 'function'
 }
 

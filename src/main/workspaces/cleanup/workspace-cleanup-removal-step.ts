@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { getEffectiveHooksAsync } from '../../workspace-hooks/hooks'
 import {
@@ -39,7 +39,7 @@ import {
 
 /** The evaluator's verdict plus the checks only a live host can make; any doubt keeps the workspace. */
 async function decideWorkspaceCleanup(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   workspace: WorkspaceCleanupWorkspace,
   now: number,
   usageLimitChecker: BotUsageLimitHoldChecker | null
@@ -91,7 +91,7 @@ async function decideWorkspaceCleanup(
 
 /** Every workspace's verdict, in order; a folder workspace's worktrees go together or not at all. */
 export async function decideWorkspaceCleanups(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   workspaces: readonly WorkspaceCleanupWorkspace[],
   now: number,
   options?: {
@@ -169,7 +169,7 @@ type FolderRecheckResult =
 /** Re-checks independent workspaces one at a time and each local folder group once (with a fresh
  * paired-server read), while strictly preserving the caller's deepest-path-first removal order. */
 export async function removeWorkspacesForCleanup<TRef>(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   store: RuntimeStore
   globalRules: () => WorkspaceCleanupRules
   removals: readonly CleanupRemovalTarget<TRef>[]

@@ -7,11 +7,11 @@ import { afterEach } from 'vitest'
 import { nodeRuntimeAsset } from '../../../../shared/node-runtime/node-runtime-pin'
 import {
   ORCAD_MOBILE_WEB_MANIFEST,
-  orcadNodeRuntimeRelativePath
+  loftdNodeRuntimeRelativePath
 } from '../../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import {
-  listOrcadArtifactFilenames,
-  readOrcadArtifactIdentity
+  listLoftdArtifactFilenames,
+  readLoftdArtifactIdentity
 } from '../../artifact-slots/loftd-artifact-identity'
 
 const TARGET = 'linux-x64-glibc'
@@ -20,7 +20,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })))
 })
 
-export async function createQualifiableOrcadSlot(): Promise<{
+export async function createQualifiableLoftdSlot(): Promise<{
   userDataPath: string
   slotDir: string
   version: string
@@ -37,15 +37,15 @@ export async function createQualifiableOrcadSlot(): Promise<{
   await write('.server-target', `${TARGET}\n`)
   await write('.runtime-node', `${digest}\n`)
   await write(ORCAD_MOBILE_WEB_MANIFEST, JSON.stringify({ assets: [{ path: 'index.html' }] }))
-  const artifacts = await listOrcadArtifactFilenames(slotDir)
+  const artifacts = await listLoftdArtifactFilenames(slotDir)
   for (const filename of artifacts) {
     if (!existsSync(join(slotDir, filename))) {
       await write(filename, `// ${filename}\n`)
     }
   }
-  const version = await readOrcadArtifactIdentity(slotDir)
+  const version = await readLoftdArtifactIdentity(slotDir)
   await write('.version', version)
-  const runtime = join(slotDir, ...orcadNodeRuntimeRelativePath(TARGET, digest))
+  const runtime = join(slotDir, ...loftdNodeRuntimeRelativePath(TARGET, digest))
   await mkdir(dirname(runtime), { recursive: true })
   await symlink(process.execPath, runtime)
   return { userDataPath, slotDir, version, artifacts }

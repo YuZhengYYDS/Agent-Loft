@@ -1,7 +1,7 @@
-export async function checkOrcaStarred(): Promise<boolean | null> {
+export async function checkLoftStarred(): Promise<boolean | null> {
   return null
 }
 
-export async function starOrca(): Promise<boolean> {
+export async function starLoft(): Promise<boolean> {
   return false
 }

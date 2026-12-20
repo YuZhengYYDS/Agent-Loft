@@ -150,7 +150,7 @@ describe('a CLI command naming a relayed WSL host Orca stopped idle', () => {
     expect(wakeIdleStopped).toHaveBeenCalledTimes(1)
 
     // `orca status` and `orca open` are probes: they report the host idle or stopped and leave it asleep.
-    for (const probe of [() => cli().getCliStatus({ probe: true }), () => cli().openOrca()]) {
+    for (const probe of [() => cli().getCliStatus({ probe: true }), () => cli().openLoft()]) {
       await expect(probe()).rejects.toMatchObject({
         code: 'remote_runtime_unavailable',
         message: expect.stringMatching(/idle or stopped/)
@@ -202,7 +202,7 @@ describe('a CLI command naming a relayed WSL host Orca stopped idle', () => {
     noteWslHostIdleStop(host)
     const cli = () => new RuntimeClient('/data', 5_000, null, 'relayed-wsl:windows:wsl%3AFresh')
 
-    for (const probe of [() => cli().getCliStatus({ probe: true }), () => cli().openOrca()]) {
+    for (const probe of [() => cli().getCliStatus({ probe: true }), () => cli().openLoft()]) {
       await expect(probe()).rejects.toMatchObject({
         code: 'remote_runtime_unavailable',
         message: expect.stringMatching(/idle or stopped/)

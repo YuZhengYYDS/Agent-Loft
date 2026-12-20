@@ -6,7 +6,7 @@ import {
   machineKeyOf,
   namedMachineHome,
   ORCAD_MACHINE_NAME_PROBE,
-  parseOrcadMachineNameProbe
+  parseLoftdMachineNameProbe
 } from './loftd-machine-name-home'
 import { ORCAD_ACTIVATION_FILENAME } from '../activation/loftd-activation-record'
 import { parseDarwinPlatformUuid } from '../../persistence/profile-state/access/profile-state-access-identity'
@@ -23,7 +23,7 @@ import {
 
 export const ORCAD_MACHINE_CLAIM_FILENAME = LEGACY_DAEMON_MACHINE_FILE
 export const ORCAD_MACHINE_HOMES_DIRNAME = 'hosts'
-export const ORCAD_MACHINE_CLAIM_SCHEMA_VERSION = 1
+export const LOFTD_MACHINE_CLAIM_SCHEMA_VERSION = 1
 
 const SECTION = '__ORCA_MACHINE_HOME_SECTION__'
 const CLAIM_ABSENT = 'ABSENT'
@@ -53,7 +53,7 @@ const LOCAL_FILESYSTEM_TYPES = new Set([
   'hfsplus'
 ])
 
-type OrcadMachineIdentity = {
+type LoftdMachineIdentity = {
   /** Path-safe hash; raw machine identity is not persisted in the claim. */
   key: string
   /** Match the identity recorded by profile-state owners. */
@@ -61,15 +61,15 @@ type OrcadMachineIdentity = {
   hostname: string | null
 }
 
-type OrcadMachineClaimRead =
+type LoftdMachineClaimRead =
   | { state: 'absent' }
   | { state: 'present'; machineKey: string }
   | { state: 'unreadable'; reason: string }
 
-export type OrcadMachineHomeProbe = {
+export type LoftdMachineHomeProbe = {
   loginHome: string
-  identity: OrcadMachineIdentity | null
-  claim: OrcadMachineClaimRead
+  identity: LoftdMachineIdentity | null
+  claim: LoftdMachineClaimRead
   /** Include live and crashed owners when attributing shared-home state. */
   dataRootOwners: readonly {
     host: string | null
@@ -83,17 +83,17 @@ export type OrcadMachineHomeProbe = {
   machineName: string | null
 }
 
-export type OrcadMachineHomeDecision =
+export type LoftdMachineHomeDecision =
   | { kind: 'login-home' }
   | { kind: 'claim'; machineKey: string }
   | { kind: 'machine-home'; machineKey: string }
   /** Shared pre-claim installs require attribution before takeover. */
-  | { kind: 'unresolved'; machineKey: string; cause: OrcadMachineOwnershipUnresolvedCause }
+  | { kind: 'unresolved'; machineKey: string; cause: LoftdMachineOwnershipUnresolvedCause }
 
-type OrcadMachineOwnershipUnresolvedCause = 'stopped-install' | 'unattributed-owner'
+type LoftdMachineOwnershipUnresolvedCause = 'stopped-install' | 'unattributed-owner'
 
 /** Probe home ownership once, using the same machine identity sources as profile-state access. */
-export function orcadMachineHomeProbeCommand(host: RemoteHostPlatform): string {
+export function loftdMachineHomeProbeCommand(host: RemoteHostPlatform): string {
   const claim = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`)}`
   const access = `"$HOME"/${quotePosixShell(ACCESS_ROOT)}`
   const homes = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}`)}`
@@ -122,10 +122,10 @@ export function orcadMachineHomeProbeCommand(host: RemoteHostPlatform): string {
   ].join(' ')
 }
 
-export function parseOrcadMachineHomeProbe(
+export function parseLoftdMachineHomeProbe(
   output: string,
   host: RemoteHostPlatform
-): OrcadMachineHomeProbe {
+): LoftdMachineHomeProbe {
   const sections = output.split(new RegExp(`^${SECTION}$`, 'mu'))
   if (sections.length !== (host.os === 'darwin' ? 8 : 9)) {
     throw new Error('orcad machine-home probe returned no verifiable answer')
@@ -140,7 +140,7 @@ export function parseOrcadMachineHomeProbe(
   }
   return {
     loginHome,
-    identity: orcadMachineIdentity(
+    identity: loftdMachineIdentity(
       host,
       machineRaw.trim(),
       hostnameLines.find((line) => line && !line.startsWith('ORCA_')) ?? ''
@@ -159,16 +159,16 @@ export function parseOrcadMachineHomeProbe(
     homeOnLocalDisk: filesystemType
       ? LOCAL_FILESYSTEM_TYPES.has(filesystemType)
       : dfSource.startsWith('/dev/'),
-    ...parseOrcadMachineNameProbe(hostnameLines)
+    ...parseLoftdMachineNameProbe(hostnameLines)
   }
 }
 
 /** Prefer stable Linux machine-id or macOS hardware UUID over hostnames; missing identity retains login-home fallback. */
-export function orcadMachineIdentity(
+export function loftdMachineIdentity(
   host: RemoteHostPlatform,
   machineRaw: string,
   hostnameRaw: string
-): OrcadMachineIdentity | null {
+): LoftdMachineIdentity | null {
   const machineIdentity =
     host.os === 'darwin'
       ? parseDarwinPlatformUuid(machineRaw)
@@ -183,17 +183,17 @@ export function orcadMachineIdentity(
   return { key, machineIdentity, hostname }
 }
 
-function parseClaimSection(raw: string): OrcadMachineClaimRead {
+function parseClaimSection(raw: string): LoftdMachineClaimRead {
   if (raw === CLAIM_ABSENT) {
     return { state: 'absent' }
   }
   if (!raw.startsWith(CLAIM_PRESENT)) {
     return { state: 'unreadable', reason: 'the claim is not a regular file' }
   }
-  return parseOrcadMachineClaim(raw.slice(CLAIM_PRESENT.length).trim())
+  return parseLoftdMachineClaim(raw.slice(CLAIM_PRESENT.length).trim())
 }
 
-export function parseOrcadMachineClaim(raw: string): OrcadMachineClaimRead {
+export function parseLoftdMachineClaim(raw: string): LoftdMachineClaimRead {
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
@@ -204,7 +204,7 @@ export function parseOrcadMachineClaim(raw: string): OrcadMachineClaimRead {
     typeof parsed === 'object' &&
     parsed !== null &&
     'schemaVersion' in parsed &&
-    parsed.schemaVersion === ORCAD_MACHINE_CLAIM_SCHEMA_VERSION &&
+    parsed.schemaVersion === LOFTD_MACHINE_CLAIM_SCHEMA_VERSION &&
     'machineKey' in parsed &&
     typeof parsed.machineKey === 'string' &&
     /^[a-f0-9]{16}$/u.test(parsed.machineKey)
@@ -214,7 +214,7 @@ export function parseOrcadMachineClaim(raw: string): OrcadMachineClaimRead {
   return { state: 'unreadable', reason: 'the claim has an unknown shape' }
 }
 
-function parseOwnerLine(line: string): OrcadMachineHomeProbe['dataRootOwners'][number] | null {
+function parseOwnerLine(line: string): LoftdMachineHomeProbe['dataRootOwners'][number] | null {
   if (!line.startsWith('{')) {
     return null
   }
@@ -237,8 +237,8 @@ function parseOwnerLine(line: string): OrcadMachineHomeProbe['dataRootOwners'][n
 }
 
 function ownerMachine(
-  owner: OrcadMachineHomeProbe['dataRootOwners'][number],
-  identity: OrcadMachineIdentity,
+  owner: LoftdMachineHomeProbe['dataRootOwners'][number],
+  identity: LoftdMachineIdentity,
   host: RemoteHostPlatform
 ): 'this' | 'foreign' | 'unknown' {
   if (owner.machineIdentity) {
@@ -256,10 +256,10 @@ function ownerMachine(
 }
 
 /** Keep established machine homes stable; refuse ambiguous prior owners or unreadable claims before risking another machine's state. */
-export function decideOrcadMachineHome(
-  probe: OrcadMachineHomeProbe,
+export function decideLoftdMachineHome(
+  probe: LoftdMachineHomeProbe,
   host: RemoteHostPlatform
-): OrcadMachineHomeDecision {
+): LoftdMachineHomeDecision {
   const { identity, claim } = probe
   // An explicit name never shares state by machine identity, which clones copy.
   if (probe.machineName) {
@@ -294,12 +294,12 @@ export function decideOrcadMachineHome(
     : { kind: 'claim', machineKey: identity.key }
 }
 
-export function orcadMachineOwnershipUnresolvedMessage(
+export function loftdMachineOwnershipUnresolvedMessage(
   machineKey: string,
   hostname: string | null,
-  cause: OrcadMachineOwnershipUnresolvedCause = 'stopped-install'
+  cause: LoftdMachineOwnershipUnresolvedCause = 'stopped-install'
 ): string {
-  const claim = JSON.stringify({ schemaVersion: ORCAD_MACHINE_CLAIM_SCHEMA_VERSION, machineKey })
+  const claim = JSON.stringify({ schemaVersion: LOFTD_MACHINE_CLAIM_SCHEMA_VERSION, machineKey })
   const path = `~/${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`
   const why =
     cause === 'stopped-install'
@@ -314,7 +314,7 @@ export function orcadMachineOwnershipUnresolvedMessage(
   )
 }
 
-export function orcadMachineHomeDir(
+export function loftdMachineHomeDir(
   host: RemoteHostPlatform,
   loginHome: string,
   machineKey: string
@@ -323,7 +323,7 @@ export function orcadMachineHomeDir(
 }
 
 /** Keep data roots shallow beside ~/.orca so long shared-home paths fit Unix socket limits. */
-export function orcadMachineDataRoot(
+export function loftdMachineDataRoot(
   host: RemoteHostPlatform,
   loginHome: string,
   machineKey: string

@@ -1,43 +1,43 @@
 /** Ends a cutover on one proven slot. */
 import { join } from 'node:path'
-import type { OrcadPendingActivationIntent } from '../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
-import type { OrcadActivationLockControl } from '../../../../main/managed-server/activation/loftd-activation-lock'
+import type { LoftdPendingActivationIntent } from '../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import type { LoftdActivationLockControl } from '../../../../main/managed-server/activation/loftd-activation-lock'
 import type {
-  OrcadActivationRecord,
-  OrcadBaseIdentity,
-  OrcadStateSnapshot
+  LoftdActivationRecord,
+  LoftdBaseIdentity,
+  LoftdStateSnapshot
 } from '../../../../main/managed-server/activation/loftd-activation-record'
-import type { OrcadActivateTransaction } from '../../../../main/managed-server/activation/loftd-activation-transaction'
+import type { LoftdActivateTransaction } from '../../../../main/managed-server/activation/loftd-activation-transaction'
 import type {
-  OrcadSlotIdentity,
-  OrcadSlotOptions
+  LoftdSlotIdentity,
+  LoftdSlotOptions
 } from '../../../../main/managed-server/activation/loftd-recovery-slot'
 import {
   putTransactionIncumbentBack,
-  readRemoteOrcadBuildHash,
-  resolveOrcadSlotIdentity,
+  readRemoteLoftdBuildHash,
+  resolveLoftdSlotIdentity,
   withActivatedVersion,
-  withOrcadActivationCandidateReady,
-  writeOrcadActivationRecord,
-  writeOrcadActivationTransaction
+  withLoftdActivationCandidateReady,
+  writeLoftdActivationRecord,
+  writeLoftdActivationTransaction
 } from '../../../../main/managed-server/loftd-serve-update-runtime'
 import { baseOutranksActiveSlot, readBaseTarballManifest } from './serve-loftd-slot-selection'
-import { supervisedOrcadRecoveryOptions } from './serve-loftd-recovery-options'
+import { supervisedLoftdRecoveryOptions } from './serve-loftd-recovery-options'
 import {
-  clearOrcadUpdateFailureNotice,
-  writeOrcadUpdateFailureNotice
+  clearLoftdUpdateFailureNotice,
+  writeLoftdUpdateFailureNotice
 } from './serve-loftd-pending-intent'
 
 /** Identifies the build to return to on rollback, matching boot selection when a newer base tarball outranks the record. */
 export async function resolveCutoverIncumbent(options: {
   appRoot: string
   fromVersion: string
-  recordBefore: OrcadActivationRecord
-  slotOpts: OrcadSlotOptions
+  recordBefore: LoftdActivationRecord
+  slotOpts: LoftdSlotOptions
 }): Promise<{
-  incumbent: OrcadSlotIdentity
-  previousBase?: OrcadBaseIdentity
-  effectiveRecordBefore: OrcadActivationRecord
+  incumbent: LoftdSlotIdentity
+  previousBase?: LoftdBaseIdentity
+  effectiveRecordBefore: LoftdActivationRecord
 }> {
   const { recordBefore, slotOpts } = options
   const base = await readBaseTarballManifest(options.appRoot)
@@ -50,7 +50,7 @@ export async function resolveCutoverIncumbent(options: {
   }
   if (!incumbentIsBase && recordBefore.active) {
     return {
-      incumbent: await resolveOrcadSlotIdentity(slotOpts, recordBefore.active),
+      incumbent: await resolveLoftdSlotIdentity(slotOpts, recordBefore.active),
       effectiveRecordBefore: recordBefore
     }
   }
@@ -58,24 +58,24 @@ export async function resolveCutoverIncumbent(options: {
     throw new Error('the base tarball manifest is missing.')
   }
   const remoteDir = join(options.appRoot, 'orcad')
-  const buildHash = await readRemoteOrcadBuildHash(slotOpts, remoteDir)
+  const buildHash = await readRemoteLoftdBuildHash(slotOpts, remoteDir)
   return {
-    incumbent: { version: base.orcadVersion, remoteDir, buildHash },
-    previousBase: { orcadVersion: base.orcadVersion, buildHash },
+    incumbent: { version: base.loftdVersion, remoteDir, buildHash },
+    previousBase: { loftdVersion: base.loftdVersion, buildHash },
     effectiveRecordBefore: { ...recordBefore, active: null, activeAppVersion: undefined }
   }
 }
 
 /** Journal first, then the record: a crash between the two is finished by recovery, never undone. */
-export async function commitActivatedOrcadSlot(options: {
-  slotOpts: OrcadSlotOptions
+export async function commitActivatedLoftdSlot(options: {
+  slotOpts: LoftdSlotOptions
   userDataPath: string
-  intent: OrcadPendingActivationIntent
-  recordBefore: OrcadActivationRecord
-  snapshot: OrcadStateSnapshot | null
-  transaction: OrcadActivateTransaction
+  intent: LoftdPendingActivationIntent
+  recordBefore: LoftdActivationRecord
+  snapshot: LoftdStateSnapshot | null
+  transaction: LoftdActivateTransaction
   /** The base build a first cutover replaces; boot rollback returns to it only against this identity. */
-  previousBase: OrcadBaseIdentity | undefined
+  previousBase: LoftdBaseIdentity | undefined
 }): Promise<void> {
   const now = new Date()
   const recordAfter = withActivatedVersion(
@@ -86,13 +86,13 @@ export async function commitActivatedOrcadSlot(options: {
     options.intent.candidateAppVersion,
     options.previousBase
   )
-  await writeOrcadActivationTransaction(
+  await writeLoftdActivationTransaction(
     options.slotOpts,
-    withOrcadActivationCandidateReady(options.transaction, recordAfter, now)
+    withLoftdActivationCandidateReady(options.transaction, recordAfter, now)
   )
-  await writeOrcadActivationRecord(options.slotOpts, recordAfter)
+  await writeLoftdActivationRecord(options.slotOpts, recordAfter)
   // A notice from an earlier attempt at this version would contradict the commit.
-  await clearOrcadUpdateFailureNotice(options.userDataPath).catch(() => undefined)
+  await clearLoftdUpdateFailureNotice(options.userDataPath).catch(() => undefined)
 }
 
 /**
@@ -100,20 +100,20 @@ export async function commitActivatedOrcadSlot(options: {
  * profile's exclusive admission. If another owner is live or the restore cannot be done, fence,
  * journal and snapshot stay and nothing is started.
  */
-export async function settleUnactivatedOrcadCandidate(options: {
-  slotOpts: OrcadSlotOptions
+export async function settleUnactivatedLoftdCandidate(options: {
+  slotOpts: LoftdSlotOptions
   userDataPath: string
-  intent: OrcadPendingActivationIntent
-  transaction: OrcadActivateTransaction
-  incumbent: OrcadSlotIdentity
+  intent: LoftdPendingActivationIntent
+  transaction: LoftdActivateTransaction
+  incumbent: LoftdSlotIdentity
   /** False while the candidate was never spawned, so there is no state to compare. */
   launched: boolean
-  lock: OrcadActivationLockControl
+  lock: LoftdActivationLockControl
   why: string
 }): Promise<{ restored: true } | { restored: false; reason: string }> {
   const { intent, transaction } = options
   const failure = await putTransactionIncumbentBack(
-    supervisedOrcadRecoveryOptions({ ...options.slotOpts, userDataPath: options.userDataPath }),
+    supervisedLoftdRecoveryOptions({ ...options.slotOpts, userDataPath: options.userDataPath }),
     options.lock,
     {
       transactionStartedAt: transaction.startedAt,
@@ -130,6 +130,6 @@ export async function settleUnactivatedOrcadCandidate(options: {
       `${intent.candidateVersion} is stopped, but the previous build was not restored: ${failure} ` +
       `The activation fence, journal and snapshot ${transaction.snapshot.dirName} are retained.`
     : `Update to ${intent.candidateAppVersion} failed and was rolled back to ${intent.fromVersion}: ${options.why}`
-  await writeOrcadUpdateFailureNotice(options.userDataPath, intent.candidateAppVersion, reason)
+  await writeLoftdUpdateFailureNotice(options.userDataPath, intent.candidateAppVersion, reason)
   return failure ? { restored: false, reason } : { restored: true }
 }

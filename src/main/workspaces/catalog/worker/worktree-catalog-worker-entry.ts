@@ -5,7 +5,7 @@ import { resolveConfiguredWorktreeBasePaths } from '../../../../shared/worktree/
 import { isLegacyRepoForExternalWorktreeVisibility } from '../../../../shared/worktree/visibility/external-worktree-visibility'
 import {
   areRuntimePathsEqual,
-  buildKnownOrcaWorkspaceLayouts,
+  buildKnownLoftWorkspaceLayouts,
   classifyWorktreeOwnership
 } from '../../../../shared/worktree/visibility/ownership'
 import {
@@ -18,7 +18,7 @@ import { collapsePathEqualWorktreeRows } from '../path-equal-worktree-rows'
 import {
   MAX_CACHED_IMPORTED_PATH_REPOS,
   META_FLAG_EXISTS,
-  META_FLAG_STRONG_ORCA,
+  META_FLAG_STRONG_LOFT,
   setBoundedLruEntry,
   type BuildDetectedGitWorktreesRequest,
   type ComputedDetectedGitWorktreeRow,
@@ -63,7 +63,7 @@ export function createWorktreeCatalogWorkerProcessor() {
       nonPrunable,
       (id) => ((metaFlagsById[id] ?? 0) & META_FLAG_EXISTS) !== 0
     )
-    const knownLoftLayouts = buildKnownOrcaWorkspaceLayouts(settings, repo)
+    const knownLoftLayouts = buildKnownLoftWorkspaceLayouts(settings, repo)
     const isLegacyRepoForVisibility = isLegacyRepoForExternalWorktreeVisibility(repo)
     const sourceMatcher = createWorktreeVisibilitySourceMatcher(
       [repo.path, ...liveWorktrees.map((w) => w.path)],
@@ -78,7 +78,7 @@ export function createWorktreeCatalogWorkerProcessor() {
       const ownership = classifyWorktreeOwnership({
         repo,
         worktree: gitWorktree,
-        hasStrongOrcaMeta: ((metaFlagsById[id] ?? 0) & META_FLAG_STRONG_ORCA) !== 0,
+        hasStrongLoftMeta: ((metaFlagsById[id] ?? 0) & META_FLAG_STRONG_LOFT) !== 0,
         settings,
         knownLoftLayouts,
         visibilitySource

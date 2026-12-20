@@ -1,14 +1,14 @@
-import { OrcadInstanceLockError } from './loftd-data-root-privacy'
-import type { OrcadLockRecord } from './loftd-instance-lock-record'
+import { LoftdInstanceLockError } from './loftd-data-root-privacy'
+import type { LoftdLockRecord } from './loftd-instance-lock-record'
 
 export function possiblyReusedPidError(
   lockPath: string,
-  existing: OrcadLockRecord,
+  existing: LoftdLockRecord,
   processName: (pid: number) => string | null
-): OrcadInstanceLockError {
+): LoftdInstanceLockError {
   const name = processName(existing.pid)
   const holder = existing.role === 'desktop' ? 'the Orca desktop app' : 'orcad'
-  return new OrcadInstanceLockError(
+  return new LoftdInstanceLockError(
     'orcad_instance_lock_held',
     `The orcad instance lock at ${lockPath} names pid ${existing.pid}, which is still running ` +
       `(as ${name ? `"${name}"` : 'an unknown program'}). This lock, written by ${holder} at ` +

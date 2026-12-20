@@ -21,7 +21,7 @@ import { ORCHESTRATION_RESET_METHODS } from '../../runtime/rpc/methods/orchestra
 import { resolveStructuredWorkerIdentityForSession } from '../../runtime/orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import { insertStartingDispatchContextRow } from '../../runtime/orchestration/db/dispatch-row-writer'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../../shared/orchestration/orchestration-runtime-capabilities'
-import { isOrcaSessionId } from '../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../shared/agent-session/identity/loft-session-address'
 
 afterEach(settleTeammateRig)
 
@@ -106,14 +106,14 @@ const fromWorkerChat = (worker: {
   paneKey: string
   sessionId: string
 }): DispatchCreator => {
-  if (!isOrcaSessionId(worker.sessionId)) {
+  if (!isLoftSessionId(worker.sessionId)) {
     throw new Error('a worker chat is named by its Orca session id')
   }
   return {
     kind: 'terminal',
     handle: worker.handle,
     paneKey: worker.paneKey,
-    orcaSessionId: worker.sessionId
+    loftSessionId: worker.sessionId
   }
 }
 

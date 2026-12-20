@@ -1,32 +1,32 @@
 /** JSX element factory for the guest `orca` module. Elements are plain data until rendered. */
 
-export const ORCA_ELEMENT = Symbol.for('orca.declarative.element')
+export const LOFT_ELEMENT = Symbol.for('orca.declarative.element')
 export const Fragment = Symbol.for('orca.declarative.fragment')
 
-export type OrcaProps = Record<string, unknown>
+export type LoftProps = Record<string, unknown>
 /** Loosely typed on purpose: author-facing prop types live in the published `orca` typings. */
-export type LoftComponent = (props: OrcaProps) => unknown
-export type OrcaElementType = string | typeof Fragment | LoftComponent
+export type LoftComponent = (props: LoftProps) => unknown
+export type LoftElementType = string | typeof Fragment | LoftComponent
 
 export type LoftElement = {
-  readonly $$typeof: typeof ORCA_ELEMENT
-  readonly type: OrcaElementType
-  readonly props: OrcaProps
+  readonly $$typeof: typeof LOFT_ELEMENT
+  readonly type: LoftElementType
+  readonly props: LoftProps
   readonly key: string | undefined
 }
 
-export function isOrcaElement(value: unknown): value is LoftElement {
+export function isLoftElement(value: unknown): value is LoftElement {
   return (
     typeof value === 'object' &&
     value !== null &&
     '$$typeof' in value &&
-    value.$$typeof === ORCA_ELEMENT
+    value.$$typeof === LOFT_ELEMENT
   )
 }
 
-function createElement(type: OrcaElementType, props: OrcaProps, key: unknown): LoftElement {
+function createElement(type: LoftElementType, props: LoftProps, key: unknown): LoftElement {
   return Object.freeze({
-    $$typeof: ORCA_ELEMENT,
+    $$typeof: LOFT_ELEMENT,
     type,
     props,
     key: key === undefined || key === null ? undefined : String(key)
@@ -34,15 +34,15 @@ function createElement(type: OrcaElementType, props: OrcaProps, key: unknown): L
 }
 
 /** Automatic runtime (`jsx`/`jsxs`/`jsxDEV`): children arrive inside `props`. */
-export function jsx(type: OrcaElementType, props: OrcaProps | null, key?: unknown): LoftElement {
+export function jsx(type: LoftElementType, props: LoftProps | null, key?: unknown): LoftElement {
   const { key: propKey, ...rest } = props ?? {}
   return createElement(type, rest, key ?? propKey)
 }
 
 /** Classic runtime (`h`, `jsxFactory`): children arrive as trailing arguments. */
 export function h(
-  type: OrcaElementType,
-  props: OrcaProps | null,
+  type: LoftElementType,
+  props: LoftProps | null,
   ...children: unknown[]
 ): LoftElement {
   const { key, ...rest } = props ?? {}

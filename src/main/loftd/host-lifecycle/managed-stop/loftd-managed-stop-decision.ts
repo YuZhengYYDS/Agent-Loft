@@ -3,41 +3,41 @@ import { linkSync, rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
 import {
-  OrcadManagedStopDecisionSchema,
-  OrcadManagedStopRequestSchema,
-  type OrcadManagedStopDecision,
-  type OrcadManagedStopRequest
+  LoftdManagedStopDecisionSchema,
+  LoftdManagedStopRequestSchema,
+  type LoftdManagedStopDecision,
+  type LoftdManagedStopRequest
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
-import { orcadStopReceiptPath, readOrcadStopReceipt } from './loftd-completed-stop-receipt'
+import { loftdStopReceiptPath, readLoftdStopReceipt } from './loftd-completed-stop-receipt'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import { LEGACY_LOFTD_STOP_DECISION_KIND } from '../../../../shared/legacy/orca-persisted-names'
 
-type OrcadManagedStopDecisionValue = OrcadManagedStopDecision['decision']
+type LoftdManagedStopDecisionValue = LoftdManagedStopDecision['decision']
 
-export function readOrcadManagedStopDecision(
-  request: OrcadManagedStopRequest
-): OrcadManagedStopDecisionValue | null {
-  return readOrcadStopReceipt(request, 'decision', OrcadManagedStopDecisionSchema)?.decision ?? null
+export function readLoftdManagedStopDecision(
+  request: LoftdManagedStopRequest
+): LoftdManagedStopDecisionValue | null {
+  return readLoftdStopReceipt(request, 'decision', LoftdManagedStopDecisionSchema)?.decision ?? null
 }
 
-export function claimOrcadManagedStopDecision(
-  input: OrcadManagedStopRequest,
-  decision: OrcadManagedStopDecisionValue
-): OrcadManagedStopDecisionValue
-export function claimOrcadManagedStopDecision(
-  input: OrcadManagedStopRequest,
-  decision: OrcadManagedStopDecisionValue,
+export function claimLoftdManagedStopDecision(
+  input: LoftdManagedStopRequest,
+  decision: LoftdManagedStopDecisionValue
+): LoftdManagedStopDecisionValue
+export function claimLoftdManagedStopDecision(
+  input: LoftdManagedStopRequest,
+  decision: LoftdManagedStopDecisionValue,
   mayClaim: () => boolean
-): OrcadManagedStopDecisionValue | null
-export function claimOrcadManagedStopDecision(
-  input: OrcadManagedStopRequest,
-  decision: OrcadManagedStopDecisionValue,
+): LoftdManagedStopDecisionValue | null
+export function claimLoftdManagedStopDecision(
+  input: LoftdManagedStopRequest,
+  decision: LoftdManagedStopDecisionValue,
   mayClaim?: () => boolean
-): OrcadManagedStopDecisionValue | null {
-  const request = OrcadManagedStopRequestSchema.parse(input)
-  const path = orcadStopReceiptPath(request, 'decision')
+): LoftdManagedStopDecisionValue | null {
+  const request = LoftdManagedStopRequestSchema.parse(input)
+  const path = loftdStopReceiptPath(request, 'decision')
   const staged = `${path}.${process.pid}.${randomUUID()}.staged`
-  const record: OrcadManagedStopDecision = {
+  const record: LoftdManagedStopDecision = {
     schemaVersion: 1,
     kind: LEGACY_LOFTD_STOP_DECISION_KIND,
     request,
@@ -60,7 +60,7 @@ export function claimOrcadManagedStopDecision(
       }
     }
     // Expiration prevents a new claim. A committed decision still owns the stop.
-    const standing = readOrcadManagedStopDecision(request)
+    const standing = readLoftdManagedStopDecision(request)
     if (!standing && canClaim) {
       throw new Error('orcad_managed_stop_decision_unverifiable')
     }

@@ -1,5 +1,5 @@
 import {
-  canSourceOwnerOpenInOrca,
+  canSourceOwnerOpenInLoft,
   type HttpLinkActionDestinations
 } from '@/lib/browser/navigation/http-link-destinations'
 import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-routing'
@@ -32,7 +32,7 @@ export function getTerminalFileOpenHint(showActions = true): string {
       )
 }
 
-export function getTerminalOrcaFileOpenHint(showActions = true): string {
+export function getTerminalLoftFileOpenHint(showActions = true): string {
   if (isMacPlatform()) {
     return showActions
       ? translate(
@@ -86,20 +86,20 @@ export function terminalUrlOpenHintOptionsFor(
   sourceOwner?: HttpLinkSourceOwner,
   canOpenOwnedBrowser = false
 ): TerminalUrlOpenHintOptions {
-  const sourceCanOpenInOrca = sourceOwner
-    ? canSourceOwnerOpenInOrca(sourceOwner, canOpenOwnedBrowser)
+  const sourceCanOpenInLoft = sourceOwner
+    ? canSourceOwnerOpenInLoft(sourceOwner, canOpenOwnedBrowser)
     : !settings?.activeRuntimeEnvironmentId?.trim()
   return {
     openLinksInApp: settings?.openLinksInApp === true,
-    modifierInverts: settings?.openLinksInAppModifierInverts === true && sourceCanOpenInOrca
+    modifierInverts: settings?.openLinksInAppModifierInverts === true && sourceCanOpenInLoft
   }
 }
 
 // With inversion, Shift means the other destination; name the resolved one instead of always promising the system browser.
 export function getTerminalUrlOpenHint(options: TerminalUrlOpenHintOptions = {}): string {
-  const invertsToOrca = options.modifierInverts === true && options.openLinksInApp !== true
+  const invertsToLoft = options.modifierInverts === true && options.openLinksInApp !== true
   const showActions = options.showActions !== false
-  if (invertsToOrca) {
+  if (invertsToLoft) {
     if (isMacPlatform()) {
       return showActions
         ? translate(
@@ -156,7 +156,7 @@ export function getTerminalUrlSystemBrowserHint(): string {
 }
 
 // Invert the hint too when plain click already opens the system browser.
-export function getTerminalUrlOrcaBrowserHint(): string {
+export function getTerminalUrlLoftBrowserHint(): string {
   return isMacPlatform()
     ? translate(
         'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyMac',

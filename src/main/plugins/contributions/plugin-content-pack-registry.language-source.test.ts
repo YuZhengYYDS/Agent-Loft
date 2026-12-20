@@ -209,8 +209,8 @@ describe('language packs when the English source is unavailable', () => {
     ).toBe(false)
     expect(service.contentPacks.error('samples.charlie')).not.toBeNull()
 
-    const { createOrcaI18n } = await import('../../../shared/i18n/loft-i18n-instance')
-    const i18n = createOrcaI18n({ loadCatalog: () => undefined, englishResources: {} })
+    const { createLoftI18n } = await import('../../../shared/i18n/loft-i18n-instance')
+    const i18n = createLoftI18n({ loadCatalog: () => undefined, englishResources: {} })
     i18n.setPluginLanguagePacks(service.contentPacks.languagePacks.list())
     expect(i18n.resolveResourceLanguage('plugin:samples.alpha/pt-BR')).toBe('en')
 

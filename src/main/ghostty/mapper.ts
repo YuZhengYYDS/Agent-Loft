@@ -93,7 +93,7 @@ const GHOSTTY_BLANK_RESETS_TO_DEFAULT: ReadonlySet<string> = new Set([
   'unfocused-split-opacity'
 ])
 
-export function mapGhosttyToOrca(
+export function mapGhosttyToLoft(
   parsed: Record<string, string | string[]>,
   isMacOS = process.platform === 'darwin'
 ): {

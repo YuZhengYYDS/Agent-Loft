@@ -1,28 +1,28 @@
-import { evaluateOrcadActivation, type OrcadActivationExpectation } from './loftd-activation-gate'
+import { evaluateLoftdActivation, type LoftdActivationExpectation } from './loftd-activation-gate'
 import {
-  orcadLivenessProbeCommand,
-  parseOrcadLiveness,
-  type OrcadLaunchSpec,
-  type OrcadReadinessParse
+  loftdLivenessProbeCommand,
+  parseLoftdLiveness,
+  type LoftdLaunchSpec,
+  type LoftdReadinessParse
 } from '../install/loftd-remote-launch'
 import {
-  execOrcadRemote,
-  launchOrcadAndAwaitReadiness,
-  type OrcadRemoteExecTarget
+  execLoftdRemote,
+  launchLoftdAndAwaitReadiness,
+  type LoftdRemoteExecTarget
 } from '../install/loftd-remote-runtime-control'
 import {
-  parseOrcadReadinessWaitOutput,
-  readOrcadReadinessNowCommand
+  parseLoftdReadinessWaitOutput,
+  readLoftdReadinessNowCommand
 } from '../install/loftd-remote-readiness-wait'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { withOrcadLogTail } from '../install/loftd-remote-log-tail'
+import { withLoftdLogTail } from '../install/loftd-remote-log-tail'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
-type OrcadReadinessFailureVerdict = 'exited' | 'unverifiable' | 'rejected'
+type LoftdReadinessFailureVerdict = 'exited' | 'unverifiable' | 'rejected'
 
-export class OrcadActiveReadinessError extends Error {
+export class LoftdActiveReadinessError extends Error {
   constructor(
-    readonly verdict: OrcadReadinessFailureVerdict,
+    readonly verdict: LoftdReadinessFailureVerdict,
     message: string
   ) {
     super(message)
@@ -31,9 +31,9 @@ export class OrcadActiveReadinessError extends Error {
 }
 
 /** A launched orcad that did not publish acceptable readiness; inspection failures stay the base error. */
-export class OrcadLaunchReadinessError extends OrcadActiveReadinessError {
+export class LoftdLaunchReadinessError extends LoftdActiveReadinessError {
   constructor(
-    verdict: OrcadReadinessFailureVerdict,
+    verdict: LoftdReadinessFailureVerdict,
     message: string,
     /** A setup deferral code, when the host proved why the launch failed. */
     readonly code?: string
@@ -44,33 +44,33 @@ export class OrcadLaunchReadinessError extends OrcadActiveReadinessError {
 }
 
 function gatedReadiness(
-  parsed: OrcadReadinessParse,
-  expectation: OrcadActivationExpectation,
+  parsed: LoftdReadinessParse,
+  expectation: LoftdActivationExpectation,
   label: string
 ): ServeReadiness {
   const readiness = parsed.state === 'ready' ? parsed.readiness : null
-  const verdict = evaluateOrcadActivation(readiness, expectation)
+  const verdict = evaluateLoftdActivation(readiness, expectation)
   if (verdict.decision === 'reject') {
-    throw new OrcadActiveReadinessError(
+    throw new LoftdActiveReadinessError(
       'rejected',
       `${label} failed its readiness check: ${verdict.reason}`
     )
   }
   if (!readiness) {
-    throw new OrcadActiveReadinessError(
+    throw new LoftdActiveReadinessError(
       'rejected',
       `${label} passed activation without a readiness payload.`
     )
   }
-  const coverage = orcadDaemonCoverageRefusal(readiness)
+  const coverage = loftdDaemonCoverageRefusal(readiness)
   if (coverage) {
-    throw new OrcadActiveReadinessError('rejected', `${label} ${coverage}`)
+    throw new LoftdActiveReadinessError('rejected', `${label} ${coverage}`)
   }
   return readiness
 }
 
 /** Require PTY self-test coverage, or handshake on platforms that cannot spawn-probe. Older slots without coverage metadata retain the identity-only gate. */
-function orcadDaemonCoverageRefusal(readiness: ServeReadiness): string | null {
+function loftdDaemonCoverageRefusal(readiness: ServeReadiness): string | null {
   const health = readiness.health
   const coverage = health?.terminalDaemon?.selfTest?.coverage
   if (!health || coverage === undefined || coverage === 'pty-spawn') {
@@ -85,79 +85,79 @@ function orcadDaemonCoverageRefusal(readiness: ServeReadiness): string | null {
   )
 }
 
-export async function probeActiveOrcadReadiness(
-  target: OrcadRemoteExecTarget & { remoteInstallDir: string },
-  expectation: OrcadActivationExpectation
+export async function probeActiveLoftdReadiness(
+  target: LoftdRemoteExecTarget & { remoteInstallDir: string },
+  expectation: LoftdActivationExpectation
 ): Promise<ServeReadiness> {
-  assertActiveOrcadLive(
-    await execOrcadRemote(target, orcadLivenessProbeCommand(target.host, target.remoteInstallDir)),
+  assertActiveLoftdLive(
+    await execLoftdRemote(target, loftdLivenessProbeCommand(target.host, target.remoteInstallDir)),
     expectation
   )
-  return activeOrcadReadinessFromOutput(
+  return activeLoftdReadinessFromOutput(
     target.host,
-    await execOrcadRemote(
+    await execLoftdRemote(
       target,
-      readOrcadReadinessNowCommand(target.host, target.remoteInstallDir)
+      readLoftdReadinessNowCommand(target.host, target.remoteInstallDir)
     ),
     expectation
   )
 }
 
 /** Throws unless the liveness probe's answer proves the active slot's process is running. */
-export function assertActiveOrcadLive(
+export function assertActiveLoftdLive(
   livenessOutput: string,
-  expectation: OrcadActivationExpectation
+  expectation: LoftdActivationExpectation
 ): void {
-  const liveness = parseOrcadLiveness(livenessOutput)
+  const liveness = parseLoftdLiveness(livenessOutput)
   if (liveness === 'DEAD') {
-    throw new OrcadActiveReadinessError(
+    throw new LoftdActiveReadinessError(
       'exited',
       `orcad ${expectation.fullVersion} is recorded active but its process has exited.`
     )
   }
   if (liveness === 'NEVER_LAUNCHED') {
-    throw new OrcadActiveReadinessError(
+    throw new LoftdActiveReadinessError(
       'exited',
       `orcad ${expectation.fullVersion} is recorded active but was never started from its install directory.`
     )
   }
   if (liveness !== 'LIVE') {
-    throw new OrcadActiveReadinessError(
+    throw new LoftdActiveReadinessError(
       'unverifiable',
       `orcad ${expectation.fullVersion} process state is unverifiable.`
     )
   }
 }
 
-export function activeOrcadReadinessFromOutput(
+export function activeLoftdReadinessFromOutput(
   host: RemoteHostPlatform,
   readinessOutput: string,
-  expectation: OrcadActivationExpectation
+  expectation: LoftdActivationExpectation
 ): ServeReadiness {
   return gatedReadiness(
-    parseOrcadReadinessWaitOutput(host, readinessOutput),
+    parseLoftdReadinessWaitOutput(host, readinessOutput),
     expectation,
     'The active orcad'
   )
 }
 
 /** Accept recovery/rollback launches only when they prove the expected build. */
-export async function launchOrcadSlotAndAwaitReadiness(
-  target: OrcadRemoteExecTarget & {
+export async function launchLoftdSlotAndAwaitReadiness(
+  target: LoftdRemoteExecTarget & {
     readinessTimeoutMs?: number
     sleep?: (ms: number) => Promise<void>
   },
-  spec: OrcadLaunchSpec,
-  expectation: OrcadActivationExpectation
+  spec: LoftdLaunchSpec,
+  expectation: LoftdActivationExpectation
 ): Promise<ServeReadiness> {
-  const parsed = await launchOrcadAndAwaitReadiness(target, spec)
+  const parsed = await launchLoftdAndAwaitReadiness(target, spec)
   try {
     return gatedReadiness(parsed, expectation, `orcad ${spec.fullVersion}`)
   } catch (error) {
-    if (!(error instanceof OrcadActiveReadinessError)) {
+    if (!(error instanceof LoftdActiveReadinessError)) {
       throw error
     }
-    const message = await withOrcadLogTail(target, spec.remoteInstallDir, error.message)
-    throw new OrcadLaunchReadinessError(error.verdict, message)
+    const message = await withLoftdLogTail(target, spec.remoteInstallDir, error.message)
+    throw new LoftdLaunchReadinessError(error.verdict, message)
   }
 }

@@ -1,7 +1,7 @@
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 
 type RegistrationRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'registerOwnedSubscriptionCleanup'
   | 'subscribeToPtyExit'
   | 'handleMobileSubscribe'

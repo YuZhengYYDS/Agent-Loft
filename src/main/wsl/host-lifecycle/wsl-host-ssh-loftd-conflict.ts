@@ -7,7 +7,7 @@ import {
   getPreferredPairingOffer,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { wslHostAddRefusal } from './wsl-host-add-admission'
 
@@ -15,15 +15,15 @@ import { wslHostAddRefusal } from './wsl-host-add-admission'
 export const ORCAD_PUBLIC_KEY_SED = `sed -n 's/.*"publicKeyB64"[[:space:]]*:[[:space:]]*"\\([A-Za-z0-9+/=]*\\)".*/\\1/p'`
 
 /** `home`'s orcad public key; the private key never leaves the distro. */
-export function orcadPublicKeyCommand(home: string): string {
+export function loftdPublicKeyCommand(home: string): string {
   // The redirect feeds sed, never head: head would print the file's raw first line.
   return `${ORCAD_PUBLIC_KEY_SED} < "${home}/.orca/${E2EE_KEYPAIR_FILENAME}" 2>/dev/null | head -n 1`
 }
 
-const READ_PUBLIC_KEY = orcadPublicKeyCommand('$HOME')
+const READ_PUBLIC_KEY = loftdPublicKeyCommand('$HOME')
 
-export async function readWslDistroOrcadPublicKey(
-  transport: OrcadHostTransport,
+export async function readWslDistroLoftdPublicKey(
+  transport: LoftdHostTransport,
   signal?: AbortSignal
 ): Promise<string | null> {
   const key = (await execCommand(transport, READ_PUBLIC_KEY, { signal })).trim()
@@ -31,7 +31,7 @@ export async function readWslDistroOrcadPublicKey(
 }
 
 /** A non-WSL server this desktop pairs with that is the distro's own orcad, if any. */
-export function findServerSharingWslOrcad(
+export function findServerSharingWslLoftd(
   environments: readonly KnownRuntimeEnvironment[],
   distroPublicKeyB64: string | null
 ): KnownRuntimeEnvironment | null {
@@ -41,7 +41,7 @@ export function findServerSharingWslOrcad(
   return (
     environments.find(
       (environment) =>
-        environment.orcadDeployment?.kind !== 'wsl' &&
+        environment.loftdDeployment?.kind !== 'wsl' &&
         getPreferredPairingOffer(environment).publicKeyB64 === distroPublicKeyB64
     ) ?? null
   )
@@ -54,7 +54,7 @@ export async function wslHostSshManagedRefusal(
   readPublicKey: (distro: string) => Promise<string | null>
 ): Promise<Extract<WslHostAddResult, { ok: false }> | null> {
   try {
-    const sharing = findServerSharingWslOrcad(
+    const sharing = findServerSharingWslLoftd(
       // A conflict check before an add: a crash-zeroed list (#18766) must read as empty here.
       await listEnvironments(userDataPath, { recoverBlankStore: true }),
       await readPublicKey(distro)

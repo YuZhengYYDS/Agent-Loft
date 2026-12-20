@@ -38,7 +38,7 @@ const wslEnvironment: PublicKnownRuntimeEnvironment = {
     }
   ],
   preferredEndpointId: 'ws',
-  orcadDeployment: {
+  loftdDeployment: {
     kind: 'wsl',
     distro: 'Ubuntu',
     localPort: 1,

@@ -50,7 +50,7 @@ function isEqualToOrInside(candidate: string, parent: string): boolean {
   )
 }
 
-function knownOrcaUserDataDirs(): string[] {
+function knownLoftUserDataDirs(): string[] {
   if (process.platform === 'darwin') {
     const appSupport = path.join(homedir(), 'Library', 'Application Support')
     return [
@@ -83,7 +83,7 @@ function assertDisposableRoot(rootDir: string): void {
   if (!isEqualToOrInside(rootDir, tempRoot)) {
     throw new Error('Daemon-generation fixture escaped the OS temporary directory')
   }
-  for (const userDataDir of knownOrcaUserDataDirs()) {
+  for (const userDataDir of knownLoftUserDataDirs()) {
     if (isEqualToOrInside(rootDir, userDataDir)) {
       throw new Error('Refusing daemon-generation fixture inside real Orca user data')
     }

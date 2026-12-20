@@ -1,7 +1,7 @@
 import { webContents } from 'electron'
 import { BrowserCertificateTrustController } from '../../certificate-trust/browser-certificate-trust-controller'
 import '../../../../shared/loft-profiles/constants'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
+import { LOFT_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
 import { normalizeBrowserNavigationUrl } from '../../../../shared/browser/navigation/browser-url'
 // oxlint-disable-next-line import/no-cycle -- browser subsystem singleton hub (browserManager); breaking it needs DI and test-mock updates, left for a human
 import { BrowserManagerEventForwarding } from './browser-manager-event-forwarding'
@@ -9,7 +9,7 @@ import { BrowserManagerEventForwarding } from './browser-manager-event-forwardin
 type OpenLinkInTab = (url: string, activate: boolean) => void
 
 export class BrowserManager extends BrowserManagerEventForwarding {
-  protected openLinkInOrcaTab(
+  protected openLinkInLoftTab(
     browserTabId: string,
     rawUrl: string,
     activate?: boolean,
@@ -33,7 +33,7 @@ export class BrowserManager extends BrowserManagerEventForwarding {
       return false
     }
     const normalizedUrl = normalizeBrowserNavigationUrl(rawUrl)
-    if (!normalizedUrl || normalizedUrl === ORCA_BROWSER_BLANK_URL) {
+    if (!normalizedUrl || normalizedUrl === LOFT_BROWSER_BLANK_URL) {
       return false
     }
     open(normalizedUrl, activate !== false)

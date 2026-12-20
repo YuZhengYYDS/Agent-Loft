@@ -1,7 +1,7 @@
 /** Main's on-demand move registration without pulling startup recovery modules. */
 import { BrowserWindow } from 'electron'
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { activeBrowserRoutePartitionOrcaProfileId } from '../../../browser/routing/partitions/browser-route-partition-binding-runtime'
+import { activeBrowserRoutePartitionLoftProfileId } from '../../../browser/routing/partitions/browser-route-partition-binding-runtime'
 import { browserSessionRegistry } from '../../../browser/sessions/profiles/browser-session-registry'
 import { browserSessionsInitialized } from '../../../browser/sessions/browser-session-startup'
 import {
@@ -21,7 +21,7 @@ export function productionWslMoveBrowserCookieCopyDependencies(
     sessionsReady: () =>
       browserSessionsInitialized() &&
       BrowserWindow.getAllWindows().some((window) => !window.isDestroyed()),
-    orcaProfileId: activeBrowserRoutePartitionOrcaProfileId,
+    loftProfileId: activeBrowserRoutePartitionLoftProfileId,
     listEnvironments: async () => await listEnvironments(userDataPath),
     listBrowserProfiles: () => browserSessionRegistry.listProfiles(),
     resolveHostStorage: wslHostBrowserRouteStorage,

@@ -17,7 +17,7 @@ import type {
   DesktopBrowserBridgeFileReadParams
 } from '../../../shared/browser/client-hosting/desktop-browser-bridge-file-transfer-protocol'
 import { readLocalFileRange } from '../../filesystem/local-file-io/local-file-range-read'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
+import { LOFTD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
 import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 import { DesktopBrowserBridgeHostDownloads } from './desktop-browser-bridge-host-downloads'
 
@@ -307,8 +307,8 @@ export function isManagedDesktopBrowserBridgeHostEnv(
 ): boolean {
   return (
     Boolean(
-      env.AGENT_LOFT_ORCAD_MANAGED_ACTIVATION_ROOT ?? env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]
-    ) && (env.AGENT_LOFT_WSL_ORCAD_HOST ?? env[ORCAD_WSL_HOST_ENV]) !== '1'
+      env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]
+    ) && (env.AGENT_LOFT_WSL_LOFTD_HOST ?? env[ORCAD_WSL_HOST_ENV]) !== '1'
   )
 }
 

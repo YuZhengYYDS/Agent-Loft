@@ -47,12 +47,12 @@ export function getSystemCodexHomePath(): string {
 }
 
 /** Path only; use when a read-only caller must not materialize the mirror. */
-export function resolveOrcaManagedCodexHomePath(): string {
-  return join(getOrcaUserDataPath(), 'codex-runtime-home', 'home')
+export function resolveLoftManagedCodexHomePath(): string {
+  return join(getLoftUserDataPath(), 'codex-runtime-home', 'home')
 }
 
-export function getOrcaManagedCodexHomePath(): string {
-  const managedHomePath = resolveOrcaManagedCodexHomePath()
+export function getLoftManagedCodexHomePath(): string {
+  const managedHomePath = resolveLoftManagedCodexHomePath()
   mkdirSync(managedHomePath, { recursive: true })
   return managedHomePath
 }
@@ -63,7 +63,7 @@ export function getLocalCodexTrustConfigFiles(
   launchCodexHome?: string | null
 ): string[] {
   const files = [
-    join(getOrcaManagedCodexHomePath(), 'config.toml'),
+    join(getLoftManagedCodexHomePath(), 'config.toml'),
     // Managed accounts launch on their own CODEX_HOME, the only config that launch reads (#27235).
     ...(launchCodexHome ? [join(launchCodexHome, 'config.toml')] : []),
     join(agentHome, '.codex', 'config.toml')
@@ -72,10 +72,10 @@ export function getLocalCodexTrustConfigFiles(
 }
 
 export function getCodexSessionBackfillStateDirPath(): string {
-  return join(getOrcaUserDataPath(), 'codex-session-backfill')
+  return join(getLoftUserDataPath(), 'codex-session-backfill')
 }
 
-export function getOrcaUserDataPath(): string {
+export function getLoftUserDataPath(): string {
   const selectedOverride = process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH
   if (selectedOverride) {
     return selectedOverride
@@ -92,7 +92,7 @@ export function getOrcaUserDataPath(): string {
 }
 
 export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string): void {
-  const targetHome = managedHomePath ?? getOrcaManagedCodexHomePath()
+  const targetHome = managedHomePath ?? getLoftManagedCodexHomePath()
   const systemHomePath = getSystemCodexHomePath()
   for (const entryName of CODEX_SYSTEM_RESOURCE_ENTRIES) {
     linkSystemCodexResource(systemHomePath, targetHome, entryName)

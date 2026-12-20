@@ -1,20 +1,20 @@
 /** Reclaim this desktop's exited-holder lock early only with unchanged token/instance and three quiet heartbeats (BUG-23). sshd can outlive the desktop: fence takeover also requires an absent mutation lock, holds it during the steal, and makes admitted mutations recheck ownership. */
 import {
   ORCAD_FENCE_OWNER_FILENAME,
-  posixOrcadFenceOwnedTest
+  posixLoftdFenceOwnedTest
 } from './loftd-activation-fence-scope'
 import {
-  forgetHeldOrcadFence,
-  orcadFenceTokensHeldByExitedProcesses
+  forgetHeldLoftdFence,
+  loftdFenceTokensHeldByExitedProcesses
 } from './loftd-held-fence-tokens'
-import { readBoundedOrcadRemoteRecord } from '../install/loftd-remote-record-file'
+import { readBoundedLoftdRemoteRecord } from '../install/loftd-remote-record-file'
 import {
-  execOrcadRemote,
-  type OrcadRemoteExecTarget
+  execLoftdRemote,
+  type LoftdRemoteExecTarget
 } from '../install/loftd-remote-runtime-control'
 import {
-  installOrcadWindowsHostScript,
-  orcadWindowsHostOpCommand
+  installLoftdWindowsHostScript,
+  loftdWindowsHostOpCommand
 } from '../install/loftd-remote-windows-node'
 import {
   ORCAD_EXITED_OWN_LOCK_QUIET_SECONDS,
@@ -31,12 +31,12 @@ const MAX_WINDOWS_CANDIDATES = 16
 type ExitedOwnLockScope = { baseDir: string; guardsStateMutation: boolean }
 
 export function exitedOwnLockProof(
-  target: OrcadRemoteExecTarget,
+  target: LoftdRemoteExecTarget,
   scope: ExitedOwnLockScope
 ): InstallLockExitedOwnerProof {
   return {
     find: (lockDir) => findExitedOwnLockToken(target, lockDir, scope),
-    reclaimed: forgetHeldOrcadFence,
+    reclaimed: forgetHeldLoftdFence,
     quietSeconds: ORCAD_EXITED_OWN_LOCK_QUIET_SECONDS,
     mutationLock: mutationLockOf(target, scope) ?? undefined
   }
@@ -44,11 +44,11 @@ export function exitedOwnLockProof(
 
 /** Return an exited local holder's token only while the lock still names it; null leaves normal stale-lock arbitration. */
 export async function findExitedOwnLockToken(
-  target: OrcadRemoteExecTarget,
+  target: LoftdRemoteExecTarget,
   lockDir: string,
   scope: ExitedOwnLockScope
 ): Promise<string | null> {
-  const exited = orcadFenceTokensHeldByExitedProcesses()
+  const exited = loftdFenceTokensHeldByExitedProcesses()
   if (exited.length === 0) {
     return null
   }
@@ -63,19 +63,19 @@ export async function findExitedOwnLockToken(
   }
 }
 
-function mutationLockOf(target: OrcadRemoteExecTarget, scope: ExitedOwnLockScope): string | null {
+function mutationLockOf(target: LoftdRemoteExecTarget, scope: ExitedOwnLockScope): string | null {
   return scope.guardsStateMutation
     ? joinRemotePath(target.host, scope.baseDir, ORCAD_STATE_MUTATION_LOCK_DIRNAME)
     : null
 }
 
 async function findOnPosix(
-  target: OrcadRemoteExecTarget,
+  target: LoftdRemoteExecTarget,
   lockDir: string,
   scope: ExitedOwnLockScope,
   exited: string[]
 ): Promise<string | null> {
-  const owner = await readBoundedOrcadRemoteRecord(
+  const owner = await readBoundedLoftdRemoteRecord(
     target,
     joinRemotePath(target.host, lockDir, ORCAD_FENCE_OWNER_FILENAME),
     64
@@ -85,17 +85,17 @@ async function findOnPosix(
     return null
   }
   const command = exitedOwnLockCheckCommand({ lockDir, token }, mutationLockOf(target, scope))
-  return (await execOrcadRemote(target, command)).trim() === 'EXITED_OWNER' ? token : null
+  return (await execLoftdRemote(target, command)).trim() === 'EXITED_OWNER' ? token : null
 }
 
 /** Read ownership in the host script so one node.exe invocation returns the proven token. */
 async function findOnWindows(
-  target: OrcadRemoteExecTarget,
+  target: LoftdRemoteExecTarget,
   lockDir: string,
   scope: ExitedOwnLockScope,
   exited: string[]
 ): Promise<string | null> {
-  const command = orcadWindowsHostOpCommand(target.host, scope.baseDir, 'fence-exited-owner', [
+  const command = loftdWindowsHostOpCommand(target.host, scope.baseDir, 'fence-exited-owner', [
     lockDir,
     scope.guardsStateMutation ? '1' : '0',
     ...exited
@@ -104,8 +104,8 @@ async function findOnWindows(
   if (command.length > CMD_EXE_COMMAND_LINE_MAX_CHARS) {
     return null
   }
-  await installOrcadWindowsHostScript(target, scope.baseDir)
-  const output = await execOrcadRemote(target, command)
+  await installLoftdWindowsHostScript(target, scope.baseDir)
+  const output = await execLoftdRemote(target, command)
   const match = /^EXITED_OWNER (\S+)$/u.exec(output.trim().split(/\r?\n/u).at(-1) ?? '')
   return match ? match[1] : null
 }
@@ -117,7 +117,7 @@ function exitedOwnLockCheckCommand(
   const quiet = (path: string): string =>
     `[ -n "$(find ${path} -maxdepth 0 -mmin +${ORCAD_EXITED_OWN_LOCK_QUIET_SECONDS / 60} 2>/dev/null)" ]`
   return [
-    `${posixOrcadFenceOwnedTest(lock)} && ${quiet(quotePosixShell(lock.lockDir))} || exit 0;`,
+    `${posixLoftdFenceOwnedTest(lock)} && ${quiet(quotePosixShell(lock.lockDir))} || exit 0;`,
     ...(mutationLock
       ? [
           // Refuse any mutation lock, matching the steal's absent-lock requirement.

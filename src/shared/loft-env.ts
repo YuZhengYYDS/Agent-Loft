@@ -53,7 +53,7 @@ export function singleCredentials(env: Record<string, string | undefined>): void
 }
 
 // Upstream binaries pinned to 1.6.1 or taken from the Orca runtime read these names.
-export const KEPT_ORCA_ENV: ReadonlySet<string> = new Set([
+export const KEPT_LOFT_ENV: ReadonlySet<string> = new Set([
   'ORCA_COMPUTER_USE_SCK_SCREENSHOTS',
   'ORCA_COMPUTER_USE_SELF_RESPONSIBLE',
   'ORCA_PROVIDER_TREE',
@@ -66,7 +66,7 @@ export const KEPT_ORCA_ENV: ReadonlySet<string> = new Set([
 ])
 
 export function agentLoftEnvName(name: string): string {
-  return name.startsWith('ORCA_') && !KEPT_ORCA_ENV.has(name) ? `AGENT_LOFT_${name.slice(5)}` : name
+  return name.startsWith('ORCA_') && !KEPT_LOFT_ENV.has(name) ? `AGENT_LOFT_${name.slice(5)}` : name
 }
 
 // Generated code reads AGENT_LOFT_X first, then ORCA_X from a terminal opened before 1.7.1.

@@ -6,7 +6,7 @@ import {
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import { pluginCatalogReleaseSchema, type PluginCatalogRelease } from './plugin-catalog-release'
-import { satisfiesOrcaEngineRange } from '../manifest/plugin-manifest-engine-range'
+import { satisfiesLoftEngineRange } from '../manifest/plugin-manifest-engine-range'
 import {
   catalogV2GitSourceSchema,
   marketplaceCategorySchema,
@@ -193,12 +193,12 @@ export function selectPluginCatalogRelease(
   hostVersion: string
 ): PluginCatalogRelease | undefined {
   const installable = releases.find((release) =>
-    satisfiesOrcaEngineRange(hostVersion, `>=${release.minimumOrca}`)
+    satisfiesLoftEngineRange(hostVersion, `>=${release.minimumLoft}`)
   )
   if (installable) {
     return installable
   }
   return [...releases].sort((a, b) =>
-    satisfiesOrcaEngineRange(a.minimumOrca, `>=${b.minimumOrca}`) ? 1 : -1
+    satisfiesLoftEngineRange(a.minimumLoft, `>=${b.minimumLoft}`) ? 1 : -1
   )[0]
 }

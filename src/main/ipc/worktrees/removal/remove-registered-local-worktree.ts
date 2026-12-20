@@ -25,7 +25,7 @@ import { withWorktreeRemoveStageSpan } from '../../../observability/instrumentat
 import { assertNestedWorktreeRemovalApproval } from '../../../workspaces/removal/nested-worktree-removal-plan'
 import { cleanupUnusedWorktreePushTargetRemote } from '../worktree-remote'
 import {
-  runOrcaWorktreeMutation,
+  runLoftWorktreeMutation,
   WORKTREE_REMOVE_MUTATION_MAX_HOLD_MS
 } from '../listing/loft-worktree-mutation-echo'
 import { formatWorktreeRemovalError, isOrphanedWorktreeError } from '../paths/worktree-logic'
@@ -271,7 +271,7 @@ export async function removeRegisteredLocalWorktree(
     }
     const finish = (checkoutDeleteSignal?: AbortSignal) =>
       // Hold structural watcher echoes through Git removal, branch delete, and metadata purge.
-      runOrcaWorktreeMutation(repoId, () => finishBody(checkoutDeleteSignal), {
+      runLoftWorktreeMutation(repoId, () => finishBody(checkoutDeleteSignal), {
         maxHoldMs: WORKTREE_REMOVE_MUTATION_MAX_HOLD_MS
       })
     if (!background) {

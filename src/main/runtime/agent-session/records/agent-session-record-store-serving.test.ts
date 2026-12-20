@@ -13,7 +13,7 @@ import {
   journalDomainDatabasePath
 } from '../../../native-chat/agent-session-journal/database/journal-host-database'
 import { openJournalDatabase } from '../../../native-chat/agent-session-journal/database/journal-database'
-import { acquireOrcadInstanceLock } from '../../../loftd/instance-lock/loftd-instance-lock'
+import { acquireLoftdInstanceLock } from '../../../loftd/instance-lock/loftd-instance-lock'
 import {
   setLegacyJournalRetirementHost,
   type LegacyJournalRetirementEvent
@@ -23,9 +23,9 @@ import { retireAgentSessionRecordStore } from './agent-session-record-store-slot
 import * as startupOpen from './local-agent-session-record-store-startup-open'
 import { chatJournalHostServing } from '../../../startup/runtime-startup/chat-journal-startup'
 import { mainProcessState } from '../../../startup/main-process-state'
-import { startOrcadAgentSessionRecordStoreOpen } from '../../../loftd/host-lifecycle/loftd-lifecycle'
+import { startLoftdAgentSessionRecordStoreOpen } from '../../../loftd/host-lifecycle/loftd-lifecycle'
 import { markHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
-import { OrcaRuntimeWithGetWorktreePs } from '../../workspaces/process-listing/workspace-process-listing'
+import { LoftRuntimeWithGetWorktreePs } from '../../workspaces/process-listing/workspace-process-listing'
 
 const profile = vi.hoisted(() => ({ directory: '' }))
 vi.mock('../../../loft-profiles/profile-storage-paths', () => ({
@@ -56,7 +56,7 @@ it('reaches old-history retirement at serving on empty profiles through both hos
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   const runtime = {
     recordStoreLocation: () => startupOpen.localAgentSessionRecordStoreLocation([], () => []),
-    openAgentSessionRecordStore: OrcaRuntimeWithGetWorktreePs.prototype.openAgentSessionRecordStore,
+    openAgentSessionRecordStore: LoftRuntimeWithGetWorktreePs.prototype.openAgentSessionRecordStore,
     startPullRequestWatches: () => {},
     bots: { enabled: () => false, list: () => [] },
     listOrchestrationWorkerServers: async () => [],
@@ -67,14 +67,14 @@ it('reaches old-history retirement at serving on empty profiles through both hos
   const hosts = [
     async () => chatJournalHostServing(),
     async () => {
-      const handle = await startOrcadAgentSessionRecordStoreOpen(null)
+      const handle = await startLoftdAgentSessionRecordStoreOpen(null)
       handle.serving(runtime)
     }
   ]
   const withProfile = async (run: (filename: string) => Promise<void>) => {
     const root = mkdtempSync(join(tmpdir(), 'orca-old-history-serving-'))
     profile.directory = root
-    const lock = acquireOrcadInstanceLock(root, {
+    const lock = acquireLoftdInstanceLock(root, {
       machineIdentity: () => 'temporary-test-machine',
       startedAtMs: () => null,
       incarnation: () => null

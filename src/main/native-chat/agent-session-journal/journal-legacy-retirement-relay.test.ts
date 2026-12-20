@@ -12,7 +12,7 @@ import { legacyJournalRetirementSchema } from '../../../shared/telemetry/schemas
 import { observeRemoteLegacyJournalRetirement } from '../../ipc/runtime-environments/subscriptions/remote-legacy-journal-retirement'
 import { decodeRuntimeEnvironmentSubscriptionEvents } from '../../ipc/runtime-environments/subscriptions/runtime-environment-subscription-events'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import { CLIENT_EVENT_METHODS } from '../../runtime/rpc/methods/client-events/client-events'
 import { consumeBurstToken } from '../../telemetry/burst-cap'
@@ -91,7 +91,7 @@ it('relays a headless outcome through paired client events only with consent, on
   }
   const dispatcher = new RpcDispatcher({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the client-events dispatcher uses only the runtime identity, settings and subscription callbacks here.
-    runtime: runtime as unknown as OrcaRuntimeService,
+    runtime: runtime as unknown as LoftRuntimeService,
     methods: CLIENT_EVENT_METHODS
   })
   const stops: (() => void)[] = []
@@ -307,7 +307,7 @@ it.each([true, false])(
     try {
       const dispatcher = new RpcDispatcher({
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the claim uses only the runtime identity.
-        runtime: { getRuntimeId: () => 'host' } as unknown as OrcaRuntimeService,
+        runtime: { getRuntimeId: () => 'host' } as unknown as LoftRuntimeService,
         methods: CLIENT_EVENT_METHODS
       })
       const reporter = new LegacyJournalRetirementReporter(
@@ -485,7 +485,7 @@ it('does not offer legacy-journal retirement to a bot-share teammate desktop', a
   }
   const dispatcher = new RpcDispatcher({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: client-events subscribe only reads runtime identity, settings, workspace set, bots list, and cleanup hooks here.
-    runtime: runtime as unknown as OrcaRuntimeService,
+    runtime: runtime as unknown as LoftRuntimeService,
     methods: CLIENT_EVENT_METHODS
   })
   const stopRelay = installLegacyJournalRetirementRelay()
@@ -594,7 +594,7 @@ it('tags local outcomes as local and remote outcomes with remote runtime and hos
     stopRelay = installLegacyJournalRetirementRelay()
     const dispatcher = new RpcDispatcher({
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the claim uses only the runtime identity.
-      runtime: { getRuntimeId: () => 'host' } as unknown as OrcaRuntimeService,
+      runtime: { getRuntimeId: () => 'host' } as unknown as LoftRuntimeService,
       methods: CLIENT_EVENT_METHODS
     })
     const remoteReporter = new LegacyJournalRetirementReporter(

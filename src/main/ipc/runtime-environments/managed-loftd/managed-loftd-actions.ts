@@ -1,23 +1,23 @@
 import {
-  cancelManagedOrcadStop,
-  forgetManagedOrcadEnvironment,
-  forgetRedundantManagedOrcadEnvironment,
-  stopManagedOrcadEnvironment
+  cancelManagedLoftdStop,
+  forgetManagedLoftdEnvironment,
+  forgetRedundantManagedLoftdEnvironment,
+  stopManagedLoftdEnvironment
 } from '../../../managed-server/lifecycle/loftd-runtime-decommission'
-import { getManagedOrcadRuntimeStatus } from '../../../managed-server/lifecycle/loftd-runtime-status'
-import { recoverManagedOrcadEnvironment } from '../../../managed-server/lifecycle/loftd-managed-recovery'
-import { rollbackManagedOrcadEnvironment } from '../../../managed-server/lifecycle/loftd-managed-rollback'
-import { updateManagedOrcadEnvironment } from '../../../managed-server/lifecycle/loftd-runtime-maintenance'
-import { getOrcadSshDeployment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { getManagedLoftdRuntimeStatus } from '../../../managed-server/lifecycle/loftd-runtime-status'
+import { recoverManagedLoftdEnvironment } from '../../../managed-server/lifecycle/loftd-managed-recovery'
+import { rollbackManagedLoftdEnvironment } from '../../../managed-server/lifecycle/loftd-managed-rollback'
+import { updateManagedLoftdEnvironment } from '../../../managed-server/lifecycle/loftd-runtime-maintenance'
+import { getLoftdSshDeployment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import type {
-  OrcadManagedRestartResult,
-  OrcadManagedStaleLockReclaimRequest,
-  OrcadManagedStaleLockReclaimResult
+  LoftdManagedRestartResult,
+  LoftdManagedStaleLockReclaimRequest,
+  LoftdManagedStaleLockReclaimResult
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import { restartManagedOrcadEnvironment } from '../../../managed-server/lifecycle/loftd-managed-launch-session'
-import { forgetManagedOrcadAutomaticFailures } from '../../../managed-server/lifecycle/loftd-managed-tunnel'
-import { runManagedOrcadStaleLockReclaim } from '../../../managed-server/lifecycle/loftd-managed-stale-lock-reclaim'
+import { restartManagedLoftdEnvironment } from '../../../managed-server/lifecycle/loftd-managed-launch-session'
+import { forgetManagedLoftdAutomaticFailures } from '../../../managed-server/lifecycle/loftd-managed-tunnel'
+import { runManagedLoftdStaleLockReclaim } from '../../../managed-server/lifecycle/loftd-managed-stale-lock-reclaim'
 import { clearLaunchSessionNote } from './runtime-environment-managed-tunnel'
 import { forgetLaunchSessionVerdict } from '../../ssh/ssh-host-launch-session-note'
 import {
@@ -32,7 +32,7 @@ import {
   type RemovedServerStore
 } from '../catalog/runtime-environment-removal-cleanup'
 
-export type ManagedOrcadActionOptions = {
+export type ManagedLoftdActionOptions = {
   getUserDataPath: () => string
   getActiveEnvironmentId: () => string | null | undefined
   invalidateTransport: (environmentId: string) => Promise<void> | void
@@ -41,8 +41,8 @@ export type ManagedOrcadActionOptions = {
   store: RemovedServerStore
 }
 
-export function createManagedOrcadActions(
-  options: ManagedOrcadActionOptions
+export function createManagedLoftdActions(
+  options: ManagedLoftdActionOptions
 ): ManagedServerActions {
   const userDataPath = options.getUserDataPath
   const unlinkPolicy = {
@@ -59,10 +59,10 @@ export function createManagedOrcadActions(
   }
   return {
     status: (selector, options) =>
-      getManagedOrcadRuntimeStatus(userDataPath(), selector, undefined, options),
+      getManagedLoftdRuntimeStatus(userDataPath(), selector, undefined, options),
     update: (selector, force, pastLiveTerminals, endInProcessTerminals) =>
       asExplicitServerAction(userDataPath(), selector, async () => {
-        const result = await updateManagedOrcadEnvironment(userDataPath(), {
+        const result = await updateManagedLoftdEnvironment(userDataPath(), {
           selector,
           force,
           ...(pastLiveTerminals ? { pastLiveTerminals } : {}),
@@ -72,7 +72,7 @@ export function createManagedOrcadActions(
           await options.invalidateTransport(result.environment.id)
         }
         if (result.outcome !== 'deferred') {
-          const targetId = getOrcadSshDeployment(result.environment)?.sshTargetId
+          const targetId = getLoftdSshDeployment(result.environment)?.sshTargetId
           if (targetId) {
             options.clearHostServerNotes(targetId, result.environment.id)
           }
@@ -81,7 +81,7 @@ export function createManagedOrcadActions(
       }),
     rollback: (selector) =>
       asExplicitServerAction(userDataPath(), selector, async () => {
-        const result = await rollbackManagedOrcadEnvironment(userDataPath(), { selector })
+        const result = await rollbackManagedLoftdEnvironment(userDataPath(), { selector })
         if (result.outcome === 'rolled-back') {
           await options.invalidateTransport(result.environment.id)
         }
@@ -89,7 +89,7 @@ export function createManagedOrcadActions(
       }),
     recover: (selector, acceptChangedState) =>
       asExplicitServerAction(userDataPath(), selector, async () => {
-        const result = await recoverManagedOrcadEnvironment(userDataPath(), {
+        const result = await recoverManagedLoftdEnvironment(userDataPath(), {
           selector,
           acceptChangedState: acceptChangedState === true
         })
@@ -99,26 +99,26 @@ export function createManagedOrcadActions(
         return result
       }),
     stop: async (selector) => {
-      const result = await stopManagedOrcadEnvironment(userDataPath(), { selector }, unlinkPolicy)
+      const result = await stopManagedLoftdEnvironment(userDataPath(), { selector }, unlinkPolicy)
       if (result.outcome === 'unlinked') {
         options.clearHostServerStatus(result.sshTargetId)
       }
       return result
     },
-    cancelStop: async (selector) => await cancelManagedOrcadStop(userDataPath(), { selector }),
+    cancelStop: async (selector) => await cancelManagedLoftdStop(userDataPath(), { selector }),
     forget: async (selector) => {
       const wslHost = await forgetWslHostEnvironment(userDataPath(), selector, unlinkPolicy)
       if (wslHost) {
         return wslHost
       }
-      const result = await forgetManagedOrcadEnvironment(userDataPath(), { selector }, unlinkPolicy)
+      const result = await forgetManagedLoftdEnvironment(userDataPath(), { selector }, unlinkPolicy)
       if (result.outcome === 'forgotten' && result.sshTargetId) {
         options.clearHostServerStatus(result.sshTargetId)
       }
       return result
     },
     forgetRedundant: async (selector) => {
-      const result = await forgetRedundantManagedOrcadEnvironment(
+      const result = await forgetRedundantManagedLoftdEnvironment(
         userDataPath(),
         { selector },
         unlinkPolicy
@@ -131,39 +131,39 @@ export function createManagedOrcadActions(
   }
 }
 
-export async function restartManagedOrcad(
-  options: ManagedOrcadActionOptions,
+export async function restartManagedLoftd(
+  options: ManagedLoftdActionOptions,
   selector: string
-): Promise<OrcadManagedRestartResult> {
+): Promise<LoftdManagedRestartResult> {
   return asExplicitServerAction(options.getUserDataPath(), selector, async () => {
-    const result = await restartManagedOrcadEnvironment(options.getUserDataPath(), selector)
+    const result = await restartManagedLoftdEnvironment(options.getUserDataPath(), selector)
     if (result.outcome === 'restarted') {
-      await reconnectRestartedManagedOrcad(options, result.environmentId)
+      await reconnectRestartedManagedLoftd(options, result.environmentId)
     }
     return result
   })
 }
 
-export async function reclaimManagedOrcadStaleLock(
-  options: ManagedOrcadActionOptions,
+export async function reclaimManagedLoftdStaleLock(
+  options: ManagedLoftdActionOptions,
   selector: string,
-  request: OrcadManagedStaleLockReclaimRequest
-): Promise<OrcadManagedStaleLockReclaimResult> {
-  const result = await runManagedOrcadStaleLockReclaim(options.getUserDataPath(), selector, request)
+  request: LoftdManagedStaleLockReclaimRequest
+): Promise<LoftdManagedStaleLockReclaimResult> {
+  const result = await runManagedLoftdStaleLockReclaim(options.getUserDataPath(), selector, request)
   // Reconnect also replaces stale-lock feedback when no process had started.
   if (result.status === 'reclaimed') {
-    await reconnectRestartedManagedOrcad(options, result.environmentId)
+    await reconnectRestartedManagedLoftd(options, result.environmentId)
   }
   return result
 }
 
-async function reconnectRestartedManagedOrcad(
-  options: ManagedOrcadActionOptions,
+async function reconnectRestartedManagedLoftd(
+  options: ManagedLoftdActionOptions,
   environmentId: string
 ): Promise<void> {
   await options.invalidateTransport(environmentId)
   const environment = await resolveEnvironment(options.getUserDataPath(), environmentId)
-  const targetId = getOrcadSshDeployment(environment)?.sshTargetId
+  const targetId = getLoftdSshDeployment(environment)?.sshTargetId
   if (targetId) {
     options.clearHostServerNotes(targetId, environmentId)
     forgetLaunchSessionVerdict(targetId)
@@ -180,7 +180,7 @@ async function asExplicitServerAction<T>(
   let lifted: string[] = []
   try {
     const environment = await resolveEnvironment(userDataPath, selector)
-    forgetManagedOrcadAutomaticFailures(userDataPath, environment.id)
+    forgetManagedLoftdAutomaticFailures(userDataPath, environment.id)
     lifted = await liftUserHoldsForServerAction(environment)
   } catch {
     // An unknown selector fails in the action itself with its own error.

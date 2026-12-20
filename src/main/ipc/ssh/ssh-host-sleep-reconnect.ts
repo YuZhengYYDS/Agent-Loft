@@ -1,4 +1,4 @@
-import { recoverOrcadManagedTunnelsAfterHostResume } from '../../managed-server/lifecycle/loftd-managed-tunnel'
+import { recoverLoftdManagedTunnelsAfterHostResume } from '../../managed-server/lifecycle/loftd-managed-tunnel'
 import { getSshConnectionManager } from '../../ssh/targets/ssh-target-registry'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { sshDesktopHost } from '../../ssh/application/ssh-desktop-host'
@@ -21,7 +21,7 @@ export function retrySshConnectionsAfterNetworkReturn(): void {
     return
   }
   // Probe transports that still appear connected after wake; keepalive may not detect them yet.
-  void recoverOrcadManagedTunnelsAfterHostResume(getUserDataPath(), {
+  void recoverLoftdManagedTunnelsAfterHostResume(getUserDataPath(), {
     attempts: RESUME_PROBE_ATTEMPTS,
     timeoutMs: RESUME_PROBE_TIMEOUT_MS
   }).catch((err) => {

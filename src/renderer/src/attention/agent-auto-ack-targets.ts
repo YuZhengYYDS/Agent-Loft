@@ -1,5 +1,5 @@
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../shared/workspace/identity/floating-workspace-id'
-import { isOrcaWindowForegroundFocused } from '@/attention/loft-window-foreground-focus'
+import { isLoftWindowForegroundFocused } from '@/attention/loft-window-foreground-focus'
 import { isStructuredTab } from '../../../shared/agent-session/view/structured-agent-session-tab'
 import type {
   Tab,
@@ -99,7 +99,7 @@ export function onScreenWorkspaceIds(state: AutoAckTargetState): string[] {
 
 export function isWorkspaceOnScreen(state: AutoAckTargetState, workspaceId: string): boolean {
   return (
-    isOrcaWindowForegroundFocused() &&
+    isLoftWindowForegroundFocused() &&
     isPresenceConfirmed() &&
     onScreenWorkspaceIds(state).includes(workspaceId)
   )
@@ -113,7 +113,7 @@ export function isTabOnScreen(
   surfaceKind: AutoAckTabTarget['surfaceKind']
 ): boolean {
   return (
-    isOrcaWindowForegroundFocused() &&
+    isLoftWindowForegroundFocused() &&
     isPresenceConfirmed() &&
     resolveAutoAckTabTargets(state).some(
       (target) =>

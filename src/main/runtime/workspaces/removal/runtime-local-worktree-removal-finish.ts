@@ -14,7 +14,7 @@ import {
   removeWorktree
 } from '../../../git/worktrees/removal/worktree-removal'
 import {
-  runOrcaWorktreeMutation,
+  runLoftWorktreeMutation,
   WORKTREE_REMOVE_MUTATION_MAX_HOLD_MS
 } from '../../../ipc/worktrees/listing/loft-worktree-mutation-echo'
 import {
@@ -39,7 +39,7 @@ export function finishRuntimeLocalWorktreeRemoval(
   markerOptions: { expectedMarker?: string; forbidAnyMarker?: boolean } = {}
 ): Promise<{ result: RemoveWorktreeResult; notifyRemoved: boolean }> {
   // Hold structural watcher echoes through Git removal, branch delete, and host-state purge.
-  return runOrcaWorktreeMutation(
+  return runLoftWorktreeMutation(
     args.repo.id,
     () =>
       runFinishRuntimeLocalWorktreeRemoval(

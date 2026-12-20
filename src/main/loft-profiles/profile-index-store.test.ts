@@ -15,10 +15,10 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { openProfileStateDatabase } from '../persistence/profile-state/database/profile-state-database'
 import {
-  createDefaultLocalOrcaProfile,
-  DEFAULT_LOCAL_ORCA_PROFILE_ID,
-  ORCA_PROFILE_INDEX_SCHEMA_VERSION,
-  type OrcaProfileIndex
+  createDefaultLocalLoftProfile,
+  DEFAULT_LOCAL_LOFT_PROFILE_ID,
+  LOFT_PROFILE_INDEX_SCHEMA_VERSION,
+  type LoftProfileIndex
 } from '../../shared/loft-profiles/loft-profiles'
 
 const testState = { dir: '' }
@@ -57,8 +57,8 @@ describe('profile index store', () => {
       JSON.stringify({ schemaVersion: 1, repos: [{ id: 'legacy-repo' }] }),
       'utf-8'
     )
-    const index: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const index: LoftProfileIndex = {
+      schemaVersion: LOFT_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: profileId,
       profiles: [
         {
@@ -78,8 +78,8 @@ describe('profile index store', () => {
       'utf-8'
     )
 
-    const { ensureActiveOrcaProfile } = await loadProfileIndexStore()
-    const activeProfile = ensureActiveOrcaProfile()
+    const { ensureActiveLoftProfile } = await loadProfileIndexStore()
+    const activeProfile = ensureActiveLoftProfile()
 
     expect(activeProfile.profile.id).toBe(profileId)
     expect(activeProfile.dataFile).toBe(join(profileDirectory, 'orca-data.json'))
@@ -93,16 +93,16 @@ describe('profile index store', () => {
       JSON.stringify({ settings: { theme: 'legacy' } }),
       'utf-8'
     )
-    const profileDirectory = join(testState.dir, 'profiles', DEFAULT_LOCAL_ORCA_PROFILE_ID)
+    const profileDirectory = join(testState.dir, 'profiles', DEFAULT_LOCAL_LOFT_PROFILE_ID)
     mkdirSync(profileDirectory, { recursive: true })
     const database = openProfileStateDatabase(
       join(profileDirectory, 'profile-state.db'),
-      DEFAULT_LOCAL_ORCA_PROFILE_ID
+      DEFAULT_LOCAL_LOFT_PROFILE_ID
     )
     database.db.close()
 
-    const { ensureActiveOrcaProfile } = await loadProfileIndexStore()
-    const activeProfile = ensureActiveOrcaProfile()
+    const { ensureActiveLoftProfile } = await loadProfileIndexStore()
+    const activeProfile = ensureActiveLoftProfile()
 
     expect(activeProfile.stateDatabaseFile).toBe(join(profileDirectory, 'profile-state.db'))
     expect(existsSync(activeProfile.dataFile)).toBe(false)
@@ -122,7 +122,7 @@ describe('profile index store', () => {
       JSON.stringify({ settings: { theme: 'legacy' } }),
       'utf-8'
     )
-    const profileDirectory = join(testState.dir, 'profiles', DEFAULT_LOCAL_ORCA_PROFILE_ID)
+    const profileDirectory = join(testState.dir, 'profiles', DEFAULT_LOCAL_LOFT_PROFILE_ID)
     mkdirSync(profileDirectory, { recursive: true })
     writeFileSync(
       join(profileDirectory, artifact),
@@ -130,20 +130,20 @@ describe('profile index store', () => {
       'utf-8'
     )
 
-    const { ensureActiveOrcaProfile } = await loadProfileIndexStore()
-    const activeProfile = ensureActiveOrcaProfile()
+    const { ensureActiveLoftProfile } = await loadProfileIndexStore()
+    const activeProfile = ensureActiveLoftProfile()
 
     expect(existsSync(activeProfile.dataFile)).toBe(false)
     expect(readFileSync(join(testState.dir, 'orca-data.json'), 'utf-8')).toContain('legacy')
   })
 
   it('supersedes a sign-in still in flight before the switch is published', async () => {
-    const { createLocalOrcaProfile, setActiveOrcaProfile } = await loadProfileIndexStore()
+    const { createLocalLoftProfile, setActiveLoftProfile } = await loadProfileIndexStore()
     const attempts = await import('./cloud-auth/profile-cloud-connect-attempts')
-    const created = createLocalOrcaProfile({ name: 'Work' })
+    const created = createLocalLoftProfile({ name: 'Work' })
     const attempt = attempts.beginCloudConnectAttempt()
 
-    setActiveOrcaProfile(created.profile.id)
+    setActiveLoftProfile(created.profile.id)
 
     expect(attempts.isCloudConnectAttemptSuperseded(attempt)).toBe(true)
   })
@@ -151,10 +151,10 @@ describe('profile index store', () => {
   const posixIt = process.platform === 'win32' ? it.skip : it
   posixIt('writes a fresh profile index when umask removes owner-write permission', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
-    const profile = createDefaultLocalOrcaProfile(1)
-    const index: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const indexPath = (await import('./profile-storage-paths')).getLoftProfileIndexPath()
+    const profile = createDefaultLocalLoftProfile(1)
+    const index: LoftProfileIndex = {
+      schemaVersion: LOFT_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: profile.id,
       profiles: [profile]
     }
@@ -171,22 +171,22 @@ describe('profile index store', () => {
 
   it('retains the selected profile when only its backup index remains', async () => {
     const store = await loadProfileIndexStore()
-    store.ensureActiveOrcaProfile()
-    const created = store.createLocalOrcaProfile({ name: 'Work' })
-    store.setActiveOrcaProfile(created.profile.id)
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
+    store.ensureActiveLoftProfile()
+    const created = store.createLocalLoftProfile({ name: 'Work' })
+    store.setActiveLoftProfile(created.profile.id)
+    const indexPath = (await import('./profile-storage-paths')).getLoftProfileIndexPath()
     renameSync(indexPath, `${indexPath}.bak`)
 
     expect(store.loadOrCreateProfileIndex(testState.dir).activeProfileId).toBe(created.profile.id)
-    expect(store.ensureActiveOrcaProfile().profile.id).toBe(created.profile.id)
+    expect(store.ensureActiveLoftProfile().profile.id).toBe(created.profile.id)
     expect(readJson(indexPath)).toMatchObject({ activeProfileId: created.profile.id })
   })
 
   it('rejects profile ids that are not safe path segments', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
-    const index: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const indexPath = (await import('./profile-storage-paths')).getLoftProfileIndexPath()
+    const index: LoftProfileIndex = {
+      schemaVersion: LOFT_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: '../../escape',
       profiles: [
         {
@@ -203,16 +203,16 @@ describe('profile index store', () => {
     mkdirSync(testState.dir, { recursive: true })
     writeFileSync(indexPath, JSON.stringify(index), 'utf-8')
 
-    expect(() => store.ensureActiveOrcaProfile()).toThrow('Could not read active profile index')
+    expect(() => store.ensureActiveLoftProfile()).toThrow('Could not read active profile index')
     expect(readJson(indexPath)).toEqual(index)
   })
 
   it('replaces a hard-linked backup without mutating the unrelated inode', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
-    const first = createDefaultLocalOrcaProfile(1)
-    const firstIndex: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const indexPath = (await import('./profile-storage-paths')).getLoftProfileIndexPath()
+    const first = createDefaultLocalLoftProfile(1)
+    const firstIndex: LoftProfileIndex = {
+      schemaVersion: LOFT_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: first.id,
       profiles: [first]
     }
@@ -223,7 +223,7 @@ describe('profile index store', () => {
     linkSync(unrelated, `${indexPath}.bak`)
 
     const second = { ...first, name: 'Updated' }
-    const secondIndex: OrcaProfileIndex = { ...firstIndex, profiles: [second] }
+    const secondIndex: LoftProfileIndex = { ...firstIndex, profiles: [second] }
     store.writeProfileIndex(indexPath, secondIndex)
 
     expect(readFileSync(unrelated, 'utf-8')).toBe('{"preserve":true}')
@@ -233,7 +233,7 @@ describe('profile index store', () => {
 
   it('serves reads from memory and writes through when owned, while unowned callers still read disk', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
+    const indexPath = (await import('./profile-storage-paths')).getLoftProfileIndexPath()
 
     // Owned process starting with a missing index creates it once and caches it.
     const { acquireDesktopProfileInstanceLock } =
@@ -243,49 +243,49 @@ describe('profile index store', () => {
     if (admission.state === 'acquired') {
       onTestFinished(() => admission.lock.release())
     }
-    const initial = store.ensureActiveOrcaProfile(testState.dir)
-    expect(initial.profile.id).toBe(DEFAULT_LOCAL_ORCA_PROFILE_ID)
+    const initial = store.ensureActiveLoftProfile(testState.dir)
+    expect(initial.profile.id).toBe(DEFAULT_LOCAL_LOFT_PROFILE_ID)
     expect(existsSync(indexPath)).toBe(true)
 
     // Deleting the file underneath does not break owned reads or recreate the file.
     unlinkSync(indexPath)
-    expect(store.readProfileIndex(indexPath)?.activeProfileId).toBe(DEFAULT_LOCAL_ORCA_PROFILE_ID)
-    expect(store.getOrcaProfileListState(testState.dir).activeProfileId).toBe(
-      DEFAULT_LOCAL_ORCA_PROFILE_ID
+    expect(store.readProfileIndex(indexPath)?.activeProfileId).toBe(DEFAULT_LOCAL_LOFT_PROFILE_ID)
+    expect(store.getLoftProfileListState(testState.dir).activeProfileId).toBe(
+      DEFAULT_LOCAL_LOFT_PROFILE_ID
     )
     expect(existsSync(indexPath)).toBe(false)
 
     // Owner writes update memory immediately after atomic rename.
-    const created = store.createLocalOrcaProfile({ name: 'Work' }, testState.dir)
+    const created = store.createLocalLoftProfile({ name: 'Work' }, testState.dir)
     unlinkSync(indexPath)
-    expect(store.getOrcaProfileListState(testState.dir).profiles.map((p) => p.id)).toContain(
+    expect(store.getLoftProfileListState(testState.dir).profiles.map((p) => p.id)).toContain(
       created.profile.id
     )
 
     // Switching active profile updates memory and ensures the new profile directory once.
-    store.setActiveOrcaProfile(created.profile.id, testState.dir)
+    store.setActiveLoftProfile(created.profile.id, testState.dir)
     unlinkSync(indexPath)
-    const switched = store.ensureActiveOrcaProfile(testState.dir)
+    const switched = store.ensureActiveLoftProfile(testState.dir)
     expect(switched.profile.id).toBe(created.profile.id)
     expect(existsSync(switched.profileDirectory)).toBe(true)
 
     // A fresh unowned module instance still reads external disk changes directly.
     const unownedStore = await loadProfileIndexStore()
-    const externalProfile = createDefaultLocalOrcaProfile(2)
-    const externalIndex: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const externalProfile = createDefaultLocalLoftProfile(2)
+    const externalIndex: LoftProfileIndex = {
+      schemaVersion: LOFT_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: externalProfile.id,
       profiles: [{ ...externalProfile, name: 'External' }]
     }
     writeFileSync(indexPath, JSON.stringify(externalIndex), 'utf-8')
-    expect(unownedStore.getOrcaProfileListState(testState.dir).profiles[0]?.name).toBe('External')
+    expect(unownedStore.getLoftProfileListState(testState.dir).profiles[0]?.name).toBe('External')
 
-    const updatedExternal: OrcaProfileIndex = {
+    const updatedExternal: LoftProfileIndex = {
       ...externalIndex,
       profiles: [{ ...externalProfile, name: 'External Updated' }]
     }
     writeFileSync(indexPath, JSON.stringify(updatedExternal), 'utf-8')
-    expect(unownedStore.getOrcaProfileListState(testState.dir).profiles[0]?.name).toBe(
+    expect(unownedStore.getLoftProfileListState(testState.dir).profiles[0]?.name).toBe(
       'External Updated'
     )
   })
@@ -294,21 +294,21 @@ describe('profile index store', () => {
     const desktopStore = await loadProfileIndexStore()
     const { acquireDesktopProfileInstanceLock } =
       await import('../startup/profile-startup/desktop-profile-instance-lock')
-    const { acquireOrcadInstanceLock, ORCAD_LOCK_FILE_NAME } =
+    const { acquireLoftdInstanceLock, ORCAD_LOCK_FILE_NAME } =
       await import('../loftd/instance-lock/loftd-instance-lock')
     const lockPath = join(testState.dir, ORCAD_LOCK_FILE_NAME)
     mkdirSync(lockPath)
     expect(acquireDesktopProfileInstanceLock(testState.dir).state).toBe('unavailable')
-    expect(desktopStore.getOrcaProfileListState(testState.dir).profiles).toHaveLength(1)
+    expect(desktopStore.getLoftProfileListState(testState.dir).profiles).toHaveLength(1)
 
     removeTreeSync(lockPath)
-    const writerLock = acquireOrcadInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
+    const writerLock = acquireLoftdInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
     onTestFinished(() => writerLock.release())
     const writerStore = await loadProfileIndexStore()
-    writerStore.createLocalOrcaProfile({ name: 'From orcad' }, testState.dir)
+    writerStore.createLocalLoftProfile({ name: 'From orcad' }, testState.dir)
 
     expect(
-      desktopStore.getOrcaProfileListState(testState.dir).profiles.map(({ name }) => name)
+      desktopStore.getLoftProfileListState(testState.dir).profiles.map(({ name }) => name)
     ).toContain('From orcad')
   })
 
@@ -316,8 +316,8 @@ describe('profile index store', () => {
     const desktopStore = await loadProfileIndexStore()
     const { acquireDesktopProfileInstanceLock } =
       await import('../startup/profile-startup/desktop-profile-instance-lock')
-    const { acquireOrcadInstanceLock } = await import('../loftd/instance-lock/loftd-instance-lock')
-    const { ORCAD_LOCK_HEARTBEAT_MS } =
+    const { acquireLoftdInstanceLock } = await import('../loftd/instance-lock/loftd-instance-lock')
+    const { LOFTD_LOCK_HEARTBEAT_MS } =
       await import('../loftd/instance-lock/loftd-lock-clone-machine')
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     onTestFinished(() => {
@@ -329,28 +329,28 @@ describe('profile index store', () => {
       throw new Error('Could not acquire the desktop profile lock')
     }
     onTestFinished(() => admission.lock.release())
-    expect(desktopStore.getOrcaProfileListState(testState.dir).profiles).toHaveLength(1)
+    expect(desktopStore.getLoftProfileListState(testState.dir).profiles).toHaveLength(1)
 
     unlinkSync(admission.lock.path)
-    const writerLock = acquireOrcadInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
+    const writerLock = acquireLoftdInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
     onTestFinished(() => writerLock.release())
     const writerStore = await loadProfileIndexStore()
-    writerStore.createLocalOrcaProfile({ name: 'From the new owner' }, testState.dir)
+    writerStore.createLocalLoftProfile({ name: 'From the new owner' }, testState.dir)
 
-    vi.advanceTimersByTime(ORCAD_LOCK_HEARTBEAT_MS)
+    vi.advanceTimersByTime(LOFTD_LOCK_HEARTBEAT_MS)
     await vi.waitFor(() =>
       expect(
-        desktopStore.getOrcaProfileListState(testState.dir).profiles.map(({ name }) => name)
+        desktopStore.getLoftProfileListState(testState.dir).profiles.map(({ name }) => name)
       ).toContain('From the new owner')
     )
   })
 
   it('preserves backup when an owned process recovers from .bak after a corrupt primary', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
-    const profile = createDefaultLocalOrcaProfile(1)
-    const validIndex: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const indexPath = (await import('./profile-storage-paths')).getLoftProfileIndexPath()
+    const profile = createDefaultLocalLoftProfile(1)
+    const validIndex: LoftProfileIndex = {
+      schemaVersion: LOFT_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: profile.id,
       profiles: [profile]
     }
@@ -362,14 +362,14 @@ describe('profile index store', () => {
     expect(store.readProfileIndex(indexPath)).toEqual(validIndex)
 
     // Writing a new profile must not back up the corrupt primary over .bak.
-    const created = store.createLocalOrcaProfile({ name: 'Recovered' }, testState.dir)
+    const created = store.createLocalLoftProfile({ name: 'Recovered' }, testState.dir)
     expect(readJson(`${indexPath}.bak`)).toEqual(validIndex)
     expect(readJson(indexPath)).toMatchObject({
       profiles: expect.arrayContaining([expect.objectContaining({ id: created.profile.id })])
     })
 
     // Once a valid primary has been written, the next write rolls it into .bak.
-    store.setActiveOrcaProfile(created.profile.id, testState.dir)
+    store.setActiveLoftProfile(created.profile.id, testState.dir)
     const validBackupAfterSwitch = readJson(`${indexPath}.bak`)
     expect(validBackupAfterSwitch).toMatchObject({
       activeProfileId: profile.id,
@@ -378,7 +378,7 @@ describe('profile index store', () => {
 
     // If the primary becomes corrupt mid-session, a later write must not copy corrupt bytes into .bak.
     writeFileSync(indexPath, '{corrupt-mid-session', 'utf-8')
-    store.createLocalOrcaProfile({ name: 'After Corruption' }, testState.dir)
+    store.createLocalLoftProfile({ name: 'After Corruption' }, testState.dir)
     expect(readJson(`${indexPath}.bak`)).toEqual(validBackupAfterSwitch)
   })
 })

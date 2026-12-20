@@ -63,7 +63,7 @@ export async function shellScriptTest(
       // User startup files live in testHome; route wrapper discovery there.
       HOME: testHome,
       ORCA_ORIG_ZDOTDIR: testHome,
-      ORCA_ZSHENV_SOURCE_DIR: testHome
+      LOFT_ZSHENV_SOURCE_DIR: testHome
     }
 
     const spawnOptions = {

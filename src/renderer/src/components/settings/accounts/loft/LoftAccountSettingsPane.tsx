@@ -3,19 +3,19 @@ import { BookOpen, Check, CircleUserRound, Files, Info, Smartphone } from 'lucid
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { useOrcaProfileAuthStatusRefresh } from '@/components/loft-profiles/use-loft-profile-auth-status-refresh'
+import { useLoftProfileAuthStatusRefresh } from '@/components/loft-profiles/use-loft-profile-auth-status-refresh'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { OrcaProfileSignOutConfirmDialog } from '../../../loft-profiles/LoftProfileSignOutConfirmDialog'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../loft-profiles/LoftSignInProgress'
-import { isOrcaCloudConsoleAvailable } from '../../../../../../shared/loft-cloud-console'
+import { LoftProfileSignOutConfirmDialog } from '../../../loft-profiles/LoftProfileSignOutConfirmDialog'
+import { LoftSignInButton, LoftSignInWaitNotice } from '../../../loft-profiles/LoftSignInProgress'
+import { isLoftCloudConsoleAvailable } from '../../../../../../shared/loft-cloud-console'
 import {
   getDesktopReportingOrgIds,
-  getOrcaCloudTeamCapabilities
+  getLoftCloudTeamCapabilities
 } from '../../../../../../shared/loft-profiles/loft-cloud-team-policy'
-import { OrcaConsoleRow } from './LoftConsoleRow'
+import { LoftConsoleRow } from './LoftConsoleRow'
 import { appStoreActions } from '@/store/actions'
 
 export function accountStatusCopy(
@@ -70,7 +70,7 @@ function AccountBenefit({
 }
 
 /** An Orca account's row: who it is, Connected, its status line, then the row's actions. */
-export function OrcaAccountHeader({
+export function LoftAccountHeader({
   name,
   connected,
   line,
@@ -107,16 +107,16 @@ export function OrcaAccountHeader({
   )
 }
 
-export function OrcaAccountSettingsPane(): React.JSX.Element {
+export function LoftAccountSettingsPane(): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
   const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const signOut = appStoreActions.signOutCurrentOrcaProfile
+  const signOut = appStoreActions.signOutCurrentLoftProfile
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const connected = authStatus?.state === 'connected'
   const canConnect = authStatus?.configured === true
-  const teamCapabilities = getOrcaCloudTeamCapabilities(authStatus)
+  const teamCapabilities = getLoftCloudTeamCapabilities(authStatus)
   const policy = teamCapabilities?.teamPolicy
   const reportingOrgIds = getDesktopReportingOrgIds(teamCapabilities)
   const reportingTeams =
@@ -129,7 +129,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
     'Device reporting details'
   )
 
-  useOrcaProfileAuthStatusRefresh()
+  useLoftProfileAuthStatusRefresh()
 
   const confirmSignOut = async (): Promise<void> => {
     if (signingOut) {
@@ -146,7 +146,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
   return (
     <>
       <div className="space-y-6">
-        <OrcaAccountHeader
+        <LoftAccountHeader
           name={authStatus?.cloud?.displayName}
           connected={connected}
           line={accountStatusCopy(authStatus?.state, authStatus?.cloud?.email, t)}
@@ -162,14 +162,14 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
               {t('auto.components.settings.orcaAccount.signOut', 'Sign out')}
             </Button>
           ) : (
-            <OrcaSignInButton size="sm" disabled={!canConnect}>
+            <LoftSignInButton size="sm" disabled={!canConnect}>
               {authStatus?.state === 'reconnect-required'
                 ? t('auto.components.settings.orcaAccount.signInAgain', 'Sign in again')
                 : t('auto.components.settings.orcaAccount.signIn', 'Sign in to Agent Loft')}
-            </OrcaSignInButton>
+            </LoftSignInButton>
           )}
-          {connected ? null : <OrcaSignInWaitNotice className="basis-full" />}
-        </OrcaAccountHeader>
+          {connected ? null : <LoftSignInWaitNotice className="basis-full" />}
+        </LoftAccountHeader>
 
         {authStatus?.managedGate?.managed && (
           <p className="text-settings-detail text-muted-foreground">
@@ -230,7 +230,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
             )}
           </div>
         )}
-        {isOrcaCloudConsoleAvailable(authStatus) ? <OrcaConsoleRow /> : null}
+        {isLoftCloudConsoleAvailable(authStatus) ? <LoftConsoleRow /> : null}
 
         <div className="@container/benefits space-y-4 border-t border-border/60 pt-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
@@ -274,7 +274,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
         </div>
       </div>
 
-      <OrcaProfileSignOutConfirmDialog
+      <LoftProfileSignOutConfirmDialog
         open={signOutOpen}
         onOpenChange={setSignOutOpen}
         onConfirm={() => void confirmSignOut()}

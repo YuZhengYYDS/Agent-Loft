@@ -1,12 +1,12 @@
 import { assert, expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
 
 const grid = { cols: 80, rows: 24 }
 const partial = 'prompt\r\n> \x1b[?'
 
 function createRuntime() {
-  const runtime = new OrcaRuntimeService()
+  const runtime = new LoftRuntimeService()
   runtime.setPtyController({
     write: () => true,
     kill: () => true,

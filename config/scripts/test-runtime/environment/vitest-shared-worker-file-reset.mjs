@@ -82,8 +82,8 @@ function trackTimers(state) {
 
 // The mocker lives across files, unlike this module, so it carries the once-per-worker state.
 function installOnce(mocker) {
-  if (mocker.orcaSharedWorkerState) {
-    return mocker.orcaSharedWorkerState
+  if (mocker.loftSharedWorkerState) {
+    return mocker.loftSharedWorkerState
   }
   const mockPath = mocker.mockPath.bind(mocker)
   // Modules cached by an earlier file hold the real binding; re-run them against this file's mock.
@@ -113,7 +113,7 @@ function installOnce(mocker) {
     )
   }
   trackTimers(state)
-  mocker.orcaSharedWorkerState = state
+  mocker.loftSharedWorkerState = state
   return state
 }
 

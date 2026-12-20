@@ -79,7 +79,7 @@ import { getHostedReviewForBranch } from '../../source-control/hosted-review'
 import type { ForgeProviderId } from '../../source-control/forge-provider'
 import { validateGitPushTarget } from '../../git/remotes/push-target-validation'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type {
   RemoteFetchResult,
   RemoteTrackingBase
@@ -103,8 +103,8 @@ import {
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import { runWorktreeChangeInvalidators } from './listing/worktree-change-invalidators'
 import {
-  extendOrcaWorktreeSettle,
-  runOrcaWorktreeMutation
+  extendLoftWorktreeSettle,
+  runLoftWorktreeMutation
 } from './listing/loft-worktree-mutation-echo'
 
 type CreateWorktreeArgsWithSystemProvenance = CreateWorktreeArgs & {
@@ -424,7 +424,7 @@ export function recordWorkspaceLineageForCreatedWorktree(
 
 /** Same refusal as the RPC create, before any checkout exists: a well-formed ref from another store. */
 async function assertCreatableCrossStoreParent(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   parent: NonNullable<CreateWorktreeArgs['crossStoreParent']>
 ): Promise<void> {
   // IPC args are unchecked.
@@ -435,7 +435,7 @@ async function assertCreatableCrossStoreParent(
 }
 
 async function spawnLocalStartupAndSetupTerminals(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   worktree: Worktree
   startup: CreateWorktreeArgs['startup']
   setup: CreateWorktreeResult['setup']
@@ -1030,7 +1030,7 @@ export function createLocalWorktree(
   repo: Repo,
   store: Store,
   mainWindow: BroadcastableWindow | null,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   timing: WorktreeCreateTimingRecorder = createWorktreeCreateTimingRecorder(),
   onWorkspaceCreated?: (worktreeId: string) => void
 ): Promise<CreateWorktreeResult> {
@@ -1066,7 +1066,7 @@ async function performLocalWorktreeCreate(
   mainWindow: BroadcastableWindow | null,
   rearm: PreparationRearmHolder,
   timing: WorktreeCreateTimingRecorder,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   pathClaim: WorktreeCreatePathClaim,
   onWorkspaceCreated?: (worktreeId: string) => void
 ): Promise<CreateWorktreeResult> {
@@ -1790,7 +1790,7 @@ async function performLocalWorktreeCreate(
   try {
     // The mutation's trailing invalidation keeps older detected scans from publishing pre-create catalogs.
     addResult =
-      (await runOrcaWorktreeMutation(repo.id, () =>
+      (await runLoftWorktreeMutation(repo.id, () =>
         timing.time('git_worktree_add', async () => {
           // Exact mode skips prepared checkouts so the final write is a non-forcing `worktree add -b`.
           if (
@@ -2207,7 +2207,7 @@ async function performLocalWorktreeCreate(
     )
   }
 
-  extendOrcaWorktreeSettle(repo.id)
+  extendLoftWorktreeSettle(repo.id)
   notifyLineageRepos(
     (repoId) => {
       notifyWorktreesChanged(mainWindow, repoId)

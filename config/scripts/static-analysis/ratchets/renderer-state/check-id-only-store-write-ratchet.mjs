@@ -22,7 +22,7 @@ const MEMBER =
 export const NOT_HOST_TWINNED_PARAMS = new Map([
   ['AutomationPersistence.automationId', 'automation ids are minted UUIDs'],
   ['HostRepoCatalogSnapshotPersistence.environmentId', 'the id names the host itself'],
-  ['OrcadSourceExportPersistence.targetId', 'the id names the host itself'],
+  ['LoftdSourceExportPersistence.targetId', 'the id names the host itself'],
   ['PairedPortForwardPersistence.environmentId', 'the id names the host itself'],
   ['RemoteLayoutSnapshotPersistence.environmentId', 'the id names the host itself'],
   ['SessionHostPartitionOperations.hostId', 'the id names the host itself'],
@@ -47,7 +47,7 @@ export const NOT_HOST_TWINNED = new Map([
     'acts only on a row no host stamped; it refuses a stamped one'
   ],
   [
-    'OrcadMigrationBlobInstallPersistence.installDeferredOrcadMigrationShellHistory',
+    'LoftdMigrationBlobInstallPersistence.installDeferredLoftdMigrationShellHistory',
     'a retry trigger: the id only gates a store-wide reinstall; nothing is written under it'
   ],
   ['ProfilePreferences.recordFeatureInteraction', 'a feature id, not a row'],

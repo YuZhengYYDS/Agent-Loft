@@ -1,7 +1,7 @@
 /** A worker's `ask` its coordinator stopped without answering, or that no one will read: the
  *  worker is told on the route an answer takes, so its stop reporting resumes. */
 
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import type { QuestionNoticeWriter } from '../../../../orchestration/mailbox/questions/question-reconcile'
 import { encodeFederatedControlMessage } from '../../../../orchestration/legacy-remote/federation-control-message'
 import { deliverQuestionAnswer } from '../../../../orchestration/mailbox/questions/question-answer-delivery'
@@ -39,7 +39,7 @@ export function workerAskNoticeText(runId: string, why: string): string {
 
 export function workerAskNotices(
   runtime: Pick<
-    OrcaRuntimeService,
+    LoftRuntimeService,
     | 'getOrchestrationDb'
     | 'notifyMessageArrived'
     | 'notifyMessageWaiters'

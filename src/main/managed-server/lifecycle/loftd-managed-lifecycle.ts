@@ -1,19 +1,19 @@
 import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
-import { rebuildOrcadManagedTunnel } from './loftd-managed-tunnel'
-import { requireManagedOrcadEnvironment } from './loftd-managed-runtime-context'
+import { rebuildLoftdManagedTunnel } from './loftd-managed-tunnel'
+import { requireManagedLoftdEnvironment } from './loftd-managed-runtime-context'
 
 export type LifecycleArgs = { selector: string; signal?: AbortSignal }
 
-export async function withManagedOrcadLifecycle<T>(
+export async function withManagedLoftdLifecycle<T>(
   userDataPath: string,
   selector: string,
-  run: (managed: Awaited<ReturnType<typeof requireManagedOrcadEnvironment>>) => Promise<T>
+  run: (managed: Awaited<ReturnType<typeof requireManagedLoftdEnvironment>>) => Promise<T>
 ): Promise<T> {
-  const { environment, deployment } = await requireManagedOrcadEnvironment(userDataPath, selector)
+  const { environment, deployment } = await requireManagedLoftdEnvironment(userDataPath, selector)
   return runTargetLifecycle(deployment.sshTargetId, async () => {
     // Re-read in the lifecycle queue because reconciliation/stop may have won first.
-    const current = await requireManagedOrcadEnvironment(userDataPath, environment.id)
+    const current = await requireManagedLoftdEnvironment(userDataPath, environment.id)
     assertRuntimeEnvironmentNotReconciling(current.environment)
     return run(current)
   })
@@ -25,7 +25,7 @@ export async function followLaunchedServerPort(
   environmentId: string
 ): Promise<void> {
   try {
-    await rebuildOrcadManagedTunnel(userDataPath, environmentId)
+    await rebuildLoftdManagedTunnel(userDataPath, environmentId)
   } catch (error) {
     // Server already launched; if tunnel rebuild fails, the next connect can forward its bound port.
     console.warn('[ssh] Could not forward to the relaunched managed Orca server:', error)

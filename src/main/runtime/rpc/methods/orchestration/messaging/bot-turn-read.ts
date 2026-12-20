@@ -16,11 +16,11 @@ import type {
 } from '../../../../../../shared/bots/bot-acts-for'
 import { workspaceOfConversation } from '../../../../../bots/bot-stamped-askers'
 import type { AgentJournalMessageItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import { canonicalLoftSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import { automationPlace } from './bot-automation-place'
 import { readFirstMessageActsFor } from './bot-first-message-acts-for'
 import { botRequestActsFor } from './bot-request-record'
@@ -28,7 +28,7 @@ import { botRequestActsFor } from './bot-request-record'
 /** What a bot's chat is doing now: who its running turn is for, and the conversation it answers.
  *  With `opening`, the turn that message is about to open, read from it alone, not the journal. */
 export async function readBotTurn(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   db: OrchestrationDb,
   sessionId: string,
   opening?: AgentJournalMessageItem
@@ -49,7 +49,7 @@ export async function readBotTurn(
     : null
   const workspaceId = conversation ? workspaceOfConversation(conversation) : null
   const host = await requireStructuredHost(runtime)
-  const root = isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
+  const root = isLoftSessionId(sessionId) ? canonicalLoftSessionId(sessionId) : sessionId
   const people = botTurnPeople(runtime, sessionId)
   let recorded = readBotConversationActsFor(runtime, root)
   if (!recorded) {
@@ -82,7 +82,7 @@ export async function readBotTurn(
 
 /** The shared agent whose chat this is and its teammates' names, for who typed or was run for. */
 function botTurnPeople(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   sessionId: string
 ): Required<Pick<BotActingTurnLookups, 'bot' | 'personName'>> {
   const bot = botOfSession(runtime.bots, sessionId)
@@ -94,7 +94,7 @@ function botTurnPeople(
 
 /** How every read of this chat's turns classifies a message, against `actsFor`. */
 function botTurnLookups(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   db: OrchestrationDb,
   sessionId: string,
   conversation: BotRequestConversation | null,

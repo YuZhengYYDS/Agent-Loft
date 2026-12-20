@@ -94,7 +94,7 @@ function requestedScope(server: BotToolAuthServer): string | undefined {
  * Registers Orca for `scope`. A server that answers a scoped registration with an OAuth error
  * (e.g. `invalid_client_metadata`) is registered without one, as before scopes were sent.
  */
-async function registerOrcaClient(
+async function registerLoftClient(
   server: BotToolAuthServer,
   redirectUri: string,
   scope: string | undefined,
@@ -171,7 +171,7 @@ export async function beginBotToolSignIn(
       ? stored.client
       : undefined
   const { startAuthorization } = await import('@modelcontextprotocol/sdk/client/auth.js')
-  client ??= await registerOrcaClient(need, redirectUri, wanted, fetchFn)
+  client ??= await registerLoftClient(need, redirectUri, wanted, fetchFn)
   const scope = authorizableScope(client, wanted)
   const state = randomBytes(32).toString('base64url')
   let started: Awaited<ReturnType<typeof StartAuthorizationFn>>

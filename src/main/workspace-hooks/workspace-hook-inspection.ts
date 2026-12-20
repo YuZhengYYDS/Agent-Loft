@@ -5,16 +5,16 @@ import { PrioritySemaphore } from '../../shared/concurrency/priority-semaphore'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { readNodeFileWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
 import { scopeHooksToRepoKind } from '../../shared/folder-workspaces/folder-workspace-hooks'
-import { parseOrcaYaml } from '../../shared/workspace-setup/loft-yaml'
-import { MAX_ORCA_YAML_BYTES } from '../../shared/workspace-setup/loft-yaml-file-limit'
+import { parseLoftYaml } from '../../shared/workspace-setup/loft-yaml'
+import { MAX_LOFT_YAML_BYTES } from '../../shared/workspace-setup/loft-yaml-file-limit'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { blockedWslDistroForPath } from '../wsl/filesystem/wsl-unc-access-gate'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
-import { orcaYamlPathAsync } from './hooks'
+import { loftYamlPathAsync } from './hooks'
 import { iterateLfScriptLines } from './setup-runner-script-text'
 
 // Unknown keys suggest a newer config format; let the UI offer an update.
-const RECOGNIZED_ORCA_YAML_KEYS = new Set([
+const RECOGNIZED_LOFT_YAML_KEYS = new Set([
   'scripts',
   'setupAgentStartupPolicy',
   'issueCommand',
@@ -23,11 +23,11 @@ const RECOGNIZED_ORCA_YAML_KEYS = new Set([
   'worktree'
 ])
 
-function hasUnrecognizedOrcaYamlKeys(content: string): boolean {
+function hasUnrecognizedLoftYamlKeys(content: string): boolean {
   for (const line of iterateLfScriptLines(content)) {
     // A bare key: is valid YAML when its block value follows on the next line.
     const match = line.match(/^([A-Za-z][A-Za-z0-9_-]*):(\s|$)/)
-    if (match != null && !RECOGNIZED_ORCA_YAML_KEYS.has(match[1])) {
+    if (match != null && !RECOGNIZED_LOFT_YAML_KEYS.has(match[1])) {
       return true
     }
   }
@@ -68,10 +68,10 @@ export async function inspectWorkspaceHooks(
 }
 
 async function readWorkspaceHookConfig(repo: Pick<WorkspaceHookOwner, 'path' | 'kind'>) {
-  const yamlPath = await orcaYamlPathAsync(repo.path)
+  const yamlPath = await loftYamlPathAsync(repo.path)
   let content: string
   try {
-    const { buffer } = await readNodeFileWithinLimit(yamlPath, MAX_ORCA_YAML_BYTES, {
+    const { buffer } = await readNodeFileWithinLimit(yamlPath, MAX_LOFT_YAML_BYTES, {
       regularFileOnly: true
     })
     content = buffer.toString('utf-8')
@@ -88,11 +88,11 @@ async function readWorkspaceHookConfig(repo: Pick<WorkspaceHookOwner, 'path' | '
     }
   }
 
-  const hooks = scopeHooksToRepoKind(repo, parseOrcaYaml(content))
+  const hooks = scopeHooksToRepoKind(repo, parseLoftYaml(content))
   return {
     hasHooks: true,
     hooks,
-    mayNeedUpdate: !hooks && hasUnrecognizedOrcaYamlKeys(content)
+    mayNeedUpdate: !hooks && hasUnrecognizedLoftYamlKeys(content)
   }
 }
 

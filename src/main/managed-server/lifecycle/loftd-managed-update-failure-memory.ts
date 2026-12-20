@@ -1,31 +1,31 @@
 // Remember failures only for this session so restarting retries once.
-export type OrcadUpdateFailureHost = { kind: 'ssh' | 'wsl'; id: string }
+export type LoftdUpdateFailureHost = { kind: 'ssh' | 'wsl'; id: string }
 
-export type OrcadUpdateFailure = { code: string; reason: string }
+export type LoftdUpdateFailure = { code: string; reason: string }
 
-const failedThisLaunch = new Map<string, OrcadUpdateFailure>()
+const failedThisLaunch = new Map<string, LoftdUpdateFailure>()
 
-function key(host: OrcadUpdateFailureHost): string {
+function key(host: LoftdUpdateFailureHost): string {
   return `${host.kind}:${host.id}`
 }
 
-export function recordOrcadUpdateFailedThisLaunch(
-  host: OrcadUpdateFailureHost,
-  failure: OrcadUpdateFailure
+export function recordLoftdUpdateFailedThisLaunch(
+  host: LoftdUpdateFailureHost,
+  failure: LoftdUpdateFailure
 ): void {
   failedThisLaunch.set(key(host), failure)
 }
 
-export function orcadUpdateFailureThisLaunch(
-  host: OrcadUpdateFailureHost
-): OrcadUpdateFailure | null {
+export function loftdUpdateFailureThisLaunch(
+  host: LoftdUpdateFailureHost
+): LoftdUpdateFailure | null {
   return failedThisLaunch.get(key(host)) ?? null
 }
 
-export function orcadUpdateFailedThisLaunch(host: OrcadUpdateFailureHost): boolean {
+export function loftdUpdateFailedThisLaunch(host: LoftdUpdateFailureHost): boolean {
   return failedThisLaunch.has(key(host))
 }
 
-export function clearOrcadUpdateFailedThisLaunch(host: OrcadUpdateFailureHost): void {
+export function clearLoftdUpdateFailedThisLaunch(host: LoftdUpdateFailureHost): void {
   failedThisLaunch.delete(key(host))
 }

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createOrcaI18n } from '../../../../../shared/i18n/loft-i18n-instance'
+import { createLoftI18n } from '../../../../../shared/i18n/loft-i18n-instance'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { cleanup, render, waitFor } from '@testing-library/react'
@@ -119,7 +119,7 @@ it('ships localized status and search copy and falls back to runtime English', a
   const catalog = (path: string) =>
     JSON.parse(readFileSync(`src/renderer/src/i18n/${path}.json`, 'utf8'))
   const englishResources = catalog('en-runtime-required')
-  const { i18n, translate } = createOrcaI18n({ englishResources, loadCatalog: () => undefined })
+  const { i18n, translate } = createLoftI18n({ englishResources, loadCatalog: () => undefined })
   const prefix = 'auto.components.settings.'
   const keys = [
     'PrivacyPane.36e0e2e63b',

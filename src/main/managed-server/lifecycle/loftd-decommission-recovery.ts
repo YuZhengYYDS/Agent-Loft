@@ -1,38 +1,38 @@
-import { writeOrcadActivationRecord } from '../activation/loftd-activation-record-store'
-import type { OrcadActivationRecoveryResult } from '../activation/loftd-activation-recovery'
-import type { OrcadDecommissionRecoveryPlan } from './loftd-decommission-transaction'
-import { recoverFencedOrcadStop, settleOrcadDecommissionStop } from './loftd-decommission-stop'
+import { writeLoftdActivationRecord } from '../activation/loftd-activation-record-store'
+import type { LoftdActivationRecoveryResult } from '../activation/loftd-activation-recovery'
+import type { LoftdDecommissionRecoveryPlan } from './loftd-decommission-transaction'
+import { recoverFencedLoftdStop, settleLoftdDecommissionStop } from './loftd-decommission-stop'
 import {
-  orcadLivenessProbeCommand,
-  orcadLivenessProvenExited,
-  parseOrcadLiveness
+  loftdLivenessProbeCommand,
+  loftdLivenessProvenExited,
+  parseLoftdLiveness
 } from '../install/loftd-remote-launch'
-import { execOrcadRemote } from '../install/loftd-remote-runtime-control'
+import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
 import {
-  ensureOrcadSlotServing,
-  orcadSlotDir,
-  resolveOrcadSlotIdentity,
-  type OrcadSlotOptions
+  ensureLoftdSlotServing,
+  loftdSlotDir,
+  resolveLoftdSlotIdentity,
+  type LoftdSlotOptions
 } from '../activation/loftd-recovery-slot'
 
 /** Only proven exit clears an interrupted decommission journal. */
-export async function reconcileOrcadDecommission(
-  options: OrcadSlotOptions,
-  plan: OrcadDecommissionRecoveryPlan
-): Promise<OrcadActivationRecoveryResult> {
+export async function reconcileLoftdDecommission(
+  options: LoftdSlotOptions,
+  plan: LoftdDecommissionRecoveryPlan
+): Promise<LoftdActivationRecoveryResult> {
   if (plan.action === 'keep-serving') {
-    const identity = await resolveOrcadSlotIdentity(options, plan.version)
+    const identity = await resolveLoftdSlotIdentity(options, plan.version)
     return {
       outcome: 'recovered',
       resolution: 'restored-incumbent',
       activeVersion: plan.version,
-      readiness: await ensureOrcadSlotServing(options, identity)
+      readiness: await ensureLoftdSlotServing(options, identity)
     }
   }
   if (plan.action === 'resume-stop') {
     const settlement = await (plan.request.schemaVersion === 2
-      ? recoverFencedOrcadStop(options, plan.request)
-      : settleOrcadDecommissionStop(options, plan.request))
+      ? recoverFencedLoftdStop(options, plan.request)
+      : settleLoftdDecommissionStop(options, plan.request))
     if (settlement.state === 'unsettled') {
       return {
         outcome: 'refused',
@@ -42,25 +42,25 @@ export async function reconcileOrcadDecommission(
       }
     }
     if (settlement.state === 'withdrawn') {
-      return reconcileOrcadDecommission(options, {
+      return reconcileLoftdDecommission(options, {
         action: 'keep-serving',
         version: plan.request.version
       })
     }
-    return reconcileOrcadDecommission(options, {
+    return reconcileLoftdDecommission(options, {
       action: 'confirm-decommissioned',
       version: plan.request.version,
       record: plan.record
     })
   }
   // Live or unanswered slots retain the fence; only proven exit permits commit.
-  const liveness = parseOrcadLiveness(
-    await execOrcadRemote(
+  const liveness = parseLoftdLiveness(
+    await execLoftdRemote(
       options,
-      orcadLivenessProbeCommand(options.host, orcadSlotDir(options, plan.version))
+      loftdLivenessProbeCommand(options.host, loftdSlotDir(options, plan.version))
     )
   )
-  if (!orcadLivenessProvenExited(liveness)) {
+  if (!loftdLivenessProvenExited(liveness)) {
     return {
       outcome: 'refused',
       verdict: liveness === 'LIVE' ? 'live' : 'unverifiable',
@@ -69,7 +69,7 @@ export async function reconcileOrcadDecommission(
     }
   }
   if (plan.record) {
-    await writeOrcadActivationRecord(options, plan.record)
+    await writeLoftdActivationRecord(options, plan.record)
   }
   return { outcome: 'recovered', resolution: 'committed', activeVersion: null, readiness: null }
 }

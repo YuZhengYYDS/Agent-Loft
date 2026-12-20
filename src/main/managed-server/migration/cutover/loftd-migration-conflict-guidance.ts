@@ -11,7 +11,7 @@ export function isBridgedTerminalLinkConflict(error: unknown): boolean {
 }
 
 /** Exclude transient staged claims from permanent-conflict guidance. */
-export function orcadMigrationConflictGuidance(error: unknown): string | null {
+export function loftdMigrationConflictGuidance(error: unknown): string | null {
   const message = error instanceof Error ? error.message : String(error)
   const terminals = LINKED_PROJECT_TERMINALS.exec(message)
   if (terminals) {

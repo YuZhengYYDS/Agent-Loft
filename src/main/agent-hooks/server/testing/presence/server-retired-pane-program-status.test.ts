@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AgentHookServer } from '../../agent-hook-server'
 import { agentHookRuntimeDeps } from '../../../runtime/agent-hook-runtime-deps'
-import { OrcaRuntimeService } from '../../../../runtime/loft-runtime'
+import { LoftRuntimeService } from '../../../../runtime/loft-runtime'
 import { partialRuntimeStore } from '../../../../runtime/construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../../../../runtime/terminal/layout/bind-first-pane.test-fixture'
 import {
@@ -40,7 +40,7 @@ afterEach(() => {
 // never reach Orca has only OSC 7501 to say it runs; the ended run's own reports must stay out.
 it('revives a retired pane only on a running program report written after the finish mark', async () => {
   const deps = agentHookRuntimeDeps(server, { read: () => ({ kind: 'unobserved' }) }, () => ({}))
-  const runtime = new OrcaRuntimeService(partialRuntimeStore({}), undefined, deps)
+  const runtime = new LoftRuntimeService(partialRuntimeStore({}), undefined, deps)
   const ptyId = 'pty-osc-retire'
   // A Windows SSH worktree has no foreground probe, so the finish mark retires inside onPtyData.
   const launch = (launchToken: string) =>

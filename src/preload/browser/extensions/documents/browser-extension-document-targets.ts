@@ -58,7 +58,7 @@ export function installBrowserExtensionDocumentTargets(
     }
     return frames
   }
-  const withOrcaDocumentIds = (documents: Map<string, string>, results: unknown): unknown =>
+  const withLoftDocumentIds = (documents: Map<string, string>, results: unknown): unknown =>
     Array.isArray(results)
       ? results.map((result) =>
           isObject(result) &&
@@ -172,15 +172,15 @@ export function installBrowserExtensionDocumentTargets(
       }
     }
     const current = selected.length > 0 ? await framesOf(tabId) : frames
-    const nativeByOrca = new Map<string, string>()
-    for (const [frameId, orcaId] of selected) {
+    const nativeByLoft = new Map<string, string>()
+    for (const [frameId, loftId] of selected) {
       const nativeId = resolved.get(frameId)
-      if (!nativeId || current.get(frameId) !== orcaId) {
-        throw new Error(`No matching document with id ${orcaId}`)
+      if (!nativeId || current.get(frameId) !== loftId) {
+        throw new Error(`No matching document with id ${loftId}`)
       }
-      nativeByOrca.set(orcaId, nativeId)
+      nativeByLoft.set(loftId, nativeId)
     }
-    return nativeByOrca
+    return nativeByLoft
   }
 
   /** Null when the call goes to native untouched (and synchronously). */
@@ -202,13 +202,13 @@ export function installBrowserExtensionDocumentTargets(
       if (error || !documentIds) {
         return { args, documents: new Map(), error }
       }
-      const nativeByOrca = await nativeDocuments(tabId, documentIds, false)
+      const nativeByLoft = await nativeDocuments(tabId, documentIds, false)
       const nativeIds = documentIds.map((id) =>
-        typeof id === 'string' ? (nativeByOrca.get(id) ?? id) : id
+        typeof id === 'string' ? (nativeByLoft.get(id) ?? id) : id
       )
       return {
         args: [{ ...injection, target: { ...target, documentIds: nativeIds } }, ...args.slice(1)],
-        documents: new Map([...nativeByOrca].map(([orcaId, nativeId]) => [nativeId, orcaId]))
+        documents: new Map([...nativeByLoft].map(([loftId, nativeId]) => [nativeId, loftId]))
       }
     })()
   }
@@ -226,12 +226,12 @@ export function installBrowserExtensionDocumentTargets(
       if (error || typeof documentId !== 'string' || !isObject(options)) {
         return { args, documents: new Map(), error }
       }
-      const nativeByOrca = await nativeDocuments(tabId, [documentId], true)
+      const nativeByLoft = await nativeDocuments(tabId, [documentId], true)
       return {
         args: [
           tabId,
           args[1],
-          { ...options, documentId: nativeByOrca.get(documentId) ?? documentId },
+          { ...options, documentId: nativeByLoft.get(documentId) ?? documentId },
           ...args.slice(3)
         ],
         documents: new Map()
@@ -264,7 +264,7 @@ export function installBrowserExtensionDocumentTargets(
     if (!isCallable(native) || wrapped.has(native)) {
       return
     }
-    const replacement = function orcaDocumentTarget(...input: unknown[]): unknown {
+    const replacement = function loftDocumentTarget(...input: unknown[]): unknown {
       const args = [...input]
       const callback = isCallable(args.at(-1)) ? args.pop() : undefined
       const prepared = retarget(args)
@@ -283,7 +283,7 @@ export function installBrowserExtensionDocumentTargets(
             try {
               native.call(owner, ...nativeArgs, (result: unknown) => {
                 calledBack = true
-                callback(mapsResults ? withOrcaDocumentIds(documents, result) : result)
+                callback(mapsResults ? withLoftDocumentIds(documents, result) : result)
               })
             } catch (error) {
               if (calledBack) {
@@ -302,7 +302,7 @@ export function installBrowserExtensionDocumentTargets(
           throw new Error(error)
         }
         const result: unknown = await native.apply(owner, nativeArgs)
-        return mapsResults ? withOrcaDocumentIds(documents, result) : result
+        return mapsResults ? withLoftDocumentIds(documents, result) : result
       })
     }
     wrapped.add(replacement)

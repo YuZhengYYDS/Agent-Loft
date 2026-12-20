@@ -1,7 +1,7 @@
 import {
   provenLiveDaemonVersion,
-  pruneManagedOrcadVersions,
-  type ManagedOrcadPruneArgs
+  pruneManagedLoftdVersions,
+  type ManagedLoftdPruneArgs
 } from '../../managed-server/lifecycle/loftd-managed-version-gc'
 
 // Only activating another version or a daemon change makes a dir stale; until then a clean GC stays clean.
@@ -9,10 +9,10 @@ import {
 const cleanHosts = new Set<string>()
 
 /** Skips version GC on reconnects (distro restarts) after one left nothing behind under the same pins. */
-export async function pruneWslOrcadVersionsUntilClean(
+export async function pruneWslLoftdVersionsUntilClean(
   environmentId: string,
-  args: ManagedOrcadPruneArgs,
-  prune: (args: ManagedOrcadPruneArgs) => Promise<boolean> = pruneManagedOrcadVersions
+  args: ManagedLoftdPruneArgs,
+  prune: (args: ManagedLoftdPruneArgs) => Promise<boolean> = pruneManagedLoftdVersions
 ): Promise<void> {
   const key = JSON.stringify([
     environmentId,

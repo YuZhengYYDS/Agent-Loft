@@ -18,7 +18,7 @@ import '../../../../../orchestration/db/messages/mailbox-routing-page'
 import '../../../../../orchestration/db/dispatch-row-writer'
 import '../../../../../orchestration/db/attempt-outcome-projection'
 import { reconcileRequestedWorkerTerminalReleases } from '../../../../../orchestration/terminal-authority/release/worker-terminal-release-reconciliation'
-import type { OrcaRuntimeService } from '../../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../../loft-runtime'
 import { LocalPtyProvider } from '../../../../../../providers/local-pty/local-pty-provider'
 import { exitListeners } from '../../../../../../providers/local-pty/local-pty-provider-state'
 import type { IPtyProvider } from '../../../../../../providers/pty/provider-contract'
@@ -68,7 +68,7 @@ function twoGenerationDaemon(
 describe('worker release once the exact process is proven exited', () => {
   let db: OrchestrationDb
   let dbOpen = false
-  let runtime: OrcaRuntimeService
+  let runtime: LoftRuntimeService
   let activeRunId: string
   let fixture: WorkerReleaseFixture
 

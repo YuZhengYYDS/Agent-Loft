@@ -36,16 +36,16 @@ import type {
   AgentJournalSnapshot
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { makeTestBot } from './bot.test-fixture'
 import { sideChatFailureAlertId } from './bot-side-chat-failure-alert'
 
-const HOME = testOrcaSessionId('00000000-0000-4000-8000-000000000001')
-const TEAMMATE_HOME = testOrcaSessionId('00000000-0000-4000-8000-000000000005')
-const SIDE = testOrcaSessionId('00000000-0000-4000-8000-000000000002')
-const AUTO_CHAT = testOrcaSessionId('00000000-0000-4000-8000-000000000003')
-const GROUP_MEMBER = testOrcaSessionId('bot-group-member-00000004')
+const HOME = testLoftSessionId('00000000-0000-4000-8000-000000000001')
+const TEAMMATE_HOME = testLoftSessionId('00000000-0000-4000-8000-000000000005')
+const SIDE = testLoftSessionId('00000000-0000-4000-8000-000000000002')
+const AUTO_CHAT = testLoftSessionId('00000000-0000-4000-8000-000000000003')
+const GROUP_MEMBER = testLoftSessionId('bot-group-member-00000004')
 const FOLDER = 'folder-bot-1'
 const WORKSPACE = folderWorkspaceKey(FOLDER)
 
@@ -567,7 +567,7 @@ it('skips usage-limit continues, worker chats, Home Chat, background/automation 
   const task = db.createTask({ runId: run.id, spec: 'work' })
   const dispatch = db.createDispatchContext({
     taskId: task.id,
-    creator: { kind: 'session', orcaSessionId: HOME },
+    creator: { kind: 'session', loftSessionId: HOME },
     maxDepth: 10,
     assigneeHandle: `orca_session_id:${SIDE}`
   })

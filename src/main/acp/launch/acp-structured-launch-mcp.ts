@@ -1,4 +1,4 @@
-import { ORCA_ACP_DIRECT_MCP_AGENT_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { LOFT_ACP_DIRECT_MCP_AGENT_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { StructuredAgentLaunchBasis } from '../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type { McpServer } from '../generated/acp-protocol.generated'
 import { deliverHostMcpServersBesideConfig } from '../../mcp-servers/session-host-mcp-delivery'
@@ -95,7 +95,7 @@ export function withDirectBridgedMcpEnv(
     ? {
         ...env,
         AGENT_LOFT_ACP_DIRECT_MCP_AGENT: spec.agent,
-        [ORCA_ACP_DIRECT_MCP_AGENT_ENV]: spec.agent
+        [LOFT_ACP_DIRECT_MCP_AGENT_ENV]: spec.agent
       }
     : env
 }
@@ -103,5 +103,5 @@ export function withDirectBridgedMcpEnv(
 export function directBridgedMcpEnvToDelete(
   spec: Pick<AcpLaunchSpec, 'directBridgedMcp'>
 ): string[] {
-  return spec.directBridgedMcp ? [] : [ORCA_ACP_DIRECT_MCP_AGENT_ENV]
+  return spec.directBridgedMcp ? [] : [LOFT_ACP_DIRECT_MCP_AGENT_ENV]
 }

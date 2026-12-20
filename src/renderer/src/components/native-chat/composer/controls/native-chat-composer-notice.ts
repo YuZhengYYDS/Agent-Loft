@@ -39,14 +39,14 @@ export type NativeChatComposerNotice = NativeChatComposerNoticeContent & {
 export function nativeChatNoticeFromError(
   error: unknown,
   headline: string,
-  options: { localErrorIsOrcaWords?: boolean } = {}
+  options: { localErrorIsLoftWords?: boolean } = {}
 ): NativeChatComposerNoticeContent {
   const detail = error instanceof Error ? readIpcErrorDetail(error) : String(error ?? '').trim()
   if (!detail) {
     return { text: headline }
   }
   const wrapped = error instanceof Error && detail !== error.message.trim()
-  return options.localErrorIsOrcaWords && error instanceof Error && !wrapped
+  return options.localErrorIsLoftWords && error instanceof Error && !wrapped
     ? { text: detail }
     : { text: headline, errorText: detail }
 }
@@ -56,7 +56,7 @@ export function setNativeChatNoticeFromError(
   setNotice: (text: string | null, errorText?: string) => void,
   error: unknown,
   headline: string,
-  options: { localErrorIsOrcaWords?: boolean } = {}
+  options: { localErrorIsLoftWords?: boolean } = {}
 ): void {
   const notice = nativeChatNoticeFromError(error, headline, options)
   if (notice.errorText) {
@@ -76,5 +76,5 @@ export function setNativeChatPasteFailure(
     setNotice(readIpcErrorDetail(error) ?? headline)
     return
   }
-  setNativeChatNoticeFromError(setNotice, error, headline, { localErrorIsOrcaWords: true })
+  setNativeChatNoticeFromError(setNotice, error, headline, { localErrorIsLoftWords: true })
 }

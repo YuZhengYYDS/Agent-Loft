@@ -6,7 +6,7 @@ import {
   windowsProcessTreeAddonPath
 } from '../../native-build/windows/windows-process-tree-gyp-rebuild.mjs'
 
-export function stageOrcadWindowsProcessTree(
+export function stageLoftdWindowsProcessTree(
   root,
   outputDir,
   target,

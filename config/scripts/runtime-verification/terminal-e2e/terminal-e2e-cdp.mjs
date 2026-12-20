@@ -29,7 +29,7 @@ function evalInRenderer(port, js) {
   return ab(port, ['eval', js])
 }
 
-export class OrcaTerminal {
+export class LoftTerminal {
   /** @param {number} cdpPort — the --remote-debugging-port used when launching Orca */
   constructor(cdpPort) {
     this.port = cdpPort
@@ -189,7 +189,7 @@ if (process.argv[1]?.endsWith('terminal-e2e-cdp.mjs')) {
   const port = portIdx !== -1 ? Number(args[portIdx + 1]) : 9444
   const command = cmdIdx !== -1 ? args[cmdIdx + 1] : null
 
-  const term = new OrcaTerminal(port)
+  const term = new LoftTerminal(port)
   console.log('Connecting to Orca on CDP port', port, '...')
   term.connect()
   console.log('Connected.')

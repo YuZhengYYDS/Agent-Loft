@@ -14,9 +14,9 @@ import type { WslHostServerStop } from '../wsl-hosts/wsl-host-types'
 import {
   KnownRuntimeEnvironmentSchema,
   type KnownRuntimeEnvironment,
-  type OrcadDeploymentLink,
-  type OrcadSshDeploymentLink,
-  type OrcadWslDeploymentLink,
+  type LoftdDeploymentLink,
+  type LoftdSshDeploymentLink,
+  type LoftdWslDeploymentLink,
   type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink
@@ -27,8 +27,8 @@ export {
   PublicRuntimeAccessEndpointSchema,
   RuntimeEnvironmentSourceSchema,
   RuntimeSshTunnelLinkSchema,
-  OrcadSshDeploymentLinkSchema,
-  OrcadDeploymentLinkSchema,
+  LoftdSshDeploymentLinkSchema,
+  LoftdDeploymentLinkSchema,
   RuntimeSshAccessLinkSchema,
   RuntimeSshAccessOperationSchema,
   PersistedRuntimeEnvironmentSchema,
@@ -38,8 +38,8 @@ export {
   type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink,
-  type OrcadSshDeploymentLink,
-  type OrcadDeploymentLink,
+  type LoftdSshDeploymentLink,
+  type LoftdDeploymentLink,
   type RuntimeSshAccessOperation,
   type PersistedRuntimeEnvironment,
   type KnownRuntimeEnvironment,
@@ -47,10 +47,10 @@ export {
 } from './runtime-environment-schemas'
 
 /** The managed deployment Orca owns over SSH; undefined for none or a WSL one. */
-export function getOrcadSshDeployment(environment: {
-  orcadDeployment?: OrcadDeploymentLink | null
-}): OrcadSshDeploymentLink | undefined {
-  const deployment = environment.orcadDeployment
+export function getLoftdSshDeployment(environment: {
+  loftdDeployment?: LoftdDeploymentLink | null
+}): LoftdSshDeploymentLink | undefined {
+  const deployment = environment.loftdDeployment
   return deployment && deployment.kind !== 'wsl' ? deployment : undefined
 }
 
@@ -129,18 +129,18 @@ export function isUserManagedRuntimeEnvironment(
 
 /** Only the user re-pairs these, with an access link; Orca pairs managed and cloud servers itself. */
 export function isRepairableWithAccessLink(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'loftdDeployment'>
 ): boolean {
-  return !environment.orcadDeployment && isUserManagedRuntimeEnvironment(environment)
+  return !environment.loftdDeployment && isUserManagedRuntimeEnvironment(environment)
 }
 
 /** Who pairs a server that refused this desktop: the user with a link, Orca over SSH, or Orca on Connect. */
 export type RuntimePairingRepairRoute = 'access-link' | 'ssh' | 'connect'
 
 export function runtimePairingRepairRoute(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'loftdDeployment'>
 ): RuntimePairingRepairRoute {
-  if (getOrcadSshDeployment(environment)) {
+  if (getLoftdSshDeployment(environment)) {
     return 'ssh'
   }
   return isRepairableWithAccessLink(environment) ? 'access-link' : 'connect'
@@ -150,7 +150,7 @@ export function runtimePairingRepairRoute(
 export function isDirectUserPairedRuntimeEnvironment(
   environment: Pick<
     PublicKnownRuntimeEnvironment,
-    'source' | 'orcadDeployment' | 'endpoints' | 'preferredEndpointId'
+    'source' | 'loftdDeployment' | 'endpoints' | 'preferredEndpointId'
   >
 ): boolean {
   if (runtimePairingRepairRoute(environment) !== 'access-link') {
@@ -164,9 +164,9 @@ export function isDirectUserPairedRuntimeEnvironment(
 
 /** A WSL distro added as a host; keyed by its deployment record's kind, never by its name. */
 export function isWslHostRuntimeEnvironment<
-  T extends { orcadDeployment?: OrcadDeploymentLink | null }
->(environment: T): environment is T & { orcadDeployment: OrcadWslDeploymentLink } {
-  return environment.orcadDeployment?.kind === 'wsl'
+  T extends { loftdDeployment?: LoftdDeploymentLink | null }
+>(environment: T): environment is T & { loftdDeployment: LoftdWslDeploymentLink } {
+  return environment.loftdDeployment?.kind === 'wsl'
 }
 
 /**
@@ -174,7 +174,7 @@ export function isWslHostRuntimeEnvironment<
  * neither a recipe VM nor a WSL host, which each have their own place.
  */
 export function isListedRemoteServer(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'loftdDeployment'>
 ): boolean {
   return isUserManagedRuntimeEnvironment(environment) && !isWslHostRuntimeEnvironment(environment)
 }
@@ -226,7 +226,7 @@ export function getPreferredPairingOffer(environment: PreferredEndpointSource): 
 
 /** The SSH tunnel a server is reached through; only orcadDeployment also grants lifecycle ownership. */
 export function getRuntimeSshAccess(
-  environment: Pick<KnownRuntimeEnvironment, 'orcadDeployment' | 'sshAccess'>
+  environment: Pick<KnownRuntimeEnvironment, 'loftdDeployment' | 'sshAccess'>
 ): RuntimeSshTunnelLink | undefined {
-  return getOrcadSshDeployment(environment) ?? environment.sshAccess
+  return getLoftdSshDeployment(environment) ?? environment.sshAccess
 }

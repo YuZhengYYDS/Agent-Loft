@@ -4,11 +4,11 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./session-scanner-loft-journal-worker', async (importOriginal) =>
-  (await import('./session-scanner-loft-journal-worker.test-fixture')).realOrcaJournalWorker(
+  (await import('./session-scanner-loft-journal-worker.test-fixture')).realLoftJournalWorker(
     await importOriginal()
   )
 )
-import { disposeRealOrcaJournalWorker } from './session-scanner-loft-journal-worker.test-fixture'
+import { disposeRealLoftJournalWorker } from './session-scanner-loft-journal-worker.test-fixture'
 
 import { agentSessionRecordFixture } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
@@ -22,7 +22,7 @@ import { runSessionSearchPass } from '../../../ai-vault-search/indexing/session-
 import { SessionSearchEngine } from '../../../ai-vault-search/query/session-search-engine'
 import { SessionSearchStore } from '../../../ai-vault-search/storage/session-search-store'
 import { isolatedScanRoots } from '../../scanner-fixtures/session-scanner-test-fixtures'
-import { orcaJournalDiscoveries } from './session-scanner-loft-journal-sources'
+import { loftJournalDiscoveries } from './session-scanner-loft-journal-sources'
 
 function seedSingleDevinSession(dbPath: string, workspaceDir: string): void {
   const db = new Database(dbPath)
@@ -102,14 +102,14 @@ describe('Orca journal FTS preservation on skipped or non-ENOENT discovery failu
     await rm(root, { recursive: true, force: true })
   })
 
-  afterAll(disposeRealOrcaJournalWorker)
+  afterAll(disposeRealLoftJournalWorker)
 
   it('preserves indexed journal FTS rows when journal discovery is skipped or hits a non-ENOENT probe error', async () => {
     const roots = isolatedScanRoots(root)
-    seedSingleDevinSession(roots.orcaJournalDbPath, join(root, 'ws-preserve'))
+    seedSingleDevinSession(roots.loftJournalDbPath, join(root, 'ws-preserve'))
 
     // Skipped or unenumerated journal discovery must not seed an empty enumerated container.
-    expect(sessionSearchEnumeratedContainers([], [], []).has(roots.orcaJournalDbPath)).toBe(false)
+    expect(sessionSearchEnumeratedContainers([], [], []).has(roots.loftJournalDbPath)).toBe(false)
     expect(
       sessionSearchEnumeratedContainers(
         [],
@@ -118,12 +118,12 @@ describe('Orca journal FTS preservation on skipped or non-ENOENT discovery failu
           {
             agent: 'devin',
             rootDir: root,
-            orcaJournal: true,
-            sqliteContainer: { path: roots.orcaJournalDbPath, fullyEnumerated: false },
+            loftJournal: true,
+            sqliteContainer: { path: roots.loftJournalDbPath, fullyEnumerated: false },
             files: []
           }
         ]
-      ).has(roots.orcaJournalDbPath)
+      ).has(roots.loftJournalDbPath)
     ).toBe(false)
 
     if (process.platform === 'win32' || process.getuid?.() === 0) {
@@ -142,10 +142,10 @@ describe('Orca journal FTS preservation on skipped or non-ENOENT discovery failu
         listings: new SessionSearchDirectoryListings()
       })
 
-      await chmod(roots.orcaJournalDbPath, 0o000)
+      await chmod(roots.loftJournalDbPath, 0o000)
       try {
         const probeIssues: AiVaultScanIssue[] = []
-        const probed = await orcaJournalDiscoveries(
+        const probed = await loftJournalDiscoveries(
           roots,
           Number.POSITIVE_INFINITY,
           probeIssues,
@@ -153,7 +153,7 @@ describe('Orca journal FTS preservation on skipped or non-ENOENT discovery failu
         )
         expect(
           probeIssues.some(
-            (issue) => issue.path === roots.orcaJournalDbPath && issue.kind !== 'notice'
+            (issue) => issue.path === roots.loftJournalDbPath && issue.kind !== 'notice'
           )
         ).toBe(true)
         expect(probed[0]?.sqliteContainer?.fullyEnumerated).toBe(false)
@@ -167,7 +167,7 @@ describe('Orca journal FTS preservation on skipped or non-ENOENT discovery failu
         })
         expect(pass.degradedRoots.length).toBeGreaterThan(0)
       } finally {
-        await chmod(roots.orcaJournalDbPath, 0o600)
+        await chmod(roots.loftJournalDbPath, 0o600)
       }
 
       const db = new Database(indexDbPath, { readonly: true })

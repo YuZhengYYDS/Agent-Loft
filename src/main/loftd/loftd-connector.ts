@@ -1,12 +1,12 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { installConnectorHost } from '../connector-cloud/connector-host-install'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { BackendServiceCleanup } from '../backend/service-composition'
 
 /** orcad's connector, as its own Orca account and install id; installed before RPC admits a sign-in. */
-export function installOrcadConnector(
-  runtime: OrcaRuntimeService,
+export function installLoftdConnector(
+  runtime: LoftRuntimeService,
   store: Store,
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ): { connect: () => void } {

@@ -1,16 +1,16 @@
 import { parseDocument } from 'yaml'
-import { isOrcaYamlConversionWithinLimit } from './loft-yaml-merge-expansion'
-import type { OrcaHooks, OrcaVmRecipe, OrcaVmRecipeDiagnostic } from './loft-yaml-hook-types'
+import { isLoftYamlConversionWithinLimit } from './loft-yaml-merge-expansion'
+import type { LoftHooks, LoftVmRecipe, LoftVmRecipeDiagnostic } from './loft-yaml-hook-types'
 import {
   normalizeDefaultTabs,
   normalizeProjectCommands,
   normalizeSecretDeclarations
 } from './loft-yaml-project-fields'
 import {
-  isOrcaYamlFieldWithinLimit,
-  isOrcaYamlTextWithinLimit,
-  MAX_ORCA_YAML_ALIAS_COUNT,
-  MAX_ORCA_YAML_COLLECTION_ENTRIES
+  isLoftYamlFieldWithinLimit,
+  isLoftYamlTextWithinLimit,
+  MAX_LOFT_YAML_ALIAS_COUNT,
+  MAX_LOFT_YAML_COLLECTION_ENTRIES
 } from './loft-yaml-file-limit'
 import { parseEphemeralVmRecipeTimeoutSeconds } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-timeouts'
 import { parseRecipePassEnv } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-env'
@@ -23,14 +23,14 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function asTrimmedString(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !isOrcaYamlFieldWithinLimit(value)) {
+  if (typeof value !== 'string' || !isLoftYamlFieldWithinLimit(value)) {
     return undefined
   }
   const trimmed = value.trim()
   return trimmed || undefined
 }
 
-export const ORCA_VM_RECIPE_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/
+export const LOFT_VM_RECIPE_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/
 export const ORCA_VM_RECIPE_ID_RULE =
   'Use 1-64 lowercase letters, numbers, dots, underscores, or hyphens, starting with a letter or number.'
 
@@ -69,22 +69,22 @@ function normalizeSharedDirectories(value: unknown): string[] {
 }
 
 type VmRecipeParseResult = {
-  recipes: OrcaVmRecipe[]
-  diagnostics: OrcaVmRecipeDiagnostic[]
+  recipes: LoftVmRecipe[]
+  diagnostics: LoftVmRecipeDiagnostic[]
 }
 
 function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
-  const diagnostics: OrcaVmRecipeDiagnostic[] = []
+  const diagnostics: LoftVmRecipeDiagnostic[] = []
   if (!Array.isArray(value)) {
     return { recipes: [], diagnostics }
   }
-  if (value.length > MAX_ORCA_YAML_COLLECTION_ENTRIES) {
+  if (value.length > MAX_LOFT_YAML_COLLECTION_ENTRIES) {
     return {
       recipes: [],
       diagnostics: [
         {
-          index: MAX_ORCA_YAML_COLLECTION_ENTRIES,
-          message: `At most ${MAX_ORCA_YAML_COLLECTION_ENTRIES} environment recipes are supported.`
+          index: MAX_LOFT_YAML_COLLECTION_ENTRIES,
+          message: `At most ${MAX_LOFT_YAML_COLLECTION_ENTRIES} environment recipes are supported.`
         }
       ]
     }
@@ -108,7 +108,7 @@ function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
         diagnostics.push({ index, field: 'id', message: 'Recipe id is required.' })
         return null
       }
-      if (!ORCA_VM_RECIPE_ID_PATTERN.test(id)) {
+      if (!LOFT_VM_RECIPE_ID_PATTERN.test(id)) {
         diagnostics.push({
           index,
           field: 'id',
@@ -188,12 +188,12 @@ function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
         ...(passEnv ? { passEnv } : {})
       }
     })
-    .filter((entry): entry is OrcaVmRecipe => entry !== null)
+    .filter((entry): entry is LoftVmRecipe => entry !== null)
   return { recipes, diagnostics }
 }
 
-export function parseOrcaYaml(content: string): OrcaHooks | null {
-  if (!isOrcaYamlTextWithinLimit(content)) {
+export function parseLoftYaml(content: string): LoftHooks | null {
+  if (!isLoftYamlTextWithinLimit(content)) {
     return null
   }
 
@@ -206,10 +206,10 @@ export function parseOrcaYaml(content: string): OrcaHooks | null {
       prettyErrors: false,
       uniqueKeys: true
     })
-    if (document.errors.length > 0 || !isOrcaYamlConversionWithinLimit(document)) {
+    if (document.errors.length > 0 || !isLoftYamlConversionWithinLimit(document)) {
       return null
     }
-    root = document.toJS({ maxAliasCount: MAX_ORCA_YAML_ALIAS_COUNT })
+    root = document.toJS({ maxAliasCount: MAX_LOFT_YAML_ALIAS_COUNT })
   } catch {
     return null
   }

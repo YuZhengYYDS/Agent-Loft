@@ -1,5 +1,5 @@
 import type { AgentMessageSender } from '../../agent-session/journal/agent-session-message-source'
-import { parseOrcaSessionAddress } from '../../agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../agent-session/identity/loft-session-address'
 import { sameAgentIdentity } from '../../agent-status/title/agent-title-owner'
 import type { AgentSenderAssociation } from './agent-sender-associations'
 
@@ -23,8 +23,8 @@ export function agentSenderIdentities(
   sender: AgentMessageSender,
   dispatchId: string | undefined
 ): string[] {
-  const { address, orcaSessionId, terminalHandle } = sender.party
-  const sessionId = orcaSessionId ?? parseOrcaSessionAddress(address)
+  const { address, loftSessionId, terminalHandle } = sender.party
+  const sessionId = loftSessionId ?? parseLoftSessionAddress(address)
   return [
     dispatchId ? `dispatch:${dispatchId}` : undefined,
     sessionId ? `agent_loft_session_id:${sessionId}` : undefined,
@@ -41,7 +41,7 @@ export function agentMessageActivitySender(
   if (!sender) {
     return undefined
   }
-  const session = sender.party.orcaSessionId ?? parseOrcaSessionAddress(sender.party.address)
+  const session = sender.party.loftSessionId ?? parseLoftSessionAddress(sender.party.address)
   const address = session
     ? `agent_loft_session_id:${session}`
     : dispatchId
@@ -50,7 +50,7 @@ export function agentMessageActivitySender(
         ? sender.party.address
         : undefined
   return address
-    ? { ...sender, party: { address, orcaSessionId: session, terminalHandle: null } }
+    ? { ...sender, party: { address, loftSessionId: session, terminalHandle: null } }
     : undefined
 }
 
@@ -73,8 +73,8 @@ export function resolveAgentSenderAssociation<
   sender: AgentMessageSender,
   dispatchId?: string
 ): AgentSenderResolution<TLocation> {
-  const { address, orcaSessionId, terminalHandle } = sender.party
-  const sessionId = orcaSessionId ?? parseOrcaSessionAddress(address)
+  const { address, loftSessionId, terminalHandle } = sender.party
+  const sessionId = loftSessionId ?? parseLoftSessionAddress(address)
   if (address.startsWith('run:') && !sessionId && !terminalHandle) {
     return { kind: 'gone', sender: 'other' }
   }

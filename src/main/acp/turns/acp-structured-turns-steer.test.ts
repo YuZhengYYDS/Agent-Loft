@@ -4,7 +4,7 @@ import { isBackgroundTaskBlock } from '../../../shared/native-chat/native-chat-t
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import {
   ANTIGRAVITY_ACP_DIALECT,
-  ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
+  ANTIGRAVITY_AGY_LOFT_HOME_DIALECT
 } from '../acp-dialects/antigravity-dialect'
 import { AcpStructuredLane } from '../journal/acp-structured-lane'
 import {
@@ -733,7 +733,7 @@ describe('AcpStructuredTurns concurrent prompt steering', () => {
   it('routes a pre-open concurrent steer sign-in error to the managed account', async () => {
     const h = await createHarness({
       promptSteers: true,
-      dialect: ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
+      dialect: ANTIGRAVITY_AGY_LOFT_HOME_DIALECT
     })
     h.send('m1', 'first')
     h.send('m2', 'auth steer')

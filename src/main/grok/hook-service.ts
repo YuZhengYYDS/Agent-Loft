@@ -13,7 +13,7 @@ import {
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
-import { isOrcaOwnedRemnant, removeManagedGrokHookEntries } from './grok-hook-config-cleanup'
+import { isLoftOwnedRemnant, removeManagedGrokHookEntries } from './grok-hook-config-cleanup'
 import { removeGrokHookBackupEntriesAsync } from './grok-hook-backup-cleanup'
 import { buildInstalledGrokConfig, GROK_EVENTS } from './grok-hook-config'
 import { installRemoteGrokHook } from './grok-hook-remote-install'
@@ -224,7 +224,7 @@ export class GrokHookService {
       return notInstalledStatus(configPath, 'Grok hook config changed during cleanup')
     }
     // Preserve user-owned symlinks: strip entries through their target instead of unlinking the link.
-    if (isOrcaOwnedRemnant(cleanup.config) && !isSymbolicLinkSync(configPath)) {
+    if (isLoftOwnedRemnant(cleanup.config) && !isSymbolicLinkSync(configPath)) {
       rmSync(configPath, { force: true })
     } else {
       writeHooksJson(configPath, cleanup.config)
@@ -268,7 +268,7 @@ export class GrokHookService {
       return notInstalledStatus(configPath)
     }
     const configIsSymlink = await isGrokHookConfigSymlink(configPath)
-    const unlinkable = isOrcaOwnedRemnant(cleanup.config) && !configIsSymlink
+    const unlinkable = isLoftOwnedRemnant(cleanup.config) && !configIsSymlink
     const serialized = `${JSON.stringify(cleanup.config, null, 2)}\n`
     const updated = unlinkable
       ? await removeGrokHookConfigIfUnchanged(configPath, snapshot.raw, mutationOptions)

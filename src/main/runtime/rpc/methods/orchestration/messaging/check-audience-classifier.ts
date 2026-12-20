@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import {
   structuredMailBatchSource,
@@ -20,7 +20,7 @@ export const AUDIENCE_META_COLUMNS =
 /** Audience scope for unread mail checks from a chat bound to an external conversation; null when
  *  no audience split applies (unbound chats, terminal agents, or a bot's shared Chat in an Orca turn). */
 export function resolveCheckMailAudience(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   sessionId: string | undefined
 ): CheckMailAudience | null {
   if (!sessionId) {
@@ -42,7 +42,7 @@ export function classifyAudienceBatch(args: {
   db: OrchestrationDb
   mailboxHandle: string
   sessionId: string
-  senderSnapshot: ReturnType<OrcaRuntimeService['orchestrationSenderNames']['snapshotReader']>
+  senderSnapshot: ReturnType<LoftRuntimeService['orchestrationSenderNames']['snapshotReader']>
   provenanceCache: StructuredMailProvenanceCache
   messages: readonly MailSourceMessage[]
 }): Map<string, boolean> {

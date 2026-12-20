@@ -4,7 +4,7 @@ import {
 } from '../../../../../shared/workspace/lifecycle/sleeping-mail-change'
 import { expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { getDefaultWorkspaceSession } from '../../../../../shared/loft-profiles/constants'
 import {
@@ -68,7 +68,7 @@ function fixture(
     sleepingMailChanged: bell,
     resumeSleepingAgents: vi.fn(async () => resumes)
   }
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LoftRuntimeService(
     partialRuntimeStore({
       getWorkspaceSession: (host) =>
         sessions.get(parseExecutionHostId(host)?.id ?? 'local') ?? getDefaultWorkspaceSession(),

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import type { ConnectorHostOptions } from '../../connector-cloud/connector-host-install'
-import type { OrcaAccountService } from '../../loft-profiles/loft-account-service'
+import type { LoftAccountService } from '../../loft-profiles/loft-account-service'
 import type * as ProfileIndex from '../../loft-profiles/profile-index-store'
 import type * as ProfilePaths from '../../loft-profiles/profile-storage-paths'
 import type { Store } from '../../persistence/loading-store/store'
@@ -150,8 +150,8 @@ vi.mock('../../loft-profiles/cloud-session/profile-cloud-session-owner', () => (
 }))
 vi.mock('../../loft-profiles/profile-index-store', async (importOriginal) => ({
   ...(await importOriginal<typeof ProfileIndex>()),
-  getOrcaProfileListState: () => ({ activeProfileId: 'ada', profiles: [] }),
-  setActiveOrcaProfile: (profileId: string) => {
+  getLoftProfileListState: () => ({ activeProfileId: 'ada', profiles: [] }),
+  setActiveLoftProfile: (profileId: string) => {
     fixture.account = profileId
   }
 }))
@@ -332,17 +332,17 @@ it('keeps cloud and agent services through a quit veto and saves after a stop th
 it('keeps a switched profile fenced when unload is vetoed after restart-committed', async () => {
   const { webContents, disposeClose, connector, probe, fenceMainProcessCloudOnQuit, state } =
     await install()
-  const { registerOrcaProfileActionHandlers } =
+  const { registerLoftProfileActionHandlers } =
     await import('../../ipc/profiles/loft-profile-action-handlers')
   vi.useFakeTimers({ toFake: ['setTimeout'] })
   try {
     let profileAtPreservation: string | null = null
     let accountAtPreservation: string | null = 'ada'
-    registerOrcaProfileActionHandlers(
+    registerLoftProfileActionHandlers(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the switch only hands the store to the mocked persistence boundary.
       state.store as Store,
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the switch does not use account actions.
-      {} as OrcaAccountService,
+      {} as LoftAccountService,
       {
         onRelaunchCommitted: () => {
           state.isQuitting = true

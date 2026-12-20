@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { hashOrcaHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
+import { hashLoftHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
 import {
   buildChainedTaskFolderSetupScript,
   resolveTrustedCompanionSetupSteps
@@ -55,7 +55,7 @@ describe('companion-setup-script', () => {
         }
       ],
       setupDecision: 'run',
-      approved: { approvedSetupHash: hashOrcaHookTrustContent('echo "different"') }
+      approved: { approvedSetupHash: hashLoftHookTrustContent('echo "different"') }
     })
 
     expect(result.steps).toEqual([])
@@ -96,7 +96,7 @@ describe('companion-setup-script', () => {
         }
       ],
       setupDecision: 'run',
-      approved: { approvedSetupHashes: [hashOrcaHookTrustContent(webScript)] }
+      approved: { approvedSetupHashes: [hashLoftHookTrustContent(webScript)] }
     })
 
     expect(result.untrustedMismatch).toBeUndefined()

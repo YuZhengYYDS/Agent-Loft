@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { cloud: { userId: 'usr_1' } } })
+  ensureActiveLoftProfile: () => ({ profile: { cloud: { userId: 'usr_1' } } })
 }))
 vi.mock('../cloud-session/profile-cloud-session-refresh', () => ({
-  runWithFreshOrcaCloudSession: async (
+  runWithFreshLoftCloudSession: async (
     _config: unknown,
     _active: unknown,
     _path: string,
@@ -20,7 +20,7 @@ import { setMainHttpClient } from '../../network/http-client'
 import {
   acceptedTicketUrl,
   CLOUD_CONSOLE_TICKET_PATH,
-  openOrcaCloudConsole
+  openLoftCloudConsole
 } from './cloud-console-link'
 
 describe('acceptedTicketUrl', () => {
@@ -54,7 +54,7 @@ describe('openOrcaCloudConsole', () => {
     installFakeAppEnvironment({ isPackaged: () => true })
     setMainHttpClient({ fetch: sessionFetch, proxySession: () => null })
     const openBrowser = vi.fn(async () => undefined)
-    await expect(openOrcaCloudConsole('/tmp/orca', 'home', openBrowser)).resolves.toEqual({
+    await expect(openLoftCloudConsole('/tmp/orca', 'home', openBrowser)).resolves.toEqual({
       status: 'opened',
       signedIn: true
     })

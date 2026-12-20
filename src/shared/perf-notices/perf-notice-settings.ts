@@ -14,7 +14,7 @@ export type PerfNoticeGlobalSettings = {
 }
 
 /** Only existing profiles whose workspace chat-deletion switch is still off see the large-history tip. */
-export function isOrcaChatHistoryNoticeEligible(
+export function isLoftChatHistoryNoticeEligible(
   settings:
     | (PerfNoticeGlobalSettings & { deleteLoftChatsWithWorkspace?: boolean })
     | null

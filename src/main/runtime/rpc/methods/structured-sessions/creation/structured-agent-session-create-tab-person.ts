@@ -1,6 +1,6 @@
 // A create's tab, for the person its creator named before the chat existed.
 import type { NewChatTabPerson, TabPerson } from '../../../../../bots/team-share/teammate-rules'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import {
   stampHomeChatActsFor,
   type ChatAuthor
@@ -31,7 +31,7 @@ export function withCreateTabPerson(
 }
 
 type AttachPersonRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   'teammateChatList' | 'bots' | 'getOrchestrationDb'
 >
 

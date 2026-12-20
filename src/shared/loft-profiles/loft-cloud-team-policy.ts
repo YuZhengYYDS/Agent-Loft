@@ -1,15 +1,15 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
-import type { OrcaCloudCapabilities } from './loft-cloud-capabilities'
-import type { OrcaProfileAuthStatus } from './loft-profiles'
+import type { LoftCloudCapabilities } from './loft-cloud-capabilities'
+import type { LoftProfileAuthStatus } from './loft-profiles'
 
-import type { OrcaCloudTeamPolicy } from './loft-cloud-team-policy-schema'
+import type { LoftCloudTeamPolicy } from './loft-cloud-team-policy-schema'
 
-export type { RequiredPluginRule, OrcaCloudTeamPolicy } from './loft-cloud-team-policy-schema'
+export type { RequiredPluginRule, LoftCloudTeamPolicy } from './loft-cloud-team-policy-schema'
 
-export const ORCA_CLOUD_TEAM_SETTINGS = 'team_settings'
-export const ORCA_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
+export const LOFT_CLOUD_TEAM_SETTINGS = 'team_settings'
+export const LOFT_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
 
-export const ORCA_CLOUD_TEAM_POLICY_FLAGS = {
+export const LOFT_CLOUD_TEAM_POLICY_FLAGS = {
   mobileRelay: 'relay.use',
   bots: 'desktop.bots',
   computerUse: 'desktop.computerUse',
@@ -22,38 +22,38 @@ export const ORCA_CLOUD_TEAM_POLICY_FLAGS = {
   allowMemberSources: 'plugins.memberSources'
 } as const
 
-export type OrcaCloudTeamFeatureFlag =
-  (typeof ORCA_CLOUD_TEAM_POLICY_FLAGS)[keyof typeof ORCA_CLOUD_TEAM_POLICY_FLAGS]
+export type LoftCloudTeamFeatureFlag =
+  (typeof LOFT_CLOUD_TEAM_POLICY_FLAGS)[keyof typeof LOFT_CLOUD_TEAM_POLICY_FLAGS]
 
 export function getGoverningTeamCapabilities(
-  capabilities: OrcaCloudCapabilities | undefined
-): OrcaCloudCapabilities | undefined {
-  return capabilities?.flags?.[ORCA_CLOUD_TEAM_SETTINGS] === true &&
+  capabilities: LoftCloudCapabilities | undefined
+): LoftCloudCapabilities | undefined {
+  return capabilities?.flags?.[LOFT_CLOUD_TEAM_SETTINGS] === true &&
     capabilities.teamPolicy?.orgIds?.length
     ? capabilities
     : undefined
 }
 
 export function getDesktopReportingOrgIds(
-  capabilities: OrcaCloudCapabilities | undefined
+  capabilities: LoftCloudCapabilities | undefined
 ): string[] {
-  if (capabilities?.flags[ORCA_CLOUD_DESKTOP_REPORTING] !== true) {
+  if (capabilities?.flags[LOFT_CLOUD_DESKTOP_REPORTING] !== true) {
     return []
   }
   const policy = getGoverningTeamCapabilities(capabilities)?.teamPolicy
   return policy?.reportingOrgIds?.filter((id) => policy.orgIds.includes(id)) ?? []
 }
 
-export function isOrcaCloudTeamFeatureBlocked(
-  auth: OrcaProfileAuthStatus | null,
-  flag: OrcaCloudTeamFeatureFlag
+export function isLoftCloudTeamFeatureBlocked(
+  auth: LoftProfileAuthStatus | null,
+  flag: LoftCloudTeamFeatureFlag
 ): boolean {
-  return getOrcaCloudTeamCapabilities(auth)?.flags[flag] === false
+  return getLoftCloudTeamCapabilities(auth)?.flags[flag] === false
 }
 
-export function getOrcaCloudTeamCapabilities(
-  auth: OrcaProfileAuthStatus | null
-): OrcaCloudCapabilities | undefined {
+export function getLoftCloudTeamCapabilities(
+  auth: LoftProfileAuthStatus | null
+): LoftCloudCapabilities | undefined {
   return auth?.state === 'connected' && auth.cloud
     ? getGoverningTeamCapabilities(auth.capabilities)
     : undefined
@@ -64,7 +64,7 @@ export function getOrcaCloudTeamCapabilities(
  * required update even when local automatic updates are Off or disableUpdates is set.
  */
 export function teamRequiresMinimumUpdateFor(
-  policy: Pick<OrcaCloudTeamPolicy, 'minimumVersion'> | undefined,
+  policy: Pick<LoftCloudTeamPolicy, 'minimumVersion'> | undefined,
   currentVersion: string | null
 ): boolean {
   return (
@@ -81,7 +81,7 @@ export function teamRequiresMinimumUpdateFor(
  * still be able to check for and take the required update.
  */
 export function teamDisablesUpdatesFor(
-  policy: Pick<OrcaCloudTeamPolicy, 'disableUpdates' | 'minimumVersion'> | undefined,
+  policy: Pick<LoftCloudTeamPolicy, 'disableUpdates' | 'minimumVersion'> | undefined,
   currentVersion: string | null
 ): boolean {
   if (policy?.disableUpdates !== true) {
@@ -93,7 +93,7 @@ export function teamDisablesUpdatesFor(
 export function managesUpdates(
   policy:
     | Pick<
-        OrcaCloudTeamPolicy,
+        LoftCloudTeamPolicy,
         'updateChannel' | 'updateDelayDays' | 'minimumVersion' | 'disableUpdates' | 'forceUpdates'
       >
     | undefined

@@ -1,5 +1,5 @@
 import type { CliStatusResult } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { launchOrcaApp } from '../launch'
+import { launchLoftApp } from '../launch'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../connection/types'
 import type { RuntimeRpcSuccess } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 
@@ -11,7 +11,7 @@ type OpenWindowInBackground = (options: {
 // The runtime only queues a window request; a stuck one must not hold `orca open` for a full RPC timeout.
 const OPEN_WINDOW_RPC_TIMEOUT_MS = 5_000
 
-export async function openLocalOrca(
+export async function openLocalLoft(
   readStatus: ReadStatus,
   openWindowInBackground: OpenWindowInBackground,
   timeoutMs: number
@@ -32,7 +32,7 @@ export async function openLocalOrca(
           status?.result.runtime.reachable === true &&
           (await askToOpenWindow(openWindowInBackground))
         if (!asked && windowStatus !== 'available') {
-          launchOrcaApp()
+          launchLoftApp()
         }
         requested = true
       }

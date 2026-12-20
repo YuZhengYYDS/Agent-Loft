@@ -62,7 +62,7 @@ export function UnexpectedSignoutCard(): React.JSX.Element | null {
       attempts += 1
       void useAppStore
         .getState()
-        .fetchOrcaProfileAuthStatus()
+        .fetchLoftProfileAuthStatus()
         .then((status) => {
           if (cancelled) {
             return

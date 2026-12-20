@@ -3,25 +3,25 @@ import { isAbsolute, join, relative, sep } from 'node:path'
 import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import {
-  ORCAD_REMOTE_DIRNAME,
-  ORCAD_TARBALL_CORE_ARTIFACTS,
-  orcadCandidateAwaitsCommit,
-  orcadPendingActivationPath,
-  parseOrcadPendingActivationIntent
+  LOFTD_REMOTE_DIRNAME,
+  LOFTD_TARBALL_CORE_ARTIFACTS,
+  loftdCandidateAwaitsCommit,
+  loftdPendingActivationPath,
+  parseLoftdPendingActivationIntent
 } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 import { canonicalPath } from '../../filesystem/nearest-existing-realpath'
 import { daemonRuntimeDirFor } from '../../daemon/endpoint/publication/daemon-runtime-dir'
 import { listLiveDaemonGenerations } from '../../daemon/launch/daemon-generation-liveness'
-import { readOrcadActivationRecordStrict } from '../../managed-server/activation/loftd-activation-record-store'
-import type { OrcadDaemonProtocolFacts } from '../../managed-server/activation/loftd-daemon-protocol-crossing'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
-import { createLocalOrcadHostTransport } from '../../managed-server/install/loftd-local-host-transport'
-import { readRemoteOrcadBuildHash } from '../../managed-server/install/loftd-remote-build-hash'
-import { gcOldOrcadVersions } from '../../managed-server/install/loftd-remote-gc'
-import { installOrcadBundle } from '../../managed-server/install/loftd-remote-install'
-import { preflightInstalledOrcad } from '../../managed-server/install/loftd-remote-preflight'
+import { readLoftdActivationRecordStrict } from '../../managed-server/activation/loftd-activation-record-store'
+import type { LoftdDaemonProtocolFacts } from '../../managed-server/activation/loftd-daemon-protocol-crossing'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
+import { createLocalLoftdHostTransport } from '../../managed-server/install/loftd-local-host-transport'
+import { readRemoteLoftdBuildHash } from '../../managed-server/install/loftd-remote-build-hash'
+import { gcOldLoftdVersions } from '../../managed-server/install/loftd-remote-gc'
+import { installLoftdBundle } from '../../managed-server/install/loftd-remote-install'
+import { preflightInstalledLoftd } from '../../managed-server/install/loftd-remote-preflight'
 import {
   ORCAD_INSTALL_MODEL,
   remoteInstallVersionDirRegex
@@ -30,27 +30,27 @@ import { gcRemoteNodeRuntimeStore } from '../../managed-server/install/remote-no
 import { computeRemoteInstallDir } from '../../managed-server/install/remote-versioned-install'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { downloadAndExtractOrcadRelease } from './loftd-release-archive'
-import type { LinuxServerArch, OrcadReleaseTarget } from './loftd-release-source'
-import { probeOrcadRemoteStoreWritable } from './loftd-remote-updater-eligibility'
-import { assertOrcadTerminalRestartSafe } from './loftd-terminal-restart-safety'
+import { downloadAndExtractLoftdRelease } from './loftd-release-archive'
+import type { LinuxServerArch, LoftdReleaseTarget } from './loftd-release-source'
+import { probeLoftdRemoteStoreWritable } from './loftd-remote-updater-eligibility'
+import { assertLoftdTerminalRestartSafe } from './loftd-terminal-restart-safety'
 
-export type StagedOrcadCandidate = {
+export type StagedLoftdCandidate = {
   fullVersion: string
   appVersion: string
   buildHash: string
   remoteDir: string
-  daemonProtocol: OrcadDaemonProtocolFacts | null
+  daemonProtocol: LoftdDaemonProtocolFacts | null
   liveDaemonProtocols?: readonly number[] | null
 }
 
 /** Every work command must observe the cancel, including on a transport the caller built without it. */
 function cancellableTransport(
-  conn: OrcadHostTransport | undefined,
+  conn: LoftdHostTransport | undefined,
   signal: AbortSignal | undefined
-): OrcadHostTransport {
+): LoftdHostTransport {
   if (!conn) {
-    return createLocalOrcadHostTransport({ signal })
+    return createLocalLoftdHostTransport({ signal })
   }
   return signal && conn.operationSignal !== signal
     ? (conn.withOperationSignal?.(signal) ?? conn)
@@ -90,13 +90,13 @@ async function readSlotRuntimePins(
   return [...pins]
 }
 
-export type StandaloneOrcadGcResult =
+export type StandaloneLoftdGcResult =
   | { state: 'collected' }
   /** Nothing was removed because something live could not be tied to a slot. */
   | { state: 'blocked'; reason: string }
 
 /** The one collector for a standalone profile's slots and runtimes, for staging and after a cutover settles. */
-export async function gcStandaloneOrcadSlots(options: {
+export async function gcStandaloneLoftdSlots(options: {
   userDataPath: string
   host: RemoteHostPlatform
   /** The serving build's root: a slot, or the base package's orcad directory. */
@@ -105,15 +105,15 @@ export async function gcStandaloneOrcadSlots(options: {
   keepSlotDirs?: readonly string[]
   /** Cancels the collection; lock and claim release still complete. */
   signal?: AbortSignal
-  conn?: OrcadHostTransport
+  conn?: LoftdHostTransport
   listDaemonGenerations?: typeof listLiveDaemonGenerations
-}): Promise<StandaloneOrcadGcResult> {
+}): Promise<StandaloneLoftdGcResult> {
   const { userDataPath, host, signal } = options
   signal?.throwIfAborted()
   const conn = cancellableTransport(options.conn, signal)
-  const remoteRoot = await canonicalPath(join(userDataPath, ORCAD_REMOTE_DIRNAME))
+  const remoteRoot = await canonicalPath(join(userDataPath, LOFTD_REMOTE_DIRNAME))
   const listGenerations = options.listDaemonGenerations ?? listLiveDaemonGenerations
-  const blocked = (reason: string): StandaloneOrcadGcResult => ({ state: 'blocked', reason })
+  const blocked = (reason: string): StandaloneLoftdGcResult => ({ state: 'blocked', reason })
   const generations = await listGenerations(daemonRuntimeDirFor(userDataPath), signal)
   if (!generations) {
     return blocked('a terminal daemon generation could not be identified or proven stopped')
@@ -144,14 +144,14 @@ export async function gcStandaloneOrcadSlots(options: {
   signal?.throwIfAborted()
   let record
   try {
-    record = await readOrcadActivationRecordStrict({ conn, host, remoteHome: userDataPath, signal })
+    record = await readLoftdActivationRecordStrict({ conn, host, remoteHome: userDataPath, signal })
     signal?.throwIfAborted()
-    const rawPending = await readFile(orcadPendingActivationPath(userDataPath), {
+    const rawPending = await readFile(loftdPendingActivationPath(userDataPath), {
       encoding: 'utf8',
       signal
     }).catch((e: NodeJS.ErrnoException) => (e.code === 'ENOENT' ? null : Promise.reject(e)))
     signal?.throwIfAborted()
-    const pending = rawPending && parseOrcadPendingActivationIntent(rawPending)?.candidateVersion
+    const pending = rawPending && parseLoftdPendingActivationIntent(rawPending)?.candidateVersion
     if (pending) {
       pinnedVersions.add(pending)
     }
@@ -169,7 +169,7 @@ export async function gcStandaloneOrcadSlots(options: {
   }
   const extraPinnedVersions = [...pinnedVersions]
   const nodeRuntimePins = await readSlotRuntimePins(userDataPath, extraPinnedVersions, signal)
-  await gcOldOrcadVersions({
+  await gcOldLoftdVersions({
     conn,
     host,
     remoteHome: userDataPath,
@@ -188,33 +188,33 @@ export async function gcStandaloneOrcadSlots(options: {
   return { state: 'collected' }
 }
 
-export async function stageAndPreflightOrcadRelease(options: {
+export async function stageAndPreflightLoftdRelease(options: {
   userDataPath: string
   installRoot: string
   arch: LinuxServerArch
   host: RemoteHostPlatform
-  release: OrcadReleaseTarget
+  release: LoftdReleaseTarget
   /** Cancels download, install, preflight and cleanup work; owned locks are still released. */
   signal?: AbortSignal
-  downloadRelease?: typeof downloadAndExtractOrcadRelease
-  conn?: OrcadHostTransport
-  installBundle?: typeof installOrcadBundle
-  preflight?: typeof preflightInstalledOrcad
-  readBuildHash?: typeof readRemoteOrcadBuildHash
-  collectTerminalCensus?: () => Promise<OrcadTerminalCensus>
-  gcUnpinnedSlots?: typeof gcStandaloneOrcadSlots
+  downloadRelease?: typeof downloadAndExtractLoftdRelease
+  conn?: LoftdHostTransport
+  installBundle?: typeof installLoftdBundle
+  preflight?: typeof preflightInstalledLoftd
+  readBuildHash?: typeof readRemoteLoftdBuildHash
+  collectTerminalCensus?: () => Promise<LoftdTerminalCensus>
+  gcUnpinnedSlots?: typeof gcStandaloneLoftdSlots
   onPercent: (percent: number) => void
-}): Promise<StagedOrcadCandidate> {
+}): Promise<StagedLoftdCandidate> {
   const { signal } = options
-  if (!(await probeOrcadRemoteStoreWritable(options.userDataPath, signal))) {
+  if (!(await probeLoftdRemoteStoreWritable(options.userDataPath, signal))) {
     throw new Error('Update storage directory is not writable.')
   }
   const serverTarget = options.arch === 'arm64' ? 'linux-arm64-glibc' : 'linux-x64-glibc'
-  const downloadRelease = options.downloadRelease ?? downloadAndExtractOrcadRelease
-  const installBundle = options.installBundle ?? installOrcadBundle
-  const preflightSlot = options.preflight ?? preflightInstalledOrcad
-  const readBuildHash = options.readBuildHash ?? readRemoteOrcadBuildHash
-  const gcSlots = options.gcUnpinnedSlots ?? gcStandaloneOrcadSlots
+  const downloadRelease = options.downloadRelease ?? downloadAndExtractLoftdRelease
+  const installBundle = options.installBundle ?? installLoftdBundle
+  const preflightSlot = options.preflight ?? preflightInstalledLoftd
+  const readBuildHash = options.readBuildHash ?? readRemoteLoftdBuildHash
+  const gcSlots = options.gcUnpinnedSlots ?? gcStandaloneLoftdSlots
   const conn = cancellableTransport(options.conn, signal)
   let stagingDir: string | null = null
   let installedSlotDir: string | null = null
@@ -249,13 +249,13 @@ export async function stageAndPreflightOrcadRelease(options: {
       {
         conn,
         host: options.host,
-        localOrcadDir: extracted.orcadDir,
+        localLoftdDir: extracted.loftdDir,
         target: serverTarget,
         nodeRuntimeArchive: () => Promise.reject(new Error('Bundled Node runtime required.')),
         bundledNodeExecutablePath: extracted.bundledNodeExecutablePath,
         expectedNodeSha256: extracted.nodeSha256,
         expectedNodeVersion: extracted.nodeVersion,
-        requiredArtifacts: ORCAD_TARBALL_CORE_ARTIFACTS,
+        requiredArtifacts: LOFTD_TARBALL_CORE_ARTIFACTS,
         skipExecutableChmod: true,
         signal
       },
@@ -274,13 +274,13 @@ export async function stageAndPreflightOrcadRelease(options: {
       signal
     })
     // Refused here, while the incumbent still serves: this build would not wait for the cutover's commit.
-    if (!orcadCandidateAwaitsCommit(preflight.candidateCommit)) {
+    if (!loftdCandidateAwaitsCommit(preflight.candidateCommit)) {
       throw new Error(
         `Update ${options.release.version} cannot be applied automatically because that release does not support supervised updates. Update this server manually.`
       )
     }
     const candidateDaemonProtocol = preflight.daemonProtocol ?? null
-    await assertOrcadTerminalRestartSafe({
+    await assertLoftdTerminalRestartSafe({
       targetVersion: options.release.version,
       candidateDaemonProtocol,
       hostDaemonProtocols: preflight.liveDaemonProtocols,

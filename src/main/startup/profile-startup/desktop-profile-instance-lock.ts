@@ -3,23 +3,23 @@ import {
   ownProfileIndexInThisProcess,
   releaseProfileIndexInThisProcess
 } from '../../loft-profiles/profile-index-store'
-import { acquireOrcadInstanceLock } from '../../loftd/instance-lock/loftd-instance-lock'
-import type { OrcadInstanceLock } from '../../loftd/instance-lock/loftd-instance-lock-hold'
-import { OrcadInstanceLockError } from '../../loftd/instance-lock/loftd-data-root-privacy'
+import { acquireLoftdInstanceLock } from '../../loftd/instance-lock/loftd-instance-lock'
+import type { LoftdInstanceLock } from '../../loftd/instance-lock/loftd-instance-lock-hold'
+import { LoftdInstanceLockError } from '../../loftd/instance-lock/loftd-data-root-privacy'
 import {
   writeStartupDiagnosticLine,
   type StartupDiagnosticSink
 } from '../diagnostics/startup-diagnostics'
 
 export type DesktopProfileLockResult =
-  | { state: 'acquired'; lock: OrcadInstanceLock }
+  | { state: 'acquired'; lock: LoftdInstanceLock }
   | { state: 'held'; message: string }
   /** Unrelated lock failures preserve legacy desktop startup. */
   | { state: 'unavailable' }
 
 export function acquireDesktopProfileInstanceLock(
   userDataPath: string,
-  acquire: typeof acquireOrcadInstanceLock = acquireOrcadInstanceLock,
+  acquire: typeof acquireLoftdInstanceLock = acquireLoftdInstanceLock,
   write?: StartupDiagnosticSink
 ): DesktopProfileLockResult {
   try {
@@ -34,7 +34,7 @@ export function acquireDesktopProfileInstanceLock(
   } catch (error) {
     // A holder this machine cannot judge may still be running: refusing keeps one writer.
     if (
-      error instanceof OrcadInstanceLockError &&
+      error instanceof LoftdInstanceLockError &&
       (error.code === 'orcad_instance_lock_held' ||
         error.code === 'orcad_instance_lock_holder_unverifiable')
     ) {

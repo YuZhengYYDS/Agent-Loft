@@ -1,19 +1,19 @@
 /** Startup phase timing for the real-distro lane; inert unless its launch env sets the variable. */
-export const ORCAD_STARTUP_TIMING_ENV = 'ORCA_E2E_ORCAD_STARTUP_TIMING'
+export const LOFTD_STARTUP_TIMING_ENV = 'ORCA_E2E_ORCAD_STARTUP_TIMING'
 
 export const ORCAD_STARTUP_TIMING_PREFIX = '[orcad] startup timing '
 
 /** Each phase's start and end, in ms since this process started. */
-type OrcadStartupPhase = [name: string, startMs: number, endMs: number]
+type LoftdStartupPhase = [name: string, startMs: number, endMs: number]
 
-export function createOrcadStartupTiming(
+export function createLoftdStartupTiming(
   env: NodeJS.ProcessEnv = process.env,
   now: () => number = () => performance.now(),
   write: (line: string) => void = (line) => console.error(line),
   onPhaseStart?: (name: string) => void
 ) {
-  const enabled = (env.AGENT_LOFT_E2E_ORCAD_STARTUP_TIMING ?? env[ORCAD_STARTUP_TIMING_ENV]) === '1'
-  const phases: OrcadStartupPhase[] = []
+  const enabled = (env.AGENT_LOFT_E2E_LOFTD_STARTUP_TIMING ?? env[LOFTD_STARTUP_TIMING_ENV]) === '1'
+  const phases: LoftdStartupPhase[] = []
   return {
     async time<T>(name: string, run: () => Promise<T>): Promise<T> {
       onPhaseStart?.(name)
@@ -38,6 +38,6 @@ export function createOrcadStartupTiming(
   }
 }
 
-export function createOrcadStartupTimingForHost(onPhaseStart?: (name: string) => void) {
-  return createOrcadStartupTiming(undefined, undefined, undefined, onPhaseStart)
+export function createLoftdStartupTimingForHost(onPhaseStart?: (name: string) => void) {
+  return createLoftdStartupTiming(undefined, undefined, undefined, onPhaseStart)
 }

@@ -140,22 +140,22 @@ function ownAddressList(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>): BlockL
   return list
 }
 
-const orcaListenerPorts = new Map<number, number>()
+const loftListenerPorts = new Map<number, number>()
 
 /** Marks a host port as an Orca control/proxy listener that paired browser tunnels must not reach. */
-export function reserveBrowserTunnelOrcaListenerPort(port: number): () => void {
-  orcaListenerPorts.set(port, (orcaListenerPorts.get(port) ?? 0) + 1)
+export function reserveBrowserTunnelLoftListenerPort(port: number): () => void {
+  loftListenerPorts.set(port, (loftListenerPorts.get(port) ?? 0) + 1)
   let released = false
   return () => {
     if (released) {
       return
     }
     released = true
-    const count = (orcaListenerPorts.get(port) ?? 1) - 1
+    const count = (loftListenerPorts.get(port) ?? 1) - 1
     if (count <= 0) {
-      orcaListenerPorts.delete(port)
+      loftListenerPorts.delete(port)
     } else {
-      orcaListenerPorts.set(port, count)
+      loftListenerPorts.set(port, count)
     }
   }
 }
@@ -180,7 +180,7 @@ export function browserTunnelAddressBlockReason(
   if ((linkLocalAddresses ??= buildBlockList(LINK_LOCAL_RULES)).check(bare, type)) {
     return 'link_local'
   }
-  if (orcaListenerPorts.has(port) && isHostOwnAddress(bare, type)) {
+  if (loftListenerPorts.has(port) && isHostOwnAddress(bare, type)) {
     return 'orca_listener'
   }
   return null
@@ -216,7 +216,7 @@ export function browserTunnelTargetBlockReason(
     return 'link_local'
   }
   if (
-    orcaListenerPorts.has(port) &&
+    loftListenerPorts.has(port) &&
     (normalized === 'localhost' || normalized.endsWith('.localhost'))
   ) {
     return 'orca_listener'

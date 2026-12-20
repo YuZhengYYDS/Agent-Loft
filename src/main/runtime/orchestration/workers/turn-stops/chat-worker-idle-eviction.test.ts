@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import {
   WORKER_DOCK_UNVERIFIED_READY_MS,
   workerDockNeedsAttention
@@ -47,7 +47,7 @@ import {
 } from '../../terminal-authority/structured-sessions/structured-worker-identity'
 import { createSessionWorkerLivenessReader } from '../lifecycle/session-worker-liveness'
 
-const SESSION = testOrcaSessionId('3a4b5c6d-1e2f-4a3b-8c4d-5e6f7a8b9c0d')
+const SESSION = testLoftSessionId('3a4b5c6d-1e2f-4a3b-8c4d-5e6f7a8b9c0d')
 const COORDINATOR_SESSION = '22222222-2222-4222-8222-222222222222'
 const HANDLE = mintStructuredWorkerHandle()
 

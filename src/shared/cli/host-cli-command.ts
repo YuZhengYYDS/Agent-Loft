@@ -1,5 +1,5 @@
 import { getAppEnvironment, hasAppEnvironment } from '../app-lifecycle/app-environment'
-import { getOrcaCliCommandNameForPlatform, skipsLinuxOrcaCliRename } from './orca-cli-command-name'
+import { getLoftCliCommandNameForPlatform, skipsLinuxLoftCliRename } from './orca-cli-command-name'
 
 function currentPlatform(): NodeJS.Platform {
   if (typeof process !== 'undefined' && typeof process.platform === 'string') {
@@ -24,9 +24,9 @@ export function hostCliCommand(platform: NodeJS.Platform = currentPlatform()): s
   if (launcher) {
     return commandName(launcher)
   }
-  if (platform === 'linux' && skipsLinuxOrcaCliRename(false)) {
+  if (platform === 'linux' && skipsLinuxLoftCliRename(false)) {
     return 'orca'
   }
   // Windows keeps what its build ships; packaging/windows/81-launcher.patch renames it there.
-  return commandName(getOrcaCliCommandNameForPlatform(platform))
+  return commandName(getLoftCliCommandNameForPlatform(platform))
 }

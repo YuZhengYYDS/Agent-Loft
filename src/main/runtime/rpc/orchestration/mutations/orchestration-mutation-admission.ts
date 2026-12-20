@@ -1,6 +1,6 @@
 import { isOrchestrationRetryRequestId } from '../../../../../shared/orchestration/orchestration-retry-request-id'
 import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import type { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import { retryNotReplayable } from '../../../orchestration/db/mutation-receipts/replay-only-request'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
@@ -9,7 +9,7 @@ import { AgentConversationRefusal } from '../../../agent-conversations/agent-con
 
 /** Validates method-specific request IDs and opens the orchestration DB without creating one on a miss or cold refusal. */
 export async function openMutationReceiptAccess(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   method: string,
   params: unknown,
   requestId: string,
@@ -42,7 +42,7 @@ export async function openMutationReceiptAccess(
 }
 
 async function refuseUnsupportedFreshAgentSend(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   params: unknown
 ): Promise<void> {
   const id =
@@ -53,7 +53,7 @@ async function refuseUnsupportedFreshAgentSend(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Agent Loft host can't send to terminal agents by ID yet; message it with \`agent-loft orchestration send\` to its terminal handle, which \`agent-loft agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.loftSessionId} is a terminal agent. This Agent Loft host can't send to terminal agents by ID yet; message it with \`agent-loft orchestration send\` to its terminal handle, which \`agent-loft agent show\` lists. Nothing was sent.`
     )
   }
 }

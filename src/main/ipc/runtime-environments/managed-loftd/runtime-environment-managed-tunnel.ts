@@ -1,6 +1,6 @@
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
-  getOrcadSshDeployment,
+  getLoftdSshDeployment,
   type KnownRuntimeEnvironment
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { classifyRuntimeEnvironmentHost } from '../../../../shared/remote-runtime/host-catalog/runtime-environment-host-kind'
@@ -11,22 +11,22 @@ import type {
 } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { managedServerUpdateDeps } from '../../../ssh/host-server/managed-server-update-deps'
 import {
-  ensureOrcadManagedTunnel,
-  rebuildOrcadManagedTunnel
+  ensureLoftdManagedTunnel,
+  rebuildLoftdManagedTunnel
 } from '../../../managed-server/lifecycle/loftd-managed-tunnel'
-import { verifyOrcadManagedServing } from '../../../managed-server/lifecycle/loftd-managed-serving-verify'
+import { verifyLoftdManagedServing } from '../../../managed-server/lifecycle/loftd-managed-serving-verify'
 import {
-  getManagedOrcadCrashLoopBrake,
-  OrcadCrashLoopError
+  getManagedLoftdCrashLoopBrake,
+  LoftdCrashLoopError
 } from '../../../managed-server/lifecycle/loftd-managed-crash-loop'
 import {
-  MANAGED_ORCAD_NOT_ACTIVATED_DETAIL,
-  setManagedOrcadStartListener,
-  type OrcadManagedServing
+  MANAGED_LOFTD_NOT_ACTIVATED_DETAIL,
+  setManagedLoftdStartListener,
+  type LoftdManagedServing
 } from '../../../managed-server/lifecycle/loftd-managed-serving'
 import {
-  redeployStoppedManagedOrcad,
-  updateManagedOrcadOnRestore
+  redeployStoppedManagedLoftd,
+  updateManagedLoftdOnRestore
 } from '../../../managed-server/lifecycle/loftd-managed-update-on-restore'
 import {
   getSshHostServerStatus,
@@ -154,7 +154,7 @@ async function prepareWslHostForCall(
     const gate = getWslHostPhoneGate()
     if (!gate) {
       const distro =
-        environment.orcadDeployment?.kind === 'wsl' ? environment.orcadDeployment.distro : null
+        environment.loftdDeployment?.kind === 'wsl' ? environment.loftdDeployment.distro : null
       throw wslHostPhoneRefusal('unavailable', distro ?? environment.id, preparation.audience)
     }
     await gate.requireRunningWithoutStart(environment.id, phoneWake, preparation.audience)
@@ -173,38 +173,38 @@ async function prepareNetworkServerForCall(
   userDataPath: string,
   environment: KnownRuntimeEnvironment
 ): Promise<void> {
-  await ensureOrcadManagedTunnel(userDataPath, environment.id)
+  await ensureLoftdManagedTunnel(userDataPath, environment.id)
   restoreForwardsOverTunnel(environment)
   // Calls must restart managed servers stopped by idle timeout, kill or host reboot.
-  const serving = await verifyOrcadManagedServing(userDataPath, environment.id)
+  const serving = await verifyLoftdManagedServing(userDataPath, environment.id)
   const crashLoop =
-    serving.state === 'unverifiable' ? getManagedOrcadCrashLoopBrake().detail(environment.id) : null
+    serving.state === 'unverifiable' ? getManagedLoftdCrashLoopBrake().detail(environment.id) : null
   if (crashLoop) {
     // Fail with the reason instead of waiting out the status timeout against a stopped server.
-    throw new OrcadCrashLoopError(crashLoop)
+    throw new LoftdCrashLoopError(crashLoop)
   }
   const createDeps = () => ({
     ...managedServerUpdateDeps(userDataPath),
     target: () => {
-      const targetId = getOrcadSshDeployment(environment)?.sshTargetId
+      const targetId = getLoftdSshDeployment(environment)?.sshTargetId
       return targetId ? (getSshTargetRegistryStore()?.getTarget(targetId) ?? null) : null
     },
     publish: publishRestoreUpdate
   })
   if (isStoppedElsewhere(serving)) {
     // Await redeployment: another desktop can stop the server mid-session.
-    if (await redeployStoppedManagedOrcad(environment.id, createDeps)) {
-      const targetId = getOrcadSshDeployment(environment)?.sshTargetId
+    if (await redeployStoppedManagedLoftd(environment.id, createDeps)) {
+      const targetId = getLoftdSshDeployment(environment)?.sshTargetId
       if (targetId) {
         await forgetLaunchSessionVerdictLazily(targetId)
       }
       // Redeployment may change the server port behind the existing forward.
-      await rebuildOrcadManagedTunnel(userDataPath, environment.id)
+      await rebuildLoftdManagedTunnel(userDataPath, environment.id)
     }
   } else {
     // Auto-restored hosts may never get an SSH connect to trigger their update.
-    const update = updateManagedOrcadOnRestore(environment.id, createDeps)
-    const targetId = getOrcadSshDeployment(environment)?.sshTargetId
+    const update = updateManagedLoftdOnRestore(environment.id, createDeps)
+    const targetId = getLoftdSshDeployment(environment)?.sshTargetId
     if (targetId) {
       // Publish the warning after update status settles; import lazily to break the publishing cycle.
       void Promise.resolve(update)
@@ -219,7 +219,7 @@ async function prepareNetworkServerForCall(
 
 // The tunnel proves the host served even when no update check or start publishes its status (#32484).
 function restoreForwardsOverTunnel(environment: KnownRuntimeEnvironment): void {
-  const targetId = getOrcadSshDeployment(environment)?.sshTargetId
+  const targetId = getLoftdSshDeployment(environment)?.sshTargetId
   if (targetId) {
     void restoreManagedHostPortForwards(targetId, { tunnelUp: true })
   }
@@ -231,8 +231,8 @@ async function forgetLaunchSessionVerdictLazily(targetId: string): Promise<void>
   forgetLaunchSessionVerdict(targetId)
 }
 
-function isStoppedElsewhere(serving: OrcadManagedServing): boolean {
-  return serving.state === 'unverifiable' && serving.detail === MANAGED_ORCAD_NOT_ACTIVATED_DETAIL
+function isStoppedElsewhere(serving: LoftdManagedServing): boolean {
+  return serving.state === 'unverifiable' && serving.detail === MANAGED_LOFTD_NOT_ACTIVATED_DETAIL
 }
 
 function publishRestoreUpdate(
@@ -249,8 +249,8 @@ function publishRestoreUpdate(
   )
 }
 
-export function installManagedOrcadStartStatus(): void {
-  setManagedOrcadStartListener({
+export function installManagedLoftdStartStatus(): void {
+  setManagedLoftdStartListener({
     starting: (target) =>
       publishHostServerStatus(target.id, { kind: 'setting-up', phase: 'starting' }),
     settled: (target, environmentId, serving) => {

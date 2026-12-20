@@ -3,22 +3,22 @@
  * abort carries it whole, and a reset that cannot carry it can only ask the host by identity.
  * Capping it when the move is recorded keeps new moves out of that gap entirely.
  */
-import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
-import { ORCAD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES } from '../../../managed-server/migration/catalog/loftd-migration-request-budget'
+import type { LoftdMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { LOFTD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES } from '../../../managed-server/migration/catalog/loftd-migration-request-budget'
 import { formatFileSize } from '../../../../shared/text/format-bytes'
 
 // Headroom for a host whose request limit is a little lower than this build's.
 const WSL_MOVE_MANIFEST_MARGIN_BYTES = 16 * 1024
 
 export const WSL_MOVE_MANIFEST_REQUEST_BUDGET_BYTES =
-  ORCAD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES - WSL_MOVE_MANIFEST_MARGIN_BYTES
+  LOFTD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES - WSL_MOVE_MANIFEST_MARGIN_BYTES
 
-export function wslMoveManifestRequestBytes(manifest: OrcadMigrationManifest): number {
+export function wslMoveManifestRequestBytes(manifest: LoftdMigrationManifest): number {
   return Buffer.byteLength(JSON.stringify({ manifest }), 'utf8')
 }
 
 /** Throws the user-facing refusal before a move is recorded, so nothing is fenced. */
-export function assertWslMoveManifestFits(manifest: OrcadMigrationManifest): void {
+export function assertWslMoveManifestFits(manifest: LoftdMigrationManifest): void {
   const bytes = wslMoveManifestRequestBytes(manifest)
   if (bytes <= WSL_MOVE_MANIFEST_REQUEST_BUDGET_BYTES) {
     return

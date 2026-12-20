@@ -241,7 +241,7 @@ export type AcpDialect = {
   /** Model listing switches models to learn each one's effort menu: every model, or only demanded ones. */
   probesModelEfforts?: 'eager' | 'on-demand'
   /** Reversible mapping between DSH-like empty wire effort values and Orca's nonempty option ids. */
-  wireEffortValue?: { toOrca(value: string): string; toWire(value: string): string }
+  wireEffortValue?: { toLoft(value: string): string; toWire(value: string): string }
   subagentStop?: {
     /** Probe without a target to establish support without cancelling a child. */
     probe: { method: string; params: unknown }

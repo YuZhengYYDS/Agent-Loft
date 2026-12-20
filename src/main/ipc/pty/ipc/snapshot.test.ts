@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { IpcMainInvokeEvent } from 'electron'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import { PtyPendingDataDrainQueue } from '../delivery/pty-pending-data-drain-queue'
 import { noopPtyIpcSurface, setPtyHostBindings } from '../pty-host-bindings'
 import { installPtySnapshotIpcHandlers } from './snapshot'
@@ -18,10 +18,10 @@ type SnapshotResult = {
 
 function installHandler(
   runtime: Pick<
-    OrcaRuntimeService,
+    LoftRuntimeService,
     'getPtyOutputSequence' | 'serializeHiddenOutputRecoveryBuffer'
   > &
-    Partial<Pick<OrcaRuntimeService, 'readHeadlessTerminalColorState'>>
+    Partial<Pick<LoftRuntimeService, 'readHeadlessTerminalColorState'>>
 ) {
   const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>()
   setPtyHostBindings({
@@ -38,7 +38,7 @@ function installHandler(
     runtime: {
       readHeadlessTerminalColorState: () => undefined,
       ...runtime
-    } as OrcaRuntimeService,
+    } as LoftRuntimeService,
     pendingData
   })
   const rawHandler = handlers.get('pty:getMainBufferSnapshot')

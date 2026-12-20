@@ -38,7 +38,7 @@ beforeEach(() => {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the notice reads only id and orcadDeployment.
       {
         id: 'env-ubuntu',
-        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 1, remotePort: 2 }
+        loftdDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 1, remotePort: 2 }
       } as never
     ],
     runtimeEnvironmentCatalogHydrated: false,

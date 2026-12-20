@@ -5,12 +5,12 @@ import {
   makeFolderWorkspace,
   makeProjectGroup
 } from '@/components/sidebar/workspace-creation/folder/folder-workspace-composer-submit-fixtures'
-import { requestSettingsOrcaYamlApproval } from '@/components/settings/repository/hooks/LoftYamlApprovalRow'
+import { requestSettingsLoftYamlApproval } from '@/components/settings/repository/hooks/LoftYamlApprovalRow'
 import {
   confirmScriptContent,
   isDesktopHookRepoTrusted
 } from '@/runtime/repo-hooks/hook-script-confirmation'
-import { reviewOrcaYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
+import { reviewLoftYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
 import {
   hasEffectiveLocalArchiveScript,
   prepareWorktreeArchiveHookRemoval,
@@ -178,7 +178,7 @@ describe('archive hook warning state machine', () => {
         modalCalls.push(data)
         const decision = decisions.shift() ?? 'skip'
         if (decision === 'trust' && typeof data.repoId === 'string') {
-          store.getState().markOrcaHookRepoAlwaysTrusted(data.repoId)
+          store.getState().markLoftHookRepoAlwaysTrusted(data.repoId)
         }
         if (typeof data.onResolve === 'function') {
           data.onResolve(decision)
@@ -234,7 +234,7 @@ describe('archive hook warning state machine', () => {
       expect(toastWarningSpy).not.toHaveBeenCalled()
 
       // (b) Revoke clears trust -> next delete prompts again.
-      store.getState().clearOrcaHookTrustForRepo(TEST_REPO.id)
+      store.getState().clearLoftHookTrustForRepo(TEST_REPO.id)
       expect(isDesktopHookRepoTrusted(store.getState(), TEST_REPO.id, 'workspace', 'archive')).toBe(
         false
       )
@@ -248,7 +248,7 @@ describe('archive hook warning state machine', () => {
       expect(modalCalls).toHaveLength(3)
 
       // (c) Settings Approve sets the same trust and next delete runs without prompting.
-      const settingsApproval = await reviewOrcaYamlApproval(
+      const settingsApproval = await reviewLoftYamlApproval(
         store.getState,
         TEST_REPO.id,
         'setup',
@@ -299,7 +299,7 @@ describe('archive hook warning state machine', () => {
         closeModal: vi.fn()
       })
 
-      const approvalPromise = reviewOrcaYamlApproval(
+      const approvalPromise = reviewLoftYamlApproval(
         store.getState,
         TEST_REPO.id,
         'archive',
@@ -360,7 +360,7 @@ describe('archive hook warning state machine', () => {
         closeModal: vi.fn()
       })
       const ac = new AbortController()
-      const stalled = reviewOrcaYamlApproval(
+      const stalled = reviewLoftYamlApproval(
         store.getState,
         TEST_REPO.id,
         'setup',
@@ -369,7 +369,7 @@ describe('archive hook warning state machine', () => {
         undefined,
         ac.signal
       )
-      const successor = reviewOrcaYamlApproval(
+      const successor = reviewLoftYamlApproval(
         store.getState,
         TEST_REPO.id,
         'setup',
@@ -445,7 +445,7 @@ describe('archive hook warning state machine', () => {
       toastErrorSpy.mockClear()
       const activeAc = new AbortController()
       const onSettled = vi.fn()
-      await requestSettingsOrcaYamlApproval(
+      await requestSettingsLoftYamlApproval(
         TEST_REPO.id,
         'setup',
         'local',
@@ -459,7 +459,7 @@ describe('archive hook warning state machine', () => {
       toastErrorSpy.mockClear()
       const cancelledAc = new AbortController()
       cancelledAc.abort()
-      await requestSettingsOrcaYamlApproval(
+      await requestSettingsLoftYamlApproval(
         TEST_REPO.id,
         'setup',
         'local',
@@ -521,7 +521,7 @@ describe('archive hook warning state machine', () => {
       await vi.waitFor(() => expect(toastErrorSpy).toHaveBeenCalledTimes(1))
       expect(openModal).not.toHaveBeenCalled()
 
-      const direct = await reviewOrcaYamlApproval(
+      const direct = await reviewLoftYamlApproval(
         store.getState,
         TEST_REPO.id,
         'archive',
@@ -532,7 +532,7 @@ describe('archive hook warning state machine', () => {
       expect(openModal).not.toHaveBeenCalled()
 
       toastErrorSpy.mockClear()
-      await requestSettingsOrcaYamlApproval(
+      await requestSettingsLoftYamlApproval(
         TEST_REPO.id,
         'setup',
         'local',

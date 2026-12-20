@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import {
   openRemoteRunLink,
   remoteServerPin
@@ -11,7 +11,7 @@ import {
   recordRemoteAskAnswered
 } from '../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { startRestingQuestionReconciler } from '../../../../orchestration/mailbox/questions/question-reconciler.test-fixture'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { remoteAskNotices, retryRemoteAskNotices } from './remote-ask-notices'
 
 const call = vi.hoisted(() => ({ send: vi.fn() }))
@@ -19,13 +19,13 @@ vi.mock('../../../../orchestration/federation/remote-owned/remote-owned-calls', 
   callRemoteOwnedServer: (...args: unknown[]) => call.send(...args)
 }))
 
-const COORDINATOR = testOrcaSessionId('33333333-3333-4333-8333-333333333333')
+const COORDINATOR = testLoftSessionId('33333333-3333-4333-8333-333333333333')
 const UNREACHABLE = Object.assign(new Error('offline'), { code: 'remote_runtime_unavailable' })
 
 describe("a paired worker's question its coordinator here stopped on", () => {
   let db: OrchestrationDb
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these paths read only the stubbed members.
-  const runtime = {} as unknown as OrcaRuntimeService
+  const runtime = {} as unknown as LoftRuntimeService
 
   beforeEach(() => {
     db = new OrchestrationDb(':memory:')

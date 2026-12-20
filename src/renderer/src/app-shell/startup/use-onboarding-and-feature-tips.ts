@@ -10,7 +10,7 @@ import {
   trackChatUiFeatureTipExposure,
   trackChatUiFeatureTipShown,
   trackCmdJPaletteFeatureTipShown,
-  trackOrcaCliFeatureTipShown
+  trackLoftCliFeatureTipShown
 } from '../../components/feature-tips/feature-tip-telemetry'
 import { useAppStore } from '@/store'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -197,7 +197,7 @@ export function useOnboardingAndFeatureTips() {
 
     promptedThisSessionRef.current = true
     if (featureTipsDecision.tipId === FEATURE_TIP_CLI) {
-      trackOrcaCliFeatureTipShown('app_open')
+      trackLoftCliFeatureTipShown('app_open')
     } else if (featureTipsDecision.tipId === 'cmd-j-palette') {
       trackCmdJPaletteFeatureTipShown('app_open')
     } else if (featureTipsDecision.tipId === 'chat-ui-here' && chatUiLaunchTipVariant) {

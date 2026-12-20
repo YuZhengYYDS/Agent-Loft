@@ -1,5 +1,5 @@
 import type {
-  OrcaHooks,
+  LoftHooks,
   RepoHookSettings,
   SetupRunPolicy
 } from '../../workspace-setup/loft-yaml-hook-types'
@@ -7,7 +7,7 @@ import type { SetupConfig } from '../../workspace-setup/hooks/loft-hook-setup-co
 export type GroupHookCheckResult = {
   status?: 'ok' | 'error'
   hasHooks: boolean
-  hooks: OrcaHooks | null
+  hooks: LoftHooks | null
   mayNeedUpdate: boolean
   /** agent-loft.yaml is missing but an orca.yaml, which is no longer read, exists. */
   unreadOrcaYaml?: true

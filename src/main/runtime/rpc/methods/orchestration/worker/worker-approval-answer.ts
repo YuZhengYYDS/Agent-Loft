@@ -22,7 +22,7 @@ import type {
 } from '../../../../orchestration/db/orchestration-records'
 import type { RpcContext } from '../../../core'
 import { workerApprovalAccess, type WorkerApprovalAccess } from '../access/worker-approval-access'
-import { formatOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { formatLoftSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { replaceWrappedDispatchCapabilities } from '../../../../orchestration/terminal-authority/views/worker-terminal-redaction'
 
 export type WorkerApprovalAnswerReceipt = {
@@ -233,8 +233,8 @@ function mailApprovalReason(
       id,
       from:
         params.from ??
-        (orchestrationCaller?.orcaSessionId
-          ? formatOrcaSessionAddress(orchestrationCaller.orcaSessionId)
+        (orchestrationCaller?.loftSessionId
+          ? formatLoftSessionAddress(orchestrationCaller.loftSessionId)
           : `run:${dispatch.run_id}`),
       to: `dispatch:${dispatch.id}`,
       subject: `${allowed ? 'Allowed' : 'Denied'}: ${replaceWrappedDispatchCapabilities(title).value}`,

@@ -8,10 +8,10 @@ import {
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { listServerRows } from '../catalog/loftd-server-catalog-rows'
 import type { CatalogRequestOptions } from '../catalog/loftd-migration-request'
-import type { OrcadServerRepository } from './loftd-server-repositories'
+import type { LoftdServerRepository } from './loftd-server-repositories'
 
 /** Include groups because they can supply a folder's host. */
-export type OrcadServerFolderCatalog = Omit<FolderHostCatalog, 'repos'>
+export type LoftdServerFolderCatalog = Omit<FolderHostCatalog, 'repos'>
 
 const hostFields = () => ({
   connectionId: z.string().nullish(),
@@ -43,10 +43,10 @@ const ServerProjectGroupsSchema = lazyZodSchema(() =>
   })
 )
 
-export async function listRemoteOrcadFolderCatalog(
+export async function listRemoteLoftdFolderCatalog(
   pairingCode: string,
   options: CatalogRequestOptions = {}
-): Promise<OrcadServerFolderCatalog> {
+): Promise<LoftdServerFolderCatalog> {
   const [folders, groups] = await Promise.all([
     listServerRows(pairingCode, 'folderWorkspace.list', 'folder_workspaces', options),
     listServerRows(pairingCode, 'projectGroup.list', 'project_groups', options)
@@ -63,8 +63,8 @@ export async function listRemoteOrcadFolderCatalog(
 /** Link same-id/path folders only on the server's own host; other same-id rows still import and must conflict rather than alias. */
 export function folderWorkspacesHeldByServer(
   incoming: readonly Pick<FolderWorkspace, 'id' | 'folderPath'>[],
-  server: OrcadServerFolderCatalog,
-  serverRepositories: readonly OrcadServerRepository[]
+  server: LoftdServerFolderCatalog,
+  serverRepositories: readonly LoftdServerRepository[]
 ): string[] {
   const catalog = { ...server, repos: serverRepositories }
   const serverFolderById = new Map(

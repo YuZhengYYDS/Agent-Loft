@@ -73,7 +73,7 @@ vi.mock('../ui', () => ({
 }))
 vi.mock('../emulator/lazy-emulator-handlers', () => ({ registerLazyEmulatorHandlers: vi.fn() }))
 vi.mock('../lazy-speech-handlers', () => ({ registerLazySpeechHandlers: vi.fn() }))
-vi.mock('../profiles/loft-profiles', () => ({ registerOrcaProfileHandlers: vi.fn() }))
+vi.mock('../profiles/loft-profiles', () => ({ registerLoftProfileHandlers: vi.fn() }))
 vi.mock('../accounts/lazy-codex-accounts-handlers', () => ({
   registerLazyCodexAccountHandlers: vi.fn()
 }))
@@ -113,7 +113,7 @@ it('registers the channel a window uses to report an unregistered WSL distro', a
   }
   const lifecycle = {
     rendererCheckpoint: {},
-    orcaAccount: {},
+    loftAccount: {},
     deferHostInitialization: true
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every registrar these reach is a stub; none reads them.

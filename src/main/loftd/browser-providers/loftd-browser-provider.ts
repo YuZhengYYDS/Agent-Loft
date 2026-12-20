@@ -11,20 +11,20 @@ import {
 } from '../../runtime/browser/installation/runtime-browser-commands-factory'
 import { ExternalChromiumBrowserProcess } from './chromium/external-chromium-browser-process'
 import type { ExternalChromiumLaunch } from './chromium/external-chromium-browser-session'
-import { resolveOrcadAgentBrowserBinary } from './loftd-agent-browser-binary'
+import { resolveLoftdAgentBrowserBinary } from './loftd-agent-browser-binary'
 import { ElectronServeBrowserProcess } from './electron/electron-serve-browser-process'
 import { electronSidecarIdentity } from './electron/electron-sidecar-identity'
 import {
   openWindowsBrowserInstallPark,
-  watchOrcadBrowserInstallPark
+  watchLoftdBrowserInstallPark
 } from './loftd-browser-install-park'
 import { openServeBundlePark } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
-import { ORCAD_BROWSER_PARK_LABEL } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
+import { LOFTD_BROWSER_PARK_LABEL } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { ORCA_SERVE_APPIMAGE_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
+import { LOFT_SERVE_APPIMAGE_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 import { LEGACY_PRODUCT_NAME } from '../../../shared/legacy/orca-persisted-names'
 
-export type OrcadBrowserProvider = {
+export type LoftdBrowserProvider = {
   kind: 'electron' | 'chromium'
   factory: RuntimeBrowserCommandsFactory
   isAvailable(): boolean
@@ -40,7 +40,7 @@ export type OrcadBrowserProvider = {
   stop(): Promise<void>
 }
 
-export type OrcadBrowserProviderOptions = {
+export type LoftdBrowserProviderOptions = {
   userDataPath: string
   signal?: AbortSignal
   environment?: NodeJS.ProcessEnv
@@ -50,7 +50,7 @@ export type OrcadBrowserProviderOptions = {
 
 type ExecutableProbe = 'ok' | 'missing' | 'not_executable'
 
-class OrcadBrowserCleanupError extends AggregateError {}
+class LoftdBrowserCleanupError extends AggregateError {}
 
 async function cleanupFailedProvider(
   processHandle: { stop(): Promise<void> },
@@ -59,7 +59,7 @@ async function cleanupFailedProvider(
   try {
     await processHandle.stop()
   } catch (cleanupError) {
-    throw new OrcadBrowserCleanupError([startupError, cleanupError], 'orcad_browser_cleanup_failed')
+    throw new LoftdBrowserCleanupError([startupError, cleanupError], 'orcad_browser_cleanup_failed')
   }
   throw startupError
 }
@@ -107,7 +107,7 @@ export function installedElectronCandidates(
     ]
   }
   const servedAppImage =
-    environment.AGENT_LOFT_SERVE_APPIMAGE ?? environment[ORCA_SERVE_APPIMAGE_ENV]
+    environment.AGENT_LOFT_SERVE_APPIMAGE ?? environment[LOFT_SERVE_APPIMAGE_ENV]
   return [
     joinPath(homePath, '.local', 'bin', 'orca-ide'),
     '/usr/local/bin/orca-ide',
@@ -150,7 +150,7 @@ async function startProvider(
   launch: ExternalChromiumLaunch,
   userDataPath: string,
   signal?: AbortSignal
-): Promise<OrcadBrowserProvider> {
+): Promise<LoftdBrowserProvider> {
   const processHandle = new ExternalChromiumBrowserProcess(agentBrowserPath, launch, userDataPath)
   try {
     await processHandle.start(signal)
@@ -170,14 +170,14 @@ async function startElectronServeProvider(
   userDataPath: string,
   signal?: AbortSignal,
   environment?: NodeJS.ProcessEnv
-): Promise<OrcadBrowserProvider> {
+): Promise<LoftdBrowserProvider> {
   const processHandle = new ElectronServeBrowserProcess(executablePath, userDataPath)
   // Register for macOS bundle replacement and Windows installer locks.
   const park =
     openWindowsBrowserInstallPark({ env: environment }) ??
     openServeBundlePark({
       executable: executablePath,
-      label: ORCAD_BROWSER_PARK_LABEL,
+      label: LOFTD_BROWSER_PARK_LABEL,
       env: environment
     })
   // Launching the app while an installer replaces it fails or aborts the install; the watcher starts it once the hold ends.
@@ -202,7 +202,7 @@ async function startElectronServeProvider(
       }
     }
   }
-  const installPark = park ? watchOrcadBrowserInstallPark(helper, { park, parked }) : null
+  const installPark = park ? watchLoftdBrowserInstallPark(helper, { park, parked }) : null
   return {
     kind: 'electron',
     supportsEngineCapability: (capability) => processHandle.sidecarWith(capability) !== null,
@@ -218,9 +218,9 @@ async function startElectronServeProvider(
   }
 }
 
-export async function resolveOrcadBrowserProvider(
-  options: OrcadBrowserProviderOptions
-): Promise<OrcadBrowserProvider | null> {
+export async function resolveLoftdBrowserProvider(
+  options: LoftdBrowserProviderOptions
+): Promise<LoftdBrowserProvider | null> {
   const environment = options.environment ?? process.env
   if (options.signal?.aborted) {
     return null
@@ -250,7 +250,7 @@ export async function resolveOrcadBrowserProvider(
         environment
       )
     } catch (error) {
-      if (error instanceof OrcadBrowserCleanupError) {
+      if (error instanceof LoftdBrowserCleanupError) {
         throw error
       }
       if (options.signal?.aborted) {
@@ -269,7 +269,7 @@ export async function resolveOrcadBrowserProvider(
     return declined(electronFailure ?? { reason: 'unconfigured' })
   }
 
-  const agentBrowserPath = (options.resolveAgentBrowserBinary ?? resolveOrcadAgentBrowserBinary)()
+  const agentBrowserPath = (options.resolveAgentBrowserBinary ?? resolveLoftdAgentBrowserBinary)()
   if (!agentBrowserPath) {
     return declined({ reason: 'driver_missing' })
   }
@@ -294,7 +294,7 @@ export async function resolveOrcadBrowserProvider(
       options.signal
     )
   } catch (error) {
-    if (error instanceof OrcadBrowserCleanupError) {
+    if (error instanceof LoftdBrowserCleanupError) {
       throw error
     }
     if (options.signal?.aborted) {

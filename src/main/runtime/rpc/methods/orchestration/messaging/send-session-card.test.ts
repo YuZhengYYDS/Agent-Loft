@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { projectStructuredAgentSessionMessages } from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../../../shared/orchestration/orchestration-runtime-capabilities'
@@ -96,7 +96,7 @@ it('keeps one passive sender row per accepted question or handoff across replay 
     objective: 'Parser review',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: parseOrcaSessionAddress(to)
+    coordinatorOrcaSessionId: parseLoftSessionAddress(to)
   })
   const task = db.createTask({ runId: run.id, spec: 'Finish the parser' })
   createRootDispatch(db, task.id, from)
@@ -121,7 +121,7 @@ it('keeps one passive sender row per accepted question or handoff across replay 
     requestId: 'parser_handoff'
   }
   const retryable = db.getMutationReceipt(receiptKey.callerFingerprint, receiptKey.requestId)
-  expect(JSON.parse(retryable?.receipt ?? '{}').__orcaReplayNudge).toEqual({
+  expect(JSON.parse(retryable?.receipt ?? '{}').__loftReplayNudge).toEqual({
     kind: 'messages',
     targets: [{ to: `run:${run.id}`, type: 'handoff' }]
   })
@@ -192,7 +192,7 @@ it('keeps one passive sender row per accepted question or handoff across replay 
     objective: 'Review the parser again',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: parseOrcaSessionAddress(from)
+    coordinatorOrcaSessionId: parseLoftSessionAddress(from)
   })
   const reviewTask = db.createTask({ runId: reviewRun.id, spec: 'Review' })
   const reviewDispatch = createRootDispatch(db, reviewTask.id, to)

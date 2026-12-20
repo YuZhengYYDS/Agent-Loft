@@ -23,7 +23,7 @@ const originalApi = window.api
 const originalAgent = navigator.userAgent
 const WSL_HOST = {
   id: 'wsl-ubuntu',
-  orcadDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
+  loftdDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
 }
 const source = {
   target: { kind: 'environment' as const, environmentId: 'wsl-ubuntu' },

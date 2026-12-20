@@ -1,18 +1,18 @@
-import type { OrcadActivationRecord } from '../activation/loftd-activation-record'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdActivationRecord } from '../activation/loftd-activation-record'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import {
-  assessOrcadLiveDaemonCrossing,
+  assessLoftdLiveDaemonCrossing,
   describeDaemonProtocols
 } from '../activation/loftd-daemon-protocol-crossing'
 
-import type { OrcadDaemonProtocolFacts } from '../activation/loftd-daemon-protocol-crossing'
+import type { LoftdDaemonProtocolFacts } from '../activation/loftd-daemon-protocol-crossing'
 
-type OrcadRollbackSafety =
+type LoftdRollbackSafety =
   | { safety: 'clean'; target: string; notes: string[] }
   | { safety: 'lossy'; target: string; discards: string[] }
-  | { safety: 'unsafe'; code: OrcadRollbackUnsafeCode; reason: string }
+  | { safety: 'unsafe'; code: LoftdRollbackUnsafeCode; reason: string }
 
-type OrcadRollbackUnsafeCode =
+type LoftdRollbackUnsafeCode =
   | 'orcad_rollback_no_target'
   | 'orcad_rollback_snapshot_missing'
   | 'orcad_rollback_orphans_live_terminals'
@@ -22,16 +22,16 @@ type OrcadRollbackUnsafeCode =
   | 'orcad_rollback_daemon_protocol_unverifiable'
 
 /** Restoring a pre-activation snapshot discards later state. Post-activation terminal creation makes rollback unsafe: the surviving daemon would own PTYs absent from restored rows. Settings/UI-only changes are merely lossy. */
-export function assessOrcadRollback(input: {
-  record: OrcadActivationRecord
+export function assessLoftdRollback(input: {
+  record: LoftdActivationRecord
   /** Whether the snapshot is still on the host; `null` means the probe was unverifiable. */
   snapshotPresent: boolean | null
-  census: OrcadTerminalCensus
+  census: LoftdTerminalCensus
   /** The rollback target's daemon protocol facts, from the client's copy of its bytes. */
-  targetDaemonProtocol: OrcadDaemonProtocolFacts
+  targetDaemonProtocol: LoftdDaemonProtocolFacts
   /** Compare shared-store mtime to activation; unknown writes are treated as present rather than claiming unproven lossless rollback. */
   stateWritesSinceActivation: boolean | null
-}): OrcadRollbackSafety {
+}): LoftdRollbackSafety {
   const target = input.record.previous
   if (!target) {
     return {
@@ -84,7 +84,7 @@ export function assessOrcadRollback(input: {
         'reattach. Close them (or let them exit) and roll back then.'
     }
   }
-  const crossing = assessOrcadLiveDaemonCrossing(input.census, input.targetDaemonProtocol)
+  const crossing = assessLoftdLiveDaemonCrossing(input.census, input.targetDaemonProtocol)
   if (crossing.state === 'unverifiable') {
     return {
       safety: 'unsafe',

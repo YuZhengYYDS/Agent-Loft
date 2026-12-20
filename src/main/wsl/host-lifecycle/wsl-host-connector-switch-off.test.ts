@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const exitWait = vi.hoisted(() => ({ release: () => {} }))
 vi.mock('./wsl-host-idle-stop', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  waitForIdleStoppedOrcadExit: () =>
+  waitForIdleStoppedLoftdExit: () =>
     new Promise<void>((resolve) => {
       exitWait.release = resolve
     })
@@ -17,7 +17,7 @@ const liveness = vi.hoisted(() => ({
   isSettling: () => false
 }))
 vi.mock('../loftd/wsl-loftd-liveness-wiring', () => ({
-  createWslOrcadLivenessSupervisor: () => liveness
+  createWslLoftdLivenessSupervisor: () => liveness
 }))
 vi.mock('../discovery/wsl-distro-holder', () => ({
   createWslDistroHolder: () => ({ ensureHeld: async () => {} })

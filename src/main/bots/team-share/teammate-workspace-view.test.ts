@@ -10,7 +10,7 @@ import type { RuntimeMobileSessionTabsResult } from '../../../shared/remote-runt
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { RpcCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import type { RpcDispatchStreamingOptions } from '../../runtime/rpc/dispatch/dispatcher-stream-options'
@@ -80,7 +80,7 @@ const repo = (id: string, projectGroupId: string) => ({
 
 let directory: string
 let db: OrchestrationDb
-let runtime: OrcaRuntimeService
+let runtime: LoftRuntimeService
 let dispatcher: RpcDispatcher
 let scanned: string[]
 let lineage: Record<string, unknown>
@@ -105,7 +105,7 @@ beforeEach(() => {
   }
   scanned = [WORKER, OWNERS, OWNERS_IN_AGENT_REPO]
   lineage = { [`worktree:${WORKER}`]: workerRecord(WORKER) }
-  runtime = new OrcaRuntimeService(fake(store))
+  runtime = new LoftRuntimeService(fake(store))
   // The host's cached worktree scan, which the set reads.
   vi.spyOn(
     fake<{ listResolvedWorktreeSnapshot: () => Promise<unknown> }>(runtime),

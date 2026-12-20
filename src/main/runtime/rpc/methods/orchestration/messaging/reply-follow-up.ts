@@ -2,11 +2,11 @@ import type { OrchestrationDb } from '../../../../orchestration/db/orchestration
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { WorkerLineage } from '../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
 import { completionReportFollowUp } from '../../../../orchestration/workers/reports/report-follow-up-action'
-import { resolveOrcaSessionParty } from '../../../../orchestration/addressing/orchestration-party'
+import { resolveLoftSessionParty } from '../../../../orchestration/addressing/orchestration-party'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import {
-  isOrcaSessionId,
-  parseOrcaSessionAddress
+  isLoftSessionId,
+  parseLoftSessionAddress
 } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import {
   formatNotYoursReplyRefusal,
@@ -20,14 +20,14 @@ import { resolveReplyRecipient } from './recipient-routing'
 import type { TerminalAgentRecipient } from './session-recipient'
 import { creatorSession } from './bot-recipient'
 import { partyReadsRoleMailbox } from '../../../../orchestration/addressing/role-mailbox-reader'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import type { StructuredMailFollowUp } from '../../../../orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract'
 
 /** What a view prints in place of `[Reply:]` for this reader, in reply's own order: a finished task's
  *  report offers its follow-up, mail reply would refuse the reader names the send that works, and
  *  status a bot got from another says there is nothing to answer. */
 export function replyFollowUp(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   db: OrchestrationDb,
   message: MessageRow,
   reader: { party: OrchestrationCallerIdentity; sessionId: string } | undefined,
@@ -45,7 +45,7 @@ export function replyFollowUp(
 }
 
 /** A chat's reply follow-up, as structured mail shows it to the chat that reads it. */
-export function chatReplyFollowUp(runtime: OrcaRuntimeService): StructuredMailFollowUp {
+export function chatReplyFollowUp(runtime: LoftRuntimeService): StructuredMailFollowUp {
   return (db, message, sessionId) => replyFollowUp(runtime, db, message, chatReader(db, sessionId))
 }
 
@@ -54,11 +54,11 @@ export function chatReader(
   db: OrchestrationDb,
   sessionId: string
 ): { party: OrchestrationCallerIdentity; sessionId: string } | undefined {
-  if (!isOrcaSessionId(sessionId)) {
+  if (!isLoftSessionId(sessionId)) {
     return undefined
   }
   try {
-    return { party: resolveOrcaSessionParty(sessionId, db), sessionId }
+    return { party: resolveLoftSessionParty(sessionId, db), sessionId }
   } catch {
     return undefined
   }
@@ -68,13 +68,13 @@ export function chatReader(
  *  in a bot's chat comes from the bot a request went to, the party the mail went to, or the bot's own
  *  worker. Every `[Reply:]` hint asks this too. */
 export function refusedReplyFollowUp(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   db: OrchestrationDb,
   original: MessageRow,
   replier: { identity: OrchestrationCallerIdentity; sessionId: string | null }
 ): ReportFollowUpAction | null {
   const request = db.getBotRequest(original.id)
-  const senderSession = parseOrcaSessionAddress(original.from_handle)
+  const senderSession = parseLoftSessionAddress(original.from_handle)
   const senderBot = senderSession ? botOfSession(runtime.bots, senderSession) : null
   if (request) {
     const replierBot = replier.sessionId ? botOfSession(runtime.bots, replier.sessionId) : null
@@ -85,13 +85,13 @@ export function refusedReplyFollowUp(
     const creator = creatorSession(db, replier.identity).sessionId
     const ownWorker = creator !== null && botOfSession(runtime.bots, creator)?.id === senderBot.id
     // The mail's reader: its own address, or the Run it coordinates or the Dispatch it holds.
-    const { address, orcaSessionId, terminalHandle } = replier.identity
+    const { address, loftSessionId, terminalHandle } = replier.identity
     const reader =
       address === original.to_handle ||
       (terminalHandle === null &&
-        orcaSessionId !== null &&
-        parseOrcaSessionAddress(address) === orcaSessionId &&
-        parseOrcaSessionAddress(original.to_handle) === orcaSessionId) ||
+        loftSessionId !== null &&
+        parseLoftSessionAddress(address) === loftSessionId &&
+        parseLoftSessionAddress(original.to_handle) === loftSessionId) ||
       partyReadsRoleMailbox(db, original.to_handle, replier.identity)
     if (ownWorker || reader) {
       return null
@@ -106,7 +106,7 @@ export function refusedReplyFollowUp(
 
 /** Who runs a printed `[Reply:]` hint: the mail's reader (a chat's own party), declaring the mail's address. */
 export function hintReplier(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   message: MessageRow,
   reader: { party: OrchestrationCallerIdentity; sessionId: string } | undefined
 ): { identity: OrchestrationCallerIdentity; sessionId: string | null } {
@@ -124,7 +124,7 @@ export function hintReplier(
 
 /** Where a reply goes, once Orca knows `refusedReplyFollowUp` accepts the replier. */
 export function resolveCheckedReplyRecipient(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   db: OrchestrationDb,
   original: MessageRow,
   replying: {

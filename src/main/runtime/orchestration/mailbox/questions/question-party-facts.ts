@@ -8,7 +8,7 @@ import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../addressing/session-lineage/structured-session-lineage'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { LEGACY_SESSION_ADDRESS } from '../../../../../shared/legacy/orca-persisted-names'
 
 export type QuestionPartyReads = {
@@ -57,9 +57,9 @@ export async function readQuestionPartyFacts(
       running.set(party, (await reads.chatRunning(live)) === true)
       const ids = [...new Set([root, live])]
       const runs = ids.flatMap((id) =>
-        isOrcaSessionId(id)
+        isLoftSessionId(id)
           ? db
-              .runsBoundToCoordinator({ orcaSessionId: id, paneKey: null, terminalHandle: null })
+              .runsBoundToCoordinator({ loftSessionId: id, paneKey: null, terminalHandle: null })
               .map((run) => `run:${run.id}`)
           : []
       )

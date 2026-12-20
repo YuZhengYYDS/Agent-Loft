@@ -1,59 +1,59 @@
 /** Journal only additions made after conversion to the same server; retain the full journal chain and source rows. Stage conflicts leave the changed mark and source intact; uncertain outcomes keep the journal for resume. */
 import {
-  ORCAD_MIGRATION_SOURCE_CUTOVER_VERSION,
-  type OrcadMigrationSourceCutover
+  LOFTD_MIGRATION_SOURCE_CUTOVER_VERSION,
+  type LoftdMigrationSourceCutover
 } from '../../../../shared/loftd-migration/loftd-migration-source-cutover'
-import type { OrcadDeltaMoveResult } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import { recordManagedOrcadMigration } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
+import type { LoftdDeltaMoveResult } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { recordManagedLoftdMigration } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
 import type { KnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../persistence/loading-store/store'
 import {
-  abortOrcadMigrationCutover,
-  commitOrcadMigrationDestination,
-  type OrcadMigrationCutoverContext,
-  type OrcadMigrationDestinationCatalog
+  abortLoftdMigrationCutover,
+  commitLoftdMigrationDestination,
+  type LoftdMigrationCutoverContext,
+  type LoftdMigrationDestinationCatalog
 } from './loftd-migration-cutover-coordinator'
 import {
-  findOrcadMigrationSourceCutoverForTarget,
-  listOrcadMigrationCutoverChainForTarget,
-  removeOrcadMigrationSourceCutover,
-  writeOrcadMigrationSourceCutover
+  findLoftdMigrationSourceCutoverForTarget,
+  listLoftdMigrationCutoverChainForTarget,
+  removeLoftdMigrationSourceCutover,
+  writeLoftdMigrationSourceCutover
 } from '../../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
 import {
-  committedOrcadMigrationChain,
-  orcadDeltaSourceStore,
-  planOrcadDeltaMove,
-  unfinishedOrcadDelta,
-  type OrcadDeltaMovePlan
+  committedLoftdMigrationChain,
+  loftdDeltaSourceStore,
+  planLoftdDeltaMove,
+  unfinishedLoftdDelta,
+  type LoftdDeltaMovePlan
 } from './loftd-migration-delta-plan'
-import { assertOrcadMigrationRequestFits } from '../catalog/loftd-migration-request-budget'
-import { retainOrcadMigrationSource } from '../../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-source-retention'
+import { assertLoftdMigrationRequestFits } from '../catalog/loftd-migration-request-budget'
+import { retainLoftdMigrationSource } from '../../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-source-retention'
 import {
-  assessOrcadMigrationTerminals,
-  type OrcadMigrationTerminalVerdict,
+  assessLoftdMigrationTerminals,
+  type LoftdMigrationTerminalVerdict,
   retireProvenExitedLeases,
   type CensusHostRelayTerminals
 } from '../../../ssh/migration-source/loftd-migration-terminal-gate'
 import {
-  currentOrcadSourceFingerprint,
-  orcadCatalogFingerprint,
-  unmovedOrcadSourceRows,
-  withKeptOrcadSourceRows
+  currentLoftdSourceFingerprint,
+  loftdCatalogFingerprint,
+  unmovedLoftdSourceRows,
+  withKeptLoftdSourceRows
 } from '../../../persistence/migrating-loftd-catalog/retained-source/loftd-retained-source'
-import { collectOrcadMigrationSourceCatalog } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-source-catalog'
-import type { SshTargetOrcadClaims } from '../../../ssh/targets/ssh-target-loftd-claims'
-import { orcadMigrationRefusalReason } from './loftd-migration-refusal-reason'
+import { collectLoftdMigrationSourceCatalog } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-source-catalog'
+import type { SshTargetLoftdClaims } from '../../../ssh/targets/ssh-target-loftd-claims'
+import { loftdMigrationRefusalReason } from './loftd-migration-refusal-reason'
 import { errorMessage } from '../../../../shared/errors/error-message'
 
-type OrcadDeltaMoveArgs = {
+type LoftdDeltaMoveArgs = {
   userDataPath: string
   store: Store
-  claims: SshTargetOrcadClaims
+  claims: SshTargetLoftdClaims
   target: SshTarget
   environment: KnownRuntimeEnvironment
   /** Build the destination after opening its tunnel: re-pairing during open can replace commit credentials. */
-  connectDestination: () => Promise<OrcadMigrationDestinationCatalog>
+  connectDestination: () => Promise<LoftdMigrationDestinationCatalog>
   /** Host census proves exit or identifies terminals preserved by the legacy bridge. */
   censusHost?: CensusHostRelayTerminals | null
   /** Serialize journal-through-commit with all other lifecycle changes to this host. */
@@ -61,26 +61,26 @@ type OrcadDeltaMoveArgs = {
   now?: () => Date
 }
 
-export async function runOrcadDeltaMove(args: OrcadDeltaMoveArgs): Promise<OrcadDeltaMoveResult> {
+export async function runLoftdDeltaMove(args: LoftdDeltaMoveArgs): Promise<LoftdDeltaMoveResult> {
   const { userDataPath, store, target } = args
   const now = args.now ?? (() => new Date())
-  const plan = planOrcadDeltaMove(userDataPath, store, target, { now })
+  const plan = planLoftdDeltaMove(userDataPath, store, target, { now })
   // Capture baseline with the manifest before awaiting so both describe the same source.
-  const planned = currentOrcadSourceFingerprint(store, target)
+  const planned = currentLoftdSourceFingerprint(store, target)
   if (!plan.resumes && plan.added.length === 0) {
     return refuse('orcad_delta_nothing_new', 'An older build added nothing new to move.')
   }
   if (plan.blockers.length > 0) {
     return {
-      ...refuse('orcad_migration_preflight_blocked', orcadMigrationRefusalReason(plan.blockers)),
+      ...refuse('orcad_migration_preflight_blocked', loftdMigrationRefusalReason(plan.blockers)),
       blockers: plan.blockers
     }
   }
   if (!plan.resumes) {
     // Reject before journaling or an unsendable delta could pin the fence permanently.
-    assertOrcadMigrationRequestFits({ manifest: plan.manifest })
+    assertLoftdMigrationRequestFits({ manifest: plan.manifest })
   }
-  const terminals = await assessOrcadMigrationTerminals(store, target.id, args.censusHost)
+  const terminals = await assessLoftdMigrationTerminals(store, target.id, args.censusHost)
   if (terminals.verdict !== 'exited' && terminals.verdict !== 'bridged') {
     return refuse('orcad_migration_terminals', terminals.reason)
   }
@@ -88,13 +88,13 @@ export async function runOrcadDeltaMove(args: OrcadDeltaMoveArgs): Promise<Orcad
   retireProvenExitedLeases(store, target.id, terminals)
   return args.runTargetLifecycle(target.id, async () => {
     // Another move may have journaled or finished while waiting for the lifecycle lock.
-    const changedAt = store.getSshTarget(target.id)?.orcadFence?.sourceChangedAt
-    const head = findOrcadMigrationSourceCutoverForTarget(userDataPath, target.id)
+    const changedAt = store.getSshTarget(target.id)?.loftdFence?.sourceChangedAt
+    const head = findLoftdMigrationSourceCutoverForTarget(userDataPath, target.id)
     if (!changedAt || head?.migrationId !== (plan.resumes ?? plan.head).migrationId) {
       return refuse('orcad_delta_superseded', 'Another move of this host ran first.')
     }
     // Source remains writable before fencing; edits during census must not silently become the manifest's baseline.
-    if (!plan.resumes && planned !== currentOrcadSourceFingerprint(store, target)) {
+    if (!plan.resumes && planned !== currentLoftdSourceFingerprint(store, target)) {
       return refuse(
         'orcad_delta_source_changed',
         'This host changed while the move was starting. Try the move again.'
@@ -105,18 +105,18 @@ export async function runOrcadDeltaMove(args: OrcadDeltaMoveArgs): Promise<Orcad
   })
 }
 
-type SettledTerminals = Extract<OrcadMigrationTerminalVerdict, { verdict: 'exited' | 'bridged' }>
+type SettledTerminals = Extract<LoftdMigrationTerminalVerdict, { verdict: 'exited' | 'bridged' }>
 
 function journalDelta(
-  args: OrcadDeltaMoveArgs,
-  plan: OrcadDeltaMovePlan,
+  args: LoftdDeltaMoveArgs,
+  plan: LoftdDeltaMovePlan,
   planned: string,
   terminals: SettledTerminals,
   now: () => Date
-): OrcadMigrationSourceCutover {
+): LoftdMigrationSourceCutover {
   const timestamp = now().toISOString()
-  const cutover: OrcadMigrationSourceCutover = {
-    version: ORCAD_MIGRATION_SOURCE_CUTOVER_VERSION,
+  const cutover: LoftdMigrationSourceCutover = {
+    version: LOFTD_MIGRATION_SOURCE_CUTOVER_VERSION,
     migrationId: plan.manifest.migrationId,
     phase: 'source-fenced',
     startedAt: timestamp,
@@ -134,24 +134,24 @@ function journalDelta(
     sourceBaselineFingerprint: planned,
     manifest: plan.manifest
   }
-  writeOrcadMigrationSourceCutover(args.userDataPath, cutover)
+  writeLoftdMigrationSourceCutover(args.userDataPath, cutover)
   return cutover
 }
 
 async function commitDelta(
-  args: OrcadDeltaMoveArgs,
-  plan: OrcadDeltaMovePlan,
-  cutover: OrcadMigrationSourceCutover,
+  args: LoftdDeltaMoveArgs,
+  plan: LoftdDeltaMovePlan,
+  cutover: LoftdMigrationSourceCutover,
   changedAt: string,
   now: () => Date
-): Promise<OrcadDeltaMoveResult> {
+): Promise<LoftdDeltaMoveResult> {
   const { userDataPath, store, target } = args
   // Clear the changed mark and freeze source for the move.
-  store.updateSshTarget(target.id, { orcadFence: { environmentId: plan.environmentId } })
+  store.updateSshTarget(target.id, { loftdFence: { environmentId: plan.environmentId } })
   await args.claims.flush()
   // Record before any new/resumed commit so rollback cannot cross the migration.
-  await recordManagedOrcadMigration(userDataPath, plan.environmentId, now().toISOString())
-  let destination: OrcadMigrationDestinationCatalog
+  await recordManagedLoftdMigration(userDataPath, plan.environmentId, now().toISOString())
+  let destination: LoftdMigrationDestinationCatalog
   try {
     destination = await args.connectDestination()
   } catch (error) {
@@ -159,16 +159,16 @@ async function commitDelta(
     await restoreChangedMark(args, cutover, changedAt)
     throw error
   }
-  const context: OrcadMigrationCutoverContext = {
+  const context: LoftdMigrationCutoverContext = {
     userDataPath,
     store: plan.source,
-    freshSource: () => orcadDeltaSourceStore(store, target, plan.moved, cutover.manifest),
+    freshSource: () => loftdDeltaSourceStore(store, target, plan.moved, cutover.manifest),
     claims: args.claims,
     destination,
     now
   }
   try {
-    const committed = await commitOrcadMigrationDestination(context, cutover.migrationId)
+    const committed = await commitLoftdMigrationDestination(context, cutover.migrationId)
     if (committed.phase !== 'destination-committed' && committed.phase !== 'source-retired') {
       throw new Error(`orcad_migration_commit_not_proven:${committed.phase}`)
     }
@@ -181,23 +181,23 @@ async function commitDelta(
       throw error
     }
   }
-  await retainOrcadMigrationSource(userDataPath, cutover.migrationId, store, now)
+  await retainLoftdMigrationSource(userDataPath, cutover.migrationId, store, now)
   return { outcome: 'moved', migrationId: cutover.migrationId }
 }
 
 /** Release only on proven destination absence; otherwise retain journal for resume. Restore the host's changed mark either way. */
 async function releaseUncommittedDelta(
-  args: OrcadDeltaMoveArgs,
-  context: OrcadMigrationCutoverContext,
-  cutover: OrcadMigrationSourceCutover,
+  args: LoftdDeltaMoveArgs,
+  context: LoftdMigrationCutoverContext,
+  cutover: LoftdMigrationSourceCutover,
   changedAt: string
 ): Promise<'released' | 'committed' | 'kept'> {
   const restoreMark = (): Promise<void> => restoreChangedMark(args, cutover, changedAt)
   try {
-    const result = await abortOrcadMigrationCutover(context, cutover.migrationId, async () => {
+    const result = await abortLoftdMigrationCutover(context, cutover.migrationId, async () => {
       // Restore the mark first so a crash during journal removal leaves a resumable marked host.
       await restoreMark()
-      removeOrcadMigrationSourceCutover(args.userDataPath, cutover.migrationId)
+      removeLoftdMigrationSourceCutover(args.userDataPath, cutover.migrationId)
     })
     return result.outcome === 'released' ? 'released' : 'committed'
   } catch {
@@ -207,47 +207,47 @@ async function releaseUncommittedDelta(
 }
 
 async function restoreChangedMark(
-  args: Pick<OrcadDeltaMoveArgs, 'store' | 'claims'>,
-  cutover: OrcadMigrationSourceCutover,
+  args: Pick<LoftdDeltaMoveArgs, 'store' | 'claims'>,
+  cutover: LoftdMigrationSourceCutover,
   changedAt: string
 ): Promise<void> {
   args.store.updateSshTarget(cutover.sshTargetId, {
-    orcadFence: { environmentId: cutover.destinationEnvironmentId, sourceChangedAt: changedAt }
+    loftdFence: { environmentId: cutover.destinationEnvironmentId, sourceChangedAt: changedAt }
   })
   await args.claims.flush()
 }
 
 /** Keep older-build changes only in retained profile rows. */
-export async function keepOrcadServerVersion(args: {
+export async function keepLoftdServerVersion(args: {
   userDataPath: string
   store: Store
-  claims: SshTargetOrcadClaims
+  claims: SshTargetLoftdClaims
   target: SshTarget
 }): Promise<void> {
-  const environmentId = args.target.orcadFence?.environmentId
-  const chain = listOrcadMigrationCutoverChainForTarget(args.userDataPath, args.target.id)
-  if (unfinishedOrcadDelta(chain)) {
+  const environmentId = args.target.loftdFence?.environmentId
+  const chain = listLoftdMigrationCutoverChainForTarget(args.userDataPath, args.target.id)
+  if (unfinishedLoftdDelta(chain)) {
     // Unfinished moves may already have copied rows; only commit/abort can decide.
     throw new Error('orcad_delta_move_unfinished')
   }
-  const head = committedOrcadMigrationChain(chain).at(-1)
-  if (!environmentId || !args.target.orcadFence?.sourceChangedAt || !head) {
+  const head = committedLoftdMigrationChain(chain).at(-1)
+  if (!environmentId || !args.target.loftdFence?.sourceChangedAt || !head) {
     throw new Error('orcad_delta_not_changed')
   }
-  const current = collectOrcadMigrationSourceCatalog(args.store, args.target)
-  const unmoved = unmovedOrcadSourceRows(current, committedOrcadMigrationChain(chain))
-  writeOrcadMigrationSourceCutover(args.userDataPath, {
-    ...withKeptOrcadSourceRows(head, unmoved),
+  const current = collectLoftdMigrationSourceCatalog(args.store, args.target)
+  const unmoved = unmovedLoftdSourceRows(current, committedLoftdMigrationChain(chain))
+  writeLoftdMigrationSourceCutover(args.userDataPath, {
+    ...withKeptLoftdSourceRows(head, unmoved),
     // Explicit reconcile accepts the current retained source as the new baseline.
-    sourceBaselineFingerprint: orcadCatalogFingerprint(current)
+    sourceBaselineFingerprint: loftdCatalogFingerprint(current)
   })
-  args.store.updateSshTarget(args.target.id, { orcadFence: { environmentId } })
+  args.store.updateSshTarget(args.target.id, { loftdFence: { environmentId } })
   await args.claims.flush()
 }
 
 function refuse(
   code: string,
   reason: string
-): Extract<OrcadDeltaMoveResult, { outcome: 'refused' }> {
+): Extract<LoftdDeltaMoveResult, { outcome: 'refused' }> {
   return { outcome: 'refused', code, reason }
 }

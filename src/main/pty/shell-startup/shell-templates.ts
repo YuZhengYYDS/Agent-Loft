@@ -1,5 +1,5 @@
 import { FISH_CWD_REPORT_BLOCK } from '../../../shared/shell/fish-cwd-report'
-import { ORCA_CLI_FISH_PATH_RESTORE } from '../../../shared/shell/launch/orca-cli-shell-path'
+import { LOFT_CLI_FISH_PATH_RESTORE } from '../../../shared/shell/launch/orca-cli-shell-path'
 import { SHELL_STARTUP_FEATURE_ENV } from './shell-startup-features'
 import {
   LOFT_SHELL_STARTUP_COMMAND_ENV,
@@ -114,7 +114,7 @@ export function getFishShellReadyInitCommand(
     return $status
   end\n`
     : ''
-  const pathRestoreBlock = ORCA_CLI_FISH_PATH_RESTORE.split('\n')
+  const pathRestoreBlock = LOFT_CLI_FISH_PATH_RESTORE.split('\n')
     .map((line) => (line ? `  ${line}` : line))
     .join('\n')
   return `${FISH_CWD_REPORT_BLOCK}

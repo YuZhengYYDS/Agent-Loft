@@ -1,29 +1,29 @@
-import type { OrcadMigrationCatalogPayload } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
-import { withoutOrcadRetainedMarker } from '../../../../../shared/remote-runtime/loftd-lifecycle/loftd-retained-marker'
+import type { LoftdMigrationCatalogPayload } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
+import { withoutLoftdRetainedMarker } from '../../../../../shared/remote-runtime/loftd-lifecycle/loftd-retained-marker'
 import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
 import type { SshTarget } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../loading-store/store'
-import { orcadSourceFolderWorkspaceIds, repoBelongsToOrcadSource } from './loftd-source-ownership'
+import { loftdSourceFolderWorkspaceIds, repoBelongsToLoftdSource } from './loftd-source-ownership'
 
-type OrcadSourceCatalogStore = Pick<Store, 'getFolderWorkspaces' | 'getProjectGroups' | 'getRepos'>
+type LoftdSourceCatalogStore = Pick<Store, 'getFolderWorkspaces' | 'getProjectGroups' | 'getRepos'>
 
-export function collectOrcadMigrationSourceCatalog(
-  store: OrcadSourceCatalogStore,
+export function collectLoftdMigrationSourceCatalog(
+  store: LoftdSourceCatalogStore,
   target: Pick<SshTarget, 'id'>
-): OrcadMigrationCatalogPayload {
+): LoftdMigrationCatalogPayload {
   const allRepos = store.getRepos()
   const allGroups = store.getProjectGroups()
   const allFolders = store.getFolderWorkspaces()
   const repositories = allRepos
-    .filter((repo) => repoBelongsToOrcadSource(repo, target.id))
-    .map(withoutOrcadRetainedMarker)
-  const ownedFolderIds = orcadSourceFolderWorkspaceIds(
+    .filter((repo) => repoBelongsToLoftdSource(repo, target.id))
+    .map(withoutLoftdRetainedMarker)
+  const ownedFolderIds = loftdSourceFolderWorkspaceIds(
     { repos: allRepos, projectGroups: allGroups, folderWorkspaces: allFolders },
     target.id
   )
   const folderWorkspaces = allFolders
     .filter((workspace) => ownedFolderIds.has(workspace.id))
-    .map(withoutOrcadRetainedMarker)
+    .map(withoutLoftdRetainedMarker)
   const projectGroups = collectProjectGroups(
     allGroups,
     new Set([

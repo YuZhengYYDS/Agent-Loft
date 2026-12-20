@@ -1,33 +1,33 @@
 import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
-import type { ConnectCurrentOrcaProfileResult } from '../../../shared/loft-profiles/loft-profiles'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
-import { exchangeOrcaCloudAuthCode } from './profile-cloud-client'
+import type { ConnectCurrentLoftProfileResult } from '../../../shared/loft-profiles/loft-profiles'
+import type { LoftCloudAuthConfig } from './profile-cloud-auth-config'
+import { exchangeLoftCloudAuthCode } from './profile-cloud-client'
 import { beginCloudConnectAttempt } from './profile-cloud-connect-attempts'
-import type { OrcaCloudAuthorizationCode } from './profile-cloud-pkce'
-import { getCurrentOrcaProfileAuthStatus } from './profile-cloud-service'
+import type { LoftCloudAuthorizationCode } from './profile-cloud-pkce'
+import { getCurrentLoftProfileAuthStatus } from './profile-cloud-service'
 import {
   commitExchangedCloudSession,
   type CloudSessionCommitGuards
 } from '../cloud-session/profile-cloud-session-commit'
-import { ensureActiveOrcaProfile } from '../profile-index-store'
+import { ensureActiveLoftProfile } from '../profile-index-store'
 import { loadOrCreateHostInstallationId } from '../../runtime/hosts/platform-probe/host-descriptor'
 
 /** Redeems a code whose browser leg ran on another device; the verifier never left this host. */
-export async function signInCurrentOrcaProfileWithCode(
+export async function signInCurrentLoftProfileWithCode(
   userDataPath: string,
-  config: OrcaCloudAuthConfig,
-  code: OrcaCloudAuthorizationCode,
+  config: LoftCloudAuthConfig,
+  code: LoftCloudAuthorizationCode,
   guards: CloudSessionCommitGuards = {}
-): Promise<ConnectCurrentOrcaProfileResult> {
+): Promise<ConnectCurrentLoftProfileResult> {
   if (LOFT_LOCAL_ONLY) {
     throw new Error('Cloud services are unavailable in Agent Loft.')
   }
-  const active = ensureActiveOrcaProfile(userDataPath)
+  const active = ensureActiveLoftProfile(userDataPath)
   const attempt = beginCloudConnectAttempt()
-  const auth = () => getCurrentOrcaProfileAuthStatus(userDataPath)
-  let exchange: Awaited<ReturnType<typeof exchangeOrcaCloudAuthCode>>
+  const auth = () => getCurrentLoftProfileAuthStatus(userDataPath)
+  let exchange: Awaited<ReturnType<typeof exchangeLoftCloudAuthCode>>
   try {
-    exchange = await exchangeOrcaCloudAuthCode(config, {
+    exchange = await exchangeLoftCloudAuthCode(config, {
       ...code,
       localProfileId: active.profile.id,
       // Created if missing: a first sign-in may come before anything else wrote it.

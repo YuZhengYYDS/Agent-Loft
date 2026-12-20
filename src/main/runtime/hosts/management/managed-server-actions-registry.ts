@@ -1,13 +1,13 @@
 /** Desktop main publishes managed-server actions for runtime RPC; headless hosts without a registry advertise none. */
 import type {
-  OrcadManagedPastLiveTerminals,
-  OrcadManagedCancelStopResult,
-  OrcadManagedDeployResult,
-  OrcadManagedForgetResult,
-  OrcadManagedRecoveryResult,
-  OrcadManagedRollbackResult,
-  OrcadManagedRuntimeStatus,
-  OrcadManagedStopResult
+  LoftdManagedPastLiveTerminals,
+  LoftdManagedCancelStopResult,
+  LoftdManagedDeployResult,
+  LoftdManagedForgetResult,
+  LoftdManagedRecoveryResult,
+  LoftdManagedRollbackResult,
+  LoftdManagedRuntimeStatus,
+  LoftdManagedStopResult
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 
 export type ManagedServerActions = {
@@ -15,22 +15,22 @@ export type ManagedServerActions = {
   status: (
     selector: string,
     options?: { terminalCensus?: boolean }
-  ) => Promise<OrcadManagedRuntimeStatus>
+  ) => Promise<LoftdManagedRuntimeStatus>
   update: (
     selector: string,
     force: boolean,
-    pastLiveTerminals?: OrcadManagedPastLiveTerminals,
+    pastLiveTerminals?: LoftdManagedPastLiveTerminals,
     /** With force, accepts that terminals orcad runs itself end when the census cannot count them. */
     endInProcessTerminals?: boolean
-  ) => Promise<OrcadManagedDeployResult>
-  rollback: (selector: string) => Promise<OrcadManagedRollbackResult>
+  ) => Promise<LoftdManagedDeployResult>
+  rollback: (selector: string) => Promise<LoftdManagedRollbackResult>
   /** `acceptChangedState` restores the snapshot over state a rejected build changed. */
-  recover: (selector: string, acceptChangedState?: boolean) => Promise<OrcadManagedRecoveryResult>
-  stop: (selector: string) => Promise<OrcadManagedStopResult>
-  cancelStop: (selector: string) => Promise<OrcadManagedCancelStopResult>
-  forget: (selector: string) => Promise<OrcadManagedForgetResult>
+  recover: (selector: string, acceptChangedState?: boolean) => Promise<LoftdManagedRecoveryResult>
+  stop: (selector: string) => Promise<LoftdManagedStopResult>
+  cancelStop: (selector: string) => Promise<LoftdManagedCancelStopResult>
+  forget: (selector: string) => Promise<LoftdManagedForgetResult>
   /** Forget only while another saved entry still manages the same server. */
-  forgetRedundant: (selector: string) => Promise<OrcadManagedForgetResult>
+  forgetRedundant: (selector: string) => Promise<LoftdManagedForgetResult>
 }
 
 let registered: ManagedServerActions | null = null

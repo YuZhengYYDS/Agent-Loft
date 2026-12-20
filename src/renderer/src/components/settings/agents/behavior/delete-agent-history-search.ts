@@ -32,7 +32,7 @@ export const getDeleteAgentHistorySearchEntry = createLocalizedCatalog(() => ({
   ]
 }))
 
-export const getDeleteOrcaChatsSearchEntry = createLocalizedCatalog(() => ({
+export const getDeleteLoftChatsSearchEntry = createLocalizedCatalog(() => ({
   title: translate(
     'components.settings.agents.deleteHistoryWithWorkspace.orcaTitle',
     'Delete Agent Loft chats when a workspace is deleted'

@@ -2,105 +2,105 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { constants } from 'node:os'
 import { spawnProcess } from '@agent-loft/process-host'
-import { isBunCompiledExecutable, resolveOrcadInstallRoot } from '../host-runtime/loftd-app-paths'
+import { isBunCompiledExecutable, resolveLoftdInstallRoot } from '../host-runtime/loftd-app-paths'
 import { ORCAD_EXIT_CONFIGURATION } from '../serve-startup/loftd-configuration-exit'
 import {
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_VERSION_FILENAME,
-  orcadNodeRuntimeRelativePath
+  LOFTD_SERVER_TARGET_FILENAME,
+  LOFTD_VERSION_FILENAME,
+  loftdNodeRuntimeRelativePath
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
+import { loftdStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import { NODE_RUNTIME_PIN, nodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
 
-export class OrcadBundledRuntimeError extends Error {}
-export const ORCAD_BUNDLED_LAUNCHER_ENV = 'ORCA_BUNDLED_LAUNCHER_CHANNEL'
+export class LoftdBundledRuntimeError extends Error {}
+export const LOFTD_BUNDLED_LAUNCHER_ENV = 'ORCA_BUNDLED_LAUNCHER_CHANNEL'
 
 /** Null for unpackaged entries; reject torn/foreign runtime references in packaged slots. */
-export function resolveBundledOrcadRuntime(directory: string): string | null {
+export function resolveBundledLoftdRuntime(directory: string): string | null {
   const markerPath = join(directory, ORCAD_NODE_RUNTIME_MARKER_FILENAME)
-  const targetPath = join(directory, ORCAD_SERVER_TARGET_FILENAME)
+  const targetPath = join(directory, LOFTD_SERVER_TARGET_FILENAME)
   const hasMarker = existsSync(markerPath)
   const hasTarget = existsSync(targetPath)
   if (!hasMarker && isBunCompiledExecutable()) {
-    return join(directory, orcadStandaloneExecutable(process.platform))
+    return join(directory, loftdStandaloneExecutable(process.platform))
   }
   if (!hasMarker && !hasTarget) {
-    if (!existsSync(join(directory, ORCAD_VERSION_FILENAME))) {
+    if (!existsSync(join(directory, LOFTD_VERSION_FILENAME))) {
       return null
     }
   }
   if (!hasTarget) {
-    throw new OrcadBundledRuntimeError('The bundled Agent Loft runtime target is missing')
+    throw new LoftdBundledRuntimeError('The bundled Agent Loft runtime target is missing')
   }
   if (!hasMarker) {
-    throw new OrcadBundledRuntimeError('The bundled Agent Loft runtime reference is missing')
+    throw new LoftdBundledRuntimeError('The bundled Agent Loft runtime reference is missing')
   }
   const target = readFileSync(targetPath, 'utf8').trim()
   // Compat targets use the same Node version built for older glibc.
   const asset = nodeRuntimeAsset(target)
   if (!asset) {
-    throw new OrcadBundledRuntimeError(`The bundled Agent Loft runtime target is invalid: ${target}`)
+    throw new LoftdBundledRuntimeError(`The bundled Agent Loft runtime target is invalid: ${target}`)
   }
   const executableSha256 = readFileSync(markerPath, 'utf8').trim()
   // Validate the exact runtime pin: this marker becomes a path segment.
   if (executableSha256 !== asset.executableSha256) {
-    throw new OrcadBundledRuntimeError(
+    throw new LoftdBundledRuntimeError(
       `The bundled Agent Loft runtime reference does not name Node ${NODE_RUNTIME_PIN.version}`
     )
   }
-  const runtime = join(directory, ...orcadNodeRuntimeRelativePath(target, executableSha256))
+  const runtime = join(directory, ...loftdNodeRuntimeRelativePath(target, executableSha256))
   if (!existsSync(runtime)) {
-    throw new OrcadBundledRuntimeError('The bundled Agent Loft runtime is missing')
+    throw new LoftdBundledRuntimeError('The bundled Agent Loft runtime is missing')
   }
   return runtime
 }
 
-export function resolveBundledOrcadSlot(script = process.argv[1]): string {
-  return resolveOrcadInstallRoot(
+export function resolveBundledLoftdSlot(script = process.argv[1]): string {
+  return resolveLoftdInstallRoot(
     isBunCompiledExecutable(script) ? script : script && realpathSync(script)
   )
 }
 
-export function isRunningAsBundledOrcadRuntime(directory: string): boolean {
-  const runtime = resolveBundledOrcadRuntime(directory)
+export function isRunningAsBundledLoftdRuntime(directory: string): boolean {
+  const runtime = resolveBundledLoftdRuntime(directory)
   return runtime !== null && realpathSync(process.execPath) === realpathSync(runtime)
 }
 
 /** Reject substituted runtimes before opening profile state. */
-export function assertOrcadServerRuntime(): void {
+export function assertLoftdServerRuntime(): void {
   if (isBunCompiledExecutable()) {
     return
   }
   if (Number(process.versions.node.split('.')[0]) < 24) {
-    throw new OrcadBundledRuntimeError('The Agent Loft server requires Node.js 24 or newer')
+    throw new LoftdBundledRuntimeError('The Agent Loft server requires Node.js 24 or newer')
   }
-  const directory = resolveBundledOrcadSlot()
-  const runtime = resolveBundledOrcadRuntime(directory)
-  if (runtime && !isRunningAsBundledOrcadRuntime(directory)) {
-    throw new OrcadBundledRuntimeError('Start the Agent Loft server with its bundled Node.js runtime')
+  const directory = resolveBundledLoftdSlot()
+  const runtime = resolveBundledLoftdRuntime(directory)
+  if (runtime && !isRunningAsBundledLoftdRuntime(directory)) {
+    throw new LoftdBundledRuntimeError('Start the Agent Loft server with its bundled Node.js runtime')
   }
   if (runtime && process.versions.node !== NODE_RUNTIME_PIN.version) {
-    throw new OrcadBundledRuntimeError(
+    throw new LoftdBundledRuntimeError(
       `The bundled Agent Loft runtime must be Node ${NODE_RUNTIME_PIN.version}`
     )
   }
 }
 
 /** Hand old service commands to pinned Node before they can open profile state. */
-export function handoffToBundledOrcad(): boolean {
+export function handoffToBundledLoftd(): boolean {
   const script = process.argv[1]
   if (!script) {
     return false
   }
   const entry = realpathSync(script)
-  const runtime = resolveBundledOrcadRuntime(dirname(entry))
+  const runtime = resolveBundledLoftdRuntime(dirname(entry))
   if (!runtime) {
     return false
   }
   if (realpathSync(process.execPath) === realpathSync(runtime)) {
     if (process.versions.node !== NODE_RUNTIME_PIN.version) {
-      throw new OrcadBundledRuntimeError(
+      throw new LoftdBundledRuntimeError(
         `The bundled Agent Loft runtime must be Node ${NODE_RUNTIME_PIN.version}`
       )
     }
@@ -112,7 +112,7 @@ export function handoffToBundledOrcad(): boolean {
     env: {
       ...process.env,
       AGENT_LOFT_BUNDLED_LAUNCHER_CHANNEL: '1',
-      [ORCAD_BUNDLED_LAUNCHER_ENV]: '1'
+      [LOFTD_BUNDLED_LAUNCHER_ENV]: '1'
     },
     // Detach so Windows child jobs cannot kill the runtime before launcher-disconnect cleanup.
     detached: true,

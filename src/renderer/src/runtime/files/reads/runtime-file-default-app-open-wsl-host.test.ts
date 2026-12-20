@@ -38,9 +38,9 @@ const downloadFile = vi.fn()
 
 const WSL_HOST = {
   id: 'wsl-ubuntu',
-  orcadDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
+  loftdDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
 }
-const SERVER = { id: 'paired-server', orcadDeployment: undefined }
+const SERVER = { id: 'paired-server', loftdDeployment: undefined }
 
 function hostFile(environmentId: string) {
   return {

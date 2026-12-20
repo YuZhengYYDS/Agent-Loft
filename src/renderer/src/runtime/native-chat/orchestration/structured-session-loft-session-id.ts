@@ -1,6 +1,6 @@
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId
 } from '../../../../../shared/agent-session/identity/loft-session-address'
 import type { OrchestrationSessionAddressResult } from '../../../../../shared/orchestration/orchestration-caller-status'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
@@ -11,11 +11,11 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
  * A chat's Orca session ID: its `/clear` root's, which the host derives from the session records.
  * Null for an id that is not an Orca session id.
  */
-export async function resolveStructuredSessionOrcaSessionId(
+export async function resolveStructuredSessionLoftSessionId(
   target: RuntimeClientTarget,
   sessionId: string
 ): Promise<string | null> {
-  if (!isOrcaSessionId(sessionId)) {
+  if (!isLoftSessionId(sessionId)) {
     return null
   }
   try {
@@ -24,11 +24,11 @@ export async function resolveStructuredSessionOrcaSessionId(
       'orchestration.sessionAddress',
       { sessionId }
     )
-    return result.orcaSessionId
+    return result.loftSessionId
   } catch (error) {
     // Why: a host that predates the method routes the current session's ID to the same chat.
     if (error instanceof RuntimeRpcCallError && error.code === 'method_not_found') {
-      return formatOrcaSessionAddress(sessionId)
+      return formatLoftSessionAddress(sessionId)
     }
     throw error
   }

@@ -8,7 +8,7 @@ import { readProfileStateRevision } from '../../persistence/profile-state/databa
 import type { ProfileStateParsedDocument } from '../../persistence/profile-state/documents/profile-state-document-validation'
 import { writeProfileStateDomains } from '../../persistence/profile-state/documents/profile-state-domain-writes'
 import { withProfileStateReadSnapshot } from '../../persistence/profile-state/database/profile-state-read-snapshot'
-import { getOrcaProfileStateDatabaseFile } from '../profile-storage-paths'
+import { getLoftProfileStateDatabaseFile } from '../profile-storage-paths'
 import { ensureProfileStateAuthorityMarker } from '../../persistence/profile-state/database/profile-state-authority-marker'
 import {
   normalizeProfileProjectState,
@@ -34,7 +34,7 @@ export function readProfileProjectTransferState(
     return readProfileStateWithRevision(profileId, userDataPath)
   }
   const opened = openProfileStateDatabaseReadOnly(
-    getOrcaProfileStateDatabaseFile(profileId, userDataPath),
+    getLoftProfileStateDatabaseFile(profileId, userDataPath),
     profileId
   )
   try {
@@ -66,7 +66,7 @@ export function writeProfileProjectDomainChanges(
   if (profileStateStorage(profileId, userDataPath) !== 'sqlite') {
     throw new Error('Profile domain transfer requires an established SQLite participant')
   }
-  const databaseFile = getOrcaProfileStateDatabaseFile(profileId, userDataPath)
+  const databaseFile = getLoftProfileStateDatabaseFile(profileId, userDataPath)
   const opened = openProfileStateDatabase(databaseFile, profileId)
   try {
     ensureProfileStateAuthorityMarker(databaseFile)

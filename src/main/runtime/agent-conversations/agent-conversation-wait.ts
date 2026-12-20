@@ -71,10 +71,10 @@ export async function waitForAgentSend(
   if (stored.data.status === 'refused') {
     return { requestId, status: 'refused', reason: 'send_refused', message: stored.data.message }
   }
-  const { orcaSessionId, chat } = stored.data.receipt
+  const { loftSessionId, chat } = stored.data.receipt
   const host = await requireInstalledStructuredHost(ctx, chat.sessionId)
   if (ctx.signal?.aborted) {
-    return { requestId, orcaSessionId, status: 'unproven', reason: 'unread' }
+    return { requestId, loftSessionId, status: 'unproven', reason: 'unread' }
   }
   const verdict = await watchAgentSend(
     host,
@@ -83,7 +83,7 @@ export async function waitForAgentSend(
     Math.max(0, deadline - Date.now()),
     ctx.signal
   )
-  return { requestId, orcaSessionId, ...verdict }
+  return { requestId, loftSessionId, ...verdict }
 }
 
 /** Listens before the first read, so an end between a read and the wait still wakes it. Every

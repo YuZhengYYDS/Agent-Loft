@@ -20,7 +20,7 @@ function plainLauncher(match: string, runPrefix: string | undefined): string {
 }
 
 /** A shell tool's command as the owner reads it: the launcher reads `agent-loft` where it runs, and a search for it stays as written. Display only. */
-export function orcaCliDisplayToolInput(
+export function loftCliDisplayToolInput(
   toolName: string | null | undefined,
   input: string
 ): string {

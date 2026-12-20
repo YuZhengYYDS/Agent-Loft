@@ -2,51 +2,51 @@
 import { readFileSync, readdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
-  ORCAD_MIGRATION_BLOB_KINDS,
-  assertOrcadMigrationBlobSet,
-  decodeOrcadMigrationBlobChunk,
-  orcadMigrationBlobIdentity,
-  parseOrcadMigrationBlobDescriptor,
-  sameOrcadMigrationBlob,
-  type OrcadMigrationBlobChunkRequest,
-  type OrcadMigrationBlobChunkResult,
-  type OrcadMigrationBlobDescriptor,
-  type OrcadMigrationBlobKind,
-  type OrcadMigrationBlobUploadState
+  LOFTD_MIGRATION_BLOB_KINDS,
+  assertLoftdMigrationBlobSet,
+  decodeLoftdMigrationBlobChunk,
+  loftdMigrationBlobIdentity,
+  parseLoftdMigrationBlobDescriptor,
+  sameLoftdMigrationBlob,
+  type LoftdMigrationBlobChunkRequest,
+  type LoftdMigrationBlobChunkResult,
+  type LoftdMigrationBlobDescriptor,
+  type LoftdMigrationBlobKind,
+  type LoftdMigrationBlobUploadState
 } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
-import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 import {
-  appendOrcadMigrationStagedChunk,
-  ensureOrcadMigrationDirectory,
-  inspectOrcadMigrationFinalFile,
-  linkOrcadMigrationStagedFile,
-  orcadMigrationFileMatches,
-  orcadMigrationStagedFileSize,
-  orcadMigrationStagingDirectory,
-  orcadMigrationStagingKey,
-  pruneOrcadMigrationKeyedDirectories,
-  pruneOrcadMigrationStagingDirectories,
-  removeOrcadMigrationStagingDirectory,
-  requireStagedOrcadMigrationManifest,
-  type OrcadMigrationRequestIdentity
+  appendLoftdMigrationStagedChunk,
+  ensureLoftdMigrationDirectory,
+  inspectLoftdMigrationFinalFile,
+  linkLoftdMigrationStagedFile,
+  loftdMigrationFileMatches,
+  loftdMigrationStagedFileSize,
+  loftdMigrationStagingDirectory,
+  loftdMigrationStagingKey,
+  pruneLoftdMigrationKeyedDirectories,
+  pruneLoftdMigrationStagingDirectories,
+  removeLoftdMigrationStagingDirectory,
+  requireStagedLoftdMigrationManifest,
+  type LoftdMigrationRequestIdentity
 } from './loftd-migration-staged-file'
 
 const RECEIVED_DIRECTORY = 'received'
 const STAGED_BLOB_NAME = /^([^.]+)\.([a-f0-9]{64})\.([1-9][0-9]*)\.part$/
 
-type OrcadMigrationBlobName = Pick<OrcadMigrationBlobDescriptor, 'blobKind' | 'key'>
+type LoftdMigrationBlobName = Pick<LoftdMigrationBlobDescriptor, 'blobKind' | 'key'>
 
 type ReceivedBlobPathResolver = (
   root: string,
-  manifest: OrcadMigrationRequestIdentity,
-  descriptor: OrcadMigrationBlobName
+  manifest: LoftdMigrationRequestIdentity,
+  descriptor: LoftdMigrationBlobName
 ) => string
 
 const receivedDirectoryPath: ReceivedBlobPathResolver = (root, manifest, descriptor) =>
   join(receivedBlobsDirectory(root, manifest), descriptor.blobKind, descriptor.key)
 
-const RECEIVED_BLOB_DESTINATIONS: Record<OrcadMigrationBlobKind, ReceivedBlobPathResolver> = {
+const RECEIVED_BLOB_DESTINATIONS: Record<LoftdMigrationBlobKind, ReceivedBlobPathResolver> = {
   'terminal-restore-hints': receivedDirectoryPath,
   'shell-history': receivedDirectoryPath,
   'agent-session-records': receivedDirectoryPath,
@@ -54,52 +54,52 @@ const RECEIVED_BLOB_DESTINATIONS: Record<OrcadMigrationBlobKind, ReceivedBlobPat
   'automation-run-history': receivedDirectoryPath
 }
 
-export function getOrcadMigrationReceivedBlobPath(
+export function getLoftdMigrationReceivedBlobPath(
   root: string,
-  manifest: OrcadMigrationRequestIdentity,
-  descriptor: OrcadMigrationBlobName
+  manifest: LoftdMigrationRequestIdentity,
+  descriptor: LoftdMigrationBlobName
 ): string {
   return RECEIVED_BLOB_DESTINATIONS[descriptor.blobKind](root, manifest, descriptor)
 }
 
-export function listOrcadMigrationReceivedBlobNames(
+export function listLoftdMigrationReceivedBlobNames(
   root: string,
-  manifest: OrcadMigrationRequestIdentity,
-  blobKind: OrcadMigrationBlobKind
+  manifest: LoftdMigrationRequestIdentity,
+  blobKind: LoftdMigrationBlobKind
 ): string[] {
   return readDirectory(join(receivedBlobsDirectory(root, manifest), blobKind))
 }
 
-export type OrcadMigrationBlobChunkStaging = {
-  stagedManifest: OrcadMigrationManifest | null
+export type LoftdMigrationBlobChunkStaging = {
+  stagedManifest: LoftdMigrationManifest | null
   root: string
-  request: OrcadMigrationBlobChunkRequest
+  request: LoftdMigrationBlobChunkRequest
 }
 
-export function stageOrcadMigrationBlobChunk(
-  args: OrcadMigrationBlobChunkStaging
-): OrcadMigrationBlobChunkResult {
-  const manifest = requireStagedOrcadMigrationManifest(
+export function stageLoftdMigrationBlobChunk(
+  args: LoftdMigrationBlobChunkStaging
+): LoftdMigrationBlobChunkResult {
+  const manifest = requireStagedLoftdMigrationManifest(
     args.stagedManifest,
     args.request,
     'orcad_migration_blob_catalog_not_staged'
   )
-  const descriptor = parseOrcadMigrationBlobDescriptor(args.request.blob)
-  const bytes = decodeOrcadMigrationBlobChunk(args.request.bytesBase64)
+  const descriptor = parseLoftdMigrationBlobDescriptor(args.request.blob)
+  const bytes = decodeLoftdMigrationBlobChunk(args.request.bytesBase64)
   const staged = stagedBlobDescriptors(args.root, manifest)
   const existing = staged.find(
-    (entry) => orcadMigrationBlobIdentity(entry) === orcadMigrationBlobIdentity(descriptor)
+    (entry) => loftdMigrationBlobIdentity(entry) === loftdMigrationBlobIdentity(descriptor)
   )
-  if (existing && !sameOrcadMigrationBlob(existing, descriptor)) {
+  if (existing && !sameLoftdMigrationBlob(existing, descriptor)) {
     // Replacing staged bytes requires abort and restage.
     throw new Error(`orcad_migration_blob_descriptor_conflict:${descriptor.blobKind}`)
   }
   if (!existing) {
-    assertOrcadMigrationBlobSet([...staged, descriptor])
+    assertLoftdMigrationBlobSet([...staged, descriptor])
   }
   const path = stagedBlobPath(args.root, manifest, descriptor)
-  ensureOrcadMigrationDirectory(dirname(path))
-  const receivedBytes = appendOrcadMigrationStagedChunk({
+  ensureLoftdMigrationDirectory(dirname(path))
+  const receivedBytes = appendLoftdMigrationStagedChunk({
     channel: 'blob',
     path,
     offset: args.request.offset,
@@ -115,16 +115,16 @@ export function stageOrcadMigrationBlobChunk(
   }
 }
 
-export function inspectOrcadMigrationBlobUploads(
-  manifest: OrcadMigrationManifest,
+export function inspectLoftdMigrationBlobUploads(
+  manifest: LoftdMigrationManifest,
   root: string
-): OrcadMigrationBlobUploadState[] | undefined {
+): LoftdMigrationBlobUploadState[] | undefined {
   const uploads = stagedBlobDescriptors(root, manifest).map((descriptor) => ({
     ...descriptor,
     receivedBytes:
       inspectReceivedBlob(root, manifest, descriptor) === 'matching'
         ? descriptor.byteLength
-        : orcadMigrationStagedFileSize(
+        : loftdMigrationStagedFileSize(
             stagedBlobPath(root, manifest, descriptor),
             descriptor.byteLength
           )
@@ -132,11 +132,11 @@ export function inspectOrcadMigrationBlobUploads(
   return uploads.length > 0 ? uploads : undefined
 }
 
-export function assertOrcadMigrationBlobsReady(
-  manifest: OrcadMigrationManifest,
+export function assertLoftdMigrationBlobsReady(
+  manifest: LoftdMigrationManifest,
   root: string
 ): void {
-  for (const upload of inspectOrcadMigrationBlobUploads(manifest, root) ?? []) {
+  for (const upload of inspectLoftdMigrationBlobUploads(manifest, root) ?? []) {
     const label = `${upload.blobKind}:${upload.key}`
     const finalStatus = inspectReceivedBlob(root, manifest, upload)
     if (finalStatus === 'conflict') {
@@ -147,7 +147,7 @@ export function assertOrcadMigrationBlobsReady(
     }
     if (
       finalStatus !== 'matching' &&
-      !orcadMigrationFileMatches(stagedBlobPath(root, manifest, upload), upload)
+      !loftdMigrationFileMatches(stagedBlobPath(root, manifest, upload), upload)
     ) {
       throw new Error(`orcad_migration_blob_digest_mismatch:${label}`)
     }
@@ -155,10 +155,10 @@ export function assertOrcadMigrationBlobsReady(
 }
 
 /** Verified staged files; call after assertOrcadMigrationBlobsReady in the same synchronous turn. */
-export function stagedOrcadMigrationBlobFiles(
-  manifest: OrcadMigrationManifest,
+export function stagedLoftdMigrationBlobFiles(
+  manifest: LoftdMigrationManifest,
   root: string
-): { descriptor: OrcadMigrationBlobDescriptor; path: string }[] {
+): { descriptor: LoftdMigrationBlobDescriptor; path: string }[] {
   return stagedBlobDescriptors(root, manifest).map((descriptor) => ({
     descriptor,
     path: stagedBlobPath(root, manifest, descriptor)
@@ -166,16 +166,16 @@ export function stagedOrcadMigrationBlobFiles(
 }
 
 /** A blob's verified bytes, staged or already moved to received by an earlier commit attempt. */
-export function readOrcadMigrationBlob(
-  manifest: OrcadMigrationManifest,
+export function readLoftdMigrationBlob(
+  manifest: LoftdMigrationManifest,
   root: string,
-  descriptor: OrcadMigrationBlobDescriptor
+  descriptor: LoftdMigrationBlobDescriptor
 ): Buffer {
   for (const path of [
     stagedBlobPath(root, manifest, descriptor),
-    getOrcadMigrationReceivedBlobPath(root, manifest, descriptor)
+    getLoftdMigrationReceivedBlobPath(root, manifest, descriptor)
   ]) {
-    if (orcadMigrationFileMatches(path, descriptor)) {
+    if (loftdMigrationFileMatches(path, descriptor)) {
       return readFileSync(path)
     }
   }
@@ -183,18 +183,18 @@ export function readOrcadMigrationBlob(
 }
 
 /** Reject missing or extra blobs, including leftovers from another capture. */
-export function assertOrcadMigrationBlobSetMatches(
-  manifest: OrcadMigrationManifest,
+export function assertLoftdMigrationBlobSetMatches(
+  manifest: LoftdMigrationManifest,
   root: string,
-  expected: readonly OrcadMigrationBlobDescriptor[]
+  expected: readonly LoftdMigrationBlobDescriptor[]
 ): void {
-  assertOrcadMigrationBlobSet(expected)
-  const wanted = new Map(expected.map((entry) => [orcadMigrationBlobIdentity(entry), entry]))
+  assertLoftdMigrationBlobSet(expected)
+  const wanted = new Map(expected.map((entry) => [loftdMigrationBlobIdentity(entry), entry]))
   const staged = stagedBlobDescriptors(root, manifest)
-  const stagedIds = new Set(staged.map(orcadMigrationBlobIdentity))
+  const stagedIds = new Set(staged.map(loftdMigrationBlobIdentity))
   for (const descriptor of staged) {
-    const match = wanted.get(orcadMigrationBlobIdentity(descriptor))
-    if (!match || !sameOrcadMigrationBlob(match, descriptor)) {
+    const match = wanted.get(loftdMigrationBlobIdentity(descriptor))
+    if (!match || !sameLoftdMigrationBlob(match, descriptor)) {
       throw blobSetMismatch(descriptor)
     }
   }
@@ -206,7 +206,7 @@ export function assertOrcadMigrationBlobSetMatches(
   for (const descriptor of expected) {
     // Previous commit attempts may have moved these bytes to received.
     if (
-      !stagedIds.has(orcadMigrationBlobIdentity(descriptor)) &&
+      !stagedIds.has(loftdMigrationBlobIdentity(descriptor)) &&
       inspectReceivedBlob(root, manifest, descriptor) !== 'matching'
     ) {
       throw blobSetMismatch(descriptor)
@@ -215,12 +215,12 @@ export function assertOrcadMigrationBlobSetMatches(
 }
 
 /** Call assertOrcadMigrationBlobsReady in the same synchronous turn so no chunk can change verified bytes. */
-export function commitOrcadMigrationBlobs(manifest: OrcadMigrationManifest, root: string): void {
+export function commitLoftdMigrationBlobs(manifest: LoftdMigrationManifest, root: string): void {
   const directories = new Set<string>()
   for (const descriptor of stagedBlobDescriptors(root, manifest)) {
-    const finalPath = getOrcadMigrationReceivedBlobPath(root, manifest, descriptor)
-    ensureOrcadMigrationDirectory(dirname(finalPath))
-    linkOrcadMigrationStagedFile({
+    const finalPath = getLoftdMigrationReceivedBlobPath(root, manifest, descriptor)
+    ensureLoftdMigrationDirectory(dirname(finalPath))
+    linkLoftdMigrationStagedFile({
       stagedPath: stagedBlobPath(root, manifest, descriptor),
       finalPath,
       expected: descriptor,
@@ -231,47 +231,47 @@ export function commitOrcadMigrationBlobs(manifest: OrcadMigrationManifest, root
   for (const directory of directories) {
     syncDirectoryDurablySync(directory)
   }
-  removeOrcadMigrationStagingDirectory(root, manifest)
+  removeLoftdMigrationStagingDirectory(root, manifest)
 }
 
 /** Also remove blobs moved by a commit that never landed. */
-export function abortOrcadMigrationBlobs(manifest: OrcadMigrationManifest, root: string): void {
-  removeOrcadMigrationStagingDirectory(root, manifest)
+export function abortLoftdMigrationBlobs(manifest: LoftdMigrationManifest, root: string): void {
+  removeLoftdMigrationStagingDirectory(root, manifest)
   rmSync(receivedBlobsDirectory(root, manifest), { recursive: true, force: true })
 }
 
-export function pruneOrcadMigrationBlobStaging(
-  stagedManifests: readonly OrcadMigrationManifest[],
-  committedMigrations: readonly OrcadMigrationRequestIdentity[],
+export function pruneLoftdMigrationBlobStaging(
+  stagedManifests: readonly LoftdMigrationManifest[],
+  committedMigrations: readonly LoftdMigrationRequestIdentity[],
   root: string
 ): void {
-  pruneOrcadMigrationStagingDirectories(root, stagedManifests)
-  pruneOrcadMigrationKeyedDirectories(join(root, RECEIVED_DIRECTORY), [
+  pruneLoftdMigrationStagingDirectories(root, stagedManifests)
+  pruneLoftdMigrationKeyedDirectories(join(root, RECEIVED_DIRECTORY), [
     ...stagedManifests,
     ...committedMigrations
   ])
 }
 
-function blobSetMismatch(descriptor: OrcadMigrationBlobDescriptor): Error {
+function blobSetMismatch(descriptor: LoftdMigrationBlobDescriptor): Error {
   return new Error(`orcad_migration_blob_set_mismatch:${descriptor.blobKind}:${descriptor.key}`)
 }
 
-function receivedBlobIdentities(root: string, manifest: OrcadMigrationManifest): string[] {
+function receivedBlobIdentities(root: string, manifest: LoftdMigrationManifest): string[] {
   const received = receivedBlobsDirectory(root, manifest)
-  return ORCAD_MIGRATION_BLOB_KINDS.flatMap((blobKind) =>
+  return LOFTD_MIGRATION_BLOB_KINDS.flatMap((blobKind) =>
     readDirectory(join(received, blobKind)).map((key) =>
-      orcadMigrationBlobIdentity({ blobKind, key })
+      loftdMigrationBlobIdentity({ blobKind, key })
     )
   )
 }
 
 function stagedBlobDescriptors(
   root: string,
-  manifest: OrcadMigrationManifest
-): OrcadMigrationBlobDescriptor[] {
-  const staging = orcadMigrationStagingDirectory(root, manifest)
-  const descriptors: OrcadMigrationBlobDescriptor[] = []
-  for (const blobKind of ORCAD_MIGRATION_BLOB_KINDS) {
+  manifest: LoftdMigrationManifest
+): LoftdMigrationBlobDescriptor[] {
+  const staging = loftdMigrationStagingDirectory(root, manifest)
+  const descriptors: LoftdMigrationBlobDescriptor[] = []
+  for (const blobKind of LOFTD_MIGRATION_BLOB_KINDS) {
     for (const name of readDirectory(join(staging, blobKind))) {
       const match = STAGED_BLOB_NAME.exec(name)
       if (!match) {
@@ -279,7 +279,7 @@ function stagedBlobDescriptors(
       }
       try {
         descriptors.push(
-          parseOrcadMigrationBlobDescriptor({
+          parseLoftdMigrationBlobDescriptor({
             blobKind,
             key: match[1],
             sha256: match[2],
@@ -304,26 +304,26 @@ function readDirectory(path: string): string[] {
 
 function inspectReceivedBlob(
   root: string,
-  manifest: OrcadMigrationManifest,
-  descriptor: OrcadMigrationBlobDescriptor
+  manifest: LoftdMigrationManifest,
+  descriptor: LoftdMigrationBlobDescriptor
 ): 'absent' | 'matching' | 'conflict' {
-  return inspectOrcadMigrationFinalFile(
-    getOrcadMigrationReceivedBlobPath(root, manifest, descriptor),
+  return inspectLoftdMigrationFinalFile(
+    getLoftdMigrationReceivedBlobPath(root, manifest, descriptor),
     descriptor
   )
 }
 
-function receivedBlobsDirectory(root: string, manifest: OrcadMigrationRequestIdentity): string {
-  return join(root, RECEIVED_DIRECTORY, orcadMigrationStagingKey(manifest))
+function receivedBlobsDirectory(root: string, manifest: LoftdMigrationRequestIdentity): string {
+  return join(root, RECEIVED_DIRECTORY, loftdMigrationStagingKey(manifest))
 }
 
 function stagedBlobPath(
   root: string,
-  manifest: OrcadMigrationManifest,
-  descriptor: OrcadMigrationBlobDescriptor
+  manifest: LoftdMigrationManifest,
+  descriptor: LoftdMigrationBlobDescriptor
 ): string {
   return join(
-    orcadMigrationStagingDirectory(root, manifest),
+    loftdMigrationStagingDirectory(root, manifest),
     descriptor.blobKind,
     `${descriptor.key}.${descriptor.sha256}.${descriptor.byteLength}.part`
   )

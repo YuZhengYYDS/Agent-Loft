@@ -120,7 +120,7 @@ export function UpdateCardStateContent({
         <RequiredUpdateRestartContent
           version={status.version}
           restart={status.teamRestart}
-          requiredByOrca={status.requiredByOrca}
+          requiredByLoft={status.requiredByLoft}
           onRestart={onInstallRetry}
         />
       )
@@ -133,7 +133,7 @@ export function UpdateCardStateContent({
       <UpdateReadyToInstallContent
         version={status.version}
         requiredByTeam={status.requiredByTeam}
-        requiredByOrca={status.requiredByOrca}
+        requiredByLoft={status.requiredByLoft}
         automaticInstallHeld={status.automaticInstallHeld}
         onRestart={onInstallRetry}
         onClose={onCollapse}

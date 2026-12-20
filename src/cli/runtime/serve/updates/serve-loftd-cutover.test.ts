@@ -6,14 +6,14 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import { acquireProfileStateRuntimeAdmission } from '../../../../main/persistence/profile-state/access/profile-state-access'
-import type { OrcadHostTransport } from '../../../../main/managed-server/install/loftd-host-transport'
+import type { LoftdHostTransport } from '../../../../main/managed-server/install/loftd-host-transport'
 import type * as UpdateRuntime from '../../../../main/managed-server/loftd-serve-update-runtime'
 import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../../shared/app-lifecycle/launch/single-instance-exit-code'
 import {
   requestSupervisedServeStop,
   resetSupervisedServeStop
 } from '../supervision/serve-supervised-stop'
-import { executeSupervisedOrcadCutover } from './serve-loftd-activation'
+import { executeSupervisedLoftdCutover } from './serve-loftd-activation'
 import { stopServeChildAndWait } from './serve-loftd-candidate-launch'
 import type { ServeChildExit } from './serve-loftd-pending-intent'
 import {
@@ -41,8 +41,8 @@ vi.mock('../../../../main/managed-server/loftd-serve-update-runtime', async (ori
   const real = await original<typeof UpdateRuntime>()
   return {
     ...real,
-    readOrcadCandidateProcess: async (pid: number) => {
-      const identity = await real.readOrcadCandidateProcess(pid)
+    readLoftdCandidateProcess: async (pid: number) => {
+      const identity = await real.readLoftdCandidateProcess(pid)
       identityRead.done()
       await identityRead.hold
       return identity
@@ -109,9 +109,9 @@ async function createCutoverProfile(
   }
   const cutover = (
     mode: string,
-    overrides: { exit?: ServeChildExit; conn?: OrcadHostTransport } = {}
+    overrides: { exit?: ServeChildExit; conn?: LoftdHostTransport } = {}
   ) =>
-    executeSupervisedOrcadCutover({
+    executeSupervisedLoftdCutover({
       appRoot: profile.appRoot,
       userDataPath: profile.userDataPath,
       args: { supervise: true },
@@ -161,7 +161,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
       active: CANDIDATE,
       previous: null,
       activeAppVersion: '1.4.301',
-      previousBase: { orcadVersion: '0.1.0+111111111111' }
+      previousBase: { loftdVersion: '0.1.0+111111111111' }
     })
     // The candidate is told to serve only once the record names it.
     await profile.reached('serving')
@@ -457,7 +457,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
       active: CANDIDATE,
       activeAppVersion: '1.4.306',
       previous: null,
-      previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: expect.any(String) },
+      previousBase: { loftdVersion: '0.1.0+111111111111', buildHash: expect.any(String) },
       snapshot: { readableByVersion: null }
     })
     expect(after.previousAppVersion).toBeUndefined()

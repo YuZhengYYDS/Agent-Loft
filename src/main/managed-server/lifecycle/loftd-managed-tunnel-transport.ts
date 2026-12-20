@@ -1,6 +1,6 @@
 // Fall back to the exec bridge when sshd refuses forwarding or standalone forward login fails.
-import { OrcadStdioBridgePortForwardProvider } from './loftd-stdio-bridge-provider'
-import { rememberOrcadTunnelTransport } from './loftd-tunnel-transport-memo'
+import { LoftdStdioBridgePortForwardProvider } from './loftd-stdio-bridge-provider'
+import { rememberLoftdTunnelTransport } from './loftd-tunnel-transport-memo'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
 import type {
   PortForwardStartOptions,
@@ -22,7 +22,7 @@ import { buildSystemSshPortForwardArgs } from '../../ssh/system-transport/forwar
 import { reserveLocalForwardPort } from '../../ssh/system-transport/forwarding/system-ssh-forward-port-reservation'
 import { cancelMuxedLocalForward } from '../../ssh/system-transport/forwarding/system-ssh-muxed-forward-cancel'
 
-type OrcadManagedTunnelTransportDependencies = {
+type LoftdManagedTunnelTransportDependencies = {
   forwards: SshPortForwardProvider[]
   stdio: SshPortForwardProvider
   probe: (conn: SshConnection, port: number) => Promise<TcpForwardingVerdict>
@@ -34,14 +34,14 @@ type OrcadManagedTunnelTransportDependencies = {
   reserveLocalPort: (conn: SshConnection, options: PortForwardStartOptions) => Promise<unknown>
 }
 
-export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvider {
+export class LoftdManagedTunnelTransportProvider implements SshPortForwardProvider {
   // Reconnect may change sshd or authentication; scope fallback by transport generation.
   private readonly bridgedGenerations = new WeakMap<SshConnection, number>()
 
   constructor(
-    private readonly dependencies: OrcadManagedTunnelTransportDependencies = {
+    private readonly dependencies: LoftdManagedTunnelTransportDependencies = {
       forwards: [new Ssh2PortForwardProvider(), new SystemSshPortForwardProvider()],
-      stdio: new OrcadStdioBridgePortForwardProvider(),
+      stdio: new LoftdStdioBridgePortForwardProvider(),
       probe: probeTcpForwarding,
       checkForward: checkForwardChannel,
       reserveLocalPort: reserveManagedTunnelLocalPort
@@ -70,7 +70,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
     await this.reserveFixedLocalPort(conn, options)
     const outcome = await this.startForward(forward, conn, options)
     if (!('failure' in outcome)) {
-      rememberOrcadTunnelTransport(options.connectionId, 'tcp_forward')
+      rememberLoftdTunnelTransport(options.connectionId, 'tcp_forward')
       return outcome
     }
     console.warn(`[ssh] Managed Agent Loft server tunnel takes the stdio bridge: ${outcome.failure}`)
@@ -138,7 +138,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
     // Closed/orphaned ssh -L processes may still hold the persisted port.
     await this.reserveFixedLocalPort(conn, options)
     const started = await this.dependencies.stdio.start(conn, options)
-    rememberOrcadTunnelTransport(options.connectionId, 'stdio_bridge')
+    rememberLoftdTunnelTransport(options.connectionId, 'stdio_bridge')
     return started
   }
 

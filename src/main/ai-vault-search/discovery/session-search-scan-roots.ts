@@ -83,7 +83,7 @@ function constituentRoots(
   wslHomeDirs: readonly string[],
   discovery: SessionFileDiscovery
 ): string[] {
-  if (discovery.orcaJournal) {
+  if (discovery.loftJournal) {
     return [discovery.rootDir]
   }
   const declared = AI_VAULT_AGENT_SOURCES[discovery.agent]?.rootDirs(roots, wslHomeDirs) ?? []

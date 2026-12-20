@@ -5,12 +5,12 @@ import {
   RELAY_VERSION_FILENAME
 } from '../../ssh/legacy-relay/endpoints/relay-install-artifacts'
 import {
-  orcadArtifactFilenames,
-  ORCAD_INSTALL_COMPLETE_FILENAME,
+  loftdArtifactFilenames,
+  LOFTD_INSTALL_COMPLETE_FILENAME,
   ORCAD_RUNTIMES_DIRNAME,
-  ORCAD_VERSION_FILENAME
+  LOFTD_VERSION_FILENAME
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
-import { orcadStandaloneArtifactFilenames } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts'
+import { loftdStandaloneArtifactFilenames } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts'
 import {
   isWindowsRemoteHost,
   type RemoteHostPlatform
@@ -43,17 +43,17 @@ export const ORCAD_INSTALL_MODEL: RemoteInstallModel = {
   id: 'orcad',
   dirPrefix: 'orcad',
   nativeDepsPackageName: 'orca-orcad',
-  versionFilename: ORCAD_VERSION_FILENAME,
-  installCompleteFilename: ORCAD_INSTALL_COMPLETE_FILENAME,
+  versionFilename: LOFTD_VERSION_FILENAME,
+  installCompleteFilename: LOFTD_INSTALL_COMPLETE_FILENAME,
   // Pass the full target when known so non-compat Linux glibc slots require bin/orca-terminal-host.
   requiredArtifacts: (host, target) =>
-    orcadArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
+    loftdArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
 }
 
-export const ORCAD_STANDALONE_INSTALL_MODEL: RemoteInstallModel = {
+export const LOFTD_STANDALONE_INSTALL_MODEL: RemoteInstallModel = {
   ...ORCAD_INSTALL_MODEL,
   requiredArtifacts: (host, target) =>
-    orcadStandaloneArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
+    loftdStandaloneArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
 }
 
 export const REMOTE_INSTALL_MODELS: readonly RemoteInstallModel[] = [

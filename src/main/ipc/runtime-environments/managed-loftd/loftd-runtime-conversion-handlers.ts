@@ -1,15 +1,15 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
-  OrcadManagedConversionResult,
-  OrcadManagedPendingMigrationRow
+  LoftdManagedConversionResult,
+  LoftdManagedPendingMigrationRow
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import { listPendingManagedOrcadMigrations } from '../../../managed-server/lifecycle/loftd-managed-migration-status'
-import { convertSshTargetToManagedOrcad } from '../../../managed-server/lifecycle/loftd-runtime-conversion'
+import { listPendingManagedLoftdMigrations } from '../../../managed-server/lifecycle/loftd-managed-migration-status'
+import { convertSshTargetToManagedLoftd } from '../../../managed-server/lifecycle/loftd-runtime-conversion'
 import { conversionCollaborators } from '../../../managed-server/lifecycle/loftd-runtime-conversion-wiring'
 import { requiredString } from './loftd-runtime-lifecycle-handlers'
 
-export function registerOrcadRuntimeConversionHandlers(
+export function registerLoftdRuntimeConversionHandlers(
   getUserDataPath: () => string,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
@@ -18,8 +18,8 @@ export function registerOrcadRuntimeConversionHandlers(
     (
       _event,
       args: { sshTargetId: string; name: string }
-    ): Promise<OrcadManagedConversionResult> => {
-      return convertSshTargetToManagedOrcad(getUserDataPath(), {
+    ): Promise<LoftdManagedConversionResult> => {
+      return convertSshTargetToManagedLoftd(getUserDataPath(), {
         sshTargetId: requiredString(args?.sshTargetId, 'SSH target'),
         name: requiredString(args?.name, 'Server name'),
         ...conversionCollaborators()
@@ -28,6 +28,6 @@ export function registerOrcadRuntimeConversionHandlers(
   )
   ipc.handle(
     'runtimeEnvironments:listPendingOrcadMigrations',
-    (): OrcadManagedPendingMigrationRow[] => listPendingManagedOrcadMigrations(getUserDataPath())
+    (): LoftdManagedPendingMigrationRow[] => listPendingManagedLoftdMigrations(getUserDataPath())
   )
 }

@@ -1,11 +1,11 @@
 import { workerStartOptions } from './worker-launch-observation'
 import { workerSettings } from '../../../../../shared/orchestration/workers/worker-settings'
 import type { AgentLaunchProfileSettings } from '../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { formatLoftSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { buildWindowsDispatchBriefPointer } from '../../../../../shared/orchestration/workers/dispatch-brief-pointer'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import type { RpcContext } from '../../../rpc/core'
-import { orcaSessionIdOrHandle } from '../../addressing/orchestration-party'
+import { loftSessionIdOrHandle } from '../../addressing/orchestration-party'
 import { parseDispatchBriefContext } from '../../db/dispatch-context/dispatch-brief'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow, TaskRow } from '../../db/orchestration-records'
@@ -67,7 +67,7 @@ export function buildWindowsDispatchBriefPointerForTarget(
 
 /** Build the exact preamble + task text for `orchestration.brief` from persisted orchestration state. */
 export function buildStoredDispatchBriefPreamble(args: {
-  runtime: Pick<OrcaRuntimeService, 'getNestedWorkerMaxDepth' | 'getTerminalOrchestrationCliTarget'>
+  runtime: Pick<LoftRuntimeService, 'getNestedWorkerMaxDepth' | 'getTerminalOrchestrationCliTarget'>
   db: OrchestrationDb
   dispatch: DispatchContextRow
   task: TaskRow
@@ -80,11 +80,11 @@ export function buildStoredDispatchBriefPreamble(args: {
     briefContext?.taskSpecOverride ??
     (briefContext?.extraSpec ? `${task.spec}\n\n${briefContext.extraSpec}` : task.spec)
   const workerHandle = dispatch.assignee_loft_session_id
-    ? formatOrcaSessionAddress(dispatch.assignee_loft_session_id)
-    : orcaSessionIdOrHandle(dispatch.assignee_handle ?? 'worker', db)
+    ? formatLoftSessionAddress(dispatch.assignee_loft_session_id)
+    : loftSessionIdOrHandle(dispatch.assignee_handle ?? 'worker', db)
   const coordinatorHandle = dispatch.creator_loft_session_id
-    ? formatOrcaSessionAddress(dispatch.creator_loft_session_id)
-    : orcaSessionIdOrHandle(
+    ? formatLoftSessionAddress(dispatch.creator_loft_session_id)
+    : loftSessionIdOrHandle(
         briefContext?.coordinatorHandle ?? dispatch.creator_handle ?? 'coordinator',
         db
       )
@@ -124,7 +124,7 @@ export function buildStoredDispatchBriefPreamble(args: {
 export function authorizeDispatchBriefAccess(args: {
   dispatch: DispatchContextRow
   db: OrchestrationDb
-  runtime: Pick<OrcaRuntimeService, 'getTerminalPaneKey' | 'verifyOrchestrationCompatibilityCaller'>
+  runtime: Pick<LoftRuntimeService, 'getTerminalPaneKey' | 'verifyOrchestrationCompatibilityCaller'>
   ctx: Pick<
     RpcContext,
     | 'orchestrationCaller'
@@ -144,7 +144,7 @@ export function authorizeDispatchBriefAccess(args: {
     return { stampFetched: false }
   }
   if (caller) {
-    const sessionId = caller.orcaSessionId
+    const sessionId = caller.loftSessionId
     if (
       dispatch.assignee_loft_session_id === sessionId ||
       dispatch.assignee_handle === caller.address

@@ -9,7 +9,7 @@ import {
   validateCommandAndFlags
 } from './arguments/args'
 import { specPaths } from './discovery/command-spec'
-import { readOrcaCliVersion } from './cli-version'
+import { readLoftCliVersion } from './cli-version'
 import { dispatch } from './dispatch/dispatch'
 import {
   resolveEnvironmentSelectorForStore,
@@ -54,7 +54,7 @@ export async function runCliMain(
 ): Promise<void> {
   // Why: version audits use the bundled launcher; Electron intercepts direct binary version flags.
   if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
-    const version = readOrcaCliVersion()
+    const version = readLoftCliVersion()
     if (!version) {
       process.stderr.write('Could not determine the Agent Loft version for this build.\n')
       process.exitCode = 1
@@ -114,7 +114,7 @@ export async function runCliMain(
     validateCommandAndFlags(COMMAND_SPECS, parsed)
     if (isInertAntigravityMcpConnect(parsed.commandPath, parsed.flags, process.env)) {
       const { serveNoTools } = await import('../main/mcp-servers/agent-files/mcp-connect-bridge.js')
-      await serveNoTools(readOrcaCliVersion() ?? '0.0.0')
+      await serveNoTools(readLoftCliVersion() ?? '0.0.0')
       process.exitCode = 0
       return
     }
@@ -136,9 +136,9 @@ export async function runCliMain(
     await refuseLocalManagementSelector(parsed.commandPath, parsed.flags)
     const RuntimeClientClass = await loadRuntimeClientClass()
     // `--on` runs on the caller's own Orca, which reaches that server; an inherited selection never reroutes it.
-    const onCallersOrca = runsOnCallersOrca(parsed.commandPath, parsed.flags)
+    const onCallersLoft = runsOnCallersLoft(parsed.commandPath, parsed.flags)
     if (
-      onCallersOrca &&
+      onCallersLoft &&
       (parsed.flags.has('pairing-code') ||
         (parsed.flags.has('environment') &&
           !isLocalEnvironmentSelector(parsed.flags.get('environment'))))
@@ -149,7 +149,7 @@ export async function runCliMain(
       )
     }
     const ignoreRemoteSelection =
-      onCallersOrca || ignoresRemoteSelection(parsed.commandPath, parsed.flags)
+      onCallersLoft || ignoresRemoteSelection(parsed.commandPath, parsed.flags)
     const pairingCode = ignoreRemoteSelection ? null : parsed.flags.get('pairing-code')
     const environmentSelector = ignoreRemoteSelection ? null : parsed.flags.get('environment')
     // An explicit local route suppresses ambient ORCA_ENVIRONMENT and pairing codes.
@@ -252,15 +252,15 @@ export function runCliExecutable(argv: string[], cwd: string): Promise<void> {
   }).finally(closeAdmittedEnvironmentStore)
 }
 
-const ON_CALLERS_ORCA_COMMANDS: ReadonlySet<string> = new Set(['send', 'reply', 'worker-start'])
+const ON_CALLERS_LOFT_COMMANDS: ReadonlySet<string> = new Set(['send', 'reply', 'worker-start'])
 
-function runsOnCallersOrca(
+function runsOnCallersLoft(
   commandPath: readonly string[],
   flags: ReadonlyMap<string, string | boolean>
 ): boolean {
   return (
     commandPath[0] === 'orchestration' &&
-    ON_CALLERS_ORCA_COMMANDS.has(commandPath[1] ?? '') &&
+    ON_CALLERS_LOFT_COMMANDS.has(commandPath[1] ?? '') &&
     flags.has('on')
   )
 }

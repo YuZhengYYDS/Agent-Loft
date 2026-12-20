@@ -6,7 +6,7 @@ import {
   PR_E2E_SOURCE_ROUTES,
   needsLayoutCacheOracleForPrE2e,
   needsOldReleaseForPrE2e,
-  needsOrcadForPrE2e,
+  needsLoftdForPrE2e,
   selectPrE2eSpecs
 } from './pr-e2e-source-routing.mjs'
 
@@ -39,7 +39,7 @@ describe('pr-e2e-source-routing', () => {
       'tests/layout-owner-e2e/layout-owner-downgrade-alternation.spec.ts'
     ])
     expect(needsOldReleaseForPrE2e([schema])).toBe(true)
-    expect(needsOrcadForPrE2e([schema])).toBe(false)
+    expect(needsLoftdForPrE2e([schema])).toBe(false)
   })
 
   it('keeps pure pty changes off workspace-layout-oracle, old-release, and orcad', () => {
@@ -49,7 +49,7 @@ describe('pr-e2e-source-routing', () => {
       'tests/layout-owner-e2e/local-new-terminal-first-keys.spec.ts'
     ])
     expect(needsOldReleaseForPrE2e(changed)).toBe(false)
-    expect(needsOrcadForPrE2e(changed)).toBe(false)
+    expect(needsLoftdForPrE2e(changed)).toBe(false)
     expect(needsLayoutCacheOracleForPrE2e(changed)).toBe(true)
   })
 
@@ -64,7 +64,7 @@ describe('pr-e2e-source-routing', () => {
     for (const file of unitOnly) {
       expect(existsSync(resolve(REPO_ROOT, file)), `missing fixture ${file}`).toBe(true)
       expect(selectPrE2eSpecs([file]), `unit-only file ${file} selected E2E specs`).toEqual([])
-      expect(needsOrcadForPrE2e([file])).toBe(false)
+      expect(needsLoftdForPrE2e([file])).toBe(false)
       expect(needsOldReleaseForPrE2e([file])).toBe(false)
       expect(needsLayoutCacheOracleForPrE2e([file])).toBe(false)
     }
@@ -82,7 +82,7 @@ describe('pr-e2e-source-routing', () => {
       expect(selectPrE2eSpecs([file])).toEqual([
         'tests/e2e/golden-journeys/golden-multi-window.spec.ts'
       ])
-      expect(needsOrcadForPrE2e([file])).toBe(false)
+      expect(needsLoftdForPrE2e([file])).toBe(false)
       expect(needsOldReleaseForPrE2e([file])).toBe(false)
     }
   })
@@ -164,7 +164,7 @@ describe('pr-e2e-source-routing', () => {
     ]
     for (const file of focusedOnly) {
       expect(selectPrE2eSpecs([file])).toEqual([spec])
-      expect(needsOrcadForPrE2e([file])).toBe(false)
+      expect(needsLoftdForPrE2e([file])).toBe(false)
     }
 
     // Unrelated client settings, managed-orcad, and non-paired changes do not trigger this spec.

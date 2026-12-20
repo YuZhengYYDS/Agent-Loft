@@ -18,7 +18,7 @@ import {
 } from '../../../shared/settings/host-owned-settings'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { sameAccountHome } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-relaunch'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { agyCooldownKey, type AgyQuotaGroup } from '../../antigravity/agy-quota-group'
 import type { AccountSwitchStatePatch } from './automatic-account-switch'
 import { isProvenChargeCut, type AutomaticAccountSwitchCut } from './automatic-switch-adapter'
@@ -211,7 +211,7 @@ export function pruneProviderCooldownMarks(
 
 /** Deletes the three exact cooldown keys for a removed host Antigravity account. */
 export function pruneRemovedAgyCooldownsOnStore(
-  runtime: Pick<OrcaRuntimeService, 'requireStore'>,
+  runtime: Pick<LoftRuntimeService, 'requireStore'>,
   target: { runtime: string },
   accountId: string
 ): void {

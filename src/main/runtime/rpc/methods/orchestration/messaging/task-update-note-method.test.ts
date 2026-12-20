@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createOrchestrationRpcHarness } from '../rpc-test-harness'
 import { readWorkerDock } from '../../../../orchestration/dock/worker-dock-read'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId
 } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { peerCoordinatorCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 
@@ -31,12 +31,12 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
     paneKey = WORKER_PANE,
     spec = 'Implement passive task notes'
   ) {
-    if (!isOrcaSessionId(CREATOR_SESSION)) {
+    if (!isLoftSessionId(CREATOR_SESSION)) {
       throw new Error('Expected valid creator session UUID')
     }
     const task = state.db.createTask({ spec })
     const { dispatch } = state.db.createStartingWorkerDispatch({
-      creator: { kind: 'session', orcaSessionId: CREATOR_SESSION },
+      creator: { kind: 'session', loftSessionId: CREATOR_SESSION },
       maxDepth: 10,
       taskId: task.id,
       startOptions: { agent: 'codex' }
@@ -745,10 +745,10 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
         'surviving PTY progress'
       )
 
-      if (!isOrcaSessionId(WORKER_SESSION)) {
+      if (!isLoftSessionId(WORKER_SESSION)) {
         throw new Error('Expected valid worker session UUID')
       }
-      const sessionAddress = formatOrcaSessionAddress(WORKER_SESSION)
+      const sessionAddress = formatLoftSessionAddress(WORKER_SESSION)
       const sessionTask = state.db.createTask({ spec: 'Session worker task' })
       const sessionDispatch = state.db.createDispatchContext({
         taskId: sessionTask.id,
@@ -765,7 +765,7 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
             address: sessionAddress,
             terminalHandle: null,
             paneKey: null,
-            orcaSessionId: WORKER_SESSION,
+            loftSessionId: WORKER_SESSION,
             sessionId: WORKER_SESSION,
             workspaceId: 'repo_1::/tmp/wt'
           }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WslHostDistro } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
+import type { WslLoftdConnectionStatus } from '../loftd/wsl-loftd-connection-status'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import type * as Conflict from './wsl-host-ssh-loftd-conflict'
 
@@ -29,13 +29,13 @@ afterEach(() => {
 
 type Harness = {
   calls: string[]
-  progress: WslOrcadConnectionStatus[]
+  progress: WslLoftdConnectionStatus[]
   add: (args?: { startIfStopped?: boolean }) => ReturnType<typeof registerWslHost>
 }
 
 function harness(state: WslHostDistro['state'], options: { startFails?: boolean } = {}): Harness {
   const calls: string[] = []
-  const progress: WslOrcadConnectionStatus[] = []
+  const progress: WslLoftdConnectionStatus[] = []
   const unused = async (): Promise<never> => {
     throw new Error('not used by Add')
   }
@@ -47,7 +47,7 @@ function harness(state: WslHostDistro['state'], options: { startFails?: boolean 
         throw new Error('WSL distro Ubuntu did not start within 60000 ms')
       }
     },
-    readOrcadPublicKey: async () => {
+    readLoftdPublicKey: async () => {
       calls.push('readOrcadPublicKey')
       return null
     },

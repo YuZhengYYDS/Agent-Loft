@@ -36,7 +36,7 @@ const BOT = {
 
 vi.mock('../../../bots/bot-session-tabs', () => ({ botOfSession: () => BOT }))
 vi.mock('../../../bots/bot-group-session-access', () => ({ refuseBotGroupRoomCard: () => {} }))
-vi.mock('../../../bots/loft-sign-in-server', () => ({ orcaSignInServer: () => undefined }))
+vi.mock('../../../bots/loft-sign-in-server', () => ({ loftSignInServer: () => undefined }))
 vi.mock('../../../bots/bot-google-access', () => ({
   hostGoogleBotState: async () => ({ allowed: true, host: 'connected' })
 }))

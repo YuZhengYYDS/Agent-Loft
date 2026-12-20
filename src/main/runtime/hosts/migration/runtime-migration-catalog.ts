@@ -1,27 +1,27 @@
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogAbortResult,
+  LoftdMigrationCatalogReference,
+  LoftdMigrationCatalogReferenceAbortResult,
+  LoftdMigrationCatalogState,
+  LoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import type {
-  OrcadMigrationSnapshotChunkRequest,
-  OrcadMigrationSnapshotChunkResult
+  LoftdMigrationSnapshotChunkRequest,
+  LoftdMigrationSnapshotChunkResult
 } from '../../../../shared/loftd-migration/loftd-migration-scrollback'
 import type {
-  OrcadMigrationBlobChunkRequest,
-  OrcadMigrationBlobChunkResult,
-  OrcadMigrationBlobDescriptor
+  LoftdMigrationBlobChunkRequest,
+  LoftdMigrationBlobChunkResult,
+  LoftdMigrationBlobDescriptor
 } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import {
-  abortStagedOrcadMigrationCatalogByReferenceDurably,
-  abortStagedOrcadMigrationCatalogDurably,
-  commitStagedOrcadMigrationCatalogDurably,
-  getOrcadMigrationCatalogState,
-  stageOrcadMigrationCatalogDurably
+  abortStagedLoftdMigrationCatalogByReferenceDurably,
+  abortStagedLoftdMigrationCatalogDurably,
+  commitStagedLoftdMigrationCatalogDurably,
+  getLoftdMigrationCatalogState,
+  stageLoftdMigrationCatalogDurably
 } from './loftd-migration-catalog-import'
-import { OrcaRuntimeWithTerminalTurnStops } from '../../terminal/stop/terminal-turn-stop-request'
+import { LoftRuntimeWithTerminalTurnStops } from '../../terminal/stop/terminal-turn-stop-request'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
 type MigrationStoreKey =
@@ -34,26 +34,26 @@ type MigrationStoreKey =
   | 'getOrcadMigrationCatalogState'
   | 'flushPendingOrThrowAsync'
 
-export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTerminalTurnStops {
-  async stageOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTerminalTurnStops {
+  async stageLoftdMigrationCatalog(
+    manifest: LoftdMigrationManifest,
     options: { signal?: AbortSignal } = {}
-  ): Promise<OrcadMigrationCatalogState> {
-    return stageOrcadMigrationCatalogDurably({
+  ): Promise<LoftdMigrationCatalogState> {
+    return stageLoftdMigrationCatalogDurably({
       store: this.requireMigrationStore('stageOrcadMigrationCatalog', 'flushPendingOrThrowAsync'),
       manifest,
       signal: options.signal
     })
   }
 
-  async commitStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+  async commitStagedLoftdMigrationCatalog(
+    manifest: LoftdMigrationManifest,
     options: {
       signal?: AbortSignal
-      expectedBlobs?: readonly OrcadMigrationBlobDescriptor[]
+      expectedBlobs?: readonly LoftdMigrationBlobDescriptor[]
     } = {}
-  ): Promise<OrcadMigrationCatalogState> {
-    return commitStagedOrcadMigrationCatalogDurably({
+  ): Promise<LoftdMigrationCatalogState> {
+    return commitStagedLoftdMigrationCatalogDurably({
       store: this.requireMigrationStore(
         'commitStagedOrcadMigrationCatalog',
         'flushPendingOrThrowAsync'
@@ -69,28 +69,28 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
     })
   }
 
-  stageOrcadMigrationSnapshotChunk(
-    request: OrcadMigrationSnapshotChunkRequest
-  ): OrcadMigrationSnapshotChunkResult {
+  stageLoftdMigrationSnapshotChunk(
+    request: LoftdMigrationSnapshotChunkRequest
+  ): LoftdMigrationSnapshotChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
     return this.requireMigrationStore('stageOrcadMigrationSnapshotChunk')
-      .stageOrcadMigrationSnapshotChunk!(request)
+      .stageLoftdMigrationSnapshotChunk!(request)
   }
 
-  stageOrcadMigrationBlobChunk(
-    request: OrcadMigrationBlobChunkRequest
-  ): OrcadMigrationBlobChunkResult {
+  stageLoftdMigrationBlobChunk(
+    request: LoftdMigrationBlobChunkRequest
+  ): LoftdMigrationBlobChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
-    return this.requireMigrationStore('stageOrcadMigrationBlobChunk').stageOrcadMigrationBlobChunk!(
+    return this.requireMigrationStore('stageOrcadMigrationBlobChunk').stageLoftdMigrationBlobChunk!(
       request
     )
   }
 
-  async abortStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+  async abortStagedLoftdMigrationCatalog(
+    manifest: LoftdMigrationManifest,
     options: { signal?: AbortSignal } = {}
-  ): Promise<OrcadMigrationCatalogAbortResult> {
-    return abortStagedOrcadMigrationCatalogDurably({
+  ): Promise<LoftdMigrationCatalogAbortResult> {
+    return abortStagedLoftdMigrationCatalogDurably({
       store: this.requireMigrationStore(
         'abortStagedOrcadMigrationCatalog',
         'flushPendingOrThrowAsync'
@@ -100,11 +100,11 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
     })
   }
 
-  async abortStagedOrcadMigrationCatalogByReference(
-    reference: OrcadMigrationCatalogReference,
+  async abortStagedLoftdMigrationCatalogByReference(
+    reference: LoftdMigrationCatalogReference,
     options: { signal?: AbortSignal } = {}
-  ): Promise<OrcadMigrationCatalogReferenceAbortResult> {
-    return abortStagedOrcadMigrationCatalogByReferenceDurably({
+  ): Promise<LoftdMigrationCatalogReferenceAbortResult> {
+    return abortStagedLoftdMigrationCatalogByReferenceDurably({
       store: this.requireMigrationStore(
         'abortStagedOrcadMigrationCatalogByReference',
         'flushPendingOrThrowAsync'
@@ -114,8 +114,8 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
     })
   }
 
-  getOrcadMigrationCatalogState(manifest: OrcadMigrationManifest): OrcadMigrationCatalogState {
-    return getOrcadMigrationCatalogState({
+  getLoftdMigrationCatalogState(manifest: LoftdMigrationManifest): LoftdMigrationCatalogState {
+    return getLoftdMigrationCatalogState({
       store: this.requireMigrationStore('getOrcadMigrationCatalogState'),
       manifest,
       worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
@@ -123,12 +123,12 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
   }
 
   /** Install deferred migrated history after host-shell discovery; unanswered inventory retries on the next catalog query. */
-  async installPendingOrcadMigrationShellHistory(): Promise<void> {
+  async installPendingLoftdMigrationShellHistory(): Promise<void> {
     const store = this.store
     // Every daemon start calls this; no pending blobs must cost no inventory.
     if (
-      !store?.installPendingOrcadMigrationReceivedBlobs ||
-      !store.hasPendingOrcadMigrationShellHistory?.()
+      !store?.installPendingLoftdMigrationReceivedBlobs ||
+      !store.hasPendingLoftdMigrationShellHistory?.()
     ) {
       return
     }
@@ -142,19 +142,19 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
       console.warn('[orcad-migration] shell history waits: the terminal inventory did not answer')
       return
     }
-    store.installPendingOrcadMigrationReceivedBlobs({
+    store.installPendingLoftdMigrationReceivedBlobs({
       worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
     })
   }
 
   override onPtyExit(
-    ...args: Parameters<OrcaRuntimeWithTerminalTurnStops['onPtyExit']>
-  ): ReturnType<OrcaRuntimeWithTerminalTurnStops['onPtyExit']> {
+    ...args: Parameters<LoftRuntimeWithTerminalTurnStops['onPtyExit']>
+  ): ReturnType<LoftRuntimeWithTerminalTurnStops['onPtyExit']> {
     const worktreeId = this.ptysById.get(args[0])?.worktreeId
     const result = super.onPtyExit(...args)
     if (worktreeId) {
       try {
-        this.store?.installDeferredOrcadMigrationShellHistory?.(worktreeId, {
+        this.store?.installDeferredLoftdMigrationShellHistory?.(worktreeId, {
           worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
         })
       } catch (error) {

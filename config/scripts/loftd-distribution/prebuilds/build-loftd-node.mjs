@@ -8,7 +8,7 @@ import {
   NODE_RUNTIME_PIN,
   SERVER_TARGETS
 } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
-import { orcadNodeRuntimeRelativePath } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
+import { loftdNodeRuntimeRelativePath } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 import { ORCAD_PREBUILDS_DIR } from './build-loftd-prebuilds.mjs'
 import { findSlotProblems, readManifest } from './loftd-prebuild-slot-contents.mjs'
 import { ensurePinnedNodeExecutable } from './pinned-node-downloads.mjs'
@@ -26,7 +26,7 @@ function argument(name) {
 export function packagedNodeRuntimePath(outputDir, target) {
   return join(
     outputDir,
-    ...orcadNodeRuntimeRelativePath(target, NODE_RUNTIME_ASSETS[target].executableSha256)
+    ...loftdNodeRuntimeRelativePath(target, NODE_RUNTIME_ASSETS[target].executableSha256)
   )
 }
 

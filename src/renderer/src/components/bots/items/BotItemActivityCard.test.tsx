@@ -112,12 +112,12 @@ it('hides the sender header on Orca-authored comments while keeping person and a
   expect(ownerCard?.querySelector('b')?.textContent).toBe('You')
   expect(ownerCard?.querySelector('[aria-hidden]')).not.toBeNull()
 
-  for (const orcaCard of [checkBackCard, statusNoteCard]) {
-    expect(orcaCard?.querySelector('b')).toBeNull()
-    expect(orcaCard?.querySelector('[aria-hidden]')).toBeNull()
-    expect(orcaCard?.textContent).not.toContain('Orca')
-    expect(orcaCard?.getAttribute('aria-label')).not.toContain('Orca')
-    expect(orcaCard?.querySelector('time')).not.toBeNull()
+  for (const loftCard of [checkBackCard, statusNoteCard]) {
+    expect(loftCard?.querySelector('b')).toBeNull()
+    expect(loftCard?.querySelector('[aria-hidden]')).toBeNull()
+    expect(loftCard?.textContent).not.toContain('Orca')
+    expect(loftCard?.getAttribute('aria-label')).not.toContain('Orca')
+    expect(loftCard?.querySelector('time')).not.toBeNull()
   }
   expect(checkBackCard?.textContent).toContain(
     'Waited 3 days on "credentials" with nothing set to wake you.'

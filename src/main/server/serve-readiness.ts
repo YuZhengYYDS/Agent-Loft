@@ -1,5 +1,5 @@
 import type {
-  OrcadHealth,
+  LoftdHealth,
   PairingOfferUnavailableReason
 } from '../../shared/remote-runtime/loftd-distribution/loftd-health-types'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
@@ -29,7 +29,7 @@ export type ServeReadiness = {
   managedWslCliReconciliation: 'pending' | 'settled' | 'failed'
   pairing: ServePairingReadiness
   /** Optional for older/Electron hosts: absence means unreported, never healthy. Carries build identity, Node ABI and terminal-daemon self-test. */
-  health?: OrcadHealth
+  health?: LoftdHealth
 }
 
 export type ServeReadinessOutput =

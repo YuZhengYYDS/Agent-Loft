@@ -9,7 +9,7 @@ import {
 } from '../../../../shared/runtime/bun-compiled-executable'
 import { resolveDesktopBunAotRuntimePath } from '../../../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../../../shared/runtime/loftd-internal-child'
+import { buildLoftInternalChildArgs } from '../../../../shared/runtime/loftd-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../../pty/shell-startup/chromium-session-bus-env'
 import {
   PLUGIN_WORKER_PARENT_WATCHDOG_ENV,
@@ -156,7 +156,7 @@ export function resolvePluginHostAotLaunch(): {
   deleteEnvKeys(env, ['ELECTRON_RUN_AS_NODE', 'BUN_BE_BUN', 'BUN_OPTIONS'])
   return {
     program,
-    args: buildOrcaInternalChildArgs('plugin-host-entry'),
+    args: buildLoftInternalChildArgs('plugin-host-entry'),
     env,
     // Node↔Bun IPC uses JSON serialization; Bun↔Bun keeps advanced serialization.
     serialization: desktopAotRuntime ? 'json' : 'advanced'

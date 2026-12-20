@@ -1,7 +1,7 @@
 import type { RuntimeAutomationController } from '../../integrations/automations/runtime-automation-controller'
-import { OrcaRuntimeWithOrchestrationDatabaseBinding } from './orchestration-database-binding'
+import { LoftRuntimeWithOrchestrationDatabaseBinding } from './orchestration-database-binding'
 
-export abstract class OrcaRuntimeWithWebhookOperations extends OrcaRuntimeWithOrchestrationDatabaseBinding {
+export abstract class LoftRuntimeWithWebhookOperations extends LoftRuntimeWithOrchestrationDatabaseBinding {
   /** A serve or orcad host (session-window-graph.ts), whose signed-out copy names it. */
   abstract servesWithoutWindow: () => boolean
 

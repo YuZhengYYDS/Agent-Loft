@@ -1,4 +1,4 @@
-import type { OrcadOptions } from './loftd-start-contract'
+import type { LoftdOptions } from './loftd-start-contract'
 import { DEFAULT_WS_PORT } from '../../runtime/rpc/server/runtime-rpc-pairing-types'
 import { ORCAD_LOOPBACK_BIND_HOST } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-bind-address'
 import { getServeOptionValidationError } from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { WEB_CLIENT_INDEX_FILENAME } from '../../../shared/web-client/bundled-web-client-root'
 
-export const ORCAD_USAGE = `orcad — the Agent Loft runtime served without Electron.
+export const LOFTD_USAGE = `orcad — the Agent Loft runtime served without Electron.
 
 Usage: orcad [options]
 
@@ -44,11 +44,11 @@ Environment:
                            remove the runtime's own trust).
 `
 
-type OrcadCommandArguments = OrcadOptions & { help?: boolean; version?: boolean }
+type LoftdCommandArguments = LoftdOptions & { help?: boolean; version?: boolean }
 
 /** Value-taking flags consume the next token even if it resembles another flag. */
-export function parseArgs(argv: string[]): OrcadCommandArguments {
-  const options: OrcadCommandArguments = {}
+export function parseArgs(argv: string[]): LoftdCommandArguments {
+  const options: LoftdCommandArguments = {}
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
     if (arg === '--help' || arg === '-h') {
@@ -124,7 +124,7 @@ export function parseArgs(argv: string[]): OrcadCommandArguments {
 }
 
 /** Reject web roots without an index before pairing can advertise a broken URL. */
-export function resolveOrcadWebClientRoot(
+export function resolveLoftdWebClientRoot(
   requested: string | undefined,
   warn: (message: string) => void = console.warn
 ): string | undefined {

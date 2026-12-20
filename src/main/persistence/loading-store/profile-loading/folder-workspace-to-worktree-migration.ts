@@ -49,7 +49,7 @@ export function migrateFolderWorkspaceToWorktreeMeta(args: {
     executionHostId: _executionHostId,
     linkedTask,
     updatedAt: _updatedAt,
-    orcadRetained: _orcadRetained,
+    loftdRetained: _loftdRetained,
     // First-message rename state is folder-title state; project instance ids have no title-rename path.
     pendingFirstAgentMessageRename: _pendingFirstAgentMessageRename,
     firstAgentMessageRenameError: _firstAgentMessageRenameError,

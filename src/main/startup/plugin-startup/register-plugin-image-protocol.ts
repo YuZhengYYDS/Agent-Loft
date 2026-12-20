@@ -1,7 +1,7 @@
 import { protocol } from 'electron'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { PluginService } from '../../plugins/plugin-service'
 import type { PluginImageCache } from '../../plugins/media/plugin-image-cache'
 import { PLUGIN_IMAGE_SCHEME } from '../../../shared/plugins/images/plugin-image-url'
@@ -55,7 +55,7 @@ export function registerPluginImageProtocol(
 
 export function bindMainProcessPluginRuntimeAndEvents(input: {
   pluginService: PluginService
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   store: Store
   ensureMarketplaceServices: () => Promise<PluginMarketplaceServicesPair>
   registerRollback: (undo: () => void) => void

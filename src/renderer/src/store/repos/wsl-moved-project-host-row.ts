@@ -84,7 +84,7 @@ export function wslMovedProjectHostRegistered(
 function isWslHostOfDistro(environment: PublicKnownRuntimeEnvironment, distro: string): boolean {
   return (
     isWslHostRuntimeEnvironment(environment) &&
-    environment.orcadDeployment.distro.toLowerCase() === distro.toLowerCase()
+    environment.loftdDeployment.distro.toLowerCase() === distro.toLowerCase()
   )
 }
 

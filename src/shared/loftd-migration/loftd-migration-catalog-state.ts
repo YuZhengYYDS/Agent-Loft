@@ -1,19 +1,19 @@
-import { normalizeOrcadMigrationImportReceipts } from './loftd-migration-manifest-validation'
+import { normalizeLoftdMigrationImportReceipts } from './loftd-migration-manifest-validation'
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogAbortResult,
+  LoftdMigrationCatalogReference,
+  LoftdMigrationCatalogReferenceAbortResult,
+  LoftdMigrationCatalogState,
+  LoftdMigrationManifest
 } from './loftd-migration-manifest'
-import { parseOrcadMigrationSnapshotUploadStates } from './loftd-migration-scrollback'
-import { parseOrcadMigrationBlobUploadStates } from './loftd-migration-blob-transfer'
+import { parseLoftdMigrationSnapshotUploadStates } from './loftd-migration-scrollback'
+import { parseLoftdMigrationBlobUploadStates } from './loftd-migration-blob-transfer'
 import { isRecord } from './loftd-migration-manifest-fields'
 
-export function parseOrcadMigrationCatalogState(
+export function parseLoftdMigrationCatalogState(
   value: unknown,
-  manifest: OrcadMigrationManifest
-): OrcadMigrationCatalogState {
+  manifest: LoftdMigrationManifest
+): LoftdMigrationCatalogState {
   const record = requireRecord(value)
   if (
     record.migrationId !== manifest.migrationId ||
@@ -26,11 +26,11 @@ export function parseOrcadMigrationCatalogState(
   }
   if (record.state === 'staged') {
     const stagedAt = requireDate(record.stagedAt)
-    const snapshotUploads = parseOrcadMigrationSnapshotUploadStates(
+    const snapshotUploads = parseLoftdMigrationSnapshotUploadStates(
       record.snapshotUploads,
       manifest.payload.dormantState?.terminalScrollbackSnapshots ?? []
     )
-    const blobUploads = parseOrcadMigrationBlobUploadStates(record.blobUploads)
+    const blobUploads = parseLoftdMigrationBlobUploadStates(record.blobUploads)
     return {
       state: 'staged',
       ...migrationIdentity(manifest),
@@ -40,7 +40,7 @@ export function parseOrcadMigrationCatalogState(
     }
   }
   if (record.state === 'committed') {
-    const receipt = normalizeOrcadMigrationImportReceipts([record.receipt])[0]
+    const receipt = normalizeLoftdMigrationImportReceipts([record.receipt])[0]
     if (
       !receipt ||
       receipt.migrationId !== manifest.migrationId ||
@@ -57,11 +57,11 @@ export function parseOrcadMigrationCatalogState(
   throw new Error('orcad_migration_catalog_state_invalid')
 }
 
-export function parseOrcadMigrationCatalogAbortResult(
+export function parseLoftdMigrationCatalogAbortResult(
   value: unknown,
-  manifest: OrcadMigrationManifest
-): OrcadMigrationCatalogAbortResult {
-  const state = parseOrcadMigrationCatalogState(value, manifest)
+  manifest: LoftdMigrationManifest
+): LoftdMigrationCatalogAbortResult {
+  const state = parseLoftdMigrationCatalogState(value, manifest)
   const record = requireRecord(value)
   if (typeof record.aborted !== 'boolean') {
     throw new Error('orcad_migration_catalog_abort_result_invalid')
@@ -80,10 +80,10 @@ export function parseOrcadMigrationCatalogAbortResult(
 }
 
 /** Absent only with the host's flush behind it: an unflushed abort could come back on restart. */
-export function parseOrcadMigrationCatalogReferenceAbortResult(
+export function parseLoftdMigrationCatalogReferenceAbortResult(
   value: unknown,
-  manifest: OrcadMigrationCatalogReference
-): OrcadMigrationCatalogReferenceAbortResult {
+  manifest: LoftdMigrationCatalogReference
+): LoftdMigrationCatalogReferenceAbortResult {
   const record = requireRecord(value)
   if (
     record.migrationId !== manifest.migrationId ||
@@ -113,7 +113,7 @@ export function parseOrcadMigrationCatalogReferenceAbortResult(
   throw new Error('orcad_migration_catalog_abort_durability_invalid')
 }
 
-function migrationIdentity(manifest: OrcadMigrationCatalogReference) {
+function migrationIdentity(manifest: LoftdMigrationCatalogReference) {
   return { migrationId: manifest.migrationId, manifestSha256: manifest.manifestSha256 }
 }
 

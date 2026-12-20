@@ -6,19 +6,19 @@ import {
   nonEmptyString
 } from './loftd-migration-manifest-fields'
 
-export const MAX_ORCAD_MIGRATION_DORMANT_ROWS = 16_384
-export const MAX_ORCAD_MIGRATION_DORMANT_NAMESPACES = 256
+export const MAX_LOFTD_MIGRATION_DORMANT_ROWS = 16_384
+export const MAX_LOFTD_MIGRATION_DORMANT_NAMESPACES = 256
 
 export function boundedArray<T>(
   value: unknown,
   parse: (entry: unknown) => T,
   label: string,
-  maximum = MAX_ORCAD_MIGRATION_DORMANT_ROWS
+  maximum = MAX_LOFTD_MIGRATION_DORMANT_ROWS
 ): T[] {
   return boundedList(value, maximum, parse, `orcad_migration_dormant_${label}`)
 }
 
-export function stringArray(value: unknown, maximum = MAX_ORCAD_MIGRATION_DORMANT_ROWS): string[] {
+export function stringArray(value: unknown, maximum = MAX_LOFTD_MIGRATION_DORMANT_ROWS): string[] {
   return boundedStringArray(value, maximum, 'orcad_migration_dormant_string_array_invalid')
 }
 

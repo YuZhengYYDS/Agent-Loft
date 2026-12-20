@@ -4,8 +4,8 @@ import {
   disablePlugin,
   enablePlugin,
   HERMES_CLIENT_ENV_PASSTHROUGH,
-  installOrcaStatusConfig,
-  removeOrcaStatusConfig,
+  installLoftStatusConfig,
+  removeLoftStatusConfig,
   updateConfigContent
 } from './hermes-config-yaml'
 
@@ -105,7 +105,7 @@ describe('Hermes YAML document edits', () => {
     '{\n  plugins: {custom: "off", enabled: # ours\n  },\n  terminal: # env\n}\n',
     'plugins:\r\n  ~\r\nterminal:\r\n  client_env_passthrough: NULL\r\n'
   ])('fills a key that has no value as if it were absent (%j)', (input) => {
-    const installed = updateConfigContent(input, installOrcaStatusConfig)
+    const installed = updateConfigContent(input, installLoftStatusConfig)
     expect(installed.detail).toBeUndefined()
     const output = installed.content ?? ''
     const parsed = parse(input)
@@ -122,14 +122,14 @@ describe('Hermes YAML document edits', () => {
     if (input.includes('\r\n')) {
       expect(output.replaceAll('\r\n', '')).not.toContain('\n')
     }
-    const removed = updateConfigContent(output, removeOrcaStatusConfig).content ?? ''
+    const removed = updateConfigContent(output, removeLoftStatusConfig).content ?? ''
     expect(parse(removed)).toEqual(withLists([], []))
   })
 
   it('adds the passthrough beside an anchored terminal setting', () => {
     const input =
       'terminal:\n  docker_env: &env {A: "1"}\n  backend: local\nshared_env: *env\nplugins:\n  enabled: [other]\n'
-    const output = updateConfigContent(input, installOrcaStatusConfig).content ?? ''
+    const output = updateConfigContent(input, installLoftStatusConfig).content ?? ''
     expect(parse(output)).toMatchObject({
       terminal: { docker_env: { A: '1' }, backend: 'local' },
       shared_env: { A: '1' }

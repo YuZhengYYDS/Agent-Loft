@@ -1,15 +1,15 @@
 import type {
-  OrcaManagedPolicy,
-  OrcaManagedPolicyLoadState
+  LoftManagedPolicy,
+  LoftManagedPolicyLoadState
 } from '../../../shared/loft-profiles/loft-managed-policy'
 import { loadManagedPolicy } from './managed-policy-reader'
 
-let currentState: OrcaManagedPolicyLoadState = { status: 'none' }
+let currentState: LoftManagedPolicyLoadState = { status: 'none' }
 let initialized = false
 
 export async function initializeManagedPolicy(
   options?: Parameters<typeof loadManagedPolicy>[0]
-): Promise<OrcaManagedPolicyLoadState> {
+): Promise<LoftManagedPolicyLoadState> {
   currentState = await loadManagedPolicy(options)
   initialized = true
   if (currentState.status === 'invalid') {
@@ -20,11 +20,11 @@ export async function initializeManagedPolicy(
   return currentState
 }
 
-export function getManagedPolicyState(): OrcaManagedPolicyLoadState {
+export function getManagedPolicyState(): LoftManagedPolicyLoadState {
   return currentState
 }
 
-export function getActiveManagedPolicy(): OrcaManagedPolicy | undefined {
+export function getActiveManagedPolicy(): LoftManagedPolicy | undefined {
   return currentState.status === 'active' ? currentState.policy : undefined
 }
 
@@ -48,7 +48,7 @@ export function isManagedPolicyInitialized(): boolean {
   return initialized
 }
 
-export function setManagedPolicyStateForTests(state: OrcaManagedPolicyLoadState): void {
+export function setManagedPolicyStateForTests(state: LoftManagedPolicyLoadState): void {
   currentState = state
   initialized = true
 }

@@ -9,7 +9,7 @@ import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-lin
 import {
   getRemoteServerManualUpdateHelp,
   getRemoteServerUpdatePhaseLabel,
-  isOldOrcadManualUpdate
+  isOldLoftdManualUpdate
 } from './RemoteServerUpdateStatus'
 
 const MANUAL_UPDATE_STEPS_URL =
@@ -67,7 +67,7 @@ export function RemoteServerManualUpdateLabel({
   const helpIconLabel = t('settings.about.servers.manualHelpIcon', 'About manual update')
   const help = getRemoteServerManualUpdateHelp(entry, t)
   // The other manual cases' help already is the steps.
-  const linkSteps = isOldOrcadManualUpdate(entry) && !entry.managedOverSsh
+  const linkSteps = isOldLoftdManualUpdate(entry) && !entry.managedOverSsh
 
   return (
     <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-muted-foreground">

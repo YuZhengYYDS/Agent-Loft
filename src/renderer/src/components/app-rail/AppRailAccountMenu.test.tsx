@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { OrcaProfileCloudSummary } from '../../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileCloudSummary } from '../../../../shared/loft-profiles/loft-profiles'
 import { appRailAccount } from './AppRailAccountMenu'
 
-const CLOUD: OrcaProfileCloudSummary = {
+const CLOUD: LoftProfileCloudSummary = {
   cloudProfileId: 'c1',
   userId: 'u1',
   email: 'alex@example.com',

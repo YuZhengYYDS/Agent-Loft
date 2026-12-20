@@ -1,18 +1,18 @@
 // A content-addressed Node script avoids cmd/PowerShell quoting and EDR-scored encoded execution; base64 replies survive console code pages.
 import { createHash } from 'node:crypto'
 import {
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
+  LOFTD_LAUNCHER_FILENAME,
+  LOFTD_SERVER_ENTRY_FILENAME,
   ORCAD_NODE_RUNTIME_DIR_PREFIX,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
+  LOFTD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
   ORCAD_RUNTIMES_DIRNAME,
   ORCAD_WINDOWS_PROCESS_TREE_FILENAME
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
-import { ORCAD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-build-identity'
-import { ORCAD_STANDALONE_WINDOWS_EXECUTABLE } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
+import { LOFTD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-build-identity'
+import { LOFTD_STANDALONE_WINDOWS_EXECUTABLE } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import {
-  ORCAD_STOP_REQUEST_FILENAME,
+  LOFTD_STOP_REQUEST_FILENAME,
   ORCAD_STOP_REQUESTS_CAPABILITY
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 import { ORCAD_STDIO_BRIDGE_FUNCTION } from '../lifecycle/loftd-stdio-bridge-script'
@@ -22,26 +22,26 @@ import {
 } from './loftd-windows-host-fence-ops'
 import {
   ORCAD_WINDOWS_HOST_STATE_OPS,
-  type OrcadWindowsHostStateOp
+  type LoftdWindowsHostStateOp
 } from './loftd-windows-host-state-ops'
 import {
-  ORCAD_READINESS_FILENAME,
+  LOFTD_READINESS_FILENAME,
   ORCAD_READINESS_MAX_BYTES,
-  ORCAD_WINDOWS_PROCESS_FILENAME
+  LOFTD_WINDOWS_PROCESS_FILENAME
 } from '../install/loftd-remote-host-support'
 
 export const ORCAD_RECORD_ABSENT_MARKER = '__ORCAD_RECORD_ABSENT__'
-export const ORCAD_RECORD_PRESENT_MARKER = '__ORCAD_RECORD_PRESENT__'
+export const LOFTD_RECORD_PRESENT_MARKER = '__ORCAD_RECORD_PRESENT__'
 export const ORCAD_BUILD_HASH_MARKER = '__ORCAD_BUILD_HASH__'
-export const ORCAD_WINDOWS_READINESS_MARKER = '__ORCAD_READINESS__'
-export const ORCAD_WINDOWS_RUNTIME_MARKER = '__ORCAD_RUNTIME__'
-export const ORCAD_WINDOWS_ENTRY_MARKER = '__ORCAD_ENTRY__'
+export const LOFTD_WINDOWS_READINESS_MARKER = '__ORCAD_READINESS__'
+export const LOFTD_WINDOWS_RUNTIME_MARKER = '__ORCAD_RUNTIME__'
+export const LOFTD_WINDOWS_ENTRY_MARKER = '__ORCAD_ENTRY__'
 export const ORCAD_WINDOWS_LIVENESS_MANY_MARKER = '__ORCAD_LIVENESS__'
-export const ORCAD_WINDOWS_LOG_TAIL_MARKER = '__ORCAD_LOG_TAIL__'
+export const LOFTD_WINDOWS_LOG_TAIL_MARKER = '__ORCAD_LOG_TAIL__'
 export const ORCAD_WINDOWS_RUNTIME_MISSING_EXIT = 78
 export const ORCAD_WINDOWS_RECORD_UNREADABLE_EXIT = 65
 
-export type OrcadWindowsHostOp =
+export type LoftdWindowsHostOp =
   | 'liveness'
   | 'liveness-many'
   | 'stop'
@@ -59,12 +59,12 @@ export type OrcadWindowsHostOp =
   | 'script-present'
   | 'script-install'
   | 'stdio-bridge'
-  | OrcadWindowsHostStateOp
+  | LoftdWindowsHostStateOp
 
 const text = JSON.stringify
-export const ORCAD_WINDOWS_HOST_SCRIPT_PRESENT = 'ORCAD_HOST_SCRIPT_PRESENT'
+export const LOFTD_WINDOWS_HOST_SCRIPT_PRESENT = 'ORCAD_HOST_SCRIPT_PRESENT'
 
-export const ORCAD_WINDOWS_HOST_SCRIPT = `'use strict'
+export const LOFTD_WINDOWS_HOST_SCRIPT = `'use strict'
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -86,7 +86,7 @@ function readHead(file, cap) {
 
 function orcadRecord(dir) {
   let record
-  try { record = JSON.parse(fs.readFileSync(path.join(dir, ${text(ORCAD_WINDOWS_PROCESS_FILENAME)}), 'utf8')) } catch { return null }
+  try { record = JSON.parse(fs.readFileSync(path.join(dir, ${text(LOFTD_WINDOWS_PROCESS_FILENAME)}), 'utf8')) } catch { return null }
   return record && Number.isSafeInteger(record.pid) && record.pid > 0 ? record : null
 }
 
@@ -102,7 +102,7 @@ function orcadState(dir, record) {
 }
 
 function readiness(dir) {
-  const buffer = readHead(path.join(dir, ${text(ORCAD_READINESS_FILENAME)}), ${ORCAD_READINESS_MAX_BYTES})
+  const buffer = readHead(path.join(dir, ${text(LOFTD_READINESS_FILENAME)}), ${ORCAD_READINESS_MAX_BYTES})
   if (buffer.length > ${ORCAD_READINESS_MAX_BYTES}) return null
   const line = buffer.toString('utf8').split('\\n').find((candidate) => candidate.trim().startsWith('{'))
   try { return line ? JSON.parse(line) : null } catch { return null }
@@ -111,7 +111,7 @@ function readiness(dir) {
 // A launch creates the readiness file first, so a slot with neither it nor a process record
 // never launched: like DEAD, that is proven exit (GC may remove it, a wake may start it).
 function livenessWord(dir) {
-  const launched = [${text(ORCAD_WINDOWS_PROCESS_FILENAME)}, ${text(ORCAD_READINESS_FILENAME)}]
+  const launched = [${text(LOFTD_WINDOWS_PROCESS_FILENAME)}, ${text(LOFTD_READINESS_FILENAME)}]
   if (!launched.some((name) => fs.existsSync(path.join(dir, name)))) {
     return ${text('NEVER_LAUNCHED')}
   }
@@ -148,7 +148,7 @@ const ops = {
     const first = orcadState(dir, record)
     if (first === 'dead') return answer('ALREADY_EXITED')
     if (first !== 'alive') return answer('UNKNOWN')
-    try { fs.writeFileSync(path.join(dir, ${text(ORCAD_STOP_REQUEST_FILENAME)}), '', { mode: 0o600 }) } catch { return answer('SIGNAL_FAILED') }
+    try { fs.writeFileSync(path.join(dir, ${text(LOFTD_STOP_REQUEST_FILENAME)}), '', { mode: 0o600 }) } catch { return answer('SIGNAL_FAILED') }
     process.stdout.write('SIGNALED\\n')
     const end = Date.now() + Number(waitArg) * 1000
     const tick = () => {
@@ -167,7 +167,7 @@ const ops = {
     const tick = () => {
       const buffer = readHead(file, cap)
       if (buffer.includes(10) || buffer.length > cap || Date.now() >= end) {
-        return encoded(${text(ORCAD_WINDOWS_READINESS_MARKER)}, buffer)
+        return encoded(${text(LOFTD_WINDOWS_READINESS_MARKER)}, buffer)
       }
       setTimeout(tick, 200)
     }
@@ -178,7 +178,7 @@ const ops = {
   'log-tail'(file, capArg) {
     const cap = Number(capArg)
     let fd
-    try { fd = fs.openSync(file, 'r') } catch { return encoded(${text(ORCAD_WINDOWS_LOG_TAIL_MARKER)}, Buffer.alloc(0)) }
+    try { fd = fs.openSync(file, 'r') } catch { return encoded(${text(LOFTD_WINDOWS_LOG_TAIL_MARKER)}, Buffer.alloc(0)) }
     let buffer = Buffer.alloc(0)
     try {
       const size = fs.fstatSync(fd).size
@@ -186,16 +186,16 @@ const ops = {
       buffer = Buffer.alloc(length)
       buffer = buffer.subarray(0, fs.readSync(fd, buffer, 0, length, size - length))
     } catch { buffer = Buffer.alloc(0) } finally { fs.closeSync(fd) }
-    encoded(${text(ORCAD_WINDOWS_LOG_TAIL_MARKER)}, buffer)
+    encoded(${text(LOFTD_WINDOWS_LOG_TAIL_MARKER)}, buffer)
   },
 
   'build-hash'(file) {
     let targetFile = file
-    if (path.basename(file) === ${text(ORCAD_LAUNCHER_FILENAME)}) {
-      const standalone = path.join(path.dirname(file), ${text(ORCAD_STANDALONE_WINDOWS_EXECUTABLE)})
+    if (path.basename(file) === ${text(LOFTD_LAUNCHER_FILENAME)}) {
+      const standalone = path.join(path.dirname(file), ${text(LOFTD_STANDALONE_WINDOWS_EXECUTABLE)})
       if (fs.existsSync(standalone)) {
         try {
-          const pre = fs.readFileSync(path.join(path.dirname(file), ${text(ORCAD_BUILD_HASH_FILENAME)}), 'utf8').trim().toLowerCase()
+          const pre = fs.readFileSync(path.join(path.dirname(file), ${text(LOFTD_BUILD_HASH_FILENAME)}), 'utf8').trim().toLowerCase()
           if (/^[0-9a-f]{16}$/.test(pre)) return answer(${text(`${ORCAD_BUILD_HASH_MARKER} `)} + pre + '\\n')
         } catch {}
         targetFile = standalone
@@ -225,7 +225,7 @@ const ops = {
     let buffer = Buffer.alloc(max + 1)
     try { buffer = buffer.subarray(0, fs.readSync(fd, buffer, 0, max + 1, 0)) } finally { fs.closeSync(fd) }
     if (buffer.length > max) process.exit(${ORCAD_WINDOWS_RECORD_UNREADABLE_EXIT})
-    encoded(${text(ORCAD_RECORD_PRESENT_MARKER)}, buffer)
+    encoded(${text(LOFTD_RECORD_PRESENT_MARKER)}, buffer)
   },
 
   // Antivirus holding the record open shows up as EPERM/EACCES/EBUSY; retry briefly.
@@ -249,7 +249,7 @@ const ops = {
 
   // Loading at all proves this content-addressed file is whole.
   'script-present'() {
-    answer(${text(ORCAD_WINDOWS_HOST_SCRIPT_PRESENT)})
+    answer(${text(LOFTD_WINDOWS_HOST_SCRIPT_PRESENT)})
   },
 
   // Run from its own partial upload: moves itself over the script path. A concurrent writer
@@ -257,7 +257,7 @@ const ops = {
   'script-install'(target) {
     try { fs.renameSync(__filename, target) } catch {}
     fs.rmSync(__filename, { force: true })
-    answer(fs.existsSync(target) ? ${text(ORCAD_WINDOWS_HOST_SCRIPT_PRESENT)} : '')
+    answer(fs.existsSync(target) ? ${text(LOFTD_WINDOWS_HOST_SCRIPT_PRESENT)} : '')
   },
 
   'remove-file'(file) {
@@ -272,7 +272,7 @@ const ops = {
 
   // The standalone orcad.exe or node.exe a slot's marker names; with clear-stop-request, also drops a stale request.
   'slot-runtime'(slotDir, mode) {
-    const standalone = path.join(slotDir, ${text(ORCAD_STANDALONE_WINDOWS_EXECUTABLE)})
+    const standalone = path.join(slotDir, ${text(LOFTD_STANDALONE_WINDOWS_EXECUTABLE)})
     let runtime
     let entry
     let isStandalone = false
@@ -285,17 +285,17 @@ const ops = {
       try { sha = fs.readFileSync(path.join(slotDir, ${text(ORCAD_NODE_RUNTIME_MARKER_FILENAME)}), 'utf8').trim() } catch { process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT}) }
       // The digest becomes a path segment, so only a bare sha256 may reach it.
       if (!/^[0-9a-f]{64}$/.test(sha)) process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT})
-      runtime = path.join(path.dirname(slotDir), ${text(ORCAD_RUNTIMES_DIRNAME)}, ${text(ORCAD_NODE_RUNTIME_DIR_PREFIX)} + sha, ${text(ORCAD_NODE_RUNTIME_WINDOWS_EXECUTABLE)})
+      runtime = path.join(path.dirname(slotDir), ${text(ORCAD_RUNTIMES_DIRNAME)}, ${text(ORCAD_NODE_RUNTIME_DIR_PREFIX)} + sha, ${text(LOFTD_NODE_RUNTIME_WINDOWS_EXECUTABLE)})
       try { if (!fs.statSync(runtime).isFile()) process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT}) } catch { process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT}) }
-      const server = path.join(slotDir, ${text(ORCAD_SERVER_ENTRY_FILENAME)})
-      entry = fs.existsSync(server) ? server : path.join(slotDir, ${text(ORCAD_LAUNCHER_FILENAME)})
+      const server = path.join(slotDir, ${text(LOFTD_SERVER_ENTRY_FILENAME)})
+      entry = fs.existsSync(server) ? server : path.join(slotDir, ${text(LOFTD_LAUNCHER_FILENAME)})
     }
     if (mode === 'clear-stop-request') {
-      try { fs.unlinkSync(path.join(slotDir, ${text(ORCAD_STOP_REQUEST_FILENAME)})) } catch (error) { if (error.code !== 'ENOENT') process.exit(1) }
+      try { fs.unlinkSync(path.join(slotDir, ${text(LOFTD_STOP_REQUEST_FILENAME)})) } catch (error) { if (error.code !== 'ENOENT') process.exit(1) }
     }
     answer([
-      [${text(ORCAD_WINDOWS_RUNTIME_MARKER)}, Buffer.from(runtime, 'utf8').toString('base64')].join(' '),
-      [${text(ORCAD_WINDOWS_ENTRY_MARKER)}, Buffer.from(entry, 'utf8').toString('base64')].join(' '),
+      [${text(LOFTD_WINDOWS_RUNTIME_MARKER)}, Buffer.from(runtime, 'utf8').toString('base64')].join(' '),
+      [${text(LOFTD_WINDOWS_ENTRY_MARKER)}, Buffer.from(entry, 'utf8').toString('base64')].join(' '),
       ''
     ].join('\\n'))
   },
@@ -318,7 +318,7 @@ if (!run) {
 run(...args)
 `
 
-export const ORCAD_WINDOWS_HOST_SCRIPT_FILENAME = `orcad-host-script-${createHash('sha256')
-  .update(ORCAD_WINDOWS_HOST_SCRIPT)
+export const LOFTD_WINDOWS_HOST_SCRIPT_FILENAME = `orcad-host-script-${createHash('sha256')
+  .update(LOFTD_WINDOWS_HOST_SCRIPT)
   .digest('hex')
   .slice(0, 16)}.js`

@@ -4,14 +4,14 @@ import {
   ORCAD_RECLAIM_STALE_LOCK_FLAG,
   ORCAD_STALE_LOCK_DATA_ROOT_FLAG,
   ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG,
-  ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES
+  LOFTD_STALE_LOCK_RECLAIM_EXIT_CODES
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim'
 import {
-  printOrcadStaleLockReclaimResult,
-  reclaimStaleOrcadInstanceLock
+  printLoftdStaleLockReclaimResult,
+  reclaimStaleLoftdInstanceLock
 } from './loftd-stale-lock-reclaim'
 
-export async function runOrcadStaleLockReclaimCommandAndExit(argv: string[]): Promise<never> {
+export async function runLoftdStaleLockReclaimCommandAndExit(argv: string[]): Promise<never> {
   const args = argv.slice(1)
   const json = args.includes('--json')
   const valueFlags = [ORCAD_STALE_LOCK_DATA_ROOT_FLAG, ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG]
@@ -33,13 +33,13 @@ export async function runOrcadStaleLockReclaimCommandAndExit(argv: string[]): Pr
     console.error(
       `Usage: orcad ${ORCAD_RECLAIM_STALE_LOCK_FLAG} [${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} <dir>] [${ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG} <nonce>] [--yes] [--json]`
     )
-    process.exit(ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES.refused)
+    process.exit(LOFTD_STALE_LOCK_RECLAIM_EXIT_CODES.refused)
   }
-  const result = await reclaimStaleOrcadInstanceLock(dataRoot, {
+  const result = await reclaimStaleLoftdInstanceLock(dataRoot, {
     yes: args.includes('--yes'),
     ...(expectNonce !== undefined ? { expectNonce } : {}),
     hintRuntime: { execPath: process.execPath, entry: process.argv[1] }
   })
-  printOrcadStaleLockReclaimResult(result, json)
+  printLoftdStaleLockReclaimResult(result, json)
   process.exit(result.exitCode)
 }

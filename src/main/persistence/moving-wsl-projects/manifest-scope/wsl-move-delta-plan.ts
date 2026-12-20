@@ -10,8 +10,8 @@
  * host still holds after its move was dropped from the journal.
  */
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
-import { isOrcadMigrationLocalWslSource } from '../../../../shared/loftd-migration/loftd-migration-source-kind'
+import type { LoftdMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { isLoftdMigrationLocalWslSource } from '../../../../shared/loftd-migration/loftd-migration-source-kind'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
@@ -252,7 +252,7 @@ const sameIds = (left: readonly string[], right: readonly string[]): boolean =>
 export function journalWslMove(args: {
   userDataPath: string
   plan: WslMovePlan
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
   destinationName: string
   /** Carried disabled; the host turns them back on after commit. */
   automationsToReenable?: readonly string[]
@@ -265,7 +265,7 @@ export function journalWslMove(args: {
   const { source, destinationEnvironmentId } = manifest
   if (
     !destinationEnvironmentId ||
-    !isOrcadMigrationLocalWslSource(source) ||
+    !isLoftdMigrationLocalWslSource(source) ||
     wslMoveJournalKey(source.distro) !== plan.journalKey ||
     source.generation !== plan.generation ||
     !sameIds(source.scopeRepoIds, plan.repoIds) ||

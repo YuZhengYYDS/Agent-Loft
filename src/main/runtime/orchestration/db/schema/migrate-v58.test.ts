@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import Database from '../../../../sqlite/sync-database'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { OrchestrationDb } from '../orchestration-db'
 
 describe('v58 dispatch creator answer delivery ids', () => {
@@ -18,7 +18,7 @@ describe('v58 dispatch creator answer delivery ids', () => {
     const directory = mkdtempSync(join(tmpdir(), 'orca-v58-'))
     directories.push(directory)
     const path = join(directory, 'orchestration.db')
-    const coordinatorSessionId = testOrcaSessionId('00000001')
+    const coordinatorSessionId = testLoftSessionId('00000001')
     const seeded = new OrchestrationDb(path)
     const run = seeded.createRun({
       objective: 'existing run',
@@ -32,7 +32,7 @@ describe('v58 dispatch creator answer delivery ids', () => {
       assigneeHandle: 'worker_00000001',
       creator: {
         kind: 'session',
-        orcaSessionId: coordinatorSessionId,
+        loftSessionId: coordinatorSessionId,
         turnSource: 'connector',
         answerDeliveryId: 'delivery-before-drop'
       },

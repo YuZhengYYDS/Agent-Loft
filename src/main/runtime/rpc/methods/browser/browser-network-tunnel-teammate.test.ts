@@ -7,13 +7,13 @@ import {
   BROWSER_NETWORK_TUNNEL_RUNTIME_CAPABILITY
 } from '../../../../../shared/browser/runtime/browser-runtime-capabilities'
 import { getBrowserHostLeaseRegistry } from '../../../browser-host/leases/browser-host-lease-registry-instance'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { BrowserNetworkTunnelOutboundMemoryBudgetRegistry } from '../../../../browser/network/tunnels/browser-network-tunnel-outbound-memory-budget'
 import { RpcDispatcher } from '../../dispatcher'
 import { callerScopeOf } from '../../server/pairing/device-principal'
 import { createBrowserNetworkTunnelMethods } from './browser-network-tunnel'
 
-let hostRuntime: OrcaRuntimeService
+let hostRuntime: LoftRuntimeService
 let resolveExecutionRoute: Mock<BrowserNetworkExecutionRouteResolver>
 let dispatcher: RpcDispatcher
 
@@ -24,7 +24,7 @@ beforeEach(() => {
     getRuntimeId: () => 'runtime-a',
     getStartedAt: () => 1,
     registerSubscriptionCleanup: () => {}
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoftRuntimeService
   // Past admission and the lease check, the route lookup is where a tunnel starts.
   resolveExecutionRoute = vi.fn<BrowserNetworkExecutionRouteResolver>(async () => {
     throw new Error('route_lookup_reached')

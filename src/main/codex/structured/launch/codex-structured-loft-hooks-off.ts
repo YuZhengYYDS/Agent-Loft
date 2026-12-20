@@ -14,15 +14,15 @@ import { computeCodexTrustKey } from '../../trust/identity/codex-trust-identity'
  * forms the installer keeps, for this launch. One inline table because Codex splits `-c` keys
  * on every dot, including the one in hooks.json.
  */
-export function codexOrcaHooksOffArgs(codexHomePath: string): string[] {
+export function codexLoftHooksOffArgs(codexHomePath: string): string[] {
   const home = getInPlaceCodexHookHome(codexHomePath)
-  const isOrcaCommand = createManagedCommandMatcher(getCodexManagedScriptFileName())
+  const isLoftCommand = createManagedCommandMatcher(getCodexManagedScriptFileName())
   const hooks = readHooksJson(home.hooksJsonPath)?.hooks ?? {}
   // hooks.json is user-editable; skip malformed groups and handlers as Codex does.
   const entries = Object.entries(hooks).flatMap(([eventName, groups]) =>
     (Array.isArray(groups) ? groups : []).flatMap((group, groupIndex) =>
       (Array.isArray(group?.hooks) ? group.hooks : []).flatMap((hook, handlerIndex) =>
-        hook && isOrcaCommand(hook.command)
+        hook && isLoftCommand(hook.command)
           ? home.keySourcePaths.flatMap((sourcePath) => {
               const entry = createCodexHookTrustEntry(
                 sourcePath,

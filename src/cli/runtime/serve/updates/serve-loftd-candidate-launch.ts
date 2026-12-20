@@ -2,14 +2,14 @@
 import type { ChildProcess } from 'node:child_process'
 import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import {
-  orcadSupervisorMessage,
-  parseOrcadSupervisorMessage,
-  type OrcadCandidateBound
+  loftdSupervisorMessage,
+  parseLoftdSupervisorMessage,
+  type LoftdCandidateBound
 } from '../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
-import type { OrcadActivationExpectation } from '../../../../main/managed-server/activation/loftd-activation-gate'
+import type { LoftdActivationExpectation } from '../../../../main/managed-server/activation/loftd-activation-gate'
 import {
-  evaluateOrcadActivation,
-  ORCAD_SHUTDOWN_DEADLINE_MS
+  evaluateLoftdActivation,
+  LOFTD_SHUTDOWN_DEADLINE_MS
 } from '../../../../main/managed-server/loftd-serve-update-runtime'
 import {
   supervisedStopSignal,
@@ -19,7 +19,7 @@ import {
 
 /** Signal delivery and exit reporting take time; escalate only after the server's own deadline has passed. */
 const STOP_DELIVERY_MARGIN_MS = 5_000
-export const SERVE_CHILD_KILL_AFTER_MS = ORCAD_SHUTDOWN_DEADLINE_MS + STOP_DELIVERY_MARGIN_MS
+export const SERVE_CHILD_KILL_AFTER_MS = LOFTD_SHUTDOWN_DEADLINE_MS + STOP_DELIVERY_MARGIN_MS
 
 type ChildExit = { code: number | null; signal: NodeJS.Signals | null }
 
@@ -57,7 +57,7 @@ export type ForegroundCandidateResult =
   | {
       outcome: 'activated'
       child: ChildProcess
-      bound: OrcadCandidateBound
+      bound: LoftdCandidateBound
       handoff: CandidateSupervisionHandoff
     }
   | { outcome: 'rejected'; reason: string }
@@ -70,12 +70,12 @@ export async function launchForegroundCandidate(options: {
   spec: ProcessSpec
   transactionId: string
   spawnChild: (spec: ProcessSpec) => ChildProcess
-  expected: OrcadActivationExpectation
+  expected: LoftdActivationExpectation
   timeoutMs: number
   /** Runs with the child alive but before it may take the profile, e.g. to journal its identity. */
   beforeArm?: (child: ChildProcess) => Promise<void>
   /** Makes the cutover durable; the candidate may serve only after this resolves. */
-  commit: (bound: OrcadCandidateBound) => Promise<void>
+  commit: (bound: LoftdCandidateBound) => Promise<void>
 }): Promise<ForegroundCandidateResult> {
   const { transactionId: txn } = options
   const child = options.spawnChild(options.spec)
@@ -124,9 +124,9 @@ export async function launchForegroundCandidate(options: {
   }
 
   let onMessage: ((value: unknown) => void) | undefined
-  const bound = new Promise<{ kind: 'bound'; bound: OrcadCandidateBound }>((resolveBound) => {
+  const bound = new Promise<{ kind: 'bound'; bound: LoftdCandidateBound }>((resolveBound) => {
     onMessage = (value) => {
-      const message = parseOrcadSupervisorMessage(value, txn)
+      const message = parseLoftdSupervisorMessage(value, txn)
       // A report from another process, or relayed for another child, proves nothing about this one.
       if (message?.kind === 'bound' && message.bound.pid === child.pid) {
         resolveBound({ kind: 'bound', bound: message.bound })
@@ -140,7 +140,7 @@ export async function launchForegroundCandidate(options: {
   })
   const send = (kind: 'arm' | 'commit'): void => {
     if (child.connected && !exited) {
-      child.send(orcadSupervisorMessage(txn, { kind }), () => {})
+      child.send(loftdSupervisorMessage(txn, { kind }), () => {})
     }
   }
   try {
@@ -163,7 +163,7 @@ export async function launchForegroundCandidate(options: {
           : `exited first (code ${String(waited.exit.code)}, signal ${String(waited.exit.signal)})`
       return await fail({ outcome: 'rejected', reason: `The candidate server ${why}.` })
     }
-    const verdict = evaluateOrcadActivation(waited.bound, options.expected)
+    const verdict = evaluateLoftdActivation(waited.bound, options.expected)
     if (verdict.decision === 'reject') {
       return await fail({ outcome: 'rejected', reason: verdict.reason })
     }

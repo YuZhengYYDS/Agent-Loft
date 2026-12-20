@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../layout/bind-first-pane.test-fixture'
 import { CODEX_CAPACITY_MESSAGE } from '../../../../shared/agent-status/output/codex-native-notice'
@@ -10,8 +10,8 @@ import {
 
 const grid = { cols: 80, rows: 24 }
 
-function createRuntime(deps?: ConstructorParameters<typeof OrcaRuntimeService>[2]) {
-  const runtime = new OrcaRuntimeService(partialRuntimeStore({}), undefined, deps)
+function createRuntime(deps?: ConstructorParameters<typeof LoftRuntimeService>[2]) {
+  const runtime = new LoftRuntimeService(partialRuntimeStore({}), undefined, deps)
   runtime.setPtyController({
     write: () => true,
     kill: () => true,

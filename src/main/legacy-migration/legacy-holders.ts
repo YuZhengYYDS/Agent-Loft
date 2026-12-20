@@ -3,8 +3,8 @@ import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { LEGACY_DAEMON_LOCK_FILE } from '../../shared/legacy/orca-persisted-names'
 import {
-  compareOrcadProcessIdentity,
-  type OrcadRecordedIdentity
+  compareLoftdProcessIdentity,
+  type LoftdRecordedIdentity
 } from '../loftd/instance-lock/loftd-process-start-time'
 import { isProcessAlive } from '../daemon/endpoint/identity/daemon-process-inspection'
 import { LOFT_NAMES_GENERATION } from './loft-names-generation'
@@ -18,14 +18,14 @@ export type LegacyHolderHooks = {
   processIsAlive?: (pid: number) => boolean
   identity?: (
     pid: number,
-    recorded: OrcadRecordedIdentity
+    recorded: LoftdRecordedIdentity
   ) => 'matches' | 'differs' | 'unknown' | 'unproven'
   selfPid?: number
   /** Count holders of any build, not only 1.7.x: the CLI never migrates a profile someone owns. */
   anyGeneration?: boolean
 }
 
-type LockFields = OrcadRecordedIdentity & {
+type LockFields = LoftdRecordedIdentity & {
   pid: number
   host?: string
   role?: string
@@ -61,7 +61,7 @@ export function findLiveLegacyHolder(
   hooks: LegacyHolderHooks = {}
 ): LegacyHolder | null {
   const isAlive = hooks.processIsAlive ?? isProcessAlive
-  const identity = hooks.identity ?? ((pid, recorded) => compareOrcadProcessIdentity(pid, recorded))
+  const identity = hooks.identity ?? ((pid, recorded) => compareLoftdProcessIdentity(pid, recorded))
   const self = hooks.selfPid ?? process.pid
   for (const lock of [LEGACY_DAEMON_LOCK_FILE, INSTANCE_LOCK_FILE]) {
     const record = readLock(join(dataRoot, lock))

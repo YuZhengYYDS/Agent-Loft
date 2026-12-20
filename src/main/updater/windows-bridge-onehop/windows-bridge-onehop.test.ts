@@ -50,7 +50,7 @@ function makeEligibilityInput(
   overrides: Partial<OneHopEligibilityInput> = {}
 ): OneHopEligibilityInput {
   return {
-    isOrcadSidecar: false,
+    isLoftdSidecar: false,
     currentVersion: '1.4.307',
     originVersion: '1.4.306',
     automaticUpdateMode: 'notify',
@@ -148,7 +148,7 @@ function makeRunnerHarness(overrides: Partial<OneHopRunnerDeps<FakeToken>> = {})
 
   const deps: OneHopRunnerDeps<FakeToken> = {
     arch: 'x64',
-    isOrcadSidecar: false,
+    isLoftdSidecar: false,
     currentVersion: '1.4.307',
     originVersion: '1.4.306',
     automaticUpdateMode: 'notify',
@@ -241,7 +241,7 @@ describe('evaluateOneHopEligibility', () => {
     })
 
     const cases: [Partial<OneHopEligibilityInput>, string][] = [
-      [{ isOrcadSidecar: true }, 'non-desktop'],
+      [{ isLoftdSidecar: true }, 'non-desktop'],
       [{ currentVersion: '1.4.307-hourly.202612121200' }, 'dev-channel-build'],
       [{ currentVersion: '1.4.307-perf.1' }, 'dev-channel-build'],
       [{ currentVersion: '1.4.306', originVersion: '1.4.305' }, 'below-bridge-floor'],

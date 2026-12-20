@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { resolveMainBundleDir } from '../../worker-threads/worker-thread-entry-path'
 import {
   DNS_PREFETCH_DISABLED_ARGUMENT,
-  ORCA_BROWSER_GUEST_WEB_PREFERENCES
+  LOFT_BROWSER_GUEST_WEB_PREFERENCES
 } from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 import { BROWSER_TAB_SCROLLBARS_ARGUMENT } from '../../../shared/browser/guest-lifecycle/browser-guest-native-theme'
 import { normalizeBrowserNavigationUrl } from '../../../shared/browser/navigation/browser-url'
@@ -29,7 +29,7 @@ import {
   browserRouteWebContentsRegistry
 } from '../../browser/routing/sessions/browser-route-session-runtime'
 import '../../../shared/loft-profiles/constants'
-import { ORCA_BROWSER_BLANK_URL } from '../../../shared/browser/browser-blank-page'
+import { LOFT_BROWSER_BLANK_URL } from '../../../shared/browser/browser-blank-page'
 import {
   DOC_PREVIEW_PARTITION,
   parseDocPreviewUrl
@@ -204,7 +204,7 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
       !isSidePanelAttach &&
       ((!normalizedSrc && !attachArgument) ||
         (!isProfilePartition && !isRoutePartition && !isLocalSshPartition) ||
-        (isRoutePartition && normalizedSrc !== ORCA_BROWSER_BLANK_URL && !attachArgument))
+        (isRoutePartition && normalizedSrc !== LOFT_BROWSER_BLANK_URL && !attachArgument))
     ) {
       event.preventDefault()
       return
@@ -240,7 +240,7 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     webPreferences.contextIsolation = true
     webPreferences.sandbox = true
     // Force hardened guest preferences even if host markup omits/misspells them.
-    Object.assign(webPreferences, ORCA_BROWSER_GUEST_WEB_PREFERENCES)
+    Object.assign(webPreferences, LOFT_BROWSER_GUEST_WEB_PREFERENCES)
     if (isDocPreviewAttach) {
       webPreferences.additionalArguments = [DNS_PREFETCH_DISABLED_ARGUMENT]
     } else if (!isSidePanelAttach) {

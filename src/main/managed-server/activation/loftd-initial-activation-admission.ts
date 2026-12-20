@@ -1,6 +1,6 @@
 /** Before first activation, rule out hand-started orcad/headless owners of the data root. Live, unreadable or unexpected PID records defer to avoid concurrent owners. */
 import {
-  LEGACY_ORCAD_LOCK_FILE_NAME,
+  LEGACY_LOFTD_LOCK_FILE_NAME,
   ORCAD_LOCK_FILE_NAME
 } from '../../loftd/instance-lock/loftd-instance-lock'
 import {
@@ -8,19 +8,19 @@ import {
   PRIMARY_RUNTIME_METADATA_FILE
 } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { selectOrcadSlotRuntimeCommand } from '../install/loftd-remote-runtime'
+import { selectLoftdSlotRuntimeCommand } from '../install/loftd-remote-runtime'
 import {
   isWindowsRemoteHost,
   joinRemotePath,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { orcadWindowsSlotOpCommand } from '../install/loftd-remote-windows-node'
+import { loftdWindowsSlotOpCommand } from '../install/loftd-remote-windows-node'
 
 const OWNER_RECORD_MAX_BYTES = 64 * 1024
 const LINUX_MACHINE_ID_PATH = '/etc/machine-id'
 const LINUX_BOOT_ID_PATH = '/proc/sys/kernel/random/boot_id'
 
-export type OrcadInitialActivationAdmission =
+export type LoftdInitialActivationAdmission =
   | { decision: 'proceed' }
   | { decision: 'defer'; code: string; reason: string; livePid?: string; liveStartedAt?: string }
 
@@ -73,7 +73,7 @@ export function buildPosixOwnerAdmissionProbeScript(
 }
 
 /** Use the candidate's runtime so the host need not supply Node. */
-export function initialOrcadActivationAdmissionCommand(
+export function initialLoftdActivationAdmissionCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
   remoteInstallDir: string,
@@ -81,12 +81,12 @@ export function initialOrcadActivationAdmissionCommand(
 ): string {
   if (isWindowsRemoteHost(host)) {
     // Windows has no O_NOFOLLOW; the host script refuses links by lstat instead.
-    return orcadWindowsSlotOpCommand(host, remoteInstallDir, 'owner-admission', [userDataDir])
+    return loftdWindowsSlotOpCommand(host, remoteInstallDir, 'owner-admission', [userDataDir])
   }
   const owners = [
     ORCAD_LOCK_FILE_NAME,
     PRIMARY_RUNTIME_METADATA_FILE,
-    LEGACY_ORCAD_LOCK_FILE_NAME,
+    LEGACY_LOFTD_LOCK_FILE_NAME,
     LEGACY_RUNTIME_METADATA_FILE
   ].map((name) => ({
     name,
@@ -98,15 +98,15 @@ export function initialOrcadActivationAdmissionCommand(
   const ownersArg = quotePosixShell(JSON.stringify(owners))
   return (
     `(cd ${quotePosixShell(remoteInstallDir)} >/dev/null 2>&1 || exit 1; unset BUN_OPTIONS BUN_BE_BUN; ` +
-    `${selectOrcadSlotRuntimeCommand(host, remoteInstallDir, legacyNodePath)}; ` +
+    `${selectLoftdSlotRuntimeCommand(host, remoteInstallDir, legacyNodePath)}; ` +
     `if [ -f "$(dirname "$orcad_runtime")/.aot" ] && [ "$(cat "$(dirname "$orcad_runtime")/.aot" 2>/dev/null)" = "1" ]; then "$orcad_runtime" --orca-internal-child owner-admission ${ownersArg}; ` +
     `else BUN_BE_BUN=1 "$orcad_runtime" -e ${quotePosixShell(script)} ${ownersArg}; fi)`
   )
 }
 
-export function parseInitialOrcadActivationAdmission(
+export function parseInitialLoftdActivationAdmission(
   output: string
-): OrcadInitialActivationAdmission {
+): LoftdInitialActivationAdmission {
   const result = output.trim().split(/\r?\n/u).pop()?.trim() ?? ''
   if (result === 'CLEAR') {
     return { decision: 'proceed' }

@@ -17,7 +17,7 @@ import {
   classifyBundledSkillPath,
   bundledSkillFreshnessClass,
   keptBesideAgentFiles,
-  ORCA_COPY_CLASSES
+  LOFT_COPY_CLASSES
 } from './bundled-skill-classification'
 import type { BundledSkillFilesystem } from './bundled-skill-filesystem'
 import { recoverySiblings } from './bundled-skill-swap-recovery'
@@ -77,7 +77,7 @@ type PlannedTarget = {
   op: BundledSkillOp
   /** An agent link into the shared slot, which it relies on. */
   linksShared: boolean
-  holdsOrcaCopy: boolean
+  holdsLoftCopy: boolean
   formerInstalled: boolean
   leaves: BundledSkillOp[]
 }
@@ -197,8 +197,8 @@ async function planTarget(
       : files('replace')
   }
 
-  const holdsOrcaCopy =
-    former.installed || Boolean(restoreFrom) || ORCA_COPY_CLASSES.has(folderClass)
+  const holdsLoftCopy =
+    former.installed || Boolean(restoreFrom) || LOFT_COPY_CLASSES.has(folderClass)
   const decision = await decide()
   // Only a folder holding just Orca's SKILL.md; a swap would move an agent's files to backups.
   const decided =
@@ -218,7 +218,7 @@ async function planTarget(
     op.kind === 'keep'
       ? formerLeavesBesideKeep(former, keptBesideAgentFiles(op, shared?.besideAgentFiles))
       : former.leaves
-  const result = { holdsOrcaCopy, linksShared, formerInstalled: former.installed, leaves }
+  const result = { holdsLoftCopy, linksShared, formerInstalled: former.installed, leaves }
   const writes = op.kind !== 'keep' && op.kind !== 'leave'
   if (!writes && op.cleanup.length === 0 && !op.previous?.length) {
     return { op, ...result }
@@ -279,7 +279,7 @@ async function planSkill(
       ops: targets.flatMap((target) => [target.op, ...target.leaves])
     }
   }
-  if (!targets.some((target) => target.holdsOrcaCopy)) {
+  if (!targets.some((target) => target.holdsLoftCopy)) {
     return null
   }
   // Only repair an existing agent link into an empty shared slot; other updates must not create a new shared copy.

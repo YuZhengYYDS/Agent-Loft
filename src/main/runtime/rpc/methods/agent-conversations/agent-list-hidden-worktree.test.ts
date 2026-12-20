@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { AGENT_CONVERSATION_METHODS } from './agent-conversation-methods'
 import type { AgentListResult } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
@@ -82,7 +82,7 @@ async function listAgents(
     getWorktreeMeta: () => undefined,
     getFolderWorkspaces: () => []
   }
-  const runtime = new OrcaRuntimeService(fake(store), undefined, {
+  const runtime = new LoftRuntimeService(fake(store), undefined, {
     getAgentStatusSnapshot: () => catalog.agentWorktreeIds.map(agentRow)
   })
   vi.spyOn(

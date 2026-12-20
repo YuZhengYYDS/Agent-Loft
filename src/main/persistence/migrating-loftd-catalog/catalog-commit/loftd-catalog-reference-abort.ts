@@ -1,30 +1,30 @@
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogAbortResult,
+  LoftdMigrationCatalogReference,
+  LoftdMigrationCatalogReferenceAbortResult,
+  LoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
 
-export function stagedManifests(state: StoreRuntimeState['state']): OrcadMigrationManifest[] {
-  return (state.orcadMigrationStagedCatalogs ?? []).map((entry) => entry.manifest)
+export function stagedManifests(state: StoreRuntimeState['state']): LoftdMigrationManifest[] {
+  return (state.loftdMigrationStagedCatalogs ?? []).map((entry) => entry.manifest)
 }
 
 export function committedMigrations(
   state: StoreRuntimeState['state']
 ): { migrationId: string; manifestSha256: string }[] {
   return [
-    ...(state.orcadMigrationImportReceipts ?? []),
-    ...(state.orcadMigrationEvictedReceipts ?? [])
+    ...(state.loftdMigrationImportReceipts ?? []),
+    ...(state.loftdMigrationEvictedReceipts ?? [])
   ]
 }
 
 /** Use the stored manifest; an existing commit takes precedence over abort. */
-export function abortOrcadMigrationCatalogByReference(
+export function abortLoftdMigrationCatalogByReference(
   state: StoreRuntimeState['state'],
-  reference: OrcadMigrationCatalogReference,
-  abortStaged: (manifest: OrcadMigrationManifest) => OrcadMigrationCatalogAbortResult
-): OrcadMigrationCatalogReferenceAbortResult {
+  reference: LoftdMigrationCatalogReference,
+  abortStaged: (manifest: LoftdMigrationManifest) => LoftdMigrationCatalogAbortResult
+): LoftdMigrationCatalogReferenceAbortResult {
   const identity = { migrationId: reference.migrationId, manifestSha256: reference.manifestSha256 }
   const committed = committedMigrations(state).find(
     (entry) => entry.migrationId === reference.migrationId

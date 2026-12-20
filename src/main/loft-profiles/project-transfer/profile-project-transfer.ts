@@ -1,9 +1,9 @@
 import type {
-  TransferOrcaProfileProjectArgs,
-  TransferOrcaProfileProjectResult
+  TransferLoftProfileProjectArgs,
+  TransferLoftProfileProjectResult
 } from '../../../shared/loft-profiles/loft-profiles'
-import { getOrcaProfileListState, readProfileIndex } from '../profile-index-store'
-import { getOrcaProfileIndexPath } from '../profile-storage-paths'
+import { getLoftProfileListState, readProfileIndex } from '../profile-index-store'
+import { getLoftProfileIndexPath } from '../profile-storage-paths'
 import {
   readProfileProjectTransferState,
   writeProfileProjectDomainChanges
@@ -29,8 +29,8 @@ import {
 } from './profile-project-move-intent'
 import type { ProfileProjectMoveIntent } from './profile-project-move-record'
 
-function assertKnownProfiles(args: TransferOrcaProfileProjectArgs, userDataPath: string): void {
-  const profiles = getOrcaProfileListState(userDataPath).profiles
+function assertKnownProfiles(args: TransferLoftProfileProjectArgs, userDataPath: string): void {
+  const profiles = getLoftProfileListState(userDataPath).profiles
   const ids = new Set(profiles.map((profile) => profile.id))
   if (!ids.has(args.sourceProfileId)) {
     throw new Error('unknown_source_orca_profile')
@@ -43,13 +43,13 @@ function assertKnownProfiles(args: TransferOrcaProfileProjectArgs, userDataPath:
   }
 }
 
-export function transferOrcaProfileProject(
-  args: TransferOrcaProfileProjectArgs,
+export function transferLoftProfileProject(
+  args: TransferLoftProfileProjectArgs,
   userDataPath: string
-): TransferOrcaProfileProjectResult {
+): TransferLoftProfileProjectResult {
   // Refuse a linked move before the profile lookup, recovery or storage migration can write anything.
   const indexedIds = new Set(
-    readProfileIndex(getOrcaProfileIndexPath(userDataPath))?.profiles.map((profile) => profile.id)
+    readProfileIndex(getLoftProfileIndexPath(userDataPath))?.profiles.map((profile) => profile.id)
   )
   if (
     indexedIds.has(args.sourceProfileId) &&

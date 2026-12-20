@@ -132,7 +132,7 @@ async function sendMail(
         party: {
           address: from.handle,
           terminalHandle: null,
-          orcaSessionId: null
+          loftSessionId: null
         },
         name: from.handle
       }

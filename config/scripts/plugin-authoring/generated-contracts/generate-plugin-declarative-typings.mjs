@@ -5,11 +5,11 @@ import path from 'node:path'
 import { loadPluginSchemaModule, REPO_ROOT } from './plugin-schema-module-loader.mjs'
 
 const TYPINGS = path.join(REPO_ROOT, 'resources', 'plugins', 'declarative', 'agent-loft.d.ts')
-const { spliceOrcaHostTypings } = loadPluginSchemaModule(
+const { spliceLoftHostTypings } = loadPluginSchemaModule(
   'declarative/plugin-declarative-host-typings.ts'
 )
 const current = readFileSync(TYPINGS, 'utf8')
-const next = spliceOrcaHostTypings(current)
+const next = spliceLoftHostTypings(current)
 if (process.argv.includes('--check')) {
   if (next !== current) {
     console.error(

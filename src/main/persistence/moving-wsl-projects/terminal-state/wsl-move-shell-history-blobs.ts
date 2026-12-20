@@ -4,19 +4,19 @@ import { createReadStream } from 'node:fs'
 import { open, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  assertOrcadMigrationBlobSet,
-  orcadMigrationBlobIdentity,
-  sameOrcadMigrationBlob,
-  type OrcadMigrationBlobDescriptor
+  assertLoftdMigrationBlobSet,
+  loftdMigrationBlobIdentity,
+  sameLoftdMigrationBlob,
+  type LoftdMigrationBlobDescriptor
 } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
-import type { OrcadMigrationBlobSource } from '../../../managed-server/migration/transfers/loftd-migration-blob-coordinator'
+import type { LoftdMigrationBlobSource } from '../../../managed-server/migration/transfers/loftd-migration-blob-coordinator'
 import { getHistoryRootWsl } from '../../../pty/history/terminal-history-paths'
 import { hashWorktreeId } from '../../../pty/history/terminal-history-id'
 import {
-  MAX_ORCAD_MIGRATION_SHELL_HISTORY_BYTES,
-  ORCAD_MIGRATION_SHELL_HISTORY_SHELLS,
-  encodeOrcadMigrationShellHistoryHeader,
-  orcadMigrationShellHistoryKey,
+  MAX_LOFTD_MIGRATION_SHELL_HISTORY_BYTES,
+  LOFTD_MIGRATION_SHELL_HISTORY_SHELLS,
+  encodeLoftdMigrationShellHistoryHeader,
+  loftdMigrationShellHistoryKey,
   shellHistoryFileName
 } from '../../migrating-loftd-catalog/terminal-history/loftd-migration-shell-history-format'
 
@@ -35,8 +35,8 @@ export type WslMoveShellHistoryRequest = {
 }
 
 export type WslMoveShellHistoryBlobs = {
-  descriptors: OrcadMigrationBlobDescriptor[]
-  source: OrcadMigrationBlobSource
+  descriptors: LoftdMigrationBlobDescriptor[]
+  source: LoftdMigrationBlobSource
 }
 
 type DesktopHistoryFile = { path: string; fileBytes: number }
@@ -44,7 +44,7 @@ type DesktopHistoryFile = { path: string; fileBytes: number }
 type ShellHistorySegment = { bytes: Buffer } | DesktopHistoryFile
 
 type ShellHistoryBlob = {
-  descriptor: OrcadMigrationBlobDescriptor
+  descriptor: LoftdMigrationBlobDescriptor
   segments: ShellHistorySegment[]
 }
 
@@ -58,23 +58,23 @@ export async function buildWslMoveShellHistoryBlobs(
   const blobs: ShellHistoryBlob[] = []
   for (const [destinationWorktreeId, sourceWorktreeIds] of groupByDestination(request.worktrees)) {
     let zshSent = false
-    for (const shell of ORCAD_MIGRATION_SHELL_HISTORY_SHELLS) {
+    for (const shell of LOFTD_MIGRATION_SHELL_HISTORY_SHELLS) {
       const files = await desktopHistoryFiles(root, sourceWorktreeIds, shellHistoryFileName(shell))
       if (files.length === 0) {
         continue
       }
-      const key = orcadMigrationShellHistoryKey(destinationWorktreeId, shell)
+      const key = loftdMigrationShellHistoryKey(destinationWorktreeId, shell)
       // zsh-first ordering proves whether a bash file has a zsh sibling.
-      const header = encodeOrcadMigrationShellHistoryHeader(destinationWorktreeId, {
+      const header = encodeLoftdMigrationShellHistoryHeader(destinationWorktreeId, {
         loginShell: shell === 'bash' && !zshSent
       })
       zshSent ||= shell === 'zsh'
       const segments = await joinHistories(header, files)
       const byteLength = segments.reduce((total, segment) => total + segmentBytes(segment), 0)
       // Refuse rather than silently dropping old commands.
-      if (byteLength > MAX_ORCAD_MIGRATION_SHELL_HISTORY_BYTES) {
+      if (byteLength > MAX_LOFTD_MIGRATION_SHELL_HISTORY_BYTES) {
         throw new Error(
-          `orcad_migration_shell_history_too_large:${key}: the ${shell} history of ${destinationWorktreeId} is ${byteLength} bytes, over the ${MAX_ORCAD_MIGRATION_SHELL_HISTORY_BYTES}-byte limit`
+          `orcad_migration_shell_history_too_large:${key}: the ${shell} history of ${destinationWorktreeId} is ${byteLength} bytes, over the ${MAX_LOFTD_MIGRATION_SHELL_HISTORY_BYTES}-byte limit`
         )
       }
       blobs.push({
@@ -89,16 +89,16 @@ export async function buildWslMoveShellHistoryBlobs(
     }
   }
   const descriptors = blobs.map((blob) => blob.descriptor)
-  assertOrcadMigrationBlobSet(descriptors)
+  assertLoftdMigrationBlobSet(descriptors)
   const byIdentity = new Map(
-    blobs.map((blob) => [orcadMigrationBlobIdentity(blob.descriptor), blob])
+    blobs.map((blob) => [loftdMigrationBlobIdentity(blob.descriptor), blob])
   )
   return {
     descriptors,
     source: {
       readChunk: async (requested, offset, maxBytes) => {
-        const blob = byIdentity.get(orcadMigrationBlobIdentity(requested))
-        if (!blob || !sameOrcadMigrationBlob(requested, blob.descriptor)) {
+        const blob = byIdentity.get(loftdMigrationBlobIdentity(requested))
+        if (!blob || !sameLoftdMigrationBlob(requested, blob.descriptor)) {
           throw new Error(`orcad_migration_source_blob_changed:${requested.blobKind}`)
         }
         return readSegments(blob, offset, maxBytes)

@@ -5,7 +5,7 @@ import {
 } from '../activation/loftd-activation-fence-scope'
 import { ORCAD_EXITED_OWN_LOCK_QUIET_SECONDS } from './loftd-state-snapshot-members'
 
-export const ORCAD_WINDOWS_FENCE_ARG = '--fence'
+export const LOFTD_WINDOWS_FENCE_ARG = '--fence'
 
 const text = JSON.stringify
 
@@ -18,7 +18,7 @@ function fenceOwner(lockDir) {
 let FENCE_TOKEN = null
 let FENCE_DIR = null
 function fencedArgv(argv) {
-  if (argv[0] !== ${text(ORCAD_WINDOWS_FENCE_ARG)}) return argv
+  if (argv[0] !== ${text(LOFTD_WINDOWS_FENCE_ARG)}) return argv
   FENCE_DIR = argv[1]
   FENCE_TOKEN = argv[2]
   if (fenceOwner(argv[1]) !== argv[2]) {

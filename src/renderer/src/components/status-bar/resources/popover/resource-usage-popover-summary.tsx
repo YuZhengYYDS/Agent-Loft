@@ -219,22 +219,22 @@ function getResourceMemoryBar(split: ResourceOwnerSplit, hostTotalMemory?: numbe
   const hostBytes = safeBytes(hostTotalMemory)
   // Shared pages can make the tracked sum exceed physical RAM.
   const scale = Math.max(hostBytes, trackedBytes) || 1
-  const orcaPct = (orca / scale) * 100
-  const browsersPct = Math.min(100 - orcaPct, (browsers / scale) * 100)
-  const agentsPct = Math.min(100 - (orcaPct + browsersPct), (agents / scale) * 100)
+  const loftPct = (orca / scale) * 100
+  const browsersPct = Math.min(100 - loftPct, (browsers / scale) * 100)
+  const agentsPct = Math.min(100 - (loftPct + browsersPct), (agents / scale) * 100)
   const otherPct = Math.min(
-    100 - (orcaPct + browsersPct + agentsPct),
+    100 - (loftPct + browsersPct + agentsPct),
     (yourProcesses / scale) * 100
   )
   const teammatesPct = Math.min(
-    100 - (orcaPct + browsersPct + agentsPct + otherPct),
+    100 - (loftPct + browsersPct + agentsPct + otherPct),
     (teammates / scale) * 100
   )
   return {
     trackedBytes,
     hostBytes,
     widths: {
-      orca: orcaPct,
+      orca: loftPct,
       browsers: browsersPct,
       agents: agentsPct,
       yourProcesses: otherPct,

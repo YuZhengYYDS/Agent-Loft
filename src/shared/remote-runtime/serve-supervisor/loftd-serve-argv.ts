@@ -1,5 +1,5 @@
 /** Share the CLI’s exact Electron --serve-* and plain orcad argv with runtime tests; flags previously vanished at this boundary (#30120). */
-export type ServeOrcaAppArgs = {
+export type ServeLoftAppArgs = {
   json?: boolean
   port?: string | null
   bind?: string | null
@@ -20,7 +20,7 @@ export type ServeOrcaAppArgs = {
 }
 
 /** Serialize optional serve flags for either the CLI or Electron's internal argv form. */
-export function serveOptionArgs(args: ServeOrcaAppArgs, prefix: '--' | '--serve-'): string[] {
+export function serveOptionArgs(args: ServeLoftAppArgs, prefix: '--' | '--serve-'): string[] {
   if (args.mobilePairing) throw new Error('Mobile pairing is unavailable.')
   return [
     ...(args.json ? [`${prefix}json`] : []),
@@ -38,8 +38,8 @@ export function serveOptionArgs(args: ServeOrcaAppArgs, prefix: '--' | '--serve-
 }
 
 /** `bindHost` exists for tests, which must not listen on every interface. */
-export function orcadServeArgs(
-  args: ServeOrcaAppArgs,
+export function loftdServeArgs(
+  args: ServeLoftAppArgs,
   webClientRoot?: string,
   bindHost = '0.0.0.0'
 ): string[] {

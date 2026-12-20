@@ -11,13 +11,13 @@ import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import { AGENT_SESSION_ACCOUNT_ENV_RUNTIME_CAPABILITY } from '../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
 import {
-  wslOrcadHostDistro,
-  type WslOrcadHostCapabilityVerdict
+  wslLoftdHostDistro,
+  type WslLoftdHostCapabilityVerdict
 } from './wsl-loftd-host-environments'
 
 export type WslAccountTarget = { runtime: 'wsl'; wslDistro: string }
 
-export type WslOrcadAccountEnvDependencies = {
+export type WslLoftdAccountEnvDependencies = {
   /** `ClaudeRuntimeAuthService.prepareForClaudeLaunch`: waits for a first account setup. */
   prepareClaudeLaunch(target: WslAccountTarget): Promise<ClaudeRuntimeAuthPreparation>
   /** The pointer-only env a non-Claude pane gets, so a typed `claude` still follows the account. */
@@ -30,19 +30,19 @@ export type WslOrcadAccountEnvDependencies = {
   accountNotApplied(distro: string): void
 }
 
-let installed: WslOrcadAccountEnvDependencies | null = null
+let installed: WslLoftdAccountEnvDependencies | null = null
 
-export function installWslOrcadAccountEnvDependencies(
-  dependencies: WslOrcadAccountEnvDependencies | null
+export function installWslLoftdAccountEnvDependencies(
+  dependencies: WslLoftdAccountEnvDependencies | null
 ): void {
   installed = dependencies
 }
 
-export function getWslOrcadAccountEnvDependencies(): WslOrcadAccountEnvDependencies | null {
+export function getWslLoftdAccountEnvDependencies(): WslLoftdAccountEnvDependencies | null {
   return installed
 }
 
-export class WslOrcadAccountEnvError extends Error {
+export class WslLoftdAccountEnvError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'WslOrcadAccountEnvError'
@@ -78,10 +78,10 @@ export function guestCodexHomePath(home: string, distro: string): string | null 
 }
 
 /** The account env for one process started in `distro`; `agent` null is a plain shell. */
-export async function prepareWslOrcadAccountEnv(
+export async function prepareWslLoftdAccountEnv(
   distro: string,
   agent: TuiAgent | null,
-  dependencies: WslOrcadAccountEnvDependencies
+  dependencies: WslLoftdAccountEnvDependencies
 ): Promise<Record<string, string>> {
   const target = distroTarget(distro)
   const env: Record<string, string> = {}
@@ -102,7 +102,7 @@ export async function prepareWslOrcadAccountEnv(
   }
   const checked = AgentLaunchAccountEnv.safeParse(env)
   if (!checked.success) {
-    throw new WslOrcadAccountEnvError('The selected account folder in WSL is not a usable path.')
+    throw new WslLoftdAccountEnvError('The selected account folder in WSL is not a usable path.')
   }
   return checked.data
 }
@@ -160,24 +160,24 @@ function envPatchPlan(method: string, params: Record<string, unknown>): EnvPatch
   return callerBuiltLaunch || plainShell ? { field: 'env', agent: launchAgent } : null
 }
 
-export type WslOrcadAccountEnvResult =
+export type WslLoftdAccountEnvResult =
   | { ok: true; params: unknown }
   | { ok: false; message: string }
 
-export type WslOrcadAccountEnvCall = {
+export type WslLoftdAccountEnvCall = {
   environmentId: string
   method: string
   params: unknown
   /** Whether the host behind `environmentId` advertises `capability`. */
-  hostSupports: (capability: string) => Promise<WslOrcadHostCapabilityVerdict>
+  hostSupports: (capability: string) => Promise<WslLoftdHostCapabilityVerdict>
 }
 
 /** `params` with the account env of the WSL distro behind `environmentId`; as is for any other. */
-export async function withWslOrcadAccountEnv(
-  call: WslOrcadAccountEnvCall,
-  dependencies: WslOrcadAccountEnvDependencies | null = installed,
-  distroOf: (environmentId: string) => string | null = wslOrcadHostDistro
-): Promise<WslOrcadAccountEnvResult> {
+export async function withWslLoftdAccountEnv(
+  call: WslLoftdAccountEnvCall,
+  dependencies: WslLoftdAccountEnvDependencies | null = installed,
+  distroOf: (environmentId: string) => string | null = wslLoftdHostDistro
+): Promise<WslLoftdAccountEnvResult> {
   const { params } = call
   const distro = distroOf(call.environmentId)
   const plan = distro && dependencies && isRecord(params) ? envPatchPlan(call.method, params) : null
@@ -196,7 +196,7 @@ export async function withWslOrcadAccountEnv(
   }
   let env: Record<string, string>
   try {
-    env = await prepareWslOrcadAccountEnv(distro, plan.agent, dependencies)
+    env = await prepareWslLoftdAccountEnv(distro, plan.agent, dependencies)
   } catch (error) {
     // Preparation failure must refuse launch or it would silently use another account.
     return { ok: false, message: errorMessage(error) }

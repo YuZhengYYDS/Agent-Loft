@@ -110,7 +110,7 @@ async function verifyPidNamespace(daemon: DaemonEndpointIdentity, platform: 'lin
   try {
     if (platform === 'linux') {
       if (
-        (process.env.AGENT_LOFT_WSL_ORCAD_HOST ?? process.env[ORCAD_WSL_HOST_ENV]) === '1' ||
+        (process.env.AGENT_LOFT_WSL_LOFTD_HOST ?? process.env[ORCAD_WSL_HOST_ENV]) === '1' ||
         (await isWslGuestProcessAsync())
       ) {
         return false

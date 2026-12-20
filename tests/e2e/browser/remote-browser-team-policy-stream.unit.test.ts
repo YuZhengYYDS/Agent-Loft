@@ -33,14 +33,14 @@ import { BROWSER_CORE_METHODS } from '../../../src/main/runtime/rpc/methods/brow
 import { BROWSER_SCREENCAST_METHODS } from '../../../src/main/runtime/rpc/methods/browser/browser-screencast'
 import { STATUS_METHODS } from '../../../src/main/runtime/rpc/methods/host-management/status'
 import { LOCAL_CLI_RPC_CALLER } from '../../../src/main/runtime/rpc/callers/rpc-caller-identity'
-import type { OrcaRuntimeService } from '../../../src/main/runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../src/main/runtime/loft-runtime'
 import { BrowserError } from '../../../src/main/browser/browser-error'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
 } from '../../../src/main/loft-profiles/cloud-auth/active-team-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../../src/shared/loft-profiles/loft-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../src/shared/loft-profiles/loft-cloud-team-policy'
+import { createDefaultLocalLoftProfile } from '../../../src/shared/loft-profiles/loft-profiles'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../../src/shared/loft-profiles/loft-cloud-team-policy'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../src/shared/remote-runtime/cli-agent-caller-capability'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import { WEB_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/web-runtime-client-capabilities'
@@ -96,7 +96,7 @@ function setTeamBrowserUse(allowed: boolean | undefined): void {
     activeOrgId: 'org_fixture'
   }
   const finish = initializeActiveTeamProfile(TEAM_ROOT, {
-    ...createDefaultLocalOrcaProfile(1),
+    ...createDefaultLocalLoftProfile(1),
     cloud
   })
   finish({
@@ -107,7 +107,7 @@ function setTeamBrowserUse(allowed: boolean | undefined): void {
     capabilities: {
       flags: {
         team_settings: true,
-        ...(allowed === undefined ? {} : { [ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse]: allowed })
+        ...(allowed === undefined ? {} : { [LOFT_CLOUD_TEAM_POLICY_FLAGS.browserUse]: allowed })
       },
       teamPolicy: { orgIds: ['org_fixture'] },
       refreshedAt: 1
@@ -188,7 +188,7 @@ function createHost(options: { advertiseScreencast?: boolean; tabShowError?: Err
   const viewerMethods = new Set(['browser.tabShow', 'browser.tabCreate', 'browser.tabClose'])
   const dispatcher = new RpcDispatcher({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the status, tab and screencast handlers read only the runtime members above.
-    runtime: runtime as unknown as OrcaRuntimeService,
+    runtime: runtime as unknown as LoftRuntimeService,
     methods: [
       ...STATUS_METHODS,
       ...BROWSER_CORE_METHODS.filter((method) => viewerMethods.has(method.name)),
@@ -297,7 +297,7 @@ afterEach(async () => {
   } catch (error) {
     errors.push(error)
   } finally {
-    const profile = createDefaultLocalOrcaProfile(1)
+    const profile = createDefaultLocalLoftProfile(1)
     initializeActiveTeamProfile(TEAM_ROOT, profile)(undefined)
     observeActiveTeamSession(TEAM_ROOT, profile.id, undefined)
   }

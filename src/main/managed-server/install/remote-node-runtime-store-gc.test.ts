@@ -29,7 +29,7 @@ import { RUNTIME_REF_NODE_PREFIX } from './remote-node-runtime-store-inventory'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  unusedOrcadHostTransport,
+  unusedLoftdHostTransport,
   unusedSshConnection
 } from '../testing/managed-host-transport.test-fixture'
 
@@ -186,8 +186,8 @@ posixOnly('gcRemoteNodeRuntimeStore (real shell)', () => {
 
   // Only the local transport carries a cleanup transport; work on it is cancellable, bookkeeping is not.
   const cancellable = {
-    ...unusedOrcadHostTransport(),
-    cleanupTransport: unusedOrcadHostTransport()
+    ...unusedLoftdHostTransport(),
+    cleanupTransport: unusedLoftdHostTransport()
   }
   const cancelledError = (): Error => Object.assign(new Error('cancelled'), { name: 'AbortError' })
 

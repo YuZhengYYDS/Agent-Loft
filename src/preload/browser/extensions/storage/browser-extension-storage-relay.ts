@@ -161,7 +161,7 @@ export function installBrowserExtensionStorageRelay(
       if (!isCallable(native)) {
         continue
       }
-      define(area, method, function orcaStorageWrite(...input: unknown[]): unknown {
+      define(area, method, function loftStorageWrite(...input: unknown[]): unknown {
         const args = [...input]
         const last = args.at(-1)
         const callback = isCallable(last) ? last : undefined

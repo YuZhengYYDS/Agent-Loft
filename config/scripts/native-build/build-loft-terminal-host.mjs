@@ -8,7 +8,7 @@ const TERMINAL_HOST_SPEC = {
   fallbackLabel: 'Node daemon'
 }
 
-export function orcaTerminalHostFingerprint(
+export function loftTerminalHostFingerprint(
   root,
   platform,
   arch,
@@ -18,7 +18,7 @@ export function orcaTerminalHostFingerprint(
   return rustBinaryFingerprint(TERMINAL_HOST_SPEC, root, platform, arch, targetTriple, glibcFloor)
 }
 
-export function buildOrcaTerminalHost(
+export function buildLoftTerminalHost(
   output,
   arch = process.arch,
   { platform = process.platform, optional = false, glibcFloor = 'desktop' } = {}
@@ -28,7 +28,7 @@ export function buildOrcaTerminalHost(
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const binName = process.platform === 'win32' ? 'orca-terminal-host.exe' : 'orca-terminal-host'
-  buildOrcaTerminalHost(
+  buildLoftTerminalHost(
     resolve('native/orca-terminal-host/.build', `${process.platform}-${process.arch}`, binName),
     process.arch,
     { glibcFloor: parseGlibcFloorArg() }

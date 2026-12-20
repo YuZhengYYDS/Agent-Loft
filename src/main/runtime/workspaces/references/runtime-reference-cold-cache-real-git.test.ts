@@ -6,7 +6,7 @@ import { removeTempDirs } from '../../../../shared/testing/remove-temp-dirs.test
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 
 function meta(instanceId: string): WorktreeMeta {
   return {
@@ -66,7 +66,7 @@ it('reports the real branch and workspace name from a cold worktree cache', asyn
     }
   }
   const coldRuntime = () =>
-    new OrcaRuntimeService(
+    new LoftRuntimeService(
       partialRuntimeStore({
         getRepos: () => [repo],
         getRepo: (id) => (id === repo.id ? repo : undefined),

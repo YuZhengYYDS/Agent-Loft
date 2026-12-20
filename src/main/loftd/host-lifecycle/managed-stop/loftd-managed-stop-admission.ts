@@ -1,22 +1,22 @@
-import type { OrcadManagedStopRequest } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
-import { persistOrcadDaemonRetirementRecord } from './loftd-completed-stop-receipt'
-import type { OrcadDaemonRetirement } from '../../daemon/loftd-daemon-retirement'
-import { stopOrcadAutomationScheduler } from '../../host-runtime/loftd-automations'
-import { holdOrcadTerminalAdmissionUntilExit } from './loftd-stop-terminal-admission'
+import type { LoftdManagedStopRequest } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import { persistLoftdDaemonRetirementRecord } from './loftd-completed-stop-receipt'
+import type { LoftdDaemonRetirement } from '../../daemon/loftd-daemon-retirement'
+import { stopLoftdAutomationScheduler } from '../../host-runtime/loftd-automations'
+import { holdLoftdTerminalAdmissionUntilExit } from './loftd-stop-terminal-admission'
 import { markHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 
 // Keep daemon imports lazy so entry loading cannot initialize native code.
-async function retireLazily(signal?: AbortSignal): Promise<OrcadDaemonRetirement> {
-  const { retireOrcadDaemonIfIdle } = await import('../../daemon/loftd-daemon-retirement')
-  return retireOrcadDaemonIfIdle(signal ? { signal } : {})
+async function retireLazily(signal?: AbortSignal): Promise<LoftdDaemonRetirement> {
+  const { retireLoftdDaemonIfIdle } = await import('../../daemon/loftd-daemon-retirement')
+  return retireLoftdDaemonIfIdle(signal ? { signal } : {})
 }
 
 /** Record managed-stop outcomes without vetoing the stop. */
-export async function prepareOrcadManagedStop(
-  request: OrcadManagedStopRequest,
-  retire: (signal?: AbortSignal) => Promise<OrcadDaemonRetirement> = retireLazily,
-  stopAutomations: () => void = stopOrcadAutomationScheduler,
-  holdTerminalAdmission: () => void = holdOrcadTerminalAdmissionUntilExit,
+export async function prepareLoftdManagedStop(
+  request: LoftdManagedStopRequest,
+  retire: (signal?: AbortSignal) => Promise<LoftdDaemonRetirement> = retireLazily,
+  stopAutomations: () => void = stopLoftdAutomationScheduler,
+  holdTerminalAdmission: () => void = holdLoftdTerminalAdmissionUntilExit,
   signal?: AbortSignal
 ): Promise<void> {
   // Shutting down from here, before the drain, so nothing gated on it starts during retirement.
@@ -28,7 +28,7 @@ export async function prepareOrcadManagedStop(
   if (!request.retireIdleDaemon || signal?.aborted) {
     return
   }
-  const outcome = await retire(signal).catch((error: unknown): OrcadDaemonRetirement => ({
+  const outcome = await retire(signal).catch((error: unknown): LoftdDaemonRetirement => ({
     retirement: 'unverifiable',
     liveSessions: null,
     reason: `Retirement failed: ${error instanceof Error ? error.message : String(error)}`
@@ -38,7 +38,7 @@ export async function prepareOrcadManagedStop(
     return
   }
   try {
-    persistOrcadDaemonRetirementRecord(request, outcome)
+    persistLoftdDaemonRetirementRecord(request, outcome)
   } catch (error) {
     // Missing retirement records remain unverifiable to the completion reader.
     console.error('[orcad] could not record daemon retirement:', error)

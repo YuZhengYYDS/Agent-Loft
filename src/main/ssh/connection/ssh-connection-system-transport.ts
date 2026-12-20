@@ -1,4 +1,4 @@
-import { getOrcaControlSocketPath } from '../system-transport/system-ssh-args'
+import { getLoftControlSocketPath } from '../system-transport/system-ssh-args'
 import {
   shouldUseSystemSshLoopbackRoute,
   startSystemSshLoopbackRoute
@@ -65,7 +65,7 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
     this.systemSshResolvedConfig = cloneResolvedConfig(resolved)
     this.systemSshControlMasterDisabledForSession = false
     this.systemSshGssapiOnlyForSession = gssapiOnly
-    const controlPath = getOrcaControlSocketPath(this.target, {
+    const controlPath = getLoftControlSocketPath(this.target, {
       resolvedConfig: this.systemSshResolvedConfig,
       gssapiOnly: this.systemSshGssapiOnlyForSession
     })

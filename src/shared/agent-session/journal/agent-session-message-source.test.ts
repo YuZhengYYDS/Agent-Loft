@@ -8,7 +8,7 @@ describe('readAgentMessageSource', () => {
       kind: 'agent',
       senders: [
         {
-          party: { address: 'worker_1', terminalHandle: null, orcaSessionId: null },
+          party: { address: 'worker_1', terminalHandle: null, loftSessionId: null },
           relation: 'worker',
           toConversation: true,
           answerDeliveryId: longDeliveryId,

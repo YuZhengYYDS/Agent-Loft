@@ -180,7 +180,7 @@ function isBranchConfigSeparator(code: number): boolean {
 }
 
 // Deferred materialization may omit store flags; read the repo-local Orca-created marker too.
-async function remoteHasOrcaProvenance(
+async function remoteHasLoftProvenance(
   execGit: GitRemoteExec,
   repoPath: string,
   remoteName: string
@@ -208,7 +208,7 @@ export async function cleanupUnusedWorktreePushTargetRemoteWithExec(
   }
   if (
     !target.remoteCreated &&
-    !(await remoteHasOrcaProvenance(execGit, repoPath, target.remoteName))
+    !(await remoteHasLoftProvenance(execGit, repoPath, target.remoteName))
   ) {
     return
   }

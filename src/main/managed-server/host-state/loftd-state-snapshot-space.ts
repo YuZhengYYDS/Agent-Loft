@@ -4,7 +4,7 @@ import {
   isWindowsRemoteHost,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { ORCAD_SNAPSHOT_FAILURE, ORCAD_SNAPSHOT_MEMBERS } from './loftd-state-snapshot-members'
+import { ORCAD_SNAPSHOT_FAILURE, LOFTD_SNAPSHOT_MEMBERS } from './loftd-state-snapshot-members'
 import { dfAvailableKb, formatKb } from './remote-filesystem-space'
 
 const SPACE_MARKER = 'SNAPSHOT_SPACE'
@@ -15,7 +15,7 @@ const SPACE_SLACK_KB = 1024
 const SPACE_SCAN_DEADLINE_SECONDS = 12
 
 /** Prune unreferenced pre-* captures; rollback rescues uniquely preserve the newer build's state. */
-export function pruneOrcadSnapshotsScript(snapshotsRoot: string, keep: readonly string[]): string {
+export function pruneLoftdSnapshotsScript(snapshotsRoot: string, keep: readonly string[]): string {
   return [
     `for old in ${quotePosixShell(snapshotsRoot)}/${CAPTURE_PREFIX}*; do [ -d "$old" ] || continue;`,
     `case "\${old##*/}" in (${prunePatterns(keep)}) ;; (*) rm -rf "$old";; esac; done;`
@@ -28,7 +28,7 @@ function prunePatterns(keep: readonly string[]): string {
 }
 
 /** Read-only KB measurement before shutdown; UNMEASURED on timeout, null command on Windows. */
-export function orcadSnapshotSpaceCommand(
+export function loftdSnapshotSpaceCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
   snapshotsRoot: string,
@@ -39,7 +39,7 @@ export function orcadSnapshotSpaceCommand(
     return null
   }
   const root = quotePosixShell(userDataDir)
-  const members = ORCAD_SNAPSHOT_MEMBERS.map((member) => `${root}/${quotePosixShell(member)}`)
+  const members = LOFTD_SNAPSHOT_MEMBERS.map((member) => `${root}/${quotePosixShell(member)}`)
   // Shell arithmetic, not awk: minimal distros ship none (#65477). du -sk prints whole KiB.
   const sum =
     'total=0; while read -r kb rest; do case "$kb" in ("" | *[!0-9]*) ;; (*) total=$((total + kb));; esac; done; echo "$total"'
@@ -58,10 +58,10 @@ export function orcadSnapshotSpaceCommand(
 }
 
 /** availableKb includes space the capture's prune can reclaim. */
-type OrcadSnapshotSpace = { neededKb: number; availableKb: number; reclaimKb: number }
+type LoftdSnapshotSpace = { neededKb: number; availableKb: number; reclaimKb: number }
 
 /** Missing/unreadable measurements defer the decision to capture itself. */
-export function parseOrcadSnapshotSpace(output: string): OrcadSnapshotSpace | null {
+export function parseLoftdSnapshotSpace(output: string): LoftdSnapshotSpace | null {
   const line = output
     .split('\n')
     .toReversed()
@@ -78,7 +78,7 @@ export function parseOrcadSnapshotSpace(output: string): OrcadSnapshotSpace | nu
   }
 }
 
-export function orcadSnapshotShortfallKb(space: OrcadSnapshotSpace | null): number | null {
+export function loftdSnapshotShortfallKb(space: LoftdSnapshotSpace | null): number | null {
   if (!space || space.neededKb === 0) {
     return null
   }
@@ -86,8 +86,8 @@ export function orcadSnapshotShortfallKb(space: OrcadSnapshotSpace | null): numb
   return space.availableKb >= required ? null : required - space.availableKb
 }
 
-export function orcadSnapshotShortfallMessage(
-  space: OrcadSnapshotSpace,
+export function loftdSnapshotShortfallMessage(
+  space: LoftdSnapshotSpace,
   shortfallKb: number,
   where: { userDataDir: string; baseDir: string; fullVersion: string; active: string | null }
 ): string {
@@ -109,7 +109,7 @@ export function orcadSnapshotShortfallMessage(
   )
 }
 
-export function orcadSnapshotFailureReason(output: string): string | null {
+export function loftdSnapshotFailureReason(output: string): string | null {
   const line = output
     .split('\n')
     .toReversed()

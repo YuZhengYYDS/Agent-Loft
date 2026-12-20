@@ -4,7 +4,7 @@
 
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import { isAntigravityHostAccountHome } from './antigravity-host-acp'
-import { isAntigravityAgyOrcaAccountHome } from './antigravity-agy-loft-home'
+import { isAntigravityAgyLoftAccountHome } from './antigravity-agy-loft-home'
 import { savedChatAuthOverridesAgyHost, savedChatAuthUsesAgyLogin } from './antigravity-chat-route'
 
 export type AntigravitySavedAccounts = {
@@ -30,7 +30,7 @@ export async function antigravityChatCanSwitchAccount(
   const home = record.accountHome
   const onAgyLogin =
     (isAntigravityHostAccountHome(home) && !savedChatAuthOverridesAgyHost(sources.savedChatAuth)) ||
-    (isAntigravityAgyOrcaAccountHome(home) && savedChatAuthUsesAgyLogin(sources.savedChatAuth))
+    (isAntigravityAgyLoftAccountHome(home) && savedChatAuthUsesAgyLogin(sources.savedChatAuth))
   if (!onAgyLogin || sources.signInRunning()) {
     return false
   }

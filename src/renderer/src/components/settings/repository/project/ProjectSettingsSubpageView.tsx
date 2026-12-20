@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
+import type { LoftHooks } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { Project, ProjectUpdateArgs } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -44,7 +44,7 @@ type ProjectSettingsSubpageViewProps = {
   subpage: ProjectSettingsSubpage
   repo: Repo
   project: Project | null
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoftHooks | null
   selectedHostId: ExecutionHostId
   settings: GlobalSettings | null
   repoOwnerSettings: GlobalSettings | null

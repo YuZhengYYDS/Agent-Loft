@@ -285,7 +285,7 @@ export class EmulatorBridge {
           ?.stopHelperForDevice(session.deviceUdid, { helperPid: session.pid })
           .catch(() => {})
         await backend
-          ?.shutdownDevice(session.deviceUdid, { onlyIfBootedByOrca: true })
+          ?.shutdownDevice(session.deviceUdid, { onlyIfBootedByLoft: true })
           .catch(() => {})
       })
     )

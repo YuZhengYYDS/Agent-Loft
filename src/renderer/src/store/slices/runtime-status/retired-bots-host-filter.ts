@@ -10,8 +10,8 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import {
-  getManagedOrcadSshTargetId,
-  type ManagedOrcadEnvironmentSummary
+  getManagedLoftdSshTargetId,
+  type ManagedLoftdEnvironmentSummary
 } from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import type { VisibleWorkspaceHostIds } from '../../../../../shared/ui-chrome/ui-chrome-types'
 
@@ -22,7 +22,7 @@ export type BotsMenuListsHost = (hostId: ExecutionHostId) => boolean
  * group of this account (a shared agent's host never), a managed server's row by either of its ids.
  */
 export function readBotsMenuListsHost(
-  environments: readonly ManagedOrcadEnvironmentSummary[]
+  environments: readonly ManagedLoftdEnvironmentSummary[]
 ): BotsMenuListsHost {
   const running = new Set<ExecutionHostId>(
     [...readBots(), ...readBotGroups()]
@@ -31,7 +31,7 @@ export function readBotsMenuListsHost(
   )
   const sameMachine = new Map<ExecutionHostId, ExecutionHostId>()
   for (const environment of environments) {
-    const targetId = getManagedOrcadSshTargetId(environment)
+    const targetId = getManagedLoftdSshTargetId(environment)
     if (targetId) {
       const runtimeHostId = toRuntimeExecutionHostId(environment.id.trim())
       const sshHostId = toSshExecutionHostId(targetId)

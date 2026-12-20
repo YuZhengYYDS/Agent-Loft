@@ -30,12 +30,12 @@ export type SshHostServerStatusLine = {
 }
 
 export function sshHostServerStatusLine(
-  target: Pick<SshTarget, 'label' | 'orcadFence' | 'managedServerUnavailable'>,
+  target: Pick<SshTarget, 'label' | 'loftdFence' | 'managedServerUnavailable'>,
   state: Pick<SshConnectionState, 'managedServer'> | undefined,
   t: Translate = translate
 ): SshHostServerStatusLine | null {
   const status = state?.managedServer
-  if (target.orcadFence?.sourceChangedAt) {
+  if (target.loftdFence?.sourceChangedAt) {
     return sourceChangedLine(t)
   }
   if (status?.kind === 'managed' && status.serving) {
@@ -62,7 +62,7 @@ export function sshHostServerStatusLine(
     return automationsLeftDisabledLine(status.automationsLeftDisabled, t)
   }
   // A healthy managed server is the default; the card stays quiet unless something needs attention.
-  if (status?.kind === 'managed' || (!status && target.orcadFence)) {
+  if (status?.kind === 'managed' || (!status && target.loftdFence)) {
     return null
   }
   if (status?.kind === 'setting-up') {

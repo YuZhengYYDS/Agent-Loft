@@ -2,7 +2,7 @@ import type { useProjectGroupSetup } from './workspace-setup/use-project-group-s
 import type { FolderSetupSupport } from '@/lib/workspace/creation/setup/folder-setup-support'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type {
-  OrcaHooks,
+  LoftHooks,
   SetupRunPolicy
 } from '../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { SparsePreset } from '../../../../shared/worktree/create-types'
@@ -19,7 +19,7 @@ export type ComposerDerivedModel = {
   sparseError: string | null
   parsedLinkedIssueNumber: number | null
   effectiveLinkedPR: number | null
-  currentYamlHooks: OrcaHooks | null
+  currentYamlHooks: LoftHooks | null
   setupConfig: SetupConfig | null
   /** False for a folder project whose host predates folder setup; its setup controls stay hidden. */
   setupSupport: FolderSetupSupport

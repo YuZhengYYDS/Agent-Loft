@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useMemo } from 'react'
 import { Monitor } from 'lucide-react'
-import type { OrcaUninstallHostEntry } from '../../../../../../shared/uninstall/loft-uninstall-types'
+import type { LoftUninstallHostEntry } from '../../../../../../shared/uninstall/loft-uninstall-types'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { Badge } from '../../../ui/badge'
@@ -9,13 +9,13 @@ import { Button } from '../../../ui/button'
 import { useBoundedHostRows } from '../../../host-picker/use-bounded-host-rows'
 import { HostListSearchField } from '../../../host-picker/HostListSearchField'
 import { HostListOverflowNote } from '../../../host-picker/HostListOverflowNote'
-import { isOrcaUninstallProblem } from './loft-uninstall-plan-state'
-import { getOrcaUninstallSlotKind } from './LoftUninstallStatus'
+import { isLoftUninstallProblem } from './loft-uninstall-plan-state'
+import { getLoftUninstallSlotKind } from './LoftUninstallStatus'
 import { PATH_CLASS, SUB_ROW_CLASS, SubRowSlot, type RowsModel } from './LoftUninstallRowLayout'
-import { orcaUninstallRetryKey } from './use-loft-uninstall'
+import { loftUninstallRetryKey } from './use-loft-uninstall'
 
 /** Sub-rows of the hooks row: on a host, uninstall only turns that host's agent hooks off. */
-export function OrcaUninstallHostSubRows({
+export function LoftUninstallHostSubRows({
   model
 }: {
   model: RowsModel
@@ -29,7 +29,7 @@ export function OrcaUninstallHostSubRows({
   const problemIds = useMemo(
     () =>
       new Set(
-        hosts.filter((entry) => isOrcaUninstallProblem(entry.state)).map((entry) => entry.hostId)
+        hosts.filter((entry) => isLoftUninstallProblem(entry.state)).map((entry) => entry.hostId)
       ),
     [hosts]
   )
@@ -53,14 +53,14 @@ function HostSubRow({
   entry
 }: {
   model: RowsModel
-  entry: OrcaUninstallHostEntry
+  entry: LoftUninstallHostEntry
 }): React.JSX.Element {
   const t = useTranslate()
   const running =
     (model.runningStep === 'ssh-hosts' && entry.state === 'present') ||
-    model.retrying.has(orcaUninstallRetryKey('ssh-hosts', entry.hostId))
-  const kind = getOrcaUninstallSlotKind([entry.state], running)
-  const canRetry = model.phase === 'done' && isOrcaUninstallProblem(entry.state)
+    model.retrying.has(loftUninstallRetryKey('ssh-hosts', entry.hostId))
+  const kind = getLoftUninstallSlotKind([entry.state], running)
+  const canRetry = model.phase === 'done' && isLoftUninstallProblem(entry.state)
   const action = canRetry ? (
     <Button
       variant="outline"

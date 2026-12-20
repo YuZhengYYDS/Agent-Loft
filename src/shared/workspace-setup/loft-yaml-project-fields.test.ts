@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { parseOrcaYaml } from './loft-yaml'
+import { parseLoftYaml } from './loft-yaml'
 
 describe('parseOrcaYaml project fields', () => {
   it('parses initialize, refresh, commands, worktree.include, and names-only secrets', () => {
-    const parsed = parseOrcaYaml(`
+    const parsed = parseLoftYaml(`
 scripts:
   initialize: pnpm install --frozen-lockfile
   refresh: pnpm install --offline

@@ -1,29 +1,29 @@
 /** Read snapshot chunks from source storage and verify manifest length/digest. Resume from destination offsets; re-read after lost acknowledgements instead of assuming delivery. This transport-independent driver retires nothing. */
 import type {
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogState,
+  LoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import {
-  decodeOrcadMigrationSnapshotChunk,
-  type OrcadMigrationSnapshotChunkRequest,
-  type OrcadMigrationSnapshotChunkResult
+  decodeLoftdMigrationSnapshotChunk,
+  type LoftdMigrationSnapshotChunkRequest,
+  type LoftdMigrationSnapshotChunkResult
 } from '../../../../shared/loftd-migration/loftd-migration-scrollback'
 import type { Store } from '../../../persistence/loading-store/store'
 
-export type OrcadMigrationSnapshotSource = Pick<Store, 'readOrcadMigrationSourceSnapshotChunk'>
+export type LoftdMigrationSnapshotSource = Pick<Store, 'readLoftdMigrationSourceSnapshotChunk'>
 
-type OrcadMigrationSnapshotDestination = {
-  readState: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogState>
+type LoftdMigrationSnapshotDestination = {
+  readState: (manifest: LoftdMigrationManifest) => Promise<LoftdMigrationCatalogState>
   stageChunk: (
-    request: OrcadMigrationSnapshotChunkRequest
-  ) => Promise<OrcadMigrationSnapshotChunkResult>
+    request: LoftdMigrationSnapshotChunkRequest
+  ) => Promise<LoftdMigrationSnapshotChunkResult>
 }
 
-export async function transferOrcadMigrationSnapshots(args: {
-  source: OrcadMigrationSnapshotSource
-  manifest: OrcadMigrationManifest
-  state: Extract<OrcadMigrationCatalogState, { state: 'staged' }>
-  destination: OrcadMigrationSnapshotDestination
+export async function transferLoftdMigrationSnapshots(args: {
+  source: LoftdMigrationSnapshotSource
+  manifest: LoftdMigrationManifest
+  state: Extract<LoftdMigrationCatalogState, { state: 'staged' }>
+  destination: LoftdMigrationSnapshotDestination
 }): Promise<void> {
   const snapshots = args.manifest.payload.dormantState?.terminalScrollbackSnapshots ?? []
   if (snapshots.length === 0) {
@@ -34,9 +34,9 @@ export async function transferOrcadMigrationSnapshots(args: {
 }
 
 async function sendSnapshots(
-  args: Parameters<typeof transferOrcadMigrationSnapshots>[0],
+  args: Parameters<typeof transferLoftdMigrationSnapshots>[0],
   snapshots: NonNullable<
-    NonNullable<OrcadMigrationManifest['payload']['dormantState']>['terminalScrollbackSnapshots']
+    NonNullable<LoftdMigrationManifest['payload']['dormantState']>['terminalScrollbackSnapshots']
   >
 ): Promise<void> {
   const offsets = new Map(
@@ -48,7 +48,7 @@ async function sendSnapshots(
       throw new Error('orcad_migration_snapshot_transfer_unsupported')
     }
     while (offset < snapshot.byteLength) {
-      const chunk = args.source.readOrcadMigrationSourceSnapshotChunk(
+      const chunk = args.source.readLoftdMigrationSourceSnapshotChunk(
         args.manifest,
         snapshot.ref,
         offset
@@ -56,14 +56,14 @@ async function sendSnapshots(
       if (chunk.totalBytes !== snapshot.byteLength || !chunk.bytesBase64) {
         throw new Error('orcad_migration_source_snapshot_changed')
       }
-      const request: OrcadMigrationSnapshotChunkRequest = {
+      const request: LoftdMigrationSnapshotChunkRequest = {
         migrationId: args.manifest.migrationId,
         manifestSha256: args.manifest.manifestSha256,
         ref: snapshot.ref,
         offset,
         bytesBase64: chunk.bytesBase64
       }
-      const expectedOffset = offset + decodeOrcadMigrationSnapshotChunk(chunk.bytesBase64).length
+      const expectedOffset = offset + decodeLoftdMigrationSnapshotChunk(chunk.bytesBase64).length
       offset = await stageChunkWithRecovery(args, request, expectedOffset)
     }
   }
@@ -78,8 +78,8 @@ async function sendSnapshots(
 }
 
 async function stageChunkWithRecovery(
-  args: { manifest: OrcadMigrationManifest; destination: OrcadMigrationSnapshotDestination },
-  request: OrcadMigrationSnapshotChunkRequest,
+  args: { manifest: LoftdMigrationManifest; destination: LoftdMigrationSnapshotDestination },
+  request: LoftdMigrationSnapshotChunkRequest,
   expectedOffset: number
 ): Promise<number> {
   try {

@@ -6,8 +6,8 @@ import { dirname, join } from 'node:path'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { profileStateDatabaseFile } from '../../shared/loft-profiles/profile-state-storage-paths'
-import { getOrcaProfileDataFile } from '../loft-profiles/profile-storage-paths'
-import { initializeNewOrcaProfileState } from '../loft-profiles/storage/new-profile-state'
+import { getLoftProfileDataFile } from '../loft-profiles/profile-storage-paths'
+import { initializeNewLoftProfileState } from '../loft-profiles/storage/new-profile-state'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
 import { experimentCohortProps } from '../telemetry/experiment-cohort-props'
 import { commonPropsSchema, validate } from '../telemetry/validator'
@@ -104,8 +104,8 @@ it('enrolls once with a forced background E2E identity and inherits both across 
   await close(reopened)
 
   const root = dirname(options.dataFile)
-  initializeNewOrcaProfileState('secondary', first, root)
-  const inherited = readPersistedState(getOrcaProfileDataFile('secondary', root), 'secondary')
+  initializeNewLoftProfileState('secondary', first, root)
+  const inherited = readPersistedState(getLoftProfileDataFile('secondary', root), 'secondary')
   expect(inherited.settings.telemetry).toMatchObject({
     installId: first?.installId,
     onboardingAgentSurfaceCohort: 'treatment'
@@ -242,7 +242,7 @@ it('validates the arm as common metadata and keeps outcome payload schemas intac
     platform: 'darwin',
     arch: 'arm64',
     os_release: 'test',
-    orca_channel: 'rc'
+    loft_channel: 'rc'
   }
   for (const arm of ['control', 'treatment', undefined, 'invalid']) {
     const telemetry = { ...original }

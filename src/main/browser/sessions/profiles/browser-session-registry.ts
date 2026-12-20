@@ -1,10 +1,10 @@
 import { app, session } from 'electron'
 import { join } from 'node:path'
 import '../../../../shared/loft-profiles/constants'
-import { ORCA_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
+import { LOFT_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
 import {
-  DEFAULT_LOCAL_ORCA_PROFILE_ID,
-  getOrcaProfileBrowserDefaultPartition
+  DEFAULT_LOCAL_LOFT_PROFILE_ID,
+  getLoftProfileBrowserDefaultPartition
 } from '../../../../shared/loft-profiles/loft-profiles'
 import type {
   BrowserSessionProfile,
@@ -49,7 +49,7 @@ import { isBrowserExtensionSupportEnabled } from '../../extensions/browser-exten
 type ExtensionIdListUpdate = (byProfile: Record<string, string[]>) => Record<string, string[]>
 
 export type BrowserSessionRegistryProfileOptions = {
-  orcaProfileId: string
+  loftProfileId: string
   profileDirectory: string
 }
 
@@ -58,9 +58,9 @@ export type BrowserSessionRegistryProfileOptions = {
 class BrowserSessionRegistry {
   private readonly profiles = new BrowserSessionProfileMap()
   private readonly lazyInit = new BrowserSessionLazyInitializer(this.profiles)
-  private activeOrcaProfileId = DEFAULT_LOCAL_ORCA_PROFILE_ID
+  private activeOrcaProfileId = DEFAULT_LOCAL_LOFT_PROFILE_ID
   private metadataPathOverride: string | null = null
-  private defaultPartition = ORCA_BROWSER_PARTITION
+  private defaultPartition = LOFT_BROWSER_PARTITION
   // Why: profiles change from IPC, the CLI and managed-profile owners; open windows and paired clients only learn of it here.
   onProfilesChanged: (() => void) | null = null
   onProfileDeleted: ((profileId: string) => Promise<void>) | null = null
@@ -70,12 +70,12 @@ class BrowserSessionRegistry {
     this.resetDefaultProfile(null)
   }
 
-  configureForOrcaProfile(
+  configureForLoftProfile(
     options: BrowserSessionRegistryProfileOptions
   ): BrowserSessionMeta | undefined {
-    this.activeOrcaProfileId = options.orcaProfileId
+    this.activeOrcaProfileId = options.loftProfileId
     this.metadataPathOverride = join(options.profileDirectory, BROWSER_SESSION_META_FILE_NAME)
-    this.defaultPartition = getOrcaProfileBrowserDefaultPartition(options.orcaProfileId)
+    this.defaultPartition = getLoftProfileBrowserDefaultPartition(options.loftProfileId)
     this.profiles.clear()
     this.lazyInit.reset()
     const meta = this.loadPersistedMeta()

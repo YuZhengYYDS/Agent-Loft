@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { antigravityHostAccountHome } from './antigravity-host-acp'
-import { antigravityAgyOrcaAccountHome } from './antigravity-agy-loft-home'
+import { antigravityAgyLoftAccountHome } from './antigravity-agy-loft-home'
 import { AntigravityAccountService } from './native-account-service'
 import type { AntigravityAccountVault } from './native-account-store'
 import { antigravityChatCanSwitchAccount } from './antigravity-chat-can-switch-account'
@@ -93,9 +93,9 @@ it('offers a switch only for a host chat on agy’s Google login with another sa
 })
 
 it('offers a switch for an Orca-home chat only while its saved method uses agy’s Google login', async () => {
-  const orcaHome = chat({ accountHome: antigravityAgyOrcaAccountHome('/data/orca') })
+  const loftHome = chat({ accountHome: antigravityAgyLoftAccountHome('/data/orca') })
   const method = async (savedChatAuth: unknown) =>
-    antigravityChatCanSwitchAccount(orcaHome, sources(twoAccounts, savedChatAuth).sources)
+    antigravityChatCanSwitchAccount(loftHome, sources(twoAccounts, savedChatAuth).sources)
 
   expect(
     await method({ method: 'oauth-business', gcpProject: 'p', gcpLocation: 'us-central1' })

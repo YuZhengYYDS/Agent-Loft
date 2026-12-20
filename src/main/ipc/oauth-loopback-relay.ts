@@ -15,7 +15,7 @@ import {
   type HeldLoopbackReturn,
   type LoopbackBindHost
 } from '../loft-profiles/cloud-auth/loopback-callback'
-import { orcaCallbackReceivedPage } from '../loft-profiles/cloud-auth/profile-cloud-callback-page'
+import { loftCallbackReceivedPage } from '../loft-profiles/cloud-auth/profile-cloud-callback-page'
 import {
   oauthLoopbackHoldPendingHtml,
   oauthLoopbackOutcomeHtml,
@@ -191,7 +191,7 @@ export function createOauthLoopbackRelay(holdMs = HOLD_MS) {
       signal: controller.signal,
       errors: RELAY_ERRORS,
       hold: {
-        received: orcaCallbackReceivedPage(),
+        received: loftCallbackReceivedPage(),
         pending: oauthLoopbackHoldPendingHtml(),
         ms: holdMs
       },

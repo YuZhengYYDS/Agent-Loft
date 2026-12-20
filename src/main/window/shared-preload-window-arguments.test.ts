@@ -7,7 +7,7 @@ vi.mock('../startup/main-process-state', () => ({ mainProcessState: { isServeMod
 vi.mock('../wsl/host-lifecycle/wsl-host-gate', () => ({ wslHostsWindowArguments: () => [] }))
 vi.mock('../../shared/backend/desktop-core-owner-switch', async (importOriginal) => ({
   ...(await importOriginal<typeof Owner>()),
-  ORCA_DESKTOP_CORE_OWNER_IS_BACKEND: true
+  LOFT_DESKTOP_CORE_OWNER_IS_BACKEND: true
 }))
 
 it('keeps serve windows main-owned even with backend ownership requested', () => {

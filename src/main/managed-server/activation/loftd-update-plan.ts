@@ -1,22 +1,22 @@
-import type { OrcadActivationRecord } from './loftd-activation-record'
+import type { LoftdActivationRecord } from './loftd-activation-record'
 import {
-  ORCAD_UPDATE_CHATS_RUNNING_CODE,
-  ORCAD_UPDATE_CHATS_UNCOUNTED_CODE
+  LOFTD_UPDATE_CHATS_RUNNING_CODE,
+  LOFTD_UPDATE_CHATS_UNCOUNTED_CODE
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
-  describeOrcadLiveWork,
-  isAnsweredOrcadTerminalCensus,
-  type OrcadTerminalCensus
+  describeLoftdLiveWork,
+  isAnsweredLoftdTerminalCensus,
+  type LoftdTerminalCensus
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import {
-  assessOrcadLiveDaemonCrossing,
+  assessLoftdLiveDaemonCrossing,
   describeDaemonProtocols
 } from './loftd-daemon-protocol-crossing'
 
-import type { OrcadDaemonProtocolFacts } from './loftd-daemon-protocol-crossing'
+import type { LoftdDaemonProtocolFacts } from './loftd-daemon-protocol-crossing'
 import { planPastStoppedIncumbent } from './loftd-stopped-incumbent-plan'
 
-export type OrcadUpdateDecision =
+export type LoftdUpdateDecision =
   | { action: 'noop'; reason: string }
   | {
       action: 'proceed'
@@ -25,7 +25,7 @@ export type OrcadUpdateDecision =
     }
   | {
       action: 'defer'
-      code: OrcadUpdateDeferCode
+      code: LoftdUpdateDeferCode
       reason: string
       /** Full force may pass this: an answered, uncounted census, once the candidate proves no daemon. */
       forceable?: true
@@ -33,9 +33,9 @@ export type OrcadUpdateDecision =
 
 /** A recount that lost the first census's in-process count cannot show no in-process terminal is starting. */
 export function recountLostInProcessCount(
-  first: OrcadTerminalCensus,
-  recounted: OrcadTerminalCensus
-): OrcadUpdateDecision | null {
+  first: LoftdTerminalCensus,
+  recounted: LoftdTerminalCensus
+): LoftdUpdateDecision | null {
   return typeof first.inProcessSessions === 'number' &&
     typeof recounted.inProcessSessions !== 'number'
     ? {
@@ -49,27 +49,27 @@ export function recountLostInProcessCount(
 }
 
 /** `live-terminals` passes only a counted live-terminal deferral, never an uncounted census. */
-export type OrcadUpdateForce = boolean | 'live-terminals'
+export type LoftdUpdateForce = boolean | 'live-terminals'
 
-export type OrcadUpdateDeferCode =
+export type LoftdUpdateDeferCode =
   | 'orcad_update_terminals_running'
   | 'orcad_update_terminal_census_unavailable'
   | 'orcad_update_strands_live_terminals'
   | 'orcad_update_daemon_protocol_unverifiable'
   | 'orcad_update_ends_in_process_terminals'
-  | typeof ORCAD_UPDATE_CHATS_RUNNING_CODE
-  | typeof ORCAD_UPDATE_CHATS_UNCOUNTED_CODE
+  | typeof LOFTD_UPDATE_CHATS_RUNNING_CODE
+  | typeof LOFTD_UPDATE_CHATS_UNCOUNTED_CODE
 
 /** Defer live-session mixed-build pairs unless the operator chooses force; force cannot authorize an unsupported daemon protocol. */
-export function planOrcadUpdate(input: {
-  record: OrcadActivationRecord
+export function planLoftdUpdate(input: {
+  record: LoftdActivationRecord
   candidateVersion: string
-  census: OrcadTerminalCensus
-  candidateDaemonProtocol: OrcadDaemonProtocolFacts
+  census: LoftdTerminalCensus
+  candidateDaemonProtocol: LoftdDaemonProtocolFacts
   /** Daemon generations the candidate found alive on the host; consulted when the census cannot name them, or under force when it is uncounted. */
   hostDaemonProtocols?: readonly number[]
-  force?: OrcadUpdateForce
-}): OrcadUpdateDecision {
+  force?: LoftdUpdateForce
+}): LoftdUpdateDecision {
   if (input.record.active === input.candidateVersion) {
     return {
       action: 'noop',
@@ -91,7 +91,7 @@ export function planOrcadUpdate(input: {
         'then update.'
     }
   }
-  const crossing = assessOrcadLiveDaemonCrossing(
+  const crossing = assessLoftdLiveDaemonCrossing(
     input.census,
     input.candidateDaemonProtocol,
     input.hostDaemonProtocols
@@ -118,7 +118,7 @@ export function planOrcadUpdate(input: {
     input.census.liveRelays !== null &&
     input.force === true &&
     input.hostDaemonProtocols?.length === 0 &&
-    isAnsweredOrcadTerminalCensus(input.census)
+    isAnsweredLoftdTerminalCensus(input.census)
   ) {
     return {
       action: 'proceed',
@@ -135,7 +135,7 @@ export function planOrcadUpdate(input: {
   const forceable =
     liveSessions === null &&
     input.census.liveRelays !== null &&
-    isAnsweredOrcadTerminalCensus(input.census)
+    isAnsweredLoftdTerminalCensus(input.census)
   // A census that never reached a daemon names the check that blocked it, not a silent daemon (#51014).
   if (liveSessions === null && input.census.unansweredBecause && input.force !== true) {
     return {
@@ -190,7 +190,7 @@ export function planOrcadUpdate(input: {
   if (liveSessions > 0 && typeof chats === 'number' && chats > 0 && input.force !== true) {
     return {
       action: 'defer',
-      code: ORCAD_UPDATE_CHATS_RUNNING_CODE,
+      code: LOFTD_UPDATE_CHATS_RUNNING_CODE,
       reason:
         `${chats} chat${chats === 1 ? ' runs' : 's run'} on this host, and restarting its server ` +
         'would end their current turns. Update when they finish.'
@@ -201,7 +201,7 @@ export function planOrcadUpdate(input: {
   if (liveSessions > 0 && typeof chats !== 'number' && input.force !== true) {
     return {
       action: 'defer',
-      code: ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
+      code: LOFTD_UPDATE_CHATS_UNCOUNTED_CODE,
       reason:
         'This host’s server did not report whether chats run on it, and restarting it would ' +
         'end their current turns. Update when the host is idle.'
@@ -212,7 +212,7 @@ export function planOrcadUpdate(input: {
       action: 'defer',
       code: 'orcad_update_terminals_running',
       reason:
-        `This host has ${describeOrcadLiveWork(liveSessions, input.census.liveRelays)}. ` +
+        `This host has ${describeLoftdLiveWork(liveSessions, input.census.liveRelays)}. ` +
         'The restart would not kill them — the daemon is preserved — but the host would run ' +
         `orcad ${input.candidateVersion} against a daemon forked from ` +
         `${input.record.active ?? 'the previous build'} until they all exit. Update when the ` +
@@ -224,7 +224,7 @@ export function planOrcadUpdate(input: {
       action: 'proceed',
       preservesLiveDaemon: true,
       notes: [
-        `Forced with ${describeOrcadLiveWork(liveSessions, input.census.liveRelays)}. They survive ` +
+        `Forced with ${describeLoftdLiveWork(liveSessions, input.census.liveRelays)}. They survive ` +
           'the restart on the existing daemon; the outgoing version directory stays pinned ' +
           'against GC because that daemon was forked from it.'
       ]

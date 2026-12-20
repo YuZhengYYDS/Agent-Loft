@@ -5,7 +5,7 @@ import { piMcpServersConfig, piMcpServersExtensionSource } from '../../bots/bot-
 import {
   getDefaultPiAgentDir,
   ORCA_MANAGED_EXTENSION_MARKER,
-  withOrcaManagedExtensionMarker
+  withLoftManagedExtensionMarker
 } from '../../pi/managed-extensions/titlebar-extension-service'
 import { writePluginFileAtomically } from '../../plugins/installation/plugin-atomic-file-write'
 import {
@@ -28,7 +28,7 @@ const PI_TERMINAL_MCP_EXTENSION_FILE = 'orca-mcp-servers.ts'
 async function installPiMcpExtension(agentDir: string): Promise<boolean> {
   const dir = join(agentDir, 'extensions')
   const path = join(dir, PI_TERMINAL_MCP_EXTENSION_FILE)
-  const source = withOrcaManagedExtensionMarker(
+  const source = withLoftManagedExtensionMarker(
     piMcpServersExtensionSource(PI_TERMINAL_MCP_SERVERS_ENV)
   )
   try {

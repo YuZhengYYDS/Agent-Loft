@@ -8,15 +8,15 @@ import { readPowerShellProfileEnvValues } from '../../../pty/shell-startup/power
 
 export function hasCustomCodexHomeOverride(env: NodeJS.ProcessEnv = process.env): boolean {
   const codexHome = env.CODEX_HOME?.trim()
-  const orcaCodexHome = (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)?.trim()
+  const loftCodexHome = (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)?.trim()
   const normalizedCodexHome = codexHome ? normalizePathForComparison(codexHome) : undefined
-  const normalizedOrcaCodexHome = orcaCodexHome
-    ? normalizePathForComparison(orcaCodexHome)
+  const normalizedLoftCodexHome = loftCodexHome
+    ? normalizePathForComparison(loftCodexHome)
     : undefined
   // Custom native homes need ownership tracking before Orca can safely mutate and clean them.
   return Boolean(
     normalizedCodexHome &&
-    normalizedCodexHome !== normalizedOrcaCodexHome &&
+    normalizedCodexHome !== normalizedLoftCodexHome &&
     normalizedCodexHome !== normalizePathForComparison(getSystemCodexHomePath())
   )
 }

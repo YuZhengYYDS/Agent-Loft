@@ -1,13 +1,13 @@
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import type {
-  OrcadMigrationManifest,
-  OrcadMigrationStagedCatalog
+  LoftdMigrationManifest,
+  LoftdMigrationStagedCatalog
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
-import { collectOrcadMigrationSessionEntityOwners } from '../destination/loftd-destination-workspace-session'
+import { collectLoftdMigrationSessionEntityOwners } from '../destination/loftd-destination-workspace-session'
 
-export function assertOrcadMigrationStagedCatalogClaims(
-  manifest: OrcadMigrationManifest,
-  staged: readonly OrcadMigrationStagedCatalog[]
+export function assertLoftdMigrationStagedCatalogClaims(
+  manifest: LoftdMigrationManifest,
+  staged: readonly LoftdMigrationStagedCatalog[]
 ): void {
   const requested = catalogClaims(manifest)
   for (const entry of staged) {
@@ -25,7 +25,7 @@ export function assertOrcadMigrationStagedCatalogClaims(
   }
 }
 
-function catalogClaims(manifest: OrcadMigrationManifest): Set<string> {
+function catalogClaims(manifest: LoftdMigrationManifest): Set<string> {
   const { payload } = manifest
   const claims = new Set<string>()
   for (const repo of payload.repositories) {
@@ -50,7 +50,7 @@ function catalogClaims(manifest: OrcadMigrationManifest): Set<string> {
       for (const tabId of Object.keys(dormant.workspaceSession.terminalLayoutsByTabId ?? {})) {
         claims.add(`session:terminal-layout:${tabId}`)
       }
-      for (const entity of collectOrcadMigrationSessionEntityOwners(
+      for (const entity of collectLoftdMigrationSessionEntityOwners(
         dormant.workspaceSession
       ).keys()) {
         claims.add(`session:${entity}`)

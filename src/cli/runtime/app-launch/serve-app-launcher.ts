@@ -5,7 +5,7 @@ import { appImageEphemeralRootOf } from '../../../shared/desktop-distribution/ap
 import { isRunnableCommand } from '../../../shared/shell/command-resolution/cli-fs-reads'
 
 /** A remote server’s Node-based CLI cannot start a local app server. */
-export function canStartOrcaServer(env: NodeJS.ProcessEnv): boolean {
+export function canStartLoftServer(env: NodeJS.ProcessEnv): boolean {
   const override = env.AGENT_LOFT_APP_EXECUTABLE ?? env.ORCA_APP_EXECUTABLE
   return (
     (typeof override === 'string' && override.trim().length > 0) || env.ELECTRON_RUN_AS_NODE === '1'
@@ -82,7 +82,7 @@ export function resolveServiceCommand(
   }
   throw new RuntimeClientError(
     'cli_not_found',
-    canStartOrcaServer(deps.env)
+    canStartLoftServer(deps.env)
       ? `Could not find the \`${name}\` command on PATH. Install it from Agent Loft Settings, or pass --command <absolute path>.`
       : serverOnlyServiceInstallMessage(deps.platform)
   )

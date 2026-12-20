@@ -1,14 +1,14 @@
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import type { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { buildServePairingReadiness } from '../../server/serve-pairing-readiness'
-import type { OrcadHealth } from '../diagnostics/loftd-health'
-import type { OrcadOptions } from './loftd-start-contract'
+import type { LoftdHealth } from '../diagnostics/loftd-health'
+import type { LoftdOptions } from './loftd-start-contract'
 
-export async function buildOrcadServeReadiness(input: {
-  options: OrcadOptions
+export async function buildLoftdServeReadiness(input: {
+  options: LoftdOptions
   runtimeId: string
-  rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
-  collectHealth: () => Promise<OrcadHealth>
+  rpc: Pick<LoftRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
+  collectHealth: () => Promise<LoftdHealth>
 }): Promise<ServeReadiness> {
   return {
     runtimeId: input.runtimeId,

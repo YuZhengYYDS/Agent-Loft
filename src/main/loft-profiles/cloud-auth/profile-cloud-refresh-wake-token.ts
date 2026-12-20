@@ -1,5 +1,5 @@
 // The wake token a sign-in refresh asks for with this install's id (the invite wake socket's only key).
-import type { OrcaCloudWakeToken } from '../cloud-session/profile-cloud-session-exchange'
+import type { LoftCloudWakeToken } from '../cloud-session/profile-cloud-session-exchange'
 
 // The cloud's per-install id format; anything else is refused, so it is never sent.
 const MACHINE_ID = /^[A-Za-z0-9_-]{16,64}$/
@@ -11,7 +11,7 @@ export function wakeTokenRequest(machineId: string | null | undefined): { machin
 }
 
 /** Read leniently: a missing or malformed wake token is none, and the refresh still counts. */
-export function readWakeToken(value: unknown): OrcaCloudWakeToken | undefined {
+export function readWakeToken(value: unknown): LoftCloudWakeToken | undefined {
   if (!value || typeof value !== 'object' || !('token' in value) || !('expiresAt' in value)) {
     return undefined
   }

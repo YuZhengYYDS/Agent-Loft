@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { isOrcaAccountSelfDeleteAvailable } from '../../../shared/loft-profiles/account-deletion'
+import { isLoftAccountSelfDeleteAvailable } from '../../../shared/loft-profiles/account-deletion'
 import {
   AccountDeletionRequestError,
-  fetchOrcaAccountDeletionPreview,
+  fetchLoftAccountDeletionPreview,
   normalizeAccountDeletionPreview,
-  startOrcaAccountDeletion
+  startLoftAccountDeletion
 } from './account-deletion-client'
 
 const CONFIG = { apiBaseUrl: 'https://login.onorca.dev' }
@@ -35,7 +35,7 @@ describe('account-deletion-client', () => {
       })
     )
 
-    const preview = await fetchOrcaAccountDeletionPreview(CONFIG, SESSION, fetchMock)
+    const preview = await fetchLoftAccountDeletionPreview(CONFIG, SESSION, fetchMock)
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const [url, init] = fetchMock.mock.calls[0]
@@ -72,7 +72,7 @@ describe('account-deletion-client', () => {
       })
     )
 
-    const preview = await fetchOrcaAccountDeletionPreview(CONFIG, SESSION, fetchMock)
+    const preview = await fetchLoftAccountDeletionPreview(CONFIG, SESSION, fetchMock)
 
     expect(preview).toEqual({
       email: 'jane@example.com',
@@ -118,7 +118,7 @@ describe('account-deletion-client', () => {
   it('posts trimmed email with the main-process refreshToken and parses deleting and started_with_problem', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse(202, { status: 'deleting' }))
 
-    const result = await startOrcaAccountDeletion(
+    const result = await startLoftAccountDeletion(
       CONFIG,
       SESSION,
       '  jane@example.com  ',
@@ -143,7 +143,7 @@ describe('account-deletion-client', () => {
       jsonResponse(202, { status: 'started_with_problem' })
     )
     await expect(
-      startOrcaAccountDeletion(CONFIG, SESSION, 'jane@example.com', problemFetch)
+      startLoftAccountDeletion(CONFIG, SESSION, 'jane@example.com', problemFetch)
     ).resolves.toEqual({ status: 'started_with_problem' })
   })
 
@@ -152,7 +152,7 @@ describe('account-deletion-client', () => {
       jsonResponse(409, { error: 'blocked', blockerReason: 'team' })
     )
     await expect(
-      startOrcaAccountDeletion(CONFIG, SESSION, 'jane@example.com', blockedFetch)
+      startLoftAccountDeletion(CONFIG, SESSION, 'jane@example.com', blockedFetch)
     ).rejects.toMatchObject({
       statusCode: 409,
       errorCode: 'blocked',
@@ -163,7 +163,7 @@ describe('account-deletion-client', () => {
       async () =>
         new Response('<html>502</html>', { status: 502, headers: { 'content-type': 'text/html' } })
     )
-    const err = await startOrcaAccountDeletion(
+    const err = await startLoftAccountDeletion(
       CONFIG,
       SESSION,
       'jane@example.com',
@@ -183,40 +183,40 @@ describe('account-deletion-client', () => {
       persistence: 'encrypted' as const
     }
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLoftAccountSelfDeleteAvailable({
         ...base,
         state: 'connected',
         capabilities: { flags: { 'account.selfDelete': true }, refreshedAt: 1 }
       })
     ).toBe(true)
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLoftAccountSelfDeleteAvailable({
         ...base,
         state: 'connected',
         capabilities: { flags: { billing: true }, refreshedAt: 1 }
       })
     ).toBe(false)
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLoftAccountSelfDeleteAvailable({
         ...base,
         state: 'connected',
         capabilities: { flags: { 'account.selfDelete': false }, refreshedAt: 1 }
       })
     ).toBe(false)
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLoftAccountSelfDeleteAvailable({
         ...base,
         state: 'local',
         capabilities: { flags: { 'account.selfDelete': true }, refreshedAt: 1 }
       })
     ).toBe(false)
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLoftAccountSelfDeleteAvailable({
         ...base,
         state: 'reconnect-required',
         capabilities: { flags: { 'account.selfDelete': true }, refreshedAt: 1 }
       })
     ).toBe(false)
-    expect(isOrcaAccountSelfDeleteAvailable(null)).toBe(false)
+    expect(isLoftAccountSelfDeleteAvailable(null)).toBe(false)
   })
 })

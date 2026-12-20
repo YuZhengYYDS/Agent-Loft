@@ -3,18 +3,18 @@ import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quo
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { ORCAD_PID_FILENAME } from './loftd-remote-host-support'
 
-export const ORCAD_LAUNCH_SSH_SESSION_FILENAME = '.orcad-launch-ssh-session'
+export const LOFTD_LAUNCH_SSH_SESSION_FILENAME = '.orcad-launch-ssh-session'
 
 const LOCAL_NETWORK_PRIVACY_MAJOR = 15
 // Bounds the ancestor walk; real chains are a few processes deep.
 const MAX_ANCESTOR_DEPTH = 32
 
-export function recordsOrcadLaunchSshSession(host: RemoteHostPlatform): boolean {
+export function recordsLoftdLaunchSshSession(host: RemoteHostPlatform): boolean {
   return host.os === 'darwin'
 }
 
 /** Choose the nearest sshd ancestor, which exits with this session; a listener farther up would remain alive. */
-export function orcadSshSessionAncestorShellFunction(): string {
+export function loftdSshSessionAncestorShellFunction(): string {
   return (
     'orcad_ssh_session() { orcad_sp=$1; orcad_si=0; ' +
     `while [ "$orcad_si" -lt ${MAX_ANCESTOR_DEPTH} ]; do ` +
@@ -30,15 +30,15 @@ export function orcadSshSessionAncestorShellFunction(): string {
 }
 
 /** Capture before detach without failing launch. */
-export function captureOrcadLaunchSshSessionCommand(): string {
+export function captureLoftdLaunchSshSessionCommand(): string {
   return (
-    `${orcadSshSessionAncestorShellFunction()} ` +
+    `${loftdSshSessionAncestorShellFunction()} ` +
     'orcad_session=$(orcad_ssh_session "$$" 2>/dev/null) || orcad_session=;'
   )
 }
 
 function recordPath(host: RemoteHostPlatform, userDataDir: string): string {
-  return quotePosixShell(joinRemotePath(host, userDataDir, ORCAD_LAUNCH_SSH_SESSION_FILENAME))
+  return quotePosixShell(joinRemotePath(host, userDataDir, LOFTD_LAUNCH_SSH_SESSION_FILENAME))
 }
 
 /** Return 0 for this root's live daemon, 1 for absence, 2 for unreadable argv; PID files alone may name recycled processes. */
@@ -57,7 +57,7 @@ function liveDaemonShellFunction(host: RemoteHostPlatform, userDataDir: string):
 }
 
 /** After recording $!, preserve the live daemon's earlier session; otherwise record this launch's session. */
-export function writeOrcadLaunchSshSessionCommand(
+export function writeLoftdLaunchSshSessionCommand(
   host: RemoteHostPlatform,
   userDataDir: string
 ): string {
@@ -77,7 +77,7 @@ export function writeOrcadLaunchSshSessionCommand(
   )
 }
 
-export function orcadLaunchSshSessionProbeCommand(
+export function loftdLaunchSshSessionProbeCommand(
   host: RemoteHostPlatform,
   remoteInstallDir: string,
   userDataDir: string
@@ -104,14 +104,14 @@ export function orcadLaunchSshSessionProbeCommand(
 }
 
 /** `not-recorded` covers older launches and clients: the condition is unknown, never assumed. */
-export type OrcadLaunchSshSession =
+export type LoftdLaunchSshSession =
   | 'live'
   | 'exited'
   | 'unverifiable'
   | 'not-recorded'
   | 'not-applicable'
 
-export function parseOrcadLaunchSshSession(output: string): OrcadLaunchSshSession {
+export function parseLoftdLaunchSshSession(output: string): LoftdLaunchSshSession {
   switch (output.trim().split('\n').pop()?.trim() ?? '') {
     case 'LIVE':
       return 'live'

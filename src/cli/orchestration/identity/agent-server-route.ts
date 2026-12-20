@@ -26,7 +26,7 @@ function serverSelector(
 }
 
 /** Only an agent its own Orca verifies counts; a person's shell keeps --environment = run it there. */
-async function isOrcaVerifiedAgent(): Promise<boolean> {
+async function isLoftVerifiedAgent(): Promise<boolean> {
   if (
     !readInjectedAgentSessionId() &&
     !(process.env.AGENT_LOFT_AGENT_LAUNCH_TOKEN ?? process.env.ORCA_AGENT_LAUNCH_TOKEN)?.trim()
@@ -71,7 +71,7 @@ export async function refuseAgentServerRoute(
     return
   }
   const server = serverSelector(ctx.flags)
-  if (!server || !(await isOrcaVerifiedAgent())) {
+  if (!server || !(await isLoftVerifiedAgent())) {
     return
   }
   const { name, route } = server

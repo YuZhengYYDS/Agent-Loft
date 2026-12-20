@@ -25,7 +25,7 @@ import {
   markRuntimeEnvironmentManuallyDisconnected
 } from '../../../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
 import { journalRowDeclaresMore } from '../../../native-chat/agent-session-journal/durable-rows/journal-storage-row-schema'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import {
   pairedOrchestrationPeers,
   type OrchestrationEnvironmentTransport
@@ -89,7 +89,7 @@ function pairedFixture(
   const replacement = makePairing('replacement-id', 2)
   const store = { environments: options.ambiguous ? [initial, replacement] : [initial] }
   const methods: string[] = []
-  const destinationRuntime = new OrcaRuntimeService(null)
+  const destinationRuntime = new LoftRuntimeService(null)
   vi.spyOn(destinationRuntime.bots, 'enabled').mockReturnValue(!options.off)
   vi.spyOn(destinationRuntime.bots, 'list').mockReturnValue(
     options.taken ? [makeTestBot({ name: name.toUpperCase() })] : []
@@ -178,7 +178,7 @@ function pairedFixture(
       return response
     }
   }
-  const runtime = new OrcaRuntimeService(null, undefined, {
+  const runtime = new LoftRuntimeService(null, undefined, {
     orchestrationEnvironmentTransport: transport
   })
   vi.spyOn(runtime.bots, 'list').mockReturnValue([

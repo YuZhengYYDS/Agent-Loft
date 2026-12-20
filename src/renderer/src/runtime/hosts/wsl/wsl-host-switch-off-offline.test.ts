@@ -22,7 +22,7 @@ const wslEnvironment: PublicKnownRuntimeEnvironment = {
   runtimeId: 'rt-wsl-1',
   endpoints: [{ id: 'ws', kind: 'websocket', label: 'WebSocket', endpoint: 'ws://127.0.0.1:1' }],
   preferredEndpointId: 'ws',
-  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 1, remotePort: 1 }
+  loftdDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 1, remotePort: 1 }
 }
 
 const movedRepo: Repo = {

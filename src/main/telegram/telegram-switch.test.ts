@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/loft-profiles/loft-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../shared/loft-profiles/loft-profiles'
+import { LOFT_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/loft-profiles/loft-cloud-capabilities'
+import { createDefaultLocalLoftProfile } from '../../shared/loft-profiles/loft-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -17,12 +17,12 @@ const identity = {
   email: 'tester@example.test',
   linkedAt: 1
 }
-const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
+const profile = { ...createDefaultLocalLoftProfile(1), cloud: identity }
 
 /** `null` signs out; `undefined` signs in without the flag. */
 async function setFlag(flagValue: boolean | null | undefined): Promise<void> {
   const flags: Record<string, boolean> =
-    typeof flagValue === 'boolean' ? { [ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG]: flagValue } : {}
+    typeof flagValue === 'boolean' ? { [LOFT_CLOUD_TELEGRAM_CONNECTOR_FLAG]: flagValue } : {}
   const session = {
     accessToken: 'access',
     refreshToken: 'refresh',

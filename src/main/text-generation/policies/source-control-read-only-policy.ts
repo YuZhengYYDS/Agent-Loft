@@ -50,7 +50,7 @@ async function recipeFile(
       distro,
       loginPath: 'preferred',
       ...(home !== undefined
-        ? { env: { AGENT_LOFT_TEXT_TASK_HOME: home, ORCA_TEXT_TASK_HOME: home } }
+        ? { env: { AGENT_LOFT_TEXT_TASK_HOME: home, LOFT_TEXT_TASK_HOME: home } }
         : {}),
       script: `${prelude}cd ${words[0]} || exit 1; set -- ${words[1]}; if [ "\${AGENT_LOFT_TEXT_TASK_HOME+x}" ]; then HOME=$AGENT_LOFT_TEXT_TASK_HOME; fi; case "$1" in "~/"*) file=$HOME/\${1#??} ;; *) file=$1 ;; esac; cat -- "$file"`,
       timeoutMs: 10_000,

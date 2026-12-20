@@ -5,9 +5,9 @@ import { waitForStartupPhases } from './startup-phase-wait'
  * declares it (`requires`); the dispatcher waits a bounded time, then refuses retryably. Hosts that
  * never install a readiness (the desktop) have every feature open.
  */
-export type OrcadFeature = 'accounts' | 'sessionSearch' | 'orchestration' | 'unshownPlacement'
+export type LoftdFeature = 'accounts' | 'sessionSearch' | 'orchestration' | 'unshownPlacement'
 
-export const ORCAD_FEATURES: readonly OrcadFeature[] = [
+export const LOFTD_FEATURES: readonly LoftdFeature[] = [
   'accounts',
   'sessionSearch',
   'orchestration',
@@ -15,12 +15,12 @@ export const ORCAD_FEATURES: readonly OrcadFeature[] = [
 ]
 
 // Long enough to ride out a cold start; short enough that a caller's own retry takes over.
-export const ORCAD_FEATURE_WAIT_MS = 10_000
+export const LOFTD_FEATURE_WAIT_MS = 10_000
 
-export class OrcadFeatureReadiness {
-  private readonly pending = new Map<OrcadFeature, { opened: Promise<void>; open: () => void }>()
+export class LoftdFeatureReadiness {
+  private readonly pending = new Map<LoftdFeature, { opened: Promise<void>; open: () => void }>()
 
-  constructor(closed: readonly OrcadFeature[] = []) {
+  constructor(closed: readonly LoftdFeature[] = []) {
     for (const feature of closed) {
       let open!: () => void
       const opened = new Promise<void>((resolve) => {
@@ -30,11 +30,11 @@ export class OrcadFeatureReadiness {
     }
   }
 
-  isOpen(feature: OrcadFeature): boolean {
+  isOpen(feature: LoftdFeature): boolean {
     return !this.pending.has(feature)
   }
 
-  open(feature: OrcadFeature): void {
+  open(feature: LoftdFeature): void {
     this.pending.get(feature)?.open()
     this.pending.delete(feature)
   }
@@ -44,7 +44,7 @@ export class OrcadFeatureReadiness {
    * 'aborted' as soon as any signal aborts (the client went away).
    */
   waitFor(
-    features: readonly OrcadFeature[],
+    features: readonly LoftdFeature[],
     timeoutMs: number,
     signals: readonly (AbortSignal | undefined)[] = []
   ): Promise<'ready' | 'timeout' | 'aborted'> {
@@ -54,31 +54,31 @@ export class OrcadFeatureReadiness {
 }
 
 // One runtime per orcad process; the desktop's never installs one, so all features read open.
-let current = new OrcadFeatureReadiness()
+let current = new LoftdFeatureReadiness()
 
-export function orcadFeatureReadiness(): OrcadFeatureReadiness {
+export function loftdFeatureReadiness(): LoftdFeatureReadiness {
   return current
 }
 
 /** orcad startup: every feature starts closed and opens where its phase finishes. */
-export function installOrcadFeatureReadiness(): OrcadFeatureReadiness {
-  current = new OrcadFeatureReadiness(ORCAD_FEATURES)
+export function installLoftdFeatureReadiness(): LoftdFeatureReadiness {
+  current = new LoftdFeatureReadiness(LOFTD_FEATURES)
   return current
 }
 
-export function _resetOrcadFeatureReadinessForTests(): void {
-  current = new OrcadFeatureReadiness()
+export function _resetLoftdFeatureReadinessForTests(): void {
+  current = new LoftdFeatureReadiness()
 }
 
 /** A method's startup needs: fixed, or read from its parsed params (an agent launch, not a shell). */
-export type OrcadFeatureRequirement<P = never> =
-  | readonly OrcadFeature[]
-  | ((params: P) => readonly OrcadFeature[])
+export type LoftdFeatureRequirement<P = never> =
+  | readonly LoftdFeature[]
+  | ((params: P) => readonly LoftdFeature[])
 
-export function resolveOrcadFeatureRequirement<P>(
-  requires: OrcadFeatureRequirement<P> | undefined,
+export function resolveLoftdFeatureRequirement<P>(
+  requires: LoftdFeatureRequirement<P> | undefined,
   params: P
-): readonly OrcadFeature[] {
+): readonly LoftdFeature[] {
   return typeof requires === 'function' ? requires(params) : (requires ?? [])
 }
 
@@ -89,9 +89,9 @@ export function resolveOrcadFeatureRequirement<P>(
  * left (a streaming handler's close cleanup would never fire; a retried mutation would run twice).
  */
 export function rpcMethodFeatureWait(
-  requires: readonly OrcadFeature[],
+  requires: readonly LoftdFeature[],
   signals: readonly (AbortSignal | undefined)[] = [],
-  timeoutMs = ORCAD_FEATURE_WAIT_MS
+  timeoutMs = LOFTD_FEATURE_WAIT_MS
 ): Promise<void> | null {
   if (!requires.some((feature) => !current.isOpen(feature))) {
     return null
@@ -104,9 +104,9 @@ export function rpcMethodFeatureWait(
 }
 
 /** Adds `feature` to each method of a family, e.g. every `orchestration.*` method. */
-export function requiringOrcadFeature<
-  M extends { readonly requires?: OrcadFeatureRequirement<never> }
->(feature: OrcadFeature, methods: readonly M[]): M[] {
+export function requiringLoftdFeature<
+  M extends { readonly requires?: LoftdFeatureRequirement<never> }
+>(feature: LoftdFeature, methods: readonly M[]): M[] {
   return methods.map((method) => {
     const own = method.requires
     return {

@@ -2,7 +2,7 @@ import { runLifecycleWriteTransaction } from '../db/lifecycle-write-transaction-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../db/orchestration-db'
 import { acknowledgeWorkerDock, readWorkerDock, readWorkerDockResult } from './worker-dock-read'
-import { isOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 import { subscribeWorkerDock } from './worker-dock-stream'
 import { refreshWorkerDockActivity, workerDockActivitySource } from './worker-dock-activity'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
@@ -468,12 +468,12 @@ describe('worker dock lifecycle projection', () => {
   })
 
   it('updates a visible source through lifecycle settlement, Clear and restore', async () => {
-    if (!isOrcaSessionId(session)) {
+    if (!isLoftSessionId(session)) {
       throw new Error('Invalid source session')
     }
     const task = db.createTask({ runId: 'run_legacy_local', spec: 'Verify the journal' })
     const { dispatch } = db.createStartingWorkerDispatch({
-      creator: { kind: 'session', orcaSessionId: session },
+      creator: { kind: 'session', loftSessionId: session },
       maxDepth: 10,
       taskId: task.id,
       startOptions: { agent: 'codex' }

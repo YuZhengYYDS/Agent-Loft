@@ -31,12 +31,12 @@ const PluginUpdateAllDialog = lazy(() =>
 
 async function loadPluginUpdateReviewData(
   pluginKeys: readonly string[]
-): Promise<{ entries: PluginListEntry[]; orcaVersion: string | null }> {
-  const [{ pluginListEntryFromInstalled }, plugins, orcaVersion] = await Promise.all([
+): Promise<{ entries: PluginListEntry[]; loftVersion: string | null }> {
+  const [{ pluginListEntryFromInstalled }, plugins, loftVersion] = await Promise.all([
     import('../list/plugin-list-entries'),
     window.api.plugins.list(),
     import('../state/use-plugin-page-navigation')
-      .then(({ readOrcaVersion }) => readOrcaVersion())
+      .then(({ readLoftVersion }) => readLoftVersion())
       .catch(() => null)
   ])
   const wanted = new Set(pluginKeys)
@@ -44,7 +44,7 @@ async function loadPluginUpdateReviewData(
     entries: plugins
       .filter((plugin) => wanted.has(plugin.pluginKey))
       .map((plugin) => pluginListEntryFromInstalled(plugin)),
-    orcaVersion
+    loftVersion
   }
 }
 
@@ -117,7 +117,7 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
   const [loaded, setLoaded] = useState<{
     id: number
     entries: PluginListEntry[]
-    orcaVersion: string | null
+    loftVersion: string | null
   } | null>(null)
   useEffect(() => {
     if (!request) {
@@ -125,7 +125,7 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
     }
     let stale = false
     void loadPluginUpdateReviewData(request.pluginKeys)
-      .then(({ entries, orcaVersion }) => {
+      .then(({ entries, loftVersion }) => {
         if (stale) {
           return
         }
@@ -134,7 +134,7 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
           closePluginUpdateReviewDialog()
           return
         }
-        setLoaded({ id: request.id, entries, orcaVersion })
+        setLoaded({ id: request.id, entries, loftVersion })
       })
       .catch((cause: unknown) => {
         console.warn('[plugins] update review list failed:', cause)
@@ -155,7 +155,7 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
         key={request.id}
         open
         entries={loaded.entries}
-        orcaVersion={loaded.orcaVersion}
+        loftVersion={loaded.loftVersion}
         onClose={closePluginUpdateReviewDialog}
         // Why nothing to reload: main's install events refresh what the rest of Orca shows.
         onUpdated={async () => undefined}

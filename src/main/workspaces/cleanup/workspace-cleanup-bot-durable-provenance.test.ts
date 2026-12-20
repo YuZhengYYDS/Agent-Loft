@@ -24,7 +24,7 @@ import { BotItemsStore } from '../../bots/bot-items-store'
 import { peekWorktreeMetaForHost } from '../../persistence/loading-store/worktree-metadata/worktree-identity-metadata'
 import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { retireSettledRun } from '../../runtime/orchestration/db/maintenance/settled-run-retirement'
 import { retireSettledRunWithHolds } from '../../runtime/orchestration/db/maintenance/settled-run-retirement-holds'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
@@ -219,7 +219,7 @@ async function runPass(wt: ReturnType<typeof createWt>, branch: string, a: PassO
     getExistingOrchestrationDb: () => a.db ?? null,
     ...(a.botItems ? { botItems: a.botItems } : {}),
     ...(hostPRCache ? { hostPRCache } : {})
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoftRuntimeService
   const [ws] = await collectWorkspaceCleanupWorkspaces({
     store,
     runtime,
@@ -294,7 +294,7 @@ describe('bot durable provenance, paired-server fail-closed, host-scoped meta, a
     const iRules = { ...mRules, inactive: inact }
     const merged = prOf('bot/remote', { headSha: wt.headOid })
     const open = prOf('bot/remote', { state: 'open', headSha: wt.headOid })
-    const onOrcad = (o?: PassOpts) =>
+    const onLoftd = (o?: PassOpts) =>
       runPass(wt, 'refs/heads/bot/remote', { meta: fMeta, instId: 'orcad-inst', db, ...o })
 
     const insAtt = `INSERT INTO remote_dispatch_attachments(dispatch_id,task_id,home_peer_fingerprint,runtime_epoch,state,stage,worktree_id,terminal_handle) VALUES('rd1','rt1','fp','ep','ready','ready',?,'tr1')`
@@ -311,15 +311,15 @@ describe('bot durable provenance, paired-server fail-closed, host-scoped meta, a
       if (sql) {
         db.db.exec(sql)
       }
-      expect(await onOrcad({ rules: mRules, prCache: merged })).toEqual(mHold)
+      expect(await onLoftd({ rules: mRules, prCache: merged })).toEqual(mHold)
     }
     db.db.exec(`UPDATE federation_relay_items SET acked_at=datetime('now');`)
     const openHold = keep('open-pr', 'inactive')
-    expect(await onOrcad({ rules: iRules, prCache: open, now: OLD + 2 * DAY })).toEqual(openHold)
-    expect(await onOrcad({ prCache: merged })).toEqual(UNMATCHED)
+    expect(await onLoftd({ rules: iRules, prCache: open, now: OLD + 2 * DAY })).toEqual(openHold)
+    expect(await onLoftd({ prCache: merged })).toEqual(UNMATCHED)
     const clearSql = `DELETE FROM federation_relay_items; DELETE FROM remote_questions; DELETE FROM worker_terminal_resources; DELETE FROM remote_dispatch_attachments;`
     db.db.exec(clearSql)
-    expect(await onOrcad({ prCache: merged, now: D8 })).toEqual(UNMATCHED)
+    expect(await onLoftd({ prCache: merged, now: D8 })).toEqual(UNMATCHED)
   })
 
   it('isolates host meta, excludes federated_dispatches, clears stale botOwner, and enforces ancestor manual-reparent + atomic retirement holds', async () => {

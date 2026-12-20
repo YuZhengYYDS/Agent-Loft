@@ -118,7 +118,7 @@ describe('syncRemoteAntigravityUsageToggle', () => {
         environment('desktop-open'),
         environment('electron-serve-openable'),
         environment('wsl-1', {
-          orcadDeployment: {
+          loftdDeployment: {
             kind: 'wsl',
             distro: 'Ubuntu',
             localPort: 9999,
@@ -194,7 +194,7 @@ describe('syncRemoteAntigravityUsageToggle', () => {
         environment('desktop-open'),
         environment('electron-serve-openable'),
         environment('wsl-1', {
-          orcadDeployment: {
+          loftdDeployment: {
             kind: 'wsl',
             distro: 'Ubuntu',
             localPort: 9999,

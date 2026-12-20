@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 import { environmentStoreWriteCount } from '../../../../../shared/remote-runtime/host-store/runtime-environment-store-worker-client'
 import type { RuntimeRequestGuard } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
@@ -14,7 +14,7 @@ import {
 import { pairedRuntimeConnectionIdentity } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 
 export type RemoteOwnedRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'
   | 'callOrchestrationWorkerServer'
@@ -22,7 +22,7 @@ export type RemoteOwnedRuntime = Pick<
   | 'getRuntimeId'
   | 'notifyMessageArrived'
 > &
-  Partial<Pick<OrcaRuntimeService, 'coordinatorApprovalsEnabled'>>
+  Partial<Pick<LoftRuntimeService, 'coordinatorApprovalsEnabled'>>
 
 /**
  * Every call this Orca makes about a Run it coordinates on a paired server: as that Run's

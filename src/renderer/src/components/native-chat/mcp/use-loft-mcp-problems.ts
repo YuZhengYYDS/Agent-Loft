@@ -11,7 +11,7 @@ const NONE: Readonly<Record<string, BotToolProblem>> = {}
  * server id, from the check Settings runs over just those; re-runs on `refreshKey` (re-opening
  * `/mcp`, Retry, or Settings changes) and cancels when the tray closes or the agent starts.
  */
-export function useOrcaMcpProblems(
+export function useLoftMcpProblems(
   target: RuntimeClientTarget,
   agent: string,
   ids: string,

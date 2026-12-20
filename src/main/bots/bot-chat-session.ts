@@ -25,7 +25,7 @@ import {
   type Delivered
 } from './bot-chat-delivery'
 export { botMessageBody, type BotChatSender, type BotRunFields } from './bot-chat-delivery'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { StructuredAgentTurnHost } from '../runtime/orchestration/turn-delivery/send-agent-turn'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { createStructuredAgentSessionForWorktree } from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-create'
@@ -257,7 +257,7 @@ export function botChatSessions(deps: BotChatDependencies) {
  *  under the caller's id so its turn can be found. A `background` one (a thread's or a run's) gets no
  *  tab; it waits in the bot's Activity. Nor does one a teammate started (`opensHostTab`). */
 export async function startBotSession(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   bot: Bot,
   input: BotSessionStart
 ): Promise<string> {
@@ -330,7 +330,7 @@ export async function startBotSession(
   return sessionId
 }
 
-export function runtimeBotChats(runtime: OrcaRuntimeService) {
+export function runtimeBotChats(runtime: LoftRuntimeService) {
   return botChatSessions({
     bots: runtime.bots,
     host: () => requireStructuredHost(runtime),

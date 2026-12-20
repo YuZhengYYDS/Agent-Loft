@@ -12,10 +12,10 @@ import {
   disablePlugin,
   enablePlugin,
   getConfigEnablement,
-  installOrcaStatusContent,
+  installLoftStatusContent,
   parseHermesConfig,
-  refreshProfileOrcaStatusContent,
-  removeOrcaStatusContent,
+  refreshProfileLoftStatusContent,
+  removeLoftStatusContent,
   updateConfigContent
 } from './hermes-config-yaml'
 import { getHermesHome, resolveHermesActiveProfileHome } from './hermes-default-home'
@@ -189,7 +189,7 @@ export class HermesHookService {
       return buildStatus(configPath, parsed.config)
     }
 
-    const next = installOrcaStatusContent(parsed.content)
+    const next = installLoftStatusContent(parsed.content)
     if (next.content === null) {
       return {
         agent: 'hermes',
@@ -207,7 +207,7 @@ export class HermesHookService {
     // A root's chats and bots run its active profile, which loads only its own plugins.
     updateManagedProfiles(
       homes,
-      refreshProfileOrcaStatusContent,
+      refreshProfileLoftStatusContent,
       {
         beforeConfig: writePluginFiles,
         afterConfig: (pluginDir) => reloadStaleGateway(dirname(dirname(pluginDir)))
@@ -233,7 +233,7 @@ export class HermesHookService {
         detail: `Could not parse Hermes config.yaml: ${parsed.detail}`
       }
     }
-    const next = removeOrcaStatusContent(parsed.content)
+    const next = removeLoftStatusContent(parsed.content)
     if (next.content === null) {
       return {
         agent: 'hermes',
@@ -252,7 +252,7 @@ export class HermesHookService {
     }
     updateManagedProfiles(
       hermesHomesForSettings(options?.launchSettings ?? {}, getHermesHome()),
-      removeOrcaStatusContent,
+      removeLoftStatusContent,
       {
         afterConfig: (dir) => rmSync(dir, { recursive: true, force: true })
       }

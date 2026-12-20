@@ -60,21 +60,21 @@ export function useHelpMenuController(
   // Retain the mounted dialog through its closing animation.
   const [feedbackDialogMounted, setFeedbackDialogMounted] = useState(false)
   const t = useTranslate()
-  const [isRestartingOrca, setIsRestartingOrca] = useState(false)
+  const [isRestartingLoft, setIsRestartingLoft] = useState(false)
   const lastShowOnboardingAtRef = React.useRef(0)
   const mountedRef = useMountedRef()
 
   // Owned here, not by the menu items: selecting Restart closes the menu and unmounts the items,
   // so a failure handled there would never clear isRestartingOrca or show the error.
-  const handleRestartOrca = (): void => {
-    if (isRestartingOrca) {
+  const handleRestartLoft = (): void => {
+    if (isRestartingLoft) {
       return
     }
-    setIsRestartingOrca(true)
+    setIsRestartingLoft(true)
     toast.info(t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Agent Loft…'))
     void window.api.app.restart().catch((error) => {
       if (mountedRef.current) {
-        setIsRestartingOrca(false)
+        setIsRestartingLoft(false)
         toast.error(
           t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Agent Loft."),
           { description: readIpcErrorDetail(error) }
@@ -101,8 +101,8 @@ export function useHelpMenuController(
         <LazyHelpMenuItems
           milestones={milestones}
           dividers={dividers}
-          isRestartingOrca={isRestartingOrca}
-          onRestartOrca={handleRestartOrca}
+          isRestartingLoft={isRestartingLoft}
+          onRestartLoft={handleRestartLoft}
           onOpenFeedback={handleOpenFeedback}
           lastShowOnboardingAtRef={lastShowOnboardingAtRef}
         />

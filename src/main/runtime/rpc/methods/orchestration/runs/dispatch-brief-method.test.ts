@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../../core'
-import { OrcaRuntimeService } from '../../../../loft-runtime'
+import { LoftRuntimeService } from '../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { buildDispatchPreamble } from '../../../../orchestration/workers/launch/worker-dispatch-preamble'
 import { peerCoordinatorCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { ORCHESTRATION_METHODS } from '../orchestration'
 import { COORDINATOR_PANE_KEY } from '../rpc-test-harness'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 
 type BriefResult = {
   dispatchId: string
@@ -62,7 +62,7 @@ describe('orchestration.brief RPC and CLI command', () => {
   function setupFixture() {
     const db = new OrchestrationDb(':memory:')
     openDbs.push(db)
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LoftRuntimeService(null)
     runtime.setOrchestrationDb(db)
     const run = db.createRun({
       objective: 'Brief test run',
@@ -208,7 +208,7 @@ describe('orchestration.brief RPC and CLI command', () => {
     ).rejects.toThrow(`Dispatch ${dispatch.id} does not belong to this worker or Run.`)
 
     // Foreign chat session
-    const foreignSessionId = parseOrcaSessionAddress(
+    const foreignSessionId = parseLoftSessionAddress(
       'orca_session_id:11111111-1111-4111-8111-111111111111'
     )
     if (!foreignSessionId) {
@@ -223,7 +223,7 @@ describe('orchestration.brief RPC and CLI command', () => {
             address: `orca_session_id:${foreignSessionId}`,
             terminalHandle: null,
             paneKey: null,
-            orcaSessionId: foreignSessionId,
+            loftSessionId: foreignSessionId,
             sessionId: foreignSessionId,
             workspaceId: 'repo_1::wt'
           }
@@ -279,10 +279,10 @@ describe('orchestration.brief RPC and CLI command', () => {
     expect(unattributed.fetchedAt).toEqual(expect.any(String))
 
     // Session callers (assignee stamps, coordinator does not) and same-Run peer (does not stamp).
-    const coordSessionId = parseOrcaSessionAddress(
+    const coordSessionId = parseLoftSessionAddress(
       'orca_session_id:22222222-2222-4222-8222-222222222222'
     )
-    const workerSessionId = parseOrcaSessionAddress(
+    const workerSessionId = parseLoftSessionAddress(
       'orca_session_id:33333333-3333-4333-8333-333333333333'
     )
     if (!coordSessionId || !workerSessionId) {
@@ -300,7 +300,7 @@ describe('orchestration.brief RPC and CLI command', () => {
       assigneeHandle: `orca_session_id:${workerSessionId}`,
       creator: {
         kind: 'session',
-        orcaSessionId: coordSessionId
+        loftSessionId: coordSessionId
       },
       maxDepth: 4
     })
@@ -314,7 +314,7 @@ describe('orchestration.brief RPC and CLI command', () => {
           address: `orca_session_id:${coordSessionId}`,
           terminalHandle: null,
           paneKey: null,
-          orcaSessionId: coordSessionId,
+          loftSessionId: coordSessionId,
           sessionId: coordSessionId,
           workspaceId: 'repo_1::wt'
         }
@@ -354,7 +354,7 @@ describe('orchestration.brief RPC and CLI command', () => {
           address: `orca_session_id:${workerSessionId}`,
           terminalHandle: null,
           paneKey: null,
-          orcaSessionId: workerSessionId,
+          loftSessionId: workerSessionId,
           sessionId: workerSessionId,
           workspaceId: 'repo_1::wt'
         }

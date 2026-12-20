@@ -4,7 +4,7 @@ import type { RuntimeStore } from '../../../runtime/construction/runtime-store-c
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { isWslBackedPath } from '../../../wsl/filesystem/wsl-mapped-drive-last-known'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
-import { buildKnownOrcaWorkspaceLayouts } from '../../../../shared/worktree/visibility/ownership'
+import { buildKnownLoftWorkspaceLayouts } from '../../../../shared/worktree/visibility/ownership'
 import { isPathAbsentError } from '../../../filesystem/local-file-io/filesystem-path-containment'
 import { readAllWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
 import { listWorkspaceCleanupOwnedRepos } from '../workspace-cleanup-run-evidence'
@@ -257,7 +257,7 @@ export async function readWorkspaceParents(
     if (!repoName || isWslBackedPath(repo.path)) {
       continue
     }
-    for (const layout of buildKnownOrcaWorkspaceLayouts(settings, repo)) {
+    for (const layout of buildKnownLoftWorkspaceLayouts(settings, repo)) {
       // A layout in WSL nests a WSL parent, which addParent never reads.
       if (layout.nestWorkspaces) {
         await addParent(join(layout.path, repoName))

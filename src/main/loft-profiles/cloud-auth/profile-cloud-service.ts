@@ -1,14 +1,14 @@
 import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import type {
-  ConnectCurrentOrcaProfileResult,
-  CreateCloudLinkedOrcaProfileArgs,
-  CreateCloudLinkedOrcaProfileResult,
-  OrcaProfileAuthStatus,
-  SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult
+  ConnectCurrentLoftProfileResult,
+  CreateCloudLinkedLoftProfileArgs,
+  CreateCloudLinkedLoftProfileResult,
+  LoftProfileAuthStatus,
+  SelectLoftProfileOrgResult,
+  SignOutCurrentLoftProfileResult
 } from '../../../shared/loft-profiles/loft-profiles'
-import { ensureActiveOrcaProfile } from '../profile-index-store'
-import { getOrcaCloudAuthConfig, isOrcaCloudDevAuthEnabled } from './profile-cloud-auth-config'
+import { ensureActiveLoftProfile } from '../profile-index-store'
+import { getLoftCloudAuthConfig, isLoftCloudDevAuthEnabled } from './profile-cloud-auth-config'
 import {
   invalidateCloudSessionChanges,
   readCloudSession,
@@ -16,28 +16,28 @@ import {
   signOutCloudSession
 } from '../cloud-session/profile-cloud-session-owner'
 import {
-  createOrcaCloudProfile,
-  exchangeOrcaCloudAuthCode,
-  revokeOrcaCloudSession
+  createLoftCloudProfile,
+  exchangeLoftCloudAuthCode,
+  revokeLoftCloudSession
 } from './profile-cloud-client'
-import { beginOrcaCloudPkceFlow, type OrcaCloudBrowserReturn } from './profile-cloud-pkce'
-import { orcaCloudCallbackOutcomeOf } from './profile-cloud-callback-page'
+import { beginLoftCloudPkceFlow, type LoftCloudBrowserReturn } from './profile-cloud-pkce'
+import { loftCloudCallbackOutcomeOf } from './profile-cloud-callback-page'
 import {
-  createCloudLinkedOrcaProfileRecord,
-  unlinkOrcaProfileFromCloud
+  createCloudLinkedLoftProfileRecord,
+  unlinkLoftProfileFromCloud
 } from './profile-cloud-index'
-import { runWithFreshOrcaCloudSession } from '../cloud-session/profile-cloud-session-refresh'
+import { runWithFreshLoftCloudSession } from '../cloud-session/profile-cloud-session-refresh'
 import {
-  connectDevOrcaCloudProfile,
-  createDevCloudLinkedOrcaProfile,
-  selectDevOrcaCloudOrg
+  connectDevLoftCloudProfile,
+  createDevCloudLinkedLoftProfile,
+  selectDevLoftCloudOrg
 } from './profile-cloud-dev-service'
-import { getOrcaProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
+import { getLoftProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
 import { selectCloudOrg } from '../cloud-org/profile-cloud-org-selection'
 import {
-  endOrcaCloudSignInProgress,
-  setOrcaCloudSignInLink,
-  startOrcaCloudSignInProgress
+  endLoftCloudSignInProgress,
+  setLoftCloudSignInLink,
+  startLoftCloudSignInProgress
 } from './profile-cloud-sign-in-progress'
 import { clearRelayRegionPreferenceCache } from '../../runtime/mobile-cloud-relay/region-selection/relay-region-preference'
 
@@ -51,59 +51,59 @@ import { loadOrCreateHostInstallationId } from '../../runtime/hosts/platform-pro
 
 function invalidateOutstandingCloudConnectAttempts(): number {
   const epoch = connectAttempts.supersedeCloudConnectAttempts()
-  endOrcaCloudSignInProgress()
+  endLoftCloudSignInProgress()
   return epoch
 }
 
-export function getCurrentOrcaProfileAuthStatus(userDataPath: string): OrcaProfileAuthStatus {
-  return getOrcaProfileAuthStatusFromProfile(ensureActiveOrcaProfile(userDataPath), userDataPath)
+export function getCurrentLoftProfileAuthStatus(userDataPath: string): LoftProfileAuthStatus {
+  return getLoftProfileAuthStatusFromProfile(ensureActiveLoftProfile(userDataPath), userDataPath)
 }
 
-export async function connectCurrentOrcaProfile(
+export async function connectCurrentLoftProfile(
   userDataPath: string,
   openBrowser: (url: string) => Promise<void>,
   mayCommit?: CloudSessionCommitGuards['mayCommit']
-): Promise<ConnectCurrentOrcaProfileResult> {
-  const active = ensureActiveOrcaProfile(userDataPath)
-  if (isOrcaCloudDevAuthEnabled()) {
-    const list = connectDevOrcaCloudProfile(active, userDataPath)
+): Promise<ConnectCurrentLoftProfileResult> {
+  const active = ensureActiveLoftProfile(userDataPath)
+  if (isLoftCloudDevAuthEnabled()) {
+    const list = connectDevLoftCloudProfile(active, userDataPath)
     return {
       status: 'connected',
-      auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+      auth: getCurrentLoftProfileAuthStatus(userDataPath),
       activeProfileId: list.activeProfileId,
       profiles: list.profiles
     }
   }
 
-  const configState = getOrcaCloudAuthConfig()
+  const configState = getLoftCloudAuthConfig()
   if (!configState.configured) {
     return {
       status: 'unconfigured',
-      auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+      auth: getLoftProfileAuthStatusFromProfile(active, userDataPath)
     }
   }
 
   const attempt = connectAttempts.beginCloudConnectAttempt()
   const browserWait = new AbortController()
-  startOrcaCloudSignInProgress(attempt, () => browserWait.abort())
-  let respondToBrowser: OrcaCloudBrowserReturn['respond'] | undefined
-  const finish = (result: ConnectCurrentOrcaProfileResult): ConnectCurrentOrcaProfileResult => {
-    respondToBrowser?.(orcaCloudCallbackOutcomeOf(result))
+  startLoftCloudSignInProgress(attempt, () => browserWait.abort())
+  let respondToBrowser: LoftCloudBrowserReturn['respond'] | undefined
+  const finish = (result: ConnectCurrentLoftProfileResult): ConnectCurrentLoftProfileResult => {
+    respondToBrowser?.(loftCloudCallbackOutcomeOf(result))
     return result
   }
   try {
-    const code = await beginOrcaCloudPkceFlow(configState.config, active.profile.id, {
+    const code = await beginLoftCloudPkceFlow(configState.config, active.profile.id, {
       openBrowser,
       signal: browserWait.signal,
-      onAuthorizeUrl: (link) => setOrcaCloudSignInLink(attempt, link)
+      onAuthorizeUrl: (link) => setLoftCloudSignInLink(attempt, link)
     })
     respondToBrowser = code.respond
     // The browser came back, so its link is spent.
-    setOrcaCloudSignInLink(attempt, null)
+    setLoftCloudSignInLink(attempt, null)
     if (connectAttempts.isCloudConnectAttemptSuperseded(attempt)) {
-      return finish({ status: 'cancelled', auth: getCurrentOrcaProfileAuthStatus(userDataPath) })
+      return finish({ status: 'cancelled', auth: getCurrentLoftProfileAuthStatus(userDataPath) })
     }
-    const exchange = await exchangeOrcaCloudAuthCode(configState.config, {
+    const exchange = await exchangeLoftCloudAuthCode(configState.config, {
       ...code,
       localProfileId: active.profile.id,
       // Created if missing: a first sign-in may come before anything else wrote it.
@@ -118,19 +118,19 @@ export async function connectCurrentOrcaProfile(
       guards: { mayCommit }
     })
     if (outcome.status === 'cancelled') {
-      return finish({ status: 'cancelled', auth: getCurrentOrcaProfileAuthStatus(userDataPath) })
+      return finish({ status: 'cancelled', auth: getCurrentLoftProfileAuthStatus(userDataPath) })
     }
     if (outcome.status === 'refused') {
       // The refusal's English, and its code when it has one.
       return finish({
         ...outcome,
         status: 'failed',
-        auth: getCurrentOrcaProfileAuthStatus(userDataPath)
+        auth: getCurrentLoftProfileAuthStatus(userDataPath)
       })
     }
     return finish({
       status: 'connected',
-      auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+      auth: getCurrentLoftProfileAuthStatus(userDataPath),
       activeProfileId: outcome.list.activeProfileId,
       profiles: outcome.list.profiles
     })
@@ -140,52 +140,52 @@ export async function connectCurrentOrcaProfile(
       message === 'orca_cloud_auth_timeout' &&
       connectAttempts.isNewestCloudConnectAttempt(attempt)
     ) {
-      return finish({ status: 'timed-out', auth: getCurrentOrcaProfileAuthStatus(userDataPath) })
+      return finish({ status: 'timed-out', auth: getCurrentLoftProfileAuthStatus(userDataPath) })
     }
     if (
       message === 'orca_cloud_auth_timeout' ||
       message === 'orca_cloud_auth_denied' ||
       message === 'orca_cloud_auth_cancelled'
     ) {
-      return finish({ status: 'cancelled', auth: getCurrentOrcaProfileAuthStatus(userDataPath) })
+      return finish({ status: 'cancelled', auth: getCurrentLoftProfileAuthStatus(userDataPath) })
     }
     return finish({
       status: 'failed',
-      auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+      auth: getCurrentLoftProfileAuthStatus(userDataPath),
       error: message
     })
   } finally {
-    endOrcaCloudSignInProgress(attempt)
+    endLoftCloudSignInProgress(attempt)
   }
 }
 
-export async function signOutCurrentOrcaProfile(
+export async function signOutCurrentLoftProfile(
   userDataPath: string
-): Promise<SignOutCurrentOrcaProfileResult> {
+): Promise<SignOutCurrentLoftProfileResult> {
   if (LOFT_LOCAL_ONLY) {
     throw new Error('Cloud services are unavailable in Agent Loft.')
   }
   // Pending browser sign-ins must not relink after explicit sign-out.
   const signOutEpoch = invalidateOutstandingCloudConnectAttempts()
-  const active = ensureActiveOrcaProfile(userDataPath)
-  const configState = getOrcaCloudAuthConfig()
+  const active = ensureActiveLoftProfile(userDataPath)
+  const configState = getLoftCloudAuthConfig()
   const session = readCloudSession(active.profile.id, userDataPath)
   // Fence before network I/O so in-flight refreshes cannot save after sign-out.
   invalidateCloudSessionChanges(active.profile.id, userDataPath)
-  if (!isOrcaCloudDevAuthEnabled() && configState.configured && session.status === 'found') {
-    await revokeOrcaCloudSession(configState.config, session.session).catch(() => undefined)
+  if (!isLoftCloudDevAuthEnabled() && configState.configured && session.status === 'found') {
+    await revokeLoftCloudSession(configState.config, session.session).catch(() => undefined)
   }
   if (connectAttempts.cloudConnectLinkEpoch() > signOutEpoch) {
-    const current = ensureActiveOrcaProfile(userDataPath)
+    const current = ensureActiveLoftProfile(userDataPath)
     return {
       status: 'signed-out',
-      auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+      auth: getCurrentLoftProfileAuthStatus(userDataPath),
       activeProfileId: current.index.activeProfileId,
       profiles: current.index.profiles
     }
   }
   signOutCloudSession(active.profile.id, userDataPath)
-  const list = unlinkOrcaProfileFromCloud(active.profile.id, userDataPath)
+  const list = unlinkLoftProfileFromCloud(active.profile.id, userDataPath)
   try {
     clearRelayRegionPreferenceCache(userDataPath)
   } catch {
@@ -193,24 +193,24 @@ export async function signOutCurrentOrcaProfile(
   }
   return {
     status: 'signed-out',
-    auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+    auth: getCurrentLoftProfileAuthStatus(userDataPath),
     activeProfileId: list.activeProfileId,
     profiles: list.profiles
   }
 }
 
-export async function createCloudLinkedOrcaProfile(
+export async function createCloudLinkedLoftProfile(
   userDataPath: string,
-  args: CreateCloudLinkedOrcaProfileArgs
-): Promise<CreateCloudLinkedOrcaProfileResult> {
-  const active = ensureActiveOrcaProfile(userDataPath)
-  const currentAuth = () => getCurrentOrcaProfileAuthStatus(userDataPath)
-  if (isOrcaCloudDevAuthEnabled()) {
-    const result = createDevCloudLinkedOrcaProfile(active, userDataPath, args)
+  args: CreateCloudLinkedLoftProfileArgs
+): Promise<CreateCloudLinkedLoftProfileResult> {
+  const active = ensureActiveLoftProfile(userDataPath)
+  const currentAuth = () => getCurrentLoftProfileAuthStatus(userDataPath)
+  if (isLoftCloudDevAuthEnabled()) {
+    const result = createDevCloudLinkedLoftProfile(active, userDataPath, args)
     if (result.status !== 'created') {
       return {
         status: 'reconnect-required',
-        auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+        auth: getLoftProfileAuthStatusFromProfile(active, userDataPath)
       }
     }
     return {
@@ -222,25 +222,25 @@ export async function createCloudLinkedOrcaProfile(
     }
   }
 
-  const configState = getOrcaCloudAuthConfig()
+  const configState = getLoftCloudAuthConfig()
   if (!configState.configured) {
     return {
       status: 'unconfigured',
-      auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+      auth: getLoftProfileAuthStatusFromProfile(active, userDataPath)
     }
   }
   try {
-    const operation = await runWithFreshOrcaCloudSession(
+    const operation = await runWithFreshLoftCloudSession(
       configState.config,
       active,
       userDataPath,
-      (session) => createOrcaCloudProfile(configState.config, session, args)
+      (session) => createLoftCloudProfile(configState.config, session, args)
     )
     if (operation.status !== 'ok') {
       return { status: 'reconnect-required', auth: currentAuth() }
     }
     const created = operation.value
-    const list = createCloudLinkedOrcaProfileRecord(
+    const list = createCloudLinkedLoftProfileRecord(
       created.cloud,
       { name: args.name, capabilities: created.capabilities },
       userDataPath
@@ -262,18 +262,18 @@ export async function createCloudLinkedOrcaProfile(
   }
 }
 
-export async function selectCurrentOrcaProfileOrg(
+export async function selectCurrentLoftProfileOrg(
   userDataPath: string,
   orgId: string
-): Promise<SelectOrcaProfileOrgResult> {
-  const active = ensureActiveOrcaProfile(userDataPath)
-  const currentAuth = () => getCurrentOrcaProfileAuthStatus(userDataPath)
-  if (isOrcaCloudDevAuthEnabled()) {
-    const result = selectDevOrcaCloudOrg(active, userDataPath, orgId)
+): Promise<SelectLoftProfileOrgResult> {
+  const active = ensureActiveLoftProfile(userDataPath)
+  const currentAuth = () => getCurrentLoftProfileAuthStatus(userDataPath)
+  if (isLoftCloudDevAuthEnabled()) {
+    const result = selectDevLoftCloudOrg(active, userDataPath, orgId)
     if (result.status !== 'updated') {
       return {
         status: 'reconnect-required',
-        auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+        auth: getLoftProfileAuthStatusFromProfile(active, userDataPath)
       }
     }
     return {
@@ -284,11 +284,11 @@ export async function selectCurrentOrcaProfileOrg(
     }
   }
 
-  const configState = getOrcaCloudAuthConfig()
+  const configState = getLoftCloudAuthConfig()
   if (!configState.configured) {
     return {
       status: 'unconfigured',
-      auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+      auth: getLoftProfileAuthStatusFromProfile(active, userDataPath)
     }
   }
   try {

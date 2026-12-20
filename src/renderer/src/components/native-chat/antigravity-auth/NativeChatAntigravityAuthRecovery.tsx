@@ -10,8 +10,8 @@ import { readWholeAgentSessionFailureFact } from '../../../../../shared/agent-se
 import type { NativeChatTextBlock } from '../../../../../shared/native-chat/native-chat-types'
 import { nativeChatNoticeLook } from '../../../../../shared/native-chat/transcript/notices/native-chat-notice'
 import {
-  useNativeChatOrcaStopView,
-  type NativeChatOrcaStopView
+  useNativeChatLoftStopView,
+  type NativeChatLoftStopView
 } from '../messages/notices/native-chat-loft-stop-context'
 import { useUsageLimitContinueClock } from '../usage/use-usage-limit-continue-clock'
 import {
@@ -70,7 +70,7 @@ function resolveAuthRecoveryDecision(
 }
 
 type UsageLimitRecoveryStopView = Pick<
-  NativeChatOrcaStopView,
+  NativeChatLoftStopView,
   | 'usageLimitCut'
   | 'usageLimitTurnItemId'
   | 'currentTurnItemId'
@@ -118,7 +118,7 @@ export function antigravityNoticeOffersAuthRecovery(
   stopView?: UsageLimitRecoveryStopView | null,
   now?: number
 ): boolean {
-  if (block.orcaStop !== undefined) {
+  if (block.loftStop !== undefined) {
     return false
   }
   const failure = readWholeAgentSessionFailureFact(block.failure)
@@ -155,7 +155,7 @@ export function NativeChatNoticeAuthRecovery({
   standalone?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const stopView = useNativeChatOrcaStopView()
+  const stopView = useNativeChatLoftStopView()
   const continueClockAt =
     stopView.usageLimitLimitedAccount === undefined &&
     stopView.usageLimitContinueAt !== undefined &&
@@ -163,7 +163,7 @@ export function NativeChatNoticeAuthRecovery({
       ? stopView.usageLimitContinueAt
       : undefined
   const continueAtPassed = useUsageLimitContinueClock(continueClockAt)
-  if (block.orcaStop !== undefined) {
+  if (block.loftStop !== undefined) {
     return null
   }
   const failure = readWholeAgentSessionFailureFact(block.failure)

@@ -245,7 +245,7 @@ async function linkedBotChat(externalId: string, channel: string) {
           address: `orca_session_id:${CHAT}`,
           terminalHandle: null,
           paneKey: null,
-          orcaSessionId: CHAT,
+          loftSessionId: CHAT,
           sessionId: CHAT,
           workspaceId: 'w'
         }

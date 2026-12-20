@@ -1,21 +1,21 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type { MobileRelayStatus } from '../../shared/remote-runtime/relay/mobile-relay-status'
 import { installRelayHost, type RelayHost } from '../runtime/mobile-cloud-relay/relay-host-install'
-import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
+import type { LoftRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { BackendServiceCleanup } from '../backend/service-composition'
 
-export type OrcadRelay = Pick<RelayHost, 'accountChanged' | 'signOutStarted'> & {
-  start: (rpc: OrcaRuntimeRpcServer) => void
+export type LoftdRelay = Pick<RelayHost, 'accountChanged' | 'signOutStarted'> & {
+  start: (rpc: LoftRuntimeRpcServer) => void
 }
 
 /**
  * orcad's relay, as its own Orca account and keys, so phones reach it without a direct path.
  * Created before the account so its sign-in and sign-out hooks always find it.
  */
-export function createOrcadRelay(
+export function createLoftdRelay(
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
   install: typeof installRelayHost = installRelayHost
-): OrcadRelay {
+): LoftdRelay {
   let host: RelayHost | null = null
   let stopping = false
   let lastStatus: MobileRelayStatus | null = null

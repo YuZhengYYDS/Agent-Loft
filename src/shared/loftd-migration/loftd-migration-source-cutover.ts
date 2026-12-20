@@ -2,21 +2,21 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
-  MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
-  MAX_ORCAD_MIGRATION_REPOSITORIES
+  MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES,
+  MAX_LOFTD_MIGRATION_REPOSITORIES
 } from './loftd-migration-manifest-fields'
 import {
-  MAX_ORCAD_MIGRATION_PROJECT_GROUPS,
-  parseOrcadMigrationManifest
+  MAX_LOFTD_MIGRATION_PROJECT_GROUPS,
+  parseLoftdMigrationManifest
 } from './loftd-migration-manifest-validation'
-import type { OrcadMigrationManifest } from './loftd-migration-manifest'
-import { MAX_ORCAD_MIGRATION_DORMANT_ROWS } from './loftd-migration-dormant-value-validation'
-import { isOrcadMigrationLocalWslSource } from './loftd-migration-source-kind'
+import type { LoftdMigrationManifest } from './loftd-migration-manifest'
+import { MAX_LOFTD_MIGRATION_DORMANT_ROWS } from './loftd-migration-dormant-value-validation'
+import { isLoftdMigrationLocalWslSource } from './loftd-migration-source-kind'
 
-export const ORCAD_MIGRATION_SOURCE_CUTOVER_VERSION = 1
-export const MAX_ORCAD_MIGRATION_SOURCE_CUTOVERS = 4
+export const LOFTD_MIGRATION_SOURCE_CUTOVER_VERSION = 1
+export const MAX_LOFTD_MIGRATION_SOURCE_CUTOVERS = 4
 
-export const ORCAD_MIGRATION_SOURCE_CUTOVER_PHASES = [
+export const LOFTD_MIGRATION_SOURCE_CUTOVER_PHASES = [
   'source-fenced',
   'destination-staged',
   'destination-committed',
@@ -24,15 +24,15 @@ export const ORCAD_MIGRATION_SOURCE_CUTOVER_PHASES = [
   'source-retired'
 ] as const
 
-export type OrcadMigrationSourceCutoverPhase =
-  (typeof ORCAD_MIGRATION_SOURCE_CUTOVER_PHASES)[number]
+export type LoftdMigrationSourceCutoverPhase =
+  (typeof LOFTD_MIGRATION_SOURCE_CUTOVER_PHASES)[number]
 
 // Accept newer optional journal fields instead of making the whole journal unreadable.
 const CutoverRecordSchema = lazyZodSchema(() =>
   z.object({
-    version: z.literal(ORCAD_MIGRATION_SOURCE_CUTOVER_VERSION),
+    version: z.literal(LOFTD_MIGRATION_SOURCE_CUTOVER_VERSION),
     migrationId: z.string().min(1).max(128),
-    phase: z.enum(ORCAD_MIGRATION_SOURCE_CUTOVER_PHASES),
+    phase: z.enum(LOFTD_MIGRATION_SOURCE_CUTOVER_PHASES),
     startedAt: z.string().datetime(),
     updatedAt: z.string().datetime(),
     destinationEnvironmentId: z.string().min(1).max(256),
@@ -51,7 +51,7 @@ const CutoverRecordSchema = lazyZodSchema(() =>
     // Moved automations enabled on this desktop, still to be re-enabled on the server.
     automationsToEnableOnServer: z
       .array(z.string().min(1).max(1_024))
-      .max(MAX_ORCAD_MIGRATION_DORMANT_ROWS)
+      .max(MAX_LOFTD_MIGRATION_DORMANT_ROWS)
       .optional(),
     // A delta move after an older build changed the source: the migration it extends, never merges.
     supersedesMigrationId: z.string().min(1).max(128).optional(),
@@ -60,47 +60,47 @@ const CutoverRecordSchema = lazyZodSchema(() =>
     // Source projects the server already held at the same host path: linked to its rows, not moved.
     linkedRepositoryIds: z
       .array(z.string().min(1).max(1_024))
-      .max(MAX_ORCAD_MIGRATION_REPOSITORIES)
+      .max(MAX_LOFTD_MIGRATION_REPOSITORIES)
       .optional(),
     // Source project groups the server already holds, or only linked projects used: its record wins.
     linkedProjectGroupIds: z
       .array(z.string().min(1).max(1_024))
-      .max(MAX_ORCAD_MIGRATION_PROJECT_GROUPS)
+      .max(MAX_LOFTD_MIGRATION_PROJECT_GROUPS)
       .optional(),
     // Source folder workspaces the server already holds under the same id and folder (#27285).
     linkedFolderWorkspaceIds: z
       .array(z.string().min(1).max(1_024))
-      .max(MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES)
+      .max(MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES)
       .optional(),
     // Rows the source held, no move took, when the user kept the server's version: never a change.
     keptRepositoryIds: z
       .array(z.string().min(1).max(1_024))
-      .max(MAX_ORCAD_MIGRATION_REPOSITORIES)
+      .max(MAX_LOFTD_MIGRATION_REPOSITORIES)
       .optional(),
     keptFolderWorkspaceIds: z
       .array(z.string().min(1).max(1_024))
-      .max(MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES)
+      .max(MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES)
       .optional(),
     manifest: z.unknown()
   })
 )
 
-export type OrcadMigrationSourceCutover = Omit<z.infer<typeof CutoverRecordSchema>, 'manifest'> & {
-  manifest: OrcadMigrationManifest
+export type LoftdMigrationSourceCutover = Omit<z.infer<typeof CutoverRecordSchema>, 'manifest'> & {
+  manifest: LoftdMigrationManifest
 }
 
 /** Committed and retained: finished for this build, its source rows kept for a downgrade. */
-export function isRetainedOrcadMigrationSourceCutover(
-  cutover: Pick<OrcadMigrationSourceCutover, 'phase' | 'sourceRetainedAt'>
+export function isRetainedLoftdMigrationSourceCutover(
+  cutover: Pick<LoftdMigrationSourceCutover, 'phase' | 'sourceRetainedAt'>
 ): boolean {
   return cutover.phase === 'destination-committed' && cutover.sourceRetainedAt !== undefined
 }
 
-export function parseOrcadMigrationSourceCutover(value: unknown): OrcadMigrationSourceCutover {
+export function parseLoftdMigrationSourceCutover(value: unknown): LoftdMigrationSourceCutover {
   const record = CutoverRecordSchema.parse(value)
-  const manifest = parseOrcadMigrationManifest(record.manifest)
+  const manifest = parseLoftdMigrationManifest(record.manifest)
   // An SSH journal binds an SSH manifest; a WSL manifest here is a mismatch, never a fallback.
-  const source = isOrcadMigrationLocalWslSource(manifest.source) ? null : manifest.source
+  const source = isLoftdMigrationLocalWslSource(manifest.source) ? null : manifest.source
   if (
     manifest.migrationId !== record.migrationId ||
     manifest.manifestSha256 !== record.manifestSha256 ||

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import { getSetupTrustContent } from '../../shared/workspace-setup/hooks/loft-hook-setup-config'
-import type { OrcaHooks } from '../../shared/workspace-setup/loft-yaml-hook-types'
+import type { LoftHooks } from '../../shared/workspace-setup/loft-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { SetupDecision, SetupTrustMismatch } from '../../shared/worktree/create-types'
 import type { ApprovedSetupHashes } from '../../shared/worktree/creation/approved-setup-hashes'
@@ -9,7 +9,7 @@ import type { WorktreeDefaultTabsLaunch } from '../../shared/worktree/creation/l
 import { shouldRunSetupForCreate } from './effective-hook-config'
 
 /** Same digest as the renderer's hashOrcaHookScript, so host and prompt hashes compare. */
-export function hashOrcaHookTrustContent(content: string): string {
+export function hashLoftHookTrustContent(content: string): string {
   return createHash('sha256').update(content.trim()).digest('hex')
 }
 
@@ -19,7 +19,7 @@ export function hashOrcaHookTrustContent(content: string): string {
  */
 export function checkCreatedWorktreeSetupTrust(
   repo: WorkspaceHookOwner,
-  createdYamlHooks: OrcaHooks | null,
+  createdYamlHooks: LoftHooks | null,
   decision: SetupDecision | undefined,
   approved: ApprovedSetupHashes
 ): SetupTrustMismatch | undefined {
@@ -34,7 +34,7 @@ export function checkCreatedWorktreeSetupTrust(
   if (policy === 'local-only' || !scriptContent || !wouldRunSetup(repo, decision)) {
     return undefined
   }
-  const contentHash = hashOrcaHookTrustContent(scriptContent)
+  const contentHash = hashLoftHookTrustContent(scriptContent)
   const matches = contentHash === approvedSetupHash || approvedSetupHashes?.includes(contentHash)
   return matches ? undefined : { contentHash, scriptContent }
 }
@@ -45,7 +45,7 @@ export function checkCreatedWorktreeSetupTrust(
  */
 export function folderSharedSetupLacksApproval(
   repo: WorkspaceHookOwner,
-  createdYamlHooks: OrcaHooks | null,
+  createdYamlHooks: LoftHooks | null,
   decision: SetupDecision | undefined,
   approved: ApprovedSetupHashes
 ): boolean {

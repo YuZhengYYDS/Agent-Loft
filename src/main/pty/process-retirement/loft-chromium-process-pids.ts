@@ -10,7 +10,7 @@ function isElectronBrowserMain(): boolean {
  * Returns null when Chromium metrics cannot be read in Electron browser main so PID-based tree kills fail closed.
  * Daemon, CLI, and utility hosts (including ELECTRON_RUN_AS_NODE) have no Chromium metrics and return an empty set, relying on their own ancestry guards.
  */
-export function readOrcaChromiumProcessPids(): ReadonlySet<number> | null {
+export function readLoftChromiumProcessPids(): ReadonlySet<number> | null {
   if (!hasAppEnvironment()) {
     return isElectronBrowserMain() ? null : new Set()
   }

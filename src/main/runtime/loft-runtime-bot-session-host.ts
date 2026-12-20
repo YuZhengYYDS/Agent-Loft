@@ -1,7 +1,7 @@
 import { botGroupSessionMembershipCurrent } from '../bots/bot-group-session-access'
 import type { BotAgent } from '../../shared/bot-types'
-import { createChatOrcaSessionIdResolver } from './orchestration/addressing/session-lineage/canonical-loft-session-id'
-import type { OrcaRuntimeService } from './loft-runtime'
+import { createChatLoftSessionIdResolver } from './orchestration/addressing/session-lineage/canonical-loft-session-id'
+import type { LoftRuntimeService } from './loft-runtime'
 import { sessionRepliesInSlack } from '../external-conversations/external-conversation-links'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
 import { physicalWorkspaceOf } from '../../shared/workspace/identity/person-workspace-key'
@@ -21,10 +21,10 @@ import {
 } from '../../shared/execution-host/execution-host'
 import type { BotWorkspacePlace } from '../../shared/bots/bot-spawned-agent-mute'
 import { listeningClients } from './orchestration/federation/client-asks/client-ask-listeners'
-import { OrcaRuntimeWithBots } from './loft-runtime-bots'
+import { LoftRuntimeWithBots } from './loft-runtime-bots'
 
 /** The bot side of the structured chat host and phone attention, layered on the bots it reads. */
-export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots {
+export abstract class LoftRuntimeWithBotSessionHost extends LoftRuntimeWithBots {
   protected abstract scrubBotToolSecrets(bot: WiredBot, agent?: BotAgent): Promise<void>
 
   /** A bot session's gate on a queued message; the runtime overrides it. */
@@ -59,7 +59,7 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
         store,
         botsAtInstall: this.store?.getBots?.() ?? [],
         bots: this.bots,
-        rootOfSession: (sessionId) => createChatOrcaSessionIdResolver()(sessionId),
+        rootOfSession: (sessionId) => createChatLoftSessionIdResolver()(sessionId),
         chats: botChatJournal(),
         work: this.botWork,
         lookAround: this.lookAround,
@@ -84,7 +84,7 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
       sessionMembershipCurrent: (sessionId: string) =>
         botGroupSessionMembershipCurrent(
           // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as OrcaRuntimeService, its sole concrete subclass.
-          this as unknown as OrcaRuntimeService,
+          this as unknown as LoftRuntimeService,
           sessionId
         )
     }
@@ -100,7 +100,7 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
   ): BotWorkspacePlace {
     return readHostBotWorkspacePlace(this.store, workspaceId, executionHostId, () =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as OrcaRuntimeService.
-      loadedBotGroupHomeFolderIds(this as unknown as OrcaRuntimeService)
+      loadedBotGroupHomeFolderIds(this as unknown as LoftRuntimeService)
     )
   }
 

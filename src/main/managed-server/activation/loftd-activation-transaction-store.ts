@@ -1,30 +1,30 @@
 import {
-  orcadActivationTransactionPath,
-  parseOrcadActivationTransaction,
-  serializeOrcadActivationTransaction,
-  type OrcadActivationTransaction
+  loftdActivationTransactionPath,
+  parseLoftdActivationTransaction,
+  serializeLoftdActivationTransaction,
+  type LoftdActivationTransaction
 } from './loftd-activation-transaction'
 import {
-  readBoundedOrcadRemoteRecord,
-  writeAtomicOrcadRemoteRecord
+  readBoundedLoftdRemoteRecord,
+  writeAtomicLoftdRemoteRecord
 } from '../install/loftd-remote-record-file'
-import type { OrcadRemoteExecTarget } from '../install/loftd-remote-runtime-control'
-import { currentOrcadFence } from './loftd-activation-fence-scope'
+import type { LoftdRemoteExecTarget } from '../install/loftd-remote-runtime-control'
+import { currentLoftdFence } from './loftd-activation-fence-scope'
 
-const ORCAD_ACTIVATION_TRANSACTION_MAX_BYTES = 64 * 1024
+const LOFTD_ACTIVATION_TRANSACTION_MAX_BYTES = 64 * 1024
 
-type OrcadActivationTransactionStoreOptions = OrcadRemoteExecTarget & { remoteHome: string }
+type LoftdActivationTransactionStoreOptions = LoftdRemoteExecTarget & { remoteHome: string }
 
 /** Only verified absence returns null; unreadable journals retain the fence. */
-export async function readOrcadActivationTransaction(
-  options: OrcadActivationTransactionStoreOptions
-): Promise<OrcadActivationTransaction | null> {
-  const read = await readBoundedOrcadRemoteRecord(
+export async function readLoftdActivationTransaction(
+  options: LoftdActivationTransactionStoreOptions
+): Promise<LoftdActivationTransaction | null> {
+  const read = await readBoundedLoftdRemoteRecord(
     options,
-    orcadActivationTransactionPath(options.host, options.remoteHome),
-    ORCAD_ACTIVATION_TRANSACTION_MAX_BYTES
+    loftdActivationTransactionPath(options.host, options.remoteHome),
+    LOFTD_ACTIVATION_TRANSACTION_MAX_BYTES
   )
-  const parsed = parseOrcadActivationTransaction(read.state === 'present' ? read.raw : null)
+  const parsed = parseLoftdActivationTransaction(read.state === 'present' ? read.raw : null)
   if (parsed.state === 'unreadable') {
     throw new Error(`Cannot read this host's orcad activation transaction: ${parsed.reason}`)
   }
@@ -32,14 +32,14 @@ export async function readOrcadActivationTransaction(
 }
 
 /** Stamp each write with its fence generation so release cannot delete another holder's journal. */
-export function writeOrcadActivationTransaction(
-  options: OrcadActivationTransactionStoreOptions,
-  transaction: OrcadActivationTransaction
+export function writeLoftdActivationTransaction(
+  options: LoftdActivationTransactionStoreOptions,
+  transaction: LoftdActivationTransaction
 ): Promise<void> {
-  const fenceToken = currentOrcadFence()?.token
-  return writeAtomicOrcadRemoteRecord(
+  const fenceToken = currentLoftdFence()?.token
+  return writeAtomicLoftdRemoteRecord(
     options,
-    orcadActivationTransactionPath(options.host, options.remoteHome),
-    serializeOrcadActivationTransaction(fenceToken ? { ...transaction, fenceToken } : transaction)
+    loftdActivationTransactionPath(options.host, options.remoteHome),
+    serializeLoftdActivationTransaction(fenceToken ? { ...transaction, fenceToken } : transaction)
   )
 }

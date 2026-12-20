@@ -7,7 +7,7 @@ import { isRuntimeRelayEndpoint } from '../../../../shared/remote-runtime/pairin
 import type { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
 import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from '../../../../shared/remote-runtime/protocol/runtime-binary-channel'
-import { isWslOrcadEnvironmentId } from '../../../wsl/loftd/wsl-loftd-environment-id'
+import { isWslLoftdEnvironmentId } from '../../../wsl/loftd/wsl-loftd-environment-id'
 
 /**
  * Whether a host gets one link for everything; the one place this is decided. Support's local off
@@ -26,7 +26,7 @@ export function remoteRuntimeOneLinkAllowed(
   if (connection.credential.kind === 'device-key' || isRuntimeRelayEndpoint(connection.endpoint)) {
     return false
   }
-  return remoteRuntimeOneLinkTestSwitchOn() && !isWslOrcadEnvironmentId(environmentId)
+  return remoteRuntimeOneLinkTestSwitchOn() && !isWslLoftdEnvironmentId(environmentId)
 }
 
 /**

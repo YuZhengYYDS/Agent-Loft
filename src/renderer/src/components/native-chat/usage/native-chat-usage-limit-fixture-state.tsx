@@ -7,8 +7,8 @@ import type {
 import type { AgentSessionUsageLimitWindow } from '../../../../../shared/agent-session/failures/agent-session-usage-limit'
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
 import {
-  NativeChatOrcaStopContext,
-  type NativeChatOrcaStopView
+  NativeChatLoftStopContext,
+  type NativeChatLoftStopView
 } from '../messages/notices/native-chat-loft-stop-context'
 import { UsageLimitActionsContext, type UsageLimitActions } from './NativeChatUsageLimitActions'
 import type { NativeChatUsageLimitAutoContinueState } from './native-chat-usage-limit-auto-continue-setting'
@@ -117,7 +117,7 @@ export function UsageLimitFixtureProviders({
   // Continue ends the stop and a cancel clears the schedule, so the built fixture can be clicked through.
   const [stopped, setStopped] = useState(active)
   const [auto, setAuto] = useState(state.auto)
-  const view = useMemo<NativeChatOrcaStopView>(
+  const view = useMemo<NativeChatLoftStopView>(
     () => ({
       hostLabel: null,
       remoteHost: false,
@@ -157,10 +157,10 @@ export function UsageLimitFixtureProviders({
   )
   const block = useMemo(() => usageLimitFixtureBlock(state, now), [state, now])
   return (
-    <NativeChatOrcaStopContext.Provider value={view}>
+    <NativeChatLoftStopContext.Provider value={view}>
       <UsageLimitActionsContext.Provider value={actions}>
         {children(block)}
       </UsageLimitActionsContext.Provider>
-    </NativeChatOrcaStopContext.Provider>
+    </NativeChatLoftStopContext.Provider>
   )
 }

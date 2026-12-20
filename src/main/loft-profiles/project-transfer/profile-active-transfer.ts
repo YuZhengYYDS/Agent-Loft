@@ -1,33 +1,33 @@
 import type {
-  TransferOrcaProfileProjectArgs,
-  TransferOrcaProfileProjectResult
+  TransferLoftProfileProjectArgs,
+  TransferLoftProfileProjectResult
 } from '../../../shared/loft-profiles/loft-profiles'
 import type { Store } from '../../persistence/loading-store/store'
-import { transferOrcaProfileProject } from './profile-project-transfer'
-import { hasOrcaProfileStateDatabase } from '../profile-storage-paths'
+import { transferLoftProfileProject } from './profile-project-transfer'
+import { hasLoftProfileStateDatabase } from '../profile-storage-paths'
 import './profile-project-move-intent'
 import { profileHasPendingProjectMove } from './profile-project-move-record'
 import { flushActiveProfileBeforeFileMutation } from '../storage/profile-persistence-deadline'
 
 /** Keep the active Store stopped until file mutation either succeeds or proves unchanged. */
 export async function transferActiveProfileProject(
-  args: TransferOrcaProfileProjectArgs,
+  args: TransferLoftProfileProjectArgs,
   userDataPath: string,
   store: Pick<Store, 'beginProfileMaintenance'>,
   reopenSource: () => Promise<void>
-): Promise<TransferOrcaProfileProjectResult> {
-  const hadDatabase = hasOrcaProfileStateDatabase(args.sourceProfileId, userDataPath)
+): Promise<TransferLoftProfileProjectResult> {
+  const hadDatabase = hasLoftProfileStateDatabase(args.sourceProfileId, userDataPath)
   const pendingMove = profileHasPendingProjectMove(args.sourceProfileId, userDataPath)
   const maintenance = await flushActiveProfileBeforeFileMutation(store, { flush: !pendingMove })
-  let result: TransferOrcaProfileProjectResult
+  let result: TransferLoftProfileProjectResult
   try {
     if (profileHasPendingProjectMove(args.sourceProfileId, userDataPath)) {
       throw new Error('active_source_orca_profile_move_requires_recovery')
     }
-    result = transferOrcaProfileProject(args, userDataPath)
+    result = transferLoftProfileProject(args, userDataPath)
   } catch (error) {
     const needsRecovery =
-      (!hadDatabase && hasOrcaProfileStateDatabase(args.sourceProfileId, userDataPath)) ||
+      (!hadDatabase && hasLoftProfileStateDatabase(args.sourceProfileId, userDataPath)) ||
       profileHasPendingProjectMove(args.sourceProfileId, userDataPath)
     // Further writes would invalidate a retained move's recovery revision.
     await (needsRecovery ? reopenSource() : maintenance.resume())

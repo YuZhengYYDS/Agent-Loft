@@ -9,42 +9,42 @@ import {
   type RemoteServerUpdaterSnapshot,
   type RemoteServerUpdateSupport
 } from '../../../shared/remote-runtime/host-catalog/remote-server-update'
-import { orcadUpdateNoticePath } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import { loftdUpdateNoticePath } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import { configureRemoteServerUpdater } from '../../runtime/hosts/management/remote-server-updater'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  resolveOrcadReleaseTarget,
-  stagedOrcadReleaseStands,
-  type OrcadReleaseTarget
+  resolveLoftdReleaseTarget,
+  stagedLoftdReleaseStands,
+  type LoftdReleaseTarget
 } from './loftd-release-source'
 import {
-  defaultOrcadAppVersion,
-  probeOrcadRemoteStoreWritable,
-  readInitialOrcadUpdateStatus,
-  requireOrcadUpdatePin,
-  writePendingOrcadActivationIntent,
-  type OrcadRemoteUpdaterController,
-  type OrcadRemoteUpdaterSetupOptions
+  defaultLoftdAppVersion,
+  probeLoftdRemoteStoreWritable,
+  readInitialLoftdUpdateStatus,
+  requireLoftdUpdatePin,
+  writePendingLoftdActivationIntent,
+  type LoftdRemoteUpdaterController,
+  type LoftdRemoteUpdaterSetupOptions
 } from './loftd-remote-updater-eligibility'
 import {
-  gcStandaloneOrcadSlots,
-  stageAndPreflightOrcadRelease,
-  type StagedOrcadCandidate
+  gcStandaloneLoftdSlots,
+  stageAndPreflightLoftdRelease,
+  type StagedLoftdCandidate
 } from './loftd-remote-updater-staging'
-import { createOwnedSlotCollector, probeOrcadSlotComplete } from './loftd-staged-slots'
-import { closeOrcadTerminalAdmissionForRestart } from './loftd-terminal-restart-safety'
+import { createOwnedSlotCollector, probeLoftdSlotComplete } from './loftd-staged-slots'
+import { closeLoftdTerminalAdmissionForRestart } from './loftd-terminal-restart-safety'
 import {
-  assertOrcadInstallAllowed,
-  assertOrcadPinnedVersionAllowed,
-  orcadPolicyErrorStatus,
-  orcadRemoteUpdateSupport,
-  resolveOrcadPolicyCheckStatus,
-  watchOrcadEmergencyFloor
+  assertLoftdInstallAllowed,
+  assertLoftdPinnedVersionAllowed,
+  loftdPolicyErrorStatus,
+  loftdRemoteUpdateSupport,
+  resolveLoftdPolicyCheckStatus,
+  watchLoftdEmergencyFloor
 } from './loftd-update-team-policy'
 
-export type { OrcadRemoteUpdaterController } from './loftd-remote-updater-eligibility'
+export type { LoftdRemoteUpdaterController } from './loftd-remote-updater-eligibility'
 
 const ADVERTISES_CAPABILITY = true
 const INSTALL_SHUTDOWN_DELAY_MS = 150
@@ -56,25 +56,25 @@ const SUPPORT: RemoteServerUpdateSupport = {
 
 type Operation = { kind: 'checking' | 'downloading' | 'installing'; settled: Promise<void> }
 
-export async function createOrcadRemoteUpdaterController(
-  options: OrcadRemoteUpdaterSetupOptions
-): Promise<OrcadRemoteUpdaterController> {
+export async function createLoftdRemoteUpdaterController(
+  options: LoftdRemoteUpdaterSetupOptions
+): Promise<LoftdRemoteUpdaterController> {
   const { arch, userDataPath, installRoot } = options
-  const getAppVersion = options.getAppVersion ?? defaultOrcadAppVersion
-  const resolveRelease = options.resolveRelease ?? resolveOrcadReleaseTarget
-  const stageRelease = options.stageRelease ?? stageAndPreflightOrcadRelease
-  const gcSlots = options.gcUnpinnedSlots ?? gcStandaloneOrcadSlots
-  const writeIntent = options.writeIntent ?? writePendingOrcadActivationIntent
+  const getAppVersion = options.getAppVersion ?? defaultLoftdAppVersion
+  const resolveRelease = options.resolveRelease ?? resolveLoftdReleaseTarget
+  const stageRelease = options.stageRelease ?? stageAndPreflightLoftdRelease
+  const gcSlots = options.gcUnpinnedSlots ?? gcStandaloneLoftdSlots
+  const writeIntent = options.writeIntent ?? writePendingLoftdActivationIntent
   const host = getRemoteHostPlatform(arch === 'arm64' ? 'linux-arm64' : 'linux-x64')
   const lifetime = new AbortController()
   const { signal } = lifetime
   const isSlotComplete =
     options.isSlotComplete ??
-    ((remoteDir: string) => probeOrcadSlotComplete(remoteDir, host, signal))
-  let status: UpdateStatus = await readInitialOrcadUpdateStatus(userDataPath)
-  let checkedRelease: OrcadReleaseTarget | null = null
+    ((remoteDir: string) => probeLoftdSlotComplete(remoteDir, host, signal))
+  let status: UpdateStatus = await readInitialLoftdUpdateStatus(userDataPath)
+  let checkedRelease: LoftdReleaseTarget | null = null
   /** With the release it was downloaded and verified from. */
-  let stagedCandidate: (StagedOrcadCandidate & { release: OrcadReleaseTarget }) | null = null
+  let stagedCandidate: (StagedLoftdCandidate & { release: LoftdReleaseTarget }) | null = null
   let operation: Operation | null = null
   let intentAccepted = false
 
@@ -84,7 +84,7 @@ export async function createOrcadRemoteUpdaterController(
     return {
       appVersion,
       runtimeId,
-      support: orcadRemoteUpdateSupport(appVersion, SUPPORT),
+      support: loftdRemoteUpdateSupport(appVersion, SUPPORT),
       status,
       ...(ADVERTISES_CAPABILITY ? { pinnedVersionSupported: true as const } : {})
     }
@@ -114,16 +114,16 @@ export async function createOrcadRemoteUpdaterController(
     return gcSlots({ userDataPath, host, installRoot, keepSlotDirs, signal })
   }, signal)
   const assertStoreWritable = async (): Promise<void> => {
-    if (!(await probeOrcadRemoteStoreWritable(userDataPath, signal))) {
+    if (!(await probeLoftdRemoteStoreWritable(userDataPath, signal))) {
       throw new Error('Update storage directory is not writable.')
     }
   }
 
   const runCheck = async (targetTag: string): Promise<void> => {
     try {
-      await rm(orcadUpdateNoticePath(userDataPath), { force: true }).catch(() => undefined)
+      await rm(loftdUpdateNoticePath(userDataPath), { force: true }).catch(() => undefined)
       await assertStoreWritable()
-      const policyStatus = await resolveOrcadPolicyCheckStatus(
+      const policyStatus = await resolveLoftdPolicyCheckStatus(
         getAppVersion(),
         targetTag,
         options.fetch,
@@ -146,7 +146,7 @@ export async function createOrcadRemoteUpdaterController(
       }
       // A copy: the resolver's object is not ours to trust later.
       checkedRelease = { ...resolved.release }
-      const stands = await stagedOrcadReleaseStands(stagedCandidate, checkedRelease, isSlotComplete)
+      const stands = await stagedLoftdReleaseStands(stagedCandidate, checkedRelease, isSlotComplete)
       // A stop during the slot probe publishes no answer.
       signal.throwIfAborted()
       if (stagedCandidate && !stands) {
@@ -161,13 +161,13 @@ export async function createOrcadRemoteUpdaterController(
     } catch (error) {
       status = {
         state: 'error',
-        ...orcadPolicyErrorStatus(errorMessage(error)),
+        ...loftdPolicyErrorStatus(errorMessage(error)),
         userInitiated: true
       }
     }
   }
 
-  const runDownload = async (release: OrcadReleaseTarget): Promise<void> => {
+  const runDownload = async (release: LoftdReleaseTarget): Promise<void> => {
     try {
       await collector.pauseForStaging()
       signal.throwIfAborted()
@@ -205,18 +205,18 @@ export async function createOrcadRemoteUpdaterController(
 
   /** Resolves once the intent is durable; terminal admission then stays closed until this process exits. */
   const runInstall = async (
-    candidate: StagedOrcadCandidate,
+    candidate: StagedLoftdCandidate,
     fromVersion: string
   ): Promise<void> => {
     let admission: { release: () => void } | null = null
     try {
-      await assertOrcadInstallAllowed(fromVersion, candidate.appVersion, options.fetch, signal)
+      await assertLoftdInstallAllowed(fromVersion, candidate.appVersion, options.fetch, signal)
       await assertStoreWritable()
       if (!(await isSlotComplete(candidate.remoteDir))) {
         stagedCandidate = null
         throw new Error('Staged update slot is incomplete. Download the update again.')
       }
-      admission = await closeOrcadTerminalAdmissionForRestart({
+      admission = await closeLoftdTerminalAdmissionForRestart({
         targetVersion: candidate.appVersion,
         candidateDaemonProtocol: candidate.daemonProtocol,
         userDataPath,
@@ -246,20 +246,20 @@ export async function createOrcadRemoteUpdaterController(
         state: 'error',
         failurePhase: 'install',
         version: candidate.appVersion,
-        ...orcadPolicyErrorStatus(errorMessage(error))
+        ...loftdPolicyErrorStatus(errorMessage(error))
       }
       throw error
     }
   }
 
-  const stopEmergencyFloorWatcher = watchOrcadEmergencyFloor()
+  const stopEmergencyFloorWatcher = watchLoftdEmergencyFloor()
 
   return {
     getSnapshot,
     check: (runtimeId, checkOptions) => {
-      const targetTag = requireOrcadUpdatePin(checkOptions?.targetTag)
+      const targetTag = requireLoftdUpdatePin(checkOptions?.targetTag)
       assertIdle()
-      assertOrcadPinnedVersionAllowed(getAppVersion(), targetTag)
+      assertLoftdPinnedVersionAllowed(getAppVersion(), targetTag)
       status = { state: 'checking', userInitiated: true }
       own('checking', runCheck(targetTag))
       return { ...getSnapshot(runtimeId), pinnedVersion: normalizeTagToVersion(targetTag) }
@@ -278,7 +278,7 @@ export async function createOrcadRemoteUpdaterController(
       return getSnapshot(runtimeId)
     },
     install: async (runtimeId, installOptions) => {
-      const expectedVersion = requireOrcadUpdatePin(installOptions?.expectedVersion)
+      const expectedVersion = requireLoftdUpdatePin(installOptions?.expectedVersion)
       assertIdle()
       const candidate = stagedCandidate
       if (
@@ -310,11 +310,11 @@ export async function createOrcadRemoteUpdaterController(
 }
 
 /** Startup entry: the caller has already passed the cheap launch gate and the install classification. */
-export async function configureOrcadRemoteUpdater(
-  options: OrcadRemoteUpdaterSetupOptions
+export async function configureLoftdRemoteUpdater(
+  options: LoftdRemoteUpdaterSetupOptions
 ): Promise<void> {
   configureRemoteServerUpdater(
-    await createOrcadRemoteUpdaterController(options),
+    await createLoftdRemoteUpdaterController(options),
     SUPPORT.installMode,
     ADVERTISES_CAPABILITY
   )

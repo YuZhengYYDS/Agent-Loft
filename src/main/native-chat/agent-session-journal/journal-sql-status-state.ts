@@ -16,7 +16,7 @@ import {
 import { AGENT_STATUS_TOOL_NAME_MAX_LENGTH } from '../../../shared/agent-status/contracts/agent-status-types'
 import { describeToolInput } from '../../../shared/native-chat/tools/native-chat-tool-summary'
 import type { JournalSqlStatusContext } from './journal-sql-status-context'
-import { readJournalSqlOrcaStopCut } from './journal-sql-status-cuts'
+import { readJournalSqlLoftStopCut } from './journal-sql-status-cuts'
 import {
   readJournalSqlRequestStatus,
   readJournalSqlTurnFailure
@@ -95,7 +95,7 @@ export function readJournalSqlStatusState(
   const turnOutcome = nativeChatStatusRequestOutcome(
     request,
     request?.turnState === 'interrupted' && request.outcome === null
-      ? readJournalSqlOrcaStopCut(state, floor)
+      ? readJournalSqlLoftStopCut(state, floor)
       : null
   )
   const latestTurn =

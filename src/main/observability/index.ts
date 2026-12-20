@@ -62,7 +62,7 @@ function inCI(): boolean {
 
 export function resolveObservabilityConsent(): ObservabilityConsent {
   const dnt = envOn('DO_NOT_TRACK')
-  const orcaDisabled = envOn('ORCA_TELEMETRY_DISABLED')
+  const loftDisabled = envOn('ORCA_TELEMETRY_DISABLED')
   const diagnosticsDisabled = envOn('ORCA_DIAGNOSTICS_DISABLED')
   const ci = inCI()
 
@@ -80,7 +80,7 @@ export function resolveObservabilityConsent(): ObservabilityConsent {
       disabledReason: 'orca_diagnostics_disabled'
     }
   }
-  if (dnt || orcaDisabled) {
+  if (dnt || loftDisabled) {
     // DNT gates network traffic; local files remain on this machine.
     return {
       localFileEnabled: true,
@@ -185,7 +185,7 @@ export function getDiagnosticsStatus(): DiagnosticsStatus {
 export async function collectDiagnosticBundle(
   meta: Pick<
     CollectBundleOptions,
-    'appVersion' | 'platform' | 'arch' | 'osRelease' | 'orcaChannel' | 'lookbackMinutes'
+    'appVersion' | 'platform' | 'arch' | 'osRelease' | 'loftChannel' | 'lookbackMinutes'
   > & { nativeHangCaptureId?: string }
 ): Promise<CollectedBundle> {
   // Flush before collection so the bundle includes the user’s latest action.

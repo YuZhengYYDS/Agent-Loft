@@ -8,7 +8,7 @@ import { spawnSttWorkerWithCpuFallback } from '../../speech/stt-worker-cpu-fallb
 import { spawnSttForkedProcess } from '../../speech/stt-worker-forked-process'
 
 // Local speech needs the installed app recognizer supplied by orca serve.
-export const orcadSpeechServiceFactories: SpeechServiceFactories = {
+export const loftdSpeechServiceFactories: SpeechServiceFactories = {
   createModelManager: (customModelsDir) =>
     // Headless key reads cannot open keychain prompts, so readiness may verify decryption.
     new ModelManager(customModelsDir, openNodeSpeechDownloadRequest, canReadCloudSpeechCredentials),

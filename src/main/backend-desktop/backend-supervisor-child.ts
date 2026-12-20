@@ -5,7 +5,7 @@ import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/dur
 import { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import { resolveDesktopBunAotRuntimePath } from '../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../shared/runtime/loftd-internal-child'
+import { buildLoftInternalChildArgs } from '../../shared/runtime/loftd-internal-child'
 import { createBackendParentIpcBridge } from '../backend/backend-ipc-port'
 import {
   BACKEND_UTILITY_PROCESS_NAME,
@@ -62,7 +62,7 @@ export function spawnBackendChild(args: {
     ? createBackendParentIpcBridge(
         spawnProcess({
           program: desktopAotRuntime,
-          args: buildOrcaInternalChildArgs('backend-entry'),
+          args: buildLoftInternalChildArgs('backend-entry'),
           cwd: dirname(desktopAotRuntime),
           stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
           env: (() => {

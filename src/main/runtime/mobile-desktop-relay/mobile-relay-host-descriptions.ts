@@ -5,7 +5,7 @@ import {
 import { WORKTREE_ROWS_CHANGED_EVENT_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { describePairedServerHosts } from '../../../shared/remote-runtime/host-catalog/paired-server-hosts'
-import { getManagedOrcadSshTargetId } from '../../../shared/execution-host/managed-loftd-execution-host'
+import { getManagedLoftdSshTargetId } from '../../../shared/execution-host/managed-loftd-execution-host'
 import type {
   MobileRelayHost,
   MobileRelayHostRelay
@@ -71,7 +71,7 @@ export function describeRelayHostListing(
         ...(identity.stoppedOnDesktop ? { stoppedOnDesktop: true as const } : {}),
         ...(identity.unavailableOnDesktop ? { unavailableOnDesktop: true as const } : {}),
         ...(publishesRowChanges(answer) ? { rowChanges: true as const } : {}),
-        ...(getManagedOrcadSshTargetId(identity) ? { managedOverSsh: true as const } : {}),
+        ...(getManagedLoftdSshTargetId(identity) ? { managedOverSsh: true as const } : {}),
         ...(identity.wslDistro
           ? { wsl: relayedWslHostOf(identity.wslDistro, answer, identity.idleOnDesktop) }
           : {})

@@ -10,7 +10,7 @@ import {
   type QueuedMessageTestRig
 } from '../../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { agentSessionMessagePayload } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import { selfSentRunReceipt, sendRunPromptKeptAtRestart } from './self-sent-run-restart-recovery'
@@ -62,12 +62,12 @@ async function quitBeforeTheAgentGotIt(): Promise<QueuedMessageTestRig> {
   return chat
 }
 
-function runtimeOf(chat: QueuedMessageTestRig): OrcaRuntimeService {
+function runtimeOf(chat: QueuedMessageTestRig): LoftRuntimeService {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the runtime calls recovery makes
   return {
     ensureStructuredAgentSessionHost: async () => {},
     openAgentSessionRecordStore: async () => chat.store
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoftRuntimeService
 }
 
 async function sendsOf(chat: QueuedMessageTestRig) {

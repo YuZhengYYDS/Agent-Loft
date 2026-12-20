@@ -9,23 +9,23 @@ import {
   type ServerTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
 import {
-  ORCAD_SERVER_ENTRY_FILENAME,
-  ORCAD_VERSION_FILENAME,
-  orcadNodeRuntimeRelativePath
+  LOFTD_SERVER_ENTRY_FILENAME,
+  LOFTD_VERSION_FILENAME,
+  loftdNodeRuntimeRelativePath
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
+import { loftdStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import {
-  ORCAD_NATIVE_PREFLIGHT_FLAG,
-  parseOrcadNativePreflightReport
+  LOFTD_NATIVE_PREFLIGHT_FLAG,
+  parseLoftdNativePreflightReport
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-native-preflight-report'
 import {
   SERVE_RUNTIME_ELECTRON,
   SERVE_RUNTIME_ENV,
   type ServeRuntimeSelection
 } from '../../../shared/remote-runtime/serve-supervisor/loftd-local-serve-selection'
-import { resolveBundledOrcadRuntime } from '../runtime-launch/loftd-bundled-runtime'
+import { resolveBundledLoftdRuntime } from '../runtime-launch/loftd-bundled-runtime'
 import { detectNativeHostAbi, nativeSlotName } from '../native-runtime/native-host-abi'
-import { materializeOrcadArtifact } from '../artifact-slots/loftd-artifact-materializer'
+import { materializeLoftdArtifact } from '../artifact-slots/loftd-artifact-materializer'
 import { materializeCachedNodeRuntime } from '../../node-runtime/pinned-runtime-materializer'
 import {
   copyVerifiedAppImageNodeRuntime,
@@ -42,7 +42,7 @@ export type ServeRuntimeSelectionInput = {
   userDataPath: string
   templateDirs: readonly string[]
   hostTarget?: () => string
-  materializeSlot?: typeof materializeOrcadArtifact
+  materializeSlot?: typeof materializeLoftdArtifact
   materializeRuntime?: typeof materializeCachedNodeRuntime
   /** Try the AppImage’s pinned Node before downloading. */
   bundledNodeRuntime?: AppImageNodeRuntime | null
@@ -85,11 +85,11 @@ export async function selectServeRuntime(
   let slotDir: string
   let isStandalone = false
   try {
-    slotDir = await (input.materializeSlot ?? materializeOrcadArtifact)(target, {
+    slotDir = await (input.materializeSlot ?? materializeLoftdArtifact)(target, {
       templateDir,
       cacheRoot
     })
-    isStandalone = existsSync(join(slotDir, orcadStandaloneExecutable(target)))
+    isStandalone = existsSync(join(slotDir, loftdStandaloneExecutable(target)))
     if (!isStandalone) {
       await placeSlotRuntime(slotDir, target, cacheRoot, input)
     }
@@ -98,10 +98,10 @@ export async function selectServeRuntime(
   }
   let runtime: string | null
   if (isStandalone) {
-    runtime = join(slotDir, orcadStandaloneExecutable(target))
+    runtime = join(slotDir, loftdStandaloneExecutable(target))
   } else {
     try {
-      runtime = resolveBundledOrcadRuntime(slotDir)
+      runtime = resolveBundledLoftdRuntime(slotDir)
     } catch (error) {
       return electron(`the orcad slot is incomplete: ${errorMessage(error)}`)
     }
@@ -109,8 +109,8 @@ export async function selectServeRuntime(
   if (!runtime) {
     return electron('the orcad slot names no pinned runtime')
   }
-  const entry = isStandalone ? '' : join(slotDir, ORCAD_SERVER_ENTRY_FILENAME)
-  const report = parseOrcadNativePreflightReport(
+  const entry = isStandalone ? '' : join(slotDir, LOFTD_SERVER_ENTRY_FILENAME)
+  const report = parseLoftdNativePreflightReport(
     await (input.nativePreflight ?? runNativePreflight)(runtime, entry).catch(() => '')
   )
   if (!report) {
@@ -125,7 +125,7 @@ export async function selectServeRuntime(
     kind: 'orcad',
     runtime,
     entry,
-    version: readFileSync(join(slotDir, ORCAD_VERSION_FILENAME), 'utf8').trim()
+    version: readFileSync(join(slotDir, LOFTD_VERSION_FILENAME), 'utf8').trim()
   }
 }
 
@@ -151,7 +151,7 @@ async function placeSlotRuntime(
 ): Promise<void> {
   const destination = join(
     slotDir,
-    ...orcadNodeRuntimeRelativePath(target, NODE_RUNTIME_ASSETS[target].executableSha256)
+    ...loftdNodeRuntimeRelativePath(target, NODE_RUNTIME_ASSETS[target].executableSha256)
   )
   if (existsSync(destination)) {
     return
@@ -181,7 +181,7 @@ async function runNativePreflight(runtime: string, entry: string): Promise<strin
   }
   const result = await runProcess({
     program: runtime,
-    args: entry ? [entry, ORCAD_NATIVE_PREFLIGHT_FLAG] : [ORCAD_NATIVE_PREFLIGHT_FLAG],
+    args: entry ? [entry, LOFTD_NATIVE_PREFLIGHT_FLAG] : [LOFTD_NATIVE_PREFLIGHT_FLAG],
     ...(env ? { env } : {}),
     timeoutMs: NATIVE_PREFLIGHT_TIMEOUT_MS
   })

@@ -10,8 +10,8 @@ import { mintBrowserScreencastSubscriptionId } from '../../../runtime/browser/sc
 import { SCREENCAST_PENDING_FRAME_RETRY_MS } from '../../../runtime/browser/screencast/browser-screencast-subscriber-frame-delivery'
 import type { RpcBinarySender } from '../../../runtime/rpc/transports/rpc-binary-sender'
 import {
-  openOrcadSidecarStream,
-  type OrcadSidecarStreamHandle
+  openLoftdSidecarStream,
+  type LoftdSidecarStreamHandle
 } from '../loftd-sidecar-runtime-client'
 import type {
   ElectronSidecarPage,
@@ -83,7 +83,7 @@ export async function proxyElectronSidecarScreencast(input: {
   let retryTimer: ReturnType<typeof setTimeout> | null = null
   const bufferedEvents: BrowserScreencastResult[] = []
   let releaseFrameCredit: (() => void) | null = null
-  let handle: OrcadSidecarStreamHandle | null = null
+  let handle: LoftdSidecarStreamHandle | null = null
   let resolveReady!: (ready: BrowserScreencastStartResult['ready']) => void
   let rejectReady!: (error: Error) => void
   const readyPromise = new Promise<BrowserScreencastStartResult['ready']>((resolve, reject) => {
@@ -160,7 +160,7 @@ export async function proxyElectronSidecarScreencast(input: {
     handle?.sendAck(sidecarSubId, seq)
   }
 
-  handle = await openOrcadSidecarStream(
+  handle = await openLoftdSidecarStream(
     metadata,
     'browser.screencast',
     {

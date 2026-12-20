@@ -2,31 +2,31 @@
 import { dirname, relative, isAbsolute } from 'node:path'
 import { unlinkSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
-import { refreshOrcadLockTimestamp } from './loftd-lock-timestamp'
-import { startOrcadLockHeartbeat } from './loftd-lock-clone-machine'
+import { refreshLoftdLockTimestamp } from './loftd-lock-timestamp'
+import { startLoftdLockHeartbeat } from './loftd-lock-clone-machine'
 import { readBoundedLockFile, readBoundedLockFileAsync } from './loftd-instance-lock-reclaim'
 import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   describeLockHolder,
-  parseOrcadInstanceLockRecord,
-  type OrcadLockRecord
+  parseLoftdInstanceLockRecord,
+  type LoftdLockRecord
 } from './loftd-instance-lock-record'
-import type { OrcadUnexpectedExit } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-unexpected-exit'
+import type { LoftdUnexpectedExit } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-unexpected-exit'
 
-export type OrcadInstanceLock = {
+export type LoftdInstanceLock = {
   readonly path: string
-  readonly record: OrcadLockRecord
-  readonly previousUnexpectedExit: OrcadUnexpectedExit | null
+  readonly record: LoftdLockRecord
+  readonly previousUnexpectedExit: LoftdUnexpectedExit | null
   /** `keepUnexpectedExit` puts back the crashed run's record this lock reclaimed, so the next
    * start still reports that run; for one-shot tools that must not consume the notice. */
   release(options?: { keepUnexpectedExit?: boolean }): void
 }
 
-const ownedProfileLocks = new Map<string, OrcadLockRecord>()
+const ownedProfileLocks = new Map<string, LoftdLockRecord>()
 
-export function ownsOrcadProfileDirectory(
+export function ownsLoftdProfileDirectory(
   directory: string,
-  required?: OrcadInstanceLock
+  required?: LoftdInstanceLock
 ): boolean {
   for (const [path, record] of ownedProfileLocks) {
     const child = relative(dirname(path), directory)
@@ -36,7 +36,7 @@ export function ownsOrcadProfileDirectory(
     if (child.startsWith('..') || isAbsolute(child)) {
       continue
     }
-    const current = parseOrcadInstanceLockRecord(readBoundedLockFile(path) ?? '')
+    const current = parseLoftdInstanceLockRecord(readBoundedLockFile(path) ?? '')
     if (current?.nonce === record.nonce && current.pid === process.pid) {
       return true
     }
@@ -44,7 +44,7 @@ export function ownsOrcadProfileDirectory(
   return false
 }
 
-type OrcadLockBeat = 'held' | 'lost' | 'unproven'
+type LoftdLockBeat = 'held' | 'lost' | 'unproven'
 
 async function lockIsAbsent(lockPath: string): Promise<boolean> {
   try {
@@ -60,12 +60,12 @@ async function lockIsAbsent(lockPath: string): Promise<boolean> {
  * Re-assert ownership: a removed lock lets the next starter in, so re-publish it or yield to its new holder.
  * A release can land at any await, so a released beat neither restores nor judges the lock.
  */
-async function beatOrcadInstanceLock(
+async function beatLoftdInstanceLock(
   lockPath: string,
-  record: OrcadLockRecord,
+  record: LoftdLockRecord,
   publish: () => boolean,
   isHeld: () => boolean
-): Promise<OrcadLockBeat> {
+): Promise<LoftdLockBeat> {
   let current = await readBoundedLockFileAsync(lockPath)
   if (current === null && (await lockIsAbsent(lockPath)) && isHeld()) {
     try {
@@ -85,7 +85,7 @@ async function beatOrcadInstanceLock(
   if (!isHeld()) {
     return 'unproven'
   }
-  const holder = parseOrcadInstanceLockRecord(current ?? '')
+  const holder = parseLoftdInstanceLockRecord(current ?? '')
   if (!holder) {
     // Starters refuse unreadable records, and torn ones show up as a new holder by the next beat.
     console.warn(`[orcad] could not read the instance lock ${lockPath} to confirm ownership`)
@@ -98,37 +98,37 @@ async function beatOrcadInstanceLock(
     )
     return 'lost'
   }
-  refreshOrcadLockTimestamp(lockPath, record, isHeld)
+  refreshLoftdLockTimestamp(lockPath, record, isHeld)
   return 'held'
 }
 
-export function holdOrcadInstanceLock(
+export function holdLoftdInstanceLock(
   lockPath: string,
-  record: OrcadLockRecord,
+  record: LoftdLockRecord,
   publish: () => boolean,
   {
     previousUnexpectedExit,
     restoreReclaimedRecord,
     onExclusivityLost
   }: {
-    previousUnexpectedExit: OrcadUnexpectedExit | null
+    previousUnexpectedExit: LoftdUnexpectedExit | null
     /** Republishes the reclaimed record without overwriting a successor's lock. */
     restoreReclaimedRecord?: () => void
     onExclusivityLost: () => void
   }
-): OrcadInstanceLock {
+): LoftdInstanceLock {
   ownedProfileLocks.set(lockPath, record)
   let released = false
   let lost = false
   let beating = false
   const isHeld = (): boolean => !released && !lost
-  const stopHeartbeat = startOrcadLockHeartbeat(() => {
+  const stopHeartbeat = startLoftdLockHeartbeat(() => {
     // A beat still waiting on a slow disk is not stacked; the next tick after it re-proves ownership.
     if (beating) {
       return
     }
     beating = true
-    void beatOrcadInstanceLock(lockPath, record, publish, isHeld)
+    void beatLoftdInstanceLock(lockPath, record, publish, isHeld)
       .then((beat) => {
         if (beat === 'lost' && isHeld()) {
           lost = true
@@ -157,7 +157,7 @@ export function holdOrcadInstanceLock(
       }
       stopHeartbeat()
       // Re-read ownership before unlinking so a successor’s live runtime cannot be unlocked.
-      const current = parseOrcadInstanceLockRecord(readBoundedLockFile(lockPath) ?? '')
+      const current = parseLoftdInstanceLockRecord(readBoundedLockFile(lockPath) ?? '')
       if (!current || current.nonce !== record.nonce) {
         return
       }

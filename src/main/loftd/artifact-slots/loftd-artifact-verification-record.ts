@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 // Cache retention ignores dot-prefixed records.
-export const ORCAD_ARTIFACT_VERIFICATION_RECORD_FILENAME = '.verified-sources.json'
+export const LOFTD_ARTIFACT_VERIFICATION_RECORD_FILENAME = '.verified-sources.json'
 
 // Coarse filesystem clocks can hide rapid edits; recently changed files must be rehashed.
 const SETTLED_AFTER_MS = 2_000n
@@ -33,7 +33,7 @@ const RecordSchema = lazyZodSchema(() =>
   })
 )
 
-export type OrcadArtifactVerificationRecord = z.infer<typeof RecordSchema>
+export type LoftdArtifactVerificationRecord = z.infer<typeof RecordSchema>
 
 export type FileSignature = {
   signature: string
@@ -60,12 +60,12 @@ export async function fileSignature(path: string, nowMs: number): Promise<FileSi
   }
 }
 
-export async function readOrcadArtifactVerificationRecord(
+export async function readLoftdArtifactVerificationRecord(
   targetRoot: string
-): Promise<OrcadArtifactVerificationRecord | null> {
+): Promise<LoftdArtifactVerificationRecord | null> {
   try {
     const raw = await readFile(
-      join(targetRoot, ORCAD_ARTIFACT_VERIFICATION_RECORD_FILENAME),
+      join(targetRoot, LOFTD_ARTIFACT_VERIFICATION_RECORD_FILENAME),
       'utf8'
     )
     const parsed = RecordSchema.safeParse(JSON.parse(raw))
@@ -76,11 +76,11 @@ export async function readOrcadArtifactVerificationRecord(
 }
 
 /** Failed writes only cost a full hash on the next launch. */
-export async function writeOrcadArtifactVerificationRecord(
+export async function writeLoftdArtifactVerificationRecord(
   targetRoot: string,
-  record: OrcadArtifactVerificationRecord
+  record: LoftdArtifactVerificationRecord
 ): Promise<void> {
-  const destination = join(targetRoot, ORCAD_ARTIFACT_VERIFICATION_RECORD_FILENAME)
+  const destination = join(targetRoot, LOFTD_ARTIFACT_VERIFICATION_RECORD_FILENAME)
   const temporary = `${destination}.${process.pid}-${randomUUID()}.tmp`
   try {
     await writeFile(temporary, JSON.stringify(record), { mode: 0o600 })

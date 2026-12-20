@@ -5,18 +5,18 @@ import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect } from 'vitest'
-import type { OrcadActivationRecord } from '../../../../../main/managed-server/activation/loftd-activation-record'
-import { execOrcadStateMutationOr } from '../../../../../main/managed-server/host-state/loftd-state-mutation-exec'
+import type { LoftdActivationRecord } from '../../../../../main/managed-server/activation/loftd-activation-record'
+import { execLoftdStateMutationOr } from '../../../../../main/managed-server/host-state/loftd-state-mutation-exec'
 import {
-  captureOrcadStateSnapshotCommand,
-  parseOrcadSnapshotCapture
+  captureLoftdStateSnapshotCommand,
+  parseLoftdSnapshotCapture
 } from '../../../../../main/managed-server/host-state/loftd-state-snapshot'
-import type { OrcadHostTransport } from '../../../../../main/managed-server/install/loftd-host-transport'
-import { createLocalOrcadHostTransport } from '../../../../../main/managed-server/install/loftd-local-host-transport'
-import { orcadRemoteBaseDir } from '../../../../../main/managed-server/install/loftd-remote-windows-node'
+import type { LoftdHostTransport } from '../../../../../main/managed-server/install/loftd-host-transport'
+import { createLocalLoftdHostTransport } from '../../../../../main/managed-server/install/loftd-local-host-transport'
+import { loftdRemoteBaseDir } from '../../../../../main/managed-server/install/loftd-remote-windows-node'
 import { getRemoteHostPlatform } from '../../../../../main/ssh/remote-host/ssh-remote-platform'
-import { ORCAD_TARBALL_CORE_ARTIFACTS } from '../../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
-import { selectSupervisedOrcadBoot } from '../serve-loftd-slot-selection'
+import { LOFTD_TARBALL_CORE_ARTIFACTS } from '../../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import { selectSupervisedLoftdBoot } from '../serve-loftd-slot-selection'
 
 const tempDirs: string[] = []
 afterEach(async () => {
@@ -38,7 +38,7 @@ export function recordingTransport(
   /** Holds a command back until the returned promise settles. */
   hold?: (command: string) => Promise<void> | undefined
 ) {
-  type Exec = OrcadHostTransport['exec']
+  type Exec = LoftdHostTransport['exec']
   const record =
     (run: Exec): Exec =>
     async (command, options) => {
@@ -54,7 +54,7 @@ export function recordingTransport(
       }
       return output
     }
-  const wrap = (conn: OrcadHostTransport): OrcadHostTransport => ({
+  const wrap = (conn: LoftdHostTransport): LoftdHostTransport => ({
     ...conn,
     exec: record((command, options) => conn.exec(command, options)),
     ...(conn.execWithClosedStdin
@@ -68,13 +68,13 @@ export function recordingTransport(
       ? { withCommandFence: (fence: string) => wrap(conn.withCommandFence!(fence)) }
       : {})
   })
-  return wrap(createLocalOrcadHostTransport())
+  return wrap(createLocalLoftdHostTransport())
 }
 
 export async function installSlot(userDataPath: string, version: string): Promise<string> {
   const slotDir = join(userDataPath, '.orca-remote', `orcad-${version}`)
   await mkdir(join(slotDir, 'out', 'cli'), { recursive: true })
-  for (const artifact of ORCAD_TARBALL_CORE_ARTIFACTS) {
+  for (const artifact of LOFTD_TARBALL_CORE_ARTIFACTS) {
     await writeFile(
       join(slotDir, artifact),
       artifact === '.runtime-node' ? `${NODE_SHA}\n` : `// ${version} ${artifact}\n`
@@ -100,7 +100,7 @@ export async function createProfile(
   )
   await writeFile(join(appRoot, 'bin', 'orca-ide'), '#!/bin/sh\n')
   // A whole base build: every file it needs to run, its launcher, and its own pinned Node.
-  for (const artifact of ORCAD_TARBALL_CORE_ARTIFACTS) {
+  for (const artifact of LOFTD_TARBALL_CORE_ARTIFACTS) {
     await mkdir(join(appRoot, 'orcad', artifact, '..'), { recursive: true })
     await writeFile(
       join(appRoot, 'orcad', artifact),
@@ -121,20 +121,20 @@ export async function createProfile(
   const conn = recordingTransport(commands)
   const target = { conn, host: HOST, remoteHome: userDataPath }
   const snapshotDir = join(userDataPath, '.orca-remote', 'orcad-state-snapshots', SNAPSHOT)
-  const captured = await execOrcadStateMutationOr(
+  const captured = await execLoftdStateMutationOr(
     target,
-    captureOrcadStateSnapshotCommand(
+    captureLoftdStateSnapshotCommand(
       HOST,
       userDataPath,
       snapshotDir,
-      orcadRemoteBaseDir(HOST, userDataPath)
+      loftdRemoteBaseDir(HOST, userDataPath)
     )
   )
-  expect(parseOrcadSnapshotCapture(captured)).toBe('captured')
+  expect(parseLoftdSnapshotCapture(captured)).toBe('captured')
   const activeDir = await installSlot(userDataPath, ACTIVE)
   const previousDir = await installSlot(userDataPath, PREVIOUS)
   const recordPath = join(userDataPath, '.orca-remote', 'orcad-active.json')
-  const writeRecord = (record: Partial<OrcadActivationRecord>): Promise<void> =>
+  const writeRecord = (record: Partial<LoftdActivationRecord>): Promise<void> =>
     writeFile(
       recordPath,
       JSON.stringify({
@@ -166,8 +166,8 @@ export async function createProfile(
     snapshotDir,
     recordPath,
     writeRecord,
-    select: (transport: OrcadHostTransport = conn, log?: (line: string) => void) =>
-      selectSupervisedOrcadBoot({ appRoot, userDataPath, conn: transport, host: HOST, log }),
+    select: (transport: LoftdHostTransport = conn, log?: (line: string) => void) =>
+      selectSupervisedLoftdBoot({ appRoot, userDataPath, conn: transport, host: HOST, log }),
     baseHashCommands: () =>
       commands.filter((command) => command.includes(join(appRoot, 'orcad', 'orcad.js')))
   }

@@ -1,8 +1,8 @@
 import { isAbsolute } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../app-lifecycle/app-environment'
 
-export const ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV = 'ORCA_DESKTOP_BUN_AOT_RUNTIME'
-export const ORCA_DISABLE_BUN_AOT_RUNTIME_ENV = 'ORCA_DISABLE_BUN_AOT_RUNTIME'
+export const LOFT_DESKTOP_BUN_AOT_RUNTIME_ENV = 'ORCA_DESKTOP_BUN_AOT_RUNTIME'
+export const LOFT_DISABLE_BUN_AOT_RUNTIME_ENV = 'ORCA_DISABLE_BUN_AOT_RUNTIME'
 
 const INSTALLED_PATH_SLOT = Symbol.for('orca.runtime.installedBunAotPath')
 
@@ -30,7 +30,7 @@ export function getInstalledBunAotRuntimePath(): string | null {
 export function resolveDesktopBunAotRuntimePath(
   env: NodeJS.ProcessEnv = process.env
 ): string | null {
-  if ((env.AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME ?? env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV]) === '1') {
+  if ((env.AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME ?? env[LOFT_DISABLE_BUN_AOT_RUNTIME_ENV]) === '1') {
     return null
   }
   const installed = getInstalledBunAotRuntimePath()
@@ -41,7 +41,7 @@ export function resolveDesktopBunAotRuntimePath(
     return null
   }
   const configured = (
-    env.AGENT_LOFT_DESKTOP_BUN_AOT_RUNTIME ?? env[ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV]
+    env.AGENT_LOFT_DESKTOP_BUN_AOT_RUNTIME ?? env[LOFT_DESKTOP_BUN_AOT_RUNTIME_ENV]
   )?.trim()
   if (!configured || !isAbsolute(configured)) {
     return null

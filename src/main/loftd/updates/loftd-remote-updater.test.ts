@@ -4,27 +4,27 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
-import { orcadPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import { loftdPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 import type { LiveDaemonGeneration } from '../../daemon/launch/daemon-generation-liveness'
 import {
   TerminalUpdateAdmission,
   TerminalUpdateAdmissionClosedError
 } from '../../runtime/terminal/stop/terminal-update-admission'
-import { bindOrcadStopTerminalAdmission } from '../host-lifecycle/managed-stop/loftd-stop-terminal-admission'
-import { createOrcadRemoteUpdaterController } from './loftd-remote-updater'
+import { bindLoftdStopTerminalAdmission } from '../host-lifecycle/managed-stop/loftd-stop-terminal-admission'
+import { createLoftdRemoteUpdaterController } from './loftd-remote-updater'
 import {
-  writePendingOrcadActivationIntent,
-  type OrcadRemoteUpdaterSetupOptions
+  writePendingLoftdActivationIntent,
+  type LoftdRemoteUpdaterSetupOptions
 } from './loftd-remote-updater-eligibility'
-import type { StagedOrcadCandidate } from './loftd-remote-updater-staging'
+import type { StagedLoftdCandidate } from './loftd-remote-updater-staging'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
   await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()))
 })
 
-const NO_TERMINALS: OrcadTerminalCensus = {
+const NO_TERMINALS: LoftdTerminalCensus = {
   liveSessions: 0,
   startedSinceActivation: 0,
   daemonProtocolVersion: null,
@@ -32,7 +32,7 @@ const NO_TERMINALS: OrcadTerminalCensus = {
 }
 const CHECK_PIN = { targetTag: 'v1.4.301' }
 const INSTALL_PIN = { expectedVersion: '1.4.301' }
-const CANDIDATE: StagedOrcadCandidate = {
+const CANDIDATE: StagedLoftdCandidate = {
   fullVersion: '0.1.0+aaaaaaaaaaaa',
   appVersion: '1.4.301',
   buildHash: '0123456789abcdef',
@@ -42,19 +42,19 @@ const CANDIDATE: StagedOrcadCandidate = {
 }
 
 /** A server on 1.4.300 that is offered 1.4.301, with the real terminal gate and a real intent file. */
-async function makeServer(overrides: Partial<OrcadRemoteUpdaterSetupOptions> = {}) {
+async function makeServer(overrides: Partial<LoftdRemoteUpdaterSetupOptions> = {}) {
   const userDataPath = await mkdtemp(join(tmpdir(), 'orcad-updater-'))
   cleanups.push(() => rm(userDataPath, { recursive: true, force: true }))
   const admission = new TerminalUpdateAdmission(async () => [])
-  bindOrcadStopTerminalAdmission(admission)
+  bindLoftdStopTerminalAdmission(admission)
   const host: {
-    census: OrcadTerminalCensus
+    census: LoftdTerminalCensus
     generations: LiveDaemonGeneration[] | null
     stops: string[]
     censusCount: number
     generationScans: number
   } = { census: NO_TERMINALS, generations: [], stops: [], censusCount: 0, generationScans: 0 }
-  const updater = await createOrcadRemoteUpdaterController({
+  const updater = await createLoftdRemoteUpdaterController({
     arch: 'x64',
     userDataPath,
     installRoot: join(userDataPath, 'base', 'orcad'),
@@ -96,7 +96,7 @@ async function makeServer(overrides: Partial<OrcadRemoteUpdaterSetupOptions> = {
       expect(admitted.attachOnly).toBe(false)
       admitted.release()
     },
-    intentPath: orcadPendingActivationPath(userDataPath),
+    intentPath: loftdPendingActivationPath(userDataPath),
     async download(): Promise<void> {
       updater.check('runtime', CHECK_PIN)
       await vi.waitFor(() => expect(state()).toBe('available'))
@@ -133,7 +133,7 @@ describe('terminal admission across an install', () => {
     const server = await makeServer({
       writeIntent: async (...args) => {
         await intentWrite.promise
-        return writePendingOrcadActivationIntent(...args)
+        return writePendingLoftdActivationIntent(...args)
       }
     })
     await server.download()
@@ -565,7 +565,7 @@ describe('operation ownership', () => {
     const server = await makeServer({
       writeIntent: async (...args) => {
         writes += 1
-        return writePendingOrcadActivationIntent(...args)
+        return writePendingLoftdActivationIntent(...args)
       }
     })
     await server.download()

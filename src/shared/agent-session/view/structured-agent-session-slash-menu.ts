@@ -20,14 +20,14 @@ export const CONVERSATION_COMMANDS: readonly SlashCommandSuggestion[] = [
 const STRUCTURED_AGENT_SESSION_NEW_COMMAND: SlashCommandSuggestion = {
   name: 'new',
   description: 'Start a new chat',
-  orcaOwned: true
+  loftOwned: true
 }
 
 /** Orca's MCP panel, offered where the host manages this agent's servers. */
 export const STRUCTURED_AGENT_SESSION_MCP_COMMAND: SlashCommandSuggestion = {
   name: 'mcp',
   description: 'Manage MCP servers',
-  orcaOwned: true
+  loftOwned: true
 }
 
 /** Session options remain available on hosts predating conversation commands. */
@@ -81,9 +81,9 @@ export function structuredSessionSlashCommands(
 ): readonly SlashCommandSuggestion[] {
   const modeCommands: SlashCommandSuggestion[] = interactionModeSupported
     ? [
-        { name: 'plan', description: 'Switch to Plan mode', orcaOwned: true },
+        { name: 'plan', description: 'Switch to Plan mode', loftOwned: true },
         ...(agent === 'codex'
-          ? [{ name: 'default', description: 'Switch to Build mode', orcaOwned: true as const }]
+          ? [{ name: 'default', description: 'Switch to Build mode', loftOwned: true as const }]
           : [])
       ]
     : []
@@ -91,15 +91,15 @@ export function structuredSessionSlashCommands(
     NEW_COMMAND_AGENTS.has(agent) && conversationCommands?.includes('clear') === true
       ? [STRUCTURED_AGENT_SESSION_NEW_COMMAND]
       : []
-  const orcaOwned = [
+  const loftOwned = [
     ...modeCommands,
     ...(mcpPanel ? [STRUCTURED_AGENT_SESSION_MCP_COMMAND] : []),
     ...newCommands
   ]
   const hostOwned = [
-    ...orcaOwned,
+    ...loftOwned,
     ...structuredSlashCommands(conversationCommands, menuAgent, compactInstructions).filter(
-      ({ name }) => !orcaOwned.some((entry) => entry.name === name)
+      ({ name }) => !loftOwned.some((entry) => entry.name === name)
     )
   ]
   if (reported === undefined) {

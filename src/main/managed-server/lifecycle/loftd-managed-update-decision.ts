@@ -2,35 +2,35 @@ import {
   compareAppVersions,
   isValidAppVersion
 } from '../../../shared/app-lifecycle/identity/app-version'
-import type { OrcadManagedPastLiveTerminals } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import type { OrcadActivationRecord } from '../activation/loftd-activation-record'
-import type { OrcadUpdateForce } from '../activation/loftd-update-plan'
+import type { LoftdManagedPastLiveTerminals } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import type { LoftdActivationRecord } from '../activation/loftd-activation-record'
+import type { LoftdUpdateForce } from '../activation/loftd-update-plan'
 import {
-  refuseOrcadHostDowngrade,
-  type OrcadHostVersionRefusal
+  refuseLoftdHostDowngrade,
+  type LoftdHostVersionRefusal
 } from '../activation/loftd-host-version-admission'
 
-export type ManagedOrcadAutoUpdateSkip =
+export type ManagedLoftdAutoUpdateSkip =
   | 'current'
   | 'no-template'
   | 'rolled-back'
   | 'failed-before'
   | 'migrating'
-  | OrcadHostVersionRefusal
+  | LoftdHostVersionRefusal
 
 /** Connect honors all skips; Update retries local failures/rollbacks; Force also lifts version skips. */
-export type OrcadUpdateIntent = 'connect' | 'update' | 'force'
+export type LoftdUpdateIntent = 'connect' | 'update' | 'force'
 
-export type ManagedOrcadAutoUpdatePlan =
+export type ManagedLoftdAutoUpdatePlan =
   | { action: 'update' }
-  | { action: 'skip'; reason: ManagedOrcadAutoUpdateSkip }
+  | { action: 'skip'; reason: ManagedLoftdAutoUpdateSkip }
 
-export function planManagedOrcadAutoUpdate(input: {
-  record: OrcadActivationRecord
+export function planManagedLoftdAutoUpdate(input: {
+  record: LoftdActivationRecord
   candidateVersion: string | null
   appVersion: string
   failedBefore: boolean
-}): ManagedOrcadAutoUpdatePlan {
+}): ManagedLoftdAutoUpdatePlan {
   const { record, candidateVersion } = input
   if (!candidateVersion) {
     return { action: 'skip', reason: 'no-template' }
@@ -41,7 +41,7 @@ export function planManagedOrcadAutoUpdate(input: {
   if (record.rolledBackFrom === candidateVersion) {
     return { action: 'skip', reason: 'rolled-back' }
   }
-  const refusal = refuseOrcadHostDowngrade(record, candidateVersion, input.appVersion)
+  const refusal = refuseLoftdHostDowngrade(record, candidateVersion, input.appVersion)
   if (refusal) {
     return { action: 'skip', reason: refusal }
   }
@@ -52,27 +52,27 @@ export function planManagedOrcadAutoUpdate(input: {
   return input.failedBefore ? { action: 'skip', reason: 'failed-before' } : { action: 'update' }
 }
 
-export function planOrcadUpdateForIntent(
-  intent: OrcadUpdateIntent,
-  input: Parameters<typeof planManagedOrcadAutoUpdate>[0]
-): ManagedOrcadAutoUpdatePlan {
+export function planLoftdUpdateForIntent(
+  intent: LoftdUpdateIntent,
+  input: Parameters<typeof planManagedLoftdAutoUpdate>[0]
+): ManagedLoftdAutoUpdatePlan {
   if (intent === 'force') {
     return { action: 'update' }
   }
   if (intent === 'connect') {
-    return planManagedOrcadAutoUpdate(input)
+    return planManagedLoftdAutoUpdate(input)
   }
   const { rolledBackFrom: _retried, ...record } = input.record
-  return planManagedOrcadAutoUpdate({ ...input, record, failedBefore: false })
+  return planManagedLoftdAutoUpdate({ ...input, record, failedBefore: false })
 }
 
 /** Full force over an uncounted census ends terminals orcad runs itself, so it needs a confirmation, never a bare force. */
-export function managedOrcadUpdateForce(input: {
+export function managedLoftdUpdateForce(input: {
   force?: boolean
-  pastLiveTerminals?: OrcadManagedPastLiveTerminals
+  pastLiveTerminals?: LoftdManagedPastLiveTerminals
   /** The caller confirmed terminals orcad runs itself end, as CLI `--force --yes` does. */
   endInProcessTerminals?: boolean
-}): OrcadUpdateForce | undefined {
+}): LoftdUpdateForce | undefined {
   if (input.pastLiveTerminals) {
     return input.pastLiveTerminals.uncounted ? true : 'live-terminals'
   }
@@ -82,13 +82,13 @@ export function managedOrcadUpdateForce(input: {
   return input.endInProcessTerminals === true ? true : 'live-terminals'
 }
 
-export function admitOrcadRecordForIntent(
-  intent: OrcadUpdateIntent,
+export function admitLoftdRecordForIntent(
+  intent: LoftdUpdateIntent,
   appVersion: string
-): (record: OrcadActivationRecord, candidateVersion: string) => string | null {
+): (record: LoftdActivationRecord, candidateVersion: string) => string | null {
   return (record, candidateVersion) =>
-    orcadUpdateSkipRefusal(
-      planOrcadUpdateForIntent(intent, {
+    loftdUpdateSkipRefusal(
+      planLoftdUpdateForIntent(intent, {
         record,
         candidateVersion,
         appVersion,
@@ -100,9 +100,9 @@ export function admitOrcadRecordForIntent(
     )
 }
 
-export function orcadUpdateSkipRefusal(
-  plan: ManagedOrcadAutoUpdatePlan,
-  record: OrcadActivationRecord,
+export function loftdUpdateSkipRefusal(
+  plan: ManagedLoftdAutoUpdatePlan,
+  record: LoftdActivationRecord,
   candidateVersion: string,
   appVersion: string
 ): string | null {
@@ -117,8 +117,8 @@ export function orcadUpdateSkipRefusal(
 }
 
 /** Content hashes cannot order updates: compare Orca versions, or for legacy hosts offer only this desktop's previously deferred build. */
-export function availableManagedOrcadUpdate(input: {
-  record: OrcadActivationRecord
+export function availableManagedLoftdUpdate(input: {
+  record: LoftdActivationRecord
   candidateVersion: string | null
   appVersion: string
   /** The build this desktop's last Update or connect deferred on this host. */
@@ -136,7 +136,7 @@ export function availableManagedOrcadUpdate(input: {
     return null
   }
   // Connect rules: a build the user rolled back from is not advertised again.
-  const plan = planManagedOrcadAutoUpdate({
+  const plan = planManagedLoftdAutoUpdate({
     record,
     candidateVersion,
     appVersion,
@@ -147,9 +147,9 @@ export function availableManagedOrcadUpdate(input: {
 
 /** Update anyway was confirmed over one incumbent build; a build activated since then voids it. */
 export function admitConfirmedIncumbent(
-  admit: (record: OrcadActivationRecord, candidateVersion: string) => string | null,
+  admit: (record: LoftdActivationRecord, candidateVersion: string) => string | null,
   incumbentVersion: string | null
-): (record: OrcadActivationRecord, candidateVersion: string) => string | null {
+): (record: LoftdActivationRecord, candidateVersion: string) => string | null {
   return (record, candidateVersion) =>
     record.active !== incumbentVersion
       ? "This host's server changed since the update was confirmed. Review it and update again."

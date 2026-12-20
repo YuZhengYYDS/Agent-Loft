@@ -140,7 +140,7 @@ export abstract class BrowserManagerState extends BrowserManagerViewportScrollSt
     guestWebContentsId: number,
     rootGuestWebContentsId: number
   ): boolean
-  protected abstract openLinkInOrcaTab(
+  protected abstract openLinkInLoftTab(
     browserTabId: string,
     rawUrl: string,
     activate?: boolean,

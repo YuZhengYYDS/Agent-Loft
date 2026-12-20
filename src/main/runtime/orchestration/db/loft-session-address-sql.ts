@@ -2,13 +2,13 @@ import { LEGACY_SESSION_ADDRESS } from '../../../../shared/legacy/orca-persisted
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/loft-session-address-prefix'
 
 /** Format bare ids as session addresses (NULL stays NULL); never strip addresses and risk matching handles or Runs. */
-export function orcaSessionAddressSql(orcaSessionIdSql: string): string {
-  return `('${ORCA_SESSION_ADDRESS_PREFIX}' || ${orcaSessionIdSql})`
+export function loftSessionAddressSql(loftSessionIdSql: string): string {
+  return `('${ORCA_SESSION_ADDRESS_PREFIX}' || ${loftSessionIdSql})`
 }
 
 /** The bare id a session address names, NULL for anything else; comparing ids lets the id index serve. */
 // legacy-read: data written by Agent Loft <=1.6.5
-export function orcaSessionIdOfAddressSql(addressSql: string): string {
+export function loftSessionIdOfAddressSql(addressSql: string): string {
   return `(CASE WHEN substr(${addressSql}, 1, ${ORCA_SESSION_ADDRESS_PREFIX.length}) = '${ORCA_SESSION_ADDRESS_PREFIX}'
     THEN substr(${addressSql}, ${ORCA_SESSION_ADDRESS_PREFIX.length + 1})
     WHEN substr(${addressSql}, 1, ${LEGACY_SESSION_ADDRESS.length}) = '${LEGACY_SESSION_ADDRESS}' THEN substr(${addressSql}, ${LEGACY_SESSION_ADDRESS.length + 1}) END)`
@@ -20,7 +20,7 @@ export function orcaSessionIdOfAddressSql(addressSql: string): string {
 export function mailboxBindingsSql(address: '?' | 'm.to_handle' | 'messages.to_handle'): string {
   return `(
   WITH address(value) AS (SELECT ${address}),
-       parsed(id) AS (SELECT ${orcaSessionIdOfAddressSql('value')} FROM address)
+       parsed(id) AS (SELECT ${loftSessionIdOfAddressSql('value')} FROM address)
   SELECT value FROM address
   UNION ALL
   SELECT CASE WHEN substr(value, 1, ${LEGACY_SESSION_ADDRESS.length}) = '${LEGACY_SESSION_ADDRESS}'

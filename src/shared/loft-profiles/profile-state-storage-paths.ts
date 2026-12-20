@@ -7,10 +7,10 @@ export function profileStateDatabaseFile(profileDirectory: string): string {
   return join(profileDirectory, PROFILE_STATE_DATABASE_FILE_NAME)
 }
 
-export function getOrcaProfileDataFile(profileId: string, userDataPath: string): string {
+export function getLoftProfileDataFile(profileId: string, userDataPath: string): string {
   return join(userDataPath, 'profiles', profileId, LEGACY_DATA_FILE)
 }
 
-export function getOrcaProfileStateDatabaseFile(profileId: string, userDataPath: string): string {
+export function getLoftProfileStateDatabaseFile(profileId: string, userDataPath: string): string {
   return profileStateDatabaseFile(join(userDataPath, 'profiles', profileId))
 }

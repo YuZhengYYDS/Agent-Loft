@@ -6,7 +6,7 @@ import { structuredAgentSessionPayloadFingerprint } from '../../../shared/agent-
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { mintAgentSessionOperationId } from '../../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { rpcCallerOperationKey } from '../../runtime/rpc/callers/rpc-caller-identity'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import {
   AUTOMATION_AGENT_CALLER,
   automationRunOperationId
@@ -18,7 +18,7 @@ import { queuePauseHolding } from '../../native-chat/agent-session-journal/queue
 /** The chat holding a self-sent run's prompt when Orca quit before saving that chat, found by the
  *  prompt's run-derived id; null when none holds it (the run can't be confirmed, as for any run). */
 export async function selfSentRunReceipt(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   run: Pick<AutomationRun, 'id' | 'createdAt'>
 ): Promise<AutomationRunReceipt | null> {
   const messageId = automationRunOperationId(run, 'run-message')
@@ -34,7 +34,7 @@ export async function selfSentRunReceipt(
  *  acted on it since (Stop, close, a hold or a refusal). Sending consumes the kept card, and a
  *  consumed card is never sent again. */
 export async function sendRunPromptKeptAtRestart(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   run: Pick<AutomationRun, 'id' | 'createdAt' | 'chatSessionId'>,
   signal: AbortSignal
 ): Promise<void> {

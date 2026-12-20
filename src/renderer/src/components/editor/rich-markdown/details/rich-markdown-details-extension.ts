@@ -203,7 +203,7 @@ export function exitEmptyDetailsBody(editor: Editor): boolean {
   return true
 }
 
-const OrcaDetails = Details.extend({
+const LoftDetails = Details.extend({
   // Handle summary Enter before StarterKit splits paragraphs so titles lead into the toggle body.
   priority: 1000,
 
@@ -295,7 +295,7 @@ const OrcaDetails = Details.extend({
   }
 })
 
-const OrcaDetailsSummary = DetailsSummary.extend({
+const LoftDetailsSummary = DetailsSummary.extend({
   markdownTokenizer: guardMarkdownDirectiveTokenizer(
     DetailsSummary.config.markdownTokenizer,
     'detailsSummary'
@@ -304,7 +304,7 @@ const OrcaDetailsSummary = DetailsSummary.extend({
   content: 'inline*'
 })
 
-const OrcaDetailsContent = DetailsContent.extend({
+const LoftDetailsContent = DetailsContent.extend({
   markdownTokenizer: guardMarkdownDirectiveTokenizer(
     DetailsContent.config.markdownTokenizer,
     'detailsContent'
@@ -327,15 +327,15 @@ const OrcaDetailsContent = DetailsContent.extend({
   }
 })
 
-export function createOrcaDetailsExtensions(): AnyExtension[] {
+export function createLoftDetailsExtensions(): AnyExtension[] {
   return [
-    OrcaDetails.configure({
+    LoftDetails.configure({
       persist: true,
       HTMLAttributes: {
         class: 'orca-details'
       }
     }),
-    OrcaDetailsSummary,
-    OrcaDetailsContent
+    LoftDetailsSummary,
+    LoftDetailsContent
   ]
 }

@@ -9,7 +9,7 @@ import {
   redactKagiSessionToken
 } from '../../../../../shared/browser/navigation/browser-url'
 import '../../../../../shared/loft-profiles/constants'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
+import { LOFT_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
 import { normalizeBrowserGuestSrc } from '../../../../../shared/browser/extensions/browser-extension-url'
 import {
   applyBrowserPageViewportLayout,
@@ -67,7 +67,7 @@ export function useBrowserPageWebviewUrlSync({
 
   useEffect(() => {
     const webview = webviewRef.current
-    if (!webview || webview.dataset.orcaAttachPending) {
+    if (!webview || webview.dataset.loftAttachPending) {
       return
     }
     const page = useAppStore
@@ -97,7 +97,7 @@ export function useBrowserPageWebviewUrlSync({
       issueBrowserGuestNavigation(webview, () => {
         webview.src = normalizedUrl
       })
-      if (normalizedUrl !== ORCA_BROWSER_BLANK_URL) {
+      if (normalizedUrl !== LOFT_BROWSER_BLANK_URL) {
         keepAddressBarFocusRef.current = false
         if (document.activeElement === addressBarInputRef.current) {
           focusWebviewNow()

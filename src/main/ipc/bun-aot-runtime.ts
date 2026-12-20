@@ -4,7 +4,7 @@ import {
   BUN_AOT_RUNTIME_PROGRESS_CHANNEL,
   type BunAotRuntimeStatus
 } from '../../shared/runtime/bun-aot-runtime-contract'
-import { ORCA_DISABLE_BUN_AOT_RUNTIME_ENV } from '../../shared/runtime/desktop-bun-aot-runtime'
+import { LOFT_DISABLE_BUN_AOT_RUNTIME_ENV } from '../../shared/runtime/desktop-bun-aot-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { createBunAotCliMarkerSync, resolveBunAotTarget } from '../runtime/bun-aot-runtime-download'
 import {
@@ -71,7 +71,7 @@ export async function startBunAotRuntimeLifecycle(store: Store): Promise<BunAotR
     const enabled =
       store.getSettings().experimentalBunAotRuntime === true &&
       (process.env.AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME ??
-        process.env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV]) !== '1' &&
+        process.env[LOFT_DISABLE_BUN_AOT_RUNTIME_ENV]) !== '1' &&
       resolveBunAotTarget() !== null
     if (enabled) {
       trackBunAotRuntimeBootOutcome(binaryPresent)

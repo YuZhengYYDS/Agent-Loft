@@ -214,7 +214,7 @@ export function MobilePane(): React.JSX.Element {
           if (result.reason === 'relay_mint_failed' && result.relayFailure) {
             setRelayMintFailure(result.relayFailure)
             // Reread likely revoked auth so guidance can offer sign-in rather than futile retries.
-            void useAppStore.getState().fetchOrcaProfileAuthStatus()
+            void useAppStore.getState().fetchLoftProfileAuthStatus()
           } else {
             setRelayMintFailure(null)
             toast.error(

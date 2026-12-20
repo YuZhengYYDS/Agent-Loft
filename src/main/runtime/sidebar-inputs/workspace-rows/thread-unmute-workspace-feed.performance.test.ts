@@ -14,7 +14,7 @@ import {
   createStore,
   testState
 } from '../../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import * as scans from '../../workspaces/catalog/resolved-worktree-scan-join'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
 
@@ -99,7 +99,7 @@ it.each([
       gitRunById: new Map(),
       scannedRepoKeys: new Set()
     })
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new LoftRuntimeService(store)
     const feed = runtime.sidebarInputsFeed
     const producer = runtime.workspaceRows
     if (!feed || !producer) {

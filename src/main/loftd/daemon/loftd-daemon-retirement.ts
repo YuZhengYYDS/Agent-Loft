@@ -6,22 +6,22 @@ import {
   requestIdleDaemonRetirement
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
 import { CLEAN_DISCONNECT_PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
-import { listOrcadDaemonWork } from '../diagnostics/loftd-terminal-census'
+import { listLoftdDaemonWork } from '../diagnostics/loftd-terminal-census'
 import type { DaemonIdleRetirementResult } from '../../daemon/providers/adapter/daemon-pty-runtime-state'
-import type { OrcadDaemonRetirementVerdict } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
-import { ORCAD_DAEMON_RETIREMENT_TIMEOUT_MS } from '../host-lifecycle/managed-stop/loftd-stop-deadlines'
+import type { LoftdDaemonRetirementVerdict } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import { LOFTD_DAEMON_RETIREMENT_TIMEOUT_MS } from '../host-lifecycle/managed-stop/loftd-stop-deadlines'
 
-export type OrcadDaemonRetirement = {
-  retirement: OrcadDaemonRetirementVerdict
+export type LoftdDaemonRetirement = {
+  retirement: LoftdDaemonRetirementVerdict
   liveSessions: number | null
   reason: string | null
   /** Whether timed-out work eventually retired the daemon. */
   lateRetirement?: Promise<boolean>
 }
 
-export async function countLiveOrcadDaemonSessions(): Promise<number | null> {
+export async function countLiveLoftdDaemonSessions(): Promise<number | null> {
   const provider = getDaemonProvider()
-  const work = provider ? await listOrcadDaemonWork(provider) : null
+  const work = provider ? await listLoftdDaemonWork(provider) : null
   try {
     return work?.isCurrent() ? work.terminalCount + work.liveRelays : null
   } finally {
@@ -37,7 +37,7 @@ async function requestManagedIdleRetirement(
   const deadline = AbortSignal.timeout(timeoutMs)
   const signal = abort ? AbortSignal.any([abort, deadline]) : deadline
   const provider = getDaemonProvider()
-  const work = provider ? await listOrcadDaemonWork(provider, Date.now() + timeoutMs, signal) : null
+  const work = provider ? await listLoftdDaemonWork(provider, Date.now() + timeoutMs, signal) : null
   try {
     if (!work?.isCurrent() || !ownsAttempt()) {
       return { state: 'unverifiable' }
@@ -75,7 +75,7 @@ async function requestManagedIdleRetirement(
 type RetirementPorts = {
   request: () => Promise<DaemonIdleRetirementResult>
   releaseFence: typeof releaseDaemonRetirementFence
-  countLiveSessions: typeof countLiveOrcadDaemonSessions
+  countLiveSessions: typeof countLiveLoftdDaemonSessions
   timeoutMs: number
   signal?: AbortSignal
 }
@@ -112,15 +112,15 @@ function raceWithTimeoutOrAbort<T, F>(
   })
 }
 
-export async function retireOrcadDaemonIfIdle(
+export async function retireLoftdDaemonIfIdle(
   ports: Partial<RetirementPorts> = {}
-): Promise<OrcadDaemonRetirement> {
+): Promise<LoftdDaemonRetirement> {
   const {
     request,
     signal,
     releaseFence = releaseDaemonRetirementFence,
-    countLiveSessions = countLiveOrcadDaemonSessions,
-    timeoutMs: delay = ORCAD_DAEMON_RETIREMENT_TIMEOUT_MS
+    countLiveSessions = countLiveLoftdDaemonSessions,
+    timeoutMs: delay = LOFTD_DAEMON_RETIREMENT_TIMEOUT_MS
   } = ports
   const timeoutMs = delay >= 1 && delay <= 2_147_483_647 ? Math.trunc(delay) : 1
   if (signal?.aborted) {

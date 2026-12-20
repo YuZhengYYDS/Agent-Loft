@@ -30,7 +30,7 @@ import type { WorkspaceLineage } from '../../shared/worktree/lineage-types'
 import { BotsDbWorkerClient } from '../bots/db-worker/bots-db-worker-client'
 import { profileAccountUserId } from '../loft-profiles/profile-account-user-id'
 import { getProfileUserDataPath } from '../loft-profiles/profile-storage-paths'
-import { OrcaRuntimeWithBotTeamShare } from './loft-runtime-bot-team-share'
+import { LoftRuntimeWithBotTeamShare } from './loft-runtime-bot-team-share'
 import { watchBotSettingsChangeSources } from '../bots/bot-settings-change-sources'
 import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
 import type { BotChatTreeIndex } from '../bots/bot-chat-tree-index'
@@ -47,13 +47,13 @@ import {
   type ProjectBoundBotMcpScopesSnapshot
 } from '../bots/bot-project-session-context'
 
-export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
+export abstract class LoftRuntimeWithBots extends LoftRuntimeWithBotTeamShare {
   /** Set at construction (orcad: as its account installs); a profile switch publishes another
    *  active profile while this store lives on. */
-  protected servedOrcaProfileId: string | null = null
+  protected servedLoftProfileId: string | null = null
 
-  serveOrcaProfile(profileId: string): void {
-    this.servedOrcaProfileId = profileId
+  serveLoftProfile(profileId: string): void {
+    this.servedLoftProfileId = profileId
   }
   /** The host's access-request store, once the desktop connector starts it; null on a host without one. */
   botAccessWatch: Pick<BotAccessRequestWatch, 'list' | 'answered' | 'cachedPendingCount'> | null =
@@ -122,8 +122,8 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
     slackIconsRoot: () => join(getProfileUserDataPath(), 'bot-slack-icons'),
     filesystem: localBotHomeFilesystem,
     accountUserId: () =>
-      this.servedOrcaProfileId
-        ? profileAccountUserId(this.servedOrcaProfileId, getProfileUserDataPath())
+      this.servedLoftProfileId
+        ? profileAccountUserId(this.servedLoftProfileId, getProfileUserDataPath())
         : null,
     forgetBot: async (botId) => {
       const pendingPicks = this.botSharePicks()

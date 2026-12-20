@@ -1,6 +1,6 @@
 import type { Project, ProjectUpdateArgs } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
+import type { LoftHooks } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import { ProjectMembersSection } from './ProjectMembersSection'
 import { ProjectEnvVarsSection } from './ProjectEnvVarsSection'
 import { ProjectSecretConnectorsSection } from './ProjectSecretConnectorsSection'
@@ -9,7 +9,7 @@ import { ProjectSecretsSection } from './ProjectSecretsSection'
 type ProjectConfigurationSectionsProps = {
   repo: Repo
   project: Project | null
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoftHooks | null
   updateProject?: (
     projectId: string,
     updates: ProjectUpdateArgs['updates']

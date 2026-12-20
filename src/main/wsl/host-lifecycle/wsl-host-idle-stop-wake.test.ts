@@ -6,13 +6,13 @@ import {
   noteWslHostIdleStop,
   withWslHostIdleStop
 } from './wsl-host-idle-stop'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
 
 const DISTRO = 'Ubuntu'
 const ENVIRONMENT_ID = 'wsl:ubuntu'
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the wake reads no field of it
-const connection = {} as WslOrcadConnection
+const connection = {} as WslLoftdConnection
 
 function portFor(connects: { count: number }, booted: Promise<void>) {
   return (call: Pick<WslHostRuntimeCallPort, 'wake' | 'background'>): WslHostRuntimeCallPort =>

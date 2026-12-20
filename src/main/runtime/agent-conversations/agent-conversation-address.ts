@@ -3,20 +3,20 @@ import {
   hasSessionAddressPrefix
 } from '../../../shared/agent-session/identity/loft-session-address-prefix'
 import {
-  isOrcaSessionId,
-  parseOrcaSessionAddress,
-  type OrcaSessionId
+  isLoftSessionId,
+  parseLoftSessionAddress,
+  type LoftSessionId
 } from '../../../shared/agent-session/identity/loft-session-address'
 import { isTerminalHandle } from '../../../shared/terminal/terminal-handle-prefix'
 import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../shared/agent-conversations/agent-conversation-contracts'
-import { lookupOrcaAgentSession } from '../orchestration/mailbox/routing/structured-session-mail-address'
+import { lookupLoftAgentSession } from '../orchestration/mailbox/routing/structured-session-mail-address'
 import {
   conversationRecordReader,
   readAgentSessionRecordStore,
   type AgentSessionRecordReader
 } from '../orchestration/addressing/session-lineage/structured-session-lineage'
-import { canonicalOrcaSessionId } from '../orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionId } from '../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import type { AgentSessionRecordStore } from '../agent-session/records/agent-session-record-store'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
@@ -26,11 +26,11 @@ export type ResolvedAgentConversation =
   | {
       kind: 'chat'
       /** The conversation's /clear root, the ID Copy Orca Session ID copies. */
-      orcaSessionId: OrcaSessionId
+      loftSessionId: LoftSessionId
       record: AgentSessionConversationView
       store: AgentSessionRecordReader
     }
-  | { kind: 'terminal'; orcaSessionId: OrcaSessionId }
+  | { kind: 'terminal'; loftSessionId: LoftSessionId }
 
 /** One Orca session ID to the conversation it names on this host: chats first, from the chat
  *  store alone, then this host's terminal agent ids. Resolution reads records only; it never
@@ -46,7 +46,7 @@ export async function resolveAgentConversation(
       `${text} is a terminal handle, which changes when the terminal restarts. Use \`agent-loft terminal …\` for it, or the agent's \`agent_loft_session_id:\` from \`agent-loft agent list\`.`
     )
   }
-  const id = orcaSessionIdOf(text)
+  const id = loftSessionIdOf(text)
   const store =
     readAgentSessionRecordStore() ??
     (await runtime
@@ -54,15 +54,15 @@ export async function resolveAgentConversation(
       .then(conversationRecordReader)
       .catch(() => null))
   // A provider's own id is matched as typed; only Orca IDs are respelled.
-  const asTyped = store ? lookupOrcaAgentSession(store, text) : null
+  const asTyped = store ? lookupLoftAgentSession(store, text) : null
   if (asTyped?.kind === 'provider-id') {
-    throw providerIdRefusal(text, [asTyped.orcaSessionId], store)
+    throw providerIdRefusal(text, [asTyped.loftSessionId], store)
   }
-  const found = store && id ? (id === text ? asTyped : lookupOrcaAgentSession(store, id)) : null
+  const found = store && id ? (id === text ? asTyped : lookupLoftAgentSession(store, id)) : null
   if (found?.kind === 'found' && store && id) {
     return {
       kind: 'chat',
-      orcaSessionId: canonicalOrcaSessionId(id, store),
+      loftSessionId: canonicalLoftSessionId(id, store),
       record: found.record,
       store
     }
@@ -70,7 +70,7 @@ export async function resolveAgentConversation(
   if (id) {
     const known = await agentHookServer.isTerminalAgentId(id)
     if (known === true) {
-      return { kind: 'terminal', orcaSessionId: id }
+      return { kind: 'terminal', loftSessionId: id }
     }
     if (known === undefined) {
       throw new AgentConversationRefusal(
@@ -111,26 +111,26 @@ export async function resolveAgentConversation(
 
 /** The Orca ID `text` spells: an `agent_loft_session_id:` address or a bare ID. Older IDs spell their
  *  UUID with underscores, so a hyphenated legacy `<agent>_<uuid>` is respelled to match. */
-function orcaSessionIdOf(text: string): OrcaSessionId | null {
+function loftSessionIdOf(text: string): LoftSessionId | null {
   const bare = (hasSessionAddressPrefix(text) ? text.slice(text.indexOf(':') + 1) : text).replace(
     /_([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})$/i,
     '_$1_$2_$3_$4_$5'
   )
   return hasSessionAddressPrefix(text)
-    ? parseOrcaSessionAddress(`${ORCA_SESSION_ADDRESS_PREFIX}${bare}`)
-    : isOrcaSessionId(bare)
+    ? parseLoftSessionAddress(`${ORCA_SESSION_ADDRESS_PREFIX}${bare}`)
+    : isLoftSessionId(bare)
       ? bare
       : null
 }
 
 function providerIdRefusal(
   given: string,
-  orcaSessionIds: readonly string[],
+  loftSessionIds: readonly string[],
   store: AgentSessionRecordReader | null
 ): AgentConversationRefusal {
-  const addresses = orcaSessionIds.map(
+  const addresses = loftSessionIds.map(
     (id) =>
-      `${ORCA_SESSION_ADDRESS_PREFIX}${isOrcaSessionId(id) ? canonicalOrcaSessionId(id, store) : id}`
+      `${ORCA_SESSION_ADDRESS_PREFIX}${isLoftSessionId(id) ? canonicalLoftSessionId(id, store) : id}`
   )
   return new AgentConversationRefusal(
     CODES.providerId,

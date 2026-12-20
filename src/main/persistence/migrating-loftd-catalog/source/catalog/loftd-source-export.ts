@@ -1,57 +1,57 @@
 // Export copies of relay-hosted SSH state without mutating source rows.
 import {
-  ORCAD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
-  type OrcadMigrationTerminalScrollbackSnapshot
+  LOFTD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
+  type LoftdMigrationTerminalScrollbackSnapshot
 } from '../../../../../shared/loftd-migration/loftd-migration-scrollback'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationDormantStatePayload,
-  OrcadMigrationManifest,
-  OrcadMigrationManifestSource
+  LoftdMigrationCatalogPayload,
+  LoftdMigrationDormantStatePayload,
+  LoftdMigrationManifest,
+  LoftdMigrationManifestSource
 } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
-import { assertOrcadMigrationManifestDigest } from '../../../../loftd/migration/loftd-migration-manifest-digest'
+import { assertLoftdMigrationManifestDigest } from '../../../../loftd/migration/loftd-migration-manifest-digest'
 import type { StoreRuntimeState } from '../../../loading-store/store-runtime-state'
 import {
-  collectOrcadMigrationUntransferredDependencyCensus,
-  type OrcadMigrationSourceDependencyCensus
+  collectLoftdMigrationUntransferredDependencyCensus,
+  type LoftdMigrationSourceDependencyCensus
 } from '../sessions/loftd-source-dependency-census'
 import {
-  collectOrcadMigrationSourceDormantState,
-  type OrcadMigrationSourceDormantInspection
+  collectLoftdMigrationSourceDormantState,
+  type LoftdMigrationSourceDormantInspection
 } from '../dormancy/loftd-source-dormant-state'
-import { readOrcadMigrationSourceScrollbackChunk } from '../scrollback/loftd-source-scrollback-state'
+import { readLoftdMigrationSourceScrollbackChunk } from '../scrollback/loftd-source-scrollback-state'
 import {
-  createOrcadMigrationDeltaView,
-  type OrcadMigrationDeltaView
+  createLoftdMigrationDeltaView,
+  type LoftdMigrationDeltaView
 } from './loftd-source-delta-view'
-import { syncOrcadMigrationScrollbackRetention } from '../scrollback/loftd-source-scrollback-retention'
-import { createOrcadMigrationLeaveBehindView } from './loftd-source-leave-behind-view'
+import { syncLoftdMigrationScrollbackRetention } from '../scrollback/loftd-source-scrollback-retention'
+import { createLoftdMigrationLeaveBehindView } from './loftd-source-leave-behind-view'
 import {
-  collectOrcadMigrationSourceDrafts,
-  type OrcadMigrationSourceDrafts
+  collectLoftdMigrationSourceDrafts,
+  type LoftdMigrationSourceDrafts
 } from '../worktrees/loftd-source-draft-rename'
 
-type OrcadSourceExportRuntime = Pick<
+type LoftdSourceExportRuntime = Pick<
   StoreRuntimeState,
   'state' | 'terminalScrollbackSnapshotStorage' | 'retainedScrollbackRefsByMigrationId'
 >
 
-const orcadSourceExportContext = Symbol('OrcadSourceExportPersistence')
+const loftdSourceExportContext = Symbol('OrcadSourceExportPersistence')
 
-export class OrcadSourceExportPersistence {
-  readonly [orcadSourceExportContext]: OrcadSourceExportRuntime
+export class LoftdSourceExportPersistence {
+  readonly [loftdSourceExportContext]: LoftdSourceExportRuntime
 
-  constructor(runtime: OrcadSourceExportRuntime) {
-    this[orcadSourceExportContext] = runtime
+  constructor(runtime: LoftdSourceExportRuntime) {
+    this[loftdSourceExportContext] = runtime
   }
 
-  collectOrcadMigrationSourceDormantState(
-    source: OrcadMigrationManifestSource,
-    catalog: OrcadMigrationCatalogPayload,
+  collectLoftdMigrationSourceDormantState(
+    source: LoftdMigrationManifestSource,
+    catalog: LoftdMigrationCatalogPayload,
     destinationEnvironmentId?: string
-  ): OrcadMigrationDormantStatePayload {
-    const runtime = this[orcadSourceExportContext]
-    return collectOrcadMigrationSourceDormantState(
+  ): LoftdMigrationDormantStatePayload {
+    const runtime = this[loftdSourceExportContext]
+    return collectLoftdMigrationSourceDormantState(
       runtime.state,
       source,
       catalog,
@@ -61,14 +61,14 @@ export class OrcadSourceExportPersistence {
   }
 
   /** The export plus what it could not carry, for a move that must refuse rather than drop rows. */
-  inspectOrcadMigrationSourceDormantState(
-    source: OrcadMigrationManifestSource,
-    catalog: OrcadMigrationCatalogPayload,
+  inspectLoftdMigrationSourceDormantState(
+    source: LoftdMigrationManifestSource,
+    catalog: LoftdMigrationCatalogPayload,
     destinationEnvironmentId?: string,
     daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
-  ): OrcadMigrationSourceDormantInspection {
-    const runtime = this[orcadSourceExportContext]
-    return collectOrcadMigrationSourceDormantState(
+  ): LoftdMigrationSourceDormantInspection {
+    const runtime = this[loftdSourceExportContext]
+    return collectLoftdMigrationSourceDormantState(
       runtime.state,
       source,
       catalog,
@@ -78,24 +78,24 @@ export class OrcadSourceExportPersistence {
     )
   }
 
-  collectOrcadMigrationSourceDrafts(manifest: OrcadMigrationManifest): OrcadMigrationSourceDrafts {
-    return collectOrcadMigrationSourceDrafts(this[orcadSourceExportContext].state, manifest)
+  collectLoftdMigrationSourceDrafts(manifest: LoftdMigrationManifest): LoftdMigrationSourceDrafts {
+    return collectLoftdMigrationSourceDrafts(this[loftdSourceExportContext].state, manifest)
   }
 
-  createOrcadMigrationDeltaView(moved: OrcadMigrationManifest): OrcadMigrationDeltaView {
-    return createOrcadMigrationDeltaView(this[orcadSourceExportContext], moved)
+  createLoftdMigrationDeltaView(moved: LoftdMigrationManifest): LoftdMigrationDeltaView {
+    return createLoftdMigrationDeltaView(this[loftdSourceExportContext], moved)
   }
 
   /** Preview "Move anyway" without recording consent. */
-  createOrcadMigrationLeaveBehindView(targetId: string): OrcadMigrationDeltaView {
-    return createOrcadMigrationLeaveBehindView(this[orcadSourceExportContext], targetId)
+  createLoftdMigrationLeaveBehindView(targetId: string): LoftdMigrationDeltaView {
+    return createLoftdMigrationLeaveBehindView(this[loftdSourceExportContext], targetId)
   }
 
-  inspectOrcadMigrationUntransferredDependencies(
-    manifest: OrcadMigrationManifest
-  ): OrcadMigrationSourceDependencyCensus {
-    const runtime = this[orcadSourceExportContext]
-    return collectOrcadMigrationUntransferredDependencyCensus(
+  inspectLoftdMigrationUntransferredDependencies(
+    manifest: LoftdMigrationManifest
+  ): LoftdMigrationSourceDependencyCensus {
+    const runtime = this[loftdSourceExportContext]
+    return collectLoftdMigrationUntransferredDependencyCensus(
       runtime.state,
       manifest,
       runtime.terminalScrollbackSnapshotStorage
@@ -103,31 +103,31 @@ export class OrcadSourceExportPersistence {
   }
 
   /** Retain unfinished migrations' snapshots even if their tabs close. */
-  syncOrcadMigrationScrollbackRetention(pending: readonly OrcadMigrationManifest[]): void {
-    syncOrcadMigrationScrollbackRetention(this[orcadSourceExportContext], pending)
+  syncLoftdMigrationScrollbackRetention(pending: readonly LoftdMigrationManifest[]): void {
+    syncLoftdMigrationScrollbackRetention(this[loftdSourceExportContext], pending)
   }
 
   /** Verify snapshot bytes against the signed manifest so changed buffers cannot be transferred. */
-  readOrcadMigrationSourceSnapshotChunk(
-    manifest: OrcadMigrationManifest,
+  readLoftdMigrationSourceSnapshotChunk(
+    manifest: LoftdMigrationManifest,
     ref: string,
     offset: number
   ): { bytesBase64: string; totalBytes: number; eof: boolean } {
-    assertOrcadMigrationManifestDigest(manifest)
-    const descriptor: OrcadMigrationTerminalScrollbackSnapshot | undefined =
+    assertLoftdMigrationManifestDigest(manifest)
+    const descriptor: LoftdMigrationTerminalScrollbackSnapshot | undefined =
       manifest.payload.dormantState?.terminalScrollbackSnapshots?.find((entry) => entry.ref === ref)
     if (!descriptor) {
       throw new Error('orcad_migration_source_snapshot_unknown')
     }
-    const runtime = this[orcadSourceExportContext]
-    return readOrcadMigrationSourceScrollbackChunk({
+    const runtime = this[loftdSourceExportContext]
+    return readLoftdMigrationSourceScrollbackChunk({
       state: runtime.state,
       descriptor,
       retained: [...runtime.retainedScrollbackRefsByMigrationId.values()].some((refs) =>
         refs.has(ref)
       ),
       offset,
-      length: ORCAD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
+      length: LOFTD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
       storage: runtime.terminalScrollbackSnapshotStorage
     })
   }

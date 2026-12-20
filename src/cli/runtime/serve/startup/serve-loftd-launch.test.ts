@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { orcadLaunchCommand } from '../../../../main/managed-server/install/loftd-remote-launch'
+import { loftdLaunchCommand } from '../../../../main/managed-server/install/loftd-remote-launch'
 import { reexecSupervisorIntoSlot } from '../updates/serve-loftd-slot-reexec'
-import { orcadServeProcessSpec } from './serve-loftd-launch'
+import { loftdServeProcessSpec } from './serve-loftd-launch'
 
 const nodeSelection = {
   kind: 'orcad',
@@ -22,7 +22,7 @@ const standaloneSelection = {
 
 describe('orcadServeProcessSpec', () => {
   it('runs a Node selection’s entry from its slot directory', () => {
-    const spec = orcadServeProcessSpec(nodeSelection, {}, '/profile', {})
+    const spec = loftdServeProcessSpec(nodeSelection, {}, '/profile', {})
     expect(spec.program).toBe(nodeSelection.runtime)
     expect(spec.args?.[0]).toBe(nodeSelection.entry)
     expect(spec.cwd).toBe('/slots/1.0.0')
@@ -31,7 +31,7 @@ describe('orcadServeProcessSpec', () => {
   // #54917: the standalone tarball's launcher exports BUN_BE_BUN=1 for the CLI; passing the empty
   // entry or that variable through would run the compiled orcad as a plain Bun interpreter of ''.
   it('spawns a standalone selection without an entry argument or BUN_BE_BUN', () => {
-    const spec = orcadServeProcessSpec(standaloneSelection, { port: '0' }, '/profile', {
+    const spec = loftdServeProcessSpec(standaloneSelection, { port: '0' }, '/profile', {
       BUN_BE_BUN: '1'
     })
     expect(spec.program).toBe(standaloneSelection.runtime)
@@ -42,19 +42,19 @@ describe('orcadServeProcessSpec', () => {
   })
 
   it('sets ORCA_OS_CA_POLICY_SET=1 whenever stripped BUN_OPTIONS is non-empty or parent execArgv has a CA policy flag', () => {
-    const withQuotedCa = orcadServeProcessSpec(standaloneSelection, {}, '/profile', {
+    const withQuotedCa = loftdServeProcessSpec(standaloneSelection, {}, '/profile', {
       BUN_OPTIONS: '--use-bun""dled-ca'
     })
     expect(withQuotedCa.env).not.toHaveProperty('BUN_OPTIONS')
     expect(withQuotedCa.env?.ORCA_OS_CA_POLICY_SET).toBe('1')
 
-    const withUnrelatedFlag = orcadServeProcessSpec(standaloneSelection, {}, '/profile', {
+    const withUnrelatedFlag = loftdServeProcessSpec(standaloneSelection, {}, '/profile', {
       BUN_OPTIONS: '--smol'
     })
     expect(withUnrelatedFlag.env).not.toHaveProperty('BUN_OPTIONS')
     expect(withUnrelatedFlag.env?.ORCA_OS_CA_POLICY_SET).toBe('1')
 
-    const withEmpty = orcadServeProcessSpec(standaloneSelection, {}, '/profile', {
+    const withEmpty = loftdServeProcessSpec(standaloneSelection, {}, '/profile', {
       BUN_OPTIONS: ''
     })
     expect(withEmpty.env).not.toHaveProperty('BUN_OPTIONS')
@@ -63,7 +63,7 @@ describe('orcadServeProcessSpec', () => {
     const prevExecArgv = [...process.execArgv]
     process.execArgv.push('--experimental-config-file=node.config.json')
     try {
-      const fromParentExecArgv = orcadServeProcessSpec(nodeSelection, {}, '/profile', {})
+      const fromParentExecArgv = loftdServeProcessSpec(nodeSelection, {}, '/profile', {})
       expect(fromParentExecArgv.env?.ORCA_OS_CA_POLICY_SET).toBe('1')
     } finally {
       process.execArgv.splice(0, process.execArgv.length, ...prevExecArgv)
@@ -150,8 +150,8 @@ describe('orcadServeProcessSpec', () => {
       pathSeparator: '/' as const,
       pathDelimiter: ':' as const
     }
-    const nohupCmd = orcadLaunchCommand(linuxHost, spec, 'nohup')
-    const setsidCmd = orcadLaunchCommand(linuxHost, spec, 'setsid')
+    const nohupCmd = loftdLaunchCommand(linuxHost, spec, 'nohup')
+    const setsidCmd = loftdLaunchCommand(linuxHost, spec, 'setsid')
     expect(nohupCmd).toContain('export ORCA_OS_CA_POLICY_SET=1')
     expect(setsidCmd).toContain('export ORCA_OS_CA_POLICY_SET=1')
 

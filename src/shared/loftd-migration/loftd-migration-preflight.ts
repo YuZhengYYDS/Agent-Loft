@@ -2,7 +2,7 @@ import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-type
 import type { Repo } from '../repository/repo-types'
 import type { SavedPortForward, SshRemotePtyLease } from '../remote-runtime/ssh/ssh-types'
 
-export const ORCAD_MIGRATION_DEPENDENCY_KINDS = [
+export const LOFTD_MIGRATION_DEPENDENCY_KINDS = [
   'saved-port-forward',
   'terminal-lease',
   'terminal-recovery',
@@ -18,23 +18,23 @@ export const ORCAD_MIGRATION_DEPENDENCY_KINDS = [
   'ui-routing'
 ] as const
 
-export type OrcadMigrationDependencyKind = (typeof ORCAD_MIGRATION_DEPENDENCY_KINDS)[number]
+export type LoftdMigrationDependencyKind = (typeof LOFTD_MIGRATION_DEPENDENCY_KINDS)[number]
 
-export type OrcadMigrationDependency = {
-  kind: OrcadMigrationDependencyKind
+export type LoftdMigrationDependency = {
+  kind: LoftdMigrationDependencyKind
   count: number
   /** A bounded sample of what holds the reference, so the user can find and clear it. */
   names?: string[]
 }
 
-export type OrcadMigrationRepository = Pick<Repo, 'id' | 'path' | 'displayName' | 'kind'>
-export type OrcadMigrationFolderWorkspace = Pick<FolderWorkspace, 'id' | 'name' | 'folderPath'>
-export type OrcadMigrationTerminalLease = Pick<
+export type LoftdMigrationRepository = Pick<Repo, 'id' | 'path' | 'displayName' | 'kind'>
+export type LoftdMigrationFolderWorkspace = Pick<FolderWorkspace, 'id' | 'name' | 'folderPath'>
+export type LoftdMigrationTerminalLease = Pick<
   SshRemotePtyLease,
   'ptyId' | 'worktreeId' | 'tabId' | 'leafId' | 'state' | 'updatedAt'
 >
 
-export type OrcadMigrationBlocker =
+export type LoftdMigrationBlocker =
   | {
       code: 'orcad_migration_target_not_found'
       category: 'registration'
@@ -54,17 +54,17 @@ export type OrcadMigrationBlocker =
   | {
       code: 'orcad_migration_direct_ssh_repositories'
       category: 'drainable-static-state'
-      repositories: OrcadMigrationRepository[]
+      repositories: LoftdMigrationRepository[]
     }
   | {
       code: 'orcad_migration_direct_ssh_folder_workspaces'
       category: 'drainable-static-state'
-      folderWorkspaces: OrcadMigrationFolderWorkspace[]
+      folderWorkspaces: LoftdMigrationFolderWorkspace[]
     }
   | {
       code: 'orcad_migration_direct_ssh_terminal_leases'
       category: 'live-or-unverifiable'
-      terminalLeases: OrcadMigrationTerminalLease[]
+      terminalLeases: LoftdMigrationTerminalLease[]
     }
   | {
       code: 'orcad_migration_saved_port_forwards'
@@ -74,17 +74,17 @@ export type OrcadMigrationBlocker =
   | {
       code: 'orcad_migration_dependent_state'
       category: 'client-owned-state'
-      dependencies: OrcadMigrationDependency[]
+      dependencies: LoftdMigrationDependency[]
     }
   | {
       code: 'orcad_migration_dependency_unverifiable'
       category: 'live-or-unverifiable'
-      sources: OrcadMigrationDependencyKind[]
+      sources: LoftdMigrationDependencyKind[]
     }
 
-export type OrcadMigrationPreflight = {
+export type LoftdMigrationPreflight = {
   targetId: string
   targetLabel: string | null
   claimable: boolean
-  blockers: OrcadMigrationBlocker[]
+  blockers: LoftdMigrationBlocker[]
 }

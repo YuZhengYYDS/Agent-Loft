@@ -13,14 +13,14 @@ const target: SshTarget = {
   host: 'devbox-2.example',
   port: 22,
   username: 'dev',
-  orcadFence: { environmentId: 'env-devbox-2', sourceChangedAt: '2026-12-01T00:00:00.000Z' }
+  loftdFence: { environmentId: 'env-devbox-2', sourceChangedAt: '2026-12-01T00:00:00.000Z' }
 }
 
 // A failed keep quotes the host's socket path; it must wrap inside the standard-width dialog.
 export const keepFailed = defineFixture({
   setup: () => {
     Object.assign(window.api.runtimeEnvironments, {
-      managedOrcad: { keepServerVersion: () => Promise.reject(hostSocketError('keep')) }
+      managedLoftd: { keepServerVersion: () => Promise.reject(hostSocketError('keep')) }
     })
   },
   render: () => (

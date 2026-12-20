@@ -1,7 +1,7 @@
 import type Database from '../../../../sqlite/sync-database'
 import type { OrchestrationDb } from '../orchestration-db'
 import { currentRunCoordinatorSessionAddressSql } from './run-coordinator-loft-session'
-import { MAILBOX_BINDINGS_SQL, orcaSessionIdOfAddressSql } from '../loft-session-address-sql'
+import { MAILBOX_BINDINGS_SQL, loftSessionIdOfAddressSql } from '../loft-session-address-sql'
 import { resetRunMailboxAudienceCache } from '../messages/run-mailbox-audience-cache'
 
 /** Mail to an active Dispatch assignee's address in the same Run is that worker's, not coordinator mail. */
@@ -10,7 +10,7 @@ export function activeDispatchOwnsAddressSql(runIdSql: string, addressSql: strin
     SELECT 1 FROM dispatch_contexts
     WHERE dispatch_contexts.run_id = ${runIdSql}
       AND (dispatch_contexts.assignee_handle = ${addressSql}
-        OR dispatch_contexts.assignee_loft_session_id = ${orcaSessionIdOfAddressSql(addressSql)})
+        OR dispatch_contexts.assignee_loft_session_id = ${loftSessionIdOfAddressSql(addressSql)})
       AND dispatch_contexts.status IN ('pending', 'dispatched')
   )`
 }
@@ -35,7 +35,7 @@ export function workerSeatGrabSql(aliasRow: string): string {
   )`
   return `(${grabbedAs(`grab.assignee_handle = ${aliasRow}.terminal_handle`)}
     OR ${grabbedAs(
-      `grab.assignee_loft_session_id = ${orcaSessionIdOfAddressSql(`${aliasRow}.terminal_handle`)}`
+      `grab.assignee_loft_session_id = ${loftSessionIdOfAddressSql(`${aliasRow}.terminal_handle`)}`
     )})`
 }
 
@@ -43,7 +43,7 @@ export function workerSeatGrabSql(aliasRow: string): string {
 function coordinatorAliasSql(runIdSql: string, addressSql: string): string {
   return `EXISTS (
     SELECT 1 FROM run_coordinator_handles AS alias
-    WHERE alias.run_id = ${runIdSql} AND (alias.terminal_handle = ${addressSql} OR ${orcaSessionIdOfAddressSql('alias.terminal_handle')} = ${orcaSessionIdOfAddressSql(addressSql)})
+    WHERE alias.run_id = ${runIdSql} AND (alias.terminal_handle = ${addressSql} OR ${loftSessionIdOfAddressSql('alias.terminal_handle')} = ${loftSessionIdOfAddressSql(addressSql)})
       AND NOT ${workerSeatGrabSql('alias')}
   )`
 }

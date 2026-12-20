@@ -1,5 +1,5 @@
 import type { GroupHookCheckResult } from '../../../../shared/project/groups/project-group-hooks'
-import type { OrcaHooks } from '../../../../shared/workspace-setup/loft-yaml-hook-types'
+import type { LoftHooks } from '../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { SetupScriptImportCandidate } from '../../../../shared/workspace-setup/setup-script-imports'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
@@ -20,7 +20,7 @@ function getHookInspectionTarget(hostId: ExecutionHostId): RuntimeClientTarget {
 export type HookCheckResult = {
   status?: 'ok' | 'error'
   hasHooks: boolean
-  hooks: OrcaHooks | null
+  hooks: LoftHooks | null
   mayNeedUpdate: boolean
   /** agent-loft.yaml is missing but an orca.yaml, which is no longer read, exists. */
   unreadOrcaYaml?: true

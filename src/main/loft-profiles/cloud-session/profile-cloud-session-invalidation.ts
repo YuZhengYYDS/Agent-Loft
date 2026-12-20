@@ -1,10 +1,10 @@
-type OrcaCloudSessionInvalidationListener = () => void
+type LoftCloudSessionInvalidationListener = () => void
 
-const listeners = new Set<OrcaCloudSessionInvalidationListener>()
+const listeners = new Set<LoftCloudSessionInvalidationListener>()
 
 /** Auth-failure invalidation only; explicit sign-out returns fresh status directly. */
-export function onOrcaCloudSessionInvalidated(
-  listener: OrcaCloudSessionInvalidationListener
+export function onLoftCloudSessionInvalidated(
+  listener: LoftCloudSessionInvalidationListener
 ): () => void {
   listeners.add(listener)
   return () => {
@@ -12,7 +12,7 @@ export function onOrcaCloudSessionInvalidated(
   }
 }
 
-export function emitOrcaCloudSessionInvalidated(): void {
+export function emitLoftCloudSessionInvalidated(): void {
   for (const listener of listeners) {
     try {
       listener()

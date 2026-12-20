@@ -6,15 +6,15 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
 import { sendRemoteRuntimeRequestOnSocket } from '../../../../shared/remote-runtime/requests/remote-runtime-request-socket'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { STATUS_METHODS } from '../methods/host-management/status'
 import { requestMobilePairingOffer } from './pairing/pairing-offer-requests'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoftRuntimeRpcServer } from './runtime-rpc'
 
-function createRelayServer(userDataPath: string): OrcaRuntimeRpcServer {
-  const server = new OrcaRuntimeRpcServer({
+function createRelayServer(userDataPath: string): LoftRuntimeRpcServer {
+  const server = new LoftRuntimeRpcServer({
     methods: STATUS_METHODS,
-    runtime: new OrcaRuntimeService(),
+    runtime: new LoftRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0

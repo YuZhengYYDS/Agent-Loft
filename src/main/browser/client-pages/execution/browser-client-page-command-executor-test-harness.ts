@@ -80,7 +80,7 @@ export function createHarness(options: { maxPages?: number } = {}) {
     })
   }
   const dependencies = {
-    orcaProfileId: 'orca-profile-a',
+    loftProfileId: 'orca-profile-a',
     authorityConnectionIdentity: 'authority-record-a',
     pairingAuthorityConnectionIdentity: 'pairing-authority-record-a',
     legacyAuthorityConnectionIdentity: 'legacy-authority-record-a',

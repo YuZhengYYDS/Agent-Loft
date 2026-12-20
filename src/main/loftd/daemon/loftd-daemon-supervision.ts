@@ -9,21 +9,21 @@ import { WINDOWS_DAEMON_STARTUP_TIMEOUT_MS } from '../../daemon/launch/daemon-la
 import { resolveTerminalSpawnAdmissionMode } from '../../daemon/admission/terminal-spawn-admission-mode'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
-  OrcadTerminalsNotDurableError,
-  takeOrcadServeSupervision
+  LoftdTerminalsNotDurableError,
+  takeLoftdServeSupervision
 } from '../serve-startup/loftd-serve-supervision'
 
-type OrcadDaemonStartup =
+type LoftdDaemonStartup =
   | { state: 'live'; pid: number | null }
   | { state: 'degraded'; reason: string }
   | { state: 'unavailable'; reason: string }
 
 /** Serve without a daemon only when unsupervised; never claim terminal persistence without one. */
-export async function startOrcadDaemon(
+export async function startLoftdDaemon(
   platform: NodeJS.Platform = process.platform
-): Promise<OrcadDaemonStartup> {
+): Promise<LoftdDaemonStartup> {
   // Taken before the daemon launches so neither it nor its terminals pass it on.
-  const supervised = takeOrcadServeSupervision()
+  const supervised = takeLoftdServeSupervision()
   // Daemons must survive SSH logout; macOS GUI-session retirement would kill their terminals.
   const policy = {
     macosLoginSessionWatch: false,
@@ -40,7 +40,7 @@ export async function startOrcadDaemon(
   } catch (error) {
     const reason = errorMessage(error)
     if (supervised) {
-      throw new OrcadTerminalsNotDurableError(reason)
+      throw new LoftdTerminalsNotDurableError(reason)
     }
     console.error(
       `[orcad] The terminal daemon did not start: ${reason}\n` +
@@ -60,6 +60,6 @@ export async function startOrcadDaemon(
 }
 
 /** Disconnect only: shutdown would kill the daemon and its surviving PTYs. */
-export async function stopOrcadDaemon(): Promise<void> {
+export async function stopLoftdDaemon(): Promise<void> {
   await disconnectDaemon()
 }

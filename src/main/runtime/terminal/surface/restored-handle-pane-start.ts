@@ -1,10 +1,10 @@
 // Send/wait/read on an unstarted restored pane shares main's starter, then acts on its terminal; a send wakes a slept agent first.
-import { OrcaRuntimeWithGetTerminalInteractiveWait } from '../wait/terminal-interactive-wait'
+import { LoftRuntimeWithGetTerminalInteractiveWait } from '../wait/terminal-interactive-wait'
 import { startedMainTerminalSurfaces } from './main-terminal-surfaces'
 import { MOBILE_TERMINAL_SURFACE_TIMEOUT_MS } from '../view/terminal-surface-deadlines'
 import type { RestoredPane } from '../recovery/restored-pane-start'
 
-export abstract class OrcaRuntimeWithRestoredHandlePaneStart extends OrcaRuntimeWithGetTerminalInteractiveWait {
+export abstract class LoftRuntimeWithRestoredHandlePaneStart extends LoftRuntimeWithGetTerminalInteractiveWait {
   /** Resume an Agent-slept pane in place; null when the handle names no slept agent. */
   abstract wakeSleptAgentHandle(
     handle: string,

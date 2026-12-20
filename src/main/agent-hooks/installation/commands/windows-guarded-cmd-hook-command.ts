@@ -5,9 +5,9 @@ import { isSafeUnicodeWindowsBatchHookPath, wrapWindowsHookCommand } from './win
 // trailing slashes, extra colons, or cmd.exe/PowerShell metacharacters.
 const SAFE_WINDOWS_CMD_FILE_PATH = /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*[A-Za-z0-9_.~-]+$/
 const SAFE_WINDOWS_CMD_EXE_PATH = /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*System32\\cmd\.exe$/i
-const SAFE_ORCA_MANAGED_WINDOWS_CMD_PATH =
+const SAFE_LOFT_MANAGED_WINDOWS_CMD_PATH =
   /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*\.orca\\agent-hooks\\[A-Za-z0-9_.~-]+$/i
-const ORCA_AGENT_HOOKS_SEGMENT = /(?:^|[\\/])\.orca[\\/]agent-hooks[\\/][^\\/\s"']+$/i
+const LOFT_AGENT_HOOKS_SEGMENT = /(?:^|[\\/])\.orca[\\/]agent-hooks[\\/][^\\/\s"']+$/i
 
 const GUARDED_CMD_PATTERN =
   /^([^\s;&|<>\r\n"']+)\s+\/d\s+\/v:off\s+\/c\s+"if exist ([^\s;&|<>\r\n"'()^%!]+) \(call ([^\s;&|<>\r\n"'()^%!]+) 2>nul \|\| exit \/b 0\)(?: else \(echo \{\}\))?"$/i
@@ -75,7 +75,7 @@ export function parseWindowsGuardedCmdHookCommand(command: string): string | nul
   if (
     !SAFE_WINDOWS_CMD_EXE_PATH.test(cmdExe) ||
     checkPath !== callPath ||
-    !SAFE_ORCA_MANAGED_WINDOWS_CMD_PATH.test(checkPath)
+    !SAFE_LOFT_MANAGED_WINDOWS_CMD_PATH.test(checkPath)
   ) {
     return null
   }
@@ -123,5 +123,5 @@ export function shouldRepairOrphanedWindowsHookCommand(command: string): boolean
     (trimmed.startsWith("'") && trimmed.endsWith("'"))
       ? trimmed.slice(1, -1)
       : trimmed
-  return ORCA_AGENT_HOOKS_SEGMENT.test(unquoted)
+  return LOFT_AGENT_HOOKS_SEGMENT.test(unquoted)
 }

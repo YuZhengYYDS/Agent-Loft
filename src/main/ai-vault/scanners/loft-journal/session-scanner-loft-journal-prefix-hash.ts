@@ -1,23 +1,23 @@
 import { createHash, type Hash } from 'node:crypto'
 import type SyncDatabase from '../../../sqlite/sync-database'
 import { asRecord } from '../../parsing/session-record-fields'
-import type { OrcaJournalCaptureResume } from './loft-journal-sqlite-protocol'
+import type { LoftJournalCaptureResume } from './loft-journal-sqlite-protocol'
 import {
   VISIBLE_MESSAGE_WHERE,
-  type OrcaJournalVisibleMessages
+  type LoftJournalVisibleMessages
 } from './session-scanner-loft-journal-sqlite-read'
 import { LEGACY_JOURNAL_PREFIX_HASH_DOMAIN } from '../../../../shared/legacy/orca-persisted-names'
 
-const ORCA_JOURNAL_PREFIX_HASH_VERSION = LEGACY_JOURNAL_PREFIX_HASH_DOMAIN
+const LOFT_JOURNAL_PREFIX_HASH_VERSION = LEGACY_JOURNAL_PREFIX_HASH_DOMAIN
 
-export type OrcaJournalPrefixScope = OrcaJournalVisibleMessages & {
+export type LoftJournalPrefixScope = LoftJournalVisibleMessages & {
   db: SyncDatabase
-  args: { orcaSessionId: string }
+  args: { loftSessionId: string }
   tailSeqColumn: string
 }
 
-export function verifyOrcaJournalPrefixHash(
-  scope: OrcaJournalPrefixScope & { resume: OrcaJournalCaptureResume }
+export function verifyLoftJournalPrefixHash(
+  scope: LoftJournalPrefixScope & { resume: LoftJournalCaptureResume }
 ): Hash | null {
   const { header, floorClause, resume } = scope
   const prefixRows = scope.db
@@ -27,24 +27,24 @@ export function verifyOrcaJournalPrefixHash(
        WHERE ${VISIBLE_MESSAGE_WHERE}${floorClause} AND sequence <= ?
        ORDER BY sequence ASC, sequence_index ASC, ordinal ASC`
     )
-    .iterate(scope.args.orcaSessionId, header.epoch, ...scope.floorParams, resume.afterSequence)
-  const hasher = createOrcaJournalPrefixHasher(header.epoch, scope.contextFloor)
+    .iterate(scope.args.loftSessionId, header.epoch, ...scope.floorParams, resume.afterSequence)
+  const hasher = createLoftJournalPrefixHasher(header.epoch, scope.contextFloor)
   for (const raw of prefixRows) {
-    updateOrcaJournalPrefixHash(hasher, asRecord(raw))
+    updateLoftJournalPrefixHash(hasher, asRecord(raw))
   }
   return hasher.copy().digest('hex') === resume.prefixHash ? hasher : null
 }
 
-export function createOrcaJournalPrefixHasher(epoch: string, contextFloor: number | null): Hash {
+export function createLoftJournalPrefixHasher(epoch: string, contextFloor: number | null): Hash {
   return createHash('sha256')
-    .update(ORCA_JOURNAL_PREFIX_HASH_VERSION)
+    .update(LOFT_JOURNAL_PREFIX_HASH_VERSION)
     .update('\0')
     .update(epoch)
     .update('\0')
     .update(contextFloor === null ? '' : String(contextFloor))
 }
 
-export function updateOrcaJournalPrefixHash(
+export function updateLoftJournalPrefixHash(
   hasher: Hash,
   row: Record<string, unknown> | null
 ): void {

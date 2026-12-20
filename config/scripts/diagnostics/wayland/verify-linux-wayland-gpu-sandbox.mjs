@@ -200,13 +200,13 @@ async function runValidation(mode) {
       ELECTRON_RUN_AS_NODE: _unused,
       DISPLAY: _display,
       CODEX_HOME: _codexHome,
-      ORCA_CODEX_HOME: _orcaCodexHome,
+      ORCA_CODEX_HOME: _loftCodexHome,
       ...env
     } = process.env
     void _unused
     void _display
     void _codexHome
-    void _orcaCodexHome
+    void _loftCodexHome
     logPhase('launch.start')
     app = await runWithTimeout(
       'Electron launch',

@@ -12,14 +12,14 @@ import {
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import {
-  OrcadManagedIdentityError,
-  OrcadManagedPairingRejectedError
+  LoftdManagedIdentityError,
+  LoftdManagedPairingRejectedError
 } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
-import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifecycle/loftd-managed-pairing-repair-failure'
+import { LoftdManagedPairingRepairFailedError } from '../../managed-server/lifecycle/loftd-managed-pairing-repair-failure'
 import { readWslDistroRegistrations } from '../discovery/wsl-distro-registry-id'
 import { WslHostAccountChangedError } from '../loftd/wsl-loftd-account-facts'
-import type { WslOrcadConnectIntent } from '../loftd/wsl-loftd-connection-status'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnectIntent } from '../loftd/wsl-loftd-connection-status'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
 import { connectAsPairedWslAccount, findPairedWslAccount } from './wsl-host-account-migration'
 import { saveWslHostConnection } from './wsl-host-connection-record'
 import { wslHostSshManagedRefusal } from './wsl-host-ssh-loftd-conflict'
@@ -54,24 +54,24 @@ async function readRegisteredGuid(distro: string): Promise<string | null> {
 function refusedOldPairing(error: unknown): boolean {
   return (
     error instanceof WslHostAccountChangedError ||
-    error instanceof OrcadManagedIdentityError ||
-    error instanceof OrcadManagedPairingRejectedError ||
-    error instanceof OrcadManagedPairingRepairFailedError
+    error instanceof LoftdManagedIdentityError ||
+    error instanceof LoftdManagedPairingRejectedError ||
+    error instanceof LoftdManagedPairingRepairFailedError
   )
 }
 
 export async function connectReplacedWslDistro(
   port: {
     deps: Pick<WslHostServiceDependencies, 'userDataPath' | 'pairingChanged'>
-    connector: Pick<WslHostConnector, 'get' | 'forgetPairingFailures' | 'readOrcadPublicKey'>
+    connector: Pick<WslHostConnector, 'get' | 'forgetPairingFailures' | 'readLoftdPublicKey'>
   },
   record: WslHostDeploymentRecord,
   replacedGuid: string,
-  connect: (signal?: AbortSignal, more?: WslOrcadConnectIntent) => Promise<WslOrcadConnection>
+  connect: (signal?: AbortSignal, more?: WslLoftdConnectIntent) => Promise<WslLoftdConnection>
 ): Promise<void> {
   const { environmentId } = record
   const userDataPath = port.deps.userDataPath()
-  const verified = (signal?: AbortSignal, more: WslOrcadConnectIntent = {}) =>
+  const verified = (signal?: AbortSignal, more: WslLoftdConnectIntent = {}) =>
     connect(signal, { ...more, requireVerifiedIdentity: true })
   try {
     await verified()
@@ -80,14 +80,14 @@ export async function connectReplacedWslDistro(
       throw error
     }
     const mismatch =
-      error instanceof WslHostAccountChangedError || error instanceof OrcadManagedIdentityError
+      error instanceof WslHostAccountChangedError || error instanceof LoftdManagedIdentityError
     const found =
       mismatch && !record.linuxUser ? await findPairedWslAccount(userDataPath, record) : null
     // As an Add would: a server another Orca reaches over SSH is never taken over as a WSL host.
     const sharing = found
       ? null
       : await wslHostSshManagedRefusal(record.distro, userDataPath, (distro) =>
-          port.connector.readOrcadPublicKey(distro)
+          port.connector.readLoftdPublicKey(distro)
         )
     if (sharing) {
       throw new Error(sharing.message)

@@ -6,25 +6,25 @@
  * and the host row offers "Restart as WSL host".
  */
 import {
-  ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
+  LOFTD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
   type WslHostDeferredUpdate
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import type { OrcadSlotOptions } from '../../managed-server/activation/loftd-recovery-slot'
-import type { OrcadRemoteContext } from '../../managed-server/install/loftd-remote-context'
-import { stopIdleOrcadForRestart } from '../../managed-server/lifecycle/loftd-idle-restart-stop'
-import { wakeStoppedManagedOrcad } from '../../managed-server/lifecycle/loftd-managed-wake'
-import type { WslOrcadHostTarget } from './wsl-loftd-host-target'
-import { readWslOrcadIncumbent } from './wsl-loftd-incumbent'
-import type { WslOrcadLaunchMode } from './wsl-loftd-active-probe'
+import type { LoftdSlotOptions } from '../../managed-server/activation/loftd-recovery-slot'
+import type { LoftdRemoteContext } from '../../managed-server/install/loftd-remote-context'
+import { stopIdleLoftdForRestart } from '../../managed-server/lifecycle/loftd-idle-restart-stop'
+import { wakeStoppedManagedLoftd } from '../../managed-server/lifecycle/loftd-managed-wake'
+import type { WslLoftdHostTarget } from './wsl-loftd-host-target'
+import { readWslLoftdIncumbent } from './wsl-loftd-incumbent'
+import type { WslLoftdLaunchMode } from './wsl-loftd-active-probe'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import {
-  describeOrcadLiveWork,
-  type OrcadTerminalCensus
+  describeLoftdLiveWork,
+  type LoftdTerminalCensus
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 
 /** What the connect serves after checking a server started without the WSL host marker. */
-export type WslOrcadHostRelaunch =
+export type WslLoftdHostRelaunch =
   | {
       ready: true
       /** Set when the server restarted and was probed again. */
@@ -42,7 +42,7 @@ const restartedThisSession = new Set<string>()
 function wslHostNotWslLaunchedDeferral(fullVersion: string, reason: string): WslHostDeferredUpdate {
   return {
     candidateVersion: fullVersion,
-    code: ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
+    code: LOFTD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
     reason,
     // Its own action, Restart as WSL host, ends the terminals; Force update would not help.
     forceable: false
@@ -55,17 +55,17 @@ const WSL_HOST_RELAUNCH_LOST_REASON =
 
 export async function relaunchAsWslHost(args: {
   environmentId: string
-  context: OrcadRemoteContext<WslOrcadHostTarget>
-  slot: OrcadSlotOptions
+  context: LoftdRemoteContext<WslLoftdHostTarget>
+  slot: LoftdSlotOptions
   fullVersion: string
   paired: PairingOffer | null
   /** A project move to this distro runs here: a restart would cut it off, as an update would. */
   moveRunning: boolean
-  readIncumbent?: typeof readWslOrcadIncumbent
+  readIncumbent?: typeof readWslLoftdIncumbent
   /** Reads the restarted server again: its readiness, and whether it carries the marker now. */
-  reprobe: () => Promise<{ readiness: ServeReadiness; launch: WslOrcadLaunchMode }>
-}): Promise<WslOrcadHostRelaunch> {
-  const deferred = (reason: string): Extract<WslOrcadHostRelaunch, { ready: true }> => ({
+  reprobe: () => Promise<{ readiness: ServeReadiness; launch: WslLoftdLaunchMode }>
+}): Promise<WslLoftdHostRelaunch> {
+  const deferred = (reason: string): Extract<WslLoftdHostRelaunch, { ready: true }> => ({
     ready: true,
     readiness: null,
     deferredUpdate: wslHostNotWslLaunchedDeferral(args.fullVersion, reason)
@@ -78,7 +78,7 @@ export async function relaunchAsWslHost(args: {
       'A project is moving to this host; its server restarts as a WSL host once the move finishes.'
     )
   }
-  const incumbent = await (args.readIncumbent ?? readWslOrcadIncumbent)({
+  const incumbent = await (args.readIncumbent ?? readWslLoftdIncumbent)({
     context: args.context,
     slot: args.slot,
     paired: args.paired
@@ -92,7 +92,7 @@ export async function relaunchAsWslHost(args: {
   if (chats !== null) {
     return deferred(chats)
   }
-  const stopped = await stopIdleOrcadForRestart(args.slot, {
+  const stopped = await stopIdleLoftdForRestart(args.slot, {
     recountCensus: incumbent.recount,
     releaseIncumbentAdmission: incumbent.releaseAdmission,
     refuseOtherWork: chatsRunning
@@ -112,7 +112,7 @@ export async function relaunchAsWslHost(args: {
   }
   restartedThisSession.add(args.environmentId)
   // The WSL transport starts it detached, with the marker.
-  const wake = await wakeStoppedManagedOrcad(args.slot)
+  const wake = await wakeStoppedManagedLoftd(args.slot)
   // Fenced: another client (an SSH host) is starting it now; the probe that follows decides.
   if (wake.outcome !== 'started' && wake.outcome !== 'serving' && wake.outcome !== 'fenced') {
     throw new Error(
@@ -137,7 +137,7 @@ function terminalsRunning(liveSessions: number | null, liveRelays?: number | nul
     liveSessions === null
       ? 'Agent Loft could not count its terminals'
       : liveRelays
-        ? `it still has ${describeOrcadLiveWork(liveSessions, liveRelays)}`
+        ? `it still has ${describeLoftdLiveWork(liveSessions, liveRelays)}`
         : `${liveSessions} terminal${liveSessions === 1 ? ' runs' : 's run'} on it`
   return (
     `This host’s Agent Loft server was not started as a WSL host (an SSH host usually started it), and ${what}. ` +
@@ -146,7 +146,7 @@ function terminalsRunning(liveSessions: number | null, liveRelays?: number | nul
 }
 
 /** A chat's provider runs inside orcad, so the stop would end its turn; an unreported count is unknown. */
-function chatsRunning(census: OrcadTerminalCensus): string | null {
+function chatsRunning(census: LoftdTerminalCensus): string | null {
   const chats = census.chatSessions
   if (chats === 0) {
     return null

@@ -10,14 +10,14 @@ import {
 import { createServer, type Server } from 'node:net'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { LEGACY_ORCAD_LOCK_FILE_NAME, ORCAD_LOCK_FILE_NAME } from './loftd-instance-lock'
-import { readOrcadInstanceLockRecord } from './loftd-instance-lock-record'
-import type { OrcadLockRecord } from './loftd-instance-lock-record'
+import { LEGACY_LOFTD_LOCK_FILE_NAME, ORCAD_LOCK_FILE_NAME } from './loftd-instance-lock'
+import { readLoftdInstanceLockRecord } from './loftd-instance-lock-record'
+import type { LoftdLockRecord } from './loftd-instance-lock-record'
 import { shortDaemonSocketDir } from '../../daemon/endpoint/publication/daemon-socket-endpoint-path'
 import {
-  probeOrcadEndpoint,
-  reclaimStaleOrcadInstanceLock,
-  type OrcadStaleLockReclaimHooks
+  probeLoftdEndpoint,
+  reclaimStaleLoftdInstanceLock,
+  type LoftdStaleLockReclaimHooks
 } from './loftd-stale-lock-reclaim'
 
 const roots: string[] = []
@@ -40,7 +40,7 @@ function makeRoot(): string {
 
 const HOLDER_PID = 15698
 
-function holderRecord(overrides: Partial<OrcadLockRecord> = {}): OrcadLockRecord {
+function holderRecord(overrides: Partial<LoftdLockRecord> = {}): LoftdLockRecord {
   return {
     pid: HOLDER_PID,
     startedAtMs: 1,
@@ -56,7 +56,7 @@ function holderRecord(overrides: Partial<OrcadLockRecord> = {}): OrcadLockRecord
   }
 }
 
-function rebootedBox(overrides: OrcadStaleLockReclaimHooks = {}): OrcadStaleLockReclaimHooks {
+function rebootedBox(overrides: LoftdStaleLockReclaimHooks = {}): LoftdStaleLockReclaimHooks {
   return {
     hostname: () => 'box',
     bootId: () => 'boot-2',
@@ -73,7 +73,7 @@ function rebootedBox(overrides: OrcadStaleLockReclaimHooks = {}): OrcadStaleLock
   }
 }
 
-function writeLock(root: string, record: OrcadLockRecord, name = ORCAD_LOCK_FILE_NAME): string {
+function writeLock(root: string, record: LoftdLockRecord, name = ORCAD_LOCK_FILE_NAME): string {
   const lockPath = join(root, name)
   writeFileSync(lockPath, JSON.stringify(record), { mode: 0o600 })
   const writtenAt = new Date(record.acquiredAt)
@@ -86,7 +86,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
   it('clears a lock from an earlier boot on this host once every check passes and --yes', async () => {
     const root = makeRoot()
     const lockPath = writeLock(root, holderRecord())
-    const result = await reclaimStaleOrcadInstanceLock(
+    const result = await reclaimStaleLoftdInstanceLock(
       root,
       { yes: true, hintRuntime: null },
       rebootedBox()
@@ -97,23 +97,23 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
 
   it('finds and clears a stale orcad.lock left by 1.7.0, alone or next to the new lock', async () => {
     const legacyOnly = makeRoot()
-    const legacyPath = writeLock(legacyOnly, holderRecord(), LEGACY_ORCAD_LOCK_FILE_NAME)
-    const dryRun = await reclaimStaleOrcadInstanceLock(
+    const legacyPath = writeLock(legacyOnly, holderRecord(), LEGACY_LOFTD_LOCK_FILE_NAME)
+    const dryRun = await reclaimStaleLoftdInstanceLock(
       legacyOnly,
       { yes: false, hintRuntime: null },
       rebootedBox()
     )
     expect(dryRun).toMatchObject({ status: 'eligible', lockPath: legacyPath })
     await expect(
-      reclaimStaleOrcadInstanceLock(legacyOnly, { yes: true, hintRuntime: null }, rebootedBox())
+      reclaimStaleLoftdInstanceLock(legacyOnly, { yes: true, hintRuntime: null }, rebootedBox())
     ).resolves.toMatchObject({ status: 'reclaimed' })
     expect(existsSync(legacyPath)).toBe(false)
 
     const both = makeRoot()
     const current = writeLock(both, holderRecord({ nonce: 'new-name' }))
-    const legacy = writeLock(both, holderRecord({ nonce: 'old-name' }), LEGACY_ORCAD_LOCK_FILE_NAME)
+    const legacy = writeLock(both, holderRecord({ nonce: 'old-name' }), LEGACY_LOFTD_LOCK_FILE_NAME)
     await expect(
-      reclaimStaleOrcadInstanceLock(both, { yes: true, hintRuntime: null }, rebootedBox())
+      reclaimStaleLoftdInstanceLock(both, { yes: true, hintRuntime: null }, rebootedBox())
     ).resolves.toMatchObject({ status: 'reclaimed', lockPath: current })
     expect(existsSync(current)).toBe(false)
     expect(existsSync(legacy)).toBe(false)
@@ -122,7 +122,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
   it('reclaims under --expect-nonce only the record the dry run showed', async () => {
     const root = makeRoot()
     const lockPath = writeLock(root, holderRecord())
-    const changed = await reclaimStaleOrcadInstanceLock(
+    const changed = await reclaimStaleLoftdInstanceLock(
       root,
       { yes: true, expectNonce: 'approved-earlier', hintRuntime: null },
       rebootedBox()
@@ -132,7 +132,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
       message: 'The lock changed after you checked it. Check it again.'
     })
     expect(existsSync(lockPath)).toBe(true)
-    const pinned = await reclaimStaleOrcadInstanceLock(
+    const pinned = await reclaimStaleLoftdInstanceLock(
       root,
       { yes: true, expectNonce: 'stale-holder', hintRuntime: null },
       rebootedBox()
@@ -142,7 +142,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
   })
 
   it('never reports an empty data root as a recovery', async () => {
-    const result = await reclaimStaleOrcadInstanceLock(
+    const result = await reclaimStaleLoftdInstanceLock(
       makeRoot(),
       { yes: true, hintRuntime: null },
       rebootedBox()
@@ -157,7 +157,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
   it('without --yes, names what it found and warns about other machines, then refuses', async () => {
     const root = makeRoot()
     writeLock(root, holderRecord())
-    const result = await reclaimStaleOrcadInstanceLock(
+    const result = await reclaimStaleLoftdInstanceLock(
       root,
       { yes: false, hintRuntime: null },
       rebootedBox()
@@ -173,7 +173,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
     expect(result.message).toContain('nothing answers on this machine')
     expect(result.message).toContain('cannot rule out another machine with the same host name')
     expect(result.message).toContain('no other machine sharing this home runs Orca')
-    expect(readOrcadInstanceLockRecord(join(root, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
+    expect(readLoftdInstanceLockRecord(join(root, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
       'stale-holder'
     )
   })
@@ -186,7 +186,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
     await new Promise<void>((resolve) =>
       server.listen(join(root, `o-${HOLDER_PID}-rt.sock`), resolve)
     )
-    const result = await reclaimStaleOrcadInstanceLock(
+    const result = await reclaimStaleLoftdInstanceLock(
       root,
       { yes: true, hintRuntime: null },
       rebootedBox()
@@ -196,7 +196,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
       exitCode: 1,
       message: expect.stringContaining('Something on this machine answers')
     })
-    expect(readOrcadInstanceLockRecord(join(root, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
+    expect(readLoftdInstanceLockRecord(join(root, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
       'stale-holder'
     )
   })
@@ -212,7 +212,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
     await new Promise<void>((resolve) =>
       server.listen(join(relocatedDir, `o-${HOLDER_PID}-rt.sock`), resolve)
     )
-    const result = await reclaimStaleOrcadInstanceLock(
+    const result = await reclaimStaleLoftdInstanceLock(
       root,
       { yes: true, hintRuntime: null },
       rebootedBox()
@@ -221,7 +221,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
       status: 'refused',
       message: expect.stringContaining('Something on this machine answers')
     })
-    expect(readOrcadInstanceLockRecord(join(root, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
+    expect(readLoftdInstanceLockRecord(join(root, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
       'stale-holder'
     )
   })
@@ -234,7 +234,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
       writeLock(root, holderRecord())
       chmodSync(root, 0o000)
       try {
-        const result = await reclaimStaleOrcadInstanceLock(
+        const result = await reclaimStaleLoftdInstanceLock(
           root,
           { yes: true, hintRuntime: null },
           rebootedBox()
@@ -255,7 +255,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
     await new Promise<void>((resolve) => server.listen(0, '::1', resolve))
     const address = server.address()
     const port = typeof address === 'object' && address ? address.port : 0
-    await expect(probeOrcadEndpoint(`ws://[::1]:${port}`)).resolves.toBe('answers')
+    await expect(probeLoftdEndpoint(`ws://[::1]:${port}`)).resolves.toBe('answers')
   })
 
   it('reclaims a holder whose PID was reused after the reboot, but not one it cannot identify', async () => {
@@ -269,7 +269,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
           incarnation: () => incarnation
         }
       })
-    const reclaimed = await reclaimStaleOrcadInstanceLock(
+    const reclaimed = await reclaimStaleLoftdInstanceLock(
       reused,
       { yes: true, hintRuntime: null },
       alive({ linuxStartTicks: '9', bootId: 'boot-2' })
@@ -279,13 +279,13 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
 
     const unreadable = makeRoot()
     writeLock(unreadable, holderRecord())
-    const refused = await reclaimStaleOrcadInstanceLock(
+    const refused = await reclaimStaleLoftdInstanceLock(
       unreadable,
       { yes: true, hintRuntime: null },
       alive(null)
     )
     expect(refused.status).toBe('refused')
-    expect(readOrcadInstanceLockRecord(join(unreadable, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
+    expect(readLoftdInstanceLockRecord(join(unreadable, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
       'stale-holder'
     )
   })
@@ -298,13 +298,13 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
       return 'silent'
     }
     writeFileSync(join(root, `o-${HOLDER_PID}-rt.sock`), '')
-    const result = await reclaimStaleOrcadInstanceLock(
+    const result = await reclaimStaleLoftdInstanceLock(
       root,
       { yes: true, hintRuntime: null },
       rebootedBox({ probeEndpoint: swap })
     )
     expect(result.status).toBe('refused')
-    expect(readOrcadInstanceLockRecord(lockPath)?.nonce).toBe('newer-holder')
+    expect(readLoftdInstanceLockRecord(lockPath)?.nonce).toBe('newer-holder')
     expect(result.message).not.toContain(process.execPath)
     if (process.platform === 'linux') {
       expect(result.message).toContain(`orca serve --reclaim-stale-lock --data-root ${root}`)
@@ -316,7 +316,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
     const acquiredAt = '2026-01-01T00:00:00.000Z'
     writeLock(root, holderRecord({ acquiredAt }))
     const now = () => Date.parse(acquiredAt) + 3 * 60_000
-    const result = await reclaimStaleOrcadInstanceLock(
+    const result = await reclaimStaleLoftdInstanceLock(
       root,
       { yes: true, hintRuntime: null },
       rebootedBox({ now, bootStartedAtMs: () => Date.parse(acquiredAt) - 60_000 })

@@ -5,10 +5,10 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { spawnProcess } from '@agent-loft/process-host'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
+import { loftdStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { createLocalOrcadHostTransport } from './loftd-local-host-transport'
-import { installOrcadBundle } from './loftd-remote-install'
+import { createLocalLoftdHostTransport } from './loftd-local-host-transport'
+import { installLoftdBundle } from './loftd-remote-install'
 import { LOCAL_INSTALL_GATE_FILENAME } from './remote-install-local-gate'
 
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -35,7 +35,7 @@ async function installWithHeldGate(signal?: AbortSignal) {
   const source = join(root, 'source')
   const gate = join(store, LOCAL_INSTALL_GATE_FILENAME)
   const target = 'linux-x64-glibc'
-  const executable = orcadStandaloneExecutable(target)
+  const executable = loftdStandaloneExecutable(target)
   await mkdir(source)
   await writeFile(join(source, executable), 'standalone fixture', { mode: 0o755 })
 
@@ -65,12 +65,12 @@ async function installWithHeldGate(signal?: AbortSignal) {
     held.resolve(release)
     return realOpen(path, ...args)
   })
-  const install = installOrcadBundle(
+  const install = installLoftdBundle(
     {
-      conn: createLocalOrcadHostTransport(),
+      conn: createLocalLoftdHostTransport(),
       host: getRemoteHostPlatform('linux-x64'),
       target,
-      localOrcadDir: source,
+      localLoftdDir: source,
       nodeRuntimeArchive: () => Promise.reject(new Error('unexpected archive acquisition')),
       skipExecutableChmod: true,
       requiredArtifacts: ['.version', executable],

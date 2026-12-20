@@ -28,11 +28,11 @@ export function resolveManagedWslCodexShellPreflightTarget(
   env: WslShellPreflightEnvironment
 ): ManagedWslCodexShellPreflightTarget | null {
   const codexHome = env.CODEX_HOME?.trim()
-  const orcaCodexHome = (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)?.trim()
+  const loftCodexHome = (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)?.trim()
   const wslDistro = env.WSL_DISTRO_NAME?.trim()
   if (
     !codexHome ||
-    codexHome !== orcaCodexHome ||
+    codexHome !== loftCodexHome ||
     !wslDistro ||
     /[\\/\r\n]/.test(wslDistro) ||
     !isAbsolutePosixPathWithoutDotSegments(codexHome)

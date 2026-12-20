@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithGetRuntimeId } from '../../workspaces/session-hosts/get-runtime-id'
+import { LoftRuntimeWithGetRuntimeId } from '../../workspaces/session-hosts/get-runtime-id'
 import type { RuntimePtyController } from './runtime-pty-controller-contract'
 import type {
   AutomaticWorkResumeOutcome,
@@ -9,7 +9,7 @@ import type {
   TerminalLimitUpdate
 } from '../../../../shared/terminal/runtime-policy/terminal-limit-policy'
 
-export abstract class OrcaRuntimeWithPtyController extends OrcaRuntimeWithGetRuntimeId {
+export abstract class LoftRuntimeWithPtyController extends LoftRuntimeWithGetRuntimeId {
   setPtyController(controller: RuntimePtyController | null): void {
     // Why: CLI terminal writes must go through the main-owned PTY registry
     // instead of tunneling back through renderer IPC, or live handles could

@@ -8,7 +8,7 @@ import type { Automation } from '../../../../shared/automations/automation-defin
 import type { Bot } from '../../../../shared/bot-types'
 import { hookIdOfRule } from '../../../../shared/connector-webhook-contract'
 import type { ComposioIngress } from '../../../composio/composio-events-ingress'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { InvalidArgumentError } from '../core'
 
 export const COMPOSIO_INGRESS_NAME = 'Composio events'
@@ -26,17 +26,17 @@ export type ComposioWebhooksSurface = {
   }) => Promise<unknown>
 }
 
-export function webhooksOf(_runtime: OrcaRuntimeService): ComposioWebhooksSurface {
+export function webhooksOf(_runtime: LoftRuntimeService): ComposioWebhooksSurface {
   throw new InvalidArgumentError('Webhooks aren’t available on this computer.')
 }
 
 /** The agent a webhook belongs to; null for a hook this host doesn't have, or without webhooks. */
-export function webhookAgentOf(_runtime: OrcaRuntimeService, _hookId: string): string | null {
+export function webhookAgentOf(_runtime: LoftRuntimeService, _hookId: string): string | null {
   return null
 }
 
 export async function createComposioIngress(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   bot: Bot
 ): Promise<ComposioIngress> {
   const automation = await runtime.createAutomation({

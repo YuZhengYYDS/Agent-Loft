@@ -4,7 +4,7 @@ import { gitExecFileAsync } from '../command-runner/git-exec-file'
 type GitExecOptions = Parameters<typeof gitExecFileAsync>[1]
 
 /** A per-run GIT_REFLOG_ACTION, so the HEAD reflog says which rebase run moved HEAD. */
-export function newOrcaRebaseReflogAction(): string {
+export function newLoftRebaseReflogAction(): string {
   return `rebase (orca ${randomUUID().slice(0, 8)})`
 }
 

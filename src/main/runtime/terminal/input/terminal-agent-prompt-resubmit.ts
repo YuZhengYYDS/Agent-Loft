@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithTitlelessPaneAgentIdentity } from '../wait/titleless-pane-agent-identity'
+import { LoftRuntimeWithTitlelessPaneAgentIdentity } from '../wait/titleless-pane-agent-identity'
 import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-options'
 import {
   AGENT_PROMPT_SUBMIT,
@@ -50,7 +50,7 @@ function armsOmpLaunchSubmitRetry(options: RuntimeAgentPromptWriteOptions): bool
   return options.inputKind === 'launch' && options.composerReady === true
 }
 
-export abstract class OrcaRuntimeWithResubmitHeldAgentPrompt extends OrcaRuntimeWithTitlelessPaneAgentIdentity {
+export abstract class LoftRuntimeWithResubmitHeldAgentPrompt extends LoftRuntimeWithTitlelessPaneAgentIdentity {
   /** The extra Enters a send waits for; OpenCode's and OMP's retries run on after the send instead. */
   protected resubmitHeldAgentPromptForSend(
     ptyId: string,

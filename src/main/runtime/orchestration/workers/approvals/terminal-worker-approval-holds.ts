@@ -33,7 +33,7 @@ import { TERMINAL_APPROVAL_ID_PREFIX } from './worker-approval-report'
 import { TerminalWorkerApprovalBook } from './terminal-worker-approval-book'
 import {
   findHelperHold,
-  orcaMayHoldHelper,
+  loftMayHoldHelper,
   promptTranscriptPath,
   readClaudePromptSummary,
   reportHelperPrompt
@@ -72,7 +72,7 @@ export class TerminalWorkerApprovalHolds
         this.close(other, TERMINAL_ONLY)
         return false
       }
-    } else if (!orcaMayHoldHelper(this.deps, worker)) {
+    } else if (!loftMayHoldHelper(this.deps, worker)) {
       return false
     }
     const { summary, wrapped } = readClaudePromptSummary(event)

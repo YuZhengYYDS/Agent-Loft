@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import type {
-  OrcaCloudCapabilities,
-  OrcaCloudOrgSummary
+  LoftCloudCapabilities,
+  LoftCloudOrgSummary
 } from '../../../shared/loft-profiles/loft-profiles'
-import type { OrcaCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
+import type { LoftCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
 
 const DEV_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -12,14 +12,14 @@ function cleanEnvString(value: string | undefined, fallback: string): string {
   return trimmed || fallback
 }
 
-function defaultDevOrganizations(): OrcaCloudOrgSummary[] {
+function defaultDevOrganizations(): LoftCloudOrgSummary[] {
   return [
     { orgId: 'dev-personal', name: 'Personal', role: 'Owner' },
     { orgId: 'dev-acme', name: 'Acme Dev', role: 'Admin' }
   ]
 }
 
-function devCapabilities(): OrcaCloudCapabilities {
+function devCapabilities(): LoftCloudCapabilities {
   return {
     flags: {
       share: true,
@@ -38,13 +38,13 @@ function devToken(prefix: string): string {
   return `${prefix}-${randomUUID()}`
 }
 
-export function createDevOrcaCloudSession(
+export function createDevLoftCloudSession(
   args: {
     localProfileId?: string
     cloudProfileId?: string
     orgId?: string
   } = {}
-): OrcaCloudSessionExchangeResponse {
+): LoftCloudSessionExchangeResponse {
   const organizations = defaultDevOrganizations()
   const selectedOrg = organizations.find((organization) => organization.orgId === args.orgId)
   const cloudProfileId =

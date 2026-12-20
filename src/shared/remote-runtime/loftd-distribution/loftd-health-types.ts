@@ -1,7 +1,7 @@
 import type { PtyProcessCeilingState } from '../../terminal/pty/native-process/pty-process-ceiling-state'
-import type { OrcadIdleStopRecord } from '../loftd-lifecycle/loftd-idle-exit'
+import type { LoftdIdleStopRecord } from '../loftd-lifecycle/loftd-idle-exit'
 import type { ORCAD_STOP_REQUESTS_CAPABILITY } from '../loftd-lifecycle/loftd-stop-request'
-import type { OrcadUnexpectedExit } from '../loftd-lifecycle/loftd-unexpected-exit'
+import type { LoftdUnexpectedExit } from '../loftd-lifecycle/loftd-unexpected-exit'
 
 export type PairingOfferUnavailableReason =
   | 'websocket_unavailable'
@@ -12,13 +12,13 @@ export type PairingOfferUnavailableReason =
   | 'relay_mint_failed'
   | 'network_exposure_failed'
 
-export type OrcadDaemonHealthVerdict =
+export type LoftdDaemonHealthVerdict =
   | 'healthy'
   | 'unreachable'
   | 'rejected'
   | 'pty-spawn-unhealthy'
 
-export type OrcadProfileStateAuthoritySelection = {
+export type LoftdProfileStateAuthoritySelection = {
   backend: 'sqlite'
   classification: 'json-only' | 'sqlite-only' | 'both' | 'neither'
   authority_mode: 'sqlite-established'
@@ -43,12 +43,12 @@ export type TerminalDaemonHealth = {
   selfTest: {
     ok: boolean
     coverage: 'pty-spawn' | 'handshake'
-    verdict: OrcadDaemonHealthVerdict | 'no-daemon'
+    verdict: LoftdDaemonHealthVerdict | 'no-daemon'
     durationMs: number
   }
 }
 
-export type OrcadHealth = {
+export type LoftdHealth = {
   /** Launcher hash understood by older clients; split launchers embed the server digest. */
   buildHash: string
   buildVersion: string
@@ -58,12 +58,12 @@ export type OrcadHealth = {
   arch: string
   pid: number
   terminalDaemon: TerminalDaemonHealth
-  profileStateAuthority?: OrcadProfileStateAuthoritySelection
+  profileStateAuthority?: LoftdProfileStateAuthoritySelection
   /** Absent on old builds that still require SIGTERM stopping. */
   stopRequests?: typeof ORCAD_STOP_REQUESTS_CAPABILITY
   fencedManagedStop?: true
   /** Managed launches only; older/user-started builds omit prior idle-stop outcomes. */
-  previousIdleStop?: OrcadIdleStopRecord | null
+  previousIdleStop?: LoftdIdleStopRecord | null
   /** Older builds omit it; null means the previous run stopped cleanly or its boot is unknown. */
-  previousUnexpectedExit?: OrcadUnexpectedExit | null
+  previousUnexpectedExit?: LoftdUnexpectedExit | null
 }

@@ -22,7 +22,7 @@ import {
 } from '../../../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { readTestHostJournal } from '../../../../../../native-chat/agent-session-journal/journal-observation.test-support'
-import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import type { OrchestrationSessionCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -30,8 +30,8 @@ import {
   agentJournalSubmissionKey
 } from '../../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 
-const COORD = testOrcaSessionId('bot-group-member-lead')
-const WORKER = testOrcaSessionId('engineer-home')
+const COORD = testLoftSessionId('bot-group-member-lead')
+const WORKER = testLoftSessionId('engineer-home')
 const OTHER = 'bot-group-member-other'
 const QUESTION = 'Should pretty output use four spaces?'
 const h = createOrchestrationRpcHarness()
@@ -47,7 +47,7 @@ afterEach(async () => {
 
 const caller = (sessionId: typeof COORD): OrchestrationSessionCaller => ({
   sessionId,
-  orcaSessionId: sessionId,
+  loftSessionId: sessionId,
   address: `orca_session_id:${sessionId}`,
   terminalHandle: null,
   paneKey: null,

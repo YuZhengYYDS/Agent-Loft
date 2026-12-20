@@ -134,7 +134,7 @@ function fixture(provider: 'claude' | 'codex', wsl = false) {
           name: wsl ? 'WSL Ubuntu' : 'Windows PC',
           ...(wsl
             ? {
-                orcadDeployment: {
+                loftdDeployment: {
                   kind: 'wsl' as const,
                   distro: 'Ubuntu',
                   localPort: 1234,

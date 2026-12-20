@@ -7,8 +7,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../../../shared/remote-runtime/cli-agent-caller-capability'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../../../../shared/loft-profiles/loft-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
+import { createDefaultLocalLoftProfile } from '../../../../../shared/loft-profiles/loft-profiles'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import { createPairedE2EEClientHandshake } from '../../../../../shared/remote-runtime/e2ee/paired-e2ee-client-handshake'
 import { pairedRuntimeConnectionFromOffer } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
@@ -23,10 +23,10 @@ import {
   createSqliteTestStore,
   readPersistedState
 } from '../../../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcCallerScope } from '../../callers/rpc-caller-scope'
-import { OrcaRuntimeRpcServer } from '../../server/runtime-rpc'
+import { LoftRuntimeRpcServer } from '../../server/runtime-rpc'
 import { CLIENT_UI_METHODS } from './client-ui'
 
 vi.mock('electron', () => ({
@@ -47,7 +47,7 @@ beforeEach(() => {
 })
 
 afterEach(async () => {
-  initializeActiveTeamProfile(directory, createDefaultLocalOrcaProfile(1))(undefined)
+  initializeActiveTeamProfile(directory, createDefaultLocalLoftProfile(1))(undefined)
   await closeTestStores()
   rmSync(directory, { recursive: true, force: true })
 })
@@ -56,7 +56,7 @@ function makeHost() {
   const dataFile = join(directory, 'state.json')
   const store = createSqliteTestStore(Store, { dataFile })
   store.updateSettings({ artifactSharingEnabled: false })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   return {
     runtime,
     startArtifacts: () =>
@@ -105,7 +105,7 @@ it('refuses publishing changes from a browser and persists paired desktop consen
   await expect(call({ kind: 'mobile' }, 'settings.update', patch)).resolves.toMatchObject({
     ok: false
   })
-  const server = new OrcaRuntimeRpcServer({
+  const server = new LoftRuntimeRpcServer({
     runtime,
     userDataPath: directory,
     enableWebSocket: true,
@@ -192,13 +192,13 @@ it('obeys the receiving host team policy before persisting consent', async () =>
     linkedAt: 1,
     activeOrgId: 'org_1'
   }
-  initializeActiveTeamProfile(directory, { ...createDefaultLocalOrcaProfile(1), cloud })({
+  initializeActiveTeamProfile(directory, { ...createDefaultLocalLoftProfile(1), cloud })({
     accessToken: 'access',
     refreshToken: 'refresh',
     expiresAt: 2,
     identity: cloud,
     capabilities: {
-      flags: { team_settings: true, [ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing]: false },
+      flags: { team_settings: true, [LOFT_CLOUD_TEAM_POLICY_FLAGS.artifactSharing]: false },
       teamPolicy: { orgIds: ['org_1'] },
       refreshedAt: 1
     }

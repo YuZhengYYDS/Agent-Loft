@@ -1,26 +1,26 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import type { OrcaCloudTeamPolicy } from '../../../shared/loft-profiles/loft-cloud-team-policy'
-import { createDefaultLocalOrcaProfile } from '../../../shared/loft-profiles/loft-profiles'
+import type { LoftCloudTeamPolicy } from '../../../shared/loft-profiles/loft-cloud-team-policy'
+import { createDefaultLocalLoftProfile } from '../../../shared/loft-profiles/loft-profiles'
 import { updaterFailureText } from '../../../shared/updater/updater-failure-copy'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
 } from '../../loft-profiles/cloud-auth/active-team-capabilities'
 import {
-  assertOrcadInstallAllowed,
-  assertOrcadPinnedVersionAllowed,
-  checkOrcadPinnedVersion,
-  orcadPolicyErrorStatus,
+  assertLoftdInstallAllowed,
+  assertLoftdPinnedVersionAllowed,
+  checkLoftdPinnedVersion,
+  loftdPolicyErrorStatus,
   REMOTE_UPDATE_SERVER_POLICY_BLOCKED_CODE,
-  resolveOrcadPolicyCheckStatus,
-  type OrcadUpdatePolicyFetch
+  resolveLoftdPolicyCheckStatus,
+  type LoftdUpdatePolicyFetch
 } from './loftd-update-team-policy'
 
 const ROOT = '/orca-orcad-update-policy-test'
 const NOW_MS = Date.parse('2026-12-11T12:00:00.000Z')
 const DAY_MS = 24 * 60 * 60 * 1000
 
-function seedTeamPolicy(teamPolicy: OrcaCloudTeamPolicy | undefined): void {
+function seedTeamPolicy(teamPolicy: LoftCloudTeamPolicy | undefined): void {
   const cloud = {
     userId: 'user_1',
     cloudProfileId: 'cloud_1',
@@ -28,7 +28,7 @@ function seedTeamPolicy(teamPolicy: OrcaCloudTeamPolicy | undefined): void {
     linkedAt: 1,
     activeOrgId: 'org_1'
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLoftProfile(1), cloud }
   const finish = initializeActiveTeamProfile(ROOT, profile)
   finish({
     accessToken: 'access',
@@ -43,7 +43,7 @@ function seedTeamPolicy(teamPolicy: OrcaCloudTeamPolicy | undefined): void {
   })
 }
 
-function releaseAgeFetch(publishedAt: string | null): OrcadUpdatePolicyFetch {
+function releaseAgeFetch(publishedAt: string | null): LoftdUpdatePolicyFetch {
   return async () =>
     publishedAt === null
       ? new Response('not found', { status: 404 })
@@ -55,7 +55,7 @@ function releaseAgeFetch(publishedAt: string | null): OrcadUpdatePolicyFetch {
 
 function releaseListFetch(
   releases: readonly { tag: string; publishedAt: string }[]
-): OrcadUpdatePolicyFetch {
+): LoftdUpdatePolicyFetch {
   return async (url) => {
     if (url.includes('/releases?')) {
       return new Response(
@@ -74,7 +74,7 @@ function releaseListFetch(
 }
 
 afterEach(() => {
-  const profile = createDefaultLocalOrcaProfile(1)
+  const profile = createDefaultLocalLoftProfile(1)
   initializeActiveTeamProfile(ROOT, profile)(undefined)
   observeActiveTeamSession(ROOT, profile.id, undefined)
 })
@@ -83,19 +83,19 @@ describe('checkOrcadPinnedVersion', () => {
   it('allows any pin when the team does not manage updates', async () => {
     seedTeamPolicy({ orgIds: ['org_1'] })
 
-    await expect(checkOrcadPinnedVersion('1.4.300', 'v1.4.301-rc.1')).resolves.toBe('allow')
+    await expect(checkLoftdPinnedVersion('1.4.300', 'v1.4.301-rc.1')).resolves.toBe('allow')
   })
 
   it('blocks when disableUpdates is enabled', async () => {
     seedTeamPolicy({ orgIds: ['org_1'], disableUpdates: true })
 
-    await expect(checkOrcadPinnedVersion('1.4.300', 'v1.4.301')).resolves.toBe('blocked')
+    await expect(checkLoftdPinnedVersion('1.4.300', 'v1.4.301')).resolves.toBe('blocked')
   })
 
   it('blocks an rc tag under the stable channel', async () => {
     seedTeamPolicy({ orgIds: ['org_1'], updateChannel: 'stable' })
 
-    await expect(checkOrcadPinnedVersion('1.4.300', 'v1.4.301-rc.1')).resolves.toBe('blocked')
+    await expect(checkLoftdPinnedVersion('1.4.300', 'v1.4.301-rc.1')).resolves.toBe('blocked')
   })
 
   it('bypasses delay for the lowest qualifying release at or above minimumVersion when none has aged out', async () => {
@@ -109,15 +109,15 @@ describe('checkOrcadPinnedVersion', () => {
       { tag: 'v1.4.302', publishedAt: oneHourAgo }
     ])
 
-    await expect(checkOrcadPinnedVersion('1.4.290', 'v1.4.299')).resolves.toBe('blocked')
+    await expect(checkLoftdPinnedVersion('1.4.290', 'v1.4.299')).resolves.toBe('blocked')
     await expect(
-      checkOrcadPinnedVersion('1.4.290', 'v1.4.301', {
+      checkLoftdPinnedVersion('1.4.290', 'v1.4.301', {
         fetch: fetchNoExactMinimum,
         now: () => NOW_MS
       })
     ).resolves.toBe('allow')
     await expect(
-      checkOrcadPinnedVersion('1.4.290', 'v1.4.302', {
+      checkLoftdPinnedVersion('1.4.290', 'v1.4.302', {
         fetch: fetchNoExactMinimum,
         now: () => NOW_MS
       })
@@ -135,7 +135,7 @@ describe('checkOrcadPinnedVersion', () => {
       { tag: 'v1.4.301', publishedAt: oneDayAgo }
     ])
     await expect(
-      checkOrcadPinnedVersion('1.4.290', 'v1.4.301', {
+      checkLoftdPinnedVersion('1.4.290', 'v1.4.301', {
         fetch: fetchWithAgedMinimum,
         now: () => NOW_MS
       })
@@ -155,7 +155,7 @@ describe('checkOrcadPinnedVersion', () => {
     const eightDaysAgo = new Date(NOW_MS - 8 * DAY_MS).toISOString()
 
     await expect(
-      checkOrcadPinnedVersion('1.4.300', 'v1.4.301', {
+      checkLoftdPinnedVersion('1.4.300', 'v1.4.301', {
         fetch: releaseAgeFetch(twoDaysAgo),
         now: () => NOW_MS
       })
@@ -169,14 +169,14 @@ describe('checkOrcadPinnedVersion', () => {
     })
 
     await expect(
-      checkOrcadPinnedVersion('1.4.300', 'v1.4.301', {
+      checkLoftdPinnedVersion('1.4.300', 'v1.4.301', {
         fetch: releaseAgeFetch(eightDaysAgo),
         now: () => NOW_MS
       })
     ).resolves.toBe('allow')
 
     await expect(
-      checkOrcadPinnedVersion('1.4.300', 'v1.4.301', {
+      checkLoftdPinnedVersion('1.4.300', 'v1.4.301', {
         fetch: releaseAgeFetch(null),
         now: () => NOW_MS
       })
@@ -188,7 +188,7 @@ describe('checkOrcadPinnedVersion', () => {
     const unreachableMessage = updaterFailureText('updateServerUnreachable')
 
     await expect(
-      assertOrcadInstallAllowed(
+      assertLoftdInstallAllowed(
         '1.4.300',
         '1.4.301',
         releaseAgeFetch(null),
@@ -196,7 +196,7 @@ describe('checkOrcadPinnedVersion', () => {
       )
     ).rejects.toThrow(unreachableMessage)
 
-    expect(orcadPolicyErrorStatus(unreachableMessage)).toEqual({
+    expect(loftdPolicyErrorStatus(unreachableMessage)).toEqual({
       message: unreachableMessage,
       messageCode: 'updateServerUnreachable',
       retryable: true
@@ -206,14 +206,14 @@ describe('checkOrcadPinnedVersion', () => {
   it('answers not-available for a pin that is not newer under a managing team policy', async () => {
     seedTeamPolicy({ orgIds: ['org_1'], updateChannel: 'stable' })
 
-    expect(() => assertOrcadPinnedVersionAllowed('1.4.300', 'v1.4.300')).not.toThrow()
-    expect(() => assertOrcadPinnedVersionAllowed('1.4.300', 'v1.4.200')).not.toThrow()
+    expect(() => assertLoftdPinnedVersionAllowed('1.4.300', 'v1.4.300')).not.toThrow()
+    expect(() => assertLoftdPinnedVersionAllowed('1.4.300', 'v1.4.200')).not.toThrow()
     await expect(
-      resolveOrcadPolicyCheckStatus('1.4.300', 'v1.4.300', undefined, new AbortController().signal)
+      resolveLoftdPolicyCheckStatus('1.4.300', 'v1.4.300', undefined, new AbortController().signal)
     ).resolves.toEqual({ state: 'not-available', userInitiated: true })
 
     seedTeamPolicy({ orgIds: ['org_1'], disableUpdates: true })
-    expect(() => assertOrcadPinnedVersionAllowed('1.4.300', 'v1.4.300')).toThrow(
+    expect(() => assertLoftdPinnedVersionAllowed('1.4.300', 'v1.4.300')).toThrow(
       REMOTE_UPDATE_SERVER_POLICY_BLOCKED_CODE
     )
   })

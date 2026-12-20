@@ -139,11 +139,11 @@ describe('Hermes context file', () => {
 })
 
 it("takes Orca's text back out of a context file and keeps the user's", async () => {
-  const orcaOwn = join(dir, 'own')
-  await mkdir(orcaOwn)
-  await writeFolderContextFile(orcaOwn, 'GEMINI.md', 'Gemini', 'bot preamble')
-  await removeFolderContextFile(orcaOwn, 'GEMINI.md', 'Gemini')
-  await expect(lstat(join(orcaOwn, 'GEMINI.md'))).rejects.toThrow()
+  const loftOwn = join(dir, 'own')
+  await mkdir(loftOwn)
+  await writeFolderContextFile(loftOwn, 'GEMINI.md', 'Gemini', 'bot preamble')
+  await removeFolderContextFile(loftOwn, 'GEMINI.md', 'Gemini')
+  await expect(lstat(join(loftOwn, 'GEMINI.md'))).rejects.toThrow()
 
   await writeFile(join(dir, 'GEMINI.md'), 'My own rules.\n')
   await writeFolderContextFile(dir, 'GEMINI.md', 'Gemini', 'bot preamble')

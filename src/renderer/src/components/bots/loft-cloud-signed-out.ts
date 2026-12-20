@@ -2,19 +2,19 @@
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useBotHostConnectorStatus } from '@/lib/bot-catalog'
-import { orcaCloudNeedsSignIn } from '../../../../shared/bots/host-loft-sign-in'
-import type { OrcaProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
+import { loftCloudNeedsSignIn } from '../../../../shared/bots/host-loft-sign-in'
+import type { LoftProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 
-function signedOut(status: OrcaProfileAuthStatus | null): boolean {
+function signedOut(status: LoftProfileAuthStatus | null): boolean {
   return status?.state === 'local' || status?.state === 'reconnect-required'
 }
 
 /** `useOrcaCloudSignedOut` for code outside React. */
-export function readOrcaCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
+export function readLoftCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
   return (
     hostId === LOCAL_EXECUTION_HOST_ID && signedOut(useAppStore.getState().orcaProfileAuthStatus)
   )
@@ -24,7 +24,7 @@ export function readOrcaCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION
  * Whether Orca Cloud features of `hostId`'s bots wait on this window's sign-in. Only this computer's:
  * Sign in here signs in this desktop, never a paired server.
  */
-export function useOrcaCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
+export function useLoftCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
   return useAppStoreKey(
     'orcaProfileAuthStatus',
     (orcaProfileAuthStatus) =>
@@ -36,8 +36,8 @@ export function useOrcaCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_
  * Whether this computer's bots wait on its Orca sign-in: signed out, or signed in with a sign-in Orca
  * Cloud refuses (its bots.list connector status), which only signing in again fixes.
  */
-export function useOrcaCloudNeedsSignIn(): boolean {
-  const signedOut = useOrcaCloudSignedOut(LOCAL_EXECUTION_HOST_ID)
+export function useLoftCloudNeedsSignIn(): boolean {
+  const signedOut = useLoftCloudSignedOut(LOCAL_EXECUTION_HOST_ID)
   const connector = useBotHostConnectorStatus(LOCAL_EXECUTION_HOST_ID)
-  return signedOut || orcaCloudNeedsSignIn(connector)
+  return signedOut || loftCloudNeedsSignIn(connector)
 }

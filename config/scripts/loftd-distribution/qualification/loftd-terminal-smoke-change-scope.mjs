@@ -5,15 +5,15 @@ import {
   collectNodeServerInputs
 } from '../../node-server/qualification/node-server-change-scope.mjs'
 import {
-  ORCAD_CHILD_ENTRY_POINTS,
-  ORCAD_ENTRY_POINT,
-  ORCAD_LAUNCHER_ENTRY_POINT
+  LOFTD_CHILD_ENTRY_POINTS,
+  LOFTD_ENTRY_POINT,
+  LOFTD_LAUNCHER_ENTRY_POINT
 } from '../server-bundle/loftd-entry-build.mjs'
 
 const ENTRY_POINTS = [
-  ORCAD_ENTRY_POINT,
-  ORCAD_LAUNCHER_ENTRY_POINT,
-  ...Object.values(ORCAD_CHILD_ENTRY_POINTS),
+  LOFTD_ENTRY_POINT,
+  LOFTD_LAUNCHER_ENTRY_POINT,
+  ...Object.values(LOFTD_CHILD_ENTRY_POINTS),
   'src/cli/index.ts',
   'config/scripts/loftd-distribution/prebuilds/build-loftd-node.mjs',
   'config/scripts/loftd-distribution/prebuilds/build-loftd-prebuilds.mjs',
@@ -27,13 +27,13 @@ const ENTRY_POINTS = [
   'config/scripts/loftd-distribution/qualification/loftd-terminal-smoke-change-scope.mjs'
 ]
 
-export function collectOrcadTerminalSmokeInputs() {
+export function collectLoftdTerminalSmokeInputs() {
   return collectNodeServerInputs({ entryPoints: ENTRY_POINTS })
 }
 
-export async function classifyOrcadTerminalSmokeChanges(
+export async function classifyLoftdTerminalSmokeChanges(
   changedFiles,
-  collect = collectOrcadTerminalSmokeInputs
+  collect = collectLoftdTerminalSmokeInputs
 ) {
   const forced = changedFiles.find(
     (file) =>
@@ -61,7 +61,7 @@ export async function classifyOrcadTerminalSmokeChanges(
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const changedFiles = readFileSync(process.argv[2], 'utf8').split('\0').filter(Boolean)
-  const result = await classifyOrcadTerminalSmokeChanges(changedFiles)
+  const result = await classifyLoftdTerminalSmokeChanges(changedFiles)
   console.error(result.reason)
   process.stdout.write(`${result.shouldRun}\n`)
 }

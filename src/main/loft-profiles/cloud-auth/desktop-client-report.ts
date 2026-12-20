@@ -2,9 +2,9 @@ import { hostname } from 'node:os'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { getVersionChannel } from '../../../shared/updater/release-channel'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
-import type { OrcaCloudCapabilities } from '../../../shared/loft-profiles/loft-cloud-capabilities'
+import type { LoftCloudCapabilities } from '../../../shared/loft-profiles/loft-cloud-capabilities'
 import { getDesktopReportingOrgIds } from '../../../shared/loft-profiles/loft-cloud-team-policy'
-import type { OrcaCloudSessionIdentity } from '../cloud-session/profile-cloud-session-store'
+import type { LoftCloudSessionIdentity } from '../cloud-session/profile-cloud-session-store'
 import { getRequiredPluginFailureHeader } from '../../plugins/catalog/required-plugin-failures'
 import { isDeviceManaged } from '../managed-policy/managed-policy-state'
 
@@ -48,8 +48,8 @@ function updateReportFields(status: UpdateStatus | undefined): string[] {
 }
 
 export function collectAuthorizedDesktopReport(
-  capabilities: OrcaCloudCapabilities,
-  identity: OrcaCloudSessionIdentity | undefined
+  capabilities: LoftCloudCapabilities,
+  identity: LoftCloudSessionIdentity | undefined
 ): Record<string, string> | undefined {
   if (!getDesktopReportingOrgIds(capabilities).length || !hasAppEnvironment()) {
     return undefined

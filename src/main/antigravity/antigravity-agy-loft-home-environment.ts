@@ -14,7 +14,7 @@ export function isAgySignInSelector(
 
 /** The environment for agy on a home Orca owns: only the saved method's credential, and none of agy's own sign-in selectors. On Windows an alternate-case updater flag, here or
  *  inherited, would shadow the configured uppercase entry. */
-export function scrubAgyOrcaHomeEnvironment(
+export function scrubAgyLoftHomeEnvironment(
   env: Record<string, string>,
   inherited: NodeJS.ProcessEnv,
   auth?: AntigravityChatAuthConfig,

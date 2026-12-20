@@ -23,7 +23,7 @@ export type ComposerProviderRuntimeSyncInput = Pick<
 import { useEffect, useCallback, useRef } from 'react'
 import type {
   SetupAgentStartupPolicy,
-  OrcaHooks
+  LoftHooks
 } from '../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import { useAppStore } from '@/store/index'
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
@@ -218,7 +218,7 @@ export function useComposerProviderRuntimeSync(input: ComposerProviderRuntimeSyn
   )
 
   const commitHookCheckIfCurrent = useCallback(
-    (targetContextKey: string, hooks: OrcaHooks | null): boolean => {
+    (targetContextKey: string, hooks: LoftHooks | null): boolean => {
       if (selectedRepoHookContextKey !== targetContextKey) {
         return false
       }

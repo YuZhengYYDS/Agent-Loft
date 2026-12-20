@@ -14,28 +14,28 @@ import {
   readOpenCodeDatabase
 } from '../opencode/sqlite/session-scanner-opencode-sqlite-open'
 import {
-  resolveOrcaJournalRecordCwd,
-  type OrcaJournalDiscoveryRow,
-  type OrcaJournalDiscoverValue,
-  type OrcaJournalSqliteRequest,
-  type OrcaJournalSqliteResponse
+  resolveLoftJournalRecordCwd,
+  type LoftJournalDiscoveryRow,
+  type LoftJournalDiscoverValue,
+  type LoftJournalSqliteRequest,
+  type LoftJournalSqliteResponse
 } from './loft-journal-sqlite-protocol'
-import { captureOrcaJournalSqliteSession } from './session-scanner-loft-journal-sqlite-capture'
-import { parseOrcaJournalSqliteSession } from './session-scanner-loft-journal-sqlite-read'
+import { captureLoftJournalSqliteSession } from './session-scanner-loft-journal-sqlite-capture'
+import { parseLoftJournalSqliteSession } from './session-scanner-loft-journal-sqlite-read'
 
 const FORGOTTEN_CHAT_PREFIX = 'journal.forgotten-chat:'
-export const ORCA_JOURNAL_DISCOVERY_PAGE_SIZE = 256
+export const LOFT_JOURNAL_DISCOVERY_PAGE_SIZE = 256
 
-export function readOrcaJournalDiscoveryRows(args: {
+export function readLoftJournalDiscoveryRows(args: {
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
   pageSize?: number
   onSnapshot?: (durationMs: number) => void
-}): OrcaJournalDiscoverValue {
+}): LoftJournalDiscoverValue {
   if (!existsSync(args.dbPath)) {
     return { rows: [], issues: [] }
   }
-  const pageSize = Math.max(1, Math.floor(args.pageSize ?? ORCA_JOURNAL_DISCOVERY_PAGE_SIZE))
+  const pageSize = Math.max(1, Math.floor(args.pageSize ?? LOFT_JOURNAL_DISCOVERY_PAGE_SIZE))
   const issues: AiVaultScanIssue[] = []
   try {
     const rows = readOpenCodeDatabase({
@@ -95,7 +95,7 @@ export function readOrcaJournalDiscoveryRows(args: {
           ORDER BY c.session_id
           LIMIT ?
         `)
-        const found: OrcaJournalDiscoveryRow[] = []
+        const found: LoftJournalDiscoveryRow[] = []
         let afterSessionId = ''
         for (;;) {
           const startedAt = performance.now()
@@ -119,7 +119,7 @@ export function readOrcaJournalDiscoveryRows(args: {
             ) {
               continue
             }
-            const cwd = resolveOrcaJournalRecordCwd(
+            const cwd = resolveLoftJournalRecordCwd(
               extractString(row.launch_directory),
               extractString(row.workspace_id),
               extractString(row.workspace_kind),
@@ -169,9 +169,9 @@ function slowSnapshotField(maxSnapshotMs: number): { maxSnapshotMs?: number } {
   return maxSnapshotMs >= JOURNAL_READ_SNAPSHOT_SLOW_MS ? { maxSnapshotMs } : {}
 }
 
-export function handleOrcaJournalSqliteRequest(
-  request: OrcaJournalSqliteRequest
-): OrcaJournalSqliteResponse {
+export function handleLoftJournalSqliteRequest(
+  request: LoftJournalSqliteRequest
+): LoftJournalSqliteResponse {
   let maxSnapshotMs = 0
   const onSnapshot = (durationMs: number): void => {
     if (durationMs > maxSnapshotMs) {
@@ -181,7 +181,7 @@ export function handleOrcaJournalSqliteRequest(
   try {
     switch (request.kind) {
       case 'orcaJournalDiscover': {
-        const value = readOrcaJournalDiscoveryRows({
+        const value = readLoftJournalDiscoveryRows({
           dbPath: request.dbPath,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
           onSnapshot
@@ -195,9 +195,9 @@ export function handleOrcaJournalSqliteRequest(
         }
       }
       case 'orcaJournalParse': {
-        const value = parseOrcaJournalSqliteSession({
+        const value = parseLoftJournalSqliteSession({
           dbPath: request.dbPath,
-          orcaSessionId: request.orcaSessionId,
+          loftSessionId: request.loftSessionId,
           platform: request.platform,
           fullFirstUserPrompt: request.fullFirstUserPrompt,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
@@ -212,9 +212,9 @@ export function handleOrcaJournalSqliteRequest(
         }
       }
       case 'orcaJournalCapture': {
-        const value = captureOrcaJournalSqliteSession({
+        const value = captureLoftJournalSqliteSession({
           dbPath: request.dbPath,
-          orcaSessionId: request.orcaSessionId,
+          loftSessionId: request.loftSessionId,
           platform: request.platform,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
           resume: request.resume,

@@ -87,7 +87,7 @@ export function buildSidebarHostOptions(
     runtimeStatusByEnvironmentId?: ReadonlyMap<string, RuntimeEnvironmentStatus>
     runtimeEnvironments?: readonly Pick<
       PublicKnownRuntimeEnvironment,
-      'id' | 'name' | 'source' | 'orcadDeployment'
+      'id' | 'name' | 'source' | 'loftdDeployment'
     >[]
     // Apply display-label overrides consistently across sidebar host controls.
     hostLabelOverrides?: ReadonlyMap<ExecutionHostId, string>
@@ -115,7 +115,7 @@ export function buildSidebarHostOptions(
     if (isWslHostRuntimeEnvironment(environment)) {
       wslDistroByHostId.set(toRuntimeExecutionHostId(environment.id), {
         environmentId: environment.id,
-        distro: environment.orcadDeployment.distro
+        distro: environment.loftdDeployment.distro
       })
     }
   }

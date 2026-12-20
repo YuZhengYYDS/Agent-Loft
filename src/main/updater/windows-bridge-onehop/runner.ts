@@ -40,7 +40,7 @@ export async function runWindowsBridgeOneHop<
     deps.installHandoffTimeoutMs ?? WINDOWS_BRIDGE_ONEHOP_INSTALL_HANDOFF_TIMEOUT_MS
 
   const eligibility = evaluateOneHopEligibility({
-    isOrcadSidecar: deps.isOrcadSidecar,
+    isLoftdSidecar: deps.isLoftdSidecar,
     currentVersion: deps.currentVersion,
     originVersion: deps.originVersion,
     teamPolicy: deps.teamPolicy,

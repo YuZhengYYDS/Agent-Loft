@@ -7,29 +7,29 @@ import {
   isProcessAlive
 } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import {
-  currentOrcadPeerMachine,
-  orcadPeerPidIsJudgeableHere,
-  type OrcadPeerMachine
+  currentLoftdPeerMachine,
+  loftdPeerPidIsJudgeableHere,
+  type LoftdPeerMachine
 } from '../instance-lock/loftd-lock-holder-locality'
-import { orcadDataRootIsOnLocalDisk } from '../instance-lock/loftd-data-root-locality'
+import { loftdDataRootIsOnLocalDisk } from '../instance-lock/loftd-data-root-locality'
 
-export type OrcadSlotPeerJudge = {
-  self: OrcadPeerMachine
+export type LoftdSlotPeerJudge = {
+  self: LoftdPeerMachine
   dataRootIsOnLocalDisk: (dataRoot: string) => boolean
 }
 
-export function defaultOrcadSlotPeerJudge(): OrcadSlotPeerJudge {
-  return { self: currentOrcadPeerMachine(), dataRootIsOnLocalDisk: orcadDataRootIsOnLocalDisk }
+export function defaultLoftdSlotPeerJudge(): LoftdSlotPeerJudge {
+  return { self: currentLoftdPeerMachine(), dataRootIsOnLocalDisk: loftdDataRootIsOnLocalDisk }
 }
 
 const DAEMON_PID_FILE = /^daemon-v\d+\.pid$/u
 
 /** Null when live-daemon slot ownership cannot be established. */
-export function liveDaemonOrcadSlots(
+export function liveDaemonLoftdSlots(
   userDataPath: string,
   cacheRoot: string,
   isAlive: (pid: number) => boolean = isProcessAlive,
-  judge: OrcadSlotPeerJudge = defaultOrcadSlotPeerJudge()
+  judge: LoftdSlotPeerJudge = defaultLoftdSlotPeerJudge()
 ): string[] | null {
   const runtimeDir = join(userDataPath, 'daemon')
   let names: string[]
@@ -52,7 +52,7 @@ export function liveDaemonOrcadSlots(
       return null
     }
     // Shared-home records from another machine/boot remain unverifiable; keep their slots.
-    const judgeable = orcadPeerPidIsJudgeableHere(
+    const judgeable = loftdPeerPidIsJudgeableHere(
       { bootId: record.bootId ?? undefined },
       judge.self,
       () => judge.dataRootIsOnLocalDisk(userDataPath)

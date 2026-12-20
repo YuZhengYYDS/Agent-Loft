@@ -32,7 +32,7 @@ const popoutsByWindowId = new Map<number, PopoutState>()
 const watchedWindows = new WeakSet<BrowserWindow>()
 const BOUNDS_EVENT_DELAY_MS = 150
 
-function isOrcaWindowFocused(): boolean {
+function isLoftWindowFocused(): boolean {
   return (
     Boolean(mainWindow?.isFocused()) ||
     [...popoutsByWindowId.values()].some((p) => p.window.isFocused())
@@ -69,7 +69,7 @@ function watchWindowEvents(
   })
   window.on('blur', () => {
     setImmediate(() => {
-      if (!isOrcaWindowFocused()) {
+      if (!isLoftWindowFocused()) {
         emitBrowserExtensionEvent({}, 'windows', 'onFocusChanged', [WINDOW_ID_NONE])
       }
     })

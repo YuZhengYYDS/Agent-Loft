@@ -44,7 +44,7 @@ const TYPES_TSCONFIG = {
 }
 
 /** The `agent-loft` module's typings, split by size; written as one `agent-loft/index.d.ts`. */
-export const ORCA_MODULE_TYPINGS = [
+export const LOFT_MODULE_TYPINGS = [
   'agent-loft.d.ts',
   'agent-loft-components.d.ts',
   'agent-loft-components-layout.d.ts',
@@ -62,18 +62,18 @@ function defaultTypingsRoot(): string {
     : join(appRoot, 'resources', 'plugins')
 }
 
-async function readOrcaPluginTypings(typingsRoot: string): Promise<string> {
+async function readLoftPluginTypings(typingsRoot: string): Promise<string> {
   const parts = await Promise.all(
-    ORCA_MODULE_TYPINGS.map((file) => readFile(join(typingsRoot, 'declarative', file), 'utf8'))
+    LOFT_MODULE_TYPINGS.map((file) => readFile(join(typingsRoot, 'declarative', file), 'utf8'))
   )
   return parts.join('\n')
 }
 
 /** Every typings file `agent-loft plugin types` writes, keyed by its `.agent-loft/types` folder. */
-export async function readOrcaAuthorTypings(): Promise<Record<string, string>> {
+export async function readLoftAuthorTypings(): Promise<Record<string, string>> {
   const typingsRoot = defaultTypingsRoot()
   const typings: Record<string, string> = {
-    [PLUGIN_MODULE]: await readOrcaPluginTypings(typingsRoot)
+    [PLUGIN_MODULE]: await readLoftPluginTypings(typingsRoot)
   }
   for (const { dir, file } of PLUGIN_SURFACE_TYPINGS) {
     typings[dir] = await readFile(join(typingsRoot, 'types', file), 'utf8')
@@ -84,7 +84,7 @@ export async function readOrcaAuthorTypings(): Promise<Record<string, string>> {
 /** Writes `.agent-loft/types/<folder>/index.d.ts` per typings file, a `tsconfig.json` listing them, and
  *  a `.gitignore` that ignores `.agent-loft/`. */
 export async function writePluginTypeFiles(pluginDir: string): Promise<string[]> {
-  const typings = await readOrcaAuthorTypings()
+  const typings = await readLoftAuthorTypings()
   const files: Record<string, string> = { [`${PLUGIN_DOT_DIR}/.gitignore`]: '*\n' }
   for (const [dir, text] of Object.entries(typings)) {
     await mkdir(join(pluginDir, PLUGIN_DOT_DIR, 'types', dir), { recursive: true })

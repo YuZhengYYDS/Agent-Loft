@@ -64,7 +64,7 @@ describe('antigravity per-chat session store', () => {
         sessionId: 'chat-unified',
         geminiDir,
         canonicalAppDataDir: canonical,
-        isOrcaOwnedHome: false,
+        isLoftOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         env: { AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1' },
@@ -170,7 +170,7 @@ describe('antigravity per-chat session store', () => {
       sessionId: 'chat-a',
       geminiDir,
       canonicalAppDataDir: canonical,
-      isOrcaOwnedHome: false,
+      isLoftOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -200,7 +200,7 @@ describe('antigravity per-chat session store', () => {
       sessionId: 'chat-local-mcp',
       geminiDir,
       canonicalAppDataDir: canonical,
-      isOrcaOwnedHome: false,
+      isLoftOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -227,7 +227,7 @@ describe('antigravity per-chat session store', () => {
         sessionId,
         geminiDir,
         canonicalAppDataDir: canonical,
-        isOrcaOwnedHome: false,
+        isLoftOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         clearOverrideAuthState: false
@@ -248,7 +248,7 @@ describe('antigravity per-chat session store', () => {
           sessionId,
           geminiDir,
           canonicalAppDataDir: canonical,
-          isOrcaOwnedHome: false,
+          isLoftOwnedHome: false,
           userHome,
           isGoogleLogin: true,
           clearOverrideAuthState: false,
@@ -303,7 +303,7 @@ describe('antigravity per-chat session store', () => {
             sessionId,
             geminiDir,
             canonicalAppDataDir: canonical,
-            isOrcaOwnedHome: false,
+            isLoftOwnedHome: false,
             userHome,
             isGoogleLogin: true,
             clearOverrideAuthState: false,
@@ -352,7 +352,7 @@ describe('antigravity per-chat session store', () => {
       dataDirectory: dataDir,
       geminiDir,
       canonicalAppDataDir: canonical,
-      isOrcaOwnedHome: false,
+      isLoftOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false,
@@ -460,7 +460,7 @@ describe('antigravity per-chat session store', () => {
       sessionId: 'chat-replaced',
       geminiDir,
       canonicalAppDataDir: canonical,
-      isOrcaOwnedHome: false,
+      isLoftOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -582,7 +582,7 @@ describe('antigravity per-chat session store', () => {
       targetSessionId: 'chat-child',
       providerSessionId: parentConv,
       geminiDir,
-      isOrcaOwnedHome: false,
+      isLoftOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -615,7 +615,7 @@ describe('antigravity per-chat session store', () => {
       sourceSessionId: 'chat-parent',
       providerSessionId: parentConv,
       geminiDir,
-      isOrcaOwnedHome: false,
+      isLoftOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -639,7 +639,7 @@ describe('antigravity per-chat session store', () => {
       targetSessionId: 'chat-mig-child',
       providerSessionId: migConv,
       geminiDir,
-      isOrcaOwnedHome: false,
+      isLoftOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -679,7 +679,7 @@ describe('antigravity per-chat session store', () => {
         sourceSessionId: 'chat-parent',
         providerSessionId: parentConv,
         geminiDir,
-        isOrcaOwnedHome: false,
+        isLoftOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         clearOverrideAuthState: false,
@@ -702,7 +702,7 @@ describe('antigravity per-chat session store', () => {
         sessionId,
         geminiDir,
         canonicalAppDataDir: canonical,
-        isOrcaOwnedHome: false,
+        isLoftOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         clearOverrideAuthState: false
@@ -762,7 +762,7 @@ describe('antigravity per-chat session store', () => {
         sessionId,
         geminiDir,
         canonicalAppDataDir: canonical,
-        isOrcaOwnedHome: false,
+        isLoftOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         clearOverrideAuthState: false
@@ -791,16 +791,16 @@ describe('antigravity per-chat session store', () => {
       await rm(join(canonical, 'plugin_bin'), { force: true })
 
       // Same alias protection holds for Orca-owned homes during idle strip.
-      const orcaHomeCanon = join(dataDir, 'antigravity-agy-chat', 'antigravity-acp')
-      await mkdir(orcaHomeCanon, { recursive: true })
-      const orcaAliasedSlot = antigravitySessionSlotDir(dataDir, 'chat-orca-aliased')
-      const orcaNested = join(orcaAliasedSlot, 'plugin_bin', 'nested')
-      await mkdir(orcaNested, { recursive: true })
-      await writeFile(join(orcaNested, 'keep'), 'orca-precious')
-      await symlink(orcaNested, join(orcaHomeCanon, 'plugin_bin'))
-      expect(await stripAntigravitySessionSlotDir(orcaAliasedSlot, userHome)).toBe(false)
-      expect(await readFile(join(orcaNested, 'keep'), 'utf8')).toBe('orca-precious')
-      await rm(join(orcaHomeCanon, 'plugin_bin'), { force: true })
+      const loftHomeCanon = join(dataDir, 'antigravity-agy-chat', 'antigravity-acp')
+      await mkdir(loftHomeCanon, { recursive: true })
+      const loftAliasedSlot = antigravitySessionSlotDir(dataDir, 'chat-orca-aliased')
+      const loftNested = join(loftAliasedSlot, 'plugin_bin', 'nested')
+      await mkdir(loftNested, { recursive: true })
+      await writeFile(join(loftNested, 'keep'), 'orca-precious')
+      await symlink(loftNested, join(loftHomeCanon, 'plugin_bin'))
+      expect(await stripAntigravitySessionSlotDir(loftAliasedSlot, userHome)).toBe(false)
+      expect(await readFile(join(loftNested, 'keep'), 'utf8')).toBe('orca-precious')
+      await rm(join(loftHomeCanon, 'plugin_bin'), { force: true })
     }
 
     // Strip at rest keeps shared symlinks (no churn) and removes real copies plus swap backups.

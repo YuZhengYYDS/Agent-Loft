@@ -240,7 +240,7 @@ describe('Remaining settings search keywords and gates across locales', () => {
       [
         {
           id: 'wsl-ubuntu',
-          orcadDeployment: {
+          loftdDeployment: {
             kind: 'wsl',
             distro: 'Ubuntu',
             localPort: 45123,
@@ -249,7 +249,7 @@ describe('Remaining settings search keywords and gates across locales', () => {
         },
         {
           id: 'remote-ssh',
-          orcadDeployment: {
+          loftdDeployment: {
             kind: 'ssh',
             sshTargetId: 'ssh-target-1',
             sshTargetGeneration: 1,

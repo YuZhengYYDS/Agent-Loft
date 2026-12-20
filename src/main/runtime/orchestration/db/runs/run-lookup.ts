@@ -226,15 +226,15 @@ export function runsBoundToCoordinator(
   this: OrchestrationDb,
   caller: OrchestrationCoordinatorKey
 ): RunRow[] {
-  if (caller.orcaSessionId === null) {
+  if (caller.loftSessionId === null) {
     return caller.paneKey === null ? [] : this.runsBoundToPane(caller.paneKey)
   }
   const rows =
     caller.paneKey === null
-      ? this.db.prepare(RUNS_BOUND_TO_SESSION_SQL).all(caller.orcaSessionId)
+      ? this.db.prepare(RUNS_BOUND_TO_SESSION_SQL).all(caller.loftSessionId)
       : this.db
           .prepare(RUNS_BOUND_TO_COORDINATOR_SQL)
-          .all(paneKeyMatchSuffix(caller.paneKey), caller.orcaSessionId)
+          .all(paneKeyMatchSuffix(caller.paneKey), caller.loftSessionId)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT * over this table returns the row shape its schema and row type define, like every row cast in db/.
   return (rows as RunRow[]).filter((run) => runBoundToCoordinator(run, caller))
 }

@@ -51,27 +51,27 @@ export function executeEnvironmentStoreCommand(
     case 'addManagedOrcadEnvironment':
       return {
         operation: command.operation,
-        value: core1.addManagedOrcadEnvironment(...command.args)
+        value: core1.addManagedLoftdEnvironment(...command.args)
       }
     case 'removeManagedOrcadEnvironment':
       return {
         operation: command.operation,
-        value: core1.removeManagedOrcadEnvironment(...command.args)
+        value: core1.removeManagedLoftdEnvironment(...command.args)
       }
     case 'refreshManagedOrcadPairing':
       return {
         operation: command.operation,
-        value: core1.refreshManagedOrcadPairing(...command.args)
+        value: core1.refreshManagedLoftdPairing(...command.args)
       }
     case 'moveManagedOrcadLocalPort':
       return {
         operation: command.operation,
-        value: core1.moveManagedOrcadLocalPort(...command.args)
+        value: core1.moveManagedLoftdLocalPort(...command.args)
       }
     case 'recordManagedOrcadMigration':
       return {
         operation: command.operation,
-        value: core1.recordManagedOrcadMigration(...command.args)
+        value: core1.recordManagedLoftdMigration(...command.args)
       }
     case 'prepareRuntimeEnvironmentSshAccessLink':
       return {

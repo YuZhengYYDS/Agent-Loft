@@ -142,8 +142,8 @@ export function resolveAntigravitySessionSlot(dataDir: string, sessionId: string
   return { appDataArg: join('sessions', hash), slotDir: join(resolvedGemini, 'sessions', hash) }
 }
 
-export const antigravityCanonicalAppDataDir = (geminiDir: string, isOrcaOwnedHome: boolean) =>
-  join(geminiDir, isOrcaOwnedHome ? ANTIGRAVITY_ACP_HOME : 'antigravity-cli')
+export const antigravityCanonicalAppDataDir = (geminiDir: string, isLoftOwnedHome: boolean) =>
+  join(geminiDir, isLoftOwnedHome ? ANTIGRAVITY_ACP_HOME : 'antigravity-cli')
 
 /** Removes uncommitted staged copies left by an earlier replaced or aborted migration. */
 async function sweepStaleAntigravityMigrations(
@@ -180,7 +180,7 @@ export async function prepareAntigravitySessionStore(input: {
   sessionId: string
   geminiDir: string
   canonicalAppDataDir: string
-  isOrcaOwnedHome: boolean
+  isLoftOwnedHome: boolean
   userHome: string
   /** The environment agy launches with, which picks its credential store. */
   env?: NodeJS.ProcessEnv
@@ -228,7 +228,7 @@ export async function prepareAntigravitySessionStore(input: {
     }
     const canon = input.canonicalAppDataDir
     const canonExists = (await statSafe(fs.stat(canon)))?.isDirectory() === true
-    if (input.isOrcaOwnedHome) {
+    if (input.isLoftOwnedHome) {
       await fs.mkdir(join(canon, 'plugin_data'), { recursive: true, mode: 0o700 })
     }
     for (const d of ['plugin_data', 'skills'] as const) {
@@ -240,7 +240,7 @@ export async function prepareAntigravitySessionStore(input: {
       slotDir,
       dataDirectory: input.dataDirectory,
       canonicalAppDataDir: canon,
-      useCanonical: canonExists || input.isOrcaOwnedHome,
+      useCanonical: canonExists || input.isLoftOwnedHome,
       platform: plat
     }).catch((e: unknown) => {
       console.warn('[antigravity] plugin_bin not linked into the session slot:', slotDir, e)
@@ -258,7 +258,7 @@ export async function prepareAntigravitySessionStore(input: {
       join(canon, mcp),
       join(slotDir, mcp),
       plat,
-      input.isOrcaOwnedHome,
+      input.isLoftOwnedHome,
       canonExists
     )
     await shareAntigravityInstallationId(canon, slotDir, (source, target) =>

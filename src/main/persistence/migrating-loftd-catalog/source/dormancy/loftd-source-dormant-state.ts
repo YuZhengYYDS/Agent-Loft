@@ -1,30 +1,30 @@
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationDormantStatePayload,
-  OrcadMigrationManifestSource
+  LoftdMigrationCatalogPayload,
+  LoftdMigrationDormantStatePayload,
+  LoftdMigrationManifestSource
 } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
-import type { OrcadMigrationDependencyKind } from '../../../../../shared/loftd-migration/loftd-migration-preflight'
+import type { LoftdMigrationDependencyKind } from '../../../../../shared/loftd-migration/loftd-migration-preflight'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 import type { TerminalScrollbackSnapshotStorage } from '../../../../pty/scrollback/terminal-scrollback-snapshots'
 import { projectHostSetupProjectionFromRepos } from '../../../../../shared/project/host-setup/project-host-setup-projection'
 import { isEmptyRetiredNameRegistry } from '../../../../../shared/worktree/naming/retired-name-registry'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
-import { toOrcadDestinationRepository } from '../../destination/loftd-destination-catalog-projection'
-import { collectOrcadMigrationRetiredWorktreeNamespaces } from '../worktrees/loftd-source-retired-worktree-names'
-import { collectOrcadMigrationSourceAutomationState } from '../automations/loftd-source-automation-state'
-import { collectOrcadMigrationSourceWorkspaceSession } from '../sessions/loftd-source-workspace-session'
+import { toLoftdDestinationRepository } from '../../destination/loftd-destination-catalog-projection'
+import { collectLoftdMigrationRetiredWorktreeNamespaces } from '../worktrees/loftd-source-retired-worktree-names'
+import { collectLoftdMigrationSourceAutomationState } from '../automations/loftd-source-automation-state'
+import { collectLoftdMigrationSourceWorkspaceSession } from '../sessions/loftd-source-workspace-session'
 import {
-  createOrcadMigrationExportScope,
-  orcadMigrationMayMoveChild,
-  orcadMigrationOwnerMatchesScope,
-  unqualifyOrcadMigrationOwnerKey
+  createLoftdMigrationExportScope,
+  loftdMigrationMayMoveChild,
+  loftdMigrationOwnerMatchesScope,
+  unqualifyLoftdMigrationOwnerKey
 } from '../catalog/loftd-source-scope'
-import { collectOrcadMigrationSourceClientState } from '../clients/loftd-source-client-state'
-import { inspectOrcadSourceWorktreeMetadata } from '../worktrees/loftd-source-worktree-metadata'
+import { collectLoftdMigrationSourceClientState } from '../clients/loftd-source-client-state'
+import { inspectLoftdSourceWorktreeMetadata } from '../worktrees/loftd-source-worktree-metadata'
 import { compareKeys } from '../catalog/loftd-source-key-order'
 import { assertNoCrossStoreLinkedWorkspaceInMove } from '../../../../../shared/worktree/lineage/cross-store-lineage-move-refusal'
 
-export const ORCAD_MIGRATION_TRANSFERRED_DORMANT_KINDS = [
+export const LOFTD_MIGRATION_TRANSFERRED_DORMANT_KINDS = [
   'worktree-metadata',
   'worktree-lineage',
   'workspace-lineage',
@@ -36,12 +36,12 @@ export const ORCAD_MIGRATION_TRANSFERRED_DORMANT_KINDS = [
   'mobile-tab-selection',
   'ui-routing',
   'saved-port-forward'
-] as const satisfies readonly OrcadMigrationDependencyKind[]
+] as const satisfies readonly LoftdMigrationDependencyKind[]
 
-type TransferredDormantKind = (typeof ORCAD_MIGRATION_TRANSFERRED_DORMANT_KINDS)[number]
+type TransferredDormantKind = (typeof LOFTD_MIGRATION_TRANSFERRED_DORMANT_KINDS)[number]
 
-export type OrcadMigrationSourceDormantInspection = {
-  payload: OrcadMigrationDormantStatePayload
+export type LoftdMigrationSourceDormantInspection = {
+  payload: LoftdMigrationDormantStatePayload
   blockedCounts: Record<TransferredDormantKind, number>
   /** Session blockers and remedies. */
   blockedSessionItems: string[]
@@ -56,7 +56,7 @@ export type OrcadMigrationSourceDormantInspection = {
 }
 
 /** Confirmed "Move anyway" permits retaining unsupported state; unsaved-draft blockers still apply. */
-export function orcadMigrationLeavesBehind(
+export function loftdMigrationLeavesBehind(
   state: PersistedState,
   targetId: string | null
 ): boolean {
@@ -69,31 +69,31 @@ export function orcadMigrationLeavesBehind(
   )
 }
 
-export function collectOrcadMigrationSourceDormantState(
+export function collectLoftdMigrationSourceDormantState(
   state: PersistedState,
-  source: OrcadMigrationManifestSource,
-  catalog: OrcadMigrationCatalogPayload,
+  source: LoftdMigrationManifestSource,
+  catalog: LoftdMigrationCatalogPayload,
   storage?: TerminalScrollbackSnapshotStorage,
   destinationEnvironmentId?: string,
   /** A WSL move's slept panes; see `projectOrcadMigrationSessionScrollback`. */
   daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
-): OrcadMigrationSourceDormantInspection {
-  const scope = createOrcadMigrationExportScope({ source, catalog, repos: state.repos })
+): LoftdMigrationSourceDormantInspection {
+  const scope = createLoftdMigrationExportScope({ source, catalog, repos: state.repos })
   assertNoCrossStoreLinkedWorkspaceInMove(state, (childKey) =>
-    orcadMigrationMayMoveChild(state, childKey, scope)
+    loftdMigrationMayMoveChild(state, childKey, scope)
   )
   const blockedCounts = emptyBlockedCounts()
-  const destinationRepos = catalog.repositories.map(toOrcadDestinationRepository)
+  const destinationRepos = catalog.repositories.map(toLoftdDestinationRepository)
   const setupByRepoId = new Map(
     projectHostSetupProjectionFromRepos(destinationRepos).setups.flatMap((setup) =>
       setup.repoId ? [[setup.repoId, setup] as const] : []
     )
   )
-  const metadata = inspectOrcadSourceWorktreeMetadata(state, scope)
+  const metadata = inspectLoftdSourceWorktreeMetadata(state, scope)
   blockedCounts['worktree-metadata'] = metadata.blockedCount
   const worktreeMeta = uniqueDestinationRows(
     metadata.rows.flatMap(({ sourceKey, meta }) => {
-      const worktreeId = unqualifyOrcadMigrationOwnerKey(sourceKey)
+      const worktreeId = unqualifyLoftdMigrationOwnerKey(sourceKey)
       const setup = setupByRepoId.get(getRepoIdFromWorktreeId(worktreeId))
       return [
         {
@@ -113,20 +113,20 @@ export function collectOrcadMigrationSourceDormantState(
   const worktreeLineage = uniqueDestinationRows(
     Object.entries(state.worktreeLineageById).flatMap(([sourceKey, lineage]) => {
       const touches = [sourceKey, lineage.worktreeId, lineage.parentWorktreeId].some((value) =>
-        orcadMigrationOwnerMatchesScope(value, scope)
+        loftdMigrationOwnerMatchesScope(value, scope)
       )
       if (!touches) {
         return []
       }
-      const worktreeId = unqualifyOrcadMigrationOwnerKey(sourceKey)
+      const worktreeId = unqualifyLoftdMigrationOwnerKey(sourceKey)
       if (worktreeId !== lineage.worktreeId) {
         blockedCounts['worktree-lineage'] += 1
         return []
       }
       // Cross-host history belongs to the desktop and stays in its retained source profile.
       if (
-        !orcadMigrationOwnerMatchesScope(lineage.worktreeId, scope) ||
-        !orcadMigrationOwnerMatchesScope(lineage.parentWorktreeId, scope)
+        !loftdMigrationOwnerMatchesScope(lineage.worktreeId, scope) ||
+        !loftdMigrationOwnerMatchesScope(lineage.parentWorktreeId, scope)
       ) {
         return []
       }
@@ -138,19 +138,19 @@ export function collectOrcadMigrationSourceDormantState(
   const workspaceLineage = uniqueDestinationRows(
     Object.entries(state.workspaceLineageByChildKey).flatMap(([sourceKey, lineage]) => {
       const touches = [sourceKey, lineage.childWorkspaceKey, lineage.parentWorkspaceKey].some(
-        (value) => orcadMigrationOwnerMatchesScope(value, scope)
+        (value) => loftdMigrationOwnerMatchesScope(value, scope)
       )
       if (!touches) {
         return []
       }
-      const childWorkspaceKey = unqualifyOrcadMigrationOwnerKey(sourceKey)
+      const childWorkspaceKey = unqualifyLoftdMigrationOwnerKey(sourceKey)
       if (childWorkspaceKey !== lineage.childWorkspaceKey) {
         blockedCounts['workspace-lineage'] += 1
         return []
       }
       if (
-        !orcadMigrationOwnerMatchesScope(lineage.childWorkspaceKey, scope) ||
-        !orcadMigrationOwnerMatchesScope(lineage.parentWorkspaceKey, scope)
+        !loftdMigrationOwnerMatchesScope(lineage.childWorkspaceKey, scope) ||
+        !loftdMigrationOwnerMatchesScope(lineage.parentWorkspaceKey, scope)
       ) {
         return []
       }
@@ -185,8 +185,8 @@ export function collectOrcadMigrationSourceDormantState(
         : []
     })
     .sort((left, right) => compareKeys(left.repoId, right.repoId))
-  const leaveBehind = orcadMigrationLeavesBehind(state, scope.targetId)
-  const workspaceSession = collectOrcadMigrationSourceWorkspaceSession(
+  const leaveBehind = loftdMigrationLeavesBehind(state, scope.targetId)
+  const workspaceSession = collectLoftdMigrationSourceWorkspaceSession(
     state,
     source,
     catalog,
@@ -195,10 +195,10 @@ export function collectOrcadMigrationSourceDormantState(
     daemonHistoryLeaf
   )
   const blockedSessionItems = [...workspaceSession.blockedItems]
-  const automationState = collectOrcadMigrationSourceAutomationState(state, source, catalog)
+  const automationState = collectLoftdMigrationSourceAutomationState(state, source, catalog)
   blockedCounts.automation = automationState.blockedAutomationCount
   blockedCounts['automation-run'] = automationState.blockedRunCount
-  const clientState = collectOrcadMigrationSourceClientState(
+  const clientState = collectLoftdMigrationSourceClientState(
     state,
     source,
     catalog,
@@ -216,7 +216,7 @@ export function collectOrcadMigrationSourceDormantState(
   blockedCounts['workspace-session'] = blockedSessionItems.length
   if (leaveBehind) {
     // These rows are excluded already; saved port conflicts are checked by the server.
-    for (const kind of ORCAD_MIGRATION_TRANSFERRED_DORMANT_KINDS) {
+    for (const kind of LOFTD_MIGRATION_TRANSFERRED_DORMANT_KINDS) {
       if (
         kind !== 'workspace-session' &&
         kind !== 'saved-port-forward' &&
@@ -241,7 +241,7 @@ export function collectOrcadMigrationSourceDormantState(
       ),
       sparsePresets,
       retiredWorktreeNames,
-      retiredWorktreeNamespaces: collectOrcadMigrationRetiredWorktreeNamespaces(state, catalog),
+      retiredWorktreeNamespaces: collectLoftdMigrationRetiredWorktreeNamespaces(state, catalog),
       ...(workspaceSession.payload ? { workspaceSession: workspaceSession.payload } : {}),
       ...(workspaceSession.snapshots.length > 0
         ? { terminalScrollbackSnapshots: workspaceSession.snapshots }
@@ -269,7 +269,7 @@ export function collectOrcadMigrationSourceDormantState(
   }
 }
 
-export function emptyDormantPayload(): OrcadMigrationDormantStatePayload {
+export function emptyDormantPayload(): LoftdMigrationDormantStatePayload {
   return {
     version: 1,
     worktreeMeta: [],

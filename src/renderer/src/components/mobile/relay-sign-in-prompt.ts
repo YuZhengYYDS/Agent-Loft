@@ -1,4 +1,4 @@
-import type { OrcaProfileAuthState } from '../../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileAuthState } from '../../../../shared/loft-profiles/loft-profiles'
 import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 
 /**
@@ -7,7 +7,7 @@ import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/r
  * nothing is said to have expired (#57642).
  */
 export function relaySignInPrompt(
-  authState: OrcaProfileAuthState | undefined,
+  authState: LoftProfileAuthState | undefined,
   failureCode: MobileRelayMintFailure['code']
 ): 'expired' | 'sign-in' | null {
   if (authState === 'reconnect-required') {

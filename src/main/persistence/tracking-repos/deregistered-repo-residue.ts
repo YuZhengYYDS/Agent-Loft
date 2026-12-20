@@ -52,7 +52,7 @@ export function collectDeregisteredRepoIds(state: PersistedState): Set<string> {
     }
   }
   // Staged imports own recovery rows before repo registration.
-  for (const staged of state.orcadMigrationStagedCatalogs ?? []) {
+  for (const staged of state.loftdMigrationStagedCatalogs ?? []) {
     for (const repo of staged.manifest.payload.repositories) {
       liveRepoIds.add(repo.id)
     }

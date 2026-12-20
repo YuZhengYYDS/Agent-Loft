@@ -48,7 +48,7 @@ describe('formatTabReference', () => {
       formatTabReference({
         unifiedTabId: 'agent-chat-tab-v1-1',
         kind: 'chat',
-        orcaSessionId: 'sess-42',
+        loftSessionId: 'sess-42',
         terminalTabId: 'term-entity-1',
         browserPageId: 'page-9',
         filePath: '/repo/a.ts'

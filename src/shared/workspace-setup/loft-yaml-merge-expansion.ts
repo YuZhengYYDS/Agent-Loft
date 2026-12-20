@@ -1,11 +1,11 @@
 import { isAlias, isMap, isPair, isScalar, isSeq, visit } from 'yaml'
 import type { Alias, Document, Node } from 'yaml'
-import { MAX_ORCA_YAML_CODE_UNITS } from './loft-yaml-file-limit'
+import { MAX_LOFT_YAML_CODE_UNITS } from './loft-yaml-file-limit'
 
 type ConversionSize = { entries: number; mappingEntries: number }
 
 /** Merge aliases re-convert maps; yaml's alias counter does not bound that work. */
-export function isOrcaYamlConversionWithinLimit(document: Document): boolean {
+export function isLoftYamlConversionWithinLimit(document: Document): boolean {
   const anchors = new Map<string, Node>()
   const targets = new Map<Alias, Node | undefined>()
   visit(document, {
@@ -23,7 +23,7 @@ export function isOrcaYamlConversionWithinLimit(document: Document): boolean {
   const zero = { entries: 0, mappingEntries: 0 }
   /** Use the source-text cap as a separate collection-work budget. */
   const bound = (value: number): number => {
-    if (value > MAX_ORCA_YAML_CODE_UNITS) {
+    if (value > MAX_LOFT_YAML_CODE_UNITS) {
       throw new Error('YAML conversion budget exceeded')
     }
     return value

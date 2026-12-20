@@ -1,59 +1,59 @@
 /** Subtract earlier migrations' currently retained rows/state; export only additions. Never merge overlapping old source copies over server-owned state. */
 import type {
-  OrcadDeltaMovePreview,
-  OrcadDeltaMoveRow
+  LoftdDeltaMovePreview,
+  LoftdDeltaMoveRow
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogPayload,
+  LoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import {
-  isRetainedOrcadMigrationSourceCutover,
-  type OrcadMigrationSourceCutover
+  isRetainedLoftdMigrationSourceCutover,
+  type LoftdMigrationSourceCutover
 } from '../../../../shared/loftd-migration/loftd-migration-source-cutover'
 
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../persistence/loading-store/store'
-import { collectOrcadMigrationSourceCatalog } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-source-catalog'
-import { listOrcadMigrationCutoverChainForTarget } from '../../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
+import { collectLoftdMigrationSourceCatalog } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-source-catalog'
+import { listLoftdMigrationCutoverChainForTarget } from '../../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
 import {
-  createOrcadMigrationManifest,
-  orcadMigrationCatalogIds,
-  type OrcadMigrationCatalogIds
+  createLoftdMigrationManifest,
+  loftdMigrationCatalogIds,
+  type LoftdMigrationCatalogIds
 } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
-import type { OrcadMigrationSnapshotSource } from '../transfers/loftd-migration-snapshot-coordinator'
+import type { LoftdMigrationSnapshotSource } from '../transfers/loftd-migration-snapshot-coordinator'
 import { collectUntransferredDependentBlockers } from '../../../ssh/targets/ssh-target-loftd-dependents'
-import type { OrcadMigrationPreflightStore } from '../../../ssh/targets/ssh-target-loftd-preflight'
+import type { LoftdMigrationPreflightStore } from '../../../ssh/targets/ssh-target-loftd-preflight'
 
-export type OrcadDeltaSourceStore = OrcadMigrationPreflightStore & OrcadMigrationSnapshotSource
+export type LoftdDeltaSourceStore = LoftdMigrationPreflightStore & LoftdMigrationSnapshotSource
 
-export function unfinishedOrcadDelta(
-  chain: readonly OrcadMigrationSourceCutover[]
-): OrcadMigrationSourceCutover | null {
+export function unfinishedLoftdDelta(
+  chain: readonly LoftdMigrationSourceCutover[]
+): LoftdMigrationSourceCutover | null {
   const head = chain.at(-1)
   return head?.supersedesMigrationId &&
     head.phase !== 'source-retired' &&
-    !isRetainedOrcadMigrationSourceCutover(head)
+    !isRetainedLoftdMigrationSourceCutover(head)
     ? head
     : null
 }
 
-export function committedOrcadMigrationChain(
-  chain: readonly OrcadMigrationSourceCutover[]
-): OrcadMigrationSourceCutover[] {
-  return (unfinishedOrcadDelta(chain) ? chain.slice(0, -1) : chain).filter(
+export function committedLoftdMigrationChain(
+  chain: readonly LoftdMigrationSourceCutover[]
+): LoftdMigrationSourceCutover[] {
+  return (unfinishedLoftdDelta(chain) ? chain.slice(0, -1) : chain).filter(
     (cutover) => cutover.phase === 'destination-committed' || cutover.phase === 'source-retired'
   )
 }
 
-export function orcadDeltaSourceStore(
+export function loftdDeltaSourceStore(
   store: Store,
   target: SshTarget,
-  moved: readonly OrcadMigrationSourceCutover[],
+  moved: readonly LoftdMigrationSourceCutover[],
   /** Older interrupted deltas may still include server-owned groups. */
-  journaled?: OrcadMigrationManifest
-): OrcadDeltaSourceStore {
-  const ids = orcadMigrationCatalogIds(moved.map((cutover) => cutover.manifest.payload))
+  journaled?: LoftdMigrationManifest
+): LoftdDeltaSourceStore {
+  const ids = loftdMigrationCatalogIds(moved.map((cutover) => cutover.manifest.payload))
   // Never move projects/groups already owned through earlier links.
   const linked = moved.flatMap((cutover) => cutover.linkedRepositoryIds ?? [])
   const linkedGroups = moved.flatMap((cutover) => cutover.linkedProjectGroupIds ?? [])
@@ -61,7 +61,7 @@ export function orcadDeltaSourceStore(
   // New rows reference server-owned groups; exporting retained copies could overwrite newer server edits.
   const serverGroups = new Set([...ids.projectGroupIds, ...linkedGroups])
   const exported = new Set(journaled?.payload.projectGroups.map((group) => group.id))
-  return orcadSourceStoreWithout(
+  return loftdSourceStoreWithout(
     store,
     target,
     {
@@ -75,67 +75,67 @@ export function orcadDeltaSourceStore(
   )
 }
 
-export function orcadSourceStoreWithout(
+export function loftdSourceStoreWithout(
   store: Store,
   target: SshTarget,
-  owned: OrcadMigrationCatalogIds,
+  owned: LoftdMigrationCatalogIds,
   destinationEnvironmentId: string | undefined,
   /** Groups the server's record wins for: never exported, even while a moving row sits in one. */
   serverGroupIds: ReadonlySet<string> = new Set()
-): OrcadDeltaSourceStore {
-  const ownedNow = createOrcadMigrationManifest(store, target, {
+): LoftdDeltaSourceStore {
+  const ownedNow = createLoftdMigrationManifest(store, target, {
     destinationEnvironmentId,
     onlyCatalog: owned
   })
-  const view = store.createOrcadMigrationDeltaView(ownedNow)
+  const view = store.createLoftdMigrationDeltaView(ownedNow)
   return {
     ...view,
     serverOwnedProjectGroupIds: serverGroupIds,
     getSshTarget: (id) => store.getSshTarget(id),
     getSshRemotePtyLeases: (id) => store.getSshRemotePtyLeases(id),
-    readOrcadMigrationSourceSnapshotChunk: (...args) =>
-      store.readOrcadMigrationSourceSnapshotChunk(...args)
+    readLoftdMigrationSourceSnapshotChunk: (...args) =>
+      store.readLoftdMigrationSourceSnapshotChunk(...args)
   }
 }
 
-export type OrcadDeltaMovePlan = OrcadDeltaMovePreview & {
-  manifest: OrcadMigrationManifest
-  moved: OrcadMigrationSourceCutover[]
-  head: OrcadMigrationSourceCutover
-  resumes: OrcadMigrationSourceCutover | null
-  source: OrcadDeltaSourceStore
+export type LoftdDeltaMovePlan = LoftdDeltaMovePreview & {
+  manifest: LoftdMigrationManifest
+  moved: LoftdMigrationSourceCutover[]
+  head: LoftdMigrationSourceCutover
+  resumes: LoftdMigrationSourceCutover | null
+  source: LoftdDeltaSourceStore
 }
 
-export function planOrcadDeltaMove(
+export function planLoftdDeltaMove(
   userDataPath: string,
   store: Store,
   target: SshTarget,
   options: { migrationId?: string; now?: () => Date } = {}
-): OrcadDeltaMovePlan {
-  const environmentId = target.orcadFence?.environmentId
-  if (!environmentId || !target.orcadFence?.sourceChangedAt) {
+): LoftdDeltaMovePlan {
+  const environmentId = target.loftdFence?.environmentId
+  if (!environmentId || !target.loftdFence?.sourceChangedAt) {
     throw new Error('orcad_delta_not_changed')
   }
-  const chain = listOrcadMigrationCutoverChainForTarget(userDataPath, target.id)
-  const resumes = unfinishedOrcadDelta(chain)
-  const moved = committedOrcadMigrationChain(chain)
+  const chain = listLoftdMigrationCutoverChainForTarget(userDataPath, target.id)
+  const resumes = unfinishedLoftdDelta(chain)
+  const moved = committedLoftdMigrationChain(chain)
   const head = chain.at(resumes ? -2 : -1)
   if (
     !head ||
-    !isRetainedOrcadMigrationSourceCutover(head) ||
+    !isRetainedLoftdMigrationSourceCutover(head) ||
     moved.at(-1)?.migrationId !== head.migrationId
   ) {
     throw new Error('orcad_delta_no_retained_migration')
   }
-  const source = orcadDeltaSourceStore(store, target, moved, resumes?.manifest)
+  const source = loftdDeltaSourceStore(store, target, moved, resumes?.manifest)
   const manifest =
     resumes?.manifest ??
-    createOrcadMigrationManifest(source, target, {
+    createLoftdMigrationManifest(source, target, {
       migrationId: options.migrationId,
       now: options.now,
       destinationEnvironmentId: environmentId
     })
-  const current = collectOrcadMigrationSourceCatalog(store, target)
+  const current = collectLoftdMigrationSourceCatalog(store, target)
   return {
     sshTargetId: target.id,
     environmentId,
@@ -153,7 +153,7 @@ export function planOrcadDeltaMove(
   }
 }
 
-function catalogRows(catalog: OrcadMigrationCatalogPayload): OrcadDeltaMoveRow[] {
+function catalogRows(catalog: LoftdMigrationCatalogPayload): LoftdDeltaMoveRow[] {
   return [
     ...catalog.repositories.map((row) => ({
       kind: 'repository' as const,
@@ -175,10 +175,10 @@ function catalogRows(catalog: OrcadMigrationCatalogPayload): OrcadDeltaMoveRow[]
 
 /** Rows earlier migrations moved that an older build has since changed or removed. */
 function notReflected(
-  current: OrcadMigrationCatalogPayload,
-  movedPayloads: readonly OrcadMigrationCatalogPayload[]
-): OrcadDeltaMovePreview['notReflected'] {
-  const latestMoved = new Map<string, { row: OrcadDeltaMoveRow; identity: string }>()
+  current: LoftdMigrationCatalogPayload,
+  movedPayloads: readonly LoftdMigrationCatalogPayload[]
+): LoftdDeltaMovePreview['notReflected'] {
+  const latestMoved = new Map<string, { row: LoftdDeltaMoveRow; identity: string }>()
   for (const payload of movedPayloads) {
     for (const row of catalogRows(payload)) {
       latestMoved.set(`${row.kind}:${row.id}`, { row, identity: identityOf(payload, row) })
@@ -187,8 +187,8 @@ function notReflected(
   const currentByKey = new Map(
     catalogRows(current).map((row) => [`${row.kind}:${row.id}`, identityOf(current, row)])
   )
-  const edited: OrcadDeltaMoveRow[] = []
-  const removed: OrcadDeltaMoveRow[] = []
+  const edited: LoftdDeltaMoveRow[] = []
+  const removed: LoftdDeltaMoveRow[] = []
   for (const [key, moved] of latestMoved) {
     const identity = currentByKey.get(key)
     if (identity === undefined) {
@@ -200,7 +200,7 @@ function notReflected(
   return { edited, removed }
 }
 
-function identityOf(catalog: OrcadMigrationCatalogPayload, row: OrcadDeltaMoveRow): string {
+function identityOf(catalog: LoftdMigrationCatalogPayload, row: LoftdDeltaMoveRow): string {
   switch (row.kind) {
     case 'repository': {
       const repo = catalog.repositories.find((entry) => entry.id === row.id)

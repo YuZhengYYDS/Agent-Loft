@@ -13,7 +13,7 @@ import {
   createStore,
   testState
 } from '../../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { sidebarFactsRuntime } from '../loft-runtime-sidebar-temporal'
 
 // Exercise the main-owned sidebar build; the unit runner normally selects the window-owned build.
@@ -70,7 +70,7 @@ it.each([100, 1_000])(
       )
     ]
     const byPane = new Map(rows.map((row) => [row.paneKey, row]))
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new LoftRuntimeService(store)
     const sidebar = sidebarFactsRuntime(runtime)
     if (!sidebar) {
       throw new Error('the main-owned sidebar is unavailable')

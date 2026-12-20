@@ -15,30 +15,30 @@ const {
   ORCAD_TEMPLATE_MANIFEST_FILENAME,
   ORCAD_TEMPLATE_TARGETS_DIR
 } = require('../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
-const { verifyPackagedOrcadTemplate } = require('./verify-packaged-loftd-template.cjs')
+const { verifyPackagedLoftdTemplate } = require('./verify-packaged-loftd-template.cjs')
 const {
-  compactPackagedOrcadRipgrep,
+  compactPackagedLoftdRipgrep,
   resealSignedDarwinPackagedRipgrep,
   resealSignedPackagedRipgrep
 } = require('./compact-packaged-loftd-ripgrep.cjs')
-const { compactPackagedOrcadTemplate } = require('./compact-packaged-loftd-template.cjs')
+const { compactPackagedLoftdTemplate } = require('./compact-packaged-loftd-template.cjs')
 const {
-  referencePackagedOrcadBrowser,
+  referencePackagedLoftdBrowser,
   resealSignedPackagedBrowser
 } = require('./packaged-loftd-browser.cjs')
 
 const ORCAD_TEMPLATE_RESOURCE_DIR = 'orcad-template'
-const orcadTemplateExtraResource = { from: 'out/orcad-template', to: ORCAD_TEMPLATE_RESOURCE_DIR }
+const loftdTemplateExtraResource = { from: 'out/orcad-template', to: ORCAD_TEMPLATE_RESOURCE_DIR }
 // Why a second entry: electron-builder's copy filter always drops a source's root node_modules.
-const orcadTemplateNodeModulesExtraResource = {
-  from: `${orcadTemplateExtraResource.from}/node_modules`,
+const loftdTemplateNodeModulesExtraResource = {
+  from: `${loftdTemplateExtraResource.from}/node_modules`,
   to: `${ORCAD_TEMPLATE_RESOURCE_DIR}/node_modules`
 }
 // Exclude whole tree from automatic codesign (ELF/PE); afterPack signs darwin files and reseals their hashes before app signing.
-const orcadTemplateMacSignIgnore = ['/orcad-template/']
+const loftdTemplateMacSignIgnore = ['/orcad-template/']
 
 /** Only the orcad server binary gets the app entitlements; template helpers sign with defaults. */
-function orcadTemplateMacEntitlements(binaryPath, appEntitlementsPath) {
+function loftdTemplateMacEntitlements(binaryPath, appEntitlementsPath) {
   return basename(binaryPath) === 'orcad' ? appEntitlementsPath : undefined
 }
 
@@ -46,21 +46,21 @@ function orcadTemplateMacEntitlements(binaryPath, appEntitlementsPath) {
 const MACH_O_MAGICS = new Set(['feedface', 'feedfacf', 'cefaedfe', 'cffaedfe', 'cafebabe'])
 
 /** Release packaging sets it; dev and local builds may ship without the template. */
-function isOrcadTemplateRequired(env = process.env) {
+function isLoftdTemplateRequired(env = process.env) {
   return env.ORCA_REQUIRE_ORCAD_TEMPLATE === '1'
 }
 
 // Why: electron-builder only warns on a missing extraResources source.
-function assertOrcadTemplateBuilt(
+function assertLoftdTemplateBuilt(
   projectDir = join(__dirname, '../../..', '..'),
   env = process.env
 ) {
   const manifest = join(
     projectDir,
-    orcadTemplateExtraResource.from,
+    loftdTemplateExtraResource.from,
     ORCAD_TEMPLATE_MANIFEST_FILENAME
   )
-  if (isOrcadTemplateRequired(env) && !existsSync(manifest)) {
+  if (isLoftdTemplateRequired(env) && !existsSync(manifest)) {
     throw new Error(
       `ORCA_REQUIRE_ORCAD_TEMPLATE=1 but ${manifest} is missing; download the merged template ` +
         'from the release template job, or build it with `pnpm build:orcad-template`.'
@@ -83,7 +83,7 @@ function isMachO(path) {
 }
 
 /** Template-relative paths of the darwin targets' Mach-O files, which macOS signing rewrites. */
-function findOrcadTemplateMachOFiles(templateDir) {
+function findLoftdTemplateMachOFiles(templateDir) {
   const targetsDir = join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR)
   return readdirSync(targetsDir)
     .filter((target) => target.startsWith('darwin-'))
@@ -98,7 +98,7 @@ function findOrcadTemplateMachOFiles(templateDir) {
 }
 
 // Reseal only signer-named files; verify all others against build hashes so resealing cannot launder unrelated changes.
-function resealOrcadTemplateManifest(templateDir, signedPaths) {
+function resealLoftdTemplateManifest(templateDir, signedPaths) {
   const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   for (const path of signedPaths) {
@@ -136,18 +136,18 @@ function resealOrcadTemplateManifest(templateDir, signedPaths) {
 }
 
 // Notarization requires Developer ID on nested Mach-O: afterPack signs, reseals and verifies exact shipped bytes.
-async function finalizePackagedOrcadTemplate(resourcesDir, options) {
+async function finalizePackagedLoftdTemplate(resourcesDir, options) {
   const { platform, env = process.env, signMacBinary } = options
   const templateDir = join(resourcesDir, ORCAD_TEMPLATE_RESOURCE_DIR)
   if (!existsSync(templateDir)) {
-    if (isOrcadTemplateRequired(env)) {
+    if (isLoftdTemplateRequired(env)) {
       throw new Error(`Packaged app is missing the orcad deployment template: ${templateDir}`)
     }
     console.log('[packaged-orcad-template] skipped: this build ships no orcad template')
     return { signedDarwinRipgrep: false }
   }
   // Deduplicate byte-identical ripgrep (including darwin-*) before macOS signing rewrites Mach-O bytes.
-  compactPackagedOrcadRipgrep(resourcesDir)
+  compactPackagedLoftdRipgrep(resourcesDir)
   let signedDarwinRipgrep = false
   if (platform === 'darwin') {
     for (const rgArch of ['darwin-x64', 'darwin-arm64']) {
@@ -158,14 +158,14 @@ async function finalizePackagedOrcadTemplate(resourcesDir, options) {
       }
     }
     resealSignedDarwinPackagedRipgrep(resourcesDir)
-    const machO = findOrcadTemplateMachOFiles(templateDir)
+    const machO = findLoftdTemplateMachOFiles(templateDir)
     for (const path of machO) {
       await signMacBinary(join(templateDir, ...path.split('/')))
     }
-    resealOrcadTemplateManifest(templateDir, machO)
+    resealLoftdTemplateManifest(templateDir, machO)
   }
-  referencePackagedOrcadBrowser(resourcesDir)
-  compactPackagedOrcadTemplate(resourcesDir)
+  referencePackagedLoftdBrowser(resourcesDir)
+  compactPackagedLoftdTemplate(resourcesDir)
   return { signedDarwinRipgrep }
 }
 
@@ -180,33 +180,33 @@ function resealSignedWindowsApp(appDir, signedListFile) {
     .map((line) => line.slice(prefix.length))
   const resourcesDir = join(appDir, 'resources')
   if (!existsSync(join(resourcesDir, ORCAD_TEMPLATE_RESOURCE_DIR))) {
-    if (isOrcadTemplateRequired()) {
+    if (isLoftdTemplateRequired()) {
       throw new Error(`Signed app is missing the orcad deployment template under ${resourcesDir}`)
     }
     console.log('[packaged-orcad-template] skipped reseal: this build ships no orcad template')
     return
   }
-  resealOrcadTemplateManifest(join(resourcesDir, ORCAD_TEMPLATE_RESOURCE_DIR), signed)
+  resealLoftdTemplateManifest(join(resourcesDir, ORCAD_TEMPLATE_RESOURCE_DIR), signed)
   const signedResources = signedAppPaths
     .filter((path) => path.startsWith('resources/'))
     .map((path) => path.slice(10))
   resealSignedPackagedRipgrep(resourcesDir, signedResources)
   resealSignedPackagedBrowser(resourcesDir, signedResources)
-  verifyPackagedOrcadTemplate(resourcesDir)
+  verifyPackagedLoftdTemplate(resourcesDir)
   console.log(`[packaged-orcad-template] resealed ${signed.length} signed template file(s)`)
 }
 
 module.exports = {
   ORCAD_TEMPLATE_RESOURCE_DIR,
-  assertOrcadTemplateBuilt,
-  finalizePackagedOrcadTemplate,
-  findOrcadTemplateMachOFiles,
-  isOrcadTemplateRequired,
-  orcadTemplateExtraResource,
-  orcadTemplateNodeModulesExtraResource,
-  orcadTemplateMacEntitlements,
-  orcadTemplateMacSignIgnore,
-  resealOrcadTemplateManifest,
+  assertLoftdTemplateBuilt,
+  finalizePackagedLoftdTemplate,
+  findLoftdTemplateMachOFiles,
+  isLoftdTemplateRequired,
+  loftdTemplateExtraResource,
+  loftdTemplateNodeModulesExtraResource,
+  loftdTemplateMacEntitlements,
+  loftdTemplateMacSignIgnore,
+  resealLoftdTemplateManifest,
   resealSignedWindowsApp
 }
 

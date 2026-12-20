@@ -69,14 +69,14 @@ describe('bot item stale clock and surfacing', () => {
     )
     store.usageLimitWait(uid, 'Resets at 9:00 AM', t0 + 3 * DAY)
 
-    const afterOrca = store.get(uid)!
-    expect(afterOrca.lastActivityAt).toBe(t0)
-    expect(afterOrca.version).toBe(before.version + 3)
-    expect(afterOrca.updatedAt).toBe(t0 + 3 * DAY)
-    expect(afterOrca.lastEventId).toBeGreaterThan(before.lastEventId)
+    const afterLoft = store.get(uid)!
+    expect(afterLoft.lastActivityAt).toBe(t0)
+    expect(afterLoft.version).toBe(before.version + 3)
+    expect(afterLoft.updatedAt).toBe(t0 + 3 * DAY)
+    expect(afterLoft.lastEventId).toBeGreaterThan(before.lastEventId)
 
     store.ownerSnooze(
-      { items: [{ uid, othersLastEventId: afterOrca.lastEventId }], until: t0 + 10 * DAY },
+      { items: [{ uid, othersLastEventId: afterLoft.lastEventId }], until: t0 + 10 * DAY },
       OWNER,
       t0 + 3.5 * DAY
     )

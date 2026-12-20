@@ -153,17 +153,17 @@ describe('windows-inner-signing-batch', () => {
       writeFileSync(fullPath, content)
     }
 
-    const x64Orca = makeSyntheticUnsignedPe('x64-orca-binary')
-    const arm64Orca = makeSyntheticUnsignedPe('arm64-orca-binary')
+    const x64Loft = makeSyntheticUnsignedPe('x64-orca-binary')
+    const arm64Loft = makeSyntheticUnsignedPe('arm64-orca-binary')
     const elevate = makeSyntheticUnsignedPe('shared-elevate-binary')
     const rgX64 = makeSyntheticUnsignedPe('shared-rg-x64', { extraTailBytes: 5 })
     const uninstaller = makeSyntheticUnsignedPe('identical-uninstaller')
 
     // Pre-populate cache with valid signed Orca.exe (x64+arm64), rg.exe, a tampered elevate.exe, and a stale unused file.
-    const x64OrcaCacheFile = `${sha256(x64Orca)}.exe`
-    const arm64OrcaCacheFile = `${sha256(arm64Orca)}.exe`
-    writeFileSync(join(cacheDir, x64OrcaCacheFile), makeSyntheticSignedPe(x64Orca))
-    writeFileSync(join(cacheDir, arm64OrcaCacheFile), makeSyntheticSignedPe(arm64Orca))
+    const x64LoftCacheFile = `${sha256(x64Loft)}.exe`
+    const arm64LoftCacheFile = `${sha256(arm64Loft)}.exe`
+    writeFileSync(join(cacheDir, x64LoftCacheFile), makeSyntheticSignedPe(x64Loft))
+    writeFileSync(join(cacheDir, arm64LoftCacheFile), makeSyntheticSignedPe(arm64Loft))
     const rgCacheFile = `${sha256(rgX64)}.exe`
     writeFileSync(join(cacheDir, rgCacheFile), makeSyntheticSignedPe(rgX64))
     const elevateCacheFile = `${sha256(elevate)}.exe`
@@ -172,7 +172,7 @@ describe('windows-inner-signing-batch', () => {
     writeFileSync(join(cacheDir, elevateCacheFile), badElevate)
     writeFileSync(join(cacheDir, 'deadbeef.dll'), 'stale')
 
-    writeStageFile('x64', 'Orca.exe', x64Orca)
+    writeStageFile('x64', 'Orca.exe', x64Loft)
     writeStageFile('x64', 'resources/elevate.exe', elevate)
     writeStageFile('x64', 'resources/ripgrep/win32-x64/rg.exe', rgX64)
     writeStageFile('x64', 'uninstaller/orca-uninstaller.exe', uninstaller)
@@ -181,7 +181,7 @@ describe('windows-inner-signing-batch', () => {
       'Orca.exe\r\nresources\\elevate.exe\r\nresources\\ripgrep\\win32-x64\\rg.exe\r\n'
     )
 
-    writeStageFile('arm64', 'Orca.exe', arm64Orca)
+    writeStageFile('arm64', 'Orca.exe', arm64Loft)
     writeStageFile('arm64', 'resources/elevate.exe', elevate)
     writeStageFile('arm64', 'resources/ripgrep/win32-x64/rg.exe', rgX64)
     writeStageFile('arm64', 'uninstaller/orca-uninstaller.exe', uninstaller)
@@ -193,8 +193,8 @@ describe('windows-inner-signing-batch', () => {
     const keys = collectInnerSigningCacheKeys({ inputDir })
     expect(keys).toEqual(
       [
-        x64OrcaCacheFile,
-        arm64OrcaCacheFile,
+        x64LoftCacheFile,
+        arm64LoftCacheFile,
         elevateCacheFile,
         rgCacheFile,
         `${sha256(uninstaller)}.exe`
@@ -230,11 +230,11 @@ describe('windows-inner-signing-batch', () => {
     expect(manifest.needsSigning).toBe(true)
     expect(manifest.entries.x64['Orca.exe']).toEqual({
       source: 'cache',
-      cacheFile: x64OrcaCacheFile
+      cacheFile: x64LoftCacheFile
     })
     expect(manifest.entries.arm64['Orca.exe']).toEqual({
       source: 'cache',
-      cacheFile: arm64OrcaCacheFile
+      cacheFile: arm64LoftCacheFile
     })
     expect(manifest.entries.x64['resources/ripgrep/win32-x64/rg.exe']).toEqual({
       source: 'cache',
@@ -254,8 +254,8 @@ describe('windows-inner-signing-batch', () => {
     const pruned = pruneSignedPeCache({ manifestPath, cacheDir })
     expect(pruned).toEqual({ removedFiles: 1, keptFiles: 3 })
     expect(existsSync(join(cacheDir, 'deadbeef.dll'))).toBe(false)
-    expect(existsSync(join(cacheDir, x64OrcaCacheFile))).toBe(true)
-    expect(existsSync(join(cacheDir, arm64OrcaCacheFile))).toBe(true)
+    expect(existsSync(join(cacheDir, x64LoftCacheFile))).toBe(true)
+    expect(existsSync(join(cacheDir, arm64LoftCacheFile))).toBe(true)
     expect(existsSync(join(cacheDir, rgCacheFile))).toBe(true)
   })
 
@@ -389,16 +389,16 @@ describe('windows-inner-signing-batch', () => {
       writeFileSync(fullPath, content)
     }
 
-    const hugeOrca = makeSyntheticUnsignedPe('x'.repeat(2048))
+    const hugeLoft = makeSyntheticUnsignedPe('x'.repeat(2048))
     const tinyHelper = makeSyntheticUnsignedPe('tiny')
     const changedNode = makeSyntheticUnsignedPe('new-node-addon')
     const uninstaller = makeSyntheticUnsignedPe('uninstaller-medium-size')
 
-    writeFileSync(join(cacheDir, `${sha256(hugeOrca)}.exe`), makeSyntheticSignedPe(hugeOrca))
+    writeFileSync(join(cacheDir, `${sha256(hugeLoft)}.exe`), makeSyntheticSignedPe(hugeLoft))
     writeFileSync(join(cacheDir, `${sha256(tinyHelper)}.exe`), makeSyntheticSignedPe(tinyHelper))
     writeFileSync(join(cacheDir, `${sha256(uninstaller)}.exe`), makeSyntheticSignedPe(uninstaller))
 
-    writeStageFile('x64', 'Orca.exe', hugeOrca)
+    writeStageFile('x64', 'Orca.exe', hugeLoft)
     writeStageFile('x64', 'resources/elevate.exe', tinyHelper)
     writeStageFile('x64', 'resources/changed.node', changedNode)
     writeStageFile('x64', 'uninstaller/orca-uninstaller.exe', uninstaller)

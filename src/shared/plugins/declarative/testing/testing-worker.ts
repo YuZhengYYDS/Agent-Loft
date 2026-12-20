@@ -7,7 +7,7 @@ import { runPluginWorkerHookHandlers } from '../../workers/plugin-worker-hooks'
 import type { PluginWorkerPanelPost } from '../../workers/plugin-panel-bridge-protocol'
 import {
   createPluginWorkerApiTables,
-  createPluginWorkerOrcaApi
+  createPluginWorkerLoftApi
 } from '../../workers/plugin-worker-loft-api'
 import type { MockHost } from './testing-host'
 import { hostError } from './testing-host-error'
@@ -77,7 +77,7 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
     throw new TypeError('mountWorker: the module exports a deactivate that is not a function')
   }
 
-  const loft = createPluginWorkerOrcaApi({
+  const loft = createPluginWorkerLoftApi({
     tables,
     hostCall: (method, params) => host.worker.call(method, params),
     postToPanels: (post) => void posts.push(post),

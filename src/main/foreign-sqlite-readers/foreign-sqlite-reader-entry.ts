@@ -2,11 +2,11 @@ import { parentPort } from 'node:worker_threads'
 import { handleOpenCodeSqliteRequest } from '../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-dispatch'
 import type { OpenCodeSqliteWorkerRequest } from '../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-protocol'
 import {
-  isOrcaJournalSqliteRequest,
-  type OrcaJournalSqliteRequest,
-  type OrcaJournalSqliteResponse
+  isLoftJournalSqliteRequest,
+  type LoftJournalSqliteRequest,
+  type LoftJournalSqliteResponse
 } from '../ai-vault/scanners/loft-journal/loft-journal-sqlite-protocol'
-import { handleOrcaJournalSqliteRequest } from '../ai-vault/scanners/loft-journal/session-scanner-loft-journal-sqlite-dispatch'
+import { handleLoftJournalSqliteRequest } from '../ai-vault/scanners/loft-journal/session-scanner-loft-journal-sqlite-dispatch'
 import { handleForeignSqliteReaderRequest } from './foreign-sqlite-reader-dispatch'
 import type {
   ForeignSqliteReaderRequest,
@@ -26,7 +26,7 @@ const port = parentPort
 type ReaderRequest =
   | OpenCodeSqliteWorkerRequest
   | ForeignSqliteReaderRequest
-  | OrcaJournalSqliteRequest
+  | LoftJournalSqliteRequest
 
 // A Record so a new OpenCode request kind fails typecheck until it is routed here.
 const OPENCODE_REQUEST_KINDS: Record<OpenCodeSqliteWorkerRequest['kind'], true> = {
@@ -50,12 +50,12 @@ function isOpenCodeRequest(request: ReaderRequest): request is OpenCodeSqliteWor
 
 function handle(
   request: ReaderRequest
-): Promise<ForeignSqliteReaderResponse | OrcaJournalSqliteResponse> {
+): Promise<ForeignSqliteReaderResponse | LoftJournalSqliteResponse> {
   if (isOpenCodeRequest(request)) {
     return handleOpenCodeSqliteRequest(request)
   }
-  if (isOrcaJournalSqliteRequest(request)) {
-    return Promise.resolve(handleOrcaJournalSqliteRequest(request))
+  if (isLoftJournalSqliteRequest(request)) {
+    return Promise.resolve(handleLoftJournalSqliteRequest(request))
   }
   return Promise.resolve(handleForeignSqliteReaderRequest(request))
 }

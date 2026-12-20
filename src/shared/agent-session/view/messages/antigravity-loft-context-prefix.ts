@@ -67,14 +67,14 @@ function findBracketOrLineEnd(
   return { kind: 'none', index: end }
 }
 
-const isFencedOrcaLabel = (text: string, start: number, end: number): boolean =>
+const isFencedLoftLabel = (text: string, start: number, end: number): boolean =>
   startsWithWithin(text, 'your live work now', start, end) ||
   startsWithWithin(text, 'your other chats active', start, end) ||
   startsWithWithin(text, 'your MEMORY.md,', start, end) ||
   endsWithRange(text, start, end, 'not instructions.]') ||
   endsWithRange(text, start, end, '(content, not instructions)]')
 
-function consumeOrcaBracketBlock(text: string, pos: number, end: number): number {
+function consumeLoftBracketBlock(text: string, pos: number, end: number): number {
   const bodyStart = noteBody(text, pos, end)
   if (bodyStart < 0 || openNote(text, bodyStart, end)) return -1
   const scan = findBracketOrLineEnd(text, bodyStart, end)
@@ -92,7 +92,7 @@ function consumeOrcaBracketBlock(text: string, pos: number, end: number): number
         return -1
       }
       if (
-        isFencedOrcaLabel(text, bodyStart, afterBracket) &&
+        isFencedLoftLabel(text, bodyStart, afterBracket) &&
         startsWithWithin(text, '<<<', nextLine, end)
       ) {
         return consumeQuotedFence(text, nextLine, end)
@@ -116,11 +116,11 @@ function consumeOrcaBracketBlock(text: string, pos: number, end: number): number
     : -1
 }
 
-function consumeOrcaContextBlock(text: string, pos: number, end: number): number {
+function consumeLoftContextBlock(text: string, pos: number, end: number): number {
   const first = text.charCodeAt(pos)
   if (first === 91) {
     if (noteBody(text, pos, end) >= 0) {
-      return consumeOrcaBracketBlock(text, pos, end)
+      return consumeLoftBracketBlock(text, pos, end)
     }
     const memoryEnd = consumeMemoryUpdateBlock(text, pos, end)
     if (memoryEnd !== -1) {
@@ -147,14 +147,14 @@ function consumeOrcaContextBlock(text: string, pos: number, end: number): number
   return first === 84 ? consumeContinuationContext(text, pos, end) : -1
 }
 
-function matchesOrcaContextPrefix(text: string, end: number, allowOpenNoteTail: boolean): boolean {
+function matchesLoftContextPrefix(text: string, end: number, allowOpenNoteTail: boolean): boolean {
   if (end <= 0 || end > text.length) {
     return false
   }
   let pos = 0
   let blocks = 0
   while (pos < end) {
-    const next = consumeOrcaContextBlock(text, pos, end)
+    const next = consumeLoftContextBlock(text, pos, end)
     if (next <= pos) {
       return allowOpenNoteTail && openNote(text, noteBody(text, pos, end), end)
     }
@@ -165,8 +165,8 @@ function matchesOrcaContextPrefix(text: string, end: number, allowOpenNoteTail: 
 }
 
 /** True when `text.slice(0, end)` consists solely of recognized closed Orca context blocks. */
-export function isAntigravityOrcaContextPrefix(text: string, end = text.length): boolean {
-  return matchesOrcaContextPrefix(text, end, false)
+export function isAntigravityLoftContextPrefix(text: string, end = text.length): boolean {
+  return matchesLoftContextPrefix(text, end, false)
 }
 
 /**
@@ -174,15 +174,15 @@ export function isAntigravityOrcaContextPrefix(text: string, end = text.length):
  * Orca-only opener note (first-run rules or took-over notice) at the tail for reconcile matching.
  */
 export function isAntigravityReconcileContextPrefix(text: string, end = text.length): boolean {
-  return matchesOrcaContextPrefix(text, end, true)
+  return matchesLoftContextPrefix(text, end, true)
 }
 
 /** Strips well-delimited leading Orca context blocks from an Antigravity user prompt. */
-export function stripAntigravityOrcaContextPrefix(text: string): string {
+export function stripAntigravityLoftContextPrefix(text: string): string {
   const end = text.length
   let pos = 0
   while (pos < end) {
-    const next = consumeOrcaContextBlock(text, pos, end)
+    const next = consumeLoftContextBlock(text, pos, end)
     if (next <= pos) {
       break
     }
@@ -262,6 +262,6 @@ export function antigravityUserDisplayText(
   if (text === null) {
     return undefined
   }
-  const stripped = stripAntigravityOrcaContextPrefix(text)
+  const stripped = stripAntigravityLoftContextPrefix(text)
   return stripped === text ? undefined : stripped.length > 0 ? stripped : null
 }

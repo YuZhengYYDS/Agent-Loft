@@ -1,25 +1,25 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
-  MAX_ORCAD_MIGRATION_BLOBS,
-  OrcadMigrationBlobDescriptorSchema
+  MAX_LOFTD_MIGRATION_BLOBS,
+  LoftdMigrationBlobDescriptorSchema
 } from '../../loftd-migration/loftd-migration-blob-transfer'
 
 // Let the handler parse/digest-check the manifest so malformed input receives a migration-specific refusal.
-export const OrcadMigrationCatalogParams = lazyZodSchema(() => z.object({ manifest: z.unknown() }))
+export const LoftdMigrationCatalogParams = lazyZodSchema(() => z.object({ manifest: z.unknown() }))
 
 // Optional: sent only to a blob-channel destination, so SSH and older peers see `{ manifest }`.
-export const OrcadMigrationCommitCatalogParams = lazyZodSchema(() =>
-  OrcadMigrationCatalogParams.extend({
+export const LoftdMigrationCommitCatalogParams = lazyZodSchema(() =>
+  LoftdMigrationCatalogParams.extend({
     expectedBlobs: z
-      .array(OrcadMigrationBlobDescriptorSchema)
-      .max(MAX_ORCAD_MIGRATION_BLOBS)
+      .array(LoftdMigrationBlobDescriptorSchema)
+      .max(MAX_LOFTD_MIGRATION_BLOBS)
       .optional()
   })
 )
 
 // The manifest's identity alone, for a request the whole manifest would overflow.
-export const OrcadMigrationCatalogReferenceParams = lazyZodSchema(() =>
+export const LoftdMigrationCatalogReferenceParams = lazyZodSchema(() =>
   z.object({
     migrationId: z.string().min(1).max(256),
     manifestSha256: z.string().regex(/^[a-f0-9]{64}$/)

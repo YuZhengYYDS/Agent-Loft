@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ORCAD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { LOFTD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
-  ORCAD_HOST_NEWER_DEFERRAL_CODE,
+  LOFTD_HOST_NEWER_DEFERRAL_CODE,
   type WslHostDeferredUpdate
 } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import {
@@ -27,7 +27,7 @@ const deferred = (
 
 describe('wslHostDeferredUpdateRequest', () => {
   it('passes running terminals with an Update pinned to the deferred build, never Force', () => {
-    const live = deferred(ORCAD_UPDATE_TERMINALS_RUNNING_CODE)
+    const live = deferred(LOFTD_UPDATE_TERMINALS_RUNNING_CODE)
     expect(wslHostDeferredUpdateAction(live)).toBe('update-keeping-terminals')
     expect(wslHostDeferredUpdateRequest(live)).toEqual({
       intent: 'update',
@@ -40,18 +40,18 @@ describe('wslHostDeferredUpdateRequest', () => {
       deferred('orcad_update_chats_running'),
       deferred('orcad_update_ends_in_process_terminals'),
       deferred('orcad_update_terminal_census_unavailable'),
-      deferred(ORCAD_UPDATE_TERMINALS_RUNNING_CODE, { forceable: false }),
+      deferred(LOFTD_UPDATE_TERMINALS_RUNNING_CODE, { forceable: false }),
       // An older main names no incumbent to pin to.
-      deferred(ORCAD_UPDATE_TERMINALS_RUNNING_CODE, { incumbentVersion: undefined }),
+      deferred(LOFTD_UPDATE_TERMINALS_RUNNING_CODE, { incumbentVersion: undefined }),
       // The server never counted its chats, so passing terminals would only defer again.
-      deferred(ORCAD_UPDATE_TERMINALS_RUNNING_CODE, { countedNoChats: undefined })
+      deferred(LOFTD_UPDATE_TERMINALS_RUNNING_CODE, { countedNoChats: undefined })
     ]) {
       expect(wslHostDeferredUpdateRequest(other)).toEqual({ intent: 'update' })
     }
   })
 
   it('offers no Update for a newer Orca host or no deferral', () => {
-    expect(wslHostDeferredUpdateRequest(deferred(ORCAD_HOST_NEWER_DEFERRAL_CODE))).toBeNull()
+    expect(wslHostDeferredUpdateRequest(deferred(LOFTD_HOST_NEWER_DEFERRAL_CODE))).toBeNull()
     expect(wslHostDeferredUpdateRequest(null)).toBeNull()
   })
 })

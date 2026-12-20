@@ -24,7 +24,7 @@ import { BotItemsStore } from '../../bots/bot-items-store'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import {
   buildHeldFileWorktreeIds,
   collectWorktreePrItemRefs,
@@ -283,7 +283,7 @@ describe('bot worktree auto-cleanup mandatory safety invariants', () => {
         getExistingOrchestrationDb: () => {
           throw new Error('SQLITE_CORRUPT: database disk image is malformed')
         }
-      } as unknown as OrcaRuntimeService,
+      } as unknown as LoftRuntimeService,
       globalRules: { ...getDefaultWorkspaceCleanupRules(), merged: { enabled: true } },
       now: NOW,
       readPairedFolderChildren: async () => ({ complete: true, children: [] })
@@ -478,7 +478,7 @@ describe('bot worktree auto-cleanup mandatory safety invariants', () => {
           worktrees: [makeSummary(worktreeId, repo.id, worktreePath, 'refs/heads/bot/auto-active')]
         }),
         getExistingOrchestrationDb: () => null
-      } as unknown as OrcaRuntimeService,
+      } as unknown as LoftRuntimeService,
       globalRules: { ...getDefaultWorkspaceCleanupRules(), merged: { enabled: true } },
       now: NOW,
       readPairedFolderChildren: async () => ({ complete: true, children: [] })
@@ -623,7 +623,7 @@ describe('bot worktree auto-cleanup mandatory safety invariants', () => {
       {
         listTerminals: async () => ({ truncated: false, terminals: [] }),
         getLocalProvider: () => ({ listProcesses: async () => [] })
-      } as unknown as OrcaRuntimeService,
+      } as unknown as LoftRuntimeService,
       [
         {
           ref: {

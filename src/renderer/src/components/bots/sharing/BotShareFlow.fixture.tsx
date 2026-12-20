@@ -3,7 +3,7 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotShareCandidateSummary } from '../../../../../shared/bots/bot-package'
 import { BOT_SHARE_ERRORS } from '../../../../../shared/bots/bot-share-errors'
-import { ORCA_CONNECTED, ORCA_SIGNED_OUT } from '../loft-sign-in.test-fixture'
+import { LOFT_CONNECTED, LOFT_SIGNED_OUT } from '../loft-sign-in.test-fixture'
 import { BotShareFlow } from './BotShareFlow'
 import type { BotShareLink } from './use-bot-share-link'
 
@@ -162,7 +162,7 @@ async function click(name: string): Promise<void> {
 }
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 300))
 
-const base = { width: 760, store: { orcaProfileAuthStatus: ORCA_CONNECTED } }
+const base = { width: 760, store: { orcaProfileAuthStatus: LOFT_CONNECTED } }
 const flow = (bot: Bot, link?: BotShareLink | null) => () => (
   <BotShareFlow bot={bot} link={link} onClose={() => {}} />
 )
@@ -267,7 +267,7 @@ export const offline = defineFixture({
 /** Signed out of Orca. */
 export const signedOut = defineFixture({
   ...base,
-  store: { orcaProfileAuthStatus: ORCA_SIGNED_OUT, orcaProfileSignInProgress: null },
+  store: { orcaProfileAuthStatus: LOFT_SIGNED_OUT, orcaProfileSignInProgress: null },
   setup: () => stub(),
   render: flow(builder)
 })

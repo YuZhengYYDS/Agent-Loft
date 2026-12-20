@@ -1,32 +1,32 @@
 import {
-  isRetainedOrcadMigrationSourceCutover,
-  type OrcadMigrationSourceCutover
+  isRetainedLoftdMigrationSourceCutover,
+  type LoftdMigrationSourceCutover
 } from '../../../shared/loftd-migration/loftd-migration-source-cutover'
 import {
-  getOrcadSshDeployment,
+  getLoftdSshDeployment,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { listOrcadMigrationSourceCutovers } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
+import { listLoftdMigrationSourceCutovers } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
 
-type OrcadManagedPendingMigration = {
+type LoftdManagedPendingMigration = {
   migrationId: string
   environmentId: string
   name: string
   sshTargetId: string
-  phase: OrcadMigrationSourceCutover['phase']
+  phase: LoftdMigrationSourceCutover['phase']
   startedAt: string
 }
 
 /** Unreadable journals must not look like absent migrations. */
-export function listPendingManagedOrcadMigrations(
+export function listPendingManagedLoftdMigrations(
   userDataPath: string
-): OrcadManagedPendingMigration[] {
+): LoftdManagedPendingMigration[] {
   return (
-    listOrcadMigrationSourceCutovers(userDataPath)
+    listLoftdMigrationSourceCutovers(userDataPath)
       // Committed/retained journals preserve downgrade recovery, not pending migration work.
       .filter(
         (cutover) =>
-          cutover.phase !== 'source-retired' && !isRetainedOrcadMigrationSourceCutover(cutover)
+          cutover.phase !== 'source-retired' && !isRetainedLoftdMigrationSourceCutover(cutover)
       )
       .map((cutover) => ({
         migrationId: cutover.migrationId,
@@ -39,22 +39,22 @@ export function listPendingManagedOrcadMigrations(
   )
 }
 
-export function findIncompleteManagedOrcadMigration(
+export function findIncompleteManagedLoftdMigration(
   userDataPath: string,
   environmentId: string
-): OrcadManagedPendingMigration | null {
+): LoftdManagedPendingMigration | null {
   return (
-    listPendingManagedOrcadMigrations(userDataPath).find(
+    listPendingManagedLoftdMigrations(userDataPath).find(
       (migration) => migration.environmentId === environmentId
     ) ?? null
   )
 }
 
-export function environmentMatchesManagedOrcadCutover(
+export function environmentMatchesManagedLoftdCutover(
   environment: KnownRuntimeEnvironment,
-  cutover: OrcadMigrationSourceCutover
+  cutover: LoftdMigrationSourceCutover
 ): boolean {
-  const deployment = getOrcadSshDeployment(environment)
+  const deployment = getLoftdSshDeployment(environment)
   return (
     environment.id === cutover.destinationEnvironmentId &&
     environment.name === cutover.destinationName &&

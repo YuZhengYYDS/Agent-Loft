@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../shared/loft-profiles/loft-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/loft-profiles/loft-cloud-team-policy'
+import { createDefaultLocalLoftProfile } from '../../shared/loft-profiles/loft-profiles'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/loft-profiles/loft-cloud-team-policy'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -18,7 +18,7 @@ function setTeamKeepAwakeFlag(allowed: boolean | undefined): void {
     linkedAt: 1,
     activeOrgId: 'org_1'
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLoftProfile(1), cloud }
   const finish = initializeActiveTeamProfile(ROOT, profile)
   finish({
     accessToken: 'access',
@@ -28,7 +28,7 @@ function setTeamKeepAwakeFlag(allowed: boolean | undefined): void {
     capabilities: {
       flags: {
         team_settings: true,
-        ...(allowed === undefined ? {} : { [ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake]: allowed })
+        ...(allowed === undefined ? {} : { [LOFT_CLOUD_TEAM_POLICY_FLAGS.keepAwake]: allowed })
       },
       teamPolicy: { orgIds: ['org_1'] },
       refreshedAt: 1
@@ -37,7 +37,7 @@ function setTeamKeepAwakeFlag(allowed: boolean | undefined): void {
 }
 
 afterEach(() => {
-  const profile = createDefaultLocalOrcaProfile(1)
+  const profile = createDefaultLocalLoftProfile(1)
   initializeActiveTeamProfile(ROOT, profile)(undefined)
   observeActiveTeamSession(ROOT, profile.id, undefined)
 })

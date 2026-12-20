@@ -1,6 +1,6 @@
 import type {
-  OrcaVmRecipe,
-  OrcaVmRecipeLifecycleMode
+  LoftVmRecipe,
+  LoftVmRecipeLifecycleMode
 } from '../../workspace-setup/loft-yaml-hook-types'
 import type {
   EphemeralVmRecipeContext,
@@ -30,7 +30,7 @@ type RecipeStepArgs = Pick<
 
 export function runRecipeStep(
   args: RecipeStepArgs,
-  mode: OrcaVmRecipeLifecycleMode,
+  mode: LoftVmRecipeLifecycleMode,
   command: string,
   context: EphemeralVmRecipeContext,
   stdin?: string
@@ -55,7 +55,7 @@ export function runRecipeStep(
 }
 
 export function getRecipeStepFailure(
-  recipe: OrcaVmRecipe,
+  recipe: LoftVmRecipe,
   mode: 'create' | 'suspend' | 'resume',
   result: ProcessRunResult
 ): EphemeralVmFailure | null {

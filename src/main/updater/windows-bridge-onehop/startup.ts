@@ -6,7 +6,7 @@ import { normalizeUpdateDelayDays } from '../../../shared/updater/update-delay'
 import { getActiveTeamCapabilities } from '../../loft-profiles/cloud-auth/active-team-capabilities'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { mainProcessState as state } from '../../startup/main-process-state'
-import { isOrcadSidecarLaunch } from '../../window/activation/foreground-activation-policy'
+import { isLoftdSidecarLaunch } from '../../window/activation/foreground-activation-policy'
 import { loadElectronAutoUpdater } from '../electron-updater-loader'
 import {
   applyProxyToElectronUpdaterSession,
@@ -47,7 +47,7 @@ export async function runWindowsBridgeOneHopStartup(
 
     const result = await runWindowsBridgeOneHop({
       arch: process.arch,
-      isOrcadSidecar: isOrcadSidecarLaunch(),
+      isLoftdSidecar: isLoftdSidecarLaunch(),
       currentVersion,
       originVersion,
       teamPolicy,

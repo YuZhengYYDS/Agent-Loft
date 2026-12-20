@@ -15,10 +15,10 @@ import {
   killNotepad
 } from './computer-driver'
 import {
-  ensureOrcaRuntimeLaunched,
+  ensureLoftRuntimeLaunched,
   parseJsonOutput,
-  runOrcaCli,
-  stopOrcaRuntime
+  runLoftCli,
+  stopLoftRuntime
 } from './computer-cli-driver'
 import { editableRolePattern, focusNotepadDocument } from './notepad-document'
 import {
@@ -34,7 +34,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
   let notepadPath = ''
 
   async function saveNotepad() {
-    await runOrcaCli([
+    await runLoftCli([
       'computer',
       'hotkey',
       '--app',
@@ -48,20 +48,20 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
   }
 
   beforeAll(async () => {
-    await ensureOrcaRuntimeLaunched()
+    await ensureLoftRuntimeLaunched()
     notepadPath = await ensureNotepadLaunched()
   })
 
   afterAll(async () => {
     await killNotepad()
-    await stopOrcaRuntime()
+    await stopLoftRuntime()
   })
 
   test('hotkey and Unicode paste-text replace the document selection', async () => {
     const app = getNotepadAppSelector()
     const first = `orca-windows-first-${Date.now()}`
     await focusNotepadDocument(app)
-    await runOrcaCli([
+    await runLoftCli([
       'computer',
       'paste-text',
       '--app',
@@ -73,7 +73,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
       '--json'
     ])
 
-    await runOrcaCli([
+    await runLoftCli([
       'computer',
       'hotkey',
       '--app',
@@ -86,7 +86,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
     ])
 
     const marker = `orca-windows-replaced-café Ω 漢字 ${Date.now()}`
-    await runOrcaCli([
+    await runLoftCli([
       'computer',
       'paste-text',
       '--app',
@@ -104,13 +104,13 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
   test('click and type-text send synthetic input to the document', async () => {
     const app = getNotepadAppSelector()
     const before = parseJsonOutput<{ result: ComputerSnapshotResult }>(
-      (await runOrcaCli(['computer', 'get-app-state', '--app', app, '--no-screenshot', '--json']))
+      (await runLoftCli(['computer', 'get-app-state', '--app', app, '--no-screenshot', '--json']))
         .stdout
     )
     const documentIndex = findRoleIndex(before.result.snapshot.treeText, editableRolePattern)
     expect(documentIndex).toBeGreaterThanOrEqual(0)
 
-    await runOrcaCli([
+    await runLoftCli([
       'computer',
       'click',
       '--app',
@@ -125,7 +125,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
     const marker = ` typed-${Date.now()}`
     const typed = parseJsonOutput<{ result: ComputerActionResult }>(
       (
-        await runOrcaCli([
+        await runLoftCli([
           'computer',
           'type-text',
           '--app',
@@ -146,7 +146,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
   test('a covered window screenshot shows the window, not what covers it', async () => {
     const app = getNotepadAppSelector()
     const notepadWindow = parseJsonOutput<{ result: ComputerListWindowsResult }>(
-      (await runOrcaCli(['computer', 'list-windows', '--app', app, '--json'])).stdout
+      (await runLoftCli(['computer', 'list-windows', '--app', app, '--json'])).stdout
     ).result.windows[0]
     const bounds = {
       x: notepadWindow.x ?? 0,
@@ -169,7 +169,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
       // Prove the cover really hides Notepad, so the screenshot check below can fail.
       expect(await countMagentaPixelRatio(bounds)).toBeGreaterThan(0.9)
       const state = parseJsonOutput<{ result: ComputerSnapshotResult }>(
-        (await runOrcaCli(['computer', 'get-app-state', '--app', app, '--json'])).stdout
+        (await runLoftCli(['computer', 'get-app-state', '--app', app, '--json'])).stdout
       )
       const screenshotPath = state.result.screenshot?.path
       if (!screenshotPath) {
@@ -210,7 +210,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
       const targetWindowId = Number(await readFile(targetPath, 'utf8'))
       const main = parseJsonOutput<{ result: ComputerSnapshotResult }>(
         (
-          await runOrcaCli([
+          await runLoftCli([
             'computer',
             'get-app-state',
             '--app',
@@ -223,7 +223,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
       expect(main.snapshot.window.title).toBe('orca-e2e-second')
       const state = parseJsonOutput<{ result: ComputerSnapshotResult }>(
         (
-          await runOrcaCli([
+          await runLoftCli([
             'computer',
             'get-app-state',
             '--app',
@@ -244,7 +244,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
       expect(button, state.snapshot.treeText).toBeGreaterThanOrEqual(0)
       const pressed = parseJsonOutput<{ result: ComputerActionResult }>(
         (
-          await runOrcaCli([
+          await runLoftCli([
             'computer',
             'click',
             '--app',
@@ -269,7 +269,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
   test('a hung window reports a timeout error and later calls still succeed', async () => {
     const hung = await launchHungWindowFixture()
     try {
-      const failure = await runOrcaCli([
+      const failure = await runLoftCli([
         'computer',
         'get-app-state',
         '--app',
@@ -284,7 +284,7 @@ describe.skipIf(!isWindows || !e2eOptIn)('computer-use Windows e2e (Notepad)', (
       expect(failure).toMatch(/"code":\s*"action_timeout"/)
 
       const apps = parseJsonOutput<{ result: ComputerListAppsResult }>(
-        (await runOrcaCli(['computer', 'list-apps', '--json'])).stdout
+        (await runLoftCli(['computer', 'list-apps', '--json'])).stdout
       )
       expect(apps.result.apps.some((entry) => entry.pid === hung.pid)).toBe(true)
     } finally {

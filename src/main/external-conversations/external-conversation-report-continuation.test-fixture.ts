@@ -14,7 +14,7 @@ import { agentSessionSendBodyFingerprint } from '../../shared/agent-session/requ
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { ensureAgentSessionAttachmentClaimTables } from '../native-chat/agent-session-attachments/agent-session-attachment-claims'
 import {
   cutJournalConnectorReplies,
@@ -41,7 +41,7 @@ import Database from '../sqlite/sync-database'
 import { chatPaneKey } from './external-conversation-chat'
 import { chatMailPlace, type ExternalConversationLinkStore } from './external-conversation-links'
 
-export const SESSION_ID = testOrcaSessionId('00000001')
+export const SESSION_ID = testLoftSessionId('00000001')
 export const PANE_KEY = chatPaneKey(SESSION_ID)
 export const FOLDER_ID = 'example-workspace'
 export const WORKTREE_ID = folderWorkspaceKey(FOLDER_ID)
@@ -244,7 +244,7 @@ export function openReportContinuationStore() {
       assigneeHandle: workerHandle,
       creator: {
         kind: 'session',
-        orcaSessionId: SESSION_ID,
+        loftSessionId: SESSION_ID,
         ...(turnSource ? { turnSource } : {}),
         ...(options?.answerDeliveryId ? { answerDeliveryId: options.answerDeliveryId } : {})
       },

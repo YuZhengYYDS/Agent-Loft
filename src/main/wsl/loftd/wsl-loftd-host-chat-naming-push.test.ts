@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { RUNTIME_CAPABILITIES } from '../../../shared/remote-runtime/protocol/protocol-version'
-import { pushWslOrcadHostChatAutoName } from './wsl-loftd-host-chat-naming-push'
+import { pushWslLoftdHostChatAutoName } from './wsl-loftd-host-chat-naming-push'
 
 const advertised: readonly string[] = RUNTIME_CAPABILITIES
 
@@ -13,7 +13,7 @@ describe('pushWslOrcadHostChatAutoName', () => {
       _meta: { runtimeId: 'wsl-ubuntu' }
     }))
 
-    await pushWslOrcadHostChatAutoName(
+    await pushWslLoftdHostChatAutoName(
       {
         environmentId: 'wsl-ubuntu',
         call,

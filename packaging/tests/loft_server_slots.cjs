@@ -3,14 +3,14 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const { join } = require('node:path')
 const {
-  materializeOrcadArtifact,
-  assembleOrcadArtifact
+  materializeLoftdArtifact,
+  assembleLoftdArtifact
 } = require('./src/main/loftd/artifact-slots/loftd-artifact-materializer.ts')
 const {
   selectServeRuntime
 } = require('./src/main/loftd/serve-startup/loftd-local-serve-selection.ts')
 const {
-  readOrcadArtifactIdentity
+  readLoftdArtifactIdentity
 } = require('./src/main/loftd/artifact-slots/loftd-artifact-identity.ts')
 const { ORCAD_INSTALL_MODEL } = require('./src/main/managed-server/install/remote-install-model.ts')
 const [stage, home] = process.argv.slice(1)
@@ -18,13 +18,13 @@ const templateDir = join(stage, 'orcad-template')
 const manifest = require(join(templateDir, 'orcad-template.json'))
 // Both the detail census and the ordinary status probe call ensure on a cold tunnel.
 async function verifyReadOnlyTunnels() {
-  const { OrcadManagedTunnelManager } = require('./src/main/managed-server/lifecycle/loftd-managed-tunnel-manager.ts')
+  const { LoftdManagedTunnelManager } = require('./src/main/managed-server/lifecycle/loftd-managed-tunnel-manager.ts')
   for (const scenario of ['detail', 'refresh', 'resume', 'unpaired', 'reassigned']) {
     const environment = {
       id: 'env', connectionDependency: 'ssh-tunnel',
-      orcadDeployment: { sshTargetId: 'ssh', sshTargetGeneration: 1, localPort: 1234, remotePort: 5678 }
+      loftdDeployment: { sshTargetId: 'ssh', sshTargetGeneration: 1, localPort: 1234, remotePort: 5678 }
     }
-    const target = { id: 'ssh', generation: 1, orcadFence: { environmentId: 'env' } }
+    const target = { id: 'ssh', generation: 1, loftdFence: { environmentId: 'env' } }
     let generation = 1
     let checks = 0
     const calls = []
@@ -32,7 +32,7 @@ async function verifyReadOnlyTunnels() {
     const connection = {
       getConnectGeneration: () => generation, exec: forbidden, writeFile: forbidden, uploadDirectory: forbidden
     }
-    const manager = new OrcadManagedTunnelManager({
+    const manager = new LoftdManagedTunnelManager({
       getTargetStore: () => ({ getTarget: () => target }),
       getConnectionManager: () => connections,
       probeTunnel: async () => false,
@@ -50,7 +50,7 @@ async function verifyReadOnlyTunnels() {
         },
         verifyIdentity: async () => {
           checks++
-          if (scenario === 'reassigned') target.orcadFence.environmentId = 'other'
+          if (scenario === 'reassigned') target.loftdFence.environmentId = 'other'
           return scenario === 'unpaired' ? { verdict: 'unpaired', detail: 'offline' } : { verdict: 'verified' }
         }
       }
@@ -69,7 +69,7 @@ async function verifyReadOnlyTunnels() {
       const lifecycle = './src/main/managed-server/lifecycle/'
       const ipc = './src/main/ipc/runtime-environments/managed-loftd/'
       mock(lifecycle + 'loftd-managed-tunnel.ts', {
-        ensureOrcadManagedTunnel: async () => {
+        ensureLoftdManagedTunnel: async () => {
           await manager.ensure(environment)
           throw stop
         }
@@ -107,17 +107,17 @@ async function verifyManagedDispatch() {
   const { win32 } = require('node:path')
   const { setAppEnvironment } = require('./src/shared/app-lifecycle/app-environment.ts')
   const { createNodeServiceEnvironment } = require('./src/main/backend/node-service-environment.ts')
-  const { resolveOrcadMachineHome } = require('./src/main/managed-server/install/loftd-remote-context.ts')
+  const { resolveLoftdMachineHome } = require('./src/main/managed-server/install/loftd-remote-context.ts')
   const { getRemoteHostPlatform } = require('./src/main/ssh/remote-host/ssh-remote-platform.ts')
-  const { prependOrcaCliDirToChildPath } = require('./src/main/cli/launchers/orca-cli-child-path.ts')
+  const { prependLoftCliDirToChildPath } = require('./src/main/cli/launchers/orca-cli-child-path.ts')
   const { resolveRuntimeTerminalOrchestrationCliTarget } = require('./src/main/runtime/orchestration/workers/launch/orchestration-cli-command.ts')
   const { buildWindowsDispatchBriefPointerForTarget } = require('./src/main/runtime/orchestration/workers/launch/dispatch-brief-delivery.ts')
   const { resolveWindowsWorkerStartupPrompt } = require('./src/main/runtime/rpc/methods/orchestration/worker/start/launch/windows-worker-startup-prompt.ts')
   const { buildDispatchPreamble } = require('./src/main/runtime/orchestration/workers/launch/worker-dispatch-preamble.ts')
-  const { getOrcaDispatchBriefPointerDispatchId } = require('./src/shared/orchestration/workers/dispatch-brief-pointer.ts')
+  const { getLoftDispatchBriefPointerDispatchId } = require('./src/shared/orchestration/workers/dispatch-brief-pointer.ts')
   const { planStartupWithPromptCandidate } = require('./src/shared/agent-launch/startup/startup-line-prompt-carry.ts')
   const { tokenizeStartupCommand } = require('./src/shared/agent-launch/startup/tui-agent-startup-shell.ts')
-  const { userDataDir } = await resolveOrcadMachineHome(
+  const { userDataDir } = await resolveLoftdMachineHome(
     { host: getRemoteHostPlatform('win32-x64') }, true, 'C:\\Users\\Test User'
   )
   assert.equal(userDataDir, 'C:/Users/Test User/.orca')
@@ -150,7 +150,7 @@ async function verifyManagedDispatch() {
         ...host, getPath: name => name === 'home' ? login : root, getCliLauncherPath: () => active
       }).environment)
       const env = { ORCA_CLI_COMMAND: 'C:/outside.exe' }
-      prependOrcaCliDirToChildPath(env, { userDataPath: root, isPackaged: true, platform: 'win32' })
+      prependLoftCliDirToChildPath(env, { userDataPath: root, isPackaged: true, platform: 'win32' })
       assert.equal(env.ORCA_CLI_COMMAND, active)
       assert.equal(env.ORCA_USER_DATA_PATH.replaceAll('/', '\\'), win32.join(login, '.orca'))
       assert.equal(target().runsOnNativeWindows, true)
@@ -163,7 +163,7 @@ async function verifyManagedDispatch() {
         retainedChat: false, resolvedWorktree: { id: 'repo::C:\\repo', repoId: 'repo' }, devMode: false
       })
       assert.equal(startup, first)
-      assert.equal(getOrcaDispatchBriefPointerDispatchId(first), id)
+      assert.equal(getLoftDispatchBriefPointerDispatchId(first), id)
       assert.ok(!first.includes(login) && !first.includes('\n'))
       const setup = preamble(target()).split('```powershell\n')[1].split('\n```')[0]
       assert.ok(preamble(target('ssh')).includes(setup))
@@ -188,7 +188,7 @@ async function verifyManagedDispatch() {
     const primary = win32.join(userDataDir, 'cli', 'bin', 'agent-loft.exe')
     setAppEnvironment({ ...host, getCliLauncherPath: () => primary })
     assert.ok(!pointer().includes('orca.exe'))
-    assert.equal(getOrcaDispatchBriefPointerDispatchId(pointer()), id)
+    assert.equal(getLoftDispatchBriefPointerDispatchId(pointer()), id)
     for (const dir of [login + '/.other', login + '/x/../.orca', '/outside']) {
       setAppEnvironment({ ...host, getPath: k => k === 'home' ? login : dir,
         getCliLauncherPath: () => dir + '/cli/bin/orca.exe' })
@@ -276,19 +276,19 @@ async function verify() {
   const stale = structuredClone(manifest)
   stale.commonSha256['out/mobile-web/manifest.json'] = '0'.repeat(64)
   await assert.rejects(
-    assembleOrcadArtifact({ templateDir, cacheRoot, target: 'darwin-arm64', manifest: stale }),
+    assembleLoftdArtifact({ templateDir, cacheRoot, target: 'darwin-arm64', manifest: stale }),
     /Unexpected mobile assets/
   )
   for (const target of targets) {
-    const slot = await materializeOrcadArtifact(target, {
+    const slot = await materializeLoftdArtifact(target, {
       templateDir,
       cacheRoot,
       trustVerificationRecord: target.startsWith('linux-')
     })
-    const checked = await materializeOrcadArtifact(target, { templateDir, cacheRoot })
+    const checked = await materializeLoftdArtifact(target, { templateDir, cacheRoot })
     assert.equal(checked, slot)
     assert.equal(fs.existsSync(join(slot, 'out/mobile-web')), false)
-    assert.equal(await readOrcadArtifactIdentity(slot), require('node:path').basename(slot))
+    assert.equal(await readLoftdArtifactIdentity(slot), require('node:path').basename(slot))
     const [os, arch] = target.split('-')
     for (const file of ORCAD_INSTALL_MODEL.requiredArtifacts({ os, arch }, target)) {
       assert.ok(!file.includes('mobile-web') && fs.existsSync(join(slot, file)), file)
@@ -297,15 +297,15 @@ async function verify() {
   process.env.ORCA_USER_DATA = home
   process.argv[1] = join(templateDir, 'orcad.js')
   const {
-    prepareOrcadCliLauncher,
-    getOrcadCliLauncherPath
+    prepareLoftdCliLauncher,
+    getLoftdCliLauncherPath
   } = require('./src/main/loftd/serve-startup/loftd-cli-launcher.ts')
-  const { stampOrcadAppVersion } = require('./src/main/loftd/host-runtime/loftd-host-adapters.ts')
+  const { stampLoftdAppVersion } = require('./src/main/loftd/host-runtime/loftd-host-adapters.ts')
   const {
     resolveTerminalOrchestrationCliCommand
   } = require('./src/main/runtime/orchestration/workers/launch/orchestration-cli-command.ts')
   const { PRODUCT_VERSION, UPSTREAM_VERSION } = require('./src/shared/loft-build.ts')
-  stampOrcadAppVersion()
+  stampLoftdAppVersion()
   assert.equal(process.env.ORCA_APP_VERSION, UPSTREAM_VERSION)
   const primary = resolveTerminalOrchestrationCliCommand({
     connectionId: 'legacy',
@@ -316,8 +316,8 @@ async function verify() {
   await verifyManagedDispatch()
   verifyRemoteCli(home, primary)
   const legacy = 'orca'
-  await prepareOrcadCliLauncher()
-  assert.equal(getOrcadCliLauncherPath(), join(home, 'cli/bin', legacy))
+  await prepareLoftdCliLauncher()
+  assert.equal(getLoftdCliLauncherPath(), join(home, 'cli/bin', legacy))
   for (const cmd of [legacy, primary]) {
     const result = require('node:child_process').execFileSync(
       join(home, 'cli/bin', cmd),
@@ -330,7 +330,7 @@ async function verify() {
   // outside the managed terminal must avoid GNOME's executable of the same name.
   const legacyBin = join(home, 'legacy-bin')
   fs.mkdirSync(legacyBin)
-  fs.symlinkSync(getOrcadCliLauncherPath(), join(legacyBin, 'orca'))
+  fs.symlinkSync(getLoftdCliLauncherPath(), join(legacyBin, 'orca'))
   fs.symlinkSync('/bin/sh', join(legacyBin, 'sh'))
   const oldVersion = require('node:child_process').execFileSync(legacy, ['--version'], {
     env: { ...process.env, PATH: legacyBin },

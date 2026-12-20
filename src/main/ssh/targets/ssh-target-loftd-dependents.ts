@@ -9,12 +9,12 @@ import { getRepoRegistrationHostIds } from '../../../shared/repository/repo-host
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import { GLOBAL_WORKSPACE_SESSION_FIELDS } from '../../../shared/workspace-session/workspace-session-host-field-ownership'
 import {
-  ORCAD_MIGRATION_DEPENDENCY_KINDS,
-  type OrcadMigrationBlocker,
-  type OrcadMigrationDependency,
-  type OrcadMigrationDependencyKind
+  LOFTD_MIGRATION_DEPENDENCY_KINDS,
+  type LoftdMigrationBlocker,
+  type LoftdMigrationDependency,
+  type LoftdMigrationDependencyKind
 } from '../../../shared/loftd-migration/loftd-migration-preflight'
-import type { OrcadMigrationManifest } from '../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationManifest } from '../../../shared/loftd-migration/loftd-migration-manifest'
 
 export type DependentStateStore = Pick<
   Store,
@@ -32,9 +32,9 @@ const MAX_NAMES = 5
 export function collectDependentStateBlockers(
   store: DependentStateStore,
   targetId: string
-): OrcadMigrationBlocker[] {
+): LoftdMigrationBlocker[] {
   const hostId = toSshExecutionHostId(targetId)
-  const readers: [OrcadMigrationDependencyKind, () => string[]][] = [
+  const readers: [LoftdMigrationDependencyKind, () => string[]][] = [
     ['workspace-session', () => workspaceSessionReferences(store, hostId)],
     [
       'automation',
@@ -51,8 +51,8 @@ export function collectDependentStateBlockers(
       () => store.getSshRemotePtyLeases(targetId).map((lease) => `${lease.ptyId} (${lease.state})`)
     ]
   ]
-  const dependencies: OrcadMigrationDependency[] = []
-  const unreadable: OrcadMigrationDependencyKind[] = []
+  const dependencies: LoftdMigrationDependency[] = []
+  const unreadable: LoftdMigrationDependencyKind[] = []
   for (const [kind, read] of readers) {
     let names: string[]
     try {
@@ -65,7 +65,7 @@ export function collectDependentStateBlockers(
       dependencies.push({ kind, count: names.length, names: names.slice(0, MAX_NAMES) })
     }
   }
-  const blockers: OrcadMigrationBlocker[] = []
+  const blockers: LoftdMigrationBlocker[] = []
   if (dependencies.length > 0) {
     blockers.push({
       code: 'orcad_migration_dependent_state',
@@ -84,18 +84,18 @@ export function collectDependentStateBlockers(
 }
 
 /** Kinds with their own blockers (port forwards, terminal leases) are counted elsewhere. */
-const CENSUS_DEPENDENCY_KINDS = ORCAD_MIGRATION_DEPENDENCY_KINDS.filter(
+const CENSUS_DEPENDENCY_KINDS = LOFTD_MIGRATION_DEPENDENCY_KINDS.filter(
   (kind) => kind !== 'saved-port-forward' && kind !== 'terminal-lease'
 )
 
 /** Block only untransferred dependencies; an unavailable census is unverifiable, never empty. */
 export function collectUntransferredDependentBlockers(
-  store: Pick<Store, 'inspectOrcadMigrationUntransferredDependencies'>,
-  manifest: OrcadMigrationManifest
-): OrcadMigrationBlocker[] {
-  let census: ReturnType<Store['inspectOrcadMigrationUntransferredDependencies']>
+  store: Pick<Store, 'inspectLoftdMigrationUntransferredDependencies'>,
+  manifest: LoftdMigrationManifest
+): LoftdMigrationBlocker[] {
+  let census: ReturnType<Store['inspectLoftdMigrationUntransferredDependencies']>
   try {
-    census = store.inspectOrcadMigrationUntransferredDependencies(manifest)
+    census = store.inspectLoftdMigrationUntransferredDependencies(manifest)
   } catch {
     return [
       {
@@ -164,7 +164,7 @@ function isEmptyValue(value: unknown): boolean {
   return typeof value === 'object' && Object.keys(value).length === 0
 }
 
-export function dependentStateSummary(dependencies: OrcadMigrationDependency[]): string {
+export function dependentStateSummary(dependencies: LoftdMigrationDependency[]): string {
   return dependencies
     .map(
       ({ kind, count, names }) =>
@@ -173,7 +173,7 @@ export function dependentStateSummary(dependencies: OrcadMigrationDependency[]):
     .join('; ')
 }
 
-export function dependentStateMessage(dependencies: OrcadMigrationDependency[]): string {
+export function dependentStateMessage(dependencies: LoftdMigrationDependency[]): string {
   return (
     'This SSH target is still referenced by saved Orca state that this host’s Orca server cannot take ' +
     `over yet: ${dependentStateSummary(dependencies)}. Remove it, or keep this host in direct SSH mode.`

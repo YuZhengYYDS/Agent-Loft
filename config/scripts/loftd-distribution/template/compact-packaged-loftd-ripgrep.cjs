@@ -4,20 +4,20 @@ const { join } = require('node:path')
 const {
   ORCAD_TEMPLATE_MANIFEST_FILENAME,
   ORCAD_TEMPLATE_TARGETS_DIR,
-  orcadRipgrepArtifact,
-  orcadTemplatePackagedRipgrep
+  loftdRipgrepArtifact,
+  loftdTemplatePackagedRipgrep
 } = require('../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
-const { verifyPackagedOrcadTemplate } = require('./verify-packaged-loftd-template.cjs')
+const { verifyPackagedLoftdTemplate } = require('./verify-packaged-loftd-template.cjs')
 
 function sha256(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex')
 }
 
 /** Only compact the desktop's copy; the qualified template artifact remains self-contained. */
-function compactPackagedOrcadRipgrep(resourcesDir) {
+function compactPackagedLoftdRipgrep(resourcesDir) {
   const templateDir = join(resourcesDir, 'orcad-template')
   const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
-  verifyPackagedOrcadTemplate(resourcesDir)
+  verifyPackagedLoftdTemplate(resourcesDir)
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   let removedBytes = 0
   let compactedDarwin = false
@@ -25,7 +25,7 @@ function compactPackagedOrcadRipgrep(resourcesDir) {
     if (entry.packagedRipgrep) {
       continue
     }
-    const filename = orcadRipgrepArtifact(target)
+    const filename = loftdRipgrepArtifact(target)
     const shared = join(resourcesDir, ...filename.split('/'))
     if (!existsSync(shared)) {
       continue
@@ -53,7 +53,7 @@ function compactPackagedOrcadRipgrep(resourcesDir) {
     manifest.schemaVersion = Math.max(manifest.schemaVersion ?? 3, compactedDarwin ? 5 : 4)
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   }
-  verifyPackagedOrcadTemplate(resourcesDir)
+  verifyPackagedLoftdTemplate(resourcesDir)
   return removedBytes
 }
 
@@ -64,7 +64,7 @@ function resealSignedDarwinPackagedRipgrep(resourcesDir) {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   let updated = false
   for (const [target, entry] of Object.entries(manifest.targets)) {
-    const filename = orcadTemplatePackagedRipgrep(
+    const filename = loftdTemplatePackagedRipgrep(
       manifest.schemaVersion,
       target,
       entry.packagedRipgrep
@@ -86,7 +86,7 @@ function resealSignedPackagedRipgrep(resourcesDir, signedResourcePaths) {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const signed = new Set(signedResourcePaths)
   for (const [target, entry] of Object.entries(manifest.targets)) {
-    const filename = orcadTemplatePackagedRipgrep(
+    const filename = loftdTemplatePackagedRipgrep(
       manifest.schemaVersion,
       target,
       entry.packagedRipgrep
@@ -99,7 +99,7 @@ function resealSignedPackagedRipgrep(resourcesDir, signedResourcePaths) {
 }
 
 module.exports = {
-  compactPackagedOrcadRipgrep,
+  compactPackagedLoftdRipgrep,
   resealSignedDarwinPackagedRipgrep,
   resealSignedPackagedRipgrep
 }

@@ -25,7 +25,7 @@ describe('Orca profile IPC failure toasts', () => {
         )
     })
 
-    expect(await useAppStore.getState().createLocalOrcaProfile('Work')).toBeNull()
+    expect(await useAppStore.getState().createLocalLoftProfile('Work')).toBeNull()
     expect(toastError).toHaveBeenCalledOnce()
     expect(toastError.mock.calls[0]?.[1]).toMatchObject({
       description: 'A profile named Work already exists'
@@ -43,7 +43,7 @@ describe('Orca profile IPC failure toasts', () => {
         )
     })
 
-    expect(await useAppStore.getState().createCloudLinkedOrcaProfile({})).toBeNull()
+    expect(await useAppStore.getState().createCloudLinkedLoftProfile({})).toBeNull()
     expect(toastError).toHaveBeenCalledOnce()
     expect(toastError.mock.calls[0]?.[1]).toMatchObject({
       description: 'Sign-in was cancelled'

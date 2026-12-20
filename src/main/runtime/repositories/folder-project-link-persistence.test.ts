@@ -6,7 +6,7 @@ import { listFolderWorkspaces } from '../../ipc/worktrees/listing/folder-workspa
 import { rollbackUnclaimedRegistration } from '../../workspaces/catalog/imported-folder-project-link'
 import { Store } from '../../persistence/loading-store/store'
 import { closeTestStores, createSqliteTestStore } from '../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../loft-runtime'
+import { LoftRuntimeService } from '../loft-runtime'
 import { listRuntimeFolderWorkspaces } from '../workspaces/catalog/runtime-worktree-filesystem'
 import { addLocalRepoFromPath } from '../../ipc/repos/local-repo-registration'
 import { isFolderRepoGitUpgradeCandidate } from '../../ipc/worktrees/listing/lazy-folder-repo-git-upgrade'
@@ -16,7 +16,7 @@ it('retains folder ownership through linking and reload', async () => {
   try {
     const dataFile = join(path, 'profile', 'data.json')
     const store = createSqliteTestStore(Store, { dataFile })
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new LoftRuntimeService(store)
     const added = await addLocalRepoFromPath(store, path, 'folder')
     if ('error' in added) {
       throw new Error(added.error)
@@ -57,7 +57,7 @@ it('keeps a source folder bound after a Git conversion and refuses to reassign i
   try {
     const dataFile = join(path, 'profile', 'data.json')
     const store = createSqliteTestStore(Store, { dataFile })
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new LoftRuntimeService(store)
     const added = await addLocalRepoFromPath(store, path, 'folder')
     if ('error' in added) {
       throw new Error(added.error)

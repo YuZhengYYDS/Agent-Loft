@@ -1,16 +1,16 @@
 /** Hold an unwritten bridge as liveness watch/port probe: orcad closes it on socket loss or distro stop. Measured exits arrive ~69ms/~40ms respectively; exit codes still require independent liveness evidence. */
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
 import {
-  openOrcadStdioBridgeChannel,
-  resolveOrcadStdioBridge
+  openLoftdStdioBridgeChannel,
+  resolveLoftdStdioBridge
 } from '../../managed-server/lifecycle/loftd-stdio-bridge'
 import {
-  OrcadStdioBridgeDecoder,
-  type OrcadStdioBridgeSignal
+  LoftdStdioBridgeDecoder,
+  type LoftdStdioBridgeSignal
 } from '../../managed-server/lifecycle/loftd-stdio-bridge-stream'
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
 
-export type WslOrcadWatch = {
+export type WslLoftdWatch = {
   /** `ready` holds a live channel; anything else holds nothing. */
   signal: 'ready' | 'refused' | 'unverifiable'
   /** Called once, with the bridge's exit code, when a `ready` watch ends on its own. */
@@ -24,20 +24,20 @@ export type WslOrcadWatch = {
 
 const WATCH_OPEN_TIMEOUT_MS = 10_000
 
-function inertWatch(signal: 'refused' | 'unverifiable'): WslOrcadWatch {
+function inertWatch(signal: 'refused' | 'unverifiable'): WslLoftdWatch {
   return { signal, onExit: () => {}, close: () => {}, proving: () => false }
 }
 
-export async function openWslOrcadWatch(
-  transport: OrcadHostTransport,
+export async function openWslLoftdWatch(
+  transport: LoftdHostTransport,
   port: number,
   timeoutMs = WATCH_OPEN_TIMEOUT_MS
-): Promise<WslOrcadWatch> {
+): Promise<WslLoftdWatch> {
   let channel: RemoteCommandChannel
   try {
-    channel = await openOrcadStdioBridgeChannel(
+    channel = await openLoftdStdioBridgeChannel(
       transport,
-      await resolveOrcadStdioBridge(transport, port)
+      await resolveLoftdStdioBridge(transport, port)
     )
   } catch {
     return inertWatch('unverifiable')
@@ -49,8 +49,8 @@ export async function openWslOrcadWatch(
 export function watchChannel(
   channel: RemoteCommandChannel,
   timeoutMs: number
-): Promise<WslOrcadWatch> {
-  const decoder = new OrcadStdioBridgeDecoder('raw')
+): Promise<WslLoftdWatch> {
+  const decoder = new LoftdStdioBridgeDecoder('raw')
   let exitCode: number | null = null
   let ended = false
   let closedByUs = false
@@ -74,7 +74,7 @@ export function watchChannel(
   return new Promise((resolve) => {
     let settled = false
     const timer = setTimeout(() => settle('unverifiable'), timeoutMs)
-    function settle(signal: OrcadStdioBridgeSignal | 'unverifiable'): void {
+    function settle(signal: LoftdStdioBridgeSignal | 'unverifiable'): void {
       if (settled) {
         return
       }
@@ -97,7 +97,7 @@ export function watchChannel(
         proving: () => !ended && !closedByUs
       })
     }
-    decoder.on('signal', (signal: OrcadStdioBridgeSignal) => settle(signal))
+    decoder.on('signal', (signal: LoftdStdioBridgeSignal) => settle(signal))
     channel.on('close', (code: unknown) => {
       ended = true
       exitCode ??= typeof code === 'number' ? code : null

@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
-import { useOrcaTeamFeatureBlocked } from '@/lib/loft-team-policy'
+import { useLoftTeamFeatureBlocked } from '@/lib/loft-team-policy'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/loft-profiles/loft-cloud-team-policy'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/loft-profiles/loft-cloud-team-policy'
 import { ArtifactCollection } from './ArtifactCollection'
 import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader, RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
@@ -41,12 +41,12 @@ export default function ArtifactsPage(): React.JSX.Element {
   const t = useTranslate()
   const closePage = appStoreActions.closeArtifactsPage
   const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const refreshAuth = appStoreActions.refreshCurrentOrcaProfileAuth
+  const refreshAuth = appStoreActions.refreshCurrentLoftProfileAuth
   const openSettingsPage = appStoreActions.openSettingsPage
   const openSettingsTarget = appStoreActions.openSettingsTarget
   // Claim publishing is blocked only after settings load; sharing requires explicit capability opt-in.
-  const publishingBlockedByTeam = useOrcaTeamFeatureBlocked(
-    ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing
+  const publishingBlockedByTeam = useLoftTeamFeatureBlocked(
+    LOFT_CLOUD_TEAM_POLICY_FLAGS.artifactSharing
   )
   const publishingBlocked = useAppStoreKey('settings', (settings) =>
     settings ? settings.artifactSharingEnabled !== true : false

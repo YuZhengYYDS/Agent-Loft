@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { foldAgentSessionStatusEvent } from '../../../shared/agent-session/view/agent-session-status-snapshot-fold'
 import type { AgentSessionStatusEvent } from '../../../shared/agent-session/agent-session-wire'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { setStructuredAgentSessionHost } from '../agent-session-wire/host/structured-agent-session-registry'
 import {
   HOST_TEST_NOW as NOW,
@@ -13,7 +13,7 @@ import {
 } from '../agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
 import { eventually } from '../agent-session-wire/host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
 import { appendUsageLimitedTurn } from '../agent-session-wire/host/testing/structured-agent-session-usage-limited-turn.test-fixture'
-import { deleteOrcaChat } from './loft-chat-delete'
+import { deleteLoftChat } from './loft-chat-delete'
 
 let rig: QueuedMessageTestRig | undefined
 afterEach(async () => {
@@ -68,9 +68,9 @@ it('drops a deleted chat from status readers subscribed, offline at the delete, 
     getOrchestrationDb: () => {
       throw new Error('no orchestration db in this test')
     }
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoftRuntimeService
 
-  expect(await deleteOrcaChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
+  expect(await deleteLoftChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
 
   expect(fold(seen).has(SESSION)).toBe(false)
   expect(otherAgent.some((event) => event.type === 'removed')).toBe(false)
@@ -117,9 +117,9 @@ it('drops Orca queued follow-ups before stopping the provider when deleting a ch
     getOrchestrationDb: () => {
       throw new Error('no orchestration db in this test')
     }
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoftRuntimeService
 
-  expect(await deleteOrcaChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
+  expect(await deleteLoftChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
   expect(waitingAtClose).toBe(0)
   expect(dispatch).toHaveBeenCalledTimes(1)
 })

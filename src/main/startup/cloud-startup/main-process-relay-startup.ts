@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
-import type { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import type { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { installRelayHost } from '../../runtime/mobile-cloud-relay/relay-host-install'
 import { publishDesktopRelayStatus } from './main-process-relay-status'
 import { mainProcessState as state } from '../main-process-state'
@@ -10,7 +10,7 @@ import { isMainProcessCloudFenced } from './cloud-lifecycle'
  * The desktop's or Electron `orca serve`'s relay, as this process's own Orca account, so phones
  * reach it without a direct path. Register before proxy readiness; the install waits for it.
  */
-export function startMainProcessRelayService(runtimeRpc: OrcaRuntimeRpcServer): void {
+export function startMainProcessRelayService(runtimeRpc: LoftRuntimeRpcServer): void {
   if (isMainProcessCloudFenced()) {
     return
   }

@@ -101,9 +101,9 @@ export function RemoteServerUpdateStatus({
   )
 }
 
-export function isOldOrcadManualUpdate(entry: RemoteServerUpdateEntry): boolean {
+export function isOldLoftdManualUpdate(entry: RemoteServerUpdateEntry): boolean {
   return (
-    entry.isLinuxOrcad === true &&
+    entry.isLinuxLoftd === true &&
     entry.support?.installMode === 'unsupported-headless-serve' &&
     entry.support.reason === 'updater-unavailable' &&
     entry.support.manualOnly !== true
@@ -123,7 +123,7 @@ export function getRemoteServerManualUpdateHelp(
   const support = entry.support
   const headless = support?.installMode === 'unsupported-headless-serve'
   if (support?.reason === 'updater-unavailable') {
-    if (isOldOrcadManualUpdate(entry)) {
+    if (isOldLoftdManualUpdate(entry)) {
       return t(
         'auto.components.settings.RemoteServerUpdateStatus.oldOrcadUpdateHelp',
         "This server is on an older version that doesn't support cross-machine updates. Update it once on the server itself, then you can update it from here."

@@ -13,7 +13,7 @@ import { listPluginsForClients } from '../discovery/plugin-client-list'
 import { readPluginCurrentPointer } from './plugin-current-pointer'
 import { installStagedPluginTree } from './plugin-install-staging'
 import { getRequiredTeamPlugins } from './plugin-team-install-policy'
-import { createDefaultLocalOrcaProfile } from '../../../shared/loft-profiles/loft-profiles'
+import { createDefaultLocalLoftProfile } from '../../../shared/loft-profiles/loft-profiles'
 import { initializeActiveTeamProfile } from '../../loft-profiles/cloud-auth/active-team-capabilities'
 import { loadPluginDevFolder } from '../development/plugin-dev-folders'
 import type * as ParcelWatcherProcess from '../../ipc/filesystem/watcher-process/parcel-watcher-process'
@@ -278,7 +278,7 @@ describe('removeInstalledPlugin', () => {
     const source = await tempRoot('orca-dev-policy-source-')
     const pluginsDir = join(userDataPath, 'plugins')
     const pluginKey = 'samples.demo'
-    const localProfile = createDefaultLocalOrcaProfile(1)
+    const localProfile = createDefaultLocalLoftProfile(1)
     initializeActiveTeamProfile(userDataPath, localProfile)(undefined)
     await writePluginSource(source)
     const installed = await installPluginFromLocalPath({
@@ -391,7 +391,7 @@ describe('removeInstalledPlugin', () => {
       email: 'member@example.test',
       linkedAt: 1
     }
-    const localProfile = createDefaultLocalOrcaProfile(1)
+    const localProfile = createDefaultLocalLoftProfile(1)
     const applyRequirement = (version: string) =>
       initializeActiveTeamProfile(userDataPath, { ...localProfile, cloud })({
         accessToken: 'access',

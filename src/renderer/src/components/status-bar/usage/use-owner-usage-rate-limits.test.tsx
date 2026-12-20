@@ -52,7 +52,7 @@ vi.mock('@/runtime/provider-accounts/observations/runtime-provider-accounts-clie
   }
 }))
 vi.mock('@/attention/loft-window-foreground-focus', () => ({
-  isOrcaWindowForegroundFocused: () => true
+  isLoftWindowForegroundFocused: () => true
 }))
 vi.mock('../../../store/index', async () => ({
   useAppStore: (await import('zustand')).create(() => ({

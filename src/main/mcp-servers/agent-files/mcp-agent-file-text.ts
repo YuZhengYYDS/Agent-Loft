@@ -5,8 +5,8 @@ import { isDeepStrictEqual } from 'node:util'
 import type { McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
 import {
   agentMcpConfigEntry,
-  hasOrcaBridgeCommand,
-  isOrcaOwnedAgentMcpServer
+  hasLoftBridgeCommand,
+  isLoftOwnedAgentMcpServer
 } from '../../../shared/mcp/agent-mcp-config-entry'
 import {
   findManagedTomlBlocks,
@@ -77,7 +77,7 @@ export function otherOrcasServerNames(
       const entry = agentMcpConfigEntry(name, raw, dialect)
       const server = entry?.server
       return server &&
-        isOrcaOwnedAgentMcpServer(server) &&
+        isLoftOwnedAgentMcpServer(server) &&
         !('url' in server) &&
         (server.env?.AGENT_LOFT_USER_DATA_PATH ?? server.env?.ORCA_USER_DATA_PATH) !== userDataPath
         ? [name]
@@ -92,7 +92,7 @@ function isUnrecordedOwnJsonEntry(name: string, raw: unknown, userDataPath: stri
   const server = entry?.server
   return Boolean(
     server &&
-    hasOrcaBridgeCommand(server) &&
+    hasLoftBridgeCommand(server) &&
     !('url' in server) &&
     mcpHostServerNameOfEntry(name, server.env, userDataPath) !== null
   )
@@ -123,7 +123,7 @@ export function hasOwnJsonEntries(
  * ledger exists (`unrecordedUserDataPath`) entries identifiable as this Orca's, then the servers'
  * table when Orca added it (`addedTable`) and nothing else, not even a comment, is left in it.
  */
-export function withoutOrcaEntries(
+export function withoutLoftEntries(
   edit: McpAgentFileEdit,
   text: string,
   owned: Readonly<Record<string, unknown>>,
@@ -172,7 +172,7 @@ function tomlTable(name: string, entry: McpAgentFileEntry, eol: string): string 
  * `base` (null: no file) with `entries` added, by name; entry names are TOML bare keys. Null when the
  * JSON has no object to add them to.
  */
-export function withOrcaEntries(
+export function withLoftEntries(
   edit: McpAgentFileEdit,
   base: string | null,
   entries: ReadonlyMap<string, McpAgentFileEntry>

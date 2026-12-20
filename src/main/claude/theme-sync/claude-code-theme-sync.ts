@@ -163,7 +163,7 @@ function revertSettings(
     const reverted = settings.theme === (entry.previousTheme ?? undefined)
     return reverted ? { restored: true, previousTheme: entry.previousTheme } : { restored: true }
   }
-  const { theme: _orcaTheme, ...rest } = settings
+  const { theme: _loftTheme, ...rest } = settings
   writeHooksJson(
     settingsPath,
     entry.previousTheme === null ? rest : { ...settings, theme: entry.previousTheme }

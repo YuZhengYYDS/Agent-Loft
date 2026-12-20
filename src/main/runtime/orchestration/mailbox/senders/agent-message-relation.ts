@@ -2,17 +2,17 @@ import type { AgentMessageSender } from '../../../../../shared/agent-session/jou
 import { readWorkerTerminalHostScope } from '../../../../../shared/orchestration/workers/worker-terminal-host-scope'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow } from '../../db/orchestration-records'
-import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionId } from '../../addressing/session-lineage/canonical-loft-session-id'
 import { resolveOrchestrationParty } from '../../addressing/orchestration-party'
 import { runCoordinatorKey } from '../../addressing/orchestration-caller-identity'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { getRemoteDispatch } from '../../db/remote-owned/remote-dispatch-records'
 
-type Party = Pick<AgentMessageSender['party'], 'terminalHandle' | 'orcaSessionId'>
+type Party = Pick<AgentMessageSender['party'], 'terminalHandle' | 'loftSessionId'>
 
 function sameParty(a: Party, b: Party): boolean {
-  if (a.orcaSessionId && b.orcaSessionId) {
-    return canonicalOrcaSessionId(a.orcaSessionId) === canonicalOrcaSessionId(b.orcaSessionId)
+  if (a.loftSessionId && b.loftSessionId) {
+    return canonicalLoftSessionId(a.loftSessionId) === canonicalLoftSessionId(b.loftSessionId)
   }
   return Boolean(a.terminalHandle && a.terminalHandle === b.terminalHandle)
 }
@@ -53,7 +53,7 @@ export function sendsAsDispatchWorker(
     localDispatch(dispatch) &&
     sameParty(sender, {
       terminalHandle: dispatch.assignee_handle,
-      orcaSessionId: dispatch.assignee_loft_session_id
+      loftSessionId: dispatch.assignee_loft_session_id
     })
   )
 }
@@ -74,13 +74,13 @@ function dispatchWorkerLineage(
     sendsAsDispatchWorker(
       db,
       dispatch,
-      { address: `dispatch:${dispatchId}`, terminalHandle: null, orcaSessionId: null },
+      { address: `dispatch:${dispatchId}`, terminalHandle: null, loftSessionId: null },
       args.messageType
     )
   const creator = known && dispatch.run_id === runId ? dispatch : null
   return creator &&
     sameParty(
-      { terminalHandle: creator.creator_handle, orcaSessionId: creator.creator_loft_session_id },
+      { terminalHandle: creator.creator_handle, loftSessionId: creator.creator_loft_session_id },
       recipient
     )
     ? { relation: 'worker', workerDispatch: creator }
@@ -101,8 +101,8 @@ function remoteWorkerLineage(
     sameParty(
       {
         terminalHandle: record.creator_handle,
-        orcaSessionId:
-          record.creator_loft_session_id && isOrcaSessionId(record.creator_loft_session_id)
+        loftSessionId:
+          record.creator_loft_session_id && isLoftSessionId(record.creator_loft_session_id)
             ? record.creator_loft_session_id
             : null
       },
@@ -171,7 +171,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
         ? [db.getDispatchContextById(id)]
         : db.getActiveDispatchMailboxOwners(
             party.terminalHandle ??
-              (party.orcaSessionId ? `agent_loft_session_id:${party.orcaSessionId}` : '')
+              (party.loftSessionId ? `agent_loft_session_id:${party.loftSessionId}` : '')
           )
       const matches = candidates.filter((row): row is DispatchContextRow =>
         Boolean(
@@ -180,7 +180,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
           sendsAsDispatchWorker(
             db,
             row,
-            { terminalHandle: party.terminalHandle, orcaSessionId: party.orcaSessionId },
+            { terminalHandle: party.terminalHandle, loftSessionId: party.loftSessionId },
             args.messageType
           )
         )
@@ -194,7 +194,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
       if (dispatch.creator_handle || dispatch.creator_loft_session_id) {
         return {
           terminalHandle: dispatch.creator_handle,
-          orcaSessionId: dispatch.creator_loft_session_id
+          loftSessionId: dispatch.creator_loft_session_id
         }
       }
       if (dispatch.creator_dispatch_id) {
@@ -202,7 +202,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
         return creator && creator.run_id === runId && localDispatch(creator)
           ? {
               terminalHandle: creator.assignee_handle,
-              orcaSessionId: creator.assignee_loft_session_id
+              loftSessionId: creator.assignee_loft_session_id
             }
           : undefined
       }

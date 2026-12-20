@@ -21,7 +21,7 @@ function seed(settingOn: boolean): void {
     settings: { experimentalWslHosts: settingOn } as never,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the selectors read only id and orcadDeployment
     runtimeEnvironments: [
-      { id: 'wsl-1', orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
+      { id: 'wsl-1', loftdDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
     ] as never,
     wslHostStatuses: {}
   })

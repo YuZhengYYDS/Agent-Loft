@@ -1,7 +1,7 @@
 // What a bot request's admission is given: the mail, who sends it and for whom, and where it lands.
 import type { z } from 'zod'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import type { ActingMail, ActingSender, ReceivingBot } from './bot-recipient'
 import type { SendParams } from './send-params'
 
@@ -11,7 +11,7 @@ export type SendParamsInput = Pick<
 >
 
 export type SendBotRequestArgs = ActingMail & {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   db: OrchestrationDb
   params: SendParamsInput
   from: string

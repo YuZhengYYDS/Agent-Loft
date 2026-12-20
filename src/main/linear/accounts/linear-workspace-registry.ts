@@ -7,7 +7,7 @@ import {
 import { readFile } from 'node:fs/promises'
 import {
   LEGACY_WORKSPACE_ID,
-  ensureOrcaDir,
+  ensureLoftDir,
   getWorkspaceFilePath,
   getWorkspaceLoginPath,
   getWorkspaceTokenPath
@@ -93,7 +93,7 @@ export async function getWorkspaceFile(): Promise<LinearWorkspaceFile> {
 
 export async function writeWorkspaceFile(file: LinearWorkspaceFile): Promise<void> {
   return inCredentialFileOrder(getWorkspaceFilePath(), async () => {
-    await ensureOrcaDir()
+    await ensureLoftDir()
     const persistedWorkspaces = file.workspaces.filter(
       (workspace) => workspace.id !== LEGACY_WORKSPACE_ID
     )

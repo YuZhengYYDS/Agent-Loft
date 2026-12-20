@@ -66,7 +66,7 @@ export function useNativeChatComposerSubmit(args: {
   sendPty: () => void
   sendStructured: NativeChatStructuredComposerSend
   /** Commands Orca owns, like `/resume`; `consume` true means the draft never reaches the agent. */
-  orcaCommands?: Pick<NativeChatResumeCommand, 'consume' | 'matchesDraft'>
+  loftCommands?: Pick<NativeChatResumeCommand, 'consume' | 'matchesDraft'>
   setDraft: (value: string) => void
   setCaret: (caret: number) => void
 }): {
@@ -77,7 +77,7 @@ export function useNativeChatComposerSubmit(args: {
   const { caret, disabled, draft, draftScopeKey, imageAttachments, sendPty, sendStructured } = args
   const held = args.held === true
   const heldReason = args.heldReason
-  const { agent, orcaCommands, setCaret, setDraft, structuredTransport, submitEmpty, textareaRef } =
+  const { agent, loftCommands, setCaret, setDraft, structuredTransport, submitEmpty, textareaRef } =
     args
   const reportedMentionHold = useRef(false)
   useEffect(() => {
@@ -95,7 +95,7 @@ export function useNativeChatComposerSubmit(args: {
     <TItem extends NativeChatPickerItem>(pick: (item: TItem) => void) =>
       (item: TItem) => {
         const mode =
-          item.kind === 'command' && item.orcaOwned
+          item.kind === 'command' && item.loftOwned
             ? agentSessionInteractionCommand(agent ?? '', item.token)
             : null
         const modePick =
@@ -221,7 +221,7 @@ export function useNativeChatComposerSubmit(args: {
   const send = useCallback(
     (intent?: NativeChatComposerSendIntent) => {
       // Before goal mode too: a navigation command must never become an objective.
-      if (orcaCommands?.consume(draft)) {
+      if (loftCommands?.consume(draft)) {
         return
       }
       if (held) {
@@ -264,7 +264,7 @@ export function useNativeChatComposerSubmit(args: {
     [
       active,
       submitEmpty,
-      orcaCommands,
+      loftCommands,
       disabled,
       draft,
       draftScopeKey,
@@ -289,7 +289,7 @@ export function useNativeChatComposerSubmit(args: {
     : draft
   const messageDelivery =
     !(active && threadGoal !== undefined) &&
-    !orcaCommands?.matchesDraft(draft) &&
+    !loftCommands?.matchesDraft(draft) &&
     !(
       structuredTransport &&
       !promptHasInteractionModeSkill(

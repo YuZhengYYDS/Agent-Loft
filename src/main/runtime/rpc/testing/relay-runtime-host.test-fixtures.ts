@@ -32,9 +32,9 @@ import type { RelayRevokeOutboxItem } from '../../mobile-cloud-relay/pairing/rel
 import { deriveRelayHostId } from '../../mobile-cloud-relay/director/relay-http-client'
 import { STATUS_METHODS } from '../methods/host-management/status'
 import { PAIRING_METHODS } from '../methods/pairing/pairing'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { CloudRelayTransport } from '../transports/relay-transport'
-import { OrcaRuntimeRpcServer } from '../server/runtime-rpc'
+import { LoftRuntimeRpcServer } from '../server/runtime-rpc'
 import { burst, ticks } from './one-link-burst-streams.test-fixtures'
 import { startRelayProtocolCellStandIn } from './relay-protocol-cell-stand-in'
 import { controlLinkOptions } from '../../../ipc/runtime-environments/connections/runtime-environment-relay-link'
@@ -56,14 +56,14 @@ export async function startHostOverRelay(
     resolveRelay?: Parameters<typeof relayRuntimeChannelOpener>[1]['resolveRelay']
     /** The Relay device a dial lands on; the desktop's pairing unless a test names another. */
     relayDeviceId?: () => string
-    runtime?: OrcaRuntimeService
-    methods?: ConstructorParameters<typeof OrcaRuntimeRpcServer>[0]['methods']
+    runtime?: LoftRuntimeService
+    methods?: ConstructorParameters<typeof LoftRuntimeRpcServer>[0]['methods']
   } = {}
 ) {
   vi.stubEnv('ORCA_TEST_RUNTIME_RELAY_PAIRING', '1')
   const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-link-'))
-  const server = new OrcaRuntimeRpcServer({
-    runtime: options.runtime ?? new OrcaRuntimeService(),
+  const server = new LoftRuntimeRpcServer({
+    runtime: options.runtime ?? new LoftRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0,

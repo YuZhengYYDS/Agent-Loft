@@ -7,40 +7,40 @@ import { createElectronHomeIsolation } from '../electron-fixtures/electron-home-
 
 const execFileAsync = promisify(execFile)
 const RUNTIME_METADATA_FILE = 'orca-runtime.json'
-let orcaDevUserDataPath: string | null = null
-let orcaServeProcess: ChildProcess | null = null
-let orcaServeStdout = ''
-let orcaServeStderr = ''
+let loftDevUserDataPath: string | null = null
+let loftServeProcess: ChildProcess | null = null
+let loftServeStdout = ''
+let loftServeStderr = ''
 
 export type CliResult = {
   stdout: string
   stderr: string
 }
 
-type RunOrcaCliOptions = {
+type RunLoftCliOptions = {
   retryMissingRuntimeMetadata?: boolean
 }
 
-export async function runOrcaCli(
+export async function runLoftCli(
   args: string[],
-  options: RunOrcaCliOptions = {}
+  options: RunLoftCliOptions = {}
 ): Promise<CliResult> {
   try {
-    return await runOrcaCliOnce(args)
+    return await runLoftCliOnce(args)
   } catch (error) {
     if (
       options.retryMissingRuntimeMetadata !== false &&
       isMissingRuntimeMetadataError(args, error)
     ) {
       // Windows can lose the dev runtime while launching the fixture app; reopen once before the desktop action.
-      await ensureOrcaRuntimeLaunched()
-      return await runOrcaCliOnce(args)
+      await ensureLoftRuntimeLaunched()
+      return await runLoftCliOnce(args)
     }
     throw error
   }
 }
 
-async function runOrcaCliOnce(args: string[]): Promise<CliResult> {
+async function runLoftCliOnce(args: string[]): Promise<CliResult> {
   const devCli = join(process.cwd(), 'config/scripts/development/launch/loft-dev.mjs')
   const command = process.env.ORCA_COMPUTER_CLI ?? process.execPath
   const cliArgs = process.env.ORCA_COMPUTER_CLI ? args : [devCli, ...args]
@@ -62,21 +62,21 @@ async function runOrcaCliOnce(args: string[]): Promise<CliResult> {
   }
 }
 
-export async function ensureOrcaRuntimeLaunched(): Promise<void> {
+export async function ensureLoftRuntimeLaunched(): Promise<void> {
   if (!process.env.ORCA_COMPUTER_CLI && process.platform === 'win32') {
-    await ensureOrcaRuntimeServed()
+    await ensureLoftRuntimeServed()
     return
   }
-  await runOrcaCli(['open', '--json'], { retryMissingRuntimeMetadata: false })
-  await waitForOrcaRuntimeReady()
+  await runLoftCli(['open', '--json'], { retryMissingRuntimeMetadata: false })
+  await waitForLoftRuntimeReady()
 }
 
-export async function stopOrcaRuntime(): Promise<void> {
-  const processToStop = orcaServeProcess
+export async function stopLoftRuntime(): Promise<void> {
+  const processToStop = loftServeProcess
   if (!processToStop?.pid) {
     return
   }
-  orcaServeProcess = null
+  loftServeProcess = null
   if (process.platform === 'win32') {
     try {
       await execFileAsync('taskkill.exe', ['/PID', String(processToStop.pid), '/T', '/F'])
@@ -92,16 +92,16 @@ export function parseJsonOutput<T>(stdout: string): T {
   return JSON.parse(stdout) as T
 }
 
-async function getComputerE2eOrcaDevUserDataPath(): Promise<string> {
-  if (!orcaDevUserDataPath) {
+async function getComputerE2eLoftDevUserDataPath(): Promise<string> {
+  if (!loftDevUserDataPath) {
     // Use a fresh profile so a retained dev runtime cannot execute stale provider code.
-    orcaDevUserDataPath = await mkdtemp(join(tmpdir(), 'orca-computer-runtime-'))
+    loftDevUserDataPath = await mkdtemp(join(tmpdir(), 'orca-computer-runtime-'))
   }
-  return orcaDevUserDataPath
+  return loftDevUserDataPath
 }
 
-async function waitForOrcaRuntimeReady(): Promise<void> {
-  const userDataPath = await getComputerE2eOrcaDevUserDataPath()
+async function waitForLoftRuntimeReady(): Promise<void> {
+  const userDataPath = await getComputerE2eLoftDevUserDataPath()
   const metadataPath = join(userDataPath, RUNTIME_METADATA_FILE)
   const deadline = Date.now() + 15000
   let lastError: unknown = null
@@ -111,7 +111,7 @@ async function waitForOrcaRuntimeReady(): Promise<void> {
       await access(metadataPath)
       const status = parseJsonOutput<{
         result: { runtime: { reachable: boolean } }
-      }>((await runOrcaCli(['status', '--json'], { retryMissingRuntimeMetadata: false })).stdout)
+      }>((await runLoftCli(['status', '--json'], { retryMissingRuntimeMetadata: false })).stdout)
       if (status.result.runtime.reachable) {
         return
       }
@@ -123,8 +123,8 @@ async function waitForOrcaRuntimeReady(): Promise<void> {
 
   const detail = [
     lastError instanceof Error ? `Last error: ${lastError.message}` : null,
-    orcaServeStdout.trim() ? `serve stdout: ${orcaServeStdout.trim()}` : null,
-    orcaServeStderr.trim() ? `serve stderr: ${orcaServeStderr.trim()}` : null
+    loftServeStdout.trim() ? `serve stdout: ${loftServeStdout.trim()}` : null,
+    loftServeStderr.trim() ? `serve stderr: ${loftServeStderr.trim()}` : null
   ]
     .filter(Boolean)
     .join(' ')
@@ -135,35 +135,35 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function ensureOrcaRuntimeServed(): Promise<void> {
-  if (!orcaServeProcess || orcaServeProcess.exitCode !== null) {
+async function ensureLoftRuntimeServed(): Promise<void> {
+  if (!loftServeProcess || loftServeProcess.exitCode !== null) {
     const devCli = join(process.cwd(), 'config/scripts/development/launch/loft-dev.mjs')
     const env = await createComputerE2ERuntimeEnv()
-    orcaServeStdout = ''
-    orcaServeStderr = ''
-    orcaServeProcess = spawn(process.execPath, [devCli, 'serve', '--no-pairing', '--json'], {
+    loftServeStdout = ''
+    loftServeStderr = ''
+    loftServeProcess = spawn(process.execPath, [devCli, 'serve', '--no-pairing', '--json'], {
       env,
       windowsHide: true
     })
-    orcaServeProcess.stdout?.on('data', (chunk) => {
-      orcaServeStdout += String(chunk)
+    loftServeProcess.stdout?.on('data', (chunk) => {
+      loftServeStdout += String(chunk)
     })
-    orcaServeProcess.stderr?.on('data', (chunk) => {
-      orcaServeStderr += String(chunk)
+    loftServeProcess.stderr?.on('data', (chunk) => {
+      loftServeStderr += String(chunk)
     })
-    orcaServeProcess.once('exit', () => {
-      orcaServeProcess = null
+    loftServeProcess.once('exit', () => {
+      loftServeProcess = null
     })
     process.once('exit', () => {
-      orcaServeProcess?.kill()
+      loftServeProcess?.kill()
     })
   }
-  await waitForOrcaRuntimeReady()
+  await waitForLoftRuntimeReady()
 }
 
 async function createComputerE2ERuntimeEnv(): Promise<NodeJS.ProcessEnv> {
   const userDataDir =
-    process.env.ORCA_DEV_USER_DATA_PATH ?? (await getComputerE2eOrcaDevUserDataPath())
+    process.env.ORCA_DEV_USER_DATA_PATH ?? (await getComputerE2eLoftDevUserDataPath())
   // Strip ELECTRON_RUN_AS_NODE or the Electron child runs as plain Node.
   const { ELECTRON_RUN_AS_NODE: _electronRunAsNode, ...inheritedEnv } = process.env
   void _electronRunAsNode

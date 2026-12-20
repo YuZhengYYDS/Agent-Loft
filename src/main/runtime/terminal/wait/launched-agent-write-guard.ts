@@ -1,18 +1,18 @@
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import type { LaunchedAgentForeground } from './launched-agent-foreground'
 
 const SHELL_RETURN_MARKERS = ['\x1b[?2004', '\x1b]133;'] as const
 const MARKER_CARRY_CHARS = Math.max(...SHELL_RETURN_MARKERS.map((marker) => marker.length)) - 1
 
 export type LaunchedAgentWriteGuardRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   'readLaunchedAgentForeground' | 'subscribeToTerminalData'
 > &
   Partial<
     Pick<
-      OrcaRuntimeService,
+      LoftRuntimeService,
       | 'launchedAgentHostProvesAgent'
       | 'launchedAgentHostProvesShellAlone'
       | 'launchedAgentTerminalIdentity'

@@ -1,5 +1,5 @@
 import type { PluginCatalogRelease } from '../catalog/plugin-catalog-release'
-import { satisfiesOrcaEngineRange } from './plugin-manifest'
+import { satisfiesLoftEngineRange } from './plugin-manifest'
 import { OLD_PLUGIN_ENGINES_MESSAGE, usesOnlyOldPluginEngines } from './plugin-sdk-names'
 
 /** Newest manifest format this build reads. */
@@ -21,7 +21,7 @@ export function pluginManifestCompatibilityError(raw: unknown, hostVersion: stri
       : undefined
   // Why only the leading floor: a later range grammar (`>=1.6.0 <2`) must still name the gap here.
   const floor = typeof range === 'string' ? /^\s*(>=\d+\.\d+\.\d+)/.exec(range)?.[1] : undefined
-  if (typeof range === 'string' && floor && !satisfiesOrcaEngineRange(hostVersion, floor)) {
+  if (typeof range === 'string' && floor && !satisfiesLoftEngineRange(hostVersion, floor)) {
     return `requires Agent Loft ${range} (this is ${hostVersion})`
   }
   const version = 'manifestVersion' in raw ? raw.manifestVersion : undefined
@@ -41,7 +41,7 @@ export function pluginCatalogReleaseCompatibilityError(
   release: PluginCatalogRelease,
   hostVersion: string
 ): string | null {
-  return satisfiesOrcaEngineRange(hostVersion, `>=${release.minimumOrca}`)
+  return satisfiesLoftEngineRange(hostVersion, `>=${release.minimumLoft}`)
     ? null
-    : `requires Orca >=${release.minimumOrca} (this is ${hostVersion})`
+    : `requires Orca >=${release.minimumLoft} (this is ${hostVersion})`
 }

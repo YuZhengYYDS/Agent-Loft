@@ -1,6 +1,6 @@
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { OWNER_ACTS_FOR } from '../../shared/bots/bot-acts-for'
-import { OrcaRuntimeService } from '../runtime/loft-runtime'
+import { LoftRuntimeService } from '../runtime/loft-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { botMessageBody } from './bot-run-message-body'
 import { createBotTurnContext } from './bot-turn-context'
@@ -27,7 +27,7 @@ it.each(['plan', 'launchUpdate'] as const)(
     const db = new OrchestrationDb(':memory:')
     onTestFinished(() => db.close())
     db.recordBotConversationActsFor('home', { actsFor: [...OWNER_ACTS_FOR] })
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LoftRuntimeService(null)
     runtime.setOrchestrationDb(db)
     const context = createBotTurnContext(
       { readText: async () => null, replaceText: async () => false, writeText: async () => false },

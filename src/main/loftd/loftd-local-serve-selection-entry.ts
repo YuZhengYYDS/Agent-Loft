@@ -3,10 +3,10 @@ import { join } from 'node:path'
 import process from 'node:process'
 import {
   formatServeRuntimeSelection,
-  ORCAD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS
+  LOFTD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS
 } from '../../shared/remote-runtime/serve-supervisor/loftd-local-serve-selection'
 import { selectServeRuntime } from './serve-startup/loftd-local-serve-selection'
-import { pruneDesktopOrcadArtifactCache } from './artifact-slots/loftd-artifact-cache-retention'
+import { pruneDesktopLoftdArtifactCache } from './artifact-slots/loftd-artifact-cache-retention'
 import { findAppImageNodeRuntime } from '../node-runtime/appimage-bundled-node-runtime'
 
 function flagValue(argv: readonly string[], flag: string): string | null {
@@ -31,7 +31,7 @@ async function run(argv: readonly string[]): Promise<void> {
     bundledNodeRuntime: findAppImageNodeRuntime(process.resourcesPath)
   })
   // orcad skips desktop startup, so bound the slot cache here too.
-  await pruneDesktopOrcadArtifactCache(
+  await pruneDesktopLoftdArtifactCache(
     userDataPath,
     selection.kind === 'orcad' ? [selection.version] : []
   ).catch(() => [])

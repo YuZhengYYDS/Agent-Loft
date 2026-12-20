@@ -1,12 +1,12 @@
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useOrcaProfileAuthStatusRefresh } from '@/components/loft-profiles/use-loft-profile-auth-status-refresh'
+import { useLoftProfileAuthStatusRefresh } from '@/components/loft-profiles/use-loft-profile-auth-status-refresh'
 import { useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../loft-profiles/LoftSignInProgress'
+import { LoftSignInButton, LoftSignInWaitNotice } from '../../../loft-profiles/LoftSignInProgress'
 import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
 import {
   getHostSettingUnsupportedNote,
@@ -82,7 +82,7 @@ export function ShareSkillsSettingsPane({
     )
   }
 
-  useOrcaProfileAuthStatusRefresh()
+  useLoftProfileAuthStatusRefresh()
 
   const steps: HowToStep[] = [
     {
@@ -175,13 +175,13 @@ export function ShareSkillsSettingsPane({
               </p>
             </div>
             {!isWebClient ? (
-              <OrcaSignInButton size="sm" disabled={authStatus?.configured !== true}>
+              <LoftSignInButton size="sm" disabled={authStatus?.configured !== true}>
                 {authStatus?.state === 'reconnect-required'
                   ? t('auto.components.settings.shareSkills.signInAgain', 'Sign in again')
                   : t('auto.components.settings.shareSkills.signIn', 'Sign in to Agent Loft')}
-              </OrcaSignInButton>
+              </LoftSignInButton>
             ) : null}
-            {!isWebClient ? <OrcaSignInWaitNotice className="basis-full" /> : null}
+            {!isWebClient ? <LoftSignInWaitNotice className="basis-full" /> : null}
           </section>
         ) : null}
 

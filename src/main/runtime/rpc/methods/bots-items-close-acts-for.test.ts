@@ -5,7 +5,7 @@ import type { AgentJournalRenderItem } from '../../../../shared/agent-session/jo
 import type { BotRequestAsker } from '../../../../shared/bots/bot-acts-for'
 import { BotItemsStore } from '../../../bots/bot-items-store'
 import { journalCloseLabel } from '../../../bots/bot-memory-journal'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { closingChatActsFor } from './bots-items-close-acts-for'
 import { readBotTurnStart } from './orchestration/messaging/bot-turn-origin'
@@ -82,7 +82,7 @@ const db = {
   getBotRequest: () => undefined
 } as unknown as OrchestrationDb
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the add-time read reads only the seam and its host.
-const runtime = { getExternalConversationSeam: () => null } as unknown as OrcaRuntimeService
+const runtime = { getExternalConversationSeam: () => null } as unknown as LoftRuntimeService
 const items = {
   store: () => ({ madeActsFor: async (uid: string) => store.madeActsFor(uid) })
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { buildSystemSshPortForwardArgs } from './system-ssh-forward-process'
 import {
-  findOrphanedOrcaSshForward,
+  findOrphanedLoftSshForward,
   type SshForwardProcessRow
 } from './system-ssh-orphaned-forward'
 
@@ -88,11 +88,11 @@ describe('findOrphanedOrcaSshForward', () => {
       const otherKeepAlive = parentlessSsh(otherKeepAliveArgs, platform)
       const duplicatedPair = parentlessSsh(duplicatedPairArgs, platform)
 
-      expect(findOrphanedOrcaSshForward([preKeepAlive], forwardArgs(target), platform)).toBe(
+      expect(findOrphanedLoftSshForward([preKeepAlive], forwardArgs(target), platform)).toBe(
         preKeepAlive
       )
-      expect(findOrphanedOrcaSshForward([otherKeepAlive], forwardArgs(target), platform)).toBeNull()
-      expect(findOrphanedOrcaSshForward([duplicatedPair], forwardArgs(target), platform)).toBeNull()
+      expect(findOrphanedLoftSshForward([otherKeepAlive], forwardArgs(target), platform)).toBeNull()
+      expect(findOrphanedLoftSshForward([duplicatedPair], forwardArgs(target), platform)).toBeNull()
     }
   })
 
@@ -100,7 +100,7 @@ describe('findOrphanedOrcaSshForward', () => {
     for (const platform of PLATFORMS) {
       const preKeepAlive = parentlessSsh(PRE_KEEPALIVE_PROXY_ARGS, platform)
 
-      expect(findOrphanedOrcaSshForward([preKeepAlive], forwardArgs(proxyTarget), platform)).toBe(
+      expect(findOrphanedLoftSshForward([preKeepAlive], forwardArgs(proxyTarget), platform)).toBe(
         preKeepAlive
       )
     }

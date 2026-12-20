@@ -2,49 +2,49 @@ import { ipcRenderer } from 'electron'
 import { subscribeToIpc } from '../subscribe-to-ipc'
 import type { PreloadApi } from '../../api-types'
 import {
-  ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
-  ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL
+  LOFT_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
+  LOFT_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL
 } from '../../../shared/loft-profiles/loft-profile-channels'
 import type {
-  OrcaCloudSignInProgress,
-  OrcaProfileListResult,
-  SwitchOrcaProfileResult,
-  TransferOrcaProfileProjectResult
+  LoftCloudSignInProgress,
+  LoftProfileListResult,
+  SwitchLoftProfileResult,
+  TransferLoftProfileProjectResult
 } from '../../../shared/loft-profiles/loft-profiles'
 import { prepareAndInvokeAppRestart } from '../../renderer/restart/renderer-restart-wiring'
 import { awaitBeforeUnloadCheckpoint } from '../../renderer/renderer-runtime'
 
-export const orcaProfilesApi = {
+export const loftProfilesApi = {
   initialManagedDevice: process.argv.includes('--orca-managed-device'),
   list: () => ipcRenderer.invoke('orcaProfiles:list'),
   authStatus: () => ipcRenderer.invoke('orcaProfiles:authStatus'),
   onAuthStatusChanged: (callback: () => void): (() => void) => {
     const listener = (): void => callback()
-    return subscribeToIpc(ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL, listener)
+    return subscribeToIpc(LOFT_PROFILE_AUTH_STATUS_CHANGED_CHANNEL, listener)
   },
   onSignInProgressChanged: (
-    callback: (progress: OrcaCloudSignInProgress | null) => void
+    callback: (progress: LoftCloudSignInProgress | null) => void
   ): (() => void) => {
-    const listener = (_event: unknown, progress: OrcaCloudSignInProgress | null): void =>
+    const listener = (_event: unknown, progress: LoftCloudSignInProgress | null): void =>
       callback(progress)
-    return subscribeToIpc(ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, listener)
+    return subscribeToIpc(LOFT_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, listener)
   },
   createLocal: (args) => ipcRenderer.invoke('orcaProfiles:createLocal', args),
   createCloudLinked: (args) => ipcRenderer.invoke('orcaProfiles:createCloudLinked', args),
   switchProfile: (args) =>
     prepareAndInvokeAppRestart(
       window,
-      (): Promise<SwitchOrcaProfileResult> => ipcRenderer.invoke('orcaProfiles:switch', args),
+      (): Promise<SwitchLoftProfileResult> => ipcRenderer.invoke('orcaProfiles:switch', args),
       awaitBeforeUnloadCheckpoint,
       (result) => result.status !== 'already-active'
     ),
   transferProject: async (args) => {
-    const invoke = (): Promise<TransferOrcaProfileProjectResult> =>
+    const invoke = (): Promise<TransferLoftProfileProjectResult> =>
       ipcRenderer.invoke('orcaProfiles:transferProject', args)
     if (args.mode !== 'move') {
       return invoke()
     }
-    const current: OrcaProfileListResult = await ipcRenderer.invoke('orcaProfiles:list')
+    const current: LoftProfileListResult = await ipcRenderer.invoke('orcaProfiles:list')
     if (args.sourceProfileId !== current.activeProfileId) {
       return invoke()
     }

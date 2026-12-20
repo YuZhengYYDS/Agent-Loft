@@ -1,6 +1,6 @@
 /** Use kernel boot ID and /proc start ticks for distro/process identity; wall-clock jumps after host sleep can misidentify live processes (microsoft/WSL#4179/#10006). */
-import type { OrcadProcessIncarnation } from '../../loftd/instance-lock/loftd-process-start-time'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
+import type { LoftdProcessIncarnation } from '../../loftd/instance-lock/loftd-process-start-time'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 
 export type WslGuestIdentity = {
@@ -14,9 +14,9 @@ const SECTION = '--orca-identity--'
 const IDENTITY_TIMEOUT_MS = 10_000
 
 /** One exec, so a classification never mixes two distro incarnations. */
-export function wslGuestIdentityCommand(orcadPid: number | null): string {
+export function wslGuestIdentityCommand(loftdPid: number | null): string {
   return wslGuestIdentityShellCommand(
-    orcadPid !== null && Number.isSafeInteger(orcadPid) && orcadPid > 0 ? String(orcadPid) : null
+    loftdPid !== null && Number.isSafeInteger(loftdPid) && loftdPid > 0 ? String(loftdPid) : null
   )
 }
 
@@ -59,19 +59,19 @@ export function parseWslGuestIdentity(output: string): WslGuestIdentity | null {
   if (!/^[0-9a-f-]{36}$/i.test(bootId) || !initTicks) {
     return null
   }
-  const orcadStat = sections[2].trim()
-  const orcadPid = orcadStat ? procStatPid(orcadStat) : null
-  const orcadTicks = orcadStat ? procStatStartTicks(orcadStat) : null
+  const loftdStat = sections[2].trim()
+  const loftdPid = loftdStat ? procStatPid(loftdStat) : null
+  const loftdTicks = loftdStat ? procStatStartTicks(loftdStat) : null
   return {
     distroInstance: `${bootId.toLowerCase()}:${initTicks}`,
-    orcad: orcadPid && orcadTicks ? `${orcadPid}:${orcadTicks}` : null
+    orcad: loftdPid && loftdTicks ? `${loftdPid}:${loftdTicks}` : null
   }
 }
 
 /** The asked-for PID's identity in the form orcad's instance lock records; null when it is gone. */
-export function wslGuestOrcadIncarnation(
+export function wslGuestLoftdIncarnation(
   identity: WslGuestIdentity
-): OrcadProcessIncarnation | null {
+): LoftdProcessIncarnation | null {
   const linuxStartTicks = identity.orcad?.split(':')[1]
   const bootId = identity.distroInstance.split(':')[0]
   return linuxStartTicks && bootId ? { linuxStartTicks, bootId } : null
@@ -79,12 +79,12 @@ export function wslGuestOrcadIncarnation(
 
 /** null when the guest could not answer: that is unverifiable, never evidence of an exit. */
 export async function readWslGuestIdentity(
-  conn: OrcadHostTransport,
-  orcadPid: number | null
+  conn: LoftdHostTransport,
+  loftdPid: number | null
 ): Promise<WslGuestIdentity | null> {
   try {
     return parseWslGuestIdentity(
-      await execCommand(conn, wslGuestIdentityCommand(orcadPid), {
+      await execCommand(conn, wslGuestIdentityCommand(loftdPid), {
         timeoutMs: IDENTITY_TIMEOUT_MS
       })
     )

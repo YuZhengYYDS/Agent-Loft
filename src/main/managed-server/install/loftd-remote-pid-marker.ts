@@ -1,7 +1,7 @@
 // A slot's PID marker can be empty or garbled after a crash; these shell pieces write it safely and judge it fail-closed (#51014).
 
 /** Shell that records `value` at `path` via temp file and rename, so an interrupted write leaves no empty marker. */
-export function writeOrcadPidAtomicallyCommand(value: string, path: string): string {
+export function writeLoftdPidAtomicallyCommand(value: string, path: string): string {
   return `echo ${value} > "${path}.tmp" && mv -f "${path}.tmp" "${path}"`
 }
 

@@ -93,12 +93,12 @@ const {
   assertPackagedWindowsRegistryAddon
 } = require('./scripts/native-build/windows/windows-registry-contract.cjs')
 const {
-  assertOrcadTemplateBuilt,
-  finalizePackagedOrcadTemplate,
-  orcadTemplateExtraResource,
-  orcadTemplateNodeModulesExtraResource,
-  orcadTemplateMacEntitlements,
-  orcadTemplateMacSignIgnore
+  assertLoftdTemplateBuilt,
+  finalizePackagedLoftdTemplate,
+  loftdTemplateExtraResource,
+  loftdTemplateNodeModulesExtraResource,
+  loftdTemplateMacEntitlements,
+  loftdTemplateMacSignIgnore
 } = require('./scripts/loftd-distribution/template/packaged-loftd-template.cjs')
 const {
   verifySkillsCliRuntime
@@ -230,18 +230,18 @@ const emojiShortcodeDatasetResource = {
 }
 // The native dependency rebuild runs after beforePack and replaces node-pty/build.
 const journalFileLockBuildDir = 'native/journal-file-lock/.build'
-const orcaSidecarBuildDir = 'native/orca-sidecar/.build'
-const orcaTerminalHostBuildDir = 'native/orca-terminal-host/.build'
+const loftSidecarBuildDir = 'native/orca-sidecar/.build'
+const loftTerminalHostBuildDir = 'native/orca-terminal-host/.build'
 function createPlatformRustHelperResources(platform) {
   const exe = platform === 'win32' ? '.exe' : ''
   return [
     {
-      from: `${orcaSidecarBuildDir}/${platform}-\${arch}`,
+      from: `${loftSidecarBuildDir}/${platform}-\${arch}`,
       to: 'bin',
       filter: [`orca-sidecar${exe}`]
     },
     {
-      from: `${orcaTerminalHostBuildDir}/${platform}-\${arch}`,
+      from: `${loftTerminalHostBuildDir}/${platform}-\${arch}`,
       to: 'bin',
       filter: [`orca-terminal-host${exe}`]
     }
@@ -255,8 +255,8 @@ const commonExtraResources = [
     filter: ['journal-file-lock', 'journal-file-lock.exe']
   },
   relayExtraResource,
-  orcadTemplateExtraResource,
-  orcadTemplateNodeModulesExtraResource,
+  loftdTemplateExtraResource,
+  loftdTemplateNodeModulesExtraResource,
   ...bundledRipgrepExtraResources,
   bundledPluginResources,
   pluginAuthorTypingsResources,
@@ -340,7 +340,7 @@ const macUsageDescriptions = {
   ...MACOS_FOLDER_USAGE_DESCRIPTIONS
 }
 // Developer ID team that signs every release-channel mac build.
-const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
+const LOFT_MAC_TEAM_ID = '6CX3WHS9HZ'
 
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
@@ -512,15 +512,15 @@ module.exports = {
     context,
     mobileWebBundleDir = MOBILE_WEB_BUNDLE_DIR,
     ensureWaylandClipboard = ensureBundledWaylandClipboard,
-    orcadTemplateDir = join(__dirname, '..', orcadTemplateExtraResource.from),
+    loftdTemplateDir = join(__dirname, '..', loftdTemplateExtraResource.from),
     ensureProviderExec = ensureBundledProviderExec
   ) => {
     // The template is the server every SSH host gets, so a dark test template must never ship.
-    assertNotDarkBuild([join(__dirname, '..', 'out', 'main'), mobileWebBundleDir, orcadTemplateDir])
+    assertNotDarkBuild([join(__dirname, '..', 'out', 'main'), mobileWebBundleDir, loftdTemplateDir])
     assertPackagedNativeVariantsInstalled(context.electronPlatformName, context.arch)
     assertBundledRipgrepInstalled()
     assertProcessHostOutputBuilt()
-    assertOrcadTemplateBuilt()
+    assertLoftdTemplateBuilt()
     assertMobileWebBundleBuilt(mobileWebBundleDir)
     if (context.electronPlatformName === 'linux') {
       ensureWaylandClipboard(context.arch)
@@ -543,15 +543,15 @@ module.exports = {
           )
         }
       ),
-      import('./scripts/native-build/build-loft-sidecar.mjs').then(({ buildOrcaSidecar }) => {
+      import('./scripts/native-build/build-loft-sidecar.mjs').then(({ buildLoftSidecar }) => {
         const sidecarName =
           context.electronPlatformName === 'win32' ? 'orca-sidecar.exe' : 'orca-sidecar'
         const arch = normalizeElectronArchitecture(context.arch)
-        buildOrcaSidecar(
+        buildLoftSidecar(
           join(
             __dirname,
             '..',
-            orcaSidecarBuildDir,
+            loftSidecarBuildDir,
             `${context.electronPlatformName}-${arch}`,
             sidecarName
           ),
@@ -563,17 +563,17 @@ module.exports = {
         )
       }),
       import('./scripts/native-build/build-loft-terminal-host.mjs').then(
-        ({ buildOrcaTerminalHost }) => {
+        ({ buildLoftTerminalHost }) => {
           const binName =
             context.electronPlatformName === 'win32'
               ? 'orca-terminal-host.exe'
               : 'orca-terminal-host'
           const arch = normalizeElectronArchitecture(context.arch)
-          buildOrcaTerminalHost(
+          buildLoftTerminalHost(
             join(
               __dirname,
               '..',
-              orcaTerminalHostBuildDir,
+              loftTerminalHostBuildDir,
               `${context.electronPlatformName}-${arch}`,
               binName
             ),
@@ -756,14 +756,14 @@ module.exports = {
         )
       }
     }
-    const { signedDarwinRipgrep } = await finalizePackagedOrcadTemplate(resourcesDir, {
+    const { signedDarwinRipgrep } = await finalizePackagedLoftdTemplate(resourcesDir, {
       platform: context.electronPlatformName,
       signMacBinary: (path) =>
         signMacStandaloneHelper(
           path,
           'orcad template binary',
           context.packager,
-          orcadTemplateMacEntitlements(
+          loftdTemplateMacEntitlements(
             path,
             resolve(__dirname, '../resources/build/entitlements.mac.plist')
           )
@@ -793,9 +793,9 @@ module.exports = {
         'journal file lock',
         context.packager
       )
-      const orcaSidecarBin = join(resourcesDir, 'bin', 'orca-sidecar')
-      if (existsSync(orcaSidecarBin)) {
-        await signMacStandaloneHelper(orcaSidecarBin, 'orca sidecar', context.packager)
+      const loftSidecarBin = join(resourcesDir, 'bin', 'orca-sidecar')
+      if (existsSync(loftSidecarBin)) {
+        await signMacStandaloneHelper(loftSidecarBin, 'orca sidecar', context.packager)
       }
       await signMacStandaloneHelper(packagedTerminalHostBin, 'orca terminal host', context.packager)
       // Strip unreachable foreign CPU slices from host-macOS fat binaries before signing.
@@ -945,7 +945,7 @@ module.exports = {
       : {}),
     signIgnore: [
       ...bundledRipgrepMacSignIgnore,
-      ...orcadTemplateMacSignIgnore,
+      ...loftdTemplateMacSignIgnore,
       // afterPack signs it before the orcad template hashes it.
       '/Contents/Resources/agent-browser-darwin-[^/]+$',
       // afterPack signs this permission-free nested app before sealing the outer bundle.
@@ -1241,7 +1241,7 @@ async function packageMacTerminalHost(appPath, context) {
     appPath,
     arch,
     usageDescriptions: macUsageDescriptions,
-    expectedTeamId: isMacRelease ? ORCA_MAC_TEAM_ID : null
+    expectedTeamId: isMacRelease ? LOFT_MAC_TEAM_ID : null
   })
 }
 

@@ -6,7 +6,7 @@ import {
   isPairedMobileDevice,
   isSupersededMobileTokenRow,
   type DeviceEntry,
-  type DeviceOrcaAccount,
+  type DeviceLoftAccount,
   type PairedDeviceTypist
 } from './pairing/device-entry'
 import type { PairedDevicesChange } from './pairing/device-registry-store'
@@ -203,7 +203,7 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
   /** Who typed a paired device's message; see `pairedDeviceTypistOf`. */
   pairedDeviceTypist(
     deviceId: string,
-    connectionClaim?: DeviceOrcaAccount | null
+    connectionClaim?: DeviceLoftAccount | null
   ): PairedDeviceTypist | null {
     // A shared agent's teammate (their desktop or its phone) types as the account the share names,
     // in another teammate's workspace too.
@@ -227,10 +227,10 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
   protected desktopAccountSelf(
     device: Pick<DeviceEntry, 'deviceId' | 'scope'>,
     connectionId: string
-  ): Pick<DeviceSelfRpcContext, 'declareOrcaAccount' | 'orcaAccount' | 'clientInstanceId'> {
+  ): Pick<DeviceSelfRpcContext, 'declareLoftAccount' | 'loftAccount' | 'clientInstanceId'> {
     return {
-      declareOrcaAccount: (account, clientInstanceId) => {
-        this.deviceRegistry?.setOrcaAccount(device.deviceId, account)
+      declareLoftAccount: (account, clientInstanceId) => {
+        this.deviceRegistry?.setLoftAccount(device.deviceId, account)
         if (device.scope === 'runtime') {
           this.declaredDesktopClients.declareAccount(connectionId, {
             deviceId: device.deviceId,
@@ -239,7 +239,7 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
           })
         }
       },
-      orcaAccount: () => this.declaredDesktopClients.accountOf(connectionId),
+      loftAccount: () => this.declaredDesktopClients.accountOf(connectionId),
       clientInstanceId: () => this.declaredDesktopClients.instanceOf(connectionId)
     }
   }

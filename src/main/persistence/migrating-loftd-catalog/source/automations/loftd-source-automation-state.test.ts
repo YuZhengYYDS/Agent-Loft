@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
-import type { OrcadMigrationCatalogPayload } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationCatalogPayload } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 import { getDefaultPersistedState } from '../../../../../shared/loft-profiles/constants'
-import { collectOrcadMigrationSourceAutomationState } from './loftd-source-automation-state'
+import { collectLoftdMigrationSourceAutomationState } from './loftd-source-automation-state'
 
 const automation: Automation = {
   id: 'a-1',
@@ -54,7 +54,7 @@ const run = (id: string, status: AutomationRun['status']): AutomationRun => ({
   createdAt: 10
 })
 
-const catalog: OrcadMigrationCatalogPayload = {
+const catalog: LoftdMigrationCatalogPayload = {
   repositories: [
     {
       id: 'repo-1',
@@ -74,7 +74,7 @@ function inspect(runs: AutomationRun[]) {
     automations: [automation],
     automationRuns: runs
   }
-  return collectOrcadMigrationSourceAutomationState(
+  return collectLoftdMigrationSourceAutomationState(
     state,
     {
       kind: 'local-wsl',

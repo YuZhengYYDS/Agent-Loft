@@ -6,7 +6,7 @@ import {
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
 } from '../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import { OrcaRuntimeService } from '../../../../../loft-runtime'
+import { LoftRuntimeService } from '../../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { peerCoordinatorCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
@@ -780,7 +780,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
   it('resolves the live renamed server name through a real runtime-bound method call', async () => {
     const db = new OrchestrationDb(':memory:')
     activeDb = db
-    const runtime = new OrcaRuntimeService(null, undefined, {
+    const runtime = new LoftRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: {
         resolve: async () => ({
           environmentId: 'env_renamed',

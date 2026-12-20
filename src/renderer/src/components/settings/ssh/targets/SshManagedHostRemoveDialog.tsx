@@ -1,5 +1,5 @@
 import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
-import { getManagedOrcadClaimEnvironmentIds } from '../../../../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
+import { getManagedLoftdClaimEnvironmentIds } from '../../../../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
@@ -14,9 +14,9 @@ import {
 
 /** Main refuses to remove a host its managed server still holds; only Stop or Forget frees it. */
 export function isManagedServerSshHost(
-  target: Pick<SshTarget, 'orcadFence' | 'orcadProvisioning'>
+  target: Pick<SshTarget, 'loftdFence' | 'loftdProvisioning'>
 ): boolean {
-  return target.orcadFence !== undefined || target.orcadProvisioning !== undefined
+  return target.loftdFence !== undefined || target.loftdProvisioning !== undefined
 }
 
 /**
@@ -24,7 +24,7 @@ export function isManagedServerSshHost(
  * First setup never claims a host with direct workspaces, so those mean a conversion still needs them.
  */
 export function refusesManagedSshHostRemoval(
-  target: Pick<SshTarget, 'orcadFence' | 'orcadProvisioning'>,
+  target: Pick<SshTarget, 'loftdFence' | 'loftdProvisioning'>,
   hasDirectWorkspaces: boolean
 ): boolean {
   const { runtimeEnvironmentCatalogHydrated, runtimeEnvironments } = useAppStore.getState()
@@ -32,7 +32,7 @@ export function refusesManagedSshHostRemoval(
     isManagedServerSshHost(target) &&
     (hasDirectWorkspaces ||
       !runtimeEnvironmentCatalogHydrated ||
-      getManagedOrcadClaimEnvironmentIds(target).some((id) =>
+      getManagedLoftdClaimEnvironmentIds(target).some((id) =>
         runtimeEnvironments.some((environment) => environment.id === id)
       ))
   )

@@ -1,4 +1,4 @@
-import { isWslHostOrcadProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { isWslHostLoftdProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { resolveGuestNativeAgentCommand } from '../../../codex-cli/command'
 import {
   isWindowsOnlyAgentCommand,
@@ -10,7 +10,7 @@ import {
   getTuiAgentLaunchCommand,
   TUI_AGENT_CONFIG
 } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import { getOrcaCliCommandNameForPlatform } from '../../../../shared/cli/orca-cli-command-name'
+import { getLoftCliCommandNameForPlatform } from '../../../../shared/cli/orca-cli-command-name'
 import { hasExplicitTuiLaunchCommand } from '../../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   quoteStartupArg,
@@ -88,7 +88,7 @@ export function resolveWslHostAgentResumeInputs<
 
 function appliesOnWslHost(args: WslHostAgentCommandArgs, probe: WslHostAgentProbe): boolean {
   return (
-    (probe.isWslHost ?? isWslHostOrcadProcess()) &&
+    (probe.isWslHost ?? isWslHostLoftdProcess()) &&
     !args.isRemote &&
     !hasExplicitTuiLaunchCommand({ agentCmdOverrides: args.cmdOverrides }, args.agent)
   )
@@ -115,7 +115,7 @@ function resolveWslHostStockProgram(
   // Wrapper launches (Agent Teams runs Orca's CLI as `orca` or `orca-ide`) keep their command.
   if (
     program !== config.detectCmd ||
-    getTuiAgentDetectCommands(config).includes(getOrcaCliCommandNameForPlatform(platform))
+    getTuiAgentDetectCommands(config).includes(getLoftCliCommandNameForPlatform(platform))
   ) {
     return null
   }

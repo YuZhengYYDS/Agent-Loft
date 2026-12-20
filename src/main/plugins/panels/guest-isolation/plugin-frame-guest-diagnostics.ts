@@ -85,15 +85,15 @@ export function pluginFrameSourceLocation(
 }
 
 // After shortening, Orca's own guest files read `__orca/…`; authors only need their own frames.
-const ORCA_STACK_FRAME = new RegExp(`^\\s+at (?:.*\\()?${PLUGIN_FRAME_RESERVED_SEGMENT}/`)
+const LOFT_STACK_FRAME = new RegExp(`^\\s+at (?:.*\\()?${PLUGIN_FRAME_RESERVED_SEGMENT}/`)
 // `at Array.forEach (<anonymous>)`, `at new Promise (<anonymous>)`: engine frames with no source.
 const SOURCELESS_STACK_FRAME = /^\s+at (?:.*\((?:<anonymous>|native)\)|<anonymous>|native)\s*$/
 
 /** Drops stack lines inside Orca's guest runtime (`__orca/agent-loft-runtime.mjs`) and the engine's. */
-export function withoutOrcaStackFrames(text: string): string {
+export function withoutLoftStackFrames(text: string): string {
   return text
     .split('\n')
-    .filter((line) => !ORCA_STACK_FRAME.test(line) && !SOURCELESS_STACK_FRAME.test(line))
+    .filter((line) => !LOFT_STACK_FRAME.test(line) && !SOURCELESS_STACK_FRAME.test(line))
     .join('\n')
 }
 
@@ -105,7 +105,7 @@ export function formatPluginFrameConsoleLine(
   if (!level) {
     return null
   }
-  let message = withoutOrcaStackFrames(shortenPluginFrameUrls(details.message, frameKey))
+  let message = withoutLoftStackFrames(shortenPluginFrameUrls(details.message, frameKey))
   if (message.length > MESSAGE_CHAR_LIMIT) {
     message = `${sliceAtCodeUnitLimit(message, MESSAGE_CHAR_LIMIT)}… (truncated)`
   }

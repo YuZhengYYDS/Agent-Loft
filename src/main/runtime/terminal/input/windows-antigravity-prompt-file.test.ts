@@ -22,7 +22,7 @@ import {
   createFakeWindowsSecurity,
   FAKE_USER_SID
 } from '../../../../shared/secure-storage/windows-security-addon.test-fixture'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { buildDispatchPreamble } from '../../orchestration/workers/launch/worker-dispatch-preamble'
 import {
   prepareWindowsAntigravityPromptWrite,
@@ -110,7 +110,7 @@ function makeUnicodeBrief(targetUtf16Units: number): string {
   return lastCode >= 0xd800 && lastCode <= 0xdbff ? `${sliced.slice(0, -1)}x` : sliced
 }
 
-class PlatformPinnedRuntime extends OrcaRuntimeService {
+class PlatformPinnedRuntime extends LoftRuntimeService {
   constructor(private readonly hostPlatform: NodeJS.Platform) {
     super()
   }

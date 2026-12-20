@@ -7,34 +7,34 @@ import { installPluginSourceMapHook } from './declarative-source-maps'
 import { read, resetAtoms } from './declarative-atoms'
 import type { LoftComponent } from './declarative-elements'
 import {
-  createOrcaDeclarativeRuntime,
-  type OrcaBridge,
-  type OrcaColorScheme,
-  type OrcaDeclarativeRuntime,
-  type OrcaRuntimeOptions
+  createLoftDeclarativeRuntime,
+  type LoftBridge,
+  type LoftColorScheme,
+  type LoftDeclarativeRuntime,
+  type LoftRuntimeOptions
 } from './declarative-renderer'
-import { createOrcaSdk } from './declarative-sdk'
-import { createOrcaDataSdk } from './declarative-data-sdk'
+import { createLoftSdk } from './declarative-sdk'
+import { createLoftDataSdk } from './declarative-data-sdk'
 
 export { atom, derived, read, set, update } from './declarative-atoms'
 export { Fragment, h, jsx, jsx as jsxs, jsx as jsxDEV } from './declarative-elements'
 
-let runtime: OrcaDeclarativeRuntime | null = null
+let runtime: LoftDeclarativeRuntime | null = null
 let pendingMount: LoftComponent | null = null
 
-function isOrcaBridge(value: unknown): value is OrcaBridge {
+function isLoftBridge(value: unknown): value is LoftBridge {
   return (
     typeof value === 'object' && value !== null && 'on' in value && typeof value.on === 'function'
   )
 }
 
-function globalBridge(): OrcaBridge | null {
+function globalBridge(): LoftBridge | null {
   const scope: object = globalThis
   const candidate: unknown = 'loft' in scope ? scope.loft : undefined
-  return isOrcaBridge(candidate) ? candidate : null
+  return isLoftBridge(candidate) ? candidate : null
 }
 
-function documentColorScheme(): OrcaColorScheme | undefined {
+function documentColorScheme(): LoftColorScheme | undefined {
   const root = typeof document === 'undefined' ? null : document.documentElement
   if (!root) {
     return undefined
@@ -43,14 +43,14 @@ function documentColorScheme(): OrcaColorScheme | undefined {
 }
 
 /** Starts the runtime; `bridge` defaults to the preload's `window.loft`. Replaces any earlier one. */
-export function installOrcaDeclarativeRuntime(
-  options: Pick<OrcaRuntimeOptions, 'post'> & Partial<OrcaRuntimeOptions>
-): OrcaDeclarativeRuntime {
+export function installLoftDeclarativeRuntime(
+  options: Pick<LoftRuntimeOptions, 'post'> & Partial<LoftRuntimeOptions>
+): LoftDeclarativeRuntime {
   runtime?.dispose()
   resetAtoms()
   // Before the panel module loads, so its prelude registers its source map.
   installPluginSourceMapHook()
-  const installed = createOrcaDeclarativeRuntime({
+  const installed = createLoftDeclarativeRuntime({
     bridge: globalBridge(),
     colorScheme: documentColorScheme(),
     ...options
@@ -77,14 +77,14 @@ export function mount(component: LoftComponent): void {
   }
 }
 
-const sdk = createOrcaSdk({
+const sdk = createLoftSdk({
   bridge: () => runtime?.bridge ?? globalBridge(),
   theme: () =>
     runtime ? read(runtime.themeAtom) : { colorScheme: documentColorScheme() ?? 'dark' }
 })
 
 export const { host, api, env, shell, files, on, ui } = sdk
-export const { plugin, storage, settings, secrets } = createOrcaDataSdk(
+export const { plugin, storage, settings, secrets } = createLoftDataSdk(
   () => runtime?.bridge ?? globalBridge()
 )
 

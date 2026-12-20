@@ -1,13 +1,13 @@
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import type { TabGroup } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import '../../../../../shared/loft-profiles/constants'
-import { ORCA_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
+import { LOFT_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import { ownedEditorFileId } from '../../../../../shared/workspace-session/workspace-session-pane-ownership'
-import { isOrcadSourceTabHost } from './loftd-source-workspace-session-eligibility'
+import { isLoftdSourceTabHost } from './loftd-source-workspace-session-eligibility'
 import {
-  orcadMigrationOwnerMatchesScope,
-  type OrcadMigrationSourceScope
+  loftdMigrationOwnerMatchesScope,
+  type LoftdMigrationSourceScope
 } from '../catalog/loftd-source-scope'
 import {
   currentPartitionName,
@@ -17,13 +17,13 @@ import {
 /** Filter an export copy; retain unsupported rows in the source profile for downgrade. */
 export function withoutLeftBehindSessionRows(
   session: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope,
+  scope: LoftdMigrationSourceScope,
   /** "Move anyway" also excludes clean host-bound files and foreign-host tabs. */
   leaveBehind = false,
   /** Allow drafts only where a retained host-partition copy survives the move. */
   options: { leaveDrafts: boolean } = { leaveDrafts: false }
 ): WorkspaceSessionState {
-  const owns = (ownerKey: string): boolean => orcadMigrationOwnerMatchesScope(ownerKey, scope)
+  const owns = (ownerKey: string): boolean => loftdMigrationOwnerMatchesScope(ownerKey, scope)
   const isolated = new Set(
     Object.entries(session.browserTabsByWorktree ?? {}).flatMap(([ownerKey, workspaces]) =>
       owns(ownerKey) ? workspaces.filter(usesSessionProfile).map((workspace) => workspace.id) : []
@@ -36,7 +36,7 @@ export function withoutLeftBehindSessionRows(
           ? tabs.filter(
               (tab) =>
                 tab.executionHostId !== undefined &&
-                !isOrcadSourceTabHost(tab.executionHostId, scope)
+                !isLoftdSourceTabHost(tab.executionHostId, scope)
             )
           : []
       )
@@ -183,10 +183,10 @@ function withoutTabs(group: TabGroup, tabIds: ReadonlySet<string>): TabGroup {
   return { ...group, tabOrder, ...(recentTabIds ? { recentTabIds } : {}), activeTabId }
 }
 
-export function isOrcaProfileBrowserDefaultPartition(stored: string): boolean {
+export function isLoftProfileBrowserDefaultPartition(stored: string): boolean {
   const partition = currentPartitionName(stored)
   return (
-    partition === ORCA_BROWSER_PARTITION ||
+    partition === LOFT_BROWSER_PARTITION ||
     (partition.startsWith(PROFILE_PARTITION_PREFIX) &&
       partition.endsWith('-browser-default') &&
       !partition.includes('-browser-session-'))
@@ -198,7 +198,7 @@ function usesSessionProfile(workspace: BrowserWorkspace): boolean {
   const { sessionProfileId, sessionPartition } = workspace
   return (
     (sessionProfileId ? sessionProfileId !== 'default' : false) ||
-    (sessionPartition ? !isOrcaProfileBrowserDefaultPartition(sessionPartition) : false)
+    (sessionPartition ? !isLoftProfileBrowserDefaultPartition(sessionPartition) : false)
   )
 }
 

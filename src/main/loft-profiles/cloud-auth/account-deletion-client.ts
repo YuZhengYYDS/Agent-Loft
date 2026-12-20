@@ -5,9 +5,9 @@ import type {
   AccountDeletionTeamBlocker
 } from '../../../shared/loft-profiles/account-deletion'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
-import { OrcaCloudRequestError } from './profile-cloud-client'
+import type { LoftCloudAuthConfig } from './profile-cloud-auth-config'
+import type { LoftCloudSession } from '../cloud-session/profile-cloud-session-store'
+import { LoftCloudRequestError } from './profile-cloud-client'
 
 export const ACCOUNT_DELETION_PATH = '/v1/desktop/account/deletion'
 const ACCOUNT_DELETION_PREVIEW_TIMEOUT_MS = 30_000
@@ -18,7 +18,7 @@ export type AccountDeletionStartResponse = {
   status: 'deleting' | 'started_with_problem'
 }
 
-export class AccountDeletionRequestError extends OrcaCloudRequestError {
+export class AccountDeletionRequestError extends LoftCloudRequestError {
   constructor(
     statusCode: number,
     errorCode?: string,
@@ -33,7 +33,7 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function accountDeletionUrl(config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>): string {
+function accountDeletionUrl(config: Pick<LoftCloudAuthConfig, 'apiBaseUrl'>): string {
   return new URL(ACCOUNT_DELETION_PATH, `${config.apiBaseUrl}/`).toString()
 }
 
@@ -127,9 +127,9 @@ async function readAccountDeletionError(
   }
 }
 
-export async function fetchOrcaAccountDeletionPreview(
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
-  session: Pick<OrcaCloudSession, 'accessToken'>,
+export async function fetchLoftAccountDeletionPreview(
+  config: Pick<LoftCloudAuthConfig, 'apiBaseUrl'>,
+  session: Pick<LoftCloudSession, 'accessToken'>,
   fetchImpl: typeof fetch = mainSessionFetch
 ): Promise<AccountDeletionPreview> {
   const response = await fetchImpl(accountDeletionUrl(config), {
@@ -148,9 +148,9 @@ export async function fetchOrcaAccountDeletionPreview(
   return normalizeAccountDeletionPreview(body)
 }
 
-export async function startOrcaAccountDeletion(
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
-  session: Pick<OrcaCloudSession, 'accessToken' | 'refreshToken'>,
+export async function startLoftAccountDeletion(
+  config: Pick<LoftCloudAuthConfig, 'apiBaseUrl'>,
+  session: Pick<LoftCloudSession, 'accessToken' | 'refreshToken'>,
   email: string,
   fetchImpl: typeof fetch = mainSessionFetch
 ): Promise<AccountDeletionStartResponse> {

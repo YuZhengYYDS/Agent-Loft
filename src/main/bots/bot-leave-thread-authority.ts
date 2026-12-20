@@ -8,7 +8,7 @@ import type {
   AgentJournalSubmission
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { isRunningAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { personSendsOf, typedInOrcaByPerson, type PersonSends } from './bot-typed-in-loft'
+import { personSendsOf, typedInLoftByPerson, type PersonSends } from './bot-typed-in-loft'
 import { isRootTurnRecord, turnMessages } from './bot-turn-messages'
 import { askedInThread } from '../external-conversations/external-conversation-leave-eligibility'
 import { readAutomationRunMessage } from '../../shared/automations/automation-run-message'
@@ -35,7 +35,7 @@ function eligible(
     return false
   }
   if (body.origin === undefined) {
-    return typedInOrcaByPerson(item, sends)
+    return typedInLoftByPerson(item, sends)
   }
   // Orca marks a run's prompt itself; the event's quoted words never make one.
   if (body.origin === 'automation-run') {

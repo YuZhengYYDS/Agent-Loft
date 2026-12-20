@@ -1,10 +1,10 @@
-import type { OrcaProfileAuthStatus } from '../../../shared/loft-profiles/loft-profiles'
-import type { ActiveOrcaProfileState } from '../profile-index-store'
+import type { LoftProfileAuthStatus } from '../../../shared/loft-profiles/loft-profiles'
+import type { ActiveLoftProfileState } from '../profile-index-store'
 
-export function getOrcaProfileAuthStatusFromProfile(
-  active: ActiveOrcaProfileState,
+export function getLoftProfileAuthStatusFromProfile(
+  active: ActiveLoftProfileState,
   _userDataPath: string
-): OrcaProfileAuthStatus {
+): LoftProfileAuthStatus {
   return {
     activeProfileId: active.profile.id,
     configured: false,

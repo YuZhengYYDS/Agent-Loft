@@ -14,7 +14,7 @@ import {
 } from './appimage/appimage-extracted-root'
 import { isAppImageStableLauncherReady } from './appimage/appimage-stable-launcher'
 import { CliPathRegistration } from './command-paths/cli-path-registration'
-import { removeLinuxBareOrcaDispatcher } from './launchers/linux-bare-loft-dispatcher'
+import { removeLinuxBareLoftDispatcher } from './launchers/linux-bare-loft-dispatcher'
 
 export class CliInstaller extends CliPathRegistration {
   isAppImageRegistrationOwnedBySibling(status: CliInstallStatus): boolean {
@@ -165,7 +165,7 @@ export class CliInstaller extends CliPathRegistration {
   }
 
   private async removeUnlocked(): Promise<CliInstallStatus> {
-    await this.removeLinuxBareOrcaDispatcher()
+    await this.removeLinuxBareLoftDispatcher()
     const status = await this.getStatus()
     if (!status.supported || !status.commandPath || !status.launcherPath || !status.installMethod) {
       await this.removeLinuxAppImagePayloads()
@@ -207,12 +207,12 @@ export class CliInstaller extends CliPathRegistration {
   }
 
   // Removing the `orca` command also retires the bare-name dispatcher headless serve installed.
-  private async removeLinuxBareOrcaDispatcher(): Promise<void> {
+  private async removeLinuxBareLoftDispatcher(): Promise<void> {
     if (this.platform !== 'linux' || this.commandPathOverride) {
       return
     }
     try {
-      await removeLinuxBareOrcaDispatcher(this.homePath)
+      await removeLinuxBareLoftDispatcher(this.homePath)
     } catch (error) {
       console.warn(
         '[cli] Could not remove the bare agent-loft dispatcher:',

@@ -6,7 +6,7 @@ import type { CommandHandler } from '../../dispatch/dispatch'
 import { formatCliStatus, formatCliStatus as formatStatus } from '../status/cli-status-format'
 import { printResult } from '../../output/command-result-output'
 import { RuntimeClientError } from '../connection/types'
-import { serveOrcaApp } from '../launch'
+import { serveLoftApp } from '../launch'
 import { getOptionalServeBind } from './serve-bind-flag'
 import { stripElectronRunAsNode } from '../loft-app-executable'
 import { withAgentLoftEnv } from '../../../shared/loft-env'
@@ -103,13 +103,13 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
           'Pass --new-window to open a project, workspace, or bot in a new window. Usage: agent-loft open --new-window [<project|workspace> | --bot <bot>]'
         )
       }
-      const result = await client.openOrca()
+      const result = await client.openLoft()
       printResult(result, json, formatCliStatus)
       return
     }
     const status = await client.getCliStatus()
     if (!status.result.runtime.reachable) {
-      await client.openOrca()
+      await client.openLoft()
     }
     const { claim, label } = await resolveOpenNewWindowClaim({ flags, client, cwd })
     const claimed = await client.call<ClaimResult>('window.claim', {
@@ -152,14 +152,14 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
         )
       }
       // Why lazy: only this mode needs orcad's lock code, and every other command skips loading it.
-      const { printOrcadStaleLockReclaimResult, reclaimStaleOrcadInstanceLock } =
+      const { printLoftdStaleLockReclaimResult, reclaimStaleLoftdInstanceLock } =
         await import('../../../main/loftd/instance-lock/loftd-stale-lock-reclaim.js')
-      const result = await reclaimStaleOrcadInstanceLock(
+      const result = await reclaimStaleLoftdInstanceLock(
         typeof dataRoot === 'string' ? resolve(dataRoot) : resolveLaunchUserDataPath(),
         // This CLI's own binary is no command to give a user; `orca serve` is.
         { yes: flags.get('yes') === true, hintRuntime: null }
       )
-      printOrcadStaleLockReclaimResult(result, json)
+      printLoftdStaleLockReclaimResult(result, json)
       process.exitCode = result.exitCode
       return
     }
@@ -194,7 +194,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     const port = getOptionalServePort(flags)
     const pairingAddressValue = flags.get('pairing-address')
     reenterPackagedElectron()
-    const exitCode = await serveOrcaApp({
+    const exitCode = await serveLoftApp({
       json,
       port,
       bind,

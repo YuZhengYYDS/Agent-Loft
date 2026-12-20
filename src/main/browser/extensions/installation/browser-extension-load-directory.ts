@@ -20,7 +20,7 @@ import {
   withBrowserExtensionModuleShimImport,
   type BrowserExtensionWorkerShimInjection
 } from './browser-extension-worker-shim-injection'
-import { withOrcaContentScript } from './browser-extension-content-script-manifest'
+import { withLoftContentScript } from './browser-extension-content-script-manifest'
 import {
   withPrivateFilesHiddenFromWebAccessibleResources,
   withStaticWebAccessibleResources
@@ -169,17 +169,17 @@ export async function browserExtensionIdForUnpackedFolder(directory: string): Pr
 }
 
 // Why: Orca writes these into the package; none of them is meant for web pages.
-const ORCA_PRIVATE_FILES = [
+const LOFT_PRIVATE_FILES = [
   BROWSER_EXTENSION_WORKER_TOKEN_FILE,
   BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE
 ]
-const ORCA_ROOT_FILES = [
-  ...ORCA_PRIVATE_FILES,
+const LOFT_ROOT_FILES = [
+  ...LOFT_PRIVATE_FILES,
   BROWSER_EXTENSION_WORKER_SHIM_FILE,
   BROWSER_EXTENSION_CONTENT_SCRIPT_FILE
 ]
-const ORCA_GENERATED_FILE_NAMES = new Set([
-  ...ORCA_ROOT_FILES,
+const LOFT_GENERATED_FILE_NAMES = new Set([
+  ...LOFT_ROOT_FILES,
   BROWSER_EXTENSION_ORIGINAL_WORKER_FILE,
   BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE
 ])
@@ -188,7 +188,7 @@ const ORCA_GENERATED_FILE_NAMES = new Set([
  * Refuses a package that already has a file where Orca writes its own, which would overwrite it.
  * Asks the file system rather than comparing names, so every spelling that aliases one counts.
  */
-export async function refuseOrcaFileCollisions(
+export async function refuseLoftFileCollisions(
   directory: string,
   manifest: Record<string, unknown>
 ): Promise<void> {
@@ -204,7 +204,7 @@ export async function refuseOrcaFileCollisions(
         ...(injection.type === 'classic' ? [injection.movedWorkerPath] : [])
       ]
     : []
-  for (const path of [...ORCA_ROOT_FILES, ...workerFiles]) {
+  for (const path of [...LOFT_ROOT_FILES, ...workerFiles]) {
     const target = resolveInsideExtensionDirectory(directory, path)
     if (target && (await stat(target).catch(() => null))) {
       throw new Error(
@@ -225,7 +225,7 @@ function fileIdentity(path: string): string | null {
 
 /** True for a resource that is one of Orca's private files on disk, whatever its spelling. */
 function isPrivateFileOnDisk(directory: string): (resource: string) => boolean {
-  const privateIds = new Set(ORCA_PRIVATE_FILES.map((file) => fileIdentity(join(directory, file))))
+  const privateIds = new Set(LOFT_PRIVATE_FILES.map((file) => fileIdentity(join(directory, file))))
   privateIds.delete(null)
   return (resource) => {
     const target = resolveInsideExtensionDirectory(directory, resource)
@@ -238,7 +238,7 @@ function isPrivateFileOnDisk(directory: string): (resource: string) => boolean {
 async function listPackageFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { recursive: true, withFileTypes: true })
   return entries
-    .filter((entry) => entry.isFile() && !ORCA_GENERATED_FILE_NAMES.has(entry.name))
+    .filter((entry) => entry.isFile() && !LOFT_GENERATED_FILE_NAMES.has(entry.name))
     .map((entry) => relative(directory, join(entry.parentPath, entry.name)).split(sep).join('/'))
 }
 
@@ -260,14 +260,14 @@ async function prepare(
   const originalPath = join(directory, BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE)
   const { originalText, original } = await readOriginalManifest(directory, extension.source)
   if (unpacked) {
-    await refuseOrcaFileCollisions(directory, original)
+    await refuseLoftFileCollisions(directory, original)
   }
   const key = manifestKey(original, extension)
   const extensionId = chromeExtensionIdFromKey(key)
   const packageFiles = await listPackageFiles(directory)
   const staticResources = withStaticWebAccessibleResources({ ...original, key })
   const injection = buildBrowserExtensionWorkerShimInjection(staticResources)
-  const withContentScript = withOrcaContentScript(injection?.manifest ?? staticResources)
+  const withContentScript = withLoftContentScript(injection?.manifest ?? staticResources)
   await writeIfChanged(originalPath, originalText)
   let workerScripts = ''
   if (injection) {

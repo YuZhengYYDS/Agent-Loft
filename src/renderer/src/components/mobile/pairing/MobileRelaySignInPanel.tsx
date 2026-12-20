@@ -1,6 +1,6 @@
 import { useTranslate } from '../../../i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../loft-profiles/LoftSignInProgress'
+import { LoftSignInButton, LoftSignInWaitNotice } from '../../loft-profiles/LoftSignInProgress'
 
 export function MobileRelaySignInPanel({
   reconnectRequired
@@ -25,7 +25,7 @@ export function MobileRelaySignInPanel({
       data-testid="anywhere-sign-in-panel"
     >
       {browserWaiting ? (
-        <OrcaSignInWaitNotice className="min-w-0 flex-1" />
+        <LoftSignInWaitNotice className="min-w-0 flex-1" />
       ) : (
         <p className="min-w-0 flex-1 text-xs text-muted-foreground">
           {t(
@@ -34,7 +34,7 @@ export function MobileRelaySignInPanel({
           )}
         </p>
       )}
-      <OrcaSignInButton size="sm" className="shrink-0">
+      <LoftSignInButton size="sm" className="shrink-0">
         {reconnectRequired
           ? t(
               'auto.components.settings.MobilePairingConnectionOptions.signInAgain',
@@ -44,7 +44,7 @@ export function MobileRelaySignInPanel({
               'auto.components.settings.MobilePairingConnectionOptions.signIn',
               'Sign in for Relay'
             )}
-      </OrcaSignInButton>
+      </LoftSignInButton>
     </div>
   )
 }

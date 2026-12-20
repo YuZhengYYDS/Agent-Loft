@@ -80,7 +80,7 @@ export function getHiddenImportableExternalWorktrees(
   )
 }
 
-export function getVisibleNonOrcaWorktrees(
+export function getVisibleNonLoftWorktrees(
   detected: DetectedWorktreeListResult | undefined
 ): DetectedWorktree[] {
   if (detected?.authoritative !== true) {

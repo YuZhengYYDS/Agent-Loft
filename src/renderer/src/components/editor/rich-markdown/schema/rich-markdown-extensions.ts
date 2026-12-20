@@ -30,7 +30,7 @@ import {
   createRichMarkdownLiteral
 } from '../raw-source/raw-markdown-html-nodes'
 import {
-  createOrcaDetailsExtensions,
+  createLoftDetailsExtensions,
   getRichMarkdownPlaceholder
 } from '../details/rich-markdown-details-extension'
 import { createMarkdownDocLink } from '../doc-links/rich-markdown-doc-link'
@@ -263,7 +263,7 @@ export function createRichMarkdownExtensions({
     RichMarkdownOrderedList,
     RichMarkdownTaskList,
     RichMarkdownTaskItem.configure({ nested: true }),
-    ...createOrcaDetailsExtensions(),
+    ...createLoftDetailsExtensions(),
     createRichMarkdownTable(htmlSuperscriptLinks),
     TableRow,
     TableHeader,

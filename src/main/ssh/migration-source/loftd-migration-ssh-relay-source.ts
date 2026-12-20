@@ -1,76 +1,76 @@
-import { ORCAD_MIGRATION_SSH_RELAY_SOURCE_KIND } from '../../../shared/loftd-migration/loftd-migration-source-kind'
+import { LOFTD_MIGRATION_SSH_RELAY_SOURCE_KIND } from '../../../shared/loftd-migration/loftd-migration-source-kind'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { collectOrcadMigrationSourceCatalog } from '../../persistence/migrating-loftd-catalog/source/catalog/loftd-source-catalog'
+import { collectLoftdMigrationSourceCatalog } from '../../persistence/migrating-loftd-catalog/source/catalog/loftd-source-catalog'
 import type { Store } from '../../persistence/loading-store/store'
-import { createOrcadMigrationManifest } from '../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
-import { IDENTITY_ORCAD_MIGRATION_PATH_REWRITER } from '../../persistence/migrating-loftd-catalog/path-rewrite/loftd-migration-path-rewrite'
+import { createLoftdMigrationManifest } from '../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
+import { IDENTITY_LOFTD_MIGRATION_PATH_REWRITER } from '../../persistence/migrating-loftd-catalog/path-rewrite/loftd-migration-path-rewrite'
 import type {
-  OrcadMigrationSource,
-  OrcadMigrationSourceCutoverPort
+  LoftdMigrationSource,
+  LoftdMigrationSourceCutoverPort
 } from '../../managed-server/migration/cutover/loftd-migration-source'
-import { assertOrcadMigrationSourceUnchanged } from './loftd-migration-source-assertions'
+import { assertLoftdMigrationSourceUnchanged } from './loftd-migration-source-assertions'
 import {
-  fenceOrcadMigrationSource,
-  releaseOrcadMigrationFence,
-  resolveOrcadMigrationFence
+  fenceLoftdMigrationSource,
+  releaseLoftdMigrationFence,
+  resolveLoftdMigrationFence
 } from './loftd-migration-source-fence'
 import {
-  assessOrcadMigrationTerminals,
+  assessLoftdMigrationTerminals,
   retireProvenExitedLeases,
   type CensusHostRelayTerminals
 } from './loftd-migration-terminal-gate'
-import type { SshTargetOrcadClaims } from '../targets/ssh-target-loftd-claims'
-import type { OrcadMigrationPreflightStore } from '../targets/ssh-target-loftd-preflight'
-import type { OrcadMigrationPaneLeasePredicate } from './loftd-migration-bridged-panes'
+import type { SshTargetLoftdClaims } from '../targets/ssh-target-loftd-claims'
+import type { LoftdMigrationPreflightStore } from '../targets/ssh-target-loftd-preflight'
+import type { LoftdMigrationPaneLeasePredicate } from './loftd-migration-bridged-panes'
 
 type SshRelayCutoverDeps = {
   userDataPath: string
-  store: OrcadMigrationPreflightStore
-  claims: SshTargetOrcadClaims
+  store: LoftdMigrationPreflightStore
+  claims: SshTargetLoftdClaims
   /** Rebuild copied stores for every check so later edits remain visible. */
-  freshSource?: () => OrcadMigrationPreflightStore
+  freshSource?: () => LoftdMigrationPreflightStore
   signal?: AbortSignal
 }
 
 export function sshRelayMigrationCutoverPort(
   deps: SshRelayCutoverDeps
-): OrcadMigrationSourceCutoverPort {
+): LoftdMigrationSourceCutoverPort {
   return {
     verifyFence: (cutover) =>
-      assertOrcadMigrationSourceUnchanged(
+      assertLoftdMigrationSourceUnchanged(
         { userDataPath: deps.userDataPath, store: deps.freshSource?.() ?? deps.store },
         cutover
       ),
-    releaseFence: (cutover) => releaseOrcadMigrationFence(deps, cutover)
+    releaseFence: (cutover) => releaseLoftdMigrationFence(deps, cutover)
   }
 }
 
 export function createSshRelayMigrationSource(
   deps: SshRelayCutoverDeps & {
-    store: OrcadMigrationPreflightStore &
+    store: LoftdMigrationPreflightStore &
       Pick<Store, 'getSshRemotePtyLeases' | 'markSshRemotePtyLease'>
     target: SshTarget
     /** Every relay endpoint on the host's account; without it exit can never be proven. */
     censusHost?: CensusHostRelayTerminals | null
-    isBridgedPaneLease?: OrcadMigrationPaneLeasePredicate
+    isBridgedPaneLease?: LoftdMigrationPaneLeasePredicate
   }
-): OrcadMigrationSource {
+): LoftdMigrationSource {
   const { userDataPath, store, target } = deps
   return {
     ...sshRelayMigrationCutoverPort(deps),
-    kind: ORCAD_MIGRATION_SSH_RELAY_SOURCE_KIND,
+    kind: LOFTD_MIGRATION_SSH_RELAY_SOURCE_KIND,
     journalKey: target.id,
-    collectCatalog: () => collectOrcadMigrationSourceCatalog(store, target),
+    collectCatalog: () => collectLoftdMigrationSourceCatalog(store, target),
     exportManifest: (options = {}) =>
-      createOrcadMigrationManifest(store, target, {
+      createLoftdMigrationManifest(store, target, {
         ...options,
-        rewrite: IDENTITY_ORCAD_MIGRATION_PATH_REWRITER
+        rewrite: IDENTITY_LOFTD_MIGRATION_PATH_REWRITER
       }),
-    assessTerminals: () => assessOrcadMigrationTerminals(store, target.id, deps.censusHost),
+    assessTerminals: () => assessLoftdMigrationTerminals(store, target.id, deps.censusHost),
     retireProvenExitedTerminals: (proof) => retireProvenExitedLeases(store, target.id, proof),
-    resolveFence: () => resolveOrcadMigrationFence(userDataPath, target),
+    resolveFence: () => resolveLoftdMigrationFence(userDataPath, target),
     acquireFence: (args) =>
-      fenceOrcadMigrationSource({
+      fenceLoftdMigrationSource({
         userDataPath,
         store,
         claims: deps.claims,

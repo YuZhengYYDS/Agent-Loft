@@ -9,7 +9,7 @@ import {
 } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import {
   openWindowsBrowserInstallPark,
-  watchOrcadBrowserInstallPark
+  watchLoftdBrowserInstallPark
 } from './loftd-browser-install-park'
 
 /** Fixed wall-clock timestamp so the lock-staleness test never depends on Date.now(). */
@@ -124,7 +124,7 @@ describe('Windows orcad browser install lock', () => {
     const secondRestartDone = deferred()
     const pollStopped = deferred()
 
-    const watcher = watchOrcadBrowserInstallPark(
+    const watcher = watchLoftdBrowserInstallPark(
       {
         pid: () => runningPid,
         stop: async () => {

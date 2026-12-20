@@ -5,44 +5,44 @@ import {
   refreshWslHostPairing
 } from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { readActiveManagedOrcadReadiness } from '../../managed-server/lifecycle/loftd-managed-bound-port'
+import { readActiveManagedLoftdReadiness } from '../../managed-server/lifecycle/loftd-managed-bound-port'
 import {
-  ManagedOrcadPairingRepairs,
-  type ManagedOrcadPairingRepairDeps
+  ManagedLoftdPairingRepairs,
+  type ManagedLoftdPairingRepairDeps
 } from '../../managed-server/lifecycle/loftd-managed-pairing-repair'
 
-import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifecycle/loftd-managed-pairing-repair-failure'
-import { notifyManagedOrcadPairingRepaired } from '../../managed-server/lifecycle/loftd-managed-pairing-repaired-listener'
-import type { WslOrcadHostTarget } from './wsl-loftd-host-target'
-import { type WslOrcadHostTransport, createWslOrcadHostTransport } from './wsl-loftd-host-transport'
-import type { WslOrcadPairingRecovery } from './wsl-loftd-pairing-identity'
+import { LoftdManagedPairingRepairFailedError } from '../../managed-server/lifecycle/loftd-managed-pairing-repair-failure'
+import { notifyManagedLoftdPairingRepaired } from '../../managed-server/lifecycle/loftd-managed-pairing-repaired-listener'
+import type { WslLoftdHostTarget } from './wsl-loftd-host-target'
+import { type WslLoftdHostTransport, createWslLoftdHostTransport } from './wsl-loftd-host-transport'
+import type { WslLoftdPairingRecovery } from './wsl-loftd-pairing-identity'
 
-type WslOrcadHostAccess = { target: WslOrcadHostTarget; connection: WslOrcadHostTransport }
+type WslLoftdHostAccess = { target: WslLoftdHostTarget; connection: WslLoftdHostTransport }
 
-export function liveWslOrcadPairingRepairDeps(
+export function liveWslLoftdPairingRepairDeps(
   userDataPath: string
-): ManagedOrcadPairingRepairDeps<WslOrcadHostAccess> {
+): ManagedLoftdPairingRepairDeps<WslLoftdHostAccess> {
   const record = async (environmentId: string) => {
     const found = await findWslHostDeployment(userDataPath, environmentId)
     if (!found) {
-      throw new OrcadManagedPairingRepairFailedError('this server is not a WSL host')
+      throw new LoftdManagedPairingRepairFailedError('this server is not a WSL host')
     }
     return found
   }
   return {
     resolve: async (environmentId) => await resolveEnvironment(userDataPath, environmentId),
     connect: async (environment: KnownRuntimeEnvironment) => {
-      const target: WslOrcadHostTarget = {
+      const target: WslLoftdHostTarget = {
         kind: 'wsl',
         id: environment.id,
         distro: (await record(environment.id)).distro,
         label: environment.name
       }
-      return { target, connection: createWslOrcadHostTransport({ target }) }
+      return { target, connection: createWslLoftdHostTransport({ target }) }
     },
     readReadiness: async (access) => {
       try {
-        return await readActiveManagedOrcadReadiness(access)
+        return await readActiveManagedLoftdReadiness(access)
       } finally {
         access.connection.dispose()
       }
@@ -61,17 +61,17 @@ export function liveWslOrcadPairingRepairDeps(
         })
       ).environment
     },
-    repaired: notifyManagedOrcadPairingRepaired,
+    repaired: notifyManagedLoftdPairingRepaired,
     now: Date.now
   }
 }
 
 /** One gate per desktop, so the cap and a standing failure hold across every WSL connect. */
-export function createWslOrcadPairingRecovery(
+export function createWslLoftdPairingRecovery(
   userDataPath: string,
-  deps: ManagedOrcadPairingRepairDeps<WslOrcadHostAccess> = liveWslOrcadPairingRepairDeps(
+  deps: ManagedLoftdPairingRepairDeps<WslLoftdHostAccess> = liveWslLoftdPairingRepairDeps(
     userDataPath
   )
-): Omit<WslOrcadPairingRecovery, 'environmentId'> {
-  return { repairs: new ManagedOrcadPairingRepairs(deps), resolve: deps.resolve }
+): Omit<WslLoftdPairingRecovery, 'environmentId'> {
+  return { repairs: new ManagedLoftdPairingRepairs(deps), resolve: deps.resolve }
 }

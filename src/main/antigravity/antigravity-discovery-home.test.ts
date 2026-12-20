@@ -19,7 +19,7 @@ import { AcpAtRestCommandCatalog } from '../acp/discovery/acp-at-rest-commands'
 import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { antigravityAgySignIn } from './antigravity-chat-route'
 import { agyDiscoveryFolder, agyDiscoveryHomeArgs } from './agy-discovery-home'
-import { antigravityAgyOrcaAccountHome } from './antigravity-agy-loft-home'
+import { antigravityAgyLoftAccountHome } from './antigravity-agy-loft-home'
 import type { AntigravityChatAuthConfig } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { AGY_HOME_SKILL_FOLDERS, linkAntigravityUserSkills } from './antigravity-chat-user-skills'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
@@ -348,7 +348,7 @@ it('reports and stamps the host settings.json model for Enterprise Orca-home lis
     }
   })
   const identity = { agent: 'antigravity', fingerprint: 'agy-orca' }
-  const home = antigravityAgyOrcaAccountHome(host.root)
+  const home = antigravityAgyLoftAccountHome(host.root)
 
   writeFileSync(settings, '{"model":"pro-model"}')
   const stampBefore = (await probe.resolve!(home, '')).inputStamp
@@ -516,16 +516,16 @@ it('copies ~/.gemini/config/config.json into personal discovery homes only and d
   const [, discoveryHome] = await agyDiscoveryHomeArgs(folder, orca)
   expect(existsSync(join(discoveryHome!, 'config', 'config.json'))).toBe(false)
 
-  const orcaSpec = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor({
+  const loftSpec = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor({
     variable: 'GEMINI_HOME',
     path: orca
   })!
-  expect(orcaSpec.modelDiscovery.kind).toBe('session')
-  if (orcaSpec.modelDiscovery.kind !== 'session') {
+  expect(loftSpec.modelDiscovery.kind).toBe('session')
+  if (loftSpec.modelDiscovery.kind !== 'session') {
     throw new Error('expected session model discovery')
   }
   const personalFolder = mkdtempSync(join(host.root, 'probe-orca-personal-'))
-  const personalArgs = await orcaSpec.modelDiscovery.argsInSessionFolder!(
+  const personalArgs = await loftSpec.modelDiscovery.argsInSessionFolder!(
     personalFolder,
     ['acp'],
     host.env,

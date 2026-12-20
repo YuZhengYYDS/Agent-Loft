@@ -8,7 +8,7 @@ import {
 import { track } from '../../telemetry/client'
 import type { HostServerConnectEvent } from './ssh-host-server-connect-events'
 import type { SshHostPlatformFacts } from '../remote-host/ssh-host-platform-memo'
-import type { OrcadTunnelTransport } from '../../managed-server/lifecycle/loftd-tunnel-transport-memo'
+import type { LoftdTunnelTransport } from '../../managed-server/lifecycle/loftd-tunnel-transport-memo'
 
 type HostProps = Pick<EventProps<'ssh_host_server_decided'>, 'host_os' | 'host_arch' | 'host_libc'>
 type FailureCode = (typeof SSH_HOST_SERVER_FAILURE_VALUES)[number]
@@ -63,7 +63,7 @@ export function trackSshHostServerMove(
 export function trackSshHostServerEvent(
   event: HostServerConnectEvent,
   facts: SshHostPlatformFacts | null,
-  transport: OrcadTunnelTransport | null = null
+  transport: LoftdTunnelTransport | null = null
 ): void {
   const host = hostProps(facts)
   try {

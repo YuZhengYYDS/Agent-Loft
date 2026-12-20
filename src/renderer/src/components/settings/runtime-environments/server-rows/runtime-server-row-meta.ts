@@ -1,6 +1,6 @@
 import {
   type PublicKnownRuntimeEnvironment,
-  getOrcadSshDeployment
+  getLoftdSshDeployment
 } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 
 import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
@@ -9,7 +9,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import type { RemoteServerUpdateEntry } from '../../../../../../shared/remote-runtime/host-updates/remote-server-update-coordinator'
 import type { RuntimeServerRowState } from './runtime-server-row-state'
-import { isOldOrcadManualUpdate } from '../updates/RemoteServerUpdateStatus'
+import { isOldLoftdManualUpdate } from '../updates/RemoteServerUpdateStatus'
 
 export type RuntimeServerProblemLine = { text: string; destructive: boolean }
 
@@ -20,7 +20,7 @@ export function getRuntimeServerRoute(
 ): string | null {
   const targetLabel = (targetId: string): string =>
     targets.find((target) => target.id === targetId)?.label ?? targetId
-  const deployment = getOrcadSshDeployment(environment)
+  const deployment = getLoftdSshDeployment(environment)
   if (deployment) {
     // Why not the host: the row's title already names it.
     return t('auto.components.settings.serverList.overYourSsh', 'Over your SSH connection')
@@ -112,7 +112,7 @@ export function getRuntimeServerProblemLine(
     remoteUpdate?.phase === 'manual' &&
     !(remoteUpdate.managedOverSsh && managedUpdateAvailable) &&
     // An older server's row says "Manual update" beside its version instead.
-    !isOldOrcadManualUpdate(remoteUpdate)
+    !isOldLoftdManualUpdate(remoteUpdate)
   ) {
     return {
       text: t('auto.components.settings.serverList.manualUpdate', 'Update Agent Loft on the server host'),
@@ -129,7 +129,7 @@ export function getRuntimeServerOldManualUpdate(
 ): RemoteServerUpdateEntry | null {
   return remoteUpdate?.phase === 'manual' &&
     !(remoteUpdate.managedOverSsh && managedUpdateAvailable) &&
-    isOldOrcadManualUpdate(remoteUpdate)
+    isOldLoftdManualUpdate(remoteUpdate)
     ? remoteUpdate
     : null
 }

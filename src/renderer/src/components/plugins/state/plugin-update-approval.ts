@@ -2,7 +2,7 @@
 import { toast } from 'sonner'
 import type { PluginMarketplaceHostInstallPreview } from '../../../../../preload/api/plugins/plugin-host-api'
 import {
-  satisfiesOrcaEngineRange,
+  satisfiesLoftEngineRange,
   type PluginManifest
 } from '../../../../../shared/plugins/manifest/plugin-manifest'
 import { translate } from '@/i18n/i18n'
@@ -28,12 +28,12 @@ export async function loadUpdate(pluginKey: string): Promise<LoadedUpdate> {
 }
 
 /** The update's minimum Orca when this Orca can't run it; null when it can or either is unknown. */
-export function requiredNewerOrca(
+export function requiredNewerLoft(
   preview: PluginMarketplaceHostInstallPreview,
-  orcaVersion: string | null | undefined
+  loftVersion: string | null | undefined
 ): string | null {
   const range = preview.manifest.engines?.['agent-loft']
-  if (!range || !orcaVersion || satisfiesOrcaEngineRange(orcaVersion, range)) {
+  if (!range || !loftVersion || satisfiesLoftEngineRange(loftVersion, range)) {
     return null
   }
   return range.replace(/^>=/, '')

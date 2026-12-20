@@ -1,4 +1,4 @@
-import { KEPT_ORCA_ENV } from './loft-env'
+import { KEPT_LOFT_ENV } from './loft-env'
 
 // Generated hook scripts still read the 1.7.0 ORCA_* names; 1.8.0 rewrites them and deletes this.
 const MARKER = '# agent-loft: AGENT_LOFT_* fills the ORCA_* names below'
@@ -8,7 +8,7 @@ const NAME = /(?<![A-Za-z0-9_])ORCA_([A-Z0-9_]*[A-Z0-9])/g
 function legacyEnvSuffixes(content: string): string[] {
   const suffixes = new Set<string>()
   for (const match of content.matchAll(NAME)) {
-    if (!KEPT_ORCA_ENV.has(match[0])) {
+    if (!KEPT_LOFT_ENV.has(match[0])) {
       suffixes.add(match[1])
     }
   }

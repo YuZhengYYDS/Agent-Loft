@@ -10,8 +10,8 @@ import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
 } from '../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import { formatOrcaSessionAddress } from '../../shared/agent-session/identity/loft-session-address'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { formatLoftSessionAddress } from '../../shared/agent-session/identity/loft-session-address'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { chatPaneKey } from '../../shared/agent-session/view/structured-agent-session-projection'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
@@ -25,9 +25,9 @@ import { searchBotChats } from './bot-chat-search-host'
 import { readBotChatTree, readBotChatTreeParts, type BotChatTreeHost } from './bot-chat-tree-host'
 import { createBotChatTreeIndex } from './bot-chat-tree-index'
 
-const CHAT = testOrcaSessionId('parent-chat')
-const KEPT = testOrcaSessionId('kept-worker')
-const DELETED = testOrcaSessionId('deleted-worker')
+const CHAT = testLoftSessionId('parent-chat')
+const KEPT = testLoftSessionId('kept-worker')
+const DELETED = testLoftSessionId('deleted-worker')
 
 let dir: string | undefined
 let db: OrchestrationDb | undefined
@@ -47,8 +47,8 @@ function chatWorker(
 ): string {
   const dispatch = orchestration.createDispatchContext({
     taskId: orchestration.createTask({ runId: 'run_legacy_local', spec }).id,
-    assigneeHandle: formatOrcaSessionAddress(worker),
-    creator: { kind: 'session', orcaSessionId: creator },
+    assigneeHandle: formatLoftSessionAddress(worker),
+    creator: { kind: 'session', loftSessionId: creator },
     maxDepth: Number.MAX_SAFE_INTEGER
   })
   orchestration.db
@@ -200,8 +200,8 @@ it('matches deduplicated home worker chats by chat title, preview, and transcrip
   db = orchestration
   const bot = makeTestBot()
   const home = folderWorkspaceKey(bot.folderWorkspaceId)
-  const parentWorker = testOrcaSessionId('parent-worker')
-  const grandchildWorker = testOrcaSessionId('grandchild-worker')
+  const parentWorker = testLoftSessionId('parent-worker')
+  const grandchildWorker = testLoftSessionId('grandchild-worker')
 
   const olderLeafDispatchId = chatWorker(orchestration, KEPT, home, { spec: 'Earlier audit pass' })
   orchestration.db

@@ -5,7 +5,7 @@ import { defineConfig, type UserConfig } from 'electron-vite'
 import { BUNDLE_ID } from './src/shared/loft-build'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { createInheritedOrcaIdentityFirstGuardPlugin } from './config/build-plugins/inherited-loft-identity-banner'
+import { createInheritedLoftIdentityFirstGuardPlugin } from './config/build-plugins/inherited-loft-identity-banner'
 import { createMainCjsEntryShimPlugin } from './config/build-plugins/main-cjs-entry-shim'
 import { createMainChunkBudgetGuardPlugin } from './config/build-plugins/main-chunk-budget-guard'
 import { createMainChunkGrouping } from './config/build-plugins/main-chunk-groups'
@@ -39,22 +39,22 @@ import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-
 
 // Official CI alone injects ORCA_BUILD_IDENTITY (stable|rc) and ORCA_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
 // Compile-time substitution gates telemetry at module load without runtime env fallback; declarations live in src/types/build-constants.d.ts.
-const orcaBuildIdentity = process.env.AGENT_LOFT_BUILD_IDENTITY ?? process.env.ORCA_BUILD_IDENTITY
-const ORCA_BUILD_IDENTITY_LITERAL =
-  orcaBuildIdentity === 'stable' || orcaBuildIdentity === 'rc'
-    ? JSON.stringify(orcaBuildIdentity)
+const loftBuildIdentity = process.env.AGENT_LOFT_BUILD_IDENTITY ?? process.env.ORCA_BUILD_IDENTITY
+const LOFT_BUILD_IDENTITY_LITERAL =
+  loftBuildIdentity === 'stable' || loftBuildIdentity === 'rc'
+    ? JSON.stringify(loftBuildIdentity)
     : 'null'
-const orcaPostHogWriteKey =
+const loftPostHogWriteKey =
   process.env.AGENT_LOFT_POSTHOG_WRITE_KEY ?? process.env.ORCA_POSTHOG_WRITE_KEY
-const ORCA_POSTHOG_WRITE_KEY_LITERAL =
-  typeof orcaPostHogWriteKey === 'string' && orcaPostHogWriteKey.length > 0
-    ? JSON.stringify(orcaPostHogWriteKey)
+const LOFT_POSTHOG_WRITE_KEY_LITERAL =
+  typeof loftPostHogWriteKey === 'string' && loftPostHogWriteKey.length > 0
+    ? JSON.stringify(loftPostHogWriteKey)
     : 'null'
-const orcaDiagnosticsTokenUrl =
+const loftDiagnosticsTokenUrl =
   process.env.AGENT_LOFT_DIAGNOSTICS_TOKEN_URL ?? process.env.ORCA_DIAGNOSTICS_TOKEN_URL
-const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL =
-  typeof orcaDiagnosticsTokenUrl === 'string' && orcaDiagnosticsTokenUrl.length > 0
-    ? JSON.stringify(orcaDiagnosticsTokenUrl)
+const LOFT_DIAGNOSTICS_TOKEN_URL_LITERAL =
+  typeof loftDiagnosticsTokenUrl === 'string' && loftDiagnosticsTokenUrl.length > 0
+    ? JSON.stringify(loftDiagnosticsTokenUrl)
     : 'null'
 
 const { darkBuildDefines }: { darkBuildDefines: () => Record<string, string> } = createRequire(
@@ -63,7 +63,7 @@ const { darkBuildDefines }: { darkBuildDefines: () => Record<string, string> } =
 const DARK_BUILD_DEFINES = darkBuildDefines()
 
 // Pin official skill installs to the bundled commit on every channel; main installs, renderer prints the command.
-const ORCA_BUILD_COMMIT_LITERAL = JSON.stringify(resolveBuildSourceCommit())
+const LOFT_BUILD_COMMIT_LITERAL = JSON.stringify(resolveBuildSourceCommit())
 
 function createStartupDiagnosticsBanner(chunkName: string): string {
   return `
@@ -194,8 +194,8 @@ export const electronViteConfig: UserConfig = {
       // Hidden maps omit sourceMappingURL because packaging strips them; release CI uploads maps for crash decoding.
       sourcemap: 'hidden',
       // Local builds and PR fixtures skip hidden maps unless opted in; official releases always retain them.
-      ...(orcaBuildIdentity !== 'stable' &&
-      orcaBuildIdentity !== 'rc' &&
+      ...(loftBuildIdentity !== 'stable' &&
+      loftBuildIdentity !== 'rc' &&
       (process.env.AGENT_LOFT_MAIN_SOURCEMAPS ?? process.env.ORCA_MAIN_SOURCEMAPS) !== '1'
         ? { sourcemap: false }
         : {}),
@@ -222,7 +222,7 @@ export const electronViteConfig: UserConfig = {
           mainChunkGrouping.plugin,
           createMainChunkBudgetGuardPlugin(),
           createPlainNodeEntryGuardPlugin(),
-          createInheritedOrcaIdentityFirstGuardPlugin(),
+          createInheritedLoftIdentityFirstGuardPlugin(),
           createMainCjsEntryShimPlugin(),
           createProcessHostDevRebuildPlugin(),
           createDarkBuildMarkerPlugin(),
@@ -233,10 +233,10 @@ export const electronViteConfig: UserConfig = {
       }
     },
     define: {
-      ORCA_BUILD_IDENTITY: ORCA_BUILD_IDENTITY_LITERAL,
-      ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
-      ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
-      ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      ORCA_BUILD_IDENTITY: LOFT_BUILD_IDENTITY_LITERAL,
+      ORCA_POSTHOG_WRITE_KEY: LOFT_POSTHOG_WRITE_KEY_LITERAL,
+      ORCA_DIAGNOSTICS_TOKEN_URL: LOFT_DIAGNOSTICS_TOKEN_URL_LITERAL,
+      ORCA_BUILD_COMMIT: LOFT_BUILD_COMMIT_LITERAL,
       LOFT_BUNDLE_ID: JSON.stringify(BUNDLE_ID),
       ...DARK_BUILD_DEFINES
     },
@@ -264,7 +264,7 @@ export const electronViteConfig: UserConfig = {
     // Shared node_modules installs must not share dependency optimization state across worktrees.
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
-      ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      ORCA_BUILD_COMMIT: LOFT_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES
     },
     resolve: {

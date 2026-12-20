@@ -1,13 +1,13 @@
 // Pre-stop census can go stale; only fenced idle-daemon retirement proves snapshot replacement safe.
 import {
-  readRemoteOrcadManagedStopTarget,
-  type OrcadManagedStopTarget
+  readRemoteLoftdManagedStopTarget,
+  type LoftdManagedStopTarget
 } from './loftd-managed-remote-stop'
-import { settleOrcadDecommissionStop } from './loftd-decommission-stop'
-import type { OrcadSlotOptions } from '../activation/loftd-recovery-slot'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import { settleLoftdDecommissionStop } from './loftd-decommission-stop'
+import type { LoftdSlotOptions } from '../activation/loftd-recovery-slot'
+import type { LoftdManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 
-type OrcadRollbackBarrier =
+type LoftdRollbackBarrier =
   | { state: 'retired' }
   | { state: 'withdrawn'; reason: string }
   /** Stop underway or unconfirmed; retain the fence. */
@@ -15,11 +15,11 @@ type OrcadRollbackBarrier =
   /** Exit without proof of idle terminals requires restarting the incumbent. */
   | { state: 'unproven'; reason: string }
 
-export async function readOrcadRollbackBarrierTarget(
-  options: OrcadSlotOptions,
+export async function readLoftdRollbackBarrierTarget(
+  options: LoftdSlotOptions,
   version: string
-): Promise<OrcadManagedStopTarget> {
-  const target = await readRemoteOrcadManagedStopTarget(options, version)
+): Promise<LoftdManagedStopTarget> {
+  const target = await readRemoteLoftdManagedStopTarget(options, version)
   return target.state === 'ready'
     ? target
     : {
@@ -32,11 +32,11 @@ export async function readOrcadRollbackBarrierTarget(
 }
 
 export async function stopIncumbentBehindTerminalBarrier(
-  options: OrcadSlotOptions,
-  request: OrcadManagedStopRequest,
+  options: LoftdSlotOptions,
+  request: LoftdManagedStopRequest,
   stillFenced: () => boolean
-): Promise<OrcadRollbackBarrier> {
-  const settlement = await settleOrcadDecommissionStop(options, request, stillFenced)
+): Promise<LoftdRollbackBarrier> {
+  const settlement = await settleLoftdDecommissionStop(options, request, stillFenced)
   if (settlement.state === 'withdrawn' || settlement.state === 'unsettled') {
     return { state: settlement.state, reason: settlement.reason }
   }
@@ -51,7 +51,7 @@ export async function stopIncumbentBehindTerminalBarrier(
   }
 }
 
-type OrcadRollbackBarrierRefusal = {
+type LoftdRollbackBarrierRefusal = {
   outcome: 'refused' | 'failed'
   code: string
   reason: string
@@ -61,8 +61,8 @@ type OrcadRollbackBarrierRefusal = {
 
 /** Only retired daemons permit replacing current state with an older snapshot. */
 export function rollbackBarrierRefusal(
-  barrier: OrcadRollbackBarrier
-): OrcadRollbackBarrierRefusal | null {
+  barrier: LoftdRollbackBarrier
+): LoftdRollbackBarrierRefusal | null {
   switch (barrier.state) {
     case 'retired':
       return null

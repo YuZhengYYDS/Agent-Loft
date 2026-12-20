@@ -9,8 +9,8 @@ import {
 } from './agent-session/open/open-located-agent-message-sender'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { showAgentPaneUnavailable } from '@/components/terminal-pane/agent-status/stale-agent-row'
-import { openAiVaultSessionLogInOrca } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-log-open'
-import { canOpenAiVaultSessionLogInOrca } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-path-actions'
+import { openAiVaultSessionLogInLoft } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-log-open'
+import { canOpenAiVaultSessionLogInLoft } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-path-actions'
 import {
   isAiVaultAgent,
   type AiVaultSession
@@ -136,8 +136,8 @@ export async function openWorkerTranscript(
             executionHostId: LOCAL_EXECUTION_HOST_ID
           }
         : null
-    if (log && canOpenAiVaultSessionLogInOrca(log)) {
-      if (await openAiVaultSessionLogInOrca(log, { notifyMissingWorkspace: false })) {
+    if (log && canOpenAiVaultSessionLogInLoft(log)) {
+      if (await openAiVaultSessionLogInLoft(log, { notifyMissingWorkspace: false })) {
         return
       }
     }

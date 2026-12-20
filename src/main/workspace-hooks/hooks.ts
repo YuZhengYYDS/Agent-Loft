@@ -5,21 +5,21 @@ import { windowsComSpec } from '@agent-loft/process-host/windows-system-binary'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access, readFile } from 'node:fs/promises'
 import { isENOENT } from '../filesystem/local-file-io/filesystem-path-containment'
-import { parseOrcaYaml } from '../../shared/workspace-setup/loft-yaml'
+import { parseLoftYaml } from '../../shared/workspace-setup/loft-yaml'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { getHookRuntimeTarget, getHookWslContext } from './hook-runtime-target'
 import { getSetupEnvVars, type HookWorkspaceIdentity } from './setup-hook-env-vars'
 import { buildPosixRunnerScript } from './setup-runner-script-text'
 import { resolveHookCommand } from './windows-hook-command'
-import { applyHostHookOrcaCliEnv, wslHookOrcaCliEnv } from './hook-orca-cli-env'
+import { applyHostHookLoftCliEnv, wslHookLoftCliEnv } from './hook-orca-cli-env'
 import { promptGuardShellEnv } from '../git/command-runner/git-environment/git-process-env'
 import { dropIncoherentCondaActivationEnv } from '../pty/shell-startup/conda-activation-env'
 import { toLinuxPath } from '../../shared/file-access/wsl-paths'
 import { runWslProcess } from '../wsl/execution/wsl-runner'
 import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 import type { HookRuntimeTarget } from './hook-runtime-target'
-import type { OrcaHooks } from '../../shared/workspace-setup/loft-yaml-hook-types'
+import type { LoftHooks } from '../../shared/workspace-setup/loft-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { ProjectExecutionRuntimeResolution } from '../../shared/execution-host/project-execution-runtime'
 import { spawn } from 'node:child_process'
@@ -63,27 +63,27 @@ async function getHookShell(): Promise<string> {
 }
 
 // A UNC drive-mount repo's file opens only through its drive path.
-export function orcaYamlPath(repoPath: string): string {
+export function loftYamlPath(repoPath: string): string {
   return join(windowsFsPath(repoPath), projectFile)
 }
 
-export async function orcaYamlPathAsync(repoPath: string): Promise<string> {
-  return orcaYamlPath(repoPath)
+export async function loftYamlPathAsync(repoPath: string): Promise<string> {
+  return loftYamlPath(repoPath)
 }
 
-export function loadHooks(repoPath: string): OrcaHooks | null {
+export function loadHooks(repoPath: string): LoftHooks | null {
   // An offline bridge project's agent-loft.yaml is reached only over 9P (slice 10): it has no hooks now.
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return null
   }
-  const yamlPath = orcaYamlPath(repoPath)
+  const yamlPath = loftYamlPath(repoPath)
   if (!existsSync(yamlPath)) {
     return null
   }
 
   try {
     const content = readFileSync(yamlPath, 'utf-8')
-    return parseOrcaYaml(content)
+    return parseLoftYaml(content)
   } catch {
     return null
   }
@@ -92,14 +92,14 @@ export function loadHooks(repoPath: string): OrcaHooks | null {
 /** Single async read returning both presence and parsed hooks; only ENOENT means no file. */
 export async function readHooksFileAsync(
   repoPath: string
-): Promise<{ exists: boolean; hooks: OrcaHooks | null }> {
+): Promise<{ exists: boolean; hooks: LoftHooks | null }> {
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return { exists: false, hooks: null }
   }
   try {
     return {
       exists: true,
-      hooks: parseOrcaYaml(await readFile(await orcaYamlPathAsync(repoPath), 'utf-8'))
+      hooks: parseLoftYaml(await readFile(await loftYamlPathAsync(repoPath), 'utf-8'))
     }
   } catch (error) {
     return { exists: !isENOENT(error), hooks: null }
@@ -107,31 +107,31 @@ export async function readHooksFileAsync(
 }
 
 /** `loadHooks` off the main thread's sync fs: a missing or unreadable file is no hooks either way. */
-export async function loadHooksAsync(repoPath: string): Promise<OrcaHooks | null> {
+export async function loadHooksAsync(repoPath: string): Promise<LoftHooks | null> {
   return (await readHooksFileAsync(repoPath)).hooks
 }
 
 export function hasHooksFile(repoPath: string): boolean {
-  return existsSync(orcaYamlPath(repoPath))
+  return existsSync(loftYamlPath(repoPath))
 }
 
 export function getEffectiveHooks(
   repo: WorkspaceHookOwner,
   worktreePath?: string
-): OrcaHooks | null {
+): LoftHooks | null {
   return getEffectiveHooksFromConfig(repo, loadHooks(worktreePath ?? repo.path))
 }
 
 export async function getEffectiveHooksAsync(
   repo: WorkspaceHookOwner,
   worktreePath?: string
-): Promise<OrcaHooks | null> {
+): Promise<LoftHooks | null> {
   return getEffectiveHooksFromConfig(repo, await loadHooksAsync(worktreePath ?? repo.path))
 }
 
 function resolveSetupCommandSource(
   repo: WorkspaceHookOwner,
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoftHooks | null
 ): { source: 'yaml' | 'local' | 'both'; command: string } | null {
   const yamlSetup = yamlHooks?.scripts.setup?.trim()
   const localSetup = repo.hookSettings?.scripts.setup?.trim()
@@ -170,7 +170,7 @@ export async function runHook(
   options: {
     identity?: HookWorkspaceIdentity
     timeoutMs?: number
-    hooks?: OrcaHooks
+    hooks?: LoftHooks
     extraEnv?: Record<string, string>
     projectStore?: ArchiveProjectStore
     verifyCheckout?: () => Promise<void>
@@ -198,7 +198,7 @@ export async function runHook(
     }
     // Forward unattended Git flags to WSL; keep host askpass out of the guest.
     const guardedEnv = promptGuardShellEnv(wslEnv)
-    const wslCli = wslHookOrcaCliEnv()
+    const wslCli = wslHookLoftCliEnv()
     const guestEnv: Record<string, string> = {
       ...options.extraEnv,
       ...wslCli.env,
@@ -241,7 +241,7 @@ export async function runHook(
     await options.verifyCheckout?.()
   }
   const shellHookEnv: NodeJS.ProcessEnv = { ...process.env, ...projectEnv, ...options.extraEnv }
-  applyHostHookOrcaCliEnv(shellHookEnv)
+  applyHostHookLoftCliEnv(shellHookEnv)
   Object.assign(shellHookEnv, getSetupEnvVars(repo, cwd, options.identity))
   dropIncoherentCondaActivationEnv(shellHookEnv)
   publishAgentLoftEnv(shellHookEnv)

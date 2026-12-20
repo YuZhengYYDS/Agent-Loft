@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { OrcaRuntimeService } from '../../../../loft-runtime'
+import { LoftRuntimeService } from '../../../../loft-runtime'
 import { partialRuntimeStore } from '../../../../construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../../../../terminal/layout/bind-first-pane.test-fixture'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -15,7 +15,7 @@ import { buildDispatchPreamble } from '../../../../orchestration/workers/launch/
 import { deliverWorkerDispatchPreamble } from '../worker/start/readiness/deliver-worker-dispatch-preamble'
 import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
-import { getOrcaDispatchBriefPointerDispatchId } from '../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
+import { getLoftDispatchBriefPointerDispatchId } from '../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
 import { parseDispatchBriefContext } from '../../../../orchestration/db/dispatch-context/dispatch-brief'
 
 const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')!
@@ -32,7 +32,7 @@ const WORKER_LEAF_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const WORKER_PANE_KEY = `${WORKER_TAB_ID}:${WORKER_LEAF_ID}`
 const WORKTREE_ID = 'repo_1::/tmp/wt'
 
-class TestRuntime extends OrcaRuntimeService {
+class TestRuntime extends LoftRuntimeService {
   setPtyAgents(
     ptyId: string,
     agents: { foregroundAgent?: TerminalAgent | null; launchAgent?: TuiAgent | null }
@@ -244,7 +244,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
         `from Agent Loft by running \`orca-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
         'then follow it.'
     )
-    expect(getOrcaDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)
+    expect(getLoftDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)
     // The coordinator still gets the full preamble, bypass wording included.
     expect(agyReceipt.preamble).toContain('=== CLI COMMANDS ===')
     expect(agyReceipt.preamble).toContain('BypassSandbox: true')
@@ -268,7 +268,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     )
 
     expect(codex.delivered).toHaveLength(1)
-    expect(getOrcaDispatchBriefPointerDispatchId(codex.delivered[0])).toBe(codexReceipt.dispatchId)
+    expect(getLoftDispatchBriefPointerDispatchId(codex.delivered[0])).toBe(codexReceipt.dispatchId)
     expect(codexReceipt.preamble).not.toContain('BypassSandbox')
     expect(
       parseDispatchBriefContext(

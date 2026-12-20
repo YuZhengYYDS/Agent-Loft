@@ -121,7 +121,7 @@ export const PR_E2E_SOURCE_ROUTES = [
   }
 ]
 
-const ORCAD_E2E_SPEC_PATTERN =
+const LOFTD_E2E_SPEC_PATTERN =
   /^tests\/layout-owner-e2e\/layout-compat-(?:old-desktop-on-new-server|old-phone-on-new-server)\.spec\.ts$/
 
 export const OLD_RELEASE_E2E_SPECS = new Set([
@@ -168,9 +168,9 @@ export function hasWslSourceChange(changedPaths) {
   return changedPaths.some(route.matches)
 }
 
-export function needsOrcadForPrE2e(changedPaths, options = {}) {
+export function needsLoftdForPrE2e(changedPaths, options = {}) {
   return selectPrE2eSpecs(changedPaths, undefined, options).some((spec) =>
-    ORCAD_E2E_SPEC_PATTERN.test(spec)
+    LOFTD_E2E_SPEC_PATTERN.test(spec)
   )
 }
 
@@ -225,7 +225,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else if (process.argv.includes('--wsl-source')) {
     process.stdout.write(`${hasWslSourceChange(changedPaths)}\n`)
   } else if (process.argv.includes('--needs-orcad')) {
-    process.stdout.write(`${needsOrcadForPrE2e(changedPaths, options)}\n`)
+    process.stdout.write(`${needsLoftdForPrE2e(changedPaths, options)}\n`)
   } else if (process.argv.includes('--needs-old-release')) {
     process.stdout.write(`${needsOldReleaseForPrE2e(changedPaths, options)}\n`)
   } else if (process.argv.includes('--layout-cache-oracle')) {

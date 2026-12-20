@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/loft-profiles/loft-profiles'
+import { createDefaultLocalLoftProfile } from '../../../../shared/loft-profiles/loft-profiles'
 import { initializeActiveTeamProfile } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import {
   resetManagedPolicyStateForTests,
@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe('managedAuthRpcFence', () => {
   it('blocks non-auth RPCs when device is managed and signed out, while allowing auth methods', () => {
-    const profile = createDefaultLocalOrcaProfile(1)
+    const profile = createDefaultLocalLoftProfile(1)
     initializeActiveTeamProfile('/tmp/orca-test', profile)(undefined)
     setManagedPolicyStateForTests({
       status: 'active',

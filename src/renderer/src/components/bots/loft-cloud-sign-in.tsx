@@ -2,14 +2,14 @@ import type { Button } from '@/components/ui/button'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
 // These legacy dialog props still occur in saved conversations and old connector surfaces.
-export function OrcaCloudSignInButton(
+export function LoftCloudSignInButton(
   _props: Omit<React.ComponentProps<typeof Button>, 'onClick' | 'type'> & {
     onSignedIn?: () => unknown
   }
 ): null {
   return null
 }
-export function orcaCloudSignInReason(_what: 'slack' | 'github' | 'linear' | 'discord'): string {
+export function loftCloudSignInReason(_what: 'slack' | 'github' | 'linear' | 'discord'): string {
   return 'Cloud connectors are unavailable in Agent Loft.'
 }
 type SignInDialogProps = {
@@ -20,10 +20,10 @@ type SignInDialogProps = {
   onSignInStart?: (attempt: Promise<void>) => void
   corner?: React.ReactNode
 }
-export function OrcaCloudSignInDialogBody(_props: SignInDialogProps): null {
+export function LoftCloudSignInDialogBody(_props: SignInDialogProps): null {
   return null
 }
-export function OrcaCloudSignInGate(
+export function LoftCloudSignInGate(
   _props: SignInDialogProps & {
     hostId?: ExecutionHostId
     resume?: () => Promise<unknown>
@@ -33,7 +33,7 @@ export function OrcaCloudSignInGate(
 ): null {
   return null
 }
-export function OrcaCloudSignInLine(_props: {
+export function LoftCloudSignInLine(_props: {
   text: string
   onSignedIn?: () => unknown
   link?: boolean

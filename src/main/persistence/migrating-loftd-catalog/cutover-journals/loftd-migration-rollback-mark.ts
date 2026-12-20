@@ -1,20 +1,20 @@
 import type { KnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { listOrcadMigrationSourceCutovers } from './loftd-migration-cutover-journal'
+import { listLoftdMigrationSourceCutovers } from './loftd-migration-cutover-journal'
 
 /** Use the durable migration mark or older delta journal time; unreadable journals conservatively return now to block destructive rollback. */
-export function latestOrcadMigrationInto(
+export function latestLoftdMigrationInto(
   userDataPath: string,
   environment: KnownRuntimeEnvironment
 ): string | undefined {
   let started: string[]
   try {
-    started = listOrcadMigrationSourceCutovers(userDataPath)
+    started = listLoftdMigrationSourceCutovers(userDataPath)
       .filter((cutover) => cutover.destinationEnvironmentId === environment.id)
       .map((cutover) => cutover.startedAt)
   } catch {
     return new Date().toISOString()
   }
-  return [environment.orcadMigratedAt, ...started]
+  return [environment.loftdMigratedAt, ...started]
     .filter((at): at is string => at !== undefined)
     .reduce<string | undefined>(
       (latest, at) => (latest === undefined || Date.parse(at) > Date.parse(latest) ? at : latest),

@@ -4,7 +4,7 @@ import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from './local-build-compatibility-
 export const LOCAL_BUILD_COMPATIBILITY_FILENAME = 'orca-local-build.json'
 export const LOCAL_BUILD_COMPATIBILITY_FORMAT_VERSION =
   LOCAL_BUILD_COMPATIBILITY_CONTRACT.formatVersion
-export const ORCA_APP_ID = BUNDLE_ID
+export const LOFT_APP_ID = BUNDLE_ID
 
 export type LocalBuildArchitecture = 'arm64' | 'x64'
 
@@ -44,7 +44,7 @@ export function parseLocalBuildCompatibility(value: unknown): LocalBuildCompatib
   const architecture = record.architecture
   if (
     record.formatVersion !== LOCAL_BUILD_COMPATIBILITY_FORMAT_VERSION ||
-    record.appId !== ORCA_APP_ID ||
+    record.appId !== LOFT_APP_ID ||
     typeof record.buildId !== 'string' ||
     record.buildId.length === 0 ||
     record.buildId.length > 200 ||

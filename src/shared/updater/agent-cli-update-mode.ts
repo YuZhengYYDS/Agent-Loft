@@ -1,13 +1,13 @@
 import { MAX_CLOCK_ROLLBACK_TOLERANCE_MS } from '../loft-profiles/loft-managed-auth-gate'
 import { getGoverningTeamCapabilities } from '../loft-profiles/loft-cloud-team-policy'
-import type { OrcaProfileAuthStatus } from '../loft-profiles/loft-profiles'
+import type { LoftProfileAuthStatus } from '../loft-profiles/loft-profiles'
 
 export type AgentCliUpdateMode = 'off' | 'remind' | 'auto'
 
 export type AgentCliPolicy = AgentCliUpdateMode | 'member' | 'pending'
 
 export function agentCliPolicy(
-  auth: Pick<OrcaProfileAuthStatus, 'cloud' | 'capabilities' | 'state'> | null | undefined,
+  auth: Pick<LoftProfileAuthStatus, 'cloud' | 'capabilities' | 'state'> | null | undefined,
   now = Date.now()
 ): AgentCliPolicy {
   if (!auth?.cloud) {

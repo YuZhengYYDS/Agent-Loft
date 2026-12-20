@@ -1,7 +1,7 @@
 import type { Bot } from '../../../../shared/bot-types'
 import { botHomeOfSession } from '../../../../shared/bots/bot-home-of'
 import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
-import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { createChatLoftSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { normalizeSourceControlAiSettings } from '../../../../shared/source-control/ai/settings/source-control-ai-settings'
 import { resolveSourceControlActionRecipe } from '../../../../shared/source-control/ai/source-control-ai-operation-policy'
 import { normalizeSourceControlActionRecipe } from '../../../../shared/source-control/ai/recipes/source-control-ai-actions'
@@ -63,7 +63,7 @@ export function structuredChatNamingDeps(
     isBotHomeChat: (record) => {
       const bot = botOfHomeWorkspace(getStore().getBots?.() ?? [], record.location.workspaceId)
       return bot
-        ? botHomeOfSession(bot, record.sessionId, createChatOrcaSessionIdResolver()) !== null
+        ? botHomeOfSession(bot, record.sessionId, createChatLoftSessionIdResolver()) !== null
         : false
     },
     generate: async (record, firstPrompt, shouldExecute) => {

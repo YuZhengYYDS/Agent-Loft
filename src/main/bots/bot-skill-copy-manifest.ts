@@ -247,8 +247,8 @@ export async function readManagedSkillCopies(
   realHome: string
 ): Promise<ReadManagedSkillCopiesResult> {
   adoptWorkspaceEntry(realHome, COPIES_MANIFEST_FILE)
-  const orcaDir = join(home, COPIES_MANIFEST_DIR)
-  const dirState = await inspectPathState(orcaDir)
+  const loftDir = join(home, COPIES_MANIFEST_DIR)
+  const dirState = await inspectPathState(loftDir)
   if (dirState.state === 'missing') {
     return { status: 'ok', entries: new Map() }
   }

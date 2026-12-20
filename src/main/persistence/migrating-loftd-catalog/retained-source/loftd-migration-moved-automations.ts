@@ -2,17 +2,17 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { Automation } from '../../../../shared/automations/automation-definition'
-import { isRetainedOrcadMigrationSourceCutover } from '../../../../shared/loftd-migration/loftd-migration-source-cutover'
+import { isRetainedLoftdMigrationSourceCutover } from '../../../../shared/loftd-migration/loftd-migration-source-cutover'
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
 import {
-  ORCAD_MIGRATION_DESTINATION_UNSUPPORTED,
+  LOFTD_MIGRATION_DESTINATION_UNSUPPORTED,
   sendSupportedMigrationRequest,
   type CatalogRequestOptions
 } from '../../../managed-server/migration/catalog/loftd-migration-request'
 import {
-  listOrcadMigrationCutoverChainForTarget,
-  listOrcadMigrationSourceCutovers,
-  writeOrcadMigrationSourceCutover
+  listLoftdMigrationCutoverChainForTarget,
+  listLoftdMigrationSourceCutovers,
+  writeLoftdMigrationSourceCutover
 } from '../cutover-journals/loftd-migration-cutover-journal'
 
 /** Resolves false when the server answers that it can't; throws when it can't be reached. */
@@ -21,7 +21,7 @@ export type EnableServerAutomation = (automation: Automation) => Promise<boolean
 const enablesInFlight = new Map<string, Promise<number>>()
 
 /** Returns how many moved automations the server refused to re-enable; unreachable ones retry next connect. */
-export function enableMovedOrcadAutomations(
+export function enableMovedLoftdAutomations(
   userDataPath: string,
   migrationId: string,
   enable: EnableServerAutomation
@@ -38,14 +38,14 @@ export function enableMovedOrcadAutomations(
 }
 
 /** A delta move must not strand enables an earlier move of the same host still owes. */
-export async function enableMovedOrcadAutomationsForTarget(
+export async function enableMovedLoftdAutomationsForTarget(
   userDataPath: string,
   sshTargetId: string,
   enable: EnableServerAutomation
 ): Promise<number> {
   let leftDisabled = 0
-  for (const cutover of listOrcadMigrationCutoverChainForTarget(userDataPath, sshTargetId)) {
-    leftDisabled += await enableMovedOrcadAutomations(userDataPath, cutover.migrationId, enable)
+  for (const cutover of listLoftdMigrationCutoverChainForTarget(userDataPath, sshTargetId)) {
+    leftDisabled += await enableMovedLoftdAutomations(userDataPath, cutover.migrationId, enable)
   }
   return leftDisabled
 }
@@ -55,11 +55,11 @@ async function enableOnce(
   migrationId: string,
   enable: EnableServerAutomation
 ): Promise<number> {
-  const cutover = listOrcadMigrationSourceCutovers(userDataPath).find(
+  const cutover = listLoftdMigrationSourceCutovers(userDataPath).find(
     (entry) => entry.migrationId === migrationId
   )
   const ids = cutover?.automationsToEnableOnServer
-  if (!cutover || !isRetainedOrcadMigrationSourceCutover(cutover) || !ids?.length) {
+  if (!cutover || !isRetainedLoftdMigrationSourceCutover(cutover) || !ids?.length) {
     return 0
   }
   const moved = new Map(
@@ -81,11 +81,11 @@ async function enableOnce(
       unreachable.push(id)
     }
   }
-  const current = listOrcadMigrationSourceCutovers(userDataPath).find(
+  const current = listLoftdMigrationSourceCutovers(userDataPath).find(
     (entry) => entry.migrationId === migrationId
   )
   if (current) {
-    writeOrcadMigrationSourceCutover(userDataPath, {
+    writeLoftdMigrationSourceCutover(userDataPath, {
       ...current,
       automationsToEnableOnServer: unreachable
     })
@@ -99,7 +99,7 @@ const ServerAutomationSchema = lazyZodSchema(() =>
 )
 
 /** Uses automation.show/update, which servers had before migrations; re-sending dtstart skips occurrences missed during the move. */
-export async function enableRemoteOrcadAutomation(
+export async function enableRemoteLoftdAutomation(
   pairingCode: string,
   automation: Automation,
   options: CatalogRequestOptions = {}
@@ -134,7 +134,7 @@ export async function enableRemoteOrcadAutomation(
     )
     return updated.ok
   } catch (error) {
-    if (error instanceof Error && error.message === ORCAD_MIGRATION_DESTINATION_UNSUPPORTED) {
+    if (error instanceof Error && error.message === LOFTD_MIGRATION_DESTINATION_UNSUPPORTED) {
       return false
     }
     throw error

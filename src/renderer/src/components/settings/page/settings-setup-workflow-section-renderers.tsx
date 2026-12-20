@@ -6,8 +6,8 @@ import { AutomationsSettingsPane } from '../automations/AutomationsSettingsPane'
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { GeneralPane } from '../general/GeneralPane'
 import { IntegrationsHostBadge, IntegrationsPane } from '../integrations/IntegrationsPane'
-import { OrcaAccountSettingsPane } from '../accounts/loft/LoftAccountSettingsPane'
-import { ServerOrcaAccountPane } from '../accounts/loft/ServerLoftAccountPane'
+import { LoftAccountSettingsPane } from '../accounts/loft/LoftAccountSettingsPane'
+import { ServerLoftAccountPane } from '../accounts/loft/ServerLoftAccountPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { SettingsSetupGuidePane } from '../setup-guide/SettingsSetupGuidePane'
 import { ShareSkillsSettingsPane } from '../skills/sharing/ShareSkillsSettingsPane'
@@ -19,7 +19,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 
-export function renderOrcaAccountSettingsSection(
+export function renderLoftAccountSettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
 ): React.JSX.Element | null {
@@ -48,9 +48,9 @@ export function renderOrcaAccountSettingsSection(
       ) : (
         <SettingsGroup bodyClassName="py-4">
           {model.settingsHostScope.target.kind === 'environment' ? (
-            <ServerOrcaAccountPane environmentId={model.settingsHostScope.target.environmentId} />
+            <ServerLoftAccountPane environmentId={model.settingsHostScope.target.environmentId} />
           ) : (
-            <OrcaAccountSettingsPane />
+            <LoftAccountSettingsPane />
           )}
         </SettingsGroup>
       )}

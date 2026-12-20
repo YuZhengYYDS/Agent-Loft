@@ -1,6 +1,6 @@
 import { createOrchestrationEnvironmentTransport } from '../../ipc/runtime-environments/requests/orchestration-environment-transport'
 import type { RuntimeConstructionDependencies } from '../../runtime/construction/runtime-construction-dependencies'
-import type { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import type { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import {
   NO_SHARED_HOSTS,
   setSharedHosts
@@ -14,12 +14,12 @@ type PairedEnvironmentRuntimeOptions = Required<
 >
 
 /** Runtime options for this host's pairings: the servers it dials and the devices paired to it. */
-export function createOrcadPairedEnvironmentOptions(): {
+export function createLoftdPairedEnvironmentOptions(): {
   runtimeOptions: PairedEnvironmentRuntimeOptions
   /** RPC owns the device registry and starts after the runtime. */
-  bindRpc: (rpc: Pick<OrcaRuntimeRpcServer, 'pairedDeviceName' | 'pairedDeviceTypist'>) => void
+  bindRpc: (rpc: Pick<LoftRuntimeRpcServer, 'pairedDeviceName' | 'pairedDeviceTypist'>) => void
 } {
-  let rpc: Pick<OrcaRuntimeRpcServer, 'pairedDeviceName' | 'pairedDeviceTypist'> | null = null
+  let rpc: Pick<LoftRuntimeRpcServer, 'pairedDeviceName' | 'pairedDeviceTypist'> | null = null
   // A headless host's own profile accepts no shares.
   setSharedHosts(NO_SHARED_HOSTS)
   return {

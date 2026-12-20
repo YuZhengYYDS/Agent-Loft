@@ -189,32 +189,32 @@ export function noteAntigravityAgySignedIn(
     })
   }
 }
-let lastRunsInOrcaHome = false
+let lastRunsInLoftHome = false
 
 /** Whether the latest new-chat answer runs chats in a home Orca owns, which loads skill folders but
  *  not `~/.gemini`'s plugins; false before any. */
-export function lastAntigravityChatRunsInOrcaHome(): boolean {
-  return lastRunsInOrcaHome
+export function lastAntigravityChatRunsInLoftHome(): boolean {
+  return lastRunsInLoftHome
 }
 
 /** Where new chats run on this host for the saved method: agy's own home (true) or Orca's. */
 export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
   const personal = savedChatAuthIsPersonal(savedAuth)
-  lastRunsInOrcaHome = !personal
+  lastRunsInLoftHome = !personal
   return personal
 }
-let agyOrcaHomeRevision = 0
-const agyOrcaHomeListeners = new Set<() => void>()
+let agyLoftHomeRevision = 0
+const agyLoftHomeListeners = new Set<() => void>()
 const chatAuthChangeListeners = new Set<() => void>()
 
 /** Changes whenever a saved key changes, which decides whether key chats and their listings run. */
-export function antigravityAgyOrcaHomeRevision(): number {
-  return agyOrcaHomeRevision
+export function antigravityAgyLoftHomeRevision(): number {
+  return agyLoftHomeRevision
 }
 
-export function onAntigravityAgyOrcaHomeChanged(listener: () => void): () => void {
-  agyOrcaHomeListeners.add(listener)
-  return () => agyOrcaHomeListeners.delete(listener)
+export function onAntigravityAgyLoftHomeChanged(listener: () => void): () => void {
+  agyLoftHomeListeners.add(listener)
+  return () => agyLoftHomeListeners.delete(listener)
 }
 
 /** Fires when `antigravityChatAuth` is saved to a different method. */
@@ -231,8 +231,8 @@ export function notifyAntigravityChatAuthChanged(): void {
 
 /** A saved Gemini API key was added or removed. */
 export function onAntigravityChatApiKeyChanged(): void {
-  agyOrcaHomeRevision += 1
-  agyOrcaHomeListeners.forEach((listener) => listener())
+  agyLoftHomeRevision += 1
+  agyLoftHomeListeners.forEach((listener) => listener())
 }
 
 /** Whether agy on its own home is definitely signed out, as the latest check (a chat start, an

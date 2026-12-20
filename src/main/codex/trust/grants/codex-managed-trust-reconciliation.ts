@@ -59,7 +59,7 @@ function addLedgerRecognizedHashes(
 }
 
 /** Read Codex's recorded hashes only for matching Orca hook signatures. */
-export function readLedgerOrcaHashes(
+export function readLedgerLoftHashes(
   runtimeHomePath: string,
   command: string,
   timeoutSec: number

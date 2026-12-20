@@ -8,11 +8,11 @@ import type { ExecutionHostRegistryEntry } from './execution-host-registry-entry
 import type { SshConnectionState } from '../remote-runtime/ssh/ssh-types'
 
 /** The deployment fields host pairing reads; a WSL distro has no SSH host row to merge with. */
-export type ManagedOrcadDeploymentSummary = { kind?: 'ssh'; sshTargetId: string } | { kind: 'wsl' }
+export type ManagedLoftdDeploymentSummary = { kind?: 'ssh'; sshTargetId: string } | { kind: 'wsl' }
 
-export type ManagedOrcadEnvironmentSummary = {
+export type ManagedLoftdEnvironmentSummary = {
   id: string
-  orcadDeployment?: ManagedOrcadDeploymentSummary | null
+  loftdDeployment?: ManagedLoftdDeploymentSummary | null
 }
 
 /** The merge fields a host row carries; picker option types extend it. */
@@ -25,21 +25,21 @@ export type MergedExecutionHost = {
 }
 
 /** The SSH target this environment is the managed Orca server for; null for any other server. */
-export function getManagedOrcadSshTargetId(
-  environment: ManagedOrcadEnvironmentSummary
+export function getManagedLoftdSshTargetId(
+  environment: ManagedLoftdEnvironmentSummary
 ): string | null {
-  const deployment = environment.orcadDeployment
+  const deployment = environment.loftdDeployment
   return (deployment?.kind !== 'wsl' && deployment?.sshTargetId.trim()) || null
 }
 
 /** Pair SSH hosts with managed servers in place. Show the serving route’s row: the server unless main reports SSH on its relay. */
-export function annotateManagedOrcadExecutionHosts(args: {
+export function annotateManagedLoftdExecutionHosts(args: {
   hosts: Map<ExecutionHostId, ExecutionHostRegistryEntry>
-  runtimeEnvironments: readonly ManagedOrcadEnvironmentSummary[]
+  runtimeEnvironments: readonly ManagedLoftdEnvironmentSummary[]
   sshConnectionStates?: ReadonlyMap<string, Pick<SshConnectionState, 'managedServer'>>
 }): void {
   for (const environment of args.runtimeEnvironments) {
-    const targetId = getManagedOrcadSshTargetId(environment)
+    const targetId = getManagedLoftdSshTargetId(environment)
     if (!targetId) {
       continue
     }

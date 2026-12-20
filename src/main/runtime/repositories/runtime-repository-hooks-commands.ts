@@ -8,7 +8,7 @@ import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { readFile, stat } from 'node:fs/promises'
 import type { WorkspaceHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { Repo } from '../../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../../shared/workspace-setup/loft-yaml-hook-types'
+import type { LoftHooks } from '../../../shared/workspace-setup/loft-yaml-hook-types'
 import { readHooksFileAsync } from '../../workspace-hooks/hooks'
 import { inspectWorkspaceHooks } from '../../workspace-hooks/workspace-hook-inspection'
 import {
@@ -25,7 +25,7 @@ import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { inspectSetupScriptImportCandidates } from '../../../shared/workspace-setup/setup-script-imports'
 import { joinWorktreeRelativePath } from '../files/paths/runtime-relative-paths'
 import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
-import { hashOrcaHookTrustContent } from '../../workspace-hooks/created-worktree-setup-trust'
+import { hashLoftHookTrustContent } from '../../workspace-hooks/created-worktree-setup-trust'
 import type { SetupHooksCreateSource } from '../../../shared/worktree/setup-hooks-create-source'
 
 type RuntimeRepositoryHooksCommandsDeps<TRepo extends WorkspaceHookOwner> = {
@@ -34,7 +34,7 @@ type RuntimeRepositoryHooksCommandsDeps<TRepo extends WorkspaceHookOwner> = {
   readCreateSourceHooks: (
     repo: TRepo,
     source: SetupHooksCreateSource
-  ) => Promise<{ hooks: OrcaHooks | null } | undefined>
+  ) => Promise<{ hooks: LoftHooks | null } | undefined>
 }
 
 export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = Repo> {
@@ -71,7 +71,7 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
     options: { createSource?: SetupHooksCreateSource },
     readCreateSourceHooks?: (
       source: SetupHooksCreateSource
-    ) => Promise<{ hooks: OrcaHooks | null } | undefined>
+    ) => Promise<{ hooks: LoftHooks | null } | undefined>
   ) {
     const connectionId = getRepoDialableSshTargetId(repo)
     // Why: an `ssh:` repo is not served here, nor a folder another host owns; neither reports hooks.
@@ -176,12 +176,12 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
 }
 
 function hookTrust(scriptContent: string): { contentHash: string; scriptContent: string } {
-  return { contentHash: hashOrcaHookTrustContent(scriptContent), scriptContent }
+  return { contentHash: hashLoftHookTrustContent(scriptContent), scriptContent }
 }
 
 function archiveTrust(
   repo: WorkspaceHookOwner,
-  sharedHooks: OrcaHooks | null
+  sharedHooks: LoftHooks | null
 ): { contentHash: string; scriptContent: string; sharedFolder?: string } | null {
   const localArchive = repo.hookSettings?.scripts.archive?.trim()
   const policy = resolveHookCommandSourcePolicy(repo.hookSettings?.commandSourcePolicy, {
