@@ -23,7 +23,7 @@ import { LEGACY_HOST_TERMINAL_LEDGER_DIR } from '../../../shared/legacy/orca-per
 
 // Leave roughly half the default macOS PTY limit for other terminals and agent-owned PTYs.
 export const DEFAULT_MAX_HOST_TERMINALS = 256
-const MAX_HOST_TERMINALS_ENV_VAR = 'ORCA_DAEMON_MAX_HOST_TERMINALS'
+const MAX_HOST_TERMINALS_ENV_VAR = 'AGENT_LOFT_DAEMON_MAX_HOST_TERMINALS'
 const MAX_OVERRIDE_TERMINALS = 4096
 
 const REFRESH_INTERVAL_MS = 60_000
@@ -31,7 +31,7 @@ const REFRESH_INTERVAL_MS = 60_000
 const STALE_AFTER_MS = 5 * 60_000
 
 export function resolveMaxHostTerminals(env: NodeJS.ProcessEnv = process.env): number {
-  const raw = (env.AGENT_LOFT_DAEMON_MAX_HOST_TERMINALS ?? env[MAX_HOST_TERMINALS_ENV_VAR])?.trim()
+  const raw = env[MAX_HOST_TERMINALS_ENV_VAR]?.trim()
   if (!raw || !/^\d+$/.test(raw)) {
     return DEFAULT_MAX_HOST_TERMINALS
   }

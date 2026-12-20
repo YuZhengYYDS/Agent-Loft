@@ -95,7 +95,7 @@ export function isRustPtyHostEnabled(): boolean {
   if (isBunStandaloneRuntime()) {
     return true
   }
-  return (process.env.AGENT_LOFT_USE_RUST_PTY_HOST ?? process.env.ORCA_USE_RUST_PTY_HOST) !== '0'
+  return process.env.AGENT_LOFT_USE_RUST_PTY_HOST !== '0'
 }
 
 export async function resolveRustPtyHostBinaryCandidates(

@@ -5,9 +5,7 @@ import type { PushSendNotification } from './push-gateway-client'
 export type MobilePushDeliveryMode = 'full' | 'redacted' | 'disabled'
 
 export function readMobilePushDeliveryMode(): MobilePushDeliveryMode {
-  const value = (process.env.AGENT_LOFT_MOBILE_PUSH_MODE ?? process.env.ORCA_MOBILE_PUSH_MODE)
-    ?.trim()
-    .toLowerCase()
+  const value = process.env.AGENT_LOFT_MOBILE_PUSH_MODE?.trim().toLowerCase()
   if (!value || value === 'full') {
     return 'full'
   }
@@ -17,7 +15,7 @@ export function readMobilePushDeliveryMode(): MobilePushDeliveryMode {
   if (value === 'disabled') {
     return 'disabled'
   }
-  console.warn('[push] Invalid ORCA_MOBILE_PUSH_MODE; push delivery disabled')
+  console.warn('[push] Invalid AGENT_LOFT_MOBILE_PUSH_MODE; push delivery disabled')
   return 'disabled'
 }
 

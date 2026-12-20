@@ -232,7 +232,7 @@ export function buildPtyHostEnv(
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR
     delete baseEnv.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_STATUS_EXTENSION
-    delete baseEnv.LOFT_PRIME_AGENT_STATUS_EXTENSION
+    delete baseEnv.ORCA_PRIME_AGENT_STATUS_EXTENSION
   }
 
   const wslHookRelay =

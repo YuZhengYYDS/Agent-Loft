@@ -15,8 +15,6 @@ export type HookWorkspaceIdentity = {
 export const SETUP_RUNNER_PATH_ENV_KEYS = [
   'AGENT_LOFT_ROOT_PATH',
   'AGENT_LOFT_WORKTREE_PATH',
-  'ORCA_ROOT_PATH',
-  'ORCA_WORKTREE_PATH',
   'CONDUCTOR_ROOT_PATH',
   'CONDUCTOR_WORKSPACE_PATH',
   'GHOSTX_ROOT_PATH'
@@ -34,18 +32,13 @@ export function getSetupEnvVars(
       : getRuntimePathBasename(worktreePath)
   return {
     AGENT_LOFT_ROOT_PATH: repo.path,
-    ORCA_ROOT_PATH: repo.path,
     AGENT_LOFT_WORKTREE_PATH: worktreePath,
-    ORCA_WORKTREE_PATH: worktreePath,
     AGENT_LOFT_WORKSPACE_NAME: workspaceName,
-    ORCA_WORKSPACE_NAME: workspaceName,
-    // Same values a pane sets, so `orca worktree create` in the hook attaches to this workspace.
+    // Same values a pane sets, so `agent-loft worktree create` in the hook attaches to this workspace.
     ...(identity
       ? {
           AGENT_LOFT_WORKSPACE_ID: identity.worktreeId,
-          ORCA_WORKSPACE_ID: identity.worktreeId,
-          AGENT_LOFT_WORKTREE_ID: identity.worktreeId,
-          ORCA_WORKTREE_ID: identity.worktreeId
+          AGENT_LOFT_WORKTREE_ID: identity.worktreeId
         }
       : {}),
     // Imported Conductor scripts read these names.

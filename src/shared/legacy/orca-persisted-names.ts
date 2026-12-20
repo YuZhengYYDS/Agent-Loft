@@ -624,3 +624,7 @@ export const LEGACY_WIRE_PROPERTY_KEYS: Readonly<Record<string, string>> = {
 export const LEGACY_PLUGIN_CATALOG_PROPERTY_KEYS: Readonly<Record<string, string>> = {
   minimumLoft: 'minimumOrca'
 }
+
+// --- Env names (M7b) -------------------------------------------------------------------------------
+/** Status plugins 1.7.0 wrote into OpenCode's config read only this prefix; it identifies them. */
+export const LEGACY_AGENT_HOOK_ENV_PREFIX = 'ORCA_AGENT_HOOK_'

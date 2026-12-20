@@ -139,8 +139,8 @@ export function buildChainedTaskFolderSetupScript(args: {
           `echo ==^> [${escapeWindowsCmdEchoText(step.displayName)}] Running setup script`,
           'setlocal',
           `pushd ${windowsCmdQuote(step.checkoutPath)} || exit /b 1`,
-          `set "ORCA_ROOT_PATH=${sanitizeWindowsCmdEnvValue(step.sourcePath)}"`,
-          `set "ORCA_WORKTREE_PATH=${sanitizeWindowsCmdEnvValue(step.checkoutPath)}"`,
+          `set "AGENT_LOFT_ROOT_PATH=${sanitizeWindowsCmdEnvValue(step.sourcePath)}"`,
+          `set "AGENT_LOFT_WORKTREE_PATH=${sanitizeWindowsCmdEnvValue(step.checkoutPath)}"`,
           step.script,
           'popd',
           'endlocal'
@@ -152,8 +152,8 @@ export function buildChainedTaskFolderSetupScript(args: {
           `printf '\\n==> [%s] Running setup script\\n' ${shellSingleQuote(step.displayName)}`,
           '(',
           `  cd ${shellSingleQuote(step.checkoutPath)} || exit 1`,
-          `  export ORCA_ROOT_PATH=${shellSingleQuote(step.sourcePath)}`,
-          `  export ORCA_WORKTREE_PATH=${shellSingleQuote(step.checkoutPath)}`,
+          `  export AGENT_LOFT_ROOT_PATH=${shellSingleQuote(step.sourcePath)}`,
+          `  export AGENT_LOFT_WORKTREE_PATH=${shellSingleQuote(step.checkoutPath)}`,
           step.script,
           ')'
         ].join('\n')

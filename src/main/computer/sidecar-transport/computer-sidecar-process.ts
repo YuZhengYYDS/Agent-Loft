@@ -166,7 +166,6 @@ export class ComputerSidecarProcess {
     const baseEnv = {
       ...process.env,
       AGENT_LOFT_COMPUTER_SIDECAR: '1',
-      LOFT_COMPUTER_SIDECAR: '1',
       AGENT_LOFT_COMPUTER_SIDECAR_DEV_BUILD:
         hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0',
       [COMPUTER_SIDECAR_DEV_BUILD_ENV]:

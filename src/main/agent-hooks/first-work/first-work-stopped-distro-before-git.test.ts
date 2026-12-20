@@ -109,7 +109,7 @@ async function workingTurn(id: string): Promise<unknown> {
 }
 
 beforeEach(() => {
-  vi.stubEnv('ORCA_GIT_ADMISSION_DISABLED', '1')
+  vi.stubEnv('AGENT_LOFT_GIT_ADMISSION_DISABLED', '1')
   resetFirstWorkBranchRenameState()
   Object.assign(h, { stopped: false, gitExecs: 0, probes: 0, generations: 0 })
   events.length = 0

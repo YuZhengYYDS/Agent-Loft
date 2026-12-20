@@ -126,9 +126,7 @@ export function bunAotRuntimeDownloadUrl(
   platform: SupportedBunAotPlatform,
   arch: SupportedBunAotArch
 ): string {
-  const override = (
-    process.env.AGENT_LOFT_BUN_AOT_RUNTIME_URL ?? process.env.ORCA_BUN_AOT_RUNTIME_URL
-  )?.trim()
+  const override = process.env.AGENT_LOFT_BUN_AOT_RUNTIME_URL?.trim()
   if (override) {
     return override
   }

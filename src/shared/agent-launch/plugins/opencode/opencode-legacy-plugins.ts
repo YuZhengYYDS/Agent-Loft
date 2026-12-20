@@ -1,6 +1,7 @@
 import { readFileSync, rmdirSync, readdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  LEGACY_AGENT_HOOK_ENV_PREFIX,
   LEGACY_OPENCODE2_STATUS_PLUGIN_FILE,
   LEGACY_OPENCODE_STATUS_PLUGIN_FILE
 } from '../../../legacy/orca-persisted-names'
@@ -14,8 +15,8 @@ export const LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT: Readonly<Record<string, str
   [LOFT_AGENT_CONFIG_NAMES.opencode2StatusPlugin]: LEGACY_OPENCODE2_STATUS_PLUGIN_FILE
 }
 
-// Every generated status plugin reads the hook endpoint variables, under either env prefix.
-const STATUS_PLUGIN_MARKERS = ['AGENT_LOFT_AGENT_HOOK_', 'ORCA_AGENT_HOOK_']
+// Every generated status plugin reads the hook endpoint variables; 1.7.0's only the old prefix.
+const STATUS_PLUGIN_MARKERS = ['AGENT_LOFT_AGENT_HOOK_', LEGACY_AGENT_HOOK_ENV_PREFIX]
 
 function isStatusPlugin(path: string): boolean {
   try {

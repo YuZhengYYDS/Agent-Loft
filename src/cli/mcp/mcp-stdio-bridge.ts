@@ -2,11 +2,11 @@
 // SDK so wrapped Antigravity stdio MCP servers pay minimal startup cost.
 import { runMcpCommandBridge, type McpCommandLaunchInput } from './mcp-command-launch'
 
-export const MCP_STDIO_TARGET_ENV = 'ORCA_MCP_STDIO_TARGET'
+export const MCP_STDIO_TARGET_ENV = 'AGENT_LOFT_MCP_STDIO_TARGET'
 const MAX_TARGET_CHUNKS = 128
 
 function readEnvTarget(): McpCommandLaunchInput | null {
-  let raw = process.env.AGENT_LOFT_MCP_STDIO_TARGET ?? process.env[MCP_STDIO_TARGET_ENV] ?? ''
+  let raw = process.env[MCP_STDIO_TARGET_ENV] ?? ''
   if (!raw) {
     const parts: string[] = []
     for (let i = 0; i < MAX_TARGET_CHUNKS; i += 1) {
@@ -51,7 +51,7 @@ function readEnvTarget(): McpCommandLaunchInput | null {
   }
 }
 
-/** Runs `orca mcp stdio-bridge` from `ORCA_MCP_STDIO_TARGET` env or `[--] <command> [args...]`. */
+/** Runs `agent-loft mcp stdio-bridge` from `AGENT_LOFT_MCP_STDIO_TARGET` env or `[--] <command> [args...]`. */
 export async function runMcpStdioBridge(argv: readonly string[], cwd: string): Promise<void> {
   let target = readEnvTarget()
   if (!target) {

@@ -11,7 +11,7 @@ import { relayToolPath } from '../bots/tool-relay/bot-tool-relay-grants'
 import { isStdioMcpServer } from '../acp/launch/acp-mcp-server'
 
 const STDIO_BRIDGE_ARGS = ['mcp', 'stdio-bridge'] as const
-const MCP_STDIO_TARGET_ENV = 'ORCA_MCP_STDIO_TARGET'
+const MCP_STDIO_TARGET_ENV = 'AGENT_LOFT_MCP_STDIO_TARGET'
 /** Keep each env entry well below Linux's 128 KiB `MAX_ARG_STRLEN` (and cmd.exe's 8,191-char limit). */
 const MAX_ENV_CHUNK_BYTES = 64 * 1024
 const MAX_CMD_ENV_CHUNK_BYTES = 4_096

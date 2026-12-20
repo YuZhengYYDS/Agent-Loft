@@ -14,8 +14,7 @@ export const COMPRESSED_FRAMES_CLIENT_CAPABILITY = 'transport.compressed-frames.
 export function compressedFramesDisabled(): boolean {
   return (
     typeof process !== 'undefined' &&
-    (process.env?.AGENT_LOFT_DISABLE_MOBILE_COMPRESSED_FRAMES ??
-      process.env?.LOFT_DISABLE_MOBILE_COMPRESSED_FRAMES) === '1'
+    process.env?.AGENT_LOFT_DISABLE_MOBILE_COMPRESSED_FRAMES === '1'
   )
 }
 

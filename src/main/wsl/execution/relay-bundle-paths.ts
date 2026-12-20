@@ -16,7 +16,7 @@ export function relayBundleCandidates(
   platform: RelayPlatform | 'wsl',
   appPath = currentAppPath()
 ): string[] {
-  const configuredOverride = process.env.AGENT_LOFT_RELAY_PATH ?? process.env.ORCA_RELAY_PATH
+  const configuredOverride = process.env.AGENT_LOFT_RELAY_PATH
   return [
     ...new Set([
       ...(configuredOverride ? [join(configuredOverride, platform)] : []),

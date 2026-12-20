@@ -58,11 +58,7 @@ export const KEPT_LOFT_ENV: ReadonlySet<string> = new Set([
   'ORCA_COMPUTER_USE_SELF_RESPONSIBLE',
   'ORCA_PROVIDER_TREE',
   'ORCA_WATCHER_CANARY_DIR',
-  'ORCA_WATCHER_CANARY_STATUS',
-  // Documented for setup scripts in users' agent-loft.yaml; they get both spellings until 1.8.0.
-  'ORCA_ROOT_PATH',
-  'ORCA_WORKTREE_PATH',
-  'ORCA_WORKSPACE_NAME'
+  'ORCA_WATCHER_CANARY_STATUS'
 ])
 
 export function agentLoftEnvName(name: string): string {

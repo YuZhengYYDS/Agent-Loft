@@ -56,9 +56,7 @@ function describeErrorCause(error: unknown): string | undefined {
 // Node fetch sends `Accept-Language: *`, which Jira Cloud can answer in any language for accounts without a saved locale.
 function withJiraAcceptLanguage(init: RequestInit, usesNodeFetch: boolean): RequestInit {
   const language =
-    (
-      process.env.AGENT_LOFT_JIRA_ACCEPT_LANGUAGE ?? process.env.ORCA_JIRA_ACCEPT_LANGUAGE
-    )?.trim() || (usesNodeFetch ? 'en' : '')
+    process.env.AGENT_LOFT_JIRA_ACCEPT_LANGUAGE?.trim() || (usesNodeFetch ? 'en' : '')
   const headers = new Headers(init.headers)
   if (!language || headers.has('Accept-Language')) {
     return init
