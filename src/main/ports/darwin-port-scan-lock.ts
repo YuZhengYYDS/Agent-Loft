@@ -21,6 +21,7 @@ export function openDarwinPortScanLock(operation: DarwinPortScanOperation): numb
     for (const prefix of LOCK_DIR_PREFIXES) {
       const fd = openDarwinPortScanLockAt(prefix, operation)
       if (fd === null) {
+        fds.forEach((held) => closeSync(held))
         return null
       }
       fds.push(fd)
