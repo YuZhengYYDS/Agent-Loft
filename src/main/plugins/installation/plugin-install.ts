@@ -127,7 +127,7 @@ export async function installPluginFromGit(input: {
       input.pluginsDir,
       (source) => source.kind === 'git' && isSameGitRepository(source.url, input.url)
     )
-    const stagingDir = await mkdtemp(join(tmpdir(), 'orca-plugin-install-'))
+    const stagingDir = await mkdtemp(join(tmpdir(), 'agent-loft-plugin-install-'))
     try {
       const ref = input.ref.trim()
       const resolvedCommit = await checkoutPluginGitSource({
@@ -224,7 +224,7 @@ export async function installPluginFromMarketplace(input: {
     if (takeoverError) {
       return { ok: false, error: takeoverError }
     }
-    const stagingDir = await mkdtemp(join(tmpdir(), 'orca-plugin-marketplace-install-'))
+    const stagingDir = await mkdtemp(join(tmpdir(), 'agent-loft-plugin-marketplace-install-'))
     try {
       const resolvedCommit = await checkoutPluginGitSource({
         url: input.plugin.url,

@@ -49,8 +49,13 @@ import {
   type OrcadLockRecord
 } from './orcad-instance-lock-record'
 import { holdOrcadInstanceLock, type OrcadInstanceLock } from './orcad-instance-lock-hold'
+import { possiblyReusedPidError } from './orcad-instance-lock-reused-pid'
 
-export const ORCAD_LOCK_FILE_NAME = 'orcad.lock'
+export const ORCAD_LOCK_FILE_NAME = 'agent-loft-daemon.lock'
+// legacy-read: Agent Loft <=1.7.0 and older remote servers hold this name.
+export const LEGACY_ORCAD_LOCK_FILE_NAME = 'orcad.lock'
+/** Readers try the current name first; a host from 1.7.0 or older holds only the legacy one. */
+export const ORCAD_LOCK_FILE_NAMES = [ORCAD_LOCK_FILE_NAME, LEGACY_ORCAD_LOCK_FILE_NAME] as const
 // Allow old torn writes time to complete before treating garbled records as abandoned.
 const GARBLED_LOCK_GRACE_MS = 10_000
 
@@ -88,10 +93,49 @@ function defaultIdentity(): string {
     : String(process.getuid?.() ?? 'unknown')
 }
 
-/** Reclaim dead holders only; preserve live or foreign-identity ownership. */
+/** Reclaim dead holders only; preserve live or foreign-identity ownership.
+ *  Until 1.8.0 this also holds 1.7.0's orcad.lock: a 1.7.0 serve supervisor survives the app
+ *  update and may restart a 1.7.0 host, which checks only that name. */
 export function acquireOrcadInstanceLock(
   dataRoot: string,
   hooks: OrcadInstanceLockHooks = {}
+): OrcadInstanceLock {
+  let lost = false
+  const once: OrcadInstanceLockHooks = {
+    ...hooks,
+    onExclusivityLost: () => {
+      if (!lost) {
+        lost = true
+        hooks.onExclusivityLost?.()
+      }
+    }
+  }
+  const current = acquireLockFile(dataRoot, once, ORCAD_LOCK_FILE_NAME)
+  let legacy: OrcadInstanceLock
+  try {
+    legacy = acquireLockFile(dataRoot, once, LEGACY_ORCAD_LOCK_FILE_NAME)
+  } catch (error) {
+    current.release({ keepUnexpectedExit: true })
+    throw error
+  }
+  return {
+    path: current.path,
+    record: current.record,
+    previousUnexpectedExit: current.previousUnexpectedExit ?? legacy.previousUnexpectedExit,
+    release: (options) => {
+      try {
+        legacy.release(options)
+      } finally {
+        current.release(options)
+      }
+    }
+  }
+}
+
+function acquireLockFile(
+  dataRoot: string,
+  hooks: OrcadInstanceLockHooks,
+  lockName: string
 ): OrcadInstanceLock {
   const identity = (hooks.identity ?? defaultIdentity)()
   const isAlive = hooks.processIsAlive ?? isProcessAlive
@@ -120,7 +164,7 @@ export function acquireOrcadInstanceLock(
     assertOrcadDataRootIsPrivate(dataRoot, hooks)
   }
 
-  const lockPath = join(dataRoot, ORCAD_LOCK_FILE_NAME)
+  const lockPath = join(dataRoot, lockName)
   const machineIdentity = (hooks.machineIdentity ?? profileStateAccessMachineIdentity)()
   const record: OrcadLockRecord = {
     pid: process.pid,
@@ -270,24 +314,6 @@ export function acquireOrcadInstanceLock(
   }
   reclaimAndPublish(lockPath, dataRoot, existingContents, publish, recoveryOwner)
   return lockFor(reclaimedUnexpectedExit(existing, record, self.bootStartedAtMs), existingContents)
-}
-
-function possiblyReusedPidError(
-  lockPath: string,
-  existing: OrcadLockRecord,
-  processName: (pid: number) => string | null
-): OrcadInstanceLockError {
-  const name = processName(existing.pid)
-  const holder = existing.role === 'desktop' ? 'the Orca desktop app' : 'orcad'
-  return new OrcadInstanceLockError(
-    'orcad_instance_lock_held',
-    `The orcad instance lock at ${lockPath} names pid ${existing.pid}, which is still running ` +
-      `(as ${name ? `"${name}"` : 'an unknown program'}). This lock, written by ${holder} at ` +
-      `${existing.acquiredAt}, does not record which boot it came from, so Orca cannot tell ` +
-      `whether that process is still ${holder} or an unrelated program that reused the PID. ` +
-      `If you are sure ${holder} is not running for this data root, delete ${lockPath} and ` +
-      'try again, or use a different ORCA_USER_DATA.'
-  )
 }
 
 function garbledLockIsAbandoned(lockPath: string): boolean {

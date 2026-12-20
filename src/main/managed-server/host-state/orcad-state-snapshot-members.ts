@@ -1,6 +1,6 @@
 /** Only rollback-owned state: omit regenerable data and state owned by surviving processes. */
 export const ORCAD_SNAPSHOT_MEMBERS = [
-  'orca-profile-index.json',
+  'agent-loft-profile-index.json',
   // Legacy layouts still supply migration input.
   'orca-data.json',
   'profiles',

@@ -23,7 +23,7 @@ vi.mock('./wsl-move-entry', () => ({ openWslMoveDialogFor: mocks.openWslMoveDial
 const { moveWslBridgeDistro, shortWslFailureReason } = await import('./wsl-bridge-move-distro')
 
 const RAW =
-  'Command "sed -n \'s/.*"publicKeyB64".*/\\1/p\' < "$HOME/.orca/orca-e2ee-keypair.json"" failed (exit 4294967295): Catastrophic failure\r\nError code: Wsl/Service/E_UNEXPECTED'
+  'Command "sed -n \'s/.*"publicKeyB64".*/\\1/p\' < "$HOME/.orca/agent-loft-e2ee-keypair.json"" failed (exit 4294967295): Catastrophic failure\r\nError code: Wsl/Service/E_UNEXPECTED'
 
 beforeEach(() => {
   vi.clearAllMocks()

@@ -43,7 +43,7 @@ describe('automatic mobile Relay pairing persistence', () => {
     vi.useRealTimers()
   })
 
-  it('writes no pending device to orca-devices.json while Relay minting is in flight or fails, and persists the minted deviceId once Relay succeeds', async () => {
+  it('writes no pending device to agent-loft-devices.json while Relay minting is in flight or fails, and persists the minted deviceId once Relay succeeds', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-pairing-persistence-'))
@@ -60,7 +60,7 @@ describe('automatic mobile Relay pairing persistence', () => {
       let mintError = new Error('relay_signed_out')
       server.setMobileRelayPairingProvider({
         createPairingRelay: async () => {
-          // Simulates inspecting orca-devices.json or quitting mid-wait before Relay rejects.
+          // Simulates inspecting agent-loft-devices.json or quitting mid-wait before Relay rejects.
           observedDevicesDuringFailure = readRegistryFile(userDataPath)
           throw mintError
         },

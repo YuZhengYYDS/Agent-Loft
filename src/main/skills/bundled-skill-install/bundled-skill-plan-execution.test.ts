@@ -289,7 +289,9 @@ describe('cross-drive backup refusal', () => {
       })
       if (content === 'files') {
         expect(result.skills[0].ops.find((op) => op.path === home.claude)?.status).toBe('skipped')
-        expect(await snapshot(join(home.home, '.agents', '.orca-skill-digests'))).toBe('missing')
+        expect(await snapshot(join(home.home, '.agents', '.agent-loft-skill-digests'))).toBe(
+          'missing'
+        )
       }
       expect(treeReadsAfterRefusal).toBe(0)
       expect(await readFile(join(target, 'SKILL.md'), 'utf8')).toBe(edited)
@@ -343,7 +345,7 @@ describe('cross-drive backup refusal', () => {
       { path: home.claude, status: 'done' }
     ])
     expect(await readFile(join(home.claude, 'SKILL.md'), 'utf8')).toBe(NEW_TEXT)
-    expect(await readdir(join(home.home, '.agents', '.orca-skill-digests', NAME))).toEqual([
+    expect(await readdir(join(home.home, '.agents', '.agent-loft-skill-digests', NAME))).toEqual([
       plan.skills[0].digest
     ])
     expect(await readFile(join(oldPath, 'SKILL.md'), 'utf8')).toBe('edited during publication\n')
@@ -548,7 +550,7 @@ describe('refusal outcomes', () => {
       await writeCopy(home.shared, NEW_TEXT)
       await writeCopy(leftover, `${OLD_TEXT}Earlier edit\n`)
       const backups = join(home.home, '.agents', '.orca-skill-backups')
-      const digests = join(home.home, '.agents', '.orca-skill-digests')
+      const digests = join(home.home, '.agents', '.agent-loft-skill-digests')
       const input = serviceInput(home, { agents: ['claude'] })
       const plan = await previewBundledSkillInstall(input)
       expect(plan.skills[0].ops.map((op) => [op.path, op.kind])).toEqual([

@@ -10,7 +10,7 @@ import {
 import { createServer, type Server } from 'node:net'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { ORCAD_LOCK_FILE_NAME } from './orcad-instance-lock'
+import { LEGACY_ORCAD_LOCK_FILE_NAME, ORCAD_LOCK_FILE_NAME } from './orcad-instance-lock'
 import { readOrcadInstanceLockRecord } from './orcad-instance-lock-record'
 import type { OrcadLockRecord } from './orcad-instance-lock-record'
 import { shortDaemonSocketDir } from '../../daemon/endpoint/publication/daemon-socket-endpoint-path'
@@ -73,8 +73,8 @@ function rebootedBox(overrides: OrcadStaleLockReclaimHooks = {}): OrcadStaleLock
   }
 }
 
-function writeLock(root: string, record: OrcadLockRecord): string {
-  const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+function writeLock(root: string, record: OrcadLockRecord, name = ORCAD_LOCK_FILE_NAME): string {
+  const lockPath = join(root, name)
   writeFileSync(lockPath, JSON.stringify(record), { mode: 0o600 })
   const writtenAt = new Date(record.acquiredAt)
   utimesSync(lockPath, writtenAt, writtenAt)
@@ -93,6 +93,30 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
     )
     expect(result).toMatchObject({ status: 'reclaimed', exitCode: 0 })
     expect(existsSync(lockPath)).toBe(false)
+  })
+
+  it('finds and clears a stale orcad.lock left by 1.7.0, alone or next to the new lock', async () => {
+    const legacyOnly = makeRoot()
+    const legacyPath = writeLock(legacyOnly, holderRecord(), LEGACY_ORCAD_LOCK_FILE_NAME)
+    const dryRun = await reclaimStaleOrcadInstanceLock(
+      legacyOnly,
+      { yes: false, hintRuntime: null },
+      rebootedBox()
+    )
+    expect(dryRun).toMatchObject({ status: 'eligible', lockPath: legacyPath })
+    await expect(
+      reclaimStaleOrcadInstanceLock(legacyOnly, { yes: true, hintRuntime: null }, rebootedBox())
+    ).resolves.toMatchObject({ status: 'reclaimed' })
+    expect(existsSync(legacyPath)).toBe(false)
+
+    const both = makeRoot()
+    const current = writeLock(both, holderRecord({ nonce: 'new-name' }))
+    const legacy = writeLock(both, holderRecord({ nonce: 'old-name' }), LEGACY_ORCAD_LOCK_FILE_NAME)
+    await expect(
+      reclaimStaleOrcadInstanceLock(both, { yes: true, hintRuntime: null }, rebootedBox())
+    ).resolves.toMatchObject({ status: 'reclaimed', lockPath: current })
+    expect(existsSync(current)).toBe(false)
+    expect(existsSync(legacy)).toBe(false)
   })
 
   it('reclaims under --expect-nonce only the record the dry run showed', async () => {

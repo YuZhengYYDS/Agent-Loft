@@ -211,7 +211,7 @@ export async function createCandidateProfile() {
     notice: join(remote, 'orcad-update-notice.json'),
     journal: join(remote, '.orcad-activation-transaction', 'transaction.json'),
     fence: join(remote, '.orcad-activation-transaction'),
-    lock: join(profile.userDataPath, 'orcad.lock')
+    lock: join(profile.userDataPath, 'agent-loft-daemon.lock')
   }
   const record = async () => JSON.parse(await readFile(profile.recordPath, 'utf8'))
   const notice = async () => JSON.parse(await readFile(paths.notice, 'utf8'))
@@ -229,7 +229,7 @@ export const FAKE_CANDIDATE_MESSAGE = 'fake-candidate'
 export const FAKE_SERVER = `
 const fs = require('node:fs'); const { join } = require('node:path');
 const txn = process.env.ORCA_SERVE_CANDIDATE_TXN, root = process.env.ORCA_USER_DATA;
-const mode = process.env.FAKE_CANDIDATE, lock = join(root, 'orcad.lock');
+const mode = process.env.FAKE_CANDIDATE, lock = join(root, 'agent-loft-daemon.lock');
 const send = (body) => process.send({ type: 'orca:serve-supervisor', txn, ...body });
 let committed = false;
 const leave = () => { if (committed) { try { fs.rmSync(lock) } catch {} } process.exit(0) };

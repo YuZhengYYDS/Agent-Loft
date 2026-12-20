@@ -274,7 +274,7 @@ describe('event-loop-delay-probe sleep vs stall diagnostics', () => {
       longGapStartedAtMs: 1_000,
       longGapSyncCall: {
         source: 'fs.readFileSync',
-        label: '/tmp/orca-profile-index.json',
+        label: '/tmp/agent-loft-profile-index.json',
         startedAtMs: 1_010,
         durationMs: 8_600,
         cpuMs: 12
@@ -292,7 +292,7 @@ describe('event-loop-delay-probe sleep vs stall diagnostics', () => {
         'eventLoop.maxGapWallDriftMs': 3,
         'eventLoop.maxGapSleepOverlap': true,
         'eventLoop.suspendsSinceLastTick': 1,
-        'eventLoop.longGapSyncCall': 'fs.readFileSync: orca-profile-index.json',
+        'eventLoop.longGapSyncCall': 'fs.readFileSync: agent-loft-profile-index.json',
         'eventLoop.longGapSyncCallMs': 8_600,
         'eventLoop.longGapSyncCallCpuMs': 12,
         'host.systemIdleState': 'locked',

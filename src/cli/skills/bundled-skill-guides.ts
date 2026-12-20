@@ -2140,7 +2140,7 @@ const AGENT_LOFT_PER_WORKSPACE_ENV_MARKDOWN = [
   "- **Never snapshot a machine on which the Agent Loft runtime has already run.** The first `agent-loft serve`",
   "  creates the runtime's user-data directory, and everything in it is baked into the image and shared",
   "  by every environment booted from it: the pairing keypair and device-token registry",
-  "  (`orca-devices.json`, `orca-e2ee-keypair.json`), `agent-session-authority.key`, and the build",
+  "  (`agent-loft-devices.json`, `agent-loft-e2ee-keypair.json`), `agent-session-authority.key`, and the build",
   "  box's logs, terminal history, and orchestration database. Two VMs from one such snapshot emitted",
   "  identical `deviceToken` and `pairedDeviceId`. Snapshot before the runtime has ever run, or delete",
   "  the resolved user-data directory first:",

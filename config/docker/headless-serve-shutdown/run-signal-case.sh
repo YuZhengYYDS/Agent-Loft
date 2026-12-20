@@ -83,7 +83,7 @@ if [[ -z "$ready_line" ]]; then
   exit 1
 fi
 
-if [[ ! -f "$ORCA_USER_DATA_PATH/orca-runtime.json" || -e "$XDG_CONFIG_HOME/orca/orca-runtime.json" ]]; then
+if [[ ! -f "$ORCA_USER_DATA_PATH/agent-loft-runtime.json" || -e "$XDG_CONFIG_HOME/orca/agent-loft-runtime.json" ]]; then
   ls -la "$ORCA_USER_DATA_PATH" "$XDG_CONFIG_HOME" >&2 || true
   echo "FAIL: serve ignored ORCA_USER_DATA_PATH; its runtime metadata is not in $ORCA_USER_DATA_PATH" >&2
   exit 1

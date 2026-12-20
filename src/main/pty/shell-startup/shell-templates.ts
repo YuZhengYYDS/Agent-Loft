@@ -3,7 +3,7 @@ import { ORCA_CLI_FISH_PATH_RESTORE } from '../../../shared/shell/launch/orca-cl
 import { SHELL_STARTUP_FEATURE_ENV } from './shell-startup-features'
 import { POSIX_SHELL_STARTUP_COMMAND_ENV } from './posix-shell-startup-command'
 
-export const ZSH_WRAPPER_DIR_MARKER_FILE = '.orca-shell-wrapper'
+export const ZSH_WRAPPER_DIR_MARKER_FILE = '.agent-loft-shell-wrapper'
 
 export const ZSH_WRAPPER_DIR_MARKER_CONTENT = `# Orca-generated zsh startup wrapper directory.
 # Its presence is how Orca recognises its own wrapper dir instead of treating it

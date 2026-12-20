@@ -39,7 +39,7 @@ export const SEEDED_PROFILE_STATE_DOMAINS = [
 const SEEDED_PROFILE_FILES = ['account-session.json.enc']
 // Why Local State: on Windows it holds the DPAPI-wrapped key that decrypts safeStorage secrets.
 const SEEDED_ROOT_FILES = ['Local State']
-const PROFILE_INDEX_FILE = 'orca-profile-index.json'
+const PROFILE_INDEX_FILE = 'agent-loft-profile-index.json'
 const LEGACY_DATA_FILE = 'orca-data.json'
 const PROFILE_STATE_DATABASE_FILE = 'profile-state.db'
 const PROFILE_ID_PATTERN = /^[A-Za-z0-9._-]+$/

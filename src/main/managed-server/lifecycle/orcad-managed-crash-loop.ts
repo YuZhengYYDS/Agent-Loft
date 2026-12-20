@@ -12,8 +12,7 @@ import { execOrcadRemote } from '../install/orcad-remote-runtime-control'
 import { readOrcadActivationRecord } from '../activation/orcad-activation-record-store'
 import { ORCAD_LOG_FILENAME } from '../install/orcad-remote-host-support'
 import { withOrcadLogTail } from '../install/orcad-remote-log-tail'
-import { readBoundedOrcadRemoteRecord } from '../install/orcad-remote-record-file'
-import { ORCAD_LOCK_FILE_NAME } from '../../orcad/instance-lock/orcad-instance-lock'
+import { readOrcadRemoteInstanceLock } from '../install/orcad-remote-record-file'
 import { MAX_ORCAD_LOCK_BYTES } from '../../orcad/instance-lock/orcad-instance-lock-reclaim'
 import { ManagedOrcadEventWindow } from './orcad-managed-event-window'
 import { wakeStoppedManagedOrcad } from './orcad-managed-wake'
@@ -266,7 +265,7 @@ export const ORCAD_MACHINE_BOOT_COMMAND =
   'printf "%s\\n" "$orcad_value"; break; fi; done < /proc/stat && date +%s; } 2>/dev/null || :'
 
 /**
- * A served run releases orcad.lock on a clean exit. A reboot ends every run, but only a new boot of
+ * A served run releases agent-loft-daemon.lock on a clean exit. A reboot ends every run, but only a new boot of
  * the machine that answered when the brake engaged proves one: shared homes reach other machines.
  */
 async function latchedRunEndedWithoutCrash(
@@ -290,12 +289,8 @@ async function latchedRunEndedWithoutCrash(
     return false
   }
   try {
-    const lock = await readBoundedOrcadRemoteRecord(
-      slot,
-      joinRemotePath(slot.host, slot.userDataDir, ORCAD_LOCK_FILE_NAME),
-      MAX_ORCAD_LOCK_BYTES
-    )
-    return lock.state === 'absent'
+    const lock = await readOrcadRemoteInstanceLock(slot, slot.userDataDir, MAX_ORCAD_LOCK_BYTES)
+    return lock.read.state === 'absent'
   } catch {
     // Unreadable proves nothing; stay braked.
     return false

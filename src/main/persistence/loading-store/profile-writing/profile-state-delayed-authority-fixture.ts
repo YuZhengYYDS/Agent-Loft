@@ -183,7 +183,7 @@ export async function fixture(
   legacyOpenCodeGoApiKey?: string,
   retainedChatSetting: Record<string, unknown> = {}
 ) {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-worker-coordination-'))
+  const directory = mkdtempSync(join(tmpdir(), 'agent-loft-worker-coordination-'))
   const path = join(directory, 'profile-state.db')
   const inner = new ProfileStateSqliteAuthority(path, 'coordination-test')
   const initial = buildProfileStateCutoverFixture(directory)

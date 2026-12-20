@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 // Opt in because probe data can include typed text and local paths.
-export const EMULATOR_PROBE_LOG = join(tmpdir(), 'orca-android-emu-probe.log')
+export const EMULATOR_PROBE_LOG = join(tmpdir(), 'agent-loft-android-emu-probe.log')
 const EMULATOR_PROBE_ENABLED =
   (process.env.AGENT_LOFT_EMULATOR_PROBE ?? process.env.ORCA_EMULATOR_PROBE) === '1'
 

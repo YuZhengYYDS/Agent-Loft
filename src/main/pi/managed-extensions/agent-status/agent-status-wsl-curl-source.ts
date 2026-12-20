@@ -81,7 +81,7 @@ export function getPiAgentStatusWslCurlSourceLines(): string[] {
     '  }',
     '  let tmpDir: string | null = null',
     '  try {',
-    "    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'orca-wsl-curl-'))",
+    "    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-loft-wsl-curl-'))",
     '    try { fs.chmodSync(tmpDir, 0o700) } catch {}',
     "    const tmpPath = path.join(tmpDir, 'endpoint.curl')",
     '    fs.writeFileSync(tmpPath, `${expectedLine}\\n`, { mode: 0o600 })',

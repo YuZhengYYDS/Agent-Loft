@@ -176,9 +176,12 @@ describe('createUsageService lazy store loading', () => {
         lastScanError: null
       }
     }
-    writeFileSync(join(dir, 'orca-claude-usage.json'), serializeClaudeUsageReport(claudeState))
     writeFileSync(
-      join(dir, 'orca-codex-usage.json'),
+      join(dir, 'agent-loft-claude-usage.json'),
+      serializeClaudeUsageReport(claudeState)
+    )
+    writeFileSync(
+      join(dir, 'agent-loft-codex-usage.json'),
       JSON.stringify({
         schemaVersion: 7,
         worktreeFingerprint: null,
@@ -193,7 +196,7 @@ describe('createUsageService lazy store loading', () => {
         }
       })
     )
-    writeFileSync(join(dir, 'orca-opencode-usage.json'), '{}')
+    writeFileSync(join(dir, 'agent-loft-opencode-usage.json'), '{}')
     writeFileSync(join(dir, 'orca-muse-usage.json'), '{}')
 
     const service = createUsageService(createTestUsageStoreHost({ userDataPath: dir }))
@@ -216,17 +219,17 @@ describe('createUsageService lazy store loading', () => {
       status: 'unavailable',
       unavailableReason: 'usage_not_enabled'
     })
-    expect(fsCalls.reads).toEqual([join(dir, 'orca-codex-usage.json')])
+    expect(fsCalls.reads).toEqual([join(dir, 'agent-loft-codex-usage.json')])
 
     const claudeScanState = await service.invoke('claudeUsage:getScanState', undefined, false)
     expect(claudeScanState).toMatchObject({ enabled: true, lastScanCompletedAt: 20 })
     expect(fsCalls.reads).toEqual([
-      join(dir, 'orca-codex-usage.json'),
-      join(dir, 'orca-claude-usage.json')
+      join(dir, 'agent-loft-codex-usage.json'),
+      join(dir, 'agent-loft-claude-usage.json')
     ])
 
     await service.stop()
-    expect(fsCalls.stats).not.toContain(join(dir, 'orca-opencode-usage.json'))
+    expect(fsCalls.stats).not.toContain(join(dir, 'agent-loft-opencode-usage.json'))
     expect(fsCalls.stats).not.toContain(join(dir, 'orca-muse-usage.json'))
   })
 })

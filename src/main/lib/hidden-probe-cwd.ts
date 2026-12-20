@@ -33,7 +33,7 @@ function resolveUserDataRoot(userDataPath?: string | null): string {
   if (root && !isRootLikePath(root)) {
     return root
   }
-  return join(tmpdir(), 'orca-rate-limit-pty')
+  return join(tmpdir(), 'agent-loft-rate-limit-pty')
 }
 
 function targetHiddenProbeCwd(options?: { userDataPath?: string | null }): string {

@@ -26,6 +26,8 @@ import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { wakeStoppedManagedOrcad } from './orcad-managed-wake'
 import { ORCAD_LOCK_FILE_NAME } from '../../orcad/instance-lock/orcad-instance-lock'
+import { MAX_ORCAD_LOCK_BYTES } from '../../orcad/instance-lock/orcad-instance-lock-reclaim'
+import { readOrcadRemoteInstanceLock } from '../install/orcad-remote-record-file'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { translateMain } from '../../i18n/main-i18n'
 
@@ -96,7 +98,13 @@ export async function runManagedOrcadStaleLockReclaim(
         })
       )
       if (ran.status === 'unsupported') {
-        const lockPath = joinRemotePath(slot.host, slot.userDataDir, ORCAD_LOCK_FILE_NAME)
+        const { lockPath } = await readOrcadRemoteInstanceLock(
+          slot,
+          slot.userDataDir,
+          MAX_ORCAD_LOCK_BYTES
+        ).catch(() => ({
+          lockPath: joinRemotePath(slot.host, slot.userDataDir, ORCAD_LOCK_FILE_NAME)
+        }))
         return { status: 'unsupported', message: ran.message, lockPath }
       }
       if (ran.status === 'unpinned') {

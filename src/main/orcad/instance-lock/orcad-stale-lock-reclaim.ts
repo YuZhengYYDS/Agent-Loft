@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import process from 'node:process'
 import {
   acquireOrcadInstanceLock,
-  ORCAD_LOCK_FILE_NAME,
+  ORCAD_LOCK_FILE_NAMES,
   type OrcadInstanceLockHooks
 } from './orcad-instance-lock'
 import { parseOrcadInstanceLockRecord, type OrcadLockRecord } from './orcad-instance-lock-record'
@@ -17,7 +17,6 @@ import { ORCAD_LOCK_FRESH_MS, orcadLockPeer, orcadLockSelf } from './orcad-lock-
 import { orcadDataRootIsOnLocalDisk } from './orcad-data-root-locality'
 import { readOrcadProcessIncarnation } from './orcad-process-start-time'
 import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
-import { resolveUserDataPath } from '../host-runtime/orcad-app-paths'
 import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
 import { readRuntimeMetadata } from '../../runtime/rpc/server/runtime-metadata'
 import {
@@ -25,9 +24,7 @@ import {
   runtimeSocketDirs
 } from '../../runtime/rpc/server/runtime-rpc-socket-metadata'
 import {
-  ORCAD_RECLAIM_STALE_LOCK_FLAG,
   ORCAD_STALE_LOCK_DATA_ROOT_FLAG,
-  ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG,
   ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES,
   type OrcadReclaimHintRuntime,
   type OrcadStaleLockEvidence,
@@ -67,7 +64,13 @@ export async function reclaimStaleOrcadInstanceLock(
   },
   hooks: OrcadStaleLockReclaimHooks = {}
 ): Promise<OrcadStaleLockReclaimResult> {
-  const lockPath = join(dataRoot, ORCAD_LOCK_FILE_NAME)
+  // A 1.7.0 or older orcad leaves only orcad.lock; both names are checked and reclaimed together.
+  const lockPaths = ORCAD_LOCK_FILE_NAMES.map((name) => join(dataRoot, name))
+  const present = lockPaths.flatMap((path) => {
+    const contents = readBoundedLockFile(path)
+    return contents === null && lockIsAbsent(path) ? [] : [{ path, contents }]
+  })
+  const lockPath = present[0]?.path ?? lockPaths[0]
   const result = (
     status: OrcadStaleLockReclaimStatus,
     message: string,
@@ -79,30 +82,42 @@ export async function reclaimStaleOrcadInstanceLock(
     message,
     ...(evidence ? { evidence } : {})
   })
-  const contents = readBoundedLockFile(lockPath)
-  if (contents === null) {
-    // Permission or I/O errors can hide a lock; only absence permits none.
-    return lockIsAbsent(lockPath)
-      ? result(
-          'none',
-          `No orcad instance lock at ${lockPath}. If a start reported a lock in another data ` +
-            `root, re-run with ${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} and the directory it named.`
-        )
-      : result('refused', `The lock ${lockPath} cannot be read. Check it by hand.`)
-  }
-  const holder = parseOrcadInstanceLockRecord(contents)
-  if (!holder) {
-    return result('refused', `The lock ${lockPath} is not a complete record. Check it by hand.`)
-  }
-  if (options.expectNonce !== undefined && holder.nonce !== options.expectNonce) {
-    return result('refused', 'The lock changed after you checked it. Check it again.')
+  if (present.length === 0) {
+    return result(
+      'none',
+      `No orcad instance lock at ${lockPath}. If a start reported a lock in another data ` +
+        `root, re-run with ${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} and the directory it named.`
+    )
   }
   const currentBoot = (hooks.bootId ?? currentBootId)()
-  const checked = await checkStaleLock(dataRoot, lockPath, holder, currentBoot, hooks)
-  if ('refusal' in checked) {
-    return result('refused', `${checked.refusal} Not reclaiming ${lockPath}.`)
+  const holders: OrcadLockRecord[] = []
+  let firstEvidence: OrcadStaleLockEvidence | undefined
+  for (const { path, contents } of present) {
+    // Permission or I/O errors can hide a lock; only absence permits none.
+    if (contents === null) {
+      return result('refused', `The lock ${path} cannot be read. Check it by hand.`)
+    }
+    const holder = parseOrcadInstanceLockRecord(contents)
+    if (!holder) {
+      return result('refused', `The lock ${path} is not a complete record. Check it by hand.`)
+    }
+    if (
+      holders.length === 0 &&
+      options.expectNonce !== undefined &&
+      holder.nonce !== options.expectNonce
+    ) {
+      return result('refused', 'The lock changed after you checked it. Check it again.')
+    }
+    const check = await checkStaleLock(dataRoot, path, holder, currentBoot, hooks)
+    if ('refusal' in check) {
+      return result('refused', `${check.refusal} Not reclaiming ${path}.`)
+    }
+    holders.push(holder)
+    firstEvidence ??= check.evidence
   }
-  const { evidence } = checked
+  const holder = holders[0]
+  const evidence = firstEvidence!
+  const reclaimedPaths = present.map(({ path }) => path).join(' and ')
   const found =
     `${holder.role === 'desktop' ? 'The Orca desktop app' : 'orcad'} pid ${evidence.pid} on ` +
     `host ${evidence.host} took ${lockPath} ${evidence.ageMinutes} minutes ago, in boot ` +
@@ -125,13 +140,13 @@ export async function reclaimStaleOrcadInstanceLock(
       // Also reclaim abandoned reclaimers from earlier boots of this host.
       reclaimConfirmed: (record, role) =>
         role === 'holder'
-          ? record.nonce === holder.nonce
+          ? holders.some((each) => each.nonce === record.nonce)
           : record.host === holder.host && !!record.bootId && record.bootId !== currentBoot
     }).release()
   } catch (error) {
     return result('refused', error instanceof Error ? error.message : String(error), evidence)
   }
-  return result('reclaimed', `${found}\nReclaimed ${lockPath}. Orca can start now.`, evidence)
+  return result('reclaimed', `${found}\nReclaimed ${reclaimedPaths}. Orca can start now.`, evidence)
 }
 
 async function checkStaleLock(
@@ -285,37 +300,4 @@ export function printOrcadStaleLockReclaimResult(
     return
   }
   ;(result.status === 'reclaimed' ? console.log : console.error)(result.message)
-}
-
-export async function runOrcadStaleLockReclaimCommandAndExit(argv: string[]): Promise<never> {
-  const args = argv.slice(1)
-  const json = args.includes('--json')
-  const valueFlags = [ORCAD_STALE_LOCK_DATA_ROOT_FLAG, ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG]
-  const valueIndexes = valueFlags.map((flag) => args.indexOf(flag)).filter((index) => index !== -1)
-  const valueOf = (flag: string): string | undefined => {
-    const index = args.indexOf(flag)
-    return index === -1 ? undefined : (args[index + 1] ?? '')
-  }
-  const dataRoot = valueOf(ORCAD_STALE_LOCK_DATA_ROOT_FLAG) ?? resolveUserDataPath()
-  const expectNonce = valueOf(ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG)
-  const unknown = args.filter(
-    (arg, index) =>
-      !['--yes', '--json', ...valueFlags].includes(arg) && !valueIndexes.includes(index - 1)
-  )
-  // Reject missing flag values before they can select another data root or nonce.
-  const badValue = (value: string | undefined): boolean =>
-    value !== undefined && (!value.trim() || value.startsWith('-'))
-  if (!dataRoot || badValue(dataRoot) || badValue(expectNonce) || unknown.length) {
-    console.error(
-      `Usage: orcad ${ORCAD_RECLAIM_STALE_LOCK_FLAG} [${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} <dir>] [${ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG} <nonce>] [--yes] [--json]`
-    )
-    process.exit(ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES.refused)
-  }
-  const result = await reclaimStaleOrcadInstanceLock(dataRoot, {
-    yes: args.includes('--yes'),
-    ...(expectNonce !== undefined ? { expectNonce } : {}),
-    hintRuntime: { execPath: process.execPath, entry: process.argv[1] }
-  })
-  printOrcadStaleLockReclaimResult(result, json)
-  process.exit(result.exitCode)
 }

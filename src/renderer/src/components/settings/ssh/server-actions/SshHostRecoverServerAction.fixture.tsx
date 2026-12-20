@@ -15,7 +15,7 @@ const status: SshManagedServerStatus = {
 const eligible: OrcadManagedStaleLockReclaimResult = {
   status: 'eligible',
   message: 'The lock was written before this host last restarted.',
-  lockPath: '/home/dev/.orca/orcad.lock',
+  lockPath: '/home/dev/.orca/agent-loft-daemon.lock',
   evidence: {
     pid: 4182,
     host: 'devbox-2',

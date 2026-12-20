@@ -92,7 +92,7 @@ export function stageLocalPromptFiles<T extends GenerationArgument>(
   if (!files.length && !plan.promptFile) {
     return plan
   }
-  const directory = mkdtempSync(join(tmpdir(), 'orca-generation-'))
+  const directory = mkdtempSync(join(tmpdir(), 'agent-loft-generation-'))
   own(directory)
   for (const file of files) {
     writeFileSync(join(directory, file.name), policyContent(file, directory), { mode: 0o600 })

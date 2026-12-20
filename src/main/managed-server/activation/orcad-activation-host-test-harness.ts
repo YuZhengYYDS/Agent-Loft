@@ -161,7 +161,10 @@ export class FakeOrcadHost {
     }
     const version = /\/orcad-(\d+\.\d+\.\d+\+[0-9a-f]+)/u.exec(command)?.[1] ?? null
     const snapshot = /orcad-state-snapshots\/([A-Za-z0-9][A-Za-z0-9.+-]*)/u.exec(command)?.[1]
-    if (command.includes('__ORCAD_RECORD_PRESENT__') && command.includes('orcad.lock')) {
+    if (
+      command.includes('__ORCAD_RECORD_PRESENT__') &&
+      command.includes('agent-loft-daemon.lock')
+    ) {
       const owner = [...this.alive][0]
       return owner
         ? `__ORCAD_RECORD_PRESENT__\n${JSON.stringify(lockRecord(owner))}`
@@ -187,8 +190,8 @@ export class FakeOrcadHost {
     if (command.includes('__ORCAD_BUILD_HASH__')) {
       return `__ORCAD_BUILD_HASH__ ${BUILD_HASH}\n`
     }
-    if (command.includes('orca-runtime.json')) {
-      return this.alive.size > 0 ? 'LIVE orcad.lock 1' : 'CLEAR'
+    if (command.includes('agent-loft-runtime.json')) {
+      return this.alive.size > 0 ? 'LIVE agent-loft-daemon.lock 1' : 'CLEAR'
     }
     if (command.includes('echo LIVE;') && version) {
       if (this.alive.has(version)) {

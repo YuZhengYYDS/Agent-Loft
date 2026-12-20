@@ -56,7 +56,7 @@ async function runBatchOpInjectForAccount(
   const delimiter = `__ORCA_OP_SEP_${crypto.randomUUID()}__`
   // A delimiter after every reference keeps the newline `op inject` appends out of the last value.
   const template = queries.map((q) => `{{ ${q.reference} }}${delimiter}`).join('')
-  const tempFile = path.join(os.tmpdir(), `orca-op-inject-${crypto.randomUUID()}.tpl`)
+  const tempFile = path.join(os.tmpdir(), `agent-loft-op-inject-${crypto.randomUUID()}.tpl`)
 
   try {
     await fs.writeFile(tempFile, template, { encoding: 'utf8', mode: 0o600 })
