@@ -1,4 +1,5 @@
 import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
+import { isLoftMailSender } from '../../../../../shared/orchestration/loft-mail-senders'
 import { MAILBOX_BINDINGS_SQL } from '../../db/loft-session-address-sql'
 import type { MessageRow } from '../../db/orchestration-records'
 import type { OrchestrationDb } from '../../db/orchestration-db'
@@ -18,7 +19,7 @@ export function isFyi(message: CoalesceFields): boolean {
     !message.thread_id &&
     !message.reply_to &&
     message.from_handle !== BOT_ITEM_MAIL_SENDER &&
-    !message.from_handle.startsWith('orca:')
+    !isLoftMailSender(message.from_handle)
   )
 }
 

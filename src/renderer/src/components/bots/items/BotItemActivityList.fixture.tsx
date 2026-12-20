@@ -203,7 +203,7 @@ const watchFacts = (id: string) => ({
   on: ['ci_finished', 'review'].map((event) => ({ source: 'github', event, subject: PR }))
 })
 const recheck = { id: 'w3', name: 'Light recheck', on: [] }
-const orca = { kind: 'orca' as const, why: 'wait' }
+const orca = { kind: 'loft' as const, why: 'wait' }
 const waitEvents: BotItemEvent[] = [
   { id: 'w1', kind: 'made', actor: by, data: {}, at: minutes(0) },
   {

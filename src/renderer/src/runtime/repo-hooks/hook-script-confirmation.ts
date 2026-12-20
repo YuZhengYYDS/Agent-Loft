@@ -31,7 +31,10 @@ export function showHookSkippedWarningToast(args: {
 
 export function showOrcaYamlReviewInspectionError(): void {
   toast.error(
-    translate('worktree.archiveTrust.inspectionFailed', "Couldn't load agent-loft.yaml for approval."),
+    translate(
+      'worktree.archiveTrust.inspectionFailed',
+      "Couldn't load agent-loft.yaml for approval."
+    ),
     {
       description: translate(
         'worktree.archiveTrust.inspectionFailedDescription',
@@ -67,15 +70,15 @@ function sharedArchiveFolder(
 }
 
 export function isDesktopHookRepoTrusted(
-  state: Pick<AppState, 'repos' | 'projectGroups' | 'trustedOrcaHooks'>,
+  state: Pick<AppState, 'repos' | 'projectGroups' | 'trustedLoftHooks'>,
   repoId: string,
   context: HookTrustContext,
   scriptKind?: OrcaHookTrustKind,
   hostId?: ExecutionHostId
 ): boolean {
   return context === 'vm'
-    ? canUseRepoWideTrust(state.trustedOrcaHooks, state.repos, repoId)
-    : isOrcaHookRepoTrusted(state.trustedOrcaHooks, state.repos, repoId, {
+    ? canUseRepoWideTrust(state.trustedLoftHooks, state.repos, repoId)
+    : isOrcaHookRepoTrusted(state.trustedLoftHooks, state.repos, repoId, {
         sharedFolderArchive: sharedArchiveFolder(state, repoId, scriptKind, hostId) !== null
       })
 }
@@ -161,14 +164,14 @@ export async function confirmScriptContent(
     return skipHookApproval('cancelled')
   }
   const approved: HookTrustApproval = { decision: 'run', approvedContentHash: contentHash }
-  const existingHash = state.trustedOrcaHooks[repoId]?.[scriptKind]?.contentHash
+  const existingHash = state.trustedLoftHooks[repoId]?.[scriptKind]?.contentHash
   const sharedFolder = sharedArchiveFolder(state, repoId, scriptKind, hostId)
   // A folder archive's own approval of this content still counts, as on the phone.
   if (
     !scriptContent ||
     (skippedSetupReview !== 'settings' &&
       (versionOnly || sharedFolder !== null) &&
-      isOrcaHookContentApproved(state.trustedOrcaHooks, repoId, scriptKind, contentHash))
+      isOrcaHookContentApproved(state.trustedLoftHooks, repoId, scriptKind, contentHash))
   ) {
     return approved
   }

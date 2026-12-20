@@ -45,7 +45,7 @@ export type FolderScanGroupMigrationState = Pick<
   'repos' | 'projects' | 'projectHostSetups' | 'projectGroups' | 'folderWorkspaces' | 'worktreeMeta'
 > &
   FolderWorkspaceMigrationState & {
-    ui?: Pick<PersistedState['ui'], 'trustedOrcaHooks'>
+    ui?: Pick<PersistedState['ui'], 'trustedLoftHooks'>
   }
 
 export type FolderScanGroupUpgradeResult = {
@@ -61,14 +61,14 @@ export type FolderScanGroupUpgradeResult = {
  */
 export function folderScanGroupHasCustomHooks(
   group: ProjectGroup,
-  trustedOrcaHooks?: PersistedState['ui']['trustedOrcaHooks']
+  trustedLoftHooks?: PersistedState['ui']['trustedLoftHooks']
 ): boolean {
   const inlineSetup = group.hookSettings?.scripts?.setup?.trim()
   const inlineArchive = group.hookSettings?.scripts?.archive?.trim()
   if (inlineSetup || inlineArchive) {
     return true
   }
-  const trusted = trustedOrcaHooks?.[projectGroupHookTrustKey(group)]
+  const trusted = trustedLoftHooks?.[projectGroupHookTrustKey(group)]
   return Boolean(trusted?.setup || trusted?.archive || trusted?.all)
 }
 
@@ -93,7 +93,7 @@ export function upgradeFolderScanGroupToMultiRepoProject(
     return { upgraded: false }
   }
 
-  const trustedOrcaHooks = state.ui?.trustedOrcaHooks
+  const trustedLoftHooks = state.ui?.trustedLoftHooks
   const subtreeIds = getProjectGroupSubtreeIds(localGroups, group.id)
   const hasNonLocalSubtreeRepo = state.repos.some(
     (repo) =>
@@ -111,7 +111,7 @@ export function upgradeFolderScanGroupToMultiRepoProject(
   }
   if (!options.allowCustomHooks) {
     const subtreeGroups = localGroups.filter((entry) => subtreeIds.has(entry.id))
-    if (subtreeGroups.some((entry) => folderScanGroupHasCustomHooks(entry, trustedOrcaHooks))) {
+    if (subtreeGroups.some((entry) => folderScanGroupHasCustomHooks(entry, trustedLoftHooks))) {
       return { upgraded: false }
     }
   }
@@ -156,11 +156,11 @@ export function upgradeFolderScanGroupToMultiRepoProject(
   }
 
   const groupTrustKey = projectGroupHookTrustKey(group)
-  if (trustedOrcaHooks?.[groupTrustKey]) {
-    if (!trustedOrcaHooks[anchorRepo.id]) {
-      trustedOrcaHooks[anchorRepo.id] = trustedOrcaHooks[groupTrustKey]
+  if (trustedLoftHooks?.[groupTrustKey]) {
+    if (!trustedLoftHooks[anchorRepo.id]) {
+      trustedLoftHooks[anchorRepo.id] = trustedLoftHooks[groupTrustKey]
     }
-    delete trustedOrcaHooks[groupTrustKey]
+    delete trustedLoftHooks[groupTrustKey]
   }
 
   const projects = state.projects ?? []

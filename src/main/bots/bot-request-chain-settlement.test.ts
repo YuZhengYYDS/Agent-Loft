@@ -785,7 +785,7 @@ it('does not drop a handoff read by a new Run coordinator (even within the same 
   })
   // Hand Run over to homeChat; within the same second homeChat reads a new handoff on that Run.
   db.db
-    .prepare('UPDATE runs SET coordinator_orca_session_id = ? WHERE id = ?')
+    .prepare('UPDATE runs SET coordinator_loft_session_id = ? WHERE id = ?')
     .run(homeChat, sharedRun.id)
 
   const homeHandoff = admitHandoff({

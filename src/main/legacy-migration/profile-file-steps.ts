@@ -124,7 +124,7 @@ function moveOne(dir: string, legacy: string, current: string, options: MoveOpti
     : moveLegacyPath(from, to, options)
 }
 
-function legacyHolderDeferral(context: ProfileMigrationContext): MigrationStepResult | null {
+export function legacyHolderDeferral(context: ProfileMigrationContext): MigrationStepResult | null {
   const holder = findLiveLegacyHolder(context.root, context.holders)
   return holder
     ? {

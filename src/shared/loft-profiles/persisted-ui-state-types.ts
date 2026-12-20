@@ -328,7 +328,7 @@ export type PersistedUIState = {
   starNagAgentValueMomentAppVersion?: string | null
   /** Clean agent completions counted toward the value-moment star ask; capped once it qualifies. */
   starNagCleanAgentRuns?: number
-  trustedOrcaHooks?: PersistedTrustedOrcaHooks
+  trustedLoftHooks?: PersistedTrustedOrcaHooks
   setupScriptPromptDismissedRepoIds?: string[]
   /** Collapses the sidebar's "Moved to WSL host" list to its header. Desktop-only. */
   wslMovedSectionCollapsed?: boolean

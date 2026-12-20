@@ -66,6 +66,12 @@ time they are read: `adoptWorkspaceEntry`, `adoptLegacyFile` and `adoptCodexHome
 | `1.8.0/codex-system-home-files` | Agent Loft bookkeeping in `~/.codex` |
 | `1.8.0/profile-files` | `orca-*.json`/`.db` in userData and `profiles/<id>` → `agent-loft-*`; drops 1.7.1 copies and staged copies |
 | `1.8.0/codex-home-files` | Bookkeeping in the profile's Codex runtime home and managed account homes |
+| `1.8.0/databases` | `orchestration.db` session columns, indexes and addresses (schema v59); `bot-items.sqlite` item actor kind (step 9) |
+| `1.8.0/browser-partitions` | `persist:orca-<rest>` → `persist:loft-<rest>` in browser JSON metadata, then `Partitions/orca-*` and route cookie snapshots; plugin partitions are marked to be cleared |
+
+Both databases also migrate when they are opened, for a file this runner never saw (another
+host's, a copy). `agent-identities.db` renames its column on open (its schema v2), and settings
+keys and values in `profile-state.db` are renamed when the profile loads, which saves them back.
 
 Not here: the remote and WSL host side (`orcad-*` host files, `~/.orca-remote`, `~/.orca-<key>`,
 the remote `~/.orca` data root, `.orca-wsl`, `~/.local/share/orca`, WSL Codex homes, cgroup scope

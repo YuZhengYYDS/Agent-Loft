@@ -254,26 +254,26 @@ describe('existing-profile default cohorts', () => {
   })
 
   it('deletes Orca chats with their workspace only for new profiles or an earlier opt-in', async () => {
-    expect(createStore().getSettings().deleteOrcaChatsWithWorkspace).toBe(true)
+    expect(createStore().getSettings().deleteLoftChatsWithWorkspace).toBe(true)
     await closeTestStores()
 
     initializeNewOrcaProfileState('created', undefined, testState.dir)
     expect(
       readPersistedState(getOrcaProfileDataFile('created', testState.dir), 'created').settings
-        .deleteOrcaChatsWithWorkspace
+        .deleteLoftChatsWithWorkspace
     ).toBe(true)
 
     writeDataFile(legacyProfile({ theme: 'dark' }))
     const existing = createStore()
-    expect(existing.getSettings().deleteOrcaChatsWithWorkspace).toBe(false)
+    expect(existing.getSettings().deleteLoftChatsWithWorkspace).toBe(false)
     await existing.flushAsync()
     await closeTestStores()
-    expect(createStore().getSettings().deleteOrcaChatsWithWorkspace).toBe(false)
+    expect(createStore().getSettings().deleteLoftChatsWithWorkspace).toBe(false)
     await closeTestStores()
 
     writeDataFile(legacyProfile({ deleteChatHistoryWithWorkspace: true }))
     const optedIn = createStore().getSettings()
-    expect(optedIn.deleteOrcaChatsWithWorkspace).toBe(true)
+    expect(optedIn.deleteLoftChatsWithWorkspace).toBe(true)
     expect(optedIn.deleteAgentTranscriptsWithWorkspace).toBe(true)
   })
 
@@ -282,24 +282,24 @@ describe('existing-profile default cohorts', () => {
     expect(store.getSettings().deleteAgentTranscriptsWithWorkspace).toBe(false)
     store.updateSettings({ deleteAgentTranscriptsWithWorkspace: true })
     expect(store.getSettings().deleteChatHistoryWithWorkspace).toBe(true)
-    store.updateSettings({ deleteOrcaChatsWithWorkspace: false })
+    store.updateSettings({ deleteLoftChatsWithWorkspace: false })
     expect(store.getSettings().deleteChatHistoryWithWorkspace).toBe(false)
     // An older client writes only the combined switch: it sets both parts.
     store.updateSettings({ deleteChatHistoryWithWorkspace: true })
-    expect(store.getSettings().deleteOrcaChatsWithWorkspace).toBe(true)
+    expect(store.getSettings().deleteLoftChatsWithWorkspace).toBe(true)
     expect(store.getSettings().deleteAgentTranscriptsWithWorkspace).toBe(true)
     await closeTestStores()
 
     // An older build that turned the combined switch off in between decides both parts.
     writeDataFile(
       legacyProfile({
-        deleteOrcaChatsWithWorkspace: true,
+        deleteLoftChatsWithWorkspace: true,
         deleteAgentTranscriptsWithWorkspace: true,
         deleteChatHistoryWithWorkspace: false
       })
     )
     const downgraded = createStore().getSettings()
-    expect(downgraded.deleteOrcaChatsWithWorkspace).toBe(false)
+    expect(downgraded.deleteLoftChatsWithWorkspace).toBe(false)
     expect(downgraded.deleteAgentTranscriptsWithWorkspace).toBe(false)
   })
 
@@ -837,14 +837,14 @@ describe('existing-profile default cohorts', () => {
   })
 
   it('gates the large chat history tip to existing profiles whose deletion switch is off', async () => {
-    // New profile: deleteOrcaChatsWithWorkspace starts on and tip cohort is frozen off even if later disabled.
+    // New profile: deleteLoftChatsWithWorkspace starts on and tip cohort is frozen off even if later disabled.
     const fresh = createStore()
     expect(fresh.getSettings()).toMatchObject({
-      deleteOrcaChatsWithWorkspace: true,
-      orcaChatHistoryNoticeEligible: false
+      deleteLoftChatsWithWorkspace: true,
+      loftChatHistoryNoticeEligible: false
     })
     expect(isOrcaChatHistoryNoticeEligible(fresh.getSettings())).toBe(false)
-    fresh.updateSettings({ deleteOrcaChatsWithWorkspace: false })
+    fresh.updateSettings({ deleteLoftChatsWithWorkspace: false })
     expect(isOrcaChatHistoryNoticeEligible(fresh.getSettings())).toBe(false)
     await fresh.flushAsync()
     await closeTestStores()
@@ -855,12 +855,12 @@ describe('existing-profile default cohorts', () => {
     writePersistedStateJson(dataFile(), JSON.stringify(legacyProfile({ theme: 'dark' })))
     const existingOff = createStore()
     expect(existingOff.getSettings()).toMatchObject({
-      deleteOrcaChatsWithWorkspace: false,
-      orcaChatHistoryNoticeEligible: true
+      deleteLoftChatsWithWorkspace: false,
+      loftChatHistoryNoticeEligible: true
     })
     expect(isOrcaChatHistoryNoticeEligible(existingOff.getSettings())).toBe(true)
     // Turning the setting on immediately suppresses the tip.
-    existingOff.updateSettings({ deleteOrcaChatsWithWorkspace: true })
+    existingOff.updateSettings({ deleteLoftChatsWithWorkspace: true })
     expect(isOrcaChatHistoryNoticeEligible(existingOff.getSettings())).toBe(false)
     await existingOff.flushAsync()
     await closeTestStores()
@@ -874,8 +874,8 @@ describe('existing-profile default cohorts', () => {
     )
     const existingOn = createStore()
     expect(existingOn.getSettings()).toMatchObject({
-      deleteOrcaChatsWithWorkspace: true,
-      orcaChatHistoryNoticeEligible: true
+      deleteLoftChatsWithWorkspace: true,
+      loftChatHistoryNoticeEligible: true
     })
     expect(isOrcaChatHistoryNoticeEligible(existingOn.getSettings())).toBe(false)
   })

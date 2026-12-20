@@ -267,7 +267,7 @@ function ownedRunMailboxes(db: OrchestrationDb, onlyTo: string): Set<string> {
          FROM run_coordinator_handles h
          JOIN runs r ON r.id = h.run_id
         WHERE h.terminal_handle IN (?, ?)
-          AND (r.coordinator_orca_session_id IS NULL OR r.coordinator_orca_session_id = ?)`
+          AND (r.coordinator_loft_session_id IS NULL OR r.coordinator_loft_session_id = ?)`
     )
     // legacy-read: data written by Agent Loft <=1.6.5
     .all(`${ORCA_SESSION_ADDRESS_PREFIX}${onlyTo}`, `${LEGACY_SESSION_ADDRESS}${onlyTo}`, onlyTo)

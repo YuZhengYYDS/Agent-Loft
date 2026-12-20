@@ -66,7 +66,7 @@ export class ProfilePreferences {
     this[profilePreferencesContext] = {
       runtime,
       scheduling,
-      chatHistoryWrites: { deleteOrcaChatsWithWorkspace: 0, deleteAgentTranscriptsWithWorkspace: 0 }
+      chatHistoryWrites: { deleteLoftChatsWithWorkspace: 0, deleteAgentTranscriptsWithWorkspace: 0 }
     }
   }
 

@@ -1,4 +1,4 @@
-import { LEGACY_FEATURE_TIP_CLI } from '../../legacy/orca-persisted-names'
+import { FEATURE_TIP_CLI } from '../feature-tips'
 export type FeatureWallTileId =
   | 'tile-01'
   | 'tile-02'
@@ -157,11 +157,12 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     id: 'tile-09',
     kind: 'media',
     title: 'Agent Loft CLI',
-    caption: 'Agents can drive Agent Loft too: create workspaces, snapshot screens, click, and fill.',
+    caption:
+      'Agents can drive Agent Loft too: create workspaces, snapshot screens, click, and fill.',
     gifPath: 'tile-09.webp',
     posterPath: 'tile-09.poster.jpg',
     recordedAtPath: 'tile-09.recorded-at.json',
-    owner: LEGACY_FEATURE_TIP_CLI,
+    owner: FEATURE_TIP_CLI,
     docsUrl: 'https://github.com/YuZhengYYDS/Agent-Loft#readme'
   },
   {

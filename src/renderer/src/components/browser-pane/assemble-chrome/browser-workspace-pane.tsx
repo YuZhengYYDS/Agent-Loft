@@ -18,6 +18,7 @@ import { IDLE_BROWSER_DRIVER } from '@/runtime/browser/ownership/browser-mobile-
 import { useBrowserRemotelyViewedPageIds } from '@/runtime/browser/ownership/browser-remote-viewer-state'
 import { useContextualTour } from '@/components/contextual-tours/use-contextual-tour'
 import { getBrowserPageRuntimeEnvironmentId } from '../../../../../shared/browser/browser-page-runtime-owner'
+import { currentPartitionName } from '../../../../../shared/browser/loft-partition-names'
 import type { BrowserChromeShortcutScope } from '../describe-page/browser-page-types'
 import { RemoteBrowserPagePane } from '../stream-remote/remote-browser-page-pane'
 import { ClientHostedBrowserPagePane } from './client-hosted/ClientHostedBrowserPagePane'
@@ -215,7 +216,12 @@ export default function BrowserPane({
                       workspaceId={browserTab.id}
                       worktreeId={browserTab.worktreeId}
                       sessionProfileId={browserTab.sessionProfileId ?? null}
-                      sessionPartition={routedPartition ?? browserTab.sessionPartition ?? null}
+                      sessionPartition={
+                        routedPartition ??
+                        (browserTab.sessionPartition
+                          ? currentPartitionName(browserTab.sessionPartition)
+                          : null)
+                      }
                       isActive={isActive && page.id === activeBrowserPage?.id}
                       chromeShortcutScope={
                         page.id === activeBrowserPage?.id ? resolvedChromeShortcutScope : 'inactive'

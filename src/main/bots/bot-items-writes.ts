@@ -158,7 +158,7 @@ export class BotItemsWrites extends BotItemsEdits {
       }
       const { botId, chatId } = starter
       const actor: BotItemActor =
-        botId && chatId ? { kind: 'bot', botId, chatId } : { kind: 'orca', why: 'worker-start' }
+        botId && chatId ? { kind: 'bot', botId, chatId } : { kind: 'loft', why: 'worker-start' }
       const mail = mailsItemChat(item, actor)
       const links = { links: [`dispatch:${dispatchId}`] }
       let eventId = this.appendEvent(uid, 'linked', actor, links, mail, now)
@@ -184,7 +184,7 @@ export class BotItemsWrites extends BotItemsEdits {
       if (item && expectedVersion !== undefined && item.version !== expectedVersion) {
         return 'stale'
       }
-      const actor: BotItemActor = { kind: 'orca', why: BOT_ITEM_USAGE_LIMIT_WAIT }
+      const actor: BotItemActor = { kind: 'loft', why: BOT_ITEM_USAGE_LIMIT_WAIT }
       if (item?.status === 'working' && text !== null) {
         return this.moveToWait(item, text, actor, false, now)
       }
@@ -193,7 +193,7 @@ export class BotItemsWrites extends BotItemsEdits {
       }
       const row = this.db.prepare('SELECT * FROM item_events WHERE id = ?').get(item.waitEvent)
       const by = row === undefined ? null : eventRecordOf(row).actor
-      if (by?.kind !== 'orca' || by.why !== BOT_ITEM_USAGE_LIMIT_WAIT) {
+      if (by?.kind !== 'loft' || by.why !== BOT_ITEM_USAGE_LIMIT_WAIT) {
         return null
       }
       if (text !== null) {
@@ -212,7 +212,7 @@ export class BotItemsWrites extends BotItemsEdits {
         if (!item) {
           return []
         }
-        this.appendEvent(uid, 'wait_ended', { kind: 'orca', why: 'wait' }, ended, false, now)
+        this.appendEvent(uid, 'wait_ended', { kind: 'loft', why: 'wait' }, ended, false, now)
         return [{ uid, ownerBotId: item.ownerBotId }]
       })
     )
@@ -223,7 +223,7 @@ export class BotItemsWrites extends BotItemsEdits {
     return this.db
       .prepare(
         `SELECT items.uid FROM items JOIN item_events ON item_events.id = items.wait_event
-         WHERE items.status = 'waiting' AND json_extract(item_events.actor, '$.kind') = 'orca'
+         WHERE items.status = 'waiting' AND json_extract(item_events.actor, '$.kind') = 'loft'
            AND json_extract(item_events.actor, '$.why') = ?`
       )
       .all(BOT_ITEM_USAGE_LIMIT_WAIT)
@@ -326,7 +326,7 @@ export class BotItemsWrites extends BotItemsEdits {
       const eventId = this.appendEvent(
         uid,
         'commented',
-        { kind: 'orca', why },
+        { kind: 'loft', why },
         { text },
         false,
         now

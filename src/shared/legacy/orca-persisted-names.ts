@@ -287,6 +287,25 @@ export const LEGACY_SESSION_ADDRESS = 'orca_session_id:'
 export const LEGACY_ACTOR_KIND = 'orca'
 export const LEGACY_MANAGED_RUNTIME_ID_PREFIX = 'managed-orcad:'
 export const LEGACY_SERVE_RUNTIME_DAEMON_NAME = 'orcad'
+/** orchestration.db indexes named after the old columns (1.8.0 rebuilds them under new names). */
+export const LEGACY_ORCHESTRATION_SESSION_INDEXES = [
+  'idx_runs_coordinator_orca_session_id',
+  'idx_dispatch_assignee_orca_session_id',
+  'idx_dispatch_creator_orca_session_id',
+  'idx_dispatch_assignee_orca_session_backfill',
+  'idx_dispatch_creator_orca_session_backfill',
+  'idx_dispatch_active_creator_orca_session'
+] as const
+/** Mail senders Agent Loft itself used (`from_handle`); 1.7.1 already writes items as agent-loft:items. */
+export const LEGACY_ITEMS_MAIL_SENDER = 'orca:items'
+export const LEGACY_AUTOMATIONS_MAIL_SENDER = 'orca:automations'
+export const LEGACY_BACKGROUND_TASKS_MAIL_SENDER = 'orca:background-tasks'
+export const LEGACY_SIDE_CHAT_MAIL_SENDER = 'orca:side-chat'
+/** `taken_by` of a question Agent Loft itself took, and `MailTaker.kind`. */
+export const LEGACY_MAIL_TAKER = 'orca'
+/** agent-identities.db: the session id column and its reverse-lookup index. */
+export const LEGACY_IDENTITY_SESSION_COLUMN = 'orca_session_id'
+export const LEGACY_IDENTITY_SESSION_INDEX = 'provider_links_by_orca_session'
 
 // --- 7. Settings and persisted JSON keys and values (profile-state.db, worktree metadata) ---------
 export const LEGACY_SETTINGS_KEYS = [
@@ -309,6 +328,9 @@ export const LEGACY_BROWSER_UNMINTED_PARTITION_PREFIX = 'persist:orca-browser-un
 export const LEGACY_BROWSER_SESSION_PARTITION_PREFIX = 'persist:orca-browser-session-'
 export const LEGACY_PROFILE_PARTITION_PREFIX = 'persist:orca-profile-'
 export const LEGACY_PLUGIN_PARTITION_PREFIX = 'persist:orca-plugin-'
+/** What every partition above starts with; `Partitions/orca-<rest>` is its folder. */
+export const LEGACY_PARTITION_NAME_PREFIX = 'persist:orca-'
+export const LEGACY_PARTITION_FOLDER_PREFIX = 'orca-'
 export const LEGACY_PARTITION_PATTERN = /^persist:orca-[A-Za-z0-9_-]+$/
 export const LEGACY_ROUTE_PARTITION_PATTERN = /^persist:orca-browser-v1-[a-f0-9]{64}$/
 
@@ -318,6 +340,8 @@ export const LEGACY_PLUGIN_FRAME_PROTOCOL = 'orca-plugin-frame:'
 export const LEGACY_IMAGE_REFERENCE_SCHEME = 'orca-image:'
 export const LEGACY_VISUAL_DIRECTIVE_MARKER = '::orca-visual{'
 export const LEGACY_IDEA_DIRECTIVE_MARKER = '::orca-idea{'
+/** Webhook cards in transcripts before webhooks left the app; read to drop them, never written. */
+export const LEGACY_WEBHOOK_DIRECTIVE_MARKER = '::orca-webhook{'
 
 // --- 10. Written into other programs' configuration ------------------------------------------------
 /** ~/.copilot/hooks/orca.json and the Claude Code theme file. */

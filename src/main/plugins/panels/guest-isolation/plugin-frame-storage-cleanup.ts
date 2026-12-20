@@ -1,7 +1,11 @@
 import { access, mkdir, unlink, writeFile } from 'node:fs/promises'
 import { createServer, type Server, type Socket } from 'node:net'
 import { join } from 'node:path'
-import { pluginFrameKey } from '../../../../shared/plugins/frames/plugin-frame-guest'
+import { partitionFolderName } from '../../../../shared/browser/loft-partition-names'
+import {
+  pluginFrameKey,
+  pluginFramePartition
+} from '../../../../shared/plugins/frames/plugin-frame-guest'
 
 let refusingProxyPort: Promise<number> | null = null
 
@@ -36,7 +40,10 @@ function partitionsDir(userDataPath: string): string {
 }
 
 function pendingClearMarkerPath(userDataPath: string, frameKey: string): string {
-  return join(partitionsDir(userDataPath), `orca-plugin-${frameKey}.pending-clear`)
+  return join(
+    partitionsDir(userDataPath),
+    `${partitionFolderName(pluginFramePartition(frameKey))}.pending-clear`
+  )
 }
 
 /** True if the partition directory exists on disk; false only on ENOENT, rethrows other errors. */
@@ -45,7 +52,9 @@ export async function hasPersistedFramePartition(
   frameKey: string
 ): Promise<boolean> {
   try {
-    await access(join(partitionsDir(userDataPath), `orca-plugin-${frameKey}`))
+    await access(
+      join(partitionsDir(userDataPath), partitionFolderName(pluginFramePartition(frameKey)))
+    )
     return true
   } catch (error) {
     if (isEnoentError(error)) {

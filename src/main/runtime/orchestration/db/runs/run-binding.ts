@@ -201,8 +201,8 @@ export function bindRun(
       this.db
         .prepare(
           `UPDATE runs
-           SET coordinator_handle = ?, coordinator_pane_key = ?, coordinator_orca_session_id = ?,
-               coordinator_orca_session_id_generation = consumer_generation + 1,
+           SET coordinator_handle = ?, coordinator_pane_key = ?, coordinator_loft_session_id = ?,
+               coordinator_loft_session_id_generation = consumer_generation + 1,
                consumer_generation = consumer_generation + 1,
                updated_at = datetime('now')
            WHERE id = ?`
@@ -237,8 +237,8 @@ export function bindRun(
       coordinatorBound = coordinator.orcaSessionId !== null
       this.db
         .prepare(
-          `UPDATE runs SET coordinator_orca_session_id = ?,
-             coordinator_orca_session_id_generation = consumer_generation
+          `UPDATE runs SET coordinator_loft_session_id = ?,
+             coordinator_loft_session_id_generation = consumer_generation
            WHERE id = ?`
         )
         .run(coordinator.orcaSessionId, params.runId)

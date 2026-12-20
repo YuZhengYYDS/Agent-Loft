@@ -108,7 +108,7 @@ describe('useFileExplorerKeys dotfiles shortcut', () => {
     useAppStore.setState({
       settings: {
         ...(initialStoreState.settings ?? getDefaultSettings('/fixture-home')),
-        terminalShortcutPolicy: 'orca-first'
+        terminalShortcutPolicy: 'loft-first'
       },
       rightSidebarOpen: true,
       rightSidebarTab: 'explorer',

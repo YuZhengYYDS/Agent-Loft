@@ -67,7 +67,7 @@ export class ChatHistorySweepSchedule {
   enabledParts(): ReadonlySet<'orca-chats' | 'transcripts'> {
     const settings = this.store.getSettings()
     return new Set([
-      ...(settings.deleteOrcaChatsWithWorkspace === true ? (['orca-chats'] as const) : []),
+      ...(settings.deleteLoftChatsWithWorkspace === true ? (['orca-chats'] as const) : []),
       ...(settings.deleteAgentTranscriptsWithWorkspace === true ? (['transcripts'] as const) : [])
     ])
   }
@@ -170,7 +170,7 @@ export class ChatHistorySweepSchedule {
       }
       const timedOut = error instanceof ChatHistorySweepTimeout
       this.reportRun(trigger, timedOut ? 'timed_out' : 'failed', started, settings)
-      if (timedOut && this.store.getSettings().deleteOrcaChatsWithWorkspace === true) {
+      if (timedOut && this.store.getSettings().deleteLoftChatsWithWorkspace === true) {
         // The timed-out sweep may not have returned its skipped chats yet.
         this.leaveSkipped([...this.skipped, ...this.copied])
       }
@@ -279,7 +279,7 @@ export class ChatHistorySweepSchedule {
       this.sweeping ||
       this.draining.size > 0 ||
       this.copied.size === 0 ||
-      settings.deleteOrcaChatsWithWorkspace !== true ||
+      settings.deleteLoftChatsWithWorkspace !== true ||
       this.signal.aborted
     ) {
       return
@@ -320,7 +320,7 @@ export class ChatHistorySweepSchedule {
     reportChatHistoryCleanupRun({
       trigger,
       outcome,
-      orcaChatsOn: settings.deleteOrcaChatsWithWorkspace === true,
+      orcaChatsOn: settings.deleteLoftChatsWithWorkspace === true,
       transcriptsOn: settings.deleteAgentTranscriptsWithWorkspace === true,
       telemetry,
       elapsedMs: performance.now() - started

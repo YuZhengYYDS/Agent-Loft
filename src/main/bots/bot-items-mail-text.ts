@@ -71,7 +71,7 @@ export function botItemChangeMail(
         ? actor.botId === lead?.item.ownerBotId
           ? 'Your other chat'
           : (reassignedFromName(lead?.event, actor.botId) ?? 'Another agent')
-        : actor?.kind === 'orca'
+        : actor?.kind === 'loft'
           ? 'Agent Loft'
           : null
   const lines = changes.flatMap((change) => {
@@ -302,7 +302,7 @@ function isAnswer(event: BotItemEventRecord): boolean {
 function isWaitingCheckBack(event: BotItemEventRecord): boolean {
   return (
     event.kind === 'commented' &&
-    event.actor.kind === 'orca' &&
+    event.actor.kind === 'loft' &&
     event.actor.why === BOT_ITEM_WAITING_CHECK_BACK_WHY
   )
 }

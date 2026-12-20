@@ -7,7 +7,7 @@ import type {
   BrowserRoutePageGuestIdentity
 } from '../../routing/guest-authority/browser-route-page-authority'
 
-export const partition = `persist:orca-browser-v1-${'a'.repeat(64)}`
+export const partition = `persist:loft-browser-v1-${'a'.repeat(64)}`
 
 export function createCommand(
   type: 'createPage' | 'navigate',

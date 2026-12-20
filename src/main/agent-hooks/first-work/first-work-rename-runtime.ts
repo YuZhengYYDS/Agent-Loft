@@ -70,8 +70,8 @@ export function firstWorkRenameDeps(
         ? [
             worktreeId,
             meta.createdAt ?? '',
-            meta.orcaCreatedAt ?? '',
-            meta.orcaCreationSource ?? ''
+            meta.loftCreatedAt ?? '',
+            meta.loftCreationSource ?? ''
           ].join('\u0000')
         : null
     },
@@ -108,7 +108,7 @@ export function firstWorkRenameDeps(
       const meta = localMeta(worktreeId)
       // A creature-like name alone cannot prove Orca owns the branch.
       return (
-        !!meta?.orcaCreationSource &&
+        !!meta?.loftCreationSource &&
         meta.preserveBranchOnDelete !== true &&
         meta.branchNameIsUserChosen !== true
       )
@@ -270,7 +270,7 @@ export function firstWorkRetryDeps(
         return store.getFolderWorkspace!(scope.folderWorkspaceId)?.createdAt
       }
       const meta = localMeta(worktreeId)
-      return meta?.createdAt ?? meta?.orcaCreatedAt
+      return meta?.createdAt ?? meta?.loftCreatedAt
     },
     getBaseRef: (worktreeId) => localMeta(worktreeId)?.baseRef,
     nativeReads: (worktreeId) => ({

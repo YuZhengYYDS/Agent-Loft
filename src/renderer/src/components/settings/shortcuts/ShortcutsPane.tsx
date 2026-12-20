@@ -25,7 +25,7 @@ import type {
   KeybindingOverrides
 } from '../../../../../shared/keybindings/types'
 import { appStoreActions } from '@/store/actions'
-import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../shared/legacy/orca-persisted-names'
+import { LOFT_SHORTCUT_POLICY_FIRST } from '../../../../../shared/keybindings/types'
 
 const EMPTY_COMMON_OVERRIDES: KeybindingOverrides = {}
 
@@ -34,7 +34,7 @@ export function ShortcutsPane(): React.JSX.Element {
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const terminalShortcutPolicy = useAppStoreKey(
     'settings',
-    (settings) => settings?.terminalShortcutPolicy ?? LEGACY_SHORTCUT_POLICY_FIRST
+    (settings) => settings?.terminalShortcutPolicy ?? LOFT_SHORTCUT_POLICY_FIRST
   )
   const updateSettings = appStoreActions.updateSettings
   const disableKeybindingAction = appStoreActions.disableKeybindingAction
@@ -199,10 +199,7 @@ export function ShortcutsPane(): React.JSX.Element {
               )}{' '}
               <span className="font-mono text-[11px]">
                 {keybindingSnapshot?.path ??
-                  t(
-                    'auto.components.settings.ShortcutsPane.d8c988dab4',
-                    'keybindings.json'
-                  )}
+                  t('auto.components.settings.ShortcutsPane.d8c988dab4', 'keybindings.json')}
               </span>{' '}
               {t('auto.components.settings.ShortcutsPane.4b7ae34062', 'directly.')}
             </>

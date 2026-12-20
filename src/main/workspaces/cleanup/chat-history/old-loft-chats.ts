@@ -76,7 +76,7 @@ export class OldOrcaChats {
   }
 
   async preview(): Promise<OldOrcaChatsPreview | null> {
-    if (this.signal.aborted || this.store.getSettings().deleteOrcaChatsWithWorkspace) {
+    if (this.signal.aborted || this.store.getSettings().deleteLoftChatsWithWorkspace) {
       return null
     }
     if (this.oldChatsPreview && Date.now() < this.oldChatsPreview.result.expiresAt) {
@@ -102,7 +102,7 @@ export class OldOrcaChats {
       records.map((chat) => chat.sessionId),
       signal
     )
-    if (signal.aborted || this.store.getSettings().deleteOrcaChatsWithWorkspace) {
+    if (signal.aborted || this.store.getSettings().deleteLoftChatsWithWorkspace) {
       return null
     }
     let bytes = 0
@@ -136,7 +136,7 @@ export class OldOrcaChats {
       this.enablingOrcaChatCleanup = true
       try {
         await store.updateSettingsAndFlush(
-          { deleteOrcaChatsWithWorkspace: true },
+          { deleteLoftChatsWithWorkspace: true },
           { notifyListeners: true }
         )
       } finally {
@@ -207,7 +207,7 @@ export async function deleteOldOrcaChats(
   reportChatHistoryCleanupRun({
     trigger: 'settings',
     outcome: !swept ? 'failed' : (swept.telemetry?.outcome ?? 'completed'),
-    orcaChatsOn: store.getSettings().deleteOrcaChatsWithWorkspace === true,
+    orcaChatsOn: store.getSettings().deleteLoftChatsWithWorkspace === true,
     transcriptsOn: store.getSettings().deleteAgentTranscriptsWithWorkspace === true,
     telemetry: swept?.telemetry,
     elapsedMs: performance.now() - started

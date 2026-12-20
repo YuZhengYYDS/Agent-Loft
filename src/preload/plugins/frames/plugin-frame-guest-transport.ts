@@ -1,8 +1,7 @@
-import { LEGACY_PLUGIN_FRAME_SCHEME } from '../../../shared/legacy/orca-persisted-names'
 /** The sandboxed preload is one self-contained bundle; the test pins these to plugin-frame-guest.ts. */
-export const PRELOAD_PLUGIN_FRAME_IPC_CHANNEL = LEGACY_PLUGIN_FRAME_SCHEME
+export const PRELOAD_PLUGIN_FRAME_IPC_CHANNEL = 'agent-loft-plugin-frame'
 export const PRELOAD_PLUGIN_FRAME_TRANSPORT_GLOBAL = '__orcaPluginFrameTransport'
-export const PRELOAD_PLUGIN_FRAME_KEY_CHANNEL = 'orca-plugin-frame-key'
+export const PRELOAD_PLUGIN_FRAME_KEY_CHANNEL = 'agent-loft-plugin-frame-key'
 
 /**
  * Runs serialized in the guest's main world, so it must not reference anything outside its body.

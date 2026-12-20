@@ -8,34 +8,34 @@ import {
 
 export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
-    trustedOrcaHooks: {},
+    trustedLoftHooks: {},
     markOrcaHookScriptConfirmed: (repoId, kind, contentHash) =>
       set((s) => {
-        const next = withOrcaHookScriptConfirmed(s.trustedOrcaHooks, repoId, kind, contentHash)
-        if (next === s.trustedOrcaHooks) {
+        const next = withOrcaHookScriptConfirmed(s.trustedLoftHooks, repoId, kind, contentHash)
+        if (next === s.trustedLoftHooks) {
           return s
         }
-        window.api.ui.set({ trustedOrcaHooks: next }).catch(console.error)
-        return { trustedOrcaHooks: next }
+        window.api.ui.set({ trustedLoftHooks: next }).catch(console.error)
+        return { trustedLoftHooks: next }
       }),
     markOrcaHookRepoAlwaysTrusted: (repoId) =>
       set((s) => {
-        const next = withOrcaHookRepoAlwaysTrusted(s.trustedOrcaHooks, repoId)
-        if (next === s.trustedOrcaHooks) {
+        const next = withOrcaHookRepoAlwaysTrusted(s.trustedLoftHooks, repoId)
+        if (next === s.trustedLoftHooks) {
           return s
         }
-        window.api.ui.set({ trustedOrcaHooks: next }).catch(console.error)
-        return { trustedOrcaHooks: next }
+        window.api.ui.set({ trustedLoftHooks: next }).catch(console.error)
+        return { trustedLoftHooks: next }
       }),
     clearOrcaHookTrustForRepo: (repoId) =>
       set((s) => {
-        if (!(repoId in s.trustedOrcaHooks)) {
+        if (!(repoId in s.trustedLoftHooks)) {
           return s
         }
-        const next = { ...s.trustedOrcaHooks }
+        const next = { ...s.trustedLoftHooks }
         delete next[repoId]
-        window.api.ui.set({ trustedOrcaHooks: next }).catch(console.error)
-        return { trustedOrcaHooks: next }
+        window.api.ui.set({ trustedLoftHooks: next }).catch(console.error)
+        return { trustedLoftHooks: next }
       }),
     setupScriptPromptDismissedRepoIds: [],
     dismissSetupScriptPrompt: (repoHostIdentity) =>

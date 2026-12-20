@@ -35,7 +35,7 @@ function worker() {
     }
   })
   db.db
-    .prepare('UPDATE dispatch_contexts SET creator_orca_session_id = ? WHERE id = ?')
+    .prepare('UPDATE dispatch_contexts SET creator_loft_session_id = ? WHERE id = ?')
     .run(session, dispatch.id)
   return dispatch.id
 }

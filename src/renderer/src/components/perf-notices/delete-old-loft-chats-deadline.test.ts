@@ -2,23 +2,23 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { requestOldOrcaChatDeletion } from './DeleteOldLoftChatsDialog'
 import type { OldOrcaChatsDeletion } from '../../../../shared/workspace-cleanup/old-loft-chats'
 
-const settings = vi.hoisted(() => ({ deleteOrcaChatsWithWorkspace: true }))
+const settings = vi.hoisted(() => ({ deleteLoftChatsWithWorkspace: true }))
 vi.mock('@/store/index', () => ({ useAppStore: { getState: () => ({ settings }) } }))
 
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
-  settings.deleteOrcaChatsWithWorkspace = true
+  settings.deleteLoftChatsWithWorkspace = true
 })
 
 it('keeps the outcome uncertain when the setting write outlasts the renderer deadline', async () => {
   vi.useFakeTimers()
-  settings.deleteOrcaChatsWithWorkspace = false
+  settings.deleteLoftChatsWithWorkspace = false
   const reply = Promise.withResolvers<{ ok: true; result: OldOrcaChatsDeletion }>()
   vi.stubGlobal('window', { api: { runtime: { call: () => reply.promise } } })
   const result = requestOldOrcaChatDeletion('preview')
   await vi.advanceTimersByTimeAsync(600_000)
-  settings.deleteOrcaChatsWithWorkspace = true
+  settings.deleteLoftChatsWithWorkspace = true
   reply.resolve({ ok: true, result: { status: 'done', deleted: 1, bytes: 1024, left: 0 } })
   expect(await result).toEqual({ status: 'reply-unknown' })
 })

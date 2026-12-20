@@ -123,7 +123,7 @@ export async function evaluateWorkspaceCleanupPass(args: {
 const CLEANUP_SETTINGS_KEYS = new Set([
   'workspaceCleanupPolicy',
   'deleteAgentTranscriptsWithWorkspace',
-  'deleteOrcaChatsWithWorkspace'
+  'deleteLoftChatsWithWorkspace'
 ])
 
 /** True when a runtime client event may have turned on or changed a workspace cleanup rule. */

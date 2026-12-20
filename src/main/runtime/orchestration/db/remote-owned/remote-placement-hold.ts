@@ -27,7 +27,7 @@ export type RemotePlacementRow = {
 
 /** Who started a server's attempt, as a local Dispatch records its creator. */
 export type RemoteCreatorColumns = {
-  creator_orca_session_id: string | null
+  creator_loft_session_id: string | null
   creator_pane_key: string | null
   creator_handle: string | null
   creator_turn_source: 'connector' | null
@@ -45,7 +45,7 @@ const REMOTE_PLACEMENT_COLUMNS = everyColumnOf<RemotePlacementRow>()([
   'created_at',
   'never_sent_at',
   'send_attempt',
-  'creator_orca_session_id',
+  'creator_loft_session_id',
   'creator_pane_key',
   'creator_handle',
   'creator_turn_source',
@@ -83,7 +83,7 @@ export function getProvenRemoteDispatchCreator(
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT names exactly these three creator columns.
   return db.db
     .prepare(
-      `SELECT creator_handle, creator_orca_session_id, creator_turn_source
+      `SELECT creator_handle, creator_loft_session_id, creator_turn_source
        FROM remote_dispatches
        WHERE dispatch_id = ? AND run_id = ? AND asker_proven = 1`
     )
@@ -98,7 +98,7 @@ function getLocalDispatchCreator(
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT names exactly these three creator columns.
   return db.db
     .prepare(
-      `SELECT creator_handle, creator_orca_session_id, creator_turn_source
+      `SELECT creator_handle, creator_loft_session_id, creator_turn_source
        FROM dispatch_contexts
        WHERE id = ? AND run_id = ?`
     )
@@ -140,7 +140,7 @@ export function resendRemoteReservation(
     retriesAttemptHere: retry?.retriesAttemptHere
   })
   if (
-    asker.creatorOrcaSessionId !== existing.creator_orca_session_id ||
+    asker.creatorOrcaSessionId !== existing.creator_loft_session_id ||
     asker.creatorHandle !== existing.creator_handle ||
     asker.creatorTurnSource !== existing.creator_turn_source
   ) {

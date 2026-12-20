@@ -74,7 +74,7 @@ export function deleteChatHistoryOfDeletedWorkspaces(
       forgetHostNativeChats(chats, shouldForget, options?.orcaChatDeletion),
     isEnabled: () =>
       !onlyOrcaChats && store.getSettings().deleteAgentTranscriptsWithWorkspace === true,
-    isOrcaChatsEnabled: () => store.getSettings().deleteOrcaChatsWithWorkspace === true
+    isOrcaChatsEnabled: () => store.getSettings().deleteLoftChatsWithWorkspace === true
   }).finally(async () => {
     try {
       await references.save()

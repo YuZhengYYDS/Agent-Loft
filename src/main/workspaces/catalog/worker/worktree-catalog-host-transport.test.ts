@@ -213,7 +213,7 @@ describe('worktree-catalog-host-transport', () => {
           hostId: 'local',
           projectId: 'proj-1',
           projectHostSetupId: 'setup-1',
-          orcaCreatedAt: 10
+          loftCreatedAt: 10
         }),
         [externalId]: makeMeta({
           displayName: 'External',
@@ -272,7 +272,7 @@ describe('worktree-catalog-host-transport', () => {
     expect(pinRows![0].isPinned).toBe(true)
     expect(pinRows![0].comment).toBe('after')
 
-    // Concurrent ownership-changing edit (adding orcaCreatedAt) also takes effect instead of staying hidden.
+    // Concurrent ownership-changing edit (adding loftCreatedAt) also takes effect instead of staying hidden.
     const pendingPromoteListing = buildDetectedGitWorktreesAsync(
       store,
       repo,
@@ -286,7 +286,7 @@ describe('worktree-catalog-host-transport', () => {
     const sent2 = workers[0].posted[1]
     const reply2 = await processor.process(structuredClone(sent2))
     store.setWorktreeMeta(hostWorktreeTarget({ id: externalId, hostId: 'local' }), {
-      orcaCreatedAt: 500,
+      loftCreatedAt: 500,
       isPinned: true,
       comment: 'promoted'
     })
@@ -391,7 +391,7 @@ describe('worktree-catalog-host-transport', () => {
         metaByHost[id] = makeMeta({
           displayName: `wt-${i}`,
           comment: withConnectorPayload ? 'secret-comment-'.repeat(500) : '',
-          orcaCreatedAt: 100,
+          loftCreatedAt: 100,
           instanceId: `inst-${i}`,
           hostId: 'local',
           ...(withConnectorPayload
@@ -728,7 +728,7 @@ describe('worktree-catalog-host-transport', () => {
       allMeta: {
         'repo-1::/tmp/repo-1': makeMeta({
           displayName: 'Unstamped Legacy Other Host',
-          orcaCreatedAt: 10
+          loftCreatedAt: 10
         })
       }
     })

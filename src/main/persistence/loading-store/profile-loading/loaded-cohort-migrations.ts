@@ -211,9 +211,9 @@ export class LoadedCohortMigrationOperations {
     const saved =
       isRecord(savedProfile) && isRecord(savedProfile.settings) ? savedProfile.settings : undefined
     const combined = saved?.deleteChatHistoryWithWorkspace === true
-    if (typeof saved?.deleteOrcaChatsWithWorkspace === 'boolean') {
+    if (typeof saved?.deleteLoftChatsWithWorkspace === 'boolean') {
       const both =
-        saved.deleteOrcaChatsWithWorkspace && saved.deleteAgentTranscriptsWithWorkspace === true
+        saved.deleteLoftChatsWithWorkspace && saved.deleteAgentTranscriptsWithWorkspace === true
       // A combined switch that no longer says "both on" was changed by an older build since.
       if (combined === both) {
         return state
@@ -223,7 +223,7 @@ export class LoadedCohortMigrationOperations {
         ...state,
         settings: {
           ...state.settings,
-          deleteOrcaChatsWithWorkspace: combined,
+          deleteLoftChatsWithWorkspace: combined,
           deleteAgentTranscriptsWithWorkspace: combined
         }
       }
@@ -234,7 +234,7 @@ export class LoadedCohortMigrationOperations {
       ...state,
       settings: {
         ...state.settings,
-        deleteOrcaChatsWithWorkspace: fresh || combined,
+        deleteLoftChatsWithWorkspace: fresh || combined,
         deleteAgentTranscriptsWithWorkspace: combined,
         deleteChatHistoryWithWorkspace: combined
       }

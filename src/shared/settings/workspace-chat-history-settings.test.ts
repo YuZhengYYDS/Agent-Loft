@@ -2,12 +2,12 @@ import { expect, it } from 'vitest'
 import { chatHistoryDeletionUpdates } from './workspace-chat-history-settings'
 
 const both = {
-  deleteOrcaChatsWithWorkspace: true,
+  deleteLoftChatsWithWorkspace: true,
   deleteAgentTranscriptsWithWorkspace: true,
   deleteChatHistoryWithWorkspace: true
 }
 const orcaOnly = {
-  deleteOrcaChatsWithWorkspace: true,
+  deleteLoftChatsWithWorkspace: true,
   deleteAgentTranscriptsWithWorkspace: false,
   deleteChatHistoryWithWorkspace: false
 }
@@ -17,7 +17,7 @@ it('keeps the parts a whole-settings write names, and follows an older client’
   expect(chatHistoryDeletionUpdates(orcaOnly, orcaOnly)).toEqual(orcaOnly)
   // An older client's switch sets both parts, alone or beside parts it echoed back stale.
   expect(chatHistoryDeletionUpdates(both, { deleteChatHistoryWithWorkspace: false })).toEqual({
-    deleteOrcaChatsWithWorkspace: false,
+    deleteLoftChatsWithWorkspace: false,
     deleteAgentTranscriptsWithWorkspace: false,
     deleteChatHistoryWithWorkspace: false
   })

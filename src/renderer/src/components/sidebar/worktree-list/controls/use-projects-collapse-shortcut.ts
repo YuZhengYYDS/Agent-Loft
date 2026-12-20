@@ -11,7 +11,7 @@ import {
   ModifierDoubleTapDetector,
   toModifierDoubleTapEvent
 } from '../../../../../../shared/keybindings/modifier-double-tap-detector'
-import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../../shared/legacy/orca-persisted-names'
+import { LOFT_SHORTCUT_POLICY_FIRST } from '../../../../../../shared/keybindings/types'
 
 const ACTION_ID = 'sidebar.projects.toggleCollapse'
 
@@ -80,7 +80,7 @@ export function useProjectsCollapseShortcut(enabled: boolean, onToggle: () => vo
       event.stopPropagation()
       if (
         context === 'terminal' &&
-        (terminalShortcutPolicy ?? LEGACY_SHORTCUT_POLICY_FIRST) === LEGACY_SHORTCUT_POLICY_FIRST
+        (terminalShortcutPolicy ?? LOFT_SHORTCUT_POLICY_FIRST) === LOFT_SHORTCUT_POLICY_FIRST
       ) {
         showTerminalShortcutCaptureNotification({ actionId: ACTION_ID, platform, keybindings })
       }

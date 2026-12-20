@@ -115,7 +115,7 @@ describe('orchestration.send concurrent active-dispatch settlement race', () => 
       terminalOwnership: 'created'
     })
     h.db.db
-      .prepare('UPDATE dispatch_contexts SET assignee_orca_session_id = ? WHERE id = ?')
+      .prepare('UPDATE dispatch_contexts SET assignee_loft_session_id = ? WHERE id = ?')
       .run(sessionId, dispatch.id)
     h.db.markWorkerDispatchReady(dispatch.id)
     visible.add(sessionId)

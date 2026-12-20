@@ -3,7 +3,7 @@ import { useActivityTerminalPortals } from '../../activity/terminal-portal/activ
 import type { ActivityTerminalPortalTarget } from '../../activity/terminal-portal/activity-terminal-portal'
 import type { TerminalWorkspaceFoundation } from './use-terminal-workspace-foundation'
 import { appStoreActions } from '@/store/actions'
-import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../shared/legacy/orca-persisted-names'
+import { LOFT_SHORTCUT_POLICY_FIRST } from '../../../../../shared/keybindings/types'
 
 export function useTerminalWorkspaceStoreBindings(controller: TerminalWorkspaceFoundation) {
   const { activeView, renderedActiveWorktreeId } = controller
@@ -28,7 +28,7 @@ export function useTerminalWorkspaceStoreBindings(controller: TerminalWorkspaceF
   const keybindings = useAppStoreKey('keybindings')
   const terminalShortcutPolicy = useAppStoreKey(
     'settings',
-    (settings) => settings?.terminalShortcutPolicy ?? LEGACY_SHORTCUT_POLICY_FIRST
+    (settings) => settings?.terminalShortcutPolicy ?? LOFT_SHORTCUT_POLICY_FIRST
   )
   const mobileEmulatorEnabled = useAppStoreKey(
     'settings',

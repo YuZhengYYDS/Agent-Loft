@@ -39,14 +39,14 @@ describe('formatBotItemShow', () => {
       {
         id: 'e2',
         kind: 'wait_ended',
-        actor: { kind: 'orca', why: 'wait' },
+        actor: { kind: 'loft', why: 'wait' },
         data: { id: 'a1', name: 'Future wait', ending: { kind: 'future_kind', at: 2_000 } },
         at: 2_000
       },
       {
         id: 'e3',
         kind: 'wait_ended',
-        actor: { kind: 'orca', why: 'wait' },
+        actor: { kind: 'loft', why: 'wait' },
         data: {
           id: 'a2',
           name: 'PR stablyai/orca#48061',

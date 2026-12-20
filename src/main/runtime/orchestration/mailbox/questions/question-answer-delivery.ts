@@ -104,7 +104,7 @@ export async function waitForQuestionAnswer(args: {
       if (current.answer_message_id) {
         args.runtime
           .getOrchestrationDb()
-          .markAsReadAndDelivered([current.answer_message_id], { kind: 'orca' })
+          .markAsReadAndDelivered([current.answer_message_id], { kind: 'loft' })
       }
       return {
         answer: current.answer_body,
@@ -121,7 +121,7 @@ export async function waitForQuestionAnswer(args: {
     // for a late answer.
     const notice = current.told ? unreadNotice(args.runtime, current) : undefined
     if (current.told && notice) {
-      args.runtime.getOrchestrationDb().markAsReadAndDelivered([notice.id], { kind: 'orca' })
+      args.runtime.getOrchestrationDb().markAsReadAndDelivered([notice.id], { kind: 'loft' })
       return {
         ...unanswered,
         notice: notice.body,

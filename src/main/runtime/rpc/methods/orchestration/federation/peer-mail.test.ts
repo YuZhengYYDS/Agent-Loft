@@ -792,7 +792,7 @@ describe('agent mail between paired Orca servers', () => {
     a.runtime.ensureOrchestrationFederationRelay()
     await vi.waitFor(() => expect(mailFor(a, 'term_a')).toHaveLength(1))
     const [answer] = mailFor(a, 'term_a')
-    b.db.markAsRead([first!.id], { kind: 'orca' })
+    b.db.markAsRead([first!.id], { kind: 'loft' })
 
     aCredential = 'fingerprint_a_repaired'
     await expect(

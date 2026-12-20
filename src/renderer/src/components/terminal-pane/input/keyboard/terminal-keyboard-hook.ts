@@ -5,7 +5,7 @@ import { createTerminalKeyboardRuntime } from './terminal-keyboard-runtime'
 import { createTerminalKeyboardEventHandlers } from './terminal-keyboard-event-handlers'
 import { prefetchLayoutCharacters } from '@/lib/keyboard-layout/layout-base-character'
 import { useAppStore } from '@/store/index'
-import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../../shared/legacy/orca-persisted-names'
+import { LOFT_SHORTCUT_POLICY_FIRST } from '../../../../../../shared/keybindings/types'
 
 /**
  * Installs terminal-pane shortcuts on the tab keyboard scope.
@@ -40,7 +40,7 @@ export function useTerminalKeyboardShortcuts({
   macOptionAsAltRef,
   paneKittyKeyboardModesRef,
   keybindings,
-  terminalShortcutPolicy = LEGACY_SHORTCUT_POLICY_FIRST
+  terminalShortcutPolicy = LOFT_SHORTCUT_POLICY_FIRST
 }: KeyboardHandlersDeps): void {
   useEffect(() => {
     if (!isActive) {

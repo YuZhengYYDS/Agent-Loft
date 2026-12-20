@@ -1,8 +1,15 @@
 import type { WorkerSettings } from '../../../../../shared/orchestration/workers/worker-settings'
 import { OrchestrationError } from '../../orchestration-error'
 import { isBotItemMailSender } from '../../../../../shared/bots/bot-item-mail-sender'
+import { LEGACY_SIDE_CHAT_MAIL_SENDER } from '../../../../../shared/legacy/orca-persisted-names'
+import { SIDE_CHAT_MAIL_SENDER } from '../../../../../shared/orchestration/loft-mail-senders'
 
-export const BOT_SIDE_CHAT_NOTICE_SENDER = 'orca:side-chat'
+export const BOT_SIDE_CHAT_NOTICE_SENDER = SIDE_CHAT_MAIL_SENDER
+
+/** Both names: 1.7.x hosts still send the old one, and neither may be posed as. */
+export function isSideChatNoticeSender(from: string | undefined): boolean {
+  return from === BOT_SIDE_CHAT_NOTICE_SENDER || from === LEGACY_SIDE_CHAT_MAIL_SENDER
+}
 
 export type OrcaAuthoredMail = 'item-mail' | 'bot-request' | 'side-chat-notice'
 
@@ -18,7 +25,7 @@ export function callerMailProvenance(msg: {
   if (
     orcaAuthored !== 'item-mail' &&
     orcaAuthored !== 'side-chat-notice' &&
-    (isBotItemMailSender(from) || from === BOT_SIDE_CHAT_NOTICE_SENDER)
+    (isBotItemMailSender(from) || isSideChatNoticeSender(from))
   ) {
     throw new OrchestrationError('invalid_argument', `${from} is Agent Loft's own sender.`)
   }

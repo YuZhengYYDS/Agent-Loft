@@ -9,7 +9,10 @@ import {
   orcadMigrationOwnerMatchesScope,
   type OrcadMigrationSourceScope
 } from '../catalog/loftd-source-scope'
-import { LEGACY_PROFILE_PARTITION_PREFIX } from '../../../../../shared/legacy/orca-persisted-names'
+import {
+  currentPartitionName,
+  PROFILE_PARTITION_PREFIX
+} from '../../../../../shared/browser/loft-partition-names'
 
 /** Filter an export copy; retain unsupported rows in the source profile for downgrade. */
 export function withoutLeftBehindSessionRows(
@@ -180,10 +183,11 @@ function withoutTabs(group: TabGroup, tabIds: ReadonlySet<string>): TabGroup {
   return { ...group, tabOrder, ...(recentTabIds ? { recentTabIds } : {}), activeTabId }
 }
 
-export function isOrcaProfileBrowserDefaultPartition(partition: string): boolean {
+export function isOrcaProfileBrowserDefaultPartition(stored: string): boolean {
+  const partition = currentPartitionName(stored)
   return (
     partition === ORCA_BROWSER_PARTITION ||
-    (partition.startsWith(LEGACY_PROFILE_PARTITION_PREFIX) &&
+    (partition.startsWith(PROFILE_PARTITION_PREFIX) &&
       partition.endsWith('-browser-default') &&
       !partition.includes('-browser-session-'))
   )

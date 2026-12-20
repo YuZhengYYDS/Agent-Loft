@@ -79,11 +79,11 @@ export function buildStoredDispatchBriefPreamble(args: {
   const taskSpec =
     briefContext?.taskSpecOverride ??
     (briefContext?.extraSpec ? `${task.spec}\n\n${briefContext.extraSpec}` : task.spec)
-  const workerHandle = dispatch.assignee_orca_session_id
-    ? formatOrcaSessionAddress(dispatch.assignee_orca_session_id)
+  const workerHandle = dispatch.assignee_loft_session_id
+    ? formatOrcaSessionAddress(dispatch.assignee_loft_session_id)
     : orcaSessionIdOrHandle(dispatch.assignee_handle ?? 'worker', db)
-  const coordinatorHandle = dispatch.creator_orca_session_id
-    ? formatOrcaSessionAddress(dispatch.creator_orca_session_id)
+  const coordinatorHandle = dispatch.creator_loft_session_id
+    ? formatOrcaSessionAddress(dispatch.creator_loft_session_id)
     : orcaSessionIdOrHandle(
         briefContext?.coordinatorHandle ?? dispatch.creator_handle ?? 'coordinator',
         db
@@ -146,15 +146,15 @@ export function authorizeDispatchBriefAccess(args: {
   if (caller) {
     const sessionId = caller.orcaSessionId
     if (
-      dispatch.assignee_orca_session_id === sessionId ||
+      dispatch.assignee_loft_session_id === sessionId ||
       dispatch.assignee_handle === caller.address
     ) {
       return { stampFetched: true }
     }
     const run = db.getRun(dispatch.run_id)
     if (
-      dispatch.creator_orca_session_id === sessionId ||
-      run?.coordinator_orca_session_id === sessionId
+      dispatch.creator_loft_session_id === sessionId ||
+      run?.coordinator_loft_session_id === sessionId
     ) {
       return { stampFetched: false }
     }

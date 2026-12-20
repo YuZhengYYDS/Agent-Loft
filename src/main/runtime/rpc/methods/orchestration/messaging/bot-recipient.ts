@@ -158,9 +158,9 @@ export function creatorSession(
     dispatch = creator
   }
   return {
-    sessionId: dispatch.creator_orca_session_id,
+    sessionId: dispatch.creator_loft_session_id,
     dispatchId,
-    terminalCreated: dispatch.creator_orca_session_id === null && dispatch.creator_handle !== null
+    terminalCreated: dispatch.creator_loft_session_id === null && dispatch.creator_handle !== null
   }
 }
 

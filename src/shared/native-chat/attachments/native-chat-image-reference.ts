@@ -1,15 +1,26 @@
 // Image chip tokens retain attachment identity; thumbnail order supplies numbers only at send.
 
-const IMAGE_REFERENCES = /\[Image\]\(orca-image:([A-Za-z0-9._:-]{1,200})\)/g
+import { LEGACY_IMAGE_REFERENCE_SCHEME } from '../../legacy/orca-persisted-names'
+
+export const IMAGE_REFERENCE_SCHEME = 'loft-image:'
+// Drafts and messages saved by <=1.7.x hold the old scheme; both are read.
+const IMAGE_REFERENCES = new RegExp(
+  `\\[Image\\]\\((?:${IMAGE_REFERENCE_SCHEME}|${LEGACY_IMAGE_REFERENCE_SCHEME})([A-Za-z0-9._:-]{1,200})\\)`,
+  'g'
+)
 
 export function imageReferenceToken(attachmentId: string): string {
-  return `[Image](orca-image:${attachmentId})`
+  return `[Image](${IMAGE_REFERENCE_SCHEME}${attachmentId})`
 }
 
 /** Each chip goes with the space inserted after it, as the editor deletes it. */
 export function withoutImageReference(text: string, attachmentId: string): string {
-  const token = imageReferenceToken(attachmentId)
-  return text.replaceAll(`${token} `, '').replaceAll(token, '')
+  let next = text
+  for (const scheme of [IMAGE_REFERENCE_SCHEME, LEGACY_IMAGE_REFERENCE_SCHEME]) {
+    const token = `[Image](${scheme}${attachmentId})`
+    next = next.replaceAll(`${token} `, '').replaceAll(token, '')
+  }
+  return next
 }
 
 /** Spaces keep inserted chips separate from the words on either side of the caret. */

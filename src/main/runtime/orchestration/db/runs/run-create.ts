@@ -39,8 +39,8 @@ export function insertRunRow(
   this.db
     .prepare(
       `INSERT INTO runs (
-         id, objective, coordinator_handle, coordinator_pane_key, coordinator_orca_session_id,
-         coordinator_orca_session_id_generation, consumer_generation, legacy
+         id, objective, coordinator_handle, coordinator_pane_key, coordinator_loft_session_id,
+         coordinator_loft_session_id_generation, consumer_generation, legacy
        ) VALUES (?, ?, ?, ?, ?, 1, 1, 0)`
     )
     .run(

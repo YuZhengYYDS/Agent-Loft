@@ -53,7 +53,7 @@ export function sendsAsDispatchWorker(
     localDispatch(dispatch) &&
     sameParty(sender, {
       terminalHandle: dispatch.assignee_handle,
-      orcaSessionId: dispatch.assignee_orca_session_id
+      orcaSessionId: dispatch.assignee_loft_session_id
     })
   )
 }
@@ -80,7 +80,7 @@ function dispatchWorkerLineage(
   const creator = known && dispatch.run_id === runId ? dispatch : null
   return creator &&
     sameParty(
-      { terminalHandle: creator.creator_handle, orcaSessionId: creator.creator_orca_session_id },
+      { terminalHandle: creator.creator_handle, orcaSessionId: creator.creator_loft_session_id },
       recipient
     )
     ? { relation: 'worker', workerDispatch: creator }
@@ -102,8 +102,8 @@ function remoteWorkerLineage(
       {
         terminalHandle: record.creator_handle,
         orcaSessionId:
-          record.creator_orca_session_id && isOrcaSessionId(record.creator_orca_session_id)
-            ? record.creator_orca_session_id
+          record.creator_loft_session_id && isOrcaSessionId(record.creator_loft_session_id)
+            ? record.creator_loft_session_id
             : null
       },
       recipient
@@ -191,10 +191,10 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
       if (!dispatch) {
         return undefined
       }
-      if (dispatch.creator_handle || dispatch.creator_orca_session_id) {
+      if (dispatch.creator_handle || dispatch.creator_loft_session_id) {
         return {
           terminalHandle: dispatch.creator_handle,
-          orcaSessionId: dispatch.creator_orca_session_id
+          orcaSessionId: dispatch.creator_loft_session_id
         }
       }
       if (dispatch.creator_dispatch_id) {
@@ -202,7 +202,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
         return creator && creator.run_id === runId && localDispatch(creator)
           ? {
               terminalHandle: creator.assignee_handle,
-              orcaSessionId: creator.assignee_orca_session_id
+              orcaSessionId: creator.assignee_loft_session_id
             }
           : undefined
       }

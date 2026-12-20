@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS remote_placements (
   -- Monotonic per-reservation send generation so an older unsent failure cannot mark never_sent_at after a concurrent retry started.
   send_attempt       INTEGER NOT NULL DEFAULT 1,
   -- Who placed it, as a local Dispatch records its creator; each Dispatch adopted for it takes these.
-  creator_orca_session_id TEXT,
+  creator_loft_session_id TEXT,
   creator_pane_key   TEXT,
   creator_handle     TEXT,
   -- 'connector' when a connector conversation woke the turn that placed it.
@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS remote_dispatches (
   -- Dispatch. Reports and this Agent Loft's own stop bookkeeping leave it.
   updated_at         TEXT NOT NULL DEFAULT (datetime('now')),
   -- Its placement's creator, so it lists under the chat or pane that started it as a local one does.
-  creator_orca_session_id TEXT,
+  creator_loft_session_id TEXT,
   creator_pane_key   TEXT,
   creator_handle     TEXT,
   creator_turn_source TEXT,

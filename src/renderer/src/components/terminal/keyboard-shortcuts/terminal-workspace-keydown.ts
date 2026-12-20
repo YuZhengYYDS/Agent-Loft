@@ -26,7 +26,7 @@ import {
 } from './agent-tab-shortcut-launch'
 import { handleTerminalWorkspaceEditorShortcut } from './terminal-workspace-editor-shortcuts'
 import type { TerminalActivationController } from '../tab-lifecycle/use-terminal-activation-actions'
-import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../shared/legacy/orca-persisted-names'
+import { LOFT_SHORTCUT_POLICY_FIRST } from '../../../../../shared/keybindings/types'
 
 export function handleTerminalWorkspaceKeyDown(
   event: KeyboardEvent,
@@ -62,7 +62,7 @@ export function handleTerminalWorkspaceKeyDown(
   const matchTabShortcut = (actionId: KeybindingActionId): boolean =>
     matchShortcut(actionId) && !(modalCoversWorkspace ??= isModalBackdropShown())
   const notifyTerminalCapture = (actionId: KeybindingActionId): void => {
-    if (context !== 'terminal' || terminalShortcutPolicy !== LEGACY_SHORTCUT_POLICY_FIRST) {
+    if (context !== 'terminal' || terminalShortcutPolicy !== LOFT_SHORTCUT_POLICY_FIRST) {
       return
     }
     showTerminalShortcutCaptureNotification({

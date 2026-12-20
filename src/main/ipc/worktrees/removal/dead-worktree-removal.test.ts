@@ -517,8 +517,8 @@ describe.skipIf(process.platform === 'win32')('executeWorktreeRemoval for dead w
       isPinned: false,
       sortOrder: 0,
       lastActivityAt: 1_700_000_000_000,
-      orcaCreatedAt: 1_700_000_000_000,
-      orcaCreationSource: 'desktop'
+      loftCreatedAt: 1_700_000_000_000,
+      loftCreationSource: 'desktop'
     })
 
     const result = await executeWorktreeRemoval(

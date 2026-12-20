@@ -52,13 +52,13 @@ const CURRENT_RUN_FOR_PANE_LEAF_SQL = `SELECT ${RUN_COLUMN_LIST} FROM runs
          ORDER BY rowid DESC LIMIT 1`
 // Empty-table statistics can outlive thousands of Runs. A coordinator session is selective.
 const RUNS_BOUND_TO_SESSION_SQL = `SELECT ${RUN_COLUMN_LIST} FROM runs
-         WHERE legacy = 0 AND unlikely(coordinator_orca_session_id = +?)
+         WHERE legacy = 0 AND unlikely(coordinator_loft_session_id = +?)
          ORDER BY rowid DESC`
 // Use one query to preserve newest-first rowid order across pane and session matches; filter identity in JavaScript.
 const RUNS_BOUND_TO_COORDINATOR_SQL = `SELECT ${RUN_COLUMN_LIST} FROM runs
          WHERE legacy = 0 AND (
            (coordinator_pane_key IS NOT NULL AND ${RUN_PANE_KEY_MATCH_SUFFIX_SQL} = +?)
-           OR coordinator_orca_session_id = +?
+           OR coordinator_loft_session_id = +?
          )
          ORDER BY rowid DESC`
 
@@ -255,8 +255,8 @@ export function unbindOtherRunsForCoordinator(
       this.db
         .prepare(
           `UPDATE runs
-           SET coordinator_handle = NULL, coordinator_pane_key = NULL, coordinator_orca_session_id = NULL,
-               coordinator_orca_session_id_generation = NULL,
+           SET coordinator_handle = NULL, coordinator_pane_key = NULL, coordinator_loft_session_id = NULL,
+               coordinator_loft_session_id_generation = NULL,
                consumer_generation = consumer_generation + 1,
                updated_at = datetime('now')
            WHERE id = ?`

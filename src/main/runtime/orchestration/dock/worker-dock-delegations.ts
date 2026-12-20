@@ -9,6 +9,8 @@ import { runLifecycleWriteTransaction } from '../db/lifecycle-write-transaction-
 import { exposeUtcTimestamp } from '../db/utc-timestamp'
 import { readAgentSessionRecordStore } from '../addressing/session-lineage/structured-session-lineage'
 import { workerDockSourceOfSession } from './worker-dock-source'
+import { LEGACY_SESSION_ADDRESS } from '../../../../shared/legacy/orca-persisted-names'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/loft-session-address-prefix'
 
 /** A worker counts for a handoff when it was created no later than this long after the newest one. */
 export const WORKER_DOCK_RELATION_WINDOW_MS = 24 * 60 * 60_000
@@ -71,7 +73,7 @@ function storedRecipient(db: OrchestrationDb, to: string): string | null {
     const id = to.slice('dispatch:'.length)
     return db.getFederatedDispatch(id)
       ? null
-      : (db.getDispatchContextById(id)?.assignee_orca_session_id ?? null)
+      : (db.getDispatchContextById(id)?.assignee_loft_session_id ?? null)
   }
   if (!to.startsWith('run:')) {
     return null
@@ -93,7 +95,7 @@ function storedRecipient(db: OrchestrationDb, to: string): string | null {
   const aliases = db.db
     .prepare(
       `SELECT rc.terminal_handle FROM run_coordinator_handles rc
-       WHERE rc.run_id = ? AND (rc.terminal_handle GLOB 'agent_loft_session_id:*' OR rc.terminal_handle GLOB 'orca_session_id:*') AND NOT ${workerSeatGrabSql('rc')}`
+       WHERE rc.run_id = ? AND (rc.terminal_handle GLOB '${ORCA_SESSION_ADDRESS_PREFIX}*' OR rc.terminal_handle GLOB '${LEGACY_SESSION_ADDRESS}*') AND NOT ${workerSeatGrabSql('rc')}`
     )
     .all(run.id)
     .flatMap((row) => parseOrcaSessionAddress(String(row.terminal_handle)) ?? [])

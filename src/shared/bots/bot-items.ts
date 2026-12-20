@@ -204,7 +204,7 @@ export type BotItemActor =
   /** The owner, or with `person` a teammate on a shared agent acting from their own panel as the owner
    *  does. Events from before teammates name no one: the owner's. */
   | { kind: 'owner'; device?: string; person?: BotChatPerson }
-  | { kind: 'orca'; why: string }
+  | { kind: 'loft'; why: string }
 
 /** Who acts on an item: its owning bot or the human owner; never an ephemeral worker. */
 export type BotItemAssignee =

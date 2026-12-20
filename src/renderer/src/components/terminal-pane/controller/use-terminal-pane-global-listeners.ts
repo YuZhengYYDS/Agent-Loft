@@ -4,7 +4,7 @@ import { useTerminalFontZoom } from '../appearance/useTerminalFontZoom'
 import { useTerminalKeyboardShortcuts } from '../input/keyboard/terminal-keyboard-hook'
 import { useTerminalPaneGlobalEffects } from '../viewport/visibility/use-terminal-pane-global-effects'
 import type { TerminalPaneMountedController } from '../mounting/use-terminal-pane-lifecycle-stage'
-import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../../shared/legacy/orca-persisted-names'
+import { LOFT_SHORTCUT_POLICY_FIRST } from '../../../../../shared/keybindings/types'
 
 export function useTerminalPaneGlobalListeners(controller: TerminalPaneMountedController): void {
   const {
@@ -78,7 +78,7 @@ export function useTerminalPaneGlobalListeners(controller: TerminalPaneMountedCo
     macOptionAsAltRef,
     paneKittyKeyboardModesRef,
     keybindings,
-    terminalShortcutPolicy: settings?.terminalShortcutPolicy ?? LEGACY_SHORTCUT_POLICY_FIRST
+    terminalShortcutPolicy: settings?.terminalShortcutPolicy ?? LOFT_SHORTCUT_POLICY_FIRST
   })
   useTerminalPaneGlobalEffects({
     terminalManager,

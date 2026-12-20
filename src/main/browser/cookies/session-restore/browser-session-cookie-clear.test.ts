@@ -823,7 +823,7 @@ describe('session cookie snapshot with a cookie launch could not restore', () =>
 })
 
 describe('a cookie clear, quit and retirement at the real callers', () => {
-  const ROUTE = `persist:orca-browser-v1-${'a'.repeat(64)}`
+  const ROUTE = `persist:loft-browser-v1-${'a'.repeat(64)}`
   const signedIn = async () => {
     await saveSnapshot([sessionCookie('sid', 'example.com'), sessionCookie('SID', 'google.com')])
     return launch()

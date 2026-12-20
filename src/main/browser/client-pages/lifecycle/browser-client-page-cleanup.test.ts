@@ -20,7 +20,7 @@ import { BrowserClientPageRendererBridgeRegistry } from '../renderer/browser-cli
 import { createBrowserClientPageCleanup } from './browser-client-page-cleanup'
 
 const RENDERER_ID = 11
-const OTHER_PARTITION = `persist:orca-browser-v1-${'b'.repeat(64)}`
+const OTHER_PARTITION = `persist:loft-browser-v1-${'b'.repeat(64)}`
 
 function createFakeGuest(id: number, guestPartition: string, hostId = RENDERER_ID) {
   let destroyed = false

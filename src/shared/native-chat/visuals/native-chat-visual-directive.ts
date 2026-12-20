@@ -5,14 +5,15 @@
 import { WEBHOOK_HOOK_ID_PATTERN } from '../../connector-webhook-id-pattern'
 import {
   LEGACY_IDEA_DIRECTIVE_MARKER as PERSISTED_IDEA_DIRECTIVE_MARKER,
-  LEGACY_VISUAL_DIRECTIVE_MARKER
+  LEGACY_VISUAL_DIRECTIVE_MARKER,
+  LEGACY_WEBHOOK_DIRECTIVE_MARKER
 } from '../../legacy/orca-persisted-names'
 
 export const NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER = '::agent-loft-visual{'
 // legacy-read: data written by Agent Loft <=1.6.5
 export const LEGACY_VISUAL_MARKER = LEGACY_VISUAL_DIRECTIVE_MARKER
-// ::orca-webhook{hook="wh_…"}: the webhook card. Only the hook id is in the line; the card reads the rest from the host.
-export const NATIVE_CHAT_WEBHOOK_DIRECTIVE_MARKER = '::orca-webhook{'
+// The webhook card line of older transcripts: only a hook id, dropped when rendered.
+export const NATIVE_CHAT_WEBHOOK_DIRECTIVE_MARKER = LEGACY_WEBHOOK_DIRECTIVE_MARKER
 const DIRECTIVE_MARKERS = [
   NATIVE_CHAT_VISUAL_DIRECTIVE_MARKER,
   LEGACY_VISUAL_MARKER,

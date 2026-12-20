@@ -109,7 +109,7 @@ export function senderParty(
       terminalHandle: null,
       orcaSessionId: db?.getFederatedDispatch(id)
         ? null
-        : (db?.getDispatchContextById(id)?.assignee_orca_session_id ?? null)
+        : (db?.getDispatchContextById(id)?.assignee_loft_session_id ?? null)
     }
   }
   if (address.startsWith('run:')) {

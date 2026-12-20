@@ -192,17 +192,20 @@ describe('a profile a live 1.7.x process still uses', () => {
 
     const first = runStartupMigrations({ userDataPath: userData, caller: 'desktop', homeDir })
 
-    expect(first.profile.deferred.map((step) => step.id)).toEqual([
+    const profileSteps = [
       '1.8.0/profile-files',
-      '1.8.0/codex-home-files'
-    ])
+      '1.8.0/codex-home-files',
+      '1.8.0/databases',
+      '1.8.0/browser-partitions'
+    ]
+    expect(first.profile.deferred.map((step) => step.id)).toEqual(profileSteps)
     expect(readFileSync(join(userData, LEGACY_MUSE_USAGE_FILE), 'utf8')).toBe('{"muse":1}')
     expect(existsSync(join(userData, 'agent-loft-muse-usage.json'))).toBe(false)
 
     rmSync(join(userData, LEGACY_DAEMON_LOCK_FILE))
     const second = runStartupMigrations({ userDataPath: userData, caller: 'desktop', homeDir })
 
-    expect(second.profile.ran).toEqual(['1.8.0/profile-files', '1.8.0/codex-home-files'])
+    expect(second.profile.ran).toEqual(profileSteps)
     expect(existsSync(join(userData, LEGACY_MUSE_USAGE_FILE))).toBe(false)
     expect(readFileSync(join(userData, 'agent-loft-muse-usage.json'), 'utf8')).toBe('{"muse":1}')
     expect(readFileSync(join(userData, 'agent-loft-stats.json'), 'utf8')).toBe('{"stats":1}')

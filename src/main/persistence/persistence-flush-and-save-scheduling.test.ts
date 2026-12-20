@@ -85,7 +85,7 @@ describe('Store', () => {
   it('keeps Orca cleanup off after a failed opt-in, another save and a restart', async () => {
     writeDataFile({
       settings: {
-        deleteOrcaChatsWithWorkspace: false,
+        deleteLoftChatsWithWorkspace: false,
         deleteAgentTranscriptsWithWorkspace: true,
         deleteChatHistoryWithWorkspace: false
       }
@@ -99,7 +99,7 @@ describe('Store', () => {
       })
     try {
       await expect(
-        store.updateSettingsAndFlush({ deleteOrcaChatsWithWorkspace: true })
+        store.updateSettingsAndFlush({ deleteLoftChatsWithWorkspace: true })
       ).rejects.toThrow('settings write failed')
     } finally {
       write.mockRestore()
@@ -110,7 +110,7 @@ describe('Store', () => {
 
     expect(createStore().getSettings()).toMatchObject({
       theme: 'light',
-      deleteOrcaChatsWithWorkspace: false,
+      deleteLoftChatsWithWorkspace: false,
       deleteAgentTranscriptsWithWorkspace: true,
       deleteChatHistoryWithWorkspace: false
     })
@@ -136,7 +136,7 @@ describe('Store', () => {
     await store.flushPendingOrThrowAsync()
     await closeTestStores()
     expect(createStore().getSettings()).toMatchObject({
-      deleteOrcaChatsWithWorkspace: true,
+      deleteLoftChatsWithWorkspace: true,
       deleteAgentTranscriptsWithWorkspace: false,
       deleteChatHistoryWithWorkspace: false
     })

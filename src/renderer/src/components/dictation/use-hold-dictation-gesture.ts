@@ -9,7 +9,7 @@ import { dictationShortcutMode } from '../../../../shared/speech/dictation/dicta
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { showTerminalShortcutCaptureNotification } from '@/lib/notifications/terminal-shortcut-capture-notification'
 import { getKeybindingContext } from '../terminal/workbench/terminal-workspace-model'
-import { LEGACY_SHORTCUT_POLICY_FIRST } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_SHORTCUT_POLICY_FIRST } from '../../../../shared/keybindings/types'
 
 type HoldDictationGestureOptions = {
   canStartDictation: () => boolean
@@ -142,7 +142,7 @@ export function useHoldDictationGesture({
     })
   )
   const notifyTerminalCapture = useEffectEvent(() => {
-    if (normalizeTerminalShortcutPolicy(terminalShortcutPolicy) === LEGACY_SHORTCUT_POLICY_FIRST) {
+    if (normalizeTerminalShortcutPolicy(terminalShortcutPolicy) === LOFT_SHORTCUT_POLICY_FIRST) {
       showTerminalShortcutCaptureNotification({
         actionId: 'voice.dictation',
         platform: getShortcutPlatform(),

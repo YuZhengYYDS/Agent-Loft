@@ -18,6 +18,7 @@ import {
   observeStructuredWorker,
   resolveStructuredWorkerIdentityForSession
 } from '../../terminal-authority/structured-sessions/structured-worker-authority'
+import { LEGACY_SESSION_ADDRESS } from '../../../../../shared/legacy/orca-persisted-names'
 
 /** The chat a Dispatch assignee handle names; null for a terminal or a structured worker. */
 export function chatAssigneeSessionId(
@@ -91,7 +92,7 @@ export function closedChatWorkersForSession(
   const rows = db.db
     .prepare(
       `SELECT ${DISPATCH_CONTEXT_COLUMN_LIST} FROM dispatch_contexts
-        WHERE status IN ('pending', 'dispatched') AND (substr(assignee_handle, 1, ?) = ? OR substr(assignee_handle, 1, 16) = 'orca_session_id:')`
+        WHERE status IN ('pending', 'dispatched') AND (substr(assignee_handle, 1, ?) = ? OR substr(assignee_handle, 1, ${LEGACY_SESSION_ADDRESS.length}) = '${LEGACY_SESSION_ADDRESS}')`
     )
     .all(ORCA_SESSION_ADDRESS_PREFIX.length, ORCA_SESSION_ADDRESS_PREFIX)
   const closed: ClosedChatWorker[] = []

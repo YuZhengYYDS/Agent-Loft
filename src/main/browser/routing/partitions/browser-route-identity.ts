@@ -2,15 +2,17 @@ import { createHash } from 'node:crypto'
 import {
   LEGACY_BROWSER_ROUTE_BINDING_DOMAIN,
   LEGACY_BROWSER_ROUTE_PARTITION_DOMAIN,
-  LEGACY_BROWSER_ROUTE_PARTITION_PREFIX,
   LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT,
-  LEGACY_BROWSER_ROUTE_SCOPE_DOMAIN,
-  LEGACY_ROUTE_PARTITION_PATTERN
+  LEGACY_BROWSER_ROUTE_SCOPE_DOMAIN
 } from '../../../../shared/legacy/orca-persisted-names'
+import {
+  BROWSER_ROUTE_PARTITION_PREFIX,
+  ROUTE_PARTITION_PATTERN
+} from '../../../../shared/browser/loft-partition-names'
 
 const MAX_IDENTITY_LENGTH = 512
 const PARTITION_IDENTITY_VERSION = 1
-const BROWSER_ROUTE_PARTITION_RE = LEGACY_ROUTE_PARTITION_PATTERN
+const BROWSER_ROUTE_PARTITION_RE = ROUTE_PARTITION_PATTERN
 
 export type BrowserRoutePartitionIdentity = Readonly<{
   orcaProfileId: string
@@ -44,7 +46,7 @@ export function deriveBrowserRoutePartition(
   }
 
   return {
-    partition: `${LEGACY_BROWSER_ROUTE_PARTITION_PREFIX}${PARTITION_IDENTITY_VERSION}-${digest([
+    partition: `${BROWSER_ROUTE_PARTITION_PREFIX}${PARTITION_IDENTITY_VERSION}-${digest([
       LEGACY_BROWSER_ROUTE_PARTITION_DOMAIN,
       PARTITION_IDENTITY_VERSION,
       ...components
