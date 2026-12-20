@@ -28,9 +28,13 @@ python3 -B packaging/tools/check_orca_residue.py "$work/Agent Loft.app" --expect
 - 仓库里的 `orca.yaml` 仍会读取（仅当没有 `agent-loft.yaml` 时），环境诊断和仓库设置会提示改名：`git mv orca.yaml agent-loft.yaml`。
 - 旧版本写下的对话、设置、邮件和机器人记录照常可读，无需迁移。
 
-### 升级到 1.7.1
+### 升级到 1.7.1（去掉可见的 orca 名称）
 
+- 进程、助手和资料目录里的数据文件改用 `agent-loft-*` 名称（如 `agent-loft-terminal-host`、`agent-loft-runtime.json`）。首次启动时把旧文件复制成新名称，旧文件原样保留，回滚到 1.7.0 仍能读到。复制只做一次：回滚后在 1.7.0 里做的改动，再次升级时不会带过来。
+- 环境变量只用 `AGENT_LOFT_*`：终端、代理、Bot 和脚本不再收到 `ORCA_*`（`ORCA_ROOT_PATH`、`ORCA_WORKTREE_PATH`、`ORCA_WORKSPACE_NAME` 暂时两种写法都有）。
 - 仓库里的 `orca.yaml` 不再读取：只有 `orca.yaml`、没有 `agent-loft.yaml` 的仓库，新建工作区时不会运行其中的 setup 脚本和钩子。请运行 `git mv orca.yaml agent-loft.yaml`。环境诊断和仓库设置会在发现这种仓库时提示（只检查文件是否存在，不读内容；1.8.0 删除这条提示）。
+- 升级前已打开的终端仍由旧的 `orca-terminal-host` 托管，可照常使用，关掉这些终端后它就退出。
+- 回滚到 1.7.0 后，代理的托管状态钩子会出现两份（状态照常，每个事件报两次）；再次升级到 1.7.1 会自动去重。
 
 ## English
 
@@ -40,4 +44,4 @@ Production macOS build: the command above (`--runtime`, `--offline-deps`, `--hel
 
 Upgrading to 1.7.0 (orca compatibility layer removed): the `orca` command is gone, so use `agent-loft` in scripts and aliases and delete any link you made to the old `bin/orca` (such as `/usr/local/bin/orca`). Set `AGENT_LOFT_*` environment variables; `ORCA_*` is no longer a public interface: the `agent-loft` launcher no longer copies it to `AGENT_LOFT_*`, and later versions may stop reading it. The eight `orca-*` skill names and `orca-chat-visuals` are removed; `agent-loft skills get orca-…` names the `agent-loft-…` replacement. Plugin authoring and installation read only `agent-loft-plugin.json`; a folder with only `orca-plugin.json` is refused with a rename hint (`mv orca-plugin.json agent-loft-plugin.json`); installed plugins keep working. A repository `orca.yaml` is still read when `agent-loft.yaml` is missing, and the environment doctor and repository settings suggest `git mv orca.yaml agent-loft.yaml`. Chats, settings, mail and bot records written by earlier versions are still read; nothing needs migrating.
 
-Upgrading to 1.7.1: a repository `orca.yaml` is no longer read, so a repository with only `orca.yaml` and no `agent-loft.yaml` runs none of its setup script or hooks. Run `git mv orca.yaml agent-loft.yaml`. The environment doctor and repository settings point out such repositories (they only check that the file exists and never read it; the hint is removed in 1.8.0).
+Upgrading to 1.7.1 (visible orca names removed): processes, helpers and the data files in the profile use `agent-loft-*` names (such as `agent-loft-terminal-host` and `agent-loft-runtime.json`). On first start the old files are copied to the new names and left in place, so a rollback to 1.7.0 still finds them; the copy runs once, so changes made in 1.7.0 after a rollback are not carried over when you upgrade again. Environment variables are `AGENT_LOFT_*` only: terminals, agents, Bots and scripts no longer receive `ORCA_*` (`ORCA_ROOT_PATH`, `ORCA_WORKTREE_PATH` and `ORCA_WORKSPACE_NAME` keep both spellings for now). A repository `orca.yaml` is no longer read, so a repository with only `orca.yaml` and no `agent-loft.yaml` runs none of its setup script or hooks. Run `git mv orca.yaml agent-loft.yaml`. The environment doctor and repository settings point out such repositories (they only check that the file exists and never read it; the hint is removed in 1.8.0). Terminals opened before the upgrade stay on the old `orca-terminal-host`, which exits once they are closed. After a rollback to 1.7.0 the managed status hooks appear twice (status still works, each event is reported twice); upgrading to 1.7.1 again removes the duplicates.
