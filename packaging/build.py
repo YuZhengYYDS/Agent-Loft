@@ -84,8 +84,9 @@ def prepare(*, trial=False, stage=None):
         require(not stage.exists() and not stage.resolve().is_relative_to(ROOT.resolve()),
                 f"Choose a new --stage outside this repository: {stage}")
         stage.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix="loft-src-", dir=stage.parent) as folder:
-            source = Path(folder) / "source"
+        with tempfile.TemporaryDirectory(prefix="loft-" if windows else "loft-src-", dir=stage.parent) as folder:
+            # Match the Windows watcher exclusion while exporting files into a watched parent.
+            source = Path(folder) / (CORE.name if windows else "source")
             for name in tracked_files():
                 origin = ROOT / name
                 if not os.path.lexists(origin):

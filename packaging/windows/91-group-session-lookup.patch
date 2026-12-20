@@ -1,0 +1,115 @@
+--- /dev/null
++++ b/src/main/bots/bot-group-session-lookup.test.ts
+@@ -0,0 +1,54 @@
++import { expect, it } from 'vitest'
++import SyncDatabase from '../sqlite/sync-database'
++import type { BotGroup } from '../../shared/bots/bot-group'
++import { BotGroupStore } from './bot-group-store'
++
++function group(id: string): BotGroup {
++  return {
++    id, name: 'alpha', hostId: 'local', folder: id, folderWorkspaceId: id,
++    revision: 1, createdAt: 1, replyMode: { kind: 'all' },
++    members: [{ botId: 'one', sessionId: 'alpha' }],
++    formerSessionIds: ['old'],
++    threads: [{ id: 't', createdAt: 1, members: [{ botId: 'one', sessionId: 'beta' }] }]
++  }
++}
++
++it('checks only active session membership, preserving order, revocation and rollback', () => {
++  const db = new SyncDatabase(':memory:')
++  try {
++    const store = new BotGroupStore(db)
++    store.put(group('g1'))
++    store.put(group('g2'))
++    expect(store.memberOf('old')).toBeNull()
++    expect(store.memberOf('one')).toBeNull()
++    expect(store.memberOf('alph')).toBeNull()
++    expect(store.memberOf('alpha')?.group.id).toBe('g1')
++    expect(store.memberOf('beta')?.threadId).toBe('t')
++    db.exec('SAVEPOINT edits')
++    store.put({ ...group('g1'), members: [], threads: [] })
++    expect(store.memberOf('alpha')?.group.id).toBe('g2')
++    store.deleteGroup('g2')
++    expect(store.memberOf('alpha')).toBeNull()
++    db.exec('ROLLBACK TO edits; RELEASE edits')
++    expect(store.memberOf('beta')?.group.id).toBe('g1')
++    expect(store.list()).toHaveLength(2)
++  } finally {
++    db.close()
++  }
++})
++
++it('accepts equivalent JSON escapes and literal special characters', () => {
++  const db = new SyncDatabase(':memory:')
++  try {
++    const store = new BotGroupStore(db)
++    const record = JSON.stringify(group('g')).replace('beta', '\\u0062eta')
++    db.prepare('INSERT INTO bot_groups VALUES (?, ?)').run('g', record)
++    expect(store.memberOf('beta')?.threadId).toBe('t')
++    const sessionId = 'a%"b\\c🙂'
++    store.put({ ...group('g'), members: [{ botId: 'two', sessionId }] })
++    expect(store.memberOf(sessionId)?.member.botId).toBe('two')
++    expect(store.memberOf('a%')).toBeNull()
++  } finally {
++    db.close()
++  }
++})
+--- a/src/main/bots/bot-group-store.ts
++++ b/src/main/bots/bot-group-store.ts
+@@ -101,7 +101,7 @@
+   return {
+     ...conn,
+     ensureBotGroupTables: () => ensureBotGroupTables.call(conn),
+-    listBotGroups: () => listBotGroups.call(conn),
++    listBotGroups: (session) => listBotGroups.call(conn, session),
+     listBotGroupListing: () => listBotGroupListing.call(conn),
+     setBotGroupSidebarOrder: (groupId, sidebarOrder) =>
+       setBotGroupSidebarOrder.call(conn, groupId, sidebarOrder),
+@@ -214,7 +214,8 @@
+   memberOf(
+     sessionId: string
+   ): { group: BotGroup; member: BotGroupMember; threadId: string | undefined } | null {
+-    for (const group of this.list()) {
++    // Read current records, even inside a transaction. History and remote members grant no access.
++    for (const group of this.backend.listBotGroups(sessionId)) {
+       for (const threadId of [undefined, ...(group.threads ?? []).map((thread) => thread.id)]) {
+         const room = botGroupRoom(group, threadId)
+         const member = room.members.find((member) => member.sessionId === sessionId)
+--- a/src/main/runtime/orchestration/db/bot-groups/bot-group-store-db.ts
++++ b/src/main/runtime/orchestration/db/bot-groups/bot-group-store-db.ts
+@@ -124,11 +124,18 @@
+   return indexRemoteAsks(this)
+ }
+ 
+-function readRecords(conn: OrchestrationDbConnection): unknown[] {
+-  return conn.db
+-    .prepare('SELECT record FROM bot_groups ORDER BY rowid')
+-    .all()
+-    .map((row) => JSON.parse(String(row.record)))
++function readRecords(conn: OrchestrationDbConnection, session?: string): unknown[] {
++  // Only materialize candidate rosters in JS. A quoted token is a fast conservative
++  // filter for JSON.stringify output. Escaped records may use another spelling, so
++  // include those too. Neither a token match nor a historical reference grants access.
++  const rows = session === undefined
++    ? conn.db.prepare('SELECT record FROM bot_groups ORDER BY rowid').all()
++    : conn.db
++        .prepare(
++          'SELECT record FROM bot_groups WHERE instr(record, ?) OR instr(record, char(92)) ORDER BY rowid'
++        )
++        .all(JSON.stringify(session))
++  return rows.map((row) => JSON.parse(String(row.record)))
+ }
+ 
+ function isBotGroupSidebarRow(
+@@ -143,8 +150,8 @@
+   )
+ }
+ 
+-export function listBotGroups(this: OrchestrationDbConnection): BotGroup[] {
+-  return readRecords(this).flatMap((record) => {
++export function listBotGroups(this: OrchestrationDbConnection, candidateSession?: string): BotGroup[] {
++  return readRecords(this, candidateSession).flatMap((record) => {
+     const group = BotGroupSchema.safeParse(record).data
+     return group ? [withoutClearedRoster(group)] : []
+   })

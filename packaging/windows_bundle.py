@@ -4,6 +4,7 @@ import shutil
 import struct
 import subprocess as sp
 import tempfile
+import time
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -77,6 +78,19 @@ def archive_app(app, archive):
     print(archive)
 
 
+def _publish_app(app, destination):
+    # Windows can briefly keep files open after the packaged CLI exits.
+    for delay in (0.1, 0.2, 0.4, 0.8, 1.6, 2.0):
+        try:
+            app.rename(destination)
+            return
+        except OSError as error:
+            if getattr(error, "winerror", None) not in (5, 32, 33) or destination.exists():
+                raise
+            time.sleep(delay)
+    app.rename(destination)
+
+
 def bundle_windows(runtime, destination, archive=None):
     if destination.exists():
         raise FileExistsError(destination)
@@ -107,7 +121,7 @@ def bundle_windows(runtime, destination, archive=None):
             shutil.copyfile(path, resources / path.name)
         verify_desktop_payload(app)
         verify_cli(app, scratch / "cli-home")
-        app.rename(destination)
+        _publish_app(app, destination)
     print(destination)
     if archive:
         archive_app(destination, archive)

@@ -45,10 +45,45 @@ function cli(env, ...args) {
   })
 }
 
+function checkAntigravityPaths(env) {
+  const { resolveCliCommands } =
+    fromCore('./src/shared/shell/command-resolution/node-cli-command-resolution.ts')
+  const previous = process.env.LOCALAPPDATA
+  const find = () =>
+    resolveCliCommands(['agy'], { homePath: home, skipPathSearch: true }).get('agy')
+  const desktop = path.join(env.LOCALAPPDATA, 'Programs/Antigravity/Antigravity.exe')
+  const agy = path.join(env.LOCALAPPDATA, 'agy/bin/agy.exe')
+  try {
+    process.env.LOCALAPPDATA = env.LOCALAPPDATA
+    fs.mkdirSync(path.dirname(desktop), { recursive: true })
+    fs.writeFileSync(desktop, '')
+    assert.equal(find(), 'agy', 'The desktop app is not the CLI')
+    fs.mkdirSync(path.dirname(agy), { recursive: true })
+    fs.writeFileSync(agy, '')
+    assert.equal(find(), agy, 'Honor redirected LocalAppData before PATH has refreshed')
+  } finally {
+    fs.rmSync(agy, { force: true })
+    if (previous === undefined) delete process.env.LOCALAPPDATA
+    else process.env.LOCALAPPDATA = previous
+  }
+}
+
+async function checkSystemPreview(page, onboarding) {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await onboarding.getByRole('button', { name: /Appearance|外观/ }).first().click()
+  await onboarding.getByRole('radio', { name: /^(System|系统) ·/ }).click()
+  await page.locator('html.light').waitFor()
+  await onboarding.getByRole('radio', { name: /Dark look|深色外观/i }).click()
+  await page.locator('html.dark').waitFor({ timeout: 10000 })
+  assert.equal(await page.evaluate(async () => (await window.api.settings.get()).theme), 'system')
+  await onboarding.getByRole('button', { name: /Windows Terminal|Windows 终端/i }).first().click()
+  await page.locator('html.light').waitFor({ timeout: 10000 })
+}
+
 async function launch(env, first) {
   const app = await _electron.launch({
     executablePath: exe, cwd: home, env, timeout: 60000,
-    args: ['--user-data-dir=' + profile, '--disable-gpu', '--disable-background-networking']
+    args: ['--user-data-dir=' + profile, '--disable-gpu', '--disable-background-networking', '--lang=en-US']
   })
   try {
     const page = await app.firstWindow({ timeout: 60000 })
@@ -63,7 +98,12 @@ async function launch(env, first) {
     const office = page.locator('[data-loft-office]')
     await office.waitFor({ timeout: 60000 })
     const onboarding = page.locator('[data-onboarding-overlay]')
-    if (first) await onboarding.locator('footer > button').click({ timeout: 20000 })
+    if (first) {
+      await onboarding.waitFor({ timeout: 20000 })
+      assert.equal(await page.evaluate(() => window.api.preflight.hasAntigravityDesktop()), true)
+      await checkSystemPreview(page, onboarding)
+      await onboarding.locator('footer > button').click({ timeout: 20000 })
+    }
     await onboarding.waitFor({ state: 'hidden', timeout: 10000 })
     await office.click({ timeout: 10000 })
     await page.locator('[data-office-view] [data-desk]').first().waitFor({ timeout: 15000 })
@@ -90,6 +130,7 @@ async function launch(env, first) {
 async function main() {
   try {
     const env = environment()
+    checkAntigravityPaths(env)
     assert.equal(cli(env, '--version').trim(), version)
     assert.match(cli(env, '--help'), /Usage: agent-loft /)
     const original = await launch(env, true)
