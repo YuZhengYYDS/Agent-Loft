@@ -59,7 +59,7 @@ export function stubBotPanel(
 ): () => void {
   return () => {
     // The page is reused across fixtures: each panel starts with its default folds.
-    window.localStorage.removeItem('orca.bots.panelFolds')
+    window.localStorage.removeItem('loft.bots.panelFolds')
     stubBots([bot])
     // No connector is linked; their reads answer as an unlinked account's do.
     const unlinked = { state: async () => ({ ok: false, error: { code: 'not_linked' } }) }

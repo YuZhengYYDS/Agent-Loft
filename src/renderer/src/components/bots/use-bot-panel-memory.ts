@@ -10,9 +10,9 @@ import { useBotForWorkspace } from './bot-workspace'
 import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chrome-types'
 
 import { useResetOtherBotConnectorPage } from './bot-connector-page'
-import { LEGACY_STORAGE_BOTS_PANEL_CLOSED } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_BOTS_PANEL_CLOSED } from '../../../../shared/browser-storage/browser-storage-keys'
 
-const CLOSED_KEY = LEGACY_STORAGE_BOTS_PANEL_CLOSED
+const CLOSED_KEY = STORAGE_BOTS_PANEL_CLOSED
 
 function readClosed(): Set<string> {
   try {

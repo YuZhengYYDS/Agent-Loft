@@ -12,12 +12,12 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import {
-  LEGACY_STORAGE_STRUCTURED_AGENT_LAUNCHES_V1,
-  LEGACY_STORAGE_STRUCTURED_AGENT_LAUNCH_CANCELLED_SESSIONS_V1
-} from '../../../../../shared/legacy/orca-persisted-names'
+  STORAGE_STRUCTURED_AGENT_LAUNCHES_V1,
+  STORAGE_STRUCTURED_AGENT_LAUNCH_CANCELLED_SESSIONS_V1
+} from '../../../../../shared/browser-storage/browser-storage-keys'
 
-const LAUNCH_STORAGE_KEY = LEGACY_STORAGE_STRUCTURED_AGENT_LAUNCHES_V1
-const TOMBSTONE_STORAGE_KEY = LEGACY_STORAGE_STRUCTURED_AGENT_LAUNCH_CANCELLED_SESSIONS_V1
+const LAUNCH_STORAGE_KEY = STORAGE_STRUCTURED_AGENT_LAUNCHES_V1
+const TOMBSTONE_STORAGE_KEY = STORAGE_STRUCTURED_AGENT_LAUNCH_CANCELLED_SESSIONS_V1
 const records = new Map<string, StructuredAgentLaunchPersistedRecord>()
 const tombstones = new Map<string, ExecutionHostId>()
 /** When each paired-host tombstone was written, so one whose host never answers again expires. */

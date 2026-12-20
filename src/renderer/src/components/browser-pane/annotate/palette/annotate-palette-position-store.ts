@@ -1,14 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import {
-  LEGACY_STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION,
-  LEGACY_STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION_V2
-} from '../../../../../../shared/legacy/orca-persisted-names'
+  STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION,
+  STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION_V2
+} from '../../../../../../shared/browser-storage/browser-storage-keys'
 
 // One app-wide position: people slide the palette off their own site's header, which sits in the same place on every page.
-export const ANNOTATE_PALETTE_POSITION_STORAGE_KEY =
-  LEGACY_STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION_V2
+export const ANNOTATE_PALETTE_POSITION_STORAGE_KEY = STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION_V2
 export const LEGACY_ANNOTATE_PALETTE_POSITION_STORAGE_KEY =
-  LEGACY_STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION
+  STORAGE_BROWSER_ANNOTATE_PALETTE_POSITION
 
 /** Each axis is a 0–1 fraction of the palette's free travel in the page area. */
 export type AnnotatePalettePosition = { x: number; y: number }

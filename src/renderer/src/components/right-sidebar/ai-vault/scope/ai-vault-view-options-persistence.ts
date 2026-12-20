@@ -17,9 +17,9 @@ import {
   normalizeAiVaultSessionLimit,
   type AiVaultSessionLimit
 } from '../session-list/ai-vault-session-limit'
-import { LEGACY_STORAGE_AI_VAULT_VIEW_OPTIONS_V1 } from '../../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_AI_VAULT_VIEW_OPTIONS_V1 } from '../../../../../../shared/browser-storage/browser-storage-keys'
 
-export const AI_VAULT_VIEW_OPTIONS_STORAGE_KEY = LEGACY_STORAGE_AI_VAULT_VIEW_OPTIONS_V1
+export const AI_VAULT_VIEW_OPTIONS_STORAGE_KEY = STORAGE_AI_VAULT_VIEW_OPTIONS_V1
 
 export type AiVaultViewOptions = {
   disabledAgents: AiVaultAgent[]

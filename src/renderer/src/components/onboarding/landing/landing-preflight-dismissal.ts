@@ -3,11 +3,11 @@ import {
   isGitHubBackedRepo
 } from '../../../../../shared/project/host-setup/project-host-setup-projection'
 import type { Repo } from '../../../../../shared/repository/repo-types'
-import { LEGACY_PREFLIGHT_BANNER_KEY_PREFIX } from '../../../../../shared/legacy/orca-persisted-names'
+import { PREFLIGHT_BANNER_KEY_PREFIX } from '../../../../../shared/browser-storage/browser-storage-keys'
 
 // Snapshot GitHub identities on dismissal; show the nudge again only when a new GitHub project appears.
 
-const STORAGE_PREFIX = LEGACY_PREFLIGHT_BANNER_KEY_PREFIX
+const STORAGE_PREFIX = PREFLIGHT_BANNER_KEY_PREFIX
 
 type DismissalRecord = {
   githubKeys: string[]

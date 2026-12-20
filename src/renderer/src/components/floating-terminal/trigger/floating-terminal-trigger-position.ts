@@ -1,3 +1,4 @@
+import { STORAGE_FLOATING_TERMINAL_TRIGGER_POSITION_V2 } from '../../../../../shared/browser-storage/browser-storage-keys'
 const TRIGGER_SIZE = 36
 const DEFAULT_RIGHT_GAP = 24
 const DEFAULT_BOTTOM_GAP = 72
@@ -6,7 +7,7 @@ const TITLEBAR_SAFE_TOP = 36
 const KEEP_CLEAR_GAP = 8
 
 export const FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY =
-  'orca-floating-terminal-trigger-position-v2'
+  STORAGE_FLOATING_TERMINAL_TRIGGER_POSITION_V2
 
 export type FloatingTerminalTriggerPosition = {
   left: number

@@ -1,3 +1,5 @@
+import { INDEXEDDB_WEB_DEVICE_KEYS } from '../../../../../shared/browser-storage/browser-storage-keys'
+import { migratedIndexedDbName } from '../../../legacy-migration/indexeddb-name-migration'
 // Per-host private keys are non-extractable: origin scripts can sign but cannot export them.
 export type WebDeviceKeyRecord = {
   /** `${hostPublicKeyB64}|${environmentId}` */
@@ -19,7 +21,7 @@ export type WebDeviceKeyStore = {
   remove(id: string): Promise<void>
 }
 
-const DB_NAME = 'orca-web-device-keys'
+const DB_NAME = INDEXEDDB_WEB_DEVICE_KEYS
 const STORE_NAME = 'keys'
 
 export function webDeviceKeyId(hostPublicKeyB64: string, environmentId: string): string {
@@ -29,17 +31,20 @@ export function webDeviceKeyId(hostPublicKeyB64: string, environmentId: string):
 export function createIndexedDbWebDeviceKeyStore(factory: IDBFactory): WebDeviceKeyStore {
   let opened: Promise<IDBDatabase> | null = null
   const database = (): Promise<IDBDatabase> => {
-    opened ??= new Promise((resolve, reject) => {
-      const request = factory.open(DB_NAME, 1)
-      request.onupgradeneeded = () => {
-        request.result.createObjectStore(STORE_NAME, { keyPath: 'id' })
-      }
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => {
-        opened = null
-        reject(request.error ?? new Error('IndexedDB open failed'))
-      }
-    })
+    opened ??= migratedIndexedDbName(factory, DB_NAME).then(
+      (name) =>
+        new Promise((resolve, reject) => {
+          const request = factory.open(name, 1)
+          request.onupgradeneeded = () => {
+            request.result.createObjectStore(STORE_NAME, { keyPath: 'id' })
+          }
+          request.onsuccess = () => resolve(request.result)
+          request.onerror = () => {
+            opened = null
+            reject(request.error ?? new Error('IndexedDB open failed'))
+          }
+        })
+    )
     return opened
   }
   const run = async <T>(

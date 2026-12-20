@@ -245,7 +245,7 @@ it('restarts when the bundle is replaced after an earlier reload already landed 
     isInstalledBundleReplaced,
     restart
   })
-  recoveryWindow.storage.set('orca:lazy-chunk-reload-attempted', 'prior-document')
+  recoveryWindow.storage.set('loft:lazy-chunk-reload-attempted', 'prior-document')
 
   await expect(load(chunkFailure, { retries: 0 })).rejects.toBeInstanceOf(ChunkError)
 
@@ -267,7 +267,7 @@ it('contains chunk evaluation ReferenceErrors once bundle replacement is confirm
         throw new Error('checkpoint failed')
       }
     })
-    recoveryWindow.storage.set('orca:lazy-chunk-reload-attempted', 'prior-document')
+    recoveryWindow.storage.set('loft:lazy-chunk-reload-attempted', 'prior-document')
 
     await expect(load(referenceFailure, { retries: 0 })).rejects.toBeInstanceOf(ChunkError)
   }
@@ -278,7 +278,7 @@ it('contains chunk evaluation ReferenceErrors once bundle replacement is confirm
     const recoveryWindow = createRecoveryWindow({
       isInstalledBundleReplaced: async () => false
     })
-    recoveryWindow.storage.set('orca:lazy-chunk-reload-attempted', 'prior-document')
+    recoveryWindow.storage.set('loft:lazy-chunk-reload-attempted', 'prior-document')
 
     await expect(load(referenceFailure, { retries: 0 })).rejects.toBeInstanceOf(ReferenceError)
   }
@@ -293,7 +293,7 @@ it('bounds retries to two restart attempts and does not loop after refusals in a
     isInstalledBundleReplaced: async () => true,
     restart
   })
-  recoveryWindow.storage.set('orca:lazy-chunk-reload-attempted', 'prior-document')
+  recoveryWindow.storage.set('loft:lazy-chunk-reload-attempted', 'prior-document')
 
   await expect(load(chunkFailure, { retries: 0 })).rejects.toBeInstanceOf(ChunkError)
   await expect(load(chunkFailure, { retries: 0 })).rejects.toBeInstanceOf(ChunkError)
@@ -341,7 +341,7 @@ it('coalesces concurrent reload-landed failures into a single restart attempt', 
     isInstalledBundleReplaced,
     restart
   })
-  recoveryWindow.storage.set('orca:lazy-chunk-reload-attempted', 'prior-document')
+  recoveryWindow.storage.set('loft:lazy-chunk-reload-attempted', 'prior-document')
 
   const first = load(chunkFailure, { retries: 0 })
   const second = load(() => Promise.reject(new ReferenceError('staleExport is not defined')), {

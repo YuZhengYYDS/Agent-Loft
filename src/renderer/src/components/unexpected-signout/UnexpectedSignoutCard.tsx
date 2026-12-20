@@ -11,6 +11,7 @@ import {
   unexpectedSignoutEventIdOf
 } from './unexpected-signout-visibility'
 import { appStoreActions } from '@/store/actions'
+import { STORAGE_DEBUG_SHOW_SIGNOUT_CARD } from '../../../../shared/browser-storage/browser-storage-keys'
 
 const LazyUnexpectedSignoutCardBody = lazyWithRetry(
   () =>
@@ -28,7 +29,7 @@ function readPreviewFlag(): boolean {
     if (new URLSearchParams(window.location.search).get('showSignoutCard') === '1') {
       return true
     }
-    return window.localStorage.getItem('orca-debug-show-signout-card') === '1'
+    return window.localStorage.getItem(STORAGE_DEBUG_SHOW_SIGNOUT_CARD) === '1'
   } catch {
     return false
   }

@@ -1,13 +1,13 @@
 import type { PRCommentGroupActionState } from '@/lib/source-control/review/comments/pr-comment-action-state'
 import { cn } from '@/lib/class-names'
-import { LEGACY_STORAGE_PR_COMMENT_PRESENTATION } from '../../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_PR_COMMENT_PRESENTATION } from '../../../../../../shared/browser-storage/browser-storage-keys'
 
 /** PR comment sidebar typography and layout variants. */
 export type PRCommentPresentationVariant = 'flat' | 'cards' | 'focus'
 
 export const DEFAULT_PR_COMMENT_PRESENTATION_VARIANT: PRCommentPresentationVariant = 'cards'
 
-const STORAGE_KEY = LEGACY_STORAGE_PR_COMMENT_PRESENTATION
+const STORAGE_KEY = STORAGE_PR_COMMENT_PRESENTATION
 
 export type PRCommentPresentationClasses = {
   variant: PRCommentPresentationVariant
@@ -128,7 +128,7 @@ function isVariant(value: string | null): value is PRCommentPresentationVariant 
   return value === 'flat' || value === 'cards' || value === 'focus'
 }
 
-/** Dev override: localStorage.setItem('orca:pr-comment-presentation', 'cards' | 'flat' | 'focus'). */
+/** Dev override: localStorage.setItem('loft:pr-comment-presentation', 'cards' | 'flat' | 'focus'). */
 export function resolvePRCommentPresentationVariant(): PRCommentPresentationVariant {
   if (typeof window === 'undefined') {
     return DEFAULT_PR_COMMENT_PRESENTATION_VARIANT

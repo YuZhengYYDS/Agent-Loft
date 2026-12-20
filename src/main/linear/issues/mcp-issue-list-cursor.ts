@@ -1,7 +1,17 @@
 import { linearError } from './context/linear-access-errors'
 import { LEGACY_LINEAR_CURSOR_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
-export const ISSUE_LIST_CURSOR_PREFIX = LEGACY_LINEAR_CURSOR_PREFIX
+export const ISSUE_LIST_CURSOR_PREFIX = 'loft.linear.v1.'
+
+// Cursors an agent got from 1.7.x stay valid after the upgrade.
+function issuedCursorBody(value: string): string | null {
+  for (const prefix of [ISSUE_LIST_CURSOR_PREFIX, LEGACY_LINEAR_CURSOR_PREFIX]) {
+    if (value.startsWith(prefix)) {
+      return value.slice(prefix.length)
+    }
+  }
+  return null
+}
 
 export function encodeIssueListCursor(workspaceId: string, providerCursor: string): string {
   return (
@@ -15,13 +25,12 @@ export function encodeIssueListCursor(workspaceId: string, providerCursor: strin
 export function decodeIssueListCursor(
   value: string
 ): { workspaceId: string; cursor: string } | null {
-  if (!value.startsWith(ISSUE_LIST_CURSOR_PREFIX)) {
+  const body = issuedCursorBody(value)
+  if (body === null) {
     return null
   }
   try {
-    const parsed: unknown = JSON.parse(
-      Buffer.from(value.slice(ISSUE_LIST_CURSOR_PREFIX.length), 'base64url').toString('utf8')
-    )
+    const parsed: unknown = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'))
     if (
       parsed &&
       typeof parsed === 'object' &&
@@ -66,7 +75,7 @@ export function resolveIssueListCursor(request: {
     }
     return { workspaceId: issued.workspaceId, linearCursor: issued.cursor }
   }
-  if (cursor.startsWith(ISSUE_LIST_CURSOR_PREFIX)) {
+  if (issuedCursorBody(cursor) !== null) {
     throw cursorWorkspaceError(
       'Cursor was issued by Agent Loft but is malformed or truncated.',
       'Re-run list-issues without --cursor, then page with the nextCursor it returns.'

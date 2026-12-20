@@ -3,10 +3,10 @@ import {
   resolveLinearIssueViewResumeState,
   type LinearIssueViewResumeState
 } from '../../../../../../shared/linear/issue-view-resume-state'
-import { LEGACY_STORAGE_LINEAR_ISSUE_VIEW_V1 } from '../../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_LINEAR_ISSUE_VIEW_V1 } from '../../../../../../shared/browser-storage/browser-storage-keys'
 
 // Keep per-device layout local; older hosts’ strict ui.set schemas can discard all taskResumeState when this field is unknown.
-const STORAGE_KEY = LEGACY_STORAGE_LINEAR_ISSUE_VIEW_V1
+const STORAGE_KEY = STORAGE_LINEAR_ISSUE_VIEW_V1
 
 export function loadLinearIssueView(): LinearIssueViewResumeState {
   try {

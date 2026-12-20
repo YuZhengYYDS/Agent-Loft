@@ -109,7 +109,7 @@ describe('AppNotificationCards AgentCliUpdateCard', () => {
       await Promise.resolve()
     })
     expect(screen.queryByRole('complementary', { name: 'Agent CLI updates' })).toBeNull()
-    expect(getItemSpy).not.toHaveBeenCalledWith('orca.agentCliUpdateCard.v1')
+    expect(getItemSpy).not.toHaveBeenCalledWith('loft.agentCliUpdateCard.v1')
     act(() => useAppStore.setState({ sidebarOpen: true, statusBarVisible: false }))
     expect(await screen.findByRole('complementary', { name: 'Agent CLI updates' })).toBeTruthy()
     act(() => useAppStore.setState({ sidebarOpen: true, statusBarVisible: true }))
@@ -136,7 +136,7 @@ describe('AppNotificationCards AgentCliUpdateCard', () => {
       await Promise.resolve()
     })
     expect(screen.queryByRole('complementary', { name: 'Agent CLI updates' })).toBeNull()
-    expect(getItemSpy).not.toHaveBeenCalledWith('orca.agentCliUpdateCard.v1')
+    expect(getItemSpy).not.toHaveBeenCalledWith('loft.agentCliUpdateCard.v1')
 
     act(() => {
       useAppStore.setState({
@@ -181,7 +181,7 @@ describe('AppNotificationCards AgentCliUpdateCard', () => {
       'Updating 1 of 1 CLI'
     )
     // Acting on Update persists the offered keys immediately so other windows clear stale offers.
-    const saved = JSON.parse(window.localStorage.getItem('orca.agentCliUpdateCard.v1') ?? 'null')
+    const saved = JSON.parse(window.localStorage.getItem('loft.agentCliUpdateCard.v1') ?? 'null')
     expect(saved?.seen).toEqual(['\ncodex\n0.115.0'])
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy()
 
@@ -272,10 +272,10 @@ describe('AppNotificationCards AgentCliUpdateCard', () => {
     // Another window writing dismissal memory clears this card immediately on the storage event.
     const dismissed = JSON.stringify({ closedAt: 1_700_000_000_000, seen: ['\ncodex\n0.115.0'] })
     act(() => {
-      window.localStorage.setItem('orca.agentCliUpdateCard.v1', dismissed)
+      window.localStorage.setItem('loft.agentCliUpdateCard.v1', dismissed)
       window.dispatchEvent(
         new StorageEvent('storage', {
-          key: 'orca.agentCliUpdateCard.v1',
+          key: 'loft.agentCliUpdateCard.v1',
           newValue: dismissed
         })
       )
@@ -463,7 +463,7 @@ describe('AppNotificationCards AgentCliUpdateCard', () => {
       useAppStore.setState({
         settings: createGlobalSettingsFixture({ agentCliAutoUpdatePromptSeen: true })
       })
-      const key = 'orca.agentCliUpdateCard.v1'
+      const key = 'loft.agentCliUpdateCard.v1'
       localStorage.setItem(
         key,
         JSON.stringify({ closedAt: 1_760_000_000_000, seen: ['\nclaude\n0.115.0'] })

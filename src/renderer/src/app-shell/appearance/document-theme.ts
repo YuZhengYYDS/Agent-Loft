@@ -17,7 +17,7 @@ import { noticeSurfaceTokens } from './notice-surface-tokens'
 import { tabContrastTokens } from './tab-contrast-mix'
 import { themeAccentButtonTokens } from './theme-accent-button-tokens'
 import { isPaintableThemeColorValue } from '../../../../shared/theme/theme-color-value-policy'
-import { LEGACY_STORAGE_PLUGIN_APP_THEME_LAST_APPLIED } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_PLUGIN_APP_THEME_LAST_APPLIED } from '../../../../shared/browser-storage/browser-storage-keys'
 
 export type DocumentThemePreference = GlobalSettings['theme']
 
@@ -144,7 +144,7 @@ const PUBLIC_TOKENS = new Set<string>(PLUGIN_APP_THEME_TOKENS)
 const appliedPluginTokens = new WeakMap<object, readonly string[]>()
 // Why: plugin themes load after discovery and Match Terminal after settings; repainting from
 // this cache before first paint avoids flashing the built-in theme on every launch.
-const PLUGIN_THEME_CACHE_KEY = LEGACY_STORAGE_PLUGIN_APP_THEME_LAST_APPLIED
+const PLUGIN_THEME_CACHE_KEY = STORAGE_PLUGIN_APP_THEME_LAST_APPLIED
 
 function setPluginTokens(root: PluginThemeRoot, tokens: Record<string, string>): void {
   for (const token of appliedPluginTokens.get(root) ?? []) {

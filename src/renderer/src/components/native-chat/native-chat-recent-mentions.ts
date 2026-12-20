@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react'
-import { LEGACY_STORAGE_NATIVE_CHAT_RECENT_MENTIONS } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_NATIVE_CHAT_RECENT_MENTIONS } from '../../../../shared/browser-storage/browser-storage-keys'
 
 // The last few members picked from `@` in any chat (ids, else names), newest first; they lead their
 // match tier.
-const STORAGE_KEY = LEGACY_STORAGE_NATIVE_CHAT_RECENT_MENTIONS
+const STORAGE_KEY = STORAGE_NATIVE_CHAT_RECENT_MENTIONS
 const LIMIT = 5
 const EMPTY: readonly string[] = []
 

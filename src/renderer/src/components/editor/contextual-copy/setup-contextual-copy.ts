@@ -15,7 +15,7 @@ import {
 } from '@/lib/clipboard/primary-selection/primary-selection'
 import { translate } from '@/i18n/i18n'
 import { createContextualCopyHintRefresh } from './contextual-copy-hint-refresh'
-import { LEGACY_COPY_CONTEXT_HINT_KEY_PREFIX } from '../../../../../shared/legacy/orca-persisted-names'
+import { COPY_CONTEXT_HINT_KEY_PREFIX } from '../../../../../shared/browser-storage/browser-storage-keys'
 
 export function setupContextualCopy({
   editorInstance,
@@ -54,7 +54,7 @@ export function setupContextualCopy({
   const copyHintWidget: editor.IContentWidget = {
     allowEditorOverflow: true,
     suppressMouseDown: true,
-    getId: () => `${LEGACY_COPY_CONTEXT_HINT_KEY_PREFIX}${filePath}`,
+    getId: () => `${COPY_CONTEXT_HINT_KEY_PREFIX}${filePath}`,
     getDomNode: () => copyHintNode,
     getPosition: () => copyHintWidgetPosition
   }

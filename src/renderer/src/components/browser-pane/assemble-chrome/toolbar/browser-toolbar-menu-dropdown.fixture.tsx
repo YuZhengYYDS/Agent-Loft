@@ -118,7 +118,7 @@ function seedLastUsed(source: BrowserCookieImportSource | null): void {
   if (source) {
     rememberBrowserCookieImportLastUsed(source)
   } else {
-    window.localStorage.removeItem('orca.browser.cookieImport.lastUsedSource')
+    window.localStorage.removeItem('loft.browser.cookieImport.lastUsedSource')
   }
 }
 

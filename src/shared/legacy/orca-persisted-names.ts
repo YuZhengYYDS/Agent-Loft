@@ -193,7 +193,6 @@ export const LEGACY_STORAGE_JIRA_VIEW_MODE_V1 = 'orca.jira.view-mode.v1'
 export const LEGACY_STORAGE_LINEAR_ISSUE_VIEW_V1 = 'orca.linear.issue-view.v1'
 export const LEGACY_STORAGE_LINEAR_TICKETS_SKILL_SETUP_DISMISSED =
   'orca.linearTicketsSkill.setupDismissed'
-export const LEGACY_STORAGE_MAIN_BLOCKING_CALL_V1 = 'orca.main-blocking-call.v1'
 export const LEGACY_STORAGE_MAIN_PANE_RESUME_BANNERS_SHOWN = 'orca.mainPaneResumeBannersShown'
 export const LEGACY_STORAGE_MERMAID_DIAGRAM_SIZES = 'orca.mermaid.diagramSizes'
 export const LEGACY_STORAGE_MERMAID_PELE_DIAGRAM_SIZES = 'orca.mermaid.peleDiagramSizes'
@@ -228,8 +227,6 @@ export const LEGACY_STORAGE_WEB_SEARCH_KEYBINDING_SEED_V1 = 'orca.web.searchKeyb
 export const LEGACY_STORAGE_WEB_SETTINGS_V1 = 'orca.web.settings.v1'
 export const LEGACY_STORAGE_WEB_UI_V1 = 'orca.web.ui.v1'
 export const LEGACY_STORAGE_WEB_WORKSPACE_SESSION_V1 = 'orca.web.workspaceSession.v1'
-export const LEGACY_STORAGE_WORKER_LARGE_SEND_LOG_V1 = 'orca.worker-large-send-log.v1'
-export const LEGACY_STORAGE_WORKER_SEND_LEDGER_V1 = 'orca.worker-send-ledger.v1'
 export const LEGACY_STORAGE_WORKSPACE_BOARD_MOVED_HINT_SEEN_V1 =
   'orca.workspaceBoardMovedHintSeen.v1'
 export const LEGACY_STORAGE_WORKSPACE_CLEANUP_UNSAVED_EDITOR_REPORTER_ID =
@@ -247,6 +244,13 @@ export const LEGACY_STORAGE_STRUCTURED_AGENT_LAUNCH_CANCELLED_SESSIONS_V1 =
   'orca:structuredAgentLaunchCancelledSessions:v1'
 export const LEGACY_STORAGE_STRUCTURED_AGENT_LAUNCHES_V1 = 'orca:structuredAgentLaunches:v1'
 export const LEGACY_STORAGE_TERMINAL_STARTUP_TIMING = 'orca:terminal-startup-timing'
+export const LEGACY_STORAGE_DEBUG_SHOW_SIGNOUT_CARD = 'orca-debug-show-signout-card'
+export const LEGACY_STORAGE_FLOATING_TERMINAL_PANEL_BOUNDS_V1 =
+  'orca-floating-terminal-panel-bounds-v1'
+export const LEGACY_STORAGE_FLOATING_TERMINAL_PANEL_VIEW_STATE_V1 =
+  'orca-floating-terminal-panel-view-state-v1'
+export const LEGACY_STORAGE_FLOATING_TERMINAL_TRIGGER_POSITION_V2 =
+  'orca-floating-terminal-trigger-position-v2'
 // Keys that end in an id: migrate by prefix (drafts and the unsent outbox are user data).
 export const LEGACY_NATIVE_CHAT_DRAFT_KEY_PREFIX = 'orca:nativeChatComposerDraft:v1:'
 export const LEGACY_STRUCTURED_SESSION_OUTBOX_KEY_PREFIX =
@@ -257,6 +261,10 @@ export const LEGACY_TERMINAL_SHORTCUT_NOTICE_KEY_PREFIX = 'orca.terminalShortcut
 export const LEGACY_CONNECTOR_RETURN_KEY_PREFIX = 'orca.bots.connectorReturn.v1.'
 export const LEGACY_COPY_CONTEXT_HINT_KEY_PREFIX = 'orca.copy-context-hint.'
 export const LEGACY_LINEAR_CURSOR_PREFIX = 'orca.linear.v1.'
+// IndexedDB database names (renderer and web client).
+export const LEGACY_INDEXEDDB_NATIVE_CHAT_COMPOSER_DRAFTS = 'orca-native-chat-composer-drafts'
+export const LEGACY_INDEXEDDB_AI_VAULT_SESSION_LISTS = 'orca-ai-vault-session-lists'
+export const LEGACY_INDEXEDDB_WEB_DEVICE_KEYS = 'orca-web-device-keys'
 
 // --- 6. SQLite columns, indexes and values in agent-session/orchestration/bot databases -----------
 export const LEGACY_SESSION_ID_COLUMNS = [

@@ -115,7 +115,7 @@ const HERMES_SOURCES = [
 const withNudge = (): void => {
   seedNewBotFixture()()
   try {
-    localStorage.removeItem('orca.bots.import-nudge-dismissed')
+    localStorage.removeItem('loft.bots.import-nudge-dismissed')
   } catch {
     // The nudge stays hidden; the shot shows it missing.
   }

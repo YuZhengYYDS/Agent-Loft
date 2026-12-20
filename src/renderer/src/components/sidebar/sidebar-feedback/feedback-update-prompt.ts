@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useAppStore } from '@/store/index'
 import { stripClientEnvironmentFooter } from '../../../../../shared/feedback/client-environment-info'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
-import { LEGACY_STORAGE_FEEDBACK_DRAFT_ACROSS_UPDATE } from '../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_FEEDBACK_DRAFT_ACROSS_UPDATE } from '../../../../../shared/browser-storage/browser-storage-keys'
 
 type KnownNewerUpdate = Extract<UpdateStatus, { state: 'available' | 'downloading' | 'downloaded' }>
 
@@ -18,7 +18,7 @@ export function getKnownNewerUpdate(status: UpdateStatus): KnownNewerUpdate | nu
   return status.state === 'downloading' || status.state === 'downloaded' ? status : null
 }
 
-const RESTART_DRAFT_STORAGE_KEY = LEGACY_STORAGE_FEEDBACK_DRAFT_ACROSS_UPDATE
+const RESTART_DRAFT_STORAGE_KEY = STORAGE_FEEDBACK_DRAFT_ACROSS_UPDATE
 
 // Why: the draft store is memory-only, so text typed before "Restart to Update" would be lost.
 export function saveFeedbackTextForRestart(text: string): void {

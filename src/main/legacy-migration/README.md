@@ -7,6 +7,8 @@ browser partitions, plugin frame storage and entries in other programs' configs.
 - Read the old names from `src/shared/legacy/orca-persisted-names.ts`; never write them inline.
 - The Orca → Loft rename script (`config/scripts/rename/orca-to-loft.mjs`) skips this folder, so old
   names here stay as they are.
+- Renderer localStorage and sessionStorage keys move in the renderer itself, before any store reads
+  them: `src/renderer/src/legacy-migration/` (also skipped by the rename script).
 
 ## The startup runner
 
@@ -69,3 +71,11 @@ Not here: the remote and WSL host side (`orcad-*` host files, `~/.orca-remote`, 
 the remote `~/.orca` data root, `.orca-wsl`, `~/.local/share/orca`, WSL Codex homes, cgroup scope
 names) is M2b. `~/.orca/agent-hooks` and the managed-hook install lock are M3
 (`1.8.0/agent-hooks-folder`).
+
+Renderer steps (browser storage of the app's own pages, recorded in `loft.migrations.v1` in
+localStorage, not in this runner) live in `src/renderer/src/legacy-migration/`:
+
+| Step | Moves |
+|---|---|
+| `1.8.0/browser-storage-keys` | localStorage and sessionStorage `orca.`/`orca:` keys (and four `orca-` keys) → `loft.`/`loft:`/`loft-` |
+| `1.8.0/indexeddb/<name>` | IndexedDB `orca-native-chat-composer-drafts`, `orca-ai-vault-session-lists`, `orca-web-device-keys` → `loft-*` |

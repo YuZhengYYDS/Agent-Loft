@@ -7,7 +7,7 @@ import {
 } from './link-routing-preference-dialog-context'
 import type { LinkRoutingPreferenceDialogRequest } from './LinkRoutingPreferenceDialogSurface'
 import { appStoreActions } from '@/store/actions'
-import { LEGACY_STORAGE_PREVIEW_LINK_ROUTING_PREFERENCE_DIALOG } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_PREVIEW_LINK_ROUTING_PREFERENCE_DIALOG } from '../../../../shared/browser-storage/browser-storage-keys'
 
 const LazyLinkRoutingPreferenceDialogSurface = lazyWithRetry(
   () =>
@@ -17,7 +17,7 @@ const LazyLinkRoutingPreferenceDialogSurface = lazyWithRetry(
   { reloadKey: 'link-routing-preference-dialog-surface' }
 )
 
-const PREVIEW_STORAGE_KEY = LEGACY_STORAGE_PREVIEW_LINK_ROUTING_PREFERENCE_DIALOG
+const PREVIEW_STORAGE_KEY = STORAGE_PREVIEW_LINK_ROUTING_PREFERENCE_DIALOG
 const PREVIEW_DEFAULT_STORAGE_KEY = `${PREVIEW_STORAGE_KEY}.default`
 
 export function LinkRoutingPreferenceDialogProvider({

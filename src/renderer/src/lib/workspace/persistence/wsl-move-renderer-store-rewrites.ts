@@ -27,9 +27,9 @@ import {
   hostNotebookEnvironment,
   hostQuickOpenHistoryScope
 } from './wsl-move-renderer-store-keys'
-import { LEGACY_STORAGE_WSL_MOVE_RENDERER_REWRITES_V1 } from '../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_WSL_MOVE_RENDERER_REWRITES_V1 } from '../../../../../shared/browser-storage/browser-storage-keys'
 
-const APPLIED_STORAGE_KEY = LEGACY_STORAGE_WSL_MOVE_RENDERER_REWRITES_V1
+const APPLIED_STORAGE_KEY = STORAGE_WSL_MOVE_RENDERER_REWRITES_V1
 const MAX_APPLIED_MARKERS = 2_048
 
 // Loaded only when a move exists, so a profile without one never pays for these modules.

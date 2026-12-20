@@ -1,11 +1,11 @@
 import type { PerfNoticeId } from '../../../../shared/perf-notices/perf-notice-settings'
-import { LEGACY_STORAGE_PERF_NOTICES_V1 } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_PERF_NOTICES_V1 } from '../../../../shared/browser-storage/browser-storage-keys'
 
 /** Rate limits only; Don't show again lives in settings so it follows the user across windows. */
 type NoticeRecord = { lastShownAt: number; snoozedUntil: number }
 type Ledger = { lastToastAt: number | null; notices: Partial<Record<PerfNoticeId, NoticeRecord>> }
 
-const STORAGE_KEY = LEGACY_STORAGE_PERF_NOTICES_V1
+const STORAGE_KEY = STORAGE_PERF_NOTICES_V1
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const WEEK = 7 * DAY

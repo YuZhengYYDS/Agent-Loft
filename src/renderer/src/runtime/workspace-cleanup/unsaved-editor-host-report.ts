@@ -22,7 +22,7 @@ import {
   subscribeStoreWithStatuses,
   runtimeStatusSubscriptionsFor
 } from '@/store/slices/runtime-status/views/runtime-status-subscriptions'
-import { LEGACY_STORAGE_WORKSPACE_CLEANUP_UNSAVED_EDITOR_REPORTER_ID } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_WORKSPACE_CLEANUP_UNSAVED_EDITOR_REPORTER_ID } from '../../../../shared/browser-storage/browser-storage-keys'
 
 type UnsavedReportState = WorktreeOperationRouteState & Pick<AppState, 'openFiles' | 'editorDrafts'>
 
@@ -119,7 +119,7 @@ const REPORT_INPUTS: {
 const readReportInputs = Object.values(REPORT_INPUTS)
 
 const UNKNOWN = '\0unknown'
-const REPORTER_ID_KEY = LEGACY_STORAGE_WORKSPACE_CLEANUP_UNSAVED_EDITOR_REPORTER_ID
+const REPORTER_ID_KEY = STORAGE_WORKSPACE_CLEANUP_UNSAVED_EDITOR_REPORTER_ID
 
 // Windows share main's control socket; a per-window id keeps one window's report from replacing another's. Survives reload.
 function windowReporterId(): string {

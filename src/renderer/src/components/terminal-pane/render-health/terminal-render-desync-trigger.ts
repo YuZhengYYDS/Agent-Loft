@@ -4,10 +4,10 @@ import {
   startRenderDesyncSampleBurst,
   stopRenderDesyncSampleBurst
 } from './terminal-render-desync-sentinel'
-import { LEGACY_STORAGE_RENDER_DESYNC_SENTINEL } from '../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_RENDER_DESYNC_SENTINEL } from '../../../../../shared/browser-storage/browser-storage-keys'
 
 /** Opt-in Cmd/Ctrl+click samples divergence for 10s; add Shift for immediate capture without detection/recovery. Enable through localStorage or the live hidden-experimental toggle. */
-export const RENDER_DESYNC_SENTINEL_FLAG = LEGACY_STORAGE_RENDER_DESYNC_SENTINEL
+export const RENDER_DESYNC_SENTINEL_FLAG = STORAGE_RENDER_DESYNC_SENTINEL
 
 type SentinelPane = {
   terminal: unknown

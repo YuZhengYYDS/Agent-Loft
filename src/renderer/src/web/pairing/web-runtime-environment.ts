@@ -13,7 +13,7 @@ import { readWebDeviceKeySupport } from '../runtime/security/web-device-key-supp
 import { MIGRATED_DEVICE_TOKEN_PREFIX } from '../runtime/security/web-runtime-credential-source'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { translate } from '@/i18n/i18n'
-import { LEGACY_STORAGE_WEB_RUNTIME_ENVIRONMENT_V1 } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_WEB_RUNTIME_ENVIRONMENT_V1 } from '../../../../shared/browser-storage/browser-storage-keys'
 
 export type StoredWebRuntimeEnvironment = Omit<PublicKnownRuntimeEnvironment, 'endpoints'> & {
   /** Ids minted by re-pairs before re-pairing kept the id; read-only, never extended. */
@@ -32,7 +32,7 @@ export type StoredWebRuntimeEnvironment = Omit<PublicKnownRuntimeEnvironment, 'e
   }[]
 }
 
-const ENVIRONMENT_STORAGE_KEY = LEGACY_STORAGE_WEB_RUNTIME_ENVIRONMENT_V1
+const ENVIRONMENT_STORAGE_KEY = STORAGE_WEB_RUNTIME_ENVIRONMENT_V1
 
 // Why memory: a session-only pairing's code must not outlive the page (#17399).
 let sessionEnvironment: StoredWebRuntimeEnvironment | null = null

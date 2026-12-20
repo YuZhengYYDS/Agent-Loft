@@ -1,12 +1,12 @@
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import {
-  LEGACY_STORAGE_BROWSER_USE_ENABLED,
-  LEGACY_STORAGE_BROWSER_USE_ENABLED_MIGRATED_TO_SETTINGS
-} from '../../../../shared/legacy/orca-persisted-names'
+  STORAGE_BROWSER_USE_ENABLED,
+  STORAGE_BROWSER_USE_ENABLED_MIGRATED_TO_SETTINGS
+} from '../../../../shared/browser-storage/browser-storage-keys'
 
-export const BROWSER_USE_ENABLED_STORAGE_KEY = LEGACY_STORAGE_BROWSER_USE_ENABLED
+export const BROWSER_USE_ENABLED_STORAGE_KEY = STORAGE_BROWSER_USE_ENABLED
 export const BROWSER_USE_ENABLED_MIGRATED_STORAGE_KEY =
-  LEGACY_STORAGE_BROWSER_USE_ENABLED_MIGRATED_TO_SETTINGS
+  STORAGE_BROWSER_USE_ENABLED_MIGRATED_TO_SETTINGS
 
 type BrowserUseStorageLike = Pick<Storage, 'getItem' | 'setItem'>
 
