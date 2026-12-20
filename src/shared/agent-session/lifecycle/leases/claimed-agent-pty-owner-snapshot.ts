@@ -14,7 +14,8 @@ export function cloneAgentSessionClaim(
     keyId: claim.keyId,
     identityDigest: claim.identityDigest,
     worktreeScopeDigest: claim.worktreeScopeDigest,
-    agent: claim.agent
+    agent: claim.agent,
+    ...(claim.legacyIdentityDigest ? { legacyIdentityDigest: claim.legacyIdentityDigest } : {})
   }
 }
 

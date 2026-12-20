@@ -11,6 +11,7 @@ import { PLUGIN_DOT_DIR } from '../../../shared/plugins/manifest/plugin-sdk-name
 
 // Immutable installs use sorted path/content hashes and reject symlinks to stay self-contained.
 
+export const PLUGIN_TREE_HASH_DOMAIN = 'agent-loft-plugin-tree-v1\0'
 export const MAX_PLUGIN_FILES = 2_000
 export const MAX_PLUGIN_TOTAL_BYTES = 50 * 1024 * 1024
 
@@ -107,6 +108,8 @@ export async function hashPluginTree(
     fileDigests?: Map<string, string>
     devFolder?: boolean
     only?: ReadonlySet<string>
+    /** Only to check a 1.7.x install or bundle before it is replaced. */
+    legacyDomain?: boolean
   } = {}
 ): Promise<PluginTreeHashResult> {
   const files: PluginFile[] = []
@@ -119,7 +122,7 @@ export async function hashPluginTree(
     }
     const hash = createHash('sha256')
     // Length framing prevents delimiter-containing paths/bytes from sharing a hash preimage.
-    hash.update(LEGACY_PLUGIN_TREE_HASH_DOMAIN)
+    hash.update(options.legacyDomain ? LEGACY_PLUGIN_TREE_HASH_DOMAIN : PLUGIN_TREE_HASH_DOMAIN)
     let totalBytes = 0
     let fileCount = 0
     for (const file of files) {

@@ -77,6 +77,8 @@ export type AgentSessionExecutionClaim = {
   identityDigest: string
   worktreeScopeDigest: string
   agent: ResumableTuiAgent
+  /** The 1.7.x-domain identity digest, for records a 1.7.x daemon wrote; never a lookup key. */
+  legacyIdentityDigest?: string
 }
 
 export type AgentSessionOwnerBinding = {
@@ -192,6 +194,10 @@ export function isAgentSessionExecutionClaim(value: unknown): value is AgentSess
     typeof claim.worktreeScopeDigest === 'string' &&
     claim.worktreeScopeDigest.length === SHA256_BASE64URL_LENGTH &&
     BASE64URL_RE.test(claim.worktreeScopeDigest) &&
+    (claim.legacyIdentityDigest === undefined ||
+      (typeof claim.legacyIdentityDigest === 'string' &&
+        claim.legacyIdentityDigest.length === SHA256_BASE64URL_LENGTH &&
+        BASE64URL_RE.test(claim.legacyIdentityDigest))) &&
     isResumableTuiAgent(claim.agent)
   )
 }

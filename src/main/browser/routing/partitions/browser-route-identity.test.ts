@@ -48,9 +48,10 @@ describe('browser route partition identity', () => {
     expect(new Set(derived.map((entry) => entry.bindingFingerprint)).size).toBe(derived.length)
   })
 
-  // Persisted names must remain stable to avoid silently relocating cookie jars.
+  // Persisted names must remain stable to avoid silently relocating cookie jars; the 1.7.x
+  // derivation must still find the jars 1.7.x bound.
   it('pins the derived partition and fingerprint against silent relocation', () => {
-    expect(deriveBrowserRoutePartition(pinnedIdentity)).toEqual({
+    expect(deriveBrowserRoutePartition(pinnedIdentity, 'legacy')).toEqual({
       partition:
         'persist:loft-browser-v1-955a5db671b210d053d64d1e557d8cdf1e60e1e6cb710a033f1b5cd1b61e6586',
       bindingFingerprint: 'fe69d9d83ab889b68eeb185f12821e4e0e77dcc91fc4cb7672c88e7818a4ded7'
@@ -62,8 +63,13 @@ describe('browser route partition identity', () => {
       loftProfileId: 'orca/profile:alpha',
       environmentId: 'environment-a'
     })
+    const legacyScope = deriveBrowserRoutePartitionStorageScope(
+      { loftProfileId: 'orca/profile:alpha', environmentId: 'environment-a' },
+      'legacy'
+    )
 
-    expect(scope).toBe('2821c92c85c9724ddb6136aeeec266a84fc5a9ea00f61faacef8db89bea79fb4')
+    expect(legacyScope).toBe('2821c92c85c9724ddb6136aeeec266a84fc5a9ea00f61faacef8db89bea79fb4')
+    expect(scope).not.toBe(legacyScope)
     expect(
       deriveBrowserRoutePartitionStorageScope({
         loftProfileId: 'orca/profile:alpha',

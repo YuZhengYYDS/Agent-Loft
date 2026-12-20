@@ -1,7 +1,8 @@
 import { sshExecutionHostStorageIdentity } from '../identity/browser-execution-host-storage-identity'
 import {
   deriveBrowserRoutePartition,
-  deriveLocalSshBrowserRoutePartitionStorageScope
+  deriveLocalSshBrowserRoutePartitionStorageScope,
+  findLegacyBrowserRoutePartition
 } from '../partitions/browser-route-identity'
 import {
   activeBrowserRoutePartitionLoftProfileId,
@@ -10,9 +11,9 @@ import {
 import { isBrowserRoutePartitionRetainedByAnyOwner } from '../partitions/browser-route-partition-retention'
 import { releaseEvictedBrowserRoutePartitionStorage } from '../partitions/browser-route-partition-storage-dependencies'
 import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
-import { LEGACY_LOCAL_SSH_BROWSER_IDENTITY_TAG } from '../../../../shared/legacy/orca-persisted-names'
+import { LOCAL_SSH_BROWSER_IDENTITY_TAG } from '../identity/browser-route-identity-tags'
 
-const AUTHORITY_CONNECTION_IDENTITY_TAG = LEGACY_LOCAL_SSH_BROWSER_IDENTITY_TAG
+const AUTHORITY_CONNECTION_IDENTITY_TAG = LOCAL_SSH_BROWSER_IDENTITY_TAG
 const AUTHORITY_CONNECTION_IDENTITY_VERSION = 1
 
 // Keep the identity stable across restarts to preserve cookies.
@@ -54,8 +55,15 @@ export function boundLocalSshBrowserPartitionsForProfile(
     return []
   }
   const bindings = currentBrowserRoutePartitionBindingStore().listBindings()
+  const fingerprintOf = (partition: string): string | null =>
+    bindings.get(partition)?.fingerprint ?? null
   return targetIds.flatMap((targetId) => {
-    const derived = deriveLocalSshBrowserPartition(loftProfileId, targetId, browserProfileId)
+    const derived = deriveLocalSshBrowserPartition(
+      loftProfileId,
+      targetId,
+      browserProfileId,
+      fingerprintOf
+    )
     // A different fingerprint is another identity's jar.
     return bindings.get(derived.partition)?.fingerprint === derived.bindingFingerprint
       ? [derived.partition]
@@ -78,10 +86,12 @@ export function bindLocalSshBrowserPartitionFor(
   targetId: string,
   browserProfileId: string
 ): ReturnType<typeof deriveBrowserRoutePartition> {
-  const derived = deriveLocalSshBrowserPartition(loftProfileId, targetId, browserProfileId)
   const bindings = currentBrowserRoutePartitionBindingStore({
     isPartitionRetained: isBrowserRoutePartitionRetainedByAnyOwner
   })
+  const derived = deriveLocalSshBrowserPartition(loftProfileId, targetId, browserProfileId, (p) =>
+    bindings.get(p)
+  )
   const persistedFingerprint = bindings.get(derived.partition)
   if (persistedFingerprint === null) {
     const evicted = bindings.set(
@@ -103,15 +113,23 @@ export function bindLocalSshBrowserPartitionFor(
   return derived
 }
 
+/** The jar's name: the current derivation, or the 1.7.x one while only that jar is bound. */
 export function deriveLocalSshBrowserPartition(
   loftProfileId: string,
   targetId: string,
-  browserProfileId: string
+  browserProfileId: string,
+  fingerprintOf: (partition: string) => string | null = (partition) =>
+    currentBrowserRoutePartitionBindingStore().get(partition)
 ): ReturnType<typeof deriveBrowserRoutePartition> {
-  return deriveBrowserRoutePartition({
+  const identity = {
     loftProfileId,
     browserProfileId,
     authorityConnectionIdentity: localSshBrowserAuthorityConnectionIdentity(loftProfileId),
     executionHostIdentity: sshExecutionHostStorageIdentity(targetId)
-  })
+  }
+  const derived = deriveBrowserRoutePartition(identity)
+  if (fingerprintOf(derived.partition) !== null) {
+    return derived
+  }
+  return findLegacyBrowserRoutePartition(identity, fingerprintOf) ?? derived
 }

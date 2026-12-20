@@ -158,7 +158,8 @@ export abstract class LoftRuntimeWithGetAgentSessionExecutionNamespace extends L
     const claim = this.agentSessionClaimSigner.createClaim({
       namespace,
       identity,
-      canonicalWorktreeId: workspace.id
+      canonicalWorktreeId: workspace.id,
+      naming: this.getLocalProvider()?.agentSessionClaimNaming?.() ?? 'current'
     })
     const settings = this.store.getSettings()
     if (!isTuiAgentEnabled(request.agent, settings.disabledTuiAgents)) {

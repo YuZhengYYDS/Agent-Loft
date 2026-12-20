@@ -7,7 +7,18 @@ import { DEFAULT_MAX_HOST_TERMINALS } from './host-terminal-ledger'
 // COMPAT(legacy-restore-intent): added 2026-10-11 (v1.4.214) for clients that predate
 // `spawnIntent` (#27452). Remove after 2027-04-11, with the gate's undeclared-caller branches.
 
-export type LegacyRestoreDetails = Omit<LegacyRestoreRecord, 'reason' | 'refusedAt'>
+export type LegacyRestoreDetails = Omit<LegacyRestoreRecord, 'reason' | 'refusedAt'> & {
+  /** The same claim under the 1.7.x domain: records a 1.7.x daemon wrote carry that digest. */
+  legacyIdentityDigest?: string | null
+}
+
+function sameClaim(record: LegacyRestoreRecord, details: LegacyRestoreDetails): boolean {
+  return (
+    record.identityDigest !== null &&
+    (record.identityDigest === details.identityDigest ||
+      record.identityDigest === details.legacyIdentityDigest)
+  )
+}
 
 // Retain enough handles for a refused full-host restore storm.
 const MAX_RECORDS = DEFAULT_MAX_HOST_TERMINALS
@@ -84,8 +95,12 @@ export class LegacyRestoreRecords {
 
   record(details: LegacyRestoreDetails, reason: LegacyRestoreRecord['reason']): void {
     const key = restoreKey(details)
-    const kept = this.load().filter((record) => restoreKey(record) !== key)
-    this.records = [{ ...details, reason, refusedAt: this.now() }, ...kept].slice(0, MAX_RECORDS)
+    const kept = this.load().filter(
+      (record) =>
+        restoreKey(record) !== key && !(details.identityDigest && sameClaim(record, details))
+    )
+    const { legacyIdentityDigest: _legacy, ...stored } = details
+    this.records = [{ ...stored, reason, refusedAt: this.now() }, ...kept].slice(0, MAX_RECORDS)
     this.logger.log('legacy-restore-recorded', { reason, agent: details.agent })
     this.save()
   }
@@ -94,7 +109,7 @@ export class LegacyRestoreRecords {
     const records = this.load()
     const kept = records.filter(
       (record) =>
-        !(details.identityDigest && record.identityDigest === details.identityDigest) &&
+        !(details.identityDigest && sameClaim(record, details)) &&
         !(details.command && record.command === details.command)
     )
     if (kept.length !== records.length) {

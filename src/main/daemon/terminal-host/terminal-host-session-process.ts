@@ -36,7 +36,8 @@ export function describeAgentRestore(
     cwd: opts.cwd ?? null,
     worktreeId: opts.agentSessionEnsure?.surface.worktreeId ?? null,
     command: opts.command,
-    identityDigest: opts.agentSessionEnsure?.claim.identityDigest ?? null
+    identityDigest: opts.agentSessionEnsure?.claim.identityDigest ?? null,
+    legacyIdentityDigest: opts.agentSessionEnsure?.claim.legacyIdentityDigest ?? null
   }
 }
 

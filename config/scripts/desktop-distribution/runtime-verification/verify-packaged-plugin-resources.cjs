@@ -5,6 +5,10 @@ const { isAbsolute, join, relative, resolve, sep } = require('node:path')
 const MAX_PLUGIN_FILES = 2_000
 const MAX_PLUGIN_TOTAL_BYTES = 50 * 1024 * 1024
 const sourcePluginsDir = resolve(__dirname, '../../../..', 'resources', 'plugins')
+// Same as src/main/plugins/artifacts/plugin-content-hash.ts, which this CommonJS script cannot import.
+const PLUGIN_TREE_HASH_DOMAIN = 'agent-loft-plugin-tree-v1\0'
+// LEGACY_PLUGIN_TREE_HASH_DOMAIN: the upstream runtime's bundles and 1.7.x installs.
+const LEGACY_PLUGIN_TREE_HASH_DOMAIN = 'orca-plugin-tree-v1\0'
 
 function hashLength(hash, length) {
   const framedLength = Buffer.allocUnsafe(8)
@@ -12,7 +16,7 @@ function hashLength(hash, length) {
   hash.update(framedLength)
 }
 
-function hashPackagedPluginTree(root) {
+function hashPackagedPluginTree(root, domain = PLUGIN_TREE_HASH_DOMAIN) {
   const files = []
   let entriesVisited = 0
   let totalBytes = 0
@@ -47,7 +51,7 @@ function hashPackagedPluginTree(root) {
     }
   }
   visit(root)
-  const hash = createHash('sha256').update('orca-plugin-tree-v1\0')
+  const hash = createHash('sha256').update(domain)
   for (const file of files) {
     const relativePath = relative(root, file.path).replaceAll('\\', '/')
     hashLength(hash, Buffer.byteLength(relativePath, 'utf8'))
@@ -68,7 +72,8 @@ function readJsonFile(path, label) {
   }
 }
 
-function verifyPackagedPluginResources(resourcesDir) {
+/** `legacyDomain` checks an upstream runtime's index, which predates the 1.8.0 hash domain. */
+function verifyPackagedPluginResources(resourcesDir, { legacyDomain = false } = {}) {
   const launchRoot = join(resourcesDir, 'plugins', 'launch')
   if (!statSync(launchRoot).isDirectory()) {
     throw new Error(`[verify-packaged-plugin-resources] missing launch directory at ${launchRoot}`)
@@ -104,7 +109,8 @@ function verifyPackagedPluginResources(resourcesDir) {
         `[verify-packaged-plugin-resources] manifest identity does not match ${entry.pluginKey}`
       )
     }
-    if (hashPackagedPluginTree(pluginRoot) !== entry.contentHash) {
+    const domain = legacyDomain ? LEGACY_PLUGIN_TREE_HASH_DOMAIN : PLUGIN_TREE_HASH_DOMAIN
+    if (hashPackagedPluginTree(pluginRoot, domain) !== entry.contentHash) {
       throw new Error(
         `[verify-packaged-plugin-resources] packaged bytes do not match ${entry.pluginKey}`
       )
@@ -128,6 +134,7 @@ function verifyPackagedPluginTypings(resourcesDir) {
 }
 
 module.exports = {
+  LEGACY_PLUGIN_TREE_HASH_DOMAIN,
   hashPackagedPluginTree,
   verifyPackagedPluginResources,
   verifyPackagedPluginTypings
