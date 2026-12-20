@@ -6,6 +6,10 @@ import { AGENT_MAIL_ANSWER_RULE } from '../../../../../shared/orchestration/mail
 import type { RuntimeAgentPromptWriteOptions } from '../../../terminal/input/agent-prompt-write-options'
 import { LOFT_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/loft-dispatch-status-prompt'
 import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
+import {
+  LEGACY_DOT_DIR,
+  LEGACY_MACHINE_DIR_PREFIX
+} from '../../../../../shared/legacy/orca-persisted-names'
 import { windowsSandboxCliEscalationRule } from '../../../../../shared/cli/windows-sandbox-cli-escalation'
 
 export type PreambleParams = {
@@ -125,15 +129,21 @@ const managedCliSetup = [
   'Do not retry a failed operation with another launcher.',
   '```sh',
   'case "$HOME" in /*) ;; *) exit 127 ;; esac',
-  'case "$AGENT_LOFT_USER_DATA_PATH" in "$HOME/.orca"|"$HOME/.orca-"[a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9]) ;; *) exit 127 ;; esac',
-  'bin="$AGENT_LOFT_USER_DATA_PATH/cli/bin"',
-  '[ ! -L "$AGENT_LOFT_USER_DATA_PATH" ] && [ ! -L "$AGENT_LOFT_USER_DATA_PATH/cli" ] && [ ! -L "$bin" ] || exit 127',
-  '[ "$AGENT_LOFT_CLI_BIN_DIR" = "$bin" ] || exit 127',
-  'case "$AGENT_LOFT_CLI_COMMAND" in "$bin/orca"|"$bin/agent-loft") ;; *) exit 127 ;; esac',
+  // Servers before 1.7.1 export only ORCA_*; take one set whole so a stray value cannot mix in.
+  'if [ -n "$AGENT_LOFT_USER_DATA_PATH" ]; then',
+  '  data="$AGENT_LOFT_USER_DATA_PATH" dir="$AGENT_LOFT_CLI_BIN_DIR" cmd="$AGENT_LOFT_CLI_COMMAND"',
+  'else',
+  '  data="$ORCA_USER_DATA_PATH" dir="$ORCA_CLI_BIN_DIR" cmd="$ORCA_CLI_COMMAND"',
+  'fi',
+  `case "$data" in "$HOME/${LEGACY_DOT_DIR}"|"$HOME/${LEGACY_MACHINE_DIR_PREFIX}"${'[a-f0-9]'.repeat(8)}) ;; *) exit 127 ;; esac`,
+  'bin="$data/cli/bin"',
+  '[ ! -L "$data" ] && [ ! -L "$data/cli" ] && [ ! -L "$bin" ] || exit 127',
+  '[ "$dir" = "$bin" ] || exit 127',
+  'case "$cmd" in "$bin/orca"|"$bin/agent-loft") ;; *) exit 127 ;; esac',
   'if [ -e "$bin/agent-loft" ] || [ -L "$bin/agent-loft" ]; then',
   '  AGENT_LOFT_CLI_COMMAND="$bin/agent-loft"',
   'else',
-  '  AGENT_LOFT_CLI_COMMAND="$AGENT_LOFT_CLI_COMMAND"',
+  '  AGENT_LOFT_CLI_COMMAND="$cmd"',
   'fi',
   '[ ! -L "$AGENT_LOFT_CLI_COMMAND" ] && [ -f "$AGENT_LOFT_CLI_COMMAND" ] && [ -x "$AGENT_LOFT_CLI_COMMAND" ] || exit 127',
   'export AGENT_LOFT_CLI_COMMAND',

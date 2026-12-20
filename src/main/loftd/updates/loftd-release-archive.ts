@@ -23,6 +23,10 @@ import {
 } from './loftd-release-source'
 import { streamAndHashDownload } from './loftd-release-stream'
 import { extractVerifiedLoftdTar } from './loftd-release-tar'
+import {
+  LEGACY_SIDECAR_BINARY,
+  LEGACY_TERMINAL_HOST_BINARY
+} from '../../../shared/legacy/orca-persisted-names'
 
 const LOFTD_STAGING_DIR_PREFIX = '.staging-'
 const MAX_VERSION_FILE_BYTES = 4 * 1024
@@ -170,7 +174,11 @@ export async function downloadAndExtractLoftdRelease(options: {
       )
     }
     if (versionInfo.runtime === 'standalone-bun') {
-      for (const rel of ['orcad', 'bin/orca-terminal-host', 'bin/orca-sidecar']) {
+      for (const rel of [
+        'orcad',
+        `bin/${LEGACY_TERMINAL_HOST_BINARY}`,
+        `bin/${LEGACY_SIDECAR_BINARY}`
+      ]) {
         const entryStat = await stat(join(loftdDir, ...rel.split('/')))
         if (!entryStat.isFile() || !(entryStat.mode & 0o111)) {
           throw new Error(`Release archive is missing executable orcad/${rel}.`)

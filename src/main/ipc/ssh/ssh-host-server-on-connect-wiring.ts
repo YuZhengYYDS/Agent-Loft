@@ -1,4 +1,4 @@
-import { UPSTREAM_VERSION } from '../../../shared/loft-build'
+import { LOFTD_HOST_APP_VERSION } from '../../managed-server/activation/loftd-host-version-admission'
 import {
   getManagedLoftdFenceEnvironmentId,
   managedLoftdServerName
@@ -43,7 +43,7 @@ export function hostServerOnConnectDeps(userDataPath: string): HostServerOnConne
   const registry = getSshTargetRegistryStore()!
   const claims = registry.getLoftdRuntimeClaims()
   const store = registry.getLoftdMigrationSource()
-  const appVersion = UPSTREAM_VERSION
+  const appVersion = LOFTD_HOST_APP_VERSION
   const isRegistered = async (environmentId: string): Promise<boolean> =>
     (await listEnvironments(userDataPath)).some((entry) => entry.id === environmentId)
   return {

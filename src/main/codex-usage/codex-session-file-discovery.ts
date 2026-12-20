@@ -14,6 +14,7 @@ import { listGuestCodexAccountHomes } from '../codex-accounts/managed-homes/gues
 import { getLegacyCopiedCodexSessionBridgeScanPreference } from '../codex/history/bridges/codex-session-bridge'
 import { normalizeFsPath } from '../usage/worktree-attribution/usage-path-comparison'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { LEGACY_CODEX_SESSION_COPIES_DIR } from '../../shared/legacy/orca-persisted-names'
 
 const YIELD_EVERY_DISCOVERY_ENTRIES = 100
 
@@ -82,7 +83,7 @@ export function getCodexSessionDirectories(): string[] {
 }
 
 function hasLegacyCopiedSessionBridgeMarkers(): boolean {
-  return existsSync(join(getLoftManagedCodexHomePath(), '.orca-session-copies'))
+  return existsSync(join(getLoftManagedCodexHomePath(), LEGACY_CODEX_SESSION_COPIES_DIR))
 }
 
 export async function listCodexSessionFiles(): Promise<string[]> {

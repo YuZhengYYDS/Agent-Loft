@@ -10,6 +10,7 @@ import {
 import {
   decodeMasterKey,
   isTemporaryKeyDir,
+  legacyLoftdSecretStateFileName,
   loftdSecretStateFileName,
   publishRecordExclusively,
   readStoredRecord,
@@ -153,39 +154,44 @@ async function loadStoredRecord(
 }
 
 /**
- * A host that once reported no machine ID (Windows orcad before it could read the registry) kept
- * its key under the no-machine-id name. Copy that record to this ID's name rather than mint a new
- * key, which would lose every credential it sealed. It is not host-bound, so it still derives here;
- * the old file stays for any older server sharing this home.
+ * Records this server should adopt rather than mint a new key over, newest name first: the 1.7.x
+ * name of this machine's record, then records kept while the host reported no machine ID (Windows
+ * loftd before it could read the registry). Unnamed records are not host-bound, so they still
+ * derive here. Sources stay for any older server sharing this home.
  */
-function adoptUnnamedRecord(
+function earlierRecordPaths(keyDir: string, machineId: string | null): string[] {
+  const names = [legacyLoftdSecretStateFileName(machineId)]
+  if (machineId !== null) {
+    names.push(loftdSecretStateFileName(null), legacyLoftdSecretStateFileName(null))
+  }
+  return names.map((name) => join(keyDir, name))
+}
+
+/** Copy the first earlier record to this server's name; minting a new key would lose every credential it sealed. */
+function adoptEarlierRecord(
   keyDir: string,
   machineId: string | null,
   context: Context
 ): 'adopt' | StoreState | null {
-  if (machineId === null) {
-    return null
-  }
-  const unnamedPath = join(keyDir, loftdSecretStateFileName(null))
-  const unnamed = readStoredRecord(unnamedPath)
-  if (unnamed.kind === 'absent') {
-    return null
-  }
-  if (unnamed.kind === 'unreadable') {
-    // It may hold the only copy of the key: never mint a new one beside it. Name it, not the
-    // record this machine's ID would use, which doesn't exist yet.
-    return {
-      kind: 'unavailable',
-      message: describeLoftdSealingUnavailable(unnamed.reason, unnamedPath)
+  for (const path of earlierRecordPaths(keyDir, machineId)) {
+    const earlier = readStoredRecord(path)
+    if (earlier.kind === 'absent') {
+      continue
     }
+    if (earlier.kind === 'unreadable') {
+      // It may hold the only copy of the key: never mint a new one beside it. Name it, not the
+      // record this server would use, which doesn't exist yet.
+      return { kind: 'unavailable', message: describeLoftdSealingUnavailable(earlier.reason, path) }
+    }
+    const published = publishRecordExclusively(context.statePath, earlier.stored)
+    if (published === 'published') {
+      context.log(`[secrets] Kept the credential key saved in ${path}.`)
+    }
+    return published === 'published' || published === 'exists'
+      ? 'adopt'
+      : context.unavailable(published)
   }
-  const published = publishRecordExclusively(context.statePath, unnamed.stored)
-  if (published === 'published') {
-    context.log('[secrets] Kept the credential key saved before this machine reported its ID.')
-  }
-  return published === 'published' || published === 'exists'
-    ? 'adopt'
-    : context.unavailable(published)
+  return null
 }
 
 export async function resolveState(
@@ -232,12 +238,12 @@ export async function resolveState(
     if (existing.kind === 'unreadable') {
       return context.unavailable(existing.reason)
     }
-    const unnamed = adoptUnnamedRecord(options.keyDir, machineId, context)
-    if (unnamed === 'adopt') {
+    const earlier = adoptEarlierRecord(options.keyDir, machineId, context)
+    if (earlier === 'adopt') {
       continue
     }
-    if (unnamed) {
-      return unnamed
+    if (earlier) {
+      return earlier
     }
     const record = newFileRecord(machineId)
     // A key that never reaches disk would lose every sealed credential on restart.

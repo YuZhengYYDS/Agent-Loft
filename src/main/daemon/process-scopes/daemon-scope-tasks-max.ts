@@ -4,8 +4,8 @@ import { runProcess } from '@agent-loft/process-host'
 import type { ProcessResult } from '@agent-loft/process-host/process-spec'
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
 import { cgroupPathFromProcLine } from './daemon-user-manager-lifetime'
+import { hasDaemonScopeUnitPrefix } from './daemon-scope-unit-names'
 import {
-  DAEMON_SCOPE_UNIT_PREFIX,
   scopeUnitFromCgroupPath,
   SYSTEMD_BOOT_PATH,
   SYSTEMD_SCOPE_MIGRATION_TIMEOUT_MS,
@@ -47,7 +47,7 @@ function resolveDaemonScopePidsTargets(contents: string, cgroupRoot: string): Cg
   const targets: CgroupPidsTarget[] = []
   if (v2Path) {
     const unit = scopeUnitFromCgroupPath(v2Path)
-    if (unit?.startsWith(DAEMON_SCOPE_UNIT_PREFIX)) {
+    if (hasDaemonScopeUnitPrefix(unit)) {
       targets.push({ unit, pidsMaxPath: join(cgroupRoot, rel(v2Path), 'pids.max') })
     }
   }
@@ -55,7 +55,7 @@ function resolveDaemonScopePidsTargets(contents: string, cgroupRoot: string): Cg
     const unit =
       scopeUnitFromCgroupPath(v1PidsPath) ??
       (v1SystemdPath ? scopeUnitFromCgroupPath(v1SystemdPath) : null)
-    if (unit?.startsWith(DAEMON_SCOPE_UNIT_PREFIX)) {
+    if (hasDaemonScopeUnitPrefix(unit)) {
       targets.push({ unit, pidsMaxPath: join(cgroupRoot, 'pids', rel(v1PidsPath), 'pids.max') })
     }
   }

@@ -8,9 +8,10 @@ import {
 } from './loftd-machine-home'
 import { dfAvailableKb } from './remote-filesystem-space'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
+import { LEGACY_MACHINE_CLAIM_ARBITER_DIR } from '../../../shared/legacy/orca-persisted-names'
 
 /** Claim arbiter under ~/.orca-remote when hard links cannot elect an owner. */
-export const ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME = 'orcad-machine.arbiter'
+export const ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME = LEGACY_MACHINE_CLAIM_ARBITER_DIR
 
 export const ORCAD_MACHINE_CLAIM_FAILED = 'CLAIM_FAILED'
 export const ORCAD_MACHINE_CLAIM_SPACE = 'CLAIM_SPACE'

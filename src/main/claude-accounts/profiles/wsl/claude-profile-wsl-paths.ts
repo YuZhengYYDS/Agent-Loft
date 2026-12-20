@@ -19,7 +19,7 @@ export function wslClaudeProfile(
 /** Keep pointers separate per build; the shell expands guest-home-relative paths without a WSL query. */
 export function wslClaudeProfilePointer(hostDataRoot: string): string {
   const build = basename(hostDataRoot).replace(/[^\w.-]/g, '_')
-  return `.local/share/orca/claude-profiles/selected-wsl-${build}`
+  return `${LEGACY_WSL_DATA_DIR}/claude-profiles/selected-wsl-${build}`
 }
 
 /** Legacy layouts contain no managed login and return null. */

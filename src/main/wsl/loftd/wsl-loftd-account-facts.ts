@@ -6,12 +6,13 @@ import { pinnedWslHostLinuxUser } from './wsl-loftd-host-user'
 import { loftdPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-loftd-conflict'
 import type { WslLoftdHostTarget } from './wsl-loftd-host-target'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { LEGACY_SERVER_LAUNCHER_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 const USER_MARKER = '__ORCA_WSL_USER__ '
 const KEY_MARKER = '__ORCA_WSL_KEY__ '
 const PEER_MARKER = '__ORCA_WSL_PEER__ '
 // Every managed orcad's argv names its entry this way; the probe's own argv runs as this account.
-const LOFTD_ARGV = '/orcad.js --json --bind '
+const LOFTD_ARGV = `/${LEGACY_SERVER_LAUNCHER_FILE} --json --bind `
 
 /** Test seams: where the probe reads the process list, and the /proc it falls back to. */
 type FactsSources = { processes: string; procRoot: string }

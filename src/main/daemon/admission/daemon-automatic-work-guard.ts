@@ -12,6 +12,10 @@ import {
 import type { AutomaticWorkRequestType } from './daemon-automatic-work-protocol'
 import { DaemonProcessGrowthMonitor } from './daemon-process-growth-monitor'
 import { HostTerminalLedger, resolveMaxHostTerminals } from './host-terminal-ledger'
+import {
+  defaultHostTerminalLedgerDir,
+  defaultHostTerminalLedgerPeerDirs
+} from './host-terminal-ledger-dirs'
 import { LegacyRestoreRecords, legacyRestoreRecordsPathFor } from './legacy-restore-records'
 import type { HostTerminalPolicy } from './host-terminal-policy'
 import { TerminalSpawnGate } from './terminal-spawn-gate'
@@ -62,6 +66,11 @@ export class DaemonAutomaticWorkGuard {
       resolveMaximum: policy ? () => policy.admissionMaximum() : undefined,
       hostTerminals: new HostTerminalLedger({
         dir: options.hostTerminalLedgerDir ?? null,
+        // Only the real machine ledger has peers; test daemons keep their own directory.
+        peerDirs:
+          options.hostTerminalLedgerDir === defaultHostTerminalLedgerDir()
+            ? defaultHostTerminalLedgerPeerDirs()
+            : [],
         maxTerminals: resolveMaxHostTerminals(),
         log: (event, details) => options.log.log(event, details)
       })

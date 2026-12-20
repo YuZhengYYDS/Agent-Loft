@@ -10,7 +10,7 @@ import { currentManagedLoftdUpdateDeferral } from './loftd-managed-update-deferr
 import { findIncompleteManagedLoftdMigration } from './loftd-managed-migration-status'
 import { collectManagedTerminalCensus } from './loftd-terminal-census-client'
 import { UNVERIFIABLE_LOFTD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
-import { UPSTREAM_VERSION } from '../../../shared/loft-build'
+import { LOFTD_HOST_APP_VERSION } from '../activation/loftd-host-version-admission'
 import { bundledManagedLoftdVersion } from './loftd-managed-auto-update'
 import { availableManagedLoftdUpdate } from './loftd-managed-update-decision'
 
@@ -60,7 +60,7 @@ export async function getManagedLoftdRuntimeStatus(
     availableUpdate: availableManagedLoftdUpdate({
       record,
       candidateVersion,
-      appVersion: UPSTREAM_VERSION,
+      appVersion: LOFTD_HOST_APP_VERSION,
       deferredCandidateVersion: status.deferredUpdate?.candidateVersion ?? null
     })
   }

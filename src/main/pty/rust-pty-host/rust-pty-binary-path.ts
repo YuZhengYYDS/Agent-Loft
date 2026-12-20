@@ -10,13 +10,14 @@ import {
   resolveEntryScriptDir,
   type WorkerEntryLayout
 } from '../../worker-threads/worker-thread-entry-path'
+import { LEGACY_TERMINAL_HOST_BINARY } from '../../../shared/legacy/orca-persisted-names'
 
 function exeSuffix(): string {
   return process.platform === 'win32' ? '.exe' : ''
 }
 
 function binaryName(): string {
-  return `orca-terminal-host${exeSuffix()}`
+  return `${LEGACY_TERMINAL_HOST_BINARY}${exeSuffix()}`
 }
 
 function platformArchVariants(): string[] {
@@ -118,7 +119,7 @@ export async function resolveRustPtyHostBinaryCandidates(
 }
 
 const RUST_PTY_HOST_PROBE_TIMEOUT_MS = 5_000
-const RUST_PTY_HOST_VERSION_PREFIX = 'orca-terminal-host '
+const RUST_PTY_HOST_VERSION_PREFIX = `${LEGACY_TERMINAL_HOST_BINARY} `
 
 // Spawn faults that say nothing about the binary itself.
 const RUST_PTY_HOST_TRANSIENT_SPAWN_CODES = new Set([

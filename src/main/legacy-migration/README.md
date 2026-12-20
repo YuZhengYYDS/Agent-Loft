@@ -89,3 +89,20 @@ localStorage, not in this runner) live in `src/renderer/src/legacy-migration/`:
 |---|---|
 | `1.8.0/browser-storage-keys` | localStorage and sessionStorage `orca.`/`orca:` keys (and four `orca-` keys) → `loft.`/`loft:`/`loft-` |
 | `1.8.0/indexeddb/<name>` | IndexedDB `orca-native-chat-composer-drafts`, `orca-ai-vault-session-lists`, `orca-web-device-keys` → `loft-*` |
+
+## Remote and WSL hosts (M2b)
+
+1.8.0 renames the host layout; every computer and remote host updates together. M2b-0 holds the
+parts that stay under both names, because a 1.7.x process can still be running beside a 1.8.0 one:
+
+| Name | Handling |
+|---|---|
+| `orca-port-scan-<uid>` lock | Both names are locked, the old one first (`darwin-port-scan-lock.ts`) |
+| `orcad-secret-store-<tag>.json` | Written as `agent-loft-secret-store-`; a 1.7.x file is adopted by copy and kept |
+| Daemon scope and slice names, host terminal ledger | Chosen by daemon protocol (`daemon-name-generation.ts`): a 1.7.x terminal daemon kept past an update keeps its names; the ledger also counts the other name's live shares, read-only |
+
+Activation records stamp Agent Loft's release (`ORCAD_HOST_APP_VERSION`), not the engine version
+every build shares, so a 1.7.x desktop sees a host a later release activated as newer and keeps it.
+
+M2b-1 moves the remote install root (`~/.orca-remote`) during activation; M2b-2 moves the server
+data roots, `.orca-wsl` and `~/.local/share/orca` in loftd startup and leaves tombstones.

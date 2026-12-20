@@ -9,6 +9,7 @@ import {
   type TreeEntry
 } from './daemon-host-tree-walk'
 import { dirname, join, win32 as winPath } from 'node:path'
+import { LEGACY_TERMINAL_HOST_BINARY } from '../../../../shared/legacy/orca-persisted-names'
 
 /** Preserve signed bytes and basename; path-based NSIS sweeps spare the copy, but taskkill /IM can still kill it. */
 export const daemonHostExeName = (execPath: string): string => winPath.basename(execPath)
@@ -63,7 +64,7 @@ function daemonHostNodePtyDir(sources: DaemonHostSources): string {
 }
 
 export function daemonHostRustPtyBinPath(sources: DaemonHostSources): string {
-  return join(sources.resourcesPath, 'bin', 'orca-terminal-host.exe')
+  return join(sources.resourcesPath, 'bin', `${LEGACY_TERMINAL_HOST_BINARY}.exe`)
 }
 
 /** Plain-path conpty.dll loading can fail past 250 characters even with Windows long paths enabled. */

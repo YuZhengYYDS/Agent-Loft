@@ -1,7 +1,8 @@
 import { BUNDLE_ID } from '../../loft-build'
 import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from './local-build-compatibility-contract'
+import { LEGACY_LOCAL_BUILD_FILE } from '../../legacy/orca-persisted-names'
 
-export const LOCAL_BUILD_COMPATIBILITY_FILENAME = 'orca-local-build.json'
+export const LOCAL_BUILD_COMPATIBILITY_FILENAME = LEGACY_LOCAL_BUILD_FILE
 export const LOCAL_BUILD_COMPATIBILITY_FORMAT_VERSION =
   LOCAL_BUILD_COMPATIBILITY_CONTRACT.formatVersion
 export const LOFT_APP_ID = BUNDLE_ID

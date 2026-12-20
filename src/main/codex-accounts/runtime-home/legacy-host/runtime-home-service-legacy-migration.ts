@@ -24,6 +24,7 @@ import {
   settleLegacyHistoryImport,
   type LegacyHistoryState
 } from './legacy-history-migration'
+import { LEGACY_CODEX_MANAGED_HOME_MARKER } from '../../../../shared/legacy/orca-persisted-names'
 
 type LegacySessionConflict = { legacyFilePath: string; runtimeFilePath: string; accountId: string }
 
@@ -150,7 +151,7 @@ export abstract class CodexRuntimeHomeLegacyMigration extends CodexRuntimeHomePa
         continue
       }
       const managedHomePath = join(managedAccountsRoot, entry.name, 'home')
-      if (existsSync(join(managedHomePath, '.orca-managed-home'))) {
+      if (existsSync(join(managedHomePath, LEGACY_CODEX_MANAGED_HOME_MARKER))) {
         managedHomes.push(managedHomePath)
       }
     }

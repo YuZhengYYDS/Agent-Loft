@@ -1,13 +1,9 @@
 import { hash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 import { renameFileWithWindowsRetry } from '../../../shared/file-write/windows-retry-file-operations'
 import { isProcessAlive } from '../endpoint/identity/daemon-process-inspection'
-import {
-  ensureOwnedPrivateDir,
-  SHORT_DAEMON_SOCKET_DIR_PREFIX
-} from '../endpoint/publication/daemon-socket-endpoint-path'
+import { ensureOwnedPrivateDir } from '../endpoint/publication/daemon-socket-endpoint-path'
 import {
   parseHostTerminalLedgerEntry,
   sameHostTerminalShare,
@@ -19,7 +15,7 @@ import {
   recentAutomaticAdmits,
   type OtherAutomaticWork
 } from '../../../shared/terminal/pty/admission/host-automatic-work-budget'
-import { LEGACY_HOST_TERMINAL_LEDGER_DIR } from '../../../shared/legacy/orca-persisted-names'
+import { isReadablePeerDir } from './host-terminal-ledger-dirs'
 
 // Leave roughly half the default macOS PTY limit for other terminals and agent-owned PTYs.
 export const DEFAULT_MAX_HOST_TERMINALS = 256
@@ -37,20 +33,6 @@ export function resolveMaxHostTerminals(env: NodeJS.ProcessEnv = process.env): n
   }
   const parsed = Number(raw)
   return parsed >= 1 && parsed <= MAX_OVERRIDE_TERMINALS ? parsed : DEFAULT_MAX_HOST_TERMINALS
-}
-
-/** Share counts across this user's profiles on this machine. */
-export function defaultHostTerminalLedgerDir(
-  platform: NodeJS.Platform = process.platform,
-  uid: number | undefined = process.getuid?.()
-): string | null {
-  if (platform === 'win32') {
-    return join(tmpdir(), LEGACY_HOST_TERMINAL_LEDGER_DIR)
-  }
-  // Network-mounted home directories can span hosts; the ledger must stay machine-local.
-  return uid === undefined
-    ? null
-    : posix.join(`${SHORT_DAEMON_SOCKET_DIR_PREFIX}${uid}`, 'terminals')
 }
 
 function ensureLedgerDir(dir: string, platform: NodeJS.Platform = process.platform): void {
@@ -75,6 +57,8 @@ function removeQuietly(path: string): void {
 type HostTerminalLedgerOptions = {
   /** Null keeps the cap to this daemon's own terminals. */
   dir: string | null
+  /** Ledgers of daemons that use the other name; read for their shares, never written or pruned. */
+  peerDirs?: string[]
   maxTerminals: number
   pid?: number
   now?: () => number
@@ -237,15 +221,32 @@ export class HostTerminalLedger {
     if (dir === null) {
       return NO_OTHER_DAEMONS
     }
+    const admits: number[] = []
+    const total = { terminals: 0, automatic: { inFlight: 0, live: 0, admits } }
+    this.addShares(total, dir, true, claim)
+    if (!claim) {
+      for (const peer of this.options.peerDirs ?? []) {
+        if (peer !== dir && isReadablePeerDir(peer)) {
+          this.addShares(total, peer, false)
+        }
+      }
+    }
+    return total
+  }
+
+  private addShares(
+    total: { terminals: number; automatic: { inFlight: number; live: number; admits: number[] } },
+    dir: string,
+    owned: boolean,
+    claim?: { pid: number; key: string }
+  ): void {
     let names: string[]
     try {
       names = claim ? [`${claim.pid}.json`] : readdirSync(dir)
     } catch {
-      return NO_OTHER_DAEMONS
+      return
     }
     const now = this.now()
-    const admits: number[] = []
-    const total = { terminals: 0, automatic: { inFlight: 0, live: 0, admits } }
     for (const name of names) {
       const match = /^(\d+)\.json$/.exec(name)
       if (!match || (!claim && Number(match[1]) === this.pid)) {
@@ -269,7 +270,9 @@ export class HostTerminalLedger {
         continue
       }
       if (claim || !this.isAlive(entry.pid)) {
-        removeQuietly(join(dir, name))
+        if (owned) {
+          removeQuietly(join(dir, name))
+        }
         continue
       }
       if (now - entry.updatedAt > STALE_AFTER_MS) {
@@ -278,8 +281,7 @@ export class HostTerminalLedger {
       total.terminals += entry.terminals
       total.automatic.inFlight += entry.automaticInFlight
       total.automatic.live += entry.automaticLive
-      admits.push(...recentAutomaticAdmits(entry.automaticAdmits, now))
+      total.automatic.admits.push(...recentAutomaticAdmits(entry.automaticAdmits, now))
     }
-    return total
   }
 }

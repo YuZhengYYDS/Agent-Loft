@@ -16,6 +16,10 @@ import {
   SERVER_TARGETS
 } from '../../../shared/node-runtime/node-runtime-pin'
 import { loftdAgentBrowserNativeName } from '../../../shared/remote-runtime/loftd-distribution/loftd-agent-browser-name'
+import {
+  LEGACY_SIDECAR_BINARY,
+  LEGACY_TERMINAL_HOST_BINARY
+} from '../../../shared/legacy/orca-persisted-names'
 
 /** Hash installed bytes in the build's order; a version marker is not proof of delivery. */
 export async function readLoftdArtifactIdentity(directory: string): Promise<string> {
@@ -69,8 +73,8 @@ export async function listLoftdArtifactFilenames(directory: string): Promise<str
     const exeSuffix = standaloneBin.endsWith('.exe') ? '.exe' : ''
     const candidates = [
       standaloneBin,
-      `bin/orca-terminal-host${exeSuffix}`,
-      `bin/orca-sidecar${exeSuffix}`
+      `bin/${LEGACY_TERMINAL_HOST_BINARY}${exeSuffix}`,
+      `bin/${LEGACY_SIDECAR_BINARY}${exeSuffix}`
     ]
     const present = await Promise.all(candidates.map(pathExists))
     return candidates.filter((_, index) => present[index])
