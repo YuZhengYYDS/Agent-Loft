@@ -107,67 +107,6 @@ export const LOCALIZATION_SURFACES = {
     fillsPluralForms: true,
     syncCatalogCommand: 'pnpm run sync:localization-catalog',
     syncRuntimeCatalogCommand: 'pnpm run sync:localization-runtime-catalog'
-  },
-  mobile: {
-    localesDir: path.join('mobile', 'src', 'i18n', 'locales'),
-    sourceRoots: [
-      path.join('mobile', 'app'),
-      path.join('mobile', 'src'),
-      path.join('mobile', 'web-entry'),
-      // Shared copy helpers the phone draws, so its catalog keeps their plural families.
-      path.join('src', 'shared', 'bots', 'bot-chat-tree.ts'),
-      path.join('src', 'shared', 'bots', 'bot-sidebar-tree.ts'),
-      path.join('src', 'shared', 'bots', 'bot-chat-tree-view.ts'),
-      path.join('src', 'shared', 'bots', 'bot-row-line.ts'),
-      path.join('src', 'shared', 'bots', 'bot-usage-limit-stop.ts'),
-      path.join('src', 'shared', 'bots', 'bot-item-note-lines.ts'),
-      path.join('src', 'shared', 'bots', 'bot-first-look-words.ts'),
-      path.join('src', 'shared', 'bots', 'bot-failure-copy.ts'),
-      path.join('src', 'shared', 'bots', 'bot-item-status-name.ts'),
-      path.join('src', 'shared', 'automations', 'automation-wait-label.ts'),
-      path.join('src', 'shared', 'automations', 'item-wait-copy.ts'),
-      path.join('src', 'shared', 'bots', 'bot-look-around-every-label.ts'),
-      path.join('src', 'shared', 'bots', 'bot-settings-row-lines.ts'),
-      path.join('src', 'shared', 'bots', 'bot-template-text.ts'),
-      path.join('src', 'shared', 'bots', 'bot-group-remote-ask-lines.ts'),
-      path.join('src', 'shared', 'bots', 'bot-app-lines.ts'),
-      path.join('src', 'shared', 'bots', 'bot-tool-draft.ts'),
-      path.join('src', 'shared', 'bot-tools.ts'),
-      path.join('src', 'shared', 'bot-tool-sign-in.ts'),
-      path.join('src', 'shared', 'connectors', 'connector-message-asker-view.ts'),
-      path.join('src', 'shared', 'agent-session', 'journal', 'agent-journal-typed-by.ts'),
-      path.join('src', 'shared', 'agent-session', 'chat-deletion', 'orca-chat-delete.ts'),
-      path.join(
-        'src',
-        'shared',
-        'agent-session',
-        'lifecycle',
-        'accounts',
-        'agent-session-usage-account-label.ts'
-      ),
-      path.join('src', 'shared', 'text', 'prompt-hidden-characters.ts'),
-      REPORTED_SKILL_COPY,
-      path.join(
-        'src',
-        'shared',
-        'native-chat',
-        'transcript',
-        'bot-chat',
-        'native-chat-bot-update-line.ts'
-      ),
-      USAGE_STATUS_COPY_ROOT,
-      QUEUE_BATCH_COPY,
-      ...NATIVE_CHAT_SHARED_FORMATTERS
-    ],
-    runtimeRequiredPath: path.join('mobile', 'src', 'i18n', 'en-runtime-required.json'),
-    // Keys built at runtime whose every call passes the source's own English, which
-    // bot-template-text.test.ts holds equal to en.json; shipping them again only adds boot bytes.
-    sourceDefaultedKeys: [
-      /^bots\.templates\.(?!category\.)[^.]+\./,
-      /^bots\.templateSkills\.lines\./
-    ],
-    syncCatalogCommand: 'pnpm run sync:mobile-localization',
-    syncRuntimeCatalogCommand: 'pnpm run sync:mobile-localization'
   }
 }
 

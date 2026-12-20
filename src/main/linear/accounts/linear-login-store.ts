@@ -9,7 +9,7 @@ import {
 import {
   ConnectLoginSchema,
   type ConnectLogin
-} from '../../../../cloud/packages/connector-contract/src/connect-login-seal'
+} from '../../../shared/cloud-contracts/connector-contract/connect-login-seal'
 import {
   ensureOrcaDir,
   ensureWorkspaceTokenDir,
@@ -20,7 +20,7 @@ import {
   inWorkspaceRegistryOrder,
   workspaceLoginFileCache
 } from './linear-workspace-registry'
-import type { ConnectorConnectRedeem } from '../../../../cloud/packages/connector-contract/src/connect-messages'
+import type { ConnectorConnectRedeem } from '../../../shared/cloud-contracts/connector-contract/connect-messages'
 
 export type LinearLogin = ConnectLogin
 

@@ -13,12 +13,12 @@ import {
   CONNECTOR_CONNECT_LOOPBACK_PATH,
   type ConnectorConnectError,
   type ConnectorConnectRedeem
-} from '../../../cloud/packages/connector-contract/src/connect-messages'
+} from '../../shared/cloud-contracts/connector-contract/connect-messages'
 import {
   createConnectLoginKey,
   openConnectLogin,
   type ConnectLogin
-} from '../../../cloud/packages/connector-contract/src/connect-login-seal'
+} from '../../shared/cloud-contracts/connector-contract/connect-login-seal'
 import { englishTranslate } from '../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import type { botsCloudClient } from './bots-cloud-client'

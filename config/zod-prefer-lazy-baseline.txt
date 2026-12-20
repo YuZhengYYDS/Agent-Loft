@@ -14,6 +14,15 @@
 1 src/shared/attachment-text/attachment-text-source.ts
 2 src/shared/bots/bot-chat-tree-schema.ts
 1 src/shared/bots/bot-proposal.ts
+1 src/shared/cloud-contracts/connector-contract/connect-login-seal.ts
+6 src/shared/cloud-contracts/connector-contract/connect-messages.ts
+3 src/shared/cloud-contracts/connector-contract/connector-endpoints.ts
+12 src/shared/cloud-contracts/connector-contract/item-ask-messages.ts
+24 src/shared/cloud-contracts/connector-contract/share-messages.ts
+17 src/shared/cloud-contracts/connector-contract/slack-card-schema.ts
+1 src/shared/cloud-contracts/connector-contract/slack-card.ts
+7 src/shared/cloud-contracts/connector-contract/wake-messages.ts
+22 src/shared/cloud-contracts/connector-contract/webhook-routes.ts
 1 src/shared/plugins/capabilities/plugin-capabilities.ts
 1 src/shared/plugins/catalog/plugin-catalog-release.ts
 8 src/shared/plugins/catalog/plugin-detail-fields.ts

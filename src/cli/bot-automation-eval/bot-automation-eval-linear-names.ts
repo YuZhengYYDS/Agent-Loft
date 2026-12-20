@@ -3,7 +3,7 @@
 import {
   foldLinearName,
   linearNamed
-} from '../../../cloud/packages/connector-contract/src/linear-issue-names'
+} from '../../shared/cloud-contracts/connector-contract/linear-issue-names'
 
 export type Refused = { ok: false; refusal: string; message: string }
 

@@ -216,7 +216,7 @@
       }
     },
     {
-      "files": ["src/**/*.{ts,tsx}", "mobile/**/*.{ts,tsx}"],
+      "files": ["src/**/*.{ts,tsx}"],
       "excludeFiles": [
         "**/*.{test,spec}.{ts,tsx}",
         "**/__tests__/**",
@@ -239,7 +239,6 @@
         "src/renderer/src/components/automations/use-automations-page-store-state.ts",
         "src/renderer/src/hooks/composer-state/workspace-target/host-runtime-effects.ts",
         "src/renderer/src/hooks/composer-state/workspace-identity/workspace-identity-state.ts",
-        "mobile/src/agents/mobile-agent-catalog.ts",
         "src/agents/mobile-agent-catalog.ts"
       ],
       "rules": {
@@ -680,7 +679,6 @@
     "**/node_modules",
     "**/dist",
     "**/out",
-    "cloud/**",
     ".github/actions/cloud-sql-rollout-lease/**",
     "tests/e2e/.cross-version-checkouts"
   ]

@@ -9,6 +9,8 @@
     "../src/cli/bot-automation-eval/**",
     "../src/cli/bot-orchestration-eval/**",
     // Test fixtures are only imported by unit tests; never emit them into out/packages.
-    "../src/packages/process-host/src/__fixtures__/**"
+    "../src/packages/process-host/src/__fixtures__/**",
+    // Cloud contracts are imported by desktop main/renderer and bot evals, not the CLI.
+    "../src/shared/cloud-contracts/**"
   ]
 }
