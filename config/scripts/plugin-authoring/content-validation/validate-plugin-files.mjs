@@ -1,5 +1,5 @@
 // Strict check of plugin manifests and catalogs, for authors and catalog CI.
-// Usage: node config/scripts/validate-plugin-files.mjs <plugin dir | agent-loft-plugin.json | orca-catalog.json>...
+// Usage: node config/scripts/validate-plugin-files.mjs <plugin dir | agent-loft-plugin.json | agent-loft-catalog.json>...
 // For a plugin directory in a Git repository it also prints the catalog release entry for the
 // committed HEAD, with the `source.path` to list when the plugin is not the repository root.
 import { createHash } from 'node:crypto'
@@ -71,10 +71,12 @@ async function installContentErrors(root, manifest) {
 const { authoringManifestPathSync, manifestFiles } = loadPluginSchemaModule(
   '../project-file-paths.ts'
 )
+const { LEGACY_PLUGIN_CATALOG_FILES, oldCatalogFileMessage, PLUGIN_CATALOG_FILENAME } =
+  loadPluginSchemaModule('catalog/plugin-catalog.ts')
 const targets = process.argv.slice(2)
 if (targets.length === 0) {
   console.error(
-    'usage: validate-plugin-files <plugin dir | agent-loft-plugin.json | orca-catalog.json>...'
+    `usage: validate-plugin-files <plugin dir | agent-loft-plugin.json | ${PLUGIN_CATALOG_FILENAME}>...`
   )
   process.exit(2)
 }
@@ -87,22 +89,29 @@ for (const target of targets) {
   }
   let files
   try {
-    files = statSync(target).isDirectory()
-      ? [authoringManifestPathSync(target), path.join(target, 'orca-catalog.json')].filter((file) =>
-          existsSync(file)
+    const directory = statSync(target).isDirectory()
+    const oldCatalog = LEGACY_PLUGIN_CATALOG_FILES.find((name) =>
+      directory ? existsSync(path.join(target, name)) : path.basename(target) === name
+    )
+    files = directory
+      ? [authoringManifestPathSync(target), path.join(target, PLUGIN_CATALOG_FILENAME)].filter(
+          (file) => existsSync(file)
         )
       : [
           path.basename(target) === manifestFiles[1]
             ? authoringManifestPathSync(path.dirname(target))
             : target
         ]
+    if (oldCatalog && (!directory || files.length === 0)) {
+      throw new Error(oldCatalogFileMessage(oldCatalog, directory ? target : path.dirname(target)))
+    }
   } catch (error) {
     console.error(`${target}: ${error instanceof Error ? error.message : String(error)}`)
     failed = true
     continue
   }
   if (files.length === 0) {
-    console.error(`${target}: no agent-loft-plugin.json or orca-catalog.json`)
+    console.error(`${target}: no agent-loft-plugin.json or ${PLUGIN_CATALOG_FILENAME}`)
     failed = true
   }
   let manifestOk = false

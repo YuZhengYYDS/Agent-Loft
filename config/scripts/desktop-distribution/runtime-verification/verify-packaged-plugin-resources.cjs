@@ -74,7 +74,6 @@ function verifyPackagedPluginResources(resourcesDir) {
     throw new Error(`[verify-packaged-plugin-resources] missing launch directory at ${launchRoot}`)
   }
   const index = readJsonFile(join(launchRoot, 'bundled-plugins.json'), 'bundled plugin index')
-  readJsonFile(join(launchRoot, 'orca-marketplace.json'), 'marketplace index')
   // An empty index is valid: a release may ship no bundled plugins.
   if (index?.version !== 1 || !Array.isArray(index.plugins)) {
     throw new Error('[verify-packaged-plugin-resources] bundled plugin index is invalid')
@@ -96,7 +95,9 @@ function verifyPackagedPluginResources(resourcesDir) {
     const primary = join(pluginRoot, 'agent-loft-plugin.json')
     const legacy = join(pluginRoot, 'orca-plugin.json')
     const usePrimary = lstatSync(primary, { throwIfNoEntry: false })
-    if (usePrimary && existsSync(legacy)) console.warn('Using only agent-loft-plugin.json in', pluginRoot)
+    if (usePrimary && existsSync(legacy)) {
+      console.warn('Using only agent-loft-plugin.json in', pluginRoot)
+    }
     const manifest = readJsonFile(usePrimary ? primary : legacy, 'plugin manifest')
     if (`${manifest.publisher}.${manifest.id}` !== entry.pluginKey) {
       throw new Error(

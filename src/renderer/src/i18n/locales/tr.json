@@ -15038,7 +15038,7 @@
           "title": "Marketplace kaynakları",
           "description": "Marketplace'ler sabitlenmiş Git repository'leridir. Agent Loft, özel repository'ler için mevcut sistem Git kimlik bilgilerinizi kullanır.",
           "urlLabel": "Git URL'si",
-          "urlDescription": "orca-marketplace.json içeren bir HTTPS veya SSH repository URL'si kullanın.",
+          "urlDescription": "agent-loft-catalog.json içeren bir HTTPS veya SSH repository URL'si kullanın.",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git ref",
           "refDescription": "Bir branch, tag veya commit seçin. Her getirilen dizin tam bir commit'te kaydedilir.",

@@ -19,6 +19,8 @@ def _check_hook_owner(script: Path) -> None:
 
 
 _REPOSITORY = "https://github.com/YuZhengYYDS/Agent-Loft"
+# The runtime's catalog index (format 1, the name 1.8.0 stopped reading). Removed from the release.
+_UPSTREAM_MARKETPLACE_SHA256 = "fe8e65d2cc44dab0cdaae1232124f24ccb708c5551c04dd4aa94178cb00485d5"
 _PUBLISHER = "yuzhengyyds"
 _VERIFY_PLUGINS = """
 const {hashPackagedPluginTree, verifyPackagedPluginResources} =
@@ -97,8 +99,7 @@ def prepare_loft_resources(resources: Path, core: Path) -> None:
     """Publish pinned local derivatives. Preserve program bytes and SDK identities."""
     _check_hook_owner(resources / "relay/wsl/wsl-agent-hook-relay.js")
     target = resources / "plugins/launch/orca-marketplace.json"
-    source = core / "resources/plugins/launch/loft-marketplace.json"
-    if target.is_symlink() or target.read_bytes() != source.read_bytes():
+    if target.is_symlink() or sha256(target.read_bytes()).hexdigest() != _UPSTREAM_MARKETPLACE_SHA256:
         raise ValueError("Unexpected packaged plugin marketplace")
     root = target.parent
     pins = json.loads((core / "src/main/plugins/bootstrap/loft-bundles.json").read_bytes())
@@ -120,8 +121,7 @@ def prepare_loft_resources(resources: Path, core: Path) -> None:
         directory.rename(root / key)
         entries.append({"pluginKey": key, "path": key, "contentHash": pin["contentHash"]})
     _write_json(root / "bundled-plugins.json", {"version": 1, "plugins": entries})
-    # The old catalog format allows Git sources only. Keep the required file empty.
-    _write_json(target, {"name": "Agent Loft", "owner": _PUBLISHER, "plugins": []})
+    target.unlink()
     _replace_plugin_sdk(resources, core)
     verify("release")
 

@@ -1,11 +1,9 @@
 import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 import { tmpdir } from 'node:os'
+import type { PluginMarketplace } from '../../../shared/plugins/catalog/plugin-marketplace'
 import {
-  PLUGIN_MARKETPLACE_FILENAME,
-  pluginMarketplaceSchema,
-  type PluginMarketplace
-} from '../../../shared/plugins/catalog/plugin-marketplace'
-import {
+  LEGACY_PLUGIN_CATALOG_FILES,
+  oldCatalogFileMessage,
   PLUGIN_CATALOG_FILENAME,
   pluginCatalogSchema,
   pluginCatalogVersionError
@@ -55,7 +53,7 @@ import type {
 const MARKETPLACE_INDEX_MAX_BYTES = 16 * 1024 * 1024
 // Why its own cap: a catalog repository may hold far more than one plugin, and only its index is read.
 const MARKETPLACE_DOWNLOAD_MAX_BYTES = 512 * 1024 * 1024
-const CATALOG_INDEX_FILENAMES = [PLUGIN_CATALOG_FILENAME, PLUGIN_MARKETPLACE_FILENAME]
+const CATALOG_INDEX_FILENAMES = [PLUGIN_CATALOG_FILENAME, ...LEGACY_PLUGIN_CATALOG_FILES]
 
 export type PluginMarketplaceFetchResult = {
   marketplaceCommit: string
@@ -121,8 +119,8 @@ export async function fetchPluginMarketplace(
   return { marketplaceCommit: commit, marketplace: value.marketplace, images: value.images }
 }
 
-/** Reads only the catalog index blobs, so the rest of the repository is never written out.
- *  Prefers orca-catalog.json; repositories that only publish the frozen v1 file still load. */
+/** Reads only the catalog index blob, so the rest of the repository is never written out.
+ *  A repository that publishes only a <=1.7.x index is refused with the rename hint. */
 async function readMarketplaceAtCommit(
   repository: string,
   commit: string,
@@ -132,12 +130,11 @@ async function readMarketplaceAtCommit(
 ): Promise<{ marketplace: PluginMarketplace; images: Buffer[] }> {
   const options = catalogGitOptions(repository)
   const indexes = await listCatalogObjects(repository, commit, CATALOG_INDEX_FILENAMES)
-  const filename = indexes.get(PLUGIN_CATALOG_FILENAME)
-    ? PLUGIN_CATALOG_FILENAME
-    : PLUGIN_MARKETPLACE_FILENAME
+  const filename = PLUGIN_CATALOG_FILENAME
   const object = indexes.get(filename)
   if (!object) {
-    throw new Error(`${PLUGIN_MARKETPLACE_FILENAME} not found`)
+    const old = LEGACY_PLUGIN_CATALOG_FILES.find((name) => indexes.get(name))
+    throw new Error(old ? oldCatalogFileMessage(old, catalogUrl) : `${filename} not found`)
   }
   await blobFetcher?.fetchObjects([object])
   const bytes = await gitExecFileAsyncBuffer(['cat-file', 'blob', object], {
@@ -306,21 +303,14 @@ export function parsePluginMarketplaceIndex(filename: string, bytes: Buffer): Pl
       `invalid ${filename}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
-  if (filename === PLUGIN_CATALOG_FILENAME) {
-    const tooNew = pluginCatalogVersionError(raw)
-    if (tooNew) {
-      throw new Error(`${filename} ${tooNew}`)
-    }
-    const parsed = pluginCatalogSchema.safeParse(raw)
-    if (!parsed.success) {
-      throw new Error(`invalid ${filename}: ${formatPluginSchemaIssues(parsed.error.issues, raw)}`)
-    }
-    const { name, owner, plugins } = parsed.data
-    return { name, owner, plugins }
+  const tooNew = pluginCatalogVersionError(raw)
+  if (tooNew) {
+    throw new Error(`${filename} ${tooNew}`)
   }
-  const parsed = pluginMarketplaceSchema.safeParse(raw)
+  const parsed = pluginCatalogSchema.safeParse(raw)
   if (!parsed.success) {
     throw new Error(`invalid ${filename}: ${formatPluginSchemaIssues(parsed.error.issues, raw)}`)
   }
-  return parsed.data
+  const { name, owner, plugins } = parsed.data
+  return { name, owner, plugins }
 }

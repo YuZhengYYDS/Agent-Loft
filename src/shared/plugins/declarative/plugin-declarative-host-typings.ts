@@ -7,7 +7,7 @@ import {
 export const ORCA_HOST_TYPINGS_BEGIN = '  // <generated: host methods, from plugin-host-api.ts>'
 export const ORCA_HOST_TYPINGS_END = '  // </generated>'
 
-/** The panel's host methods as `HostMethods`, from the same generator as `.agent-loft/types/orca-host`. */
+/** The panel's host methods as `HostMethods`, from the same generator as `.agent-loft/types/agent-loft-host`. */
 export function renderOrcaHostTypings(): string {
   return [
     ORCA_HOST_TYPINGS_BEGIN,

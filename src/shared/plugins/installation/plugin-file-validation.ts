@@ -62,7 +62,7 @@ export function validatePluginFile(
 export const PLUGIN_FILE_BYTE_ORDER_MARK_ERROR =
   'file starts with a UTF-8 BOM: save as UTF-8 without BOM; older Agent Loft releases cannot read it'
 
-/** Parses agent-loft-plugin.json or orca-catalog.json text the way Orca loads it; throws on invalid JSON. */
+/** Parses agent-loft-plugin.json or agent-loft-catalog.json text the way Agent Loft loads it; throws on invalid JSON. */
 export function parsePluginFileText(text: string): { raw: unknown; errors: string[] } {
   const json = withoutByteOrderMark(text)
   const errors = json === text ? [] : [PLUGIN_FILE_BYTE_ORDER_MARK_ERROR]

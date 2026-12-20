@@ -719,7 +719,7 @@ invalid (`plugin_invalid`), and `3` approval is needed.
 
 ## 5. Publish to a catalog
 
-A catalog is a Git repository with `orca-catalog.json` at its root that lists plugins and pins
+A catalog is a Git repository with `agent-loft-catalog.json` at its root that lists plugins and pins
 each release to an exact commit and file hash, so Orca refuses bytes the catalog did not vouch
 for. Plugins in Orca's official and community catalogs must follow the
 [plugin listing policy](plugin-listing-policy.md), starting with being free to install and use.
@@ -731,7 +731,7 @@ for. Plugins in Orca's official and community catalogs must follow the
    is a subdirectory of its repository. Every field must match
    what Orca finds at install, so paste it rather than writing it by hand. Uncommitted changes are
    not part of the entry.
-2. Add or update the plugin's entry in the catalog's `orca-catalog.json`, newest release first:
+2. Add or update the plugin's entry in the catalog's `agent-loft-catalog.json`, newest release first:
 
    ```json
    {
@@ -759,8 +759,7 @@ for. Plugins in Orca's official and community catalogs must follow the
    directory, and its `contentHash` covers only its files, so commits to sibling plugins never
    change it. Moving a plugin to another directory counts as a different repository.
 
-3. Run `pnpm validate:plugin path/to/catalog` and regenerate the older
-   `orca-marketplace.json` as described in the [catalog reference](plugin-catalog.md#clients-before-format-2).
+3. Run `pnpm validate:plugin path/to/catalog`.
 4. Users add the catalog under Settings → Plugins → ⋯ → **Catalog sources…** with its Git URL and ref.
 
 Users approve a plugin once per level of access. An update from the same repository that asks
@@ -806,7 +805,7 @@ listed as experimental may change. These parts are stable and change only additi
 - the frame API `window.loft` (`api`, `host.call`, `host.has`, `on`, `shell.openExternal`,
   `files.saveAs`, and `document` in custom editors) and the document `version`/`content` shape;
 - theme token names, and theme ids once published (users' settings store them);
-- catalog format 2 (`orca-catalog.json`).
+- catalog format 2 (`agent-loft-catalog.json`).
 
 Experimental; these may still change without a new format:
 

@@ -346,9 +346,15 @@ export const LEGACY_HEADLESS_SECRET_STORE_SERVICE = 'orca-headless-secret-store'
 // --- 14. Reflog message of the local base-branch sync ---------------------------------------------
 export const LEGACY_BASE_SYNC_REFLOG_PREFIX = 'orca: sync '
 
-// --- 15. Plugin SDK name of <=1.7.x plugins (engines key, window global, module), read only to refuse
-// them. Their generated `.orca/{types,shots}` is LEGACY_DOT_DIR.
+// --- 15. Plugin SDK and catalog names of <=1.7.x, read only to refuse them ------------------------
+// The engines key, window global and module name. Generated `.orca/{types,shots}`: LEGACY_DOT_DIR.
 export const LEGACY_PLUGIN_SDK_NAME = 'orca'
+// A catalog repository's index; the second is the frozen catalog format 1 file.
+export const LEGACY_PLUGIN_CATALOG_FILE = 'orca-catalog.json'
+export const LEGACY_PLUGIN_MARKETPLACE_FILE = 'orca-marketplace.json'
+// os.tmpdir() folders of plugin Git fetches; the startup sweep removes stale ones of either name.
+export const LEGACY_PLUGIN_GIT_CLONE_TEMP_PREFIX = 'orca-plugin-git-'
+export const LEGACY_PLUGIN_GIT_LS_REMOTE_TEMP_PREFIX = 'orca-plugin-ls-remote-'
 
 // --- Key derivation, signatures and hashes: renaming one changes keys and ids already stored --------
 export const LEGACY_SECRET_STORE_KEY_INFO = 'orca-headless-secret-store/v1'

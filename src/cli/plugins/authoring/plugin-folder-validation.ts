@@ -12,7 +12,11 @@ import {
   validatePluginInstallContent
 } from '../../../main/plugins/artifacts/plugin-artifact-validation'
 import { validatePluginHostCalls } from '../../../main/plugins/artifacts/plugin-host-call-validation'
-import { PLUGIN_CATALOG_FILENAME } from '../../../shared/plugins/catalog/plugin-catalog'
+import {
+  LEGACY_PLUGIN_CATALOG_FILES,
+  oldCatalogFileMessage,
+  PLUGIN_CATALOG_FILENAME
+} from '../../../shared/plugins/catalog/plugin-catalog'
 import {
   pluginApprovalGrants,
   pluginNeedsCliApproval,
@@ -89,13 +93,22 @@ function resolveTargetFile(target: string): string {
           : legacyManifestMessage(dirname(target))
       )
     }
+    const oldCatalog = LEGACY_PLUGIN_CATALOG_FILES.find((name) => name === basename(target))
+    if (oldCatalog) {
+      throw new Error(oldCatalogFileMessage(oldCatalog, dirname(target)))
+    }
     return target
   }
   const found = [authoringManifestPathSync(target), join(target, PLUGIN_CATALOG_FILENAME)].find(
     (file) => existsSync(file)
   )
   if (!found) {
-    throw new Error(`${target} has no ${PLUGIN_MANIFEST_FILENAME} or ${PLUGIN_CATALOG_FILENAME}`)
+    const oldCatalog = LEGACY_PLUGIN_CATALOG_FILES.find((name) => existsSync(join(target, name)))
+    throw new Error(
+      oldCatalog
+        ? oldCatalogFileMessage(oldCatalog, target)
+        : `${target} has no ${PLUGIN_MANIFEST_FILENAME} or ${PLUGIN_CATALOG_FILENAME}`
+    )
   }
   return found
 }

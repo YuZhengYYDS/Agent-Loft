@@ -1,12 +1,19 @@
 import { existsSync } from 'node:fs'
-import { mkdir, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { runProcess } from '@agent-loft/process-host'
 import { getPackagedAppRoot } from '../../runtime/app-launch/packaged-cli-interpreter'
 import { selectPluginTestNode, type PluginTestNode } from './plugin-test-node'
 import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
-import { PLUGIN_DOT_DIR } from '../../../shared/plugins/manifest/plugin-sdk-names'
+import {
+  OLD_PLUGIN_API_PREFIX,
+  OLD_PLUGIN_ENGINES_MESSAGE,
+  PLUGIN_DOT_DIR,
+  usesOnlyOldPluginEngines
+} from '../../../shared/plugins/manifest/plugin-sdk-names'
+import { authoringManifestPath } from '../../../shared/project-file-paths'
+import { withoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 
 /** Plugin test files `agent-loft plugin test` runs. */
 export const PLUGIN_TEST_FILE = /\.test\.(?:tsx?|mts|jsx?|mjs)$/i
@@ -37,6 +44,19 @@ export function pluginTestingFiles(appRoot = pluginAppRoot()) {
 }
 
 /** Test files under `dir`, plugin-relative with `/`, sorted. */
+/** Why before running: a <=1.7.x plugin's tests would fail on their first old import instead. */
+export async function oldPluginApiReason(dir: string): Promise<string | null> {
+  try {
+    const text = await readFile(await authoringManifestPath(dir), 'utf8')
+    return usesOnlyOldPluginEngines(JSON.parse(withoutByteOrderMark(text)))
+      ? OLD_PLUGIN_ENGINES_MESSAGE
+      : null
+  } catch (error) {
+    const message = error instanceof Error ? error.message : ''
+    return message.startsWith(OLD_PLUGIN_API_PREFIX) ? message : null
+  }
+}
+
 export async function findPluginTestFiles(dir: string): Promise<string[]> {
   const found: string[] = []
   const walk = async (folder: string): Promise<void> => {

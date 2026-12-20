@@ -2,12 +2,15 @@ import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { LOCAL_COMMAND_FLAGS } from '../arguments/args'
 import { PLUGIN_TEMPLATE_NAMES } from '../plugins/authoring/plugin-template-names'
-import { PLUGIN_DEV_HOOK_COMMAND_SPEC, PLUGIN_DEV_REQUEST_COMMAND_SPEC } from './plugin-dev-request'
+import {
+  EXIT_CODES_NOTE,
+  PLUGIN_DEV_EMIT_COMMAND_SPEC,
+  PLUGIN_DEV_INSPECT_COMMAND_SPEC,
+  PLUGIN_DEV_HOOK_COMMAND_SPEC,
+  PLUGIN_DEV_REQUEST_COMMAND_SPEC
+} from './plugin-dev-request'
 
 const TEMPLATES = PLUGIN_TEMPLATE_NAMES.join('|')
-
-const EXIT_CODES_NOTE =
-  'Exit codes: 0 ok, 1 error, 2 the plugin is invalid (plugin_invalid), 3 approval is needed (approval_required or approval_stale).'
 
 export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
   {
@@ -42,7 +45,7 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dir'],
     positionalArgs: ['dir'],
     notes: [
-      'Writes .agent-loft/types/orca/index.d.ts and .agent-loft/types/tsconfig.json; extend it from the plugin tsconfig (`"extends": "./.agent-loft/types/tsconfig.json"`). `.orca/` ignores itself in Git, and Agent Loft skips it when loading a development folder.',
+      'Writes .agent-loft/types/agent-loft/index.d.ts and .agent-loft/types/tsconfig.json; extend it from the plugin tsconfig (`"extends": "./.agent-loft/types/tsconfig.json"`). `.agent-loft/` ignores itself in Git, and Agent Loft skips it when loading a development folder.',
       'The typings match the Agent Loft this CLI belongs to. `agent-loft plugin dev load` rewrites them for folders that use TypeScript or components panels.',
       'Runs on the machine that runs this command; it does not reach the Agent Loft app.',
       EXIT_CODES_NOTE
@@ -82,7 +85,8 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['plugin', 'validate'],
     summary: 'Check a plugin folder, manifest or catalog the way Agent Loft will load it',
-    usage: 'agent-loft plugin validate <dir|agent-loft-plugin.json|orca-catalog.json> [--json]',
+    usage:
+      'agent-loft plugin validate <dir|agent-loft-plugin.json|agent-loft-catalog.json> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'path'],
     positionalArgs: ['path'],
     notes: [
@@ -112,7 +116,7 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'path'],
     positionalArgs: ['path'],
     notes: [
-      'Validates like `agent-loft plugin validate`, then hashes the files of HEAD (not the working tree) the way install does, and prints the `releases` entry to paste into orca-catalog.json, plus the `source.path` when the plugin is a subdirectory of its repository.',
+      'Validates like `agent-loft plugin validate`, then hashes the files of HEAD (not the working tree) the way install does, and prints the `releases` entry to paste into agent-loft-catalog.json, plus the `source.path` when the plugin is a subdirectory of its repository.',
       'Offline; runs only local read-only Git and never runs plugin code. Uncommitted changes are left out, with a note.',
       'Fails with plugin_invalid when the folder is invalid, and with invalid_argument when it is not committed in a Git repository or HEAD has no installable release.',
       EXIT_CODES_NOTE
@@ -270,35 +274,8 @@ export const PLUGIN_RUNTIME_COMMAND_SPECS: CommandSpec[] = [
     ],
     examples: ['agent-loft plugin dev reload', 'agent-loft plugin dev reload ./notes-editor --json']
   },
-  {
-    path: ['plugin', 'dev', 'inspect'],
-    summary: "Open DevTools for a plugin's open panels and editors",
-    usage: 'agent-loft plugin dev inspect <plugin-key> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'plugin'],
-    positionalArgs: ['plugin'],
-    notes: [
-      'Desktop app only: opens one detached DevTools window per open frame. Console errors and uncaught exceptions also reach `agent-loft plugin logs` without it.',
-      EXIT_CODES_NOTE
-    ],
-    examples: ['agent-loft plugin dev inspect acme.notes']
-  },
-  {
-    path: ['plugin', 'dev', 'emit'],
-    summary: "Fire a test event at a development plugin's worker and open panels",
-    usage: 'agent-loft plugin dev emit <dir|plugin-key> <event> [--data <json>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'target', 'event', 'data'],
-    positionalArgs: ['target', 'event'],
-    notes: [
-      "Runs the worker's `loft.events.on` handlers and the plugin's open panels' `loft.on` handlers without the real trigger, under the normal rules: the plugin must be an approved development plugin granted the event's capability. The worker hears it when it lists the event in contributes.events (it starts if it is not running); an open panel hears it once it has subscribed. It is refused when nothing listens.",
-      "--data is the payload as JSON, checked against the event's schema (the host API reference lists them). An unknown event is refused with the list of events.",
-      'Prints `{ pluginKey, event, delivered: { worker, panels } }`: whether the worker got it and how many open panels did. Handler errors go to `agent-loft plugin logs` and `agent-loft plugin dev watch`.',
-      'Installed plugins are refused; load the folder with `agent-loft plugin dev load` first.'
-    ],
-    examples: [
-      'agent-loft plugin dev emit . workspace.created --data \'{"workspaceId":"wt-1","kind":"worktree","path":"/repo","branch":"main"}\'',
-      'agent-loft plugin dev emit acme.notes agent.status.changed --data \'{"workspaceId":null,"paneKey":"p1","state":"done","receivedAt":1}\' --json'
-    ]
-  },
+  PLUGIN_DEV_INSPECT_COMMAND_SPEC,
+  PLUGIN_DEV_EMIT_COMMAND_SPEC,
   PLUGIN_DEV_HOOK_COMMAND_SPEC,
   PLUGIN_DEV_REQUEST_COMMAND_SPEC,
   {

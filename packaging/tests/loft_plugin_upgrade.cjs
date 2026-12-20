@@ -28,7 +28,7 @@ const {
   getUserPluginsDir,
   discoverPlugins
 } = require('./src/main/plugins/discovery/plugin-discovery.ts')
-const { pluginMarketplaceSchema } = require('./src/shared/plugins/catalog/plugin-marketplace.ts')
+const { LEGACY_PLUGIN_CATALOG_FILES } = require('./src/shared/plugins/catalog/plugin-catalog.ts')
 const {
   writePluginLockfile
 } = require('./src/main/plugins/installation/plugin-install-lockfile-store.ts')
@@ -126,10 +126,9 @@ function previousEdition(pin) {
 }
 
 async function check() {
-  assert.deepEqual(
-    pluginMarketplaceSchema.parse(require(join(root, 'orca-marketplace.json'))).plugins,
-    []
-  )
+  for (const file of LEGACY_PLUGIN_CATALOG_FILES) {
+    assert.equal(fs.existsSync(join(root, file)), false, file)
+  }
   for (const entry of require(join(oldRoot, 'bundled-plugins.json')).plugins) {
     assert.ok(fs.existsSync(join(oldRoot, entry.path, LEGACY_PLUGIN_MANIFEST_FILE)))
   }

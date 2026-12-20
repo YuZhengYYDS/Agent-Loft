@@ -8,7 +8,7 @@
 - `AGENT_LOFT plugin types <dir> [--json]`: Write the TypeScript typings for Agent Loft plugins into a plugin folder
 - `AGENT_LOFT plugin test [dir] [--json]`: Run a plugin's own tests on this machine, unsandboxed: only for code you trust
 - `AGENT_LOFT plugin check [dir] [--json]`: Validate a plugin, render each components panel once on this machine (unsandboxed: only for code you trust), and statically check each custom editor
-- `AGENT_LOFT plugin validate <dir|agent-loft-plugin.json|orca-catalog.json> [--json]`: Check a plugin folder, manifest or catalog the way Agent Loft will load it
+- `AGENT_LOFT plugin validate <dir|agent-loft-plugin.json|agent-loft-catalog.json> [--json]`: Check a plugin folder, manifest or catalog the way Agent Loft will load it
 - `AGENT_LOFT plugin inspect <dir> [--json]`: Show what a plugin folder contributes, the access it asks for, and its content hash
 - `AGENT_LOFT plugin release-entry <dir> [--json]`: Print the catalog release entry for a plugin folder's committed HEAD
 - `AGENT_LOFT plugin list [--json]`: List plugins on the Agent Loft host with their status and access level

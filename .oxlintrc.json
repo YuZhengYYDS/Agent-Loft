@@ -556,6 +556,12 @@
       }
     },
     {
+      "files": ["src/shared/legacy/orca-persisted-names.ts"],
+      "rules": {
+        "max-lines": "off"
+      }
+    },
+    {
       "files": ["src/main/runtime/rpc/dispatcher.ts"],
       "rules": {
         "no-restricted-imports": [

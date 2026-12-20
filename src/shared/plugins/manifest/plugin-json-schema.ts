@@ -13,7 +13,7 @@ import {
 // pinned never changes meaning under them.
 export const PLUGIN_SCHEMA_DIRECTORY = 'docs/schemas/plugins'
 export const PLUGIN_MANIFEST_SCHEMA_FILE = 'agent-loft-plugin.v2.schema.json'
-export const PLUGIN_CATALOG_SCHEMA_FILE = 'orca-catalog.v2.schema.json'
+export const PLUGIN_CATALOG_SCHEMA_FILE = 'agent-loft-catalog.v2.schema.json'
 /** Git ref for published schemas; switch to the first v2 release tag when it ships. */
 export const PLUGIN_SCHEMA_GIT_REF = 'main'
 export const PLUGIN_SCHEMA_BASE_URL = 'urn:agent-loft:plugins:'

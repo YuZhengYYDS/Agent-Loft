@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:agent-loft:plugins:orca-catalog.v2.schema.json",
+  "$id": "urn:agent-loft:plugins:agent-loft-catalog.v2.schema.json",
   "title": "Agent Loft plugin catalog",
-  "description": "The orca-catalog.json file that lists installable plugins and their releases.",
+  "description": "The agent-loft-catalog.json file that lists installable plugins and their releases.",
   "type": "object",
   "properties": {
     "$schema": {

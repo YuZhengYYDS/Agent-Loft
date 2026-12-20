@@ -10365,7 +10365,7 @@
           "title": "Origens do catálogo",
           "description": "Repositórios Git que listam plugins",
           "urlLabel": "URL do Git",
-          "urlDescription": "HTTPS ou SSH, com um orca-catalog.json",
+          "urlDescription": "HTTPS ou SSH, com um agent-loft-catalog.json",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Ref do Git",
           "refDescription": "Branch, tag ou commit",
