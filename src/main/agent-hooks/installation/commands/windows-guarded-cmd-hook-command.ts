@@ -6,11 +6,11 @@ import { HOOK_SCRIPT_DOT_DIR_PATTERN } from './hook-script-dot-dirs'
 // trailing slashes, extra colons, or cmd.exe/PowerShell metacharacters.
 const SAFE_WINDOWS_CMD_FILE_PATH = /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*[A-Za-z0-9_.~-]+$/
 const SAFE_WINDOWS_CMD_EXE_PATH = /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*System32\\cmd\.exe$/i
-const SAFE_ORCA_MANAGED_WINDOWS_CMD_PATH = new RegExp(
+const SAFE_LOFT_MANAGED_WINDOWS_CMD_PATH = new RegExp(
   String.raw`^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*${HOOK_SCRIPT_DOT_DIR_PATTERN}\\agent-hooks\\[A-Za-z0-9_.~-]+$`,
   'i'
 )
-const ORCA_AGENT_HOOKS_SEGMENT = new RegExp(
+const LOFT_AGENT_HOOKS_SEGMENT = new RegExp(
   String.raw`(?:^|[\\/])${HOOK_SCRIPT_DOT_DIR_PATTERN}[\\/]agent-hooks[\\/][^\\/\s"']+$`,
   'i'
 )

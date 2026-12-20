@@ -45,7 +45,7 @@ const PI_OVERLAY_SUBDIR_BY_KIND: Record<LegacyOverlayAgentKind, string> = {
 const OPENCODE_PLUGIN_FILE = LOFT_AGENT_CONFIG_NAMES.opencodeStatusPlugin
 const OPENCODE2_PLUGIN_FILE = LOFT_AGENT_CONFIG_NAMES.opencode2StatusPlugin
 // Agent Loft's own entries (either major, file and TUI copy, 1.7.x names too) are never mirrored.
-const ORCA_OPENCODE_PLUGIN_ENTRIES = new Set([
+const LOFT_OPENCODE_PLUGIN_ENTRIES = new Set([
   OPENCODE_STARTUP_PROMPT_PLUGIN_DIRECTORY,
   ...[
     OPENCODE_PLUGIN_FILE,
@@ -57,7 +57,7 @@ const PI_EXTENSION_FILE = PI_STATUS_EXTENSION_FILE
 const PI_AGENT_SUBDIR = 'agent'
 const OMP_MANAGED_STATUS_EXTENSION_DIR = 'omp-managed-status-extension'
 // Bare OMP uses relay-managed status without creating ~/.omp; match the local installer.
-function withOrcaManagedPiExtensionMarker(source: string): string {
+function withLoftManagedPiExtensionMarker(source: string): string {
   return withManagedPiExtensionMarker(source)
 }
 // Select source by launching agent, never disk presence; Pi and OMP share an env key but use different homes.

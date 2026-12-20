@@ -22,10 +22,10 @@ import {
   findActiveJsonNode,
   removeJsonNode
 } from '../../mcp-servers/agent-configs/json-property-removal'
-import { ORCA_OPENCODE_PLUGIN_FILE } from '../../opencode/status-hooks/overlay-dir-names'
-import { ORCA_PI_AGENT_STATUS_EXTENSION_FILE } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
-import { ORCA_PI_PREFILL_EXTENSION_FILE } from '../../pi/managed-extensions/prefill-extension-source'
-import { ORCA_PI_EXTENSION_FILE } from '../../pi/managed-extensions/titlebar-extension-source'
+import { LOFT_OPENCODE_PLUGIN_FILE } from '../../opencode/status-hooks/overlay-dir-names'
+import { LOFT_PI_AGENT_STATUS_EXTENSION_FILE } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
+import { LOFT_PI_PREFILL_EXTENSION_FILE } from '../../pi/managed-extensions/prefill-extension-source'
+import { LOFT_PI_EXTENSION_FILE } from '../../pi/managed-extensions/titlebar-extension-source'
 import { LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT } from '../../../shared/agent-launch/plugins/opencode/opencode-legacy-plugins'
 import {
   isManagedPiExtensionSource,
@@ -45,14 +45,14 @@ type Locations = { homeDir?: string; openCodeConfigDir?: string }
 // Every generated OpenCode plugin reads Orca's hook endpoint variables.
 const OPENCODE_MARKERS = ['AGENT_LOFT_AGENT_HOOK_', 'ORCA_AGENT_HOOK_']
 const OPENCODE_PLUGIN_FILES = [
-  ORCA_OPENCODE_PLUGIN_FILE,
+  LOFT_OPENCODE_PLUGIN_FILE,
   LOFT_AGENT_CONFIG_NAMES.opencode2StatusPlugin,
   ...Object.values(LEGACY_OPENCODE_PLUGIN_FILE_BY_CURRENT)
 ]
 const PI_EXTENSION_FILES = [
-  ORCA_PI_EXTENSION_FILE,
-  ORCA_PI_PREFILL_EXTENSION_FILE,
-  ORCA_PI_AGENT_STATUS_EXTENSION_FILE,
+  LOFT_PI_EXTENSION_FILE,
+  LOFT_PI_PREFILL_EXTENSION_FILE,
+  LOFT_PI_AGENT_STATUS_EXTENSION_FILE,
   ...LEGACY_PI_EXTENSION_FILES
 ]
 const PI_HOMES: readonly { agent: PluginHookAgent; dir: string }[] = [

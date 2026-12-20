@@ -9,7 +9,7 @@ import {
   encodeWindowsPowerShellHookCommand,
   WINDOWS_POWERSHELL_HOOK_SWITCHES
 } from './windows-powershell-hook-launcher'
-import { POSIX_ORCA_PANE_GUARD } from './posix-hook-command'
+import { POSIX_LOFT_PANE_GUARD } from './posix-hook-command'
 import { LOFT_AGENT_HOOKS_FOLDER, LOFT_DOT_DIR } from '../../../../shared/loft-persisted-names'
 
 const MANAGED_SCRIPT_BASE_NAME = /^[A-Za-z0-9_-]+$/

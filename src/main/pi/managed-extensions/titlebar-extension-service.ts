@@ -57,7 +57,7 @@ function toSafeOverlayDirName(ptyId: string): string {
   return createHash('sha256').update(ptyId).digest('hex').slice(0, 32)
 }
 
-export function withOrcaManagedExtensionMarker(source: string): string {
+export function withLoftManagedExtensionMarker(source: string): string {
   return withManagedPiExtensionMarker(source)
 }
 

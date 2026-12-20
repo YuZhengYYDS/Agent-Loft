@@ -207,7 +207,7 @@ function isLoftRuntimeHomeFallback(fallback: string): boolean {
   return match !== null && isLoftPosixFallback(match[1]) && isLoftPosixFallback(match[2])
 }
 
-function isOrcaRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
+function isLoftRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
   const outer = branch.trim().match(RUNTIME_HOME_WINDOWS_BRANCH)
   return (
     outer !== null &&

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { piMcpServersConfig, piMcpServersExtensionSource } from '../../bots/bot-tools-pi'
 import {
   getDefaultPiAgentDir,
-  withOrcaManagedExtensionMarker
+  withLoftManagedExtensionMarker
 } from '../../pi/managed-extensions/titlebar-extension-service'
 import { isManagedPiExtensionSource } from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
 import { LEGACY_PI_MCP_SERVERS_EXTENSION_FILE } from '../../../shared/legacy/orca-persisted-names'

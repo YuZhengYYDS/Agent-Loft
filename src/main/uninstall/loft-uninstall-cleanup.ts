@@ -77,7 +77,7 @@ function hookScriptDirs(homeDir: string): string[] {
   return [getSharedManagedScriptDir(homeDir), join(homeDir, LEGACY_DOT_DIR, 'agent-hooks')]
 }
 
-function isOrcaOwnedCli(status: CliInstallStatus | null): status is CliInstallStatus {
+function isLoftOwnedCli(status: CliInstallStatus | null): status is CliInstallStatus {
   return status !== null && (status.state === 'installed' || status.state === 'stale')
 }
 

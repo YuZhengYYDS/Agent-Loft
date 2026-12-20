@@ -30,7 +30,7 @@ import {
   safeRemoveOverlay
 } from '../pty/scrollback/overlay-mirror'
 
-const ORCA_MIMOCODE_PLUGIN_FILE = LOFT_AGENT_CONFIG_NAMES.mimocodeStatusPlugin
+const LOFT_MIMOCODE_PLUGIN_FILE = LOFT_AGENT_CONFIG_NAMES.mimocodeStatusPlugin
 const MIMOCODE_HOOKS_DIR = 'mimocode-hooks'
 const PLUGIN_ONLY_CONFIG_DIR = 'config'
 const SOURCE_CONFIG_OVERLAYS_DIR = 'config-overlays'
@@ -72,7 +72,7 @@ function mirrorConfigDir(sourceConfigDir: string, targetConfigDir: string): void
       }
       for (const pluginName of readdirSync(sourcePath)) {
         if (
-          pluginName !== ORCA_MIMOCODE_PLUGIN_FILE &&
+          pluginName !== LOFT_MIMOCODE_PLUGIN_FILE &&
           pluginName !== LEGACY_MIMOCODE_STATUS_PLUGIN_FILE
         ) {
           mirrorInto(join(sourcePath, pluginName), overlayPlugins, pluginName)

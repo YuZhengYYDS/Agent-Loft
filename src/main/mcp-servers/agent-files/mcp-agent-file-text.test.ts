@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { legacyMcpAgentFileMarkers, mcpAgentFileMarkers } from './mcp-agent-file-entry'
 import {
   hasOwnTomlBlock,
-  withOrcaEntries,
-  withoutOrcaEntries,
+  withLoftEntries,
+  withoutLoftEntries,
   type McpAgentFileEdit
 } from './mcp-agent-file-text'
 
@@ -23,16 +23,16 @@ describe("Grok's MCP block written by 1.7.x", () => {
     const text = `${user}\n${legacy.startMarker}\n[mcp_servers.old]\ncommand = "x"\n${legacy.endMarker}\n`
     expect(hasOwnTomlBlock(edit, text)).toBe(true)
 
-    const stripped = withoutOrcaEntries(edit, text, {}, new Map(), false)
+    const stripped = withoutLoftEntries(edit, text, {}, new Map(), false)
     expect(stripped.trimEnd()).toBe(user.trimEnd())
-    const written = withOrcaEntries(edit, stripped, new Map([['loft', entry]]))!
+    const written = withLoftEntries(edit, stripped, new Map([['loft', entry]]))!
     expect(written.startsWith(user)).toBe(true)
     expect(written).not.toContain(legacy.startMarker)
     expect(written).toContain(edit.markers.startMarker)
 
-    const again = withOrcaEntries(
+    const again = withLoftEntries(
       edit,
-      withoutOrcaEntries(edit, written, {}, new Map(), false),
+      withoutLoftEntries(edit, written, {}, new Map(), false),
       new Map([['loft', entry]])
     )
     expect(again).toBe(written)
