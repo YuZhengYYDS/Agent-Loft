@@ -16,6 +16,7 @@ import { spawnLocalBridgeChannel, startEchoServer } from './loftd-stdio-bridge-t
 import { LOFTD_WINDOWS_HOST_SCRIPT } from '../host-state/loftd-windows-host-script'
 
 import type { RemoteCommandChannel } from '../install/remote-install-transport'
+import { LEGACY_LOFTD_REMOTE_DIR } from '../install/remote-install-root'
 
 const POSIX = process.platform !== 'win32'
 let echo: { server: Server; port: number }
@@ -60,10 +61,10 @@ async function roundTrip(
   return Buffer.concat(received)
 }
 
-function posixHome(withRuntime: boolean): string {
+function posixHome(withRuntime: boolean, installRoot = '.agent-loft-remote'): string {
   const home = mkdtempSync(join(scratch, 'home-'))
   if (withRuntime) {
-    const bin = join(home, '.agent-loft-remote', 'runtimes', 'node-abc', 'bin')
+    const bin = join(home, installRoot, 'runtimes', 'node-abc', 'bin')
     mkdirSync(bin, { recursive: true })
     symlinkSync(process.execPath, join(bin, 'node'))
   }
@@ -80,6 +81,16 @@ describe.runIf(POSIX)('the POSIX stdio bridge command', () => {
         ...process.env,
         HOME: home
       }
+    )
+    expect((await roundTrip(channel, 'raw')).equals(PAYLOAD)).toBe(true)
+  })
+
+  it('reaches a 1.7.x install on the Node in its own install root, before the 1.8.0 takeover', async () => {
+    const home = posixHome(true, LEGACY_LOFTD_REMOTE_DIR)
+    const channel = spawnLocalBridgeChannel(
+      '/bin/sh',
+      ['-c', loftdPosixStdioBridgeCommand(echo.port)],
+      { ...process.env, HOME: home }
     )
     expect((await roundTrip(channel, 'raw')).equals(PAYLOAD)).toBe(true)
   })
