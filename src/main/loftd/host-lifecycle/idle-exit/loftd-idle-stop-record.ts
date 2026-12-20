@@ -10,6 +10,7 @@ import {
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
 import type { OrcadIdleExitEvidence } from './loftd-idle-exit-monitor'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
+import { LEGACY_LOFTD_IDLE_STOP_KIND } from '../../../../shared/legacy/orca-persisted-names'
 
 const RECORD_MAX_BYTES = 16 * 1024
 
@@ -24,7 +25,7 @@ export function writeOrcadIdleStopRecord(
 ): void {
   const record: OrcadIdleStopRecord = {
     schemaVersion: 1,
-    kind: 'orcad_idle_stop',
+    kind: LEGACY_LOFTD_IDLE_STOP_KIND,
     pid: process.pid,
     version,
     quietSince: new Date(evidence.quietSince).toISOString(),

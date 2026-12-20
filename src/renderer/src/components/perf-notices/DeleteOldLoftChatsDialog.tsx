@@ -27,6 +27,7 @@ import { getDeleteOrcaChatsSearchEntry } from '../settings/agents/behavior/delet
 import { getSettingsTitleTargetId } from '../settings/section-layout/settings-target-highlight'
 import { perfNoticeToastId } from './perf-notice-toast'
 import { appStoreActions } from '@/store/actions'
+import { LEGACY_CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/legacy/orca-persisted-names'
 
 function openCleanupSetting(): void {
   const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
@@ -56,7 +57,7 @@ export async function requestOldOrcaChatDeletion(previewId: string): Promise<Old
 
 async function deleteOldChats(previewId: string): Promise<void> {
   const options = {
-    id: perfNoticeToastId('orca-chat-history'),
+    id: perfNoticeToastId(LEGACY_CHAT_HISTORY_PERF_NOTICE),
     duration: Infinity,
     closeButton: true,
     dismissible: true,

@@ -1,6 +1,7 @@
 // Share stable upsert/optimistic-send keys; percent-encode components before joining to prevent delimiter collisions.
 
 import type { AgentJournalItemIdentity } from './agent-session-journal-identity'
+import { LEGACY_JOURNAL_ITEM_PROVIDER } from '../../legacy/orca-persisted-names'
 
 const KEY_DELIMITER = ':'
 const VERBATIM_BOUNDED_COMPONENT_TAG = '%FF'
@@ -107,8 +108,8 @@ export function agentJournalItemKey(identity: AgentJournalItemIdentity): string 
   if (identity.provider === 'claude') {
     return ['claude', encodePart(identity.sessionId), encodePart(identity.uuid)].join(KEY_DELIMITER)
   }
-  if (identity.provider === 'orca') {
-    return ['orca', encodePart(identity.clientMessageId)].join(KEY_DELIMITER)
+  if (identity.provider === LEGACY_JOURNAL_ITEM_PROVIDER) {
+    return [LEGACY_JOURNAL_ITEM_PROVIDER, encodePart(identity.clientMessageId)].join(KEY_DELIMITER)
   }
   return [
     'legacy',
@@ -120,7 +121,7 @@ export function agentJournalItemKey(identity: AgentJournalItemIdentity): string 
 
 /** Key for the pre-dispatch submission placeholder, before any provider echo. */
 export function agentJournalSubmissionKey(clientMessageId: string): string {
-  return agentJournalItemKey({ provider: 'orca', clientMessageId })
+  return agentJournalItemKey({ provider: LEGACY_JOURNAL_ITEM_PROVIDER, clientMessageId })
 }
 
 /** Recover identity from a client-held key for revision upserts such as approval answers. Percent-encode components; tag raw values imitating bounded components in the encoded domain. */
@@ -154,7 +155,7 @@ export function parseAgentJournalItemKey(key: string): AgentJournalItemIdentity 
       preserveExactKey
     )
   }
-  if (provider === 'orca' && rest.length === 1) {
+  if (provider === LEGACY_JOURNAL_ITEM_PROVIDER && rest.length === 1) {
     return parsedIdentity({ provider, clientMessageId: rest[0] as string }, key, preserveExactKey)
   }
   if (provider === 'legacy' && rest.length === 3) {

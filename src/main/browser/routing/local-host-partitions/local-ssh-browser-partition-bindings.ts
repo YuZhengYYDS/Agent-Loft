@@ -10,8 +10,9 @@ import {
 import { isBrowserRoutePartitionRetainedByAnyOwner } from '../partitions/browser-route-partition-retention'
 import { releaseEvictedBrowserRoutePartitionStorage } from '../partitions/browser-route-partition-storage-dependencies'
 import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
+import { LEGACY_LOCAL_SSH_BROWSER_IDENTITY_TAG } from '../../../../shared/legacy/orca-persisted-names'
 
-const AUTHORITY_CONNECTION_IDENTITY_TAG = 'orca-local-ssh-browser'
+const AUTHORITY_CONNECTION_IDENTITY_TAG = LEGACY_LOCAL_SSH_BROWSER_IDENTITY_TAG
 const AUTHORITY_CONNECTION_IDENTITY_VERSION = 1
 
 // Keep the identity stable across restarts to preserve cookies.

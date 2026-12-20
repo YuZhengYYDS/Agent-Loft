@@ -9,9 +9,10 @@ import { readFile, rm } from 'node:fs/promises'
 import { profileStateRoot } from '../bots/profile-state-root'
 import { join } from 'node:path'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
+import { LEGACY_MINIMAX_COOKIE_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
 
 const MINIMAX_COOKIE_FILE = 'minimax-session-cookie.enc'
-export const COOKIE_ENVELOPE_PREFIX = 'orca-minimax-cookie:v1:'
+export const COOKIE_ENVELOPE_PREFIX = LEGACY_MINIMAX_COOKIE_ENVELOPE
 let cachedMiniMaxCookie: string | null = null
 let warnedMiniMaxCookieStatusHardenFailure = false
 
@@ -152,7 +153,9 @@ export async function saveMiniMaxSessionCookie(cookie: string): Promise<void> {
       cachedMiniMaxCookie = trimmed
       return
     }
-    if (process.platform === 'darwin') throw new Error('secrets_unavailable: refusing plaintext storage')
+    if (process.platform === 'darwin') {
+      throw new Error('secrets_unavailable: refusing plaintext storage')
+    }
     console.warn(
       '[minimax] safeStorage encryption unavailable — storing MiniMax cookie in plaintext'
     )

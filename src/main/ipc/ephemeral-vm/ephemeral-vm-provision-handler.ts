@@ -33,11 +33,12 @@ import {
   pickEphemeralVmFailureCode,
   type EphemeralVmFailure
 } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-failure-copy'
+import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../../shared/legacy/orca-persisted-names'
 
 export type EphemeralVmProvisionIpcResult =
   | {
       ok: true
-      connectionType: 'orca-server'
+      connectionType: typeof LEGACY_EPHEMERAL_VM_CONNECTION_TYPE
       runtime: EphemeralVmProvisionedRuntimeRecord
       environment: PublicKnownRuntimeEnvironment
       stderr: string
@@ -253,7 +254,7 @@ export async function handleEphemeralVmProvision(
     )
     return {
       ok: true,
-      connectionType: 'orca-server',
+      connectionType: LEGACY_EPHEMERAL_VM_CONNECTION_TYPE,
       runtime,
       environment: redactRuntimeEnvironment(environment),
       stderr: redactEphemeralVmRecipeDiagnosticText(result.start.stderr),

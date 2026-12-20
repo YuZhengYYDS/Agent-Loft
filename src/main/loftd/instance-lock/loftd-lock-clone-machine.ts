@@ -4,6 +4,7 @@ import process from 'node:process'
 import { ORCA_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
 import type { OrcadPeerMachine } from './loftd-lock-holder-locality'
 import { currentLinuxBootStartedAtMs } from '../../persistence/profile-state/access/profile-state-access-identity'
+import type { LEGACY_LOFTD_LOCK_ROLE } from '../../../shared/legacy/orca-persisted-names'
 
 const CLONE_MACHINE_ID_HINT =
   'Machines cloned from one image share /etc/machine-id, so Orca cannot tell them apart. If the Orca ' +
@@ -80,7 +81,7 @@ export function startOrcadLockHeartbeat(beat: () => void): () => void {
   return () => clearInterval(heartbeat)
 }
 
-export function orcadCloneMachineHint(role: 'orcad' | 'desktop'): string {
+export function orcadCloneMachineHint(role: typeof LEGACY_LOFTD_LOCK_ROLE | 'desktop'): string {
   const ownData = role === 'desktop' ? '' : ` ${CLONE_OWN_DATA_HINT}`
   return `${CLONE_MACHINE_ID_HINT}${ownData}`
 }

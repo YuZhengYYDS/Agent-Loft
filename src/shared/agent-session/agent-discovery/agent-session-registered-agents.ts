@@ -9,6 +9,7 @@ import {
   MANAGED_RUNTIME_INSTALL_RUNTIME_CAPABILITY,
   managedRuntimeRetired
 } from '../../agent-launch/installation/managed-runtime-install'
+import { LEGACY_APPROVAL_ENFORCEMENT } from '../../legacy/orca-persisted-names'
 
 export const AGENT_SESSION_AGENTS_METHOD = 'agentSession.agents'
 
@@ -49,9 +50,12 @@ const registeredAgentSchema = lazyZodSchema(() =>
         .optional()
         .default('queue'),
       // `orca` claims only that Orca answers the agent's requests, never that it confines the agent.
-      approvalEnforcement: openEnum(['provider', 'orca'] as const, 'orca')
+      approvalEnforcement: openEnum(
+        ['provider', LEGACY_APPROVAL_ENFORCEMENT] as const,
+        LEGACY_APPROVAL_ENFORCEMENT
+      )
         .optional()
-        .default('orca')
+        .default(LEGACY_APPROVAL_ENFORCEMENT)
     }),
     // A false from a host reads as absent, so the row keeps the detection-based offer.
     managedRuntime: z.literal(true).optional().catch(undefined)

@@ -383,6 +383,73 @@ export const LEGACY_PLUGIN_MARKETPLACE_SOURCE_DOMAIN = 'orca-plugin-marketplace-
 export const LEGACY_HOST_INSTANCE_DOMAIN = 'orca-host-instance\0'
 export const LEGACY_UNPACKED_EXTENSION_DOMAIN = 'orca-unpacked:'
 export const LEGACY_LINEAR_CREATE_DOMAIN = 'orca-linear-create:'
+// Claude conversation and prompt UUIDs derived from a chat id; Claude stores the conversations.
+export const LEGACY_CLAUDE_SESSION_UUID_PREFIX = 'orca-claude:'
+export const LEGACY_CLAUDE_PROMPT_UUID_DOMAIN = 'orca-claude:prompt'
+export const LEGACY_AGENT_SESSION_CLAIM_DOMAIN = 'orca-agent-session-claim-v1'
+export const LEGACY_AGENT_SESSION_WORKTREE_CLAIM_DOMAIN = 'orca-agent-session-worktree-v1'
+// Plugin and catalog approvals are bound to these digests.
+export const LEGACY_PLUGIN_APPROVAL_DOMAIN = 'orca-plugin-approval-v1'
+export const LEGACY_PLUGIN_CATALOG_APPROVAL_DOMAIN = 'orca-plugin-catalog-approval-v1'
+// Browser route partition names, binding fingerprints and storage scopes (the logins they hold).
+export const LEGACY_BROWSER_ROUTE_PARTITION_DOMAIN = 'orca-browser-route-partition'
+export const LEGACY_BROWSER_ROUTE_BINDING_DOMAIN = 'orca-browser-route-partition-binding'
+export const LEGACY_BROWSER_ROUTE_SCOPE_DOMAIN = 'orca-browser-route-partition-scope'
+export const LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT = 'orca-profile'
+export const LEGACY_BROWSER_HOST_STORAGE_IDENTITY_TAG = 'orca-browser-execution-host-storage'
+export const LEGACY_LOCAL_SSH_BROWSER_IDENTITY_TAG = 'orca-local-ssh-browser'
+export const LEGACY_PROFILE_MOVE_DOMAINS_DOMAIN = 'orca-profile-move-domains-v2:'
+export const LEGACY_JOURNAL_PREFIX_HASH_DOMAIN = 'orca-journal-prefix-v1'
+// A journal item Agent Loft minted before any provider echo; part of the stored item key.
+export const LEGACY_JOURNAL_ITEM_PROVIDER = 'orca'
+// Bot kickoff fingerprints of chats created by <=1.6.5.
+export const LEGACY_BOT_KICKOFF = 'Orca: you were just created. Start your first-run setup.'
+export const LEGACY_BOT_KICKOFF_SKILL_REFERENCE = 'skills get orca-cli --reference $1`$2'
+// Cloud and phone features removed in 1.7.1 (M6 decides whether the code goes).
+export const LEGACY_CONNECT_LOGIN_SEAL_INFO = 'orca connect login v1'
+export const LEGACY_MOBILE_E2EE_PROTOCOL = 'orca-mobile-e2ee'
+export const LEGACY_MOBILE_E2EE_V2_SALT_LABEL = 'orca-mobile-e2ee/v2/salt\0'
+export const LEGACY_MOBILE_E2EE_V2_SESSION_LABEL = 'orca-mobile-e2ee/v2/session\0'
+
+// --- Stored format and envelope markers ------------------------------------------------------------
+// Sealed credential files: `<prefix>encrypted:<base64>` or `<prefix>plaintext:<text>`.
+export const LEGACY_COMPOSIO_API_KEY_ENVELOPE = 'orca-composio-api-key:v1:'
+export const LEGACY_DEEPSEEK_API_KEY_ENVELOPE = 'orca-deepseek-api-key:v1:'
+export const LEGACY_MINIMAX_API_KEY_ENVELOPE = 'orca-minimax-api-key:v1:'
+export const LEGACY_MINIMAX_COOKIE_ENVELOPE = 'orca-minimax-cookie:v1:'
+export const LEGACY_OPENCODE_GO_API_KEY_ENVELOPE = 'orca-opencode-go-api-key:v1:'
+export const LEGACY_OPENAI_COMPATIBLE_SPEECH_ENVELOPE = 'orca-openai-compatible-speech:v1:'
+export const LEGACY_ZCODE_PLAN_API_KEY_ENVELOPE = 'orca-zcode-plan-api-key:v1:'
+export const LEGACY_BROWSER_PASSWORD_VAULT_FORMAT = 'orca-browser-passwords-v1'
+export const LEGACY_BROWSER_COOKIE_SNAPSHOT_FORMAT = 'orca-browser-session-cookies-v1'
+export const LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT = 'orcad-host-key-v1'
+// The reason in `.git/worktrees/<name>/locked` while a worktree is being prepared.
+export const LEGACY_WORKTREE_CREATE_PREPARATION_LOCK_PREFIX = 'orca-create-preparation:v1:'
+
+// --- Persisted and cross-version enum values -------------------------------------------------------
+// Host lifecycle records that clients older than the writing slot read (M2b, M7).
+export const LEGACY_LOFTD_STOP_COMPLETION_KIND = 'orcad_managed_stop_completion'
+export const LEGACY_LOFTD_STOP_RETIREMENT_KIND = 'orcad_managed_stop_retirement'
+export const LEGACY_LOFTD_STOP_COMPLETED_KIND = 'orcad_managed_stop_completed'
+export const LEGACY_LOFTD_STOP_DECISION_KIND = 'orcad_managed_stop_decision'
+export const LEGACY_LOFTD_STOP_CANCELLATION_KIND = 'orcad_managed_stop_cancellation'
+export const LEGACY_LOFTD_IDLE_STOP_KIND = 'orcad_idle_stop'
+export const LEGACY_LOFTD_LOCK_ROLE = 'orcad'
+export const LEGACY_LOFTD_PROFILE_STATE_READY = 'orca_profile_state_ready'
+// Values in profile files and settings.
+export const LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN = 'orca'
+export const LEGACY_EPHEMERAL_VM_CHECKOUT_MODE = 'orca-worktree'
+export const LEGACY_EPHEMERAL_VM_CONNECTION_TYPE = 'orca-server'
+export const LEGACY_CONNECTOR_SHARE_SOURCE = 'orca'
+export const LEGACY_EXTERNAL_CONVERSATION_TURN = 'orca'
+export const LEGACY_LINEAR_MODE = 'in-orca'
+export const LEGACY_CHAT_HISTORY_PERF_NOTICE = 'orca-chat-history'
+// Sent across versions: a structured agent's approval owner, and the CLI command names a 1.7.x
+// worker environment may run (`orca` and `orca-ide` are still the Linux and Windows names).
+export const LEGACY_APPROVAL_ENFORCEMENT = 'orca'
+export const LEGACY_CLI_COMMAND = 'orca'
+export const LEGACY_IDE_CLI_COMMAND = 'orca-ide'
+export const LEGACY_DEV_CLI_COMMAND = 'orca-dev'
 
 // --- Wire names of relays already running on remote hosts --------------------------------------
 // src/main/ssh/legacy-relay talks only to relay.js processes Orca <=1.4.224 started; no version

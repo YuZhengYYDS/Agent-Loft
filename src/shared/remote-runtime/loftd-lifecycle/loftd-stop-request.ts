@@ -2,6 +2,13 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { openEnum } from '../../validation/zod-salvage'
+import {
+  LEGACY_LOFTD_STOP_CANCELLATION_KIND,
+  LEGACY_LOFTD_STOP_COMPLETED_KIND,
+  LEGACY_LOFTD_STOP_COMPLETION_KIND,
+  LEGACY_LOFTD_STOP_DECISION_KIND,
+  LEGACY_LOFTD_STOP_RETIREMENT_KIND
+} from '../../legacy/orca-persisted-names'
 
 /** Plain request in the slot directory: the same graceful stop as SIGTERM. */
 export const ORCAD_STOP_REQUEST_FILENAME = '.orcad-stop-request'
@@ -73,7 +80,7 @@ export const OrcadDaemonRetirementVerdictSchema = lazyZodSchema(() => z.enum(RET
 export const OrcadManagedStopCompletionSchema = lazyZodSchema(() =>
   z.object({
     ...OrcadManagedStopRequestSchema.shape,
-    kind: z.literal('orcad_managed_stop_completion'),
+    kind: z.literal(LEGACY_LOFTD_STOP_COMPLETION_KIND),
     verdict: openEnum(STOP_VERDICTS, 'unverifiable'),
     receiptPersisted: z.boolean(),
     /** For a request that asked to retire the daemon, the outcome its receipt recorded. */
@@ -85,7 +92,7 @@ export const OrcadManagedStopCompletionSchema = lazyZodSchema(() =>
 export const OrcadDaemonRetirementRecordSchema = lazyZodSchema(() =>
   z.strictObject({
     schemaVersion: z.literal(1),
-    kind: z.literal('orcad_managed_stop_retirement'),
+    kind: z.literal(LEGACY_LOFTD_STOP_RETIREMENT_KIND),
     request: OrcadManagedStopRequestSchema,
     retirement: OrcadDaemonRetirementVerdictSchema,
     liveSessions: z.number().int().nonnegative().nullable(),
@@ -96,7 +103,7 @@ export const OrcadDaemonRetirementRecordSchema = lazyZodSchema(() =>
 export const OrcadCompletedStopReceiptSchema = lazyZodSchema(() =>
   z.strictObject({
     schemaVersion: z.literal(1),
-    kind: z.literal('orcad_managed_stop_completed'),
+    kind: z.literal(LEGACY_LOFTD_STOP_COMPLETED_KIND),
     request: OrcadManagedStopRequestSchema,
     exitedAt: z.iso.datetime({ offset: true }),
     /** Present only when the request asked to retire the daemon. */
@@ -118,7 +125,7 @@ export const ORCAD_STOP_REQUESTS_CAPABILITY = 1
 export const OrcadManagedStopDecisionSchema = lazyZodSchema(() =>
   z.strictObject({
     schemaVersion: z.literal(1),
-    kind: z.literal('orcad_managed_stop_decision'),
+    kind: z.literal(LEGACY_LOFTD_STOP_DECISION_KIND),
     request: OrcadManagedStopRequestSchema,
     decision: z.enum(['dispatched', 'canceled'])
   })
@@ -128,7 +135,7 @@ export const OrcadManagedStopDecisionSchema = lazyZodSchema(() =>
 export const OrcadManagedStopCancellationSchema = lazyZodSchema(() =>
   z.object({
     ...OrcadManagedStopRequestSchema.shape,
-    kind: z.literal('orcad_managed_stop_cancellation'),
+    kind: z.literal(LEGACY_LOFTD_STOP_CANCELLATION_KIND),
     // Unknown degrades to `dispatched`: the caller then awaits exit rather than assume a cancel.
     outcome: openEnum(['canceled', 'dispatched'], 'dispatched')
   })

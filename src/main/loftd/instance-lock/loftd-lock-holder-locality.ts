@@ -7,6 +7,7 @@ import {
   orcadStaleLockReclaimCommand,
   type OrcadReclaimHintRuntime
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim'
+import type { LEGACY_LOFTD_LOCK_ROLE } from '../../../shared/legacy/orca-persisted-names'
 
 /** Match machine identity, then legacy boot identity; identity-less records require local-only storage. */
 export function orcadLockHolderLocality(
@@ -60,7 +61,7 @@ export function orcadLockHolderUnverifiableError(lock: {
   holder: string
   foreign: boolean
   /** The holder runs on another machine that reports this machine-id. */
-  cloneMachine?: { role: 'orcad' | 'desktop' }
+  cloneMachine?: { role: typeof LEGACY_LOFTD_LOCK_ROLE | 'desktop' }
   dataRoot: string
   lockPath: string
   /** Managed hosts may lack launchers on PATH, so name this runtime/entry in reclaim hints. */

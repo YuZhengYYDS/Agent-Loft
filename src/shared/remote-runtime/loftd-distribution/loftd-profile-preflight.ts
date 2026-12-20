@@ -1,5 +1,6 @@
 // Build scripts load this file as raw .ts under Node, so it imports nothing but zod.
 import { z } from 'zod'
+import { LEGACY_LOFTD_PROFILE_STATE_READY } from '../../legacy/orca-persisted-names'
 
 export const ORCAD_PROFILE_PREFLIGHT_FLAG = '--orcad-profile-state-preflight'
 export const ORCAD_STARTUP_PREFLIGHT_FLAG = '--orcad-startup-preflight'
@@ -18,7 +19,7 @@ export type OrcadPreflightRuntimeIdentity = {
 }
 
 export const orcadProfilePreflightResponseSchema = z.object({
-  type: z.literal('orca_profile_state_ready'),
+  type: z.literal(LEGACY_LOFTD_PROFILE_STATE_READY),
   nonce: z.string().uuid(),
   runtime: z.enum(ORCAD_PREFLIGHT_RUNTIMES),
   runtimeVersion: z.string().min(1),

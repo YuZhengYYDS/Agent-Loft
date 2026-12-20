@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { LEGACY_LINEAR_MODE } from '../../legacy/orca-persisted-names'
 
 /** Strict state behind ui.set’s field catch: a future key drops the whole state while reporting success.
  * Only add cross-version state here; per-device view preferences belong in local storage. */
@@ -10,7 +11,7 @@ export const TaskResumeState = lazyZodSchema(() =>
       githubItemsPreset: z.string().nullable().optional(),
       githubItemsQuery: z.string().optional(),
       githubProjectHiddenFieldIdsByView: z.record(z.string(), z.array(z.string())).optional(),
-      linearMode: z.enum(['issues', 'projects', 'views', 'in-orca']).optional(),
+      linearMode: z.enum(['issues', 'projects', 'views', LEGACY_LINEAR_MODE]).optional(),
       linearPreset: z.enum(['assigned', 'created', 'all', 'completed']).optional(),
       linearQuery: z.string().optional(),
       linearContext: z

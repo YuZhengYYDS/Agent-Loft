@@ -5,8 +5,9 @@ import { isBrowserRoutePartition } from '../../routing/partitions/browser-route-
 import { getSecretStore, hasSecretStore } from '../../../../shared/secure-storage/secret-store'
 import { writeSecureFile } from '../../../../shared/secure-storage/secure-file'
 import { isValidCdpCookie, type CdpCookie } from '../browser-cdp-cookie'
+import { LEGACY_BROWSER_COOKIE_SNAPSHOT_FORMAT } from '../../../../shared/legacy/orca-persisted-names'
 
-const SNAPSHOT_FORMAT = 'orca-browser-session-cookies-v1'
+const SNAPSHOT_FORMAT = LEGACY_BROWSER_COOKIE_SNAPSHOT_FORMAT
 const SNAPSHOT_DIRECTORY = 'browser-session-cookies'
 const ROUTE_SNAPSHOT_DIRECTORY = 'route-partitions'
 const MAX_ALTERNATE_SNAPSHOTS = 3
@@ -167,7 +168,10 @@ function unsealSnapshot(sealed: Buffer): unknown {
 function keychainSealsAndOpens(): boolean {
   try {
     const store = getSecretStore()
-    if (!['host-key', 'os-keychain'].includes(store.describeSealing?.().kind ?? '') || store.mockKeychain?.() === true) {
+    if (
+      !['host-key', 'os-keychain'].includes(store.describeSealing?.().kind ?? '') ||
+      store.mockKeychain?.() === true
+    ) {
       return false
     }
     const probe = 'orca-browser-session-cookies-probe'

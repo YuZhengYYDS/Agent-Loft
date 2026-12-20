@@ -19,6 +19,8 @@ import {
 import { translate } from '@/i18n/i18n'
 import { ephemeralVmErrorText } from '@/runtime/ephemeral-vm/ephemeral-vm-error-copy'
 import { assertRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
+import type { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../../../shared/legacy/orca-persisted-names'
+import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../../../shared/legacy/orca-persisted-names'
 
 export type PrepareEphemeralVmWorkspaceTargetArgs = {
   repoId: string
@@ -38,7 +40,7 @@ export type PrepareEphemeralVmWorkspaceTargetResult =
       ok: true
       setup: ProjectHostSetupResult
       runtimeId: string
-      checkoutMode: 'orca-worktree' | 'provisioned-root'
+      checkoutMode: typeof LEGACY_EPHEMERAL_VM_CHECKOUT_MODE | 'provisioned-root'
       environmentId?: string
       expectedRefHead?: string
       stderr: string
@@ -170,7 +172,7 @@ function recipeWorkspaceHost(provisioned: ProvisionedVm): {
   hostId: ExecutionHostId
   environmentId?: string
 } {
-  if (provisioned.connectionType === 'orca-server') {
+  if (provisioned.connectionType === LEGACY_EPHEMERAL_VM_CONNECTION_TYPE) {
     const environmentId = provisioned.environment.id
     return { hostId: toRuntimeExecutionHostId(environmentId), environmentId }
   }

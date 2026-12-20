@@ -1,8 +1,9 @@
 import { createEncryptedApiKeyFileStore } from '../../credentials/encrypted-api-key-file-store'
+import { LEGACY_OPENCODE_GO_API_KEY_ENVELOPE } from '../../../shared/legacy/orca-persisted-names'
 
 const store = createEncryptedApiKeyFileStore({
   fileName: 'opencode-go-api-key.enc',
-  envelopePrefix: 'orca-opencode-go-api-key:v1:',
+  envelopePrefix: LEGACY_OPENCODE_GO_API_KEY_ENVELOPE,
   providerLabel: 'OpenCode Go',
   logScope: 'opencode-go'
 })

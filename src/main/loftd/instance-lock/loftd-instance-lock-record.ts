@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { readBoundedLockFile } from './loftd-instance-lock-reclaim'
+import { LEGACY_LOFTD_LOCK_ROLE } from '../../../shared/legacy/orca-persisted-names'
 
 const OrcadLockRecordSchema = lazyZodSchema(() =>
   z.object({
@@ -15,7 +16,7 @@ const OrcadLockRecordSchema = lazyZodSchema(() =>
     acquiredAt: z.iso.datetime({ offset: true }),
     nonce: z.string().min(1).max(255),
     /** Older pre-desktop-sharing records omit role. */
-    role: z.enum(['orcad', 'desktop']).optional(),
+    role: z.enum([LEGACY_LOFTD_LOCK_ROLE, 'desktop']).optional(),
     /** Shared homes require machine identity: foreign PIDs establish no local liveness. */
     machineIdentity: z.string().min(1).max(255).optional().catch(undefined),
     /** Optional legacy-compatible hostname for stale-lock reclaim hints. */

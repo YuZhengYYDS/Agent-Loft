@@ -6,14 +6,15 @@ import { allowsPlaintextOrcaCloudSession } from '../cloud-auth/profile-cloud-aut
 import { localWarning } from '../../host/local-vault'
 import type { OrcaCloudSession, OrcaCloudSessionReadResult } from './profile-cloud-session-store'
 import type { OrcaCloudOrgSummary } from '../../../shared/loft-profiles/loft-profiles'
+import { LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT } from '../../../shared/legacy/orca-persisted-names'
 
 // orcad's host-key seal gets its own tag so a data folder shared with a desktop fails clearly, not as a decrypt error.
-type SealedSessionFormat = 'electron-safe-storage-v1' | 'orcad-host-key-v1'
+type SealedSessionFormat = 'electron-safe-storage-v1' | typeof LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT
 
 export function sealedSessionFormat(secrets: SecretStore): SealedSessionFormat {
   const seal = secrets.describeSealing?.()
   return seal?.kind === 'host-key' && seal.warning !== localWarning
-    ? 'orcad-host-key-v1'
+    ? LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT
     : 'electron-safe-storage-v1'
 }
 
@@ -116,14 +117,17 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
       )
     }
   }
-  if (parsed.format === 'electron-safe-storage-v1' || parsed.format === 'orcad-host-key-v1') {
+  if (
+    parsed.format === 'electron-safe-storage-v1' ||
+    parsed.format === LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT
+  ) {
     const secrets = getSecretStore()
     if (parsed.format !== sealedSessionFormat(secrets)) {
       return {
         status: 'decrypt-failed',
         persistence: 'none',
         error:
-          parsed.format === 'orcad-host-key-v1'
+          parsed.format === LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT
             ? translate(
                 'orcaProfiles.session.errors.savedByHeadlessServer',
                 "This Orca account sign-in was saved by Orca's headless server. Sign in again here."

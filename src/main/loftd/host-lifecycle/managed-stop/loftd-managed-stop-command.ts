@@ -16,6 +16,10 @@ import {
   completeOrcadManagedStop,
   type OrcadManagedStopCompletionOptions
 } from './loftd-managed-stop-completion'
+import {
+  LEGACY_LOFTD_STOP_CANCELLATION_KIND,
+  LEGACY_LOFTD_STOP_COMPLETION_KIND
+} from '../../../../shared/legacy/orca-persisted-names'
 
 export async function runOrcadManagedStopCommand(
   argv: readonly string[],
@@ -29,7 +33,7 @@ export async function runOrcadManagedStopCommand(
       : undefined
   const completion: OrcadManagedStopCompletion = {
     ...request,
-    kind: 'orcad_managed_stop_completion',
+    kind: LEGACY_LOFTD_STOP_COMPLETION_KIND,
     verdict,
     receiptPersisted: verdict === 'exited',
     ...(retirement ? { retirement } : {})
@@ -44,7 +48,7 @@ export function runOrcadManagedStopCancelCommand(
   const request = parseRequestArgument(argv, ORCAD_CANCEL_MANAGED_STOP_FLAG)
   const cancellation: OrcadManagedStopCancellation = {
     ...request,
-    kind: 'orcad_managed_stop_cancellation',
+    kind: LEGACY_LOFTD_STOP_CANCELLATION_KIND,
     outcome: cancelOrcadManagedStop(request)
   }
   process.stdout.write(`${JSON.stringify(cancellation)}\n`)

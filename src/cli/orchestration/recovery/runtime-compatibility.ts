@@ -1,30 +1,50 @@
 import { basename } from 'node:path'
 import { RuntimeClientError } from '../../runtime/connection/types'
+import {
+  LEGACY_CLI_COMMAND,
+  LEGACY_DEV_CLI_COMMAND,
+  LEGACY_IDE_CLI_COMMAND
+} from '../../../shared/legacy/orca-persisted-names'
 
 // A packaged launcher and a shared tool process publish ORCA_CLI_COMMAND as their executable's path.
 function compatibilityCommand(
   raw: string | undefined
-): 'agent-loft' | 'orca' | 'orca-ide' | 'orca-dev' | undefined {
+):
+  | 'agent-loft'
+  | typeof LEGACY_CLI_COMMAND
+  | typeof LEGACY_IDE_CLI_COMMAND
+  | typeof LEGACY_DEV_CLI_COMMAND
+  | undefined {
   const name = basename((raw ?? '').trim().replaceAll('\\', '/'))
     .replace(/\.(exe|cmd)$/i, '')
     .toLowerCase()
-  return name === 'agent-loft' || name === 'orca' || name === 'orca-ide' || name === 'orca-dev'
+  return name === 'agent-loft' ||
+    name === LEGACY_CLI_COMMAND ||
+    name === LEGACY_IDE_CLI_COMMAND ||
+    name === LEGACY_DEV_CLI_COMMAND
     ? name
     : undefined
 }
 
-export function resolveCompatibilityCliCommand(): 'agent-loft' | 'orca' | 'orca-ide' | 'orca-dev' {
+export function resolveCompatibilityCliCommand():
+  | 'agent-loft'
+  | typeof LEGACY_CLI_COMMAND
+  | typeof LEGACY_IDE_CLI_COMMAND
+  | typeof LEGACY_DEV_CLI_COMMAND {
   return (
     compatibilityCommand(process.env.AGENT_LOFT_CLI_COMMAND ?? process.env.ORCA_CLI_COMMAND) ??
     (process.platform === 'darwin'
       ? 'agent-loft'
       : process.platform === 'linux'
-        ? 'orca-ide'
-        : 'orca')
+        ? LEGACY_IDE_CLI_COMMAND
+        : LEGACY_CLI_COMMAND)
   )
 }
 
-export function resolvePackagedWindowsCompatibilityCommand(): 'orca' | 'orca-ide' | undefined {
+export function resolvePackagedWindowsCompatibilityCommand():
+  | typeof LEGACY_CLI_COMMAND
+  | typeof LEGACY_IDE_CLI_COMMAND
+  | undefined {
   if (
     (process.env.AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER ??
       process.env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER) !== '1'
@@ -34,7 +54,7 @@ export function resolvePackagedWindowsCompatibilityCommand(): 'orca' | 'orca-ide
   const command = compatibilityCommand(
     process.env.AGENT_LOFT_CLI_COMMAND ?? process.env.ORCA_CLI_COMMAND
   )
-  if (command === 'orca' || command === 'orca-ide') {
+  if (command === LEGACY_CLI_COMMAND || command === LEGACY_IDE_CLI_COMMAND) {
     return command
   }
   throw new RuntimeClientError(
@@ -59,7 +79,7 @@ export function isDevCliInvocation(): boolean {
   return (
     (process.env.AGENT_LOFT_DEV_CLI_INVOCATION ?? process.env.ORCA_DEV_CLI_INVOCATION) === '1' ||
     ((process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH)?.includes(
-      'orca-dev'
+      LEGACY_DEV_CLI_COMMAND
     ) ??
       false)
   )
@@ -73,16 +93,16 @@ export function resolveInvokedCliCommand(): string {
     return isDevCliInvocation() ? 'orca-dev' : 'agent-loft'
   }
   if (process.platform !== 'linux') {
-    return 'orca'
+    return LEGACY_CLI_COMMAND
   }
   const configured = (process.env.AGENT_LOFT_CLI_COMMAND ?? process.env.ORCA_CLI_COMMAND)?.trim()
   if (configured) {
     return basename(configured)
   }
   if (isDevCliInvocation()) {
-    return 'orca-dev'
+    return LEGACY_DEV_CLI_COMMAND
   }
-  return process.env.ELECTRON_RUN_AS_NODE === '1' ? 'orca-ide' : 'orca'
+  return process.env.ELECTRON_RUN_AS_NODE === '1' ? LEGACY_IDE_CLI_COMMAND : LEGACY_CLI_COMMAND
 }
 
 // Command lines only: leaves `name:orca`, paths, `agent-loft://`, `orca-ide` and quoted `orca` names intact.

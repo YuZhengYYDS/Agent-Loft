@@ -1,10 +1,14 @@
 import { hkdf } from '@noble/hashes/hkdf'
 import { sha256 } from '@noble/hashes/sha256'
 import type { PairedE2EEV2KeySchedule } from './paired-e2ee-primitives'
+import {
+  LEGACY_MOBILE_E2EE_V2_SALT_LABEL,
+  LEGACY_MOBILE_E2EE_V2_SESSION_LABEL
+} from '../../legacy/orca-persisted-names'
 
 // Pure JS preserves shared v2 keys on insecure LAN browsers without crypto.subtle and on Hermes; exclude from the unbundled CLI graph.
-const SALT_LABEL = new TextEncoder().encode('orca-mobile-e2ee/v2/salt\0')
-const INFO_LABEL = new TextEncoder().encode('orca-mobile-e2ee/v2/session\0')
+const SALT_LABEL = new TextEncoder().encode(LEGACY_MOBILE_E2EE_V2_SALT_LABEL)
+const INFO_LABEL = new TextEncoder().encode(LEGACY_MOBILE_E2EE_V2_SESSION_LABEL)
 
 export function derivePairedE2EEV2KeySchedule(args: {
   sharedSecret: Uint8Array

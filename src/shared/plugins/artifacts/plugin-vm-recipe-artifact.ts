@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ORCA_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE } from '../../workspace-setup/loft-yaml'
 import type { OrcaVmRecipe } from '../../workspace-setup/loft-yaml-hook-types'
+import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../legacy/orca-persisted-names'
 
 const recipeCommandSchema = lazyZodSchema(() =>
   z
@@ -19,7 +20,7 @@ const pluginVmRecipeArtifactSchema = lazyZodSchema(() =>
       id: z.string().regex(ORCA_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE),
       name: z.string().trim().min(1).max(128),
       description: z.string().trim().min(1).max(1024).optional(),
-      checkoutMode: z.enum(['orca-worktree', 'provisioned-root']).optional(),
+      checkoutMode: z.enum([LEGACY_EPHEMERAL_VM_CHECKOUT_MODE, 'provisioned-root']).optional(),
       create: recipeCommandSchema,
       suspend: recipeCommandSchema.optional(),
       resume: recipeCommandSchema.optional(),

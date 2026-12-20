@@ -30,6 +30,7 @@ import type { Translate } from '@/i18n/use-translate'
 import type { EnvironmentDoctorCheck } from '../../../../../shared/workspace-setup/environment-doctor/environment-doctor-types'
 import type { NativeChatComposerDraftImage } from '@/components/native-chat/drafts/native-chat-composer-draft-storage'
 import type { AgentJournalSkillRef } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../../../../shared/legacy/orca-persisted-names'
 
 /** Creation phases include renderer preflight, base fetch and worktree add; remote/runtime can skip git phases, while VM recipes provision before runtime creation. */
 export type WorktreeCreationPhase = 'preparing' | 'provisioning-vm' | 'fetching' | 'creating'
@@ -53,7 +54,7 @@ export type WorktreeCreationRequest = {
    *  live status immediately after the workspace takes ownership. */
   ephemeralVmRuntimeEnvironmentId?: string
   /** Checkout ownership selected by the provisioned recipe. */
-  ephemeralVmCheckoutMode?: 'orca-worktree' | 'provisioned-root'
+  ephemeralVmCheckoutMode?: typeof LEGACY_EPHEMERAL_VM_CHECKOUT_MODE | 'provisioned-root'
   /** Source-host commit captured before a provisioned-root recipe starts. */
   ephemeralVmExpectedRefHead?: string
   // Retain a serializable recipe so failed creates can rerun provisioning.
@@ -61,7 +62,7 @@ export type WorktreeCreationRequest = {
     sourceRepoId: string
     recipeId: string
     projectId: string
-    checkoutMode?: 'orca-worktree' | 'provisioned-root'
+    checkoutMode?: typeof LEGACY_EPHEMERAL_VM_CHECKOUT_MODE | 'provisioned-root'
   }
   // Capture local/runtime progress routing at submit so focus changes cannot alter Retry behavior.
   worktreeCreateProgressMode?: WorktreeCreationProgressMode

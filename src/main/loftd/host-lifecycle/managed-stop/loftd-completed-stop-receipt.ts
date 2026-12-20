@@ -14,6 +14,10 @@ import {
   type OrcadDaemonRetirementRecord,
   type OrcadManagedStopRequest
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import {
+  LEGACY_LOFTD_STOP_COMPLETED_KIND,
+  LEGACY_LOFTD_STOP_RETIREMENT_KIND
+} from '../../../../shared/legacy/orca-persisted-names'
 
 const RECEIPT_MAX_BYTES = 64 * 1024
 
@@ -79,7 +83,7 @@ export function persistOrcadCompletedStopReceipt(
     : undefined
   const receipt = readOrcadCompletedStopReceipt(parsed) ?? {
     schemaVersion: 1 as const,
-    kind: 'orcad_managed_stop_completed' as const,
+    kind: LEGACY_LOFTD_STOP_COMPLETED_KIND,
     request: parsed,
     exitedAt: exitedAt.toISOString(),
     ...(retirement ? { retirement } : {})
@@ -100,7 +104,7 @@ export function persistOrcadDaemonRetirementRecord(
 ): void {
   writeReceipt(request, 'retirement', {
     schemaVersion: 1,
-    kind: 'orcad_managed_stop_retirement',
+    kind: LEGACY_LOFTD_STOP_RETIREMENT_KIND,
     request: OrcadManagedStopRequestSchema.parse(request),
     // Name fields explicitly; extra in-process fields would fail the strict schema.
     retirement: outcome.retirement,

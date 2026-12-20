@@ -14,6 +14,7 @@ import {
 } from './loft-yaml-file-limit'
 import { parseEphemeralVmRecipeTimeoutSeconds } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-timeouts'
 import { parseRecipePassEnv } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-env'
+import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../legacy/orca-persisted-names'
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -134,7 +135,11 @@ function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
       seenIds.add(id)
       const description = asTrimmedString(record.description)
       const checkoutMode = asTrimmedString(record.checkoutMode)
-      if (checkoutMode && checkoutMode !== 'orca-worktree' && checkoutMode !== 'provisioned-root') {
+      if (
+        checkoutMode &&
+        checkoutMode !== LEGACY_EPHEMERAL_VM_CHECKOUT_MODE &&
+        checkoutMode !== 'provisioned-root'
+      ) {
         diagnostics.push({
           index,
           field: 'checkoutMode',

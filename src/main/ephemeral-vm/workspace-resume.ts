@@ -34,6 +34,7 @@ import {
 import { isRuntimeEnvironmentManuallyDisconnected } from '../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
 import { getRegisteredSshState } from '../ssh/targets/ssh-target-registry'
 import { isRecipeVmLostContact } from './recipe-vm-lost-contact'
+import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../shared/legacy/orca-persisted-names'
 
 /** Wakes a workspace's suspended (or lost) recipe VM on this host; callers go through WorkspaceSleepCoordinator.wakeVm. */
 export async function resumeEphemeralVmWorkspace(
@@ -87,7 +88,11 @@ export async function resumeEphemeralVmWorkspace(
   ) {
     return latest?.id === runtime.id ? latest : null
   }
-  if (lostContact && runtime.connectionMode === 'orca-server' && !recipeContext.recipe.resume) {
+  if (
+    lostContact &&
+    runtime.connectionMode === LEGACY_EPHEMERAL_VM_CONNECTION_TYPE &&
+    !recipeContext.recipe.resume
+  ) {
     // Nothing can restart this VM, and only the user can tell whether it is gone. Retry the
     // server now, and say what is left; the record and the workspace stay as they are.
     if (runtime.runtimeEnvironmentId) {

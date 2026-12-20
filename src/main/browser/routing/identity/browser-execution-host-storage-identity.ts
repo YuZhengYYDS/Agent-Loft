@@ -1,7 +1,8 @@
 import type { BrowserNetworkExecutionHost } from '../../../../shared/browser/client-hosting/browser-network-execution-host'
+import { LEGACY_BROWSER_HOST_STORAGE_IDENTITY_TAG } from '../../../../shared/legacy/orca-persisted-names'
 
 const STORAGE_IDENTITY_VERSION = 1
-const STORAGE_IDENTITY_TAG = 'orca-browser-execution-host-storage'
+const STORAGE_IDENTITY_TAG = LEGACY_BROWSER_HOST_STORAGE_IDENTITY_TAG
 
 /** Persist storage across reconnects; route fencing keys contain per-boot values. */
 export function browserNetworkExecutionHostStorageIdentity(

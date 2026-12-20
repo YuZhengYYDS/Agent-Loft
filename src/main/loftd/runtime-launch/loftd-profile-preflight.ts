@@ -38,6 +38,7 @@ import {
   OrcadBundledRuntimeError,
   resolveBundledOrcadSlot
 } from './loftd-bundled-runtime'
+import { LEGACY_LOFTD_PROFILE_STATE_READY } from '../../../shared/legacy/orca-persisted-names'
 
 let pendingQualification: { directory: string; key: string } | null = null
 // The last marker write; recording fails open, so it never rejects.
@@ -158,9 +159,12 @@ export async function runOrcadProfilePreflight(
     try {
       artifactVersion = await readOrcadArtifactIdentity(directory)
     } catch (cause) {
-      throw new OrcadBundledRuntimeError('The bundled Agent Loft artifacts are incomplete or altered', {
-        cause
-      })
+      throw new OrcadBundledRuntimeError(
+        'The bundled Agent Loft artifacts are incomplete or altered',
+        {
+          cause
+        }
+      )
     }
     const result = await preflightProfileStateRuntime()
     if (bundled) {
@@ -194,7 +198,7 @@ export async function runOrcadProfilePreflight(
       ? null
       : await readServedDaemonProbe(options.servedUserDataPath)
   const response: OrcadProfilePreflightResponse = {
-    type: 'orca_profile_state_ready',
+    type: LEGACY_LOFTD_PROFILE_STATE_READY,
     nonce: checkedNonce,
     ...runtimeIdentity,
     artifactVersion,

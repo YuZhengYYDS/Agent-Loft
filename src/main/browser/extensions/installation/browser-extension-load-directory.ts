@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: routing a frozen 1.7.x value through orca-persisted-names added an import; split separately. */
 import { createHash } from 'node:crypto'
 import { statSync } from 'node:fs'
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
@@ -32,6 +33,7 @@ import {
   readBrowserExtensionWorkerShim
 } from '../api-runtime/browser-extension-worker-shim-source'
 import { copyPath } from '../../../../shared/copy-path'
+import { LEGACY_UNPACKED_EXTENSION_DOMAIN } from '../../../../shared/legacy/orca-persisted-names'
 
 /**
  * Orca loads every extension from a folder it owns, so it can add its worker's shim loading, API shim
@@ -63,7 +65,7 @@ export function chromeExtensionIdFromKey(base64Key: string): string {
  */
 function unpackedManifestKey(sourceDirectory: string): string {
   return createHash('sha256')
-    .update(`orca-unpacked:${resolve(sourceDirectory)}`)
+    .update(`${LEGACY_UNPACKED_EXTENSION_DOMAIN}${resolve(sourceDirectory)}`)
     .digest('base64')
 }
 
@@ -205,7 +207,9 @@ export async function refuseOrcaFileCollisions(
   for (const path of [...ORCA_ROOT_FILES, ...workerFiles]) {
     const target = resolveInsideExtensionDirectory(directory, path)
     if (target && (await stat(target).catch(() => null))) {
-      throw new Error(`Agent Loft can't load this extension: its file ${path} uses a name Agent Loft reserves`)
+      throw new Error(
+        `Agent Loft can't load this extension: its file ${path} uses a name Agent Loft reserves`
+      )
     }
   }
 }

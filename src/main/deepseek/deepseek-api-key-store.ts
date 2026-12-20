@@ -1,6 +1,7 @@
 import { createEncryptedApiKeyFileStore } from '../credentials/encrypted-api-key-file-store'
+import { LEGACY_DEEPSEEK_API_KEY_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
 
-export const DEEPSEEK_API_KEY_ENVELOPE_PREFIX = 'orca-deepseek-api-key:v1:'
+export const DEEPSEEK_API_KEY_ENVELOPE_PREFIX = LEGACY_DEEPSEEK_API_KEY_ENVELOPE
 
 const deepSeekApiKeyStore = createEncryptedApiKeyFileStore({
   fileName: 'deepseek-api-key.enc',

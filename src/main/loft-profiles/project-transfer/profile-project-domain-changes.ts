@@ -7,6 +7,7 @@ import {
 import { prepareProfileStateDomainMutation } from '../../persistence/profile-state/documents/profile-state-domain-write-validation'
 import type { ProfileStateDomainMutation } from '../../persistence/profile-state/documents/profile-state-domain-writes'
 import type { PersistedState } from '../../../shared/loft-profiles/persisted-state-types'
+import { LEGACY_PROFILE_MOVE_DOMAINS_DOMAIN } from '../../../shared/legacy/orca-persisted-names'
 
 export type ProfileProjectDomainDigest = { domain: string; hash: string }
 
@@ -22,7 +23,7 @@ export function profileProjectDomainFingerprint(
 ): string {
   const pairs = domains.map(({ domain, hash }) => [domain, hash])
   pairs.sort(([left = ''], [right = '']) => (left < right ? -1 : left > right ? 1 : 0))
-  return hashProfileStateJson(`orca-profile-move-domains-v2:${JSON.stringify(pairs)}`)
+  return hashProfileStateJson(`${LEGACY_PROFILE_MOVE_DOMAINS_DOMAIN}${JSON.stringify(pairs)}`)
 }
 
 export function profileProjectDomainDigests(

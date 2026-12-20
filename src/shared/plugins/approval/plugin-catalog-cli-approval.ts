@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { pluginRepositoryOrigin } from '../catalog/plugin-repository-link'
 import { PLUGIN_APPROVAL_REQUIRED_CODE, PLUGIN_APPROVAL_STALE_CODE } from './plugin-cli-approval'
+import { LEGACY_PLUGIN_CATALOG_APPROVAL_DOMAIN } from '../../legacy/orca-persisted-names'
 
 /** Adding a catalog widens what Orca installs by name and auto-updates, so it needs `--approve` too. */
 
@@ -16,7 +17,7 @@ export type PluginCatalogApprovalRequest = {
 
 /** Bound to the exact URL and branch added, so approving one catalog never adds another. */
 export function pluginCatalogApprovalFingerprint(source: { url: string; ref: string }): string {
-  const canonical = JSON.stringify(['orca-plugin-catalog-approval-v1', source.url, source.ref])
+  const canonical = JSON.stringify([LEGACY_PLUGIN_CATALOG_APPROVAL_DOMAIN, source.url, source.ref])
   return `cat1-${createHash('sha256').update(canonical).digest('hex').slice(0, 32)}`
 }
 

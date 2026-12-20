@@ -1,8 +1,9 @@
 import { createEncryptedApiKeyFileStore } from '../credentials/encrypted-api-key-file-store'
+import { LEGACY_MINIMAX_API_KEY_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
 
 const store = createEncryptedApiKeyFileStore({
   fileName: 'minimax-api-key.enc',
-  envelopePrefix: 'orca-minimax-api-key:v1:',
+  envelopePrefix: LEGACY_MINIMAX_API_KEY_ENVELOPE,
   providerLabel: 'MiniMax',
   logScope: 'minimax'
 })

@@ -3,13 +3,14 @@ import type { BrowserPasswordEntrySummary } from '../../shared/browser/passwords
 import { getSecretStore, hasSecretStore } from '../../shared/secure-storage/secret-store'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import { translateMain } from '../i18n/main-i18n'
+import { LEGACY_BROWSER_PASSWORD_VAULT_FORMAT } from '../../shared/legacy/orca-persisted-names'
 
 /**
  * On-disk vault: usernames and sites sit in one sealed index; each password is sealed on its own
  * so a fill or reveal unseals exactly one. Sealing goes through the host's SecretStore.
  */
 
-const VAULT_FORMAT = 'orca-browser-passwords-v1'
+const VAULT_FORMAT = LEGACY_BROWSER_PASSWORD_VAULT_FORMAT
 
 type PersistedVault = {
   version: 1

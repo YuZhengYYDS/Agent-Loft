@@ -10,11 +10,12 @@ import {
   isSameOpenAiCompatibleEndpoint,
   openAiCompatibleTranscriptionUrl
 } from '../../shared/speech/openai-compatible-endpoint'
+import { LEGACY_OPENAI_COMPATIBLE_SPEECH_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
 
 // URL, model and key are sealed together so a key can never be sent to a host it wasn't saved for.
 const store = createEncryptedApiKeyFileStore({
   fileName: 'openai-compatible-speech-provider.enc',
-  envelopePrefix: 'orca-openai-compatible-speech:v1:',
+  envelopePrefix: LEGACY_OPENAI_COMPATIBLE_SPEECH_ENVELOPE,
   providerLabel: 'OpenAI-compatible speech provider',
   logScope: 'speech'
 })

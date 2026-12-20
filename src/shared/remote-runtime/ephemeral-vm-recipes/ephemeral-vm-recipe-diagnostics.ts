@@ -6,6 +6,7 @@ import {
   type EphemeralVmRecipeResult,
   type JsonValue
 } from './ephemeral-vm-recipes'
+import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../legacy/orca-persisted-names'
 
 export type EphemeralVmRecipeResultWarning = {
   id: string
@@ -17,7 +18,7 @@ export function getEphemeralVmRecipeResultWarnings(
   result: EphemeralVmRecipeResult
 ): EphemeralVmRecipeResultWarning[] {
   const connection = getEphemeralVmRecipeResultConnection(result)
-  if (connection.type !== 'orca-server') {
+  if (connection.type !== LEGACY_EPHEMERAL_VM_CONNECTION_TYPE) {
     return []
   }
   const pairing = parsePairingCode(connection.pairingCode)
@@ -54,7 +55,7 @@ export function redactEphemeralVmRecipeResultForDiagnostics(
 }
 
 function redactConnection(connection: EphemeralVmRecipeConnection): EphemeralVmRecipeConnection {
-  if (connection.type === 'orca-server') {
+  if (connection.type === LEGACY_EPHEMERAL_VM_CONNECTION_TYPE) {
     return { ...connection, pairingCode: 'agent-loft://pair?code=[redacted]' }
   }
   return {
