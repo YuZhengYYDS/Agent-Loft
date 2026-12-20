@@ -32,7 +32,7 @@ import {
 } from './google-setup-rules'
 import { revivedGoogleSetupRun } from './google-setup-revive'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { LEGACY_GOOGLE_SETUP_RUNS_FILE } from '../../shared/legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../shared/loft-persisted-names'
 
 export { GoogleSetupError, GoogleSetupOwnerCardError, isPersonOwnedStep, type GoogleSetupActor }
 
@@ -80,7 +80,7 @@ export class GoogleSetupRuns {
 
   constructor(
     private readonly path: () => string = () =>
-      join(dirname(getDataFile()), LEGACY_GOOGLE_SETUP_RUNS_FILE),
+      join(dirname(getDataFile()), PROFILE_FILE_NAMES.googleSetupRuns),
     private readonly now: () => number = Date.now
   ) {}
 

@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import type { PtyProcessCeilingState } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 import {
   constants,
@@ -12,8 +12,8 @@ import {
 import { join } from 'node:path'
 import { PROTOCOL_VERSION } from '../protocol/daemon-protocol-version'
 import { resolveDaemonUnixSocketPath } from '../endpoint/publication/daemon-socket-endpoint-path'
+import { terminalHostPipeName } from '../endpoint/publication/daemon-windows-pipe-names'
 import { DaemonCrashLoopError, DaemonRespawnThrottle } from './daemon-respawn-throttle'
-import { LEGACY_TERMINAL_HOST_PIPE_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
 export type DaemonConnectionInfo = {
   socketPath: string
@@ -174,10 +174,8 @@ export function getDaemonSocketPath(
   runtimeDir: string,
   protocolVersion = PROTOCOL_VERSION
 ): string {
-  // Version the Windows pipe to exclude daemons with incompatible protocols; preserve released hashing for upgrades.
   if (process.platform === 'win32') {
-    const suffix = createHash('sha256').update(runtimeDir).digest('hex').slice(0, 12)
-    return `${LEGACY_TERMINAL_HOST_PIPE_PREFIX}${protocolVersion}-${suffix}`
+    return terminalHostPipeName(runtimeDir, protocolVersion)
   }
   return resolveDaemonUnixSocketPath(runtimeDir, `daemon-v${protocolVersion}.sock`)
 }

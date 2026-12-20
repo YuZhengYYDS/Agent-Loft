@@ -1,16 +1,18 @@
 import { type BigIntStats, type Dirent, readdirSync, rmdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { MERGE_PENDING_SUFFIX } from '../../../filesystem/merged-directory-link'
-import { COPIES_TRASH_DIR } from './codex-account-history-cleanup-manifest'
 import { rolloutTwinPath } from '../rollouts/codex-rollout-compressed-twin'
 import { lstatOrNull, removeEmptyFolders } from './codex-account-copy-checks'
+import {
+  COPIES_TRASH_NAMES,
+  PROFILE_MERGE_SUFFIX_PATTERN
+} from '../../../legacy-migration/codex-home-names'
 
 // Sync file calls on purpose: this runs on the copies cleanup's own worker thread.
 
-// `sessions.orca-profile-merge`, or `sessions.<ms>.orca-profile-merge` when sharing was toggled.
+// `sessions.agent-loft-profile-merge`, or `sessions.<ms>.agent-loft-profile-merge` when sharing was toggled.
 const MERGE_FOLDER = new RegExp(
-  `^(sessions|archived_sessions)(?:\\.\\d+)?${MERGE_PENDING_SUFFIX.replaceAll('.', '\\.')}$`
+  `^(sessions|archived_sessions)(?:\\.\\d+)?${PROFILE_MERGE_SUFFIX_PATTERN}$`
 )
 const ROLLOUT_FILE = /^rollout-.*\.jsonl(?:\.zst)?$/
 
@@ -151,7 +153,9 @@ export function removeEmptiedCopyFolders(accountHome: string, folders: string[])
       }
     }
   }
-  if (realDirectory(join(accountHome, COPIES_TRASH_DIR))) {
-    removeEmptyFolders(join(accountHome, COPIES_TRASH_DIR))
+  for (const trash of COPIES_TRASH_NAMES) {
+    if (realDirectory(join(accountHome, trash))) {
+      removeEmptyFolders(join(accountHome, trash))
+    }
   }
 }

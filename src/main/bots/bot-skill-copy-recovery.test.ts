@@ -123,7 +123,7 @@ function parseRawEntry(value: unknown): RawManifestEntry {
 
 async function readManifestEntries(home: string): Promise<Record<string, RawManifestEntry>> {
   const parsed: unknown = JSON.parse(
-    await readFile(join(home, '.orca/bot-skill-copies.json'), 'utf8')
+    await readFile(join(home, '.agent-loft/bot-skill-copies.json'), 'utf8')
   )
   if (
     typeof parsed !== 'object' ||
@@ -214,9 +214,12 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
     let capturedBackupPath: string | null = null
     let capturedWriteAheadRaw: string | null = null
     hooks.rename = async (from, to, actual) => {
-      if (basename(from) === 'triage' && basename(to).includes('.orca-old-')) {
+      if (basename(from) === 'triage' && basename(to).includes('.agent-loft-old-')) {
         capturedEntriesBeforeMove = await readManifestEntries(home)
-        capturedWriteAheadRaw = await readFile(join(home, '.orca/bot-skill-copies.json'), 'utf8')
+        capturedWriteAheadRaw = await readFile(
+          join(home, '.agent-loft/bot-skill-copies.json'),
+          'utf8'
+        )
         capturedBackupPath = to
         await actual(from, to)
         // Simulate an immediate process crash before publishing the staged copy (no rollback ran).
@@ -233,7 +236,7 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
 
     // Restore exact hard-crash state: write-ahead manifest intact, dest missing, backup present on disk.
     hooks.rename = null
-    await writeFile(join(home, '.orca/bot-skill-copies.json'), capturedWriteAheadRaw!, 'utf8')
+    await writeFile(join(home, '.agent-loft/bot-skill-copies.json'), capturedWriteAheadRaw!, 'utf8')
     const destPath = join(home, '.agents/skills/triage')
     if (await lstat(destPath).catch(() => null)) {
       await rm(destPath, { recursive: true, force: true })
@@ -253,9 +256,12 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
     let postPublishBackup: string | null = null
     let postPublishWriteAhead: string | null = null
     hooks.rename = async (from, to, actual) => {
-      if (basename(from) === 'triage' && basename(to).includes('.orca-old-')) {
+      if (basename(from) === 'triage' && basename(to).includes('.agent-loft-old-')) {
         postPublishBackup = to
-        postPublishWriteAhead = await readFile(join(home, '.orca/bot-skill-copies.json'), 'utf8')
+        postPublishWriteAhead = await readFile(
+          join(home, '.agent-loft/bot-skill-copies.json'),
+          'utf8'
+        )
       }
       return actual(from, to)
     }
@@ -268,7 +274,7 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
       `.agents/skills/${basename(postPublishBackup!)}/SKILL.md`,
       skillDoc('triage', 'v2')
     )
-    await writeFile(join(home, '.orca/bot-skill-copies.json'), postPublishWriteAhead!, 'utf8')
+    await writeFile(join(home, '.agent-loft/bot-skill-copies.json'), postPublishWriteAhead!, 'utf8')
 
     await linkBotOwnSkills(home, { agent: 'antigravity', platform: 'win32' })
     expect(await readFile(join(home, '.agents/skills/triage/SKILL.md'), 'utf8')).toContain('v3')
@@ -286,7 +292,7 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
     let backupName: string | null = null
     let failRestore = true
     hooks.rename = async (from, to, actual) => {
-      if (basename(from) === 'triage' && basename(to).includes('.orca-old-')) {
+      if (basename(from) === 'triage' && basename(to).includes('.agent-loft-old-')) {
         backupName = basename(to)
         await actual(from, to)
         // Inject a user edit right after displacement so post-displacement verification rejects overwrite.
@@ -334,7 +340,9 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
       'keep my work'
     )
     expect(await readdir(join(home, '.agents/skills'))).toEqual(['triage'])
-    expect(await lstat(join(home, '.orca/bot-skill-copies.json')).catch(() => null)).toBeNull()
+    expect(
+      await lstat(join(home, '.agent-loft/bot-skill-copies.json')).catch(() => null)
+    ).toBeNull()
   })
 
   it('preserves pending recovery when restoring a user-edited copy fails during prune', async () => {
@@ -345,7 +353,7 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
     let trashName: string | null = null
     let failRestore = true
     hooks.rename = async (from, to, actual) => {
-      if (basename(from) === 'triage' && basename(to).includes('.orca-old-')) {
+      if (basename(from) === 'triage' && basename(to).includes('.agent-loft-old-')) {
         trashName = basename(to)
         await actual(from, to)
         await writeFile(join(to, 'user-note.txt'), 'do not lose', 'utf8')
@@ -371,7 +379,9 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
       'do not lose'
     )
     expect(await readdir(join(home, '.agents/skills'))).toEqual(['triage'])
-    expect(await lstat(join(home, '.orca/bot-skill-copies.json')).catch(() => null)).toBeNull()
+    expect(
+      await lstat(join(home, '.agent-loft/bot-skill-copies.json')).catch(() => null)
+    ).toBeNull()
   })
 
   it('retries interrupted backup retirement after partial rm without blocking the published live copy', async () => {
@@ -384,7 +394,7 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
     let backupName: string | null = null
     let lockBackup = true
     hooks.rename = async (from, to, actual) => {
-      if (!backupName && basename(from) === 'triage' && basename(to).includes('.orca-old-')) {
+      if (!backupName && basename(from) === 'triage' && basename(to).includes('.agent-loft-old-')) {
         backupName = basename(to)
       }
       return actual(from, to)
@@ -450,7 +460,7 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
     let backupPath: string | null = null
     let backupName: string | null = null
     hooks.rename = async (from, to, actual) => {
-      if (basename(from) === 'triage' && basename(to).includes('.orca-old-')) {
+      if (basename(from) === 'triage' && basename(to).includes('.agent-loft-old-')) {
         backupPath = to
         backupName = basename(to)
         return actual(from, to)
@@ -504,6 +514,8 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
     // Once the user removes the modified backup, next launch cleans up the manifest entry.
     await rm(join(home, '.agents/skills', backupName!), { recursive: true, force: true })
     await linkBotOwnSkills(home, { agent: 'antigravity', platform: 'win32' })
-    expect(await lstat(join(home, '.orca/bot-skill-copies.json')).catch(() => null)).toBeNull()
+    expect(
+      await lstat(join(home, '.agent-loft/bot-skill-copies.json')).catch(() => null)
+    ).toBeNull()
   })
 })

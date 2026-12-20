@@ -21,10 +21,8 @@ import {
   withClaudeThemeOwnership,
   type ClaudeThemeOwnership
 } from './claude-code-theme-ownership'
-import {
-  LEGACY_MACHINE_DIR_PREFIX,
-  LEGACY_PRODUCT_NAME
-} from '../../../shared/legacy/orca-persisted-names'
+import { LEGACY_PRODUCT_NAME } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_DOT_DIR } from '../../../shared/loft-persisted-names'
 
 const THEME_SETTING = 'custom:orca'
 // Why only these: colorblind and ANSI-only themes, and the user's own custom ones, were picked on purpose.
@@ -41,7 +39,7 @@ function themeFilePath(configDir: string): string {
 /** Atomic so Claude Code's theme watcher never reads a half-written file. */
 export async function replaceFile(path: string, content: string): Promise<void> {
   // Why not .json: Claude Code only loads .json files, so it never sees the temp file as a theme.
-  const tmp = join(dirname(path), `${LEGACY_MACHINE_DIR_PREFIX}${randomUUID()}.tmp`)
+  const tmp = join(dirname(path), `${LOFT_DOT_DIR}-${randomUUID()}.tmp`)
   try {
     await writeFile(tmp, content, 'utf-8')
     await rename(tmp, path)

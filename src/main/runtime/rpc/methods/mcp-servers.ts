@@ -1,6 +1,5 @@
 // mcpServers.*: the host's own MCP server list, for any of the user's clients. Every change tells
 // the other clients to re-read.
-import { join } from 'node:path'
 import type { McpServer } from '../../../../shared/mcp-servers/mcp-servers'
 import {
   McpServerAdd,
@@ -55,7 +54,7 @@ import {
   listAgentMcpServers,
   moveAgentMcpServer
 } from './mcp-servers-import'
-import { LEGACY_DOT_DIR } from '../../../../shared/legacy/orca-persisted-names'
+import { workspaceLoftPath } from '../../../legacy-migration/workspace-folder-moves'
 
 /** The list's last epoch told to clients: concurrent calls that see the same write tell them once. */
 let announcedEpoch: number | null = null
@@ -187,7 +186,7 @@ export const MCP_SERVER_METHODS = [
             const home = await toolsHomeFor(context.runtime, agent, {
               botId: MCP_HOST_LIST_RELAY_OWNER,
               folder,
-              signInFolder: join(folder, LEGACY_DOT_DIR, 'sign-in'),
+              signInFolder: workspaceLoftPath(folder, 'sign-in'),
               otherBotFolders: []
             })
             const byName = await botToolProblems(home, { remote, signal, only: names })

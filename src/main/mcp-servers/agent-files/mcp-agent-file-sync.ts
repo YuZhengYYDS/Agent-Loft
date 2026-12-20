@@ -4,7 +4,7 @@
 // is withdrawn. Entries another Orca or the user owns are never touched.
 import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import {
   isBlankFileContent,
@@ -49,7 +49,7 @@ import {
   withoutOrcaEntries,
   type McpAgentFileEdit
 } from './mcp-agent-file-text'
-import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
+import { workspaceLoftPath } from '../../legacy-migration/workspace-folder-moves'
 
 /** A file that changes under every attempt is left for the next change to sync. */
 const ATTEMPTS = 3
@@ -308,7 +308,7 @@ export function startMcpAgentFileSync(): () => void {
     userDataPath,
     launcher,
     context: { homeDir: homedir(), env: process.env, platform: process.platform },
-    ledger: new McpAgentFileLedger(join(folder, LEGACY_DOT_DIR, 'agent-files-ledger.json')),
+    ledger: new McpAgentFileLedger(workspaceLoftPath(folder, 'agent-files-ledger.json')),
     log: (message) => console.warn(message)
   })
   let running = false

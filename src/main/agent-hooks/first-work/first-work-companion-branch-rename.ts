@@ -1,4 +1,3 @@
-import path from 'node:path'
 import type { TaskFolderMemberCheckout } from '../../../shared/project/task-folder/task-folder-types'
 import { withCheckoutLock } from '../../git/worktrees/checkout/branch-switch'
 import {
@@ -12,7 +11,7 @@ import type {
 import type { FirstWorkAttempt } from './first-work-rename-attempts'
 import { renameCheckedOutBranch } from './first-work-rename-recheck'
 import { reportingVerdictBuilders } from './first-work-rename-verdicts'
-import { LEGACY_TASK_FOLDER_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { taskFolderManifestPath } from '../../runtime/workspaces/task-folder/task-folder-names'
 
 /** Task Folder Git companions Orca created on the anchor's generated branch. */
 export function companionsOnBranch(
@@ -93,7 +92,7 @@ async function recordTaskFolderBranch(
   try {
     const identity = await assertRealTaskFolderRoot(taskFolder.root)
     if (identity) {
-      await patchRealManifestFile(identity, path.join(taskFolder.root, LEGACY_TASK_FOLDER_FILE), {
+      await patchRealManifestFile(identity, taskFolderManifestPath(taskFolder.root), {
         branchName: newBranch,
         members
       })

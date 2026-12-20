@@ -5,7 +5,7 @@ import {
   resolveDaemonUnixSocketPath,
   shortDaemonSocketDir
 } from '../../../daemon/endpoint/publication/daemon-socket-endpoint-path'
-import { LEGACY_RUNTIME_RPC_PIPE_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_PIPE_NAMES } from '../../../../shared/loft-persisted-names'
 
 // MUST match createRuntimeTransportMetadata's o-${pid}-${suffix}.sock naming; unit tests enforce parity.
 export const RUNTIME_SOCKET_NAME_REGEX = /^o-(\d+)-[A-Za-z0-9_-]+\.sock$/
@@ -67,7 +67,7 @@ export function createRuntimeTransportMetadata(
     return {
       kind: 'named-pipe',
       // Named pipes lack Unix chmod; use per-runtime suffixes to avoid stable, guessable endpoints.
-      endpoint: `${LEGACY_RUNTIME_RPC_PIPE_PREFIX}${pid}-${endpointSuffix}`
+      endpoint: `${LOFT_PIPE_NAMES.runtimeRpcPrefix}${pid}-${endpointSuffix}`
     }
   }
   return {

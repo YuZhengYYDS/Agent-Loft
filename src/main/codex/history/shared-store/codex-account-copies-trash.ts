@@ -16,11 +16,17 @@ import {
   type CopyCandidate,
   type TrashedCopy
 } from './codex-account-copy-checks'
+import {
+  adoptCodexHomeBookkeeping,
+  PROFILE_MERGE_SUFFIX_PATTERN
+} from '../../../legacy-migration/codex-home-names'
 
 // Sync file calls on purpose: this runs on the copies cleanup's own worker thread.
 
 // Where a copy may go back: the folders sharing left copies in, never elsewhere in the home.
-const RESTORE_ROOT = /^(?:sessions|archived_sessions)(?:\.\d+)?\.orca-profile-merge$/
+const RESTORE_ROOT = new RegExp(
+  `^(?:sessions|archived_sessions)(?:\\.\\d+)?${PROFILE_MERGE_SUFFIX_PATTERN}$`
+)
 
 export const homePath = (accountHome: string, path: string): string =>
   relative(accountHome, path).split(/[\\/]/).join('/')
@@ -30,6 +36,7 @@ export const busyOnWindows = (error: unknown): boolean =>
 
 /** The home's trash folder, made if asked; null unless it is a real folder inside the home. */
 export function trashFolder(accountHome: string, create: boolean): string | null {
+  adoptCodexHomeBookkeeping(accountHome)
   const trash = join(accountHome, COPIES_TRASH_DIR)
   if (create && !lstatOrNull(trash)) {
     mkdirSync(trash, { mode: 0o700 })

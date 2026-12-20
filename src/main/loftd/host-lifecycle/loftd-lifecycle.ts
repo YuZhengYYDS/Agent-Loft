@@ -12,7 +12,7 @@ import { BackendServiceLifetime } from '../../backend/service-composition'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { OrcadManagedStopInstance } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 import { acquireOrcadInstanceLock } from '../instance-lock/loftd-instance-lock'
-import { migrateLegacyProfileFileNames } from '../../persistence/legacy-file-names/profile-file-renames'
+import { runStartupMigrationsOrThrow } from '../../legacy-migration/startup-migrations'
 import {
   markOrcadRunFailed,
   orcadRunFailed,
@@ -274,7 +274,9 @@ export async function startOrcadWithHost<T extends object>(
       )
     }
   })
-  migrateLegacyProfileFileNames(userDataPath)
+  // Under both instance locks, before the profile is admitted or any store opens.
+  const beforeThrow = () => instanceLock.release({ keepUnexpectedExit: true })
+  runStartupMigrationsOrThrow({ userDataPath, caller: 'loftd', beforeThrow })
   const previous = instanceLock.previousUnexpectedExit
   recordOrcadPreviousUnexpectedExit(previous)
   if (previous) {

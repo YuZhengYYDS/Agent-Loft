@@ -51,6 +51,7 @@ import {
 import { holdOrcadInstanceLock, type OrcadInstanceLock } from './loftd-instance-lock-hold'
 import { possiblyReusedPidError } from './loftd-instance-lock-reused-pid'
 import { LEGACY_DAEMON_LOCK_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_NAMES_GENERATION } from '../../legacy-migration/loft-names-generation'
 
 export const ORCAD_LOCK_FILE_NAME = 'agent-loft-daemon.lock'
 // legacy-read: Agent Loft <=1.7.0 and older remote servers hold this name.
@@ -180,7 +181,8 @@ function acquireLockFile(
     nonce: randomUUID(),
     role: hooks.role ?? 'orcad',
     ...(machineIdentity ? { machineIdentity } : {}),
-    host: hostname()
+    host: hostname(),
+    names: LOFT_NAMES_GENERATION
   }
   const serialized = JSON.stringify(record)
   const platform = hooks.platform ?? process.platform

@@ -41,8 +41,9 @@ export type {
   WorktreeTrashSweepRoot,
   WorktreeTrashSweepRootInput
 } from './worktree-trash-directory-chain'
+import { LEGACY_WORKTREE_TRASH_DIR } from '../../../shared/legacy/orca-persisted-names'
 
-export const WORKTREE_TRASH_DIR_NAME = '.orca-worktree-trash'
+export const WORKTREE_TRASH_DIR_NAME = LEGACY_WORKTREE_TRASH_DIR
 
 // Only names produced by the retired rename scheme qualify for legacy cleanup.
 const TRASH_ENTRY_PATTERN = /^wt-\d+-[0-9a-f]{8}$/

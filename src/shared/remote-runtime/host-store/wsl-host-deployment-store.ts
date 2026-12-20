@@ -15,10 +15,10 @@ import {
   type KnownRuntimeEnvironment
 } from '../host-catalog/runtime-environments'
 import { OrcadWslDeploymentLinkSchema } from '../host-catalog/wsl-host-deployment-link'
-import { LEGACY_WSL_HOST_DEPLOYMENTS_FILE } from '../../legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../loft-persisted-names'
 
 // Isolate WSL records so older builds cannot reject the entire pairing store.
-const WSL_HOST_DEPLOYMENTS_FILE = LEGACY_WSL_HOST_DEPLOYMENTS_FILE
+const WSL_HOST_DEPLOYMENTS_FILE = PROFILE_FILE_NAMES.wslHostDeployments
 export const MAX_WSL_HOST_DEPLOYMENTS_FILE_BYTES = 256 * 1024
 
 /** A managed orcad in a WSL distro. The environment's name is its label; runtime state lives elsewhere. */

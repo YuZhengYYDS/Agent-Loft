@@ -14,16 +14,20 @@ import type {
   ManagedCodexHomeLocation
 } from '../account-management/codex-account-service-types'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
-import { MERGE_PENDING_SUFFIX, removeDirectoryLink } from '../../filesystem/merged-directory-link'
+import { removeDirectoryLink } from '../../filesystem/merged-directory-link'
 import {
   CODEX_DATABASE_FILE,
-  HISTORY_CLEANUP_MANIFEST,
   PRE_SHARE_DATABASES_DIR,
   SET_ASIDE_ROLLOUTS_DIR
 } from '../../codex/history/shared-store/codex-account-history-cleanup-manifest'
 import { ManagedCodexHomeTemporarilyUnavailableError } from './host-codex-managed-home-ownership'
 import type { CodexManagedHomePath } from './codex-managed-home-path'
 import { LEGACY_WSL_CODEX_ACCOUNTS_MARKER } from '../../../shared/legacy/orca-persisted-names'
+import {
+  hasProfileMergeSuffix,
+  HISTORY_CLEANUP_MANIFEST_NAMES,
+  PROFILE_MERGE_SUFFIXES
+} from '../../legacy-migration/codex-home-names'
 
 const WSL_MANAGED_HOME_TIMEOUT_MS = 5_000
 
@@ -33,22 +37,27 @@ const WSL_MANAGED_HOME_TIMEOUT_MS = 5_000
 // it outlives the login. A home that was shared (it has the manifest) keeps its own databases
 // too: deleting them waits for a later release that has seen the shared store work. The prompt
 // history stays as well: it may be the only copy of prompts never merged into the shared history.
+// Both manifest names: a home the 1.8.0 rename has not reached keeps its 1.7.x name.
 const KEPT_HISTORY = [
   'history.jsonl',
   'sessions',
   'archived_sessions',
   SET_ASIDE_ROLLOUTS_DIR,
-  HISTORY_CLEANUP_MANIFEST,
+  ...HISTORY_CLEANUP_MANIFEST_NAMES,
   PRE_SHARE_DATABASES_DIR
 ]
-const KEEP_ON_REMOVAL_SCRIPT = [
+const KEPT_MERGE_PATTERNS = PROFILE_MERGE_SUFFIXES.map((suffix) => `*${suffix}`).join(' | ')
+const SHARED_ONCE_TEST = HISTORY_CLEANUP_MANIFEST_NAMES.map(
+  (name) => `[ -f "$home/${name}" ]`
+).join(' || ')
+export const KEEP_ON_REMOVAL_SCRIPT = [
   'set -u',
   'home=$1',
   'kept() {',
   '  case "${1##*/}" in',
-  '    *.orca-profile-merge) return 0 ;;',
+  `    ${KEPT_MERGE_PATTERNS}) return 0 ;;`,
   `    ${KEPT_HISTORY.join(' | ')}) return 0 ;;`,
-  `    *.sqlite | *.sqlite-wal | *.sqlite-shm) [ -f "$home/${HISTORY_CLEANUP_MANIFEST}" ] ;;`,
+  `    *.sqlite | *.sqlite-wal | *.sqlite-shm) ${SHARED_ONCE_TEST} ;;`,
   '    *) return 1 ;;',
   '  esac',
   '}',
@@ -71,12 +80,14 @@ const KEEP_ON_REMOVAL_SCRIPT = [
  * Deletes the login and private state but keeps shared history; true when anything was kept.
  * Links are removed one by one first, so no recursive delete ever meets a Windows junction.
  */
-async function removeManagedHomeKeepingSharedHistory(home: string): Promise<boolean> {
+export async function removeManagedHomeKeepingSharedHistory(home: string): Promise<boolean> {
   const entries = await readdir(home, { withFileTypes: true })
-  const sharedOnce = entries.some((entry) => entry.name === HISTORY_CLEANUP_MANIFEST)
+  const sharedOnce = entries.some((entry) =>
+    (HISTORY_CLEANUP_MANIFEST_NAMES as readonly string[]).includes(entry.name)
+  )
   const kept = (entry: Dirent): boolean =>
     KEPT_HISTORY.includes(entry.name) ||
-    entry.name.endsWith(MERGE_PENDING_SUFFIX) ||
+    hasProfileMergeSuffix(entry.name) ||
     (sharedOnce && entry.isFile() && CODEX_DATABASE_FILE.test(entry.name))
   for (const entry of entries.filter((candidate) => !kept(candidate))) {
     const path = join(home, entry.name)

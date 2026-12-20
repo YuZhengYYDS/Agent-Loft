@@ -1,10 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { isCanonicalPathContained, linkLooseFile } from './task-folder-symlink'
-import {
-  LEGACY_DOT_DIR,
-  LEGACY_TASK_FOLDER_FILE
-} from '../../../../shared/legacy/orca-persisted-names'
+import { TASK_FOLDER_DOT_DIRS, TASK_FOLDER_OWN_ENTRIES } from './task-folder-names'
 
 async function realDirectory(dir: string): Promise<boolean> {
   return (await fs.lstat(dir)).isDirectory() && (await fs.realpath(dir)) === dir
@@ -41,14 +38,14 @@ async function looseFiles(root: string, taskRoot: string): Promise<string[]> {
     const names = new Set(entries.map((entry) => entry.name.toLowerCase()))
     if (
       names.has('.git') ||
-      names.has(LEGACY_TASK_FOLDER_FILE) ||
+      TASK_FOLDER_OWN_ENTRIES.some((name) => names.has(name)) ||
       (names.has('head') && names.has('refs') && names.has('objects'))
     ) {
       continue
     }
     for (const entry of entries) {
       const file = path.join(dir, entry.name)
-      if (entry.isDirectory() && entry.name.toLowerCase() !== LEGACY_DOT_DIR) {
+      if (entry.isDirectory() && !TASK_FOLDER_DOT_DIRS.includes(entry.name.toLowerCase())) {
         pending.push(file)
       } else if (entry.isFile()) {
         files.push(file)
@@ -96,7 +93,7 @@ export async function linkLooseFiles(
       if (
         memberPaths.has(relativePath) ||
         parents.has(relativePath) ||
-        [LEGACY_TASK_FOLDER_FILE, LEGACY_DOT_DIR].includes(entry.name.toLowerCase())
+        TASK_FOLDER_OWN_ENTRIES.includes(entry.name.toLowerCase())
       ) {
         continue
       }

@@ -1,9 +1,10 @@
 import { spawnProcess } from '@agent-loft/process-host'
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import net from 'node:net'
 import { dirname, join } from 'node:path'
 import { resolveDaemonUnixSocketPath } from '../../daemon/endpoint/publication/daemon-socket-endpoint-path'
+import { ptyHostPipeName } from '../../daemon/endpoint/publication/daemon-windows-pipe-names'
 import { isRecord } from './rust-pty-wire'
 
 const HOST_READY_TIMEOUT_MS = 8_000
@@ -74,9 +75,8 @@ export type DetachedRustPtyHelloResult = {
 
 export function resolveDetachedRustPtyHostEndpoint(runtimeDir: string): RustPtyHostEndpoint {
   if (process.platform === 'win32') {
-    const suffix = createHash('sha256').update(runtimeDir).digest('hex').slice(0, 12)
     return {
-      socketPath: `\\\\.\\pipe\\orca-pty-host-v1-${suffix}`,
+      socketPath: ptyHostPipeName(runtimeDir),
       tokenPath: join(runtimeDir, 'pty-host-v1.token'),
       pidPath: join(runtimeDir, 'pty-host-v1.pid')
     }

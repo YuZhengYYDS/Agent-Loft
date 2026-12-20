@@ -1,10 +1,7 @@
-import {
-  LEGACY_SKILL_BACKUPS_FOLDER,
-  LEGACY_SKILL_OLD_MARKER
-} from '../../../shared/legacy/orca-persisted-names'
+import { LEGACY_SKILL_OLD_MARKER } from '../../../shared/legacy/orca-persisted-names'
 export const BUNDLED_SKILL_STAGE_MARKER = '.orca-stage-'
 
-export const BUNDLED_SKILL_OLD_MARKER = LEGACY_SKILL_OLD_MARKER
+export const BUNDLED_SKILL_OLD_MARKER = LOFT_HOME_NAMES.skillOldMarker
 
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, join } from 'node:path'
@@ -12,6 +9,7 @@ import { basename, dirname, join } from 'node:path'
 import type { BundledSkillBackupRefusal } from '../../../shared/skills/bundled/bundled-skill-plan'
 import type { BundledSkillFilesystem } from './bundled-skill-filesystem'
 import { filesystemErrorCode } from './bundled-skill-filesystem-error'
+import { LOFT_HOME_NAMES } from '../../../shared/loft-persisted-names'
 
 export type BundledSkillFile = { path: string; text: string }
 
@@ -41,7 +39,12 @@ export function bundledSkillSiblingKind(name: string, entryName: string): 'stage
   if (entryName.startsWith(`.${name}${BUNDLED_SKILL_STAGE_MARKER}`)) {
     return 'stage'
   }
-  return entryName.startsWith(`.${name}${BUNDLED_SKILL_OLD_MARKER}`) ? 'old' : null
+  // legacy-read: a swap Agent Loft <=1.7.x left behind.
+  return [BUNDLED_SKILL_OLD_MARKER, LEGACY_SKILL_OLD_MARKER].some((marker) =>
+    entryName.startsWith(`.${name}${marker}`)
+  )
+    ? 'old'
+    : null
 }
 
 function siblingPath(target: string, marker: string): string {
@@ -108,12 +111,20 @@ async function putBackRefusedCopy(
 
 /** Backups stay outside skill roots (agents would load them) and projects (they would pollute repos). */
 export function bundledSkillBackupDirectory(homeDirectory: string): string {
-  return join(homeDirectory, '.agents', LEGACY_SKILL_BACKUPS_FOLDER)
+  return join(homeDirectory, '.agents', LOFT_HOME_NAMES.skillBackups)
 }
 
 export function bundledSkillBackupPath(homeDirectory: string, name: string): string {
   const utc = new Date().toISOString().replace(/[:.]/gu, '-')
   return join(bundledSkillBackupDirectory(homeDirectory), `${name}-${utc}-${randomUUID()}`)
+}
+
+/** `<name>` of `.<name><marker><id>`, for the earliest stage or old marker in it. */
+function siblingOwner(entryName: string): string | null {
+  const ends = [BUNDLED_SKILL_STAGE_MARKER, BUNDLED_SKILL_OLD_MARKER, LEGACY_SKILL_OLD_MARKER]
+    .map((marker) => entryName.indexOf(marker, 2))
+    .filter((index) => index > 1)
+  return entryName.startsWith('.') && ends.length > 0 ? entryName.slice(1, Math.min(...ends)) : null
 }
 
 /** The installer's only delete: it refuses anything but its own stage and old siblings. */
@@ -122,7 +133,7 @@ export async function removeBundledSkillSibling(
   path: string
 ): Promise<void> {
   const name = basename(path)
-  const owner = /^\.(.+?)\.orca-(?:stage|old)-/u.exec(name)?.[1]
+  const owner = siblingOwner(name)
   if (!owner || !bundledSkillSiblingKind(owner, name)) {
     throw new Error(`bundled-skill-refused-delete: ${path}`)
   }

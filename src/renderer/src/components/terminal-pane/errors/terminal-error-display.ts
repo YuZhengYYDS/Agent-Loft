@@ -18,6 +18,8 @@ import {
   describeSshSignInRequiredTerminalError,
   isSshSignInRequiredTerminalError
 } from './terminal-ssh-sign-in-error'
+import { LEGACY_TERMINAL_HOST_PIPE_PREFIX } from '../../../../../shared/legacy/orca-persisted-names'
+import { LOFT_PIPE_NAMES } from '../../../../../shared/loft-persisted-names'
 
 const SSH_PREFIX = 'SSH connection is not active'
 
@@ -54,8 +56,16 @@ function tokenPattern(source: string): { match: RegExp; replaceAll: RegExp } {
 // Capture the leading boundary so replacement can restore it.
 const TERMINAL_HOST_GONE = tokenPattern('(^|[^a-z0-9_])terminal_host_gone(?=$|[^a-z0-9_])')
 
-const LEGACY_TERMINAL_HOST_GONE_PATTERN =
-  /(^|[^a-z])connect (?:ENOENT|ECONNREFUSED) [^\r\n]*orca-terminal-host-v[^\r\n]*/i
+const TERMINAL_HOST_PIPE_NAMES = [
+  LEGACY_TERMINAL_HOST_PIPE_PREFIX,
+  LOFT_PIPE_NAMES.terminalHostPrefix
+]
+  .map((prefix) => prefix.slice(prefix.lastIndexOf('\\') + 1))
+  .join('|')
+const LEGACY_TERMINAL_HOST_GONE_PATTERN = new RegExp(
+  `(^|[^a-z])connect (?:ENOENT|ECONNREFUSED) [^\\r\\n]*(?:${TERMINAL_HOST_PIPE_NAMES})[^\\r\\n]*`,
+  'i'
+)
 
 // Session-absence responses from SSH, relay and older daemons prove only that this pane lost its session, not that the shell died.
 const UNREATTACHABLE_SESSIONS = [

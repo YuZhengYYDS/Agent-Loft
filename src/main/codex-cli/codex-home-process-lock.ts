@@ -1,6 +1,7 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
+import { LEGACY_CODEX_DEFAULT_HOME_SENTINEL } from '../../shared/legacy/orca-persisted-names'
 
 // Serialize Orca-owned spawns per home to prevent refresh-token rotation races; terminals are exempt.
 const lockTails = new Map<string, Promise<unknown>>()
@@ -22,7 +23,7 @@ export function resolveCodexHomeProcessLockKeyForSpawnEnv(
       (env?.CODEX_HOME !== process.env.CODEX_HOME ? (env?.CODEX_HOME ?? null) : null)
     // Normalize Linux homes like probes' UNC paths; the sentinel serializes unknown distro defaults.
     return normalizeRuntimePathForComparison(
-      `//wsl$/${wslDistro}${codexHome ?? '/.orca-default-codex-home'}`
+      `//wsl$/${wslDistro}${codexHome ?? LEGACY_CODEX_DEFAULT_HOME_SENTINEL}`
     )
   }
   // Explicit child envs can strip CODEX_HOME; do not restore it from the host environment.

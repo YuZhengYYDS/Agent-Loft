@@ -14,8 +14,20 @@ import { launchPreparationFailure } from '../../native-chat/agent-session-wire/p
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { resolveSharedServerTempRoot } from '../shared-server/acp-shared-server-process'
 import { LEGACY_TEMP_OWNER_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_HIDDEN_FILE_NAMES } from '../../../shared/loft-persisted-names'
 
-export const ACP_KEPT_TEMP_OWNER_FILE = LEGACY_TEMP_OWNER_FILE
+export const ACP_KEPT_TEMP_OWNER_FILE = LOFT_HIDDEN_FILE_NAMES.tempOwner
+
+/** The owner record's text, or ''; a folder a 1.7.x app kept has it under the old name. */
+export async function readAcpKeptTempOwnerText(folder: string): Promise<string> {
+  for (const name of [ACP_KEPT_TEMP_OWNER_FILE, LEGACY_TEMP_OWNER_FILE]) {
+    const raw = await readFile(join(folder, name), 'utf8').catch(() => null)
+    if (raw !== null) {
+      return raw
+    }
+  }
+  return ''
+}
 const activeFolders = new Set<string>()
 const heldFolders = new Map<string, () => void>()
 const ownerSchema = lazyZodSchema(() => {
@@ -188,9 +200,7 @@ export async function adoptAcpKeptTempFolderForRelay(input: {
     if (activeFolders.has(path) || heldFolders.has(path)) {
       continue
     }
-    let owner = parseAcpKeptTempOwner(
-      await readFile(join(path, ACP_KEPT_TEMP_OWNER_FILE), 'utf8').catch(() => '')
-    )
+    let owner = parseAcpKeptTempOwner(await readAcpKeptTempOwnerText(path))
     if (
       activeFolders.has(path) ||
       heldFolders.has(path) ||

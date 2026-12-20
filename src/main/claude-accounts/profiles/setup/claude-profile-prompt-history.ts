@@ -19,16 +19,17 @@ import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { renameFileWithWindowsRetry } from '../../../../shared/file-write/windows-retry-file-operations'
-import { MERGE_PENDING_SUFFIX } from '../../../filesystem/merged-directory-link'
 import {
   ClaudeProfileSurfaceError,
   warnClaudeProfile,
   type ClaudeProfileReport,
   type ClaudeProfileSurfaceOutcome
 } from '../claude-profile-report'
+import { LEGACY_PROFILE_MERGE_SUFFIX } from '../../../../shared/legacy/orca-persisted-names'
 
 const HISTORY = 'history.jsonl'
-const PENDING = `${HISTORY}${MERGE_PENDING_SUFFIX}`
+// Claude profile homes keep their 1.7.x names until their own migration.
+const PENDING = `${HISTORY}${LEGACY_PROFILE_MERGE_SUFFIX}`
 // Track Windows hardlink identity to detect replacement of the shared file.
 const LINK_RECORD = `${HISTORY}.orca-profile-link`
 

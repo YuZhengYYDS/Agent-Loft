@@ -4,6 +4,7 @@ import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { isSafeDescendCandidate, safeRemoveOverlay } from '../../pty/scrollback/overlay-mirror'
 import {
   OPENCODE_OVERLAY_MANIFEST_FILE,
+  openCodeOverlayManifestPath,
   readOpenCodeOverlayManifest
 } from './opencode-overlay-manifest'
 import { inspectSourceDirectory, resolveOwnedOverlaySource } from './overlay-source-ownership'
@@ -124,7 +125,7 @@ export async function sweepOrphanedOpenCodeDirs(
       continue
     }
     try {
-      const manifestStats = await lstat(join(directory, OPENCODE_OVERLAY_MANIFEST_FILE))
+      const manifestStats = await lstat(openCodeOverlayManifestPath(directory))
       if (
         !manifestStats.isFile() ||
         manifestStats.isSymbolicLink() ||

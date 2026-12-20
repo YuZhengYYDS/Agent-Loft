@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: the rename script and its review read one frozen file. */
 // FROZEN. Names Agent Loft <=1.7.x wrote to disk, other programs' configs, browser storage, databases
 // and key derivations. The 1.8.0 rename (config/scripts/rename/orca-to-loft.mjs) skips this file and
 // every string that contains one of these values; the 1.8.0 migrations read the old names from here.
@@ -77,6 +78,17 @@ export const LEGACY_SKILL_OLD_MARKER = '.orca-old-'
 export const LEGACY_SKILL_BACKUPS_FOLDER = '.orca-skill-backups'
 export const LEGACY_TERMINAL_ATTRIBUTION_DIR = 'orca-terminal-attribution'
 export const LEGACY_PACKED_REFS_OWNER_FILE = 'packed-refs.orca-owner'
+// Codex and Claude homes: a history pass's unshare marker, conflict folders and the copies trash.
+export const LEGACY_HISTORY_COPIES_QUIET_FILE = '.orca-history-copies-quiet'
+export const LEGACY_CODEX_UNSHARE_PENDING_FILE = '.orca-unshare-pending'
+export const LEGACY_PROFILE_MERGE_SUFFIX = '.orca-profile-merge'
+export const LEGACY_CODEX_COPIES_TRASH_DIR = '.orca-copies-trash.orca-profile-merge'
+// Codex history data folders and Claude profile markers: still written under these names in 1.8.0.
+export const LEGACY_CODEX_SET_ASIDE_ROLLOUTS_DIR = '.orca-set-aside-rollouts'
+export const LEGACY_CODEX_PRE_SHARE_DATABASES_DIR = '.orca-pre-share-db'
+export const LEGACY_CODEX_MEMORIES_MIGRATION_DIR = '.orca-memories-migration'
+export const LEGACY_CLAUDE_PROFILE_LINK_SUFFIX = '.orca-profile-link'
+export const LEGACY_CLAUDE_PROFILE_CONFLICT_SUFFIX = '.orca-profile-conflict'
 
 // --- 2. Locks, sockets, pipes and pids (held next to the new names while 1.7.x may still run) -----
 export const LEGACY_DAEMON_LOCK_FILE = 'orcad.lock'
@@ -91,6 +103,24 @@ export const LEGACY_RUNTIME_RPC_PIPE_PREFIX = '\\\\.\\pipe\\orca-'
 export const LEGACY_RELAY_PIPE_PREFIX = '\\\\.\\pipe\\orca-relay-'
 export const LEGACY_AGENT_PIPE_PREFIX = '\\\\.\\pipe\\orca-agent-'
 export const LEGACY_CGROUP_SCOPE_PREFIX = 'app-orca-'
+// Shared with daemons and profiles of a 1.7.x app that may still run; 1.8.0 keeps writing these.
+export const LEGACY_DAEMON_SCOPE_UNIT_PREFIX = 'orca-daemon-'
+export const LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX = 'orca-terminal-host-'
+export const LEGACY_TERMINAL_SLICE_PREFIX = 'orca_ptys_'
+export const LEGACY_SHORT_DAEMON_SOCKET_DIR_PREFIX = '/tmp/.orca-daemon-'
+export const LEGACY_HOST_TERMINAL_LEDGER_DIR = 'orca-daemon-host-terminals'
+// Markers and folders 1.8.0 keeps under their 1.7.x names (Codex homes, worktrees, bots).
+export const LEGACY_CODEX_MANAGED_HOME_MARKER = '.orca-managed-home'
+export const LEGACY_CODEX_LINKED_MANAGED_HOME_MARKER = '.orca-managed-home-linked'
+export const LEGACY_CODEX_RESOURCE_COPIES_DIR = '.orca-resource-copies'
+export const LEGACY_CODEX_SESSION_COPIES_DIR = '.orca-session-copies'
+export const LEGACY_CODEX_DEFAULT_HOME_SENTINEL = '/.orca-default-codex-home'
+export const LEGACY_WORKTREE_PREPARATION_DIR = '.orca-preparing'
+export const LEGACY_WORKTREE_TRASH_DIR = '.orca-worktree-trash'
+export const LEGACY_WORKTREE_TRASH_SIBLING_PREFIX = '.orca-trash-'
+export const LEGACY_WORKTREE_TRASH_ROLLBACK_MARKER = '-orca-restored-'
+export const LEGACY_BOT_MEMORY_PILOT_FILE = '.orca-memory-pilot'
+export const LEGACY_CLAUDE_SIGN_IN_BROWSER_HELPER = '.orca-sign-in-browser'
 
 // --- 3. Host, remote-host and WSL folders --------------------------------------------------------
 export const LEGACY_DOT_DIR = '.orca'

@@ -8,7 +8,7 @@ import {
 } from '../../agent-hooks/installation/configuration/hooks-json-read'
 import { writeHooksJsonAsync } from '../../agent-hooks/installation/configuration/hooks-json-write-async'
 import { withManagedHookInstallLock } from '../../agent-hooks/installation/locking/managed-hook-install-lock'
-import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_DOT_DIR } from '../../../shared/loft-persisted-names'
 
 /** What Orca replaced in one config dir's settings.json, so turning the sync off can put it back. */
 export type ClaudeThemeOwnership = {
@@ -24,7 +24,7 @@ type OwnershipByConfigDir = Map<string, ClaudeThemeOwnership>
 
 // Why under ~/.orca, not userData: every Orca build on this machine must agree on what it replaced.
 function ownershipPath(): string {
-  return join(homedir(), LEGACY_DOT_DIR, 'claude-theme-sync.json')
+  return join(homedir(), LOFT_DOT_DIR, 'claude-theme-sync.json')
 }
 
 /** Every config dir Orca took over, keyed by path; null when the record exists but cannot be read. */

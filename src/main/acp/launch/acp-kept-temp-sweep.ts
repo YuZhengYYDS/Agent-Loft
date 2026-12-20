@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
 import { jsonProperty } from '../../../shared/json-stream/json-value-property'
@@ -13,7 +12,7 @@ import { providerRelayChannel } from '../../provider-relay/provider-relay-channe
 import { settleEndedProviderRelayTree } from '../../provider-relay/provider-relay-ended-tree-proof'
 import { providerRelayRoute } from '../../provider-relay/provider-relay-route'
 import {
-  ACP_KEPT_TEMP_OWNER_FILE,
+  readAcpKeptTempOwnerText,
   acpKeptTempFolderActive,
   acpSharedRelayChatKeyForAttempt,
   keptTempExitObserved,
@@ -274,7 +273,7 @@ export async function* sweepAcpKeptTempRoot(
             active += 1
             return
           }
-          const raw = await readFile(join(path, ACP_KEPT_TEMP_OWNER_FILE), 'utf8').catch(() => '')
+          const raw = await readAcpKeptTempOwnerText(path)
           const owner = parseAcpKeptTempOwner(raw)
           if (owner && (await proven(owner)) && (await removeKeptAcpFolder(path, deps.logger))) {
             keptTempExitObserved(path)

@@ -6,10 +6,10 @@ import { runProcess } from '@agent-loft/process-host'
 import type { ProcessResult } from '@agent-loft/process-host/process-spec'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { cgroupPathFromProcLine, userManagerOutlivesCaller } from './daemon-user-manager-lifetime'
-import { LEGACY_CGROUP_SCOPE_PREFIX as LEGACY_SCOPE_PREFIX } from '../../../shared/legacy/orca-persisted-names'
+import { DAEMON_SCOPE_UNIT_PREFIX, LEGACY_SCOPE_PREFIX } from './daemon-scope-unit-names'
 
 const SYSTEMD_RUN_BINARY = 'systemd-run'
-export const DAEMON_SCOPE_UNIT_PREFIX = 'orca-daemon-'
+export { DAEMON_SCOPE_UNIT_PREFIX }
 export const SYSTEMD_BOOT_PATH = '/run/systemd/system'
 const SYSTEMD_RUN_PROBE_TIMEOUT_MS = 2_000
 export const SYSTEMD_SCOPE_MIGRATION_TIMEOUT_MS = 5_000

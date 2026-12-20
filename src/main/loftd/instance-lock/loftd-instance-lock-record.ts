@@ -19,7 +19,9 @@ const OrcadLockRecordSchema = lazyZodSchema(() =>
     /** Shared homes require machine identity: foreign PIDs establish no local liveness. */
     machineIdentity: z.string().min(1).max(255).optional().catch(undefined),
     /** Optional legacy-compatible hostname for stale-lock reclaim hints. */
-    host: z.string().min(1).max(255).optional().catch(undefined)
+    host: z.string().min(1).max(255).optional().catch(undefined),
+    /** Set by builds that use the 1.8.0 file names; a live holder without it is a 1.7.x process. */
+    names: z.string().min(1).max(32).optional().catch(undefined)
   })
 )
 
