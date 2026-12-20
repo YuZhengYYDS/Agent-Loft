@@ -260,6 +260,9 @@ export function scanLoftEnvReadSites(root: string, files = trackedFiles(root)): 
       // Deleted in the working tree.
     }
   }
+  if (entries.length === 0) {
+    throw new Error(`no files to scan under ${root} (git ls-files returned nothing)`)
+  }
   return scanSources(entries)
 }
 
