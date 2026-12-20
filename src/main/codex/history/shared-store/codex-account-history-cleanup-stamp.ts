@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { FileFacts } from './codex-account-history-cleanup-manifest'
 import { isFileFacts } from './codex-account-history-cleanup-manifest-shape'
-import { LEGACY_HISTORY_CLEANUP_STAMP_FILE } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_CODEX_HOME_NAMES } from '../../../../shared/loft-persisted-names'
+import { adoptCodexHomeBookkeeping } from '../../../legacy-migration/codex-home-names'
 
 /** What the last shared pass wrote into the manifest, so a repeat pass needn't parse it to skip. */
-export const HISTORY_CLEANUP_STAMP = LEGACY_HISTORY_CLEANUP_STAMP_FILE
+export const HISTORY_CLEANUP_STAMP = LOFT_CODEX_HOME_NAMES.historyCleanupStamp
 
 type ManifestIdentity = { ino: string; size: string; mtimeNs: string }
 
@@ -62,6 +63,7 @@ function isCleanupStamp(value: unknown): value is CleanupStamp {
 
 /** Only a hint: an unreadable stamp means the pass is counted, never that it fails. */
 export async function readCleanupStamp(accountHome: string): Promise<CleanupStamp | null> {
+  adoptCodexHomeBookkeeping(accountHome)
   try {
     const parsed: unknown = JSON.parse(
       await readFile(join(accountHome, HISTORY_CLEANUP_STAMP), 'utf8')

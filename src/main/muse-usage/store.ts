@@ -25,7 +25,7 @@ import {
   buildMuseUsageSummary
 } from './snapshot-rollups'
 import type { MuseUsageDailyAggregate, MuseUsagePersistedState, MuseUsageSession } from './types'
-import { LEGACY_MUSE_USAGE_FILE } from '../../shared/legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../shared/loft-persisted-names'
 
 export class MuseUsageStore extends UsageProviderStoreLifecycle<
   'processedFiles',
@@ -35,7 +35,7 @@ export class MuseUsageStore extends UsageProviderStoreLifecycle<
   constructor(host: UsageStoreHost) {
     super(host, {
       logTag: '[muse-usage]',
-      resolveCacheFile: () => join(host.userDataPath, LEGACY_MUSE_USAGE_FILE),
+      resolveCacheFile: () => join(host.userDataPath, PROFILE_FILE_NAMES.museUsage),
       createDefaultState: getDefaultMuseUsageState,
       normalizeState: normalizeMuseUsageState,
       sourceKey: 'processedFiles',

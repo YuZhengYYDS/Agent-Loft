@@ -2,7 +2,6 @@ import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import { basename, join, relative } from 'node:path'
 import {
   DirectoryLinkError,
-  MERGE_PENDING_SUFFIX,
   isLinkedDirectory,
   lstatIfPresent,
   mergeDirectoryIntoLink,
@@ -45,6 +44,10 @@ import {
   holdsRolloutTwins,
   isRolloutTwinKeptFromStore
 } from '../rollouts/codex-rollout-compressed-twin'
+import {
+  adoptCodexHomeBookkeeping,
+  PROFILE_MERGE_SUFFIXES
+} from '../../../legacy-migration/codex-home-names'
 
 function recordSharedPass(
   args: CodexAccountHistoryShareArgs,
@@ -91,13 +94,14 @@ export async function isCodexAccountHistoryLinked(
 /**
  * Replaces the account home's folders with links into the store (the user's ~/.codex), moving
  * the home's own entries there first; the store's copy wins a name conflict and the home's copy
- * stays in `<folder>.orca-profile-merge`, and a rollout form the store must not hold beside its
+ * stays in `<folder>.agent-loft-profile-merge`, and a rollout form the store must not hold beside its
  * twin waits in `.orca-set-aside-rollouts`. Nothing is deleted. Codex's databases follow once the
  * history is linked.
  */
 export async function shareCodexAccountHistory(
   args: CodexAccountHistoryShareArgs
 ): Promise<CodexAccountHistoryShareResult> {
+  adoptCodexHomeBookkeeping(args.accountHome)
   if (await isSameDirectory(args.accountHome, args.storeHome)) {
     // Linking the store into itself would park its history in a pending folder.
     return 'private'
@@ -120,9 +124,14 @@ export async function shareCodexAccountHistory(
     return 'private'
   }
   // A thread lock a merge kept apart guards that thread beside the store's own lock.
-  const keptLocks = join(args.accountHome, `${WRITER_LOCKS}${MERGE_PENDING_SUFFIX}`)
-  if ((await keepsThreadLock(keptLocks)) && (await holdsThreadLock(keptLocks))) {
-    return 'busy'
+  // Both suffixes: a kept lock folder from 1.7.x guards its thread too.
+  const keptLockFolders = PROFILE_MERGE_SUFFIXES.map((suffix) =>
+    join(args.accountHome, `${WRITER_LOCKS}${suffix}`)
+  )
+  for (const keptLocks of keptLockFolders) {
+    if ((await keepsThreadLock(keptLocks)) && (await holdsThreadLock(keptLocks))) {
+      return 'busy'
+    }
   }
   const accountLocks = join(args.accountHome, WRITER_LOCKS)
   const storeLocks = join(args.storeHome, WRITER_LOCKS)
@@ -187,8 +196,10 @@ export async function shareCodexAccountHistory(
     return 'private'
   }
   // A thread locked in both homes since the check: history stays apart until that lock is free.
-  if (await keepsThreadLock(keptLocks)) {
-    return 'busy'
+  for (const keptLocks of keptLockFolders) {
+    if (await keepsThreadLock(keptLocks)) {
+      return 'busy'
+    }
   }
   if (
     !(await migrateStaleMemoriesLinks({
@@ -231,6 +242,7 @@ export async function unshareCodexAccountHistory(args: {
   platform?: NodeJS.Platform
   onWarning: (error: unknown) => void
 }): Promise<boolean> {
+  adoptCodexHomeBookkeeping(args.accountHome)
   let memoriesMigrated = true
   if (!(await isSameDirectory(args.accountHome, args.storeHome))) {
     memoriesMigrated = await migrateStaleMemoriesLinks({

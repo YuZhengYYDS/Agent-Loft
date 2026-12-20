@@ -13,7 +13,7 @@ const AGENT_ID_FLAG_HELP =
   "--id <id>              The agent's agent_loft_session_id: ID; also accepted positionally"
 
 const SKILLS_FORCE_FLAG_HELP =
-  '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
+  '--force                Replace skipped copies where possible, moving each to ~/.agents/.agent-loft-skill-backups first.'
 
 const BOT_AUTOMATION_FLAGS = {
   'runs-in': '--runs-in new|chat|chat:<id>  Choose a new conversation or an existing bot chat',
@@ -246,7 +246,8 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
       '--force                Remove anyway: discards uncommitted and untracked files and unpushed submodule work, deletes a folder Git no longer tracks, and skips proof that terminals and agent sessions stopped; does not force branch deletion',
     'delete-branch':
       '--delete-branch        Also delete the local branch, only when Agent Loft proves it is merged',
-    'run-hooks': "--run-hooks            Run the repo's agent-loft.yaml archive hook before removing",
+    'run-hooks':
+      "--run-hooks            Run the repo's agent-loft.yaml archive hook before removing",
     'allow-failed-archive-hook':
       '--allow-failed-archive-hook Remove anyway after the archive hook failed (requires --run-hooks)'
   },

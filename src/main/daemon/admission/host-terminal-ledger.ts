@@ -19,6 +19,7 @@ import {
   recentAutomaticAdmits,
   type OtherAutomaticWork
 } from '../../../shared/terminal/pty/admission/host-automatic-work-budget'
+import { LEGACY_HOST_TERMINAL_LEDGER_DIR } from '../../../shared/legacy/orca-persisted-names'
 
 // Leave roughly half the default macOS PTY limit for other terminals and agent-owned PTYs.
 export const DEFAULT_MAX_HOST_TERMINALS = 256
@@ -44,7 +45,7 @@ export function defaultHostTerminalLedgerDir(
   uid: number | undefined = process.getuid?.()
 ): string | null {
   if (platform === 'win32') {
-    return join(tmpdir(), 'orca-daemon-host-terminals')
+    return join(tmpdir(), LEGACY_HOST_TERMINAL_LEDGER_DIR)
   }
   // Network-mounted home directories can span hosts; the ledger must stay machine-local.
   return uid === undefined

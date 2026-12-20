@@ -6,21 +6,18 @@ import {
   sidecarStats,
   unlinkSidecarFile
 } from './codex-account-copies-sidecar'
-import {
-  LEGACY_HISTORY_COPIES_KEPT_ADDED_FILE,
-  LEGACY_HISTORY_COPIES_KEPT_FILE,
-  LEGACY_HISTORY_COPIES_OVERSIZED_FILE
-} from '../../../../shared/legacy/orca-persisted-names'
+import { adoptCodexHomeBookkeeping } from '../../../legacy-migration/codex-home-names'
+import { LOFT_CODEX_HOME_NAMES } from '../../../../shared/loft-persisted-names'
 
 /** What later launches may skip or go straight to, by home-relative name; only ever a hint. */
-const KEPT_COPIES_FILE = LEGACY_HISTORY_COPIES_KEPT_FILE
+const KEPT_COPIES_FILE = LOFT_CODEX_HOME_NAMES.historyCopiesKept
 // Far past any real record (400k notes are ~150 MiB): a larger file is ignored, never read whole.
 const MAX_NOTES_BYTES = 256 * 1024 * 1024
 // Differing copies found since the record was last written, a `[name, keptKey]` line each:
 // appending costs only the new notes, and the next write of the record takes them in.
-const ADDED_FILE = LEGACY_HISTORY_COPIES_KEPT_ADDED_FILE
+const ADDED_FILE = LOFT_CODEX_HOME_NAMES.historyCopiesKeptAdded
 // Kept apart from the differing notes: changing one name never rewrites them.
-const OVERSIZED_FILE = LEGACY_HISTORY_COPIES_OVERSIZED_FILE
+const OVERSIZED_FILE = LOFT_CODEX_HOME_NAMES.historyCopiesOversized
 
 /** Name to `keptKey` as last compared. */
 export type KeptCopies = Record<string, string>
@@ -35,6 +32,7 @@ export const keptKey = (copyKey: string, original: string, originalKey: string):
   `${copyKey}|${original}|${originalKey}`
 
 export function readKeptCopies(accountHome: string): KeptRecord {
+  adoptCodexHomeBookkeeping(accountHome)
   const recordPath = join(accountHome, KEPT_COPIES_FILE)
   const addedPath = join(accountHome, ADDED_FILE)
   const oversizedPath = join(accountHome, OVERSIZED_FILE)

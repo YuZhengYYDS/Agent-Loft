@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { LEGACY_PACKED_REFS_OWNER_FILE } from '../../../../shared/legacy/orca-persisted-names'
 import { PackRefsLockOwnership } from './pack-refs-lock-ownership'
 
 const roots: string[] = []
@@ -13,10 +14,11 @@ async function gitCommonDir(): Promise<string> {
   return root
 }
 
-function paths(commonDir: string): { lock: string; marker: string } {
+function paths(commonDir: string): { lock: string; marker: string; legacyMarker: string } {
   return {
     lock: join(commonDir, 'packed-refs.lock'),
-    marker: join(commonDir, 'packed-refs.orca-owner')
+    marker: join(commonDir, 'packed-refs.agent-loft-owner'),
+    legacyMarker: join(commonDir, LEGACY_PACKED_REFS_OWNER_FILE)
   }
 }
 
@@ -105,5 +107,25 @@ describe('packed-refs lock ownership', () => {
       new PackRefsLockOwnership(commonDir).claim(laterBy(PID_REUSE_HORIZON_MS + 1))
     ).resolves.toMatchObject({ ok: false })
     await expect(exists(lock)).resolves.toBe(true)
+  })
+
+  it('reads a 1.7.x marker: reclaims after its dead owner, never past a live one', async () => {
+    const commonDir = await gitCommonDir()
+    const { lock, marker, legacyMarker } = paths(commonDir)
+    await writeFile(lock, 'abandoned by a 1.7.x pack')
+    const later = laterBy(ABANDONED_LOCK_AGE_MS + 60_000)
+    await writeFile(legacyMarker, JSON.stringify({ pid: process.pid }))
+    await writeFile(marker, JSON.stringify({ pid: DEAD_PID }))
+
+    await expect(new PackRefsLockOwnership(commonDir).claim(later)).resolves.toMatchObject({
+      ok: false
+    })
+    await expect(exists(lock)).resolves.toBe(true)
+
+    await writeFile(legacyMarker, JSON.stringify({ pid: DEAD_PID }))
+    await rm(marker)
+    await expect(new PackRefsLockOwnership(commonDir).claim(later)).resolves.toEqual({ ok: true })
+    await expect(exists(lock)).resolves.toBe(false)
+    await expect(exists(legacyMarker)).resolves.toBe(false)
   })
 })

@@ -2,8 +2,19 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { safeRemoveOverlay } from '../../pty/scrollback/overlay-mirror'
 import { LEGACY_OPENCODE_OVERLAY_MANIFEST_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_HIDDEN_FILE_NAMES } from '../../../shared/loft-persisted-names'
+import { adoptLegacyFile } from '../../legacy-migration/legacy-moves'
 
-export const OPENCODE_OVERLAY_MANIFEST_FILE = LEGACY_OPENCODE_OVERLAY_MANIFEST_FILE
+export const OPENCODE_OVERLAY_MANIFEST_FILE = LOFT_HIDDEN_FILE_NAMES.opencodeOverlayManifest
+
+/** The manifest's path; a 1.7.x overlay's manifest is moved to the 1.8.0 name first. */
+export function openCodeOverlayManifestPath(overlayDir: string): string {
+  return adoptLegacyFile(
+    overlayDir,
+    LEGACY_OPENCODE_OVERLAY_MANIFEST_FILE,
+    OPENCODE_OVERLAY_MANIFEST_FILE
+  )
+}
 export type OpenCodeOverlayManifest = {
   topLevelEntries: string[]
   pluginEntries: string[]
@@ -14,7 +25,7 @@ export function readOpenCodeOverlayManifest(overlayDir: string): OpenCodeOverlay
   const empty = { topLevelEntries: [], pluginEntries: [] }
   try {
     const parsed: unknown = JSON.parse(
-      readFileSync(join(overlayDir, OPENCODE_OVERLAY_MANIFEST_FILE), 'utf8')
+      readFileSync(openCodeOverlayManifestPath(overlayDir), 'utf8')
     )
     if (!parsed || typeof parsed !== 'object') {
       return empty

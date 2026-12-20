@@ -7,9 +7,11 @@ import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-fi
 import { realFolderUnderRoot } from '../filesystem/real-folder-under-root'
 import type { RecordedSkillTreeStat } from './bot-skill-copy-stat-cache'
 import { compareCodeUnits, digestSkillTree, inspectPathState } from './bot-skill-copy-tree'
-import { LEGACY_DOT_DIR, LEGACY_SKILL_OLD_MARKER } from '../../shared/legacy/orca-persisted-names'
+import { LEGACY_SKILL_OLD_MARKER } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_DOT_DIR, LOFT_HOME_NAMES } from '../../shared/loft-persisted-names'
+import { adoptWorkspaceEntry } from '../legacy-migration/workspace-folder-moves'
 
-const COPIES_MANIFEST_DIR = LEGACY_DOT_DIR
+const COPIES_MANIFEST_DIR = LOFT_DOT_DIR
 const COPIES_MANIFEST_FILE = 'bot-skill-copies.json'
 const COPIES_MANIFEST_VERSION = 1
 const SHA256_HEX = /^[a-f0-9]{64}$/u
@@ -80,7 +82,7 @@ export function matchesManagedCopyDigest(record: ManagedSkillCopyEntry, digest: 
 }
 
 export function skillCopyBackupName(entry: string): string {
-  return `.${entry}${LEGACY_SKILL_OLD_MARKER}${process.pid}-${randomUUID()}`
+  return `.${entry}${LOFT_HOME_NAMES.skillOldMarker}${process.pid}-${randomUUID()}`
 }
 
 /** Full SHA-256 verification (never relies on stat fingerprints) required before destructive removal. */
@@ -142,7 +144,13 @@ function parseTreeStat(value: unknown): RecordedSkillTreeStat | undefined {
 const PENDING_BACKUP_SUFFIX = /^\d+-[a-zA-Z0-9-]+$/u
 
 function isValidBackupName(backupName: string, entry: string): boolean {
-  const marker = LEGACY_SKILL_OLD_MARKER
+  // legacy-read: pending backups Agent Loft <=1.7.x recorded.
+  return [LOFT_HOME_NAMES.skillOldMarker, LEGACY_SKILL_OLD_MARKER].some((marker) =>
+    isValidBackupNameWith(backupName, entry, marker)
+  )
+}
+
+function isValidBackupNameWith(backupName: string, entry: string, marker: string): boolean {
   const prefixLen = 1 + entry.length + marker.length
   return (
     backupName.length > prefixLen &&
@@ -238,6 +246,7 @@ export async function readManagedSkillCopies(
   home: string,
   realHome: string
 ): Promise<ReadManagedSkillCopiesResult> {
+  adoptWorkspaceEntry(realHome, COPIES_MANIFEST_FILE)
   const orcaDir = join(home, COPIES_MANIFEST_DIR)
   const dirState = await inspectPathState(orcaDir)
   if (dirState.state === 'missing') {

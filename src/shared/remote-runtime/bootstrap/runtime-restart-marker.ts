@@ -1,7 +1,7 @@
 import { join } from 'node:path'
-import { LEGACY_RUNTIME_RESTARTING_FILE } from '../../legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../loft-persisted-names'
 
-export const RUNTIME_RESTART_MARKER_FILE = LEGACY_RUNTIME_RESTARTING_FILE
+export const RUNTIME_RESTART_MARKER_FILE = PROFILE_FILE_NAMES.runtimeRestarting
 
 // A relaunch or install serves again well inside this; past it, a crashed restart must not look busy.
 export const RUNTIME_RESTART_MARKER_TTL_MS = 90_000

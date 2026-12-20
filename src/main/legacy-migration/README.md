@@ -7,3 +7,65 @@ browser partitions, plugin frame storage and entries in other programs' configs.
 - Read the old names from `src/shared/legacy/orca-persisted-names.ts`; never write them inline.
 - The Orca → Loft rename script (`config/scripts/rename/orca-to-loft.mjs`) skips this folder, so old
   names here stay as they are.
+
+## The startup runner
+
+`runLegacyMigrations` (`migration-runner.ts`) runs an ordered list of steps, each
+`{ id: '1.8.0/<name>', run(context) }`, for one folder:
+
+- **Record.** `agent-loft-migrations.json` in that folder lists finished step ids with the time and
+  app version. A finished step never runs again. When every step is finished the runner returns
+  without taking the lock.
+- **Lock.** `agent-loft-migrations.lock` (`migration-lock.ts`) admits one migrator per folder across
+  processes. It is created with `O_EXCL`. A lock whose pid is dead on this host, or that is older
+  than 5 minutes, is taken over. Waiters give up after 20 s and try again on their next start. The
+  record is read again under the lock.
+- **Steps** are idempotent and crash-safe (`legacy-moves.ts`):
+  - They move to the new name first (a rename) and only then remove the old one.
+  - Folders merge entry by entry.
+  - A database moves its `-wal`/`-shm`/`-journal` first and its main file last.
+  - When both names exist, the old one is kept and logged. It is removed only when its bytes
+    match, or when 1.7.1 made it as a copy and the new copy parses.
+  - Nothing that could not be moved is deleted.
+- **Failures.** A step that throws is logged to `logs/agent-loft-migrations.log` and runs again on
+  the next start. A step throws `MigrationBlockingError` only when continuing would corrupt data,
+  for example when a database's journal moved but its main file could not. Startup then stops
+  with a dialog (desktop) or an error (loftd) that names the log.
+- **Live 1.7.x processes.** A step returns `{ status: 'deferred' }` while a 1.7.x process still
+  holds the old instance lock (`legacy-holders.ts`). Such a lock record has no `names: '1.8.0'`
+  field and its pid is alive. The step runs again on a later start. While a step is deferred, the
+  desktop app and loftd keep holding both `orcad.lock` and `agent-loft-daemon.lock`.
+
+## Entry points
+
+`runStartupMigrations` (`startup-migrations.ts`) runs the home steps (folder `~/.agent-loft`), then
+the profile steps (the userData folder). Each caller runs it after taking the profile instance
+locks and before any store opens, the daemon starts or profile files are read:
+
+| Caller | Where |
+|---|---|
+| Desktop app | `src/main/startup/main-process-preflight.ts` (`runDesktopStartupMigrations`) |
+| loftd: headless serve, SSH and WSL host servers | `startOrcadWithHost` in `src/main/loftd/host-lifecycle/loftd-lifecycle.ts` |
+| CLI commands that read profile files directly | `src/cli/runtime/profile/cli-app-environment.ts`, `src/cli/profiles/profile-state-location.ts` (`runCliStartupMigrations`) |
+
+The terminal daemon (`src/main/daemon`) has no call of its own. Only the desktop app and loftd
+start it, and both have already migrated by then. The CLI never migrates a profile that a running
+app or server owns; that owner migrates it.
+
+Files that live outside the profile (workspace folders, Codex homes on other disks) move the first
+time they are read: `adoptWorkspaceEntry`, `adoptLegacyFile` and `adoptCodexHomeBookkeeping`.
+
+## 1.8.0 steps
+
+| Step | Moves |
+|---|---|
+| `1.8.0/home-dot-folder` | `~/.orca/{host-settings, claude-theme-sync.json}` → `~/.agent-loft/` (deferred while a 1.7.x server serves from `~/.orca`) |
+| `1.8.0/home-skill-folders` | `~/.agents/.orca-skill-{digests,backups}` → `.agent-loft-skill-*` |
+| `1.8.0/codex-system-home-files` | Agent Loft bookkeeping in `~/.codex` |
+| `1.8.0/profile-files` | `orca-*.json`/`.db` in userData and `profiles/<id>` → `agent-loft-*`; drops 1.7.1 copies and staged copies |
+| `1.8.0/codex-home-files` | Bookkeeping in the profile's Codex runtime home and managed account homes |
+
+Not here: the remote and WSL host side (`orcad-*` host files, `~/.orca-remote`, `~/.orca-<key>`,
+the remote `~/.orca` data root, `.orca-wsl`, `~/.local/share/orca`, WSL Codex homes, cgroup scope
+names) is M2b. `~/.orca/agent-hooks` and the managed-hook install lock are M3
+(`1.8.0/agent-hooks-folder`).

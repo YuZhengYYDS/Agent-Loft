@@ -9,8 +9,9 @@ import {
   scopeUnitFromCgroupPath
 } from './daemon-cgroup-scope'
 import { systemctlEnv } from './daemon-scope-death-watch'
+import { LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
-export const TERMINAL_HOST_SCOPE_UNIT_PREFIX = 'orca-terminal-host-'
+export const TERMINAL_HOST_SCOPE_UNIT_PREFIX = LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX
 export const TERMINAL_HOST_OWNER_FILE_NAME = 'pty-host-v1.owner'
 // Two TimeoutStopSec=5s phases (the host's terminal slice, then the host scope) plus headroom.
 const ORPHANED_HOST_STOP_TIMEOUT_MS = 12_000

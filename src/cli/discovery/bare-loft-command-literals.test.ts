@@ -24,7 +24,7 @@ const KEPT: Record<string, [number, string]> = {
   'main/loftd/serve-startup/loftd-local-serve-selection.ts': [1, 'log prefix'],
   'main/loftd/instance-lock/loftd-lock-clone-machine.ts': [1, 'SSH servers run `orca serve`'],
   'main/managed-server/lifecycle/loftd-managed-runtime-context.ts': [1, 'WSL hosts (Windows only)'],
-  'main/mcp-servers/mcp-server-set-key-secret.ts': [1, 'HKDF info string; must not change'],
+  'shared/legacy/orca-persisted-names.ts': [1, 'frozen HKDF info string; must not change'],
   'main/bots/bot-look-around-policy.ts': [1, 'matches parsed command names'],
   'main/runtime/agent-session/environment/host-account-sign-in-flows.ts': [1, RPC_TEXT],
   'shared/rpc-contract/agent-conversation-params.ts': [1, RPC_TEXT],

@@ -13,9 +13,9 @@ import {
   EphemeralVmRuntimeRecordSchema,
   type EphemeralVmRuntimeRecord
 } from './ephemeral-vm-runtimes'
-import { LEGACY_EPHEMERAL_VM_RUNTIME_FEATURES_FILE } from '../../legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../loft-persisted-names'
 
-const EPHEMERAL_VM_RUNTIME_FEATURES_FILE = LEGACY_EPHEMERAL_VM_RUNTIME_FEATURES_FILE
+const EPHEMERAL_VM_RUNTIME_FEATURES_FILE = PROFILE_FILE_NAMES.ephemeralVmRuntimeFeatures
 export const MAX_EPHEMERAL_VM_RUNTIME_FEATURE_STORE_FILE_BYTES = 1024 * 1024
 
 const EphemeralVmRuntimeFeatureEntrySchema = lazyZodSchema(() =>

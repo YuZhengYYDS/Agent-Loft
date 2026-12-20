@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { isDescendantOrEqualExact } from '../../../filesystem/local-file-io/filesystem-path-containment'
-import { LEGACY_DOT_DIR } from '../../../../shared/legacy/orca-persisted-names'
+import { TASK_FOLDER_DOT_DIRS } from './task-folder-names'
 
 export type TaskFolderRootIdentity = {
   rootPath: string
@@ -304,7 +304,7 @@ export async function cleanupLinkedRootEntriesAndEmptyParents(
   }
 }
 
-/** Remove the manifest and empty directories only. Users can store their own files in .orca. */
+/** Remove the manifest and empty directories only. Users can store their own files in the dot folder. */
 export async function finalizeTaskFolderRootRemoval(
   identity: TaskFolderRootIdentity | null,
   taskFolderRoot: string,
@@ -313,10 +313,12 @@ export async function finalizeTaskFolderRootRemoval(
   if (!identity || !(await verifyTaskFolderRootIdentity(identity))) {
     return
   }
-  const orcaDir = path.join(taskFolderRoot, LEGACY_DOT_DIR)
-  const orcaDirStat = await fs.lstat(orcaDir).catch(() => null)
-  if (orcaDirStat && !orcaDirStat.isSymbolicLink() && orcaDirStat.isDirectory()) {
-    await fs.rmdir(orcaDir).catch(() => undefined)
+  for (const name of TASK_FOLDER_DOT_DIRS) {
+    const dotDir = path.join(taskFolderRoot, name)
+    const dotDirStat = await fs.lstat(dotDir).catch(() => null)
+    if (dotDirStat && !dotDirStat.isSymbolicLink() && dotDirStat.isDirectory()) {
+      await fs.rmdir(dotDir).catch(() => undefined)
+    }
   }
   const manifestStat = await fs.lstat(manifestPath).catch(() => null)
   if (manifestStat && !manifestStat.isSymbolicLink() && manifestStat.isFile()) {

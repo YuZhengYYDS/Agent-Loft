@@ -7,7 +7,7 @@ import { quoteWindowsArgumentLikeLibuv } from '@agent-loft/process-host/windows-
 import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import { detachInheritedReadable } from '../provider-process/provider-child'
 import type { WindowsJobObjectApi } from './windows-job-object'
-import { LEGACY_AGENT_PIPE_PREFIX } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_PIPE_NAMES } from '../../shared/loft-persisted-names'
 
 /** Top-level so an inherited output socket retains no reference to its departed child. */
 function destroyEndedSocket(this: Socket): void {
@@ -231,7 +231,7 @@ export function spawnSuspendedChildInJob(
   api: WindowsJobObjectApi,
   job: unknown,
   spec: ProcessSpec,
-  pipePrefix = `${LEGACY_AGENT_PIPE_PREFIX}${process.pid}-${randomUUID()}`
+  pipePrefix = `${LOFT_PIPE_NAMES.agentPrefix}${process.pid}-${randomUUID()}`
 ): SuspendedJobSpawn | null {
   const { spawnSuspendedInJob, resumeSpawned, terminateSpawned } = api
   const stdio = spec.stdio ?? ['pipe', 'pipe', 'pipe']

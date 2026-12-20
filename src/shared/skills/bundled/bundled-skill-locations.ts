@@ -1,7 +1,7 @@
 import type { BundledSkillLeaveReason, BundledSkillOp } from './bundled-skill-plan'
 import { isBundledSkillLeaveReason } from './bundled-skill-plan'
 import { SKILL_INSTALL_PROVIDERS } from '../installation/skill-install-providers'
-import { LEGACY_SKILL_BACKUPS_FOLDER } from '../../legacy/orca-persisted-names'
+import { LOFT_HOME_NAMES } from '../../loft-persisted-names'
 
 export type BundledSkillLocationState =
   | 'update'
@@ -55,7 +55,7 @@ export function collapseHomePath(path: string, homeDirectory: string): string {
 export function skillBackupDirectory(homeDirectory: string): string {
   const separator = /^[a-z]:[\\/]|^\\\\/iu.test(homeDirectory) ? '\\' : '/'
   const home = homeDirectory.replace(/[\\/]+$/u, '')
-  return [home, '.agents', LEGACY_SKILL_BACKUPS_FOLDER].join(separator)
+  return [home, '.agents', LOFT_HOME_NAMES.skillBackups].join(separator)
 }
 
 function agentNames(agents: readonly string[]): string[] {

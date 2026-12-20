@@ -6,8 +6,9 @@ import {
   canCopyClaudeSignInLink
 } from '../../../shared/agent-accounts/claude/claude-sign-in-link'
 import type { ClaudeCommandConfig } from './claude-command-process'
+import { LEGACY_CLAUDE_SIGN_IN_BROWSER_HELPER } from '../../../shared/legacy/orca-persisted-names'
 
-const HELPER_NAME = '.orca-sign-in-browser'
+const HELPER_NAME = LEGACY_CLAUDE_SIGN_IN_BROWSER_HELPER
 const LINK_SUFFIX = '.link'
 const POLL_INTERVAL_MS = 250
 const LINK_WAIT_MS = 60_000

@@ -32,7 +32,8 @@ import {
   getCodexUserHookMirrorSignature,
   getCodexManagedScriptFileName
 } from '../../hooks/definitions/codex-hook-identity'
-import { LEGACY_HOOK_TRUST_PROVENANCE_FILE } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_CODEX_HOME_NAMES } from '../../../../shared/loft-persisted-names'
+import { adoptCodexHomeBookkeeping } from '../../../legacy-migration/codex-home-names'
 
 // Promote runtime approvals before mirroring so users do not have to approve them on every launch.
 
@@ -52,7 +53,8 @@ type HookTrustProvenance = { version: number; entries: Map<string, HookTrustProv
 const EVENTS_UNRECORDED_BY_PROVENANCE_V1: ReadonlySet<CodexEventLabel> = new Set(['session_end'])
 
 export function getProvenancePath(runtimeHomePath: string): string {
-  return join(runtimeHomePath, LEGACY_HOOK_TRUST_PROVENANCE_FILE)
+  adoptCodexHomeBookkeeping(runtimeHomePath)
+  return join(runtimeHomePath, LOFT_CODEX_HOME_NAMES.hookTrustProvenance)
 }
 
 /** Missing, unreadable or malformed provenance cannot establish an approval's origin. */

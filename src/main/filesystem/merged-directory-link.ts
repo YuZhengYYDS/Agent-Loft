@@ -14,9 +14,11 @@ import type { BigIntStats } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { renameFileWithWindowsRetryAsync } from '../../shared/file-write/windows-retry-file-operations'
+import { LOFT_CODEX_HOME_NAMES } from '../../shared/loft-persisted-names'
+import { LEGACY_PROFILE_MERGE_SUFFIX } from '../../shared/legacy/orca-persisted-names'
 
 /** Where a folder waits while its entries move into the shared one; conflicts stay here. */
-export const MERGE_PENDING_SUFFIX = '.orca-profile-merge'
+export const MERGE_PENDING_SUFFIX = LOFT_CODEX_HOME_NAMES.profileMergeSuffix
 
 export type MergedDirectoryLinkOutcome = 'linked' | 'unchanged' | 'user-owned'
 
@@ -189,12 +191,21 @@ function crossFilesystem(): DirectoryLinkError {
   return new DirectoryLinkError('cross-filesystem', 'History stays private across filesystems')
 }
 
+/** A folder 1.7.x set aside under the old suffix waits under the new one. */
+async function adoptLegacyPendingFolder(source: string, pending: string): Promise<void> {
+  const legacy = `${source}${LEGACY_PROFILE_MERGE_SUFFIX}`
+  if ((await lstatIfPresent(legacy))?.isDirectory() && !(await lstatIfPresent(pending))) {
+    await renameFileWithWindowsRetryAsync(legacy, pending)
+  }
+}
+
 /** Link `destination` in place of `source`, moving its entries there; existing names stay shared. */
 export async function mergeDirectoryIntoLink(
   args: MergedDirectoryLinkArgs
 ): Promise<MergedDirectoryLinkOutcome> {
   const { source, destination } = args
   const pending = `${source}${MERGE_PENDING_SUFFIX}`
+  await adoptLegacyPendingFolder(source, pending)
   await mkdir(destination, { recursive: true })
   const destinationDevice = (await stat(destination, { bigint: true })).dev
   const sameDevice = async (file: string): Promise<boolean> =>

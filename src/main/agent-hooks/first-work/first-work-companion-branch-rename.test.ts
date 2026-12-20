@@ -116,7 +116,7 @@ async function createTaskFolder(
   const checkout = (name: string) => path.join(taskRoot, name)
   const branchOf = (name: string) => git(checkout(name), 'branch', '--show-current')
   const manifest = async () =>
-    JSON.parse(await fs.readFile(path.join(taskRoot, '.orca-task-folder.json'), 'utf8'))
+    JSON.parse(await fs.readFile(path.join(taskRoot, '.agent-loft-task-folder.json'), 'utf8'))
   return { root, meta, rename, checkout, branchOf, manifest, notifiedRepoIds }
 }
 

@@ -144,7 +144,7 @@ describe('interrupted swaps', () => {
       { ...input, filesystem: crashingFilesystem(2) },
       plan.planDigest
     )
-    const backups = join(home.home, '.agents', '.orca-skill-backups')
+    const backups = join(home.home, '.agents', '.agent-loft-skill-backups')
     const [backup] = await readdir(backups)
     expect(result.skills[0].ops[0]).toMatchObject({
       status: 'failed',
@@ -207,7 +207,7 @@ describe('interrupted swaps', () => {
     expect(await readFile(join(home.shared, 'SKILL.md'), 'utf8')).toBe(edited)
     expect(await readFile(join(home.shared, 'notes.md'), 'utf8')).toBe('user payload')
     expect((await stat(home.shared)).mode).toBe(modeBefore)
-    expect(await readdir(join(home.home, '.agents', '.orca-skill-backups'))).toEqual([])
+    expect(await readdir(join(home.home, '.agents', '.agent-loft-skill-backups'))).toEqual([])
     expect(await leftoverSiblings(home.shared)).toEqual([])
     expect((await previewBundledSkillInstall(input)).planDigest).toBe(plan.planDigest)
   })
@@ -245,7 +245,7 @@ describe('cross-drive backup refusal', () => {
       }
       const edited = `${OLD_TEXT}Local edit\n`
       await writeCopy(target, edited, { 'notes.md': 'user payload' })
-      const backups = join(home.home, '.agents', '.orca-skill-backups')
+      const backups = join(home.home, '.agents', '.agent-loft-skill-backups')
       let refused = false
       let treeReadsAfterRefusal = 0
       const countRefusedTreeRead = (path: string) => {
@@ -314,7 +314,7 @@ describe('cross-drive backup refusal', () => {
   it('detects a write during publication and preserves it through refusal and a fresh recovery plan', async () => {
     const home = await makeSkillHome()
     await writeCopy(home.shared, OLD_TEXT)
-    const backups = join(home.home, '.agents', '.orca-skill-backups')
+    const backups = join(home.home, '.agents', '.agent-loft-skill-backups')
     let oldPath = ''
     const filesystem: BundledSkillFilesystem = {
       ...nativeBundledSkillFilesystem,
@@ -378,7 +378,7 @@ describe('cross-drive backup refusal', () => {
     const former = join(dirname(home.shared), alias)
     await writeCopy(home.shared, OLD_TEXT)
     await writeCopy(former, OLD_TEXT)
-    const backups = join(home.home, '.agents', '.orca-skill-backups')
+    const backups = join(home.home, '.agents', '.agent-loft-skill-backups')
     const late = lateEditingFilesystem(backups, former)
     const input = {
       ...serviceInput(home, { agents: ['claude'] }),
@@ -430,7 +430,7 @@ describe('cross-drive backup refusal', () => {
       await writeCopy(home.shared, NEW_TEXT)
       await writeFile(join(home.shared, 'notes.md'), 'agent notes\n')
       await writeCopy(former, OLD_TEXT)
-      const backups = join(home.home, '.agents', '.orca-skill-backups')
+      const backups = join(home.home, '.agents', '.agent-loft-skill-backups')
       // The kept copy can change while its former name is being retired.
       const late = lateEditingFilesystem(backups, former, async () => {
         if (kept === 'changed') {
@@ -492,10 +492,10 @@ function refusingFilesystem(
 describe('refusal outcomes', () => {
   it('reports a backup that finished before a later refusal', async () => {
     const home = await makeSkillHome()
-    const leftover = join(dirname(home.shared), `.${NAME}.orca-old-earlier`)
+    const leftover = join(dirname(home.shared), `.${NAME}.agent-loft-old-earlier`)
     await writeCopy(home.shared, `${OLD_TEXT}Local edit\n`)
     await writeCopy(leftover, `${OLD_TEXT}Earlier edit\n`)
-    const backups = join(home.home, '.agents', '.orca-skill-backups')
+    const backups = join(home.home, '.agents', '.agent-loft-skill-backups')
     const input = serviceInput(home, { agents: [], force: [home.shared] })
     const plan = await previewBundledSkillInstall(input)
     expect(plan.skills[0].ops[0].cleanup).toMatchObject([{ path: leftover, action: 'backup' }])
@@ -546,10 +546,10 @@ describe('refusal outcomes', () => {
     'links to a %s current copy only if it is rechecked after its cleanup is refused',
     async (parent) => {
       const home = await makeSkillHome()
-      const leftover = join(dirname(home.shared), `.${NAME}.orca-old-earlier`)
+      const leftover = join(dirname(home.shared), `.${NAME}.agent-loft-old-earlier`)
       await writeCopy(home.shared, NEW_TEXT)
       await writeCopy(leftover, `${OLD_TEXT}Earlier edit\n`)
-      const backups = join(home.home, '.agents', '.orca-skill-backups')
+      const backups = join(home.home, '.agents', '.agent-loft-skill-backups')
       const digests = join(home.home, '.agents', '.agent-loft-skill-digests')
       const input = serviceInput(home, { agents: ['claude'] })
       const plan = await previewBundledSkillInstall(input)
@@ -615,7 +615,7 @@ describe('the disk changing under a plan', () => {
     expect(result.skills[0].ops.map((op) => [op.kind, op.status])).toEqual([['replace', 'changed']])
     expect(await readFile(join(home.shared, 'SKILL.md'), 'utf8')).toBe(text)
     expect(await readFile(auxiliaryPath, 'utf8')).toBe('raced\n')
-    expect(await readdir(join(home.home, '.agents', '.orca-skill-backups'))).toEqual([])
+    expect(await readdir(join(home.home, '.agents', '.agent-loft-skill-backups'))).toEqual([])
     expect(await leftoverSiblings(home.shared)).toEqual([])
   })
 
@@ -666,7 +666,7 @@ describe('the disk changing under a plan', () => {
       ...nativeBundledSkillFilesystem,
       rename: async (source, target) => {
         await nativeBundledSkillFilesystem.rename(source, target)
-        if (target.includes('.orca-old-')) {
+        if (target.includes('.agent-loft-old-')) {
           await writeFile(join(target, 'SKILL.md'), 'raced\n')
         }
       }

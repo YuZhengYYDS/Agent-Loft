@@ -7,7 +7,7 @@ const SKILL_UPDATE_NOTE =
   'A copy with extra files or other differences may be skipped.'
 const SKILL_REPLACE_NOTE =
   'Use --force to replace skipped copies where possible. ' +
-  'Agent Loft moves each copy it replaces, including any extra files, to ~/.agents/.orca-skill-backups first, ' +
+  'Agent Loft moves each copy it replaces, including any extra files, to ~/.agents/.agent-loft-skill-backups first, ' +
   'and prints where each one went.'
 
 export const SKILL_COMMAND_SPECS: CommandSpec[] = [

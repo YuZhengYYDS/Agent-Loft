@@ -4,8 +4,9 @@ import { join } from 'node:path'
 import { FOLDER_WORKSPACE_INSTANCE_SEPARATOR } from '../../shared/worktree/id'
 import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_DOT_DIR } from '../../shared/loft-persisted-names'
 
-const FOLDER_RUNNER_DIR = LEGACY_DOT_DIR
+const FOLDER_RUNNER_DIR = LOFT_DOT_DIR
 
 // One directory per workspace, so removal deletes it without listing its siblings' runners.
 function runnerDirName(worktreeId: string): string {
@@ -46,8 +47,11 @@ export async function removeFolderSetupRunnerFiles(
   folderPath: string,
   worktreeId: string
 ): Promise<void> {
-  const dir = windowsFsPath(join(folderPath, FOLDER_RUNNER_DIR, runnerDirName(worktreeId)))
-  await rm(dir, { recursive: true, force: true }).catch((error: unknown) => {
-    console.warn(`[hooks] could not remove setup runners in ${dir}:`, error)
-  })
+  // legacy-read: runners Agent Loft <=1.7.x left in `.orca`.
+  for (const runnerDir of [FOLDER_RUNNER_DIR, LEGACY_DOT_DIR]) {
+    const dir = windowsFsPath(join(folderPath, runnerDir, runnerDirName(worktreeId)))
+    await rm(dir, { recursive: true, force: true }).catch((error: unknown) => {
+      console.warn(`[hooks] could not remove setup runners in ${dir}:`, error)
+    })
+  }
 }

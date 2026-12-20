@@ -4,27 +4,25 @@ import { mkdir, realpath, rmdir, symlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { renameFileWithWindowsRetryAsync } from '../../../../shared/file-write/windows-retry-file-operations'
 import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
-import {
-  MERGE_PENDING_SUFFIX,
-  lstatIfPresent,
-  removeDirectoryLink
-} from '../../../filesystem/merged-directory-link'
+import { lstatIfPresent, removeDirectoryLink } from '../../../filesystem/merged-directory-link'
 import { readEntries } from './codex-account-history-folder-listing'
 import {
   classifyStoreMemoriesLink,
   copyDirectoryTree,
   mergeMissingTree
 } from './codex-account-memories-tree'
+import { PROFILE_MERGE_SUFFIX_PATTERN } from '../../../legacy-migration/codex-home-names'
+import { LEGACY_CODEX_MEMORIES_MIGRATION_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 // Codex's memory pipeline rejects a symlinked root (memories, memories_vN, memories_extensions).
 const MEMORY_DIRECTORY = /^memories(?:_v\d+|_extensions)?$/
 // Starts with `.orca` so sharing never links the staging folder into the store.
-export const MEMORIES_MIGRATION_DIR = '.orca-memories-migration'
+export const MEMORIES_MIGRATION_DIR = LEGACY_CODEX_MEMORIES_MIGRATION_DIR
 const TMP_SUFFIX = '.tmp'
 const TMP_STAGE = /^(memories(?:_v\d+|_extensions)?)(?:\.[^.]+)?\.tmp$/
 const READY_SUFFIX = '.ready'
 const LEGACY_MEMORY_MERGE_DIR = new RegExp(
-  `^(memories(?:_v\\d+|_extensions)?)(?:\\.\\d+)?${MERGE_PENDING_SUFFIX.replaceAll('.', '\\.')}$`
+  `^(memories(?:_v\\d+|_extensions)?)(?:\\.\\d+)?${PROFILE_MERGE_SUFFIX_PATTERN}$`
 )
 
 export function isMemoryDirectoryName(name: string): boolean {
@@ -121,7 +119,7 @@ async function resolveReadyStage(
 /**
  * Migrates stale memories links created by older builds back into real per-home folders by
  * copying from the store (never modifying or deleting the store's files) and recovers unique
- * notes from legacy `memories*.orca-profile-merge` folders. Returns false when retryable work stays.
+ * notes from legacy `memories*.agent-loft-profile-merge` folders. Returns false when retryable work stays.
  */
 export async function migrateStaleMemoriesLinks(args: {
   accountHome: string

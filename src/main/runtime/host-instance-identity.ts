@@ -15,12 +15,10 @@ import {
 } from './rpc/server/pairing/mobile-pairing-files'
 import { HOST_INSTALLATION_FILENAME } from './hosts/platform-probe/host-descriptor'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import {
-  LEGACY_HOST_INSTANCE_DOMAIN,
-  LEGACY_HOST_INSTANCE_FILE
-} from '../../shared/legacy/orca-persisted-names'
+import { LEGACY_HOST_INSTANCE_DOMAIN } from '../../shared/legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../shared/loft-persisted-names'
 
-export const HOST_INSTANCE_FILENAME = LEGACY_HOST_INSTANCE_FILE
+export const HOST_INSTANCE_FILENAME = PROFILE_FILE_NAMES.hostInstance
 export const ORCA_INSTANCE_ID_ENV = 'ORCA_INSTANCE_ID'
 const MAX_HOST_INSTANCE_FILE_BYTES = 4 * 1024
 const IDENTITY_FILENAMES = [

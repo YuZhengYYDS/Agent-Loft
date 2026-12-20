@@ -38,6 +38,7 @@ import type {
   PtyProcessCeilingOffReason,
   PtyProcessCeilingState
 } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+import { LEGACY_TERMINAL_SLICE_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
 export const PTY_PROCESS_CEILING_ENV = 'ORCA_TERMINAL_PROCESS_CEILING'
 /** Reserve tasks for shell hooks and a build step before accepting an opt-in ceiling. */
@@ -93,7 +94,7 @@ export const terminalLaunchId = (daemonScope: string): string =>
 
 /** No dashes: systemd reads `a-b.slice` as a child of `a.slice`, and this one must be top-level. */
 export function terminalSliceName(launchId: string): string {
-  return `orca_ptys_${launchId}.slice`
+  return `${LEGACY_TERMINAL_SLICE_PREFIX}${launchId}.slice`
 }
 
 export function findSystemFirstExecutable(name: string, path: string | undefined): string | null {

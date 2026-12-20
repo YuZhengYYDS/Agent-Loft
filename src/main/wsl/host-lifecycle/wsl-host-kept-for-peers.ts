@@ -7,9 +7,9 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { writeSecureJsonFileWithinLimit } from '../../../shared/secure-storage/bounded-secure-json-file'
 import { readNodeFileSyncWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
-import { LEGACY_WSL_HOSTS_KEPT_FOR_PEERS_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../../shared/loft-persisted-names'
 
-const KEPT_FILE = LEGACY_WSL_HOSTS_KEPT_FOR_PEERS_FILE
+const KEPT_FILE = PROFILE_FILE_NAMES.wslHostsKeptForPeers
 const MAX_KEPT_FILE_BYTES = 64 * 1024
 
 const KeptListSchema = lazyZodSchema(() =>

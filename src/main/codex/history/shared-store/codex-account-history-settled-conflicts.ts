@@ -2,14 +2,19 @@ import type { Dirent } from 'node:fs'
 import { readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { MERGE_PENDING_SUFFIX } from '../../../filesystem/merged-directory-link'
-import { COPIES_TRASH_DIR, writeFileByStagedRename } from './codex-account-history-cleanup-manifest'
+import { writeFileByStagedRename } from './codex-account-history-cleanup-manifest'
 import { readEntries } from './codex-account-history-folder-listing'
 import { WRITER_LOCKS } from './codex-thread-writer-locks'
-import { LEGACY_HISTORY_SETTLED_CONFLICTS_FILE } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_CODEX_HOME_NAMES } from '../../../../shared/loft-persisted-names'
+import {
+  adoptCodexHomeBookkeeping,
+  COPIES_TRASH_NAMES,
+  hasProfileMergeSuffix,
+  PROFILE_MERGE_SUFFIXES
+} from '../../../legacy-migration/codex-home-names'
 
 /** Merge folders a shared pass left holding only kept conflicts, so repeat passes skip their walk. */
-export const SETTLED_CONFLICTS_FILE = LEGACY_HISTORY_SETTLED_CONFLICTS_FILE
+export const SETTLED_CONFLICTS_FILE = LOFT_CODEX_HOME_NAMES.historySettledConflicts
 // The store may drop a conflicting name later (a deleted thread), so look again now and then; the
 // jitter keeps homes settled in one launch from all walking again in one later launch.
 const RECHECK_MS = 7 * 24 * 60 * 60_000
@@ -20,16 +25,16 @@ type SettledConflicts = { version: 1; storeHome: string; recheckAt: number; fold
 
 /** Copies cleanup's own folder: no pass drains it, the next cleanup puts its entries back. */
 export function isCopiesTrashFolder(entry: Dirent): boolean {
-  return entry.name === COPIES_TRASH_DIR
+  return (COPIES_TRASH_NAMES as readonly string[]).includes(entry.name)
 }
 
 // A kept thread lock decides whether a pass is busy, so it is always probed.
 function isSettleableMergeFolder(entry: Dirent): boolean {
   return (
     entry.isDirectory() &&
-    entry.name.endsWith(MERGE_PENDING_SUFFIX) &&
+    hasProfileMergeSuffix(entry.name) &&
     !isCopiesTrashFolder(entry) &&
-    entry.name !== `${WRITER_LOCKS}${MERGE_PENDING_SUFFIX}`
+    !PROFILE_MERGE_SUFFIXES.some((suffix) => entry.name === `${WRITER_LOCKS}${suffix}`)
   )
 }
 
@@ -50,6 +55,7 @@ function isSettledConflicts(value: unknown): value is SettledConflicts {
 }
 
 async function readSettledConflicts(accountHome: string): Promise<SettledConflicts | null> {
+  adoptCodexHomeBookkeeping(accountHome)
   try {
     const parsed: unknown = JSON.parse(
       await readFile(join(accountHome, SETTLED_CONFLICTS_FILE), 'utf8')

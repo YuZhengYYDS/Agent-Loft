@@ -8,7 +8,8 @@ import {
   writeFileAtomicallyIfUnchanged
 } from '../../../filesystem/atomic-file-publication'
 import type { CodexRegistrationPromotion } from './config-plugin-registration-promotion'
-import { LEGACY_CONFIG_SETTINGS_BASELINE_FILE } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_CODEX_HOME_NAMES } from '../../../../shared/loft-persisted-names'
+import { adoptCodexHomeBookkeeping } from '../../../legacy-migration/codex-home-names'
 
 /**
  * Tab edits a one-way WSL build (v1.4.27x) kept as marked lines in the managed copy instead of
@@ -36,7 +37,7 @@ export function isGuestCarryForwardEmpty(carry: CodexGuestCarryForward): boolean
   return carry.settings.size === 0 && carry.registrations.length === 0
 }
 
-const SETTINGS_BASELINE_FILE = LEGACY_CONFIG_SETTINGS_BASELINE_FILE
+const SETTINGS_BASELINE_FILE = LOFT_CODEX_HOME_NAMES.configSettingsBaseline
 
 export type CodexSettingsConflict = {
   runtime: string | null
@@ -274,6 +275,7 @@ export function retireCodexNativeSourceMark(runtimeHomePath: string): void {
 }
 
 export function getCodexSettingsBaselinePath(runtimeHomePath: string): string {
+  adoptCodexHomeBookkeeping(runtimeHomePath)
   return join(runtimeHomePath, SETTINGS_BASELINE_FILE)
 }
 

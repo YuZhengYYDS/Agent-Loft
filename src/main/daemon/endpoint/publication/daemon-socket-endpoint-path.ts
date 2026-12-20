@@ -7,7 +7,8 @@ import { unixSocketPathFits } from '../../../../shared/network/unix-socket-path-
 import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
 import { PRIVATE_DIR_MODE } from './daemon-private-file-modes'
 
-// Keep the fallback path independent of user-directory length.
+// Keep the fallback path independent of user-directory length. Frozen as
+// LEGACY_SHORT_DAEMON_SOCKET_DIR_PREFIX; inline so this worker-core module skips the frozen file.
 export const SHORT_DAEMON_SOCKET_DIR_PREFIX = '/tmp/.orca-daemon-'
 
 export function shortDaemonSocketDir(runtimeDir: string, uid: number): string {

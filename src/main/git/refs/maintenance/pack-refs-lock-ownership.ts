@@ -6,6 +6,7 @@ import {
   PACKED_REFS_LOCK_POLL_MS
 } from '../../../../shared/git/maintenance/repo-ref-maintenance-policy'
 import { LEGACY_PACKED_REFS_OWNER_FILE } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_HIDDEN_FILE_NAMES } from '../../../../shared/loft-persisted-names'
 
 // Minimum lock age before recovery considers an attributed pack abandoned.
 const ABANDONED_LOCK_AGE_MS = PACK_REFS_TIMEOUT_MS
@@ -21,11 +22,14 @@ const PID_REUSE_HORIZON_MS = 24 * 60 * 60_000
 export class PackRefsLockOwnership {
   private readonly lockPath: string
   private readonly markerPath: string
+  // A 1.7.x app attributes its packs under the old name.
+  private readonly legacyMarkerPath: string
 
   constructor(gitCommonDir: string) {
     const path = isWindowsAbsolutePathLike(gitCommonDir) ? win32 : posix
     this.lockPath = path.join(gitCommonDir, 'packed-refs.lock')
-    this.markerPath = path.join(gitCommonDir, LEGACY_PACKED_REFS_OWNER_FILE)
+    this.markerPath = path.join(gitCommonDir, LOFT_HIDDEN_FILE_NAMES.packedRefsOwner)
+    this.legacyMarkerPath = path.join(gitCommonDir, LEGACY_PACKED_REFS_OWNER_FILE)
   }
 
   async claim(now = Date.now()): Promise<PackRefsLockClaim> {
@@ -76,8 +80,10 @@ export class PackRefsLockOwnership {
       return { ok: true }
     }
     // Never reclaim an unattributed lock.
-    const marker = await readOwnerMarker(this.markerPath)
-    if (marker === null) {
+    const markers = (
+      await Promise.all([this.markerPath, this.legacyMarkerPath].map(readOwnerMarker))
+    ).filter((marker) => marker !== null)
+    if (markers.length === 0) {
       return { ok: false, reason: 'held by another process' }
     }
     if (lockAgeMs < ABANDONED_LOCK_AGE_MS) {
@@ -85,11 +91,12 @@ export class PackRefsLockOwnership {
       return { ok: false, reason: 'our own lock, not yet old enough to reclaim' }
     }
     // Beyond the reuse horizon, the recorded PID cannot reliably identify the original writer.
-    if (isProcessAlive(marker.pid) && lockAgeMs < PID_REUSE_HORIZON_MS) {
+    if (markers.some((marker) => isProcessAlive(marker.pid)) && lockAgeMs < PID_REUSE_HORIZON_MS) {
       return { ok: false, reason: 'the recorded owner is still running' }
     }
     await rm(this.lockPath, { force: true }).catch(() => {})
     await rm(this.markerPath, { force: true }).catch(() => {})
+    await rm(this.legacyMarkerPath, { force: true }).catch(() => {})
     return { ok: true }
   }
 }

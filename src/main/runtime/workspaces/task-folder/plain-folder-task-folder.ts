@@ -13,7 +13,7 @@ import type {
 } from './project-worktree-companion-members'
 import { linkLooseFiles } from './link-loose-files'
 import { removeSymlinkOrJunction } from './task-folder-symlink'
-import { LEGACY_TASK_FOLDER_FILE } from '../../../../shared/legacy/orca-persisted-names'
+import { TASK_FOLDER_FILE } from './task-folder-names'
 
 function pathsOverlap(left: string, right: string): boolean {
   const a = left.toLowerCase()
@@ -212,7 +212,7 @@ export async function materializePlainFolderTaskFolder(args: {
       updatedAt: now
     }
     await fs.writeFile(
-      path.join(taskRootPath, LEGACY_TASK_FOLDER_FILE),
+      path.join(taskRootPath, TASK_FOLDER_FILE),
       `${JSON.stringify(record, null, 2)}\n`,
       { encoding: 'utf8', flag: 'wx' }
     )

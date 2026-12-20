@@ -14,9 +14,9 @@ import {
   type RemoteServerPairingFailureCode,
   type RemoteServerPairingFailureFields
 } from '../pairing/remote-server-pairing-failure-copy'
-import { LEGACY_ENVIRONMENTS_FILE } from '../../legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../loft-persisted-names'
 
-const ENVIRONMENTS_FILE = LEGACY_ENVIRONMENTS_FILE
+const ENVIRONMENTS_FILE = PROFILE_FILE_NAMES.environments
 export const MAX_RUNTIME_ENVIRONMENT_STORE_FILE_BYTES = 1024 * 1024
 
 export type RuntimeEnvironmentStoreErrorCode = 'invalid_argument' | 'runtime_error'

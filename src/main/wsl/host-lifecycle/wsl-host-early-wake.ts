@@ -5,9 +5,9 @@
  */
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { LEGACY_WSL_HOST_WAKE_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../../shared/loft-persisted-names'
 
-const WAKE_FILE = LEGACY_WSL_HOST_WAKE_FILE
+const WAKE_FILE = PROFILE_FILE_NAMES.wslHostWake
 
 export function deleteLegacyWslHostWakeList(userDataPath: string): void {
   try {

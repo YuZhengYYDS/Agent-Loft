@@ -16,19 +16,24 @@ import {
   HISTORY_CLEANUP_STAMP
 } from './codex-account-history-cleanup-stamp'
 import { readEntries, regularFiles } from './codex-account-history-folder-listing'
-import { LEGACY_HISTORY_CLEANUP_FILE } from '../../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_CODEX_PRE_SHARE_DATABASES_DIR,
+  LEGACY_CODEX_SET_ASIDE_ROLLOUTS_DIR
+} from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_CODEX_HOME_NAMES } from '../../../../shared/loft-persisted-names'
+import { adoptCodexHomeBookkeeping } from '../../../legacy-migration/codex-home-names'
 
 /** In each account home: the old data sharing left behind, kept until a later release deletes it. */
-export const HISTORY_CLEANUP_MANIFEST = LEGACY_HISTORY_CLEANUP_FILE
+export const HISTORY_CLEANUP_MANIFEST = LOFT_CODEX_HOME_NAMES.historyCleanup
 /** One form of a rollout whose other form the store holds, kept out so it holds one. */
-export const SET_ASIDE_ROLLOUTS_DIR = '.orca-set-aside-rollouts'
+export const SET_ASIDE_ROLLOUTS_DIR = LEGACY_CODEX_SET_ASIDE_ROLLOUTS_DIR
 /**
  * Where history copies wait between their rename and their delete; a launch cut short leaves them
  * for the next to put back. The merge suffix keeps it through an older Orca's account removal.
  */
-export const COPIES_TRASH_DIR = '.orca-copies-trash.orca-profile-merge'
+export const COPIES_TRASH_DIR = LOFT_CODEX_HOME_NAMES.copiesTrash
 /** The account's own databases from before sharing stopped; kept, never read again. */
-export const PRE_SHARE_DATABASES_DIR = '.orca-pre-share-db'
+export const PRE_SHARE_DATABASES_DIR = LEGACY_CODEX_PRE_SHARE_DATABASES_DIR
 export const CODEX_DATABASE_FILE = /\.sqlite(?:-wal|-shm)?$/
 
 /** `path` is relative to its home with `/` separators. */
@@ -85,6 +90,7 @@ export function factsOf(root: string, path: string, stats: BigIntStats): FileFac
 export async function readManifest(
   accountHome: string
 ): Promise<CodexHistoryCleanupManifest | 'newer' | null> {
+  adoptCodexHomeBookkeeping(accountHome)
   let parsed: unknown
   try {
     parsed = JSON.parse(await readFile(join(accountHome, HISTORY_CLEANUP_MANIFEST), 'utf8'))
@@ -129,6 +135,7 @@ const manifestUpdates = new Map<string, Promise<void>>()
 /** Runs `work` while no pass or check in any process reads or writes this home's manifest. */
 export function withManifestLock<T>(accountHome: string, work: () => Promise<T>): Promise<T> {
   // The file lock covers other processes too: each WSL pass and check is its own guest helper.
+  adoptCodexHomeBookkeeping(accountHome)
   const run = (manifestUpdates.get(accountHome) ?? Promise.resolve()).then(() =>
     withFileTransactionLock(join(accountHome, HISTORY_CLEANUP_MANIFEST), work)
   )
@@ -193,6 +200,7 @@ async function isSharedPassRecordedRecently(
   storeHome: string,
   databasesMovedToStore: boolean
 ): Promise<boolean> {
+  adoptCodexHomeBookkeeping(accountHome)
   const [stats, stamp] = await Promise.all([
     lstatIfPresent(join(accountHome, HISTORY_CLEANUP_MANIFEST)),
     readCleanupStamp(accountHome)

@@ -19,9 +19,9 @@ import {
   type WorkspaceSnapshotPruneTarget,
   type WorkspaceSnapshotPruneTombstone
 } from './workspace-snapshot-prune-index'
-import { LEGACY_WORKSPACE_CLEANUP_SCAN_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../../shared/loft-persisted-names'
 
-const SNAPSHOT_FILE_NAME = LEGACY_WORKSPACE_CLEANUP_SCAN_FILE
+const SNAPSHOT_FILE_NAME = PROFILE_FILE_NAMES.workspaceCleanupScan
 const SNAPSHOT_VERSION = 3
 
 export type WorkspaceCleanupScanSnapshotPruneTarget = WorkspaceSnapshotPruneTarget

@@ -2,6 +2,7 @@ import { lstat, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, normalize, sep } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { LEGACY_CODEX_SESSION_COPIES_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 export type LegacyCopiedSessionMarker = {
   sourcePath: string
@@ -18,7 +19,7 @@ export type LegacyCopiedSessionMarker = {
 }
 
 export function legacySessionCopyMarkerPath(managedHome: string, relativePath: string): string {
-  return join(managedHome, '.orca-session-copies', `${relativePath}.json`)
+  return join(managedHome, LEGACY_CODEX_SESSION_COPIES_DIR, `${relativePath}.json`)
 }
 
 // Optional fields fall back to absent, so a marker an older build wrote stays readable.

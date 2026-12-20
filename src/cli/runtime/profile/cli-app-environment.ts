@@ -8,6 +8,7 @@ import {
 import { createNodeServiceEnvironment } from '../../../main/backend/node-service-environment'
 import { readOrcaCliVersion } from '../../cli-version'
 import { getDefaultUserDataPath } from './metadata'
+import { runCliStartupMigrations } from '../../../main/legacy-migration/startup-migrations'
 
 /** Main hook code resolves Orca's userData (Claude profile homes) through this port. */
 export function ensureCliAppEnvironment(scriptPath = process.argv[1] ?? ''): void {
@@ -19,6 +20,7 @@ export function ensureCliAppEnvironment(scriptPath = process.argv[1] ?? ''): voi
   const appPath =
     unpacked === -1 ? dirname(scriptPath) : join(scriptPath.slice(0, unpacked), 'app.asar')
   const userData = getDefaultUserDataPath()
+  runCliStartupMigrations(userData)
   const paths: Record<AppPathName, string> = {
     userData,
     home: homedir(),
