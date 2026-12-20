@@ -21,6 +21,7 @@ import {
 } from '../../shared/legacy/orca-persisted-names'
 import {
   LOFT_DOT_DIR,
+  LOFT_HOST_INSTALL_NAMES,
   LOFT_MACHINE_DIR_PATTERN,
   LOFT_MACHINE_DIR_PREFIX,
   LOFT_MOVED_FROM_LEGACY_DIR
@@ -185,7 +186,25 @@ export function settleLegacyHostFolders(dataRoot: string, slotDir: () => string)
   }
   const slot = slotDir()
   moveLegacyServerDataRoot(dataRoot, slot)
+  if (basename(dataRoot) !== LOFT_DOT_DIR) {
+    // A machine root's 1.7.x profile state (sealing key, credentials) is the login home's.
+    throwWhileLegacyInstallLive(legacyInstallRootFor(slot), dataRoot)
+    const home = dirname(dataRoot)
+    moveLegacyServerDataRoot(
+      join(home, LOFT_DOT_DIR),
+      join(home, LOFT_HOST_INSTALL_NAMES.remoteDir, basename(slot))
+    )
+  }
   retireLegacyInstallRoot(slot)
+}
+
+function throwWhileLegacyInstallLive(legacyInstall: string | null, dataRoot: string): void {
+  if (legacyInstall && legacyInstallRecordState(legacyInstall) === 'live') {
+    throw new Error(
+      `An Agent Loft 1.7 server install is still active in ${legacyInstall}, so its data was not ` +
+        `moved to ${dataRoot}. Update every computer that uses this host to Agent Loft ${PRODUCT_VERSION}.`
+    )
+  }
 }
 
 /**
@@ -211,13 +230,7 @@ export function moveLegacyServerDataRoot(
   if (!isRealDirectory(legacyRoot)) {
     return
   }
-  const legacyInstall = slotDir === null ? null : legacyInstallRootFor(slotDir)
-  if (legacyInstall && legacyInstallRecordState(legacyInstall) === 'live') {
-    throw new Error(
-      `An Agent Loft 1.7 server install is still active in ${legacyInstall}, so ${legacyRoot} was not ` +
-        `moved to ${dataRoot}. Update every computer that uses this host to Agent Loft ${PRODUCT_VERSION}.`
-    )
-  }
+  throwWhileLegacyInstallLive(slotDir === null ? null : legacyInstallRootFor(slotDir), dataRoot)
   const outcome = runLegacyMigrations<ServerDataRootContext>({
     root: dataRoot,
     appVersion: PRODUCT_VERSION,

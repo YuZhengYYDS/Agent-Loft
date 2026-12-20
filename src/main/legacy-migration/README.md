@@ -120,6 +120,9 @@ new root. M2b-2's step `1.8.0/server-data-root` then runs in loftd startup, befo
 The step refuses (startup fails, nothing moves) while a process still holds the old root (its
 `orcad.lock`, the 1.7.1 instance lock or a terminal daemon pid file) or while the 1.7.x record beside
 the slot is still live, i.e. before the 1.8.0 commit. A crash part way is finished on the next start.
+A machine-key server also moves the login home's `~/.orca`, where every 1.7.x server on a shared
+home kept its profile state (sealing key, credentials); `profileStateRoot` maps `~/.agent-loft-<key>`
+to `~/.agent-loft`.
 A 1.7.x desktop then fails on the notice files before it uploads anything.
 
 Lifecycle records and lines a slot writes (`loftd_managed_stop_*`, `loftd_idle_stop`, lock role
