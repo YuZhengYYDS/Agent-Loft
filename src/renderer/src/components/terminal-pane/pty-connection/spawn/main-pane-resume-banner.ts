@@ -12,12 +12,12 @@ import { mainStartsPane } from './main-starts-pane'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import type { ColdRestoreAgentResumeStartup } from '../startup/fresh-spawn-types'
 import type { PtyConnectResult } from '../../pty-transport/pty-transport-types'
-import { LEGACY_STORAGE_MAIN_PANE_RESUME_BANNERS_SHOWN } from '../../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_MAIN_PANE_RESUME_BANNERS_SHOWN } from '../../../../../../shared/browser-storage/browser-storage-keys'
 
 type Outcomes = Record<string, TerminalPaneResumeOutcome>
 
 // Why session storage: a reload reattaches the same start, which showed its banner already.
-const SHOWN_STARTS_KEY = LEGACY_STORAGE_MAIN_PANE_RESUME_BANNERS_SHOWN
+const SHOWN_STARTS_KEY = STORAGE_MAIN_PANE_RESUME_BANNERS_SHOWN
 
 const startOf = ({ ptyId, ptyGeneration }: TerminalPaneResumeOutcome): string =>
   `${ptyId}#${ptyGeneration ?? ''}`

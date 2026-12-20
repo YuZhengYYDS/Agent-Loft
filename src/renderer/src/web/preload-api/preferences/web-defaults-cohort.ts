@@ -9,12 +9,12 @@ import {
   UI_STORAGE_KEY
 } from '../web-storage'
 import {
-  LEGACY_STORAGE_WEB_APP_RAIL_DEFAULTS_COHORT_V1,
-  LEGACY_STORAGE_WEB_DEFAULTS_COHORT_V1
-} from '../../../../../shared/legacy/orca-persisted-names'
+  STORAGE_WEB_APP_RAIL_DEFAULTS_COHORT_V1,
+  STORAGE_WEB_DEFAULTS_COHORT_V1
+} from '../../../../../shared/browser-storage/browser-storage-keys'
 
 /** Frozen on first read so later first-run writes cannot make a fresh browser look existing. */
-export const WEB_DEFAULTS_COHORT_STORAGE_KEY = LEGACY_STORAGE_WEB_DEFAULTS_COHORT_V1
+export const WEB_DEFAULTS_COHORT_STORAGE_KEY = STORAGE_WEB_DEFAULTS_COHORT_V1
 
 // The keybinding seeds record 'legacy' only when they found earlier Orca state; 'done' means fresh.
 const SEARCH_SEED_STORAGE_KEYS = [SEARCH_DEFAULTS_STORAGE_KEY, NON_MAC_SEARCH_DEFAULTS_STORAGE_KEY]
@@ -28,7 +28,7 @@ const EARLIER_STATE_STORAGE_KEYS = [
 ]
 
 /** The App rail rollout's own cohort: a browser that ran an earlier release (any v1 marker) keeps the rail off. */
-export const WEB_APP_RAIL_COHORT_STORAGE_KEY = LEGACY_STORAGE_WEB_APP_RAIL_DEFAULTS_COHORT_V1
+export const WEB_APP_RAIL_COHORT_STORAGE_KEY = STORAGE_WEB_APP_RAIL_DEFAULTS_COHORT_V1
 
 type WebCohorts = { existing: boolean; railExisting: boolean }
 

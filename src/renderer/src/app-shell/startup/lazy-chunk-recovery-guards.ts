@@ -1,11 +1,11 @@
 // Keep the reload guard across landed reloads, but let a surviving document clear its own token.
 import {
-  LEGACY_STORAGE_LAZY_CHUNK_RELOAD_ATTEMPTED,
-  LEGACY_STORAGE_LAZY_CHUNK_RESTART_ATTEMPTED
-} from '../../../../shared/legacy/orca-persisted-names'
-const RELOAD_GUARD_KEY = LEGACY_STORAGE_LAZY_CHUNK_RELOAD_ATTEMPTED
+  STORAGE_LAZY_CHUNK_RELOAD_ATTEMPTED,
+  STORAGE_LAZY_CHUNK_RESTART_ATTEMPTED
+} from '../../../../shared/browser-storage/browser-storage-keys'
+const RELOAD_GUARD_KEY = STORAGE_LAZY_CHUNK_RELOAD_ATTEMPTED
 // Kept across the session up to MAX_RESTART_ATTEMPTS_PER_SESSION so reload-landed recovery cannot loop.
-const RESTART_GUARD_KEY = LEGACY_STORAGE_LAZY_CHUNK_RESTART_ATTEMPTED
+const RESTART_GUARD_KEY = STORAGE_LAZY_CHUNK_RESTART_ATTEMPTED
 const MAX_RESTART_ATTEMPTS_PER_SESSION = 2
 // Reloading reevaluates this fallback, giving the new document a different token.
 const FALLBACK_RELOAD_TOKEN = `doc-${Math.random().toString(36).slice(2)}`

@@ -2,15 +2,15 @@
 import { hashMarkdownContent } from '../../../../../shared/editor/markdown/mobile-markdown-document'
 import { setWithLRU } from '../model-lifetime/retention/editor-view-state-cache'
 import {
-  LEGACY_STORAGE_MERMAID_DIAGRAM_SIZES,
-  LEGACY_STORAGE_MERMAID_PELE_DIAGRAM_SIZES
-} from '../../../../../shared/legacy/orca-persisted-names'
+  STORAGE_MERMAID_DIAGRAM_SIZES,
+  STORAGE_MERMAID_PELE_DIAGRAM_SIZES
+} from '../../../../../shared/browser-storage/browser-storage-keys'
 
 export type MermaidDiagramSize = { width: number; height: number }
 
-const STORAGE_KEY = LEGACY_STORAGE_MERMAID_PELE_DIAGRAM_SIZES
+const STORAGE_KEY = STORAGE_MERMAID_PELE_DIAGRAM_SIZES
 // Sizes the previous renderer drew; they no longer match.
-const RETIRED_STORAGE_KEY = LEGACY_STORAGE_MERMAID_DIAGRAM_SIZES
+const RETIRED_STORAGE_KEY = STORAGE_MERMAID_DIAGRAM_SIZES
 const MAX_ENTRIES = 2000
 const PERSIST_DELAY_MS = 1000
 

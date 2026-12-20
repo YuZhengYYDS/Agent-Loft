@@ -1,5 +1,5 @@
-import { LEGACY_STORAGE_JIRA_HAS_WORKSPACE_V1 } from '../../../../../../shared/legacy/orca-persisted-names'
-const STORAGE_KEY = LEGACY_STORAGE_JIRA_HAS_WORKSPACE_V1
+import { STORAGE_JIRA_HAS_WORKSPACE_V1 } from '../../../../../../shared/browser-storage/browser-storage-keys'
+const STORAGE_KEY = STORAGE_JIRA_HAS_WORKSPACE_V1
 
 export function loadJiraLinkedView(): boolean {
   try {

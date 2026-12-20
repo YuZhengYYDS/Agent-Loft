@@ -1,8 +1,8 @@
 // Keep per-device zoom local instead of syncing cosmetic state or writing debounced settings.
 import type { RoadmapZoom } from '../../../../../shared/github/projects/project-roadmap-timeline'
-import { LEGACY_STORAGE_GITHUB_PROJECT_ROADMAP_ZOOM } from '../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_GITHUB_PROJECT_ROADMAP_ZOOM } from '../../../../../shared/browser-storage/browser-storage-keys'
 
-const STORAGE_KEY = LEGACY_STORAGE_GITHUB_PROJECT_ROADMAP_ZOOM
+const STORAGE_KEY = STORAGE_GITHUB_PROJECT_ROADMAP_ZOOM
 const DEFAULT_ZOOM: RoadmapZoom = 'month'
 
 function isRoadmapZoom(value: string | null): value is RoadmapZoom {

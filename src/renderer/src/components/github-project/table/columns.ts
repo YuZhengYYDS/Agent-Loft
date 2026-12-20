@@ -4,7 +4,7 @@ import type {
   GitHubProjectField,
   GitHubProjectView
 } from '../../../../../shared/github/projects/project-types'
-import { LEGACY_STORAGE_GITHUB_PROJECT_HIDDEN_COLUMNS } from '../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_GITHUB_PROJECT_HIDDEN_COLUMNS } from '../../../../../shared/browser-storage/browser-storage-keys'
 
 export const TYPE_FIELD_ID = '__type__'
 export const TYPE_FIELD_DATA_TYPE = '__TYPE__'
@@ -28,7 +28,7 @@ export function getAvailableColumns(view: GitHubProjectView): GitHubProjectField
   return [...fields.slice(0, titleIdx + 1), TYPE_FIELD, ...fields.slice(titleIdx + 1)]
 }
 
-const STORAGE_KEY = LEGACY_STORAGE_GITHUB_PROJECT_HIDDEN_COLUMNS
+const STORAGE_KEY = STORAGE_GITHUB_PROJECT_HIDDEN_COLUMNS
 
 type HiddenMap = Record<string, string[]>
 

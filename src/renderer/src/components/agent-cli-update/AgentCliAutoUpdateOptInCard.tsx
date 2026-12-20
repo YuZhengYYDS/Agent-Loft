@@ -14,7 +14,7 @@ import {
   readAgentCliUpdateCardMemory,
   writeAgentCliUpdateCardMemory
 } from './agent-cli-update-card-offer'
-import { LEGACY_STORAGE_AGENT_CLI_UPDATE_CARD_V1 } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_AGENT_CLI_UPDATE_CARD_V1 } from '../../../../shared/browser-storage/browser-storage-keys'
 
 let claimFailed = false
 
@@ -78,7 +78,7 @@ export function AgentCliAutoUpdateOptInCard({
     }
     const sync = (event: StorageEvent) => {
       if (
-        event.key === LEGACY_STORAGE_AGENT_CLI_UPDATE_CARD_V1 &&
+        event.key === STORAGE_AGENT_CLI_UPDATE_CARD_V1 &&
         readAgentCliUpdateCardMemory().seen.includes(offerKey)
       ) {
         onFinish()

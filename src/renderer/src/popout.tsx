@@ -1,3 +1,5 @@
+// First: modules below read localStorage while they load.
+import './legacy-migration/install-browser-storage-key-migration'
 // Install the import-free hook before react-dom reads it during evaluation; the observer below wraps a per-commit property and can load later.
 import './diagnostics/react-commits/react-devtools-commit-hook-shim'
 import './diagnostics/react-commits/react-commit-cascade-observer'
@@ -102,7 +104,10 @@ function PopoutSettingsSync(): null {
 function PopoutRoot(): React.JSX.Element {
   const t = useTranslate()
   useEffect(() => {
-    document.title = t('auto.main.window.dashboard.popout.window.title', 'Agent Loft Agent Dashboard')
+    document.title = t(
+      'auto.main.window.dashboard.popout.window.title',
+      'Agent Loft Agent Dashboard'
+    )
   }, [t])
   return (
     <RecoverableRenderErrorBoundary

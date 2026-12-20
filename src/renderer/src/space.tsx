@@ -1,3 +1,5 @@
+// First: modules below read localStorage while they load.
+import './legacy-migration/install-browser-storage-key-migration'
 import './assets/renderer.css'
 import { StrictMode, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'

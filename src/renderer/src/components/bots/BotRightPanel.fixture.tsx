@@ -258,7 +258,7 @@ export const automationsFolded = defineFixture({
   setup: () => {
     stubBotPanel(NEEDS_YOU)()
     window.localStorage.setItem(
-      'orca.bots.panelFolds',
+      'loft.bots.panelFolds',
       JSON.stringify({ [cos.id]: ['automations'] })
     )
   },

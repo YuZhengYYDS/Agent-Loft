@@ -2,13 +2,14 @@
 
 export function indexedDbConnection(
   factory: IDBFactory,
-  name: string,
+  /** A promise when the name is known only after a migration ran. */
+  databaseName: string | (() => Promise<string>),
   version: number,
   upgrade: (database: IDBDatabase) => void
 ): () => Promise<IDBDatabase> {
   let opened: Promise<IDBDatabase> | null = null
-  return () => {
-    opened ??= new Promise<IDBDatabase>((resolve, reject) => {
+  const openNamed = (name: string): Promise<IDBDatabase> =>
+    new Promise<IDBDatabase>((resolve, reject) => {
       const request = factory.open(name, version)
       request.onupgradeneeded = () => upgrade(request.result)
       request.onsuccess = () => {
@@ -25,7 +26,11 @@ export function indexedDbConnection(
       }
       request.onerror = () => reject(request.error)
       request.onblocked = () => reject(new Error(`${name} database is blocked`))
-    }).catch((error: unknown) => {
+    })
+  return () => {
+    opened ??= (
+      typeof databaseName === 'string' ? openNamed(databaseName) : databaseName().then(openNamed)
+    ).catch((error: unknown) => {
       opened = null
       throw error
     })

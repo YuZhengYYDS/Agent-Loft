@@ -329,7 +329,7 @@ const summary = (values) => ({
 
 async function run(arm, sessions, round) {
   // Builds share this process; each sizes its own worker send ledger, so none inherits another's.
-  setEnvironmentData('orca.worker-send-ledger.v1', undefined)
+  setEnvironmentData('loft.worker-send-ledger.v1', undefined)
   // Every run starts from an empty WAL, so no arm inherits the WAL an earlier run left behind.
   const { DatabaseSync } = await import('node:sqlite')
   const raw = new DatabaseSync(filename)

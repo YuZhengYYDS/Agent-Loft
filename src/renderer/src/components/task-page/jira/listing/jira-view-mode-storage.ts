@@ -1,8 +1,8 @@
-import { LEGACY_STORAGE_JIRA_VIEW_MODE_V1 } from '../../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_JIRA_VIEW_MODE_V1 } from '../../../../../../shared/browser-storage/browser-storage-keys'
 export type JiraViewMode = 'list' | 'board'
 
 // Device-local, like the Jira list columns, rather than synced through ui.set.
-const STORAGE_KEY = LEGACY_STORAGE_JIRA_VIEW_MODE_V1
+const STORAGE_KEY = STORAGE_JIRA_VIEW_MODE_V1
 
 export function loadJiraViewMode(): JiraViewMode {
   try {

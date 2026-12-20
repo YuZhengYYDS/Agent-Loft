@@ -27,7 +27,7 @@ const RELAYED = toRelayedWslHostEnvironmentId({
   hostEnvironmentId: 'wsl:Ubuntu'
 })
 const HOST = toRuntimeExecutionHostId(RELAYED)
-const KEY = `orca.bots.pairedHostList.v2:${HOST}`
+const KEY = `loft.bots.pairedHostList.v2:${HOST}`
 const view = (overrides: Partial<RelayedWslHostView> = {}): RelayedWslHostView => ({
   environmentId: RELAYED,
   pairedEnvironmentId: MACHINE,

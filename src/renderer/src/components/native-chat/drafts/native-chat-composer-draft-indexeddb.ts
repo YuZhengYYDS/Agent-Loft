@@ -9,19 +9,26 @@ import type {
   NativeChatComposerDraftStorage,
   StoredNativeChatComposerDraft
 } from './native-chat-composer-draft-storage'
+import { INDEXEDDB_NATIVE_CHAT_COMPOSER_DRAFTS } from '../../../../../shared/browser-storage/browser-storage-keys'
+import { migratedIndexedDbName } from '../../../legacy-migration/indexeddb-name-migration'
 
-const DATABASE_NAME = 'orca-native-chat-composer-drafts'
+const DATABASE_NAME = INDEXEDDB_NATIVE_CHAT_COMPOSER_DRAFTS
 const DATABASE_VERSION = 1
 const DRAFTS = 'drafts'
 
 export function createIndexedDbNativeChatComposerDraftStorage(
   factory: IDBFactory
 ): NativeChatComposerDraftStorage {
-  const database = indexedDbConnection(factory, DATABASE_NAME, DATABASE_VERSION, (db) => {
-    if (!db.objectStoreNames.contains(DRAFTS)) {
-      db.createObjectStore(DRAFTS)
+  const database = indexedDbConnection(
+    factory,
+    () => migratedIndexedDbName(factory, DATABASE_NAME),
+    DATABASE_VERSION,
+    (db) => {
+      if (!db.objectStoreNames.contains(DRAFTS)) {
+        db.createObjectStore(DRAFTS)
+      }
     }
-  })
+  )
 
   const change = async (apply: (drafts: IDBObjectStore) => void): Promise<void> => {
     const transaction = (await database()).transaction(DRAFTS, 'readwrite')

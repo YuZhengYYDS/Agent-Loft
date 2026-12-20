@@ -1,5 +1,6 @@
+import { STORAGE_FLOATING_TERMINAL_PANEL_VIEW_STATE_V1 } from '../../../../../shared/browser-storage/browser-storage-keys'
 export const FLOATING_TERMINAL_PANEL_VIEW_STATE_STORAGE_KEY =
-  'orca-floating-terminal-panel-view-state-v1'
+  STORAGE_FLOATING_TERMINAL_PANEL_VIEW_STATE_V1
 
 export type FloatingTerminalPanelViewState = {
   open: boolean

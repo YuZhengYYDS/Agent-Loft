@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { LEGACY_STORAGE_BROWSER_COOKIE_IMPORT_ONLY_PAGE_SITE } from '../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_BROWSER_COOKIE_IMPORT_ONLY_PAGE_SITE } from '../../../../../shared/browser-storage/browser-storage-keys'
 
 /** Which sites' cookies an import reads: every site, the page's own site, or ticked sites. */
 export type BrowserCookieImportSiteScope =
@@ -8,7 +8,7 @@ export type BrowserCookieImportSiteScope =
   | { mode: 'chosen'; sites: string[] }
 
 // A page's import remembers "only this site" across pages, as the source profile is remembered.
-const PAGE_SITE_SCOPE_KEY = LEGACY_STORAGE_BROWSER_COOKIE_IMPORT_ONLY_PAGE_SITE
+const PAGE_SITE_SCOPE_KEY = STORAGE_BROWSER_COOKIE_IMPORT_ONLY_PAGE_SITE
 
 function initialScope(pageSite: string | null): BrowserCookieImportSiteScope {
   try {

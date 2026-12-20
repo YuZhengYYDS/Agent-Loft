@@ -18,10 +18,10 @@ import type {
   PtyManagementSeveredDaemon,
   PtyManagementSeveredDaemonRestartResult
 } from '../../../../../preload/api/terminal/pty-management-api'
-import { LEGACY_STORAGE_SEVERED_TERMINAL_DAEMON_BANNER_DISMISSED } from '../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_SEVERED_TERMINAL_DAEMON_BANNER_DISMISSED } from '../../../../../shared/browser-storage/browser-storage-keys'
 
 const POLL_INTERVAL_MS = 60_000
-const DISMISSED_KEY = LEGACY_STORAGE_SEVERED_TERMINAL_DAEMON_BANNER_DISMISSED
+const DISMISSED_KEY = STORAGE_SEVERED_TERMINAL_DAEMON_BANNER_DISMISSED
 
 function incarnationKey(daemon: PtyManagementSeveredDaemon): string {
   return `${daemon.bootId}:${daemon.pid}:${daemon.linuxStartTicks}`

@@ -115,6 +115,10 @@ export const FROZEN_FILE = 'src/shared/legacy/orca-persisted-names.ts'
 export const EXCLUDED = [
   { prefix: FROZEN_FILE, why: 'frozen legacy names (read by the M-line migrations)' },
   { prefix: 'src/main/legacy-migration/', why: 'migration code reads the old names' },
+  {
+    prefix: 'src/renderer/src/legacy-migration/',
+    why: 'renderer storage migration reads the old names'
+  },
   { prefix: 'LICENSE', why: "Orca's MIT license" },
   { prefix: 'AGENTS.md', why: 'describes the compatibility layer; edit by hand after the rename' },
   {

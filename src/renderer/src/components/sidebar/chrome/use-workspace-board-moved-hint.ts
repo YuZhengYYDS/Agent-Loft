@@ -3,10 +3,9 @@ import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useOrcaWindowForegroundFocused } from '@/attention/use-loft-window-foreground-focused'
 import { selectRailPageHidesWorkspaceList } from '@/components/app-rail/app-rail-layout'
-import { LEGACY_STORAGE_WORKSPACE_BOARD_MOVED_HINT_SEEN_V1 } from '../../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_WORKSPACE_BOARD_MOVED_HINT_SEEN_V1 } from '../../../../../shared/browser-storage/browser-storage-keys'
 
-export const WORKSPACE_BOARD_MOVED_HINT_STORAGE_KEY =
-  LEGACY_STORAGE_WORKSPACE_BOARD_MOVED_HINT_SEEN_V1
+export const WORKSPACE_BOARD_MOVED_HINT_STORAGE_KEY = STORAGE_WORKSPACE_BOARD_MOVED_HINT_SEEN_V1
 export const WORKSPACE_BOARD_MOVED_HINT_DURATION_MS = 12000
 // Covers the bubble's fade-out (tooltip exit animations run 150 ms) so no hover label opens under it.
 export const WORKSPACE_BOARD_MOVED_HINT_EXIT_MS = 200

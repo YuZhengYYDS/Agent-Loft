@@ -9,9 +9,9 @@ import { useBots } from '@/lib/bot-catalog'
 import { ownBotHost } from '@/lib/bot-hosts'
 import { botImportNudge } from '../../../../shared/bots/bot-import'
 import { useBotImportSources } from './bot-import-sources'
-import { LEGACY_STORAGE_BOTS_IMPORT_NUDGE_DISMISSED } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_BOTS_IMPORT_NUDGE_DISMISSED } from '../../../../shared/browser-storage/browser-storage-keys'
 
-const DISMISSED_KEY = LEGACY_STORAGE_BOTS_IMPORT_NUDGE_DISMISSED
+const DISMISSED_KEY = STORAGE_BOTS_IMPORT_NUDGE_DISMISSED
 
 export function BotImportNudge({
   open,

@@ -14,8 +14,10 @@ import type {
   AiVaultSession
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
+import { INDEXEDDB_AI_VAULT_SESSION_LISTS } from '../../../../../../shared/browser-storage/browser-storage-keys'
+import { migratedIndexedDbName } from '../../../../legacy-migration/indexeddb-name-migration'
 
-const DATABASE_NAME = 'orca-ai-vault-session-lists'
+const DATABASE_NAME = INDEXEDDB_AI_VAULT_SESSION_LISTS
 const DATABASE_VERSION = 1
 const LISTS = 'lists'
 const SAVED_AT = 'savedAt'
@@ -100,11 +102,16 @@ function unchangedSinceSave(
 }
 
 function database(): Promise<IDBDatabase> {
-  connection ??= indexedDbConnection(indexedDB, DATABASE_NAME, DATABASE_VERSION, (db) => {
-    if (!db.objectStoreNames.contains(LISTS)) {
-      db.createObjectStore(LISTS).createIndex(SAVED_AT, SAVED_AT)
+  connection ??= indexedDbConnection(
+    indexedDB,
+    () => migratedIndexedDbName(indexedDB, DATABASE_NAME),
+    DATABASE_VERSION,
+    (db) => {
+      if (!db.objectStoreNames.contains(LISTS)) {
+        db.createObjectStore(LISTS).createIndex(SAVED_AT, SAVED_AT)
+      }
     }
-  })
+  )
   return connection()
 }
 

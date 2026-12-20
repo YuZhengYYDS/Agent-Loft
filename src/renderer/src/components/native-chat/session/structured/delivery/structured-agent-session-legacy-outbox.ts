@@ -10,11 +10,11 @@ import { readStructuredAgentSessionConversationOutline } from '@/runtime/native-
 import { agentSessionWriteNoticeText } from '../../../messages/notices/agent-session-write-notice-text'
 import { handBackStructuredAgentSessionMessage } from './structured-agent-session-message-hand-back'
 import { setStructuredAgentSessionSendNotice } from './structured-agent-session-pending-sends'
-import { LEGACY_STRUCTURED_SESSION_OUTBOX_KEY_PREFIX } from '../../../../../../../shared/legacy/orca-persisted-names'
+import { STRUCTURED_SESSION_OUTBOX_KEY_PREFIX } from '../../../../../../../shared/browser-storage/browser-storage-keys'
 // Return legacy unsent copies to the composer only if the host holds neither message nor card; delete only after durable hand-back.
 // On the first release on/after 2027-04-01, replace legacy recovery with one-time prefix-key removal.
 
-const LEGACY_OUTBOX_PREFIX = LEGACY_STRUCTURED_SESSION_OUTBOX_KEY_PREFIX
+const LEGACY_OUTBOX_PREFIX = STRUCTURED_SESSION_OUTBOX_KEY_PREFIX
 
 type LegacyOutboxMessage = { clientMessageId: string; body: AgentJournalMessageItem }
 
