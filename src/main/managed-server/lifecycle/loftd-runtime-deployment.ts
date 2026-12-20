@@ -9,9 +9,9 @@ import {
   getLoftdSshDeployment,
   redactRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import {
-  type LoftdManagedDeferral,
-  type LoftdManagedDeployResult
+import type {
+  LoftdManagedDeferral,
+  LoftdManagedDeployResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import { getManagedLoftdFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
