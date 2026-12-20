@@ -1,4 +1,5 @@
 import { app, type IpcMainInvokeEvent } from 'electron'
+import { LOFT_SERVER_CONNECTION_TYPE } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import type { Store } from '../../persistence/loading-store/store'
 import { getEphemeralVmRecipeResultConnection } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
 import {
@@ -33,12 +34,11 @@ import {
   pickEphemeralVmFailureCode,
   type EphemeralVmFailure
 } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-failure-copy'
-import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../../shared/legacy/orca-persisted-names'
 
 export type EphemeralVmProvisionIpcResult =
   | {
       ok: true
-      connectionType: typeof LEGACY_EPHEMERAL_VM_CONNECTION_TYPE
+      connectionType: typeof LOFT_SERVER_CONNECTION_TYPE
       runtime: EphemeralVmProvisionedRuntimeRecord
       environment: PublicKnownRuntimeEnvironment
       stderr: string
@@ -254,7 +254,7 @@ export async function handleEphemeralVmProvision(
     )
     return {
       ok: true,
-      connectionType: LEGACY_EPHEMERAL_VM_CONNECTION_TYPE,
+      connectionType: LOFT_SERVER_CONNECTION_TYPE,
       runtime,
       environment: redactRuntimeEnvironment(environment),
       stderr: redactEphemeralVmRecipeDiagnosticText(result.start.stderr),

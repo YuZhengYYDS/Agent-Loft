@@ -1,8 +1,15 @@
 import { z } from 'zod'
+import { LOFT_WORKTREE_CHECKOUT_MODE } from '../../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { LOFT_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE } from '../../workspace-setup/loft-yaml'
 import type { LoftVmRecipe } from '../../workspace-setup/loft-yaml-hook-types'
 import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../legacy/orca-persisted-names'
+import { oldPluginApiMessage } from '../manifest/plugin-sdk-names'
+
+export const OLD_VM_RECIPE_CHECKOUT_MODE_MESSAGE = oldPluginApiMessage(
+  `checkoutMode "${LEGACY_EPHEMERAL_VM_CHECKOUT_MODE}"`,
+  `checkoutMode "${LOFT_WORKTREE_CHECKOUT_MODE}"`
+)
 
 const recipeCommandSchema = lazyZodSchema(() =>
   z
@@ -20,7 +27,7 @@ const pluginVmRecipeArtifactSchema = lazyZodSchema(() =>
       id: z.string().regex(LOFT_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE),
       name: z.string().trim().min(1).max(128),
       description: z.string().trim().min(1).max(1024).optional(),
-      checkoutMode: z.enum([LEGACY_EPHEMERAL_VM_CHECKOUT_MODE, 'provisioned-root']).optional(),
+      checkoutMode: z.enum([LOFT_WORKTREE_CHECKOUT_MODE, 'provisioned-root']).optional(),
       create: recipeCommandSchema,
       suspend: recipeCommandSchema.optional(),
       resume: recipeCommandSchema.optional(),
@@ -44,7 +51,15 @@ export type PluginVmRecipeCommand = {
 }
 
 export function parsePluginVmRecipeArtifact(raw: string): LoftVmRecipe {
-  const parsed = pluginVmRecipeArtifactSchema.parse(JSON.parse(raw))
+  const json: unknown = JSON.parse(raw)
+  if (
+    typeof json === 'object' &&
+    json !== null &&
+    (json as { checkoutMode?: unknown }).checkoutMode === LEGACY_EPHEMERAL_VM_CHECKOUT_MODE
+  ) {
+    throw new Error(OLD_VM_RECIPE_CHECKOUT_MODE_MESSAGE)
+  }
+  const parsed = pluginVmRecipeArtifactSchema.parse(json)
   const destroyDisabled = parsed.destroy === 'none'
   return {
     id: parsed.id,

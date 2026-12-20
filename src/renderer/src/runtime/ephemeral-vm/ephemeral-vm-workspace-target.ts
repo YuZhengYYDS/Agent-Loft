@@ -3,6 +3,10 @@ import {
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
+import {
+  type LOFT_WORKTREE_CHECKOUT_MODE,
+  LOFT_SERVER_CONNECTION_TYPE
+} from '../../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import type {
   ProjectHostSetupExistingFolderArgs,
   ProjectHostSetupResult
@@ -19,8 +23,6 @@ import {
 import { translate } from '@/i18n/i18n'
 import { ephemeralVmErrorText } from '@/runtime/ephemeral-vm/ephemeral-vm-error-copy'
 import { assertRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
-import type { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../../../shared/legacy/orca-persisted-names'
-import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../../../shared/legacy/orca-persisted-names'
 
 export type PrepareEphemeralVmWorkspaceTargetArgs = {
   repoId: string
@@ -40,7 +42,7 @@ export type PrepareEphemeralVmWorkspaceTargetResult =
       ok: true
       setup: ProjectHostSetupResult
       runtimeId: string
-      checkoutMode: typeof LEGACY_EPHEMERAL_VM_CHECKOUT_MODE | 'provisioned-root'
+      checkoutMode: typeof LOFT_WORKTREE_CHECKOUT_MODE | 'provisioned-root'
       environmentId?: string
       expectedRefHead?: string
       stderr: string
@@ -172,7 +174,7 @@ function recipeWorkspaceHost(provisioned: ProvisionedVm): {
   hostId: ExecutionHostId
   environmentId?: string
 } {
-  if (provisioned.connectionType === LEGACY_EPHEMERAL_VM_CONNECTION_TYPE) {
+  if (provisioned.connectionType === LOFT_SERVER_CONNECTION_TYPE) {
     const environmentId = provisioned.environment.id
     return { hostId: toRuntimeExecutionHostId(environmentId), environmentId }
   }

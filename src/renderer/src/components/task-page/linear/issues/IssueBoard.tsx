@@ -17,7 +17,7 @@ import {
 import { GITHUB_TASK_HEADER_SURFACE_CLASS, LINEAR_ITEM_LIMIT } from '../../task-page-source-context'
 import { TaskPageLinearIssueBoardColumns } from './IssueBoardColumns'
 import { TaskPageLinearIssueTable } from './IssueTable'
-import { LEGACY_LINEAR_MODE } from '../../../../../../shared/legacy/orca-persisted-names'
+import { LINEAR_IN_LOFT_MODE } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 export function TaskPageLinearIssueBoard({
   model
 }: {
@@ -147,7 +147,7 @@ export function TaskPageLinearIssueBoard({
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             {(() => {
-              if (linearMode === LEGACY_LINEAR_MODE) {
+              if (linearMode === LINEAR_IN_LOFT_MODE) {
                 if (linearSearchActive) {
                   return t('auto.components.TaskPage.2bdefbcac3', 'Try a different search query.')
                 }
@@ -192,7 +192,7 @@ export function TaskPageLinearIssueBoard({
       filteredLinearIssues.length === 0 ? (
         <div className="px-4 py-10 text-center">
           <p className="text-sm font-medium text-foreground">
-            {linearMode === LEGACY_LINEAR_MODE && linearSearchActive
+            {linearMode === LINEAR_IN_LOFT_MODE && linearSearchActive
               ? t('auto.components.TaskPage.903c7af49f', 'No Linear issues found')
               : t(
                   'auto.components.TaskPage.618107fab3',
@@ -200,14 +200,14 @@ export function TaskPageLinearIssueBoard({
                 )}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            {linearMode === LEGACY_LINEAR_MODE && linearSearchActive
+            {linearMode === LINEAR_IN_LOFT_MODE && linearSearchActive
               ? t('auto.components.TaskPage.2bdefbcac3', 'Try a different search query.')
               : t(
                   'auto.components.TaskPage.592a55611b',
                   'Try selecting more teams or refreshing; team filters apply to the current fetched issue set.'
                 )}
           </p>
-          {linearMode !== LEGACY_LINEAR_MODE &&
+          {linearMode !== LINEAR_IN_LOFT_MODE &&
           shouldOfferLinearIssueFetchMore({
             emptyKind: 'client-team',
             serverHasMore: linearIssuesHasMore

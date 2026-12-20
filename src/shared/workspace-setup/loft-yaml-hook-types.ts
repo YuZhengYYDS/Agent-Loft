@@ -42,7 +42,7 @@ export type LoftDefaultTabTemplate = {
   command?: string
 }
 
-export type EphemeralVmCheckoutMode = 'orca-worktree' | 'provisioned-root'
+export type EphemeralVmCheckoutMode = 'loft-worktree' | 'provisioned-root'
 
 export type LoftVmRecipe = {
   id: string

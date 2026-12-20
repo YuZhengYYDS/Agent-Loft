@@ -133,3 +133,11 @@ export const LOFT_AGENT_CONFIG_NAMES = {
 } as const
 /** `name` of each hook entry in Kiro hook lists: `agent-loft-agent-status-<trigger>`. */
 export const LOFT_KIRO_HOOK_NAME_PREFIX = 'agent-loft-agent-status-'
+
+/** Values Agent Loft stores in profile files and settings since 1.8.0; 1.8.0 still reads the old ones. */
+export const LOFT_STORED_VALUES = {
+  ephemeralVmCheckoutMode: 'loft-worktree',
+  ephemeralVmConnectionType: 'loft-server',
+  externalConversationTurn: 'loft',
+  linearMode: 'in-loft'
+} as const

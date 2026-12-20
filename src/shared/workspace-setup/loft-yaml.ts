@@ -1,4 +1,6 @@
 import { parseDocument } from 'yaml'
+import { LOFT_WORKTREE_CHECKOUT_MODE } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-loft-values'
+import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../legacy/orca-persisted-names'
 import { isLoftYamlConversionWithinLimit } from './loft-yaml-merge-expansion'
 import type { LoftHooks, LoftVmRecipe, LoftVmRecipeDiagnostic } from './loft-yaml-hook-types'
 import {
@@ -14,7 +16,6 @@ import {
 } from './loft-yaml-file-limit'
 import { parseEphemeralVmRecipeTimeoutSeconds } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-timeouts'
 import { parseRecipePassEnv } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-env'
-import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../legacy/orca-persisted-names'
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -134,16 +135,21 @@ function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
       }
       seenIds.add(id)
       const description = asTrimmedString(record.description)
-      const checkoutMode = asTrimmedString(record.checkoutMode)
+      const writtenMode = asTrimmedString(record.checkoutMode)
+      // 1.7.x reads this file too, so its name for the worktree mode still means that mode here.
+      const checkoutMode =
+        writtenMode === LEGACY_EPHEMERAL_VM_CHECKOUT_MODE
+          ? LOFT_WORKTREE_CHECKOUT_MODE
+          : writtenMode
       if (
         checkoutMode &&
-        checkoutMode !== LEGACY_EPHEMERAL_VM_CHECKOUT_MODE &&
+        checkoutMode !== LOFT_WORKTREE_CHECKOUT_MODE &&
         checkoutMode !== 'provisioned-root'
       ) {
         diagnostics.push({
           index,
           field: 'checkoutMode',
-          message: `Recipe "${id}" checkoutMode must be "orca-worktree" or "provisioned-root".`
+          message: `Recipe "${id}" checkoutMode must be "${LOFT_WORKTREE_CHECKOUT_MODE}" or "provisioned-root".`
         })
         return null
       }

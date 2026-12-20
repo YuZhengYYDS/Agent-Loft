@@ -1,8 +1,10 @@
 export const PERF_NOTICE_IDS = [
   'disk-almost-full',
   'hidden-browser-tabs',
-  'orca-chat-history'
+  'loft-chat-history'
 ] as const
+/** 1.7.x saved it as LEGACY_CHAT_HISTORY_PERF_NOTICE; the profile and the ledger rename it on read. */
+export const CHAT_HISTORY_PERF_NOTICE = PERF_NOTICE_IDS[2]
 export type PerfNoticeId = (typeof PERF_NOTICE_IDS)[number]
 
 export type PerfNoticeGlobalSettings = {

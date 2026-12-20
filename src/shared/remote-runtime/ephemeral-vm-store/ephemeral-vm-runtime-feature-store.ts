@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { LOFT_WORKTREE_CHECKOUT_MODE } from '../ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -14,7 +15,6 @@ import {
   type EphemeralVmRuntimeRecord
 } from './ephemeral-vm-runtimes'
 import { PROFILE_FILE_NAMES } from '../../loft-persisted-names'
-import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../legacy/orca-persisted-names'
 
 const EPHEMERAL_VM_RUNTIME_FEATURES_FILE = PROFILE_FILE_NAMES.ephemeralVmRuntimeFeatures
 export const MAX_EPHEMERAL_VM_RUNTIME_FEATURE_STORE_FILE_BYTES = 1024 * 1024
@@ -25,9 +25,7 @@ const EphemeralVmRuntimeFeatureEntrySchema = lazyZodSchema(() =>
       id: z.string().min(1),
       recipeId: z.string().min(1),
       createdAt: z.number().finite(),
-      recipeCheckoutMode: z
-        .enum([LEGACY_EPHEMERAL_VM_CHECKOUT_MODE, 'provisioned-root'])
-        .optional(),
+      recipeCheckoutMode: z.enum([LOFT_WORKTREE_CHECKOUT_MODE, 'provisioned-root']).optional(),
       resultCheckoutMode: z.literal('provisioned-root').optional()
     })
     .strict()

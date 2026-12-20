@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { LOFT_SERVER_CONNECTION_TYPE } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import type { Store } from '../persistence/loading-store/store'
 import { updateEphemeralVmRuntimeStatus } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store'
 import { findWorkspaceEphemeralVmRuntime } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-workspace-runtime'
@@ -34,7 +35,6 @@ import {
 import { isRuntimeEnvironmentManuallyDisconnected } from '../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
 import { getRegisteredSshState } from '../ssh/targets/ssh-target-registry'
 import { isRecipeVmLostContact } from './recipe-vm-lost-contact'
-import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../shared/legacy/orca-persisted-names'
 
 /** Wakes a workspace's suspended (or lost) recipe VM on this host; callers go through WorkspaceSleepCoordinator.wakeVm. */
 export async function resumeEphemeralVmWorkspace(
@@ -90,7 +90,7 @@ export async function resumeEphemeralVmWorkspace(
   }
   if (
     lostContact &&
-    runtime.connectionMode === LEGACY_EPHEMERAL_VM_CONNECTION_TYPE &&
+    runtime.connectionMode === LOFT_SERVER_CONNECTION_TYPE &&
     !recipeContext.recipe.resume
   ) {
     // Nothing can restart this VM, and only the user can tell whether it is gone. Retry the

@@ -245,12 +245,12 @@ const CASES: [string, number, React.ReactNode][] = [
   ['Working in its Chat', 280, row(triage, { isActive: true })],
   ['3 threads, one unread', 280, releaseRow],
   [
-    'Slack thread, latest turn typed in Orca',
+    'Slack thread, latest turn typed in Agent Loft',
     280,
     row(release, {
       home: home(release, {
         externalConversations: [
-          thread('slack-release', 'slack', 'Can you cut the release?', '#releases', 'orca')
+          thread('slack-release', 'slack', 'Can you cut the release?', '#releases', 'loft')
         ]
       })
     })

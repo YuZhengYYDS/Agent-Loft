@@ -1,8 +1,13 @@
 import {
+  LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN,
+  LEGACY_CHAT_HISTORY_PERF_NOTICE,
   LEGACY_FEATURE_TIP_CLI,
+  LEGACY_LINEAR_MODE,
   LEGACY_SETTINGS_KEYS,
   LEGACY_SHORTCUT_POLICY_FIRST
 } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_STORED_VALUES } from '../../../../shared/loft-persisted-names'
+import { CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/perf-notices/perf-notice-settings'
 import { FEATURE_TIP_CLI } from '../../../../shared/feature-education/feature-tips'
 import { LOFT_SHORTCUT_POLICY_FIRST } from '../../../../shared/keybindings/types'
 import {
@@ -30,6 +35,32 @@ function moveKey(record: Json, legacy: string, current: string): boolean {
   return true
 }
 
+/** Replaces `legacy` in a string list with `current`, once. Returns whether it changed. */
+function renameListValue(record: Json, key: string, legacy: string, current: string): boolean {
+  const list = record[key]
+  if (!Array.isArray(list) || !list.includes(legacy)) {
+    return false
+  }
+  record[key] = [...new Set(list.map((entry: unknown) => (entry === legacy ? current : entry)))]
+  return true
+}
+
+/** Settings values 1.7.x saved that 1.8.0 names differently. Returns whether any changed. */
+function migrateSettingValues(settings: Json): boolean {
+  let changed = renameListValue(
+    settings,
+    'perfNoticesOff',
+    LEGACY_CHAT_HISTORY_PERF_NOTICE,
+    CHAT_HISTORY_PERF_NOTICE
+  )
+  // Retired with the old Antigravity server: nothing reads it, so the old choice becomes the default.
+  if (settings.antigravityGoogleSignIn === LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN) {
+    settings.antigravityGoogleSignIn = 'auto'
+    changed = true
+  }
+  return changed
+}
+
 function migrateMetaMap(map: unknown): boolean {
   if (!isRecord(map)) {
     return false
@@ -46,7 +77,7 @@ function migrateMetaMap(map: unknown): boolean {
 }
 
 /**
- * Renames the settings, worktree-metadata and browser partition keys and values Agent Loft <=1.7.x saved under the old
+ * Renames the settings, UI state, worktree-metadata and browser partition keys and values Agent Loft <=1.7.x saved under the old
  * product name. Runs on the raw saved profile before any normalizer reads it, so a restored backup
  * or another host's copy migrates too; `markNeedsSave` writes the new names back.
  */
@@ -63,10 +94,16 @@ export function applyLoftSettingsNames(state: unknown, markNeedsSave: () => void
       settings.terminalShortcutPolicy = LOFT_SHORTCUT_POLICY_FIRST
       changed = true
     }
+    changed = migrateSettingValues(settings) || changed
   }
   const ui = state.ui
   if (isRecord(ui)) {
     changed = moveKey(ui, LEGACY_TRUSTED_HOOKS, 'trustedLoftHooks') || changed
+    const taskResume = ui.taskResumeState
+    if (isRecord(taskResume) && taskResume.linearMode === LEGACY_LINEAR_MODE) {
+      taskResume.linearMode = LOFT_STORED_VALUES.linearMode
+      changed = true
+    }
     if (
       Array.isArray(ui.featureTipsSeenIds) &&
       ui.featureTipsSeenIds.includes(LEGACY_FEATURE_TIP_CLI)

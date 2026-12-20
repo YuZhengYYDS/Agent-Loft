@@ -1,6 +1,6 @@
 import type { EphemeralVmRuntimeRecord } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
+import { LOFT_SERVER_CONNECTION_TYPE } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import type { SshConnectionStatus } from '../../shared/remote-runtime/ssh/ssh-types'
-import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../shared/legacy/orca-persisted-names'
 
 /** Recorded as up, but its host stopped answering. */
 const RECOVERABLE_STATUSES: ReadonlySet<EphemeralVmRuntimeRecord['status']> = new Set([
@@ -41,7 +41,7 @@ export function isRecipeVmLostContact(
     )
   }
   return (
-    runtime.connectionMode === LEGACY_EPHEMERAL_VM_CONNECTION_TYPE &&
+    runtime.connectionMode === LOFT_SERVER_CONNECTION_TYPE &&
     runtime.runtimeEnvironmentId !== undefined &&
     evidence.isServerContactLost(runtime.runtimeEnvironmentId)
   )
