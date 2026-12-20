@@ -174,8 +174,11 @@ const HostOwnedSettingsSchema = z.object({
   terminalThemeDark: z.string().max(TERMINAL_THEME_NAME_MAX_LENGTH),
   terminalThemeLight: z.string().max(TERMINAL_THEME_NAME_MAX_LENGTH),
   terminalUseSeparateLightTheme: z.boolean(),
-  // Retired with Orca's Antigravity server; still accepted so older clients' updates don't fail.
-  antigravityGoogleSignIn: z.enum(['auto', 'agy', LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN]),
+  // Retired with the old Antigravity server; a 1.7.x client's old choice still arrives and reads as auto.
+  antigravityGoogleSignIn: z.preprocess(
+    (value) => (value === LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN ? 'auto' : value),
+    z.enum(['auto', 'agy'])
+  ),
   antigravityServerAutoUpdateEnabled: z.boolean(),
   artifactSharingEnabled: z.boolean(),
   agentSkillSharingEnabled: z.boolean(),

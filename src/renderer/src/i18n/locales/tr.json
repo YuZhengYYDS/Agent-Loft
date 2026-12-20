@@ -4330,7 +4330,7 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "Ayarlar → Ajanlar bölümünde Claude CLI alt ajanları arasında gezinmeyi etkinleştirin, ardından Agent Loft'da Claude 2.1.300+ sürümünü başlatın. keybindings.json dosyasında Ctrl+Alt+G, H veya V tuşlarının hâlâ command:orca-agent-view komutuna atandığını kontrol edin.",
+        "subagentNavigationSetup": "Ayarlar → Ajanlar bölümünde Claude CLI alt ajanları arasında gezinmeyi etkinleştirin, ardından Agent Loft'da Claude 2.1.300+ sürümünü başlatın. keybindings.json dosyasında Ctrl+Alt+G, H veya V tuşlarının hâlâ command:agent-loft-agent-view komutuna atandığını kontrol edin.",
         "permissionPrompt": "Ajanlar arasında geçiş yapmadan önce Claude'un izin istemini yanıtlayın.",
         "openParentConversation": "Üst konuşmayı aç",
         "parentViewFailed": "Claude, üst konuşmayı açamadı. Claude bölmesinde yeniden deneyin.",

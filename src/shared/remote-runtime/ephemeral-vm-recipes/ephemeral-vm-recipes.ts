@@ -1,4 +1,9 @@
 import { z } from 'zod'
+import {
+  LOFT_WORKTREE_CHECKOUT_MODE,
+  LOFT_SERVER_CONNECTION_TYPE
+} from './ephemeral-vm-loft-values'
+import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../legacy/orca-persisted-names'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { parsePairingCode } from '../pairing/pairing'
 import {
@@ -7,10 +12,6 @@ import {
 } from '../ssh/ssh-types'
 import { assertJsonTextStructureWithinLimits } from '../../json-stream/json-text-structure-limit'
 import { ephemeralVmFailure, type EphemeralVmFailure } from './ephemeral-vm-failure-copy'
-import {
-  LEGACY_EPHEMERAL_VM_CHECKOUT_MODE,
-  LEGACY_EPHEMERAL_VM_CONNECTION_TYPE
-} from '../../legacy/orca-persisted-names'
 
 const JsonValueSchema: z.ZodType<JsonValue> = lazyZodSchema(() =>
   z.lazy(() =>
@@ -81,7 +82,7 @@ export const EphemeralVmRecipeSshTargetSchema = lazyZodSchema(() =>
 const EphemeralVmRecipeLoftServerConnectionSchema = lazyZodSchema(() =>
   z
     .object({
-      type: z.literal(LEGACY_EPHEMERAL_VM_CONNECTION_TYPE),
+      type: z.literal(LOFT_SERVER_CONNECTION_TYPE),
       pairingCode: z.string().min(1),
       projectRoot: z.string().min(1)
     })
@@ -98,12 +99,27 @@ const EphemeralVmRecipeSshConnectionSchema = lazyZodSchema(() =>
     .strict()
 )
 
+// Recipe scripts written for 1.7.x print the old server type; it means the same connection.
 export const EphemeralVmRecipeConnectionSchema = lazyZodSchema(() =>
-  z.discriminatedUnion('type', [
-    EphemeralVmRecipeLoftServerConnectionSchema,
-    EphemeralVmRecipeSshConnectionSchema
-  ])
+  z.preprocess(
+    (connection) =>
+      isLegacyServerConnection(connection)
+        ? { ...connection, type: LOFT_SERVER_CONNECTION_TYPE }
+        : connection,
+    z.discriminatedUnion('type', [
+      EphemeralVmRecipeLoftServerConnectionSchema,
+      EphemeralVmRecipeSshConnectionSchema
+    ])
+  )
 )
+
+function isLegacyServerConnection(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as { type?: unknown }).type === LEGACY_EPHEMERAL_VM_CONNECTION_TYPE
+  )
+}
 
 export type EphemeralVmRecipeConnection = z.infer<typeof EphemeralVmRecipeConnectionSchema>
 
@@ -200,7 +216,7 @@ export function parseEphemeralVmRecipeResult(stdout: string): EphemeralVmRecipeR
   }
   const connection = getEphemeralVmRecipeResultConnection(result.data)
   if (
-    connection.type === LEGACY_EPHEMERAL_VM_CONNECTION_TYPE &&
+    connection.type === LOFT_SERVER_CONNECTION_TYPE &&
     !parsePairingCode(connection.pairingCode)
   ) {
     return { ok: false, ...ephemeralVmFailure('recipeResultPairingCodeInvalid') }
@@ -218,7 +234,7 @@ export function getEphemeralVmRecipeResultConnection(
     return result.connection
   }
   return {
-    type: LEGACY_EPHEMERAL_VM_CONNECTION_TYPE,
+    type: LOFT_SERVER_CONNECTION_TYPE,
     pairingCode: result.pairingCode,
     projectRoot: result.projectRoot
   }
@@ -230,15 +246,15 @@ export function getEphemeralVmRecipeResultProjectRoot(result: EphemeralVmRecipeR
 
 export function getEphemeralVmRecipeResultCheckoutMode(
   result: EphemeralVmRecipeResult
-): typeof LEGACY_EPHEMERAL_VM_CHECKOUT_MODE | 'provisioned-root' {
-  return result.schemaVersion === 2 ? 'provisioned-root' : LEGACY_EPHEMERAL_VM_CHECKOUT_MODE
+): typeof LOFT_WORKTREE_CHECKOUT_MODE | 'provisioned-root' {
+  return result.schemaVersion === 2 ? 'provisioned-root' : LOFT_WORKTREE_CHECKOUT_MODE
 }
 
 export function getEphemeralVmRecipeResultPairingCode(
   result: EphemeralVmRecipeResult
 ): string | null {
   const connection = getEphemeralVmRecipeResultConnection(result)
-  return connection.type === LEGACY_EPHEMERAL_VM_CONNECTION_TYPE ? connection.pairingCode : null
+  return connection.type === LOFT_SERVER_CONNECTION_TYPE ? connection.pairingCode : null
 }
 
 export function isAbsoluteRuntimePath(path: string): boolean {

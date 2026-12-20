@@ -1,4 +1,8 @@
 import { z } from 'zod'
+import {
+  LOFT_WORKTREE_CHECKOUT_MODE,
+  LOFT_SERVER_CONNECTION_TYPE
+} from '../ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
   EphemeralVmRecipeConnectionResultSchema,
@@ -6,10 +10,6 @@ import {
   EphemeralVmRecipeResultSchema
 } from '../ephemeral-vm-recipes/ephemeral-vm-recipes'
 import type { EphemeralVmFailure } from '../ephemeral-vm-recipes/ephemeral-vm-failure-copy'
-import {
-  LEGACY_EPHEMERAL_VM_CHECKOUT_MODE,
-  LEGACY_EPHEMERAL_VM_CONNECTION_TYPE
-} from '../../legacy/orca-persisted-names'
 
 export const EphemeralVmRuntimeStatusSchema = lazyZodSchema(() =>
   z.enum([
@@ -34,7 +34,7 @@ export const EphemeralVmCleanupStatusSchema = lazyZodSchema(() =>
 export type EphemeralVmCleanupStatus = z.infer<typeof EphemeralVmCleanupStatusSchema>
 
 export const EphemeralVmRuntimeConnectionModeSchema = lazyZodSchema(() =>
-  z.enum([LEGACY_EPHEMERAL_VM_CONNECTION_TYPE, 'ssh'])
+  z.enum([LOFT_SERVER_CONNECTION_TYPE, 'ssh'])
 )
 
 const EphemeralVmRuntimeRecipeSchema = lazyZodSchema(() =>
@@ -43,7 +43,7 @@ const EphemeralVmRuntimeRecipeSchema = lazyZodSchema(() =>
       id: z.string().min(1),
       name: z.string().min(1),
       create: z.string().min(1),
-      checkoutMode: z.enum([LEGACY_EPHEMERAL_VM_CHECKOUT_MODE, 'provisioned-root']).optional(),
+      checkoutMode: z.enum([LOFT_WORKTREE_CHECKOUT_MODE, 'provisioned-root']).optional(),
       description: z.string().min(1).optional(),
       suspend: z.string().min(1).optional(),
       resume: z.string().min(1).optional(),

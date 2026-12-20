@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN,
+  LEGACY_CHAT_HISTORY_PERF_NOTICE,
+  LEGACY_EPHEMERAL_VM_CHECKOUT_MODE,
   LEGACY_FEATURE_TIP_CLI,
+  LEGACY_LINEAR_MODE,
   LEGACY_PARTITION_NAME_PREFIX,
   LEGACY_SETTINGS_KEYS,
   LEGACY_SHORTCUT_POLICY_FIRST
@@ -17,15 +21,20 @@ function legacyProfile() {
       [HISTORY_NOTICE]: false,
       // Both names: a 1.8.0 write already happened, so its value wins.
       loftChatHistoryNoticeEligible: true,
-      terminalShortcutPolicy: LEGACY_SHORTCUT_POLICY_FIRST
+      terminalShortcutPolicy: LEGACY_SHORTCUT_POLICY_FIRST,
+      perfNoticesOff: ['disk-almost-full', LEGACY_CHAT_HISTORY_PERF_NOTICE, 'newer-notice'],
+      antigravityGoogleSignIn: LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN
     },
     ui: {
       [TRUSTED_HOOKS]: { '/repo': ['hook-a'] },
-      featureTipsSeenIds: [LEGACY_FEATURE_TIP_CLI, 'loft-cli', 'other-tip']
+      featureTipsSeenIds: [LEGACY_FEATURE_TIP_CLI, 'loft-cli', 'other-tip'],
+      taskResumeState: { linearMode: LEGACY_LINEAR_MODE, linearQuery: 'q' }
     },
     worktreeMeta: {
       w1: { [CREATED_AT]: 5, [CREATION_SOURCE]: 'cli', [CREATION_LAYOUT]: 'grid', comment: 'x' },
-      w2: { comment: 'untouched' }
+      w2: { comment: 'untouched' },
+      w3: { ephemeralVmCheckoutMode: LEGACY_EPHEMERAL_VM_CHECKOUT_MODE },
+      w4: { ephemeralVmCheckoutMode: 'provisioned-root' }
     },
     workspaceSession: {
       browser: [
@@ -49,11 +58,14 @@ describe('profile settings saved by 1.7.x', () => {
       settings: {
         deleteLoftChatsWithWorkspace: true,
         loftChatHistoryNoticeEligible: true,
-        terminalShortcutPolicy: 'loft-first'
+        terminalShortcutPolicy: 'loft-first',
+        perfNoticesOff: ['disk-almost-full', 'loft-chat-history', 'newer-notice'],
+        antigravityGoogleSignIn: 'auto'
       },
       ui: {
         trustedLoftHooks: { '/repo': ['hook-a'] },
-        featureTipsSeenIds: ['loft-cli', 'other-tip']
+        featureTipsSeenIds: ['loft-cli', 'other-tip'],
+        taskResumeState: { linearMode: 'in-loft', linearQuery: 'q' }
       },
       worktreeMeta: {
         w1: {
@@ -62,7 +74,9 @@ describe('profile settings saved by 1.7.x', () => {
           loftCreationWorkspaceLayout: 'grid',
           comment: 'x'
         },
-        w2: { comment: 'untouched' }
+        w2: { comment: 'untouched' },
+        w3: { ephemeralVmCheckoutMode: 'loft-worktree' },
+        w4: { ephemeralVmCheckoutMode: 'provisioned-root' }
       },
       workspaceSession: {
         browser: [

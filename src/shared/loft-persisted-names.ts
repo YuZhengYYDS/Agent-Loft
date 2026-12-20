@@ -122,6 +122,10 @@ export const LOFT_AGENT_CONFIG_NAMES = {
   /** `<claude config>/themes/agent-loft.json`, selected as `custom:agent-loft`. */
   claudeThemeFile: 'agent-loft.json',
   hermesVisualsSectionId: 'loft.inline-visuals',
+  /** Antigravity hooks.json key holding Agent Loft's hooks, beside the user's own entries. */
+  antigravityHookBundle: 'agent-loft-status',
+  /** Claude Code command the agent-view mod registers and keybindings.json binds. */
+  claudeAgentViewCommand: 'agent-loft-agent-view',
   managedPluginMarker: 'Managed by Agent Loft. Do not edit; changes may be overwritten.',
   dshBlockStart: '# >>> agent-loft-managed-dsh-hooks (managed by Agent Loft; do not edit) >>>',
   dshBlockEnd: '# <<< agent-loft-managed-dsh-hooks <<<',
@@ -133,3 +137,11 @@ export const LOFT_AGENT_CONFIG_NAMES = {
 } as const
 /** `name` of each hook entry in Kiro hook lists: `agent-loft-agent-status-<trigger>`. */
 export const LOFT_KIRO_HOOK_NAME_PREFIX = 'agent-loft-agent-status-'
+
+/** Values Agent Loft stores in profile files and settings since 1.8.0; 1.8.0 still reads the old ones. */
+export const LOFT_STORED_VALUES = {
+  ephemeralVmCheckoutMode: 'loft-worktree',
+  ephemeralVmConnectionType: 'loft-server',
+  externalConversationTurn: 'loft',
+  linearMode: 'in-loft'
+} as const

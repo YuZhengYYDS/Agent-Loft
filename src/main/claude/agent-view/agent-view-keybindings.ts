@@ -9,8 +9,13 @@ import {
   normalizeClaudeAgentViewChord
 } from '../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view'
 import { editJsoncPath } from '../../../shared/json/jsonc-edit'
+import { LEGACY_CLAUDE_AGENT_VIEW_COMMAND } from '../../../shared/legacy/orca-persisted-names'
 import { withoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 import type { OwnedBindingRemoval } from './agent-view-binding-plan'
+
+export const AGENT_VIEW_ACTION = `command:${CLAUDE_AGENT_VIEW_COMMAND}`
+/** 1.7.x's command; a binding to it is ours to rename. */
+export const LEGACY_AGENT_VIEW_ACTION = `command:${LEGACY_CLAUDE_AGENT_VIEW_COMMAND}`
 
 export function parseClaudeAgentViewBindings(text: string | null): HooksConfig | null {
   if (text === null) {
@@ -41,11 +46,31 @@ export function claudeAgentViewChord(text: string): string | undefined {
         }
       }
     }
-    if (action === `command:${CLAUDE_AGENT_VIEW_COMMAND}`) {
+    if (action === AGENT_VIEW_ACTION) {
       return chord
     }
   }
   return undefined
+}
+
+/** Renames 1.7.x's command in every binding to it; nothing else in the file changes. */
+export function withCurrentAgentViewCommand(text: string): string {
+  const config = parseClaudeAgentViewBindings(text)
+  if (!Array.isArray(config?.bindings)) {
+    return text
+  }
+  let next = text
+  config.bindings.forEach((block, index) => {
+    if (!isPlainObject(block) || !isPlainObject(block.bindings)) {
+      return
+    }
+    for (const [chord, action] of Object.entries(block.bindings)) {
+      if (action === LEGACY_AGENT_VIEW_ACTION) {
+        next = editJsoncPath(next, ['bindings', index, 'bindings', chord], AGENT_VIEW_ACTION)
+      }
+    }
+  })
+  return next
 }
 
 export function removeClaudeAgentViewBindings(

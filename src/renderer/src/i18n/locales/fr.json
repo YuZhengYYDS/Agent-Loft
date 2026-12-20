@@ -3959,7 +3959,7 @@
         "parentViewFailed": "Claude n'a pas pu ouvrir la conversation parente. Réessayez dans le volet Claude.",
         "childViewFailed": "Claude n'a pas pu ouvrir cet agent. Réessayez dans le volet Claude.",
         "parentNavigationSetup": "Claude n'a pas pu ouvrir la conversation parente. Activez la navigation entre sous-agents dans Paramètres → Agents, puis redémarrez Claude dans ce volet.",
-        "subagentNavigationSetup": "Activez la navigation des sous-agents Claude CLI dans Paramètres → Agents, puis lancez Claude 2.1.300+ dans Agent Loft. Vérifiez que keybindings.json associe toujours Ctrl+Alt+G, H ou V à command:orca-agent-view.",
+        "subagentNavigationSetup": "Activez la navigation des sous-agents Claude CLI dans Paramètres → Agents, puis lancez Claude 2.1.300+ dans Agent Loft. Vérifiez que keybindings.json associe toujours Ctrl+Alt+G, H ou V à command:agent-loft-agent-view.",
         "permissionPrompt": "Répondez à la demande d’autorisation de Claude avant de changer d’agent.",
         "subagentNavigationPolicyBlocked": "La politique Claude de votre organisation bloque les plugins ; Agent Loft ne peut donc pas ouvrir les sous-agents depuis la barre latérale."
       },

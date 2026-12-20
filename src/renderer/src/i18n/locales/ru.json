@@ -4535,7 +4535,7 @@
         "childViewFailed": "Claude не удалось открыть этого агента. Повторите попытку в панели Claude.",
         "parentNavigationSetup": "Claude не удалось открыть родительский разговор. Включите навигацию по субагентам в разделе «Настройки → Агенты», затем перезапустите Claude в этой панели.",
         "permissionPrompt": "Ответьте на запрос разрешения Claude, прежде чем переключать агентов.",
-        "subagentNavigationSetup": "Включите переход к подагентам Claude CLI в разделе «Настройки → Агенты», затем запустите Claude 2.1.300+ в Agent Loft. Убедитесь, что в keybindings.json сочетания Ctrl+Alt+G, H или V по-прежнему привязаны к command:orca-agent-view.",
+        "subagentNavigationSetup": "Включите переход к подагентам Claude CLI в разделе «Настройки → Агенты», затем запустите Claude 2.1.300+ в Agent Loft. Убедитесь, что в keybindings.json сочетания Ctrl+Alt+G, H или V по-прежнему привязаны к command:agent-loft-agent-view.",
         "subagentNavigationPolicyBlocked": "Политика Claude вашей организации блокирует плагины, поэтому Agent Loft не может открывать подагентов из боковой панели."
       },
       "wslHostWindowsDriveRefusal": {

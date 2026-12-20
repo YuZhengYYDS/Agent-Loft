@@ -1,4 +1,5 @@
-// Which side began a linked chat's latest turn: its conversation, or someone in Orca.
+// Which side began a linked chat's latest turn: its conversation, or someone in Agent Loft.
+import { LOFT_STORED_VALUES } from '../../shared/loft-persisted-names'
 import { isNativeChatAgent } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
 import type {
   ExternalConversationLink,
@@ -52,7 +53,12 @@ export function recordAdmittedTurn(
     reported: () => opensConversationReport(body, link)
   })
   if (owned || !joinsRunningTurn) {
-    recordLastTurn(deps, link, owned ? 'conversation' : 'orca', workspace)
+    recordLastTurn(
+      deps,
+      link,
+      owned ? 'conversation' : LOFT_STORED_VALUES.externalConversationTurn,
+      workspace
+    )
   }
   syncAdmittedBotSwitch(deps, link, workspace, sessionId, clientMessageId, body, signal)
   return true

@@ -43,8 +43,8 @@ export type ChatMailPlace = { place: string; answersThere: boolean }
 /** A bot's home a conversation runs in: its own chat for a thread (`bot`), or the bot's Chat (`bot-chat`). */
 export type ExternalConversationBot = { kind: 'bot' | 'bot-chat'; botId: string }
 
-/** Who began a chat's turn: its conversation, or someone in Orca (typing, other chats' mail, automations). */
-export type ExternalConversationTurnSource = 'conversation' | 'orca'
+/** Who began a chat's turn: its conversation, or someone in Agent Loft (typing, other chats' mail, automations). */
+export type ExternalConversationTurnSource = 'conversation' | 'loft'
 
 export type ExternalConversationOpener = {
   role: 'owner' | 'member'

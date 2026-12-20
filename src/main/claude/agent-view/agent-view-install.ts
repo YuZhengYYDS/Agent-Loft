@@ -22,9 +22,11 @@ import {
 import { writeHooksJsonAsync } from '../../agent-hooks/installation/configuration/hooks-json-write-async'
 import {
   claudeAgentViewChord,
+  LEGACY_AGENT_VIEW_ACTION,
   parseClaudeAgentViewBindings,
   removeClaudeAgentViewBindings,
-  serializeClaudeAgentViewBindings
+  serializeClaudeAgentViewBindings,
+  withCurrentAgentViewCommand
 } from './agent-view-keybindings'
 import {
   readHooksJsonRemote,
@@ -118,7 +120,26 @@ function retirementMarker(
 }
 
 export function refreshClaudeAgentView(configPath: string): Promise<void> {
-  return serializeClaudeAgentViewConfig(configPath, () => retireLegacyClaudeAgentView(configPath))
+  return serializeClaudeAgentViewConfig(configPath, async () => {
+    await renameLegacyAgentViewCommand(dirname(configPath))
+    await retireLegacyClaudeAgentView(configPath)
+  })
+}
+
+/** Claude Code runs only the command this build's mod registers, so 1.7.x's binding follows it. */
+async function renameLegacyAgentViewCommand(configDir: string): Promise<void> {
+  const path = join(configDir, 'keybindings.json')
+  const raw = await readFile(path, 'utf8').catch(() => null)
+  if (raw === null || !raw.includes(LEGACY_AGENT_VIEW_ACTION)) {
+    return
+  }
+  const next = withCurrentAgentViewCommand(raw)
+  if (next !== raw) {
+    await writeHooksJsonAsync(path, parseClaudeAgentViewBindings(next) ?? {}, {
+      serialized: next,
+      expectedRaw: raw
+    })
+  }
 }
 
 async function retireLegacyClaudeAgentView(configPath: string): Promise<void> {

@@ -14,6 +14,8 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   LEGACY_AGENT_STATUS_EXTENSION_FILE,
+  LEGACY_ANTIGRAVITY_HOOK_BUNDLE,
+  LEGACY_CLAUDE_AGENT_VIEW_COMMAND,
   LEGACY_CLAUDE_AGENT_VIEW_FILE,
   LEGACY_CLAUDE_AGENT_VIEW_OWNER,
   LEGACY_CODEX_HOOKS_BACKUP_FILE,
@@ -25,7 +27,19 @@ import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 import { removeLegacyPiExtensions } from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
 import { removeLegacyOpenCodeStatusPlugin } from '../../../shared/agent-launch/plugins/opencode/opencode-legacy-plugins'
 import { moveLegacyCodexHooksBackup } from '../../codex/hooks/reconciliation/codex-real-home-hooks-json'
-import { adoptLegacyClaudeAgentViewMarker } from '../../claude/agent-view/agent-view-install'
+import {
+  adoptLegacyClaudeAgentViewMarker,
+  refreshClaudeAgentView
+} from '../../claude/agent-view/agent-view-install'
+import {
+  buildInstalledConfig,
+  createAntigravityManagedCommandMatcher,
+  removeInstalledConfig
+} from '../../antigravity/hooks-json-bundle'
+import { ANTIGRAVITY_EVENTS, type AntigravityEvent } from '../../antigravity/hook-events'
+import { refreshAntigravityHookEntries } from '../../antigravity/hook-entry-refresh'
+import { getAntigravityPosixManagedCommand } from '../../antigravity/hook-command'
+import type { HooksConfig } from './configuration/hook-config-schema'
 
 const roots: string[] = []
 afterEach(() => {
@@ -113,5 +127,79 @@ describe('1.7.x files in agent folders', () => {
     writeFileSync(join(other, LEGACY_CLAUDE_AGENT_VIEW_FILE), '{"owner":"someone-else"}')
     adoptLegacyClaudeAgentViewMarker(other)
     expect(existsSync(join(other, LEGACY_CLAUDE_AGENT_VIEW_FILE))).toBe(true)
+  })
+
+  it("Antigravity: our hooks move to the new bundle; the user's entries stay where they were", () => {
+    const command = (dir: string) => (event: AntigravityEvent) =>
+      getAntigravityPosixManagedCommand(`/home/u/${dir}/agent-hooks/antigravity-hook.sh`, event)
+    const legacy = command('.orca')
+    const userEntry = { type: 'command', command: './my-hook.sh' }
+    const raw = JSON.stringify({
+      [LEGACY_ANTIGRAVITY_HOOK_BUNDLE]: {
+        Stop: [{ type: 'command', command: legacy(ANTIGRAVITY_EVENTS[2]), timeout: 7 }, userEntry]
+      },
+      mine: { Stop: [userEntry] }
+    })
+    const install = (text: string): HooksConfig => {
+      const config = JSON.parse(text) as HooksConfig
+      buildInstalledConfig(
+        config,
+        command('.agent-loft'),
+        createAntigravityManagedCommandMatcher(),
+        30,
+        text
+      )
+      return config
+    }
+
+    // Until an install moves them, startup keeps the 1.7.x hooks current where they are.
+    const refreshed = JSON.parse(refreshAntigravityHookEntries(raw, command('.agent-loft'), 30))
+    expect(refreshed[LEGACY_ANTIGRAVITY_HOOK_BUNDLE].Stop).toEqual([
+      { type: 'command', command: command('.agent-loft')(ANTIGRAVITY_EVENTS[2]), timeout: 7 },
+      userEntry
+    ])
+
+    const installed = install(raw)
+    expect(installed[LEGACY_ANTIGRAVITY_HOOK_BUNDLE]).toEqual({ Stop: [userEntry] })
+    expect(installed.mine).toEqual({ Stop: [userEntry] })
+    const bundle = installed[LOFT_AGENT_CONFIG_NAMES.antigravityHookBundle] as HooksConfig
+    expect(Object.keys(bundle)).toEqual(ANTIGRAVITY_EVENTS.map((event) => event.eventName))
+    // A timeout tuned on the 1.7.x hook carries over.
+    expect((bundle.Stop as unknown[])[0]).toEqual({
+      type: 'command',
+      command: command('.agent-loft')(ANTIGRAVITY_EVENTS[2]),
+      timeout: 7
+    })
+    expect(install(JSON.stringify(installed))).toEqual(installed)
+
+    // A 1.7.x app that writes its bundle again is cleaned the same way by removal.
+    const again = {
+      ...installed,
+      [LEGACY_ANTIGRAVITY_HOOK_BUNDLE]: JSON.parse(raw)[LEGACY_ANTIGRAVITY_HOOK_BUNDLE]
+    }
+    expect(removeInstalledConfig(again, JSON.stringify(again))).toBe(true)
+    expect(again).toEqual({
+      [LEGACY_ANTIGRAVITY_HOOK_BUNDLE]: { Stop: [userEntry] },
+      mine: { Stop: [userEntry] }
+    })
+  })
+
+  it('Claude agent view: a binding to the old command follows the rename, nothing else changes', async () => {
+    const dir = tempDir()
+    const old = `command:${LEGACY_CLAUDE_AGENT_VIEW_COMMAND}`
+    const text = (action: string) => `{
+  // my bindings
+  "bindings": [
+    { "context": "Chat", "bindings": { "ctrl+k": "chat:clear",   "ctrl+alt+g": "${action}" } },
+    { "context": "Global", "bindings": { "ctrl+alt+h": "${action}" } }
+  ],
+}
+`
+    writeFileSync(join(dir, 'keybindings.json'), text(old))
+    await refreshClaudeAgentView(join(dir, 'settings.json'))
+    const renamed = readFileSync(join(dir, 'keybindings.json'), 'utf8')
+    expect(renamed).toBe(text('command:agent-loft-agent-view'))
+    await refreshClaudeAgentView(join(dir, 'settings.json'))
+    expect(readFileSync(join(dir, 'keybindings.json'), 'utf8')).toBe(renamed)
   })
 })

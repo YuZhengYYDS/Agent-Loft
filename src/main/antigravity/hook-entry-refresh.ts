@@ -7,6 +7,7 @@ import { splitByteOrderMark } from '../../shared/text/byte-order-mark'
 import {
   ANTIGRAVITY_EVENTS,
   ANTIGRAVITY_HOOK_BUNDLE_NAME,
+  LEGACY_ANTIGRAVITY_HOOK_BUNDLE_NAME,
   type AntigravityEvent
 } from './hook-events'
 import {
@@ -198,7 +199,10 @@ export function refreshAntigravityHookEntries(
   if (!tree || tree.type !== 'object' || errors.length > 0) {
     return raw
   }
-  const bundle = findActiveJsonNode(tree, [ANTIGRAVITY_HOOK_BUNDLE_NAME])
+  // A 1.7.x bundle keeps working until the next install moves it.
+  const bundles = [ANTIGRAVITY_HOOK_BUNDLE_NAME, LEGACY_ANTIGRAVITY_HOOK_BUNDLE_NAME].map((name) =>
+    findActiveJsonNode(tree, [name])
+  )
   const isManaged = createAntigravityManagedCommandMatcher()
   const edits: Edit[] = []
   const replace = (node: Node | undefined, command: string): void => {
@@ -206,7 +210,9 @@ export function refreshAntigravityHookEntries(
       edits.push({ offset: node.offset, length: node.length, content: JSON.stringify(command) })
     }
   }
-  for (const event of ANTIGRAVITY_EVENTS) {
+  for (const [bundle, event] of bundles.flatMap((b) =>
+    ANTIGRAVITY_EVENTS.map((e) => [b, e] as const)
+  )) {
     const definitions = findActiveJsonNode(bundle, [event.eventName])
     if (definitions?.type !== 'array') {
       continue

@@ -7,6 +7,7 @@ import { CLAUDE_HOOK_PLUGIN_NAME } from '../../../shared/agent-hook-listener/pro
 import { LEGACY_CLAUDE_HOOK_PLUGIN } from '../../../shared/legacy/orca-persisted-names'
 import type { HooksConfig } from '../../agent-hooks/installation/configuration/hook-config-schema'
 import { writeHooksJsonAsync } from '../../agent-hooks/installation/configuration/hooks-json-write-async'
+import { countLiveTerminals } from '../../daemon/providers/lifecycle/live-terminal-count'
 
 const PLUGIN_MANIFEST = {
   name: CLAUDE_HOOK_PLUGIN_NAME,
@@ -62,11 +63,23 @@ export function publishClaudeHookPlugin(
     const root = getClaudeHookPluginDir(userDataPath)
     await writeHooksJsonAsync(join(root, '.claude-plugin', 'plugin.json'), PLUGIN_MANIFEST)
     await writeHooksJsonAsync(join(root, 'hooks', 'hooks.json'), hooks)
-    // Kept current, never created: panes from before the upgrade still point at it.
     if (existsSync(legacy)) {
-      await writeHooksJsonAsync(join(legacy, 'hooks', 'hooks.json'), hooks)
+      await retireOrRefreshLegacyPlugin(legacy, hooks)
     }
   })
+}
+
+/**
+ * A pane started by 1.7.x keeps the old folder in its environment, and its shell outlives app
+ * upgrades through the daemon handover. The folder stays current while any terminal is alive and
+ * goes once none is (panes report no start time, so "none alive" is the only safe proof).
+ */
+async function retireOrRefreshLegacyPlugin(legacy: string, hooks: HooksConfig): Promise<void> {
+  if ((await countLiveTerminals()) === 0) {
+    await rm(legacy, { recursive: true, force: true })
+    return
+  }
+  await writeHooksJsonAsync(join(legacy, 'hooks', 'hooks.json'), hooks)
 }
 
 export function removeClaudeHookPlugin(agent: AgentHookInstallStatus['agent']): void {

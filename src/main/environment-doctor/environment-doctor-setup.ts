@@ -1,7 +1,10 @@
 import { resolve } from 'node:path'
+import { parseDocument } from 'yaml'
 import { projectFile, unreadProjectFile } from '../../shared/project-file-paths'
 import type { EnvironmentDoctorCheck } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
 import { parseLoftYaml } from '../../shared/workspace-setup/loft-yaml'
+import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_WORKTREE_CHECKOUT_MODE } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import {
   check,
   PROBE_TIMEOUT_MS,
@@ -25,7 +28,10 @@ export async function checkSetup(
     readRepoFile: (relativePath: string) => Promise<string | null>
   }
 ): Promise<EnvironmentDoctorCheck[]> {
-  const checks = await checkSetupScript(deps, context, projectFile)
+  const checks = [
+    ...(await checkLegacyCheckoutMode(context)),
+    ...(await checkSetupScript(deps, context, projectFile))
+  ]
   return (await hasOnlyUnreadProjectFile(deps, context.root))
     ? [
         check('setup', 'setup.unreadOrcaYaml', 'warn', 'orca.yaml is no longer read.', {
@@ -34,6 +40,38 @@ export async function checkSetup(
         ...checks
       ]
     : checks
+}
+
+/** The 1.7.x worktree checkout mode still works; suggest the name 1.8.0 writes. */
+async function checkLegacyCheckoutMode(
+  context: Parameters<typeof checkSetup>[1]
+): Promise<EnvironmentDoctorCheck[]> {
+  const yaml = await context.readRepoFile(projectFile)
+  if (!yaml?.includes(LEGACY_EPHEMERAL_VM_CHECKOUT_MODE)) {
+    return []
+  }
+  let recipes: unknown
+  try {
+    recipes = parseDocument(yaml).toJS()?.environmentRecipes
+  } catch {
+    return []
+  }
+  const ids = (Array.isArray(recipes) ? recipes : [])
+    .filter((recipe) => recipe?.checkoutMode === LEGACY_EPHEMERAL_VM_CHECKOUT_MODE)
+    .map((recipe) => String(recipe.id ?? '?'))
+  return ids.length === 0
+    ? []
+    : [
+        check(
+          'setup',
+          'setup.recipeCheckoutMode',
+          'warn',
+          `${projectFile} uses the old checkoutMode "${LEGACY_EPHEMERAL_VM_CHECKOUT_MODE}" (${ids.join(', ')}).`,
+          {
+            remediation: `Change it to checkoutMode: ${LOFT_WORKTREE_CHECKOUT_MODE}, or omit it: that mode is the default.`
+          }
+        )
+      ]
 }
 
 async function hasOnlyUnreadProjectFile(deps: EnvironmentDoctorDeps, root: string) {

@@ -3278,7 +3278,7 @@
         "parentViewFailed": "Claude가 상위 대화를 열지 못했습니다. Claude 창에서 다시 시도하세요.",
         "childViewFailed": "Claude가 이 에이전트를 열지 못했습니다. Claude 창에서 다시 시도하세요.",
         "parentNavigationSetup": "Claude가 상위 대화를 열지 못했습니다. 설정 → 에이전트에서 서브에이전트 이동을 켠 뒤 이 창에서 Claude를 다시 시작하세요.",
-        "subagentNavigationSetup": "설정 → 에이전트에서 Claude CLI 하위 에이전트 탐색을 활성화한 다음 Agent Loft에서 Claude 2.1.300+를 실행하세요. keybindings.json에서 Ctrl+Alt+G, H 또는 V가 여전히 command:orca-agent-view에 바인딩되어 있는지 확인하세요.",
+        "subagentNavigationSetup": "설정 → 에이전트에서 Claude CLI 하위 에이전트 탐색을 활성화한 다음 Agent Loft에서 Claude 2.1.300+를 실행하세요. keybindings.json에서 Ctrl+Alt+G, H 또는 V가 여전히 command:agent-loft-agent-view에 바인딩되어 있는지 확인하세요.",
         "permissionPrompt": "에이전트를 전환하기 전에 Claude의 권한 요청에 응답하세요.",
         "subagentNavigationPolicyBlocked": "조직의 Claude 정책이 플러그인을 차단하므로 Agent Loft가 사이드바에서 하위 에이전트를 열 수 없습니다."
       },

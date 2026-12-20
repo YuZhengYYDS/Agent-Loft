@@ -33,6 +33,7 @@ import {
 import { getManagedScript, getWindowsWrapperScript } from './hook-script'
 import {
   buildInstalledConfig,
+  legacyBundleHasManagedCommand,
   bundleHasStaleManagedCommand,
   createAntigravityManagedCommandMatcher,
   getAntigravityDefaultTimeoutSeconds,
@@ -156,12 +157,9 @@ export class AntigravityHookService {
       ANTIGRAVITY_EVENTS.map((event) => getAntigravityManagedCommand(scriptPath, event))
     )
     const rawIndex = indexRawAntigravityBundleFields(raw)
-    const staleManagedPresent = bundleHasStaleManagedCommand(
-      bundle,
-      isManagedCommand,
-      currentCommands,
-      raw
-    )
+    const staleManagedPresent =
+      bundleHasStaleManagedCommand(bundle, isManagedCommand, currentCommands, raw) ||
+      legacyBundleHasManagedCommand(config, isManagedCommand, raw)
     const missing: string[] = []
     let presentCount = 0
     for (const event of ANTIGRAVITY_EVENTS) {

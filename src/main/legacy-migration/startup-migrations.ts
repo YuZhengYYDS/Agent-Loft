@@ -6,9 +6,15 @@ import { runLegacyMigrations, type MigrationRunOutcome } from './migration-runne
 import { PROFILE_STEPS, type ProfileMigrationContext } from './profile-file-steps'
 import { DATABASE_STEP } from './database-steps'
 import { BROWSER_PARTITION_STEP } from './browser-partition-steps'
+import { EPHEMERAL_VM_VALUES_STEP } from './ephemeral-vm-values-step'
 
 /** Files first: the database and partition steps find everything under its 1.8.0 name. */
-const ALL_PROFILE_STEPS = [...PROFILE_STEPS, DATABASE_STEP, BROWSER_PARTITION_STEP]
+const ALL_PROFILE_STEPS = [
+  ...PROFILE_STEPS,
+  DATABASE_STEP,
+  BROWSER_PARTITION_STEP,
+  EPHEMERAL_VM_VALUES_STEP
+]
 
 export type StartupMigrationCaller = 'desktop' | 'loftd' | 'cli'
 

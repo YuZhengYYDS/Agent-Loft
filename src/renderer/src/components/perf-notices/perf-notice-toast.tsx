@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+import { CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/perf-notices/perf-notice-settings'
 import { Lightbulb } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
@@ -12,12 +13,11 @@ import {
 } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { recordPerfNoticeShown, snoozePerfNotice } from './perf-notice-ledger'
 import { setPerfNoticeOff } from './perf-notice-opt-out'
-import { LEGACY_CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/legacy/orca-persisted-names'
 
 export type PerfNotice =
   | { id: 'hidden-browser-tabs'; count: number; hours: number }
   | { id: 'disk-almost-full'; freeBytes: number }
-  | ({ id: typeof LEGACY_CHAT_HISTORY_PERF_NOTICE } & OldLoftChatsPreview)
+  | ({ id: typeof CHAT_HISTORY_PERF_NOTICE } & OldLoftChatsPreview)
 
 type Copy = {
   title: string
@@ -86,7 +86,7 @@ function copyFor(notice: PerfNotice): Copy {
         }
       }
     }
-    case LEGACY_CHAT_HISTORY_PERF_NOTICE:
+    case CHAT_HISTORY_PERF_NOTICE:
       return {
         title: translate(
           'perfNotices.orcaChatHistory.deletedWorkspacesTitle',
@@ -129,7 +129,7 @@ export function showPerfNotice(notice: PerfNotice, now: number): void {
     classNames: TRAILING_ACTIONS_CLASS_NAMES,
     action: copy.action,
     cancel:
-      id === LEGACY_CHAT_HISTORY_PERF_NOTICE || id === 'disk-almost-full'
+      id === CHAT_HISTORY_PERF_NOTICE || id === 'disk-almost-full'
         ? undefined
         : {
             label: translate('perfNotices.dontShowAgain', "Don't show again"),

@@ -11,7 +11,8 @@ import { isResourceManagerOpen } from '../status-bar/resources/resource-manager-
 import {
   isLoftChatHistoryNoticeEligible,
   isPerfNoticeOff,
-  type PerfNoticeId
+  type PerfNoticeId,
+  CHAT_HISTORY_PERF_NOTICE
 } from '../../../../shared/perf-notices/perf-notice-settings'
 import { canShowPerfNotice } from './perf-notice-ledger'
 import { isDiskAlmostFull } from '../../../../shared/diagnostics/perf-notice-signals'
@@ -23,7 +24,6 @@ import { HIDDEN_TAB_MIN } from './perf-notice-rules'
 import { memorySaverHours, showPerfNotice, type PerfNotice } from './perf-notice-toast'
 import type { OldLoftChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
-import { LEGACY_CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/legacy/orca-persisted-names'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -46,7 +46,7 @@ function stillApplies(notice: PerfNotice): boolean {
   if (notice.id === 'hidden-browser-tabs') {
     return settings?.browserGuestWorktreeRetentionBudget === false
   }
-  if (notice.id === LEGACY_CHAT_HISTORY_PERF_NOTICE) {
+  if (notice.id === CHAT_HISTORY_PERF_NOTICE) {
     return isLoftChatHistoryNoticeEligible(settings)
   }
   return true
@@ -94,7 +94,7 @@ async function nextNotice(
   if (
     !isLoftChatHistoryNoticeEligible(useAppStore.getState().settings) ||
     now - tracking.chatHistoryCheckedAt < CHAT_HISTORY_RECHECK_MS ||
-    !mayShow(LEGACY_CHAT_HISTORY_PERF_NOTICE, now)
+    !mayShow(CHAT_HISTORY_PERF_NOTICE, now)
   ) {
     return null
   }
@@ -115,7 +115,7 @@ async function nextNotice(
     !usage ||
     usage.bytes < LOFT_CHAT_HISTORY_NOTICE_BYTES ||
     now - tracking.chatHistoryMeasuredAt < OLD_CHATS_MEASURE_INTERVAL_MS ||
-    !mayShow(LEGACY_CHAT_HISTORY_PERF_NOTICE, Date.now()) ||
+    !mayShow(CHAT_HISTORY_PERF_NOTICE, Date.now()) ||
     !isLoftChatHistoryNoticeEligible(useAppStore.getState().settings)
   ) {
     return null
@@ -130,7 +130,7 @@ async function nextNotice(
   )
   return !preview || preview.bytes < LOFT_CHAT_HISTORY_NOTICE_BYTES
     ? null
-    : { id: LEGACY_CHAT_HISTORY_PERF_NOTICE, ...preview }
+    : { id: CHAT_HISTORY_PERF_NOTICE, ...preview }
 }
 
 /** One read at a time, only while this window is focused and the user is present (shared presence
@@ -145,8 +145,7 @@ function startPerfNoticeLoop(): () => void {
   let reading = false
   let disposed = false
   let lastKeyAt = 0
-  let retainedNotice: Extract<PerfNotice, { id: typeof LEGACY_CHAT_HISTORY_PERF_NOTICE }> | null =
-    null
+  let retainedNotice: Extract<PerfNotice, { id: typeof CHAT_HISTORY_PERF_NOTICE }> | null = null
   const isQuietTime = (): boolean =>
     Date.now() - lastKeyAt < TYPING_QUIET_MS ||
     useAppStore.getState().activeModal !== 'none' ||
@@ -189,13 +188,13 @@ function startPerfNoticeLoop(): () => void {
       if (
         !disposed &&
         notice &&
-        (notice.id !== LEGACY_CHAT_HISTORY_PERF_NOTICE || notice.expiresAt > shownAt) &&
+        (notice.id !== CHAT_HISTORY_PERF_NOTICE || notice.expiresAt > shownAt) &&
         mayShow(notice.id, shownAt) &&
         stillApplies(notice)
       ) {
         if (!blocked()) {
           showPerfNotice(notice, shownAt)
-        } else if (notice.id === LEGACY_CHAT_HISTORY_PERF_NOTICE) {
+        } else if (notice.id === CHAT_HISTORY_PERF_NOTICE) {
           retainedNotice = notice
         }
       }

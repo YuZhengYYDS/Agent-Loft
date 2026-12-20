@@ -1,6 +1,9 @@
 import type { LinearConcreteWorkspaceId } from '../linear/workspace-types'
 import type { LinearCustomViewModel } from '../linear/project-types'
-import type { LEGACY_LINEAR_MODE } from '../legacy/orca-persisted-names'
+import { LOFT_STORED_VALUES } from '../loft-persisted-names'
+
+/** The Linear task-page mode that lists issues linked to Agent Loft workspaces. */
+export const LINEAR_IN_LOFT_MODE = LOFT_STORED_VALUES.linearMode
 
 export type TaskViewPresetId = 'all' | 'issues' | 'review' | 'my-issues' | 'my-prs' | 'prs'
 
@@ -82,7 +85,7 @@ export type TaskResumeState = {
   githubItemsPreset?: TaskViewPresetId | null
   githubItemsQuery?: string
   githubProjectHiddenFieldIdsByView?: Record<string, string[]>
-  linearMode?: 'issues' | 'projects' | 'views' | typeof LEGACY_LINEAR_MODE
+  linearMode?: 'issues' | 'projects' | 'views' | typeof LINEAR_IN_LOFT_MODE
   linearPreset?: 'assigned' | 'created' | 'all' | 'completed'
   linearQuery?: string
   linearContext?: {

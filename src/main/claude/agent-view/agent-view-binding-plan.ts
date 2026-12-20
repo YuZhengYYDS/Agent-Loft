@@ -1,8 +1,12 @@
 import type { HooksConfig } from '../../agent-hooks/installation/configuration/hook-config-schema'
 import { isPlainObject } from '../../agent-hooks/installation/configuration/hooks-json-read'
-import { claudeAgentViewChord, serializeClaudeAgentViewBindings } from './agent-view-keybindings'
 import {
-  CLAUDE_AGENT_VIEW_COMMAND,
+  AGENT_VIEW_ACTION,
+  claudeAgentViewChord,
+  LEGACY_AGENT_VIEW_ACTION,
+  serializeClaudeAgentViewBindings
+} from './agent-view-keybindings'
+import {
   CLAUDE_AGENT_VIEW_SHORTCUTS,
   normalizeClaudeAgentViewChord
 } from '../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view'
@@ -23,7 +27,7 @@ export function withClaudeAgentViewShortcut(config: HooksConfig): HooksConfig | 
   const occupied = new Set<string>()
   for (const block of bindings) {
     for (const [chord, action] of Object.entries(block.bindings)) {
-      if (block.context === 'Chat' && action === `command:${CLAUDE_AGENT_VIEW_COMMAND}`) {
+      if (block.context === 'Chat' && action === AGENT_VIEW_ACTION) {
         return config
       }
       occupied.add(normalizeClaudeAgentViewChord(chord))
@@ -45,7 +49,7 @@ export function withClaudeAgentViewShortcut(config: HooksConfig): HooksConfig | 
           ...bindings,
           {
             context: 'Chat',
-            bindings: { [shortcut.chord]: `command:${CLAUDE_AGENT_VIEW_COMMAND}` }
+            bindings: { [shortcut.chord]: AGENT_VIEW_ACTION }
           }
         ]
       }
@@ -99,7 +103,7 @@ export function planOwnedBindingRemoval(
         ([chord, action]) =>
           block.context !== binding.context ||
           chord !== ownedChord ||
-          action !== `command:${CLAUDE_AGENT_VIEW_COMMAND}`
+          (action !== AGENT_VIEW_ACTION && action !== LEGACY_AGENT_VIEW_ACTION)
       )
     )
     if (Object.keys(remaining).length === Object.keys(block.bindings).length) {

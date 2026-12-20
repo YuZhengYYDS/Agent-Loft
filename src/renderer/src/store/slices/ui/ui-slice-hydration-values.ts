@@ -1,6 +1,9 @@
 import { readPaneKeyTimestampRecord } from '../../../../../shared/agent-session/view/pane-key-timestamp-record'
 import type { PersistedUIState } from '../../../../../shared/loft-profiles/persisted-ui-state-types'
-import type { TaskResumeState } from '../../../../../shared/ui-chrome/ui-chrome-types'
+import {
+  LINEAR_IN_LOFT_MODE,
+  type TaskResumeState
+} from '../../../../../shared/ui-chrome/ui-chrome-types'
 import type { FeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
 import type { ContextualTourId } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 import { normalizeFeatureInteractions } from '../../../../../shared/feature-education/interactions/feature-interactions'
@@ -19,7 +22,7 @@ const VALID_LINEAR_MODES = new Set<NonNullable<TaskResumeState['linearMode']>>([
   'issues',
   'projects',
   'views',
-  LEGACY_LINEAR_MODE
+  LINEAR_IN_LOFT_MODE
 ])
 const VALID_JIRA_PRESETS = new Set<NonNullable<TaskResumeState['jiraPreset']>>([
   'assigned',
@@ -51,11 +54,14 @@ export function sanitizeTaskResumeState(value: unknown): TaskResumeState | undef
   ) {
     next.linearPreset = input.linearPreset as NonNullable<TaskResumeState['linearPreset']>
   }
+  // A 1.7.x client or profile still sends the old in-Agent Loft mode.
+  const linearMode =
+    input.linearMode === LEGACY_LINEAR_MODE ? LINEAR_IN_LOFT_MODE : input.linearMode
   if (
-    typeof input.linearMode === 'string' &&
-    VALID_LINEAR_MODES.has(input.linearMode as NonNullable<TaskResumeState['linearMode']>)
+    typeof linearMode === 'string' &&
+    VALID_LINEAR_MODES.has(linearMode as NonNullable<TaskResumeState['linearMode']>)
   ) {
-    next.linearMode = input.linearMode as NonNullable<TaskResumeState['linearMode']>
+    next.linearMode = linearMode as NonNullable<TaskResumeState['linearMode']>
   }
   if (typeof input.linearQuery === 'string') {
     next.linearQuery = input.linearQuery

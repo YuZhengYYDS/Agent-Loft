@@ -1,6 +1,9 @@
-import type { PerfNoticeId } from '../../../../shared/perf-notices/perf-notice-settings'
-import { STORAGE_PERF_NOTICES_V1 } from '../../../../shared/browser-storage/browser-storage-keys'
+import {
+  CHAT_HISTORY_PERF_NOTICE,
+  type PerfNoticeId
+} from '../../../../shared/perf-notices/perf-notice-settings'
 import { LEGACY_CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/legacy/orca-persisted-names'
+import { STORAGE_PERF_NOTICES_V1 } from '../../../../shared/browser-storage/browser-storage-keys'
 
 /** Rate limits only; Don't show again lives in settings so it follows the user across windows. */
 type NoticeRecord = { lastShownAt: number; snoozedUntil: number }
@@ -16,7 +19,7 @@ const LAUNCH_QUIET_MS = 10 * MINUTE
 const URGENT: ReadonlySet<PerfNoticeId> = new Set(['disk-almost-full'])
 
 /** One-shot suggestions never repeat once shown. */
-const ONCE_ONLY: ReadonlySet<PerfNoticeId> = new Set([LEGACY_CHAT_HISTORY_PERF_NOTICE])
+const ONCE_ONLY: ReadonlySet<PerfNoticeId> = new Set([CHAT_HISTORY_PERF_NOTICE])
 
 const launchedAt = Date.now()
 // Why: if storage fails, this copy keeps snoozes and caps for the rest of the session.
@@ -36,6 +39,20 @@ function isLedger(value: unknown): value is Ledger {
   )
 }
 
+/** A 1.7.x ledger keys the chat-history notice by its old id; a shown one-shot stays shown. */
+function withCurrentNoticeIds(ledger: Ledger): Ledger {
+  const notices = ledger.notices as Record<string, NoticeRecord | undefined>
+  const legacy = notices[LEGACY_CHAT_HISTORY_PERF_NOTICE]
+  if (!legacy) {
+    return ledger
+  }
+  const { [LEGACY_CHAT_HISTORY_PERF_NOTICE]: _legacy, ...rest } = notices
+  return {
+    ...ledger,
+    notices: { [CHAT_HISTORY_PERF_NOTICE]: legacy, ...rest } as Ledger['notices']
+  }
+}
+
 function read(): Ledger {
   if (storageFailed) {
     return sessionLedger
@@ -44,7 +61,7 @@ function read(): Ledger {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     const parsed: unknown = raw ? JSON.parse(raw) : null
     if (isLedger(parsed)) {
-      sessionLedger = parsed
+      sessionLedger = withCurrentNoticeIds(parsed)
     }
   } catch {
     // Unreadable storage keeps the session copy.

@@ -1,5 +1,4 @@
 import type { ClaudeHostRunningSessionsMove } from '../managed-account-types'
-import type { LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN } from '../../legacy/orca-persisted-names'
 
 /** Long enough to answer the macOS keychain's access or unlock dialog, which reading agy's login
  *  can raise. */
@@ -54,10 +53,10 @@ export type AntigravityAccountState = {
   agyInstalled?: boolean
   /** Host only: new chats run on agy, which isn't signed in yet. Absent from older hosts and WSL. */
   chatAgySignedOut?: boolean
-  /** Where new Google-account chats run, as the route answered: agy, or Orca's server sign-in.
+  /** Where new Google-account chats run, as the route answered (the retired server sign-in is gone).
    *  Absent when the saved method isn't Google account, the route didn't answer in time, on older
    *  hosts and on WSL; Settings shows the Google sign-in choice only where it is present. */
-  chatGoogleSignInInUse?: 'agy' | typeof LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN
+  chatGoogleSignInInUse?: 'agy'
   /** Host only: new Gemini API key chats run on agy (in a home Orca owns) with the
    *  method and credential saved here. Absent from older hosts, which run them on the server. */
   chatKeyOnAgy?: boolean

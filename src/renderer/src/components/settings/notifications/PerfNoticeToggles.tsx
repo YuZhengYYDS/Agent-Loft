@@ -2,12 +2,12 @@ import { Globe, HardDrive, History } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import {
   isPerfNoticeOff,
-  type PerfNoticeId
+  type PerfNoticeId,
+  CHAT_HISTORY_PERF_NOTICE
 } from '../../../../../shared/perf-notices/perf-notice-settings'
 import { setPerfNoticeOff } from '@/components/perf-notices/perf-notice-opt-out'
 import { useTranslate } from '@/i18n/use-translate'
 import { NotificationSettingToggle } from './NotificationSettingToggle'
-import { LEGACY_CHAT_HISTORY_PERF_NOTICE } from '../../../../../shared/legacy/orca-persisted-names'
 
 /** In-app perf warnings; each one's Don't show again turns its row off here. */
 export function PerfNoticeToggles({ settings }: { settings: GlobalSettings }): React.JSX.Element {
@@ -42,8 +42,8 @@ export function PerfNoticeToggles({ settings }: { settings: GlobalSettings }): R
           'settings.notifications.perfNotices.orcaChatHistory.description',
           'Suggest deleting Agent Loft chats with their workspace when chat history grows large.'
         )}
-        checked={!isPerfNoticeOff(settings, LEGACY_CHAT_HISTORY_PERF_NOTICE)}
-        onToggle={() => toggle(LEGACY_CHAT_HISTORY_PERF_NOTICE)}
+        checked={!isPerfNoticeOff(settings, CHAT_HISTORY_PERF_NOTICE)}
+        onToggle={() => toggle(CHAT_HISTORY_PERF_NOTICE)}
       />
     </>
   )
