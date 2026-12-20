@@ -6,9 +6,9 @@ import { normalizeRuntimePathForComparison } from '../../shared/file-access/cros
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import {
   LEGACY_DOT_DIR,
-  LEGACY_MACHINE_DIR_PATTERN
+  LEGACY_MACHINE_DIR_PATTERN,
+  LEGACY_PRODUCT_NAME
 } from '../../shared/legacy/orca-persisted-names'
-import { LEGACY_PRODUCT_NAME } from '../../shared/legacy/orca-persisted-names'
 
 export type ProfileStatePaths = {
   userData: string

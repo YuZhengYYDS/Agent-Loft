@@ -21,8 +21,10 @@ import {
   withClaudeThemeOwnership,
   type ClaudeThemeOwnership
 } from './claude-code-theme-ownership'
-import { LEGACY_MACHINE_DIR_PREFIX } from '../../../shared/legacy/orca-persisted-names'
-import { LEGACY_PRODUCT_NAME } from '../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_MACHINE_DIR_PREFIX,
+  LEGACY_PRODUCT_NAME
+} from '../../../shared/legacy/orca-persisted-names'
 
 const THEME_SETTING = 'custom:orca'
 // Why only these: colorblind and ANSI-only themes, and the user's own custom ones, were picked on purpose.

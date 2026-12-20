@@ -1,6 +1,7 @@
 import { sha256 } from '@noble/hashes/sha256'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils'
 import {
+  LEGACY_PLUGIN_FRAME_PROTOCOL,
   LEGACY_PLUGIN_FRAME_SCHEME,
   LEGACY_PLUGIN_PARTITION_PREFIX
 } from '../../legacy/orca-persisted-names'
@@ -79,7 +80,7 @@ export function parsePluginFrameUrl(url: string): PluginFrameUrlTarget | null {
     return null
   }
   if (
-    parsed.protocol !== `${PLUGIN_FRAME_SCHEME}:` ||
+    parsed.protocol !== LEGACY_PLUGIN_FRAME_PROTOCOL ||
     !isPluginFrameKey(parsed.hostname) ||
     parsed.username !== '' ||
     parsed.password !== '' ||
@@ -125,7 +126,7 @@ export function parsePluginFrameUrl(url: string): PluginFrameUrlTarget | null {
 export function isPluginFrameOriginUrl(url: string, frameKey: string): boolean {
   try {
     const parsed = new URL(url)
-    return parsed.protocol === `${PLUGIN_FRAME_SCHEME}:` && parsed.hostname === frameKey
+    return parsed.protocol === LEGACY_PLUGIN_FRAME_PROTOCOL && parsed.hostname === frameKey
   } catch {
     return false
   }

@@ -14,7 +14,7 @@ import type { SshRemotePtyLease } from '../../../../shared/remote-runtime/ssh/ss
 import type { SshConnection } from '../../connection/ssh-connection'
 import { waitForSentinel } from '../handshake/ssh-relay-sentinel'
 import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
-import { LegacyRelayClient } from './legacy-relay-client'
+import { LegacyRelayClient, legacyRelayBridgeClientId } from './legacy-relay-client'
 import { createLegacyRelayCliServer } from '../cli/legacy-relay-cli-server'
 import { listLegacyRelayEndpoints, posixEndpointExited } from '../endpoints/legacy-relay-endpoints'
 import { LegacyRelayTargetBridge } from './legacy-relay-target-bridge'
@@ -105,7 +105,7 @@ function bridgeFor(targetId: string): LegacyRelayTargetBridge | null {
     return existing ?? null
   }
   const installed = host
-  const clientInstanceId = `orca-legacy-relay-bridge:${targetId}`
+  const clientInstanceId = legacyRelayBridgeClientId(targetId)
   const connection = (): SshConnection => {
     const conn = installed.connection(targetId)
     if (!conn) {

@@ -71,6 +71,7 @@ export const LEGACY_TEMP_OWNER_FILE = '.orca-owner.json'
 export const LEGACY_WORKTREE_PREP_FILE = '.orca-prep.json'
 export const LEGACY_TASK_FOLDER_FILE = '.orca-task-folder.json'
 export const LEGACY_SESSION_COPY_ASIDE_SUFFIX_NAME = '.orca-legacy-copy'
+export const LEGACY_SESSION_COPY_ASIDE_INFIX = '.orca-legacy-copy.'
 export const LEGACY_SKILL_DIGESTS_FOLDER = '.orca-skill-digests'
 export const LEGACY_SKILL_OLD_MARKER = '.orca-old-'
 export const LEGACY_SKILL_BACKUPS_FOLDER = '.orca-skill-backups'
@@ -275,6 +276,7 @@ export const LEGACY_ROUTE_PARTITION_PATTERN = /^persist:orca-browser-v1-[a-f0-9]
 
 // --- 9. URL schemes whose origin keeps data, and links stored in chat history ---------------------
 export const LEGACY_PLUGIN_FRAME_SCHEME = 'orca-plugin-frame'
+export const LEGACY_PLUGIN_FRAME_PROTOCOL = 'orca-plugin-frame:'
 export const LEGACY_IMAGE_REFERENCE_SCHEME = 'orca-image:'
 export const LEGACY_VISUAL_DIRECTIVE_MARKER = '::orca-visual{'
 export const LEGACY_IDEA_DIRECTIVE_MARKER = '::orca-idea{'
@@ -333,3 +335,13 @@ export const LEGACY_PLUGIN_MARKETPLACE_SOURCE_DOMAIN = 'orca-plugin-marketplace-
 export const LEGACY_HOST_INSTANCE_DOMAIN = 'orca-host-instance\0'
 export const LEGACY_UNPACKED_EXTENSION_DOMAIN = 'orca-unpacked:'
 export const LEGACY_LINEAR_CREATE_DOMAIN = 'orca-linear-create:'
+
+// --- Wire names of relays already running on remote hosts --------------------------------------
+// src/main/ssh/legacy-relay talks only to relay.js processes Orca <=1.4.224 started; no version
+// deploys them again. The WSL guest relay prints the same ready line (relay version 0.1.0).
+export const LEGACY_RELAY_CLI_METHOD = 'orca.cli'
+export const LEGACY_RELAY_CLI_POST_OUTPUT_METHOD = 'orca.cli.postOutput'
+export const LEGACY_RELAY_SENTINEL = 'ORCA-RELAY v0.1.0 READY\n'
+export const LEGACY_RELAY_SENTINEL_PREFIX = 'ORCA-RELAY v'
+export const LEGACY_RELAY_BRIDGE_CLIENT_ID_PREFIX = 'orca-legacy-relay-bridge:'
+export const LEGACY_RELAY_WINDOWS_PIPE_PREFIX = 'orca-relay-'
