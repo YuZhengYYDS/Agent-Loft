@@ -2,6 +2,7 @@ import type { BrowserSessionProfile } from '../../../../../shared/browser/worksp
 import { ORCA_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
 import { getOrcaProfileBrowserDefaultPartition } from '../../../../../shared/loft-profiles/loft-profiles'
 import { unadmittedBrowserPartition } from '../../../../../shared/browser/profiles/browser-profile-scope'
+import { currentPartitionName } from '../../../../../shared/browser/loft-partition-names'
 
 export function resolveBrowserPagePartition({
   sessionProfileId,
@@ -24,8 +25,9 @@ export function resolveBrowserPagePartition({
   const sessionProfile = sessionProfileId
     ? (browserSessionProfiles.find((p) => p.id === sessionProfileId) ?? null)
     : defaultSessionProfile
+  // A 1.7.x host or peer still names partitions the 1.7.x way; this build only admits the new names.
   if (sessionPartition) {
-    return sessionPartition
+    return currentPartitionName(sessionPartition)
   }
   // A deleted profile must not fall back to Default's cookie jar.
   if (sessionProfileId && !sessionProfile && localProfiles) {
