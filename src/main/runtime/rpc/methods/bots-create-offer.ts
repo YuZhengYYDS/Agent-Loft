@@ -35,7 +35,7 @@ import {
   boundPayload,
   PROVIDER_FRAME_PAYLOAD_LIMITS
 } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-payload-bounds'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import type { OrchestrationWorkerServer } from '../../orchestration/federation/environment-transport'
 import { defineMethod, InvalidArgumentError } from '../core'
 

@@ -7,7 +7,7 @@ import {
 import {
   getManagedOrcadSshTargetId,
   type ManagedOrcadEnvironmentSummary
-} from '../../../../../shared/execution-host/managed-orcad-execution-host'
+} from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 

@@ -1,5 +1,5 @@
 import * as core0 from './runtime-environment-store-operations'
-import * as core1 from './runtime-environment-managed-orcad-operations'
+import * as core1 from './runtime-environment-managed-loftd-operations'
 import * as core2 from './runtime-environment-ssh-access-operations'
 import * as core3 from './runtime-environment-wsl-host-operations'
 import * as core4 from './runtime-environment-resume-pairing-operations'

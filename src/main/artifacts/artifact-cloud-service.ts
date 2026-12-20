@@ -10,10 +10,10 @@ import type {
   ArtifactWriteRequest
 } from '../../shared/artifacts/artifacts'
 import { assertArtifactSharingAllowed } from '../../shared/artifacts/artifact-sharing-gate'
-import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
-import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import { prepareArtifactCloudUse } from '../orca-profiles/cloud-auth/profile-artifact-cloud-cleanup'
-import { runWithFreshOrcaCloudSession } from '../orca-profiles/cloud-session/profile-cloud-session-refresh'
+import { ensureActiveOrcaProfile } from '../loft-profiles/profile-index-store'
+import { getOrcaCloudAuthConfig } from '../loft-profiles/cloud-auth/profile-cloud-auth-config'
+import { prepareArtifactCloudUse } from '../loft-profiles/cloud-auth/profile-artifact-cloud-cleanup'
+import { runWithFreshOrcaCloudSession } from '../loft-profiles/cloud-session/profile-cloud-session-refresh'
 import {
   allowsArtifactCloudAuthOverride,
   resolveArtifactCloudApiUrl
@@ -25,9 +25,9 @@ import {
 } from './artifact-share-record-store'
 import { artifactRequest, artifactWriteBody } from './artifact-cloud-request'
 import { ArtifactPublisher } from './artifact-publisher'
-import { OrcaCloudRequestError } from '../orca-profiles/cloud-auth/profile-cloud-client'
-import { isTeamFeatureBlocked } from '../orca-profiles/cloud-auth/active-team-capabilities'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
+import { OrcaCloudRequestError } from '../loft-profiles/cloud-auth/profile-cloud-client'
+import { isTeamFeatureBlocked } from '../loft-profiles/cloud-auth/active-team-capabilities'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/loft-profiles/loft-cloud-team-policy'
 
 import {
   type ArtifactAuthContext,

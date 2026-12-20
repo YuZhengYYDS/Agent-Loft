@@ -1,7 +1,7 @@
 // The move reads the focus it journals from this computer's own session partition.
 import { describe, expect, it, vi } from 'vitest'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 
 vi.mock('electron', () => ({ app: { getPath: () => '/unused' } }))
 

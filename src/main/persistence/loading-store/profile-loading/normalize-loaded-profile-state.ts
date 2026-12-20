@@ -4,14 +4,14 @@ import type { SshRemotePtyLease } from '../../../../shared/remote-runtime/ssh/ss
 import { normalizeFeatureInteractionTelemetryBuckets } from '../../../../shared/feature-education/interactions/feature-interactions'
 import { normalizeFolderWorkspaceDiffComments } from '../../../workspaces/catalog/folder-workspace-diff-comments'
 import { normalizeFolderWorkspaces } from '../../../../shared/folder-workspaces/folder-workspaces'
-import { normalizeOrcadMigrationEvictedReceipts } from '../../../../shared/orcad-migration/orcad-migration-evicted-receipts'
-import { normalizeOrcadMigrationImportReceipts } from '../../../../shared/orcad-migration/orcad-migration-manifest-validation'
-import { normalizeOrcadMigrationStagedCatalogs } from '../../../../shared/orcad-migration/orcad-migration-staged-catalog-validation'
+import { normalizeOrcadMigrationEvictedReceipts } from '../../../../shared/loftd-migration/loftd-migration-evicted-receipts'
+import { normalizeOrcadMigrationImportReceipts } from '../../../../shared/loftd-migration/loftd-migration-manifest-validation'
+import { normalizeOrcadMigrationStagedCatalogs } from '../../../../shared/loftd-migration/loftd-migration-staged-catalog-validation'
 import { normalizeWorkspaceLineageByChildKey } from '../../applying-settings/ui-interaction-merge'
 import { dropInferredParentsOverFolderParents } from '../workspace-lineage/folder-parent-lineage-persistence'
 import { normalizeCrossStoreLineageByChildKey } from '../../../../shared/worktree/lineage/cross-store-lineage-records'
 import { partitionPersistedBots } from '../../../../shared/bot-types'
-import { isRecord } from '../../../../shared/orcad-migration/orcad-migration-manifest-fields'
+import { isRecord } from '../../../../shared/loftd-migration/loftd-migration-manifest-fields'
 import { splitBotsByOlderBuildSupport } from '../../../../shared/bots/bot-older-build-support'
 import {
   moveRecordSharesToStore,
@@ -34,7 +34,7 @@ import {
   normalizeLegacyPaneKeyAliasEntries,
   normalizeMigrationUnsupportedPtyEntries
 } from '../../restoring-sessions/pane-alias-normalization'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
 import type { PreparedLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
 import type { PreparedLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { normalizeLoadedGlobalSettings } from './normalize-loaded-global-settings'

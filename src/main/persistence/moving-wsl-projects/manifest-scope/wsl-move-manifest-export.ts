@@ -16,24 +16,24 @@ import type {
   OrcadMigrationCatalogPayload,
   OrcadMigrationLocalWslManifestSource,
   OrcadMigrationManifest
-} from '../../../../shared/orcad-migration/orcad-migration-manifest'
+} from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import {
   ORCAD_MIGRATION_MANIFEST_VERSION,
   parseOrcadMigrationManifest
-} from '../../../../shared/orcad-migration/orcad-migration-manifest-validation'
-import { withoutOrcadRetainedMarker } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-retained-marker'
+} from '../../../../shared/loftd-migration/loftd-migration-manifest-validation'
+import { withoutOrcadRetainedMarker } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-retained-marker'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { getRepoIdFromWorktreeId, getRepoMainWorktreeId } from '../../../../shared/worktree/id'
-import { computeOrcadMigrationManifestSha256 } from '../../../orcad/migration/orcad-migration-manifest-digest'
-import { hasDormantState } from '../../migrating-orcad-catalog/source/dormancy/orcad-migration-dormant-state'
+import { computeOrcadMigrationManifestSha256 } from '../../../loftd/migration/loftd-migration-manifest-digest'
+import { hasDormantState } from '../../migrating-loftd-catalog/source/dormancy/loftd-migration-dormant-state'
 import {
   rewriteOrcadMigrationPayloadPaths,
   rewriteOrcadMigrationWorktreeId
-} from '../../migrating-orcad-catalog/path-rewrite/orcad-migration-path-rewrite'
+} from '../../migrating-loftd-catalog/path-rewrite/loftd-migration-path-rewrite'
 import type { Store } from '../../loading-store/store'
-import { compareKeys } from '../../migrating-orcad-catalog/source/catalog/orcad-source-key-order'
+import { compareKeys } from '../../migrating-loftd-catalog/source/catalog/loftd-source-key-order'
 import {
   wslMoveSourcePathToLinux,
   type WslMappedDrive

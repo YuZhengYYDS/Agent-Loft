@@ -22,7 +22,7 @@ import {
   visibleProjectGroups,
   visibleProjectHostSetups,
   visibleRepos
-} from '../../../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
+} from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-source-visibility'
 import { botsRootFolder, isBotsProjectGroup } from '../../../bots/bot-home'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 

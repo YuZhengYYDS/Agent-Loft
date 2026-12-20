@@ -2,8 +2,8 @@
 // sender's island can show the work running in the chat it handed work to. Written in the mail's own
 // savepoint; bot handoffs from before this existed are backfilled once, in bounded pages.
 import type { OrchestrationDb } from '../db/orchestration-db'
-import { parseOrcaSessionAddress } from '../../../../shared/agent-session/identity/orca-session-address'
-import { currentRunCoordinatorOrcaSessionId } from '../db/runs/run-coordinator-orca-session'
+import { parseOrcaSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
+import { currentRunCoordinatorOrcaSessionId } from '../db/runs/run-coordinator-loft-session'
 import { workerSeatGrabSql } from '../db/runs/run-coordinator-mail-routing'
 import { runLifecycleWriteTransaction } from '../db/lifecycle-write-transaction-runner'
 import { exposeUtcTimestamp } from '../db/utc-timestamp'

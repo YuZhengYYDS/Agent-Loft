@@ -7,11 +7,11 @@ import { runtimeEnvironmentConnectionPairingKey } from '../connections/runtime-e
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { isRuntimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { managedOrcadRefusalNeedingUserCode } from '../../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { managedOrcadRefusalNeedingUserCode } from '../../../managed-server/lifecycle/loftd-managed-tunnel-identity'
 import {
   managedOrcadPairingFailureStands,
   recoverRefusedManagedOrcadPairing
-} from '../../../managed-server/lifecycle/orcad-managed-tunnel'
+} from '../../../managed-server/lifecycle/loftd-managed-tunnel'
 import { withRuntimeEnvironmentStatusOwner } from '../connections/runtime-environment-request-connections'
 
 /** Null leaves user-managed pairing recovery to the caller. */

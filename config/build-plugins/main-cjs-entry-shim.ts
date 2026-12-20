@@ -1,6 +1,6 @@
 import { BUNDLE_ID as MACOS_COMPILE_CACHE_APP_ID } from '../../src/shared/loft-build'
 import type { Plugin } from 'vite'
-import { createInheritedOrcaIdentityDropBanner } from './inherited-orca-identity-banner'
+import { createInheritedOrcaIdentityDropBanner } from './inherited-loft-identity-banner'
 
 const MAIN_RUNTIME_FILE_NAME = 'main-runtime.js'
 const MAIN_RUNTIME_MAP_FILE_NAME = `${MAIN_RUNTIME_FILE_NAME}.map`

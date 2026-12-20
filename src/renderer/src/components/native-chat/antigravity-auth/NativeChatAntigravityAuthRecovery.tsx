@@ -12,7 +12,7 @@ import { nativeChatNoticeLook } from '../../../../../shared/native-chat/transcri
 import {
   useNativeChatOrcaStopView,
   type NativeChatOrcaStopView
-} from '../messages/notices/native-chat-orca-stop-context'
+} from '../messages/notices/native-chat-loft-stop-context'
 import { useUsageLimitContinueClock } from '../usage/use-usage-limit-continue-clock'
 import {
   useNativeChatAntigravityAuth,

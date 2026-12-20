@@ -16,8 +16,8 @@ import type { WorkspaceSessionState } from '../../../../shared/workspace-session
 import {
   getDefaultSettings,
   getDefaultWorkspaceSession
-} from '../../../../shared/orca-profiles/constants'
-import { WORKTREE_ID } from '../layout/orca-runtime-layout-owner-start-fixture'
+} from '../../../../shared/loft-profiles/constants'
+import { WORKTREE_ID } from '../layout/loft-runtime-layout-owner-start-fixture'
 
 beforeEach(() => {
   vi.stubEnv(LAYOUT_CACHE_ORACLE_ENV, '1')

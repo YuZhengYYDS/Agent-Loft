@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import { wslMoveCutoverFixture } from '../../__fixtures__/wsl-mover/wsl-move-cutover-fixture'
 import { repo, wslMoverPaths } from '../../__fixtures__/wsl-mover/wsl-mover-profile-rows'
-import { computeOrcadMigrationManifestSha256 } from '../../../orcad/migration/orcad-migration-manifest-digest'
+import { computeOrcadMigrationManifestSha256 } from '../../../loftd/migration/loftd-migration-manifest-digest'
 import {
   findWslHostDeployment,
   setWslHostDistroId

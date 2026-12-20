@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TUI_AGENT_AUTO_PICK_ORDER } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-selection'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 
 const detectAgentsOnHost = vi.fn()
 const assertAgentDetectionHostRunning = vi.fn()

@@ -8,7 +8,7 @@ import { BotItemBody } from './BotItemView'
 import {
   getDefaultSettings,
   getDefaultVoiceSettings
-} from '../../../../../shared/orca-profiles/constants'
+} from '../../../../../shared/loft-profiles/constants'
 import { botRefKey } from '@/lib/bot-hosts'
 import { updateNativeChatComposerDraft } from '../../native-chat/drafts/native-chat-composer-draft-store'
 

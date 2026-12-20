@@ -1,7 +1,7 @@
 import type { RemoteRuntimeSharedControlConnectionOptions } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
 import type { RuntimeCapability } from '../../../../shared/remote-runtime/protocol/protocol-version'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
-import { IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY } from '../../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
+import { IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY } from '../../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
 import { sharedHostKey } from '../../../../shared/remote-runtime/pairing/shared-host-keys'
 import { BOTS_SHARE_WORKSPACES_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import { isRuntimeEnvironmentCapabilityPaused } from './runtime-environment-capability-evidence'
@@ -9,7 +9,7 @@ import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtim
 import { handleSharedControlRefusal } from '../pairing/runtime-environment-pairing-refusal-registry'
 import { traceSharedControlSocketClose } from '../status/runtime-environment-control-socket-close-trace'
 import { prepareRecipeVmServerSleepCheck } from '../../../ephemeral-vm/recipe-vm-asleep'
-import { isWslOrcadEnvironmentId } from '../../../wsl/orcad/wsl-orcad-environment-id'
+import { isWslOrcadEnvironmentId } from '../../../wsl/loftd/wsl-loftd-environment-id'
 import {
   isWslHostIdleStopped,
   noteWslHostIdleStop

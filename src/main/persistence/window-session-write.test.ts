@@ -17,10 +17,10 @@ vi.mock('electron', async (original) => ({
 import { closeTestStores, createStore, testState, writeDataFile } from './persistence-test-harness'
 import { registerSessionHandlers } from '../ipc/session'
 import { createRendererShutdownCheckpointService } from '../core-desktop/renderer-shutdown-checkpoint-service'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { Store } from './loading-store/store'
 import { windowSessionWrite, withoutTeammateWorkspaces } from './window-session-write'
-import { getDefaultPersistedState } from '../../shared/orca-profiles/constants'
+import { getDefaultPersistedState } from '../../shared/loft-profiles/constants'
 import {
   OWNER_VIEW_ACCOUNT,
   personWorkspaceKey

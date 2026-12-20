@@ -16,7 +16,7 @@ import type { WslHostConnector } from './wsl-host-connector-contract'
 import { noteWslHostUserAction } from './wsl-host-user-actions'
 import { forgetWslHostKeptForPeers, recordWslHostKeptForPeers } from './wsl-host-kept-for-peers'
 import { stopAsHostAccount } from './wsl-host-account-migration'
-import { isWslHostKeyChangedRefusal } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { isWslHostKeyChangedRefusal } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
 
 export type WslHostRemoval = { serverStop: WslHostServerStop; removed: boolean }
 

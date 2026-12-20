@@ -1,4 +1,4 @@
-import { MAILBOX_BINDINGS_SQL } from '../orca-session-address-sql'
+import { MAILBOX_BINDINGS_SQL } from '../loft-session-address-sql'
 import type { OrchestrationDb } from '../orchestration-db'
 import { stampQuestionTakes, type MailTaker } from './mail-taker'
 import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'

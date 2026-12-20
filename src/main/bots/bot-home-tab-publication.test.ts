@@ -7,7 +7,7 @@ import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wi
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { BOT_KICKOFF_METHODS } from '../runtime/rpc/methods/bots-kickoff'
 
 vi.mock('electron', () => ({

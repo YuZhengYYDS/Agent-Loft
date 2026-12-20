@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../shared/orca-profiles/orca-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
+import { createDefaultLocalOrcaProfile } from '../../shared/loft-profiles/loft-profiles'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/loft-profiles/loft-cloud-team-policy'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
-} from '../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../loft-profiles/cloud-auth/active-team-capabilities'
 import { AgentAwakeService } from './agent-awake-service'
 import { isKeepAwakeBlockedByTeam } from './keep-awake-team-policy'
 

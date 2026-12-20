@@ -13,7 +13,7 @@ import type { BotActiveWorkScope } from './bot-active-work-read'
 import { type BotItemAccess, botItemPeopleOfAudience, botItemsOfPeople } from './bot-item-access'
 import type { BotRecentChatsSection } from './bot-recent-chats'
 import { type BotTurnAudience, botTurnAskerLine, botTurnScope } from './bot-turn-audience'
-import { botMessageTypist } from './bot-typed-in-orca'
+import { botMessageTypist } from './bot-typed-in-loft'
 import type { Bot, BotAgent } from '../../shared/bot-types'
 import { BOT_WORK_NOTE_TIMEOUT_MS } from './bot-work-record'
 import {

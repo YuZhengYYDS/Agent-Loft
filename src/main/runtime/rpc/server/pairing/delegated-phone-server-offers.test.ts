@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import { OrcaRuntimeRpcServer } from '../runtime-rpc'
 import { createDelegatedPhoneServerOffer } from './delegated-phone-server-offers'
 

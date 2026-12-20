@@ -5,7 +5,7 @@ import {
 } from '../providers/accounts/selected-saved-account'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { AutomationService } from '../automations/automation-service'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { botTurns, runtimeBotAutomationSessions } from './bot-automation-sessions'
 import { systemBackgroundRunPower } from './bot-background-run-power'
 import { requireStructuredHost } from './bot-chat-session'

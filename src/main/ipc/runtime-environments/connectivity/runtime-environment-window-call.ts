@@ -12,11 +12,11 @@ import {
   callRuntimeEnvironment
 } from '../requests/runtime-environment-transport-routing'
 import { rendererOrchestrationEnvelope } from '../connections/runtime-environment-shared-control-envelope'
-import { withWslOrcadAccountEnv } from '../../../wsl/orcad/wsl-orcad-account-env'
+import { withWslOrcadAccountEnv } from '../../../wsl/loftd/wsl-loftd-account-env'
 import {
   observeWslOrcadHostResponse,
   wslOrcadHostSupports
-} from '../../../wsl/orcad/wsl-orcad-host-environments'
+} from '../../../wsl/loftd/wsl-loftd-host-environments'
 import {
   isHostSpawnFencedForWslMoveUndo,
   wslMoveUndoSpawnFencedResponse

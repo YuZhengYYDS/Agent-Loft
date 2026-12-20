@@ -2,7 +2,7 @@ import {
   formatOrcaSessionAddress,
   isOrcaSessionId,
   parseOrcaSessionAddress
-} from '../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../shared/agent-session/identity/loft-session-address'
 import type { OrchestrationWorkerApprovalsFrame } from '../../../../shared/orchestration/orchestration-crew'
 import { getPublishedHostDescriptor } from '../../hosts/platform-probe/host-descriptor'
 import type { OrcaRuntimeWithCrewOperations } from '../../workspaces/persisted-surfaces/crew-operations'

@@ -30,7 +30,7 @@ import {
 import type * as SessionTabs from './bot-session-tabs'
 import type * as ChatSession from './bot-chat-session'
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import type { BotRequestRecord } from './bot-request-view'
 
 // When an answered handoff's work ends (bot_request_outcomes.ended_at), on the chat's real journal

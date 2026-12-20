@@ -5,7 +5,7 @@ import type { BotAskRow } from '../../../../shared/bots/bot-ask-row'
 import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
 import { BotAsks } from '../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 import {
   isBotBackgroundRun,
   type BotBackgroundRuns
@@ -13,7 +13,7 @@ import {
 import { requireStructuredHost } from '../../../bots/bot-structured-host'
 import { BOT_TOKEN_ENDED, botOfToken } from '../../../bots/bot-of-caller'
 import { journalSqlReads } from '../../../native-chat/agent-session-journal/journal-sql-reads'
-import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   conversationRecordReader,
   type AgentSessionRecordReader

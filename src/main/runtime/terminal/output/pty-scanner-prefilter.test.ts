@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../layout/bind-first-pane.test-fixture'
 import { CODEX_CAPACITY_MESSAGE } from '../../../../shared/agent-status/output/codex-native-notice'

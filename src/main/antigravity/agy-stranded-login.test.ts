@@ -20,7 +20,7 @@ type FileHooks = {
   userData: string
 }
 const files = vi.hoisted((): FileHooks => ({ beforeReaddir: null, afterStat: null, userData: '' }))
-vi.mock('../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../loft-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => files.userData
 }))
 vi.mock('node:fs/promises', async (importOriginal) => {

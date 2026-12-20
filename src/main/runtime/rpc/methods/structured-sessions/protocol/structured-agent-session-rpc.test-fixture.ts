@@ -15,7 +15,7 @@ import {
   setStructuredAgentSessionHost
 } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionStatusSubscriber } from '../../../../../native-chat/agent-session-wire/observations/structured-agent-session-status-feed-deps'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import type { RpcAnyMethodDeclaration, RpcContext, RpcResponse } from '../../../core'
 import { RpcDispatcher } from '../../../dispatcher'
 import { STRUCTURED_AGENT_SESSION_METHODS } from '../structured-agent-session'

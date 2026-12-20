@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { RpcDispatcher } from '../../rpc/dispatcher'
 import { BROWSER_PROFILE_METHODS } from '../../rpc/methods/browser/browser-profile-rpc-methods'
 import { RuntimeBrowserProfiles } from './browser-profiles'

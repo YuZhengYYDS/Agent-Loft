@@ -1,6 +1,6 @@
 // Install on the agent's chat host without a workspace; negotiate install.v1/remove.v1 and stream a snapshot followed by state revisions.
 
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
@@ -16,7 +16,7 @@ import { ManagedRuntimeInstallation } from '../../../../node-runtime/managed-run
 import { onManagedServerUse } from '../../../../node-runtime/managed-runtime-release'
 import '../../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { isAgentSessionPreSpawnError } from '../../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../../loft-profiles/profile-storage-paths'
 import { stopStructuredAgentChats } from '../../../agent-session/lifecycle/structured-agent-chat-stop'
 import {
   resolveHostStructuredAgentLaunchEnvironment,

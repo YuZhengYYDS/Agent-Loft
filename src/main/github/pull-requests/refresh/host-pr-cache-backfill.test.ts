@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
 import type { PRInfo } from '../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { readWorkspaceReviewPR } from '../../../../shared/sidebar-list/feed-facts/workspace-review-facts'

@@ -1,7 +1,7 @@
 // A tool run remains live until a later row from the same agent speaks or acts beyond it.
 
 import { isToolCallBlock, type NativeChatMessage } from '../../native-chat-types'
-import { isNativeChatOrcaCard } from '../../native-chat-orca-card'
+import { isNativeChatOrcaCard } from '../../native-chat-loft-card'
 import { deriveNativeChatRowContent } from '../row-content/native-chat-row-content'
 import type { NativeChatResolvedPrompt } from '../../input/questions/native-chat-resolution-receipt'
 

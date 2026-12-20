@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AgentHookServer } from '../../agent-hook-server'
 import { agentHookRuntimeDeps } from '../../../runtime/agent-hook-runtime-deps'
-import { OrcaRuntimeService } from '../../../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../../../runtime/loft-runtime'
 import { partialRuntimeStore } from '../../../../runtime/construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../../../../runtime/terminal/layout/bind-first-pane.test-fixture'
 import {

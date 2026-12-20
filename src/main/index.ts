@@ -1,6 +1,6 @@
 import './startup/adopt-agent-loft-env'
 import { app, clipboard, dialog, ipcMain } from 'electron'
-import { isRoutedOrcaDeepLink } from './startup/open-routing/orca-deep-link-url'
+import { isRoutedOrcaDeepLink } from './startup/open-routing/loft-deep-link-url'
 import { createMacAppActivationHandler } from './window/activation/macos-app-activation'
 import {
   isBackgroundLaunch,
@@ -47,10 +47,10 @@ import {
 } from './persistence/profile-state/startup/profile-state-startup-recovery-dialog'
 import { profileStateDesktopRecoveryArgs } from './startup/profile-startup/profile-state-recovery-preflight'
 import { relaunchWithoutNoNewPrivs } from './startup/quit/relaunch-without-no-new-privs'
-import { profileStateRepairSectionApproval } from '../shared/orca-profiles/profile-state-recovery-command'
+import { profileStateRepairSectionApproval } from '../shared/loft-profiles/profile-state-recovery-command'
 import { prepareEarlyMainUiLanguage, translateMain } from './i18n/main-i18n'
 import { ProfileStateRecoveryRequiredError } from './persistence/profile-state/recovery/profile-state-recovery-required'
-import { getProfileUserDataPath } from './orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from './loft-profiles/profile-storage-paths'
 import { leaseAppImageGenerationForCurrentProcess } from './cli/appimage/appimage-generation-lease'
 import { configureWslHostsGateForApp } from './wsl/host-lifecycle/wsl-host-gate-startup'
 import { configureRemoteRuntimeE2EEV2HostLatch } from '../shared/remote-runtime/e2ee/node/remote-runtime-e2ee-v2-host-latch'

@@ -9,7 +9,7 @@ import {
 } from '../../ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { useRuntimeServersPage } from './runtime-servers-page-context'
-import { getManagedOrcadApi } from '../../../runtime/hosts/installation/managed-orcad-api-availability'
+import { getManagedOrcadApi } from '../../../runtime/hosts/installation/managed-loftd-api-availability'
 import { appStoreActions } from '@/store/actions'
 
 /** Add server on the Servers row: one button whose menu holds every way to add a server. */

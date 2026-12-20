@@ -6,7 +6,7 @@ import '../../../orchestration/db/contract-constants'
 import '../../../orchestration/db/messages/mailbox-routing-page'
 import '../../../orchestration/db/dispatch-row-writer'
 import '../../../orchestration/db/attempt-outcome-projection'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 
 export const COORDINATOR_PANE_KEY = 'tab_coord:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 

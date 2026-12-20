@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import { worktreeWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import {
   closeTestStores,
@@ -13,7 +13,7 @@ import {
 } from '../../../persistence/persistence-test-harness'
 import type { Store } from '../../../persistence/loading-store/store'
 import { terminalTab } from '../../../persistence/__fixtures__/wsl-mover/wsl-mover-profile-rows'
-import { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import { adoptUnicodeVariantWorktreeMeta } from '../../../workspaces/catalog/unicode-variant-worktree-meta'
 import { buildDetectedGitWorktrees } from './ssh-worktree-fallback'
 

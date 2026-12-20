@@ -1,5 +1,5 @@
 // Callers of one per-bot host read share its builds, so more open clients do not multiply the work.
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 
 /** A build in flight, and the one queued behind it for callers who arrived while it ran. */
 type SharedBuild<T> = { result: Promise<T>; rerun: Promise<T> | null }

@@ -4,7 +4,7 @@ import type {
   OrchestrationMailMessage
 } from '../../journal/agent-session-message-source'
 import type { NativeChatBlock } from '../../../native-chat/native-chat-types'
-import { parseOrcaSessionAddress } from '../../identity/orca-session-address'
+import { parseOrcaSessionAddress } from '../../identity/loft-session-address'
 import { isTerminalHandle } from '../../../terminal/terminal-handle-prefix'
 import { BOT_ITEM_MAIL_SENDERS } from '../../../bots/bot-item-mail-sender'
 import { BACKGROUND_WAKE_SENDER } from '../../../orchestration/mailbox/background-wake-sender'

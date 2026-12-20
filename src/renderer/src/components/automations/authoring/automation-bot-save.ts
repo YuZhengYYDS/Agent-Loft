@@ -19,7 +19,7 @@ import { buildDraftSchedule, draftEdits } from './automation-draft-model'
 import {
   createAutomationOnDestination,
   saveExistingAutomation
-} from './automation-orca-save-operations'
+} from './automation-loft-save-operations'
 import { completeAutomationSave } from './automation-save-completion'
 import type { AutomationSaveContext } from './automation-save-context'
 import {

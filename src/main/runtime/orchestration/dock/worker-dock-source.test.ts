@@ -5,8 +5,8 @@ import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
 } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import { formatOrcaSessionAddress } from '../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { createAgentStatusStore } from '../../../../shared/agent-status/store/agent-status-store'
 import { createAgentChildWorkAdmission } from '../../../../shared/agent-status/child-work/agent-status-child-work-admission'
 import { reconcileAgentChildWorkEvidence } from '../../../../shared/agent-status/child-work/agent-status-child-work-reconciliation'

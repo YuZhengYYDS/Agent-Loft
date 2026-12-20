@@ -1,6 +1,6 @@
 // A create's tab, for the person its creator named before the chat existed.
 import type { NewChatTabPerson, TabPerson } from '../../../../../bots/team-share/teammate-rules'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import {
   stampHomeChatActsFor,
   type ChatAuthor

@@ -36,7 +36,7 @@ import { setActiveSink } from '../../observability/tracer'
 import { runWithWindowWriteAttribution } from '../../observability/window-write-attribution'
 import { closeTestStores, createStore, testState } from '../../persistence/persistence-test-harness'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { OrcaRuntimeService } from '../loft-runtime'
 import {
   registerAppWindow,
   resetAppWindowRegistryForTests,

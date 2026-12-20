@@ -22,7 +22,7 @@ import { canRestartSshHostServer, SshHostRestartServerDialog } from './SshHostRe
 import { canRecoverSshHostServer, SshHostRecoverServerDialog } from './SshHostRecoverServerAction'
 import { Button } from '../../../ui/button'
 import { isConnectingSshStatus } from '../../../../ssh/ssh-connection-recoverability'
-import { getManagedOrcadApi } from '../../../../runtime/hosts/installation/managed-orcad-api-availability'
+import { getManagedOrcadApi } from '../../../../runtime/hosts/installation/managed-loftd-api-availability'
 
 export type SshTargetServerDialog =
   | 'details'

@@ -33,14 +33,14 @@ import { BROWSER_CORE_METHODS } from '../../../src/main/runtime/rpc/methods/brow
 import { BROWSER_SCREENCAST_METHODS } from '../../../src/main/runtime/rpc/methods/browser/browser-screencast'
 import { STATUS_METHODS } from '../../../src/main/runtime/rpc/methods/host-management/status'
 import { LOCAL_CLI_RPC_CALLER } from '../../../src/main/runtime/rpc/callers/rpc-caller-identity'
-import type { OrcaRuntimeService } from '../../../src/main/runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../src/main/runtime/loft-runtime'
 import { BrowserError } from '../../../src/main/browser/browser-error'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
-} from '../../../src/main/orca-profiles/cloud-auth/active-team-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../../src/shared/orca-profiles/orca-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../src/shared/orca-profiles/orca-cloud-team-policy'
+} from '../../../src/main/loft-profiles/cloud-auth/active-team-capabilities'
+import { createDefaultLocalOrcaProfile } from '../../../src/shared/loft-profiles/loft-profiles'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../src/shared/loft-profiles/loft-cloud-team-policy'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../src/shared/remote-runtime/cli-agent-caller-capability'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import { WEB_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/web-runtime-client-capabilities'

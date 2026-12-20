@@ -13,7 +13,7 @@ import {
   peerTeammateViewCaller,
   peerViewDeviceOfSocket
 } from './teammate-view-caller'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { botSharedWithAccount } from './bot-share-access'
 
 export type PeerViewRoute =

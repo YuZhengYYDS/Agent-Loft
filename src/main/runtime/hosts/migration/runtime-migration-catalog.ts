@@ -4,23 +4,23 @@ import type {
   OrcadMigrationCatalogReferenceAbortResult,
   OrcadMigrationCatalogState,
   OrcadMigrationManifest
-} from '../../../../shared/orcad-migration/orcad-migration-manifest'
+} from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import type {
   OrcadMigrationSnapshotChunkRequest,
   OrcadMigrationSnapshotChunkResult
-} from '../../../../shared/orcad-migration/orcad-migration-scrollback'
+} from '../../../../shared/loftd-migration/loftd-migration-scrollback'
 import type {
   OrcadMigrationBlobChunkRequest,
   OrcadMigrationBlobChunkResult,
   OrcadMigrationBlobDescriptor
-} from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
+} from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import {
   abortStagedOrcadMigrationCatalogByReferenceDurably,
   abortStagedOrcadMigrationCatalogDurably,
   commitStagedOrcadMigrationCatalogDurably,
   getOrcadMigrationCatalogState,
   stageOrcadMigrationCatalogDurably
-} from './orcad-migration-catalog-import'
+} from './loftd-migration-catalog-import'
 import { OrcaRuntimeWithTerminalTurnStops } from '../../terminal/stop/terminal-turn-stop-request'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 

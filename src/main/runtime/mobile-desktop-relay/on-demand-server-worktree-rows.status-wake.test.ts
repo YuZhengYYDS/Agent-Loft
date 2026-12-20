@@ -11,7 +11,7 @@ import {
   wakeWslHostAfterIdleStop
 } from '../../wsl/host-lifecycle/wsl-host-idle-stop'
 import { phoneWakeFor, WslHostPhoneGate } from '../../wsl/host-lifecycle/wsl-host-phone-reach'
-import type { WslOrcadConnection } from '../../wsl/orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../../wsl/loftd/wsl-loftd-connection-types'
 import type {
   MobileDesktopRelayHosts,
   MobileDesktopRelayListing

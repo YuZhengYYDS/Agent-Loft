@@ -1,6 +1,6 @@
 import type { MessageType } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { routeAllMailboxPages } from './mailbox-page-routing'
 

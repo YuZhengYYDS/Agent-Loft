@@ -21,7 +21,7 @@ import {
 } from '../../runtime/hosts/platform-probe/host-descriptor'
 import { readWorktreeBotItemsCleanupHolds } from './workspace-cleanup-bot-item-holds'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import {
   readBotOrchestrationSnapshotOffThread,
   type BotOrchestrationSnapshot

@@ -8,7 +8,7 @@ import { getGiteaAuthStatus } from './client'
 import { normalizeGiteaApiBaseUrlSetting } from '../../shared/source-control/gitea-settings'
 import { reconcileSourceControlSettingsUpdate } from '../persistence/applying-settings/source-control-settings'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import { getDefaultSettings } from '../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../shared/loft-profiles/constants'
 
 describe('Gitea auth config and settings validation (STA-21665, STA-21666)', () => {
   afterEach(() => {

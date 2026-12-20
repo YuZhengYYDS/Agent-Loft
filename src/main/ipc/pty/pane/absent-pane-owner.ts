@@ -4,7 +4,7 @@ import {
   UNVERIFIED_PROCESS_EXIT_CODE
 } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import type { Store } from '../../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import { ptyIncarnationById, ptyOwnership } from '../provider/ownership-state'
 import { clearProviderPtyState } from '../provider/state-cleanup'
 import { retireReplacedPaneBinding } from './pane-owner-replacement'

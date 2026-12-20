@@ -24,7 +24,7 @@ import {
 import { openRemoteRuntimeWebSocket } from '../../../../shared/remote-runtime/requests/remote-runtime-request-websocket'
 import { defineStreamingMethod } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { OrcaRuntimeRpcServer } from './runtime-rpc'
 
 // Echoes each binary frame back with its own tag, until its connection goes away.

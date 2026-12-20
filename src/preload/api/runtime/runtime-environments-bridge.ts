@@ -29,14 +29,14 @@ import { RELAYED_WSL_HOST_LIST_STALE_CHANNEL } from '../../../shared/remote-runt
 import {
   WSL_ORCAD_ACCOUNT_NOT_APPLIED_CHANNEL,
   type WslOrcadAccountNotAppliedEvent
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-orcad-account-notice'
+} from '../../../shared/remote-runtime/wsl-hosts/wsl-loftd-account-notice'
 import {
   subscribeRuntimeEnvironmentFromPreload,
   cancelRuntimeEnvironmentSubscriptionFromPreload,
   type RuntimeEnvironmentSubscriptionHandle
 } from '../../runtime/runtime-environment-subscriptions'
 import type { PreloadApi } from '../../api-types'
-import { managedOrcadApi } from './managed-orcad-api'
+import { managedOrcadApi } from './managed-loftd-api'
 import { runtimePortForwardsApi } from './runtime-port-forwards-api'
 import { getWslHostsApi } from '../wsl/wsl-hosts-api'
 

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import type { RuntimeTransportMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import {
   DEFAULT_LAZY_RPC_METHOD_GROUPS,
@@ -33,7 +33,7 @@ import { errorResponse } from '../responses/rpc-response'
 import {
   RUNTIME_IDLE_STOPPED_ERROR_CODE,
   RUNTIME_IDLE_STOPPED_MESSAGE
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+} from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-stop-signal'
 
 import {
   type RuntimeMetadataOwnershipWatch,

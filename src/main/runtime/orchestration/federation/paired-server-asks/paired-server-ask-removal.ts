@@ -1,6 +1,6 @@
 // When a person removes a server pairing, or deletes an agent, what waits for them goes too, and
 // each asker is told it was declined while that can still reach the server.
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import {
   forgetServerRoute,
   listPairedServerAsks

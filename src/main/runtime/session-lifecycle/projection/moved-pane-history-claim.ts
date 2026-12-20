@@ -3,7 +3,7 @@ import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environm
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { HistoryReader } from '../../../daemon/history/restoration/history-reader'
-import { paneHistorySessionId } from '../../../persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer'
+import { paneHistorySessionId } from '../../../persistence/migrating-loftd-catalog/terminal-history/loftd-terminal-history-installer'
 import { snapshotReadPaths } from '../../../pty/scrollback/terminal-scrollback-snapshots'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { installParkedTabHistory } from './parked-pane-history-installer'

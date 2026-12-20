@@ -1,5 +1,5 @@
 import { stripCredentialsFromMessage } from '../../git/remotes/git-remote-error'
-import type { OrcaVmRecipe } from '../../workspace-setup/orca-yaml-hook-types'
+import type { OrcaVmRecipe } from '../../workspace-setup/loft-yaml-hook-types'
 
 export function getProvisionedRootRecipeRepoUrl(
   checkoutMode: OrcaVmRecipe['checkoutMode'],

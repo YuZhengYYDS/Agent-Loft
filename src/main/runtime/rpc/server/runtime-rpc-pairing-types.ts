@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import type { RpcAnyMethodDeclaration } from '../core'
 import type { DeviceRegistry } from './pairing/device-registry'
 import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
@@ -19,7 +19,7 @@ import type {
   RelayDeviceBinding,
   RelayRevokeOutboxItem
 } from '../../mobile-cloud-relay/pairing/relay-revoke-outbox'
-import type { PairingOfferUnavailableReason } from '../../../../shared/remote-runtime/orcad-distribution/orcad-health-types'
+import type { PairingOfferUnavailableReason } from '../../../../shared/remote-runtime/loftd-distribution/loftd-health-types'
 
 export const DEFAULT_WS_PORT = 6768
 

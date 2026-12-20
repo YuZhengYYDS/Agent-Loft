@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { appWindowByKey } from '../app-window-registry'
 
 export function waitUntilDesktopWindowReady(

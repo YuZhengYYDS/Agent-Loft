@@ -1,14 +1,14 @@
-import { WslOrcadBridgeActivity, wslHostBridgeEvents } from '../orcad/wsl-orcad-bridge-activity'
+import { WslOrcadBridgeActivity, wslHostBridgeEvents } from '../loftd/wsl-loftd-bridge-activity'
 import { isWslHostIdleStopped, waitForIdleStoppedOrcadExit } from './wsl-host-idle-stop'
-import { listenWslOrcadStdioBridge } from '../orcad/wsl-orcad-stdio-bridge'
-import { createWslOrcadPairingRecovery } from '../orcad/wsl-orcad-pairing-repair'
+import { listenWslOrcadStdioBridge } from '../loftd/wsl-loftd-stdio-bridge'
+import { createWslOrcadPairingRecovery } from '../loftd/wsl-loftd-pairing-repair'
 import {
   readSettledConfirmedRunningWslDistros,
   wasWslDistroLastSeenRunningSettled
 } from '../discovery/wsl-background-distro-gate'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { verifyOrcadPairingIdentity } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { verifyOrcadPairingIdentity } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
 import { resolveEnvironmentPairingOffer } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { findWslHostDeployment } from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
 import { createWslDistroHolder } from '../discovery/wsl-distro-holder'
@@ -16,25 +16,25 @@ import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { listWslHostDistros } from './wsl-host-distro-list'
 import { resolveWslDistroName } from '../discovery/wsl-distro-registry-id'
 import type { WslHostConnector, WslHostReachability } from './wsl-host-connector-contract'
-import { readWslDistroOrcadPublicKey } from './wsl-host-ssh-orcad-conflict'
-import { WslOrcadConnectionManager } from '../orcad/wsl-orcad-connection'
+import { readWslDistroOrcadPublicKey } from './wsl-host-ssh-loftd-conflict'
+import { WslOrcadConnectionManager } from '../loftd/wsl-loftd-connection'
 import type {
   WslOrcadConnection,
   WslOrcadConnectionDependencies
-} from '../orcad/wsl-orcad-connection-types'
-import { defaultWslOrcadEnvironmentId, deployAndLaunchWslOrcad } from '../orcad/wsl-orcad-deploy'
-import { createWslOrcadHostTransport } from '../orcad/wsl-orcad-host-transport'
-import type { WslOrcadHostTarget } from '../orcad/wsl-orcad-host-target'
+} from '../loftd/wsl-loftd-connection-types'
+import { defaultWslOrcadEnvironmentId, deployAndLaunchWslOrcad } from '../loftd/wsl-loftd-deploy'
+import { createWslOrcadHostTransport } from '../loftd/wsl-loftd-host-transport'
+import type { WslOrcadHostTarget } from '../loftd/wsl-loftd-host-target'
 import {
   decommissionWslHostOrcad,
   stopWslHostServer,
   wslHostRuntimeStopSteps,
   type WslHostRuntimeAccess
 } from './wsl-host-server-stop'
-import { createWslOrcadLivenessSupervisor } from '../orcad/wsl-orcad-liveness-wiring'
-import type { WslOrcadLivenessSupervisor } from '../orcad/wsl-orcad-liveness-supervisor'
-import { confirmsRunning } from '../orcad/wsl-orcad-liveness-evidence'
-import { requireConfirmedRunning } from '../orcad/wsl-orcad-connection-errors'
+import { createWslOrcadLivenessSupervisor } from '../loftd/wsl-loftd-liveness-wiring'
+import type { WslOrcadLivenessSupervisor } from '../loftd/wsl-loftd-liveness-supervisor'
+import { confirmsRunning } from '../loftd/wsl-loftd-liveness-evidence'
+import { requireConfirmedRunning } from '../loftd/wsl-loftd-connection-errors'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { wslHostSwitchedOffRefusal } from './wsl-host-add-admission'
 import { wslHostServerStopReason } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'

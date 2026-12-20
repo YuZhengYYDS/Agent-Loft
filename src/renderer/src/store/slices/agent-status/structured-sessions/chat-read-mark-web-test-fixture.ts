@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 import { UI_STORAGE_KEY } from '@/web/preload-api/web-storage'
 import type { RuntimeMobileSessionAgentTab } from '../../../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
-import type { PersistedUIState } from '../../../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../../../../../../shared/loft-profiles/persisted-ui-state-types'
 import { createUIStore, makePersistedUI } from '../../ui/ui-slice-test-harness'
 import { AcceptedAgentStatuses } from '../status-ownership/accepted-agent-statuses'
 import { createWebChatReadMarkReceiptBatch } from './chat-read-mark-web-move'

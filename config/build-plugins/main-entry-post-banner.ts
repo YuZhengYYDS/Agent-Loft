@@ -4,7 +4,7 @@ import { createBootstrapFatalExitBanner } from './bootstrap-fatal-exit-banner'
 import {
   createInheritedOrcaIdentityDropBanner,
   HOST_ENTRY_FILE_NAMES
-} from './inherited-orca-identity-banner'
+} from './inherited-loft-identity-banner'
 import { MAIN_BUILD_ENTRY_POINTS } from './main-build-entry-points'
 
 // postBanner lands after minification and Rolldown shifts index.js.map past it, keeping crash traces on the right line.

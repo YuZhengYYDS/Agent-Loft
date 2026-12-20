@@ -3,17 +3,17 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type * as OrcaRebaseReflog from './orca-rebase-reflog'
+import type * as OrcaRebaseReflog from './loft-rebase-reflog'
 import { gitPullRebaseFromBase } from './remote-rebase'
 import { continueRebase, readRebaseStopToken } from '../source-control/mutations/rebase-continue'
-import { takeOrcaRebaseProvenance } from '../source-control/mutations/orca-rebase-provenance'
+import { takeOrcaRebaseProvenance } from '../source-control/mutations/loft-rebase-provenance'
 
 // Lets a case act as another Git that replaces the paused run right after the reflog proof passed.
 const afterReflogProof = vi.hoisted(() => {
   const state: { run: (() => void) | null } = { run: null }
   return state
 })
-vi.mock('./orca-rebase-reflog', async (importOriginal) => {
+vi.mock('./loft-rebase-reflog', async (importOriginal) => {
   const actual = await importOriginal<typeof OrcaRebaseReflog>()
   return {
     ...actual,

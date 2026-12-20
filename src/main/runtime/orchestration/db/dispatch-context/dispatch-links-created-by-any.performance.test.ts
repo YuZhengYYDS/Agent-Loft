@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createOrcaSessionId,
   type OrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/loft-session-address'
 import { OrchestrationDb } from '../orchestration-db'
 import { DISPATCH_LINKS_CREATED_BY_ANY_SQL } from './dispatch-context-store'
 import {

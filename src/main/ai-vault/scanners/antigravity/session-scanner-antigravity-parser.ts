@@ -33,7 +33,7 @@ import type {
 } from '../../session-scanner-types'
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import { extractString } from '../../../../shared/text/trimmed-string'
-import { stripAntigravityOrcaContextPrefix } from '../../../../shared/agent-session/view/messages/antigravity-orca-context-prefix'
+import { stripAntigravityOrcaContextPrefix } from '../../../../shared/agent-session/view/messages/antigravity-loft-context-prefix'
 import { unwrapAntigravityAssistantEchoText } from '../../../../shared/agent-session/view/messages/antigravity-task-notice-echo-display-text'
 import { parseJsonObject } from '../../parsing/session-json-object'
 import { normalizeTitleText } from '../../parsing/session-scanner-text-normalization'

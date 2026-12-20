@@ -17,7 +17,7 @@ import type {
   AgentSessionBackgroundTaskRunState
 } from '../agent-session/background-tasks/agent-session-background-task-wire'
 import type { AgentSessionTokenUsage } from '../agent-session/conversation-context/agent-session-context-usage'
-import type { AgentSessionOrcaStop } from '../agent-session/lifecycle/stopping/agent-session-orca-stop'
+import type { AgentSessionOrcaStop } from '../agent-session/lifecycle/stopping/agent-session-loft-stop'
 import type { AgentSessionFailureFact } from '../agent-session/failures/agent-session-failure'
 import type {
   AgentJournalBoundedPayload,
@@ -33,7 +33,7 @@ import type {
   AgentJournalAutomationSavedItem,
   AgentJournalWaitEndedItem,
   AutomationRunNotStartedRow
-} from '../agent-journal-orca-card-items'
+} from '../agent-journal-loft-card-items'
 import type { AutomationRunMessage } from '../automations/automation-run-message'
 import type { BotItemOwner } from '../bots/bot-item-owner'
 import type { WaitEnding } from '../automation-once'

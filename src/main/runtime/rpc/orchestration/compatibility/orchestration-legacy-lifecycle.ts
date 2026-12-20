@@ -1,5 +1,5 @@
 import type { RpcRequest } from '../../core'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { MessageType } from '../../../orchestration/db/orchestration-records'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { refuseReplayOnly } from '../../../orchestration/db/mutation-receipts/replay-only-request'

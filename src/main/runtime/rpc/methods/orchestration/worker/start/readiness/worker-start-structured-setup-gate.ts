@@ -1,7 +1,7 @@
 /** Structured chats have no startup command to sequence after setup, so the start waits on Setup explicitly.
  * No applicable wait needs no receipt; a wait that loses sight of Setup records wait_unevaluated and fails the start. */
 
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 import type { WorkerEffect, WorkerSetupReceipt } from '../placement/worker-placement-topology'
 
 export type StructuredWorkerSetupGate = {

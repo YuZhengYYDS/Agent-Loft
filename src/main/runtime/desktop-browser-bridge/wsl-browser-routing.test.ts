@@ -5,10 +5,10 @@ import {
   DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE
 } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../shared/remote-runtime/cli-agent-caller-capability'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
-import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
+import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 import { BROWSER_UNAVAILABLE_ERROR_CODE } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { orcadClientPageCommand } from '../../orcad/browser-providers/orcad-client-page-commands'
+import { orcadClientPageCommand } from '../../loftd/browser-providers/loftd-client-page-commands'
 import { BROWSER_HOST_WEBVIEW_CAPABILITY } from '../browser-host/leases/browser-host-capability-selection'
 import { getBrowserHostLeaseRegistry } from '../browser-host/leases/browser-host-lease-registry-instance'
 import { getBrowserHostRequestRegistry } from '../browser-host/leases/browser-host-request-registry'
@@ -17,7 +17,7 @@ import {
   setRuntimeBrowserCommandsFactory,
   setRuntimeBrowserUnavailableCause
 } from '../browser/installation/runtime-browser-commands-factory'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { OrcaRuntimeService } from '../loft-runtime'
 import { LOCAL_CLI_RPC_CALLER } from '../rpc/callers/rpc-caller-identity'
 import { RpcDispatcher } from '../rpc/dispatcher'
 import { BROWSER_CORE_METHODS } from '../rpc/methods/browser/browser-core'

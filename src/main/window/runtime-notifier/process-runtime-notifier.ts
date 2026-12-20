@@ -5,7 +5,7 @@ import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
 import { OWNERSHIP_CREATED_ELSEWHERE_CHANNEL } from '../../../shared/window-ownership/window-ownership-contracts'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { runWorktreeChangeInvalidators } from '../../ipc/worktrees/listing/worktree-change-invalidators'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { ActivateWorktreeContext } from '../../runtime/client/events/runtime-notifier-contract'
 import {
   getRuntimeTrackedWindowSet,

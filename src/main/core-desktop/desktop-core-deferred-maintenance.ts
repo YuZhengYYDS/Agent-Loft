@@ -1,5 +1,5 @@
 import type { DesktopCore } from './desktop-core'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { memoizeSuccessfulLoad } from '../../shared/concurrency/memoize-successful-load'
 import { registerWorkspaceCleanupRunnerLoader } from '../workspaces/cleanup/workspace-cleanup-runner-registry'
@@ -100,7 +100,7 @@ export function scheduleDeferredMaintenance(
     })
   }
   afterFirstWindow(() => {
-    void import('../orcad/artifact-slots/orcad-artifact-cache-retention')
+    void import('../loftd/artifact-slots/loftd-artifact-cache-retention')
       .then(({ pruneDesktopOrcadArtifactCache }) => pruneDesktopOrcadArtifactCache(paths.userData))
       .catch((error) => {
         console.warn('[orcad-artifacts] Failed to bound the slot cache:', error)

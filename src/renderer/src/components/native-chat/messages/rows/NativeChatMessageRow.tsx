@@ -10,7 +10,7 @@ import type {
   NativeChatMessage,
   NativeChatToolCallBlock
 } from '../../../../../../shared/native-chat/native-chat-types'
-import { isNativeChatOrcaCard } from '../../../../../../shared/native-chat/native-chat-orca-card'
+import { isNativeChatOrcaCard } from '../../../../../../shared/native-chat/native-chat-loft-card'
 import { nativeChatBotMessageCardOf } from '../../../../../../shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import { nativeChatMessageBotCard } from '../../native-chat-bot-cards'
 import { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'

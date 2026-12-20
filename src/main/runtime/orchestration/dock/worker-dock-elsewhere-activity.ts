@@ -1,6 +1,6 @@
 // Other chats' candidate workers' activity, refreshed by the chats whose Other chats rows count them
 // and kept apart from those chats' own activity, so their own islands and versions are untouched.
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import {
   activityStore,

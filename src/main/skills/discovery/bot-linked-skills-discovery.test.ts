@@ -12,7 +12,7 @@ import {
 import { discoverSkills } from './skill-native-discovery'
 
 const paths = vi.hoisted(() => ({ userData: '' }))
-vi.mock('../../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../../loft-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => paths.userData
 }))
 

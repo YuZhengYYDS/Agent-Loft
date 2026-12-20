@@ -7,7 +7,7 @@ import { withWslGuestLauncherRevision } from '../../wsl/execution/wsl-guest-laun
 import {
   orcadPosixNodeRuntimeGlobs,
   orcadPosixStandaloneBinaryGlobs
-} from '../../managed-server/install/orcad-node-runtime-globs'
+} from '../../managed-server/install/loftd-node-runtime-globs'
 
 import type { MultiplexerTransport } from '../../ssh/protocol/ssh-multiplexer-transport-writer'
 import {
@@ -15,7 +15,7 @@ import {
   type waitForWslRelaySentinel,
   type WslRelayStartupFailure
 } from './wsl-hook-relay-sentinel'
-import { addOrcaWslInteropEnv } from '../../pty/shell-startup/wsl-orca-env'
+import { addOrcaWslInteropEnv } from '../../pty/shell-startup/wsl-loft-env'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import { resolveWslExecutablePath } from '../../wsl/execution/wsl-executable-path'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'

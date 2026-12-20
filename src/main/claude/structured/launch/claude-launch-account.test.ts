@@ -2,7 +2,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CLAUDE_PROFILE_POINTER_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
-import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 import {
   followsDesktopClaudeSelection,
   prepareClaudeLaunchAccount,

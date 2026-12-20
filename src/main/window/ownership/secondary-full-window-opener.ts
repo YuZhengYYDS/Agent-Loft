@@ -17,7 +17,7 @@ import type {
 } from '../../../shared/window-ownership/window-ownership-contracts'
 import type { NativeSettingsProjection } from '../../core-desktop/native-settings-projection'
 import { translateMain } from '../../i18n/main-i18n'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { openAppWindow } from '../app-window-factory'
 import { appWindowByKey, focusedFullWindow } from '../app-window-registry'
 import { resolveMainWindowZoomLevel } from '../secondary-window-zoom'

@@ -24,7 +24,7 @@ import {
 } from '../shared/skills/sharing/skill-share-link'
 import { resolveArtifactCloudApiUrl } from './artifacts/artifact-cloud-config'
 import { resolveConnectorOrigin } from './connector-cloud/connector-origin'
-import { checkOrcaStarred, starOrca } from './github/client/fetch/orca-star'
+import { checkOrcaStarred, starOrca } from './github/client/fetch/loft-star'
 import type { IpcHandleListener } from './ipc/lazy-ipc-handle-group'
 import { registerLazyPluginMarketplaceHandlers } from './ipc/plugins/lazy-plugin-marketplaces-ipc'
 import {
@@ -39,12 +39,12 @@ import {
   getOrcaCloudAuthConfig,
   isOrcaCloudDevAuthEnabled,
   type OrcaCloudAuthConfig
-} from './orca-profiles/cloud-auth/profile-cloud-auth-config'
-import { getOrcaProfileAuthStatusFromProfile } from './orca-profiles/cloud-auth/profile-cloud-auth-status'
+} from './loft-profiles/cloud-auth/profile-cloud-auth-config'
+import { getOrcaProfileAuthStatusFromProfile } from './loft-profiles/cloud-auth/profile-cloud-auth-status'
 import {
   refreshOrcaCloudSession,
   revokeOrcaCloudSession
-} from './orca-profiles/cloud-auth/profile-cloud-client'
+} from './loft-profiles/cloud-auth/profile-cloud-client'
 import {
   clearOrcaCloudSession,
   getOrcaCloudSessionPath,
@@ -52,12 +52,12 @@ import {
   readStoredTeamPolicySession,
   saveOrcaCloudSession,
   type OrcaCloudSession
-} from './orca-profiles/cloud-session/profile-cloud-session-store'
-import type { ActiveOrcaProfileState } from './orca-profiles/profile-index-store'
+} from './loft-profiles/cloud-session/profile-cloud-session-store'
+import type { ActiveOrcaProfileState } from './loft-profiles/profile-index-store'
 import { fetchPluginInstallStats } from './plugins/catalog/plugin-install-stats-service'
 import { resolvePushGatewayOrigin } from './runtime/push/push-gateway-origin'
 import { uploadSkillPackageToSignedPolicy } from './skills/cloud/skill-cloud-direct-upload'
-import { isRoutedOrcaDeepLink } from './startup/open-routing/orca-deep-link-url'
+import { isRoutedOrcaDeepLink } from './startup/open-routing/loft-deep-link-url'
 
 vi.mock('electron', () => ({ ipcMain: {} }))
 vi.mock('./network/main-session-fetch', () => ({ mainSessionFetch: vi.fn() }))

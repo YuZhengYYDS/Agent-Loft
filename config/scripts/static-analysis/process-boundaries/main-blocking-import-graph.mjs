@@ -166,7 +166,7 @@ export function eventLoopEntryFiles(root) {
   const preload = listTrackedFiles(root, ['src/preload']).filter(
     (file) => file.split('/').length === 3 && isMainBlockingSource(file)
   )
-  const entries = [...built, ...cli, 'src/main/index.ts', 'src/main/orcad/main.ts', ...preload]
+  const entries = [...built, ...cli, 'src/main/index.ts', 'src/main/loftd/main.ts', ...preload]
   if (realRepo) {
     const tracked = new Set(listTrackedFiles(root, entries))
     const missing = entries.filter(

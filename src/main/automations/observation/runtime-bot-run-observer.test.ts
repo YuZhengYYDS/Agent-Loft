@@ -6,7 +6,7 @@ import type { AutomationRun } from '../../../shared/automations/history/automati
 import { structuredAgentSessionSendTurn } from '../../../shared/structured-agent-session-send-turn'
 import { makeTestBot } from '../../bots/bot.test-fixture'
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { watchAndDeliverBotRun } from '../bot-run-watch-delivery'
 import { observeRuntimeAutomationChatRun } from '../launch/automation-chat-session-reuse'
 import { automationRunOperationId } from '../launch/automation-run-operation'

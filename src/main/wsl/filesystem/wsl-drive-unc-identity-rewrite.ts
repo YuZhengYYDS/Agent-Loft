@@ -23,7 +23,7 @@ import {
 import {
   rewriteOrcadMigrationPathValue,
   type OrcadMigrationPathRewriter
-} from '../../persistence/migrating-orcad-catalog/path-rewrite/orcad-migration-path-rewrite'
+} from '../../persistence/migrating-loftd-catalog/path-rewrite/loftd-migration-path-rewrite'
 import { wslUncDrivePathToWindows } from '../../../shared/file-access/wsl-paths'
 
 export type WslDriveUncRewriteScope = {

@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readWorkers } from '../../../../bots/bot-work-workers-read'
 import type { BotWorkRuntime } from '../../../../bots/bot-work-runtime'
 import { runtimeBotActivityHost } from '../../../../bots/bot-activity-host'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import {
   readDispatchFleetEvidence,
   readDispatchWorkers
@@ -28,8 +28,8 @@ import {
   mintStructuredWorkerHandle,
   structuredWorkerProcessIncarnation
 } from '../../terminal-authority/structured-sessions/structured-worker-identity'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'

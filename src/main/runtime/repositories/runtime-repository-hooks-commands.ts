@@ -8,7 +8,7 @@ import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { readFile, stat } from 'node:fs/promises'
 import type { WorkspaceHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { Repo } from '../../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { OrcaHooks } from '../../../shared/workspace-setup/loft-yaml-hook-types'
 import { readHooksFileAsync } from '../../workspace-hooks/hooks'
 import { inspectWorkspaceHooks } from '../../workspace-hooks/workspace-hook-inspection'
 import {
@@ -19,7 +19,7 @@ import { resolveHookCommandSourcePolicy } from '../../../shared/workspace-setup/
 import {
   getSetupConfig,
   getSetupTrustContent
-} from '../../../shared/workspace-setup/hooks/orca-hook-setup-config'
+} from '../../../shared/workspace-setup/hooks/loft-hook-setup-config'
 import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { inspectSetupScriptImportCandidates } from '../../../shared/workspace-setup/setup-script-imports'

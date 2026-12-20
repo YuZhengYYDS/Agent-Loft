@@ -2,7 +2,7 @@ import {
   JournalLegacyIneligibleError,
   legacyProofFailureOutcome
 } from './journal-legacy-retention-error'
-import { ownsOrcadProfileDirectory } from '../../orcad/instance-lock/orcad-instance-lock-hold'
+import { ownsOrcadProfileDirectory } from '../../loftd/instance-lock/loftd-instance-lock-hold'
 import {
   journalDatabasePath,
   journalDomainDatabasePath,

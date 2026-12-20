@@ -1,5 +1,5 @@
-import { MAILBOX_BINDINGS_SQL } from '../orca-session-address-sql'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { MAILBOX_BINDINGS_SQL } from '../loft-session-address-sql'
+import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { listSessionDispatchesForPresentation } from './dispatch-presentation'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import type { DispatchContextRow } from '../orchestration-records'

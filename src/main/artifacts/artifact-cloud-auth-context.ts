@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
-import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
-import type { ActiveOrcaProfileState } from '../orca-profiles/profile-index-store'
+import { ensureActiveOrcaProfile } from '../loft-profiles/profile-index-store'
+import type { ActiveOrcaProfileState } from '../loft-profiles/profile-index-store'
 import {
   readCloudSession,
   takeCloudSessionTicket
-} from '../orca-profiles/cloud-session/profile-cloud-session-owner'
+} from '../loft-profiles/cloud-session/profile-cloud-session-owner'
 import {
   type ArtifactShareScope,
   captureArtifactShareLifecycle,

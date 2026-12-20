@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
-import type { OrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import type { OrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
 
 // botChatWorking gates both the answered-handoff end and the unanswered settlement: a chat's
 // active worker holds them, whichever id of its /clear lineage the turn ran as.
 
 const ROOT = testOrcaSessionId('5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d')
 const SUCCESSOR = testOrcaSessionId('6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e')
-vi.mock('../../../../orchestration/addressing/session-lineage/canonical-orca-session-id', () => ({
+vi.mock('../../../../orchestration/addressing/session-lineage/canonical-loft-session-id', () => ({
   canonicalOrcaSessionId: (id: OrcaSessionId) => (id === SUCCESSOR ? ROOT : id)
 }))
 

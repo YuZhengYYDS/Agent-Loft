@@ -11,7 +11,7 @@ import {
   SSH_REMOTE_RUNTIMES
 } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { normalizeSshPendingPtyKill } from '../../../shared/remote-runtime/ssh/ssh-pending-pty-kill'
-import { getLegacyManagedOrcadOwnerEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-orcad-ssh-owner'
+import { getLegacyManagedOrcadOwnerEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 export type LegacySshTarget = SshTarget & {

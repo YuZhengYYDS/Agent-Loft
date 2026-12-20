@@ -1,7 +1,7 @@
 import type { Store } from '../../persistence/loading-store/store'
 import type { SshConnectionManager } from '../../ssh/connection/ssh-connection-manager'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 
 export let connectionManager: SshConnectionManager | null = null
 export let portForwardManager: SshPortForwardManager | null = null

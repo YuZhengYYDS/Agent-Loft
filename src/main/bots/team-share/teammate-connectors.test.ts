@@ -7,7 +7,7 @@ import type { BotOwnTool, BotTools, BotToolProblem } from '../../../shared/bot-t
 import type { ComposioConnection } from '../../../shared/composio/composio-apps'
 import { botConnectorEntries } from '../../../shared/bots/bot-connector-entries'
 import { BOTS_SHARE_WORKSPACES_CAPABILITY } from '../../../shared/bot-runtime-capabilities'
-import { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { RpcCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import { ALL_RPC_METHODS } from '../../runtime/rpc/methods/rpc-method-registry'

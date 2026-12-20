@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
-import { formatOrcaSessionAddress } from '../../../../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../../../../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { refuse } from '../../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { agentSessionConversationView } from '../../../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import {

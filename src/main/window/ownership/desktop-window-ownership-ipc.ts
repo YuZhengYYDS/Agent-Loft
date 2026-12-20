@@ -22,7 +22,7 @@ import {
   parseOwnershipReleaseResponse,
   settleAllHeldInput
 } from './ownership-release-response-parser'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { appWindowByKey, isFullTrustWindowSender, windowOfSender } from '../app-window-registry'
 import { resolveWindowDropTarget } from './window-drop-target'
 import { registerBotOpenRoutingIpc, resetBotOpenRoutingState } from './bot-open-routing'

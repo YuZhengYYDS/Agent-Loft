@@ -1,7 +1,7 @@
 import { protocol } from 'electron'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { PluginService } from '../../plugins/plugin-service'
 import type { PluginImageCache } from '../../plugins/media/plugin-image-cache'
 import { PLUGIN_IMAGE_SCHEME } from '../../../shared/plugins/images/plugin-image-url'

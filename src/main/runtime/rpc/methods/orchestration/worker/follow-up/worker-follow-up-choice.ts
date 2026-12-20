@@ -5,7 +5,7 @@
 import { isResumableTuiAgent } from '../../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { agentProviderSessionsEqual } from '../../../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import { isStructuredWorkerHandle } from '../../../../../../../shared/orchestration/workers/structured-worker-handle'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import {
   assertWorkerFollowUpUnclaimed,

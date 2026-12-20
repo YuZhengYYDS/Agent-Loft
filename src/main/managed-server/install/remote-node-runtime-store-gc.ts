@@ -2,7 +2,7 @@
 // Legacy version directories supply references and diagnostics but are never deleted here.
 import { randomInt } from 'node:crypto'
 import type { RemoteInstallTransport } from './remote-install-transport'
-import { RUNTIME_STORE_STAGE_PREFIX } from './orcad-remote-node-runtime'
+import { RUNTIME_STORE_STAGE_PREFIX } from './loftd-remote-node-runtime'
 import { inventoryRemoteInstallDirs } from './remote-install-model'
 import {
   parseRuntimeStoreInventory,

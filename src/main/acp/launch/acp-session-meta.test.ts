@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { acpSessionOpenFields } from './acp-session-meta'
-import { antigravityOrcaHostSessionMeta } from '../../antigravity/antigravity-orca-host-prompt'
+import { antigravityOrcaHostSessionMeta } from '../../antigravity/antigravity-loft-host-prompt'
 import type { InitializeResponse } from '../generated/acp-protocol.generated'
 
 const WITH_APPEND: InitializeResponse = {

@@ -16,7 +16,7 @@ import type { AiVaultListResult } from '../../../shared/ai-vault/contracts/ai-va
 import { ownedRowLastTurnPreview } from './owned-history-row-content'
 import { mergeCodexPaginatedSessionRows } from '../listing/codex-paginated-session-rows'
 import { isCursorAcpSessionRow } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
 import { historyRowFallsBackToChatLabel } from '../../../shared/agent-session/view/structured-chat-row-name'
 import type { AiVaultSearchResponse } from '../../../shared/ai-vault/search/ai-vault-search-types'
 import type { AiVaultSearchNamedSession } from '../../../shared/ai-vault/search/ai-vault-search-title-match'

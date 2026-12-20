@@ -10,7 +10,7 @@ import {
 } from '../../native-chat/transcript/notices/claude-unchecked-actions-result'
 import type { AgentJournalStatusItem } from '../journal/agent-session-journal-types'
 import type { AgentJournalTurnScope } from '../journal/agent-session-journal-turn-scope'
-import { readAgentSessionOrcaStop } from '../lifecycle/stopping/agent-session-orca-stop'
+import { readAgentSessionOrcaStop } from '../lifecycle/stopping/agent-session-loft-stop'
 import { automationResultNoteOf } from '../../bots/bot-automation-result-note'
 import { botMemoryUpdatedNoteOf } from '../../bots/bot-memory-updated-note'
 import { botContextNoteOf } from '../../bots/bot-context-note'

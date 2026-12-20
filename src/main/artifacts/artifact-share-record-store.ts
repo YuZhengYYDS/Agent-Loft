@@ -8,7 +8,7 @@ import {
   serializeArtifactFileChange,
   writeArtifactFileWhileCurrent
 } from './artifact-guarded-secure-write'
-import { getOrcaProfileDirectory } from '../orca-profiles/profile-storage-paths'
+import { getOrcaProfileDirectory } from '../loft-profiles/profile-storage-paths'
 import {
   pruneRecords,
   type ArtifactShareRecord,

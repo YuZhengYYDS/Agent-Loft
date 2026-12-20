@@ -1,6 +1,6 @@
 import { useTranslate } from '../../../i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../orca-profiles/OrcaSignInProgress'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../loft-profiles/LoftSignInProgress'
 
 export function MobileRelaySignInPanel({
   reconnectRequired

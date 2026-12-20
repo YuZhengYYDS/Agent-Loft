@@ -10,7 +10,7 @@ import { findSshRouteDuplicates, sshRouteSnapshotFingerprint } from './ssh-targe
 
 import type { SshRouteResolvers, SshRouteSnapshot } from './ssh-target-route-resolution'
 
-import { SshTargetOrcadClaims } from './ssh-target-orcad-claims'
+import { SshTargetOrcadClaims } from './ssh-target-loftd-claims'
 import {
   buildRemovedSshTargetTombstone,
   readoptOrphanedWorkspacesForTarget

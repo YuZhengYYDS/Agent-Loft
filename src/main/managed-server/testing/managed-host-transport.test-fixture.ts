@@ -1,5 +1,5 @@
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
-import type { OrcadHostTransport } from '../install/orcad-host-transport'
+import type { OrcadHostTransport } from '../install/loftd-host-transport'
 
 // Placeholders for tests that mock every reader of the connection, so it is only forwarded.
 

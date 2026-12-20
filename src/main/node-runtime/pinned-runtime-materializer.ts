@@ -8,8 +8,8 @@ import {
   extractRuntimeArchive,
   ReleaseMismatchError
 } from './runtime-archive-download'
-import { findOrcadCachePath } from './orcad-cache-path'
-import { orcadNodeRuntimeExecutable } from '../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { findOrcadCachePath } from './loftd-cache-path'
+import { orcadNodeRuntimeExecutable } from '../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { nodeDistMirrorUrl } from '../../shared/node-runtime/node-dist-mirror'
 import { configuredNodeDistMirror } from './node-dist-mirror-setting'
 import {

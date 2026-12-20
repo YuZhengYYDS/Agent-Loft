@@ -13,7 +13,7 @@ import {
   selectCodexBulkRestartPeerCount
 } from './codex-bulk-restart-scope'
 import { revalidateFrozenCodexBulkRestart } from './codex-bulk-restart-execution'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loft-profiles/constants'
 import { toRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { personWorkspaceKey } from '../../../../../shared/workspace/identity/person-workspace-key'
 

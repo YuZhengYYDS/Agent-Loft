@@ -12,7 +12,7 @@ import { legacyJournalRetirementSchema } from '../../../shared/telemetry/schemas
 import { observeRemoteLegacyJournalRetirement } from '../../ipc/runtime-environments/subscriptions/remote-legacy-journal-retirement'
 import { decodeRuntimeEnvironmentSubscriptionEvents } from '../../ipc/runtime-environments/subscriptions/runtime-environment-subscription-events'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import { CLIENT_EVENT_METHODS } from '../../runtime/rpc/methods/client-events/client-events'
 import { consumeBurstToken } from '../../telemetry/burst-cap'

@@ -175,7 +175,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         daemonIds: reachableFor(['daemon-entry']),
         cliIds: reachableFor(CLI_ENTRY_SET),
         // Budgeted CLI entry: its startup modules get their own chunk, not all of CLI startup.
-        profileIndexIds: reachableFor(['orca-profiles/profile-index-store']),
+        profileIndexIds: reachableFor(['loft-profiles/profile-index-store']),
         unpackedWorkerIds: reachableFor(
           UNPACKED_MAIN_WORKER_ENTRY_NAMES.filter((name) => name !== 'daemon-entry')
         ),

@@ -7,7 +7,7 @@ import type { AgentLaunchPreferences } from '../../../../../../../../shared/agen
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { CoordinatorChatPermission } from '../worker-chat-permission'
 import { executeAgentLaunch } from '../../../../../../../agent-launch/agent-launch-executor'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import { WORKER_START_VOCABULARY } from '../../../structured-workers/orchestration-worker-start-mode'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'

@@ -10,7 +10,7 @@ import type { RuntimeMobileSessionTabsResult } from '../../../shared/remote-runt
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { RpcCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import type { RpcDispatchStreamingOptions } from '../../runtime/rpc/dispatch/dispatcher-stream-options'

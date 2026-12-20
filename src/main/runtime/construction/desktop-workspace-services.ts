@@ -1,5 +1,5 @@
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { OrcaRuntimeService } from '../loft-runtime'
 import type { RuntimeConstructionDependencies } from './runtime-construction-dependencies'
 import { findWorkspaceEphemeralVmRuntime } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-workspace-runtime'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
@@ -58,7 +58,7 @@ export function installDesktopWorkspaceVmWaker(
     openEnvironment: async (selector) => {
       const root = getRuntimeEnvironmentRegistryRoot()
       const [{ openRecipeVmEnvironment }, environment] = await Promise.all([
-        import('../../ipc/runtime-environments/managed-orcad/runtime-environment-recipe-vm-wake'),
+        import('../../ipc/runtime-environments/managed-loftd/runtime-environment-recipe-vm-wake'),
         resolveEnvironment(root, selector)
       ])
       return openRecipeVmEnvironment(root, environment)

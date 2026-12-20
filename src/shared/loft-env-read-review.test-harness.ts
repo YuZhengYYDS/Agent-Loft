@@ -74,7 +74,7 @@ export const REVIEWED: Record<
     status: 'own-env',
     why: 'check the CLI spawns with the env it builds'
   },
-  'src/main/managed-server/host-state/orcad-state-mutation-owner-record.ts': {
+  'src/main/managed-server/host-state/loftd-state-mutation-owner-record.ts': {
     status: 'self',
     why: 'orca_state_group sets it in the same remote command (orcad-state-snapshot.ts)',
     names: ['ORCA_STATE_MUTATION_GROUP']
@@ -96,7 +96,7 @@ export const REVIEWED: Record<
     why: 'pattern that recognizes commands 1.6.5 wrote; never run',
     names: ['ORCA_CLI_COMMAND']
   },
-  'resources/darwin/bin/orca': {
+  'resources/darwin/bin/loft': {
     status: 'unshipped',
     why: 'packaging/bundle.py deletes it; bin/agent-loft is packaging/macos-cli'
   },
@@ -160,7 +160,7 @@ export const REVIEWED: Record<
     status: 'preamble',
     why: 'prologue lines of hook scripts, which get the preamble'
   },
-  'src/main/managed-server/install/orcad-remote-launch.ts#name': {
+  'src/main/managed-server/install/loftd-remote-launch.ts#name': {
     status: 'not-env',
     why: 'launch assignments; keep-existing reads only GLIBC_TUNABLES'
   },

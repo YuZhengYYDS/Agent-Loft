@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/orca-profiles/orca-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../shared/orca-profiles/orca-profiles'
+import { ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/loft-profiles/loft-cloud-capabilities'
+import { createDefaultLocalOrcaProfile } from '../../shared/loft-profiles/loft-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
-} from '../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../loft-profiles/cloud-auth/active-team-capabilities'
 import {
   isTelegramConnectorEnabled,
   onTelegramConnectorSwitched,

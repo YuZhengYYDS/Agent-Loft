@@ -28,7 +28,7 @@ import { structuredAgentSessionIdFromTabId } from '../../../../shared/agent-sess
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../shared/agent-session/identity/loft-session-address'
 
 type OrchestrationDisplay = {
   taskTitle?: string | null

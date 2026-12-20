@@ -3,13 +3,13 @@ import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hoo
 import {
   approvedOrcaHookContentHashes,
   canUseRepoWideTrust
-} from '../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+} from '../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 import type {
   HookCommandSourcePolicy,
   OrcaHooks,
   PersistedTrustedOrcaHooks,
   SetupRunPolicy
-} from '../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../shared/workspace-setup/loft-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { SetupDecision } from '../../shared/worktree/create-types'
 import type { WorktreeDefaultTabsLaunch } from '../../shared/worktree/creation/launch-types'

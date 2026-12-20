@@ -1,5 +1,5 @@
 import type { ElectronApplication, Page } from '@stablyai/playwright-test'
-import { test } from '../desktop/electron-fixtures/orca-app'
+import { test } from '../desktop/electron-fixtures/loft-app'
 import { expect } from '@stablyai/playwright-test'
 import { chooseOnboardingAgentSurface } from '../desktop/renderer-probes/onboarding-navigation'
 import {

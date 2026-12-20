@@ -1,6 +1,6 @@
 import type { OrchestrationDb } from '../db/orchestration-db'
 import type { MessageRow } from '../db/orchestration-records'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { remoteRunHomeUnreachable } from '../../rpc/methods/orchestration/routing'
 import { sendRemoteMessage } from './send-remote'
 import { replySubject } from '../../../../shared/orchestration/mailbox/reply-subject'

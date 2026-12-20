@@ -153,7 +153,7 @@ export function runWindowsSigningPreflight({
       const hasNew = existsSync(
         fromPosix(
           workspaceDir,
-          'config/scripts/orcad-distribution/template/packaged-orcad-template.cjs'
+          'config/scripts/loftd-distribution/template/packaged-loftd-template.cjs'
         )
       )
       const hasLegacy = existsSync(

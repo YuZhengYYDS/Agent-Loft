@@ -11,7 +11,7 @@ import {
   WSL_CLAUDE_PROFILE_HELPER_FILENAME,
   WSL_CODEX_ACCOUNT_HISTORY_HELPER_FILENAME,
   WSL_CODEX_CONFIG_SYNC_HELPER_FILENAME
-} from '../../../../src/shared/remote-runtime/orcad-distribution/remote-bundle-artifacts.ts'
+} from '../../../../src/shared/remote-runtime/loftd-distribution/remote-bundle-artifacts.ts'
 
 const __dirname = import.meta.dirname
 const ROOT = join(__dirname, '../../..', '..')

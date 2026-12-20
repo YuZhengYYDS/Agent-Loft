@@ -1,5 +1,5 @@
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 
 type UnstoppedPtyRuntime = Pick<OrcaRuntimeService, 'getPtyLivenessVerdict'>
 import {

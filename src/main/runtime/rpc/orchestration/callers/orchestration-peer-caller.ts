@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { RpcMethod, RpcRequest, RpcStreamingMethod } from '../../core'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'

@@ -13,7 +13,7 @@ import {
 } from './home-worker-start.test-support'
 import { openTerminal, startTerminalsOnTheHost } from './teammate-terminals.test-support'
 import { O, rig, SCOPE, settleTeammateRig, TEAMMATE } from './teammate-tabs.test-support'
-import { isOrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '../../../shared/agent-session/identity/loft-session-address'
 import { toAppSshPtyId } from '../../../shared/remote-runtime/ssh/ssh-pty-id'
 
 afterEach(settleTeammateRig)

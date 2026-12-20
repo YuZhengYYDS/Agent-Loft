@@ -7,7 +7,7 @@ import {
   type Page,
   type TestInfo
 } from '@stablyai/playwright-test'
-import { createRestartSession } from '../../desktop/electron-fixtures/orca-restart'
+import { createRestartSession } from '../../desktop/electron-fixtures/loft-restart'
 import { waitForSessionReady } from '../../desktop/renderer-probes/store'
 import { cleanupTestRepository } from '../../global-teardown'
 import { createSeededTestRepo } from '../../workspaces/repository-fixtures/seeded-test-repo'

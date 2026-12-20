@@ -28,7 +28,7 @@ import { GitCommandTimeoutError } from '../../../../shared/git/commands/git-comm
 import { _resetWorktreeScanCacheForTests } from '../../../git/worktrees/catalog/worktree-scan-cache'
 import { listDetectedWorktreesForCapturedRepo } from '../../../ipc/worktrees/listing/detected-provider-listing'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 
 const XCODE_LICENSE_STDERR =
   'Agreeing to the Xcode/iOS license requires admin privileges, please run “sudo xcodebuild -license” and then retry this command.'

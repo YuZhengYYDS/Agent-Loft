@@ -1,6 +1,6 @@
 import { isKnownHarnessInjectedUserTurnText } from '../../../agent-session/journal/harness-injected-user-turns'
 import { isTextBlock, type NativeChatMessage } from '../../native-chat-types'
-import { isNativeChatOrcaCard } from '../../native-chat-orca-card'
+import { isNativeChatOrcaCard } from '../../native-chat-loft-card'
 import { isNativeChatProviderTurnStart } from '../turns/native-chat-provider-turn-start'
 
 function messageText(message: NativeChatMessage): string {

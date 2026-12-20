@@ -1,10 +1,10 @@
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import type {
   MessagePriority,
   MessageType
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import {
   isFederatedRelaySender,
   reconcileLifecycleMessage

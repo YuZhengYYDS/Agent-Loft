@@ -18,7 +18,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { useHostBots } from '@/lib/bot-catalog'
-import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
+import { useBotHostOrcaAccount } from '@/lib/bot-host-loft-account'
 import { useBotHostNeedsBot } from '@/lib/bot-host-page'
 import { botHostNeedsBotMessage } from '@/components/bots/bot-host-copy'
 import { botHostTarget } from '@/lib/bot-hosts'

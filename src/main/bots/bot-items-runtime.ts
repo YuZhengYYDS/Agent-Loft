@@ -6,7 +6,7 @@ import {
   type BotChangeScope,
   type BotNeedsYouCounts
 } from '../../shared/bots/bot-change-scope'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../loft-profiles/profile-storage-paths'
 import { retainedItemAttachmentUploads } from './bot-item-attachment-retention'
 import { botItemViewsFromRows, type BotItemViewDeps } from './bot-item-views'
 import { BotItemWorkerLinks } from './bot-item-worker-links'

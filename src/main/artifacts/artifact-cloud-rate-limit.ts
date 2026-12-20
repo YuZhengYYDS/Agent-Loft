@@ -1,5 +1,5 @@
 import { ARTIFACT_RATE_LIMITED_CODE } from '../../shared/artifacts/artifacts'
-import { OrcaCloudRequestError } from '../orca-profiles/cloud-auth/profile-cloud-client'
+import { OrcaCloudRequestError } from '../loft-profiles/cloud-auth/profile-cloud-client'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 
 const MAX_SERVER_MESSAGE_LENGTH = 300

@@ -2,38 +2,38 @@ import { UPSTREAM_VERSION } from '../../../shared/loft-build'
 import {
   getManagedOrcadFenceEnvironmentId,
   managedOrcadServerName
-} from '../../../shared/remote-runtime/ssh/managed-orcad-ssh-owner'
+} from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { findOrcadMigrationSourceCutoverForTarget } from '../../persistence/migrating-orcad-catalog/cutover-journals/orcad-migration-cutover-journal'
-import { abandonOrcadConversion } from '../../managed-server/migration/cutover/orcad-conversion-abandon'
-import { retainOrcadMigrationSource } from '../../persistence/migrating-orcad-catalog/retained-source/orcad-migration-source-retention'
-import { enableMovedOrcadAutomationsForTarget } from '../../persistence/migrating-orcad-catalog/retained-source/orcad-migration-moved-automations'
-import { hasOrcadTemplate } from '../../orcad/artifact-slots/orcad-artifact-materializer'
-import { isOrcadHostUnavailableFixableOnHost } from '../../orcad/diagnostics/orcad-host-unavailable'
+import { findOrcadMigrationSourceCutoverForTarget } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
+import { abandonOrcadConversion } from '../../managed-server/migration/cutover/loftd-conversion-abandon'
+import { retainOrcadMigrationSource } from '../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-source-retention'
+import { enableMovedOrcadAutomationsForTarget } from '../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-moved-automations'
+import { hasOrcadTemplate } from '../../loftd/artifact-slots/loftd-artifact-materializer'
+import { isOrcadHostUnavailableFixableOnHost } from '../../loftd/diagnostics/loftd-host-unavailable'
 import { managedServerUpdateDeps } from '../../ssh/host-server/managed-server-update-deps'
-import { ensureOrcadManagedTunnel } from '../../managed-server/lifecycle/orcad-managed-tunnel'
-import { verifyOrcadManagedServing } from '../../managed-server/lifecycle/orcad-managed-serving-verify'
-import { convertSshTargetToManagedOrcad } from '../../managed-server/lifecycle/orcad-runtime-conversion'
+import { ensureOrcadManagedTunnel } from '../../managed-server/lifecycle/loftd-managed-tunnel'
+import { verifyOrcadManagedServing } from '../../managed-server/lifecycle/loftd-managed-serving-verify'
+import { convertSshTargetToManagedOrcad } from '../../managed-server/lifecycle/loftd-runtime-conversion'
 import {
   orcadMigrationDestinationFor,
   orcadServerAutomationEnablerFor,
   orcadServerFolderCatalogFor,
   orcadServerRepositoriesFor
-} from '../../managed-server/lifecycle/orcad-runtime-conversion-wiring'
-import { createManagedOrcadEnvironment } from '../../managed-server/lifecycle/orcad-runtime-deployment'
+} from '../../managed-server/lifecycle/loftd-runtime-conversion-wiring'
+import { createManagedOrcadEnvironment } from '../../managed-server/lifecycle/loftd-runtime-deployment'
 import type { HostServerOnConnectDeps } from '../../ssh/host-server/ssh-host-server-on-connect'
 import {
   censusSshHostRelaysBeforeSession,
   relayTerminalsOnConnect
 } from '../../ssh/legacy-relay/endpoints/ssh-host-relay-terminals-on-connect'
-import { requireManagedOrcadInfrastructure } from '../../managed-server/lifecycle/orcad-managed-runtime-context'
+import { requireManagedOrcadInfrastructure } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
 import { censusHostRelayTerminalsFor } from '../../ssh/legacy-relay/endpoints/ssh-host-relay-census-for-target'
 import { setSshHostServerStatus } from '../../ssh/host-server/ssh-host-server-status'
 import { trackSshHostServerEvent } from '../../ssh/host-server/ssh-host-server-telemetry'
 import { knownSshHostPlatform } from '../../ssh/remote-host/ssh-host-platform-memo'
-import { knownOrcadTunnelTransport } from '../../managed-server/lifecycle/orcad-tunnel-transport-memo'
+import { knownOrcadTunnelTransport } from '../../managed-server/lifecycle/loftd-tunnel-transport-memo'
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
-import { releaseUnreachableOrcadSetup } from '../../managed-server/migration/cutover/orcad-unreachable-setup-release'
+import { releaseUnreachableOrcadSetup } from '../../managed-server/migration/cutover/loftd-unreachable-setup-release'
 import { broadcastSshState } from './ssh-renderer-broadcast'
 import { connectInFlight } from './ssh-connect-attempt-registry'
 import { startLegacyRelayBridge } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-registry'

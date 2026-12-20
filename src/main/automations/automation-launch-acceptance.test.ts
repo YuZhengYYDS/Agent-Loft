@@ -14,7 +14,7 @@ import { STRUCTURED_AGENT_SESSION_START_WAIT_MS } from '../native-chat/agent-ses
 import { TERMINAL_AGENT_START_LIMIT_MS } from './dispatch/automation-launch-steps'
 import { resolveWorktreeAddTimeoutMs } from '../git/worktrees/worktree-operation-options'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { BotGroupRuntime } from '../bots/bot-group-runtime'
 import type { BotGroupMessage } from '../../shared/bots/bot-group'
 import {

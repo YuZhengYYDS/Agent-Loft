@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import { normalizeLoadedAutomationRuns } from '../persistence/loading-store/profile-loading/normalize-loaded-state-collections'
-import type { PersistedState } from '../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../shared/loft-profiles/persisted-state-types'
 import type { OwnerNotice } from '../runtime/push/notifications/runtime-mobile-notification-controller'
 import type { AutomationResultNote } from '../../shared/bots/bot-automation-result-note'
 import { makeTestBot } from './bot.test-fixture'

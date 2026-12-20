@@ -6,7 +6,7 @@ import type { SlashCommandSuggestion } from '../../../../../../shared/native-cha
 import {
   NATIVE_CHAT_RESUME_COMMAND,
   withNativeChatOrcaCommands
-} from '../../../../../../shared/native-chat/input/commands/native-chat-orca-commands'
+} from '../../../../../../shared/native-chat/input/commands/native-chat-loft-commands'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import { isAiVaultAgent } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import { selectAiVaultPanelWorkspace } from '@/components/right-sidebar/ai-vault/scope/ai-vault-panel-workspace'

@@ -2,7 +2,7 @@
 // sequence checks, PublishedPane.terminalHandle reads, and desktop runtime:* write spies.
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@stablyai/playwright-test'
-import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../../src/shared/orca-profiles/orca-profiles'
+import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../../src/shared/loft-profiles/loft-profiles'
 import { pairedRuntimeConnectionFromOffer } from '../../../src/shared/remote-runtime/pairing/paired-runtime-connection'
 import { decodePairingOffer } from '../../../src/shared/remote-runtime/pairing/pairing'
 import '../../../src/shared/remote-runtime/requests/remote-runtime-request-socket'

@@ -3,7 +3,7 @@ import type { OrchestrationDb } from '../../../../orchestration/db/orchestration
 import type { BotRequestRecord } from '../../../../../bots/bot-request-view'
 import type { Bot } from '../../../../../../shared/bot-types'
 import type { BotRequestActsFor } from '../../../../../bots/bot-request-asker'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import { runtimeChatHost } from '../../../../../external-conversations/external-conversation-chat'
 import type { ActingMail, ActingSender } from './bot-recipient'
 

@@ -1,7 +1,7 @@
 import type { RemoteServerPairingFailureFields } from '../pairing/remote-server-pairing-failure-copy'
 import type { SecurePathHardeningReport } from '../../secure-storage/secure-path-hardening-report'
 import type * as core0 from './runtime-environment-store-operations'
-import type * as core1 from './runtime-environment-managed-orcad-operations'
+import type * as core1 from './runtime-environment-managed-loftd-operations'
 import type * as core2 from './runtime-environment-ssh-access-operations'
 import type * as core3 from './runtime-environment-wsl-host-operations'
 import type * as core4 from './runtime-environment-resume-pairing-operations'

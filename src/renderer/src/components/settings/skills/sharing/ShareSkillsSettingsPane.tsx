@@ -1,12 +1,12 @@
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useOrcaProfileAuthStatusRefresh } from '@/components/orca-profiles/use-orca-profile-auth-status-refresh'
+import { useOrcaProfileAuthStatusRefresh } from '@/components/loft-profiles/use-loft-profile-auth-status-refresh'
 import { useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../orca-profiles/OrcaSignInProgress'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../loft-profiles/LoftSignInProgress'
 import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
 import {
   getHostSettingUnsupportedNote,

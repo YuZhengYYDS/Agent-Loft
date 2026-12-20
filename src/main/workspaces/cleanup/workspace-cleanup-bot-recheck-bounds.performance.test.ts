@@ -22,7 +22,7 @@ import { scanWorkspaceCleanup } from '../../ipc/workspace-cleanup/workspace-clea
 import type { WorkspaceCleanupBotHoldsRuntime } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-bot-holds'
 import type * as WorktreeListingModule from '../../ipc/workspace-cleanup/workspace-cleanup-worktree-listing'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { listWorkerCreatedWorktrees } from '../../runtime/orchestration/db/worker-dispatch/worker-created-worktrees'
 import type { RepoWorktreeRowDeps } from '../../runtime/workspaces/catalog/repo-worktree-row-resolution'

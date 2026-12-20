@@ -19,7 +19,7 @@ import {
 } from './sending-bot-turn.test-fixture'
 import { turnActsForOwner } from '../../../../../bots/bot-request-asker'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { OrcaRuntimeService } from '../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrchestrationEnvironmentTransport } from '../../../../orchestration/federation/environment-transport'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'

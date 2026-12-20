@@ -18,7 +18,7 @@ import type { MobileDesktopRelayHosts } from '../../../runtime/mobile-desktop-re
 import {
   prepareManagedRuntimeRequest,
   type ManagedRuntimeCallPreparation
-} from '../managed-orcad/runtime-environment-managed-tunnel'
+} from '../managed-loftd/runtime-environment-managed-tunnel'
 import type { WslHostPhoneReach } from '../../../wsl/host-lifecycle/wsl-host-phone-reach'
 import { isWslHostIdleStopped } from '../../../wsl/host-lifecycle/wsl-host-idle-stop'
 import {
@@ -42,9 +42,9 @@ import { onRuntimeEnvironmentStatusPublished } from '../status/runtime-environme
 import { watchRuntimeEnvironmentRegistry } from '../catalog/runtime-environment-preference'
 import { watchRuntimeEnvironmentChanges } from './watch-runtime-environment-changes'
 import { getRuntimeEnvironmentRegistryRoot } from '../catalog/runtime-environment-registry-root'
-import { recipeVmServerState } from '../managed-orcad/runtime-environment-recipe-vm-wake'
+import { recipeVmServerState } from '../managed-loftd/runtime-environment-recipe-vm-wake'
 import { RECIPE_VM_PHONE_OPEN_HOLD_MS } from '../../../../shared/remote-runtime/recipe-vm-wake'
-import { getActiveTeamCapabilities } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { getActiveTeamCapabilities } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import type { RemoteServerPolicySettingsReader } from '../../../updater/releases/remote-server-release-policy'
 
 let rewriteStatusResultFn: ((result: Record<string, unknown>) => boolean) | null = null

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { harness } from '../../../../../native-chat/agent-model-catalog/agent-model-catalog-account-list-test-support'
 import { partialRuntimeStore } from '../../../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../loft-runtime'
 import { RpcDispatcher } from '../../../dispatcher'
 import { STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS } from './structured-agent-session-options-read'
 

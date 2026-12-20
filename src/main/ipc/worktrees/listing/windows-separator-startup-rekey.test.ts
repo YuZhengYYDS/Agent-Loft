@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
 import { worktreeIdentityKey } from '../../../../shared/worktree/id'
 import { foldWorktreeSessionDestination } from '../../../persistence/tracking-repos/worktree-identity-session-merge'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import {
   closeTestStores,
   createStore,

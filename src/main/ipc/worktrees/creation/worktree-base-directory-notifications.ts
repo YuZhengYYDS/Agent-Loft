@@ -29,7 +29,7 @@ import {
   notifyWatchedWorktreeHeadsPatched
 } from '../listing/watched-worktree-catalog-notification'
 import { patchWorktreeCatalogHeads } from '../../../workspaces/catalog/repo-worktree-catalog-owner'
-import { holdsWatchedWorktreeStructure } from '../listing/orca-worktree-mutation-echo'
+import { holdsWatchedWorktreeStructure } from '../listing/loft-worktree-mutation-echo'
 import {
   invalidatedSinceWorktreeChange,
   nextWorktreeChangeSeq

@@ -6,7 +6,7 @@ import {
   reserveRemotePlacement
 } from '../../../orchestration/db/remote-owned/remote-placements'
 import { routeRemoteOwnedCall } from '../../../orchestration/federation/remote-owned/remote-owned-route'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { eraseRpcMethods, type RpcContext } from '../../core'
 import { ORCHESTRATION_CALLER_METHODS } from './caller-show'
 import { ORCHESTRATION_WORKER_TRANSCRIPT_METHODS } from './worker/worker-transcript'

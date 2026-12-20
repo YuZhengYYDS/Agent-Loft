@@ -1,8 +1,8 @@
 // Every few turns of a chat acting for the bot's owner: put a question they left unanswered on an item.
 // And the reverse: when the chat's own Needs you items change, list them so an answer in chat clears them.
 // The turn number is the chat's ended turns as its journal holds them, read on the journal's reader.
-import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
+import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { BOT_ORCA_CLI } from './bot-preamble'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
 import type { BotNeedsYouItem, BotTurnNote } from './bot-active-work'

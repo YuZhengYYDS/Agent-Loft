@@ -4,7 +4,7 @@ import type { AgentLaunchPrompt } from '../../shared/agent-launch/contracts/agen
 import { getRepoSshConnectionId } from '../../shared/execution-host/execution-host'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import type { CreateWorktreeResult } from '../../shared/worktree/create-types'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { RuntimeManagedWorktreeCreateArgs } from '../runtime/workspaces/creation/runtime-managed-worktree-create-types'
 import { executeAgentLaunch, type AgentLaunchExecution } from './agent-launch-executor'
 import { AgentLaunchStartupAgentNotCreatedError } from './agent-launch-legacy-host'

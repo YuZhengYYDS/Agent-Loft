@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { bindOrcadStopTerminalAdmission } from '../../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
+import { bindOrcadStopTerminalAdmission } from '../../loftd/host-lifecycle/managed-stop/loftd-stop-terminal-admission'
 import {
   TerminalUpdateAdmission,
   TerminalUpdateAdmissionClosedError

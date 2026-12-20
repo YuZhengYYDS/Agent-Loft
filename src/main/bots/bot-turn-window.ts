@@ -20,7 +20,7 @@ import {
   typedInOrcaByOwner,
   typedOnAnotherDevice,
   type PersonSends
-} from './bot-typed-in-orca'
+} from './bot-typed-in-loft'
 
 const noName = (): null => null
 

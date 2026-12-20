@@ -24,7 +24,7 @@ import { BotItemsStore } from '../../bots/bot-items-store'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import {
   buildHeldFileWorktreeIds,
   collectWorktreePrItemRefs,

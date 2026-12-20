@@ -1,7 +1,7 @@
 import { isDesktopBrowserBridgeMethod } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { randomUUID } from 'node:crypto'
 import { captureRemoteCliBrowserRevocation } from '../../runtime/desktop-browser-bridge/remote-cli-browser-scope'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import type { RpcResponse } from '../../runtime/rpc/core'
 import type { LazyRpcMethodGroup } from '../../runtime/rpc/lazy-rpc-method-group'

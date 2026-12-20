@@ -3,7 +3,7 @@ import type { AutomationRun } from '../../../shared/automations/history/automati
 import type { AgentJournalSnapshot } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import { observeAutomationChatRun } from './runtime-chat-run-observer'
 import { reserveGroupTurns } from '../../bots/bot-group-turn-reservation'

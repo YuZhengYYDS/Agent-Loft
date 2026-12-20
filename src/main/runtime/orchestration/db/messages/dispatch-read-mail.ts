@@ -1,12 +1,12 @@
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/loft-session-address'
 import { dispatchReportMailbox } from '../../workers/reports/dispatch-report-mailbox'
 import { isDispatchAssignee } from '../dispatch-context/dispatch-lookup'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow } from '../orchestration-records'
-import { currentRunCoordinatorOrcaSessionId } from '../runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionId } from '../runs/run-coordinator-loft-session'
 import { exposeUtcTimestamp } from '../utc-timestamp'
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null)

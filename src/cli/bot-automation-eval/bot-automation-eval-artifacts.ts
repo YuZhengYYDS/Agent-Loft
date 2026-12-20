@@ -8,7 +8,7 @@ import {
 import type { BotItem } from '../../shared/bots/bot-items'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { EvalHostState } from './bot-automation-eval-host'
-import type { StandInIo } from '../bot-orchestration-eval/bot-orchestration-eval-orca'
+import type { StandInIo } from '../bot-orchestration-eval/bot-orchestration-eval-loft'
 import {
   matches,
   normalizeCommandPositionals,

@@ -9,7 +9,7 @@ import { appStoreActions } from '@/store/actions'
 import {
   getOrcaCloudTeamCapabilities,
   managesUpdates
-} from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+} from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import {
   effectiveAgentCliUpdateMode,
   agentCliPolicy,

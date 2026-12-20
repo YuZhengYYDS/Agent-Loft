@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { KimiHomeResolution } from '../../../kimi/kimi-runtime-home'
-import { createOrcaI18n, type OrcaI18n } from '../../../../shared/i18n/orca-i18n-instance'
+import { createOrcaI18n, type OrcaI18n } from '../../../../shared/i18n/loft-i18n-instance'
 import { formatRateLimitUserFacingError } from '../../../../shared/agent-usage/status-copy/rate-limit-user-facing-error'
 import {
   formatKimiSessionExpired,

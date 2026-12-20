@@ -1,15 +1,15 @@
 // Whether one of a bot's chats takes mail, is confirmed closed, or is unavailable/unverifiable.
 import type { Bot } from '../../../../shared/bot-types'
 import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
-import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
-import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { isOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
+import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../orchestration/addressing/session-lineage/structured-session-lineage'
 import { structuredSessionMailReach } from '../../orchestration/mailbox/routing/structured-session-mail-address'
 import { isBotBackgroundRun } from '../../../bots/bot-background-run-records'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 
 export type BotChatMailReach =
   | { kind: 'reachable'; title: string | null; sessionId: string }

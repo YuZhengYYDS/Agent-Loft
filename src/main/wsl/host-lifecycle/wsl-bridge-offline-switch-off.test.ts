@@ -21,7 +21,7 @@ vi.mock('../discovery/wsl-background-distro-gate', async (importOriginal) => ({
 const { WslHostService } = await import('./wsl-host-service')
 const { ensureWslHostForRuntimeCall } = await import('./wsl-host-runtime-call')
 const { WSL_HOSTS_DISABLED_MESSAGE } = await import('./wsl-host-add-admission')
-const { OrcaRuntimeService } = await import('../../runtime/orca-runtime')
+const { OrcaRuntimeService } = await import('../../runtime/loft-runtime')
 const { partialRuntimeStore, storeFolderWorkspace } =
   await import('../../runtime/construction/test-context/runtime-store-partial-fixture')
 const { noteWslBridgeOffline, resetWslBridgeOfflineForTests, setWslBridgeOfflineProjectRoots } =

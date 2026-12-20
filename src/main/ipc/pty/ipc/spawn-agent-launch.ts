@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { agentLaunchTokenFor } from '../../../agent-launch/agent-launch-token'
 import { beginPaneAgentLaunch } from '../../../agent-launch/pane-agent-launch-lifecycle'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import { resolveEarlyPaneKey } from './spawn-begin'
 import type { PtyIpcSpawnState } from './spawn-state'
 import type { PtySpawnIpcArgs } from './spawn-types'

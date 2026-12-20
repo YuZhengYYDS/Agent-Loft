@@ -6,7 +6,7 @@ import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../loft-profiles/profile-storage-paths'
 import { SALVAGE, salvageLineDate, salvageLineHash } from './bot-memory-salvage'
 
 export function salvageStoreFile(userDataPath: string): string {

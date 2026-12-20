@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { BackendServiceCleanup } from '../backend/service-composition'
 import { runHostedPRRead } from '../github/pull-requests/refresh/pr-refresh-coordinator'
-import { startOrcadStats } from '../orcad/host-runtime/orcad-stats'
+import { startOrcadStats } from '../loftd/host-runtime/loftd-stats'
 
 describe('headless PR refresh stats feed', () => {
   const dirs: string[] = []

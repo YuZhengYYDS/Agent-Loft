@@ -14,7 +14,7 @@ import type {
   OrchestrationWorkerApprovalEntry,
   OrchestrationWorkerApprovalsFrame
 } from '../../../../../shared/orchestration/orchestration-crew'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import { OrcaRuntimeRpcServer } from '../../../rpc/server/runtime-rpc'
 import { RpcDispatcher } from '../../../rpc/dispatcher'
 import { STATUS_METHODS } from '../../../rpc/methods/host-management/status'
@@ -26,7 +26,7 @@ import { recordRemoteStart, reserveRemotePlacement } from '../../db/remote-owned
 import {
   createOrcaSessionId,
   formatOrcaSessionAddress
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/loft-session-address'
 import type { ClaudePermissionVerdict } from '../../../../agent-hooks/server/claude-permission-hook-hold'
 import { readCrewAssignmentIds } from '../../crew/crew-query'
 import { subscribeOrchestrationWorkerApprovals } from '../../crew/runtime-crew-read-model'

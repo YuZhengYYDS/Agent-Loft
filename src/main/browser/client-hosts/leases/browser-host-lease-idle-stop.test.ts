@@ -6,7 +6,7 @@ import {
   ORCAD_IDLE_STOP_CLOSE_CODE,
   ORCAD_STOPPING_CLOSE_CODE,
   ORCAD_STOPPING_CLOSE_REASON
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+} from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-stop-signal'
 
 const mocks = vi.hoisted(() => ({
   idleStopped: false,

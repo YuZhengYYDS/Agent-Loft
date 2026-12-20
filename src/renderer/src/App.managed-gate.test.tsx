@@ -20,7 +20,7 @@ vi.mock('./hooks/app-commands/use-global-keybindings', () => ({
   }
 }))
 
-vi.mock('./components/orca-profiles/ManagedSignInGate', () => ({
+vi.mock('./components/loft-profiles/ManagedSignInGate', () => ({
   ManagedSignInGate: () => <div data-testid="managed-signin-gate-stub" />
 }))
 vi.mock('./components/plugins/dialogs/PluginUpdateReviewHost', () => ({

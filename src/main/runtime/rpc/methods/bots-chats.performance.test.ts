@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { openTestAgentSessionRecordStore } from '../../agent-session/records/agent-session-record-store-test-harness'
 import {
@@ -21,7 +21,7 @@ import {
 import { botChatsSummary, listBotChats } from './bots-chats'
 import { BOT_METHODS } from './bots'
 import { RpcDispatcher } from '../dispatcher'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { makeTestBot } from '../../../bots/bot.test-fixture'
 import { runtimeTidyUpRunner } from '../../../bots/bot-memory-tidy-up-runtime'
 import { botTurns } from '../../../bots/bot-automation-sessions'

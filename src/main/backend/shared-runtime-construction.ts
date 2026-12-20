@@ -7,7 +7,7 @@ import { getLocalPtyProvider } from '../ipc/pty/provider/registry'
 import { dropUnhostedClientBrowserTabs } from '../runtime/browser/client-pages/client-hosted-browser-tab-records'
 import type { RuntimeConstructionDependencies } from '../runtime/construction/runtime-construction-dependencies'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { setFreshLocalPtysPersistentCheck } from '../runtime/hosts/runtime-status-degradations'
 import {
   AgentStatusObservedPaneIdentities,

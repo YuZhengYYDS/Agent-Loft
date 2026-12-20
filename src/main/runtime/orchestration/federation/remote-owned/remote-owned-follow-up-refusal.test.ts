@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../../rpc/core'
 import { ORCHESTRATION_METHODS } from '../../../rpc/methods/orchestration/orchestration'
 import type { OrchestrationWorkerServer } from '../environment-transport'

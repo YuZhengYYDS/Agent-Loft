@@ -7,7 +7,7 @@ import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import {
   isLayoutCacheOracleError,
   LAYOUT_CACHE_ORACLE_ENV

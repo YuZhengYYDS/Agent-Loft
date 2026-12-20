@@ -12,7 +12,7 @@ import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-
 import type { StructuredAgentSessionStatusSubscriber } from '../../../../../native-chat/agent-session-wire/observations/structured-agent-session-status-feed-deps'
 import { captureStructuredSessionSurface } from '../../../../agent-session/lifecycle/structured-agent-session-close'
 import { closeCapturedStructuredSession } from '../../../../agent-session/lifecycle/structured-session-captured-close'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import { STRUCTURED_AGENT_SESSION_CLOSE_METHOD } from '../conversation/structured-agent-session-close-method'
 import {
   dispatcher,

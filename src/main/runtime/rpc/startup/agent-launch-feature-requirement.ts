@@ -1,5 +1,5 @@
 import { recognizeAgentLaunchCommand } from '../../../../shared/agent-launch/startup/agent-command-line-intent'
-import type { OrcadFeature } from './orcad-readiness'
+import type { OrcadFeature } from './loftd-readiness'
 
 const ACCOUNTS: readonly OrcadFeature[] = ['accounts']
 const NONE: readonly OrcadFeature[] = []

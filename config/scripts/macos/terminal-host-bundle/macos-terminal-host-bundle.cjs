@@ -361,7 +361,7 @@ async function loadNodeRuntimePin() {
 async function pinnedDarwinNode(arch) {
   const { ensurePinnedNodeExecutable } = await import(
     pathToFileURL(
-      resolve(__dirname, '../../orcad-distribution/prebuilds/pinned-node-downloads.mjs')
+      resolve(__dirname, '../../loftd-distribution/prebuilds/pinned-node-downloads.mjs')
     ).href
   )
   return ensurePinnedNodeExecutable({ target: `darwin-${arch}` })

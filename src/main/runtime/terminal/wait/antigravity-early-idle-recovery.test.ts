@@ -4,7 +4,7 @@ import {
   AGENT_PROMPT_BRACKETED_PASTE_START,
   isHeldAgentPromptDraft
 } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import { waitForWorkerStartComposer } from './launched-agent-composer-readiness'
 import { evaluateTuiIdle } from './tui-idle-evidence'

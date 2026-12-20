@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { RpcDispatcher, type DispatcherOptions } from '../../runtime/rpc/dispatcher'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { PluginRuntimeRpc } from '../workers/host-api/plugin-host-runtime-call'
 
 /** An error the runtime answered, with its code (`selector_not_found`, ...); `cause` is what the

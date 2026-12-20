@@ -6,7 +6,7 @@ import type { WorkspaceHookOwner } from '../../../../shared/workspace-setup/hook
 import type { SetupDecision, SetupTrustMismatch } from '../../../../shared/worktree/create-types'
 import type { ApprovedSetupHashes } from '../../../../shared/worktree/creation/approved-setup-hashes'
 import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-setup/hooks/hook-command-source-policy'
-import { parseOrcaYaml } from '../../../../shared/workspace-setup/orca-yaml'
+import { parseOrcaYaml } from '../../../../shared/workspace-setup/loft-yaml'
 import { hashOrcaHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
 
 export type CompanionSetupStep = {

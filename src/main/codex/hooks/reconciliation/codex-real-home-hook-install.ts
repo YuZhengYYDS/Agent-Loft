@@ -24,7 +24,7 @@ import {
   getRealHomeCodexHookHome,
   isKnownOrcaHash,
   readKnownOrcaHashes
-} from '../../trust/hooks/codex-hook-orca-approvals'
+} from '../../trust/hooks/codex-hook-loft-approvals'
 import { getOrcaUserDataPath } from '../../configuration/homes/codex-home-paths'
 import { mutateRealHomeHooksPreservingUserTrust } from '../../trust/hooks/codex-user-hook-trust-moves'
 import { sweepRealHomeCodexHook } from './codex-real-home-hook-sweep'

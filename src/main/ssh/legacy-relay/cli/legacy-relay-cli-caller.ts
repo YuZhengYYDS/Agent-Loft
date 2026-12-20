@@ -8,7 +8,7 @@
  * mailboxes, its own Dispatch or Run, and the other party of that same orchestration.
  */
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import type { OrchestrationDb } from '../../../runtime/orchestration/db/orchestration-db'
 import { isEquivalentPaneKey } from '../../../runtime/orchestration/db/pane-key-match'
 import type {

@@ -4,9 +4,9 @@ import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
 } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import { formatOrcaSessionAddress } from '../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address-test-fixture'
-import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+import { formatOrcaSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import type { OrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 
 // A handoff's work ended (bot_request_outcomes.ended_at): the sender's Other chats row stops
 // counting workers its target starts after that, and the cutoff never moves a counted worker.

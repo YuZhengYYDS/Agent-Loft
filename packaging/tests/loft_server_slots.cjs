@@ -5,20 +5,20 @@ const { join } = require('node:path')
 const {
   materializeOrcadArtifact,
   assembleOrcadArtifact
-} = require('./src/main/orcad/artifact-slots/orcad-artifact-materializer.ts')
+} = require('./src/main/loftd/artifact-slots/loftd-artifact-materializer.ts')
 const {
   selectServeRuntime
-} = require('./src/main/orcad/serve-startup/orcad-local-serve-selection.ts')
+} = require('./src/main/loftd/serve-startup/loftd-local-serve-selection.ts')
 const {
   readOrcadArtifactIdentity
-} = require('./src/main/orcad/artifact-slots/orcad-artifact-identity.ts')
+} = require('./src/main/loftd/artifact-slots/loftd-artifact-identity.ts')
 const { ORCAD_INSTALL_MODEL } = require('./src/main/managed-server/install/remote-install-model.ts')
 const [stage, home] = process.argv.slice(1)
 const templateDir = join(stage, 'orcad-template')
 const manifest = require(join(templateDir, 'orcad-template.json'))
 // Both the detail census and the ordinary status probe call ensure on a cold tunnel.
 async function verifyReadOnlyTunnels() {
-  const { OrcadManagedTunnelManager } = require('./src/main/managed-server/lifecycle/orcad-managed-tunnel-manager.ts')
+  const { OrcadManagedTunnelManager } = require('./src/main/managed-server/lifecycle/loftd-managed-tunnel-manager.ts')
   for (const scenario of ['detail', 'refresh', 'resume', 'unpaired', 'reassigned']) {
     const environment = {
       id: 'env', connectionDependency: 'ssh-tunnel',
@@ -67,15 +67,15 @@ async function verifyReadOnlyTunnels() {
         require.cache[id] = { id, filename: id, loaded: true, exports }
       }
       const lifecycle = './src/main/managed-server/lifecycle/'
-      const ipc = './src/main/ipc/runtime-environments/managed-orcad/'
-      mock(lifecycle + 'orcad-managed-tunnel.ts', {
+      const ipc = './src/main/ipc/runtime-environments/managed-loftd/'
+      mock(lifecycle + 'loftd-managed-tunnel.ts', {
         ensureOrcadManagedTunnel: async () => {
           await manager.ensure(environment)
           throw stop
         }
       })
       if (scenario === 'detail') {
-        const { collectManagedTerminalCensus } = require(lifecycle + 'orcad-terminal-census-client.ts')
+        const { collectManagedTerminalCensus } = require(lifecycle + 'loftd-terminal-census-client.ts')
         await collectManagedTerminalCensus(home, environment, { active: 'old', activatedAt: '2026-01-01' })
       } else {
         mock('./src/shared/remote-runtime/host-store/runtime-environment-store.ts', {
@@ -107,7 +107,7 @@ async function verifyManagedDispatch() {
   const { win32 } = require('node:path')
   const { setAppEnvironment } = require('./src/shared/app-lifecycle/app-environment.ts')
   const { createNodeServiceEnvironment } = require('./src/main/backend/node-service-environment.ts')
-  const { resolveOrcadMachineHome } = require('./src/main/managed-server/install/orcad-remote-context.ts')
+  const { resolveOrcadMachineHome } = require('./src/main/managed-server/install/loftd-remote-context.ts')
   const { getRemoteHostPlatform } = require('./src/main/ssh/remote-host/ssh-remote-platform.ts')
   const { prependOrcaCliDirToChildPath } = require('./src/main/cli/launchers/orca-cli-child-path.ts')
   const { resolveRuntimeTerminalOrchestrationCliTarget } = require('./src/main/runtime/orchestration/workers/launch/orchestration-cli-command.ts')
@@ -299,8 +299,8 @@ async function verify() {
   const {
     prepareOrcadCliLauncher,
     getOrcadCliLauncherPath
-  } = require('./src/main/orcad/serve-startup/orcad-cli-launcher.ts')
-  const { stampOrcadAppVersion } = require('./src/main/orcad/host-runtime/orcad-host-adapters.ts')
+  } = require('./src/main/loftd/serve-startup/loftd-cli-launcher.ts')
+  const { stampOrcadAppVersion } = require('./src/main/loftd/host-runtime/loftd-host-adapters.ts')
   const {
     resolveTerminalOrchestrationCliCommand
   } = require('./src/main/runtime/orchestration/workers/launch/orchestration-cli-command.ts')

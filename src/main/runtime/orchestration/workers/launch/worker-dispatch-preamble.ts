@@ -4,8 +4,8 @@ import type { WorkerSelection } from '../../../../../shared/orchestration/worker
 import type { OrchestrationCliCommand } from './orchestration-cli-command'
 import { AGENT_MAIL_ANSWER_RULE } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
 import type { RuntimeAgentPromptWriteOptions } from '../../../terminal/input/agent-prompt-write-options'
-import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/orca-dispatch-status-prompt'
-import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/loft-dispatch-status-prompt'
+import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import { windowsSandboxCliEscalationRule } from '../../../../../shared/cli/windows-sandbox-cli-escalation'
 
 export type PreambleParams = {

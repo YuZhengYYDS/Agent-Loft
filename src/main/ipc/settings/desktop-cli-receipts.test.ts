@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { RUNTIME_PROTOCOL_VERSION } from '../../../shared/remote-runtime/protocol/protocol-version'
 import type { RuntimeHostStatusSnapshot } from '../../../shared/remote-runtime/host-status/runtime-host-status'
 import { receiptFeed } from './receipt-feed'
@@ -30,7 +30,7 @@ vi.mock('../../window/app-window-routing', () => ({
 vi.mock('../../runtime/hosts/platform-probe/host-descriptor', () => ({
   getPublishedHostDescriptor: () => null
 }))
-vi.mock('../../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../../loft-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => '/profile'
 }))
 vi.mock('../../agent-cli-update/desktop-receipt-inbox', () => ({

@@ -23,7 +23,7 @@ import type { AgentSessionStoreState } from '../../../runtime/agent-session/reco
 import { botGroupSessionMembershipCurrent } from '../../../bots/bot-group-session-access'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { OrchestrationDb } from '../../../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import {
   emitSubscriberFrame,

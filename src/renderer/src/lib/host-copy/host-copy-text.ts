@@ -5,7 +5,7 @@ import type { SkillDiscoverySource } from '../../../../shared/skills/discovery/s
 import { hostCopyDataCode } from '../../../../shared/host-copy/host-copy-error'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { antigravityHostCopyText } from '@/components/settings/accounts/antigravity-host-copy-text'
-import { orcaAccountRefusalText } from '@/components/orca-profiles/orca-account-refusal-copy'
+import { orcaAccountRefusalText } from '@/components/loft-profiles/loft-account-refusal-copy'
 import { googleHostCopyText } from '@/components/bots/google/google-host-copy-text'
 import { formatRateLimitUserFacingError } from '../../../../shared/agent-usage/status-copy/rate-limit-user-facing-error'
 

@@ -5,7 +5,7 @@ import {
   makeFolderWorkspace,
   makeProjectGroup
 } from '@/components/sidebar/workspace-creation/folder/folder-workspace-composer-submit-fixtures'
-import { requestSettingsOrcaYamlApproval } from '@/components/settings/repository/hooks/OrcaYamlApprovalRow'
+import { requestSettingsOrcaYamlApproval } from '@/components/settings/repository/hooks/LoftYamlApprovalRow'
 import {
   confirmScriptContent,
   isDesktopHookRepoTrusted

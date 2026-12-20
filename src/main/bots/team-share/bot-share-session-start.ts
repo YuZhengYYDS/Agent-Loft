@@ -3,7 +3,7 @@
 // only when it is already theirs, never the owner's or another teammate's.
 import type { Bot } from '../../../shared/bot-types'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { startBotSession } from '../bot-chat-session'
 import { openEmptyBotChat, runtimeBotChatTreeHost } from '../bot-chat-tree-host'
 import { botShareAsker, emptyChatReusableBy } from './bot-share-chats'

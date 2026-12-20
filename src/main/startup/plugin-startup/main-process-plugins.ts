@@ -32,7 +32,7 @@ import {
   createPluginEditorTypographySource,
   watchPluginEditorTypography
 } from '../../plugins/appearance/plugin-editor-typography'
-import { getActiveTeamCapabilities } from '../../orca-profiles/cloud-auth/active-team-capabilities'
+import { getActiveTeamCapabilities } from '../../loft-profiles/cloud-auth/active-team-capabilities'
 import {
   teamPluginPolicySnapshot,
   watchTeamPluginPolicy

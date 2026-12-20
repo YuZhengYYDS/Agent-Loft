@@ -14,7 +14,7 @@ import {
   createStore,
   testState
 } from '../../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import * as scans from '../../workspaces/catalog/resolved-worktree-scan-join'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
 

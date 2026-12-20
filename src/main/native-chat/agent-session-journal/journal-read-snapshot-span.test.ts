@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AiVaultScanIssue } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { setActiveSink } from '../../observability/tracer'
 import { inProcessWorker } from '../../worker-threads/in-process-worker.test-fixture'
-import type { OrcaJournalSqliteRequest } from '../../ai-vault/scanners/orca-journal/orca-journal-sqlite-protocol'
-import { OrcaJournalSqliteWorkerClient } from '../../ai-vault/scanners/orca-journal/session-scanner-orca-journal-worker'
+import type { OrcaJournalSqliteRequest } from '../../ai-vault/scanners/loft-journal/loft-journal-sqlite-protocol'
+import { OrcaJournalSqliteWorkerClient } from '../../ai-vault/scanners/loft-journal/session-scanner-loft-journal-worker'
 import { measureJournalReaderReply } from './journal-sql-reader-reply-limit'
 import {
   JOURNAL_READ_SNAPSHOT_SLOW_MS,

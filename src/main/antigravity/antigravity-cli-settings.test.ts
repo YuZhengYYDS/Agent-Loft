@@ -15,7 +15,7 @@ import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
 import {
   ANTIGRAVITY_AGY_CHAT_HOME_FOLDER,
   antigravityAgyOrcaAccountHome
-} from './antigravity-agy-orca-home'
+} from './antigravity-agy-loft-home'
 import {
   ANTIGRAVITY_SETTINGS_MAX_BYTES,
   antigravityOwnPermissionGrantsFullAccess,

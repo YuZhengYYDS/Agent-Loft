@@ -5,8 +5,8 @@ import {
   isOrcaJournalSqliteRequest,
   type OrcaJournalSqliteRequest,
   type OrcaJournalSqliteResponse
-} from '../ai-vault/scanners/orca-journal/orca-journal-sqlite-protocol'
-import { handleOrcaJournalSqliteRequest } from '../ai-vault/scanners/orca-journal/session-scanner-orca-journal-sqlite-dispatch'
+} from '../ai-vault/scanners/loft-journal/loft-journal-sqlite-protocol'
+import { handleOrcaJournalSqliteRequest } from '../ai-vault/scanners/loft-journal/session-scanner-loft-journal-sqlite-dispatch'
 import { handleForeignSqliteReaderRequest } from './foreign-sqlite-reader-dispatch'
 import type {
   ForeignSqliteReaderRequest,

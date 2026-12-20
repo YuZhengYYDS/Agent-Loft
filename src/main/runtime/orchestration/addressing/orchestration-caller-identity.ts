@@ -1,11 +1,11 @@
 import type { RunRow } from '../db/orchestration-records'
 import type { PeerRunRow } from '../db/peer-runs/peer-run-store'
 import { isEquivalentPaneKey } from '../db/pane-key-match'
-import { currentRunCoordinatorOrcaSessionId } from '../db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionId } from '../db/runs/run-coordinator-loft-session'
 import {
   formatOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../shared/agent-session/identity/loft-session-address'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../shared/orchestration/mailbox/orchestration-party-identity'
 
 /** The part of a caller a Run binding stores and matches. */

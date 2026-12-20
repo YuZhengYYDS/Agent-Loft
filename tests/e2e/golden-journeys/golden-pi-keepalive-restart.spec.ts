@@ -5,7 +5,7 @@ import { expect, test } from '@stablyai/playwright-test'
 import {
   attachRepoAndOpenTerminal,
   createRestartSession
-} from '../desktop/electron-fixtures/orca-restart'
+} from '../desktop/electron-fixtures/loft-restart'
 import {
   ensureTerminalVisible,
   waitForActiveWorktree,

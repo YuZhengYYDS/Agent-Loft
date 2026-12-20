@@ -1,12 +1,12 @@
 /** Keep local WSL move journals outside the profile store so SSH-only builds never read them (mover design §4.4). */
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { parseOrcadMigrationManifest } from '../orcad-migration/orcad-migration-manifest-validation'
+import { parseOrcadMigrationManifest } from '../loftd-migration/loftd-migration-manifest-validation'
 import type {
   OrcadMigrationLocalWslManifestSource,
   OrcadMigrationManifest
-} from '../orcad-migration/orcad-migration-manifest'
-import { isOrcadMigrationLocalWslSource } from '../orcad-migration/orcad-migration-source-kind'
+} from '../loftd-migration/loftd-migration-manifest'
+import { isOrcadMigrationLocalWslSource } from '../loftd-migration/loftd-migration-source-kind'
 import { WslMoveBrowserCookieCopySchema } from './wsl-move-browser-cookie-copy'
 import { WslMappedDrivesSchema } from './wsl-mapped-drive-paths'
 import { isWorkspaceKey } from '../workspace/identity/workspace-scope'
@@ -15,7 +15,7 @@ import {
   MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS,
   isOrcadMigrationTerminalRestoreHintCwd,
   isOrcadMigrationTerminalRestoreHintPaneKey
-} from '../orcad-migration/orcad-migration-terminal-restore-hints'
+} from '../loftd-migration/loftd-migration-terminal-restore-hints'
 
 const isExecutionHostId = (value: string): value is ExecutionHostId =>
   parseExecutionHostId(value) !== null

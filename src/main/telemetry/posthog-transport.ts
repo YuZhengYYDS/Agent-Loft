@@ -4,7 +4,7 @@ import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type { CommonProps, EventName } from '../../shared/telemetry/telemetry-event-classification'
 import { recordSharingAtLaunch, resolveConsent, type ConsentState } from './consent'
 import type { Store } from '../persistence/loading-store/store'
-import { onTeamCapabilitiesInvalidated } from '../orca-profiles/cloud-auth/active-team-capabilities'
+import { onTeamCapabilitiesInvalidated } from '../loft-profiles/cloud-auth/active-team-capabilities'
 
 const OPT_OUT_CAPTURE_ENQUEUE_TIMEOUT_MS = 1_000
 export const POSTHOG_FLUSH_AT = 20

@@ -1,6 +1,6 @@
 import * as pdfjsLib from 'pdfjs-dist'
 import { buildPdfJsDocumentOptions } from './pdf-js-document-options'
-import { createOrcaMediaRangeTransport } from './pdf-orca-media-range-transport'
+import { createOrcaMediaRangeTransport } from './pdf-loft-media-range-transport'
 import { translate } from '@/i18n/i18n'
 
 type PdfLoadingTask = ReturnType<typeof pdfjsLib.getDocument>

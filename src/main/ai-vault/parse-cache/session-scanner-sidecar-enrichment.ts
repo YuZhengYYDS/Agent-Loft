@@ -7,7 +7,7 @@ import {
 } from '../scanners/cursor/session-scanner-cursor-chat-meta'
 import { splitOpenCodeSqliteCandidate } from '../../../shared/agent-session/lifecycle/provider-handles/opencode-sqlite-session-path'
 import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
 import { devinSessionsIndexForSidecar } from '../scanners/devin/session-scanner-devin-db'
 import { enrichDroidSessionFromSettings } from '../scanners/droid/session-scanner-droid-settings'
 import { enrichGrokAgentHostSession } from '../scanners/grok/session-scanner-grok-agent-host-metadata'

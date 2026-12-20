@@ -32,7 +32,7 @@ import type { RelayRevokeOutboxItem } from '../../mobile-cloud-relay/pairing/rel
 import { deriveRelayHostId } from '../../mobile-cloud-relay/director/relay-http-client'
 import { STATUS_METHODS } from '../methods/host-management/status'
 import { PAIRING_METHODS } from '../methods/pairing/pairing'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { CloudRelayTransport } from '../transports/relay-transport'
 import { OrcaRuntimeRpcServer } from '../server/runtime-rpc'
 import { burst, ticks } from './one-link-burst-streams.test-fixtures'

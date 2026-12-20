@@ -2,10 +2,10 @@
 import {
   ownProfileIndexInThisProcess,
   releaseProfileIndexInThisProcess
-} from '../../orca-profiles/profile-index-store'
-import { acquireOrcadInstanceLock } from '../../orcad/instance-lock/orcad-instance-lock'
-import type { OrcadInstanceLock } from '../../orcad/instance-lock/orcad-instance-lock-hold'
-import { OrcadInstanceLockError } from '../../orcad/instance-lock/orcad-data-root-privacy'
+} from '../../loft-profiles/profile-index-store'
+import { acquireOrcadInstanceLock } from '../../loftd/instance-lock/loftd-instance-lock'
+import type { OrcadInstanceLock } from '../../loftd/instance-lock/loftd-instance-lock-hold'
+import { OrcadInstanceLockError } from '../../loftd/instance-lock/loftd-data-root-privacy'
 import {
   writeStartupDiagnosticLine,
   type StartupDiagnosticSink

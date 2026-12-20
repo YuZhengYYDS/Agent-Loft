@@ -4,7 +4,7 @@ import type { ExecutionHostHealth } from '../../execution-host/execution-host-he
 import {
   pickerExecutionHosts,
   type ManagedOrcadDeploymentSummary
-} from '../../execution-host/managed-orcad-execution-host'
+} from '../../execution-host/managed-loftd-execution-host'
 import type { RuntimeCompatVerdict } from '../protocol/protocol-compat'
 import type { RuntimeEnvironmentSource } from './runtime-environments'
 import {

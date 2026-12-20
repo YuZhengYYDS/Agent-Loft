@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ORCAD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import { ORCAD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
   ORCAD_HOST_NEWER_DEFERRAL_CODE,
   type WslHostDeferredUpdate

@@ -3,7 +3,7 @@ import type { AgentStatusState } from '../../../../shared/agent-status/contracts
 import {
   MAX_ORCAD_MIGRATION_SCROLLBACK_SNAPSHOTS,
   MAX_ORCAD_MIGRATION_SCROLLBACK_TOTAL_BYTES
-} from '../../../../shared/orcad-migration/orcad-migration-scrollback'
+} from '../../../../shared/loftd-migration/loftd-migration-scrollback'
 import { TERMINAL_SCROLLBACK_STORE_BYTE_LIMIT } from '../../../../shared/terminal/replay/terminal-scrollback-limits'
 
 export type WslMovePaneFacts = {

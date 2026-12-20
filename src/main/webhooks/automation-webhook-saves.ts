@@ -7,7 +7,7 @@ import {
 } from '../../shared/automation-event-triggers'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
-import type { OrcaSignInServer } from '../../shared/bots/host-orca-sign-in'
+import type { OrcaSignInServer } from '../../shared/bots/host-loft-sign-in'
 
 const WEBHOOKS_NOT_CONNECTED =
   'Webhooks need a computer signed in to Agent Loft Cloud. Webhooks are unavailable in local Agent Loft.'

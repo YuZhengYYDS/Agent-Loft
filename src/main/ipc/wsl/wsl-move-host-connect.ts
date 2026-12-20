@@ -8,7 +8,7 @@ import { findWslHostDeployment } from '../../../shared/remote-runtime/host-store
 import { ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslHostService } from '../../wsl/host-lifecycle/wsl-host-service'
 import type { WslMoveHostServerState } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
-import { defaultWslOrcadEnvironmentId } from '../../wsl/orcad/wsl-orcad-deploy'
+import { defaultWslOrcadEnvironmentId } from '../../wsl/loftd/wsl-loftd-deploy'
 
 export type WslMoveHostConnectMode = 'user' | 'automatic'
 

@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import '../../../../../../orchestration/db/contract-constants'
 import '../../../../../../orchestration/db/messages/mailbox-routing-page'
 import '../../../../../../orchestration/db/dispatch-row-writer'
 import '../../../../../../orchestration/db/attempt-outcome-projection'
 import { monitorFederatedSetup } from '../../../../../../orchestration/legacy-remote/federation-setup'
-import { createOrcaSessionId } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
+import { createOrcaSessionId } from '../../../../../../../../shared/agent-session/identity/loft-session-address'
 import { monitorWorkerSetup, type WorkerSetupReceipt } from './worker-placement-topology'
 
 // Only a failed setup needs the coordinator; a succeeded one is read from setup_state without a wake.

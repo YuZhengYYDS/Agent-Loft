@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import { getDefaultSettings } from '../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../shared/loft-profiles/constants'
 import type { Store } from '../persistence/loading-store/store'
 
 const fakeInstances: FakePostHog[] = []
@@ -164,7 +164,7 @@ describe('telemetry client live teamPolicy.disableTelemetry sync', () => {
 
   it('opts PostHog back in when a live cloud disableTelemetry veto is lifted, and opts out when re-enabled', async () => {
     const { initializeActiveTeamProfile, observeActiveTeamSession } =
-      await import('../orca-profiles/cloud-auth/active-team-capabilities')
+      await import('../loft-profiles/cloud-auth/active-team-capabilities')
     const applyInitialSession = initializeActiveTeamProfile(TEAM_ROOT, PROFILE)
     applyInitialSession(makeTeamSession(true))
     await flushMicrotasks()
@@ -243,7 +243,7 @@ describe('telemetry client live teamPolicy.disableTelemetry sync', () => {
 
   it('re-admits listeners once when the veto lifts before the SDK starts, not on every session refresh', async () => {
     const { initializeActiveTeamProfile, observeActiveTeamSession } =
-      await import('../orca-profiles/cloud-auth/active-team-capabilities')
+      await import('../loft-profiles/cloud-auth/active-team-capabilities')
     initializeActiveTeamProfile(TEAM_ROOT, PROFILE)(makeTeamSession(true))
     await flushMicrotasks()
 

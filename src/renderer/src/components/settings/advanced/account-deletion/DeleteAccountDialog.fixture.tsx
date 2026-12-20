@@ -1,12 +1,12 @@
 import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
-} from '../../../../../../shared/orca-profiles/account-deletion'
-import type { OrcaProfileAuthStatus } from '../../../../../../shared/orca-profiles/orca-profiles'
+} from '../../../../../../shared/loft-profiles/account-deletion'
+import type { OrcaProfileAuthStatus } from '../../../../../../shared/loft-profiles/loft-profiles'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaUninstallPanel } from '../uninstall/OrcaUninstallSection'
-import type { OrcaUninstallModel } from '../uninstall/use-orca-uninstall'
+import { OrcaUninstallPanel } from '../uninstall/LoftUninstallSection'
+import type { OrcaUninstallModel } from '../uninstall/use-loft-uninstall'
 import { DeleteAccountDialog } from './DeleteAccountDialog'
 import { DeleteAccountSection } from './DeleteAccountSection'
 

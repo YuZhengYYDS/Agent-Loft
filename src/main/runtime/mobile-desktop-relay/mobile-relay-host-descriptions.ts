@@ -5,7 +5,7 @@ import {
 import { WORKTREE_ROWS_CHANGED_EVENT_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { describePairedServerHosts } from '../../../shared/remote-runtime/host-catalog/paired-server-hosts'
-import { getManagedOrcadSshTargetId } from '../../../shared/execution-host/managed-orcad-execution-host'
+import { getManagedOrcadSshTargetId } from '../../../shared/execution-host/managed-loftd-execution-host'
 import type {
   MobileRelayHost,
   MobileRelayHostRelay

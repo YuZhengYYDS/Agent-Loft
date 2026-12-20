@@ -13,7 +13,7 @@ import {
   botHomePlaceholderAccount,
   type BotHomeOf
 } from '../../shared/bots/bot-home-of'
-import { createChatOrcaSessionIdResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createChatOrcaSessionIdResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { chatWorkPerson } from './team-share/chat-work-person'
 
 export type BotConversationActsForSources = {

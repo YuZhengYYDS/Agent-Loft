@@ -1,4 +1,4 @@
-import { MAILBOX_BINDINGS_SQL } from '../orca-session-address-sql'
+import { MAILBOX_BINDINGS_SQL } from '../loft-session-address-sql'
 import { dropReaderlessRunQuestions } from '../questions/readerless-run-questions'
 import type { RunRow } from '../orchestration-records'
 import {

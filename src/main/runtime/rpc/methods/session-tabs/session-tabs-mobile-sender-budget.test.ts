@@ -21,7 +21,7 @@ import {
   RUNTIME_RPC_STAGED_REPLY_CLIENT_CAPABILITY
 } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-staged-reply'
 import type { RuntimeMobileSessionTabsResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import { defineMethod, type RpcContext } from '../../core'
 import { OrcaRuntimeRpcServer } from '../../server/runtime-rpc'
 import { SESSION_TAB_METHODS } from './session-tabs'

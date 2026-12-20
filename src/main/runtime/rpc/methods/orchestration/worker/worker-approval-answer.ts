@@ -22,7 +22,7 @@ import type {
 } from '../../../../orchestration/db/orchestration-records'
 import type { RpcContext } from '../../../core'
 import { workerApprovalAccess, type WorkerApprovalAccess } from '../access/worker-approval-access'
-import { formatOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { formatOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { replaceWrappedDispatchCapabilities } from '../../../../orchestration/terminal-authority/views/worker-terminal-redaction'
 
 export type WorkerApprovalAnswerReceipt = {

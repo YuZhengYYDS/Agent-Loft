@@ -12,7 +12,7 @@ import {
 import { resolveRunningWslDistros } from './wsl-running-distro-cache'
 import { runAsWslUserAct } from '../filesystem/wsl-unc-access-gate'
 import { blockedWslDistroForPath } from '../filesystem/wsl-path-blocked-distro'
-import { EXIT_SETTLE_MS } from '../orcad/wsl-orcad-liveness-evidence'
+import { EXIT_SETTLE_MS } from '../loftd/wsl-loftd-liveness-evidence'
 
 const wsl = vi.hoisted((): { listed: string[]; lists: number; held: Promise<void> | null } => ({
   listed: [],

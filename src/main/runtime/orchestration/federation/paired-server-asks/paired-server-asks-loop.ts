@@ -2,7 +2,7 @@
 // pulls, notes the pairing the server answered under, and, once a batch is acknowledged, admits what
 // was allowed and hands back what is owed. Nothing here is timed.
 import { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type {
   OrchestrationEnvironmentTransport,

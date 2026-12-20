@@ -3,9 +3,9 @@ import {
   ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
   type OrcadManagedPendingMigrationRow,
   type OrcadManagedRuntimeStatus
-} from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
-import { countOrcadTerminals } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
-import type { OrcadMigrationBlocker } from '../../../../../../shared/orcad-migration/orcad-migration-preflight'
+} from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { countOrcadTerminals } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { OrcadMigrationBlocker } from '../../../../../../shared/loftd-migration/loftd-migration-preflight'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {

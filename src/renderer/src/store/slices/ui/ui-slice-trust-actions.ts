@@ -4,7 +4,7 @@ import { getSetupScriptPromptDismissalKey } from '../../../runtime/repo-hooks/se
 import {
   withOrcaHookRepoAlwaysTrusted,
   withOrcaHookScriptConfirmed
-} from '../../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+} from '../../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 
 export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {

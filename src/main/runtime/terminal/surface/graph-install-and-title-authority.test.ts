@@ -7,12 +7,12 @@ import {
 import { WorkspaceLayoutStream } from './workspace-layout-stream'
 import { TerminalSurfaceIndex } from './terminal-surface-index'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import { rowShareRef } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-slice'
 import {
   setupLayoutOwnerRuntime,
   WORKTREE_ID
-} from '../layout/orca-runtime-layout-owner-start-fixture'
+} from '../layout/loft-runtime-layout-owner-start-fixture'
 import {
   bindPaneFirst,
   closeTabFirst,

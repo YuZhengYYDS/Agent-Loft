@@ -12,15 +12,15 @@ import {
   writeDataFile,
   writePersistedStateJson
 } from './persistence-test-harness'
-import { profileStateDatabaseFile } from '../../shared/orca-profiles/profile-state-storage-paths'
+import { profileStateDatabaseFile } from '../../shared/loft-profiles/profile-state-storage-paths'
 import {
   updateAgentHookSettingsFromProfileState,
   updateAgentHookSettingsInProfileState
 } from './profile-state/offline-access/profile-state-offline-settings'
-import { initializeNewOrcaProfileState } from '../orca-profiles/storage/new-profile-state'
-import { getOrcaProfileDataFile } from '../orca-profiles/profile-storage-paths'
-import { migrateProfileProjectTransferParticipant } from '../orca-profiles/project-transfer/profile-project-transfer-migration'
-import { normalizeProfileProjectState } from '../orca-profiles/project-transfer/profile-project-state-file'
+import { initializeNewOrcaProfileState } from '../loft-profiles/storage/new-profile-state'
+import { getOrcaProfileDataFile } from '../loft-profiles/profile-storage-paths'
+import { migrateProfileProjectTransferParticipant } from '../loft-profiles/project-transfer/profile-project-transfer-migration'
+import { normalizeProfileProjectState } from '../loft-profiles/project-transfer/profile-project-state-file'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
 import { openProfileStateDatabase } from './profile-state/database/profile-state-database'
 import { ProfileStateRevisionConflictError } from './profile-state/documents/profile-state-document-validation'

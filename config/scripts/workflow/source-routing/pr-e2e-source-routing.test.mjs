@@ -170,7 +170,7 @@ describe('pr-e2e-source-routing', () => {
     // Unrelated client settings, managed-orcad, and non-paired changes do not trigger this spec.
     const unrelated = [
       'src/main/runtime/client/settings/runtime-client-source-control-ai-projection.ts',
-      'src/main/ipc/runtime-environments/managed-orcad/managed-orcad-actions.ts',
+      'src/main/ipc/runtime-environments/managed-loftd/managed-loftd-actions.ts',
       'src/shared/keybindings/definitions-core-4.ts'
     ]
     for (const file of unrelated) {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { waitForWorkerAgentReady } from './launched-agent-composer-readiness'
 
 // oxlint-disable-next-line no-control-regex -- OSC title sequences start with ESC and end with BEL or ST.

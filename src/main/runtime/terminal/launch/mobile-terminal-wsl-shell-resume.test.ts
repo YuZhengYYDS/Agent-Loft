@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 
 const WORKSPACE: TerminalWorkspaceLaunchScope = {
   id: 'folder',

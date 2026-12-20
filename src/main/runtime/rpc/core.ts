@@ -8,7 +8,7 @@ import type { RuntimeClientCapabilities } from './callers/runtime-client-capabil
 import type { ZodType } from 'zod'
 import type { AgentLaunchResult } from '../../../shared/agent-launch/contracts/agent-launch-intent'
 import type { TerminalStreamFrame } from '../../../shared/terminal/stream/terminal-stream-protocol'
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { OrcaRuntimeService } from '../loft-runtime'
 import type { RelayPhoneReader } from '../mobile-desktop-relay/mobile-relay-host-rows-announcer'
 import type { OrchestrationCompatibilityCallerAuthority } from '../orchestration/terminal-authority/orchestration-compatibility-authority'
 import type { StructuredAgentCliSourceEvidence } from '../../native-chat/conversation-adoption/structured-agent-cli-source'
@@ -32,12 +32,12 @@ import type {
 import type { OrchestrationCompatibilityEvidence } from '../../../shared/orchestration/orchestration-compatibility-evidence'
 import type { OrchestrationEntryCaller } from '../orchestration/addressing/orchestration-caller-identity'
 import type { RpcCallerIdentity } from './callers/rpc-caller-identity'
-import type { OrcadPeerDesktopsResult } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
+import type { OrcadPeerDesktopsResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-peer-desktops-contract'
 import type { RpcBinarySender } from './transports/rpc-binary-sender'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import type { RpcMethodPermission } from './callers/rpc-method-permission'
 import type { RpcMethodShare } from '../../../shared/bots/bot-share-rpc-methods'
-import type { OrcadFeatureRequirement } from './startup/orcad-readiness'
+import type { OrcadFeatureRequirement } from './startup/loftd-readiness'
 import {
   runsOrchestrationAccessCheck,
   type OrchestrationMethodAccessDeclaration

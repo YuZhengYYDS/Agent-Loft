@@ -19,7 +19,7 @@ import {
   botMemorySourcesOf
 } from '../../shared/bots/bot-memory-source'
 import type { Bot } from '../../shared/bot-types'
-import { typedByKnownOther } from './bot-typed-in-orca'
+import { typedByKnownOther } from './bot-typed-in-loft'
 
 /** The ended turn was opened by the owner's words or card click: not Orca's kickoff, a connector's
  *  message, an automation run's prompt, another agent's mail or a teammate's words. A turn id can repeat; the last is it. */

@@ -21,7 +21,7 @@ import {
   createElectronHomeIsolation
 } from '../../../desktop/electron-fixtures/electron-home-isolation'
 import { retryTransientMainEvaluate } from '../../../desktop/electron-fixtures/electron-main-evaluate-retry'
-import { forwardElectronProcessLogs } from '../../../desktop/electron-fixtures/orca-app'
+import { forwardElectronProcessLogs } from '../../../desktop/electron-fixtures/loft-app'
 import {
   replaceRuntimePairingInPlace,
   type SameIdPairingReplacement

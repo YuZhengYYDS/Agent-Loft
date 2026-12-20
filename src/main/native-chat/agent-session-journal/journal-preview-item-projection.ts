@@ -6,7 +6,7 @@ import type {
   AgentJournalTurnLifecycle
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { NativeChatBlock } from '../../../shared/native-chat/native-chat-types'
-import type { AgentJournalOrcaCardItem } from '../../../shared/agent-journal-orca-card-items'
+import type { AgentJournalOrcaCardItem } from '../../../shared/agent-journal-loft-card-items'
 import { agentJournalLinkageFields } from '../../../shared/agent-session/journal/agent-session-journal-producer'
 import { clampUtf8TextPrefix } from '../../../shared/text/utf8-byte-limits'
 import { journalItemOutputPreview } from './journal-stored-output'

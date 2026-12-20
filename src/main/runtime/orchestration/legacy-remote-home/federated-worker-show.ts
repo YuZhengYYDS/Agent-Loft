@@ -7,7 +7,7 @@ import { exposeDispatchContext } from '../../rpc/methods/orchestration/worker/ob
 import { OrchestrationError } from '../orchestration-error'
 import { liveFederatedHomeAutoReleaseAt } from '../terminal-authority/release/worker-terminal-ownership'
 import type { DispatchContextRow, FederatedDispatchRow } from '../db/orchestration-records'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import {
   callFederatedWorkerShow,
   exposeFederatedWorkerObservation,

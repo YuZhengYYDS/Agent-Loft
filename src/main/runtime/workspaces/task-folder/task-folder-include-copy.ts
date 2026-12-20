@@ -1,7 +1,7 @@
 import { projectFile } from '../../../../shared/project-file-paths'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { parseOrcaYaml } from '../../../../shared/workspace-setup/orca-yaml'
+import { parseOrcaYaml } from '../../../../shared/workspace-setup/loft-yaml'
 import { resolveWorktreeIncludePaths } from '../../../git/worktrees/content-paths/worktree-include-file'
 import { formatWorktreeIncludeCopyWarning } from '../../../ipc/worktrees/linked-paths/worktree-include-copy-budget'
 import { createWorktreeCopiedPaths } from '../../../ipc/worktrees/linked-paths/worktree-symlinks'

@@ -4,7 +4,7 @@ import { readWorkerDock } from '../../../../orchestration/dock/worker-dock-read'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { peerCoordinatorCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 
 const CREATOR_SESSION = '11111111-1111-4111-8111-111111111111'

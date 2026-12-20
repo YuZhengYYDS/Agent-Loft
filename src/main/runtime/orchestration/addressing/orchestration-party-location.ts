@@ -2,7 +2,7 @@ import type { OrchestrationPartyLocationResult } from '../../../../shared/orches
 import {
   parseOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../shared/agent-session/identity/loft-session-address'
 import { isStructuredWorkerHandle } from '../../../../shared/orchestration/workers/structured-worker-handle'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { resolveOrchestrationParty } from './orchestration-party'

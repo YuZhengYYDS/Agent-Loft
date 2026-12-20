@@ -14,7 +14,7 @@ import {
   encodeDeviceProofMessage,
   type DeviceProofPurpose
 } from '../../../../shared/remote-runtime/pairing/device-key-proof'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { SimulatedMobileE2EEV2Peer } from '../../mobile-cloud-relay/testing/simulated-mobile-e2ee-v2-peer'
 import type { MobileDesktopRelayHosts } from '../../mobile-desktop-relay/mobile-desktop-relay-hosts'
 import { RelayedPhoneServers } from '../../mobile-desktop-relay/relayed-phone-servers'

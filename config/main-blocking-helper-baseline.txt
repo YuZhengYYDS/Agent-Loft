@@ -215,7 +215,7 @@
 6 src/main/cli/cli-installer.ts
 1 src/main/cli/installation/cli-command-installation.ts
 4 src/main/cli/installation/cli-install-location.ts
-5 src/main/cli/launchers/linux-bare-orca-dispatcher.ts
+5 src/main/cli/launchers/linux-bare-loft-dispatcher.ts
 14 src/main/cli/launchers/linux-terminal-orca-cli-shim.ts
 1 src/main/cli/launchers/orca-cli-child-path.ts
 1 src/main/cli/launchers/this-app-orca-cli-launcher.ts # resolves this app's CLI launcher once per data folder per run (the Linux packaged shim check), for the MCP agent-file and terminal entries
@@ -314,7 +314,7 @@
 7 src/main/codex/hooks/reconciliation/codex-real-home-hooks-json.ts
 2 src/main/codex/structured/catalog/codex-at-rest-skills-probe.ts
 1 src/main/codex/structured/catalog/codex-model-catalog-probe.ts
-1 src/main/codex/structured/launch/codex-structured-orca-hooks-off.ts
+1 src/main/codex/structured/launch/codex-structured-loft-hooks-off.ts
 3 src/main/codex/structured/session-lifecycle/codex-provider-session-rename.ts
 1 src/main/codex/structured/session-lifecycle/codex-session-account-usage.ts
 1 src/main/codex/structured/session-lifecycle/codex-session-mcp.ts
@@ -326,7 +326,7 @@
 6 src/main/codex/trust/grants/codex-trust-grant-ledger.ts
 6 src/main/codex/trust/hooks/codex-hook-approval-first-write.ts
 13 src/main/codex/trust/hooks/codex-hook-hash-lookup.ts
-11 src/main/codex/trust/hooks/codex-hook-orca-approvals.ts
+11 src/main/codex/trust/hooks/codex-hook-loft-approvals.ts
 11 src/main/codex/trust/hooks/codex-hook-trust-cleanup.ts
 3 src/main/codex/trust/hooks/codex-hook-trust-derivation.ts
 4 src/main/codex/trust/hooks/codex-hook-trust-memo.ts
@@ -574,15 +574,15 @@
 1 src/main/ipc/hooks/register-worktree-hook-file-handlers.ts
 1 src/main/ipc/linear/register-handlers.ts
 6 src/main/ipc/notebook.ts
-4 src/main/ipc/orca-uninstall.ts
+4 src/main/ipc/loft-uninstall.ts
 2 src/main/ipc/plugins/plugin-management-ipc.ts # moved from plugins.ts for lazy IPC loading
 1 src/main/ipc/plugins/plugins.ts # lazy loader references registerPluginManagementHandlers
 3 src/main/ipc/preflight/preflight-command-exec.ts
 1 src/main/ipc/preflight/preflight-local-env.ts
 1 src/main/ipc/preflight/preflight-wsl-agent-detection.ts
 1 src/main/ipc/preflight/preflight-wsl-command.ts
-11 src/main/ipc/profiles/orca-profile-action-handlers.ts # action charges moved from orca-profiles.ts; the module imports on first invoke, so the sync fs helpers never run at boot
-2 src/main/ipc/profiles/orca-profiles.ts # eager list handler reads the profile index once; the action-handler name is only the lazy loader binding
+11 src/main/ipc/profiles/loft-profile-action-handlers.ts # action charges moved from orca-profiles.ts; the module imports on first invoke, so the sync fs helpers never run at boot
+2 src/main/ipc/profiles/loft-profiles.ts # eager list handler reads the profile index once; the action-handler name is only the lazy loader binding
 2 src/main/ipc/pty/delivery/producer-sync.ts
 2 src/main/ipc/pty/delivery/wire-session.ts
 8 src/main/ipc/pty/host-env/assembly.ts
@@ -613,9 +613,9 @@
 2 src/main/ipc/runtime-environments/catalog/runtime-environment-preference.ts
 1 src/main/ipc/runtime-environments/catalog/runtime-environment-removed-transports.ts # one statSync in watchRuntimeEnvironmentRegistry when headless serve installs its registry watch at startup
 2 src/main/ipc/runtime-environments/connections/paired-desktop-account-declaration.ts
-1 src/main/ipc/runtime-environments/managed-orcad/managed-orcad-actions.ts
-1 src/main/ipc/runtime-environments/managed-orcad/orcad-runtime-lifecycle-handlers.ts
-1 src/main/ipc/runtime-environments/managed-orcad/runtime-environment-recipe-vm-wake.ts
+1 src/main/ipc/runtime-environments/managed-loftd/managed-loftd-actions.ts
+1 src/main/ipc/runtime-environments/managed-loftd/loftd-runtime-lifecycle-handlers.ts
+1 src/main/ipc/runtime-environments/managed-loftd/runtime-environment-recipe-vm-wake.ts
 1 src/main/ipc/runtime-environments/mobile-relay/runtime-environment-mobile-relay-hosts.ts
 1 src/main/ipc/runtime-environments/runtime-environments.ts
 1 src/main/ipc/settings/lazy-settings-import-and-app-icon-ipc.ts # app-icon charge moved from settings.ts; the module imports on first invoke, so existsSync never runs at boot
@@ -672,31 +672,31 @@
 7 src/main/managed-data-accounts/credential-capture.ts
 1 src/main/managed-data-accounts/profile-removal.ts
 2 src/main/managed-data-accounts/service.ts
-2 src/main/managed-server/activation/orcad-activation-fence-hold.ts
-15 src/main/managed-server/activation/orcad-activation-lock.ts
-1 src/main/managed-server/activation/orcad-activation-recovery.ts
-3 src/main/managed-server/activation/orcad-exited-own-lock.ts
-5 src/main/managed-server/activation/orcad-held-fence-tokens.ts
-1 src/main/managed-server/activation/orcad-installed-activation.ts
-1 src/main/managed-server/activation/orcad-unchanged-state-rollback.ts # one-shot supervisor boot rollback takes the activation fence through withOrcadActivationLock
-1 src/main/managed-server/install/orcad-local-build-hash.ts
-1 src/main/managed-server/install/orcad-remote-decommission.ts
-6 src/main/managed-server/install/orcad-remote-deploy.ts
-4 src/main/managed-server/install/orcad-remote-install.ts
-1 src/main/managed-server/install/orcad-remote-rollback.ts
-1 src/main/managed-server/lifecycle/orcad-idle-restart-stop.ts # moved from orcad-managed-launch-session.ts with the idle-restart stop (withOrcadActivationLock), now shared with the WSL host relaunch
-4 src/main/managed-server/lifecycle/orcad-managed-auto-update.ts
-1 src/main/managed-server/lifecycle/orcad-managed-runtime-context.ts
-1 src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts
-1 src/main/managed-server/lifecycle/orcad-managed-tunnel-transport.ts
-4 src/main/managed-server/lifecycle/orcad-managed-wake.ts
-1 src/main/managed-server/lifecycle/orcad-runtime-conversion.ts
-1 src/main/managed-server/lifecycle/orcad-runtime-decommission.ts
-3 src/main/managed-server/lifecycle/orcad-runtime-deployment.ts
-3 src/main/managed-server/lifecycle/orcad-runtime-maintenance.ts
-1 src/main/managed-server/lifecycle/orcad-runtime-status.ts
-1 src/main/managed-server/migration/cutover/orcad-unreachable-setup-release.ts
-2 src/main/managed-server/orcad-serve-update-runtime.ts # plain-Node CLI supervisor entrypoint only: re-exports withOrcadActivationLock and the profile maintenance admission a supervisor holds while it restores a snapshot
+2 src/main/managed-server/activation/loftd-activation-fence-hold.ts
+15 src/main/managed-server/activation/loftd-activation-lock.ts
+1 src/main/managed-server/activation/loftd-activation-recovery.ts
+3 src/main/managed-server/activation/loftd-exited-own-lock.ts
+5 src/main/managed-server/activation/loftd-held-fence-tokens.ts
+1 src/main/managed-server/activation/loftd-installed-activation.ts
+1 src/main/managed-server/activation/loftd-unchanged-state-rollback.ts # one-shot supervisor boot rollback takes the activation fence through withOrcadActivationLock
+1 src/main/managed-server/install/loftd-local-build-hash.ts
+1 src/main/managed-server/install/loftd-remote-decommission.ts
+6 src/main/managed-server/install/loftd-remote-deploy.ts
+4 src/main/managed-server/install/loftd-remote-install.ts
+1 src/main/managed-server/install/loftd-remote-rollback.ts
+1 src/main/managed-server/lifecycle/loftd-idle-restart-stop.ts # moved from orcad-managed-launch-session.ts with the idle-restart stop (withOrcadActivationLock), now shared with the WSL host relaunch
+4 src/main/managed-server/lifecycle/loftd-managed-auto-update.ts
+1 src/main/managed-server/lifecycle/loftd-managed-runtime-context.ts
+1 src/main/managed-server/lifecycle/loftd-managed-stale-lock-reclaim.ts
+1 src/main/managed-server/lifecycle/loftd-managed-tunnel-transport.ts
+4 src/main/managed-server/lifecycle/loftd-managed-wake.ts
+1 src/main/managed-server/lifecycle/loftd-runtime-conversion.ts
+1 src/main/managed-server/lifecycle/loftd-runtime-decommission.ts
+3 src/main/managed-server/lifecycle/loftd-runtime-deployment.ts
+3 src/main/managed-server/lifecycle/loftd-runtime-maintenance.ts
+1 src/main/managed-server/lifecycle/loftd-runtime-status.ts
+1 src/main/managed-server/migration/cutover/loftd-unreachable-setup-release.ts
+2 src/main/managed-server/loftd-serve-update-runtime.ts # plain-Node CLI supervisor entrypoint only: re-exports withOrcadActivationLock and the profile maintenance admission a supervisor holds while it restores a snapshot
 3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per orca mcp connect; +2 the saved-values digests, read at launch and after Orca writes the list
 1 src/main/mcp-servers/mcp-host-list-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does; +1 commitBotToolOAuth: Sign in replaces a saved entry that doesn't open on this computer, once per press
 8 src/main/mcp-servers/mcp-host-list.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
@@ -773,101 +773,101 @@
 1 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task-entry.ts
 4 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task.ts
 2 src/main/opencode/transcripts/opencode-transcript-import.ts
-7 src/main/orca-profiles/catalog/other-profile-workspace-catalog.ts
-2 src/main/orca-profiles/catalog/profile-project-presence.ts
-3 src/main/orca-profiles/cloud-auth/account-deletion-service.ts # click-time account deletion reads the profile index once
-11 src/main/orca-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
-1 src/main/orca-profiles/cloud-auth/profile-cloud-auth-status.ts
-3 src/main/orca-profiles/cloud-auth/profile-cloud-capability-refresh.ts
-3 src/main/orca-profiles/cloud-auth/profile-cloud-code-sign-in.ts
-11 src/main/orca-profiles/cloud-auth/profile-cloud-dev-service.ts
-19 src/main/orca-profiles/cloud-auth/profile-cloud-index.ts
-26 src/main/orca-profiles/cloud-auth/profile-cloud-service.ts
-1 src/main/orca-profiles/cloud-console/cloud-console-link.ts # click-time console link reads the profile index once
-2 src/main/orca-profiles/cloud-org/profile-cloud-org-selection.ts
-9 src/main/orca-profiles/cloud-session/profile-cloud-session-commit.ts
-21 src/main/orca-profiles/cloud-session/profile-cloud-session-owner.ts
-6 src/main/orca-profiles/cloud-session/profile-cloud-session-refresh.ts
-6 src/main/orca-profiles/cloud-session/profile-cloud-session-store.ts
-10 src/main/orca-profiles/orca-account-service.ts # +1 openConsole, +2 accountDeletionPreview/Start: click-time actions read the profile index once
-1 src/main/orca-profiles/profile-account-user-id.ts
-21 src/main/orca-profiles/profile-index-store.ts # writeRollingFileBackup replaces copyFileSync (main-sync-fs 12 -> 11)
-1 src/main/orca-profiles/profile-storage-paths.ts
-6 src/main/orca-profiles/project-transfer/profile-active-transfer.ts
-2 src/main/orca-profiles/project-transfer/profile-project-domain-move-intent.ts
-10 src/main/orca-profiles/project-transfer/profile-project-domain-state.ts
-13 src/main/orca-profiles/project-transfer/profile-project-move-intent.ts
-2 src/main/orca-profiles/project-transfer/profile-project-move-record.ts
-15 src/main/orca-profiles/project-transfer/profile-project-state-file.ts
-2 src/main/orca-profiles/project-transfer/profile-project-transfer-migration.ts
-13 src/main/orca-profiles/project-transfer/profile-project-transfer.ts
-2 src/main/orca-profiles/storage/new-profile-state.ts
-3 src/main/orca-profiles/storage/profile-legacy-state-import.ts
-3 src/main/orcad/account-launch/orcad-account-services.ts
-4 src/main/orcad/account-launch/orcad-codex-account-homes.ts
-4 src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts
-2 src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
-3 src/main/orcad/artifact-slots/orcad-artifact-cache-retention.ts
-1 src/main/orcad/artifact-slots/orcad-artifact-identity.ts
-1 src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
-3 src/main/orcad/artifact-slots/orcad-daemon-slot-pins.ts
-3 src/main/orcad/browser-providers/orcad-browser-provider.ts
-1 src/main/orcad/browser-providers/orcad-browser-startup.ts
-7 src/main/orcad/credentials/orcad-plaintext-credential-migration.ts
-7 src/main/orcad/credentials/orcad-secret-key-record.ts
-13 src/main/orcad/credentials/orcad-secret-key-resolution.ts # one-shot orcad startup: adopts the pre-machine-id key record once
-2 src/main/orcad/credentials/orcad-secret-store-startup.ts
-3 src/main/orcad/credentials/orcad-secret-store.ts
-3 src/main/orcad/daemon/orcad-daemon-supervision.ts
-7 src/main/orcad/diagnostics/orcad-health.ts
-1 src/main/orcad/diagnostics/orcad-observability.ts
-2 src/main/orcad/host-lifecycle/idle-exit/orcad-idle-stop-record.ts
-10 src/main/orcad/host-lifecycle/idle-exit/orcad-managed-idle-exit-host.ts
-8 src/main/orcad/host-lifecycle/managed-stop/orcad-completed-stop-receipt.ts
-1 src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-admission.ts
-3 src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-cancellation.ts
-8 src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-command.ts
-14 src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-completion.ts
-3 src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-decision.ts
-4 src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-request.ts
-3 src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts
-5 src/main/orcad/host-lifecycle/orcad-lifecycle.ts
-3 src/main/orcad/host-runtime/orcad-entry.ts
-5 src/main/orcad/host-runtime/orcad-host-adapters.ts
-2 src/main/orcad/host-runtime/orcad-runtime-rpc.ts
-2 src/main/orcad/host-runtime/orcad-session-scanner-idle.ts
-1 src/main/orcad/host-runtime/orcad-speech-services.ts
-2 src/main/orcad/host-runtime/orcad-wsl-host-login-environment.ts
-1 src/main/orcad/instance-lock/orcad-data-root-privacy.ts
-2 src/main/orcad/instance-lock/orcad-instance-lock-hold.ts # journal legacy retirement: <=2 reads of the small (64 KiB-capped) profile lock file per attempt; attempts back off 1m->1h and stop once retired or refused
-14 src/main/orcad/instance-lock/orcad-instance-lock-reclaim.ts
-1 src/main/orcad/instance-lock/orcad-instance-lock-record.ts
-20 src/main/orcad/instance-lock/orcad-instance-lock.ts
-1 src/main/orcad/instance-lock/orcad-lock-clone-machine.ts
-2 src/main/orcad/instance-lock/orcad-lock-holder-locality.ts
-7 src/main/orcad/instance-lock/orcad-process-start-time.ts
-14 src/main/orcad/instance-lock/orcad-stale-lock-reclaim.ts
-1 src/main/orcad/instance-lock/orcad-wsl-holder-release.ts
-2 src/main/orcad/launcher.ts
-10 src/main/orcad/main.ts # +1 one-shot: `--orcad-native-preflight` prints one report and exits; the same node-pty check ran before behind a dynamic import this ratchet could not see
-1 src/main/orcad/migration/orcad-migration-destination-capabilities.ts
-3 src/main/orcad/migration/orcad-migration-wsl-destination.ts
-2 src/main/orcad/native-runtime/node-pty-prebuilt-slot.ts
-2 src/main/orcad/native-runtime/node-pty-precondition.ts
-4 src/main/orcad/native-runtime/orcad-native-preflight.ts # +1 one-shot: evaluateOrcadNativePreflightReport is the `--orcad-native-preflight` probe process's node-pty fallback, moved here from main.ts
-9 src/main/orcad/native-runtime/orcad-runtime-native-preflight.ts
-1 src/main/orcad/orcad-connector.ts
-2 src/main/orcad/profile-state/orcad-host-identity-reset.ts
-3 src/main/orcad/profile-state/orcad-profile-state-startup.ts
-6 src/main/orcad/runtime-launch/orcad-bundled-runtime.ts
-10 src/main/orcad/runtime-launch/orcad-profile-preflight.ts # disposable preflight child only: a staging preflight records the startup qualification around its full check
-2 src/main/orcad/runtime-launch/orcad-startup-qualification.ts # disposable preflight child only: the key is taken before and after the full check
-3 src/main/orcad/runtime-launch/windows-breakaway-launcher.ts
-6 src/main/orcad/serve-startup/orcad-cli-launcher.ts
-3 src/main/orcad/serve-startup/orcad-command-startup.ts
-2 src/main/orcad/serve-startup/orcad-ws-port-policy.ts
-4 src/main/orcad/updates/orcad-remote-updater-staging.ts # user-started update staging and its collector only, never startup or a poll: charged for installOrcadBundle (held-fence token file) and the per-generation daemon probes
-1 src/main/orcad/updates/orcad-terminal-restart-safety.ts # user-started update install only, never startup or a poll: the per-generation daemon probe before the server stops
+7 src/main/loft-profiles/catalog/other-profile-workspace-catalog.ts
+2 src/main/loft-profiles/catalog/profile-project-presence.ts
+3 src/main/loft-profiles/cloud-auth/account-deletion-service.ts # click-time account deletion reads the profile index once
+11 src/main/loft-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
+1 src/main/loft-profiles/cloud-auth/profile-cloud-auth-status.ts
+3 src/main/loft-profiles/cloud-auth/profile-cloud-capability-refresh.ts
+3 src/main/loft-profiles/cloud-auth/profile-cloud-code-sign-in.ts
+11 src/main/loft-profiles/cloud-auth/profile-cloud-dev-service.ts
+19 src/main/loft-profiles/cloud-auth/profile-cloud-index.ts
+26 src/main/loft-profiles/cloud-auth/profile-cloud-service.ts
+1 src/main/loft-profiles/cloud-console/cloud-console-link.ts # click-time console link reads the profile index once
+2 src/main/loft-profiles/cloud-org/profile-cloud-org-selection.ts
+9 src/main/loft-profiles/cloud-session/profile-cloud-session-commit.ts
+21 src/main/loft-profiles/cloud-session/profile-cloud-session-owner.ts
+6 src/main/loft-profiles/cloud-session/profile-cloud-session-refresh.ts
+6 src/main/loft-profiles/cloud-session/profile-cloud-session-store.ts
+10 src/main/loft-profiles/loft-account-service.ts # +1 openConsole, +2 accountDeletionPreview/Start: click-time actions read the profile index once
+1 src/main/loft-profiles/profile-account-user-id.ts
+21 src/main/loft-profiles/profile-index-store.ts # writeRollingFileBackup replaces copyFileSync (main-sync-fs 12 -> 11)
+1 src/main/loft-profiles/profile-storage-paths.ts
+6 src/main/loft-profiles/project-transfer/profile-active-transfer.ts
+2 src/main/loft-profiles/project-transfer/profile-project-domain-move-intent.ts
+10 src/main/loft-profiles/project-transfer/profile-project-domain-state.ts
+13 src/main/loft-profiles/project-transfer/profile-project-move-intent.ts
+2 src/main/loft-profiles/project-transfer/profile-project-move-record.ts
+15 src/main/loft-profiles/project-transfer/profile-project-state-file.ts
+2 src/main/loft-profiles/project-transfer/profile-project-transfer-migration.ts
+13 src/main/loft-profiles/project-transfer/profile-project-transfer.ts
+2 src/main/loft-profiles/storage/new-profile-state.ts
+3 src/main/loft-profiles/storage/profile-legacy-state-import.ts
+3 src/main/loftd/account-launch/loftd-account-services.ts
+4 src/main/loftd/account-launch/loftd-codex-account-homes.ts
+4 src/main/loftd/account-launch/loftd-host-account-launch-env-store.ts
+2 src/main/loftd/account-launch/loftd-wsl-host-claude-profile-refresh.ts
+3 src/main/loftd/artifact-slots/loftd-artifact-cache-retention.ts
+1 src/main/loftd/artifact-slots/loftd-artifact-identity.ts
+1 src/main/loftd/artifact-slots/loftd-artifact-materializer.ts
+3 src/main/loftd/artifact-slots/loftd-daemon-slot-pins.ts
+3 src/main/loftd/browser-providers/loftd-browser-provider.ts
+1 src/main/loftd/browser-providers/loftd-browser-startup.ts
+7 src/main/loftd/credentials/loftd-plaintext-credential-migration.ts
+7 src/main/loftd/credentials/loftd-secret-key-record.ts
+13 src/main/loftd/credentials/loftd-secret-key-resolution.ts # one-shot orcad startup: adopts the pre-machine-id key record once
+2 src/main/loftd/credentials/loftd-secret-store-startup.ts
+3 src/main/loftd/credentials/loftd-secret-store.ts
+3 src/main/loftd/daemon/loftd-daemon-supervision.ts
+7 src/main/loftd/diagnostics/loftd-health.ts
+1 src/main/loftd/diagnostics/loftd-observability.ts
+2 src/main/loftd/host-lifecycle/idle-exit/loftd-idle-stop-record.ts
+10 src/main/loftd/host-lifecycle/idle-exit/loftd-managed-idle-exit-host.ts
+8 src/main/loftd/host-lifecycle/managed-stop/loftd-completed-stop-receipt.ts
+1 src/main/loftd/host-lifecycle/managed-stop/loftd-managed-stop-admission.ts
+3 src/main/loftd/host-lifecycle/managed-stop/loftd-managed-stop-cancellation.ts
+8 src/main/loftd/host-lifecycle/managed-stop/loftd-managed-stop-command.ts
+14 src/main/loftd/host-lifecycle/managed-stop/loftd-managed-stop-completion.ts
+3 src/main/loftd/host-lifecycle/managed-stop/loftd-managed-stop-decision.ts
+4 src/main/loftd/host-lifecycle/managed-stop/loftd-managed-stop-request.ts
+3 src/main/loftd/host-lifecycle/managed-stop/loftd-stop-request-listener.ts
+5 src/main/loftd/host-lifecycle/loftd-lifecycle.ts
+3 src/main/loftd/host-runtime/loftd-entry.ts
+5 src/main/loftd/host-runtime/loftd-host-adapters.ts
+2 src/main/loftd/host-runtime/loftd-runtime-rpc.ts
+2 src/main/loftd/host-runtime/loftd-session-scanner-idle.ts
+1 src/main/loftd/host-runtime/loftd-speech-services.ts
+2 src/main/loftd/host-runtime/loftd-wsl-host-login-environment.ts
+1 src/main/loftd/instance-lock/loftd-data-root-privacy.ts
+2 src/main/loftd/instance-lock/loftd-instance-lock-hold.ts # journal legacy retirement: <=2 reads of the small (64 KiB-capped) profile lock file per attempt; attempts back off 1m->1h and stop once retired or refused
+14 src/main/loftd/instance-lock/loftd-instance-lock-reclaim.ts
+1 src/main/loftd/instance-lock/loftd-instance-lock-record.ts
+20 src/main/loftd/instance-lock/loftd-instance-lock.ts
+1 src/main/loftd/instance-lock/loftd-lock-clone-machine.ts
+2 src/main/loftd/instance-lock/loftd-lock-holder-locality.ts
+7 src/main/loftd/instance-lock/loftd-process-start-time.ts
+14 src/main/loftd/instance-lock/loftd-stale-lock-reclaim.ts
+1 src/main/loftd/instance-lock/loftd-wsl-holder-release.ts
+2 src/main/loftd/launcher.ts
+10 src/main/loftd/main.ts # +1 one-shot: `--orcad-native-preflight` prints one report and exits; the same node-pty check ran before behind a dynamic import this ratchet could not see
+1 src/main/loftd/migration/loftd-migration-destination-capabilities.ts
+3 src/main/loftd/migration/loftd-migration-wsl-destination.ts
+2 src/main/loftd/native-runtime/node-pty-prebuilt-slot.ts
+2 src/main/loftd/native-runtime/node-pty-precondition.ts
+4 src/main/loftd/native-runtime/loftd-native-preflight.ts # +1 one-shot: evaluateOrcadNativePreflightReport is the `--orcad-native-preflight` probe process's node-pty fallback, moved here from main.ts
+9 src/main/loftd/native-runtime/loftd-runtime-native-preflight.ts
+1 src/main/loftd/loftd-connector.ts
+2 src/main/loftd/profile-state/loftd-host-identity-reset.ts
+3 src/main/loftd/profile-state/loftd-profile-state-startup.ts
+6 src/main/loftd/runtime-launch/loftd-bundled-runtime.ts
+10 src/main/loftd/runtime-launch/loftd-profile-preflight.ts # disposable preflight child only: a staging preflight records the startup qualification around its full check
+2 src/main/loftd/runtime-launch/loftd-startup-qualification.ts # disposable preflight child only: the key is taken before and after the full check
+3 src/main/loftd/runtime-launch/windows-breakaway-launcher.ts
+6 src/main/loftd/serve-startup/loftd-cli-launcher.ts
+3 src/main/loftd/serve-startup/loftd-command-startup.ts
+2 src/main/loftd/serve-startup/loftd-ws-port-policy.ts
+4 src/main/loftd/updates/loftd-remote-updater-staging.ts # user-started update staging and its collector only, never startup or a poll: charged for installOrcadBundle (held-fence token file) and the per-generation daemon probes
+1 src/main/loftd/updates/loftd-terminal-restart-safety.ts # user-started update install only, never startup or a poll: the per-generation daemon probe before the server stops
 1 src/main/persistence/atomic-snapshot-writer.ts # quit-time writeSync: renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 5)
 7 src/main/persistence/loading-store/profile-loading/loaded-state-parsing.ts
 2 src/main/persistence/loading-store/profile-loading/prepare-loaded-terminal-settings.ts
@@ -877,23 +877,23 @@
 2 src/main/persistence/loading-store/workspace-sessions/session-snapshot-operations.ts
 1 src/main/persistence/loading-store/workspace-sessions/terminal-session-cleanup.ts
 2 src/main/persistence/loading-store/workspace-sessions/workspace-session-snapshot-publication.ts
-5 src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-install-persistence.ts
-10 src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-installers.ts
-26 src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-staging.ts
-6 src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-staged-file.ts
-1 src/main/persistence/migrating-orcad-catalog/catalog-commit/orcad-staged-automation-run-history.ts
-6 src/main/persistence/migrating-orcad-catalog/cutover-journals/migration-journal-directory.ts
-1 src/main/persistence/migrating-orcad-catalog/cutover-journals/orcad-migration-cutover-journal.ts
-21 src/main/persistence/migrating-orcad-catalog/orcad-catalog-import.ts
-2 src/main/persistence/migrating-orcad-catalog/source/catalog/orcad-source-export.ts
-1 src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-cleanup.ts
-5 src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-retention.ts
-4 src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-state.ts
-1 src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session.ts
-14 src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-scrollback-snapshot-transfer.ts
-16 src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-shell-history-installer.ts
-1 src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer.ts
-3 src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store.ts
+5 src/main/persistence/migrating-loftd-catalog/blob-transfer/loftd-migration-blob-install-persistence.ts
+10 src/main/persistence/migrating-loftd-catalog/blob-transfer/loftd-migration-blob-installers.ts
+26 src/main/persistence/migrating-loftd-catalog/blob-transfer/loftd-migration-blob-staging.ts
+6 src/main/persistence/migrating-loftd-catalog/blob-transfer/loftd-migration-staged-file.ts
+1 src/main/persistence/migrating-loftd-catalog/catalog-commit/loftd-staged-automation-run-history.ts
+6 src/main/persistence/migrating-loftd-catalog/cutover-journals/migration-journal-directory.ts
+1 src/main/persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal.ts
+21 src/main/persistence/migrating-loftd-catalog/loftd-catalog-import.ts
+2 src/main/persistence/migrating-loftd-catalog/source/catalog/loftd-source-export.ts
+1 src/main/persistence/migrating-loftd-catalog/source/scrollback/loftd-source-scrollback-cleanup.ts
+5 src/main/persistence/migrating-loftd-catalog/source/scrollback/loftd-source-scrollback-retention.ts
+4 src/main/persistence/migrating-loftd-catalog/source/scrollback/loftd-source-scrollback-state.ts
+1 src/main/persistence/migrating-loftd-catalog/source/sessions/loftd-source-workspace-session.ts
+14 src/main/persistence/migrating-loftd-catalog/terminal-history/loftd-scrollback-snapshot-transfer.ts
+16 src/main/persistence/migrating-loftd-catalog/terminal-history/loftd-shell-history-installer.ts
+1 src/main/persistence/migrating-loftd-catalog/terminal-history/loftd-terminal-history-installer.ts
+3 src/main/persistence/migrating-loftd-catalog/terminal-history/loftd-terminal-restore-hint-store.ts
 1 src/main/persistence/moving-wsl-projects/cutover-recovery/wsl-move-cutover-journal.ts
 1 src/main/persistence/moving-wsl-projects/cutover-recovery/wsl-move-owed-host-aborts.ts
 1 src/main/persistence/moving-wsl-projects/desktop-state/wsl-move-desktop-rewrite-registry.ts
@@ -1057,7 +1057,7 @@
 1 src/main/runtime/client/settings/runtime-client-settings.ts
 3 src/main/runtime/construction/desktop-workspace-services.ts
 1 src/main/runtime/files/file-reads.ts
-1 src/main/runtime/files/paths/orca-runtime-read-kitty-file.ts
+1 src/main/runtime/files/paths/loft-runtime-read-kitty-file.ts
 1 src/main/runtime/files/staged-file-saves.ts
 16 src/main/runtime/host-instance-identity.ts
 1 src/main/runtime/hosts/platform-probe/host-descriptor.ts
@@ -1069,8 +1069,8 @@
 1 src/main/runtime/mobile-cloud-relay/desktop-relay-service.ts
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
 4 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
-2 src/main/runtime/orca-runtime-bots.ts
-1 src/main/runtime/orca-runtime.ts
+2 src/main/runtime/loft-runtime-bots.ts
+1 src/main/runtime/loft-runtime.ts
 1 src/main/runtime/orchestration/crew/orchestration-projection-debt.ts # scoped revision and the existing TEMP debt share a read
 16 src/main/runtime/orchestration/db/attach-orchestration-db-methods.ts
 17 src/main/runtime/orchestration/db/cache-revisions/orchestration-cache-revisions.ts # one-time install and scoped cache reads, with the moved TEMP debt query needed separately only on fallback
@@ -1104,7 +1104,7 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v40.ts
 4 src/main/runtime/orchestration/db/schema/migrate.ts
 10 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
-1 src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts
+1 src/main/runtime/orchestration/db/schema/structured-worker-loft-session-backfill.ts
 1 src/main/runtime/orchestration/db/schema/worker-dock-schema.ts # one backfill transaction when the worker dock tables are first installed at database open; later dock facts are written by triggers inside lifecycle statements that were already synchronous
 9 src/main/runtime/orchestration/db/tasks/task-status-transition.ts
 2 src/main/runtime/orchestration/db/tasks/task-store.ts
@@ -1157,7 +1157,7 @@
 1 src/main/runtime/rpc/methods/host-management/managed-runtime-install.ts
 1 src/main/runtime/rpc/methods/mcp-servers-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 2 src/main/runtime/rpc/methods/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
-1 src/main/runtime/rpc/methods/orcad/orcad-migration.ts
+1 src/main/runtime/rpc/methods/loftd/loftd-migration.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/bot-request-outcome.ts # one savepoint per dropped question, around orchestration DB writes that were already synchronous, so the read and its take commit together
 2 src/main/runtime/rpc/methods/orchestration/messaging/bot-request-sender-notice.ts # one savepoint around orchestration DB writes that were already synchronous, so an answer or notice and its mail commit together
 1 src/main/runtime/rpc/methods/orchestration/messaging/check-mail-reconciliation.ts
@@ -1412,15 +1412,15 @@
 2 src/main/wsl/host-lifecycle/wsl-host-removal.ts
 1 src/main/wsl/host-lifecycle/wsl-host-uninstall-server-stop.ts
 1 src/main/wsl/host-lifecycle/wsl-hosts-policy-live-update.ts
-1 src/main/wsl/orcad/wsl-orcad-account-facts.ts # per connect of a pinned host: one default-user wsl.exe transport; its only sync step is the cached wsl.exe existsSync
-1 src/main/wsl/orcad/wsl-orcad-active-probe.ts
-2 src/main/wsl/orcad/wsl-orcad-connection.ts
-6 src/main/wsl/orcad/wsl-orcad-deploy.ts
-1 src/main/wsl/orcad/wsl-orcad-failed-install-removal.ts
-2 src/main/wsl/orcad/wsl-orcad-host-transport.ts
-5 src/main/wsl/orcad/wsl-orcad-instance-adoption.ts
-1 src/main/wsl/orcad/wsl-orcad-liveness-wiring.ts
-1 src/main/wsl/orcad/wsl-orcad-pairing-repair.ts
+1 src/main/wsl/loftd/wsl-loftd-account-facts.ts # per connect of a pinned host: one default-user wsl.exe transport; its only sync step is the cached wsl.exe existsSync
+1 src/main/wsl/loftd/wsl-loftd-active-probe.ts
+2 src/main/wsl/loftd/wsl-loftd-connection.ts
+6 src/main/wsl/loftd/wsl-loftd-deploy.ts
+1 src/main/wsl/loftd/wsl-loftd-failed-install-removal.ts
+2 src/main/wsl/loftd/wsl-loftd-host-transport.ts
+5 src/main/wsl/loftd/wsl-loftd-instance-adoption.ts
+1 src/main/wsl/loftd/wsl-loftd-liveness-wiring.ts
+1 src/main/wsl/loftd/wsl-loftd-pairing-repair.ts
 1 src/main/zcode/hook-config-json.ts # the .bak is read only when a crash NUL-filled the hook config (#53927)
 7 src/main/zcode/hook-service.ts # zcode-app-cli setting.json is read on the same one-shot startup, toggle and uninstall paths as config.json
 3 src/main/zcode/zcode-plan-credential-commands.ts
@@ -1451,7 +1451,7 @@
 1 src/shared/agent-launch/plugins/opencode/opencode-startup-prompt-install.ts
 3 src/shared/agent-launch/plugins/opencode/opencode-tui-config-registration.ts
 10 src/shared/agent-launch/plugins/opencode/opencode-tui-plugin-install.ts
-4 src/shared/plugins/declarative/testing/orca-testing.ts
+4 src/shared/plugins/declarative/testing/loft-testing.ts
 7 src/shared/remote-runtime/e2ee/node/remote-runtime-e2ee-v2-host-latch.ts
 4 src/shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-doctor.ts
 4 src/shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-runner.ts
@@ -1461,7 +1461,7 @@
 6 src/shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-write-ahead-store.ts
 1 src/shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-workspace-runtime.ts
 2 src/shared/remote-runtime/host-store/runtime-e2ee-keypair-file.ts
-3 src/shared/remote-runtime/host-store/runtime-environment-managed-orcad-operations.ts
+3 src/shared/remote-runtime/host-store/runtime-environment-managed-loftd-operations.ts
 2 src/shared/remote-runtime/host-store/runtime-environment-resume-pairing-operations.ts
 2 src/shared/remote-runtime/host-store/runtime-environment-sidecar.ts
 4 src/shared/remote-runtime/host-store/runtime-environment-store-command.ts

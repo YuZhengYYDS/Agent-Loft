@@ -2,7 +2,7 @@ import { sliceAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow } from '../orchestration-records'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { DISPATCH_CONTEXT_COLUMNS } from '../row-column-lists'
 
 // A starting Dispatch names its terminal only in its start options until its authority attaches.

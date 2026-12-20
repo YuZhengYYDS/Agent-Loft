@@ -2,13 +2,13 @@ const { execFileSync } = require('node:child_process')
 const { basename, resolve } = require('node:path')
 const {
   ORCAD_TEMPLATE_MANIFEST_FILENAME
-} = require('../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts')
+} = require('../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
 const {
   isOrcadTemplateRequired
-} = require('../../orcad-distribution/template/packaged-orcad-template.cjs')
+} = require('../../loftd-distribution/template/packaged-loftd-template.cjs')
 const {
   listOrcadTemplateResourcePaths
-} = require('../../orcad-distribution/template/verify-packaged-orcad-template.cjs')
+} = require('../../loftd-distribution/template/verify-packaged-loftd-template.cjs')
 
 const ORCAD_TEMPLATE_MANIFEST_ARCHIVE_PATH = `resources/orcad-template/${ORCAD_TEMPLATE_MANIFEST_FILENAME}`
 

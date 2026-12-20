@@ -1,7 +1,7 @@
 /** R38: which moved projects' folders a replaced distro still has, read through its running host. */
 import { Readable } from 'node:stream'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
-import { createWslOrcadHostTransport } from '../../wsl/orcad/wsl-orcad-host-transport'
+import { createWslOrcadHostTransport } from '../../wsl/loftd/wsl-loftd-host-transport'
 
 const CHECK_TIMEOUT_MS = 15_000
 

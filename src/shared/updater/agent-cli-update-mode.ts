@@ -1,6 +1,6 @@
-import { MAX_CLOCK_ROLLBACK_TOLERANCE_MS } from '../orca-profiles/orca-managed-auth-gate'
-import { getGoverningTeamCapabilities } from '../orca-profiles/orca-cloud-team-policy'
-import type { OrcaProfileAuthStatus } from '../orca-profiles/orca-profiles'
+import { MAX_CLOCK_ROLLBACK_TOLERANCE_MS } from '../loft-profiles/loft-managed-auth-gate'
+import { getGoverningTeamCapabilities } from '../loft-profiles/loft-cloud-team-policy'
+import type { OrcaProfileAuthStatus } from '../loft-profiles/loft-profiles'
 
 export type AgentCliUpdateMode = 'off' | 'remind' | 'auto'
 

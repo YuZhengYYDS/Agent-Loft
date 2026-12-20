@@ -4,8 +4,8 @@ import { stripReceiptToken } from '../../../../ipc/runtime-environments/status/r
 import {
   startOrcadSchedulers,
   orcadSchedulersKeepHostBusy
-} from '../../../../orcad/host-runtime/orcad-schedulers'
-import * as paths from '../../../../orca-profiles/profile-storage-paths'
+} from '../../../../loftd/host-runtime/loftd-schedulers'
+import * as paths from '../../../../loft-profiles/profile-storage-paths'
 import { prepareAgentCliConsent } from '../../../../agent-cli-update/agent-cli-consent'
 import { desktopRuntimeDispatchOptions } from '../../../../ipc/runtime-client/desktop-renderer-runtime-capabilities'
 import { RpcDispatcher } from '../../dispatcher'
@@ -16,14 +16,14 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { createDefaultLocalOrcaProfile } from '../../../../../shared/orca-profiles/orca-profiles'
+import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { createDefaultLocalOrcaProfile } from '../../../../../shared/loft-profiles/loft-profiles'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { createAgentCliAutoUpdate } from '../../../../agent-cli-update/agent-cli-auto-update'
 import {
   getActiveAgentCliPolicy,
   initializeActiveTeamProfile
-} from '../../../../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../../../../loft-profiles/cloud-auth/active-team-capabilities'
 import {
   closeTestStores,
   createStore,
@@ -33,11 +33,11 @@ import {
   registerAgentCliConsent,
   unregisterAgentCliConsent
 } from '../../../host-runtime-capabilities'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import type { RpcContext } from '../../core'
 import { AGENT_CLI_UPDATE_METHODS } from './agent-cli-update'
 
-vi.mock('../../../../orcad/host-runtime/orcad-automations', () => ({
+vi.mock('../../../../loftd/host-runtime/loftd-automations', () => ({
   startOrcadAutomations: vi.fn(),
   orcadAutomationsKeepHostBusy: () => false
 }))

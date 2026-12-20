@@ -2,7 +2,7 @@
 import { isGoogleTrigger } from '../../shared/automation-google-triggers'
 import type { AutomationService } from '../automations/automation-service'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { GoogleTriggerChecker } from './google-trigger-checker'
 
 const TICK_MS = 60_000

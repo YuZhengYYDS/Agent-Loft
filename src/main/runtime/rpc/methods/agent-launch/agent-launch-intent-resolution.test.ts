@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { resolveUnlaunchedIntent } from './agent-launch-intent-resolution'
 
 function resolveWithDisabled(disabledTuiAgents: string[], params: Partial<AgentLaunchParams>) {

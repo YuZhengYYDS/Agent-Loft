@@ -23,7 +23,7 @@ import { dispatchDelivery, type SendDelivery } from '../connector-cloud/connecto
 import { fakeMachine, fakeSeam } from '../connector-cloud/fake-connector-seam.test-fixture'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { actAsBot, type ConnectorActError } from '../runtime/rpc/methods/connector-act'
 import { wakingMessageRef } from '../runtime/rpc/methods/connector-react'
 import { readBotTurnStart } from '../runtime/rpc/methods/orchestration/messaging/bot-turn-origin'

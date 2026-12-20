@@ -8,16 +8,16 @@ import {
   type ElectronApplication,
   type Page
 } from '@stablyai/playwright-test'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/loft-app'
 import { TEST_REPO_PATH_FILE } from './global-setup'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loft-restart'
 import { closeElectronAppForE2E } from './helpers/electron-process-shutdown'
 import { createElectronHomeIsolation } from './helpers/electron-home-isolation'
 import {
   cleanPackagedInheritedEnv,
   packagedExecutable,
   packagedExecutableMissing
-} from './helpers/packaged-old-orca'
+} from './helpers/packaged-old-loft'
 import {
   countVisibleTerminalPanes,
   splitActiveTerminalPane,

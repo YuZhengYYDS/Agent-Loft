@@ -1,6 +1,6 @@
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeTerminalPromptDelivery } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import type { CarriedWorkerPromptReadiness } from '../../../../../../terminal/wait/carried-worker-prompt-readiness'
 import type { TerminalReadinessCreation } from '../../../../../../terminal/wait/launched-agent-composer-readiness'

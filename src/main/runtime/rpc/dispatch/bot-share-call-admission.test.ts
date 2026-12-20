@@ -19,7 +19,7 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import type { BotShareCallerScope } from '../callers/rpc-caller-scope'
 import {
   BOT_SHARE_SCOPED_METHODS,

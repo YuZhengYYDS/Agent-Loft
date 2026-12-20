@@ -8,7 +8,7 @@ import type {
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnOutcome } from '../../shared/agent-status/lifecycle/agent-turn-outcome'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { BOT_GROUP_METHODS } from '../runtime/rpc/methods/bot-groups'
 import { completedGroupReplies } from './bot-group-completed-replies'
 import { readBotGroup } from './bot-group-delivery'

@@ -4,7 +4,7 @@
 
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
 import { botRequestRecord } from './bot-request-record'
 import { ensureSenderRecords, tellSender, tellSenderNotStarted } from './bot-request-sender-notice'
@@ -27,7 +27,7 @@ import { alertBotSideChatFailure } from '../../../../../bots/bot-side-chat-failu
 import { failureNamingHostCap } from './turn-host-cap-refusal'
 import { chatHandles, sessionMailboxes } from './bot-status-waiting-ask'
 import { hasDeliverableFollowUpMail } from '../../../../orchestration/mailbox/questions/question-reconcile'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import { botChatWorking, closeEndedHandoffs } from './bot-handoff-end'
 import { LEGACY_SESSION_ADDRESS } from '../../../../../../shared/legacy/orca-persisted-names'
 

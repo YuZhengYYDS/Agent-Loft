@@ -22,7 +22,7 @@ import {
 } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-bot-holds'
 import { WorkspaceCleanupScanCancelledError } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { readBotOrchestrationSnapshotOffThread } from './workspace-cleanup-bot-orchestration'
 import { readWorkspaceCleanupRunHistory } from './workspace-cleanup-run-history'

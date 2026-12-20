@@ -68,7 +68,7 @@ import {
 import { installPtyTerminalAttentionIpcHandler } from '../pty/ipc/terminal-attention'
 import { assertResourceViewVisible } from '../../window/visibility/resource-view-admission'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { createBackendRuntimeForwarder } from './backend-runtime-forwarding'
 import { createBackendTerminalForwarder } from './backend-terminal-forwarding'
 

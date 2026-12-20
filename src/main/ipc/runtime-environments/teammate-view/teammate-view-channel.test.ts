@@ -55,7 +55,7 @@ import {
   TerminalStreamOpcode
 } from '../../../../shared/terminal/stream/terminal-stream-protocol'
 import { typedByOf } from '../../../runtime/rpc/callers/rpc-caller-typed-by'
-import { botMessageTypist } from '../../../bots/bot-typed-in-orca'
+import { botMessageTypist } from '../../../bots/bot-typed-in-loft'
 import { dispatchStarterOf } from '../../../bots/team-share/dispatch-starter'
 import {
   itemsSeenOf,

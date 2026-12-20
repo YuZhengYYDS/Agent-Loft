@@ -5,7 +5,7 @@ import {
   sessionCallerOf,
   type OrchestrationEntryCaller
 } from '../../../../orchestration/addressing/orchestration-caller-identity'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import { orchestrationCallerIdentity } from './run-scope'
 import { runtimeChatHost } from '../../../../../external-conversations/external-conversation-chat'
 

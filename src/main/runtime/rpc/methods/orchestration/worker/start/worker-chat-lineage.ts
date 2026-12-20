@@ -6,7 +6,7 @@ import {
   type OrchestrationEntryCaller
 } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../loft-runtime'
 import { resolveDispatchCreator } from '../../runs/dispatch-creator'
 import {
   decideWorkerStartMode,

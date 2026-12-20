@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
 
 // Keyed by runtime: desktop main and orcad each own one runner for their own repos.

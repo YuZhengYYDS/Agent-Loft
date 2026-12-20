@@ -6,7 +6,7 @@ import { structuredAgentSessionPayloadFingerprint } from '../../../shared/agent-
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { mintAgentSessionOperationId } from '../../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { rpcCallerOperationKey } from '../../runtime/rpc/callers/rpc-caller-identity'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import {
   AUTOMATION_AGENT_CALLER,
   automationRunOperationId

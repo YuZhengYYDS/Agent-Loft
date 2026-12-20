@@ -26,7 +26,7 @@ import {
 import { getPtyIdForPaneKey } from '../ipc/pty/pane/key-state'
 import type { Store } from '../persistence/loading-store/store'
 import { bindAgentAwakeToHookStatus } from '../power/agent-awake-hook-status-binding'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { registerLazyBackendIpcGroup } from './backend-core-ipc-host'
 import type { BackendExposedCoreServices } from './core-runtime'
 import type { BackendServiceCleanup } from './service-composition'

@@ -7,7 +7,7 @@ import {
   isStructuredAgentSessionToolAction,
   structuredAgentSessionToolCallBlock
 } from '../../../shared/agent-session/view/messages/structured-agent-session-tool-call-block'
-import { nativeChatStatusRequestOutcome } from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
+import { nativeChatStatusRequestOutcome } from '../../../shared/native-chat/transcript/continuation/native-chat-loft-stop-cut'
 import { structuredAgentSessionStatusStartedAt } from '../../../shared/agent-session/view/structured-agent-session-status-started-at'
 import {
   AGENT_STATUS_TOOL_INPUT_MAX_LENGTH,

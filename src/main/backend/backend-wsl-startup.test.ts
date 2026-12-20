@@ -49,29 +49,29 @@ vi.mock('../persistence/profile-state/startup/profile-state-startup-authority', 
     return { store: {}, backend: 'sqlite', classification: 'established', migrated: false }
   }
 }))
-vi.mock('../orca-profiles/profile-index-store', () => ({
+vi.mock('../loft-profiles/profile-index-store', () => ({
   ensureActiveOrcaProfile: () => ({ profile: { id: 'p1' }, dataFile: 'd', stateDatabaseFile: 's' })
 }))
-vi.mock('../orca-profiles/cloud-auth/initialize-team-capabilities', () => ({
+vi.mock('../loft-profiles/cloud-auth/initialize-team-capabilities', () => ({
   initializeTeamCapabilities: async () => undefined
 }))
-vi.mock('../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../loft-profiles/profile-storage-paths', () => ({
   initOrcaProfilePaths: () => {},
   getProfileUserDataPath: () => '/profiles'
 }))
 vi.mock('../ssh/host-keys/ssh-host-key-store', () => ({ initSshHostKeyStoreFile: () => {} }))
-vi.mock('../managed-server/activation/orcad-held-fence-tokens', () => ({
+vi.mock('../managed-server/activation/loftd-held-fence-tokens', () => ({
   initOrcadHeldFenceTokenFile: () => {}
 }))
-vi.mock('../orcad/profile-state/orcad-profile-state-telemetry', () => ({
+vi.mock('../loftd/profile-state/loftd-profile-state-telemetry', () => ({
   emitOrcadProfileStateAuthoritySelected: () => {}
 }))
-vi.mock('../orcad/orcad-served-profile', () => ({ recordOrcadServedProfile: () => {} }))
+vi.mock('../loftd/loftd-served-profile', () => ({ recordOrcadServedProfile: () => {} }))
 
 import {
   createOrcadProfileStateStartup,
   setDesktopCoreWslStartup
-} from '../orcad/profile-state/orcad-profile-state-startup'
+} from '../loftd/profile-state/loftd-profile-state-startup'
 import { createBackendWslStartup } from './backend-wsl-startup'
 
 const progress = (stage: string): void => {

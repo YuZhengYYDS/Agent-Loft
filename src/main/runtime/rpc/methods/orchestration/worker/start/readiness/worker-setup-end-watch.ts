@@ -3,7 +3,7 @@ import {
   SETUP_FAILED_MESSAGE_PREFIX,
   SETUP_WAIT_TIMEOUT_MESSAGE
 } from '../../../../../../../../shared/agent-launch/startup/setup-agent-sequencing'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 
 export type SetupEnd = { at: number; failed: boolean }
 

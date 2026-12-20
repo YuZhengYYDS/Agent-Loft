@@ -8,7 +8,7 @@ import type {
   AgentJournalSubmission
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { isRunningAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { personSendsOf, typedInOrcaByPerson, type PersonSends } from './bot-typed-in-orca'
+import { personSendsOf, typedInOrcaByPerson, type PersonSends } from './bot-typed-in-loft'
 import { isRootTurnRecord, turnMessages } from './bot-turn-messages'
 import { askedInThread } from '../external-conversations/external-conversation-leave-eligibility'
 import { readAutomationRunMessage } from '../../shared/automations/automation-run-message'

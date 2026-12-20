@@ -15,7 +15,7 @@ import { currentOnOlderHosts } from './worker-dock-older-host-roster'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../../shared/agent-session/identity/loft-session-address'
 
 type State = {
   snapshot: WorkerDockSnapshot | null

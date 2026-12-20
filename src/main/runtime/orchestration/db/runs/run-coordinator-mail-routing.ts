@@ -1,7 +1,7 @@
 import type Database from '../../../../sqlite/sync-database'
 import type { OrchestrationDb } from '../orchestration-db'
-import { currentRunCoordinatorSessionAddressSql } from './run-coordinator-orca-session'
-import { MAILBOX_BINDINGS_SQL, orcaSessionIdOfAddressSql } from '../orca-session-address-sql'
+import { currentRunCoordinatorSessionAddressSql } from './run-coordinator-loft-session'
+import { MAILBOX_BINDINGS_SQL, orcaSessionIdOfAddressSql } from '../loft-session-address-sql'
 import { resetRunMailboxAudienceCache } from '../messages/run-mailbox-audience-cache'
 
 /** Mail to an active Dispatch assignee's address in the same Run is that worker's, not coordinator mail. */

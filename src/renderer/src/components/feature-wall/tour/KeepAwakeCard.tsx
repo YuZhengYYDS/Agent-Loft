@@ -6,8 +6,8 @@ import {
 } from '../../settings/agents/behavior/agent-awake-copy'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useTranslate } from '@/i18n/use-translate'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { useOrcaTeamFeatureBlocked } from '@/lib/loft-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import {
   computerAwakeSettingsForMode,
   normalizeComputerAwakeMode

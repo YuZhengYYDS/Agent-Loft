@@ -42,7 +42,7 @@ const binaryFileName = isReleaseAsset
   ? `orca-runtime-${process.platform}-${process.arch}${exeSuffix}`
   : `orca-runtime${exeSuffix}`
 const runtimeBinPath = join(outDir, binaryFileName)
-const entryPoint = join(ROOT, 'config/scripts/desktop-build/orca-runtime-bun-entry.ts')
+const entryPoint = join(ROOT, 'config/scripts/desktop-build/loft-runtime-bun-entry.ts')
 
 const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 

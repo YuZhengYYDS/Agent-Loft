@@ -1,8 +1,8 @@
 /** WSL hosts whose orcad said it stopped idle (#46567): held down until a user's wake. */
 import { clearRuntimeEnvironmentContactLoss } from '../../ipc/runtime-environments/status/runtime-environment-contact-loss'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
-import { defaultWslOrcadEnvironmentId } from '../orcad/wsl-orcad-environment-id'
+import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
+import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
+import { defaultWslOrcadEnvironmentId } from '../loftd/wsl-loftd-environment-id'
 
 // orcad arms its 15 s shutdown deadline before it sends the idle-stop close, so the old process
 // is gone at most this long after that close; a wake waits out only what is left of it.

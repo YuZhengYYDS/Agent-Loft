@@ -13,7 +13,7 @@ import type {
   ProjectSecretBindingSummary,
   ProjectSecretCheckEntry
 } from '../../../../../../shared/project/secrets/project-secret-types'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { OrcaHooks } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {

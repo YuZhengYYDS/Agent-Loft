@@ -3,7 +3,7 @@ import { CONNECT_ACCOUNT_CHANGED } from '../../shared/connectors/connector-cloud
 import { RemoteRuntimeClientError } from '../../shared/remote-runtime/remote-runtime-client-error'
 import type { RuntimeRequestGuard } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { mainSessionFetch } from '../network/main-session-fetch'
-import { getActiveOrcaSessionAccount } from '../orca-profiles/cloud-auth/active-team-capabilities'
+import { getActiveOrcaSessionAccount } from '../loft-profiles/cloud-auth/active-team-capabilities'
 import { isBackgroundRefreshSuspended } from '../power/system-power-lifecycle'
 import {
   requestConnector,

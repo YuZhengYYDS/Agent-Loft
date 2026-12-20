@@ -10,7 +10,7 @@ import { agentHookServer } from '../../../../agent-hooks/server/agent-hook-serve
 import {
   formatOrcaSessionAddress,
   type OrcaSessionAddress
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/loft-session-address'
 import {
   TerminalAgentId,
   TerminalHandle,

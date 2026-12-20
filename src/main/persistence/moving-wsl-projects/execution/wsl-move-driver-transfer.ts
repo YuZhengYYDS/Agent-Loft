@@ -3,8 +3,8 @@
  * the scrollback snapshots and blobs, then ask for the commit. Each step is journaled before the
  * next starts, and the commit is requested only from `blobs-transferred` (#29825's contract).
  */
-import type { OrcadMigrationBlobDescriptor } from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
-import type { OrcadMigrationCatalogState } from '../../../../shared/orcad-migration/orcad-migration-manifest'
+import type { OrcadMigrationBlobDescriptor } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
+import type { OrcadMigrationCatalogState } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import type {
   WslMoveCutover,
   WslMoveCutoverPhase
@@ -12,9 +12,9 @@ import type {
 import {
   transferOrcadMigrationBlobs,
   type OrcadMigrationBlobSource
-} from '../../../managed-server/migration/transfers/orcad-migration-blob-coordinator'
-import { resolveDurableOrcadCatalogMutation } from '../../../managed-server/migration/cutover/orcad-catalog-durable-mutation'
-import { transferOrcadMigrationSnapshots } from '../../../managed-server/migration/transfers/orcad-migration-snapshot-coordinator'
+} from '../../../managed-server/migration/transfers/loftd-migration-blob-coordinator'
+import { resolveDurableOrcadCatalogMutation } from '../../../managed-server/migration/cutover/loftd-catalog-durable-mutation'
+import { transferOrcadMigrationSnapshots } from '../../../managed-server/migration/transfers/loftd-migration-snapshot-coordinator'
 import { writeWslMoveCutover } from '../cutover-recovery/wsl-move-cutover-journal'
 import type { WslMoveDriverDeps, WslMoveHost } from './wsl-move-driver-ports'
 import type { WslMoveManifestExport } from '../manifest-scope/wsl-move-manifest-export'

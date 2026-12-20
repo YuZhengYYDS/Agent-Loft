@@ -1,5 +1,5 @@
 import type { LocalGitExecOptions } from '../../../git/refs/resolution/repo-default-base-ref'
-import { runOrcaWorktreeMutation } from '../../../ipc/worktrees/listing/orca-worktree-mutation-echo'
+import { runOrcaWorktreeMutation } from '../../../ipc/worktrees/listing/loft-worktree-mutation-echo'
 import type { GitPushTarget, GitWorktreeInfo } from '../../../../shared/worktree/types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { resolveCreatedWorktree } from '../../../ipc/worktrees/creation/created-worktree-reconciliation'

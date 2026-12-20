@@ -1,8 +1,8 @@
 // The glibc 2.17 lane builds and smokes native slots; it does not run the server tests.
 export const NATIVE_COMPAT_ENTRY_POINTS = [
-  'config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs',
-  'config/scripts/orcad-distribution/prebuilds/orcad-prebuild-smoke.mjs',
-  'config/scripts/orcad-distribution/prebuilds/orcad-prebuild-smoke-child.cjs',
+  'config/scripts/loftd-distribution/prebuilds/build-loftd-prebuilds.mjs',
+  'config/scripts/loftd-distribution/prebuilds/loftd-prebuild-smoke.mjs',
+  'config/scripts/loftd-distribution/prebuilds/loftd-prebuild-smoke-child.cjs',
   // createRequire and the smoke subprocess do not expose these edges to esbuild.
   'config/scripts/native-build/node-addons/node-pty-job-ownership.cjs',
   'config/scripts/native-build/linux/verify-linux-glibc-floor.cjs'

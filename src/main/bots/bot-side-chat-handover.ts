@@ -5,12 +5,12 @@ import {
   formatOrcaSessionAddress,
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+} from '../../shared/agent-session/identity/loft-session-address'
 import { botHome, botHomeOfSession, type BotHomeOf } from '../../shared/bots/bot-home-of'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
-import { BOT_SIDE_CHAT_NOTICE_SENDER } from '../runtime/orchestration/db/messages/message-orca-provenance'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { BOT_SIDE_CHAT_NOTICE_SENDER } from '../runtime/orchestration/db/messages/message-loft-provenance'
 import { handOverCoordinatorChatRuns } from '../runtime/orchestration/db/runs/run-coordinator-handover'
 import { isBotBackgroundRun } from './bot-background-run-records'
 import { botHomeOfChat } from './bot-conversation-acts-for'

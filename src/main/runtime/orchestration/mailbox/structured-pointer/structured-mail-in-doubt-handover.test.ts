@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   formatOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+} from '../../../../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import {
   orchestrationMailNotice,
   readAgentMessageSource
@@ -19,8 +19,8 @@ import type {
 } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import { handOverCoordinatorChatRuns } from '../../db/runs/run-coordinator-handover'
-import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-orca-session'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-loft-session'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import { eraseRpcMethods } from '../../../rpc/core'
 import { ORCHESTRATION_METHODS } from '../../../rpc/methods/orchestration/orchestration'
 import { OrchestrationStructuredMailboxPointerDelivery } from './structured-mailbox-pointer-delivery'

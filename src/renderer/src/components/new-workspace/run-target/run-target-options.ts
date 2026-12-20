@@ -1,4 +1,4 @@
-import type { OrcaHooks } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { OrcaHooks } from '../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   includesComposedSearchText,

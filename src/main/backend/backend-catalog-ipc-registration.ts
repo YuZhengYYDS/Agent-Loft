@@ -13,7 +13,7 @@ import { registerProjectWorkspaceHandlers } from '../ipc/repos/project-workspace
 import { registerProjectGroupHandlers } from '../ipc/repos/project-group-handlers'
 import { registerFolderWorkspaceHandlers } from '../ipc/repos/folder-workspace-handlers'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { configureWindowsHostGitEnvironmentReadiness } from '../git/command-runner/host-routing/windows-host-git-environment'
 import { installProjectRuntimeGitRouter } from '../workspaces/execution-host/project-runtime-git-router'
 

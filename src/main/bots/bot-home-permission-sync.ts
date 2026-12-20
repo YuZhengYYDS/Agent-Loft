@@ -15,7 +15,7 @@ import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wi
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { resolveCompatiblePermissionMode } from '../native-chat/agent-session-wire/operations/structured-agent-session-provider-handoff'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { requireStructuredHost } from './bot-structured-host'
 

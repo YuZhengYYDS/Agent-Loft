@@ -3,7 +3,7 @@ import {
   isOrcaSessionId,
   parseOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../shared/agent-session/identity/loft-session-address'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../shared/orchestration/orchestration-session-caller-codes'
 import {
   isRecordedStructuredWorkerSession,
@@ -11,7 +11,7 @@ import {
   resolveStructuredWorkerIdentityForRoot
 } from '../terminal-authority/structured-sessions/structured-worker-authority'
 import type { StructuredWorkerIdentity } from '../terminal-authority/structured-sessions/structured-worker-identity'
-import { canonicalOrcaSessionId } from './session-lineage/canonical-orca-session-id'
+import { canonicalOrcaSessionId } from './session-lineage/canonical-loft-session-id'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import type { SessionPartyReader } from './session-party-reader'
 import { mailboxAddressOf } from './orchestration-caller-identity'

@@ -30,7 +30,7 @@ import { runtimeHostStatusBlockedReason } from '../../../../shared/remote-runtim
 import { SHARED_BOT_HOST_ERRORS } from '../../../../shared/bots/shared-bot-hosts'
 import type { MineShare } from '../../../bots/shared-with-me/shared-bot-pairing'
 import { callRuntimeEnvironment } from './runtime-environment-transport-routing'
-import { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import type { Bot } from '../../../../shared/bot-types'
 import { withTeamSharingOn } from '../../../bots/team-share/team-sharing-switch.test-fixture'
 

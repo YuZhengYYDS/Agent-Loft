@@ -12,7 +12,7 @@ import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-run
 import { notifyPeerMailQueued } from '../../federation/peer-mail/peer-mail-waiters'
 import { ORCHESTRATION_UNBOUND_RUN_ID as UNBOUND_RUN_ID } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import { MESSAGE_COLUMN_LIST } from '../row-column-lists'
-import { callerMailProvenance, type OrcaAuthoredMail } from './message-orca-provenance'
+import { callerMailProvenance, type OrcaAuthoredMail } from './message-loft-provenance'
 import { recordMessageSenderDispatch } from './message-sender-dispatch'
 import { recordWorkerDockDelegation } from '../../dock/worker-dock-delegations'
 import { workerDockDelegationWake } from '../../dock/worker-dock-delegation-wake'

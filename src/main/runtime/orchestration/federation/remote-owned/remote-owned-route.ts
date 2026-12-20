@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { RpcContext, RpcMethod, RpcRequest } from '../../../rpc/core'
 import {
   checkDeclaredOrchestrationAccess,

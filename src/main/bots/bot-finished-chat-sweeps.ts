@@ -4,13 +4,13 @@ import { yieldToEventLoop } from '../../shared/concurrency/event-loop-yield'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+} from '../../shared/agent-session/identity/loft-session-address'
 import type { Bot } from '../../shared/bot-types'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   clearedInto,
   conversationRecordReader

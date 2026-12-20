@@ -22,7 +22,7 @@ import {
 const projectDir = path.resolve(import.meta.dirname, '../../../..')
 const nodeExecutable = process.env.ORCA_TEST_NODE_EXECUTABLE ?? process.execPath
 const launcherFiles = [
-  'config/scripts/development/launch/orca-dev.mjs',
+  'config/scripts/development/launch/loft-dev.mjs',
   'config/scripts/development/launch/dev-cli-terminal-wrapper.mjs',
   'config/scripts/development/instance-isolation/dev-instance-isolation.mjs'
 ]
@@ -48,7 +48,7 @@ function createFakeCheckout(root, name, { linkedWorktree = false } = {}) {
   }
   return {
     dir: realpathSync.native(dir),
-    launcher: path.join(dir, 'config/scripts/development/launch/orca-dev.mjs')
+    launcher: path.join(dir, 'config/scripts/development/launch/loft-dev.mjs')
   }
 }
 

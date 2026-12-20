@@ -79,7 +79,7 @@ import { getHostedReviewForBranch } from '../../source-control/hosted-review'
 import type { ForgeProviderId } from '../../source-control/forge-provider'
 import { validateGitPushTarget } from '../../git/remotes/push-target-validation'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type {
   RemoteFetchResult,
   RemoteTrackingBase
@@ -105,7 +105,7 @@ import { runWorktreeChangeInvalidators } from './listing/worktree-change-invalid
 import {
   extendOrcaWorktreeSettle,
   runOrcaWorktreeMutation
-} from './listing/orca-worktree-mutation-echo'
+} from './listing/loft-worktree-mutation-echo'
 
 type CreateWorktreeArgsWithSystemProvenance = CreateWorktreeArgs & {
   automationProvenance?: AutomationWorkspaceProvenance

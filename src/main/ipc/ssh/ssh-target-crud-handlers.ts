@@ -14,11 +14,11 @@ import {
 import {
   getManagedOrcadClaimEnvironmentIds,
   getManagedOrcadFenceEnvironmentId
-} from '../../../shared/remote-runtime/ssh/managed-orcad-ssh-owner'
+} from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { readSavedRuntimeEnvironmentIds } from '../runtime-environments/catalog/runtime-environment-saved-ids'
-import { listPendingManagedOrcadMigrations } from '../../managed-server/lifecycle/orcad-managed-migration-status'
-import { closeOrcadManagedTunnel } from '../../managed-server/lifecycle/orcad-managed-tunnel'
+import { listPendingManagedOrcadMigrations } from '../../managed-server/lifecycle/loftd-managed-migration-status'
+import { closeOrcadManagedTunnel } from '../../managed-server/lifecycle/loftd-managed-tunnel'
 import { rotateSshProviderAuthority } from '../../ssh/connection/authority/ssh-provider-authority'
 import {
   getSshTargetRegistryStore,

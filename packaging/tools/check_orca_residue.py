@@ -791,7 +791,10 @@ def js_literal_value(raw):
 
 def load_runtime_rule(asar):
     """Read brand.py's runtime i18n rewrite from the shipped bundle, so the check matches what users see."""
-    for _, data in read_asar(asar, only=lambda rel: rel.endswith("i18n/orca-i18n-instance.js")):
+    for _, data in read_asar(
+        asar,
+        only=lambda rel: rel.endswith(("i18n/loft-i18n-instance.js", "i18n/orca-i18n-instance.js")),
+    ):
         text = data.decode("utf-8", "replace")
         copy = external = None
         for m in JS_LITERAL_RE.finditer(text):

@@ -5,7 +5,7 @@ import type { OrchestrationDb } from '../db/orchestration-db'
 import { buildWorkerAttentionContext } from '../workers/reports/worker-attention-context'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import type { createOrchestrationProjectionScope } from './runtime-agent-orchestration-scope'
-import { currentRunCoordinatorOrcaSessionId } from '../db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionId } from '../db/runs/run-coordinator-loft-session'
 import type { DispatchContextRow } from '../db/orchestration-records'
 import type {
   DispatchProjectionOptions,

@@ -1,6 +1,6 @@
 import type { AiVaultAgent, AiVaultSession } from '../contracts/ai-vault-types'
 import { getRuntimePathBasename } from '../../file-access/cross-platform-path'
-import { isOrcaJournalSessionPath } from './orca-journal-session-path'
+import { isOrcaJournalSessionPath } from './loft-journal-session-path'
 
 export function clineMessagesPathForMetadata(filePath: string): string {
   return filePath.endsWith('.json') ? `${filePath.slice(0, -'.json'.length)}.messages.json` : ''

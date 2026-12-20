@@ -1,11 +1,11 @@
 import { app, session } from 'electron'
 import { join } from 'node:path'
-import '../../../../shared/orca-profiles/constants'
+import '../../../../shared/loft-profiles/constants'
 import { ORCA_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
 import {
   DEFAULT_LOCAL_ORCA_PROFILE_ID,
   getOrcaProfileBrowserDefaultPartition
-} from '../../../../shared/orca-profiles/orca-profiles'
+} from '../../../../shared/loft-profiles/loft-profiles'
 import type {
   BrowserSessionProfile,
   BrowserSessionProfileScope

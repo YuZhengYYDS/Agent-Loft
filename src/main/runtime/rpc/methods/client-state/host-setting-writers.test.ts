@@ -13,7 +13,7 @@ import {
   readPersistedState
 } from '../../../../persistence/persistence-test-harness'
 import { SkillCloudService } from '../../../../skills/cloud/skill-cloud-package-service'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
 import { CLIENT_UI_METHODS } from './client-ui'

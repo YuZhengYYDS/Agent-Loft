@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { AutomationChatLaunchRequest } from './automation-chat-agent-launch'
 import { reuseAutomationChat } from './automation-chat-session-reuse'
 

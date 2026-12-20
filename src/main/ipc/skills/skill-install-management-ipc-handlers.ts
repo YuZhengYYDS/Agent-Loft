@@ -14,7 +14,7 @@ import {
   SkillInstallResultSchema,
   SkillPackageIdentitySchema
 } from '../../../shared/skills/installation/skill-install-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import {
   supportsSkillRuntimeBundleInstall,
   supportsSkillRuntimeManagement

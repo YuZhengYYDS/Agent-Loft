@@ -38,7 +38,7 @@ import {
   writeWindowTab,
   type WindowTabStartInputs
 } from './window-tab-start-inputs'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'

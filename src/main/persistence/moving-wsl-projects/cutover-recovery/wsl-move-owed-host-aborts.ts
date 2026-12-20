@@ -4,11 +4,11 @@
  * keeps its claims on those projects for the stage's 7-day lifetime and refuses every retry. The
  * reset leaves this record; the next move into the distro aborts that stage by identity first.
  */
-import type { OrcadMigrationCatalogReferenceAbortResult } from '../../../../shared/orcad-migration/orcad-migration-manifest'
-import { isRecord } from '../../../../shared/orcad-migration/orcad-migration-manifest-fields'
+import type { OrcadMigrationCatalogReferenceAbortResult } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { isRecord } from '../../../../shared/loftd-migration/loftd-migration-manifest-fields'
 import type { WslMoveCutover } from '../../../../shared/wsl-move/wsl-move-cutover'
-import { createMigrationJournalDirectory } from '../../migrating-orcad-catalog/cutover-journals/migration-journal-directory'
-import type { OrcadMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/orcad-migration-cutover-coordinator'
+import { createMigrationJournalDirectory } from '../../migrating-loftd-catalog/cutover-journals/migration-journal-directory'
+import type { OrcadMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/loftd-migration-cutover-coordinator'
 
 export type WslMoveOwedHostAbort = {
   migrationId: string

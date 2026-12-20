@@ -23,7 +23,7 @@ import {
 } from '../../../shared/window-ownership/window-claims'
 import type { BrowserWorkspace } from '../../../shared/browser/workspaces/browser-workspace-types'
 import type { Tab, TabGroup } from '../../../shared/workspace-layout/tab-groups/tab-types'
-import { getDefaultWorkspaceSession } from '../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../shared/loft-profiles/constants'
 import type {
   PersistedBrowserPage,
   WorkspaceSessionState
@@ -34,7 +34,7 @@ import { registerSessionHandlers } from '../../ipc/session'
 import { setActiveSink } from '../../observability/tracer'
 import { closeTestStores, createStore, testState } from '../../persistence/persistence-test-harness'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { OrcaRuntimeService } from '../loft-runtime'
 import {
   registerAppWindow,
   resetAppWindowRegistryForTests,

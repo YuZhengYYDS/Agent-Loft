@@ -18,7 +18,7 @@ import {
   type TeammateViewCaller
 } from '../../../bots/team-share/teammate-view-caller'
 import { teammateViewWindowMode } from '../../../bots/team-share/teammate-rules'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import type { RpcResponse } from '../../../runtime/rpc/core'
 import type { RpcDispatcher } from '../../../runtime/rpc/dispatcher'
 import type { RpcDispatchStreamingOptions } from '../../../runtime/rpc/dispatch/dispatcher-stream-options'

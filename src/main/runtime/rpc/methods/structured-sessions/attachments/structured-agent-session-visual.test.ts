@@ -17,7 +17,7 @@ import {
   closeTestStores,
   createSqliteTestStore
 } from '../../../../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../loft-runtime'
 import { RpcDispatcher } from '../../../dispatcher'
 import { FILE_METHODS } from '../../files/files'
 import { STRUCTURED_AGENT_SESSION_VISUAL_METHODS } from './structured-agent-session-visual'
@@ -39,7 +39,7 @@ function call(method: string, params: unknown, client: CallClient) {
 }
 
 let stateDirectory: string
-vi.mock('../../../../../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../../../../../loft-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => stateDirectory
 }))
 let records: Map<string, AgentSessionRecord>

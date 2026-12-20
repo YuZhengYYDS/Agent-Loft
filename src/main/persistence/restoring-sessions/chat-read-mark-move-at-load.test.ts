@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
 import { moveChatReadMarksAtLoad } from './chat-read-mark-move-at-load'
-import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
+import { getDefaultPersistedState } from '../../../shared/loft-profiles/constants'
 import * as writeScheduling from '../loading-store/profile-writing/write-scheduling'
 import {
   closeTestStores,

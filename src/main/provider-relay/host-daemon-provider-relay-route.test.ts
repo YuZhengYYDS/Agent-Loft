@@ -26,7 +26,7 @@ import {
   admitOrcadProviderRelaySpawn,
   bindOrcadStopTerminalAdmission,
   holdOrcadTerminalAdmissionUntilExit
-} from '../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
+} from '../loftd/host-lifecycle/managed-stop/loftd-stop-terminal-admission'
 import {
   TerminalUpdateAdmission,
   TerminalUpdateAdmissionClosedError

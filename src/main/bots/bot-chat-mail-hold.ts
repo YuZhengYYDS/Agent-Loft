@@ -1,6 +1,6 @@
 /** Whether a bot's chat would hold another agent's mail instead of waking for it. */
 
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { requireStructuredHost } from './bot-chat-session'
 
 /** A chat whose last turn stopped at a usage limit holds other agents' mail until automatic continue

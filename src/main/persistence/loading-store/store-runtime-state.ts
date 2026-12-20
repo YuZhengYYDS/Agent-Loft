@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { WorkspaceSessionPartitionId } from '../../../shared/workspace-session/teammate-homes-session-partition'
 import { removeStaleDurableWriteTempFiles } from '../../filesystem/durable-file-write'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../shared/loft-profiles/persisted-state-types'
 import type {
   WorkspaceSessionOperationListener,
   WorkspaceSessionWriteListener
@@ -33,8 +33,8 @@ import type {
 } from '../scheduling-automations/automation-owner-projection'
 import type { ProfileStatePersistenceAuthority } from './profile-writing/profile-state-authority'
 import { AutomationRunsChangeTracker } from './automation-state/automation-runs-change-tracker'
-import { resolveNewPaneShellPath } from '../migrating-orcad-catalog/terminal-history/orcad-shell-history-installer'
-import { OrcadTerminalRestoreHintStore } from '../migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store'
+import { resolveNewPaneShellPath } from '../migrating-loftd-catalog/terminal-history/loftd-shell-history-installer'
+import { OrcadTerminalRestoreHintStore } from '../migrating-loftd-catalog/terminal-history/loftd-terminal-restore-hint-store'
 
 export type DurableProfileStateMutation<T> = {
   value: T

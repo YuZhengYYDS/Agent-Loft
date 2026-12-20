@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { formatMessageBanner } from '../../../../orchestration/mailbox/formatting/message-formatting'
 import { mailTakerKey, sessionMailTaker } from '../../../../orchestration/db/messages/mail-taker'
 import { reconcileQuestions } from '../../../../orchestration/mailbox/questions/question-reconcile'

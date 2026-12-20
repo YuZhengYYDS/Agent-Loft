@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { basename, dirname, isAbsolute, join, relative, toNamespacedPath } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type * as WindowsSecurityModule from '@agent-loft/windows-security'
-import { ORCAD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/orcad-distribution/orcad-artifacts'
+import { ORCAD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/loftd-distribution/loftd-artifacts'
 import { isBunCompiledExecutable } from '../runtime/bun-compiled-executable'
 
 export type WindowsSecurityAddon = typeof WindowsSecurityModule

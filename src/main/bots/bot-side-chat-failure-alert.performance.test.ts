@@ -35,7 +35,7 @@ import type {
   AgentJournalMessageItem,
   AgentJournalSnapshot
 } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { makeTestBot } from './bot.test-fixture'
 

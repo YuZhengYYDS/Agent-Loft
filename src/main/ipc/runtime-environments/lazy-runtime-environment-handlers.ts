@@ -20,8 +20,8 @@ function createLazyManagedServerActions(
   const load = (): Promise<ManagedServerActions> => {
     if (!cached) {
       cached = Promise.all([
-        import('./managed-orcad/managed-orcad-actions'),
-        import('./managed-orcad/runtime-environment-managed-tunnel')
+        import('./managed-loftd/managed-loftd-actions'),
+        import('./managed-loftd/runtime-environment-managed-tunnel')
       ])
         .then(([{ createManagedOrcadActions }, { clearManagedServerNotes }]) =>
           createManagedOrcadActions({
@@ -103,7 +103,7 @@ export function registerLazyRuntimeEnvironmentHandlers(
     ['runtimeEnvironments:deployOrcad', 'runtimeEnvironments:getOrcadStatus'],
     async (ipc) => {
       const { registerOrcadRuntimeLifecycleHandlers } =
-        await import('./managed-orcad/orcad-runtime-lifecycle-handlers')
+        await import('./managed-loftd/loftd-runtime-lifecycle-handlers')
       registerOrcadRuntimeLifecycleHandlers({ getUserDataPath }, ipc)
     }
   )
@@ -115,7 +115,7 @@ export function registerLazyRuntimeEnvironmentHandlers(
     ],
     async (ipc) => {
       const { registerOrcadRuntimeConversionHandlers } =
-        await import('./managed-orcad/orcad-runtime-conversion-handlers')
+        await import('./managed-loftd/loftd-runtime-conversion-handlers')
       registerOrcadRuntimeConversionHandlers(getUserDataPath, ipc)
     }
   )
@@ -128,14 +128,14 @@ export function registerLazyRuntimeEnvironmentHandlers(
     ],
     async (ipc) => {
       const { registerOrcadDeltaMoveHandlers } =
-        await import('./managed-orcad/orcad-delta-move-handlers')
+        await import('./managed-loftd/loftd-delta-move-handlers')
       registerOrcadDeltaMoveHandlers(getUserDataPath, ipc)
     }
   )
 
   registerLazyIpcHandleGroup(['runtimeEnvironments:allowOrcadMoveLeavingBehind'], async (ipc) => {
     const { registerOrcadLeaveBehindHandlers } =
-      await import('./managed-orcad/orcad-leave-behind-handlers')
+      await import('./managed-loftd/loftd-leave-behind-handlers')
     registerOrcadLeaveBehindHandlers(ipc)
   })
 
@@ -155,8 +155,8 @@ export function registerLazyRuntimeEnvironmentHandlers(
     async (ipc) => {
       const [{ registerOrcadRuntimeMaintenanceHandlers }, { clearManagedServerNotes }] =
         await Promise.all([
-          import('./managed-orcad/orcad-runtime-maintenance-handlers'),
-          import('./managed-orcad/runtime-environment-managed-tunnel')
+          import('./managed-loftd/loftd-runtime-maintenance-handlers'),
+          import('./managed-loftd/runtime-environment-managed-tunnel')
         ])
       registerOrcadRuntimeMaintenanceHandlers(
         {

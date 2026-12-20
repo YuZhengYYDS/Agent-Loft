@@ -1,5 +1,5 @@
 /** Keep host-key policy independent of handshake wiring and inject trust evidence for deterministic decisions. */
-import { isEphemeralRuntimeSshOwner } from '../../../shared/remote-runtime/ssh/managed-orcad-ssh-owner'
+import { isEphemeralRuntimeSshOwner } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import type { SshTargetOwner } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { KnownHostsOutcome } from './ssh-known-hosts'
 

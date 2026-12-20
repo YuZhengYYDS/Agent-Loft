@@ -3,7 +3,7 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   emptyDormantPayload,
   type OrcadMigrationSourceDormantInspection
-} from '../../migrating-orcad-catalog/source/dormancy/orcad-source-dormant-state'
+} from '../../migrating-loftd-catalog/source/dormancy/loftd-source-dormant-state'
 import { exportWslMoveManifest } from './wsl-move-manifest-export'
 
 const repo: Repo = {

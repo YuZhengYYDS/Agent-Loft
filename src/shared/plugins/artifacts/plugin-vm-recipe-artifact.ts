@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { ORCA_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE } from '../../workspace-setup/orca-yaml'
-import type { OrcaVmRecipe } from '../../workspace-setup/orca-yaml-hook-types'
+import { ORCA_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE } from '../../workspace-setup/loft-yaml'
+import type { OrcaVmRecipe } from '../../workspace-setup/loft-yaml-hook-types'
 
 const recipeCommandSchema = lazyZodSchema(() =>
   z

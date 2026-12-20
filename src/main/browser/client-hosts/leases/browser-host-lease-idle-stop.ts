@@ -2,12 +2,12 @@
 // released after two minutes): it must neither keep that host awake on its own nor wake it again
 // once its Orca stopped it idle (E9).
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
-import { IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY } from '../../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
+import { IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY } from '../../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
 import {
   RUNTIME_IDLE_STOPPED_ERROR_CODE,
   RUNTIME_IDLE_STOPPED_MESSAGE
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
-import { isWslOrcadEnvironmentId } from '../../../wsl/orcad/wsl-orcad-environment-id'
+} from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-stop-signal'
+import { isWslOrcadEnvironmentId } from '../../../wsl/loftd/wsl-loftd-environment-id'
 import { isWslHostIdleStopped } from '../../../wsl/host-lifecycle/wsl-host-idle-stop'
 
 /** Open alone, the lease doesn't keep a WSL host awake; its command results and file requests

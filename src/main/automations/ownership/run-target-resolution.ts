@@ -28,7 +28,7 @@ import {
   isOrcadFencedAutomation,
   managedOrcadHostOf,
   ORCAD_FENCED_AUTOMATION
-} from './orcad-fenced-automation'
+} from './loftd-fenced-automation'
 import { resolveBotAutomationRunTarget, type AutomationBotRunTarget } from '../bot-run-target'
 
 export type AutomationRepoRunTarget = {

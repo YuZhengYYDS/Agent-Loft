@@ -14,7 +14,7 @@ import {
   sweepDeletedWorkspaceChatHistory
 } from './deleted-workspace-chat-history'
 import { forgetHostNativeChats } from './deleted-workspace-native-chats'
-import { OldOrcaChats } from './old-orca-chats'
+import { OldOrcaChats } from './old-loft-chats'
 
 const host = vi.hoisted(() => ({
   deps: {

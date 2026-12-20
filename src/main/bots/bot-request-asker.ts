@@ -15,7 +15,7 @@ import {
   type AutomationTriggeredBy,
   type BotRequestAsker
 } from '../../shared/bots/bot-acts-for'
-import { personSendsOf } from './bot-typed-in-orca'
+import { personSendsOf } from './bot-typed-in-loft'
 import type { Bot } from '../../shared/bot-types'
 import { isRootTurnRecord, isRootUserMessage, turnMessages } from './bot-turn-messages'
 import { readTurnWindow } from './bot-turn-window'

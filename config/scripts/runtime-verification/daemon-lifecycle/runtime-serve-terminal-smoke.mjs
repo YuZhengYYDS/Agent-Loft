@@ -10,9 +10,9 @@ import process from 'node:process'
 import {
   ORCAD_CLI_ENTRY_FILENAME,
   ORCAD_SERVER_ENTRY_FILENAME
-} from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
-import { packagedNodeRuntimePath } from '../../orcad-distribution/prebuilds/build-orcad-node.mjs'
-import { currentTarget } from '../../orcad-distribution/prebuilds/server-build-target.mjs'
+} from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
+import { packagedNodeRuntimePath } from '../../loftd-distribution/prebuilds/build-loftd-node.mjs'
+import { currentTarget } from '../../loftd-distribution/prebuilds/server-build-target.mjs'
 
 const projectDir = resolve(import.meta.dirname, '../../../..')
 const serveEntry = join(projectDir, 'out', 'main', 'index.js')

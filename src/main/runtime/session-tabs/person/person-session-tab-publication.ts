@@ -5,7 +5,7 @@ import type {
   RuntimeMobileSessionTabsResult,
   RuntimeMobileSessionTabsSnapshot
 } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { PersistedMobileClientTabSelections } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedMobileClientTabSelections } from '../../../../shared/loft-profiles/persisted-state-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import type { BotShareDevices } from '../../../bots/team-share/bot-share-access'
 import {

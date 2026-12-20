@@ -4,7 +4,7 @@ import { AGENT_STATUS_STALE_AFTER_MS } from '../../../../shared/agent-status/con
 import type { OrchestrationCoordinatorKey } from '../addressing/orchestration-caller-identity'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { exposeUtcTimestamp } from '../db/utc-timestamp'
-import { currentRunCoordinatorOrcaSessionIdSql } from '../db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionIdSql } from '../db/runs/run-coordinator-loft-session'
 import {
   closedApproval,
   type WorkerApprovalPayload

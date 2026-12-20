@@ -3,10 +3,10 @@
 import {
   isOrcaSessionId,
   parseOrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { ORCHESTRATION_PROGRESS_NOTE_MAX } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
 import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-safe-text-slice'
-import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { isDispatchAssignee } from '../../../../orchestration/db/dispatch-context/dispatch-lookup'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { DispatchContextRow } from '../../../../orchestration/db/orchestration-records'

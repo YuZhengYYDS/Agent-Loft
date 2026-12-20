@@ -6,14 +6,14 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { callerScopeOf } from './pairing/device-principal'
 import { droppedDelegatedPhones } from './pairing/delegated-mobile-devices'
 import { EPHEMERAL_DEVICE_IDLE_MS } from './pairing/ephemeral-device-rows'
 import { OrcaRuntimeRpcServer } from './runtime-rpc'
 
 const wslOrcad = vi.hoisted(() => ({ is: true }))
-vi.mock('./pairing/wsl-orcad-runtime-children', () => ({
+vi.mock('./pairing/wsl-loftd-runtime-children', () => ({
   hostsRuntimeChildren: () => wslOrcad.is
 }))
 beforeEach(() => {

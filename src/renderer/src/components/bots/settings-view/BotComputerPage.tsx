@@ -2,7 +2,7 @@
 import { Copy, Folder, Laptop, Server, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-orca-account'
+import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-loft-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { copyPathText } from '@/lib/clipboard/copy-path-text'

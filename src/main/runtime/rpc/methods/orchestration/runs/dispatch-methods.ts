@@ -21,7 +21,7 @@ import {
   DispatchParams,
   DispatchShowParams
 } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
-import { formatOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { formatOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import {
   orcaSessionIdOrHandle,
   resolveDispatchAssigneeParty

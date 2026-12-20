@@ -22,7 +22,7 @@ import {
   createFakeWindowsSecurity,
   FAKE_USER_SID
 } from '../../../../shared/secure-storage/windows-security-addon.test-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { buildDispatchPreamble } from '../../orchestration/workers/launch/worker-dispatch-preamble'
 import {
   prepareWindowsAntigravityPromptWrite,

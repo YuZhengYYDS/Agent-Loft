@@ -18,7 +18,7 @@ vi.mock('../../ssh/targets/ssh-target-registry', async (importOriginal) => ({
 vi.mock('../../ssh/host-server/ssh-host-server-status', () => ({
   clearSshHostServerStatus: vi.fn()
 }))
-vi.mock('../../managed-server/lifecycle/orcad-managed-tunnel', () => ({
+vi.mock('../../managed-server/lifecycle/loftd-managed-tunnel', () => ({
   closeOrcadManagedTunnel: vi.fn(async () => undefined),
   closeOrcadManagedTunnelsForTarget: vi.fn(async () => undefined)
 }))
@@ -33,7 +33,7 @@ vi.mock('../browser/desktop-browser-bridge-reconcile', () => ({
 vi.mock('../runtime-environments/catalog/runtime-environment-saved-ids', () => ({
   readSavedRuntimeEnvironmentIds: mocks.savedIds
 }))
-vi.mock('../../managed-server/lifecycle/orcad-managed-migration-status', () => ({
+vi.mock('../../managed-server/lifecycle/loftd-managed-migration-status', () => ({
   listPendingManagedOrcadMigrations: mocks.pendingMigrations
 }))
 vi.mock('../../../shared/app-lifecycle/app-environment', () => ({

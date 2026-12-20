@@ -15,7 +15,7 @@ import type {
 } from '../../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import { createBrowserClientHostAttachRequest } from '../lifecycle/browser-client-host-attach-request'
-import { isOrcadIdleStopClose } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+import { isOrcadIdleStopClose } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-stop-signal'
 import {
   browserHostLeaseIdleCapabilities,
   browserHostIdleStopRefusal,

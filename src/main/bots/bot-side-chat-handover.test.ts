@@ -8,8 +8,8 @@ import type { AgentSessionExecutionLocation } from '../../shared/agent-session/l
 import {
   formatOrcaSessionAddress,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
+} from '../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { agentSessionConversationView } from '../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
@@ -25,15 +25,15 @@ import {
   hostTestOperationId
 } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import { eventually } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
-import { deleteOrcaChat } from '../native-chat/chat-deletion/orca-chat-delete'
+import { deleteOrcaChat } from '../native-chat/chat-deletion/loft-chat-delete'
 import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { closeStructuredAgentSessionChild } from '../runtime/agent-session/lifecycle/structured-agent-session-close'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { CrewRelevance } from '../runtime/orchestration/crew/crew-changes'
 import { admitCrewWake } from '../runtime/orchestration/crew/crew-wake-admission'
-import { callerMailProvenance } from '../runtime/orchestration/db/messages/message-orca-provenance'
-import { currentRunCoordinatorOrcaSessionId } from '../runtime/orchestration/db/runs/run-coordinator-orca-session'
+import { callerMailProvenance } from '../runtime/orchestration/db/messages/message-loft-provenance'
+import { currentRunCoordinatorOrcaSessionId } from '../runtime/orchestration/db/runs/run-coordinator-loft-session'
 import { dispatchReportMailbox } from '../runtime/orchestration/workers/reports/dispatch-report-mailbox'
 import { botChatSessions, type BotChatHost } from './bot-chat-session'
 import { closeReplacedBotChat, handOverReplacedBotChatRuns } from './bot-chat-replacement'

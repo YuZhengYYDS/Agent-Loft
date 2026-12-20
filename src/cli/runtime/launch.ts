@@ -28,20 +28,20 @@ import {
   resolveAppRoot,
   resolveForegroundOrcaExecutable,
   appLaunchEnv
-} from './orca-app-executable'
+} from './loft-app-executable'
 import {
   SERVE_RUNTIME_ELECTRON,
   SERVE_RUNTIME_ENV,
   type ServeRuntimeSelection
-} from '../../shared/remote-runtime/serve-supervisor/orcad-local-serve-selection'
+} from '../../shared/remote-runtime/serve-supervisor/loftd-local-serve-selection'
 import {
   loadSupervisedOrcadUpdate,
   serveSelectedOrcadRuntime
-} from './serve/startup/serve-orcad-launch'
+} from './serve/startup/serve-loftd-launch'
 import {
   serveOptionArgs,
   type ServeOrcaAppArgs
-} from '../../shared/remote-runtime/serve-supervisor/orcad-serve-argv'
+} from '../../shared/remote-runtime/serve-supervisor/loftd-serve-argv'
 import { waitForRecipeJson } from './serve/startup/serve-recipe-json'
 import {
   preflightElectronServe,

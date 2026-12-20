@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+} from '../../shared/agent-session/identity/loft-session-address'
 import { isRootAgentJournalItem } from '../../shared/agent-session/journal/agent-session-journal-producer'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
@@ -17,11 +17,11 @@ import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wi
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionObservedWork } from '../native-chat/agent-session-wire/observations/structured-agent-session-observed-work'
 import type { StructuredAgentSessionRequestFailure } from '../native-chat/agent-session-wire/observations/structured-agent-session-request-failures'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import {
   createCanonicalOrcaSessionResolver,
   createChatOrcaSessionIdResolver
-} from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
+} from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   clearedInto,
   readAgentSessionRecordStore

@@ -8,7 +8,7 @@ import {
   updateAutomations
 } from '../persistence/scheduling-automations/automation-definition-update'
 import type { AutomationDefinitionOperations } from '../persistence/scheduling-automations/automation-definition-operations'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { makeTestBot } from './bot.test-fixture'
 
 function makeAutomation(id: string, overrides: Partial<Automation> = {}): Automation {

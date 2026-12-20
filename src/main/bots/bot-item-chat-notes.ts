@@ -8,7 +8,7 @@ import {
 import { normalizeBotItemOwner, type BotItemOwner } from '../../shared/bots/bot-item-owner'
 import { botItemEventId, type BotItemLinkView } from '../../shared/bots/bot-items'
 import { botItemAskOf } from '../../shared/bots/bot-item-ask'
-import { appendOrcaChatCard } from '../runtime/orca-chat-card'
+import { appendOrcaChatCard } from '../runtime/loft-chat-card'
 import type { BotItemsRemote } from './bot-items-ops'
 import type { BotItemEventRecord, BotItemRecord } from './bot-items-schema'
 

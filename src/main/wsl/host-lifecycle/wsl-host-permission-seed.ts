@@ -7,7 +7,7 @@ import {
   type AgentPermissionGlobalSettings
 } from '../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { WslOrcadHostCapabilityVerdict } from '../orcad/wsl-orcad-host-environments'
+import type { WslOrcadHostCapabilityVerdict } from '../loftd/wsl-loftd-host-environments'
 
 export type WslHostPermissionSeed = {
   local: AgentPermissionGlobalSettings

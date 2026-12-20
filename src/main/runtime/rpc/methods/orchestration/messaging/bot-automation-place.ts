@@ -3,7 +3,7 @@
 import { isFinalAutomationRunStatus } from '../../../../../../shared/automations/history/automation-run'
 import { isConnectorSource } from '../../../../../../shared/automation-event-triggers'
 import type { BotWakingPlace } from '../../../../../bots/bot-request-asker'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import type { AutomationRunMessage } from '../../../../../../shared/automations/automation-run-message'
 
 /** The automation run in progress in this chat: the one its prompt records, read among that

@@ -1,4 +1,4 @@
-import { MAILBOX_BINDINGS_SQL, mailboxBindingsSql } from '../orca-session-address-sql'
+import { MAILBOX_BINDINGS_SQL, mailboxBindingsSql } from '../loft-session-address-sql'
 import type { MessageType } from '../orchestration-records'
 import type { OrchestrationDb } from '../orchestration-db'
 import { runOwnsDirectMessageSql } from '../runs/run-coordinator-mail-routing'

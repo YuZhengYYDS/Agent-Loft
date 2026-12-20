@@ -9,7 +9,7 @@ import {
 import {
   ORCA_SESSION_ADDRESS_PREFIX,
   hasSessionAddressPrefix
-} from '../../../shared/agent-session/identity/orca-session-address-prefix'
+} from '../../../shared/agent-session/identity/loft-session-address-prefix'
 import { isBackgroundWakeSender } from '../../../shared/orchestration/mailbox/background-wake-sender'
 import { LEGACY_SESSION_ADDRESS } from '../../../shared/legacy/orca-persisted-names'
 

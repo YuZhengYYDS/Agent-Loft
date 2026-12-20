@@ -12,8 +12,8 @@ import {
   type ReceiptTarget
 } from '../../agent-cli-update/desktop-receipt-inbox'
 import { onAgentCliUpdateFinished } from '../../agent-cli-update/agent-cli-update-events'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { getPublishedHostDescriptor } from '../../runtime/hosts/platform-probe/host-descriptor'
 import { onRuntimeEnvironmentRemoved } from '../runtime-environments/catalog/runtime-environment-removal-hooks'
 import { sharedControlConnections } from '../runtime-environments/connections/runtime-environment-connection-caches'

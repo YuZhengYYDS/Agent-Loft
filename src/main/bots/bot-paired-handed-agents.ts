@@ -6,7 +6,7 @@ import type { BotHandedAgentObservation } from '../../shared/bots/bot-activity-h
 import type { RuntimeWorktreePsSummary } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import { toRuntimeExecutionHostId } from '../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 
 // Short: a slow or gone computer only leaves its rows out of this read.
 const PAIRED_READ_TIMEOUT_MS = 5_000

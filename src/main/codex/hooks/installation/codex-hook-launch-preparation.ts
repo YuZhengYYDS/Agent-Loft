@@ -7,7 +7,7 @@ import { installCodexHooksExclusively } from './codex-hook-local-install'
 import {
   getManagedCodexHookHome,
   readStopgapOrcaHashes
-} from '../../trust/hooks/codex-hook-orca-approvals'
+} from '../../trust/hooks/codex-hook-loft-approvals'
 import { refreshCodexRuntimeUserHooksExclusively } from './codex-hook-local-maintenance'
 import { readCodexHookHomeStatus } from '../reconciliation/codex-hook-status'
 import { finishCodexHookPass, runCodexHookPassEffectsOffMain } from './codex-hook-pass-off-main'

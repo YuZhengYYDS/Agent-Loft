@@ -8,10 +8,10 @@ import {
   type WslHostDeploymentRecord
 } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
-import { createWslOrcadHostTransport } from '../orcad/wsl-orcad-host-transport'
-import { pinWslHostLinuxUser, withWslHostLinuxUser } from '../orcad/wsl-orcad-host-user'
-import { WslHostAccountChangedError } from '../orcad/wsl-orcad-account-facts'
-import { ORCAD_PUBLIC_KEY_SED } from './wsl-host-ssh-orcad-conflict'
+import { createWslOrcadHostTransport } from '../loftd/wsl-loftd-host-transport'
+import { pinWslHostLinuxUser, withWslHostLinuxUser } from '../loftd/wsl-loftd-host-user'
+import { WslHostAccountChangedError } from '../loftd/wsl-loftd-account-facts'
+import { ORCAD_PUBLIC_KEY_SED } from './wsl-host-ssh-loftd-conflict'
 import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 

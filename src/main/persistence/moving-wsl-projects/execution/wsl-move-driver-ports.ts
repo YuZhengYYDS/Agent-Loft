@@ -3,11 +3,11 @@
  * with fakes and the production wiring stays in one place (wsl-move-driver-wiring).
  */
 import type { WslMoveBrowserCookieFreshPartitionReason } from '../../../../shared/wsl-move/wsl-move-browser-cookie-copy'
-import type { OrcadMigrationBlobDescriptor } from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
+import type { OrcadMigrationBlobDescriptor } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import type {
   OrcadMigrationCatalogState,
   OrcadMigrationManifest
-} from '../../../../shared/orcad-migration/orcad-migration-manifest'
+} from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -19,9 +19,9 @@ import type {
 import type {
   OrcadMigrationBlobDestination,
   OrcadMigrationBlobSource
-} from '../../../managed-server/migration/transfers/orcad-migration-blob-coordinator'
-import type { OrcadMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/orcad-migration-cutover-coordinator'
-import type { OrcadMigrationSnapshotSource } from '../../../managed-server/migration/transfers/orcad-migration-snapshot-coordinator'
+} from '../../../managed-server/migration/transfers/loftd-migration-blob-coordinator'
+import type { OrcadMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/loftd-migration-cutover-coordinator'
+import type { OrcadMigrationSnapshotSource } from '../../../managed-server/migration/transfers/loftd-migration-snapshot-coordinator'
 import type { WslMoveHostHolding } from '../manifest-scope/wsl-move-delta-plan'
 import type { WslMoveQuiesceDeps } from '../quiescence/wsl-move-quiesce'
 import type { WslMoveSleptScrollback } from '../terminal-state/wsl-move-slept-scrollback'

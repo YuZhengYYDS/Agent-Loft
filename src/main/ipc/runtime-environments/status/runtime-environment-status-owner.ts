@@ -9,7 +9,7 @@ import {
   getPreferredPairedRuntimeConnection,
   type KnownRuntimeEnvironment
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { managedOrcadRefusalNeedingUserCode } from '../../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { managedOrcadRefusalNeedingUserCode } from '../../../managed-server/lifecycle/loftd-managed-tunnel-identity'
 import { recoverRefusedPairing } from '../pairing/runtime-environment-pairing-refusal-registry'
 import { recordRuntimeEnvironmentUsage } from '../../../../shared/remote-runtime/host-store/runtime-environment-usage-record'
 import { RuntimeHostStatusOwner } from '../../../../shared/remote-runtime/host-status/runtime-host-status-owner'
@@ -29,7 +29,7 @@ import {
 } from '../connections/runtime-environment-capability-evidence'
 import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtime-environment-manual-disconnect'
 import { runtimeEnvironmentChangedFailure } from '../requests/runtime-environment-revision-guard'
-import { resolveManagedRuntimeEnvironment } from '../managed-orcad/runtime-environment-managed-tunnel'
+import { resolveManagedRuntimeEnvironment } from '../managed-loftd/runtime-environment-managed-tunnel'
 import { isRecipeVmEnvironmentAsleep } from '../../../ephemeral-vm/recipe-vm-asleep'
 import { noteRuntimeEnvironmentStatusContact } from './runtime-environment-contact-loss'
 import {

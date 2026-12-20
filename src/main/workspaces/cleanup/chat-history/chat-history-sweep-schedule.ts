@@ -16,8 +16,8 @@ import { getStructuredAgentSessionHost } from '../../../native-chat/agent-sessio
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import { withSpan } from '../../../observability/tracer'
 import { errorMessage } from '../../../../shared/errors/error-message'
-import type { OldOrcaChatsDeletion } from '../../../../shared/workspace-cleanup/old-orca-chats'
-import { deleteOldOrcaChats, type OldOrcaChatSelection } from './old-orca-chats'
+import type { OldOrcaChatsDeletion } from '../../../../shared/workspace-cleanup/old-loft-chats'
+import { deleteOldOrcaChats, type OldOrcaChatSelection } from './old-loft-chats'
 
 // Listing every transcript costs a stat and a cache read per file, so hourly runs sweep chats less often.
 const HOURLY_SWEEP_INTERVAL_MS = 6 * 60 * 60 * 1000

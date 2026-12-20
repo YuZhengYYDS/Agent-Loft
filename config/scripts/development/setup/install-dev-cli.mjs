@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 
 const scriptDir = import.meta.dirname
-const source = path.join(scriptDir, '../launch/orca-dev.mjs')
+const source = path.join(scriptDir, '../launch/loft-dev.mjs')
 
 const commandPath =
   process.platform === 'darwin' || process.platform === 'linux' ? '/usr/local/bin/orca-dev' : null

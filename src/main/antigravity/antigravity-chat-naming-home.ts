@@ -17,11 +17,11 @@ import {
   agyOrcaHomeArgs,
   antigravityAgyNamingAccount,
   antigravityOrcaHomeFolder
-} from './antigravity-agy-orca-home'
+} from './antigravity-agy-loft-home'
 import {
   isAgySignInSelector,
   scrubAgyOrcaHomeEnvironment
-} from './antigravity-agy-orca-home-environment'
+} from './antigravity-agy-loft-home-environment'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 import { antigravityCanonicalAppDataDir } from './antigravity-session-store'
 

@@ -1,7 +1,7 @@
 import type {
   OrcadHealth,
   PairingOfferUnavailableReason
-} from '../../shared/remote-runtime/orcad-distribution/orcad-health-types'
+} from '../../shared/remote-runtime/loftd-distribution/loftd-health-types'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 
 export type ServePairingUnavailableReason = PairingOfferUnavailableReason | 'disabled_by_operator'

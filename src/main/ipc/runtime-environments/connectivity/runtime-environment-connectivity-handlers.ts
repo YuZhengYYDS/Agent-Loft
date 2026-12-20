@@ -66,12 +66,12 @@ import {
   disconnectRuntimeEnvironmentForUser,
   liftSshUserDisconnectForEnvironment
 } from '../../ssh/ssh-host-user-disconnect'
-import { observeWslOrcadHostResponse } from '../../../wsl/orcad/wsl-orcad-host-environments'
+import { observeWslOrcadHostResponse } from '../../../wsl/loftd/wsl-loftd-host-environments'
 import {
   assertWslHostReachable,
   isGatedOffWslHost
 } from '../../../wsl/host-lifecycle/wsl-host-gate'
-import { getActiveTeamCapabilities } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { getActiveTeamCapabilities } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import type { RemoteServerPolicySettingsReader } from '../../../updater/releases/remote-server-release-policy'
 
 let stopPairedTeammateViewSwitch: (() => void) | null = null

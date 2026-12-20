@@ -29,7 +29,7 @@ import {
   testState
 } from '../../../src/main/persistence/persistence-test-harness'
 import { LocalPtyProvider } from '../../../src/main/providers/local-pty/local-pty-provider'
-import { OrcaRuntimeService } from '../../../src/main/runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../../src/main/runtime/loft-runtime'
 import { registerBoundPty } from '../../../src/main/runtime/terminal/layout/bind-first-pane.test-fixture'
 import { OrchestrationDb } from '../../../src/main/runtime/orchestration/db/orchestration-db'
 import { RpcDispatcher } from '../../../src/main/runtime/rpc/dispatcher'

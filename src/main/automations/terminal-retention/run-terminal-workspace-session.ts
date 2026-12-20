@@ -1,6 +1,6 @@
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 
 type WorkspaceSessionReader = Pick<OrcaRuntimeService, 'getWorkspaceSessionForWorktree'>
 

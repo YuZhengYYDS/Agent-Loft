@@ -7,7 +7,7 @@ import { main } from '../../../src/cli/index'
 import { RuntimeRpcFailureError } from '../../../src/cli/runtime/connection/types'
 import type { StructuredAgentSessionHost } from '../../../src/main/native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../src/main/native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../../src/main/runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../src/main/runtime/loft-runtime'
 import { RpcDispatcher } from '../../../src/main/runtime/rpc/dispatcher'
 import { CONNECTOR_ACT_METHOD } from '../../../src/main/runtime/rpc/methods/connector-act'
 

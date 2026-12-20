@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toRuntimeExecutionHostId } from '../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../shared/loft-profiles/constants'
 import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
 import {
   LAYOUT_INTENTS_RUNTIME_CAPABILITY,

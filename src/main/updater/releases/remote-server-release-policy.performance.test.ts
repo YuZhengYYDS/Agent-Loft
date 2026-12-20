@@ -60,7 +60,7 @@ const {
   }
 })
 
-vi.mock('../../orca-profiles/cloud-auth/active-team-capabilities', () => ({
+vi.mock('../../loft-profiles/cloud-auth/active-team-capabilities', () => ({
   getActiveTeamCapabilities: () => ({
     teamPolicy: { orgIds: ['org'], updateDelayDays: 7 }
   })

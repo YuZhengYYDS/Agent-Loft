@@ -28,7 +28,7 @@ import {
   codexModelCatalogDiscovery
 } from '../model-catalog/structured-agent-model-catalog-discovery'
 import { resolveStructuredAgentCommandAsync } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
-import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../loft-profiles/profile-storage-paths'
 import {
   isManagedAgentCli,
   managedAgentCli

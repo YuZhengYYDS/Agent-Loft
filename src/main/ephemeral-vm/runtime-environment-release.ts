@@ -1,5 +1,5 @@
 import type { EphemeralVmRuntimeRecord } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
-import { removeManagedOrcadEnvironment } from '../../shared/remote-runtime/host-store/runtime-environment-managed-orcad-store'
+import { removeManagedOrcadEnvironment } from '../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
 import {
   listEnvironments,
   removeEnvironment
@@ -27,7 +27,7 @@ export async function releaseEphemeralVmRuntimeEnvironments(
       continue
     }
     const { closeOrcadManagedTunnel } =
-      await import('../managed-server/lifecycle/orcad-managed-tunnel')
+      await import('../managed-server/lifecycle/loftd-managed-tunnel')
     await closeOrcadManagedTunnel(environment.id).catch(() => undefined)
     await removeManagedOrcadEnvironment(userDataPath, environment.id)
     retireRemovedEnvironment(environment.id)

@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { OrcaRuntimeService } from '../loft-runtime'
 import type { agentQuestionNotices } from '../rpc/methods/orchestration/messaging/agent-question-notices'
 import type { OrchestrationDb } from './db/orchestration-db'
 

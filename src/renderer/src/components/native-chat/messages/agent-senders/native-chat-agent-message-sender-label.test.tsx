@@ -17,7 +17,7 @@ import type { AgentMessageSender } from '../../../../../../shared/agent-session/
 import {
   createOrcaSessionId,
   formatOrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/loft-session-address'
 import {
   useAgentMessageSenderBot,
   useAgentMessageSenderName

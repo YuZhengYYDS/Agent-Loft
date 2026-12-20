@@ -99,7 +99,7 @@ const {
   orcadTemplateNodeModulesExtraResource,
   orcadTemplateMacEntitlements,
   orcadTemplateMacSignIgnore
-} = require('./scripts/orcad-distribution/template/packaged-orcad-template.cjs')
+} = require('./scripts/loftd-distribution/template/packaged-loftd-template.cjs')
 const {
   verifySkillsCliRuntime
 } = require('./scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs')
@@ -455,7 +455,7 @@ module.exports = {
     'out/main/hermes/**',
     'out/main/filesystem/asar-transparent-fs.js',
     'out/main/filesystem/macos-tree-clone.js',
-    'out/main/orca-profiles/profile-index-store.js',
+    'out/main/loft-profiles/profile-index-store.js',
     'out/main/persistence/profile-state/**',
     'out/main/plugins/artifacts/plugin-artifact-validation.js',
     'out/main/plugins/artifacts/plugin-content-hash.js',
@@ -488,9 +488,9 @@ module.exports = {
     'out/main/computer-sidecar.js',
     'out/main/parcel-watcher-process-entry.js',
     'out/main/orcad/orcad-local-serve-selection-entry.js',
-    'out/main/orcad/instance-lock/orcad-stale-lock-reclaim.js',
-    'out/main/orcad/profile-state/orcad-host-identity-reset.js',
-    'out/main/managed-server/orcad-serve-update-runtime.js',
+    'out/main/loftd/instance-lock/loftd-stale-lock-reclaim.js',
+    'out/main/loftd/profile-state/loftd-host-identity-reset.js',
+    'out/main/managed-server/loftd-serve-update-runtime.js',
     // Unpack plain-Node/CLI/daemon shared chunks and non-JS ?asset&asarUnpack assets; desktop main JS chunks stay inside app.asar.
     'out/main/chunks/node-*.js',
     'out/main/chunks/!(*.js)',
@@ -543,7 +543,7 @@ module.exports = {
           )
         }
       ),
-      import('./scripts/native-build/build-orca-sidecar.mjs').then(({ buildOrcaSidecar }) => {
+      import('./scripts/native-build/build-loft-sidecar.mjs').then(({ buildOrcaSidecar }) => {
         const sidecarName =
           context.electronPlatformName === 'win32' ? 'orca-sidecar.exe' : 'orca-sidecar'
         const arch = normalizeElectronArchitecture(context.arch)
@@ -562,7 +562,7 @@ module.exports = {
           }
         )
       }),
-      import('./scripts/native-build/build-orca-terminal-host.mjs').then(
+      import('./scripts/native-build/build-loft-terminal-host.mjs').then(
         ({ buildOrcaTerminalHost }) => {
           const binName =
             context.electronPlatformName === 'win32'
@@ -674,13 +674,13 @@ module.exports = {
     // Platform-specific app icons: macOS uses -mac variants; Windows/Linux use the standard tile.
     if (context.electronPlatformName === 'darwin') {
       rmSync(
-        join(resourcesDir, 'app.asar.unpacked', 'resources', 'app-icons/orca-watercolor.png'),
+        join(resourcesDir, 'app.asar.unpacked', 'resources', 'app-icons/loft-watercolor.png'),
         {
           force: true
         }
       )
     } else {
-      for (const macIcon of ['app-icons/orca-watercolor-mac.png', 'icon-dev-mac.png']) {
+      for (const macIcon of ['app-icons/loft-watercolor-mac.png', 'icon-dev-mac.png']) {
         rmSync(join(resourcesDir, 'app.asar.unpacked', 'resources', macIcon), { force: true })
       }
     }
@@ -965,7 +965,7 @@ module.exports = {
       ...createPlatformRustHelperResources('darwin'),
       ...createPackagedRuntimeNodeModuleResources('darwin'),
       {
-        from: 'resources/darwin/bin/orca',
+        from: 'resources/darwin/bin/loft',
         to: 'bin/orca'
       },
       {

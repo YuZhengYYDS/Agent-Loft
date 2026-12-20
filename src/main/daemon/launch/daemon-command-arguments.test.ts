@@ -8,12 +8,12 @@ import { TerminalSpawnGate } from '../admission/terminal-spawn-gate'
 import { parseArgs } from './daemon-command-arguments'
 import { buildDaemonScriptArgs } from './daemon-launched-child-spawn'
 import { liveHandoverDeclineReason } from './daemon-live-handover'
-import { takeOrcadSupervisorChannel } from '../../orcad/host-lifecycle/orcad-supervisor-channel'
+import { takeOrcadSupervisorChannel } from '../../loftd/host-lifecycle/loftd-supervisor-channel'
 import {
   ORCA_SERVE_CANDIDATE_TXN_ENV,
   ORCA_SERVE_SUPERVISOR_IPC_ENV,
   ORCAD_SUPERVISOR_IPC_VERSION
-} from '../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
+} from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 
 describe('daemon command arguments', () => {
   const baseOptions = {

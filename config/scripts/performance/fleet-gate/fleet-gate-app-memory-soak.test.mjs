@@ -5,7 +5,7 @@ import {
   LinuxOrcaCensus,
   measureSample,
   stableLowest
-} from './fleet-gate-orca-process-census.mjs'
+} from './fleet-gate-loft-process-census.mjs'
 
 const APP = '/builds/abc'
 const HOME = '/runs/copy-1/home'

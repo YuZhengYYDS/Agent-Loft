@@ -7,7 +7,7 @@ import {
 } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import { defineMethod } from '../../core'
 import { ownerOnly } from '../bots-caller-gates'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { SlackMirror } from '../../../../external-conversations/slack-mirror'
 
 const REFUSAL = 'Only the owner can change what posts to Slack'

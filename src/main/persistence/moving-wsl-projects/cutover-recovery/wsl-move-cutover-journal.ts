@@ -5,12 +5,12 @@ import {
   parseWslMoveCutover,
   type WslMoveCutover
 } from '../../../../shared/wsl-move/wsl-move-cutover'
-import { isRecord } from '../../../../shared/orcad-migration/orcad-migration-manifest-fields'
-import { assertOrcadMigrationManifestDigest } from '../../../orcad/migration/orcad-migration-manifest-digest'
+import { isRecord } from '../../../../shared/loftd-migration/loftd-migration-manifest-fields'
+import { assertOrcadMigrationManifestDigest } from '../../../loftd/migration/loftd-migration-manifest-digest'
 import {
   createMigrationJournalDirectory,
   orderMigrationJournalChain
-} from '../../migrating-orcad-catalog/cutover-journals/migration-journal-directory'
+} from '../../migrating-loftd-catalog/cutover-journals/migration-journal-directory'
 import { assertWslMoveManifestFits } from '../manifest-scope/wsl-move-manifest-budget'
 import {
   isWslMoveDesktopRewriteRegistryComplete,

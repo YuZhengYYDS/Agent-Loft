@@ -26,7 +26,7 @@ import {
 } from './native-windows-credentials'
 import { antigravityTokenFileForSlot, resolveActiveAntigravitySlot } from './native-credential-slot'
 import { publishStrandedAgyLoginFromSlots } from './agy-stranded-login'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../loft-profiles/profile-storage-paths'
 
 /** `locked`: the keyring can't be read without unlocking it, or Orca can't tell, so asking agy
  *  could prompt. `keyring-tool-missing`: Linux Secret Service is unlocked, `secret-tool` is absent,

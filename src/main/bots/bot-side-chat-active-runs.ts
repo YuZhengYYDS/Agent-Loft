@@ -4,7 +4,7 @@ import type { Automation } from '../../shared/automations/automation-definition'
 import {
   formatOrcaSessionAddress,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+} from '../../shared/agent-session/identity/loft-session-address'
 import { scopedCrewChange } from '../runtime/orchestration/crew/crew-changes'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 

@@ -6,7 +6,7 @@ import {
   isBunStandaloneRuntime
 } from '../../shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../shared/runtime/orcad-internal-child'
+import { buildOrcaInternalChildArgs } from '../../shared/runtime/loftd-internal-child'
 import { getSttWorkerPath } from './stt-worker-paths'
 import {
   logSttWorkerStderr,

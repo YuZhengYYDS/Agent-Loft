@@ -8,7 +8,7 @@ import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { getOrcaCloudTeamCapabilities } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import {
   normalizeUpdateDelayDays,
   UPDATE_DELAY_DAY_OPTIONS

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AgentPermissionChoice } from '../../../../../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import * as appEnvironment from '../../../../../../../shared/app-lifecycle/app-environment'
 import { windowsSandboxCliEscalationRule } from '../../../../../../../shared/cli/windows-sandbox-cli-escalation'
-import { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { deliverWorkerDispatchPreamble } from './readiness/deliver-worker-dispatch-preamble'
 

@@ -1,5 +1,5 @@
 import { assert, expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
 
 const grid = { cols: 80, rows: 24 }

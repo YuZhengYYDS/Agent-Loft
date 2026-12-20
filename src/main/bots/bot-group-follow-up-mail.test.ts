@@ -13,7 +13,7 @@ import {
 } from '../../shared/bots/bot-group-transcript'
 import { botGroupRoomTimeline } from '../../shared/bots/bot-group-room-order'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { BOT_GROUP_METHODS } from '../runtime/rpc/methods/bot-groups'
 import { limitRuntimeRpcReplySize } from '../runtime/rpc/server/runtime-rpc-reply-size-limit'
 import { mailRoot } from './bot-group-mail-root'

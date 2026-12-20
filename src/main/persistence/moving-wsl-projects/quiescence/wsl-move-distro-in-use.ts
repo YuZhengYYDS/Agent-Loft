@@ -8,7 +8,7 @@ import {
 } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
 import type { Store } from '../../loading-store/store'
 import { isLocalWslMoveRow, wslMoveHostDistro } from './wsl-move-scope-guard'
-import { defaultWslOrcadEnvironmentId } from '../../../wsl/orcad/wsl-orcad-deploy'
+import { defaultWslOrcadEnvironmentId } from '../../../wsl/loftd/wsl-loftd-deploy'
 
 /**
  * A bridge project of the distro (local, on its UNC path or a drive mapped into it, not moved) or

@@ -1,8 +1,8 @@
 import {
   isOrcaSessionId,
   parseOrcaSessionAddress
-} from '../../../../shared/agent-session/identity/orca-session-address'
-import { canonicalOrcaSessionId } from '../addressing/session-lineage/canonical-orca-session-id'
+} from '../../../../shared/agent-session/identity/loft-session-address'
+import { canonicalOrcaSessionId } from '../addressing/session-lineage/canonical-loft-session-id'
 import {
   clearedInto,
   readAgentSessionRecordStore,

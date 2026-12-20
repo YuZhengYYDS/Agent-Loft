@@ -16,7 +16,7 @@ vi.mock('electron', async (importOriginal) => ({
 }))
 
 import { closeTestStores, createStore, testState } from '../../persistence/persistence-test-harness'
-import { getDefaultWorkspaceSession } from '../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../shared/loft-profiles/constants'
 import { getEnvironmentStorePath } from '../../../shared/remote-runtime/host-store/runtime-environment-store-records'
 import { setSharedHosts } from '../../../shared/remote-runtime/pairing/shared-host-keys'
 import { toRuntimeExecutionHostId } from '../../../shared/execution-host/execution-host'

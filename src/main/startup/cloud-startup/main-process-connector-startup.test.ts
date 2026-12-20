@@ -7,9 +7,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import type { ConnectorHostOptions } from '../../connector-cloud/connector-host-install'
-import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
-import type * as ProfileIndex from '../../orca-profiles/profile-index-store'
-import type * as ProfilePaths from '../../orca-profiles/profile-storage-paths'
+import type { OrcaAccountService } from '../../loft-profiles/loft-account-service'
+import type * as ProfileIndex from '../../loft-profiles/profile-index-store'
+import type * as ProfilePaths from '../../loft-profiles/profile-storage-paths'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RelayHostOptions } from '../../runtime/mobile-cloud-relay/relay-host-install'
 import { installMainWindowCloseLifecycle } from '../../window/main-window/main-window-close-lifecycle'
@@ -141,24 +141,24 @@ vi.mock('../../browser/guest-lifecycle/manager/browser-manager', () => ({
   }
 }))
 vi.mock('../../google/google-setup-host-watch', () => ({ installGoogleSetupHostWatch: vi.fn() }))
-vi.mock('../../orca-profiles/profile-storage-paths', async (importOriginal) => ({
+vi.mock('../../loft-profiles/profile-storage-paths', async (importOriginal) => ({
   ...(await importOriginal<typeof ProfilePaths>()),
   getProfileUserDataPath: () => fixture.userDataPath
 }))
-vi.mock('../../orca-profiles/cloud-session/profile-cloud-session-owner', () => ({
+vi.mock('../../loft-profiles/cloud-session/profile-cloud-session-owner', () => ({
   flushUnsavedCloudSessions: () => {}
 }))
-vi.mock('../../orca-profiles/profile-index-store', async (importOriginal) => ({
+vi.mock('../../loft-profiles/profile-index-store', async (importOriginal) => ({
   ...(await importOriginal<typeof ProfileIndex>()),
   getOrcaProfileListState: () => ({ activeProfileId: 'ada', profiles: [] }),
   setActiveOrcaProfile: (profileId: string) => {
     fixture.account = profileId
   }
 }))
-vi.mock('../../orca-profiles/storage/profile-persistence-deadline', () => ({
+vi.mock('../../loft-profiles/storage/profile-persistence-deadline', () => ({
   flushActiveProfileBeforeRelaunch: async () => {}
 }))
-vi.mock('../../orca-profiles/managed-policy/managed-policy-state', () => ({
+vi.mock('../../loft-profiles/managed-policy/managed-policy-state', () => ({
   isSignInRequiredByManagedPolicy: () => false
 }))
 vi.mock('../quit/app-relaunch', () => ({ relaunchApp: () => {} }))
@@ -333,7 +333,7 @@ it('keeps a switched profile fenced when unload is vetoed after restart-committe
   const { webContents, disposeClose, connector, probe, fenceMainProcessCloudOnQuit, state } =
     await install()
   const { registerOrcaProfileActionHandlers } =
-    await import('../../ipc/profiles/orca-profile-action-handlers')
+    await import('../../ipc/profiles/loft-profile-action-handlers')
   vi.useFakeTimers({ toFake: ['setTimeout'] })
   try {
     let profileAtPreservation: string | null = null

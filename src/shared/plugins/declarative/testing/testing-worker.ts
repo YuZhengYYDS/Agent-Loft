@@ -8,7 +8,7 @@ import type { PluginWorkerPanelPost } from '../../workers/plugin-panel-bridge-pr
 import {
   createPluginWorkerApiTables,
   createPluginWorkerOrcaApi
-} from '../../workers/plugin-worker-orca-api'
+} from '../../workers/plugin-worker-loft-api'
 import type { MockHost } from './testing-host'
 import { hostError } from './testing-host-error'
 

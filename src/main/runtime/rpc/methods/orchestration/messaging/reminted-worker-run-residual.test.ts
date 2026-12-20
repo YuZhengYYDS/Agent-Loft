@@ -3,7 +3,7 @@
 // replacement process in the pane, or a stale handle recovery refused, never reads the old Dispatch mail.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import type { RpcContext } from '../../../core'
 import { createOrchestrationRpcHarness } from '../rpc-test-harness'
 import { createRootDispatch } from '../../../../orchestration/db/root-dispatch-test-fixture'

@@ -1,7 +1,7 @@
 import {
   parseOrcaSessionAddress,
   canonicalSessionAddress
-} from '../../agent-session/identity/orca-session-address'
+} from '../../agent-session/identity/loft-session-address'
 
 export type OrchestrationAgentReference = {
   label: string

@@ -19,7 +19,7 @@ import {
   isReverseLookupUnavailable,
   type ReverseLookupUnavailable
 } from '../identity/agent-identity-worker-protocol'
-import type { OrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
+import type { OrcaSessionId } from '../../../shared/agent-session/identity/loft-session-address'
 
 import type { EnrichedAgentHookEventPayload } from './server-types'
 import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'

@@ -37,7 +37,18 @@ async function assemble() {
   const icons = path.join(root, 'packaging', 'assets', 'resources')
   for (const relative of fs.readdirSync(icons, {recursive: true})) {
     const destination = path.join('resources', relative)
-    if (fs.statSync(path.join(icons, relative)).isFile() && fs.existsSync(path.join(scratch, destination))) {
+    const upstreamDestination = path.join(
+      'resources',
+      relative.replace(/(^|[\\/])loft-/, '$1orca-')
+    )
+    if (!fs.statSync(path.join(icons, relative)).isFile()) continue
+    if (fs.existsSync(path.join(scratch, destination))) {
+      copy(path.join(core, destination), destination)
+    } else if (
+      upstreamDestination !== destination &&
+      fs.existsSync(path.join(scratch, upstreamDestination))
+    ) {
+      fs.unlinkSync(path.join(scratch, upstreamDestination))
       copy(path.join(core, destination), destination)
     }
   }

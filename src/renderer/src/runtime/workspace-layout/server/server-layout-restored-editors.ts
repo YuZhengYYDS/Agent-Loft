@@ -9,7 +9,7 @@ import {
   findRuntimeWorkspaceFileRoute,
   type RuntimeWorkspaceFileRoute
 } from '@/lib/files/access/runtime-workspace-file-route'
-import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-orcad-execution-host'
+import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 /** `route` is null until the server's workspace route is known. */

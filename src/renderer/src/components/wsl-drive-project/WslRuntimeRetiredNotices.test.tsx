@@ -3,7 +3,7 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../shared/loft-profiles/constants'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import WslRuntimeRetiredNotices from './WslRuntimeRetiredNotices'
 

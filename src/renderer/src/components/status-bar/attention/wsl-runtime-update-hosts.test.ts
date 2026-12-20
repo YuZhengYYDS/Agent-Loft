@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Translate } from '@/i18n/use-translate'
-import { ORCAD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import { ORCAD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
   ORCAD_HOST_NEWER_DEFERRAL_CODE,
   ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,

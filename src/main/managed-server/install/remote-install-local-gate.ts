@@ -9,7 +9,7 @@ import {
 import { ORCAD_INSTALL_MODEL, remoteInstallVersionDirRegex } from './remote-install-model'
 import { posixWriteBootIdentity } from './remote-install-lock-boot-identity'
 import type { InstallLockOwnerFile } from './remote-install-lock-commands'
-import { ORCAD_FENCE_OWNER_FILENAME } from '../activation/orcad-activation-fence-scope'
+import { ORCAD_FENCE_OWNER_FILENAME } from '../activation/loftd-activation-fence-scope'
 
 export const LOCAL_INSTALL_OWNER_PREFIX = 'local-install-'
 export const LOCAL_INSTALL_GATE_FILENAME = '.local-install-fence'

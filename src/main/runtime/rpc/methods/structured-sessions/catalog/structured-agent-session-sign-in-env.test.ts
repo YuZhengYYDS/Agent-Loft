@@ -7,7 +7,7 @@ vi.mock('../../../../../bots/bot-group-session-access', async (original) => ({
   assertBotGroupSessionAccess: () => {}
 }))
 
-import { antigravityAgyOrcaAccountHome } from '../../../../../antigravity/antigravity-agy-orca-home'
+import { antigravityAgyOrcaAccountHome } from '../../../../../antigravity/antigravity-agy-loft-home'
 import { ACP_LAUNCH_SPECS } from '../../../../../acp/launch/acp-launch-registry'
 import { structuredAgentSettingsEnv } from '../../../../agent-session/environment/structured-agent-launch-env'
 import { overlayEnvironmentVariables } from '../../../../../../shared/shell/launch/environment-overlay'

@@ -55,7 +55,7 @@ vi.mock('../status/runtime-environment-status-owner', () => ({
   onRuntimeEnvironmentStatusPublished: (listener: (snapshot: unknown) => void) =>
     state.published.push(listener)
 }))
-vi.mock('../managed-orcad/runtime-environment-managed-tunnel', () => ({
+vi.mock('../managed-loftd/runtime-environment-managed-tunnel', () => ({
   resolveManagedRuntimeEnvironment: async (_path: string, id: string) => {
     throw new Error(`Unknown environment: ${id}`)
   }

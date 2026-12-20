@@ -27,7 +27,7 @@ const mocks = vi.hoisted(() => ({
   )
 }))
 
-vi.mock('../managed-orcad/runtime-environment-managed-tunnel', () => ({
+vi.mock('../managed-loftd/runtime-environment-managed-tunnel', () => ({
   prepareManagedRuntimeRequest: mocks.prepare
 }))
 vi.mock('../../../wsl/host-lifecycle/wsl-host-idle-stop', async (actual) => ({

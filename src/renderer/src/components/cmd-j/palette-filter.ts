@@ -1,5 +1,5 @@
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { indexExecutionHostsById } from '../../../../shared/execution-host/managed-orcad-execution-host'
+import { indexExecutionHostsById } from '../../../../shared/execution-host/managed-loftd-execution-host'
 import type { Worktree } from '../../../../shared/worktree/types'
 import type { SidebarHostOption } from '../sidebar/worktree-list/controls/sidebar-host-options'
 import { getVisibleWorkspaceHostIdSet } from '../sidebar/worktree-list/listing/visible-worktree-host-scope'

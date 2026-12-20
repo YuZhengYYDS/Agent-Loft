@@ -18,7 +18,7 @@ import {
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { listClaudeProfileHomesAsync } from '../../claude-accounts/profiles/claude-profile-homes'
 import { getOrcaUserDataPath } from '../../codex/configuration/homes/codex-home-paths'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
 import { claudeGlobalConfigFile, type AgentMcpConfigContext } from './agent-mcp-config-locations'
 import {
   discoverAgentMcpServers,

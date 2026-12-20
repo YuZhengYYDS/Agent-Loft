@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { isTerminalPromptMutation } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { OrchestrationEntryCaller } from '../../../orchestration/addressing/orchestration-caller-identity'
 
 export const EFFECT_FREE_WORKER_DONE_CHECKPOINT = JSON.stringify({

@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/orca-profiles/orca-profiles'
+import { createDefaultLocalOrcaProfile } from '../../../../shared/loft-profiles/loft-profiles'
 import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { runtimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
-import { initializeActiveTeamProfile } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { initializeActiveTeamProfile } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import {
   noteOneLinkHostCapabilities,
   remoteRuntimeOneLinkAllowed

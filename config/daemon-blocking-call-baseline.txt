@@ -5,5 +5,5 @@
 1 src/main/daemon/endpoint/identity/daemon-process-identity-query.ts
 1 src/main/daemon/process-scopes/terminal-scopes.ts
 2 src/main/daemon/transport/stream/daemon-stream-backlog-probe.ts
-2 src/main/orcad/native-runtime/node-pty-precondition.ts
+2 src/main/loftd/native-runtime/node-pty-precondition.ts
 1 src/main/pty/process-retirement/posix-pty-process-table.ts

@@ -4,7 +4,7 @@ import {
   setupLayoutOwnerRuntime,
   setupTerminals,
   WORKTREE_ID
-} from './orca-runtime-layout-owner-start-fixture'
+} from './loft-runtime-layout-owner-start-fixture'
 
 const worktree = `id:${WORKTREE_ID}`
 

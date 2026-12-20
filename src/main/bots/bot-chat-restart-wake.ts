@@ -4,7 +4,7 @@ import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { allowBotChatRestartWake } from '../runtime/orchestration/mailbox/structured-pointer/restored-mail-admission'
 import type { StructuredAgentSessionLaunchContinuationOnce } from '../runtime/agent-session/lifecycle/structured-agent-session-launch-continuation'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { BotController } from './bot-controller'
 import { closeFinishedBotChatsOnStart } from './bot-finished-chat-sweeps'
 import { isBotOwnChat } from './bot-own-chat'

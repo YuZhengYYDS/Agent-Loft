@@ -2,7 +2,7 @@ import type {
   OrcaVmRecipe,
   OrcaVmRecipeLifecycleMode,
   OrcaVmRecipeTimeoutSeconds
-} from '../../workspace-setup/orca-yaml-hook-types'
+} from '../../workspace-setup/loft-yaml-hook-types'
 
 const LIFECYCLE_MODES: readonly OrcaVmRecipeLifecycleMode[] = [
   'create',

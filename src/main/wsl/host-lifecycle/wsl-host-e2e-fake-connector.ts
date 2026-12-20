@@ -6,12 +6,12 @@ import type { WslHostConnector } from './wsl-host-connector-contract'
 import type {
   WslOrcadConnection,
   WslOrcadConnectionDependencies
-} from '../orcad/wsl-orcad-connection-types'
+} from '../loftd/wsl-loftd-connection-types'
 import type {
   WslOrcadConnectIntent,
   WslOrcadConnectionStatus
-} from '../orcad/wsl-orcad-connection-status'
-import { defaultWslOrcadEnvironmentId } from '../orcad/wsl-orcad-deploy'
+} from '../loftd/wsl-loftd-connection-status'
+import { defaultWslOrcadEnvironmentId } from '../loftd/wsl-loftd-deploy'
 import {
   stopWslHostServer,
   wslHostRuntimeStopSteps,

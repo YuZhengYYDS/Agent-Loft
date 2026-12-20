@@ -1,12 +1,12 @@
 import {
   ORCAD_WSL_HOLDER_BLOCKED_FILENAME,
   ORCAD_WSL_HOLDER_RELEASE_FILENAME
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-exit'
+} from '../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
 import { spawnDetachedWithoutInheritance } from '@agent-loft/process-host/isolated-detached-spawn'
 import { resolveWslInteropSpawnCwd } from '../execution/wsl-interop-spawn-directory'
 import { resolveWslExecutablePath } from '../execution/wsl-executable-path'
-import { pinnedWslHostLinuxUser } from '../orcad/wsl-orcad-host-user'
+import { pinnedWslHostLinuxUser } from '../loftd/wsl-loftd-host-user'
 import type { WslDistroHolderChild } from './wsl-distro-holder-types'
 import { LEGACY_WSL_DISTRO_HOLDER_MARKER } from '../../../shared/legacy/orca-persisted-names'
 

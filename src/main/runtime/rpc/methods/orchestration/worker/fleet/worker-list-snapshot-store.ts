@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { BoundedMap } from '../../../../../../../shared/collections/bounded-map'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../loft-runtime'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import type { WorkerTerminalListState } from '../../../../../orchestration/terminal-authority/release/worker-terminal-ownership'
 

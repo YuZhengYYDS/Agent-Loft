@@ -7,8 +7,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../../../shared/remote-runtime/cli-agent-caller-capability'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../../../../shared/orca-profiles/orca-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { createDefaultLocalOrcaProfile } from '../../../../../shared/loft-profiles/loft-profiles'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import { createPairedE2EEClientHandshake } from '../../../../../shared/remote-runtime/e2ee/paired-e2ee-client-handshake'
 import { pairedRuntimeConnectionFromOffer } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
@@ -16,14 +16,14 @@ import { parsePairingCode } from '../../../../../shared/remote-runtime/pairing/p
 import { WEB_RUNTIME_CLIENT_CAPABILITIES } from '../../../../../shared/remote-runtime/protocol/web-runtime-client-capabilities'
 import { RemoteRuntimeRequestConnection } from '../../../../../shared/remote-runtime/requests/remote-runtime-request-connection'
 import { ArtifactCloudService } from '../../../../artifacts/artifact-cloud-service'
-import { initializeActiveTeamProfile } from '../../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { initializeActiveTeamProfile } from '../../../../loft-profiles/cloud-auth/active-team-capabilities'
 import { Store } from '../../../../persistence/loading-store/store'
 import {
   closeTestStores,
   createSqliteTestStore,
   readPersistedState
 } from '../../../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcCallerScope } from '../../callers/rpc-caller-scope'
 import { OrcaRuntimeRpcServer } from '../../server/runtime-rpc'

@@ -1,4 +1,4 @@
-import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
+import type { OrcaProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
 
 export type UnexpectedSignoutGate = {
   authStatus: OrcaProfileAuthStatus | null

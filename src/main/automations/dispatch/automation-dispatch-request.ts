@@ -32,7 +32,7 @@ import {
 import {
   isOrcadFencedAutomation,
   ORCAD_FENCED_AUTOMATION
-} from '../ownership/orcad-fenced-automation'
+} from '../ownership/loftd-fenced-automation'
 import { AutomationDispatchCancelledError } from './automation-dispatch-cancelled-error'
 
 export { AutomationDispatchCancelledError }

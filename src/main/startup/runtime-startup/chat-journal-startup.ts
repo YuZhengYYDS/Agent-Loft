@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { agentSessionRecordStoreHostServing } from '../../runtime/agent-session/records/agent-session-record-store-serving'
 import { isHostShuttingDown } from '../quit/host-shutdown-state'
 import { mainProcessState as state } from '../main-process-state'
@@ -7,7 +7,7 @@ import { provideManagedAgentDetection } from '../../runtime/rpc/methods/host-man
 import {
   admitOrcadProviderRelaySpawn,
   bindOrcadStopTerminalAdmission
-} from '../../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
+} from '../../loftd/host-lifecycle/managed-stop/loftd-stop-terminal-admission'
 import { installHostDaemonProviderRelayRoute } from '../../provider-relay/host-daemon-provider-relay-route'
 
 // Background chat-journal maintenance waits for this Electron host's serving milestone.

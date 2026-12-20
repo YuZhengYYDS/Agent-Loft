@@ -1,5 +1,5 @@
 import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { runtimeBotGroups } from './bot-group-runtime'
 
 /** Reads a group member's live room turn as its cross-machine send starts. The returned bind links

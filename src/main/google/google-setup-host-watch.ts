@@ -5,7 +5,7 @@ import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-sc
 import { setPageTextWithheld } from '../browser/agent-browser/agent-browser-withheld-page-text'
 import type { StandingDownloadClaimResolver } from '../browser/guest-lifecycle/manager/downloads/browser-manager-download-creation'
 import { setClientDownloadClaimant } from '../runtime/browser/downloads/client-download-claims'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { resolveGoogleConnect } from './google-connect-slot'
 import {
   googleSetupClientDownloadClaimant,

@@ -1,7 +1,7 @@
 import { getSystemLanguageDetection } from './system-language'
 import type { i18n as I18nInstance } from 'i18next'
 
-import { createOrcaI18n } from '../../shared/i18n/orca-i18n-instance'
+import { createOrcaI18n } from '../../shared/i18n/loft-i18n-instance'
 import {
   DEFAULT_UI_LOCALE,
   resolveUiLocale,

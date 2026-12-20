@@ -2,7 +2,7 @@
 // other chats started on Runs this chat now coordinates. Read-only summaries per owning chat; Stop,
 // Clear and approvals stay with the chat that started the workers.
 import type { OrchestrationDb } from '../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionIdSql } from '../db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionIdSql } from '../db/runs/run-coordinator-loft-session'
 import {
   WORKER_DOCK_UNVERIFIED_READY_MS,
   type WorkerDockElsewhereEntry

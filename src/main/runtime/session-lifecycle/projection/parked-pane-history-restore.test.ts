@@ -11,8 +11,8 @@ import { open as fsOpen } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isMovedPaneHistorySessionId } from '../../../../shared/orcad-migration/orcad-migration-terminal-history'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { isMovedPaneHistorySessionId } from '../../../../shared/loftd-migration/loftd-migration-terminal-history'
+import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import {
   TerminalStreamOpcode,
   decodeTerminalStreamText
@@ -28,7 +28,7 @@ import { DegradedDaemonPtyProvider } from '../../../daemon/providers/routing/deg
 import { adoptStablePane } from '../../../ipc/pty/pane/adopt-stable'
 import { seedHeadlessTerminalFromSpawnResult } from '../../../ipc/pty/pane/terminal-spawn-restore'
 import { getLocalPtyProvider, setLocalPtyProvider } from '../../../ipc/pty/provider/registry'
-import { movedPaneHistorySessionId } from '../../../persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer'
+import { movedPaneHistorySessionId } from '../../../persistence/migrating-loftd-catalog/terminal-history/loftd-terminal-history-installer'
 import {
   closeTestStores,
   createStore,
@@ -36,7 +36,7 @@ import {
 } from '../../../persistence/persistence-test-harness'
 import { writeTerminalScrollbackSnapshotSync } from '../../../pty/scrollback/terminal-scrollback-snapshots'
 import type { IPtyProvider, PtySpawnOptions } from '../../../providers/pty/provider-contract'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import type { TerminalMultiplexConnection } from '../../rpc/methods/terminal/terminal-multiplex-connection'
 import { publishMultiplexInitialSnapshot } from '../../rpc/methods/terminal/terminal-multiplex-initial-snapshot'
 import { serializeBudgetedMobileSnapshot } from '../../rpc/methods/terminal/terminal-snapshot-publication'

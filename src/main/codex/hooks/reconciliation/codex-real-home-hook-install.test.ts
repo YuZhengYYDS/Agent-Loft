@@ -21,7 +21,7 @@ vi.mock('node:os', async (importOriginal) => {
 })
 
 import { readHooksJson } from '../../../agent-hooks/installation/configuration/hooks-json-read'
-import type { CodexHookHome } from '../../trust/hooks/codex-hook-orca-approvals'
+import type { CodexHookHome } from '../../trust/hooks/codex-hook-loft-approvals'
 import type { CodexHookHashes } from '../../trust/hooks/codex-hook-trust-derivation'
 import { readHookTrustEntries } from '../../trust/toml/config-toml-trust'
 import { computeCodexTrustKey } from '../../trust/identity/codex-trust-identity'

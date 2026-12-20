@@ -1,6 +1,6 @@
 import type { BotWriteTurn } from '../../../bots/bot-owner-writes'
 import { botOfSession } from '../../../bots/bot-session-tabs'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { readBotTurn } from './orchestration/messaging/bot-recipient'
 
 /** The calling bot's turn, for a write it makes as its owner; null outside a bot's chat. A session id

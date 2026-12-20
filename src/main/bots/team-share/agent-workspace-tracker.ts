@@ -8,7 +8,7 @@ import {
 } from '../../runtime/workspaces/process-listing/agent-workspace-set'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import type { RpcContext } from '../../runtime/rpc/core'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { teammateClientEvent } from './teammate-client-events'
 
 type TrackerRuntime = Pick<OrcaRuntimeService, 'readAgentWorkspaceSet' | 'onClientEvent'>

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../shared/loft-profiles/constants'
 
 const openWslMoveDialogFor = vi.hoisted(() => vi.fn())
 vi.mock('./wsl-move-entry', () => ({ openWslMoveDialogFor }))

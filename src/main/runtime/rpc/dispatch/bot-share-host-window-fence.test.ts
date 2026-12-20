@@ -2,7 +2,7 @@
 // their own computer, and nothing they call reaches the host's window.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { z } from 'zod'
 import { RpcDispatcher } from '../dispatcher'
 import { defineMethod, type RpcAnyMethodDeclaration } from '../core'

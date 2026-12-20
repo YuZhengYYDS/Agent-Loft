@@ -6,7 +6,7 @@ import {
 import type { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
 import type { RemoteRuntimeSharedControlConnectionOptions } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
 import { remoteRuntimeOneLinkAllowed } from './runtime-environment-one-link'
-import { onTeamCapabilitiesInvalidated } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { onTeamCapabilitiesInvalidated } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import type { AuthenticatedRuntimeChannelOpener } from '../../../../shared/remote-runtime/control/remote-runtime-authenticated-channel'
 import { sharedHostKey } from '../../../../shared/remote-runtime/pairing/shared-host-keys'
 import {

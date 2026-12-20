@@ -4,8 +4,8 @@ import type { AgentJournalMessageItem } from '../../../../../shared/agent-sessio
 import {
   formatOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+} from '../../../../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { ChatTurns } from '../../../../external-conversations/external-conversation-chat-turns'
 import type { ConversationEvent } from '../../../../external-conversations/external-conversation-events'
 import { chatMailPlace } from '../../../../external-conversations/external-conversation-links'

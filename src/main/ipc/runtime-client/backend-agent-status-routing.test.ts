@@ -79,7 +79,7 @@ import {
   clearClosedMainEffectDelegateState,
   resetClosedMainEffectDelegateForTests
 } from '../../startup/main-window/closed-main-effect-delegate'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { Store } from '../../persistence/loading-store/store'
 import type { StatsCollector } from '../../stats/collector'
 import { createBackendCoreIpcForwarder } from './backend-core-ipc-forwarding'

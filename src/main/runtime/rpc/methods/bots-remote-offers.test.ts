@@ -17,7 +17,7 @@ import {
   readPersistedState
 } from '../../../persistence/persistence-test-harness'
 import type { StructuredSessionTurnOutcome } from '../../orchestration/turn-delivery/send-agent-turn'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import { DESKTOP_RPC_CALLER, LOCAL_CLI_RPC_CALLER } from '../callers/rpc-caller-identity'
 import type { RpcDispatchStreamingOptions } from '../dispatch/dispatcher-stream-options'

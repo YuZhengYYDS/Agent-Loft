@@ -11,7 +11,7 @@ import {
 } from '../../../../shared/remote-runtime/control/remote-runtime-one-link'
 import type { RpcAnyMethodDeclaration } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { OrcaRuntimeRpcServer } from '../server/runtime-rpc'
 import { startRelayCellStandIn } from './relay-cell-stand-in'
 

@@ -1,6 +1,6 @@
 import { agentMessageSenderName } from '../../agent-session/journal/agent-session-message-source'
-import { parseOrcaSessionAddress } from '../../agent-session/identity/orca-session-address'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../agent-session/identity/orca-session-address-prefix'
+import { parseOrcaSessionAddress } from '../../agent-session/identity/loft-session-address'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../agent-session/identity/loft-session-address-prefix'
 import { isTerminalHandle } from '../../terminal/terminal-handle-prefix'
 
 const SHOWN_SESSION_ID_LENGTH = 8

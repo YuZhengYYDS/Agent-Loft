@@ -14,7 +14,7 @@ import type { ConnectorReplyBody } from '../../../src/main/connector-cloud/conne
 import { slackReplyBody } from '../../../src/main/connector-cloud/connector-slack-text'
 import type { StructuredAgentSessionHost } from '../../../src/main/native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../src/main/native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../../src/main/runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../src/main/runtime/loft-runtime'
 import { RpcDispatcher } from '../../../src/main/runtime/rpc/dispatcher'
 import { CONNECTOR_METHODS } from '../../../src/main/runtime/rpc/methods/connectors/connector'
 

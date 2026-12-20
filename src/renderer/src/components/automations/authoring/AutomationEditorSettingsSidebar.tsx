@@ -4,7 +4,7 @@ import type { ProspectiveWorkspace } from '@/lib/agent-session/launch/routing/ag
 import { useTranslate } from '@/i18n/use-translate'
 import { isValidAutomationSchedule } from '../../../../../shared/automations/scheduling/automation-schedule-parsing'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import type { OrcaHooks } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { OrcaHooks } from '../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'

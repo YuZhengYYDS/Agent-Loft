@@ -10,7 +10,7 @@ import {
 } from '../../../../../../../../shared/shell/launch/local-windows-terminal-runtime'
 import { parseWorkspaceKey } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeIdForFilesystem } from '../../../../../../../../shared/worktree/id'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 import { localOrchestrationCliCommand } from '../../../../../../orchestration/workers/launch/orchestration-cli-command'
 import {
   agentLaunchProjectRuntime,

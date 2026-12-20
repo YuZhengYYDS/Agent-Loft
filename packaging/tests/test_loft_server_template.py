@@ -56,7 +56,7 @@ class TemplateTest(unittest.TestCase):
             index = "orcad-template/orcad-template.json"
             paths = run_node("-e", """
                 const {listOrcadTemplateResourcePaths} =
-                  require('./config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs')
+                  require('./config/scripts/loftd-distribution/template/verify-packaged-loftd-template.cjs')
                 console.log(JSON.stringify(listOrcadTemplateResourcePaths(require(process.argv[1]))))
             """, source / index)
             for name in json.loads(paths):

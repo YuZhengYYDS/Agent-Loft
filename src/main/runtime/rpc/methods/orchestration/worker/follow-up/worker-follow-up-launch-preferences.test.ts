@@ -7,7 +7,7 @@ import { buildAgentStartupPlan } from '../../../../../../../shared/agent-launch/
 import { tokenizeStartupCommand } from '../../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { buildSleepingAgentLaunchConfig } from '../../../../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
-import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture

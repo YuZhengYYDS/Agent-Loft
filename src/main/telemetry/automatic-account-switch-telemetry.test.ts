@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import { getDefaultSettings } from '../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../shared/loft-profiles/constants'
 import { appOpenedSchema } from '../../shared/telemetry/schemas/telemetry-app-event-schemas'
 import {
   AUTOMATIC_ACCOUNT_SWITCH_CONTINUED_RESULTS,

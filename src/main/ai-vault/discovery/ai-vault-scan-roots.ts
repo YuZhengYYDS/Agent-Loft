@@ -15,7 +15,7 @@ import { managedOpenCodeAccountDataDirs } from '../../opencode/accounts/opencode
 import { antigravityChatBrainDir } from '../../antigravity/antigravity-chat-home'
 import { antigravitySessionSlotRoots } from '../../antigravity/antigravity-session-slot-lookup'
 import { journalDomainDatabasePath } from '../../native-chat/agent-session-journal/database/journal-host-database'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
 import { defaultDevinCliDirectory } from '../scanners/devin/session-scanner-devin-sources'
 import { prepareOpenCodeWslReaders } from '../scanners/opencode/reader-transport/opencode-wsl-runtime-preparation'
 import { getAiVaultSessionSources } from './ai-vault-session-sources-registry'

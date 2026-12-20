@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { createWindowSessionFencer } from '../runtime/window-ownership/window-view-session-fencer'
 import { runWithDraftWriteWindow } from '../runtime/terminal/surface/window-layout-editor-drafts'
 import {

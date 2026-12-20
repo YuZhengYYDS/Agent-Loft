@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { orchestrationReader } from '../../../../orchestration/db/reader-worker/orchestration-reader-client'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import { ORCHESTRATION_WORKER_LIST_METHOD } from './worker-list-method'
 import { encodeWorkerListCursor } from './fleet/worker-list-cursor'
 import { createWorkerListSnapshot } from './fleet/worker-list-snapshot-store'

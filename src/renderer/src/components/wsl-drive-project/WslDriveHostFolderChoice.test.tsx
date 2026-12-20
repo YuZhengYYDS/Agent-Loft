@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../shared/loft-profiles/constants'
 import { WslDriveRuntimeProjectAsk } from './WslDriveRuntimeProjectAsk'
 
 const LABEL = 'Keep on C:\\, run agents in Ubuntu'

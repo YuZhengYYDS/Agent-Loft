@@ -1,4 +1,4 @@
-import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 /** Hand a chat one card for a pass's mail: one operation id, a reservation per message. */
 
 import type { MessageRow } from '../../db/orchestration-records'

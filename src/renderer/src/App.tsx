@@ -53,8 +53,8 @@ import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSsh
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
-import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
-import { ManagedSignInGateHost } from './components/orca-profiles/ManagedSignInGateHost'
+import { isManagedAuthBlocked } from '../../shared/loft-profiles/loft-managed-auth-gate'
+import { ManagedSignInGateHost } from './components/loft-profiles/ManagedSignInGateHost'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 // Local browser pages and the Space window have no event source on paired web clients.

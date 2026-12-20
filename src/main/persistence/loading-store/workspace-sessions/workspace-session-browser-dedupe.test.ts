@@ -3,8 +3,8 @@ import type { BrowserWorkspace } from '../../../../shared/browser/workspaces/bro
 import {
   getDefaultPersistedState,
   getDefaultWorkspaceSession
-} from '../../../../shared/orca-profiles/constants'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+} from '../../../../shared/loft-profiles/constants'
+import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
 import type { Tab, TabGroup } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { dedupeWorkspaceSessionBrowserWorkspaces } from '../../../../shared/workspace-session/workspace-session-browser-dedupe'
 import type {

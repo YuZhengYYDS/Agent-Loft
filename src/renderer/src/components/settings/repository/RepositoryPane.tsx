@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import type {
   OrcaHooks,
   RepoHookSettings
-} from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type {
   Project,
   ProjectHostSetup,
@@ -34,7 +34,7 @@ import { ProjectConfigurationSections } from './project/ProjectConfigurationSect
 import { ProjectSettingsHub, type ProjectSettingsSubpage } from './project/ProjectSettingsHub'
 import { ProjectSettingsSubpageView } from './project/ProjectSettingsSubpageView'
 import { RepositoryIdentitySearchRows } from './RepositoryIdentitySearchRows'
-import { useCopiedOrcaYamlTemplate } from './use-copied-orca-yaml-template'
+import { useCopiedOrcaYamlTemplate } from './use-copied-loft-yaml-template'
 import { RepositoryWorkspaceCleanupSection } from './workspace-cleanup/RepositoryWorkspaceCleanupSection'
 import { getProjectRuntimeSessionSummary } from './runtime/repository-runtime-session-summary'
 import { getRepoOwnerWorktreeVisibilityDefaults } from '../../../store/slices/worktrees/listing/worktree-visibility-defaults-by-host'

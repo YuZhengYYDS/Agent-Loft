@@ -23,7 +23,7 @@ import {
   knownHostInstallationId,
   readExistingHostInstallationId
 } from '../../runtime/hosts/platform-probe/host-descriptor'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import {
   buildBotAutomationIndex,

@@ -17,7 +17,7 @@ import {
   getBundledLauncherPath,
   LINUX_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
-import { buildBareOrcaCliScript } from './linux-bare-orca-dispatcher'
+import { buildBareOrcaCliScript } from './linux-bare-loft-dispatcher'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
 const SHIM_DIR_NAME = 'linux-orca-cli-shim'

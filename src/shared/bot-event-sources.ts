@@ -16,7 +16,7 @@ import {
   hostNotSignedIn,
   unknownHostSignInHint,
   withServerSignInSteps
-} from './bots/host-orca-sign-in'
+} from './bots/host-loft-sign-in'
 
 // An older host's bots omit the connectors it doesn't have. webhooks: whether the Orca Cloud of the
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.

@@ -25,7 +25,7 @@ import {
   markRuntimeEnvironmentManuallyDisconnected
 } from '../../../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
 import { journalRowDeclaresMore } from '../../../native-chat/agent-session-journal/durable-rows/journal-storage-row-schema'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import {
   pairedOrchestrationPeers,
   type OrchestrationEnvironmentTransport

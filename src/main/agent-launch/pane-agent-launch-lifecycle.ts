@@ -21,7 +21,7 @@ import {
 } from './agent-launch-pane-attachment'
 import { resolveUnlaunchedIntent } from '../runtime/rpc/methods/agent-launch/agent-launch-intent-resolution'
 import { agentLaunchFailureCode } from '../runtime/rpc/methods/agent-launch/agent-launch-failure-code'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { TerminalCreateOptions } from '../runtime/terminal/launch/terminal-create-options'
 import type { Store } from '../persistence/loading-store/store'
 

@@ -14,7 +14,7 @@ import {
   projectWorkerAttentionInputs,
   type WorkerAttentionInput
 } from '../../../../../orchestration/db/worker-terminal/worker-terminal-attention-query'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../loft-runtime'
 import {
   createSessionWorkerLivenessReader,
   withSleptAgentWorkers

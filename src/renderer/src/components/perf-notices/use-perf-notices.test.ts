@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-orca-chats'
+import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
 
 const { show, call } = vi.hoisted(() => ({ show: vi.fn(), call: vi.fn() }))
 vi.mock('@/store/index', () => ({

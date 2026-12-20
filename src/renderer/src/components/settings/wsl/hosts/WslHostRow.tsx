@@ -21,7 +21,7 @@ import { wslHostStatusDetailMessage } from '../../../sidebar/host-admission/wsl/
 import { Button } from '../../../ui/button'
 import { DropdownMenuItem } from '../../../ui/dropdown-menu'
 import { ConfirmStrip } from '../../runtime-environments/managed-servers/managed-server-row-content'
-import { isOrcadUncountedTerminalsDeferral } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import { isOrcadUncountedTerminalsDeferral } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import { ServerListRow, ServerRowChip, type ServerRowStatus } from '../../host-rows/ServerListRow'
 import { WslMoveOrchestratorStatusLine } from '../../../wsl-move/WslMoveOrchestratorStatusLine'
 import { hasOpenWslMoveNewDistroProjects } from '../../../wsl-move/WslMoveNotFoundLine'
@@ -40,7 +40,7 @@ import {
   wslHostUpdateAnywayRequest
 } from './wsl-host-deferred-update-action'
 import { WslHostDeferredUpdateButton } from './WslHostDeferredUpdateButton'
-import { WslHostOrcaAccountNotice } from './WslHostOrcaAccountNotice'
+import { WslHostOrcaAccountNotice } from './WslHostLoftAccountNotice'
 
 export function getWslHostRowStatus(
   status: WslHostStatus | undefined,

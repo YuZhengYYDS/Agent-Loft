@@ -10,7 +10,7 @@ import {
 } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AntigravityChatAuthConfig } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
-import { antigravityOrcaHomeFolder } from './antigravity-agy-orca-home'
+import { antigravityOrcaHomeFolder } from './antigravity-agy-loft-home'
 import { savedChatAuthOverridesAgyHost, savedChatAuthUsesAgyLogin } from './antigravity-chat-route'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 import { isSafeAntigravityConversationId } from './antigravity-brain-paths'

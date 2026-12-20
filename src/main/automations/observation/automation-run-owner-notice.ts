@@ -3,7 +3,7 @@ import {
   formatOrcaSessionAddress,
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../shared/agent-session/identity/orca-session-address'
+} from '../../../shared/agent-session/identity/loft-session-address'
 import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { isLiveChildWork } from '../../../shared/agent-status/child-work/agent-status-child-work-liveness'
 import type { Automation } from '../../../shared/automations/automation-definition'

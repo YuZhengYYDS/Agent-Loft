@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import type { SkillDiscoveryTargetSchema } from '../../../../../shared/skills/discovery/skills'
 import { resolveSkillDiscoveryTarget } from '../../../../skills/discovery/skill-discovery-target'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 
 // Use the same target resolution for discovery and delete-plan roots, including WSL.
 export function resolveDiscoveryTarget(

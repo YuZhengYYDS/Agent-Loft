@@ -32,7 +32,7 @@ import { createRendererShutdownCheckpointService } from '../../core-desktop/rend
 import { registerSessionHandlers } from '../../ipc/session'
 import { closeTestStores, createStore, testState } from '../../persistence/persistence-test-harness'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { OrcaRuntimeService } from '../loft-runtime'
 import {
   registerAppWindow,
   resetAppWindowRegistryForTests,

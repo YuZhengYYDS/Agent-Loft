@@ -3,9 +3,9 @@
 // turn says owner. A request Orca didn't verify as the chat itself (another session, or none it could
 // verify) says none, so its post counts as no one, not even the person its turn started for.
 import type { ConnectorTurnFor } from '../../shared/connectors/connector-cloud-contract'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
+import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { readBotTurn } from '../runtime/rpc/methods/orchestration/messaging/bot-recipient'
 import { turnActsForOwner, type BotActingTurn } from './bot-request-asker'
 

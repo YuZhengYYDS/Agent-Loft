@@ -13,7 +13,7 @@ import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-ho
 import {
   getManagedOrcadSshTargetId,
   isMergedAwayExecutionHost
-} from '../../../../../shared/execution-host/managed-orcad-execution-host'
+} from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { SshConnectionState } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { RuntimeEnvironmentStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'

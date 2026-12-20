@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
-import { getDefaultSettings } from '../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../shared/loft-profiles/constants'
 import { dismissFirstWorkRename } from './first-work-rename-dismiss'
 import { firstWorkDismissDeps, firstWorkRenameDeps } from './first-work-rename-runtime'
 import { getFirstWorkRetryAvailability } from './first-work-rename-retry'

@@ -4,14 +4,14 @@ import type { ExecutionHostId } from '../../../../../../shared/execution-host/ex
 import type {
   OrcaHooks,
   RepoHookSettings
-} from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { SetupDecision } from '../../../../../../shared/worktree/create-types'
 import { resolveHookCommandSourcePolicy } from '../../../../../../shared/workspace-setup/hooks/hook-command-source-policy'
 import {
   getSetupConfig,
   getDefaultSetupDecision,
   type SetupConfig
-} from '../../../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
+} from '../../../../../../shared/workspace-setup/hooks/loft-hook-setup-config'
 import { settleComposerSubmit } from '../composer-submit-cancellation'
 
 type SetupRepo = { hookSettings?: RepoHookSettings }

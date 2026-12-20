@@ -3,7 +3,7 @@ import { chmodSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import os from 'node:os'
 import path from 'node:path'
 import type { Page } from '@stablyai/playwright-test'
-import '../desktop/electron-fixtures/orca-app'
+import '../desktop/electron-fixtures/loft-app'
 import { expect } from '@stablyai/playwright-test'
 
 export const GOLDEN_CHANGED_PATH = 'src/index.ts'

@@ -10,7 +10,7 @@ import { agentSessionFailureDetailText } from '../../../../../shared/agent-sessi
 import { agentSessionFailureSentence } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
 import type { NativeChatUsageLimitCut } from '../../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import { sayAgentSessionFailureTranslated } from '../messages/notices/agent-session-failure-words-text'
-import type { NativeChatOrcaStopView } from '../messages/notices/native-chat-orca-stop-context'
+import type { NativeChatOrcaStopView } from '../messages/notices/native-chat-loft-stop-context'
 
 export type UsageLimitDockStop = {
   turnItemId: string

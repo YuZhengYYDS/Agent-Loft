@@ -5,7 +5,7 @@
 import type { Page } from '@stablyai/playwright-test'
 import { LAYOUT_INTENTS_RUNTIME_CAPABILITY } from '../../src/shared/workspace-layout/published-layout/layout-intents-capability'
 import type { TerminalLayoutSnapshot } from '../../src/shared/workspace-layout/terminal-tab-types'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loft-app'
 import {
   expectLayoutCompatBaseline,
   expectReconnectedPaneEcho,
@@ -22,7 +22,7 @@ import {
   packagedExecutable,
   packagedExecutableMissing,
   PACKAGED_EXECUTABLE_ENV
-} from './helpers/packaged-old-orca'
+} from './helpers/packaged-old-loft'
 import { launchPairedElectronClient } from './helpers/paired-electron-client'
 import { isFrameDrawn } from './helpers/paired-desktop-server-layout'
 import { readPairedPaneContent } from './helpers/paired-host-terminal'

@@ -1,5 +1,5 @@
 import type { BackendServiceCleanup } from './service-composition'
-import type { createOrcadStartupTiming } from '../orcad/diagnostics/orcad-startup-timing'
+import type { createOrcadStartupTiming } from '../loftd/diagnostics/loftd-startup-timing'
 
 export async function prepareBackendDaemon(
   loginEnvironment: Promise<unknown>,
@@ -7,7 +7,7 @@ export async function prepareBackendDaemon(
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ) {
   const { startOrcadDaemon, stopOrcadDaemon } =
-    await import('../orcad/daemon/orcad-daemon-supervision')
+    await import('../loftd/daemon/loftd-daemon-supervision')
   // The daemon and its PTYs inherit the adopted login env and nothing later startup writes, so it
   // spawns as soon as that lands, alongside imports, stores and hooks. Rejects only when supervised.
   const daemonStartup = loginEnvironment.then(() => timed('daemon', () => startOrcadDaemon()))

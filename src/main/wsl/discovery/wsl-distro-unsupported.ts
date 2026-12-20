@@ -2,9 +2,9 @@
  * Distros that can't host Orca's server, each refused with the step that fixes it. There is no
  * fallback once the WSL bridge is gone, so a refusal must say what to run, not only what failed.
  */
-import { OrcadHostUnsupportedError } from '../../orcad/diagnostics/orcad-host-unavailable'
-import { OrcadHostGlibcUnsupportedError } from '../../managed-server/lifecycle/orcad-runtime-target'
-import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/orcad-remote-node-runtime-report'
+import { OrcadHostUnsupportedError } from '../../loftd/diagnostics/loftd-host-unavailable'
+import { OrcadHostGlibcUnsupportedError } from '../../managed-server/lifecycle/loftd-runtime-target'
+import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/loftd-remote-node-runtime-report'
 import { wslHostAddRefusalText } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { isWslDistroNotFoundText } from '../../../shared/terminal/pty/lifecycle/wsl-distro-not-found-output'
 

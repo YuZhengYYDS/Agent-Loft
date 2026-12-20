@@ -5,7 +5,7 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
-import { getDefaultWorkspaceSession } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../../shared/loft-profiles/constants'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   EMPTY_WORKSPACE_MEMBERSHIP_ROOTS,

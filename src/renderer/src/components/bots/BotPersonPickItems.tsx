@@ -3,7 +3,7 @@ import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-b
 import { Check, Users } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
+import { useBotHostOrcaAccount } from '@/lib/bot-host-loft-account'
 import type { Bot } from '../../../../shared/bot-types'
 import { botAccountDisplayName } from '../../../../shared/bots/bot-home-of'
 import {

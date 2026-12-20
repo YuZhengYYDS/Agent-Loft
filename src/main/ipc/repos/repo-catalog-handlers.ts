@@ -7,7 +7,7 @@ import {
   normalizeExecutionHostId,
   parseExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import {
   scheduleMissingRepoGitRemoteIdentityEnrichment,
   scheduleRepoGitUsernameEnrichment
@@ -20,7 +20,7 @@ import { ProjectUpdateIpcArgs, parseProjectGroupIpcArgs } from './repo-ipc-arg-s
 import {
   visibleProjectHostSetups,
   visibleRepos
-} from '../../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
+} from '../../persistence/migrating-loftd-catalog/source/catalog/loftd-source-visibility'
 import {
   assertWslMoveProjectWritable,
   assertWslMoveReposWritable,

@@ -45,7 +45,7 @@ import {
   type McpServerAction
 } from './NativeChatMcpServerRow'
 import { useDeferredPending } from './use-deferred-pending'
-import { useOrcaMcpProblems } from './use-orca-mcp-problems'
+import { useOrcaMcpProblems } from './use-loft-mcp-problems'
 import { useDesktopAgentSessionMcpPanel } from './use-remote-agent-mcp-loopback'
 
 // Sign-in belongs in the user's browser, where their accounts are.

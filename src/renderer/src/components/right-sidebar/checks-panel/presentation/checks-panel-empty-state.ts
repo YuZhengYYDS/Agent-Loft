@@ -24,7 +24,7 @@ import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-
 import type { GitPushTarget } from '../../../../../../shared/worktree/types'
 import { hasUpstreamPatchIdCollision } from '../../../../../../shared/git/remotes/git-upstream-status'
 import type { OrcaRebaseMarker } from '../../source-control/panel/worktree-operation-store'
-import { orcaRebaseMarkerMatchesCollisionHead } from '../../source-control/sync/orca-rebase-marker'
+import { orcaRebaseMarkerMatchesCollisionHead } from '../../source-control/sync/loft-rebase-marker'
 
 /** Decide copy/actions/composer together so uncertainty never reads as no review; see docs/design/pr-panel-refresh-guidance.md. */
 export function getChecksPanelReviewState(

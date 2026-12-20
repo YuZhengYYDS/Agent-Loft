@@ -5,7 +5,7 @@ export const WorkspaceCleanupDialog = lazy(
   () => import('../../components/workspace-cleanup/WorkspaceCleanupDialog')
 )
 export const DeleteOldOrcaChatsDialog = lazy(
-  () => import('../../components/perf-notices/DeleteOldOrcaChatsDialog')
+  () => import('../../components/perf-notices/DeleteOldLoftChatsDialog')
 )
 export const StatusBar = lazy(() =>
   import('../../components/status-bar/StatusBar').then((module) => ({ default: module.StatusBar }))

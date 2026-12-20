@@ -5,7 +5,7 @@ import { hasClosedTerminalTabRecord } from '../../../../shared/workspace-layout/
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { ptyIncarnationById } from '../provider/ownership-state'
 import { reconcilePaneOwner } from './stable-pane-attach'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import type { Store } from '../../../persistence/loading-store/store'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { getProvider } from '../provider/registry'

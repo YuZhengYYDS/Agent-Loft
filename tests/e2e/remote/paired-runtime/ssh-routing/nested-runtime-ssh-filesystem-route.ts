@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import '../../../desktop/electron-fixtures/orca-app'
+import '../../../desktop/electron-fixtures/loft-app'
 import { expect } from '@stablyai/playwright-test'
 import type { PairedElectronClient } from '../client-hosts/paired-electron-client'
 import type { ProjectedWorktreeRoute } from './nested-runtime-ssh-client-route'

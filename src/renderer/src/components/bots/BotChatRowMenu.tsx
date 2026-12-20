@@ -24,7 +24,7 @@ import { cn } from '@/lib/class-names'
 import {
   useDeleteOrcaChat,
   useOrcaChatDeleteHostReason
-} from '@/lib/agent-session/chat-deletion/orca-chat-delete'
+} from '@/lib/agent-session/chat-deletion/loft-chat-delete'
 import type { Bot } from '../../../../shared/bot-types'
 import { botChatOffersDelete, type BotChatTreeChat } from '../../../../shared/bots/bot-chat-tree'
 

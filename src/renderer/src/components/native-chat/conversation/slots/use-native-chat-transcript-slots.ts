@@ -28,7 +28,7 @@ import { useNativeChatAntigravityAuth } from '../../antigravity-auth/native-chat
 import { antigravityNoticeOffersAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { nativeChatUsageLimitNoticeDraws } from './native-chat-usage-limit-notice-row'
-import { useNativeChatOrcaStopView } from '../../messages/notices/native-chat-orca-stop-context'
+import { useNativeChatOrcaStopView } from '../../messages/notices/native-chat-loft-stop-context'
 import { nativeChatTranscriptUsageLimitTurnItemId } from '../../usage/native-chat-usage-limit-dock-state'
 import { useUsageLimitContinueClock } from '../../usage/use-usage-limit-continue-clock'
 import {

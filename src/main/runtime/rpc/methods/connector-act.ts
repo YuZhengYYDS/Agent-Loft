@@ -29,7 +29,7 @@ import {
   observeSlackAction,
   slackActionAcknowledgement
 } from '../../../external-conversations/connector-acknowledgement'
-import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
+import { orcaSignInServer } from '../../../bots/loft-sign-in-server'
 import {
   ConnectorActError,
   localConnectorTextOnly,
@@ -41,7 +41,7 @@ import {
   orcaCloudNeedsSignIn,
   serverSignInSteps,
   type OrcaSignInServer
-} from '../../../../shared/bots/host-orca-sign-in'
+} from '../../../../shared/bots/host-loft-sign-in'
 import { hostCliCommand } from '../../../../shared/cli/host-cli-command'
 
 export { ConnectorActError } from './connector-act-error'

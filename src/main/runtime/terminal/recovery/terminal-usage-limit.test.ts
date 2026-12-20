@@ -12,7 +12,7 @@ import type {
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { readWorkerPresence } from '../../orchestration/db/worker-presence/worker-presence-store'
 import { TerminalWorkerTurnStops } from '../../orchestration/workers/turn-stops/terminal-worker-turn-stops'
-import { unrefTimer } from '../../construction/orca-runtime-terminal-worker-restart-resume'
+import { unrefTimer } from '../../construction/loft-runtime-terminal-worker-restart-resume'
 import { AutomaticPaneMover } from '../../session-lifecycle/projection/automatic-pane-move'
 import {
   createAntigravityAutomaticTerminalAdapter,

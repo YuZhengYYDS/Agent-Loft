@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createOrcaSessionId } from '../../identity/orca-session-address'
+import { createOrcaSessionId } from '../../identity/loft-session-address'
 import type { AgentMessageSender } from '../../journal/agent-session-message-source'
 import { folderWorkspaceKey } from '../../../workspace/identity/workspace-scope'
 import {

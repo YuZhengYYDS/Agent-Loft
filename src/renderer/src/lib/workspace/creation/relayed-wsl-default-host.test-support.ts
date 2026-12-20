@@ -1,7 +1,7 @@
 // A Mac paired with a Windows desktop and, directly, with that desktop's WSL host, while both links
 // are live, so the relayed copy folds into the direct pairing's row. One project is set up on this
 // computer and, through the relay, on the WSL host; the saved default host is the relayed id.
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loft-profiles/constants'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,

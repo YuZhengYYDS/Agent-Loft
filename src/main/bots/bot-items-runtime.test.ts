@@ -11,7 +11,7 @@ import type { BotItemsRemote } from './bot-items-ops'
 const state = vi.hoisted(() => ({ directory: '/profile' }))
 const directories: string[] = []
 
-vi.mock('../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../loft-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => state.directory
 }))
 

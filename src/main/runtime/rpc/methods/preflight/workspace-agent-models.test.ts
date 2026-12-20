@@ -5,7 +5,7 @@ import {
   partialRuntimeStore,
   storeFolderWorkspace
 } from '../../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { PREFLIGHT_METHODS } from './preflight'
 

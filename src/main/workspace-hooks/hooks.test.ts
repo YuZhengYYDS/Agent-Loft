@@ -21,7 +21,7 @@ vi.mock('../windows/windows-native-registry', () => ({
 import { getSetupCommandSourceAsync, readHooksFileAsync, runHook } from './hooks'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { makeHookTestRepo } from './hooks-test-fixtures'
-import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
+import { parseOrcaYaml } from '../../shared/workspace-setup/loft-yaml'
 
 const realPlatform = process.platform
 
