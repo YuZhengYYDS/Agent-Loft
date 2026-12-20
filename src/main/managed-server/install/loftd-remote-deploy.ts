@@ -29,11 +29,24 @@ import {
 } from '../activation/loftd-activation-lock'
 import { activateInstalledLoftd } from '../activation/loftd-installed-activation'
 import { loftdActivationFenceRefusal } from '../activation/loftd-activation-fence-hold'
+import type { LoftdHostLayout } from './loftd-host-layout'
+import type {
+  LoftdActivationLockControl,
+  LoftdActivationLockOptions
+} from '../activation/loftd-activation-lock'
+import {
+  legacyLoftdHostView,
+  type LoftdActivationCrossing
+} from '../activation/loftd-host-crossing'
+import { randomUUID } from 'node:crypto'
 
 export type LoftdDeployOptions = {
   conn: LoftdHostTransport
   host: RemoteHostPlatform
   remoteHome: string
+  /** `legacy` when only a 1.7.x install exists: `remoteHome` is its home and this deploy moves it to `loftRemoteHome`. */
+  hostLayout?: LoftdHostLayout
+  loftRemoteHome?: string
   /** An already assembled bundle; otherwise materialize the packaged template for this host. */
   localLoftdDir?: string
   /** The bundle's runtime target; read from `localOrcadDir` or probed when absent. */
@@ -92,9 +105,10 @@ export type LoftdDeployResult =
     }
 
 export async function deployLoftd(
-  input: LoftdDeployOptions,
+  requested: LoftdDeployOptions,
   retryClearedFence = true
 ): Promise<LoftdDeployResult> {
+  const { input, legacy } = splitHostCrossing(requested)
   const target =
     input.target ??
     (input.localLoftdDir
@@ -115,13 +129,13 @@ export async function deployLoftd(
   }
   const fullVersion = readLocalFullVersion(options.localLoftdDir)
   const remoteDir = computeRemoteInstallDir(ORCAD_INSTALL_MODEL, options.remoteHome, fullVersion)
-  const held = async (): Promise<LoftdDeployResult> => {
-    const { cleared, ...refusal } = await loftdActivationFenceRefusal(options, 'update')
+  const held = async (fenced: LoftdActivationLockOptions = options): Promise<LoftdDeployResult> => {
+    const { cleared, ...refusal } = await loftdActivationFenceRefusal(fenced, 'update')
     // Retry one cleared abandoned fence; repeated abandonment must surface to the caller.
     if (cleared && retryClearedFence) {
       return deployLoftd(
         {
-          ...input,
+          ...requested,
           preRead: undefined,
           sameVersionFencedByCaller: undefined,
           target,
@@ -133,14 +147,17 @@ export async function deployLoftd(
     return { outcome: 'installed-not-activated', fullVersion, ...refusal }
   }
   // Refuse before upload, then re-read both admission inputs under fence.
-  const preUploadRecord = options.preRead?.record ?? (await readLoftdActivationRecord(options))
+  const preUploadRecord =
+    options.preRead?.record ?? (await readLoftdActivationRecord(legacy ?? options))
   const censusRecord = options.censusRecord ?? preUploadRecord
   // An unanswered probe only skips this shortcut; lock acquisition still arbitrates.
-  if (
-    !options.preRead?.fenceOpen &&
-    (await loftdActivationFenceExists(options).catch(() => false))
-  ) {
-    return held()
+  for (const fenced of legacy ? [legacy, options] : [options]) {
+    if (
+      !options.preRead?.fenceOpen &&
+      (await loftdActivationFenceExists(fenced).catch(() => false))
+    ) {
+      return held(fenced)
+    }
   }
 
   const installed = await installLoftdBundle(options, fullVersion, remoteDir)
@@ -148,18 +165,119 @@ export async function deployLoftd(
     return { outcome: 'already-active', fullVersion }
   }
 
+  const activate = (
+    lock: LoftdActivationLockControl,
+    crossing?: LoftdActivationCrossing
+  ): Promise<LoftdDeployResult> =>
+    withLoftdActivationLock(
+      options,
+      (own) =>
+        activateInstalledLoftd(
+          { ...options, censusRecord },
+          fullVersion,
+          remoteDir,
+          joinedLockControl(own, lock),
+          crossing
+        ),
+      () => held()
+    )
+  const legacyFenceToken = randomUUID()
   const result = await logLoftdActivationOutcome(
     `update to ${fullVersion}`,
     () =>
-      withLoftdActivationLock(
-        options,
-        (lock) =>
-          activateInstalledLoftd({ ...options, censusRecord }, fullVersion, remoteDir, lock),
-        held
-      ),
+      legacy
+        ? withLoftdActivationLock(
+            legacy,
+            (legacyLock) => {
+              const tracked = trackedLockControl(legacyLock)
+              return activate(tracked.control, {
+                legacyRemoteHome: legacy.remoteHome,
+                legacyFenceToken,
+                retained: tracked.retained
+              })
+            },
+            () => held(legacy),
+            legacyFenceToken
+          )
+        : activate(NO_OUTER_LOCK),
     ['installed-and-activated', 'already-active']
   )
   return installed === 'uploaded' && result.outcome === 'installed-not-activated'
     ? { ...result, freshlyInstalled: true }
     : result
+}
+
+/** Everything installs and commits in the new root; only the old record, fence and incumbent are read from `legacy`. */
+function splitHostCrossing(requested: LoftdDeployOptions): {
+  input: LoftdDeployOptions
+  legacy: (LoftdDeployOptions & { remoteHome: string }) | null
+} {
+  if (requested.hostLayout !== 'legacy') {
+    return { input: requested, legacy: null }
+  }
+  if (!requested.loftRemoteHome) {
+    throw new Error('Moving a 1.7 install needs the new install home.')
+  }
+  // Pre-reads and caller fences describe the new root, never the install being moved.
+  const {
+    hostLayout: _layout,
+    loftRemoteHome,
+    preRead: _preRead,
+    sameVersionFencedByCaller: _fenced,
+    ...rest
+  } = requested
+  const input = { ...rest, remoteHome: loftRemoteHome }
+  return { input, legacy: legacyLoftdHostView(input, requested.remoteHome) }
+}
+
+const NO_OUTER_LOCK: LoftdActivationLockControl = {
+  retainOnError: () => undefined,
+  retain: () => undefined,
+  recovered: () => undefined
+}
+
+/** The old install's fence follows the new one: kept while the new one is, released with it. */
+function joinedLockControl(
+  own: LoftdActivationLockControl,
+  outer: LoftdActivationLockControl
+): LoftdActivationLockControl {
+  return {
+    retainOnError: () => {
+      own.retainOnError()
+      outer.retainOnError()
+    },
+    retain: () => {
+      own.retain()
+      outer.retain()
+    },
+    recovered: () => {
+      own.recovered()
+      outer.recovered()
+    }
+  }
+}
+
+function trackedLockControl(lock: LoftdActivationLockControl): {
+  control: LoftdActivationLockControl
+  retained: () => boolean
+} {
+  let onError = false
+  let kept = false
+  return {
+    control: {
+      retainOnError: () => {
+        onError = true
+        lock.retainOnError()
+      },
+      retain: () => {
+        kept = true
+        lock.retain()
+      },
+      recovered: () => {
+        onError = false
+        lock.recovered()
+      }
+    },
+    retained: () => kept || onError
+  }
 }

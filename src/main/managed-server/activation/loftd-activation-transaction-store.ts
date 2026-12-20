@@ -21,7 +21,7 @@ export async function readLoftdActivationTransaction(
 ): Promise<LoftdActivationTransaction | null> {
   const read = await readBoundedLoftdRemoteRecord(
     options,
-    loftdActivationTransactionPath(options.host, options.remoteHome),
+    loftdActivationTransactionPath(options.host, options.remoteHome, options.hostLayout),
     LOFTD_ACTIVATION_TRANSACTION_MAX_BYTES
   )
   const parsed = parseLoftdActivationTransaction(read.state === 'present' ? read.raw : null)
@@ -39,7 +39,7 @@ export function writeLoftdActivationTransaction(
   const fenceToken = currentLoftdFence()?.token
   return writeAtomicLoftdRemoteRecord(
     options,
-    loftdActivationTransactionPath(options.host, options.remoteHome),
+    loftdActivationTransactionPath(options.host, options.remoteHome, options.hostLayout),
     serializeLoftdActivationTransaction(fenceToken ? { ...transaction, fenceToken } : transaction)
   )
 }

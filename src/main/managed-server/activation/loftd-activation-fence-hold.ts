@@ -24,9 +24,9 @@ export async function loftdActivationFenceRefusal(
   options: LoftdActivationLockOptions,
   attempt: string
 ): Promise<LoftdActivationFenceRefusal> {
-  const lockDir = loftdActivationFenceLockDir(options.host, options.remoteHome)
+  const lockDir = loftdActivationFenceLockDir(options.host, options.remoteHome, options.hostLayout)
   const journal = (await readLoftdActivationTransaction(options).catch(() => null)) !== null
-  const baseDir = loftdRemoteBaseDir(options.host, options.remoteHome)
+  const baseDir = loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
   const stale =
     (await findExitedOwnLockToken(options, lockDir, { baseDir, guardsStateMutation: true })) !==
       null || (await isRelayInstallLockStale(options.conn, lockDir, options.host))

@@ -1,4 +1,5 @@
 // SSH DefaultShell may be cmd.exe or PowerShell; commands must parse identically in both.
+import { loftdHostLayoutNames, type LoftdHostLayout } from './loftd-host-layout'
 import { currentLoftdFence } from '../activation/loftd-activation-fence-scope'
 import { LOFTD_WINDOWS_FENCE_ARG } from '../host-state/loftd-windows-host-fence-ops'
 import {
@@ -16,7 +17,6 @@ import {
   execCommand,
   isUnconfirmedSshCommandTermination
 } from '../../ssh/remote-exec/remote-exec-command'
-import { LOFTD_REMOTE_DIR } from './remote-install-root'
 import {
   joinRemotePath,
   remoteDirname,
@@ -89,8 +89,12 @@ export function loftdWindowsNodeCommandLine(executable: string, args: readonly s
   return `powershell.exe -NoProfile -NonInteractive -Command "${inner}"`
 }
 
-export function loftdRemoteBaseDir(host: RemoteHostPlatform, remoteHome: string): string {
-  return joinRemotePath(host, remoteHome, LOFTD_REMOTE_DIR)
+export function loftdRemoteBaseDir(
+  host: RemoteHostPlatform,
+  remoteHome: string,
+  layout?: LoftdHostLayout
+): string {
+  return joinRemotePath(host, remoteHome, loftdHostLayoutNames(layout).remoteDir)
 }
 
 export function loftdWindowsBaseDir(host: RemoteHostPlatform, slotDir: string): string {

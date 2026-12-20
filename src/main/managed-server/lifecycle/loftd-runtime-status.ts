@@ -31,6 +31,7 @@ export async function getManagedLoftdRuntimeStatus(
         conn: context.connection,
         host: context.host,
         remoteHome: context.remoteHome,
+        hostLayout: context.hostLayout,
         signal
       })
       const status: LoftdManagedRuntimeStatus = {

@@ -28,7 +28,7 @@ export async function captureLoftdActivationSnapshot(
       options.host,
       options.userDataDir,
       loftdSnapshotPath(options, dirName),
-      loftdRemoteBaseDir(options.host, options.remoteHome),
+      loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
       {
         snapshotsRoot: loftdSnapshotsRoot(options),
         keep: [dirName, ...(recordBefore.snapshot ? [recordBefore.snapshot.dirName] : [])]

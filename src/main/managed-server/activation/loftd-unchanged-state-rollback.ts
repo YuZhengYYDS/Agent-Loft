@@ -94,7 +94,7 @@ export async function rollBackUnchangedLoftdActivation(
             options.host,
             options.userDataDir,
             snapshotDir,
-            loftdRemoteBaseDir(options.host, options.remoteHome)
+            loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
           )
         ).catch(() => '')
         if (!loftdSnapshotIsUnchanged(comparison)) {

@@ -8,7 +8,7 @@ import {
 import { LEGACY_PERSISTED_PROPERTY_KEYS } from '../../../shared/legacy/orca-persisted-names'
 import { withCurrentPersistedKeys } from '../../../shared/loft-property-keys'
 
-export const ORCAD_ACTIVATION_FILENAME = LOFT_HOST_INSTALL_NAMES.activationRecord
+export const LOFTD_ACTIVATION_FILENAME = LOFT_HOST_INSTALL_NAMES.activationRecord
 export const ORCAD_ACTIVATION_SCHEMA_VERSION = 1
 
 export const LOFTD_STATE_SNAPSHOT_DIR = LOFT_HOST_INSTALL_NAMES.stateSnapshots

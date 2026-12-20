@@ -1,0 +1,213 @@
+// Run the real fence, record and recovery scripts in /bin/sh against a home a 1.7.x desktop set up.
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type * as ExecCommandModule from '../../ssh/remote-exec/remote-exec-command'
+
+let home = ''
+
+vi.mock('../../ssh/remote-exec/remote-exec-command', async (importOriginal) => {
+  const actual = await importOriginal<typeof ExecCommandModule>()
+  return {
+    ...actual,
+    execCommand: async (_conn: unknown, command: string) => {
+      try {
+        return execFileSync('/bin/sh', ['-c', String(command)], {
+          encoding: 'utf8',
+          env: { ...process.env, HOME: home }
+        })
+      } catch (error) {
+        const { status, stdout } = error as { status: number; stdout: string }
+        throw actual.sshCommandExitError(String(command), status, stdout)
+      }
+    }
+  }
+})
+
+import type { LoftdHostTransport } from '../install/loftd-host-transport'
+import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
+import {
+  emptyLoftdActivationRecord,
+  parseLoftdActivationRecord,
+  serializeLoftdActivationRecord,
+  withActivatedVersion
+} from './loftd-activation-record'
+import { readLoftdActivationRecord } from './loftd-activation-record-store'
+import { withLoftdActivationLock } from './loftd-activation-lock'
+import { LoftdFenceLostError } from './loftd-activation-fence-scope'
+import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
+import { recoverInterruptedLoftdActivation } from './loftd-activation-recovery'
+import { createLoftdActivationTransaction } from './loftd-activation-transaction-transitions'
+import { writeLoftdActivationTransaction } from './loftd-activation-transaction-store'
+import {
+  legacyLoftdHostView,
+  readLegacyLoftdInstall,
+  retireLegacyLoftdRecord
+} from './loftd-host-crossing'
+import {
+  LEGACY_ACTIVATION_TRANSACTION_DIR,
+  LEGACY_DAEMON_ACTIVE_FILE,
+  LEGACY_DAEMON_MACHINE_FILE,
+  LEGACY_FENCE_OWNER_FILE,
+  LEGACY_REMOTE_DIR,
+  LEGACY_SERVER_LAUNCHER_FILE
+} from '../../../shared/legacy/orca-persisted-names'
+import { LEGACY_LOFTD_INSTALL_MODEL } from '../install/remote-install-model'
+import { computeRemoteInstallDir } from '../install/remote-versioned-install'
+import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
+import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
+import {
+  loftdMachineHomeProbeCommand,
+  parseLoftdMachineHomeProbe
+} from '../host-state/loftd-machine-home'
+
+const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
+const OLD = '0.1.0+aa01'
+const NEW = '0.2.0+bb01'
+const LEGACY_FENCE_TOKEN = '11111111-1111-4111-8111-111111111111'
+const host = getRemoteHostPlatform('linux-x64')
+
+function options() {
+  return {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked execCommand never reads the transport.
+    conn: {} as LoftdHostTransport,
+    host,
+    remoteHome: home,
+    nodePath: process.execPath,
+    userDataDir: join(home, '.orca'),
+    bindHost: '127.0.0.1',
+    port: 0,
+    skipIncumbentLaunch: true
+  }
+}
+
+const legacyRoot = (): string => join(home, LEGACY_REMOTE_DIR)
+const legacyRecordPath = (): string => join(legacyRoot(), LEGACY_DAEMON_ACTIVE_FILE)
+const legacyLockDir = (): string =>
+  join(legacyRoot(), LEGACY_ACTIVATION_TRANSACTION_DIR, RELAY_INSTALL_LOCK_NAME)
+const loftRoot = (): string => join(home, LOFT_HOST_INSTALL_NAMES.remoteDir)
+const oldRecord = () => withActivatedVersion(emptyLoftdActivationRecord(), OLD, null, new Date(0))
+
+beforeEach(() => {
+  home = mkdtempSync(join(tmpdir(), 'loftd-host-crossing-'))
+  mkdirSync(legacyRoot(), { recursive: true })
+  mkdirSync(join(home, '.orca'), { recursive: true })
+  writeFileSync(legacyRecordPath(), serializeLoftdActivationRecord(oldRecord()))
+})
+
+afterEach(() => {
+  rmSync(home, { recursive: true, force: true })
+})
+
+/** What a crashed 1.8.0 crossing leaves: its journal in the new root, the old record retired, the old fence held. */
+async function interruptedCrossing(phase: 'incumbent-stopped' | 'candidate-ready'): Promise<void> {
+  mkdirSync(legacyLockDir(), { recursive: true })
+  const oldSlot = computeRemoteInstallDir(LEGACY_LOFTD_INSTALL_MODEL, home, OLD)
+  mkdirSync(oldSlot, { recursive: true })
+  writeFileSync(join(oldSlot, LEGACY_SERVER_LAUNCHER_FILE), '')
+  mkdirSync(join(loftRoot(), LOFT_HOST_INSTALL_NAMES.activationTransactionDir), { recursive: true })
+  writeFileSync(join(legacyLockDir(), LEGACY_FENCE_OWNER_FILE), LEGACY_FENCE_TOKEN)
+  await retireLegacyLoftdRecord(legacyLoftdHostView(options(), home))
+  const prepared = createLoftdActivationTransaction({
+    transactionId: '22222222-2222-4222-8222-222222222222',
+    candidateVersion: NEW,
+    recordBefore: oldRecord(),
+    snapshotDirName: 'pre-0.2.0-1',
+    now: new Date(1000),
+    crossing: { legacyRemoteHome: home, legacyFenceToken: LEGACY_FENCE_TOKEN }
+  })
+  const recordAfter = withActivatedVersion(emptyLoftdActivationRecord(), NEW, null, new Date(2000))
+  await writeLoftdActivationTransaction(
+    options(),
+    phase === 'candidate-ready'
+      ? { ...prepared, phase, recordAfter, snapshot: { dirName: 'pre-0.2.0-1', state: 'empty' } }
+      : { ...prepared, phase }
+  )
+}
+
+describeOnPosix('moving a 1.7.x install to the new root', () => {
+  it('holds the old fence under the names 1.7.x checks, and every step needs both fences', async () => {
+    const legacy = legacyLoftdHostView(options(), home)
+    const lost = withLoftdActivationLock(
+      legacy,
+      () =>
+        withLoftdActivationLock(
+          options(),
+          async () => {
+            const owner = join(legacyLockDir(), LEGACY_FENCE_OWNER_FILE)
+            expect(readFileSync(owner, 'utf8').trim()).toMatch(/^[0-9a-f-]{36}$/u)
+            writeFileSync(owner, 'a-1.7.x-takeover')
+            await execLoftdRemote(options(), 'true')
+          },
+          () => undefined
+        ),
+      () => undefined
+    )
+    await expect(lost).rejects.toBeInstanceOf(LoftdFenceLostError)
+  })
+
+  it('retires the old record so a 1.7.x reader refuses it', async () => {
+    const legacy = legacyLoftdHostView(options(), home)
+    await retireLegacyLoftdRecord(legacy)
+    expect(await readLegacyLoftdInstall(legacy)).toEqual({ state: 'retired' })
+    // 1.7.x parses records with the same schemaVersion rule.
+    const read = parseLoftdActivationRecord(readFileSync(legacyRecordPath(), 'utf8'))
+    expect(read.state).toBe('unreadable')
+    expect(read.state === 'unreadable' && read.reason).toContain(LOFT_HOST_INSTALL_NAMES.remoteDir)
+  })
+
+  it('puts the old install back when an interrupted move had not committed', async () => {
+    await interruptedCrossing('incumbent-stopped')
+    const result = await recoverInterruptedLoftdActivation(options())
+    expect(result).toMatchObject({ outcome: 'recovered', resolution: 'restored-incumbent' })
+    expect(await readLegacyLoftdInstall(legacyLoftdHostView(options(), home))).toEqual({
+      state: 'live',
+      record: oldRecord()
+    })
+    expect(existsSync(legacyLockDir())).toBe(false)
+    expect((await readLoftdActivationRecord(options())).active).toBeNull()
+    expect(existsSync(join(loftRoot(), LOFT_HOST_INSTALL_NAMES.activationTransactionDir))).toBe(
+      false
+    )
+  })
+
+  it('finishes a committed move and keeps the old install retired, with no 1.7.x rollback', async () => {
+    await interruptedCrossing('candidate-ready')
+    const result = await recoverInterruptedLoftdActivation(options())
+    expect(result).toMatchObject({ outcome: 'recovered', resolution: 'committed' })
+    const record = await readLoftdActivationRecord(options())
+    expect(record).toMatchObject({ active: NEW, previous: null })
+    expect(await readLegacyLoftdInstall(legacyLoftdHostView(options(), home))).toEqual({
+      state: 'retired'
+    })
+    expect(existsSync(legacyLockDir())).toBe(false)
+  })
+
+  it('leaves another owner of the old fence in place', async () => {
+    await interruptedCrossing('candidate-ready')
+    writeFileSync(join(legacyLockDir(), LEGACY_FENCE_OWNER_FILE), 'someone-else')
+    await recoverInterruptedLoftdActivation(options())
+    expect(readFileSync(join(legacyLockDir(), LEGACY_FENCE_OWNER_FILE), 'utf8')).toBe(
+      'someone-else'
+    )
+  })
+
+  it('reads a machine claim from the old root until the new root has one', async () => {
+    const claim = JSON.stringify({ schemaVersion: 1, machineKey: '0123456789abcdef' })
+    writeFileSync(join(legacyRoot(), LEGACY_DAEMON_MACHINE_FILE), claim)
+    const probe = parseLoftdMachineHomeProbe(
+      execFileSync('/bin/sh', ['-c', loftdMachineHomeProbeCommand(host)], {
+        encoding: 'utf8',
+        env: { ...process.env, HOME: home }
+      }),
+      host
+    )
+    expect(probe).toMatchObject({
+      claim: { state: 'present', machineKey: '0123456789abcdef' },
+      claimInLegacyRoot: true,
+      loginHomeInstalled: true
+    })
+  })
+})

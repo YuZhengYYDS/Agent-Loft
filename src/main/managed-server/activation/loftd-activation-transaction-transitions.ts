@@ -2,6 +2,7 @@ import type { LoftdActivationRecord } from './loftd-activation-record'
 import { LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './loftd-activation-transaction-schema'
 import type { LoftdCandidateProcess } from './loftd-foreground-candidate-process'
 import type {
+  LoftdHostCrossingJournal,
   LoftdActivateTransaction,
   LoftdRollbackTransaction
 } from './loftd-activation-transaction'
@@ -13,6 +14,7 @@ export function createLoftdActivationTransaction(options: {
   recordBefore: LoftdActivationRecord
   snapshotDirName: string
   now: Date
+  crossing?: LoftdHostCrossingJournal
 }): LoftdActivateTransaction {
   const timestamp = options.now.toISOString()
   return {
@@ -26,7 +28,8 @@ export function createLoftdActivationTransaction(options: {
     candidateAppVersion: options.appVersion ?? null,
     recordBefore: options.recordBefore,
     recordAfter: null,
-    snapshot: { dirName: options.snapshotDirName, state: 'pending' }
+    snapshot: { dirName: options.snapshotDirName, state: 'pending' },
+    ...(options.crossing ? { crossing: options.crossing } : {})
   }
 }
 

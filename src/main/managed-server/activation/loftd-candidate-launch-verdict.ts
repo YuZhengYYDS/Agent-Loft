@@ -31,7 +31,11 @@ export async function launchAndJudgeLoftdSlot(
       userDataDir: options.userDataDir,
       bindHost: options.bindHost,
       port: options.port,
-      activationRoot: loftdActivationTransactionRoot(options.host, options.remoteHome)
+      activationRoot: loftdActivationTransactionRoot(
+        options.host,
+        options.remoteHome,
+        options.hostLayout
+      )
     })
   } catch (error) {
     if (isUnconfirmedSshCommandTermination(error)) {

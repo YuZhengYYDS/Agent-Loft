@@ -4,12 +4,13 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 
-export const ORCAD_FENCE_OWNER_FILENAME = LOFT_HOST_INSTALL_NAMES.fenceOwner
+export const LOFTD_FENCE_OWNER_FILENAME = LOFT_HOST_INSTALL_NAMES.fenceOwner
 export const ORCAD_FENCE_LOST_MARKER = '__ORCAD_FENCE_LOST__'
 /** EX_TEMPFAIL: this superseded generation cannot retry its step. */
 export const ORCAD_FENCE_LOST_EXIT = 75
 
-export type LoftdFence = { lockDir: string; token: string }
+/** `ownerFile` names a 1.7.x install's owner file; `outer` is that install's fence, held across the move off it. */
+export type LoftdFence = { lockDir: string; token: string; ownerFile?: string; outer?: LoftdFence }
 
 const scope = new AsyncLocalStorage<LoftdFence>()
 
@@ -32,9 +33,10 @@ export class LoftdFenceLostError extends Error {
 
 export function posixLoftdFenceOwnedTest(fence: LoftdFence): string {
   const owner = quotePosixShell(
-    `${fence.lockDir.replace(/\/+$/u, '')}/${ORCAD_FENCE_OWNER_FILENAME}`
+    `${fence.lockDir.replace(/\/+$/u, '')}/${fence.ownerFile ?? LOFTD_FENCE_OWNER_FILENAME}`
   )
-  return `[ "$(cat ${owner} 2>/dev/null)" = ${quotePosixShell(fence.token)} ]`
+  const owned = `[ "$(cat ${owner} 2>/dev/null)" = ${quotePosixShell(fence.token)} ]`
+  return fence.outer ? `${posixLoftdFenceOwnedTest(fence.outer)} && ${owned}` : owned
 }
 
 export function posixLoftdFenceGuard(fence: LoftdFence): string {

@@ -16,7 +16,7 @@ function noteKey(options: NoteTarget): string | null {
   try {
     const target = options.conn.getTarget()
     const kind = 'kind' in target ? target.kind : 'ssh'
-    return `${kind}:${target.id}\0${loftdActivationTransactionRoot(options.host, options.remoteHome)}`
+    return `${kind}:${target.id}\0${loftdActivationTransactionRoot(options.host, options.remoteHome, options.hostLayout)}`
   } catch {
     return null
   }

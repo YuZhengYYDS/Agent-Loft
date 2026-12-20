@@ -1,10 +1,8 @@
 /** Check snapshot room before stopping a serving incumbent (#30491). */
 import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 import { execLoftdRemoteOr } from '../install/loftd-remote-runtime-control'
-import {
-  LOFTD_STATE_SNAPSHOT_DIR,
-  type LoftdActivationRecord
-} from '../activation/loftd-activation-record'
+import type { LoftdActivationRecord } from '../activation/loftd-activation-record'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
 import {
   loftdSnapshotShortfallKb,
   loftdSnapshotShortfallMessage,
@@ -17,11 +15,13 @@ import type { LoftdSlotOptions } from '../activation/loftd-recovery-slot'
 
 export const LOFTD_SNAPSHOT_SPACE_INSUFFICIENT_CODE = 'loftd_snapshot_space_insufficient'
 
-export function loftdSnapshotsRoot(options: Pick<LoftdSlotOptions, 'host' | 'remoteHome'>): string {
+export function loftdSnapshotsRoot(
+  options: Pick<LoftdSlotOptions, 'host' | 'remoteHome' | 'hostLayout'>
+): string {
   return joinRemotePath(
     options.host,
-    loftdRemoteBaseDir(options.host, options.remoteHome),
-    LOFTD_STATE_SNAPSHOT_DIR
+    loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
+    loftdHostLayoutNames(options.hostLayout).stateSnapshots
   )
 }
 
@@ -31,7 +31,7 @@ export async function loftdSnapshotRoomRefusal(
   record: LoftdActivationRecord,
   fullVersion: string
 ): Promise<string | null> {
-  const baseDir = loftdRemoteBaseDir(options.host, options.remoteHome)
+  const baseDir = loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
   const command = loftdSnapshotSpaceCommand(
     options.host,
     options.userDataDir,

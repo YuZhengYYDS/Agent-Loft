@@ -1,7 +1,7 @@
 import {
   ORCAD_FENCE_LOST_EXIT,
   ORCAD_FENCE_LOST_MARKER,
-  ORCAD_FENCE_OWNER_FILENAME
+  LOFTD_FENCE_OWNER_FILENAME
 } from '../activation/loftd-activation-fence-scope'
 import { ORCAD_EXITED_OWN_LOCK_QUIET_SECONDS } from './loftd-state-snapshot-members'
 
@@ -12,7 +12,7 @@ const text = JSON.stringify
 /** Remove fence argv and refuse the operation unless the host still records this generation. */
 export const ORCAD_WINDOWS_FENCE_PRELUDE = `
 function fenceOwner(lockDir) {
-  try { return fs.readFileSync(path.join(lockDir, ${text(ORCAD_FENCE_OWNER_FILENAME)}), 'utf8') } catch { return null }
+  try { return fs.readFileSync(path.join(lockDir, ${text(LOFTD_FENCE_OWNER_FILENAME)}), 'utf8') } catch { return null }
 }
 // The token this op runs under; null outside a fence, so nothing refreshes a fence it does not own.
 let FENCE_TOKEN = null

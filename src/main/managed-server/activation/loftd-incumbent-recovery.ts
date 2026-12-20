@@ -2,8 +2,8 @@
 import { execLoftdStateMutation } from '../host-state/loftd-state-mutation-exec'
 import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { LOFTD_REMOTE_DIR } from '../install/remote-install-root'
-import { LOFTD_STATE_SNAPSHOT_DIR, type LoftdActivationRecord } from './loftd-activation-record'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
+import type { LoftdActivationRecord } from './loftd-activation-record'
 import type { LoftdSnapshotVerdict } from './loftd-activation-transaction'
 import type {
   LoftdCandidateProcess,
@@ -50,9 +50,8 @@ type LoftdIncumbentRecovery =
 export function loftdSnapshotPath(options: LoftdSlotOptions, dirName: string): string {
   return joinRemotePath(
     options.host,
-    options.remoteHome,
-    LOFTD_REMOTE_DIR,
-    LOFTD_STATE_SNAPSHOT_DIR,
+    loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
+    loftdHostLayoutNames(options.hostLayout).stateSnapshots,
     dirName
   )
 }
@@ -139,7 +138,7 @@ async function decideChangedStateRestore(
         options.host,
         options.userDataDir,
         snapshotDir,
-        loftdRemoteBaseDir(options.host, options.remoteHome)
+        loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
       )
     ).catch(() => '')
     if (loftdSnapshotIsUnchanged(comparison)) {
@@ -178,12 +177,12 @@ async function restoreState(options: LoftdSlotOptions, state: LoftdSnapshotVerdi
           options.host,
           options.userDataDir,
           loftdSnapshotPath(options, state.dirName),
-          loftdRemoteBaseDir(options.host, options.remoteHome)
+          loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
         )
       : clearLoftdStateSnapshotMembersCommand(
           options.host,
           options.userDataDir,
-          loftdRemoteBaseDir(options.host, options.remoteHome)
+          loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
         )
   const restored = parseLoftdSnapshotRestore(await execLoftdStateMutation(options, command))
   if (restored !== 'restored') {

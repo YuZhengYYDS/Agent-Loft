@@ -2,8 +2,17 @@
 import type { ServeReadiness } from '../../server/serve-readiness'
 import {
   planLoftdTransactionRecovery,
-  type LoftdActivationTransaction
+  type LoftdActivateTransaction,
+  type LoftdActivationTransaction,
+  type LoftdHostCrossingJournal
 } from './loftd-activation-transaction'
+import type { LoftdActivationRecord } from './loftd-activation-record'
+import {
+  isEmptyLoftdActivationRecord,
+  legacyLoftdHostView,
+  readLegacyLoftdInstall,
+  settleLegacyLoftdInstall
+} from './loftd-host-crossing'
 import { readLoftdActivationTransaction } from './loftd-activation-transaction-store'
 import {
   readLoftdActivationRecord,
@@ -74,7 +83,10 @@ export async function recoverInterruptedLoftdActivation(
         // Interrupted release can remove the journal before the fence; finishing release is enough.
         return { outcome: 'none' }
       }
-      const result = await reconcileLoftdTransaction(options, transaction)
+      const result =
+        transaction.operation === 'activate' && transaction.crossing
+          ? await reconcileLoftdCrossing(options, transaction, transaction.crossing)
+          : await reconcileLoftdTransaction(options, transaction)
       if (result.outcome !== 'recovered') {
         lock.retain()
       } else {
@@ -107,17 +119,60 @@ export async function recoverInterruptedLoftdActivation(
   }
 }
 
+/** The old install's record is retired once its server stopped, so it stands for `recordBefore` until settled. */
+async function reconcileLoftdCrossing(
+  options: LoftdActivationRecoveryOptions,
+  transaction: LoftdActivateTransaction,
+  crossing: LoftdHostCrossingJournal
+): Promise<LoftdActivationRecoveryResult> {
+  const legacy = legacyLoftdHostView(options, crossing.legacyRemoteHome)
+  let current = await readLoftdActivationRecord(options)
+  if (isEmptyLoftdActivationRecord(current)) {
+    const old = await readLegacyLoftdInstall(legacy)
+    if (old.state === 'live') {
+      current = old.record
+    } else if (old.state === 'retired') {
+      current = transaction.recordBefore
+    } else {
+      return {
+        outcome: 'refused',
+        verdict: 'unverifiable',
+        code: 'orcad_recovery_host_crossing_lost',
+        reason:
+          'An interrupted move off the Agent Loft 1.7 install found its old record ' +
+          `${old.state === 'absent' ? 'missing' : `unreadable (${old.reason})`}. The host remains fenced.`
+      }
+    }
+  }
+  const result = await reconcileLoftdTransaction(options, transaction, current, legacy)
+  if (result.outcome === 'recovered') {
+    await settleLegacyLoftdInstall(
+      legacy,
+      crossing.legacyFenceToken,
+      result.resolution === 'committed'
+        ? { committed: true }
+        : { committed: false, recordBefore: transaction.recordBefore }
+    )
+  }
+  return result
+}
+
 /** Requires a held fence; unverifiable steps throw to preserve it. */
 async function reconcileLoftdTransaction(
   options: LoftdActivationRecoveryOptions,
-  transaction: LoftdActivationTransaction
+  transaction: LoftdActivationTransaction,
+  currentRecord?: LoftdActivationRecord,
+  incumbentHost: LoftdActivationRecoveryOptions = options
 ): Promise<LoftdActivationRecoveryResult> {
   // Whatever the journal decides next, the child of the lost supervisor must not keep the profile.
   const candidateStop =
     transaction.operation === 'activate' && transaction.candidateProcess
       ? await options.stopForegroundCandidate?.(transaction.candidateProcess)
       : undefined
-  const plan = planLoftdTransactionRecovery(transaction, await readLoftdActivationRecord(options))
+  const plan = planLoftdTransactionRecovery(
+    transaction,
+    currentRecord ?? (await readLoftdActivationRecord(options))
+  )
   if (plan.action === 'refuse') {
     return { outcome: 'refused', verdict: 'unverifiable', code: plan.code, reason: plan.reason }
   }
@@ -213,7 +268,9 @@ async function reconcileLoftdTransaction(
     launchedVersion: plan.launchedVersion,
     incumbent:
       fallbackIncumbent ??
-      (plan.activeVersion ? await resolveLoftdSlotIdentity(options, plan.activeVersion) : null),
+      (plan.activeVersion
+        ? await resolveLoftdSlotIdentity(incumbentHost, plan.activeVersion)
+        : null),
     restoreState: plan.restoreState,
     launchedFromState: plan.launchedFromState,
     candidateProcess:

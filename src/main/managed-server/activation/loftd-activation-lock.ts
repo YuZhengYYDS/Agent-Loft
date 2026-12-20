@@ -13,11 +13,13 @@ import {
 } from '../install/remote-install-lock-commands'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
-  ORCAD_FENCE_OWNER_FILENAME,
+  currentLoftdFence,
+  LOFTD_FENCE_OWNER_FILENAME,
   posixLoftdFenceOwnedTest,
   runWithLoftdFence,
   type LoftdFence
 } from './loftd-activation-fence-scope'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
 import { loftdRemoteBaseDir, loftdWindowsHomeOpCommand } from '../install/loftd-remote-windows-node'
 import { forgetHeldLoftdFence, rememberHeldLoftdFence } from './loftd-held-fence-tokens'
 import { exitedOwnLockProof } from './loftd-exited-own-lock'
@@ -77,7 +79,11 @@ export async function withLoftdActivationLock<T>(
   held: () => T | Promise<T>,
   token: string = randomUUID()
 ): Promise<T> {
-  const lockRoot = loftdActivationTransactionRoot(options.host, options.remoteHome)
+  const lockRoot = loftdActivationTransactionRoot(
+    options.host,
+    options.remoteHome,
+    options.hostLayout
+  )
   rememberHeldLoftdFence(token)
   try {
     await acquireInstallLock(options.conn, lockRoot, options.host, {
@@ -86,7 +92,7 @@ export async function withLoftdActivationLock<T>(
       // Unresolved state ownership cannot become safe through age alone.
       allowStaleTakeover: false,
       waitTimeoutMs: LOFTD_ACTIVATION_FENCE_WAIT_MS,
-      owner: { fileName: ORCAD_FENCE_OWNER_FILENAME, token }
+      owner: { fileName: loftdHostLayoutNames(options.hostLayout).fenceOwner, token }
     })
   } catch (error) {
     if (error instanceof RemoteInstallLockBusyError) {
@@ -141,7 +147,11 @@ export async function withStaleLoftdActivationRecoveryLock<T>(
   options: LoftdActivationLockOptions,
   run: (control: Pick<LoftdActivationLockControl, 'retain'>) => Promise<T>
 ): Promise<T> {
-  const lockRoot = loftdActivationTransactionRoot(options.host, options.remoteHome)
+  const lockRoot = loftdActivationTransactionRoot(
+    options.host,
+    options.remoteHome,
+    options.hostLayout
+  )
   const token = randomUUID()
   rememberHeldLoftdFence(token)
   // Takeover replaces the token so the predecessor can neither act nor release.
@@ -150,9 +160,9 @@ export async function withStaleLoftdActivationRecoveryLock<T>(
     relayGcClaim: false,
     allowStaleTakeover: true,
     waitTimeoutMs: 0,
-    owner: { fileName: ORCAD_FENCE_OWNER_FILENAME, token },
+    owner: { fileName: loftdHostLayoutNames(options.hostLayout).fenceOwner, token },
     exitedOwner: exitedOwnLockProof(options, {
-      baseDir: loftdRemoteBaseDir(options.host, options.remoteHome),
+      baseDir: loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
       guardsStateMutation: true
     })
   }).catch((error: unknown) => {
@@ -189,7 +199,18 @@ async function adoptInterruptedJournal(options: LoftdActivationLockOptions): Pro
 }
 
 function activationFence(options: LoftdActivationLockOptions, token: string): LoftdFence {
-  return { lockDir: loftdActivationFenceLockDir(options.host, options.remoteHome), token }
+  const lockDir = loftdActivationFenceLockDir(options.host, options.remoteHome, options.hostLayout)
+  const ownerFile = loftdHostLayoutNames(options.hostLayout).fenceOwner
+  const fence: LoftdFence = { lockDir, token }
+  if (ownerFile !== LOFTD_FENCE_OWNER_FILENAME) {
+    fence.ownerFile = ownerFile
+  }
+  // Moving off a 1.7.x install: every step must also still hold that install's fence.
+  const outer = currentLoftdFence()
+  if (outer?.ownerFile) {
+    fence.outer = outer
+  }
+  return fence
 }
 
 /** Age retained, finished work for immediate recovery; token guards prevent aging a successor's fence. */
@@ -217,7 +238,7 @@ async function orphanRetainedFence(
 export async function loftdActivationFenceExists(
   options: LoftdActivationLockOptions
 ): Promise<boolean> {
-  const lockDir = loftdActivationFenceLockDir(options.host, options.remoteHome)
+  const lockDir = loftdActivationFenceLockDir(options.host, options.remoteHome, options.hostLayout)
   const answer = (
     await execLoftdRemote(options, probeInstallLockExistsCommand(options.host, lockDir))
   ).trim()
@@ -239,8 +260,16 @@ async function releaseActivationFence(
   options: LoftdActivationLockOptions,
   fence: LoftdFence
 ): Promise<void> {
-  const lockRoot = loftdActivationTransactionRoot(options.host, options.remoteHome)
-  const journal = loftdActivationTransactionPath(options.host, options.remoteHome)
+  const lockRoot = loftdActivationTransactionRoot(
+    options.host,
+    options.remoteHome,
+    options.hostLayout
+  )
+  const journal = loftdActivationTransactionPath(
+    options.host,
+    options.remoteHome,
+    options.hostLayout
+  )
   // Cancellation must not prevent releasing a fence already proven unnecessary.
   const target = activationCleanupTarget(options)
   const command = isWindowsRemoteHost(options.host)
@@ -277,7 +306,7 @@ export function posixReleaseFenceCommand(
     `grep -qF ${stamp} "$ja" || mv -n "$ja" ${journalPath} 2>/dev/null; rm -f "$ja"; fi;`,
     `la=${lock}.released.$$;`,
     `if mv ${lock} "$la" 2>/dev/null; then`,
-    `if [ "$(cat "$la"/${ORCAD_FENCE_OWNER_FILENAME} 2>/dev/null)" = ${quotePosixShell(fence.token)} ]; then rm -rf "$la";`,
+    `if [ "$(cat "$la"/${quotePosixShell(fence.ownerFile ?? LOFTD_FENCE_OWNER_FILENAME)} 2>/dev/null)" = ${quotePosixShell(fence.token)} ]; then rm -rf "$la";`,
     `else mv -n "$la" ${lock} 2>/dev/null; fi; fi;`,
     `rmdir ${quotePosixShell(lockRoot)} 2>/dev/null; echo RELEASED`
   ].join(' ')

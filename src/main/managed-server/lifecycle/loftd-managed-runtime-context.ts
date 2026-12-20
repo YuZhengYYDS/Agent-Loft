@@ -24,8 +24,12 @@ import {
   UNVERIFIABLE_LOFTD_TERMINAL_CENSUS
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import { probeActiveLoftdReadiness } from '../activation/loftd-active-readiness'
-import { resolveLoftdRemoteContext, type LoftdRemoteContext } from '../install/loftd-remote-context'
-import { ORCAD_INSTALL_MODEL } from '../install/remote-install-model'
+import {
+  loftdContextLayout,
+  resolveLoftdRemoteContext,
+  type LoftdRemoteContext
+} from '../install/loftd-remote-context'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
 import {
   getSshConnectionManager,
@@ -41,7 +45,9 @@ export function requireManagedLoftdInfrastructure() {
   const targetStore = requireManagedLoftdTargetStore()
   const connectionManager = getSshConnectionManager()
   if (!connectionManager) {
-    throw new Error('SSH is unavailable on this client; this host’s Agent Loft server is unverifiable.')
+    throw new Error(
+      'SSH is unavailable on this client; this host’s Agent Loft server is unverifiable.'
+    )
   }
   return { connectionManager, targetStore, claims: targetStore.getLoftdRuntimeClaims() }
 }
@@ -49,7 +55,9 @@ export function requireManagedLoftdInfrastructure() {
 export function requireManagedLoftdTargetStore() {
   const targetStore = getSshTargetRegistryStore()
   if (!targetStore) {
-    throw new Error('SSH target state is unavailable; this host’s Agent Loft server is unverifiable.')
+    throw new Error(
+      'SSH target state is unavailable; this host’s Agent Loft server is unverifiable.'
+    )
   }
   return targetStore
 }
@@ -100,6 +108,7 @@ export function managedLoftdSlot(
     conn: context.connection,
     host: context.host,
     remoteHome: context.remoteHome,
+    ...loftdContextLayout(context),
     nodePath: MANAGED_LOFTD_LEGACY_NODE_PATH,
     userDataDir: context.userDataDir,
     bindHost: LOFTD_BIND_HOST,
@@ -113,7 +122,7 @@ export function managedLoftdInstallDir(
   version: string
 ): string {
   return computeRemoteInstallDir(
-    ORCAD_INSTALL_MODEL,
+    loftdHostLayoutNames(context.hostLayout).model,
     context.remoteHome,
     version,
     context.host.pathFlavor

@@ -24,7 +24,11 @@ import {
 import { recoverInterruptedLoftdActivation } from '../activation/loftd-activation-recovery'
 import { wakeAlreadyActiveLoftd } from './loftd-already-active-wake'
 import { readLoftdActivationRecord } from '../activation/loftd-activation-record-store'
-import { resolveLoftdRemoteContext, type LoftdRemoteContext } from '../install/loftd-remote-context'
+import {
+  loftLoftdContext,
+  resolveLoftdRemoteContext,
+  type LoftdRemoteContext
+} from '../install/loftd-remote-context'
 import { deployLoftd } from '../install/loftd-remote-deploy'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
 import {
@@ -195,20 +199,26 @@ async function deployOwnLoftd(
 }
 
 async function deployHeldLoftd(
-  context: LoftdRemoteContext<SshTarget>,
-  slot: ReturnType<typeof managedLoftdSlot>,
+  heldContext: LoftdRemoteContext<SshTarget>,
+  heldSlot: ReturnType<typeof managedLoftdSlot>,
   localLoftdDir: string,
   args: { force?: boolean; signal?: AbortSignal }
 ): Promise<DeployedLoftd | LoftdManagedDeferral> {
   const appVersion = LOFTD_HOST_APP_VERSION
   const deployResult = await deployLoftd({
-    ...slot,
+    ...heldSlot,
     localLoftdDir,
-    target: context.serverTarget,
-    ...managedLoftdDeployPolicy(context, appVersion, args.force ? 'force' : 'connect'),
+    target: heldContext.serverTarget,
+    ...managedLoftdDeployPolicy(heldContext, appVersion, args.force ? 'force' : 'connect'),
     force: args.force,
     appVersion
   })
+  const context =
+    deployResult.outcome === 'installed-not-activated'
+      ? heldContext
+      : await loftLoftdContext(heldContext, heldSlot.signal)
+  const slot =
+    context === heldContext ? heldSlot : managedLoftdSlot(context, heldSlot.port, heldSlot.signal)
   if (deployResult.outcome === 'installed-not-activated') {
     return {
       outcome: 'deferred',

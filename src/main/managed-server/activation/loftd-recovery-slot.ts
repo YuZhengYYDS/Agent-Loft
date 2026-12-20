@@ -2,7 +2,7 @@
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { LoftdActivationExpectation } from './loftd-activation-gate'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
-import { ORCAD_INSTALL_MODEL } from '../install/remote-install-model'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
 import { readRemoteLoftdBuildHash } from '../install/loftd-remote-build-hash'
 import {
@@ -54,7 +54,11 @@ function expectation(identity: LoftdSlotIdentity): LoftdActivationExpectation {
 }
 
 export function loftdSlotDir(options: LoftdSlotOptions, version: string): string {
-  return computeRemoteInstallDir(ORCAD_INSTALL_MODEL, options.remoteHome, version)
+  return computeRemoteInstallDir(
+    loftdHostLayoutNames(options.hostLayout).model,
+    options.remoteHome,
+    version
+  )
 }
 
 /** Hash installed bytes so readiness must prove the same build. */
@@ -81,7 +85,11 @@ export async function launchLoftdSlot(
         bindHost: options.bindHost,
         port: options.port,
         // Every SSH launch is client-managed, so every one may idle out and be woken on connect.
-        activationRoot: loftdActivationTransactionRoot(options.host, options.remoteHome)
+        activationRoot: loftdActivationTransactionRoot(
+          options.host,
+          options.remoteHome,
+          options.hostLayout
+        )
       },
       expectation(identity)
     )

@@ -55,6 +55,9 @@ export const LoftdActivationTransactionSchema = lazyZodSchema(() => {
         candidateAppVersion: z.string().min(1).nullable().optional(),
         recordAfter: z.unknown().nullable(),
         snapshot: SnapshotVerdictSchema,
+        crossing: z
+          .object({ legacyRemoteHome: z.string().min(1), legacyFenceToken: z.uuid() })
+          .optional(),
         candidateProcess: z
           .object({
             pid: z.number().int().positive(),

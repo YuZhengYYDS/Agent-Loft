@@ -22,7 +22,7 @@ import {
 
 import type { requireManagedLoftdEnvironment } from './loftd-managed-runtime-context'
 
-import type { LoftdRemoteContext } from '../install/loftd-remote-context'
+import { loftLoftdContext, type LoftdRemoteContext } from '../install/loftd-remote-context'
 import { deployLoftd } from '../install/loftd-remote-deploy'
 import type { LoftdDeployOptions } from '../install/loftd-remote-deploy'
 import type { LoftdUpdateForce } from '../activation/loftd-update-plan'
@@ -105,9 +105,9 @@ export async function runManagedLoftdUpdate(
     const census = await countFirst()
     const localLoftdDir =
       args.localLoftdDir ?? (await materializeLoftdArtifact(context.serverTarget, { signal }))
-    const slot = managedLoftdSlot(context, deployment.remotePort, signal)
+    const heldSlot = managedLoftdSlot(context, deployment.remotePort, signal)
     const result = await deployLoftd({
-      ...slot,
+      ...heldSlot,
       localLoftdDir,
       target: context.serverTarget,
       census,
@@ -131,22 +131,25 @@ export async function runManagedLoftdUpdate(
       if (result.code !== LOFTD_ACTIVATION_POLICY_REFUSED_CODE) {
         recordManagedLoftdUpdateDeferral(environment.id, deferral, context.activationRecord)
       }
-      await pruneSupersededLoftdCandidates(slot, context.serverTarget, result.fullVersion)
+      await pruneSupersededLoftdCandidates(heldSlot, context.serverTarget, result.fullVersion)
       return deferral
     }
+    const crossed = await loftLoftdContext(context, signal)
+    const slot =
+      crossed === context ? heldSlot : managedLoftdSlot(crossed, deployment.remotePort, signal)
     clearManagedLoftdUpdateDeferral(environment.id)
     const alreadyActive = result.outcome === 'already-active'
-    const managed = { environmentId: environment.id, hostLabel: context.target.label }
+    const managed = { environmentId: environment.id, hostLabel: crossed.target.label }
     const started = alreadyActive && (await wakeAlreadyActiveLoftd(slot, managed))
     const readiness = await probeManagedLoftdReadiness(
-      context,
+      crossed,
       localLoftdDir,
       result.fullVersion,
       signal
     )
     await pruneManagedLoftdVersions({
       slot,
-      serverTarget: context.serverTarget,
+      serverTarget: crossed.serverTarget,
       activeVersion: result.fullVersion,
       readiness
     })

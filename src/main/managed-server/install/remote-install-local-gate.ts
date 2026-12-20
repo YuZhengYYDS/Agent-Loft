@@ -9,7 +9,7 @@ import {
 import { ORCAD_INSTALL_MODEL, remoteInstallVersionDirRegex } from './remote-install-model'
 import { posixWriteBootIdentity } from './remote-install-lock-boot-identity'
 import type { InstallLockOwnerFile } from './remote-install-lock-commands'
-import { ORCAD_FENCE_OWNER_FILENAME } from '../activation/loftd-activation-fence-scope'
+import { LOFTD_FENCE_OWNER_FILENAME } from '../activation/loftd-activation-fence-scope'
 
 export const LOCAL_INSTALL_OWNER_PREFIX = 'local-install-'
 export const LOCAL_INSTALL_GATE_FILENAME = '.local-install-fence'
@@ -87,7 +87,7 @@ export function localInstallGateStatement(
   if (required) {
     return `if [ -f ${gate} ]; then ${acquire} ${afterLock} fi;`
   }
-  const owner = quotePosixShell(joinRemotePath(host, lock, ORCAD_FENCE_OWNER_FILENAME))
+  const owner = quotePosixShell(joinRemotePath(host, lock, LOFTD_FENCE_OWNER_FILENAME))
   // A leftover gate alone does not opt a shared home in. Without flock, leave a local owner alone.
   return [
     `if [ -f ${gate} ] && [ -f ${owner} ]; then`,
