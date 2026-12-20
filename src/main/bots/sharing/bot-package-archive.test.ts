@@ -1,6 +1,8 @@
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile, chmod, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, win32 } from 'node:path'
+import { LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_DOT_DIR } from '../../../shared/loft-persisted-names'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import { planBotFromPackage } from '../../../shared/bots/bot-package'
@@ -80,7 +82,8 @@ async function writeHome(home: string): Promise<void> {
     ['memory/area-owners.md', 'Web: Dara\n'],
     ['memory/imported-hermes.md', 'From Hermes\n'],
     [
-      '.orca/bot-tools.json',
+      // Where 1.7.x kept it; the export moves it first.
+      `${LEGACY_DOT_DIR}/bot-tools.json`,
       JSON.stringify({
         servers: [
           {
@@ -396,13 +399,16 @@ describe('what a bot export may read', () => {
       )
       const linkedFile = join(root, 'home-a')
       await writeHome(linkedFile)
-      await rm(join(linkedFile, '.orca', 'bot-tools.json'))
-      await symlink(join(outside, 'bot-tools.json'), join(linkedFile, '.orca', 'bot-tools.json'))
+      await rm(join(linkedFile, LEGACY_DOT_DIR, 'bot-tools.json'))
+      await symlink(
+        join(outside, 'bot-tools.json'),
+        join(linkedFile, LEGACY_DOT_DIR, 'bot-tools.json')
+      )
       const shareable = await readBotShareable({ bot, home: linkedFile, automations: [] })
       expect(shareable.tools).toEqual([])
       expect(shareable.leftOut).toContainEqual({
         kind: 'tool',
-        name: '.orca/bot-tools.json',
+        name: `${LOFT_DOT_DIR}/bot-tools.json`,
         why: 'linked'
       })
     }
@@ -417,13 +423,13 @@ describe('what a bot export may read', () => {
     )
     const linkedFolder = join(root, 'home-b')
     await writeHome(linkedFolder)
-    await rm(join(linkedFolder, '.orca'), { recursive: true })
-    await symlink(outside, join(linkedFolder, '.orca'), 'junction')
+    await rm(join(linkedFolder, LEGACY_DOT_DIR), { recursive: true })
+    await symlink(outside, join(linkedFolder, LOFT_DOT_DIR), 'junction')
     const shareable = await readBotShareable({ bot, home: linkedFolder, automations: [] })
     expect(shareable.tools).toEqual([])
     expect(shareable.leftOut).toContainEqual({
       kind: 'tool',
-      name: '.orca/bot-tools.json',
+      name: `${LOFT_DOT_DIR}/bot-tools.json`,
       why: 'linked'
     })
   })

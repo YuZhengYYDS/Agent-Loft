@@ -1,7 +1,7 @@
 // What a bot could share, read from its record, home and automations: the parts a Share dialog offers,
 // and the ones that never go out.
 import { readdir, readFile, realpath } from 'node:fs/promises'
-import { basename, relative, sep } from 'node:path'
+import { basename } from 'node:path'
 import { isConnectorTrigger } from '../../../shared/automation-event-triggers'
 import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -23,6 +23,7 @@ import {
   type BotShareLeftOut
 } from '../../../shared/bots/bot-package'
 import type { Repo } from '../../../shared/repository/repo-types'
+import { LOFT_DOT_DIR } from '../../../shared/loft-persisted-names'
 import { botHomeFolder } from '../bot-home'
 import { localSkillProjects } from '../bot-skill-projects'
 import { ownPath, validPartName, type Home } from './bot-share-own-path'
@@ -53,8 +54,8 @@ export type BotShareable = {
   connectors: BotPackageConnector[]
 }
 
-/** `.orca/bot-tools.json`, as the tools file module names it. */
-const BOT_TOOLS_FILE_SEGMENTS = relative('home', botToolsPath('home')).split(sep)
+/** `.agent-loft/bot-tools.json`, where `botToolsPath` keeps the tools file. */
+const BOT_TOOLS_FILE_SEGMENTS = [LOFT_DOT_DIR, 'bot-tools.json']
 
 /** An HTTP tool's address without its sign-in part, query or fragment; the path stays. */
 function shareableToolUrl(url: string): string {
@@ -175,11 +176,13 @@ async function readMemory(
     .sort((left, right) => left.topic.localeCompare(right.topic, 'en-US'))
 }
 
-/** The bot's tools file, read only when neither it nor `.orca` is a link. */
+/** The bot's tools file, read only when neither it nor its folder is a link. */
 async function readOwnToolServers(
   home: Home,
   leftOut: BotShareable['leftOut']
 ): Promise<BotToolServer[]> {
+  // Moves a 1.7.x `.orca/bot-tools.json` first, so a bot whose tools were never opened since keeps them.
+  botToolsPath(home.path)
   const file = await ownPath(home, ...BOT_TOOLS_FILE_SEGMENTS)
   if (file === 'linked') {
     leftOut.push({ kind: 'tool', name: BOT_TOOLS_FILE_SEGMENTS.join('/'), why: 'linked' })

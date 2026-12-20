@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { removeTreeSync } from '../../shared/file-write/windows-transient-lock-removal'
 import { _resetSecretStoreForTests, getSecretStore } from '../../shared/secure-storage/secret-store'
@@ -174,7 +174,7 @@ describe("a bot's sealed tool credentials", () => {
     const path = botToolCredentialsPath(folder)
     const rawV1 = `${JSON.stringify(v1Payload, null, 2)}\n`
     writeFileSync(path, rawV1)
-    mkdirSync(join(folder, '.orca'), { recursive: true })
+    mkdirSync(dirname(botToolsPath(folder)), { recursive: true })
     writeFileSync(
       botToolsPath(folder),
       JSON.stringify({
@@ -213,7 +213,7 @@ describe("a bot's sealed tool credentials", () => {
     }
     const mixedPath = botToolCredentialsPath(mixedFolder)
     writeFileSync(mixedPath, `${JSON.stringify(v1Payload, null, 2)}\n`)
-    mkdirSync(join(mixedFolder, '.orca'), { recursive: true })
+    mkdirSync(dirname(botToolsPath(mixedFolder)), { recursive: true })
     writeFileSync(
       botToolsPath(mixedFolder),
       JSON.stringify({
