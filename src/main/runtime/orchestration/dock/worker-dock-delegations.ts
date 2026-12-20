@@ -10,7 +10,7 @@ import { exposeUtcTimestamp } from '../db/utc-timestamp'
 import { readAgentSessionRecordStore } from '../addressing/session-lineage/structured-session-lineage'
 import { workerDockSourceOfSession } from './worker-dock-source'
 import { LEGACY_SESSION_ADDRESS } from '../../../../shared/legacy/orca-persisted-names'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/loft-session-address-prefix'
 
 /** A worker counts for a handoff when it was created no later than this long after the newest one. */
 export const WORKER_DOCK_RELATION_WINDOW_MS = 24 * 60 * 60_000

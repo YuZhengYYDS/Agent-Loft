@@ -50,7 +50,7 @@ import {
   botItemStatusesForClient
 } from './bots-items-waiting-compat'
 import { LEGACY_SESSION_ADDRESS } from '../../../../shared/legacy/orca-persisted-names'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/loft-session-address-prefix'
 
 const LIST = defineMethod({
   name: 'bots.items.list',

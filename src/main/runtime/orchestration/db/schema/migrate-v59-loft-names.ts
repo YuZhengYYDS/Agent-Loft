@@ -5,7 +5,7 @@ import {
   LEGACY_SESSION_ADDRESS,
   LEGACY_SESSION_ID_COLUMNS
 } from '../../../../../shared/legacy/orca-persisted-names'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import {
   LOFT_MAIL_SENDER_RENAMES,
   LOFT_MAIL_TAKER

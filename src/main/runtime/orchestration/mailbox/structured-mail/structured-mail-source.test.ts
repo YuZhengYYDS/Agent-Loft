@@ -497,20 +497,31 @@ describe('structured mail answerDeliveryId coalescing', () => {
   })
 })
 
-it.each(['orca:items', 'agent-loft:items'])('does not delay %s in memory or on a database rescan', async (from) => {
-  const db = new OrchestrationDb(':memory:')
-  const wait = new StructuredMailBurstWait({ idle: async () => true, redrive: () => {} })
-  const to = 'term_receiver'
-  try {
-    const neighbor = db.insertMessage({ from: 'term_sender', to, subject: 'FYI', type: 'status' })
-    expect(isFyi(neighbor)).toBe(true)
-    expect(await wait.waits(db, to, 's', [neighbor])).toBe(true)
-    const item = db.insertMessage({ from, to, subject: 'Item', type: 'status', orcaAuthored: 'item-mail' })
-    expect(isFyi(item)).toBe(false)
-    expect(await wait.holding(db, to, 's')).toBe(false)
-    expect(db.db.prepare('SELECT from_handle FROM messages WHERE id = ?').get(item.id)?.from_handle).toBe(from)
-  } finally {
-    wait.end(to)
-    db.close()
+it.each(['orca:items', 'agent-loft:items'])(
+  'does not delay %s in memory or on a database rescan',
+  async (from) => {
+    const db = new OrchestrationDb(':memory:')
+    const wait = new StructuredMailBurstWait({ idle: async () => true, redrive: () => {} })
+    const to = 'term_receiver'
+    try {
+      const neighbor = db.insertMessage({ from: 'term_sender', to, subject: 'FYI', type: 'status' })
+      expect(isFyi(neighbor)).toBe(true)
+      expect(await wait.waits(db, to, 's', [neighbor])).toBe(true)
+      const item = db.insertMessage({
+        from,
+        to,
+        subject: 'Item',
+        type: 'status',
+        orcaAuthored: 'item-mail'
+      })
+      expect(isFyi(item)).toBe(false)
+      expect(await wait.holding(db, to, 's')).toBe(false)
+      expect(
+        db.db.prepare('SELECT from_handle FROM messages WHERE id = ?').get(item.id)?.from_handle
+      ).toBe(from)
+    } finally {
+      wait.end(to)
+      db.close()
+    }
   }
-})
+)

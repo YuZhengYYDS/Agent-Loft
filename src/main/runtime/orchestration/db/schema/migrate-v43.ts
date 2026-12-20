@@ -1,5 +1,5 @@
 import type { OrchestrationDb } from '../orchestration-db'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 
 // Frozen literals, never the live prefix constant: a migration rewrites what that build wrote.
 const LEGACY_PREFIX = 'session:'
