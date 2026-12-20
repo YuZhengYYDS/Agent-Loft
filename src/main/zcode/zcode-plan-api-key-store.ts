@@ -9,9 +9,10 @@ import { readFile, rm } from 'node:fs/promises'
 import { profileStateRoot } from '../bots/profile-state-root'
 import { join } from 'node:path'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
+import { LEGACY_ZCODE_PLAN_API_KEY_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
 
 const ZCODE_PLAN_API_KEY_FILE = 'zcode-plan-api-key.enc'
-export const API_KEY_ENVELOPE_PREFIX = 'orca-zcode-plan-api-key:v1:'
+export const API_KEY_ENVELOPE_PREFIX = LEGACY_ZCODE_PLAN_API_KEY_ENVELOPE
 let cachedZcodePlanApiKey: string | null = null
 let warnedZcodePlanApiKeyStatusHardenFailure = false
 
@@ -142,7 +143,9 @@ export async function saveZcodePlanApiKey(key: string): Promise<void> {
       cachedZcodePlanApiKey = trimmed
       return
     }
-    if (process.platform === 'darwin') throw new Error('secrets_unavailable: refusing plaintext storage')
+    if (process.platform === 'darwin') {
+      throw new Error('secrets_unavailable: refusing plaintext storage')
+    }
     console.warn(
       '[zcode] safeStorage encryption unavailable — storing GLM Coding Plan API key in plaintext'
     )

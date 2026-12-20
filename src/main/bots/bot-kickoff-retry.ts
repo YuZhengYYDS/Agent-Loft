@@ -7,6 +7,7 @@ import { agentSessionSendBodyFingerprint } from '../../shared/agent-session/requ
 import { isUnansweredStructuredAgentSessionDispatch } from '../../shared/agent-session/requests/structured-agent-session-unanswered-dispatch'
 import type { Bot } from '../../shared/bot-types'
 import { botMessageBody } from './bot-run-message-body'
+import { LEGACY_BOT_KICKOFF_SKILL_REFERENCE } from '../../shared/legacy/orca-persisted-names'
 
 export function botKickoffFingerprint(sessionId: string, kickoff = BOT_CREATED_KICKOFF): string {
   return agentSessionSendBodyFingerprint(sessionId, {
@@ -18,13 +19,15 @@ export function botKickoffFingerprint(sessionId: string, kickoff = BOT_CREATED_K
 // Compare old journal fingerprints without changing a stored submission or owner-provided text.
 function kickoffFingerprints(sessionId: string, text: string): Set<string> {
   const matches = new Set([botKickoffFingerprint(sessionId, text)])
-  if (text === BOT_CREATED_KICKOFF || text.startsWith(BOT_CREATED_KICKOFF + ' ')) {
+  if (text === BOT_CREATED_KICKOFF || text.startsWith(`${BOT_CREATED_KICKOFF} `)) {
     const tail = text.slice(BOT_CREATED_KICKOFF.length)
     // legacy-read: data written by Agent Loft <=1.6.5
-    const legacy = LEGACY_KICKOFF + tail.replace(
-      /skills get agent-loft-cli --reference (bot-import|bots)`( first\.| says\.)$/,
-      'skills get orca-cli --reference $1`$2'
-    )
+    const legacy =
+      LEGACY_KICKOFF +
+      tail.replace(
+        /skills get agent-loft-cli --reference (bot-import|bots)`( first\.| says\.)$/,
+        LEGACY_BOT_KICKOFF_SKILL_REFERENCE
+      )
     matches.add(botKickoffFingerprint(sessionId, legacy))
   }
   return matches
@@ -40,7 +43,9 @@ export function kickoffNeedsRetry(
   kickoffText = BOT_CREATED_KICKOFF
 ): boolean {
   const fingerprints = kickoffFingerprints(sessionId, kickoffText)
-  const kickoffs = submissions.filter((submission) => fingerprints.has(submission.payloadFingerprint))
+  const kickoffs = submissions.filter((submission) =>
+    fingerprints.has(submission.payloadFingerprint)
+  )
   // Anything the owner sent that reached the agent ends it; one its failed start refused never
   // did, so Try again still sends. Unasked, any other send ends it.
   if (

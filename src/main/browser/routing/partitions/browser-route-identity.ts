@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto'
 import {
+  LEGACY_BROWSER_ROUTE_BINDING_DOMAIN,
+  LEGACY_BROWSER_ROUTE_PARTITION_DOMAIN,
   LEGACY_BROWSER_ROUTE_PARTITION_PREFIX,
+  LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT,
+  LEGACY_BROWSER_ROUTE_SCOPE_DOMAIN,
   LEGACY_ROUTE_PARTITION_PATTERN
 } from '../../../../shared/legacy/orca-persisted-names'
 
@@ -24,7 +28,7 @@ export function deriveBrowserRoutePartition(
   identity: BrowserRoutePartitionIdentity
 ): DerivedBrowserRoutePartition {
   const components = [
-    ['orca-profile', identity.orcaProfileId],
+    [LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT, identity.orcaProfileId],
     ['browser-profile', identity.browserProfileId],
     ['authority-connection', identity.authorityConnectionIdentity],
     ['execution-host', identity.executionHostIdentity]
@@ -41,12 +45,12 @@ export function deriveBrowserRoutePartition(
 
   return {
     partition: `${LEGACY_BROWSER_ROUTE_PARTITION_PREFIX}${PARTITION_IDENTITY_VERSION}-${digest([
-      'orca-browser-route-partition',
+      LEGACY_BROWSER_ROUTE_PARTITION_DOMAIN,
       PARTITION_IDENTITY_VERSION,
       ...components
     ])}`,
     bindingFingerprint: digest([
-      'orca-browser-route-partition-binding',
+      LEGACY_BROWSER_ROUTE_BINDING_DOMAIN,
       PARTITION_IDENTITY_VERSION,
       ...components
     ])
@@ -59,9 +63,9 @@ export function deriveBrowserRoutePartitionStorageScope(scope: {
   environmentId: string
 }): string {
   return digest([
-    'orca-browser-route-partition-scope',
+    LEGACY_BROWSER_ROUTE_SCOPE_DOMAIN,
     PARTITION_IDENTITY_VERSION,
-    ['orca-profile', scope.orcaProfileId],
+    [LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT, scope.orcaProfileId],
     ['environment', scope.environmentId]
   ])
 }
@@ -72,9 +76,9 @@ export function deriveLocalSshBrowserRoutePartitionStorageScope(scope: {
   targetId: string
 }): string {
   return digest([
-    'orca-browser-route-partition-scope',
+    LEGACY_BROWSER_ROUTE_SCOPE_DOMAIN,
     PARTITION_IDENTITY_VERSION,
-    ['orca-profile', scope.orcaProfileId],
+    [LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT, scope.orcaProfileId],
     ['local-ssh-target', scope.targetId]
   ])
 }

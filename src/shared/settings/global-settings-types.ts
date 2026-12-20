@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: routing a frozen 1.7.x value through orca-persisted-names added an import; split separately. */
 import type { AgentLaunchChoices } from '../agent-launch/choices/agent-launch-choices'
 import type { TelemetrySettings } from '../telemetry/telemetry-settings-types'
 import type { BrowserProfileScope } from '../browser/profiles/browser-profile-scope'
@@ -43,6 +44,7 @@ import type {
   TaskViewPresetId
 } from '../ui-chrome/ui-chrome-types'
 import type { WorktreeVisibilityDefaults } from '../repository/repo-types'
+import type { LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN } from '../legacy/orca-persisted-names'
 
 /** MiniMax account region used to select the quota endpoint. */
 export type MiniMaxEndpoint = 'overseas' | 'cn'
@@ -272,7 +274,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   antigravityServerAutoUpdateEnabled?: boolean
   /** No longer read: Google-account chats always use agy's own login. Kept so older clients'
    *  updates of this host-owned key are still accepted. */
-  antigravityGoogleSignIn?: 'auto' | 'agy' | 'orca'
+  antigravityGoogleSignIn?: 'auto' | 'agy' | typeof LEGACY_ANTIGRAVITY_GOOGLE_SIGN_IN
   /** Browser profile new tabs in a workspace use; missing = 'shared' (the Default profile). */
   browserProfileScope?: BrowserProfileScope
   /** Profile new tabs use per browser host when no repo/workspace profile applies; missing = Default. */

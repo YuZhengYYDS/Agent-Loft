@@ -19,6 +19,7 @@ import {
 } from '../installation/plugin-install-source-info'
 import { GIT_AUTH_FAILED_CODE } from '../installation/plugin-git-access-failure'
 import type { PluginUpdateAccessGrowth } from './plugin-update-access-growth'
+import { LEGACY_PLUGIN_APPROVAL_DOMAIN } from '../../legacy/orca-persisted-names'
 
 /** CLI approvals: an explicit `--approve <fingerprint>` bound to the exact bytes and access shown. */
 
@@ -161,7 +162,7 @@ function uniqueCapabilities(capabilities: readonly PluginCapability[]): PluginCa
 export function pluginApprovalFingerprint(subject: ApprovalSubject): string {
   const grants = pluginApprovalGrants(subject.manifest)
   const canonical = JSON.stringify([
-    'orca-plugin-approval-v1',
+    LEGACY_PLUGIN_APPROVAL_DOMAIN,
     subject.pluginKey,
     subject.manifest.version,
     subject.consentFingerprint,

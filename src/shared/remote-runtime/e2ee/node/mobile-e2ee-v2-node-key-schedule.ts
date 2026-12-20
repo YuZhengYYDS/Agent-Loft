@@ -1,7 +1,11 @@
 import { createHash, hkdfSync } from 'node:crypto'
+import {
+  LEGACY_MOBILE_E2EE_V2_SALT_LABEL,
+  LEGACY_MOBILE_E2EE_V2_SESSION_LABEL
+} from '../../../legacy/orca-persisted-names'
 
-const SALT_LABEL = new TextEncoder().encode('orca-mobile-e2ee/v2/salt\0')
-const INFO_LABEL = new TextEncoder().encode('orca-mobile-e2ee/v2/session\0')
+const SALT_LABEL = new TextEncoder().encode(LEGACY_MOBILE_E2EE_V2_SALT_LABEL)
+const INFO_LABEL = new TextEncoder().encode(LEGACY_MOBILE_E2EE_V2_SESSION_LABEL)
 
 export type MobileE2EEV2KeySchedule = {
   mobileToDesktopKey: Uint8Array

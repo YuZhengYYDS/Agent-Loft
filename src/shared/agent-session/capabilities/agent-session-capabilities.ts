@@ -1,3 +1,4 @@
+import type { LEGACY_APPROVAL_ENFORCEMENT } from '../../legacy/orca-persisted-names'
 /** Branch on declared capabilities, not agent names. Sessions may narrow them (legacy Codex history cannot rewind), never widen them; plain data crosses the wire unchanged. */
 export type AgentSessionCapabilities = {
   /** Roll the conversation back to before a turn. */
@@ -27,5 +28,5 @@ export type AgentSessionCapabilities = {
    *  Orca and sent as the next prompt once the turn ends (`queue`). */
   steering: 'inject' | 'queue'
   /** provider enforces its launch permission setting; orca answers emitted requests by the session setting. Provider settings still control when requests are emitted, so this is not sandboxing. */
-  approvalEnforcement: 'provider' | 'orca'
+  approvalEnforcement: 'provider' | typeof LEGACY_APPROVAL_ENFORCEMENT
 }

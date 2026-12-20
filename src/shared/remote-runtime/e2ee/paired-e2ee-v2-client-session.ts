@@ -11,6 +11,7 @@ import type {
   PairedE2EEPrimitives,
   PairedE2EEV2KeySchedule
 } from './paired-e2ee-primitives'
+import { LEGACY_MOBILE_E2EE_PROTOCOL } from '../../legacy/orca-persisted-names'
 
 export type PairedE2EEV2ClientSessionArgs = {
   primitives: PairedE2EEPrimitives
@@ -73,7 +74,7 @@ export class PairedE2EEV2ClientSession {
           ...(offeredCiphers && offeredCiphers.length > 0 ? { ciphers: offeredCiphers } : {})
         },
         context: {
-          protocol: 'orca-mobile-e2ee',
+          protocol: LEGACY_MOBILE_E2EE_PROTOCOL,
           initiator: 'mobile',
           responder: 'desktop',
           transport: args.transport,

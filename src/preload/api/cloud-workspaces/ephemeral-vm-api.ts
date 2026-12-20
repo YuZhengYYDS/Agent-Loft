@@ -9,6 +9,7 @@ import type {
 } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
 import type { EphemeralVmFailure } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-failure-copy'
 import type { PendingVmCheckout } from '../../../shared/remote-runtime/ephemeral-vm-store/pending-vm-checkouts'
+import type { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../../shared/legacy/orca-persisted-names'
 
 export type EphemeralVmApi = {
   listRecipes: (args: { repoId: string }) => Promise<{
@@ -44,7 +45,7 @@ export type EphemeralVmApi = {
   }) => Promise<
     | {
         ok: true
-        connectionType: 'orca-server'
+        connectionType: typeof LEGACY_EPHEMERAL_VM_CONNECTION_TYPE
         runtime: EphemeralVmProvisionedRuntimeRecord
         environment: PublicKnownRuntimeEnvironment
         stderr: string

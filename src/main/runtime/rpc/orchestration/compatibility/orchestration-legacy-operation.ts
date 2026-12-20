@@ -8,6 +8,11 @@ import type {
 import { MESSAGE_TYPES } from '../../../orchestration/db/orchestration-records'
 
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
+import type {
+  LEGACY_DEV_CLI_COMMAND,
+  LEGACY_IDE_CLI_COMMAND
+} from '../../../../../shared/legacy/orca-persisted-names'
+import { LEGACY_CLI_COMMAND } from '../../../../../shared/legacy/orca-persisted-names'
 
 const MESSAGE_TYPE_SET = new Set<string>(MESSAGE_TYPES)
 
@@ -34,7 +39,11 @@ export type LegacyCheckParams = {
   timeoutMs?: number
   compatibilityAck?: string
   compatibilityQuestionAck?: string
-  compatibilityCliCommand?: 'agent-loft' | 'orca' | 'orca-ide' | 'orca-dev'
+  compatibilityCliCommand?:
+    | 'agent-loft'
+    | typeof LEGACY_CLI_COMMAND
+    | typeof LEGACY_IDE_CLI_COMMAND
+    | typeof LEGACY_DEV_CLI_COMMAND
 }
 
 export type LegacyAskParams = {
@@ -45,8 +54,12 @@ export type LegacyAskParams = {
   resume?: string
   options?: string
   timeoutMs?: number
-  compatibilityCliCommand?: 'agent-loft' | 'orca' | 'orca-ide' | 'orca-dev'
-  compatibilityWindowsCommand?: 'orca' | 'orca-ide'
+  compatibilityCliCommand?:
+    | 'agent-loft'
+    | typeof LEGACY_CLI_COMMAND
+    | typeof LEGACY_IDE_CLI_COMMAND
+    | typeof LEGACY_DEV_CLI_COMMAND
+  compatibilityWindowsCommand?: typeof LEGACY_CLI_COMMAND | typeof LEGACY_IDE_CLI_COMMAND
 }
 
 export type LegacyReplyParams = {
@@ -168,7 +181,7 @@ export function legacyCliCommand(
   command: LegacyCheckParams['compatibilityCliCommand'],
   platform: NodeJS.Platform = process.platform
 ): NonNullable<LegacyCheckParams['compatibilityCliCommand']> {
-  return command ?? (platform === 'darwin' ? 'agent-loft' : 'orca')
+  return command ?? (platform === 'darwin' ? 'agent-loft' : LEGACY_CLI_COMMAND)
 }
 
 export function supportedLegacyHints(

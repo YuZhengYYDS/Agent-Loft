@@ -36,6 +36,7 @@ import type {
 } from '@/components/task-page/linear/issues/task-page-linear-issue-request'
 
 import { useTaskPageLinearContextState } from './use-task-page-linear-context-state'
+import { LEGACY_LINEAR_MODE } from '../../../../../shared/legacy/orca-persisted-names'
 export type TaskPageLinearViewStatePreludeModel = ReturnType<
   typeof useTaskPageLinearViewStatePrelude
 >
@@ -102,7 +103,7 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
       appliedLinearSearch,
       linearIssueLimit,
       linearAttributeFilter,
-      linearMode === 'in-orca' ? inOrcaLinkedLinearRefsSignature : null
+      linearMode === LEGACY_LINEAR_MODE ? inOrcaLinkedLinearRefsSignature : null
     ]),
     [],
     scope

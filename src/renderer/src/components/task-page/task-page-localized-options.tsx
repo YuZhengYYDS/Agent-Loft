@@ -19,6 +19,7 @@ import type { GitLabMRInvolvement } from '../../../../shared/gitlab/gitlab-types
 import type { GitHubPRStateChip, GitHubPRWhoChip } from './github/listing/task-page-pr-chips'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
 import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-types'
+import { LEGACY_LINEAR_MODE } from '../../../../shared/legacy/orca-persisted-names'
 
 export type GitLabTaskFilter = 'opened' | 'merged' | 'closed' | 'all'
 export type GitLabIssueFilter = 'opened' | 'assigned-to-me'
@@ -43,7 +44,7 @@ export type JiraPreset = { id: JiraPresetId; label: string }
 
 export type GitHubModeButton = { id: GitHubTaskKind | 'project'; label: string }
 
-export type LinearMode = 'issues' | 'projects' | 'views' | 'in-orca'
+export type LinearMode = 'issues' | 'projects' | 'views' | typeof LEGACY_LINEAR_MODE
 
 export function LinearIcon({ className }: { className?: string }): React.JSX.Element {
   return (
@@ -166,7 +167,7 @@ export const getLinearModeOptions = createLocalizedCatalog(
     { id: 'projects', label: translate('auto.components.TaskPage.727069bee5', 'Projects') },
     { id: 'views', label: translate('auto.components.TaskPage.e78ec261ed', 'Views') },
     {
-      id: 'in-orca',
+      id: LEGACY_LINEAR_MODE,
       label: translate('auto.components.TaskPage.linearModeHasWorktree', 'Has Workspace')
     }
   ]

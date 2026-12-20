@@ -6,8 +6,9 @@ import {
   VISIBLE_MESSAGE_WHERE,
   type OrcaJournalVisibleMessages
 } from './session-scanner-loft-journal-sqlite-read'
+import { LEGACY_JOURNAL_PREFIX_HASH_DOMAIN } from '../../../../shared/legacy/orca-persisted-names'
 
-const ORCA_JOURNAL_PREFIX_HASH_VERSION = 'orca-journal-prefix-v1'
+const ORCA_JOURNAL_PREFIX_HASH_VERSION = LEGACY_JOURNAL_PREFIX_HASH_DOMAIN
 
 export type OrcaJournalPrefixScope = OrcaJournalVisibleMessages & {
   db: SyncDatabase

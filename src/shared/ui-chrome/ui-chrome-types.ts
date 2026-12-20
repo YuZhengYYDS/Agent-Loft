@@ -1,5 +1,6 @@
 import type { LinearConcreteWorkspaceId } from '../linear/workspace-types'
 import type { LinearCustomViewModel } from '../linear/project-types'
+import type { LEGACY_LINEAR_MODE } from '../legacy/orca-persisted-names'
 
 export type TaskViewPresetId = 'all' | 'issues' | 'review' | 'my-issues' | 'my-prs' | 'prs'
 
@@ -81,7 +82,7 @@ export type TaskResumeState = {
   githubItemsPreset?: TaskViewPresetId | null
   githubItemsQuery?: string
   githubProjectHiddenFieldIdsByView?: Record<string, string[]>
-  linearMode?: 'issues' | 'projects' | 'views' | 'in-orca'
+  linearMode?: 'issues' | 'projects' | 'views' | typeof LEGACY_LINEAR_MODE
   linearPreset?: 'assigned' | 'created' | 'all' | 'completed'
   linearQuery?: string
   linearContext?: {

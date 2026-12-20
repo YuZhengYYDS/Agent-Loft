@@ -2,7 +2,10 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ORCAD_IDLE_TIMEOUT_ENV } from './loftd-idle-exit-env'
-import { LEGACY_DAEMON_IDLE_STOP_FILE } from '../../legacy/orca-persisted-names'
+import {
+  LEGACY_DAEMON_IDLE_STOP_FILE,
+  LEGACY_LOFTD_IDLE_STOP_KIND
+} from '../../legacy/orca-persisted-names'
 
 export { ORCAD_IDLE_TIMEOUT_ENV }
 
@@ -40,7 +43,7 @@ export const ORCAD_IDLE_STOP_RECORD_FILENAME = LEGACY_DAEMON_IDLE_STOP_FILE
 export const OrcadIdleStopRecordSchema = lazyZodSchema(() =>
   z.object({
     schemaVersion: z.literal(1),
-    kind: z.literal('orcad_idle_stop'),
+    kind: z.literal(LEGACY_LOFTD_IDLE_STOP_KIND),
     pid: z.number().int().positive(),
     version: z.string().max(255),
     quietSince: z.iso.datetime({ offset: true }),

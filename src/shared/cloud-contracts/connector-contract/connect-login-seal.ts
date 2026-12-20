@@ -11,6 +11,7 @@ import {
 } from 'node:crypto'
 import { z } from 'zod'
 import { CONNECT_LOGIN_KEY_PATTERN } from './connect-messages.js'
+import { LEGACY_CONNECT_LOGIN_SEAL_INFO } from '../../legacy/orca-persisted-names'
 
 // A Linear connect hands the person's own login to the Mac that started it, sealed to a key only
 // that Mac holds: the cloud keeps ciphertext it can't open, and only until the trip is redeemed.
@@ -25,7 +26,7 @@ export const ConnectLoginSchema = z.object({
 })
 export type ConnectLogin = z.infer<typeof ConnectLoginSchema>
 
-const INFO = Buffer.from('orca connect login v1')
+const INFO = Buffer.from(LEGACY_CONNECT_LOGIN_SEAL_INFO)
 const KEY_BYTES = 32
 const IV_BYTES = 12
 const TAG_BYTES = 16

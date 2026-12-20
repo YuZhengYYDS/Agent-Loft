@@ -5,6 +5,7 @@ import { BotShareEmailSchema, BotShareIdSchema } from './bots/bot-team-shares'
 import { AgentCardSchema } from './bots/agent-card-contract'
 import { CONNECTOR_PATHS } from './connectors/connector-cloud-paths'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
+import { LEGACY_CONNECTOR_SHARE_SOURCE } from './legacy/orca-persisted-names'
 
 const Id = lazyZodSchema(() => z.string().min(1).max(128))
 const Name = lazyZodSchema(() => z.string().min(1).max(200))
@@ -25,7 +26,7 @@ const ShareDeliveryFields = {
   deliveryId: lazyZodSchema(() => z.string().min(1)),
   expiresAt: lazyZodSchema(() => z.number().int().positive()),
   conversation: lazyZodSchema(() =>
-    z.object({ source: z.literal('orca'), externalId: BotShareIdSchema })
+    z.object({ source: z.literal(LEGACY_CONNECTOR_SHARE_SOURCE), externalId: BotShareIdSchema })
   ),
   shareId: BotShareIdSchema,
   botId: Id

@@ -20,6 +20,10 @@ import {
   type AgentProviderSessionMetadata,
   type ResumableTuiAgent
 } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
+import {
+  LEGACY_AGENT_SESSION_CLAIM_DOMAIN,
+  LEGACY_AGENT_SESSION_WORKTREE_CLAIM_DOMAIN
+} from '../../../../shared/legacy/orca-persisted-names'
 
 const COORDINATION_KEY_BYTES = 32
 const COORDINATION_KEY_FILE = 'agent-session-authority.key'
@@ -110,7 +114,7 @@ export class AgentSessionClaimSigner {
       args.namespace.providerRoot
     ]
     const identityFields = [
-      'orca-agent-session-claim-v1',
+      LEGACY_AGENT_SESSION_CLAIM_DOMAIN,
       this.authorityDomainId,
       ...namespaceFields,
       args.identity.agent,
@@ -121,7 +125,7 @@ export class AgentSessionClaimSigner {
         : ''
     ]
     const worktreeFields = [
-      'orca-agent-session-worktree-v1',
+      LEGACY_AGENT_SESSION_WORKTREE_CLAIM_DOMAIN,
       this.authorityDomainId,
       ...namespaceFields,
       args.canonicalWorktreeId

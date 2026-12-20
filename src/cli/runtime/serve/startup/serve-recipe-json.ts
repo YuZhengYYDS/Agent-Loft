@@ -5,6 +5,7 @@ import {
   parseEphemeralVmRecipeResult
 } from '../../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
 import { RuntimeClientError } from '../../connection/types'
+import { LEGACY_EPHEMERAL_VM_CONNECTION_TYPE } from '../../../../shared/legacy/orca-persisted-names'
 
 const IGNORED_NON_RECIPE_STDOUT = '[serve] ignored non-recipe stdout'
 
@@ -47,7 +48,10 @@ export function waitForRecipeJson(child: ChildProcess): Promise<number> {
         writeIgnoredRecipeStdout()
         return
       }
-      if (getEphemeralVmRecipeResultConnection(parsed.result).type !== 'orca-server') {
+      if (
+        getEphemeralVmRecipeResultConnection(parsed.result).type !==
+        LEGACY_EPHEMERAL_VM_CONNECTION_TYPE
+      ) {
         writeIgnoredRecipeStdout()
         return
       }

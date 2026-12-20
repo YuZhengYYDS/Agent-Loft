@@ -50,7 +50,10 @@ import {
 } from './loftd-instance-lock-record'
 import { holdOrcadInstanceLock, type OrcadInstanceLock } from './loftd-instance-lock-hold'
 import { possiblyReusedPidError } from './loftd-instance-lock-reused-pid'
-import { LEGACY_DAEMON_LOCK_FILE } from '../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_DAEMON_LOCK_FILE,
+  LEGACY_LOFTD_LOCK_ROLE
+} from '../../../shared/legacy/orca-persisted-names'
 import { LOFT_NAMES_GENERATION } from '../../legacy-migration/loft-names-generation'
 
 export const ORCAD_LOCK_FILE_NAME = 'agent-loft-daemon.lock'
@@ -74,7 +77,7 @@ export type OrcadInstanceLockHooks = OrcadDataRootPrivacyHooks & {
   /** Only differs can reject a live PID’s identity. */
   holderIdentity?: (record: OrcadLockRecord) => OrcadProcessIdentityVerdict
   /** Desktop callers must first hold Electron’s single-instance lock to reclaim desktop records. */
-  role?: 'orcad' | 'desktop'
+  role?: typeof LEGACY_LOFTD_LOCK_ROLE | 'desktop'
   /** Tighten and verify data-root permissions; defaults to on for the orcad role only. */
   enforcePrivateDataRoot?: boolean
   machineIdentity?: () => string | null
@@ -162,7 +165,10 @@ function acquireLockFile(
     )
   }
   // Desktop profiles retain existing permissions; orcad tightens its own roots.
-  if (hooks.enforcePrivateDataRoot ?? (hooks.role ?? 'orcad') === 'orcad') {
+  if (
+    hooks.enforcePrivateDataRoot ??
+    (hooks.role ?? LEGACY_LOFTD_LOCK_ROLE) === LEGACY_LOFTD_LOCK_ROLE
+  ) {
     assertOrcadDataRootIsPrivate(dataRoot, hooks)
   }
 
@@ -179,7 +185,7 @@ function acquireLockFile(
     )(),
     acquiredAt: (hooks.now ?? (() => new Date()))().toISOString(),
     nonce: randomUUID(),
-    role: hooks.role ?? 'orcad',
+    role: hooks.role ?? LEGACY_LOFTD_LOCK_ROLE,
     ...(machineIdentity ? { machineIdentity } : {}),
     host: hostname(),
     names: LOFT_NAMES_GENERATION
@@ -289,7 +295,7 @@ function acquireLockFile(
       holder: `${describeLockHolder(existing)} (pid ${existing.pid}, started ${existing.acquiredAt})`,
       foreign: orcadLockHolderLocality(holder, self, dataRootIsLocal, platform) === 'foreign',
       ...(orcadPeerIsLiveCloneMachine(holder, self, dataRootIsLocal, platform)
-        ? { cloneMachine: { role: hooks.role ?? 'orcad' } }
+        ? { cloneMachine: { role: hooks.role ?? LEGACY_LOFTD_LOCK_ROLE } }
         : {}),
       dataRoot,
       lockPath,

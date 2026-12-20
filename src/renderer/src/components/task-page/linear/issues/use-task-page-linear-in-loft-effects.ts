@@ -7,6 +7,7 @@ import {
 } from '@/components/task-page/linear/issues/task-page-linear-in-loft-issues'
 import type { LinearIssue } from '../../../../../../shared/linear/issue-types'
 import { translate } from '@/i18n/i18n'
+import { LEGACY_LINEAR_MODE } from '../../../../../../shared/legacy/orca-persisted-names'
 
 function isCurrentLinearRequest(
   requestRef: React.RefObject<{ signature: string; nonce: number } | null>,
@@ -41,7 +42,7 @@ export function useTaskPageLinearInOrcaEffects(model: TaskPageLinearListEffectsM
     if (!taskResumeApplied) {
       return
     }
-    if (taskSource !== 'linear' || linearMode !== 'in-orca' || !linearConnected) {
+    if (taskSource !== 'linear' || linearMode !== LEGACY_LINEAR_MODE || !linearConnected) {
       return
     }
     let cancelled = false

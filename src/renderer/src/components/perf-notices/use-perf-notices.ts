@@ -23,6 +23,7 @@ import { HIDDEN_TAB_MIN } from './perf-notice-rules'
 import { memorySaverHours, showPerfNotice, type PerfNotice } from './perf-notice-toast'
 import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+import { LEGACY_CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/legacy/orca-persisted-names'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -45,7 +46,7 @@ function stillApplies(notice: PerfNotice): boolean {
   if (notice.id === 'hidden-browser-tabs') {
     return settings?.browserGuestWorktreeRetentionBudget === false
   }
-  if (notice.id === 'orca-chat-history') {
+  if (notice.id === LEGACY_CHAT_HISTORY_PERF_NOTICE) {
     return isOrcaChatHistoryNoticeEligible(settings)
   }
   return true
@@ -93,7 +94,7 @@ async function nextNotice(
   if (
     !isOrcaChatHistoryNoticeEligible(useAppStore.getState().settings) ||
     now - tracking.chatHistoryCheckedAt < CHAT_HISTORY_RECHECK_MS ||
-    !mayShow('orca-chat-history', now)
+    !mayShow(LEGACY_CHAT_HISTORY_PERF_NOTICE, now)
   ) {
     return null
   }
@@ -114,7 +115,7 @@ async function nextNotice(
     !usage ||
     usage.bytes < ORCA_CHAT_HISTORY_NOTICE_BYTES ||
     now - tracking.chatHistoryMeasuredAt < OLD_CHATS_MEASURE_INTERVAL_MS ||
-    !mayShow('orca-chat-history', Date.now()) ||
+    !mayShow(LEGACY_CHAT_HISTORY_PERF_NOTICE, Date.now()) ||
     !isOrcaChatHistoryNoticeEligible(useAppStore.getState().settings)
   ) {
     return null
@@ -129,7 +130,7 @@ async function nextNotice(
   )
   return !preview || preview.bytes < ORCA_CHAT_HISTORY_NOTICE_BYTES
     ? null
-    : { id: 'orca-chat-history', ...preview }
+    : { id: LEGACY_CHAT_HISTORY_PERF_NOTICE, ...preview }
 }
 
 /** One read at a time, only while this window is focused and the user is present (shared presence
@@ -144,7 +145,8 @@ function startPerfNoticeLoop(): () => void {
   let reading = false
   let disposed = false
   let lastKeyAt = 0
-  let retainedNotice: Extract<PerfNotice, { id: 'orca-chat-history' }> | null = null
+  let retainedNotice: Extract<PerfNotice, { id: typeof LEGACY_CHAT_HISTORY_PERF_NOTICE }> | null =
+    null
   const isQuietTime = (): boolean =>
     Date.now() - lastKeyAt < TYPING_QUIET_MS ||
     useAppStore.getState().activeModal !== 'none' ||
@@ -187,13 +189,13 @@ function startPerfNoticeLoop(): () => void {
       if (
         !disposed &&
         notice &&
-        (notice.id !== 'orca-chat-history' || notice.expiresAt > shownAt) &&
+        (notice.id !== LEGACY_CHAT_HISTORY_PERF_NOTICE || notice.expiresAt > shownAt) &&
         mayShow(notice.id, shownAt) &&
         stillApplies(notice)
       ) {
         if (!blocked()) {
           showPerfNotice(notice, shownAt)
-        } else if (notice.id === 'orca-chat-history') {
+        } else if (notice.id === LEGACY_CHAT_HISTORY_PERF_NOTICE) {
           retainedNotice = notice
         }
       }

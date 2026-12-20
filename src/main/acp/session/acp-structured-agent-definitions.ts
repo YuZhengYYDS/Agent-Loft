@@ -5,6 +5,7 @@ import {
   isManagedAgentCli,
   managedAgentCli
 } from '../../managed-agent-cli/managed-agent-cli-registry'
+import { LEGACY_APPROVAL_ENFORCEMENT } from '../../../shared/legacy/orca-persisted-names'
 
 export function acpAgentName(agent: string): string {
   return agentHostName(agent)
@@ -44,7 +45,7 @@ export function acpStructuredAgentDefinition(spec: AcpLaunchSpec): StructuredAge
       // Narrowed by each agent's advertised startup capabilities.
       imagePrompts: true,
       steering: spec.dialect.sessionSteering || spec.dialect.promptSteers ? 'inject' : 'queue',
-      approvalEnforcement: 'orca'
+      approvalEnforcement: LEGACY_APPROVAL_ENFORCEMENT
     },
     ...(managedRuntime && { managedRuntime: () => managedRuntime.pin() !== null }),
     ...(isManagedAgentCli(agent) && { managedRuntime: () => managedAgentCli(agent).available() }),

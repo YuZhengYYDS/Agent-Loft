@@ -10,6 +10,7 @@ import {
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 import { orcadStopReceiptPath, readOrcadStopReceipt } from './loftd-completed-stop-receipt'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
+import { LEGACY_LOFTD_STOP_DECISION_KIND } from '../../../../shared/legacy/orca-persisted-names'
 
 type OrcadManagedStopDecisionValue = OrcadManagedStopDecision['decision']
 
@@ -38,7 +39,7 @@ export function claimOrcadManagedStopDecision(
   const staged = `${path}.${process.pid}.${randomUUID()}.staged`
   const record: OrcadManagedStopDecision = {
     schemaVersion: 1,
-    kind: 'orcad_managed_stop_decision',
+    kind: LEGACY_LOFTD_STOP_DECISION_KIND,
     request,
     decision
   }

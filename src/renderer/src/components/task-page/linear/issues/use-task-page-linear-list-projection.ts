@@ -8,6 +8,7 @@ import {
 import { compareLinearIssues } from './task-page-linear-issue-grouping'
 import { LINEAR_ITEM_LIMIT } from '../../task-page-source-context'
 import { useTaskPageLinearListPresentation } from './use-task-page-linear-list-presentation'
+import { LEGACY_LINEAR_MODE } from '../../../../../../shared/legacy/orca-persisted-names'
 export function useTaskPageLinearListProjectionPrelude(model: TaskPageLinearListSelectionModel) {
   const {
     linearMode,
@@ -39,11 +40,11 @@ export function useTaskPageLinearListProjectionPrelude(model: TaskPageLinearList
   } = model
   const filteredLinearIssues = useMemo(() => {
     const searchedIssues =
-      linearMode === 'in-orca'
+      linearMode === LEGACY_LINEAR_MODE
         ? filterLinearIssuesBySearchQuery(displayedLinearIssues, appliedLinearSearch)
         : displayedLinearIssues
     // Linked-workspace mode has no fetch-more path; team filtering would silently hide linked tickets.
-    if (activeLinearIssueContextLabel || linearMode === 'in-orca') {
+    if (activeLinearIssueContextLabel || linearMode === LEGACY_LINEAR_MODE) {
       return searchedIssues
     }
     // Why: team options can arrive after issue rows render; treat an empty selection as "all" until reconciliation sets teams.

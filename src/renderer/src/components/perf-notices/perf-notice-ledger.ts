@@ -1,5 +1,6 @@
 import type { PerfNoticeId } from '../../../../shared/perf-notices/perf-notice-settings'
 import { STORAGE_PERF_NOTICES_V1 } from '../../../../shared/browser-storage/browser-storage-keys'
+import { LEGACY_CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/legacy/orca-persisted-names'
 
 /** Rate limits only; Don't show again lives in settings so it follows the user across windows. */
 type NoticeRecord = { lastShownAt: number; snoozedUntil: number }
@@ -15,7 +16,7 @@ const LAUNCH_QUIET_MS = 10 * MINUTE
 const URGENT: ReadonlySet<PerfNoticeId> = new Set(['disk-almost-full'])
 
 /** One-shot suggestions never repeat once shown. */
-const ONCE_ONLY: ReadonlySet<PerfNoticeId> = new Set(['orca-chat-history'])
+const ONCE_ONLY: ReadonlySet<PerfNoticeId> = new Set([LEGACY_CHAT_HISTORY_PERF_NOTICE])
 
 const launchedAt = Date.now()
 // Why: if storage fails, this copy keeps snoozes and caps for the rest of the session.

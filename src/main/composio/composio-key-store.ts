@@ -1,9 +1,10 @@
 // The owner's Composio project key, encrypted in ~/.orca on the host that runs the bots.
 import { createEncryptedApiKeyFileStore } from '../credentials/encrypted-api-key-file-store'
+import { LEGACY_COMPOSIO_API_KEY_ENVELOPE } from '../../shared/legacy/orca-persisted-names'
 
 const store = createEncryptedApiKeyFileStore({
   fileName: 'composio-api-key.enc',
-  envelopePrefix: 'orca-composio-api-key:v1:',
+  envelopePrefix: LEGACY_COMPOSIO_API_KEY_ENVELOPE,
   providerLabel: 'Composio',
   logScope: 'composio'
 })

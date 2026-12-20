@@ -19,6 +19,7 @@ import type {
   LinearGroupBy,
   LinearOrderBy
 } from '../../../../../../shared/linear/issue-view-resume-state'
+import { LEGACY_LINEAR_MODE } from '../../../../../../shared/legacy/orca-persisted-names'
 export function TaskPageLinearIssueToolbar({
   model
 }: {
@@ -72,7 +73,7 @@ export function TaskPageLinearIssueToolbar({
         ) : null}
         <div className="min-w-0 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
           {activeLinearIssueContextLabel ??
-            (linearMode === 'in-orca'
+            (linearMode === LEGACY_LINEAR_MODE
               ? t('auto.components.TaskPage.linearModeHasWorktree', 'Has Workspace')
               : t('auto.components.TaskPage.60f68a2ef4', 'Linear issues'))}
         </div>

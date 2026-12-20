@@ -1,5 +1,8 @@
-import { LEGACY_MOBILE_E2EE_V2_TRANSCRIPT_DOMAIN } from '../../legacy/orca-persisted-names'
-export const MOBILE_E2EE_V2_PROTOCOL = 'orca-mobile-e2ee'
+import {
+  LEGACY_MOBILE_E2EE_PROTOCOL,
+  LEGACY_MOBILE_E2EE_V2_TRANSCRIPT_DOMAIN
+} from '../../legacy/orca-persisted-names'
+export const MOBILE_E2EE_V2_PROTOCOL = LEGACY_MOBILE_E2EE_PROTOCOL
 export const MOBILE_E2EE_V2_TRANSCRIPT_DOMAIN = LEGACY_MOBILE_E2EE_V2_TRANSCRIPT_DOMAIN
 
 export type MobileE2EETransport = 'direct' | 'relay'

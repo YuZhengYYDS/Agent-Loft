@@ -11,6 +11,7 @@ import LinearIssueAttributeFilterDropdowns from '@/components/task-page/linear/f
 import { Input } from '@/components/ui/input'
 import { shouldSuppressEnterSubmit } from '@/lib/workspace/creation/new-workspace-enter-guard'
 import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
+import { LEGACY_LINEAR_MODE } from '../../../../../shared/legacy/orca-persisted-names'
 export function TaskPageLinearFilters({
   model
 }: {
@@ -63,7 +64,7 @@ export function TaskPageLinearFilters({
     setNewLinearIssueProjectId
   } = model
   const inputRef = useRef<HTMLInputElement>(null)
-  const issueMode = linearMode === 'issues' || linearMode === 'in-orca'
+  const issueMode = linearMode === 'issues' || linearMode === LEGACY_LINEAR_MODE
   const busy = issueMode
     ? linearLoading
     : linearMode === 'projects'
@@ -79,7 +80,7 @@ export function TaskPageLinearFilters({
         value: mode.id,
         label: mode.label,
         tooltip:
-          mode.id === 'in-orca'
+          mode.id === LEGACY_LINEAR_MODE
             ? t(
                 'auto.components.TaskPage.linearModeHasWorktreeTooltip',
                 'Linear tickets linked to an Agent Loft workspace'
@@ -163,15 +164,15 @@ export function TaskPageLinearFilters({
               setAppliedLinearSearch(trimmed)
               setTaskResumeState({
                 linearQuery: trimmed,
-                linearMode: linearMode === 'in-orca' ? 'in-orca' : 'issues'
+                linearMode: linearMode === LEGACY_LINEAR_MODE ? LEGACY_LINEAR_MODE : 'issues'
               })
-              if (linearMode !== 'in-orca') {
+              if (linearMode !== LEGACY_LINEAR_MODE) {
                 setLinearRefreshNonce((n) => n + 1)
               }
             }
           }}
           placeholder={
-            linearMode === 'in-orca'
+            linearMode === LEGACY_LINEAR_MODE
               ? t(
                   'auto.components.TaskPage.linearHasWorktreeSearchPlaceholder',
                   'Filter issues linked to an Agent Loft workspace...'
@@ -179,7 +180,7 @@ export function TaskPageLinearFilters({
               : t('auto.components.TaskPage.eec0c5c079', 'Search...')
           }
           aria-label={
-            linearMode === 'in-orca'
+            linearMode === LEGACY_LINEAR_MODE
               ? undefined
               : t(
                   'auto.components.new.workspace.SmartWorkspaceNameField.searchLinear',
@@ -201,9 +202,9 @@ export function TaskPageLinearFilters({
               setAppliedLinearSearch('')
               setTaskResumeState({
                 linearQuery: '',
-                linearMode: linearMode === 'in-orca' ? 'in-orca' : 'issues'
+                linearMode: linearMode === LEGACY_LINEAR_MODE ? LEGACY_LINEAR_MODE : 'issues'
               })
-              if (linearMode !== 'in-orca') {
+              if (linearMode !== LEGACY_LINEAR_MODE) {
                 setLinearRefreshNonce((n) => n + 1)
               }
             }}
