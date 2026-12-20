@@ -43,7 +43,7 @@ type Live = Awaited<ReturnType<Awaited<ReturnType<typeof setupHarness>>['openFor
 
 const userMessage = (live: Live, id: string, text: string, turnScope: AgentJournalTurnScope) =>
   live.appendItem(
-    { provider: 'orca', clientMessageId: id },
+    { provider: 'loft', clientMessageId: id },
     { kind: 'message', role: 'user', blocks: [{ type: 'text', text }] },
     { fence: 1, turnScope }
   )
@@ -249,7 +249,7 @@ async function acceptUserSubmission(
     clientMessageId,
     fence: 1,
     state: 'accepted',
-    providerIdentity: { provider: 'orca', clientMessageId },
+    providerIdentity: { provider: 'loft', clientMessageId },
     ...(options?.answeredInTurn ? { answeredInTurn: options.answeredInTurn } : {}),
     ...(options?.notAnswered ? { notAnswered: options.notAnswered } : {})
   })

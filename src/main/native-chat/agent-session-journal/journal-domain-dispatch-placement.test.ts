@@ -104,7 +104,7 @@ function journal() {
           clientMessageId: id,
           fence: 1,
           state: 'accepted',
-          providerIdentity: { provider: 'orca', clientMessageId: id },
+          providerIdentity: { provider: 'loft', clientMessageId: id },
           answeredInTurn: { turn: codexTurnLifecycleIdentity('chat', turnId), via: 'steer' }
         }
       },
@@ -121,7 +121,7 @@ function journal() {
           clientMessageId: id,
           fence: 1,
           state: 'accepted',
-          providerIdentity: { provider: 'orca', clientMessageId: id },
+          providerIdentity: { provider: 'loft', clientMessageId: id },
           notAnswered: 'stop'
         }
       },

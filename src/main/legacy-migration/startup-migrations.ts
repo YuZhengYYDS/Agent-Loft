@@ -5,6 +5,7 @@ import { findLiveLegacyHolder, type LegacyHolderHooks } from './legacy-holders'
 import { runLegacyMigrations, type MigrationRunOutcome } from './migration-runner'
 import { PROFILE_STEPS, type ProfileMigrationContext } from './profile-file-steps'
 import { DATABASE_STEP } from './database-steps'
+import { JOURNAL_NAMES_STEP } from './journal-names-step'
 import { BROWSER_PARTITION_STEP } from './browser-partition-steps'
 import { EPHEMERAL_VM_VALUES_STEP } from './ephemeral-vm-values-step'
 import { PLUGIN_TREE_HASH_STEP } from './plugin-tree-hash-steps'
@@ -15,6 +16,7 @@ const ALL_PROFILE_STEPS = [
   ...PROFILE_STEPS,
   PLUGIN_TREE_HASH_STEP,
   DATABASE_STEP,
+  JOURNAL_NAMES_STEP,
   BROWSER_PARTITION_STEP,
   EPHEMERAL_VM_VALUES_STEP,
   PROPERTY_KEYS_STEP

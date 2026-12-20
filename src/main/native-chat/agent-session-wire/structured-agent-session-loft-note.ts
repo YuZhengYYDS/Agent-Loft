@@ -34,7 +34,7 @@ export async function writeStructuredAgentSessionLoftNote(
   body: AgentJournalPlainStatusItem
 ): Promise<void> {
   const { journal } = await host.conversation(sessionId)
-  await journal.appendItem({ provider: 'orca', clientMessageId }, body, {
+  await journal.appendItem({ provider: 'loft', clientMessageId }, body, {
     fence: structuredAgentSessionConversationFence(host.deps.store, sessionId),
     turnScope: AGENT_JOURNAL_THREAD_SCOPE
   })
@@ -226,7 +226,7 @@ export async function removeStructuredAgentSessionLoftNote(
 ): Promise<void> {
   const { journal } = await host.conversation(sessionId)
   await journal.appendTombstone(
-    { provider: 'orca', clientMessageId },
+    { provider: 'loft', clientMessageId },
     { fence: structuredAgentSessionConversationFence(host.deps.store, sessionId) }
   )
 }

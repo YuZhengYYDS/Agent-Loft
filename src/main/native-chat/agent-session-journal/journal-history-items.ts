@@ -280,7 +280,7 @@ export function readClaudeHistoryPrompts(
     return result
   }
   for (const itemId of userItemIds) {
-    if (parseAgentJournalItemKey(itemId)?.provider !== 'orca') {
+    if (parseAgentJournalItemKey(itemId)?.provider !== 'loft') {
       continue
     }
     // History a 1.7.x build sent carries the old-domain uuid.

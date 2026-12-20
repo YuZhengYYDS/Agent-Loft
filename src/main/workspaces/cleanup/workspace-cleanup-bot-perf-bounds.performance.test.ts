@@ -102,7 +102,7 @@ describe('bot worktree cleanup SQLite and automation-index N/10N bounds', () => 
           target,
           {
             kind: 'item',
-            identity: { provider: 'orca', clientMessageId: id },
+            identity: { provider: 'loft', clientMessageId: id },
             body,
             options: {
               fence: 1,
@@ -145,7 +145,7 @@ describe('bot worktree cleanup SQLite and automation-index N/10N bounds', () => 
         )
 
       const key = (clientMessageId: string) =>
-        agentJournalItemKey({ provider: 'orca', clientMessageId })
+        agentJournalItemKey({ provider: 'loft', clientMessageId })
       const prevTurnItemId = key('turn-prev')
       const prevResetsAt = NOW + 60_000
       const contMessageId = usageLimitContinueMessageId(

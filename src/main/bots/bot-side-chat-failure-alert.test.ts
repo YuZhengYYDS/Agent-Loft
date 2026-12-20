@@ -96,7 +96,7 @@ function writePrompt(sessionId: string, clientMessageId: string, body: AgentJour
       { sessionId, epoch: 'epoch' },
       {
         kind: 'item',
-        identity: { provider: 'orca', clientMessageId },
+        identity: { provider: 'loft', clientMessageId },
         body,
         options: { turnScope: { kind: 'thread' }, fence: 1 }
       },
@@ -136,7 +136,7 @@ function writeClear(sessionId: string, id: string): void {
       { sessionId, epoch: 'epoch' },
       {
         kind: 'item',
-        identity: { provider: 'orca', clientMessageId: id },
+        identity: { provider: 'loft', clientMessageId: id },
         body: {
           kind: 'status',
           tone: 'info',

@@ -16,7 +16,7 @@ function isCodexJournalItemId(itemId: string): boolean {
   return (
     identity?.provider === 'codex' ||
     (identity?.provider === 'legacy' && identity.agent === 'codex') ||
-    (identity?.provider === 'orca' &&
+    (identity?.provider === 'loft' &&
       (identity.clientMessageId.startsWith('codex-item:') ||
         identity.clientMessageId.startsWith('codex-history-item:')))
   )

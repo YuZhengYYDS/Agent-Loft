@@ -272,7 +272,7 @@ export function isForeignAntigravityMessage(
   providerSessionId: string,
   namespacePrefix: string
 ): boolean {
-  if (!parsedId || parsedId.provider === 'orca') {
+  if (!parsedId || parsedId.provider === 'loft') {
     return false
   }
   if (parsedId.provider !== 'legacy' || parsedId.agent !== 'antigravity') {

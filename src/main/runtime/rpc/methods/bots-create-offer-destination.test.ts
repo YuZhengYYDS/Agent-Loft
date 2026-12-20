@@ -222,7 +222,7 @@ describe('a bot offering to create on a paired server', () => {
     expect(await offer({ on: alias })).toMatchObject({ ok: true, result: { offered: true } })
     const body = savedStatus()
     expect(body.providerFrame).toMatchObject({
-      provider: 'orca',
+      provider: 'loft',
       kind: 'bot-create-offer:destination.v1',
       payload: { truncated: false }
     })

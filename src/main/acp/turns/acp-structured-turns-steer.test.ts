@@ -288,7 +288,7 @@ describe('AcpStructuredTurns concurrent prompt steering', () => {
     expect(h.lane.openTurnId).toContain('prompt%3Am2')
     expect(h.settlements).toContainEqual({
       clientMessageId: 'm2',
-      providerIdentity: { provider: 'orca', clientMessageId: 'm2' }
+      providerIdentity: { provider: 'loft', clientMessageId: 'm2' }
     })
 
     // Background tool completes during turn 2 and settles its background task.
@@ -418,7 +418,7 @@ describe('AcpStructuredTurns concurrent prompt steering', () => {
     expect(h.settlements).toContainEqual(
       expect.objectContaining({
         clientMessageId: 'm3',
-        providerIdentity: { provider: 'orca', clientMessageId: 'm3' }
+        providerIdentity: { provider: 'loft', clientMessageId: 'm3' }
       })
     )
   })
@@ -613,7 +613,7 @@ describe('AcpStructuredTurns concurrent prompt steering', () => {
       expect(h.settlements).toContainEqual(
         expect.objectContaining({
           clientMessageId: 'm2',
-          providerIdentity: { provider: 'orca', clientMessageId: 'm2' }
+          providerIdentity: { provider: 'loft', clientMessageId: 'm2' }
         })
       )
       expect(h.turns.running).toBe(false)

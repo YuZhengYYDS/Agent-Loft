@@ -8,6 +8,7 @@ import {
 import { agentPermissionSettingsSourceName } from '../../../agent-launch/permissions/agent-permission-settings-source'
 import { agentChatPermissionModeCopy } from '../../../agent-session/options/permissions/structured-agent-session-permission-option'
 import type { NativeChatTextBlock } from '../../native-chat-types'
+import { isAgentSessionFrameProvider } from '../../../agent-session/journal/agent-session-journal-names'
 
 export const AGENT_PERMISSION_NEXT_MESSAGE_FRAME_KIND = 'notice:permission-next-message'
 export const AGENT_PERMISSION_NEXT_MESSAGE_COPY =
@@ -34,7 +35,11 @@ function readMode(value: unknown): AgentChatPermissionChoice | null {
 export function readAgentPermissionNextMessageFrame(
   frame: NativeChatTextBlock['providerFrame']
 ): AgentPermissionNextMessageNotice | null {
-  if (frame?.provider !== 'orca' || frame.kind !== AGENT_PERMISSION_NEXT_MESSAGE_FRAME_KIND) {
+  if (
+    !frame ||
+    !isAgentSessionFrameProvider(frame.provider) ||
+    frame.kind !== AGENT_PERMISSION_NEXT_MESSAGE_FRAME_KIND
+  ) {
     return null
   }
   if (frame.payload.truncated) {

@@ -149,7 +149,7 @@ async function relaunchAfter(
     appendOptions
   )
   const turn = await live.appendItem(
-    { provider: 'orca', clientMessageId: 'turn-1' },
+    { provider: 'loft', clientMessageId: 'turn-1' },
     {
       kind: 'turn',
       turnId: 't1',
@@ -452,12 +452,12 @@ it('keeps catch-up SQL scans O(1) across N and 10N history turns and tail rows',
     closers.push(() => journal.close())
     for (let index = 0; index < turns; index++) {
       const user = await journal.appendItem(
-        { provider: 'orca', clientMessageId: `seed-u-${index}` },
+        { provider: 'loft', clientMessageId: `seed-u-${index}` },
         { kind: 'message', role: 'user', blocks: [{ type: 'text', text: `seed ${index}` }] },
         { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: `seed-t-${index}` },
+        { provider: 'loft', clientMessageId: `seed-t-${index}` },
         {
           kind: 'turn',
           turnId: `seed-turn-${index}`,

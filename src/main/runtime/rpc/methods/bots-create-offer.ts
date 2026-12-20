@@ -161,7 +161,9 @@ async function readBotOfferDestination(
   }
   if (!choices.offer.nameTaken) {
     if (!choices.offer.accountReady) {
-      throw new InvalidArgumentError(`Ask your owner to sign in to Agent Loft on ${server.name} first.`)
+      throw new InvalidArgumentError(
+        `Ask your owner to sign in to Agent Loft on ${server.name} first.`
+      )
     }
     if (!choices.agents.includes(agent) || choices.unavailable?.[agent]) {
       throw new InvalidArgumentError(
@@ -199,7 +201,7 @@ function remoteBotOfferBody(
     kind: 'status',
     text: botCreateOfferText(offer, botName),
     presentation: AGENT_SESSION_TURN_NOTICE_PRESENTATION,
-    providerFrame: { provider: 'orca', kind: BOT_CREATE_OFFER_DESTINATION_FRAME_KIND, payload }
+    providerFrame: { provider: 'loft', kind: BOT_CREATE_OFFER_DESTINATION_FRAME_KIND, payload }
   }
 }
 

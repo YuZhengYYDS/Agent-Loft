@@ -460,6 +460,8 @@ export const LEGACY_PROFILE_MOVE_DOMAINS_DOMAIN = 'orca-profile-move-domains-v2:
 export const LEGACY_JOURNAL_PREFIX_HASH_DOMAIN = 'orca-journal-prefix-v1'
 // A journal item Agent Loft minted before any provider echo; part of the stored item key.
 export const LEGACY_JOURNAL_ITEM_PROVIDER = 'orca'
+// The provider of the frames Agent Loft itself adds to journal items (reply boundaries, notices).
+export const LEGACY_AGENT_SESSION_FRAME_PROVIDER = 'orca'
 // Bot kickoff fingerprints of chats created by <=1.6.5.
 export const LEGACY_BOT_KICKOFF = 'Orca: you were just created. Start your first-run setup.'
 export const LEGACY_BOT_KICKOFF_SKILL_REFERENCE = 'skills get orca-cli --reference $1`$2'

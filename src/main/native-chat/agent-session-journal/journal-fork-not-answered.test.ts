@@ -156,7 +156,7 @@ describe('a fork of a chat with a message a Stop cut off', () => {
       clientMessageId: 'm2',
       fence,
       state: 'accepted',
-      providerIdentity: { provider: 'orca', clientMessageId: 'm2' },
+      providerIdentity: { provider: 'loft', clientMessageId: 'm2' },
       notAnswered: 'stop'
     })
     const assistant = await source.appendItem(

@@ -182,7 +182,7 @@ function chat(
       target,
       {
         kind: 'item',
-        identity: { provider: 'orca', clientMessageId: `note-${message}` },
+        identity: { provider: 'loft', clientMessageId: `note-${message}` },
         body: { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text: 'note' }] },
         options: { turnScope: { kind: 'thread' }, fence: 1 }
       },
@@ -195,7 +195,7 @@ function chat(
       target,
       {
         kind: 'item',
-        identity: { provider: 'orca', clientMessageId: `call-${call}` },
+        identity: { provider: 'loft', clientMessageId: `call-${call}` },
         body: {
           kind: 'tool-call',
           name: 'shell',

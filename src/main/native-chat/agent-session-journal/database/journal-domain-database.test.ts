@@ -361,10 +361,10 @@ it('upgrades a minimal populated version-3 source read-only and converts its tra
   expect(
     destination.prepare('SELECT item_id,kind,revision FROM journal_items ORDER BY ordinal').all()
   ).toEqual([
-    { item_id: 'orca:command-turn%3Acompact', kind: 'turn', revision: 2 },
-    { item_id: 'orca:first', kind: 'message', revision: 0 },
-    { item_id: 'orca:retry', kind: 'message', revision: 0 },
-    { item_id: 'orca:send', kind: 'message', revision: 1 }
+    { item_id: 'loft:command-turn%3Acompact', kind: 'turn', revision: 2 },
+    { item_id: 'loft:first', kind: 'message', revision: 0 },
+    { item_id: 'loft:retry', kind: 'message', revision: 0 },
+    { item_id: 'loft:send', kind: 'message', revision: 1 }
   ])
   expect(hash(sourceFilename)).toBe(before)
 })
@@ -445,7 +445,7 @@ it('upgrades schema one atomically without trusting old forms or changing source
     VALUES('chat','epoch','item',0,1,1,0,1,'authoritative source','{}')`)
   const pragma = db.pragma.bind(db)
   const publication = vi.spyOn(db, 'pragma').mockImplementation((sql, ...args) => {
-    if (sql === 'user_version = 2') {
+    if (sql === 'user_version = 3') {
       throw new Error('version publication failed')
     }
     return pragma(sql, ...args)
@@ -455,7 +455,7 @@ it('upgrades schema one atomically without trusting old forms or changing source
   expect(db.pragma('user_version', { simple: true })).toBe(1)
   expect(() => db.prepare('SELECT wire_version FROM journal_items')).toThrow(/no such column/)
   migrateJournalDomainSchema(db)
-  expect(db.pragma('user_version', { simple: true })).toBe(2)
+  expect(db.pragma('user_version', { simple: true })).toBe(3)
   expect(db.prepare('SELECT payload_json,wire_version FROM journal_items').get()).toEqual({
     payload_json: 'authoritative source',
     wire_version: null

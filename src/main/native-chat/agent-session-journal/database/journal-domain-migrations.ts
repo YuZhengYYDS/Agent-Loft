@@ -9,8 +9,14 @@ import { ensureJournalPromptEligibility } from './journal-prompt-eligibility'
 import { ensureRewindCheckpointsTable } from '../../checkpoints/rewind-checkpoint-sqlite'
 import { ensureJournalQueueHoldColumns } from './journal-queue-hold-columns'
 import { ensureAgentSessionBackgroundTable } from '../../../runtime/agent-session/records/agent-session-background-meta'
+import {
+  renameJournalDomainLoftNames,
+  type JournalDomainLoftNamesCounts,
+  type JournalDomainLoftNamesHooks
+} from './journal-domain-loft-names'
 
-export const JOURNAL_DOMAIN_SCHEMA_VERSION = 2
+/** 3: 1.8.0 item ids and frame provider (1.7.x opens it read-only). */
+export const JOURNAL_DOMAIN_SCHEMA_VERSION = 3
 
 /** The domain database starts at one frozen schema; shipped source formats import separately. */
 export function migrateJournalDomainSchema(db: Database.Database): void {
@@ -18,15 +24,13 @@ export function migrateJournalDomainSchema(db: Database.Database): void {
   if (stored > JOURNAL_DOMAIN_SCHEMA_VERSION) {
     throw new Error('journal domain schema is newer than this writer')
   }
-  if (stored < JOURNAL_DOMAIN_SCHEMA_VERSION) {
+  if (stored < 1) {
     runJournalTransaction(db, () => {
-      if (stored < 1) {
-        db.exec(JOURNAL_DOMAIN_SCHEMA_001)
-      } else if (stored === 1) {
-        db.exec('ALTER TABLE journal_items ADD COLUMN wire_version INTEGER')
-      }
+      db.exec(JOURNAL_DOMAIN_SCHEMA_001)
       db.pragma(`user_version = ${JOURNAL_DOMAIN_SCHEMA_VERSION}`)
     })
+  } else {
+    migrateJournalDomainLoftNames(db)
   }
   ensureJournalAdditiveColumns(db)
   ensureJournalQueueHoldColumns(db)
@@ -37,6 +41,25 @@ export function migrateJournalDomainSchema(db: Database.Database): void {
   ensureRewindCheckpointsTable(db)
   ensureAgentSessionBackgroundTable(db)
   ensureJournalRetirePending(db, (run) => runJournalTransaction(db, run))
+}
+
+/** A 1.7.x journal (schema 1 or 2) to schema 3 in one transaction; null when it is not one. */
+export function migrateJournalDomainLoftNames(
+  db: Database.Database,
+  hooks?: JournalDomainLoftNamesHooks
+): JournalDomainLoftNamesCounts | null {
+  const stored = Number(db.pragma('user_version', { simple: true }))
+  if (stored < 1 || stored >= JOURNAL_DOMAIN_SCHEMA_VERSION) {
+    return null
+  }
+  return runJournalTransaction(db, () => {
+    if (stored === 1) {
+      db.exec('ALTER TABLE journal_items ADD COLUMN wire_version INTEGER')
+    }
+    const counts = renameJournalDomainLoftNames(db, hooks)
+    db.pragma(`user_version = ${JOURNAL_DOMAIN_SCHEMA_VERSION}`)
+    return counts
+  })
 }
 
 const ADDITIVE_COLUMNS = [

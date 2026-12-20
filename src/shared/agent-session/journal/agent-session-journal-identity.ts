@@ -1,6 +1,6 @@
 import type { AgentType } from '../../agent-status/contracts/agent-status-types'
 import type { AgentSessionProviderHandle } from '../lifecycle/provider-handles/agent-session-provider-handle'
-import type { LEGACY_JOURNAL_ITEM_PROVIDER } from '../../legacy/orca-persisted-names'
+import type { JOURNAL_ITEM_PROVIDER } from './agent-session-journal-names'
 
 /** Epoch-qualified position in one journal. `sequence` 0 means "before the first row". */
 export type AgentJournalCursor = {
@@ -35,6 +35,6 @@ export type AgentJournalItemIdentity =
   | { provider: 'codex'; threadId: string; turnId: string; ordinal: number }
   | { provider: 'claude'; sessionId: string; uuid: string }
   /** A submission Orca minted before any provider echo existed. */
-  | { provider: typeof LEGACY_JOURNAL_ITEM_PROVIDER; clientMessageId: string }
+  | { provider: typeof JOURNAL_ITEM_PROVIDER; clientMessageId: string }
   /** Bridge-era transcript record with no provider-stable identity. */
   | { provider: 'legacy'; agent: AgentType; sessionId: string; recordId: string }

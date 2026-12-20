@@ -49,13 +49,13 @@ async function seedRunningRoot(cleanup: (close: () => Promise<void>) => void, li
     { acquisition: true }
   )
   const turn = await session.journal.appendItem(
-    { provider: 'orca', clientMessageId: 'running-root' },
+    { provider: 'loft', clientMessageId: 'running-root' },
     { kind: 'turn', turnId: 'running-root', state: 'running', startedAt: NOW },
     { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )
   if (limited) {
     await session.journal.appendItem(
-      { provider: 'orca', clientMessageId: 'usage-limit' },
+      { provider: 'loft', clientMessageId: 'usage-limit' },
       {
         kind: 'status',
         tone: 'warning',

@@ -18,7 +18,7 @@ import { structuredAgentSessionStopNoteIdentity } from '../../../operations/stru
 
 export const journals = createTrackedJournalOpener()
 
-export const turnIdentity = { provider: 'orca', clientMessageId: 'turn-1' } as const
+export const turnIdentity = { provider: 'loft', clientMessageId: 'turn-1' } as const
 
 export const turnItemId = agentJournalItemKey(turnIdentity)
 

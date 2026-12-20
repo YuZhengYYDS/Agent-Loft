@@ -287,7 +287,7 @@ it('applyJournalForkStagePage omits empty auxiliary and clears completed auxilia
         ordinal: 1,
         items: [
           {
-            identity: { provider: 'orca', clientMessageId: 'plain-1' },
+            identity: { provider: 'loft', clientMessageId: 'plain-1' },
             body: textMessage('hi'),
             ownerFence: 1
           }
@@ -304,12 +304,12 @@ it('applyJournalForkStagePage omits empty auxiliary and clears completed auxilia
     const attachmentPath = join(agentSessionAttachmentStoreRoot(root), uploadId, 'img.png')
     const items = [
       ...Array.from({ length: 62 }, (_, index) => ({
-        identity: { provider: 'orca' as const, clientMessageId: `bulk-${index}` },
+        identity: { provider: 'loft' as const, clientMessageId: `bulk-${index}` },
         body: textMessage(`msg-${index}`),
         ownerFence: 1
       })),
       {
-        identity: { provider: 'orca' as const, clientMessageId: 'with-claim' },
+        identity: { provider: 'loft' as const, clientMessageId: 'with-claim' },
         body: {
           kind: 'message' as const,
           role: 'user' as const,

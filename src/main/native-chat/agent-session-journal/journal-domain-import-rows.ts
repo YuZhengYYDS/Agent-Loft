@@ -15,6 +15,7 @@ import {
 } from './database/journal-legacy-source'
 import { hydrateJournalStoredItem, journalStoredItemRow } from './journal-stored-output-rows'
 import { extractJournalItemOwner } from './journal-item-owner-column'
+import { renameJournalDomainChatLoftNames } from './database/journal-domain-loft-names'
 
 export type JournalDomainImportState =
   | { state: 'converting'; epoch: null }
@@ -59,10 +60,9 @@ export function insertJournalDomainImportPage(
   }
   const prefix = [target.sessionId, target.epoch] as const
   switch (page.kind) {
-    case 'items': {
+    case 'items':
       insertJournalDomainItemRows(db, target, page.rows)
       break
-    }
     case 'tombstones': {
       const insert =
         db.prepare(`INSERT INTO journal_item_tombstones(session_id,epoch,item_id,revision)
@@ -217,6 +217,7 @@ export function finishJournalDomainImport(
     head.queueFailureBoundary,
     head.acceptedHandoverSequence ?? 0
   )
+  renameJournalDomainChatLoftNames(db, header.sessionId)
   const state = journalDomainImportState(db, header.sessionId)
   if (state.state !== 'ready') {
     throw new Error('journal domain import did not publish its chat head')

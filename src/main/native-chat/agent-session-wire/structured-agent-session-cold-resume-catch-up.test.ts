@@ -76,12 +76,12 @@ it('carries bounded earlier history once into a host restart continuation after 
     try {
       const scope = AGENT_JOURNAL_THREAD_SCOPE
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'before-restart-user' },
+        { provider: 'loft', clientMessageId: 'before-restart-user' },
         userMessage('Inspect the build scripts and summarize failures.'),
         { fence: 1, turnScope: scope }
       )
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'before-restart-assistant' },
+        { provider: 'loft', clientMessageId: 'before-restart-assistant' },
         {
           kind: 'message',
           role: 'assistant',
@@ -166,7 +166,7 @@ it('skips history catch-up on a legacy restore-failed replacement', async () => 
     try {
       const scope = AGENT_JOURNAL_THREAD_SCOPE
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'old-msg' },
+        { provider: 'loft', clientMessageId: 'old-msg' },
         userMessage('Old pre-replacement context'),
         { fence: 1, turnScope: scope }
       )
@@ -218,7 +218,7 @@ it('preserves the 3-attempt catch-up retry budget for restore-failed-catch-up ac
     try {
       const scope = AGENT_JOURNAL_THREAD_SCOPE
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'before-loss-user' },
+        { provider: 'loft', clientMessageId: 'before-loss-user' },
         userMessage('Remember the release checklist before restart.'),
         { fence: 1, turnScope: scope }
       )
@@ -240,7 +240,7 @@ it('preserves the 3-attempt catch-up retry budget for restore-failed-catch-up ac
       expect(compactRideAlong.outgoing(compactBody)).toEqual(compactBody)
       await compactRideAlong.taken(2)
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'compact-turn' },
+        { provider: 'loft', clientMessageId: 'compact-turn' },
         {
           kind: 'turn',
           turnId: 'turn-compact',
@@ -316,7 +316,7 @@ it('preserves the 3-attempt catch-up retry budget for restore-failed-catch-up ac
         expect(messageWords(rideAlong.outgoing(body))).toBe(`Attempt ${attempt} during outage`)
         await rideAlong.taken(2)
         await journal.appendItem(
-          { provider: 'orca', clientMessageId: `outage-turn-${attempt}` },
+          { provider: 'loft', clientMessageId: `outage-turn-${attempt}` },
           {
             kind: 'turn',
             turnId: `turn-outage-${attempt}`,
