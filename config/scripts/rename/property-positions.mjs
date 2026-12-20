@@ -18,13 +18,14 @@ const OBJECT_BEFORE_PUNCT = wordSet('= ( [ , ? && || ?? & | !')
 const OBJECT_BEFORE_KEYWORDS = wordSet(
   'return yield await throw default export typeof void as satisfies const let var in of'
 )
+const JSX_BEFORE_LT_KEYWORDS = wordSet(
+  'return yield await throw case default export else do typeof void new in of'
+)
+const TYPE_DECL_STOP_KEYWORDS = wordSet(
+  'const let var function class interface export import return if for while switch try do throw'
+)
 const CONTINUATION_OPS = wordSet(': ?: !: = | & ? && || ?? =>')
 const MULTI_CHAR_OPS = '=== !== ... ?. => ?: !: == != <= >= && || ?? :: ++ --'.split(' ')
-const JS_LIKE_FENCE_LANGS = new Set([
-  '',
-  ...'js jsx javascript mjs cjs ts tsx typescript mts cts'.split(' ')
-])
-const JSON_FENCE_LANGS = wordSet('json jsonc json5')
 
 function tokenize(text) {
   const tokens = []
@@ -163,6 +164,65 @@ function isSwitchCaseColon(tokens, i, parent) {
   return false
 }
 
+function isJsxAttrBrace(tokens, i) {
+  if (tokens[i - 1]?.kind !== 'punct' || tokens[i - 1].value !== '=') {
+    return false
+  }
+  if (tokens[i - 2]?.kind !== 'ident') {
+    return false
+  }
+  let k = i - 2
+  while (k >= 0) {
+    const t = tokens[k]
+    if (t.kind === 'ident' || t.kind === 'string') {
+      if (t.kind === 'ident' && TYPE_DECL_STOP_KEYWORDS.has(t.value)) {
+        return false
+      }
+      k--
+      continue
+    }
+    if (t.kind === 'punct') {
+      if (t.value === '=' || t.value === '-' || t.value === ':' || t.value === '.') {
+        k--
+        continue
+      }
+      if (t.value === '}') {
+        let depth = 1
+        k--
+        while (k >= 0 && depth > 0) {
+          if (tokens[k].kind === 'punct') {
+            if (tokens[k].value === '}') {
+              depth++
+            } else if (tokens[k].value === '{') {
+              depth--
+            }
+          }
+          k--
+        }
+        if (depth !== 0) {
+          return false
+        }
+        continue
+      }
+      if (t.value === '<') {
+        if (tokens[k + 1]?.kind !== 'ident') {
+          return false
+        }
+        const before = tokens[k - 1]
+        if (!before) {
+          return true
+        }
+        if (before.kind === 'punct') {
+          return before.value !== ')' && before.value !== ']'
+        }
+        return before.kind === 'ident' && JSX_BEFORE_LT_KEYWORDS.has(before.value)
+      }
+    }
+    return false
+  }
+  return false
+}
+
 function classifyBrace(tokens, i, stack, pendingDecl) {
   if (pendingDecl) {
     return pendingDecl
@@ -182,6 +242,12 @@ function classifyBrace(tokens, i, stack, pendingDecl) {
     return OBJECT_BEFORE_KEYWORDS.has(prev.value) ? 'object' : 'block'
   }
   if (prev.kind === 'punct') {
+    if (prev.value === '{' && parent?.kind === 'jsx-expr') {
+      return 'object'
+    }
+    if (prev.value === '=' && parent?.kind !== 'class' && isJsxAttrBrace(tokens, i)) {
+      return 'jsx-expr'
+    }
     if (prev.value === ':') {
       if (isSwitchCaseColon(tokens, i, parent)) {
         return 'block'
@@ -247,15 +313,22 @@ function collectTypeUtilityKeyRanges(tokens, push) {
 }
 
 /**
- * Returns `[start, end]` byte ranges (inner text for string literals) of every property-position
- * identifier or string literal in JS/TS or JSON source.
+ * Returns `{ start, end, shorthand }` entries (inner text for string literals) of every
+ * property-position identifier or string literal in JS/TS or JSON source.
+ * `shorthand` is true for object-literal / destructuring shorthand identifiers (`{ orcaY }`,
+ * `const { orcaY } = obj`, `const { orcaY = 1 } = obj`).
  */
-export function findPropertyKeyRanges(text, isJson = false) {
+export function findPropertyKeyEntries(text, isJson = false) {
   const tokens = tokenize(text)
-  const ranges = []
-  const push = (s, e) => {
+  const entries = []
+  const seen = new Set()
+  const push = (s, e, shorthand = false) => {
     if (e > s) {
-      ranges.push([s, e])
+      const k = `${s}:${e}`
+      if (!seen.has(k)) {
+        seen.add(k)
+        entries.push({ start: s, end: e, shorthand })
+      }
     }
   }
 
@@ -266,10 +339,10 @@ export function findPropertyKeyRanges(text, isJson = false) {
         push(tok.innerStart, tok.innerEnd)
       }
     }
-    return ranges
+    return entries
   }
 
-  collectTypeUtilityKeyRanges(tokens, push)
+  collectTypeUtilityKeyRanges(tokens, (s, e) => push(s, e, false))
 
   const stack = []
   let pendingDecl = null
@@ -325,6 +398,22 @@ export function findPropertyKeyRanges(text, isJson = false) {
     }
 
     // Track pending declaration keywords before `{`.
+    if (
+      pendingDecl === 'type-literal' &&
+      pendingParenDepth === 0 &&
+      ((tok.kind === 'ident' && TYPE_DECL_STOP_KEYWORDS.has(tok.value)) ||
+        (tok.newlineBefore &&
+          !(
+            prev?.kind === 'punct' &&
+            (prev.value === '=' ||
+              prev.value === '|' ||
+              prev.value === '&' ||
+              prev.value === ',' ||
+              prev.value === '<')
+          )))
+    ) {
+      pendingDecl = null
+    }
     const afterDot = prev?.kind === 'punct' && prev.value === '.'
     if (pendingDecl === null && tok.kind === 'ident' && !afterDot) {
       if (tok.value === 'class' || tok.value === 'interface') {
@@ -333,9 +422,25 @@ export function findPropertyKeyRanges(text, isJson = false) {
       } else if (
         (tok.value === 'import' || tok.value === 'export') &&
         next &&
-        (next.value === '{' || (next.kind === 'ident' && next.value === 'type'))
+        (next.value === '{' ||
+          (next.kind === 'ident' && next.value === 'type' && tokens[i + 2]?.value === '{') ||
+          (tok.value === 'import' &&
+            next.kind === 'ident' &&
+            tokens[i + 2]?.value === ',' &&
+            tokens[i + 3]?.value === '{'))
       ) {
         pendingDecl = 'import-export'
+        pendingParenDepth = 0
+      } else if (
+        tok.value === 'type' &&
+        next?.kind === 'ident' &&
+        (!prev ||
+          tok.newlineBefore ||
+          (prev.kind === 'punct' &&
+            (prev.value === ';' || prev.value === '{' || prev.value === '}')) ||
+          (prev.kind === 'ident' && (prev.value === 'export' || prev.value === 'declare')))
+      ) {
+        pendingDecl = 'type-literal'
         pendingParenDepth = 0
       } else if (BLOCK_KEYWORDS.has(tok.value)) {
         pendingDecl = 'block'
@@ -489,93 +594,24 @@ export function findPropertyKeyRanges(text, isJson = false) {
         (frame.kind === 'object' || frame.kind === 'destructuring') &&
         (nv === ',' || nv === '}' || nv === '=')
       ) {
-        push(start, end)
+        push(start, end, true)
       }
       frame.expectingKey = false
     }
   }
 
-  return ranges
+  return entries
 }
 
-function shiftRanges(ranges, offset, out) {
-  for (const [a, b] of ranges) {
-    out.push([a + offset, b + offset])
-  }
+/**
+ * Returns `[start, end]` byte ranges (inner text for string literals) of every property-position
+ * identifier or string literal in JS/TS or JSON source.
+ */
+export function findPropertyKeyRanges(text, isJson = false) {
+  return findPropertyKeyEntries(text, isJson).map((e) => [e.start, e.end])
 }
 
-/** Property-position ranges inside Markdown docs (fenced code blocks and inline backtick spans). */
-export function findDocPropertyKeyRanges(text) {
-  const out = []
-  const fencedSpans = []
-  for (const m of text.matchAll(/^(`{3,}|~{3,})([^\n]*)\n([\s\S]*?)^\1[ \t]*$/gm)) {
-    const start = m.index
-    fencedSpans.push([start, start + m[0].length])
-    const lang = m[2].trim().split(/\s+/)[0].toLowerCase()
-    const bodyOffset = start + m[1].length + m[2].length + 1
-    if (JSON_FENCE_LANGS.has(lang)) {
-      shiftRanges(findPropertyKeyRanges(m[3], true), bodyOffset, out)
-    } else if (JS_LIKE_FENCE_LANGS.has(lang)) {
-      shiftRanges(findPropertyKeyRanges(m[3], false), bodyOffset, out)
-    }
-  }
-  const inFence = (pos) => fencedSpans.some(([a, b]) => pos >= a && pos < b)
-  for (const m of text.matchAll(/`([^`\n]+)`/g)) {
-    if (!inFence(m.index) && /[.[{]/.test(m[1])) {
-      shiftRanges(findPropertyKeyRanges(m[1], false), m.index + 1, out)
-    }
-  }
-  return out
-}
-
-/** Property-position ranges inside a comment segment (inline code spans and unambiguous JS/TS property syntax). */
-export function findCommentPropertyKeyRanges(text, baseOffset = 0) {
-  const out = []
-  const inlineSpans = []
-  for (const m of text.matchAll(/`([^`\n]+)`/g)) {
-    inlineSpans.push([m.index, m.index + m[0].length])
-    if (/[.[{]/.test(m[1])) {
-      shiftRanges(findPropertyKeyRanges(m[1], false), baseOffset + m.index + 1, out)
-    }
-  }
-  const inInline = (pos) => inlineSpans.some(([a, b]) => pos >= a && pos < b)
-
-  for (const m of text.matchAll(/(?<=[A-Za-z0-9_$)\]])\??\.([A-Za-z_$#][\w$]*)/g)) {
-    const nameStart = m.index + m[0].length - m[1].length
-    if (!inInline(nameStart)) {
-      out.push([baseOffset + nameStart, baseOffset + nameStart + m[1].length])
-    }
-  }
-  for (const m of text.matchAll(/(?<=[A-Za-z0-9_$)\]])(?:\?\.)?\[\s*(['"`])([^'"`\n]+)\1\s*\]/g)) {
-    const innerStart = m.index + m[0].indexOf(m[1]) + 1
-    if (!inInline(innerStart)) {
-      out.push([baseOffset + innerStart, baseOffset + innerStart + m[2].length])
-    }
-  }
-
-  let i = 0
-  while (i < text.length) {
-    if (text[i] === '{' && !inInline(i)) {
-      let depth = 1
-      let j = i + 1
-      while (j < text.length && depth > 0) {
-        if (text[j] === '{' || text[j] === '}') {
-          depth += text[j] === '{' ? 1 : -1
-        }
-        j++
-      }
-      if (depth === 0) {
-        const lineStart = text.lastIndexOf('\n', i) + 1
-        const sliceStart = Math.max(lineStart, i - 60)
-        const snippet = text
-          .slice(sliceStart, j)
-          .replace(/^[ \t]*(?:\/\/|\/?\*+)/, (s) => ' '.repeat(s.length))
-        shiftRanges(findPropertyKeyRanges(snippet, false), baseOffset + sliceStart, out)
-        i = j
-        continue
-      }
-    }
-    i++
-  }
-  return out
-}
+export {
+  findCommentPropertyKeyRanges,
+  findDocPropertyKeyRanges
+} from './property-positions-text.mjs'

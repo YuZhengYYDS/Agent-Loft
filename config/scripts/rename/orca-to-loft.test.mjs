@@ -1,11 +1,20 @@
 // The rename must not touch persisted names, env names, the plugin SDK or upstream names, and must not
 // match inside unrelated words. A wrong match here silently loses user data after C1–C5.
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { analyzeFile, applyMatches } from './rename-match.mjs'
 import { FROZEN_FILE, STAGES, STEM_RE, frozenValuesFrom, renameTokens } from './rename-rules.mjs'
-import { treeContext } from './orca-to-loft.mjs'
+import { main, parsePropertyAllowlist, treeContext } from './orca-to-loft.mjs'
+import {
+  C4B_ALLOWLIST_KEYS,
+  C4B_DOC,
+  C4B_EXPECTED_JSON,
+  C4B_JSON,
+  C4B_SCRIPT_PAIRS
+} from './c4b-test-fixtures.mjs'
 
 const REPO = path.resolve(import.meta.dirname, '../../..')
 
@@ -422,5 +431,210 @@ describe('orca-to-loft matcher', () => {
     expect(values).toContain('orca.web.ui.v1')
     expect(values).toContain('orca_session_id:')
     expect(values).toContain('persist:orca-browser-v1-')
+  })
+})
+
+describe('orca-to-loft C4b property allowlist', () => {
+  it('parses plain-text and JSON array allowlists and strictly rejects malformed entries', () => {
+    const textAllow = '# Safe keys\n\n  orcaHoverState  \n# Comment\norca-panel-key\norcadStatus\n'
+    expect([...parsePropertyAllowlist(textAllow, 'allowlist.txt')]).toEqual([
+      'orcaHoverState',
+      'orca-panel-key',
+      'orcadStatus'
+    ])
+    expect([
+      ...parsePropertyAllowlist(JSON.stringify(['orcaHoverState', 'orca-panel-key']), 'list.json')
+    ]).toEqual(['orcaHoverState', 'orca-panel-key'])
+
+    const badCases = [
+      ['', 'empty.txt', /empty/],
+      ['# only comments\n\n', 'comments.txt', /no property keys/],
+      ['[]', 'empty.json', /no property keys/],
+      ['{"keys":["orcaY"]}', 'obj.json', /array/],
+      ['[not-json', 'bad.json', /invalid JSON/],
+      ['[123]', 'num.json', /string/],
+      ['[""]', 'blank.json', /empty/],
+      ['["  "]', 'ws.json', /empty/],
+      ['[" orcaY "]', 'padded.json', /whitespace/],
+      ['orcaY -> loftY\n', 'arrow.txt', /invalid/],
+      ['orcaY orcaZ\n', 'two.txt', /invalid/],
+      ['hoverState\n', 'nostem.txt', /no renameable/],
+      ['loftHoverState\n', 'already.txt', /no renameable/],
+      ['orcaY\norcaY\n', 'dup.txt', /duplicate/]
+    ]
+    for (const [input, name, errRe] of badCases) {
+      expect(() => parsePropertyAllowlist(input, name)).toThrow(errRe)
+    }
+  })
+
+  it('renames only exact allowlisted property positions across JS/TS/JSON and is idempotent', () => {
+    const script = C4B_SCRIPT_PAIRS.map(([before]) => before).join('\n')
+    const expectedScript = C4B_SCRIPT_PAIRS.map(([before, after]) => after ?? before).join('\n')
+    const allowlist = parsePropertyAllowlist(JSON.stringify(C4B_ALLOWLIST_KEYS), 'c4b.json')
+    const [scriptFile, jsonFile, docFile] = [
+      'src/shared/x/c4b.tsx',
+      'src/shared/x/c4b.json',
+      'docs/c4b.md'
+    ]
+    const ctx = treeContext(
+      [scriptFile, jsonFile, docFile, FROZEN_FILE],
+      new Map([
+        [scriptFile, script],
+        [jsonFile, C4B_JSON],
+        [docFile, C4B_DOC],
+        [FROZEN_FILE, "export const LEGACY_SETTINGS_KEYS = ['trustedOrcaHooks'] as const\n"]
+      ]),
+      [],
+      { propertyAllowlist: allowlist }
+    )
+    const matchAt = (text, matches, needle) => {
+      const idx = text.indexOf(needle) + needle.search(/orca|Orca|ORCA/)
+      const m = matches.find((x) => x.start <= idx && x.end > idx)
+      return m && [m.stage, m.category]
+    }
+
+    const scriptMatches = analyzeFile(scriptFile, script, { ...ctx, fileWords: new Set() })
+    for (const needle of [
+      'orcaOther: orcaY',
+      'orcaYExtra: 1',
+      "'orca-other': 1",
+      'x.orcaOther',
+      'orcaOtherProp = 2',
+      "'orcaOther'>"
+    ]) {
+      expect(matchAt(script, scriptMatches, needle)).toEqual([null, 'property-key'])
+    }
+    expect(matchAt(script, scriptMatches, 'settings.trustedOrcaHooks')).toEqual([
+      null,
+      'persisted-key'
+    ])
+    expect(matchAt(script, scriptMatches, 'process.env.ORCA_USER_DATA_PATH')).toEqual([null, 'env'])
+    expect(matchAt(script, scriptMatches, 'window.orca')).toEqual([null, 'plugin-sdk'])
+    expect(matchAt(script, scriptMatches, 'obj.TrustedOrcaApplication')).toEqual([null, 'keep'])
+
+    const afterScript = applyMatches(script, scriptMatches, 'c4b')
+    expect(afterScript).toBe(expectedScript)
+
+    // Verify expanded shorthand & destructuring executes with valid JS semantics
+    const jsRuntime =
+      'const orcaY = 42\nconst built = { orcaY }\nconst { orcaY: renamed } = built\nconst take = ({ orcaY }) => orcaY\nconst withDef = ({ orcaY = 7 }) => orcaY\nreturn [built.loftY, renamed, take(built), withDef({})]'
+    const rFile = 'src/shared/x/runtime.js'
+    const rCtx = treeContext(
+      [rFile, FROZEN_FILE],
+      new Map([
+        [rFile, jsRuntime],
+        [FROZEN_FILE, '']
+      ]),
+      [],
+      { propertyAllowlist: new Set(['orcaY']) }
+    )
+    const transformedRuntime = applyMatches(
+      jsRuntime,
+      analyzeFile(rFile, jsRuntime, { ...rCtx, fileWords: new Set() }),
+      'c4b'
+    )
+    expect(new Function(transformedRuntime)()).toEqual([42, 42, 42, 7])
+
+    const jsonMatches = analyzeFile(jsonFile, C4B_JSON, { ...ctx, fileWords: new Set() })
+    expect(matchAt(C4B_JSON, jsonMatches, '"orcaOther"')).toEqual([null, 'property-key'])
+    const afterJson = applyMatches(C4B_JSON, jsonMatches, 'c4b')
+    expect(afterJson).toBe(C4B_EXPECTED_JSON)
+
+    const docMatches = analyzeFile(docFile, C4B_DOC, { ...ctx, fileWords: new Set() })
+    expect(docMatches.filter((m) => m.stage === 'c4b')).toEqual([])
+    expect(applyMatches(C4B_DOC, docMatches, 'c4b')).toBe(C4B_DOC)
+
+    // Idempotency: second C4b pass finds 0 matches and leaves files unchanged
+    expect(
+      analyzeFile(scriptFile, afterScript, { ...ctx, fileWords: new Set() }).filter(
+        (m) => m.stage === 'c4b'
+      )
+    ).toEqual([])
+    expect(
+      analyzeFile(jsonFile, afterJson, { ...ctx, fileWords: new Set() }).filter(
+        (m) => m.stage === 'c4b'
+      )
+    ).toEqual([])
+  })
+
+  it('enforces CLI flags, reports matched vs unmatched keys, and applies idempotently in a git repo', () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'orca-c4b-cli-'))
+    const logs = []
+    const errs = []
+    const logSpy = vi.spyOn(console, 'log').mockImplementation((...a) => logs.push(a.join(' ')))
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => errs.push(a.join(' ')))
+    try {
+      const repo = path.join(tmp, 'repo')
+      const gitRun = (args) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' })
+      execFileSync('git', ['init', '-q', repo], { stdio: 'pipe' })
+      writeFileSync(
+        path.join(repo, 'app.ts'),
+        '// orcaHoverState in comment\nconst orcaHoverState = true\nexport const state = { orcaHoverState, orcaUntouched: 1 }\nexport const read = state.orcaHoverState\n'
+      )
+      writeFileSync(path.join(repo, 'data.json'), '{"orcaHoverState": "orcaHoverState"}\n')
+      writeFileSync(path.join(repo, 'README.md'), 'Docs `state.orcaHoverState`\n')
+      gitRun(['add', '-A'])
+      gitRun(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'init'])
+
+      const allowPath = path.join(tmp, 'allowlist.txt')
+      writeFileSync(allowPath, '# M7 safe keys\norcaHoverState\norcaNeverMatched\n')
+      const badAllowPath = path.join(tmp, 'bad.json')
+      writeFileSync(badAllowPath, '{"keys": ["orcaHoverState"]}\n')
+      const reportPrefix = path.join(tmp, 'report')
+
+      expect(main(['--help'], repo)).toBe(0)
+      expect(logs.join('\n')).toContain('--property-allowlist')
+      expect(main(['apply', '--stage', 'c4b'], repo)).toBe(2)
+      expect(errs.at(-1)).toContain('--property-allowlist')
+      expect(main(['apply', '--stage', 'c4', '--property-allowlist', allowPath], repo)).toBe(2)
+      expect(errs.at(-1)).toContain('only supported with report or apply --stage c4b')
+      expect(main(['report', '--property-allowlist', path.join(tmp, 'missing.txt')], repo)).toBe(2)
+      expect(errs.at(-1)).toContain('Cannot read --property-allowlist')
+      expect(main(['report', '--property-allowlist', badAllowPath], repo)).toBe(2)
+      expect(errs.at(-1)).toContain('JSON allowlist must be an array')
+
+      logs.length = 0
+      expect(main(['report', '--property-allowlist', allowPath, '--out', reportPrefix], repo)).toBe(
+        0
+      )
+      const outLog = logs.join('\n')
+      expect(outLog).toContain('c4b: 3 matches in 2 files (1/2 allowlist keys matched)')
+      expect(outLog).toContain('orcaHoverState → loftHoverState: 3 matches in 2 files')
+      expect(outLog).toContain('orcaNeverMatched')
+      const reportJson = JSON.parse(readFileSync(`${reportPrefix}.json`, 'utf8'))
+      expect(reportJson.stages.c4b).toMatchObject({ matches: 3, files: 2 })
+      expect(reportJson.propertyAllowlist).toEqual({
+        totalKeys: 2,
+        matchedKeys: [{ key: 'orcaHoverState', to: 'loftHoverState', matches: 3, files: 2 }],
+        unmatchedKeys: ['orcaNeverMatched']
+      })
+      expect(readFileSync(`${reportPrefix}.md`, 'utf8')).toContain(
+        '| `orcaHoverState` | `loftHoverState` | 3 | 2 |'
+      )
+      expect(readFileSync(path.join(repo, 'app.ts'), 'utf8')).toContain('state.orcaHoverState')
+
+      logs.length = 0
+      expect(main(['apply', '--stage', 'c4b', '--property-allowlist', allowPath], repo)).toBe(0)
+      expect(logs.at(-1)).toBe('c4b: 2 files changed')
+      expect(readFileSync(path.join(repo, 'app.ts'), 'utf8')).toBe(
+        '// orcaHoverState in comment\nconst orcaHoverState = true\nexport const state = { loftHoverState: orcaHoverState, orcaUntouched: 1 }\nexport const read = state.loftHoverState\n'
+      )
+      expect(readFileSync(path.join(repo, 'data.json'), 'utf8')).toBe(
+        '{"loftHoverState": "orcaHoverState"}\n'
+      )
+      expect(readFileSync(path.join(repo, 'README.md'), 'utf8')).toBe(
+        'Docs `state.orcaHoverState`\n'
+      )
+
+      gitRun(['add', '-A'])
+      gitRun(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'c4b'])
+      logs.length = 0
+      expect(main(['apply', '--stage', 'c4b', '--property-allowlist', allowPath], repo)).toBe(0)
+      expect(logs.at(-1)).toBe('c4b: 0 files changed')
+    } finally {
+      logSpy.mockRestore()
+      errSpy.mockRestore()
+      rmSync(tmp, { recursive: true, force: true })
+    }
   })
 })
