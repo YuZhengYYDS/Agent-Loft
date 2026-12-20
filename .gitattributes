@@ -15,6 +15,8 @@
 # Keep patch diffs stable; pnpm hashes them with LF normalization.
 # CRLF upstream sources still need git -c core.autocrlf=input apply (windows-process-tree-gyp-rebuild.mjs).
 /config/patches/*.patch -text
+# Windows overlays must keep LF context lines, including the space on empty ones.
+/packaging/windows/*.patch text eol=lf whitespace=-blank-at-eol
 # Review xterm-src/ instead of generated bundle hunks.
 /config/patches/@xterm__xterm@*.patch -diff
 /config/patches/xterm-src/*.patch text eol=lf

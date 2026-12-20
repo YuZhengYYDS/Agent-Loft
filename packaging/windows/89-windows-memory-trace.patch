@@ -1,0 +1,89 @@
+--- a/src/main/crash-reporting/memory/pre-gone-host-memory.ts
++++ b/src/main/crash-reporting/memory/pre-gone-host-memory.ts
+@@ -1,5 +1,6 @@
+ import type { CrashReportDetailValue } from '../../../shared/crash-reporting/crash-reporting'
+ import { readSwapVolumeFreeSpace } from './swap-volume-free-space'
++import { noteWindowsMemoryHeadroom } from './windows-memory-trace'
+ import { notePreGoneHostMemorySample } from './pre-gone-pty-tree-memory'
+ import { buildLinuxOomKillDetails } from './linux-oom-kill-attribution'
+ import { readLinuxOomKillCounters, type LinuxOomKillCounters } from './linux-oom-kill-reader'
+@@ -62,6 +63,7 @@
+       return false
+     }
+     preGoneSample = withCarriedSwapVolume({ details, sampledAtMs: nowMs })
++    noteWindowsMemoryHeadroom(details)
+     notePreGoneHostMemorySample(details, nowMs)
+     return true
+   } catch {
+--- a/src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
++++ b/src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
+@@ -11,6 +11,7 @@
+   preGoneSystemMemoryDetails,
+   startPreGoneSystemMemorySampling
+ } from '../memory/pre-gone-host-memory'
++import { traceWindowsMemory } from '../memory/windows-memory-trace'
+ import { preGonePtyTreeMemoryDetails } from '../memory/pre-gone-pty-tree-memory'
+ 
+ type ProcessMetricLike = {
+@@ -204,6 +205,7 @@
+     const metrics = app.getAppMetrics()
+     const details = collectProcessGoneMetricDetails(metrics)
+     preGoneSample = { details, processes: sampledProcessIdentities(metrics), sampledAtMs: nowMs }
++    traceWindowsMemory(details, preGonePtyTreeMemoryDetails(nowMs))
+   } catch {
+     // Preserve the last good sample when enumeration fails.
+   }
+--- /dev/null
++++ b/src/main/crash-reporting/memory/windows-memory-trace.ts
+@@ -0,0 +1,51 @@
++import type { CrashReportDetailValue } from '../../../shared/crash-reporting/crash-reporting'
++import { hasActiveTraceSink, startSpan } from '../../observability/tracer'
++
++type Details = Record<string, CrashReportDetailValue>
++
++// Host ticks run more frequently than Electron's process census. Keep just the low-water marks.
++let windowStats: Record<string, number> = {}
++
++export function noteWindowsMemoryHeadroom(details: Details): void {
++  if (!hasActiveTraceSink()) {
++    return
++  }
++  const free = details.systemMemoryFreeMB
++  const headroom = details.systemMemorySwapFreeMB
++  const charge = details.systemMemoryCommitChargeMB
++  if (typeof free === 'number') {
++    windowStats.minFreeMB = Math.min(windowStats.minFreeMB ?? free, free)
++  }
++  if (typeof headroom === 'number') {
++    windowStats.minCommitHeadroomMB = Math.min(
++      windowStats.minCommitHeadroomMB ?? headroom,
++      headroom
++    )
++  }
++  if (typeof charge === 'number') {
++    windowStats.maxCommitChargeMB = Math.max(windowStats.maxCommitChargeMB ?? charge, charge)
++  }
++}
++
++export function traceWindowsMemory(electron: Details, pty: Details): void {
++  const attributes = windowStats
++  windowStats = {}
++  if (!hasActiveTraceSink()) {
++    return
++  }
++  // No executable names, IDs, paths, or extra process enumerations.
++  for (const [key, value] of Object.entries(electron)) {
++    if (typeof value === 'number' && (key.endsWith('Count') || key.endsWith('MB'))) {
++      attributes[key] = value
++    }
++  }
++  const age = pty.ptyTreeMemoryPreGoneSampleAgeMs
++  if (typeof age === 'number' && age <= 60_000) {
++    for (const [key, value] of Object.entries(pty)) {
++      if (typeof value === 'number' && /(?:AgeMs|MemoryMB|CommitMB|Count)$/.test(key)) {
++        attributes[key] = value
++      }
++    }
++  }
++  startSpan('memory.windows-breakdown', { attributes }).end()
++}
