@@ -8,6 +8,7 @@ import { DATABASE_STEP } from './database-steps'
 import { BROWSER_PARTITION_STEP } from './browser-partition-steps'
 import { EPHEMERAL_VM_VALUES_STEP } from './ephemeral-vm-values-step'
 import { PLUGIN_TREE_HASH_STEP } from './plugin-tree-hash-steps'
+import { PROPERTY_KEYS_STEP } from './property-keys-step'
 
 /** Files first: the database and partition steps find everything under its 1.8.0 name. */
 const ALL_PROFILE_STEPS = [
@@ -15,7 +16,8 @@ const ALL_PROFILE_STEPS = [
   PLUGIN_TREE_HASH_STEP,
   DATABASE_STEP,
   BROWSER_PARTITION_STEP,
-  EPHEMERAL_VM_VALUES_STEP
+  EPHEMERAL_VM_VALUES_STEP,
+  PROPERTY_KEYS_STEP
 ]
 
 export type StartupMigrationCaller = 'desktop' | 'loftd' | 'cli'

@@ -5,6 +5,7 @@ import {
   pluginCatalogSchema,
   pluginCatalogVersionError
 } from '../catalog/plugin-catalog'
+import { withCurrentCatalogKeys } from '../../loft-property-keys'
 import { PLUGIN_MANIFEST_FILENAME, parsePluginManifest } from '../manifest/plugin-manifest'
 import { pluginCatalogReleaseSchema } from '../catalog/plugin-catalog-release'
 import {
@@ -52,7 +53,7 @@ export function validatePluginFile(
     return reserved ? [`publisher: ${reserved}`] : []
   }
   if (fileName === PLUGIN_CATALOG_FILENAME) {
-    return validatePluginCatalog(raw, readCatalogFile)
+    return validatePluginCatalog(withCurrentCatalogKeys(raw), readCatalogFile)
   }
   return [
     `unknown plugin file ${fileName}; expected ${PLUGIN_MANIFEST_FILENAME} or ${PLUGIN_CATALOG_FILENAME}`

@@ -4,6 +4,7 @@ import {
   LEGACY_WIRE_RPC_METHODS,
   LEGACY_WIRE_SERVER_READY_TYPE
 } from '../../legacy/orca-persisted-names'
+import { withCurrentWireKeys } from '../../loft-property-keys'
 import { LOFT_WIRE_NAMES_RUNTIME_CAPABILITY } from './loftd-runtime-capabilities'
 
 // 1.8.0 renamed these wire names. A receiver accepts both; a sender picks by what its peer advertises.
@@ -122,16 +123,17 @@ function currentWireCodes(value: unknown): unknown {
 }
 
 /**
- * A reply from a 1.7.x peer with its codes in their 1.8.0 spelling: an error reply's code and message,
- * and the codes inside a renamed method's result (migration blockers). Anything else unchanged.
+ * A reply from a 1.7.x peer in 1.8.0 names: an error reply's code and message, the keys 1.8.0 renamed
+ * in any result, and the codes inside a renamed method's result (migration blockers).
  */
 export function currentWireResponse<T extends { ok: boolean }>(response: T, method?: string): T {
   if (response.ok) {
-    if (method === undefined || !hasLegacyWireMethod(currentWireName(method))) {
-      return response
-    }
     const { result } = response as unknown as { result?: unknown }
-    const current = currentWireCodes(result)
+    const keyed = withCurrentWireKeys(result)
+    const current =
+      method !== undefined && hasLegacyWireMethod(currentWireName(method))
+        ? currentWireCodes(keyed)
+        : keyed
     return current === result ? response : { ...response, result: current }
   }
   const { error } = response as unknown as { error?: { code?: unknown; message?: unknown } }

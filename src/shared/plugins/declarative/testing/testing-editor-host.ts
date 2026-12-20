@@ -17,6 +17,7 @@ import {
   type CustomEditorDocument
 } from '../../frames/plugin-custom-editor-bridge'
 import { EDITOR_METHODS, FRAME_EVENTS } from '../../frames/plugin-frame-bridge'
+import { PLUGIN_FRAME_TRANSPORT_GLOBAL } from '../../frames/plugin-frame-guest'
 import { buildPluginGuestShellHtml } from '../../frames/plugin-panel-shell'
 import { structuredCloneMessageBytes } from '../../frames/plugin-panel-message-budget'
 import {
@@ -206,7 +207,7 @@ export function mockEditorHost(
   })
 
   const frameWindow: MockEditorShellWindow = {
-    __loftPluginFrameTransport: {
+    [PLUGIN_FRAME_TRANSPORT_GLOBAL]: {
       send: (message) => fromFrame(isFrameMessage(message) ? message : {}),
       subscribe: (fn: (message: unknown) => void) => {
         receive = fn

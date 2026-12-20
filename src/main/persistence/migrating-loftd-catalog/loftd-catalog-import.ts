@@ -93,7 +93,7 @@ export class LoftdCatalogImportPersistence {
     const context = this[loftdCatalogImportContext]
     const now = options.now ?? (() => new Date())
     if (expireLoftdMigrationStages(context.runtime.state, now().getTime())) {
-      scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
+      scheduleSave(context.scheduling, ['loftdMigrationStagedCatalogs'])
     }
     pruneLoftdMigrationSnapshotStaging(
       stagedManifests(context.runtime.state),
@@ -125,7 +125,7 @@ export class LoftdCatalogImportPersistence {
         stagedAt
       }
     ]
-    scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
+    scheduleSave(context.scheduling, ['loftdMigrationStagedCatalogs'])
     return stagedCatalogState(manifest, stagedAt, context.runtime)
   }
 
@@ -204,7 +204,7 @@ export class LoftdCatalogImportPersistence {
     ).filter((entry) => entry.manifest.migrationId !== manifest.migrationId)
     abortLoftdMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
     abortLoftdMigrationBlobs(manifest, context.runtime.loftdMigrationBlobRoot)
-    scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
+    scheduleSave(context.scheduling, ['loftdMigrationStagedCatalogs'])
     return { ...absentCatalogState(manifest), aborted: true }
   }
 

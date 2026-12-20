@@ -20,7 +20,7 @@ export const LOFTD_CATALOG_COMMIT_DOMAINS = [
   'automationRuns',
   'mobileClientTabSelectionsByDeviceId',
   'ui',
-  'orcadMigrationStagedCatalogs',
-  'orcadMigrationImportReceipts',
-  'orcadMigrationEvictedReceipts'
+  'loftdMigrationStagedCatalogs',
+  'loftdMigrationImportReceipts',
+  'loftdMigrationEvictedReceipts'
 ]

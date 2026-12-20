@@ -1,3 +1,4 @@
+import { withCurrentOwnPersistedKeys } from '../../../../shared/loft-property-keys'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import {
@@ -202,7 +203,7 @@ const block = lazyZodSchema(() =>
 
 export const storedMessageBody = lazyZodSchema(() =>
   messageBody.extend({
-    blocks: z.array(block),
+    blocks: z.array(z.preprocess(withCurrentOwnPersistedKeys, block)), // Read-both: 1.7.x rows
     from: messageSource.nullable().optional(),
     typedBy: z
       .discriminatedUnion('by', [
@@ -253,38 +254,33 @@ export const storedMessageBody = lazyZodSchema(() =>
 )
 
 export const storedItemBody = lazyZodSchema(() =>
-  z.discriminatedUnion('kind', [
-    storedMessageBody,
-    agentStartBody.extend({
-      worker: sender.nullable().optional(),
-      agent: text,
-      followUp: z.object({ of: z.string(), reopened: z.boolean() }).optional()
-    }),
-    agentHandoffBody.extend({ agent: sender.nullable().optional() }),
-    toolCallBody,
-    diffBody,
-    approvalBody,
-    questionBody,
-    statusBody.extend({
-      ...botSchema.storedBotStatusNotes,
-      failure: storedFailureFact.optional(),
-      turnLifecycle: turnBody.omit({ kind: true }).optional()
-    }),
-    turnBody,
-    automationSavedBody.extend(botSchema.storedAutomationSaved),
-    toolAddedBody,
-    waitEndedBody.extend(botSchema.storedWaitEnded),
-    automationRunNotStartedBody.extend(botSchema.storedAutomationRunNotStarted),
-    botItemNoteBody.extend(botSchema.storedBotItemNote)
-  ])
-)
-
-export const storedProviderHandle = lazyZodSchema(() =>
-  z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('codex'), threadId: z.string() }),
-    z.object({ kind: z.literal('claude'), sessionId: z.string(), leafUuid: z.string().nullable() }),
-    z.object({ kind: z.literal('opaque'), agent: z.string(), value: z.string() })
-  ])
+  z.preprocess(
+    withCurrentOwnPersistedKeys, // Read-both: 1.7.x status rows
+    z.discriminatedUnion('kind', [
+      storedMessageBody,
+      agentStartBody.extend({
+        worker: sender.nullable().optional(),
+        agent: text,
+        followUp: z.object({ of: z.string(), reopened: z.boolean() }).optional()
+      }),
+      agentHandoffBody.extend({ agent: sender.nullable().optional() }),
+      toolCallBody,
+      diffBody,
+      approvalBody,
+      questionBody,
+      statusBody.extend({
+        ...botSchema.storedBotStatusNotes,
+        failure: storedFailureFact.optional(),
+        turnLifecycle: turnBody.omit({ kind: true }).optional()
+      }),
+      turnBody,
+      automationSavedBody.extend(botSchema.storedAutomationSaved),
+      toolAddedBody,
+      waitEndedBody.extend(botSchema.storedWaitEnded),
+      automationRunNotStartedBody.extend(botSchema.storedAutomationRunNotStarted),
+      botItemNoteBody.extend(botSchema.storedBotItemNote)
+    ])
+  )
 )
 
 export const storedItem = lazyZodSchema(() =>

@@ -4,6 +4,7 @@ import {
   LEGACY_WIRE_INTERNAL_CHILD_FLAG,
   LEGACY_WIRE_LOFTD_CODE_PREFIX,
   LEGACY_WIRE_RPC_METHODS,
+  LEGACY_WIRE_PROPERTY_KEYS,
   LEGACY_WIRE_SERVER_READY_TYPE
 } from '../../legacy/orca-persisted-names'
 import { isCloudRpc } from '../../loft-local-only'
@@ -80,6 +81,25 @@ describe('wire names between 1.7.x and 1.8.0 peers', () => {
     }
     const unrenamed = { ok: true, result: { code: owned } }
     expect(currentWireResponse(unrenamed, 'terminal.create')).toBe(unrenamed)
+  })
+
+  it('reads the keys 1.8.0 renamed in any result a 1.7.x host sends, and passes a 1.8.0 one through', () => {
+    const legacy = LEGACY_WIRE_PROPERTY_KEYS
+    const session = {
+      [legacy.loftSessionId]: 's1',
+      [legacy.loftStop]: { cause: 'crash' },
+      text: 'x'
+    }
+    const sent = { ok: true, result: { sessions: [session], [legacy.loftVersion]: '1.7.1' } }
+    expect(currentWireResponse(sent, 'agentSession.list')).toEqual({
+      ok: true,
+      result: {
+        sessions: [{ loftSessionId: 's1', loftStop: { cause: 'crash' }, text: 'x' }],
+        loftVersion: '1.7.1'
+      }
+    })
+    const current = { ok: true, result: { sessions: [{ loftSessionId: 's1', text: 'x' }] } }
+    expect(currentWireResponse(current, 'agentSession.list')).toBe(current)
   })
 
   it('keeps every cloud RPC refused under its 1.7.x name', () => {

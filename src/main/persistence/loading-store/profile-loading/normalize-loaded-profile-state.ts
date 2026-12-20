@@ -48,13 +48,15 @@ import {
 } from './normalize-loaded-state-collections'
 import { normalizeRetiredNameRegistryMap } from '../project-catalog/retired-name-registry-normalization'
 import { hydrateWorktreeMetaAliasProjection } from '../worktree-metadata/worktree-meta-alias-projection'
+import { withCurrentLoadedPropertyKeys } from './loaded-legacy-property-keys'
 
 export function normalizeLoadedProfileState(
-  parsed: PersistedState,
+  loaded: PersistedState,
   terminal: PreparedLoadedTerminalSettings,
   profile: PreparedLoadedProfileSettings,
   markNeedsSave: () => void
 ): PersistedState {
+  const parsed = withCurrentLoadedPropertyKeys(loaded, markNeedsSave)
   const { defaults, migratedExternalVisibility, osc52ClipboardNoticePending } = terminal
   const { normalizedOnboarding, normalizedProjectGroups, loadedCompactWorktreeCards } = profile
   const projectCatalog = normalizeLoadedProjectCatalog(parsed, markNeedsSave)

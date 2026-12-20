@@ -25,13 +25,13 @@ import { LoftRuntimeWithTerminalTurnStops } from '../../terminal/stop/terminal-t
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
 type MigrationStoreKey =
-  | 'stageOrcadMigrationCatalog'
-  | 'commitStagedOrcadMigrationCatalog'
-  | 'stageOrcadMigrationSnapshotChunk'
-  | 'stageOrcadMigrationBlobChunk'
-  | 'abortStagedOrcadMigrationCatalog'
-  | 'abortStagedOrcadMigrationCatalogByReference'
-  | 'getOrcadMigrationCatalogState'
+  | 'stageLoftdMigrationCatalog'
+  | 'commitStagedLoftdMigrationCatalog'
+  | 'stageLoftdMigrationSnapshotChunk'
+  | 'stageLoftdMigrationBlobChunk'
+  | 'abortStagedLoftdMigrationCatalog'
+  | 'abortStagedLoftdMigrationCatalogByReference'
+  | 'getLoftdMigrationCatalogState'
   | 'flushPendingOrThrowAsync'
 
 export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTerminalTurnStops {
@@ -40,7 +40,7 @@ export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTer
     options: { signal?: AbortSignal } = {}
   ): Promise<LoftdMigrationCatalogState> {
     return stageLoftdMigrationCatalogDurably({
-      store: this.requireMigrationStore('stageOrcadMigrationCatalog', 'flushPendingOrThrowAsync'),
+      store: this.requireMigrationStore('stageLoftdMigrationCatalog', 'flushPendingOrThrowAsync'),
       manifest,
       signal: options.signal
     })
@@ -55,7 +55,7 @@ export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTer
   ): Promise<LoftdMigrationCatalogState> {
     return commitStagedLoftdMigrationCatalogDurably({
       store: this.requireMigrationStore(
-        'commitStagedOrcadMigrationCatalog',
+        'commitStagedLoftdMigrationCatalog',
         'flushPendingOrThrowAsync'
       ),
       manifest,
@@ -73,7 +73,7 @@ export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTer
     request: LoftdMigrationSnapshotChunkRequest
   ): LoftdMigrationSnapshotChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
-    return this.requireMigrationStore('stageOrcadMigrationSnapshotChunk')
+    return this.requireMigrationStore('stageLoftdMigrationSnapshotChunk')
       .stageLoftdMigrationSnapshotChunk!(request)
   }
 
@@ -81,7 +81,7 @@ export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTer
     request: LoftdMigrationBlobChunkRequest
   ): LoftdMigrationBlobChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
-    return this.requireMigrationStore('stageOrcadMigrationBlobChunk').stageLoftdMigrationBlobChunk!(
+    return this.requireMigrationStore('stageLoftdMigrationBlobChunk').stageLoftdMigrationBlobChunk!(
       request
     )
   }
@@ -92,7 +92,7 @@ export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTer
   ): Promise<LoftdMigrationCatalogAbortResult> {
     return abortStagedLoftdMigrationCatalogDurably({
       store: this.requireMigrationStore(
-        'abortStagedOrcadMigrationCatalog',
+        'abortStagedLoftdMigrationCatalog',
         'flushPendingOrThrowAsync'
       ),
       manifest,
@@ -106,7 +106,7 @@ export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTer
   ): Promise<LoftdMigrationCatalogReferenceAbortResult> {
     return abortStagedLoftdMigrationCatalogByReferenceDurably({
       store: this.requireMigrationStore(
-        'abortStagedOrcadMigrationCatalogByReference',
+        'abortStagedLoftdMigrationCatalogByReference',
         'flushPendingOrThrowAsync'
       ),
       reference,
@@ -116,7 +116,7 @@ export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTer
 
   getLoftdMigrationCatalogState(manifest: LoftdMigrationManifest): LoftdMigrationCatalogState {
     return getLoftdMigrationCatalogState({
-      store: this.requireMigrationStore('getOrcadMigrationCatalogState'),
+      store: this.requireMigrationStore('getLoftdMigrationCatalogState'),
       manifest,
       worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
     })

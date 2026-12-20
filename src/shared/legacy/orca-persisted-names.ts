@@ -584,3 +584,43 @@ export const LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE = 'orca:serve-supervisor'
 export const LEGACY_WIRE_INTERNAL_CHILD_FLAG = '--orca-internal-child'
 /** Ready line of a WSL browser network relay a 1.7.x desktop deployed. */
 export const LEGACY_WIRE_BROWSER_NETWORK_RELAY_SENTINEL = 'ORCA-BROWSER-NETWORK-RELAY v2 READY\n'
+
+// --- Property keys 1.8.0 renamed (C3 code rename, M7) --------------------------------------------
+// Keyed by the 1.8.0 name. See src/main/legacy-migration/property-keys-step.ts and
+// src/shared/remote-runtime/protocol/loft-wire-names.ts.
+/** Profile state domains (profile-state.db `profile_state_documents.domain`) a 1.7.x build wrote. */
+export const LEGACY_PROFILE_STATE_DOMAINS: Readonly<Record<string, string>> = {
+  loftdMigrationImportReceipts: 'orcadMigrationImportReceipts',
+  loftdMigrationEvictedReceipts: 'orcadMigrationEvictedReceipts',
+  loftdMigrationStagedCatalogs: 'orcadMigrationStagedCatalogs'
+}
+/** Keys inside stored records: profile state, the environment files, task folder records, journals. */
+export const LEGACY_PERSISTED_PROPERTY_KEYS: Readonly<Record<string, string>> = {
+  loftdDeployment: 'orcadDeployment',
+  loftdMigratedAt: 'orcadMigratedAt',
+  loftdProvisioning: 'orcadProvisioning',
+  loftdFence: 'orcadFence',
+  loftMajor: 'orcaMajor',
+  loftdRetained: 'orcadRetained',
+  branchCreatedByLoft: 'branchCreatedByOrca',
+  loftStop: 'orcaStop',
+  loftdVersion: 'orcadVersion'
+}
+/** Keys in RPC params and results between a 1.8.0 desktop or CLI and a 1.7.x server. */
+export const LEGACY_WIRE_PROPERTY_KEYS: Readonly<Record<string, string>> = {
+  loftSessionId: 'orcaSessionId',
+  loftSessionIds: 'orcaSessionIds',
+  loftStop: 'orcaStop',
+  loftNotice: 'orcaNotice',
+  loftOwned: 'orcaOwned',
+  loftChange: 'orcaChange',
+  loftHome: 'orcaHome',
+  loftVersion: 'orcaVersion',
+  loftCodexHome: 'orcaCodexHome',
+  loftdDeployment: 'orcadDeployment',
+  usesLoftDefaultModel: 'usesOrcaDefaultModel'
+}
+/** Plugin catalog release keys: catalogs and their cached snapshots written for 1.7.x. */
+export const LEGACY_PLUGIN_CATALOG_PROPERTY_KEYS: Readonly<Record<string, string>> = {
+  minimumLoft: 'minimumOrca'
+}

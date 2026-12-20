@@ -3,6 +3,7 @@ import {
   parseLoftdActivationRecord,
   coreLoftdActivationRecord,
   serializeLoftdActivationRecord,
+  withLegacyBaseKey,
   type LoftdActivationRecord
 } from './loftd-activation-record'
 import {
@@ -210,7 +211,7 @@ export function serializeLoftdActivationTransaction(
   // Decommission serialization must preserve any existing fenceToken.
   const journal =
     transaction.operation === 'decommission' ? loftdDecommissionJournal(transaction) : transaction
-  return `${JSON.stringify(journal, null, 2)}\n`
+  return `${JSON.stringify(journal, withLegacyBaseKey, 2)}\n`
 }
 
 export function planLoftdTransactionRecovery(

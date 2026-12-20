@@ -1,4 +1,5 @@
 import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
+import { withCurrentCatalogKeys } from '../../../shared/loft-property-keys'
 import { tmpdir } from 'node:os'
 import type { PluginMarketplace } from '../../../shared/plugins/catalog/plugin-marketplace'
 import {
@@ -297,7 +298,7 @@ async function loadCatalogFiles(
 export function parsePluginMarketplaceIndex(filename: string, bytes: Buffer): PluginMarketplace {
   let raw: unknown
   try {
-    raw = parseJsonWithoutByteOrderMark(bytes.toString('utf8'))
+    raw = withCurrentCatalogKeys(parseJsonWithoutByteOrderMark(bytes.toString('utf8')))
   } catch (error) {
     throw new Error(
       `invalid ${filename}: ${error instanceof Error ? error.message : String(error)}`

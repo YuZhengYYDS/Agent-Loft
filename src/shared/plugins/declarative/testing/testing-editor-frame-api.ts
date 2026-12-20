@@ -1,3 +1,5 @@
+import type { PLUGIN_FRAME_TRANSPORT_GLOBAL } from '../../frames/plugin-frame-guest'
+
 /** The `window.loft` an editor frame gets, as much of it as mockEditorHost's tests drive. */
 
 export type MockEditorSession = {
@@ -27,13 +29,13 @@ export type MockEditorFrameApi = {
 }
 
 /** The frame shell's view of the page it runs in. */
-export type MockEditorShellWindow = {
-  __loftPluginFrameTransport: {
+export type MockEditorShellWindow = Record<
+  typeof PLUGIN_FRAME_TRANSPORT_GLOBAL,
+  {
     send(message: unknown): void
     subscribe(receive: (message: unknown) => void): void
   }
-  addEventListener(): void
-}
+> & { addEventListener(): void }
 export type MockEditorShellDocument = {
   documentElement: { classList: { add(name: string): void; remove(...names: string[]): void } }
   getElementById(): null
