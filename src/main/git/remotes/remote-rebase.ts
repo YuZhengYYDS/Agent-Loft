@@ -18,7 +18,7 @@ import {
   AUTOSTASH_REAPPLY_CONFLICT,
   detectConflictOperation
 } from '../source-control/mutations/git-conflict-operation'
-import { recordOrcaRebaseProvenance } from '../source-control/mutations/orca-rebase-provenance'
+import { recordOrcaRebaseProvenance } from '../source-control/mutations/loft-rebase-provenance'
 import {
   readRebaseRunFiles,
   readRebaseRunIdentity,
@@ -27,7 +27,7 @@ import {
 } from '../source-control/mutations/rebase-continue'
 import type { RebaseFromBaseResult } from '../../../shared/git/status/git-status-types'
 import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
-import { headMovedOnlyByRebaseRun, newOrcaRebaseReflogAction } from './orca-rebase-reflog'
+import { headMovedOnlyByRebaseRun, newOrcaRebaseReflogAction } from './loft-rebase-reflog'
 
 export async function gitPullRebaseFromBase(
   worktreePath: string,

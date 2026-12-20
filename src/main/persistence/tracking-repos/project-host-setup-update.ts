@@ -2,7 +2,7 @@ import {
   getProjectIdentityKey,
   isRepoKeyedProjectId
 } from '../../../shared/project/host-setup/project-host-setup-projection'
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../shared/loft-profiles/persisted-state-types'
 import type {
   ProjectHostSetup,
   ProjectHostSetupUpdateArgs

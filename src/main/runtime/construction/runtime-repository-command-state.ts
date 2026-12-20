@@ -11,7 +11,7 @@ import type { RuntimeWorkspaceCatalog } from '../workspaces/catalog/workspace-ca
 import type { RuntimeTerminalAgentStatus } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { HostPRCache } from '../../github/pull-requests/refresh/host-pr-cache-backfill'
 import { repoIdsWithCachedOpenPR } from '../../github/pull-requests/refresh/host-pr-cache-read'
-import { RuntimeGitCommands } from '../integrations/git/orca-runtime-git'
+import { RuntimeGitCommands } from '../integrations/git/loft-runtime-git'
 import {
   LazyRuntimeGitHubRepositoryQueryCommands,
   LazyRuntimeHostedReviewCommands,

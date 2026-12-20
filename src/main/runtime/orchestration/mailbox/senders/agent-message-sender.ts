@@ -12,7 +12,7 @@ import {
   workerIdentityName,
   type WorkerIdentity
 } from '../../workers/identity/worker-identity'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import {
   agentMessageSenderName,
   type AgentMessageSender

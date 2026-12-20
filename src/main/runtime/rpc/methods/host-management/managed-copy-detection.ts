@@ -9,7 +9,7 @@ import {
   type ManagedAgentCliId
 } from '../../../../managed-agent-cli/managed-agent-cli-registry'
 import { runtimeReleaseMayBePublished } from '../../../../node-runtime/managed-runtime-release'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../../loft-profiles/profile-storage-paths'
 import { provideInstalledManagedAgents } from '../../../../preflight/managed-agent-detection'
 import { notifyAgentsRefreshedOnHost } from '../../../../preflight/agents-refreshed-on-host'
 import { provideWindowsCodexAppRegistryReader } from '../../../../../shared/shell/command-resolution/codex-app-launcher'

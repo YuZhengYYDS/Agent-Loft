@@ -14,14 +14,14 @@ import {
   takeWslHostSwitchOffStateRead,
   wslHostFirstConnectRefused
 } from './wsl-host-switch-off-gate'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
 import {
   isWslHostIdleStopped,
   pendingWslHostWake,
   wakeWslHostAfterIdleStop
 } from './wsl-host-idle-stop'
 import { recheckStoppedWslDistros, wasRunningReadCached } from './wsl-stopped-distro-recheck'
-import { RUNTIME_IDLE_STOPPED_MESSAGE } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+import { RUNTIME_IDLE_STOPPED_MESSAGE } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-stop-signal'
 
 export type WslHostRuntimeCallPort = {
   record: WslHostDeploymentRecord | null

@@ -1,12 +1,12 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { OrcadManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import type { OrcadManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
   ORCAD_RECLAIM_STALE_LOCK_FLAG,
   type OrcadStaleLockEvidence
-} from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-stale-lock-reclaim'
+} from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim'
 import type { SshManagedServerStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
-import type { ManagedOrcadPreloadApi } from '../../../../../../preload/api/runtime/managed-orcad-api'
+import type { ManagedOrcadPreloadApi } from '../../../../../../preload/api/runtime/managed-loftd-api'
 import { quotePosixShellUnlessPlain } from '../../../../../../shared/shell/launch/shell-argument-quoting'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
@@ -29,7 +29,7 @@ import {
   DialogWarning
 } from '../../../ui/dialog-parts'
 import { Label } from '../../../ui/label'
-import { getManagedOrcadApi } from '../../../../runtime/hosts/installation/managed-orcad-api-availability'
+import { getManagedOrcadApi } from '../../../../runtime/hosts/installation/managed-loftd-api-availability'
 
 /** Offered only when the slot's own refusal named the command, so that build supports it. */
 export function canRecoverSshHostServer(status: SshManagedServerStatus | undefined): boolean {

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeTestBot } from '../../shared/bots/bot.test-fixture'
-import { getDefaultPersistedState } from '../../shared/orca-profiles/constants'
+import { getDefaultPersistedState } from '../../shared/loft-profiles/constants'
 import {
   closeTestStores,
   createStore,

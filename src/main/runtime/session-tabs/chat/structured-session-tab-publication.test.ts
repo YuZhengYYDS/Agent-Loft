@@ -3,7 +3,7 @@ import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote
 import { projectAgentSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/agent-session-tabs-projection'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 
 const WORKTREE = 'repo-1::/wt/app'
 const LEAF = '11111111-1111-4111-8111-111111111111'

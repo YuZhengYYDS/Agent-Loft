@@ -3,7 +3,7 @@ import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/v
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getPairedWebClientEnvironmentId } from '@/app-shell/platform/paired-web-client-host'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-orcad-execution-host'
+import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import type {
   AutomationCatalogRuntimeSource,
   AutomationCatalogSshSource,

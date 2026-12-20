@@ -31,8 +31,8 @@ import {
   getOptInOnlyExperimentVisibility,
   type OptInOnlyExperimentVisibility
 } from '../advanced/experimental-search'
-import { isOrcaAccountSelfDeleteAvailable } from '../../../../../shared/orca-profiles/account-deletion'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { isOrcaAccountSelfDeleteAvailable } from '../../../../../shared/loft-profiles/account-deletion'
+import { getOrcaCloudTeamCapabilities } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import { isUpdateDelaySettingVisible } from '../updates/updates-search'
 import { isZcodeCliSetupVisible } from '../agents/launch/zcode-cli-setup-search'
 import { isFloatingWorkspaceInSettings } from '../../../../../shared/settings/floating-workspace-cohort'

@@ -15,7 +15,7 @@ import {
   serverSignInSteps,
   thisHost,
   type OrcaSignInServer
-} from './host-orca-sign-in'
+} from './host-loft-sign-in'
 
 export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear', 'github', 'google'] as const
 export type ConnectorOfferSource = (typeof CONNECTOR_OFFER_SOURCES)[number]

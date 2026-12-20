@@ -1,6 +1,6 @@
 // A request bound for a chat whose last turn stopped at a usage limit queues there, and the sender is
 // told why it waits. After any other failure the request runs as the chat's next turn.
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { chatHoldsAgentMail } from './bot-chat-mail-hold'
 import { botRequestSentNext, type BotRequestRecord } from './bot-request-view'
 

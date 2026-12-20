@@ -24,7 +24,7 @@ import type {
 } from '../../../../shared/remote-runtime/pairing/pairing-device-admin-contract'
 import { RuntimeRpcRequestAdmission } from './runtime-rpc-request-admission'
 import { droppedDelegatedPhones, mayMintDelegatedDevices } from './pairing/delegated-mobile-devices'
-import { hostsRuntimeChildren } from './pairing/wsl-orcad-runtime-children'
+import { hostsRuntimeChildren } from './pairing/wsl-loftd-runtime-children'
 import { settleRemovedPairedClient } from '../../orchestration/federation/client-asks/client-ask-queue'
 import { sharedHostPhoneGrants } from '../../../ipc/runtime-environments/requests/runtime-environment-shared-hosts'
 import { forgetPairedDeviceBrowserTabs } from '../../browser/client-pages/client-hosted-browser-tab-records'

@@ -1,6 +1,6 @@
 // The one notice a bot request's sender may get while the request is still open: its chat's agent
 // did not start, or its chat waits on its owner. Never an outcome; the request still ends as it would have.
-import { mailboxBindingsSql } from '../orca-session-address-sql'
+import { mailboxBindingsSql } from '../loft-session-address-sql'
 import type { OrchestrationDb } from '../orchestration-db'
 
 export const BOT_REQUEST_PENDING_NOTICE_SCHEMA_SQL = `

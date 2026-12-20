@@ -14,15 +14,15 @@ import {
   useBotHostOrcaAccountSettled,
   useBotHostSignIn,
   type BotHostSignInView
-} from '@/lib/bot-host-orca-account'
+} from '@/lib/bot-host-loft-account'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import { botHasConnector, type Bot } from '../../../../shared/bot-types'
 import { botLinkOwners } from '../../../../shared/bot-link-owners'
-import { orcaCloudNeedsSignIn } from '../../../../shared/bots/host-orca-sign-in'
+import { orcaCloudNeedsSignIn } from '../../../../shared/bots/host-loft-sign-in'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { OrcaAccountServerStatus } from '../../../../shared/orca-account-server-sign-in'
+import type { OrcaAccountServerStatus } from '../../../../shared/loft-account-server-sign-in'
 import { joinSentences } from '../../../../shared/text/sentence-joining'
 import { useBotHostLabel } from './use-bot-host-label'
 import { BotHostSignInBlocked, useBotHostSignInFromHere } from './bot-host-sign-in-from-here'

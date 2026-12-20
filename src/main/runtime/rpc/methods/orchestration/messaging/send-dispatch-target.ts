@@ -1,5 +1,5 @@
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import {
   assertDispatchMailboxDeliverable,
   resolveRunBoundDispatchRecipient,

@@ -14,7 +14,7 @@ import {
   openTopologyStore,
   reopenTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { OrcaRuntimeRpcServer } from '../../rpc/server/runtime-rpc'
 import { dropUnhostedClientBrowserTabs } from './client-hosted-browser-tab-records'
 import { getRuntimeBrowserPageRegistry } from './runtime-browser-page-registry'

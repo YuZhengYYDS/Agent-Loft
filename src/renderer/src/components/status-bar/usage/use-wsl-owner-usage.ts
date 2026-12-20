@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
+import { isOrcaWindowForegroundFocused } from '@/attention/loft-window-foreground-focus'
 import {
   isUnattributedRetryPending,
   readWslProviderUsage,

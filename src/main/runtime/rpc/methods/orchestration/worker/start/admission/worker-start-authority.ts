@@ -11,7 +11,7 @@ import type {
   RunRow,
   TaskRow
 } from '../../../../../../orchestration/db/orchestration-records'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 import { resolveDispatchCreator } from '../../../runs/dispatch-creator'
 import { createBoundRun } from '../../../runs/runs'
 import { ROOT_DISPATCH_DEPTH } from '../../../../../../../../shared/orchestration/workers/nested-worker-depth'

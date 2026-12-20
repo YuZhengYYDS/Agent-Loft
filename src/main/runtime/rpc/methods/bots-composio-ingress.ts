@@ -8,7 +8,7 @@ import type { Automation } from '../../../../shared/automations/automation-defin
 import type { Bot } from '../../../../shared/bot-types'
 import { hookIdOfRule } from '../../../../shared/connector-webhook-contract'
 import type { ComposioIngress } from '../../../composio/composio-events-ingress'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { InvalidArgumentError } from '../core'
 
 export const COMPOSIO_INGRESS_NAME = 'Composio events'

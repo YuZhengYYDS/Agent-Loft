@@ -4,7 +4,7 @@
 
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import { isAntigravityHostAccountHome } from './antigravity-host-acp'
-import { isAntigravityAgyOrcaAccountHome } from './antigravity-agy-orca-home'
+import { isAntigravityAgyOrcaAccountHome } from './antigravity-agy-loft-home'
 import { savedChatAuthOverridesAgyHost, savedChatAuthUsesAgyLogin } from './antigravity-chat-route'
 
 export type AntigravitySavedAccounts = {

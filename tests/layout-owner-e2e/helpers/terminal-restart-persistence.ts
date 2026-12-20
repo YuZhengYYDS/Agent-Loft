@@ -1,8 +1,8 @@
 import { readFileSync, existsSync } from 'node:fs'
 import type { ElectronApplication, Page } from '@stablyai/playwright-test'
-import { test, expect } from './orca-app'
+import { test, expect } from './loft-app'
 import { TEST_REPO_PATH_FILE } from '../global-setup'
-import { attachRepoAndOpenTerminal } from './orca-restart'
+import { attachRepoAndOpenTerminal } from './loft-restart'
 import { discoverActivePtyId, waitForActiveTerminalManager, waitForPaneCount } from './terminal'
 import {
   waitForSessionReady,

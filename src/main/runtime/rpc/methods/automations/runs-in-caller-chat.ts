@@ -7,7 +7,7 @@ import {
   isBotGroupMemberSession
 } from '../../../../../shared/bots/bot-group'
 import { runtimeChatHost } from '../../../../external-conversations/external-conversation-chat'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { InvalidArgumentError, type RpcContext } from '../../core'
 import { isAgentRpcCaller } from '../../callers/rpc-caller-identity'
 import { callerBotChat } from '../bots-chats'

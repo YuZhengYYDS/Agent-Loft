@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
-import { WslHostAccountChangedError } from '../orcad/wsl-orcad-account-facts'
-import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../orcad/wsl-orcad-host-user'
-import { recoverWslOrcad } from '../orcad/wsl-orcad-liveness-recovery'
-import { WslOrcadReconnectBackoff } from '../orcad/wsl-orcad-reconnect-backoff'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import { WslHostAccountChangedError } from '../loftd/wsl-loftd-account-facts'
+import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../loftd/wsl-loftd-host-user'
+import { recoverWslOrcad } from '../loftd/wsl-loftd-liveness-recovery'
+import { WslOrcadReconnectBackoff } from '../loftd/wsl-loftd-reconnect-backoff'
+import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
+import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import { retryableConnectFailure } from './wsl-host-connect-failure'
-import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
 import {
   accountHoldingKey,
   connectAsPairedWslAccount,

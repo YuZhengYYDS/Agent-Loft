@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createGlobalSettingsFixture } from '../../../../shared/settings/global-settings-test-fixture'
-import { getDefaultUIState } from '../../../../shared/orca-profiles/constants'
+import { getDefaultUIState } from '../../../../shared/loft-profiles/constants'
 import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
 import { useAppStore } from '../../store/index'
 import type { AgentCliUpdateHost } from '../../store/slices/runtime-host-updates/agent-cli-updates'

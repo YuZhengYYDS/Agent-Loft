@@ -11,7 +11,7 @@ import {
 import { startsInChatLineage } from '../../../rpc/methods/orchestration/worker/start/worker-chat-lineage'
 import { ORCHESTRATION_CONTRACT_PREFLIGHT_TIMEOUT_MS } from '../../../../../shared/orchestration/orchestration-timing-budgets'
 import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { RpcContext } from '../../../rpc/core'
 import { prepareWorkerStart } from '../../../rpc/methods/orchestration/worker/worker-start-method'
 import type { WorkerStartInput } from '../../../rpc/methods/orchestration/worker/start/worker-start-input'

@@ -27,7 +27,7 @@ import {
 import { ClaudeMirrorScrubs } from '../../../bots/bot-tool-secret-scrub'
 import { existsSync } from 'node:fs'
 import { botToolRelay } from '../../../bots/tool-relay/bot-tool-relay'
-import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../loft-profiles/profile-storage-paths'
 import {
   botToolProblems,
   hasBotToolsCli,
@@ -52,8 +52,8 @@ import { readBotToolDetails, resolveBotToolInput } from '../../../bots/bot-tool-
 import { claudeConfigDirEnvPatch } from '../../../claude/structured/launch/claude-config-dir-pin'
 import { structuredAgentHostLaunchSources } from '../../agent-session/launch/structured-agent-launch-support'
 import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
-import type { OrcaRuntimeService } from '../../orca-runtime'
-import { appendOrcaChatCard } from '../../orca-chat-card'
+import type { OrcaRuntimeService } from '../../loft-runtime'
+import { appendOrcaChatCard } from '../../loft-chat-card'
 import { defineMethod, sharedByBot, InvalidArgumentError } from '../core'
 import { refuseFromLook, targetBot } from './bots-tools-target'
 import { problemsClient } from './problems-client'

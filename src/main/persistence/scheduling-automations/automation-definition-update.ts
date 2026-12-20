@@ -33,7 +33,7 @@ import {
   normalizeAutomationSetupDecisionForWorkspaceMode
 } from './automation-context-migration'
 import { updatedAutomationSchedule } from './automation-schedule-operations'
-import { refuseManagedOrcadHost } from '../../automations/ownership/orcad-fenced-automation'
+import { refuseManagedOrcadHost } from '../../automations/ownership/loftd-fenced-automation'
 import {
   automationProjectionContext,
   automationWorkspaceSshPin,

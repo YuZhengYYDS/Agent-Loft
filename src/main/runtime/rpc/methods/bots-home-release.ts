@@ -7,7 +7,7 @@ import {
 } from '../../../../shared/workspace/identity/workspace-scope'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { defineMethod } from '../core'
 
 /** Best-effort: an unreachable or older server keeps its link until the bot's next delete reaches it. */

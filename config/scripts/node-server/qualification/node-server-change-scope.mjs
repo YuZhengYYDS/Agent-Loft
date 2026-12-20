@@ -7,13 +7,13 @@ import { classifyNativeCompatChanges } from './node-server-native-compat-scope.m
 
 const ROOT = resolve(import.meta.dirname, '../../../..')
 const BUILD_SCRIPTS = [
-  'config/scripts/orcad-distribution/prebuilds/build-orcad-node.mjs',
-  'config/scripts/orcad-distribution/prebuilds/server-build-target.mjs',
-  'config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs',
-  'config/scripts/orcad-distribution/server-bundle/build-orcad.mjs',
-  'config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs',
-  'config/scripts/orcad-distribution/prebuilds/orcad-windows-prebuild-cache.mjs',
-  'config/scripts/orcad-distribution/prebuilds/orcad-prebuild-smoke-child.cjs',
+  'config/scripts/loftd-distribution/prebuilds/build-loftd-node.mjs',
+  'config/scripts/loftd-distribution/prebuilds/server-build-target.mjs',
+  'config/scripts/loftd-distribution/prebuilds/pinned-node-downloads.mjs',
+  'config/scripts/loftd-distribution/server-bundle/build-loftd.mjs',
+  'config/scripts/loftd-distribution/prebuilds/build-loftd-prebuilds.mjs',
+  'config/scripts/loftd-distribution/prebuilds/loftd-windows-prebuild-cache.mjs',
+  'config/scripts/loftd-distribution/prebuilds/loftd-prebuild-smoke-child.cjs',
   'config/scripts/native-build/windows/build-windows-process-tree-addon.mjs',
   'config/scripts/native-build/windows/build-windows-cli-launcher.mjs',
   'config/scripts/native-build/windows/build-windows-security-addon.mjs',
@@ -56,7 +56,7 @@ const ALWAYS_PREFIXES = [
   // These areas also contain worker paths and fixtures opened without an import.
   'src/main/persistence/',
   'src/main/sqlite/',
-  'src/main/orcad/',
+  'src/main/loftd/',
   'src/main/runtime/',
   'src/main/claude/',
   'src/main/daemon/pty-subprocess/conpty-startup-input-reader.ts',
@@ -97,7 +97,7 @@ export async function collectNodeServerInputs({ root = ROOT, entryPoints } = {})
     { createWorkspaceSourceResolver }
   ] = await Promise.all([
     import('esbuild'),
-    import('../../orcad-distribution/server-bundle/orcad-entry-build.mjs'),
+    import('../../loftd-distribution/server-bundle/loftd-entry-build.mjs'),
     import('../../workspace/source-exports/workspace-source-exports.mjs')
   ])
   const workspace = createWorkspaceSourceResolver(root)

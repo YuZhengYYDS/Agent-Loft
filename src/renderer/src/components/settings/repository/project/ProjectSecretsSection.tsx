@@ -6,7 +6,7 @@ import type {
   ProjectConfig,
   ProjectUpdateArgs
 } from '../../../../../../shared/project/project-types'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { OrcaHooks } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import { useAppStore } from '@/store/index'
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useTranslate } from '@/i18n/use-translate'

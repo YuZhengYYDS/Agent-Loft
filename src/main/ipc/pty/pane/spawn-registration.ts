@@ -2,7 +2,7 @@ import { classifyTerminalCreationFailure } from '../../../../shared/terminal/pty
 import type { PtyRegistrationClaim } from '../../../runtime/terminal/records/runtime-terminal-state-records'
 import { PaneOwnerContentionError } from './pane-spawn-operation'
 import type { Store } from '../../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import {

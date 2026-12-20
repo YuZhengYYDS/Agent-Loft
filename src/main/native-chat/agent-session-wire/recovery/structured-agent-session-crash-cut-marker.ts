@@ -19,11 +19,11 @@ import {
   isAgentSessionProviderHandleInNamespace
 } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { orcaStopCauseOfRow } from '../../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
+import { orcaStopCauseOfRow } from '../../../../shared/native-chat/transcript/continuation/native-chat-loft-stop-cut'
 import {
   isUnplannedAgentSessionOrcaStop,
   type AgentSessionOrcaStopCause
-} from '../../../../shared/agent-session/lifecycle/stopping/agent-session-orca-stop'
+} from '../../../../shared/agent-session/lifecycle/stopping/agent-session-loft-stop'
 import {
   isBackgroundTaskBlock,
   isSubagentBlock,

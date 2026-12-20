@@ -6,7 +6,7 @@ import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalItemBody
 } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { isAntigravityReconcileContextPrefix } from '../../shared/agent-session/view/messages/antigravity-orca-context-prefix'
+import { isAntigravityReconcileContextPrefix } from '../../shared/agent-session/view/messages/antigravity-loft-context-prefix'
 import {
   boundInlineText,
   type JournalPayloadLimits

@@ -9,7 +9,7 @@ import {
   WorkerThreadChildProcess
 } from '../../../worker-thread-child-process/worker-thread-child-process'
 import type * as WorkerChildModule from '../../../worker-thread-child-process/worker-thread-child-process'
-import { readOrcaChromiumProcessPids } from '../../../pty/process-retirement/orca-chromium-process-pids'
+import { readOrcaChromiumProcessPids } from '../../../pty/process-retirement/loft-chromium-process-pids'
 import {
   isWindowsProcessStartTimeAvailable,
   readWindowsProcessCreationTime,
@@ -27,7 +27,7 @@ vi.mock('node:child_process', async (importOriginal) => {
   return { ...actual, spawn: vi.fn(actual.spawn) }
 })
 // The own-Chromium guard reads Electron app metrics absent from vitest; pin them per test.
-vi.mock('../../../pty/process-retirement/orca-chromium-process-pids', () => ({
+vi.mock('../../../pty/process-retirement/loft-chromium-process-pids', () => ({
   readOrcaChromiumProcessPids: vi.fn((): ReadonlySet<number> | null => new Set())
 }))
 vi.mock('../../../windows/windows-process-table', () => ({

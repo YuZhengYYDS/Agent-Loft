@@ -6,7 +6,7 @@ import {
   managedAgentCli
 } from '../../managed-agent-cli/managed-agent-cli-registry'
 import { resolveInstalledRuntimeReleaseAsync } from '../../node-runtime/managed-runtime-release-async'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
 import { readInstalledManagedAgents } from '../../preflight/managed-agent-detection'
 import { createHash } from 'node:crypto'
 import { stat } from 'node:fs/promises'

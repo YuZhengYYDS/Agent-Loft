@@ -12,8 +12,8 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { useOrcaTeamFeatureBlocked } from '@/lib/loft-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/loft-profiles/loft-cloud-team-policy'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import {

@@ -15,7 +15,7 @@ import {
   type StoreDomainOperations
 } from './store-domain-composition'
 import type { ReadonlyAutomationRun } from '../../../shared/automations/history/automation-run'
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../shared/loft-profiles/persisted-state-types'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import { peekWorktreeMetaForHost as peekWorktreeMetaForHostOperation } from './worktree-metadata/worktree-identity-metadata'

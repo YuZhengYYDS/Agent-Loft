@@ -37,7 +37,7 @@ export const LINK_PREVIEW_IPC_CHANNELS = ['linkPreview:get'] as const
 
 export function registerLazyRareIpcHandlers(store: Store): void {
   registerLazyIpcHandleGroup(ORCA_UNINSTALL_IPC_CHANNELS, async (ipc) => {
-    const { registerOrcaUninstallHandlers } = await import('../orca-uninstall')
+    const { registerOrcaUninstallHandlers } = await import('../loft-uninstall')
     registerOrcaUninstallHandlers(store, ipc)
   })
   registerLazyIpcHandleGroup(BITBUCKET_IPC_CHANNELS, async (ipc) => {

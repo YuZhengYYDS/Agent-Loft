@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { PeerMailDeliverParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { routeBotMail } from '../messaging/bot-chat-address'
 import { botAddressReach, receivingBot } from '../messaging/bot-recipient'

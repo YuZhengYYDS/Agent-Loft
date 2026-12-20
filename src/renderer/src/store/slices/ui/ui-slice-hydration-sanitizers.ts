@@ -1,8 +1,8 @@
 import { isProjectGroupHookTrustKey } from '../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { normalizeExplorerDisplayRootByWorktree } from '../../../../../shared/file-listing/file-explorer-display-root'
 import type { AppState } from '../../types'
-import type { PersistedTrustedOrcaHooks } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
-import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { PersistedTrustedOrcaHooks } from '../../../../../shared/workspace-setup/loft-yaml-hook-types'
+import type { PersistedUIState } from '../../../../../shared/loft-profiles/persisted-ui-state-types'
 import type {
   TopLevelView,
   VisibleWorkspaceHostIds
@@ -16,7 +16,7 @@ import { isTopLevelView } from '../../../../../shared/ui-chrome/top-level-view'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { resolveVisibleWorkspaceHostIds } from '../../../../../shared/workspace-view/workspace-host-visibility'
 import { persistedUIValuesEqual } from '../../../../../shared/collections/persisted-ui-equality'
-import '../../../../../shared/orca-profiles/constants'
+import '../../../../../shared/loft-profiles/constants'
 import type { UISlice } from './ui-slice-contract'
 import { isSafePersistedRecordKey } from '../../../../../shared/agent-session/view/pane-key-timestamp-record'
 import { clampSidebarWidth } from '../../../../../shared/ui-chrome/window-chrome-ui-state'

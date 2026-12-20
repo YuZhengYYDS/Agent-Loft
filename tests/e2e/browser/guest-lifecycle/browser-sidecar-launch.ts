@@ -3,7 +3,7 @@ import { spawnProcess } from '@agent-loft/process-host'
 import { BROWSER_SIDECAR_OWNER_ENV } from '../../../../src/shared/browser/runtime/browser-sidecar-lifetime'
 import { resolveElectronExecutable } from '../../desktop/daemon-lifecycle/daemon-generation-runtime-fixture'
 import { getOrcaElectronLaunchArgs } from '../../desktop/electron-fixtures/electron-launch-args'
-import { isolatedServeProfile } from '../../remote/paired-runtime/client-hosts/orca-serve-cli-host'
+import { isolatedServeProfile } from '../../remote/paired-runtime/client-hosts/loft-serve-cli-host'
 
 // An IPC owner must be disconnectable independently of Playwright's app connection.
 export function launchOwnedBrowserForE2E(profile: string): ReturnType<typeof spawnProcess> {

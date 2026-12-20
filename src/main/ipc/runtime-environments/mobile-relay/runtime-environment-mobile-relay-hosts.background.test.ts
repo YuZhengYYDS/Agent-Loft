@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../requests/runtime-environment-transport-routing', () => ({
   callRuntimeEnvironment: mocks.call
 }))
-vi.mock('../managed-orcad/runtime-environment-managed-tunnel', () => ({
+vi.mock('../managed-loftd/runtime-environment-managed-tunnel', () => ({
   prepareManagedRuntimeRequest: mocks.prepare
 }))
 vi.mock('./relayable-runtime-environments', () => ({

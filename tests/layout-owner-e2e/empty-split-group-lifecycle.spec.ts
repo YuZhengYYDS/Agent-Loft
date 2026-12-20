@@ -7,14 +7,14 @@ import path from 'node:path'
 import type { Page } from '@stablyai/playwright-test'
 import { TEST_REPO_PATH_FILE } from './global-setup'
 import { closeElectronAppForE2E } from './helpers/electron-process-shutdown'
-import { expect, test } from './helpers/orca-app'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { expect, test } from './helpers/loft-app'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loft-restart'
 import {
   launchPackagedDesktopOnProfile,
   packagedExecutable,
   packagedExecutableMissing,
   PACKAGED_EXECUTABLE_ENV
-} from './helpers/packaged-old-orca'
+} from './helpers/packaged-old-loft'
 import { createDesktopMobilePairingOffer } from './helpers/paired-electron-client'
 import { pairMobileClient } from './helpers/paired-mobile-client'
 import { readPersistedProfileState } from './helpers/persisted-profile-state'

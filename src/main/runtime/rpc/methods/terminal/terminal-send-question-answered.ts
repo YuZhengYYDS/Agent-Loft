@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import { agentHookServer } from '../../../../agent-hooks/server/agent-hook-server'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { TerminalSend } from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'
 import {
   isAskUserQuestionTool,

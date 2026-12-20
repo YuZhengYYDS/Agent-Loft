@@ -14,20 +14,20 @@ import {
   prepareRuntimeEnvironmentSshAccessLink,
   prepareRuntimeEnvironmentSshAccessUnlink
 } from '../../../shared/remote-runtime/host-store/runtime-environment-ssh-access-store'
-import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-orcad-ssh-owner'
+import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
-import { requireManagedOrcadInfrastructure } from '../../managed-server/lifecycle/orcad-managed-runtime-context'
+import { requireManagedOrcadInfrastructure } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
 import {
   closeOrcadManagedTunnel,
   ensureOrcadManagedTunnel,
   startOrcadManagedTunnel
-} from '../../managed-server/lifecycle/orcad-managed-tunnel'
+} from '../../managed-server/lifecycle/loftd-managed-tunnel'
 import { verifyRuntimeEnvironmentSshTunnel } from './runtime-ssh-access-verification'
 import { fingerprintRuntimeSshTarget } from './runtime-ssh-target-fingerprint'
-import { orcadTargetBlockerMessage } from '../targets/ssh-target-orcad-claims'
-import { dependentStateSummary } from '../targets/ssh-target-orcad-dependents'
-import type { OrcadMigrationBlocker } from '../../../shared/orcad-migration/orcad-migration-preflight'
+import { orcadTargetBlockerMessage } from '../targets/ssh-target-loftd-claims'
+import { dependentStateSummary } from '../targets/ssh-target-loftd-dependents'
+import type { OrcadMigrationBlocker } from '../../../shared/loftd-migration/loftd-migration-preflight'
 
 type TargetClaims = ReturnType<typeof requireManagedOrcadInfrastructure>['claims']
 

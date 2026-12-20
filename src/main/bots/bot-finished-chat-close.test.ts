@@ -6,7 +6,7 @@ import type { Automation } from '../../shared/automations/automation-definition'
 import {
   formatOrcaSessionAddress,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+} from '../../shared/agent-session/identity/loft-session-address'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   createQueuedMessageTestRig,

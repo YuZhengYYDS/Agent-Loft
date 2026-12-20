@@ -16,7 +16,7 @@ import { setRuntimeBrowserCommandsFactory } from '../../browser/installation/run
 import { invalidateWorktreeCatalogForRepo } from '../../../workspaces/catalog/repo-worktree-catalog-owner'
 import { setWorktreeCatalogRouteResolver } from '../../../workspaces/catalog/repo-worktree-catalog-route'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { RuntimeResolvedWorktreeCache } from './runtime-resolved-worktree-cache'
 import type { ResolvedWorktree } from './runtime-worktree-path-identity'
 

@@ -4,7 +4,7 @@ import { getDefaultRepoHookSettings } from '../../shared/workspace-setup/repo-ho
 import {
   withOrcaHookRepoAlwaysTrusted,
   withOrcaHookScriptConfirmed
-} from '../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+} from '../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 import {
   checkCreatedWorktreeSetupTrust,
   hashOrcaHookTrustContent

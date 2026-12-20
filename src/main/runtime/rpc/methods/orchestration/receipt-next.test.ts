@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { orchestrationReader } from '../../../orchestration/db/reader-worker/orchestration-reader-client'
 import { withRunCheckNext } from './receipt-next'
 

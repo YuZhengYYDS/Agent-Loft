@@ -1,4 +1,4 @@
-import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
+import { isOrcaWindowForegroundFocused } from '@/attention/loft-window-foreground-focus'
 
 export type WindowVisibilityIntervalTimer = ReturnType<typeof setInterval>
 export type WindowVisibilityJitterTimer = ReturnType<typeof setTimeout>

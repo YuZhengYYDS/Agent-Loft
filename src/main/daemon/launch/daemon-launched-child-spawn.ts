@@ -21,7 +21,7 @@ import {
 import {
   buildOrcaInternalChildArgs,
   resolveOrcaInternalChildName
-} from '../../../shared/runtime/orcad-internal-child'
+} from '../../../shared/runtime/loftd-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { hostMallocTunablesDaemonEnv } from '../../memory/host-malloc-tunables'
 import {

@@ -5,7 +5,7 @@ import {
   findOrcaDispatchTaskMarkerIndex,
   getOrcaDispatchBriefPointerDispatchId,
   ORCA_DISPATCH_STATUS_TASK_MARKER
-} from '../../orchestration/workers/orca-dispatch-status-prompt'
+} from '../../orchestration/workers/loft-dispatch-status-prompt'
 
 const ORCA_DISPATCH_TASK_MARKER = ORCA_DISPATCH_STATUS_TASK_MARKER
 const ORCA_DISPATCH_TASK_ID_MARKER = 'Your task ID is:'

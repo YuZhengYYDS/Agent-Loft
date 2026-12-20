@@ -1,7 +1,7 @@
 /** The notice writer for every question a taker holds: bot questions tell their asking agent, and
  *  worker asks tell their worker, here or on the paired computer that runs it. */
 
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import type { QuestionNoticeWriter } from '../../../../orchestration/mailbox/questions/question-reconcile'
 import type { ChatStateReader } from '../../../../../native-chat/agent-session-wire/observations/chat-turn-running'
 import { botQuestionNotices } from './bot-question-notices'

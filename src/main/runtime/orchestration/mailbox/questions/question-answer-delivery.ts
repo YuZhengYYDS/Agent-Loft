@@ -1,5 +1,5 @@
-import { MAILBOX_BINDINGS_SQL } from '../../db/orca-session-address-sql'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import { MAILBOX_BINDINGS_SQL } from '../../db/loft-session-address-sql'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 
 type QuestionState = {

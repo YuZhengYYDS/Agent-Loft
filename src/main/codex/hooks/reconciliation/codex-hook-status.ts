@@ -29,7 +29,7 @@ import {
   readKnownOrcaHashes,
   getRealHomeCodexHookHome,
   type CodexHookHome
-} from '../../trust/hooks/codex-hook-orca-approvals'
+} from '../../trust/hooks/codex-hook-loft-approvals'
 import type { CodexHookAnswer } from '../../trust/hooks/codex-hook-trust-derivation'
 import { readKnownCodexHookAnswer } from '../../trust/hooks/codex-hook-hash-lookup'
 import { resolveCodexHookStatusHome } from './codex-hook-reconcile'

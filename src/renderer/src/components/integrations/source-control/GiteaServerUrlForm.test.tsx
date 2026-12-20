@@ -6,7 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
 import { GiteaServerUrlForm } from './GiteaServerUrlForm'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loft-profiles/constants'
 
 const mocks = vi.hoisted(() => ({
   callRuntimeRpc: vi.fn(),

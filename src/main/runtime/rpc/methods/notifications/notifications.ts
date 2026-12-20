@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { createNotificationStreamFilter } from './notification-stream-policy'
 import { defineStreamingMethod, defineMethod, type RpcContext } from '../../core'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import {
   NotificationGetMissedSinceParams,
   NotificationPushCoverageParams,

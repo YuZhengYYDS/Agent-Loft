@@ -12,12 +12,12 @@ import { LarkHostService } from '../../../lark/lark-host-service'
 import { LarkRestClient } from '../../../lark/lark-rest-client'
 import { LarkStateStore } from '../../../lark/lark-state-store'
 import type { RpcContext } from '../core'
-import { ORCA_CLOUD_LARK_CONNECTOR_FLAG } from '../../../../shared/orca-profiles/orca-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/orca-profiles/orca-profiles'
+import { ORCA_CLOUD_LARK_CONNECTOR_FLAG } from '../../../../shared/loft-profiles/loft-cloud-capabilities'
+import { createDefaultLocalOrcaProfile } from '../../../../shared/loft-profiles/loft-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
-} from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import { BOT_LARK_METHODS } from './bots-lark'
 
 const APP_ID = 'cli_a1b2c3d4e5f60001'

@@ -2,12 +2,12 @@
 import {
   parseOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/loft-session-address'
 import { isBackgroundWakeSender } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
 import type { OrchestrationSessionCaller } from '../../addressing/orchestration-caller-identity'
-import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-orca-session-id'
+import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-loft-session-id'
 import type { OrchestrationDb } from '../../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-loft-session'
 
 /** A send that may go as the background-wake sender: a question or status, only to the caller's own
  *  chat, the Run it coordinates, or its own Dispatch. Anything else keeps the caller's own name. */

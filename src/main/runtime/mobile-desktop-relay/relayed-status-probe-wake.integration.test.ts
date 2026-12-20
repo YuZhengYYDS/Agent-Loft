@@ -19,7 +19,7 @@ import {
   noteWslHostIdleStop,
   wakeWslHostAfterIdleStop
 } from '../../wsl/host-lifecycle/wsl-host-idle-stop'
-import type { WslOrcadConnection } from '../../wsl/orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../../wsl/loftd/wsl-loftd-connection-types'
 import { phoneWakeFor, WslHostPhoneGate } from '../../wsl/host-lifecycle/wsl-host-phone-reach'
 import type { RpcRequest } from '../rpc/core'
 import type { AuthenticatedMobileSocket } from '../rpc/mobile/mobile-socket-wiring'

@@ -6,7 +6,7 @@ import { freezePublishedWorkspaceSession } from '../../../persistence/restoring-
 import { makePaneKey, parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { Store } from '../../../persistence/loading-store/store'
 import { retireTerminalSurfaceFromPersistence } from '../../../runtime/terminal/surface/mobile-session-terminal-persistence-retirement'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import type { IPtyProvider, PtySpawnOptions } from '../../../providers/pty/provider-contract'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import { getPtySshConnectionId } from '../provider/registry'

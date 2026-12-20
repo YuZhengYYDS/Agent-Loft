@@ -14,7 +14,7 @@ import {
 } from './opencode-credential-backend'
 
 const profile = vi.hoisted(() => ({ directory: '' }))
-vi.mock('../../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../../loft-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => profile.directory
 }))
 

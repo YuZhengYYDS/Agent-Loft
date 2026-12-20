@@ -6,7 +6,7 @@ import type { SshConnectionManager } from '../../ssh/connection/ssh-connection-m
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import { registerSshBrowseHandler } from './ssh-browse'
 import { submitCredential } from './ssh-passphrase'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { connectInFlight } from './ssh-connect-attempt-registry'
 import { registerPlainSshTerminalHandlers } from './plain-ssh-terminal-handlers'
 import { connectionManager } from './ssh-ipc-context'

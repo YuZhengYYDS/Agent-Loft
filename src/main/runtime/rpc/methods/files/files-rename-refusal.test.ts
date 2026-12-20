@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { renameLocalPathSerializedByDestination } from '../../../../filesystem/destination-serialized-local-rename'
 import { FILE_WRITE_REFUSED_CODE } from '../../../../../shared/file-write/file-write-disk-precondition'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { FILE_MUTATION_METHODS } from './files-mutation-methods'
 

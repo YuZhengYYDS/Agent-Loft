@@ -24,14 +24,14 @@ import {
   toWslHostStatus
 } from './wsl-host-connection-record'
 import { sameWslDistro, wslHostRunRefusal } from './wsl-host-add-admission'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
 import { addOrKeepWslHost } from './wsl-host-registration'
 import { connectWslHostForUser } from './wsl-host-user-connect'
 import { WslHostStatusBoard } from './wsl-host-status-board'
 import { withWslHostIds } from './wsl-host-records'
 import { wslHolderKeepPolicy } from './wsl-orphan-holder-release'
 import { removeWslHostServer } from './wsl-host-removal'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
+import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
 
 export class WslHostService {
   private connector: WslHostConnector | null = null

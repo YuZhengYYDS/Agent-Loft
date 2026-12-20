@@ -13,7 +13,7 @@ import type { SshPendingPtyKill } from '../../../../shared/remote-runtime/ssh/ss
 import type { SshRemotePtyLease } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { SshConnection } from '../../connection/ssh-connection'
 import { waitForSentinel } from '../handshake/ssh-relay-sentinel'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import { LegacyRelayClient, legacyRelayBridgeClientId } from './legacy-relay-client'
 import { createLegacyRelayCliServer } from '../cli/legacy-relay-cli-server'
 import { listLegacyRelayEndpoints, posixEndpointExited } from '../endpoints/legacy-relay-endpoints'

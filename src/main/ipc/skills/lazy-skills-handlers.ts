@@ -1,6 +1,6 @@
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { withSkillIpcRegistrar } from './skill-ipc-main-window'
 
 const SKILLS_IPC_CHANNELS = [

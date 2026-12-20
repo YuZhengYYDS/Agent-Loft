@@ -15,7 +15,7 @@ import {
   type RuntimeTerminalFitHandlers
 } from '../ipc/runtime-terminal-fit-handlers'
 import { setRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 
 type PtyInvokeListener = Parameters<PtyIpcSurface['handle']>[1]
 type PtyOnListener = Parameters<PtyIpcSurface['on']>[1]

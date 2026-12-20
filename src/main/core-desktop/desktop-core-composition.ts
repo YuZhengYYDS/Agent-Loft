@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { getOwnedAgentBrowserSocketDirectory } from '../browser/agent-browser/helper-process/agent-browser-process-environment'
 import type { DesktopCore } from './desktop-core'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
 import type { RpcDispatcher } from '../runtime/rpc/dispatcher'
 import {

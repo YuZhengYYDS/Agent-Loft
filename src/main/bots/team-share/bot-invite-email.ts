@@ -3,7 +3,7 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import { randomUUID } from 'node:crypto'
 import * as z from 'zod'
-import { OrcaCloudRequestError } from '../../orca-profiles/cloud-auth/profile-cloud-client'
+import { OrcaCloudRequestError } from '../../loft-profiles/cloud-auth/profile-cloud-client'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 const INVITE_TIMEOUT_MS = 15_000

@@ -30,12 +30,12 @@ import { LayoutCommandPersistence } from '../terminal-topology/layout-command-pe
 import { SshProfileOperations } from './ssh-state/ssh-profile-operations'
 import { RetiredWorktreeNamePersistence } from './project-catalog/retired-worktree-name-persistence'
 import { SshLeaseRecoveryOperations } from './ssh-state/ssh-lease-recovery-operations'
-import { OrcadSourceExportPersistence } from '../migrating-orcad-catalog/source/catalog/orcad-source-export'
-import { OrcadCatalogImportPersistence } from '../migrating-orcad-catalog/orcad-catalog-import'
+import { OrcadSourceExportPersistence } from '../migrating-loftd-catalog/source/catalog/loftd-source-export'
+import { OrcadCatalogImportPersistence } from '../migrating-loftd-catalog/loftd-catalog-import'
 import { areHostBotsEnabled } from '../../bots/bot-team-policy'
 import { botOfHomeWorkspace } from '../../../shared/bots/bot-homes'
 import { botHome } from '../../../shared/bots/bot-home-of'
-import { OrcadMigrationBlobInstallPersistence } from '../migrating-orcad-catalog/blob-transfer/orcad-migration-blob-install-persistence'
+import { OrcadMigrationBlobInstallPersistence } from '../migrating-loftd-catalog/blob-transfer/loftd-migration-blob-install-persistence'
 
 export type StoreDomainOperations = WriteSchedulingOperations &
   PrimaryStateWriteOperations &

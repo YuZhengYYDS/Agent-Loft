@@ -3,7 +3,7 @@ import type {
   NativeChatToolCallBlock,
   NativeChatToolResultBlock
 } from '../native-chat-types'
-import { isNativeChatOrcaCard } from '../native-chat-orca-card'
+import { isNativeChatOrcaCard } from '../native-chat-loft-card'
 import { isWordlessProviderFrameBlock } from './notices/native-chat-provider-frame-summary'
 import { pairToolBlocks, type NativeChatToolPair } from '../tools/native-chat-tool-pairs'
 import { formatToolInputPreview } from '../tools/native-chat-tool-summary'

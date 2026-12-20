@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultUIState } from '../../../../shared/orca-profiles/constants'
-import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
-import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'
+import { getDefaultUIState } from '../../../../shared/loft-profiles/constants'
+import type { OrcaProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
+import type { PersistedUIState } from '../../../../shared/loft-profiles/persisted-ui-state-types'
 import { useAppStore } from '../../store/index'
 import { UnexpectedSignoutCard } from './UnexpectedSignoutCard'
 

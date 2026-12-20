@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import { refuseUnmatchedWorkerSelector } from '../worker-start-selector-refusal'
 import { isPeerCaller } from '../../../../../../orchestration/addressing/orchestration-caller-identity'
@@ -8,8 +8,8 @@ import type {
   OrchestrationPartyIdentity as OrchestrationParty
 } from '../../../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
-import type { OrcaSessionId } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
-import { formatOrcaSessionAddress } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
+import type { OrcaSessionId } from '../../../../../../../../shared/agent-session/identity/loft-session-address'
+import { formatOrcaSessionAddress } from '../../../../../../../../shared/agent-session/identity/loft-session-address'
 import {
   admitChatAssignee,
   chatAssigneeOf,

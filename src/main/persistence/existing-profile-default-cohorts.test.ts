@@ -16,7 +16,7 @@ import {
   writeDataFile,
   writePersistedStateJson
 } from './persistence-test-harness'
-import { profileStateDatabaseFile } from '../../shared/orca-profiles/profile-state-storage-paths'
+import { profileStateDatabaseFile } from '../../shared/loft-profiles/profile-state-storage-paths'
 import { openProfileStateDatabase } from './profile-state/database/profile-state-database'
 import { readProfileStateRevision } from './profile-state/database/profile-state-revision'
 import { writeProfileStateDomains } from './profile-state/documents/profile-state-domain-writes'
@@ -25,8 +25,8 @@ import {
   updateAgentHookSettingsFromProfileState,
   updateAgentHookSettingsInProfileState
 } from './profile-state/offline-access/profile-state-offline-settings'
-import { initializeNewOrcaProfileState } from '../orca-profiles/storage/new-profile-state'
-import { getOrcaProfileDataFile } from '../orca-profiles/profile-storage-paths'
+import { initializeNewOrcaProfileState } from '../loft-profiles/storage/new-profile-state'
+import { getOrcaProfileDataFile } from '../loft-profiles/profile-storage-paths'
 import { Store } from './loading-store/store'
 
 vi.mock('electron', () => ({

@@ -2,7 +2,7 @@ import {
   teamDisablesUpdatesFor,
   teamRequiresMinimumUpdateFor,
   type OrcaCloudTeamPolicy
-} from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+} from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import type { AutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
 
 export type AutomaticUpdatesSettingState = {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import { managesUpdates } from '../../shared/orca-profiles/orca-cloud-team-policy'
+import { managesUpdates } from '../../shared/loft-profiles/loft-cloud-team-policy'
 import {
   agentCliUpdateSettingsForMode,
   effectiveAgentCliUpdateMode,
@@ -12,7 +12,7 @@ import {
   getActivePolicyRefreshState,
   getActiveTeamCapabilities,
   isActiveManagedAuthBlocked
-} from '../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../loft-profiles/cloud-auth/active-team-capabilities'
 import { profileStateWriterFailureOutcome } from '../persistence/profile-state/writer/profile-state-writer-errors'
 import type { Store } from '../persistence/loading-store/store'
 import {

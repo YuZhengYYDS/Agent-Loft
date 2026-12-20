@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, beforeEach, afterEach, expect, it, vi } from 'vitest'
 import * as durable from '../../shared/secure-storage/secure-file-async-write'
-import { getDefaultSettings } from '../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../shared/loft-profiles/constants'
 import type { Store } from '../persistence/loading-store/store'
 import { createAgentCliAutoUpdate } from './agent-cli-auto-update'
 import {
@@ -41,7 +41,7 @@ let root: string
 let mode: 'member' | 'off' | 'auto' | 'remind' | 'pending'
 let generation = 0
 let invalidate: (() => void) | undefined
-vi.mock('../orca-profiles/profile-storage-paths', () => ({ getProfileUserDataPath: () => root }))
+vi.mock('../loft-profiles/profile-storage-paths', () => ({ getProfileUserDataPath: () => root }))
 vi.mock('./agent-cli-update-service', () => ({ runAgentCliUpdate: run }))
 vi.mock('./agent-cli-own-install', () => ({ findOwnAgentCli: find }))
 vi.mock('./agent-cli-auto-update-admission', () => ({ isAgentCliAutoUpdateEligible: eligible }))
@@ -52,7 +52,7 @@ vi.mock('../claude/managed-runtime/claude-managed-runtime', () => ({
   CLAUDE_MANAGED_RUNTIME: { pinWithFreshness: pin },
   claudeUpdateChannel: async () => 'stable'
 }))
-vi.mock('../orca-profiles/cloud-auth/active-team-capabilities', () => ({
+vi.mock('../loft-profiles/cloud-auth/active-team-capabilities', () => ({
   getActiveAgentCliPolicy: () => mode,
   captureAgentCliPolicy: () => generation,
   onTeamCapabilitiesInvalidated: (listener: () => void) => {

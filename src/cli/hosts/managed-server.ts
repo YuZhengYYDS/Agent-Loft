@@ -6,12 +6,12 @@ import type {
   OrcadManagedRollbackResult,
   OrcadManagedRuntimeStatus,
   OrcadManagedStopResult
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
   ORCAD_RECOVERY_CHANGED_STATE_CODE,
   isOrcadUncountedTerminalsDeferral,
   isOrcadUpdateChatsDeferral
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import { MANAGED_SERVER_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/host-runtime-capabilities'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'

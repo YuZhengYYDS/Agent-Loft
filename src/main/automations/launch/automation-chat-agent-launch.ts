@@ -2,7 +2,7 @@ import { automationCanonicalLaunchSetup } from '../../../shared/automations/laun
 import { automationLaunchInputs } from '../../../shared/automations/launch/automation-launch-choices'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { launchAgentOnHost } from '../../runtime/rpc/methods/agent-launch/agent-launch'
 import { reuseAutomationChat } from './automation-chat-session-reuse'
 import { AutomationLaunchWithdrawnError, type AutomationLaunchGate } from './automation-launch-gate'

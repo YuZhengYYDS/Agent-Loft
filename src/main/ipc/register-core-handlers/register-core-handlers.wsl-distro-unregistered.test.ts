@@ -73,7 +73,7 @@ vi.mock('../ui', () => ({
 }))
 vi.mock('../emulator/lazy-emulator-handlers', () => ({ registerLazyEmulatorHandlers: vi.fn() }))
 vi.mock('../lazy-speech-handlers', () => ({ registerLazySpeechHandlers: vi.fn() }))
-vi.mock('../profiles/orca-profiles', () => ({ registerOrcaProfileHandlers: vi.fn() }))
+vi.mock('../profiles/loft-profiles', () => ({ registerOrcaProfileHandlers: vi.fn() }))
 vi.mock('../accounts/lazy-codex-accounts-handlers', () => ({
   registerLazyCodexAccountHandlers: vi.fn()
 }))

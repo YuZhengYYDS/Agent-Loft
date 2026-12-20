@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AiVaultSearchStatus } from '../../../../shared/ai-vault/search/ai-vault-search-types'
-import { createOrcaI18n } from '../../../../shared/i18n/orca-i18n-instance'
+import { createOrcaI18n } from '../../../../shared/i18n/loft-i18n-instance'
 import { sessionSearchStatusDetails } from './session-search-status'
 
 function degradedStatus(filesFailed: number, degradedRootCount: number): AiVaultSearchStatus {

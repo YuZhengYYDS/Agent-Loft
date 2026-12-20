@@ -58,7 +58,7 @@ vi.mock('electron', async () => {
   }
 })
 
-vi.mock('../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../loft-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => userDataPath
 }))
 

@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from '../loft-profiles/LoftSignInProgress'
 import { relayClockSkewMessage } from './relay-clock-skew-message'
 import { relaySignInPrompt } from './relay-sign-in-prompt'
 

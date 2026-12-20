@@ -1,7 +1,7 @@
 import { BrowserWindow, type WebContents } from 'electron'
 import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
 import type { WorkspaceIdentity } from '../../../shared/window-ownership/window-claims'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { workspaceIdentityFor } from '../../runtime/window-ownership/workspace-identity-resolution'
 import {
   appWindowByKey,

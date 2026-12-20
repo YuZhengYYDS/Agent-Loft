@@ -3,7 +3,7 @@ import { afterEach, expect, it } from 'vitest'
 import { setRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 import type { RuntimeNotifier } from '../../client/events/runtime-notifier-contract'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 
 const REPO = { id: 'repo', path: '/repo', displayName: 'repo', badgeColor: 'blue', addedAt: 1 }
 const WORKTREE_ID = 'repo::/scan'

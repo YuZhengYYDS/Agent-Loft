@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountWorker } from '../declarative/testing/testing-worker'
 import { createMockHost } from '../declarative/testing/testing-host'
-import type { PluginWorkerOrcaApi } from './plugin-worker-orca-api'
+import type { PluginWorkerOrcaApi } from './plugin-worker-loft-api'
 
 describe('commands.register', () => {
   it('lets only the current registration dispose a re-registered command', async () => {

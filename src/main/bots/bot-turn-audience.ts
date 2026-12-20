@@ -1,10 +1,10 @@
 // Whom a bot chat's turns are for, from Orca's acting-for record: the one place that decides what of
 // the owner's a turn hears, and who it is told is asking.
-import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
 import type { BotAgent } from '../../shared/bot-types'
 import { actsForOwner, type BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import { inlineUntrusted, quotedFor } from '../../shared/quoted-text-fence'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   readBotConversationActsFor,
   type BotConversationActsForSources

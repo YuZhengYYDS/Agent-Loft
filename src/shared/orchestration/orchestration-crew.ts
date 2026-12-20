@@ -1,7 +1,7 @@
 import * as z from 'zod'
 import { isPublicOrchestrationAddress } from './mailbox/orchestration-agent-reference'
 import { WorkerApprovalPayloadSchema } from './approvals/worker-approval-payload'
-import { parseOrcaSessionAddress } from '../agent-session/identity/orca-session-address'
+import { parseOrcaSessionAddress } from '../agent-session/identity/loft-session-address'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 export const CrewParty = lazyZodSchema(() => z.string().refine(isPublicOrchestrationAddress))

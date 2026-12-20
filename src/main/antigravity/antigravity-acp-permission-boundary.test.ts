@@ -5,7 +5,7 @@ import { AcpStructuredOptions } from '../acp/options/acp-structured-options'
 import { acpStructuredPermissionHandler } from '../acp/requests/acp-structured-permission-handler'
 import { HERMES_LAUNCH_SPEC } from '../hermes/hermes-acp-launch-spec'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
-import { antigravityAgyOrcaAccountHome } from './antigravity-agy-orca-home'
+import { antigravityAgyOrcaAccountHome } from './antigravity-agy-loft-home'
 
 const context = { id: 1, signal: new AbortController().signal }
 const AUTO = { outcome: { outcome: 'selected', optionId: 'allow' } }

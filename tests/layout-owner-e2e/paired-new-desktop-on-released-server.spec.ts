@@ -13,14 +13,14 @@ import type {
 } from '../../src/shared/terminal/runtime/runtime-terminal-contracts'
 import { LAYOUT_INTENTS_RUNTIME_CAPABILITY } from '../../src/shared/workspace-layout/published-layout/layout-intents-capability'
 import { toHostSessionTabId } from '../../src/shared/workspace-layout/terminal-surface-id'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loft-app'
 import { readSessionTabs } from './helpers/layout-compat-baseline'
 import {
   launchPackagedServeHost,
   packagedExecutable,
   packagedExecutableMissing,
   PACKAGED_EXECUTABLE_ENV
-} from './helpers/packaged-old-orca'
+} from './helpers/packaged-old-loft'
 import { isFrameDrawn } from './helpers/paired-desktop-server-layout'
 import { waitForWorktree } from './helpers/paired-desktop-server-terminal-tab'
 import {

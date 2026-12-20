@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../shared/loft-profiles/constants'
 import {
   MAIN_WINDOW_KEY,
   WINDOW_OWNERSHIP_PAYLOAD_VERSION,

@@ -12,7 +12,7 @@ import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-di
 import {
   isOrcaJournalSessionPath,
   splitOrcaJournalSessionPath
-} from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+} from '../../../shared/ai-vault/session-display/loft-journal-session-path'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { agentArgTerminatorIndex } from '../../../shared/agent-session/options/launch/agent-session-option-agent-args'
 import type { AgentSessionConversationKeys } from '../../runtime/agent-session/records/agent-session-conversation-key-index'

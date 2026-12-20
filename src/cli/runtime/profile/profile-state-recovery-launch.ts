@@ -6,13 +6,13 @@ import {
   profileStateRecoveryResponseSchema,
   type ProfileStateRecoveryRequest,
   type ProfileStateRollbackResult
-} from '../../../shared/orca-profiles/profile-state-recovery-command'
+} from '../../../shared/loft-profiles/profile-state-recovery-command'
 import {
   getExecutableAppArgs,
   resolveAppChildCwd,
   resolveForegroundOrcaExecutable,
   appLaunchEnv
-} from '../orca-app-executable'
+} from '../loft-app-executable'
 import { RuntimeClientError } from '../connection/types'
 import { canStartOrcaServer } from '../app-launch/serve-app-launcher'
 

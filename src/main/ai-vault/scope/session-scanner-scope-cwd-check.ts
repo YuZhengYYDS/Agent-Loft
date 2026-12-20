@@ -1,5 +1,5 @@
 import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
 import type { createAiVaultScopeCwdMatcher } from '../../../shared/ai-vault/scanning/ai-vault-scope-cwd-match'
 import {
   lookupSessionScopeCwds,

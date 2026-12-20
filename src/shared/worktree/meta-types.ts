@@ -1,6 +1,6 @@
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { TaskSourceContext } from '../work-items/task-source-context'
-import type { EphemeralVmCheckoutMode } from '../workspace-setup/orca-yaml-hook-types'
+import type { EphemeralVmCheckoutMode } from '../workspace-setup/loft-yaml-hook-types'
 import type {
   AutomationWorkspaceProvenance,
   CliWorkspaceProvenance,
@@ -13,7 +13,7 @@ import type {
   WorkspaceStatus
 } from './types'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
-import type { OrcaWorkspaceLayout } from './paths/orca-workspace-layout'
+import type { OrcaWorkspaceLayout } from './paths/loft-workspace-layout'
 import type { DiffComment, MobileDiffReviewState } from '../file-review/diff-comment-types'
 import type { SmartTier } from '../sidebar-list/sorting/sort-stamps'
 import type { ExternalConversationLink } from '../connectors/external-conversation-link'

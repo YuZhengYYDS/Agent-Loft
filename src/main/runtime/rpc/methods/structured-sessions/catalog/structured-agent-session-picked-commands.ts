@@ -9,7 +9,7 @@ import {
 } from '../../../../../native-chat/agent-session-wire/operations/structured-agent-session-provider-handoff'
 import { AT_REST_COMMANDS_READ_BUDGET_MS } from '../../../../../native-chat/agent-session-wire/options/at-rest-command-catalog'
 import { foundAgentSessionRecord } from '../../../../agent-session/records/agent-session-record-founding'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 
 /** A draft pick has no live session yet. Only the folder carries over to its catalog. */
 export async function readPickedAgentCommands(

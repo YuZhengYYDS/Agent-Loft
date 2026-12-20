@@ -1,7 +1,7 @@
 import React from 'react'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useOrcaWindowForegroundFocused } from '@/attention/use-orca-window-foreground-focused'
+import { useOrcaWindowForegroundFocused } from '@/attention/use-loft-window-foreground-focused'
 import { selectRailPageHidesWorkspaceList } from '@/components/app-rail/app-rail-layout'
 import { LEGACY_STORAGE_WORKSPACE_BOARD_MOVED_HINT_SEEN_V1 } from '../../../../../shared/legacy/orca-persisted-names'
 

@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loft-profiles/constants'
 import {
   automaticAccountSwitchAfter,
   dismissAutomaticAccountSwitchCuts
@@ -24,7 +24,7 @@ import { acpStructuredAgentDefinition } from '../../../../acp/session/acp-struct
 import { structuredAgentsDeclaringNothing } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
 import { readTestJournalSnapshot } from '../../../agent-session-journal/journal-observation.test-support'
 import { readSavedUsageLimitCut } from '../../recovery/structured-agent-session-usage-limit-chain'
-import { createAutomaticSwitchNoteWriter } from '../../structured-agent-session-orca-note'
+import { createAutomaticSwitchNoteWriter } from '../../structured-agent-session-loft-note'
 import {
   HOST_TEST_NOW as NOW,
   HOST_TEST_SESSION as SESSION

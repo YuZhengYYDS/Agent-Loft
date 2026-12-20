@@ -1,5 +1,5 @@
 import 'smol-toml'
-import '../../orca-profiles/constants'
+import '../../loft-profiles/constants'
 import '../../source-control/ai/settings/source-control-ai-recipe-save'
 import '../../source-control/ai/source-control-ai-operation-policy'
 import '../../source-control/ai/recipes/source-control-action-launch-preferences'

@@ -1,7 +1,7 @@
 import { observeLinearIssueRead } from '@/store/slices/linear/linear-issue-read-lifecycle'
 import { linearIssueReadError } from '@/lib/work-items/linear/linear-read-error'
 import { taskProviderErrorText } from '@/lib/work-items/task-provider-error-copy'
-import type { TaskPageLinearInOrcaEffectsModel } from '../issues/use-task-page-linear-in-orca-effects'
+import type { TaskPageLinearInOrcaEffectsModel } from '../issues/use-task-page-linear-in-loft-effects'
 import { useEffect } from 'react'
 
 import { LINEAR_ITEM_LIMIT } from '../../task-page-source-context'

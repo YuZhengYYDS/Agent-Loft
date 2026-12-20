@@ -3,7 +3,7 @@ import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-
 import { callerLaunchSource } from '../../../../agent-launch/agent-started-telemetry'
 import type { z } from 'zod'
 import { resolveRuntimeNavigationTarget } from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import {
   hostQualifiedRepoSelector,
   type RuntimeRepoSelector

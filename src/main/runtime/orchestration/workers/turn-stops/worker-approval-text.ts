@@ -1,6 +1,6 @@
 /** What a coordinator is told about a worker's permission prompt: who may answer, and how it closed. */
 import type { WorkerApprovalPayload } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
-import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import { replaceWrappedDispatchCapabilities } from '../../terminal-authority/views/worker-terminal-redaction'
 
 /** A helper's prompt is held from the worker's terminal: Claude shows it there only after Orca lets go. */

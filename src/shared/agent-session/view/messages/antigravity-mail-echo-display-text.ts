@@ -3,7 +3,7 @@
 
 import { isQuietBotResult, stripQuietBotMarker } from '../../../bot-quiet-result'
 import { collapseRepeatedReplyPrefixes } from '../../../orchestration/mailbox/reply-subject'
-import { stripAntigravityOrcaContextPrefix } from './antigravity-orca-context-prefix'
+import { stripAntigravityOrcaContextPrefix } from './antigravity-loft-context-prefix'
 import {
   METADATA_CLOSE,
   METADATA_OPEN,

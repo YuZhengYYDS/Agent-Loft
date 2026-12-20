@@ -14,7 +14,7 @@ import {
 } from './appimage/appimage-extracted-root'
 import { isAppImageStableLauncherReady } from './appimage/appimage-stable-launcher'
 import { CliPathRegistration } from './command-paths/cli-path-registration'
-import { removeLinuxBareOrcaDispatcher } from './launchers/linux-bare-orca-dispatcher'
+import { removeLinuxBareOrcaDispatcher } from './launchers/linux-bare-loft-dispatcher'
 
 export class CliInstaller extends CliPathRegistration {
   isAppImageRegistrationOwnedBySibling(status: CliInstallStatus): boolean {

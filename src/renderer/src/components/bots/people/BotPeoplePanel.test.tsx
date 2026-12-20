@@ -31,7 +31,7 @@ const hostAccount = vi.hoisted(
     current: { state: 'signed-in', email: 'jo@acme.co', displayName: 'Jo Kim' }
   })
 )
-vi.mock('@/lib/bot-host-orca-account', () => ({
+vi.mock('@/lib/bot-host-loft-account', () => ({
   useBotHostOrcaAccount: () => hostAccount.current,
   useBotHostOnOwnAccount: () => true
 }))

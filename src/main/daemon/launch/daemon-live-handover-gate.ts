@@ -1,7 +1,7 @@
 import { constants as fsConstants } from 'node:fs'
 import { copyFile, readFile, rename, stat, unlink } from 'node:fs/promises'
 import type { RustNativeDaemonLaunchDetail } from '../../../shared/telemetry/schemas/telemetry-daemon-runtime-event-schemas'
-import { orcadCandidateUncommitted } from '../../orcad/host-lifecycle/orcad-supervisor-channel'
+import { orcadCandidateUncommitted } from '../../loftd/host-lifecycle/loftd-supervisor-channel'
 import { resolveDetachedRustPtyHostEndpoint } from '../../pty/rust-pty-host/rust-pty-host-endpoint'
 import { parseDaemonPidFile } from '../endpoint/identity/daemon-pid-file-parse'
 import {

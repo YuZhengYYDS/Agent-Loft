@@ -31,7 +31,7 @@ import { isQuietAssistantRow, rootAssistantProse } from './structured-agent-sess
 import { tookOverPrompt } from '../../native-chat/took-over-notice'
 import { BOT_CREATED_STATUS_LABEL } from '../../bot-created-kickoff'
 import { stripQuietBotMarker } from '../../bot-quiet-result'
-import { antigravityUserDisplayText } from '../view/messages/antigravity-orca-context-prefix'
+import { antigravityUserDisplayText } from '../view/messages/antigravity-loft-context-prefix'
 
 export { rootAssistantProse }
 

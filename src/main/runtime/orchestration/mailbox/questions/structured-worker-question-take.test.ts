@@ -5,7 +5,7 @@ import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
 import { callerMailTaker, getQuestionTaker } from '../../db/messages/mail-taker'
 import { sessionPartyFromWorkerIdentity } from '../../addressing/orchestration-party'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { reconcileQuestions } from './question-reconcile'
 import { readQuestionPartyFacts, type QuestionPartyReads } from './question-party-facts'
 

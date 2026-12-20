@@ -31,7 +31,7 @@ import {
 import type { BotItemMail } from '../../../bots/bot-items-schema'
 import { isBotItemChatQuestion, type BotItemChatQuestion } from '../../../bots/bot-items-input'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 
 /** A message id from the first item event it carries. */
 export function botItemMailId(eventId: number): string {

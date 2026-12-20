@@ -36,7 +36,7 @@ import {
 } from './profile-state-parts-tree-storage'
 import { recordRemoteLayoutFrame } from '../../../remote-layout-snapshot/remote-layout-snapshot-recorder'
 import { registerSessionReadAndFlushHandlers } from '../../../ipc/session-write-trace'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import { persistBotStore } from '../../../bots/bot-controller-store'
 import type { RuntimeMobileSessionTabsResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 

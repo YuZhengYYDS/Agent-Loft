@@ -2,7 +2,7 @@ import {
   broadcastToFullWindowsOrFallback,
   type BroadcastableWindow
 } from '../../../host/full-window-broadcast-port'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import { notifyWorktreesChanged } from '../worktree-remote'
 import { runWorktreeChangeInvalidators } from './worktree-change-invalidators'
 

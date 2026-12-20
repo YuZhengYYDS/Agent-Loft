@@ -1,6 +1,6 @@
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import { ResetParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import { structuredWorkerIdentities } from '../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import { listLiveRemoteRunLinkEnvironments } from '../../../../orchestration/db/remote-owned/remote-run-links'
 

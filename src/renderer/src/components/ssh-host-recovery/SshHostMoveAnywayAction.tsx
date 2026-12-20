@@ -17,7 +17,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '../ui/dialog'
-import { getManagedOrcadApi } from '../../runtime/hosts/installation/managed-orcad-api-availability'
+import { getManagedOrcadApi } from '../../runtime/hosts/installation/managed-loftd-api-availability'
 
 /** Offered only for a refusal that saved state alone causes. */
 export function canMoveSshHostAnyway(status: SshManagedServerStatus | undefined): boolean {

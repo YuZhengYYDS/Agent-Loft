@@ -14,8 +14,8 @@ import type { CallerOwnedSignInChannel } from '../runtime/caller-owned-sign-in-c
 import {
   serveHeldLoopbackCallback,
   type HeldLoopbackReturn
-} from '../orca-profiles/cloud-auth/loopback-callback'
-import { createOrcaCloudPkceSecrets } from '../orca-profiles/cloud-auth/profile-cloud-pkce'
+} from '../loft-profiles/cloud-auth/loopback-callback'
+import { createOrcaCloudPkceSecrets } from '../loft-profiles/cloud-auth/profile-cloud-pkce'
 import { checkGoogleClientKey } from './google-client-check'
 import { exchangeFailureCategory, signInFailure } from './google-sign-in-failures'
 import { checkGoogleServices } from './google-readiness'

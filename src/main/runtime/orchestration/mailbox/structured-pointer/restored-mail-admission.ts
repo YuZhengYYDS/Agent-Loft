@@ -1,4 +1,4 @@
-import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 // Mail restored across a restart goes only to a chat whose agent already runs: recovery starts none,
 // except a cleanly idle-evicted worker or coordinator, or a bot chat the last run did not cut.
 // A later ordinary delivery to the mailbox (a new message, a check) may start one again, as before.

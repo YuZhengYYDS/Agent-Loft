@@ -16,7 +16,7 @@ import {
   seedTestAgentSessionStoreFromNewerBuild
 } from '../../agent-session/records/agent-session-record-store-test-harness'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import {
   assertPersistedAgentSessionStoreWritable,
   collectMigratedFolderWorktreePairs

@@ -1,5 +1,5 @@
 /** Injected session identity resolves the orchestration caller without guessing a terminal. Valid only on the same host/user: refuse claims across SSH, pairing or WSL, and omit it from SSH passthrough. */
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../identity/loft-session-address-prefix'
 import { isStructuredWorkerHandle } from '../../../orchestration/workers/structured-worker-handle'
 import { ORCA_STRUCTURED_SESSION_ENV } from '../../../agent-launch/environment/structured-session-marker'
 import {

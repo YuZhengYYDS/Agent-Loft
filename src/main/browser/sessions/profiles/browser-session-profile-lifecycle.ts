@@ -1,6 +1,6 @@
 import { session } from 'electron'
 import { randomUUID } from 'node:crypto'
-import { getOrcaProfileBrowserSessionPartition } from '../../../../shared/orca-profiles/orca-profiles'
+import { getOrcaProfileBrowserSessionPartition } from '../../../../shared/loft-profiles/loft-profiles'
 import type {
   BrowserSessionProfile,
   BrowserSessionProfileScope

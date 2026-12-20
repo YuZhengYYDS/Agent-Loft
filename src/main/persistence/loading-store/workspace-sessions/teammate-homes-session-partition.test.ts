@@ -23,9 +23,9 @@ import { dropInvalidWorkspaceLayoutsAtLoad } from '../../restoring-sessions/inva
 import { RuntimeWorkspaceSessionController } from '../../../runtime/workspaces/session-hosts/runtime-workspace-session-controller'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
 import { registerSessionHandlers } from '../../../ipc/session'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
-import { sessionPartitions } from '../../migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-fragments'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import { sessionPartitions } from '../../migrating-loftd-catalog/source/sessions/loftd-source-workspace-session-fragments'
+import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import { personWorkspaceKey } from '../../../../shared/workspace/identity/person-workspace-key'
 import { TEAMMATE_HOMES_SESSION_PARTITION as TEAM } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 

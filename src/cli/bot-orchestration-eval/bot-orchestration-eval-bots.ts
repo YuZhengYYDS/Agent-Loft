@@ -26,7 +26,7 @@ import {
 } from '../../main/bots/bot-request-view'
 import { EVAL_BOT, type EvalHostState } from '../bot-automation-eval/bot-automation-eval-host'
 import { OWNER_SLACK_ID } from '../bot-automation-eval/bot-automation-eval-slack'
-import type { StandInIo } from './bot-orchestration-eval-orca'
+import type { StandInIo } from './bot-orchestration-eval-loft'
 import type { StandInMessage } from './bot-orchestration-eval-mail'
 
 /** Another bot as the stand-in keeps it. */

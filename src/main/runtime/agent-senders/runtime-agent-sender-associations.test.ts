@@ -8,7 +8,7 @@ import type { AgentSenderPublication } from '../../../shared/orchestration/mailb
 import type { RuntimeMobileSessionTabsResult } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { AgentSessionRecordReader } from '../orchestration/addressing/session-lineage/structured-session-lineage'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { OrcaRuntimeService } from '../loft-runtime'
 import { OrchestrationDb } from '../orchestration/db/orchestration-db'
 import { projectSessionTabsForClient } from '../rpc/methods/session-tabs/session-tabs-client-projection'
 import { createSessionTabsSenderDelta } from '../rpc/methods/session-tabs/session-tabs-sender-delta'

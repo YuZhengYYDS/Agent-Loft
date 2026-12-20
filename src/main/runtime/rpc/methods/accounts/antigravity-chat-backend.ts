@@ -8,7 +8,7 @@ import {
   isAntigravityHostAccountHome,
   readyAntigravityHostAcpVersion
 } from '../../../../antigravity/antigravity-host-acp'
-import { isAntigravityAgyOrcaAccountHome } from '../../../../antigravity/antigravity-agy-orca-home'
+import { isAntigravityAgyOrcaAccountHome } from '../../../../antigravity/antigravity-agy-loft-home'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   resolveHostStructuredAgentLaunchEnvironment,
@@ -16,8 +16,8 @@ import {
 } from '../../../agent-session/launch/structured-agent-launch-support'
 import { acpHostBackendInput } from '../../../../acp/launch/acp-launch-command'
 import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp-launch-spec'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import { getProfileUserDataPath } from '../../../../loft-profiles/profile-storage-paths'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import {
   antigravityAgySignIn,
   savedChatAuthIsPersonal,

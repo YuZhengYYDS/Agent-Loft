@@ -5,7 +5,7 @@ import type { AgentSessionClaimedSpawnResult } from '../../../../shared/agent-se
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { Store, PtyBindingSourceExpectation } from '../../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import type { PtyRegistrationClaim } from '../../../runtime/terminal/records/runtime-terminal-state-records'
 import { AGY_HOST_SELECTION } from '../../../antigravity/agy-account-selection'
 import { markNativeWindowsConptyPty } from '../../../runtime/terminal/output/terminal-model-query-authority'

@@ -3,10 +3,10 @@ import { ACCOUNT_SUBSCRIPTION_METHOD } from './account-subscription-method'
 import { ACCOUNT_RENAME_METHODS } from './account-rename-methods'
 import { DATA_ACCOUNT_METHODS } from './data-account-methods'
 import { CLAUDE_RESET_GRANT_METHOD } from './claude-reset-grant-method'
-import type { OrcadFeature } from '../../startup/orcad-readiness'
+import type { OrcadFeature } from '../../startup/loftd-readiness'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import { HostAccountSignInFlows } from '../../../agent-session/environment/host-account-sign-in-flows'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { RateLimitService } from '../../../../rate-limits/service/rate-limit-service'
 import {
   AccountsUnsubscribeParams,

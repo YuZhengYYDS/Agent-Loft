@@ -24,7 +24,7 @@ import {
   getDeleteOrcaChatsSearchEntry
 } from './delete-agent-history-search'
 import { useCodexHistoryDiskUsage } from './use-codex-history-disk-usage'
-import { useOrcaChatHistoryDiskUsage } from './use-orca-chat-history-disk-usage'
+import { useOrcaChatHistoryDiskUsage } from './use-loft-chat-history-disk-usage'
 import { matchesSettingsSearch } from '../../search/settings-search'
 import { appStoreActions } from '@/store/actions'
 

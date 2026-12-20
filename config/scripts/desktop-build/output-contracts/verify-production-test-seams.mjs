@@ -174,7 +174,7 @@ async function buildAndVerifyAll(root) {
   try {
     const orcadOutfile = join(tempOrcadDir, 'orcad.js')
     const orcadBuildModule = pathToFileURL(
-      join(root, 'config/scripts/orcad-distribution/server-bundle/orcad-entry-build.mjs')
+      join(root, 'config/scripts/loftd-distribution/server-bundle/loftd-entry-build.mjs')
     ).href
     execFileSync(
       process.execPath,

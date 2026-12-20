@@ -1,4 +1,4 @@
-import type { AgentJournalOrcaCardItem } from '../../../../shared/agent-journal-orca-card-items'
+import type { AgentJournalOrcaCardItem } from '../../../../shared/agent-journal-loft-card-items'
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalPlainStatusItem

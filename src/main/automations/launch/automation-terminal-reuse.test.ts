@@ -3,7 +3,7 @@ import type { Automation } from '../../../shared/automations/automation-definiti
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { AutomationDispatchRefusedError } from '../dispatch/automation-launch-runner'
 import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
 import { createAutomationLaunchGate } from './automation-launch-gate'

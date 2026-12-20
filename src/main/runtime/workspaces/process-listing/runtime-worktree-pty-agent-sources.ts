@@ -13,7 +13,7 @@ import { isLocalHookConnectionId } from '../../../../shared/agent-hook-listener/
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import { structuredAgentSessionIdFromTabId } from '../../../../shared/agent-session/view/structured-agent-session-tab-id'
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'
-import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { isHeldRestoredPermission } from './runtime-hook-agent-row-selection'
 

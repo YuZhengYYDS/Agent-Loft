@@ -18,10 +18,10 @@ import { isDiskAlmostFull } from '../../../../shared/diagnostics/perf-notice-sig
 import {
   ORCA_CHAT_HISTORY_NOTICE_BYTES,
   type OrcaChatHistoryDiskUsage
-} from '../../../../shared/workspace-cleanup/orca-chat-history-disk-usage'
+} from '../../../../shared/workspace-cleanup/loft-chat-history-disk-usage'
 import { HIDDEN_TAB_MIN } from './perf-notice-rules'
 import { memorySaverHours, showPerfNotice, type PerfNotice } from './perf-notice-toast'
-import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-orca-chats'
+import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 
 const MINUTE = 60_000

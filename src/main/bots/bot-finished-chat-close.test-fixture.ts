@@ -1,8 +1,8 @@
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
 import type { AgentSessionExecutionLocation } from '../../shared/agent-session/lifecycle/agent-session-record'
-import type { OrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
+import type { OrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
@@ -12,7 +12,7 @@ import {
   hostTestAttachParams,
   hostTestOperationId
 } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { BotItemsRemote } from './bot-items-ops'
 import type { BotItemsStore } from './bot-items-store'
 

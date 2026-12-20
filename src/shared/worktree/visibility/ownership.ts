@@ -20,7 +20,7 @@ import {
 import { isLegacyRepoForExternalWorktreeVisibility } from './external-worktree-visibility'
 import { shouldShowWorktree } from './worktree-visibility-resolution'
 import type { GlobalSettings } from '../../settings/global-settings-types'
-import type { OrcaWorkspaceLayout } from '../paths/orca-workspace-layout'
+import type { OrcaWorkspaceLayout } from '../paths/loft-workspace-layout'
 import type { Repo } from '../../repository/repo-types'
 import type { WorktreeMeta } from '../meta-types'
 import type { DetectedWorktree, Worktree, WorktreeOwnership } from '../types'

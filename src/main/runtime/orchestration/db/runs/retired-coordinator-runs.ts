@@ -3,10 +3,10 @@
 // them: its Runs are unbound in one write, so their open worker asks are told now and a later ask
 // finds no coordinator and is told at once. `run-use` still binds them to a new coordinator.
 import type { OrchestrationDb } from '../orchestration-db'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { OrchestrationCoordinatorKey } from '../../addressing/orchestration-caller-identity'
 import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 
 function retireCoordinatorRuns(
   db: OrchestrationDb,

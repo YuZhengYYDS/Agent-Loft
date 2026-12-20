@@ -3,7 +3,7 @@ import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
 import type { PluginService } from '../../plugins/plugin-service'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/orca-profiles/orca-cloud-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/loft-profiles/loft-cloud-team-policy'
 import {
   getAppEnvironment,
   hasAppEnvironment,
@@ -88,7 +88,7 @@ vi.mock('./idle-plugin-inventory', async (actual) => {
   }
 })
 
-vi.mock('../../orca-profiles/cloud-auth/active-team-capabilities', () => ({
+vi.mock('../../loft-profiles/cloud-auth/active-team-capabilities', () => ({
   getActiveTeamCapabilities: () => mocks.activeTeamCapabilities.current,
   getActiveTeamProfileScope: () => undefined,
   onTeamCapabilitiesInvalidated: (listener: () => void) => {

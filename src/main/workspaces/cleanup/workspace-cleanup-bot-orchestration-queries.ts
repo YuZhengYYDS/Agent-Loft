@@ -2,7 +2,7 @@
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../shared/agent-session/identity/orca-session-address'
+} from '../../../shared/agent-session/identity/loft-session-address'
 import type { OrchestrationDbConnection } from '../../runtime/orchestration/db/orchestration-db'
 import type { WorkerDispatchState } from '../../runtime/orchestration/db/orchestration-records'
 import { WORKER_DISPATCH_WORKTREE_EXPR } from '../../runtime/orchestration/db/worker-dispatch/worker-created-worktrees'

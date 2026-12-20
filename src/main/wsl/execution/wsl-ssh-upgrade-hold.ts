@@ -4,7 +4,7 @@ import { spawnProcess } from '@agent-loft/process-host'
 import { windowsSystem32Binary } from '@agent-loft/process-host/windows-system-binary'
 import { buildPosixStdoutFence } from '../../../shared/shell/launch/posix-stdout-fence'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
-import type { OrcadRemoteContext } from '../../managed-server/install/orcad-remote-context'
+import type { OrcadRemoteContext } from '../../managed-server/install/loftd-remote-context'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
   listConfirmedRunningWslDistros,

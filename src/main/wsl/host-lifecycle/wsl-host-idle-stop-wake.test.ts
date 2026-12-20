@@ -6,7 +6,7 @@ import {
   noteWslHostIdleStop,
   withWslHostIdleStop
 } from './wsl-host-idle-stop'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
 
 const DISTRO = 'Ubuntu'
 const ENVIRONMENT_ID = 'wsl:ubuntu'

@@ -5,7 +5,7 @@ import type {
   LegacyPrincipalRole
 } from '../../../orchestration/db/orchestration-records'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { OrchestrationCompatibilityCallerAuthority } from '../../../orchestration/terminal-authority/orchestration-compatibility-authority'
 import '../../../orchestration/db/orchestration-db'
 import { LEGACY_CONTRACT_VERSION } from '../../../orchestration/db/contract-constants'

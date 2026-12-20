@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { runCoordinatorKey } from '../../addressing/orchestration-caller-identity'
 import { partyReadsRoleMailbox } from '../../addressing/role-mailbox-reader'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../shared/orchestration/mailbox/orchestration-party-identity'

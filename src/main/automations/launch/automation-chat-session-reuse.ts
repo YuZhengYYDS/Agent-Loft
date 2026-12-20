@@ -3,7 +3,7 @@ import type { Automation } from '../../../shared/automations/automation-definiti
 import type { AutomationRunCompletionObservation } from '../observation/run-completion-watcher'
 import { automationRunFailure } from '../../../shared/automations/history/automation-run-failure-copy'
 import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type {
   AutomationChatLaunchRequest,
   AutomationChatAgentLaunch

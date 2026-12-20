@@ -10,7 +10,7 @@ import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/
 import { makeTestBot } from '../../../../../bots/bot.test-fixture'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 
 export function botChat(name: string, sessionId: string) {
   const bot = makeTestBot({ name, agent: 'claude', chatSessionId: sessionId })

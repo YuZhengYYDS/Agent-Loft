@@ -6,7 +6,7 @@ import { setGitHubWorkItemMutationPort } from '../github/work-items/github-work-
 import type { IpcHandleRegistrar } from '../ipc/lazy-ipc-handle-group'
 import { registerGitHubPRRefreshHandlers } from '../ipc/source-control/github-pr-refresh-handlers'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { registerLazyBackendIpcGroup } from './backend-core-ipc-host'
 import type { BackendExposedCoreServices } from './core-runtime'
 

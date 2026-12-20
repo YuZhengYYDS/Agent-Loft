@@ -20,7 +20,7 @@ vi.mock('../wsl/host-lifecycle/wsl-host-gate-startup', () => ({
     calls.push(`disk:${userDataPath}:${version}`)
   }
 }))
-vi.mock('../orcad/profile-state/orcad-profile-state-startup', () => ({
+vi.mock('../loftd/profile-state/loftd-profile-state-startup', () => ({
   setDesktopCoreWslStartup: (steps: unknown) => {
     calls.push(steps ? 'wsl-steps-set' : 'wsl-steps-cleared')
   }

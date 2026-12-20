@@ -5,7 +5,7 @@ import {
 import {
   getManagedOrcadSshTargetId,
   type ManagedOrcadEnvironmentSummary
-} from '../../../../shared/execution-host/managed-orcad-execution-host'
+} from '../../../../shared/execution-host/managed-loftd-execution-host'
 
 /** The hidden SSH target of the recipe VM whose managed server is `hostId`, or null. */
 export function getRecipeVmSshTargetForHost(

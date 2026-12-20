@@ -16,7 +16,7 @@ const liveness = vi.hoisted(() => ({
   noteHolderExit: vi.fn(),
   isSettling: () => false
 }))
-vi.mock('../orcad/wsl-orcad-liveness-wiring', () => ({
+vi.mock('../loftd/wsl-loftd-liveness-wiring', () => ({
   createWslOrcadLivenessSupervisor: () => liveness
 }))
 vi.mock('../discovery/wsl-distro-holder', () => ({

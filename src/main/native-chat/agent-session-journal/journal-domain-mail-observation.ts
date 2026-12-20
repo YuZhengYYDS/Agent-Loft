@@ -1,4 +1,4 @@
-import { canonicalSessionAddress } from '../../../shared/agent-session/identity/orca-session-address'
+import { canonicalSessionAddress } from '../../../shared/agent-session/identity/loft-session-address'
 import type {
   AgentJournalMessageItem,
   AgentJournalSubmission

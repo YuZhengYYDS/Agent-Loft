@@ -4,7 +4,7 @@ import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/orca-profiles/orca-cloud-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/loft-profiles/loft-cloud-team-policy'
 import type { RuntimeClientEvent } from '../../../shared/remote-runtime/session-graph/runtime-client-events'
 import type { ItemGoneEvent } from '../../../shared/window-ownership/window-claim-mutations'
 import {
@@ -17,7 +17,7 @@ import {
   parseWorkspaceKey
 } from '../../../shared/workspace/identity/workspace-scope'
 import { botsRootFolder, isBotsProjectGroup } from '../../bots/bot-home'
-import { onTeamFeatureBlockChanged } from '../../orca-profiles/cloud-auth/active-team-capabilities'
+import { onTeamFeatureBlockChanged } from '../../loft-profiles/cloud-auth/active-team-capabilities'
 import { savedWorkspaceMembershipState } from '../../persistence/profile-save-domains'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 

@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron'
 import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { isAttentionCursor } from '../../../shared/agent-session/view/agent-session-attention'
 import { isAgentSessionExecutionLocation } from '../../../shared/agent-session/lifecycle/agent-session-record'
 

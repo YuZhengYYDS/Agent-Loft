@@ -4,7 +4,7 @@ import {
   ARTIFACT_RATE_LIMIT_MAX_RETRY_DELAY_SECONDS,
   type ArtifactWriteRequest
 } from '../../shared/artifacts/artifacts'
-import { OrcaCloudRequestError } from '../orca-profiles/cloud-auth/profile-cloud-client'
+import { OrcaCloudRequestError } from '../loft-profiles/cloud-auth/profile-cloud-client'
 import { readArtifactRateLimitResponse } from './artifact-cloud-rate-limit'
 import type { ArtifactRateLimitReplay } from './artifact-cloud-auth-context'
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IpcMainInvokeEvent } from 'electron'
-import type { PersistedUIState } from '../../shared/orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../../shared/loft-profiles/persisted-ui-state-types'
 import type { IpcHandleListener } from '../ipc/lazy-ipc-handle-group'
 import type { Store } from '../persistence/loading-store/store'
 import type { StatsCollector } from '../stats/collector'
@@ -39,7 +39,7 @@ vi.mock('../window/app-window-registry', () => ({
   isAppWindowRendererCrashed: () => false
 }))
 
-vi.mock('../github/client/fetch/orca-star', () => ({
+vi.mock('../github/client/fetch/loft-star', () => ({
   checkOrcaStarred: () => mocks.checkOrcaStarred()
 }))
 

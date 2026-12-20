@@ -5,7 +5,7 @@
  */
 import { ORCHESTRATION_ASK_MAX_TIMEOUT_MS } from '../../../../shared/orchestration/mailbox/orchestration-ask-timeout'
 import { isDurableMutation } from '../../../../shared/orchestration/orchestration-rpc-contract'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import type { RpcAnyMethodDeclaration } from '../../../runtime/rpc/core'
 import { RpcDispatcher } from '../../../runtime/rpc/dispatcher'
 import {

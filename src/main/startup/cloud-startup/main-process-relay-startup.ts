@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
 import type { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { installRelayHost } from '../../runtime/mobile-cloud-relay/relay-host-install'
 import { publishDesktopRelayStatus } from './main-process-relay-status'

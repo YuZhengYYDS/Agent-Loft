@@ -15,7 +15,7 @@ import type { AgentSessionConversationView } from '../../../../../shared/agent-s
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/loft-session-address'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../shared/orchestration/orchestration-session-caller-codes'
 import { OrchestrationError } from '../../orchestration-error'
 import {

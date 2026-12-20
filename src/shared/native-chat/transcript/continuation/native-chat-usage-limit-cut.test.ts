@@ -6,7 +6,7 @@ import type { AgentSessionLatestTurn } from '../../../agent-session/agent-sessio
 import type { AgentJournalCardSubmission } from '../../../agent-session/requests/agent-session-queued-submission'
 import { structuredAgentSessionCommandTurn } from '../../../agent-session/view/structured-agent-session-command-turn-identity'
 import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '../../../agent-session/lifecycle/provider-switch/agent-session-provider-switch'
-import { latestNativeChatOrcaStopCut } from './native-chat-orca-stop-cut'
+import { latestNativeChatOrcaStopCut } from './native-chat-loft-stop-cut'
 import {
   latestNativeChatTurnItemIdSinceSend,
   latestNativeChatUsageLimitCut,

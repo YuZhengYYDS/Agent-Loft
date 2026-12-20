@@ -29,6 +29,9 @@ class PluginResourcesTest(unittest.TestCase):
         self.local = self.index.with_name("bundled-plugins.json")
         self.local.write_bytes(b'{"version":1,"plugins":[]}')
         shutil.copytree(self.resources, self.core / "resources")
+        (self.core / "resources/plugins/launch/orca-marketplace.json").rename(
+            self.core / "resources/plugins/launch/loft-marketplace.json"
+        )
         self.hook = self.resources / "relay/wsl/wsl-agent-hook-relay.js"
         self.hook.parent.mkdir(parents=True)
         self.hook.write_text('var x={owner:"stablyai/orca/claude-agent-view"},y="orca-agent-view.json"')

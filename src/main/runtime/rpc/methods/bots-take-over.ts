@@ -15,7 +15,7 @@ import {
 } from '../../../bots/bot-chat-session'
 import { chatThatTookIt } from '../../../bots/bot-automation-sessions'
 import { forgetPairedReads } from '../../../bots/bot-paired-handed-agents'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { ownerOnly } from './bots-caller-gates'
 import { defineMethod, InvalidArgumentError } from '../core'
 

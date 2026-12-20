@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
 import { setWorkspaceCleanupRunner } from './workspace-cleanup-runner-registry'

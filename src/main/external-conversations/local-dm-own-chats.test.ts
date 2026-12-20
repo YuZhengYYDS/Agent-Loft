@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
 import type {
   AgentJournalMessageItem,

@@ -1,5 +1,5 @@
 import type { AgentMessageSender } from '../../agent-session/journal/agent-session-message-source'
-import { parseOrcaSessionAddress } from '../../agent-session/identity/orca-session-address'
+import { parseOrcaSessionAddress } from '../../agent-session/identity/loft-session-address'
 import { sameAgentIdentity } from '../../agent-status/title/agent-title-owner'
 import type { AgentSenderAssociation } from './agent-sender-associations'
 

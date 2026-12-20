@@ -3,8 +3,8 @@
  * abort carries it whole, and a reset that cannot carry it can only ask the host by identity.
  * Capping it when the move is recorded keeps new moves out of that gap entirely.
  */
-import type { OrcadMigrationManifest } from '../../../../shared/orcad-migration/orcad-migration-manifest'
-import { ORCAD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES } from '../../../managed-server/migration/catalog/orcad-migration-request-budget'
+import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { ORCAD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES } from '../../../managed-server/migration/catalog/loftd-migration-request-budget'
 import { formatFileSize } from '../../../../shared/text/format-bytes'
 
 // Headroom for a host whose request limit is a little lower than this build's.

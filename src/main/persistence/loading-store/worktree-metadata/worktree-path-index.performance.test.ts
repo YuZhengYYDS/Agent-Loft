@@ -5,7 +5,7 @@ import { getLocalRepoForRegisteredWorktree } from '../../../ipc/worktrees/local-
 import { getLocalTaskFolderRoots } from '../../../ipc/filesystem/access/local-task-folder-roots'
 import { isRecordedLocalRoot } from '../../../ipc/worktrees/removal/registered-worktree-root-match'
 import { getRepoForSourceControlAi } from '../../../ipc/filesystem/source-control/filesystem-source-control-ai-targets'
-import { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import { local, pathStore } from './worktree-path-index.test-fixture'
 
 afterEach(() => {

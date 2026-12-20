@@ -1,6 +1,6 @@
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { AutomationService } from '../automation-service'
 import { createRunTerminalRetention, type RunTerminalRetention } from './run-terminal-retention'
 import { runPaneKeepsRunPty, runTabWasFocused } from './run-terminal-workspace-session'

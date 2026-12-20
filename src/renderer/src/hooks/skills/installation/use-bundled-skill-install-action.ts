@@ -23,7 +23,7 @@ import {
   INSTALLED_AGENT_SKILLS_REFRESHED_EVENT
 } from '../discovery/installed-agent-skills-change-event'
 import { useActiveProjectSkillRuntime } from '../runtime/useActiveProjectSkillRuntime'
-import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-orcad-execution-host'
+import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import {
   skillBackupHost,
   skillBackupLocation,

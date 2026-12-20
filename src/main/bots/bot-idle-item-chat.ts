@@ -1,4 +1,4 @@
-import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
 import type { Bot } from '../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'

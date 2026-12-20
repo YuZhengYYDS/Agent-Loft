@@ -1,5 +1,5 @@
-import type { OrcaManagedAuthGateState } from '../../../../shared/orca-profiles/orca-managed-policy'
-import { getActiveManagedAuthGate } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import type { OrcaManagedAuthGateState } from '../../../../shared/loft-profiles/loft-managed-policy'
+import { getActiveManagedAuthGate } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import type { RpcEnvelopeMeta, RpcRequest, RpcResponse } from '../core'
 import { errorResponse } from '../responses/rpc-response'
 

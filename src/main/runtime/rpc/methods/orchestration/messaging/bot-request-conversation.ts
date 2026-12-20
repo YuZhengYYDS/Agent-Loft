@@ -5,7 +5,7 @@ import type { Bot } from '../../../../../../shared/bot-types'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/loft-session-address'
 import {
   closeBotSession,
   requireStructuredHost,
@@ -15,7 +15,7 @@ import { showBotSessionTab } from '../../../../../bots/bot-session-tab-show'
 import { botRequestChatTitle, type BotRequestRecord } from '../../../../../bots/bot-request-view'
 import { teammateTabListKey } from '../../../../../bots/team-share/teammate-rules'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 
 /** The chat `--chat new` starts in the bot's home; it acts for whom the request is for. A teammate's
  *  is theirs, in their list, whoever else their sending turn was answering. */

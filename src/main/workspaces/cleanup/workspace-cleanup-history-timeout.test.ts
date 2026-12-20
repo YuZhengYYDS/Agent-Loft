@@ -9,7 +9,7 @@ import type { CodexRolloutReferencesRequest } from '../../codex/history/cleanup/
 import { listAiVaultSessions } from '../../ai-vault/listing/cached-session-list'
 import { listHostCodexRolloutHomes } from '../../codex/history/cleanup/codex-host-rollout-homes'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 import { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
 import { ChatHistorySweepSchedule } from './chat-history/chat-history-sweep-schedule'

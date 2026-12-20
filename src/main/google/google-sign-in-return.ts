@@ -3,12 +3,12 @@
 import { HOST_ACCOUNT_SIGN_IN_FAILURE_COPY } from '../../shared/agent-accounts/host-account-sign-in-types'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import type { GoogleSignInPrompt } from '../../shared/google/google-connect-types'
-import type { LoopbackCallbackHold } from '../orca-profiles/cloud-auth/loopback-callback'
+import type { LoopbackCallbackHold } from '../loft-profiles/cloud-auth/loopback-callback'
 import type { SignInFlowStop } from '../runtime/caller-owned-sign-in-contract'
 import {
   orcaCallbackOutcome,
   orcaCallbackReceivedPage
-} from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
+} from '../loft-profiles/cloud-auth/profile-cloud-callback-page'
 import { englishTranslate } from '../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 

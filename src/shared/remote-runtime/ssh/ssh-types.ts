@@ -1,5 +1,5 @@
 import type { SshPendingPtyKill } from './ssh-pending-pty-kill'
-import type { OrcadSshProvisioningIntent } from '../orcad-lifecycle/orcad-ssh-provisioning'
+import type { OrcadSshProvisioningIntent } from '../loftd-lifecycle/loftd-ssh-provisioning'
 import type { NodeDistMirrorAttempt } from '../../node-runtime/node-dist-mirror'
 
 export const MIN_SSH_RELAY_GRACE_PERIOD_SECONDS = 60

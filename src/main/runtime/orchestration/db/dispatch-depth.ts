@@ -1,12 +1,12 @@
 import { createDispatchCreatorEvaluation } from './dispatch-creator-evaluation'
 import { requireOrchestrationAdmission } from '../addressing/orchestration-admission'
-import { canonicalOrcaSessionId } from '../addressing/session-lineage/canonical-orca-session-id'
+import { canonicalOrcaSessionId } from '../addressing/session-lineage/canonical-loft-session-id'
 
 import type { OrchestrationDb } from './orchestration-db'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../shared/agent-session/identity/loft-session-address'
 import type { DispatchContextRow, RemoteDispatchAttachmentRow } from './orchestration-records'
 import { potentiallyLiveRemoteAttachmentSql } from './federation/remote-attachment-liveness'
 import {

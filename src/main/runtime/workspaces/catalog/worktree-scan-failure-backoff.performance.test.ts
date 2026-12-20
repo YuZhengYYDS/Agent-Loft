@@ -27,7 +27,7 @@ import { mergeWorktreeMetaForWrite } from '../../../persistence/loading-store/wo
 import { _resetWorktreeScanCacheForTests } from '../../../git/worktrees/catalog/worktree-scan-cache'
 import { setWorktreeCatalogRouteResolver } from '../../../workspaces/catalog/repo-worktree-catalog-route'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 
 let nextRepoId = 0
 function makeRepo(): Repo {

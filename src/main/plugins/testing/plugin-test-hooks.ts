@@ -20,7 +20,7 @@ import { transformPluginSource } from '../source-loading/plugin-source-sucrase-t
 import {
   isOrcaSpecifier,
   pluginWorkerOrcaImportMessage
-} from '../workers/child-runtime/plugin-worker-orca-import'
+} from '../workers/child-runtime/plugin-worker-loft-import'
 
 type ResolveResult = { url: string; shortCircuit?: boolean; format?: string }
 type NextResolve = (specifier: string, context: ResolveContext) => Promise<ResolveResult>

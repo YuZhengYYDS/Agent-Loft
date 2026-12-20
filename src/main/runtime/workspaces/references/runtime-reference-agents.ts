@@ -14,10 +14,10 @@ import { chatPaneKey } from '../../../../shared/agent-session/view/structured-ag
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../shared/agent-session/identity/loft-session-address'
 import { peekOpenedAgentSessionRecordStore } from '../../agent-session/records/agent-session-record-store-slot'
 import { readSessionParties } from '../../orchestration/addressing/session-party-reader'
-import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { structuredSessionMailReach } from '../../orchestration/mailbox/routing/structured-session-mail-address'
 import {

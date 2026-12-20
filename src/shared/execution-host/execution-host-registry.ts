@@ -15,7 +15,7 @@ import type { RuntimeEnvironmentSource } from '../remote-runtime/host-catalog/ru
 import type { GlobalSettings } from '../settings/global-settings-types'
 import type { Repo } from '../repository/repo-types'
 import { isRepoOnProjectsHiddenHost } from '../project/catalog/hidden-projects'
-import { annotateManagedOrcadExecutionHosts } from './managed-orcad-execution-host'
+import { annotateManagedOrcadExecutionHosts } from './managed-loftd-execution-host'
 import {
   annotateRelayedWslHosts,
   readRelayedWslHosts

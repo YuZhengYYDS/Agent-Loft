@@ -8,7 +8,7 @@ import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../addressing/session-lineage/structured-session-lineage'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { LEGACY_SESSION_ADDRESS } from '../../../../../shared/legacy/orca-persisted-names'
 
 export type QuestionPartyReads = {

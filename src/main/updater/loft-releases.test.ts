@@ -181,7 +181,7 @@ it.runIf(process.platform === 'darwin')(
         sendToMainWindow = send
       }
     }))
-    vi.doMock('../orca-profiles/cloud-auth/desktop-client-report', () => ({
+    vi.doMock('../loft-profiles/cloud-auth/desktop-client-report', () => ({
       setDesktopReportUpdateStatus: vi.fn()
     }))
     const api = await import('./updater-service')

@@ -1,4 +1,4 @@
-import { MAILBOX_BINDINGS_SQL } from '../orca-session-address-sql'
+import { MAILBOX_BINDINGS_SQL } from '../loft-session-address-sql'
 import { undeliveredInboxQuery, type UndeliveredInboxOptions } from './undelivered-inbox-query'
 import { noteQuestionEdge } from './question-edges'
 import { schedulePruneReadMessagesFromAudienceCache } from './run-mailbox-audience-cache'

@@ -17,7 +17,7 @@ import {
   normalizeBrowserPageZoomLevel,
   type BrowserPageZoomDirection
 } from '../../../../shared/browser/site-settings/browser-page-zoom'
-import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../../../../shared/loft-profiles/persisted-ui-state-types'
 
 type TrackedGuest = {
   guest: Electron.WebContents

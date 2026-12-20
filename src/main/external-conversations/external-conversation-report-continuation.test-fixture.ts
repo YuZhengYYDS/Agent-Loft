@@ -14,7 +14,7 @@ import { agentSessionSendBodyFingerprint } from '../../shared/agent-session/requ
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { ensureAgentSessionAttachmentClaimTables } from '../native-chat/agent-session-attachments/agent-session-attachment-claims'
 import {
   cutJournalConnectorReplies,

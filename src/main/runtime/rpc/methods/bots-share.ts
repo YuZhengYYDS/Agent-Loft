@@ -7,7 +7,7 @@ import {
   BotShareStatusParams,
   BotShareStop
 } from '../../../../shared/rpc-contract/bots-share-params'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
 
 export const BOT_SHARE_UNKNOWN_CALLER = 'Share a bot from Orca or its `orca` CLI.'

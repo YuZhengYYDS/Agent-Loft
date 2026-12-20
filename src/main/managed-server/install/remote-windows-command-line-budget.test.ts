@@ -4,7 +4,7 @@ import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform
 import {
   windowsNodeRuntimePresentCommand,
   windowsNodeRuntimeProbeCommand
-} from './orcad-remote-node-runtime-windows'
+} from './loftd-remote-node-runtime-windows'
 import { probeRemoteInstallCompleteCommands } from './remote-install-completeness-command'
 import {
   tryCreateInstallLockCommand,

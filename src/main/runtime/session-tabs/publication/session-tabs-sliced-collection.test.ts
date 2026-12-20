@@ -6,7 +6,7 @@ import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/cont
 import * as eventLoopYield from '../../../../shared/concurrency/event-loop-yield'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { PtyControllerInventory } from '../../terminal/lifecycle/runtime-pty-controller-contract'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import {
   listSessionTabsInventory,
   subscribeSessionTabsInventory

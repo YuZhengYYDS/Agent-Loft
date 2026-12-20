@@ -3,7 +3,7 @@ import type { ConnectorCloudFeature } from '../../../../../shared/connector-clou
 import * as htmlFences from '../../../../../shared/markdown/html-document-fences'
 import type { StructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { CONNECTOR_METHODS } from './connector'
 

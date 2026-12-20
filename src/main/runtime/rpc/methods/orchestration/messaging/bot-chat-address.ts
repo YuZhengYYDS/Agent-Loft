@@ -10,11 +10,11 @@ import {
   parseBotChatSessionId,
   formatOrcaSessionAddress,
   type OrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
 import { botNotFound, isBotRequestPurpose } from '../../../../../bots/bot-request-policy'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import type { Bot } from '../../../../../../shared/bot-types'
 import { resolveItem } from '../../bots-items-write-support'
 import { botChatMailReach, botChatTakingMail } from '../../bots-chats'

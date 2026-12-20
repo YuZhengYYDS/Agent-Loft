@@ -31,7 +31,7 @@ import type {
   WslMoveHostReadiness
 } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-ports'
 import { prepareWslMoveHost } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-host-readiness'
-import { defaultWslOrcadEnvironmentId } from '../../wsl/orcad/wsl-orcad-deploy'
+import { defaultWslOrcadEnvironmentId } from '../../wsl/loftd/wsl-loftd-deploy'
 import { createWslMoveOrchestratorStore } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-store'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
 import {

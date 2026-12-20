@@ -19,7 +19,7 @@ import {
   type GoogleSetupChange
 } from '../../../google/google-setup-runs'
 import { rewriteGoogleSetupWaitingCard } from '../../../google/google-setup-chat-cards'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { InvalidArgumentError } from '../core'
 import { setupChatOf } from './bots-setup-home'
 

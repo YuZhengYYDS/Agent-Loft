@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import type { Bot } from '../../../../../../shared/bot-types'
 import type { BotActingTurn } from '../../../../../bots/bot-request-asker'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import { createChatOrcaSessionIdResolver } from '../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createChatOrcaSessionIdResolver } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 
 export type BotRequestChain = {
   /** The new request's hop: 1 from a person's turn, one past the deepest request that woke the turn. */

@@ -21,15 +21,15 @@ const CROSS_HOST_PREFIXES = [
   'src/main/ssh/',
   'src/main/managed-server/',
   'src/main/node-runtime/',
-  'src/main/orcad/artifact-slots/orcad-artifact-materializer.ts',
-  'src/main/orcad/diagnostics/orcad-host-unavailable.ts',
+  'src/main/loftd/artifact-slots/loftd-artifact-materializer.ts',
+  'src/main/loftd/diagnostics/loftd-host-unavailable.ts',
   'src/main/providers/',
   'src/wsl-guest/'
 ]
 const PLATFORM_PREFIXES = [
   'src/main/persistence/',
   'src/main/sqlite/',
-  'src/main/orcad/',
+  'src/main/loftd/',
   'src/main/daemon/',
   'src/main/wsl/',
   'src/packages/process-host/'

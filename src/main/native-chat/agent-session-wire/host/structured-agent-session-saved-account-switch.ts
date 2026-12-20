@@ -8,7 +8,7 @@ import { releaseIdleChatsOnOtherAccount } from './structured-agent-session-accou
 import {
   removeStructuredAgentSessionOrcaNote,
   writeStructuredAgentSessionOrcaNote
-} from '../structured-agent-session-orca-note'
+} from '../structured-agent-session-loft-note'
 import {
   boundPayload,
   PROVIDER_FRAME_PAYLOAD_LIMITS

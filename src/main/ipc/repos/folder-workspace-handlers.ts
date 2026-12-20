@@ -7,7 +7,7 @@ import type {
   ArchiveHookSkipped
 } from '../../../shared/worktree/removal/archive-hook-removal-gate'
 import type { FolderWorkspacePathStatusRequest } from '../../../shared/folder-workspaces/folder-workspace-path-status'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { notifyReposChanged } from './repos-changed-notification'
 import {
   FolderWorkspaceCreateArgs,
@@ -20,7 +20,7 @@ import {
 import {
   visibleFolderWorkspace,
   visibleFolderWorkspaces
-} from '../../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
+} from '../../persistence/migrating-loftd-catalog/source/catalog/loftd-source-visibility'
 import {
   isLocalWslMoveRow,
   shouldDropWslMoveProjectUpdate

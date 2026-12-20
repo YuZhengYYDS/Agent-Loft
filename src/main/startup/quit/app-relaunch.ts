@@ -9,7 +9,7 @@ import { WILL_QUIT_TEARDOWN_DEADLINE_MS } from '../../../shared/app-lifecycle/sh
 import { writeRuntimeRestartMarker } from '../../runtime/rpc/server/runtime-restart-marker-file'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import type { Store } from '../../persistence/loading-store/store'
-import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/profile-persistence-deadline'
+import { withinProfilePersistenceDeadline } from '../../loft-profiles/storage/profile-persistence-deadline'
 import { quitProcess } from './process-quit-request'
 import {
   installedBundleReplacedSeen,

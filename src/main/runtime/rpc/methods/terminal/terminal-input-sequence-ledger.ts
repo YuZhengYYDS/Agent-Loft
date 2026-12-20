@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import {
   TERMINAL_ORDERED_INPUT_MAX_BYTES,
   TERMINAL_ORDERED_INPUT_MAX_WAITERS,

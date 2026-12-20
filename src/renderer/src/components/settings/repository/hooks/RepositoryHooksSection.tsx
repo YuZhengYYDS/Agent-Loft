@@ -5,12 +5,12 @@ import type {
   RepoHookSettings,
   SetupAgentStartupPolicy,
   SetupRunPolicy
-} from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import {
   isProjectGroupHookTrustKey,
   type WorkspaceHookOwner
 } from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
-import { isOrcaHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+import { isOrcaHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 import { Button } from '@/components/ui/button'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -35,7 +35,7 @@ import {
   RepositorySetupAgentStartupSetting,
   RepositorySetupRunPolicySetting
 } from './RepositoryHookPolicySettings'
-import { OrcaYamlApprovalRow } from './OrcaYamlApprovalRow'
+import { OrcaYamlApprovalRow } from './LoftYamlApprovalRow'
 import { RepositoryIssueCommandSetting } from './RepositoryIssueCommandSetting'
 import { useRepositoryHookSettingsDraft } from './use-repository-hook-settings-draft'
 import { useRepositoryIssueCommand } from './use-repository-issue-command'

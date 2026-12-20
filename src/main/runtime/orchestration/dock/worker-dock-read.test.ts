@@ -2,7 +2,7 @@ import { runLifecycleWriteTransaction } from '../db/lifecycle-write-transaction-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../db/orchestration-db'
 import { acknowledgeWorkerDock, readWorkerDock, readWorkerDockResult } from './worker-dock-read'
-import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 import { subscribeWorkerDock } from './worker-dock-stream'
 import { refreshWorkerDockActivity, workerDockActivitySource } from './worker-dock-activity'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'

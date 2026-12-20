@@ -1,5 +1,5 @@
 import { expect } from '@stablyai/playwright-test'
-import { test } from '../desktop/electron-fixtures/orca-app'
+import { test } from '../desktop/electron-fixtures/loft-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 
 test('@golden clears the GitHub Tasks search on the first pointer click', async ({ orcaPage }) => {

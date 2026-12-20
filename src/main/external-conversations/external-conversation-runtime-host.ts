@@ -3,7 +3,7 @@ import type { AgentChildWorkRecord } from '../../shared/agent-status/child-work/
 import { summarizeLiveBackgroundWork } from '../../shared/agent-status/child-work/agent-background-work'
 import { runtimeBotConversations } from '../bots/bot-conversations'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { runtimeChatHost } from './external-conversation-chat'
 import type { ExternalConversationHost } from './external-conversation-host'
 

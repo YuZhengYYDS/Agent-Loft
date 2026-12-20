@@ -18,7 +18,7 @@ import {
 } from '../../../shared/settings/host-owned-settings'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { sameAccountHome } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-relaunch'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { agyCooldownKey, type AgyQuotaGroup } from '../../antigravity/agy-quota-group'
 import type { AccountSwitchStatePatch } from './automatic-account-switch'
 import { isProvenChargeCut, type AutomaticAccountSwitchCut } from './automatic-switch-adapter'

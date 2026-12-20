@@ -3,7 +3,7 @@ import type { SessionSearchHostScope } from '../../ai-vault-search/session-searc
 import { fork, spawn, type ChildProcess } from 'node:child_process'
 import { isBunAotExecutable } from '../../../shared/runtime/bun-compiled-executable'
 import { resolveDesktopBunAotRuntimePath } from '../../../shared/runtime/desktop-bun-aot-runtime'
-import { buildOrcaInternalChildArgs } from '../../../shared/runtime/orcad-internal-child'
+import { buildOrcaInternalChildArgs } from '../../../shared/runtime/loftd-internal-child'
 import { startBunAotHelperHealthProbe } from '../../runtime/bun-aot-runtime-health'
 import { existsSync } from 'node:fs'
 import { totalmem } from 'node:os'

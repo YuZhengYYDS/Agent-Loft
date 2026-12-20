@@ -1,5 +1,5 @@
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import { commitRuntimeAttachedPtySize, type PtyGrid } from '../delivery/attached-pty-size'
 import { ptySizes } from '../delivery/visibility-state'
 import { seedTerminalRestoreRecordsFromSpawnResult } from '../pane/agent-session-owners'

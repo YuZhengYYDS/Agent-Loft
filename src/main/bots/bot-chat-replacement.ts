@@ -4,7 +4,7 @@ import type { Bot, BotAgent } from '../../shared/bot-types'
 import { botOnSetup } from '../../shared/bots/bot-agent-setup'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import {
   closeStructuredAgentSessionChild,
   type StructuredAgentSessionCloseOutcome

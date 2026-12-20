@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { OrcadMigrationManifest } from '../../../../shared/orcad-migration/orcad-migration-manifest'
-import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/orcad-migration/orcad-migration-manifest-validation'
+import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/loftd-migration/loftd-migration-manifest-validation'
 import {
   assertWslMoveManifestFits,
   WSL_MOVE_MANIFEST_REQUEST_BUDGET_BYTES,

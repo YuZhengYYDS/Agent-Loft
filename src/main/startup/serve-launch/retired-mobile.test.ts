@@ -4,7 +4,7 @@ import { normalizeServeModeArgv } from './serve-mode-argv'
 import {
   parseArgs as parseServer,
   ORCAD_USAGE
-} from '../../orcad/serve-startup/orcad-command-arguments'
+} from '../../loftd/serve-startup/loftd-command-arguments'
 
 it('rejects retired mobile options before server startup', () => {
   expect(parseServer(['--no-pairing']).noPairing).toBe(true)

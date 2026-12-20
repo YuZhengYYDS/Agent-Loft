@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/store'
 import { isWorkspaceFlagSet } from '@/store/slices/workspace-attention/workspace-unread-flag-reads'
-import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
+import { isOrcaWindowForegroundFocused } from '@/attention/loft-window-foreground-focus'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 
 /** An open room reads the unread a member's reply raised on its home while it was already on

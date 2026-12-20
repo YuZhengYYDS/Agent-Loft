@@ -6,7 +6,7 @@ import { WORKSPACE_CLEANUP_RULE_GRACE_MS } from '../../../shared/workspace-clean
 import { BotItemsStore } from '../../bots/bot-items-store'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { migrateJournalDomainSchema } from '../../native-chat/agent-session-journal/journal-domain-schema'
 import { JournalSqlScope } from '../../native-chat/agent-session-journal/journal-sql-scope'
 import {

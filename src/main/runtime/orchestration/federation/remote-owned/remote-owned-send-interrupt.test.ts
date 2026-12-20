@@ -12,7 +12,7 @@ import type {
 } from '../environment-transport'
 import { sendOnVerifiedFederationRuntime } from '../federation-send-interrupt-capability'
 import { RuntimeOrchestrationFederation } from '../runtime-orchestration-federation'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { eraseRpcMethods, type RpcContext } from '../../../rpc/core'
 import { ORCHESTRATION_SEND_METHODS } from '../../../rpc/methods/orchestration/messaging/send-methods'
 import { routeRemoteOwnedCall } from './remote-owned-route'

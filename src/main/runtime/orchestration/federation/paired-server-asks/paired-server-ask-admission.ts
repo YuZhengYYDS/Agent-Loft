@@ -1,6 +1,6 @@
 // An ask a paired server's agent sent an agent here is admitted as the owner's own mail, through
 // the peer-mail bot path, once allowed or approved; the waiting row goes in the admission's write.
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 import { ClientAskPayload } from '../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import { deliverPeerMailToBot } from '../../../rpc/methods/orchestration/federation/peer-mail-bot-delivery'

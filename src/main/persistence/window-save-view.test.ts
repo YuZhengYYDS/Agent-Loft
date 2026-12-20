@@ -6,7 +6,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-h
 import {
   getDefaultSettings,
   getDefaultWorkspaceSession
-} from '../../shared/orca-profiles/constants'
+} from '../../shared/loft-profiles/constants'
 import { createLayoutFallbackWindowTracker } from '../../shared/workspace-layout/layout-fallback-counters'
 import {
   advanceSavedPartitionForViewWrite,

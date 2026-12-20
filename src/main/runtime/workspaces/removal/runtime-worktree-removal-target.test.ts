@@ -7,7 +7,7 @@ import { removeTree } from '../../../../shared/file-write/windows-transient-lock
 import { installRealWorkerThreadChildProcesses } from '../../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { listWorktreesStrict } from '../../../git/worktrees/catalog/worktree-listing'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { mergeWorktreeMetaForWrite } from '../../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import {

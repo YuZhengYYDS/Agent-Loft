@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { TerminalOscCwdTitleScanner } from '../../../daemon/emulation/terminal-osc-cwd-title-scanner'
 
 class CwdProbeRuntime extends OrcaRuntimeService {

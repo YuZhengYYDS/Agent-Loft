@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../layout/bind-first-pane.test-fixture'
 import type { RuntimeTerminalAgentStatusEvent } from './terminal-agent-status-events'

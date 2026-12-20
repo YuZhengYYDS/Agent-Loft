@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import {
   openRemoteRunLink,
   remoteServerPin
@@ -11,7 +11,7 @@ import {
   recordRemoteAskAnswered
 } from '../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { startRestingQuestionReconciler } from '../../../../orchestration/mailbox/questions/question-reconciler.test-fixture'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { remoteAskNotices, retryRemoteAskNotices } from './remote-ask-notices'
 
 const call = vi.hoisted(() => ({ send: vi.fn() }))

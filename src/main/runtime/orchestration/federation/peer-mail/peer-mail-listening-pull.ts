@@ -1,7 +1,7 @@
 // A paired server's pull loop that runs only to listen for its agents' asks: its pulls go on a ready
 // connection alone, so an idle server (a WSL distro) may stop and none is woken or dialed for them;
 // with no connection the loop ends, and the server's next verified status starts it again.
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { OrchestrationError } from '../../orchestration-error'
 import { listensForPairedServerAsks } from '../paired-server-asks/paired-server-ask-listening'

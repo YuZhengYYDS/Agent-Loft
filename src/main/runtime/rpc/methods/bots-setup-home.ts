@@ -14,7 +14,7 @@ import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { composioSetupHomes } from '../../../composio/composio-setup-homes'
 import { googleSetupRuns } from '../../../google/google-setup-runs'
 import { isAgentRpcCaller } from '../callers/rpc-caller-identity'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { InvalidArgumentError, type RpcContext } from '../core'
 
 export type SetupKind = 'google' | 'composio'

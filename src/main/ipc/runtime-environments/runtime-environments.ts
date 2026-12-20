@@ -22,8 +22,8 @@ import {
   getRuntimeEnvironmentStatusOwner
 } from './connections/runtime-environment-request-connections'
 import { setRefusedPairingHandlers } from './pairing/runtime-environment-pairing-refusal-registry'
-import { setManagedOrcadPairingRepairedListener } from '../../managed-server/lifecycle/orcad-managed-pairing-repaired-listener'
-import { forgetManagedOrcadAutomaticFailures } from '../../managed-server/lifecycle/orcad-managed-tunnel'
+import { setManagedOrcadPairingRepairedListener } from '../../managed-server/lifecycle/loftd-managed-pairing-repaired-listener'
+import { forgetManagedOrcadAutomaticFailures } from '../../managed-server/lifecycle/loftd-managed-tunnel'
 import {
   advanceRuntimeEnvironmentTransportGeneration,
   onRuntimeEnvironmentTransportGenerationRetired

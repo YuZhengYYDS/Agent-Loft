@@ -5,7 +5,7 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { automationRunFailure } from '../../../shared/automations/history/automation-run-failure-copy'
 import type { Automation } from '../../../shared/automations/automation-definition'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { AutomationDispatchRefusedError } from '../dispatch/automation-launch-runner'
 import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
 

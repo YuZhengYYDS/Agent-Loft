@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createOrcaI18n } from '../../../../../shared/i18n/orca-i18n-instance'
+import { createOrcaI18n } from '../../../../../shared/i18n/loft-i18n-instance'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { cleanup, render, waitFor } from '@testing-library/react'

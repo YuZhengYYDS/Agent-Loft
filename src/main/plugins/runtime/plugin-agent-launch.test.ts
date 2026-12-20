@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest'
 
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { AGENT_LAUNCH_METHODS } from '../../runtime/rpc/methods/agent-launch/agent-launch'
 import { pluginHostCallRevoked } from '../workers/host-api/plugin-host-call-scope'
 import { clearPluginOpenedTerminals } from '../workers/host-api/plugin-opened-terminals'

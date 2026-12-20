@@ -5,7 +5,7 @@ import type {
 import { orchestrationMailDisplayText } from './orchestration-mail-display-text'
 import type { NativeChatBlock } from '../../../native-chat/native-chat-types'
 import { nativeChatProseToMarkdown } from '../../../native-chat/transcript/row-content/native-chat-prose'
-import { orcaDispatchTaskBodyOffset } from '../../../orchestration/workers/orca-dispatch-status-prompt'
+import { orcaDispatchTaskBodyOffset } from '../../../orchestration/workers/loft-dispatch-status-prompt'
 
 const taskBodies = new WeakMap<readonly NativeChatBlock[], string | undefined>()
 const mailBodies = new WeakMap<

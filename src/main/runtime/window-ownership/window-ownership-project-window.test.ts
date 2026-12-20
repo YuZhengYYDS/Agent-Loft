@@ -10,7 +10,7 @@ import {
 } from '../../../shared/window-ownership/window-claims'
 import type { WorktreeLineage } from '../../../shared/worktree/lineage-types'
 import type { Worktree } from '../../../shared/worktree/types'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { OrcaRuntimeService } from '../loft-runtime'
 import { WindowOwnershipService, type WindowOwnershipServiceOptions } from './window-ownership'
 import type { WindowOwnershipPorts } from './window-ownership-ports'
 

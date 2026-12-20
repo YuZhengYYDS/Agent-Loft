@@ -3,7 +3,7 @@ import Module, { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { readWindowsManagedPolicy } from '../orca-profiles/managed-policy/managed-policy-reader'
+import { readWindowsManagedPolicy } from '../loft-profiles/managed-policy/managed-policy-reader'
 import {
   loadWindowsNativeRegistry,
   type WindowsNativeRegistryModule

@@ -15,7 +15,7 @@ import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 import { STRUCTURED_AGENT_SESSION_START_WAIT_MS } from '../native-chat/agent-session-wire/delivery/structured-agent-session-send-settlement'
 import { TERMINAL_AGENT_START_LIMIT_MS } from './dispatch/automation-launch-steps'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { RuntimeLocalWorktreeTerminalPorts } from '../runtime/workspaces/startup/runtime-local-worktree-terminal-startup'
 import { agentLaunchSurfaceFactory } from '../runtime/rpc/methods/agent-launch/agent-launch-surfaces'
 import { OrcaRuntimeWithGroupFolderSetup } from '../runtime/workspaces/creation/runtime-group-folder-setup-host'

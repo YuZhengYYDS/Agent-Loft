@@ -1,5 +1,5 @@
 import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
-import { MAILBOX_BINDINGS_SQL } from '../../db/orca-session-address-sql'
+import { MAILBOX_BINDINGS_SQL } from '../../db/loft-session-address-sql'
 import type { MessageRow } from '../../db/orchestration-records'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 

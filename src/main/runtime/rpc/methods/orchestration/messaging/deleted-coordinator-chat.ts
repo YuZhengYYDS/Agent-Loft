@@ -2,7 +2,7 @@
 // has no reader. A Chat `/new` replaced isn't counted: nothing durable tells it from a bot's live
 // thread chats, so its open asks are told at the reset instead.
 import type { RunRow } from '../../../../orchestration/db/orchestration-records'
-import { currentRunCoordinatorOrcaSessionId } from '../../../../orchestration/db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionId } from '../../../../orchestration/db/runs/run-coordinator-loft-session'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 /** The Run's coordinating chat when it was deleted; undefined when it may still read, or when the

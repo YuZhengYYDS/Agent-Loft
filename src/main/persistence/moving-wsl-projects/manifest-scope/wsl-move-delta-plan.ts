@@ -10,8 +10,8 @@
  * host still holds after its move was dropped from the journal.
  */
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import type { OrcadMigrationManifest } from '../../../../shared/orcad-migration/orcad-migration-manifest'
-import { isOrcadMigrationLocalWslSource } from '../../../../shared/orcad-migration/orcad-migration-source-kind'
+import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import { isOrcadMigrationLocalWslSource } from '../../../../shared/loftd-migration/loftd-migration-source-kind'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {

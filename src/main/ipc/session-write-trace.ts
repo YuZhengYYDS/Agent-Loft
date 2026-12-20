@@ -5,7 +5,7 @@ import {
   parseExecutionHostId,
   toRuntimeExecutionHostId
 } from '../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../shared/loft-profiles/constants'
 import { MAIN_WINDOW_KEY } from '../../shared/window-ownership/window-claims'
 import { parseTerminalSurfaceCloseTarget } from '../../shared/workspace-layout/terminal-surfaces/terminal-surface-close-target'
 import type { PureClientDesktopOverlayPatch } from '../../shared/workspace-session/pure-client-desktop-overlay'
@@ -17,11 +17,11 @@ import {
   type WindowWriteAttribution
 } from '../observability/window-write-attribution'
 import type { Store } from '../persistence/loading-store/store'
-import { visibleSessionHostIds } from '../persistence/migrating-orcad-catalog/retained-source/orcad-retained-source-session'
-import { isFrozenOrcadSourceSessionPartition } from '../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
+import { visibleSessionHostIds } from '../persistence/migrating-loftd-catalog/retained-source/loftd-retained-source-session'
+import { isFrozenOrcadSourceSessionPartition } from '../persistence/migrating-loftd-catalog/source/catalog/loftd-source-visibility'
 import { isWslMoveWindowWriteHeld } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
 import { refusesWindowWrites } from '../persistence/window-session-write'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 
 export function isSessionPartitionFenced(
   store: Store,

@@ -14,7 +14,7 @@ import {
   closeTestStores,
   createSqliteTestStore
 } from '../../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import { CLIENT_UI_METHODS } from '../methods/client-state/client-ui'
 import { callerScopeOf } from './pairing/device-principal'

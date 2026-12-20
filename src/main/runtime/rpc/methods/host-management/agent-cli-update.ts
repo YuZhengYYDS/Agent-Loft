@@ -1,7 +1,7 @@
 import { getPublishedHostDescriptor } from '../../../hosts/platform-probe/host-descriptor'
 // Updates for the user's own agent CLIs, checked and run on the host they are installed on.
 
-import { captureAgentCliPolicy } from '../../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { captureAgentCliPolicy } from '../../../../loft-profiles/cloud-auth/active-team-capabilities'
 import {
   AgentCliConsentGetParams,
   AgentCliConsentSetParams,

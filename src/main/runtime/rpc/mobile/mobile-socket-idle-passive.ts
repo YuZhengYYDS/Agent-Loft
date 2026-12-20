@@ -3,8 +3,8 @@ import {
   IDLE_HOLDING_BROWSER_STREAMS,
   IDLE_PASSIVE_CLIENT_CAPABILITY,
   IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY
-} from '../../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
-import { ORCAD_DECLARE_CLIENT_METHOD } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
+} from '../../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
+import { ORCAD_DECLARE_CLIENT_METHOD } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-peer-desktops-contract'
 import { DECLARE_ORCA_ACCOUNT_METHOD } from '../../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
 import {
   BinaryChannelOpcode,

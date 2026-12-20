@@ -17,7 +17,7 @@ import { useBotHostVerified } from '@/lib/bot-host-status'
 import {
   useBotHostOrcaAccountReading,
   useBotHostOrcaAccountSettled
-} from '@/lib/bot-host-orca-account'
+} from '@/lib/bot-host-loft-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import type { Bot } from '../../../../shared/bot-types'
 import {
@@ -25,9 +25,9 @@ import {
   type ConnectorOffer
 } from '../../../../shared/bots/bot-connector-offer'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { OrcaCloudSignInLine } from '../bots/orca-cloud-sign-in'
-import { readOrcaCloudSignedOut, useOrcaCloudNeedsSignIn } from '../bots/orca-cloud-signed-out'
-import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
+import { OrcaCloudSignInLine } from '../bots/loft-cloud-sign-in'
+import { readOrcaCloudSignedOut, useOrcaCloudNeedsSignIn } from '../bots/loft-cloud-signed-out'
+import type { OrcaProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
 import { BotConnectorsHostNotice, useServerNoticeState } from '../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../bots/use-bot-host-label'
 import { useNativeChatOffer } from './NativeChatOfferActions'

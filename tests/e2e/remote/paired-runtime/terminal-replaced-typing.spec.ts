@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { _electron as electron, expect, type Page } from '@stablyai/playwright-test'
-import { test } from '../../desktop/electron-fixtures/orca-app'
+import { test } from '../../desktop/electron-fixtures/loft-app'
 import {
   cleanupE2EDaemons,
   stopServeElectronAppForE2E
@@ -21,7 +21,7 @@ import {
   getTerminalContent,
   resolveActiveTabId
 } from '../../terminal/layout/terminal-pane-identity'
-import { isolatedServeProfile } from './client-hosts/orca-serve-cli-host'
+import { isolatedServeProfile } from './client-hosts/loft-serve-cli-host'
 import { launchPairedElectronClient } from './client-hosts/paired-electron-client'
 
 // A fixed port: the restarted server must answer at the address the desktop paired with.

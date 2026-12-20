@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { OrcadDaemonHealthVerdict } from '../../../shared/remote-runtime/orcad-distribution/orcad-health-types'
+import type { OrcadDaemonHealthVerdict } from '../../../shared/remote-runtime/loftd-distribution/loftd-health-types'
 import { existsSync, readFileSync } from 'node:fs'
 import { connect, type Socket } from 'node:net'
 import { encodeNdjson } from '../../../shared/json-stream/main-process-ndjson-framer'

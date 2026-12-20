@@ -1,5 +1,5 @@
-import type { OrcadManagedRuntimeStatus } from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
-import { countOrcadTerminals } from '../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import type { OrcadManagedRuntimeStatus } from '../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { countOrcadTerminals } from '../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 
 function count(value: number | null): string {

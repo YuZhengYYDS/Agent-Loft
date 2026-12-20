@@ -12,7 +12,7 @@ import {
   HOST_DEFAULT_AGENT_DETECTION,
   resolveConfiguredWindowsAgentDetectionHost
 } from '../../../../../../../preflight/workspace-agent-detection'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import { hostDetectionOptions } from '../../../../preflight/preflight'
 import type { FederationAttachStartInput } from '../../../../../../../../shared/rpc-contract/orchestration/orchestration-federation-start-params'

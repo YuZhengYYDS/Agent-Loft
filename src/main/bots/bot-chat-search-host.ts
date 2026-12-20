@@ -21,7 +21,7 @@ import type { BotChatSearchParams } from '../../shared/rpc-contract/bots-params'
 import { searchSessionService } from '../ai-vault-search/session-search-service-registry'
 import { sessionSearchPolicy } from '../ai-vault-search/session-search-policy'
 import { searchWithStructuredOwners } from '../ai-vault/structured-sessions/structured-session-ownership'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { SESSION_SEARCH_LIMIT_MAX } from '../../shared/ai-vault/search/ai-vault-search-limit'
 import {
   readBotChatTreeParts,

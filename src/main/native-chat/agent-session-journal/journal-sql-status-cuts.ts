@@ -8,7 +8,7 @@ import { isStructuredAgentSessionNonRequestRow } from '../../../shared/agent-ses
 import {
   orcaStopCauseOfRow,
   type NativeChatOrcaStopCut
-} from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
+} from '../../../shared/native-chat/transcript/continuation/native-chat-loft-stop-cut'
 import { agentJournalSubmissionReturnedToCard } from '../../../shared/agent-session/requests/agent-session-queued-submission'
 import type { JournalSqlStatusContext } from './journal-sql-status-context'
 import type { JournalStatusItem } from './journal-status-items'

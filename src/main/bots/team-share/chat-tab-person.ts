@@ -6,7 +6,7 @@ import { botShareUsable } from '../../../shared/bots/bot-team-shares'
 import { botHomeKey, botHomeOpenable, type BotHomeOf } from '../../../shared/bots/bot-home-of'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import type { DispatchContextRow } from '../../runtime/orchestration/db/orchestration-records'
-import { createChatOrcaSessionIdResolver } from '../../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createChatOrcaSessionIdResolver } from '../../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   botHomeOfChat,
   readBotConversationActsFor,

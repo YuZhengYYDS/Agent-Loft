@@ -1,7 +1,7 @@
 // Tests run the real Windows-drive checks as a WSL-host orcad sees them: the host marker, Linux,
 // and a mountinfo naming `mountPoint` as drive C:. Pair with a node:fs/promises mock that answers
 // /proc/self/mountinfo from `wslHostDriveMountInfo`.
-import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 
 export const wslHostDriveMountInfo = { text: '' }
 

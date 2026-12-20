@@ -3,7 +3,7 @@ import type { SleepingAgentSessionRecord } from '../../../../shared/agent-sessio
 import type { RuntimeMobileSessionTerminalTab } from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { paneAgentIdentity } from '../../../agent-hooks/server/pane-agent-identity'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 
 const WORKTREE_ID = 'repo-1::/workspace'
 const TAB_ID = '11111111-1111-4111-8111-111111111111'

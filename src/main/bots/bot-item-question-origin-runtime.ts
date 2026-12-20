@@ -1,10 +1,10 @@
 // Runtime wiring for posting and settling an item's Needs-you Slack origin card.
 import type { BotItemStatus } from '../../shared/bots/bot-items'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
+import { orcaCloudNeedsSignIn } from '../../shared/bots/host-loft-sign-in'
 import { postConnectorAction } from '../connector-cloud/connector-actions'
 import { findLink, findLinkForSession } from '../external-conversations/external-conversation-links'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-loft-note'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { botChatTakingMail } from '../runtime/rpc/methods/bots-chats'
 import { requireStructuredHost } from './bot-chat-session'
 import { botMailSession } from './bot-mail-chat'
@@ -15,7 +15,7 @@ import {
   type BotItemQuestionOriginDeps,
   type PostedOriginAsk
 } from './bot-item-question-origin-post'
-import { orcaSignInServer } from './orca-sign-in-server'
+import { orcaSignInServer } from './loft-sign-in-server'
 
 const ORIGIN_ACT_TIMEOUT_MS = 30_000
 const SETTLE_BATCH_CONCURRENCY = 4

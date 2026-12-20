@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   prepared: new Array<{ method: string; preparation: { background?: boolean } | undefined }>()
 }))
 
-vi.mock('../managed-orcad/runtime-environment-managed-tunnel', () => ({
+vi.mock('../managed-loftd/runtime-environment-managed-tunnel', () => ({
   prepareManagedRuntimeRequest: async (
     _userDataPath: string,
     _id: string,

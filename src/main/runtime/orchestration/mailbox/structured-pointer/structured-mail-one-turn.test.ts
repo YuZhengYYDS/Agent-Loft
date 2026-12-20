@@ -14,7 +14,7 @@ import {
   type AgentMessageSource
 } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { ChatMailPlace } from '../../../../../shared/connectors/external-conversation-link'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { isConversationReport } from '../../../../external-conversations/external-conversation-turn-opener'
 import type {
   StructuredMailboxPointerHost,

@@ -1,12 +1,12 @@
 import {
   ORCA_SESSION_ADDRESS_PREFIX,
   hasSessionAddressPrefix
-} from '../../../shared/agent-session/identity/orca-session-address-prefix'
+} from '../../../shared/agent-session/identity/loft-session-address-prefix'
 import {
   isOrcaSessionId,
   parseOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../shared/agent-session/identity/orca-session-address'
+} from '../../../shared/agent-session/identity/loft-session-address'
 import { isTerminalHandle } from '../../../shared/terminal/terminal-handle-prefix'
 import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../shared/agent-conversations/agent-conversation-contracts'
@@ -16,7 +16,7 @@ import {
   readAgentSessionRecordStore,
   type AgentSessionRecordReader
 } from '../orchestration/addressing/session-lineage/structured-session-lineage'
-import { canonicalOrcaSessionId } from '../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { canonicalOrcaSessionId } from '../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import type { AgentSessionRecordStore } from '../agent-session/records/agent-session-record-store'
 import { AgentConversationRefusal } from './agent-conversation-refusal'

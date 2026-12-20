@@ -1,9 +1,9 @@
 import { readdir } from 'node:fs/promises'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { listenForPairedServerAsksIfWanted } from '../../orchestration/federation/paired-server-asks/paired-server-ask-listening'
 import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
-import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../loft-profiles/profile-storage-paths'
 import {
   journalDatabasePath,
   journalDomainDatabasePath

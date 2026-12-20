@@ -8,7 +8,7 @@ import { installConnectorHost } from '../../connector-cloud/connector-host-insta
 import { registerSharedBotHostsHandlers } from '../../ipc/shared-bot-hosts'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import { installGoogleSetupHostWatch } from '../../google/google-setup-host-watch'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
 import { onSystemResume } from '../../power/system-power-lifecycle'
 import { mainProcessState as state } from '../main-process-state'
 import {

@@ -13,9 +13,9 @@ import {
   stopWslHostServer,
   type WslHostTerminalLeftover
 } from './wsl-host-server-stop'
-import { defaultWslOrcadEnvironmentId } from '../orcad/wsl-orcad-deploy'
-import { createWslOrcadHostTransport } from '../orcad/wsl-orcad-host-transport'
-import type { WslOrcadHostTarget } from '../orcad/wsl-orcad-host-target'
+import { defaultWslOrcadEnvironmentId } from '../loftd/wsl-loftd-deploy'
+import { createWslOrcadHostTransport } from '../loftd/wsl-loftd-host-transport'
+import type { WslOrcadHostTarget } from '../loftd/wsl-loftd-host-target'
 
 /** Per distro; the uninstaller waits on the whole preflight. The guest steps below are a fixed
  * handful of wsl.exe calls whatever the terminal count, leaving most of this for decommission. */

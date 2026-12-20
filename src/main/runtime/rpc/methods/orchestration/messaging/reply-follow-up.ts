@@ -7,7 +7,7 @@ import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '
 import {
   isOrcaSessionId,
   parseOrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/loft-session-address'
 import {
   formatNotYoursReplyRefusal,
   type ReportFollowUpAction
@@ -20,7 +20,7 @@ import { resolveReplyRecipient } from './recipient-routing'
 import type { TerminalAgentRecipient } from './session-recipient'
 import { creatorSession } from './bot-recipient'
 import { partyReadsRoleMailbox } from '../../../../orchestration/addressing/role-mailbox-reader'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import type { StructuredMailFollowUp } from '../../../../orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract'
 
 /** What a view prints in place of `[Reply:]` for this reader, in reply's own order: a finished task's

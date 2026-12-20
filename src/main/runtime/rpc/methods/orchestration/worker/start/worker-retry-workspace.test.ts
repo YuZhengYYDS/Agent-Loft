@@ -6,7 +6,7 @@ import {
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
 } from '../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { peerCoordinatorCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'

@@ -7,7 +7,7 @@ import {
   annotateManagedOrcadExecutionHosts,
   indexExecutionHostsById,
   type ManagedOrcadEnvironmentSummary
-} from '../../../../../../shared/execution-host/managed-orcad-execution-host'
+} from '../../../../../../shared/execution-host/managed-loftd-execution-host'
 import {
   buildProjectGroupingIndex,
   getProjectGroupingForRepo,

@@ -18,13 +18,13 @@ import {
 } from '../lifecycle/daemon-provider-state'
 import { DaemonPtyRouter } from './daemon-pty-router'
 import { DrainedLegacyRetirementMonitor } from './daemon-legacy-idle-retirement'
-import { createRelayCensusDaemon } from '../../../orcad/daemon/orcad-relay-census.test-fixture'
-import { retireOrcadDaemonIfIdle } from '../../../orcad/daemon/orcad-daemon-retirement'
+import { createRelayCensusDaemon } from '../../../loftd/daemon/loftd-relay-census.test-fixture'
+import { retireOrcadDaemonIfIdle } from '../../../loftd/daemon/loftd-daemon-retirement'
 import {
   countOrcadTerminals,
   describeOrcadLiveWork,
   OrcadTerminalCensusSchema
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+} from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 
 const cleanups: (() => Promise<void>)[] = []
 async function daemon(...options: Parameters<typeof createRelayCensusDaemon>) {

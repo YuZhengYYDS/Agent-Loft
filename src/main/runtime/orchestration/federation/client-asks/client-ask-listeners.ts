@@ -5,7 +5,7 @@
 // that crashed or lost its network between pulls stops showing, never hides or blocks a live one, and
 // fails fast as offline before anything is queued.
 import type { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 import type { BotRosterClient } from '../../../../../shared/bot-roster'
 import { toSafeDisplayLine } from '../../../../../shared/text/display-text-safety'

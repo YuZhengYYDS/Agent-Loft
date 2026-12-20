@@ -5,9 +5,9 @@ import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
 } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import { formatOrcaSessionAddress } from '../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address-test-fixture'
-import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+import { formatOrcaSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import type { OrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 import type { WorkerDockSnapshot } from '../../../../shared/orchestration/dock/worker-dock'
 import type { FleetSessionObservation } from '../../../../shared/orchestration/fleet/orchestration-fleet-projection'
 import type * as SessionWorkerLiveness from '../workers/lifecycle/session-worker-liveness'

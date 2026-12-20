@@ -11,7 +11,7 @@ import {
   latestStructuredAgentSessionPrompt,
   rootAssistantProse
 } from '../requests/structured-agent-session-latest-request'
-import { isAntigravityOrcaContextPrefix } from './messages/antigravity-orca-context-prefix'
+import { isAntigravityOrcaContextPrefix } from './messages/antigravity-loft-context-prefix'
 import { projectStructuredItemsToNativeChat } from './structured-agent-session-projection'
 
 const SEP = '─'.repeat(60)

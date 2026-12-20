@@ -32,7 +32,7 @@ const mocks = vi.hoisted(() => {
 vi.mock('@/runtime/provider-accounts/ownership/use-active-account-owner', () => ({
   useActiveAccountOwner: () => ({ target: { kind: 'local' }, wslHostDistro: mocks.distro })
 }))
-vi.mock('@/attention/orca-window-foreground-focus', () => ({
+vi.mock('@/attention/loft-window-foreground-focus', () => ({
   isOrcaWindowForegroundFocused: () => mocks.focused
 }))
 vi.mock('../../../store/index', async () => ({

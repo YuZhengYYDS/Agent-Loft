@@ -1,4 +1,4 @@
-import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
 import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
 import type { MessageRow } from '../../db/orchestration-records'

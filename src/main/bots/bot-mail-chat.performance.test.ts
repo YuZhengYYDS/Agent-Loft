@@ -5,7 +5,7 @@ import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { Bot } from '../../shared/bot-types'
 import { botHomeMailSession } from './bot-mail-chat'
 

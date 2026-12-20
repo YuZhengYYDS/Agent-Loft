@@ -2,7 +2,7 @@ import { assertBotLinkOpenAuthority } from '../../../../bots/bot-link-open-autho
 import { resolveRuntimeNavigationTarget } from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import { resolveChatTabActivation } from '../../../session-tabs/chat/agent-session-tab-identity'
 import { commitLeafMoveAndRekey } from '../../../../ipc/pty/ipc/leaf-move'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { MovedPanePlacement } from '../../../session-tabs/layout/headless-pane-move-to-new-tab'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import {

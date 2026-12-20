@@ -55,8 +55,8 @@ import {
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
-import { OrcadMigrationBlobChunkRequestSchema } from '../orcad-migration/orcad-migration-blob-transfer'
-import { OrcadMigrationSnapshotChunkRequestSchema } from '../orcad-migration/orcad-migration-scrollback'
+import { OrcadMigrationBlobChunkRequestSchema } from '../loftd-migration/loftd-migration-blob-transfer'
+import { OrcadMigrationSnapshotChunkRequestSchema } from '../loftd-migration/loftd-migration-scrollback'
 import {
   WorkerDockAcknowledge,
   WorkerDockRead,
@@ -72,8 +72,8 @@ import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
 import {
   OrcadDeclareClientParamsSchema,
   OrcadPeerDesktopsParamsSchema
-} from '../remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
-import { OrcadTerminalCensusParamsSchema } from '../remote-runtime/orcad-lifecycle/orcad-terminal-census'
+} from '../remote-runtime/loftd-lifecycle/loftd-peer-desktops-contract'
+import { OrcadTerminalCensusParamsSchema } from '../remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import { DelegatedMobileDeviceSyncParamsSchema } from '../remote-runtime/pairing/delegated-mobile-device-contract'
 import { DelegatedPhoneServerOfferParamsSchema } from '../remote-runtime/pairing/delegated-phone-server-offer-contract'
 import { RegisterDeviceKeyParamsSchema } from '../remote-runtime/pairing/device-key-registration-contract'
@@ -657,7 +657,7 @@ import {
   OrcadMigrationCatalogParams,
   OrcadMigrationCatalogReferenceParams,
   OrcadMigrationCommitCatalogParams
-} from './host-management/orcad-migration-params'
+} from './host-management/loftd-migration-params'
 import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
 import { StatusGetParams } from './host-management/status-params'
@@ -763,7 +763,7 @@ import {
   OrcaAccountSignInStartParams,
   OrcaAccountSignInWaitParams,
   OrcaAccountUnsubscribeParams
-} from './orca-account-params'
+} from './loft-account-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
   FederationDispatchParams,

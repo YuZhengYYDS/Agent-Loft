@@ -1,4 +1,4 @@
-import { recoverOrcadManagedTunnelsAfterHostResume } from '../../managed-server/lifecycle/orcad-managed-tunnel'
+import { recoverOrcadManagedTunnelsAfterHostResume } from '../../managed-server/lifecycle/loftd-managed-tunnel'
 import { getSshConnectionManager } from '../../ssh/targets/ssh-target-registry'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { sshDesktopHost } from '../../ssh/application/ssh-desktop-host'

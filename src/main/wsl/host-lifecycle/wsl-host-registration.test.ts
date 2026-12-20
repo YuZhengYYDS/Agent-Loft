@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WslHostDistro } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
+import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
-import type * as Conflict from './wsl-host-ssh-orcad-conflict'
+import type * as Conflict from './wsl-host-ssh-loftd-conflict'
 
 const sharing = vi.hoisted((): { refuse: boolean } => ({ refuse: false }))
 // The paired-server lookup is faked whole: the real one reads the environment store, whose worker
 // entry is a built .js file the plain node test pool can't load, so its failure would end the Add.
-vi.mock('./wsl-host-ssh-orcad-conflict', async (importOriginal) => ({
+vi.mock('./wsl-host-ssh-loftd-conflict', async (importOriginal) => ({
   ...(await importOriginal<typeof Conflict>()),
   wslHostSshManagedRefusal: async (
     distro: string,

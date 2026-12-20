@@ -11,7 +11,7 @@ import type {
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../shared/agent-session/identity/orca-session-address'
+} from '../../../shared/agent-session/identity/loft-session-address'
 import type { AgentProviderKey } from './agent-provider-key'
 import { isRecord } from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import {

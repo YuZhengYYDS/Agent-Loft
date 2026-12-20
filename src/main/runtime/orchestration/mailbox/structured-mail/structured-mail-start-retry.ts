@@ -1,4 +1,4 @@
-import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
 import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
 import { restoredMailNeedsRunningAgent } from '../structured-pointer/restored-mail-admission'

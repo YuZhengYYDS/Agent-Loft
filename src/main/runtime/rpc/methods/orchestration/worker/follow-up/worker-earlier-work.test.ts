@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { formatOrcaSessionAddress } from '../../../../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../../../../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { earlierWork } from './worker-earlier-work'
 

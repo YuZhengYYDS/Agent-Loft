@@ -26,7 +26,7 @@ import { terminalMcpAdapterFor } from '../../../mcp-servers/terminal/terminal-mc
 import { addMcpServers } from '../../../mcp-servers/mcp-host-list-add'
 import { findOwnMcpServer, readMcpAgentFiles } from '../../../mcp-servers/mcp-host-list-file-reads'
 import { McpServersError } from '../../../mcp-servers/mcp-servers-error'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import type { RpcContext } from '../core'
 
 export { copyAgentMcpServer, listAgentMcpServers, moveAgentMcpServer }

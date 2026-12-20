@@ -22,7 +22,7 @@ import {
   DISPATCH_CONTEXT_COLUMN_LIST,
   WORKER_TERMINAL_RESOURCE_COLUMN_LIST
 } from '../row-column-lists'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { OrchestrationError } from '../../orchestration-error'
 

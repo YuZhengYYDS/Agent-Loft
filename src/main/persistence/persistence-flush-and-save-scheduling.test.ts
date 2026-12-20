@@ -14,8 +14,8 @@ import {
 import { hostWorktreeTarget } from '../../shared/worktree/host-qualified-identity'
 import { ProfileStateSqliteAuthority } from './profile-state/profile-state-sqlite-authority'
 import './persistence-session-fixtures'
-import '../../shared/orca-profiles/constants'
-import type { PersistedState } from '../../shared/orca-profiles/persisted-state-types'
+import '../../shared/loft-profiles/constants'
+import type { PersistedState } from '../../shared/loft-profiles/persisted-state-types'
 
 import '../observability/tracer'
 import { _resetPtyBindingSpanSamplingForTests } from './loading-store/terminal-bindings/pty-binding-span'

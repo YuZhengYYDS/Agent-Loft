@@ -1,7 +1,7 @@
 // `orca reference add` writes through the identity `reference.list` reports (#53244).
 import { expect, it } from 'vitest'
 import { partialRuntimeStore } from '../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { OrcaRuntimeService } from '../loft-runtime'
 import { OWNER_RPC_CALLER_SCOPE } from '../rpc/callers/rpc-caller-scope'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 

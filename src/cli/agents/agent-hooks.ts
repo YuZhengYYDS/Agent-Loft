@@ -11,7 +11,7 @@ import {
   getAgentHookConfigPaths,
   type AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../shared/orca-profiles/orca-profiles'
+import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../shared/loft-profiles/loft-profiles'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { ProfileStateOfflineLocation } from '../../main/persistence/profile-state/offline-access/profile-state-offline-settings'
 import { LEGACY_DATA_FILE } from '../../shared/legacy/orca-persisted-names'
@@ -107,7 +107,7 @@ async function updateAdmittedEnabledOnDisk(enabled: boolean): Promise<{
     // Validate retained recovery evidence and source bytes before creating the index.
     readAgentHookSettingsFromProfileState(legacy)
     const { ensureActiveOrcaProfile } =
-      await import('../../main/orca-profiles/profile-index-store.js')
+      await import('../../main/loft-profiles/profile-index-store.js')
     const profile = ensureActiveOrcaProfile(getDefaultUserDataPath())
     location = {
       dataFile: profile.dataFile,

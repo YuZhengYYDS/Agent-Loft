@@ -3,7 +3,7 @@ import {
   encodeTerminalStreamText,
   TerminalStreamOpcode
 } from '../../../../../shared/terminal/stream/terminal-stream-protocol'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import { RuntimeTerminalWriter } from '../../../terminal/input/runtime-terminal-writer'
 import { TerminalInputSequenceLedger } from './terminal-input-sequence-ledger'
 import type { TerminalMultiplexConnection } from './terminal-multiplex-connection'

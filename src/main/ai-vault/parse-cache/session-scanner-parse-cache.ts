@@ -1,4 +1,4 @@
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
 import {
   throwIfAiVaultScanCancelled,
   waitForAiVaultScan
@@ -39,7 +39,7 @@ import {
   requestWholeTranscriptRead,
   type TranscriptReadStats
 } from '../transcripts/session-transcript-reader'
-import { readOrcaJournalTranscript } from '../scanners/orca-journal/session-scanner-orca-journal-reader'
+import { readOrcaJournalTranscript } from '../scanners/loft-journal/session-scanner-loft-journal-reader'
 
 export type SessionParseStats = TranscriptReadStats & {
   reused: number

@@ -5,9 +5,9 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
-import '../../../../../shared/orca-profiles/constants'
+import '../../../../../shared/loft-profiles/constants'
 import { ORCA_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
-import { getOrcaProfileBrowserDefaultPartition } from '../../../../../shared/orca-profiles/orca-profiles'
+import { getOrcaProfileBrowserDefaultPartition } from '../../../../../shared/loft-profiles/loft-profiles'
 import { resolveNewBrowserTabProfile } from '@/store/slices/browser/profiles/browser-new-tab-profile'
 
 function createPartitionResolver(

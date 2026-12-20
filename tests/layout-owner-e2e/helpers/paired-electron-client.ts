@@ -20,7 +20,7 @@ import {
   createElectronHomeIsolation
 } from './electron-home-isolation'
 import { retryTransientMainEvaluate } from './electron-main-evaluate-retry'
-import { forwardElectronProcessLogs } from './orca-app'
+import { forwardElectronProcessLogs } from './loft-app'
 import {
   replaceRuntimePairingInPlace,
   type SameIdPairingReplacement

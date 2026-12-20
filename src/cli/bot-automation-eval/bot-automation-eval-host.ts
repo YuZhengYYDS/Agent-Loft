@@ -171,7 +171,7 @@ export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Pr
   const dir = await mkdtemp(join(tmpdir(), 'agent-loft-bot-eval-cli-'))
   await build({
     entryPoints: {
-      orca: join(__dirname, 'bot-automation-eval-orca.ts'),
+      orca: join(__dirname, 'bot-automation-eval-loft.ts'),
       'owner-slack': join(__dirname, 'bot-automation-eval-owner-slack.ts'),
       gh: join(__dirname, 'bot-automation-eval-gh-cli.ts')
     },

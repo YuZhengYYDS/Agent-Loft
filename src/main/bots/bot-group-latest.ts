@@ -8,7 +8,7 @@ import {
   isBotGroupMemberSession
 } from '../../shared/bots/bot-group'
 import { isQuietBotResult } from '../../shared/bot-quiet-result'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { BotGroupReplyIntent } from '../runtime/orchestration/db/bot-groups/bot-group-reply-intents-db'
 import { isTransientSqliteContention } from '../sqlite/sqlite-read-failure'
 import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'

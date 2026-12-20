@@ -8,7 +8,7 @@ import {
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
-import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-orcad-execution-host'
+import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import {
   clearHostSettingOverride,
   getHostDisplayLabelOverrides,

@@ -1,6 +1,6 @@
 import { isDurableMutation } from '../../../../shared/orchestration/orchestration-rpc-contract'
 import { ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import type { OrchestrationEntryCaller } from '../../orchestration/addressing/orchestration-caller-identity'
 import type { RpcContext, RpcMethod, RpcRequest } from '../core'
 import type {

@@ -11,7 +11,7 @@ import type {
   AgentSessionUsageLimitWindow
 } from '../../../agent-session/failures/agent-session-usage-limit'
 import type { UsageLimitContinueIdentity } from '../../../agent-session/lifecycle/stopping/agent-session-usage-limit-continue'
-import { findInNativeChatTurn, latestNativeChatTurnSinceRequest } from './native-chat-orca-stop-cut'
+import { findInNativeChatTurn, latestNativeChatTurnSinceRequest } from './native-chat-loft-stop-cut'
 
 /** What the agent is sent when a turn its usage limit ended is continued. It asks for the same
  *  models, or agents read the old limit line as one model's quota and switch models or stop. */

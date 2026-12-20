@@ -34,7 +34,7 @@ import type { JournalItemEcho } from './projection/journal-item-echo'
 import type { JournalInputRead, JournalInputReadResult } from './journal-input-reads'
 import type { HostUsageLimitCut } from '../agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
 import type { JournalStatusState } from './journal-status-state'
-import type { NativeChatOrcaStopCut } from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
+import type { NativeChatOrcaStopCut } from '../../../shared/native-chat/transcript/continuation/native-chat-loft-stop-cut'
 import type {
   JournalStatusIndicatorRead,
   JournalStatusIndicators

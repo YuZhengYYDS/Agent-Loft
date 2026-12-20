@@ -6,7 +6,7 @@ import {
 import {
   getDefaultSettings,
   getDefaultWorkspaceSession
-} from '../../../../shared/orca-profiles/constants'
+} from '../../../../shared/loft-profiles/constants'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   LAYOUT_CACHE_ORACLE_ENV,
@@ -15,7 +15,7 @@ import {
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import * as incrementalWindowGraphLeaves from '../../session-graph/incremental-window-graph-leaves'
 import * as incrementalWindowGraphOracle from '../../session-graph/incremental-window-graph-oracle'
-import { setupLayoutOwnerRuntime } from '../layout/orca-runtime-layout-owner-start-fixture'
+import { setupLayoutOwnerRuntime } from '../layout/loft-runtime-layout-owner-start-fixture'
 import { composedGraphDeltaOf } from './incremental-main-surface-composer'
 import { MainSurfacePublisher } from './main-terminal-surface-publisher'
 import type { BoundTerminal } from './terminal-surface-index'

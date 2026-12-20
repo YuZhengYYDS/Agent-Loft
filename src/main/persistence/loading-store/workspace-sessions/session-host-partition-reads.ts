@@ -1,5 +1,5 @@
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
 import {
   normalizeWorkspaceSessionPartitionId,
   type WorkspaceSessionPartitionId

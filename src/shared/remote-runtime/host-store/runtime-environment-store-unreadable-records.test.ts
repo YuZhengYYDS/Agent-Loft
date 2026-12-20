@@ -18,7 +18,7 @@ import {
 import {
   addManagedOrcadEnvironment,
   removeManagedOrcadEnvironment
-} from './runtime-environment-managed-orcad-operations'
+} from './runtime-environment-managed-loftd-operations'
 import { readPersistedEnvironmentStore } from './runtime-environment-store-file'
 
 const pairing = {

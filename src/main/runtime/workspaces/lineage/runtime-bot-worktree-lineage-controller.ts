@@ -3,7 +3,7 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import type { WorkspaceBotOwner } from '../../../../shared/worktree/types'
 import { readHostBotWorkspacePlace } from '../../../bots/bot-workspace-place'
 import { loadedBotGroupHomeFolderIds, groupHomeMemberBot } from '../../../bots/bot-group-runtime'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import {
   botCreatedLineage,
   resolveBotCaller,

@@ -10,7 +10,7 @@
 import type {
   OrcadMigrationCatalogReferenceAbortResult,
   OrcadMigrationCatalogState
-} from '../../../../shared/orcad-migration/orcad-migration-manifest'
+} from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import {
   WSL_MOVE_CUTOVER_PHASES,
   type WslMoveCutover,
@@ -20,8 +20,8 @@ import {
   abortWithRecovery,
   confirmDurableCommit,
   type OrcadMigrationDestinationCatalog
-} from '../../../managed-server/migration/cutover/orcad-migration-cutover-coordinator'
-import { orcadMigrationRequestFits } from '../../../managed-server/migration/catalog/orcad-migration-request-budget'
+} from '../../../managed-server/migration/cutover/loftd-migration-cutover-coordinator'
+import { orcadMigrationRequestFits } from '../../../managed-server/migration/catalog/loftd-migration-request-budget'
 import { wslHostsServing } from '../../../wsl/host-lifecycle/wsl-host-gate'
 import {
   listWslMoveCutovers,

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../shared/agent-session/identity/loft-session-address'
 import type { AgentProviderKey } from '../../identity/agent-provider-key'
 import type {
   AgentIdentityClient,

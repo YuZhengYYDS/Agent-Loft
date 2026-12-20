@@ -20,8 +20,8 @@ import { SHARE_SCOPED } from '../../../../shared/bots/bot-share-rpc-methods'
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
 import { nativeChatPreferenceFor } from '../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import { BotAgentChoices } from '../../../../shared/rpc-contract/bots-lifecycle-params'
-import type { OrcaRuntimeService } from '../../orca-runtime'
-import { getActivePolicyRefreshState } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import type { OrcaRuntimeService } from '../../loft-runtime'
+import { getActivePolicyRefreshState } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import {
   detectAgentsOnHost,
   HOST_DEFAULT_AGENT_DETECTION

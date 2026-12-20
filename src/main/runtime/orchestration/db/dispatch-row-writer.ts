@@ -1,7 +1,7 @@
-import { MAILBOX_BINDINGS_SQL } from './orca-session-address-sql'
+import { MAILBOX_BINDINGS_SQL } from './loft-session-address-sql'
 import type Database from '../../../sqlite/sync-database'
 import { DISPATCH_PANE_KEY_MATCH_SUFFIX_SQL } from './pane-key-match'
-import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+import type { OrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 import type { DispatchCreatorTurnSource } from './dispatch-depth'
 
 /** Centralize live-worker inserts to enforce depth; callers retain transactions, receipts and companion writes. */

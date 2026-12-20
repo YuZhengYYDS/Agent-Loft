@@ -6,7 +6,7 @@ import { withWslGuestLauncherRevision } from '../../../wsl/execution/wsl-guest-l
 import {
   orcadPosixNodeRuntimeGlobs,
   orcadPosixStandaloneBinaryGlobs
-} from '../../../managed-server/install/orcad-node-runtime-globs'
+} from '../../../managed-server/install/loftd-node-runtime-globs'
 import {
   WSL_BROWSER_NETWORK_RELAY_BUNDLE_NAME,
   WSL_BROWSER_NETWORK_RELAY_NO_NODE_EXIT_CODE,

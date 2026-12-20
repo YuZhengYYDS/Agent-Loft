@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { OrchestrationDb } from '../orchestration-db'
 import {
   settleWorkerRestUnreported,

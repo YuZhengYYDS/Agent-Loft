@@ -27,7 +27,7 @@ import { cleanupUnusedWorktreePushTargetRemote } from '../worktree-remote'
 import {
   runOrcaWorktreeMutation,
   WORKTREE_REMOVE_MUTATION_MAX_HOLD_MS
-} from '../listing/orca-worktree-mutation-echo'
+} from '../listing/loft-worktree-mutation-echo'
 import { formatWorktreeRemovalError, isOrphanedWorktreeError } from '../paths/worktree-logic'
 import type { RemoveWorktreeArgs } from '../ipc-context-schemas'
 import type { WorktreeIpcContext } from '../worktree-ipc-context'

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaCloudAuthConfig } from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
+import type { OrcaCloudAuthConfig } from '../../loft-profiles/cloud-auth/profile-cloud-auth-config'
 import type { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import { DesktopRelayService } from './desktop-relay-service'
 import { ReconnectingRelayBroker } from './testing/reconnecting-relay-broker.test-fixture'

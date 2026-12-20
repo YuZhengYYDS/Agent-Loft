@@ -4,8 +4,8 @@ import {
   ORCAD_NODE_RUNTIME_DIR_PREFIX,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
   ORCAD_RUNTIMES_DIRNAME
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
-import { RUNTIME_STORE_STAGE_PREFIX } from './orcad-remote-node-runtime'
+} from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import { RUNTIME_STORE_STAGE_PREFIX } from './loftd-remote-node-runtime'
 import {
   INVENTORY_OK,
   MAX_DIRS,

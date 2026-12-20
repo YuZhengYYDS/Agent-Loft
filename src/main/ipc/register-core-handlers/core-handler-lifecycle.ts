@@ -1,9 +1,9 @@
-import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
+import type { OrcaAccountService } from '../../loft-profiles/loft-account-service'
 import type {
   AiVaultPrepareSessionResumeArgs,
   AiVaultPrepareSessionResumeResult
 } from '../../../shared/ai-vault/resume/ai-vault-resume-preparation'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { RendererShutdownCheckpointService } from '../../core-desktop/renderer-shutdown-checkpoint-service'
 import type { PluginService } from '../../plugins/plugin-service'
 import { settleWithinMs } from '../../startup/quit/quit-teardown-deadline'

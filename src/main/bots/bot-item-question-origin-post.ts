@@ -2,7 +2,7 @@
 // eligible) in the Slack thread or DM its chat answers, and edited in place if settled in Orca first.
 import type { Bot } from '../../shared/bot-types'
 import { formatBotItemNumber } from '../../shared/bots/bot-items'
-import { hostNotSignedIn, type OrcaSignInServer } from '../../shared/bots/host-orca-sign-in'
+import { hostNotSignedIn, type OrcaSignInServer } from '../../shared/bots/host-loft-sign-in'
 import type { ConnectorActionResponse } from '../../shared/connector-action-contract'
 import {
   CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE,

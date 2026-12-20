@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { OrcaCloudAuthConfig } from '../../../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import { OrcaCloudRequestError } from '../../../orca-profiles/cloud-auth/profile-cloud-client'
+import type { OrcaCloudAuthConfig } from '../../../loft-profiles/cloud-auth/profile-cloud-auth-config'
+import { OrcaCloudRequestError } from '../../../loft-profiles/cloud-auth/profile-cloud-client'
 import type { E2EEKeypair } from '../../rpc/server/pairing/e2ee-keypair'
 import type { RelayAccessTokenRefresh } from './relay-session-broker-contract'
 import {

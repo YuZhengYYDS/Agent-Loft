@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { SUPPORTED_UI_LOCALES } from '../../../../src/shared/i18n/ui-locale'
-import { createOrcaI18n } from '../../../../src/shared/i18n/orca-i18n-instance'
+import { createOrcaI18n } from '../../../../src/shared/i18n/loft-i18n-instance'
 import { repairTranslatedValue } from '../../locale-catalog/locale-translation-policy.mjs'
 import { collectGlossaryViolations } from './locale-glossary-checks.mjs'
 

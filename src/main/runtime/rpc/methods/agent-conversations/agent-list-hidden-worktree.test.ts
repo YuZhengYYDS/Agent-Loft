@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { AGENT_CONVERSATION_METHODS } from './agent-conversation-methods'
 import type { AgentListResult } from '../../../../../shared/agent-conversations/agent-conversation-contracts'

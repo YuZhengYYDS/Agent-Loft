@@ -2,12 +2,12 @@
 // the checks that vouched for it.
 
 import { join } from 'node:path'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { antigravityAgyOrcaAccountHome } from '../../../../antigravity/antigravity-agy-orca-home'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
+import { antigravityAgyOrcaAccountHome } from '../../../../antigravity/antigravity-agy-loft-home'
 import { ANTIGRAVITY_CHAT_HOME_FOLDER } from '../../../../antigravity/antigravity-chat-home'
 import { agentModelCatalogFingerprint } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-fingerprint'
 import { agentModelCatalogStore } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-store'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../../loft-profiles/profile-storage-paths'
 import {
   noteAgyLoginChanged,
   noteAntigravityAgySignedIn,

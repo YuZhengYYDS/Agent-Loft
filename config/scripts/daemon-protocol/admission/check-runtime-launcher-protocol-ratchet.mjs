@@ -13,20 +13,20 @@ import {
 /** Files that decide which runtime executable launches orcad or the terminal daemon. */
 export const RUNTIME_LAUNCHER_PATHS = [
   // orcad handoff to its bundled runtime, and the pinned runtimes it can hand off to.
-  'src/main/orcad/runtime-launch/orcad-bundled-runtime.ts',
-  'src/main/orcad/launcher.ts',
-  'config/scripts/orcad-distribution/server-bundle/orcad-entry-build.mjs',
+  'src/main/loftd/runtime-launch/loftd-bundled-runtime.ts',
+  'src/main/loftd/launcher.ts',
+  'config/scripts/loftd-distribution/server-bundle/loftd-entry-build.mjs',
   'src/shared/node-runtime/node-runtime-pin.ts',
   'src/main/node-runtime/pinned-runtime-materializer.ts',
   'src/main/node-runtime/runtime-archive-download.ts',
-  'src/main/managed-server/install/orcad-remote-node-runtime.ts',
+  'src/main/managed-server/install/loftd-remote-node-runtime.ts',
   // orcad slot layout: which runtime file a packaged slot carries.
-  'src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts',
-  'config/scripts/orcad-distribution/server-bundle/build-orcad.mjs',
-  'config/scripts/orcad-distribution/prebuilds/build-orcad-node.mjs',
-  'config/scripts/orcad-distribution/template/build-orcad-template.mjs',
+  'src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts',
+  'config/scripts/loftd-distribution/server-bundle/build-loftd.mjs',
+  'config/scripts/loftd-distribution/prebuilds/build-loftd-node.mjs',
+  'config/scripts/loftd-distribution/template/build-loftd-template.mjs',
   // Remote slot runtime selection.
-  'src/main/managed-server/install/orcad-remote-runtime.ts',
+  'src/main/managed-server/install/loftd-remote-runtime.ts',
   // Terminal daemon host launch: which executable the daemon child is forked from.
   'src/main/daemon/launch/daemon-launched-child.ts',
   'src/main/daemon/launch/daemon-launched-child-spawn.ts',

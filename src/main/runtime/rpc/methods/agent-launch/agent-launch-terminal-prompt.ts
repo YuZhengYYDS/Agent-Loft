@@ -10,7 +10,7 @@ import {
   type TerminalReadinessCreation,
   type LaunchedAgentReadinessRuntime
 } from '../../../terminal/wait/launched-agent-composer-readiness'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { assertAgentPromptRequestActive } from '../../../terminal/input/agent-prompt-signals'
 import {
   createLaunchedAgentWriteGuard,

@@ -10,7 +10,7 @@ import {
 import { AutomationRetryableStartError } from '../automations/launch/automation-launch'
 import type { BotAutomationSessions } from '../automations/bot-automation-launch'
 import type { BotRunSend } from './bot-run-turn-watch'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { StructuredSessionTurnOutcome } from '../runtime/orchestration/turn-delivery/send-agent-turn'
 import { runtimeBotChats, startBotSession, type botChatSessions } from './bot-chat-session'
 import { botMessageBody, type BotRunFields } from './bot-run-message-body'

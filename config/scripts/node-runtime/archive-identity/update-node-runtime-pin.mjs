@@ -24,7 +24,7 @@ import {
   nodeRuntimeExecutablePath,
   nodeRuntimeReleaseUrl
 } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
-import { currentTarget } from '../../orcad-distribution/prebuilds/server-build-target.mjs'
+import { currentTarget } from '../../loftd-distribution/prebuilds/server-build-target.mjs'
 import { nodeDistArchiveName, windowsImportLibFile } from './node-dist-archive-name.mjs'
 import { runProcessSync } from '@agent-loft/process-host'
 import {

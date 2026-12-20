@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 
 /** A server's prompt came, went or moved: the agents' Needs you, Home and sidebar rows re-read.
  *  No ids: every agent's. */

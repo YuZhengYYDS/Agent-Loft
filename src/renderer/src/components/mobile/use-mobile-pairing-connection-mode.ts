@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { useOrcaTeamFeatureBlocked } from '@/lib/loft-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/loft-profiles/loft-cloud-team-policy'
 import {
   nextMobilePairingConnectionMode,
   resolveMobilePairingConnectionMode,

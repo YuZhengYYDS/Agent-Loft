@@ -1,6 +1,6 @@
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
-import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-orca-note'
+import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-loft-note'
 import { isStructuredBotChat } from '../../../native-chat/agent-session-wire/termination/structured-agent-session-idle-sweep'
 import { subscribeTurnContextFeeds } from './structured-agent-session-turn-context-feeds'
 import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wire/options/at-rest-command-context'

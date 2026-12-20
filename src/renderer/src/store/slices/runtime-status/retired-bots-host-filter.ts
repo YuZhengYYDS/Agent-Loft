@@ -12,7 +12,7 @@ import {
 import {
   getManagedOrcadSshTargetId,
   type ManagedOrcadEnvironmentSummary
-} from '../../../../../shared/execution-host/managed-orcad-execution-host'
+} from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import type { VisibleWorkspaceHostIds } from '../../../../../shared/ui-chrome/ui-chrome-types'
 
 export type BotsMenuListsHost = (hostId: ExecutionHostId) => boolean

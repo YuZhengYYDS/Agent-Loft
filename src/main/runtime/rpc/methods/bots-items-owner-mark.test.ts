@@ -17,7 +17,7 @@ import {
 import { BOT_ITEMS_OWNER_METHODS } from './bots-items-owner-methods'
 
 const profile = vi.hoisted(() => ({ path: '/profiles/a' }))
-vi.mock('../../../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../../../loft-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => profile.path
 }))
 

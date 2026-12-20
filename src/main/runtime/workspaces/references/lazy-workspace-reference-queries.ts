@@ -1,5 +1,5 @@
 import type { RuntimeReferenceFindParams } from '../../../../shared/workspace-attachments/runtime-reference-contracts'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import type { WorkspaceReferenceQueries } from '../../runtime-workspace-reference-queries'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import type { AgentSessionRecordStore } from '../../agent-session/records/agent-session-record-store'

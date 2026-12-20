@@ -1,7 +1,7 @@
 // The share guard, run once per call after its params parse: a teammate's call may name only the shared
 // agent and its chats, whoever they are for. Anything else answers not found, so another agent's chat never shows.
 import { getAgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 import type { RpcMethodShare } from '../../../../shared/bots/bot-share-rpc-methods'
 import type { BotShareCallerScope } from '../callers/rpc-caller-scope'
 import { botShareReachesSession } from '../../../bots/team-share/bot-share-chats'

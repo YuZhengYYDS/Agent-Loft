@@ -1,5 +1,5 @@
 import type { SkillInstallDestination } from '../../../shared/skills/installation/skill-install-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 
 export async function classifySkillCloudInstallTarget(
   runtime: OrcaRuntimeService,

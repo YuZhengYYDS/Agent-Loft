@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testin
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loft-profiles/constants'
 import { UsageLimitAutoContinueTool } from './NativeChatUsageLimitRowControls'
 import { UsageLimitAutoSwitchButton } from './NativeChatUsageLimitAutoSwitchButton'
 import {

@@ -13,7 +13,7 @@ import {
   readPersistedState
 } from '../../persistence/persistence-test-harness'
 import { dropWorkspacesTheListingInvalidates } from '../../persistence/restoring-sessions/invalid-workspace-layout-purge'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { OrcaRuntimeService } from '../loft-runtime'
 import { committingSpawn } from '../terminal/layout/bind-first-pane.test-fixture'
 import type { RpcRequest } from '../rpc/core'
 import { RpcDispatcher } from '../rpc/dispatcher'

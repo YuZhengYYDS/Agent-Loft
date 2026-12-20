@@ -11,7 +11,7 @@ import { useSourceControlCreatePrIntentFlows } from '../review/use-create-pr-int
 import { useSourceControlReviewFlows } from '../review/use-review-flows'
 import { useSourceControlUpstreamStatusFetch } from '../sync/use-upstream-status-fetch'
 import { useRebaseAutoStashProbe } from '../sync/use-rebase-auto-stash-probe'
-import { useOrcaRebaseMarker } from '../sync/use-orca-rebase-marker'
+import { useOrcaRebaseMarker } from '../sync/use-loft-rebase-marker'
 import { checksPanelDivergedTwins } from '../../checks-panel/presentation/checks-panel-empty-state'
 import { hasUpstreamPatchIdCollision } from '../../../../../../shared/git/remotes/git-upstream-status'
 import type {

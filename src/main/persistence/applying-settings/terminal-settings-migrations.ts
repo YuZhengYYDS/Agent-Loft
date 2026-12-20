@@ -1,7 +1,7 @@
-import { getDefaultWorkspaceDir, legacyWorkspaceDir } from '../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceDir, legacyWorkspaceDir } from '../../../shared/loft-profiles/constants'
 import { homedir } from 'node:os'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { OrcaWorkspaceLayout } from '../../../shared/worktree/paths/orca-workspace-layout'
+import type { OrcaWorkspaceLayout } from '../../../shared/worktree/paths/loft-workspace-layout'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
 import { parseAgentCommand } from '../../../shared/agent-launch/startup/agent-command-plan'
 import {

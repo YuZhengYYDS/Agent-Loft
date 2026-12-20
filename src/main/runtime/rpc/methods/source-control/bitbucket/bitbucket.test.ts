@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RpcContext } from '../../../core'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import { RpcDispatcher } from '../../../dispatcher'
 import { DESKTOP_RPC_CALLER } from '../../../callers/rpc-caller-identity'
 import type { RpcDispatchStreamingOptions } from '../../../dispatch/dispatcher-stream-options'

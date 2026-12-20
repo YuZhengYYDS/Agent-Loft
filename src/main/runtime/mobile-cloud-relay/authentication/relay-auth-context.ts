@@ -1,6 +1,6 @@
-import type { OrcaCloudAuthConfig } from '../../../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import { ensureActiveOrcaProfile } from '../../../orca-profiles/profile-index-store'
-import { readFreshOrcaCloudSession } from '../../../orca-profiles/cloud-session/profile-cloud-session-refresh'
+import type { OrcaCloudAuthConfig } from '../../../loft-profiles/cloud-auth/profile-cloud-auth-config'
+import { ensureActiveOrcaProfile } from '../../../loft-profiles/profile-index-store'
+import { readFreshOrcaCloudSession } from '../../../loft-profiles/cloud-session/profile-cloud-session-refresh'
 import type { RelayAuthContext } from './relay-auth-identity'
 
 export async function readRelayAuthContext(

@@ -14,15 +14,15 @@ import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/hos
 import {
   OrcadManagedIdentityError,
   OrcadManagedPairingRejectedError
-} from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
-import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifecycle/orcad-managed-pairing-repair-failure'
+} from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
+import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifecycle/loftd-managed-pairing-repair-failure'
 import { readWslDistroRegistrations } from '../discovery/wsl-distro-registry-id'
-import { WslHostAccountChangedError } from '../orcad/wsl-orcad-account-facts'
-import type { WslOrcadConnectIntent } from '../orcad/wsl-orcad-connection-status'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import { WslHostAccountChangedError } from '../loftd/wsl-loftd-account-facts'
+import type { WslOrcadConnectIntent } from '../loftd/wsl-loftd-connection-status'
+import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
 import { connectAsPairedWslAccount, findPairedWslAccount } from './wsl-host-account-migration'
 import { saveWslHostConnection } from './wsl-host-connection-record'
-import { wslHostSshManagedRefusal } from './wsl-host-ssh-orcad-conflict'
+import { wslHostSshManagedRefusal } from './wsl-host-ssh-loftd-conflict'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 
 /** The registry's GUID when it differs from the recorded one; unknown either way is no change. */

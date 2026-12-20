@@ -1,7 +1,7 @@
 import type {
   OrcaVmRecipe,
   OrcaVmRecipeLifecycleMode
-} from '../../workspace-setup/orca-yaml-hook-types'
+} from '../../workspace-setup/loft-yaml-hook-types'
 import type {
   EphemeralVmRecipeContext,
   EphemeralVmRecipeStartArgs

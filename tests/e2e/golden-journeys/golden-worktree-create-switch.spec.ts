@@ -2,7 +2,7 @@ import { removeWorktreeViaStore } from '../terminal/input/dead-terminal'
 import { openSidebarWorkspaceComposer } from '../workspaces/sidebar/sidebar-project-dialog'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 import type { Page } from '@stablyai/playwright-test'
-import { test } from '../desktop/electron-fixtures/orca-app'
+import { test } from '../desktop/electron-fixtures/loft-app'
 import { expect } from '@stablyai/playwright-test'
 import {
   ensureTerminalVisible,

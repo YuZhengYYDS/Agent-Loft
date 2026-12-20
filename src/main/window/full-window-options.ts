@@ -13,7 +13,7 @@ import {
   type PreloadWindowKind
 } from '../../shared/window-ownership/window-identity-arguments'
 import { getBrowserClientHostId } from '../browser/client-hosts/lifecycle/browser-client-host-id'
-import { isSignInRequiredByManagedPolicy } from '../orca-profiles/managed-policy/managed-policy-state'
+import { isSignInRequiredByManagedPolicy } from '../loft-profiles/managed-policy/managed-policy-state'
 import {
   TITLEBAR_CSS_CENTER,
   TRAFFIC_LIGHT_RADIUS,

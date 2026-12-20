@@ -12,7 +12,7 @@ import {
   type HostAccessRequest
 } from '@/lib/bot-access-requests'
 import { updateBot } from '@/lib/bot-catalog'
-import { useBotHostOnOwnAccount } from '@/lib/bot-host-orca-account'
+import { useBotHostOnOwnAccount } from '@/lib/bot-host-loft-account'
 import {
   BOT_MAX_MEMBERS,
   botMemberSource,
@@ -31,7 +31,7 @@ import {
 import { useConfirmBotAccess } from './bot-access-confirm'
 import { botErrorMessage } from './bot-presentation'
 import type { BotWhoCanAskService } from './BotWhoCanAskList'
-import { useOrcaCloudSignedOut } from './orca-cloud-signed-out'
+import { useOrcaCloudSignedOut } from './loft-cloud-signed-out'
 import { useBotHostLabel } from './use-bot-host-label'
 
 // A request's row repeats no name: Slack's real name often equals the display name.

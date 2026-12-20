@@ -4,7 +4,7 @@ import type {
   TerminalPreviewConnectResult,
   TerminalPreviewSnapshot
 } from '../../../shared/terminal/replay/terminal-preview'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { senderIs } from '../../window/app-window-registry'
 import { isFullTrustUIRenderer } from '../ui'
 import { abortWhenRendererGone } from '../renderer-requests/renderer-lifetime-abort'

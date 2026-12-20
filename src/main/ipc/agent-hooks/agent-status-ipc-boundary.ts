@@ -5,7 +5,7 @@ import {
   type FleetEvidenceBinding
 } from '../../../shared/orchestration/fleet/orchestration-fleet-agent-status-evidence'
 import { isValidTerminalTabId } from '../../../shared/workspace-layout/terminal-surfaces/terminal-tab-id'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 
 export type AgentStatusRuntimeEnrichment = Pick<
   OrcaRuntimeService,

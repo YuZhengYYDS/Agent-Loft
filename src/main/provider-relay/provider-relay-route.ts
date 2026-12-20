@@ -1,5 +1,5 @@
 import type { DaemonClient } from '../daemon/transport/client/daemon-client'
-import { orcadProviderSpawnAdmission } from '../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
+import { orcadProviderSpawnAdmission } from '../loftd/host-lifecycle/managed-stop/loftd-stop-terminal-admission'
 import type { ManagedProviderProcess } from '../provider-process/managed-provider-process'
 import { awaitProviderChildSpawn } from '../provider-process/provider-child'
 import { listKeptProviderRelays, providerRelayMayKeep } from './provider-relay-launch-inventory'

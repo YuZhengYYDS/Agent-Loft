@@ -12,7 +12,7 @@ import {
 import { createStructuredAgentSessionLogger } from '../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { createStructuredChatNamingHandler } from '../native-chat/structured-chat-naming'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { OWNER_ACTS_FOR } from '../../shared/bots/bot-acts-for'
 import { runtimeBotAutomationSessions } from './bot-automation-sessions'
 import { startBotSession } from './bot-chat-session'

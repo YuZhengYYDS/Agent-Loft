@@ -6,7 +6,7 @@ import {
   beginAtomicWorkerReceipt,
   openMutationReceiptAccess
 } from './orchestration-mutation-admission'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { OrchestrationEntryCaller } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { hostCliCommand } from '../../../../../shared/cli/host-cli-command'

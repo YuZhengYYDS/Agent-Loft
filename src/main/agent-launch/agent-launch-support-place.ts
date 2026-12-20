@@ -1,6 +1,6 @@
 import { STRUCTURED_AGENT_RUNTIME_METADATA } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 
 export type StructuredCreateSupport = Awaited<
   ReturnType<CreateSupportRuntime['getStructuredAgentSessionCreateSupport']>

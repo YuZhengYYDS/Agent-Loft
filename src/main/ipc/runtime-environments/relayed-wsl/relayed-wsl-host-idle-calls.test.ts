@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/relay/mobile-desktop-relay-contract'
 import { MOBILE_RELAY_HOSTS_LIST_METHOD } from '../../../../shared/remote-runtime/relay/mobile-relay-hosts-contract'
-import type { WslOrcadConnection } from '../../../wsl/orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../../../wsl/loftd/wsl-loftd-connection-types'
 import type {
   phoneWakeFor,
   WslHostPhoneGate

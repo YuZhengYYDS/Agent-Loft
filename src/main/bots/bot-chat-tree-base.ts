@@ -16,9 +16,9 @@ import type { ExternalConversationLink } from '../../shared/connectors/external-
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+} from '../../shared/agent-session/identity/loft-session-address'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   resolveLineageRunningSession,
   type AgentSessionRecordReader,

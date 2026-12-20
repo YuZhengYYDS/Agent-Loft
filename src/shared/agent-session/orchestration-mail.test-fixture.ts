@@ -1,6 +1,6 @@
 import type { NativeChatMessage } from '../native-chat/native-chat-types'
 import type { AgentMessageSource } from './journal/agent-session-message-source'
-import { parseOrcaSessionAddress } from './identity/orca-session-address'
+import { parseOrcaSessionAddress } from './identity/loft-session-address'
 
 // Recorded current mail envelope keeps browser fixtures independent of server imports.
 export function orchestrationMailFixture({

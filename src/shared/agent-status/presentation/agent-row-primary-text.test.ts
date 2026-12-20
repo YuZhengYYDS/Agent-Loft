@@ -3,7 +3,7 @@ import { buildWindowsDispatchBriefPointer } from '../../orchestration/workers/di
 import {
   compactDispatchPromptForStatus,
   getOrcaDispatchBriefPointerDispatchId
-} from '../../orchestration/workers/orca-dispatch-status-prompt'
+} from '../../orchestration/workers/loft-dispatch-status-prompt'
 import { AGENT_STATUS_MAX_FIELD_LENGTH } from '../contracts/agent-status-field-normalization'
 import type { AgentStatusOrchestrationContext } from '../contracts/agent-status-types'
 import { generatedTabTitleForStatus } from './agent-generated-tab-title-rules'

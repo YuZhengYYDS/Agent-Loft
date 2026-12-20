@@ -8,7 +8,7 @@ import { printResult } from '../../output/command-result-output'
 import { RuntimeClientError } from '../connection/types'
 import { serveOrcaApp } from '../launch'
 import { getOptionalServeBind } from './serve-bind-flag'
-import { stripElectronRunAsNode } from '../orca-app-executable'
+import { stripElectronRunAsNode } from '../loft-app-executable'
 import { withAgentLoftEnv } from '../../../shared/loft-env'
 import { resolveCliStatusCaller } from '../status/status-caller'
 import { getServeSuperviseValidationError } from '../serve/supervision/serve-supervised-service'
@@ -153,7 +153,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       }
       // Why lazy: only this mode needs orcad's lock code, and every other command skips loading it.
       const { printOrcadStaleLockReclaimResult, reclaimStaleOrcadInstanceLock } =
-        await import('../../../main/orcad/instance-lock/orcad-stale-lock-reclaim.js')
+        await import('../../../main/loftd/instance-lock/loftd-stale-lock-reclaim.js')
       const result = await reclaimStaleOrcadInstanceLock(
         typeof dataRoot === 'string' ? resolve(dataRoot) : resolveLaunchUserDataPath(),
         // This CLI's own binary is no command to give a user; `orca serve` is.

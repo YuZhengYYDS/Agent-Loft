@@ -3,7 +3,7 @@ import type { AgentSessionConversationView } from '../../shared/agent-session/li
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+} from '../../shared/agent-session/identity/loft-session-address'
 import { resolveOrcaSessionParty } from '../runtime/orchestration/addressing/orchestration-party'
 import type { AgentSessionRecordReader } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import type { SessionPartyReader } from '../runtime/orchestration/addressing/session-party-reader'

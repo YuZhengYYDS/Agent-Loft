@@ -7,15 +7,15 @@ import {
   ORCAD_CLI_ENTRY_FILENAME,
   ORCAD_SERVER_ENTRY_FILENAME,
   ORCAD_VERSION_FILENAME
-} from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
+} from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 import {
   ORCAD_PROFILE_PREFLIGHT_FLAG,
   parseOrcadProfilePreflight
-} from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-profile-preflight.ts'
-import { packagedNodeRuntimePath } from '../../orcad-distribution/prebuilds/build-orcad-node.mjs'
-import { ensurePinnedNodeExecutable } from '../../orcad-distribution/prebuilds/pinned-node-downloads.mjs'
-import { currentTarget } from '../../orcad-distribution/prebuilds/server-build-target.mjs'
+} from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-profile-preflight.ts'
+import { packagedNodeRuntimePath } from '../../loftd-distribution/prebuilds/build-loftd-node.mjs'
+import { ensurePinnedNodeExecutable } from '../../loftd-distribution/prebuilds/pinned-node-downloads.mjs'
+import { currentTarget } from '../../loftd-distribution/prebuilds/server-build-target.mjs'
 import { UNIT_INCLUDE } from './dependency-graph/ci-unit-files.mjs'
 import { runProcessSync } from '@agent-loft/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'

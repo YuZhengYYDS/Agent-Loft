@@ -1,7 +1,7 @@
 // #69749: a plain connect made while another waits out an idle-stopped orcad's exit must share
 // that connect's replacement, not get the fenced incumbent the manager still names.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
 import { noteWslHostIdleStop, withWslHostIdleStop } from './wsl-host-idle-stop'
 
 const manager = vi.hoisted(() => ({
@@ -9,7 +9,7 @@ const manager = vi.hoisted(() => ({
   ensure: vi.fn(),
   isConnecting: vi.fn(() => false)
 }))
-vi.mock('../orcad/wsl-orcad-connection', () => ({
+vi.mock('../loftd/wsl-loftd-connection', () => ({
   WslOrcadConnectionManager: class {
     get = manager.get
     ensure = manager.ensure
@@ -23,7 +23,7 @@ const liveness = vi.hoisted(() => ({
   noteHolderExit: vi.fn(),
   isSettling: () => false
 }))
-vi.mock('../orcad/wsl-orcad-liveness-wiring', () => ({
+vi.mock('../loftd/wsl-loftd-liveness-wiring', () => ({
   createWslOrcadLivenessSupervisor: () => liveness
 }))
 vi.mock('../discovery/wsl-distro-holder', () => ({

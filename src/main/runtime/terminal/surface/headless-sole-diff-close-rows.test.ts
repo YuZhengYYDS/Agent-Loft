@@ -9,7 +9,7 @@ import {
   closeTrackedTopologyStores,
   openTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 
 it('empties held rows when a headless workspace closes its sole diff tab', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'orca-sole-diff-close-'))

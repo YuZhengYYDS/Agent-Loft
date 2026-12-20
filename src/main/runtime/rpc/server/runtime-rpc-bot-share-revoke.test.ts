@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
 import { describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { OrcaRuntimeRpcServer } from './runtime-rpc'
 import { revokeDeletedBotShareDevices } from '../../../bots/team-share/bot-share-access'
 

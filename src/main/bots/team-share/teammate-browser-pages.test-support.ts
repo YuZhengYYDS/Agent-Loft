@@ -8,7 +8,7 @@ import {
   browserUnavailableError,
   setRuntimeBrowserCommandsFactory
 } from '../../runtime/browser/installation/runtime-browser-commands-factory'
-import { orcadClientPageCommand } from '../../orcad/browser-providers/orcad-client-page-commands'
+import { orcadClientPageCommand } from '../../loftd/browser-providers/loftd-client-page-commands'
 import type { rig } from './teammate-tabs.test-support'
 
 export type Rig = Awaited<ReturnType<typeof rig>>

@@ -1,4 +1,4 @@
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { AGENT_PROMPT_BRACKETED_PASTE_END } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-options'
 

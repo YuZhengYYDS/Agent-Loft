@@ -30,14 +30,14 @@ const NODE_RUNTIME_INCLUDE = [
   // Electron main's spawn finds a bare name in the cwd through an empty PATH entry; Bun's skips it.
   'src/main/agent-launch/preflight/agent-cli-version-probe.test.ts',
   // Exercises the packaged Node transport and a blocked Node fs stream close.
-  'src/main/managed-server/install/orcad-local-host-transport.test.ts',
-  'src/main/managed-server/install/orcad-local-install.test.ts',
-  'src/main/managed-server/install/orcad-local-install-reservation.test.ts',
+  'src/main/managed-server/install/loftd-local-host-transport.test.ts',
+  'src/main/managed-server/install/loftd-local-install.test.ts',
+  'src/main/managed-server/install/loftd-local-install-reservation.test.ts',
   'src/cli/**/*.test.ts',
   'src/main/persistence/**/*.test.ts',
   'src/main/persistence*.test.ts',
   'src/main/sqlite/**/*.test.ts',
-  'src/main/orca-profiles/**/*.test.ts',
+  'src/main/loft-profiles/**/*.test.ts',
   'src/main/managed-data-accounts/**/*.test.ts',
   'src/**/*.node-pty.test.ts',
   'src/**/node-pty-*.test.ts',

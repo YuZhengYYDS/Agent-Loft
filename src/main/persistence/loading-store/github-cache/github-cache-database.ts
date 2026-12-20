@@ -1,5 +1,5 @@
 import { dirname, join } from 'node:path'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
 import {
   KeyedJsonRowCache,
   type KeyedJsonRow

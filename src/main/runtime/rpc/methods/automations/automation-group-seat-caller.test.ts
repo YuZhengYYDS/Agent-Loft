@@ -15,7 +15,7 @@ import type { AutomationWebhooks } from '../../../../webhooks/automation-webhook
 import type { RuntimeStore } from '../../../construction/runtime-store-contract'
 import { RuntimeAutomationController } from '../../../integrations/automations/runtime-automation-controller'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
 import { RpcDispatcher } from '../../dispatcher'
 import { AUTOMATION_METHODS } from './automations'

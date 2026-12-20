@@ -7,7 +7,7 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { executionHostOfPartition } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import {
   diffJsonValues,
   diffStringOrder,

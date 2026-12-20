@@ -23,7 +23,7 @@ import {
 } from './automation-event-prompt'
 import { captureAutomationRunMessage } from './automation-run-message-capture'
 import type { BotRunFields } from '../bots/bot-run-message-body'
-import type { AgentJournalAutomationRunNotStartedItem } from '../../shared/agent-journal-orca-card-items'
+import type { AgentJournalAutomationRunNotStartedItem } from '../../shared/agent-journal-loft-card-items'
 import { BotSessionRefusedError } from '../bots/bot-session-refused-error'
 import { watchAndDeliverBotRun } from './bot-run-watch-delivery'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'

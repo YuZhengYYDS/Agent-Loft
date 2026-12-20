@@ -4,11 +4,11 @@ import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-i
 import type {
   OrcaHooks,
   SetupRunPolicy
-} from '../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { SparsePreset } from '../../../../shared/worktree/create-types'
 import type { RetiredNameRegistry } from '../../../../shared/worktree/naming/retired-name-registry'
 import type { GitHubLinkQuery } from '../../../../shared/new-workspace/github-links'
-import type { SetupConfig } from '../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
+import type { SetupConfig } from '../../../../shared/workspace-setup/hooks/loft-hook-setup-config'
 
 export type ComposerDerivedModel = {
   groupSetup: ReturnType<typeof useProjectGroupSetup>

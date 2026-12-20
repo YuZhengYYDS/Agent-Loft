@@ -13,9 +13,9 @@ import { connectAsPairedWslAccount, findPairedWslAccount } from './wsl-host-acco
 import {
   WslHostAccountChangedError,
   WslHostPairedAccountMissingError
-} from '../orcad/wsl-orcad-account-facts'
-import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
-import type { WslOrcadConnectIntent } from '../orcad/wsl-orcad-connection-status'
+} from '../loftd/wsl-loftd-account-facts'
+import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
+import type { WslOrcadConnectIntent } from '../loftd/wsl-loftd-connection-status'
 import { connectReplacedWslDistro, replacedWslDistroGuid } from './wsl-host-replaced-distro-connect'
 
 export type WslHostUserConnectPort = {

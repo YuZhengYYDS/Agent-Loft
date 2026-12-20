@@ -11,7 +11,7 @@ import {
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../shared/loft-profiles/constants'
 import { normalizeLoadedWorkspaceDirSetting } from '../persistence/applying-settings/terminal-settings-migrations'
 import { getDefaultCreateProjectParent } from '../runtime/repositories/default-create-project-parent'
 import { computeWorktreePath } from '../ipc/worktrees/paths/worktree-logic'

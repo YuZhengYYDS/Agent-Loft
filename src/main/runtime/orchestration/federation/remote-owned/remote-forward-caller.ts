@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import type { RpcContext } from '../../../rpc/core'
 import { remoteForwardRequestId } from './remote-owned-calls'
 

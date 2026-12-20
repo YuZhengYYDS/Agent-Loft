@@ -1,7 +1,7 @@
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import {
   THIS_COMPUTER,
@@ -17,7 +17,7 @@ import type { OrchestrationWorkerLaunchReceipt } from './worker-launch-preferenc
 import { chatWorkerMode } from '../../../chat-assignee-admission'
 import { lineageModeForResolvedAgent } from '../worker-chat-lineage'
 import type { WorkerStartInput } from '../worker-start-input'
-import type { OrcaSessionId } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
+import type { OrcaSessionId } from '../../../../../../../../shared/agent-session/identity/loft-session-address'
 import { resolveWorkerStartModeOnHost } from '../../../structured-workers/orchestration-worker-start-mode'
 import { structuredAgentChatProgramInstalled } from '../../../../../../agent-session/launch/structured-agent-availability'
 

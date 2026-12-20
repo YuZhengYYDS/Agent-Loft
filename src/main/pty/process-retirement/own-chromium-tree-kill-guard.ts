@@ -3,7 +3,7 @@ import {
   recordSelfInitiatedTreeKill,
   type SelfInitiatedTreeKillScope
 } from '../../crash-reporting/process-exits/self-initiated-tree-kill-log'
-import { readOrcaChromiumProcessPids } from './orca-chromium-process-pids'
+import { readOrcaChromiumProcessPids } from './loft-chromium-process-pids'
 import { setProcessTreeKillGate } from '@agent-loft/process-host/process-tree-kill-gate'
 
 /** Refusal forbids only the PID-based tree walk; callers must still kill the root through its handle. */

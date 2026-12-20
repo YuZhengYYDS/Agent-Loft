@@ -15,7 +15,7 @@ import {
 } from '../../../agent-session/records/agent-session-record-store-test-harness'
 import { seedTestAgentSessionRecordStore } from '../../../agent-session/records/agent-session-record-store-persistence.test-fixture'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { botChatTakingMail, botChatTakingMailNow } from '../bots-chats'
 import { AUTOMATION_METHODS } from './automations'

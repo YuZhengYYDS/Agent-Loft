@@ -38,7 +38,7 @@ vi.mock('node:fs/promises', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   mkdir: mocks.mkdir
 }))
-vi.mock('../orcad/instance-lock/orcad-data-root-locality', () => ({
+vi.mock('../loftd/instance-lock/loftd-data-root-locality', () => ({
   orcadDataRootIsOnLocalDisk: () => true
 }))
 

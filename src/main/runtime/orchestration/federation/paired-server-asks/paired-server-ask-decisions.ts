@@ -2,7 +2,7 @@
 // unchanged; Always allow (or turning the switch on) admits every waiting ask and all future ones;
 // Not now (or an older client's deny) declines that one ask and leaves the switch unchanged so
 // later asks prompt again. Turning the switch off in Settings switches back to asking each time.
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 import { runLifecycleWriteTransaction } from '../../db/lifecycle-write-transaction-runner'
 import {
   admitPairedServerCard,

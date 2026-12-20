@@ -1,5 +1,5 @@
 import type { BrowserWindow } from 'electron'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import type { PtyRendererDelivery } from '../ipc/pty/session'
 import { fullAppWindows, onAppWindowsChanged } from './app-window-registry'
 import { createRuntimeRendererNotificationSender } from './renderer-relays/runtime-renderer-notification-sender'

@@ -4,7 +4,7 @@ const esbuild = require('esbuild')
 const { JS_MODULE_FILE_RE } = require('./packaged-runtime-module-references.cjs')
 const {
   ORCAD_TEMPLATE_MANIFEST_FILENAME
-} = require('../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts')
+} = require('../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
 
 function readProtectedOrcadNodeModulePaths(resourcesDir) {
   const manifestPath = join(resourcesDir, 'orcad-template', ORCAD_TEMPLATE_MANIFEST_FILENAME)

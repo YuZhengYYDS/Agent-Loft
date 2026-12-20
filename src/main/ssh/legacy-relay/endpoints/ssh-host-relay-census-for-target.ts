@@ -1,6 +1,6 @@
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import type { CensusHostRelayTerminals } from '../../migration-source/orcad-migration-terminal-gate'
-import { requireManagedOrcadInfrastructure } from '../../../managed-server/lifecycle/orcad-managed-runtime-context'
+import type { CensusHostRelayTerminals } from '../../migration-source/loftd-migration-terminal-gate'
+import { requireManagedOrcadInfrastructure } from '../../../managed-server/lifecycle/loftd-managed-runtime-context'
 import {
   beginSshHostCensus,
   currentSshOwner,

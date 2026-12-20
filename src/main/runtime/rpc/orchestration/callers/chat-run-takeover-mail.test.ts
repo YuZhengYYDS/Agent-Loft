@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { makeTestBot } from '../../../../bots/bot.test-fixture'
 import { sessionsOf } from '../../methods/orchestration/messaging/bot-recipient.test-fixture'
 import {

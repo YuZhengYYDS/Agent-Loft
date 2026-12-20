@@ -35,7 +35,7 @@ import { useTaskPageJiraIssueCreation } from './jira/creation/use-task-page-jira
 import { useTaskPageJiraSummaryGeneration } from './jira/creation/use-task-page-jira-summary-generation'
 import { useTaskPageGlobalEffects } from './use-task-page-global-effects'
 import { useTaskPageLinearListEffects } from './linear/issues/use-task-page-linear-list-effects'
-import { useTaskPageLinearInOrcaEffects } from './linear/issues/use-task-page-linear-in-orca-effects'
+import { useTaskPageLinearInOrcaEffects } from './linear/issues/use-task-page-linear-in-loft-effects'
 import { useTaskPageLinearCollectionEffects } from './linear/projects/use-task-page-linear-collection-effects'
 import { useTaskPageJiraListEffects } from './jira/listing/use-task-page-jira-list-effects'
 import { useTaskPageComposerActions } from './use-task-page-composer-actions'

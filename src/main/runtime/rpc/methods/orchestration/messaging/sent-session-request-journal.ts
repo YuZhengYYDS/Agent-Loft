@@ -1,13 +1,13 @@
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { agentMessageShownName } from '../../../../../../shared/agent-session/view/messages/agent-message-presentation'
 import type { SentSessionRequest } from '../../../../../../shared/native-chat/transcript/events/sent-session-request'
 import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-safe-text-slice'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { structuredMailboxCustody } from '../../../../orchestration/mailbox/routing/structured-session-mail-target'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import {
   sessionCallerOf,
   type OrchestrationEntryCaller

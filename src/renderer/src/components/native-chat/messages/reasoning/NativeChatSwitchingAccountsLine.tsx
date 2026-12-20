@@ -17,7 +17,7 @@ import type {
 import type { NativeChatSettledTurns } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import { structuredAgentTurnAnchors } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-membership'
 import { sayAgentSessionFailureTranslated } from '../notices/agent-session-failure-words-text'
-import { useNativeChatOrcaStopView } from '../notices/native-chat-orca-stop-context'
+import { useNativeChatOrcaStopView } from '../notices/native-chat-loft-stop-context'
 
 /** While another saved account may take a usage-limit turn over, a divider under it says so, where
  *  "Moved to" lands next; hovering reads the limit and its reset. */

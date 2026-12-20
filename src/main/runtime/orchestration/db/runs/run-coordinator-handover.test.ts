@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { OrchestrationDb } from '../orchestration-db'
 import { dispatchReportMailbox } from '../../workers/reports/dispatch-report-mailbox'
-import { currentRunCoordinatorOrcaSessionId } from './run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionId } from './run-coordinator-loft-session'
 import { handOverCoordinatorChatRuns } from './run-coordinator-handover'
 
 const CLOSED = testOrcaSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c0a01')

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 import { waitForCarriedWorkerReady } from './carried-worker-prompt-readiness'
 
 const FIXED_TEST_TIME_MS = 1_767_225_600_000

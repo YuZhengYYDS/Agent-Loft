@@ -3,7 +3,7 @@ import { Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
-import type { OrcaProfileCloudSummary } from '../../../../shared/orca-profiles/orca-profiles'
+import type { OrcaProfileCloudSummary } from '../../../../shared/loft-profiles/loft-profiles'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -27,7 +27,7 @@ const LazyAppRailAccountMenuContent = lazyWithRetry(
 
 const LazyOrcaProfileSignOutConfirmDialog = lazyWithRetry(
   () =>
-    import('@/components/orca-profiles/OrcaProfileSignOutConfirmDialog').then((module) => ({
+    import('@/components/loft-profiles/LoftProfileSignOutConfirmDialog').then((module) => ({
       default: module.OrcaProfileSignOutConfirmDialog
     })),
   { reloadKey: 'orca-profile-sign-out-confirm-dialog' }

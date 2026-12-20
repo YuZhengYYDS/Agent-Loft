@@ -2,7 +2,7 @@
 // reads or writes a tab list, their Home Chat is opened into it, selected, as `bots.chat.open` makes it.
 import { botHomeOpenable } from '../../../shared/bots/bot-home-of'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { tabListOfPty } from '../../runtime/session-tabs/person/person-workspace-target'
 import { runtimeBotChats } from '../bot-chat-session'
 import { showBotSessionTab } from '../bot-session-tab-show'

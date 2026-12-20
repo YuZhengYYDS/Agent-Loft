@@ -3,8 +3,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostStatus } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
+import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { connectWslHostsAtLaunch, type WslHostLaunchPort } from './wsl-host-launch-connect'
@@ -12,7 +12,7 @@ import { noteWslHostIdleStop, withWslHostIdleStop } from './wsl-host-idle-stop'
 import {
   WslDistroNotRunningError,
   WslOrcadNotInstalledError
-} from '../orcad/wsl-orcad-connection-errors'
+} from '../loftd/wsl-loftd-connection-errors'
 
 const resolveEnvironment = vi.hoisted(() => vi.fn())
 vi.mock('../../../shared/remote-runtime/host-store/runtime-environment-store', () => ({

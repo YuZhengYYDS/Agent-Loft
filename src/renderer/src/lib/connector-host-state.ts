@@ -9,7 +9,7 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { followProviderReturn } from './browser-return-watch'
 import { onBotsChanged } from './bots-changed-window-event'
-import { hostConnectorAccount, signedInOrcaAccount } from './signed-in-orca-account'
+import { hostConnectorAccount, signedInOrcaAccount } from './signed-in-loft-account'
 
 /** `unchanged`: the last wait ran out with nothing new from the provider. */
 export type ConnectorAwait = 'checking' | 'unchanged' | null

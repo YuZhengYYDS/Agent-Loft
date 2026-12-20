@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   formatOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+} from '../../../../shared/agent-session/identity/loft-session-address'
+import { testOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import type { WorkerDockSnapshot } from '../../../../shared/orchestration/dock/worker-dock'
 import { OrchestrationDb } from '../db/orchestration-db'
 import { handOverCoordinatorChatRuns } from '../db/runs/run-coordinator-handover'

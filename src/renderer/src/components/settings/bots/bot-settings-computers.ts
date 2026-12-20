@@ -16,7 +16,7 @@ import {
 import { recomputeOn } from '@/lib/recompute-on'
 import { isBotHostDown } from '@/lib/bot-host-views'
 import { botHostHas } from '@/lib/bot-host-status'
-import { useBotHostOrcaAccounts } from '@/lib/bot-host-orca-account'
+import { useBotHostOrcaAccounts } from '@/lib/bot-host-loft-account'
 import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
 import {
   getLocalExecutionHostLabel,

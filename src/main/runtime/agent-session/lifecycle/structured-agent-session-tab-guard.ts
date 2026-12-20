@@ -1,5 +1,5 @@
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../loft-runtime'
 
 /** Automatic close requires a background chat with no teammate tab or draft to retire. */
 export function isHeldInChatTab(

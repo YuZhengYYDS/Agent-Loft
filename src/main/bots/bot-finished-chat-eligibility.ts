@@ -3,7 +3,7 @@ import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/ag
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+} from '../../shared/agent-session/identity/loft-session-address'
 import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -19,8 +19,8 @@ import {
   closeStructuredAgentSessionChild,
   isHeldInChatTab
 } from '../runtime/agent-session/lifecycle/structured-agent-session-close'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession

@@ -16,12 +16,12 @@ import { windowsRelayConnectCommand } from './ssh-relay-windows-launch-command'
 import { listRemoteInstallBaseDirsCommand } from '../../../managed-server/install/remote-install-gc-listing-command'
 import { joinRemotePath, type RemoteHostPlatform } from '../../remote-host/ssh-remote-platform'
 import { isNodeRuntimeTarget } from '../../../../shared/node-runtime/node-runtime-pin'
-import { orcadNodeRuntimeExecutable } from '../../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { orcadNodeRuntimeExecutable } from '../../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import {
   nodeRuntimeStoreDir,
   remoteNodeRuntimePresentCommand
-} from '../../../managed-server/install/orcad-remote-node-runtime'
-import { REMOTE_NODE_RUNTIME_READY } from '../../../managed-server/install/orcad-remote-node-runtime-report'
+} from '../../../managed-server/install/loftd-remote-node-runtime'
+import { REMOTE_NODE_RUNTIME_READY } from '../../../managed-server/install/loftd-remote-node-runtime-report'
 import { resolveRemoteNodePath } from '../../remote-host/node-toolchain/ssh-remote-node-resolution'
 
 const MAX_CENSUS_PIPES = 32

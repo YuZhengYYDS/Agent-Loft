@@ -275,7 +275,7 @@ test('custom overlay restoration never replaces a newer user directory', () => {
 test('bundled banner removes both identities before imports and normalizes retained credentials', () => {
   const {
     createInheritedOrcaIdentityDropBanner
-  } = require('../build-plugins/inherited-orca-identity-banner')
+  } = require('../build-plugins/inherited-loft-identity-banner')
   const env = {
     AGENT_LOFT_GITEA_TOKEN: 'fixture',
     ORCA_GITEA_TOKEN: 'old',

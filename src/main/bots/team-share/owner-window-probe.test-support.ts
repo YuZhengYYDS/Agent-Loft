@@ -6,7 +6,7 @@ import {
   type RuntimeDesktopSurface
 } from '../../runtime/construction/runtime-desktop-surface'
 import type { RuntimeNotifier } from '../../runtime/client/events/runtime-notifier-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { Store } from '../../persistence/loading-store/store'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 

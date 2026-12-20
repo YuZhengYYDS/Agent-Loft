@@ -9,7 +9,7 @@ import {
 import { createWslMoveStringNormalizer } from './wsl-move-canonical-form'
 import { createUncToLinuxPathRewriter } from './wsl-move-path-rewriter'
 import { collectWslMoveScope } from './wsl-move-scope'
-import { rewriteOrcadMigrationWorktreeId } from '../../migrating-orcad-catalog/path-rewrite/orcad-migration-path-rewrite'
+import { rewriteOrcadMigrationWorktreeId } from '../../migrating-loftd-catalog/path-rewrite/loftd-migration-path-rewrite'
 
 const W = { letter: 'W', share: '\\\\wsl.localhost\\Ubuntu' }
 

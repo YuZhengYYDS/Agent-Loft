@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import type { OrcaCloudCapabilities } from '../../../shared/orca-profiles/orca-cloud-capabilities'
+import type { OrcaCloudCapabilities } from '../../../shared/loft-profiles/loft-cloud-capabilities'
 import {
   OFFICIAL_MARKETPLACE_GIT_SOURCE,
   pluginMarketplaceListingSchema

@@ -1,7 +1,7 @@
 // Whether a bot's mail lands in its own chat: the chats it may not mail, and the wake it may.
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { isBackgroundWakeSender } from '../../../../../../shared/orchestration/mailbox/background-wake-sender'
-import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import type { ActingMail, ReceivingBot } from './bot-recipient'
 
 /** Whether mail to `receiving` lands in a chat other than the sending one: a new chat always does, and

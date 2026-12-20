@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { isConversationReport } from '../../../../external-conversations/external-conversation-turn-opener'
 import { readConnectorWorkerCandidates } from '../connector-workers/connector-worker-candidates'
 import type { DispatchCreator } from '../dispatch-depth'

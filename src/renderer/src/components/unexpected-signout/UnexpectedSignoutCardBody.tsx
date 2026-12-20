@@ -6,7 +6,7 @@ import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { NoticeCloseButton } from '../ui/notice-close-button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from '../loft-profiles/LoftSignInProgress'
 
 function FeatureRow({
   icon: Icon,

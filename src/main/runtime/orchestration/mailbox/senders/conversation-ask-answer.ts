@@ -3,8 +3,8 @@
 // item mail carrying the owner's answer to a question the chat asked during such a turn.
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MessageRow } from '../../db/orchestration-records'
-import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-orca-session-id'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-loft-session-id'
+import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { isBotItemMailSender } from '../../../../../shared/bots/bot-item-mail-sender'
 
 /** The request a reply answers: its answer payload names it, else its thread is it. */

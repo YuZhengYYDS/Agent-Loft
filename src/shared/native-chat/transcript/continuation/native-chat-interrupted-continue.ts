@@ -1,7 +1,7 @@
 // Continue an Orca-stopped turn: which cut is offered, and when a failed attempt still shows.
 
 import type { StructuredAgentSessionHostCapabilityState } from '../../../agent-session/capabilities/structured-agent-session-host-capability'
-import type { NativeChatOrcaStopCut } from './native-chat-orca-stop-cut'
+import type { NativeChatOrcaStopCut } from './native-chat-loft-stop-cut'
 
 /** `asked`: the cut this client asked to continue, hidden until the journal shows what came of it. */
 export type NativeChatInterruptedContinueAttempt = {

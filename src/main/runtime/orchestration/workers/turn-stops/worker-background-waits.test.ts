@@ -17,7 +17,7 @@ import { observeWorker, reconsiderWorkerRest } from './worker-presence-report'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/loft-session-address'
 import {
   chatPaneKey,
   structuredAgentSessionTabId

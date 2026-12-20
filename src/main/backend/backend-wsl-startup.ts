@@ -3,8 +3,8 @@
  * skips its foundation, so the backend that loads the store runs them, in main's order around it.
  */
 import type { WslMoveBrowserCookieCopyDependencies } from '../persistence/moving-wsl-projects/desktop-state/wsl-move-browser-cookie-copy'
-import type { ProfileStateWslStartup } from '../orcad/profile-state/orcad-profile-state-startup'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import type { ProfileStateWslStartup } from '../loftd/profile-state/loftd-profile-state-startup'
+import { getProfileUserDataPath } from '../loft-profiles/profile-storage-paths'
 import type { BackendBootstrap } from '../../shared/backend/backend-service-contract'
 import {
   adoptWslHostsGate,

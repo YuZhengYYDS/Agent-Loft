@@ -1,7 +1,7 @@
 // One restart offer for a person to act on: cut chats, and terminal workers a reboot or daemon crash took
 // while Resume work on restart was off. Ids name a chat or an offered worker's Dispatch, never both.
 
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../loft-runtime'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import {
   restartRowsFor,

@@ -5,7 +5,7 @@ import {
   pluginDeclarativePersistPayloadSchema
 } from '../plugin-declarative-messages'
 import type { PluginDeclarativeNode } from '../plugin-declarative-catalog'
-import { installOrcaDeclarativeRuntime } from '../runtime/orca-module'
+import { installOrcaDeclarativeRuntime } from '../runtime/loft-module'
 import type { OrcaDeclarativeRuntime, OrcaPanelModule } from '../runtime/declarative-runtime-types'
 import type { MockHost } from './testing-host'
 import {

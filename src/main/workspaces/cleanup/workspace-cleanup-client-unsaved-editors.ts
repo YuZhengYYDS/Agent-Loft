@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 
 // Per host runtime, per client socket, per reporting window: the workspaces holding unsaved editor buffers.
 const reportsByRuntime = new WeakMap<

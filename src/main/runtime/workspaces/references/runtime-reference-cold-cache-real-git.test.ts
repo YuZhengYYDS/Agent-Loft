@@ -6,7 +6,7 @@ import { removeTempDirs } from '../../../../shared/testing/remove-temp-dirs.test
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 
 function meta(instanceId: string): WorktreeMeta {
   return {

@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../../src/shared/orca-profiles/orca-profiles'
+import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../../src/shared/loft-profiles/loft-profiles'
 import {
   acquireProfileStateMaintenance,
   acquireProfileStateRuntimeAdmission

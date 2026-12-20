@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { createOrcaI18n, type OrcaI18n } from '../../i18n/orca-i18n-instance'
+import { createOrcaI18n, type OrcaI18n } from '../../i18n/loft-i18n-instance'
 import {
   formatRateLimitUserFacingError,
   getKnownRateLimitErrorKey

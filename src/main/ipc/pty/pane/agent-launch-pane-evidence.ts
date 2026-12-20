@@ -1,7 +1,7 @@
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { IsAgentLaunchPaneLive } from '../../../agent-launch/agent-launch-pane-attachment'
 import type { Store } from '../../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
 import { resolveStablePaneOwner } from './stable-owner'
 
 /** Live or restored agent bindings hold launch panes; failed evidence reads leave the spawn unchanged. */

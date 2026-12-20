@@ -8,9 +8,9 @@ import {
   isOrcaHookRepoIdOnSeveralHosts,
   isOrcaHookRepoTrusted,
   type OrcaHookTrustKind
-} from '../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+} from '../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 import { MODAL_DISMISSED_KEY } from '@/store/slices/ui/modal-slot-dismissal'
-import { hashOrcaHookScript } from './orca-hook-trust'
+import { hashOrcaHookScript } from './loft-hook-trust'
 import { findHookRepo } from './hook-owner-resolution'
 
 export const HOOK_SKIPPED_WARNING_TOAST_MS = 15_000

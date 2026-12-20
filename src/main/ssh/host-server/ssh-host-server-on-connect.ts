@@ -2,7 +2,7 @@
 import type {
   OrcadManagedConversionResult,
   OrcadManagedDeployResult
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type {
   SshManagedServerRelayReason,
   SshManagedServerLinkedProject,
@@ -11,7 +11,7 @@ import type {
   SshManagedServerUpdateNote,
   SshTarget
 } from '../../../shared/remote-runtime/ssh/ssh-types'
-import type { OrcadManagedServing } from '../../managed-server/lifecycle/orcad-managed-serving'
+import type { OrcadManagedServing } from '../../managed-server/lifecycle/loftd-managed-serving'
 import {
   checkManagedServerUpdate,
   type ManagedServerUpdateDeps
@@ -22,7 +22,7 @@ import { deferred, setupFailed } from './ssh-host-server-setup-outcome'
 import {
   classifyOrcadHostUnavailable,
   ORCAD_TUNNEL_UNAVAILABLE_REASON
-} from '../../orcad/diagnostics/orcad-host-unavailable'
+} from '../../loftd/diagnostics/loftd-host-unavailable'
 import {
   decidedEvent,
   reportHostServerConversion,

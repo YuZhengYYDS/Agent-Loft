@@ -6,7 +6,7 @@ import { listFolderWorkspaces } from '../../ipc/worktrees/listing/folder-workspa
 import { rollbackUnclaimedRegistration } from '../../workspaces/catalog/imported-folder-project-link'
 import { Store } from '../../persistence/loading-store/store'
 import { closeTestStores, createSqliteTestStore } from '../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { OrcaRuntimeService } from '../loft-runtime'
 import { listRuntimeFolderWorkspaces } from '../workspaces/catalog/runtime-worktree-filesystem'
 import { addLocalRepoFromPath } from '../../ipc/repos/local-repo-registration'
 import { isFolderRepoGitUpgradeCandidate } from '../../ipc/worktrees/listing/lazy-folder-repo-git-upgrade'

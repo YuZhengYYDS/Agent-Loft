@@ -9,7 +9,7 @@ import {
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { onWslHostsNewWorkChanged } from '../../wsl/host-lifecycle/wsl-host-gate'
 import { onWslMoveAutoMoveChanged } from '../../wsl/host-lifecycle/wsl-move-auto-move-policy'
-import type { WslOrcadConnectionStatus } from '../../wsl/orcad/wsl-orcad-connection-status'
+import type { WslOrcadConnectionStatus } from '../../wsl/loftd/wsl-loftd-connection-status'
 import { wslHostAddProgress } from '../../wsl/host-lifecycle/wsl-host-connection-record'
 
 function broadcast(channel: string, payload: unknown): void {

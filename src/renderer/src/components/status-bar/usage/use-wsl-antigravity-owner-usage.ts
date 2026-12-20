@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
-import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
+import { isOrcaWindowForegroundFocused } from '@/attention/loft-window-foreground-focus'
 import {
   isWslAntigravitySwitchRetryPending,
   readWslAntigravityOwnerUsage,

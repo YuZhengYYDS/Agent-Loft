@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setMainHttpClient } from '../../network/http-client'
-import { OrcaCloudRequestError } from '../../orca-profiles/cloud-auth/profile-cloud-client'
+import { OrcaCloudRequestError } from '../../loft-profiles/cloud-auth/profile-cloud-client'
 import { postBotInvite } from './bot-invite-email'
 
 const invite = { to: 'alice@example.com', agentName: 'Ada' }

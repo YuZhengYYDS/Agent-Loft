@@ -18,7 +18,7 @@ import { isBrowserEngineSidecarLaunch } from '../rpc/callers/browser-engine-side
 import {
   hasOrcaServerSignInInstalled,
   orcaAccountRuntimeCapabilities
-} from '../../orca-profiles/orca-server-sign-in-slot'
+} from '../../loft-profiles/loft-server-sign-in-slot'
 import {
   googleRuntimeCapabilities,
   hasGoogleConnectInstalled
@@ -35,9 +35,9 @@ import { isBrowserIdentityModeStoreInitialized } from '../../browser/identity/mo
 import {
   ORCA_E2E_WSL_MOVE_DESTINATION_ENV,
   servesLocalWslMigrationSource
-} from '../../orcad/migration/orcad-migration-wsl-destination'
-import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
-import { advertisedOrcadMigrationDestinationCapabilities } from '../../orcad/migration/orcad-migration-destination-capabilities'
+} from '../../loftd/migration/loftd-migration-wsl-destination'
+import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
+import { advertisedOrcadMigrationDestinationCapabilities } from '../../loftd/migration/loftd-migration-destination-capabilities'
 import {
   MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
   USAGE_POLLER_REQUIRED_CAPABILITIES

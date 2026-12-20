@@ -1,7 +1,7 @@
 import type { RemoteBrowserPageHandle } from '../../../store/slices/browser/browser-slice-contract'
 import { isClientHostedBrowserPageHandle } from '../../../store/slices/browser/hosts/browser-host-state'
 import type { BrowserClientHostPlacementPreference } from '../../../../../shared/browser/client-hosting/browser-client-host-placement'
-import { RUNTIME_IDLE_STOPPED_MESSAGE } from '../../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+import { RUNTIME_IDLE_STOPPED_MESSAGE } from '../../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-stop-signal'
 import { readBrowserClientHostId } from './browser-client-host-identity'
 
 type RestoredBrowserHandleSource = {

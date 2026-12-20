@@ -10,8 +10,8 @@ import {
   testState,
   writeDataFile
 } from './persistence-test-harness'
-import { initializeNewOrcaProfileState } from '../orca-profiles/storage/new-profile-state'
-import { getOrcaProfileDataFile } from '../orca-profiles/profile-storage-paths'
+import { initializeNewOrcaProfileState } from '../loft-profiles/storage/new-profile-state'
+import { getOrcaProfileDataFile } from '../loft-profiles/profile-storage-paths'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
 import { isWorkspaceBoardAvailable } from '../../shared/settings/workspace-board-availability'
 import { getUnavailableKeybindingActionIds } from '../../shared/keybindings/keybinding-feature-gates'

@@ -10,8 +10,8 @@ const electronApp = Object.assign(new EventEmitter(), { getVersion: () => '1.0.0
 vi.mock('electron', () => ({ app: electronApp }))
 vi.mock('../../window/app-window-registry', () => ({ mainWindow: () => null }))
 vi.mock('../../startup/diagnostics/startup-diagnostics', () => ({ logStartupMilestone: vi.fn() }))
-vi.mock('../../orca-profiles/cloud-auth/active-team-capabilities', () => ({}))
-vi.mock('../../orca-profiles/profile-storage-paths', () => ({}))
+vi.mock('../../loft-profiles/cloud-auth/active-team-capabilities', () => ({}))
+vi.mock('../../loft-profiles/profile-storage-paths', () => ({}))
 vi.mock('../updater-service-slot', () => ({ loadUpdaterService }))
 vi.mock('./electron-updater-proxy-session', () => ({
   applyProxyToElectronUpdaterSession: async () => {}

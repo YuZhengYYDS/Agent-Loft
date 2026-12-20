@@ -1,4 +1,4 @@
-import { canonicalSessionAddress } from '../../agent-session/identity/orca-session-address'
+import { canonicalSessionAddress } from '../../agent-session/identity/loft-session-address'
 import type { AgentSenderAssociation, AgentSenderPublication } from './agent-sender-associations'
 import { OverlayMap, type OverlayMapDraft } from './agent-sender-overlay-map'
 

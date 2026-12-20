@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import {
   SkillDeleteRequestSchema,
   type SkillDeletePlan,

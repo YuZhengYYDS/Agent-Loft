@@ -8,11 +8,11 @@ import type {
 } from '../../../shared/bot-tool-sign-in'
 import { commitBotToolOAuth, readBotToolOAuth } from '../bot-tool-credentials'
 import { onBotToolCredentialEnded } from '../bot-tool-credential-ended'
-import { serveLoopbackCallback } from '../../orca-profiles/cloud-auth/loopback-callback'
+import { serveLoopbackCallback } from '../../loft-profiles/cloud-auth/loopback-callback'
 import {
   orcaCallbackOutcome,
   orcaCallbackReceivedPage
-} from '../../orca-profiles/cloud-auth/profile-cloud-callback-page'
+} from '../../loft-profiles/cloud-auth/profile-cloud-callback-page'
 import {
   ATTEMPT_TTL_MS,
   BotToolSignInError,

@@ -1,4 +1,4 @@
-import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { canonicalSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { noteQuestionEdge } from '../../db/messages/question-edges'
 
 /** One delivery pass per mailbox at a time: edges that arrive during a pass run one more after it,

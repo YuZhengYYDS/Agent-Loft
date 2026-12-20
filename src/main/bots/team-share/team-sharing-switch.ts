@@ -3,12 +3,12 @@ import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
 // signed-in session (its last saved copy at launch, so nothing pops in late). Off, before sign-in
 // loads, signed out or offline with no saved session: nothing of sharing shows or runs, and what
 // is stored stays as it was. A dev build may force it on for rigs and tests.
-import { ORCA_CLOUD_TEAM_SHARING_FLAG } from '../../../shared/orca-profiles/orca-cloud-capabilities'
+import { ORCA_CLOUD_TEAM_SHARING_FLAG } from '../../../shared/loft-profiles/loft-cloud-capabilities'
 import { unshippedTestSwitchOn } from '../../../shared/app-lifecycle/unshipped-test-switch'
 import {
   isActiveCloudFlagOn,
   onTeamCapabilitiesInvalidated
-} from '../../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../../loft-profiles/cloud-auth/active-team-capabilities'
 
 const TEAM_SHARING_TEST_SWITCH = 'ORCA_TEST_TEAM_SHARING'
 

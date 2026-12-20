@@ -5,7 +5,7 @@ import {
 } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { RemoteRuntimeClientError } from '../../../../../shared/remote-runtime/remote-runtime-client-error'
 import type { RpcContext, RpcMethod, RpcRequest } from '../../../rpc/core'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../loft-runtime'
 
 const { callRemoteOwnedServerMock } = vi.hoisted(() => ({
   callRemoteOwnedServerMock: vi.fn(async () => ({ ok: true }))

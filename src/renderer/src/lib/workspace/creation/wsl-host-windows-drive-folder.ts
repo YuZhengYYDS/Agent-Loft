@@ -3,7 +3,7 @@
 import { toast } from 'sonner'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { AddRepoPathOptions } from '@/store/repos/repo-state'
-import { WSL_HOST_WINDOWS_DRIVE_FOLDER_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
+import { WSL_HOST_WINDOWS_DRIVE_FOLDER_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
 import {
   isRuntimeHostContactRevoked,
   lastVerifiedRuntimeStatus

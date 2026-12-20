@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { idleLiveChatCount, liveChatCount } from './fleet-gate-chat-memory.mjs'
 import { copyProfile } from './fleet-gate-copies.mjs'
-import { LinuxOrcaCensus, measureSample, stableLowest } from './fleet-gate-orca-process-census.mjs'
+import { LinuxOrcaCensus, measureSample, stableLowest } from './fleet-gate-loft-process-census.mjs'
 import {
   createChatBurst,
   pointClaudeAtStub,

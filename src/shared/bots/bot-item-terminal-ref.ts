@@ -1,4 +1,4 @@
-import { hasSessionAddressPrefix } from '../agent-session/identity/orca-session-address-prefix'
+import { hasSessionAddressPrefix } from '../agent-session/identity/loft-session-address-prefix'
 import { isTerminalHandle } from '../terminal/terminal-handle-prefix'
 
 const TERMINAL_PREFIX = 'terminal:'

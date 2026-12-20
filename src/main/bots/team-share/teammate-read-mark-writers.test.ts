@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 // The build where main holds the phone-session hold (`ORCA_SIDEBAR_INPUTS=main`), read at import.
 vi.hoisted(() => Reflect.set(globalThis, 'ORCA_SIDEBAR_INPUTS', 'main'))
-import { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import { requireSwitchedOn } from '../../runtime/construction/require-sidebar-inputs-enabled'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import type { RpcContext } from '../../runtime/rpc/core'

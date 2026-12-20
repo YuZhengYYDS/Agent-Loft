@@ -10,7 +10,7 @@ import {
   monotonicNow
 } from '../../shared/concurrency/deadline-settle-notifier'
 import { loadLibprocAddon } from '../../shared/process-observation/darwin/libproc-addon'
-import { ORCAD_WSL_HOST_ENV } from '../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { ORCAD_WSL_HOST_ENV } from '../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 import { inspectProcessSignal } from '../daemon/endpoint/identity/daemon-process-inspection'
 import { readProcessStartTimeMs } from '../runtime/agent-session/ownership/agent-session-process-identity-probe'
 import { verifyWindowsProcessTreeGone } from '../windows/windows-process-tree-identity'

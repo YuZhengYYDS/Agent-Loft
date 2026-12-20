@@ -41,7 +41,7 @@ import {
   createPluginWorkerApiTables,
   createPluginWorkerOrcaApi,
   type PluginWorkerOrcaApi
-} from '../../../../shared/plugins/workers/plugin-worker-orca-api'
+} from '../../../../shared/plugins/workers/plugin-worker-loft-api'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { createPluginWorkerPendingHostCalls } from './plugin-worker-pending-host-calls'
 

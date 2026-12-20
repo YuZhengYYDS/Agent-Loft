@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { resolveDivergedTwinsNextStep } from './use-panel-model'
-import { orcaRebaseMarkerFromResult } from '../sync/orca-rebase-marker'
+import { orcaRebaseMarkerFromResult } from '../sync/loft-rebase-marker'
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
 
 const twins: GitUpstreamStatus = {

@@ -72,9 +72,8 @@ def _publish_plugin(path: Path, key: str) -> None:
 def prepare_loft_resources(resources: Path, core: Path) -> None:
     """Publish pinned local derivatives. Preserve program bytes and SDK identities."""
     _check_hook_owner(resources / "relay/wsl/wsl-agent-hook-relay.js")
-    index = Path("plugins/launch/orca-marketplace.json")
-    target = resources / index
-    source = core / "resources" / index
+    target = resources / "plugins/launch/orca-marketplace.json"
+    source = core / "resources/plugins/launch/loft-marketplace.json"
     if target.is_symlink() or target.read_bytes() != source.read_bytes():
         raise ValueError("Unexpected packaged plugin marketplace")
     root = target.parent
@@ -133,7 +132,7 @@ import { build } from 'esbuild'
 import { buildOrcadEntry, buildOrcadCli, buildOrcadLauncher, orcadChildOutputFilename,
   ORCAD_BUNDLE_PLUGINS, ORCAD_COMMONJS_MODULE_OPTIONS, ORCAD_CHILD_ENTRY_POINTS,
   ORCAD_SERVER_BUILD_TARGET, ORCAD_EXTERNAL_MODULES }
-  from './config/scripts/orcad-distribution/server-bundle/orcad-entry-build.mjs'
+  from './config/scripts/loftd-distribution/server-bundle/loftd-entry-build.mjs'
 const [out] = process.argv.slice(1)
 if (process.versions.node.split('.')[0] !== '24') throw Error('Node 24 required')
 const result = await buildOrcadEntry(join(out, 'orcad-server.js'))
@@ -166,8 +165,8 @@ const {readdirSync, existsSync} = require('node:fs')
 const {join} = require('node:path')
 const {SERVER_TARGETS, COMPAT_SERVER_TARGETS} = require('./src/shared/node-runtime/node-runtime-pin.ts')
 const {orcadTemplateCommonFilenames, orcadTemplateTargetFilenames} =
-  require('./src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts')
-const {materializeOrcadArtifact} = require('./src/main/orcad/artifact-slots/orcad-artifact-materializer.ts')
+  require('./src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
+const {materializeOrcadArtifact} = require('./src/main/loftd/artifact-slots/loftd-artifact-materializer.ts')
 const [templateDir, cacheRoot] = process.argv.slice(1)
 const manifest = require(join(templateDir, 'orcad-template.json'))
 const targets = [...SERVER_TARGETS, ...COMPAT_SERVER_TARGETS].sort()

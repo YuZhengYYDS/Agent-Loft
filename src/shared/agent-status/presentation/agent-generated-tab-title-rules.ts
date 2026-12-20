@@ -1,7 +1,7 @@
 // Store and layout-owner main derive generated tab titles by the same rule.
 
 import { deriveGeneratedTabTitle } from './agent-tab-title'
-import { getOrcaDispatchBriefPointerDispatchId } from '../../orchestration/workers/orca-dispatch-status-prompt'
+import { getOrcaDispatchBriefPointerDispatchId } from '../../orchestration/workers/loft-dispatch-status-prompt'
 import {
   getAgentRowGeneratedTitleText,
   getOrcaDispatchTaskId,

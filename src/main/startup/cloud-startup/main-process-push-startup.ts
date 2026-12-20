@@ -1,5 +1,5 @@
-import { getOrcaPushGatewayUrl } from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import { getOrcaPushGatewayUrl } from '../../loft-profiles/cloud-auth/profile-cloud-auth-config'
+import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
 import type { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { mainProcessState as state } from '../main-process-state'
 

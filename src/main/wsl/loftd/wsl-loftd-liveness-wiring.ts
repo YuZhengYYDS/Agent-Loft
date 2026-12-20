@@ -1,0 +1,79 @@
+/** C7 supplies visible demand; these production probes serve the WSL liveness supervisor. */
+import {
+  probeThenWatchWslOrcadBridges,
+  type WslOrcadBridgeActivity
+} from './wsl-loftd-bridge-activity'
+import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
+import {
+  type OrcadTerminalCensus,
+  UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+} from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import { requestOrcadTerminalCensus } from '../../managed-server/lifecycle/loftd-terminal-census-client'
+import { subscribeSystemPowerLifecycle } from '../../power/system-power-lifecycle'
+import {
+  deferUntilWslDistroRunning,
+  readSettledConfirmedRunningWslDistros
+} from '../discovery/wsl-background-distro-gate'
+import { readWslOrcadLivenessRunning } from './wsl-loftd-liveness-running-read'
+import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
+import { readWslGuestIdentity } from '../execution/wsl-guest-process-identity'
+import type { WslOrcadConnection } from './wsl-loftd-connection-types'
+import type { WslOrcadConnectionManager } from './wsl-loftd-connection'
+import { defaultWslOrcadEnvironmentId } from './wsl-loftd-deploy'
+import { requireConfirmedRunning } from './wsl-loftd-connection-errors'
+import { WslOrcadLivenessSupervisor } from './wsl-loftd-liveness-supervisor'
+import { createWslOrcadHostTransport } from './wsl-loftd-host-transport'
+import { openWslOrcadWatch } from './wsl-loftd-watch'
+import { isWslHostIdleStopped } from '../host-lifecycle/wsl-host-idle-stop'
+
+function transportFor(distro: string, environmentId = defaultWslOrcadEnvironmentId(distro)) {
+  return createWslOrcadHostTransport({
+    target: { kind: 'wsl', id: environmentId, distro, label: distro }
+  })
+}
+
+/** Every session counts (activation time 0): liveness asks how many survived, not how new. */
+function collectWslOrcadCensus(connection: WslOrcadConnection): Promise<OrcadTerminalCensus> {
+  const offer = parsePairingCode(connection.pairingOffer)
+  return offer
+    ? requestOrcadTerminalCensus(pairedRuntimeConnectionFromOffer(offer), 0)
+    : Promise.resolve(UNVERIFIABLE_ORCAD_TERMINAL_CENSUS)
+}
+
+export function createWslOrcadLivenessSupervisor(options: {
+  manager: WslOrcadConnectionManager
+  bridgeActivity: WslOrcadBridgeActivity
+  holder: WslDistroHolder
+  hasUserVisibleWork: (distro: string) => boolean | Promise<boolean>
+}): WslOrcadLivenessSupervisor {
+  return new WslOrcadLivenessSupervisor({
+    manager: options.manager,
+    readRunning: readWslOrcadLivenessRunning,
+    readIdentity: (distro, orcadPid) => readWslGuestIdentity(transportFor(distro), orcadPid),
+    openWatch: (connection) =>
+      probeThenWatchWslOrcadBridges(
+        () =>
+          openWslOrcadWatch(
+            transportFor(connection.distro, connection.environmentId),
+            connection.remotePort
+          ),
+        options.bridgeActivity,
+        connection.environmentId
+      ),
+    collectCensus: collectWslOrcadCensus,
+    hasUserVisibleWork: options.hasUserVisibleWork,
+    // Registered hosts use the default id; the idle-stop close lands before the exit's settle ends.
+    wasIdleStopped: (distro) => isWslHostIdleStopped(defaultWslOrcadEnvironmentId(distro)),
+    deferUntilRunning: deferUntilWslDistroRunning,
+    requireRunning: async (distro) =>
+      requireConfirmedRunning(await readSettledConfirmedRunningWslDistros(distro), distro),
+    // Liveness is background work: the holder may re-spawn only into a distro that runs (E9).
+    ensureHolder: (distro) =>
+      options.holder.ensureHeld(distro, {
+        requireRunning: async () =>
+          requireConfirmedRunning(await readSettledConfirmedRunningWslDistros(distro), distro)
+      }),
+    subscribePower: subscribeSystemPowerLifecycle
+  })
+}

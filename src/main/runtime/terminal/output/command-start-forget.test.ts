@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../loft-runtime'
 
 class CommandStartRuntime extends OrcaRuntimeService {
   get trackedCommandStarts(): number {

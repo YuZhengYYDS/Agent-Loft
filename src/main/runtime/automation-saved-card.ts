@@ -1,6 +1,6 @@
 import type { Automation } from '../../shared/automations/automation-definition'
 import { botAutomationFacts } from '../../shared/bots/bot-automation-rows'
-import { appendOrcaChatCard } from './orca-chat-card'
+import { appendOrcaChatCard } from './loft-chat-card'
 
 /** Show what a chat's agent saved in that chat only. Never fails the save. */
 export function recordAutomationSavedCard(

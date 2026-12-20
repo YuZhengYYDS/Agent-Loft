@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/orca-profiles/orca-profiles'
-import { initializeActiveTeamProfile } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { createDefaultLocalOrcaProfile } from '../../../../shared/loft-profiles/loft-profiles'
+import { initializeActiveTeamProfile } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import {
   resetManagedPolicyStateForTests,
   setManagedPolicyStateForTests
-} from '../../../orca-profiles/managed-policy/managed-policy-state'
+} from '../../../loft-profiles/managed-policy/managed-policy-state'
 import { isRpcMethodAllowedUnderManagedGate, managedAuthRpcFence } from './managed-auth-rpc-fence'
 
 const META = { runtimeId: 'test-runtime' }

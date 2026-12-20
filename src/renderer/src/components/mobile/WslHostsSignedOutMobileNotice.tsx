@@ -9,7 +9,7 @@ import {
   type PublicKnownRuntimeEnvironment
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccounts } from '@/lib/bot-host-orca-account'
+import { useBotHostOrcaAccount, useBotHostOrcaAccounts } from '@/lib/bot-host-loft-account'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   useWslHostServerFilesMissing,
@@ -21,7 +21,7 @@ import {
   WslHostLiveOrcaAccountNotice,
   WslHostOrcaAccountNoticeView,
   type WslHostOrcaAccountNoticeViewProps
-} from '../settings/wsl/hosts/WslHostOrcaAccountNotice'
+} from '../settings/wsl/hosts/WslHostLoftAccountNotice'
 
 const EMPTY_DISTROS: PublicKnownRuntimeEnvironment[] = []
 

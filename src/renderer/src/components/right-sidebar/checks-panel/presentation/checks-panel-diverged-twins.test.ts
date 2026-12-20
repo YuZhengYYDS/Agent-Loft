@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checksPanelDivergedTwins, getChecksPanelReviewState } from './checks-panel-empty-state'
-import { orcaRebaseMarkerFromResult } from '../../source-control/sync/orca-rebase-marker'
+import { orcaRebaseMarkerFromResult } from '../../source-control/sync/loft-rebase-marker'
 import { shouldForcePushWithLeaseForUpstream } from '../../../../../../shared/git/remotes/git-upstream-status'
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
 import type { GitPushTarget } from '../../../../../../shared/worktree/types'

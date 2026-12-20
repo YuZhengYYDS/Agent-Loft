@@ -1,5 +1,5 @@
 import type { BotLinkOpenTarget } from '../../shared/bots/bot-link-open-target'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/loft-runtime'
 import { InvalidArgumentError } from '../runtime/rpc/core'
 import {
   readAgentSessionRecordStore,
