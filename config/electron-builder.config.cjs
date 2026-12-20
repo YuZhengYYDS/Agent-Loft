@@ -631,14 +631,16 @@ module.exports = {
         resourcesDir,
         architecture,
         'macos-menu-dead-key',
-        'orca_menu_dead_key.node'
+        'orca_menu_dead_key.node',
+        'agent_loft_menu_dead_key.node'
       )
       await signMacStandaloneHelper(menuDeadKeyAddon, 'Menu dead-key guard', context.packager)
       const historySwipeAddon = buildMacNativeAddon(
         resourcesDir,
         architecture,
         'macos-history-swipe',
-        'orca_history_swipe.node'
+        'orca_history_swipe.node',
+        'agent_loft_history_swipe.node'
       )
       await signMacStandaloneHelper(
         historySwipeAddon,

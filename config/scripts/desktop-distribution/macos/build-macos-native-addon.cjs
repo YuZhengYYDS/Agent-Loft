@@ -3,7 +3,8 @@ const { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync } = require('node:f
 const { tmpdir } = require('node:os')
 const { join, resolve } = require('node:path')
 
-function buildMacNativeAddon(resourcesDir, arch, nativeDir, addonName) {
+// node-gyp names the build after its target; `packagedName` is the name the packaged app loads.
+function buildMacNativeAddon(resourcesDir, arch, nativeDir, addonName, packagedName = addonName) {
   if (process.platform !== 'darwin' || !['x64', 'arm64'].includes(arch)) {
     throw new Error(`Cannot build macOS native addon for ${process.platform}/${arch}`)
   }
@@ -20,7 +21,7 @@ function buildMacNativeAddon(resourcesDir, arch, nativeDir, addonName) {
     const expectedArch = arch === 'x64' ? 'x86_64' : 'arm64'
     execFileSync('/usr/bin/lipo', [built, '-verify_arch', expectedArch])
     mkdirSync(resourcesDir, { recursive: true })
-    const target = join(resourcesDir, addonName)
+    const target = join(resourcesDir, packagedName)
     copyFileSync(built, target)
     return target
   } finally {
