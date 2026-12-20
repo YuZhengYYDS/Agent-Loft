@@ -19,7 +19,7 @@ import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/sessi
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import {
-  OrcaRuntimeWithTerminalWorkerRestartResume,
+  LoftRuntimeWithTerminalWorkerRestartResume,
   unrefTimer
 } from './loft-runtime-terminal-worker-restart-resume'
 import { getRuntimeDesktopSurface } from './runtime-desktop-surface'
@@ -45,7 +45,7 @@ import {
 import { TerminalUsageLimit } from '../terminal/recovery/terminal-usage-limit'
 
 /** All hosts/builds own transition detection and windowless phone pushes. */
-export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTerminalWorkerRestartResume {
+export abstract class LoftRuntimeWithAgentTransitions extends LoftRuntimeWithTerminalWorkerRestartResume {
   readonly agentTransitions = new AgentTransitionDetector({
     resolveTabWorktreeId: (tabId) => this.tabs.get(tabId)?.worktreeId,
     subscribeToPtyExit: (ptyId, listener) => this.subscribeToPtyExit(ptyId, listener),
@@ -202,9 +202,9 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     })
   }
 
-  constructor(...args: ConstructorParameters<typeof OrcaRuntimeWithTerminalWorkerRestartResume>) {
+  constructor(...args: ConstructorParameters<typeof LoftRuntimeWithTerminalWorkerRestartResume>) {
     super(...args)
-    this.servedOrcaProfileId = args[2]?.servedOrcaProfileId ?? null
+    this.servedLoftProfileId = args[2]?.servedLoftProfileId ?? null
     this.automation.botChat = (bot, id) => botChatTakingMail(this, bot, id)
     // Subscribe before phone push and worker turn-stops so in-flight switches register synchronously.
     this.agentTransitions.subscribe((change) => this.terminalUsageLimit.observe(change))

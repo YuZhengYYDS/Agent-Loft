@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
-import { ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import { LOFTD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslMoveOrchestratorRecord } from '../../../../../../shared/wsl-move/wsl-move-orchestrator-types'
 import { TooltipProvider } from '../../../ui/tooltip'
 import { useWslMoveOrchestratorStatus } from '../../../wsl-move/wsl-move-orchestrator-status'
@@ -49,7 +49,7 @@ function renderRow(
     environment: {
       id: 'wsl:ubuntu',
       name: 'Ubuntu',
-      orcadDeployment: { distro: 'Ubuntu' }
+      loftdDeployment: { distro: 'Ubuntu' }
     } as unknown as WslHostRowProps['environment'],
     status: undefined,
     unavailableLabel: null,
@@ -137,7 +137,7 @@ describe('a WSL host row with projects still opened from Windows', () => {
           detail: null,
           deferredUpdate: {
             candidateVersion: '2.0.0',
-            code: ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
+            code: LOFTD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
             reason: 'not a WSL host',
             forceable: false
           }

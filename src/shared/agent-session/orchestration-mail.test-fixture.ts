@@ -1,6 +1,6 @@
 import type { NativeChatMessage } from '../native-chat/native-chat-types'
 import type { AgentMessageSource } from './journal/agent-session-message-source'
-import { parseOrcaSessionAddress } from './identity/loft-session-address'
+import { parseLoftSessionAddress } from './identity/loft-session-address'
 
 // Recorded current mail envelope keeps browser fixtures independent of server imports.
 export function orchestrationMailFixture({
@@ -25,7 +25,7 @@ ${body}
           name: 'Review worker',
           agent: 'codex',
           relation: 'worker',
-          party: { address: 'term_worker', terminalHandle: 'term_worker', orcaSessionId: null }
+          party: { address: 'term_worker', terminalHandle: 'term_worker', loftSessionId: null }
         }
       ],
       orchestration: {
@@ -50,7 +50,7 @@ export function workerMailFixture(
       senders: [
         {
           ...message.from.senders[0]!,
-          party: { address, orcaSessionId: parseOrcaSessionAddress(address), terminalHandle: null }
+          party: { address, loftSessionId: parseLoftSessionAddress(address), terminalHandle: null }
         }
       ],
       orchestration: {

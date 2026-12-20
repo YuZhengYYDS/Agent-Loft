@@ -1,7 +1,7 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { useRequiredPluginFailures } from '@/store/plugins/updates/required-plugin-failures'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
+import { getLoftCloudTeamCapabilities } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import { PluginWarningBanner } from '../review/PluginWarningBanner'
 
 export function RequiredPluginWarnings(): React.JSX.Element | null {
@@ -10,7 +10,7 @@ export function RequiredPluginWarnings(): React.JSX.Element | null {
   const required = useAppStoreKey(
     'orcaProfileAuthStatus',
     (orcaProfileAuthStatus) =>
-      getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy?.requiredPlugins
+      getLoftCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy?.requiredPlugins
   )
   const failures = pluginKeys.filter((key) => required?.includes(key))
   if (failures.length === 0) {

@@ -12,8 +12,8 @@ import { Check, Download, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
-import { useOrcaTeamFeatureBlocked } from '@/lib/loft-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/loft-profiles/loft-cloud-team-policy'
+import { useLoftTeamFeatureBlocked } from '@/lib/loft-team-policy'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import { ComputerUseAccessButton } from './ComputerUseAccessButton'
 import { AgentCapabilityStatusNote, AgentCapabilityStatusPill } from './AgentCapabilityStatusBadges'
 import {
@@ -65,8 +65,8 @@ function AgentCapabilitiesSetupForRuntime(
   }
 ): React.JSX.Element {
   const { onBrowserUseSkillInstalledChange, onOrchestrationSkillInstalledChange } = props
-  const computerUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
-  const browserUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  const computerUseBlocked = useLoftTeamFeatureBlocked(LOFT_CLOUD_TEAM_POLICY_FLAGS.computerUse)
+  const browserUseBlocked = useLoftTeamFeatureBlocked(LOFT_CLOUD_TEAM_POLICY_FLAGS.browserUse)
   const { readiness, installStatus } = useAgentCapabilitySetupStatus(
     computerUseBlocked,
     browserUseBlocked

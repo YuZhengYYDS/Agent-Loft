@@ -25,14 +25,14 @@ import { spawnProcess } from '@agent-loft/process-host'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { pinnedNodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
+import { loftdStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { createLocalOrcadHostTransport } from './loftd-local-host-transport'
+import { createLocalLoftdHostTransport } from './loftd-local-host-transport'
 import { fenceLocalInstall } from './loftd-local-install'
-import { installOrcadBundle } from './loftd-remote-install'
-import { cachedOrcadSlotInstalled } from './loftd-remote-install-cached-probe'
+import { installLoftdBundle } from './loftd-remote-install'
+import { cachedLoftdSlotInstalled } from './loftd-remote-install-cached-probe'
 import { removeRemoteInstallVersionDir } from './remote-install-gc'
 import { ORCAD_INSTALL_MODEL } from './remote-install-model'
 import { acquireInstallLock } from './remote-install-lock'
@@ -42,7 +42,7 @@ import {
 } from './remote-install-lock-commands'
 import { gcRemoteNodeRuntimeStore } from './remote-node-runtime-store-gc'
 import { withRuntimeStoreLock } from './remote-node-runtime-store-lock'
-import { ensureRemoteOrcadNodeRuntime, remoteNodeRuntimeDir } from './loftd-remote-node-runtime'
+import { ensureRemoteLoftdNodeRuntime, remoteNodeRuntimeDir } from './loftd-remote-node-runtime'
 
 vi.mock('node:fs', async (importOriginal) => {
   const fs = await importOriginal<{ createReadStream: typeof CreateReadStream }>()
@@ -94,13 +94,13 @@ function blockFirstFileRead(): Promise<() => void> {
 const host = getRemoteHostPlatform('linux-x64')
 const target = 'linux-x64-glibc'
 const version = '0.1.0+111111111111'
-const executableName = orcadStandaloneExecutable(target)
+const executableName = loftdStandaloneExecutable(target)
 
 async function stagedSources(standalone = true) {
   const root = await makeTempDir('orca-local-install-')
   const source = join(root, 'source')
   const slot = join(root, '.orca-remote', `orcad-${version}`)
-  const conn = createLocalOrcadHostTransport({ signal: new AbortController().signal })
+  const conn = createLocalLoftdHostTransport({ signal: new AbortController().signal })
   await mkdir(source)
   if (standalone) {
     await writeFile(join(source, executableName), 'original', { mode: 0o755 })
@@ -113,7 +113,7 @@ async function stagedSources(standalone = true) {
       conn,
       host,
       target,
-      localOrcadDir: source,
+      localLoftdDir: source,
       nodeRuntimeArchive: () => Promise.reject(new Error('unexpected archive acquisition')),
       skipExecutableChmod: true,
       requiredArtifacts: ['.version', executableName]
@@ -137,7 +137,7 @@ async function completeLocalSlot(
 
 async function seedRecordedRuntime(
   runtime: string,
-  conn: ReturnType<typeof createLocalOrcadHostTransport>
+  conn: ReturnType<typeof createLocalLoftdHostTransport>
 ) {
   const node = join(runtime, 'bin', 'node')
   await mkdir(join(runtime, 'bin'), { recursive: true })
@@ -163,7 +163,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       await mkdir(bin)
       await writeFile(attempts, '0')
       await writeFile(join(bin, 'sleep'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
-      const base = createLocalOrcadHostTransport()
+      const base = createLocalLoftdHostTransport()
       const flock = quotePosixShell((await execCommand(base, 'command -v flock')).trim())
       const counter = quotePosixShell(attempts)
       await writeFile(
@@ -221,7 +221,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
         const crashed = await startWriter('crashed')
         crashed.child.kill('SIGKILL')
         await crashed.closed
-        await expect(installOrcadBundle(options, version, slot)).resolves.toBe(result)
+        await expect(installLoftdBundle(options, version, slot)).resolves.toBe(result)
         if (result === 'reused') {
           expect(await readFile(join(slot, '.install-complete'), 'utf8')).toBe('keep')
         }
@@ -317,7 +317,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
           base.withCommandFence!(`PATH=${quotePosixShell(bin)}:"$PATH"; export PATH; ${fence}`)
       }
 
-      await expect(installOrcadBundle({ ...options, conn }, version, slot)).rejects.toThrow(
+      await expect(installLoftdBundle({ ...options, conn }, version, slot)).rejects.toThrow(
         `Could not lock local Orca upload owner ${stage}.owner`
       )
       expect((await lstat(stage)).isDirectory()).toBe(true)
@@ -332,7 +332,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       const bin = join(root, 'bin')
       const fail = join(root, 'fail-flock')
       await mkdir(bin)
-      const base = createLocalOrcadHostTransport()
+      const base = createLocalLoftdHostTransport()
       const realFlock = quotePosixShell((await execCommand(base, 'command -v flock')).trim())
       await writeFile(
         join(bin, 'flock'),
@@ -387,7 +387,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
         await writeFile(`${stage}.retired`, '')
       }
 
-      await expect(installOrcadBundle(options, version, slot)).resolves.toBe('uploaded')
+      await expect(installLoftdBundle(options, version, slot)).resolves.toBe('uploaded')
       expect((await readdir(slot)).filter((name) => name.startsWith('.local-upload-'))).toEqual([
         '.local-upload-live'
       ])
@@ -401,7 +401,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       const bin = join(root, 'bin')
       await mkdir(bin)
       await writeFile(join(bin, program), '#!/bin/sh\nexit 69\n', { mode: 0o755 })
-      const base = createLocalOrcadHostTransport()
+      const base = createLocalLoftdHostTransport()
       const conn = {
         ...base,
         exec: (...[command, options]: Parameters<typeof base.exec>) =>
@@ -410,7 +410,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       }
       const lock = join(slot, RELAY_INSTALL_LOCK_NAME)
       const owner = { fileName: '.orca-fence-owner', token: 'ssh-contender' }
-      await expect(installOrcadBundle({ ...options, conn }, version, slot)).rejects.toThrow(
+      await expect(installLoftdBundle({ ...options, conn }, version, slot)).rejects.toThrow(
         'Local server update staging requires flock, ln -T and mv -T'
       )
       await expect(lstat(slot)).rejects.toMatchObject({ code: 'ENOENT' })
@@ -427,7 +427,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       const { slot } = await stagedSources()
       const lock = join(slot, RELAY_INSTALL_LOCK_NAME)
       const owner = { fileName: '.orca-fence-owner', token: 'local-install-fixture' }
-      const conn = createLocalOrcadHostTransport()
+      const conn = createLocalLoftdHostTransport()
       await fenceLocalInstall(conn, host, slot, owner)
       await mkdir(slot)
       expect((await execCommand(conn, tryCreateInstallLockCommand(host, lock, owner))).trim()).toBe(
@@ -450,7 +450,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
     'installs through a POSIX client without flock after a Linux writer used the shared home',
     async () => {
       const { root, slot, options } = await stagedSources()
-      await expect(installOrcadBundle(options, version, slot)).resolves.toBe('uploaded')
+      await expect(installLoftdBundle(options, version, slot)).resolves.toBe('uploaded')
       expect((await lstat(join(slot, '..', '.local-install-fence'))).isFile()).toBe(true)
 
       const bin = join(root, 'posix-bin')
@@ -489,7 +489,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       await utimes(lock, aged, aged)
 
       await expect(
-        installOrcadBundle({ ...options, conn, host: macHost }, remoteVersion, remoteSlot)
+        installLoftdBundle({ ...options, conn, host: macHost }, remoteVersion, remoteSlot)
       ).resolves.toBe('uploaded')
       expect(await readFile(join(remoteSlot, '.version'), 'utf8')).toBe(remoteVersion)
       await expect(lstat(lock)).rejects.toMatchObject({ code: 'ENOENT' })
@@ -502,7 +502,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       const { slot } = await stagedSources()
       const lock = join(slot, RELAY_INSTALL_LOCK_NAME)
       const owner = { fileName: '.orca-fence-owner', token: 'local-install-fixture' }
-      const conn = createLocalOrcadHostTransport()
+      const conn = createLocalLoftdHostTransport()
       const fenced = await fenceLocalInstall(conn, host, slot, owner)
       await mkdir(slot)
       expect((await execCommand(conn, tryCreateInstallLockCommand(host, lock, owner))).trim()).toBe(
@@ -533,7 +533,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
     'does not take over a direct writer with a foreign boot identity',
     async () => {
       const { slot } = await stagedSources()
-      const conn = createLocalOrcadHostTransport()
+      const conn = createLocalLoftdHostTransport()
       const lock = join(slot, RELAY_INSTALL_LOCK_NAME)
       const owner = { fileName: '.orca-fence-owner', token: 'ssh-writer' }
       const contender = { ...owner, token: 'local-install-contender' }
@@ -554,7 +554,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
     async () => {
       const { root, slot, options } = await stagedSources()
       const resumeRead = blockFirstFileRead()
-      const first = installOrcadBundle(options, version, slot)
+      const first = installLoftdBundle(options, version, slot)
       const outcome = first.catch((error: unknown) => error)
       const release = await Promise.race([
         resumeRead,
@@ -572,11 +572,11 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
         await mkdir(successor)
         await writeFile(join(successor, executableName), 'successor', { mode: 0o755 })
         await expect(
-          installOrcadBundle(
+          installLoftdBundle(
             {
               ...options,
-              conn: createLocalOrcadHostTransport(),
-              localOrcadDir: successor
+              conn: createLocalLoftdHostTransport(),
+              localLoftdDir: successor
             },
             version,
             slot
@@ -611,7 +611,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       await mkdir(slot, { recursive: true })
       await writeFile(join(slot, '.install-complete'), '')
       const resumeRead = blockFirstFileRead()
-      const first = installOrcadBundle(
+      const first = installLoftdBundle(
         {
           ...options,
           ...(pin === 'bundled'
@@ -633,7 +633,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
         })
       ])
       try {
-        const generic = createLocalOrcadHostTransport()
+        const generic = createLocalLoftdHostTransport()
         await expect(lstat(join(slot, '.install-complete'))).rejects.toMatchObject({
           code: 'ENOENT'
         })
@@ -671,7 +671,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       await writeFile(join(slot, '.install-complete'), 'original')
 
       await expect(
-        installOrcadBundle(
+        installLoftdBundle(
           { ...options, expectedNodeSha256: candidate, requiredArtifacts: ['.version'] },
           version,
           slot
@@ -688,7 +688,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
     'checks the requested artifacts even when the recorded default probe is warm',
     async () => {
       const { source, slot, options } = await stagedSources()
-      const conn = createLocalOrcadHostTransport()
+      const conn = createLocalLoftdHostTransport()
       for (const artifact of [
         ...ORCAD_INSTALL_MODEL.requiredArtifacts(host, target),
         '.install-complete'
@@ -698,11 +698,11 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
         await writeFile(path, '')
       }
       await seedRecordedRuntime(remoteNodeRuntimeDir(host, slot, target), conn)
-      expect(await cachedOrcadSlotInstalled({ conn, host, target }, slot)).toBe(true)
+      expect(await cachedLoftdSlotInstalled({ conn, host, target }, slot)).toBe(true)
 
       await writeFile(join(source, 'required.js'), 'candidate')
       await expect(
-        installOrcadBundle(
+        installLoftdBundle(
           {
             ...options,
             conn,
@@ -721,7 +721,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
     'requires bin/orca-terminal-host in Linux glibc completeness probes and omits it on musl/compat',
     async () => {
       const { slot } = await stagedSources()
-      const conn = createLocalOrcadHostTransport()
+      const conn = createLocalLoftdHostTransport()
       const glibcTarget = 'linux-x64-glibc' as const
       const glibcArtifacts = ORCAD_INSTALL_MODEL.requiredArtifacts(host, glibcTarget)
       expect(glibcArtifacts).toContain('bin/orca-terminal-host')
@@ -741,12 +741,12 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
         await writeFile(path, '')
       }
       await seedRecordedRuntime(remoteNodeRuntimeDir(host, slot, glibcTarget), conn)
-      expect(await cachedOrcadSlotInstalled({ conn, host, target: glibcTarget }, slot)).toBe(false)
+      expect(await cachedLoftdSlotInstalled({ conn, host, target: glibcTarget }, slot)).toBe(false)
 
       const terminalHostPath = join(slot, 'bin/orca-terminal-host')
       await mkdir(join(terminalHostPath, '..'), { recursive: true })
       await writeFile(terminalHostPath, '')
-      expect(await cachedOrcadSlotInstalled({ conn, host, target: glibcTarget }, slot)).toBe(true)
+      expect(await cachedLoftdSlotInstalled({ conn, host, target: glibcTarget }, slot)).toBe(true)
     }
   )
 
@@ -759,8 +759,8 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
     const entered = join(root, 'self-test-entered')
     const script = `#!/bin/sh\nprintf started > ${quotePosixShell(entered)}\nexec sleep 30\n`
     await writeFile(bundledNode, script)
-    const promoting = ensureRemoteOrcadNodeRuntime({
-      conn: createLocalOrcadHostTransport({ signal: controller.signal }),
+    const promoting = ensureRemoteLoftdNodeRuntime({
+      conn: createLocalLoftdHostTransport({ signal: controller.signal }),
       host,
       slotDir,
       target: 'linux-x64-glibc',
@@ -790,7 +790,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       const target = 'linux-x64-glibc'
       await mkdir(source)
       // A standalone fixture avoids the unrelated Node archive acquisition path.
-      await writeFile(join(source, orcadStandaloneExecutable(target)), 'fixture', { mode: 0o755 })
+      await writeFile(join(source, loftdStandaloneExecutable(target)), 'fixture', { mode: 0o755 })
       const marker = join(slot, '.install-complete')
       const lock = join(slot, RELAY_INSTALL_LOCK_NAME)
       await mkdir(slot, { recursive: true })
@@ -798,17 +798,17 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
 
       const controller = new AbortController()
       const options = {
-        conn: createLocalOrcadHostTransport({ signal: controller.signal }),
+        conn: createLocalLoftdHostTransport({ signal: controller.signal }),
         host: getRemoteHostPlatform('linux-x64'),
-        localOrcadDir: source,
+        localLoftdDir: source,
         target,
         nodeRuntimeArchive: () => Promise.reject(new Error('unexpected Node archive request')),
-        requiredArtifacts: ['.version', orcadStandaloneExecutable(target)],
+        requiredArtifacts: ['.version', loftdStandaloneExecutable(target)],
         skipExecutableChmod: true
       } as const
       const version = '0.1.0+111111111111'
       const blocked = blockFirstFileRead()
-      const install = installOrcadBundle(options, version, slot)
+      const install = installLoftdBundle(options, version, slot)
       const release = await Promise.race([
         blocked,
         install.then(() => {
@@ -827,13 +827,13 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       await expect(lstat(lock)).rejects.toMatchObject({ code: 'ENOENT' })
       await expect(lstat(marker)).rejects.toMatchObject({ code: 'ENOENT' })
 
-      const retry = { ...options, conn: createLocalOrcadHostTransport() }
+      const retry = { ...options, conn: createLocalLoftdHostTransport() }
       await expect(
-        installOrcadBundle({ ...retry, requiredArtifacts: ['missing.js'] }, version, slot)
+        installLoftdBundle({ ...retry, requiredArtifacts: ['missing.js'] }, version, slot)
       ).rejects.toThrow('missing required artifacts')
       await expect(lstat(marker)).rejects.toMatchObject({ code: 'ENOENT' })
-      await expect(installOrcadBundle(retry, version, slot)).resolves.toBe('uploaded')
-      expect(await readFile(join(slot, orcadStandaloneExecutable(target)), 'utf8')).toBe('fixture')
+      await expect(installLoftdBundle(retry, version, slot)).resolves.toBe('uploaded')
+      expect(await readFile(join(slot, loftdStandaloneExecutable(target)), 'utf8')).toBe('fixture')
       expect((await stat(marker)).isFile()).toBe(true)
     }
   )

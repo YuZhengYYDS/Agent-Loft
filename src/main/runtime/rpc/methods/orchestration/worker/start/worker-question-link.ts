@@ -76,8 +76,8 @@ function ownTakerKeys(caller: OrchestrationCallerIdentity): string[] {
   if (caller.terminalHandle) {
     keys.add(mailTakerKey({ kind: 'terminal', handle: caller.terminalHandle }))
   }
-  if (caller.orcaSessionId) {
-    keys.add(mailTakerKey(sessionMailTaker(caller.orcaSessionId)))
+  if (caller.loftSessionId) {
+    keys.add(mailTakerKey(sessionMailTaker(caller.loftSessionId)))
   }
   return [...keys]
 }

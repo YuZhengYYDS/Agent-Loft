@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { activeProviderContext } from '../../../../../shared/agent-session/conversation-context/agent-session-provider-context'
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { OPENCODE_ACP_DIALECT } from '../../../../acp/acp-dialects/opencode-dialect'
 import { AcpStructuredLane } from '../../../../acp/journal/acp-structured-lane'
 import { deferred } from '../../../../acp/process/testing/acp-scripted-agent.test-support'
@@ -42,7 +42,7 @@ import {
   USAGE_LIMIT_UNKNOWN_RESET_STALL_MS
 } from './chat-worker-usage-limit-stall'
 
-const SESSION = testOrcaSessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
+const SESSION = testLoftSessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
 const HANDLE = mintStructuredWorkerHandle()
 const RUNTIME = 'runtime-under-test'
 let db: OrchestrationDb | undefined
@@ -420,7 +420,7 @@ it('escalates a usage limit once while Orca keeps continuing the worker, and aga
   const resetsAt = new Date(NOW + 60_000).toISOString()
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toMatchObject([
-    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, orcaContinues: true }
+    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, loftContinues: true }
   ])
 
   // The continued turn meets the same limit while Orca still continues it: no second escalation.
@@ -530,7 +530,7 @@ it('allows a Task retry when a usage-limited chat closes and its exit report rol
   const { database, dispatch, deps, task } = worker
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toMatchObject([
-    { failureKind: 'usageLimitReached', orcaContinues: true }
+    { failureKind: 'usageLimitReached', loftContinues: true }
   ])
   deps.notify.mockClear()
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })

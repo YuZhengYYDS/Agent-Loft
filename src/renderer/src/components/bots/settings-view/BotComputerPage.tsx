@@ -2,7 +2,7 @@
 import { Copy, Folder, Laptop, Server, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-loft-account'
+import { useBotHostLoftAccount, useBotHostLoftAccountSettled } from '@/lib/bot-host-loft-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { copyPathText } from '@/lib/clipboard/copy-path-text'
@@ -31,8 +31,8 @@ export function BotComputerPage({
   const t = useTranslate()
   const host = useBotHostLabel(bot.hostId)
   const name = useBotComputerName(bot)
-  const serverAccount = useBotHostOrcaAccount(bot.hostId)
-  const serverAccountSettled = useBotHostOrcaAccountSettled(bot.hostId)
+  const serverAccount = useBotHostLoftAccount(bot.hostId)
+  const serverAccountSettled = useBotHostLoftAccountSettled(bot.hostId)
   const ownAccount = useAppStoreKey('orcaProfileAuthStatus')
   const offline = useBotHostOffline(bot.hostId)
   // Checking… until the sign-in is read; nothing when it can't be (offline, an older server).

@@ -84,12 +84,12 @@ export function assertJournalChatReadable(readOnly: boolean): void {
   }
 }
 
-export function isJournalWrittenByNewerOrca(error: unknown): boolean {
+export function isJournalWrittenByNewerLoft(error: unknown): boolean {
   return error instanceof AgentSessionJournalError && error.code === 'journal_read_only'
 }
 
 function journalRefusalReason(error: unknown): JournalRefusalReason {
-  return isJournalWrittenByNewerOrca(error)
+  return isJournalWrittenByNewerLoft(error)
     ? 'journalWrittenByNewerOrca'
     : classifyJournalOpenFailure(error)
 }
@@ -111,13 +111,13 @@ export function journalOpenRefusal(error: unknown): AgentSessionWireRefusal {
   return refuse('agent_session_journal_unreadable', { reason }, message)
 }
 
-export async function refusingNewerOrcaJournal<TOutcome>(
+export async function refusingNewerLoftJournal<TOutcome>(
   run: Promise<TOutcome>
 ): Promise<TOutcome | { ok: false; refusal: AgentSessionWireRefusal }> {
   try {
     return await run
   } catch (error) {
-    if (isJournalWrittenByNewerOrca(error)) {
+    if (isJournalWrittenByNewerLoft(error)) {
       return { ok: false, refusal: journalOpenRefusal(error) }
     }
     throw error

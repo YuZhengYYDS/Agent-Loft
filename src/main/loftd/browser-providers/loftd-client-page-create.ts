@@ -14,9 +14,9 @@ import {
 } from '../../runtime/browser/client-pages/server-agent-tab-placement'
 import { yieldClientPageSelection } from '../../runtime/browser/client-pages/browser-client-page-queries'
 import { hiddenEngineTabRefusal } from './loftd-hidden-engine-refusal'
-import { orcadBrowserProfileId } from './loftd-client-page-profiles'
+import { loftdBrowserProfileId } from './loftd-client-page-profiles'
 
-export async function createOrcadClientTab(
+export async function createLoftdClientTab(
   host: RuntimeBrowserCommandHost,
   [params, caller]: Parameters<RuntimeBrowserCommands['browserTabCreate']>,
   forward: (args: unknown[], name?: string) => unknown,
@@ -32,7 +32,7 @@ export async function createOrcadClientTab(
     return createBrowserClientPage(
       host,
       { ...params, placement },
-      { worktree, browserProfileId: orcadBrowserProfileId(params.profileId), caller }
+      { worktree, browserProfileId: loftdBrowserProfileId(params.profileId), caller }
     )
   }
   const hasEngine = engineAvailable()
@@ -84,7 +84,7 @@ export async function createOrcadClientTab(
     return createBrowserPageOnPairedHost(
       host,
       params ?? {},
-      orcadBrowserProfileId(params?.profileId),
+      loftdBrowserProfileId(params?.profileId),
       hasEngine && (asked || streamableEngine)
         ? async () => requireCreatedPage(await fallback())
         : undefined,

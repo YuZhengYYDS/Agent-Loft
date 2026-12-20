@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
+import { createLoftSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 import { OrchestrationDb } from '../db/orchestration-db'
 import { acknowledgeWorkerDock, readWorkerDock } from './worker-dock-read'
 import { refreshWorkerDockActivity } from './worker-dock-activity'
@@ -8,7 +8,7 @@ import { subscribeWorkerDock } from './worker-dock-stream'
 // The strip's current-work rule: live work always; failures only while recent, unacknowledged,
 // not stopped by the owner, not replaced by a retry or follow-up and not on a completed task; unresolved or
 // unverified rows age out.
-const session = createOrcaSessionId(() => '22222222-2222-4222-8222-222222222222')
+const session = createLoftSessionId(() => '22222222-2222-4222-8222-222222222222')
 const party = `orca_session_id:${session}`
 const NOW = Date.parse('2026-11-23T12:00:00Z')
 const HOUR = 60 * 60_000
@@ -27,7 +27,7 @@ function task() {
 }
 function dispatch(taskId = task(), followUpOf?: string) {
   const { dispatch: created } = db.createStartingWorkerDispatch({
-    creator: { kind: 'session', orcaSessionId: session },
+    creator: { kind: 'session', loftSessionId: session },
     maxDepth: 10,
     taskId,
     followUpOf,

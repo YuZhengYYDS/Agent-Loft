@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import {
-  getManagedOrcadSshTargetId,
-  type ManagedOrcadEnvironmentSummary
+  getManagedLoftdSshTargetId,
+  type ManagedLoftdEnvironmentSummary
 } from '../../../../../../shared/execution-host/managed-loftd-execution-host'
 import {
   toRuntimeExecutionHostId,
@@ -24,7 +24,7 @@ export type ServedSshRuntimeChannelState = Omit<
   WorktreeRuntimeOwnerState,
   'runtimeEnvironments' | 'repos' | 'worktreesByRepo' | 'projectGroups' | 'folderWorkspaces'
 > & {
-  runtimeEnvironments?: readonly ManagedOrcadEnvironmentSummary[]
+  runtimeEnvironments?: readonly ManagedLoftdEnvironmentSummary[]
   repos: readonly Pick<Repo, 'id' | 'connectionId' | 'executionHostId'>[]
   worktreesByRepo: Record<
     string,
@@ -100,7 +100,7 @@ export function resolveServedSshRuntimeChannel(
     return null
   }
   const server = state.runtimeEnvironments?.find(
-    (environment) => getManagedOrcadSshTargetId(environment) === connectionId
+    (environment) => getManagedLoftdSshTargetId(environment) === connectionId
   )
   const runtimeEnvironmentId = server?.id.trim() || null
   if (!runtimeEnvironmentId) {

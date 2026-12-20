@@ -6,7 +6,7 @@ import type {
   SshConnectionStatus
 } from '../../../shared/remote-runtime/ssh/ssh-types'
 import {
-  getOrcaControlSocketPath,
+  getLoftControlSocketPath,
   type SystemSshBuildArgsOptions
 } from '../system-transport/system-ssh-args'
 import type { SystemSshLoopbackRoute } from '../system-transport/forwarding/system-ssh-loopback-route'
@@ -38,7 +38,7 @@ export abstract class SshConnectionBase {
     sources: Promise<HostKeyTrustSources>
   } | null = null
   /** Generation whose ssh2 attempt found an Orca-stored key for this endpoint. */
-  protected orcaStorePinnedGeneration: number | null = null
+  protected loftStorePinnedGeneration: number | null = null
   protected systemSshControlMasterDisabledForSession = false
   protected systemSshGssapiOnlyForSession = false
   protected systemSshLoopbackRoute: SystemSshLoopbackRoute | null = null
@@ -114,7 +114,7 @@ export abstract class SshConnectionBase {
       return true
     }
     return (
-      getOrcaControlSocketPath(this.target, {
+      getLoftControlSocketPath(this.target, {
         ...this.getSystemSshBuildArgsOptions()
       }) !== null
     )

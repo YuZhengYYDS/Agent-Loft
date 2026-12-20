@@ -11,7 +11,7 @@ import {
 
 import type { ContextualTourId } from '../../../../../src/shared/feature-education/contextual-tours/contextual-tours'
 import { getE2ECompletedOnboardingProfile } from '../../../desktop/electron-fixtures/e2e-completed-onboarding-profile'
-import { getOrcaElectronLaunchArgs } from '../../../desktop/electron-fixtures/electron-launch-args'
+import { getLoftElectronLaunchArgs } from '../../../desktop/electron-fixtures/electron-launch-args'
 import {
   cleanupE2EDaemons,
   closeElectronAppForE2E
@@ -207,7 +207,7 @@ export async function launchPairedElectronClient(
     mkdirSync(recordVideoDir, { recursive: true })
   }
   const app = await electron.launch({
-    args: getOrcaElectronLaunchArgs(mainPath, false),
+    args: getLoftElectronLaunchArgs(mainPath, false),
     ...(recordVideoDir
       ? { recordVideo: { dir: recordVideoDir, size: { width: 1920, height: 1080 } } }
       : {}),

@@ -18,9 +18,9 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
-import { ORCAD_TARBALL_CORE_ARTIFACTS } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import { LOFTD_TARBALL_CORE_ARTIFACTS } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 import { daemonRuntimeDirFor } from '../../daemon/endpoint/publication/daemon-runtime-dir'
 import { listLiveDaemonGenerations } from '../../daemon/launch/daemon-generation-liveness'
 import {
@@ -30,16 +30,16 @@ import {
   publishDaemonPidFile
 } from '../../daemon/launch/daemon-spawner'
 import {
-  emptyOrcadActivationRecord,
-  serializeOrcadActivationRecord
+  emptyLoftdActivationRecord,
+  serializeLoftdActivationRecord
 } from '../../managed-server/activation/loftd-activation-record'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
-import { createLocalOrcadHostTransport } from '../../managed-server/install/loftd-local-host-transport'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
+import { createLocalLoftdHostTransport } from '../../managed-server/install/loftd-local-host-transport'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type { ExtractedOrcadRelease } from './loftd-release-archive'
+import type { ExtractedLoftdRelease } from './loftd-release-archive'
 import {
-  gcStandaloneOrcadSlots,
-  stageAndPreflightOrcadRelease
+  gcStandaloneLoftdSlots,
+  stageAndPreflightLoftdRelease
 } from './loftd-remote-updater-staging'
 import { untilAborted } from './loftd-terminal-restart-safety'
 
@@ -95,7 +95,7 @@ async function makeProfile() {
     async record(active: string | null, previous: string | null): Promise<void> {
       await writeFile(
         join(remoteRoot, 'orcad-active.json'),
-        serializeOrcadActivationRecord({ ...emptyOrcadActivationRecord(), active, previous })
+        serializeLoftdActivationRecord({ ...emptyLoftdActivationRecord(), active, previous })
       )
     },
     /** A real process serving a real socket, published the way a daemon publishes itself. */
@@ -132,24 +132,24 @@ async function makeProfile() {
       })
       return child
     },
-    gc(extra: Partial<Parameters<typeof gcStandaloneOrcadSlots>[0]> = {}) {
-      return gcStandaloneOrcadSlots({ userDataPath, host, installRoot: slotDir(C), ...extra })
+    gc(extra: Partial<Parameters<typeof gcStandaloneLoftdSlots>[0]> = {}) {
+      return gcStandaloneLoftdSlots({ userDataPath, host, installRoot: slotDir(C), ...extra })
     }
   }
 }
 
-type Exec = NonNullable<OrcadHostTransport['execWithClosedStdin']>
+type Exec = NonNullable<LoftdHostTransport['execWithClosedStdin']>
 
 /** Watches, or rewrites, each host command: `work` ones can be cancelled, `cleanup` ones cannot. */
 function observedTransport(
-  inner: OrcadHostTransport,
+  inner: LoftdHostTransport,
   hooks: {
     work?: (command: string) => void
     cleanup?: (command: string) => void
     rewrite?: (command: string) => string
   },
   channel: 'work' | 'cleanup' = 'work'
-): OrcadHostTransport {
+): LoftdHostTransport {
   const run =
     (exec: Exec): Exec =>
     (command, options) => {
@@ -478,7 +478,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const controller = new AbortController()
     let claimed = false
     // Cancel at the first work command after the claim's owner token is written.
-    const conn = observedTransport(createLocalOrcadHostTransport({ signal: controller.signal }), {
+    const conn = observedTransport(createLocalLoftdHostTransport({ signal: controller.signal }), {
       work: () => claimed && controller.abort(),
       cleanup: (command) => {
         claimed ||= command.includes('.gc-owner') && command.includes('printf')
@@ -503,7 +503,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const steps: string[] = []
     const dry = await profileAfterTwoUpdates()
     await dry.gc({
-      conn: observedTransport(createLocalOrcadHostTransport(), { work: (c) => void steps.push(c) }),
+      conn: observedTransport(createLocalLoftdHostTransport(), { work: (c) => void steps.push(c) }),
       keepSlotDirs: [dry.slotDir(A), dry.slotDir(D)]
     })
     const rename = steps.findIndex((command) => command.includes('.gc-tombstone.'))
@@ -515,7 +515,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
       const controller = new AbortController()
       let seen = 0
       let releasedClaim = false
-      const conn = observedTransport(createLocalOrcadHostTransport(), {
+      const conn = observedTransport(createLocalLoftdHostTransport(), {
         work: () => seen++ === cancelAt && controller.abort(),
         cleanup: (command) => {
           releasedClaim ||= command.includes('.gc-claim') && command.includes('RELEASED')
@@ -551,7 +551,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const controller = new AbortController()
     let ownershipChecks = 0
     const conn = {
-      ...observedTransport(createLocalOrcadHostTransport(), {
+      ...observedTransport(createLocalLoftdHostTransport(), {
         // The claim's ownership check is the last step between the final probe and the rename.
         cleanup: (command) => {
           if (command.includes('OWNED')) {
@@ -584,7 +584,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const isSlotListing = (command: string): boolean =>
       command.includes(`found=$(find "$base" -mindepth 1 -maxdepth 1 -type d -name 'orcad-*'`)
     // The slot listing hangs the way a stuck filesystem would; only the transport can cancel it.
-    const conn = observedTransport(createLocalOrcadHostTransport(), {
+    const conn = observedTransport(createLocalLoftdHostTransport(), {
       work: (command) => isSlotListing(command) && listingSent.resolve(),
       rewrite: (command) =>
         isSlotListing(command) ? `echo $$ > '${pidFile}'; sleep 600; ${command}` : command
@@ -624,24 +624,24 @@ async function extractedRelease(
   profile: Profile,
   fullVersion: string,
   preflightBody: string
-): Promise<ExtractedOrcadRelease> {
+): Promise<ExtractedLoftdRelease> {
   const stagingDir = await mkdtemp(join(profile.remoteRoot, '.staging-'))
-  const orcadDir = join(stagingDir, 'orca-server', 'orcad')
+  const loftdDir = join(stagingDir, 'orca-server', 'orcad')
   const node = join(stagingDir, 'node')
   const script = `#!/bin/sh\n# ${fullVersion}\nif [ "$2" != --orcad-profile-state-preflight ]; then echo v${NODE_VERSION}; exit 0; fi\n${preflightBody}\n`
   await writeFile(node, script, { mode: 0o755 })
   const nodeSha256 = createHash('sha256').update(script).digest('hex')
-  for (const artifact of ORCAD_TARBALL_CORE_ARTIFACTS) {
-    await mkdir(dirname(join(orcadDir, artifact)), { recursive: true })
-    await writeFile(join(orcadDir, artifact), artifact === 'daemon-entry.js' ? DAEMON_SOURCE : '')
+  for (const artifact of LOFTD_TARBALL_CORE_ARTIFACTS) {
+    await mkdir(dirname(join(loftdDir, artifact)), { recursive: true })
+    await writeFile(join(loftdDir, artifact), artifact === 'daemon-entry.js' ? DAEMON_SOURCE : '')
   }
-  await writeFile(join(orcadDir, '.version'), fullVersion)
-  await writeFile(join(orcadDir, '.runtime-node'), `${nodeSha256}\n`)
+  await writeFile(join(loftdDir, '.version'), fullVersion)
+  await writeFile(join(loftdDir, '.runtime-node'), `${nodeSha256}\n`)
   return {
     runtime: 'node',
     stagingDir,
     topDir: join(stagingDir, 'orca-server'),
-    orcadDir,
+    loftdDir,
     appVersion: '1.4.301',
     fullVersion,
     nodeVersion: NODE_VERSION,
@@ -659,10 +659,10 @@ const answer = (
 
 function stage(
   profile: Profile,
-  release: ExtractedOrcadRelease,
+  release: ExtractedLoftdRelease,
   signal?: AbortSignal,
   readBuildHash?: () => Promise<string>,
-  collectTerminalCensus: () => Promise<OrcadTerminalCensus> = async () => ({
+  collectTerminalCensus: () => Promise<LoftdTerminalCensus> = async () => ({
     liveSessions: 1,
     startedSinceActivation: null,
     daemonProtocolVersion: 9001,
@@ -670,7 +670,7 @@ function stage(
     inProcessSessions: 0
   })
 ) {
-  return stageAndPreflightOrcadRelease({
+  return stageAndPreflightLoftdRelease({
     userDataPath: profile.userDataPath,
     installRoot: profile.slotDir(C),
     arch: 'x64',
@@ -773,13 +773,13 @@ describe.skipIf(process.platform !== 'linux')('staging a release on a real profi
     await profile.slot(C, sha('c'))
     await profile.record(C, null)
     const stagingDir = join(profile.userDataPath, 'bun-staging')
-    const orcadDir = join(stagingDir, 'orcad')
-    await mkdir(orcadDir, { recursive: true })
+    const loftdDir = join(stagingDir, 'orcad')
+    await mkdir(loftdDir, { recursive: true })
     const installBundle = vi.fn()
     const preflight = vi.fn()
 
     await expect(
-      stageAndPreflightOrcadRelease({
+      stageAndPreflightLoftdRelease({
         userDataPath: profile.userDataPath,
         installRoot: profile.slotDir(C),
         arch: 'x64',
@@ -795,7 +795,7 @@ describe.skipIf(process.platform !== 'linux')('staging a release on a real profi
           runtime: 'standalone-bun',
           stagingDir,
           topDir: stagingDir,
-          orcadDir,
+          loftdDir,
           appVersion: '1.4.301',
           fullVersion: D
         }),

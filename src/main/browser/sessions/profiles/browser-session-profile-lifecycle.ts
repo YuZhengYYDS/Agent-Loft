@@ -1,6 +1,6 @@
 import { session } from 'electron'
 import { randomUUID } from 'node:crypto'
-import { getOrcaProfileBrowserSessionPartition } from '../../../../shared/loft-profiles/loft-profiles'
+import { getLoftProfileBrowserSessionPartition } from '../../../../shared/loft-profiles/loft-profiles'
 import type {
   BrowserSessionProfile,
   BrowserSessionProfileScope
@@ -35,7 +35,7 @@ export async function createBrowserSessionProfile(
     return null
   }
   const id = randomUUID()
-  const partition = getOrcaProfileBrowserSessionPartition(ctx.activeOrcaProfileId, id)
+  const partition = getLoftProfileBrowserSessionPartition(ctx.activeOrcaProfileId, id)
   const profile: BrowserSessionProfile = { id, scope, partition, label, source: null, owner }
   try {
     await installBrowserSessionPartitionPolicies(profile)

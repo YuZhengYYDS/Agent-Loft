@@ -1,48 +1,48 @@
 // Unreadable activation records must fail closed; treating them as absent could overwrite a live install and its rollback target.
-import type { OrcadHostTransport } from '../install/loftd-host-transport'
+import type { LoftdHostTransport } from '../install/loftd-host-transport'
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
 import {
   ORCAD_ACTIVATION_FILENAME,
-  emptyOrcadActivationRecord,
-  parseOrcadActivationRecord,
-  parseOrcadActivationRecordStrict,
-  serializeOrcadActivationRecord,
-  type OrcadActivationReadResult,
-  type OrcadActivationRecord
+  emptyLoftdActivationRecord,
+  parseLoftdActivationRecord,
+  parseLoftdActivationRecordStrict,
+  serializeLoftdActivationRecord,
+  type LoftdActivationReadResult,
+  type LoftdActivationRecord
 } from './loftd-activation-record'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  readBoundedOrcadRemoteRecord,
-  writeAtomicOrcadRemoteRecord
+  readBoundedLoftdRemoteRecord,
+  writeAtomicLoftdRemoteRecord
 } from '../install/loftd-remote-record-file'
 
-const ORCAD_ACTIVATION_RECORD_MAX_BYTES = 64 * 1024
+const LOFTD_ACTIVATION_RECORD_MAX_BYTES = 64 * 1024
 
 type ActivationRecordTarget = {
-  conn: OrcadHostTransport
+  conn: LoftdHostTransport
   host: RemoteHostPlatform
   remoteHome: string
   signal?: AbortSignal
 }
 
-export function orcadActivationPath(host: RemoteHostPlatform, remoteHome: string): string {
+export function loftdActivationPath(host: RemoteHostPlatform, remoteHome: string): string {
   return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, ORCAD_ACTIVATION_FILENAME)
 }
 
 async function readActivationRecordState(
   options: ActivationRecordTarget
-): Promise<OrcadActivationReadResult> {
-  const read = await readBoundedOrcadRemoteRecord(
+): Promise<LoftdActivationReadResult> {
+  const read = await readBoundedLoftdRemoteRecord(
     options,
-    orcadActivationPath(options.host, options.remoteHome),
-    ORCAD_ACTIVATION_RECORD_MAX_BYTES
+    loftdActivationPath(options.host, options.remoteHome),
+    LOFTD_ACTIVATION_RECORD_MAX_BYTES
   )
-  return read.state === 'absent' ? read : parseOrcadActivationRecord(read.raw)
+  return read.state === 'absent' ? read : parseLoftdActivationRecord(read.raw)
 }
 
-export async function readOrcadActivationRecord(
+export async function readLoftdActivationRecord(
   options: ActivationRecordTarget
-): Promise<OrcadActivationRecord> {
+): Promise<LoftdActivationRecord> {
   const parsed = await readActivationRecordState(options)
   if (parsed.state === 'ok') {
     return parsed.record
@@ -50,19 +50,19 @@ export async function readOrcadActivationRecord(
   if (parsed.state === 'unreadable') {
     throw new Error(`Cannot read this host's orcad activation record: ${parsed.reason}`)
   }
-  return emptyOrcadActivationRecord()
+  return emptyLoftdActivationRecord()
 }
 
 /** For a supervisor boot: only a missing file or an explicit null means nothing is active. */
-export async function readOrcadActivationRecordStrict(
+export async function readLoftdActivationRecordStrict(
   options: ActivationRecordTarget
-): Promise<OrcadActivationRecord> {
-  const path = orcadActivationPath(options.host, options.remoteHome)
-  const read = await readBoundedOrcadRemoteRecord(options, path, ORCAD_ACTIVATION_RECORD_MAX_BYTES)
+): Promise<LoftdActivationRecord> {
+  const path = loftdActivationPath(options.host, options.remoteHome)
+  const read = await readBoundedLoftdRemoteRecord(options, path, LOFTD_ACTIVATION_RECORD_MAX_BYTES)
   if (read.state === 'absent') {
-    return emptyOrcadActivationRecord()
+    return emptyLoftdActivationRecord()
   }
-  const parsed = parseOrcadActivationRecordStrict(read.raw)
+  const parsed = parseLoftdActivationRecordStrict(read.raw)
   if (parsed.state !== 'ok') {
     throw new Error(
       `The activation record at ${path} is malformed (${parsed.state === 'absent' ? 'empty' : parsed.reason}).`
@@ -72,17 +72,17 @@ export async function readOrcadActivationRecordStrict(
 }
 
 /** Refuse replacement of unreadable records, including schemas written by newer clients. */
-export async function writeOrcadActivationRecord(
+export async function writeLoftdActivationRecord(
   options: ActivationRecordTarget,
-  record: OrcadActivationRecord
+  record: LoftdActivationRecord
 ): Promise<void> {
   const existing = await readActivationRecordState(options)
   if (existing.state === 'unreadable') {
     throw new Error(`Refusing to overwrite this host's orcad activation record: ${existing.reason}`)
   }
-  await writeAtomicOrcadRemoteRecord(
+  await writeAtomicLoftdRemoteRecord(
     options,
-    orcadActivationPath(options.host, options.remoteHome),
-    serializeOrcadActivationRecord(record)
+    loftdActivationPath(options.host, options.remoteHome),
+    serializeLoftdActivationRecord(record)
   )
 }

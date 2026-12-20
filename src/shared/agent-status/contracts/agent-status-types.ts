@@ -130,7 +130,7 @@ export type AgentStatusEntry = {
   providerSession?: AgentProviderSessionMetadata
   /** The execution host's Orca id for this terminal agent's conversation; null while that host
    *  has not named it yet; absent from older hosts. */
-  orcaSessionId?: string | null
+  loftSessionId?: string | null
   /** The launch owner's last word: its admitted launch runs (true) or none (false); absent from older hosts. */
   launchAttested?: boolean
   /** Host-only: the host saw its user end this pane's agent, so the conversation is not resumed.

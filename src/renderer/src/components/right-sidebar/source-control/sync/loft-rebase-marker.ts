@@ -4,15 +4,15 @@ import type {
   RebaseFromBaseResult
 } from '../../../../../../shared/git/status/git-status-types'
 import type { SourceControlWorktreeOperationState } from '../panel/use-worktree-operation-state'
-import type { OrcaRebaseMarker } from '../panel/worktree-operation-store'
+import type { LoftRebaseMarker } from '../panel/worktree-operation-store'
 
 type OperationStore = SourceControlWorktreeOperationState['operationStore']
 
 /** Main reports the upstream tip only when Orca's own rebase integrated it; nothing else arms the marker. */
-export function orcaRebaseMarkerFromResult(
+export function loftRebaseMarkerFromResult(
   branch: string,
   result: RebaseFromBaseResult | ContinueRebaseResult
-): OrcaRebaseMarker | null {
+): LoftRebaseMarker | null {
   return branch && result.integratedUpstreamOid
     ? {
         branch,
@@ -28,10 +28,10 @@ export function recordRebaseStopReading(
   operationStore: OperationStore,
   result: ContinueRebaseResult
 ): void {
-  const finishedOrcaRebase =
+  const finishedLoftRebase =
     result.branch &&
     (result.outcome === 'completed' || result.outcome === 'completed_autostash_conflict')
-      ? orcaRebaseMarkerFromResult(result.branch, result)
+      ? loftRebaseMarkerFromResult(result.branch, result)
       : null
   operationStore.setState({
     rebaseStop: result.stop
@@ -44,13 +44,13 @@ export function recordRebaseStopReading(
         }
       : null,
     rebaseStopInspectFailure: null,
-    ...(finishedOrcaRebase ? { orcaRebase: finishedOrcaRebase } : {})
+    ...(finishedLoftRebase ? { loftRebase: finishedLoftRebase } : {})
   })
 }
 
 /** Applies only to the same branch, upstream tip and old-copy count, while still diverged. */
-export function orcaRebaseMarkerMatches(
-  marker: OrcaRebaseMarker,
+export function loftRebaseMarkerMatches(
+  marker: LoftRebaseMarker,
   branchName: string,
   remoteStatus: GitUpstreamStatus | undefined
 ): boolean {
@@ -65,22 +65,22 @@ export function orcaRebaseMarkerMatches(
 }
 
 /** Collision Force Push promotion requires the exact local tip Orca's own rebase produced. */
-export function orcaRebaseMarkerMatchesCollisionHead(
-  marker: OrcaRebaseMarker | null,
+export function loftRebaseMarkerMatchesCollisionHead(
+  marker: LoftRebaseMarker | null,
   branchName: string,
   remoteStatus: GitUpstreamStatus | undefined
 ): boolean {
   return (
     marker !== null &&
     marker.headOid !== undefined &&
-    orcaRebaseMarkerMatches(marker, branchName, remoteStatus) &&
+    loftRebaseMarkerMatches(marker, branchName, remoteStatus) &&
     remoteStatus?.headOid === marker.headOid
   )
 }
 
 /** A different upstream tip retires it at once; other mismatches only after a match was seen. */
-export function orcaRebaseMarkerIsRetired(
-  marker: OrcaRebaseMarker,
+export function loftRebaseMarkerIsRetired(
+  marker: LoftRebaseMarker,
   branchName: string,
   remoteStatus: GitUpstreamStatus | undefined
 ): boolean {
@@ -99,5 +99,5 @@ export function orcaRebaseMarkerIsRetired(
   if (remoteStatus.upstreamOid !== undefined && remoteStatus.upstreamOid !== marker.upstreamOid) {
     return true
   }
-  return marker.state === 'active' && !orcaRebaseMarkerMatches(marker, branchName, remoteStatus)
+  return marker.state === 'active' && !loftRebaseMarkerMatches(marker, branchName, remoteStatus)
 }

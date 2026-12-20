@@ -1,21 +1,21 @@
 import {
-  ORCAD_UPDATE_CHATS_RUNNING_CODE,
-  ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
-  type OrcadManagedPendingMigrationRow,
-  type OrcadManagedRuntimeStatus
+  LOFTD_UPDATE_CHATS_RUNNING_CODE,
+  LOFTD_UPDATE_CHATS_UNCOUNTED_CODE,
+  type LoftdManagedPendingMigrationRow,
+  type LoftdManagedRuntimeStatus
 } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import { countOrcadTerminals } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
-import type { OrcadMigrationBlocker } from '../../../../../../shared/loftd-migration/loftd-migration-preflight'
+import { countLoftdTerminals } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdMigrationBlocker } from '../../../../../../shared/loftd-migration/loftd-migration-preflight'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
-  ORCAD_HOST_NEWER_DEFERRAL_CODE,
-  ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE
+  LOFTD_HOST_NEWER_DEFERRAL_CODE,
+  LOFTD_UPDATE_WSL_MOVE_RUNNING_CODE
 } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { dependencyKindLabel } from './managed-server-dependency-kinds'
 
 export function migrationPhaseLabel(
-  phase: OrcadManagedPendingMigrationRow['phase'],
+  phase: LoftdManagedPendingMigrationRow['phase'],
   t: Translate = translate
 ): string {
   switch (phase) {
@@ -31,7 +31,7 @@ export function migrationPhaseLabel(
 }
 
 export function recoveryLabel(
-  recovery: NonNullable<OrcadManagedRuntimeStatus['recovery']>,
+  recovery: NonNullable<LoftdManagedRuntimeStatus['recovery']>,
   t: Translate = translate
 ): string {
   switch (recovery.operation) {
@@ -55,10 +55,10 @@ export function recoveryLabel(
 
 /** `null` counts are unknown, never zero: the server did not answer. */
 export function terminalCensusLabel(
-  terminals: OrcadManagedRuntimeStatus['terminals'],
+  terminals: LoftdManagedRuntimeStatus['terminals'],
   t: Translate = translate
 ): string {
-  const count = countOrcadTerminals(terminals)
+  const count = countLoftdTerminals(terminals)
   if (count === null) {
     return t(
       'auto.components.settings.managedServers.terminals.unknown',
@@ -91,7 +91,7 @@ export function uncountedForceUpdateMessage(t: Translate = translate): string {
   )
 }
 
-export function conversionBlockerLabel(blocker: OrcadMigrationBlocker): string {
+export function conversionBlockerLabel(blocker: LoftdMigrationBlocker): string {
   switch (blocker.code) {
     case 'orcad_migration_target_not_found':
       return translate(
@@ -204,7 +204,7 @@ export function managedServerOutcomeLabel(
       'Not done: Agent Loft won’t activate this build on this host. Check the host and update again, or update Agent Loft first if a newer Agent Loft last ran it.'
     )
   }
-  if (code === ORCAD_HOST_NEWER_DEFERRAL_CODE) {
+  if (code === LOFTD_HOST_NEWER_DEFERRAL_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.hostNewer',
       'Not done: a newer Agent Loft last ran this host’s server. Update Agent Loft, then try again.'
@@ -216,13 +216,13 @@ export function managedServerOutcomeLabel(
       'Not done: the new Agent Loft server failed its startup check on this host, so Agent Loft left the host as it was.'
     )
   }
-  if (code === ORCAD_UPDATE_CHATS_RUNNING_CODE) {
+  if (code === LOFTD_UPDATE_CHATS_RUNNING_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.chatsRunning',
       'Not done yet: chats are running on this host. Update when they finish.'
     )
   }
-  if (code === ORCAD_UPDATE_CHATS_UNCOUNTED_CODE) {
+  if (code === LOFTD_UPDATE_CHATS_UNCOUNTED_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.chatsUncounted',
       'Not done yet: this host’s server can’t say whether chats are running, and updating would end them. Update when the host is idle.'
@@ -240,7 +240,7 @@ export function managedServerOutcomeLabel(
       'Not done: Agent Loft couldn’t confirm what is running on this server. Try again when the host is reachable.'
     )
   }
-  if (code === ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE) {
+  if (code === LOFTD_UPDATE_WSL_MOVE_RUNNING_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.wslMoveRunning',
       'Not done: a project is moving onto this server. Agent Loft updates it once the move finishes.'

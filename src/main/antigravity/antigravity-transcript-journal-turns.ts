@@ -41,7 +41,7 @@ export type CompactRootJournalItem =
       scopedTurnId?: string
       ownLegacyStep: boolean
       foreignLegacyItem: boolean
-      orcaClientMessageId?: string
+      loftClientMessageId?: string
     }
 
 type CompactTurnItem = Extract<CompactRootJournalItem, { kind: 'turn' }>

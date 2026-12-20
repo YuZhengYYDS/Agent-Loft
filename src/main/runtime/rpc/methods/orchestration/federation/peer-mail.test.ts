@@ -19,7 +19,7 @@ import {
 } from './sending-bot-turn.test-fixture'
 import { turnActsForOwner } from '../../../../../bots/bot-request-asker'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { OrcaRuntimeService } from '../../../../loft-runtime'
+import { LoftRuntimeService } from '../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrchestrationEnvironmentTransport } from '../../../../orchestration/federation/environment-transport'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
@@ -29,7 +29,7 @@ import { ORCHESTRATION_METHODS } from '../orchestration'
 import { ORCHESTRATION_REPLY_METHOD } from '../messaging/reply-method'
 import { notifyPeerMailQueued } from '../../../../orchestration/federation/peer-mail/peer-mail-waiters'
 import { structuredMailMessage } from '../../../../orchestration/mailbox/structured-mail/structured-mail-source'
-import { OrcaRuntimeRpcServer } from '../../../server/runtime-rpc'
+import { LoftRuntimeRpcServer } from '../../../server/runtime-rpc'
 import { STATUS_METHODS } from '../../host-management/status'
 import { TERMINAL_QUERY_METHODS } from '../../terminal/terminal-query-methods'
 
@@ -53,7 +53,7 @@ const OWNERS_TURN = {
   typedBy: { by: 'host' }
 }
 
-type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService; dispatcher: RpcDispatcher }
+type Side = { db: OrchestrationDb; runtime: LoftRuntimeService; dispatcher: RpcDispatcher }
 
 describe('agent mail between paired Orca servers', () => {
   let dir: string
@@ -63,7 +63,7 @@ describe('agent mail between paired Orca servers', () => {
   let bClientKind: 'runtime' | 'mobile'
   let aCredential: string
   let hasEnvironment: () => boolean
-  const cliServers = new Map<Side, OrcaRuntimeRpcServer>()
+  const cliServers = new Map<Side, LoftRuntimeRpcServer>()
 
   async function cli(side: Side, ...args: string[]) {
     for (const name of [
@@ -84,7 +84,7 @@ describe('agent mail between paired Orca servers', () => {
     vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
     if (!cliServers.has(side)) {
       mkdirSync(userDataPath, { recursive: true })
-      const server = new OrcaRuntimeRpcServer({
+      const server = new LoftRuntimeRpcServer({
         runtime: side.runtime,
         userDataPath,
         methods: [...STATUS_METHODS, ...TERMINAL_QUERY_METHODS, ...ORCHESTRATION_METHODS]
@@ -108,7 +108,7 @@ describe('agent mail between paired Orca servers', () => {
 
   function openSide(name: string, machine: string, transport?: OrchestrationEnvironmentTransport) {
     const db = new OrchestrationDb(join(dir, `${name}.db`))
-    const runtime = new OrcaRuntimeService(null, undefined, {
+    const runtime = new LoftRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: transport
     })
     vi.spyOn(runtime, 'readMachineName').mockReturnValue(machine)
@@ -204,7 +204,7 @@ describe('agent mail between paired Orca servers', () => {
     const orchestrationCaller = {
       address: caller,
       terminalHandle: null,
-      orcaSessionId: caller.slice('orca_session_id:'.length),
+      loftSessionId: caller.slice('orca_session_id:'.length),
       paneKey: null
     } as unknown as OrchestrationSessionCaller
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
@@ -249,7 +249,7 @@ describe('agent mail between paired Orca servers', () => {
       orchestrationCaller: {
         address: CHAT_ON_A,
         terminalHandle: null,
-        orcaSessionId: sessionId,
+        loftSessionId: sessionId,
         sessionId,
         paneKey: null
       }
@@ -393,7 +393,7 @@ describe('agent mail between paired Orca servers', () => {
         }
       ],
       // A field from a newer Orca, as an older one reads `askers`.
-      fromLaterOrca: { depth: 2 }
+      fromLaterLoft: { depth: 2 }
     })
     expect(result).toMatchObject({ ok: true })
     const [message] = mailFor(b, CHAT_ON_B)
@@ -575,7 +575,7 @@ describe('agent mail between paired Orca servers', () => {
       orchestrationCaller: {
         address: CHAT_ON_A,
         terminalHandle: null,
-        orcaSessionId: CHAT_ON_A.slice(16),
+        loftSessionId: CHAT_ON_A.slice(16),
         paneKey: null
       }
     } as unknown as RpcContext)

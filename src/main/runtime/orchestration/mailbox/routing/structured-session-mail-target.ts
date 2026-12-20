@@ -1,15 +1,15 @@
 /** Resolve structured-owned mail to a session turn, covering Run, session, Dispatch and worker-handle addresses. */
 
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId,
-  parseOrcaSessionAddress
+  formatLoftSessionAddress,
+  isLoftSessionId,
+  parseLoftSessionAddress
 } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 
 import type { OrchestrationDb } from '../../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-loft-session'
+import { currentRunCoordinatorLoftSessionId } from '../../db/runs/run-coordinator-loft-session'
 import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-delivery'
 import {
   addressableSessionParty,
@@ -110,11 +110,11 @@ export function structuredMailboxCustody(
       }
     }
     // No coordinator handle, or orchestration released it: the chat coordinates as its current session.
-    const sessionId = currentRunCoordinatorOrcaSessionId(run)
+    const sessionId = currentRunCoordinatorLoftSessionId(run)
     return sessionId ? structuredSessionMailCustody(sessionId, db) : 'elsewhere'
   }
   if (hasSessionAddressPrefix(mailboxHandle)) {
-    const sessionId = parseOrcaSessionAddress(mailboxHandle)
+    const sessionId = parseLoftSessionAddress(mailboxHandle)
     return sessionId ? structuredSessionMailCustody(sessionId, db) : 'elsewhere'
   }
   if (!mailboxHandle.startsWith('dispatch:')) {
@@ -133,14 +133,14 @@ export function structuredMailboxCustody(
 
 /** Re-derive Run, direct and active-Dispatch mail on each idle edge, including root mail for /clear successors. */
 export function structuredSessionOwnedMailboxes(sessionId: string, db: OrchestrationDb): string[] {
-  const party = isOrcaSessionId(sessionId) ? addressableSessionParty(sessionId, db) : null
+  const party = isLoftSessionId(sessionId) ? addressableSessionParty(sessionId, db) : null
   if (!party) {
     return []
   }
   const mailboxes = db.runsBoundToCoordinator(party).map((run) => `run:${run.id}`)
   // Direct mail can name any session of the lineage (item mail names the live one), not only its root.
-  const lineage = resolveLineageRunningSession(readAgentSessionRecordStore(), party.orcaSessionId)
-  const members = lineage.lineage.filter(isOrcaSessionId).map(formatOrcaSessionAddress)
+  const lineage = resolveLineageRunningSession(readAgentSessionRecordStore(), party.loftSessionId)
+  const members = lineage.lineage.filter(isLoftSessionId).map(formatLoftSessionAddress)
   const addresses = new Set<string>([party.address, ...members])
   for (const address of addresses) {
     if (db.getUnreadDirectMessageTypes(address).length > 0) {

@@ -73,7 +73,7 @@ async function routedProxies(
   return routed
 }
 
-const orcaProxy = { networkProxySettings: { httpProxyUrl: 'http://127.0.0.1:8080' } }
+const loftProxy = { networkProxySettings: { httpProxyUrl: 'http://127.0.0.1:8080' } }
 
 it("routes the usage request through the proxy in the account's settings.json", async () => {
   expect(await routedProxies()).toEqual([
@@ -110,9 +110,9 @@ it('follows the proxy Claude picks over the env Orca launches it with', async ()
   setPlatform('linux')
   // Orca sets both spellings and Claude reads https_proxy first, so an uppercase-only override loses.
   writeSettings(join(configDir, 'settings.json'), { HTTPS_PROXY: 'http://127.0.0.1:7890' })
-  expect(await routedProxies(orcaProxy)).toEqual([])
+  expect(await routedProxies(loftProxy)).toEqual([])
   writeSettings(join(configDir, 'settings.json'), { https_proxy: 'http://127.0.0.1:7890' })
-  expect(await routedProxies(orcaProxy)).toEqual([
+  expect(await routedProxies(loftProxy)).toEqual([
     { httpProxyUrl: 'http://127.0.0.1:7890', httpProxyBypassRules: '' }
   ])
   // Claude ignores ALL_PROXY.
@@ -123,7 +123,7 @@ it('follows the proxy Claude picks over the env Orca launches it with', async ()
 it("lets an uppercase settings proxy replace Orca's on Windows, where env names ignore case", async () => {
   setPlatform('win32')
   writeSettings(join(configDir, 'settings.json'), { HTTPS_PROXY: 'http://127.0.0.1:7890' })
-  expect(await routedProxies(orcaProxy)).toEqual([
+  expect(await routedProxies(loftProxy)).toEqual([
     { httpProxyUrl: 'http://127.0.0.1:7890', httpProxyBypassRules: '' }
   ])
 })

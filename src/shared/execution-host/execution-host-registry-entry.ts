@@ -7,7 +7,7 @@ import type { RuntimeCompatVerdict } from '../remote-runtime/protocol/protocol-c
 import type { RuntimeStatus } from '../remote-runtime/session-graph/runtime-session-contracts'
 import type { SshConnectionStatus } from '../remote-runtime/ssh/ssh-types'
 import type { RuntimeEnvironmentSource } from '../remote-runtime/host-catalog/runtime-environments'
-import type { ManagedOrcadDeploymentSummary } from './managed-loftd-execution-host'
+import type { ManagedLoftdDeploymentSummary } from './managed-loftd-execution-host'
 import type { ExecutionHostHealth, ExecutionHostVmState } from './execution-host-health'
 
 export type ExecutionHostRegistryEntry = {
@@ -39,7 +39,7 @@ export type RuntimeEnvironmentSummary = {
   id: string
   name?: string | null
   source?: RuntimeEnvironmentSource
-  orcadDeployment?: ManagedOrcadDeploymentSummary | null
+  loftdDeployment?: ManagedLoftdDeploymentSummary | null
 }
 
 export type RuntimeStatusByEnvironmentId = ReadonlyMap<string, RuntimeEnvironmentStatus>

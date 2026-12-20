@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import { prepareGroupPeerMailBinding } from '../../../../../bots/bot-group-peer-mail-binding'
 import {
   sessionCallerOf,
@@ -39,7 +39,7 @@ const NOTHING_SENT = { effectsApplied: false } as const
 /** `send --on <server>`: this Orca carries the mail and keeps the conversation the replies come back on. */
 export async function sendPeerMail(args: {
   params: z.infer<typeof SendParams> & { on: string }
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   orchestrationCaller: OrchestrationEntryCaller | undefined
   attestedCaller: OrchestrationCompatibilityCallerAuthority | undefined
   orchestrationMutation: { callerFingerprint: string; requestId: string } | undefined

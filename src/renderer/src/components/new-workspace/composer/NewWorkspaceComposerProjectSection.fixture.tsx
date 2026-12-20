@@ -8,7 +8,7 @@ import {
 } from '@/lib/workspace/creation/project-host-setup-options'
 import { NewWorkspaceComposerProjectSection } from './NewWorkspaceComposerProjectSection'
 
-const orcaRepo: Repo = {
+const loftRepo: Repo = {
   id: 'orca-local',
   path: '/Users/alice/Projects/orca',
   displayName: 'orca',
@@ -21,7 +21,7 @@ const orcaRepo: Repo = {
   addedAt: 1
 }
 
-const personalOrcaRepo: Repo = {
+const personalLoftRepo: Repo = {
   id: 'personal-orca-local',
   path: '/Users/alice/Projects/personal-orca',
   displayName: 'orca-cloud',
@@ -39,7 +39,7 @@ const apiRepo: Repo = {
   addedAt: 3
 }
 
-const fixtureRepos = [orcaRepo, personalOrcaRepo, apiRepo]
+const fixtureRepos = [loftRepo, personalLoftRepo, apiRepo]
 
 const projects: NewWorkspaceProjectOption[] = [
   {
@@ -47,8 +47,8 @@ const projects: NewWorkspaceProjectOption[] = [
     id: 'orca',
     projectId: 'orca',
     displayName: 'orca',
-    badgeColor: orcaRepo.badgeColor,
-    repo: orcaRepo,
+    badgeColor: loftRepo.badgeColor,
+    repo: loftRepo,
     detail: 'stablyai/orca'
   },
   {
@@ -56,8 +56,8 @@ const projects: NewWorkspaceProjectOption[] = [
     id: 'personal-orca',
     projectId: 'personal-orca',
     displayName: 'orca-cloud',
-    badgeColor: personalOrcaRepo.badgeColor,
-    repo: personalOrcaRepo,
+    badgeColor: personalLoftRepo.badgeColor,
+    repo: personalLoftRepo,
     detail: 'stablyai/orca-cloud'
   },
   {

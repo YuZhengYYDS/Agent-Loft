@@ -4,84 +4,84 @@ import {
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { disconnectRegisteredSshTarget } from '../../ipc/ssh/ssh-session-teardown'
-import type { OrcadMigrationDestinationCatalog } from '../migration/cutover/loftd-migration-cutover-coordinator'
+import type { LoftdMigrationDestinationCatalog } from '../migration/cutover/loftd-migration-cutover-coordinator'
 import {
-  abortRemoteOrcadMigrationCatalog,
-  commitRemoteOrcadMigrationCatalog,
-  readRemoteOrcadMigrationCatalogState,
-  stageRemoteOrcadMigrationCatalog
+  abortRemoteLoftdMigrationCatalog,
+  commitRemoteLoftdMigrationCatalog,
+  readRemoteLoftdMigrationCatalogState,
+  stageRemoteLoftdMigrationCatalog
 } from '../migration/catalog/loftd-migration-catalog-client'
 import {
-  listRemoteOrcadRepositories,
-  type OrcadServerRepository
+  listRemoteLoftdRepositories,
+  type LoftdServerRepository
 } from '../migration/linking/loftd-server-repositories'
 import {
-  stageRemoteOrcadMigrationBlobChunk,
-  stageRemoteOrcadMigrationSnapshotChunk
+  stageRemoteLoftdMigrationBlobChunk,
+  stageRemoteLoftdMigrationSnapshotChunk
 } from '../migration/transfers/loftd-migration-chunk-client'
-import { readRemoteOrcadMigrationCapabilities } from '../migration/catalog/loftd-migration-capabilities-client'
-import { abortRemoteOrcadMigrationCatalogByReference } from '../migration/catalog/loftd-migration-catalog-reference-client'
+import { readRemoteLoftdMigrationCapabilities } from '../migration/catalog/loftd-migration-capabilities-client'
+import { abortRemoteLoftdMigrationCatalogByReference } from '../migration/catalog/loftd-migration-catalog-reference-client'
 import {
-  enableRemoteOrcadAutomation,
+  enableRemoteLoftdAutomation,
   type EnableServerAutomation
 } from '../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-moved-automations'
 import { censusHostRelayTerminalsFor } from '../../ssh/legacy-relay/endpoints/ssh-host-relay-census-for-target'
 import { isBridgeableLease } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-leases'
-import type { OrcadManagedConversionArgs } from './loftd-runtime-conversion'
+import type { LoftdManagedConversionArgs } from './loftd-runtime-conversion'
 
 import {
-  listRemoteOrcadFolderCatalog,
-  type OrcadServerFolderCatalog
+  listRemoteLoftdFolderCatalog,
+  type LoftdServerFolderCatalog
 } from '../migration/linking/loftd-server-folder-workspaces'
 
-export function orcadMigrationDestinationFor(
+export function loftdMigrationDestinationFor(
   environment: KnownRuntimeEnvironment
-): OrcadMigrationDestinationCatalog {
+): LoftdMigrationDestinationCatalog {
   const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
   const options = environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
   return {
-    readState: (manifest) => readRemoteOrcadMigrationCatalogState(pairingCode, manifest, options),
-    stage: (manifest) => stageRemoteOrcadMigrationCatalog(pairingCode, manifest, options),
-    commit: (manifest) => commitRemoteOrcadMigrationCatalog(pairingCode, manifest, options),
-    abort: (manifest) => abortRemoteOrcadMigrationCatalog(pairingCode, manifest, options),
+    readState: (manifest) => readRemoteLoftdMigrationCatalogState(pairingCode, manifest, options),
+    stage: (manifest) => stageRemoteLoftdMigrationCatalog(pairingCode, manifest, options),
+    commit: (manifest) => commitRemoteLoftdMigrationCatalog(pairingCode, manifest, options),
+    abort: (manifest) => abortRemoteLoftdMigrationCatalog(pairingCode, manifest, options),
     abortByReference: (manifest) =>
-      abortRemoteOrcadMigrationCatalogByReference(pairingCode, manifest, options),
-    stageChunk: (request) => stageRemoteOrcadMigrationSnapshotChunk(pairingCode, request, options),
-    readCapabilities: () => readRemoteOrcadMigrationCapabilities(pairingCode, options),
-    stageBlobChunk: (request) => stageRemoteOrcadMigrationBlobChunk(pairingCode, request, options)
+      abortRemoteLoftdMigrationCatalogByReference(pairingCode, manifest, options),
+    stageChunk: (request) => stageRemoteLoftdMigrationSnapshotChunk(pairingCode, request, options),
+    readCapabilities: () => readRemoteLoftdMigrationCapabilities(pairingCode, options),
+    stageBlobChunk: (request) => stageRemoteLoftdMigrationBlobChunk(pairingCode, request, options)
   }
 }
 
-export function orcadServerRepositoriesFor(
+export function loftdServerRepositoriesFor(
   environment: KnownRuntimeEnvironment
-): Promise<OrcadServerRepository[]> {
+): Promise<LoftdServerRepository[]> {
   const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
-  return listRemoteOrcadRepositories(
+  return listRemoteLoftdRepositories(
     pairingCode,
     environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
   )
 }
 
-export function orcadServerFolderCatalogFor(
+export function loftdServerFolderCatalogFor(
   environment: KnownRuntimeEnvironment
-): Promise<OrcadServerFolderCatalog> {
+): Promise<LoftdServerFolderCatalog> {
   const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
-  return listRemoteOrcadFolderCatalog(
+  return listRemoteLoftdFolderCatalog(
     pairingCode,
     environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
   )
 }
 
-export function orcadServerAutomationEnablerFor(
+export function loftdServerAutomationEnablerFor(
   environment: KnownRuntimeEnvironment
 ): EnableServerAutomation {
   const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
   const options = environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
-  return (automation) => enableRemoteOrcadAutomation(pairingCode, automation, options)
+  return (automation) => enableRemoteLoftdAutomation(pairingCode, automation, options)
 }
 
 export function conversionCollaborators(): Pick<
-  OrcadManagedConversionArgs,
+  LoftdManagedConversionArgs,
   | 'destinationFor'
   | 'serverRepositoriesFor'
   | 'serverFolderCatalogFor'
@@ -91,10 +91,10 @@ export function conversionCollaborators(): Pick<
   | 'releaseDirectSession'
 > {
   return {
-    destinationFor: orcadMigrationDestinationFor,
-    serverRepositoriesFor: orcadServerRepositoriesFor,
-    serverFolderCatalogFor: orcadServerFolderCatalogFor,
-    serverAutomationEnablerFor: orcadServerAutomationEnablerFor,
+    destinationFor: loftdMigrationDestinationFor,
+    serverRepositoriesFor: loftdServerRepositoriesFor,
+    serverFolderCatalogFor: loftdServerFolderCatalogFor,
+    serverAutomationEnablerFor: loftdServerAutomationEnablerFor,
     censusHost: (target) => censusHostRelayTerminalsFor(target)(),
     isBridgedPaneLease: isBridgeableLease,
     releaseDirectSession: disconnectRegisteredSshTarget

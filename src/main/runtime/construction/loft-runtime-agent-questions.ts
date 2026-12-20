@@ -1,7 +1,7 @@
 // The runtime layer that decides when an agent question's asker is told its taker stopped without
 // answering: it reads each party's chat, terminal and deliveries for the question reconciler.
-import { OrcaRuntimeWithAgentTransitions } from './loft-runtime-agent-transitions'
-import { OrcaRuntimeWithSidebarTemporal } from '../sidebar-inputs/loft-runtime-sidebar-temporal'
+import { LoftRuntimeWithAgentTransitions } from './loft-runtime-agent-transitions'
+import { LoftRuntimeWithSidebarTemporal } from '../sidebar-inputs/loft-runtime-sidebar-temporal'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { OrchestrationDb } from '../orchestration/db/orchestration-db'
 import {
@@ -16,11 +16,11 @@ import {
 import { mailTakerKey, sessionMailTaker } from '../orchestration/db/messages/mail-taker'
 import { isMailboxTerminalTakingInput } from '../orchestration/mailbox/routing/mailbox-owner'
 
-const OrcaRuntimeSidebarBase: typeof OrcaRuntimeWithAgentTransitions = ORCA_SIDEBAR_INPUTS_IS_MAIN
-  ? OrcaRuntimeWithSidebarTemporal
-  : OrcaRuntimeWithAgentTransitions
+const LoftRuntimeSidebarBase: typeof LoftRuntimeWithAgentTransitions = ORCA_SIDEBAR_INPUTS_IS_MAIN
+  ? LoftRuntimeWithSidebarTemporal
+  : LoftRuntimeWithAgentTransitions
 
-export abstract class OrcaRuntimeWithAgentQuestions extends OrcaRuntimeSidebarBase {
+export abstract class LoftRuntimeWithAgentQuestions extends LoftRuntimeSidebarBase {
   /** Decides when an agent question's asker is told its taker stopped without answering. */
   questionReconciler: QuestionReconciler | null = null
   private stopQuestionReconciler: (() => void) | undefined

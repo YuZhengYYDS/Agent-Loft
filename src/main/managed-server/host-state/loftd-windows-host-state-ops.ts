@@ -4,7 +4,7 @@ import {
   PRIMARY_RUNTIME_METADATA_FILE
 } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import {
-  LEGACY_ORCAD_LOCK_FILE_NAME,
+  LEGACY_LOFTD_LOCK_FILE_NAME,
   ORCAD_LOCK_FILE_NAME
 } from '../../loftd/instance-lock/loftd-instance-lock'
 import { ORCAD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
@@ -16,15 +16,15 @@ import {
   ORCAD_FENCE_LOST_MARKER
 } from '../activation/loftd-activation-fence-scope'
 import {
-  ORCAD_SNAPSHOT_MEMBERS,
+  LOFTD_SNAPSHOT_MEMBERS,
   ORCAD_STATE_MUTATION_BUSY,
   ORCAD_STATE_MUTATION_FENCE_HEARTBEAT_SECONDS,
   ORCAD_STATE_MUTATION_LOCK_DIRNAME,
   ORCAD_STATE_RESTORE_STAGE_DIRNAME,
-  ORCAD_WINDOWS_SNAPSHOT_STATE_DIRNAME
+  LOFTD_WINDOWS_SNAPSHOT_STATE_DIRNAME
 } from './loftd-state-snapshot-members'
 
-export type OrcadWindowsHostStateOp =
+export type LoftdWindowsHostStateOp =
   | 'snapshot-capture'
   | 'snapshot-probe'
   | 'snapshot-restore'
@@ -38,8 +38,8 @@ const text = JSON.stringify
 
 /** Inject after the host script defines fs, path, answer and ops. */
 export const ORCAD_WINDOWS_HOST_STATE_OPS = `
-const MEMBERS = ${text(ORCAD_SNAPSHOT_MEMBERS)}
-const STATE_DIR = ${text(ORCAD_WINDOWS_SNAPSHOT_STATE_DIRNAME)}
+const MEMBERS = ${text(LOFTD_SNAPSHOT_MEMBERS)}
+const STATE_DIR = ${text(LOFTD_WINDOWS_SNAPSHOT_STATE_DIRNAME)}
 const RESTORE_STAGE = ${text(ORCAD_STATE_RESTORE_STAGE_DIRNAME)}
 const MUTATION_LOCK = path.join(__dirname, ${text(ORCAD_STATE_MUTATION_LOCK_DIRNAME)})
 
@@ -294,7 +294,7 @@ Object.assign(ops, {
 
   // A live, unreadable or unexpected owner record defers the first activation.
   'owner-admission'(userDataDir) {
-    const owners = ${text([ORCAD_LOCK_FILE_NAME, PRIMARY_RUNTIME_METADATA_FILE, LEGACY_ORCAD_LOCK_FILE_NAME, LEGACY_RUNTIME_METADATA_FILE])}
+    const owners = ${text([ORCAD_LOCK_FILE_NAME, PRIMARY_RUNTIME_METADATA_FILE, LEGACY_LOFTD_LOCK_FILE_NAME, LEGACY_RUNTIME_METADATA_FILE])}
     for (const name of owners) {
       const file = path.join(userDataDir, name)
       let record

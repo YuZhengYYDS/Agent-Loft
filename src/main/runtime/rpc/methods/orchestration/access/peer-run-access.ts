@@ -4,7 +4,7 @@ import {
   type OrchestrationPeerCaller
 } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import type { RpcContext } from '../../../core'
 import { resolveDispatchCreator } from '../runs/dispatch-creator'
 import type {
@@ -144,7 +144,7 @@ function partyRunId(
 
 /** The Run of the newest Dispatch a terminal, pane or session was given. */
 function assigneeRunId(db: OrchestrationDb, subject: string): string | undefined {
-  const session = parseOrcaSessionAddress(subject) ?? subject
+  const session = parseLoftSessionAddress(subject) ?? subject
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT of one column returns exactly that column.
   const row = db.db
     .prepare(

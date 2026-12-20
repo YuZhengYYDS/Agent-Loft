@@ -1,8 +1,8 @@
 import {
-  isOrcaSessionId,
-  parseOrcaSessionAddress
+  isLoftSessionId,
+  parseLoftSessionAddress
 } from '../../../../shared/agent-session/identity/loft-session-address'
-import { canonicalOrcaSessionId } from '../addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionId } from '../addressing/session-lineage/canonical-loft-session-id'
 import {
   clearedInto,
   readAgentSessionRecordStore,
@@ -18,14 +18,14 @@ export function workerDockSourceOfSession(
   sessionId: string,
   store: LineageStore | null = readAgentSessionRecordStore()
 ): string {
-  return isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId, store) : sessionId
+  return isLoftSessionId(sessionId) ? canonicalLoftSessionId(sessionId, store) : sessionId
 }
 
 export function workerDockSession(
   party: string,
   store: LineageStore | null = readAgentSessionRecordStore()
 ): string {
-  const session = parseOrcaSessionAddress(party)
+  const session = parseLoftSessionAddress(party)
   if (!session) {
     throw new OrchestrationError('invalid_argument', 'A worker dock needs a source session.')
   }

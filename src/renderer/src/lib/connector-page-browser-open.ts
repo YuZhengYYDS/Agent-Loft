@@ -166,12 +166,12 @@ export async function openConnectorPageIn(
   signal: AbortSignal,
   {
     keepView,
-    onOpenedInOrca,
+    onOpenedInLoft,
     onBeforeWorkspaceReveal
   }: {
     /** Some setup dialogs belong to the current view and must survive opening the local browser. */
     keepView?: boolean
-    onOpenedInOrca?: (localPage?: BrowserOpenResult) => void
+    onOpenedInLoft?: (localPage?: BrowserOpenResult) => void
     onBeforeWorkspaceReveal?: () => void
   } = {}
 ): Promise<boolean> {
@@ -206,7 +206,7 @@ export async function openConnectorPageIn(
       }
       const opened = await openOnBotHost(bot, parsed.href, signal)
       if (opened && !signal.aborted) {
-        onOpenedInOrca?.()
+        onOpenedInLoft?.()
         return true
       }
       return false
@@ -221,7 +221,7 @@ export async function openConnectorPageIn(
       showBrowserOpenFailure(null)
       return false
     }
-    onOpenedInOrca?.(localPage)
+    onOpenedInLoft?.(localPage)
     return true
   } catch (error) {
     if (!signal.aborted) {

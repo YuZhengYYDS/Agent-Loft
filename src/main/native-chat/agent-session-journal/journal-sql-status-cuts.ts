@@ -6,8 +6,8 @@ import {
 import { commandTurnsByBody } from '../../../shared/agent-session/requests/structured-agent-session-command-entry'
 import { isStructuredAgentSessionNonRequestRow } from '../../../shared/agent-session/requests/structured-agent-session-latest-request'
 import {
-  orcaStopCauseOfRow,
-  type NativeChatOrcaStopCut
+  loftStopCauseOfRow,
+  type NativeChatLoftStopCut
 } from '../../../shared/native-chat/transcript/continuation/native-chat-loft-stop-cut'
 import { agentJournalSubmissionReturnedToCard } from '../../../shared/agent-session/requests/agent-session-queued-submission'
 import type { JournalSqlStatusContext } from './journal-sql-status-context'
@@ -276,10 +276,10 @@ export function readUsageLimitChain(
   return { bounded: false, chain }
 }
 
-export function readJournalSqlOrcaStopCut(
+export function readJournalSqlLoftStopCut(
   state: JournalSqlStatusContext,
   floor = 0
-): NativeChatOrcaStopCut | null {
+): NativeChatLoftStopCut | null {
   const latest = latestCutTurn(state, floor)
   if (latest.kind !== 'found' || latest.verdict !== 'interruption') {
     return null
@@ -290,7 +290,7 @@ export function readJournalSqlOrcaStopCut(
     floor
   })) {
     const displayed = state.displayed(item.itemId)
-    const cause = displayed && orcaStopCauseOfRow(displayed)
+    const cause = displayed && loftStopCauseOfRow(displayed)
     if (cause) {
       return { turnItemId: latest.item.itemId, cause }
     }

@@ -1,13 +1,13 @@
 // Lost channels drop their sockets but keep the listener; tunnel reconnect logic owns recovery.
-import { OrcadStdioBridgeUnavailableError } from '../../loftd/diagnostics/loftd-host-unavailable'
-import type { OrcadHostTransport } from '../install/loftd-host-transport'
+import { LoftdStdioBridgeUnavailableError } from '../../loftd/diagnostics/loftd-host-unavailable'
+import type { LoftdHostTransport } from '../install/loftd-host-transport'
 import {
-  checkOrcadStdioBridge,
-  openOrcadStdioBridgeChannel,
-  resolveOrcadStdioBridge,
-  type OrcadStdioBridge
+  checkLoftdStdioBridge,
+  openLoftdStdioBridgeChannel,
+  resolveLoftdStdioBridge,
+  type LoftdStdioBridge
 } from './loftd-stdio-bridge'
-import { listenOrcadStdioBridge } from './loftd-stdio-bridge-listener'
+import { listenLoftdStdioBridge } from './loftd-stdio-bridge-listener'
 
 import type { RemoteCommandChannel } from '../install/remote-install-transport'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
@@ -17,21 +17,21 @@ import type {
   StartedPortForward
 } from '../../ssh/port-forwarding/ssh-port-forward-provider'
 
-export type OrcadStdioBridgeDependencies = {
-  resolveBridge: (conn: OrcadHostTransport, port: number) => Promise<OrcadStdioBridge>
-  checkBridge: (conn: OrcadHostTransport, bridge: OrcadStdioBridge) => Promise<unknown>
-  openChannel: (conn: OrcadHostTransport, bridge: OrcadStdioBridge) => Promise<RemoteCommandChannel>
+export type LoftdStdioBridgeDependencies = {
+  resolveBridge: (conn: LoftdHostTransport, port: number) => Promise<LoftdStdioBridge>
+  checkBridge: (conn: LoftdHostTransport, bridge: LoftdStdioBridge) => Promise<unknown>
+  openChannel: (conn: LoftdHostTransport, bridge: LoftdStdioBridge) => Promise<RemoteCommandChannel>
 }
 
-export const ORCAD_STDIO_BRIDGE_DEPENDENCIES: OrcadStdioBridgeDependencies = {
-  resolveBridge: resolveOrcadStdioBridge,
-  checkBridge: checkOrcadStdioBridge,
-  openChannel: openOrcadStdioBridgeChannel
+export const LOFTD_STDIO_BRIDGE_DEPENDENCIES: LoftdStdioBridgeDependencies = {
+  resolveBridge: resolveLoftdStdioBridge,
+  checkBridge: checkLoftdStdioBridge,
+  openChannel: openLoftdStdioBridgeChannel
 }
 
-export class OrcadStdioBridgePortForwardProvider implements SshPortForwardProvider {
+export class LoftdStdioBridgePortForwardProvider implements SshPortForwardProvider {
   constructor(
-    private readonly dependencies: OrcadStdioBridgeDependencies = ORCAD_STDIO_BRIDGE_DEPENDENCIES
+    private readonly dependencies: LoftdStdioBridgeDependencies = LOFTD_STDIO_BRIDGE_DEPENDENCIES
   ) {}
 
   canHandle(conn: SshConnection): boolean {
@@ -39,19 +39,19 @@ export class OrcadStdioBridgePortForwardProvider implements SshPortForwardProvid
   }
 
   start(conn: SshConnection, options: PortForwardStartOptions): Promise<StartedPortForward> {
-    return startOrcadStdioBridge(conn, options, this.dependencies)
+    return startLoftdStdioBridge(conn, options, this.dependencies)
   }
 }
 
-export async function startOrcadStdioBridge(
-  host: OrcadHostTransport,
+export async function startLoftdStdioBridge(
+  host: LoftdHostTransport,
   options: PortForwardStartOptions,
-  deps: OrcadStdioBridgeDependencies,
+  deps: LoftdStdioBridgeDependencies,
   maxChannels?: number
 ): Promise<StartedPortForward> {
-  let bridge: Promise<OrcadStdioBridge> | null = null
+  let bridge: Promise<LoftdStdioBridge> | null = null
   // Retry failed bridge resolution on the next socket.
-  const resolveBridge = (): Promise<OrcadStdioBridge> => {
+  const resolveBridge = (): Promise<LoftdStdioBridge> => {
     bridge ??= deps.resolveBridge(host, options.remotePort).catch((error: unknown) => {
       bridge = null
       throw error
@@ -61,13 +61,13 @@ export async function startOrcadStdioBridge(
   try {
     await deps.checkBridge(host, await resolveBridge())
   } catch (error) {
-    if (error instanceof OrcadStdioBridgeUnavailableError) {
+    if (error instanceof LoftdStdioBridgeUnavailableError) {
       throw error
     }
     // Lost contact does not prove bridge absence; let new sockets resolve it again.
     console.warn('[ssh] Orca stdio bridge check was unverifiable:', error)
   }
-  return listenOrcadStdioBridge(
+  return listenLoftdStdioBridge(
     options,
     async () => {
       const resolved = await resolveBridge()

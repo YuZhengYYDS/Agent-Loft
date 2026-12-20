@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { appStoreActions } from '@/store/actions'
 import {
-  getOrcaCloudTeamCapabilities,
+  getLoftCloudTeamCapabilities,
   managesUpdates
 } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import {
@@ -287,7 +287,7 @@ export function AgentCliUpdateCheckSetting({
     agentCliPolicy(orcaProfileAuthStatus)
   )
   const webVeto = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    managesUpdates(getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy)
+    managesUpdates(getLoftCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy)
   )
   const policy = fleet ? (consent?.policy ?? 'member') : webPolicy
   const veto = fleet ? consent?.canAuto === false : webVeto

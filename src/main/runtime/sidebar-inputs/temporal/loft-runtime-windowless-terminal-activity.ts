@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithWslMoveTerminalFacts } from '../../workspaces/metadata/runtime-wsl-move-terminal-facts'
+import { LoftRuntimeWithWslMoveTerminalFacts } from '../../workspaces/metadata/runtime-wsl-move-terminal-facts'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
@@ -23,11 +23,11 @@ import {
 } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { isOwnerPty } from '../../terminal/records/pty-audience'
 
-type Runtime = OrcaRuntimeWithWslMoveTerminalFacts
+type Runtime = LoftRuntimeWithWslMoveTerminalFacts
 
 /** A window stamps Recent when a terminal starts or exits; on a headless host main does, so its
  *  phones still sort by it. */
-export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRuntimeWithWslMoveTerminalFacts {
+export abstract class LoftRuntimeWithWindowlessTerminalActivity extends LoftRuntimeWithWslMoveTerminalFacts {
   // Coalesce bursts (a fleet's terminal starts, streaming titles) into one re-list notice; store writes already landed.
   protected readonly sortStampNotices = createKeyedTrailingEdgeCoalescer(
     (worktreeId) => this.notifySortStampsChanged(worktreeId),

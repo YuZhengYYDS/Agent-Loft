@@ -1,13 +1,13 @@
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
-import type { OrcadFeatureReadiness } from '../../runtime/rpc/startup/loftd-readiness'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftdFeatureReadiness } from '../../runtime/rpc/startup/loftd-readiness'
 import { placeUnshownLiveTerminalsBestEffort } from '../../runtime/terminal/adoption/unshown-live-terminal-placement'
-import type { createOrcadStartupTiming } from '../diagnostics/loftd-startup-timing'
+import type { createLoftdStartupTiming } from '../diagnostics/loftd-startup-timing'
 
 /** Restored orchestration authority, the legacy terminal reconcile and unshown placement, in order. */
-export async function restoreOrcadTerminalAuthority(
-  runtime: OrcaRuntimeService,
-  timed: ReturnType<typeof createOrcadStartupTiming>['time'],
-  readiness: OrcadFeatureReadiness
+export async function restoreLoftdTerminalAuthority(
+  runtime: LoftRuntimeService,
+  timed: ReturnType<typeof createLoftdStartupTiming>['time'],
+  readiness: LoftdFeatureReadiness
 ): Promise<void> {
   await timed('orchestration', () => runtime.refreshRestoredOrchestrationAuthority())
   readiness.open('orchestration')

@@ -23,7 +23,7 @@ import { dropInvalidWorkspaceLayoutsAtLoad } from '../../restoring-sessions/inva
 import { RuntimeWorkspaceSessionController } from '../../../runtime/workspaces/session-hosts/runtime-workspace-session-controller'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
 import { registerSessionHandlers } from '../../../ipc/session'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import { sessionPartitions } from '../../migrating-loftd-catalog/source/sessions/loftd-source-workspace-session-fragments'
 import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import { personWorkspaceKey } from '../../../../shared/workspace/identity/person-workspace-key'
@@ -68,7 +68,7 @@ describe("the teammates' session partition", () => {
     const store = await storeWithTeammateTab()
     const team = structuredClone(store.getWorkspaceSession(TEAM))
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only an unfenced main-owned save reads the runtime; every write here is fenced.
-    registerSessionHandlers(store, {} as OrcaRuntimeService)
+    registerSessionHandlers(store, {} as LoftRuntimeService)
     const invoke = (channel: string, ...args: unknown[]) => handlers.get(channel)!({}, ...args)
 
     expect(await invoke('session:list-host-ids')).toEqual(['local'])

@@ -1,14 +1,14 @@
 import process from 'node:process'
 import {
-  isOrcaInternalChildName,
-  ORCA_INTERNAL_CHILD_FLAG
+  isLoftInternalChildName,
+  LOFT_INTERNAL_CHILD_FLAG
 } from '../../../../src/shared/runtime/loftd-internal-child'
 
-async function bootOrcadBunBinary(): Promise<void> {
-  if (process.argv[2] === ORCA_INTERNAL_CHILD_FLAG) {
+async function bootLoftdBunBinary(): Promise<void> {
+  if (process.argv[2] === LOFT_INTERNAL_CHILD_FLAG) {
     const childName = process.argv[3] ?? ''
     const remainingArgs = process.argv.slice(4)
-    if (!isOrcaInternalChildName(childName)) {
+    if (!isLoftInternalChildName(childName)) {
       process.stderr.write(`Unknown internal Orca child target: ${childName}\n`)
       process.exit(1)
     }
@@ -28,15 +28,15 @@ async function bootOrcadBunBinary(): Promise<void> {
       }
       return
     }
-    const { dispatchOrcadInternalMainChild } = await import('./loftd-internal-child-dispatch')
-    await dispatchOrcadInternalMainChild(childName, remainingArgs)
+    const { dispatchLoftdInternalMainChild } = await import('./loftd-internal-child-dispatch')
+    await dispatchLoftdInternalMainChild(childName, remainingArgs)
     return
   }
 
   await import('../../../../src/main/loftd/main')
 }
 
-void bootOrcadBunBinary().catch((error: unknown) => {
+void bootLoftdBunBinary().catch((error: unknown) => {
   console.error('[orcad-bun] Fatal startup error:', error)
   process.exit(1)
 })

@@ -6,7 +6,7 @@ import {
 import type { Store } from '../../persistence/loading-store/store'
 import { PtyExitProof } from '../../pty/process-retirement/pty-exit-proof'
 
-export type OrcadMigrationTerminalVerdict =
+export type LoftdMigrationTerminalVerdict =
   | { verdict: 'exited'; provenPtyIds: string[] }
   /** COMPAT(legacy-relay-bridge, revisit 2027-01-15): conversion stops nothing; the bridge serves possible surviving leases until relay-proven exit. */
   | {
@@ -31,11 +31,11 @@ export type CensusHostRelayTerminals = () => Promise<HostRelayTerminalProof>
 type LeaseStore = Pick<Store, 'getSshRemotePtyLeases'>
 
 /** Read-only pre-fence assessment. Only host-wide census proves exit; without it even an empty local lease list stays unverifiable. */
-export async function assessOrcadMigrationTerminals(
+export async function assessLoftdMigrationTerminals(
   store: LeaseStore,
   targetId: string,
   censusHost?: CensusHostRelayTerminals | null
-): Promise<OrcadMigrationTerminalVerdict> {
+): Promise<LoftdMigrationTerminalVerdict> {
   const leases = store.getSshRemotePtyLeases(targetId)
   if (censusHost) {
     return await hostWideVerdict(leases, censusHost)
@@ -60,7 +60,7 @@ export async function assessOrcadMigrationTerminals(
 async function hostWideVerdict(
   leases: SshRemotePtyLease[],
   censusHost: CensusHostRelayTerminals
-): Promise<OrcadMigrationTerminalVerdict> {
+): Promise<LoftdMigrationTerminalVerdict> {
   const hostProof = await censusHost().catch((): HostRelayTerminalProof => ({
     verdict: 'unverifiable',
     count: 0
@@ -77,7 +77,7 @@ async function hostWideVerdict(
 }
 
 /** Host-censused terminals without local leases belong to another desktop/session; stopping this target cannot end them. */
-export function terminalsRunElsewhere(proof: OrcadMigrationTerminalVerdict): boolean {
+export function terminalsRunElsewhere(proof: LoftdMigrationTerminalVerdict): boolean {
   return (
     (proof.verdict === 'live' || proof.verdict === 'unverifiable') &&
     proof.ptyIds.length === 0 &&
@@ -89,7 +89,7 @@ export function terminalsRunElsewhere(proof: OrcadMigrationTerminalVerdict): boo
 export function retireProvenExitedLeases(
   store: Pick<Store, 'getSshRemotePtyLeases' | 'markSshRemotePtyLease'>,
   targetId: string,
-  proof: OrcadMigrationTerminalVerdict
+  proof: LoftdMigrationTerminalVerdict
 ): void {
   if (proof.verdict !== 'exited') {
     return
@@ -104,11 +104,11 @@ export function retireProvenExitedLeases(
 }
 
 /** Recheck after fencing blocks new leases: any lease absent from the earlier proof started between checks. */
-export function confirmOrcadMigrationTerminalsUnderFence(
+export function confirmLoftdMigrationTerminalsUnderFence(
   store: LeaseStore,
   targetId: string,
-  proof: OrcadMigrationTerminalVerdict
-): OrcadMigrationTerminalVerdict {
+  proof: LoftdMigrationTerminalVerdict
+): LoftdMigrationTerminalVerdict {
   if (proof.verdict !== 'exited' && proof.verdict !== 'bridged') {
     return proof
   }
@@ -135,6 +135,6 @@ function refuse(
   verdict: 'live' | 'unverifiable',
   leases: SshRemotePtyLease[],
   reason: string
-): OrcadMigrationTerminalVerdict {
+): LoftdMigrationTerminalVerdict {
   return { verdict, ptyIds: leases.map((lease) => lease.ptyId), reason }
 }

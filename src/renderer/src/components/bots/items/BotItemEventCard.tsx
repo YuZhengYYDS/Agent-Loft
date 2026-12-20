@@ -319,7 +319,7 @@ function EditDiffs({
 }
 
 /** Orca's own event: its glyph on the rail, the sentence and the time on one muted line. */
-function OrcaEventRow({
+function LoftEventRow({
   event,
   sentence,
   openFields
@@ -402,7 +402,7 @@ export function BotItemEventCard({
     />
   )
   if (orca) {
-    return <OrcaEventRow event={event} sentence={sentence} openFields={openFields} />
+    return <LoftEventRow event={event} sentence={sentence} openFields={openFields} />
   }
   // A wait's end and an early return from snooze are whole sentences without their actor: it heads the card.
   if (event.kind === 'wait_ended' || (event.kind === 'unsnoozed' && event.data.early)) {

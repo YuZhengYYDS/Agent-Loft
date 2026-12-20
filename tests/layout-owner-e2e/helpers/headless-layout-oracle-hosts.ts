@@ -5,7 +5,7 @@ import { createServer, type AddressInfo } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { RuntimeClient } from '../../../src/cli/runtime/client'
-import { resolveBundledOrcadRuntime } from '../../../src/main/loftd/runtime-launch/loftd-bundled-runtime'
+import { resolveBundledLoftdRuntime } from '../../../src/main/loftd/runtime-launch/loftd-bundled-runtime'
 import { runProcess } from '@agent-loft/process-host'
 import { NODE_RUNTIME_PIN } from '../../../src/shared/node-runtime/node-runtime-pin'
 import { cleanupE2EDaemons } from './electron-process-shutdown'
@@ -32,15 +32,15 @@ export type HeadlessOracleHost = {
   dispose: () => Promise<void>
 }
 
-const ORCAD_SLOT = path.resolve('out/orcad')
+const LOFTD_SLOT = path.resolve('out/orcad')
 const PROFILE_REMOVAL = { recursive: true, force: true, maxRetries: 50, retryDelay: 100 }
 
 /** The pinned Node an unpackaged `out/orcad` runs on (its natives are built for it). */
-export function orcadNodeExecutable(): string | null {
-  if (!existsSync(path.join(ORCAD_SLOT, 'orcad.js'))) {
+export function loftdNodeExecutable(): string | null {
+  if (!existsSync(path.join(LOFTD_SLOT, 'orcad.js'))) {
     return null
   }
-  const packaged = resolveBundledOrcadRuntime(ORCAD_SLOT)
+  const packaged = resolveBundledLoftdRuntime(LOFTD_SLOT)
   if (packaged) {
     return packaged
   }
@@ -64,7 +64,7 @@ async function reserveLoopbackPort(): Promise<number> {
   return port
 }
 
-function parseOrcadReadiness(stdout: string): { pairingUrl: string; daemon: string } | null {
+function parseLoftdReadiness(stdout: string): { pairingUrl: string; daemon: string } | null {
   const newline = stdout.indexOf('\n')
   if (newline === -1) {
     return null
@@ -85,7 +85,7 @@ type StartedHost = Omit<HeadlessOracleHost, 'cleanups'>
 /** `mobilePairing`: the host's only offer is mobile-scoped, for a phone client. */
 type HostOptions = { extraEnv?: Record<string, string>; mobilePairing?: boolean }
 
-async function startOrcadHost(
+async function startLoftdHost(
   scratch: string,
   node: string,
   { extraEnv = {}, mobilePairing }: HostOptions
@@ -98,7 +98,7 @@ async function startOrcadHost(
       label: 'orcad serve',
       program: node,
       args: [
-        path.join(ORCAD_SLOT, 'orcad.js'),
+        path.join(LOFTD_SLOT, 'orcad.js'),
         // A mobile offer needs every interface; the offer still names loopback for this machine's client.
         ...(mobilePairing
           ? ['--mobile-pairing', '--pairing-address', '127.0.0.1']
@@ -109,7 +109,7 @@ async function startOrcadHost(
       ],
       env,
       timeoutMs: 120_000,
-      parseReady: parseOrcadReadiness
+      parseReady: parseLoftdReadiness
     })
   let serve: ReadyProcess<{ pairingUrl: string; daemon: string }> | null = await launch()
   if (!serve.ready.pairingUrl || !serve.ready.daemon.includes('"live"')) {
@@ -189,12 +189,12 @@ export async function startHeadlessOracleHost(
 ): Promise<HeadlessOracleHost> {
   const scratch = mkdtempSync(path.join(profileParent(), 'lo-'))
   try {
-    const node = kind === 'orcad' ? orcadNodeExecutable() : null
+    const node = kind === 'orcad' ? loftdNodeExecutable() : null
     if (kind === 'orcad' && !node) {
       throw new Error('out/orcad or its pinned Node is missing (pnpm build:orcad)')
     }
     const started = node
-      ? await startOrcadHost(scratch, node, options)
+      ? await startLoftdHost(scratch, node, options)
       : await startElectronHost(scratch, options)
     const cleanups: (() => void)[] = []
     return {

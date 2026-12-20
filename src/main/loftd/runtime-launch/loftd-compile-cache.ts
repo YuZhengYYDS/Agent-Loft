@@ -1,8 +1,8 @@
 import module from 'node:module'
 import { join } from 'node:path'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
+import { LOFTD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
 
-export const ORCAD_COMPILE_CACHE_DIRNAME = '.orcad-compile-cache'
+export const LOFTD_COMPILE_CACHE_DIRNAME = '.orcad-compile-cache'
 
 type CompileCacheModule = {
   enableCompileCache?: (directory: string) => unknown
@@ -10,26 +10,26 @@ type CompileCacheModule = {
 }
 
 /** Cache only in managed slots: packaged-app writes break signatures. Fail back to compilation. */
-export function enableManagedOrcadCompileCache(
+export function enableManagedLoftdCompileCache(
   slotDirectory: string,
   env: NodeJS.ProcessEnv = process.env,
   api: CompileCacheModule = module
 ): void {
   if (
-    !(env.AGENT_LOFT_ORCAD_MANAGED_ACTIVATION_ROOT ?? env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]) ||
+    !(env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]) ||
     typeof api.enableCompileCache !== 'function'
   ) {
     return
   }
   try {
-    api.enableCompileCache(join(slotDirectory, ORCAD_COMPILE_CACHE_DIRNAME))
+    api.enableCompileCache(join(slotDirectory, LOFTD_COMPILE_CACHE_DIRNAME))
   } catch {
     // Unwritable slots or older runtimes compile without a cache.
   }
 }
 
 /** Disposable children only: user-process descendants must not inherit slot cache paths. */
-export function orcadCompileCacheEnv(
+export function loftdCompileCacheEnv(
   slotDirectory: string,
   api: CompileCacheModule = module,
   env: NodeJS.ProcessEnv = process.env
@@ -37,9 +37,9 @@ export function orcadCompileCacheEnv(
   // Preserve operator-specified caches on unmanaged hosts.
   const enabled =
     Boolean(
-      env.AGENT_LOFT_ORCAD_MANAGED_ACTIVATION_ROOT ?? env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]
+      env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]
     ) &&
     typeof api.getCompileCacheDir === 'function' &&
     Boolean(api.getCompileCacheDir())
-  return enabled ? { NODE_COMPILE_CACHE: join(slotDirectory, ORCAD_COMPILE_CACHE_DIRNAME) } : {}
+  return enabled ? { NODE_COMPILE_CACHE: join(slotDirectory, LOFTD_COMPILE_CACHE_DIRNAME) } : {}
 }

@@ -173,7 +173,7 @@ describe('a new Antigravity chat and the model in agy settings.json', () => {
         join(home, '.gemini', 'antigravity-cli', 'settings.json'),
         '{"model":"Gemini 4 Carbon (High)"}'
       )
-      const orcaHome = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor({
+      const loftHome = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor({
         variable: 'GEMINI_HOME',
         path: join(home, 'antigravity-agy-chat')
       })!
@@ -187,7 +187,7 @@ describe('a new Antigravity chat and the model in agy settings.json', () => {
       })
       const enterprise = await startNewAgyChat({
         host: {
-          spec: orcaHome,
+          spec: loftHome,
           home,
           antigravityChatAuth: {
             method: 'oauth-business',
@@ -197,11 +197,11 @@ describe('a new Antigravity chat and the model in agy settings.json', () => {
         }
       })
       const keyed = await startNewAgyChat({
-        host: { spec: orcaHome, home, antigravityChatAuth: { method: 'gemini-api-key' } }
+        host: { spec: loftHome, home, antigravityChatAuth: { method: 'gemini-api-key' } }
       })
       const agentPlatform = await startNewAgyChat({
         host: {
-          spec: orcaHome,
+          spec: loftHome,
           home,
           antigravityChatAuth: {
             method: 'agent-platform',

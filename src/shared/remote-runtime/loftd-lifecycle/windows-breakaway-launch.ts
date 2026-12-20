@@ -17,7 +17,7 @@ export type WindowsBreakawayLaunchContract = {
   reportMarker: string
 }
 
-export const ORCAD_WINDOWS_BREAKAWAY_CONTRACT: WindowsBreakawayLaunchContract = {
+export const LOFTD_WINDOWS_BREAKAWAY_CONTRACT: WindowsBreakawayLaunchContract = {
   argsFlag: '--orcad-args',
   reportMarker: 'ORCA_ORCAD_LAUNCH'
 }

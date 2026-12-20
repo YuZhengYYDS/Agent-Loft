@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../shared/loft-profiles/loft-profiles'
+import { createDefaultLocalLoftProfile } from '../../../shared/loft-profiles/loft-profiles'
 import {
-  isOrcaCloudTeamFeatureBlocked,
-  ORCA_CLOUD_TEAM_POLICY_FLAGS as flags
+  isLoftCloudTeamFeatureBlocked,
+  LOFT_CLOUD_TEAM_POLICY_FLAGS as flags
 } from '../../../shared/loft-profiles/loft-cloud-team-policy'
 import {
   captureAgentCliPolicy,
@@ -15,7 +15,7 @@ import {
   observeActiveTeamSession
 } from './active-team-capabilities'
 import * as refresh from './profile-cloud-capability-refresh'
-import { OrcaAccountService } from '../loft-account-service'
+import { LoftAccountService } from '../loft-account-service'
 import { scheduleTeamPolicyRefresh } from './team-policy-refresh'
 
 it('keeps membership policy on the personal account without carrying it across account identities', () => {
@@ -25,7 +25,7 @@ it('keeps membership policy on the personal account without carrying it across a
     email: 'a@example.test',
     linkedAt: 1
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLoftProfile(1), cloud }
   const capabilities = {
     flags: { team_settings: true, 'relay.use': false },
     teamPolicy: { orgIds: ['org_a'] },
@@ -46,7 +46,7 @@ it('keeps membership policy on the personal account without carrying it across a
   observeActiveTeamProfile('/orca', profile)
   expect(isTeamFeatureBlocked(flags.mobileRelay)).toBe(true)
   expect(
-    isOrcaCloudTeamFeatureBlocked(
+    isLoftCloudTeamFeatureBlocked(
       {
         activeProfileId: profile.id,
         configured: true,
@@ -71,7 +71,7 @@ it('discovers new policies on a connected account and cancels discovery at sign-
     email: 'a@example.test',
     linkedAt: 1
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLoftProfile(1), cloud }
   const connect = initializeActiveTeamProfile('/orca', profile)
   const session = {
     accessToken: 'access',
@@ -86,7 +86,7 @@ it('discovers new policies on a connected account and cancels discovery at sign-
     teamPolicy: { orgIds: ['org_a'] },
     refreshedAt: 2
   }
-  const refreshAuth = vi.fn<OrcaAccountService['refreshAuth']>().mockImplementation(async () => {
+  const refreshAuth = vi.fn<LoftAccountService['refreshAuth']>().mockImplementation(async () => {
     observeActiveTeamSession('/orca', profile.id, { ...session, capabilities: governed })
     return {
       status: 'refreshed',
@@ -127,7 +127,7 @@ it('reads an account flag as off when the session has no flags', () => {
     email: 'f@example.test',
     linkedAt: 1
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLoftProfile(1), cloud }
   initializeActiveTeamProfile(
     '/orca-flags',
     profile
@@ -149,7 +149,7 @@ afterEach(() => {
 it('fences a rapid policy reversal synchronously but keeps an unchanged fresh receipt valid', () => {
   vi.useFakeTimers({ toFake: ['Date'], now: 10_000 })
   const cloud = { userId: 'u', cloudProfileId: 'c', email: 'u@example.test', linkedAt: 1 }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLoftProfile(1), cloud }
   initializeActiveTeamProfile('/scope', profile)
   const apply = (agentCliUpdateMode: 'auto' | 'off', receivedAt = 10_000) =>
     observeActiveTeamSession('/scope', profile.id, {
@@ -180,14 +180,14 @@ it('fences a rapid policy reversal synchronously but keeps an unchanged fresh re
   expect(captureAgentCliPolicy().policyGeneration).toBe(start.policyGeneration + 3)
   observeActiveTeamSession('/scope', profile.id, undefined)
   expect(getActiveAgentCliPolicy()).toBe('pending')
-  observeActiveTeamProfile('/scope', createDefaultLocalOrcaProfile(1))
+  observeActiveTeamProfile('/scope', createDefaultLocalLoftProfile(1))
   expect(getActiveAgentCliPolicy()).toBe('member')
 })
 
 it('publishes newly trusted CLI authority with unchanged flags and policy', async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: 10_000 })
   const onAuthMutation = vi.fn()
-  const account = new OrcaAccountService({
+  const account = new LoftAccountService({
     openBrowser: async () => {},
     userDataPath: () => '/scope',
     hooks: { onAuthMutation }
@@ -211,7 +211,7 @@ it('publishes newly trusted CLI authority with unchanged flags and policy', asyn
     capabilities: { ...auth.capabilities, refreshedAtSource: 'fallback' }
   })
   const request = vi
-    .spyOn(refresh, 'refreshCurrentOrcaProfileAuth')
+    .spyOn(refresh, 'refreshCurrentLoftProfileAuth')
     .mockResolvedValue({ status: 'refreshed', auth, activeProfileId: 'p', profiles: [] })
   try {
     await account.refreshAuth({ notifyUnchanged: false })

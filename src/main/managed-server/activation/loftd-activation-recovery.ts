@@ -1,41 +1,41 @@
 // Reconcile interrupted transactions to the recorded slot and state; retain the fence whenever ownership remains unproven.
 import type { ServeReadiness } from '../../server/serve-readiness'
 import {
-  planOrcadTransactionRecovery,
-  type OrcadActivationTransaction
+  planLoftdTransactionRecovery,
+  type LoftdActivationTransaction
 } from './loftd-activation-transaction'
-import { readOrcadActivationTransaction } from './loftd-activation-transaction-store'
+import { readLoftdActivationTransaction } from './loftd-activation-transaction-store'
 import {
-  readOrcadActivationRecord,
-  writeOrcadActivationRecord
+  readLoftdActivationRecord,
+  writeLoftdActivationRecord
 } from './loftd-activation-record-store'
 import {
-  orcadActivationFenceExists,
-  withStaleOrcadActivationRecoveryLock
+  loftdActivationFenceExists,
+  withStaleLoftdActivationRecoveryLock
 } from './loftd-activation-lock'
 import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
 import {
   dataRootOwnerAdmission,
-  ensureOrcadSlotServing,
-  orcadSlotDir,
-  resolveOrcadSlotIdentity
+  ensureLoftdSlotServing,
+  loftdSlotDir,
+  resolveLoftdSlotIdentity
 } from './loftd-recovery-slot'
-import { reconcileOrcadDecommission } from '../lifecycle/loftd-decommission-recovery'
-import { recoverFencedOrcadStop } from '../lifecycle/loftd-decommission-stop'
+import { reconcileLoftdDecommission } from '../lifecycle/loftd-decommission-recovery'
+import { recoverFencedLoftdStop } from '../lifecycle/loftd-decommission-stop'
 import {
-  recoverOrcadIncumbent,
-  type OrcadIncumbentRecoveryOptions
+  recoverLoftdIncumbent,
+  type LoftdIncumbentRecoveryOptions
 } from './loftd-incumbent-recovery'
-import type { OrcadManagedRefusal } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import { resumeInterruptedOrcadCandidate } from './loftd-interrupted-candidate-resume'
+import type { LoftdManagedRefusal } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { resumeInterruptedLoftdCandidate } from './loftd-interrupted-candidate-resume'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { isOrcadLaunchFailure } from './loftd-launch-failure'
+import { isLoftdLaunchFailure } from './loftd-launch-failure'
 import {
-  clearOrcadActivationFailure,
-  lastOrcadActivationFailure
+  clearLoftdActivationFailure,
+  lastLoftdActivationFailure
 } from './loftd-activation-failure-note'
 
-export type OrcadActivationRecoveryResult =
+export type LoftdActivationRecoveryResult =
   | { outcome: 'none' }
   | { outcome: 'pending'; code: string; reason: string }
   | {
@@ -45,47 +45,47 @@ export type OrcadActivationRecoveryResult =
       readiness: ServeReadiness | null
     }
   /** A launch failure behind an unverifiable refusal still ended a run. */
-  | (OrcadManagedRefusal & { launchFailure?: Error })
+  | (LoftdManagedRefusal & { launchFailure?: Error })
 
-type OrcadActivationRecoveryOptions = OrcadIncumbentRecoveryOptions
+type LoftdActivationRecoveryOptions = LoftdIncumbentRecoveryOptions
 
-export const ORCAD_RECOVERY_UNVERIFIABLE_CODE = 'orcad_recovery_unverifiable'
+export const LOFTD_RECOVERY_UNVERIFIABLE_CODE = 'orcad_recovery_unverifiable'
 
 /** Both pre-fence answers, read moments ago on this connect; they only skip the same two reads. */
-export type OrcadActivationIdlePreRead = { transactionAbsent: boolean; fenceOpen: boolean }
+export type LoftdActivationIdlePreRead = { transactionAbsent: boolean; fenceOpen: boolean }
 
-export async function recoverInterruptedOrcadActivation(
-  options: OrcadActivationRecoveryOptions,
-  preRead?: OrcadActivationIdlePreRead
-): Promise<OrcadActivationRecoveryResult> {
+export async function recoverInterruptedLoftdActivation(
+  options: LoftdActivationRecoveryOptions,
+  preRead?: LoftdActivationIdlePreRead
+): Promise<LoftdActivationRecoveryResult> {
   if (preRead?.transactionAbsent && preRead.fenceOpen) {
     return { outcome: 'none' }
   }
   try {
     if (
-      !(await readOrcadActivationTransaction(options)) &&
-      !(await orcadActivationFenceExists(options))
+      !(await readLoftdActivationTransaction(options)) &&
+      !(await loftdActivationFenceExists(options))
     ) {
       return { outcome: 'none' }
     }
-    return await withStaleOrcadActivationRecoveryLock(options, async (lock) => {
-      const transaction = await readOrcadActivationTransaction(options)
+    return await withStaleLoftdActivationRecoveryLock(options, async (lock) => {
+      const transaction = await readLoftdActivationTransaction(options)
       if (!transaction) {
         // Interrupted release can remove the journal before the fence; finishing release is enough.
         return { outcome: 'none' }
       }
-      const result = await reconcileOrcadTransaction(options, transaction)
+      const result = await reconcileLoftdTransaction(options, transaction)
       if (result.outcome !== 'recovered') {
         lock.retain()
       } else {
-        clearOrcadActivationFailure(options)
+        clearLoftdActivationFailure(options)
       }
       return result
     })
   } catch (error) {
     if (error instanceof RemoteInstallLockBusyError) {
       // The fence may be the one this desktop's failed run left: its cause is the real error.
-      const lastFailure = lastOrcadActivationFailure(options)
+      const lastFailure = lastLoftdActivationFailure(options)
       const failed = lastFailure
         ? `The last activation from this desktop failed: ${lastFailure} `
         : ''
@@ -98,31 +98,31 @@ export async function recoverInterruptedOrcadActivation(
     return {
       outcome: 'refused',
       verdict: 'unverifiable',
-      code: ORCAD_RECOVERY_UNVERIFIABLE_CODE,
+      code: LOFTD_RECOVERY_UNVERIFIABLE_CODE,
       reason:
         `The interrupted activation could not be reconciled safely: ${errorMessage(error)} ` +
         'The host remains fenced.',
-      ...(isOrcadLaunchFailure(error) ? { launchFailure: error } : {})
+      ...(isLoftdLaunchFailure(error) ? { launchFailure: error } : {})
     }
   }
 }
 
 /** Requires a held fence; unverifiable steps throw to preserve it. */
-async function reconcileOrcadTransaction(
-  options: OrcadActivationRecoveryOptions,
-  transaction: OrcadActivationTransaction
-): Promise<OrcadActivationRecoveryResult> {
+async function reconcileLoftdTransaction(
+  options: LoftdActivationRecoveryOptions,
+  transaction: LoftdActivationTransaction
+): Promise<LoftdActivationRecoveryResult> {
   // Whatever the journal decides next, the child of the lost supervisor must not keep the profile.
   const candidateStop =
     transaction.operation === 'activate' && transaction.candidateProcess
       ? await options.stopForegroundCandidate?.(transaction.candidateProcess)
       : undefined
-  const plan = planOrcadTransactionRecovery(transaction, await readOrcadActivationRecord(options))
+  const plan = planLoftdTransactionRecovery(transaction, await readLoftdActivationRecord(options))
   if (plan.action === 'refuse') {
     return { outcome: 'refused', verdict: 'unverifiable', code: plan.code, reason: plan.reason }
   }
   if (plan.action === 'undo' && transaction.operation === 'rollback' && transaction.stopRequest) {
-    const stop = await recoverFencedOrcadStop(options, transaction.stopRequest)
+    const stop = await recoverFencedLoftdStop(options, transaction.stopRequest)
     if (stop.state === 'unsettled') {
       return {
         outcome: 'refused',
@@ -140,7 +140,7 @@ async function reconcileOrcadTransaction(
         readiness: null
       }
     }
-    return reconcileOrcadDecommission(options, {
+    return reconcileLoftdDecommission(options, {
       action: 'keep-serving',
       version: transaction.incumbentVersion
     })
@@ -150,7 +150,7 @@ async function reconcileOrcadTransaction(
     plan.action === 'resume-stop' ||
     plan.action === 'keep-serving'
   ) {
-    return reconcileOrcadDecommission(options, plan)
+    return reconcileLoftdDecommission(options, plan)
   }
   if (plan.action === 'stabilize-committed' || plan.action === 'finish-commit') {
     const activeVersion = plan.action === 'finish-commit' ? plan.record.active : plan.activeVersion
@@ -159,7 +159,7 @@ async function reconcileOrcadTransaction(
     }
     if (candidateStop && candidateStop !== 'exited') {
       // The undo path proves ownership when it quiesces; a committed slot must not be started on less.
-      const owner = await dataRootOwnerAdmission(options, orcadSlotDir(options, activeVersion))
+      const owner = await dataRootOwnerAdmission(options, loftdSlotDir(options, activeVersion))
       if (owner.decision !== 'proceed') {
         return {
           outcome: 'refused',
@@ -172,7 +172,7 @@ async function reconcileOrcadTransaction(
       }
     }
     if (plan.action === 'finish-commit') {
-      await writeOrcadActivationRecord(options, plan.record)
+      await writeLoftdActivationRecord(options, plan.record)
     }
     return {
       outcome: 'recovered',
@@ -180,9 +180,9 @@ async function reconcileOrcadTransaction(
       activeVersion,
       readiness: options.skipIncumbentLaunch
         ? null
-        : await ensureOrcadSlotServing(
+        : await ensureLoftdSlotServing(
             options,
-            await resolveOrcadSlotIdentity(options, activeVersion)
+            await resolveLoftdSlotIdentity(options, activeVersion)
           )
     }
   }
@@ -192,7 +192,7 @@ async function reconcileOrcadTransaction(
     transaction.operation === 'activate' &&
     plan.launchedVersion
   ) {
-    const readiness = await resumeInterruptedOrcadCandidate(options, transaction)
+    const readiness = await resumeInterruptedLoftdCandidate(options, transaction)
     if (readiness && 'outcome' in readiness) {
       return readiness
     }
@@ -208,12 +208,12 @@ async function reconcileOrcadTransaction(
     }
   }
   const fallbackIncumbent = await options.fallbackIncumbent?.(transaction.recordBefore)
-  const recovery = await recoverOrcadIncumbent(options, {
+  const recovery = await recoverLoftdIncumbent(options, {
     transactionStartedAt: transaction.startedAt,
     launchedVersion: plan.launchedVersion,
     incumbent:
       fallbackIncumbent ??
-      (plan.activeVersion ? await resolveOrcadSlotIdentity(options, plan.activeVersion) : null),
+      (plan.activeVersion ? await resolveLoftdSlotIdentity(options, plan.activeVersion) : null),
     restoreState: plan.restoreState,
     launchedFromState: plan.launchedFromState,
     candidateProcess:

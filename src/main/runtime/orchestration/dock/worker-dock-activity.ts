@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { workerDockSession } from './worker-dock-source'
 import {
@@ -58,7 +58,7 @@ export function workerDockActivityRevision(db: OrchestrationDb): number {
 }
 
 export type ActivityRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'readAgentStatusOfPanes'
   | 'readObservedAgentStatusPaneIdentityFn'
   | 'getAgentStatusTerminalHandleForPaneKey'
@@ -102,7 +102,7 @@ export function paneSignature(rows: readonly AgentStatusIpcPayload[], now: numbe
 export function workerDockActivitySource(
   db: OrchestrationDb,
   party: string,
-  runtime: ActivityRuntime & Pick<OrcaRuntimeService, 'subscribeAgentStatusRowChanges'>
+  runtime: ActivityRuntime & Pick<LoftRuntimeService, 'subscribeAgentStatusRowChanges'>
 ): { refresh: () => number | null; subscribe: (wake: () => void) => () => void } {
   const panes = new Set<string>()
   const seen = new Map<string, string>()

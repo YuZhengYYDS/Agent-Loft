@@ -1,10 +1,10 @@
 import {
-  OrcaRuntimeWithHandleMobileSubscribe,
+  LoftRuntimeWithHandleMobileSubscribe,
   type MobileSubscribeOptions
 } from './mobile-terminal-subscribe'
 import { clampTerminalViewport } from '../../../../shared/terminal/viewport/terminal-viewport'
 
-export abstract class OrcaRuntimeWithHandleMobileSubscribeInternal extends OrcaRuntimeWithHandleMobileSubscribe {
+export abstract class LoftRuntimeWithHandleMobileSubscribeInternal extends LoftRuntimeWithHandleMobileSubscribe {
   protected async handleMobileSubscribeInternal(
     ptyId: string,
     clientId: string,

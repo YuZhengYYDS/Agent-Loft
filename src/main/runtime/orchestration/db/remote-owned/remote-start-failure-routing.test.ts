@@ -5,7 +5,7 @@ import '../messages/mailbox-routing-page'
 import '../dispatch-row-writer'
 import '../attempt-outcome-projection'
 import type { DispatchCreator } from '../dispatch-depth'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import type { MessageRow } from '../orchestration-records'
 import type { OrchestrationWorkerServer } from '../../federation/environment-transport'
 import { importRemoteOwnedItem } from './remote-owned-import'
@@ -39,15 +39,15 @@ const THREAD_TURN: DispatchCreator = {
   handle: COORDINATOR,
   turnSource: 'connector'
 }
-const ORCA_TURN: DispatchCreator = { kind: 'terminal', handle: COORDINATOR }
+const LOFT_TURN: DispatchCreator = { kind: 'terminal', handle: COORDINATOR }
 const BOT_SESSION = '7d3c1e52-9a4b-4f0e-8c21-5b6a7f8e9d01'
-if (!isOrcaSessionId(BOT_SESSION)) {
+if (!isLoftSessionId(BOT_SESSION)) {
   throw new Error('fixture needs an Orca session id')
 }
 /** A bot's chat: a session coordinator, woken by its thread. */
 const BOT_THREAD_TURN: DispatchCreator = {
   kind: 'session',
-  orcaSessionId: BOT_SESSION,
+  loftSessionId: BOT_SESSION,
   turnSource: 'connector'
 }
 
@@ -57,7 +57,7 @@ function createRun(db: OrchestrationDb, creator?: DispatchCreator) {
     objective: 'o',
     coordinatorHandle: creator?.kind === 'session' ? null : COORDINATOR,
     coordinatorPaneKey: null,
-    ...(creator?.kind === 'session' ? { coordinatorOrcaSessionId: creator.orcaSessionId } : {})
+    ...(creator?.kind === 'session' ? { coordinatorOrcaSessionId: creator.loftSessionId } : {})
   })
 }
 
@@ -314,7 +314,7 @@ describe("a paired server's start outcome reaches its asker as a local one does"
   )
 
   it.each(cases)('%s on %s, asked in %s: remote equals local', (failure, host, asked) => {
-    const creator = { thread: THREAD_TURN, orca: ORCA_TURN, 'bot-thread': BOT_THREAD_TURN }[asked]
+    const creator = { thread: THREAD_TURN, orca: LOFT_TURN, 'bot-thread': BOT_THREAD_TURN }[asked]
     expect(failOnServer(creator, failure, host)).toEqual(failLocally(creator, failure, host))
   })
 
@@ -389,8 +389,8 @@ describe('the asker a paired-server attempt reports for', () => {
   // A retry by someone else may be what started the work the server answers for: it proves no one.
   it.each([
     [THREAD_TURN, THREAD_TURN, true],
-    [ORCA_TURN, THREAD_TURN, false],
-    [THREAD_TURN, ORCA_TURN, false]
+    [LOFT_TURN, THREAD_TURN, false],
+    [THREAD_TURN, LOFT_TURN, false]
   ] as const)(
     'proves the asker of a sent start only when the same turn source retries it',
     (first, retry, toThread) => {
@@ -407,7 +407,7 @@ describe('the asker a paired-server attempt reports for', () => {
 
   it('proves no one when another asker retries a start marked never sent', () => {
     const run = pairedRun()
-    run.reserve(ORCA_TURN)
+    run.reserve(LOFT_TURN)
     // A send this Orca marked never sent may still have reached the server (an overlapping call).
     run.neverSent()
     run.reserve(THREAD_TURN)
@@ -425,7 +425,7 @@ describe('the asker a paired-server attempt reports for', () => {
     run.receive(first)
     run.fail(first, 'never-ready')
     // The server evicted the key's receipt, so the same key starts fresh work there.
-    run.reserve(ORCA_TURN)
+    run.reserve(LOFT_TURN)
     const second = run.start(first)
     run.receive(second)
     run.receive(first)
@@ -450,7 +450,7 @@ describe('the asker a paired-server attempt reports for', () => {
     run.fail(dispatchId, 'never-ready')
     // The queue's adoption names the first asker; another's retry proves no one.
     run.pull()
-    run.reserve(ORCA_TURN)
+    run.reserve(LOFT_TURN)
     run.receive(dispatchId)
     expect(run.creatorOf(dispatchId)).toEqual([COORDINATOR, 'connector'])
     expect(run.judge().toThread).toBe(false)
@@ -485,7 +485,7 @@ describe('the asker a paired-server attempt reports for', () => {
 
   it("keeps a late receipt of an earlier attempt from taking its retry's asker", () => {
     const run = pairedRun()
-    run.reserve(ORCA_TURN)
+    run.reserve(LOFT_TURN)
     const first = run.start()
     run.fail(first, 'never-ready')
     run.pull()
@@ -503,8 +503,8 @@ describe('the asker a paired-server attempt reports for', () => {
     run.pull()
 
     // Retry from a non-connector turn (e.g., agent-mail/item), plus a same-key transport resend.
-    run.reserve(ORCA_TURN, 'retry-key', first)
-    run.reserve(ORCA_TURN, 'retry-key', first)
+    run.reserve(LOFT_TURN, 'retry-key', first)
+    run.reserve(LOFT_TURN, 'retry-key', first)
     const second = run.start(first)
     run.receive(second, 'retry-key')
     run.fail(second, 'never-ready')
@@ -536,7 +536,7 @@ describe('the asker a paired-server attempt reports for', () => {
     const unprovenFirst = unprovenRun.start()
     unprovenRun.fail(unprovenFirst, 'never-ready')
     unprovenRun.pull()
-    unprovenRun.reserve(ORCA_TURN, 'retry-key', unprovenFirst)
+    unprovenRun.reserve(LOFT_TURN, 'retry-key', unprovenFirst)
     const unprovenSecond = unprovenRun.start(unprovenFirst)
     unprovenRun.receive(unprovenSecond, 'retry-key')
     unprovenRun.fail(unprovenSecond, 'never-ready')
@@ -581,7 +581,7 @@ describe('the asker a paired-server attempt reports for', () => {
         taskId: TASK,
         requestKey: 'retry-key',
         retryOf: 'ctx_remote_first',
-        creator: ORCA_TURN
+        creator: LOFT_TURN
       })
       expect(reserved.placement.creator_turn_source).toBe('connector')
     } finally {

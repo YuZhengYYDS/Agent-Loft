@@ -11,7 +11,7 @@ import {
   getAgentHookConfigPaths,
   type AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../shared/loft-profiles/loft-profiles'
+import { DEFAULT_LOCAL_LOFT_PROFILE_ID } from '../../shared/loft-profiles/loft-profiles'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { ProfileStateOfflineLocation } from '../../main/persistence/profile-state/offline-access/profile-state-offline-settings'
 import { LEGACY_DATA_FILE } from '../../shared/legacy/orca-persisted-names'
@@ -44,7 +44,7 @@ function legacyProfileStateLocation(): ProfileStateOfflineLocation {
   return {
     dataFile: join(userDataPath, LEGACY_DATA_FILE),
     databaseFile: join(userDataPath, 'profile-state.db'),
-    profileId: DEFAULT_LOCAL_ORCA_PROFILE_ID
+    profileId: DEFAULT_LOCAL_LOFT_PROFILE_ID
   }
 }
 
@@ -106,9 +106,9 @@ async function updateAdmittedEnabledOnDisk(enabled: boolean): Promise<{
     }
     // Validate retained recovery evidence and source bytes before creating the index.
     readAgentHookSettingsFromProfileState(legacy)
-    const { ensureActiveOrcaProfile } =
+    const { ensureActiveLoftProfile } =
       await import('../../main/loft-profiles/profile-index-store.js')
-    const profile = ensureActiveOrcaProfile(getDefaultUserDataPath())
+    const profile = ensureActiveLoftProfile(getDefaultUserDataPath())
     location = {
       dataFile: profile.dataFile,
       databaseFile: profile.stateDatabaseFile,
@@ -207,7 +207,7 @@ export const AGENT_HOOK_HANDLERS: Record<string, CommandHandler> = {
         'agentHooks.prepareCodexForWslPane',
         {
           codexHome: process.env.CODEX_HOME ?? '',
-          orcaCodexHome: process.env.AGENT_LOFT_CODEX_HOME ?? process.env.ORCA_CODEX_HOME ?? '',
+          loftCodexHome: process.env.AGENT_LOFT_CODEX_HOME ?? process.env.ORCA_CODEX_HOME ?? '',
           wslDistro: process.env.WSL_DISTRO_NAME
         },
         { timeoutMs: WSL_CODEX_PREPARE_TIMEOUT_MS }

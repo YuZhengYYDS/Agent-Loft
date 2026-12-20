@@ -17,7 +17,7 @@ import { buildDetectedGitWorktrees } from '../../../ipc/worktrees/listing/ssh-wo
 import { isCapturedRepoCurrent } from '../../../ipc/worktrees/listing/worktree-host-ownership'
 import {
   META_FLAG_EXISTS,
-  META_FLAG_STRONG_ORCA,
+  META_FLAG_STRONG_LOFT,
   type BuildDetectedGitWorktreesRequest
 } from './worktree-catalog-worker-protocol'
 import { createWorktreeCatalogWorkerProcessor } from './worktree-catalog-worker-entry'
@@ -243,7 +243,7 @@ describe('worktree-catalog-host-transport', () => {
 
     expect(workers).toHaveLength(1)
     const sent = workers[0].posted[0]
-    expect(sent.metaFlagsById[mainId]).toBe(META_FLAG_EXISTS | META_FLAG_STRONG_ORCA)
+    expect(sent.metaFlagsById[mainId]).toBe(META_FLAG_EXISTS | META_FLAG_STRONG_LOFT)
     expect(sent.metaFlagsById[externalId]).toBe(META_FLAG_EXISTS)
 
     // Compute worker reply from the pre-edit snapshot while concurrent pin/comment edits land on main.

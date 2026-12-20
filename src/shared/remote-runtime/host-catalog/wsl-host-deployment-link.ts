@@ -17,7 +17,7 @@ export const WslDistroIdSchema = lazyZodSchema(() =>
 const PortSchema = lazyZodSchema(() => z.number().int().min(1).max(65_535))
 
 /** A managed orcad Orca deployed into a WSL distro and reaches through a `wsl.exe` stdio bridge. */
-export const OrcadWslDeploymentLinkSchema = lazyZodSchema(() =>
+export const LoftdWslDeploymentLinkSchema = lazyZodSchema(() =>
   z.object({
     kind: z.literal('wsl'),
     distro: WslDistroNameSchema,
@@ -29,4 +29,4 @@ export const OrcadWslDeploymentLinkSchema = lazyZodSchema(() =>
   })
 )
 
-export type OrcadWslDeploymentLink = z.infer<typeof OrcadWslDeploymentLinkSchema>
+export type LoftdWslDeploymentLink = z.infer<typeof LoftdWslDeploymentLinkSchema>

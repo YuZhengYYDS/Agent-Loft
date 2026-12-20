@@ -4,7 +4,7 @@ import { writeInChat } from '../../../../../bots/bot-chat-status-line'
 import { isBotRequestPurpose } from '../../../../../bots/bot-request-policy'
 import { isBotAnswer } from '../../../../../bots/bot-group-remote-answers'
 import { parseBotAddress } from '../../../../../../shared/bot-roster'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import {
   botRequestCardBody,
   type BotRequestCard,
@@ -27,7 +27,7 @@ export function clientAskCard(args: {
   write: (fields: Pick<BotRequestCard, 'messageId' | 'refusal'>) => void
   refused: (error: unknown) => void
 } {
-  const sessionId = parseOrcaSessionAddress(args.asker)
+  const sessionId = parseLoftSessionAddress(args.asker)
   const address = parseBotAddress(args.to)
   const bot = address ? clientBotNamed(args.bots ?? [], address) : undefined
   const write = (fields: Pick<BotRequestCard, 'messageId' | 'refusal'>): void => {

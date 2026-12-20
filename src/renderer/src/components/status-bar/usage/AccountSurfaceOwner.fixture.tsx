@@ -117,7 +117,7 @@ function fixture(
           runtimeId: 'fixture',
           preferredEndpointId: 'fixture',
           endpoints: [],
-          orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 1234, remotePort: 1234 }
+          loftdDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 1234, remotePort: 1234 }
         } satisfies PublicKnownRuntimeEnvironment
       ],
       runtimeEnvironmentCatalogHydrated: true,

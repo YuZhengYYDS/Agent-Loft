@@ -41,7 +41,7 @@ import {
   type PluginListFilter
 } from './plugin-list-filter'
 import { PluginDetailPage } from '../page/PluginDetailPage'
-import { useOrcaVersion, type PluginPageNavigation } from '../state/use-plugin-page-navigation'
+import { useLoftVersion, type PluginPageNavigation } from '../state/use-plugin-page-navigation'
 import type { PluginLogsState } from '../state/use-plugin-logs'
 
 function resultCountLabel(count: number, t: Translate = translate): string {
@@ -124,12 +124,12 @@ export function PluginManager({
     isFromInstallLink
   })
   const prefetch = usePluginHoverPrefetch(catalog.fetchPreview)
-  const orcaVersion = useOrcaVersion()
+  const loftVersion = useLoftVersion()
   const entries = usePluginManagerEntries(
     plugins,
     catalog.listings,
     catalog.sources,
-    orcaVersion,
+    loftVersion,
     t
   )
   const allEntries = [...entries.installed, ...entries.available]
@@ -160,7 +160,7 @@ export function PluginManager({
     install,
     prefetch,
     openEntry,
-    orcaVersion,
+    loftVersion,
     refreshing: catalog.refreshBusy,
     installedHandlers: rowHandlers,
     busyPluginKeys
@@ -264,7 +264,7 @@ export function PluginManager({
         key={updateDialog.opens}
         open={updateDialog.entries !== null}
         entries={updateDialog.entries ?? []}
-        orcaVersion={orcaVersion}
+        loftVersion={loftVersion}
         onClose={updateDialog.close}
         onUpdated={onInstalled}
       />
@@ -296,7 +296,7 @@ export function PluginManager({
           key={openedEntry.pluginKey}
           entry={openedEntry}
           busy={busyPluginKeys.has(openedEntry.pluginKey)}
-          orcaVersion={orcaVersion}
+          loftVersion={loftVersion}
           logsState={logsByPlugin[openedEntry.pluginKey]}
           handlers={rowHandlers}
           fetchPreview={catalog.fetchPreview}
@@ -369,7 +369,7 @@ export function PluginManager({
             {!narrowed && !browse.onlyNew && !catalog.loading && installedReady ? (
               <PluginCatalogHighlights
                 entries={allEntries}
-                orcaVersion={orcaVersion}
+                loftVersion={loftVersion}
                 cardHandlers={cardHandlers}
                 onSeeAll={browse.seeAll}
                 onSeeThemes={browse.seeThemes}

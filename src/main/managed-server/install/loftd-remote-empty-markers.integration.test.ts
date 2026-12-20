@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
-  orcadLaunchCommand,
-  orcadLivenessProbeCommand,
-  parseOrcadLiveness
+  loftdLaunchCommand,
+  loftdLivenessProbeCommand,
+  parseLoftdLiveness
 } from './loftd-remote-launch'
-import { writeOrcadPidAtomicallyCommand } from './loftd-remote-pid-marker'
-import { ORCAD_PID_FILENAME, ORCAD_READINESS_FILENAME } from './loftd-remote-host-support'
+import { writeLoftdPidAtomicallyCommand } from './loftd-remote-pid-marker'
+import { ORCAD_PID_FILENAME, LOFTD_READINESS_FILENAME } from './loftd-remote-host-support'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 const host = getRemoteHostPlatform('linux-x64')
@@ -20,13 +20,13 @@ const children: ChildProcess[] = []
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 
 function probe(prefix = ''): string {
-  const command = `${prefix} ${orcadLivenessProbeCommand(host, versionDir)}`
-  return parseOrcadLiveness(execFileSync('/bin/sh', ['-c', command], { encoding: 'utf8' }))
+  const command = `${prefix} ${loftdLivenessProbeCommand(host, versionDir)}`
+  return parseLoftdLiveness(execFileSync('/bin/sh', ['-c', command], { encoding: 'utf8' }))
 }
 
 function writeMarkers(pid: string): void {
   writeFileSync(join(versionDir, ORCAD_PID_FILENAME), pid)
-  writeFileSync(join(versionDir, ORCAD_READINESS_FILENAME), '')
+  writeFileSync(join(versionDir, LOFTD_READINESS_FILENAME), '')
 }
 
 function runSlotEntry(entry: string): void {
@@ -60,7 +60,7 @@ describeOnPosix('liveness of a slot whose markers name no PID', () => {
   })
 
   it('is DEAD with only a zero-byte readiness file left', () => {
-    writeFileSync(join(versionDir, ORCAD_READINESS_FILENAME), '')
+    writeFileSync(join(versionDir, LOFTD_READINESS_FILENAME), '')
     expect(probe()).toBe('DEAD')
   })
 
@@ -111,7 +111,7 @@ describeOnPosix('liveness of a slot whose markers name no PID', () => {
 describeOnPosix('PID marker writes', () => {
   it('leaves no PID file, not an empty one, when the write fails', () => {
     const pidFile = join(versionDir, ORCAD_PID_FILENAME)
-    const write = writeOrcadPidAtomicallyCommand('4242', '$orcad_pid')
+    const write = writeLoftdPidAtomicallyCommand('4242', '$orcad_pid')
     execFileSync('/bin/sh', ['-c', `orcad_pid='${pidFile}'; echo() { return 1; }; ${write} || :`])
     expect(existsSync(pidFile)).toBe(false)
     execFileSync('/bin/sh', ['-c', `orcad_pid='${pidFile}'; ${write}`])
@@ -120,7 +120,7 @@ describeOnPosix('PID marker writes', () => {
 
   const launch = (detach: 'nohup' | 'setsid', slot: string): string => {
     writeFileSync(join(versionDir, 'orcad.js'), slot)
-    return orcadLaunchCommand(
+    return loftdLaunchCommand(
       host,
       {
         remoteInstallDir: versionDir,
@@ -170,7 +170,7 @@ describeOnPosix('PID marker writes', () => {
     try {
       // The slot prints readiness only after exec, so every launch step has run by then.
       await expect
-        .poll(() => readFileSync(join(versionDir, ORCAD_READINESS_FILENAME), 'utf8'), {
+        .poll(() => readFileSync(join(versionDir, LOFTD_READINESS_FILENAME), 'utf8'), {
           timeout: 10_000
         })
         .toContain('orca_server_ready')

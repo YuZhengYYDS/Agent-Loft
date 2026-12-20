@@ -4,12 +4,12 @@
 import { join } from 'node:path'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import {
-  antigravityAgyOrcaHomeRevision,
+  antigravityAgyLoftHomeRevision,
   antigravityChatRunsOnAgyHome,
   captureAntigravityAgyAuthSnapshot,
   clearAntigravityAgySignedInProof,
   noteAntigravityAgySignedIn,
-  onAntigravityAgyOrcaHomeChanged,
+  onAntigravityAgyLoftHomeChanged,
   savedChatAuthIsPersonal,
   savedChatAuthOverridesAgyHost,
   savedChatAuthUsesAgyLogin
@@ -17,18 +17,18 @@ import {
 import { windowsLocalAppDataBinDirectories } from '../acp/launch/acp-windows-install-directories'
 import {
   ANTIGRAVITY_ACP_DIALECT,
-  ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
+  ANTIGRAVITY_AGY_LOFT_HOME_DIALECT
 } from '../acp/acp-dialects/antigravity-dialect'
 import {
   requireLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
 } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
-  agyOrcaHomeArgs,
-  antigravityAgyOrcaAccount,
-  antigravityAgyOrcaAccountHome,
-  antigravityLegacyOrcaAccount,
-  antigravityOrcaHomeFolder,
+  agyLoftHomeArgs,
+  antigravityAgyLoftAccount,
+  antigravityAgyLoftAccountHome,
+  antigravityLegacyLoftAccount,
+  antigravityLoftHomeFolder,
   ANTIGRAVITY_AGY_CHAT_HOME_FOLDER,
   prepareAntigravityOverrideAuth
 } from './antigravity-agy-loft-home'
@@ -43,8 +43,8 @@ import { ANTIGRAVITY_ACCOUNT_TYPE_UNSUPPORTED } from '../../shared/agent-account
 import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { ACP_CHAT_COMMAND_IGNORING_TERMINAL } from '../../shared/agent-launch/catalog/acp-chat-command-display'
 import { deliverAntigravityInstructions } from '../acp/launch/acp-instructions'
-import { antigravityOrcaHostSessionMeta } from './antigravity-loft-host-prompt'
-import { scrubAgyOrcaHomeEnvironment } from './antigravity-agy-loft-home-environment'
+import { antigravityLoftHostSessionMeta } from './antigravity-loft-host-prompt'
+import { scrubAgyLoftHomeEnvironment } from './antigravity-agy-loft-home-environment'
 import { ANTIGRAVITY_LAUNCH_GATE } from './antigravity-chat-account'
 import { AGY_HOST_SELECTION } from './agy-account-selection'
 import {
@@ -135,12 +135,12 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   readsAntigravityChatAuth: true,
   scrubEnvironment: (env, inherited, auth) =>
     savedChatAuthOverridesAgyHost(auth)
-      ? scrubAgyOrcaHomeEnvironment(env, inherited, auth)
+      ? scrubAgyLoftHomeEnvironment(env, inherited, auth)
       : scrubAgyHostEnvironment(env, inherited),
   dialect: { ...ANTIGRAVITY_ACP_DIALECT, signInAccount: 'system' },
   dialectForAuth: (auth) =>
     savedChatAuthOverridesAgyHost(auth)
-      ? ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
+      ? ANTIGRAVITY_AGY_LOFT_HOME_DIALECT
       : { ...ANTIGRAVITY_ACP_DIALECT, signInAccount: 'system' },
   authMethod: ({ antigravityChatAuth }) =>
     savedChatAuthOverridesAgyHost(antigravityChatAuth) ? antigravityChatAuth.method : undefined,
@@ -203,7 +203,7 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   },
   instructions: deliverAntigravityInstructions,
   // Sent on session/new only; acpSessionOpenFields drops resolved antigravity.systemPrompt on reopen (#53195).
-  resolveSessionMeta: async ({ initialized }) => antigravityOrcaHostSessionMeta(initialized),
+  resolveSessionMeta: async ({ initialized }) => antigravityLoftHostSessionMeta(initialized),
   ownMcpServers: readAntigravityOwnHttpMcpServers,
   directBridgedMcp: true,
   // `agy` runs text after `/compact` as another turn, so leave compactionInstructions off.
@@ -245,7 +245,7 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
 
 // agy on a home Orca owns: the saved method's settings.json and credential, apart from agy's own
 // settings. agy's Google login still serves it (shared keyring, or a copy of its login file).
-const ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
+const ANTIGRAVITY_AGY_LOFT_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
   ...ANTIGRAVITY_AGY_LAUNCH_SPEC,
   readsAntigravityChatAuth: true,
   dialectForAuth: undefined,
@@ -268,46 +268,46 @@ const ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
   scrubEnvironment: (env, inherited, auth) =>
     savedChatAuthIsPersonal(auth)
       ? scrubAgyHostEnvironment(env, inherited)
-      : scrubAgyOrcaHomeEnvironment(env, inherited, auth),
-  dialect: ANTIGRAVITY_AGY_ORCA_HOME_DIALECT,
-  account: antigravityAgyOrcaAccount
+      : scrubAgyLoftHomeEnvironment(env, inherited, auth),
+  dialect: ANTIGRAVITY_AGY_LOFT_HOME_DIALECT,
+  account: antigravityAgyLoftAccount
 }
 
 /** The Orca-home spec for one home: agy is pointed at it on every launch. */
-function agyOrcaHomeSpec(home: AgentSessionAccountHome): AcpLaunchSpec | null {
-  const folder = antigravityOrcaHomeFolder(home)
+function agyLoftHomeSpec(home: AgentSessionAccountHome): AcpLaunchSpec | null {
+  const folder = antigravityLoftHomeFolder(home)
   if (!folder) {
     return null
   }
   return {
-    ...ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC,
+    ...ANTIGRAVITY_AGY_LOFT_HOME_LAUNCH_SPEC,
     modelDiscovery: agySessionModelDiscovery(requireLegacyAgentSessionAccountHome(home).path),
     account:
       folder === ANTIGRAVITY_AGY_CHAT_HOME_FOLDER
-        ? antigravityAgyOrcaAccount
-        : antigravityLegacyOrcaAccount,
-    args: (options) => [...ANTIGRAVITY_AGY_LAUNCH_SPEC.args(options), ...agyOrcaHomeArgs(home)]
+        ? antigravityAgyLoftAccount
+        : antigravityLegacyLoftAccount,
+    args: (options) => [...ANTIGRAVITY_AGY_LAUNCH_SPEC.args(options), ...agyLoftHomeArgs(home)]
   }
 }
 
 export const ANTIGRAVITY_LAUNCH_SPEC = {
   ...ANTIGRAVITY_AGY_LAUNCH_SPEC,
   textTaskHome: (chatHome, folder) =>
-    antigravityChatNamingHome(ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC, chatHome, folder),
+    antigravityChatNamingHome(ANTIGRAVITY_AGY_LOFT_HOME_LAUNCH_SPEC, chatHome, folder),
   hostBackend: {
     spec: ANTIGRAVITY_AGY_LAUNCH_SPEC,
-    pins: (home) => isAntigravityHostAccountHome(home) || antigravityOrcaHomeFolder(home) !== null,
+    pins: (home) => isAntigravityHostAccountHome(home) || antigravityLoftHomeFolder(home) !== null,
     ownLogin: isAntigravityHostAccountHome,
     followsSelectionBeforeFirstTurn: true,
-    specFor: agyOrcaHomeSpec,
-    otherSpecs: [ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC],
+    specFor: agyLoftHomeSpec,
+    otherSpecs: [ANTIGRAVITY_AGY_LOFT_HOME_LAUNCH_SPEC],
     // The saved method alone picks the home, so nothing here waits on agy.
     select: async (input) =>
       antigravityChatRunsOnAgyHome(input.settings.antigravityChatAuth)
         ? antigravityHostAccountHome(input.homePath)
-        : antigravityAgyOrcaAccountHome(input.stateDirectory),
+        : antigravityAgyLoftAccountHome(input.stateDirectory),
     // A key coming or going decides whether key chats and their listings run.
-    selectionRevision: antigravityAgyOrcaHomeRevision,
-    onSelectionChanged: onAntigravityAgyOrcaHomeChanged
+    selectionRevision: antigravityAgyLoftHomeRevision,
+    onSelectionChanged: onAntigravityAgyLoftHomeChanged
   }
 } satisfies AcpLaunchSpec

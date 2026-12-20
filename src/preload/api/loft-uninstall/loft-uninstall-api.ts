@@ -1,13 +1,13 @@
 import type {
-  OrcaUninstallFinishAction,
-  OrcaUninstallPlan,
-  OrcaUninstallRunStepArgs
+  LoftUninstallFinishAction,
+  LoftUninstallPlan,
+  LoftUninstallRunStepArgs
 } from '../../../shared/uninstall/loft-uninstall-types'
 
-export type OrcaUninstallApi = {
+export type LoftUninstallApi = {
   /** Read-only: what the cleanup would change on this machine. */
-  getPlan: () => Promise<OrcaUninstallPlan>
+  getPlan: () => Promise<LoftUninstallPlan>
   /** Runs one step and returns the whole plan with that step's entries updated. */
-  runStep: (args: OrcaUninstallRunStepArgs) => Promise<OrcaUninstallPlan>
-  finish: (action: OrcaUninstallFinishAction) => Promise<void>
+  runStep: (args: LoftUninstallRunStepArgs) => Promise<LoftUninstallPlan>
+  finish: (action: LoftUninstallFinishAction) => Promise<void>
 }

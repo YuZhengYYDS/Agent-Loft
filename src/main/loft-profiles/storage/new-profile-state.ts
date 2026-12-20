@@ -10,12 +10,12 @@ import '../../persistence/profile-state/database/profile-state-database'
 import { isSqliteAvailable } from '../../sqlite/sync-database'
 import { migrateProfileStateToSqlite } from '../../persistence/profile-state/startup/profile-state-migration'
 import {
-  getOrcaProfileDataFile,
-  getOrcaProfileStateDatabaseFile,
+  getLoftProfileDataFile,
+  getLoftProfileStateDatabaseFile,
   getProfileUserDataPath
 } from '../profile-storage-paths'
 
-export function initializeNewOrcaProfileState(
+export function initializeNewLoftProfileState(
   profileId: string,
   telemetry: GlobalSettings['telemetry'],
   userDataPath = getProfileUserDataPath(),
@@ -26,8 +26,8 @@ export function initializeNewOrcaProfileState(
   }
   const admission = acquireProfileStateRuntimeAdmission(userDataPath)
   try {
-    const dataFile = getOrcaProfileDataFile(profileId, userDataPath)
-    const databaseFile = getOrcaProfileStateDatabaseFile(profileId, userDataPath)
+    const dataFile = getLoftProfileDataFile(profileId, userDataPath)
+    const databaseFile = getLoftProfileStateDatabaseFile(profileId, userDataPath)
     if (existsSync(dataFile) || existsSync(databaseFile)) {
       return
     }
@@ -50,7 +50,7 @@ export function initializeNewOrcaProfileState(
       false
     )
     const initialState = createInitialHomeWorkspaceState(
-      cohorts.seedDeleteOrcaChatsWithWorkspace(
+      cohorts.seedDeleteLoftChatsWithWorkspace(
         cohorts.seedWorktreeCardStyle(inheritWorkspaceBoard(initial, creator), undefined),
         undefined
       )

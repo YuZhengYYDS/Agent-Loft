@@ -4,8 +4,8 @@ import type { Plugin } from 'vite'
 import { singleNames } from '../../src/shared/loft-env'
 import {
   AGENT_TEAMS_TEAM_ID_ENV,
-  INHERITED_ORCA_IDENTITY_ENV_KEYS,
-  INHERITED_ORCA_TEAM_ENV_KEYS
+  INHERITED_LOFT_IDENTITY_ENV_KEYS,
+  INHERITED_LOFT_TEAM_ENV_KEYS
 } from '../../src/main/ipc/pty/host-env/inherited-loft-identity-env'
 
 /** Built entries that start children: the desktop/serve main and the terminal daemon. */
@@ -18,14 +18,14 @@ export const HOST_ENTRY_FILE_NAMES: ReadonlySet<string> = new Set([
 const MARKER = '/* orca: drop inherited identity */'
 
 /** Same drop as dropInheritedOrcaIdentityEnv, as the first statement of a built host entry. */
-export function createInheritedOrcaIdentityDropBanner(): string {
+export function createInheritedLoftIdentityDropBanner(): string {
   return `${MARKER}
 ;(() => {
   const env = process.env
   if (env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? env[${JSON.stringify(AGENT_TEAMS_TEAM_ID_ENV)}]) {
-    for (const key of ${JSON.stringify(INHERITED_ORCA_TEAM_ENV_KEYS)}) delete env[key]
+    for (const key of ${JSON.stringify(INHERITED_LOFT_TEAM_ENV_KEYS)}) delete env[key]
   }
-  for (const key of ${JSON.stringify(INHERITED_ORCA_IDENTITY_ENV_KEYS)}) delete env[key]
+  for (const key of ${JSON.stringify(INHERITED_LOFT_IDENTITY_ENV_KEYS)}) delete env[key]
   for (const suffix of ${JSON.stringify(singleNames)}) {
     const primary = 'AGENT_LOFT_' + suffix
     if (env[primary] !== undefined) {
@@ -38,19 +38,19 @@ export function createInheritedOrcaIdentityDropBanner(): string {
 }
 
 /** Whether the drop is the first code `code` runs: only a hashbang or "use strict" may precede it. */
-export function runsInheritedOrcaIdentityDropFirst(code: string): boolean {
+export function runsInheritedLoftIdentityDropFirst(code: string): boolean {
   const head = code.replace(/^#![^\n]*\n/, '').replace(/^\s*(["'])use strict\1;?\s*/, '')
   return head.startsWith(MARKER)
 }
 
 /** Fails the build when a host entry would run anything before the drop. */
-export function createInheritedOrcaIdentityFirstGuardPlugin(): Plugin {
+export function createInheritedLoftIdentityFirstGuardPlugin(): Plugin {
   return {
     name: 'orca-inherited-identity-first-guard',
     generateBundle(_options, bundle) {
       for (const fileName of HOST_ENTRY_FILE_NAMES) {
         const chunk = bundle[fileName]
-        if (chunk?.type === 'chunk' && !runsInheritedOrcaIdentityDropFirst(chunk.code)) {
+        if (chunk?.type === 'chunk' && !runsInheritedLoftIdentityDropFirst(chunk.code)) {
           throw new Error(`${fileName} must drop inherited Orca identity env before anything else`)
         }
       }

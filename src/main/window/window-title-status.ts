@@ -6,7 +6,7 @@ import {
 } from '../../shared/window-ownership/window-claims'
 import { installBotWindowTitleNeedsYouSync } from './bot-window-title-needs-you'
 import { mainI18n, translateMain } from '../i18n/main-i18n'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { mainProcessState } from '../startup/main-process-state'
 import { appWindowByKey, fullAppWindows, onAppWindowsChanged } from './app-window-registry'
 import { ownerOfTab } from './app-window-routing'
@@ -65,7 +65,7 @@ const formatFullWindowBaseTitle = (windowKey: string, ownedTitle: string): strin
     ? 'Agent Loft'
     : translateMain('menu.windowTitleFormat', '{{title}} — Agent Loft', { title: ownedTitle })
 
-export function installWindowTitleStatusSync(runtime: OrcaRuntimeService): { dispose(): void } {
+export function installWindowTitleStatusSync(runtime: LoftRuntimeService): { dispose(): void } {
   const guardedTitleWindows = new WeakSet<BrowserWindow>()
   const preventHtmlTitleOverwrite = (window: BrowserWindow): void => {
     if (window.isDestroyed() || guardedTitleWindows.has(window)) {

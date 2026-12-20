@@ -80,7 +80,7 @@ export function buildBrowserImportSourceOptions(
   return options
 }
 
-export function resolveActiveOrcaProfileAccountEmail(state: {
+export function resolveActiveLoftProfileAccountEmail(state: {
   orcaProfileAuthStatus: { cloud?: { email?: string | null } } | null
   activeOrcaProfileId: string | null
   orcaProfiles: readonly { id: string; cloud?: { email?: string | null } }[]

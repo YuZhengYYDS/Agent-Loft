@@ -9,10 +9,10 @@ import { Worker } from 'node:worker_threads'
 import { runProcessSync } from '@agent-loft/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import {
-  ORCAD_PROFILE_PREFLIGHT_FLAG,
-  parseOrcadProfilePreflight
+  LOFTD_PROFILE_PREFLIGHT_FLAG,
+  parseLoftdProfilePreflight
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-profile-preflight.ts'
-import { ORCAD_SERVER_ENTRY_FILENAME } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
+import { LOFTD_SERVER_ENTRY_FILENAME } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 
 async function initializeFixture(directory, databasePath, profileId) {
@@ -90,7 +90,7 @@ export async function smokeProfileStateWorkers(outDir, { timeoutMs = 30_000, run
     const nonce = randomUUID()
     const result = runProcessSync({
       program: runtimePath,
-      args: [join(outDir, ORCAD_SERVER_ENTRY_FILENAME), ORCAD_PROFILE_PREFLIGHT_FLAG, nonce],
+      args: [join(outDir, LOFTD_SERVER_ENTRY_FILENAME), LOFTD_PROFILE_PREFLIGHT_FLAG, nonce],
       env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' },
       timeoutMs,
       maxOutputBytes: 64 * 1024
@@ -100,7 +100,7 @@ export async function smokeProfileStateWorkers(outDir, { timeoutMs = 30_000, run
         `Packaged profile runtime preflight failed: ${describeProcessFailure(result)}`
       )
     }
-    parseOrcadProfilePreflight(result.stdout, nonce, {
+    parseLoftdProfilePreflight(result.stdout, nonce, {
       runtime: 'node',
       runtimeVersion: NODE_RUNTIME_PIN.version
     })

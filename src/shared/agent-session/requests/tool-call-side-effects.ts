@@ -82,8 +82,8 @@ const READ_PROGRAMS: Record<string, (args: readonly string[]) => boolean> = {
   cd: () => true,
   git: (args) => gitReads(args),
   gh: (args) => ghReads(args),
-  'agent-loft': (args) => orcaReads(args),
-  orca: (args) => orcaReads(args)
+  'agent-loft': (args) => loftReads(args),
+  orca: (args) => loftReads(args)
 }
 
 const GIT_READS = new Set([
@@ -172,7 +172,7 @@ function ghReads(args: readonly string[]): boolean {
 }
 
 /** Orca's own commands that only read, by their leading words. */
-const ORCA_READS: readonly (readonly string[])[] = [
+const LOFT_READS: readonly (readonly string[])[] = [
   ['slack', 'find'],
   ['slack', 'read'],
   ['slack', 'check'],
@@ -200,10 +200,10 @@ const ORCA_READS: readonly (readonly string[])[] = [
   ['orchestration', 'run-list']
 ]
 
-function orcaReads(args: readonly string[]): boolean {
+function loftReads(args: readonly string[]): boolean {
   return (
     !args.some((word) => /^--(join|download|out|offer)/.test(word)) &&
-    ORCA_READS.some((path) => path.every((word, index) => args[index] === word))
+    LOFT_READS.some((path) => path.every((word, index) => args[index] === word))
   )
 }
 

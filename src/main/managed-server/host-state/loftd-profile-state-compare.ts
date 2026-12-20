@@ -22,7 +22,7 @@ function backupIdGlobs(): { uuid: string } {
 const BACKUP_ID = backupIdGlobs()
 
 // Builtins only: this guards rollback and incumbent recovery, and minimal distros ship no awk (#65477).
-export const ORCAD_POSIX_PROFILE_STATE_COMPARE = `
+export const LOFTD_POSIX_PROFILE_STATE_COMPARE = `
 compare_profile_state() (
   # Byte-wise globs, as awk ran under LC_ALL=C.
   LC_ALL=C; export LC_ALL

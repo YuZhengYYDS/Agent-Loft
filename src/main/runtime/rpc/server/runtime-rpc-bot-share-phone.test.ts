@@ -11,9 +11,9 @@ import type { Bot } from '../../../../shared/bot-types'
 import { openBotTeamShareOffer } from '../../../../shared/bots/bot-team-share-seal'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import type { ConnectorCloud } from '../../../connector-cloud/connector-cloud'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import type { BotShareDevice } from './pairing/bot-share-device-store'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoftRuntimeRpcServer } from './runtime-rpc'
 import {
   BotShareProvisionedPhone,
   SharedBotPhoneGrant
@@ -30,7 +30,7 @@ withTeamSharingOn()
 const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64')
 const HASH = 'h'.repeat(43)
 
-class PhoneShareServer extends OrcaRuntimeRpcServer {
+class PhoneShareServer extends LoftRuntimeRpcServer {
   callAs(device: BotShareDevice, method: string, params: unknown): Promise<unknown> {
     return this.callAsBotShareDevice(device, method, params)
   }
@@ -71,7 +71,7 @@ async function fakeCloudCall(
 
 beforeEach(async () => {
   userDataPath = mkdtempSync(join(tmpdir(), 'orca-share-phone-'))
-  const runtime = new OrcaRuntimeService()
+  const runtime = new LoftRuntimeService()
   bot = {
     id: 'bot-1',
     shares: [

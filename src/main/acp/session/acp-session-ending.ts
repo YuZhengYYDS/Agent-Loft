@@ -144,7 +144,7 @@ export function endAcpStructuredSession(
         ? agentSessionFailureFact('hostFault')
         : agentSessionFailureFact('providerExited', detail ? { detail } : {}),
     cause: session.closeRequested ? 'requested-close' : 'unexpected-exit',
-    ...(failureClose !== null && !session.closeRequested ? { closedByOrca: true as const } : {}),
+    ...(failureClose !== null && !session.closeRequested ? { closedByLoft: true as const } : {}),
     fence: session.fence,
     acquisitionGeneration: session.acquisitionGeneration,
     ...(session.endedBeforeAcquire ? { endedBeforeAcquire: true as const } : {}),

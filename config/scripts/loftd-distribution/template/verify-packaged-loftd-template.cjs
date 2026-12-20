@@ -4,14 +4,14 @@ const { basename, join, relative, sep } = require('node:path')
 const {
   ORCAD_MOBILE_WEB_MANIFEST,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_SERVER_TARGET_FILENAME,
+  LOFTD_SERVER_TARGET_FILENAME,
   ORCAD_TEMPLATE_MANIFEST_FILENAME,
   ORCAD_TEMPLATE_TARGETS_DIR,
-  isSafeOrcadPackagedCommonPath,
-  orcadMobileWebAssetFilenames,
-  orcadTemplateCommonFilenames,
-  orcadTemplatePackagedRipgrep,
-  orcadTemplateTargetFilenames
+  isSafeLoftdPackagedCommonPath,
+  loftdMobileWebAssetFilenames,
+  loftdTemplateCommonFilenames,
+  loftdTemplatePackagedRipgrep,
+  loftdTemplateTargetFilenames
 } = require('../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
 const { verifyNativeBinaryFormat } = require('../../native-build/native-binary-format.mjs')
 const {
@@ -19,9 +19,9 @@ const {
   verifyLinuxGlibcFloor
 } = require('../../native-build/linux/verify-linux-glibc-floor.cjs')
 const {
-  isOrcadNativeBinaryArtifact,
-  orcadStandaloneTemplateCommonFilenames,
-  orcadStandaloneTemplateTargetFilenames
+  isLoftdNativeBinaryArtifact,
+  loftdStandaloneTemplateCommonFilenames,
+  loftdStandaloneTemplateTargetFilenames
 } = require('../../../../src/shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts.ts')
 const {
   COMPAT_SERVER_TARGETS,
@@ -119,12 +119,12 @@ function readPackagedCommonPaths(manifest) {
   return hasPackagedCommon ? requireRecord(manifest.packagedCommonPaths, 'packagedCommonPaths') : {}
 }
 
-function resolveOrcadTemplateCommonResourcePath(filename, packagedCommonPaths) {
+function resolveLoftdTemplateCommonResourcePath(filename, packagedCommonPaths) {
   const sharedRel = Object.hasOwn(packagedCommonPaths, filename)
     ? packagedCommonPaths[filename]
     : undefined
   if (sharedRel !== undefined) {
-    if (!isSafeOrcadPackagedCommonPath(sharedRel)) {
+    if (!isSafeLoftdPackagedCommonPath(sharedRel)) {
       throw new Error(
         `[verify-packaged-orcad-template] invalid packagedCommonPaths target for ${filename}: ${String(sharedRel)}`
       )
@@ -134,10 +134,10 @@ function resolveOrcadTemplateCommonResourcePath(filename, packagedCommonPaths) {
   return { resourceRelPath: `orcad-template/${filename}`, isShared: false }
 }
 
-function parseOrcadTemplateTargetManifest(target, value, schemaVersion) {
+function parseLoftdTemplateTargetManifest(target, value, schemaVersion) {
   const targetManifest = requireRecord(value, `${target} manifest`)
   const files = requireRecord(targetManifest.files, `${target} files`)
-  const packagedRipgrep = orcadTemplatePackagedRipgrep(
+  const packagedRipgrep = loftdTemplatePackagedRipgrep(
     schemaVersion,
     target,
     targetManifest.packagedRipgrep
@@ -183,17 +183,17 @@ function parseOrcadTemplateTargetManifest(target, value, schemaVersion) {
 }
 
 /** Returns every `resources/`-relative file path referenced by an `orcad-template.json` manifest. */
-function listOrcadTemplateResourcePaths(manifest) {
+function listLoftdTemplateResourcePaths(manifest) {
   const record = requireRecord(manifest, 'manifest')
   const packagedCommonPaths = readPackagedCommonPaths(record)
   const commonSha256 = requireRecord(record.commonSha256, 'commonSha256')
   const manifestTargets = requireRecord(record.targets, 'targets')
   const paths = new Set([`orcad-template/${ORCAD_TEMPLATE_MANIFEST_FILENAME}`])
   for (const filename of Object.keys(commonSha256)) {
-    paths.add(resolveOrcadTemplateCommonResourcePath(filename, packagedCommonPaths).resourceRelPath)
+    paths.add(resolveLoftdTemplateCommonResourcePath(filename, packagedCommonPaths).resourceRelPath)
   }
   for (const [target, value] of Object.entries(manifestTargets)) {
-    const parsed = parseOrcadTemplateTargetManifest(target, value, record.schemaVersion)
+    const parsed = parseLoftdTemplateTargetManifest(target, value, record.schemaVersion)
     for (const filename of Object.keys(parsed.files)) {
       paths.add(parsed.resolveFileResourcePath(filename))
     }
@@ -214,10 +214,10 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion, s
     packagedBrowser,
     resolveFileResourcePath,
     browserResourcePath
-  } = parseOrcadTemplateTargetManifest(target, value, schemaVersion)
+  } = parseLoftdTemplateTargetManifest(target, value, schemaVersion)
   const expectedFiles = standalone
-    ? orcadStandaloneTemplateTargetFilenames(target)
-    : orcadTemplateTargetFilenames(target)
+    ? loftdStandaloneTemplateTargetFilenames(target)
+    : loftdTemplateTargetFilenames(target)
   requireExactNames(Object.keys(files), expectedFiles, `${target} manifest inventory`)
   const targetDir = join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR, target)
   const [targetPlatform, targetArch, targetLibc] = target.split('-')
@@ -234,16 +234,16 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion, s
       requireSha256(files[filename], `${target} ${filename} checksum`),
       `${target} ${filename}`
     )
-    if (isOrcadNativeBinaryArtifact(filename)) {
+    if (isLoftdNativeBinaryArtifact(filename)) {
       verifyNativeBinaryFormat(filePath, targetPlatform, targetArch, formatOptions)
     }
   }
-  requireContent(join(targetDir, ORCAD_SERVER_TARGET_FILENAME), target, `${target} server target`)
+  requireContent(join(targetDir, LOFTD_SERVER_TARGET_FILENAME), target, `${target} server target`)
   if (standalone) {
-    const orcadExe = targetPlatform === 'win32' ? 'orcad.exe' : 'orcad'
+    const loftdExe = targetPlatform === 'win32' ? 'orcad.exe' : 'orcad'
     requireContent(
       join(targetDir, '.build-hash'),
-      requireSha256(files[orcadExe], `${target} ${orcadExe} checksum`).slice(0, 16),
+      requireSha256(files[loftdExe], `${target} ${loftdExe} checksum`).slice(0, 16),
       `${target} .build-hash`
     )
   } else {
@@ -269,7 +269,7 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion, s
 }
 
 /** `targets` narrows the inventory for a CI-only partial template; packaging checks them all. */
-function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARGETS) {
+function verifyPackagedLoftdTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARGETS) {
   const templateDir = join(resourcesDir, 'orcad-template')
   const manifest = requireRecord(readManifest(templateDir), 'manifest')
   if (![TEMPLATE_SCHEMA_VERSION, 4, 5, 6].includes(manifest.schemaVersion)) {
@@ -292,7 +292,7 @@ function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
   const packagedCommonPaths = readPackagedCommonPaths(manifest)
   const commonSha256 = requireRecord(manifest.commonSha256, 'commonSha256')
   const resolveCommonPath = (filename) => {
-    const { resourceRelPath, isShared } = resolveOrcadTemplateCommonResourcePath(
+    const { resourceRelPath, isShared } = resolveLoftdTemplateCommonResourcePath(
       filename,
       packagedCommonPaths
     )
@@ -309,10 +309,10 @@ function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
     requireSha256(commonSha256[ORCAD_MOBILE_WEB_MANIFEST], `${ORCAD_MOBILE_WEB_MANIFEST} checksum`),
     ORCAD_MOBILE_WEB_MANIFEST
   )
-  const mobileWebAssets = orcadMobileWebAssetFilenames(readFileSync(pageManifest, 'utf8'))
+  const mobileWebAssets = loftdMobileWebAssetFilenames(readFileSync(pageManifest, 'utf8'))
   const commonFilenames = standalone
-    ? orcadStandaloneTemplateCommonFilenames(mobileWebAssets)
-    : orcadTemplateCommonFilenames(mobileWebAssets)
+    ? loftdStandaloneTemplateCommonFilenames(mobileWebAssets)
+    : loftdTemplateCommonFilenames(mobileWebAssets)
   requireExactNames(Object.keys(commonSha256), commonFilenames, 'common manifest inventory')
   const commonSet = new Set(commonFilenames)
   for (const filename of Object.keys(packagedCommonPaths)) {
@@ -391,6 +391,6 @@ function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
 
 module.exports = {
   TEMPLATE_SCHEMA_VERSION,
-  listOrcadTemplateResourcePaths,
-  verifyPackagedOrcadTemplate
+  listLoftdTemplateResourcePaths,
+  verifyPackagedLoftdTemplate
 }

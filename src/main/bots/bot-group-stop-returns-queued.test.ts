@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { BotGroup, BotGroupMessage } from '../../shared/bots/bot-group'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import {
   createQueuedMessageTestRig,
@@ -54,7 +54,7 @@ it('a Stop returns the queued card of a stopped turn and shows its room turn as 
     updateFolderWorkspace: async () => {}
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the group paths here only read these runtime ports.
-  const orca = runtime as unknown as OrcaRuntimeService
+  const orca = runtime as unknown as LoftRuntimeService
   const groups = runtimeBotGroups(orca)
   rig = await createQueuedMessageTestRig({
     agent: 'claude',

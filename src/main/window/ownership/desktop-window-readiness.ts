@@ -1,8 +1,8 @@
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { appWindowByKey } from '../app-window-registry'
 
 export function waitUntilDesktopWindowReady(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   windowKey: string,
   timeoutMs: number
 ): Promise<boolean> {

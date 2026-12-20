@@ -2,21 +2,21 @@ import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folde
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 
-export function toOrcadDestinationRepository(source: Repo): Repo {
+export function toLoftdDestinationRepository(source: Repo): Repo {
   const destination = structuredClone(source)
   delete destination.connectionId
   delete destination.executionHostId
   return destination
 }
 
-export function toOrcadDestinationProjectGroup(source: ProjectGroup): ProjectGroup {
+export function toLoftdDestinationProjectGroup(source: ProjectGroup): ProjectGroup {
   const destination = structuredClone(source)
   destination.connectionId = null
   delete destination.executionHostId
   return destination
 }
 
-export function toOrcadDestinationFolderWorkspace(source: FolderWorkspace): FolderWorkspace {
+export function toLoftdDestinationFolderWorkspace(source: FolderWorkspace): FolderWorkspace {
   const destination = structuredClone(source)
   destination.connectionId = null
   delete destination.executionHostId

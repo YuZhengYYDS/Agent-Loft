@@ -13,7 +13,7 @@ const LINUX_MACHINE_ID_PATH = '/etc/machine-id'
 const LINUX_BOOT_ID_PATH = '/proc/sys/kernel/random/boot_id'
 
 /** Mirrors `orcadStdioBridge(port, 'raw')` for AOT `orcad` binaries without `BUN_BE_BUN=1`. */
-export function runOrcadInternalStdioBridge(portArg: string | undefined): void {
+export function runLoftdInternalStdioBridge(portArg: string | undefined): void {
   const port = Number(portArg)
   if (!Number.isInteger(port) || port <= 0 || port > 65535) {
     process.stderr.write(`Invalid stdio-bridge port: ${String(portArg)}\n`)
@@ -50,7 +50,7 @@ export function runOrcadInternalStdioBridge(portArg: string | undefined): void {
 }
 
 /** Mirrors `readRuntimePid` in `orcad-remote-process-control.ts` without `BUN_BE_BUN=1`. */
-export function runOrcadInternalReadReadinessPid(readinessPath: string | undefined): void {
+export function runLoftdInternalReadReadinessPid(readinessPath: string | undefined): void {
   if (!readinessPath) {
     process.exit(1)
   }
@@ -72,7 +72,7 @@ export function runOrcadInternalReadReadinessPid(readinessPath: string | undefin
 }
 
 /** Mirrors `buildPosixOwnerAdmissionProbeScript` without `BUN_BE_BUN=1`. */
-export function runOrcadInternalOwnerAdmission(ownersJson: string | undefined): void {
+export function runLoftdInternalOwnerAdmission(ownersJson: string | undefined): void {
   let owners: { name: string; path: string }[]
   try {
     owners = JSON.parse(ownersJson ?? '[]')

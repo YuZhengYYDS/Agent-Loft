@@ -1,21 +1,21 @@
 import { agentCliPolicy, type AgentCliPolicy } from '../../../shared/updater/agent-cli-update-mode'
-import type { OrcaCloudCapabilities } from '../../../shared/loft-profiles/loft-cloud-capabilities'
+import type { LoftCloudCapabilities } from '../../../shared/loft-profiles/loft-cloud-capabilities'
 import {
   managesUpdates,
   getGoverningTeamCapabilities,
-  type OrcaCloudTeamFeatureFlag
+  type LoftCloudTeamFeatureFlag
 } from '../../../shared/loft-profiles/loft-cloud-team-policy'
-import type { OrcaManagedAuthGateState } from '../../../shared/loft-profiles/loft-managed-policy'
+import type { LoftManagedAuthGateState } from '../../../shared/loft-profiles/loft-managed-policy'
 import { evaluateManagedAuthGate } from '../../../shared/loft-profiles/loft-managed-auth-gate'
-import type { OrcaProfileSummary } from '../../../shared/loft-profiles/loft-profiles'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
+import type { LoftProfileSummary } from '../../../shared/loft-profiles/loft-profiles'
+import type { LoftCloudSession } from '../cloud-session/profile-cloud-session-store'
 import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
 
 type ActiveTeamProfile = {
   root: string
-  profile: OrcaProfileSummary
-  session: Pick<OrcaCloudSession, 'identity' | 'capabilities' | 'organizations'> | undefined
+  profile: LoftProfileSummary
+  session: Pick<LoftCloudSession, 'identity' | 'capabilities' | 'organizations'> | undefined
   sessionRevision: number
 }
 
@@ -30,11 +30,11 @@ function getActiveCloudSession(): ActiveTeamProfile['session'] {
 }
 
 /** The active profile's authenticated account, fenced by the session owner's clear. */
-export function getActiveOrcaSessionAccount(): string | null {
+export function getActiveLoftSessionAccount(): string | null {
   return getActiveCloudSession() ? (active?.profile.cloud?.userId ?? null) : null
 }
 
-export function getActiveTeamCapabilities(): OrcaCloudCapabilities | undefined {
+export function getActiveTeamCapabilities(): LoftCloudCapabilities | undefined {
   return getGoverningTeamCapabilities(getActiveCloudSession()?.capabilities)
 }
 
@@ -143,8 +143,8 @@ function publishChange(previous: string, reset = false) {
 
 export function initializeActiveTeamProfile(
   root: string,
-  profile: OrcaProfileSummary
-): (session: OrcaCloudSession | undefined) => void {
+  profile: LoftProfileSummary
+): (session: LoftCloudSession | undefined) => void {
   const candidate: ActiveTeamProfile = { root, profile, session: undefined, sessionRevision: 0 }
   active = candidate
   publishChange('', true)
@@ -155,7 +155,7 @@ export function initializeActiveTeamProfile(
   }
 }
 
-export function observeActiveTeamProfile(root: string, profile: OrcaProfileSummary): void {
+export function observeActiveTeamProfile(root: string, profile: LoftProfileSummary): void {
   if (active?.root !== root) {
     return
   }
@@ -171,7 +171,7 @@ export function observeActiveTeamProfile(root: string, profile: OrcaProfileSumma
 export function observeActiveTeamSession(
   root: string,
   profileId: string,
-  session: OrcaCloudSession | undefined
+  session: LoftCloudSession | undefined
 ): void {
   if (active?.root !== root || active.profile.id !== profileId) {
     return
@@ -208,7 +208,7 @@ export function onTeamCapabilitiesInvalidated(listener: () => void): () => void 
   }
 }
 
-export function getActiveManagedAuthGate(now = Date.now()): OrcaManagedAuthGateState | undefined {
+export function getActiveManagedAuthGate(now = Date.now()): LoftManagedAuthGateState | undefined {
   const loadState = getManagedPolicyState()
   if (loadState.status === 'none') {
     return undefined
@@ -244,7 +244,7 @@ export function getActiveManagedOfflineGraceExpiryAt(now = Date.now()): number |
   return refreshedAt + gate.offlineGraceHours * 60 * 60 * 1000
 }
 
-export function isTeamFeatureBlocked(flag: OrcaCloudTeamFeatureFlag): boolean {
+export function isTeamFeatureBlocked(flag: LoftCloudTeamFeatureFlag): boolean {
   if (isActiveManagedAuthBlocked()) {
     return true
   }
@@ -252,7 +252,7 @@ export function isTeamFeatureBlocked(flag: OrcaCloudTeamFeatureFlag): boolean {
 }
 
 export function onTeamFeatureBlockChanged(
-  flag: OrcaCloudTeamFeatureFlag,
+  flag: LoftCloudTeamFeatureFlag,
   listener: (blocked: boolean) => void
 ): () => void {
   let blocked = isTeamFeatureBlocked(flag)

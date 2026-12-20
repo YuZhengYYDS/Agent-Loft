@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { setPluginHookRunner } from '../../../../plugins/hooks/plugin-hook-dispatch'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../../../terminal/layout/bind-first-pane.test-fixture'
 import { parseAntigravityPermissionPrompt } from '../../../terminal/wait/antigravity-permission-prompt'
@@ -61,7 +61,7 @@ async function setupRuntimeApprovalWorker(options: {
   promptOutput: string
   onWrite?: (data: string) => void
 }) {
-  const runtime = new OrcaRuntimeService(partialRuntimeStore({}))
+  const runtime = new LoftRuntimeService(partialRuntimeStore({}))
   const database = new OrchestrationDb(':memory:')
   db = database
   runtime.setOrchestrationDb(database)

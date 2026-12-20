@@ -154,30 +154,30 @@ def rename_workspace_packages(resources: Path, core: Path) -> None:
 _BUILD = """
 import { join } from 'node:path'
 import { build } from 'esbuild'
-import { buildOrcadEntry, buildOrcadCli, buildOrcadLauncher, orcadChildOutputFilename,
-  ORCAD_BUNDLE_PLUGINS, ORCAD_COMMONJS_MODULE_OPTIONS, ORCAD_CHILD_ENTRY_POINTS,
-  ORCAD_SERVER_BUILD_TARGET, ORCAD_EXTERNAL_MODULES }
+import { buildLoftdEntry, buildLoftdCli, buildLoftdLauncher, loftdChildOutputFilename,
+  LOFTD_BUNDLE_PLUGINS, LOFTD_COMMONJS_MODULE_OPTIONS, LOFTD_CHILD_ENTRY_POINTS,
+  LOFTD_SERVER_BUILD_TARGET, LOFTD_EXTERNAL_MODULES }
   from './config/scripts/loftd-distribution/server-bundle/loftd-entry-build.mjs'
 const [out] = process.argv.slice(1)
 if (process.versions.node.split('.')[0] !== '24') throw Error('Node 24 required')
-const result = await buildOrcadEntry(join(out, 'orcad-server.js'))
+const result = await buildLoftdEntry(join(out, 'orcad-server.js'))
 const inputs = Object.keys(result.metafile.inputs)
 if (!inputs.includes('src/shared/loft-local-only.ts') ||
     inputs.some(name => name.includes('posthog-node/') || name.endsWith('/posthog-transport.ts'))) {
   throw Error('Unexpected cloud dependencies in server build')
 }
-await buildOrcadLauncher(join(out, 'orcad.js'))
-await buildOrcadCli(join(out, 'out/cli/index.js'))
+await buildLoftdLauncher(join(out, 'orcad.js'))
+await buildLoftdCli(join(out, 'out/cli/index.js'))
 // Same flat child entry points and target options as build-orcad.mjs.
 // daemonRelay is a standalone-only extra, absent from the schema-5 template.
-for (const [key, entry] of Object.entries(ORCAD_CHILD_ENTRY_POINTS)) {
+for (const [key, entry] of Object.entries(LOFTD_CHILD_ENTRY_POINTS)) {
   if (key === 'daemonRelay') continue
   await build({
-    ...ORCAD_COMMONJS_MODULE_OPTIONS, entryPoints: [entry], bundle: true,
-    platform: 'node', target: ORCAD_SERVER_BUILD_TARGET, format: 'cjs',
-    outfile: join(out, orcadChildOutputFilename(entry)),
-    external: ORCAD_EXTERNAL_MODULES, plugins: ORCAD_BUNDLE_PLUGINS, minify: true,
-    define: {...ORCAD_COMMONJS_MODULE_OPTIONS.define, 'process.env.NODE_ENV': '"production"'}
+    ...LOFTD_COMMONJS_MODULE_OPTIONS, entryPoints: [entry], bundle: true,
+    platform: 'node', target: LOFTD_SERVER_BUILD_TARGET, format: 'cjs',
+    outfile: join(out, loftdChildOutputFilename(entry)),
+    external: LOFTD_EXTERNAL_MODULES, plugins: LOFTD_BUNDLE_PLUGINS, minify: true,
+    define: {...LOFTD_COMMONJS_MODULE_OPTIONS.define, 'process.env.NODE_ENV': '"production"'}
   })
 }
 """
@@ -189,22 +189,22 @@ const assert = require('node:assert/strict')
 const {readdirSync, existsSync} = require('node:fs')
 const {join} = require('node:path')
 const {SERVER_TARGETS, COMPAT_SERVER_TARGETS} = require('./src/shared/node-runtime/node-runtime-pin.ts')
-const {orcadTemplateCommonFilenames, orcadTemplateTargetFilenames} =
+const {loftdTemplateCommonFilenames, loftdTemplateTargetFilenames} =
   require('./src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
-const {materializeOrcadArtifact} = require('./src/main/loftd/artifact-slots/loftd-artifact-materializer.ts')
+const {materializeLoftdArtifact} = require('./src/main/loftd/artifact-slots/loftd-artifact-materializer.ts')
 const [templateDir, cacheRoot] = process.argv.slice(1)
 const manifest = require(join(templateDir, 'orcad-template.json'))
 const targets = [...SERVER_TARGETS, ...COMPAT_SERVER_TARGETS].sort()
 assert.deepEqual(Object.keys(manifest.targets).sort(), targets)
 assert.deepEqual(readdirSync(join(templateDir,'targets')).sort(), targets)
-assert.deepEqual(Object.keys(manifest.commonSha256).sort(), orcadTemplateCommonFilenames([]).sort())
+assert.deepEqual(Object.keys(manifest.commonSha256).sort(), loftdTemplateCommonFilenames([]).sort())
 for (const key of Object.keys(manifest.packagedCommonPaths)) {
   assert.ok(!existsSync(join(templateDir, key)), 'duplicate shared file ' + key)
 }
 async function check() {
   for (const target of targets) {
-    assert.deepEqual(Object.keys(manifest.targets[target].files).sort(), orcadTemplateTargetFilenames(target).sort())
-    const slot = await materializeOrcadArtifact(target, {templateDir, cacheRoot})
+    assert.deepEqual(Object.keys(manifest.targets[target].files).sort(), loftdTemplateTargetFilenames(target).sort())
+    const slot = await materializeLoftdArtifact(target, {templateDir, cacheRoot})
     assert.ok(!existsSync(join(slot,'out/mobile-web')))
   }
 }

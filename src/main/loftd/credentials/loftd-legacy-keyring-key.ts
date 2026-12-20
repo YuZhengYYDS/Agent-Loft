@@ -7,8 +7,8 @@ const SERVICE = LEGACY_HEADLESS_SECRET_STORE_SERVICE
 // Locked keychains must not hang startup.
 const KEYRING_TIMEOUT_MS = 5_000
 
-export type OrcadLegacyKeyLookup = { key: string } | { failure: string }
-export type OrcadLegacyKeyringReader = (account: string) => Promise<OrcadLegacyKeyLookup>
+export type LoftdLegacyKeyLookup = { key: string } | { failure: string }
+export type LoftdLegacyKeyringReader = (account: string) => Promise<LoftdLegacyKeyLookup>
 
 function lookupArgv(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): [string, string[]] | null {
   if (platform === 'darwin') {
@@ -20,11 +20,11 @@ function lookupArgv(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): [string,
     : null
 }
 
-export function resolveOrcadLegacyKeyringReader(
+export function resolveLoftdLegacyKeyringReader(
   platform: NodeJS.Platform = process.platform,
   env: NodeJS.ProcessEnv = process.env,
   runner: (spec: ProcessSpec) => Promise<ProcessResult> = runProcess
-): OrcadLegacyKeyringReader | null {
+): LoftdLegacyKeyringReader | null {
   const argv = lookupArgv(platform, env)
   if (!argv) {
     return null

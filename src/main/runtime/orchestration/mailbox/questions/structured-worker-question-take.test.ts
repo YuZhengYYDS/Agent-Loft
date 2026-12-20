@@ -5,11 +5,11 @@ import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
 import { callerMailTaker, getQuestionTaker } from '../../db/messages/mail-taker'
 import { sessionPartyFromWorkerIdentity } from '../../addressing/orchestration-party'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { reconcileQuestions } from './question-reconcile'
 import { readQuestionPartyFacts, type QuestionPartyReads } from './question-party-facts'
 
-const LEAD = testOrcaSessionId('00000000-0000-4000-8000-0000000000a1')
+const LEAD = testLoftSessionId('00000000-0000-4000-8000-0000000000a1')
 
 describe('a question a chat-mode worker takes by checking mail', () => {
   let db: OrchestrationDb

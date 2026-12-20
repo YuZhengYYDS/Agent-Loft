@@ -19,7 +19,7 @@ vi.mock('../../provider-relay/app-provider-relays', () => ({
   providerRelayDetachesSettled: detachesSettled
 }))
 
-import { stopOrcadStructuredAgentSessions } from './loftd-lifecycle'
+import { stopLoftdStructuredAgentSessions } from './loftd-lifecycle'
 
 describe('stopOrcadStructuredAgentSessions', () => {
   it('begins relay quit before stopping the runtime and drains detaches even if runtime shutdown throws', async () => {
@@ -39,7 +39,7 @@ describe('stopOrcadStructuredAgentSessions', () => {
       })
     })
 
-    const run = stopOrcadStructuredAgentSessions()
+    const run = stopLoftdStructuredAgentSessions()
     await vi.waitFor(() => expect(order).toContain('detachesSettled:start'))
     expect(order).toEqual(['trigger:quit', 'beginQuit', 'stopRuntime', 'detachesSettled:start'])
 

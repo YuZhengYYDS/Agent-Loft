@@ -73,7 +73,7 @@ vi.mock('../../shared/remote-runtime/host-store/runtime-environment-store', () =
     { id: 'old-pc', name: 'Old PC' },
     { id: 'laptop', name: 'Laptop' },
     { id: 'vm', name: 'Recipe VM', source: 'ephemeral-vm' },
-    { id: 'box', name: 'Managed box', orcadDeployment: { kind: 'ssh' } }
+    { id: 'box', name: 'Managed box', loftdDeployment: { kind: 'ssh' } }
   ]
 }))
 

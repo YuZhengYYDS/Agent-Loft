@@ -17,7 +17,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { markCodexProjectTrusted } from '../../../agent-launch/trust/agent-trust-presets'
-import { removeOrcaCreatedProjectTrustEntries } from './codex-project-trust-worker-client'
+import { removeLoftCreatedProjectTrustEntries } from './codex-project-trust-worker-client'
 import type * as TomlAtomicWrite from '../../configuration/toml/config-toml-atomic-write'
 
 // Runs just before each config publication, between the grant's read and its write.
@@ -87,14 +87,14 @@ describe('Orca-created project trust lifecycle', () => {
     await markCodexProjectTrusted(OTHER, [managedConfigPath])
     expect(readFileSync(managedConfigPath, 'utf-8')).toContain(`[projects."${PROJECT}"]`)
 
-    await removeOrcaCreatedProjectTrustEntries(PROJECT)
+    await removeLoftCreatedProjectTrustEntries(PROJECT)
 
     for (const configPath of [managedConfigPath, accountConfigPath]) {
       expect(readFileSync(configPath, 'utf-8')).not.toContain(`[projects."${PROJECT}"]`)
     }
     expect(readFileSync(managedConfigPath, 'utf-8')).toContain(`[projects."${OTHER}"]`)
     // The record was forgotten, so removing again cannot touch surviving entries.
-    await removeOrcaCreatedProjectTrustEntries(PROJECT)
+    await removeLoftCreatedProjectTrustEntries(PROJECT)
     expect(readFileSync(managedConfigPath, 'utf-8')).toContain(`[projects."${OTHER}"]`)
   })
 
@@ -107,7 +107,7 @@ describe('Orca-created project trust lifecycle', () => {
     await markCodexProjectTrusted(PROJECT, [managedConfigPath])
 
     // …but the worktree removal must not delete the pre-existing tables.
-    await removeOrcaCreatedProjectTrustEntries(PROJECT)
+    await removeLoftCreatedProjectTrustEntries(PROJECT)
 
     expect(readFileSync(managedConfigPath, 'utf-8')).toBe(
       [`[projects."${PROJECT}"]`, 'trust_level = "trusted"', ''].join('\n')
@@ -127,11 +127,11 @@ describe('Orca-created project trust lifecycle', () => {
     ].join('\n')
     writeFileSync(managedConfigPath, replacement)
 
-    await removeOrcaCreatedProjectTrustEntries(PROJECT)
+    await removeLoftCreatedProjectTrustEntries(PROJECT)
 
     expect(readFileSync(managedConfigPath, 'utf-8')).toBe(replacement)
     // The spent record is dropped, so a later pass cannot delete the user's table either.
-    await removeOrcaCreatedProjectTrustEntries(PROJECT)
+    await removeLoftCreatedProjectTrustEntries(PROJECT)
     expect(readFileSync(managedConfigPath, 'utf-8')).toBe(replacement)
   })
 
@@ -201,7 +201,7 @@ describe('Orca-created project trust lifecycle', () => {
     )
 
     await Promise.all([
-      ...Array.from({ length: 6 }, (_, i) => removeOrcaCreatedProjectTrustEntries(project(i))),
+      ...Array.from({ length: 6 }, (_, i) => removeLoftCreatedProjectTrustEntries(project(i))),
       ...Array.from({ length: 6 }, (_, i) => markCodexProjectTrusted(project(12 + i), configs))
     ])
 
@@ -246,7 +246,7 @@ describe('Orca-created project trust lifecycle', () => {
     expect(Object.keys(ledgerWhenSystemPublished ?? {}).sort()).toEqual(
       [managedConfigPath, systemConfigPath].sort()
     )
-    await removeOrcaCreatedProjectTrustEntries(PROJECT)
+    await removeLoftCreatedProjectTrustEntries(PROJECT)
     for (const configPath of [managedConfigPath, systemConfigPath]) {
       expect(readFileSync(configPath, 'utf-8')).not.toContain(`[projects."${PROJECT}"]`)
     }
@@ -291,7 +291,7 @@ describe('Orca-created project trust lifecycle', () => {
       }
       expect(Object.keys(readLedger())).toEqual([managedConfigPath])
 
-      await removeOrcaCreatedProjectTrustEntries(PROJECT)
+      await removeLoftCreatedProjectTrustEntries(PROJECT)
       expect(readFileSync(managedConfigPath, 'utf-8')).not.toContain(`[projects."${PROJECT}"]`)
     }
   )

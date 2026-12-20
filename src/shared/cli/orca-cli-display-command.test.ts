@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ORCA_CLI_SHELL_LAUNCHER, orcaCliDisplayToolInput } from './orca-cli-display-command'
+import { ORCA_CLI_SHELL_LAUNCHER, loftCliDisplayToolInput } from './orca-cli-display-command'
 
 const launcher = ORCA_CLI_SHELL_LAUNCHER
 
@@ -28,17 +28,17 @@ describe('orcaCliDisplayToolInput', () => {
     ['quoted argument', `echo "x; ${launcher} y"`, `echo "x; ${launcher} y"`],
     ['unclosed quote', `echo 'a; ${launcher} b`, `echo 'a; ${launcher} b`]
   ])('%s', (_case, input, expected) => {
-    expect(orcaCliDisplayToolInput('Bash', input)).toBe(expected)
+    expect(loftCliDisplayToolInput('Bash', input)).toBe(expected)
   })
 
   it('rewrites only for shell tools', () => {
-    expect(orcaCliDisplayToolInput('Grep', `${launcher} bot`)).toBe(`${launcher} bot`)
-    expect(orcaCliDisplayToolInput('exec_command', `${launcher} bot`)).toBe('agent-loft bot')
+    expect(loftCliDisplayToolInput('Grep', `${launcher} bot`)).toBe(`${launcher} bot`)
+    expect(loftCliDisplayToolInput('exec_command', `${launcher} bot`)).toBe('agent-loft bot')
   })
 })
 
 it('reads the old launcher only in executable positions', () => {
   const old = '"${ORCA_CLI_COMMAND:-orca}"'
-  expect(orcaCliDisplayToolInput('Bash', `echo '${old}'; ${old} bot list`))
+  expect(loftCliDisplayToolInput('Bash', `echo '${old}'; ${old} bot list`))
     .toBe(`echo '${old}'; agent-loft bot list`)
 })

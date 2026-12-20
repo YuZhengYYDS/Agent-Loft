@@ -1,12 +1,12 @@
-import type { OrcadProfileStateAuthoritySelection } from '../../../shared/remote-runtime/loftd-distribution/loftd-health-types'
+import type { LoftdProfileStateAuthoritySelection } from '../../../shared/remote-runtime/loftd-distribution/loftd-health-types'
 
 /** Exclude paths, profile IDs and serialized state from fleet telemetry. */
-export type { OrcadProfileStateAuthoritySelection }
+export type { LoftdProfileStateAuthoritySelection }
 
-type OrcadProfileStateTelemetrySink = (line: string) => void
+type LoftdProfileStateTelemetrySink = (line: string) => void
 
-export function formatOrcadProfileStateAuthoritySelected(
-  selection: OrcadProfileStateAuthoritySelection
+export function formatLoftdProfileStateAuthoritySelected(
+  selection: LoftdProfileStateAuthoritySelection
 ): string {
   // Select fields explicitly so structural typing cannot leak extra runtime data.
   return `[orcad-telemetry] ${JSON.stringify({
@@ -20,11 +20,11 @@ export function formatOrcadProfileStateAuthoritySelected(
 }
 
 /** Use stderr without desktop dependencies; telemetry failures must not block serving. */
-export function emitOrcadProfileStateAuthoritySelected(
-  selection: OrcadProfileStateAuthoritySelection,
-  sink: OrcadProfileStateTelemetrySink = (line) => console.error(line)
+export function emitLoftdProfileStateAuthoritySelected(
+  selection: LoftdProfileStateAuthoritySelection,
+  sink: LoftdProfileStateTelemetrySink = (line) => console.error(line)
 ): void {
   try {
-    sink(formatOrcadProfileStateAuthoritySelected(selection))
+    sink(formatLoftdProfileStateAuthoritySelected(selection))
   } catch {}
 }

@@ -209,6 +209,6 @@ export function expectedWindowProvider(
     ...(request.startupCommandDelivery
       ? { startupCommandDelivery: request.startupCommandDelivery }
       : {}),
-    orcaEnv: IDENTITY_ENV_KEYS.filter((key) => key in env)
+    loftEnv: IDENTITY_ENV_KEYS.filter((key) => key in env)
   }
 }

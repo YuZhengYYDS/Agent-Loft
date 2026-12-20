@@ -3,11 +3,11 @@ import { delimiter, dirname, join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { readInheritedPath } from '../../ipc/pty/host-env/path'
 import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-merge'
-import { ensureLinuxTerminalOrcaCliShimDir } from './linux-terminal-orca-cli-shim'
+import { ensureLinuxTerminalLoftCliShimDir } from './linux-terminal-orca-cli-shim'
 import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 
-export type OrcaCliChildPathOptions = {
+export type LoftCliChildPathOptions = {
   isPackaged: boolean
   userDataPath: string
   resourcesPath?: string | null
@@ -16,9 +16,9 @@ export type OrcaCliChildPathOptions = {
 }
 
 /** Return the launcher path so children can bypass login shells that reorder PATH; null if unavailable. */
-export function prependOrcaCliDirToChildPath(
+export function prependLoftCliDirToChildPath(
   env: Record<string, string>,
-  opts: OrcaCliChildPathOptions
+  opts: LoftCliChildPathOptions
 ): string | null {
   const platform = opts.platform ?? process.platform
   delete env.AGENT_LOFT_CLI_BIN_DIR
@@ -53,7 +53,7 @@ export function prependOrcaCliDirToChildPath(
     return join(devCliBin, platform === 'win32' ? `${DEV_COMMAND_NAME}.cmd` : DEV_COMMAND_NAME)
   } else if (platform === 'linux') {
     // Managed children need bare `orca` to reach the CLI instead of GNOME's screen reader.
-    const shimDir = ensureLinuxTerminalOrcaCliShimDir({ userDataPath: opts.userDataPath })
+    const shimDir = ensureLinuxTerminalLoftCliShimDir({ userDataPath: opts.userDataPath })
     if (shimDir) {
       env.AGENT_LOFT_CLI_BIN_DIR = env.ORCA_CLI_BIN_DIR = shimDir
       const inheritedEntries = readInheritedPath(env, platform)

@@ -17,7 +17,7 @@ export function nativeChatUsageLimitNoticeBlock(
   if (
     block === undefined ||
     block !== message.blocks[0] ||
-    block.orcaStop !== undefined ||
+    block.loftStop !== undefined ||
     readWholeAgentSessionFailureFact(block.failure)?.kind !== 'usageLimitReached'
   ) {
     return null

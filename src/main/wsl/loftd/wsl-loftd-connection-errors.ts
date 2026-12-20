@@ -1,13 +1,13 @@
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
-import type { WslOrcadLaunch } from './wsl-loftd-launch-contract'
+import type { WslLoftdLaunch } from './wsl-loftd-launch-contract'
 import { confirmsRunning } from './wsl-loftd-liveness-evidence'
 
-type WslOrcadDeferredLaunch = Extract<WslOrcadLaunch, { outcome: 'deferred' }>
+type WslLoftdDeferredLaunch = Extract<WslLoftdLaunch, { outcome: 'deferred' }>
 
 /** orcad installed an update it may not activate yet (live terminals); nothing is listening. */
-export class WslOrcadLaunchDeferredError extends Error {
-  constructor(readonly launch: WslOrcadDeferredLaunch) {
+export class WslLoftdLaunchDeferredError extends Error {
+  constructor(readonly launch: WslLoftdDeferredLaunch) {
     super(launch.reason)
     this.name = 'WslOrcadLaunchDeferredError'
   }
@@ -41,7 +41,7 @@ export function requireConfirmedRunning(running: WslRunningDistrosRead, distro: 
   return confirmsRunning(running, wslDistroHolderKey(distro))
 }
 
-export class WslOrcadConnectionSupersededError extends Error {
+export class WslLoftdConnectionSupersededError extends Error {
   constructor(distro: string) {
     super(`The connection to the WSL distro ${distro} was closed while it was being opened.`)
     this.name = 'WslOrcadConnectionSupersededError'
@@ -60,7 +60,7 @@ export async function assertWslDistroMayStart(
   const running = await requireRunning(distro)
   // A close during the read supersedes this connect before it deploys anything.
   if (!isCurrent()) {
-    throw new WslOrcadConnectionSupersededError(distro)
+    throw new WslLoftdConnectionSupersededError(distro)
   }
   if (!running) {
     throw new WslDistroNotRunningError(distro)
@@ -68,7 +68,7 @@ export async function assertWslDistroMayStart(
 }
 
 /** A launch connect (#49559) found no server installed: only the user's own Connect installs one. */
-export class WslOrcadNotInstalledError extends Error {
+export class WslLoftdNotInstalledError extends Error {
   constructor(distro: string) {
     super(`Agent Loft's server isn't installed in ${distro}; connect it to install it.`)
     this.name = 'WslOrcadNotInstalledError'
@@ -87,7 +87,7 @@ export function joinUnlessRefused<T>(
   return requireInstalled
     ? pending
     : pending.catch((error: unknown) => {
-        if (error instanceof WslOrcadNotInstalledError) {
+        if (error instanceof WslLoftdNotInstalledError) {
           return connectOwn()
         }
         throw error
@@ -104,8 +104,8 @@ export function isNoBootRefusal(error: unknown): boolean {
 /** Failures the connection's status must not report as `failed`: liveness owns those verdicts. */
 export function isQuietConnectFailure(error: unknown): boolean {
   return (
-    error instanceof WslOrcadConnectionSupersededError ||
-    error instanceof WslOrcadNotInstalledError ||
+    error instanceof WslLoftdConnectionSupersededError ||
+    error instanceof WslLoftdNotInstalledError ||
     isNoBootRefusal(error)
   )
 }

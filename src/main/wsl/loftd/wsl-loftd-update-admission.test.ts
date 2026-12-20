@@ -6,7 +6,7 @@ const host = vi.hoisted((): { stopped: boolean; wakeError: Error | null } => ({
   wakeError: null
 }))
 vi.mock('../../managed-server/activation/loftd-running-version-adoption', () => ({
-  adoptRunningOrcadVersion: async () => {
+  adoptRunningLoftdVersion: async () => {
     throw host.wakeError
   }
 }))
@@ -15,27 +15,27 @@ vi.mock('../../managed-server/activation/loftd-recovery-slot', async (importOrig
   slotProvenStopped: async () => host.stopped
 }))
 vi.mock('../../managed-server/activation/loftd-activation-record-store', () => ({
-  readOrcadActivationRecord: async () => record
+  readLoftdActivationRecord: async () => record
 }))
 
-import { admitWslOrcadUpdate } from './wsl-loftd-update-admission'
-import { OrcadLaunchReadinessError } from '../../managed-server/activation/loftd-active-readiness'
-import { emptyOrcadActivationRecord } from '../../managed-server/activation/loftd-activation-record'
+import { admitWslLoftdUpdate } from './wsl-loftd-update-admission'
+import { LoftdLaunchReadinessError } from '../../managed-server/activation/loftd-active-readiness'
+import { emptyLoftdActivationRecord } from '../../managed-server/activation/loftd-activation-record'
 import {
-  clearOrcadUpdateFailedThisLaunch,
-  recordOrcadUpdateFailedThisLaunch
+  clearLoftdUpdateFailedThisLaunch,
+  recordLoftdUpdateFailedThisLaunch
 } from '../../managed-server/lifecycle/loftd-managed-update-failure-memory'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 const record = {
-  ...emptyOrcadActivationRecord(),
+  ...emptyLoftdActivationRecord(),
   active: '0.1.0+old',
   activatedAt: '2026-11-01T00:00:00.000Z'
 }
 const failureHost = { kind: 'wsl', id: 'wsl:ubuntu' } as const
 
 function admit() {
-  return admitWslOrcadUpdate({
+  return admitWslLoftdUpdate({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked wake and stop proof never use the transport.
     slot: { host: getRemoteHostPlatform('linux-x64'), remoteHome: '/home/u' } as never,
     record,
@@ -47,25 +47,25 @@ function admit() {
 }
 
 afterEach(() => {
-  clearOrcadUpdateFailedThisLaunch(failureHost)
+  clearLoftdUpdateFailedThisLaunch(failureHost)
 })
 
 // A failed update this launch skips the update and wakes the incumbent to keep serving; it may be unstartable (#52171).
 describe('admitting a skipped update whose incumbent cannot start', () => {
-  const readinessFailure = new OrcadLaunchReadinessError(
+  const readinessFailure = new LoftdLaunchReadinessError(
     'exited',
     'orcad 0.1.0+old failed its readiness check: The Orca server does not match its launcher'
   )
 
   it('deploys when the incumbent is proven stopped, so the update re-plans', async () => {
-    recordOrcadUpdateFailedThisLaunch(failureHost, { code: 'x', reason: 'earlier failure' })
+    recordLoftdUpdateFailedThisLaunch(failureHost, { code: 'x', reason: 'earlier failure' })
     host.wakeError = readinessFailure
     host.stopped = true
     await expect(admit()).resolves.toMatchObject({ action: 'deploy', record })
   })
 
   it('still fails when the incumbent may be running', async () => {
-    recordOrcadUpdateFailedThisLaunch(failureHost, { code: 'x', reason: 'earlier failure' })
+    recordLoftdUpdateFailedThisLaunch(failureHost, { code: 'x', reason: 'earlier failure' })
     host.wakeError = readinessFailure
     host.stopped = false
     await expect(admit()).rejects.toBe(readinessFailure)

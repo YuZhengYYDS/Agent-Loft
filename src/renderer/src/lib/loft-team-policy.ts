@@ -1,11 +1,11 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
-  isOrcaCloudTeamFeatureBlocked,
-  type OrcaCloudTeamFeatureFlag
+  isLoftCloudTeamFeatureBlocked,
+  type LoftCloudTeamFeatureFlag
 } from '../../../shared/loft-profiles/loft-cloud-team-policy'
 
-export function useOrcaTeamFeatureBlocked(flag: OrcaCloudTeamFeatureFlag): boolean {
+export function useLoftTeamFeatureBlocked(flag: LoftCloudTeamFeatureFlag): boolean {
   return useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    isOrcaCloudTeamFeatureBlocked(orcaProfileAuthStatus, flag)
+    isLoftCloudTeamFeatureBlocked(orcaProfileAuthStatus, flag)
   )
 }

@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { OrcaHookTrustKind } from '../../../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
+import type { LoftHookTrustKind } from '../../../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -25,16 +25,16 @@ import {
 } from './loft-yaml-trust-copy'
 import { appStoreActions } from '@/store/actions'
 
-type ScriptKind = OrcaHookTrustKind
+type ScriptKind = LoftHookTrustKind
 
-const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
+const LoftYamlTrustDialog = React.memo(function LoftYamlTrustDialog() {
   const t = useTranslate()
   useUiLanguageRevision()
   const activeModal = useAppStoreKey('activeModal')
   const modalData = useAppStoreKey('modalData')
   const closeModal = appStoreActions.closeModal
-  const markOrcaHookScriptConfirmed = appStoreActions.markOrcaHookScriptConfirmed
-  const markOrcaHookRepoAlwaysTrusted = appStoreActions.markOrcaHookRepoAlwaysTrusted
+  const markLoftHookScriptConfirmed = appStoreActions.markLoftHookScriptConfirmed
+  const markLoftHookRepoAlwaysTrusted = appStoreActions.markLoftHookRepoAlwaysTrusted
 
   const isOpen = activeModal === 'confirm-orca-yaml-hooks'
   const repoId = typeof modalData.repoId === 'string' ? modalData.repoId : ''
@@ -75,10 +75,10 @@ const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
     (decision: 'run' | 'trust' | 'skip') => {
       if (decision !== 'skip' && repoId) {
         if (versionOnly && contentHash) {
-          markOrcaHookScriptConfirmed(repoId, scriptKind, contentHash)
+          markLoftHookScriptConfirmed(repoId, scriptKind, contentHash)
         }
         if (decision === 'trust') {
-          markOrcaHookRepoAlwaysTrusted(repoId)
+          markLoftHookRepoAlwaysTrusted(repoId)
         }
       }
       onResolve?.(decision)
@@ -88,8 +88,8 @@ const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
       versionOnly,
       closeModal,
       contentHash,
-      markOrcaHookRepoAlwaysTrusted,
-      markOrcaHookScriptConfirmed,
+      markLoftHookRepoAlwaysTrusted,
+      markLoftHookScriptConfirmed,
       onResolve,
       repoId,
       scriptKind
@@ -179,4 +179,4 @@ const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
   )
 })
 
-export default OrcaYamlTrustDialog
+export default LoftYamlTrustDialog

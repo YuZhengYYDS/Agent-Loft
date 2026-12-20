@@ -1,5 +1,5 @@
 import { resolveHookCommandSourcePolicy } from './hook-command-source-policy'
-import type { OrcaHooks, SetupRunPolicy } from '../loft-yaml-hook-types'
+import type { LoftHooks, SetupRunPolicy } from '../loft-yaml-hook-types'
 
 export type SetupConfig = {
   source: 'yaml' | 'local' | 'both'
@@ -7,7 +7,7 @@ export type SetupConfig = {
   kind: 'setup' | 'default-tabs' | 'setup-and-default-tabs'
 }
 
-function getDefaultTabCommandEntries(yamlHooks: OrcaHooks | null): string[] {
+function getDefaultTabCommandEntries(yamlHooks: LoftHooks | null): string[] {
   return (yamlHooks?.defaultTabs ?? [])
     .map((tab, index) => {
       const command = tab.command?.trim()
@@ -25,7 +25,7 @@ function joinSetupTrustContent(yamlSetup: string | undefined, defaultTabEntries:
 }
 
 /** The agent-loft.yaml commands a setup trust approval covers: setup plus every defaultTabs command. */
-export function getSetupTrustContent(yamlHooks: OrcaHooks | null): string {
+export function getSetupTrustContent(yamlHooks: LoftHooks | null): string {
   return joinSetupTrustContent(
     yamlHooks?.scripts?.setup?.trim(),
     getDefaultTabCommandEntries(yamlHooks)
@@ -54,7 +54,7 @@ export function getSetupConfig(
         }
       }
     | undefined,
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoftHooks | null
 ): SetupConfig | null {
   const localSetup = repo?.hookSettings?.scripts?.setup?.trim()
   const sourcePolicy = resolveHookCommandSourcePolicy(repo?.hookSettings?.commandSourcePolicy, {

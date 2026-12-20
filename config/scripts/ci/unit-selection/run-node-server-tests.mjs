@@ -5,13 +5,13 @@ import { globSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync 
 import { tmpdir } from 'node:os'
 import {
   ORCAD_CLI_ENTRY_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
-  ORCAD_VERSION_FILENAME
+  LOFTD_SERVER_ENTRY_FILENAME,
+  LOFTD_VERSION_FILENAME
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 import {
-  ORCAD_PROFILE_PREFLIGHT_FLAG,
-  parseOrcadProfilePreflight
+  LOFTD_PROFILE_PREFLIGHT_FLAG,
+  parseLoftdProfilePreflight
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-profile-preflight.ts'
 import { packagedNodeRuntimePath } from '../../loftd-distribution/prebuilds/build-loftd-node.mjs'
 import { ensurePinnedNodeExecutable } from '../../loftd-distribution/prebuilds/pinned-node-downloads.mjs'
@@ -40,7 +40,7 @@ const runtimePath = artifact
 const env = {
   ...process.env,
   ORCA_BACKGROUND_LAUNCH: '1',
-  ORCA_PINNED_NODE: runtimePath,
+  LOFT_PINNED_NODE: runtimePath,
   [REQUIRED_TEST_INPUTS_ENV]: [artifact && 'artifact', crossRuntime && 'cross-runtime']
     .filter(Boolean)
     .join(',')
@@ -64,7 +64,7 @@ if (artifact) {
   const nonce = randomUUID()
   const result = runProcessSync({
     program: runtimePath,
-    args: [join(packageDir, ORCAD_SERVER_ENTRY_FILENAME), ORCAD_PROFILE_PREFLIGHT_FLAG, nonce],
+    args: [join(packageDir, LOFTD_SERVER_ENTRY_FILENAME), LOFTD_PROFILE_PREFLIGHT_FLAG, nonce],
     cwd: root,
     env,
     timeoutMs: 90_000
@@ -72,11 +72,11 @@ if (artifact) {
   if (result.code !== 0 || result.timedOut || result.outputTruncated) {
     throw new Error(`Bundled runtime readiness failed: ${describeProcessFailure(result)}`)
   }
-  const response = parseOrcadProfilePreflight(
+  const response = parseLoftdProfilePreflight(
     result.stdout,
     nonce,
     { runtime: 'node', runtimeVersion: NODE_RUNTIME_PIN.version },
-    readFileSync(join(packageDir, ORCAD_VERSION_FILENAME), 'utf8').trim()
+    readFileSync(join(packageDir, LOFTD_VERSION_FILENAME), 'utf8').trim()
   )
   process.stdout.write(`${JSON.stringify({ target, ...response })}\n`)
 

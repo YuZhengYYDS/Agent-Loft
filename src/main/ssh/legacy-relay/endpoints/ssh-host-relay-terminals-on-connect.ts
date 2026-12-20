@@ -17,7 +17,7 @@ import {
   validateRemoteHome
 } from '../../remote-host/ssh-remote-platform'
 import {
-  assessOrcadMigrationTerminals,
+  assessLoftdMigrationTerminals,
   terminalsRunElsewhere,
   type HostRelayTerminalProof
 } from '../../migration-source/loftd-migration-terminal-gate'
@@ -27,7 +27,7 @@ export async function relayTerminalsOnConnect(args: {
   targetId: string
   censusHost: () => Promise<HostRelayEndpointCensus>
 }): Promise<HostServerTerminalVerdict> {
-  const proof = await assessOrcadMigrationTerminals(args.store, args.targetId, async () =>
+  const proof = await assessLoftdMigrationTerminals(args.store, args.targetId, async () =>
     hostTerminalProofFromCensus(await args.censusHost())
   )
   if (proof.verdict === 'exited') {

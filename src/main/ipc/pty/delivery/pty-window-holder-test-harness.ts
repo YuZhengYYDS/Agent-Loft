@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import type { IpcMainEvent, IpcMainInvokeEvent, WebContents } from 'electron'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import { setPtyHostBindings, type PtyIpcSurface } from '../pty-host-bindings'
@@ -206,7 +206,7 @@ export const driveWrite = (id: string, data: string) => ({
 
 export function setupHarness(
   fullTrustWindows: FakeWindow[] = [],
-  options?: { runtime?: OrcaRuntimeService }
+  options?: { runtime?: LoftRuntimeService }
 ) {
   const ipc = new FakeIpcSurface()
   const main = new FakeWindow()

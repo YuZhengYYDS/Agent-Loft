@@ -2,11 +2,11 @@
 
 let served: string | null = null
 
-export function recordOrcadServedProfile(profileId: string): void {
+export function recordLoftdServedProfile(profileId: string): void {
   served = profileId
 }
 
 /** Null before a profile opens: nothing is served yet. */
-export function orcadServedProfileId(): string | null {
+export function loftdServedProfileId(): string | null {
   return served
 }

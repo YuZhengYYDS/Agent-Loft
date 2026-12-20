@@ -12,7 +12,7 @@ export type StructuredAgentSessionChildExit = {
   observedAt?: number
   startupUnanswered?: true
   /** Orca stopped the agent after its own failure; the exit stays unexpected for the turn. */
-  closedByOrca?: true
+  closedByLoft?: true
   endedBeforeAcquire?: true
 }
 
@@ -27,7 +27,7 @@ export function structuredAgentSessionEndedEventExit(
     ...(event.failure ? { failure: event.failure } : {}),
     ...(event.observedAt === undefined ? {} : { observedAt: event.observedAt }),
     ...(event.startupUnanswered ? { startupUnanswered: event.startupUnanswered } : {}),
-    ...(event.closedByOrca ? { closedByOrca: true as const } : {}),
+    ...(event.closedByLoft ? { closedByLoft: true as const } : {}),
     ...(event.endedBeforeAcquire ? { endedBeforeAcquire: true as const } : {})
   }
 }

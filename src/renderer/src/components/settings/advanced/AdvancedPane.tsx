@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { Info, Loader2, RotateCw } from 'lucide-react'
-import { isOrcaAccountSelfDeleteAvailable } from '../../../../../shared/loft-profiles/account-deletion'
+import { isLoftAccountSelfDeleteAvailable } from '../../../../../shared/loft-profiles/account-deletion'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { useOrcaProfileAuthStatusRefresh } from '@/components/loft-profiles/use-loft-profile-auth-status-refresh'
+import { useLoftProfileAuthStatusRefresh } from '@/components/loft-profiles/use-loft-profile-auth-status-refresh'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { Button } from '../../ui/button'
 import { Label } from '../../ui/label'
@@ -16,7 +16,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { OrcaUninstallSection } from './uninstall/LoftUninstallSection'
+import { LoftUninstallSection } from './uninstall/LoftUninstallSection'
 import { DeleteAccountSection } from './account-deletion/DeleteAccountSection'
 
 type AdvancedPaneProps = {
@@ -28,8 +28,8 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
   const t = useTranslate()
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const showAccountDeletion = !isWebClientLocation() && isOrcaAccountSelfDeleteAvailable(authStatus)
-  useOrcaProfileAuthStatusRefresh()
+  const showAccountDeletion = !isWebClientLocation() && isLoftAccountSelfDeleteAvailable(authStatus)
+  useLoftProfileAuthStatusRefresh()
   const mountedRef = useMountedRef()
   const http1CompatibilityInitialRef = useRef(Boolean(settings.electronHttp1CompatibilityMode))
   const [http1CompatibilityRelaunching, setHttp1CompatibilityRelaunching] = useState(false)
@@ -160,7 +160,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
             : 'hidden'
         }
       >
-        <OrcaUninstallSection />
+        <LoftUninstallSection />
       </SettingsGroup>
 
       {showAccountDeletion ? (

@@ -1,5 +1,5 @@
 /** Rewrite differing source/destination paths, such as WSL via \wsl.localhost; SSH identity rewriting must preserve payload bytes. */
-import type { OrcadMigrationCatalogPayload } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationCatalogPayload } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { isRecord } from '../../../../shared/loftd-migration/loftd-migration-manifest-fields'
 import {
   decodeSavedLocalPtyId,
@@ -8,33 +8,33 @@ import {
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { rewriteWorktreeIdPath } from '../../../../shared/worktree/id'
 import {
-  ORCAD_MIGRATION_PATH_FIELDS,
-  type OrcadMigrationPathFieldKind,
-  type OrcadMigrationPathForm
+  LOFTD_MIGRATION_PATH_FIELDS,
+  type LoftdMigrationPathFieldKind,
+  type LoftdMigrationPathForm
 } from './loftd-migration-path-fields'
 
-export type OrcadMigrationPathRewriter = {
+export type LoftdMigrationPathRewriter = {
   /** Must return anything it does not recognise as a source path unchanged. */
-  path: (value: string, form: OrcadMigrationPathForm) => string
+  path: (value: string, form: LoftdMigrationPathForm) => string
 }
 
-export const IDENTITY_ORCAD_MIGRATION_PATH_REWRITER: OrcadMigrationPathRewriter = {
+export const IDENTITY_LOFTD_MIGRATION_PATH_REWRITER: LoftdMigrationPathRewriter = {
   path: (value) => value
 }
 
 /** A rewritten copy; the input is never mutated. Throws when two keys of a record would merge. */
-export function rewriteOrcadMigrationPayloadPaths(
-  payload: OrcadMigrationCatalogPayload,
-  rewriter: OrcadMigrationPathRewriter
-): OrcadMigrationCatalogPayload {
+export function rewriteLoftdMigrationPayloadPaths(
+  payload: LoftdMigrationCatalogPayload,
+  rewriter: LoftdMigrationPathRewriter
+): LoftdMigrationCatalogPayload {
   const copy = structuredClone(payload)
   // Stage/commit checks repeat identity exports; skip traversal when every path stays unchanged.
-  if (rewriter === IDENTITY_ORCAD_MIGRATION_PATH_REWRITER) {
+  if (rewriter === IDENTITY_LOFTD_MIGRATION_PATH_REWRITER) {
     return copy
   }
-  for (const field of ORCAD_MIGRATION_PATH_FIELDS) {
+  for (const field of LOFTD_MIGRATION_PATH_FIELDS) {
     const map = (value: string): string =>
-      rewriteOrcadMigrationPathValue(value, field.kind, rewriter)
+      rewriteLoftdMigrationPathValue(value, field.kind, rewriter)
     visit(copy, parseFieldLocation(field.at), map)
   }
   return copy
@@ -112,14 +112,14 @@ function renameKeys(node: Record<string, unknown>, map: (value: string) => strin
 }
 
 /** One value of `kind`; anything the rewriter doesn't recognise comes back unchanged. */
-export function rewriteOrcadMigrationPathValue(
+export function rewriteLoftdMigrationPathValue(
   value: string,
-  kind: OrcadMigrationPathFieldKind,
-  rewriter: OrcadMigrationPathRewriter
+  kind: LoftdMigrationPathFieldKind,
+  rewriter: LoftdMigrationPathRewriter
 ): string {
   switch (kind) {
     case 'worktree-id':
-      return rewriteOrcadMigrationWorktreeId(value, rewriter)
+      return rewriteLoftdMigrationWorktreeId(value, rewriter)
     case 'owner-key':
       return rewriteOwnerKey(value, rewriter)
     case 'pty-session-id':
@@ -134,26 +134,26 @@ export function rewriteOrcadMigrationPathValue(
   }
 }
 
-export function rewriteOrcadMigrationWorktreeId(
+export function rewriteLoftdMigrationWorktreeId(
   value: string,
-  rewriter: OrcadMigrationPathRewriter
+  rewriter: LoftdMigrationPathRewriter
 ): string {
   return rewriteWorktreeIdPath(value, (path) => rewriter.path(path, 'absolute'))
 }
 
-function rewriteOwnerKey(value: string, rewriter: OrcadMigrationPathRewriter): string {
+function rewriteOwnerKey(value: string, rewriter: LoftdMigrationPathRewriter): string {
   const scope = parseWorkspaceKey(value)
   if (scope?.type === 'folder') {
     return value
   }
   if (scope?.type === 'worktree') {
-    const mapped = rewriteOrcadMigrationWorktreeId(scope.worktreeId, rewriter)
+    const mapped = rewriteLoftdMigrationWorktreeId(scope.worktreeId, rewriter)
     return mapped === scope.worktreeId ? value : `worktree:${mapped}`
   }
-  return rewriteOrcadMigrationWorktreeId(value, rewriter)
+  return rewriteLoftdMigrationWorktreeId(value, rewriter)
 }
 
-function rewritePtySessionId(value: string, rewriter: OrcadMigrationPathRewriter): string {
+function rewritePtySessionId(value: string, rewriter: LoftdMigrationPathRewriter): string {
   const physicalId = decodeSavedLocalPtyId(value)
   const prefix = physicalId === value ? '' : 'local|'
   const at = physicalId.lastIndexOf(PTY_SESSION_ID_SEPARATOR)
@@ -165,7 +165,7 @@ function rewritePtySessionId(value: string, rewriter: OrcadMigrationPathRewriter
   return mapped === owner ? value : `${prefix}${mapped}${physicalId.slice(at)}`
 }
 
-function rewriteEditorFileId(value: string, rewriter: OrcadMigrationPathRewriter): string {
+function rewriteEditorFileId(value: string, rewriter: LoftdMigrationPathRewriter): string {
   const parts = value.split(':')
   if (parts[0] !== 'editor' || parts.length !== 4) {
     return rewriter.path(value, 'maybe-absolute')
@@ -177,7 +177,7 @@ function rewriteEditorFileId(value: string, rewriter: OrcadMigrationPathRewriter
     return value
   }
   const [worktreeId, runtime, filePath] = decoded
-  const mappedWorktreeId = rewriteOrcadMigrationWorktreeId(worktreeId, rewriter)
+  const mappedWorktreeId = rewriteLoftdMigrationWorktreeId(worktreeId, rewriter)
   const mappedFilePath = rewriter.path(filePath, 'absolute')
   if (mappedWorktreeId === worktreeId && mappedFilePath === filePath) {
     return value

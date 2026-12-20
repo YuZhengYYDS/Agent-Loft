@@ -8,7 +8,7 @@ import type { AgentSenderPublication } from '../../../shared/orchestration/mailb
 import type { RuntimeMobileSessionTabsResult } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { AgentSessionRecordReader } from '../orchestration/addressing/session-lineage/structured-session-lineage'
-import { OrcaRuntimeService } from '../loft-runtime'
+import { LoftRuntimeService } from '../loft-runtime'
 import { OrchestrationDb } from '../orchestration/db/orchestration-db'
 import { projectSessionTabsForClient } from '../rpc/methods/session-tabs/session-tabs-client-projection'
 import { createSessionTabsSenderDelta } from '../rpc/methods/session-tabs/session-tabs-sender-delta'
@@ -761,7 +761,7 @@ describe('RuntimeAgentSenderAssociations revision fast path', () => {
 
   it('publishes live terminal sender associations through a real OrcaRuntimeService across title updates', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LoftRuntimeService(null)
     const deliveredFrames: RuntimeMobileSessionTabsResult[] = []
     const unsubscribe = runtime.onMobileSessionTabsChanged(
       (frame) => {

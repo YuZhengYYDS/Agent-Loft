@@ -1,11 +1,11 @@
 // Snapshots protect older builds from in-place state migrations; never restore live daemon sockets, PID records or auth tokens.
 import {
-  currentOrcadFence,
+  currentLoftdFence,
   ORCAD_FENCE_LOST_EXIT,
   ORCAD_FENCE_LOST_MARKER,
-  posixOrcadFenceGuard,
-  posixOrcadFenceOwnedTest,
-  type OrcadFence
+  posixLoftdFenceGuard,
+  posixLoftdFenceOwnedTest,
+  type LoftdFence
 } from '../activation/loftd-activation-fence-scope'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
@@ -13,19 +13,19 @@ import {
   joinRemotePath,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadWindowsHostStateOp } from './loftd-windows-host-state-ops'
-import { pruneOrcadSnapshotsScript } from './loftd-state-snapshot-space'
-import { ORCAD_POSIX_PROFILE_STATE_COMPARE } from './loftd-profile-state-compare'
+import type { LoftdWindowsHostStateOp } from './loftd-windows-host-state-ops'
+import { pruneLoftdSnapshotsScript } from './loftd-state-snapshot-space'
+import { LOFTD_POSIX_PROFILE_STATE_COMPARE } from './loftd-profile-state-compare'
 import {
   ORCAD_SNAPSHOT_FAILURE,
-  ORCAD_SNAPSHOT_MEMBERS,
+  LOFTD_SNAPSHOT_MEMBERS,
   ORCAD_STATE_MUTATION_BUSY,
   ORCAD_STATE_MUTATION_DEADLINE,
   ORCAD_STATE_MUTATION_FENCE_HEARTBEAT_SECONDS,
   ORCAD_STATE_MUTATION_LOCK_DIRNAME,
   ORCAD_STATE_RESTORE_STAGE_DIRNAME
 } from './loftd-state-snapshot-members'
-import { orcadWindowsHostOpCommand } from '../install/loftd-remote-windows-node'
+import { loftdWindowsHostOpCommand } from '../install/loftd-remote-windows-node'
 import {
   posixStateMutationGroupRecord,
   posixStateMutationPidRecord
@@ -33,24 +33,24 @@ import {
 
 /** Validate bare shell member words and send each path once to stay under gateway command limits (#30491). */
 function plainMemberWords(): string {
-  for (const member of ORCAD_SNAPSHOT_MEMBERS) {
+  for (const member of LOFTD_SNAPSHOT_MEMBERS) {
     if (!/^[A-Za-z0-9._-]+$/.test(member)) {
       throw new Error(`Unsafe orcad snapshot member name: ${JSON.stringify(member)}`)
     }
   }
-  return ORCAD_SNAPSHOT_MEMBERS.join(' ')
+  return LOFTD_SNAPSHOT_MEMBERS.join(' ')
 }
 
 function windowsStateCommand(
   host: RemoteHostPlatform,
   baseDir: string,
-  op: OrcadWindowsHostStateOp,
+  op: LoftdWindowsHostStateOp,
   args: string[]
 ): string | null {
   if (!isWindowsRemoteHost(host)) {
     return null
   }
-  return orcadWindowsHostOpCommand(host, baseDir, op, args)
+  return loftdWindowsHostOpCommand(host, baseDir, op, args)
 }
 
 /** Host deadline; client observation lasts one minute longer. */
@@ -62,7 +62,7 @@ export function serializedStateMutationCommand(
   script: string,
   heartbeatSeconds = ORCAD_STATE_MUTATION_FENCE_HEARTBEAT_SECONDS,
   // Calls outside a held activation fence must not refresh any fence.
-  owned: OrcadFence | null = currentOrcadFence()
+  owned: LoftdFence | null = currentLoftdFence()
 ): string {
   const lock = quotePosixShell(`${baseDir}/${ORCAD_STATE_MUTATION_LOCK_DIRNAME}`)
   const busy = `echo ${ORCAD_STATE_MUTATION_BUSY}; exit 0;`
@@ -84,13 +84,13 @@ export function serializedStateMutationCommand(
     posixStateMutationPidRecord('"$lock"', busy),
     // Recheck after mutation-lock acquisition because fence takeover holds that lock too.
     owned
-      ? `${posixOrcadFenceOwnedTest(owned)} || { rm -rf "$lock"; echo ${ORCAD_FENCE_LOST_MARKER}; exit ${ORCAD_FENCE_LOST_EXIT}; };`
+      ? `${posixLoftdFenceOwnedTest(owned)} || { rm -rf "$lock"; echo ${ORCAD_FENCE_LOST_MARKER}; exit ${ORCAD_FENCE_LOST_EXIT}; };`
       : '',
     posixStateMutationGroupRecord('"$lock"'),
     // Refresh only the owned fence with touch -c; never recreate a released fence or keep a successor fresh.
     `beat_fence() { touch -c -m "$lock" 2>/dev/null; ${
       owned
-        ? `${posixOrcadFenceOwnedTest(owned)} && touch -c -m ${quotePosixShell(owned.lockDir)} 2>/dev/null;`
+        ? `${posixLoftdFenceOwnedTest(owned)} && touch -c -m ${quotePosixShell(owned.lockDir)} 2>/dev/null;`
         : ':;'
     } };`,
     'beat_fence;',
@@ -102,7 +102,7 @@ export function serializedStateMutationCommand(
   const run = `sh -c ${quotePosixShell(guarded)}`
   return [
     // Superseded holders must refuse before acquiring the mutation lock.
-    ...(owned ? [posixOrcadFenceGuard(owned)] : []),
+    ...(owned ? [posixLoftdFenceGuard(owned)] : []),
     // Own the workload process group so teardown can account for every spawned mutation process.
     'orca_state_group() { if command -v setsid >/dev/null 2>&1; then ORCA_STATE_MUTATION_GROUP=1 setsid "$@";',
     `elif command -v perl >/dev/null 2>&1; then ORCA_STATE_MUTATION_GROUP=1 perl -e ${quotePosixShell('setpgrp(0, 0); exec { $ARGV[0] } @ARGV or exit 127')} "$@";`,
@@ -115,18 +115,18 @@ export function serializedStateMutationCommand(
   ].join(' ')
 }
 
-export function orcadSnapshotDirName(fullVersion: string, takenAtMs: number): string {
+export function loftdSnapshotDirName(fullVersion: string, takenAtMs: number): string {
   // Repeated attempts at the same version need distinct snapshots.
   return `pre-${fullVersion}-${takenAtMs}`
 }
 
 /** Preserve incumbent state so interrupted rollback can restore it. */
-export function orcadRollbackRescueDirName(fullVersion: string, takenAtMs: number): string {
+export function loftdRollbackRescueDirName(fullVersion: string, takenAtMs: number): string {
   return `rollback-rescue-${fullVersion}-${takenAtMs}`
 }
 
 /** Report EMPTY without fabricating a restorable archive; publish complete captures and remove failed partials before retry. */
-export function captureOrcadStateSnapshotCommand(
+export function captureLoftdStateSnapshotCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
   snapshotDir: string,
@@ -143,7 +143,7 @@ export function captureOrcadStateSnapshotCommand(
       `root=${quotePosixShell(userDataDir)}; dir=${quotePosixShell(snapshotDir)};`,
       `archive="$dir"/state.tar;`,
       `snapshot_fail() { printf '${ORCAD_SNAPSHOT_FAILURE} %s\\n' "$(printf %s "$1" | tr '\\n' ' ' | cut -c 1-400)"; echo FAILED; exit 0; };`,
-      prune ? pruneOrcadSnapshotsScript(prune.snapshotsRoot, prune.keep) : '',
+      prune ? pruneLoftdSnapshotsScript(prune.snapshotsRoot, prune.keep) : '',
       // Members intentionally undergo shell word splitting into separate tar arguments.
       `members=; for m in ${plainMemberWords()}; do`,
       'if [ -e "$root/$m" ] || [ -L "$root/$m" ]; then',
@@ -160,7 +160,7 @@ export function captureOrcadStateSnapshotCommand(
   )
 }
 
-type OrcadSnapshotCapture = 'captured' | 'empty' | 'failed'
+type LoftdSnapshotCapture = 'captured' | 'empty' | 'failed'
 
 /** Scan known verdict lines because gateways can append merged stderr after completion (#30491). */
 function lastVerdict(output: string, verdicts: readonly string[]): string | undefined {
@@ -170,7 +170,7 @@ function lastVerdict(output: string, verdicts: readonly string[]): string | unde
     .findLast((line) => verdicts.includes(line))
 }
 
-export function parseOrcadSnapshotCapture(output: string): OrcadSnapshotCapture {
+export function parseLoftdSnapshotCapture(output: string): LoftdSnapshotCapture {
   const value = lastVerdict(output, ['CAPTURED', 'EMPTY', 'FAILED'])
   if (value === 'CAPTURED') {
     return 'captured'
@@ -178,7 +178,7 @@ export function parseOrcadSnapshotCapture(output: string): OrcadSnapshotCapture 
   return value === 'EMPTY' ? 'empty' : 'failed'
 }
 
-export function probeOrcadStateSnapshotCommand(
+export function probeLoftdStateSnapshotCommand(
   host: RemoteHostPlatform,
   snapshotDir: string,
   baseDir: string
@@ -191,10 +191,10 @@ export function probeOrcadStateSnapshotCommand(
   return `test -f ${archive} && echo PRESENT || echo ABSENT`
 }
 
-type OrcadSnapshotPresence = 'present' | 'absent' | 'unverifiable'
+type LoftdSnapshotPresence = 'present' | 'absent' | 'unverifiable'
 
 /** Missing probe evidence is unverifiable rather than absent. */
-export function parseOrcadSnapshotPresence(output: string): OrcadSnapshotPresence {
+export function parseLoftdSnapshotPresence(output: string): LoftdSnapshotPresence {
   const value = lastVerdict(output, ['PRESENT', 'ABSENT', 'UNKNOWN'])
   if (value === 'PRESENT') {
     return 'present'
@@ -203,7 +203,7 @@ export function parseOrcadSnapshotPresence(output: string): OrcadSnapshotPresenc
 }
 
 /** Caller must stop orcad first; stage/extract before replacing only snapshot members, leaving daemon state untouched. */
-export function restoreOrcadStateSnapshotCommand(
+export function restoreLoftdStateSnapshotCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
   snapshotDir: string,
@@ -238,7 +238,7 @@ export function restoreOrcadStateSnapshotCommand(
 }
 
 /** Clear candidate-written state when the original root was empty. */
-export function clearOrcadStateSnapshotMembersCommand(
+export function clearLoftdStateSnapshotMembersCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
   baseDir: string
@@ -261,9 +261,9 @@ function removeMembersCommand(members: string): string {
   return `[ -n "$ok" ] && for m in ${members}; do rm -rf "$root/$m" || { ok=; break; }; done;`
 }
 
-type OrcadSnapshotRestore = 'restored' | 'missing' | 'failed'
+type LoftdSnapshotRestore = 'restored' | 'missing' | 'failed'
 
-export function parseOrcadSnapshotRestore(output: string): OrcadSnapshotRestore {
+export function parseLoftdSnapshotRestore(output: string): LoftdSnapshotRestore {
   const value = lastVerdict(output, ['RESTORED', 'MISSING', 'FAILED'])
   if (value === 'RESTORED') {
     return 'restored'
@@ -272,7 +272,7 @@ export function parseOrcadSnapshotRestore(output: string): OrcadSnapshotRestore 
 }
 
 /** Compare only after stopping the candidate; changed state cannot be handed to an older build. */
-export function compareOrcadStateSnapshotCommand(
+export function compareLoftdStateSnapshotCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
   snapshotDir: string,
@@ -292,7 +292,7 @@ export function compareOrcadStateSnapshotCommand(
     `trap 'rm -rf "$comparison"' EXIT HUP INT TERM;`,
     `tar -C "$comparison" -xf "$archive" || ${unknown}`,
     `links=$(find "$comparison" -type l -print) && [ -z "$links" ] || ${unknown}`,
-    ORCAD_POSIX_PROFILE_STATE_COMPARE,
+    LOFTD_POSIX_PROFILE_STATE_COMPARE,
     `verdict=UNCHANGED; for m in ${plainMemberWords()}; do`,
     'if [ -e "$root/$m" ] || [ -L "$root/$m" ]; then',
     `links=$(find "$root/$m" -type l -print) && [ -z "$links" ] || ${unknown}`,
@@ -304,6 +304,6 @@ export function compareOrcadStateSnapshotCommand(
   ].join(' ')
 }
 
-export function orcadSnapshotIsUnchanged(output: string): boolean {
+export function loftdSnapshotIsUnchanged(output: string): boolean {
   return lastVerdict(output, ['UNCHANGED', 'CHANGED', 'UNKNOWN']) === 'UNCHANGED'
 }

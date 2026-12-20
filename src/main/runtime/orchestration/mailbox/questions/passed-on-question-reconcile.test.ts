@@ -8,7 +8,7 @@ import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
 import '../../db/attempt-outcome-projection'
 import { sessionMailTaker } from '../../db/messages/mail-taker'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { QuestionReconciler } from './question-reconciler'
 import type { QuestionPartyReads } from './question-party-facts'
 import { botQuestionNotices } from '../../../rpc/methods/orchestration/messaging/bot-question-notices'
@@ -17,9 +17,9 @@ import { botAnswerPayload } from '../../../rpc/methods/orchestration/messaging/b
 import { botRequestPayload, type BotRequestRecord } from '../../../../bots/bot-request-view'
 import { formatMessageBanner } from '../formatting/message-formatting'
 
-const ASKER_SESSION = testOrcaSessionId('00000000-0000-4000-8000-000000000201')
-const HOME_SESSION = testOrcaSessionId('00000000-0000-4000-8000-000000000202')
-const OTHER_SESSION = testOrcaSessionId('00000000-0000-4000-8000-000000000203')
+const ASKER_SESSION = testLoftSessionId('00000000-0000-4000-8000-000000000201')
+const HOME_SESSION = testLoftSessionId('00000000-0000-4000-8000-000000000202')
+const OTHER_SESSION = testLoftSessionId('00000000-0000-4000-8000-000000000203')
 const HOME_MAILBOX = `orca_session_id:${HOME_SESSION}`
 const OTHER_MAILBOX = `orca_session_id:${OTHER_SESSION}`
 
@@ -200,7 +200,7 @@ class Harness {
         type: purpose,
         ...(from === this.homeRunMailbox ? { runId: this.homeRunId } : {}),
         payload: botRequestPayload(record, forwardId, from),
-        orcaAuthored: 'bot-request' as const
+        loftAuthored: 'bot-request' as const
       }
     })
     if (admitted.kind !== 'sent') {

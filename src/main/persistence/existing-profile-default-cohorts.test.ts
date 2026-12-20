@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { nativeChatMarksNewMessages } from '../../shared/native-chat/settings/native-chat-appearance-settings'
 import { nativeChatQueueFollowUps } from '../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
-import { isOrcaChatHistoryNoticeEligible } from '../../shared/perf-notices/perf-notice-settings'
+import { isLoftChatHistoryNoticeEligible } from '../../shared/perf-notices/perf-notice-settings'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import {
   closeTestStores,
@@ -25,8 +25,8 @@ import {
   updateAgentHookSettingsFromProfileState,
   updateAgentHookSettingsInProfileState
 } from './profile-state/offline-access/profile-state-offline-settings'
-import { initializeNewOrcaProfileState } from '../loft-profiles/storage/new-profile-state'
-import { getOrcaProfileDataFile } from '../loft-profiles/profile-storage-paths'
+import { initializeNewLoftProfileState } from '../loft-profiles/storage/new-profile-state'
+import { getLoftProfileDataFile } from '../loft-profiles/profile-storage-paths'
 import { Store } from './loading-store/store'
 
 vi.mock('electron', () => ({
@@ -100,8 +100,8 @@ describe('existing-profile default cohorts', () => {
 
   it('starts App rail and Activity Center on for a profile created before its first load, through that load', async () => {
     installFakeAppEnvironment({ getPath: () => testState.dir })
-    initializeNewOrcaProfileState('persistence-test', undefined, testState.dir)
-    const createdFile = getOrcaProfileDataFile('persistence-test', testState.dir)
+    initializeNewLoftProfileState('persistence-test', undefined, testState.dir)
+    const createdFile = getLoftProfileDataFile('persistence-test', testState.dir)
     expect(readPersistedState(createdFile).settings).toMatchObject({
       experimentalAppRail: true,
       experimentalActivityCenter: true
@@ -257,9 +257,9 @@ describe('existing-profile default cohorts', () => {
     expect(createStore().getSettings().deleteLoftChatsWithWorkspace).toBe(true)
     await closeTestStores()
 
-    initializeNewOrcaProfileState('created', undefined, testState.dir)
+    initializeNewLoftProfileState('created', undefined, testState.dir)
     expect(
-      readPersistedState(getOrcaProfileDataFile('created', testState.dir), 'created').settings
+      readPersistedState(getLoftProfileDataFile('created', testState.dir), 'created').settings
         .deleteLoftChatsWithWorkspace
     ).toBe(true)
 
@@ -357,8 +357,8 @@ describe('existing-profile default cohorts', () => {
     'starts a profile created with %s on the new cards without notices',
     async (_, telemetry) => {
       installFakeAppEnvironment({ getPath: () => testState.dir })
-      initializeNewOrcaProfileState('persistence-test', telemetry, testState.dir)
-      const createdFile = getOrcaProfileDataFile('persistence-test', testState.dir)
+      initializeNewLoftProfileState('persistence-test', telemetry, testState.dir)
+      const createdFile = getLoftProfileDataFile('persistence-test', testState.dir)
       expect(readPersistedState(createdFile).chatUiLaunchTipAudience).toEqual(
         excludedNewProfileAudience
       )
@@ -756,9 +756,9 @@ describe('existing-profile default cohorts', () => {
   })
 
   it('starts New messages off for profiles created before their first load', async () => {
-    initializeNewOrcaProfileState('created', undefined, testState.dir)
+    initializeNewLoftProfileState('created', undefined, testState.dir)
     expect(
-      readPersistedState(getOrcaProfileDataFile('created', testState.dir), 'created').settings
+      readPersistedState(getLoftProfileDataFile('created', testState.dir), 'created').settings
         .nativeChatMarkNewMessages
     ).toBe(false)
 
@@ -843,9 +843,9 @@ describe('existing-profile default cohorts', () => {
       deleteLoftChatsWithWorkspace: true,
       loftChatHistoryNoticeEligible: false
     })
-    expect(isOrcaChatHistoryNoticeEligible(fresh.getSettings())).toBe(false)
+    expect(isLoftChatHistoryNoticeEligible(fresh.getSettings())).toBe(false)
     fresh.updateSettings({ deleteLoftChatsWithWorkspace: false })
-    expect(isOrcaChatHistoryNoticeEligible(fresh.getSettings())).toBe(false)
+    expect(isLoftChatHistoryNoticeEligible(fresh.getSettings())).toBe(false)
     await fresh.flushAsync()
     await closeTestStores()
 
@@ -858,10 +858,10 @@ describe('existing-profile default cohorts', () => {
       deleteLoftChatsWithWorkspace: false,
       loftChatHistoryNoticeEligible: true
     })
-    expect(isOrcaChatHistoryNoticeEligible(existingOff.getSettings())).toBe(true)
+    expect(isLoftChatHistoryNoticeEligible(existingOff.getSettings())).toBe(true)
     // Turning the setting on immediately suppresses the tip.
     existingOff.updateSettings({ deleteLoftChatsWithWorkspace: true })
-    expect(isOrcaChatHistoryNoticeEligible(existingOff.getSettings())).toBe(false)
+    expect(isLoftChatHistoryNoticeEligible(existingOff.getSettings())).toBe(false)
     await existingOff.flushAsync()
     await closeTestStores()
 
@@ -877,6 +877,6 @@ describe('existing-profile default cohorts', () => {
       deleteLoftChatsWithWorkspace: true,
       loftChatHistoryNoticeEligible: true
     })
-    expect(isOrcaChatHistoryNoticeEligible(existingOn.getSettings())).toBe(false)
+    expect(isLoftChatHistoryNoticeEligible(existingOn.getSettings())).toBe(false)
   })
 })

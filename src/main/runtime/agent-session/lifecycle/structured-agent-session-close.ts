@@ -1,7 +1,7 @@
 import type { StructuredAgentSessionCloseWork } from '../../../native-chat/agent-session-wire/termination/structured-agent-session-close-work'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { prepareClosingBotSideChatHandover } from '../../../bots/bot-side-chat-handover'
 import {
   observeStructuredSession,
@@ -21,7 +21,7 @@ export type StructuredAgentSessionCloseOutcome = {
 }
 
 export type StructuredSessionSurfaceRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'currentLocalStructuredSessionPresentation'
   | 'captureStructuredAgentSessionPresentation'
   | 'retireStructuredAgentSessionTabFromSnapshot'

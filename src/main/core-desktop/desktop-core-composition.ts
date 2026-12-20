@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { getOwnedAgentBrowserSocketDirectory } from '../browser/agent-browser/helper-process/agent-browser-process-environment'
 import type { DesktopCore } from './desktop-core'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
 import type { RpcDispatcher } from '../runtime/rpc/dispatcher'
 import {
@@ -139,7 +139,7 @@ async function sweepOrphanedAgentBrowserSessionsIfPresent(
 
 function startBrowserAutomation(
   core: DesktopCore,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   native: DesktopCoreNative,
   userDataPath: string
 ): void {
@@ -233,7 +233,7 @@ export async function composeDesktopCore(
     stats: core.stats!,
     userDataPath: paths.userData,
     isPackaged: paths.isPackaged,
-    servedOrcaProfileId: native.servedOrcaProfileId(),
+    servedLoftProfileId: native.servedLoftProfileId(),
     desktopHost: native.desktopHost,
     awaitLocalPtyProviderStartup: deps.awaitLocalPtyProviderStartup,
     registerCleanup: deps.registerCleanup

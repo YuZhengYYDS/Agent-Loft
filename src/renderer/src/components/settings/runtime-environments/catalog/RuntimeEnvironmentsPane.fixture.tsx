@@ -45,7 +45,7 @@ const servers: PublicKnownRuntimeEnvironment[] = [
 const wslHost: PublicKnownRuntimeEnvironment = {
   ...environment('ubuntu-wsl', 'ws://192.0.2.16:6768'),
   name: 'Ubuntu (WSL)',
-  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
+  loftdDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
 }
 
 const oldManualServer = environment('build-box', 'ws://192.0.2.17:6768')
@@ -65,7 +65,7 @@ function update(
       runtimeId: null,
       liveTabCount: 0,
       liveLeafCount: 0,
-      isLinuxOrcad: true,
+      isLinuxLoftd: true,
       support: {
         installMode: 'unsupported-headless-serve',
         automatic: false,
@@ -138,7 +138,7 @@ function installApi(
   runtimeServersLog = []
   Reflect.set(window, '__runtimeServersLog', runtimeServersLog)
   Reflect.set(window, '__ORCA_WEB_CLIENT__', web)
-  const baseManagedOrcad = previousApi.runtimeEnvironments.managedOrcad
+  const baseManagedLoftd = previousApi.runtimeEnvironments.managedLoftd
   const runtimeEnvironments: typeof window.api.runtimeEnvironments = {
     ...previousApi.runtimeEnvironments,
     list: () => (listSettles ? Promise.resolve(saved) : new Promise<never>(() => {})),
@@ -153,8 +153,8 @@ function installApi(
       unreachable.delete(selector)
       return okStatus(selector)
     },
-    managedOrcad: baseManagedOrcad
-      ? { ...baseManagedOrcad, listPendingMigrations: async () => [] }
+    managedLoftd: baseManagedLoftd
+      ? { ...baseManagedLoftd, listPendingMigrations: async () => [] }
       : undefined
   }
   const mobile: typeof window.api.mobile = {

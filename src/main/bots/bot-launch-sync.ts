@@ -4,7 +4,7 @@ import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { botHomes } from '../../shared/bots/bot-home-of'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { workspaceConversationKeys } from '../runtime/agent-session/records/agent-session-conversation-key-index'
 import { botHomeRootOf } from './bot-home-chat-name'
 import { botEffectiveLaunchOptions } from './bot-start-options'
@@ -13,7 +13,7 @@ import { requireStructuredHost } from './bot-structured-host'
 const launchSyncQueues = new Map<string, Promise<void>>()
 
 function excludedNonHomeRoots(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   botId: string,
   nonHomeRoots: readonly string[],
   rootOf: (sessionId: string) => string
@@ -44,7 +44,7 @@ function excludedNonHomeRoots(
 }
 
 export function syncBotLaunchOptions(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   botId: string,
   expectedAgent: Bot['agent'],
   previousSetup?: Pick<Bot, 'agent' | 'launch'>

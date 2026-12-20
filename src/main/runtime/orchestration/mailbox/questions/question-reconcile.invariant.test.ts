@@ -13,7 +13,7 @@ import '../../db/attempt-outcome-projection'
 import { noteQuestionEdge, type QuestionEdge } from '../../db/messages/question-edges'
 import { stampQuestionTakes, type MailTaker } from '../../db/messages/mail-taker'
 import { linkWorkerToQuestion } from '../../../rpc/methods/orchestration/worker/start/worker-question-link'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { QuestionReconciler } from './question-reconciler'
 import type { QuestionKind } from './question-reconcile'
 import { dropReaderlessRunQuestions } from '../../db/questions/readerless-run-questions'
@@ -87,7 +87,7 @@ class World {
       objective: 'invariant',
       coordinatorHandle: null,
       coordinatorPaneKey: null,
-      coordinatorOrcaSessionId: testOrcaSessionId(session(COORDINATOR))
+      coordinatorOrcaSessionId: testLoftSessionId(session(COORDINATOR))
     }).id
     const task = this.db.createTask({ spec: 'asker', runId: this.runId })
     this.askDispatch = this.db.createStartingWorkerDispatch({
@@ -478,7 +478,7 @@ class World {
           {
             terminalHandle: null,
             paneKey: null,
-            orcaSessionId: testOrcaSessionId(session(COORDINATOR))
+            loftSessionId: testLoftSessionId(session(COORDINATOR))
           },
           'run_none'
         )
@@ -507,7 +507,7 @@ class World {
             address: this.mailbox(held.index),
             terminalHandle: null,
             paneKey: null,
-            orcaSessionId: testOrcaSessionId(session(held.index))
+            loftSessionId: testLoftSessionId(session(held.index))
           },
           false
         )

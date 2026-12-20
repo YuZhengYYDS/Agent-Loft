@@ -1,9 +1,9 @@
 // Retain journal and fence until one serving slot is proven; release removes both, while only recovery may take retained state over.
 import { randomUUID } from 'node:crypto'
 import {
-  execOrcadRemote,
+  execLoftdRemote,
   withoutAbortSignal,
-  type OrcadRemoteExecTarget
+  type LoftdRemoteExecTarget
 } from '../install/loftd-remote-runtime-control'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { acquireInstallLock, RemoteInstallLockBusyError } from '../install/remote-install-lock'
@@ -14,33 +14,33 @@ import {
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
   ORCAD_FENCE_OWNER_FILENAME,
-  posixOrcadFenceOwnedTest,
-  runWithOrcadFence,
-  type OrcadFence
+  posixLoftdFenceOwnedTest,
+  runWithLoftdFence,
+  type LoftdFence
 } from './loftd-activation-fence-scope'
-import { orcadRemoteBaseDir, orcadWindowsHomeOpCommand } from '../install/loftd-remote-windows-node'
-import { forgetHeldOrcadFence, rememberHeldOrcadFence } from './loftd-held-fence-tokens'
+import { loftdRemoteBaseDir, loftdWindowsHomeOpCommand } from '../install/loftd-remote-windows-node'
+import { forgetHeldLoftdFence, rememberHeldLoftdFence } from './loftd-held-fence-tokens'
 import { exitedOwnLockProof } from './loftd-exited-own-lock'
 import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  orcadActivationFenceLockDir,
-  orcadActivationTransactionPath,
-  orcadActivationTransactionRoot
+  loftdActivationFenceLockDir,
+  loftdActivationTransactionPath,
+  loftdActivationTransactionRoot
 } from './loftd-activation-transaction'
 import {
-  readOrcadActivationTransaction,
-  writeOrcadActivationTransaction
+  readLoftdActivationTransaction,
+  writeLoftdActivationTransaction
 } from './loftd-activation-transaction-store'
 import {
-  clearOrcadActivationFailure,
-  noteOrcadActivationFailure
+  clearLoftdActivationFailure,
+  noteLoftdActivationFailure
 } from './loftd-activation-failure-note'
 
 const ORCAD_ACTIVATION_MAX_READINESS_TIMEOUT_MS = 5 * 60_000
 
-export type OrcadActivationLockOptions = OrcadRemoteExecTarget & { remoteHome: string }
+export type LoftdActivationLockOptions = LoftdRemoteExecTarget & { remoteHome: string }
 
-export type OrcadActivationLockControl = {
+export type LoftdActivationLockControl = {
   /** Retain on throw once a journal describes possibly changed host state. */
   retainOnError(): void
   /** Retain on success too when serving-slot ownership remains unproven. */
@@ -50,7 +50,7 @@ export type OrcadActivationLockControl = {
 }
 
 /** Bound readiness below the stale-lock window so live waiters do not look abandoned. */
-export function resolveOrcadActivationReadinessTimeout(
+export function resolveLoftdActivationReadinessTimeout(
   configured: number | undefined,
   fallback: number
 ): number {
@@ -68,29 +68,29 @@ export function resolveOrcadActivationReadinessTimeout(
 }
 
 // Tolerate brief concurrent work without stalling the lifecycle queue for a full stale window.
-const ORCAD_ACTIVATION_FENCE_WAIT_MS = 5_000
+const LOFTD_ACTIVATION_FENCE_WAIT_MS = 5_000
 
 /** Report held after a brief wait; token identifies this generation for subsequent recovery proof. */
-export async function withOrcadActivationLock<T>(
-  options: OrcadActivationLockOptions,
-  run: (control: OrcadActivationLockControl) => Promise<T>,
+export async function withLoftdActivationLock<T>(
+  options: LoftdActivationLockOptions,
+  run: (control: LoftdActivationLockControl) => Promise<T>,
   held: () => T | Promise<T>,
   token: string = randomUUID()
 ): Promise<T> {
-  const lockRoot = orcadActivationTransactionRoot(options.host, options.remoteHome)
-  rememberHeldOrcadFence(token)
+  const lockRoot = loftdActivationTransactionRoot(options.host, options.remoteHome)
+  rememberHeldLoftdFence(token)
   try {
     await acquireInstallLock(options.conn, lockRoot, options.host, {
       signal: options.signal,
       relayGcClaim: false,
       // Unresolved state ownership cannot become safe through age alone.
       allowStaleTakeover: false,
-      waitTimeoutMs: ORCAD_ACTIVATION_FENCE_WAIT_MS,
+      waitTimeoutMs: LOFTD_ACTIVATION_FENCE_WAIT_MS,
       owner: { fileName: ORCAD_FENCE_OWNER_FILENAME, token }
     })
   } catch (error) {
     if (error instanceof RemoteInstallLockBusyError) {
-      forgetHeldOrcadFence(token)
+      forgetHeldLoftdFence(token)
       return await held()
     }
     throw error
@@ -99,7 +99,7 @@ export async function withOrcadActivationLock<T>(
   let retainOnError = false
   let retain = false
   try {
-    const result = await runWithOrcadFence(fence, () =>
+    const result = await runWithLoftdFence(fence, () =>
       run({
         retainOnError: () => {
           retainOnError = true
@@ -114,18 +114,18 @@ export async function withOrcadActivationLock<T>(
     )
     await (retain ? orphanRetainedFence(options, fence) : releaseActivationFence(options, fence))
     // This run settled; an older failure no longer explains a busy fence.
-    clearOrcadActivationFailure(options)
+    clearLoftdActivationFailure(options)
     return result
   } catch (error) {
     // A fence this leaves behind reads as busy until it ages; recovery names this cause then.
-    noteOrcadActivationFailure(options, error)
+    noteLoftdActivationFailure(options, error)
     // Unconfirmed host work may still mutate state, so do not age its fence.
     if (!isUnconfirmedSshCommandTermination(error)) {
       await (
         retainOnError
           ? orphanRetainedFence(options, fence)
           : // Released: a fence still busy later is another run's, which this failure doesn't explain.
-            releaseActivationFence(options, fence).then(() => clearOrcadActivationFailure(options))
+            releaseActivationFence(options, fence).then(() => clearLoftdActivationFailure(options))
       ).catch((releaseError: unknown) => {
         console.warn(
           `[orcad] Failed to release activation lock after an error: ${releaseError instanceof Error ? releaseError.message : String(releaseError)}`
@@ -137,13 +137,13 @@ export async function withOrcadActivationLock<T>(
 }
 
 /** Recover stale, previous-boot or proven exited-own fences; a fresh live owner remains busy. */
-export async function withStaleOrcadActivationRecoveryLock<T>(
-  options: OrcadActivationLockOptions,
-  run: (control: Pick<OrcadActivationLockControl, 'retain'>) => Promise<T>
+export async function withStaleLoftdActivationRecoveryLock<T>(
+  options: LoftdActivationLockOptions,
+  run: (control: Pick<LoftdActivationLockControl, 'retain'>) => Promise<T>
 ): Promise<T> {
-  const lockRoot = orcadActivationTransactionRoot(options.host, options.remoteHome)
+  const lockRoot = loftdActivationTransactionRoot(options.host, options.remoteHome)
   const token = randomUUID()
-  rememberHeldOrcadFence(token)
+  rememberHeldLoftdFence(token)
   // Takeover replaces the token so the predecessor can neither act nor release.
   await acquireInstallLock(options.conn, lockRoot, options.host, {
     signal: options.signal,
@@ -152,12 +152,12 @@ export async function withStaleOrcadActivationRecoveryLock<T>(
     waitTimeoutMs: 0,
     owner: { fileName: ORCAD_FENCE_OWNER_FILENAME, token },
     exitedOwner: exitedOwnLockProof(options, {
-      baseDir: orcadRemoteBaseDir(options.host, options.remoteHome),
+      baseDir: loftdRemoteBaseDir(options.host, options.remoteHome),
       guardsStateMutation: true
     })
   }).catch((error: unknown) => {
     if (error instanceof RemoteInstallLockBusyError) {
-      forgetHeldOrcadFence(token)
+      forgetHeldLoftdFence(token)
     }
     throw error
   })
@@ -165,7 +165,7 @@ export async function withStaleOrcadActivationRecoveryLock<T>(
   let retain = false
   let result: T
   try {
-    result = await runWithOrcadFence(fence, async () => {
+    result = await runWithLoftdFence(fence, async () => {
       await adoptInterruptedJournal(options)
       return run({ retain: () => (retain = true) })
     })
@@ -181,30 +181,30 @@ export async function withStaleOrcadActivationRecoveryLock<T>(
 }
 
 /** Adopt the journal into this generation so release recognizes it as owned. */
-async function adoptInterruptedJournal(options: OrcadActivationLockOptions): Promise<void> {
-  const journal = await readOrcadActivationTransaction(options).catch(() => null)
+async function adoptInterruptedJournal(options: LoftdActivationLockOptions): Promise<void> {
+  const journal = await readLoftdActivationTransaction(options).catch(() => null)
   if (journal) {
-    await writeOrcadActivationTransaction(options, journal)
+    await writeLoftdActivationTransaction(options, journal)
   }
 }
 
-function activationFence(options: OrcadActivationLockOptions, token: string): OrcadFence {
-  return { lockDir: orcadActivationFenceLockDir(options.host, options.remoteHome), token }
+function activationFence(options: LoftdActivationLockOptions, token: string): LoftdFence {
+  return { lockDir: loftdActivationFenceLockDir(options.host, options.remoteHome), token }
 }
 
 /** Age retained, finished work for immediate recovery; token guards prevent aging a successor's fence. */
 async function orphanRetainedFence(
-  options: OrcadActivationLockOptions,
-  fence: OrcadFence
+  options: LoftdActivationLockOptions,
+  fence: LoftdFence
 ): Promise<void> {
   try {
-    await runWithOrcadFence(fence, () =>
-      execOrcadRemote(
+    await runWithLoftdFence(fence, () =>
+      execLoftdRemote(
         activationCleanupTarget(options),
         orphanInstallLockCommand(options.host, fence.lockDir)
       )
     )
-    forgetHeldOrcadFence(fence.token)
+    forgetHeldLoftdFence(fence.token)
   } catch (error) {
     // Failed orphan marking keeps the fence held until its normal stale window expires.
     console.warn(
@@ -214,12 +214,12 @@ async function orphanRetainedFence(
 }
 
 /** Failed probes throw; unreadable must never mean unfenced. */
-export async function orcadActivationFenceExists(
-  options: OrcadActivationLockOptions
+export async function loftdActivationFenceExists(
+  options: LoftdActivationLockOptions
 ): Promise<boolean> {
-  const lockDir = orcadActivationFenceLockDir(options.host, options.remoteHome)
+  const lockDir = loftdActivationFenceLockDir(options.host, options.remoteHome)
   const answer = (
-    await execOrcadRemote(options, probeInstallLockExistsCommand(options.host, lockDir))
+    await execLoftdRemote(options, probeInstallLockExistsCommand(options.host, lockDir))
   ).trim()
   if (answer !== 'LOCKED' && answer !== 'OPEN') {
     throw new Error('The activation fence probe returned no verifiable answer.')
@@ -227,8 +227,8 @@ export async function orcadActivationFenceExists(
   return answer === 'LOCKED'
 }
 
-export function releaseOrcadActivationFence(
-  options: OrcadActivationLockOptions,
+export function releaseLoftdActivationFence(
+  options: LoftdActivationLockOptions,
   token: string
 ): Promise<void> {
   return releaseActivationFence(options, activationFence(options, token))
@@ -236,34 +236,34 @@ export function releaseOrcadActivationFence(
 
 /** Remove only this generation: journal first, then rename the owned lock aside before deletion. */
 async function releaseActivationFence(
-  options: OrcadActivationLockOptions,
-  fence: OrcadFence
+  options: LoftdActivationLockOptions,
+  fence: LoftdFence
 ): Promise<void> {
-  const lockRoot = orcadActivationTransactionRoot(options.host, options.remoteHome)
-  const journal = orcadActivationTransactionPath(options.host, options.remoteHome)
+  const lockRoot = loftdActivationTransactionRoot(options.host, options.remoteHome)
+  const journal = loftdActivationTransactionPath(options.host, options.remoteHome)
   // Cancellation must not prevent releasing a fence already proven unnecessary.
   const target = activationCleanupTarget(options)
   const command = isWindowsRemoteHost(options.host)
-    ? orcadWindowsHomeOpCommand(options.host, options.remoteHome, 'fence-release', [
+    ? loftdWindowsHomeOpCommand(options.host, options.remoteHome, 'fence-release', [
         fence.lockDir,
         journal,
         fence.token
       ])
     : posixReleaseFenceCommand(fence, journal, lockRoot)
-  const answer = (await execOrcadRemote(target, command)).trim()
-  forgetHeldOrcadFence(fence.token)
+  const answer = (await execLoftdRemote(target, command)).trim()
+  forgetHeldLoftdFence(fence.token)
   if (answer.endsWith('SUPERSEDED')) {
     console.warn('[orcad] A newer run had taken this activation fence over; it was left in place.')
   }
 }
 
-function activationCleanupTarget(options: OrcadActivationLockOptions): OrcadActivationLockOptions {
+function activationCleanupTarget(options: LoftdActivationLockOptions): LoftdActivationLockOptions {
   return { ...withoutAbortSignal(options), conn: options.conn.cleanupTransport ?? options.conn }
 }
 
 /** Rename then check ownership, restoring foreign entries so stalled release cannot delete a successor's state. */
 export function posixReleaseFenceCommand(
-  fence: OrcadFence,
+  fence: LoftdFence,
   journal: string,
   lockRoot: string
 ): string {
@@ -271,7 +271,7 @@ export function posixReleaseFenceCommand(
   const journalPath = quotePosixShell(journal)
   const stamp = quotePosixShell(journalFenceStamp(fence.token))
   return [
-    `${posixOrcadFenceOwnedTest(fence)} || { echo SUPERSEDED; exit 0; };`,
+    `${posixLoftdFenceOwnedTest(fence)} || { echo SUPERSEDED; exit 0; };`,
     `ja=${journalPath}.release.$$;`,
     `if mv ${journalPath} "$ja" 2>/dev/null; then`,
     `grep -qF ${stamp} "$ja" || mv -n "$ja" ${journalPath} 2>/dev/null; rm -f "$ja"; fi;`,

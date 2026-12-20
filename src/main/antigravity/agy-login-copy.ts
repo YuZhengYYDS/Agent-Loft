@@ -108,7 +108,7 @@ async function settleCopiedSlot(
  *  for a key or gcloud, which mustn't find one, nor once agy has no login (signed out). Orca's
  *  server never wrote these files, so whatever is there is Orca's copy. False when the home may not
  *  hold agy's current login; 'pending' when a switch or a stale copy must block the launch. */
-export function copyAgyLoginIntoOrcaHome(
+export function copyAgyLoginIntoLoftHome(
   chatHome: string,
   userHome: string,
   google: boolean,

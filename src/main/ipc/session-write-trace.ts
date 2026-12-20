@@ -18,19 +18,19 @@ import {
 } from '../observability/window-write-attribution'
 import type { Store } from '../persistence/loading-store/store'
 import { visibleSessionHostIds } from '../persistence/migrating-loftd-catalog/retained-source/loftd-retained-source-session'
-import { isFrozenOrcadSourceSessionPartition } from '../persistence/migrating-loftd-catalog/source/catalog/loftd-source-visibility'
+import { isFrozenLoftdSourceSessionPartition } from '../persistence/migrating-loftd-catalog/source/catalog/loftd-source-visibility'
 import { isWslMoveWindowWriteHeld } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
 import { refusesWindowWrites } from '../persistence/window-session-write'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 
 export function isSessionPartitionFenced(
   store: Store,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   hostId?: string | null
 ): boolean {
   return (
     refusesWindowWrites(hostId) ||
-    isFrozenOrcadSourceSessionPartition(store, hostId) ||
+    isFrozenLoftdSourceSessionPartition(store, hostId) ||
     Boolean(runtime.remoteServerLayouts?.isRuntimePartitionFrozen(hostId)) ||
     isWslMoveWindowWriteHeld()
   )
@@ -89,7 +89,7 @@ export function recordSessionWriteTrace(params: {
 }
 
 // Window saves cannot shrink main-owned membership; closes must commit explicitly from the owning window.
-export function registerSessionCloseTerminalSurfaceHandler(runtime: OrcaRuntimeService): void {
+export function registerSessionCloseTerminalSurfaceHandler(runtime: LoftRuntimeService): void {
   ipcMain.handle(
     'session:close-terminal-surface',
     (event, args: { worktreeId?: unknown; target?: unknown; reason?: unknown } | undefined) => {
@@ -143,7 +143,7 @@ export function registerSessionCloseTerminalSurfaceHandler(runtime: OrcaRuntimeS
 
 export function registerSessionReadAndFlushHandlers(
   store: Store,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   noteHydrated: (windowKey: string, session: WorkspaceSessionState) => void
 ): void {
   // Optional hostId preserves local-partition behavior for older renderers.

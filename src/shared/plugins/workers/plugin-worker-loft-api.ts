@@ -27,7 +27,7 @@ type HostCall = (
 type DataListener = (change: { key: string }) => void
 
 /** API surface handed to a plugin's `activate(loft)` export (host API 1). */
-export type PluginWorkerOrcaApi = {
+export type PluginWorkerLoftApi = {
   api: { readonly major: number; readonly minor: number }
   commands: {
     register(
@@ -118,7 +118,7 @@ export function createPluginWorkerApiTables(): PluginWorkerApiTables {
   }
 }
 
-export function createPluginWorkerOrcaApi(input: {
+export function createPluginWorkerLoftApi(input: {
   tables: PluginWorkerApiTables
   hostCall: HostCall
   postToPanels: (post: PluginWorkerPanelPost) => void
@@ -126,7 +126,7 @@ export function createPluginWorkerOrcaApi(input: {
   grantedCapabilities: readonly string[]
   /** A development plugin: `host.has` also answers for proposed methods. */
   allowProposed?: boolean
-}): PluginWorkerOrcaApi {
+}): PluginWorkerLoftApi {
   const { tables, hostCall } = input
   const methodNames = input.allowProposed ? DEV_WORKER_METHOD_NAMES : WORKER_METHOD_NAMES
   const ok = async (method: string, params: unknown): Promise<void> => {
@@ -137,7 +137,7 @@ export function createPluginWorkerOrcaApi(input: {
     commands: Object.freeze({
       register(
         commandId: string,
-        handler: Parameters<PluginWorkerOrcaApi['commands']['register']>[1]
+        handler: Parameters<PluginWorkerLoftApi['commands']['register']>[1]
       ) {
         // Why: a second register of the same function is still a new owner.
         const registered: typeof handler = (args, context) => handler(args, context)

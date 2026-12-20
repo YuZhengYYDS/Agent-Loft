@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../../../shared/remote-runtime/host-store/runtime-environment-store', () => ({
   resolveEnvironment: async (_userDataPath: string, id: string) => ({
     id,
-    orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' }
+    loftdDeployment: { kind: 'wsl', distro: 'Ubuntu' }
   })
 }))
 vi.mock('../../../../shared/remote-runtime/host-catalog/runtime-environment-host-kind', () => ({

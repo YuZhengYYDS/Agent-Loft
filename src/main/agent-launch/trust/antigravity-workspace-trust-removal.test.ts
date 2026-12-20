@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 import { createAgentTrustOwnershipLedger } from './agent-trust-ownership-ledger'
-import { removeOrcaCreatedAntigravityTrust } from './antigravity-workspace-trust-removal'
+import { removeLoftCreatedAntigravityTrust } from './antigravity-workspace-trust-removal'
 
 const tempDirs: string[] = []
 
@@ -28,7 +28,7 @@ describe('removeOrcaCreatedAntigravityTrust', () => {
       (projectPath) => resolve(projectPath)
     ).record(settingsPath, workspace, workspace)
 
-    removeOrcaCreatedAntigravityTrust(ledgerPath, workspace)
+    removeLoftCreatedAntigravityTrust(ledgerPath, workspace)
 
     expect(parseJsonWithoutByteOrderMark(readFileSync(settingsPath, 'utf-8'))).toEqual({
       trustedWorkspaces: ['/user/kept'],

@@ -31,7 +31,7 @@ import { BotItemsHost, type BotItemsHostDeps } from '../../bots/bot-items-runtim
 import type { BotItemsRemote } from '../../bots/bot-items-ops'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { WorkspaceLifecycleQueue } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-queue'
 import { workspaceLifecycleKey } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
@@ -385,7 +385,7 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
             worktrees: [makeSummary({ worktreeId, repoId: repo.id, path, branch })]
           }),
           getExistingOrchestrationDb: () => db
-        } as unknown as OrcaRuntimeService,
+        } as unknown as LoftRuntimeService,
         globalRules: getDefaultWorkspaceCleanupRules(),
         now: NOW,
         readPairedFolderChildren: async () => ({ complete: true, children: [] })
@@ -487,7 +487,7 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
               )
             : {}
         }
-      } as unknown as OrcaRuntimeService
+      } as unknown as LoftRuntimeService
       const [workspace] = await collectWorkspaceCleanupWorkspaces({
         store,
         runtime,
@@ -692,7 +692,7 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
         git(repo.path, ['worktree', 'remove', worktreePath])
         return {}
       }
-    } as unknown as OrcaRuntimeService
+    } as unknown as LoftRuntimeService
     const [workspace] = await collectWorkspaceCleanupWorkspaces({
       runtime,
       store,
@@ -825,7 +825,7 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
         listHostPRCacheWorktrees: backfillSpy,
         getRepoPRForBranch: vi.fn(),
         notifyWorkspaceCleanupRunFinished: notifySpy
-      } as unknown as OrcaRuntimeService,
+      } as unknown as LoftRuntimeService,
       store,
       historyDirectory: historyDir
     })

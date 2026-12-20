@@ -2,27 +2,27 @@
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { errorMessage } from '../../../../shared/errors/error-message'
-import type { OrcadCandidateProcess } from '../../../../main/managed-server/activation/loftd-foreground-candidate-process'
-import type { OrcadIncumbentRecoveryOptions } from '../../../../main/managed-server/activation/loftd-incumbent-recovery'
-import type { OrcadSlotOptions } from '../../../../main/managed-server/activation/loftd-recovery-slot'
-import type { OrcadHostTransport } from '../../../../main/managed-server/install/loftd-host-transport'
+import type { LoftdCandidateProcess } from '../../../../main/managed-server/activation/loftd-foreground-candidate-process'
+import type { LoftdIncumbentRecoveryOptions } from '../../../../main/managed-server/activation/loftd-incumbent-recovery'
+import type { LoftdSlotOptions } from '../../../../main/managed-server/activation/loftd-recovery-slot'
+import type { LoftdHostTransport } from '../../../../main/managed-server/install/loftd-host-transport'
 import {
   acquireProfileStateMaintenance,
-  initOrcadHeldFenceTokenFile,
-  ORCAD_HELD_FENCE_TOKENS_FILE_NAME,
-  orcadCandidateWasLastOwner,
-  stopRecordedOrcadCandidate
+  initLoftdHeldFenceTokenFile,
+  LOFTD_HELD_FENCE_TOKENS_FILE_NAME,
+  loftdCandidateWasLastOwner,
+  stopRecordedLoftdCandidate
 } from '../../../../main/managed-server/loftd-serve-update-runtime'
 import type { RemoteHostPlatform } from '../../../../main/ssh/remote-host/ssh-remote-platform'
 import { SERVE_CHILD_KILL_AFTER_MS } from './serve-loftd-candidate-launch'
 
 type SupervisedProfile = {
-  conn: OrcadHostTransport
+  conn: LoftdHostTransport
   host: RemoteHostPlatform
   userDataPath: string
 }
 
-export function supervisedOrcadSlotOptions(options: SupervisedProfile): OrcadSlotOptions {
+export function supervisedLoftdSlotOptions(options: SupervisedProfile): LoftdSlotOptions {
   return {
     conn: options.conn,
     host: options.host,
@@ -40,16 +40,16 @@ export function supervisedOrcadSlotOptions(options: SupervisedProfile): OrcadSlo
  * but only while that candidate is provably the last owner the profile had; otherwise changed state
  * keeps the fence. The replacement holds the profile's maintenance admission: no server is admitted during it.
  */
-export function supervisedOrcadRecoveryOptions(
+export function supervisedLoftdRecoveryOptions(
   options: SupervisedProfile
-): OrcadIncumbentRecoveryOptions {
+): LoftdIncumbentRecoveryOptions {
   return {
-    ...supervisedOrcadSlotOptions(options),
+    ...supervisedLoftdSlotOptions(options),
     skipIncumbentLaunch: true,
     changedOnlyByCandidate: (candidate) =>
-      orcadCandidateWasLastOwner(options.userDataPath, candidate),
+      loftdCandidateWasLastOwner(options.userDataPath, candidate),
     stopForegroundCandidate: (candidate) =>
-      stopRecordedOrcadCandidate(candidate, SERVE_CHILD_KILL_AFTER_MS),
+      stopRecordedLoftdCandidate(candidate, SERVE_CHILD_KILL_AFTER_MS),
     holdExclusiveState: async (run) => {
       const reservation = reserveSupervisedProfileState(options.userDataPath)
       let result: Awaited<ReturnType<typeof run>>
@@ -79,7 +79,7 @@ export function reserveSupervisedProfileState(userDataPath: string): {
   /** False while the reservation could not be removed; it then stays held and the next release or reservation retries. */
   release(): boolean
   /** Hands the profile to that candidate without a gap: released only once its instance lock names it. */
-  releaseOnceOwnedBy(candidate: OrcadCandidateProcess): void
+  releaseOnceOwnedBy(candidate: LoftdCandidateProcess): void
 } {
   unremovedReservations.get(userDataPath)?.release()
   unremovedReservations.delete(userDataPath)
@@ -99,8 +99,8 @@ export function reserveSupervisedProfileState(userDataPath: string): {
       return false
     }
   }
-  const releaseOnceOwnedBy = async (candidate: OrcadCandidateProcess): Promise<void> => {
-    while (maintenance && !(await orcadCandidateWasLastOwner(userDataPath, candidate))) {
+  const releaseOnceOwnedBy = async (candidate: LoftdCandidateProcess): Promise<void> => {
+    while (maintenance && !(await loftdCandidateWasLastOwner(userDataPath, candidate))) {
       await delay(RESERVATION_POLL_MS)
     }
     release()
@@ -110,5 +110,5 @@ export function reserveSupervisedProfileState(userDataPath: string): {
 
 /** Lets the next supervisor prove a killed one's fence is ownerless after three missed heartbeats (about three minutes), instead of the 20-minute stale window. */
 export function rememberSupervisorFenceTokens(userDataPath: string): void {
-  initOrcadHeldFenceTokenFile(join(userDataPath, ORCAD_HELD_FENCE_TOKENS_FILE_NAME))
+  initLoftdHeldFenceTokenFile(join(userDataPath, LOFTD_HELD_FENCE_TOKENS_FILE_NAME))
 }

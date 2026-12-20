@@ -36,12 +36,12 @@ import {
   LEGACY_CODEX_PROFILE_NAME
 } from '../../../../shared/legacy/orca-persisted-names'
 
-const LEGACY_ORCA_PROFILE_NAME = LEGACY_CODEX_PROFILE_NAME
-const LEGACY_ORCA_PROFILE_BLOCK_START = LEGACY_CODEX_PROFILE_BLOCK_START
-const LEGACY_ORCA_PROFILE_BLOCK_END = LEGACY_CODEX_PROFILE_BLOCK_END
+const LEGACY_LOFT_PROFILE_NAME = LEGACY_CODEX_PROFILE_NAME
+const LEGACY_LOFT_PROFILE_BLOCK_START = LEGACY_CODEX_PROFILE_BLOCK_START
+const LEGACY_LOFT_PROFILE_BLOCK_END = LEGACY_CODEX_PROFILE_BLOCK_END
 
 export function getLegacyCodexProfileTomlPath(): string {
-  return join(getSystemCodexHomePath(), `${LEGACY_ORCA_PROFILE_NAME}.config.toml`)
+  return join(getSystemCodexHomePath(), `${LEGACY_LOFT_PROFILE_NAME}.config.toml`)
 }
 
 export function cleanupLegacySystemManagedHooks(): Promise<void> {
@@ -122,8 +122,8 @@ async function sweepLegacySystemManagedHooks(): Promise<void> {
 
 export function stripLegacyManagedProfileBlock(content: string): string {
   const regions = findManagedTomlBlocks(content, {
-    startMarker: LEGACY_ORCA_PROFILE_BLOCK_START,
-    endMarker: LEGACY_ORCA_PROFILE_BLOCK_END
+    startMarker: LEGACY_LOFT_PROFILE_BLOCK_START,
+    endMarker: LEGACY_LOFT_PROFILE_BLOCK_END
   })
   // Orphan markers must not hide complete blocks or consume surrounding user text.
   const region = regions.find((candidate) => candidate.terminated) ?? regions[0]

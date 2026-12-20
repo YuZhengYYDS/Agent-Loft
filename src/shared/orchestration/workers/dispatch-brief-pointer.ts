@@ -68,7 +68,7 @@ export function buildWindowsDispatchBriefPointer(
 }
 
 /** Extract the Dispatch ID from a brief-pointer prompt, or null for other prompts. */
-export function getOrcaDispatchBriefPointerDispatchId(prompt: string): string | null {
+export function getLoftDispatchBriefPointerDispatchId(prompt: string): string | null {
   const input = prompt.slice(0, BRIEF_POINTER_SCAN_LIMIT)
   for (const prefix of [managedPrefix, primaryPrefix]) {
     const marker = 'In PowerShell run `' + prefix

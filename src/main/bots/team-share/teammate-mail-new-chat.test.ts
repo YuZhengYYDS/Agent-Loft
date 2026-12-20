@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import { EVENT_ONLY_SCHEDULE } from '../../../shared/automation-event-triggers'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../../shared/orchestration/orchestration-runtime-capabilities'
-import { isOrcaSessionId } from '../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../shared/agent-session/identity/loft-session-address'
 import { structuredMailboxCustody } from '../../runtime/orchestration/mailbox/routing/structured-session-mail-target'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import { AUTOMATION_METHODS } from '../../runtime/rpc/methods/automations/automations'
@@ -217,8 +217,8 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
     const results: Record<string, string | null> = {}
     for (const kind of FALLBACK_CHATS) {
       const chatId = chats[kind]
-      expect(isOrcaSessionId(chatId)).toBe(true)
-      if (!isOrcaSessionId(chatId)) {
+      expect(isLoftSessionId(chatId)).toBe(true)
+      if (!isLoftSessionId(chatId)) {
         continue
       }
       const run = db.createRun({

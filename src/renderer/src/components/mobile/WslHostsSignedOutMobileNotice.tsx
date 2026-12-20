@@ -9,7 +9,7 @@ import {
   type PublicKnownRuntimeEnvironment
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccounts } from '@/lib/bot-host-loft-account'
+import { useBotHostLoftAccount, useBotHostLoftAccounts } from '@/lib/bot-host-loft-account'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   useWslHostServerFilesMissing,
@@ -18,14 +18,14 @@ import {
 } from '@/runtime/hosts/wsl/use-wsl-hosts-enabled'
 import {
   isWslHostAccountSignedOut,
-  WslHostLiveOrcaAccountNotice,
-  WslHostOrcaAccountNoticeView,
-  type WslHostOrcaAccountNoticeViewProps
+  WslHostLiveLoftAccountNotice,
+  WslHostLoftAccountNoticeView,
+  type WslHostLoftAccountNoticeViewProps
 } from '../settings/wsl/hosts/WslHostLoftAccountNotice'
 
 const EMPTY_DISTROS: PublicKnownRuntimeEnvironment[] = []
 
-export type WslHostMobileAccountRowItem = Omit<WslHostOrcaAccountNoticeViewProps, 'variant'> & {
+export type WslHostMobileAccountRowItem = Omit<WslHostLoftAccountNoticeViewProps, 'variant'> & {
   id: string
   hostName: string
 }
@@ -62,14 +62,14 @@ export function WslHostsSignedOutMobileNoticeView(p: {
   return (
     <GroupedCard count={signedOut.length}>
       {signedOut.map(({ id, ...rest }) => (
-        <WslHostOrcaAccountNoticeView key={id} {...rest} variant={variant} />
+        <WslHostLoftAccountNoticeView key={id} {...rest} variant={variant} />
       ))}
     </GroupedCard>
   )
 }
 
 function AccountSub({ hostId }: { hostId: ExecutionHostId }): null {
-  useBotHostOrcaAccount(hostId, true)
+  useBotHostLoftAccount(hostId, true)
   return null
 }
 
@@ -77,7 +77,7 @@ function ReadyDistrosNotice(p: {
   distros: readonly PublicKnownRuntimeEnvironment[]
 }): React.JSX.Element {
   const hostIds = useMemo(() => p.distros.map((d) => toRuntimeExecutionHostId(d.id)), [p.distros])
-  const accounts = useBotHostOrcaAccounts(hostIds)
+  const accounts = useBotHostLoftAccounts(hostIds)
   const signedOut = p.distros.flatMap((d, i) => {
     const account = accounts[i]
     return isWslHostAccountSignedOut(account) ? [{ d, hostId: hostIds[i], account }] : []
@@ -91,7 +91,7 @@ function ReadyDistrosNotice(p: {
       {signedOut.length > 0 ? (
         <GroupedCard count={signedOut.length}>
           {signedOut.map(({ d, hostId, account }) => (
-            <WslHostLiveOrcaAccountNotice
+            <WslHostLiveLoftAccountNotice
               key={d.id}
               hostId={hostId}
               hostName={d.name}

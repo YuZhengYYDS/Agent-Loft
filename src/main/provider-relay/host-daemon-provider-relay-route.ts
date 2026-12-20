@@ -36,7 +36,7 @@ export function installHostDaemonProviderRelayRoute(
   const platform = host.platform ?? process.platform
   const isWslHost =
     host.isWslHost ??
-    (() => (process.env.AGENT_LOFT_WSL_ORCAD_HOST ?? process.env[ORCAD_WSL_HOST_ENV]) === '1')
+    (() => (process.env.AGENT_LOFT_WSL_LOFTD_HOST ?? process.env[ORCAD_WSL_HOST_ENV]) === '1')
   if (platform === 'win32' || isWslHost()) {
     return false
   }
@@ -71,7 +71,7 @@ export function installHostDaemonProviderRelayRoute(
     appVersion: host.appVersion,
     idleStopMs: () => nativeChatIdleStopMs(host.settings()),
     // Asked only about a daemon start `all` listed, so the modules are loaded by then.
-    heldByNewerOrca: (instance) => loaded?.newerUnreachable(instance) ?? false,
+    heldByNewerLoft: (instance) => loaded?.newerUnreachable(instance) ?? false,
     ...(host.admitSpawn ? { admitSpawn: host.admitSpawn } : {})
   })
   configureKeptToolGrants({ bots: host.bots })

@@ -1,9 +1,9 @@
 import {
-  isOrcadUncountedTerminalsDeferral,
-  ORCAD_UPDATE_TERMINALS_RUNNING_CODE
+  isLoftdUncountedTerminalsDeferral,
+  LOFTD_UPDATE_TERMINALS_RUNNING_CODE
 } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
-  ORCAD_HOST_NEWER_DEFERRAL_CODE,
+  LOFTD_HOST_NEWER_DEFERRAL_CODE,
   type WslHostDeferredUpdate,
   type WslHostPastLiveTerminals
 } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
@@ -31,20 +31,20 @@ export function wslHostDeferredUpdateAction(
   deferred: WslHostDeferredUpdate | null | undefined
 ): WslHostDeferredUpdateAction {
   // A newer Orca's host refuses Update; Force stays in the menu.
-  if (!deferred || deferred.code === ORCAD_HOST_NEWER_DEFERRAL_CODE) {
+  if (!deferred || deferred.code === LOFTD_HOST_NEWER_DEFERRAL_CODE) {
     return null
   }
   if (
     deferred.incumbentStopped &&
     deferred.forceable &&
     deferred.incumbentVersion !== undefined &&
-    isOrcadUncountedTerminalsDeferral(deferred.code)
+    isLoftdUncountedTerminalsDeferral(deferred.code)
   ) {
     return 'repair-stopped-server'
   }
   // Older mains omit the incumbent, and passing terminals is pinned to it. An uncounted chat
   // census would only defer again, so it keeps plain Update.
-  return deferred.code === ORCAD_UPDATE_TERMINALS_RUNNING_CODE &&
+  return deferred.code === LOFTD_UPDATE_TERMINALS_RUNNING_CODE &&
     deferred.forceable &&
     deferred.incumbentVersion !== undefined &&
     deferred.countedNoChats === true
@@ -92,7 +92,7 @@ export function wslHostUpdateAnywayRequest(
 }
 
 // The update planner's code for a live daemon the candidate cannot attach.
-const ORCAD_UPDATE_STRANDS_LIVE_TERMINALS_CODE = 'orcad_update_strands_live_terminals'
+const LOFTD_UPDATE_STRANDS_LIVE_TERMINALS_CODE = 'orcad_update_strands_live_terminals'
 
 /** The row's line for a deferred update; a stopped server is not an unreachable host (#52171). */
 export function wslHostDeferredUpdateLine(
@@ -118,7 +118,7 @@ function stoppedServerLine(deferred: WslHostDeferredUpdate, t: Translate): strin
     )
   }
   // The live daemon is one the update cannot attach, so updating would cut its terminals off.
-  if (deferred.code === ORCAD_UPDATE_STRANDS_LIVE_TERMINALS_CODE) {
+  if (deferred.code === LOFTD_UPDATE_STRANDS_LIVE_TERMINALS_CODE) {
     return t(
       'auto.components.settings.wslHosts.stoppedServerTerminalsRunning',
       'Agent Loft’s server on this host stopped and can’t be updated while its terminals run. Close them, then update.'

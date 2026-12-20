@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { AGY_HOST_SELECTION } from '../../../antigravity/agy-account-selection'
 import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -21,14 +21,14 @@ const TAB = 'tab-1'
 const LEAF = '11111111-1111-4111-8111-111111111111'
 const AGY = 'pty-agy'
 
-class AgyTerminalTestRuntime extends OrcaRuntimeService {
+class AgyTerminalTestRuntime extends LoftRuntimeService {
   pruneDisconnectedPty(ptyId: string): void {
     this.dropDisconnectedPtyRecord(ptyId)
   }
 }
 
 let folder: string
-const createdRuntimes: OrcaRuntimeService[] = []
+const createdRuntimes: LoftRuntimeService[] = []
 afterEach(() => {
   for (const runtime of createdRuntimes.splice(0)) {
     runtime.onPtyExit(AGY, 0)
@@ -285,7 +285,7 @@ it('hands a CLI switch on a desktop host to its window, which restarts its own t
 
 /** What a switch made in the window lists for it: the host's agy terminals off the new account. */
 async function listedForWindow(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   from: string,
   to: string
 ): Promise<unknown> {

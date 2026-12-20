@@ -2,8 +2,8 @@ import * as controller from '../../../../agent-cli-update/agent-cli-auto-update'
 import { receiptStatus } from './status'
 import { stripReceiptToken } from '../../../../ipc/runtime-environments/status/runtime-environment-status-owner'
 import {
-  startOrcadSchedulers,
-  orcadSchedulersKeepHostBusy
+  startLoftdSchedulers,
+  loftdSchedulersKeepHostBusy
 } from '../../../../loftd/host-runtime/loftd-schedulers'
 import * as paths from '../../../../loft-profiles/profile-storage-paths'
 import { prepareAgentCliConsent } from '../../../../agent-cli-update/agent-cli-consent'
@@ -16,8 +16,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
-import { createDefaultLocalOrcaProfile } from '../../../../../shared/loft-profiles/loft-profiles'
+import { createLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { createDefaultLocalLoftProfile } from '../../../../../shared/loft-profiles/loft-profiles'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { createAgentCliAutoUpdate } from '../../../../agent-cli-update/agent-cli-auto-update'
 import {
@@ -33,13 +33,13 @@ import {
   registerAgentCliConsent,
   unregisterAgentCliConsent
 } from '../../../host-runtime-capabilities'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import type { RpcContext } from '../../core'
 import { AGENT_CLI_UPDATE_METHODS } from './agent-cli-update'
 
 vi.mock('../../../../loftd/host-runtime/loftd-automations', () => ({
-  startOrcadAutomations: vi.fn(),
-  orcadAutomationsKeepHostBusy: () => false
+  startLoftdAutomations: vi.fn(),
+  loftdAutomationsKeepHostBusy: () => false
 }))
 vi.mock('../../../../workspaces/cleanup/workspace-cleanup-runner-startup', () => ({
   startWorkspaceCleanupRunner: vi.fn()
@@ -50,7 +50,7 @@ const set = AGENT_CLI_UPDATE_METHODS.find((m) => m.name === 'agentCliUpdate.cons
 const originalPlatform = process.platform
 beforeEach(() => {
   testState.dir = mkdtempSync(join(tmpdir(), 'cli-consent-'))
-  initializeActiveTeamProfile(testState.dir, createDefaultLocalOrcaProfile(1))
+  initializeActiveTeamProfile(testState.dir, createDefaultLocalLoftProfile(1))
   vi.stubEnv('ORCA_DESKTOP_CORE_OWNER', 'main')
 })
 afterEach(async () => {
@@ -64,7 +64,7 @@ afterEach(async () => {
 
 function setup() {
   const store = createStore()
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   const owner: RpcContext = { runtime, caller: { kind: 'desktop' }, callerScope: { kind: 'owner' } }
   const paired: RpcContext = {
     runtime,
@@ -78,7 +78,7 @@ function setup() {
 it('rejects untrusted callers before consulting either consent handler’s store', async () => {
   const { store, runtime, owner, paired } = setup()
   registerAgentCliConsent(runtime, store)
-  const sessionId = createOrcaSessionId(randomUUID)
+  const sessionId = createLoftSessionId(randomUUID)
   const blocked: RpcContext[] = [
     { ...owner, callerScope: undefined },
     { ...owner, callerScope: { kind: 'bot-share', botId: 'b', accountId: 'a', viewedBy: 'owner' } },
@@ -95,7 +95,7 @@ it('rejects untrusted callers before consulting either consent handler’s store
         terminalHandle: null,
         paneKey: null,
         sessionId,
-        orcaSessionId: sessionId,
+        loftSessionId: sessionId,
         workspaceId: 'w'
       }
     }
@@ -190,7 +190,7 @@ it('treats a forced Auto conflicting with managed app updates as pending across 
   registerAgentCliConsent(runtime, store)
   vi.useFakeTimers({ toFake: ['Date'], now: 10_000 })
   const cloud = { userId: 'u', cloudProfileId: 'c', email: 'u@example.test', linkedAt: 1 }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLoftProfile(1), cloud }
   initializeActiveTeamProfile(
     testState.dir,
     profile
@@ -294,7 +294,7 @@ it('activates only after scheduler commitment and headless continuation, keeping
   try {
     expect(runtime.getStatus().capabilities).not.toContain('agent-cli-receipts.v1')
     expect(activate).not.toHaveBeenCalled()
-    startOrcadSchedulers(runtime, store, { claudeUsage: usage, codexUsage: usage }, (fn) =>
+    startLoftdSchedulers(runtime, store, { claudeUsage: usage, codexUsage: usage }, (fn) =>
       cleanup.push(fn)
     )
     expect(activate).not.toHaveBeenCalled()
@@ -304,9 +304,9 @@ it('activates only after scheduler commitment and headless continuation, keeping
     await vi.advanceTimersByTimeAsync(0)
     expect(activate).toHaveBeenCalledOnce()
     expect(vi.getTimerCount()).toBe(before + 1)
-    expect(orcadSchedulersKeepHostBusy(runtime, store)).toBe(false)
+    expect(loftdSchedulersKeepHostBusy(runtime, store)).toBe(false)
     vi.spyOn(runner, 'installing').mockReturnValueOnce(true)
-    expect(orcadSchedulersKeepHostBusy(runtime, store)).toBe(true)
+    expect(loftdSchedulersKeepHostBusy(runtime, store)).toBe(true)
     expect(runtime.getStatus().capabilities).toContain('agent-cli-receipts.v1')
     const result = await receipts.handler(undefined, paired)
     expect(result.receipts).toEqual([])

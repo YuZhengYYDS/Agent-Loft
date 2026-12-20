@@ -34,7 +34,7 @@ import { registerSessionHandlers } from '../../ipc/session'
 import { setActiveSink } from '../../observability/tracer'
 import { closeTestStores, createStore, testState } from '../../persistence/persistence-test-harness'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../loft-runtime'
+import type { LoftRuntimeService } from '../loft-runtime'
 import {
   registerAppWindow,
   resetAppWindowRegistryForTests,
@@ -316,7 +316,7 @@ describe('runtime partition ownership move-back rehydration barrier (item 769)',
       closeTerminalSurfaceFromRenderer: vi.fn(async () => {})
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
-    registerSessionHandlers(store, runtime as unknown as OrcaRuntimeService)
+    registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     // 1. Pop out the shared-bot folder workspace into a bot window.
     const claimed = await ownership.claim(
@@ -547,7 +547,7 @@ describe('runtime partition ownership move-back rehydration barrier (item 769)',
       closeTerminalSurfaceFromRenderer: vi.fn(async () => {})
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
-    registerSessionHandlers(store, runtime as unknown as OrcaRuntimeService)
+    registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     barrier.noteOwnershipChanges([
       { workspace: sharedBotIdentity, fromWindowKey: 'win-bot', toWindowKey: MAIN_WINDOW_KEY }

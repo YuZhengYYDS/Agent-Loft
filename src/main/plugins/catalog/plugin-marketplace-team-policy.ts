@@ -1,6 +1,6 @@
-import type { OrcaCloudCapabilities } from '../../../shared/loft-profiles/loft-cloud-capabilities'
+import type { LoftCloudCapabilities } from '../../../shared/loft-profiles/loft-cloud-capabilities'
 import {
-  ORCA_CLOUD_TEAM_POLICY_FLAGS as flags,
+  LOFT_CLOUD_TEAM_POLICY_FLAGS as flags,
   type RequiredPluginRule
 } from '../../../shared/loft-profiles/loft-cloud-team-policy'
 import {
@@ -24,7 +24,7 @@ function sameCatalog(left: CatalogSource, right: CatalogSource): boolean {
 
 function findInternalCatalog(
   source: CatalogSource,
-  capabilities: OrcaCloudCapabilities | undefined
+  capabilities: LoftCloudCapabilities | undefined
 ) {
   return capabilities?.teamPolicy?.internalCatalogs?.find((catalog) => sameCatalog(catalog, source))
 }
@@ -37,7 +37,7 @@ export function isOfficialPluginChannel(source: CatalogSource): boolean {
 
 export function getCatalogManagingTeams(
   source: CatalogSource,
-  capabilities: OrcaCloudCapabilities | undefined
+  capabilities: LoftCloudCapabilities | undefined
 ): string[] | undefined {
   if (!findInternalCatalog(source, capabilities)) {
     return undefined
@@ -58,7 +58,7 @@ export function isCommunityPluginChannel(source: CatalogSource): boolean {
 
 export function allowsTeamCatalogSource(
   source: CatalogSource,
-  capabilities: OrcaCloudCapabilities | undefined
+  capabilities: LoftCloudCapabilities | undefined
 ): boolean {
   if (capabilities?.flags[flags.plugins] === false) {
     return false
@@ -76,7 +76,7 @@ export function allowsTeamCatalogSource(
 }
 
 export class PluginMarketplaceTeamPolicy {
-  constructor(private readonly getCapabilities?: () => OrcaCloudCapabilities | undefined) {}
+  constructor(private readonly getCapabilities?: () => LoftCloudCapabilities | undefined) {}
 
   allows(source: PluginMarketplaceGitSource, capabilities = this.getCapabilities?.()): boolean {
     return allowsTeamCatalogSource(source, capabilities)

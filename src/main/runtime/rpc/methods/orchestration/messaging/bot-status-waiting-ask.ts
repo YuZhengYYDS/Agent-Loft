@@ -1,8 +1,8 @@
 // A status to a bot that is waiting on the sender is refused: the answer has to go as a reply,
 // which wakes it, never as a note it may not read. An ask waits for 24 hours after it was sent,
 // whatever was replied, unless the item it is about is closed.
-import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { canonicalLoftSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { isLoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { BOT_ITEM_MAIL_ID_PREFIX } from '../../../../../../shared/bots/bot-item-note-runs'
 import { isOpenBotItemStatus } from '../../../../../../shared/bots/bot-items'
 import { BOT_ASK_WAIT_HOURS } from '../../../../../../shared/bots/bot-request-card'
@@ -27,7 +27,7 @@ export function itemUidOfRequest(messageId: string | null): string | null {
 
 // legacy-read: data written by Agent Loft <=1.6.5
 export function chatHandles(sessionId: string): string[] {
-  const root = isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
+  const root = isLoftSessionId(sessionId) ? canonicalLoftSessionId(sessionId) : sessionId
   return [...new Set([sessionId, root])].flatMap((id) => [
     `agent_loft_session_id:${id}`,
     `${LEGACY_SESSION_ADDRESS}${id}`
@@ -37,9 +37,9 @@ export function chatHandles(sessionId: string): string[] {
 export function sessionMailboxes(db: OrchestrationDb, handles: readonly string[]): string[] {
   const ids = [...new Set(handles.map((handle) => handle.slice(handle.indexOf(':') + 1)))]
   const runs = ids.flatMap((id) =>
-    isOrcaSessionId(id)
+    isLoftSessionId(id)
       ? db
-          .runsBoundToCoordinator({ orcaSessionId: id, paneKey: null, terminalHandle: null })
+          .runsBoundToCoordinator({ loftSessionId: id, paneKey: null, terminalHandle: null })
           .map((run) => `run:${run.id}`)
       : []
   )

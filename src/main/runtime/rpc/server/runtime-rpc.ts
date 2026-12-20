@@ -1,14 +1,14 @@
 // Why: the single security boundary for the bundled CLI — auth-token enforcement, metadata publication, transport orchestration.
 import { RuntimeRpcMobilePairing } from './runtime-rpc-mobile-pairing'
 import { publishHostDescriptor } from '../../hosts/platform-probe/host-descriptor'
-import type { OrcaRuntimeRpcServerOptions } from './runtime-rpc-pairing-types'
+import type { LoftRuntimeRpcServerOptions } from './runtime-rpc-pairing-types'
 import { peerViewEnded } from '../../../bots/team-share/teammate-peer-view-request'
 import { onTeamSharingSwitched } from '../../../bots/team-share/team-sharing-switch'
 import {
-  ORCAD_IDLE_STOP_CLOSE_CODE,
-  ORCAD_STOPPING_CLOSE_CODE,
-  ORCAD_STOPPING_CLOSE_REASON,
-  ORCAD_IDLE_STOP_CLOSE_REASON
+  LOFTD_IDLE_STOP_CLOSE_CODE,
+  LOFTD_STOPPING_CLOSE_CODE,
+  LOFTD_STOPPING_CLOSE_REASON,
+  LOFTD_IDLE_STOP_CLOSE_REASON
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-stop-signal'
 
 export type RuntimeRpcClientActivity = {
@@ -17,10 +17,10 @@ export type RuntimeRpcClientActivity = {
   lastRequestAt: number
 }
 
-export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
+export class LoftRuntimeRpcServer extends RuntimeRpcMobilePairing {
   private readonly stopFollowingSharing: () => void
 
-  constructor(options: OrcaRuntimeRpcServerOptions) {
+  constructor(options: LoftRuntimeRpcServerOptions) {
     super(options)
     // Its share device store owns teammates' devices; the share list and connector reach them here.
     this.runtime.botShareDevices = this
@@ -82,8 +82,8 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
     this.idleStopFenced = true
     const clean = this.clientRequestsInFlight === 0
     this.mobileSocketWiring?.closeAllConnections(
-      clean ? ORCAD_IDLE_STOP_CLOSE_CODE : ORCAD_STOPPING_CLOSE_CODE,
-      clean ? ORCAD_IDLE_STOP_CLOSE_REASON : ORCAD_STOPPING_CLOSE_REASON
+      clean ? LOFTD_IDLE_STOP_CLOSE_CODE : LOFTD_STOPPING_CLOSE_CODE,
+      clean ? LOFTD_IDLE_STOP_CLOSE_REASON : LOFTD_STOPPING_CLOSE_REASON
     )
   }
 

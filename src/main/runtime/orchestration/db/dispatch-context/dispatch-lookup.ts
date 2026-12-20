@@ -1,5 +1,5 @@
 import { MAILBOX_BINDINGS_SQL } from '../loft-session-address-sql'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { listSessionDispatchesForPresentation } from './dispatch-presentation'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import type { DispatchContextRow } from '../orchestration-records'
@@ -189,7 +189,7 @@ function findDispatchForAssignee(
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: each statement selects the schema-pinned Dispatch projection.
     db.db.prepare(statement).get(value) as DispatchContextRow | undefined
   const byAddress =
-    kind === 'active' && parseOrcaSessionAddress(handle) ? sql.bySession : sql.byHandle
+    kind === 'active' && parseLoftSessionAddress(handle) ? sql.bySession : sql.byHandle
   const byHandle = handle === null ? undefined : read(byAddress, handle)
   if (byHandle || !paneKey) {
     return byHandle

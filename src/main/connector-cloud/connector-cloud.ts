@@ -54,7 +54,7 @@ export type ConnectorCloud = {
   readShares: ConnectorShareRead
   isIdle(): boolean
   cloudFeatures(): ReadonlySet<string> | null
-  orcaAccountName(): string
+  loftAccountName(): string
   takesThreadReplies(): boolean
   refResolver(): ConnectorRefResolver | null
   repliesFilled(): void

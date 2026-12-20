@@ -195,15 +195,15 @@ export class StructuredAgentSessionStartupAttempts {
   childEnded(
     sessionId: string,
     child: StructuredAgentSessionProviderChildIdentity,
-    ended: { byOrca: boolean; failure?: SubmissionRejectionFact; reason?: string | null } = {
-      byOrca: false
+    ended: { byLoft: boolean; failure?: SubmissionRejectionFact; reason?: string | null } = {
+      byLoft: false
     }
   ): void {
     const tracked = this.tracking(sessionId, child)
     if (ended.failure) {
       const cause = new Error(ended.reason ?? 'Orca stopped the agent while it started')
       this.failed(sessionId, child, new AgentSessionStartFailure(cause, 'never', ended.failure))
-    } else if (tracked && (ended.byOrca || !this.ownsOpen(sessionId, child))) {
+    } else if (tracked && (ended.byLoft || !this.ownsOpen(sessionId, child))) {
       this.settle(sessionId, tracked, 'ended')
     }
   }

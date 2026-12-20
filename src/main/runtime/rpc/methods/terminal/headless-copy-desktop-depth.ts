@@ -1,8 +1,8 @@
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT } from '../../../../../shared/terminal/replay/terminal-scrollback-policy'
 
 type HeadlessCopySource = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'getPtyOutputSequence'
   | 'serializeRendererTerminalBuffer'
   | 'replaceHeadlessTerminalFromRendererSnapshotForRecovery'

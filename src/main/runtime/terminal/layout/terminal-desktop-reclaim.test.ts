@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 const DESKTOP = { cols: 120, rows: 40 }
 const PHONE = { cols: 48, rows: 24 }
 function mk(ptyId: string, ms?: number | null) {
   const cfg = { getSettings: () => ({ mobileAutoRestoreFitMs: ms ?? null }) }
-  const rt = new OrcaRuntimeService(ms === undefined ? undefined : partialRuntimeStore(cfg))
+  const rt = new LoftRuntimeService(ms === undefined ? undefined : partialRuntimeStore(cfg))
   let resizes = 0
   const sizes = new Map([[ptyId, DESKTOP]])
   rt.setPtyController({

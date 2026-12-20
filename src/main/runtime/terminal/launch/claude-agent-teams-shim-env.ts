@@ -12,7 +12,7 @@ import {
   getAppEnvironment,
   hasAppEnvironment
 } from '../../../../shared/app-lifecycle/app-environment'
-import { getOrcaCliCommandNameForPlatform } from '../../../../shared/cli/orca-cli-command-name'
+import { getLoftCliCommandNameForPlatform } from '../../../../shared/cli/orca-cli-command-name'
 import { getBundledLauncherPath } from '../../../cli/packaged-assets/bundled-cli-launcher-path'
 import { resolvePathEnvKey } from '../../../pty/environment/windows-path-segment-merge'
 import { withAgentLoftEnvPreamble } from '../../../../shared/loft-env-preamble'
@@ -100,7 +100,7 @@ export function resolveClaudeAgentTeamsShimBin(
   }
   return (
     findExecutableOnPath(process.platform === 'win32' ? 'orca-dev.cmd' : 'orca-dev', pathValue) ??
-    findExecutableOnPath(getOrcaCliCommandNameForPlatform(process.platform), pathValue)
+    findExecutableOnPath(getLoftCliCommandNameForPlatform(process.platform), pathValue)
   )
 }
 

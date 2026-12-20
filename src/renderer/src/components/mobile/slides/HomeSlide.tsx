@@ -31,7 +31,7 @@ export function HomeSlide({ tapping }: { tapping: boolean }): React.JSX.Element 
     <div className="mp-device-screen">
       <div className="mp-app-topbar">
         <div className="mp-app-brand">
-          <OrcaLogo />
+          <LoftLogo />
           <span className="mp-app-brand-name">
             {t('auto.components.mobile.slides.HomeSlide.5d94e8ddcc', 'Orca')}
           </span>
@@ -196,7 +196,7 @@ function HomeSectionRow({
   )
 }
 
-function OrcaLogo(): React.JSX.Element {
+function LoftLogo(): React.JSX.Element {
   return (
     <svg className="mp-orca-logo" viewBox="0 0 318.60232 202.66667" fill="currentColor" aria-hidden>
       <g transform="translate(-6.6666669,-70.666669)">

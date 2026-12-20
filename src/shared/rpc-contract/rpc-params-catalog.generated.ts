@@ -55,8 +55,8 @@ import {
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
-import { OrcadMigrationBlobChunkRequestSchema } from '../loftd-migration/loftd-migration-blob-transfer'
-import { OrcadMigrationSnapshotChunkRequestSchema } from '../loftd-migration/loftd-migration-scrollback'
+import { LoftdMigrationBlobChunkRequestSchema } from '../loftd-migration/loftd-migration-blob-transfer'
+import { LoftdMigrationSnapshotChunkRequestSchema } from '../loftd-migration/loftd-migration-scrollback'
 import {
   WorkerDockAcknowledge,
   WorkerDockRead,
@@ -70,14 +70,14 @@ import {
 } from '../orchestration/orchestration-crew'
 import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
 import {
-  OrcadDeclareClientParamsSchema,
-  OrcadPeerDesktopsParamsSchema
+  LoftdDeclareClientParamsSchema,
+  LoftdPeerDesktopsParamsSchema
 } from '../remote-runtime/loftd-lifecycle/loftd-peer-desktops-contract'
-import { OrcadTerminalCensusParamsSchema } from '../remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import { LoftdTerminalCensusParamsSchema } from '../remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import { DelegatedMobileDeviceSyncParamsSchema } from '../remote-runtime/pairing/delegated-mobile-device-contract'
 import { DelegatedPhoneServerOfferParamsSchema } from '../remote-runtime/pairing/delegated-phone-server-offer-contract'
 import { RegisterDeviceKeyParamsSchema } from '../remote-runtime/pairing/device-key-registration-contract'
-import { DeclareOrcaAccountParamsSchema } from '../remote-runtime/pairing/paired-desktop-account-contract'
+import { DeclareLoftAccountParamsSchema } from '../remote-runtime/pairing/paired-desktop-account-contract'
 import {
   DesktopOpenMobilePairingParamsSchema,
   PairedDesktopCreateMobileOfferParamsSchema,
@@ -654,9 +654,9 @@ import {
   ManagedServerUpdate
 } from './host-management/managed-server-params'
 import {
-  OrcadMigrationCatalogParams,
-  OrcadMigrationCatalogReferenceParams,
-  OrcadMigrationCommitCatalogParams
+  LoftdMigrationCatalogParams,
+  LoftdMigrationCatalogReferenceParams,
+  LoftdMigrationCommitCatalogParams
 } from './host-management/loftd-migration-params'
 import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
@@ -757,12 +757,12 @@ import {
   NotificationsSubscribeParams
 } from './notifications/notifications-params'
 import {
-  OrcaAccountSelectOrgParams,
-  OrcaAccountSignInCompleteParams,
-  OrcaAccountSignInFlowParams,
-  OrcaAccountSignInStartParams,
-  OrcaAccountSignInWaitParams,
-  OrcaAccountUnsubscribeParams
+  LoftAccountSelectOrgParams,
+  LoftAccountSignInCompleteParams,
+  LoftAccountSignInFlowParams,
+  LoftAccountSignInStartParams,
+  LoftAccountSignInWaitParams,
+  LoftAccountUnsubscribeParams
 } from './loft-account-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
@@ -1166,7 +1166,7 @@ import {
 import {
   WorkspaceCleanupApplyRulesParams,
   WorkspaceCleanupCodexHistoryDiskUsageParams,
-  WorkspaceCleanupDeleteOldOrcaChatsParams,
+  WorkspaceCleanupDeleteOldLoftChatsParams,
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
@@ -2014,10 +2014,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'google.signIn.start': GoogleSignInStartParams,
   'google.signIn.wait': GoogleSignInWaitParams,
   'google.status': GoogleStatusParams,
-  'host.declareAccount': DeclareOrcaAccountParamsSchema,
-  'host.declareClient': OrcadDeclareClientParamsSchema,
+  'host.declareAccount': DeclareLoftAccountParamsSchema,
+  'host.declareClient': LoftdDeclareClientParamsSchema,
   'host.gitBash.isAvailable': null,
-  'host.peerDesktops': OrcadPeerDesktopsParamsSchema,
+  'host.peerDesktops': LoftdPeerDesktopsParamsSchema,
   'host.platform': null,
   'host.pwsh.isAvailable': null,
   'host.wsl.isAvailable': null,
@@ -2164,23 +2164,23 @@ export const RPC_PARAMS_BY_METHOD = {
   'notifications.testPush': null,
   'notifications.unregisterPush': null,
   'notifications.unsubscribe': NotificationUnsubscribeParams,
-  'orcaAccount.selectOrg': OrcaAccountSelectOrgParams,
-  'orcaAccount.signIn.cancel': OrcaAccountSignInFlowParams,
-  'orcaAccount.signIn.complete': OrcaAccountSignInCompleteParams,
-  'orcaAccount.signIn.start': OrcaAccountSignInStartParams,
-  'orcaAccount.signIn.wait': OrcaAccountSignInWaitParams,
+  'orcaAccount.selectOrg': LoftAccountSelectOrgParams,
+  'orcaAccount.signIn.cancel': LoftAccountSignInFlowParams,
+  'orcaAccount.signIn.complete': LoftAccountSignInCompleteParams,
+  'orcaAccount.signIn.start': LoftAccountSignInStartParams,
+  'orcaAccount.signIn.wait': LoftAccountSignInWaitParams,
   'orcaAccount.signOut': null,
   'orcaAccount.status': null,
   'orcaAccount.subscribe': null,
-  'orcaAccount.unsubscribe': OrcaAccountUnsubscribeParams,
-  'orcad.migration.abortCatalog': OrcadMigrationCatalogParams,
-  'orcad.migration.abortCatalogByReference': OrcadMigrationCatalogReferenceParams,
-  'orcad.migration.catalogState': OrcadMigrationCatalogParams,
-  'orcad.migration.commitCatalog': OrcadMigrationCommitCatalogParams,
-  'orcad.migration.stageBlobChunk': OrcadMigrationBlobChunkRequestSchema,
-  'orcad.migration.stageCatalog': OrcadMigrationCatalogParams,
-  'orcad.migration.stageSnapshotChunk': OrcadMigrationSnapshotChunkRequestSchema,
-  'orcad.terminalCensus': OrcadTerminalCensusParamsSchema,
+  'orcaAccount.unsubscribe': LoftAccountUnsubscribeParams,
+  'orcad.migration.abortCatalog': LoftdMigrationCatalogParams,
+  'orcad.migration.abortCatalogByReference': LoftdMigrationCatalogReferenceParams,
+  'orcad.migration.catalogState': LoftdMigrationCatalogParams,
+  'orcad.migration.commitCatalog': LoftdMigrationCommitCatalogParams,
+  'orcad.migration.stageBlobChunk': LoftdMigrationBlobChunkRequestSchema,
+  'orcad.migration.stageCatalog': LoftdMigrationCatalogParams,
+  'orcad.migration.stageSnapshotChunk': LoftdMigrationSnapshotChunkRequestSchema,
+  'orcad.terminalCensus': LoftdTerminalCensusParamsSchema,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.brief': BriefParams,
@@ -2509,7 +2509,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'window.release': WindowReleaseParams,
   'workspaceCleanup.applyRules': WorkspaceCleanupApplyRulesParams,
   'workspaceCleanup.codexHistoryDiskUsage': WorkspaceCleanupCodexHistoryDiskUsageParams,
-  'workspaceCleanup.deleteOldOrcaChats': WorkspaceCleanupDeleteOldOrcaChatsParams,
+  'workspaceCleanup.deleteOldOrcaChats': WorkspaceCleanupDeleteOldLoftChatsParams,
   'workspaceCleanup.getCachedScan': null,
   'workspaceCleanup.oldOrcaChats': null,
   'workspaceCleanup.orcaChatHistoryDiskUsage': null,

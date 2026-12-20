@@ -61,7 +61,7 @@ type FileExplorerRowContextMenuProps = Pick<
   | 'deleteShortcutLabel'
   | 'connectionId'
   | 'runtimeDownloadContext'
-  | 'canOpenInOrcaBrowser'
+  | 'canOpenInLoftBrowser'
   | 'canCollapseFolderSubtree'
   | 'targetDir'
   | 'targetDepth'
@@ -85,7 +85,7 @@ export function FileExplorerRowContextMenu({
   deleteShortcutLabel,
   connectionId,
   runtimeDownloadContext,
-  canOpenInOrcaBrowser,
+  canOpenInLoftBrowser,
   canCollapseFolderSubtree,
   targetDir,
   targetDepth,
@@ -124,7 +124,7 @@ export function FileExplorerRowContextMenu({
   // Why: only opened files save outside projects; main refuses tree edits under an outside folder link.
   const writesBlocked =
     node.outsideProject === true || fileExplorerOwnerReadOnly(node.operationOwner)
-  const handleOpenInOrcaBrowser = useCallback(() => {
+  const handleOpenInLoftBrowser = useCallback(() => {
     if (!activeWorktreeId) {
       return
     }
@@ -214,8 +214,8 @@ export function FileExplorerRowContextMenu({
           {t('auto.components.right.sidebar.FileExplorerRow.1d8e182c32', 'View File')}
         </ContextMenuItem>
       )}
-      {!node.isDirectory && activeWorktreeId && canOpenInOrcaBrowser && (
-        <ContextMenuItem onSelect={handleOpenInOrcaBrowser}>
+      {!node.isDirectory && activeWorktreeId && canOpenInLoftBrowser && (
+        <ContextMenuItem onSelect={handleOpenInLoftBrowser}>
           <Globe />
           {t('auto.components.right.sidebar.FileExplorerRow.dd112c81d2', 'Open in Agent Loft Browser')}
         </ContextMenuItem>

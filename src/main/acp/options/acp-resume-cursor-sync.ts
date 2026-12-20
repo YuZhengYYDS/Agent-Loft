@@ -115,7 +115,7 @@ export function buildAcpHandshakeLink(input: {
     AcpStructuredLaunch,
     | 'antigravityChatAuth'
     | 'mcpServers'
-    | 'orcaMcpServerNames'
+    | 'loftMcpServerNames'
     | 'botScopedMcp'
     | 'hostMcpConfigAbsent'
     | 'resume'

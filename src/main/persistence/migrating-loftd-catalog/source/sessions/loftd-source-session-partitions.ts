@@ -11,27 +11,27 @@ import {
 } from '../../../../../shared/workspace-session/workspace-session-stranded-partition-adoption'
 import { sessionPartitions } from './loftd-source-workspace-session-fragments'
 import {
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationPartitionScope,
-  orcadMigrationScopeOwnsWholeHost,
-  type OrcadMigrationSourceScope
+  loftdMigrationOwnerMatchesScope,
+  loftdMigrationPartitionScope,
+  loftdMigrationScopeOwnsWholeHost,
+  type LoftdMigrationSourceScope
 } from '../catalog/loftd-source-scope'
 
 /** Match app adoption (#12723); other duplicate partition copies must agree before export. */
-export function orcadMigrationSessionPartitions(
+export function loftdMigrationSessionPartitions(
   state: PersistedState,
-  scope: OrcadMigrationSourceScope
+  scope: LoftdMigrationSourceScope
 ): [string, WorkspaceSessionState][] {
   const partitions = sessionPartitions(state, LOCAL_EXECUTION_HOST_ID)
   // A WSL move's host is `local` itself: no second copy to reconcile with.
-  if (!orcadMigrationScopeOwnsWholeHost(scope)) {
+  if (!loftdMigrationScopeOwnsWholeHost(scope)) {
     return partitions
   }
   const host = partitions.find(([hostId]) => hostId === scope.hostId)?.[1]
   if (!host) {
     return partitions
   }
-  const localScope = orcadMigrationPartitionScope(scope, LOCAL_EXECUTION_HOST_ID)
+  const localScope = loftdMigrationPartitionScope(scope, LOCAL_EXECUTION_HOST_ID)
   const contested = new Set(
     partitions
       .filter(([hostId]) => hostId !== LOCAL_EXECUTION_HOST_ID && hostId !== scope.hostId)
@@ -39,7 +39,7 @@ export function orcadMigrationSessionPartitions(
   )
   const owned = new Set(
     Object.keys(host.tabsByWorktree ?? {})
-      .filter((key) => orcadMigrationOwnerMatchesScope(key, localScope))
+      .filter((key) => loftdMigrationOwnerMatchesScope(key, localScope))
       .map(normalizeWorkspaceSessionKeyToWorkspaceId)
   )
   return partitions.map(([hostId, session]) => {

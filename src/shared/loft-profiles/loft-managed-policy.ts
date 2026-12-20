@@ -1,34 +1,34 @@
 export const DEFAULT_MANAGED_OFFLINE_GRACE_HOURS = 72
 export const MAX_MANAGED_OFFLINE_GRACE_HOURS = 720
 
-export type OrcaManagedPolicySource =
+export type LoftManagedPolicySource =
   | 'macos-mdm'
   | 'windows-registry'
   | 'linux-etc'
   | 'dev-override'
 
-export type OrcaManagedPolicy = {
+export type LoftManagedPolicy = {
   requireSignIn: boolean
   allowedOrgIds?: string[]
   ssoDomainHint?: string
   offlineGraceHours: number
   disableTelemetry?: boolean
-  source: OrcaManagedPolicySource
+  source: LoftManagedPolicySource
 }
 
-export type OrcaManagedPolicyLoadState =
+export type LoftManagedPolicyLoadState =
   | { status: 'none' }
-  | { status: 'active'; policy: OrcaManagedPolicy }
+  | { status: 'active'; policy: LoftManagedPolicy }
   | {
       status: 'invalid'
-      source: OrcaManagedPolicySource
+      source: LoftManagedPolicySource
       /** English; RPC refusals and logs embed it as is. */
       error: string
       /** Set for policy-value errors, so the UI can translate them; absent for read failures. */
-      errorCode?: OrcaManagedPolicyErrorCode
+      errorCode?: LoftManagedPolicyErrorCode
     }
 
-export type OrcaManagedPolicyErrorCode =
+export type LoftManagedPolicyErrorCode =
   | 'not-object'
   | 'invalid-require-sign-in'
   | 'invalid-allowed-org-ids'
@@ -37,24 +37,24 @@ export type OrcaManagedPolicyErrorCode =
   | 'invalid-disable-telemetry'
   | 'allowed-org-ids-without-sign-in'
 
-export type OrcaManagedAuthGateReason =
+export type LoftManagedAuthGateReason =
   | 'sign-in-required'
   | 'org-switch-required'
   | 'org-mismatch'
   | 'offline-grace-expired'
   | 'policy-invalid'
 
-export type OrcaManagedAuthGateState = {
+export type LoftManagedAuthGateState = {
   managed: true
   blocked: boolean
-  reason?: OrcaManagedAuthGateReason
+  reason?: LoftManagedAuthGateReason
   allowedOrgIds?: string[]
   suggestedOrgId?: string
   ssoDomainHint?: string
   offlineGraceHours: number
-  source: OrcaManagedPolicySource
+  source: LoftManagedPolicySource
   error?: string
-  errorCode?: OrcaManagedPolicyErrorCode
+  errorCode?: LoftManagedPolicyErrorCode
 }
 
 const ORG_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
@@ -130,8 +130,8 @@ function parseOfflineGraceHours(value: unknown): number | null {
 
 export function parseRawManagedPolicy(
   raw: unknown,
-  source: OrcaManagedPolicySource
-): OrcaManagedPolicyLoadState {
+  source: LoftManagedPolicySource
+): LoftManagedPolicyLoadState {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return {
       status: 'invalid',

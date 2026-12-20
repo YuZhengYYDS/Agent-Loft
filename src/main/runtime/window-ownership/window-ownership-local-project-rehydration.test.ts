@@ -32,7 +32,7 @@ import { createRendererShutdownCheckpointService } from '../../core-desktop/rend
 import { registerSessionHandlers } from '../../ipc/session'
 import { closeTestStores, createStore, testState } from '../../persistence/persistence-test-harness'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../loft-runtime'
+import type { LoftRuntimeService } from '../loft-runtime'
 import {
   registerAppWindow,
   resetAppWindowRegistryForTests,
@@ -393,7 +393,7 @@ describe('local project window move-in and move-back parked state preservation',
       closeTerminalSurfaceFromRenderer: vi.fn(async () => {})
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
-    registerSessionHandlers(store, runtime as unknown as OrcaRuntimeService)
+    registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     // 1. Pop out repo-002 into a project window.
     const claimed = await ownership.claim(
@@ -782,7 +782,7 @@ describe('local project window move-in and move-back parked state preservation',
       closeTerminalSurfaceFromRenderer: vi.fn(async () => {})
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
-    registerSessionHandlers(store, runtime as unknown as OrcaRuntimeService)
+    registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     const claimed = await ownership.claim(
       { kind: 'project', hostId: runtimeHost, repoId: 'repo-rt' },

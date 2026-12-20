@@ -4,8 +4,8 @@ import {
   IDLE_PASSIVE_CLIENT_CAPABILITY,
   IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY
 } from '../../../../shared/remote-runtime/protocol/loftd-runtime-capabilities'
-import { ORCAD_DECLARE_CLIENT_METHOD } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-peer-desktops-contract'
-import { DECLARE_ORCA_ACCOUNT_METHOD } from '../../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
+import { LOFTD_DECLARE_CLIENT_METHOD } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-peer-desktops-contract'
+import { DECLARE_LOFT_ACCOUNT_METHOD } from '../../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
 import {
   BinaryChannelOpcode,
   decodeBinaryChannelFrame
@@ -42,8 +42,8 @@ export function countIdleBlockingConnections<Socket>(
 // declarations, and its 30 s presence report.
 const DESKTOP_BOOKKEEPING_METHODS: ReadonlySet<string> = new Set([
   'status.get',
-  ORCAD_DECLARE_CLIENT_METHOD,
-  DECLARE_ORCA_ACCOUNT_METHOD,
+  LOFTD_DECLARE_CLIENT_METHOD,
+  DECLARE_LOFT_ACCOUNT_METHOD,
   'notifications.reportDesktopPresence'
 ])
 // Exempt messages are small; a bigger one is treated as use rather than parsed twice.

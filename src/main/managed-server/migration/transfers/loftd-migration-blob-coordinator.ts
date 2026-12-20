@@ -1,42 +1,42 @@
 /** Check every blob kind against destination capabilities before uploading. Resume from staged offsets and confirm lost acknowledgements by re-reading state; never assume delivery or silently omit unsupported data. */
 import {
-  ORCAD_MIGRATION_BLOB_CHUNK_BYTES,
-  type OrcadMigrationBlobChunkRequest,
-  type OrcadMigrationBlobChunkResult,
-  type OrcadMigrationBlobDescriptor,
-  assertOrcadMigrationBlobSet,
+  LOFTD_MIGRATION_BLOB_CHUNK_BYTES,
+  type LoftdMigrationBlobChunkRequest,
+  type LoftdMigrationBlobChunkResult,
+  type LoftdMigrationBlobDescriptor,
+  assertLoftdMigrationBlobSet,
   findUnsupportedMigrationBlobKind,
-  orcadMigrationBlobIdentity,
-  orcadMigrationBlobKindUnsupportedBlocker,
-  sameOrcadMigrationBlob
+  loftdMigrationBlobIdentity,
+  loftdMigrationBlobKindUnsupportedBlocker,
+  sameLoftdMigrationBlob
 } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import type {
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogState,
+  LoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 
-export type OrcadMigrationBlobSource = {
+export type LoftdMigrationBlobSource = {
   /** Return the descriptor's exact hashed bytes at offset, up to maxBytes. */
   readChunk: (
-    descriptor: OrcadMigrationBlobDescriptor,
+    descriptor: LoftdMigrationBlobDescriptor,
     offset: number,
     maxBytes: number
   ) => Promise<Buffer>
 }
 
-export type OrcadMigrationBlobDestination = {
+export type LoftdMigrationBlobDestination = {
   readCapabilities: () => Promise<readonly string[]>
-  readState: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogState>
-  stageChunk: (request: OrcadMigrationBlobChunkRequest) => Promise<OrcadMigrationBlobChunkResult>
+  readState: (manifest: LoftdMigrationManifest) => Promise<LoftdMigrationCatalogState>
+  stageChunk: (request: LoftdMigrationBlobChunkRequest) => Promise<LoftdMigrationBlobChunkResult>
 }
 
 /** Serve exported bytes, refusing any descriptor they were not exported as. */
-export function exportedOrcadMigrationBlobSource(
-  blobs: readonly { descriptor: OrcadMigrationBlobDescriptor; bytes: Buffer }[]
-): OrcadMigrationBlobSource {
+export function exportedLoftdMigrationBlobSource(
+  blobs: readonly { descriptor: LoftdMigrationBlobDescriptor; bytes: Buffer }[]
+): LoftdMigrationBlobSource {
   return {
     readChunk: async (descriptor, offset, maxBytes) => {
-      const blob = blobs.find((entry) => sameOrcadMigrationBlob(entry.descriptor, descriptor))
+      const blob = blobs.find((entry) => sameLoftdMigrationBlob(entry.descriptor, descriptor))
       if (!blob) {
         throw new Error(`orcad_migration_source_blob_changed:${descriptor.blobKind}`)
       }
@@ -45,46 +45,46 @@ export function exportedOrcadMigrationBlobSource(
   }
 }
 
-type OrcadMigrationBlobTransfer = {
-  source: OrcadMigrationBlobSource
-  manifest: OrcadMigrationManifest
-  blobs: readonly OrcadMigrationBlobDescriptor[]
-  destination: OrcadMigrationBlobDestination
+type LoftdMigrationBlobTransfer = {
+  source: LoftdMigrationBlobSource
+  manifest: LoftdMigrationManifest
+  blobs: readonly LoftdMigrationBlobDescriptor[]
+  destination: LoftdMigrationBlobDestination
 }
 
-type StagedCatalogState = Extract<OrcadMigrationCatalogState, { state: 'staged' }>
+type StagedCatalogState = Extract<LoftdMigrationCatalogState, { state: 'staged' }>
 
-export async function transferOrcadMigrationBlobs(
-  transfer: OrcadMigrationBlobTransfer
+export async function transferLoftdMigrationBlobs(
+  transfer: LoftdMigrationBlobTransfer
 ): Promise<void> {
   if (transfer.blobs.length === 0) {
     return
   }
-  assertOrcadMigrationBlobSet(transfer.blobs)
+  assertLoftdMigrationBlobSet(transfer.blobs)
   const unsupported = findUnsupportedMigrationBlobKind(
     transfer.blobs,
     await transfer.destination.readCapabilities()
   )
   if (unsupported) {
-    throw new Error(orcadMigrationBlobKindUnsupportedBlocker(unsupported))
+    throw new Error(loftdMigrationBlobKindUnsupportedBlocker(unsupported))
   }
   const offsets = receivedOffsets(transfer, await readStagedState(transfer))
   for (const blob of transfer.blobs) {
-    let offset = offsets.get(orcadMigrationBlobIdentity(blob)) ?? 0
+    let offset = offsets.get(loftdMigrationBlobIdentity(blob)) ?? 0
     while (offset < blob.byteLength) {
       const bytes = await transfer.source.readChunk(
         blob,
         offset,
-        Math.min(ORCAD_MIGRATION_BLOB_CHUNK_BYTES, blob.byteLength - offset)
+        Math.min(LOFTD_MIGRATION_BLOB_CHUNK_BYTES, blob.byteLength - offset)
       )
       if (
         bytes.length === 0 ||
-        bytes.length > ORCAD_MIGRATION_BLOB_CHUNK_BYTES ||
+        bytes.length > LOFTD_MIGRATION_BLOB_CHUNK_BYTES ||
         offset + bytes.length > blob.byteLength
       ) {
         throw new Error(`orcad_migration_source_blob_changed:${blob.blobKind}`)
       }
-      const request: OrcadMigrationBlobChunkRequest = {
+      const request: LoftdMigrationBlobChunkRequest = {
         migrationId: transfer.manifest.migrationId,
         manifestSha256: transfer.manifest.manifestSha256,
         blob: { ...blob },
@@ -97,7 +97,7 @@ export async function transferOrcadMigrationBlobs(
   assertAllReceived(transfer, await readStagedState(transfer))
 }
 
-async function readStagedState(transfer: OrcadMigrationBlobTransfer): Promise<StagedCatalogState> {
+async function readStagedState(transfer: LoftdMigrationBlobTransfer): Promise<StagedCatalogState> {
   const state = await transfer.destination.readState(transfer.manifest)
   if (state.state !== 'staged') {
     throw new Error('orcad_migration_blob_catalog_not_staged')
@@ -106,34 +106,34 @@ async function readStagedState(transfer: OrcadMigrationBlobTransfer): Promise<St
 }
 
 function receivedOffsets(
-  transfer: OrcadMigrationBlobTransfer,
+  transfer: LoftdMigrationBlobTransfer,
   state: StagedCatalogState
 ): Map<string, number> {
-  const wanted = new Map(transfer.blobs.map((blob) => [orcadMigrationBlobIdentity(blob), blob]))
+  const wanted = new Map(transfer.blobs.map((blob) => [loftdMigrationBlobIdentity(blob), blob]))
   const offsets = new Map<string, number>()
   for (const upload of state.blobUploads ?? []) {
-    const blob = wanted.get(orcadMigrationBlobIdentity(upload))
+    const blob = wanted.get(loftdMigrationBlobIdentity(upload))
     // A reused key with different bytes is another capture; restaging would mix them.
-    if (!blob || !sameOrcadMigrationBlob(blob, upload)) {
+    if (!blob || !sameLoftdMigrationBlob(blob, upload)) {
       throw new Error(`orcad_migration_blob_descriptor_conflict:${upload.blobKind}`)
     }
-    offsets.set(orcadMigrationBlobIdentity(upload), upload.receivedBytes)
+    offsets.set(loftdMigrationBlobIdentity(upload), upload.receivedBytes)
   }
   return offsets
 }
 
-function assertAllReceived(transfer: OrcadMigrationBlobTransfer, state: StagedCatalogState): void {
+function assertAllReceived(transfer: LoftdMigrationBlobTransfer, state: StagedCatalogState): void {
   const received = receivedOffsets(transfer, state)
   for (const blob of transfer.blobs) {
-    if (received.get(orcadMigrationBlobIdentity(blob)) !== blob.byteLength) {
+    if (received.get(loftdMigrationBlobIdentity(blob)) !== blob.byteLength) {
       throw new Error(`orcad_migration_blob_transfer_incomplete:${blob.blobKind}`)
     }
   }
 }
 
 async function stageChunkWithRecovery(
-  transfer: OrcadMigrationBlobTransfer,
-  request: OrcadMigrationBlobChunkRequest,
+  transfer: LoftdMigrationBlobTransfer,
+  request: LoftdMigrationBlobChunkRequest,
   expectedOffset: number
 ): Promise<number> {
   try {
@@ -149,7 +149,7 @@ async function stageChunkWithRecovery(
         observed.state === 'staged'
           ? observed.blobUploads?.find(
               (entry) =>
-                orcadMigrationBlobIdentity(entry) === orcadMigrationBlobIdentity(request.blob)
+                loftdMigrationBlobIdentity(entry) === loftdMigrationBlobIdentity(request.blob)
             )?.receivedBytes
           : undefined
       if (received === expectedOffset) {

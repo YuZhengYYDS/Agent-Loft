@@ -14,7 +14,7 @@ import {
   takeWslHostSwitchOffStateRead,
   wslHostFirstConnectRefused
 } from './wsl-host-switch-off-gate'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
 import {
   isWslHostIdleStopped,
   pendingWslHostWake,
@@ -36,7 +36,7 @@ export type WslHostRuntimeCallPort = {
   retireConnectionChange: (distro: string) => void
   /** Shown as liveness shows a stop, so the host's panes offer Start. */
   publishStopped: (record: WslHostDeploymentRecord) => void
-  publishReady: (record: WslHostDeploymentRecord, connection: WslOrcadConnection) => void
+  publishReady: (record: WslHostDeploymentRecord, connection: WslLoftdConnection) => void
   /** The same call again, once the distro is confirmed running. */
   retry: () => Promise<void>
   /** The user asked for this call (a gesture, a focus, Start): only it wakes an idle-stopped host. */

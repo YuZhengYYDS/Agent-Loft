@@ -177,26 +177,26 @@ async function expectLandingAndTabOrder(page: Page, groupId: string, landing: st
 
 for (const how of ['Save', 'Cancel', 'Escape'] as const) {
   test(`Add Quick Command from a narrow split pane's ⋯ returns focus to ⋯ after ${how}`, async ({
-    orcaPage
+    loftPage
   }) => {
-    const groupId = await seedOwnerPane(orcaPage)
-    await narrowOwnerPane(orcaPage, groupId)
-    await openAddFromPaneActions(orcaPage, groupId)
-    await closeAddDialog(orcaPage, how)
-    await expectLandingAndTabOrder(orcaPage, groupId, 'owner-pane-actions')
+    const groupId = await seedOwnerPane(loftPage)
+    await narrowOwnerPane(loftPage, groupId)
+    await openAddFromPaneActions(loftPage, groupId)
+    await closeAddDialog(loftPage, how)
+    await expectLandingAndTabOrder(loftPage, groupId, 'owner-pane-actions')
   })
 
   test(`Add Quick Command in a split pane that widens under the draft returns focus after ${how}`, async ({
-    orcaPage
+    loftPage
   }) => {
-    const groupId = await seedOwnerPane(orcaPage)
-    await narrowOwnerPane(orcaPage, groupId)
-    await openAddFromPaneActions(orcaPage, groupId)
-    await widenOwnerPane(orcaPage, groupId)
-    await expect(addDialog(orcaPage).getByPlaceholder('Start dev server')).toHaveValue(
+    const groupId = await seedOwnerPane(loftPage)
+    await narrowOwnerPane(loftPage, groupId)
+    await openAddFromPaneActions(loftPage, groupId)
+    await widenOwnerPane(loftPage, groupId)
+    await expect(addDialog(loftPage).getByPlaceholder('Start dev server')).toHaveValue(
       'Lint the repo'
     )
-    await closeAddDialog(orcaPage, how)
-    await expectLandingAndTabOrder(orcaPage, groupId, 'owner-pane-actions')
+    await closeAddDialog(loftPage, how)
+    await expectLandingAndTabOrder(loftPage, groupId, 'owner-pane-actions')
   })
 }

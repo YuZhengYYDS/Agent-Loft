@@ -312,14 +312,14 @@ describe('publishHermesSessionToolEnv', () => {
           ORCA_CLI_COMMAND: '/bin/agent-loft',
           AGENT_LOFT_CLI_COMMAND: '/bin/agent-loft'
         },
-        env_non_orca: cleared,
+        ['env_non_orca']: cleared,
         env_closed_bot: cleared,
         prompt_a_proxy: '## Inline visuals\nUse /scratch/a',
         prompt_a_dict: '## Inline visuals\nUse /scratch/a',
         prompt_non_mapping: '',
         prompt_compacted: '## Inline visuals\nUse /scratch/a',
         prompt_b: '',
-        prompt_non_orca: '',
+        ['prompt_non_orca']: '',
         prompt_closed_bot: ''
       })
     } finally {

@@ -1,93 +1,93 @@
 import { UPSTREAM_VERSION } from '../../../shared/loft-build'
 import { redactRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type {
-  OrcadManagedDeployResult,
-  OrcadManagedPastLiveTerminals
+  LoftdManagedDeployResult,
+  LoftdManagedPastLiveTerminals
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 
-import { materializeOrcadArtifact } from '../../loftd/artifact-slots/loftd-artifact-materializer'
+import { materializeLoftdArtifact } from '../../loftd/artifact-slots/loftd-artifact-materializer'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
-import { wakeAlreadyActiveOrcad } from './loftd-already-active-wake'
+import { wakeAlreadyActiveLoftd } from './loftd-already-active-wake'
 import {
-  clearManagedOrcadUpdateDeferral,
-  recordManagedOrcadUpdateDeferral
+  clearManagedLoftdUpdateDeferral,
+  recordManagedLoftdUpdateDeferral
 } from './loftd-managed-update-deferrals'
 
 import {
-  isForceableOrcadDeferral,
-  managedOrcadSlot,
-  probeManagedOrcadReadiness,
-  resolveLinkedOrcadContext
+  isForceableLoftdDeferral,
+  managedLoftdSlot,
+  probeManagedLoftdReadiness,
+  resolveLinkedLoftdContext
 } from './loftd-managed-runtime-context'
 
-import type { requireManagedOrcadEnvironment } from './loftd-managed-runtime-context'
+import type { requireManagedLoftdEnvironment } from './loftd-managed-runtime-context'
 
-import type { OrcadRemoteContext } from '../install/loftd-remote-context'
-import { deployOrcad } from '../install/loftd-remote-deploy'
-import type { OrcadDeployOptions } from '../install/loftd-remote-deploy'
-import type { OrcadUpdateForce } from '../activation/loftd-update-plan'
-import { ORCAD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/loftd-installed-activation'
+import type { LoftdRemoteContext } from '../install/loftd-remote-context'
+import { deployLoftd } from '../install/loftd-remote-deploy'
+import type { LoftdDeployOptions } from '../install/loftd-remote-deploy'
+import type { LoftdUpdateForce } from '../activation/loftd-update-plan'
+import { LOFTD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/loftd-installed-activation'
 import {
-  pruneManagedOrcadVersions,
-  pruneSupersededOrcadCandidates
+  pruneManagedLoftdVersions,
+  pruneSupersededLoftdCandidates
 } from './loftd-managed-version-gc'
 
-import { clearOrcadUpdateFailedThisLaunch } from './loftd-managed-update-failure-memory'
+import { clearLoftdUpdateFailedThisLaunch } from './loftd-managed-update-failure-memory'
 import {
   admitConfirmedIncumbent,
-  admitOrcadRecordForIntent,
-  managedOrcadUpdateForce
+  admitLoftdRecordForIntent,
+  managedLoftdUpdateForce
 } from './loftd-managed-update-decision'
 import { collectManagedTerminalCensus } from './loftd-terminal-census-client'
 import { updateTerminalCounts } from '../activation/loftd-fenced-stop'
-import { refreshMaintainedOrcadPairing } from './loftd-maintenance-pairing-refresh'
+import { refreshMaintainedLoftdPairing } from './loftd-maintenance-pairing-refresh'
 import type { LifecycleArgs } from './loftd-managed-lifecycle'
-import { withManagedOrcadLifecycle, followLaunchedServerPort } from './loftd-managed-lifecycle'
+import { withManagedLoftdLifecycle, followLaunchedServerPort } from './loftd-managed-lifecycle'
 
-export async function updateManagedOrcadEnvironment(
+export async function updateManagedLoftdEnvironment(
   userDataPath: string,
   args: LifecycleArgs & {
     force?: boolean
-    pastLiveTerminals?: OrcadManagedPastLiveTerminals
+    pastLiveTerminals?: LoftdManagedPastLiveTerminals
     endInProcessTerminals?: boolean
   }
-): Promise<OrcadManagedDeployResult> {
+): Promise<LoftdManagedDeployResult> {
   const { pastLiveTerminals } = args
   // Update anyway keeps Update's version admission even if a caller also passed force.
   const intent = args.force && !pastLiveTerminals ? 'force' : 'update'
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
-    const admitIntent = admitOrcadRecordForIntent(intent, UPSTREAM_VERSION)
+  return await withManagedLoftdLifecycle(userDataPath, args.selector, async (managed) => {
+    const admitIntent = admitLoftdRecordForIntent(intent, UPSTREAM_VERSION)
     // Checked under the host fence: another desktop may have activated a build since the confirm.
-    const admitRecord: NonNullable<OrcadDeployOptions['admitRecord']> = pastLiveTerminals
+    const admitRecord: NonNullable<LoftdDeployOptions['admitRecord']> = pastLiveTerminals
       ? admitConfirmedIncumbent(admitIntent, pastLiveTerminals.incumbentVersion)
       : admitIntent
     // A confirmed uncounted census needs full force, which still requires proof no daemon is running.
-    const force = managedOrcadUpdateForce(args)
-    const result = await runManagedOrcadUpdate(
+    const force = managedLoftdUpdateForce(args)
+    const result = await runManagedLoftdUpdate(
       userDataPath,
       managed,
-      await resolveLinkedOrcadContext(managed.environment, managed.deployment, args.signal),
+      await resolveLinkedLoftdContext(managed.environment, managed.deployment, args.signal),
       { signal: args.signal, force, admitRecord }
     )
     // A completed manual update clears automatic failure suppression; deferred attempts do not.
     if (result.outcome !== 'deferred') {
-      clearOrcadUpdateFailedThisLaunch({ kind: 'ssh', id: managed.deployment.sshTargetId })
+      clearLoftdUpdateFailedThisLaunch({ kind: 'ssh', id: managed.deployment.sshTargetId })
     }
     return result
   })
 }
 
-export async function runManagedOrcadUpdate(
+export async function runManagedLoftdUpdate(
   userDataPath: string,
-  { environment, deployment }: Awaited<ReturnType<typeof requireManagedOrcadEnvironment>>,
-  context: OrcadRemoteContext,
+  { environment, deployment }: Awaited<ReturnType<typeof requireManagedLoftdEnvironment>>,
+  context: LoftdRemoteContext,
   args: {
-    force?: OrcadUpdateForce
+    force?: LoftdUpdateForce
     signal?: AbortSignal
-    localOrcadDir?: string
-    admitRecord?: OrcadDeployOptions['admitRecord']
+    localLoftdDir?: string
+    admitRecord?: LoftdDeployOptions['admitRecord']
   }
-): Promise<OrcadManagedDeployResult> {
+): Promise<LoftdManagedDeployResult> {
   const { signal } = args
   // Windows can idle out a loopback WSL distro mid-upload; keep it running for this update.
   const hold = await holdWslForSshUpgrade(context, signal)
@@ -103,12 +103,12 @@ export async function runManagedOrcadUpdate(
       )
     )
     const census = await countFirst()
-    const localOrcadDir =
-      args.localOrcadDir ?? (await materializeOrcadArtifact(context.serverTarget, { signal }))
-    const slot = managedOrcadSlot(context, deployment.remotePort, signal)
-    const result = await deployOrcad({
+    const localLoftdDir =
+      args.localLoftdDir ?? (await materializeLoftdArtifact(context.serverTarget, { signal }))
+    const slot = managedLoftdSlot(context, deployment.remotePort, signal)
+    const result = await deployLoftd({
       ...slot,
-      localOrcadDir,
+      localLoftdDir,
       target: context.serverTarget,
       census,
       ...recount,
@@ -125,32 +125,32 @@ export async function runManagedOrcadUpdate(
         reason: result.reason,
         // Force may override policy deferrals, including a newer host build.
         forceable:
-          isForceableOrcadDeferral(result) || result.code === ORCAD_ACTIVATION_POLICY_REFUSED_CODE
+          isForceableLoftdDeferral(result) || result.code === LOFTD_ACTIVATION_POLICY_REFUSED_CODE
       }
       // Policy refusal is final for this host, not a transient update to retry.
-      if (result.code !== ORCAD_ACTIVATION_POLICY_REFUSED_CODE) {
-        recordManagedOrcadUpdateDeferral(environment.id, deferral, context.activationRecord)
+      if (result.code !== LOFTD_ACTIVATION_POLICY_REFUSED_CODE) {
+        recordManagedLoftdUpdateDeferral(environment.id, deferral, context.activationRecord)
       }
-      await pruneSupersededOrcadCandidates(slot, context.serverTarget, result.fullVersion)
+      await pruneSupersededLoftdCandidates(slot, context.serverTarget, result.fullVersion)
       return deferral
     }
-    clearManagedOrcadUpdateDeferral(environment.id)
+    clearManagedLoftdUpdateDeferral(environment.id)
     const alreadyActive = result.outcome === 'already-active'
     const managed = { environmentId: environment.id, hostLabel: context.target.label }
-    const started = alreadyActive && (await wakeAlreadyActiveOrcad(slot, managed))
-    const readiness = await probeManagedOrcadReadiness(
+    const started = alreadyActive && (await wakeAlreadyActiveLoftd(slot, managed))
+    const readiness = await probeManagedLoftdReadiness(
       context,
-      localOrcadDir,
+      localLoftdDir,
       result.fullVersion,
       signal
     )
-    await pruneManagedOrcadVersions({
+    await pruneManagedLoftdVersions({
       slot,
       serverTarget: context.serverTarget,
       activeVersion: result.fullVersion,
       readiness
     })
-    const updated = await refreshMaintainedOrcadPairing(userDataPath, environment.id, readiness)
+    const updated = await refreshMaintainedLoftdPairing(userDataPath, environment.id, readiness)
     if (started || result.outcome !== 'already-active') {
       await followLaunchedServerPort(userDataPath, environment.id)
     }

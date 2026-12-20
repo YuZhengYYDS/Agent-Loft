@@ -17,7 +17,7 @@ import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import { getLoadedWslHookRelayManager } from '../../../agent-hooks/wsl-relay/lazy-wsl-hook-relay'
 import { wslInteropHealthMonitor } from '../../../wsl/execution/wsl-interop-health'
 import { piTitlebarExtensionService } from '../../../pi/managed-extensions/titlebar-extension-service'
-import { prependOrcaCliDirToChildPath } from '../../../cli/launchers/orca-cli-child-path'
+import { prependLoftCliDirToChildPath } from '../../../cli/launchers/orca-cli-child-path'
 import { appendAgentFallbackDirsToChildPath } from '../../../managed-agent-cli/managed-agent-cli-registry'
 import { resolveTerminalBrowserCommand } from './terminal-browser-command'
 import { getManagedWslCliDir, getWslCliCommandName } from '../../../cli/wsl/wsl-managed-cli'
@@ -28,7 +28,7 @@ import { scheduleCodexHookReconcile } from '../../../codex/hooks/reconciliation/
 import { buildConfiguredProxyEnv } from '../../../../shared/network/network-proxy'
 import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { BuildPtyHostEnvOptions } from './types'
-import { stripInheritedOrcaCodexHomeOverride } from './codex-home'
+import { stripInheritedLoftCodexHomeOverride } from './codex-home'
 import {
   clearPiAgentShadowEnv,
   exposePiManagedExtensionEnv,
@@ -232,7 +232,7 @@ export function buildPtyHostEnv(
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR
     delete baseEnv.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_STATUS_EXTENSION
-    delete baseEnv.ORCA_PRIME_AGENT_STATUS_EXTENSION
+    delete baseEnv.LOFT_PRIME_AGENT_STATUS_EXTENSION
   }
 
   const wslHookRelay =
@@ -281,8 +281,8 @@ export function buildPtyHostEnv(
       delete baseEnv.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT
       delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
     }
-  } else if (opts.stripInheritedOrcaCodexHome) {
-    stripInheritedOrcaCodexHomeOverride(baseEnv)
+  } else if (opts.stripInheritedLoftCodexHome) {
+    stripInheritedLoftCodexHomeOverride(baseEnv)
     delete baseEnv.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT
     delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
   } else {
@@ -318,7 +318,7 @@ export function buildPtyHostEnv(
     delete baseEnv.AGENT_LOFT_CLI_COMMAND
     delete baseEnv.ORCA_CLI_COMMAND
   }
-  const cliLauncher = prependOrcaCliDirToChildPath(baseEnv, {
+  const cliLauncher = prependLoftCliDirToChildPath(baseEnv, {
     isPackaged: opts.isPackaged,
     userDataPath: opts.userDataPath,
     resourcesPath: opts.resourcesPath

@@ -15,20 +15,20 @@ import {
   writeSync
 } from 'node:fs'
 import { join } from 'node:path'
-import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 
-export const ORCAD_MIGRATION_STAGING_DIRECTORY = '.orcad-migration-staging'
+export const LOFTD_MIGRATION_STAGING_DIRECTORY = '.orcad-migration-staging'
 
 /** Selects error codes such as orcad_migration_<channel>_offset_invalid. */
-export type OrcadMigrationStagingChannel = 'snapshot' | 'blob'
+export type LoftdMigrationStagingChannel = 'snapshot' | 'blob'
 
-export type OrcadMigrationRequestIdentity = { migrationId: string; manifestSha256: string }
+export type LoftdMigrationRequestIdentity = { migrationId: string; manifestSha256: string }
 
-export type OrcadMigrationStagedContent = { sha256: string; byteLength: number }
+export type LoftdMigrationStagedContent = { sha256: string; byteLength: number }
 
-export type OrcadMigrationStagedChunk = {
-  channel: OrcadMigrationStagingChannel
+export type LoftdMigrationStagedChunk = {
+  channel: LoftdMigrationStagingChannel
   path: string
   offset: number
   bytes: Buffer
@@ -36,7 +36,7 @@ export type OrcadMigrationStagedChunk = {
 }
 
 /** Retried ranges must match; returns staged size. */
-export function appendOrcadMigrationStagedChunk(chunk: OrcadMigrationStagedChunk): number {
+export function appendLoftdMigrationStagedChunk(chunk: LoftdMigrationStagedChunk): number {
   const { channel, path, offset, bytes } = chunk
   const descriptorFd = openStagedFile(path)
   try {
@@ -66,7 +66,7 @@ export function appendOrcadMigrationStagedChunk(chunk: OrcadMigrationStagedChunk
   }
 }
 
-export function orcadMigrationStagedFileSize(path: string, byteLength: number): number {
+export function loftdMigrationStagedFileSize(path: string, byteLength: number): number {
   try {
     return Math.min(statSync(path).size, byteLength)
   } catch {
@@ -74,9 +74,9 @@ export function orcadMigrationStagedFileSize(path: string, byteLength: number): 
   }
 }
 
-export function orcadMigrationFileMatches(
+export function loftdMigrationFileMatches(
   path: string,
-  expected: OrcadMigrationStagedContent
+  expected: LoftdMigrationStagedContent
 ): boolean {
   try {
     const bytes = readFileSync(path)
@@ -89,28 +89,28 @@ export function orcadMigrationFileMatches(
   }
 }
 
-export function inspectOrcadMigrationFinalFile(
+export function inspectLoftdMigrationFinalFile(
   path: string | null,
-  expected: OrcadMigrationStagedContent
+  expected: LoftdMigrationStagedContent
 ): 'absent' | 'matching' | 'conflict' {
   if (!path || !existsSync(path)) {
     return 'absent'
   }
-  return orcadMigrationFileMatches(path, expected) ? 'matching' : 'conflict'
+  return loftdMigrationFileMatches(path, expected) ? 'matching' : 'conflict'
 }
 
 /** An identical final file makes a retried hard-link commit succeed; different bytes refuse. */
-export function linkOrcadMigrationStagedFile(args: {
+export function linkLoftdMigrationStagedFile(args: {
   stagedPath: string
   finalPath: string
-  expected: OrcadMigrationStagedContent
+  expected: LoftdMigrationStagedContent
   conflictError: string
 }): void {
-  if (inspectOrcadMigrationFinalFile(args.finalPath, args.expected) !== 'matching') {
+  if (inspectLoftdMigrationFinalFile(args.finalPath, args.expected) !== 'matching') {
     try {
       linkSync(args.stagedPath, args.finalPath)
     } catch (error) {
-      const finalStatus = inspectOrcadMigrationFinalFile(args.finalPath, args.expected)
+      const finalStatus = inspectLoftdMigrationFinalFile(args.finalPath, args.expected)
       if (finalStatus === 'conflict') {
         throw new Error(args.conflictError)
       }
@@ -122,40 +122,40 @@ export function linkOrcadMigrationStagedFile(args: {
   rmSync(args.stagedPath, { force: true })
 }
 
-export function orcadMigrationStagingDirectory(
+export function loftdMigrationStagingDirectory(
   root: string,
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
 ): string {
-  return join(root, ORCAD_MIGRATION_STAGING_DIRECTORY, orcadMigrationStagingKey(manifest))
+  return join(root, LOFTD_MIGRATION_STAGING_DIRECTORY, loftdMigrationStagingKey(manifest))
 }
 
-export function ensureOrcadMigrationDirectory(path: string): void {
+export function ensureLoftdMigrationDirectory(path: string): void {
   mkdirSync(path, { recursive: true, mode: 0o700 })
 }
 
-export function removeOrcadMigrationStagingDirectory(
+export function removeLoftdMigrationStagingDirectory(
   root: string,
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
 ): void {
-  rmSync(orcadMigrationStagingDirectory(root, manifest), { recursive: true, force: true })
-  syncDirectoryDurablySync(join(root, ORCAD_MIGRATION_STAGING_DIRECTORY))
+  rmSync(loftdMigrationStagingDirectory(root, manifest), { recursive: true, force: true })
+  syncDirectoryDurablySync(join(root, LOFTD_MIGRATION_STAGING_DIRECTORY))
 }
 
-export function pruneOrcadMigrationStagingDirectories(
+export function pruneLoftdMigrationStagingDirectories(
   root: string,
-  stagedManifests: readonly OrcadMigrationManifest[]
+  stagedManifests: readonly LoftdMigrationManifest[]
 ): void {
-  pruneOrcadMigrationKeyedDirectories(
-    join(root, ORCAD_MIGRATION_STAGING_DIRECTORY),
+  pruneLoftdMigrationKeyedDirectories(
+    join(root, LOFTD_MIGRATION_STAGING_DIRECTORY),
     stagedManifests
   )
 }
 
-export function pruneOrcadMigrationKeyedDirectories(
+export function pruneLoftdMigrationKeyedDirectories(
   parent: string,
-  retainedMigrations: readonly OrcadMigrationRequestIdentity[]
+  retainedMigrations: readonly LoftdMigrationRequestIdentity[]
 ): void {
-  const retained = new Set(retainedMigrations.map(orcadMigrationStagingKey))
+  const retained = new Set(retainedMigrations.map(loftdMigrationStagingKey))
   let entries: string[]
   try {
     entries = readdirSync(parent)
@@ -170,11 +170,11 @@ export function pruneOrcadMigrationKeyedDirectories(
 }
 
 /** Refuse through the channel's error if its staged manifest does not match. */
-export function requireStagedOrcadMigrationManifest(
-  staged: OrcadMigrationManifest | null,
-  request: OrcadMigrationRequestIdentity,
+export function requireStagedLoftdMigrationManifest(
+  staged: LoftdMigrationManifest | null,
+  request: LoftdMigrationRequestIdentity,
   notStagedError: string
-): OrcadMigrationManifest {
+): LoftdMigrationManifest {
   if (
     !staged ||
     staged.migrationId !== request.migrationId ||
@@ -185,7 +185,7 @@ export function requireStagedOrcadMigrationManifest(
   return staged
 }
 
-export function orcadMigrationStagingKey(manifest: OrcadMigrationRequestIdentity): string {
+export function loftdMigrationStagingKey(manifest: LoftdMigrationRequestIdentity): string {
   return createHash('sha256')
     .update(`${manifest.migrationId}\0${manifest.manifestSha256}`)
     .digest('hex')

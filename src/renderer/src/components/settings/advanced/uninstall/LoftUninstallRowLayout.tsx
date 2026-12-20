@@ -1,15 +1,15 @@
 import type React from 'react'
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
-import type { OrcaUninstallStep } from '../../../../../../shared/uninstall/loft-uninstall-types'
+import type { LoftUninstallStep } from '../../../../../../shared/uninstall/loft-uninstall-types'
 import { cn } from '@/lib/class-names'
-import { getOrcaUninstallStepStates } from './loft-uninstall-plan-state'
+import { getLoftUninstallStepStates } from './loft-uninstall-plan-state'
 import {
-  getOrcaUninstallSlotKind,
-  OrcaUninstallStatusIcon,
-  type OrcaUninstallSlotKind
+  getLoftUninstallSlotKind,
+  LoftUninstallStatusIcon,
+  type LoftUninstallSlotKind
 } from './LoftUninstallStatus'
-import { orcaUninstallRetryKey, type OrcaUninstallModel } from './use-loft-uninstall'
+import { loftUninstallRetryKey, type LoftUninstallModel } from './use-loft-uninstall'
 
 /** Row grids and slots shared by every part of the uninstall list, so status icons line up. */
 export const ROW_CLASS =
@@ -20,15 +20,15 @@ export const META_CLASS = 'justify-self-end text-right text-xs text-muted-foregr
 export const PATH_CLASS = 'break-all py-1.5 font-mono text-2xs text-muted-foreground'
 
 export type RowsModel = Pick<
-  OrcaUninstallModel,
+  LoftUninstallModel,
   'plan' | 'phase' | 'runningStep' | 'retrying' | 'retry'
 >
 
-export function isStepBusy(model: RowsModel, step: OrcaUninstallStep): boolean {
+export function isStepBusy(model: RowsModel, step: LoftUninstallStep): boolean {
   if (model.runningStep === step) {
     return true
   }
-  const prefix = orcaUninstallRetryKey(step)
+  const prefix = loftUninstallRetryKey(step)
   return [...model.retrying].some((key) => key === prefix || key.startsWith(`${prefix}:`))
 }
 
@@ -41,7 +41,7 @@ export function RowSlot({
 }: {
   model: RowsModel
   /** Several steps when one row stands for all of them. */
-  step: OrcaUninstallStep | readonly OrcaUninstallStep[]
+  step: LoftUninstallStep | readonly LoftUninstallStep[]
   meta: React.ReactNode
   detail?: string | null
 }): React.JSX.Element {
@@ -50,13 +50,13 @@ export function RowSlot({
     return <span className={META_CLASS}>{meta}</span>
   }
   const steps = typeof step === 'string' ? [step] : step
-  const kind = getOrcaUninstallSlotKind(
-    steps.flatMap((each) => getOrcaUninstallStepStates(plan, each)),
+  const kind = getLoftUninstallSlotKind(
+    steps.flatMap((each) => getLoftUninstallStepStates(plan, each)),
     steps.some((each) => isStepBusy(model, each))
   )
   return (
     <span className="flex justify-self-end">
-      <OrcaUninstallStatusIcon kind={kind} detail={detail} />
+      <LoftUninstallStatusIcon kind={kind} detail={detail} />
     </span>
   )
 }
@@ -120,14 +120,14 @@ export function SubRowSlot({
   detail,
   action
 }: {
-  kind: OrcaUninstallSlotKind
+  kind: LoftUninstallSlotKind
   detail: string | null
   action: React.ReactNode
 }): React.JSX.Element {
   return (
     <span className="flex items-center gap-2 justify-self-end">
       {kind === 'problem' ? action : null}
-      <OrcaUninstallStatusIcon kind={kind} detail={detail} />
+      <LoftUninstallStatusIcon kind={kind} detail={detail} />
     </span>
   )
 }

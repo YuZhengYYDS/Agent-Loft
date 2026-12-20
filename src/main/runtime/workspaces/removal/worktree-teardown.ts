@@ -1,5 +1,5 @@
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import {
   isUnstoppedPtyRemovalError,
   RUNNING_AGENT_SESSION_REMOVAL_PREFIX,
@@ -38,7 +38,7 @@ import {
 } from './unstopped-pty-verification'
 
 export type WorktreeTeardownRuntime = StructuredWorktreeSweepRuntime &
-  Pick<OrcaRuntimeService, 'stopTerminalsForWorktree' | 'getPtyLivenessVerdict'>
+  Pick<LoftRuntimeService, 'stopTerminalsForWorktree' | 'getPtyLivenessVerdict'>
 
 export type WorktreeTeardownDeps = {
   runtime?: WorktreeTeardownRuntime

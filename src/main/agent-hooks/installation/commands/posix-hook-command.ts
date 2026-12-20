@@ -8,7 +8,7 @@ import { posixLoftEnvPresence } from '../../../../shared/loft-env-preamble'
 
 // Global hooks also fire outside Orca, where only the drain runs; the alias covers agents that scrub the key.
 // Default-form variables survive Grok prechecks.
-export const POSIX_ORCA_PANE_GUARD = `[ -n "${posixLoftEnvPresence(['PANE_KEY', ORCA_SCRUB_SAFE_PANE_ENV.slice('ORCA_'.length)])}" ]`
+export const POSIX_LOFT_PANE_GUARD = `[ -n "${posixLoftEnvPresence(['PANE_KEY', ORCA_SCRUB_SAFE_PANE_ENV.slice('ORCA_'.length)])}" ]`
 
 // Read by the hook script: the entry runs async, so its output is ignored and nothing waits on it.
 export const POSIX_HOOK_ASYNC_FLAG = 'export ORCA_HOOK_ASYNC=1; '
@@ -19,7 +19,7 @@ export function wrapPosixHookCommand(
   env: Record<string, string> = {},
   // Gate events treat silence as denial, so missing scripts may need fallback stdout.
   // Hosts that ignore unread stdin may exit outside Orca before the drain spawns `cat`.
-  options: { fallbackStdout?: string; stdinMayStayOpen?: boolean; exitOutsideOrca?: boolean } = {}
+  options: { fallbackStdout?: string; stdinMayStayOpen?: boolean; exitOutsideLoft?: boolean } = {}
 ): string {
   // Keep arbitrary paths literal across shell metacharacters.
   const quoted = quotePosixShell(scriptPath)
@@ -35,9 +35,9 @@ export function wrapPosixHookCommand(
       ? drain
       : `printf '%s\\n' ${quotePosixShell(options.fallbackStdout)}; ${drain}`
   const fileGuards = [`[ -f ${quoted} ]`, `[ -r ${quoted} ]`, `[ -x ${quoted} ]`]
-  if (options.exitOutsideOrca) {
-    return `${POSIX_ORCA_PANE_GUARD} || exit 0; if ${fileGuards.join(' && ')}; then ${invocation}; else ${fallback}; fi`
+  if (options.exitOutsideLoft) {
+    return `${POSIX_LOFT_PANE_GUARD} || exit 0; if ${fileGuards.join(' && ')}; then ${invocation}; else ${fallback}; fi`
   }
-  const guards = [POSIX_ORCA_PANE_GUARD, ...fileGuards].join(' && ')
+  const guards = [POSIX_LOFT_PANE_GUARD, ...fileGuards].join(' && ')
   return `if ${guards}; then ${invocation}; else ${fallback}; fi`
 }

@@ -3,7 +3,7 @@
 import { expect, it, vi } from 'vitest'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostConnector } from './wsl-host-connector-contract'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
 import { WslHostService } from './wsl-host-service'
 import type * as ConnectionRecord from './wsl-host-connection-record'
 
@@ -24,7 +24,7 @@ vi.mock('./wsl-host-connection-record', async (importOriginal) => ({
 
 it('lets a call reconnect a host that went idle after its stopped distro restarted', async () => {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the service only stores it
-  const connect = vi.fn(async () => ({}) as WslOrcadConnection)
+  const connect = vi.fn(async () => ({}) as WslLoftdConnection)
   const created = new WslHostService({
     userDataPath: () => '/profile',
     isEnabled: () => true,

@@ -30,7 +30,7 @@ import type {
   RpcCallerScope
 } from '../../runtime/rpc/callers/rpc-caller-scope'
 import type { RpcContext } from '../../runtime/rpc/core'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { botOfSession } from '../bot-session-tabs'
 import { actingShareScopeOf } from './teammate-view-caller'
 import {
@@ -87,7 +87,7 @@ function botShareAccountAsker(bot: Pick<Bot, 'shares'>, accountId: string): BotR
  *  Written only for a chat that does not exist yet: attaching to one that does (an old owner chat
  *  with no record included) never names whose it is. */
 export function stampHomeChatActsFor(
-  runtime: Pick<OrcaRuntimeService, 'bots' | 'getOrchestrationDb'>,
+  runtime: Pick<LoftRuntimeService, 'bots' | 'getOrchestrationDb'>,
   workspaceId: string,
   sessionId: string,
   person: TabPerson,
@@ -143,7 +143,7 @@ export function chatAuthorOf(scope: RpcCallerScope | undefined): ChatAuthor | un
  *  (`starter_person`), never its tab: outside a Home a teammate's worker takes the host's one list
  *  and is still theirs. A starter Orca cannot name records nothing, so it never reads as the owner. */
 export function stampWorkerChatActsFor(
-  runtime: Pick<OrcaRuntimeService, 'bots' | 'getOrchestrationDb'>,
+  runtime: Pick<LoftRuntimeService, 'bots' | 'getOrchestrationDb'>,
   workspaceId: string,
   sessionId: string,
   starter: string
@@ -182,7 +182,7 @@ export function botShareChatIsTheirs(
 
 /** Whether a teammate reaches a session: any chat of the shared agent, whoever it is for (rule 1). */
 export function botShareReachesSession(
-  sources: Pick<OrcaRuntimeService, 'bots'>,
+  sources: Pick<LoftRuntimeService, 'bots'>,
   scope: BotShareCallerScope,
   sessionId: string
 ): boolean {

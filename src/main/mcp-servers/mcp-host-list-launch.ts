@@ -239,14 +239,14 @@ const isEnoent = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
 
 async function isLaunchBotToolsAbsent(launchDirectory: string): Promise<boolean> {
-  const launchOrcaState = await lstat(dirname(botToolsPath(launchDirectory))).then(
+  const launchLoftState = await lstat(dirname(botToolsPath(launchDirectory))).then(
     (entry) => (entry.isDirectory() && !entry.isSymbolicLink() ? 'dir' : 'reject'),
     (error: unknown) => (isEnoent(error) ? 'absent' : 'reject')
   )
-  if (launchOrcaState === 'absent') {
+  if (launchLoftState === 'absent') {
     return true
   }
-  if (launchOrcaState === 'reject') {
+  if (launchLoftState === 'reject') {
     return false
   }
   return lstat(botToolsPath(launchDirectory)).then(
@@ -281,12 +281,12 @@ export async function isHostMcpConfigDirAbsent(
   if (!hostDirAbsentOrPlainDir) {
     return false
   }
-  const [orcaDirAbsent, launchBotToolsAbsent] = await Promise.all([
+  const [loftDirAbsent, launchBotToolsAbsent] = await Promise.all([
     lstat(dirname(botToolsPath(hostFolder))).then(
       () => false,
       (error: unknown) => isEnoent(error)
     ),
     isLaunchBotToolsAbsent(launchDirectory)
   ])
-  return orcaDirAbsent && launchBotToolsAbsent
+  return loftDirAbsent && launchBotToolsAbsent
 }

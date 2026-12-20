@@ -10,7 +10,7 @@ import { botHomeName, botHomes, legacyTeammateHomeNames } from '../../../../shar
 type NamedRecord = { sessionId: string; conversationName?: string; conversationNameSource?: 'user' }
 
 /** A teammate Home's title, and the names Orca saved on one in older builds (not the owner's). */
-type TeammateHome = { name: string; orcaNames: ReadonlySet<string> }
+type TeammateHome = { name: string; loftNames: ReadonlySet<string> }
 
 /** The bots whose share rows title their teammates' Homes: the store's own dependency, handed to it
  *  by whoever opens it (agent-session-record-store-slot.ts). */
@@ -27,7 +27,7 @@ function teammateHomesByRoot(
       if (home.of !== 'owner') {
         homes.set(rootOf(home.sessionId), {
           name: botHomeName(bot, home.of),
-          orcaNames: new Set(legacyTeammateHomeNames(bot, home.of))
+          loftNames: new Set(legacyTeammateHomeNames(bot, home.of))
         })
       }
     }
@@ -46,7 +46,7 @@ export function withTeammateHomeName<R extends NamedRecord>(
   if (
     !home ||
     (record.conversationNameSource === 'user' &&
-      (record.conversationName === home.name || !home.orcaNames.has(record.conversationName ?? '')))
+      (record.conversationName === home.name || !home.loftNames.has(record.conversationName ?? '')))
   ) {
     return record
   }

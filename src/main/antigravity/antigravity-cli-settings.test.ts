@@ -14,7 +14,7 @@ import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecyc
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
 import {
   ANTIGRAVITY_AGY_CHAT_HOME_FOLDER,
-  antigravityAgyOrcaAccountHome
+  antigravityAgyLoftAccountHome
 } from './antigravity-agy-loft-home'
 import {
   ANTIGRAVITY_SETTINGS_MAX_BYTES,
@@ -245,13 +245,13 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
     expect(hostAsk.args).toEqual(['acp', '--add-dir', '/extra'])
 
     // Orca-owned home (API key / Enterprise / Agent Platform) also honors host toolPermission and --add-dir.
-    const orcaOwn = await resolveLaunch(
-      antigravityAgyOrcaAccountHome(stateDir),
+    const loftOwn = await resolveLaunch(
+      antigravityAgyLoftAccountHome(stateDir),
       ['--add-dir', '/extra'],
       { commandSettings: () => ({ antigravityChatAuth: { method: 'gemini-api-key' } }) }
     )
-    expect(orcaOwn.fullAccess).toBe(true)
-    expect(orcaOwn.args).toEqual([
+    expect(loftOwn.fullAccess).toBe(true)
+    expect(loftOwn.args).toEqual([
       'acp',
       '--dangerously-skip-permissions',
       '--gemini-dir',
@@ -282,12 +282,12 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
     expect(hostVisuals.args).toEqual(['acp', '--add-dir', scratchDir, '--add-dir', '/extra'])
     expect(hostVisuals.additionalDirectories).toEqual([scratchDir])
 
-    const orcaVisuals = await resolveLaunch(antigravityAgyOrcaAccountHome(stateDir), [], {
+    const loftVisuals = await resolveLaunch(antigravityAgyLoftAccountHome(stateDir), [], {
       permissionMode: 'ask',
       commandSettings: () => ({ antigravityChatAuth: { method: 'gemini-api-key' } }),
       visuals: async () => visuals
     })
-    expect(orcaVisuals.args).toEqual([
+    expect(loftVisuals.args).toEqual([
       'acp',
       '--add-dir',
       scratchDir,
@@ -296,7 +296,7 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
       '--app-data-dir',
       'antigravity-acp'
     ])
-    expect(orcaVisuals.additionalDirectories).toEqual([scratchDir])
+    expect(loftVisuals.additionalDirectories).toEqual([scratchDir])
 
     // Shared servers keep per-chat scratch out of process args and deliver it per session over ACP.
     const sharedLaunch = await resolveLaunch(

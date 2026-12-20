@@ -15,7 +15,7 @@ import {
   drawTabsFromMain,
   type TabsDrawnFromMain
 } from '@/store/slices/tabs/tabs-drawn-from-main.test-fixture'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
+import { LOFT_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
 import type {
   BrowserPage,
   BrowserPageDocLocation,
@@ -78,7 +78,7 @@ async function seedDocPreview(params: {
     id: params.pageId,
     workspaceId: params.workspaceId,
     worktreeId: params.worktreeId,
-    url: ORCA_BROWSER_BLANK_URL,
+    url: LOFT_BROWSER_BLANK_URL,
     title: 'report.html',
     loading: false,
     faviconUrl: null,

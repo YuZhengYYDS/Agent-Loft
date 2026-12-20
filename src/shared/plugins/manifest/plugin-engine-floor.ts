@@ -1,7 +1,7 @@
 import { z, type RefinementCtx } from 'zod'
 import { formatPluginSchemaPath } from './plugin-schema-issues'
 import { PLUGIN_ENUM_SINCE_KEY } from './plugin-engine-floor-keys'
-import { orcaEngineRangeSchema, satisfiesOrcaEngineRange } from './plugin-manifest-engine-range'
+import { loftEngineRangeSchema, satisfiesLoftEngineRange } from './plugin-manifest-engine-range'
 import { isPluginJsonObject } from './plugin-json-object'
 
 type Floor = { version: string; path: readonly PropertyKey[] }
@@ -14,7 +14,7 @@ function newer(
   if (typeof version !== 'string') {
     return current
   }
-  return current === null || !satisfiesOrcaEngineRange(current.version, `>=${version}`)
+  return current === null || !satisfiesLoftEngineRange(current.version, `>=${version}`)
     ? { version, path }
     : current
 }
@@ -97,12 +97,12 @@ export function validatePluginEngineFloor(
   ctx: RefinementCtx
 ): void {
   // Why: an unreadable range already has its own issue; a floor message on top is noise.
-  if (!orcaEngineRangeSchema.safeParse(manifest.engines['agent-loft']).success) {
+  if (!loftEngineRangeSchema.safeParse(manifest.engines['agent-loft']).success) {
     return
   }
   const floor = pluginEngineFloor(schema, manifest)
   const declared = manifest.engines['agent-loft'].slice(2)
-  if (floor && !satisfiesOrcaEngineRange(declared, `>=${floor.version}`)) {
+  if (floor && !satisfiesLoftEngineRange(declared, `>=${floor.version}`)) {
     ctx.addIssue({
       code: 'custom',
       path: ['engines', 'agent-loft'],

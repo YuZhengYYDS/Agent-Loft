@@ -5,7 +5,7 @@ import {
 } from '../../../shared/execution-host/execution-host'
 
 /** The Orca account this window is signed in as; null signed out. */
-export function signedInOrcaAccount(): string | null {
+export function signedInLoftAccount(): string | null {
   return useAppStore.getState().orcaProfileAuthStatus?.cloud?.userId ?? null
 }
 
@@ -14,5 +14,5 @@ export function signedInOrcaAccount(): string | null {
  * window's own account for its own host; a paired server keeps its own account, so its id stands in.
  */
 export function hostConnectorAccount(hostId: ExecutionHostId): string | null {
-  return hostId === LOCAL_EXECUTION_HOST_ID ? signedInOrcaAccount() : hostId
+  return hostId === LOCAL_EXECUTION_HOST_ID ? signedInLoftAccount() : hostId
 }

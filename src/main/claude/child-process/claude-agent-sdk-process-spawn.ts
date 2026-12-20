@@ -1,4 +1,4 @@
-import { withOrcaClaudeChatEntrypoint } from '../../../shared/agent-launch/startup/claude-chat-entrypoint'
+import { withLoftClaudeChatEntrypoint } from '../../../shared/agent-launch/startup/claude-chat-entrypoint'
 import { awaitProviderChildSpawn, type ProviderChild } from '../../provider-process/provider-child'
 import type { ProviderProcessSpawner } from '../../provider-process/provider-process-spawn'
 import type {
@@ -120,7 +120,7 @@ export function createClaudeCodeProcessSpawn(
         args,
         ...(options.cwd === undefined ? {} : { cwd: options.cwd })
       }
-      const inheritedEnv = withOrcaClaudeChatEntrypoint(definedEnv(options.env), platform)
+      const inheritedEnv = withLoftClaudeChatEntrypoint(definedEnv(options.env), platform)
       // SDK abort would kill the child outside Orca's ladder, losing observed exit proof.
       const direct = (): ManagedProviderProcess =>
         spawnManagedProviderProcess(processLaunch, {

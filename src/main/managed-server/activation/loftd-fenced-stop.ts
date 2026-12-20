@@ -1,17 +1,17 @@
 import {
-  ORCAD_UPDATE_ADMISSION_FENCE_MS,
-  ORCAD_UPDATE_ADMISSION_STOP_BY_MS,
-  type OrcadTerminalCensus,
-  UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+  LOFTD_UPDATE_ADMISSION_FENCE_MS,
+  LOFTD_UPDATE_ADMISSION_STOP_BY_MS,
+  type LoftdTerminalCensus,
+  UNVERIFIABLE_LOFTD_TERMINAL_CENSUS
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
-import type { OrcadTerminalCensusRequestOptions } from '../lifecycle/loftd-terminal-census-client'
+import type { LoftdTerminalCensusRequestOptions } from '../lifecycle/loftd-terminal-census-client'
 
 /** Only the final count closes terminal admission: the initial update census may precede a long upload. */
 export function updateTerminalCounts(
-  count: (options: OrcadTerminalCensusRequestOptions) => Promise<OrcadTerminalCensus>
+  count: (options: LoftdTerminalCensusRequestOptions) => Promise<LoftdTerminalCensus>
 ): {
-  countFirst: () => Promise<OrcadTerminalCensus>
-  recountCensus: (admissionFenceId?: string) => Promise<OrcadTerminalCensus>
+  countFirst: () => Promise<LoftdTerminalCensus>
+  recountCensus: (admissionFenceId?: string) => Promise<LoftdTerminalCensus>
   releaseIncumbentAdmission: (admissionFenceId?: string) => Promise<void>
 } {
   // Release finished automation shells or scheduled hosts would defer every update; the server restarts anyway.
@@ -19,7 +19,7 @@ export function updateTerminalCounts(
   return {
     countFirst: () => count(release),
     recountCensus: (admissionFenceId) =>
-      count({ ...release, closeAdmissionForMs: ORCAD_UPDATE_ADMISSION_FENCE_MS, admissionFenceId }),
+      count({ ...release, closeAdmissionForMs: LOFTD_UPDATE_ADMISSION_FENCE_MS, admissionFenceId }),
     releaseIncumbentAdmission: async (admissionFenceId) => {
       await count({ closeAdmissionForMs: 0, admissionFenceId })
     }
@@ -30,10 +30,10 @@ export type FencedStop<Stopped, Refused> = {
   /** Present when the serving slot understands instance-bound admission proof. */
   admissionFenceId?: string
   /** Counts again, closing admission; called under the host lock, so no peer's fence is touched. */
-  recountCensus: (admissionFenceId?: string) => Promise<OrcadTerminalCensus>
+  recountCensus: (admissionFenceId?: string) => Promise<LoftdTerminalCensus>
   releaseIncumbentAdmission: (admissionFenceId?: string) => Promise<void>
   now: () => number
-  refuse: (census: OrcadTerminalCensus) => Refused | null
+  refuse: (census: LoftdTerminalCensus) => Refused | null
   /** What must land between the count and the stop, such as the journal. */
   prepare?: (admissionDeadline?: number) => Promise<void>
   /** The refusal once the count may have outlived its fence. */
@@ -49,13 +49,13 @@ export async function runFencedStop<Stopped, Refused>(
   fence: FencedStop<Stopped, Refused>
 ): Promise<{ refused: Refused } | { stopped: Stopped }> {
   // Start the deadline before recount so it expires before the server's admission fence.
-  const stopBy = fence.now() + ORCAD_UPDATE_ADMISSION_STOP_BY_MS
+  const stopBy = fence.now() + LOFTD_UPDATE_ADMISSION_STOP_BY_MS
   const { admissionFenceId } = fence
   const reopen = (): Promise<void> =>
     fence.releaseIncumbentAdmission(admissionFenceId).catch(() => {})
   const census = await fence
     .recountCensus(admissionFenceId)
-    .catch(() => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS)
+    .catch(() => UNVERIFIABLE_LOFTD_TERMINAL_CENSUS)
   const refusal = fence.refuse(census)
   if (refusal !== null) {
     await reopen()

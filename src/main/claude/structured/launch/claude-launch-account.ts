@@ -15,7 +15,7 @@ export async function followsDesktopClaudeSelection(
 ): Promise<boolean> {
   return (
     Boolean(overlay?.[CLAUDE_PROFILE_POINTER_ENV]) &&
-    (env.AGENT_LOFT_WSL_ORCAD_HOST ?? env[ORCAD_WSL_HOST_ENV]) === '1' &&
+    (env.AGENT_LOFT_WSL_LOFTD_HOST ?? env[ORCAD_WSL_HOST_ENV]) === '1' &&
     (await isWslGuestProcessAsync(env, platform))
   )
 }

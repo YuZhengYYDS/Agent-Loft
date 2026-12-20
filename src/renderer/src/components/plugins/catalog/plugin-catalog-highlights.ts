@@ -1,4 +1,4 @@
-import { needsNewerOrca, type PluginListEntry } from '../list/plugin-list-entries'
+import { needsNewerLoft, type PluginListEntry } from '../list/plugin-list-entries'
 import { pluginFilterKinds } from '../list/plugin-list-filter'
 import { pluginAddedAgeMs } from '../../../../../shared/plugins/catalog/plugin-added-at'
 import { pluginListedAt } from '../list/plugin-listed-at'
@@ -22,13 +22,13 @@ export const THEME_KINDS: ReadonlySet<string> = new Set(['themes', 'icons'])
 export type PluginCatalogSort = 'popular' | 'newest' | 'name'
 
 /** A plugin someone could install from a highlight row right now. */
-function isOfferable(entry: PluginListEntry, orcaVersion: string | null): boolean {
+function isOfferable(entry: PluginListEntry, loftVersion: string | null): boolean {
   const listing = entry.listing
   return Boolean(
     listing &&
     !entry.installed &&
     !listing.blockedByKillList &&
-    !needsNewerOrca(entry.minimumOrca, orcaVersion)
+    !needsNewerLoft(entry.minimumLoft, loftVersion)
   )
 }
 
@@ -66,10 +66,10 @@ function mostInstalled(
 export function pickPopularPlugins(
   entries: readonly PluginListEntry[],
   installCounts: Readonly<Record<string, number>>,
-  orcaVersion: string | null
+  loftVersion: string | null
 ): PluginListEntry[] {
   return mostInstalled(
-    entries.filter((entry) => isOfferable(entry, orcaVersion) && !isLook(entry)),
+    entries.filter((entry) => isOfferable(entry, loftVersion) && !isLook(entry)),
     installCounts,
     PLUGIN_POPULAR_LIMIT
   )
@@ -79,12 +79,12 @@ export function pickPopularPlugins(
 export function pickTopThemes(
   entries: readonly PluginListEntry[],
   installCounts: Readonly<Record<string, number>>,
-  orcaVersion: string | null
+  loftVersion: string | null
 ): PluginListEntry[] {
   return mostInstalled(
     entries.filter(
       (entry) =>
-        isOfferable(entry, orcaVersion) &&
+        isOfferable(entry, loftVersion) &&
         [...pluginFilterKinds(entry)].some((kind) => THEME_KINDS.has(kind))
     ),
     installCounts,
@@ -102,11 +102,11 @@ export function isNewPlugin(entry: PluginListEntry, now: number): boolean {
 export function pickNewlyAddedPlugins(
   entries: readonly PluginListEntry[],
   installCounts: Readonly<Record<string, number>>,
-  orcaVersion: string | null,
+  loftVersion: string | null,
   now: number
 ): PluginListEntry[] {
   return sortCatalogEntries(
-    entries.filter((entry) => isOfferable(entry, orcaVersion) && isNewPlugin(entry, now)),
+    entries.filter((entry) => isOfferable(entry, loftVersion) && isNewPlugin(entry, now)),
     'popular',
     {
       installCounts,

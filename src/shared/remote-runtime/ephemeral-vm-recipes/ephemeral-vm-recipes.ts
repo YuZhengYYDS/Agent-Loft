@@ -78,7 +78,7 @@ export const EphemeralVmRecipeSshTargetSchema = lazyZodSchema(() =>
     .strict()
 )
 
-const EphemeralVmRecipeOrcaServerConnectionSchema = lazyZodSchema(() =>
+const EphemeralVmRecipeLoftServerConnectionSchema = lazyZodSchema(() =>
   z
     .object({
       type: z.literal(LEGACY_EPHEMERAL_VM_CONNECTION_TYPE),
@@ -100,7 +100,7 @@ const EphemeralVmRecipeSshConnectionSchema = lazyZodSchema(() =>
 
 export const EphemeralVmRecipeConnectionSchema = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
-    EphemeralVmRecipeOrcaServerConnectionSchema,
+    EphemeralVmRecipeLoftServerConnectionSchema,
     EphemeralVmRecipeSshConnectionSchema
   ])
 )

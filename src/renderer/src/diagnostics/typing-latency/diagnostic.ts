@@ -211,17 +211,17 @@ export type TypingDiagnosticBridge = {
   settled: () => Promise<void>
 }
 
-type TypingDiagnosticWindow = Window & { __orcaTypingDiagnostic?: TypingDiagnosticBridge }
+type TypingDiagnosticWindow = Window & { __loftTypingDiagnostic?: TypingDiagnosticBridge }
 
 export function installTypingLatencyDiagnostic(): void {
   if (typeof window === 'undefined') {
     return
   }
   const target = window as TypingDiagnosticWindow
-  if (target.__orcaTypingDiagnostic) {
+  if (target.__loftTypingDiagnostic) {
     return
   }
-  target.__orcaTypingDiagnostic = {
+  target.__loftTypingDiagnostic = {
     start: startProbe,
     stop: stopProbe,
     report: reportProbe,

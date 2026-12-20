@@ -1,30 +1,30 @@
 import { createHash } from 'node:crypto'
 import {
-  serializeOrcadMigrationValue,
-  type OrcadMigrationManifest
+  serializeLoftdMigrationValue,
+  type LoftdMigrationManifest
 } from '../../../shared/loftd-migration/loftd-migration-manifest'
-import type { OrcadMigrationSourceCutover } from '../../../shared/loftd-migration/loftd-migration-source-cutover'
+import type { LoftdMigrationSourceCutover } from '../../../shared/loftd-migration/loftd-migration-source-cutover'
 import {
-  exportOrcadMigrationManifest,
-  type OrcadMigrationExportedBlob
+  exportLoftdMigrationManifest,
+  type LoftdMigrationExportedBlob
 } from '../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
-import { resolveOrcadMigrationFence } from './loftd-migration-source-fence'
-import { confirmOrcadMigrationTerminalsUnderFence } from './loftd-migration-terminal-gate'
+import { resolveLoftdMigrationFence } from './loftd-migration-source-fence'
+import { confirmLoftdMigrationTerminalsUnderFence } from './loftd-migration-terminal-gate'
 import { collectUntransferredDependentBlockers } from '../targets/ssh-target-loftd-dependents'
-import type { OrcadMigrationPreflightStore } from '../targets/ssh-target-loftd-preflight'
+import type { LoftdMigrationPreflightStore } from '../targets/ssh-target-loftd-preflight'
 
 /** Returns the re-read bytes of the blobs the journaled manifest names; unchanged source proves them. */
-export function assertOrcadMigrationSourceUnchanged(
-  context: { userDataPath: string; store: OrcadMigrationPreflightStore },
-  cutover: OrcadMigrationSourceCutover
-): OrcadMigrationExportedBlob[] {
+export function assertLoftdMigrationSourceUnchanged(
+  context: { userDataPath: string; store: LoftdMigrationPreflightStore },
+  cutover: LoftdMigrationSourceCutover
+): LoftdMigrationExportedBlob[] {
   const target = context.store.getSshTarget(cutover.sshTargetId)
-  const fence = target ? resolveOrcadMigrationFence(context.userDataPath, target) : null
+  const fence = target ? resolveLoftdMigrationFence(context.userDataPath, target) : null
   if (!target || fence?.state !== 'fenced' || fence.cutover.migrationId !== cutover.migrationId) {
     throw new Error('orcad_migration_source_fence_lost')
   }
   // Re-export with journaled identity/time/destination so only source changes affect comparison.
-  const { manifest: current, blobs } = exportOrcadMigrationManifest(context.store, target, {
+  const { manifest: current, blobs } = exportLoftdMigrationManifest(context.store, target, {
     migrationId: cutover.migrationId,
     destinationEnvironmentId: cutover.destinationEnvironmentId,
     now: () => new Date(cutover.manifest.createdAt),
@@ -36,7 +36,7 @@ export function assertOrcadMigrationSourceUnchanged(
   if (collectUntransferredDependentBlockers(context.store, cutover.manifest).length > 0) {
     throw new Error('orcad_migration_source_dependencies_present')
   }
-  const terminals = confirmOrcadMigrationTerminalsUnderFence(
+  const terminals = confirmLoftdMigrationTerminalsUnderFence(
     context.store,
     target.id,
     cutover.bridgedPtyIds
@@ -55,7 +55,7 @@ export function assertOrcadMigrationSourceUnchanged(
 }
 
 /** Ignore mutable UI layout/focus/routing: the destination gets the journaled view, and tab churn must not invalidate migration. */
-function frozenSourceDigest(manifest: OrcadMigrationManifest): string {
+function frozenSourceDigest(manifest: LoftdMigrationManifest): string {
   const { manifestSha256: _digest, payload, ...rest } = manifest
   const {
     version: _version,
@@ -70,5 +70,5 @@ function frozenSourceDigest(manifest: OrcadMigrationManifest): string {
     (value) => value === undefined || (Array.isArray(value) && value.length === 0)
   )
   const frozen = { ...rest, payload: { ...payload, dormantState: empty ? undefined : dormant } }
-  return createHash('sha256').update(serializeOrcadMigrationValue(frozen)).digest('hex')
+  return createHash('sha256').update(serializeLoftdMigrationValue(frozen)).digest('hex')
 }

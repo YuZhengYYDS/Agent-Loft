@@ -377,7 +377,7 @@ function envInventory(root) {
     'skills'
   ])) {
     const text = read(root, file)
-    for (const m of text.matchAll(/\b((?:ORCA|AGENT_LOFT)_[A-Z0-9_]*[A-Z0-9])\b/g)) {
+    for (const m of text.matchAll(/\b((?:ORCA|LOFT|AGENT_LOFT)_[A-Z0-9_]*[A-Z0-9])\b/g)) {
       names.add(m[1])
     }
     // Shell readers built from a suffix (loft-env-preamble) never spell the full name.

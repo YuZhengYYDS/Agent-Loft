@@ -2,7 +2,7 @@ import { getAutomationSetupDefaultDecision } from '../../../../../shared/automat
 
 import type { AutomationWorkspaceMode } from '../../../../../shared/automations/automation-definition'
 import type {
-  OrcaHooks,
+  LoftHooks,
   SetupRunPolicy
 } from '../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
@@ -21,7 +21,7 @@ function getAutomationSetupSource(
   repoId: string,
   repos: readonly Repo[],
   projectHostSetups: readonly ProjectHostSetup[],
-  yamlHooks: OrcaHooks | null | undefined
+  yamlHooks: LoftHooks | null | undefined
 ): AutomationSetupSource | null {
   const repo = findAutomationRepo(repos, repoId)
   if (!repo) {
@@ -53,7 +53,7 @@ export function getVisibleAutomationSetupDecision(args: {
   repoId: string
   repos: readonly Repo[]
   projectHostSetups: readonly ProjectHostSetup[]
-  yamlHooks?: OrcaHooks | null
+  yamlHooks?: LoftHooks | null
 }): Extract<SetupDecision, 'run' | 'skip'> | undefined {
   if (args.workspaceMode !== 'new_per_run') {
     return undefined
@@ -68,7 +68,7 @@ export function resolveAutomationSetupDecisionForSave(args: {
   repoId: string
   repos: readonly Repo[]
   projectHostSetups: readonly ProjectHostSetup[]
-  yamlHooks?: OrcaHooks | null
+  yamlHooks?: LoftHooks | null
   draftSetupDecision: Extract<SetupDecision, 'run' | 'skip'> | undefined
 }): Extract<SetupDecision, 'run' | 'skip'> | undefined {
   if (args.workspaceMode !== 'new_per_run') {

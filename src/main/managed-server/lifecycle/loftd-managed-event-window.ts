@@ -1,5 +1,5 @@
 /** Per-environment event times within a sliding window, for caps on automatic host actions. */
-export class ManagedOrcadEventWindow {
+export class ManagedLoftdEventWindow {
   private readonly events = new Map<string, number[]>()
 
   constructor(

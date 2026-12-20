@@ -1,26 +1,26 @@
 import type { RunRow } from '../db/orchestration-records'
 import type { PeerRunRow } from '../db/peer-runs/peer-run-store'
 import { isEquivalentPaneKey } from '../db/pane-key-match'
-import { currentRunCoordinatorOrcaSessionId } from '../db/runs/run-coordinator-loft-session'
+import { currentRunCoordinatorLoftSessionId } from '../db/runs/run-coordinator-loft-session'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionId
+  formatLoftSessionAddress,
+  type LoftSessionId
 } from '../../../../shared/agent-session/identity/loft-session-address'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../shared/orchestration/mailbox/orchestration-party-identity'
 
 /** The part of a caller a Run binding stores and matches. */
 export type OrchestrationCoordinatorKey = Pick<
   OrchestrationCallerIdentity,
-  'terminalHandle' | 'paneKey' | 'orcaSessionId'
+  'terminalHandle' | 'paneKey' | 'loftSessionId'
 >
 
 /** A caller the dispatch entry resolved from the Orca session id in its injected environment. */
 export type OrchestrationSessionCaller = OrchestrationCallerIdentity &
   Readonly<{
     kind?: undefined
-    orcaSessionId: OrcaSessionId
+    loftSessionId: LoftSessionId
     /** The session record the request came from. */
-    sessionId: OrcaSessionId
+    sessionId: LoftSessionId
     /** Where the session runs, from its record; `worker-start --worktree current` places here. */
     workspaceId: string
   }>
@@ -32,7 +32,7 @@ export type OrchestrationPeerCaller = OrchestrationCallerIdentity &
     kind: 'peer'
     terminalHandle: string
     paneKey: string
-    orcaSessionId: null
+    loftSessionId: null
     peerRun: PeerRunRow
     coordinatorApprovalsEnabled?: boolean
   }>
@@ -62,7 +62,7 @@ export function peerCoordinatorCaller(
     address,
     terminalHandle: address,
     paneKey: address,
-    orcaSessionId: null,
+    loftSessionId: null,
     peerRun,
     ...(coordinatorApprovalsEnabled ? { coordinatorApprovalsEnabled: true } : {})
   })
@@ -83,18 +83,18 @@ export function sessionCallerOf(
 
 /** A caller with neither a pane nor an Orca session id can never be bound to a Run. */
 export function hasRunBindingKey(caller: OrchestrationCoordinatorKey): boolean {
-  return caller.paneKey !== null || caller.orcaSessionId !== null
+  return caller.paneKey !== null || caller.loftSessionId !== null
 }
 
 /** The one address a party reads mail at and is sent mail at; null for a key naming nobody. */
 export function mailboxAddressOf(
-  party: Pick<OrchestrationCoordinatorKey, 'terminalHandle' | 'orcaSessionId'>
+  party: Pick<OrchestrationCoordinatorKey, 'terminalHandle' | 'loftSessionId'>
 ): string | null {
   // Workers read mail at their handles, so prefer that address when both identities exist.
   if (party.terminalHandle !== null) {
     return party.terminalHandle
   }
-  return party.orcaSessionId === null ? null : formatOrcaSessionAddress(party.orcaSessionId)
+  return party.loftSessionId === null ? null : formatLoftSessionAddress(party.loftSessionId)
 }
 
 /** Who a Run's binding names now; an Orca session id an older binding left behind is not part of it. */
@@ -102,7 +102,7 @@ export function runCoordinatorKey(run: RunRow): OrchestrationCoordinatorKey {
   return {
     terminalHandle: run.coordinator_handle,
     paneKey: run.coordinator_pane_key,
-    orcaSessionId: currentRunCoordinatorOrcaSessionId(run)
+    loftSessionId: currentRunCoordinatorLoftSessionId(run)
   }
 }
 
@@ -124,7 +124,7 @@ export function runBoundToCoordinator(
     return true
   }
   return (
-    caller.orcaSessionId !== null &&
-    currentRunCoordinatorOrcaSessionId(run) === caller.orcaSessionId
+    caller.loftSessionId !== null &&
+    currentRunCoordinatorLoftSessionId(run) === caller.loftSessionId
   )
 }

@@ -105,7 +105,7 @@ async function runFishPty(options: {
   }
 }
 
-function makeStubOrca(dir: string): string {
+function makeStubLoft(dir: string): string {
   mkdirSync(dir, { recursive: true })
   const binPath = join(dir, 'orca')
   writeFileSync(binPath, '#!/bin/sh\necho stub\n')
@@ -127,8 +127,8 @@ describe('fish CLI PATH restore', () => {
       : ''
     let root = ''
     let wrapperRoot = ''
-    let orcaCliBinDir = ''
-    let orcaCliBin = ''
+    let loftCliBinDir = ''
+    let loftCliBin = ''
     let shadowBinDir = ''
     let managedAgentDirA = ''
     let managedAgentDirB = ''
@@ -140,10 +140,10 @@ describe('fish CLI PATH restore', () => {
       mkdirSync(dirname(snippetPath), { recursive: true })
       writeFileSync(snippetPath, snippetContent, 'utf8')
 
-      orcaCliBinDir = join(root, 'orca-cli-bin')
-      orcaCliBin = makeStubOrca(orcaCliBinDir)
+      loftCliBinDir = join(root, 'orca-cli-bin')
+      loftCliBin = makeStubLoft(loftCliBinDir)
       shadowBinDir = join(root, 'shadow-bin')
-      makeStubOrca(shadowBinDir)
+      makeStubLoft(shadowBinDir)
       managedAgentDirA = join(root, 'managed-agents-a')
       managedAgentDirB = join(root, 'managed-agents-b')
       mkdirSync(managedAgentDirA, { recursive: true })
@@ -180,7 +180,7 @@ describe('fish CLI PATH restore', () => {
           XDG_CONFIG_HOME: configHome,
           XDG_DATA_HOME: dataHome,
           TERM: 'dumb',
-          PATH: `${orcaCliBinDir}:/usr/bin:/bin`
+          PATH: `${loftCliBinDir}:/usr/bin:/bin`
         }
       }
     }
@@ -204,18 +204,18 @@ describe('fish CLI PATH restore', () => {
           ...baseEnv,
           PATH: `${baseEnv.PATH}:${managedAgentDirA}`,
           ...getFishXdgDataDirsLaunchEnv(wrapperRoot, undefined),
-          ORCA_CLI_BIN_DIR: orcaCliBinDir,
+          ORCA_CLI_BIN_DIR: loftCliBinDir,
           ORCA_MANAGED_AGENT_PATH: `${managedAgentDirA}:${managedAgentDirB}`
         },
         commands: probeCommands(resultPath),
         resultPath
       })
 
-      expect(values.ORCA).toBe(orcaCliBin)
+      expect(values.LOFT).toBe(loftCliBin)
       expect(values.USER_PATHS).toBe(shadowBinDir)
       const pathEntries = (values.PATH ?? '').split(':')
-      expect(pathEntries[0]).toBe(orcaCliBinDir)
-      expect(pathEntries.filter((entry) => entry === orcaCliBinDir)).toHaveLength(1)
+      expect(pathEntries[0]).toBe(loftCliBinDir)
+      expect(pathEntries.filter((entry) => entry === loftCliBinDir)).toHaveLength(1)
       expect(pathEntries.filter((entry) => entry === managedAgentDirA)).toHaveLength(1)
       expect(pathEntries.filter((entry) => entry === managedAgentDirB)).toHaveLength(1)
       expect(pathEntries.at(-1)).toBe(managedAgentDirB)
@@ -255,7 +255,7 @@ describe('fish CLI PATH restore', () => {
           commands: probeCommands(testCase.resultPath),
           resultPath: testCase.resultPath
         })
-        expect(run.values.ORCA).toBe(join(shadowBinDir, 'orca'))
+        expect(run.values.LOFT).toBe(join(shadowBinDir, 'orca'))
         expect(run.values.PATH).toBe(baselineRun.values.PATH)
         expect(run.values.USER_PATHS).toBe(customUserPath)
       }
@@ -279,13 +279,13 @@ describe('fish CLI PATH restore', () => {
         ],
         env: {
           ...baseEnv,
-          ORCA_CLI_BIN_DIR: orcaCliBinDir,
+          ORCA_CLI_BIN_DIR: loftCliBinDir,
           [POSIX_SHELL_STARTUP_COMMAND_ENV]: startupCommand
         },
         resultPath
       })
 
-      expect(values.ORCA).toBe(orcaCliBin)
+      expect(values.LOFT).toBe(loftCliBin)
       expect(values.USER_PATHS).toBe(shadowBinDir)
     })
 
@@ -298,7 +298,7 @@ describe('fish CLI PATH restore', () => {
         env: {
           ...baseEnv,
           ...getFishXdgDataDirsLaunchEnv(wrapperRoot, undefined),
-          ORCA_CLI_BIN_DIR: orcaCliBinDir
+          ORCA_CLI_BIN_DIR: loftCliBinDir
         },
         encoding: 'utf8'
       })

@@ -5,7 +5,7 @@ import type {
 } from '../../../onboarding/onboarding-feature-setup'
 import {
   COMPUTER_USE_SKILL_NAME,
-  ORCA_CLI_SKILL_NAME,
+  LOFT_CLI_SKILL_NAME,
   ORCHESTRATION_SKILL_NAME
 } from '@/lib/skills/installation/agent-feature-skill-names'
 import {
@@ -65,7 +65,7 @@ export function useAgentCapabilitySetupStatus(
     agent: activeSkillRuntime.agent,
     sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
   }
-  const browserUseSkill = useInstalledAgentSkill(ORCA_CLI_SKILL_NAME, {
+  const browserUseSkill = useInstalledAgentSkill(LOFT_CLI_SKILL_NAME, {
     ...skillOptions,
     enabled: skillOptions.enabled && !browserUseBlocked
   })

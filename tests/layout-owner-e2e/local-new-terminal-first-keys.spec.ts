@@ -9,7 +9,7 @@ import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import { delayWindowTabTerminalCreate } from './helpers/window-tab-main-start-harness'
 
 test('keys typed before a new local terminal binds reach its shell', async ({
-  orcaPage: page,
+  loftPage: page,
   electronApp
 }) => {
   await waitForSessionReady(page)

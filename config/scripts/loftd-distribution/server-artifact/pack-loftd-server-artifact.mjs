@@ -17,19 +17,19 @@ import { c as createTar } from 'tar'
 import {
   ORCAD_NODE_RUNTIME_DIR_PREFIX,
   ORCAD_RUNTIMES_DIRNAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
+  LOFTD_SERVER_ENTRY_FILENAME,
   ORCAD_TEMPLATE_MANIFEST_FILENAME,
   ORCAD_TEMPLATE_TARGETS_DIR,
-  ORCAD_VERSION_FILENAME,
+  LOFTD_VERSION_FILENAME,
   ORCAD_CLI_ENTRY_FILENAME,
-  isOrcadExecutableArtifact,
-  orcadNodeRuntimeExecutable,
-  orcadTemplateCommonFilenames,
-  orcadTemplateTargetFilenames
+  isLoftdExecutableArtifact,
+  loftdNodeRuntimeExecutable,
+  loftdTemplateCommonFilenames,
+  loftdTemplateTargetFilenames
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 import {
-  orcadStandaloneTemplateCommonFilenames,
-  orcadStandaloneTemplateTargetFilenames
+  loftdStandaloneTemplateCommonFilenames,
+  loftdStandaloneTemplateTargetFilenames
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts.ts'
 import { ORCAD_LOCAL_SERVE_SELECTION_ENTRY } from '../../../../src/shared/remote-runtime/serve-supervisor/loftd-local-serve-selection.ts'
 import {
@@ -44,7 +44,7 @@ import {
   pinnedNodeCacheDir
 } from '../prebuilds/pinned-node-downloads.mjs'
 import { extract } from '../../node-runtime/archive-identity/update-node-runtime-pin.mjs'
-import { computeOrcadFullVersion } from '../server-bundle/loftd-artifact-version.mjs'
+import { computeLoftdFullVersion } from '../server-bundle/loftd-artifact-version.mjs'
 import { assertNotDarkBuild } from '../../../dark-build-switches.cjs'
 import { isDirectInvocation } from '../../tool-invocation/script-entry-detection.mjs'
 
@@ -53,7 +53,7 @@ const SLOT_DIR = 'orcad'
 const LAUNCHER = 'bin/orca-ide'
 
 /** Published name without the libc suffix: only glibc slots are published. */
-export function orcaServerArtifactName(target) {
+export function loftServerArtifactName(target) {
   const match = /^(linux|darwin)-(x64|arm64)(?:-glibc)?$/.exec(target)
   if (!match) {
     throw new Error(
@@ -119,8 +119,8 @@ function stageSlot(templateDir, target, slotDir, expectedRuntime = null) {
     name.startsWith('out/mobile-web/')
   )
   const common = standalone
-    ? orcadStandaloneTemplateCommonFilenames([])
-    : orcadTemplateCommonFilenames([])
+    ? loftdStandaloneTemplateCommonFilenames([])
+    : loftdTemplateCommonFilenames([])
   const commonFiles = [...new Set([...common, ...mobileWebAssets])]
   for (const filename of commonFiles) {
     const expected = manifest.commonSha256[filename]
@@ -131,12 +131,12 @@ function stageSlot(templateDir, target, slotDir, expectedRuntime = null) {
       join(templateDir, ...filename.split('/')),
       join(slotDir, ...filename.split('/')),
       expected,
-      isOrcadExecutableArtifact(filename)
+      isLoftdExecutableArtifact(filename)
     )
   }
   const targetFilenames = standalone
-    ? orcadStandaloneTemplateTargetFilenames(target)
-    : orcadTemplateTargetFilenames(target)
+    ? loftdStandaloneTemplateTargetFilenames(target)
+    : loftdTemplateTargetFilenames(target)
   for (const filename of targetFilenames) {
     const expected = targetManifest.files?.[filename]
     if (!expected) {
@@ -146,16 +146,16 @@ function stageSlot(templateDir, target, slotDir, expectedRuntime = null) {
       join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR, target, ...filename.split('/')),
       join(slotDir, ...filename.split('/')),
       expected,
-      isOrcadExecutableArtifact(filename)
+      isLoftdExecutableArtifact(filename)
     )
   }
   // Hashed like a desktop slot without the optional browser, which this tarball omits.
-  const version = computeOrcadFullVersion(slotDir, {
+  const version = computeLoftdFullVersion(slotDir, {
     target,
     agentBrowserFilename: null,
     standalone
   })
-  writeFileSync(join(slotDir, ORCAD_VERSION_FILENAME), `${version}\n`)
+  writeFileSync(join(slotDir, LOFTD_VERSION_FILENAME), `${version}\n`)
   return { version, standalone }
 }
 
@@ -206,7 +206,7 @@ exec "$root/${SLOT_DIR}/orcad" --config=/dev/null --no-env-file "$root/${SLOT_DI
 function selectionEntryScript(standalone = false) {
   const selectionExpr = standalone
     ? `{ kind: 'orcad', runtime: join(slot, 'orcad'), entry: '', version }`
-    : `{ kind: 'orcad', runtime: process.execPath, entry: join(slot, ${JSON.stringify(ORCAD_SERVER_ENTRY_FILENAME)}), version }`
+    : `{ kind: 'orcad', runtime: process.execPath, entry: join(slot, ${JSON.stringify(LOFTD_SERVER_ENTRY_FILENAME)}), version }`
   return `'use strict'
 // Answers \`orca serve\`'s runtime question for the server-only artifact (src/shared/orcad-local-serve-selection.ts).
 const { readFileSync } = require('node:fs')
@@ -216,7 +216,7 @@ const root = flag === -1 ? join(__dirname, '..', '..', '..') : process.argv[flag
 const slot = join(root, ${JSON.stringify(SLOT_DIR)})
 let selection
 try {
-  const version = readFileSync(join(slot, ${JSON.stringify(ORCAD_VERSION_FILENAME)}), 'utf8').trim()
+  const version = readFileSync(join(slot, ${JSON.stringify(LOFTD_VERSION_FILENAME)}), 'utf8').trim()
   selection = ${selectionExpr}
 } catch (error) {
   process.stderr.write('This Orca server install is incomplete; extract the release archive again.\\n')
@@ -255,7 +255,7 @@ function listEntries(dir, base = dir) {
   return entries
 }
 
-export async function packOrcaServerArtifact({
+export async function packLoftServerArtifact({
   templateDir,
   target,
   outDir,
@@ -263,7 +263,7 @@ export async function packOrcaServerArtifact({
 }) {
   // A dark build's template must never ship as a server either.
   assertNotDarkBuild([templateDir])
-  const name = orcaServerArtifactName(target)
+  const name = loftServerArtifactName(target)
   const { version: appVersion } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   const topDir = `orca-server-${appVersion}-${name.slice('orca-server-'.length)}`
   const stagingRoot = join(outDir, '.staging')
@@ -271,7 +271,7 @@ export async function packOrcaServerArtifact({
   rmSync(stagingRoot, { recursive: true, force: true })
   mkdirSync(staging, { recursive: true })
 
-  const { version: orcadVersion, standalone } = stageSlot(
+  const { version: loftdVersion, standalone } = stageSlot(
     templateDir,
     target,
     join(staging, SLOT_DIR),
@@ -286,7 +286,7 @@ export async function packOrcaServerArtifact({
     const nodeRelativePath = [
       ORCAD_RUNTIMES_DIRNAME,
       `${ORCAD_NODE_RUNTIME_DIR_PREFIX}${runtimeAsset.executableSha256}`,
-      orcadNodeRuntimeExecutable(target)
+      loftdNodeRuntimeExecutable(target)
     ].join('/')
     copyVerified(
       await ensurePinnedNodeExecutable({ target }),
@@ -303,7 +303,7 @@ export async function packOrcaServerArtifact({
   const runtimeLine = standalone ? 'runtime standalone-bun' : `node ${NODE_RUNTIME_PIN.version}`
   writeFileSync(
     join(staging, 'VERSION'),
-    `orca ${appVersion}\norcad ${orcadVersion}\n${runtimeLine}\ntarget ${target}\n`
+    `orca ${appVersion}\norcad ${loftdVersion}\n${runtimeLine}\ntarget ${target}\n`
   )
   copyFileSync(join(root, 'LICENSE'), join(staging, 'LICENSE'))
   if (!standalone) {
@@ -327,7 +327,7 @@ export async function packOrcaServerArtifact({
   rmSync(stagingRoot, { recursive: true, force: true })
   const digest = sha256(archive)
   writeFileSync(`${archive}.sha256`, `${digest}  ${name}.tar.gz\n`)
-  return { archive, sha256: digest, topDir, orcadVersion }
+  return { archive, sha256: digest, topDir, loftdVersion }
 }
 
 function argument(argv, name) {
@@ -347,7 +347,7 @@ if (isDirectInvocation(import.meta.url, process.argv[1])) {
   if (expectedRuntime && expectedRuntime !== 'standalone-bun' && expectedRuntime !== 'node') {
     throw new Error(`--expected-runtime must be "standalone-bun" or "node", got ${expectedRuntime}`)
   }
-  const result = await packOrcaServerArtifact({
+  const result = await packLoftServerArtifact({
     templateDir: resolve(templateDir),
     target,
     outDir: resolve(argument(process.argv, '--out-dir') ?? join(root, 'out', 'orca-server')),

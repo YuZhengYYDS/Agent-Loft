@@ -3,7 +3,7 @@ import type { AgentChildWorkRecord } from '../../shared/agent-status/child-work/
 import { summarizeLiveBackgroundWork } from '../../shared/agent-status/child-work/agent-background-work'
 import { runtimeBotConversations } from '../bots/bot-conversations'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { runtimeChatHost } from './external-conversation-chat'
 import type { ExternalConversationHost } from './external-conversation-host'
 
@@ -12,7 +12,7 @@ export function countClaudeBackgroundTasks(records: readonly AgentChildWorkRecor
   return summarizeLiveBackgroundWork(records).count
 }
 
-export function runtimeConversationHost(runtime: OrcaRuntimeService): ExternalConversationHost {
+export function runtimeConversationHost(runtime: LoftRuntimeService): ExternalConversationHost {
   return {
     chat: runtimeChatHost(runtime),
     bots: runtimeBotConversations(runtime),

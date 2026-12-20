@@ -1,6 +1,6 @@
 import { resolveResumeLaunchRecipe } from '../../../../../../../shared/agent-launch/choices/resume-launch-recipe'
 import type { AgentLaunchPreferences } from '../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
-import type { OrcaRuntimeService } from '../../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import type { OrchestrationPartyIdentity as OrchestrationParty } from '../../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
@@ -59,7 +59,7 @@ export type ReopenedWorker = {
 
 /** Resume a closed terminal worker's conversation in a new background tab; never a shell. Null: start a fresh agent. */
 export async function reopenWorkerTerminal(
-  runtime: Pick<OrcaRuntimeService, 'resumeAgentSessionInWorkspace'>,
+  runtime: Pick<LoftRuntimeService, 'resumeAgentSessionInWorkspace'>,
   worktreeId: string,
   session: WorkerResumeSession,
   dispatchId: string,
@@ -134,7 +134,7 @@ export function placedWorkerParty(
  *  Its custody identity comes from the worker when its row was released or stays external. */
 export async function reopenWorkerChat(
   runtime: Pick<
-    OrcaRuntimeService,
+    LoftRuntimeService,
     'ensureStructuredAgentSessionHost' | 'publishStructuredAgentSessionTab' | 'chatTabPersonOf'
   >,
   db: OrchestrationDb,
@@ -174,7 +174,7 @@ export async function reopenWorkerChat(
 
 /** Recheck the exact chat and its placement just before claiming the follow-up. */
 export function prepareRetainedWorkerChat(
-  runtime: Pick<OrcaRuntimeService, 'publishStructuredAgentSessionTab' | 'chatTabPersonOf'>,
+  runtime: Pick<LoftRuntimeService, 'publishStructuredAgentSessionTab' | 'chatTabPersonOf'>,
   db: OrchestrationDb,
   selected: RetainedWorkerTerminal,
   worktreeId: string | undefined,

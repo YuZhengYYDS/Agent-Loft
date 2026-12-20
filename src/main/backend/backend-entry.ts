@@ -15,9 +15,9 @@ import { createBackendChildIpcParent, type BackendParentChannel } from './backen
 import { createDesktopBackendEnvironment } from './node-service-environment'
 import { BackendDocumentPeers } from './backend-document-peers'
 import { BackendServiceLifetime, activateBackendServices } from './service-composition'
-import { acquireOrcadInstanceLock } from '../loftd/instance-lock/loftd-instance-lock'
-import { OrcadInstanceLockError } from '../loftd/instance-lock/loftd-data-root-privacy'
-import { ORCAD_SHUTDOWN_DEADLINE_MS } from '../loftd/host-lifecycle/managed-stop/loftd-stop-deadlines'
+import { acquireLoftdInstanceLock } from '../loftd/instance-lock/loftd-instance-lock'
+import { LoftdInstanceLockError } from '../loftd/instance-lock/loftd-data-root-privacy'
+import { LOFTD_SHUTDOWN_DEADLINE_MS } from '../loftd/host-lifecycle/managed-stop/loftd-stop-deadlines'
 import { clearWindowsStdHandleInheritance } from '../startup/windows-startup/windows-std-handle-inheritance'
 import { installWindowsIsolatedSpawner } from '../startup/windows-startup/windows-isolated-spawner'
 import { dropE2eSpawnLogOutsideE2e } from '../startup/testing/e2e-spawn-log-env'
@@ -74,12 +74,12 @@ let startup: Promise<void> | undefined
 // Linux: no bootstrap means main died before sending it, and a leaked IPC fd can hide that.
 const bootstrapDeadline =
   process.platform === 'linux'
-    ? setTimeout(() => void stop(), ORCAD_SHUTDOWN_DEADLINE_MS * 2)
+    ? setTimeout(() => void stop(), LOFTD_SHUTDOWN_DEADLINE_MS * 2)
     : undefined
 
 function stop(): Promise<void> {
   stopping ??= (async () => {
-    const deadline = setTimeout(() => process.exit(1), ORCAD_SHUTDOWN_DEADLINE_MS)
+    const deadline = setTimeout(() => process.exit(1), LOFTD_SHUTDOWN_DEADLINE_MS)
     abort.abort(new Error('Backend is stopping.'))
     documents.closeAll()
     try {
@@ -99,10 +99,10 @@ function stop(): Promise<void> {
 async function acquireServiceLock(userDataPath: string) {
   // Room for an orphaned holder to notice its desktop is gone and finish stopping.
   const ownerWatchSlack = process.platform === 'linux' ? 2 * DESKTOP_OWNER_POLL_MS : 0
-  const deadline = Date.now() + ORCAD_SHUTDOWN_DEADLINE_MS + ownerWatchSlack
+  const deadline = Date.now() + LOFTD_SHUTDOWN_DEADLINE_MS + ownerWatchSlack
   while (!abort.signal.aborted) {
     try {
-      return acquireOrcadInstanceLock(join(userDataPath, 'backend-service'), {
+      return acquireLoftdInstanceLock(join(userDataPath, 'backend-service'), {
         role: 'orcad',
         enforcePrivateDataRoot: false,
         onExclusivityLost: () => {
@@ -111,7 +111,7 @@ async function acquireServiceLock(userDataPath: string) {
       })
     } catch (error) {
       if (
-        !(error instanceof OrcadInstanceLockError) ||
+        !(error instanceof LoftdInstanceLockError) ||
         error.code !== 'orcad_instance_lock_held' ||
         Date.now() >= deadline
       ) {

@@ -1,29 +1,29 @@
 const ORCA_JOURNAL_SESSION_MARKER = '#orca-journal:'
 
-export function buildOrcaJournalSessionPath(dbPath: string, orcaSessionId: string): string {
-  return `${dbPath}${ORCA_JOURNAL_SESSION_MARKER}${orcaSessionId}`
+export function buildLoftJournalSessionPath(dbPath: string, loftSessionId: string): string {
+  return `${dbPath}${ORCA_JOURNAL_SESSION_MARKER}${loftSessionId}`
 }
 
-export function splitOrcaJournalSessionPath(
+export function splitLoftJournalSessionPath(
   filePath: string
-): { dbPath: string; orcaSessionId: string } | null {
+): { dbPath: string; loftSessionId: string } | null {
   const index = filePath.lastIndexOf(ORCA_JOURNAL_SESSION_MARKER)
   if (index <= 0) {
     return null
   }
   const dbPath = filePath.slice(0, index)
-  const orcaSessionId = filePath.slice(index + ORCA_JOURNAL_SESSION_MARKER.length)
+  const loftSessionId = filePath.slice(index + ORCA_JOURNAL_SESSION_MARKER.length)
   if (
-    !orcaSessionId ||
-    orcaSessionId.includes('/') ||
-    orcaSessionId.includes('\\') ||
-    orcaSessionId.includes('#')
+    !loftSessionId ||
+    loftSessionId.includes('/') ||
+    loftSessionId.includes('\\') ||
+    loftSessionId.includes('#')
   ) {
     return null
   }
-  return { dbPath, orcaSessionId }
+  return { dbPath, loftSessionId }
 }
 
-export function isOrcaJournalSessionPath(filePath: string): boolean {
-  return splitOrcaJournalSessionPath(filePath) !== null
+export function isLoftJournalSessionPath(filePath: string): boolean {
+  return splitLoftJournalSessionPath(filePath) !== null
 }

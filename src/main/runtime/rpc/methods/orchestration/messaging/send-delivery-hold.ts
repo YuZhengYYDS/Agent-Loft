@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { structuredMailboxCustody } from '../../../../orchestration/mailbox/routing/structured-session-mail-target'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -20,11 +20,11 @@ const isScheduledUsageLimit = (hold: MailboxDeliveryHold | undefined) =>
   hold?.kind === 'failed-turn' && hold.usageLimit?.state === 'scheduled'
 
 type HoldRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   'readTerminalMailHold' | 'getTerminalOrchestrationCliTarget'
 > &
   Partial<
-    Pick<OrcaRuntimeService, 'readSleepingMailHold' | 'notifyMessageArrived' | 'getOrchestrationDb'>
+    Pick<LoftRuntimeService, 'readSleepingMailHold' | 'notifyMessageArrived' | 'getOrchestrationDb'>
   >
 
 /** The receipt line for mail the delivery gate would hold right now; null when it would deliver.

@@ -9,7 +9,7 @@ import {
   closeTrackedTopologyStores,
   openTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 
 it('empties held rows when a headless workspace closes its sole diff tab', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'orca-sole-diff-close-'))
@@ -25,7 +25,7 @@ it('empties held rows when a headless workspace closes its sole diff tab', async
     }
     store.addRepo(repo)
     const wt = `${repo.id}::${dir}`
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new LoftRuntimeService(store)
     Object.assign(runtime, {
       resolveRuntimeFileTarget: vi.fn(async () => ({
         worktree: { id: wt, path: dir, repoId: repo.id },

@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BotSchema, type Bot } from '../../shared/bot-types'
 import { BOT_TELEGRAM_OFF } from '../../shared/connector-bot-telegram-contract'
-import { ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/loft-profiles/loft-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../shared/loft-profiles/loft-profiles'
+import { LOFT_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/loft-profiles/loft-cloud-capabilities'
+import { createDefaultLocalLoftProfile } from '../../shared/loft-profiles/loft-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -199,7 +199,7 @@ describe('installTelegramHost', () => {
       email: 'tester@example.test',
       linkedAt: 1
     }
-    const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
+    const profile = { ...createDefaultLocalLoftProfile(1), cloud: identity }
     const setFlag = async (flagValue: boolean | null): Promise<void> => {
       observeActiveTeamSession(
         '/orca',
@@ -212,7 +212,7 @@ describe('installTelegramHost', () => {
               expiresAt: 2,
               identity,
               capabilities: {
-                flags: { [ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG]: flagValue },
+                flags: { [LOFT_CLOUD_TELEGRAM_CONNECTOR_FLAG]: flagValue },
                 refreshedAt: 1
               }
             }
@@ -286,7 +286,7 @@ describe('installTelegramHost', () => {
       email: 'tester@example.test',
       linkedAt: 1
     }
-    const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
+    const profile = { ...createDefaultLocalLoftProfile(1), cloud: identity }
     const setFlag = async (flagValue: boolean | null): Promise<void> => {
       observeActiveTeamSession(
         '/orca',
@@ -299,7 +299,7 @@ describe('installTelegramHost', () => {
               expiresAt: 2,
               identity,
               capabilities: {
-                flags: { [ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG]: flagValue },
+                flags: { [LOFT_CLOUD_TELEGRAM_CONNECTOR_FLAG]: flagValue },
                 refreshedAt: 1
               }
             }

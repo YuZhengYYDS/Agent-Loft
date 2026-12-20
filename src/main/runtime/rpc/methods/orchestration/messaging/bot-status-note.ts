@@ -12,7 +12,7 @@ import type { Bot } from '../../../../../../shared/bot-types'
 import type { BotItemRecord } from '../../../../../bots/bot-items-schema'
 import type { BotItemsRemote } from '../../../../../bots/bot-items-ops'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import type { RpcContext } from '../../../core'
 import { assertNoWaitingAsk, itemUidOfRequest } from './bot-status-waiting-ask'
 import { resolveItem } from '../../bots-items-write-support'
@@ -56,7 +56,7 @@ function isRecordedStatus(
 /** The bot whose own status send this is, when Orca records it instead of sending it; null for any
  *  other mail. Read before `--item` routing and `--file` claims, which a recorded status skips. */
 export async function recordedStatusSender(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   mail: { params: { type?: string }; messageId?: string; to: string },
   sender: OrchestrationPartyIdentity,
   callerSessionId: string | undefined
@@ -134,7 +134,7 @@ export async function statusNoteInstead(
 }
 
 async function recordBotStatusNote(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   acting: ActingSender & { bot: Bot; sessionId: string },
   target: Bot,
   mail: StatusMail
@@ -161,7 +161,7 @@ async function recordBotStatusNote(
 /** The item the status is about: the one `--item` names, the worker's, the item request that woke
  *  the turn, or the sending chat's one open item. Never a guess between several. */
 async function statusItem(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   store: BotItemsRemote,
   acting: ActingSender & { bot: Bot; sessionId: string },
   named: string | undefined

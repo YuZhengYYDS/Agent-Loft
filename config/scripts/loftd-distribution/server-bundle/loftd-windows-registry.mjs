@@ -10,12 +10,12 @@ const { PE_MACHINE, describePeMachine, readPeMachine } = createRequire(import.me
 )
 
 // Required: without it every registry read in orcad fails (WSL install check, managed policy, PATH).
-export function stageOrcadWindowsRegistry(
+export function stageLoftdWindowsRegistry(
   root,
   outputDir,
   target,
   host = { platform: process.platform },
-  compile = compileOrcadWindowsRegistry
+  compile = compileLoftdWindowsRegistry
 ) {
   if (!target.startsWith('win32-')) {
     return
@@ -38,7 +38,7 @@ export function stageOrcadWindowsRegistry(
   copyFileSync(source, join(outputDir, ORCAD_WINDOWS_REGISTRY_FILENAME))
 }
 
-function compileOrcadWindowsRegistry(root, arch, run = runProcessSync) {
+function compileLoftdWindowsRegistry(root, arch, run = runProcessSync) {
   const result = run({
     program: process.execPath,
     args: [

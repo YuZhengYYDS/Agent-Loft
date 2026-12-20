@@ -28,15 +28,15 @@ export const DISPATCHES_CREATED_BY_ANY_SQL = `
 /** In one query: every unsettled Dispatch these chats or panes created, and their newest `recentLimit` of any status. */
 export function listDispatchesCreatedByAny(
   this: OrchestrationDbConnection,
-  creators: { orcaSessionIds: readonly string[]; paneKeys: readonly string[] },
+  creators: { loftSessionIds: readonly string[]; paneKeys: readonly string[] },
   recentLimit: number
 ): CreatedDispatch[] {
-  if (creators.orcaSessionIds.length === 0 && creators.paneKeys.length === 0) {
+  if (creators.loftSessionIds.length === 0 && creators.paneKeys.length === 0) {
     return []
   }
   const rows = this.db
     .prepare(DISPATCHES_CREATED_BY_ANY_SQL)
-    .all(JSON.stringify(creators.orcaSessionIds), JSON.stringify(creators.paneKeys), recentLimit)
+    .all(JSON.stringify(creators.loftSessionIds), JSON.stringify(creators.paneKeys), recentLimit)
   return rows.flatMap((row) =>
     typeof row === 'object' && row !== null && 'id' in row && typeof row.id === 'string'
       ? [

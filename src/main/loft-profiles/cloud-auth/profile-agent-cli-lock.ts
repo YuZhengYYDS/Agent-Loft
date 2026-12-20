@@ -1,17 +1,17 @@
 import { dirname } from 'node:path'
 import type {
-  OrcaProfileCloudSummary,
-  OrcaProfileSummary,
-  OrcaProfileIndex
+  LoftProfileCloudSummary,
+  LoftProfileSummary,
+  LoftProfileIndex
 } from '../../../shared/loft-profiles/loft-profiles'
 import { observeActiveTeamProfile } from './active-team-capabilities'
 
-type CliLock = NonNullable<OrcaProfileCloudSummary['lastAgentCliLock']>
+type CliLock = NonNullable<LoftProfileCloudSummary['lastAgentCliLock']>
 const pendingLocks = new Map<string, Map<string, CliLock>>()
 
 export function retainAgentCliLock(
   indexPath: string,
-  profile: OrcaProfileSummary,
+  profile: LoftProfileSummary,
   lock: CliLock,
   active: boolean
 ): void {
@@ -42,7 +42,7 @@ export function clearPendingAgentCliLocks(indexPath: string): void {
   pendingLocks.delete(indexPath)
 }
 
-export function restoreAgentCliLocks(indexPath: string, index: OrcaProfileIndex | null): void {
+export function restoreAgentCliLocks(indexPath: string, index: LoftProfileIndex | null): void {
   for (const profile of index?.profiles ?? []) {
     const cloud = profile.cloud
     const pending = pendingLocks.get(indexPath)?.get(profile.id)

@@ -54,7 +54,7 @@ function parseArgs(argv) {
   return result
 }
 
-function withoutOrcaEnvironment(extra = {}) {
+function withoutLoftEnvironment(extra = {}) {
   return {
     ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))),
     ...extra
@@ -204,7 +204,7 @@ async function verifyNoOpWrites(scripts, home, payload) {
       const result = await runShell(
         ['/bin/sh ', JSON.stringify(script.path)].join(''),
         payload,
-        withoutOrcaEnvironment({
+        withoutLoftEnvironment({
           HOME: home,
           PATH: path,
           ORCA_AGENT_HOOK_ENDPOINT: ''
@@ -238,7 +238,7 @@ async function verifyClaudeDevinSkip(scripts, home, payload) {
     const result = await runShell(
       ['/bin/sh ', JSON.stringify(claude.path)].join(''),
       payload,
-      withoutOrcaEnvironment({
+      withoutLoftEnvironment({
         DEVIN_PROJECT_DIR: join(home, 'devin-project'),
         HOME: home,
         ORCA_AGENT_HOOK_ENDPOINT: '',
@@ -272,7 +272,7 @@ async function verifyForwarding(scripts, home, payload) {
       const result = await runShell(
         ['/bin/sh ', JSON.stringify(script.path)].join(''),
         payload,
-        withoutOrcaEnvironment({
+        withoutLoftEnvironment({
           HOME: home,
           ORCA_AGENT_HOOK_ENDPOINT: '',
           ORCA_AGENT_HOOK_PORT: String(address.port),
@@ -331,7 +331,7 @@ async function verifyInstalledLauncher(home, payload) {
     const missingResult = await runShell(
       command,
       payload,
-      withoutOrcaEnvironment({ HOME: scratch })
+      withoutLoftEnvironment({ HOME: scratch })
     )
     assertSuccessfulWrite(missingResult, 'installed missing-script launcher')
 
@@ -342,7 +342,7 @@ async function verifyInstalledLauncher(home, payload) {
     const failingResult = await runShell(
       command,
       payload,
-      withoutOrcaEnvironment({ HOME: scratch })
+      withoutLoftEnvironment({ HOME: scratch })
     )
     if (failingResult.exitCode !== 7 || failingResult.stdinErrors.length > 0) {
       throw new Error('Installed launcher did not preserve a running script failure')

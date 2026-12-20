@@ -1,5 +1,5 @@
 import type { WebContents } from 'electron'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 
 type SenderState = {
   connectionId: string
@@ -7,7 +7,7 @@ type SenderState = {
   subscriptions: Map<string, AbortController>
 }
 
-type CleanupRuntime = Pick<OrcaRuntimeService, 'cleanupSubscriptionsForConnection'>
+type CleanupRuntime = Pick<LoftRuntimeService, 'cleanupSubscriptionsForConnection'>
 
 export class DesktopRuntimeSenderLifecycle {
   private readonly senders = new Map<number, SenderState>()

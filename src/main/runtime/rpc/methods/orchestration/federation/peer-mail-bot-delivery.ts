@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { PeerMailDeliverParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { routeBotMail } from '../messaging/bot-chat-address'
 import { botAddressReach, receivingBot } from '../messaging/bot-recipient'
@@ -18,7 +18,7 @@ const admitting = new Set<string>()
  *  the share of one bot, reaches only that bot, and its mail is that teammate's ask, in their Home.
  *  `{ to }` is mail for an agent that is no bot, stored as peer mail. */
 export async function deliverPeerMailToBot(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   params: z.infer<typeof PeerMailDeliverParams>,
   peerFingerprint: string,
   senderSnapshot: string | undefined,
@@ -33,7 +33,7 @@ export async function deliverPeerMailToBot(
     address: params.senderLabel,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: null
+    loftSessionId: null
   }
   const named = params.chat !== undefined || params.item !== undefined
   // A reply carries no type and is stored as a local reply is, never as a new request.
@@ -124,7 +124,7 @@ export async function deliverPeerMailToBot(
 
 /** A teammate's mail reaches the bot shared with them, one of its chats, or the Run one coordinates. */
 async function requireSharedBot(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   db: OrchestrationDb,
   to: string,
   sender: Parameters<typeof botAddressReach>[3],

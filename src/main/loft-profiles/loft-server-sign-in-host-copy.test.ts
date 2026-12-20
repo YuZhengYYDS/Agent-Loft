@@ -1,23 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { isOrcaAccountApprovalPrompt } from '../../shared/loft-account-server-sign-in'
+import { isLoftAccountApprovalPrompt } from '../../shared/loft-account-server-sign-in'
 import { hostCopyEnglish } from '../../shared/host-copy/host-copy'
 
 vi.mock('./loft-account-server-status', () => ({
-  readOrcaAccountStorage: () => ({ kind: 'os-keychain' }),
+  readLoftAccountStorage: () => ({ kind: 'os-keychain' }),
   toServerStatus: () => ({ state: 'signed-out' })
 }))
 vi.mock('./cloud-auth/profile-cloud-auth-config', () => ({
-  getOrcaCloudAuthConfig: () => ({
+  getLoftCloudAuthConfig: () => ({
     configured: true,
     config: { authorizeEndpoint: 'https://cloud.example.test/authorize', scope: 'openid' }
   })
 }))
 
-import { OrcaServerSignIn } from './loft-server-sign-in'
+import { LoftServerSignIn } from './loft-server-sign-in'
 
 const OWNER = 'phone-1'
 const POLICY_ERROR = 'Invalid allowedOrgIds value in managed policy.'
-let signIn: OrcaServerSignIn | null = null
+let signIn: LoftServerSignIn | null = null
 
 afterEach(() => {
   signIn?.dispose()
@@ -32,11 +32,11 @@ async function failedFlowFor(result: Record<string, unknown>) {
     signOut: vi.fn(),
     refreshAuth: vi.fn()
   }
-  signIn = new OrcaServerSignIn({ account, probe: async () => true })
+  signIn = new LoftServerSignIn({ account, probe: async () => true })
   const started = signIn.startSignIn(OWNER, 'sign-in')
   const waiting = await signIn.waitSignIn(OWNER, started.flowId, started.revision)
   const prompt = waiting.prompt
-  if (!prompt || isOrcaAccountApprovalPrompt(prompt)) {
+  if (!prompt || isLoftAccountApprovalPrompt(prompt)) {
     throw new Error('expected a paste prompt')
   }
   signIn.completeSignIn(OWNER, started.flowId, {

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { getDefaultWorkspaceSession } from '../../../../../shared/loft-profiles/constants'
 import type { RuntimeNotifier } from '../../../client/events/runtime-notifier-contract'
@@ -96,7 +96,7 @@ function mount(count: number, manual: boolean, owed = 0) {
       return [record.paneKey, record]
     })
   )
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LoftRuntimeService(
     partialRuntimeStore({
       getWorkspaceSession: () => ({
         ...getDefaultWorkspaceSession(),

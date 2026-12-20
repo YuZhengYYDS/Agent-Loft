@@ -5,7 +5,7 @@ import { hasClosedTerminalTabRecord } from '../../../../shared/workspace-layout/
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { ptyIncarnationById } from '../provider/ownership-state'
 import { reconcilePaneOwner } from './stable-pane-attach'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import type { Store } from '../../../persistence/loading-store/store'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { getProvider } from '../provider/registry'
@@ -31,7 +31,7 @@ import type { ReplacedPaneOwner } from './replaced-pane-owner'
 
 /** Owns attachment through publication, including the lazy fresh path, under one reservation. */
 export async function adoptStablePane(
-  runtime: OrcaRuntimeService | undefined,
+  runtime: LoftRuntimeService | undefined,
   store: Store | undefined,
   args: AdoptStablePaneArgs
 ): Promise<AdoptStablePaneResult | null> {
@@ -244,7 +244,7 @@ export async function adoptStablePane(
 
 /** An observed exit needs the same surface and acquisition, rather than a now-retired live owner. */
 export function consumeExitedPaneOperation(
-  runtime: OrcaRuntimeService | undefined,
+  runtime: LoftRuntimeService | undefined,
   store: Store | undefined,
   args: Pick<AdoptStablePaneArgs, 'worktreeId' | 'connectionId' | 'tabId' | 'leafId' | 'renderer'>,
   operation: PaneSpawnOperation

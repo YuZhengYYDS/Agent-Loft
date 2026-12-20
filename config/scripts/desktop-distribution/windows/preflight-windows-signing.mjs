@@ -137,7 +137,7 @@ export function runWindowsSigningPreflight({
   combinedStageDir = join(workspaceDir, 'combined-inner-stage'),
   manifestPath = join(workspaceDir, 'inner-signing-manifest.json'),
   cacheDir,
-  shipsOrcadTemplate = false,
+  shipsLoftdTemplate = false,
   archLayouts = DEFAULT_ARCH_LAYOUTS,
   checkRepoScripts = true
 }) {
@@ -149,7 +149,7 @@ export function runWindowsSigningPreflight({
         errors.push(`Missing required repack/verification script: ${relScript}`)
       }
     }
-    if (shipsOrcadTemplate) {
+    if (shipsLoftdTemplate) {
       const hasNew = existsSync(
         fromPosix(
           workspaceDir,
@@ -191,7 +191,7 @@ export function runWindowsSigningPreflight({
       }
     }
 
-    if (shipsOrcadTemplate) {
+    if (shipsLoftdTemplate) {
       const templateDir = fromPosix(absUnpackedDir, 'resources/orcad-template')
       if (!existsSync(templateDir)) {
         errors.push(
@@ -300,13 +300,13 @@ if (isCliInvocation) {
   }
   const workspaceDir = resolve(getArg('--workspace') ?? process.cwd())
   const cacheDir = getArg('--cache-dir') ? resolve(getArg('--cache-dir')) : undefined
-  const shipsOrcadTemplate = getArg('--ships-orcad-template') === 'true'
+  const shipsLoftdTemplate = getArg('--ships-orcad-template') === 'true'
   const archLayouts = resolveArchLayouts(getArg('--arches'))
 
   const result = runWindowsSigningPreflight({
     workspaceDir,
     cacheDir,
-    shipsOrcadTemplate,
+    shipsLoftdTemplate,
     archLayouts
   })
 

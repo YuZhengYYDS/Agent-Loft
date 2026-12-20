@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import '../../../../../../orchestration/db/contract-constants'
 import '../../../../../../orchestration/db/messages/mailbox-routing-page'
@@ -60,7 +60,7 @@ function promptPane(cleared: () => boolean) {
     notifyMessageArrived: () => {}
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the wait reads only the terminal methods faked above.
-  return { runtime: runtime as unknown as OrcaRuntimeService, repaint: () => repaint?.() }
+  return { runtime: runtime as unknown as LoftRuntimeService, repaint: () => repaint?.() }
 }
 
 /** A worker whose startup prompt the person answers at `answeredAt`: the pane repaints once, then

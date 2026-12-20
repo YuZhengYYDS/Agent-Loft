@@ -16,8 +16,8 @@ import {
 } from '../../../../shared/remote-runtime/protocol/runtime-binary-channel'
 import { defineStreamingMethod } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../loft-runtime'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoftRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeRpcServer } from './runtime-rpc'
 
 const METHODS = [
   ...STATUS_METHODS,
@@ -43,8 +43,8 @@ afterEach(async () => {
 
 async function connect(clientCapabilities: string[]) {
   const userDataPath = mkdtempSync(join(tmpdir(), 'orca-idle-channel-close-'))
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const server = new LoftRuntimeRpcServer({
+    runtime: new LoftRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0,
@@ -109,7 +109,7 @@ it('counts a channel Close on a socket that is not passive', () => {
   const userDataPath = mkdtempSync(join(tmpdir(), 'orca-idle-channel-close-'))
   cleanups.push(() => rmSync(userDataPath, { recursive: true, force: true }))
   // A closing stream on a full socket also stamps when its request ends; drive the frame alone.
-  class FrameServer extends OrcaRuntimeRpcServer {
+  class FrameServer extends LoftRuntimeRpcServer {
     receiveClose(clientCapabilities: string[]): void {
       const close = encodeBinaryChannelFrame({
         opcode: BinaryChannelOpcode.Close,
@@ -122,7 +122,7 @@ it('counts a channel Close on a socket that is not passive', () => {
     }
   }
   const server = new FrameServer({
-    runtime: new OrcaRuntimeService(),
+    runtime: new LoftRuntimeService(),
     userDataPath,
     methods: METHODS
   })

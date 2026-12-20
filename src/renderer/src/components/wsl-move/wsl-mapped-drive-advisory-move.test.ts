@@ -10,7 +10,7 @@ import { classifiedDriveShare, moveToWslHostAction } from './wsl-mapped-drive-ad
 const G16_HOST = {
   id: 'env-g16',
   name: 'orca-qa-g16',
-  orcadDeployment: {
+  loftdDeployment: {
     kind: 'wsl' as const,
     distro: 'orca-qa-g16',
     localPort: 7000,

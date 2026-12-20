@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LAYOUT_CACHE_ORACLE_ENV } from '../../../../shared/workspace-layout/layout-cache-oracle-diff'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { collectLeafIds } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
@@ -20,7 +20,7 @@ const SIBLING = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const PANE = `tab_r:${LEAF}`
 
 /** The command run the layout writer receives from main. */
-class LayoutCommandRunProbe extends OrcaRuntimeService {
+class LayoutCommandRunProbe extends LoftRuntimeService {
   commandRun(command: WindowLayoutCommand): LayoutCommandRunOptions | undefined {
     return this.layoutCommandRun(command)
   }

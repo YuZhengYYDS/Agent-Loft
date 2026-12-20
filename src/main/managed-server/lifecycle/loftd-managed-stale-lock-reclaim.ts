@@ -8,26 +8,26 @@ import {
   ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim'
 import type {
-  OrcadManagedStaleLockReclaimRequest,
-  OrcadManagedStaleLockReclaimResult
+  LoftdManagedStaleLockReclaimRequest,
+  LoftdManagedStaleLockReclaimResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME
+  LOFTD_LAUNCHER_FILENAME,
+  LOFTD_SERVER_ENTRY_FILENAME
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
-import { withOrcadActivationLock } from '../activation/loftd-activation-lock'
-import { readOrcadActivationRecord } from '../activation/loftd-activation-record-store'
-import { followLaunchedServerPort, withManagedOrcadLifecycle } from './loftd-managed-lifecycle'
-import { managedOrcadSlot, resolveLinkedOrcadContext } from './loftd-managed-runtime-context'
-import { selectOrcadSlotRuntimeCommand } from '../install/loftd-remote-runtime'
-import { execOrcadRemote } from '../install/loftd-remote-runtime-control'
-import { orcadSlotDir, type OrcadSlotOptions } from '../activation/loftd-recovery-slot'
+import { withLoftdActivationLock } from '../activation/loftd-activation-lock'
+import { readLoftdActivationRecord } from '../activation/loftd-activation-record-store'
+import { followLaunchedServerPort, withManagedLoftdLifecycle } from './loftd-managed-lifecycle'
+import { managedLoftdSlot, resolveLinkedLoftdContext } from './loftd-managed-runtime-context'
+import { selectLoftdSlotRuntimeCommand } from '../install/loftd-remote-runtime'
+import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
+import { loftdSlotDir, type LoftdSlotOptions } from '../activation/loftd-recovery-slot'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
-import { wakeStoppedManagedOrcad } from './loftd-managed-wake'
+import { wakeStoppedManagedLoftd } from './loftd-managed-wake'
 import { ORCAD_LOCK_FILE_NAME } from '../../loftd/instance-lock/loftd-instance-lock'
-import { MAX_ORCAD_LOCK_BYTES } from '../../loftd/instance-lock/loftd-instance-lock-reclaim'
-import { readOrcadRemoteInstanceLock } from '../install/loftd-remote-record-file'
+import { MAX_LOFTD_LOCK_BYTES } from '../../loftd/instance-lock/loftd-instance-lock-reclaim'
+import { readLoftdRemoteInstanceLock } from '../install/loftd-remote-record-file'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { translateMain } from '../../i18n/main-i18n'
 
@@ -66,16 +66,16 @@ type SlotReclaim =
   /** Slots without nonce pinning require manual reclamation. */
   | { status: 'unsupported' | 'unpinned' | 'no-answer' | 'busy'; message: string }
 
-export async function runManagedOrcadStaleLockReclaim(
+export async function runManagedLoftdStaleLockReclaim(
   userDataPath: string,
   selector: string,
-  request: OrcadManagedStaleLockReclaimRequest
-): Promise<OrcadManagedStaleLockReclaimResult> {
-  return await withManagedOrcadLifecycle(
+  request: LoftdManagedStaleLockReclaimRequest
+): Promise<LoftdManagedStaleLockReclaimResult> {
+  return await withManagedLoftdLifecycle(
     userDataPath,
     selector,
     async ({ environment, deployment }) => {
-      const context = await resolveLinkedOrcadContext(environment, deployment)
+      const context = await resolveLinkedLoftdContext(environment, deployment)
       if (context.host.os !== 'linux') {
         return unsupported(
           translateMain(
@@ -84,9 +84,9 @@ export async function runManagedOrcadStaleLockReclaim(
           )
         )
       }
-      const slot = managedOrcadSlot(context, deployment.remotePort)
+      const slot = managedLoftdSlot(context, deployment.remotePort)
       // Serialize reclamation with launch so wake cannot race lock removal.
-      const ran = await withOrcadActivationLock(
+      const ran = await withLoftdActivationLock(
         slot,
         () => runOnActiveSlot(slot, request),
         (): SlotReclaim => ({
@@ -98,10 +98,10 @@ export async function runManagedOrcadStaleLockReclaim(
         })
       )
       if (ran.status === 'unsupported') {
-        const { lockPath } = await readOrcadRemoteInstanceLock(
+        const { lockPath } = await readLoftdRemoteInstanceLock(
           slot,
           slot.userDataDir,
-          MAX_ORCAD_LOCK_BYTES
+          MAX_LOFTD_LOCK_BYTES
         ).catch(() => ({
           lockPath: joinRemotePath(slot.host, slot.userDataDir, ORCAD_LOCK_FILE_NAME)
         }))
@@ -134,10 +134,10 @@ export async function runManagedOrcadStaleLockReclaim(
 async function restartAfterReclaim(
   userDataPath: string,
   environmentId: string,
-  slot: OrcadSlotOptions
+  slot: LoftdSlotOptions
 ): Promise<string | null> {
   try {
-    const wake = await wakeStoppedManagedOrcad(slot)
+    const wake = await wakeStoppedManagedLoftd(slot)
     if (wake.outcome !== 'started' && wake.outcome !== 'serving') {
       return wake.outcome === 'recovery-refused'
         ? wake.reason
@@ -160,11 +160,11 @@ async function restartAfterReclaim(
 }
 
 async function runOnActiveSlot(
-  slot: OrcadSlotOptions,
-  request: OrcadManagedStaleLockReclaimRequest
+  slot: LoftdSlotOptions,
+  request: LoftdManagedStaleLockReclaimRequest
 ): Promise<SlotReclaim> {
   // Another client may change the active slot while this one waits for the lock.
-  const active = (await readOrcadActivationRecord(slot)).active
+  const active = (await readLoftdActivationRecord(slot)).active
   if (!active) {
     return {
       status: 'unsupported',
@@ -174,10 +174,10 @@ async function runOnActiveSlot(
       )
     }
   }
-  const slotDir = orcadSlotDir(slot, active)
+  const slotDir = loftdSlotDir(slot, active)
   const standalone = joinRemotePath(slot.host, slotDir, 'orcad')
-  const entry = joinRemotePath(slot.host, slotDir, ORCAD_LAUNCHER_FILENAME)
-  const bundle = joinRemotePath(slot.host, slotDir, ORCAD_SERVER_ENTRY_FILENAME)
+  const entry = joinRemotePath(slot.host, slotDir, LOFTD_LAUNCHER_FILENAME)
+  const bundle = joinRemotePath(slot.host, slotDir, LOFTD_SERVER_ENTRY_FILENAME)
   const confirm = request.yes
     ? ` ${ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG} ${quotePosixShell(request.expectNonce)} --yes`
     : ''
@@ -188,14 +188,14 @@ async function runOnActiveSlot(
     `${quotePosixShell(standalone)} ${ORCAD_RECLAIM_STALE_LOCK_FLAG} ` +
     `${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShell(slot.userDataDir)} --json${confirm}; ` +
     `elif grep -qF -- ${quotePosixShell(ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG)} ${quotePosixShell(bundle)} 2>/dev/null; then ` +
-    `${selectOrcadSlotRuntimeCommand(slot.host, slotDir, '')} && ` +
+    `${selectLoftdSlotRuntimeCommand(slot.host, slotDir, '')} && ` +
     `"$orcad_runtime" ${quotePosixShell(entry)} ${ORCAD_RECLAIM_STALE_LOCK_FLAG} ` +
     `${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShell(slot.userDataDir)} --json${confirm}; ` +
     `elif grep -qF -- ${quotePosixShell(ORCAD_RECLAIM_STALE_LOCK_FLAG)} ${quotePosixShell(bundle)} 2>/dev/null; then ` +
     `echo ${RECLAIM_UNPINNED_SENTINEL}; else echo ${RECLAIM_UNSUPPORTED_SENTINEL}; fi`
   let output: string
   try {
-    output = await execOrcadRemote(slot, command)
+    output = await execLoftdRemote(slot, command)
   } catch (error) {
     // Non-reclaimed outcomes exit nonzero but still print structured replies.
     if (!isSshCommandExitError(error)) {

@@ -18,7 +18,7 @@ import {
   agentJournalSubmissionKey
 } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { ensureAgentSessionAttachmentClaimTables } from '../../native-chat/agent-session-attachments/agent-session-attachment-claims'
 import { applyJournalDomainItem } from '../../native-chat/agent-session-journal/journal-domain-item'
 import { insertJournalDomainImportedSubmission } from '../../native-chat/agent-session-journal/journal-domain-import-submissions'
@@ -676,7 +676,7 @@ describe('bot worktree cleanup SQLite and automation-index N/10N bounds', () => 
           }
           return {}
         }
-      } as unknown as OrcaRuntimeService
+      } as unknown as LoftRuntimeService
 
       scanWorkspaceCleanupOverride = async (_s, scanArgs, scanOpts) => {
         const ids = scanArgs?.worktreeIds ?? []

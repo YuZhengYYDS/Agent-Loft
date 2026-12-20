@@ -73,7 +73,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
   const mountedRef = useMountedRef()
   const emailInputId = useId()
   const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const signOutCurrentOrcaProfile = appStoreActions.signOutCurrentOrcaProfile
+  const signOutCurrentLoftProfile = appStoreActions.signOutCurrentLoftProfile
   const fallbackEmail = authStatus?.cloud?.email ?? ''
   const consoleOrigin = authStatus?.capabilities?.consoleOrigin
 
@@ -91,8 +91,8 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
       return
     }
     signOutOnDismissRef.current = false
-    void signOutCurrentOrcaProfile({ suppressSuccessToast: true })
-  }, [signOutCurrentOrcaProfile])
+    void signOutCurrentLoftProfile({ suppressSuccessToast: true })
+  }, [signOutCurrentLoftProfile])
 
   useEffect(() => () => finishPendingSignOut(), [finishPendingSignOut])
 
@@ -180,7 +180,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
       })
       // Handle terminal outcomes even if the dialog unmounted mid-POST (e.g. session invalidation).
       if (result.status === 'deleting') {
-        const signOutResult = await signOutCurrentOrcaProfile({ suppressSuccessToast: true })
+        const signOutResult = await signOutCurrentLoftProfile({ suppressSuccessToast: true })
         if (mountedRef.current) {
           setSubmitting(false)
           onClose()
@@ -204,7 +204,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
           setSubmitFailure('after-freeze')
           signOutOnDismissRef.current = true
         } else {
-          void signOutCurrentOrcaProfile({ suppressSuccessToast: true })
+          void signOutCurrentLoftProfile({ suppressSuccessToast: true })
           toast.error(
             t(
               'settings.deleteAccount.error.afterFreezeTitle',

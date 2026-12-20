@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { Store } from '../../persistence/loading-store/store'
 import { closeTestStores, createSqliteTestStore } from '../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../loft-runtime'
+import { LoftRuntimeService } from '../loft-runtime'
 import type { RpcRequest } from '../rpc/core'
 import { RpcDispatcher } from '../rpc/dispatcher'
 import { REPO_METHODS } from '../rpc/methods/projects/repo'
@@ -40,7 +40,7 @@ describe('agents-only Windows-drive folder over RPC', () => {
     restore = simulateWslHostDrive(drive)
     store = createSqliteTestStore(Store, { dataFile: join(sandbox, 'profile', 'data.json') })
     const dispatcher = new RpcDispatcher({
-      runtime: new OrcaRuntimeService(store),
+      runtime: new LoftRuntimeService(store),
       methods: REPO_METHODS
     })
     call = (method, params) =>

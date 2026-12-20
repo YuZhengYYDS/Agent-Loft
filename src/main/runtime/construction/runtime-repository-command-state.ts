@@ -42,11 +42,11 @@ import {
   storeBackedBranchSwitchSources
 } from '../integrations/git/runtime-branch-switch-host'
 import type { AgentModelCatalogService } from '../../native-chat/agent-model-catalog/agent-model-catalog-service-contract'
-import { OrcaRuntimeWithFileCommands } from './runtime-file-command-state'
+import { LoftRuntimeWithFileCommands } from './runtime-file-command-state'
 import { getWorktreeCreatePrefetchGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
 import { projectGroupHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 
-export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithFileCommands {
+export abstract class LoftRuntimeWithRepositoryCommands extends LoftRuntimeWithFileCommands {
   protected readonly gitCommands = new RuntimeGitCommands({
     resolveRuntimeGitTarget: (selector) => this.resolveRuntimeGitTarget(selector),
     getRuntimeSettings: () => this.requireStore().getSettings(),

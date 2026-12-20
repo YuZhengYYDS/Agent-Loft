@@ -30,8 +30,8 @@ import {
   type AutomationRunFailure
 } from '../../../shared/automations/history/automation-run-failure-copy'
 import {
-  isOrcadFencedAutomation,
-  ORCAD_FENCED_AUTOMATION
+  isLoftdFencedAutomation,
+  LOFTD_FENCED_AUTOMATION
 } from '../ownership/loftd-fenced-automation'
 import { AutomationDispatchCancelledError } from './automation-dispatch-cancelled-error'
 
@@ -95,8 +95,8 @@ export async function requestAutomationDispatch(
       )
     }
     // A refusal row would change the fenced export; restart strands the run instead.
-    if (isOrcadFencedAutomation(ctx.store, automation)) {
-      throw new AutomationDispatchCancelledError(ORCAD_FENCED_AUTOMATION)
+    if (isLoftdFencedAutomation(ctx.store, automation)) {
+      throw new AutomationDispatchCancelledError(LOFTD_FENCED_AUTOMATION)
     }
     return current
   }

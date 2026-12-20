@@ -25,7 +25,7 @@ import { resolveSenderWindow } from '../window/app-window-routing'
 import { isFullTrustUIRenderer } from './ui'
 import { handleAppQuitRequest } from './renderer-requests/app-quit-request'
 import {
-  isOrcaAppWindowRenderer,
+  isLoftAppWindowRenderer,
   routeAppRestartRequest
 } from './renderer-requests/app-restart-request'
 import { quitProcess } from '../startup/quit/process-quit-request'
@@ -287,7 +287,7 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
 
   ipcMain.handle(
     'app:isInstalledBundleReplaced',
-    (event) => isOrcaAppWindowRenderer(event.sender) && isInstalledBundleReplaced()
+    (event) => isLoftAppWindowRenderer(event.sender) && isInstalledBundleReplaced()
   )
 
   ipcMain.handle('app:quit', (event) => handleAppQuitRequest(event, () => options.onQuit?.()))

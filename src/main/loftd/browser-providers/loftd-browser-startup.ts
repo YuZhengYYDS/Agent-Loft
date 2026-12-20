@@ -7,20 +7,20 @@ import {
   setRuntimeBrowserCommandsFactory
 } from '../../runtime/browser/installation/runtime-browser-commands-factory'
 import {
-  resolveOrcadBrowserProvider,
-  type OrcadBrowserProvider,
-  type OrcadBrowserProviderOptions
+  resolveLoftdBrowserProvider,
+  type LoftdBrowserProvider,
+  type LoftdBrowserProviderOptions
 } from './loftd-browser-provider'
-import { orcadClientPageCommand } from './loftd-client-page-commands'
+import { loftdClientPageCommand } from './loftd-client-page-commands'
 import { explainMissingEngineTab } from './loftd-hidden-engine-refusal'
 
 /** Discover browsers asynchronously so authorization UI cannot block core RPC readiness. */
-export function startOrcadBrowserProvider(options: OrcadBrowserProviderOptions): {
+export function startLoftdBrowserProvider(options: LoftdBrowserProviderOptions): {
   ready: Promise<void>
   stop(): Promise<void>
 } {
   const controller = new AbortController()
-  let provider: OrcadBrowserProvider | null = null
+  let provider: LoftdBrowserProvider | null = null
   let startupError: unknown
   let stopping: Promise<void> | undefined
   const engineAvailable = (): boolean => !controller.signal.aborted && !!provider?.isAvailable()
@@ -45,7 +45,7 @@ export function startOrcadBrowserProvider(options: OrcadBrowserProviderOptions):
             return explainMissingEngineTab(host, () => callBrowserCommand(engine, name, args))
           }
           return (
-            orcadClientPageCommand(host, property, forward, engineAvailable, engineCanStream) ??
+            loftdClientPageCommand(host, property, forward, engineAvailable, engineCanStream) ??
             ((...args: unknown[]) => forward(args))
           )
         }
@@ -79,7 +79,7 @@ export function startOrcadBrowserProvider(options: OrcadBrowserProviderOptions):
     }
   )
   const ready = Promise.resolve()
-    .then(() => resolveOrcadBrowserProvider({ ...options, signal: controller.signal }))
+    .then(() => resolveLoftdBrowserProvider({ ...options, signal: controller.signal }))
     .then(
       // The factory still serves desktop-hosted pages when no engine provider resolves.
       (resolved) => {

@@ -3,15 +3,15 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { OrcadMigrationBlobDescriptor } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
-import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/loftd-migration/loftd-migration-manifest-validation'
-import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationBlobDescriptor } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
+import { LOFTD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/loftd-migration/loftd-migration-manifest-validation'
+import type { LoftdMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import {
-  assertOrcadMigrationBlobsReady,
-  commitOrcadMigrationBlobs,
-  getOrcadMigrationReceivedBlobPath,
-  inspectOrcadMigrationBlobUploads,
-  stageOrcadMigrationBlobChunk
+  assertLoftdMigrationBlobsReady,
+  commitLoftdMigrationBlobs,
+  getLoftdMigrationReceivedBlobPath,
+  inspectLoftdMigrationBlobUploads,
+  stageLoftdMigrationBlobChunk
 } from './loftd-migration-blob-staging'
 
 let root: string
@@ -31,7 +31,7 @@ describe('orcad migration blob staging', () => {
 
     expect(stage(manifest, descriptor, 0, first).receivedBytes).toBe(first.length)
     // Restart recovery must depend only on the directory.
-    expect(inspectOrcadMigrationBlobUploads(manifest, root)).toEqual([
+    expect(inspectLoftdMigrationBlobUploads(manifest, root)).toEqual([
       { ...descriptor, receivedBytes: first.length }
     ])
     expect(stage(manifest, descriptor, 0, first).receivedBytes).toBe(first.length)
@@ -46,12 +46,12 @@ describe('orcad migration blob staging', () => {
     )
     stage(manifest, descriptor, first.length, bytes.subarray(first.length))
 
-    assertOrcadMigrationBlobsReady(manifest, root)
-    commitOrcadMigrationBlobs(manifest, root)
-    expect(readFileSync(getOrcadMigrationReceivedBlobPath(root, manifest, descriptor))).toEqual(
+    assertLoftdMigrationBlobsReady(manifest, root)
+    commitLoftdMigrationBlobs(manifest, root)
+    expect(readFileSync(getLoftdMigrationReceivedBlobPath(root, manifest, descriptor))).toEqual(
       bytes
     )
-    expect(inspectOrcadMigrationBlobUploads(manifest, root)).toBeUndefined()
+    expect(inspectLoftdMigrationBlobUploads(manifest, root)).toBeUndefined()
   })
 
   it('refuses commit while a blob is incomplete or its bytes do not match the digest', () => {
@@ -60,14 +60,14 @@ describe('orcad migration blob staging', () => {
     const manifest = migrationManifest('refuse')
 
     stage(manifest, descriptor, 0, bytes.subarray(0, 4))
-    expect(() => assertOrcadMigrationBlobsReady(manifest, root)).toThrow(
+    expect(() => assertLoftdMigrationBlobsReady(manifest, root)).toThrow(
       `orcad_migration_blob_incomplete:shell-history:${descriptor.key}`
     )
     stage(manifest, descriptor, 4, Buffer.alloc(bytes.length - 4, 0x78))
-    expect(() => assertOrcadMigrationBlobsReady(manifest, root)).toThrow(
+    expect(() => assertLoftdMigrationBlobsReady(manifest, root)).toThrow(
       'orcad_migration_blob_digest_mismatch'
     )
-    expect(existsSync(getOrcadMigrationReceivedBlobPath(root, manifest, descriptor))).toBe(false)
+    expect(existsSync(getLoftdMigrationReceivedBlobPath(root, manifest, descriptor))).toBe(false)
   })
 
   it('treats a matching received file as done and a different one as a conflict', () => {
@@ -75,25 +75,25 @@ describe('orcad migration blob staging', () => {
     const descriptor = blob('terminal-restore-hints', 'migration', bytes)
     const manifest = migrationManifest('received')
     stage(manifest, descriptor, 0, bytes)
-    const finalPath = getOrcadMigrationReceivedBlobPath(root, manifest, descriptor)
+    const finalPath = getLoftdMigrationReceivedBlobPath(root, manifest, descriptor)
     mkdirSync(dirname(finalPath), { recursive: true })
     writeFileSync(finalPath, 'other')
 
-    expect(() => commitOrcadMigrationBlobs(manifest, root)).toThrow(
+    expect(() => commitLoftdMigrationBlobs(manifest, root)).toThrow(
       'orcad_migration_blob_destination_conflict:terminal-restore-hints:migration'
     )
     writeFileSync(finalPath, bytes)
-    assertOrcadMigrationBlobsReady(manifest, root)
-    commitOrcadMigrationBlobs(manifest, root)
+    assertLoftdMigrationBlobsReady(manifest, root)
+    commitLoftdMigrationBlobs(manifest, root)
     expect(readFileSync(finalPath)).toEqual(bytes)
   })
 })
 
 function blob(
-  blobKind: OrcadMigrationBlobDescriptor['blobKind'],
+  blobKind: LoftdMigrationBlobDescriptor['blobKind'],
   key: string,
   bytes: Buffer
-): OrcadMigrationBlobDescriptor {
+): LoftdMigrationBlobDescriptor {
   return {
     blobKind,
     key,
@@ -102,9 +102,9 @@ function blob(
   }
 }
 
-function migrationManifest(migrationId: string): OrcadMigrationManifest {
+function migrationManifest(migrationId: string): LoftdMigrationManifest {
   return {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+    version: LOFTD_MIGRATION_MANIFEST_VERSION,
     migrationId,
     createdAt: '2026-08-30T12:00:00.000Z',
     source: { sshTargetId: 'source', sshTargetGeneration: 1, targetLabel: 'Source' },
@@ -114,8 +114,8 @@ function migrationManifest(migrationId: string): OrcadMigrationManifest {
 }
 
 function request(
-  manifest: OrcadMigrationManifest,
-  descriptor: OrcadMigrationBlobDescriptor,
+  manifest: LoftdMigrationManifest,
+  descriptor: LoftdMigrationBlobDescriptor,
   offset: number,
   bytes: Buffer
 ) {
@@ -129,12 +129,12 @@ function request(
 }
 
 function stage(
-  manifest: OrcadMigrationManifest,
-  descriptor: OrcadMigrationBlobDescriptor,
+  manifest: LoftdMigrationManifest,
+  descriptor: LoftdMigrationBlobDescriptor,
   offset: number,
   bytes: Buffer
 ) {
-  return stageOrcadMigrationBlobChunk({
+  return stageLoftdMigrationBlobChunk({
     stagedManifest: manifest,
     root,
     request: request(manifest, descriptor, offset, bytes)

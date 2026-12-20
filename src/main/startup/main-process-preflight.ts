@@ -12,7 +12,7 @@ import {
   configureDevUserDataPath,
   configureDisabledChromiumFeatures,
   configureElectronNetworkCompatibility,
-  configureOrcaUserDataPathEnv,
+  configureLoftUserDataPathEnv,
   enableMainProcessGpuFeatures,
   installDevParentDisconnectQuit,
   installDevParentSignalQuit,
@@ -66,7 +66,7 @@ import { applyMacPressAndHoldDefaultAtStartup } from '../window/desktop-integrat
 import { configureSessionParseCachePersistence } from '../ai-vault/parse-cache/session-parse-cache-options'
 import '../loft-profiles/profile-index-store'
 // oxfmt-ignore
-import { getProfileUserDataPath, initOrcaProfilePaths } from '../loft-profiles/profile-storage-paths'
+import { getProfileUserDataPath, initLoftProfilePaths } from '../loft-profiles/profile-storage-paths'
 import { recoverPendingProfileProjectMoves } from '../loft-profiles/project-transfer/profile-project-move-intent'
 import { initStatsPath } from '../stats/collector'
 import { registerDocPreviewSchemePrivileges } from '../browser/document-preview/doc-preview-protocol'
@@ -195,7 +195,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // Register before spawning so CLI/relay-shared tree killing can reach main's gate and breadcrumbs.
   installMainProcessTreeKillGate()
   configureDevUserDataPath(isDev)
-  configureOrcaUserDataPathEnv()
+  configureLoftUserDataPathEnv()
   // Lock after userData override so dev/packaged namespaces differ; concurrent dev copies also need separate profiles to avoid store corruption (#1326, #1312).
   const bypass = shouldBypassSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
   const skip = shouldSkipSingleInstanceLock({ isDev, isServeMode: state.isServeMode })
@@ -312,7 +312,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     filePath: join(getCanonicalUserDataPath(), 'ai-vault', 'session-parse-cache.json'),
     appVersion: app.getVersion()
   })
-  initOrcaProfilePaths()
+  initLoftProfilePaths()
   // Recover cross-profile moves before Store opens either profile so no reader sees half-committed ownership.
   const profileUserDataPath = getProfileUserDataPath()
   recoverPendingProfileProjectMoves(

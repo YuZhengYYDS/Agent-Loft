@@ -8,7 +8,7 @@ import {
   type PlainShellDisambiguationTab
 } from './tab-title-resolution'
 
-const ORCA_WORKTREE = 'repo-1::/Users/dev/code/orca'
+const LOFT_WORKTREE = 'repo-1::/Users/dev/code/orca'
 const FOLDER_WORKSPACE =
   'repo-1::/Users/dev/demo/web::workspace:11111111-1111-4111-8111-111111111111'
 const WINDOWS_WORKTREE = 'repo-1::C:\\Users\\dev\\orca'
@@ -71,7 +71,7 @@ describe('tab-title-resolution', () => {
         {
           title: c.title,
           defaultTitle: c.defaultTitle,
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true,
         c.defaultTitle
@@ -87,7 +87,7 @@ describe('tab-title-resolution', () => {
         {
           title: 'Terminal 2',
           defaultTitle: 'Terminal 2',
-          worktreeId: ORCA_WORKTREE,
+          worktreeId: LOFT_WORKTREE,
           startupCwd: '/Users/dev/code/orca/apps/desktop'
         },
         true
@@ -132,7 +132,7 @@ describe('tab-title-resolution', () => {
             sessionId: 'sess-1'
           },
           generatedTitle: 'Generated Name',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -145,7 +145,7 @@ describe('tab-title-resolution', () => {
           title: 'Terminal 2',
           defaultTitle: 'Terminal 2',
           customTitle: 'Terminal 2',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -157,7 +157,7 @@ describe('tab-title-resolution', () => {
           title: 'Terminal 2',
           defaultTitle: 'Terminal 2',
           quickCommandLabel: 'Dev Server',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -175,7 +175,7 @@ describe('tab-title-resolution', () => {
             sessionId: 'sess-2'
           },
           quickCommandLabel: 'Dev Server',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -187,7 +187,7 @@ describe('tab-title-resolution', () => {
           title: 'Terminal 2',
           defaultTitle: 'Terminal 2',
           generatedTitle: 'Investigate CI failure',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -200,7 +200,7 @@ describe('tab-title-resolution', () => {
           title: 'Terminal 2',
           defaultTitle: 'Terminal 2',
           generatedTitle: 'Investigate CI failure',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         false
       )
@@ -212,7 +212,7 @@ describe('tab-title-resolution', () => {
         {
           title: 'pnpm dev',
           defaultTitle: 'Terminal 2',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -224,7 +224,7 @@ describe('tab-title-resolution', () => {
         {
           title: '⠂ Fix git fetch maintenance lock',
           defaultTitle: 'Terminal 1',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -236,7 +236,7 @@ describe('tab-title-resolution', () => {
         {
           title: '✳',
           defaultTitle: 'Terminal 1',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -249,7 +249,7 @@ describe('tab-title-resolution', () => {
           title: 'Terminal 1',
           defaultTitle: 'Terminal 1',
           launchAgent: 'claude',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -263,7 +263,7 @@ describe('tab-title-resolution', () => {
           title: 'Terminal 2',
           defaultTitle: 'Terminal 2',
           customTitle: null,
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         false
       )
@@ -275,7 +275,7 @@ describe('tab-title-resolution', () => {
           title: 'pnpm dev',
           defaultTitle: 'Terminal 2',
           customTitle: null,
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         false
       )
@@ -287,7 +287,7 @@ describe('tab-title-resolution', () => {
           title: 'Terminal 2',
           defaultTitle: 'Terminal 2',
           customTitle: 'Logs',
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         false
       )
@@ -326,7 +326,7 @@ describe('tab-title-resolution', () => {
           contentType: 'terminal',
           label: 'Terminal 2',
           customLabel: null,
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -338,7 +338,7 @@ describe('tab-title-resolution', () => {
           contentType: 'editor',
           label: 'zsh',
           customLabel: null,
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -350,7 +350,7 @@ describe('tab-title-resolution', () => {
           contentType: 'browser',
           label: 'Terminal 1',
           customLabel: null,
-          worktreeId: ORCA_WORKTREE
+          worktreeId: LOFT_WORKTREE
         },
         true
       )
@@ -368,7 +368,7 @@ describe('tab-title-resolution', () => {
       title: extra.defaultTitle ?? 'Terminal 1',
       defaultTitle: 'Terminal 1',
       customTitle: null,
-      worktreeId: ORCA_WORKTREE,
+      worktreeId: LOFT_WORKTREE,
       ...extra
     })
 
@@ -432,15 +432,15 @@ describe('tab-title-resolution', () => {
     })
 
     it('keeps different folders separate and falls back to creation order when defaultTitle is absent', () => {
-      const orca1 = shellTab('a', 100, { defaultTitle: undefined, title: 'zsh' })
-      const orca2 = shellTab('b', 200, { defaultTitle: undefined, title: 'zsh' })
+      const loft1 = shellTab('a', 100, { defaultTitle: undefined, title: 'zsh' })
+      const loft2 = shellTab('b', 200, { defaultTitle: undefined, title: 'zsh' })
       const webOnly = shellTab('c', 300, {
         defaultTitle: 'Terminal 3',
         startupCwd: '/Users/dev/code/orca/apps/web'
       })
 
       // Even when passed out of creation order, createdAt decides 1 vs 2.
-      expect(labelsOf([orca2, webOnly, orca1])).toEqual({
+      expect(labelsOf([loft2, webOnly, loft1])).toEqual({
         a: 'orca',
         b: 'orca · 2'
       })

@@ -9,15 +9,15 @@ import { randomBytes } from 'node:crypto'
 import process from 'node:process'
 import {
   ORCAD_CLI_ENTRY_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME
+  LOFTD_SERVER_ENTRY_FILENAME
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 import { packagedNodeRuntimePath } from '../../loftd-distribution/prebuilds/build-loftd-node.mjs'
 import { currentTarget } from '../../loftd-distribution/prebuilds/server-build-target.mjs'
 
 const projectDir = resolve(import.meta.dirname, '../../../..')
 const serveEntry = join(projectDir, 'out', 'main', 'index.js')
-const ORCAD_DIR = join(projectDir, 'out', 'orcad')
-const ORCAD_ENTRY = join(ORCAD_DIR, ORCAD_SERVER_ENTRY_FILENAME)
+const LOFTD_DIR = join(projectDir, 'out', 'orcad')
+const ORCAD_ENTRY = join(LOFTD_DIR, LOFTD_SERVER_ENTRY_FILENAME)
 const READY_TIMEOUT_MS = 120_000
 const OUTPUT_TIMEOUT_MS = 30_000
 const SHUTDOWN_TIMEOUT_MS = 15_000
@@ -168,7 +168,7 @@ function resolveLaunch(userDataDir) {
   if (target === 'orcad') {
     return {
       label: `orcad (${ORCAD_ENTRY})`,
-      command: packagedNodeRuntimePath(ORCAD_DIR, currentTarget()),
+      command: packagedNodeRuntimePath(LOFTD_DIR, currentTarget()),
       args: [ORCAD_ENTRY, '--port', String(PORT), '--json'],
       env: { ORCA_USER_DATA: userDataDir }
     }

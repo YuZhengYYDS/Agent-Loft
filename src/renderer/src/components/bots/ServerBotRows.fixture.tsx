@@ -128,8 +128,8 @@ function repo(id: string, displayName: string, executionHostId: ExecutionHostId)
 }
 
 const REPOS = {
-  orcaHere: repo('orca-local', 'orca', 'local'),
-  orcaM4: repo('orca-m4', 'orca', M4),
+  loftHere: repo('orca-local', 'orca', 'local'),
+  loftM4: repo('orca-m4', 'orca', M4),
   webLinux: repo('web-linux', 'web', LINUX),
   docsLinux: repo('docs-linux', 'docs', LINUX)
 }
@@ -170,14 +170,14 @@ const WORKERS: Record<string, Line[]> = {
     {
       id: 'notes',
       title: 'Draft release notes',
-      repo: REPOS.orcaM4,
+      repo: REPOS.loftM4,
       agent: 'codex',
       state: 'done'
     },
     {
       id: 'bump',
       title: 'Bump version to 1.4.231',
-      repo: REPOS.orcaHere,
+      repo: REPOS.loftHere,
       agent: 'codex',
       state: 'done'
     }
@@ -186,7 +186,7 @@ const WORKERS: Record<string, Line[]> = {
     {
       id: 'flaky',
       title: 'Fix flaky sidebar test',
-      repo: REPOS.orcaM4,
+      repo: REPOS.loftM4,
       agent: 'claude',
       state: 'working'
     },
@@ -197,7 +197,7 @@ const WORKERS: Record<string, Line[]> = {
       agent: 'claude',
       state: 'working'
     },
-    { id: 'label', title: 'Label new issues', repo: REPOS.orcaHere, agent: 'claude', state: 'done' }
+    { id: 'label', title: 'Label new issues', repo: REPOS.loftHere, agent: 'claude', state: 'done' }
   ],
   builder: [
     {

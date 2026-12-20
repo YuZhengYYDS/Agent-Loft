@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { AppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type { BackendBootstrap } from '../../shared/backend/backend-service-contract'
-import { resolveOrcadPath } from '../loftd/host-runtime/loftd-app-paths'
+import { resolveLoftdPath } from '../loftd/host-runtime/loftd-app-paths'
 
 export function createDesktopBackendEnvironment(config: BackendBootstrap) {
   return createNodeServiceEnvironment({
@@ -12,7 +12,7 @@ export function createDesktopBackendEnvironment(config: BackendBootstrap) {
       if (name === 'logs') {
         return join(config.paths.userData, 'logs')
       }
-      return resolveOrcadPath(name)
+      return resolveLoftdPath(name)
     },
     getAppPath: () => config.appPath,
     getVersion: () => config.build,

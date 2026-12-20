@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithWorkspaceReviewFacts } from './loft-runtime-workspace-review-facts'
+import { LoftRuntimeWithWorkspaceReviewFacts } from './loft-runtime-workspace-review-facts'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import type { WorkspaceLiveContent } from '../../../../shared/sidebar-list/feed-facts/workspace-live-content'
@@ -7,7 +7,7 @@ import { DetectedCheckoutsProducer } from '../workspace-rows/detected-checkouts-
 import { WorkspaceLiveContentProducer } from './workspace-live-content-producer'
 
 /** Two producers published for readers still to come: detected checkouts and live terminal content. */
-export abstract class OrcaRuntimeWithDetectedCheckoutsAndLiveContent extends OrcaRuntimeWithWorkspaceReviewFacts {
+export abstract class LoftRuntimeWithDetectedCheckoutsAndLiveContent extends LoftRuntimeWithWorkspaceReviewFacts {
   readonly detectedCheckouts = new DetectedCheckoutsProducer({
     repos: () => runtimeVisibleRepos(this.store).filter((repo) => !isFolderRepo(repo)),
     listDetected: (repo) => this.listDetectedWorktreesForResolvedRepo(repo),
@@ -17,7 +17,7 @@ export abstract class OrcaRuntimeWithDetectedCheckoutsAndLiveContent extends Orc
     this.readWorkspaceLiveContent(worktreeId)
   )
 
-  constructor(...args: ConstructorParameters<typeof OrcaRuntimeWithWorkspaceReviewFacts>) {
+  constructor(...args: ConstructorParameters<typeof LoftRuntimeWithWorkspaceReviewFacts>) {
     super(...args)
     this.workspaceActivityFacts.onWorkspaceRefreshed((worktreeId) =>
       this.workspaceLiveContent.refresh(worktreeId)

@@ -419,7 +419,7 @@ describe('chat-file-cleanup', () => {
       listSessions: async () => [],
       deleteSessions: async () => ({ deleted: 0, failed: 0, freedBytes: 0 }),
       isEnabled: () => false,
-      isOrcaChatsEnabled: () => false
+      isLoftChatsEnabled: () => false
     })
     expect(existsSync(slot)).toBe(true)
 
@@ -438,7 +438,7 @@ describe('chat-file-cleanup', () => {
       listSessions: async () => [],
       deleteSessions: async () => ({ deleted: 0, failed: 0, freedBytes: 0 }),
       isEnabled: () => false,
-      isOrcaChatsEnabled: () => true
+      isLoftChatsEnabled: () => true
     })
     expect(existsSync(slot)).toBe(false)
   })

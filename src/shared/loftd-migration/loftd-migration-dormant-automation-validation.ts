@@ -5,8 +5,8 @@ import { isTuiAgent } from '../agent-launch/catalog/tui-agent-config'
 import type { Automation } from '../automations/automation-definition'
 import type { AutomationRun } from '../automations/history/automation-run'
 import { getAutomationRunRepoId } from '../automations/history/automation-run-identity'
-import { ORCAD_MIGRATION_BLOB_KIND_CONTRACTS } from './loftd-migration-blob-transfer'
-import type { OrcadMigrationAutomationRunHistoryRef } from './loftd-migration-manifest'
+import { LOFTD_MIGRATION_BLOB_KIND_CONTRACTS } from './loftd-migration-blob-transfer'
+import type { LoftdMigrationAutomationRunHistoryRef } from './loftd-migration-manifest'
 import {
   assertUnique,
   boundedArray,
@@ -35,21 +35,21 @@ const FINAL_RUN_STATUSES = new Set<unknown>([
   'skipped_needs_interactive_auth'
 ])
 
-export function parseOrcadMigrationDormantAutomations(value: unknown): Automation[] {
+export function parseLoftdMigrationDormantAutomations(value: unknown): Automation[] {
   const automations = boundedArray(value, parseAutomation, 'automations')
   assertUnique(automations, (entry) => entry.id, 'automation')
   return automations
 }
 
-export function parseOrcadMigrationDormantAutomationRuns(value: unknown): AutomationRun[] {
+export function parseLoftdMigrationDormantAutomationRuns(value: unknown): AutomationRun[] {
   const runs = boundedArray(value, parseAutomationRun, 'automation_runs')
   assertUnique(runs, (entry) => entry.id, 'automation_run')
   return runs
 }
 
-export function parseOrcadMigrationAutomationRunHistoryRef(
+export function parseLoftdMigrationAutomationRunHistoryRef(
   value: unknown
-): OrcadMigrationAutomationRunHistoryRef {
+): LoftdMigrationAutomationRunHistoryRef {
   const record = requiredRecord(value, 'orcad_migration_dormant_automation_run_history_invalid')
   const { sha256, byteLength } = record
   if (
@@ -58,14 +58,14 @@ export function parseOrcadMigrationAutomationRunHistoryRef(
     typeof byteLength !== 'number' ||
     !Number.isSafeInteger(byteLength) ||
     byteLength < 1 ||
-    byteLength > ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['automation-run-history'].maxBytes
+    byteLength > LOFTD_MIGRATION_BLOB_KIND_CONTRACTS['automation-run-history'].maxBytes
   ) {
     throw new Error('orcad_migration_dormant_automation_run_history_invalid')
   }
   return { sha256, byteLength }
 }
 
-export function assertOrcadMigrationDormantAutomationReferences(args: {
+export function assertLoftdMigrationDormantAutomationReferences(args: {
   automations: readonly Automation[]
   automationRuns: readonly AutomationRun[]
   repositoryIds: ReadonlySet<string>

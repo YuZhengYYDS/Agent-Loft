@@ -5,9 +5,9 @@ const {
   ORCAD_TEMPLATE_MANIFEST_FILENAME
 } = require('../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
 const {
-  orcadAgentBrowserNativeName
+  loftdAgentBrowserNativeName
 } = require('../../../../src/shared/remote-runtime/loftd-distribution/loftd-agent-browser-name.ts')
-const { verifyPackagedOrcadTemplate } = require('./verify-packaged-loftd-template.cjs')
+const { verifyPackagedLoftdTemplate } = require('./verify-packaged-loftd-template.cjs')
 
 function sha256(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex')
@@ -15,7 +15,7 @@ function sha256(path) {
 
 function targetBrowserName(target) {
   const [platform, arch] = target.split('-')
-  return orcadAgentBrowserNativeName(platform, arch, target.endsWith('-musl') ? 'musl' : 'glibc')
+  return loftdAgentBrowserNativeName(platform, arch, target.endsWith('-musl') ? 'musl' : 'glibc')
 }
 
 function manifestPath(resourcesDir) {
@@ -23,7 +23,7 @@ function manifestPath(resourcesDir) {
 }
 
 /** The template omits drivers for size; point a target at the app's own copy so its slot still gets one (#33846). */
-function referencePackagedOrcadBrowser(resourcesDir) {
+function referencePackagedLoftdBrowser(resourcesDir) {
   const path = manifestPath(resourcesDir)
   const manifest = JSON.parse(readFileSync(path, 'utf8'))
   const referenced = []
@@ -40,7 +40,7 @@ function referencePackagedOrcadBrowser(resourcesDir) {
   if (referenced.length > 0) {
     writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`)
   }
-  verifyPackagedOrcadTemplate(resourcesDir)
+  verifyPackagedLoftdTemplate(resourcesDir)
   return referenced
 }
 
@@ -57,4 +57,4 @@ function resealSignedPackagedBrowser(resourcesDir, signedResourcePaths) {
   writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`)
 }
 
-module.exports = { referencePackagedOrcadBrowser, resealSignedPackagedBrowser }
+module.exports = { referencePackagedLoftdBrowser, resealSignedPackagedBrowser }

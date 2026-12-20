@@ -1,4 +1,4 @@
-import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
+import { getManagedLoftdFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import {
   getRuntimeSshAccess,
   type KnownRuntimeEnvironment,
@@ -11,7 +11,7 @@ import type { SshConnectionManager } from '../../ssh/connection/ssh-connection-m
 import type { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
 
-export type ActiveOrcadTunnel = {
+export type ActiveLoftdTunnel = {
   connection: SshConnection
   forwardId: string
   localPort: number
@@ -44,7 +44,7 @@ export function managedTunnelAccess(
     access.localPort === expected.localPort &&
     access.remotePort === expected.remotePort &&
     target?.generation === expected.sshTargetGeneration &&
-    getManagedOrcadFenceEnvironmentId(target) === expected.environmentId
+    getManagedLoftdFenceEnvironmentId(target) === expected.environmentId
     ? access
     : null
 }
@@ -87,18 +87,18 @@ export function resolveManagedTunnelBinding(
   if (!target || target.generation !== deployment.sshTargetGeneration) {
     throw new Error('The SSH registration for this host’s Agent Loft server was removed or re-created.')
   }
-  if (getManagedOrcadFenceEnvironmentId(target) !== environment.id) {
+  if (getManagedLoftdFenceEnvironmentId(target) !== environment.id) {
     throw new Error('The SSH target is no longer owned by this host’s Agent Loft server.')
   }
   return { deployment, targetStore, connectionManager, target }
 }
 
 /** Delete the record only if a successor has not replaced this tunnel. */
-export async function dropActiveOrcadTunnel(
-  active: Map<string, ActiveOrcadTunnel>,
+export async function dropActiveLoftdTunnel(
+  active: Map<string, ActiveLoftdTunnel>,
   forwards: SshPortForwardManager,
   environmentId: string,
-  entry: ActiveOrcadTunnel
+  entry: ActiveLoftdTunnel
 ): Promise<void> {
   await forwards.removeForwardAndWait(entry.forwardId)
   if (active.get(environmentId) === entry) {
@@ -107,7 +107,7 @@ export async function dropActiveOrcadTunnel(
 }
 
 export function activeTunnelMatches(
-  active: ActiveOrcadTunnel | undefined,
+  active: ActiveLoftdTunnel | undefined,
   current: {
     connection: SshConnection
     transportGeneration: number
@@ -125,11 +125,11 @@ export function activeTunnelMatches(
   )
 }
 
-export function recordActiveOrcadTunnel(
-  active: Map<string, ActiveOrcadTunnel>,
+export function recordActiveLoftdTunnel(
+  active: Map<string, ActiveLoftdTunnel>,
   environmentId: string,
   forward: PortForwardEntry,
-  tunnel: Omit<ActiveOrcadTunnel, 'forwardId' | 'localPort' | 'remotePort'>
+  tunnel: Omit<ActiveLoftdTunnel, 'forwardId' | 'localPort' | 'remotePort'>
 ): void {
   // Adopt the transport so cancellation of its original connect cannot close this tunnel.
   adoptSshConnection(tunnel.connection)
@@ -142,7 +142,7 @@ export function recordActiveOrcadTunnel(
 }
 
 /** Superseded builds must not report success. */
-class OrcadTunnelSupersededError extends Error {
+class LoftdTunnelSupersededError extends Error {
   constructor() {
     super('Agent Loft SSH tunnel setup was superseded.')
     this.name = 'OrcadTunnelSupersededError'
@@ -150,5 +150,5 @@ class OrcadTunnelSupersededError extends Error {
 }
 
 export function supersededTunnelError(): Error {
-  return new OrcadTunnelSupersededError()
+  return new LoftdTunnelSupersededError()
 }

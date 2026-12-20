@@ -191,7 +191,7 @@ export async function connectBotTool(
       }
     }
     void openConnectorPageIn(target, bot, answer.authorizationUrl, new AbortController().signal, {
-      onOpenedInOrca: (page) => {
+      onOpenedInLoft: (page) => {
         if (page) {
           requestAnimationFrame(() => focusOpenedBrowserLink(page))
         }

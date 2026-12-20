@@ -1,6 +1,6 @@
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
-import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-loft-note'
+import { writeStructuredAgentSessionLoftNote } from '../../../native-chat/agent-session-wire/structured-agent-session-loft-note'
 import { isStructuredBotChat } from '../../../native-chat/agent-session-wire/termination/structured-agent-session-idle-sweep'
 import { subscribeTurnContextFeeds } from './structured-agent-session-turn-context-feeds'
 import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wire/options/at-rest-command-context'
@@ -198,7 +198,7 @@ export async function installOnJournal(
   }
   const turnContextHost = host
   subscribeTurnContextFeeds(turnContextHost, deps.turnContext, (sessionId, clientMessageId, body) =>
-    writeStructuredAgentSessionOrcaNote(turnContextHost, sessionId, clientMessageId, body)
+    writeStructuredAgentSessionLoftNote(turnContextHost, sessionId, clientMessageId, body)
   )
   let turnAttention:
     | ReturnType<NonNullable<StructuredAgentSessionRuntimeDeps['createTurnAttention']>>

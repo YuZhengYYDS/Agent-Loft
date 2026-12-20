@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../../loft-runtime'
-import { OrcaRuntimeRpcServer } from '../runtime-rpc'
+import { LoftRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeRpcServer } from '../runtime-rpc'
 import { createOwnerPairingOffer } from './pairing-offer-requests'
 import type * as PairingNetworkInterfaces from './network/pairing-network-interfaces'
 
@@ -28,8 +28,8 @@ describe('a Relay offer with no direct route', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-offer-no-route-'))
-    const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+    const server = new LoftRuntimeRpcServer({
+      runtime: new LoftRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0
@@ -84,8 +84,8 @@ describe('a Relay offer with no direct route', () => {
       expect(phone?.pairingReach).toBe('relay')
       registry.updateLastSeen(phone!.deviceId)
       await server.stop()
-      const restarted = new OrcaRuntimeRpcServer({
-        runtime: new OrcaRuntimeService(),
+      const restarted = new LoftRuntimeRpcServer({
+        runtime: new LoftRuntimeService(),
         userDataPath,
         enableWebSocket: true,
         wsPort: 0
@@ -99,8 +99,8 @@ describe('a Relay offer with no direct route', () => {
       }
 
       // A network pairing of the same phone widens it, and a launch after that binds every interface.
-      const reopened = new OrcaRuntimeRpcServer({
-        runtime: new OrcaRuntimeService(),
+      const reopened = new LoftRuntimeRpcServer({
+        runtime: new LoftRuntimeService(),
         userDataPath,
         enableWebSocket: true,
         wsPort: 0
@@ -114,8 +114,8 @@ describe('a Relay offer with no direct route', () => {
       } finally {
         await reopened.stop()
       }
-      const widened = new OrcaRuntimeRpcServer({
-        runtime: new OrcaRuntimeService(),
+      const widened = new LoftRuntimeRpcServer({
+        runtime: new LoftRuntimeService(),
         userDataPath,
         enableWebSocket: true,
         wsPort: 0

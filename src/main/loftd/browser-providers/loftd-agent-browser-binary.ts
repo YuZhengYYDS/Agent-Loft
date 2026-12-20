@@ -3,7 +3,7 @@ import { arch, platform } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
   agentBrowserDependencyBinaryPath,
-  orcadAgentBrowserNativeName
+  loftdAgentBrowserNativeName
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-agent-browser-name'
 import { installSiblingDir } from '../../../shared/runtime/install-sibling-require'
 import {
@@ -17,12 +17,12 @@ function hostLibcs(): ('glibc' | 'musl')[] {
   return platform() === 'linux' ? ['glibc', 'musl'] : ['glibc']
 }
 
-export function resolveOrcadAgentBrowserBinary(): string | null {
+export function resolveLoftdAgentBrowserBinary(): string | null {
   const checkoutRoot = resolveDevCheckoutRoot(currentWorkerEntryLayout(__dirname))
   // A relative or Electron argv[1] is not an entry script; fall back to the install dir, never process.cwd().
   const entryDir = resolveEntryScriptDir() ?? installSiblingDir(dirname(__filename))
   const candidates = hostLibcs().flatMap((libc) => [
-    join(entryDir, orcadAgentBrowserNativeName(platform(), arch(), libc)),
+    join(entryDir, loftdAgentBrowserNativeName(platform(), arch(), libc)),
     ...(checkoutRoot
       ? [join(checkoutRoot, ...agentBrowserDependencyBinaryPath(platform(), arch(), libc))]
       : [])

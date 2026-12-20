@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { collectMultiRepoWorkspaceStatus } from '../../../../workspaces/source-control/multi-repo-status-aggregator'
 import type { RpcContext } from '../../../core'
 import { GIT_TASK_FOLDER_METHODS } from './git-task-folder-methods'
-import { OrcaRuntimeService } from '../../../../loft-runtime'
+import { LoftRuntimeService } from '../../../../loft-runtime'
 import { partialRuntimeStore } from '../../../../construction/test-context/runtime-store-partial-fixture'
 import type { WorktreeMeta } from '../../../../../../shared/worktree/meta-types'
 
@@ -254,7 +254,7 @@ describe('Task Folder Source Control RPCs', () => {
         ]
       }
     }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LoftRuntimeService(
       partialRuntimeStore({
         getRepos: () => [repo],
         getRepo: (id) => (id === repo.id ? repo : undefined),

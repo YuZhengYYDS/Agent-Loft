@@ -14,7 +14,7 @@ import { BrowserWindow } from 'electron'
 import { recordRequiredPluginFailures } from '../../plugins/catalog/required-plugin-failures'
 import * as teamPolicy from '../../plugins/installation/plugin-team-install-policy'
 import type { Store } from '../../persistence/loading-store/store'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS as flags } from '../../../shared/loft-profiles/loft-cloud-team-policy'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS as flags } from '../../../shared/loft-profiles/loft-cloud-team-policy'
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
 import type { PluginMarketplaceServicesPair } from './lazy-plugin-marketplace-services'
 

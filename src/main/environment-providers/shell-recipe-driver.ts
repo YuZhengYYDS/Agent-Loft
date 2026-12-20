@@ -1,7 +1,7 @@
 // agent-loft.yaml environment recipes and plugin VM recipes as an environment provider: each lifecycle
 // call runs the recipe's shell step, exactly as the runtime service did before the driver seam.
 import { z } from 'zod'
-import type { OrcaVmRecipe } from '../../shared/workspace-setup/loft-yaml-hook-types'
+import type { LoftVmRecipe } from '../../shared/workspace-setup/loft-yaml-hook-types'
 import {
   EphemeralVmRecipeResultSchema,
   type EphemeralVmRecipeResult,
@@ -62,7 +62,7 @@ export class ShellRecipeDriver implements EnvironmentProviderDriver {
   private readonly statuses = new Map<string, EnvironmentStatus>()
 
   constructor(
-    private readonly recipe: OrcaVmRecipe,
+    private readonly recipe: LoftVmRecipe,
     private readonly repoPath: string
   ) {
     this.capabilities = {

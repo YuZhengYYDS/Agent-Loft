@@ -7,8 +7,8 @@ import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
 } from '../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
-import { formatOrcaSessionAddress } from '../../shared/agent-session/identity/loft-session-address'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { formatLoftSessionAddress } from '../../shared/agent-session/identity/loft-session-address'
 import { chatPaneKey } from '../../shared/agent-session/view/structured-agent-session-projection'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
@@ -24,8 +24,8 @@ it.each([10, 100])(
   'finds a progress note owner without visiting any of %i bot placements',
   async (count) => {
     const db = new OrchestrationDb(':memory:')
-    const ownerSession = testOrcaSessionId('11111111-1111-4111-8111-111111111111')
-    const workerSession = testOrcaSessionId('22222222-2222-4222-8222-222222222222')
+    const ownerSession = testLoftSessionId('11111111-1111-4111-8111-111111111111')
+    const workerSession = testLoftSessionId('22222222-2222-4222-8222-222222222222')
     const bots = Array.from({ length: count }, (_, i) => makeTestBot({ id: `bot-${i}` }))
     const owner = bots.at(-1)!
     const listBots = vi.fn(() => bots)
@@ -66,8 +66,8 @@ it.each([10, 100])(
       db.workerStatusListener = (id, change) => index.dispatchLinkChanged(id, change)
       const dispatch = db.createDispatchContext({
         taskId: db.createTask({ runId: 'run_legacy_local', spec: 'Work' }).id,
-        creator: { kind: 'session', orcaSessionId: ownerSession },
-        assigneeHandle: formatOrcaSessionAddress(workerSession),
+        creator: { kind: 'session', loftSessionId: ownerSession },
+        assigneeHandle: formatLoftSessionAddress(workerSession),
         maxDepth: 10
       })
       // The production writer adds it to an already-built placement after the transaction.
@@ -97,7 +97,7 @@ it.each([10, 100, 1_000])(
   'settles with constant invalidation after %i historical failures',
   async (count) => {
     const db = new OrchestrationDb(':memory:')
-    const session = testOrcaSessionId('11111111-1111-4111-8111-111111111111')
+    const session = testLoftSessionId('11111111-1111-4111-8111-111111111111')
     const bots = Array.from({ length: 10 }, (_, i) => makeTestBot({ id: `bot-${i}` }))
     const links = [
       {
@@ -136,7 +136,7 @@ it.each([10, 100, 1_000])(
       const dispatch = db.createDispatchContext({
         taskId: task.id,
         assigneeHandle: 'term_worker',
-        creator: { kind: 'session', orcaSessionId: session },
+        creator: { kind: 'session', loftSessionId: session },
         maxDepth: 10
       })
       const cache = new BotChatTreeWorkerCache()
@@ -219,14 +219,14 @@ it.each([10, 100, 1_000])(
 // newly created home sessions join incrementally with 0 full walks, falling back on /clear or worker collisions.
 it('adds new home sessions incrementally without re-walking historical Dispatches', async () => {
   const db = new OrchestrationDb(':memory:')
-  const existingSession = testOrcaSessionId('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
-  const newSession = testOrcaSessionId('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
-  const workerSession = testOrcaSessionId('cccccccc-cccc-4ccc-8ccc-cccccccccccc')
-  const clearedSession = testOrcaSessionId('dddddddd-dddd-4ddd-8ddd-dddddddddddd')
-  const collidingSession = testOrcaSessionId('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee')
+  const existingSession = testLoftSessionId('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+  const newSession = testLoftSessionId('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+  const workerSession = testLoftSessionId('cccccccc-cccc-4ccc-8ccc-cccccccccccc')
+  const clearedSession = testLoftSessionId('dddddddd-dddd-4ddd-8ddd-dddddddddddd')
+  const collidingSession = testLoftSessionId('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee')
   const bot = makeTestBot({ id: 'bot-inc' })
   const home = folderWorkspaceKey(bot.folderWorkspaceId)
-  const makeRecord = (sessionId: ReturnType<typeof testOrcaSessionId>) => {
+  const makeRecord = (sessionId: ReturnType<typeof testLoftSessionId>) => {
     const base = agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId }))
     return agentSessionConversationView({
       ...base,
@@ -271,8 +271,8 @@ it('adds new home sessions incrementally without re-walking historical Dispatche
 
     const dispatch = db.createDispatchContext({
       taskId: db.createTask({ runId: 'run_legacy_local', spec: 'New chat work' }).id,
-      creator: { kind: 'session', orcaSessionId: newSession },
-      assigneeHandle: formatOrcaSessionAddress(workerSession),
+      creator: { kind: 'session', loftSessionId: newSession },
+      assigneeHandle: formatLoftSessionAddress(workerSession),
       maxDepth: 10
     })
     await Promise.resolve()
@@ -299,8 +299,8 @@ it('adds new home sessions incrementally without re-walking historical Dispatche
     walkSpy.mockClear()
     db.createDispatchContext({
       taskId: db.createTask({ runId: 'run_legacy_local', spec: 'Colliding worker' }).id,
-      creator: { kind: 'session', orcaSessionId: collidingSession },
-      assigneeHandle: formatOrcaSessionAddress(workerSession),
+      creator: { kind: 'session', loftSessionId: collidingSession },
+      assigneeHandle: formatLoftSessionAddress(workerSession),
       maxDepth: 10
     })
     records.set(collidingSession, makeRecord(collidingSession))
@@ -322,8 +322,8 @@ it('rebuilds only the bot whose home record became a look-around run', () => {
   const db = new OrchestrationDb(':memory:')
   const bots = ['bot-a', 'bot-b'].map((id) => makeTestBot({ id, folderWorkspaceId: `home-${id}` }))
   const sessions = [
-    testOrcaSessionId('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab'),
-    testOrcaSessionId('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc')
+    testLoftSessionId('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab'),
+    testLoftSessionId('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc')
   ]
   const records = new Map<string, AgentSessionConversationView>(
     bots.map((bot, i) => {

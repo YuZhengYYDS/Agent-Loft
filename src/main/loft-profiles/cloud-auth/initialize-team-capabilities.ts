@@ -1,11 +1,11 @@
-import type { OrcaProfileSummary } from '../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileSummary } from '../../../shared/loft-profiles/loft-profiles'
 import { readStoredTeamPolicySession } from '../cloud-session/profile-cloud-session-store'
 import { initializeManagedPolicy } from '../managed-policy/managed-policy-state'
 import { initializeActiveTeamProfile } from './active-team-capabilities'
 
 export async function initializeTeamCapabilities(
   userDataPath: string,
-  profile: OrcaProfileSummary
+  profile: LoftProfileSummary
 ): Promise<void> {
   await initializeManagedPolicy()
   const finish = initializeActiveTeamProfile(userDataPath, profile)

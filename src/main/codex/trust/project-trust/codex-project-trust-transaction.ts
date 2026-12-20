@@ -176,7 +176,7 @@ function withoutTrailingSeparator(bytes: string): string {
 }
 
 /** Removes the table only while it still holds exactly what Orca wrote; throws to keep the record for a retry. */
-export function removeOrcaCreatedProjectTrust(
+export function removeLoftCreatedProjectTrust(
   configPath: string,
   projectPath: string,
   ledgerPath: string

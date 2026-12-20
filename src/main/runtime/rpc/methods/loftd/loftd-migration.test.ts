@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../../../shared/loftd-migration/loftd-migration-manifest-validation'
-import type { OrcadMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
-import { computeOrcadMigrationManifestSha256 } from '../../../../loftd/migration/loftd-migration-manifest-digest'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import { LOFTD_MIGRATION_MANIFEST_VERSION } from '../../../../../shared/loftd-migration/loftd-migration-manifest-validation'
+import type { LoftdMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
+import { computeLoftdMigrationManifestSha256 } from '../../../../loftd/migration/loftd-migration-manifest-digest'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../core'
 import '../rpc-method-registry'
-import { ORCAD_MIGRATION_METHODS } from './loftd-migration'
+import { LOFTD_MIGRATION_METHODS } from './loftd-migration'
 
-function manifest(): OrcadMigrationManifest {
+function manifest(): LoftdMigrationManifest {
   const unsigned = {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+    version: LOFTD_MIGRATION_MANIFEST_VERSION,
     migrationId: 'migration-1',
     createdAt: '2026-08-30T12:00:00.000Z',
     source: {
@@ -21,7 +21,7 @@ function manifest(): OrcadMigrationManifest {
   }
   return {
     ...unsigned,
-    manifestSha256: computeOrcadMigrationManifestSha256(unsigned)
+    manifestSha256: computeLoftdMigrationManifestSha256(unsigned)
   }
 }
 
@@ -38,7 +38,7 @@ const MIGRATION_METHOD_NAMES = [
 function migrationMethod(
   name: (typeof MIGRATION_METHOD_NAMES)[number] = MIGRATION_METHOD_NAMES[0]
 ) {
-  const method = eraseRpcMethods(ORCAD_MIGRATION_METHODS).find(
+  const method = eraseRpcMethods(LOFTD_MIGRATION_METHODS).find(
     (candidate) => candidate.name === name
   )
   if (!method || isStreamingMethod(method)) {
@@ -48,13 +48,13 @@ function migrationMethod(
 }
 
 function context(
-  stageOrcadMigrationCatalog: ReturnType<typeof vi.fn>,
+  stageLoftdMigrationCatalog: ReturnType<typeof vi.fn>,
   overrides: Partial<RpcContext> = {},
   runtimeOverrides: Record<string, unknown> = {}
 ): RpcContext {
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the migration methods call only the runtime members stubbed here.
-    runtime: { stageOrcadMigrationCatalog, ...runtimeOverrides } as unknown as OrcaRuntimeService,
+    runtime: { stageLoftdMigrationCatalog, ...runtimeOverrides } as unknown as LoftRuntimeService,
     clientKind: 'runtime',
     pairedDeviceId: 'paired-desktop',
     ...overrides
@@ -95,7 +95,7 @@ describe('orcad migration RPC', () => {
     }
     const signed = {
       ...unsigned,
-      manifestSha256: computeOrcadMigrationManifestSha256(unsigned)
+      manifestSha256: computeLoftdMigrationManifestSha256(unsigned)
     }
 
     await method.handler(method.params?.parse({ manifest: signed }), context(stageCatalog))

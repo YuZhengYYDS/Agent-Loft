@@ -6,7 +6,7 @@ import {
 } from '../../shared/connector-work-link-contract'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { ConversationBots } from '../external-conversations/external-conversation-bots'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { runtimeBotChats, startBotSession } from './bot-chat-session'
 import { botEffectiveLaunchOptions } from './bot-start-options'
 import { handleBotItemAskPress, runtimeBotItemAskPress } from './bot-item-ask-press'
@@ -76,7 +76,7 @@ export function botConversations(deps: {
   }
 }
 
-export function runtimeBotConversations(runtime: OrcaRuntimeService): ConversationBots {
+export function runtimeBotConversations(runtime: LoftRuntimeService): ConversationBots {
   const chats = runtimeBotChats(runtime)
   return botConversations({
     bots: runtime.bots,

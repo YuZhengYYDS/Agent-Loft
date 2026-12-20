@@ -1,15 +1,15 @@
 import { describePluginErrorForLog } from './declarative-error-location'
 import { sliceAtCodeUnitLimit } from '../../../text/surrogate-safe-text-slice'
 import { PLUGIN_DECLARATIVE_MESSAGES } from '../plugin-declarative-message-names'
-import { hostAtom, read, subscribeAtom, trackAtomReads, type OrcaAtom } from './declarative-atoms'
+import { hostAtom, read, subscribeAtom, trackAtomReads, type LoftAtom } from './declarative-atoms'
 import type { LoftComponent } from './declarative-elements'
 import type {
-  OrcaDeclarativeRuntime,
-  OrcaDisposable,
-  OrcaRuntimeOptions,
-  OrcaTheme
+  LoftDeclarativeRuntime,
+  LoftDisposable,
+  LoftRuntimeOptions,
+  LoftTheme
 } from './declarative-runtime-types'
-import { evaluateOrcaTree, type OrcaCallback } from './declarative-evaluate'
+import { evaluateLoftTree, type LoftCallback } from './declarative-evaluate'
 import { createMemoryRetention } from './declarative-memory-retention'
 import { actSnapshotSubscriptions } from './declarative-act-snapshot'
 import {
@@ -25,25 +25,25 @@ import { readHostMessage } from './declarative-host-messages'
 import { createPanelContext } from './declarative-panel-context'
 import { createHydratedPersistence } from './declarative-hydration-persistence'
 
-export type { OrcaWireNode } from './declarative-evaluate'
+export type { LoftWireNode } from './declarative-evaluate'
 export type {
-  OrcaBridge,
-  OrcaColorScheme,
-  OrcaDeclarativeRuntime,
-  OrcaDisposable,
-  OrcaPanelContext,
-  OrcaPanelModule,
-  OrcaRuntimeOptions,
-  OrcaTheme
+  LoftBridge,
+  LoftColorScheme,
+  LoftDeclarativeRuntime,
+  LoftDisposable,
+  LoftPanelContext,
+  LoftPanelModule,
+  LoftRuntimeOptions,
+  LoftTheme
 } from './declarative-runtime-types'
 
-export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaDeclarativeRuntime {
+export function createLoftDeclarativeRuntime(options: LoftRuntimeOptions): LoftDeclarativeRuntime {
   const { post } = options
   const bridge = options.bridge ?? null
   const schedule = options.schedule ?? defaultSchedule
   const now = options.now ?? (() => Date.now())
   const document = newDocumentId(now())
-  const theme = hostAtom<OrcaTheme>({ colorScheme: options.colorScheme ?? 'dark' })
+  const theme = hostAtom<LoftTheme>({ colorScheme: options.colorScheme ?? 'dark' })
   const retention = createMemoryRetention((entries) =>
     post(PLUGIN_DECLARATIVE_MESSAGES.retain, { document, entries })
   )
@@ -53,10 +53,10 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
   let revision = 0
   let lastRenderAt = Number.NEGATIVE_INFINITY
   /** Callback tables by revision: the one on screen (accepted) plus every newer one. */
-  let renders = new Map<number, Map<string, OrcaCallback>>()
+  let renders = new Map<number, Map<string, LoftCallback>>()
   let accepted: number | null = null
   const editsSeen = new Map<string, number>()
-  let subscriptions = new Map<OrcaAtom<unknown>, () => void>()
+  let subscriptions = new Map<LoftAtom<unknown>, () => void>()
   let scheduled = false
   let setupCleanup: (() => void) | null = null
   let disposed = false
@@ -74,8 +74,8 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
     }, wait)
   }
 
-  function resubscribe(reads: Set<OrcaAtom<unknown>>): void {
-    const next = new Map<OrcaAtom<unknown>, () => void>()
+  function resubscribe(reads: Set<LoftAtom<unknown>>): void {
+    const next = new Map<LoftAtom<unknown>, () => void>()
     for (const target of reads) {
       next.set(target, subscriptions.get(target) ?? subscribeAtom(target, () => invalidate()))
     }
@@ -100,7 +100,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
     })
   }
 
-  function retain(at: number, callbacks: Map<string, OrcaCallback>): void {
+  function retain(at: number, callbacks: Map<string, LoftCallback>): void {
     renders.set(at, callbacks)
     for (const kept of renders.keys()) {
       if (renders.size <= MAX_RETAINED_RENDERS) {
@@ -118,11 +118,11 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
       return
     }
     lastRenderAt = now()
-    const reads = new Set<OrcaAtom<unknown>>()
+    const reads = new Set<LoftAtom<unknown>>()
     const mounted = component
     let evaluation
     try {
-      evaluation = trackAtomReads(reads, () => evaluateOrcaTree(mounted, editsSeen))
+      evaluation = trackAtomReads(reads, () => evaluateLoftTree(mounted, editsSeen))
     } catch (error) {
       // Nothing is committed. Keep old subscriptions too, so a fix to either state re-renders.
       resubscribe(new Set([...subscriptions.keys(), ...reads]))
@@ -197,7 +197,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
   })
   const flushPersist = persistence.flush
 
-  const bridgeSubscriptions: OrcaDisposable[] = bridge?.on
+  const bridgeSubscriptions: LoftDisposable[] = bridge?.on
     ? [
         bridge.on(PLUGIN_DECLARATIVE_MESSAGES.event, dispatchEvent),
         bridge.on(PLUGIN_DECLARATIVE_MESSAGES.ack, acknowledge),
@@ -232,7 +232,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
     subscriptions = new Map()
   }
 
-  const runtime: OrcaDeclarativeRuntime = {
+  const runtime: LoftDeclarativeRuntime = {
     document,
     async boot(module) {
       await panel.hydrated

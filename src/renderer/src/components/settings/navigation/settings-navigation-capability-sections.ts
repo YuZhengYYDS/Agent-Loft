@@ -6,9 +6,9 @@ import { getGeneralPaneSearchEntries } from '@/components/settings/general/gener
 import { getIntegrationsPaneSearchEntries } from '@/components/settings/integrations/integrations-search'
 import { getLinearAgentSkillPaneSearchEntries } from '@/components/settings/skills/linear/linear-agent-skill-search'
 import { getMcpServersPaneSearchEntries } from '@/components/settings/mcp-servers/mcp-servers-search'
-import { getOrcaAccountSettingsSearchEntries } from '@/components/settings/accounts/loft/loft-account-settings-search'
+import { getLoftAccountSettingsSearchEntries } from '@/components/settings/accounts/loft/loft-account-settings-search'
 import { GeneralHomeIcon } from '@/components/settings/page/general-home-icon'
-import { OrcaLogoSettingsIcon } from '@/components/settings/page/loft-logo-settings-icon'
+import { LoftLogoSettingsIcon } from '@/components/settings/page/loft-logo-settings-icon'
 import { getOrchestrationPaneSearchEntries } from '@/components/settings/orchestration/orchestration-search'
 import { getVoicePaneSearchEntries } from '@/components/settings/voice/voice-pane-search'
 import { getWorkspaceCleanupSettingsSearchEntries } from '@/components/settings/workspace-cleanup/workspace-cleanup-settings-search'
@@ -166,7 +166,7 @@ export function buildSetupSettingsSections(
               'Cloud account features are disabled in local Agent Loft.'
             ),
             icon: CircleUserRound,
-            searchEntries: getOrcaAccountSettingsSearchEntries(),
+            searchEntries: getLoftAccountSettingsSearchEntries(),
             group: 'setup'
           }
         ]
@@ -178,7 +178,7 @@ export function buildSetupSettingsSections(
         'auto.hooks.useSettingsNavigationMetadata.5f32ac08f3',
         'Finish the onboarding checklist for core Agent Loft workflows.'
       ),
-      icon: OrcaLogoSettingsIcon,
+      icon: LoftLogoSettingsIcon,
       searchEntries: [
         {
           title: t('auto.hooks.useSettingsNavigationMetadata.ded9e9032f', 'Onboarding checklist'),

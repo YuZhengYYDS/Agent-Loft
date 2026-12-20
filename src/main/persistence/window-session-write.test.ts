@@ -17,7 +17,7 @@ vi.mock('electron', async (original) => ({
 import { closeTestStores, createStore, testState, writeDataFile } from './persistence-test-harness'
 import { registerSessionHandlers } from '../ipc/session'
 import { createRendererShutdownCheckpointService } from '../core-desktop/renderer-shutdown-checkpoint-service'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { Store } from './loading-store/store'
 import { windowSessionWrite, withoutTeammateWorkspaces } from './window-session-write'
 import { getDefaultPersistedState } from '../../shared/loft-profiles/constants'
@@ -309,7 +309,7 @@ async function savedBy(path: (store: Store, save: WorkspaceSessionState) => unkn
     rmSync(testState.dir, { recursive: true, force: true })
     const store = freshStore()
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: no unfenced main-owned save reads the runtime with the layout owner off.
-    registerSessionHandlers(store, {} as OrcaRuntimeService)
+    registerSessionHandlers(store, {} as LoftRuntimeService)
     await path(store, save)
     results.push(structuredClone(store.getWorkspaceSession('local')))
   }
@@ -397,7 +397,7 @@ describe('a window save', () => {
     // Orphaned owned editor file ID without any openFilesByWorktree row still drops on patch.
     const store = freshStore()
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: no unfenced main-owned save reads the runtime with the layout owner off.
-    registerSessionHandlers(store, {} as OrcaRuntimeService)
+    registerSessionHandlers(store, {} as LoftRuntimeService)
     await invoke('session:patch-entries', {
       fields: {},
       entries: {
@@ -522,7 +522,7 @@ describe('a window save', () => {
 
     const store = freshStore()
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: no unfenced main-owned save reads the runtime with the layout owner off.
-    registerSessionHandlers(store, {} as OrcaRuntimeService)
+    registerSessionHandlers(store, {} as LoftRuntimeService)
     await invoke('session:set', pairedSave, PAIRED_HOST)
     const afterSet = JSON.stringify(store.getWorkspaceSession(PAIRED_HOST))
     expect(afterSet).toBe(directSet)
@@ -558,7 +558,7 @@ describe('a window save', () => {
     const store = freshStore()
     const team = structuredClone(store.getWorkspaceSession(TEAM))
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every write here is refused before the runtime is read.
-    registerSessionHandlers(store, {} as OrcaRuntimeService)
+    registerSessionHandlers(store, {} as LoftRuntimeService)
     expect(await invoke('session:set', viewSave(), TEAM)).toEqual({ status: 'skipped' })
     createRendererShutdownCheckpointService(store).stage({
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the unload IPC is untyped; a window can name any partition.

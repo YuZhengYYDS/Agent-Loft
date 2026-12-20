@@ -23,8 +23,8 @@ function createLazyManagedServerActions(
         import('./managed-loftd/managed-loftd-actions'),
         import('./managed-loftd/runtime-environment-managed-tunnel')
       ])
-        .then(([{ createManagedOrcadActions }, { clearManagedServerNotes }]) =>
-          createManagedOrcadActions({
+        .then(([{ createManagedLoftdActions }, { clearManagedServerNotes }]) =>
+          createManagedLoftdActions({
             getUserDataPath: options.getUserDataPath,
             getActiveEnvironmentId: () => options.store.getSettings().activeRuntimeEnvironmentId,
             invalidateTransport: options.invalidateTransport,
@@ -102,9 +102,9 @@ export function registerLazyRuntimeEnvironmentHandlers(
   registerLazyIpcHandleGroup(
     ['runtimeEnvironments:deployOrcad', 'runtimeEnvironments:getOrcadStatus'],
     async (ipc) => {
-      const { registerOrcadRuntimeLifecycleHandlers } =
+      const { registerLoftdRuntimeLifecycleHandlers } =
         await import('./managed-loftd/loftd-runtime-lifecycle-handlers')
-      registerOrcadRuntimeLifecycleHandlers({ getUserDataPath }, ipc)
+      registerLoftdRuntimeLifecycleHandlers({ getUserDataPath }, ipc)
     }
   )
 
@@ -114,9 +114,9 @@ export function registerLazyRuntimeEnvironmentHandlers(
       'runtimeEnvironments:listPendingOrcadMigrations'
     ],
     async (ipc) => {
-      const { registerOrcadRuntimeConversionHandlers } =
+      const { registerLoftdRuntimeConversionHandlers } =
         await import('./managed-loftd/loftd-runtime-conversion-handlers')
-      registerOrcadRuntimeConversionHandlers(getUserDataPath, ipc)
+      registerLoftdRuntimeConversionHandlers(getUserDataPath, ipc)
     }
   )
 
@@ -127,16 +127,16 @@ export function registerLazyRuntimeEnvironmentHandlers(
       'runtimeEnvironments:keepOrcadServerVersion'
     ],
     async (ipc) => {
-      const { registerOrcadDeltaMoveHandlers } =
+      const { registerLoftdDeltaMoveHandlers } =
         await import('./managed-loftd/loftd-delta-move-handlers')
-      registerOrcadDeltaMoveHandlers(getUserDataPath, ipc)
+      registerLoftdDeltaMoveHandlers(getUserDataPath, ipc)
     }
   )
 
   registerLazyIpcHandleGroup(['runtimeEnvironments:allowOrcadMoveLeavingBehind'], async (ipc) => {
-    const { registerOrcadLeaveBehindHandlers } =
+    const { registerLoftdLeaveBehindHandlers } =
       await import('./managed-loftd/loftd-leave-behind-handlers')
-    registerOrcadLeaveBehindHandlers(ipc)
+    registerLoftdLeaveBehindHandlers(ipc)
   })
 
   // CLI runtime RPC uses managedServer actions even before any desktop maintenance IPC fires.
@@ -153,12 +153,12 @@ export function registerLazyRuntimeEnvironmentHandlers(
       'runtimeEnvironments:forgetOrcad'
     ],
     async (ipc) => {
-      const [{ registerOrcadRuntimeMaintenanceHandlers }, { clearManagedServerNotes }] =
+      const [{ registerLoftdRuntimeMaintenanceHandlers }, { clearManagedServerNotes }] =
         await Promise.all([
           import('./managed-loftd/loftd-runtime-maintenance-handlers'),
           import('./managed-loftd/runtime-environment-managed-tunnel')
         ])
-      registerOrcadRuntimeMaintenanceHandlers(
+      registerLoftdRuntimeMaintenanceHandlers(
         {
           getUserDataPath,
           getActiveEnvironmentId: () => store.getSettings().activeRuntimeEnvironmentId,

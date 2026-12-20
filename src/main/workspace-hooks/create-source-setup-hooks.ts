@@ -1,7 +1,7 @@
 import { projectFile } from '../../shared/project-file-paths'
 import type { Repo } from '../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../shared/workspace-setup/loft-yaml-hook-types'
-import { parseOrcaYaml } from '../../shared/workspace-setup/loft-yaml'
+import type { LoftHooks } from '../../shared/workspace-setup/loft-yaml-hook-types'
+import { parseLoftYaml } from '../../shared/workspace-setup/loft-yaml'
 import { scopeHooksToRepoKind } from '../../shared/folder-workspaces/folder-workspace-hooks'
 import { isFolderRepo } from '../../shared/repository/repo-kind'
 import { resolveWorktreeAddBaseRef } from '../../shared/worktree/base-refs/base-ref'
@@ -53,7 +53,7 @@ export async function readCreateSourceSetupHooks(args: {
   source: SetupHooksCreateSource
   runtime: CreateSourceSetupHooksRuntime
   gitOptions: LocalGitExecOptions
-}): Promise<{ hooks: OrcaHooks | null } | undefined> {
+}): Promise<{ hooks: LoftHooks | null } | undefined> {
   if (isFolderRepo(args.repo)) {
     return undefined
   }
@@ -79,7 +79,7 @@ export async function readCreateSourceSetupHooks(args: {
   }
   try {
     const ref = await step(() => resolveCreateSourceRef(args, gated, step))
-    return ref ? await step(() => readOrcaYamlAtRef(args.repo, ref, gated)) : undefined
+    return ref ? await step(() => readLoftYamlAtRef(args.repo, ref, gated)) : undefined
   } catch {
     return undefined
   }
@@ -143,11 +143,11 @@ async function resolveCreateSourceRef(
     : null
 }
 
-async function readOrcaYamlAtRef(
+async function readLoftYamlAtRef(
   repo: Repo,
   ref: string,
   gitOptions: LocalGitExecOptions
-): Promise<{ hooks: OrcaHooks | null } | undefined> {
+): Promise<{ hooks: LoftHooks | null } | undefined> {
   const { stdout: entry } = await gitExecFileAsync(
     ['ls-tree', '--end-of-options', ref, '--', projectFile],
     {
@@ -173,5 +173,5 @@ async function readOrcaYamlAtRef(
     cwd: repo.path,
     ...gitOptions
   })
-  return { hooks: scopeHooksToRepoKind(repo, parseOrcaYaml(stdout)) }
+  return { hooks: scopeHooksToRepoKind(repo, parseLoftYaml(stdout)) }
 }

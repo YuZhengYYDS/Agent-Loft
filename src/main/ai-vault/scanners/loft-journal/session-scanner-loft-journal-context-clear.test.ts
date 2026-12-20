@@ -7,9 +7,9 @@ import Database from '../../../sqlite/sync-database'
 import { JOURNAL_DOMAIN_SCHEMA_001 } from '../../../native-chat/agent-session-journal/database/journal-domain-schema-001'
 import { openSessionSearchDatabase } from '../../../ai-vault-search/storage/session-search-schema'
 import { SessionParseCacheDatabase } from '../../parse-cache/session-parse-cache-database'
-import { readOrcaJournalDiscoveryRows } from './session-scanner-loft-journal-sqlite-dispatch'
-import { captureOrcaJournalSqliteSession } from './session-scanner-loft-journal-sqlite-capture'
-import { parseOrcaJournalSqliteSession } from './session-scanner-loft-journal-sqlite-read'
+import { readLoftJournalDiscoveryRows } from './session-scanner-loft-journal-sqlite-dispatch'
+import { captureLoftJournalSqliteSession } from './session-scanner-loft-journal-sqlite-capture'
+import { parseLoftJournalSqliteSession } from './session-scanner-loft-journal-sqlite-read'
 
 // What /resume lists for a chat cleared with /new: only turns after the divider, none while none followed it.
 
@@ -149,7 +149,7 @@ describe('an Orca chat cleared with /new', () => {
     const dbPath = join(root, 'agent-sessions.sqlite')
     createJournalDb(dbPath)
     const read = (sessionId: string) =>
-      parseOrcaJournalSqliteSession({ dbPath, orcaSessionId: sessionId, platform: 'win32' })
+      parseLoftJournalSqliteSession({ dbPath, loftSessionId: sessionId, platform: 'win32' })
 
     seedChat({
       dbPath,
@@ -185,7 +185,7 @@ describe('an Orca chat cleared with /new', () => {
     })
 
     expect(
-      readOrcaJournalDiscoveryRows({ dbPath })
+      readLoftJournalDiscoveryRows({ dbPath })
         .rows.map((row) => row.sessionId)
         .sort()
     ).toEqual(['orca-clear-then-turn', 'orca-no-divider-zero'])
@@ -200,9 +200,9 @@ describe('an Orca chat cleared with /new', () => {
       'Fresh question after the clear',
       'Fresh answer after the clear'
     ])
-    const captured = captureOrcaJournalSqliteSession({
+    const captured = captureLoftJournalSqliteSession({
       dbPath,
-      orcaSessionId: 'orca-clear-then-turn',
+      loftSessionId: 'orca-clear-then-turn',
       platform: 'win32'
     })
     expect(captured.session?.messageCount).toBe(2)

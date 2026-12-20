@@ -4,10 +4,10 @@
 // and the agent's own transcript stay.
 import { dropMcpAppModelContext } from '../mcp-apps/mcp-app-model-context'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
-import { isOrcaSessionId } from '../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../shared/agent-session/identity/loft-session-address'
 import { isBotGroupMemberSession } from '../../../shared/bots/bot-group'
-import type { OrcaChatDeleteResult } from '../../../shared/agent-session/chat-deletion/loft-chat-delete'
-import { createCanonicalOrcaSessionResolver } from '../../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import type { LoftChatDeleteResult } from '../../../shared/agent-session/chat-deletion/loft-chat-delete'
+import { createCanonicalLoftSessionResolver } from '../../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { readAgentSessionRecordStore } from '../../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { dropUnreadBotRequests } from '../../runtime/rpc/methods/orchestration/messaging/bot-request-outcome'
 import { structuredAgentRuntimeMetadata } from '../../runtime/agent-session/installation/structured-agent-runtime-metadata'
@@ -16,7 +16,7 @@ import { botOfSession } from '../../bots/bot-session-tabs'
 import { handOverBotChatToHome } from '../../bots/bot-side-chat-handover'
 import type { Bot } from '../../../shared/bot-types'
 import { withoutBotHome } from '../../../shared/bots/bot-home-of'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { DeletedChatConversation } from './deleted-chats'
 import { getStructuredAgentSessionHost } from '../agent-session-wire/host/structured-agent-session-registry'
 import { forgetHostChatFiles } from '../chat-files/chat-file-cleanup'
@@ -48,8 +48,8 @@ function chatLineage(
   if (!store.getRecord(sessionId)) {
     return null
   }
-  const resolve = createCanonicalOrcaSessionResolver(readAgentSessionRecordStore())
-  const rootOf = (id: string) => (isOrcaSessionId(id) ? resolve(id) : id)
+  const resolve = createCanonicalLoftSessionResolver(readAgentSessionRecordStore())
+  const rootOf = (id: string) => (isLoftSessionId(id) ? resolve(id) : id)
   const root = rootOf(sessionId)
   return {
     root,
@@ -149,7 +149,7 @@ function dropQueuedFollowUpsForDelete(host: ChatHost, sessionId: string): Promis
 /** Stops each session of the chat, dropping queued follow-ups first and covering unopened kept Codex runs,
  *  and closes its tab in every person's list on every client: a deleted chat can't stay open anywhere. */
 async function stopChat(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   host: ChatHost,
   records: readonly AgentSessionRecord[]
 ): Promise<boolean> {
@@ -209,7 +209,7 @@ async function stopChat(
 /** A teammate's Home deletes like any chat; its pointer goes too, by the whole /clear chain read
  *  before the delete, so their next open starts a new one. */
 async function forgetDeletedHome(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   bot: Bot,
   records: readonly AgentSessionRecord[]
 ): Promise<void> {
@@ -223,10 +223,10 @@ async function forgetDeletedHome(
 }
 
 /** Deletes the chat `sessionId` belongs to, stopping it first when it runs. */
-export async function deleteOrcaChat(
-  runtime: OrcaRuntimeService,
+export async function deleteLoftChat(
+  runtime: LoftRuntimeService,
   sessionId: string
-): Promise<OrcaChatDeleteResult> {
+): Promise<LoftChatDeleteResult> {
   await runtime.ensureStructuredAgentSessionHost()
   const host = getStructuredAgentSessionHost()
   if (!host || host.deps.store.readOnly) {

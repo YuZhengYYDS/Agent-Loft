@@ -7,60 +7,60 @@ import type { SshConnection } from '../../ssh/connection/ssh-connection'
 import { isAuthError } from '../../ssh/connection/reconnect/ssh-reconnect-error-classification'
 import type { SshConnectionManager } from '../../ssh/connection/ssh-connection-manager'
 import { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
-import { OrcadManagedTunnelTransportProvider } from './loftd-managed-tunnel-transport'
+import { LoftdManagedTunnelTransportProvider } from './loftd-managed-tunnel-transport'
 import {
-  OrcadManagedTunnelResumeRecovery,
-  type OrcadManagedServingCheck,
-  type OrcadManagedTunnelProbe,
-  type OrcadManagedTunnelResumeOptions
+  LoftdManagedTunnelResumeRecovery,
+  type LoftdManagedServingCheck,
+  type LoftdManagedTunnelProbe,
+  type LoftdManagedTunnelResumeOptions
 } from './loftd-managed-tunnel-resume'
-import type { OrcadManagedServing } from './loftd-managed-serving'
+import type { LoftdManagedServing } from './loftd-managed-serving'
 import {
   activeTunnelMatches,
-  dropActiveOrcadTunnel,
+  dropActiveLoftdTunnel,
   managedTunnelStillPaired,
-  recordActiveOrcadTunnel,
+  recordActiveLoftdTunnel,
   resolveManagedTunnelBinding,
   supersededTunnelError,
-  type ActiveOrcadTunnel
+  type ActiveLoftdTunnel
 } from './loftd-managed-tunnel-active'
-import { checkManagedTunnelServing, type OrcadTunnelServing } from './loftd-managed-tunnel-serving'
+import { checkManagedTunnelServing, type LoftdTunnelServing } from './loftd-managed-tunnel-serving'
 import type { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import {
   environmentForwardChecks,
-  forwardToVerifiedOrcad,
+  forwardToVerifiedLoftd,
   PERSISTED_PORT_TARGETING,
-  type OrcadManagedTunnelTargeting,
-  type OrcadTunnelStartChecks
+  type LoftdManagedTunnelTargeting,
+  type LoftdTunnelStartChecks
 } from './loftd-managed-tunnel-target'
 
-type OrcadManagedTunnelDependencies = {
+type LoftdManagedTunnelDependencies = {
   getConnectionManager: () => SshConnectionManager | null
   getTargetStore: () => ReturnType<typeof getSshTargetRegistryStore>
   forwardManager?: SshPortForwardManager
-  probeTunnel?: OrcadManagedTunnelProbe
-  targeting?: OrcadManagedTunnelTargeting
+  probeTunnel?: LoftdManagedTunnelProbe
+  targeting?: LoftdManagedTunnelTargeting
   /** Start proven-stopped servers after a fresh forward opens. */
-  ensureServing?: OrcadManagedServingCheck
+  ensureServing?: LoftdManagedServingCheck
 }
 
-export class OrcadManagedTunnelManager {
-  private readonly active = new Map<string, ActiveOrcadTunnel>()
+export class LoftdManagedTunnelManager {
+  private readonly active = new Map<string, ActiveLoftdTunnel>()
   private readonly inFlight = new Map<string, Promise<void>>()
   private readonly ownershipGenerations = new Map<string, number>()
   // Track in-flight build targets so Disconnect can supersede unrecorded forwards.
   private readonly buildTargets = new Map<string, string>()
   private readonly forwards: SshPortForwardManager
-  private readonly resumeRecovery: OrcadManagedTunnelResumeRecovery
-  private readonly targeting: OrcadManagedTunnelTargeting
+  private readonly resumeRecovery: LoftdManagedTunnelResumeRecovery
+  private readonly targeting: LoftdManagedTunnelTargeting
   private managerGeneration = 0
 
-  constructor(private readonly dependencies: OrcadManagedTunnelDependencies) {
+  constructor(private readonly dependencies: LoftdManagedTunnelDependencies) {
     this.forwards =
       dependencies.forwardManager ??
-      new SshPortForwardManager({}, [new OrcadManagedTunnelTransportProvider()])
+      new SshPortForwardManager({}, [new LoftdManagedTunnelTransportProvider()])
     this.targeting = dependencies.targeting ?? PERSISTED_PORT_TARGETING
-    this.resumeRecovery = new OrcadManagedTunnelResumeRecovery({
+    this.resumeRecovery = new LoftdManagedTunnelResumeRecovery({
       active: this.active,
       forwards: this.forwards,
       getConnectionManager: dependencies.getConnectionManager,
@@ -122,7 +122,7 @@ export class OrcadManagedTunnelManager {
     await this.inFlight.get(environment.id)?.catch(() => undefined)
     const active = this.active.get(environment.id)
     if (active) {
-      await dropActiveOrcadTunnel(this.active, this.forwards, environment.id, active)
+      await dropActiveLoftdTunnel(this.active, this.forwards, environment.id, active)
     }
     await this.ensure(environment, resolveCurrent)
   }
@@ -132,7 +132,7 @@ export class OrcadManagedTunnelManager {
     target: SshTarget,
     connection: SshConnection,
     remotePort: number,
-    checks: OrcadTunnelStartChecks = {}
+    checks: LoftdTunnelStartChecks = {}
   ): Promise<number> {
     if (!target.generation) {
       throw new Error('Managed Agent Loft SSH target has no registration generation.')
@@ -149,7 +149,7 @@ export class OrcadManagedTunnelManager {
     if (!stillCurrent()) {
       throw supersededTunnelError()
     }
-    const forward = await forwardToVerifiedOrcad({
+    const forward = await forwardToVerifiedLoftd({
       targetId: target.id,
       connection,
       forwards: this.forwards,
@@ -165,7 +165,7 @@ export class OrcadManagedTunnelManager {
       await (forward && this.forwards.removeForwardAndWait(forward.id))
       throw supersededTunnelError()
     }
-    recordActiveOrcadTunnel(this.active, environmentId, forward, {
+    recordActiveLoftdTunnel(this.active, environmentId, forward, {
       connection,
       preferredPort: checks.preferredPort ?? remotePort,
       sshTargetGeneration: target.generation,
@@ -216,7 +216,7 @@ export class OrcadManagedTunnelManager {
     this.forwards.dispose()
   }
 
-  async verifyServing(environment: KnownRuntimeEnvironment): Promise<OrcadManagedServing> {
+  async verifyServing(environment: KnownRuntimeEnvironment): Promise<LoftdManagedServing> {
     if (!this.active.has(environment.id)) {
       await this.ensure(environment)
     }
@@ -229,7 +229,7 @@ export class OrcadManagedTunnelManager {
   }
 
   /** Safe during builds: drop moved-port forwards without recursively rebuilding. */
-  checkServing(environment: KnownRuntimeEnvironment): Promise<OrcadTunnelServing> {
+  checkServing(environment: KnownRuntimeEnvironment): Promise<LoftdTunnelServing> {
     return checkManagedTunnelServing({
       environment,
       active: this.active,
@@ -240,7 +240,7 @@ export class OrcadManagedTunnelManager {
     })
   }
 
-  recoverAfterHostResume(options: OrcadManagedTunnelResumeOptions): Promise<void> {
+  recoverAfterHostResume(options: LoftdManagedTunnelResumeOptions): Promise<void> {
     return this.resumeRecovery.recover(options)
   }
 
@@ -279,12 +279,12 @@ export class OrcadManagedTunnelManager {
       connection
     })
     if (active && (await stillOwned())()) {
-      await dropActiveOrcadTunnel(this.active, this.forwards, environment.id, active)
+      await dropActiveLoftdTunnel(this.active, this.forwards, environment.id, active)
     }
     if (!(await stillOwned())()) {
       throw supersededTunnelError()
     }
-    const forward = await forwardToVerifiedOrcad({
+    const forward = await forwardToVerifiedLoftd({
       targetId: target.id,
       connection,
       forwards: this.forwards,
@@ -299,7 +299,7 @@ export class OrcadManagedTunnelManager {
     if (!forward) {
       throw supersededTunnelError()
     }
-    recordActiveOrcadTunnel(this.active, environment.id, forward, {
+    recordActiveLoftdTunnel(this.active, environment.id, forward, {
       connection,
       preferredPort: deployment.remotePort,
       sshTargetGeneration: deployment.sshTargetGeneration,
@@ -310,7 +310,7 @@ export class OrcadManagedTunnelManager {
     const serving = await this.checkServing(environment)
     if (!(await stillOwned())() || connection.getConnectGeneration() !== transportGeneration) {
       if (recorded) {
-        await dropActiveOrcadTunnel(this.active, this.forwards, environment.id, recorded)
+        await dropActiveLoftdTunnel(this.active, this.forwards, environment.id, recorded)
       }
       throw supersededTunnelError()
     }

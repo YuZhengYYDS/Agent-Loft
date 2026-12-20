@@ -8,24 +8,24 @@ import {
 import {
   ORCAD_PID_FILENAME,
   ORCAD_PID_MACHINE_FILENAME,
-  ORCAD_READINESS_FILENAME,
+  LOFTD_READINESS_FILENAME,
   ORCAD_READINESS_MAX_BYTES,
   ORCAD_LAUNCH_MACHINE_COMMAND,
   POSIX_NO_SUCH_PROCESS_CASE
 } from './loftd-remote-host-support'
 import {
-  parseOrcadReadinessOutput,
-  readOrcadReadinessCommand,
-  type OrcadReadinessParse
+  parseLoftdReadinessOutput,
+  readLoftdReadinessCommand,
+  type LoftdReadinessParse
 } from './loftd-remote-launch'
 import {
-  orcadWindowsSlotOpCommand,
-  readOrcadWindowsEncodedAnswer
+  loftdWindowsSlotOpCommand,
+  readLoftdWindowsEncodedAnswer
 } from './loftd-remote-windows-node'
-import { ORCAD_WINDOWS_READINESS_MARKER } from '../host-state/loftd-windows-host-script'
+import { LOFTD_WINDOWS_READINESS_MARKER } from '../host-state/loftd-windows-host-script'
 
 // Stay below the 30-second exec timeout so waits can answer before channel expiry.
-export const ORCAD_READINESS_WAIT_MAX_SECONDS = 20
+export const LOFTD_READINESS_WAIT_MAX_SECONDS = 20
 
 const ORCAD_LAUNCH_EXITED_MARKER = 'ORCAD_LAUNCH_EXITED'
 
@@ -34,7 +34,7 @@ function posixReadinessWaitCommand(
   remoteInstallDir: string,
   waitSeconds: number
 ): string {
-  const file = quotePosixShell(joinRemotePath(host, remoteInstallDir, ORCAD_READINESS_FILENAME))
+  const file = quotePosixShell(joinRemotePath(host, remoteInstallDir, LOFTD_READINESS_FILENAME))
   const read = `head -c ${ORCAD_READINESS_MAX_BYTES + 1} ${file} 2>/dev/null`
   const pidFile = quotePosixShell(joinRemotePath(host, remoteInstallDir, ORCAD_PID_FILENAME))
   const pidMachine = quotePosixShell(
@@ -65,34 +65,34 @@ function posixReadinessWaitCommand(
   ].join(' ')
 }
 
-export function orcadReadinessWaitCommand(
+export function loftdReadinessWaitCommand(
   host: RemoteHostPlatform,
   remoteInstallDir: string,
   waitSeconds: number
 ): string {
-  const seconds = Math.max(0, Math.min(ORCAD_READINESS_WAIT_MAX_SECONDS, Math.ceil(waitSeconds)))
+  const seconds = Math.max(0, Math.min(LOFTD_READINESS_WAIT_MAX_SECONDS, Math.ceil(waitSeconds)))
   if (!isWindowsRemoteHost(host)) {
     return posixReadinessWaitCommand(host, remoteInstallDir, seconds)
   }
-  return orcadWindowsSlotOpCommand(host, remoteInstallDir, 'readiness-wait', [
-    joinRemotePath(host, remoteInstallDir, ORCAD_READINESS_FILENAME),
+  return loftdWindowsSlotOpCommand(host, remoteInstallDir, 'readiness-wait', [
+    joinRemotePath(host, remoteInstallDir, LOFTD_READINESS_FILENAME),
     String(ORCAD_READINESS_MAX_BYTES),
     String(seconds)
   ])
 }
 
-export function parseOrcadReadinessWaitOutput(
+export function parseLoftdReadinessWaitOutput(
   host: RemoteHostPlatform,
   output: string
-): OrcadReadinessParse {
-  return parseOrcadReadinessOutput(
+): LoftdReadinessParse {
+  return parseLoftdReadinessOutput(
     isWindowsRemoteHost(host)
-      ? (readOrcadWindowsEncodedAnswer(output, ORCAD_WINDOWS_READINESS_MARKER) ?? '')
+      ? (readLoftdWindowsEncodedAnswer(output, LOFTD_WINDOWS_READINESS_MARKER) ?? '')
       : withoutLaunchExitedMarker(output)
   )
 }
 
-export function orcadLaunchExitedDuringWait(host: RemoteHostPlatform, output: string): boolean {
+export function loftdLaunchExitedDuringWait(host: RemoteHostPlatform, output: string): boolean {
   return !isWindowsRemoteHost(host) && output.startsWith(`${ORCAD_LAUNCH_EXITED_MARKER}\n`)
 }
 
@@ -102,12 +102,12 @@ function withoutLaunchExitedMarker(output: string): string {
     : output
 }
 
-export function readOrcadReadinessNowCommand(
+export function readLoftdReadinessNowCommand(
   host: RemoteHostPlatform,
   remoteInstallDir: string
 ): string {
   // Windows host wait with zero delay substitutes for the unavailable head command.
   return isWindowsRemoteHost(host)
-    ? orcadReadinessWaitCommand(host, remoteInstallDir, 0)
-    : readOrcadReadinessCommand(host, remoteInstallDir)
+    ? loftdReadinessWaitCommand(host, remoteInstallDir, 0)
+    : readLoftdReadinessCommand(host, remoteInstallDir)
 }

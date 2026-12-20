@@ -1,5 +1,5 @@
 import { placeUnshownLiveTerminalsBestEffort } from '../../runtime/terminal/adoption/unshown-live-terminal-placement'
-import type { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import type { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { registerHeadlessPtyRuntime } from '../../ipc/pty/register-headless-runtime'
 import { publishHeadlessRuntimeGraph } from '../../runtime/session-graph/headless-runtime-graph'
 import { OffscreenBrowserBackend } from '../../browser/backends/offscreen-browser-backend'
@@ -34,7 +34,7 @@ type RuntimeService = NonNullable<typeof state.core.runtime>
 
 export async function launchServeMode(
   runtime: RuntimeService,
-  runtimeRpc: OrcaRuntimeRpcServer,
+  runtimeRpc: LoftRuntimeRpcServer,
   serveOptions: ServeOptions
 ): Promise<void> {
   // Headless serve has no first paint to prioritize; apply persisted proxy before relay/CLI/RPC fetchers.

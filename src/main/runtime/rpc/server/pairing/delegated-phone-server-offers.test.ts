@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
-import { OrcaRuntimeService } from '../../../loft-runtime'
-import { OrcaRuntimeRpcServer } from '../runtime-rpc'
+import { LoftRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeRpcServer } from '../runtime-rpc'
 import { createDelegatedPhoneServerOffer } from './delegated-phone-server-offers'
 
 const RELAY_HOST_ID = 'relayHostId00001'
@@ -24,8 +24,8 @@ describe('a relayed phone minting its own server pairing', () => {
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-delegated-phone-offer-'))
     // Unpinned and loopback, as the desktop app's own server is until LAN pairing widens it.
-    const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+    const server = new LoftRuntimeRpcServer({
+      runtime: new LoftRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0

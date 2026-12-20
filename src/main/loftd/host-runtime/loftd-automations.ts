@@ -1,18 +1,18 @@
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { AutomationService } from '../../automations/automation-service'
 import { createRuntimeAutomationService } from '../../automations/runtime-automation-service'
-import type { OrcadUsageClients } from './loftd-usage-service'
+import type { LoftdUsageClients } from './loftd-usage-service'
 import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
 
 type AutomationStore = Pick<Store, 'listAutomations' | 'listAutomationRuns'>
 
 let stopScheduler: (() => void) | null = null
 
-export function startOrcadAutomations(
-  runtime: OrcaRuntimeService,
+export function startLoftdAutomations(
+  runtime: LoftRuntimeService,
   store: Store,
-  usage: OrcadUsageClients,
+  usage: LoftdUsageClients,
   registerCleanup: (cleanup: () => void) => void
 ): AutomationService {
   const service = createRuntimeAutomationService({
@@ -28,12 +28,12 @@ export function startOrcadAutomations(
   return service
 }
 
-export function stopOrcadAutomationScheduler(): void {
+export function stopLoftdAutomationScheduler(): void {
   stopScheduler?.()
 }
 
 /** Pending schedules/runs must keep the host alive. */
-export function orcadAutomationsKeepHostBusy(store: AutomationStore): boolean {
+export function loftdAutomationsKeepHostBusy(store: AutomationStore): boolean {
   return (
     store.listAutomations().some((automation) => automation.enabled) ||
     store.listAutomationRuns().some((run) => !isFinalAutomationRunStatus(run.status))

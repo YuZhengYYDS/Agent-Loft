@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { OrchestrationDb } from '../orchestration-db'
 import {
   forgetServerRoute,
@@ -78,8 +78,8 @@ describe('migrating per-agent allowances from an older build to per-computer swi
     wire: { session: `s_${serverKey}`, installationId: 'install_a', name: 'Mac' }
   })
 
-  function makeRuntime(db: OrchestrationDb): OrcaRuntimeService {
-    const runtime = new OrcaRuntimeService(null)
+  function makeRuntime(db: OrchestrationDb): LoftRuntimeService {
+    const runtime = new LoftRuntimeService(null)
     vi.spyOn(runtime, 'readMachineName').mockReturnValue('Mac')
     vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
     vi.spyOn(runtime.bots, 'list').mockReturnValue([
@@ -91,7 +91,7 @@ describe('migrating per-agent allowances from an older build to per-computer swi
   }
 
   async function importFirstMessage(
-    runtime: OrcaRuntimeService,
+    runtime: LoftRuntimeService,
     db: OrchestrationDb,
     serverKey: string,
     environmentId: string,

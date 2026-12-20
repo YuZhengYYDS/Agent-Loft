@@ -1,13 +1,13 @@
 export const ORCAD_PLAINTEXT_SECRETS_ENV = 'ORCA_HEADLESS_SECRET_STORE'
 
-export function describeOrcadPlaintextOptOut(): string {
+export function describeLoftdPlaintextOptOut(): string {
   return (
     `${ORCAD_PLAINTEXT_SECRETS_ENV}=plaintext is set, so Orca's headless server stores ` +
     'credentials unencrypted on this host.'
   )
 }
 
-export function describeOrcadDisposableProfile(): string {
+export function describeLoftdDisposableProfile(): string {
   return (
     "Orca's headless server is running from a temporary profile, so it stores credentials " +
     'unencrypted and leaves the saved credential key and existing credentials untouched.'
@@ -15,7 +15,7 @@ export function describeOrcadDisposableProfile(): string {
 }
 
 /** Machine IDs are public; adjacent keys do not protect against copying the whole account or backup. */
-export function describeOrcadHostKeyGap(hostBound: boolean): string {
+export function describeLoftdHostKeyGap(hostBound: boolean): string {
   const binding = hostBound ? ', mixed with this machine ID' : ''
   return (
     "Orca's headless server seals credentials with a key kept beside them in its private " +
@@ -24,7 +24,7 @@ export function describeOrcadHostKeyGap(hostBound: boolean): string {
   )
 }
 
-export function describeOrcadSealingUnavailable(reason: string, stateFile: string): string {
+export function describeLoftdSealingUnavailable(reason: string, stateFile: string): string {
   return (
     `Orca's headless server cannot unseal its credentials: ${reason}. Saved credentials are kept ` +
     `as they are and new ones are refused until this is fixed and the server restarts. To start ` +

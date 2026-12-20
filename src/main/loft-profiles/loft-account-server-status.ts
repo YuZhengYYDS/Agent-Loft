@@ -1,15 +1,15 @@
 import { LOFT_LOCAL_ONLY } from '../../shared/loft-local-only'
 import type {
-  OrcaAccountServerStatus,
-  OrcaAccountStorage
+  LoftAccountServerStatus,
+  LoftAccountStorage
 } from '../../shared/loft-account-server-sign-in'
-import type { OrcaProfileAuthStatus } from '../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileAuthStatus } from '../../shared/loft-profiles/loft-profiles'
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { sealedStorageRefusal } from './cloud-session/profile-cloud-session-sealing'
 
 /** Plain text, unavailable, withheld and memory-only storage are refused; the host-key seal is
  * allowed with its warning shown. */
-export function readOrcaAccountStorage(): OrcaAccountStorage {
+export function readLoftAccountStorage(): LoftAccountStorage {
   if (LOFT_LOCAL_ONLY) {
     return { kind: 'refused', reason: 'Cloud sign-in is unavailable in Agent Loft.' }
   }
@@ -24,9 +24,9 @@ export function readOrcaAccountStorage(): OrcaAccountStorage {
 }
 
 export function toServerStatus(
-  auth: OrcaProfileAuthStatus,
-  storage: OrcaAccountStorage
-): OrcaAccountServerStatus {
+  auth: LoftProfileAuthStatus,
+  storage: LoftAccountStorage
+): LoftAccountServerStatus {
   const state =
     auth.state === 'connected'
       ? 'signed-in'

@@ -12,8 +12,8 @@ import { LarkHostService } from '../../../lark/lark-host-service'
 import { LarkRestClient } from '../../../lark/lark-rest-client'
 import { LarkStateStore } from '../../../lark/lark-state-store'
 import type { RpcContext } from '../core'
-import { ORCA_CLOUD_LARK_CONNECTOR_FLAG } from '../../../../shared/loft-profiles/loft-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/loft-profiles/loft-profiles'
+import { LOFT_CLOUD_LARK_CONNECTOR_FLAG } from '../../../../shared/loft-profiles/loft-cloud-capabilities'
+import { createDefaultLocalLoftProfile } from '../../../../shared/loft-profiles/loft-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -198,14 +198,14 @@ describe('BOT_LARK_METHODS', () => {
       email: 'off@example.test',
       linkedAt: 1
     }
-    const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
+    const profile = { ...createDefaultLocalLoftProfile(1), cloud: identity }
     initializeActiveTeamProfile('/orca', profile)
     observeActiveTeamSession('/orca', profile.id, {
       accessToken: 'access',
       refreshToken: 'refresh',
       expiresAt: 2,
       identity,
-      capabilities: { flags: { [ORCA_CLOUD_LARK_CONNECTOR_FLAG]: false }, refreshedAt: 1 }
+      capabilities: { flags: { [LOFT_CLOUD_LARK_CONNECTOR_FLAG]: false }, refreshedAt: 1 }
     })
     try {
       const sampleParams: Record<string, unknown> = {

@@ -31,7 +31,7 @@ import {
   hasSystemMediaAccess,
   requestSystemMediaAccess
 } from '../browser/site-settings/permissions/browser-media-access'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { hasWorkingUpdateAgents } from '../updater/lifecycle/update-agent-activity'
 import type { RuntimeWorktreeLifecycleEvent } from '../runtime/workspaces/lifecycle/worktree-lifecycle-event'
 import type {
@@ -65,7 +65,7 @@ export async function attachMainWindowServices(
   mainWindow: BrowserWindow,
   store: Store,
   nativeSettings: NativeSettingsProjection,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   getSelectedCodexHomePath?: GetSelectedCodexHomePath,
   prepareClaudeAuth?: (
     target?: ClaudeAccountSelectionTarget

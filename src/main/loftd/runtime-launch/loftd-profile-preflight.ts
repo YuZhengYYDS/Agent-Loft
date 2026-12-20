@@ -5,38 +5,38 @@ import { join } from 'node:path'
 import { preflightProfileStateRuntime } from '../../persistence/profile-state/startup/profile-state-runtime-preflight'
 import {
   ORCAD_RECORD_STARTUP_QUALIFICATION_ENV,
-  ORCAD_STARTUP_PREFLIGHT_FLAG,
-  ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS,
-  parseOrcadProfilePreflight,
-  orcadProfilePreflightResponseSchema,
-  type OrcadPreflightRuntimeIdentity,
-  type OrcadProfilePreflightResponse
+  LOFTD_STARTUP_PREFLIGHT_FLAG,
+  LOFTD_PROFILE_PREFLIGHT_TIMEOUT_MS,
+  parseLoftdProfilePreflight,
+  loftdProfilePreflightResponseSchema,
+  type LoftdPreflightRuntimeIdentity,
+  type LoftdProfilePreflightResponse
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-profile-preflight'
-import { readOrcadArtifactIdentity } from '../artifact-slots/loftd-artifact-identity'
+import { readLoftdArtifactIdentity } from '../artifact-slots/loftd-artifact-identity'
 import { ORCAD_EXIT_CONFIGURATION } from '../serve-startup/loftd-configuration-exit'
 import {
-  ORCAD_SERVER_ENTRY_FILENAME,
-  ORCAD_VERSION_FILENAME
+  LOFTD_SERVER_ENTRY_FILENAME,
+  LOFTD_VERSION_FILENAME
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
-import { ORCAD_CANDIDATE_COMMIT_PROOF } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
-import { ORCAD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/loftd-distribution/loftd-node-runtime-identity'
+import { LOFTD_CANDIDATE_COMMIT_PROOF } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import { LOFTD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/loftd-distribution/loftd-node-runtime-identity'
 import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
 import { deleteEnvKeys } from '../../../shared/runtime/install-sibling-require'
 import { runProcess } from '@agent-loft/process-host'
-import { preflightOrcadNativeRuntime } from '../native-runtime/loftd-runtime-native-preflight'
-import { orcadCompileCacheEnv } from './loftd-compile-cache'
+import { preflightLoftdNativeRuntime } from '../native-runtime/loftd-runtime-native-preflight'
+import { loftdCompileCacheEnv } from './loftd-compile-cache'
 import {
-  consumeOrcadStartupQualification,
-  discardOrcadStartupQualification,
-  isQualifiableOrcadSlot,
-  orcadStartupQualificationKey,
-  orcadStartupQualificationUnchangedBy,
-  recordOrcadStartupQualification
+  consumeLoftdStartupQualification,
+  discardLoftdStartupQualification,
+  isQualifiableLoftdSlot,
+  loftdStartupQualificationKey,
+  loftdStartupQualificationUnchangedBy,
+  recordLoftdStartupQualification
 } from './loftd-startup-qualification'
 import {
-  isRunningAsBundledOrcadRuntime,
-  OrcadBundledRuntimeError,
-  resolveBundledOrcadSlot
+  isRunningAsBundledLoftdRuntime,
+  LoftdBundledRuntimeError,
+  resolveBundledLoftdSlot
 } from './loftd-bundled-runtime'
 import { LEGACY_LOFTD_PROFILE_STATE_READY } from '../../../shared/legacy/orca-persisted-names'
 
@@ -45,18 +45,18 @@ let pendingQualification: { directory: string; key: string } | null = null
 let markerRecording: Promise<void> = Promise.resolve()
 
 /** Qualify packaged startup before touching profile indexes, data-root locks or imports. */
-export async function preflightBundledOrcadStartup(): Promise<boolean> {
-  const directory = resolveBundledOrcadSlot()
-  if (!isRunningAsBundledOrcadRuntime(directory)) {
+export async function preflightBundledLoftdStartup(): Promise<boolean> {
+  const directory = resolveBundledLoftdSlot()
+  if (!isRunningAsBundledLoftdRuntime(directory)) {
     return false
   }
   const identity = await readInstalledVersion(directory)
   // Windows' child also proves the process identity table, which depends on host services.
   const key =
-    process.platform === 'win32' || !(await isQualifiableOrcadSlot(directory))
+    process.platform === 'win32' || !(await isQualifiableLoftdSlot(directory))
       ? null
-      : await orcadStartupQualificationKey(directory, identity).catch(() => null)
-  if (key && (await consumeOrcadStartupQualification(directory, key))) {
+      : await loftdStartupQualificationKey(directory, identity).catch(() => null)
+  if (key && (await consumeLoftdStartupQualification(directory, key))) {
     pendingQualification = { directory, key }
     return true
   }
@@ -64,7 +64,7 @@ export async function preflightBundledOrcadStartup(): Promise<boolean> {
     await runStartupPreflightChild(directory, identity)
   } catch (error) {
     if (key) {
-      await discardOrcadStartupQualification(directory)
+      await discardLoftdStartupQualification(directory)
     }
     throw error
   }
@@ -73,25 +73,25 @@ export async function preflightBundledOrcadStartup(): Promise<boolean> {
 }
 
 /** node-pty failed to load at spawn: the next launch must re-probe and report why. */
-export async function discardBundledOrcadStartupQualification(): Promise<void> {
+export async function discardBundledLoftdStartupQualification(): Promise<void> {
   pendingQualification = null
   // A record still renaming its marker into place would recreate it after an earlier unlink.
   await markerRecording
-  const directory = resolveBundledOrcadSlot()
-  if (process.platform !== 'win32' && (await isQualifiableOrcadSlot(directory))) {
-    await discardOrcadStartupQualification(directory)
+  const directory = resolveBundledLoftdSlot()
+  if (process.platform !== 'win32' && (await isQualifiableLoftdSlot(directory))) {
+    await discardLoftdStartupQualification(directory)
   }
 }
 
 /** A launch whose node-pty probe did not pass must not let the next one skip either probe. */
-export function forgetBundledOrcadStartupQualification(): void {
+export function forgetBundledLoftdStartupQualification(): void {
   pendingQualification = null
 }
 
-function currentOrcadPreflightRuntimeIdentity(): OrcadPreflightRuntimeIdentity {
+function currentLoftdPreflightRuntimeIdentity(): LoftdPreflightRuntimeIdentity {
   return isBunCompiledExecutable()
     ? { runtime: 'bun', runtimeVersion: process.versions.bun ?? process.versions.node }
-    : ORCAD_NODE_RUNTIME_IDENTITY
+    : LOFTD_NODE_RUNTIME_IDENTITY
 }
 
 async function runStartupPreflightChild(directory: string, identity: string): Promise<void> {
@@ -101,7 +101,7 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
     ...process.env,
     AGENT_LOFT_BACKGROUND_LAUNCH: '1',
     ORCA_BACKGROUND_LAUNCH: '1',
-    ...orcadCompileCacheEnv(directory)
+    ...loftdCompileCacheEnv(directory)
   }
   if (compiled) {
     deleteEnvKeys(env, ['BUN_BE_BUN', 'BUN_OPTIONS'])
@@ -110,56 +110,56 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
   const result = await runProcess({
     program: process.execPath,
     args: compiled
-      ? [ORCAD_STARTUP_PREFLIGHT_FLAG, nonce]
-      : [join(directory, ORCAD_SERVER_ENTRY_FILENAME), ORCAD_STARTUP_PREFLIGHT_FLAG, nonce],
+      ? [LOFTD_STARTUP_PREFLIGHT_FLAG, nonce]
+      : [join(directory, LOFTD_SERVER_ENTRY_FILENAME), LOFTD_STARTUP_PREFLIGHT_FLAG, nonce],
     // Reuse the serving runtime code cache for this identical bundle.
     env,
-    timeoutMs: ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS,
+    timeoutMs: LOFTD_PROFILE_PREFLIGHT_TIMEOUT_MS,
     maxOutputBytes: 64 * 1024,
     terminationBarrier: true
   })
   if (result.code !== 0 || result.timedOut || result.outputTruncated) {
-    const Failure = result.code === ORCAD_EXIT_CONFIGURATION ? OrcadBundledRuntimeError : Error
+    const Failure = result.code === ORCAD_EXIT_CONFIGURATION ? LoftdBundledRuntimeError : Error
     throw new Failure(`The bundled Agent Loft runtime failed readiness: ${result.stderr}`)
   }
   try {
-    parseOrcadProfilePreflight(
+    parseLoftdProfilePreflight(
       result.stdout,
       nonce,
-      currentOrcadPreflightRuntimeIdentity(),
+      currentLoftdPreflightRuntimeIdentity(),
       identity
     )
   } catch (cause) {
-    throw new OrcadBundledRuntimeError('The bundled runtime returned invalid readiness identity', {
+    throw new LoftdBundledRuntimeError('The bundled runtime returned invalid readiness identity', {
       cause
     })
   }
 }
 
 /** Call once readiness is published: only a launch that got there lets the next one skip. */
-export async function confirmBundledOrcadStartupQualified(): Promise<void> {
+export async function confirmBundledLoftdStartupQualified(): Promise<void> {
   const qualified = pendingQualification
   pendingQualification = null
   if (qualified) {
-    markerRecording = recordOrcadStartupQualification(qualified.directory, qualified.key)
+    markerRecording = recordLoftdStartupQualification(qualified.directory, qualified.key)
     await markerRecording
   }
 }
 
-export async function runOrcadProfilePreflight(
+export async function runLoftdProfilePreflight(
   nonce: string | undefined,
   options: { nativeFeatures?: boolean; servedUserDataPath?: string } = {}
 ): Promise<void> {
   const checkedNonce = z.string().uuid().parse(nonce)
-  const directory = resolveBundledOrcadSlot()
+  const directory = resolveBundledLoftdSlot()
   // Host Node rollback launchers do not serve the bundled slot.
-  const bundled = isRunningAsBundledOrcadRuntime(directory)
+  const bundled = isRunningAsBundledLoftdRuntime(directory)
   const fullCheck = async () => {
     let artifactVersion: string
     try {
-      artifactVersion = await readOrcadArtifactIdentity(directory)
+      artifactVersion = await readLoftdArtifactIdentity(directory)
     } catch (cause) {
-      throw new OrcadBundledRuntimeError(
+      throw new LoftdBundledRuntimeError(
         'The bundled Agent Loft artifacts are incomplete or altered',
         {
           cause
@@ -168,7 +168,7 @@ export async function runOrcadProfilePreflight(
     }
     const result = await preflightProfileStateRuntime()
     if (bundled) {
-      await preflightOrcadNativeRuntime(options)
+      await preflightLoftdNativeRuntime(options)
     }
     return { artifactVersion, result }
   }
@@ -177,18 +177,18 @@ export async function runOrcadProfilePreflight(
     options.nativeFeatures === true &&
     process.env[ORCAD_RECORD_STARTUP_QUALIFICATION_ENV] === '1' &&
     process.platform !== 'win32' &&
-    (await isQualifiableOrcadSlot(directory)) &&
+    (await isQualifiableLoftdSlot(directory)) &&
     bundled
       ? await readInstalledVersion(directory)
       : null
   const { value, key } =
     installed === null
       ? { value: await fullCheck(), key: null }
-      : await orcadStartupQualificationUnchangedBy(directory, installed, fullCheck)
+      : await loftdStartupQualificationUnchangedBy(directory, installed, fullCheck)
   const { artifactVersion, result } = value
   const startupQualified = key !== null && artifactVersion === installed
   if (startupQualified) {
-    await recordOrcadStartupQualification(directory, key)
+    await recordLoftdStartupQualification(directory, key)
   }
   const runtimeIdentity = isBunCompiledExecutable()
     ? { runtime: 'bun' as const, runtimeVersion: process.versions.bun ?? process.versions.node }
@@ -197,14 +197,14 @@ export async function runOrcadProfilePreflight(
     options.servedUserDataPath === undefined
       ? null
       : await readServedDaemonProbe(options.servedUserDataPath)
-  const response: OrcadProfilePreflightResponse = {
+  const response: LoftdProfilePreflightResponse = {
     type: LEGACY_LOFTD_PROFILE_STATE_READY,
     nonce: checkedNonce,
     ...runtimeIdentity,
     artifactVersion,
     ...result,
     ...(servedDaemonProbe === null ? {} : servedDaemonProbe),
-    candidateCommit: ORCAD_CANDIDATE_COMMIT_PROOF,
+    candidateCommit: LOFTD_CANDIDATE_COMMIT_PROOF,
     ...(startupQualified ? { startupQualified } : {})
   }
   console.log(JSON.stringify(response))
@@ -239,11 +239,11 @@ async function readServedDaemonProbe(servedUserDataPath: string): Promise<{
 
 async function readInstalledVersion(directory: string): Promise<string> {
   try {
-    return orcadProfilePreflightResponseSchema.shape.artifactVersion.parse(
-      (await readFile(join(directory, ORCAD_VERSION_FILENAME), 'utf8')).trim()
+    return loftdProfilePreflightResponseSchema.shape.artifactVersion.parse(
+      (await readFile(join(directory, LOFTD_VERSION_FILENAME), 'utf8')).trim()
     )
   } catch (cause) {
-    throw new OrcadBundledRuntimeError(
+    throw new LoftdBundledRuntimeError(
       'The installed Agent Loft artifact version is missing or invalid',
       {
         cause

@@ -43,7 +43,7 @@ import {
   PERSISTED_UI_WRITE_BASELINE_FIELDS
 } from './persisted-ui-write-baseline'
 import {
-  hydrateTrustedOrcaHooks,
+  hydrateTrustedLoftHooks,
   hydrateUnexpectedSignoutDismissal,
   sanitizeHydratedActiveView,
   sanitizePersistedRepoIds,
@@ -207,7 +207,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
             typeof ui.contextualToursAutoEligible === 'boolean'
               ? ui.contextualToursAutoEligible
               : null,
-          trustedLoftHooks: hydrateTrustedOrcaHooks(ui.trustedLoftHooks, validRepoIds),
+          trustedLoftHooks: hydrateTrustedLoftHooks(ui.trustedLoftHooks, validRepoIds),
           setupScriptPromptDismissedRepoIds:
             validRepoHostIdentities.size === 0
               ? sanitizeSetupScriptPromptDismissals(ui.setupScriptPromptDismissedRepoIds)

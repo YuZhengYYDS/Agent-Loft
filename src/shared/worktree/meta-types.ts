@@ -13,7 +13,7 @@ import type {
   WorkspaceStatus
 } from './types'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
-import type { OrcaWorkspaceLayout } from './paths/loft-workspace-layout'
+import type { LoftWorkspaceLayout } from './paths/loft-workspace-layout'
 import type { DiffComment, MobileDiffReviewState } from '../file-review/diff-comment-types'
 import type { SmartTier } from '../sidebar-list/sorting/sort-stamps'
 import type { ExternalConversationLink } from '../connectors/external-conversation-link'
@@ -109,7 +109,7 @@ export type WorktreeMeta = {
   loftCreatedAt?: number
   loftCreationSource?: 'desktop' | 'runtime' | 'cli' | 'ssh'
   /** Workspace layout active when Orca created the worktree. */
-  loftCreationWorkspaceLayout?: OrcaWorkspaceLayout
+  loftCreationWorkspaceLayout?: LoftWorkspaceLayout
   /** User-assigned workspace board status for manual sidebar organization. */
   workspaceStatus?: WorkspaceStatus
   diffComments?: DiffComment[]

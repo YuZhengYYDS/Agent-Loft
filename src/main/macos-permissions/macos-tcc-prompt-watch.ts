@@ -8,7 +8,7 @@ export type LogStreamChild = ChildProcessByStdio<Writable, Readable, Readable>
 // AUTHREQ_PROMPTING identifies actual dialogs, including access attributed to Orca’s terminal children (#9756).
 
 // TCC can attribute terminal access to the detached helper independently of the main app.
-const ORCA_RESPONSIBLE_IDENTIFIERS = new Set([
+const LOFT_RESPONSIBLE_IDENTIFIERS = new Set([
   LOFT_BUNDLE_ID,
   `${LOFT_BUNDLE_ID}.helper`,
   `${LOFT_BUNDLE_ID}.dev`,
@@ -56,9 +56,9 @@ export function parseTccPromptEvent(line: string): TccPromptEvent | null {
   }
 }
 
-export function isOrcaAttributedPrompt(event: TccPromptEvent): boolean {
+export function isLoftAttributedPrompt(event: TccPromptEvent): boolean {
   return (
-    ORCA_RESPONSIBLE_IDENTIFIERS.has(event.responsibleIdentifier) &&
+    LOFT_RESPONSIBLE_IDENTIFIERS.has(event.responsibleIdentifier) &&
     WATCHED_SERVICES.has(event.service)
   )
 }
@@ -152,7 +152,7 @@ export class MacosTccPromptWatch {
 
   private handleLine(line: string): void {
     const event = parseTccPromptEvent(line)
-    if (!event || !isOrcaAttributedPrompt(event)) {
+    if (!event || !isLoftAttributedPrompt(event)) {
       return
     }
     this.options.onPrompt(event)

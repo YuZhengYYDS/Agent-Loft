@@ -33,7 +33,7 @@ import type {
   AgentJournalMessageItem,
   AgentJournalTurnJoin
 } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import type { BotRequestRecord } from './bot-request-view'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
@@ -57,7 +57,7 @@ vi.mock('./bot-chat-session', async (original) => ({
 }))
 
 const target = { sessionId: 'chat', epoch: 'epoch' }
-const CHAT_SESSION = testOrcaSessionId('00000000-0000-4000-8000-00000000c4a7')
+const CHAT_SESSION = testLoftSessionId('00000000-0000-4000-8000-00000000c4a7')
 const turnOf = (id: string) => codexTurnLifecycleIdentity('chat', id)
 const TURN_A = turnOf('turn-a')
 const TURN_B = turnOf('turn-b')
@@ -93,7 +93,7 @@ beforeEach(() => {
     objective: 'asker',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId('00000000-0000-4000-8000-00000000a5c0')
+    coordinatorOrcaSessionId: testLoftSessionId('00000000-0000-4000-8000-00000000a5c0')
   }).id
 })
 
@@ -111,7 +111,7 @@ const runtime = () =>
     bots: { list: () => [] },
     readMachineName: () => 'Receiving computer',
     orchestrationSenderNames: {
-      sender: () => ({ name: 'Helper', party: { orcaSessionId: null } })
+      sender: () => ({ name: 'Helper', party: { loftSessionId: null } })
     },
     getLiveTerminalPaneKey: () => null,
     ensureStructuredAgentSessionHost: async () => {},
@@ -637,7 +637,7 @@ it('pausing a bot drops unread handoffs but leaves already-read in-flight handof
 })
 
 it('drops a read-but-unanswered handoff addressed through a Run when its coordinating chat is deleted', async () => {
-  const childChat = testOrcaSessionId('00000000-0000-4000-8000-00000000c11d')
+  const childChat = testLoftSessionId('00000000-0000-4000-8000-00000000c11d')
   const childRun = db.createRun({
     objective: 'child run',
     coordinatorHandle: null,
@@ -775,8 +775,8 @@ it('revisits both a child-woken earlier parent and a deferred acting handoff on 
 })
 
 it('does not drop a handoff read by a new Run coordinator (even within the same second) when an earlier coordinator chat is deleted', async () => {
-  const sideChat = testOrcaSessionId('00000000-0000-4000-8000-00000000c11d')
-  const homeChat = testOrcaSessionId('00000000-0000-4000-8000-00000000b00b')
+  const sideChat = testLoftSessionId('00000000-0000-4000-8000-00000000c11d')
+  const homeChat = testLoftSessionId('00000000-0000-4000-8000-00000000b00b')
   const sharedRun = db.createRun({
     objective: 'handed-over run',
     coordinatorHandle: null,

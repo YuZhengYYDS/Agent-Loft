@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { isSafeOrcadPackagedCommonPath } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import { isSafeLoftdPackagedCommonPath } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 const Sha256Schema = lazyZodSchema(() => z.string().regex(/^[a-f0-9]{64}$/u))
@@ -23,7 +23,7 @@ const TemplateTargetSchema = lazyZodSchema(() =>
       message: 'packagedBrowser requires browserName'
     })
 )
-export const OrcadTemplateManifestSchema = lazyZodSchema(() =>
+export const LoftdTemplateManifestSchema = lazyZodSchema(() =>
   z
     .object({
       schemaVersion: z.union([z.literal(3), z.literal(4), z.literal(5), z.literal(6)]),
@@ -33,7 +33,7 @@ export const OrcadTemplateManifestSchema = lazyZodSchema(() =>
       packagedCommonPaths: z
         .record(
           z.string(),
-          z.string().refine(isSafeOrcadPackagedCommonPath, 'invalid packagedCommonPaths entry')
+          z.string().refine(isSafeLoftdPackagedCommonPath, 'invalid packagedCommonPaths entry')
         )
         .optional(),
       targets: z.record(z.string(), TemplateTargetSchema),
@@ -76,13 +76,13 @@ export const OrcadTemplateManifestSchema = lazyZodSchema(() =>
     )
 )
 
-export type OrcadTemplateManifest = z.infer<typeof OrcadTemplateManifestSchema>
+export type LoftdTemplateManifest = z.infer<typeof LoftdTemplateManifestSchema>
 
-export function isStandaloneBunTemplateManifest(manifest: OrcadTemplateManifest): boolean {
+export function isStandaloneBunTemplateManifest(manifest: LoftdTemplateManifest): boolean {
   return manifest.schemaVersion === 6 && manifest.runtime === 'standalone-bun'
 }
 
-export function resolveManifestTarget(manifest: OrcadTemplateManifest, target: string): string {
+export function resolveManifestTarget(manifest: LoftdTemplateManifest, target: string): string {
   const aliases = manifest.targetAliases
   if (aliases && Object.hasOwn(aliases, target)) {
     return aliases[target]

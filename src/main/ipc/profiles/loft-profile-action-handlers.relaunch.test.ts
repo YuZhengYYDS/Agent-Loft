@@ -1,14 +1,14 @@
 import type { IpcMainInvokeEvent } from 'electron'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaAccountService } from '../../loft-profiles/loft-account-service'
+import type { LoftAccountService } from '../../loft-profiles/loft-account-service'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { registerOrcaProfileActionHandlers } from './loft-profile-action-handlers'
+import { registerLoftProfileActionHandlers } from './loft-profile-action-handlers'
 
-const { quitProcess, transferOrcaProfileProject, pendingMove, showMessageBox, fromWebContents } =
+const { quitProcess, transferLoftProfileProject, pendingMove, showMessageBox, fromWebContents } =
   vi.hoisted(() => ({
     quitProcess: vi.fn(),
-    transferOrcaProfileProject: vi.fn(),
+    transferLoftProfileProject: vi.fn(),
     pendingMove: { value: false },
     showMessageBox: vi.fn(),
     fromWebContents: vi.fn()
@@ -24,8 +24,8 @@ vi.mock('../../i18n/main-i18n', () => ({
   translateMain: (_key: string, fallback: string) => fallback
 }))
 vi.mock('../../loft-profiles/profile-index-store', () => ({
-  getOrcaProfileListState: () => ({ activeProfileId: 'current', profiles: [] }),
-  setActiveOrcaProfile: () => {}
+  getLoftProfileListState: () => ({ activeProfileId: 'current', profiles: [] }),
+  setActiveLoftProfile: () => {}
 }))
 vi.mock('../../loft-profiles/managed-policy/managed-policy-state', () => ({
   isSignInRequiredByManagedPolicy: () => false
@@ -36,14 +36,14 @@ vi.mock('../../loft-profiles/storage/profile-persistence-deadline', () => ({
 }))
 vi.mock('../../loft-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => '/user-data',
-  hasOrcaProfileStateDatabase: () => true
+  hasLoftProfileStateDatabase: () => true
 }))
 vi.mock('../../loft-profiles/project-transfer/profile-project-move-intent', () => ({}))
 vi.mock('../../loft-profiles/project-transfer/profile-project-move-record', () => ({
   profileHasPendingProjectMove: () => pendingMove.value
 }))
 vi.mock('../../loft-profiles/project-transfer/profile-project-transfer', () => ({
-  transferOrcaProfileProject
+  transferLoftProfileProject
 }))
 vi.mock('../../startup/quit/app-relaunch', () => ({
   relaunchApp: () => {
@@ -70,7 +70,7 @@ function registerHandlers(): { handlers: Map<string, Handler>; event: IpcMainInv
     }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handlers only hand the store to mocked flushes.
-  registerOrcaProfileActionHandlers({} as Store, {} as OrcaAccountService, {}, registrar)
+  registerLoftProfileActionHandlers({} as Store, {} as LoftAccountService, {}, registrar)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handlers only read sender.isDestroyed and sender.send.
   const event = {
     sender: { isDestroyed: () => false, send: vi.fn() }
@@ -131,7 +131,7 @@ it('quits without a notice when no visible window can show it', async () => {
 it('tells the user to reopen Orca after an active project move whose relaunch fails', async () => {
   fromWebContents.mockReturnValue(visibleWindow)
   showMessageBox.mockResolvedValue({ response: 0 })
-  transferOrcaProfileProject.mockReturnValueOnce({ status: 'transferred', mode: 'move' })
+  transferLoftProfileProject.mockReturnValueOnce({ status: 'transferred', mode: 'move' })
   const { handlers, event } = registerHandlers()
 
   await expect(handlers.get('orcaProfiles:transferProject')!(event, moveArgs)).resolves.toEqual({
@@ -149,7 +149,7 @@ it('tells the user to reopen Orca after an active project move whose relaunch fa
 
 it('keeps the transfer error when recovery cannot register a relaunch', async () => {
   fromWebContents.mockReturnValue(visibleWindow)
-  transferOrcaProfileProject.mockImplementationOnce(() => {
+  transferLoftProfileProject.mockImplementationOnce(() => {
     pendingMove.value = true
     throw new Error('transfer_failed')
   })

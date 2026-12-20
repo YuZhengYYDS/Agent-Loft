@@ -15,8 +15,8 @@ import {
 } from '@/lib/bot-host-link-read'
 import { useBotHostVerified } from '@/lib/bot-host-status'
 import {
-  useBotHostOrcaAccountReading,
-  useBotHostOrcaAccountSettled
+  useBotHostLoftAccountReading,
+  useBotHostLoftAccountSettled
 } from '@/lib/bot-host-loft-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import type { Bot } from '../../../../shared/bot-types'
@@ -25,9 +25,9 @@ import {
   type ConnectorOffer
 } from '../../../../shared/bots/bot-connector-offer'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { OrcaCloudSignInLine } from '../bots/loft-cloud-sign-in'
-import { readOrcaCloudSignedOut, useOrcaCloudNeedsSignIn } from '../bots/loft-cloud-signed-out'
-import type { OrcaProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
+import { LoftCloudSignInLine } from '../bots/loft-cloud-sign-in'
+import { readLoftCloudSignedOut, useLoftCloudNeedsSignIn } from '../bots/loft-cloud-signed-out'
+import type { LoftProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
 import { BotConnectorsHostNotice, useServerNoticeState } from '../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../bots/use-bot-host-label'
 import { useNativeChatOffer } from './NativeChatOfferActions'
@@ -76,7 +76,7 @@ function tellBot(answering: ReturnType<typeof useNativeChatOffer>): void {
 
 // This computer's sign-in as far as its link goes: who, and whether signed in. A change starts the
 // link's count again, so nothing acts on a read from before it.
-function localSignInKey(state: { orcaProfileAuthStatus: OrcaProfileAuthStatus | null }): string {
+function localSignInKey(state: { orcaProfileAuthStatus: LoftProfileAuthStatus | null }): string {
   const status = state.orcaProfileAuthStatus
   return `${status?.state ?? ''}|${status?.cloud?.userId ?? ''}`
 }
@@ -100,7 +100,7 @@ async function tellOnceLinked(
     await refreshBotHost(LOCAL_EXECUTION_HOST_ID)
     if (
       !signInChanged &&
-      !readOrcaCloudSignedOut() &&
+      !readLoftCloudSignedOut() &&
       botHostLinkReadSince(LOCAL_EXECUTION_HOST_ID, mark) &&
       readBotHostConnectorStatus(LOCAL_EXECUTION_HOST_ID) === 'ok'
     ) {
@@ -120,7 +120,7 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
   const t = useTranslate()
   const answering = useNativeChatOffer(bot.id, messageId)
   // Signed in only while Orca Cloud takes this computer's sign-in, not merely while it has one.
-  const needsSignIn = useOrcaCloudNeedsSignIn()
+  const needsSignIn = useLoftCloudNeedsSignIn()
   const link = useBotHostLinkReadSinceOpen(
     LOCAL_EXECUTION_HOST_ID,
     refreshBotHost,
@@ -129,7 +129,7 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
   const connector = useBotHostConnectorStatus(LOCAL_EXECUTION_HOST_ID)
   if (needsSignIn) {
     return (
-      <OrcaCloudSignInLine
+      <LoftCloudSignInLine
         text={signInReason(offer, t)}
         onSignedIn={() => tellOnceLinked(link.mark, answering)}
       />
@@ -191,11 +191,11 @@ export function ServerSignInOffer({
   const t = useTranslate()
   const host = useBotHostLabel(bot.hostId)
   const verified = useBotHostVerified(bot.hostId)
-  const settled = useBotHostOrcaAccountSettled(bot.hostId)
+  const settled = useBotHostLoftAccountSettled(bot.hostId)
   const { state, account, connector } = useServerNoticeState(bot.hostId, bot)
   const answering = useNativeChatOffer(bot.id, messageId)
   const offline = useBotHostOffline(bot.hostId)
-  const reading = useBotHostOrcaAccountReading(bot.hostId)
+  const reading = useBotHostLoftAccountReading(bot.hostId)
   const linkRead = useBotHostLinkReadSinceOpen(bot.hostId, refreshBotHost).fresh
   // Only positive proof, read now: a live, verified server signed in, and its link to Orca Cloud read
   // since this card opened and saying ok. Having told the bot once proves nothing about it since.

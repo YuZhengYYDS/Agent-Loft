@@ -11,8 +11,8 @@ import { subscribeRemoteRuntimeTransport } from '../../../../shared/remote-runti
 import type { RemoteRuntimeTransportSubscription } from '../../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
 import { defineMethod, defineStreamingMethod } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../loft-runtime'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoftRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeRpcServer } from './runtime-rpc'
 import { browserHostLeaseIdleCapabilities } from '../../../browser/client-hosts/leases/browser-host-lease-idle-stop'
 
 const stream = (name: string) =>
@@ -50,8 +50,8 @@ afterEach(async () => {
 
 async function startHost() {
   const userDataPath = mkdtempSync(join(tmpdir(), 'orca-idle-browser-streams-'))
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const server = new LoftRuntimeRpcServer({
+    runtime: new LoftRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0,

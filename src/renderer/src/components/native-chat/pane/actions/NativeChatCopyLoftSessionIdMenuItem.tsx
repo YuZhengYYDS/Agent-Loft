@@ -4,7 +4,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 
-export type CopyOrcaIdMenuItemCopy = {
+export type CopyLoftIdMenuItemCopy = {
   label: string
   tooltip: string
   copied: string
@@ -12,15 +12,15 @@ export type CopyOrcaIdMenuItemCopy = {
 }
 
 // Module level: React Compiler can't lower try/catch/finally inside a component.
-async function copyOrcaId(
-  resolveOrcaSessionId: () => Promise<string | null>,
-  copy: CopyOrcaIdMenuItemCopy,
+async function copyLoftId(
+  resolveLoftSessionId: () => Promise<string | null>,
+  copy: CopyLoftIdMenuItemCopy,
   onSettled: (() => void) | undefined
 ): Promise<void> {
   try {
-    const orcaSessionId = await resolveOrcaSessionId()
-    if (orcaSessionId) {
-      await window.api.ui.writeClipboardText(orcaSessionId)
+    const loftSessionId = await resolveLoftSessionId()
+    if (loftSessionId) {
+      await window.api.ui.writeClipboardText(loftSessionId)
       toast.success(copy.copied)
     } else {
       toast.error(copy.failed)
@@ -33,19 +33,19 @@ async function copyOrcaId(
 }
 
 /** Copies an Orca id the host resolves at click, `agent_loft_session_id:<id>`; null resolves as a failure. */
-export function CopyOrcaIdMenuItem({
-  resolveOrcaSessionId,
+export function CopyLoftIdMenuItem({
+  resolveLoftSessionId,
   copy,
   onSettled
 }: {
-  resolveOrcaSessionId: () => Promise<string | null>
-  copy: CopyOrcaIdMenuItemCopy
+  resolveLoftSessionId: () => Promise<string | null>
+  copy: CopyLoftIdMenuItemCopy
   onSettled?: () => void
 }): React.JSX.Element {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <DropdownMenuItem onSelect={() => void copyOrcaId(resolveOrcaSessionId, copy, onSettled)}>
+        <DropdownMenuItem onSelect={() => void copyLoftId(resolveLoftSessionId, copy, onSettled)}>
           <Copy />
           {copy.label}
         </DropdownMenuItem>
@@ -58,15 +58,15 @@ export function CopyOrcaIdMenuItem({
 }
 
 /** Copies the chat's Orca session ID from the host: `agent_loft_session_id:<root>`, which `/clear` keeps. */
-export function NativeChatCopyOrcaSessionIdMenuItem({
-  resolveOrcaSessionId
+export function NativeChatCopyLoftSessionIdMenuItem({
+  resolveLoftSessionId
 }: {
-  resolveOrcaSessionId: () => Promise<string | null>
+  resolveLoftSessionId: () => Promise<string | null>
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <CopyOrcaIdMenuItem
-      resolveOrcaSessionId={resolveOrcaSessionId}
+    <CopyLoftIdMenuItem
+      resolveLoftSessionId={resolveLoftSessionId}
       copy={{
         label: t(
           'components.native-chat.contextMenu.copyOrcaSessionId',

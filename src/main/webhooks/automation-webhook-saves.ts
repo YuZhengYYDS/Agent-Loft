@@ -7,7 +7,7 @@ import {
 } from '../../shared/automation-event-triggers'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
-import type { OrcaSignInServer } from '../../shared/bots/host-loft-sign-in'
+import type { LoftSignInServer } from '../../shared/bots/host-loft-sign-in'
 
 const WEBHOOKS_NOT_CONNECTED =
   'Webhooks need a computer signed in to Agent Loft Cloud. Webhooks are unavailable in local Agent Loft.'
@@ -30,7 +30,7 @@ export class AutomationWebhookSaves {
   private webhooks: AutomationWebhooks | null = null
 
   /** This host's name when it is a headless server, whose signed-out refusal names it; set with the runtime. */
-  signInServer: () => OrcaSignInServer = () => null
+  signInServer: () => LoftSignInServer = () => null
 
   set(webhooks: AutomationWebhooks | null): void {
     this.webhooks = webhooks

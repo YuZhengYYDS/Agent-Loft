@@ -15,7 +15,7 @@ vi.mock('./wsl-host-connection-record', async (importOriginal) => ({
 vi.mock('../../../shared/remote-runtime/host-store/runtime-environment-store', () => ({
   resolveEnvironment: async (_path: string, id: string) => ({
     id,
-    orcadDeployment: {
+    loftdDeployment: {
       kind: 'wsl',
       distro: id === 'wsl:debian' ? 'Debian' : 'Ubuntu',
       localPort: 1,

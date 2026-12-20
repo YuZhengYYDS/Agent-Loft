@@ -3,28 +3,28 @@ import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
 } from '../../../shared/loft-profiles/account-deletion'
-import { ensureActiveOrcaProfile, type ActiveOrcaProfileState } from '../profile-index-store'
+import { ensureActiveLoftProfile, type ActiveLoftProfileState } from '../profile-index-store'
 import {
-  runWithFreshOrcaCloudSession,
+  runWithFreshLoftCloudSession,
   type CloudSessionOperationResult
 } from '../cloud-session/profile-cloud-session-refresh'
 import {
-  getOrcaCloudAuthConfig,
-  isOrcaCloudDevAuthEnabled,
-  type OrcaCloudAuthConfig
+  getLoftCloudAuthConfig,
+  isLoftCloudDevAuthEnabled,
+  type LoftCloudAuthConfig
 } from './profile-cloud-auth-config'
-import { OrcaCloudRequestError } from './profile-cloud-client'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
+import { LoftCloudRequestError } from './profile-cloud-client'
+import type { LoftCloudSession } from '../cloud-session/profile-cloud-session-store'
 import {
   AccountDeletionRequestError,
-  fetchOrcaAccountDeletionPreview,
-  startOrcaAccountDeletion,
+  fetchLoftAccountDeletionPreview,
+  startLoftAccountDeletion,
   type AccountDeletionStartResponse
 } from './account-deletion-client'
 
 function shouldRetryAfterAccessTokenRefresh(error: unknown): boolean {
   return (
-    error instanceof OrcaCloudRequestError &&
+    error instanceof LoftCloudRequestError &&
     error.statusCode === 401 &&
     error.errorCode !== 'invalid_grant'
   )
@@ -34,27 +34,27 @@ type AccountDeletionSessionCallResult<T> =
   | { status: 'unconfigured' }
   | { status: 'reconnect-required' }
   | { status: 'ok'; value: T }
-  | { status: 'request-error'; error: OrcaCloudRequestError }
+  | { status: 'request-error'; error: LoftCloudRequestError }
 
 async function runAccountDeletionSessionCall<T>(
   userDataPath: string,
   call: (
-    config: OrcaCloudAuthConfig,
-    session: OrcaCloudSession,
-    active: ActiveOrcaProfileState
+    config: LoftCloudAuthConfig,
+    session: LoftCloudSession,
+    active: ActiveLoftProfileState
   ) => Promise<T>
 ): Promise<AccountDeletionSessionCallResult<T>> {
-  const active = ensureActiveOrcaProfile(userDataPath)
-  if (isOrcaCloudDevAuthEnabled()) {
+  const active = ensureActiveLoftProfile(userDataPath)
+  if (isLoftCloudDevAuthEnabled()) {
     return { status: 'unconfigured' }
   }
-  const configState = getOrcaCloudAuthConfig()
+  const configState = getLoftCloudAuthConfig()
   if (!configState.configured) {
     return { status: 'unconfigured' }
   }
   const operation: CloudSessionOperationResult<
-    { ok: true; value: T } | { ok: false; error: OrcaCloudRequestError }
-  > = await runWithFreshOrcaCloudSession(
+    { ok: true; value: T } | { ok: false; error: LoftCloudRequestError }
+  > = await runWithFreshLoftCloudSession(
     configState.config,
     active,
     userDataPath,
@@ -62,7 +62,7 @@ async function runAccountDeletionSessionCall<T>(
       try {
         return { ok: true as const, value: await call(configState.config, session, active) }
       } catch (error) {
-        if (error instanceof OrcaCloudRequestError && !shouldRetryAfterAccessTokenRefresh(error)) {
+        if (error instanceof LoftCloudRequestError && !shouldRetryAfterAccessTokenRefresh(error)) {
           return { ok: false as const, error }
         }
         throw error
@@ -77,13 +77,13 @@ async function runAccountDeletionSessionCall<T>(
     : { status: 'request-error', error: operation.value.error }
 }
 
-export async function previewCurrentOrcaAccountDeletion(
+export async function previewCurrentLoftAccountDeletion(
   userDataPath: string,
   fetchImpl: typeof fetch = mainSessionFetch
 ): Promise<AccountDeletionPreviewResult> {
   try {
     const result = await runAccountDeletionSessionCall(userDataPath, (config, session) =>
-      fetchOrcaAccountDeletionPreview(config, session, fetchImpl)
+      fetchLoftAccountDeletionPreview(config, session, fetchImpl)
     )
     if (result.status === 'unconfigured' || result.status === 'reconnect-required') {
       return { status: result.status }
@@ -100,7 +100,7 @@ export async function previewCurrentOrcaAccountDeletion(
   }
 }
 
-function mapStartRequestError(error: OrcaCloudRequestError): AccountDeletionStartResult {
+function mapStartRequestError(error: LoftCloudRequestError): AccountDeletionStartResult {
   if (error.statusCode === 409 && error.errorCode === 'blocked') {
     const blockerReason =
       error instanceof AccountDeletionRequestError ? error.blockerReason : undefined
@@ -127,7 +127,7 @@ function mapStartRequestError(error: OrcaCloudRequestError): AccountDeletionStar
 
 type StartAttemptOutcome = AccountDeletionStartResponse | { status: 'account_changed' }
 
-export async function startCurrentOrcaAccountDeletion(
+export async function startCurrentLoftAccountDeletion(
   userDataPath: string,
   email: string,
   expectedUserId: string,
@@ -154,7 +154,7 @@ export async function startCurrentOrcaAccountDeletion(
           return Promise.resolve({ status: 'account_changed' })
         }
         startSent = true
-        return startOrcaAccountDeletion(config, session, trimmedEmail, fetchImpl)
+        return startLoftAccountDeletion(config, session, trimmedEmail, fetchImpl)
       }
     )
     if (result.status === 'unconfigured') {
@@ -171,7 +171,7 @@ export async function startCurrentOrcaAccountDeletion(
     }
     return mapStartRequestError(result.error)
   } catch (error) {
-    if (error instanceof OrcaCloudRequestError) {
+    if (error instanceof LoftCloudRequestError) {
       return mapStartRequestError(error)
     }
     // Without an HTTP verdict after sending POST, the server may already have frozen the account.

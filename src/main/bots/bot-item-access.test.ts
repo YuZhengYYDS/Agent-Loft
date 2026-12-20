@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { OWNER_ACTS_FOR, type BotRequestAsker } from '../../shared/bots/bot-acts-for'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import type { DispatchCreator } from '../runtime/orchestration/db/dispatch-depth'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { resolveItem } from '../runtime/rpc/methods/bots-items-write-support'
@@ -162,7 +162,7 @@ function startWorker(
 
 const fromSession = (sessionId: string): DispatchCreator => ({
   kind: 'session',
-  orcaSessionId: testOrcaSessionId(sessionId)
+  loftSessionId: testLoftSessionId(sessionId)
 })
 const reachOf = (handle: string) => listed(botItemAccessOfCaller(sources, { identity: { handle } }))
 

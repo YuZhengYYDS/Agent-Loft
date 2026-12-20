@@ -12,7 +12,7 @@ import {
   type MainHeldPtyInputSegment
 } from '../../ipc/pty/delivery/pty-window-holder'
 import { scheduleRebuildAppMenu } from '../../menu/app-menu-rebuild-scheduler'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import {
   appWindowByKey,
   fullAppWindows,
@@ -40,7 +40,7 @@ import { openMainWindowIfAvailable } from './workspace-selection'
 import { installWindowTitleStatusSync } from '../window-title-status'
 
 export type DesktopWindowOwnershipAdapterDeps = {
-  readonly runtime: OrcaRuntimeService
+  readonly runtime: LoftRuntimeService
   readonly nativeSettings: NativeSettingsProjection | null
   readonly isQuitting: () => boolean
   readonly onQuitAborted?: () => void

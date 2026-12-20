@@ -5,7 +5,7 @@ import type { Bot } from '../../../../shared/bot-types'
 import { cliWithLaunchTools } from '../../../bots/bot-launch-tools'
 import type { BotToolsCli } from '../../../bots/bot-tools-host'
 import { botToolRelay } from '../../../bots/tool-relay/bot-tool-relay'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import type { RpcContext } from '../core'
 import { botToolsHome } from './bots-tools'
 import { BOT_TOOLS_HOST_MCP_METHODS } from './bots-tools-host-mcp'
@@ -82,7 +82,7 @@ describe('bots.tools.setHostMcpServers', () => {
           return liveBot
         })
       }
-    } as unknown as OrcaRuntimeService
+    } as unknown as LoftRuntimeService
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the method reads only runtime.bots and caller.
     const context = { runtime, caller: { kind: 'desktop' } } as unknown as RpcContext
 

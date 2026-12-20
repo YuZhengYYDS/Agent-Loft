@@ -7,7 +7,7 @@ import { CLAUDE_STRUCTURED_AGENT } from '../../../claude/structured/claude-struc
 import { CODEX_STRUCTURED_AGENT } from '../../../codex/structured/launch/codex-structured-agent-definition'
 import { resolveProviderChildEnv } from '../../../provider-process/provider-process-launch'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { structuredAgentLaunchEnv } from '../environment/structured-agent-launch-env'
 import {
   composeStructuredLaunch,
@@ -195,7 +195,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
     const store = partialRuntimeStore({ getSettings: () => settings })
     let prepareRuns = 0
     let preparedHome = HOST_CODEX_HOME_A
-    const desktopRuntime = new OrcaRuntimeService(store, undefined, {
+    const desktopRuntime = new LoftRuntimeService(store, undefined, {
       prepareCodexStructuredLaunch: async () => {
         prepareRuns += 1
         return preparedHome
@@ -260,7 +260,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
     }
     // 1. Notified A -> System Default -> A (where first prep returns null) is caught by generation counter.
     let notifiedCall = 0
-    const notifiedRuntime = new OrcaRuntimeService(
+    const notifiedRuntime = new LoftRuntimeService(
       partialRuntimeStore({
         getSettings: () => abaSettings,
         onSettingsChanged: (listener) => {
@@ -289,7 +289,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
 
     // 2. Silent A -> B -> A (no listener fired) returning B's home is caught by expected-home check.
     let silentCall = 0
-    const silentRuntime = new OrcaRuntimeService(
+    const silentRuntime = new LoftRuntimeService(
       partialRuntimeStore({
         getSettings: () => ({
           activeCodexManagedAccountIdsByRuntime: { host: 'host-acct-1', wsl: {} },
@@ -326,7 +326,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
 
     // WSL guest orcad (Linux, no local account services) reads the desktop-pushed Linux path.
     vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
-    const wslRuntime = new OrcaRuntimeService(store)
+    const wslRuntime = new LoftRuntimeService(store)
     wslRuntime.setHostAccountLaunchEnv({
       wslDistro: 'Ubuntu',
       claude: {

@@ -11,7 +11,7 @@ import {
   ORCHESTRATION_CONTRACT_VERSION
 } from '../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { OrcaRuntimeService } from '../../../../loft-runtime'
+import { LoftRuntimeService } from '../../../../loft-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrchestrationEnvironmentTransport } from '../../../../orchestration/federation/environment-transport'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
@@ -29,7 +29,7 @@ const PullParams = lazyZodSchema(() => z.record(z.string(), z.unknown()))
 export const ASKER = `orca_session_id:${RANGER_THREAD}`
 export const DOCS_HOME = `orca_session_id:${DOCS_CHAT}`
 
-type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService; dispatcher: RpcDispatcher }
+type Side = { db: OrchestrationDb; runtime: LoftRuntimeService; dispatcher: RpcDispatcher }
 
 export function sessionCaller(address: string): OrchestrationSessionCaller {
   const id = address.slice('orca_session_id:'.length)
@@ -38,7 +38,7 @@ export function sessionCaller(address: string): OrchestrationSessionCaller {
     address,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: id,
+    loftSessionId: id,
     sessionId: id,
     workspaceId: 'w'
   } as OrchestrationSessionCaller
@@ -87,7 +87,7 @@ export function usePairedServerRig() {
     transport?: OrchestrationEnvironmentTransport
   ): Side {
     const db = new OrchestrationDb(join(dir, `${name}.db`))
-    const runtime = new OrcaRuntimeService(null, undefined, {
+    const runtime = new LoftRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: transport
     })
     vi.spyOn(runtime, 'readMachineName').mockReturnValue(machine)

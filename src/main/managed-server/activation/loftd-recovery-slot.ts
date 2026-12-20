@@ -1,42 +1,42 @@
 /** Only positive host evidence proves slot exit. Unanswered probes stay unverifiable and never authorize starting a second slot. */
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcadActivationExpectation } from './loftd-activation-gate'
+import type { LoftdActivationExpectation } from './loftd-activation-gate'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { ORCAD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
-import { readRemoteOrcadBuildHash } from '../install/loftd-remote-build-hash'
+import { readRemoteLoftdBuildHash } from '../install/loftd-remote-build-hash'
 import {
-  launchOrcadSlotAndAwaitReadiness,
-  OrcadActiveReadinessError,
-  OrcadLaunchReadinessError,
-  probeActiveOrcadReadiness
+  launchLoftdSlotAndAwaitReadiness,
+  LoftdActiveReadinessError,
+  LoftdLaunchReadinessError,
+  probeActiveLoftdReadiness
 } from './loftd-active-readiness'
 import {
-  orcadLivenessProbeCommand,
-  orcadLivenessProvenExited,
-  parseOrcadLiveness,
-  type OrcadLiveness
+  loftdLivenessProbeCommand,
+  loftdLivenessProvenExited,
+  parseLoftdLiveness,
+  type LoftdLiveness
 } from '../install/loftd-remote-launch'
 import {
-  parseOrcadStopOutcome,
-  stopOrcadCommand,
-  type OrcadStopOutcome
+  parseLoftdStopOutcome,
+  stopLoftdCommand,
+  type LoftdStopOutcome
 } from '../install/loftd-remote-process-control'
 import {
-  execOrcadRemote,
-  type OrcadRemoteExecTarget
+  execLoftdRemote,
+  type LoftdRemoteExecTarget
 } from '../install/loftd-remote-runtime-control'
-import { orcadActivationTransactionRoot } from './loftd-activation-transaction'
-import { heldDataRootOwnerFromOrcadLog } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-startup-failure'
+import { loftdActivationTransactionRoot } from './loftd-activation-transaction'
+import { heldDataRootOwnerFromLoftdLog } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-startup-failure'
 import {
-  initialOrcadActivationAdmissionCommand,
-  parseInitialOrcadActivationAdmission,
-  type OrcadInitialActivationAdmission
+  initialLoftdActivationAdmissionCommand,
+  parseInitialLoftdActivationAdmission,
+  type LoftdInitialActivationAdmission
 } from './loftd-initial-activation-admission'
 
 export const ORCAD_SLOT_STOP_WAIT_SECONDS = 20
 
-export type OrcadSlotOptions = OrcadRemoteExecTarget & {
+export type LoftdSlotOptions = LoftdRemoteExecTarget & {
   remoteHome: string
   /** Host Node for legacy slots only; a slot's own runtime marker wins. */
   nodePath: string
@@ -47,31 +47,31 @@ export type OrcadSlotOptions = OrcadRemoteExecTarget & {
   sleep?: (ms: number) => Promise<void>
 }
 
-export type OrcadSlotIdentity = { version: string; remoteDir: string; buildHash: string }
+export type LoftdSlotIdentity = { version: string; remoteDir: string; buildHash: string }
 
-function expectation(identity: OrcadSlotIdentity): OrcadActivationExpectation {
+function expectation(identity: LoftdSlotIdentity): LoftdActivationExpectation {
   return { buildHash: identity.buildHash, fullVersion: identity.version }
 }
 
-export function orcadSlotDir(options: OrcadSlotOptions, version: string): string {
+export function loftdSlotDir(options: LoftdSlotOptions, version: string): string {
   return computeRemoteInstallDir(ORCAD_INSTALL_MODEL, options.remoteHome, version)
 }
 
 /** Hash installed bytes so readiness must prove the same build. */
-export async function resolveOrcadSlotIdentity(
-  options: OrcadSlotOptions,
+export async function resolveLoftdSlotIdentity(
+  options: LoftdSlotOptions,
   version: string
-): Promise<OrcadSlotIdentity> {
-  const remoteDir = orcadSlotDir(options, version)
-  return { version, remoteDir, buildHash: await readRemoteOrcadBuildHash(options, remoteDir) }
+): Promise<LoftdSlotIdentity> {
+  const remoteDir = loftdSlotDir(options, version)
+  return { version, remoteDir, buildHash: await readRemoteLoftdBuildHash(options, remoteDir) }
 }
 
-export async function launchOrcadSlot(
-  options: OrcadSlotOptions,
-  identity: OrcadSlotIdentity
+export async function launchLoftdSlot(
+  options: LoftdSlotOptions,
+  identity: LoftdSlotIdentity
 ): Promise<ServeReadiness> {
   try {
-    return await launchOrcadSlotAndAwaitReadiness(
+    return await launchLoftdSlotAndAwaitReadiness(
       options,
       {
         remoteInstallDir: identity.remoteDir,
@@ -81,7 +81,7 @@ export async function launchOrcadSlot(
         bindHost: options.bindHost,
         port: options.port,
         // Every SSH launch is client-managed, so every one may idle out and be woken on connect.
-        activationRoot: orcadActivationTransactionRoot(options.host, options.remoteHome)
+        activationRoot: loftdActivationTransactionRoot(options.host, options.remoteHome)
       },
       expectation(identity)
     )
@@ -91,38 +91,38 @@ export async function launchOrcadSlot(
 }
 
 /** Proves the slot serves, starting it only on proven exit. */
-export async function ensureOrcadSlotServing(
-  options: OrcadSlotOptions,
-  identity: OrcadSlotIdentity
+export async function ensureLoftdSlotServing(
+  options: LoftdSlotOptions,
+  identity: LoftdSlotIdentity
 ): Promise<ServeReadiness> {
-  const liveness = parseOrcadLiveness(
-    await execOrcadRemote(options, orcadLivenessProbeCommand(options.host, identity.remoteDir))
+  const liveness = parseLoftdLiveness(
+    await execLoftdRemote(options, loftdLivenessProbeCommand(options.host, identity.remoteDir))
   )
   if (liveness === 'LIVE') {
-    return probeActiveOrcadReadiness(
+    return probeActiveLoftdReadiness(
       { ...options, remoteInstallDir: identity.remoteDir },
       expectation(identity)
     )
   }
-  if (!orcadLivenessProvenExited(liveness)) {
-    throw new OrcadActiveReadinessError(
+  if (!loftdLivenessProvenExited(liveness)) {
+    throw new LoftdActiveReadinessError(
       'unverifiable',
       `orcad ${identity.version} process state is unverifiable.`
     )
   }
-  return await launchOrcadSlot(options, identity)
+  return await launchLoftdSlot(options, identity)
 }
 
 /** orcad refused the data root to a live owner that still holds it, so retrying cannot succeed. Usually one this app didn't start; an orphan of ours is stopped the same way. */
 async function withHeldDataRootCode(
-  options: OrcadSlotOptions,
-  identity: OrcadSlotIdentity,
+  options: LoftdSlotOptions,
+  identity: LoftdSlotIdentity,
   error: unknown
 ): Promise<unknown> {
-  if (!(error instanceof OrcadLaunchReadinessError)) {
+  if (!(error instanceof LoftdLaunchReadinessError)) {
     return error
   }
-  const owner = heldDataRootOwnerFromOrcadLog(error.message)
+  const owner = heldDataRootOwnerFromLoftdLog(error.message)
   if (!owner) {
     return error
   }
@@ -136,22 +136,22 @@ async function withHeldDataRootCode(
     if (owner.startedAt !== null && admission.liveStartedAt !== owner.startedAt) {
       return error
     }
-    return new OrcadLaunchReadinessError(error.verdict, error.message, admission.code)
+    return new LoftdLaunchReadinessError(error.verdict, error.message, admission.code)
   } catch {
     return error
   }
 }
 
 /** `justLaunched` only for a slot this run started; otherwise the readiness PID must agree. */
-export async function stopOrcadSlot(
-  options: OrcadSlotOptions,
+export async function stopLoftdSlot(
+  options: LoftdSlotOptions,
   remoteDir: string,
   justLaunched: boolean
-): Promise<OrcadStopOutcome> {
-  return parseOrcadStopOutcome(
-    await execOrcadRemote(
+): Promise<LoftdStopOutcome> {
+  return parseLoftdStopOutcome(
+    await execLoftdRemote(
       options,
-      stopOrcadCommand(
+      stopLoftdCommand(
         options.host,
         remoteDir,
         justLaunched
@@ -162,35 +162,35 @@ export async function stopOrcadSlot(
   )
 }
 
-type OrcadSlotQuiescence = 'exited' | 'other-slot-serving'
+type LoftdSlotQuiescence = 'exited' | 'other-slot-serving'
 
 /** Prove candidate exit before replacing state and rule out another running slot, unless it already serves. Missing PID files prove nothing: SSH may drop after nohup but before $! is recorded, so inspect data-root ownership. */
-export async function quiesceInterruptedOrcadSlot(
-  options: OrcadSlotOptions,
+export async function quiesceInterruptedLoftdSlot(
+  options: LoftdSlotOptions,
   /** `null` when nothing was launched, so only `otherSlot` needs ruling out. */
   version: string | null,
-  otherSlot: OrcadSlotIdentity | null
-): Promise<OrcadSlotQuiescence> {
-  const remoteDir = version === null ? null : orcadSlotDir(options, version)
+  otherSlot: LoftdSlotIdentity | null
+): Promise<LoftdSlotQuiescence> {
+  const remoteDir = version === null ? null : loftdSlotDir(options, version)
   const stopped =
-    remoteDir === null ? 'already-exited' : await stopOrcadSlot(options, remoteDir, false)
+    remoteDir === null ? 'already-exited' : await stopLoftdSlot(options, remoteDir, false)
   let exited = stopped === 'stopped' || stopped === 'already-exited'
   if ((stopped === 'unknown' || stopped === 'unconfirmed') && remoteDir !== null) {
     // No verified answer, e.g. the slot died before readiness; liveness decides.
-    exited = orcadLivenessProvenExited(await slotLiveness(options, remoteDir))
+    exited = loftdLivenessProvenExited(await slotLiveness(options, remoteDir))
   }
   if (otherSlot) {
     const other = await slotLiveness(options, otherSlot.remoteDir)
     if (other === 'LIVE' && (exited || stopped === 'no-pid')) {
       // The serving slot holds the instance lock, so a PID-less launch cannot own the state.
-      await probeActiveOrcadReadiness(
+      await probeActiveLoftdReadiness(
         { ...options, remoteInstallDir: otherSlot.remoteDir },
         expectation(otherSlot)
       )
       return 'other-slot-serving'
     }
-    if (!orcadLivenessProvenExited(other)) {
-      throw new OrcadActiveReadinessError(
+    if (!loftdLivenessProvenExited(other)) {
+      throw new LoftdActiveReadinessError(
         'unverifiable',
         `orcad ${version ?? 'candidate'} (${stopped}) and ${otherSlot.version} (${other}) cannot both be ` +
           'ruled out as owners of the shared state; it was not replaced.'
@@ -201,7 +201,7 @@ export async function quiesceInterruptedOrcadSlot(
     exited = (await dataRootOwnerAdmission(options, remoteDir)).decision === 'proceed'
   }
   if (!exited) {
-    throw new OrcadActiveReadinessError(
+    throw new LoftdActiveReadinessError(
       'unverifiable',
       `orcad ${version ?? 'candidate'} could not be confirmed stopped (${stopped}); replacing its state would be unsafe.`
     )
@@ -210,13 +210,13 @@ export async function quiesceInterruptedOrcadSlot(
 }
 
 export async function dataRootOwnerAdmission(
-  options: OrcadSlotOptions,
+  options: LoftdSlotOptions,
   remoteDir: string
-): Promise<OrcadInitialActivationAdmission> {
-  return parseInitialOrcadActivationAdmission(
-    await execOrcadRemote(
+): Promise<LoftdInitialActivationAdmission> {
+  return parseInitialLoftdActivationAdmission(
+    await execLoftdRemote(
       options,
-      initialOrcadActivationAdmissionCommand(
+      initialLoftdActivationAdmissionCommand(
         options.host,
         options.userDataDir,
         remoteDir,
@@ -228,18 +228,18 @@ export async function dataRootOwnerAdmission(
 
 /** A dead `.orcad-pid` can name an older launcher's shell; the data-root owner records must be clear too. */
 export async function slotProvenStopped(
-  options: OrcadSlotOptions,
+  options: LoftdSlotOptions,
   remoteDir: string,
   /** Slots whose runtime may read the owner records when this slot's own runtime is what broke. */
   fallbackRuntimeDirs: readonly string[] = []
 ): Promise<boolean> {
-  if (!orcadLivenessProvenExited(await slotLiveness(options, remoteDir))) {
+  if (!loftdLivenessProvenExited(await slotLiveness(options, remoteDir))) {
     return false
   }
   for (const dir of [remoteDir, ...fallbackRuntimeDirs]) {
-    const output = await execOrcadRemote(
+    const output = await execLoftdRemote(
       options,
-      initialOrcadActivationAdmissionCommand(
+      initialLoftdActivationAdmissionCommand(
         options.host,
         options.userDataDir,
         dir,
@@ -254,17 +254,17 @@ export async function slotProvenStopped(
     })
     // Any runtime reads the same owner records; only a silent one (it could not start) tries the next.
     if (/^(CLEAR|LIVE |UNVERIFIABLE )/mu.test(output)) {
-      return parseInitialOrcadActivationAdmission(output).decision === 'proceed'
+      return parseInitialLoftdActivationAdmission(output).decision === 'proceed'
     }
   }
   return false
 }
 
 export async function slotLiveness(
-  options: OrcadSlotOptions,
+  options: LoftdSlotOptions,
   remoteDir: string
-): Promise<OrcadLiveness> {
-  return parseOrcadLiveness(
-    await execOrcadRemote(options, orcadLivenessProbeCommand(options.host, remoteDir))
+): Promise<LoftdLiveness> {
+  return parseLoftdLiveness(
+    await execLoftdRemote(options, loftdLivenessProbeCommand(options.host, remoteDir))
   )
 }

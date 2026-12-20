@@ -1,22 +1,22 @@
-import type { OrcadManagedDeferral } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import type { OrcadActivationRecord } from '../activation/loftd-activation-record'
+import type { LoftdManagedDeferral } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import type { LoftdActivationRecord } from '../activation/loftd-activation-record'
 
-type RecordedDeferral = OrcadManagedDeferral & { deferredAt: string }
+type RecordedDeferral = LoftdManagedDeferral & { deferredAt: string }
 
 /** Which activation a host is on: a version alone repeats when a host moves away and back. */
-export type OrcadIncumbent = Pick<OrcadActivationRecord, 'active' | 'activatedAt'>
+export type LoftdIncumbent = Pick<LoftdActivationRecord, 'active' | 'activatedAt'>
 
 type StoredDeferral = RecordedDeferral & {
   /** The host's activation when the deferral was recorded. */
-  incumbentAtDeferral: OrcadIncumbent
+  incumbentAtDeferral: LoftdIncumbent
 }
 
 const deferrals = new Map<string, StoredDeferral>()
 
-export function recordManagedOrcadUpdateDeferral(
+export function recordManagedLoftdUpdateDeferral(
   environmentId: string,
-  deferral: OrcadManagedDeferral,
-  incumbent: OrcadIncumbent,
+  deferral: LoftdManagedDeferral,
+  incumbent: LoftdIncumbent,
   now = new Date()
 ): void {
   deferrals.set(environmentId, {
@@ -26,16 +26,16 @@ export function recordManagedOrcadUpdateDeferral(
   })
 }
 
-export function clearManagedOrcadUpdateDeferral(environmentId: string): void {
+export function clearManagedLoftdUpdateDeferral(environmentId: string): void {
   deferrals.delete(environmentId)
 }
 
 /** Forget a deferral once the host's activation moves, since it described a host state that is gone
  *  (builds of one release differ only by an unorderable content hash, #38400), or once its candidate
  *  is the build the host runs, since nothing is left to update. */
-export function currentManagedOrcadUpdateDeferral(
+export function currentManagedLoftdUpdateDeferral(
   environmentId: string,
-  incumbent: OrcadIncumbent
+  incumbent: LoftdIncumbent
 ): RecordedDeferral | null {
   const stored = deferrals.get(environmentId)
   if (!stored) {
@@ -47,7 +47,7 @@ export function currentManagedOrcadUpdateDeferral(
     incumbentAtDeferral.active !== incumbent.active ||
     incumbentAtDeferral.activatedAt !== incumbent.activatedAt
   ) {
-    clearManagedOrcadUpdateDeferral(environmentId)
+    clearManagedLoftdUpdateDeferral(environmentId)
     return null
   }
   return deferral

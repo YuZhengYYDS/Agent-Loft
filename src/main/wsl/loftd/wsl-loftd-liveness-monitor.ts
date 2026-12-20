@@ -1,14 +1,14 @@
-import { wslOrcadVerifyRetryDelayMs } from './wsl-loftd-reconnect-backoff'
-import type { WslOrcadConnection } from './wsl-loftd-connection-types'
+import { wslLoftdVerifyRetryDelayMs } from './wsl-loftd-reconnect-backoff'
+import type { WslLoftdConnection } from './wsl-loftd-connection-types'
 import type {
   Supervised,
   Trigger,
-  WslOrcadLivenessDependencies,
-  WslOrcadTimer
+  WslLoftdLivenessDependencies,
+  WslLoftdTimer
 } from './wsl-loftd-liveness-state'
-import type { WslOrcadWatch } from './wsl-loftd-watch'
+import type { WslLoftdWatch } from './wsl-loftd-watch'
 
-export function defaultSchedule(delayMs: number, task: () => void): WslOrcadTimer {
+export function defaultSchedule(delayMs: number, task: () => void): WslLoftdTimer {
   const timer = setTimeout(task, delayMs)
   timer.unref?.()
   return { cancel: () => clearTimeout(timer) }
@@ -16,7 +16,7 @@ export function defaultSchedule(delayMs: number, task: () => void): WslOrcadTime
 
 /** `onChange(false)` on a real resume only: subscribing reports the current state at once. */
 export function subscribeWake(
-  subscribePower: WslOrcadLivenessDependencies['subscribePower'],
+  subscribePower: WslLoftdLivenessDependencies['subscribePower'],
   onChange: (suspended: boolean) => void
 ): () => void {
   let subscribed = false
@@ -35,7 +35,7 @@ export function subscribeWake(
 /** A backoff wait that `disarm` ends early through `wakeWait`. */
 export function cancellableWait(
   entry: Supervised,
-  schedule: (delayMs: number, task: () => void) => WslOrcadTimer,
+  schedule: (delayMs: number, task: () => void) => WslLoftdTimer,
   delayMs: number
 ): Promise<void> {
   return new Promise<void>((resolve) => {
@@ -48,7 +48,7 @@ export function cancellableWait(
 }
 
 export async function ensureHolderQuietly(
-  ensureHolder: WslOrcadLivenessDependencies['ensureHolder'],
+  ensureHolder: WslLoftdLivenessDependencies['ensureHolder'],
   distro: string
 ): Promise<void> {
   try {
@@ -59,11 +59,11 @@ export async function ensureHolderQuietly(
 }
 
 /** A held watch that proves the port answers for it; a fresh one probes; a retired listener proves nothing. */
-export async function probeOrcadPort(
+export async function probeLoftdPort(
   entry: Supervised,
-  connection: WslOrcadConnection | null,
-  attach: (connection: WslOrcadConnection) => Promise<WslOrcadWatch['signal']>
-): Promise<WslOrcadWatch['signal']> {
+  connection: WslLoftdConnection | null,
+  attach: (connection: WslLoftdConnection) => Promise<WslLoftdWatch['signal']>
+): Promise<WslLoftdWatch['signal']> {
   if (!connection) {
     return 'refused'
   }
@@ -74,17 +74,17 @@ export async function probeOrcadPort(
 export function livenessRunningTarget(
   entry: Supervised,
   trigger: Trigger
-): Parameters<WslOrcadLivenessDependencies['readRunning']>[0] {
+): Parameters<WslLoftdLivenessDependencies['readRunning']>[0] {
   return { distro: entry.distro, trigger, watchProving: entry.watch?.proving() === true }
 }
 
 /** While no watch proves orcad (no desktop socket open), a full verify runs this often instead. */
-export const WSL_ORCAD_IDLE_VERIFY_MS = 30_000
+export const WSL_LOFTD_IDLE_VERIFY_MS = 30_000
 
 /** The next liveness tick: the heartbeat while a watch proves orcad, a sooner full verify while none does. */
 export function scheduleSupervisedHeartbeat(
   entry: Supervised,
-  schedule: (delayMs: number, task: () => void) => WslOrcadTimer,
+  schedule: (delayMs: number, task: () => void) => WslLoftdTimer,
   now: () => number,
   heartbeatMs: number,
   trigger: (trigger: Trigger) => void
@@ -93,7 +93,7 @@ export function scheduleSupervisedHeartbeat(
   entry.lastBeatMs = now()
   const delayMs = entry.watch?.proving()
     ? heartbeatMs
-    : Math.min(heartbeatMs, WSL_ORCAD_IDLE_VERIFY_MS)
+    : Math.min(heartbeatMs, WSL_LOFTD_IDLE_VERIFY_MS)
   entry.timer = schedule(delayMs, () => {
     entry.timer = null
     // Long-overdue ticks imply process/VM suspension; reverify all evidence.
@@ -105,10 +105,10 @@ export function scheduleSupervisedHeartbeat(
 /** Holds a new watch unless a later connect superseded this one or already holds one. */
 export async function attachSupervisedWatch(
   entry: Supervised,
-  openWatch: () => Promise<WslOrcadWatch>,
+  openWatch: () => Promise<WslLoftdWatch>,
   onExit: (code: number | null) => void,
   onIdle: () => void = () => {}
-): Promise<WslOrcadWatch['signal']> {
+): Promise<WslLoftdWatch['signal']> {
   const generation = entry.generation
   const watch = await openWatch()
   if (watch.signal !== 'ready') {
@@ -135,11 +135,11 @@ export async function attachSupervisedWatch(
 
 export function scheduleSupervisedVerify(
   entry: Supervised,
-  schedule: (delayMs: number, task: () => void) => WslOrcadTimer,
+  schedule: (delayMs: number, task: () => void) => WslLoftdTimer,
   verify: () => void
 ): void {
   entry.timer?.cancel()
-  const delayMs = wslOrcadVerifyRetryDelayMs(entry.verifyStreak)
+  const delayMs = wslLoftdVerifyRetryDelayMs(entry.verifyStreak)
   entry.verifyStreak += 1
   entry.timer = schedule(delayMs, () => {
     entry.timer = null

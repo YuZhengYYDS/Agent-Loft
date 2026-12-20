@@ -10,20 +10,20 @@ import {
 import {
   getExecutableAppArgs,
   resolveAppChildCwd,
-  resolveForegroundOrcaExecutable,
+  resolveForegroundLoftExecutable,
   appLaunchEnv
 } from '../loft-app-executable'
 import { RuntimeClientError } from '../connection/types'
-import { canStartOrcaServer } from '../app-launch/serve-app-launcher'
+import { canStartLoftServer } from '../app-launch/serve-app-launcher'
 
 export function canLaunchProfileStateRecovery(): boolean {
-  return canStartOrcaServer(process.env)
+  return canStartLoftServer(process.env)
 }
 
 export async function launchProfileStateRecovery(
   request: ProfileStateRecoveryRequest
 ): Promise<ProfileStateRollbackResult> {
-  const executable = resolveForegroundOrcaExecutable()
+  const executable = resolveForegroundLoftExecutable()
   const userDataPath = realpathSync(request.userDataPath)
   const response = await runProcess({
     program: executable,

@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { ORCA_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadMachineHomeDecision } from './loftd-machine-home'
+import type { LoftdMachineHomeDecision } from './loftd-machine-home'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 import { posixEnvRead } from '../../../shared/loft-env'
 
@@ -12,7 +12,7 @@ const MACHINE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u
 /** Probe line for the hostname section; brackets keep spaces and newlines become spaces, so both are refused. */
 export const ORCAD_MACHINE_NAME_PROBE = `printf '${MACHINE_NAME_PREFIX}[%s]\\n' "$(printf %s "${posixEnvRead(ORCA_MACHINE_NAME_ENV)}" | tr '\\n' ' ')";`
 
-export function parseOrcadMachineNameProbe(lines: readonly string[]): {
+export function parseLoftdMachineNameProbe(lines: readonly string[]): {
   machineName: string | null
 } {
   const value = lines
@@ -29,7 +29,7 @@ export function machineKeyOf(input: string): string {
 }
 
 /** A name always selects the same home, so it never flips with whatever happens to be running. */
-export function namedMachineHome(host: RemoteHostPlatform, name: string): OrcadMachineHomeDecision {
+export function namedMachineHome(host: RemoteHostPlatform, name: string): LoftdMachineHomeDecision {
   if (!MACHINE_NAME.test(name)) {
     throw new Error(
       `${ORCA_MACHINE_NAME_ENV} is set to "${sliceAtCodeUnitLimit(name, 80)}", which Agent Loft can't use. Use 1-64 ` +

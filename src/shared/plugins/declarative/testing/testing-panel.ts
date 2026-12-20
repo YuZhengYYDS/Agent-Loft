@@ -5,8 +5,8 @@ import {
   pluginDeclarativePersistPayloadSchema
 } from '../plugin-declarative-messages'
 import type { PluginDeclarativeNode } from '../plugin-declarative-catalog'
-import { installOrcaDeclarativeRuntime } from '../runtime/loft-module'
-import type { OrcaDeclarativeRuntime, OrcaPanelModule } from '../runtime/declarative-runtime-types'
+import { installLoftDeclarativeRuntime } from '../runtime/loft-module'
+import type { LoftDeclarativeRuntime, LoftPanelModule } from '../runtime/declarative-runtime-types'
 import type { MockHost } from './testing-host'
 import {
   describeQuery,
@@ -59,9 +59,9 @@ const nextTask = (): Promise<void> =>
 
 export async function mountPanel(
   target:
-    | OrcaPanelModule
+    | LoftPanelModule
     | ((props: Record<string, unknown>) => unknown)
-    | Promise<OrcaPanelModule>,
+    | Promise<LoftPanelModule>,
   options: MountOptions
 ) {
   const host = options.host
@@ -142,7 +142,7 @@ export async function mountPanel(
     }
   }
 
-  const runtime: OrcaDeclarativeRuntime = installOrcaDeclarativeRuntime({
+  const runtime: LoftDeclarativeRuntime = installLoftDeclarativeRuntime({
     post,
     awaitHydration: true,
     colorScheme: options.theme ?? 'dark',

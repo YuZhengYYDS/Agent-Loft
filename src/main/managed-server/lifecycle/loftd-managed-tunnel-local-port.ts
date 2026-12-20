@@ -1,9 +1,9 @@
 // A saved tunnel port can become unbindable: a Windows excluded port range or another app's listener.
-import { moveManagedOrcadLocalPort } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
+import { moveManagedLoftdLocalPort } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { getOrcadSshDeployment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { getLoftdSshDeployment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { reserveLocalForwardPort } from '../../ssh/system-transport/forwarding/system-ssh-forward-port-reservation'
-import { notifyManagedOrcadPairingRepaired } from './loftd-managed-pairing-repaired-listener'
+import { notifyManagedLoftdPairingRepaired } from './loftd-managed-pairing-repaired-listener'
 
 // Reservation reports the bind error code as `cause`; Windows excluded ranges answer EACCES.
 const UNBINDABLE_LOCAL_PORT_CODES = new Set<unknown>(['EADDRINUSE', 'EACCES'])
@@ -15,7 +15,7 @@ export async function buildOnBindableLocalPort<T>(
   build: () => Promise<T>
 ): Promise<T> {
   const savedPort = async () =>
-    getOrcadSshDeployment(await resolveEnvironment(userDataPath, environmentId))?.localPort
+    getLoftdSshDeployment(await resolveEnvironment(userDataPath, environmentId))?.localPort
   const saved = await savedPort()
   try {
     return await build()
@@ -37,9 +37,9 @@ export async function buildOnBindableLocalPort<T>(
     console.warn(
       `[ssh] Moving the tunnel to this host’s Orca server from local port ${saved} to ${localPort}: ${error.message}`
     )
-    await moveManagedOrcadLocalPort(userDataPath, environmentId, localPort)
+    await moveManagedLoftdLocalPort(userDataPath, environmentId, localPort)
     // Like a repair, the rebind retires transports and status owners still dialing the old port.
-    await notifyManagedOrcadPairingRepaired(environmentId)
+    await notifyManagedLoftdPairingRepaired(environmentId)
     return build()
   }
 }

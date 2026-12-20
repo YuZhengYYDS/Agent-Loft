@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./session-scanner-loft-journal-worker', async (importOriginal) =>
-  (await import('./session-scanner-loft-journal-worker.test-fixture')).realOrcaJournalWorker(
+  (await import('./session-scanner-loft-journal-worker.test-fixture')).realLoftJournalWorker(
     await importOriginal()
   )
 )
@@ -20,8 +20,8 @@ vi.mock('../opencode/reader-transport/session-scanner-opencode-sqlite-shared-cli
   })
   return { getNativeOpenCodeSqliteClient: async () => client }
 })
-import { disposeRealOrcaJournalWorker } from './session-scanner-loft-journal-worker.test-fixture'
-import { isOrcaJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
+import { disposeRealLoftJournalWorker } from './session-scanner-loft-journal-worker.test-fixture'
+import { isLoftJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
 import Database from '../../../sqlite/sync-database'
 import { antigravitySessionSlotRoots } from '../../../antigravity/antigravity-session-slot-lookup'
 import { antigravitySessionSlotDir } from '../../../antigravity/antigravity-session-store'
@@ -97,7 +97,7 @@ describe('Orca journal discovery for isolated-slot Antigravity chats', () => {
     await rm(root, { recursive: true, force: true })
   })
 
-  afterAll(disposeRealOrcaJournalWorker)
+  afterAll(disposeRealLoftJournalWorker)
 
   async function withSearchStore(
     name: string,
@@ -150,7 +150,7 @@ describe('Orca journal discovery for isolated-slot Antigravity chats', () => {
       worktreePath,
       'agy-cli-2'
     )
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.loftJournalDbPath, [
       {
         record: slotChat,
         lastActivityAt: 1_775_000_200_000,
@@ -180,7 +180,7 @@ describe('Orca journal discovery for isolated-slot Antigravity chats', () => {
       'agy-slot-native-1',
       'agy-cli-2'
     ])
-    expect(isOrcaJournalSessionPath(listed.sessions[0]!.filePath)).toBe(true)
+    expect(isLoftJournalSessionPath(listed.sessions[0]!.filePath)).toBe(true)
     expect(listed.sessions[0]!.structuredSession).toEqual({
       sessionId: slotChat.sessionId,
       workspaceId: slotChat.location.workspaceId
@@ -226,7 +226,7 @@ describe('Orca journal discovery for isolated-slot Antigravity chats', () => {
         { itemId: `m-${offsetSec}`, ordinal: 1, role: 'user' as const, text: `Turn ${offsetSec}` }
       ]
     }))
-    seedJournalDb(roots.orcaJournalDbPath, journalChats)
+    seedJournalDb(roots.loftJournalDbPath, journalChats)
     installChats(journalChats.map((chat) => chat.record))
 
     // Older journal chats must not inherit journal-300's recency and crowd ext-200 out of the slice.
@@ -259,7 +259,7 @@ describe('Orca journal discovery for isolated-slot Antigravity chats', () => {
       join(root, 'repo-agy-pre-slot'),
       'agy-pre-slot'
     )
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.loftJournalDbPath, [
       {
         record: preSlotChat,
         lastActivityAt: baseTime + 10_000,
@@ -318,13 +318,13 @@ describe('Orca journal discovery for isolated-slot Antigravity chats', () => {
     const seed = async (nativeId: string | null, text: string, seq: number) => {
       const base = antigravityChat(chatId, cwd, nativeId ?? 'conv-before')
       const record = nativeId ? base : { ...base, providerHandleChain: [] }
-      await rm(roots.orcaJournalDbPath, { force: true })
+      await rm(roots.loftJournalDbPath, { force: true })
       const msg = { itemId: `m${seq}`, ordinal: seq, role: 'user' as const, text }
-      seedJournalDb(roots.orcaJournalDbPath, [
+      seedJournalDb(roots.loftJournalDbPath, [
         { record, lastActivityAt: t + seq * 10_000, lastSequence: seq, messages: [msg] }
       ])
       if (!nativeId) {
-        const jdb = new Database(roots.orcaJournalDbPath)
+        const jdb = new Database(roots.loftJournalDbPath)
         jdb
           .prepare(
             "INSERT INTO journal_items(session_id, epoch, item_id, ordinal, revision, sequence, sequence_index, owner_fence, hidden, root, kind, context_clear, payload_json) VALUES (?, 'epoch-1', 'c1', 2, 1, 2, 0, 1, 0, 1, 'status', 1, '{}')"

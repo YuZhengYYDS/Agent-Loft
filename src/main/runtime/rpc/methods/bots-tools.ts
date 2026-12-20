@@ -52,8 +52,8 @@ import { readBotToolDetails, resolveBotToolInput } from '../../../bots/bot-tool-
 import { claudeConfigDirEnvPatch } from '../../../claude/structured/launch/claude-config-dir-pin'
 import { structuredAgentHostLaunchSources } from '../../agent-session/launch/structured-agent-launch-support'
 import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
-import type { OrcaRuntimeService } from '../../loft-runtime'
-import { appendOrcaChatCard } from '../../loft-chat-card'
+import type { LoftRuntimeService } from '../../loft-runtime'
+import { appendLoftChatCard } from '../../loft-chat-card'
 import { defineMethod, sharedByBot, InvalidArgumentError } from '../core'
 import { refuseFromLook, targetBot } from './bots-tools-target'
 import { problemsClient } from './problems-client'
@@ -62,7 +62,7 @@ const botToolSignInFolder = (botId: string): string =>
   join(getProfileUserDataPath(), 'bot-tool-sign-in', botId)
 
 /** The bot's tools on this host, with the agent CLI and account its next turn runs for Claude Code and Codex. */
-export async function botToolsHome(rt: OrcaRuntimeService, bot: Bot, agent = bot.agent) {
+export async function botToolsHome(rt: LoftRuntimeService, bot: Bot, agent = bot.agent) {
   const bots = rt.bots.list()
   const current = bots.find((entry) => entry.id === bot.id)
   return toolsHomeFor(rt, agent, {
@@ -80,7 +80,7 @@ export async function botToolsHome(rt: OrcaRuntimeService, bot: Bot, agent = bot
 
 /** A tools folder with the agent CLI and account a new chat runs for Claude Code and Codex. */
 export async function toolsHomeFor(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   agent: BotAgent,
   folder: BotToolsFolder
 ): Promise<BotToolsHome> {
@@ -111,13 +111,13 @@ export async function toolsHomeFor(
   }
 }
 
-const scrubs = new WeakMap<OrcaRuntimeService, ClaudeMirrorScrubs>()
+const scrubs = new WeakMap<LoftRuntimeService, ClaudeMirrorScrubs>()
 
 /**
  * Moves saved values an older Orca left in the bot's tools file, and in the Claude config of the
  * account its CLI runs on now, to the credential store; throws when that can't be done.
  */
-export async function scrubBotToolSecrets(rt: OrcaRuntimeService, bot: Bot, agent = bot.agent) {
+export async function scrubBotToolSecrets(rt: LoftRuntimeService, bot: Bot, agent = bot.agent) {
   await readBotToolServers(botHomeFolder(bot))
   if (agent !== 'claude' || !existsSync(botToolSignInFolder(bot.id))) {
     return
@@ -131,7 +131,7 @@ export async function scrubBotToolSecrets(rt: OrcaRuntimeService, bot: Bot, agen
 }
 
 /** Signs a bot's tools out before the bot is deleted; a CLI that can't run doesn't stop the delete. */
-export async function forgetDeletedBotTools(runtime: OrcaRuntimeService, bot: Bot): Promise<void> {
+export async function forgetDeletedBotTools(runtime: LoftRuntimeService, bot: Bot): Promise<void> {
   const warn = (message: string) => (error: unknown) => console.warn(message, error)
   forgetBotToolSignIns(bot.id)
   forgetBotToolsEpoch(botHomeFolder(bot))
@@ -218,7 +218,7 @@ export const BOT_TOOLS_METHODS = [
       const caller = context.pairedDeviceId === undefined ? params.callerSessionId : undefined
       if (caller) {
         const { name, detail, remote } = tool
-        appendOrcaChatCard(
+        appendLoftChatCard(
           caller,
           {
             kind: 'tool-added',

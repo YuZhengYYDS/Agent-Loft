@@ -1,10 +1,10 @@
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import { rendererSerializerReadiness } from './serializer-state'
 import { buildFreshShellViewportSequence } from '../../../../shared/terminal/viewport/terminal-fresh-shell-viewport'
 
 export function seedHeadlessTerminalFromSpawnResult(
-  runtime: OrcaRuntimeService | undefined,
+  runtime: LoftRuntimeService | undefined,
   result: PtySpawnResult
 ): void {
   if (!runtime || (result.isReattach === true && rendererSerializerReadiness.has(result.id))) {

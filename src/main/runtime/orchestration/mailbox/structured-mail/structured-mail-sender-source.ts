@@ -19,7 +19,7 @@ import type { WorkerIdentity } from '../../workers/identity/worker-identity'
 import type { BotItemOwner } from '../../../../../shared/bots/bot-item-owner'
 import {
   createRunSenderCache,
-  orcaStartOutcome,
+  loftStartOutcome,
   recordedWorker,
   reportFact,
   type MailSourceMessage,
@@ -110,12 +110,12 @@ export function structuredMailBatchSource(input: StructuredMailSourceInput): {
       party: AgentMessageSender['party'],
       { message, report, recorded }: GroupEntry
     ): Lineage | undefined => {
-      const startOutcome = orcaStartOutcome(message, recorded)
+      const startOutcome = loftStartOutcome(message, recorded)
       // Every varying evidence field is keyed so repeated members reuse the first lookup.
       const key = JSON.stringify([
         party.address,
         party.terminalHandle,
-        party.orcaSessionId,
+        party.loftSessionId,
         input.mailboxHandle,
         input.dispatchId,
         message.run_id,
@@ -181,7 +181,7 @@ export function structuredMailBatchSource(input: StructuredMailSourceInput): {
       runCache.isRunAddress &&
       !accepted &&
       !guardedAnswer &&
-      (sender.party.terminalHandle !== null || sender.party.orcaSessionId !== null)
+      (sender.party.terminalHandle !== null || sender.party.loftSessionId !== null)
     const afterRunBinding = (createdAt: string | undefined): boolean =>
       runCache.afterRunBinding(createdAt, oldestBoundCoordinator, oldestUtc)
     const memberSenders = new Map<string, AgentMessageSender>()

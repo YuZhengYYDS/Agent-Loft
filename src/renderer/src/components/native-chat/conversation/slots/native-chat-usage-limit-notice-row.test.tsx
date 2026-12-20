@@ -19,8 +19,8 @@ import {
 import { nativeChatSlotCopyText } from '../../messages/actions/native-chat-message-copy-text'
 import { NativeChatNoticeRow } from '../../messages/notices/NativeChatNoticeRow'
 import {
-  NativeChatOrcaStopContext,
-  type NativeChatOrcaStopView
+  NativeChatLoftStopContext,
+  type NativeChatLoftStopView
 } from '../../messages/notices/native-chat-loft-stop-context'
 import {
   NativeChatAntigravityAuthContext,
@@ -93,8 +93,8 @@ const quotaRow = (turnItemId: string): AgentJournalRenderItem =>
 function stopView(
   items: readonly AgentJournalRenderItem[],
   submissions: readonly AgentJournalCardSubmission[],
-  override?: Partial<NativeChatOrcaStopView>
-): NativeChatOrcaStopView {
+  override?: Partial<NativeChatLoftStopView>
+): NativeChatLoftStopView {
   const usageLimitCut = latestUnresolvedNativeChatUsageLimitCut(items, submissions)
   return {
     hostLabel: null,
@@ -117,7 +117,7 @@ function transcript(
 ): { docked: string | null; rows: { id: string; shown: string; copied: string | null }[] } {
   const view = stopView(items, submissions)
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <NativeChatOrcaStopContext.Provider value={view}>{children}</NativeChatOrcaStopContext.Provider>
+    <NativeChatLoftStopContext.Provider value={view}>{children}</NativeChatLoftStopContext.Provider>
   )
   const messages = items.flatMap((entry): NativeChatMessage[] =>
     entry.body.kind === 'status'
@@ -270,16 +270,16 @@ describe('pure usage-limit notice rows in the main transcript', () => {
     })
     const countRecovery = (
       method: 'oauth-personal' | 'agent-platform',
-      overrideView: Partial<NativeChatOrcaStopView> = {},
+      overrideView: Partial<NativeChatLoftStopView> = {},
       entries: readonly AgentJournalRenderItem[] = items
     ) => {
       const auth = makeAuth(method)
       const view = stopView(entries, [], overrideView)
       const wrapper = ({ children }: { children: ReactNode }) => (
         <NativeChatAntigravityAuthContext.Provider value={auth}>
-          <NativeChatOrcaStopContext.Provider value={view}>
+          <NativeChatLoftStopContext.Provider value={view}>
             {children}
-          </NativeChatOrcaStopContext.Provider>
+          </NativeChatLoftStopContext.Provider>
         </NativeChatAntigravityAuthContext.Provider>
       )
       const messages = entries.flatMap((entry): NativeChatMessage[] =>
@@ -377,9 +377,9 @@ describe('pure usage-limit notice rows in the main transcript', () => {
       function ClockWrapper({ children }: { children: ReactNode }) {
         return (
           <NativeChatAntigravityAuthContext.Provider value={auth}>
-            <NativeChatOrcaStopContext.Provider value={view}>
+            <NativeChatLoftStopContext.Provider value={view}>
               {children}
-            </NativeChatOrcaStopContext.Provider>
+            </NativeChatLoftStopContext.Provider>
           </NativeChatAntigravityAuthContext.Provider>
         )
       }
@@ -478,10 +478,10 @@ describe('pure usage-limit notice rows in the main transcript', () => {
       const auth = makeUiAuth()
       const blockedView = stopView(items, [], { usageLimitContinueAt: FUTURE_RESET })
       const freedView = stopView(items, [], { usageLimitContinueAt: BASE })
-      const renderPair = (view: NativeChatOrcaStopView) => (
+      const renderPair = (view: NativeChatLoftStopView) => (
         <TooltipProvider>
           <NativeChatAntigravityAuthContext.Provider value={auth}>
-            <NativeChatOrcaStopContext.Provider value={view}>
+            <NativeChatLoftStopContext.Provider value={view}>
               <NativeChatNoticeAuthRecovery block={block} agentName="Antigravity" standalone />
               <NativeChatUsageLimitCard
                 block={block}
@@ -489,7 +489,7 @@ describe('pure usage-limit notice rows in the main transcript', () => {
                 agentName="Antigravity"
                 onSummary={() => {}}
               />
-            </NativeChatOrcaStopContext.Provider>
+            </NativeChatLoftStopContext.Provider>
           </NativeChatAntigravityAuthContext.Provider>
         </TooltipProvider>
       )

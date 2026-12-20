@@ -1,18 +1,18 @@
 import { UPSTREAM_VERSION } from '../../../shared/loft-build'
 import type { ManagedServerUpdateDeps } from './managed-server-update-check'
-import { autoUpdateManagedOrcadEnvironment } from '../../managed-server/lifecycle/loftd-managed-auto-update'
-import { requireManagedOrcadTargetStore } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
+import { autoUpdateManagedLoftdEnvironment } from '../../managed-server/lifecycle/loftd-managed-auto-update'
+import { requireManagedLoftdTargetStore } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
 import {
-  orcadUpdateFailedThisLaunch,
-  recordOrcadUpdateFailedThisLaunch
+  loftdUpdateFailedThisLaunch,
+  recordLoftdUpdateFailedThisLaunch
 } from '../../managed-server/lifecycle/loftd-managed-update-failure-memory'
 
 export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpdateDeps {
-  const registry = requireManagedOrcadTargetStore()
+  const registry = requireManagedLoftdTargetStore()
   const appVersion = UPSTREAM_VERSION
   return {
     autoUpdate: async (environmentId, options) =>
-      await autoUpdateManagedOrcadEnvironment(userDataPath, {
+      await autoUpdateManagedLoftdEnvironment(userDataPath, {
         environmentId,
         appVersion,
         ...options
@@ -23,9 +23,9 @@ export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpda
       return failure?.appVersion === appVersion ? failure.reason : null
     },
     // Only attempted failures suppress retry; keep launch-only state out of peer-published SshTarget.
-    failedThisLaunch: (target) => orcadUpdateFailedThisLaunch({ kind: 'ssh', id: target.id }),
+    failedThisLaunch: (target) => loftdUpdateFailedThisLaunch({ kind: 'ssh', id: target.id }),
     recordUpdateFailure: (target, reason) => {
-      recordOrcadUpdateFailedThisLaunch(
+      recordLoftdUpdateFailedThisLaunch(
         { kind: 'ssh', id: target.id },
         { code: 'orcad_update_failed', reason }
       )

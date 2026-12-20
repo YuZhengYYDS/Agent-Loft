@@ -1,8 +1,8 @@
 import type {
-  FindOrcaProfileProjectsByPathArgs,
-  FindOrcaProfileProjectsByPathResult
+  FindLoftProfileProjectsByPathArgs,
+  FindLoftProfileProjectsByPathResult
 } from '../../../shared/loft-profiles/loft-profiles'
-import { getOrcaProfileListState } from '../profile-index-store'
+import { getLoftProfileListState } from '../profile-index-store'
 import { readProfileState } from '../project-transfer/profile-project-state-file'
 import { repoPhysicalKey } from '../project-transfer/profile-project-worktree-identity'
 
@@ -11,10 +11,10 @@ function cleanOptionalString(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null
 }
 
-export function findOrcaProfileProjectsByPath(
-  args: FindOrcaProfileProjectsByPathArgs,
+export function findLoftProfileProjectsByPath(
+  args: FindLoftProfileProjectsByPathArgs,
   userDataPath: string
-): FindOrcaProfileProjectsByPathResult {
+): FindLoftProfileProjectsByPathResult {
   const path = args.path.trim()
   if (!path) {
     throw new Error('invalid_orca_profile_project_path')
@@ -26,9 +26,9 @@ export function findOrcaProfileProjectsByPath(
     connectionId: cleanOptionalString(args.connectionId),
     executionHostId: args.executionHostId ?? undefined
   })
-  const projects: FindOrcaProfileProjectsByPathResult['projects'] = []
+  const projects: FindLoftProfileProjectsByPathResult['projects'] = []
 
-  for (const profile of getOrcaProfileListState(userDataPath).profiles) {
+  for (const profile of getLoftProfileListState(userDataPath).profiles) {
     if (profile.id === excludeProfileId) {
       continue
     }

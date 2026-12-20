@@ -33,7 +33,7 @@ const schemaCache = createJsonSchemaCache(
 
 export function connectJsonSchemaWorker(worker: Worker): Worker {
   worker.addEventListener('message', (event: MessageEvent) => {
-    if (event.data?.orcaJsonSchema !== 'request') {
+    if (event.data?.loftJsonSchema !== 'request') {
       return
     }
     event.stopImmediatePropagation()
@@ -42,10 +42,10 @@ export function connectJsonSchemaWorker(worker: Worker): Worker {
       return
     }
     void schemaCache.read(uri).then(
-      (content) => worker.postMessage({ orcaJsonSchema: 'response', id, content }),
+      (content) => worker.postMessage({ loftJsonSchema: 'response', id, content }),
       (error: unknown) =>
         worker.postMessage({
-          orcaJsonSchema: 'response',
+          loftJsonSchema: 'response',
           id,
           error: error instanceof Error ? error.message : 'Unable to load JSON schema'
         })

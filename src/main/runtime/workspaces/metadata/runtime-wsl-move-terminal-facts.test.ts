@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { getDefaultWorkspaceSession } from '../../../../shared/loft-profiles/constants'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import {
@@ -54,7 +54,7 @@ function relaunchedRuntime(
     }
   }
   const workspace = storeFolderWorkspace({ id: 'ws', projectGroupId: 'group', folderPath: folder })
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LoftRuntimeService(
     withDurableRuntimeStore(
       partialRuntimeStore({
         getFolderWorkspaces: () => [workspace],
@@ -74,7 +74,7 @@ function relaunchedRuntime(
   return runtime
 }
 
-const livePtyIds = (runtime: OrcaRuntimeService): string[] =>
+const livePtyIds = (runtime: LoftRuntimeService): string[] =>
   runtime.listWslMoveLiveTerminals([WORKSPACE]).map((terminal) => terminal.ptyId)
 
 describe("a WSL move's terminal census", () => {

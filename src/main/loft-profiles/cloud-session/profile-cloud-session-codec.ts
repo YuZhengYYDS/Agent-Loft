@@ -2,10 +2,10 @@ import { agentCliPolicyModeSchema } from '../../../shared/loft-profiles/loft-clo
 import { getSecretStore, type SecretStore } from '../../../shared/secure-storage/secret-store'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-import { allowsPlaintextOrcaCloudSession } from '../cloud-auth/profile-cloud-auth-config'
+import { allowsPlaintextLoftCloudSession } from '../cloud-auth/profile-cloud-auth-config'
 import { localWarning } from '../../host/local-vault'
-import type { OrcaCloudSession, OrcaCloudSessionReadResult } from './profile-cloud-session-store'
-import type { OrcaCloudOrgSummary } from '../../../shared/loft-profiles/loft-profiles'
+import type { LoftCloudSession, LoftCloudSessionReadResult } from './profile-cloud-session-store'
+import type { LoftCloudOrgSummary } from '../../../shared/loft-profiles/loft-profiles'
 import { LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT } from '../../../shared/legacy/orca-persisted-names'
 
 // orcad's host-key seal gets its own tag so a data folder shared with a desktop fails clearly, not as a decrypt error.
@@ -29,18 +29,18 @@ export type PersistedPlaintextSession = {
   version: 1
   format: 'dev-plaintext-v1'
   savedAt: number
-  session: OrcaCloudSession
+  session: LoftCloudSession
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
+function isLoftCloudSession(value: unknown): value is LoftCloudSession {
   if (!isObject(value) || !isObject(value.capabilities) || !isObject(value.capabilities.flags)) {
     return false
   }
-  if (value.organizations !== undefined && !isOrcaCloudOrganizations(value.organizations)) {
+  if (value.organizations !== undefined && !isLoftCloudOrganizations(value.organizations)) {
     return false
   }
   if (
@@ -86,7 +86,7 @@ function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
   )
 }
 
-function isOrcaCloudOrganizations(value: unknown): value is OrcaCloudOrgSummary[] {
+function isLoftCloudOrganizations(value: unknown): value is LoftCloudOrgSummary[] {
   if (!Array.isArray(value)) {
     return false
   }
@@ -104,7 +104,7 @@ function isOrcaCloudOrganizations(value: unknown): value is OrcaCloudOrgSummary[
   })
 }
 
-export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSessionReadResult {
+export function decodeStoredLoftCloudSession(contents: string): LoftCloudSessionReadResult {
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   const parsed: unknown = JSON.parse(contents)
   if (!isObject(parsed) || parsed.version !== 1) {
@@ -160,7 +160,7 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
     }
     const decrypted = secrets.decryptString(Buffer.from(parsed.ciphertext, 'base64'))
     const session: unknown = JSON.parse(decrypted)
-    if (!isOrcaCloudSession(session)) {
+    if (!isLoftCloudSession(session)) {
       return {
         status: 'decrypt-failed',
         persistence: 'none',
@@ -172,8 +172,8 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
     }
     return { status: 'found', session, persistence: 'encrypted' }
   }
-  if (parsed.format === 'dev-plaintext-v1' && allowsPlaintextOrcaCloudSession()) {
-    if (!isOrcaCloudSession(parsed.session)) {
+  if (parsed.format === 'dev-plaintext-v1' && allowsPlaintextLoftCloudSession()) {
+    if (!isLoftCloudSession(parsed.session)) {
       return {
         status: 'decrypt-failed',
         persistence: 'none',

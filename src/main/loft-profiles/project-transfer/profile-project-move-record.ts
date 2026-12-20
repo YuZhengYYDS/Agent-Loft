@@ -5,7 +5,7 @@ import {
   hashProfileStatePayload as hashProfileStateJson,
   isRecord
 } from '../../persistence/profile-state/documents/profile-state-document-validation'
-import { getOrcaProfileMoveIntentDirectory } from '../profile-storage-paths'
+import { getLoftProfileMoveIntentDirectory } from '../profile-storage-paths'
 import {
   validateProfileProjectDomainChanges,
   type ProfileProjectDomainChanges
@@ -55,7 +55,7 @@ export function profileHasPendingProjectMove(profileId: string, userDataPath: st
 export function readPendingProfileProjectMoveIntents(
   userDataPath: string
 ): ProfileProjectMoveIntent[] {
-  const directory = getOrcaProfileMoveIntentDirectory(userDataPath)
+  const directory = getLoftProfileMoveIntentDirectory(userDataPath)
   return existsSync(directory)
     ? readdirSync(directory)
         .filter((file) => INTENT_FILE_PATTERN.test(file))
@@ -67,7 +67,7 @@ export function profileProjectMoveIntentPath(userDataPath: string, intentId: str
   if (!/^[0-9a-f-]{36}$/.test(intentId)) {
     throw new Error('Invalid profile move intent ID')
   }
-  return join(getOrcaProfileMoveIntentDirectory(userDataPath), `${intentId}.json`)
+  return join(getLoftProfileMoveIntentDirectory(userDataPath), `${intentId}.json`)
 }
 
 function readProfileProjectMoveIntent(path: string): ProfileProjectMoveIntent {

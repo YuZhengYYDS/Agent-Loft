@@ -150,7 +150,7 @@ export async function signInOnHost(
       view.authorizationUrl,
       pending.controller.signal,
       {
-        onOpenedInOrca: (page) => {
+        onOpenedInLoft: (page) => {
           openedPage = page
         }
       }

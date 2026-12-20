@@ -1,4 +1,4 @@
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import type {
   WslHostAddStage,
   WslHostUpdateIntent,
@@ -10,7 +10,7 @@ import type { WslLivenessUnverifiableReason } from './wsl-loftd-liveness-verdict
 import type { InstallLockWait } from '../../managed-server/install/remote-install-lock'
 
 /** C7 publishes terminal verdicts proven by the distro; null leaves ownership to orcad, whose reconnect census reports surviving daemon sessions. */
-export type WslOrcadConnectionStatus =
+export type WslLoftdConnectionStatus =
   | {
       state: 'connecting'
       /** Another install holds this server version's install lock. */
@@ -19,7 +19,7 @@ export type WslOrcadConnectionStatus =
        *  forwards it as add progress only for a distro that is not a host yet. */
       addStage?: WslHostAddStage
     }
-  | { state: 'ready'; census: OrcadTerminalCensus | null }
+  | { state: 'ready'; census: LoftdTerminalCensus | null }
   | {
       state: 'reconnecting'
       reason: 'orcad-exited' | 'distro-restarted' | 'distro-stopped' | 'census'
@@ -56,7 +56,7 @@ export type WslOrcadConnectionStatus =
 export function wslConnectingStatus(
   wait: InstallLockWait | null,
   addStage?: WslHostAddStage
-): WslOrcadConnectionStatus {
+): WslLoftdConnectionStatus {
   return {
     state: 'connecting',
     ...(wait ? { installLockWait: wait } : {}),
@@ -65,7 +65,7 @@ export function wslConnectingStatus(
 }
 
 /** An Add's lock waits and steps, each published with the other's latest; a null wait (lock taken) clears it. */
-export function wslAddProgressReporter(publish: (status: WslOrcadConnectionStatus) => void): {
+export function wslAddProgressReporter(publish: (status: WslLoftdConnectionStatus) => void): {
   onInstallLockWait: (wait: InstallLockWait | null) => void
   onStage: (stage: WslHostAddStage) => void
 } {
@@ -84,7 +84,7 @@ export function wslAddProgressReporter(publish: (status: WslOrcadConnectionStatu
 }
 
 /** What a user-initiated connect asks of the host's update. */
-export type WslOrcadConnectIntent = {
+export type WslLoftdConnectIntent = {
   intent?: WslHostUpdateIntent
   /** Update past live terminals, pinned to the build the user saw deferred. */
   pastLiveTerminals?: WslHostPastLiveTerminals
@@ -106,7 +106,7 @@ export type WslOrcadConnectIntent = {
 export function wslConnectFailedStatus(
   reason: string,
   deferral: WslHostDeferredUpdate | null
-): WslOrcadConnectionStatus {
+): WslLoftdConnectionStatus {
   if (!deferral) {
     return { state: 'failed', reason, terminals: 'unverifiable' }
   }

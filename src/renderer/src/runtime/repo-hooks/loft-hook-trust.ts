@@ -1,6 +1,6 @@
-import { bytesToHex, hashOrcaHookContent } from '../../../../shared/hashing/loft-hook-content-hash'
+import { bytesToHex, hashLoftHookContent } from '../../../../shared/hashing/loft-hook-content-hash'
 
-export async function hashOrcaHookScript(content: string): Promise<string> {
+export async function hashLoftHookScript(content: string): Promise<string> {
   const normalized = content.trim()
   const bytes = new TextEncoder().encode(normalized)
   // Why: crypto.subtle is undefined in non-secure browser contexts (LAN web
@@ -14,5 +14,5 @@ export async function hashOrcaHookScript(content: string): Promise<string> {
     const digest = await subtle.digest('SHA-256', bytes)
     return bytesToHex(new Uint8Array(digest))
   }
-  return hashOrcaHookContent(content)
+  return hashLoftHookContent(content)
 }

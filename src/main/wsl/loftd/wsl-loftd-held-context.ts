@@ -1,5 +1,5 @@
-import { resolveOrcadRemoteContext } from '../../managed-server/install/loftd-remote-context'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
+import { resolveLoftdRemoteContext } from '../../managed-server/install/loftd-remote-context'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
   remoteHostPlatformFromUnameProbe,
@@ -10,9 +10,9 @@ import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platfo
 import { LINUX_LIBC_FIRST_PROBE } from '../../node-runtime/linux-libc-probe'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { refuseMissingWslDistro, WslDistroVersion1Error } from '../discovery/wsl-distro-unsupported'
-import type { WslOrcadHostTarget } from './wsl-loftd-host-target'
-import { createWslOrcadConnectStateReader } from './wsl-loftd-connect-state-snapshot'
-import type { WslOrcadDeployOptions } from './wsl-loftd-launch-contract'
+import type { WslLoftdHostTarget } from './wsl-loftd-host-target'
+import { createWslLoftdConnectStateReader } from './wsl-loftd-connect-state-snapshot'
+import type { WslLoftdDeployOptions } from './wsl-loftd-launch-contract'
 import { pinnedWslHostLinuxUser } from './wsl-loftd-host-user'
 import {
   readWslAccountFacts,
@@ -109,10 +109,10 @@ export function isWsl1KernelRelease(release: string): boolean {
  */
 export async function holdWslDistroWithContext(
   name: string,
-  target: WslOrcadHostTarget,
-  conn: OrcadHostTransport,
+  target: WslLoftdHostTarget,
+  conn: LoftdHostTransport,
   holder: WslDistroHolder,
-  { signal, pairedOffer }: Pick<WslOrcadDeployOptions, 'signal' | 'pairedOffer'>
+  { signal, pairedOffer }: Pick<WslLoftdDeployOptions, 'signal' | 'pairedOffer'>
 ) {
   // One exec for the kernel, the login home and the platform the context would probe one by one.
   const facts: WslHostFacts = readWslHostFacts(
@@ -135,14 +135,14 @@ export async function holdWslDistroWithContext(
   }
   const stopProbes = (): void => probes.abort(signal?.reason)
   signal?.addEventListener('abort', stopProbes, { once: true })
-  const connectState = createWslOrcadConnectStateReader()
+  const connectState = createWslLoftdConnectStateReader()
   try {
     const [held, context, defaultLinuxUser] = await Promise.all([
       holder.ensureHeld(name).catch((error: unknown) => {
         probes.abort(error)
         throw error
       }),
-      resolveOrcadRemoteContext(target, conn, probes.signal, facts.platform, {
+      resolveLoftdRemoteContext(target, conn, probes.signal, facts.platform, {
         loginHome: facts.loginHome,
         readActivationRecord: connectState.readActivationRecord,
         // Only with a proven platform: the libc answer belongs to the same host shape.

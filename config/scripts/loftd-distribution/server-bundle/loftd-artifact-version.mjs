@@ -4,25 +4,25 @@ import { join } from 'node:path'
 import {
   ORCAD_MOBILE_WEB_MANIFEST,
   ORCAD_VERSION,
-  orcadArtifactFilenames
+  loftdArtifactFilenames
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
-import { orcadStandaloneArtifactFilenames } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts.ts'
-import { readOrcadMobileWebAssetFilenames } from './loftd-mobile-web-bundle.mjs'
+import { loftdStandaloneArtifactFilenames } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts.ts'
+import { readLoftdMobileWebAssetFilenames } from './loftd-mobile-web-bundle.mjs'
 
 /** The runtime enters through `.runtime-node`'s executableSha256 string, never its bytes (design D2). */
-export function computeOrcadFullVersion(
+export function computeLoftdFullVersion(
   artifactDir,
   { target, agentBrowserFilename, standalone = false }
 ) {
   const hash = createHash('sha256')
   const filenames = standalone
-    ? orcadStandaloneArtifactFilenames(
+    ? loftdStandaloneArtifactFilenames(
         target,
         existsSync(join(artifactDir, ORCAD_MOBILE_WEB_MANIFEST))
-          ? readOrcadMobileWebAssetFilenames(artifactDir)
+          ? readLoftdMobileWebAssetFilenames(artifactDir)
           : null
       )
-    : orcadArtifactFilenames(target, readOrcadMobileWebAssetFilenames(artifactDir))
+    : loftdArtifactFilenames(target, readLoftdMobileWebAssetFilenames(artifactDir))
   for (const filename of filenames) {
     const artifactPath = join(artifactDir, filename)
     if (!existsSync(artifactPath)) {

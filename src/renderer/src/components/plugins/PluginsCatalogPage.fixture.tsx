@@ -211,7 +211,7 @@ function themeRelease(index: number): PluginMarketplaceHostListing['release'] {
     commit: 'd'.repeat(40),
     contentHash: 'e'.repeat(64),
     execution: 'data',
-    minimumOrca: '1.4.0',
+    minimumLoft: '1.4.0',
     themePreview: [
       {
         label: 'Dark',

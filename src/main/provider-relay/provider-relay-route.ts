@@ -1,5 +1,5 @@
 import type { DaemonClient } from '../daemon/transport/client/daemon-client'
-import { orcadProviderSpawnAdmission } from '../loftd/host-lifecycle/managed-stop/loftd-stop-terminal-admission'
+import { loftdProviderSpawnAdmission } from '../loftd/host-lifecycle/managed-stop/loftd-stop-terminal-admission'
 import type { ManagedProviderProcess } from '../provider-process/managed-provider-process'
 import { awaitProviderChildSpawn } from '../provider-process/provider-child'
 import { listKeptProviderRelays, providerRelayMayKeep } from './provider-relay-launch-inventory'
@@ -15,7 +15,7 @@ export type ProviderRelayRoute = {
   /** The user's native-chat idle stop, read at each attach and detach. */
   idleStopMs: () => number | null
   /** The daemon start is a newer Orca's that this app couldn't connect to (it only relays chats). */
-  heldByNewerOrca?: (daemonInstance: string) => boolean
+  heldByNewerLoft?: (daemonInstance: string) => boolean
   /** Host compositions opt in when they install their route. */
   admitSpawn?: () => Promise<() => void>
 }
@@ -44,7 +44,7 @@ export function providerRelayMayKeepChat(provider: string, ownerOnLocalHost: boo
 }
 
 export function directProviderSpawnAdmission(): (() => Promise<() => void>) | undefined {
-  return route?.admitSpawn ?? orcadProviderSpawnAdmission()
+  return route?.admitSpawn ?? loftdProviderSpawnAdmission()
 }
 
 export async function withRelaySpawnAdmission<T>(

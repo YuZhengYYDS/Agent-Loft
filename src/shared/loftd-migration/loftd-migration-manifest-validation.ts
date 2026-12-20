@@ -1,9 +1,9 @@
 import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-types'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationImportReceipt,
-  OrcadMigrationManifest,
-  OrcadMigrationManifestSource
+  LoftdMigrationCatalogPayload,
+  LoftdMigrationImportReceipt,
+  LoftdMigrationManifest,
+  LoftdMigrationManifestSource
 } from './loftd-migration-manifest'
 import {
   assertLocalWslScopeMatchesPayload,
@@ -12,8 +12,8 @@ import {
 import type { ProjectGroup } from '../project/groups/project-group-types'
 import type { Repo } from '../repository/repo-types'
 import {
-  MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
-  MAX_ORCAD_MIGRATION_REPOSITORIES,
+  MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES,
+  MAX_LOFTD_MIGRATION_REPOSITORIES,
   assertUniqueIds,
   boundedArray,
   boundedStringArray,
@@ -23,34 +23,34 @@ import {
   requiredString
 } from './loftd-migration-manifest-fields'
 import {
-  assertOrcadMigrationDormantStateReferences,
-  parseOrcadMigrationDormantState
+  assertLoftdMigrationDormantStateReferences,
+  parseLoftdMigrationDormantState
 } from './loftd-migration-dormant-state-validation'
 
-export { MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES, MAX_ORCAD_MIGRATION_REPOSITORIES }
-export const ORCAD_MIGRATION_MANIFEST_VERSION = 1 as const
-export type OrcadMigrationManifestVersion = typeof ORCAD_MIGRATION_MANIFEST_VERSION
-export const MAX_ORCAD_MIGRATION_MANIFEST_BYTES = 768 * 1024
-export const MAX_ORCAD_MIGRATION_PROJECT_GROUPS = 4_096
-export const MAX_ORCAD_MIGRATION_IMPORT_RECEIPTS = 64
+export { MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES, MAX_LOFTD_MIGRATION_REPOSITORIES }
+export const LOFTD_MIGRATION_MANIFEST_VERSION = 1 as const
+export type LoftdMigrationManifestVersion = typeof LOFTD_MIGRATION_MANIFEST_VERSION
+export const MAX_LOFTD_MIGRATION_MANIFEST_BYTES = 768 * 1024
+export const MAX_LOFTD_MIGRATION_PROJECT_GROUPS = 4_096
+export const MAX_LOFTD_MIGRATION_IMPORT_RECEIPTS = 64
 
-export function parseOrcadMigrationManifest(value: unknown): OrcadMigrationManifest {
+export function parseLoftdMigrationManifest(value: unknown): LoftdMigrationManifest {
   if (!isRecord(value)) {
     throw new Error('orcad_migration_manifest_invalid')
   }
-  if (value.version !== ORCAD_MIGRATION_MANIFEST_VERSION) {
+  if (value.version !== LOFTD_MIGRATION_MANIFEST_VERSION) {
     throw new Error('orcad_migration_manifest_version_unsupported')
   }
   const migrationId = requiredString(value.migrationId, 'migrationId')
   const createdAt = requiredDate(value.createdAt, 'createdAt')
   const source = parseSource(value.source)
-  const payload = parseOrcadMigrationCatalogPayload(value.payload)
+  const payload = parseLoftdMigrationCatalogPayload(value.payload)
   const manifestSha256 = requiredString(value.manifestSha256, 'manifestSha256')
   if (!/^[a-f0-9]{64}$/.test(manifestSha256)) {
     throw new Error('orcad_migration_manifest_digest_invalid')
   }
-  const manifest: OrcadMigrationManifest = {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+  const manifest: LoftdMigrationManifest = {
+    version: LOFTD_MIGRATION_MANIFEST_VERSION,
     migrationId,
     createdAt,
     source,
@@ -66,20 +66,20 @@ export function parseOrcadMigrationManifest(value: unknown): OrcadMigrationManif
     manifestSha256
   }
   const bytes = new TextEncoder().encode(JSON.stringify(manifest)).byteLength
-  if (bytes > MAX_ORCAD_MIGRATION_MANIFEST_BYTES) {
+  if (bytes > MAX_LOFTD_MIGRATION_MANIFEST_BYTES) {
     throw new Error('orcad_migration_manifest_too_large')
   }
   assertLocalWslScopeMatchesPayload(manifest)
   return manifest
 }
 
-export function normalizeOrcadMigrationImportReceipts(
+export function normalizeLoftdMigrationImportReceipts(
   value: unknown
-): OrcadMigrationImportReceipt[] {
+): LoftdMigrationImportReceipt[] {
   if (!Array.isArray(value)) {
     return []
   }
-  const receipts: OrcadMigrationImportReceipt[] = []
+  const receipts: LoftdMigrationImportReceipt[] = []
   const seen = new Set<string>()
   for (let index = value.length - 1; index >= 0; index--) {
     try {
@@ -87,7 +87,7 @@ export function normalizeOrcadMigrationImportReceipts(
       if (!seen.has(receipt.migrationId)) {
         seen.add(receipt.migrationId)
         receipts.push(receipt)
-        if (receipts.length === MAX_ORCAD_MIGRATION_IMPORT_RECEIPTS) {
+        if (receipts.length === MAX_LOFTD_MIGRATION_IMPORT_RECEIPTS) {
           break
         }
       }
@@ -96,32 +96,32 @@ export function normalizeOrcadMigrationImportReceipts(
     }
   }
   // Keep persisted receipts readable in the documented Node 18 rollback slot.
-  return receipts.reduceRight<OrcadMigrationImportReceipt[]>((reversed, receipt) => {
+  return receipts.reduceRight<LoftdMigrationImportReceipt[]>((reversed, receipt) => {
     reversed.push(receipt)
     return reversed
   }, [])
 }
 
 /** Without the manifest's size bound: commit also checks a payload rebuilt with blob-borne rows. */
-export function parseOrcadMigrationCatalogPayload(value: unknown): OrcadMigrationCatalogPayload {
+export function parseLoftdMigrationCatalogPayload(value: unknown): LoftdMigrationCatalogPayload {
   if (!isRecord(value)) {
     throw new Error('orcad_migration_manifest_payload_invalid')
   }
   const repositories = boundedArray(
     value.repositories,
-    MAX_ORCAD_MIGRATION_REPOSITORIES,
+    MAX_LOFTD_MIGRATION_REPOSITORIES,
     parseRepository,
     'repositories'
   )
   const projectGroups = boundedArray(
     value.projectGroups,
-    MAX_ORCAD_MIGRATION_PROJECT_GROUPS,
+    MAX_LOFTD_MIGRATION_PROJECT_GROUPS,
     parseProjectGroup,
     'projectGroups'
   )
   const folderWorkspaces = boundedArray(
     value.folderWorkspaces,
-    MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
+    MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES,
     parseFolderWorkspace,
     'folderWorkspaces'
   )
@@ -131,9 +131,9 @@ export function parseOrcadMigrationCatalogPayload(value: unknown): OrcadMigratio
   const dormantState =
     value.dormantState === undefined
       ? undefined
-      : parseOrcadMigrationDormantState(value.dormantState)
+      : parseLoftdMigrationDormantState(value.dormantState)
   if (dormantState) {
-    assertOrcadMigrationDormantStateReferences({
+    assertLoftdMigrationDormantStateReferences({
       dormantState,
       repositoryIds: new Set(repositories.map((repo) => repo.id)),
       folderWorkspaceIds: new Set(folderWorkspaces.map((workspace) => workspace.id))
@@ -147,7 +147,7 @@ export function parseOrcadMigrationCatalogPayload(value: unknown): OrcadMigratio
   }
 }
 
-function parseSource(value: unknown): OrcadMigrationManifestSource {
+function parseSource(value: unknown): LoftdMigrationManifestSource {
   if (!isRecord(value)) {
     throw new Error('orcad_migration_manifest_source_invalid')
   }
@@ -261,8 +261,8 @@ function isMigratedFolderWorkspace(value: unknown): value is FolderWorkspace {
   return true
 }
 
-function parseReceipt(value: unknown): OrcadMigrationImportReceipt {
-  if (!isRecord(value) || value.version !== ORCAD_MIGRATION_MANIFEST_VERSION) {
+function parseReceipt(value: unknown): LoftdMigrationImportReceipt {
+  if (!isRecord(value) || value.version !== LOFTD_MIGRATION_MANIFEST_VERSION) {
     throw new Error('orcad_migration_receipt_invalid')
   }
   const manifestSha256 = requiredString(value.manifestSha256, 'receipt.manifestSha256')
@@ -270,24 +270,24 @@ function parseReceipt(value: unknown): OrcadMigrationImportReceipt {
     throw new Error('orcad_migration_receipt_digest_invalid')
   }
   return {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+    version: LOFTD_MIGRATION_MANIFEST_VERSION,
     migrationId: requiredString(value.migrationId, 'receipt.migrationId'),
     manifestSha256,
     source: parseSource(value.source),
     importedAt: requiredDate(value.importedAt, 'receipt.importedAt'),
     repositoryIds: boundedStringArray(
       value.repositoryIds,
-      MAX_ORCAD_MIGRATION_REPOSITORIES,
+      MAX_LOFTD_MIGRATION_REPOSITORIES,
       'receipt.repositoryIds_invalid'
     ),
     projectGroupIds: boundedStringArray(
       value.projectGroupIds,
-      MAX_ORCAD_MIGRATION_PROJECT_GROUPS,
+      MAX_LOFTD_MIGRATION_PROJECT_GROUPS,
       'receipt.projectGroupIds_invalid'
     ),
     folderWorkspaceIds: boundedStringArray(
       value.folderWorkspaceIds,
-      MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
+      MAX_LOFTD_MIGRATION_FOLDER_WORKSPACES,
       'receipt.folderWorkspaceIds_invalid'
     )
   }

@@ -9,7 +9,7 @@ import type { RuntimeMobileSessionBrowserTab } from '../../../../shared/remote-r
 import type { spawnProcess } from '@agent-loft/process-host'
 import { isProcessAlive } from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
-import { sendOrcadSidecarRequest } from '../loftd-sidecar-runtime-client'
+import { sendLoftdSidecarRequest } from '../loftd-sidecar-runtime-client'
 import { browserWaitRequestTimeoutMs } from '../../../../shared/browser/automation/browser-wait-timeout'
 import { launchElectronSidecarRuntime } from './electron-sidecar-launch'
 import {
@@ -55,18 +55,18 @@ export class ElectronServeBrowserProcess {
   private readonly hosts = new Set<RuntimeBrowserCommandHost>()
   private sidecarCapabilities: readonly string[] = []
   private sidecarProfile: ElectronSidecarProfile | null = null
-  private readonly request = sendOrcadSidecarRequest
+  private readonly request = sendLoftdSidecarRequest
 
   constructor(
     private readonly executablePath: string,
-    private readonly orcadUserDataPath: string
+    private readonly loftdUserDataPath: string
   ) {}
 
   async start(signal?: AbortSignal): Promise<void> {
     this.sidecarCapabilities = []
     signal?.throwIfAborted()
     await launchOnElectronSidecarProfile(
-      this.orcadUserDataPath,
+      this.loftdUserDataPath,
       (profile) => this.launch(profile, signal),
       // Retry only an app that exited on its own, after this attempt is cleaned up.
       async () => (this.pid() === null && !signal?.aborted ? this.stop().then(() => true) : false)

@@ -6,7 +6,7 @@ import type { PreloadApi } from './api-types'
 import { installBrowserFindListener } from './renderer/renderer-runtime'
 import { installHistorySwipeWheel } from './history-swipe/history-swipe-wheel'
 import { appApi } from './api/app-bridge'
-import { orcaProfilesApi } from './api/profiles/loft-profiles-bridge'
+import { loftProfilesApi } from './api/profiles/loft-profiles-bridge'
 import { platformApi } from './api/platform-bridge'
 import { wslApi } from './api/wsl/wsl-bridge'
 import { wslMoveApi } from './api/wsl/wsl-move-bridge'
@@ -45,7 +45,7 @@ import { codexAccountsApi } from './api/agent-accounts/codex-accounts-bridge'
 import { claudeAccountsApi } from './api/agent-accounts/claude-accounts-bridge'
 import { antigravityAccountsApi } from './api/agent-accounts/antigravity-accounts-bridge'
 import { cliApi } from './api/cli-install/cli-bridge'
-import { orcaUninstallApi } from './api/loft-uninstall/loft-uninstall-bridge'
+import { loftUninstallApi } from './api/loft-uninstall/loft-uninstall-bridge'
 import { codexConfigSyncApi } from './api/agent-accounts/codex-config-sync-bridge'
 import { preflightApi } from './api/preflight/preflight-bridge'
 import { backgroundWorkerApi } from './api/diagnostics/background-worker-bridge'
@@ -122,7 +122,7 @@ const telemetryGetConsentStateApi: PreloadApi['telemetryGetConsentState'] = () =
 
 const api = {
   app: appApi,
-  orcaProfiles: orcaProfilesApi,
+  orcaProfiles: loftProfilesApi,
   platform: platformApi,
   wsl: wslApi,
   wslMove: wslMoveApi,
@@ -167,7 +167,7 @@ const api = {
   claudeAccounts: claudeAccountsApi,
   antigravityAccounts: antigravityAccountsApi,
   cli: cliApi,
-  orcaUninstall: orcaUninstallApi,
+  loftUninstall: loftUninstallApi,
   codexConfigSync: codexConfigSyncApi,
   preflight: preflightApi,
   backgroundWorker: backgroundWorkerApi,

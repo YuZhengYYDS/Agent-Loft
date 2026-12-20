@@ -4,7 +4,7 @@ import {
   ARTIFACT_RATE_LIMIT_MAX_RETRY_DELAY_SECONDS,
   type ArtifactWriteRequest
 } from '../../shared/artifacts/artifacts'
-import { OrcaCloudRequestError } from '../loft-profiles/cloud-auth/profile-cloud-client'
+import { LoftCloudRequestError } from '../loft-profiles/cloud-auth/profile-cloud-client'
 import { readArtifactRateLimitResponse } from './artifact-cloud-rate-limit'
 import type { ArtifactRateLimitReplay } from './artifact-cloud-auth-context'
 
@@ -90,7 +90,7 @@ export async function artifactRequest<T>(
   }
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { code?: string } | null
-    throw new OrcaCloudRequestError(response.status, body?.code)
+    throw new LoftCloudRequestError(response.status, body?.code)
   }
   if (response.status === 204) {
     return undefined as T

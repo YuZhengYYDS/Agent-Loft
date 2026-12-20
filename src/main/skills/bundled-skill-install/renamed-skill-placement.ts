@@ -22,9 +22,9 @@ export async function planFormerSkillPlacements(
   installed: boolean
   previous: NonNullable<BundledSkillOp['previous']>
   leaves: BundledSkillOp[]
-  orcaTextBesideFiles: Set<string>
+  loftTextBesideFiles: Set<string>
 }> {
-  const orcaTextBesideFiles = new Set<string>()
+  const loftTextBesideFiles = new Set<string>()
   const previous: NonNullable<BundledSkillOp['previous']>[number][] = []
   const leaves: BundledSkillOp[] = []
   let installed = false
@@ -83,7 +83,7 @@ export async function planFormerSkillPlacements(
         observed.skillDigest !== null &&
         (observed.skillDigest === digest || source.releasedDigests.includes(observed.skillDigest))
       ) {
-        orcaTextBesideFiles.add(path)
+        loftTextBesideFiles.add(path)
       }
       leaves.push({
         path,
@@ -153,7 +153,7 @@ export async function planFormerSkillPlacements(
       })
     }
   }
-  return { installed, previous, leaves, orcaTextBesideFiles }
+  return { installed, previous, leaves, loftTextBesideFiles }
 }
 
 /**
@@ -163,12 +163,12 @@ export async function planFormerSkillPlacements(
  * skill's old copy with the user's files in it, not the user's own skill.
  */
 export function formerLeavesBesideKeep(
-  former: { leaves: BundledSkillOp[]; orcaTextBesideFiles: ReadonlySet<string> },
+  former: { leaves: BundledSkillOp[]; loftTextBesideFiles: ReadonlySet<string> },
   besideAgentFiles: boolean
 ): BundledSkillOp[] {
   return former.leaves.filter(
     (stale) =>
       stale.reason !== 'other' &&
-      (besideAgentFiles || stale.reason !== 'edited' || former.orcaTextBesideFiles.has(stale.path))
+      (besideAgentFiles || stale.reason !== 'edited' || former.loftTextBesideFiles.has(stale.path))
   )
 }

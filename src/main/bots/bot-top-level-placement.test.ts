@@ -9,7 +9,7 @@ import {
   collectAgentWorkspaceSet
 } from '../runtime/workspaces/process-listing/agent-workspace-set'
 import { recordCreatedWorktreeLineage } from '../runtime/workspaces/lineage/runtime-worktree-lineage-recording'
-import { OrcaRuntimeWithListManagedWorktrees } from '../runtime/workspaces/managed-workspace-operations'
+import { LoftRuntimeWithListManagedWorktrees } from '../runtime/workspaces/managed-workspace-operations'
 import { WORKTREE_SHOW_METHOD } from '../runtime/rpc/methods/workspaces/worktree-show-method'
 import { updateRuntimeManagedWorktreeMetadata } from '../runtime/workspaces/metadata/runtime-managed-worktree-metadata'
 import { readHostBotWorkspacePlace } from './bot-workspace-place'
@@ -323,7 +323,7 @@ describe('explicit top-level placement from an agent home', () => {
     }
 
     const showRaw = (row: ResolvedWorktree) =>
-      OrcaRuntimeWithListManagedWorktrees.prototype.showManagedWorktree.call(
+      LoftRuntimeWithListManagedWorktrees.prototype.showManagedWorktree.call(
         stub({ store, resolveWorkspaceSelector: async () => row }),
         `id:${row.id}`
       )

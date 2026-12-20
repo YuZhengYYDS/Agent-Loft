@@ -9,21 +9,21 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  orcadWindowsSlotOpCommand,
-  readOrcadWindowsEncodedAnswer
+  loftdWindowsSlotOpCommand,
+  readLoftdWindowsEncodedAnswer
 } from './loftd-remote-windows-node'
-import { ORCAD_WINDOWS_LOG_TAIL_MARKER } from '../host-state/loftd-windows-host-script'
-import type { OrcadRemoteExecTarget } from './loftd-remote-runtime-control'
+import { LOFTD_WINDOWS_LOG_TAIL_MARKER } from '../host-state/loftd-windows-host-script'
+import type { LoftdRemoteExecTarget } from './loftd-remote-runtime-control'
 
-export const ORCAD_LOG_TAIL_LINES = 40
+export const LOFTD_LOG_TAIL_LINES = 40
 export const ORCAD_LOG_TAIL_MAX_BYTES = 8 * 1024
 // Error decoration must not add an unbounded delay.
-const ORCAD_LOG_TAIL_TIMEOUT_MS = 10_000
+const LOFTD_LOG_TAIL_TIMEOUT_MS = 10_000
 
-export function orcadLogTailCommand(host: RemoteHostPlatform, slotDir: string): string {
+export function loftdLogTailCommand(host: RemoteHostPlatform, slotDir: string): string {
   const log = joinRemotePath(host, slotDir, ORCAD_LOG_FILENAME)
   if (isWindowsRemoteHost(host)) {
-    return orcadWindowsSlotOpCommand(host, slotDir, 'log-tail', [
+    return loftdWindowsSlotOpCommand(host, slotDir, 'log-tail', [
       log,
       String(ORCAD_LOG_TAIL_MAX_BYTES)
     ])
@@ -31,38 +31,38 @@ export function orcadLogTailCommand(host: RemoteHostPlatform, slotDir: string): 
   return `tail -c ${ORCAD_LOG_TAIL_MAX_BYTES} ${quotePosixShell(log)} 2>/dev/null || true`
 }
 
-export function parseOrcadLogTail(host: RemoteHostPlatform, output: string): string | null {
+export function parseLoftdLogTail(host: RemoteHostPlatform, output: string): string | null {
   const raw = isWindowsRemoteHost(host)
-    ? (readOrcadWindowsEncodedAnswer(output, ORCAD_WINDOWS_LOG_TAIL_MARKER) ?? '')
+    ? (readLoftdWindowsEncodedAnswer(output, LOFTD_WINDOWS_LOG_TAIL_MARKER) ?? '')
     : output
   const bounded = Buffer.from(raw, 'utf8').subarray(-ORCAD_LOG_TAIL_MAX_BYTES).toString('utf8')
-  const lines = bounded.replace(/\s+$/u, '').split(/\r?\n/u).slice(-ORCAD_LOG_TAIL_LINES)
+  const lines = bounded.replace(/\s+$/u, '').split(/\r?\n/u).slice(-LOFTD_LOG_TAIL_LINES)
   const tail = redactString(lines.join('\n'))
   return tail.trim() ? tail : null
 }
 
-async function readOrcadLogTail(
-  target: OrcadRemoteExecTarget,
+async function readLoftdLogTail(
+  target: LoftdRemoteExecTarget,
   slotDir: string
 ): Promise<string | null> {
   try {
     // Observe cancellation failures without reusing the already-aborted request signal.
-    const output = await execCommand(target.conn, orcadLogTailCommand(target.host, slotDir), {
+    const output = await execCommand(target.conn, loftdLogTailCommand(target.host, slotDir), {
       wrapCommand: target.host.commandDialect !== 'powershell',
-      timeoutMs: ORCAD_LOG_TAIL_TIMEOUT_MS
+      timeoutMs: LOFTD_LOG_TAIL_TIMEOUT_MS
     })
-    return parseOrcadLogTail(target.host, output)
+    return parseLoftdLogTail(target.host, output)
   } catch (error) {
     console.warn('[ssh] Could not read the orcad.log tail:', error)
     return null
   }
 }
 
-export async function withOrcadLogTail(
-  target: OrcadRemoteExecTarget,
+export async function withLoftdLogTail(
+  target: LoftdRemoteExecTarget,
   slotDir: string,
   message: string
 ): Promise<string> {
-  const tail = await readOrcadLogTail(target, slotDir)
+  const tail = await readLoftdLogTail(target, slotDir)
   return tail ? `${message}\nLast lines of orcad.log:\n${tail}` : message
 }

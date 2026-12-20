@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { parseJsonOutput, runOrcaCli } from './computer-cli-driver'
+import { parseJsonOutput, runLoftCli } from './computer-cli-driver'
 import { quotePowerShellLiteral } from '../../../../src/shared/shell/launch/powershell-native-argument'
 
 const execFileAsync = promisify(execFile)
@@ -64,7 +64,7 @@ export async function closeSafariDraftFixture(): Promise<void> {
           windows: { id?: number | null; index: number; title: string }[]
         }
       }>(
-        (await runOrcaCli(['computer', 'list-windows', '--app', 'com.apple.Safari', '--json']))
+        (await runLoftCli(['computer', 'list-windows', '--app', 'com.apple.Safari', '--json']))
           .stdout
       )
       const target = envelope.result.windows.find((window) => window.title.includes(title))
@@ -73,7 +73,7 @@ export async function closeSafariDraftFixture(): Promise<void> {
           target.id !== undefined && target.id !== null
             ? ['--window-id', String(target.id)]
             : ['--window-index', String(target.index)]
-        await runOrcaCli([
+        await runLoftCli([
           'computer',
           'hotkey',
           '--app',
@@ -131,7 +131,7 @@ async function waitForComputerWindowTitle(
     try {
       const envelope = parseJsonOutput<{
         result: { windows: { title: string }[] }
-      }>((await runOrcaCli(['computer', 'list-windows', '--app', app, '--json'])).stdout)
+      }>((await runLoftCli(['computer', 'list-windows', '--app', app, '--json'])).stdout)
       if (envelope.result.windows.some((window) => window.title.includes(title))) {
         return
       }

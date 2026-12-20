@@ -6,7 +6,7 @@ const {
   ORCAD_TEMPLATE_MANIFEST_FILENAME
 } = require('../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
 
-function readProtectedOrcadNodeModulePaths(resourcesDir) {
+function readProtectedLoftdNodeModulePaths(resourcesDir) {
   const manifestPath = join(resourcesDir, 'orcad-template', ORCAD_TEMPLATE_MANIFEST_FILENAME)
   if (!existsSync(manifestPath)) {
     return new Set()
@@ -51,7 +51,7 @@ function minifyPackagedRuntimeNodeModules(resourcesDir) {
   if (!existsSync(nodeModulesDir)) {
     return { minifiedFiles: 0, savedBytes: 0 }
   }
-  const protectedPaths = readProtectedOrcadNodeModulePaths(resourcesDir)
+  const protectedPaths = readProtectedLoftdNodeModulePaths(resourcesDir)
   let minifiedFiles = 0
   let savedBytes = 0
 

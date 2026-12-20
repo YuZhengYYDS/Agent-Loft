@@ -4,7 +4,7 @@ import { parentPort } from 'node:worker_threads'
 import SyncDatabase from '../../sqlite/sync-database'
 import { SqliteIdleShrinkTimer } from '../../sqlite/row-cache/sqlite-idle-shrink-timer'
 import { hardenSqliteDatabaseFiles } from '../../sqlite/harden-database-files'
-import * as OrcaAddress from '../../../shared/agent-session/identity/loft-session-address'
+import * as LoftAddress from '../../../shared/agent-session/identity/loft-session-address'
 import type { AgentProviderKey } from './agent-provider-key'
 import * as Protocol from './agent-identity-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
@@ -162,16 +162,16 @@ export class AgentIdentityStore {
     })
   }
 
-  lookup(key: AgentProviderKey): OrcaAddress.OrcaSessionId | null {
+  lookup(key: AgentProviderKey): LoftAddress.LoftSessionId | null {
     const row = this.db.prepare(SELECT_LINK).get(...keyBindings(key))
     const id = row?.loft_session_id
-    return typeof id === 'string' && OrcaAddress.isOrcaSessionId(id) ? id : null
+    return typeof id === 'string' && LoftAddress.isLoftSessionId(id) ? id : null
   }
 
   /** The key's id, minting one on first sighting (null only for an unlinked key in a read-only
    *  file); concurrent first sightings converge on the
    *  committed link. Throws on lock or I/O failure so callers retry later. */
-  identify(key: AgentProviderKey): OrcaAddress.OrcaSessionId | null {
+  identify(key: AgentProviderKey): LoftAddress.LoftSessionId | null {
     const existing = this.lookup(key)
     if (existing || this.readOnly) {
       return existing
@@ -183,7 +183,7 @@ export class AgentIdentityStore {
         this.db.exec('COMMIT')
         return raced
       }
-      const minted = OrcaAddress.createOrcaSessionId(randomUUID)
+      const minted = LoftAddress.createLoftSessionId(randomUUID)
       this.db
         .prepare('INSERT INTO identities(loft_session_id, agent, created_at) VALUES (?, ?, ?)')
         .run(minted, key.agent, Date.now())
@@ -231,7 +231,7 @@ export class AgentIdentityStore {
   /** Orca ids linked to a provider's own session id, so a caller can be told which to use. */
   idsOfProviderSession(
     providerSessionId: string
-  ): OrcaAddress.OrcaSessionId[] | Protocol.ReverseLookupUnavailable {
+  ): LoftAddress.LoftSessionId[] | Protocol.ReverseLookupUnavailable {
     const sql = this.reverse.sqlFor('provider_session_id')
     if (!sql) {
       return Protocol.REVERSE_LOOKUP_UNAVAILABLE
@@ -241,8 +241,8 @@ export class AgentIdentityStore {
       .all(providerSessionId)
       .map((row) => row.loft_session_id)
       .filter(
-        (id): id is OrcaAddress.OrcaSessionId =>
-          typeof id === 'string' && OrcaAddress.isOrcaSessionId(id)
+        (id): id is LoftAddress.LoftSessionId =>
+          typeof id === 'string' && LoftAddress.isLoftSessionId(id)
       )
   }
 
@@ -326,9 +326,9 @@ export function handleAgentIdentityRequest(
       case 'identify':
         return { id: request.id, ok: true, value: opened.identify(request.key) }
       case 'has':
-        return { id: request.id, ok: true, value: opened.has(request.orcaSessionId) }
+        return { id: request.id, ok: true, value: opened.has(request.loftSessionId) }
       case 'providerKeyOf':
-        return { id: request.id, ok: true, value: opened.providerKeyOf(request.orcaSessionId) }
+        return { id: request.id, ok: true, value: opened.providerKeyOf(request.loftSessionId) }
       case 'idsOfProviderSession':
         return {
           id: request.id,

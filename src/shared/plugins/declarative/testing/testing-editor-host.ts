@@ -206,7 +206,7 @@ export function mockEditorHost(
   })
 
   const frameWindow: MockEditorShellWindow = {
-    __orcaPluginFrameTransport: {
+    __loftPluginFrameTransport: {
       send: (message) => fromFrame(isFrameMessage(message) ? message : {}),
       subscribe: (fn: (message: unknown) => void) => {
         receive = fn

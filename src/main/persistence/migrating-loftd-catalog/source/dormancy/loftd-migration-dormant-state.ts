@@ -1,6 +1,6 @@
-import type { OrcadMigrationDormantStatePayload } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationDormantStatePayload } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 
-export function hasDormantState(state: OrcadMigrationDormantStatePayload): boolean {
+export function hasDormantState(state: LoftdMigrationDormantStatePayload): boolean {
   return (
     state.worktreeMeta.length > 0 ||
     state.worktreeLineage.length > 0 ||

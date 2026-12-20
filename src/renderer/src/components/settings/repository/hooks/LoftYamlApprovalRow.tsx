@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { reviewOrcaYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
+import { reviewLoftYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
 import {
   isDesktopHookRepoTrusted,
-  showOrcaYamlReviewInspectionError
+  showLoftYamlReviewInspectionError
 } from '@/runtime/repo-hooks/hook-script-confirmation'
 import { useAppStore } from '@/store/index'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -14,14 +14,14 @@ import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { searchKeywords } from '../../search/settings-search-keywords'
 import { appStoreActions } from '@/store/actions'
 
-type OrcaYamlApprovalRowProps = {
+type LoftYamlApprovalRowProps = {
   repoId: string
   hostId: ExecutionHostId
   hasSharedSetup: boolean
   forceVisible?: boolean
 }
 
-export async function requestSettingsOrcaYamlApproval(
+export async function requestSettingsLoftYamlApproval(
   repoId: string,
   scriptKind: 'setup' | 'archive',
   hostId: ExecutionHostId,
@@ -30,7 +30,7 @@ export async function requestSettingsOrcaYamlApproval(
   getState: () => ReturnType<typeof useAppStore.getState> = useAppStore.getState
 ): Promise<void> {
   try {
-    const result = await reviewOrcaYamlApproval(
+    const result = await reviewLoftYamlApproval(
       getState,
       repoId,
       scriptKind,
@@ -44,12 +44,12 @@ export async function requestSettingsOrcaYamlApproval(
       result.decision === 'skip' &&
       result.skipReason === 'inspection-failed'
     ) {
-      showOrcaYamlReviewInspectionError()
+      showLoftYamlReviewInspectionError()
     }
   } catch (error) {
     if (!signal.aborted) {
       console.error('Failed to review agent-loft.yaml approval:', error)
-      showOrcaYamlReviewInspectionError()
+      showLoftYamlReviewInspectionError()
     }
   } finally {
     if (!signal.aborted) {
@@ -58,12 +58,12 @@ export async function requestSettingsOrcaYamlApproval(
   }
 }
 
-export function OrcaYamlApprovalRow({
+export function LoftYamlApprovalRow({
   repoId,
   hostId,
   hasSharedSetup,
   forceVisible = false
-}: OrcaYamlApprovalRowProps): React.JSX.Element {
+}: LoftYamlApprovalRowProps): React.JSX.Element {
   const t = useTranslate()
   const [pending, setPending] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
@@ -89,7 +89,7 @@ export function OrcaYamlApprovalRow({
       ),
     [repos, projectGroups, repoTrust, repoId, hostId]
   )
-  const clearOrcaHookTrustForRepo = appStoreActions.clearOrcaHookTrustForRepo
+  const clearLoftHookTrustForRepo = appStoreActions.clearLoftHookTrustForRepo
 
   const title = t(
     'components.settings.RepositoryHooksSection.orcaYamlApprovalTitle',
@@ -105,7 +105,7 @@ export function OrcaYamlApprovalRow({
     const controller = new AbortController()
     abortRef.current = controller
     setPending(true)
-    void requestSettingsOrcaYamlApproval(
+    void requestSettingsLoftYamlApproval(
       repoId,
       hasSharedSetup ? 'setup' : 'archive',
       hostId,
@@ -174,7 +174,7 @@ export function OrcaYamlApprovalRow({
             type="button"
             variant="ghost"
             size="xs"
-            onClick={() => clearOrcaHookTrustForRepo(repoId)}
+            onClick={() => clearLoftHookTrustForRepo(repoId)}
             aria-label={t(
               'components.settings.RepositoryHooksSection.revokeOrcaYamlApprovalAria',
               'Revoke approval of agent-loft.yaml scripts'

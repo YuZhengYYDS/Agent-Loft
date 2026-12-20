@@ -1,30 +1,30 @@
 import { dirname, join } from 'node:path'
 import {
   ORCAD_TEMPLATE_TARGETS_DIR,
-  isOrcadExecutableArtifact,
-  orcadArtifactFilenames,
-  orcadTemplateCommonFilenames,
-  orcadTemplatePackagedRipgrep,
-  orcadTemplateTargetFilenames
+  isLoftdExecutableArtifact,
+  loftdArtifactFilenames,
+  loftdTemplateCommonFilenames,
+  loftdTemplatePackagedRipgrep,
+  loftdTemplateTargetFilenames
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import {
-  orcadStandaloneArtifactFilenames,
-  orcadStandaloneTemplateCommonFilenames,
-  orcadStandaloneTemplateTargetFilenames
+  loftdStandaloneArtifactFilenames,
+  loftdStandaloneTemplateCommonFilenames,
+  loftdStandaloneTemplateTargetFilenames
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts'
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
 import type { ArtifactSource, ExpectedSha256 } from './loftd-artifact-source-verification'
 import {
   isStandaloneBunTemplateManifest,
   resolveManifestTarget,
-  type OrcadTemplateManifest
+  type LoftdTemplateManifest
 } from './loftd-template-manifest'
-import { OrcadHostUnsupportedError } from '../diagnostics/loftd-host-unavailable'
+import { LoftdHostUnsupportedError } from '../diagnostics/loftd-host-unavailable'
 
 export function resolveTemplateArtifactSources(
   templateDir: string,
   target: NodeRuntimeTarget,
-  manifest: OrcadTemplateManifest,
+  manifest: LoftdTemplateManifest,
   mobileWebAssets: readonly string[]
 ): ArtifactSource[] {
   const resolvedTarget = resolveManifestTarget(manifest, target)
@@ -32,13 +32,13 @@ export function resolveTemplateArtifactSources(
   const targetManifest = manifest.targets[resolvedTarget]
   if (!targetManifest) {
     if (isStandaloneBunTemplateManifest(manifest) && target === 'linux-x64-glibc217') {
-      throw new OrcadHostUnsupportedError(
+      throw new LoftdHostUnsupportedError(
         'This host has Linux glibc below 2.28, which the standalone Orca server does not support (minimum glibc 2.28 required).'
       )
     }
-    throw new OrcadHostUnsupportedError(`Packaged orcad template does not support ${target}`)
+    throw new LoftdHostUnsupportedError(`Packaged orcad template does not support ${target}`)
   }
-  const packagedRipgrep = orcadTemplatePackagedRipgrep(
+  const packagedRipgrep = loftdTemplatePackagedRipgrep(
     manifest.schemaVersion,
     resolvedTarget,
     targetManifest.packagedRipgrep
@@ -47,12 +47,12 @@ export function resolveTemplateArtifactSources(
   const shared = manifest.packagedCommonPaths
   const targetFiles = new Set(
     standalone
-      ? orcadStandaloneTemplateTargetFilenames(resolvedTarget)
-      : orcadTemplateTargetFilenames(resolvedTarget)
+      ? loftdStandaloneTemplateTargetFilenames(resolvedTarget)
+      : loftdTemplateTargetFilenames(resolvedTarget)
   )
   const allFilenames = standalone
-    ? orcadStandaloneArtifactFilenames(resolvedTarget, mobileWebAssets)
-    : orcadArtifactFilenames(resolvedTarget, mobileWebAssets)
+    ? loftdStandaloneArtifactFilenames(resolvedTarget, mobileWebAssets)
+    : loftdArtifactFilenames(resolvedTarget, mobileWebAssets)
   const required = allFilenames.map((filename) => {
     const rel = shared && Object.hasOwn(shared, filename) ? shared[filename] : undefined
     const root =
@@ -64,7 +64,7 @@ export function resolveTemplateArtifactSources(
     return {
       filename,
       path: join(root, ...(rel ?? filename).split('/')),
-      executable: isOrcadExecutableArtifact(filename)
+      executable: isLoftdExecutableArtifact(filename)
     }
   })
   if (!targetManifest.browserName) {
@@ -85,24 +85,24 @@ export function resolveTemplateArtifactSources(
 
 export function resolveExpectedTemplateSha256(
   target: NodeRuntimeTarget,
-  manifest: OrcadTemplateManifest,
+  manifest: LoftdTemplateManifest,
   mobileWebAssets: readonly string[]
 ): Map<string, ExpectedSha256> {
   const resolvedTarget = resolveManifestTarget(manifest, target)
   const targetManifest = manifest.targets[resolvedTarget]
   if (!targetManifest) {
     if (isStandaloneBunTemplateManifest(manifest) && target === 'linux-x64-glibc217') {
-      throw new OrcadHostUnsupportedError(
+      throw new LoftdHostUnsupportedError(
         'This host has Linux glibc below 2.28, which the standalone Orca server does not support (minimum glibc 2.28 required).'
       )
     }
-    throw new OrcadHostUnsupportedError(`Packaged orcad template does not support ${target}`)
+    throw new LoftdHostUnsupportedError(`Packaged orcad template does not support ${target}`)
   }
   const standalone = isStandaloneBunTemplateManifest(manifest)
   const expected = new Map<string, ExpectedSha256>()
   const commonFiles = standalone
-    ? orcadStandaloneTemplateCommonFilenames(mobileWebAssets)
-    : orcadTemplateCommonFilenames(mobileWebAssets)
+    ? loftdStandaloneTemplateCommonFilenames(mobileWebAssets)
+    : loftdTemplateCommonFilenames(mobileWebAssets)
   for (const filename of commonFiles) {
     const sha256 = manifest.commonSha256[filename]
     if (!sha256) {
@@ -111,8 +111,8 @@ export function resolveExpectedTemplateSha256(
     expected.set(filename, { sha256, label: `orcad template ${filename}` })
   }
   const targetFiles = standalone
-    ? orcadStandaloneTemplateTargetFilenames(resolvedTarget)
-    : orcadTemplateTargetFilenames(resolvedTarget)
+    ? loftdStandaloneTemplateTargetFilenames(resolvedTarget)
+    : loftdTemplateTargetFilenames(resolvedTarget)
   for (const filename of targetFiles) {
     const sha256 = targetManifest.files[filename]
     if (!sha256) {

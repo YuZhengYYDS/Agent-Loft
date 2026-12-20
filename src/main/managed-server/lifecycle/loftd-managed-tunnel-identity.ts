@@ -4,7 +4,7 @@ import {
   pairedRuntimeConnectionFromOffer,
   type PairedRuntimeConnection
 } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { ORCAD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { LOFTD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
   isRecoverableRemoteRuntimeConnectionError,
   toRemoteRuntimeClientErrorLike
@@ -16,15 +16,15 @@ import {
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { verifyRuntimePairingIdentity } from '../../runtime/hosts/identity/runtime-environment-identity-verification'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { orcadBoundPort } from './loftd-managed-bound-port'
-import { tunneledOrcadPairingCode } from './loftd-tunneled-pairing'
-import { OrcadManagedPairingRepairFailedError } from './loftd-managed-pairing-repair-failure'
+import { loftdBoundPort } from './loftd-managed-bound-port'
+import { tunneledLoftdPairingCode } from './loftd-tunneled-pairing'
+import { LoftdManagedPairingRepairFailedError } from './loftd-managed-pairing-repair-failure'
 import { quotePosixShellUnlessPlain } from '../../../shared/shell/launch/shell-argument-quoting'
 import { RUNTIME_SERVER_REPLACED_STATUS_CODE } from '../../../shared/remote-runtime/host-status/runtime-host-status'
 import { hostCliCommand } from '../../../shared/cli/host-cli-command'
 
 /** Unreachable proves no identity; unpaired is a refusal sealed by the pinned server key. */
-export type OrcadTunnelIdentity =
+export type LoftdTunnelIdentity =
   | { verdict: 'verified' }
   /** `sealed`: the pinned key's handshake itself refused (close 4001/4003), not a guess from an odd answer. */
   | { verdict: 'foreign' | 'unreachable' | 'unpaired'; detail: string; sealed?: true }
@@ -32,12 +32,12 @@ export type OrcadTunnelIdentity =
 export const ORCAD_IDENTITY_MISMATCH_CODE = 'orcad_identity_mismatch'
 
 /** `foreign-port`: another process answered; `replaced-server`: the host's own slot serves another key. */
-export type OrcadIdentityMismatchKind = 'foreign-port' | 'replaced-server'
+export type LoftdIdentityMismatchKind = 'foreign-port' | 'replaced-server'
 
-export class OrcadManagedIdentityError extends Error {
+export class LoftdManagedIdentityError extends Error {
   readonly code = ORCAD_IDENTITY_MISMATCH_CODE
   private constructor(
-    readonly kind: OrcadIdentityMismatchKind,
+    readonly kind: LoftdIdentityMismatchKind,
     explanation: string,
     detail: string,
     /** A sealed refusal, not a catch-all `foreign` answer a restart can produce. */
@@ -53,8 +53,8 @@ export class OrcadManagedIdentityError extends Error {
     remotePort: number,
     detail: string,
     sealed = false
-  ): OrcadManagedIdentityError {
-    return new OrcadManagedIdentityError(
+  ): LoftdManagedIdentityError {
+    return new LoftdManagedIdentityError(
       'foreign-port',
       `the server on remote port ${remotePort} is not this host’s Orca server ` +
         '(another Orca may be using that port)',
@@ -67,11 +67,11 @@ export class OrcadManagedIdentityError extends Error {
   static replacedServer(
     environment: { id: string; name: string },
     detail: string
-  ): OrcadManagedIdentityError {
+  ): LoftdManagedIdentityError {
     const environmentName = environment.name
     // Why the id: a name is free text, so pasting it into a shell could expand or pick another server.
     const selector = quotePosixShellUnlessPlain(environment.id)
-    return new OrcadManagedIdentityError(
+    return new LoftdManagedIdentityError(
       'replaced-server',
       `${environmentName} is not the Orca server this desktop paired with (Orca now connects ` +
         'to the host as a different SSH user, or the server was reinstalled), so reconnecting ' +
@@ -86,13 +86,13 @@ export class OrcadManagedIdentityError extends Error {
   /** A WSL host's distro serves another key under its own account (#49180); keeps the refusal's kind. */
   static wslHostServer(
     distro: string,
-    refused: OrcadManagedIdentityError
-  ): OrcadManagedIdentityError {
+    refused: LoftdManagedIdentityError
+  ): LoftdManagedIdentityError {
     if (refused.wslHostKeyChanged) {
       return refused
     }
     const detail = refused.message.replace(`${ORCAD_IDENTITY_MISMATCH_CODE}: `, '')
-    return new OrcadManagedIdentityError(
+    return new LoftdManagedIdentityError(
       refused.kind,
       wslHostServerExplanation(distro),
       detail,
@@ -101,8 +101,8 @@ export class OrcadManagedIdentityError extends Error {
   }
 
   /** A pinned WSL host refused by a server whose account holds another key: sealed, it ends retries. */
-  static wslHostKeyChanged(distro: string, detail: string): OrcadManagedIdentityError {
-    return new OrcadManagedIdentityError(
+  static wslHostKeyChanged(distro: string, detail: string): LoftdManagedIdentityError {
+    return new LoftdManagedIdentityError(
       'foreign-port',
       wslHostServerExplanation(distro),
       detail,
@@ -121,21 +121,21 @@ function wslHostServerExplanation(distro: string): string {
 }
 
 /** The refusal `wslHostKeyChanged` builds: this host's paired server no longer exists. */
-export function isWslHostKeyChangedRefusal(error: unknown): error is OrcadManagedIdentityError {
-  return error instanceof OrcadManagedIdentityError && error.wslHostKeyChanged
+export function isWslHostKeyChangedRefusal(error: unknown): error is LoftdManagedIdentityError {
+  return error instanceof LoftdManagedIdentityError && error.wslHostKeyChanged
 }
 
 /** Status code of a refusal automatic retries can't clear (the pairing must change); null otherwise. */
-export function managedOrcadRefusalNeedingUserCode(error: unknown): string | null {
-  if (error instanceof OrcadManagedIdentityError && error.kind === 'replaced-server') {
+export function managedLoftdRefusalNeedingUserCode(error: unknown): string | null {
+  if (error instanceof LoftdManagedIdentityError && error.kind === 'replaced-server') {
     return RUNTIME_SERVER_REPLACED_STATUS_CODE
   }
-  return error instanceof OrcadManagedPairingRepairFailedError ? 'unauthorized' : null
+  return error instanceof LoftdManagedPairingRepairFailedError ? 'unauthorized' : null
 }
 
 export const ORCAD_PAIRING_REJECTED_CODE = 'orcad_pairing_rejected'
 
-export class OrcadManagedPairingRejectedError extends Error {
+export class LoftdManagedPairingRejectedError extends Error {
   readonly code = ORCAD_PAIRING_REJECTED_CODE
   constructor(detail: string) {
     super(
@@ -147,19 +147,19 @@ export class OrcadManagedPairingRejectedError extends Error {
   }
 }
 
-export function orcadIdentityRefusal(
+export function loftdIdentityRefusal(
   remotePort: number,
-  identity: Exclude<OrcadTunnelIdentity, { verdict: 'verified' }>
+  identity: Exclude<LoftdTunnelIdentity, { verdict: 'verified' }>
 ): Error {
   return identity.verdict === 'unpaired'
-    ? new OrcadManagedPairingRejectedError(identity.detail)
-    : OrcadManagedIdentityError.foreignPort(remotePort, identity.detail, identity.sealed === true)
+    ? new LoftdManagedPairingRejectedError(identity.detail)
+    : LoftdManagedIdentityError.foreignPort(remotePort, identity.detail, identity.sealed === true)
 }
 
 // Key rejection closes the socket instead of returning a status reply.
 const FOREIGN_CLOSE_CODES = new Set([4001, 4003])
 
-export function classifyOrcadTunnelIdentityFailure(error: unknown): OrcadTunnelIdentity {
+export function classifyLoftdTunnelIdentityFailure(error: unknown): LoftdTunnelIdentity {
   const detail = error instanceof Error ? error.message : String(error)
   // Only sealed access-grant refusals prove the pinned server answered.
   if (
@@ -177,47 +177,47 @@ export function classifyOrcadTunnelIdentityFailure(error: unknown): OrcadTunnelI
     : { verdict: 'foreign', detail }
 }
 
-export async function verifyOrcadPairingIdentity(
+export async function verifyLoftdPairingIdentity(
   connection: PairedRuntimeConnection,
   expected: Pick<KnownRuntimeEnvironment, 'runtimeId' | 'pairedDeviceId'>
-): Promise<OrcadTunnelIdentity> {
+): Promise<LoftdTunnelIdentity> {
   try {
     await verifyRuntimePairingIdentity(connection, expected)
     return { verdict: 'verified' }
   } catch (error) {
-    return classifyOrcadTunnelIdentityFailure(error)
+    return classifyLoftdTunnelIdentityFailure(error)
   }
 }
 
-export function verifyManagedOrcadTunnelIdentity(
+export function verifyManagedLoftdTunnelIdentity(
   environment: KnownRuntimeEnvironment
-): Promise<OrcadTunnelIdentity> {
-  if (!environment.orcadDeployment) {
+): Promise<LoftdTunnelIdentity> {
+  if (!environment.loftdDeployment) {
     return Promise.resolve({ verdict: 'verified' })
   }
   // Runtime/device IDs can change or become stale; pinned-key handshake and token acceptance prove identity.
-  return verifyOrcadPairingIdentity(getPreferredPairedRuntimeConnection(environment), {
+  return verifyLoftdPairingIdentity(getPreferredPairedRuntimeConnection(environment), {
     runtimeId: null
   })
 }
 
 /** Fresh deploys have no saved pairing; reread readiness after foreign answers to follow port changes. */
-export function deployedOrcadTunnelChecks(
+export function deployedLoftdTunnelChecks(
   initial: ServeReadiness,
   rereadReadiness: () => Promise<ServeReadiness>
 ) {
   let readiness = initial
   return {
     readiness: () => readiness,
-    remotePort: orcadBoundPort(initial) ?? ORCAD_MANAGED_REMOTE_PORT,
+    remotePort: loftdBoundPort(initial) ?? LOFTD_MANAGED_REMOTE_PORT,
     rereadRemotePort: async () => {
       readiness = await rereadReadiness()
-      return orcadBoundPort(readiness) ?? ORCAD_MANAGED_REMOTE_PORT
+      return loftdBoundPort(readiness) ?? LOFTD_MANAGED_REMOTE_PORT
     },
-    verify: async (localPort: number): Promise<OrcadTunnelIdentity> => {
-      const pairing = parsePairingCode(tunneledOrcadPairingCode(readiness, localPort))
+    verify: async (localPort: number): Promise<LoftdTunnelIdentity> => {
+      const pairing = parsePairingCode(tunneledLoftdPairingCode(readiness, localPort))
       return pairing
-        ? verifyOrcadPairingIdentity(pairedRuntimeConnectionFromOffer(pairing), {
+        ? verifyLoftdPairingIdentity(pairedRuntimeConnectionFromOffer(pairing), {
             runtimeId: readiness.runtimeId || null
           })
         : { verdict: 'foreign', detail: 'This host’s Agent Loft server published an invalid pairing.' }

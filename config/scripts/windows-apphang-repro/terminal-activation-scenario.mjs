@@ -254,7 +254,7 @@ async function pingMainIpc(page) {
 async function readRendererProbe(page) {
   return await runWithTimeout(
     'renderer probe read',
-    () => page.evaluate(() => globalThis.__orcaApphangProbe?.probe ?? null),
+    () => page.evaluate(() => globalThis.__loftApphangProbe?.probe ?? null),
     rendererActionTimeoutMs
   )
 }
@@ -284,7 +284,7 @@ async function resetRendererProbe(page) {
     'renderer probe reset',
     () =>
       page.evaluate(() => {
-        const probe = globalThis.__orcaApphangProbe?.probe
+        const probe = globalThis.__loftApphangProbe?.probe
         if (!probe) {
           return
         }

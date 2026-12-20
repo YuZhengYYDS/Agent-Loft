@@ -42,7 +42,7 @@ import {
   resolveOrchestrationCliExecutable
 } from '../orchestration/recovery/orchestration-recovery-command'
 import {
-  loadOpenLocalOrca,
+  loadOpenLocalLoft,
   loadRecordRuntimeEnvironmentUsage,
   loadRemoteRuntimeCompatGate,
   loadResolveRemoteConnection,
@@ -309,12 +309,12 @@ export class RuntimeClient {
     return { capabilities, runtimeId: response._meta?.runtimeId }
   }
 
-  async openOrca(timeoutMs = 15_000): Promise<RuntimeRpcSuccess<CliStatusResult>> {
+  async openLoft(timeoutMs = 15_000): Promise<RuntimeRpcSuccess<CliStatusResult>> {
     if (this.remoteSelected) {
       return this.getCliStatus({ probe: true })
     }
     reenterPackagedElectron()
-    return (await loadOpenLocalOrca())(
+    return (await loadOpenLocalLoft())(
       () => this.getCliStatus(),
       (options) => this.call<{ requested: boolean }>('desktop.openWindowInBackground', {}, options),
       timeoutMs

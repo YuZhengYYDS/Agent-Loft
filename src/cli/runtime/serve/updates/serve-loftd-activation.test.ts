@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../../shared/remote-runtime/relay/relay-install-lock-name'
-import { parseOrcadServerTarballManifest } from '../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import { parseLoftdServerTarballManifest } from '../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 import {
   currentServeChild,
   requestSupervisedServeStop,
@@ -31,34 +31,34 @@ import {
 describe('standalone server tarball manifest', () => {
   it('classifies Node and standalone Bun tarballs and rejects ambiguous files', () => {
     expect(
-      parseOrcadServerTarballManifest(
+      parseLoftdServerTarballManifest(
         'orca 1.4.300\norcad 0.1.0+abcdef123456\nnode 22.14.0\ntarget linux-x64-glibc\n'
       )
     ).toEqual({
       runtime: 'node',
       appVersion: '1.4.300',
-      orcadVersion: '0.1.0+abcdef123456',
+      loftdVersion: '0.1.0+abcdef123456',
       nodeVersion: '22.14.0',
       target: 'linux-x64-glibc'
     })
     expect(
-      parseOrcadServerTarballManifest(
+      parseLoftdServerTarballManifest(
         'orca 1.4.300\norcad 0.1.0+abcdef123456\nruntime standalone-bun\ntarget linux-arm64-glibc\n'
       )
     ).toEqual({
       runtime: 'standalone-bun',
       appVersion: '1.4.300',
-      orcadVersion: '0.1.0+abcdef123456',
+      loftdVersion: '0.1.0+abcdef123456',
       target: 'linux-arm64-glibc'
     })
-    expect(parseOrcadServerTarballManifest('orca 1.4.300\norcad 0.1.0+abcdef123456\n')).toBeNull()
+    expect(parseLoftdServerTarballManifest('orca 1.4.300\norcad 0.1.0+abcdef123456\n')).toBeNull()
     expect(
-      parseOrcadServerTarballManifest(
+      parseLoftdServerTarballManifest(
         'orca 1.4.300\norca 1.4.200\norcad 0.1.0+abcdef123456\nnode 22.14.0\ntarget linux-x64-glibc\n'
       )
     ).toBeNull()
     expect(
-      parseOrcadServerTarballManifest(
+      parseLoftdServerTarballManifest(
         'orca 1.4.300\norcad 0.1.0+abcdef123456\nruntime something-else\ntarget linux-x64-glibc\n'
       )
     ).toBeNull()
@@ -163,7 +163,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     await rm(join(replaced.activeDir, 'daemon-entry.js'))
     await replaced.writeRecord({
       previous: null,
-      previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: '0'.repeat(16) }
+      previousBase: { loftdVersion: '0.1.0+111111111111', buildHash: '0'.repeat(16) }
     })
     expect(await replaced.select()).toMatchObject({
       kind: 'blocked',
@@ -174,7 +174,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     await rm(join(exact.activeDir, 'daemon-entry.js'))
     await exact.writeRecord({
       previous: null,
-      previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: baseHash }
+      previousBase: { loftdVersion: '0.1.0+111111111111', buildHash: baseHash }
     })
     expect(await exact.select()).toEqual({ kind: 'base', reason: 'rolled-back' })
     // Proves the recorder sees the hash when a rollback to the base genuinely needs it.
@@ -193,7 +193,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
       await rm(join(profile.activeDir, 'daemon-entry.js'))
       await profile.writeRecord({
         previous: null,
-        previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: baseHash }
+        previousBase: { loftdVersion: '0.1.0+111111111111', buildHash: baseHash }
       })
       // Launcher and VERSION still match the recorded identity.
       const path = join(profile.appRoot, lost === 'dir' ? 'orcad/orcad-server.js' : lost)

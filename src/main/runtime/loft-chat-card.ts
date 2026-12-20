@@ -1,10 +1,10 @@
-import type { AgentJournalOrcaCardItem } from '../../shared/agent-journal-loft-card-items'
+import type { AgentJournalLoftCardItem } from '../../shared/agent-journal-loft-card-items'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 /** Writes one of Orca's cards into a chat this host runs; never fails what it reports. */
-export async function appendOrcaChatCard(
+export async function appendLoftChatCard(
   sessionId: string,
-  body: AgentJournalOrcaCardItem,
+  body: AgentJournalLoftCardItem,
   what: string
 ): Promise<boolean> {
   const fail = (error: unknown): false => {

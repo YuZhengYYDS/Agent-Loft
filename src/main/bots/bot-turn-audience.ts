@@ -1,10 +1,10 @@
 // Whom a bot chat's turns are for, from Orca's acting-for record: the one place that decides what of
 // the owner's a turn hears, and who it is told is asking.
-import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../shared/agent-session/identity/loft-session-address'
 import type { BotAgent } from '../../shared/bot-types'
 import { actsForOwner, type BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import { inlineUntrusted, quotedFor } from '../../shared/quoted-text-fence'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   readBotConversationActsFor,
   type BotConversationActsForSources
@@ -119,7 +119,7 @@ export function createBotTurnAudience(
 ): (sessionId: string) => BotTurnAudience {
   const known = new Map<string, BotTurnAudience>()
   const recorded = (sessionId: string): BotTurnAudience => {
-    const root = isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
+    const root = isLoftSessionId(sessionId) ? canonicalLoftSessionId(sessionId) : sessionId
     const hit = known.get(root)
     if (hit) {
       return hit

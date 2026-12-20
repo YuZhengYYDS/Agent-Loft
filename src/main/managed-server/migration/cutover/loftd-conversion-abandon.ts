@@ -1,28 +1,28 @@
 /** Registered destinations must abort/prove empty, then unregister before fence release so later starts cannot reclaim the host. Never-registered destinations held nothing. */
-import { removeManagedOrcadEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
+import { removeManagedLoftdEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import type { KnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { closeOrcadManagedTunnel } from '../../lifecycle/loftd-managed-tunnel'
+import { closeLoftdManagedTunnel } from '../../lifecycle/loftd-managed-tunnel'
 import {
-  abortOrcadMigrationCutover,
-  type OrcadMigrationAbortResult,
-  type OrcadMigrationCutoverContext,
-  type OrcadMigrationDestinationCatalog
+  abortLoftdMigrationCutover,
+  type LoftdMigrationAbortResult,
+  type LoftdMigrationCutoverContext,
+  type LoftdMigrationDestinationCatalog
 } from './loftd-migration-cutover-coordinator'
-import { findOrcadMigrationSourceCutoverForTarget } from '../../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
+import { findLoftdMigrationSourceCutoverForTarget } from '../../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
 import {
-  releaseOrcadMigrationFence,
+  releaseLoftdMigrationFence,
   releaseUndeployedMigrationFence
 } from '../../../ssh/migration-source/loftd-migration-source-fence'
 
-export async function abandonOrcadConversion(args: {
+export async function abandonLoftdConversion(args: {
   userDataPath: string
-  store: OrcadMigrationCutoverContext['store']
-  claims: OrcadMigrationCutoverContext['claims']
+  store: LoftdMigrationCutoverContext['store']
+  claims: LoftdMigrationCutoverContext['claims']
   targetId: string
-  destinationFor: (environment: KnownRuntimeEnvironment) => OrcadMigrationDestinationCatalog
-}): Promise<OrcadMigrationAbortResult | 'none'> {
-  const cutover = findOrcadMigrationSourceCutoverForTarget(args.userDataPath, args.targetId)
+  destinationFor: (environment: KnownRuntimeEnvironment) => LoftdMigrationDestinationCatalog
+}): Promise<LoftdMigrationAbortResult | 'none'> {
+  const cutover = findLoftdMigrationSourceCutoverForTarget(args.userDataPath, args.targetId)
   // Committed delta chains resolve only through the delta flow.
   if (!cutover || cutover.supersedesMigrationId) {
     return 'none'
@@ -37,9 +37,9 @@ export async function abandonOrcadConversion(args: {
     return 'none'
   }
   const context = { ...args, destination: args.destinationFor(environment) }
-  return abortOrcadMigrationCutover(context, cutover.migrationId, async (aborted) => {
-    await closeOrcadManagedTunnel(environment.id).catch(() => undefined)
-    await removeManagedOrcadEnvironment(args.userDataPath, environment.id)
-    await releaseOrcadMigrationFence(context, aborted)
+  return abortLoftdMigrationCutover(context, cutover.migrationId, async (aborted) => {
+    await closeLoftdManagedTunnel(environment.id).catch(() => undefined)
+    await removeManagedLoftdEnvironment(args.userDataPath, environment.id)
+    await releaseLoftdMigrationFence(context, aborted)
   })
 }

@@ -131,13 +131,13 @@ export function PluginDetailInfo({
               value={formatPluginInstallCount(installCount, intlLocale)}
             />
           ) : null}
-          {entry.minimumOrca ? (
+          {entry.minimumLoft ? (
             <InfoRow
               label={t('auto.components.settings.PluginDetailPage.requires', 'Requires')}
               value={t(
                 'auto.components.settings.PluginDetailPage.requiresValue',
                 'Agent Loft {{value0}} or later',
-                { value0: entry.minimumOrca }
+                { value0: entry.minimumLoft }
               )}
             />
           ) : null}

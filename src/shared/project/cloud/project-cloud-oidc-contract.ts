@@ -1,7 +1,7 @@
 import { LOFT_LOCAL_ONLY } from '../../loft-local-only'
 export const ORCA_CLOUD_OIDC_ISSUER = ''
 export const ORCA_CLOUD_OIDC_AUDIENCE = 'sts.amazonaws.com'
-export const ORCA_CLOUD_OIDC_TTL_SECONDS = 300
+export const LOFT_CLOUD_OIDC_TTL_SECONDS = 300
 
 export type ProjectOidcPrincipalKind = 'user-workspace' | 'bot' | 'snapshot-build'
 
@@ -40,7 +40,7 @@ export function buildProjectOidcClaims(args: {
     throw new Error('Cloud services are unavailable in Agent Loft.')
   }
   const iat = Math.floor(args.nowSeconds ?? Date.now() / 1000)
-  const ttl = Math.max(60, Math.min(900, args.ttlSeconds ?? ORCA_CLOUD_OIDC_TTL_SECONDS))
+  const ttl = Math.max(60, Math.min(900, args.ttlSeconds ?? LOFT_CLOUD_OIDC_TTL_SECONDS))
   return {
     iss: args.issuer ?? ORCA_CLOUD_OIDC_ISSUER,
     aud: args.audience ?? ORCA_CLOUD_OIDC_AUDIENCE,

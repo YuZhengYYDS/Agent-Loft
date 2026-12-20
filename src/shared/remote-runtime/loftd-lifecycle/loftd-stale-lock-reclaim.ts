@@ -9,9 +9,9 @@ export const ORCAD_STALE_LOCK_DATA_ROOT_FLAG = '--data-root'
 export const ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG = '--expect-nonce'
 
 /** `--json` prints one of these; the exit code names the status too. */
-export type OrcadStaleLockReclaimStatus = 'none' | 'eligible' | 'refused' | 'reclaimed'
+export type LoftdStaleLockReclaimStatus = 'none' | 'eligible' | 'refused' | 'reclaimed'
 
-export type OrcadStaleLockEvidence = {
+export type LoftdStaleLockEvidence = {
   pid: number
   host: string
   bootId: string
@@ -22,7 +22,7 @@ export type OrcadStaleLockEvidence = {
 }
 
 // Why `none` is not 0: a command pointed at the wrong data root must never read as a recovery.
-export const ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES: Record<OrcadStaleLockReclaimStatus, number> = {
+export const LOFTD_STALE_LOCK_RECLAIM_EXIT_CODES: Record<LoftdStaleLockReclaimStatus, number> = {
   reclaimed: 0,
   refused: 1,
   eligible: 2,
@@ -30,11 +30,11 @@ export const ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES: Record<OrcadStaleLockReclaimSt
 }
 
 /** Managed hosts lack orca/orcad on PATH, so pasteable hints must name the holder’s runtime, entry and data root. */
-export type OrcadReclaimHintRuntime = { execPath: string; entry: string | undefined }
+export type LoftdReclaimHintRuntime = { execPath: string; entry: string | undefined }
 
-export function orcadStaleLockReclaimCommand(
+export function loftdStaleLockReclaimCommand(
   dataRoot: string,
-  runtime: OrcadReclaimHintRuntime | null
+  runtime: LoftdReclaimHintRuntime | null
 ): string {
   const program =
     runtime?.entry && isBunCompiledExecutable(runtime.entry)

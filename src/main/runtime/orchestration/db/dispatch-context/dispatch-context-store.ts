@@ -12,7 +12,7 @@ import {
   taskNotFoundError,
   taskNotStartableError
 } from '../../coordinator/dispatch/task-dispatch-refusal'
-import { dispatchAssigneeOrcaSessionId } from '../../addressing/session-lineage/dispatch-assignee-loft-session-id'
+import { dispatchAssigneeLoftSessionId } from '../../addressing/session-lineage/dispatch-assignee-loft-session-id'
 import { assertTakesNewWork } from '../worker-terminal/worker-terminal-transfer'
 import {
   DISPATCH_LINK_COLUMNS,
@@ -84,7 +84,7 @@ export function createDispatchContext(
       launchTokenHash: launchTokenHash ?? null,
       assigneeHandle,
       assigneePaneKey: assigneePaneKey ?? null,
-      assigneeOrcaSessionId: dispatchAssigneeOrcaSessionId({
+      assigneeOrcaSessionId: dispatchAssigneeLoftSessionId({
         handle: assigneeHandle,
         processIncarnation
       }),
@@ -164,14 +164,14 @@ export function getDispatchContextById(
 /** The newest Dispatches a chat created, by the Orca session id it is addressed by. */
 export function listDispatchIdsCreatedBySession(
   this: OrchestrationDb,
-  orcaSessionId: string,
+  loftSessionId: string,
   limit: number
 ): string[] {
   const rows = this.db
     .prepare(
       'SELECT id FROM dispatch_contexts WHERE creator_loft_session_id = ? ORDER BY rowid DESC LIMIT ?'
     )
-    .all(orcaSessionId, limit)
+    .all(loftSessionId, limit)
   return rows.flatMap((row) =>
     typeof row === 'object' && row !== null && 'id' in row && typeof row.id === 'string'
       ? [row.id]
@@ -199,9 +199,9 @@ export const DISPATCH_LINKS_CREATED_BY_ANY_SQL = `
  *  as its own, with only the columns that place it. */
 export function listDispatchLinksCreatedByAny(
   this: OrchestrationDb,
-  creators: { orcaSessionIds: readonly string[]; paneKeys: readonly string[] }
+  creators: { loftSessionIds: readonly string[]; paneKeys: readonly string[] }
 ): DispatchCreatorLink[] {
-  const hasSessions = creators.orcaSessionIds.length > 0
+  const hasSessions = creators.loftSessionIds.length > 0
   const hasPanes = creators.paneKeys.length > 0
   if (!hasSessions && !hasPanes) {
     return []
@@ -209,12 +209,12 @@ export function listDispatchLinksCreatedByAny(
   const rows = !hasPanes
     ? this.db
         .prepare(DISPATCH_LINKS_CREATED_BY_SESSIONS_SQL)
-        .all(JSON.stringify(creators.orcaSessionIds))
+        .all(JSON.stringify(creators.loftSessionIds))
     : !hasSessions
       ? this.db.prepare(DISPATCH_LINKS_CREATED_BY_PANES_SQL).all(JSON.stringify(creators.paneKeys))
       : this.db
           .prepare(DISPATCH_LINKS_CREATED_BY_ANY_SQL)
-          .all(JSON.stringify(creators.orcaSessionIds), JSON.stringify(creators.paneKeys))
+          .all(JSON.stringify(creators.loftSessionIds), JSON.stringify(creators.paneKeys))
   const seen = new Set<string>()
   const unique: DispatchCreatorLink[] = []
   for (const link of dispatchLinkRows(rows)) {

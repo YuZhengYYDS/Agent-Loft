@@ -10,19 +10,19 @@ const IV_BYTES = 12
 const TAG_BYTES = 16
 const KEY_INFO = LEGACY_SECRET_STORE_KEY_INFO
 
-export const ORCAD_MASTER_KEY_BYTES = 32
+export const LOFTD_MASTER_KEY_BYTES = 32
 
 /** Mix host binding into the key so a copied profile cannot unseal on another host. */
-export function deriveOrcadSealingKey(masterKey: Buffer, hostBinding: string): Buffer {
-  return Buffer.from(hkdfSync('sha256', masterKey, hostBinding, KEY_INFO, ORCAD_MASTER_KEY_BYTES))
+export function deriveLoftdSealingKey(masterKey: Buffer, hostBinding: string): Buffer {
+  return Buffer.from(hkdfSync('sha256', masterKey, hostBinding, KEY_INFO, LOFTD_MASTER_KEY_BYTES))
 }
 
 /** Detect wrong keys without needing a sealed credential sample. */
-export function orcadSealingKeyCheck(key: Buffer): string {
+export function loftdSealingKeyCheck(key: Buffer): string {
   return createHmac('sha256', key).update(LEGACY_SECRET_STORE_CHECK).digest('hex')
 }
 
-export function sealOrcadSecret(key: Buffer, plainText: string): Buffer {
+export function sealLoftdSecret(key: Buffer, plainText: string): Buffer {
   const iv = randomBytes(IV_BYTES)
   const cipher = createCipheriv('aes-256-gcm', key, iv)
   cipher.setAAD(MAGIC)
@@ -30,7 +30,7 @@ export function sealOrcadSecret(key: Buffer, plainText: string): Buffer {
   return Buffer.concat([MAGIC, iv, cipher.getAuthTag(), body])
 }
 
-export function openOrcadSecret(key: Buffer, sealed: Buffer): string {
+export function openLoftdSecret(key: Buffer, sealed: Buffer): string {
   const header = MAGIC.length + IV_BYTES + TAG_BYTES
   if (sealed.length < header || !sealed.subarray(0, MAGIC.length).equals(MAGIC)) {
     throw new Error('orcad_secret_not_sealed_by_this_host')

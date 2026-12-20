@@ -5,42 +5,42 @@ import type {
   AccountDeletionStartResult
 } from '../../shared/loft-profiles/account-deletion'
 import type {
-  ConnectCurrentOrcaProfileResult,
-  CreateCloudLinkedOrcaProfileArgs,
-  CreateCloudLinkedOrcaProfileResult,
-  OrcaProfileAuthStatus,
-  RefreshCurrentOrcaProfileAuthResult,
-  SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult
+  ConnectCurrentLoftProfileResult,
+  CreateCloudLinkedLoftProfileArgs,
+  CreateCloudLinkedLoftProfileResult,
+  LoftProfileAuthStatus,
+  RefreshCurrentLoftProfileAuthResult,
+  SelectLoftProfileOrgResult,
+  SignOutCurrentLoftProfileResult
 } from '../../shared/loft-profiles/loft-profiles'
 import { getProfileUserDataPath } from './profile-storage-paths'
 import {
-  connectCurrentOrcaProfile,
-  createCloudLinkedOrcaProfile,
-  getCurrentOrcaProfileAuthStatus,
-  selectCurrentOrcaProfileOrg,
-  signOutCurrentOrcaProfile
+  connectCurrentLoftProfile,
+  createCloudLinkedLoftProfile,
+  getCurrentLoftProfileAuthStatus,
+  selectCurrentLoftProfileOrg,
+  signOutCurrentLoftProfile
 } from './cloud-auth/profile-cloud-service'
 import {
-  previewCurrentOrcaAccountDeletion,
-  startCurrentOrcaAccountDeletion
+  previewCurrentLoftAccountDeletion,
+  startCurrentLoftAccountDeletion
 } from './cloud-auth/account-deletion-service'
-import { refreshCurrentOrcaProfileAuth } from './cloud-auth/profile-cloud-capability-refresh'
-import { openOrcaCloudConsole } from './cloud-console/cloud-console-link'
+import { refreshCurrentLoftProfileAuth } from './cloud-auth/profile-cloud-capability-refresh'
+import { openLoftCloudConsole } from './cloud-console/cloud-console-link'
 import type {
-  OrcaCloudConsoleOpenResult,
-  OrcaCloudConsoleSection
+  LoftCloudConsoleOpenResult,
+  LoftCloudConsoleSection
 } from '../../shared/loft-cloud-console'
-import type { OrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
-import { signInCurrentOrcaProfileWithCode } from './cloud-auth/profile-cloud-code-sign-in'
-import type { OrcaCloudAuthorizationCode } from './cloud-auth/profile-cloud-pkce'
+import type { LoftCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
+import { signInCurrentLoftProfileWithCode } from './cloud-auth/profile-cloud-code-sign-in'
+import type { LoftCloudAuthorizationCode } from './cloud-auth/profile-cloud-pkce'
 import type {
   CloudAccountTransition,
   CloudSessionCommitGuards
 } from './cloud-session/profile-cloud-session-commit'
 
 /** Side effects every account change must run, whichever caller (window or runtime RPC) made it. */
-export type OrcaAccountLifecycleHooks = {
+export type LoftAccountLifecycleHooks = {
   /** After a sign-in, org change or capability refresh succeeds. */
   onAuthMutation?: () => void
   /** After `onAuthMutation`, for a completed sign-in only (never a refresh), even as the same account. */
@@ -50,11 +50,11 @@ export type OrcaAccountLifecycleHooks = {
   onAfterSignOut?: () => void
 }
 
-export type OrcaAccountServicePorts = {
+export type LoftAccountServicePorts = {
   /** Hosts without a browser (orcad) never start the loopback flow, so they pass a refusing opener. */
   openBrowser: (url: string) => Promise<void>
   userDataPath?: () => string
-  hooks?: OrcaAccountLifecycleHooks
+  hooks?: LoftAccountLifecycleHooks
   /** Links other features made under an account; while they exist, only that account may be
    * signed in (D5). */
   accountBoundLinks?: AccountBoundLinks
@@ -71,14 +71,14 @@ export type AccountBoundLinks = {
 }
 
 /** One Orca account per host; Electron-free so desktop and orcad share it. */
-export class OrcaAccountService {
+export class LoftAccountService {
   private readonly openBrowser: (url: string) => Promise<void>
   private readonly userDataPath: () => string
-  private readonly hooks: OrcaAccountLifecycleHooks
+  private readonly hooks: LoftAccountLifecycleHooks
   private readonly accountBoundLinks: AccountBoundLinks | undefined
   private readonly signOutListeners = new Set<() => void>()
 
-  constructor(ports: OrcaAccountServicePorts) {
+  constructor(ports: LoftAccountServicePorts) {
     this.openBrowser = ports.openBrowser
     this.userDataPath = ports.userDataPath ?? getProfileUserDataPath
     this.hooks = ports.hooks ?? {}
@@ -97,8 +97,8 @@ export class OrcaAccountService {
     return links.refusal(transition.nextUserId, transition.currentUserId)
   }
 
-  getAuthStatus(): OrcaProfileAuthStatus {
-    return getCurrentOrcaProfileAuthStatus(this.userDataPath())
+  getAuthStatus(): LoftProfileAuthStatus {
+    return getCurrentLoftProfileAuthStatus(this.userDataPath())
   }
 
   /** What a sign-in's approval page shows before it moves this host to another account: the
@@ -113,8 +113,8 @@ export class OrcaAccountService {
     return { previous, links: links && links.ownerUserIds.length > 0 ? links : null }
   }
 
-  async connect(): Promise<ConnectCurrentOrcaProfileResult> {
-    const result = await connectCurrentOrcaProfile(
+  async connect(): Promise<ConnectCurrentLoftProfileResult> {
+    const result = await connectCurrentLoftProfile(
       this.userDataPath(),
       this.openBrowser,
       this.mayCommit
@@ -130,14 +130,14 @@ export class OrcaAccountService {
 
   /** Finishes a sign-in whose browser leg ran on another device. */
   async signInWithCode(
-    config: OrcaCloudAuthConfig,
-    code: OrcaCloudAuthorizationCode,
+    config: LoftCloudAuthConfig,
+    code: LoftCloudAuthorizationCode,
     guards: Pick<
       CloudSessionCommitGuards,
       'signal' | 'requireSealedStorage' | 'expectedLinkEpoch'
     > = {}
-  ): Promise<ConnectCurrentOrcaProfileResult> {
-    const result = await signInCurrentOrcaProfileWithCode(this.userDataPath(), config, code, {
+  ): Promise<ConnectCurrentLoftProfileResult> {
+    const result = await signInCurrentLoftProfileWithCode(this.userDataPath(), config, code, {
       ...guards,
       mayCommit: this.mayCommit
     })
@@ -150,10 +150,10 @@ export class OrcaAccountService {
 
   /** `onCreated` runs before the account hooks, for per-profile setup the caller owns. */
   async createCloudLinked(
-    args: CreateCloudLinkedOrcaProfileArgs,
+    args: CreateCloudLinkedLoftProfileArgs,
     onCreated?: (profileId: string) => void
-  ): Promise<CreateCloudLinkedOrcaProfileResult> {
-    const result = await createCloudLinkedOrcaProfile(this.userDataPath(), args)
+  ): Promise<CreateCloudLinkedLoftProfileResult> {
+    const result = await createCloudLinkedLoftProfile(this.userDataPath(), args)
     if (result.status === 'created') {
       onCreated?.(result.profile.id)
       this.hooks.onAuthMutation?.()
@@ -161,26 +161,26 @@ export class OrcaAccountService {
     return result
   }
 
-  openConsole(section: OrcaCloudConsoleSection): Promise<OrcaCloudConsoleOpenResult> {
-    return openOrcaCloudConsole(this.userDataPath(), section, this.openBrowser)
+  openConsole(section: LoftCloudConsoleSection): Promise<LoftCloudConsoleOpenResult> {
+    return openLoftCloudConsole(this.userDataPath(), section, this.openBrowser)
   }
 
   accountDeletionPreview(): Promise<AccountDeletionPreviewResult> {
-    return previewCurrentOrcaAccountDeletion(this.userDataPath())
+    return previewCurrentLoftAccountDeletion(this.userDataPath())
   }
 
   accountDeletionStart(email: string, expectedUserId: string): Promise<AccountDeletionStartResult> {
-    return startCurrentOrcaAccountDeletion(this.userDataPath(), email, expectedUserId)
+    return startCurrentLoftAccountDeletion(this.userDataPath(), email, expectedUserId)
   }
 
   async refreshAuth(options?: {
     notifyUnchanged?: boolean
-  }): Promise<RefreshCurrentOrcaProfileAuthResult> {
+  }): Promise<RefreshCurrentLoftProfileAuthResult> {
     if (LOFT_LOCAL_ONLY) {
       return { status: 'unconfigured', auth: this.getAuthStatus() }
     }
     const previous = options?.notifyUnchanged === false ? this.getAuthStatus() : undefined
-    const result = await refreshCurrentOrcaProfileAuth(this.userDataPath())
+    const result = await refreshCurrentLoftProfileAuth(this.userDataPath())
     const statusChanged =
       result.status === 'refreshed' ||
       (result.status === 'reconnect-required' && previous?.state !== result.auth.state) ||
@@ -193,8 +193,8 @@ export class OrcaAccountService {
     return result
   }
 
-  async selectOrg(orgId: string): Promise<SelectOrcaProfileOrgResult> {
-    const result = await selectCurrentOrcaProfileOrg(this.userDataPath(), orgId)
+  async selectOrg(orgId: string): Promise<SelectLoftProfileOrgResult> {
+    const result = await selectCurrentLoftProfileOrg(this.userDataPath(), orgId)
     if (result.status === 'selected') {
       this.hooks.onAuthMutation?.()
     }
@@ -209,7 +209,7 @@ export class OrcaAccountService {
     }
   }
 
-  async signOut(): Promise<SignOutCurrentOrcaProfileResult> {
+  async signOut(): Promise<SignOutCurrentLoftProfileResult> {
     if (LOFT_LOCAL_ONLY) {
       throw new Error('Cloud services are unavailable in Agent Loft.')
     }
@@ -217,11 +217,11 @@ export class OrcaAccountService {
       listener()
     }
     this.hooks.onBeforeSignOut?.()
-    return signOutCurrentOrcaProfile(this.userDataPath()).finally(this.hooks.onAfterSignOut)
+    return signOutCurrentLoftProfile(this.userDataPath()).finally(this.hooks.onAfterSignOut)
   }
 }
 
-function authPolicyChanged(previous: OrcaProfileAuthStatus, next: OrcaProfileAuthStatus): boolean {
+function authPolicyChanged(previous: LoftProfileAuthStatus, next: LoftProfileAuthStatus): boolean {
   return (
     agentCliPolicy(previous) !== agentCliPolicy(next) ||
     previous.cloud?.activeOrgId !== next.cloud?.activeOrgId ||

@@ -20,10 +20,10 @@ import {
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { withOrcadActivationLock } from '../activation/loftd-activation-lock'
-import { orcadActivationFenceLockDir } from '../activation/loftd-activation-transaction'
-import { isLocalOrcadHostTarget } from './loftd-host-transport'
-import { createLocalOrcadHostTransport } from './loftd-local-host-transport'
+import { withLoftdActivationLock } from '../activation/loftd-activation-lock'
+import { loftdActivationFenceLockDir } from '../activation/loftd-activation-transaction'
+import { isLocalLoftdHostTarget } from './loftd-host-transport'
+import { createLocalLoftdHostTransport } from './loftd-local-host-transport'
 
 vi.mock('@agent-loft/process-host/process-tree-termination', async (importOriginal) => {
   const api = await importOriginal<{ forceTerminateProcessTree: typeof ForceTerminate }>()
@@ -49,11 +49,11 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
   it('releases an activation fence after the owning transport is cancelled', async () => {
     const remoteHome = await makeTempDir('orca-local-fence-abort-')
     const controller = new AbortController()
-    const conn = createLocalOrcadHostTransport({ signal: controller.signal })
+    const conn = createLocalLoftdHostTransport({ signal: controller.signal })
     const host = getRemoteHostPlatform('linux-x64')
 
     await expect(
-      withOrcadActivationLock(
+      withLoftdActivationLock(
         { conn, host, remoteHome },
         async () => {
           controller.abort()
@@ -62,17 +62,17 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
         () => 'busy'
       )
     ).resolves.toBe('settled')
-    await expect(lstat(orcadActivationFenceLockDir(host, remoteHome))).rejects.toMatchObject({
+    await expect(lstat(loftdActivationFenceLockDir(host, remoteHome))).rejects.toMatchObject({
       code: 'ENOENT'
     })
   })
 
   it('executes commands, applies command fences, and copies files with executable modes', async () => {
     const root = await makeTempDir('orca-local-transport-')
-    const transport = createLocalOrcadHostTransport({
+    const transport = createLocalLoftdHostTransport({
       target: { kind: 'local', id: 'local-test', label: 'local-test' }
     })
-    expect(isLocalOrcadHostTarget(transport.getTarget())).toBe(true)
+    expect(isLocalLoftdHostTarget(transport.getTarget())).toBe(true)
 
     const out = await execCommand(transport, 'printf "hello-local"')
     expect(out).toBe('hello-local')
@@ -102,7 +102,7 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
 
   it('closes and terminates the spawned local child when transport signal aborts', async () => {
     const controller = new AbortController()
-    const transport = createLocalOrcadHostTransport({ signal: controller.signal })
+    const transport = createLocalLoftdHostTransport({ signal: controller.signal })
     const channel = await transport.exec('sleep 30')
     let exited = false
     channel.once('exit', () => {
@@ -124,7 +124,7 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
 
   it('terminates a descendant that ignores TERM and closes its inherited pipes', async () => {
     const root = await makeTempDir('orca-local-group-')
-    const transport = createLocalOrcadHostTransport()
+    const transport = createLocalLoftdHostTransport()
     const ready = join(root, 'ready')
     const script = `process.on('SIGTERM', () => {}); require('node:fs').writeFileSync(${JSON.stringify(ready)}, String(process.pid)); setTimeout(() => {}, 8000)`
     const channel = await transport.exec(
@@ -166,7 +166,7 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
   })
 
   it('cancels a running command when its per-command execOptions.signal aborts after spawn', async () => {
-    const transport = createLocalOrcadHostTransport()
+    const transport = createLocalLoftdHostTransport()
     const commandAbort = new AbortController()
     const channel = await transport.exec('sleep 30', { signal: commandAbort.signal })
     const closed = new Promise<void>((resolve) => {

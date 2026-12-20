@@ -1,4 +1,4 @@
-import { advertisedOrcadMigrationBlobCapabilities } from '../../../shared/loftd-migration/loftd-migration-blob-transfer'
+import { advertisedLoftdMigrationBlobCapabilities } from '../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import { SESSION_TERMINAL_SCROLLBACK_READ_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
 import { servesWslMovedPaneHistory } from './loftd-migration-wsl-destination'
 
@@ -6,10 +6,10 @@ import { servesWslMovedPaneHistory } from './loftd-migration-wsl-destination'
  * Migration blob kinds this host installs, plus the stored-scrollback read a WSL move's destination
  * serves. Terminal history and the scrollback read stay off everywhere but a WSL host.
  */
-export function advertisedOrcadMigrationDestinationCapabilities(): string[] {
+export function advertisedLoftdMigrationDestinationCapabilities(): string[] {
   const wslHost = servesWslMovedPaneHistory()
   return [
-    ...advertisedOrcadMigrationBlobCapabilities({ wslHost }),
+    ...advertisedLoftdMigrationBlobCapabilities({ wslHost }),
     ...(wslHost ? [SESSION_TERMINAL_SCROLLBACK_READ_RUNTIME_CAPABILITY] : [])
   ]
 }

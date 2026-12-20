@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AgentHookServer } from '../../agent-hook-server'
 import { refusesPaneResume } from '../../pane-agent-identity'
-import { OrcaRuntimeService } from '../../../../runtime/loft-runtime'
+import { LoftRuntimeService } from '../../../../runtime/loft-runtime'
 import { agentHookRuntimeDeps } from '../../../runtime/agent-hook-runtime-deps'
 import type { AgentProcessPresence } from '../../../../../shared/agent-status/process/agent-process-presence'
 import { buildBody, PANE, postHookEvent } from '../server.test-fixtures'
@@ -31,7 +31,7 @@ vi.mock('../../../../crash-reporting/process-exits/expected-teardown-state', () 
 
 /** The pane's PTY, bound to the hook server as the host binds it; its shell's command mark
  *  retires the agent's launch, as a launched agent's does. */
-class PaneRuntime extends OrcaRuntimeService {
+class PaneRuntime extends LoftRuntimeService {
   constructor(server: AgentHookServer) {
     const deps = agentHookRuntimeDeps(server, { read: () => ({ kind: 'unobserved' }) }, () => ({}))
     super(null, undefined, {

@@ -7,11 +7,11 @@ import {
   legacyTeammateHomeNames,
   type BotHomeOf
 } from '../../shared/bots/bot-home-of'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../shared/agent-session/identity/loft-session-address'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { workspaceConversationKeys } from '../runtime/agent-session/records/agent-session-conversation-key-index'
-import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { createCanonicalLoftSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 
 /** A chat Orca named Home: the bot's Chat, or one replaced before replaced Homes were renamed. */
 export function bearsBotHomeName(conversation: {
@@ -49,13 +49,13 @@ export type BotHomeHost = Pick<
 /** A chat's /clear root, as the host's records chain it. */
 export function botHomeRootOf(host: Pick<BotHomeHost, 'deps'>): (sessionId: string) => string {
   const { store } = host.deps
-  const resolve = createCanonicalOrcaSessionResolver({
+  const resolve = createCanonicalLoftSessionResolver({
     listRecords: store.listConversations,
     lineageRevision: store.lineageRevision,
     ...(store.latestClearedFrom ? { latestClearedFrom: store.latestClearedFrom } : {}),
     ...(store.listClearedFrom ? { listClearedFrom: store.listClearedFrom } : {})
   })
-  return (id) => (isOrcaSessionId(id) ? resolve(id) : id)
+  return (id) => (isLoftSessionId(id) ? resolve(id) : id)
 }
 
 /** A new Home Chat: the owner's is named Home; a teammate's is stored unnamed, and every read titles

@@ -4,17 +4,17 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./session-scanner-loft-journal-worker', async (importOriginal) =>
-  (await import('./session-scanner-loft-journal-worker.test-fixture')).realOrcaJournalWorker(
+  (await import('./session-scanner-loft-journal-worker.test-fixture')).realLoftJournalWorker(
     await importOriginal()
   )
 )
-import { disposeRealOrcaJournalWorker } from './session-scanner-loft-journal-worker.test-fixture'
+import { disposeRealLoftJournalWorker } from './session-scanner-loft-journal-worker.test-fixture'
 import {
   canContinueAiVaultSessionInNewSession,
   prepareAiVaultSessionContinuation
 } from '../../../../shared/ai-vault/resume/ai-vault-session-continuation'
 import type { AiVaultSearchResponse } from '../../../../shared/ai-vault/search/ai-vault-search-types'
-import { isOrcaJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
+import { isLoftJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
 import Database from '../../../sqlite/sync-database'
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { SessionSearchDirectoryListings } from '../../../ai-vault-search/discovery/session-search-directory-listings'
@@ -62,7 +62,7 @@ describe('Orca journal session scanner & search indexing', () => {
     await rm(root, { recursive: true, force: true })
   })
 
-  afterAll(disposeRealOrcaJournalWorker)
+  afterAll(disposeRealLoftJournalWorker)
 
   it('recovers tabless embedded Devin ACP chats across worktree and folder scopes while filtering empty/forgotten chats', async () => {
     const roots = isolatedScanRoots(root)
@@ -99,7 +99,7 @@ describe('Orca journal session scanner & search indexing', () => {
     })
 
     // Note: agent_session_tabs is intentionally empty (matches closed/tabless #48979 state).
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.loftJournalDbPath, [
       {
         record: devinWt,
         lastActivityAt: 1_775_000_050_000,
@@ -151,7 +151,7 @@ describe('Orca journal session scanner & search indexing', () => {
       devinFolder.sessionId
     ])
     const wtRow = unscoped.sessions[0]!
-    expect(isOrcaJournalSessionPath(wtRow.filePath)).toBe(true)
+    expect(isLoftJournalSessionPath(wtRow.filePath)).toBe(true)
     expect(wtRow.title).toBe('Devin PR audit')
     expect(wtRow.messageCount).toBe(2)
     expect(wtRow.previewMessages.at(-1)?.text).toBe(
@@ -257,7 +257,7 @@ describe('Orca journal session scanner & search indexing', () => {
       )
     cursorDb.close()
 
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.loftJournalDbPath, [
       {
         record: nativeDevin,
         lastActivityAt: 1_775_000_020_000,
@@ -283,8 +283,8 @@ describe('Orca journal session scanner & search indexing', () => {
     expect(projected.sessions).toHaveLength(2)
     const devinRow = projected.sessions.find((session) => session.agent === 'devin')
     const cursorRow = projected.sessions.find((session) => session.agent === 'cursor')
-    expect(isOrcaJournalSessionPath(devinRow?.filePath ?? '')).toBe(false)
-    expect(isOrcaJournalSessionPath(cursorRow?.filePath ?? '')).toBe(true)
+    expect(isLoftJournalSessionPath(devinRow?.filePath ?? '')).toBe(false)
+    expect(isLoftJournalSessionPath(cursorRow?.filePath ?? '')).toBe(true)
     expect(cursorRow?.messageCount).toBe(2)
   })
 
@@ -308,7 +308,7 @@ describe('Orca journal session scanner & search indexing', () => {
       handle: acpHandle('devin', 'devin-search-native-2')
     })
 
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.loftJournalDbPath, [
       {
         record: devinChat,
         lastActivityAt: 1_775_000_100_000,
@@ -428,7 +428,7 @@ describe('Orca journal session scanner & search indexing', () => {
       }
 
       // Append a new turn and bump last_sequence: search re-indexes the updated chat.
-      const db = new Database(roots.orcaJournalDbPath)
+      const db = new Database(roots.loftJournalDbPath)
       try {
         db.prepare(
           `UPDATE journal_chat_state SET last_sequence = 25, last_activity_at = 1775000200000
@@ -486,7 +486,7 @@ describe('Orca journal session scanner & search indexing', () => {
       }
 
       // Delete the chat from the journal DB: full sweep retires it from the search index.
-      const deleteDb = new Database(roots.orcaJournalDbPath)
+      const deleteDb = new Database(roots.loftJournalDbPath)
       try {
         deleteDb
           .prepare('DELETE FROM agent_session_records WHERE session_id = ?')
@@ -512,7 +512,7 @@ describe('Orca journal session scanner & search indexing', () => {
         afterDeleteDb.close()
       }
       // Delete the remaining final chat too: an empty journal DB still retires the last FTS row.
-      const deleteFinalDb = new Database(roots.orcaJournalDbPath)
+      const deleteFinalDb = new Database(roots.loftJournalDbPath)
       try {
         deleteFinalDb
           .prepare('DELETE FROM agent_session_records WHERE session_id = ?')
@@ -551,7 +551,7 @@ describe('Orca journal session scanner & search indexing', () => {
       launchDirectory: join(root, 'ws-repair'),
       handle: acpHandle('devin', 'devin-repair-native-1')
     })
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.loftJournalDbPath, [
       {
         record: devinChat,
         lastActivityAt: 1_775_000_500_000,

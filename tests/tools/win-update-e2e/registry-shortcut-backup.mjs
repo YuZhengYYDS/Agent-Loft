@@ -69,15 +69,15 @@ function resolveDesktopDir() {
 }
 
 /** Read-only: list Orca *.lnk shortcuts under the given dirs (recursive). */
-export function discoverOrcaShortcuts(dirs = shortcutDirs()) {
+export function discoverLoftShortcuts(dirs = shortcutDirs()) {
   const found = []
   for (const dir of dirs) {
-    collectOrcaLnks(dir, found)
+    collectLoftLnks(dir, found)
   }
   return found
 }
 
-function collectOrcaLnks(dir, out) {
+function collectLoftLnks(dir, out) {
   if (!existsSync(dir)) {
     return
   }
@@ -90,7 +90,7 @@ function collectOrcaLnks(dir, out) {
   for (const entry of entries) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) {
-      collectOrcaLnks(full, out)
+      collectLoftLnks(full, out)
     } else if (entry.isFile() && /\.lnk$/i.test(entry.name) && /orca/i.test(entry.name)) {
       out.push(full)
     }
@@ -124,7 +124,7 @@ export function backupInstallState(runDir) {
     }
   }
   let i = 0
-  for (const lnk of discoverOrcaShortcuts(dirs)) {
+  for (const lnk of discoverLoftShortcuts(dirs)) {
     const backup = path.join(backupDir, `shortcut-${i}-${path.basename(lnk)}`)
     try {
       copyFileSync(lnk, backup)
@@ -204,7 +204,7 @@ function restoreShortcuts(manifest, result) {
       }
     }
   }
-  for (const lnk of discoverOrcaShortcuts(manifest.shortcutDirs)) {
+  for (const lnk of discoverLoftShortcuts(manifest.shortcutDirs)) {
     if (!preExisting.has(lnk.toLowerCase())) {
       try {
         rmSync(lnk, { force: true })
@@ -283,5 +283,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   console.log('[registry-shortcut-backup] discovered install registry state:')
   console.log(JSON.stringify(discoverInstallRegistryState(), null, 2))
   console.log('[registry-shortcut-backup] Orca shortcuts that would be backed up:')
-  console.log(JSON.stringify(discoverOrcaShortcuts(), null, 2))
+  console.log(JSON.stringify(discoverLoftShortcuts(), null, 2))
 }

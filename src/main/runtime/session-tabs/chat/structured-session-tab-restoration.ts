@@ -8,7 +8,7 @@ import {
   projectVisibleStructuredSessionTabsBatch,
   type VisibleStructuredSessionRow
 } from './structured-session-recovery-tab-projection'
-import { OrcaRuntimeWithGetStructuredAgentSessionCreateSupport } from './structured-session-create-support'
+import { LoftRuntimeWithGetStructuredAgentSessionCreateSupport } from './structured-session-create-support'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { restoredChatTabChanges } from './restored-chat-tab-changes'
@@ -39,10 +39,10 @@ import { isReopenedChatTabId } from '../../../../shared/agent-session/view/struc
 import { windowOwns } from '../person/person-workspace-target'
 
 export type AgentLaunchScope = Parameters<
-  OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce['getAgentLaunchPlatformForWorkspace']
+  LoftRuntimeWithRestoreStructuredAgentSessionTabsOnce['getAgentLaunchPlatformForWorkspace']
 >[0]
 
-export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce extends OrcaRuntimeWithGetStructuredAgentSessionCreateSupport {
+export abstract class LoftRuntimeWithRestoreStructuredAgentSessionTabsOnce extends LoftRuntimeWithGetStructuredAgentSessionCreateSupport {
   protected abstract notifyMobileSessionTabSnapshots(): void
   protected abstract emitChangedMobileSessionTabWorktrees(
     worktreeIds: Iterable<string>,

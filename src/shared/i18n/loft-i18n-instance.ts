@@ -15,7 +15,7 @@ import { replacePluginLanguagePackResources } from '../plugins/plugin-language-p
 const loftDisplayName = new RegExp("https?://[^\\s<>]+|\\x60[^\\x60\\n]*\\x60|\\{\\{[^{}]*\\}\\}|(?<![A-Za-z0-9_./\\\\@$])((?:Orca|ORCA)(?![A-Za-z0-9_/]|-(?!created|managed)|\\.[A-Za-z0-9]|://|\\s+(?:Cloud|Mobile|Relay|Agents|Dark|Light|[Aa]ccounts?)(?![A-Za-z0-9_])))", 'g')
 const loftExternalName = new RegExp("^(?:settings\\.deleteAccount\\.|auto\\.components\\.settings\\.DevToolsPane\\.orcaCloudDescription$)")
 
-export type OrcaI18n = {
+export type LoftI18n = {
   i18n: I18nInstance
   translate: (key: string, fallback: string, options?: TOptions) => string
   /** Returns whether any pack's resources changed. */
@@ -26,13 +26,13 @@ export type OrcaI18n = {
 }
 
 /** Main and renderer share one setup; only how a built-in catalog loads differs. */
-export function createOrcaI18n(options: {
+export function createLoftI18n(options: {
   /** Undefined for English and unknown locales, which use caller fallbacks. */
   loadCatalog: (language: string) => Promise<Record<string, unknown>> | undefined
   englishResources: Record<string, unknown>
   modules?: Module[]
   initOptions?: InitOptions
-}): OrcaI18n {
+}): LoftI18n {
   const i18n = i18next.createInstance()
   let pluginLanguagePacks: readonly PluginLanguagePackRegistration[] = []
 

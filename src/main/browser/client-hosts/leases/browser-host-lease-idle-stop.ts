@@ -7,13 +7,13 @@ import {
   RUNTIME_IDLE_STOPPED_ERROR_CODE,
   RUNTIME_IDLE_STOPPED_MESSAGE
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-stop-signal'
-import { isWslOrcadEnvironmentId } from '../../../wsl/loftd/wsl-loftd-environment-id'
+import { isWslLoftdEnvironmentId } from '../../../wsl/loftd/wsl-loftd-environment-id'
 import { isWslHostIdleStopped } from '../../../wsl/host-lifecycle/wsl-host-idle-stop'
 
 /** Open alone, the lease doesn't keep a WSL host awake; its command results and file requests
  *  still count as use, and its attach stream does not. */
 export function browserHostLeaseIdleCapabilities(environmentId: string): string[] {
-  return isWslOrcadEnvironmentId(environmentId) ? [IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY] : []
+  return isWslLoftdEnvironmentId(environmentId) ? [IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY] : []
 }
 
 /** Not recoverable, so a lease or tunnel ends instead of reconnecting. */

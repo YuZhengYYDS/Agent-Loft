@@ -1,18 +1,18 @@
 import { Transform, type TransformCallback } from 'node:stream'
 import {
-  ORCAD_STDIO_BRIDGE_NO_NODE,
+  LOFTD_STDIO_BRIDGE_NO_NODE,
   ORCAD_STDIO_BRIDGE_READY,
   ORCAD_STDIO_BRIDGE_REFUSED,
-  type OrcadStdioBridgeMode
+  type LoftdStdioBridgeMode
 } from './loftd-stdio-bridge-script'
 
-export type OrcadStdioBridgeSignal = 'ready' | 'refused' | 'no-node'
+export type LoftdStdioBridgeSignal = 'ready' | 'refused' | 'no-node'
 
 // Bound login-profile noise before declaring the channel unusable.
 const MAX_PRELUDE_BYTES = 64 * 1024
 const NEWLINE = 0x0a
 
-function sentinelOf(line: string): OrcadStdioBridgeSignal | null {
+function sentinelOf(line: string): LoftdStdioBridgeSignal | null {
   const trimmed = line.trim()
   if (trimmed === ORCAD_STDIO_BRIDGE_READY) {
     return 'ready'
@@ -20,20 +20,20 @@ function sentinelOf(line: string): OrcadStdioBridgeSignal | null {
   if (trimmed.startsWith(ORCAD_STDIO_BRIDGE_REFUSED)) {
     return 'refused'
   }
-  return trimmed === ORCAD_STDIO_BRIDGE_NO_NODE ? 'no-node' : null
+  return trimmed === LOFTD_STDIO_BRIDGE_NO_NODE ? 'no-node' : null
 }
 
 /** Emit one sentinel signal; pass bytes only after ready, never after refused/no-node. */
-export class OrcadStdioBridgeDecoder extends Transform {
+export class LoftdStdioBridgeDecoder extends Transform {
   private prelude: Buffer = Buffer.alloc(0)
-  private signal: OrcadStdioBridgeSignal | null = null
+  private signal: LoftdStdioBridgeSignal | null = null
   private pendingLine = ''
 
-  constructor(private readonly mode: OrcadStdioBridgeMode) {
+  constructor(private readonly mode: LoftdStdioBridgeMode) {
     super()
   }
 
-  get bridgeSignal(): OrcadStdioBridgeSignal | null {
+  get bridgeSignal(): LoftdStdioBridgeSignal | null {
     return this.signal
   }
 
@@ -88,7 +88,7 @@ export class OrcadStdioBridgeDecoder extends Transform {
   }
 }
 
-export class OrcadStdioBridgeBase64Encoder extends Transform {
+export class LoftdStdioBridgeBase64Encoder extends Transform {
   override _transform(chunk: Buffer, _encoding: BufferEncoding, done: TransformCallback): void {
     done(null, `${chunk.toString('base64')}\n`)
   }

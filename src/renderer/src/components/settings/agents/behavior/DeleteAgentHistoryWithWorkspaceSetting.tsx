@@ -21,10 +21,10 @@ import { useHostSetting, useSettingsHostLabel } from '../../host-scope/use-host-
 import { formatBytes } from '../../../../../../shared/text/format-bytes'
 import {
   getDeleteAgentHistorySearchEntry,
-  getDeleteOrcaChatsSearchEntry
+  getDeleteLoftChatsSearchEntry
 } from './delete-agent-history-search'
 import { useCodexHistoryDiskUsage } from './use-codex-history-disk-usage'
-import { useOrcaChatHistoryDiskUsage } from './use-loft-chat-history-disk-usage'
+import { useLoftChatHistoryDiskUsage } from './use-loft-chat-history-disk-usage'
 import { matchesSettingsSearch } from '../../search/settings-search'
 import { appStoreActions } from '@/store/actions'
 
@@ -36,18 +36,18 @@ export function DeleteAgentHistoryWithWorkspaceSetting(
 ): React.JSX.Element {
   return (
     <>
-      <DeleteOrcaChatsSwitch {...props} />
+      <DeleteLoftChatsSwitch {...props} />
       <DeleteCliHistorySwitch {...props} />
     </>
   )
 }
 
-function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
+function DeleteLoftChatsSwitch(props: HistorySettingProps): React.JSX.Element {
   const t = useTranslate()
-  const search = getDeleteOrcaChatsSearchEntry()
+  const search = getDeleteLoftChatsSearchEntry()
   const hostLabel = useSettingsHostLabel(props.hostScope.target)
   const query = useAppStateValue((state) => state.settingsSearchQuery)
-  const diskUsage = useOrcaChatHistoryDiskUsage(
+  const diskUsage = useLoftChatHistoryDiskUsage(
     props.hostScope.target,
     matchesSettingsSearch(query, search)
   )
@@ -172,7 +172,7 @@ function DeleteCliHistorySwitch(props: HistorySettingProps): React.JSX.Element {
 /** The single switch hosts before the split read: Orca, Claude Code and Codex history together. */
 function LegacyCombinedHistorySwitch(props: HistorySettingProps): React.JSX.Element {
   const t = useTranslate()
-  const search = getDeleteOrcaChatsSearchEntry()
+  const search = getDeleteLoftChatsSearchEntry()
   return (
     <HistoryDeletionSwitch
       {...props}

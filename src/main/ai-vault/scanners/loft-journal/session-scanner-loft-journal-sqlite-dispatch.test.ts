@@ -6,8 +6,8 @@ import { agentSessionRecordFixture } from '../../../../shared/agent-session/life
 import Database from '../../../sqlite/sync-database'
 import { JOURNAL_DOMAIN_SCHEMA_001 } from '../../../native-chat/agent-session-journal/database/journal-domain-schema-001'
 import {
-  ORCA_JOURNAL_DISCOVERY_PAGE_SIZE,
-  readOrcaJournalDiscoveryRows
+  LOFT_JOURNAL_DISCOVERY_PAGE_SIZE,
+  readLoftJournalDiscoveryRows
 } from './session-scanner-loft-journal-sqlite-dispatch'
 
 const tempDirs: string[] = []
@@ -81,28 +81,28 @@ describe('readOrcaJournalDiscoveryRows keyset paging', () => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-journal-discover-page-'))
     tempDirs.push(dir)
     const dbPath = join(dir, 'agent-session-domain.db')
-    seedMultiPageJournal(dbPath, ORCA_JOURNAL_DISCOVERY_PAGE_SIZE + 80)
+    seedMultiPageJournal(dbPath, LOFT_JOURNAL_DISCOVERY_PAGE_SIZE + 80)
 
     const defaultSnapshots: number[] = []
-    const defaultPaged = readOrcaJournalDiscoveryRows({
+    const defaultPaged = readLoftJournalDiscoveryRows({
       dbPath,
       onSnapshot: (ms) => defaultSnapshots.push(ms)
     })
 
     const smallSnapshots: number[] = []
-    const smallPaged = readOrcaJournalDiscoveryRows({
+    const smallPaged = readLoftJournalDiscoveryRows({
       dbPath,
       pageSize: 37,
       onSnapshot: (ms) => smallSnapshots.push(ms)
     })
 
-    const unbounded = readOrcaJournalDiscoveryRows({
+    const unbounded = readLoftJournalDiscoveryRows({
       dbPath,
       pageSize: 10_000
     })
 
     expect(defaultPaged.issues).toEqual([])
-    expect(defaultPaged.rows.length).toBeGreaterThan(ORCA_JOURNAL_DISCOVERY_PAGE_SIZE)
+    expect(defaultPaged.rows.length).toBeGreaterThan(LOFT_JOURNAL_DISCOVERY_PAGE_SIZE)
     expect(defaultSnapshots.length).toBeGreaterThan(1)
     expect(smallSnapshots.length).toBeGreaterThan(defaultSnapshots.length)
     expect(defaultPaged.rows).toEqual(unbounded.rows)
@@ -129,7 +129,7 @@ describe('readOrcaJournalDiscoveryRows keyset paging', () => {
            ORDER BY c.session_id
            LIMIT ?`
         )
-        .all('', ORCA_JOURNAL_DISCOVERY_PAGE_SIZE)
+        .all('', LOFT_JOURNAL_DISCOVERY_PAGE_SIZE)
         .map((row) => String(row.detail))
       expect(plan.some((line) => line.includes('USING INDEX journal_chat_ready'))).toBe(true)
       expect(plan.some((line) => line.includes('USE TEMP B-TREE'))).toBe(false)

@@ -5,7 +5,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 const CountSchema = lazyZodSchema(() => z.number().int().nonnegative().nullable())
 
-export const OrcadTerminalCensusSchema = lazyZodSchema(() =>
+export const LoftdTerminalCensusSchema = lazyZodSchema(() =>
   z.object({
     /** Sessions the live daemon owns right now. */
     liveSessions: CountSchema,
@@ -26,7 +26,7 @@ export const OrcadTerminalCensusSchema = lazyZodSchema(() =>
   })
 )
 
-export type OrcadTerminalCensus = z.infer<typeof OrcadTerminalCensusSchema> & {
+export type LoftdTerminalCensus = z.infer<typeof LoftdTerminalCensusSchema> & {
   /** Client-side stamp, never on the wire: the desktop's census client parsed a server reply. */
   answered?: true
   /** Client-side, never on the wire: the check that left an unanswered census uncounted. */
@@ -35,13 +35,13 @@ export type OrcadTerminalCensus = z.infer<typeof OrcadTerminalCensusSchema> & {
   incumbentStopped?: true
 }
 
-export function countOrcadTerminals(census: OrcadTerminalCensus): number | null {
+export function countLoftdTerminals(census: LoftdTerminalCensus): number | null {
   return census.liveSessions === null
     ? null
     : Math.max(0, census.liveSessions - (census.liveRelays ?? 0))
 }
 
-export function describeOrcadLiveWork(liveSessions: number, liveRelays?: number | null): string {
+export function describeLoftdLiveWork(liveSessions: number, liveRelays?: number | null): string {
   const chats = Math.min(liveSessions, liveRelays ?? 0)
   const terminals = liveSessions - chats
   return [
@@ -51,30 +51,30 @@ export function describeOrcadLiveWork(liveSessions: number, liveRelays?: number 
 }
 
 /** A daemon that could not answer: unknown, never zero. */
-export const UNVERIFIABLE_ORCAD_TERMINAL_CENSUS: Readonly<OrcadTerminalCensus> = Object.freeze({
+export const UNVERIFIABLE_LOFTD_TERMINAL_CENSUS: Readonly<LoftdTerminalCensus> = Object.freeze({
   liveSessions: null,
   startedSinceActivation: null,
   daemonProtocolVersion: null
 })
 
 /** Whether a server answered this census; anything else, however it was built, reads as unanswered. */
-export function isAnsweredOrcadTerminalCensus(census: OrcadTerminalCensus): boolean {
+export function isAnsweredLoftdTerminalCensus(census: LoftdTerminalCensus): boolean {
   return census.answered === true
 }
 
 /** The longest a census may close terminal admission; the stop that follows takes seconds. */
-export const ORCAD_TERMINAL_ADMISSION_MAX_FENCE_MS = 5 * 60_000
+export const LOFTD_TERMINAL_ADMISSION_MAX_FENCE_MS = 5 * 60_000
 
 /** What an update's last census asks for; it lapses on its own if the desktop never returns. */
-export const ORCAD_UPDATE_ADMISSION_FENCE_MS = 60_000
+export const LOFTD_UPDATE_ADMISSION_FENCE_MS = 60_000
 
 /** How long after its recount an update may still send the stop: the fence, less signal latency. */
-export const ORCAD_UPDATE_ADMISSION_STOP_BY_MS = ORCAD_UPDATE_ADMISSION_FENCE_MS - 15_000
+export const LOFTD_UPDATE_ADMISSION_STOP_BY_MS = LOFTD_UPDATE_ADMISSION_FENCE_MS - 15_000
 
 /** RPC a managed orcad answers with its census; clients call it only when advertised. */
-export const ORCAD_TERMINAL_CENSUS_METHOD = 'orcad.terminalCensus'
+export const LOFTD_TERMINAL_CENSUS_METHOD = 'orcad.terminalCensus'
 
-export const OrcadTerminalCensusParamsSchema = lazyZodSchema(() =>
+export const LoftdTerminalCensusParamsSchema = lazyZodSchema(() =>
   z.object({
     /** The active version's activation time, epoch ms; sessions created at or after it count. */
     activatedAt: z.number().finite().nonnegative(),
@@ -87,7 +87,7 @@ export const OrcadTerminalCensusParamsSchema = lazyZodSchema(() =>
       .number()
       .int()
       .min(0)
-      .max(ORCAD_TERMINAL_ADMISSION_MAX_FENCE_MS)
+      .max(LOFTD_TERMINAL_ADMISSION_MAX_FENCE_MS)
       .optional()
   })
 )

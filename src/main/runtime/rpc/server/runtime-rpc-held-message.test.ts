@@ -17,9 +17,9 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import type { BotShareDevice } from './pairing/bot-share-device-store'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoftRuntimeRpcServer } from './runtime-rpc'
 import type * as ChatSession from '../../../bots/bot-chat-session'
 import type * as ChatTreeHost from '../../../bots/bot-chat-tree-host'
 import { withTeamSharingOn } from '../../../bots/team-share/team-sharing-switch.test-fixture'
@@ -31,7 +31,7 @@ const started = vi.hoisted(() => ({ count: 0 }))
 vi.mock('../../../bots/bot-chat-session', async (importOriginal) => ({
   ...(await importOriginal<typeof ChatSession>()),
   startBotSession: vi.fn(
-    async (runtime: OrcaRuntimeService, _bot: Bot, input: { actsFor: { actsFor: [] } }) => {
+    async (runtime: LoftRuntimeService, _bot: Bot, input: { actsFor: { actsFor: [] } }) => {
       const id = chatId(++started.count)
       runtime.getOrchestrationDb().recordBotConversationActsFor(id, input.actsFor)
       return id
@@ -64,7 +64,7 @@ const share = (accountId: string, name: string) => ({
   addedAt: 1
 })
 
-class HeldMessageServer extends OrcaRuntimeRpcServer {
+class HeldMessageServer extends LoftRuntimeRpcServer {
   /** A live call from the device, as its socket would make it. */
   callAs(device: BotShareDevice, method: string, params: unknown): Promise<unknown> {
     return this.callAsBotShareDevice(device, method, params)
@@ -80,7 +80,7 @@ const devices: Record<string, { keys: nacl.SignKeyPair; row: BotShareDevice }> =
 beforeEach(async () => {
   started.count = 0
   userDataPath = mkdtempSync(join(tmpdir(), 'orca-held-dispatch-'))
-  const runtime = new OrcaRuntimeService()
+  const runtime = new LoftRuntimeService()
   db = new OrchestrationDb(join(userDataPath, 'orchestration.db'))
   vi.spyOn(runtime, 'getOrchestrationDb').mockReturnValue(db)
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)

@@ -3,15 +3,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostStatus } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnectionStatus } from '../loftd/wsl-loftd-connection-status'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { connectWslHostsAtLaunch, type WslHostLaunchPort } from './wsl-host-launch-connect'
 import { noteWslHostIdleStop, withWslHostIdleStop } from './wsl-host-idle-stop'
 import {
   WslDistroNotRunningError,
-  WslOrcadNotInstalledError
+  WslLoftdNotInstalledError
 } from '../loftd/wsl-loftd-connection-errors'
 
 const resolveEnvironment = vi.hoisted(() => vi.fn())
@@ -42,14 +42,14 @@ type Harness = {
   probes: { count: number }
   deferred: Map<string, () => unknown>
   cancelled: string[]
-  published: WslOrcadConnectionStatus[]
+  published: WslLoftdConnectionStatus[]
   statuses: Map<string, WslHostStatus>
   /** Another path (a focus, the user's Connect, liveness) publishing this host's status. */
   setState: (environmentId: string, state: WslHostStatus['state']) => void
 }
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the launch only checks it exists
-const BRIDGE = {} as WslOrcadConnection
+const BRIDGE = {} as WslLoftdConnection
 
 function harness(
   records: WslHostDeploymentRecord[],
@@ -65,7 +65,7 @@ function harness(
   const probes = { count: 0 }
   const deferred = new Map<string, () => unknown>()
   const cancelled: string[] = []
-  const published: WslOrcadConnectionStatus[] = []
+  const published: WslLoftdConnectionStatus[] = []
   const statuses = new Map<string, WslHostStatus>()
   const bridges = new Set<string>()
   const listeners = new Set<() => void>()
@@ -108,7 +108,7 @@ function harness(
     records: async () => records,
     mayWake: options.mayWake ?? ((entry: WslHostDeploymentRecord) => !entry.pendingStop),
     status: (environmentId: string) => statuses.get(environmentId),
-    publish: (entry: WslHostDeploymentRecord, status: WslOrcadConnectionStatus) => {
+    publish: (entry: WslHostDeploymentRecord, status: WslLoftdConnectionStatus) => {
       published.push(status)
       setState(entry.environmentId, status.state)
     },
@@ -131,7 +131,7 @@ beforeEach(() => {
   resolveEnvironment.mockReset()
   resolveEnvironment.mockImplementation(async (_path: string, id: string) => ({
     id,
-    orcadDeployment: {
+    loftdDeployment: {
       kind: 'wsl',
       distro: id === DEBIAN_ID ? DEBIAN : UBUNTU,
       localPort: 6801,
@@ -214,7 +214,7 @@ describe('connecting WSL hosts at launch', () => {
     const h = harness([record()], RUNNING)
     resolveEnvironment.mockImplementation(async (_path: string, id: string) => {
       h.setState(ID, 'ready')
-      return { id, orcadDeployment: { kind: 'wsl', distro: UBUNTU, localPort: 1, remotePort: 2 } }
+      return { id, loftdDeployment: { kind: 'wsl', distro: UBUNTU, localPort: 1, remotePort: 2 } }
     })
     await connectWslHostsAtLaunch(h.port)
     expect(h.connects).toHaveLength(0)
@@ -257,7 +257,7 @@ describe('connecting WSL hosts at launch', () => {
   })
 
   it('skips a host whose pairing no longer names it a WSL host (key mismatch)', async () => {
-    resolveEnvironment.mockResolvedValue({ id: ID, orcadDeployment: null })
+    resolveEnvironment.mockResolvedValue({ id: ID, loftdDeployment: null })
     const h = harness([record()], RUNNING)
     await connectWslHostsAtLaunch(h.port)
     expect(h.connects).toHaveLength(0)
@@ -293,7 +293,7 @@ describe('connecting WSL hosts at launch', () => {
 
   it('leaves a host with no server installed for the user to connect, with no retry', async () => {
     const h = harness([record()], RUNNING, {
-      connect: () => Promise.reject(new WslOrcadNotInstalledError(UBUNTU))
+      connect: () => Promise.reject(new WslLoftdNotInstalledError(UBUNTU))
     })
     await connectWslHostsAtLaunch(h.port)
     expect(h.published).toEqual([{ state: 'connecting' }, { state: 'closed' }])

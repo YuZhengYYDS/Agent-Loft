@@ -3,7 +3,7 @@ import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
 } from '../../../shared/loft-profiles/account-deletion'
-import type { OrcaAccountService } from '../../loft-profiles/loft-account-service'
+import type { LoftAccountService } from '../../loft-profiles/loft-account-service'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { isFullTrustUIRendererMainFrame } from '../ui'
 
@@ -14,9 +14,9 @@ function accountDeletionEmailFromUnknown(args: unknown): string {
   return typeof args.email === 'string' ? args.email.trim() : ''
 }
 
-export function registerOrcaProfileAccountDeletionHandlers(
-  orcaAccount: Pick<
-    OrcaAccountService,
+export function registerLoftProfileAccountDeletionHandlers(
+  loftAccount: Pick<
+    LoftAccountService,
     'getAuthStatus' | 'accountDeletionPreview' | 'accountDeletionStart'
   >,
   ipc: IpcHandleRegistrar = ipcMain
@@ -27,7 +27,7 @@ export function registerOrcaProfileAccountDeletionHandlers(
       if (!isFullTrustUIRendererMainFrame(event)) {
         return { status: 'failed', error: 'unauthorized_sender' }
       }
-      return orcaAccount.accountDeletionPreview()
+      return loftAccount.accountDeletionPreview()
     }
   )
 
@@ -46,7 +46,7 @@ export function registerOrcaProfileAccountDeletionHandlers(
         return { status: 'failed', error: 'email_mismatch', errorCode: 'email_mismatch' }
       }
       // Bind deletion start to the signed-in account's own address and userId.
-      const cloud = orcaAccount.getAuthStatus().cloud
+      const cloud = loftAccount.getAuthStatus().cloud
       const signedInEmail = cloud?.email?.trim()
       const expectedUserId = cloud?.userId?.trim()
       if (!signedInEmail || !expectedUserId) {
@@ -55,7 +55,7 @@ export function registerOrcaProfileAccountDeletionHandlers(
       if (submittedEmail.toLowerCase() !== signedInEmail.toLowerCase()) {
         return { status: 'failed', error: 'email_mismatch', errorCode: 'email_mismatch' }
       }
-      return orcaAccount.accountDeletionStart(signedInEmail, expectedUserId)
+      return loftAccount.accountDeletionStart(signedInEmail, expectedUserId)
     }
   )
 }

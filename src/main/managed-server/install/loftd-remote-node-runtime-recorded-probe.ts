@@ -5,7 +5,7 @@ import {
 } from '../../../shared/node-runtime/node-runtime-pin'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { assertPosixOrcadHost } from './loftd-remote-host-support'
+import { assertPosixLoftdHost } from './loftd-remote-host-support'
 import {
   REMOTE_NODE_RUNTIME_MISSING,
   REMOTE_NODE_RUNTIME_READY,
@@ -21,7 +21,7 @@ export function recordedNodeRuntimeProbeCommand(
   runtimeDir: string,
   executableSha256: string
 ): string {
-  assertPosixOrcadHost(host)
+  assertPosixLoftdHost(host)
   const executable = quotePosixShell(posixNodeRuntimeExecutable(host, runtimeDir))
   const verified = quotePosixShell(
     joinRemotePath(host, runtimeDir, REMOTE_NODE_RUNTIME_VERIFIED_MARKER)

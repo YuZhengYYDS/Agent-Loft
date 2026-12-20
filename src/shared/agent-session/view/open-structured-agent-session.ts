@@ -195,7 +195,7 @@ export async function openStructuredAgentSession(
       resolved.kind === 'failed' &&
       (resolved.failure.code === 'method_not_found' || resolved.failure.code === 'forbidden')
     ) {
-      const root = source.party.orcaSessionId
+      const root = source.party.loftSessionId
       if (root) {
         const fallback = source.fallback
         if (fallback?.sessionId === root) {

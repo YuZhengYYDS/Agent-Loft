@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import type { AuthenticatedMobileSocket } from '../../runtime/rpc/mobile/mobile-socket-wiring'
 import { devicePrincipalOf } from '../../runtime/rpc/server/pairing/device-principal'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
@@ -41,7 +41,7 @@ const Created = z.object({ tab: z.looseObject({ id: z.string(), parentTabId: z.s
 /** The owner's laptop, paired to the host, signed in on its socket handler naming `viewed`. */
 function ownersLaptopViews(r: Rig, viewed: string = TEAMMATE.accountId) {
   const devices = r.runtime.botShareDevices
-  const server = new OrcaRuntimeRpcServer({
+  const server = new LoftRuntimeRpcServer({
     runtime: r.runtime,
     userDataPath: mkdtempSync(join(tmpdir(), 'teammate-owner-device-view-'))
   })

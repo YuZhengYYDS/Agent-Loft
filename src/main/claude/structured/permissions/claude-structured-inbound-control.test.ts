@@ -28,14 +28,14 @@ function ask(
   return { result, prompted: emit.mock.calls.some(([event]) => event.type === 'prompt') }
 }
 
-const ORCA_READ = {
+const LOFT_READ = {
   command: '"${ORCA_CLI_COMMAND:-orca}" bot list',
   dangerouslyDisableSandbox: true
 }
 
 describe('Claude permission requests in a read-only session (#56822)', () => {
   it.each([
-    ['Bash', ORCA_READ],
+    ['Bash', LOFT_READ],
     // The model sets dangerouslyDisableSandbox, so a read the look-around policy allows must not
     // leave the sandbox either.
     [
@@ -49,13 +49,13 @@ describe('Claude permission requests in a read-only session (#56822)', () => {
   })
 
   it('reply-only denies with its own refusal, without a prompt', async () => {
-    const { result, prompted } = ask('reply-only', 'Bash', ORCA_READ)
+    const { result, prompted } = ask('reply-only', 'Bash', LOFT_READ)
     expect(prompted).toBe(false)
     expect(await result).toEqual({ behavior: 'deny', message: REPLY_ONLY_REFUSAL, toolUseID: 't1' })
   })
 
   it('still asks the person in a normal chat', () => {
-    expect(ask(undefined, 'Bash', ORCA_READ).prompted).toBe(true)
+    expect(ask(undefined, 'Bash', LOFT_READ).prompted).toBe(true)
   })
 })
 

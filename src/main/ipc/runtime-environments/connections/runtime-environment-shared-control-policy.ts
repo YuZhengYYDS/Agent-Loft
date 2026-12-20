@@ -9,7 +9,7 @@ import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtim
 import { handleSharedControlRefusal } from '../pairing/runtime-environment-pairing-refusal-registry'
 import { traceSharedControlSocketClose } from '../status/runtime-environment-control-socket-close-trace'
 import { prepareRecipeVmServerSleepCheck } from '../../../ephemeral-vm/recipe-vm-asleep'
-import { isWslOrcadEnvironmentId } from '../../../wsl/loftd/wsl-loftd-environment-id'
+import { isWslLoftdEnvironmentId } from '../../../wsl/loftd/wsl-loftd-environment-id'
 import {
   isWslHostIdleStopped,
   noteWslHostIdleStop
@@ -35,7 +35,7 @@ export function sharedControlEnvironmentPolicy(
     isManuallyDisconnected: () => isRuntimeEnvironmentManuallyDisconnected(environmentId),
     isCapabilityPaused: () => isRuntimeEnvironmentCapabilityPaused(environmentId),
     // Only a WSL host has a wake for its hold; any other server's idle-stop close is a plain close.
-    ...(isWslOrcadEnvironmentId(environmentId)
+    ...(isWslLoftdEnvironmentId(environmentId)
       ? {
           isIdleStopped: () => isWslHostIdleStopped(environmentId),
           onIdleStop: () => noteWslHostIdleStop(environmentId)
@@ -60,7 +60,7 @@ export function desktopRuntimeClientCapabilities(
   if (sharedHostKey(environmentId)) {
     return [...ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES, BOTS_SHARE_WORKSPACES_CAPABILITY]
   }
-  return isWslOrcadEnvironmentId(environmentId)
+  return isWslLoftdEnvironmentId(environmentId)
     ? [...ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES, IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY]
     : ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES
 }

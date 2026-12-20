@@ -2,72 +2,72 @@
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import { ORCAD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { LOFTD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
-  type OrcadTerminalCensus,
-  UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+  type LoftdTerminalCensus,
+  UNVERIFIABLE_LOFTD_TERMINAL_CENSUS
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { probeActiveOrcadReadiness } from '../../managed-server/activation/loftd-active-readiness'
-import { orcadBoundPort } from '../../managed-server/lifecycle/loftd-managed-bound-port'
-import { managedOrcadInstallDir } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
-import { wakeStoppedManagedOrcad } from '../../managed-server/lifecycle/loftd-managed-wake'
-import type { OrcadRemoteContext } from '../../managed-server/install/loftd-remote-context'
+import { probeActiveLoftdReadiness } from '../../managed-server/activation/loftd-active-readiness'
+import { loftdBoundPort } from '../../managed-server/lifecycle/loftd-managed-bound-port'
+import { managedLoftdInstallDir } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
+import { wakeStoppedManagedLoftd } from '../../managed-server/lifecycle/loftd-managed-wake'
+import type { LoftdRemoteContext } from '../../managed-server/install/loftd-remote-context'
 import {
   slotProvenStopped,
-  type OrcadSlotOptions
+  type LoftdSlotOptions
 } from '../../managed-server/activation/loftd-recovery-slot'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { readRemoteOrcadBuildHash } from '../../managed-server/install/loftd-remote-build-hash'
+import { readRemoteLoftdBuildHash } from '../../managed-server/install/loftd-remote-build-hash'
 import {
-  requestOrcadTerminalCensus,
-  type OrcadTerminalCensusRequestOptions
+  requestLoftdTerminalCensus,
+  type LoftdTerminalCensusRequestOptions
 } from '../../managed-server/lifecycle/loftd-terminal-census-client'
 import { updateTerminalCounts } from '../../managed-server/activation/loftd-fenced-stop'
-import { tunneledOrcadPairingCode } from '../../managed-server/lifecycle/loftd-tunneled-pairing'
+import { tunneledLoftdPairingCode } from '../../managed-server/lifecycle/loftd-tunneled-pairing'
 import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forward-provider'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
-import type { WslOrcadHostTarget } from './wsl-loftd-host-target'
-import { listenWslOrcadStdioBridge } from './wsl-loftd-stdio-bridge'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
+import type { WslLoftdHostTarget } from './wsl-loftd-host-target'
+import { listenWslLoftdStdioBridge } from './wsl-loftd-stdio-bridge'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 
-export type WslOrcadIncumbent = {
-  census: OrcadTerminalCensus
+export type WslLoftdIncumbent = {
+  census: LoftdTerminalCensus
   /** The incumbent's proven readiness; null when it could not be started or proven. */
   readiness: ServeReadiness | null
   /** Recount without wake and close terminal admission before activation stops the incumbent; unreadable never means zero. */
-  recount: (admissionFenceId?: string) => Promise<OrcadTerminalCensus>
+  recount: (admissionFenceId?: string) => Promise<LoftdTerminalCensus>
   /** Reopens the admission `recount` closed, when the incumbent keeps running. */
   releaseAdmission: (admissionFenceId?: string) => Promise<void>
 }
 
 type IncumbentArgs = {
-  context: OrcadRemoteContext<WslOrcadHostTarget>
-  slot: OrcadSlotOptions
+  context: LoftdRemoteContext<WslLoftdHostTarget>
+  slot: LoftdSlotOptions
   /** This desktop's enrolled pairing; null before its first pairing. */
   paired?: PairingOffer | null
   /** The staged candidate, whose runtime can read owner records if the incumbent's broke (#52171). */
   candidateVersion?: string
 }
 
-const UNREADABLE: WslOrcadIncumbent = {
-  census: UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+const UNREADABLE: WslLoftdIncumbent = {
+  census: UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
   readiness: null,
-  recount: async () => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+  recount: async () => UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
   releaseAdmission: async () => {}
 }
 
 /** An incumbent never woken has no daemon to ask; say which check stopped it, not that the daemon was silent. */
-function unreadableBecause(because: string): WslOrcadIncumbent {
+function unreadableBecause(because: string): WslLoftdIncumbent {
   const census = {
-    ...UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+    ...UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
     unansweredBecause: because
   }
   return { ...UNREADABLE, census, recount: async () => census }
 }
 
 function wakeBlockedReason(
-  wake: Awaited<ReturnType<typeof wakeStoppedManagedOrcad>>,
+  wake: Awaited<ReturnType<typeof wakeStoppedManagedLoftd>>,
   version: string
 ): string | null {
   if (wake.outcome === 'unverifiable') {
@@ -82,40 +82,40 @@ function wakeBlockedReason(
   return wake.outcome === 'recovery-refused' ? wake.reason : null
 }
 
-export type WslOrcadIncumbentDependencies = {
-  wake: typeof wakeStoppedManagedOrcad
-  probe: typeof probeActiveOrcadReadiness
-  readBuildHash: typeof readRemoteOrcadBuildHash
+export type WslLoftdIncumbentDependencies = {
+  wake: typeof wakeStoppedManagedLoftd
+  probe: typeof probeActiveLoftdReadiness
+  readBuildHash: typeof readRemoteLoftdBuildHash
   listen: (
-    transport: OrcadHostTransport,
+    transport: LoftdHostTransport,
     remotePort: number,
-    target: WslOrcadHostTarget
+    target: WslLoftdHostTarget
   ) => Promise<StartedPortForward>
-  census: typeof requestOrcadTerminalCensus
+  census: typeof requestLoftdTerminalCensus
   provenStopped: typeof slotProvenStopped
 }
 
-const DEFAULT_DEPENDENCIES: WslOrcadIncumbentDependencies = {
-  wake: wakeStoppedManagedOrcad,
-  probe: probeActiveOrcadReadiness,
-  readBuildHash: readRemoteOrcadBuildHash,
+const DEFAULT_DEPENDENCIES: WslLoftdIncumbentDependencies = {
+  wake: wakeStoppedManagedLoftd,
+  probe: probeActiveLoftdReadiness,
+  readBuildHash: readRemoteLoftdBuildHash,
   listen: (transport, remotePort, target) =>
-    listenWslOrcadStdioBridge(transport, {
+    listenWslLoftdStdioBridge(transport, {
       environmentId: target.id,
       distro: target.distro,
       remotePort,
       localPort: 0,
       label: `Agent Loft server in WSL: ${target.label} (update check)`
     }),
-  census: requestOrcadTerminalCensus,
+  census: requestLoftdTerminalCensus,
   provenStopped: slotProvenStopped
 }
 
 /** Wake reboot/idle-stopped incumbent, census its daemon, then close the temporary bridge before returning. */
-export async function readWslOrcadIncumbent(
+export async function readWslLoftdIncumbent(
   args: IncumbentArgs,
-  dependencies: WslOrcadIncumbentDependencies = DEFAULT_DEPENDENCIES
-): Promise<WslOrcadIncumbent> {
+  dependencies: WslLoftdIncumbentDependencies = DEFAULT_DEPENDENCIES
+): Promise<WslLoftdIncumbent> {
   const record = args.context.activationRecord
   const activatedAt = record.activatedAt ? Date.parse(record.activatedAt) : Number.NaN
   if (!record.active || !Number.isFinite(activatedAt) || activatedAt < 0) {
@@ -127,7 +127,7 @@ export async function readWslOrcadIncumbent(
     if (wake.outcome === 'started') {
       readiness = wake.readiness
     } else if (wake.outcome === 'serving') {
-      const remoteInstallDir = managedOrcadInstallDir(args.context, record.active)
+      const remoteInstallDir = managedLoftdInstallDir(args.context, record.active)
       readiness = await dependencies.probe(
         { ...args.slot, remoteInstallDir },
         {
@@ -158,12 +158,12 @@ async function stoppedIncumbent(
   args: IncumbentArgs,
   version: string,
   error: unknown,
-  dependencies: WslOrcadIncumbentDependencies
-): Promise<WslOrcadIncumbent> {
-  const remoteDir = managedOrcadInstallDir(args.context, version)
+  dependencies: WslLoftdIncumbentDependencies
+): Promise<WslLoftdIncumbent> {
+  const remoteDir = managedLoftdInstallDir(args.context, version)
   // A live data-root owner (e.g. orcad_instance_lock_held) means the incumbent survived its PID record.
   const fallback = args.candidateVersion
-    ? [managedOrcadInstallDir(args.context, args.candidateVersion)]
+    ? [managedLoftdInstallDir(args.context, args.candidateVersion)]
     : []
   const provenStopped = (): Promise<boolean> =>
     dependencies.provenStopped(args.slot, remoteDir, fallback)
@@ -174,8 +174,8 @@ async function stoppedIncumbent(
   } catch {
     return UNREADABLE
   }
-  const census: OrcadTerminalCensus = {
-    ...UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+  const census: LoftdTerminalCensus = {
+    ...UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
     inProcessSessions: 0,
     incumbentStopped: true,
     unansweredBecause: `orcad ${version} is not running and could not be started: ${launchFailureSummary(error)}`
@@ -185,7 +185,7 @@ async function stoppedIncumbent(
     readiness: null,
     // The activation recounts under its fence; another client may have started the slot since.
     recount: async () =>
-      (await provenStopped().catch(() => false)) ? census : UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+      (await provenStopped().catch(() => false)) ? census : UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
     releaseAdmission: async () => {}
   }
 }
@@ -204,22 +204,22 @@ async function countIncumbentTerminals(
   args: IncumbentArgs,
   readiness: ServeReadiness,
   activatedAt: number,
-  dependencies: WslOrcadIncumbentDependencies,
-  options: OrcadTerminalCensusRequestOptions
-): Promise<OrcadTerminalCensus> {
+  dependencies: WslLoftdIncumbentDependencies,
+  options: LoftdTerminalCensusRequestOptions
+): Promise<LoftdTerminalCensus> {
   let forward: StartedPortForward | null = null
   try {
     forward = await dependencies.listen(
       args.slot.conn,
-      orcadBoundPort(readiness) ?? ORCAD_MANAGED_REMOTE_PORT,
+      loftdBoundPort(readiness) ?? LOFTD_MANAGED_REMOTE_PORT,
       args.context.target
     )
     // Use enrolled grants; startup offers would enroll a fresh device on every census.
     const offer = parsePairingCode(
-      tunneledOrcadPairingCode(readiness, forward.entry.localPort, args.paired)
+      tunneledLoftdPairingCode(readiness, forward.entry.localPort, args.paired)
     )
     if (!offer) {
-      return UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+      return UNVERIFIABLE_LOFTD_TERMINAL_CENSUS
     }
     return await dependencies.census(
       pairedRuntimeConnectionFromOffer(offer),
@@ -228,7 +228,7 @@ async function countIncumbentTerminals(
       options
     )
   } catch {
-    return UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+    return UNVERIFIABLE_LOFTD_TERMINAL_CENSUS
   } finally {
     await forward?.close().catch(() => {})
   }

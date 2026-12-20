@@ -140,7 +140,7 @@ describe('agent MCP config discovery and move', () => {
           '/work/orca': { key: 'repo-1', name: 'orca' },
           '/work/docs': { key: 'repo-2', name: 'docs' }
         })[path] ?? null,
-      isOrcaProject: (path) => path.startsWith('/orca-data/'),
+      isLoftProject: (path) => path.startsWith('/orca-data/'),
       listReaches: async () => (agent) => agent !== 'gemini'
     }
     const rows = await listAgentMcpServers(host)
@@ -201,7 +201,7 @@ describe('agent MCP config discovery and move', () => {
       context: context(),
       userDataPath: join(home, 'orca-data'),
       workspaceFor: async () => () => null,
-      isOrcaProject: () => false,
+      isLoftProject: () => false,
       listReaches: async () => (agent) => reached.has(agent)
     }
     const cursor = read('.cursor/mcp.json')
@@ -219,7 +219,7 @@ describe('agent MCP config discovery and move', () => {
       context: context(),
       userDataPath: join(home, 'orca-data'),
       workspaceFor: async () => () => null,
-      isOrcaProject: () => false,
+      isLoftProject: () => false,
       // Claude's delivery problem cleared after the confirm named Codex alone.
       listReaches: async () => () => true
     }

@@ -38,7 +38,7 @@ const VERSION_TIMEOUT_MS = 30_000
 const DERIVE_TIMEOUT_MS = 30_000
 // Shift a copy to verify that Codex hashes do not depend on position.
 const SCRATCH_DUMMY_HOOK = { type: 'command', command: 'exit 0' }
-const SCRATCH_ORCA_GROUP_INDEXES = [0, 2] as const
+const SCRATCH_LOFT_GROUP_INDEXES = [0, 2] as const
 const SCRATCH_DUMMY_GROUP_INDEX = 1
 const SCRATCH_PREFIXES = ['orca-codex-hook-trust-', 'orca-codex-version-'] as const
 // An hour exceeds any probe's lifetime; older scratch homes were abandoned.
@@ -186,12 +186,12 @@ export function readCodexHookHashes(
   const hashes: Partial<Record<CodexEventLabel, string | null>> = {}
   for (const eventName of CODEX_EVENTS) {
     const label = CODEX_EVENT_LABEL[eventName]
-    const primary = listed(scratch.homeHooksPath, label, SCRATCH_ORCA_GROUP_INDEXES[0])
+    const primary = listed(scratch.homeHooksPath, label, SCRATCH_LOFT_GROUP_INDEXES[0])
     if (!primary) {
       continue
     }
     const copies = [
-      listed(scratch.homeHooksPath, label, SCRATCH_ORCA_GROUP_INDEXES[1]),
+      listed(scratch.homeHooksPath, label, SCRATCH_LOFT_GROUP_INDEXES[1]),
       listed(scratch.projectHooksPath, label, 0)
     ]
     if (copies.some((copy) => copy && copy.currentHash !== primary.currentHash)) {

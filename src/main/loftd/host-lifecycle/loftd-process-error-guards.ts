@@ -1,8 +1,8 @@
 // Survive rejected tasks and known-benign exceptions; unknown exceptions require bounded shutdown.
 import process from 'node:process'
 import { isNativePtyException } from '../../daemon/pty-subprocess/daemon-native-pty-exception'
-import { ORCAD_EXIT_FAILED } from '../serve-startup/loftd-exit-code'
-import type { OrcadShutdownTrigger } from './loftd-lifecycle'
+import { LOFTD_EXIT_FAILED } from '../serve-startup/loftd-exit-code'
+import type { LoftdShutdownTrigger } from './loftd-lifecycle'
 
 // Cap rejection storms so logging cannot stall the server.
 const REJECTION_LOG_WINDOW_MS = 60_000
@@ -24,8 +24,8 @@ function safeLog(...args: unknown[]): void {
   }
 }
 
-export function installOrcadProcessErrorGuards(
-  requestShutdown: () => OrcadShutdownTrigger | null,
+export function installLoftdProcessErrorGuards(
+  requestShutdown: () => LoftdShutdownTrigger | null,
   now: () => number = Date.now
 ): () => void {
   let windowStartedAt = 0
@@ -67,10 +67,10 @@ export function installOrcadProcessErrorGuards(
     safeLog('[orcad] uncaught exception (fatal); stopping:', error)
     const shutdown = requestShutdown()
     if (!shutdown) {
-      process.exit(ORCAD_EXIT_FAILED)
+      process.exit(LOFTD_EXIT_FAILED)
       return
     }
-    if (!shutdown('uncaught exception', undefined, ORCAD_EXIT_FAILED)) {
+    if (!shutdown('uncaught exception', undefined, LOFTD_EXIT_FAILED)) {
       safeLog('[orcad] a stop is already in progress; it bounds the exit')
     }
   }

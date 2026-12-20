@@ -66,7 +66,7 @@ async function hasIssueCommandSymlink(repoPath: string): Promise<boolean> {
 }
 
 /** A submodule or nested repo at .orca commits the file in an index the outer ls-files never lists. */
-async function isOrcaDirNestedRepo(repoPath: string): Promise<boolean> {
+async function isLoftDirNestedRepo(repoPath: string): Promise<boolean> {
   try {
     await lstat(join(repoPath, ORCA_DIR, '.git'))
     return true
@@ -206,12 +206,12 @@ export async function writeIssueCommand(
       return
     }
 
-    const orcaDir = join(repoPath, ORCA_DIR)
-    if (!existsSync(orcaDir)) {
-      mkdirSync(orcaDir, { recursive: true })
+    const loftDir = join(repoPath, ORCA_DIR)
+    if (!existsSync(loftDir)) {
+      mkdirSync(loftDir, { recursive: true })
     }
     if (!(await isIssueCommandIgnoredByGit(repoPath, options))) {
-      ensureOrcaDirIgnored(repoPath)
+      ensureLoftDirIgnored(repoPath)
     }
     // A partial in-place write would leave a truncated override; swap a complete temp file in instead.
     const written = await replaceLocalFileBytesIfUnchanged(
@@ -235,7 +235,7 @@ async function isIssueCommandUntracked(
   // Never auto-trust a symlinked .orca dir or issue-command file: a tracked symlink fools git ls-files.
   if (
     (await hasIssueCommandSymlink(repoPath)) ||
-    (await isOrcaDirNestedRepo(repoPath)) ||
+    (await isLoftDirNestedRepo(repoPath)) ||
     !(await isContainedWithinRepo(repoPath, getIssueCommandFilePath(repoPath)))
   ) {
     return false
@@ -273,7 +273,7 @@ async function isIssueCommandIgnoredByGit(
   }
 }
 
-function ensureOrcaDirIgnored(repoPath: string): void {
+function ensureLoftDirIgnored(repoPath: string): void {
   const gitignorePath = join(repoPath, '.gitignore')
   try {
     if (existsSync(gitignorePath)) {

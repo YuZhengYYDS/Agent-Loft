@@ -2,11 +2,11 @@
 // including entries carrying user-added flags or filters that Orca intentionally refuses to import.
 import {
   agentMcpConfigEntryDisabled,
-  hasOrcaBridgeWords,
+  hasLoftBridgeWords,
   type AgentMcpConfigDialect
 } from './agent-mcp-config-entry'
 
-export type RawOrcaBridgeEntry = {
+export type RawLoftBridgeEntry = {
   env?: Record<string, string>
   disabled: boolean
   restricted: boolean
@@ -56,10 +56,10 @@ function stringEntries(value: unknown): Record<string, string> | undefined {
  * Recognizes an Orca-owned stdio bridge entry even when the user added fields Orca won't import
  * (such as `disabledTools` or `enabledTools`), so delivery can keep its disable/filter intact.
  */
-export function rawOrcaBridgeEntry(
+export function rawLoftBridgeEntry(
   raw: unknown,
   dialect: AgentMcpConfigDialect
-): RawOrcaBridgeEntry | null {
+): RawLoftBridgeEntry | null {
   const entry = record(raw)
   if (!entry) {
     return null
@@ -93,7 +93,7 @@ export function rawOrcaBridgeEntry(
   }
   if (
     (env?.AGENT_LOFT_USER_DATA_PATH ?? env?.ORCA_USER_DATA_PATH) === undefined &&
-    !hasOrcaBridgeWords(words)
+    !hasLoftBridgeWords(words)
   ) {
     return null
   }

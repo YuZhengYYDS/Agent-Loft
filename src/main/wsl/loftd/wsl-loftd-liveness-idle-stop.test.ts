@@ -1,15 +1,15 @@
 // #46567: an orcad that said it stopped idle stays down under visible work; a crash still relaunches.
 import { describe, expect, it, vi } from 'vitest'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
-import type { WslOrcadConnection } from './wsl-loftd-connection-types'
-import type { WslOrcadConnectionStatus } from './wsl-loftd-connection-status'
-import { WslOrcadLivenessSupervisor } from './wsl-loftd-liveness-supervisor'
+import { UNVERIFIABLE_LOFTD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { WslLoftdConnection } from './wsl-loftd-connection-types'
+import type { WslLoftdConnectionStatus } from './wsl-loftd-connection-status'
+import { WslLoftdLivenessSupervisor } from './wsl-loftd-liveness-supervisor'
 
 const DISTRO = 'Ubuntu'
 // Settle, stopping-list and first-backoff waits fire at once; heartbeats and slow re-verifies never.
 const FIRES_BELOW_MS = 30_000
 
-function connection(pid: number): WslOrcadConnection {
+function connection(pid: number): WslLoftdConnection {
   return {
     distro: DISTRO,
     environmentId: 'wsl:ubuntu',
@@ -25,14 +25,14 @@ function connection(pid: number): WslOrcadConnection {
   }
 }
 
-async function exitOrcad(idleStopped: boolean) {
+async function exitLoftd(idleStopped: boolean) {
   let clock = 0
   let pid = 1
   let exitWatch: (code: number | null) => void = () => {}
-  const published: WslOrcadConnectionStatus['state'][] = []
+  const published: WslLoftdConnectionStatus['state'][] = []
   const launches: number[] = []
   let retired = false
-  const supervisor = new WslOrcadLivenessSupervisor({
+  const supervisor = new WslLoftdLivenessSupervisor({
     manager: {
       ensure: async () => {
         launches.push(pid)
@@ -56,7 +56,7 @@ async function exitOrcad(idleStopped: boolean) {
       close: () => {},
       proving: () => true
     }),
-    collectCensus: async () => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+    collectCensus: async () => UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
     wasIdleStopped: () => idleStopped,
     hasUserVisibleWork: () => true,
     deferUntilRunning: () => {},
@@ -86,13 +86,13 @@ async function exitOrcad(idleStopped: boolean) {
 
 describe('WSL liveness after orcad exits with its workspace still open', () => {
   it('leaves an idle-stopped orcad down', async () => {
-    const { published, launches } = await exitOrcad(true)
+    const { published, launches } = await exitLoftd(true)
     expect(new Set(published)).toEqual(new Set(['idle']))
     expect(launches).toEqual([])
   })
 
   it('relaunches one that crashed', async () => {
-    const { published, launches } = await exitOrcad(false)
+    const { published, launches } = await exitLoftd(false)
     expect(published).toEqual(['reconnecting', 'ready'])
     expect(launches).toEqual([2])
   })

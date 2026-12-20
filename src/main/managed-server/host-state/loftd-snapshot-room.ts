@@ -1,51 +1,51 @@
 /** Check snapshot room before stopping a serving incumbent (#30491). */
-import { orcadRemoteBaseDir } from '../install/loftd-remote-windows-node'
-import { execOrcadRemoteOr } from '../install/loftd-remote-runtime-control'
+import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
+import { execLoftdRemoteOr } from '../install/loftd-remote-runtime-control'
 import {
-  ORCAD_STATE_SNAPSHOT_DIR,
-  type OrcadActivationRecord
+  LOFTD_STATE_SNAPSHOT_DIR,
+  type LoftdActivationRecord
 } from '../activation/loftd-activation-record'
 import {
-  orcadSnapshotShortfallKb,
-  orcadSnapshotShortfallMessage,
-  orcadSnapshotSpaceCommand,
-  parseOrcadSnapshotSpace
+  loftdSnapshotShortfallKb,
+  loftdSnapshotShortfallMessage,
+  loftdSnapshotSpaceCommand,
+  parseLoftdSnapshotSpace
 } from './loftd-state-snapshot-space'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
-import type { OrcadSlotOptions } from '../activation/loftd-recovery-slot'
+import type { LoftdSlotOptions } from '../activation/loftd-recovery-slot'
 
-export const ORCAD_SNAPSHOT_SPACE_INSUFFICIENT_CODE = 'orcad_snapshot_space_insufficient'
+export const LOFTD_SNAPSHOT_SPACE_INSUFFICIENT_CODE = 'orcad_snapshot_space_insufficient'
 
-export function orcadSnapshotsRoot(options: Pick<OrcadSlotOptions, 'host' | 'remoteHome'>): string {
+export function loftdSnapshotsRoot(options: Pick<LoftdSlotOptions, 'host' | 'remoteHome'>): string {
   return joinRemotePath(
     options.host,
-    orcadRemoteBaseDir(options.host, options.remoteHome),
-    ORCAD_STATE_SNAPSHOT_DIR
+    loftdRemoteBaseDir(options.host, options.remoteHome),
+    LOFTD_STATE_SNAPSHOT_DIR
   )
 }
 
 /** Unknown room proceeds to authoritative capture; return a refusal only for proven insufficient space. */
-export async function orcadSnapshotRoomRefusal(
-  options: OrcadSlotOptions,
-  record: OrcadActivationRecord,
+export async function loftdSnapshotRoomRefusal(
+  options: LoftdSlotOptions,
+  record: LoftdActivationRecord,
   fullVersion: string
 ): Promise<string | null> {
-  const baseDir = orcadRemoteBaseDir(options.host, options.remoteHome)
-  const command = orcadSnapshotSpaceCommand(
+  const baseDir = loftdRemoteBaseDir(options.host, options.remoteHome)
+  const command = loftdSnapshotSpaceCommand(
     options.host,
     options.userDataDir,
-    orcadSnapshotsRoot(options),
+    loftdSnapshotsRoot(options),
     baseDir,
     record.snapshot ? [record.snapshot.dirName] : []
   )
   if (!command) {
     return null
   }
-  const space = parseOrcadSnapshotSpace(await measureRoom(options, command))
-  const shortfall = orcadSnapshotShortfallKb(space)
+  const space = parseLoftdSnapshotSpace(await measureRoom(options, command))
+  const shortfall = loftdSnapshotShortfallKb(space)
   return space && shortfall !== null
-    ? orcadSnapshotShortfallMessage(space, shortfall, {
+    ? loftdSnapshotShortfallMessage(space, shortfall, {
         userDataDir: options.userDataDir,
         baseDir,
         fullVersion,
@@ -54,9 +54,9 @@ export async function orcadSnapshotRoomRefusal(
     : null
 }
 
-async function measureRoom(options: OrcadSlotOptions, command: string): Promise<string> {
+async function measureRoom(options: LoftdSlotOptions, command: string): Promise<string> {
   try {
-    return await execOrcadRemoteOr(options, command)
+    return await execLoftdRemoteOr(options, command)
   } catch (error) {
     // Unconfirmed read-only cleanup leaves room unknown; capture decides, unless caller cancelled.
     if (isUnconfirmedSshCommandTermination(error) && !options.signal?.aborted) {

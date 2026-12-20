@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../orchestration-error'
 import { readCallerStoreInstallationId } from '../../hosts/platform-probe/host-descriptor'
@@ -19,7 +19,7 @@ const sessionIdOf = (from: string): string | undefined =>
  */
 export async function resolveFederatedChildParent(args: {
   runtime: Pick<
-    OrcaRuntimeService,
+    LoftRuntimeService,
     | 'showTerminal'
     | 'getOrchestrationDispatchAuthority'
     | 'showManagedWorktree'

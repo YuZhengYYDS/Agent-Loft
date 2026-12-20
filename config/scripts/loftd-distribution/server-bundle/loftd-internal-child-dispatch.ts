@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
-import type { OrcaInternalChildName } from '../../../../src/shared/runtime/loftd-internal-child'
+import type { LoftInternalChildName } from '../../../../src/shared/runtime/loftd-internal-child'
 
-export async function dispatchOrcadInternalMainChild(
-  childName: Exclude<OrcaInternalChildName, 'cli'>,
+export async function dispatchLoftdInternalMainChild(
+  childName: Exclude<LoftInternalChildName, 'cli'>,
   remainingArgs: readonly string[]
 ): Promise<void> {
   // Normalize argv so each child entry sees the standard `[execPath, entryName, ...args]` layout.
@@ -43,18 +43,18 @@ export async function dispatchOrcadInternalMainChild(
       break
     }
     case 'stdio-bridge': {
-      const { runOrcadInternalStdioBridge } = await import('./loftd-internal-remote-probes')
-      runOrcadInternalStdioBridge(remainingArgs[0])
+      const { runLoftdInternalStdioBridge } = await import('./loftd-internal-remote-probes')
+      runLoftdInternalStdioBridge(remainingArgs[0])
       break
     }
     case 'read-readiness-pid': {
-      const { runOrcadInternalReadReadinessPid } = await import('./loftd-internal-remote-probes')
-      runOrcadInternalReadReadinessPid(remainingArgs[0])
+      const { runLoftdInternalReadReadinessPid } = await import('./loftd-internal-remote-probes')
+      runLoftdInternalReadReadinessPid(remainingArgs[0])
       break
     }
     case 'owner-admission': {
-      const { runOrcadInternalOwnerAdmission } = await import('./loftd-internal-remote-probes')
-      runOrcadInternalOwnerAdmission(remainingArgs[0])
+      const { runLoftdInternalOwnerAdmission } = await import('./loftd-internal-remote-probes')
+      runLoftdInternalOwnerAdmission(remainingArgs[0])
       break
     }
   }

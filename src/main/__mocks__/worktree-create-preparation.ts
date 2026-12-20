@@ -39,7 +39,7 @@ vi.mock('node:fs/promises', async (importOriginal) => ({
   mkdir: mocks.mkdir
 }))
 vi.mock('../loftd/instance-lock/loftd-data-root-locality', () => ({
-  orcadDataRootIsOnLocalDisk: () => true
+  loftdDataRootIsOnLocalDisk: () => true
 }))
 
 vi.mock('../git/worktrees/catalog/worktree-scan-cache', async (importOriginal) => ({

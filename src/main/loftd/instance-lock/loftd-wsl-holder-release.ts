@@ -7,9 +7,9 @@ import { join } from 'node:path'
 import { ORCAD_WSL_HOLDER_RELEASE_FILENAME } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
 import { writeSecureFile } from '../../../shared/secure-storage/secure-file'
 import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
-import type { OrcadDaemonRetirement } from '../daemon/loftd-daemon-retirement'
+import type { LoftdDaemonRetirement } from '../daemon/loftd-daemon-retirement'
 
-export function orcadWslHolderReleasePath(userDataPath: string): string {
+export function loftdWslHolderReleasePath(userDataPath: string): string {
   return join(userDataPath, ORCAD_WSL_HOLDER_RELEASE_FILENAME)
 }
 
@@ -19,31 +19,31 @@ export function orcadWslHolderReleasePath(userDataPath: string): string {
  */
 export function idleStopMayReleaseWslHolder(
   env: NodeJS.ProcessEnv,
-  daemon: OrcadDaemonRetirement
+  daemon: LoftdDaemonRetirement
 ): boolean {
   return (
-    (env.AGENT_LOFT_WSL_ORCAD_HOST ?? env[ORCAD_WSL_HOST_ENV]) === '1' &&
+    (env.AGENT_LOFT_WSL_LOFTD_HOST ?? env[ORCAD_WSL_HOST_ENV]) === '1' &&
     daemon.retirement === 'retired'
   )
 }
 
-export function requestOrcadWslHolderRelease(userDataPath: string, pid = process.pid): void {
-  writeSecureFile(orcadWslHolderReleasePath(userDataPath), `${pid}\n`)
+export function requestLoftdWslHolderRelease(userDataPath: string, pid = process.pid): void {
+  writeSecureFile(loftdWslHolderReleasePath(userDataPath), `${pid}\n`)
 }
 
 /**
  * A starting orcad may be given work, so any earlier request no longer stands. WSL-host launches
  * only; never throws, so a locked or unwritable data root cannot fail a start or a stop.
  */
-export function withdrawOrcadWslHolderRelease(
+export function withdrawLoftdWslHolderRelease(
   userDataPath: string,
   env: NodeJS.ProcessEnv = process.env
 ): void {
-  if ((env.AGENT_LOFT_WSL_ORCAD_HOST ?? env[ORCAD_WSL_HOST_ENV]) !== '1') {
+  if ((env.AGENT_LOFT_WSL_LOFTD_HOST ?? env[ORCAD_WSL_HOST_ENV]) !== '1') {
     return
   }
   try {
-    rmSync(orcadWslHolderReleasePath(userDataPath), { force: true })
+    rmSync(loftdWslHolderReleasePath(userDataPath), { force: true })
   } catch (error) {
     console.error('[orcad] could not withdraw the WSL holder release request:', error)
   }

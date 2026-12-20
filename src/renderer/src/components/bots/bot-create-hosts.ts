@@ -71,8 +71,8 @@ export function botCreateHosts(input: BotCreateHostsInput): BotCreateHost[] {
       hostId,
       label: labels.get(hostId) ?? environment.name,
       environmentId: environment.id,
-      ...(environment.orcadDeployment?.kind === 'wsl'
-        ? { wslDistro: environment.orcadDeployment.distro }
+      ...(environment.loftdDeployment?.kind === 'wsl'
+        ? { wslDistro: environment.loftdDeployment.distro }
         : {})
     }
     const entry = input.runtimeStatusByEnvironmentId?.get(environment.id)

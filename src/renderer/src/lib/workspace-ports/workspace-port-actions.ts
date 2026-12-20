@@ -98,7 +98,7 @@ export async function openWorkspacePortInBrowser(args: {
   runtimeTarget: RuntimeClientTarget | null
   createBrowserTab: BrowserTabCreator
   setRemoteBrowserPageHandle: RemoteBrowserPageHandleSetter
-  openInOrcaBrowser?: boolean
+  openInLoftBrowser?: boolean
   localhostLabelRoute?: LocalhostWorktreeLabelRoute | null
 }): Promise<{ ok: true } | { ok: false; reason: string }> {
   if (!args.runtimeTarget) {
@@ -110,7 +110,7 @@ export async function openWorkspacePortInBrowser(args: {
     localhostLabelRoute: args.localhostLabelRoute
   })
   const openInSystemBrowser =
-    args.openInOrcaBrowser === false
+    args.openInLoftBrowser === false
       ? portSystemBrowserOpener(
           url,
           args.runtimeTarget,

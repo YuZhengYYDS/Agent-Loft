@@ -1,31 +1,31 @@
 import './constants'
-import { ORCA_BROWSER_PARTITION } from '../browser/browser-session-partition'
+import { LOFT_BROWSER_PARTITION } from '../browser/browser-session-partition'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { HostCopyCode } from '../host-copy/host-copy'
-import type { OrcaCloudCapabilities } from './loft-cloud-capabilities'
-import type { OrcaManagedAuthGateState } from './loft-managed-policy'
+import type { LoftCloudCapabilities } from './loft-cloud-capabilities'
+import type { LoftManagedAuthGateState } from './loft-managed-policy'
 import {
   BROWSER_SESSION_PARTITION_PREFIX,
   PROFILE_PARTITION_PREFIX
 } from '../browser/loft-partition-names'
 
-export const ORCA_PROFILE_INDEX_SCHEMA_VERSION = 1
-export const DEFAULT_LOCAL_ORCA_PROFILE_ID = 'local-default'
-export const DEFAULT_LOCAL_ORCA_PROFILE_NAME = 'Personal'
+export const LOFT_PROFILE_INDEX_SCHEMA_VERSION = 1
+export const DEFAULT_LOCAL_LOFT_PROFILE_ID = 'local-default'
+export const DEFAULT_LOCAL_LOFT_PROFILE_NAME = 'Personal'
 export {
-  ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
-  ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL
+  LOFT_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
+  LOFT_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL
 } from './loft-profile-channels'
 
-export type OrcaProfileAvatar = {
+export type LoftProfileAvatar = {
   kind: 'initials'
   initials: string
   color: 'neutral'
 }
 
-export type OrcaProfileKind = 'local' | 'cloud-linked'
+export type LoftProfileKind = 'local' | 'cloud-linked'
 
-export type OrcaProfileCloudSummary = {
+export type LoftProfileCloudSummary = {
   cloudProfileId: string
   userId: string
   email: string
@@ -43,122 +43,122 @@ export type OrcaProfileCloudSummary = {
   unexpectedSignoutEventId?: string
 }
 
-export type OrcaCloudOrgSummary = {
+export type LoftCloudOrgSummary = {
   orgId: string
   name: string
   role?: string
 }
 
-export type { OrcaCloudCapabilities, OrcaCloudCapabilityFlags } from './loft-cloud-capabilities'
+export type { LoftCloudCapabilities, LoftCloudCapabilityFlags } from './loft-cloud-capabilities'
 
-export type OrcaCloudSessionPersistence = 'none' | 'encrypted' | 'memory-only' | 'dev-plaintext'
+export type LoftCloudSessionPersistence = 'none' | 'encrypted' | 'memory-only' | 'dev-plaintext'
 
-export type OrcaProfileAuthState = 'local' | 'unconfigured' | 'connected' | 'reconnect-required'
+export type LoftProfileAuthState = 'local' | 'unconfigured' | 'connected' | 'reconnect-required'
 
-export type OrcaProfileAuthStatus = {
+export type LoftProfileAuthStatus = {
   activeProfileId: string
   configured: boolean
   /** Configured Orca Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
   signInOrigin?: string
-  state: OrcaProfileAuthState
-  persistence: OrcaCloudSessionPersistence
-  cloud?: OrcaProfileCloudSummary
-  organizations?: OrcaCloudOrgSummary[]
-  capabilities?: OrcaCloudCapabilities
-  managedGate?: OrcaManagedAuthGateState
+  state: LoftProfileAuthState
+  persistence: LoftCloudSessionPersistence
+  cloud?: LoftProfileCloudSummary
+  organizations?: LoftCloudOrgSummary[]
+  capabilities?: LoftCloudCapabilities
+  managedGate?: LoftManagedAuthGateState
   credentialError?: string
   setupMessage?: string
 }
 
-export type OrcaProfileSummary = {
+export type LoftProfileSummary = {
   id: string
   name: string
-  avatar: OrcaProfileAvatar
-  kind: OrcaProfileKind
+  avatar: LoftProfileAvatar
+  kind: LoftProfileKind
   createdAt: number
   updatedAt: number
   lastOpenedAt: number
-  cloud?: OrcaProfileCloudSummary
+  cloud?: LoftProfileCloudSummary
 }
 
-export type OrcaProfileIndex = {
+export type LoftProfileIndex = {
   schemaVersion: number
   activeProfileId: string
-  profiles: OrcaProfileSummary[]
+  profiles: LoftProfileSummary[]
 }
 
-export type OrcaProfileListState = {
+export type LoftProfileListState = {
   activeProfileId: string
-  profiles: OrcaProfileSummary[]
+  profiles: LoftProfileSummary[]
 }
 
-export type OrcaProfileListResult = OrcaProfileListState & {
+export type LoftProfileListResult = LoftProfileListState & {
   // Gate the multi-profile switcher; default builds use one-profile account menus.
   multiProfileUi: boolean
 }
 
-export type CreateLocalOrcaProfileArgs = {
+export type CreateLocalLoftProfileArgs = {
   name?: string
 }
 
-export type CreateLocalOrcaProfileResult = OrcaProfileListState & {
-  profile: OrcaProfileSummary
+export type CreateLocalLoftProfileResult = LoftProfileListState & {
+  profile: LoftProfileSummary
 }
 
-export type CreateCloudLinkedOrcaProfileArgs = {
+export type CreateCloudLinkedLoftProfileArgs = {
   orgId?: string
   name?: string
 }
 
-export type SwitchOrcaProfileArgs = {
+export type SwitchLoftProfileArgs = {
   profileId: string
 }
 
 /** A committed switch or move always quits; relaunch-failed means the user must reopen Orca. */
-export type OrcaProfileAppExit = 'relaunching' | 'relaunch-failed'
+export type LoftProfileAppExit = 'relaunching' | 'relaunch-failed'
 
-export type SwitchOrcaProfileResult = {
-  status: 'already-active' | OrcaProfileAppExit
+export type SwitchLoftProfileResult = {
+  status: 'already-active' | LoftProfileAppExit
 }
 
-export type TransferOrcaProfileProjectMode = 'move' | 'copy'
+export type TransferLoftProfileProjectMode = 'move' | 'copy'
 
-export type TransferOrcaProfileProjectArgs = {
+export type TransferLoftProfileProjectArgs = {
   sourceProfileId: string
   targetProfileId: string
   repoId: string
-  mode: TransferOrcaProfileProjectMode
+  mode: TransferLoftProfileProjectMode
 }
 
-export type FindOrcaProfileProjectsByPathArgs = {
+export type FindLoftProfileProjectsByPathArgs = {
   path: string
   connectionId?: string | null
   executionHostId?: ExecutionHostId | null
   excludeProfileId?: string | null
 }
 
-export type OrcaProfileProjectPresence = {
+export type LoftProfileProjectPresence = {
   profileId: string
   profileName: string
-  profileKind: OrcaProfileKind
+  profileKind: LoftProfileKind
   repoId: string
   repoName: string
 }
 
-export type FindOrcaProfileProjectsByPathResult = {
-  projects: OrcaProfileProjectPresence[]
+export type FindLoftProfileProjectsByPathResult = {
+  projects: LoftProfileProjectPresence[]
 }
 
-export type TransferOrcaProfileProjectResult =
+export type TransferLoftProfileProjectResult =
   | {
       status: 'transferred'
-      mode: TransferOrcaProfileProjectMode
+      mode: TransferLoftProfileProjectMode
       sourceProfileId: string
       targetProfileId: string
       sourceRepoId: string
       targetRepoId: string
       targetProjectId: string | null
-      appExit?: OrcaProfileAppExit
+      appExit?: LoftProfileAppExit
     }
   | {
       status: 'duplicate-target'
@@ -169,103 +169,103 @@ export type TransferOrcaProfileProjectResult =
     }
 
 /** A sign-in in flight; `link` is set only while the browser has not answered yet. */
-export type OrcaCloudSignInProgress = { link: string | null }
+export type LoftCloudSignInProgress = { link: string | null }
 
-export type ConnectCurrentOrcaProfileResult =
+export type ConnectCurrentLoftProfileResult =
   | {
       status: 'connected'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
       activeProfileId: string
-      profiles: OrcaProfileSummary[]
+      profiles: LoftProfileSummary[]
     }
   | {
       status: 'unconfigured'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
     }
   | {
       status: 'cancelled'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
     }
   | {
       status: 'timed-out'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
     }
   | {
       status: 'failed'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
       error: string
       /** A HOST_COPY code for `error`, so a client can show it in its own language. */
       errorCode?: HostCopyCode
       errorParams?: Record<string, string>
     }
 
-export type CreateCloudLinkedOrcaProfileResult =
+export type CreateCloudLinkedLoftProfileResult =
   | {
       status: 'created'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
       activeProfileId: string
-      profiles: OrcaProfileSummary[]
-      profile: OrcaProfileSummary
+      profiles: LoftProfileSummary[]
+      profile: LoftProfileSummary
     }
   | {
       status: 'unconfigured' | 'reconnect-required'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
     }
   | {
       status: 'failed'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
       error: string
     }
 
-export type SignOutCurrentOrcaProfileResult = {
+export type SignOutCurrentLoftProfileResult = {
   status: 'signed-out'
-  auth: OrcaProfileAuthStatus
+  auth: LoftProfileAuthStatus
   activeProfileId: string
-  profiles: OrcaProfileSummary[]
+  profiles: LoftProfileSummary[]
 }
 
-export type SelectOrcaProfileOrgArgs = {
+export type SelectLoftProfileOrgArgs = {
   orgId: string
 }
 
-export type SelectOrcaProfileOrgResult =
+export type SelectLoftProfileOrgResult =
   | {
       status: 'selected'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
       activeProfileId: string
-      profiles: OrcaProfileSummary[]
+      profiles: LoftProfileSummary[]
     }
   | {
       status: 'unconfigured' | 'reconnect-required'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
     }
   | {
       status: 'failed'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
       error: string
     }
 
-export type RefreshCurrentOrcaProfileAuthResult =
+export type RefreshCurrentLoftProfileAuthResult =
   | {
       status: 'refreshed'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
       activeProfileId: string
-      profiles: OrcaProfileSummary[]
+      profiles: LoftProfileSummary[]
     }
   | {
       status: 'local' | 'unconfigured' | 'reconnect-required'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
     }
   | {
       status: 'failed'
-      auth: OrcaProfileAuthStatus
+      auth: LoftProfileAuthStatus
       error: string
     }
 
-export function createDefaultLocalOrcaProfile(now: number): OrcaProfileSummary {
+export function createDefaultLocalLoftProfile(now: number): LoftProfileSummary {
   return {
-    id: DEFAULT_LOCAL_ORCA_PROFILE_ID,
-    name: DEFAULT_LOCAL_ORCA_PROFILE_NAME,
+    id: DEFAULT_LOCAL_LOFT_PROFILE_ID,
+    name: DEFAULT_LOCAL_LOFT_PROFILE_NAME,
     avatar: { kind: 'initials', initials: 'P', color: 'neutral' },
     kind: 'local',
     createdAt: now,
@@ -283,26 +283,26 @@ function profilePartitionHash(value: string): string {
   return (hash >>> 0).toString(16).padStart(8, '0')
 }
 
-export function getOrcaProfileBrowserPartitionSegment(profileId: string): string {
+export function getLoftProfileBrowserPartitionSegment(profileId: string): string {
   const safe = profileId.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 48) || 'profile'
   return `${safe}-${profilePartitionHash(profileId)}`
 }
 
-export function getOrcaProfileBrowserDefaultPartition(profileId: string): string {
-  if (profileId === DEFAULT_LOCAL_ORCA_PROFILE_ID) {
-    return ORCA_BROWSER_PARTITION
+export function getLoftProfileBrowserDefaultPartition(profileId: string): string {
+  if (profileId === DEFAULT_LOCAL_LOFT_PROFILE_ID) {
+    return LOFT_BROWSER_PARTITION
   }
-  return `${PROFILE_PARTITION_PREFIX}${getOrcaProfileBrowserPartitionSegment(profileId)}-browser-default`
+  return `${PROFILE_PARTITION_PREFIX}${getLoftProfileBrowserPartitionSegment(profileId)}-browser-default`
 }
 
-export function getOrcaProfileBrowserSessionPartition(
+export function getLoftProfileBrowserSessionPartition(
   profileId: string,
   browserSessionProfileId: string
 ): string {
-  if (profileId === DEFAULT_LOCAL_ORCA_PROFILE_ID) {
+  if (profileId === DEFAULT_LOCAL_LOFT_PROFILE_ID) {
     return `${BROWSER_SESSION_PARTITION_PREFIX}${browserSessionProfileId}`
   }
-  return `${PROFILE_PARTITION_PREFIX}${getOrcaProfileBrowserPartitionSegment(
+  return `${PROFILE_PARTITION_PREFIX}${getLoftProfileBrowserPartitionSegment(
     profileId
   )}-browser-session-${browserSessionProfileId}`
 }

@@ -1,22 +1,22 @@
-import type { OrcadActivationRecord } from './loftd-activation-record'
-import { ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './loftd-activation-transaction-schema'
-import type { OrcadCandidateProcess } from './loftd-foreground-candidate-process'
+import type { LoftdActivationRecord } from './loftd-activation-record'
+import { LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './loftd-activation-transaction-schema'
+import type { LoftdCandidateProcess } from './loftd-foreground-candidate-process'
 import type {
-  OrcadActivateTransaction,
-  OrcadRollbackTransaction
+  LoftdActivateTransaction,
+  LoftdRollbackTransaction
 } from './loftd-activation-transaction'
 
-export function createOrcadActivationTransaction(options: {
+export function createLoftdActivationTransaction(options: {
   transactionId: string
   candidateVersion: string
   appVersion?: string
-  recordBefore: OrcadActivationRecord
+  recordBefore: LoftdActivationRecord
   snapshotDirName: string
   now: Date
-}): OrcadActivateTransaction {
+}): LoftdActivateTransaction {
   const timestamp = options.now.toISOString()
   return {
-    schemaVersion: ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
+    schemaVersion: LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
     transactionId: options.transactionId,
     operation: 'activate',
     phase: 'prepared',
@@ -30,10 +30,10 @@ export function createOrcadActivationTransaction(options: {
   }
 }
 
-export function withOrcadActivationIncumbentStopped(
-  transaction: OrcadActivateTransaction,
+export function withLoftdActivationIncumbentStopped(
+  transaction: LoftdActivateTransaction,
   now: Date
-): OrcadActivateTransaction {
+): LoftdActivateTransaction {
   return {
     ...transaction,
     phase: 'incumbent-stopped',
@@ -41,11 +41,11 @@ export function withOrcadActivationIncumbentStopped(
   }
 }
 
-export function withOrcadActivationSnapshot(
-  transaction: OrcadActivateTransaction,
+export function withLoftdActivationSnapshot(
+  transaction: LoftdActivateTransaction,
   state: 'captured' | 'empty',
   now: Date
-): OrcadActivateTransaction {
+): LoftdActivateTransaction {
   return {
     ...transaction,
     phase: 'snapshot-captured',
@@ -54,19 +54,19 @@ export function withOrcadActivationSnapshot(
   }
 }
 
-export function withOrcadActivationCandidateProcess(
-  transaction: OrcadActivateTransaction,
-  candidateProcess: OrcadCandidateProcess,
+export function withLoftdActivationCandidateProcess(
+  transaction: LoftdActivateTransaction,
+  candidateProcess: LoftdCandidateProcess,
   now: Date
-): OrcadActivateTransaction {
+): LoftdActivateTransaction {
   return { ...transaction, updatedAt: now.toISOString(), candidateProcess }
 }
 
-export function withOrcadActivationCandidateReady(
-  transaction: OrcadActivateTransaction,
-  recordAfter: OrcadActivationRecord,
+export function withLoftdActivationCandidateReady(
+  transaction: LoftdActivateTransaction,
+  recordAfter: LoftdActivationRecord,
   now: Date
-): OrcadActivateTransaction {
+): LoftdActivateTransaction {
   return {
     ...transaction,
     phase: 'candidate-ready',
@@ -75,18 +75,18 @@ export function withOrcadActivationCandidateReady(
   }
 }
 
-export function createOrcadRollbackTransaction(options: {
+export function createLoftdRollbackTransaction(options: {
   transactionId: string
   incumbentVersion: string
   targetVersion: string
-  recordBefore: OrcadActivationRecord
-  recordAfter: OrcadActivationRecord
+  recordBefore: LoftdActivationRecord
+  recordAfter: LoftdActivationRecord
   rescueDirName: string
   now: Date
-}): OrcadRollbackTransaction {
+}): LoftdRollbackTransaction {
   const timestamp = options.now.toISOString()
   return {
-    schemaVersion: ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
+    schemaVersion: LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
     transactionId: options.transactionId,
     operation: 'rollback',
     phase: 'prepared',
@@ -100,19 +100,19 @@ export function createOrcadRollbackTransaction(options: {
   }
 }
 
-export function withOrcadRollbackPhase(
-  { stopRequest: _stopRequest, ...transaction }: OrcadRollbackTransaction,
+export function withLoftdRollbackPhase(
+  { stopRequest: _stopRequest, ...transaction }: LoftdRollbackTransaction,
   phase: 'incumbent-stopped' | 'rollback-state-restored' | 'target-ready',
   now: Date
-): OrcadRollbackTransaction {
+): LoftdRollbackTransaction {
   return { ...transaction, phase, updatedAt: now.toISOString() }
 }
 
-export function withOrcadRollbackRescue(
-  transaction: OrcadRollbackTransaction,
+export function withLoftdRollbackRescue(
+  transaction: LoftdRollbackTransaction,
   state: 'captured' | 'empty',
   now: Date
-): OrcadRollbackTransaction {
+): LoftdRollbackTransaction {
   return {
     ...transaction,
     phase: 'rescue-captured',

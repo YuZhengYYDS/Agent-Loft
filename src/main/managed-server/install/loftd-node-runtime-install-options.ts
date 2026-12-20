@@ -11,7 +11,7 @@ export type NodeRuntimeDownloadBudget = {
 }
 
 /** How a deploy acquires the pinned Node archive, and what it names when every download fails. */
-export function orcadNodeRuntimeInstallOptions(
+export function loftdNodeRuntimeInstallOptions(
   target: NodeRuntimeTarget,
   runtimeCacheRoot: string,
   input: { signal?: AbortSignal; nodeRuntimeDownload?: NodeRuntimeDownloadBudget }

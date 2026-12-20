@@ -8,7 +8,7 @@ import {
   type ManagedServerUpdateDeps
 } from '../../ssh/host-server/managed-server-update-check'
 
-export type ManagedOrcadRestoreUpdateDeps = ManagedServerUpdateDeps & {
+export type ManagedLoftdRestoreUpdateDeps = ManagedServerUpdateDeps & {
   target: (environmentId: string) => SshTarget | null
   publish: (
     target: SshTarget,
@@ -20,15 +20,15 @@ export type ManagedOrcadRestoreUpdateDeps = ManagedServerUpdateDeps & {
 
 const checked = new Set<string>()
 
-export function updateManagedOrcadOnRestore(
+export function updateManagedLoftdOnRestore(
   environmentId: string,
-  createDeps: () => ManagedOrcadRestoreUpdateDeps
+  createDeps: () => ManagedLoftdRestoreUpdateDeps
 ): Promise<void> | null {
   if (checked.has(environmentId)) {
     return null
   }
   checked.add(environmentId)
-  let deps: ManagedOrcadRestoreUpdateDeps
+  let deps: ManagedLoftdRestoreUpdateDeps
   let target: SshTarget | null
   try {
     deps = createDeps()
@@ -53,9 +53,9 @@ export function updateManagedOrcadOnRestore(
 const redeploying = new Map<string, Promise<boolean>>()
 
 /** Coalesce redeploys after peer stops; unlike restore checks, these must remain retryable all session. */
-export function redeployStoppedManagedOrcad(
+export function redeployStoppedManagedLoftd(
   environmentId: string,
-  createDeps: () => ManagedOrcadRestoreUpdateDeps
+  createDeps: () => ManagedLoftdRestoreUpdateDeps
 ): Promise<boolean> {
   let attempt = redeploying.get(environmentId)
   if (!attempt) {
@@ -69,7 +69,7 @@ export function redeployStoppedManagedOrcad(
 
 async function runRedeploy(
   environmentId: string,
-  createDeps: () => ManagedOrcadRestoreUpdateDeps
+  createDeps: () => ManagedLoftdRestoreUpdateDeps
 ): Promise<boolean> {
   try {
     const deps = createDeps()

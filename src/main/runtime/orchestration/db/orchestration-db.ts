@@ -22,7 +22,7 @@ import {
 import { createTables } from './schema/create-tables'
 import { createPeerRunQueueTriggers } from './peer-runs/peer-run-queue-sql'
 import { migrate } from './schema/migrate'
-import { backfillStructuredWorkerOrcaSessionIds } from './schema/structured-worker-loft-session-backfill'
+import { backfillStructuredWorkerLoftSessionIds } from './schema/structured-worker-loft-session-backfill'
 import { reconcileSettledWorkerDispatches } from './worker-dispatch/worker-dispatch-settlement'
 import { installWorkerTerminalPriorOwnerIndex } from './worker-terminal/worker-terminal-prior-owner-index'
 import { installWorkerTerminalReleaseAttempts } from './worker-terminal/worker-terminal-release-attempt'
@@ -152,7 +152,7 @@ class OrchestrationDbCore {
     backfillFederatedStubHomeRuns(this.db)
     // After every open step that creates Runs, before any step that deletes work.
     installRemovedWorkCapture(this.db, removedWorkCaptureWasIntact)
-    backfillStructuredWorkerOrcaSessionIds(this.db)
+    backfillStructuredWorkerLoftSessionIds(this.db)
     ensureRuntimeIndexesAndTriggers(this.db)
     installUnreadWorkerReportDispatchesSchema(this.db)
     installOpenBotRequestsSchema(this.db)

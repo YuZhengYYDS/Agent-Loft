@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { resolveDivergedTwinsNextStep } from './use-panel-model'
-import { orcaRebaseMarkerFromResult } from '../sync/loft-rebase-marker'
+import { loftRebaseMarkerFromResult } from '../sync/loft-rebase-marker'
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
 
 const twins: GitUpstreamStatus = {
@@ -16,7 +16,7 @@ const twins: GitUpstreamStatus = {
 const base = {
   conflictOperation: 'unknown' as const,
   remoteStatus: twins,
-  orcaRebase: orcaRebaseMarkerFromResult('topic', { integratedUpstreamOid: 'u1', headOid: 'h1' }),
+  loftRebase: loftRebaseMarkerFromResult('topic', { integratedUpstreamOid: 'u1', headOid: 'h1' }),
   branchName: 'topic',
   pushTarget: undefined,
   statusHead: 'h1'

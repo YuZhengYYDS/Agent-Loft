@@ -5,7 +5,7 @@ import {
 } from '../../../../shared/legacy/orca-persisted-names'
 
 /** A stable UUID (v4 layout) for the Claude conversation behind an Orca chat. */
-export function claudeSessionIdForOrcaSession(
+export function claudeSessionIdForLoftSession(
   sessionId: string,
   clearOperationId?: string
 ): string {

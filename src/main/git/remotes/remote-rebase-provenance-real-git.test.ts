@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type * as OrcaRebaseReflog from './loft-rebase-reflog'
+import type * as LoftRebaseReflog from './loft-rebase-reflog'
 import { gitPullRebaseFromBase } from './remote-rebase'
 import { continueRebase, readRebaseStopToken } from '../source-control/mutations/rebase-continue'
-import { takeOrcaRebaseProvenance } from '../source-control/mutations/loft-rebase-provenance'
+import { takeLoftRebaseProvenance } from '../source-control/mutations/loft-rebase-provenance'
 
 // Lets a case act as another Git that replaces the paused run right after the reflog proof passed.
 const afterReflogProof = vi.hoisted(() => {
@@ -14,7 +14,7 @@ const afterReflogProof = vi.hoisted(() => {
   return state
 })
 vi.mock('./loft-rebase-reflog', async (importOriginal) => {
-  const actual = await importOriginal<typeof OrcaRebaseReflog>()
+  const actual = await importOriginal<typeof LoftRebaseReflog>()
   return {
     ...actual,
     headMovedOnlyByRebaseRun: async (
@@ -129,7 +129,7 @@ describe('Orca rebase provenance for hiding Pull afterwards', () => {
 
     const { incarnation } = await readRebaseStopToken(repoPath, {})
     expect(incarnation).not.toBeNull()
-    expect(takeOrcaRebaseProvenance(repoPath, 'feature', incarnation)).toBeNull()
+    expect(takeLoftRebaseProvenance(repoPath, 'feature', incarnation)).toBeNull()
   })
 
   it('gives no proof for a paused run this rebase did not create, even with the same endpoints', async () => {
@@ -146,6 +146,6 @@ describe('Orca rebase provenance for hiding Pull afterwards', () => {
 
     const { incarnation } = await readRebaseStopToken(repoPath, {})
     expect(incarnation).not.toBeNull()
-    expect(takeOrcaRebaseProvenance(repoPath, 'feature', incarnation)).toBeNull()
+    expect(takeLoftRebaseProvenance(repoPath, 'feature', incarnation)).toBeNull()
   })
 })

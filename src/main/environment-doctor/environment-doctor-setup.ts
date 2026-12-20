@@ -1,7 +1,7 @@
 import { resolve } from 'node:path'
 import { projectFile, unreadProjectFile } from '../../shared/project-file-paths'
 import type { EnvironmentDoctorCheck } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
-import { parseOrcaYaml } from '../../shared/workspace-setup/loft-yaml'
+import { parseLoftYaml } from '../../shared/workspace-setup/loft-yaml'
 import {
   check,
   PROBE_TIMEOUT_MS,
@@ -49,7 +49,7 @@ async function checkSetupScript(
   file: string
 ): Promise<EnvironmentDoctorCheck[]> {
   const yaml = await context.readRepoFile(file)
-  const script = yaml ? parseOrcaYaml(yaml)?.scripts.setup?.trim() : undefined
+  const script = yaml ? parseLoftYaml(yaml)?.scripts.setup?.trim() : undefined
   if (!script) {
     return [
       context.impliesInstall

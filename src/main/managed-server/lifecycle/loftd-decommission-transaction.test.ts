@@ -1,27 +1,27 @@
 import { describe, expect, it } from 'vitest'
 import {
-  parseOrcadActivationTransaction,
-  planOrcadTransactionRecovery,
-  serializeOrcadActivationTransaction
+  parseLoftdActivationTransaction,
+  planLoftdTransactionRecovery,
+  serializeLoftdActivationTransaction
 } from '../activation/loftd-activation-transaction'
 import {
-  committedOrcadDecommissionRecord,
-  createOrcadDecommissionTransaction,
-  withOrcadDecommissionProcessExited,
-  withOrcadDecommissionStopDispatched
+  committedLoftdDecommissionRecord,
+  createLoftdDecommissionTransaction,
+  withLoftdDecommissionProcessExited,
+  withLoftdDecommissionStopDispatched
 } from './loftd-decommission-transaction'
-import { FakeOrcadHost, NEW } from '../activation/loftd-activation-host-test-harness'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import { FakeLoftdHost, NEW } from '../activation/loftd-activation-host-test-harness'
+import type { LoftdManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 
 const T = new Date('2026-02-02T00:00:00.000Z')
 const ID = '7f1c2a7e-6c1b-4a8e-9f0e-0a1b2c3d4e5f'
-const before = { ...FakeOrcadHost.newRecord(), active: NEW }
-const prepared = createOrcadDecommissionTransaction({
+const before = { ...FakeLoftdHost.newRecord(), active: NEW }
+const prepared = createLoftdDecommissionTransaction({
   transactionId: ID,
   recordBefore: before,
   now: T
 })
-const request: OrcadManagedStopRequest = {
+const request: LoftdManagedStopRequest = {
   schemaVersion: 1,
   transactionId: ID,
   version: NEW,
@@ -34,8 +34,8 @@ const request: OrcadManagedStopRequest = {
   },
   retireIdleDaemon: true
 }
-const dispatched = withOrcadDecommissionStopDispatched(prepared, request, T)
-const exited = withOrcadDecommissionProcessExited(dispatched, T)
+const dispatched = withLoftdDecommissionStopDispatched(prepared, request, T)
+const exited = withLoftdDecommissionProcessExited(dispatched, T)
 
 describe('the decommission journal entry', () => {
   it('journals a recordAfter released desktops still read, and commits the app version', () => {
@@ -55,26 +55,26 @@ describe('the decommission journal entry', () => {
         : 'recordAfter is not the deactivated recordBefore'
     }
     const versionedBefore = { ...before, activeAppVersion: '1.5.0', rolledBackFrom: '0.9.0+ff01' }
-    const versioned = createOrcadDecommissionTransaction({
+    const versioned = createLoftdDecommissionTransaction({
       transactionId: ID,
       recordBefore: versionedBefore,
       now: T
     })
-    const journal = JSON.parse(serializeOrcadActivationTransaction(versioned))
+    const journal = JSON.parse(serializeLoftdActivationTransaction(versioned))
     expect(releasedDefect(journal)).toBeNull()
-    const interrupted = withOrcadDecommissionProcessExited(
-      withOrcadDecommissionStopDispatched(versioned, request, T),
+    const interrupted = withLoftdDecommissionProcessExited(
+      withLoftdDecommissionStopDispatched(versioned, request, T),
       T
     )
-    const stored = parseOrcadActivationTransaction(serializeOrcadActivationTransaction(interrupted))
+    const stored = parseLoftdActivationTransaction(serializeLoftdActivationTransaction(interrupted))
     if (stored.state !== 'ok') {
       throw new Error('Expected the persisted decommission transaction to be readable')
     }
-    expect(planOrcadTransactionRecovery(stored.transaction, versionedBefore)).toMatchObject({
+    expect(planLoftdTransactionRecovery(stored.transaction, versionedBefore)).toMatchObject({
       action: 'confirm-decommissioned',
       record: { active: null, activeAppVersion: '1.5.0', rolledBackFrom: '0.9.0+ff01' }
     })
-    expect(committedOrcadDecommissionRecord(versioned)).toMatchObject({
+    expect(committedLoftdDecommissionRecord(versioned)).toMatchObject({
       previous: NEW,
       activeAppVersion: '1.5.0'
     })
@@ -96,33 +96,33 @@ describe('the decommission journal entry', () => {
     ],
     ['a recordAfter that still serves', { ...prepared, recordAfter: before }]
   ])('reads %s as unreadable, keeping the fence', (_name, transaction) => {
-    expect(parseOrcadActivationTransaction(JSON.stringify(transaction))).toMatchObject({
+    expect(parseLoftdActivationTransaction(JSON.stringify(transaction))).toMatchObject({
       state: 'unreadable'
     })
   })
 
   it('plans recovery from what the host is known to have done', () => {
     const after = prepared.recordAfter
-    expect(planOrcadTransactionRecovery(prepared, before)).toEqual({
+    expect(planLoftdTransactionRecovery(prepared, before)).toEqual({
       action: 'keep-serving',
       version: NEW
     })
-    expect(planOrcadTransactionRecovery(dispatched, before)).toEqual({
+    expect(planLoftdTransactionRecovery(dispatched, before)).toEqual({
       action: 'resume-stop',
       request,
       record: after
     })
-    expect(planOrcadTransactionRecovery(exited, before)).toEqual({
+    expect(planLoftdTransactionRecovery(exited, before)).toEqual({
       action: 'confirm-decommissioned',
       version: NEW,
       record: after
     })
-    expect(planOrcadTransactionRecovery(dispatched, after)).toEqual({
+    expect(planLoftdTransactionRecovery(dispatched, after)).toEqual({
       action: 'confirm-decommissioned',
       version: NEW,
       record: null
     })
-    expect(planOrcadTransactionRecovery(dispatched, { ...after, previous: null })).toMatchObject({
+    expect(planLoftdTransactionRecovery(dispatched, { ...after, previous: null })).toMatchObject({
       action: 'refuse'
     })
   })

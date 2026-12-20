@@ -46,7 +46,7 @@ export async function readAgentConversation(
   const limit = request.limit ?? AGENT_READ_DEFAULT_LIMIT
   return resolved.kind === 'chat'
     ? readChat(ctx, resolved, limit)
-    : readTerminalTranscript(ctx, resolved.orcaSessionId, limit)
+    : readTerminalTranscript(ctx, resolved.loftSessionId, limit)
 }
 
 async function readChat(
@@ -54,27 +54,27 @@ async function readChat(
   resolved: Extract<ResolvedAgentConversation, { kind: 'chat' }>,
   limit: number
 ): Promise<AgentReadResult> {
-  const { record, store, orcaSessionId } = resolved
+  const { record, store, loftSessionId } = resolved
   requireStructuredAgentAudience(ctx, record.provider)
   // The session that continues the conversation now: a /clear root reads its current chat.
   const running = resolveLineageRunningSession(store, record.sessionId)
   if (running.kind === 'other-host') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} runs on another host. Read it there, or add \`--environment <host>\`.`
+      `Agent ${loftSessionId} runs on another host. Read it there, or add \`--environment <host>\`.`
     )
   }
   if (running.kind === 'unverifiable') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent Loft can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Agent Loft and try reading it again.`
+      `Agent Loft can't verify agent ${loftSessionId}'s current conversation after /clear. Open the agent in Agent Loft and try reading it again.`
     )
   }
   const sessionId = running.sessionId
   const host = await requireInstalledStructuredHost(ctx, sessionId)
   const page = await host.reads.agentReadPage(sessionId, limit)
   return {
-    orcaSessionId,
+    loftSessionId,
     kind: 'chat',
     agent: record.provider,
     source: 'chat',
@@ -86,14 +86,14 @@ async function readChat(
 
 async function readTerminalTranscript(
   ctx: RpcContext,
-  orcaSessionId: string,
+  loftSessionId: string,
   limit: number
 ): Promise<AgentReadResult> {
   const locate = (
     known?: TerminalAgentTranscriptSource
   ): Promise<TerminalAgentTranscriptSource | ReverseLookupUnavailable | null | undefined> =>
     agentHookServer.terminalAgentTranscriptSource(
-      orcaSessionId,
+      loftSessionId,
       () => ctx.runtime.readLocalSleepingAgentSessions(),
       known
     )
@@ -101,21 +101,21 @@ async function readTerminalTranscript(
   if (source === undefined) {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent Loft can't look up where agent ${orcaSessionId}'s transcript is right now. Try again in a moment.`
+      `Agent Loft can't look up where agent ${loftSessionId}'s transcript is right now. Try again in a moment.`
     )
   }
   if (isReverseLookupUnavailable(source)) {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent Loft can't look up agent ${orcaSessionId}'s saved transcript with this identity file in the current version. Open it with the newer Agent Loft version that wrote the file, or read an agent that's open now from \`agent-loft agent list\`.`
+      `Agent Loft can't look up agent ${loftSessionId}'s saved transcript with this identity file in the current version. Open it with the newer Agent Loft version that wrote the file, or read an agent that's open now from \`agent-loft agent list\`.`
     )
   }
   if (source === null || !canReadWorkerTranscript(source.key.agent)) {
     throw new AgentConversationRefusal(
       CODES.noTranscript,
       source === null
-        ? `Agent Loft has no transcript location for agent ${orcaSessionId} right now.`
-        : `Agent Loft can't read ${source.key.agent} transcripts, so agent ${orcaSessionId} has nothing to read here.`
+        ? `Agent Loft has no transcript location for agent ${loftSessionId} right now.`
+        : `Agent Loft can't read ${source.key.agent} transcripts, so agent ${loftSessionId} has nothing to read here.`
     )
   }
   const { key, providerSession } = source
@@ -127,7 +127,7 @@ async function readTerminalTranscript(
     // A saved guest path with no distro names no file this host can open.
     throw new AgentConversationRefusal(
       CODES.noTranscript,
-      `Agent Loft can't read ${tuiAgentDisplayName(key.agent) ?? key.agent} agent ${orcaSessionId}'s transcript because its saved location doesn't identify which WSL distro holds it. Run \`agent-loft agent show ${orcaSessionId}\` to find any open terminal for this agent and view it there.`
+      `Agent Loft can't read ${tuiAgentDisplayName(key.agent) ?? key.agent} agent ${loftSessionId}'s transcript because its saved location doesn't identify which WSL distro holds it. Run \`agent-loft agent show ${loftSessionId}\` to find any open terminal for this agent and view it there.`
     )
   }
   const transcript = await readWorkerTranscript({
@@ -141,7 +141,7 @@ async function readTerminalTranscript(
   if (!transcript.ok) {
     throw new AgentConversationRefusal(
       CODES.noTranscript,
-      `Agent Loft couldn't read agent ${orcaSessionId}'s transcript (${transcript.reason.replaceAll('_', ' ')}).`
+      `Agent Loft couldn't read agent ${loftSessionId}'s transcript (${transcript.reason.replaceAll('_', ' ')}).`
     )
   }
   // What vouched for the file may have ended, or the conversation moved to another file, meanwhile.
@@ -155,13 +155,13 @@ async function readTerminalTranscript(
   ) {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId}'s transcript changed while Agent Loft was reading it. Read it again.`
+      `Agent ${loftSessionId}'s transcript changed while Agent Loft was reading it. Read it again.`
     )
   }
   const entries = transcriptEntries(transcript.messages)
   const state = transcriptTurnState(transcript.turn, transcript.messages, entries)
   return {
-    orcaSessionId,
+    loftSessionId,
     kind: 'terminal',
     agent: key.agent,
     source: 'transcript',

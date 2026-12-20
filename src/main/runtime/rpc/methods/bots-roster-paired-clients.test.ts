@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { parseOrcaSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
 import { makeTestBot } from '../../../bots/bot.test-fixture'
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import {
   clientAskPullStarted,
@@ -23,7 +23,7 @@ import { BOT_METHODS } from './bots'
 
 describe("bots.roster's paired computers", () => {
   it("gives them to this Orca's own callers and never to a paired caller", async () => {
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LoftRuntimeService(null)
     vi.spyOn(runtime.bots, 'roster').mockResolvedValue([])
     vi.spyOn(runtime, 'listOrchestrationWorkerServers').mockResolvedValue([])
     clientAskPullStarted(
@@ -64,7 +64,7 @@ describe("bots.roster's paired computers", () => {
   })
 
   it("scopes paired computers to the caller's root agent for chats, minted-handle workers, and terminal agents", async () => {
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LoftRuntimeService(null)
     const db = new OrchestrationDb(':memory:')
     runtime.setOrchestrationDb(db)
     const sharedAgent = makeTestBot({
@@ -131,7 +131,7 @@ describe("bots.roster's paired computers", () => {
         })
       }
       // 1. Structured worker with a minted handle (session id resolves to mintedHandle via host party).
-      const workerSession = parseOrcaSessionAddress(
+      const workerSession = parseLoftSessionAddress(
         'orca_session_id:33333333-3333-4333-8333-333333333333'
       )!
       structuredWorkerIdentities.register({

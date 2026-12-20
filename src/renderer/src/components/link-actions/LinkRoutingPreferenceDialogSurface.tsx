@@ -14,7 +14,7 @@ import type { LinkRoutingPreferenceDialogOptions } from './link-routing-preferen
 export type LinkRoutingPreferenceDialogRequest = {
   id: number
   options: LinkRoutingPreferenceDialogOptions
-  resolve: (openInOrca: boolean) => void
+  resolve: (openInLoft: boolean) => void
 }
 
 export function LinkRoutingPreferenceDialogSurface({
@@ -22,7 +22,7 @@ export function LinkRoutingPreferenceDialogSurface({
   onSettle
 }: {
   activeRequest: LinkRoutingPreferenceDialogRequest | null
-  onSettle: (request: LinkRoutingPreferenceDialogRequest, openInOrca: boolean) => void
+  onSettle: (request: LinkRoutingPreferenceDialogRequest, openInLoft: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [lastDisplayedRequest, setLastDisplayedRequest] =
@@ -36,9 +36,9 @@ export function LinkRoutingPreferenceDialogSurface({
   const isMac = navigator.userAgent.includes('Mac')
   const systemBrowserShortcut = isMac ? '⇧⌘' : '⇧+Ctrl'
 
-  const settle = (openInOrca: boolean): void => {
+  const settle = (openInLoft: boolean): void => {
     if (activeRequest) {
-      onSettle(activeRequest, openInOrca)
+      onSettle(activeRequest, openInLoft)
     }
   }
 

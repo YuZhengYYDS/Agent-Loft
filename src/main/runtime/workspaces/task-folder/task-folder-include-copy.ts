@@ -1,17 +1,17 @@
 import { projectFile } from '../../../../shared/project-file-paths'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { parseOrcaYaml } from '../../../../shared/workspace-setup/loft-yaml'
+import { parseLoftYaml } from '../../../../shared/workspace-setup/loft-yaml'
 import { resolveWorktreeIncludePaths } from '../../../git/worktrees/content-paths/worktree-include-file'
 import { formatWorktreeIncludeCopyWarning } from '../../../ipc/worktrees/linked-paths/worktree-include-copy-budget'
 import { createWorktreeCopiedPaths } from '../../../ipc/worktrees/linked-paths/worktree-symlinks'
 
-export async function readWorktreeIncludeFromOrcaYaml(
+export async function readWorktreeIncludeFromLoftYaml(
   repoPath: string
 ): Promise<string[] | undefined> {
   try {
     const raw = await fs.readFile(path.join(repoPath, projectFile), 'utf8')
-    return parseOrcaYaml(raw)?.worktree?.include
+    return parseLoftYaml(raw)?.worktree?.include
   } catch {
     return undefined
   }
@@ -122,6 +122,6 @@ export async function copyCompanionIncludedFiles(
   await copyWorktreeIncludedFiles(
     sourceRepoPath,
     checkoutPath,
-    await readWorktreeIncludeFromOrcaYaml(sourceRepoPath)
+    await readWorktreeIncludeFromLoftYaml(sourceRepoPath)
   )
 }

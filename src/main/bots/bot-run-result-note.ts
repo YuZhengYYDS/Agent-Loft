@@ -2,10 +2,10 @@
 
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId
 } from '../../shared/agent-session/identity/loft-session-address'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { AutomationBotTarget } from '../../shared/automations/automation-definition'
 import { hasAutomationSchedule } from '../../shared/automation-event-triggers'
 import {
@@ -14,7 +14,7 @@ import {
   makeAutomationResultNote,
   type AutomationResultNote
 } from '../../shared/bots/bot-automation-result-note'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-loft-note'
+import { writeStructuredAgentSessionLoftNote } from '../native-chat/agent-session-wire/structured-agent-session-loft-note'
 import { requireStructuredHost, type runtimeBotChats } from './bot-chat-session'
 import type { Bot } from '../../shared/bot-types'
 import type { BotRunResult } from './bot-run-results'
@@ -86,11 +86,11 @@ function botRunResultNote(
 }
 
 export function runtimeNoteToChat(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   chats: ReturnType<typeof runtimeBotChats>
 ): BotRunNoteDependencies['noteToChat'] {
   return async (bot, home, note) =>
-    writeStructuredAgentSessionOrcaNote(
+    writeStructuredAgentSessionLoftNote(
       await requireStructuredHost(runtime),
       await chats.ensure(bot.id, home),
       automationResultNoteClientMessageId(note.runId),
@@ -99,7 +99,7 @@ export function runtimeNoteToChat(
 }
 
 export function runtimeReplyInThread(
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
 ): (
   conversation: ConversationKey,
   replyId: string,
@@ -133,13 +133,13 @@ export function runtimeReplyInThread(
 export function runSender(sessionId: string, name: string): AgentMessageSource {
   return {
     kind: 'agent',
-    senders: isOrcaSessionId(sessionId)
+    senders: isLoftSessionId(sessionId)
       ? [
           {
             party: {
-              address: formatOrcaSessionAddress(sessionId),
+              address: formatLoftSessionAddress(sessionId),
               terminalHandle: null,
-              orcaSessionId: sessionId
+              loftSessionId: sessionId
             },
             name
           }

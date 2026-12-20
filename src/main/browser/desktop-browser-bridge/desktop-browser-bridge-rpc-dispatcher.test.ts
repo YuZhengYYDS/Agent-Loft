@@ -5,7 +5,7 @@ import {
   DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
   DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE
 } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
-import { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { executeDesktopBrowserBridgeRequest } from './desktop-browser-bridge-executor'
 import { DesktopBrowserBridgeHostFiles } from './desktop-browser-bridge-host-files'
 import {
@@ -14,7 +14,7 @@ import {
 } from './desktop-browser-bridge-rpc-dispatcher'
 
 function bridge() {
-  const runtime = new OrcaRuntimeService(null)
+  const runtime = new LoftRuntimeService(null)
   const tabList = vi.spyOn(runtime, 'browserTabList').mockResolvedValue({ tabs: [] })
   const cookieGet = vi
     .spyOn(runtime, 'browserCookieGet')

@@ -52,7 +52,7 @@ function printOrchestrationFields<TFields extends AgentViewFields>(
   // Runtime next steps name `orca`; this is the one place they get the executable in use.
   const resolved: TFields =
     typeof fields.next === 'string'
-      ? { ...fields, next: resolveOrcaCommandsInText(fields.next) }
+      ? { ...fields, next: resolveLoftCommandsInText(fields.next) }
       : fields
   console.log(json ? JSON.stringify({ ok, result: withNextLast(resolved) }) : text(resolved))
 }
@@ -134,7 +134,7 @@ function withNextLast(fields: AgentViewFields): AgentViewFields {
   return { ...rest, next }
 }
 
-function resolveOrcaCommandsInText(text: string): string {
+function resolveLoftCommandsInText(text: string): string {
   const executable = resolveOrchestrationCliExecutable()
   if (executable === 'orca') {
     return text

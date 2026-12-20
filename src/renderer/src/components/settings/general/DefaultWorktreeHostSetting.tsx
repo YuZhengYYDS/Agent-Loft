@@ -11,7 +11,7 @@ import { normalizeDefaultWorktreeHostId } from '../../../../../shared/execution-
 import { buildExecutionHostRegistry } from '../../../../../shared/execution-host/execution-host-registry'
 import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-host/host-setting-overrides'
 import {
-  getManagedOrcadSshTargetId,
+  getManagedLoftdSshTargetId,
   isMergedAwayExecutionHost
 } from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
@@ -68,7 +68,7 @@ export function selectHasDefaultWorktreeHostChoice(state: AppState): boolean {
 function selectRelayManagedSshTargetKey(state: AppState): string {
   const relayTargetIds: string[] = []
   for (const environment of state.runtimeEnvironments) {
-    const targetId = getManagedOrcadSshTargetId(environment)
+    const targetId = getManagedLoftdSshTargetId(environment)
     if (targetId && state.sshConnectionStates.get(targetId)?.managedServer?.kind === 'relay') {
       relayTargetIds.push(targetId)
     }

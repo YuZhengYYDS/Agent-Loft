@@ -1,11 +1,11 @@
 // The host list's servers each chat actually got, after its agent's own same-named servers won, so
 // its `/mcp` tray can show them as Orca's and an edit to one it didn't get never restarts it.
 import type {
-  AgentSessionMcpOrcaServer,
+  AgentSessionMcpLoftServer,
   AgentSessionMcpResult
 } from '../../shared/agent-session/options/protocol/agent-session-mcp'
 import { BoundedMap } from '../../shared/collections/bounded-map'
-import { ORCA_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
+import { LOFT_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
 import type { SessionMcpTools } from './session-mcp-tools'
 import { agentOwnMcpConfig } from './agent-own-mcp-server-names'
 import { SIGN_IN_NEEDED } from '../bots/tool-relay/bot-tool-relay-sign-in-answer'
@@ -85,10 +85,10 @@ export function peekSessionHostMcpDelivered(sessionId: string): ReadonlySet<stri
 }
 
 /** The agent's answer with the servers this session got from the host's list under Orca's group. */
-export function withOrcaMcpSource(
+export function withLoftMcpSource(
   sessionId: string,
   result: AgentSessionMcpResult,
-  orcaByName?: ReadonlyMap<string, AgentSessionMcpOrcaServer>
+  loftByName?: ReadonlyMap<string, AgentSessionMcpLoftServer>
 ): AgentSessionMcpResult {
   const names = delivered.peek(sessionId)
   if (result.status !== 'ok' || !names) {
@@ -100,10 +100,10 @@ export function withOrcaMcpSource(
       if (!names.has(server.name)) {
         return server
       }
-      const orca = orcaByName?.get(server.name)
+      const orca = loftByName?.get(server.name)
       const tagged = {
         ...server,
-        source: ORCA_MCP_SOURCE,
+        source: LOFT_MCP_SOURCE,
         ...(orca ? { orca, ...(orca.signsIn ? { canSignIn: false } : {}) } : {})
       }
       // Agents report the relay's "sign in" answer as a failed connect; Orca signs in, not the agent.
@@ -120,7 +120,7 @@ export function withOrcaMcpSource(
 }
 
 /** Orca's rows, the agent's or the ones Orca lists for it, marked when Orca removed or changed them since launch. */
-export function withOrcaMcpChanges(
+export function withLoftMcpChanges(
   result: AgentSessionMcpResult,
   changes: ReadonlyMap<string, 'removed' | 'changed'> | undefined
 ): AgentSessionMcpResult {
@@ -130,14 +130,14 @@ export function withOrcaMcpChanges(
   return {
     ...result,
     servers: result.servers.map((server) => {
-      const change = server.source === ORCA_MCP_SOURCE ? changes.get(server.name) : undefined
-      return change ? { ...server, orcaChange: change } : server
+      const change = server.source === LOFT_MCP_SOURCE ? changes.get(server.name) : undefined
+      return change ? { ...server, loftChange: change } : server
     })
   }
 }
 
 /** A reconnect to an Orca server the list no longer has would only fail again: say why instead. */
-export function refuseRemovedOrcaReconnect(
+export function refuseRemovedLoftReconnect(
   sessionId: string,
   server: string,
   changes: ReadonlyMap<string, 'removed' | 'changed'>

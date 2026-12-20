@@ -1,18 +1,18 @@
 import { GoogleConnect, installGoogleConnect } from '../google/google-connect'
-import type { OrcadRelay } from './loftd-relay'
+import type { LoftdRelay } from './loftd-relay'
 import type { BackendServiceCleanup } from '../backend/service-composition'
-import { orcadServedProfileId } from './loftd-served-profile'
-import type * as OrcadConnector from './loftd-connector'
+import { loftdServedProfileId } from './loftd-served-profile'
+import type * as LoftdConnector from './loftd-connector'
 
 /** Host the selected profile and direct integrations without advertising sign-in
  * capabilities or starting the cloud session and policy refresh timers. */
-export async function installOrcadRelayAndAccount(
-  runtime: { serveOrcaProfile: (profileId: string) => void },
+export async function installLoftdRelayAndAccount(
+  runtime: { serveLoftProfile: (profileId: string) => void },
   registerCleanup: (cleanup: BackendServiceCleanup) => void
-): Promise<OrcadRelay> {
-  const profileId = orcadServedProfileId()
+): Promise<LoftdRelay> {
+  const profileId = loftdServedProfileId()
   if (profileId) {
-    runtime.serveOrcaProfile(profileId)
+    runtime.serveLoftProfile(profileId)
   }
   installGoogleConnect(new GoogleConnect())
   registerCleanup(() => installGoogleConnect(null))
@@ -21,9 +21,9 @@ export async function installOrcadRelayAndAccount(
 }
 
 /** The daemon's connector host, loaded on first use like its relay. */
-export async function installOrcadConnectorHost(
-  ...args: Parameters<typeof OrcadConnector.installOrcadConnector>
-): Promise<ReturnType<typeof OrcadConnector.installOrcadConnector>> {
-  const { installOrcadConnector } = await import('./loftd-connector')
-  return installOrcadConnector(...args)
+export async function installLoftdConnectorHost(
+  ...args: Parameters<typeof LoftdConnector.installLoftdConnector>
+): Promise<ReturnType<typeof LoftdConnector.installLoftdConnector>> {
+  const { installLoftdConnector } = await import('./loftd-connector')
+  return installLoftdConnector(...args)
 }

@@ -45,10 +45,10 @@ export function mcpServerStatusLine(
   hostName?: string
 ): string {
   // The chat keeps its launch copy of a server Orca changed until the next message restarts it.
-  if (server.orcaChange === 'removed') {
+  if (server.loftChange === 'removed') {
     return t('components.native-chat.mcp.status.orcaRemoved', 'Removed: restarts on next message')
   }
-  if (server.orcaChange === 'changed' && server.status !== 'connected') {
+  if (server.loftChange === 'changed' && server.status !== 'connected') {
     return t('components.native-chat.mcp.status.orcaChanged', 'Changed: restarts on next message')
   }
   switch (server.status) {

@@ -3,34 +3,34 @@ import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import {
-  OrcadManagedIdentityError,
-  orcadIdentityRefusal,
-  verifyOrcadPairingIdentity,
-  type OrcadTunnelIdentity
+  LoftdManagedIdentityError,
+  loftdIdentityRefusal,
+  verifyLoftdPairingIdentity,
+  type LoftdTunnelIdentity
 } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
-import { tunneledOrcadPairingCode } from '../../managed-server/lifecycle/loftd-tunneled-pairing'
+import { tunneledLoftdPairingCode } from '../../managed-server/lifecycle/loftd-tunneled-pairing'
 import { getPreferredPairingOffer } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import {
   buildWithPairingRepair,
-  type ManagedOrcadPairingRecovery
+  type ManagedLoftdPairingRecovery
 } from '../../managed-server/lifecycle/loftd-managed-tunnel-pairing-recovery'
-import type { WslOrcadLaunch } from './wsl-loftd-launch-contract'
+import type { WslLoftdLaunch } from './wsl-loftd-launch-contract'
 
 /** The managed repair gate a refused enrolled token goes through, for one WSL host. */
-export type WslOrcadPairingRecovery = Omit<ManagedOrcadPairingRecovery, 'ensure'> & {
+export type WslLoftdPairingRecovery = Omit<ManagedLoftdPairingRecovery, 'ensure'> & {
   environmentId: string
 }
 
 /** Reconnect with enrolled token/pinned host key. Repair refusal once through the gate and verify the replacement; startup offers are for enrollment only. */
-export async function resolveWslOrcadPairing(
-  launch: Extract<WslOrcadLaunch, { outcome: 'ready' }>,
+export async function resolveWslLoftdPairing(
+  launch: Extract<WslLoftdLaunch, { outcome: 'ready' }>,
   localPort: number,
   paired: PairingOffer | null,
-  verifyIdentity = verifyWslOrcadIdentity,
-  recovery?: WslOrcadPairingRecovery
+  verifyIdentity = verifyWslLoftdIdentity,
+  recovery?: WslLoftdPairingRecovery
 ): Promise<string> {
   const verified = (offer: PairingOffer | null) =>
-    verifyWslOrcadPairing(launch, localPort, offer, verifyIdentity)
+    verifyWslLoftdPairing(launch, localPort, offer, verifyIdentity)
   // First-time pairing has no enrolled token to repair.
   if (!recovery || !paired) {
     return verified(paired)
@@ -59,26 +59,26 @@ async function withWslIdentityWording(distro: string, run: () => Promise<unknown
     await run()
   } catch (error) {
     const proven =
-      error instanceof OrcadManagedIdentityError &&
+      error instanceof LoftdManagedIdentityError &&
       (error.sealed || error.kind === 'replaced-server')
-    throw proven ? OrcadManagedIdentityError.wslHostServer(distro, error) : error
+    throw proven ? LoftdManagedIdentityError.wslHostServer(distro, error) : error
   }
 }
 
-async function verifyWslOrcadPairing(
-  launch: Extract<WslOrcadLaunch, { outcome: 'ready' }>,
+async function verifyWslLoftdPairing(
+  launch: Extract<WslLoftdLaunch, { outcome: 'ready' }>,
   localPort: number,
   paired: PairingOffer | null,
-  verifyIdentity: typeof verifyWslOrcadIdentity
+  verifyIdentity: typeof verifyWslLoftdIdentity
 ): Promise<string> {
-  const pairingOffer = tunneledOrcadPairingCode(launch.readiness, localPort, paired)
+  const pairingOffer = tunneledLoftdPairingCode(launch.readiness, localPort, paired)
   const identity = await verifyIdentity(pairingOffer, launch.readiness)
   // A reset, not a restart: the account's key differed before launch and the server serves another.
   if (identity.verdict === 'foreign' && launch.pairedKeyChanged && servesOtherKey(launch, paired)) {
-    throw OrcadManagedIdentityError.wslHostKeyChanged(launch.distro, identity.detail)
+    throw LoftdManagedIdentityError.wslHostKeyChanged(launch.distro, identity.detail)
   }
   if (identity.verdict === 'foreign' || identity.verdict === 'unpaired') {
-    throw orcadIdentityRefusal(launch.port, identity)
+    throw loftdIdentityRefusal(launch.port, identity)
   }
   if (identity.verdict === 'unreachable') {
     console.warn(
@@ -90,7 +90,7 @@ async function verifyWslOrcadPairing(
 
 /** False only when the server's own startup offer names the paired key; unknown counts as other. */
 function servesOtherKey(
-  launch: Extract<WslOrcadLaunch, { outcome: 'ready' }>,
+  launch: Extract<WslLoftdLaunch, { outcome: 'ready' }>,
   paired: PairingOffer | null
 ): boolean {
   const { pairing } = launch.readiness
@@ -99,13 +99,13 @@ function servesOtherKey(
 }
 
 /** Whether the server behind a WSL bridge is the orcad that published `readiness`. */
-export async function verifyWslOrcadIdentity(
+export async function verifyWslLoftdIdentity(
   pairingOffer: string,
   readiness: ServeReadiness
-): Promise<OrcadTunnelIdentity> {
+): Promise<LoftdTunnelIdentity> {
   const offer = parsePairingCode(pairingOffer)
   return offer
-    ? verifyOrcadPairingIdentity(pairedRuntimeConnectionFromOffer(offer), {
+    ? verifyLoftdPairingIdentity(pairedRuntimeConnectionFromOffer(offer), {
         runtimeId: readiness.runtimeId || null
       })
     : { verdict: 'foreign', detail: 'The Agent Loft server in WSL published an invalid pairing offer.' }

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { ensureLinuxTerminalOrcaCliShimDir } from './linux-terminal-orca-cli-shim'
+import { ensureLinuxTerminalLoftCliShimDir } from './linux-terminal-orca-cli-shim'
 
 const roots: string[] = []
 
@@ -29,7 +29,7 @@ function createShimFixture() {
   writeExecutable(join(appDir, 'orca-ide'), 'echo gui; exit 133')
 
   const options = { userDataPath: join(root, 'userData'), resourcesPath, appImagePath: null }
-  const shimDir = ensureLinuxTerminalOrcaCliShimDir(options)
+  const shimDir = ensureLinuxTerminalLoftCliShimDir(options)
   if (!shimDir) {
     throw new Error('shim dir was not created')
   }
@@ -48,7 +48,7 @@ describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalOrcaCliShimDir
     // Every PTY spawn re-ensures the shims; an unchanged one must not be republished.
     const inodes = () => ['orca', 'orca-ide'].map((name) => statSync(join(shimDir, name)).ino)
     const before = inodes()
-    expect(ensureLinuxTerminalOrcaCliShimDir(options)).toBe(shimDir)
+    expect(ensureLinuxTerminalLoftCliShimDir(options)).toBe(shimDir)
     expect(inodes()).toEqual(before)
   })
 
@@ -63,7 +63,7 @@ describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalOrcaCliShimDir
     const { options, shimDir, run } = createShimFixture()
     rmSync(shimDir, { recursive: true })
 
-    expect(ensureLinuxTerminalOrcaCliShimDir(options)).toBe(shimDir)
+    expect(ensureLinuxTerminalLoftCliShimDir(options)).toBe(shimDir)
     for (const command of ['orca', 'orca-ide']) {
       expect(run(`${command} claude-teams`)).toBe('cli claude-teams\n')
     }

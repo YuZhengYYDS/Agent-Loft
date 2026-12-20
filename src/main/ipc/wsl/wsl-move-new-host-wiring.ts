@@ -30,7 +30,7 @@ import { readWslMoveNewHostWhenReady } from './wsl-move-new-host-ready'
 import { readWslDistroRunningState } from '../../wsl/discovery/wsl-background-distro-gate'
 import { isNoBootRefusal } from '../../wsl/loftd/wsl-loftd-connection-errors'
 import { getWslHostService } from '../../wsl/host-lifecycle/wsl-host-service-instance'
-import { defaultWslOrcadEnvironmentId } from '../../wsl/loftd/wsl-loftd-deploy'
+import { defaultWslLoftdEnvironmentId } from '../../wsl/loftd/wsl-loftd-deploy'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
 import {
   holdWslMoveWindowWrites,
@@ -158,7 +158,7 @@ export function releaseWslMovesForNewHostNow(
       readWslMoveNewHostWhenReady({
         readOnce: async () => {
           try {
-            await getWslHostService()?.connect(defaultWslOrcadEnvironmentId(distro), {
+            await getWslHostService()?.connect(defaultWslLoftdEnvironmentId(distro), {
               noBoot: true,
               acceptReplacedDistro: true
             })

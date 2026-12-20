@@ -6,19 +6,19 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  ORCAD_READINESS_FILENAME,
+  LOFTD_READINESS_FILENAME,
   ORCAD_PID_FILENAME,
   posixProcessAliveShellFunction
 } from './loftd-remote-host-support'
 import {
-  ORCAD_STOP_REQUEST_FILENAME,
+  LOFTD_STOP_REQUEST_FILENAME,
   ORCAD_STOP_REQUESTS_CAPABILITY
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
-import { selectOrcadSlotRuntimeCommand } from './loftd-remote-runtime'
-import { orcadWindowsSlotOpCommand } from './loftd-remote-windows-node'
+import { selectLoftdSlotRuntimeCommand } from './loftd-remote-runtime'
+import { loftdWindowsSlotOpCommand } from './loftd-remote-windows-node'
 
 /** Corroborate the readiness PID before stopping; justLaunched also covers pre-readiness exits. */
-export function stopOrcadCommand(
+export function stopLoftdCommand(
   host: RemoteHostPlatform,
   remoteInstallDir: string,
   options: { waitSeconds: number } & (
@@ -28,7 +28,7 @@ export function stopOrcadCommand(
 ): string {
   if (isWindowsRemoteHost(host)) {
     // Windows termination skips durable shutdown; use the stop-request file.
-    return orcadWindowsSlotOpCommand(host, remoteInstallDir, 'stop', [
+    return loftdWindowsSlotOpCommand(host, remoteInstallDir, 'stop', [
       remoteInstallDir,
       String(options.waitSeconds),
       options.justLaunched === true ? '1' : '0'
@@ -36,10 +36,10 @@ export function stopOrcadCommand(
   }
   const pidFile = quotePosixShell(joinRemotePath(host, remoteInstallDir, ORCAD_PID_FILENAME))
   const readiness = quotePosixShell(
-    joinRemotePath(host, remoteInstallDir, ORCAD_READINESS_FILENAME)
+    joinRemotePath(host, remoteInstallDir, LOFTD_READINESS_FILENAME)
   )
   const requestFile = quotePosixShell(
-    joinRemotePath(host, remoteInstallDir, ORCAD_STOP_REQUEST_FILENAME)
+    joinRemotePath(host, remoteInstallDir, LOFTD_STOP_REQUEST_FILENAME)
   )
   const readRuntimePid = [
     `const r = JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8'));`,
@@ -58,7 +58,7 @@ export function stopOrcadCommand(
       ? []
       : [
           `runtime_answer=$(cd ${quotePosixShell(remoteInstallDir)} >/dev/null 2>&1 || exit 1; unset BUN_OPTIONS BUN_BE_BUN; ` +
-            `${selectOrcadSlotRuntimeCommand(host, remoteInstallDir, options.nodePath)}; ` +
+            `${selectLoftdSlotRuntimeCommand(host, remoteInstallDir, options.nodePath)}; ` +
             `if [ -f "$(dirname "$orcad_runtime")/.aot" ] && [ "$(cat "$(dirname "$orcad_runtime")/.aot" 2>/dev/null)" = "1" ]; then "$orcad_runtime" --orca-internal-child read-readiness-pid ${readiness} 2>/dev/null; ` +
             `else BUN_BE_BUN=1 "$orcad_runtime" -e ${quotePosixShell(readRuntimePid)} ${readiness} 2>/dev/null; fi) || { echo UNKNOWN; exit 0; };`,
           '[ "$pid" = "${runtime_answer%%:*}" ] || { echo UNKNOWN; exit 0; };',
@@ -77,7 +77,7 @@ export function stopOrcadCommand(
   ].join(' ')
 }
 
-export type OrcadStopOutcome =
+export type LoftdStopOutcome =
   | 'stopped'
   | 'already-exited'
   | 'no-pid'
@@ -90,7 +90,7 @@ export type OrcadStopOutcome =
   /** A stop may have been sent; the host may still be changing. */
   | 'unconfirmed'
 
-export function parseOrcadStopOutcome(output: string): OrcadStopOutcome {
+export function parseLoftdStopOutcome(output: string): LoftdStopOutcome {
   const lines = output
     .trim()
     .split(/\r?\n/u)
@@ -117,6 +117,6 @@ export function parseOrcadStopOutcome(output: string): OrcadStopOutcome {
   }
 }
 
-export function orcadStopFreedTheHost(outcome: OrcadStopOutcome): boolean {
+export function loftdStopFreedTheHost(outcome: LoftdStopOutcome): boolean {
   return outcome === 'stopped' || outcome === 'already-exited'
 }

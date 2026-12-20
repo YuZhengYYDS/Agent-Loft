@@ -52,7 +52,7 @@ const MAIL_OPENER: AgentJournalRenderItem = {
       kind: 'agent',
       senders: [
         {
-          party: { address: 'agent:layout-owner', terminalHandle: null, orcaSessionId: null },
+          party: { address: 'agent:layout-owner', terminalHandle: null, loftSessionId: null },
           name: 'Layout owner',
           relation: 'none'
         }

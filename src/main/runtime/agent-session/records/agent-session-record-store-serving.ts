@@ -1,5 +1,5 @@
 import { readdir } from 'node:fs/promises'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { listenForPairedServerAsksIfWanted } from '../../orchestration/federation/paired-server-asks/paired-server-ask-listening'
 import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
@@ -14,7 +14,7 @@ import {
 } from '../../../native-chat/agent-session-journal/journal-legacy-retirement-files'
 
 type ServingRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   'openAgentSessionRecordStore' | 'startPullRequestWatches'
 > &
   Parameters<typeof listenForPairedServerAsksIfWanted>[0]

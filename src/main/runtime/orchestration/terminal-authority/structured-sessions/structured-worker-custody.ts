@@ -3,8 +3,8 @@
 
 import type { AgentSessionConversationView } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { buildOrchestrationTaskDisplayMetadata } from '../../../../../shared/orchestration/orchestration-task-display'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
-import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-loft-session-id'
+import { isLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { canonicalLoftSessionId } from '../../addressing/session-lineage/canonical-loft-session-id'
 import type { RunningStructuredSession } from '../../addressing/session-lineage/structured-session-lineage'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { WorkerDispatchState } from '../../db/orchestration-records'
@@ -251,8 +251,8 @@ function workerIncarnationForRecord(
   if (!hostScope) {
     return null
   }
-  const sessionId = isOrcaSessionId(record.sessionId)
-    ? canonicalOrcaSessionId(record.sessionId)
+  const sessionId = isLoftSessionId(record.sessionId)
+    ? canonicalLoftSessionId(record.sessionId)
     : record.sessionId
   return {
     sessionId,

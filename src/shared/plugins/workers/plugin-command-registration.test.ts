@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountWorker } from '../declarative/testing/testing-worker'
 import { createMockHost } from '../declarative/testing/testing-host'
-import type { PluginWorkerOrcaApi } from './plugin-worker-loft-api'
+import type { PluginWorkerLoftApi } from './plugin-worker-loft-api'
 
 describe('commands.register', () => {
   it('lets only the current registration dispose a re-registered command', async () => {
@@ -10,7 +10,7 @@ describe('commands.register', () => {
     let current: { dispose(): void } | undefined
     const mounted = await mountWorker(
       {
-        default(loft: PluginWorkerOrcaApi) {
+        default(loft: PluginWorkerLoftApi) {
           stale = loft.commands.register('ping', handler)
           current = loft.commands.register('ping', handler)
         }

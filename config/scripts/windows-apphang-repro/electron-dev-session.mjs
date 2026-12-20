@@ -158,7 +158,7 @@ export async function connectToApp(cdpPort) {
 
 export async function installRendererProbe(page) {
   await page.evaluate(() => {
-    if (globalThis.__orcaApphangProbe) {
+    if (globalThis.__loftApphangProbe) {
       return
     }
     const probe = {
@@ -177,7 +177,7 @@ export async function installRendererProbe(page) {
       probe.lastTickAt = now
       probe.samples += 1
     }, probe.intervalMs)
-    globalThis.__orcaApphangProbe = { probe, timer }
+    globalThis.__loftApphangProbe = { probe, timer }
   })
 }
 
@@ -322,7 +322,7 @@ export async function collectRendererDiagnostics(page) {
             allPaneManagersDiagnostics,
             webglContextCounts,
             webglIdentity: readWebglIdentity(),
-            rendererProbe: globalThis.__orcaApphangProbe?.probe ?? null,
+            rendererProbe: globalThis.__loftApphangProbe?.probe ?? null,
             ptySessions: await timed('PTY sessions', window.api?.pty?.listSessions?.()),
             rendererDeliveryDebug: await timed(
               'renderer delivery debug',

@@ -23,8 +23,8 @@ import { transpilePluginSource } from '../panels/source-transpilation/plugin-sou
 import { pluginModuleCandidatePaths } from '../source-loading/plugin-module-candidate-paths'
 import { transformPluginSource } from '../source-loading/plugin-source-sucrase-transform'
 import {
-  isOrcaSpecifier,
-  pluginWorkerOrcaImportMessage
+  isLoftSpecifier,
+  pluginWorkerLoftImportMessage
 } from '../workers/child-runtime/plugin-worker-loft-import'
 
 type ResolveResult = { url: string; shortCircuit?: boolean; format?: string }
@@ -37,7 +37,7 @@ type LoadResult = {
 }
 type NextLoad = (url: string, context: unknown) => Promise<LoadResult>
 
-const ORCA_FILES: Record<string, string> = {
+const LOFT_FILES: Record<string, string> = {
   [PLUGIN_MODULE]: './agent-loft-runtime.mjs',
   [`${PLUGIN_MODULE}/jsx-runtime`]: './agent-loft-runtime.mjs',
   [`${PLUGIN_MODULE}/jsx-dev-runtime`]: './agent-loft-runtime.mjs',
@@ -93,8 +93,8 @@ async function resolveWorkerImport(
   context: ResolveContext,
   nextResolve: NextResolve
 ): Promise<ResolveResult> {
-  if (isOrcaSpecifier(specifier)) {
-    throw new Error(pluginWorkerOrcaImportMessage(specifier))
+  if (isLoftSpecifier(specifier)) {
+    throw new Error(pluginWorkerLoftImportMessage(specifier))
   }
   let result: ResolveResult
   try {
@@ -126,9 +126,9 @@ export async function resolve(
   if (isOldPluginModuleSpecifier(specifier)) {
     throw new Error(oldPluginModuleMessage(specifier))
   }
-  const orcaFile = ORCA_FILES[specifier]
-  if (orcaFile) {
-    return { url: new URL(orcaFile, import.meta.url).href, shortCircuit: true }
+  const loftFile = LOFT_FILES[specifier]
+  if (loftFile) {
+    return { url: new URL(loftFile, import.meta.url).href, shortCircuit: true }
   }
   if (context.parentURL && workerModules.has(context.parentURL)) {
     return resolveWorkerImport(specifier, context, nextResolve)

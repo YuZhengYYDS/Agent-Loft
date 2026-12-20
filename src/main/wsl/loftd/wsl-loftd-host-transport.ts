@@ -6,7 +6,7 @@ import {
   commandLineLength,
   MAX_COMMAND_LINE_CHARS
 } from '../../../shared/shell/launch/windows-command-line-budget'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
 import {
   createSshOperationAbortError,
@@ -21,22 +21,22 @@ import { uploadDirectoryIntoWsl, wslGuestSourcePath } from '../filesystem/wsl-di
 import { resolveWslExecutablePath } from '../execution/wsl-executable-path'
 import { noteWslDistroLaunched } from '../discovery/wsl-background-distro-gate'
 import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
-import { ORCAD_WSL_DISTRO_GUID_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
+import { LOFTD_WSL_DISTRO_GUID_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 import {
-  ORCAD_IDLE_TIMEOUT_ENV,
-  WSL_ORCAD_IDLE_EXIT_TIMEOUT_MS
+  LOFTD_IDLE_TIMEOUT_ENV,
+  WSL_LOFTD_IDLE_EXIT_TIMEOUT_MS
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
-import type { WslOrcadHostTarget } from './wsl-loftd-host-target'
+import type { WslLoftdHostTarget } from './wsl-loftd-host-target'
 import { pinnedWslHostLinuxUser } from './wsl-loftd-host-user'
 
-export type WslOrcadHostTransport = OrcadHostTransport & {
-  getTarget(): WslOrcadHostTarget
+export type WslLoftdHostTransport = LoftdHostTransport & {
+  getTarget(): WslLoftdHostTarget
   /** Ends the idle command loops now instead of after their idle timeout. */
   dispose(): void
 }
 
-type WslOrcadHostTransportOptions = {
-  target: WslOrcadHostTarget
+type WslLoftdHostTransportOptions = {
+  target: WslLoftdHostTarget
   /** Test seam; production spawns through process-host. */
   spawn?: PipedProcessSpawner
   /** Default tar beat /mnt copy on win-lowspec (0.97s vs 1.6s/20MB); guest-mount opts into direct reads when visible. */
@@ -52,9 +52,9 @@ type WslOrcadHostTransportOptions = {
 }
 
 /** Reuse loops for stdin-free probes; stdin consumers get dedicated wsl.exe children. WSL is a Linux host without SFTP, so transfers use exec. */
-export function createWslOrcadHostTransport(
-  options: WslOrcadHostTransportOptions
-): WslOrcadHostTransport {
+export function createWslLoftdHostTransport(
+  options: WslLoftdHostTransportOptions
+): WslLoftdHostTransport {
   const spawn = options.spawn ?? spawnProcess
   const { target } = options
   const spawnWsl = (shellArgs: string[]) => {
@@ -86,9 +86,9 @@ export function createWslOrcadHostTransport(
             spawnWsl(['sh', '-c', WSL_COMMAND_LOOP_SCRIPT, WSL_COMMAND_LOOP_ARGV0, marker])
         })
   // A fence runs before every guest command of a derived transport; the loops stay shared.
-  const build = (fence: string | null): WslOrcadHostTransport => {
+  const build = (fence: string | null): WslLoftdHostTransport => {
     const fenced = (command: string): string => (fence ? `${fence} ${command}` : command)
-    const transport: WslOrcadHostTransport = {
+    const transport: WslLoftdHostTransport = {
       // wrapCommand is SSH-only; WSL starts sh directly without a login shell.
       async exec(command: string, execOptions?: SshExecOptions): Promise<RemoteCommandChannel> {
         if (execOptions?.signal?.aborted || options.signal?.aborted) {
@@ -123,16 +123,16 @@ export function createWslOrcadHostTransport(
       dispose: () => (fence ? undefined : loops?.dispose()),
       withCommandFence: (next) => build(next),
       // Without systemd, nohup children die with wsl.exe; launch orcad in a new session.
-      orcadLaunchDetach: 'setsid',
+      loftdLaunchDetach: 'setsid',
       // D1b-2: bind launches to the registration the guest cannot read itself.
       // An idle orcad alone keeps the distro running, so it exits sooner here than on SSH.
-      orcadLaunchEnv: async () => {
+      loftdLaunchEnv: async () => {
         const id = await (options.readDistroRegistryId ?? readWslDistroRegistryIdShared)(
           target.distro
         )
         return [
-          ...(id ? [[ORCAD_WSL_DISTRO_GUID_ENV, id] as const] : []),
-          [ORCAD_IDLE_TIMEOUT_ENV, String(WSL_ORCAD_IDLE_EXIT_TIMEOUT_MS)]
+          ...(id ? [[LOFTD_WSL_DISTRO_GUID_ENV, id] as const] : []),
+          [LOFTD_IDLE_TIMEOUT_ENV, String(WSL_LOFTD_IDLE_EXIT_TIMEOUT_MS)]
         ]
       },
       usesSystemSshTransport: () => false,

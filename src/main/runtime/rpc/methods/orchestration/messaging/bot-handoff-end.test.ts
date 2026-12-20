@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
-import type { OrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { testLoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import type { LoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
 
 // botChatWorking gates both the answered-handoff end and the unanswered settlement: a chat's
 // active worker holds them, whichever id of its /clear lineage the turn ran as.
 
-const ROOT = testOrcaSessionId('5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d')
-const SUCCESSOR = testOrcaSessionId('6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e')
+const ROOT = testLoftSessionId('5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d')
+const SUCCESSOR = testLoftSessionId('6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e')
 vi.mock('../../../../orchestration/addressing/session-lineage/canonical-loft-session-id', () => ({
-  canonicalOrcaSessionId: (id: OrcaSessionId) => (id === SUCCESSOR ? ROOT : id)
+  canonicalLoftSessionId: (id: LoftSessionId) => (id === SUCCESSOR ? ROOT : id)
 }))
 
 const { OrchestrationDb } = await import('../../../../orchestration/db/orchestration-db')
@@ -22,10 +22,10 @@ afterEach(() => {
   db.close()
 })
 
-function workerBy(creator: OrcaSessionId): string {
+function workerBy(creator: LoftSessionId): string {
   const task = db.createTask({ runId: 'run_legacy_local', spec: 'Scan' })
   return db.createStartingWorkerDispatch({
-    creator: { kind: 'session', orcaSessionId: creator },
+    creator: { kind: 'session', loftSessionId: creator },
     maxDepth: 10,
     taskId: task.id,
     startOptions: { agent: 'codex' }
@@ -51,7 +51,7 @@ it('a worker still running behind many newer finished ones holds the chat workin
 })
 
 it("another chat's worker and a non-Orca session id read as not working", () => {
-  workerBy(testOrcaSessionId('7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f'))
+  workerBy(testLoftSessionId('7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f'))
   expect(botChatWorking(db, ROOT)).toBe(false)
   expect(botChatWorking(db, 'chat')).toBe(false)
 })

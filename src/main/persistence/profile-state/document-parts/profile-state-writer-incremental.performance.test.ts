@@ -36,7 +36,7 @@ import {
 } from './profile-state-parts-tree-storage'
 import { recordRemoteLayoutFrame } from '../../../remote-layout-snapshot/remote-layout-snapshot-recorder'
 import { registerSessionReadAndFlushHandlers } from '../../../ipc/session-write-trace'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import { persistBotStore } from '../../../bots/bot-controller-store'
 import type { RuntimeMobileSessionTabsResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 
@@ -569,7 +569,7 @@ describe('profile-state-writer incremental performance contract', () => {
     const { store, authority, readState } = await fixture()
 
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Only session:flush runs, and it reads only the Store.
-    registerSessionReadAndFlushHandlers(store, {} as OrcaRuntimeService, () => {})
+    registerSessionReadAndFlushHandlers(store, {} as LoftRuntimeService, () => {})
     const flushSession = handlers.get('session:flush')!
     const visits = Object.fromEntries(
       Array.from({ length: 1_900 }, (_, i) => [`repo::/wt/${i}`, i + 1])

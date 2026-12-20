@@ -5,22 +5,22 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import {
   ORCAD_MOBILE_WEB_MANIFEST,
-  ORCAD_SERVER_TARGET_FILENAME,
+  LOFTD_SERVER_TARGET_FILENAME,
   ORCAD_VERSION,
-  orcadArtifactFilenames,
-  orcadMobileWebAssetFilenames
+  loftdArtifactFilenames,
+  loftdMobileWebAssetFilenames
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
-import { orcadStandaloneArtifactFilenames } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts'
+import { loftdStandaloneArtifactFilenames } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts'
 import {
   COMPAT_SERVER_TARGETS,
   SERVER_TARGETS
 } from '../../../shared/node-runtime/node-runtime-pin'
-import { orcadAgentBrowserNativeName } from '../../../shared/remote-runtime/loftd-distribution/loftd-agent-browser-name'
+import { loftdAgentBrowserNativeName } from '../../../shared/remote-runtime/loftd-distribution/loftd-agent-browser-name'
 
 /** Hash installed bytes in the build's order; a version marker is not proof of delivery. */
-export async function readOrcadArtifactIdentity(directory: string): Promise<string> {
+export async function readLoftdArtifactIdentity(directory: string): Promise<string> {
   const hash = createHash('sha256')
-  for (const filename of await listOrcadArtifactFilenames(directory)) {
+  for (const filename of await listLoftdArtifactFilenames(directory)) {
     for await (const chunk of createReadStream(join(directory, filename))) {
       hash.update(chunk)
     }
@@ -29,7 +29,7 @@ export async function readOrcadArtifactIdentity(directory: string): Promise<stri
 }
 
 /** The installed files the artifact identity covers, in the build's order. */
-export async function listOrcadArtifactFilenames(directory: string): Promise<string[]> {
+export async function listLoftdArtifactFilenames(directory: string): Promise<string[]> {
   const pathExists = (filename: string): Promise<boolean> =>
     access(join(directory, filename)).then(
       () => true,
@@ -41,26 +41,26 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
       ? 'orcad'
       : null
   if (standaloneBin) {
-    if (await pathExists(ORCAD_SERVER_TARGET_FILENAME)) {
+    if (await pathExists(LOFTD_SERVER_TARGET_FILENAME)) {
       const target = z
         .enum([...SERVER_TARGETS, ...COMPAT_SERVER_TARGETS])
-        .parse((await readFile(join(directory, ORCAD_SERVER_TARGET_FILENAME), 'utf8')).trim())
+        .parse((await readFile(join(directory, LOFTD_SERVER_TARGET_FILENAME), 'utf8')).trim())
       const platform = target.startsWith('win32-')
         ? 'win32'
         : target.startsWith('darwin-')
           ? 'darwin'
           : 'linux'
-      const browser = orcadAgentBrowserNativeName(
+      const browser = loftdAgentBrowserNativeName(
         platform,
         target.split('-')[1] ?? '',
         target.endsWith('-musl') ? 'musl' : 'glibc'
       )
       const mobileWebAssets = (await pathExists(ORCAD_MOBILE_WEB_MANIFEST))
-        ? orcadMobileWebAssetFilenames(
+        ? loftdMobileWebAssetFilenames(
             await readFile(join(directory, ORCAD_MOBILE_WEB_MANIFEST), 'utf8')
           )
         : null
-      const filenames = orcadStandaloneArtifactFilenames(target, mobileWebAssets)
+      const filenames = loftdStandaloneArtifactFilenames(target, mobileWebAssets)
       if (await pathExists(browser)) {
         filenames.push(browser)
       }
@@ -77,24 +77,24 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
   }
   const target = z
     .enum([...SERVER_TARGETS, ...COMPAT_SERVER_TARGETS])
-    .parse((await readFile(join(directory, ORCAD_SERVER_TARGET_FILENAME), 'utf8')).trim())
+    .parse((await readFile(join(directory, LOFTD_SERVER_TARGET_FILENAME), 'utf8')).trim())
   const platform = target.startsWith('win32-')
     ? 'win32'
     : target.startsWith('darwin-')
       ? 'darwin'
       : 'linux'
-  const browser = orcadAgentBrowserNativeName(
+  const browser = loftdAgentBrowserNativeName(
     platform,
     target.split('-')[1] ?? '',
     target.endsWith('-musl') ? 'musl' : 'glibc'
   )
   // Older installed slots still need their original identity for comparisons.
   const assets = (await pathExists(ORCAD_MOBILE_WEB_MANIFEST))
-    ? orcadMobileWebAssetFilenames(
+    ? loftdMobileWebAssetFilenames(
         await readFile(join(directory, ORCAD_MOBILE_WEB_MANIFEST), 'utf8')
       )
     : []
-  const filenames = orcadArtifactFilenames(target, assets)
+  const filenames = loftdArtifactFilenames(target, assets)
   if (existsSync(join(directory, browser))) {
     filenames.push(browser)
   }

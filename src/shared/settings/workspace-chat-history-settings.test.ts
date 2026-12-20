@@ -6,7 +6,7 @@ const both = {
   deleteAgentTranscriptsWithWorkspace: true,
   deleteChatHistoryWithWorkspace: true
 }
-const orcaOnly = {
+const loftOnly = {
   deleteLoftChatsWithWorkspace: true,
   deleteAgentTranscriptsWithWorkspace: false,
   deleteChatHistoryWithWorkspace: false
@@ -14,7 +14,7 @@ const orcaOnly = {
 
 it('keeps the parts a whole-settings write names, and follows an older client’s combined switch', () => {
   // Writing the current settings back changes nothing.
-  expect(chatHistoryDeletionUpdates(orcaOnly, orcaOnly)).toEqual(orcaOnly)
+  expect(chatHistoryDeletionUpdates(loftOnly, loftOnly)).toEqual(loftOnly)
   // An older client's switch sets both parts, alone or beside parts it echoed back stale.
   expect(chatHistoryDeletionUpdates(both, { deleteChatHistoryWithWorkspace: false })).toEqual({
     deleteLoftChatsWithWorkspace: false,
@@ -22,11 +22,11 @@ it('keeps the parts a whole-settings write names, and follows an older client’
     deleteChatHistoryWithWorkspace: false
   })
   expect(
-    chatHistoryDeletionUpdates(orcaOnly, { ...orcaOnly, deleteChatHistoryWithWorkspace: true })
+    chatHistoryDeletionUpdates(loftOnly, { ...loftOnly, deleteChatHistoryWithWorkspace: true })
   ).toEqual(both)
   // One part changes alone; the combined switch mirrors "both on".
   expect(chatHistoryDeletionUpdates(both, { deleteAgentTranscriptsWithWorkspace: false })).toEqual(
-    orcaOnly
+    loftOnly
   )
-  expect(chatHistoryDeletionUpdates(orcaOnly, {})).toEqual({})
+  expect(chatHistoryDeletionUpdates(loftOnly, {})).toEqual({})
 })

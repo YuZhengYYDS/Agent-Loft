@@ -2,74 +2,74 @@
 import { randomUUID } from 'node:crypto'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
-  selectOrcadSlotEntryCommand,
-  selectOrcadSlotRuntimeCommand
+  selectLoftdSlotEntryCommand,
+  selectLoftdSlotRuntimeCommand
 } from '../install/loftd-remote-runtime'
-import { readWindowsOrcadSlotEntry } from '../install/loftd-remote-launch-windows'
+import { readWindowsLoftdSlotEntry } from '../install/loftd-remote-launch-windows'
 import {
-  parseOrcadReadinessWaitOutput,
-  readOrcadReadinessNowCommand
+  parseLoftdReadinessWaitOutput,
+  readLoftdReadinessNowCommand
 } from '../install/loftd-remote-readiness-wait'
-import { execOrcadRemote } from '../install/loftd-remote-runtime-control'
-import { readOrcadRemoteInstanceLock } from '../install/loftd-remote-record-file'
-import { orcadSlotDir, type OrcadSlotOptions } from '../activation/loftd-recovery-slot'
+import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
+import { readLoftdRemoteInstanceLock } from '../install/loftd-remote-record-file'
+import { loftdSlotDir, type LoftdSlotOptions } from '../activation/loftd-recovery-slot'
 import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import {
-  orcadWindowsNodeCommandLine,
-  orcadWindowsSlotOpCommand,
-  readOrcadWindowsEncodedAnswer
+  loftdWindowsNodeCommandLine,
+  loftdWindowsSlotOpCommand,
+  readLoftdWindowsEncodedAnswer
 } from '../install/loftd-remote-windows-node'
-import { ORCAD_WINDOWS_RUNTIME_MARKER } from '../host-state/loftd-windows-host-script'
-import { parseOrcadInstanceLockRecord } from '../../loftd/instance-lock/loftd-instance-lock-record'
+import { LOFTD_WINDOWS_RUNTIME_MARKER } from '../host-state/loftd-windows-host-script'
+import { parseLoftdInstanceLockRecord } from '../../loftd/instance-lock/loftd-instance-lock-record'
 import {
-  ORCAD_CANCEL_MANAGED_STOP_FLAG,
-  ORCAD_COMPLETE_MANAGED_STOP_FLAG,
-  ORCAD_MANAGED_STOP_REQUEST_FILE_FLAG,
+  LOFTD_CANCEL_MANAGED_STOP_FLAG,
+  LOFTD_COMPLETE_MANAGED_STOP_FLAG,
+  LOFTD_MANAGED_STOP_REQUEST_FILE_FLAG,
   ORCAD_STOP_REQUESTS_CAPABILITY,
-  OrcadManagedStopCancellationSchema,
-  OrcadManagedStopCompletionSchema,
-  type OrcadManagedStopCancellation,
-  type OrcadManagedStopCompletion,
-  type OrcadManagedStopContext,
-  type OrcadManagedStopRequest
+  LoftdManagedStopCancellationSchema,
+  LoftdManagedStopCompletionSchema,
+  type LoftdManagedStopCancellation,
+  type LoftdManagedStopCompletion,
+  type LoftdManagedStopContext,
+  type LoftdManagedStopRequest
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 
 const LOCK_RECORD_MAX_BYTES = 64 * 1024
 
-export class OrcadManagedStopDispatchExpiredError extends Error {
+export class LoftdManagedStopDispatchExpiredError extends Error {
   constructor() {
     super('The admission fence went stale before the stop could be sent. Orcad keeps serving.')
   }
 }
 
-export function createOrcadManagedStopRequest(
-  context: OrcadManagedStopContext,
+export function createLoftdManagedStopRequest(
+  context: LoftdManagedStopContext,
   transactionId: string,
   admissionDeadline?: number
-): OrcadManagedStopRequest {
+): LoftdManagedStopRequest {
   const request = { ...context, transactionId, retireIdleDaemon: true as const }
   return admissionDeadline === undefined
     ? { ...request, schemaVersion: 1 }
     : { ...request, schemaVersion: 2, admissionDeadline }
 }
 
-export type OrcadManagedStopTarget =
-  | { state: 'ready'; context: OrcadManagedStopContext; fencedManagedStop: boolean }
+export type LoftdManagedStopTarget =
+  | { state: 'ready'; context: LoftdManagedStopContext; fencedManagedStop: boolean }
   | { state: 'refused'; verdict: 'unverifiable'; code: string; reason: string }
 
-function refused(code: string, reason: string): OrcadManagedStopTarget {
+function refused(code: string, reason: string): LoftdManagedStopTarget {
   return { state: 'refused', verdict: 'unverifiable', code, reason }
 }
 
-export async function readRemoteOrcadManagedStopTarget(
-  options: OrcadSlotOptions,
+export async function readRemoteLoftdManagedStopTarget(
+  options: LoftdSlotOptions,
   version: string
-): Promise<OrcadManagedStopTarget> {
-  const slotDir = orcadSlotDir(options, version)
-  const readiness = parseOrcadReadinessWaitOutput(
+): Promise<LoftdManagedStopTarget> {
+  const slotDir = loftdSlotDir(options, version)
+  const readiness = parseLoftdReadinessWaitOutput(
     options.host,
-    await execOrcadRemote(options, readOrcadReadinessNowCommand(options.host, slotDir))
+    await execLoftdRemote(options, readLoftdReadinessNowCommand(options.host, slotDir))
   )
   if (readiness.state !== 'ready' || !readiness.readiness.health) {
     return refused(
@@ -84,12 +84,12 @@ export async function readRemoteOrcadManagedStopTarget(
       `orcad ${version} predates managed stop requests; it can only be stopped by signal.`
     )
   }
-  const { read: lockRead, lockPath } = await readOrcadRemoteInstanceLock(
+  const { read: lockRead, lockPath } = await readLoftdRemoteInstanceLock(
     options,
     options.userDataDir,
     LOCK_RECORD_MAX_BYTES
   )
-  const lock = lockRead.state === 'present' ? parseOrcadInstanceLockRecord(lockRead.raw) : null
+  const lock = lockRead.state === 'present' ? parseLoftdInstanceLockRecord(lockRead.raw) : null
   if (!lock || lock.pid !== health.pid || !runtimeId) {
     return refused(
       'orcad_managed_stop_instance_unverifiable',
@@ -116,46 +116,46 @@ export async function readRemoteOrcadManagedStopTarget(
   }
 }
 
-export async function completeRemoteOrcadManagedStop(
-  options: OrcadSlotOptions,
-  request: OrcadManagedStopRequest,
+export async function completeRemoteLoftdManagedStop(
+  options: LoftdSlotOptions,
+  request: LoftdManagedStopRequest,
   stillFenced?: () => boolean
-): Promise<OrcadManagedStopCompletion> {
+): Promise<LoftdManagedStopCompletion> {
   const beforeDispatch =
     stillFenced &&
     (() => {
       if (!stillFenced()) {
-        throw new OrcadManagedStopDispatchExpiredError()
+        throw new LoftdManagedStopDispatchExpiredError()
       }
     })
-  return OrcadManagedStopCompletionSchema.parse(
-    await runSlotCommand(options, request, ORCAD_COMPLETE_MANAGED_STOP_FLAG, beforeDispatch)
+  return LoftdManagedStopCompletionSchema.parse(
+    await runSlotCommand(options, request, LOFTD_COMPLETE_MANAGED_STOP_FLAG, beforeDispatch)
   )
 }
 
-export async function cancelRemoteOrcadManagedStop(
-  options: OrcadSlotOptions,
-  request: OrcadManagedStopRequest
-): Promise<OrcadManagedStopCancellation> {
-  return OrcadManagedStopCancellationSchema.parse(
-    await runSlotCommand(options, request, ORCAD_CANCEL_MANAGED_STOP_FLAG)
+export async function cancelRemoteLoftdManagedStop(
+  options: LoftdSlotOptions,
+  request: LoftdManagedStopRequest
+): Promise<LoftdManagedStopCancellation> {
+  return LoftdManagedStopCancellationSchema.parse(
+    await runSlotCommand(options, request, LOFTD_CANCEL_MANAGED_STOP_FLAG)
   )
 }
 
 // The slot's own build owns its stop-request format.
 async function runSlotCommand(
-  options: OrcadSlotOptions,
-  request: OrcadManagedStopRequest,
+  options: LoftdSlotOptions,
+  request: LoftdManagedStopRequest,
   flag: string,
   beforeDispatch?: () => void
 ): Promise<unknown> {
-  const slotDir = orcadSlotDir(options, request.version)
+  const slotDir = loftdSlotDir(options, request.version)
   const output = isWindowsRemoteHost(options.host)
     ? await runWindowsSlotCommand(options, slotDir, request, flag, beforeDispatch)
-    : await execOrcadRemote(
+    : await execLoftdRemote(
         options,
-        `${selectOrcadSlotRuntimeCommand(options.host, slotDir, options.nodePath)} && ` +
-          `${selectOrcadSlotEntryCommand(options.host, slotDir)}; ` +
+        `${selectLoftdSlotRuntimeCommand(options.host, slotDir, options.nodePath)} && ` +
+          `${selectLoftdSlotEntryCommand(options.host, slotDir)}; ` +
           `unset BUN_BE_BUN BUN_OPTIONS; ` +
           `"$orcad_runtime" \${orcad_entry:+"$orcad_entry"} ${flag} ${quotePosixShell(JSON.stringify(request))}`,
         options.signal,
@@ -186,7 +186,7 @@ async function runSlotCommand(
   }
   if (
     request.schemaVersion === 2 &&
-    flag === ORCAD_CANCEL_MANAGED_STOP_FLAG &&
+    flag === LOFTD_CANCEL_MANAGED_STOP_FLAG &&
     (!('outcome' in parsed) || (parsed.outcome !== 'canceled' && parsed.outcome !== 'dispatched'))
   ) {
     throw new Error('orcad managed stop command did not confirm the stop decision')
@@ -196,21 +196,21 @@ async function runSlotCommand(
 
 // Stage JSON on Windows to avoid two command-line quoting layers.
 async function runWindowsSlotCommand(
-  options: OrcadSlotOptions,
+  options: LoftdSlotOptions,
   slotDir: string,
-  request: OrcadManagedStopRequest,
+  request: LoftdManagedStopRequest,
   flag: string,
   beforeDispatch?: () => void
 ): Promise<string> {
-  const slotAnswer = await execOrcadRemote(
+  const slotAnswer = await execLoftdRemote(
     options,
-    orcadWindowsSlotOpCommand(options.host, slotDir, 'slot-runtime', [slotDir])
+    loftdWindowsSlotOpCommand(options.host, slotDir, 'slot-runtime', [slotDir])
   )
-  const runtime = readOrcadWindowsEncodedAnswer(slotAnswer, ORCAD_WINDOWS_RUNTIME_MARKER)
+  const runtime = readLoftdWindowsEncodedAnswer(slotAnswer, LOFTD_WINDOWS_RUNTIME_MARKER)
   if (!runtime) {
     throw new Error('The Windows host did not name the runtime this orcad slot needs.')
   }
-  const entry = readWindowsOrcadSlotEntry(slotAnswer, options.host, slotDir)
+  const entry = readWindowsLoftdSlotEntry(slotAnswer, options.host, slotDir)
   const staged = joinRemotePath(options.host, slotDir, `.orcad-stop-command-${randomUUID()}.json`)
   let removeStaged = true
   try {
@@ -218,12 +218,12 @@ async function runWindowsSlotCommand(
       hostPlatform: options.host,
       signal: options.signal
     })
-    return await execOrcadRemote(
+    return await execLoftdRemote(
       options,
-      orcadWindowsNodeCommandLine(runtime, [
+      loftdWindowsNodeCommandLine(runtime, [
         ...(entry ? [entry] : []),
         flag,
-        ORCAD_MANAGED_STOP_REQUEST_FILE_FLAG,
+        LOFTD_MANAGED_STOP_REQUEST_FILE_FLAG,
         staged
       ]),
       options.signal,
@@ -235,9 +235,9 @@ async function runWindowsSlotCommand(
     throw error
   } finally {
     if (removeStaged) {
-      await execOrcadRemote(
+      await execLoftdRemote(
         options,
-        orcadWindowsSlotOpCommand(options.host, slotDir, 'remove-file', [staged])
+        loftdWindowsSlotOpCommand(options.host, slotDir, 'remove-file', [staged])
       ).catch(() => {})
     }
   }

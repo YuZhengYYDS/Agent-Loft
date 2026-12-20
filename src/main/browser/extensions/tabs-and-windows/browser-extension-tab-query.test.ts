@@ -1,6 +1,6 @@
 /// <reference types="chrome" />
 import { describe, expect, it } from 'vitest'
-import { matchesDiscardedTabNativeQuery, matchesOrcaTabQuery } from './browser-extension-tab-query'
+import { matchesDiscardedTabNativeQuery, matchesLoftTabQuery } from './browser-extension-tab-query'
 
 const sleepingTab: chrome.tabs.Tab = {
   id: 12,
@@ -55,8 +55,8 @@ describe('matchesOrcaTabQuery windowId', () => {
   }
 
   it('treats WINDOW_ID_NONE as no window filter, as Chrome does', () => {
-    expect(matchesOrcaTabQuery(tab, { active: true, windowId: -1 }, context)).toBe(true)
-    expect(matchesOrcaTabQuery(tab, { active: true, windowId: -2 }, context)).toBe(true)
-    expect(matchesOrcaTabQuery(tab, { active: true, windowId: 2 }, context)).toBe(false)
+    expect(matchesLoftTabQuery(tab, { active: true, windowId: -1 }, context)).toBe(true)
+    expect(matchesLoftTabQuery(tab, { active: true, windowId: -2 }, context)).toBe(true)
+    expect(matchesLoftTabQuery(tab, { active: true, windowId: 2 }, context)).toBe(false)
   })
 })

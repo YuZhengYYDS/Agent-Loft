@@ -11,7 +11,7 @@ import {
 
 import type { ContextualTourId } from '../../../src/shared/feature-education/contextual-tours/contextual-tours'
 import { getE2ECompletedOnboardingProfile } from './e2e-completed-onboarding-profile'
-import { getOrcaElectronLaunchArgs } from './electron-launch-args'
+import { getLoftElectronLaunchArgs } from './electron-launch-args'
 import { installMainStartedPaneSpawnOracle } from './main-started-pane-spawn-oracle'
 import { runWithOracleCleanCheck, watchPageForLayoutCacheOracle } from './layout-cache-oracle-e2e'
 import { cleanupE2EDaemons, closeElectronAppForE2E } from './electron-process-shutdown'
@@ -212,7 +212,7 @@ export async function launchPairedElectronClient(
     mkdirSync(recordVideoDir, { recursive: true })
   }
   const app = await electron.launch({
-    args: getOrcaElectronLaunchArgs(mainPath, false),
+    args: getLoftElectronLaunchArgs(mainPath, false),
     ...(recordVideoDir
       ? { recordVideo: { dir: recordVideoDir, size: { width: 1920, height: 1080 } } }
       : {}),

@@ -5,7 +5,7 @@ import { useAppStore } from '@/store/index'
 import { TRAILING_ACTIONS_CLASS_NAMES } from '@/components/ui/sonner'
 import { getEffectiveBrowserMemorySaverHours } from '../../../../shared/browser/guest-lifecycle/browser-memory-saver'
 import { formatBytes } from '../../../../shared/text/format-bytes'
-import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
+import type { OldLoftChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
 import {
   hasEnabledGeneralWorkspaceCleanupRule,
   normalizeWorkspaceCleanupRules
@@ -17,7 +17,7 @@ import { LEGACY_CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/legacy/orca-
 export type PerfNotice =
   | { id: 'hidden-browser-tabs'; count: number; hours: number }
   | { id: 'disk-almost-full'; freeBytes: number }
-  | ({ id: typeof LEGACY_CHAT_HISTORY_PERF_NOTICE } & OldOrcaChatsPreview)
+  | ({ id: typeof LEGACY_CHAT_HISTORY_PERF_NOTICE } & OldLoftChatsPreview)
 
 type Copy = {
   title: string

@@ -1,62 +1,62 @@
 // Resume journaled migrations after lost contact; source rows stay authoritative until proven commit.
 // Retain source rows afterwards for downgrade compatibility.
 import { randomUUID } from 'node:crypto'
-import type { OrcadManagedConversionResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import type { OrcadMigrationSourceCutover } from '../../../shared/loftd-migration/loftd-migration-source-cutover'
-import { recordManagedOrcadMigration } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
+import type { LoftdManagedConversionResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import type { LoftdMigrationSourceCutover } from '../../../shared/loftd-migration/loftd-migration-source-cutover'
+import { recordManagedLoftdMigration } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
-  getOrcadSshDeployment,
+  getLoftdSshDeployment,
   redactRuntimeEnvironment,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
-import { environmentMatchesManagedOrcadCutover } from './loftd-managed-migration-status'
-import { requireManagedOrcadInfrastructure } from './loftd-managed-runtime-context'
-import { ensureOrcadManagedTunnel } from './loftd-managed-tunnel'
+import { environmentMatchesManagedLoftdCutover } from './loftd-managed-migration-status'
+import { requireManagedLoftdInfrastructure } from './loftd-managed-runtime-context'
+import { ensureLoftdManagedTunnel } from './loftd-managed-tunnel'
 import {
-  commitOrcadMigrationDestination,
-  type OrcadMigrationDestinationCatalog
+  commitLoftdMigrationDestination,
+  type LoftdMigrationDestinationCatalog
 } from '../migration/cutover/loftd-migration-cutover-coordinator'
 import {
-  findOrcadMigrationSourceCutoverForTarget,
-  removeOrcadMigrationJournalsForDestination
+  findLoftdMigrationSourceCutoverForTarget,
+  removeLoftdMigrationJournalsForDestination
 } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { CensusHostRelayTerminals } from '../../ssh/migration-source/loftd-migration-terminal-gate'
-import { createManagedOrcadEnvironment } from './loftd-runtime-deployment'
+import { createManagedLoftdEnvironment } from './loftd-runtime-deployment'
 import { createSshRelayMigrationSource } from '../../ssh/migration-source/loftd-migration-ssh-relay-source'
 import {
-  leaveBehindClearsOrcadMigrationBlockers,
-  onlyLeavableOrcadMigrationBlockers
+  leaveBehindClearsLoftdMigrationBlockers,
+  onlyLeavableLoftdMigrationBlockers
 } from '../../ssh/targets/ssh-target-loftd-preflight'
 import { ORCAD_MIGRATION_LEAVE_BEHIND_TERMINALS_REASON } from '../../ssh/migration-source/loftd-migration-source-fence'
-import type { OrcadMigrationPaneLeasePredicate } from '../../ssh/migration-source/loftd-migration-bridged-panes'
-import { retainOrcadMigrationSource } from '../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-source-retention'
+import type { LoftdMigrationPaneLeasePredicate } from '../../ssh/migration-source/loftd-migration-bridged-panes'
+import { retainLoftdMigrationSource } from '../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-source-retention'
 import {
-  enableMovedOrcadAutomations,
+  enableMovedLoftdAutomations,
   type EnableServerAutomation
 } from '../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-moved-automations'
 import {
-  linkedOrcadMigrationCutoverPort,
-  linkedOrcadMigrationProjects,
+  linkedLoftdMigrationCutoverPort,
+  linkedLoftdMigrationProjects,
   linkServerHeldRepositories
 } from '../migration/linking/loftd-migration-repository-link'
-import type { OrcadServerRepository } from '../migration/linking/loftd-server-repositories'
-import type { OrcadServerFolderCatalog } from '../migration/linking/loftd-server-folder-workspaces'
+import type { LoftdServerRepository } from '../migration/linking/loftd-server-repositories'
+import type { LoftdServerFolderCatalog } from '../migration/linking/loftd-server-folder-workspaces'
 
-export type OrcadManagedConversionArgs = {
+export type LoftdManagedConversionArgs = {
   sshTargetId: string
   name: string
   censusHost?: ((target: SshTarget) => ReturnType<CensusHostRelayTerminals>) | null
-  isBridgedPaneLease?: OrcadMigrationPaneLeasePredicate
-  destinationFor: (environment: KnownRuntimeEnvironment) => OrcadMigrationDestinationCatalog
+  isBridgedPaneLease?: LoftdMigrationPaneLeasePredicate
+  destinationFor: (environment: KnownRuntimeEnvironment) => LoftdMigrationDestinationCatalog
   /** Link matching host paths to existing server projects. */
-  serverRepositoriesFor?: (environment: KnownRuntimeEnvironment) => Promise<OrcadServerRepository[]>
+  serverRepositoriesFor?: (environment: KnownRuntimeEnvironment) => Promise<LoftdServerRepository[]>
   /** Link folder workspaces already present from earlier moves. */
   serverFolderCatalogFor?: (
     environment: KnownRuntimeEnvironment
-  ) => Promise<OrcadServerFolderCatalog>
+  ) => Promise<LoftdServerFolderCatalog>
   releaseDirectSession?: (sshTargetId: string) => Promise<void>
   /** Re-enables moved automations that ran on this desktop. */
   serverAutomationEnablerFor?: (environment: KnownRuntimeEnvironment) => EnableServerAutomation
@@ -64,15 +64,15 @@ export type OrcadManagedConversionArgs = {
   signal?: AbortSignal
 }
 
-export async function convertSshTargetToManagedOrcad(
+export async function convertSshTargetToManagedLoftd(
   userDataPath: string,
-  args: OrcadManagedConversionArgs
-): Promise<OrcadManagedConversionResult> {
+  args: LoftdManagedConversionArgs
+): Promise<LoftdManagedConversionResult> {
   const fenced = await fenceOrResume(userDataPath, args)
   if ('outcome' in fenced) {
     return fenced
   }
-  const deployed = await createManagedOrcadEnvironment(userDataPath, {
+  const deployed = await createManagedLoftdEnvironment(userDataPath, {
     name: fenced.destinationName,
     sshTargetId: fenced.sshTargetId,
     migration: true,
@@ -84,24 +84,24 @@ export async function convertSshTargetToManagedOrcad(
   const environment = (await listEnvironments(userDataPath)).find(
     (entry) => entry.id === fenced.destinationEnvironmentId
   )
-  if (!environment || !environmentMatchesManagedOrcadCutover(environment, fenced)) {
+  if (!environment || !environmentMatchesManagedLoftdCutover(environment, fenced)) {
     throw new Error('orcad_migration_destination_environment_mismatch')
   }
   // Record before commit so crashes cannot allow rollback across migrated state.
-  await recordManagedOrcadMigration(
+  await recordManagedLoftdMigration(
     userDataPath,
     environment.id,
     (args.now ?? (() => new Date()))().toISOString()
   )
   // Tunnel repair may replace pairing credentials; use its returned environment for every request.
-  const marked = await ensureOrcadManagedTunnel(userDataPath, environment.id)
-  const { claims, targetStore } = requireManagedOrcadInfrastructure()
-  const store = targetStore.getOrcadMigrationSource()
+  const marked = await ensureLoftdManagedTunnel(userDataPath, environment.id)
+  const { claims, targetStore } = requireManagedLoftdInfrastructure()
+  const store = targetStore.getLoftdMigrationSource()
   const destination = args.destinationFor(marked)
   const serverRepositoriesFor = args.serverRepositoriesFor
   const serverFolderCatalogFor = args.serverFolderCatalogFor
   let linked: Pick<
-    OrcadMigrationSourceCutover,
+    LoftdMigrationSourceCutover,
     'linkedRepositoryIds' | 'linkedFolderWorkspaceIds'
   > = {}
   const committed = await runTargetLifecycle(fenced.sshTargetId, async () => {
@@ -121,12 +121,12 @@ export async function convertSshTargetToManagedOrcad(
         })
       : journaled
     linked = cutover
-    return commitOrcadMigrationDestination(
+    return commitLoftdMigrationDestination(
       {
         userDataPath,
         store,
         claims,
-        source: linkedOrcadMigrationCutoverPort({ userDataPath, store, claims, cutover }),
+        source: linkedLoftdMigrationCutoverPort({ userDataPath, store, claims, cutover }),
         destination,
         now: args.now
       },
@@ -138,9 +138,9 @@ export async function convertSshTargetToManagedOrcad(
   }
   let automationsLeftDisabled = 0
   if (committed.phase === 'destination-committed') {
-    await retainOrcadMigrationSource(userDataPath, committed.migrationId, store, args.now)
+    await retainLoftdMigrationSource(userDataPath, committed.migrationId, store, args.now)
     if (args.serverAutomationEnablerFor) {
-      automationsLeftDisabled = await enableMovedOrcadAutomations(
+      automationsLeftDisabled = await enableMovedLoftdAutomations(
         userDataPath,
         committed.migrationId,
         args.serverAutomationEnablerFor(marked)
@@ -150,7 +150,7 @@ export async function convertSshTargetToManagedOrcad(
       })
     }
   }
-  const linkedProjects = linkedOrcadMigrationProjects(store, linked)
+  const linkedProjects = linkedLoftdMigrationProjects(store, linked)
   return {
     outcome: 'converted',
     environment: redactRuntimeEnvironment(marked),
@@ -162,16 +162,16 @@ export async function convertSshTargetToManagedOrcad(
 
 async function fenceOrResume(
   userDataPath: string,
-  args: OrcadManagedConversionArgs
+  args: LoftdManagedConversionArgs
 ): Promise<
-  OrcadMigrationSourceCutover | Extract<OrcadManagedConversionResult, { outcome: 'refused' }>
+  LoftdMigrationSourceCutover | Extract<LoftdManagedConversionResult, { outcome: 'refused' }>
 > {
-  const { claims, targetStore } = requireManagedOrcadInfrastructure()
+  const { claims, targetStore } = requireManagedLoftdInfrastructure()
   const target = targetStore.getTarget(args.sshTargetId)
   if (!target) {
     return refuse('unverifiable', 'orcad_migration_target_not_found', 'The SSH host is gone.')
   }
-  const store = targetStore.getOrcadMigrationSource()
+  const store = targetStore.getLoftdMigrationSource()
   const censusHost = args.censusHost
   const source = createSshRelayMigrationSource({
     userDataPath,
@@ -187,14 +187,14 @@ async function fenceOrResume(
   }
   const stale = existing.state === 'stale-journal' ? existing.cutover : null
   if (stale && !(await isRegistered(userDataPath, stale.destinationEnvironmentId))) {
-    removeOrcadMigrationJournalsForDestination(
+    removeLoftdMigrationJournalsForDestination(
       userDataPath,
       target.id,
       stale.destinationEnvironmentId
     )
   }
   const converted = (await listEnvironments(userDataPath)).some(
-    (environment) => getOrcadSshDeployment(environment)?.sshTargetId === target.id
+    (environment) => getLoftdSshDeployment(environment)?.sshTargetId === target.id
   )
   if (converted) {
     return refuse('live', 'orcad_migration_already_managed', 'Orca already runs on this SSH host.')
@@ -233,11 +233,11 @@ async function fenceOrResume(
   }
   const leavable =
     result.blockers &&
-    onlyLeavableOrcadMigrationBlockers(result.blockers) &&
+    onlyLeavableLoftdMigrationBlockers(result.blockers) &&
     !target.managedServerLeaveBehind
   const canLeaveBehind =
     leavable &&
-    leaveBehindClearsOrcadMigrationBlockers(
+    leaveBehindClearsLoftdMigrationBlockers(
       store,
       target.id,
       terminalProof.verdict === 'bridged' ? terminalProof.bridgedPtyIds : [],
@@ -260,9 +260,9 @@ async function fenceOrResume(
 
 function requireJournaledCutover(
   userDataPath: string,
-  fenced: OrcadMigrationSourceCutover
-): OrcadMigrationSourceCutover {
-  const journaled = findOrcadMigrationSourceCutoverForTarget(userDataPath, fenced.sshTargetId)
+  fenced: LoftdMigrationSourceCutover
+): LoftdMigrationSourceCutover {
+  const journaled = findLoftdMigrationSourceCutoverForTarget(userDataPath, fenced.sshTargetId)
   if (journaled?.migrationId !== fenced.migrationId) {
     throw new Error('orcad_migration_source_fence_lost')
   }
@@ -279,6 +279,6 @@ function refuse(
   verdict: 'live' | 'unverifiable',
   code: string,
   reason: string
-): Extract<OrcadManagedConversionResult, { outcome: 'refused' }> {
+): Extract<LoftdManagedConversionResult, { outcome: 'refused' }> {
   return { outcome: 'refused', verdict, code, reason }
 }

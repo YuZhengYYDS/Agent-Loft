@@ -2,19 +2,19 @@
  * WSL reads an active slot's liveness, readiness and pid in one guest command; SSH keeps
  * `probeActiveOrcadReadiness`'s separate reads. The answers are judged exactly as those are.
  */
-import type { OrcadHostTarget } from '../../managed-server/install/loftd-host-transport'
-import type { OrcadRemoteContext } from '../../managed-server/install/loftd-remote-context'
-import { orcadLivenessProbeCommand } from '../../managed-server/install/loftd-remote-launch'
-import { readOrcadReadinessNowCommand } from '../../managed-server/install/loftd-remote-readiness-wait'
-import { execOrcadRemote } from '../../managed-server/install/loftd-remote-runtime-control'
+import type { LoftdHostTarget } from '../../managed-server/install/loftd-host-transport'
+import type { LoftdRemoteContext } from '../../managed-server/install/loftd-remote-context'
+import { loftdLivenessProbeCommand } from '../../managed-server/install/loftd-remote-launch'
+import { readLoftdReadinessNowCommand } from '../../managed-server/install/loftd-remote-readiness-wait'
+import { execLoftdRemote } from '../../managed-server/install/loftd-remote-runtime-control'
 import { ORCAD_PID_FILENAME } from '../../managed-server/install/loftd-remote-host-support'
-import { managedOrcadInstallDir } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
+import { managedLoftdInstallDir } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
 import {
-  activeOrcadReadinessFromOutput,
-  assertActiveOrcadLive,
-  OrcadActiveReadinessError
+  activeLoftdReadinessFromOutput,
+  assertActiveLoftdLive,
+  LoftdActiveReadinessError
 } from '../../managed-server/activation/loftd-active-readiness'
-import { computeLocalOrcadBuildHash } from '../../managed-server/install/loftd-local-build-hash'
+import { computeLocalLoftdBuildHash } from '../../managed-server/install/loftd-local-build-hash'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
@@ -29,13 +29,13 @@ const OTHER_LAUNCH = '__ORCA_OTHER_LAUNCH__'
  * How the serving orcad was started: by a WSL host (it carries the marker), some other way
  * (usually an SSH host pointed at the distro, #43632), or unknown when its environment is unreadable.
  */
-export type WslOrcadLaunchMode = 'wsl-host' | 'other' | 'unknown'
+export type WslLoftdLaunchMode = 'wsl-host' | 'other' | 'unknown'
 
-type WslContext = OrcadRemoteContext<OrcadHostTarget>
+type WslContext = LoftdRemoteContext<LoftdHostTarget>
 
 function pidFile(context: WslContext, fullVersion: string): string {
   return quotePosixShell(
-    joinRemotePath(context.host, managedOrcadInstallDir(context, fullVersion), ORCAD_PID_FILENAME)
+    joinRemotePath(context.host, managedLoftdInstallDir(context, fullVersion), ORCAD_PID_FILENAME)
   )
 }
 
@@ -57,7 +57,7 @@ function launchModeCommand(context: WslContext, fullVersion: string): string {
   )
 }
 
-function parseLaunchMode(output: string): WslOrcadLaunchMode {
+function parseLaunchMode(output: string): WslLoftdLaunchMode {
   // A pid file without its newline runs the pid and the answer together.
   return output.includes(WSL_HOST_LAUNCH)
     ? 'wsl-host'
@@ -71,7 +71,7 @@ function parsePid(output: string): number | null {
   return Number.isSafeInteger(pid) && pid > 0 ? pid : null
 }
 
-export async function readWslOrcadPid(
+export async function readWslLoftdPid(
   context: WslContext,
   fullVersion: string,
   signal?: AbortSignal
@@ -82,13 +82,13 @@ export async function readWslOrcadPid(
 }
 
 /** Each section ends with a marker on its own line; the newline before it is the probe's own. */
-export function wslOrcadActiveProbeCommand(context: WslContext, fullVersion: string): string {
-  const installDir = managedOrcadInstallDir(context, fullVersion)
+export function wslLoftdActiveProbeCommand(context: WslContext, fullVersion: string): string {
+  const installDir = managedLoftdInstallDir(context, fullVersion)
   const end = `printf '\\n%s\\n' ${SECTION_END}`
   return [
-    orcadLivenessProbeCommand(context.host, installDir),
+    loftdLivenessProbeCommand(context.host, installDir),
     end,
-    readOrcadReadinessNowCommand(context.host, installDir),
+    readLoftdReadinessNowCommand(context.host, installDir),
     end,
     pidCommand(context, fullVersion),
     // Same section as the pid: parsePid reads only its first number.
@@ -96,28 +96,28 @@ export function wslOrcadActiveProbeCommand(context: WslContext, fullVersion: str
   ].join('\n')
 }
 
-export async function probeWslActiveOrcad(
+export async function probeWslActiveLoftd(
   context: WslContext,
-  localOrcadDir: string,
+  localLoftdDir: string,
   fullVersion: string,
   signal?: AbortSignal
-): Promise<{ readiness: ServeReadiness; pid: number | null; launch: WslOrcadLaunchMode }> {
-  const output = await execOrcadRemote(
+): Promise<{ readiness: ServeReadiness; pid: number | null; launch: WslLoftdLaunchMode }> {
+  const output = await execLoftdRemote(
     { conn: context.connection, host: context.host, signal },
-    wslOrcadActiveProbeCommand(context, fullVersion)
+    wslLoftdActiveProbeCommand(context, fullVersion)
   )
   const sections = output.split(`\n${SECTION_END}\n`)
   if (sections.length !== 3) {
-    throw new OrcadActiveReadinessError(
+    throw new LoftdActiveReadinessError(
       'unverifiable',
       `orcad ${fullVersion} process state is unverifiable.`
     )
   }
   const [liveness = '', readiness = '', pid = ''] = sections
-  const expectation = { buildHash: computeLocalOrcadBuildHash(localOrcadDir), fullVersion }
-  assertActiveOrcadLive(liveness, expectation)
+  const expectation = { buildHash: computeLocalLoftdBuildHash(localLoftdDir), fullVersion }
+  assertActiveLoftdLive(liveness, expectation)
   return {
-    readiness: activeOrcadReadinessFromOutput(context.host, readiness, expectation),
+    readiness: activeLoftdReadinessFromOutput(context.host, readiness, expectation),
     pid: parsePid(pid),
     launch: parseLaunchMode(pid)
   }

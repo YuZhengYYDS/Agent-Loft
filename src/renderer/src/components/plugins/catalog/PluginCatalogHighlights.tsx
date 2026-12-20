@@ -31,7 +31,7 @@ function SeeAll({ label, onClick }: { label: string; onClick: () => void }): Rea
  */
 export function PluginCatalogHighlights({
   entries,
-  orcaVersion,
+  loftVersion,
   cardHandlers,
   onSeeAll,
   onSeeThemes,
@@ -39,7 +39,7 @@ export function PluginCatalogHighlights({
 }: {
   /** Installed and listed plugins; the rows offer only ones that can be installed now. */
   entries: readonly PluginListEntry[]
-  orcaVersion: string | null
+  loftVersion: string | null
   cardHandlers: CatalogCardHandlers
   onSeeAll: (sort: PluginCatalogSort) => void
   onSeeThemes: () => void
@@ -49,9 +49,9 @@ export function PluginCatalogHighlights({
   const intlLocale = useIntlLocale()
   const installCounts = usePluginInstallCountsStore((state) => state.counts)
   const now = useNow(60_000)
-  const popular = pickPopularPlugins(entries, installCounts, orcaVersion)
-  const themes = pickTopThemes(entries, installCounts, orcaVersion)
-  const newlyAdded = pickNewlyAddedPlugins(entries, installCounts, orcaVersion, now)
+  const popular = pickPopularPlugins(entries, installCounts, loftVersion)
+  const themes = pickTopThemes(entries, installCounts, loftVersion)
+  const newlyAdded = pickNewlyAddedPlugins(entries, installCounts, loftVersion, now)
   if (popular.length === 0 && themes.length === 0 && newlyAdded.length === 0) {
     return null
   }

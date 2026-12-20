@@ -119,9 +119,9 @@ export const PERSISTED_STATE_DISPOSITIONS = {
     62,
     'A one-time migration marker for bots.'
   ),
-  orcadMigrationImportReceipts: notApplicableDisposition(67, 'Mover-owned.'),
-  orcadMigrationEvictedReceipts: notApplicableDisposition(67, 'Mover-owned.'),
-  orcadMigrationStagedCatalogs: notApplicableDisposition(68, 'Mover-owned.'),
+  loftdMigrationImportReceipts: notApplicableDisposition(67, 'Mover-owned.'),
+  loftdMigrationEvictedReceipts: notApplicableDisposition(67, 'Mover-owned.'),
+  loftdMigrationStagedCatalogs: notApplicableDisposition(68, 'Mover-owned.'),
   onboarding: notApplicableDisposition(62),
   featureInteractionTelemetryBuckets: notApplicableDisposition(62),
   codexResetCreditAttemptLedger: notApplicableDisposition(62),

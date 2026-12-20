@@ -4,8 +4,8 @@
  */
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import {
-  sameOrcadRetainedMarker,
-  type OrcadRetainedMarker
+  sameLoftdRetainedMarker,
+  type LoftdRetainedMarker
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-retained-marker'
 import type { PersistedState } from '../../../../shared/loft-profiles/persisted-state-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -15,7 +15,7 @@ import { isLocalWslMoveRow } from '../quiescence/wsl-move-scope-guard'
 export type WslMoveRetainedMark = {
   kind: 'repo' | 'folder'
   id: string
-  marker: OrcadRetainedMarker | null
+  marker: LoftdRetainedMarker | null
 }
 
 /** Mutates the rows in place; returns how many changed so the caller saves only when needed. */
@@ -29,13 +29,13 @@ export function applyWslMoveRetainedMarks(
       mark.kind === 'repo' ? state.repos : (state.folderWorkspaces ?? [])
     const row = rows.find((entry) => entry.id === mark.id && isLocalWslMoveRow(entry))
     const next = mark.marker ?? undefined
-    if (!row || sameOrcadRetainedMarker(row.orcadRetained, next)) {
+    if (!row || sameLoftdRetainedMarker(row.loftdRetained, next)) {
       continue
     }
     if (next) {
-      row.orcadRetained = { ...next }
+      row.loftdRetained = { ...next }
     } else {
-      delete row.orcadRetained
+      delete row.loftdRetained
     }
     changed++
   }

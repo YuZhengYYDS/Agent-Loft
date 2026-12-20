@@ -8,7 +8,7 @@ import type {
 } from '../../../../shared/terminal/images/terminal-kitty-file'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 
-export abstract class OrcaRuntimeWithReadKittyFile extends RuntimeWorkspaceSelectors {
+export abstract class LoftRuntimeWithReadKittyFile extends RuntimeWorkspaceSelectors {
   async readKittyFile(
     handle: string,
     request: TerminalKittyFileRequest,

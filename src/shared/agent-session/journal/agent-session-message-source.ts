@@ -2,7 +2,7 @@
 
 import * as z from 'zod'
 import { normalizeAgentSessionConversationName } from '../conversation-naming/agent-session-conversation-name'
-import { isOrcaSessionId, type OrcaSessionId } from '../identity/loft-session-address'
+import { isLoftSessionId, type LoftSessionId } from '../identity/loft-session-address'
 import type { OrchestrationPartyIdentity } from '../../orchestration/mailbox/orchestration-party-identity'
 import type { AgentType } from '../../agent-status/contracts/agent-status-types'
 import { AGENT_TYPE_MAX_LENGTH } from '../../agent-status/contracts/agent-status-field-normalization'
@@ -109,8 +109,8 @@ export function agentMessageSenderName(value: unknown): string | null {
   return normalizeAgentSessionConversationName(value)
 }
 
-const orcaSessionIdSchema = lazyZodSchema(() =>
-  z.custom<OrcaSessionId>((value) => typeof value === 'string' && isOrcaSessionId(value))
+const loftSessionIdSchema = lazyZodSchema(() =>
+  z.custom<LoftSessionId>((value) => typeof value === 'string' && isLoftSessionId(value))
 )
 
 const contentRangeSchema = lazyZodSchema(() =>
@@ -155,7 +155,7 @@ const senderSchema = lazyZodSchema(() =>
     party: z.object({
       address: z.string().min(1),
       terminalHandle: z.string().nullable(),
-      orcaSessionId: orcaSessionIdSchema.nullable()
+      loftSessionId: loftSessionIdSchema.nullable()
     }),
     // Any bounded string: a kind a newer build knows still draws as its first letter.
     agent: salvagedOptional('agent', z.string().min(1).max(AGENT_TYPE_MAX_LENGTH)),

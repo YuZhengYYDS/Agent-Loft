@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
-import { useNativeChatOrcaStopView } from '../messages/notices/native-chat-loft-stop-context'
+import { useNativeChatLoftStopView } from '../messages/notices/native-chat-loft-stop-context'
 import {
   NativeChatDockJoinedCardProvider,
   type NativeChatDockJoinTarget
@@ -39,7 +39,7 @@ export function NativeChatUsageLimitDock({
   focusController?: UsageLimitDockFocusController
   children: React.ReactNode
 }): React.JSX.Element {
-  const view = useNativeChatOrcaStopView()
+  const view = useNativeChatLoftStopView()
   const reducedMotion = usePrefersReducedMotion()
   // The journal cut stays non-null across sending/blocked, so the card keeps its place meanwhile.
   const { usageLimitCut, usageLimitTurnItemId } = view

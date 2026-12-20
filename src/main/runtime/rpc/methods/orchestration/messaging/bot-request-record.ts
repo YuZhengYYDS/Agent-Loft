@@ -3,7 +3,7 @@ import type { OrchestrationDb } from '../../../../orchestration/db/orchestration
 import type { BotRequestRecord } from '../../../../../bots/bot-request-view'
 import type { Bot } from '../../../../../../shared/bot-types'
 import type { BotRequestActsFor } from '../../../../../bots/bot-request-asker'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import { runtimeChatHost } from '../../../../../external-conversations/external-conversation-chat'
 import type { ActingMail, ActingSender } from './bot-recipient'
 
@@ -46,7 +46,7 @@ export function botRequestActsFor(
 /** A chat's request sent while its conversation's turn ran: a thread ask passed on to another bot,
  *  whose answer finishes it there (conversation-ask-answer.ts reads it). A worker's is its own. */
 export function askedInConversation(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   acting: Pick<ActingSender, 'sessionId' | 'worker'>
 ): Pick<BotRequestRecord, 'askedInConversation'> {
   const { sessionId } = acting

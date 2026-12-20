@@ -1,12 +1,12 @@
 /** WSL hosts whose orcad said it stopped idle (#46567): held down until a user's wake. */
 import { clearRuntimeEnvironmentContactLoss } from '../../ipc/runtime-environments/status/runtime-environment-contact-loss'
-import type { WslOrcadConnectionStatus } from '../loftd/wsl-loftd-connection-status'
-import type { WslOrcadConnection } from '../loftd/wsl-loftd-connection-types'
-import { defaultWslOrcadEnvironmentId } from '../loftd/wsl-loftd-environment-id'
+import type { WslLoftdConnectionStatus } from '../loftd/wsl-loftd-connection-status'
+import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
+import { defaultWslLoftdEnvironmentId } from '../loftd/wsl-loftd-environment-id'
 
 // orcad arms its 15 s shutdown deadline before it sends the idle-stop close, so the old process
 // is gone at most this long after that close; a wake waits out only what is left of it.
-const OLD_ORCAD_EXIT_WAIT_MS = 16_000
+const OLD_LOFTD_EXIT_WAIT_MS = 16_000
 
 type IdleStop = {
   /** Monotonic: the first close of this stop fixes it, so a late wake waits only the remainder. */
@@ -24,7 +24,7 @@ const clearedListeners = new Set<(environmentId: string) => void>()
 export function noteWslHostIdleStop(environmentId: string): void {
   if (!idleStopped.has(environmentId)) {
     idleStopped.set(environmentId, {
-      exitDeadline: performance.now() + OLD_ORCAD_EXIT_WAIT_MS,
+      exitDeadline: performance.now() + OLD_LOFTD_EXIT_WAIT_MS,
       exited: Promise.withResolvers<void>(),
       waking: null
     })
@@ -53,7 +53,7 @@ function clearWslHostIdleStop(environmentId: string): void {
 
 /** Every connect to an idle-stopped host (a wake, Start, a due automation) first lets the old
  *  orcad finish exiting, or it would reach the fenced one. */
-export async function waitForIdleStoppedOrcadExit(environmentId: string): Promise<void> {
+export async function waitForIdleStoppedLoftdExit(environmentId: string): Promise<void> {
   const stop = idleStopped.get(environmentId)
   if (!stop) {
     return
@@ -95,10 +95,10 @@ export function pendingWslHostWake(environmentId: string): Promise<void> | null 
 /** Liveness reports: ready ends the hold; idle (or the distro stopping) means the old orcad left. */
 export function withWslHostIdleStop(
   distro: string,
-  connection: WslOrcadConnection | null,
-  status: WslOrcadConnectionStatus
-): WslOrcadConnectionStatus {
-  const environmentId = connection?.environmentId ?? defaultWslOrcadEnvironmentId(distro)
+  connection: WslLoftdConnection | null,
+  status: WslLoftdConnectionStatus
+): WslLoftdConnectionStatus {
+  const environmentId = connection?.environmentId ?? defaultWslLoftdEnvironmentId(distro)
   const stop = idleStopped.get(environmentId)
   if (status.state === 'ready') {
     clearWslHostIdleStop(environmentId)

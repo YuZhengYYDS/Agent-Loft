@@ -1,10 +1,10 @@
 import './startup/adopt-agent-loft-env'
 import { app, clipboard, dialog, ipcMain } from 'electron'
-import { isRoutedOrcaDeepLink } from './startup/open-routing/loft-deep-link-url'
+import { isRoutedLoftDeepLink } from './startup/open-routing/loft-deep-link-url'
 import { createMacAppActivationHandler } from './window/activation/macos-app-activation'
 import {
   isBackgroundLaunch,
-  isOrcadSidecarLaunch
+  isLoftdSidecarLaunch
 } from './window/activation/foreground-activation-policy'
 import {
   createDesktopHandoff,
@@ -123,7 +123,7 @@ function requestDesktopActivation(argv: readonly string[] = []): void {
     return
   }
   // The sidecar’s throwaway profile must never become the user’s window.
-  if (isOrcadSidecarLaunch()) {
+  if (isLoftdSidecarLaunch()) {
     requestDesktopHandoff()
     return
   }
@@ -205,7 +205,7 @@ if (preflightReady) {
     )
   }
   app.on('open-url', (event, url) => {
-    if (!state.deepLinks.accepts(url) && !isRoutedOrcaDeepLink(url)) {
+    if (!state.deepLinks.accepts(url) && !isRoutedLoftDeepLink(url)) {
       return
     }
     event.preventDefault()
@@ -218,7 +218,7 @@ if (preflightReady) {
     }
     event.preventDefault()
     // Cold-start activation must wait for Electron readiness; sidecars have no pending window.
-    if (app.isReady() || isOrcadSidecarLaunch()) {
+    if (app.isReady() || isLoftdSidecarLaunch()) {
       requestDesktopActivation()
     }
   })

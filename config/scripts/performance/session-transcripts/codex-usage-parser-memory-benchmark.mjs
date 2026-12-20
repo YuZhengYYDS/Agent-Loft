@@ -53,7 +53,7 @@ async function runWorker() {
   } finally {
     clearInterval(timer)
   }
-  globalThis.__orcaMemoryResult = result
+  globalThis.__loftMemoryResult = result
   const final = memorySnapshot('after', started)
   const duringSampleCount = samples.length
   samples.push(final)
@@ -100,7 +100,7 @@ async function runWorker() {
       correctness
     })}\n`
   )
-  delete globalThis.__orcaMemoryResult
+  delete globalThis.__loftMemoryResult
 }
 
 function writeFixture(filePath, eventCount) {

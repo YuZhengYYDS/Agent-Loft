@@ -3,7 +3,7 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import { randomUUID } from 'node:crypto'
 import * as z from 'zod'
-import { OrcaCloudRequestError } from '../../loft-profiles/cloud-auth/profile-cloud-client'
+import { LoftCloudRequestError } from '../../loft-profiles/cloud-auth/profile-cloud-client'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 const INVITE_TIMEOUT_MS = 15_000
@@ -32,7 +32,7 @@ export async function postBotInvite(
     signal: AbortSignal.timeout(INVITE_TIMEOUT_MS)
   })
   if (response.status === 401) {
-    throw new OrcaCloudRequestError(401)
+    throw new LoftCloudRequestError(401)
   }
   // Past its hourly limit (429), on an older cloud with no such route (404), and in log mode or on
   // a refusal (sent: false), the email waits for Resend.

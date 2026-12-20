@@ -110,6 +110,49 @@ export const SCHEMES = [
   'orca-extension-api'
 ]
 
+// Code identifiers coupled to unchanged runtime string keys (SQLite JSON path, packaged JSON marker,
+// injected guest/IPC globals, AppStore hook keys, lookup-table/i18n/telemetry keys). Held out of C3
+// so C3 keeps zero runtime string-literal diffs vs main; C4/M5 handles them atomically with strings.
+export const STRING_COUPLED_KEYS = new Set([
+  '_orcaLifecycleRejection',
+  'orcaSigningProvider',
+  'orcaComment',
+  'orcaBot',
+  'orcaVisualsPrompt',
+  '__ORCA_WEB_CLIENT__',
+  '__orcaAdditive',
+  '__orcaAtlasFontProbe',
+  '__orcaBackendIpc',
+  '__orcaCancelled',
+  '__orcaContextMenu',
+  '__orcaLayoutCacheOracleErrors',
+  '__orcaPreserveOverlay',
+  'activeOrcaProfileId',
+  'orcaProfileAuthStatus',
+  'orcaProfileAuthStatusError',
+  'orcaProfileAuthStatusLoading',
+  'orcaProfileSignInProgress',
+  'orcaProfiles',
+  'app_starred_orca',
+  'chatSavedByNewerOrca',
+  'chat_cannot_run_orca_commands',
+  'idNeedsNewerOrca',
+  'journalWrittenByNewerOrca',
+  'orcaAccountOrgNotApproved',
+  'orcaAccountOrgPolicyInvalid',
+  'orcaJournalScanIncomplete',
+  'orcaJournalScannerUnavailable',
+  'orcaYaml',
+  'orca_cli_feature_tip_setup_clicked',
+  'orca_cli_feature_tip_setup_result',
+  'orca_cli_feature_tip_shown',
+  'orcadUnanswered',
+  'savedByNewerOrca',
+  'unreadOrcaYaml',
+  'updateOrcaToKeepUsing',
+  'updateOrcaToOpenChat'
+])
+
 // Paths: hard exclusions (no stage touches them), then per-stage scopes.
 export const FROZEN_FILE = 'src/shared/legacy/orca-persisted-names.ts'
 export const EXCLUDED = [
@@ -196,14 +239,15 @@ export function frozenValuesFrom(text) {
 // Short values (`orca`, `orca:`, `orca.`) only protect a string that is exactly that value.
 export const isExactOnly = (v) => v.length <= 5 && !v.startsWith('.')
 
-const ENV_RE = /(?:process\.env\.|\benv\.|\$env:|\$\{?|%|['"`])(ORCA_[A-Z0-9_]*[A-Z0-9])\b/g
+const ENV_RE =
+  /(?:process\.env\.|\benv\.|\$env:|\$\{?|%|['"`])(ORCA_[A-Z0-9_]*[A-Z0-9])\b|(?:process\.env\.|\benv\.|\$env:|\$\{?|%)(ORCAD_[A-Z0-9_]*[A-Z0-9])\b/g
 
-/** ORCA_* names used as environment variables anywhere in the tree. */
+/** ORCA_* and ORCAD_* names used as environment variables anywhere in the tree. */
 export function collectEnvNames(texts) {
   const names = new Set()
   for (const text of texts) {
     for (const m of text.matchAll(ENV_RE)) {
-      names.add(m[1])
+      names.add(m[1] ?? m[2])
     }
   }
   return names

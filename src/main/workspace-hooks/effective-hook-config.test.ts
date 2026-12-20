@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { getDefaultRepoHookSettings } from '../../shared/workspace-setup/repo-hook-settings-defaults'
 import {
-  withOrcaHookRepoAlwaysTrusted,
-  withOrcaHookScriptConfirmed
+  withLoftHookRepoAlwaysTrusted,
+  withLoftHookScriptConfirmed
 } from '../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 import {
   checkCreatedWorktreeSetupTrust,
-  hashOrcaHookTrustContent
+  hashLoftHookTrustContent
 } from './created-worktree-setup-trust'
 import {
   formatUnattendedSetupSkipWarning,
@@ -55,7 +55,7 @@ describe('resolveUnattendedSetupLaunch', () => {
 
   it('runs shared hooks automatically when the repo is always-trusted, unless repo id collides across hosts', () => {
     const repo = makeRepo()
-    const trusted = withOrcaHookRepoAlwaysTrusted({}, repo.id, 1)
+    const trusted = withLoftHookRepoAlwaysTrusted({}, repo.id, 1)
 
     expect(resolveUnattendedSetupLaunch(repo, undefined, { trustedLoftHooks: trusted })).toEqual({
       decision: 'run'
@@ -78,8 +78,8 @@ describe('resolveUnattendedSetupLaunch', () => {
   it('runs shared hooks with hash pinning when specific setup content was approved, blocking tampered branches', () => {
     const repo = makeRepo()
     const approvedScript = 'pnpm install'
-    const approvedHash = hashOrcaHookTrustContent(approvedScript)
-    const trusted = withOrcaHookScriptConfirmed({}, repo.id, 'setup', approvedHash, 1)
+    const approvedHash = hashLoftHookTrustContent(approvedScript)
+    const trusted = withLoftHookScriptConfirmed({}, repo.id, 'setup', approvedHash, 1)
 
     const launch = resolveUnattendedSetupLaunch(repo, 'inherit', { trustedLoftHooks: trusted })
     expect(launch).toEqual({ decision: 'run', approvedSetupHashes: [approvedHash] })

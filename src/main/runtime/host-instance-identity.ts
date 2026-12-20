@@ -19,7 +19,7 @@ import { LEGACY_HOST_INSTANCE_DOMAIN } from '../../shared/legacy/orca-persisted-
 import { PROFILE_FILE_NAMES } from '../../shared/loft-persisted-names'
 
 export const HOST_INSTANCE_FILENAME = PROFILE_FILE_NAMES.hostInstance
-export const ORCA_INSTANCE_ID_ENV = 'ORCA_INSTANCE_ID'
+export const LOFT_INSTANCE_ID_ENV = 'ORCA_INSTANCE_ID'
 const MAX_HOST_INSTANCE_FILE_BYTES = 4 * 1024
 const IDENTITY_FILENAMES = [
   E2EE_KEYPAIR_FILENAME,
@@ -67,7 +67,7 @@ export class HostIdentityRotationNotStartedError extends Error {
 }
 
 export function hostInstanceIdFromEnv(env: NodeJS.ProcessEnv = process.env): string | null {
-  const raw = (env.AGENT_LOFT_INSTANCE_ID ?? env[ORCA_INSTANCE_ID_ENV])?.trim()
+  const raw = (env.AGENT_LOFT_INSTANCE_ID ?? env[LOFT_INSTANCE_ID_ENV])?.trim()
   return raw
     ? createHash('sha256').update(`${LEGACY_HOST_INSTANCE_DOMAIN}${raw}`).digest('hex')
     : null

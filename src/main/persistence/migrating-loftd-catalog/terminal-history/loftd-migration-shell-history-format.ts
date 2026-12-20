@@ -1,89 +1,89 @@
 // The JSON header carries the unhashed worktree ID needed for history GC; raw history follows.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { ORCAD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
+import { LOFTD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import { hashWorktreeId } from '../../../pty/history/terminal-history-id'
 
 // fish history lives outside Orca's store and cannot migrate.
-export const ORCAD_MIGRATION_SHELL_HISTORY_SHELLS = ['zsh', 'bash'] as const
+export const LOFTD_MIGRATION_SHELL_HISTORY_SHELLS = ['zsh', 'bash'] as const
 
-export type OrcadMigrationShellHistoryShell = (typeof ORCAD_MIGRATION_SHELL_HISTORY_SHELLS)[number]
+export type LoftdMigrationShellHistoryShell = (typeof LOFTD_MIGRATION_SHELL_HISTORY_SHELLS)[number]
 
-export const ORCAD_MIGRATION_SHELL_HISTORY_VERSION = 1
+export const LOFTD_MIGRATION_SHELL_HISTORY_VERSION = 1
 /** Bound header scanning; worktree IDs contain a repo ID and path. */
-export const ORCAD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES = 16 * 1024
+export const LOFTD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES = 16 * 1024
 const NEWLINE = 0x0a
 
 const HeaderSchema = lazyZodSchema(() =>
   z.object({
-    version: z.literal(ORCAD_MIGRATION_SHELL_HISTORY_VERSION),
+    version: z.literal(LOFTD_MIGRATION_SHELL_HISTORY_VERSION),
     worktreeId: z.string().min(1),
     loginShell: z.literal(true).optional()
   })
 )
 
-export const MAX_ORCAD_MIGRATION_SHELL_HISTORY_BYTES =
-  ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].maxBytes
+export const MAX_LOFTD_MIGRATION_SHELL_HISTORY_BYTES =
+  LOFTD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].maxBytes
 
-export type OrcadMigrationShellHistoryKey = {
+export type LoftdMigrationShellHistoryKey = {
   worktreeHash: string
-  shell: OrcadMigrationShellHistoryShell
+  shell: LoftdMigrationShellHistoryShell
 }
 
-export type OrcadMigrationShellHistoryHeader = {
+export type LoftdMigrationShellHistoryHeader = {
   worktreeId: string
   /** WSL bridge history uses bash_history for the distro login shell when no zsh sibling exists. */
   loginShell: boolean
   byteLength: number
 }
 
-export function orcadMigrationShellHistoryKey(
+export function loftdMigrationShellHistoryKey(
   worktreeId: string,
-  shell: OrcadMigrationShellHistoryShell
+  shell: LoftdMigrationShellHistoryShell
 ): string {
   return `${hashWorktreeId(worktreeId)}-${shell}`
 }
 
-export function shellHistoryFileName(shell: OrcadMigrationShellHistoryShell): string {
+export function shellHistoryFileName(shell: LoftdMigrationShellHistoryShell): string {
   return `${shell}_history`
 }
 
-export function parseOrcadMigrationShellHistoryKey(key: string): OrcadMigrationShellHistoryKey {
-  if (!ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].key.test(key)) {
+export function parseLoftdMigrationShellHistoryKey(key: string): LoftdMigrationShellHistoryKey {
+  if (!LOFTD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].key.test(key)) {
     throw new Error('orcad_migration_shell_history_key_invalid')
   }
   const [worktreeHash, shell] = key.split('-')
-  const supported = ORCAD_MIGRATION_SHELL_HISTORY_SHELLS.find((entry) => entry === shell)
+  const supported = LOFTD_MIGRATION_SHELL_HISTORY_SHELLS.find((entry) => entry === shell)
   if (!supported) {
     throw new Error('orcad_migration_shell_history_shell_unsupported')
   }
   return { worktreeHash, shell: supported }
 }
 
-export function encodeOrcadMigrationShellHistoryHeader(
+export function encodeLoftdMigrationShellHistoryHeader(
   worktreeId: string,
   options: { loginShell?: boolean } = {}
 ): Buffer {
   const document = {
-    version: ORCAD_MIGRATION_SHELL_HISTORY_VERSION,
+    version: LOFTD_MIGRATION_SHELL_HISTORY_VERSION,
     worktreeId,
     ...(options.loginShell ? { loginShell: true } : {})
   }
   const header = Buffer.from(`${JSON.stringify(document)}\n`, 'utf8')
-  if (header.length > ORCAD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES) {
+  if (header.length > LOFTD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES) {
     throw new Error('orcad_migration_shell_history_worktree_id_too_long')
   }
   return header
 }
 
 /** Verify the header matches the hashed key; totalBytes includes the header and must leave history bytes. */
-export function parseOrcadMigrationShellHistoryHeader(
+export function parseLoftdMigrationShellHistoryHeader(
   key: string,
   head: Buffer,
   totalBytes: number
-): OrcadMigrationShellHistoryHeader {
-  const parsedKey = parseOrcadMigrationShellHistoryKey(key)
-  const end = head.subarray(0, ORCAD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES).indexOf(NEWLINE)
+): LoftdMigrationShellHistoryHeader {
+  const parsedKey = parseLoftdMigrationShellHistoryKey(key)
+  const end = head.subarray(0, LOFTD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES).indexOf(NEWLINE)
   if (end === -1) {
     throw new Error('orcad_migration_shell_history_header_invalid')
   }

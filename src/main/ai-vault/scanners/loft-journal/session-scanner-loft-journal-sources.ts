@@ -6,7 +6,7 @@ import type {
 } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { createAiVaultScopeCwdMatcher } from '../../../../shared/ai-vault/scanning/ai-vault-scope-cwd-match'
 import { isCursorAcpSessionStorePath } from '../../../../shared/ai-vault/session-display/cursor-acp-session-path'
-import { buildOrcaJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
+import { buildLoftJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
 import type {
   AiVaultScanOptions,
   FileWithMtime,
@@ -16,8 +16,8 @@ import { scopeOnlyScan } from '../../scope/session-scope-cwd'
 import { isMissingTranscriptPathError } from '../../discovery/session-path-absence'
 import { recordSessionScanIssue, scanIssueTextFromError } from '../../parsing/session-scan-issues'
 import { throwIfAiVaultScanCancelled } from '../../scan-lifecycle/ai-vault-scan-cancellation'
-import type { OrcaJournalDiscoveryRow } from './loft-journal-sqlite-protocol'
-import { discoverOrcaJournalRowsViaWorker } from './session-scanner-loft-journal-worker'
+import type { LoftJournalDiscoveryRow } from './loft-journal-sqlite-protocol'
+import { discoverLoftJournalRowsViaWorker } from './session-scanner-loft-journal-worker'
 
 // Embedded ACP sessions for these providers do not write searchable external transcript files.
 const JOURNAL_PRIMARY_AGENTS = new Set<AiVaultAgent>(['devin', 'cursor'])
@@ -171,7 +171,7 @@ function nativePathsCoverSession(
 }
 
 /** Discover local journal-backed chats lacking a searchable native transcript, without reading bodies. */
-export async function orcaJournalDiscoveries(
+export async function loftJournalDiscoveries(
   options: AiVaultScanOptions,
   limitPerAgent: number,
   issues: AiVaultScanIssue[],
@@ -179,7 +179,7 @@ export async function orcaJournalDiscoveries(
   // Files an Unlimited scan streamed out of discovery instead of listing.
   streamedPaths?: ReadonlyMap<AiVaultAgent, readonly string[]>
 ): Promise<SessionFileDiscovery[]> {
-  const dbPath = options.orcaJournalDbPath
+  const dbPath = options.loftJournalDbPath
   if (!dbPath) {
     return []
   }
@@ -196,7 +196,7 @@ export async function orcaJournalDiscoveries(
         path: dbPath,
         ...scanIssueTextFromError(error)
       })
-      return [{ agent: 'devin', rootDir, orcaJournal: true, sqliteContainer, files: [] }]
+      return [{ agent: 'devin', rootDir, loftJournal: true, sqliteContainer, files: [] }]
     }
     return []
   }
@@ -209,7 +209,7 @@ export async function orcaJournalDiscoveries(
   const inScope = scoped ? createAiVaultScopeCwdMatcher(options.scopePaths ?? []) : null
   const scopeOnly = scopeOnlyScan(options)
   const dbIssues: AiVaultScanIssue[] = []
-  const rawRows = await discoverOrcaJournalRowsViaWorker({
+  const rawRows = await discoverLoftJournalRowsViaWorker({
     dbPath,
     folderWorkspacePathsById: options.folderWorkspacePathsById,
     issues: dbIssues,
@@ -244,14 +244,14 @@ export async function orcaJournalDiscoveries(
     return !nativePathsCoverSession(indexByAgent.get(row.agent), row.nativeId)
   })
 
-  const byAgent = new Map<AiVaultAgent, OrcaJournalDiscoveryRow[]>()
+  const byAgent = new Map<AiVaultAgent, LoftJournalDiscoveryRow[]>()
   for (const row of rows) {
     const list = byAgent.get(row.agent) ?? []
     list.push(row)
     byAgent.set(row.agent, list)
   }
-  const toFile = (row: OrcaJournalDiscoveryRow): FileWithMtime => ({
-    path: buildOrcaJournalSessionPath(dbPath, row.sessionId),
+  const toFile = (row: LoftJournalDiscoveryRow): FileWithMtime => ({
+    path: buildLoftJournalSessionPath(dbPath, row.sessionId),
     mtimeMs: row.mtimeMs,
     modifiedAt: new Date(row.mtimeMs).toISOString(),
     revision: row.lastSequence
@@ -270,14 +270,14 @@ export async function orcaJournalDiscoveries(
     discoveries.push({
       agent,
       rootDir,
-      orcaJournal: true,
+      loftJournal: true,
       sqliteContainer,
       files,
       ...(scopeFiles && scopeFiles.length > 0 ? { scopeFiles } : {})
     })
   }
   if (discoveries.length === 0) {
-    discoveries.push({ agent: 'devin', rootDir, orcaJournal: true, sqliteContainer, files: [] })
+    discoveries.push({ agent: 'devin', rootDir, loftJournal: true, sqliteContainer, files: [] })
   }
   return discoveries
 }

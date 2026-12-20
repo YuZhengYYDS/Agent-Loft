@@ -6,7 +6,7 @@ import {
   type WslMoveCutover
 } from '../../../../shared/wsl-move/wsl-move-cutover'
 import { isRecord } from '../../../../shared/loftd-migration/loftd-migration-manifest-fields'
-import { assertOrcadMigrationManifestDigest } from '../../../loftd/migration/loftd-migration-manifest-digest'
+import { assertLoftdMigrationManifestDigest } from '../../../loftd/migration/loftd-migration-manifest-digest'
 import {
   createMigrationJournalDirectory,
   orderMigrationJournalChain
@@ -64,7 +64,7 @@ export function scanWslMoveCutovers(userDataPath: string): readonly Readonly<Wsl
 function parseVerifiedWslMoveCutover(value: unknown): WslMoveCutover {
   const cutover = parseWslMoveCutover(value)
   // Verify raw fields: parsing drops fields signed by newer builds.
-  assertOrcadMigrationManifestDigest(isRecord(value) ? value.manifest : undefined)
+  assertLoftdMigrationManifestDigest(isRecord(value) ? value.manifest : undefined)
   return cutover
 }
 

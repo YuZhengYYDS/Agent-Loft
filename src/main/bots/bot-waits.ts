@@ -9,13 +9,13 @@ import {
   type ItemWaitEnded
 } from '../../shared/automations/item-wait-events'
 import type { AutomationOnceEffects } from '../automations/automation-trigger-runs'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
-import { appendOrcaChatCard } from '../runtime/loft-chat-card'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
+import { appendLoftChatCard } from '../runtime/loft-chat-card'
 import { runtimeBotChats } from './bot-chat-session'
 import { botChatTakingMail } from '../runtime/rpc/methods/bots-chats'
 import { automationHome } from './bot-conversation-acts-for'
 
-export function runtimeBotWaits(runtime: OrcaRuntimeService): AutomationOnceEffects {
+export function runtimeBotWaits(runtime: LoftRuntimeService): AutomationOnceEffects {
   const chats = runtimeBotChats(runtime)
   // Never fails the expiry it reports.
   const expiredCard = async (automation: Automation): Promise<void> => {
@@ -30,7 +30,7 @@ export function runtimeBotWaits(runtime: OrcaRuntimeService): AutomationOnceEffe
         : null
       const sessionId =
         chosen?.sessionId ?? (await chats.ensure(bot.id, automationHome(runtime, bot, target)))
-      appendOrcaChatCard(
+      appendLoftChatCard(
         sessionId,
         {
           kind: 'wait-ended',
@@ -48,7 +48,7 @@ export function runtimeBotWaits(runtime: OrcaRuntimeService): AutomationOnceEffe
 
 /** The runtime calls ending a wait makes. */
 export type WaitEndRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   'showAutomation' | 'listAutomationRuns' | 'deleteAutomation'
 > & { botItems: { waitEnded: (ended: ItemWaitEnded) => Promise<void> } }
 

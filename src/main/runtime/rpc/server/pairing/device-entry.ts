@@ -7,14 +7,14 @@ import type { RuntimeDeviceGrant } from '../../callers/rpc-method-permission'
 import type { NetworkSourceClass } from '../../transports/websocket/source-admission/network-source-class'
 import { createPairingTokenMatcher, hasDeviceTokenCredential } from './device-token-hash'
 
-export type DeviceOrcaAccount = { id: string; name: string; computer?: string }
+export type DeviceLoftAccount = { id: string; name: string; computer?: string }
 
 /** Who typed a device's messages: the account claim, its computer, and the relayed phone if any. */
-export type PairedDeviceTypist = DeviceOrcaAccount & { phone?: string }
+export type PairedDeviceTypist = DeviceLoftAccount & { phone?: string }
 
 export type PairedDeviceAccountLookup = (
   pairedDeviceId: string,
-  connectionClaim?: DeviceOrcaAccount | null
+  connectionClaim?: DeviceLoftAccount | null
 ) => PairedDeviceTypist | null
 
 export type DeviceEntry = {
@@ -41,7 +41,7 @@ export type DeviceEntry = {
   parentDeviceId?: string
   // The Orca account a paired desktop says it is signed in to (a plain claim, set on each connect);
   // names who typed its messages in a bot's Slack thread. A relayed phone reads its parent's.
-  orcaAccount?: DeviceOrcaAccount
+  loftAccount?: DeviceLoftAccount
   phoneKey?: string
   // Grant only at pairing; absent on older rows means no administrative powers.
   grants?: RuntimeDeviceGrant[]

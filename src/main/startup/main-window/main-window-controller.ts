@@ -55,7 +55,7 @@ import {
   applyBackgroundActivationPolicy,
   applyServeDesktopWindowActivationPolicy
 } from '../../window/activation/foreground-activation-policy'
-import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../shared/backend/desktop-core-owner-switch'
+import { LOFT_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../shared/backend/desktop-core-owner-switch'
 import type { MainWindowOpenOptions } from '../../window/main-window/main-window-contracts'
 import { installedBundleRestart } from '../quit/installed-bundle-restart'
 import { isCrashReportReason } from '../../../shared/crash-reporting/crash-reporting'
@@ -70,7 +70,7 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   const revealInBackground =
     options.revealInBackground ??
     (!state.hasOpenedMainWindow && argvRequestsBackgroundOpen(process.argv))
-  const backendOwned = ORCA_DESKTOP_CORE_OWNER_IS_BACKEND && !state.isServeMode
+  const backendOwned = LOFT_DESKTOP_CORE_OWNER_IS_BACKEND && !state.isServeMode
   const keybindings = backendOwned
     ? null
     : requireMainWindowServices({

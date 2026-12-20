@@ -1,5 +1,5 @@
 import type { TerminalIdentityReadContext } from '../query/terminal-identity-read-context'
-import { OrcaRuntimeWithSplitPaneInMain } from './terminal-split-in-main'
+import { LoftRuntimeWithSplitPaneInMain } from './terminal-split-in-main'
 import { resolveTerminalSessionWorktreeId } from '../../workspaces/catalog/runtime-worktree-path-identity'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { terminalLayoutContainsLeaf } from '../../../../shared/workspace-session/workspace-session-pane-ownership'
@@ -19,7 +19,7 @@ import {
   SPLIT_PANE_START_TIMEOUT_MS
 } from './terminal-split-wait-timeout'
 
-export abstract class OrcaRuntimeWithResolveTerminalSplitSourceAuthority extends OrcaRuntimeWithSplitPaneInMain {
+export abstract class LoftRuntimeWithResolveTerminalSplitSourceAuthority extends LoftRuntimeWithSplitPaneInMain {
   abstract getTerminalHandleForPaneKey(
     paneKey: string,
     context?: TerminalIdentityReadContext

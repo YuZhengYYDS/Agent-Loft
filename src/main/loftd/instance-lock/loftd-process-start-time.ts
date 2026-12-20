@@ -8,10 +8,10 @@ import {
 } from '../../daemon/endpoint/identity/daemon-process-start-time'
 import { readWindowsProcessCreationTime } from '../../windows/windows-process-table'
 
-export type OrcadProcessIncarnation = { linuxStartTicks: string; bootId: string }
+export type LoftdProcessIncarnation = { linuxStartTicks: string; bootId: string }
 
 /** Older writers omit incarnation fields. */
-export type OrcadRecordedIdentity = {
+export type LoftdRecordedIdentity = {
   startedAtMs: number | null
   linuxStartTicks?: string
   bootId?: string
@@ -20,23 +20,23 @@ export type OrcadRecordedIdentity = {
 }
 
 /** Only differs proves PID reuse; unproven means wall-clock drift may explain the mismatch. */
-export type OrcadProcessIdentityVerdict = 'matches' | 'differs' | 'unknown' | 'unproven'
+export type LoftdProcessIdentityVerdict = 'matches' | 'differs' | 'unknown' | 'unproven'
 
-export type OrcadProcessIdentityReaders = {
+export type LoftdProcessIdentityReaders = {
   startedAtMs?: (pid: number) => number | null
-  incarnation?: (pid: number) => OrcadProcessIncarnation | null
+  incarnation?: (pid: number) => LoftdProcessIncarnation | null
   ownerUid?: (pid: number) => number | null
   platform?: NodeJS.Platform
 }
 
-export function readOrcadProcessStartedAtMs(pid: number): number | null {
+export function readLoftdProcessStartedAtMs(pid: number): number | null {
   return process.platform === 'win32'
     ? readWindowsProcessCreationTime(pid)
     : getProcessStartedAtMs(pid)
 }
 
 /** Linux start ticks and boot ID are independent of wall-clock adjustments. */
-export function readOrcadProcessIncarnation(pid: number): OrcadProcessIncarnation | null {
+export function readLoftdProcessIncarnation(pid: number): LoftdProcessIncarnation | null {
   if (process.platform !== 'linux') {
     return null
   }
@@ -52,7 +52,7 @@ export function readOrcadProcessIncarnation(pid: number): OrcadProcessIncarnatio
 }
 
 /** Non-dumpable Linux processes may appear owned by root. */
-export function readOrcadProcessOwnerUid(pid: number): number | null {
+export function readLoftdProcessOwnerUid(pid: number): number | null {
   try {
     return statSync(`/proc/${pid}`).uid
   } catch {
@@ -60,7 +60,7 @@ export function readOrcadProcessOwnerUid(pid: number): number | null {
   }
 }
 
-export function readOrcadProcessName(pid: number): string | null {
+export function readLoftdProcessName(pid: number): string | null {
   try {
     const name = readFileSync(`/proc/${pid}/comm`, 'utf8')
       .trim()
@@ -83,13 +83,13 @@ function readLinuxOverflowUid(): number {
 /** Different uid proves reuse except root/overflow, which may mask non-dumpable or unmapped owners. */
 function ownerProvesAnotherProcess(
   pid: number,
-  recorded: OrcadRecordedIdentity,
-  readers: OrcadProcessIdentityReaders
+  recorded: LoftdRecordedIdentity,
+  readers: LoftdProcessIdentityReaders
 ): boolean {
   if (!recorded.identity || !/^\d+$/.test(recorded.identity)) {
     return false
   }
-  const owner = (readers.ownerUid ?? readOrcadProcessOwnerUid)(pid)
+  const owner = (readers.ownerUid ?? readLoftdProcessOwnerUid)(pid)
   return (
     owner !== null &&
     owner !== 0 &&
@@ -98,22 +98,22 @@ function ownerProvesAnotherProcess(
   )
 }
 
-export function recordedOrcadProcessIncarnation(
-  recorded: OrcadRecordedIdentity
-): OrcadProcessIncarnation | null {
+export function recordedLoftdProcessIncarnation(
+  recorded: LoftdRecordedIdentity
+): LoftdProcessIncarnation | null {
   return recorded.linuxStartTicks && recorded.bootId
     ? { linuxStartTicks: recorded.linuxStartTicks, bootId: recorded.bootId }
     : null
 }
 
-export function compareOrcadProcessIdentity(
+export function compareLoftdProcessIdentity(
   pid: number,
-  recorded: OrcadRecordedIdentity,
-  readers: OrcadProcessIdentityReaders = {}
-): OrcadProcessIdentityVerdict {
-  const expected = recordedOrcadProcessIncarnation(recorded)
+  recorded: LoftdRecordedIdentity,
+  readers: LoftdProcessIdentityReaders = {}
+): LoftdProcessIdentityVerdict {
+  const expected = recordedLoftdProcessIncarnation(recorded)
   if (expected) {
-    const actual = (readers.incarnation ?? readOrcadProcessIncarnation)(pid)
+    const actual = (readers.incarnation ?? readLoftdProcessIncarnation)(pid)
     if (!actual) {
       return 'unknown'
     }
@@ -121,7 +121,7 @@ export function compareOrcadProcessIdentity(
       ? 'matches'
       : 'differs'
   }
-  const actual = (readers.startedAtMs ?? readOrcadProcessStartedAtMs)(pid)
+  const actual = (readers.startedAtMs ?? readLoftdProcessStartedAtMs)(pid)
   if (actual === null || recorded.startedAtMs === null) {
     return 'unknown'
   }

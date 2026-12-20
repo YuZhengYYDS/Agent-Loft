@@ -1,8 +1,8 @@
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import type { TerminalViewportClient } from './terminal-stream-types'
 
 export async function updateViewportForClient(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   ptyId: string,
   subscriptionKey: string,
   client: TerminalViewportClient,

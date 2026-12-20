@@ -29,7 +29,7 @@ import {
   observeSlackAction,
   slackActionAcknowledgement
 } from '../../../external-conversations/connector-acknowledgement'
-import { orcaSignInServer } from '../../../bots/loft-sign-in-server'
+import { loftSignInServer } from '../../../bots/loft-sign-in-server'
 import {
   ConnectorActError,
   localConnectorTextOnly,
@@ -38,9 +38,9 @@ import {
 } from './connector-act-error'
 import {
   hostNotSignedIn,
-  orcaCloudNeedsSignIn,
+  loftCloudNeedsSignIn,
   serverSignInSteps,
-  type OrcaSignInServer
+  type LoftSignInServer
 } from '../../../../shared/bots/host-loft-sign-in'
 import { hostCliCommand } from '../../../../shared/cli/host-cli-command'
 
@@ -61,7 +61,7 @@ function searchedWorkspace(target: ReplyTarget | null | undefined): string {
 }
 
 /** The host signed out of Orca, for the bot to relay: a headless server names itself and how it signs in. */
-function signedOutError(host: { server: OrcaSignInServer; botName: string }): ConnectorActError {
+function signedOutError(host: { server: LoftSignInServer; botName: string }): ConnectorActError {
   const steps = serverSignInSteps(host.server, host.botName, 'bot')
   return new ConnectorActError(
     'connector_not_connected',
@@ -76,7 +76,7 @@ export function actFailure(
   verb: string,
   ref: string | undefined,
   failure: { status: number | null; error: string | null; sessionRefused?: true },
-  host: { server: OrcaSignInServer; botName: string }
+  host: { server: LoftSignInServer; botName: string }
 ): ConnectorActError {
   // Signed out, or a sign-in the connector-token route still refused after the session refresh.
   if (failure.sessionRefused || (failure.status === 401 && failure.error === 'signed_out')) {
@@ -157,8 +157,8 @@ export async function actAsBot(
   const cloudStatus = cloud?.status()
   // Signed out, or a sign-in The cloud service refused after its hello (features stay cached): say so, and
   // on a headless server how it signs in, before calling a cloud that would refuse it.
-  if (orcaCloudNeedsSignIn(cloudStatus)) {
-    throw signedOutError({ server: orcaSignInServer(runtime), botName: bot.name })
+  if (loftCloudNeedsSignIn(cloudStatus)) {
+    throw signedOutError({ server: loftSignInServer(runtime), botName: bot.name })
   }
   if (!cloud || !features) {
     throw new ConnectorActError(
@@ -303,7 +303,7 @@ export async function actAsBot(
   }
   if (!answer.ok) {
     throw actFailure(verb, ref, answer, {
-      server: orcaSignInServer(runtime),
+      server: loftSignInServer(runtime),
       botName: bot.name
     })
   }

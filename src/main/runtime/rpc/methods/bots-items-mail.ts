@@ -31,7 +31,7 @@ import {
 import type { BotItemMail } from '../../../bots/bot-items-schema'
 import { isBotItemChatQuestion, type BotItemChatQuestion } from '../../../bots/bot-items-input'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 
 /** A message id from the first item event it carries. */
 export function botItemMailId(eventId: number): string {
@@ -41,7 +41,7 @@ export function botItemMailId(eventId: number): string {
 /** Who a mailed change's note names: the owner, the bot's chat that made it ('other-chat' once
  *  that chat is gone), or another agent. */
 function noteBy(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   bot: Bot,
   actor: BotItemActor | undefined
 ): BotItemNoteBy {
@@ -142,7 +142,7 @@ function leadActor(botId: string, changes: BotItemMail['changes']): BotItemActor
 
 /** Handles one owed item write: mails and wakes the chat unless every change is this bot's own sibling-chat echo, and appends the passive chat note. */
 export async function sendBotItemMail(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   owed: BotItemMail
 ): Promise<boolean> {
   const db = runtime.getOrchestrationDb()
@@ -239,7 +239,7 @@ export async function sendBotItemMail(
         ? `${delivered.body}\n\n[Agent Loft: Some of the owner's attachments expired before delivery.]`
         : delivered.body,
       payload,
-      orcaAuthored: 'item-mail'
+      loftAuthored: 'item-mail'
     })
     runtime.notifyMessageArrived(to, 'status')
   }

@@ -125,10 +125,10 @@ export function createRuntimeEnvironmentMobileRelayHosts(
           id: environment.id,
           name: environment.name,
           source: environment.source,
-          orcadDeployment: environment.orcadDeployment,
+          loftdDeployment: environment.loftdDeployment,
           ...(isWslHostRuntimeEnvironment(environment)
             ? {
-                wslDistro: environment.orcadDeployment.distro,
+                wslDistro: environment.loftdDeployment.distro,
                 // Listed ready, as a phone's own call may wake it; clients follow it only awake.
                 ...(isWslHostIdleStopped(environment.id) ? { idleOnDesktop: true as const } : {})
               }

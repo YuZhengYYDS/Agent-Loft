@@ -7,7 +7,7 @@ import {
 import { sessionPartitions } from '../sessions/loftd-source-workspace-session-fragments'
 
 /** Retain files still referenced by sessions or pending exports. */
-export function deleteUnreferencedOrcadMigrationScrollback(
+export function deleteUnreferencedLoftdMigrationScrollback(
   runtime: Pick<
     StoreRuntimeState,
     'state' | 'terminalScrollbackSnapshotStorage' | 'retainedScrollbackRefsByMigrationId'

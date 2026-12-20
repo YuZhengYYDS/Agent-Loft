@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
   ORCAD_VERSION,
-  ORCAD_VERSION_FILENAME
+  LOFTD_VERSION_FILENAME
 } from '../../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { isBunAotExecutable } from '../../../../shared/runtime/bun-compiled-executable'
 import { runProcess, spawnProcess } from '@agent-loft/process-host'
@@ -12,11 +12,11 @@ import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import { deleteEnvKeys } from '../../../../shared/runtime/install-sibling-require'
 import {
   hasStrippedCaPolicy,
-  ORCA_OS_CA_POLICY_SET_ENV
+  LOFT_OS_CA_POLICY_SET_ENV
 } from '../../../../shared/network/os-ca-policy'
 import {
   ORCAD_LOCAL_SERVE_SELECTION_ENTRY,
-  ORCAD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS,
+  LOFTD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS,
   LEGACY_SERVE_RUNTIME_DAEMON,
   SERVE_RUNTIME_DAEMON,
   SERVE_RUNTIME_ENV,
@@ -35,17 +35,17 @@ import { superviseForegroundServe } from '../updates/serve-update-supervisor'
 import { isSupervisedSpawnHeld } from '../supervision/serve-supervised-stop'
 import { redactingSpawn, shouldRedactSupervisedStdout } from './serve-pairing-redaction'
 import {
-  orcadServeArgs,
-  type ServeOrcaAppArgs
+  loftdServeArgs,
+  type ServeLoftAppArgs
 } from '../../../../shared/remote-runtime/serve-supervisor/loftd-serve-argv'
-import { ORCA_SERVE_APPIMAGE_ENV } from '../../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
+import { LOFT_SERVE_APPIMAGE_ENV } from '../../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 import { SPEECH_RECOGNIZER_DIR_ENV } from '../../../../shared/speech/native-recognizer/speech-recognizer-package'
 import {
-  ORCA_SERVE_CANDIDATE_TXN_ENV,
-  ORCA_SERVE_SUPERVISOR_IPC_ENV,
-  ORCAD_SUPERVISOR_IPC_VERSION
+  LOFT_SERVE_CANDIDATE_TXN_ENV,
+  LOFT_SERVE_SUPERVISOR_IPC_ENV,
+  LOFTD_SUPERVISOR_IPC_VERSION
 } from '../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
-import { ORCA_SERVE_SUPERVISED_ENV } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
+import { LOFT_SERVE_SUPERVISED_ENV } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
 
 /** A first run may download and verify the pinned Node; bound it well past that. */
 const SELECTION_TIMEOUT_MS = 10 * 60_000
@@ -80,7 +80,7 @@ export async function resolveLocalServeRuntime(
     let version = ORCAD_VERSION
     try {
       const diskVersion = readFileSync(
-        join(dirname(process.execPath), ORCAD_VERSION_FILENAME),
+        join(dirname(process.execPath), LOFTD_VERSION_FILENAME),
         'utf8'
       ).trim()
       if (diskVersion) {
@@ -120,21 +120,21 @@ export async function resolveLocalServeRuntime(
 }
 
 /** What a supervisor that owns its child over IPC adds to the launch; absent, the launch is unchanged. */
-export type OrcadSupervisorOwnership = {
+export type LoftdSupervisorOwnership = {
   /** Set for an update candidate, which serves nothing until this cutover commits. */
   candidateTransactionId?: string
 }
 
 /** A standalone selection has an empty `entry`: the compiled orcad runs its embedded server. */
-export function orcadServeProcessSpec(
+export function loftdServeProcessSpec(
   selection: Extract<ServeRuntimeSelection, { kind: 'orcad' }>,
-  args: ServeOrcaAppArgs,
+  args: ServeLoftAppArgs,
   userDataPath: string,
   baseEnv: NodeJS.ProcessEnv,
   webClientRoot?: string,
   speechRecognizerDir?: string,
   appImagePath?: string,
-  supervisor?: OrcadSupervisorOwnership
+  supervisor?: LoftdSupervisorOwnership
 ): ProcessSpec {
   const env: NodeJS.ProcessEnv = {
     ...baseEnv,
@@ -147,17 +147,17 @@ export function orcadServeProcessSpec(
     AGENT_LOFT_SPEECH_RECOGNIZER_DIR: speechRecognizerDir ?? '',
     [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
     AGENT_LOFT_SERVE_APPIMAGE: appImagePath ?? '',
-    [ORCA_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
+    [LOFT_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
     // A service manager restarts this server, so it must not run terminals that die with it.
     AGENT_LOFT_SERVE_SUPERVISED: args.supervise === true ? '1' : '',
-    [ORCA_SERVE_SUPERVISED_ENV]: args.supervise === true ? '1' : '',
+    [LOFT_SERVE_SUPERVISED_ENV]: args.supervise === true ? '1' : '',
     // The child clears both on start, so nothing it launches inherits this supervisor.
     ...(supervisor
       ? {
-          AGENT_LOFT_SERVE_SUPERVISOR_IPC: ORCAD_SUPERVISOR_IPC_VERSION,
-          [ORCA_SERVE_SUPERVISOR_IPC_ENV]: ORCAD_SUPERVISOR_IPC_VERSION,
+          AGENT_LOFT_SERVE_SUPERVISOR_IPC: LOFTD_SUPERVISOR_IPC_VERSION,
+          [LOFT_SERVE_SUPERVISOR_IPC_ENV]: LOFTD_SUPERVISOR_IPC_VERSION,
           AGENT_LOFT_SERVE_CANDIDATE_TXN: supervisor.candidateTransactionId ?? '',
-          [ORCA_SERVE_CANDIDATE_TXN_ENV]: supervisor.candidateTransactionId ?? ''
+          [LOFT_SERVE_CANDIDATE_TXN_ENV]: supervisor.candidateTransactionId ?? ''
         }
       : {})
   }
@@ -165,13 +165,13 @@ export function orcadServeProcessSpec(
     args.recipeJson === true ? ['ignore', 'pipe', 'inherit'] : 'inherit'
   // Preserve stripped BUN_OPTIONS / parent execArgv CA policy as a boolean skip signal without replaying flags.
   if (hasStrippedCaPolicy(env, ['BUN_OPTIONS'], process.execArgv)) {
-    env.AGENT_LOFT_OS_CA_POLICY_SET = env[ORCA_OS_CA_POLICY_SET_ENV] = '1'
+    env.AGENT_LOFT_OS_CA_POLICY_SET = env[LOFT_OS_CA_POLICY_SET_ENV] = '1'
   }
   // Inherited BUN_BE_BUN would run compiled orcad as a plain interpreter; BUN_OPTIONS still runs in compiled binaries.
   deleteEnvKeys(env, ['BUN_BE_BUN', 'BUN_OPTIONS'])
   return {
     program: selection.runtime,
-    args: [...(selection.entry ? [selection.entry] : []), ...orcadServeArgs(args, webClientRoot)],
+    args: [...(selection.entry ? [selection.entry] : []), ...loftdServeArgs(args, webClientRoot)],
     detached: args.recipeJson === true,
     cwd: dirname(selection.entry || selection.runtime),
     stdio: supervisor ? ['inherit', 'inherit', 'inherit', 'ipc'] : inherited,
@@ -180,9 +180,9 @@ export function orcadServeProcessSpec(
 }
 
 /** Electron serve binds every interface (`exposeNetworkByDefault`); orcad does it on request. */
-export function serveWithOrcad(
+export function serveWithLoftd(
   selection: Extract<ServeRuntimeSelection, { kind: 'orcad' }>,
-  args: ServeOrcaAppArgs,
+  args: ServeLoftAppArgs,
   userDataPath: string,
   /** The caller's environment without `ELECTRON_RUN_AS_NODE`. */
   baseEnv: NodeJS.ProcessEnv,
@@ -194,7 +194,7 @@ export function serveWithOrcad(
   /** Given by a supervisor that settles this server's cutovers: it owns the child over IPC and is shown the process. */
   ownedBy?: { onChild: (child: ChildProcess) => void }
 ): Promise<number> {
-  const spec = orcadServeProcessSpec(
+  const spec = loftdServeProcessSpec(
     selection,
     args,
     userDataPath,
@@ -225,10 +225,10 @@ export function serveWithOrcad(
 }
 
 /** Runs an already-selected orcad slot or resolves the local runtime, falling back to Electron. */
-export async function serveSelectedOrcadRuntime(options: {
+export async function serveSelectedLoftdRuntime(options: {
   executable: string
   appRoot: string
-  args: ServeOrcaAppArgs
+  args: ServeLoftAppArgs
   userDataPath: string
   ownedBy?: { onChild: (child: ChildProcess) => void }
   selectedSlot?: Extract<ServeRuntimeSelection, { kind: 'orcad' }>
@@ -256,7 +256,7 @@ export async function serveSelectedOrcadRuntime(options: {
       appImageEphemeralRootOf(options.executable)?.kind === 'extract'
         ? undefined
         : resolveAppImageBuildWatch(options.executable)?.appImagePath
-    return serveWithOrcad(
+    return serveWithLoftd(
       selection,
       options.args,
       options.userDataPath,
@@ -274,10 +274,10 @@ export async function serveSelectedOrcadRuntime(options: {
 }
 
 /** Loads the supervised orcad update controller; returns null if its module cannot be imported. */
-export async function loadSupervisedOrcadUpdate(options: {
+export async function loadSupervisedLoftdUpdate(options: {
   appRoot: string
   userDataPath: string
-  args: ServeOrcaAppArgs
+  args: ServeLoftAppArgs
   serve: (
     slot: Extract<ServeRuntimeSelection, { kind: 'orcad' }> | null,
     onChild: (child: ChildProcess) => void
@@ -299,7 +299,7 @@ export async function loadSupervisedOrcadUpdate(options: {
   if (!mod) {
     return null
   }
-  return mod.createSupervisedOrcadUpdateForLaunch({
+  return mod.createSupervisedLoftdUpdateForLaunch({
     arch: 'x64',
     appRoot: options.appRoot,
     userDataPath: options.userDataPath,

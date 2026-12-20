@@ -69,7 +69,7 @@ const context = (sessionId: string) => ({
     address: `orca_session_id:${sessionId}`,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: sessionId,
+    loftSessionId: sessionId,
     sessionId,
     workspaceId: 'w'
   }

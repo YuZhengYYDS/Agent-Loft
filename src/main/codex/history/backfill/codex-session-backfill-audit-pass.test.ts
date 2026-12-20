@@ -22,8 +22,8 @@ import { createCodexSessionBackfillAuditPass } from './codex-session-backfill-au
 
 vi.mock('../../app-server/codex-app-server-session', () => ({}))
 vi.mock('../../configuration/homes/codex-home-paths', () => ({
-  resolveOrcaManagedCodexHomePath: () => join(root, 'managed'),
-  getOrcaManagedCodexHomePath: () => join(root, 'managed'),
+  resolveLoftManagedCodexHomePath: () => join(root, 'managed'),
+  getLoftManagedCodexHomePath: () => join(root, 'managed'),
   getSystemCodexHomePath: () => join(root, 'system'),
   getCodexSessionBackfillStateDirPath: () => root
 }))

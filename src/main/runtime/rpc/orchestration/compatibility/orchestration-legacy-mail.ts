@@ -1,5 +1,5 @@
 import type { RpcRequest } from '../../core'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { formatMessageBanner } from '../../../orchestration/mailbox/formatting/message-formatting'
 import { ORCHESTRATION_MESSAGE_WAIT_DEFAULT_TIMEOUT_MS } from '../../../../../shared/orchestration/mailbox/orchestration-message-wait-timeout'
@@ -16,7 +16,7 @@ import {
 } from './orchestration-legacy-operation'
 
 export async function handleLegacyCheck(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   authority: LegacyCompatibilityAuthority
   request: RpcRequest
   params: LegacyCheckParams
@@ -140,7 +140,7 @@ export async function handleLegacyCheck(args: {
 }
 
 export async function handleLegacyReply(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   authority: LegacyCompatibilityAuthority
   request: RpcRequest
   params: LegacyReplyParams

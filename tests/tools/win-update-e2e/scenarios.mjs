@@ -491,7 +491,7 @@ const scenarios = {
         [],
         {
           leftover,
-          extraEnv: { ORCA_E2E_NSIS_TRACE: trace },
+          extraEnv: { LOFT_E2E_NSIS_TRACE: trace },
           during: () => interactiveWithDialog(press, leftover),
           expect:
             press === 'cancel'
@@ -509,7 +509,7 @@ const scenarios = {
       ['/S'],
       {
         leftover,
-        extraEnv: { ORCA_E2E_NSIS_TRACE: trace },
+        extraEnv: { LOFT_E2E_NSIS_TRACE: trace },
         expect: all(checks.ok, checks.leftoverEnded)
       }
     )

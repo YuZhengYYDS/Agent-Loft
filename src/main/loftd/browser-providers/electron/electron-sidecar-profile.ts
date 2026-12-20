@@ -15,7 +15,7 @@ import {
 } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { unixSocketPathFits } from '../../../../shared/network/unix-socket-path-limit'
 import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
-import { sendOrcadSidecarRequest } from '../loftd-sidecar-runtime-client'
+import { sendLoftdSidecarRequest } from '../loftd-sidecar-runtime-client'
 
 const STOP_TIMEOUT_MS = 5_000
 const ORPHAN_PROBE_TIMEOUT_MS = 2_000
@@ -34,18 +34,18 @@ const CHROMIUM_SINGLETON_FILES = ['SingletonLock', 'SingletonSocket', 'Singleton
 export type ElectronSidecarProfile = { path: string; persistent: boolean }
 
 async function createTemporaryElectronSidecarProfile(
-  orcadUserDataPath: string
+  loftdUserDataPath: string
 ): Promise<ElectronSidecarProfile> {
-  return { path: await createElectronSidecarProfile(orcadUserDataPath), persistent: false }
+  return { path: await createElectronSidecarProfile(loftdUserDataPath), persistent: false }
 }
 
 /** Launches on the saved profile, and once on a temporary one when the app exits on it. */
 export async function launchOnElectronSidecarProfile(
-  orcadUserDataPath: string,
+  loftdUserDataPath: string,
   launch: (profile: ElectronSidecarProfile) => Promise<void>,
   readyForRetry: () => Promise<boolean>
 ): Promise<void> {
-  const profile = await prepareElectronSidecarProfile(orcadUserDataPath)
+  const profile = await prepareElectronSidecarProfile(loftdUserDataPath)
   try {
     await launch(profile)
   } catch (error) {
@@ -57,7 +57,7 @@ export async function launchOnElectronSidecarProfile(
       '[orcad] Browser sidecar exited on its saved profile; using a temporary one:',
       error
     )
-    await launch(await createTemporaryElectronSidecarProfile(orcadUserDataPath))
+    await launch(await createTemporaryElectronSidecarProfile(loftdUserDataPath))
   }
 }
 
@@ -87,16 +87,16 @@ export async function stopElectronSidecar(pid: number): Promise<void> {
 
 /** The profile the next sidecar runs on, once no sidecar a crashed orcad left behind still holds it. */
 export async function prepareElectronSidecarProfile(
-  orcadUserDataPath: string
+  loftdUserDataPath: string
 ): Promise<ElectronSidecarProfile> {
-  await removeLeftoverElectronSidecarProfile(orcadUserDataPath)
-  const profilePath = join(orcadUserDataPath, PERSISTENT_PROFILE_DIRECTORY)
+  await removeLeftoverElectronSidecarProfile(loftdUserDataPath)
+  const profilePath = join(loftdUserDataPath, PERSISTENT_PROFILE_DIRECTORY)
   if (!(await isUsablePersistentProfile(profilePath))) {
-    return { path: await createElectronSidecarProfile(orcadUserDataPath), persistent: false }
+    return { path: await createElectronSidecarProfile(loftdUserDataPath), persistent: false }
   }
   if (!(await stopOrphanedSidecar(profilePath))) {
     // A sidecar that won't answer or exit still locks the profile; its metadata stays to find it later.
-    return createTemporaryElectronSidecarProfile(orcadUserDataPath)
+    return createTemporaryElectronSidecarProfile(loftdUserDataPath)
   }
   // No sidecar runs here now: a killed one's metadata and Chromium locks would only block the next.
   const cleared = await Promise.all(
@@ -109,7 +109,7 @@ export async function prepareElectronSidecarProfile(
     () => false
   )
   if (!cleared) {
-    return createTemporaryElectronSidecarProfile(orcadUserDataPath)
+    return createTemporaryElectronSidecarProfile(loftdUserDataPath)
   }
   return { path: profilePath, persistent: true }
 }
@@ -144,10 +144,10 @@ async function isUsablePersistentProfile(profilePath: string): Promise<boolean> 
 }
 
 /** Unpredictable per start, so no other account can claim the name first. */
-async function createElectronSidecarProfile(orcadUserDataPath: string): Promise<string> {
+async function createElectronSidecarProfile(loftdUserDataPath: string): Promise<string> {
   const profilePath = await mkdtemp(join(temporaryRoot(), PROFILE_PREFIX))
   try {
-    await writeFile(join(orcadUserDataPath, PROFILE_RECORD_FILE), JSON.stringify({ profilePath }), {
+    await writeFile(join(loftdUserDataPath, PROFILE_RECORD_FILE), JSON.stringify({ profilePath }), {
       mode: 0o600
     })
   } catch (error) {
@@ -157,9 +157,9 @@ async function createElectronSidecarProfile(orcadUserDataPath: string): Promise<
   return profilePath
 }
 
-async function readRecordedProfile(orcadUserDataPath: string): Promise<string | null> {
+async function readRecordedProfile(loftdUserDataPath: string): Promise<string | null> {
   try {
-    const raw = await readFile(join(orcadUserDataPath, PROFILE_RECORD_FILE), 'utf8')
+    const raw = await readFile(join(loftdUserDataPath, PROFILE_RECORD_FILE), 'utf8')
     const { profilePath } = ProfileRecord.parse(JSON.parse(raw))
     return isDirectChild(temporaryRoot(), profilePath) &&
       basename(profilePath).startsWith(PROFILE_PREFIX)
@@ -189,7 +189,7 @@ async function stopOrphanedSidecar(profilePath: string): Promise<boolean> {
 /** Stops the sidecar these metadata name only if it still answers with its own auth token. */
 export async function stopAnsweringElectronSidecar(metadata: RuntimeMetadata): Promise<boolean> {
   // Answering proves the pid is still that sidecar, not a recycled one.
-  const answered = await sendOrcadSidecarRequest(
+  const answered = await sendLoftdSidecarRequest(
     metadata,
     'status.get',
     undefined,
@@ -205,8 +205,8 @@ export async function stopAnsweringElectronSidecar(metadata: RuntimeMetadata): P
 }
 
 /** Remove the profile, and any sidecar still on it, that a crashed or killed orcad left behind. */
-async function removeLeftoverElectronSidecarProfile(orcadUserDataPath: string): Promise<void> {
-  const profilePath = await readRecordedProfile(orcadUserDataPath)
+async function removeLeftoverElectronSidecarProfile(loftdUserDataPath: string): Promise<void> {
+  const profilePath = await readRecordedProfile(loftdUserDataPath)
   const stats = profilePath ? await lstat(profilePath).catch(() => null) : null
   if (!profilePath || !stats || !isSafeOwnedDirectory(stats)) {
     return

@@ -4,20 +4,20 @@ import { mainSessionFetch } from '../../network/main-session-fetch'
 import { cleanCloudServiceOrigin } from '../../../shared/network/cloud-service-url'
 import { collectAuthorizedDesktopReport } from './desktop-client-report'
 import type {
-  OrcaCloudCapabilities,
-  OrcaCloudOrgSummary,
-  OrcaProfileCloudSummary
+  LoftCloudCapabilities,
+  LoftCloudOrgSummary,
+  LoftProfileCloudSummary
 } from '../../../shared/loft-profiles/loft-profiles'
-import { ORCA_CLOUD_TEAM_SETTINGS } from '../../../shared/loft-profiles/loft-cloud-team-policy'
-import { orcaCloudTeamPolicySchema } from '../../../shared/loft-profiles/loft-cloud-team-policy-schema'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
-import type { OrcaCloudAuthorizationCode } from './profile-cloud-pkce'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
-import type { OrcaCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
+import { LOFT_CLOUD_TEAM_SETTINGS } from '../../../shared/loft-profiles/loft-cloud-team-policy'
+import { loftCloudTeamPolicySchema } from '../../../shared/loft-profiles/loft-cloud-team-policy-schema'
+import type { LoftCloudAuthConfig } from './profile-cloud-auth-config'
+import type { LoftCloudAuthorizationCode } from './profile-cloud-pkce'
+import type { LoftCloudSession } from '../cloud-session/profile-cloud-session-store'
+import type { LoftCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
 import { readWakeToken, wakeTokenRequest } from './profile-cloud-refresh-wake-token'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
 
-type ExchangeCodeArgs = OrcaCloudAuthorizationCode & {
+type ExchangeCodeArgs = LoftCloudAuthorizationCode & {
   localProfileId: string
   /** Asks for a wake token beside the session (the invite wake). */
   machineId?: string | null
@@ -28,9 +28,9 @@ type CreateCloudProfileArgs = {
   name?: string
 }
 
-type SelectOrgResponse = CloudSessionServerReply & { cloud: OrcaProfileCloudSummary }
+type SelectOrgResponse = CloudSessionServerReply & { cloud: LoftProfileCloudSummary }
 
-export class OrcaCloudRequestError extends Error {
+export class LoftCloudRequestError extends Error {
   // Preserve the server error discriminator so callers can distinguish business 4xx outcomes.
   constructor(
     public readonly statusCode: number,
@@ -66,8 +66,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function normalizeCapabilities(
   value: unknown,
-  previous?: OrcaCloudCapabilities
-): OrcaCloudCapabilities {
+  previous?: LoftCloudCapabilities
+): LoftCloudCapabilities {
   if (previous && value === undefined) {
     return previous
   }
@@ -80,7 +80,7 @@ function normalizeCapabilities(
     for (const [key, flag] of Object.entries(rawFlags)) {
       if (typeof flag === 'boolean') {
         flags[key] = flag
-      } else if (key === ORCA_CLOUD_TEAM_SETTINGS) {
+      } else if (key === LOFT_CLOUD_TEAM_SETTINGS) {
         validFlags = false
       }
     }
@@ -90,8 +90,8 @@ function normalizeCapabilities(
       ? cleanCloudServiceOrigin(record.consoleOrigin, false)
       : null
   const teamPolicy =
-    flags[ORCA_CLOUD_TEAM_SETTINGS] === true
-      ? orcaCloudTeamPolicySchema.safeParse(record.teamPolicy)
+    flags[LOFT_CLOUD_TEAM_SETTINGS] === true
+      ? loftCloudTeamPolicySchema.safeParse(record.teamPolicy)
       : undefined
   const receivedAt = Date.now()
   const timestamp = record.refreshedAt
@@ -110,11 +110,11 @@ function normalizeCapabilities(
   }
 }
 
-function normalizeOrganizations(value: unknown): OrcaCloudOrgSummary[] | undefined {
+function normalizeOrganizations(value: unknown): LoftCloudOrgSummary[] | undefined {
   if (!Array.isArray(value)) {
     return undefined
   }
-  const organizations: OrcaCloudOrgSummary[] = []
+  const organizations: LoftCloudOrgSummary[] = []
   for (const record of value) {
     if (!isRecord(record) || typeof record.orgId !== 'string' || typeof record.name !== 'string') {
       continue
@@ -133,7 +133,7 @@ function normalizeOrganizations(value: unknown): OrcaCloudOrgSummary[] | undefin
   return organizations
 }
 
-function normalizeCloudSummary(value: unknown): OrcaProfileCloudSummary {
+function normalizeCloudSummary(value: unknown): LoftProfileCloudSummary {
   if (!value || typeof value !== 'object') {
     throw new Error('invalid_orca_cloud_profile')
   }
@@ -154,8 +154,8 @@ function normalizeCloudSummary(value: unknown): OrcaProfileCloudSummary {
 
 function normalizeSessionResponse(
   value: unknown,
-  previous?: OrcaCloudCapabilities
-): OrcaCloudSessionExchangeResponse {
+  previous?: LoftCloudCapabilities
+): LoftCloudSessionExchangeResponse {
   if (!value || typeof value !== 'object') {
     throw new Error('invalid_orca_cloud_session')
   }
@@ -185,7 +185,7 @@ type PostJsonOptions = {
 
 // Without an explicit rejection, a rotating credential may already be spent.
 export function isAmbiguousCloudRequestFailure(error: unknown): boolean {
-  return !(error instanceof OrcaCloudRequestError)
+  return !(error instanceof LoftCloudRequestError)
 }
 
 // Proxies, CDNs and gateways answer with HTML; only the auth server's JSON carries a verdict.
@@ -219,15 +219,15 @@ async function postJson<T>(url: string, body: unknown, options?: PostJsonOptions
     signal: AbortSignal.timeout(options?.timeoutMs ?? CLOUD_REQUEST_TIMEOUT_MS)
   })
   if (!response.ok) {
-    throw new OrcaCloudRequestError(response.status, await readCloudErrorCode(response))
+    throw new LoftCloudRequestError(response.status, await readCloudErrorCode(response))
   }
   return (await response.json()) as T
 }
 
-export async function exchangeOrcaCloudAuthCode(
-  config: OrcaCloudAuthConfig,
+export async function exchangeLoftCloudAuthCode(
+  config: LoftCloudAuthConfig,
   args: ExchangeCodeArgs
-): Promise<OrcaCloudSessionExchangeResponse> {
+): Promise<LoftCloudSessionExchangeResponse> {
   return normalizeSessionResponse(
     await postJson(config.sessionEndpoint, {
       code: args.code,
@@ -241,9 +241,9 @@ export async function exchangeOrcaCloudAuthCode(
   )
 }
 
-export async function refreshOrcaCloudCapabilities(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession
+export async function refreshLoftCloudCapabilities(
+  config: LoftCloudAuthConfig,
+  session: LoftCloudSession
 ): Promise<CloudSessionServerReply> {
   const response = await postJson<{
     cloud?: unknown
@@ -258,9 +258,9 @@ export async function refreshOrcaCloudCapabilities(
 }
 
 export async function uploadDesktopReportAfterCapabilityRefresh(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession,
-  capabilities: OrcaCloudCapabilities
+  config: LoftCloudAuthConfig,
+  session: LoftCloudSession,
+  capabilities: LoftCloudCapabilities
 ): Promise<void> {
   const reportHeaders = collectAuthorizedDesktopReport(capabilities, session.identity)
   if (reportHeaders) {
@@ -273,11 +273,11 @@ export async function uploadDesktopReportAfterCapabilityRefresh(
 }
 
 /** `machineId` asks for a wake token beside the session (the invite wake). */
-export async function refreshOrcaCloudSession(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession,
+export async function refreshLoftCloudSession(
+  config: LoftCloudAuthConfig,
+  session: LoftCloudSession,
   machineId?: string | null
-): Promise<OrcaCloudSessionExchangeResponse> {
+): Promise<LoftCloudSessionExchangeResponse> {
   return normalizeSessionResponse(
     await postJson(
       config.refreshEndpoint,
@@ -288,11 +288,11 @@ export async function refreshOrcaCloudSession(
   )
 }
 
-export async function createOrcaCloudProfile(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession,
+export async function createLoftCloudProfile(
+  config: LoftCloudAuthConfig,
+  session: LoftCloudSession,
   args: CreateCloudProfileArgs
-): Promise<OrcaCloudSessionExchangeResponse> {
+): Promise<LoftCloudSessionExchangeResponse> {
   return normalizeSessionResponse(
     await postJson(
       config.profileEndpoint,
@@ -303,9 +303,9 @@ export async function createOrcaCloudProfile(
   )
 }
 
-export async function selectOrcaCloudOrg(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession,
+export async function selectLoftCloudOrg(
+  config: LoftCloudAuthConfig,
+  session: LoftCloudSession,
   orgId: string
 ): Promise<SelectOrgResponse> {
   const response = await postJson<{
@@ -320,9 +320,9 @@ export async function selectOrcaCloudOrg(
   }
 }
 
-export async function revokeOrcaCloudSession(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession
+export async function revokeLoftCloudSession(
+  config: LoftCloudAuthConfig,
+  session: LoftCloudSession
 ): Promise<void> {
   await postJson(
     config.logoutEndpoint,

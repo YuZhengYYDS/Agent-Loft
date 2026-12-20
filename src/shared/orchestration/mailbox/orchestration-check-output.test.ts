@@ -5,7 +5,7 @@ import {
 } from './orchestration-check-output'
 
 describe('formatOrchestrationCheckText reply guidance', () => {
-  const orcaItemMail: OrchestrationMessageSummary = {
+  const loftItemMail: OrchestrationMessageSummary = {
     id: 'msg_item_reply_fixture',
     delivery_contract: 'current_delivery',
     type: 'status',
@@ -15,15 +15,15 @@ describe('formatOrchestrationCheckText reply guidance', () => {
     body: 'An item changed.'
   }
   const botItemMail = {
-    ...orcaItemMail,
+    ...loftItemMail,
     from_handle: 'orca_session_id:22222222-2222-4222-8222-222222222222'
   }
   const backgroundWakeMail = {
-    ...orcaItemMail,
+    ...loftItemMail,
     from_handle: 'orca:background-tasks'
   }
   const backgroundWakeHelperMail = {
-    ...orcaItemMail,
+    ...loftItemMail,
     from_handle: 'orca-bg-wake'
   }
   const replyAction = /^\[Reply:\s+\S+\s+orchestration reply --id msg_item_reply_fixture\b/m
@@ -32,7 +32,7 @@ describe('formatOrchestrationCheckText reply guidance', () => {
 
   it('omits the raw check reply action for Orca system senders only', () => {
     expect(check(botItemMail)).toMatch(replyAction)
-    expect(check(orcaItemMail)).not.toMatch(replyAction)
+    expect(check(loftItemMail)).not.toMatch(replyAction)
     expect(check(backgroundWakeMail)).not.toMatch(replyAction)
     expect(check(backgroundWakeHelperMail)).not.toMatch(replyAction)
   })

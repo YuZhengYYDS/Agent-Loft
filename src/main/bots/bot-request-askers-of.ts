@@ -7,7 +7,7 @@ import {
   type BotRequestAsker
 } from '../../shared/bots/bot-acts-for'
 import type { BotActingTurn, BotRequestActsFor } from './bot-request-asker'
-import { typedInOrcaByPerson, typedOnAnotherDevice, type PersonSends } from './bot-typed-in-loft'
+import { typedInLoftByPerson, typedOnAnotherDevice, type PersonSends } from './bot-typed-in-loft'
 
 /** The turn's askers, and someone Orca can't name when a paired device it can't place as the owner
  *  typed in the turn, so the receiving bot never reads the request as the owner's. */
@@ -48,7 +48,7 @@ export function requestTurnAskedBy(
   // A device's message is never the owner's: with one in the turn, its stamp is read before any
   // lookup of its send; with none, the turn's read already said so of every message.
   const owner = window.some(
-    (item) => (!typedByAnother || !typedOnAnotherDevice(item)) && typedInOrcaByPerson(item, sends)
+    (item) => (!typedByAnother || !typedOnAnotherDevice(item)) && typedInLoftByPerson(item, sends)
   )
   return distinctAskers([
     ...records

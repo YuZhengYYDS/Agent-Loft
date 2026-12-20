@@ -1,5 +1,5 @@
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import { ORCA_TERMINAL_IMAGE_VIEWER_ENV } from '../../../../shared/terminal/images/terminal-image-protocol'
+import { LOFT_TERMINAL_IMAGE_VIEWER_ENV } from '../../../../shared/terminal/images/terminal-image-protocol'
 import { applyRemoteViewerClipboardEnv } from '../../../ipc/pty/host-env/remote-viewer-clipboard-env'
 
 /** Undefined viewer support means a host-local window/CLI launch; either boolean identifies a remote caller. */
@@ -16,7 +16,7 @@ export function applyRemoteViewerLaunchEnv<
   const env = {
     ...launch.env,
     AGENT_LOFT_TERMINAL_IMAGE_VIEWER: terminalImageViewerSupported ? '1' : '0',
-    [ORCA_TERMINAL_IMAGE_VIEWER_ENV]: terminalImageViewerSupported ? '1' : '0'
+    [LOFT_TERMINAL_IMAGE_VIEWER_ENV]: terminalImageViewerSupported ? '1' : '0'
   }
   applyRemoteViewerClipboardEnv(env, { launchAgent: agent, viewerIsRemote: true })
   return { ...launch, env }

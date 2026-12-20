@@ -29,7 +29,7 @@ function countedCatalog(wslLast: boolean): { catalog: never; visits: () => numbe
     endpoints: [],
     preferredEndpointId: null,
     ...(wslLast && index === HOSTS - 1
-      ? { orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
+      ? { loftdDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
       : {})
   }))
   let visits = 0

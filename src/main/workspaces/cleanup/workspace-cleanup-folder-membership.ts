@@ -1,6 +1,6 @@
 // Which worktrees one folder workspace lists, so cleanup removes them together or not at all (#44715).
 import { loadedBotGroupHomeFolderIds } from '../../bots/bot-group-runtime'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { WorkspaceCleanupRepoOverride } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
@@ -55,7 +55,7 @@ export type FolderMembershipIndex = {
 export function buildFolderMembership(
   store: RuntimeStore,
   summaries: readonly RuntimeWorktreePsSummary[],
-  runtime?: OrcaRuntimeService
+  runtime?: LoftRuntimeService
 ): FolderMembershipIndex {
   const botHomes = new Set([
     ...(store.getBots?.() ?? []).map((bot) => folderWorkspaceKey(bot.folderWorkspaceId)),

@@ -1,12 +1,12 @@
 /** orcadFence reserves a target for its managed tunnel and refuses direct relay access. Claim only empty targets; existing state requires catalog migration. */
 import type { Store } from '../../persistence/loading-store/store'
 import {
-  getManagedOrcadFenceEnvironmentId,
+  getManagedLoftdFenceEnvironmentId,
   isEphemeralRuntimeSshOwner
 } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import type {
-  OrcadMigrationBlocker,
-  OrcadMigrationPreflight
+  LoftdMigrationBlocker,
+  LoftdMigrationPreflight
 } from '../../../shared/loftd-migration/loftd-migration-preflight'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import {
@@ -27,7 +27,7 @@ type ClaimStore = DependentStateStore &
     | 'updateSshTarget'
   >
 
-export class SshTargetOrcadClaims {
+export class SshTargetLoftdClaims {
   constructor(private readonly store: ClaimStore) {}
 
   listTargets(): SshTarget[] {
@@ -38,8 +38,8 @@ export class SshTargetOrcadClaims {
   preflight(
     targetId: string,
     owner?: { environmentId: string; recorded: boolean }
-  ): OrcadMigrationPreflight {
-    const resolved = resolveOrcadPreflightTarget(this.store, targetId, owner)
+  ): LoftdMigrationPreflight {
+    const resolved = resolveLoftdPreflightTarget(this.store, targetId, owner)
     if ('result' in resolved) {
       return resolved.result
     }
@@ -60,20 +60,20 @@ export class SshTargetOrcadClaims {
       recorded: options.ownerRecorded
     }).blockers[0]
     if (blocker) {
-      throw new Error(orcadTargetBlockerMessage(targetId, blocker))
+      throw new Error(loftdTargetBlockerMessage(targetId, blocker))
     }
     const target = this.requireTarget(targetId)
-    const owned = getManagedOrcadFenceEnvironmentId(target) === environmentId
+    const owned = getManagedLoftdFenceEnvironmentId(target) === environmentId
     if (owned && target.generation && !target.managedServerRemoved) {
       return target
     }
     const claimed = this.store.updateSshTarget(targetId, {
-      orcadFence: { environmentId },
+      loftdFence: { environmentId },
       // A new claim is the user setting a server up again; lift any earlier removal hold.
       managedServerRemoved: undefined,
       generation: target.generation ?? this.store.allocateSshTargetGeneration(),
-      ...(deployName && !target.orcadProvisioning
-        ? { orcadProvisioning: { requestId: environmentId, name: deployName } }
+      ...(deployName && !target.loftdProvisioning
+        ? { loftdProvisioning: { requestId: environmentId, name: deployName } }
         : {})
     })
     if (!claimed) {
@@ -104,14 +104,14 @@ export class SshTargetOrcadClaims {
     const holder = targetHolder(target)
     if (holder && !(holder.kind === 'managed-server' && holder.environmentId === environmentId)) {
       throw new Error(
-        orcadTargetBlockerMessage(targetId, {
+        loftdTargetBlockerMessage(targetId, {
           code: 'orcad_migration_target_owned',
           category: 'exclusive-ownership',
           holder
         })
       )
     }
-    const fenced = this.store.updateSshTarget(targetId, { orcadFence: { environmentId } })
+    const fenced = this.store.updateSshTarget(targetId, { loftdFence: { environmentId } })
     if (!fenced) {
       throw new Error(`SSH target "${targetId}" disappeared while it was being fenced.`)
     }
@@ -120,12 +120,12 @@ export class SshTargetOrcadClaims {
 
   release(targetId: string, environmentId: string): SshTarget | null {
     const target = this.store.getSshTarget(targetId)
-    if (!target || getManagedOrcadFenceEnvironmentId(target) !== environmentId) {
+    if (!target || getManagedLoftdFenceEnvironmentId(target) !== environmentId) {
       return null
     }
     return this.store.updateSshTarget(targetId, {
-      orcadFence: undefined,
-      orcadProvisioning: undefined
+      loftdFence: undefined,
+      loftdProvisioning: undefined
     })
   }
 
@@ -135,9 +135,9 @@ export class SshTargetOrcadClaims {
     if (!target) {
       return null
     }
-    const owned = getManagedOrcadFenceEnvironmentId(target) === environmentId
+    const owned = getManagedLoftdFenceEnvironmentId(target) === environmentId
     return this.store.updateSshTarget(targetId, {
-      ...(owned ? { orcadFence: undefined, orcadProvisioning: undefined } : {}),
+      ...(owned ? { loftdFence: undefined, loftdProvisioning: undefined } : {}),
       managedServerRemoved: { removedAt: new Date().toISOString() }
     })
   }
@@ -157,11 +157,11 @@ export class SshTargetOrcadClaims {
 }
 
 /** An own fence requires a durable owner record for both claim and export preflight. */
-export function resolveOrcadPreflightTarget(
+export function resolveLoftdPreflightTarget(
   store: Pick<Store, 'getSshTarget'>,
   targetId: string,
   owner?: { environmentId: string; recorded: boolean }
-): { result: OrcadMigrationPreflight } | { target: SshTarget } {
+): { result: LoftdMigrationPreflight } | { target: SshTarget } {
   const target = store.getSshTarget(targetId)
   if (!target) {
     return {
@@ -173,7 +173,7 @@ export function resolveOrcadPreflightTarget(
       }
     }
   }
-  if (!owner || getManagedOrcadFenceEnvironmentId(target) !== owner.environmentId) {
+  if (!owner || getManagedLoftdFenceEnvironmentId(target) !== owner.environmentId) {
     return { target }
   }
   return {
@@ -188,7 +188,7 @@ export function resolveOrcadPreflightTarget(
   }
 }
 
-function collectEmptyTargetBlockers(store: ClaimStore, target: SshTarget): OrcadMigrationBlocker[] {
+function collectEmptyTargetBlockers(store: ClaimStore, target: SshTarget): LoftdMigrationBlocker[] {
   return [
     ...collectTargetCatalogBlockers(store, target),
     ...collectDependentStateBlockers(store, target.id)
@@ -198,8 +198,8 @@ function collectEmptyTargetBlockers(store: ClaimStore, target: SshTarget): Orcad
 export function collectTargetCatalogBlockers(
   store: Pick<Store, 'getFolderWorkspaces' | 'getRepos'>,
   target: SshTarget
-): OrcadMigrationBlocker[] {
-  const blockers: OrcadMigrationBlocker[] = []
+): LoftdMigrationBlocker[] {
+  const blockers: LoftdMigrationBlocker[] = []
   const holder = targetHolder(target)
   if (holder) {
     blockers.push({ code: 'orcad_migration_target_owned', category: 'exclusive-ownership', holder })
@@ -239,18 +239,18 @@ export function collectTargetCatalogBlockers(
 /** Who holds the target exclusively: a managed Orca server, or an unmigrated legacy owner. */
 function targetHolder(
   target: SshTarget
-): Extract<OrcadMigrationBlocker, { code: 'orcad_migration_target_owned' }>['holder'] | null {
+): Extract<LoftdMigrationBlocker, { code: 'orcad_migration_target_owned' }>['holder'] | null {
   // Why: a recipe VM's runtime owns when the host is created and destroyed, not which server runs it.
   if (target.owner && !isEphemeralRuntimeSshOwner(target.owner)) {
     return { kind: 'runtime', runtimeId: target.owner.runtimeId }
   }
-  const environmentId = getManagedOrcadFenceEnvironmentId(target)
+  const environmentId = getManagedLoftdFenceEnvironmentId(target)
   return environmentId ? { kind: 'managed-server', environmentId } : null
 }
 
-export function orcadTargetBlockerMessage(
+export function loftdTargetBlockerMessage(
   targetId: string,
-  blocker: OrcadMigrationBlocker
+  blocker: LoftdMigrationBlocker
 ): string {
   switch (blocker.code) {
     case 'orcad_migration_target_not_found':

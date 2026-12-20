@@ -1,28 +1,28 @@
 // Stop waking a managed orcad that keeps dying; an explicit Connect re-arms automatic starts.
-import { OrcadUnexpectedExitSchema } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-unexpected-exit'
+import { LoftdUnexpectedExitSchema } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-unexpected-exit'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
-import type { OrcadHealth } from '../../loftd/diagnostics/loftd-health'
+import type { LoftdHealth } from '../../loftd/diagnostics/loftd-health'
 import {
-  isOrcadLaunchFailure,
-  orcadLaunchFailureRanProcess
+  isLoftdLaunchFailure,
+  loftdLaunchFailureRanProcess
 } from '../activation/loftd-launch-failure'
-import { orcadSlotDir, type OrcadSlotOptions } from '../activation/loftd-recovery-slot'
+import { loftdSlotDir, type LoftdSlotOptions } from '../activation/loftd-recovery-slot'
 import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
-import { execOrcadRemote } from '../install/loftd-remote-runtime-control'
-import { readOrcadActivationRecord } from '../activation/loftd-activation-record-store'
+import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
+import { readLoftdActivationRecord } from '../activation/loftd-activation-record-store'
 import { ORCAD_LOG_FILENAME } from '../install/loftd-remote-host-support'
-import { withOrcadLogTail } from '../install/loftd-remote-log-tail'
-import { readOrcadRemoteInstanceLock } from '../install/loftd-remote-record-file'
-import { MAX_ORCAD_LOCK_BYTES } from '../../loftd/instance-lock/loftd-instance-lock-reclaim'
-import { ManagedOrcadEventWindow } from './loftd-managed-event-window'
-import { wakeStoppedManagedOrcad } from './loftd-managed-wake'
+import { withLoftdLogTail } from '../install/loftd-remote-log-tail'
+import { readLoftdRemoteInstanceLock } from '../install/loftd-remote-record-file'
+import { MAX_LOFTD_LOCK_BYTES } from '../../loftd/instance-lock/loftd-instance-lock-reclaim'
+import { ManagedLoftdEventWindow } from './loftd-managed-event-window'
+import { wakeStoppedManagedLoftd } from './loftd-managed-wake'
 
 export const MAX_FAILED_RUNS_PER_WINDOW = 3
 export const FAILED_RUN_WINDOW_MS = 10 * 60_000
 
 /** Counts starts that failed and runs the next orcad proved ended uncleanly; holds until reconnect. */
-export class ManagedOrcadCrashLoopBrake {
-  private readonly failures: ManagedOrcadEventWindow
+export class ManagedLoftdCrashLoopBrake {
+  private readonly failures: ManagedLoftdEventWindow
   /** Engaged hosts, with the reason once read from the host. */
   private readonly engagedHosts = new Map<string, string | null>()
   /** A failed start already counted; the next orcad's report of it must not count twice. */
@@ -36,7 +36,7 @@ export class ManagedOrcadCrashLoopBrake {
   private readonly engagedAt = new Map<string, number>()
 
   constructor(private readonly now: () => number = () => Date.now()) {
-    this.failures = new ManagedOrcadEventWindow(FAILED_RUN_WINDOW_MS, now)
+    this.failures = new ManagedLoftdEventWindow(FAILED_RUN_WINDOW_MS, now)
   }
 
   resetEpoch(environmentId: string): number {
@@ -44,14 +44,14 @@ export class ManagedOrcadCrashLoopBrake {
   }
 
   /** Older orcad builds omit the report, so they are never braked. */
-  noteStarted(environmentId: string, epoch: number, health: OrcadHealth | undefined): void {
+  noteStarted(environmentId: string, epoch: number, health: LoftdHealth | undefined): void {
     if (epoch !== this.resetEpoch(environmentId)) {
       return
     }
     const alreadyCounted = this.countedFailedStarts.delete(environmentId)
     if (
       !alreadyCounted &&
-      OrcadUnexpectedExitSchema.safeParse(health?.previousUnexpectedExit).success
+      LoftdUnexpectedExitSchema.safeParse(health?.previousUnexpectedExit).success
     ) {
       this.record(environmentId)
       if (this.engaged(environmentId)) {
@@ -64,7 +64,7 @@ export class ManagedOrcadCrashLoopBrake {
     if (epoch !== this.resetEpoch(environmentId)) {
       return
     }
-    if (orcadLaunchFailureRanProcess(failure)) {
+    if (loftdLaunchFailureRanProcess(failure)) {
       this.countedFailedStarts.add(environmentId)
     }
     const reason = failure.message
@@ -140,33 +140,33 @@ export class ManagedOrcadCrashLoopBrake {
 /** Seconds come from the host's own clock, so desktop clock skew never enters the comparison. */
 type MachineBoot = { bootId: string; machine: string; bootedAt: number; readAt: number }
 
-const brake = new ManagedOrcadCrashLoopBrake()
+const brake = new ManagedLoftdCrashLoopBrake()
 
 /** A braked host's refusal; it reports the server, never a failed update or action. */
-export class OrcadCrashLoopError extends RemoteRuntimeClientError {
+export class LoftdCrashLoopError extends RemoteRuntimeClientError {
   constructor(detail: string) {
     super('runtime_unavailable', detail)
     this.name = 'OrcadCrashLoopError'
   }
 }
 
-export function getManagedOrcadCrashLoopBrake(): ManagedOrcadCrashLoopBrake {
+export function getManagedLoftdCrashLoopBrake(): ManagedLoftdCrashLoopBrake {
   return brake
 }
 
-type ManagedOrcadSlot = OrcadSlotOptions
+type ManagedLoftdSlot = LoftdSlotOptions
 
 type BrakedWake =
-  | Exclude<Awaited<ReturnType<typeof wakeStoppedManagedOrcad>>, { outcome: 'launch-refused' }>
+  | Exclude<Awaited<ReturnType<typeof wakeStoppedManagedLoftd>>, { outcome: 'launch-refused' }>
   | { outcome: 'crash-loop'; detail: string }
 
 const wakes = new Map<string, Promise<unknown>>()
 
 /** Every automatic wake of a managed orcad goes through here so the brake sees each start. */
-export function wakeManagedOrcadUnlessCrashLooping(
+export function wakeManagedLoftdUnlessCrashLooping(
   environmentId: string,
   hostLabel: string,
-  slot: ManagedOrcadSlot,
+  slot: ManagedLoftdSlot,
   onStarting?: () => void
 ): Promise<BrakedWake> {
   // Queued wakes must see the failure an earlier wake just recorded; the epoch is the caller's.
@@ -191,7 +191,7 @@ async function wakeUnlessEngaged(
   environmentId: string,
   epoch: number,
   hostLabel: string,
-  slot: ManagedOrcadSlot,
+  slot: ManagedLoftdSlot,
   onStarting?: () => void
 ): Promise<BrakedWake> {
   if (brake.engaged(environmentId) && (await latchedRunEndedWithoutCrash(environmentId, slot))) {
@@ -201,7 +201,7 @@ async function wakeUnlessEngaged(
   }
   try {
     // The brake refuses only a new launch, at the decision itself; live servers are reported as they are.
-    const wake = await wakeStoppedManagedOrcad(
+    const wake = await wakeStoppedManagedLoftd(
       slot,
       onStarting,
       () => !brake.engaged(environmentId)
@@ -222,7 +222,7 @@ async function wakeUnlessEngaged(
     return wake
   } catch (error) {
     // A host-policy refusal is not counted: nothing ran, and its own message says what to change.
-    if (isOrcadLaunchFailure(error)) {
+    if (isLoftdLaunchFailure(error)) {
       brake.noteFailedStart(environmentId, epoch, error)
       await recordLatchedBoot(environmentId, slot)
     }
@@ -231,19 +231,19 @@ async function wakeUnlessEngaged(
 }
 
 /** Taken as the brake engages, so a later boot of the same machine proves the loop's runs ended. */
-async function recordLatchedBoot(environmentId: string, slot: ManagedOrcadSlot): Promise<void> {
+async function recordLatchedBoot(environmentId: string, slot: ManagedLoftdSlot): Promise<void> {
   if (brake.engaged(environmentId) && brake.latchedBootOf(environmentId) === undefined) {
     brake.setLatchedBoot(environmentId, await readMachineBoot(slot))
   }
 }
 
 /** Linux only; null elsewhere or when any part is missing. */
-async function readMachineBoot(slot: ManagedOrcadSlot): Promise<MachineBoot | null> {
+async function readMachineBoot(slot: ManagedLoftdSlot): Promise<MachineBoot | null> {
   if (isWindowsRemoteHost(slot.host)) {
     return null
   }
   try {
-    const lines = (await execOrcadRemote(slot, ORCAD_MACHINE_BOOT_COMMAND)).trim().split('\n')
+    const lines = (await execLoftdRemote(slot, ORCAD_MACHINE_BOOT_COMMAND)).trim().split('\n')
     const [bootId, hostname, machineId, bootedAt, readAt] = lines.map((line) => line.trim())
     const seconds = (value: string | undefined): number | null =>
       value && /^\d+$/.test(value) ? Number(value) : null
@@ -270,7 +270,7 @@ export const ORCAD_MACHINE_BOOT_COMMAND =
  */
 async function latchedRunEndedWithoutCrash(
   environmentId: string,
-  slot: ManagedOrcadSlot
+  slot: ManagedLoftdSlot
 ): Promise<boolean> {
   const latched = brake.latchedBootOf(environmentId)
   if (latched) {
@@ -289,7 +289,7 @@ async function latchedRunEndedWithoutCrash(
     return false
   }
   try {
-    const lock = await readOrcadRemoteInstanceLock(slot, slot.userDataDir, MAX_ORCAD_LOCK_BYTES)
+    const lock = await readLoftdRemoteInstanceLock(slot, slot.userDataDir, MAX_LOFTD_LOCK_BYTES)
     return lock.read.state === 'absent'
   } catch {
     // Unreadable proves nothing; stay braked.
@@ -300,7 +300,7 @@ async function latchedRunEndedWithoutCrash(
 async function crashLoopDetail(
   environmentId: string,
   hostLabel: string,
-  slot: ManagedOrcadSlot
+  slot: ManagedLoftdSlot
 ): Promise<string> {
   const known = brake.detail(environmentId)
   if (known) {
@@ -313,15 +313,15 @@ async function crashLoopDetail(
     crashLoopMessage(hostLabel, `the active server's ${ORCAD_LOG_FILENAME}`)
   )
   try {
-    const active = (await readOrcadActivationRecord(slot)).active
+    const active = (await readLoftdActivationRecord(slot)).active
     if (active) {
-      const slotDir = orcadSlotDir(slot, active)
+      const slotDir = loftdSlotDir(slot, active)
       const message = crashLoopMessage(
         hostLabel,
         joinRemotePath(slot.host, slotDir, ORCAD_LOG_FILENAME)
       )
       // The log is appended across launches, so its tail still holds the last run's error.
-      detail = await withOrcadLogTail(slot, slotDir, withLastFailure(message))
+      detail = await withLoftdLogTail(slot, slotDir, withLastFailure(message))
     }
   } catch (error) {
     console.warn(`[ssh] Could not read the managed Orca server's log on ${hostLabel}:`, error)

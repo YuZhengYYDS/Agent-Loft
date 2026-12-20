@@ -1,4 +1,4 @@
-import { startOrcadEventLoopWatchdog } from '../loftd/diagnostics/loftd-event-loop-watchdog'
+import { startLoftdEventLoopWatchdog } from '../loftd/diagnostics/loftd-event-loop-watchdog'
 
 export type BackendServiceCleanup = (state: { failed: boolean }) => void | Promise<void>
 
@@ -46,7 +46,7 @@ export async function activateBackendServices<T>(options: {
   activate: (registerCleanup: (cleanup: BackendServiceCleanup) => void) => Promise<T>
 }): Promise<T> {
   if (options.watchdog !== false) {
-    const watchdog = startOrcadEventLoopWatchdog({ supervised: options.supervised })
+    const watchdog = startLoftdEventLoopWatchdog({ supervised: options.supervised })
     options.registerCleanup(() => watchdog?.stop())
   }
   return options.activate(options.registerCleanup)

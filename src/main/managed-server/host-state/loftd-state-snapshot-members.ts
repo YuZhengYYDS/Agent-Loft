@@ -3,7 +3,7 @@ import {
   LEGACY_DATA_FILE
 } from '../../../shared/legacy/orca-persisted-names'
 /** Only rollback-owned state: omit regenerable data and state owned by surviving processes. */
-export const ORCAD_SNAPSHOT_MEMBERS = [
+export const LOFTD_SNAPSHOT_MEMBERS = [
   'agent-loft-profile-index.json',
   // Legacy layouts still supply migration input.
   LEGACY_DATA_FILE,
@@ -13,7 +13,7 @@ export const ORCAD_SNAPSHOT_MEMBERS = [
 ] as const
 
 /** Live daemon ownership and regenerable logs must survive restore untouched. */
-export const ORCAD_SNAPSHOT_EXCLUDED = ['daemon', 'logs'] as const
+export const LOFTD_SNAPSHOT_EXCLUDED = ['daemon', 'logs'] as const
 
 export const ORCAD_STATE_RESTORE_STAGE_DIRNAME = '.orcad-state-restore-stage'
 
@@ -28,6 +28,6 @@ export const ORCAD_STATE_MUTATION_BUSY = 'STATE_MUTATION_BUSY'
 export const ORCAD_STATE_MUTATION_DEADLINE = 'STATE_MUTATION_DEADLINE'
 
 /** Windows uses a directory snapshot instead of POSIX state.tar. */
-export const ORCAD_WINDOWS_SNAPSHOT_STATE_DIRNAME = 'state'
+export const LOFTD_WINDOWS_SNAPSHOT_STATE_DIRNAME = 'state'
 
 export const ORCAD_SNAPSHOT_FAILURE = 'SNAPSHOT_FAILURE'

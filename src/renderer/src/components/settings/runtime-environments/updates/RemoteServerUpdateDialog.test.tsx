@@ -221,7 +221,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
   expect(
     getRemoteServerManualUpdateHelp(
       manualEntry({
-        isLinuxOrcad: true,
+        isLinuxLoftd: true,
         support: {
           installMode: 'unsupported-headless-serve',
           automatic: false,
@@ -236,7 +236,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
   // Supervised-but-ineligible Linux orcad (arm64, Bun, AppImage): keeps Node server copy, no tip, no apt/dnf, no "Remote updates are off:".
   const manualOnlyText = getRemoteServerManualUpdateHelp(
     manualEntry({
-      isLinuxOrcad: true,
+      isLinuxLoftd: true,
       support: {
         installMode: 'unsupported-headless-serve',
         automatic: false,
@@ -254,7 +254,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
   // Unsupervised Linux orcad: keeps headless serve copy, no tip, no "Remote updates are off:".
   const unsupText = getRemoteServerManualUpdateHelp(
     manualEntry({
-      isLinuxOrcad: true,
+      isLinuxLoftd: true,
       support: {
         installMode: 'unsupported-headless-serve',
         automatic: false,
@@ -268,7 +268,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
   // Electron server whose updater has not started: keeps Electron copy, no tip.
   const electronText = getRemoteServerManualUpdateHelp(
     manualEntry({
-      isLinuxOrcad: false,
+      isLinuxLoftd: false,
       support: {
         installMode: 'interactive',
         automatic: false,
@@ -282,7 +282,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
   // System package (deb/rpm): keeps system package copy without prefix.
   const pkgText = getRemoteServerManualUpdateHelp(
     manualEntry({
-      isLinuxOrcad: false,
+      isLinuxLoftd: false,
       support: {
         installMode: 'interactive',
         automatic: false,
@@ -294,7 +294,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
   expect(pkgText).not.toContain('Remote updates are off')
 
   // Legacy server with null support: keeps legacy copy, no tip.
-  expect(getRemoteServerManualUpdateHelp(manualEntry({ isLinuxOrcad: true, support: null }))).toBe(
+  expect(getRemoteServerManualUpdateHelp(manualEntry({ isLinuxLoftd: true, support: null }))).toBe(
     'Update Orca on the server host.'
   )
 })

@@ -1,5 +1,5 @@
 import { stat } from 'node:fs/promises'
-import type { OrcaChatHistoryDiskUsage } from '../../../../shared/workspace-cleanup/loft-chat-history-disk-usage'
+import type { LoftChatHistoryDiskUsage } from '../../../../shared/workspace-cleanup/loft-chat-history-disk-usage'
 import {
   journalDatabasePath,
   journalDomainDatabasePath
@@ -31,9 +31,9 @@ async function measureDatabaseFiles(dbPath: string): Promise<number | null> {
 }
 
 /** O(1) async stat of the active chat journal and its WAL; never opens or locks SQLite. */
-export async function readOrcaChatHistoryDiskUsage(
+export async function readLoftChatHistoryDiskUsage(
   stateDirectory: string
-): Promise<OrcaChatHistoryDiskUsage> {
+): Promise<LoftChatHistoryDiskUsage> {
   const domainBytes = await measureDatabaseFiles(journalDomainDatabasePath(stateDirectory))
   if (domainBytes !== null) {
     return { bytes: domainBytes }

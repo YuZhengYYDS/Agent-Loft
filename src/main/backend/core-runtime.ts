@@ -1,11 +1,11 @@
 import type { BackendTerminalIpcHost } from './backend-terminal-ipc-host'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { startOrcadWithHost } from '../loftd/host-lifecycle/loftd-lifecycle'
-import type { OrcadHandle, OrcadOptions } from '../loftd/serve-startup/loftd-start-contract'
+import { startLoftdWithHost } from '../loftd/host-lifecycle/loftd-lifecycle'
+import type { LoftdHandle, LoftdOptions } from '../loftd/serve-startup/loftd-start-contract'
 import type { AutomationService } from '../automations/automation-service'
 import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { StatsCollector } from '../stats/collector'
 import { activateBackendServices, type BackendServiceCleanup } from './service-composition'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
@@ -20,11 +20,11 @@ export type BackendCoreHost = {
   desktopTerminal?: BackendTerminalIpcHost['desktopTerminal']
   userDataPath: string
   supervised: boolean
-  options: OrcadOptions
+  options: LoftdOptions
   agentHookEnv?: 'development' | 'production'
   agentHookEndpointNamespace?: string
   installDesktopAgentStatusPublisher?(
-    runtime: OrcaRuntimeService,
+    runtime: LoftRuntimeService,
     agentHookServer: AgentHookServer,
     registerCleanup: (cleanup: BackendServiceCleanup) => void
   ): void
@@ -34,17 +34,17 @@ export type BackendCoreHost = {
   runQuitHandlers(): void
   onProgress?(stage: string): void
   exposeRuntime?(
-    runtime: OrcaRuntimeService,
+    runtime: LoftRuntimeService,
     store: Store,
     services: BackendExposedCoreServices
   ): void
 }
 
-export async function startBackendCore(host: BackendCoreHost): Promise<OrcadHandle> {
+export async function startBackendCore(host: BackendCoreHost): Promise<LoftdHandle> {
   const { userDataPath } = host
   let closeObservability = (): Promise<void> => Promise.resolve()
   const profileShutdown = new BackendCoreProfileShutdown()
-  const { readiness, instance, stop } = await startOrcadWithHost(
+  const { readiness, instance, stop } = await startLoftdWithHost(
     userDataPath,
     (registerCleanup) =>
       activateBackendServices({

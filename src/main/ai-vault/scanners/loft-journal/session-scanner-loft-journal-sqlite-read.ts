@@ -3,7 +3,7 @@ import {
   isAiVaultAgent,
   type AiVaultSession
 } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import { buildOrcaJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
+import { buildLoftJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
 import { extractString } from '../../../../shared/text/trimmed-string'
 import { timedSqliteStatement } from '../../../native-chat/agent-session-journal/journal-read-snapshot-span'
 import type SyncDatabase from '../../../sqlite/sync-database'
@@ -21,7 +21,7 @@ import { extractFullFirstUserPromptText } from '../../prompts/session-scanner-fi
 import { readOpenCodeDatabase } from '../opencode/sqlite/session-scanner-opencode-sqlite-open'
 import type { DecodedSessionMessage } from '../../transcripts/session-decoded-message'
 import { NO_TRANSCRIPT_MESSAGES } from '../../transcripts/session-transcript-consumers'
-import { resolveOrcaJournalRecordCwd } from './loft-journal-sqlite-protocol'
+import { resolveLoftJournalRecordCwd } from './loft-journal-sqlite-protocol'
 import { decodeStoredJournalMessage } from './session-scanner-loft-journal-message-decode'
 
 const PREVIEW_TURNS = 12
@@ -30,16 +30,16 @@ export const VISIBLE_MESSAGE_WHERE =
 const CONTEXT_CLEAR_FLOOR_SQL =
   'SELECT MAX(sequence) AS sequence FROM journal_items WHERE session_id = ? AND epoch = ? AND hidden = 0 AND context_clear = 1'
 
-export type OrcaJournalReadArgs = {
+export type LoftJournalReadArgs = {
   dbPath: string
-  orcaSessionId: string
+  loftSessionId: string
   platform: NodeJS.Platform
   fullFirstUserPrompt?: boolean
   folderWorkspacePathsById?: Readonly<Record<string, string>>
   onSnapshot?: (durationMs: number) => void
 }
 
-type OrcaJournalHeader = {
+type LoftJournalHeader = {
   provider: AiVaultSession['agent']
   epoch: string
   headerLastSequence: number
@@ -64,10 +64,10 @@ function decodedTextParts(message: DecodedSessionMessage): string[] {
   return message.blocks.flatMap((block) => (block.kind === 'text' ? [block.text] : []))
 }
 
-function readOrcaJournalHeader(
+function readLoftJournalHeader(
   db: SyncDatabase,
-  args: Pick<OrcaJournalReadArgs, 'orcaSessionId' | 'folderWorkspacePathsById' | 'onSnapshot'>
-): OrcaJournalHeader | null {
+  args: Pick<LoftJournalReadArgs, 'loftSessionId' | 'folderWorkspacePathsById' | 'onSnapshot'>
+): LoftJournalHeader | null {
   if (
     !tableExists(db, 'agent_session_records') ||
     !tableExists(db, 'journal_chat_state') ||
@@ -88,7 +88,7 @@ function readOrcaJournalHeader(
            JOIN journal_chat_state AS c ON c.session_id = r.session_id
            WHERE r.session_id = ? AND c.epoch IS NOT NULL ${forgottenFilter}`
         )
-        .get(args.orcaSessionId)
+        .get(args.loftSessionId)
     )
   )
   const recordJson = header ? extractString(header.record_json) : null
@@ -120,7 +120,7 @@ function readOrcaJournalHeader(
     provider,
     epoch,
     headerLastSequence: Math.max(0, Number(header.last_sequence ?? 0)),
-    cwd: resolveOrcaJournalRecordCwd(
+    cwd: resolveLoftJournalRecordCwd(
       extractString(parsedRecord.launchDirectory),
       location ? extractString(location.workspaceId) : null,
       location ? extractString(location.workspaceKind) : null,
@@ -130,12 +130,12 @@ function readOrcaJournalHeader(
     conversationName: extractString(parsedRecord.conversationName),
     createdAt,
     mtimeMs,
-    nativeId: extractString(header.adopted_native_id) ?? args.orcaSessionId
+    nativeId: extractString(header.adopted_native_id) ?? args.loftSessionId
   }
 }
 
-export type OrcaJournalVisibleMessages = {
-  header: OrcaJournalHeader
+export type LoftJournalVisibleMessages = {
+  header: LoftJournalHeader
   contextFloor: number | null
   floorClause: string
   floorParams: readonly number[]
@@ -143,15 +143,15 @@ export type OrcaJournalVisibleMessages = {
 }
 
 /** Visible messages after the latest /clear; null when the chat has none. */
-export function readOrcaJournalVisibleMessages(
+export function readLoftJournalVisibleMessages(
   db: SyncDatabase,
-  args: Pick<OrcaJournalReadArgs, 'orcaSessionId' | 'folderWorkspacePathsById' | 'onSnapshot'>
-): OrcaJournalVisibleMessages | null {
-  const header = readOrcaJournalHeader(db, args)
+  args: Pick<LoftJournalReadArgs, 'loftSessionId' | 'folderWorkspacePathsById' | 'onSnapshot'>
+): LoftJournalVisibleMessages | null {
+  const header = readLoftJournalHeader(db, args)
   if (!header) {
     return null
   }
-  const contextFloor = latestContextClearSequence(db, args.orcaSessionId, header.epoch)
+  const contextFloor = latestContextClearSequence(db, args.loftSessionId, header.epoch)
   const floorClause = contextFloor === null ? '' : ' AND sequence > ?'
   const floorParams: readonly number[] = contextFloor === null ? [] : [contextFloor]
   const countRow = asRecord(
@@ -160,7 +160,7 @@ export function readOrcaJournalVisibleMessages(
         .prepare(
           `SELECT COUNT(*) AS n FROM journal_items WHERE ${VISIBLE_MESSAGE_WHERE}${floorClause}`
         )
-        .get(args.orcaSessionId, header.epoch, ...floorParams)
+        .get(args.loftSessionId, header.epoch, ...floorParams)
     )
   )
   const messageCount = Number(countRow?.n ?? 0)
@@ -181,7 +181,7 @@ export function buildTailSeqColumn(hasTailTable: boolean): string {
 export function buildRowDecoder(
   db: SyncDatabase,
   hasTailTable: boolean,
-  orcaSessionId: string,
+  loftSessionId: string,
   epoch: string
 ): (row: Record<string, unknown> | null) => DecodedSessionMessage | null {
   return (row) => {
@@ -192,14 +192,14 @@ export function buildRowDecoder(
       hasTailTable && row.tail_seq === null && typeof row.item_id === 'string'
         ? { ...row, no_tail_id: row.item_id }
         : row
-    return decodeStoredJournalMessage(db, hasTailTable, orcaSessionId, epoch, normalized)
+    return decodeStoredJournalMessage(db, hasTailTable, loftSessionId, epoch, normalized)
   }
 }
 
 export function populatePreviewMetadata(args: {
   db: SyncDatabase
-  orcaSessionId: string
-  visible: OrcaJournalVisibleMessages
+  loftSessionId: string
+  visible: LoftJournalVisibleMessages
   projection: string
   fullFirstUserPrompt: boolean
   accumulator: ReturnType<typeof createAccumulator>
@@ -217,7 +217,7 @@ export function populatePreviewMetadata(args: {
              AND kind = 'message' AND message_role = 'user'${floorClause}
            ORDER BY sequence ASC, sequence_index ASC, ordinal ASC LIMIT 5`
         )
-        .all(args.orcaSessionId, header.epoch, ...floorParams)
+        .all(args.loftSessionId, header.epoch, ...floorParams)
     )
     let promptCaptured = !args.fullFirstUserPrompt
     for (const row of userRows) {
@@ -243,7 +243,7 @@ export function populatePreviewMetadata(args: {
         `SELECT ${args.projection} FROM journal_items WHERE ${VISIBLE_MESSAGE_WHERE}${floorClause}
          ORDER BY sequence DESC, sequence_index DESC, ordinal DESC LIMIT ?`
       )
-      .all(args.orcaSessionId, header.epoch, ...floorParams, PREVIEW_TURNS)
+      .all(args.loftSessionId, header.epoch, ...floorParams, PREVIEW_TURNS)
   )
   if (messageCount > tailRows.length) {
     accumulator.previewMessagesTruncated = true
@@ -257,13 +257,13 @@ export function populatePreviewMetadata(args: {
 }
 
 export function createJournalAccumulator(
-  args: Pick<OrcaJournalReadArgs, 'dbPath' | 'orcaSessionId'>,
-  header: OrcaJournalHeader
+  args: Pick<LoftJournalReadArgs, 'dbPath' | 'loftSessionId'>,
+  header: LoftJournalHeader
 ): ReturnType<typeof createAccumulator> {
   const accumulator = createAccumulator({
     agent: header.provider,
     file: {
-      path: buildOrcaJournalSessionPath(args.dbPath, args.orcaSessionId),
+      path: buildLoftJournalSessionPath(args.dbPath, args.loftSessionId),
       mtimeMs: header.mtimeMs,
       modifiedAt: new Date(header.mtimeMs).toISOString(),
       revision: header.headerLastSequence
@@ -279,14 +279,14 @@ export function createJournalAccumulator(
   return accumulator
 }
 
-export function parseOrcaJournalSqliteSession(args: OrcaJournalReadArgs): AiVaultSession | null {
+export function parseLoftJournalSqliteSession(args: LoftJournalReadArgs): AiVaultSession | null {
   if (!existsSync(args.dbPath)) {
     return null
   }
   return readOpenCodeDatabase({
     dbPath: args.dbPath,
     read: (db) => {
-      const visible = readOrcaJournalVisibleMessages(db, args)
+      const visible = readLoftJournalVisibleMessages(db, args)
       if (!visible) {
         return null
       }
@@ -295,10 +295,10 @@ export function parseOrcaJournalSqliteSession(args: OrcaJournalReadArgs): AiVaul
       accumulator.messageCount = messageCount
       const hasTailTable = tableExists(db, 'journal_text_tail')
       const projection = `item_id, payload_json${buildTailSeqColumn(hasTailTable)}`
-      const decodeRow = buildRowDecoder(db, hasTailTable, args.orcaSessionId, header.epoch)
+      const decodeRow = buildRowDecoder(db, hasTailTable, args.loftSessionId, header.epoch)
       populatePreviewMetadata({
         db,
-        orcaSessionId: args.orcaSessionId,
+        loftSessionId: args.loftSessionId,
         visible,
         projection,
         fullFirstUserPrompt: args.fullFirstUserPrompt === true,

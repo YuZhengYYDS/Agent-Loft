@@ -35,7 +35,7 @@ import { startPRWatchRuntime } from '../lifecycle/pr-watch-runtime'
 import { workerDockFailureSink } from '../../orchestration/dock/worker-dock-provider-failures'
 import { workerDockSourceOfSession } from '../../orchestration/dock/worker-dock-source'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/antigravity-chat-can-switch-account'
 import { acpAutoVersionFallbackAllowed } from '../../../acp/launch/acp-launch-registry'
@@ -94,11 +94,11 @@ export type RuntimeStructuredAgentSessionHostBootstrapContext = {
   ) => ReturnType<NonNullable<StructuredHostDeps['readWorkerDockPresence']>>
   refreshStructuredConversationTabTitle: NonNullable<NamingRuntime['retitleOpenTab']>
   structuredAgentCatalogDependencies: () => ReturnType<
-    OrcaRuntimeService['structuredAgentCatalogDependencies']
+    LoftRuntimeService['structuredAgentCatalogDependencies']
   >
   botStructuredSessionHostDeps: (
     requireStore: () => RuntimeStore
-  ) => ReturnType<OrcaRuntimeService['botStructuredSessionHostDeps']>
+  ) => ReturnType<LoftRuntimeService['botStructuredSessionHostDeps']>
   usageLimitAutoContinueHostDeps: () => StructuredHostDeps['usageLimitAutoContinue']
   resolveStructuredAgentLaunchAccountHome: NonNullable<StructuredHostDeps['launchAccountHome']>
   resolveStructuredAgentSwitchAccountHome: NonNullable<
@@ -126,7 +126,7 @@ export type RuntimeStructuredAgentSessionHostBootstrapContext = {
   onStructuredSessionTabHidden: NonNullable<StructuredHostDeps['onSessionTabHidden']>
   structuredChatMailOwed: NonNullable<StructuredHostDeps['queuedAgentMessageOwed']>
   assertStructuredChatAcquireAdmissible: NonNullable<StructuredHostDeps['assertNoTerminalWriter']>
-  botAttentionDeliveryDeps: () => ReturnType<OrcaRuntimeService['botAttentionDeliveryDeps']>
+  botAttentionDeliveryDeps: () => ReturnType<LoftRuntimeService['botAttentionDeliveryDeps']>
   readOrchestrationForPaneKey: NonNullable<StructuredAttentionDeps['readOrchestration']>
   dispatchMobileNotification: StructuredAttentionDeps['dispatch']
   reconcileStructuredPromptAttention: StructuredAttentionDeps['reconcile']

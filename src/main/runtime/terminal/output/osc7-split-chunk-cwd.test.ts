@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { TerminalOscCwdTitleScanner } from '../../../daemon/emulation/terminal-osc-cwd-title-scanner'
 
-class CwdProbeRuntime extends OrcaRuntimeService {
+class CwdProbeRuntime extends LoftRuntimeService {
   trackedCwd(ptyId: string): string | undefined {
     return this.terminalCwdByPtyId.get(ptyId)
   }

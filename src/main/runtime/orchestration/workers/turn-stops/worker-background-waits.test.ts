@@ -15,8 +15,8 @@ import { BACKGROUND_WAKE_SENDER } from '../../../../../shared/orchestration/mail
 import { ACP_LAUNCH_SPECS } from '../../../../acp/launch/acp-launch-registry'
 import { observeWorker, reconsiderWorkerRest } from './worker-presence-report'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId
 } from '../../../../../shared/agent-session/identity/loft-session-address'
 import {
   chatPaneKey,
@@ -95,7 +95,7 @@ describe('a worker waiting on its own background task', () => {
   })
 
   // One Orca process: a restart is a new one over the same database.
-  function startOrca(incarnation = 'incarnation_1'): WorkerBackgroundWaits {
+  function startLoft(incarnation = 'incarnation_1'): WorkerBackgroundWaits {
     return new WorkerBackgroundWaits({
       getDb: () => db,
       isWaitingForMail: () => false,
@@ -141,7 +141,7 @@ describe('a worker waiting on its own background task', () => {
   }
 
   it('records passive background-wait presence and view activity without waking the coordinator while the child task runs', () => {
-    const orca = startOrca()
+    const orca = startLoft()
     row = heldRow(TURN_END)
     orca.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 0 })
 
@@ -183,7 +183,7 @@ describe('a worker waiting on its own background task', () => {
     advanceTo(TURN_END + 20 * MINUTE)
     expect(escalations()).toEqual([])
 
-    const restarted = startOrca('incarnation_after_restart')
+    const restarted = startLoft('incarnation_after_restart')
     restarted.observe({
       kind: 'seeded',
       paneKey: PANE,
@@ -246,7 +246,7 @@ describe('a worker waiting on its own background task', () => {
 
   it('clears the recorded wait across a restart when the row already moved to a new turn', () => {
     row = heldRow(TURN_END)
-    startOrca().observe({
+    startLoft().observe({
       kind: 'observed',
       paneKey: PANE,
       workspace: null,
@@ -255,13 +255,13 @@ describe('a worker waiting on its own background task', () => {
     })
     row = leadWorkingRow(TURN_END + 10 * MINUTE)
     advanceTo(TURN_END + 90 * MINUTE)
-    startOrca('incarnation_after_restart').arm(db, dispatchId)
+    startLoft('incarnation_after_restart').arm(db, dispatchId)
     expect(readWorkerPresence(db, dispatchId)?.report).toBeNull()
     expect(escalations()).toEqual([])
   })
 
   it('escalates immediately when the worker process exits during a background wait', () => {
-    const orca = startOrca()
+    const orca = startLoft()
     row = heldRow(TURN_END)
     orca.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 0 })
     expect(escalations()).toEqual([])
@@ -286,7 +286,7 @@ describe('a worker waiting on its own background task', () => {
       escalations()
         .filter((m) => m.subject === 'Worker stopped on an error without reporting')
         .map((m) => m.body)
-    const orca = startOrca()
+    const orca = startLoft()
     row = heldRow(TURN_END)
     orca.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 0 })
     const failedAt = TURN_END + 10 * MINUTE
@@ -303,7 +303,7 @@ describe('a worker waiting on its own background task', () => {
 
     orca.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 2 })
     // A restart remints the process id and its sweep reads the same restored row.
-    const restarted = startOrca('incarnation_after_restart')
+    const restarted = startLoft('incarnation_after_restart')
     restarted.observe({
       kind: 'seeded',
       paneKey: PANE,
@@ -355,12 +355,12 @@ describe('a worker waiting on its own background task', () => {
     let chatDispatch: string
 
     beforeEach(() => {
-      if (!isOrcaSessionId(SESSION)) {
+      if (!isLoftSessionId(SESSION)) {
         throw new Error('test session id must be an Orca session id')
       }
       chatDispatch = db.createDispatchContext({
         taskId: db.createTask({ spec: 'watch CI', runId }).id,
-        assigneeHandle: formatOrcaSessionAddress(SESSION),
+        assigneeHandle: formatLoftSessionAddress(SESSION),
         creator: { kind: 'system' },
         maxDepth: Number.MAX_SAFE_INTEGER
       }).id
@@ -385,7 +385,7 @@ describe('a worker waiting on its own background task', () => {
 
     /** The wait is seen, then its tasks end with the chat idle on `ended`. */
     function endWait(agentType: string, ended = chatRow('done', agentType)): WorkerBackgroundWaits {
-      const orca = startOrca()
+      const orca = startLoft()
       row = chatRow('working', agentType)
       orca.observe({
         kind: 'observed',
@@ -501,7 +501,7 @@ describe('a worker waiting on its own background task', () => {
 
       // A cold restart after the cancelled fallback also sees no persisted fallbackPending.
       row = null
-      const restarted = startOrca('incarnation_after_restart')
+      const restarted = startLoft('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       advanceTo(TURN_END + 2 * SELF_WAKE_FALLBACK_MS + 5_000)
       expect(workerMail()).toEqual([])
@@ -525,7 +525,7 @@ describe('a worker waiting on its own background task', () => {
       expect(workerMail()).toEqual([])
 
       // Orca restarts while the chat is still idle on the same turn end; arm() re-arms the timer.
-      const restarted = startOrca('incarnation_after_restart')
+      const restarted = startLoft('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       expect(workerMail()).toEqual([])
 
@@ -540,7 +540,7 @@ describe('a worker waiting on its own background task', () => {
       expect(workerMail()).toEqual([])
 
       row = null
-      const restarted = startOrca('incarnation_after_restart')
+      const restarted = startLoft('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       expect(workerMail()).toEqual([])
 
@@ -566,7 +566,7 @@ describe('a worker waiting on its own background task', () => {
       expect(workerMail()).toEqual([])
 
       row = null
-      const restarted = startOrca('incarnation_after_restart')
+      const restarted = startLoft('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       expect(workerMail()).toEqual([])
 
@@ -577,7 +577,7 @@ describe('a worker waiting on its own background task', () => {
     })
 
     it('does not wake an interrupted background task on restart even when a done row is seeded', () => {
-      const orca = startOrca()
+      const orca = startLoft()
       row = chatRow('working', 'codex')
       orca.observe({
         kind: 'observed',
@@ -589,13 +589,13 @@ describe('a worker waiting on its own background task', () => {
 
       // Orca quit interrupted the task; on restart the saved row shows the old done lead without fallbackPending.
       row = chatRow('done', 'codex')
-      const restarted = startOrca('incarnation_after_restart')
+      const restarted = startLoft('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       expect(workerMail()).toEqual([])
     })
 
     it('does not wake a still-running background task on restart when no status row is seeded yet', () => {
-      const orca = startOrca()
+      const orca = startLoft()
       row = chatRow('working', 'antigravity')
       orca.observe({
         kind: 'observed',
@@ -607,7 +607,7 @@ describe('a worker waiting on its own background task', () => {
 
       // Restart before the task ends (kept agent not yet reattached, so no row is seeded).
       row = null
-      const restarted = startOrca('incarnation_after_restart')
+      const restarted = startLoft('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       advanceTo(TURN_END + 2 * SELF_WAKE_FALLBACK_MS + 5_000)
       expect(workerMail()).toEqual([])
@@ -625,7 +625,7 @@ describe('a worker waiting on its own background task', () => {
       expect(workerMail()).toEqual([])
 
       row = null
-      const restarted = startOrca('incarnation_after_restart')
+      const restarted = startLoft('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       advanceTo(TURN_END + 2 * SELF_WAKE_FALLBACK_MS + 5_000)
       expect(workerMail()).toEqual([])
@@ -638,7 +638,7 @@ describe('a worker waiting on its own background task', () => {
 
       // In-memory stop suppression resets on restart, but the settled wait prevents a wake.
       stopRequestedSince = () => false
-      const restarted = startOrca('incarnation_after_restart')
+      const restarted = startLoft('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       advanceTo(TURN_END + 2 * SELF_WAKE_FALLBACK_MS + 5_000)
       expect(workerMail()).toEqual([])
@@ -656,7 +656,7 @@ describe('a worker waiting on its own background task', () => {
 
       // Restart forgets in-memory stop suppression, but the settled fallback prevents a wake.
       stopRequestedSince = () => false
-      const restarted = startOrca('incarnation_after_restart')
+      const restarted = startLoft('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       advanceTo(TURN_END + 2 * SELF_WAKE_FALLBACK_MS + 5_000)
       expect(workerMail()).toEqual([])

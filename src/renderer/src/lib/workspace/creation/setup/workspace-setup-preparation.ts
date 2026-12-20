@@ -2,7 +2,7 @@ import type { HookCheckResult } from '@/runtime/repo-hooks/runtime-hooks-client'
 import { checkRuntimeHooks } from '@/runtime/repo-hooks/runtime-hooks-client'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type {
-  OrcaHooks,
+  LoftHooks,
   RepoHookSettings
 } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { SetupDecision } from '../../../../../../shared/worktree/create-types'
@@ -40,7 +40,7 @@ export async function readWorkspaceSetupInspection(
 export function getComposerSetupInspectionCommit(
   outcome: SetupReadOutcome,
   phase: 'background' | 'submit'
-): { hooks: OrcaHooks | null } | null {
+): { hooks: LoftHooks | null } | null {
   if (outcome.status === 'cancelled') {
     return null
   }
@@ -75,7 +75,7 @@ export async function inspectRequiredWorkspaceSetup(
   repo: SetupRepo,
   ownerHostId: ExecutionHostId
 ): Promise<WorkspaceSetupInspection> {
-  let yamlHooks: OrcaHooks | null = null
+  let yamlHooks: LoftHooks | null = null
   if (
     resolveHookCommandSourcePolicy(repo.hookSettings?.commandSourcePolicy, {
       hasLocalScript: Boolean(repo.hookSettings?.scripts?.setup?.trim())

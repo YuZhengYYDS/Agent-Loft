@@ -6,15 +6,15 @@ import {
   isPrereleaseVersion,
   isValidVersion
 } from '../../updater/releases/updater-fallback'
-import { resolveOrcadReleaseBaseUrl } from './loftd-release-source'
+import { resolveLoftdReleaseBaseUrl } from './loftd-release-source'
 
 const RELEASE_AGE_FETCH_TIMEOUT_MS = 8_000
 const RELEASE_LIST_PAGE_SIZE = 50
 const GITHUB_API_HEADERS = { Accept: 'application/vnd.github+json', 'User-Agent': 'Orca' }
 
-export type OrcadUpdatePolicyFetch = (input: string, init?: RequestInit) => Promise<Response>
+export type LoftdUpdatePolicyFetch = (input: string, init?: RequestInit) => Promise<Response>
 
-export type DatedOrcadRelease = { version: string; publishedAtMs: number }
+export type DatedLoftdRelease = { version: string; publishedAtMs: number }
 
 function parsePublishedAtMs(body: unknown): number | null {
   if (
@@ -32,14 +32,14 @@ function parsePublishedAtMs(body: unknown): number | null {
 
 async function fetchGithubJson(
   path: string,
-  fetchFn: OrcadUpdatePolicyFetch,
+  fetchFn: LoftdUpdatePolicyFetch,
   signal?: AbortSignal
 ): Promise<unknown> {
   if (LOFT_LOCAL_ONLY) {
     return null
   }
   try {
-    const base = resolveOrcadReleaseBaseUrl().fixtureOrigin ?? 'https://api.github.com'
+    const base = resolveLoftdReleaseBaseUrl().fixtureOrigin ?? 'https://api.github.com'
     const timeout = AbortSignal.timeout(RELEASE_AGE_FETCH_TIMEOUT_MS)
     const response = await fetchFn(`${base}${path}`, {
       headers: GITHUB_API_HEADERS,
@@ -55,9 +55,9 @@ async function fetchGithubJson(
   }
 }
 
-export async function fetchOrcadReleasePublishedAtMs(
+export async function fetchLoftdReleasePublishedAtMs(
   tag: string,
-  fetchFn: OrcadUpdatePolicyFetch,
+  fetchFn: LoftdUpdatePolicyFetch,
   signal?: AbortSignal
 ): Promise<number | null> {
   return parsePublishedAtMs(
@@ -69,11 +69,11 @@ export async function fetchOrcadReleasePublishedAtMs(
   )
 }
 
-export async function fetchQualifyingOrcadReleases(
+export async function fetchQualifyingLoftdReleases(
   includePrerelease: boolean,
-  fetchFn: OrcadUpdatePolicyFetch,
+  fetchFn: LoftdUpdatePolicyFetch,
   signal?: AbortSignal
-): Promise<DatedOrcadRelease[] | null> {
+): Promise<DatedLoftdRelease[] | null> {
   const body = await fetchGithubJson(
     `/repos/${MAIN_RELEASE_REPO}/releases?per_page=${RELEASE_LIST_PAGE_SIZE}`,
     fetchFn,
@@ -82,7 +82,7 @@ export async function fetchQualifyingOrcadReleases(
   if (!Array.isArray(body)) {
     return null
   }
-  const releases: DatedOrcadRelease[] = []
+  const releases: DatedLoftdRelease[] = []
   for (const item of body) {
     const publishedAtMs = parsePublishedAtMs(item)
     if (publishedAtMs === null || typeof item.tag_name !== 'string') {
@@ -103,7 +103,7 @@ export async function fetchQualifyingOrcadReleases(
 
 /** Matches desktop's minimumVersion delay bypass: allow the lowest release >= minimum when none has aged out. */
 export function isLowestMinimumReleaseExemption(
-  releases: readonly DatedOrcadRelease[],
+  releases: readonly DatedLoftdRelease[],
   appVersion: string,
   minimumVersion: string,
   normalized: string,

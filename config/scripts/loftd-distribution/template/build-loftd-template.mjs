@@ -14,22 +14,22 @@ import { dirname, join, resolve } from 'node:path'
 import {
   ORCAD_NODE_PTY_DIR,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_PROVIDER_EXEC_FILENAME,
-  ORCAD_PROVIDER_EXEC_SLOT_FILE,
-  ORCAD_SERVER_TARGET_FILENAME,
+  LOFTD_PROVIDER_EXEC_FILENAME,
+  LOFTD_PROVIDER_EXEC_SLOT_FILE,
+  LOFTD_SERVER_TARGET_FILENAME,
   ORCAD_TEMPLATE_MANIFEST_FILENAME,
   ORCAD_TEMPLATE_TARGETS_DIR,
-  isOrcadExecutableArtifact,
-  orcadNodePtySlotFiles,
-  orcadTemplateCommonFilenames,
-  orcadTemplateTargetFilenames
+  isLoftdExecutableArtifact,
+  loftdNodePtySlotFiles,
+  loftdTemplateCommonFilenames,
+  loftdTemplateTargetFilenames
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 import {
-  isOrcadNativeBinaryArtifact,
-  orcadStandaloneTemplateCommonFilenames,
-  orcadStandaloneTemplateTargetFilenames
+  isLoftdNativeBinaryArtifact,
+  loftdStandaloneTemplateCommonFilenames,
+  loftdStandaloneTemplateTargetFilenames
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts.ts'
-import { orcadAgentBrowserNativeName } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-agent-browser-name.ts'
+import { loftdAgentBrowserNativeName } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-agent-browser-name.ts'
 import {
   COMPAT_SERVER_TARGET_BASES,
   COMPAT_SERVER_TARGETS,
@@ -44,8 +44,8 @@ import {
   readManifest
 } from '../prebuilds/loftd-prebuild-slot-contents.mjs'
 import { runProcess } from '@agent-loft/process-host'
-import { verifyPackagedOrcadTemplate } from './verify-packaged-loftd-template.cjs'
-import { readOrcadMobileWebAssetFilenames } from '../server-bundle/loftd-mobile-web-bundle.mjs'
+import { verifyPackagedLoftdTemplate } from './verify-packaged-loftd-template.cjs'
+import { readLoftdMobileWebAssetFilenames } from '../server-bundle/loftd-mobile-web-bundle.mjs'
 import { assertNotDarkBuild, darkBuildMarkers } from '../../../dark-build-switches.cjs'
 import { verifyNativeBinaryFormat } from '../../native-build/native-binary-format.mjs'
 import glibcVerification from '../../native-build/linux/verify-linux-glibc-floor.cjs'
@@ -143,18 +143,18 @@ function stageTarget(target, packageDir) {
   const [targetPlatform, targetArch, targetLibc] = target.split('-')
   const formatOptions = targetLibc ? { libc: targetLibc } : {}
   const targetFilenames = isStandaloneBunMode
-    ? orcadStandaloneTemplateTargetFilenames(target)
-    : orcadTemplateTargetFilenames(target)
+    ? loftdStandaloneTemplateTargetFilenames(target)
+    : loftdTemplateTargetFilenames(target)
   for (const filename of targetFilenames) {
     const staged = join(destination, ...filename.split('/'))
-    const executable = isOrcadExecutableArtifact(filename)
+    const executable = isLoftdExecutableArtifact(filename)
     copy(join(packageDir, ...filename.split('/')), staged, executable)
-    if (isOrcadNativeBinaryArtifact(filename)) {
+    if (isLoftdNativeBinaryArtifact(filename)) {
       verifyNativeBinaryFormat(staged, targetPlatform, targetArch, formatOptions)
     }
     files[filename] = sha256(staged)
   }
-  const browserName = orcadAgentBrowserNativeName(
+  const browserName = loftdAgentBrowserNativeName(
     targetPlatform,
     targetArch,
     target.endsWith('-musl') ? 'musl' : 'glibc'
@@ -198,7 +198,7 @@ function stageCompatTarget(compat, basePackageDir) {
   }
   const destination = join(outputDir, ORCAD_TEMPLATE_TARGETS_DIR, compat)
   const slotFiles = new Map([
-    ...orcadNodePtySlotFiles(compat).map((file) => [
+    ...loftdNodePtySlotFiles(compat).map((file) => [
       `${ORCAD_NODE_PTY_DIR}/build/Release/${file}`,
       join(ORCAD_PREBUILDS_DIR, compat, ...file.split('/'))
     ]),
@@ -207,19 +207,19 @@ function stageCompatTarget(compat, basePackageDir) {
       join(ORCAD_PREBUILDS_DIR, compat, ...file.split('/'))
     ]),
     [
-      ORCAD_PROVIDER_EXEC_FILENAME,
-      join(ORCAD_PREBUILDS_DIR, compat, ...ORCAD_PROVIDER_EXEC_SLOT_FILE.split('/'))
+      LOFTD_PROVIDER_EXEC_FILENAME,
+      join(ORCAD_PREBUILDS_DIR, compat, ...LOFTD_PROVIDER_EXEC_SLOT_FILE.split('/'))
     ]
   ])
   // Why fatal: the base binary would pass every check here and fail only on a compat host.
-  const gaps = findCompatAddonGaps(orcadTemplateTargetFilenames(compat), slotFiles)
+  const gaps = findCompatAddonGaps(loftdTemplateTargetFilenames(compat), slotFiles)
   if (gaps.length > 0) {
     throw new Error(`compat target ${compat} would ship base-target addons: ${gaps.join(', ')}`)
   }
   const files = {}
-  for (const filename of orcadTemplateTargetFilenames(compat)) {
+  for (const filename of loftdTemplateTargetFilenames(compat)) {
     const staged = join(destination, ...filename.split('/'))
-    if (filename === ORCAD_SERVER_TARGET_FILENAME) {
+    if (filename === LOFTD_SERVER_TARGET_FILENAME) {
       mkdirSync(dirname(staged), { recursive: true })
       writeFileSync(staged, `${compat}\n`)
     } else if (filename === ORCAD_NODE_RUNTIME_MARKER_FILENAME) {
@@ -227,7 +227,7 @@ function stageCompatTarget(compat, basePackageDir) {
       writeFileSync(staged, `${pinnedNodeRuntimeAsset(compat).executableSha256}\n`)
     } else {
       const source = slotFiles.get(filename) ?? join(basePackageDir, ...filename.split('/'))
-      copy(source, staged, isOrcadExecutableArtifact(filename))
+      copy(source, staged, isLoftdExecutableArtifact(filename))
     }
     files[filename] = sha256(staged)
   }
@@ -258,10 +258,10 @@ async function main() {
   mkdirSync(outputDir, { recursive: true })
   const [firstTarget] = templateTargets
   // Every package carries the same page: its manifest is a common file, checked byte for byte below.
-  const mobileWebAssets = readOrcadMobileWebAssetFilenames(packages[firstTarget])
+  const mobileWebAssets = readLoftdMobileWebAssetFilenames(packages[firstTarget])
   const commonArtifacts = isStandaloneBunMode
-    ? orcadStandaloneTemplateCommonFilenames(mobileWebAssets)
-    : orcadTemplateCommonFilenames(mobileWebAssets)
+    ? loftdStandaloneTemplateCommonFilenames(mobileWebAssets)
+    : loftdTemplateCommonFilenames(mobileWebAssets)
   for (const filename of commonArtifacts) {
     const source = join(packages[firstTarget], ...filename.split('/'))
     // Why check every target: the template keeps one copy, so a per-target difference would ship wrong bytes.
@@ -270,7 +270,7 @@ async function main() {
         throw new Error(`${filename} differs between ${firstTarget} and ${target} packages`)
       }
     }
-    copy(source, join(outputDir, ...filename.split('/')), isOrcadExecutableArtifact(filename))
+    copy(source, join(outputDir, ...filename.split('/')), isLoftdExecutableArtifact(filename))
   }
   const targets = Object.fromEntries(
     templateTargets.map((target) => [target, stageTarget(target, packages[target])])
@@ -346,7 +346,7 @@ async function main() {
     join(outputDir, ORCAD_TEMPLATE_MANIFEST_FILENAME),
     `${JSON.stringify(manifestPayload, null, 2)}\n`
   )
-  verifyPackagedOrcadTemplate(join(root, 'out'), templateTargets)
+  verifyPackagedLoftdTemplate(join(root, 'out'), templateTargets)
   // Outside the manifest, so deploys never copy it; it marks the whole template as test-only.
   for (const marker of darkBuildMarkers()) {
     writeFileSync(join(outputDir, marker.fileName), marker.text)

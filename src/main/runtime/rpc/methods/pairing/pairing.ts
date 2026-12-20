@@ -1,8 +1,8 @@
 import { SHARE_SELF } from '../../../../../shared/bots/bot-share-rpc-methods'
 import { defineMethod } from '../../core'
 import {
-  DECLARE_ORCA_ACCOUNT_METHOD,
-  DeclareOrcaAccountParamsSchema
+  DECLARE_LOFT_ACCOUNT_METHOD,
+  DeclareLoftAccountParamsSchema
 } from '../../../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
 import {
   pairedCreatorInstanceOfTerminal,
@@ -24,10 +24,10 @@ import {
   PairedDesktopRevokeMobileParamsSchema
 } from '../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
 import {
-  ORCAD_DECLARE_CLIENT_METHOD,
-  ORCAD_PEER_DESKTOPS_METHOD,
-  OrcadDeclareClientParamsSchema,
-  OrcadPeerDesktopsParamsSchema
+  LOFTD_DECLARE_CLIENT_METHOD,
+  LOFTD_PEER_DESKTOPS_METHOD,
+  LoftdDeclareClientParamsSchema,
+  LoftdPeerDesktopsParamsSchema
 } from '../../../../../shared/remote-runtime/loftd-lifecycle/loftd-peer-desktops-contract'
 import { RegisterDeviceKeyParamsSchema } from '../../../../../shared/remote-runtime/pairing/device-key-registration-contract'
 import { REGISTER_DEVICE_KEY_METHOD } from '../../../../../shared/remote-runtime/pairing/device-key-capability'
@@ -143,12 +143,12 @@ export const PAIRING_METHODS = [
     }
   }),
   defineMethod({
-    name: DECLARE_ORCA_ACCOUNT_METHOD,
+    name: DECLARE_LOFT_ACCOUNT_METHOD,
     permission: 'device-self',
     share: 'not-shared',
-    params: DeclareOrcaAccountParamsSchema,
+    params: DeclareLoftAccountParamsSchema,
     handler: (params, ctx) => {
-      ctx.deviceSelf?.declareOrcaAccount(params.account, params.clientInstanceId)
+      ctx.deviceSelf?.declareLoftAccount(params.account, params.clientInstanceId)
       return {}
     }
   }),
@@ -165,11 +165,11 @@ export const PAIRING_METHODS = [
     }
   }),
   defineMethod({
-    name: ORCAD_PEER_DESKTOPS_METHOD,
+    name: LOFTD_PEER_DESKTOPS_METHOD,
     // Paired desktops lack pairing-admin; they learn only other desktops' names, never credentials.
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcadPeerDesktopsParamsSchema,
+    params: LoftdPeerDesktopsParamsSchema,
     handler: (params, ctx) => {
       if (!ctx.peerDesktops) {
         throw new Error('runtime_device_required')
@@ -178,10 +178,10 @@ export const PAIRING_METHODS = [
     }
   }),
   defineMethod({
-    name: ORCAD_DECLARE_CLIENT_METHOD,
+    name: LOFTD_DECLARE_CLIENT_METHOD,
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcadDeclareClientParamsSchema,
+    params: LoftdDeclareClientParamsSchema,
     handler: (params, ctx) => {
       if (!ctx.peerDesktops) {
         throw new Error('runtime_device_required')

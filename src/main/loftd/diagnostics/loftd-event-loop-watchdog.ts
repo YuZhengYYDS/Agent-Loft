@@ -4,7 +4,7 @@ import inspector from 'node:inspector'
 import type { Worker } from 'node:worker_threads'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 
-export const ORCAD_EVENT_LOOP_WATCHDOG_ENV = 'ORCA_ORCAD_EVENT_LOOP_WATCHDOG'
+export const LOFTD_EVENT_LOOP_WATCHDOG_ENV = 'ORCA_ORCAD_EVENT_LOOP_WATCHDOG'
 const BEAT_INTERVAL_MS = 1_000
 const CHECK_INTERVAL_MS = 5_000
 /** Logged so a support bundle shows the stall even when nothing else is written. */
@@ -12,7 +12,7 @@ const WARN_AFTER_MS = 30_000
 /** Well beyond any legitimate synchronous work; only a supervised server, which its service manager restarts, exits. */
 const EXIT_AFTER_MS = 5 * 60_000
 
-export type OrcadEventLoopWatchdogData = {
+export type LoftdEventLoopWatchdogData = {
   beat: SharedArrayBuffer
   checkIntervalMs: number
   warnAfterMs: number
@@ -20,13 +20,13 @@ export type OrcadEventLoopWatchdogData = {
   exitAfterMs: number | null
 }
 
-export type OrcadEventLoopWatchdogMessage =
+export type LoftdEventLoopWatchdogMessage =
   | { type: 'started' }
   | { type: 'stalled'; blockedMs: number }
   | { type: 'recovered'; blockedMs: number }
 
 // Plain source, like other eval workers here, so bundling and minification cannot change what the worker runs.
-export const ORCAD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE = `
+export const LOFTD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE = `
 const { workerData: data, parentPort } = require('node:worker_threads')
 const fs = require('node:fs')
 const beat = new Int32Array(data.beat)
@@ -70,28 +70,28 @@ setInterval(() => {
 }, data.checkIntervalMs)
 `
 
-export type OrcadEventLoopWatchdog = { stop: () => void; worker: Worker }
+export type LoftdEventLoopWatchdog = { stop: () => void; worker: Worker }
 
-export function startOrcadEventLoopWatchdog(options: {
+export function startLoftdEventLoopWatchdog(options: {
   supervised: boolean
   env?: NodeJS.ProcessEnv
   timings?: Partial<
-    Pick<OrcadEventLoopWatchdogData, 'checkIntervalMs' | 'warnAfterMs' | 'exitAfterMs'>
+    Pick<LoftdEventLoopWatchdogData, 'checkIntervalMs' | 'warnAfterMs' | 'exitAfterMs'>
   > & {
     beatIntervalMs?: number
   }
-}): OrcadEventLoopWatchdog | null {
+}): LoftdEventLoopWatchdog | null {
   const env = options.env ?? process.env
   // Debugger pauses block the loop by design.
   if (
-    (env.AGENT_LOFT_ORCAD_EVENT_LOOP_WATCHDOG ?? env[ORCAD_EVENT_LOOP_WATCHDOG_ENV]) === '0' ||
+    (env.AGENT_LOFT_LOFTD_EVENT_LOOP_WATCHDOG ?? env[LOFTD_EVENT_LOOP_WATCHDOG_ENV]) === '0' ||
     inspector.url()
   ) {
     return null
   }
   const beat = new SharedArrayBuffer(4)
   const beats = new Int32Array(beat)
-  const data: OrcadEventLoopWatchdogData = {
+  const data: LoftdEventLoopWatchdogData = {
     beat,
     checkIntervalMs: options.timings?.checkIntervalMs ?? CHECK_INTERVAL_MS,
     warnAfterMs: options.timings?.warnAfterMs ?? WARN_AFTER_MS,
@@ -104,7 +104,7 @@ export function startOrcadEventLoopWatchdog(options: {
   }
   let worker: Worker
   try {
-    worker = spawnWorkerThread(ORCAD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE, {
+    worker = spawnWorkerThread(LOFTD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE, {
       eval: true,
       name: 'orcad-event-loop-watchdog',
       workerData: data
@@ -113,7 +113,7 @@ export function startOrcadEventLoopWatchdog(options: {
     console.warn('[orcad] could not start the event loop watchdog', error)
     return null
   }
-  worker.on('message', (message: OrcadEventLoopWatchdogMessage) => {
+  worker.on('message', (message: LoftdEventLoopWatchdogMessage) => {
     if (message.type === 'recovered') {
       console.warn(`[orcad] event loop recovered after ${Math.round(message.blockedMs / 1000)}s`)
     }

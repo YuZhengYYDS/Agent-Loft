@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { botQueueFollowUps } from '../../../../../shared/bots/bot-follow-up-behavior'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import { useTranslate } from '@/i18n/use-translate'
-import { useOrcaTeamFeatureBlocked } from '@/lib/loft-team-policy'
+import { useLoftTeamFeatureBlocked } from '@/lib/loft-team-policy'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
@@ -33,7 +33,7 @@ export function BotsSettingsPane({
   const t = useTranslate()
   const computers = useBotSettingsComputers()
   const accounts = useBotSettingsAccounts(computers)
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots)
+  const blocked = useLoftTeamFeatureBlocked(LOFT_CLOUD_TEAM_POLICY_FLAGS.bots)
   const enabled = !blocked && settings.botsEnabled !== false
   const sharingOffered = useTeamSharingOffered()
   const query = useAppStateValue((state) => state.settingsSearchQuery)

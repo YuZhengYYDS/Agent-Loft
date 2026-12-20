@@ -17,7 +17,7 @@ import {
 import { withWslHostLinuxUser } from './wsl-loftd-host-user'
 
 // A managed orcad's argv as `ps -eo uid=,args=` prints it; it listens on 6800 or the next free port.
-const ROOT_ORCAD =
+const ROOT_LOFTD =
   '    0 /root/.orca-remote/1.4.274/node /root/.orca-remote/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6768'
 
 function run(command: string): ReturnType<typeof readWslAccountFacts> {
@@ -48,7 +48,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
   it("names another account's managed orcad", () => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-wsl-facts-'))
     dirs.push(dir)
-    writeFileSync(join(dir, 'ps'), `${ROOT_ORCAD}\n`)
+    writeFileSync(join(dir, 'ps'), `${ROOT_LOFTD}\n`)
     const facts = run(wslAccountFactsCommand({ processes: `cat '${join(dir, 'ps')}'` }))
     expect(facts?.otherServerAccount?.uid).toBe('0')
   })

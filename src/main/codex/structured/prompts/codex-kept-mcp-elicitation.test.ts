@@ -522,7 +522,7 @@ async function createRig(server: FakeCodexServer, sessionId: string) {
   }
 
   /** Simulates Orca quitting while the daemon keeps the Codex process alive, then relaunching. */
-  async function restartOrcaKeepingRelay(options?: {
+  async function restartLoftKeepingRelay(options?: {
     nextServer?: FakeCodexServer
     beforeReopen?: () => Promise<void>
   }) {
@@ -582,7 +582,7 @@ async function createRig(server: FakeCodexServer, sessionId: string) {
     answerApproval,
     answerQuestion,
     waitForActionable,
-    restartOrcaKeepingRelay,
+    restartLoftKeepingRelay,
     seedLegacyPromptRow
   }
 }
@@ -612,11 +612,11 @@ describe('Codex kept-relay MCP elicitation identity and legacy healing', () => {
     expect(before).toHaveLength(1)
     expect(before[0]!.itemId).toContain('mcp-elicitation%3Arelay%3Ar-codex-gmail-1%3A101')
 
-    await rig.restartOrcaKeepingRelay()
+    await rig.restartLoftKeepingRelay()
     const afterFirst = (await rig.host.currentWorkAtRest(sessionId))?.actionablePrompts() ?? []
     expect(afterFirst.map((item) => item.itemId)).toEqual([before[0]!.itemId])
 
-    await rig.restartOrcaKeepingRelay()
+    await rig.restartLoftKeepingRelay()
     const afterSecond = (await rig.host.currentWorkAtRest(sessionId))?.actionablePrompts() ?? []
     expect(afterSecond.map((item) => item.itemId)).toEqual([before[0]!.itemId])
 
@@ -646,8 +646,8 @@ describe('Codex kept-relay MCP elicitation identity and legacy healing', () => {
     expect(before).toHaveLength(1)
     expect(before[0]!.itemId).toContain('mcp-elicitation%3Arelay%3Ar-codex-form-1%3A101')
 
-    await rig.restartOrcaKeepingRelay()
-    await rig.restartOrcaKeepingRelay()
+    await rig.restartLoftKeepingRelay()
+    await rig.restartLoftKeepingRelay()
 
     const prompts = (await rig.host.currentWorkAtRest(sessionId))?.actionablePrompts() ?? []
     expect(prompts.map((item) => item.itemId)).toEqual([before[0]!.itemId])
@@ -676,7 +676,7 @@ describe('Codex kept-relay MCP elicitation identity and legacy healing', () => {
     // Seed 3 stuck legacy copies exactly as Orca 1.4.290 / 1.4.291 wrote them before upgrade.
     const legacyApproval = legacyApprovalBody()
     server.pending = [gmailApprovalRequest(101)]
-    await rig.restartOrcaKeepingRelay({
+    await rig.restartLoftKeepingRelay({
       beforeReopen: async () => {
         for (const uuid of [
           '11111111-1111-4111-8111-111111111111',
@@ -718,7 +718,7 @@ describe('Codex kept-relay MCP elicitation identity and legacy healing', () => {
       elicitation: gmailApprovalRequest(101)
     })
     secondServer.pending = [gmailApprovalRequest(101)]
-    await rig.restartOrcaKeepingRelay({ nextServer: secondServer })
+    await rig.restartLoftKeepingRelay({ nextServer: secondServer })
 
     const secondPrompts = (await rig.host.currentWorkAtRest(sessionId))?.actionablePrompts() ?? []
     expect(secondPrompts).toHaveLength(1)
@@ -820,7 +820,7 @@ describe('Codex kept-relay MCP elicitation identity and legacy healing', () => {
     const { rig } = await startPromptedRig({ sessionId, relayId: 'r-codex-old-data' })
     await rig.waitForActionable(1)
 
-    await rig.restartOrcaKeepingRelay({
+    await rig.restartLoftKeepingRelay({
       beforeReopen: async () => {
         await rig.seedLegacyPromptRow(
           'mcp-elicitation:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa:99',

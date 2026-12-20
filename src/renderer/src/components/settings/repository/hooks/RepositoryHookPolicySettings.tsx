@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
+  LoftHooks,
   SetupAgentStartupPolicy,
   SetupRunPolicy
 } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
@@ -197,7 +197,7 @@ export function RepositoryHookCommandSourceSetting({
   setupOnly?: boolean
   yamlPresentation?: HookYamlPresentation
   yamlState: string
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoftHooks | null
   copiedTemplate: boolean
   isAdvancedOpen: boolean
   onSelectPolicy: (policy: HookCommandSourcePolicy) => void

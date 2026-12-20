@@ -8,30 +8,30 @@ vi.mock('../cloud-session/profile-cloud-session-commit', () => ({
   commitExchangedCloudSession: commit
 }))
 vi.mock('../profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { id: 'p1' } })
+  ensureActiveLoftProfile: () => ({ profile: { id: 'p1' } })
 }))
 vi.mock('./profile-cloud-auth-status', () => ({
-  getOrcaProfileAuthStatusFromProfile: () => ({ state: 'signed-out' })
+  getLoftProfileAuthStatusFromProfile: () => ({ state: 'signed-out' })
 }))
 vi.mock('./profile-cloud-auth-config', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  isOrcaCloudDevAuthEnabled: () => false,
-  getOrcaCloudAuthConfig: () => ({ configured: true, config: {} })
+  isLoftCloudDevAuthEnabled: () => false,
+  getLoftCloudAuthConfig: () => ({ configured: true, config: {} })
 }))
 vi.mock('./profile-cloud-client', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  exchangeOrcaCloudAuthCode: vi.fn(async () => ({}))
+  exchangeLoftCloudAuthCode: vi.fn(async () => ({}))
 }))
 vi.mock('./profile-cloud-pkce', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  beginOrcaCloudPkceFlow: vi.fn(async () => ({ code: 'c', respond: vi.fn() }))
+  beginLoftCloudPkceFlow: vi.fn(async () => ({ code: 'c', respond: vi.fn() }))
 }))
 vi.mock('../../runtime/hosts/platform-probe/host-descriptor', () => ({
   loadOrCreateHostInstallationId: async () => 'machine-1'
 }))
 
-import { signInCurrentOrcaProfileWithCode } from './profile-cloud-code-sign-in'
-import { connectCurrentOrcaProfile } from './profile-cloud-service'
+import { signInCurrentLoftProfileWithCode } from './profile-cloud-code-sign-in'
+import { connectCurrentLoftProfile } from './profile-cloud-service'
 
 // The real config reader, loaded during collection: the module itself is mocked above.
 const actual = await vi.importActual<typeof AuthConfig>('./profile-cloud-auth-config')
@@ -55,7 +55,7 @@ describe('an organization-policy refusal keeps its code on the way out', () => {
 
   it('through a code sign-in', async () => {
     commit.mockResolvedValue(refusal)
-    const configState = actual.getOrcaCloudAuthConfig(
+    const configState = actual.getLoftCloudAuthConfig(
       { ORCA_CLOUD_API_URL: 'http://127.0.0.1:9', ORCA_CLOUD_CLIENT_ID: 'client' },
       false,
       false
@@ -63,7 +63,7 @@ describe('an organization-policy refusal keeps its code on the way out', () => {
     if (!configState.configured) {
       throw new Error('expected a configured Orca Cloud')
     }
-    const result = await signInCurrentOrcaProfileWithCode('/user-data', configState.config, {
+    const result = await signInCurrentLoftProfileWithCode('/user-data', configState.config, {
       code: 'c',
       codeVerifier: 'v',
       nonce: 'n',
@@ -75,14 +75,14 @@ describe('an organization-policy refusal keeps its code on the way out', () => {
 
   it('through the desktop browser sign-in', async () => {
     commit.mockResolvedValue(refusal)
-    await expect(connectCurrentOrcaProfile('/user-data', async () => {})).resolves.toMatchObject(
+    await expect(connectCurrentLoftProfile('/user-data', async () => {})).resolves.toMatchObject(
       failed
     )
   })
 
   it('leaves an uncoded refusal without a code', async () => {
     commit.mockResolvedValue({ status: 'refused', error: 'This link belongs to another account.' })
-    const result = await connectCurrentOrcaProfile('/user-data', async () => {})
+    const result = await connectCurrentLoftProfile('/user-data', async () => {})
     expect(result).toMatchObject({
       status: 'failed',
       error: 'This link belongs to another account.'

@@ -16,9 +16,9 @@ import { botOfSession } from '../../../bots/bot-session-tabs'
 import { LOOK_AROUND_REFUSAL } from '../../../bots/bot-look-around-policy'
 import { refuseBotGroupRoomCard } from '../../../bots/bot-group-session-access'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
-import { orcaSignInServer } from '../../../bots/loft-sign-in-server'
+import { loftSignInServer } from '../../../bots/loft-sign-in-server'
 import {
   connectorOfferThreadNote,
   type ConnectorOfferCardKind
@@ -29,7 +29,7 @@ import { CONNECTOR_OFFER_NO_DIRECTIONS } from '../../../../shared/bots/connector
 
 /** The bot whose own chat on this host asks; never one a paired device or a Look around names. */
 function offeringBot(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   callerSessionId: string,
   pairedDeviceId: string | undefined
 ): Bot {
@@ -49,7 +49,7 @@ export async function postConnectorOffer(
   callerSessionId: string,
   bot: Pick<Bot, 'name'>,
   offer: ConnectorOffer,
-  runtime: Pick<OrcaRuntimeService, 'servesWithoutWindow'>
+  runtime: Pick<LoftRuntimeService, 'servesWithoutWindow'>
 ): Promise<boolean> {
   refuseBotGroupRoomCard(callerSessionId)
   const host = getStructuredAgentSessionHost()
@@ -61,7 +61,7 @@ export async function postConnectorOffer(
   return host.appendAgentStart(
     destination,
     {
-      body: connectorOfferBody(offer, bot.name, orcaSignInServer(runtime)),
+      body: connectorOfferBody(offer, bot.name, loftSignInServer(runtime)),
       messageId: `connector-offer:${randomUUID()}`
     },
     Date.now()
@@ -77,7 +77,7 @@ export const CONNECTOR_OFFER_NOT_SHOWN =
  */
 export async function offerConnectorCard(
   runtime: Pick<
-    OrcaRuntimeService,
+    LoftRuntimeService,
     | 'servesWithoutWindow'
     | 'requireStore'
     | 'getExternalConversationSeam'
@@ -107,7 +107,7 @@ export async function offerConnectorCard(
 /** The bot's thread this turn answers, as its workers' reports go there; null for a turn in Orca. */
 function answeredThread(
   runtime: Pick<
-    OrcaRuntimeService,
+    LoftRuntimeService,
     'requireStore' | 'getExternalConversationSeam' | 'ensureStructuredAgentSessionHost'
   >,
   sessionId: string,
@@ -141,7 +141,7 @@ export const BOT_CONNECTOR_OFFER_METHOD = defineMethod({
       bot,
       source,
       runtime.getConnectorCloud()?.status(),
-      orcaSignInServer(runtime)
+      loftSignInServer(runtime)
     )
     if (signIn) {
       if (signIn.offered) {

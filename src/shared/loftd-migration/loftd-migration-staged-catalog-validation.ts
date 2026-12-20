@@ -1,19 +1,19 @@
-import type { OrcadMigrationStagedCatalog } from './loftd-migration-manifest'
+import type { LoftdMigrationStagedCatalog } from './loftd-migration-manifest'
 import {
-  ORCAD_MIGRATION_MANIFEST_VERSION,
-  parseOrcadMigrationManifest
+  LOFTD_MIGRATION_MANIFEST_VERSION,
+  parseLoftdMigrationManifest
 } from './loftd-migration-manifest-validation'
 import { isRecord } from './loftd-migration-manifest-fields'
 
-export const MAX_ORCAD_MIGRATION_STAGED_CATALOGS = 4
+export const MAX_LOFTD_MIGRATION_STAGED_CATALOGS = 4
 
-export function normalizeOrcadMigrationStagedCatalogs(
+export function normalizeLoftdMigrationStagedCatalogs(
   value: unknown
-): OrcadMigrationStagedCatalog[] {
+): LoftdMigrationStagedCatalog[] {
   if (!Array.isArray(value)) {
     return []
   }
-  const staged: OrcadMigrationStagedCatalog[] = []
+  const staged: LoftdMigrationStagedCatalog[] = []
   const seen = new Set<string>()
   for (let index = value.length - 1; index >= 0; index--) {
     try {
@@ -21,7 +21,7 @@ export function normalizeOrcadMigrationStagedCatalogs(
       if (!seen.has(entry.manifest.migrationId)) {
         seen.add(entry.manifest.migrationId)
         staged.push(entry)
-        if (staged.length === MAX_ORCAD_MIGRATION_STAGED_CATALOGS) {
+        if (staged.length === MAX_LOFTD_MIGRATION_STAGED_CATALOGS) {
           break
         }
       }
@@ -30,14 +30,14 @@ export function normalizeOrcadMigrationStagedCatalogs(
     }
   }
   // Keep the migration journal runnable in the documented Node 18 rollback slot.
-  return staged.reduceRight<OrcadMigrationStagedCatalog[]>((reversed, entry) => {
+  return staged.reduceRight<LoftdMigrationStagedCatalog[]>((reversed, entry) => {
     reversed.push(entry)
     return reversed
   }, [])
 }
 
-function parseStagedCatalog(value: unknown): OrcadMigrationStagedCatalog {
-  if (!isRecord(value) || value.version !== ORCAD_MIGRATION_MANIFEST_VERSION) {
+function parseStagedCatalog(value: unknown): LoftdMigrationStagedCatalog {
+  if (!isRecord(value) || value.version !== LOFTD_MIGRATION_MANIFEST_VERSION) {
     throw new Error('orcad_migration_staged_catalog_invalid')
   }
   const stagedAt = typeof value.stagedAt === 'string' ? value.stagedAt : ''
@@ -45,8 +45,8 @@ function parseStagedCatalog(value: unknown): OrcadMigrationStagedCatalog {
     throw new Error('orcad_migration_staged_at_invalid')
   }
   return {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
-    manifest: parseOrcadMigrationManifest(value.manifest),
+    version: LOFTD_MIGRATION_MANIFEST_VERSION,
+    manifest: parseLoftdMigrationManifest(value.manifest),
     stagedAt
   }
 }

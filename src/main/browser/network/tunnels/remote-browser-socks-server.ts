@@ -3,7 +3,7 @@ import type { Duplex } from 'node:stream'
 import { GrowingByteBuffer } from '@agent-loft/process-host/growing-byte-buffer'
 import { BROWSER_NETWORK_TUNNEL_MAX_STREAMS } from './browser-network-tunnel-stream-state'
 import { pipeUpstreamToClient } from './remote-browser-socks-upstream'
-import { reserveBrowserTunnelOrcaListenerPort } from './browser-network-tunnel-destination-policy'
+import { reserveBrowserTunnelLoftListenerPort } from './browser-network-tunnel-destination-policy'
 import {
   assertSocksClientOwnerLookup,
   createSocksClientAdmission,
@@ -87,7 +87,7 @@ export class RemoteBrowserSocksServer {
           this.state = 'listening'
         }
         // Unauthenticated SOCKS on loopback must not be chained through another client's tunnel.
-        this.releaseTunnelReservation = reserveBrowserTunnelOrcaListenerPort(address.port)
+        this.releaseTunnelReservation = reserveBrowserTunnelLoftListenerPort(address.port)
         resolve({ host: '127.0.0.1', port: address.port })
       })
     })

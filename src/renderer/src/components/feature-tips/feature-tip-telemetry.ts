@@ -5,25 +5,25 @@ import type { EventProps } from '../../../../shared/telemetry/telemetry-event-cl
 import type { ChatUiLaunchTipVariant } from '../../../../shared/feature-education/chat-ui-launch-tip-audience'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 
-export type OrcaCliFeatureTipSource = EventProps<'orca_cli_feature_tip_shown'>['source']
-export type OrcaCliFeatureTipSetupResult = EventProps<'orca_cli_feature_tip_setup_result'>['result']
+export type LoftCliFeatureTipSource = EventProps<'orca_cli_feature_tip_shown'>['source']
+export type LoftCliFeatureTipSetupResult = EventProps<'orca_cli_feature_tip_setup_result'>['result']
 export type CmdJPaletteFeatureTipSource = EventProps<'cmd_j_palette_feature_tip_shown'>['source']
 
-export function getOrcaCliFeatureTipTelemetrySource(value: unknown): OrcaCliFeatureTipSource {
+export function getLoftCliFeatureTipTelemetrySource(value: unknown): LoftCliFeatureTipSource {
   return value === 'app_open' ? 'app_open' : 'manual'
 }
 
-export function trackOrcaCliFeatureTipShown(source: OrcaCliFeatureTipSource): void {
+export function trackLoftCliFeatureTipShown(source: LoftCliFeatureTipSource): void {
   track('orca_cli_feature_tip_shown', { source })
 }
 
-export function trackOrcaCliFeatureTipSetupClicked(source: OrcaCliFeatureTipSource): void {
+export function trackLoftCliFeatureTipSetupClicked(source: LoftCliFeatureTipSource): void {
   track('orca_cli_feature_tip_setup_clicked', { source })
 }
 
-export function trackOrcaCliFeatureTipSetupResult(
-  source: OrcaCliFeatureTipSource,
-  result: OrcaCliFeatureTipSetupResult
+export function trackLoftCliFeatureTipSetupResult(
+  source: LoftCliFeatureTipSource,
+  result: LoftCliFeatureTipSetupResult
 ): void {
   track('orca_cli_feature_tip_setup_result', { source, result })
 }

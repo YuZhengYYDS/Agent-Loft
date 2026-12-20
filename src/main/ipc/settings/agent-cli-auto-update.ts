@@ -1,8 +1,8 @@
 import { captureAgentCliPolicy } from '../../loft-profiles/cloud-auth/active-team-capabilities'
 import { BrowserWindow, ipcMain } from 'electron'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 
-export function registerAgentCliAutoUpdate(runtime: OrcaRuntimeService): void {
+export function registerAgentCliAutoUpdate(runtime: LoftRuntimeService): void {
   const service = runtime.agentCliAutoUpdate()
   let state = service.state
   service.changed = (next) => {

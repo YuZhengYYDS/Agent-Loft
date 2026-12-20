@@ -30,7 +30,7 @@ import {
 import type * as SessionTabs from './bot-session-tabs'
 import type * as ChatSession from './bot-chat-session'
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
 import type { BotRequestRecord } from './bot-request-view'
 
 // When an answered handoff's work ends (bot_request_outcomes.ended_at), on the chat's real journal
@@ -91,7 +91,7 @@ beforeEach(() => {
     objective: 'asker',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId('00000000-0000-4000-8000-00000000a5c0')
+    coordinatorOrcaSessionId: testLoftSessionId('00000000-0000-4000-8000-00000000a5c0')
   }).id
 })
 afterEach(() => {
@@ -107,7 +107,7 @@ const runtime = () =>
     bots: { list: () => [] },
     readMachineName: () => 'Receiving computer',
     orchestrationSenderNames: {
-      sender: () => ({ name: 'Helper', party: { orcaSessionId: null } })
+      sender: () => ({ name: 'Helper', party: { loftSessionId: null } })
     },
     getLiveTerminalPaneKey: () => null,
     ensureStructuredAgentSessionHost: async () => {},

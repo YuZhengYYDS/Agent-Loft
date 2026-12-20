@@ -19,7 +19,7 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import type { BotShareCallerScope } from '../callers/rpc-caller-scope'
 import {
   BOT_SHARE_SCOPED_METHODS,
@@ -106,13 +106,13 @@ const envelope = (sessionId: string) => ({
 let directory: string
 let db: OrchestrationDb
 let dispatcher: RpcDispatcher
-let runtime: OrcaRuntimeService
+let runtime: LoftRuntimeService
 let homes: { shared: string; other: string }
 
 beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), 'bot-share-admission-'))
   db = new OrchestrationDb(join(directory, 'orchestration.db'))
-  runtime = new OrcaRuntimeService()
+  runtime = new LoftRuntimeService()
   vi.spyOn(runtime, 'getOrchestrationDb').mockReturnValue(db)
   // The guard opens the chat host first; this one is already installed below.
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockRejectedValue(new Error('installed'))
@@ -158,7 +158,7 @@ beforeEach(() => {
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the guard reads only the folder's path and host.
     return { worktree: { path }, executionHostId: 'local' } as Awaited<
-      ReturnType<OrcaRuntimeService['resolveRuntimeFileTarget']>
+      ReturnType<LoftRuntimeService['resolveRuntimeFileTarget']>
     >
   })
   // What the owner's roster holds: where each bot is linked and what its SOUL.md says.

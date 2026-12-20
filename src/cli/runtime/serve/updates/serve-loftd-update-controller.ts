@@ -6,26 +6,26 @@ import type { ChildProcess } from 'node:child_process'
 import { spawnProcess } from '@agent-loft/process-host'
 import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import {
-  createLocalOrcadHostTransport,
+  createLocalLoftdHostTransport,
   getRemoteHostPlatform
 } from '../../../../main/managed-server/loftd-serve-update-runtime'
 import { redactingSpawn, shouldRedactSupervisedStdout } from '../startup/serve-pairing-redaction'
 import { serveSignalExitError } from '../startup/serve-signal-exit-diagnostic'
 import { supervisedStopSignal } from '../supervision/serve-supervised-stop'
 import { standbyDelayMs } from '../supervision/serve-supervisor-brake'
-import { executeSupervisedOrcadCutover, type RunningOrcadCandidate } from './serve-loftd-activation'
+import { executeSupervisedLoftdCutover, type RunningLoftdCandidate } from './serve-loftd-activation'
 import { stopServeChildAndWait } from './serve-loftd-candidate-launch'
 import type { ServeChildExit } from './serve-loftd-pending-intent'
 import { reexecSupervisorIntoSlot } from './serve-loftd-slot-reexec'
 import {
   readBaseTarballManifest,
-  selectSupervisedOrcadBoot,
-  type ResolvedActiveOrcadSlot,
-  type SupervisedOrcadBootBlocked
+  selectSupervisedLoftdBoot,
+  type ResolvedActiveLoftdSlot,
+  type SupervisedLoftdBootBlocked
 } from './serve-loftd-slot-selection'
 import { superviseForegroundServe } from './serve-update-supervisor'
 
-export type SupervisedOrcadOutcome =
+export type SupervisedLoftdOutcome =
   /** The exit is an ordinary one for the service loop to judge. */
   | 'none'
   | 'stop'
@@ -33,37 +33,37 @@ export type SupervisedOrcadOutcome =
   | 'again'
   | 'activated'
 
-export type SupervisedOrcadUpdate = {
+export type SupervisedLoftdUpdate = {
   /** Runs one server generation to its exit and settles the cutover it asked for, if any. */
   runGeneration: () => Promise<number>
   /** What the last generation's exit means; read once per run. */
-  takeOutcome: () => SupervisedOrcadOutcome
+  takeOutcome: () => SupervisedLoftdOutcome
   /** Stops and waits for a committed server no generation has taken over yet, so a stop leaves none behind. */
   close: () => Promise<void>
 }
 
-type CutoverOptions = Parameters<typeof executeSupervisedOrcadCutover>[0]
+type CutoverOptions = Parameters<typeof executeSupervisedLoftdCutover>[0]
 
-export function createSupervisedOrcadUpdate(
+export function createSupervisedLoftdUpdate(
   options: Omit<CutoverOptions, 'exit' | 'log'> & {
     /** Starts the selected slot, or the base build for null, owned over IPC; `onChild` sees the process it spawned. */
     serve: (
-      slot: ResolvedActiveOrcadSlot | null,
+      slot: ResolvedActiveLoftdSlot | null,
       onChild: (child: ChildProcess) => void
     ) => Promise<number>
     log?: (line: string) => void
     random?: () => number
-    selectBoot?: typeof selectSupervisedOrcadBoot
+    selectBoot?: typeof selectSupervisedLoftdBoot
     reexec?: typeof reexecSupervisorIntoSlot
-    cutover?: typeof executeSupervisedOrcadCutover
+    cutover?: typeof executeSupervisedLoftdCutover
   }
-): SupervisedOrcadUpdate {
+): SupervisedLoftdUpdate {
   const { appRoot, userDataPath, conn, host } = options
   const log = options.log ?? ((line: string) => process.stderr.write(`${line}\n`))
   const random = options.random ?? Math.random
   const stopped = (): boolean => supervisedStopSignal().aborted
-  let outcome: SupervisedOrcadOutcome = 'none'
-  let adopt: RunningOrcadCandidate | null = null
+  let outcome: SupervisedLoftdOutcome = 'none'
+  let adopt: RunningLoftdCandidate | null = null
   let blockedAttempt = 0
 
   const pause = (ms: number, until: AbortSignal): Promise<void> =>
@@ -82,7 +82,7 @@ export function createSupervisedOrcadUpdate(
 
   /** Runs after every exit, even a signal or a stop, so a refusal can clear any pending request on the record instead of leaving it. */
   const settle = async (exit: ServeChildExit): Promise<void> => {
-    const result = await (options.cutover ?? executeSupervisedOrcadCutover)({
+    const result = await (options.cutover ?? executeSupervisedLoftdCutover)({
       ...options,
       exit,
       log
@@ -110,7 +110,7 @@ export function createSupervisedOrcadUpdate(
     }
   }
 
-  const blocked = async (boot: SupervisedOrcadBootBlocked): Promise<number> => {
+  const blocked = async (boot: SupervisedLoftdBootBlocked): Promise<number> => {
     log(`[serve] ${boot.diagnostic}`)
     if (!boot.retry) {
       outcome = 'stop'
@@ -137,7 +137,7 @@ export function createSupervisedOrcadUpdate(
       if (adopted) {
         code = await superviseAdopted(adopted, options.spawnChild, watch, exit)
       } else {
-        const boot = await (options.selectBoot ?? selectSupervisedOrcadBoot)({
+        const boot = await (options.selectBoot ?? selectSupervisedLoftdBoot)({
           appRoot,
           userDataPath,
           conn,
@@ -150,7 +150,7 @@ export function createSupervisedOrcadUpdate(
         if (boot.kind === 'blocked') {
           return await blocked(boot)
         }
-        let slot: ResolvedActiveOrcadSlot | null = null
+        let slot: ResolvedActiveLoftdSlot | null = null
         if (boot.kind === 'active') {
           const moved = (options.reexec ?? reexecSupervisorIntoSlot)({
             slot: boot.slot,
@@ -200,7 +200,7 @@ export function createSupervisedOrcadUpdate(
 
 /** A committed candidate is already serving: ordinary supervision attaches to it instead of spawning. */
 async function superviseAdopted(
-  running: RunningOrcadCandidate,
+  running: RunningLoftdCandidate,
   spawnChild: (spec: ProcessSpec) => ChildProcess,
   watch: (child: ChildProcess) => void,
   exit: ServeChildExit
@@ -228,15 +228,15 @@ async function superviseAdopted(
 }
 
 /** Composes the update controller for a Linux server tarball; returns null for every other install. */
-export async function createSupervisedOrcadUpdateForLaunch(
+export async function createSupervisedLoftdUpdateForLaunch(
   options: Omit<CutoverOptions, 'exit' | 'log' | 'conn' | 'host' | 'spawnChild'> & {
     arch: 'x64' | 'arm64'
     serve: (
-      slot: ResolvedActiveOrcadSlot | null,
+      slot: ResolvedActiveLoftdSlot | null,
       onChild: (child: ChildProcess) => void
     ) => Promise<number>
   }
-): Promise<SupervisedOrcadUpdate | null> {
+): Promise<SupervisedLoftdUpdate | null> {
   const base = await readBaseTarballManifest(options.appRoot)
   if (!base || base.runtime === 'standalone-bun') {
     return null
@@ -244,9 +244,9 @@ export async function createSupervisedOrcadUpdateForLaunch(
   const spawnChild = shouldRedactSupervisedStdout(true)
     ? redactingSpawn(spawnProcess)
     : spawnProcess
-  return createSupervisedOrcadUpdate({
+  return createSupervisedLoftdUpdate({
     ...options,
-    conn: createLocalOrcadHostTransport(),
+    conn: createLocalLoftdHostTransport(),
     host: getRemoteHostPlatform(`linux-${options.arch}`),
     spawnChild
   })

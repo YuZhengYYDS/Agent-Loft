@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
-import { OrcaRuntimeService } from '../../../loft-runtime'
-import { OrcaRuntimeRpcServer } from '../runtime-rpc'
+import { LoftRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeRpcServer } from '../runtime-rpc'
 import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
 import { createOwnerPairingOffer } from './pairing-offer-requests'
 
@@ -47,8 +47,8 @@ describe('automatic mobile Relay pairing persistence', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-pairing-persistence-'))
-    const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+    const server = new LoftRuntimeRpcServer({
+      runtime: new LoftRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0,
@@ -164,8 +164,8 @@ describe('automatic mobile Relay pairing persistence', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-pairing-reuse-'))
-    const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+    const server = new LoftRuntimeRpcServer({
+      runtime: new LoftRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0,

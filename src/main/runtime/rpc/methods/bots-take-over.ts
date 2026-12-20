@@ -15,7 +15,7 @@ import {
 } from '../../../bots/bot-chat-session'
 import { chatThatTookIt } from '../../../bots/bot-automation-sessions'
 import { forgetPairedReads } from '../../../bots/bot-paired-handed-agents'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { ownerOnly } from './bots-caller-gates'
 import { defineMethod, InvalidArgumentError } from '../core'
 
@@ -86,7 +86,7 @@ export const BOT_TAKE_OVER_METHOD = defineMethod({
 /** Stamps `how: 'handed-over'` on the workspace's owning host once the bot accepts the hand-over. */
 async function stampHandedOverWorkspace(
   runtime: Pick<
-    OrcaRuntimeService,
+    LoftRuntimeService,
     | 'readStoreInstallationId'
     | 'updateManagedWorktreeMeta'
     | 'resolveOrchestrationWorkerServer'
@@ -122,7 +122,7 @@ async function stampHandedOverWorkspace(
 /** A paired computer's workspace keeps its link to the bot in that computer's store; the bot keeps
  *  where to ask, so its Activity can show the agents there. */
 async function rememberPairedWorkspace(
-  runtime: Pick<OrcaRuntimeService, 'bots' | 'callOrchestrationWorkerServer'>,
+  runtime: Pick<LoftRuntimeService, 'bots' | 'callOrchestrationWorkerServer'>,
   bot: Bot,
   workspace: BotTakeOver['workspace']
 ): Promise<void> {

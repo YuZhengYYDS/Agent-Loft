@@ -1,6 +1,6 @@
 import type { MessagePriority, MessageType } from '../db/orchestration-records'
 import type { OrchestrationDb } from '../db/orchestration-db'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { OrchestrationError } from '../orchestration-error'
 import { callerMailProvenance } from '../db/messages/message-loft-provenance'
 import { pairedServerSendRefusal } from '../paired-server-follow-up-refusal'
@@ -18,7 +18,7 @@ type SendReceipt = <T extends object>(receipt: T) => T & { warnings?: SendRecipi
 /** Delivers coordinator control mail to a federated worker when `to` names its exact Dispatch. */
 export function sendFederatedControlMail(args: {
   params: SendParamsInput
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   db: OrchestrationDb
   from: string
   to: string

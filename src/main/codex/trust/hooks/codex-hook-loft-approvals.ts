@@ -15,14 +15,14 @@ import {
 import {
   CODEX_EVENTS,
   CODEX_EVENT_LABEL,
-  computeOrcaCodexHookHashes,
+  computeLoftCodexHookHashes,
   getCodexConfigTomlPath,
   getConfigPath,
   getSystemCodexConfigTomlPath
 } from '../../hooks/definitions/codex-hook-definition'
 import { readEveryKnownCodexHookHashes } from './codex-hook-hash-lookup'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
-import { readLedgerOrcaHashes } from '../grants/codex-managed-trust-reconciliation'
+import { readLedgerLoftHashes } from '../grants/codex-managed-trust-reconciliation'
 import {
   getRealHomeHookKeySourcePaths,
   getRealHomeHooksJsonPath
@@ -67,13 +67,13 @@ export function getRealHomeCodexHookHome(): CodexHookHome {
 }
 
 type CodexEventName = (typeof CODEX_EVENTS)[number]
-type OrcaEntrySlot = { groupIndex: number; handlerIndex: number }
-type OrcaEntryApproval = CodexHookTrustState & { key: string; trustedHash: string }
+type LoftEntrySlot = { groupIndex: number; handlerIndex: number }
+type LoftEntryApproval = CodexHookTrustState & { key: string; trustedHash: string }
 
-export function findOrcaEntrySlots(
+export function findLoftEntrySlots(
   hooks: HooksConfig['hooks'],
   command: string
-): Map<CodexEventName, OrcaEntrySlot> {
+): Map<CodexEventName, LoftEntrySlot> {
   return new Map(
     CODEX_EVENTS.flatMap((eventName) => {
       const definitions = Array.isArray(hooks?.[eventName]) ? hooks[eventName] : []
@@ -88,12 +88,12 @@ export function findOrcaEntrySlots(
 }
 
 /** Include approvals under every source-path spelling Codex uses. */
-export function approvalsAtOrcaEntries(
+export function approvalsAtLoftEntries(
   trustStates: ReadonlyMap<string, CodexHookTrustState>,
-  slots: ReadonlyMap<CodexEventName, OrcaEntrySlot>,
+  slots: ReadonlyMap<CodexEventName, LoftEntrySlot>,
   keySourcePaths: readonly string[],
   command: string
-): Map<CodexEventLabel, OrcaEntryApproval[]> {
+): Map<CodexEventLabel, LoftEntryApproval[]> {
   return new Map(
     [...slots].map(([eventName, slot]) => {
       const eventLabel = CODEX_EVENT_LABEL[eventName]
@@ -108,63 +108,63 @@ export function approvalsAtOrcaEntries(
 }
 
 // Positional keys may hold removed user hooks' approvals; only recognize known Orca hashes.
-export function readKnownOrcaHashes(home: CodexHookHome, command: string): CodexHookHashes[] {
+export function readKnownLoftHashes(home: CodexHookHome, command: string): CodexHookHashes[] {
   return [
-    computeOrcaCodexHookHashes(command),
+    computeLoftCodexHookHashes(command),
     ...readEveryKnownCodexHookHashes(),
-    ...readLedgerOrcaHashes(home.homePath, command, MANAGED_HOOK_TIMEOUT_SECONDS)
+    ...readLedgerLoftHashes(home.homePath, command, MANAGED_HOOK_TIMEOUT_SECONDS)
   ]
 }
 
-export function isKnownOrcaHash(
-  knownOrcaHashes: readonly CodexHookHashes[],
+export function isKnownLoftHash(
+  knownLoftHashes: readonly CodexHookHashes[],
   eventLabel: CodexEventLabel,
   trustedHash: string | undefined
 ): boolean {
   return (
     trustedHash !== undefined &&
-    knownOrcaHashes.some((hashes) => hashes[eventLabel] === trustedHash)
+    knownLoftHashes.some((hashes) => hashes[eventLabel] === trustedHash)
   )
 }
 
 /** Until Codex answers, prefer existing known approvals over local hashes. */
-export function readStopgapOrcaHashes(home: CodexHookHome, command: string): CodexHookHashes {
+export function readStopgapLoftHashes(home: CodexHookHome, command: string): CodexHookHashes {
   let trustStates: ReadonlyMap<string, CodexHookTrustState>
   try {
     trustStates = readHookTrustEntries(home.tomlPath)
   } catch {
     trustStates = new Map()
   }
-  return findStopgapOrcaHashes({
+  return findStopgapLoftHashes({
     trustStates,
     hooks: readHooksJson(home.hooksJsonPath)?.hooks,
     keySourcePaths: home.keySourcePaths,
     command,
-    knownOrcaHashes: readKnownOrcaHashes(home, command)
+    knownLoftHashes: readKnownLoftHashes(home, command)
   })
 }
 
-export function findStopgapOrcaHashes(found: {
+export function findStopgapLoftHashes(found: {
   trustStates: ReadonlyMap<string, CodexHookTrustState>
   hooks: HooksConfig['hooks']
   keySourcePaths: readonly string[]
   command: string
-  knownOrcaHashes: readonly CodexHookHashes[]
+  knownLoftHashes: readonly CodexHookHashes[]
 }): CodexHookHashes {
-  const slots = findOrcaEntrySlots(found.hooks, found.command)
-  const approvals = approvalsAtOrcaEntries(
+  const slots = findLoftEntrySlots(found.hooks, found.command)
+  const approvals = approvalsAtLoftEntries(
     found.trustStates,
     slots,
     found.keySourcePaths,
     found.command
   )
   return {
-    ...computeOrcaCodexHookHashes(found.command),
+    ...computeLoftCodexHookHashes(found.command),
     ...Object.fromEntries(
       [...approvals].flatMap(([eventLabel, held]) => {
         // Codex hashes content, so a known hash survives position changes.
         const approval = held.find(({ trustedHash }) =>
-          isKnownOrcaHash(found.knownOrcaHashes, eventLabel, trustedHash)
+          isKnownLoftHash(found.knownLoftHashes, eventLabel, trustedHash)
         )
         return approval ? [[eventLabel, approval.trustedHash]] : []
       })

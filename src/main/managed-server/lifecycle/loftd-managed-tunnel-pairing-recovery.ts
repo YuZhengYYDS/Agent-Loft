@@ -1,20 +1,20 @@
 // Only refusals sealed by the pinned key may trigger repair; foreign servers fail identity checks.
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { pairingRevisionOf, type ManagedOrcadPairingGate } from './loftd-managed-pairing-repair'
+import { pairingRevisionOf, type ManagedLoftdPairingGate } from './loftd-managed-pairing-repair'
 import {
-  OrcadManagedIdentityError,
-  OrcadManagedPairingRejectedError
+  LoftdManagedIdentityError,
+  LoftdManagedPairingRejectedError
 } from './loftd-managed-tunnel-identity'
 
-export type ManagedOrcadPairingRecovery = {
+export type ManagedLoftdPairingRecovery = {
   resolve: (environmentId: string) => KnownRuntimeEnvironment | Promise<KnownRuntimeEnvironment>
-  repairs: ManagedOrcadPairingGate
+  repairs: ManagedLoftdPairingGate
   ensure: (environment: KnownRuntimeEnvironment) => Promise<void>
 }
 
 /** Check cached refusal before building; permit one repair and rebuild on a refused pairing. */
 export async function buildWithPairingRepair(
-  recovery: ManagedOrcadPairingRecovery,
+  recovery: ManagedLoftdPairingRecovery,
   environmentId: string,
   build: (environment: KnownRuntimeEnvironment) => Promise<void>
 ): Promise<'built' | 'repaired'> {
@@ -28,7 +28,7 @@ export async function buildWithPairingRepair(
     await build(refused)
     return 'built'
   } catch (error) {
-    if (error instanceof OrcadManagedIdentityError && error.kind === 'replaced-server') {
+    if (error instanceof LoftdManagedIdentityError && error.kind === 'replaced-server') {
       throw recovery.repairs.recordStandingRefusal(
         environmentId,
         pairingRevisionOf(refused),
@@ -36,7 +36,7 @@ export async function buildWithPairingRepair(
         error
       )
     }
-    if (!(error instanceof OrcadManagedPairingRejectedError)) {
+    if (!(error instanceof LoftdManagedPairingRejectedError)) {
       throw error
     }
     console.warn('[managed-orcad] The Orca server refused this desktop; pairing again:', error)
@@ -46,7 +46,7 @@ export async function buildWithPairingRepair(
   try {
     await recovery.ensure(repaired)
   } catch (error) {
-    throw error instanceof OrcadManagedPairingRejectedError
+    throw error instanceof LoftdManagedPairingRejectedError
       ? recovery.repairs.recordRefusedAfterRepair(environmentId, pairingRevisionOf(repaired), epoch)
       : error
   }

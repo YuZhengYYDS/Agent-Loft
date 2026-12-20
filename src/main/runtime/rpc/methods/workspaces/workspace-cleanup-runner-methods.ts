@@ -1,7 +1,7 @@
 import {
   WorkspaceCleanupApplyRulesParams,
   WorkspaceCleanupCodexHistoryDiskUsageParams,
-  WorkspaceCleanupDeleteOldOrcaChatsParams,
+  WorkspaceCleanupDeleteOldLoftChatsParams,
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
@@ -14,7 +14,7 @@ import {
   releaseCodexHistoryDiskUsage
 } from '../../../../codex/history/disk-usage/codex-history-disk-usage'
 import { getProfileUserDataPath } from '../../../../loft-profiles/profile-storage-paths'
-import { readOrcaChatHistoryDiskUsage } from '../../../../workspaces/cleanup/chat-history/loft-chat-history-disk-usage'
+import { readLoftChatHistoryDiskUsage } from '../../../../workspaces/cleanup/chat-history/loft-chat-history-disk-usage'
 import { defineMethod, type RpcContext } from '../../core'
 
 // Ids come from clients, so one socket can't release another's read.
@@ -102,7 +102,7 @@ export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: null,
-    handler: () => readOrcaChatHistoryDiskUsage(getProfileUserDataPath())
+    handler: () => readLoftChatHistoryDiskUsage(getProfileUserDataPath())
   }),
   defineMethod({
     name: 'workspaceCleanup.oldOrcaChats',
@@ -110,15 +110,15 @@ export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
     share: 'not-shared',
     params: null,
     handler: async (_params, { runtime }) =>
-      (await ensureWorkspaceCleanupRunner(runtime)).oldOrcaChats.preview()
+      (await ensureWorkspaceCleanupRunner(runtime)).oldLoftChats.preview()
   }),
   defineMethod({
     name: 'workspaceCleanup.deleteOldOrcaChats',
     permission: 'workspace',
     share: 'not-shared',
-    params: WorkspaceCleanupDeleteOldOrcaChatsParams,
+    params: WorkspaceCleanupDeleteOldLoftChatsParams,
     handler: async ({ previewId, replyBy }, { runtime }) =>
-      (await ensureWorkspaceCleanupRunner(runtime)).oldOrcaChats.delete(previewId, replyBy)
+      (await ensureWorkspaceCleanupRunner(runtime)).oldLoftChats.delete(previewId, replyBy)
   }),
   defineMethod({
     name: 'workspaceCleanup.releaseCodexHistoryDiskUsage',

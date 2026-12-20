@@ -32,7 +32,7 @@ const hostAccount = vi.hoisted(
   })
 )
 vi.mock('@/lib/bot-host-loft-account', () => ({
-  useBotHostOrcaAccount: () => hostAccount.current,
+  useBotHostLoftAccount: () => hostAccount.current,
   useBotHostOnOwnAccount: () => true
 }))
 vi.mock('../team-share/use-bot-panel-sharing', () => ({

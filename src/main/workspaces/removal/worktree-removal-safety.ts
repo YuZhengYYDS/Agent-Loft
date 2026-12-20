@@ -15,13 +15,13 @@ import {
   type WorktreeProofAccess
 } from './worktree-orphan-gitdir-proof'
 
-const ORCA_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['loftCreationSource']>>([
+const LOFT_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['loftCreationSource']>>([
   'desktop',
   'runtime',
   'cli',
   'ssh'
 ])
-const ORCA_OWNED_PROVENANCE_META_KEYS = [
+const LOFT_OWNED_PROVENANCE_META_KEYS = [
   'loftCreatedAt',
   'loftCreationSource',
   'loftCreationWorkspaceLayout',
@@ -31,7 +31,7 @@ const ORCA_OWNED_PROVENANCE_META_KEYS = [
   'creatorProvenance',
   'botOwner'
 ] as const
-type UnregisteredOrcaCleanupMeta = Pick<
+type UnregisteredLoftCleanupMeta = Pick<
   WorktreeMeta,
   | 'loftCreatedAt'
   | 'loftCreationSource'
@@ -158,14 +158,14 @@ export async function canSafelyRemoveOrphanedWorktreeDirectory(
   })
 }
 
-export function canCleanupUnregisteredOrcaWorktreeDirectory(args: {
-  meta: UnregisteredOrcaCleanupMeta | null | undefined
+export function canCleanupUnregisteredLoftWorktreeDirectory(args: {
+  meta: UnregisteredLoftCleanupMeta | null | undefined
 }): boolean {
-  if (hasCurrentOrcaCreationProvenance(args.meta)) {
+  if (hasCurrentLoftCreationProvenance(args.meta)) {
     return true
   }
 
-  if (hasLegacyOrcaCreationEvidence(args.meta)) {
+  if (hasLegacyLoftCreationEvidence(args.meta)) {
     return true
   }
 
@@ -173,18 +173,18 @@ export function canCleanupUnregisteredOrcaWorktreeDirectory(args: {
   return false
 }
 
-function hasCurrentOrcaCreationProvenance(
+function hasCurrentLoftCreationProvenance(
   meta: Pick<WorktreeMeta, 'loftCreatedAt' | 'loftCreationSource'> | null | undefined
 ): boolean {
   return (
     typeof meta?.loftCreatedAt === 'number' &&
     !!meta.loftCreationSource &&
-    ORCA_CREATION_SOURCES.has(meta.loftCreationSource)
+    LOFT_CREATION_SOURCES.has(meta.loftCreationSource)
   )
 }
 
-function hasLegacyOrcaCreationEvidence(
-  meta: UnregisteredOrcaCleanupMeta | null | undefined
+function hasLegacyLoftCreationEvidence(
+  meta: UnregisteredLoftCleanupMeta | null | undefined
 ): boolean {
   return Boolean(
     meta?.createdAt ||
@@ -196,11 +196,11 @@ function hasLegacyOrcaCreationEvidence(
   )
 }
 
-export function stripOrcaProvenanceMetaUpdates(
+export function stripLoftProvenanceMetaUpdates(
   updates: Partial<WorktreeMeta> | null | undefined
 ): Partial<WorktreeMeta> {
   const sanitized = { ...updates }
-  for (const key of ORCA_OWNED_PROVENANCE_META_KEYS) {
+  for (const key of LOFT_OWNED_PROVENANCE_META_KEYS) {
     delete sanitized[key]
   }
   return sanitized

@@ -1,35 +1,35 @@
 import { useEffect } from 'react'
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
 import type { SourceControlWorktreeOperationState } from '../panel/use-worktree-operation-state'
-import type { OrcaRebaseMarker } from '../panel/worktree-operation-store'
-import { orcaRebaseMarkerIsRetired, orcaRebaseMarkerMatches } from './loft-rebase-marker'
+import type { LoftRebaseMarker } from '../panel/worktree-operation-store'
+import { loftRebaseMarkerIsRetired, loftRebaseMarkerMatches } from './loft-rebase-marker'
 
 /** After Orca's own rebase, hide Pull/Sync/FF/Push while the branch still diverges from the same tip. */
-export function useOrcaRebaseMarker({
+export function useLoftRebaseMarker({
   branchName,
   operationStore,
-  orcaRebase,
+  loftRebase,
   remoteStatus
 }: {
   branchName: string
   operationStore: SourceControlWorktreeOperationState['operationStore']
-  orcaRebase: OrcaRebaseMarker | null
+  loftRebase: LoftRebaseMarker | null
   remoteStatus: GitUpstreamStatus | undefined
 }): boolean {
   const applies =
-    orcaRebase !== null && orcaRebaseMarkerMatches(orcaRebase, branchName, remoteStatus)
+    loftRebase !== null && loftRebaseMarkerMatches(loftRebase, branchName, remoteStatus)
   const retired =
-    orcaRebase !== null && orcaRebaseMarkerIsRetired(orcaRebase, branchName, remoteStatus)
+    loftRebase !== null && loftRebaseMarkerIsRetired(loftRebase, branchName, remoteStatus)
   // Readings right after the rebase are still pre-rebase ones; only a seen match arms mismatch retirement.
-  const promote = applies && orcaRebase?.state === 'done'
+  const promote = applies && loftRebase?.state === 'done'
   const matchedBehind = remoteStatus?.behind
   useEffect(() => {
-    const current = operationStore.getState().orcaRebase
+    const current = operationStore.getState().loftRebase
     if (retired) {
-      operationStore.setState({ orcaRebase: null })
+      operationStore.setState({ loftRebase: null })
     } else if (promote && current) {
       operationStore.setState({
-        orcaRebase: { ...current, state: 'active', behind: matchedBehind }
+        loftRebase: { ...current, state: 'active', behind: matchedBehind }
       })
     }
   }, [matchedBehind, operationStore, promote, retired])

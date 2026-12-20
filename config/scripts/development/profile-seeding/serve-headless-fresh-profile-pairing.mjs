@@ -8,7 +8,7 @@ import { createInterface } from 'node:readline'
 
 const scriptDir = import.meta.dirname
 const repoRoot = path.resolve(scriptDir, '../../..', '..')
-const orcaDevScript = path.join(scriptDir, '../launch/loft-dev.mjs')
+const loftDevScript = path.join(scriptDir, '../launch/loft-dev.mjs')
 const ensureNativeRuntimeScript = path.join(
   scriptDir,
   '../../native-build/node-addons/ensure-native-runtime.mjs'
@@ -64,7 +64,7 @@ Object.assign(childEnv, {
 console.error(`[headless-pairing] userData=${profileDir}`)
 console.error(`[headless-pairing] starting: orca-dev serve --json${formatForwardedArgs(serveArgs)}`)
 
-child = spawn(process.execPath, [orcaDevScript, 'serve', '--json', ...serveArgs], {
+child = spawn(process.execPath, [loftDevScript, 'serve', '--json', ...serveArgs], {
   cwd: repoRoot,
   detached: process.platform !== 'win32',
   env: childEnv,

@@ -11,7 +11,7 @@ import {
   writeSerializedProfileState,
   type ReadProfileStateResult
 } from './profile-project-state-file'
-import { getOrcaProfileMoveIntentDirectory } from '../profile-storage-paths'
+import { getLoftProfileMoveIntentDirectory } from '../profile-storage-paths'
 import { readProfileProjectDomainMoveState } from './profile-project-domain-move-intent'
 import { writeProfileProjectDomainChanges } from './profile-project-domain-state'
 import {
@@ -27,7 +27,7 @@ export function persistProfileProjectMoveIntent(
   intent: ProfileProjectMoveIntent
 ): void {
   validateProfileProjectMoveIntent(intent)
-  const directory = getOrcaProfileMoveIntentDirectory(userDataPath)
+  const directory = getLoftProfileMoveIntentDirectory(userDataPath)
   mkdirSync(directory, { recursive: true, mode: 0o700 })
   const path = profileProjectMoveIntentPath(userDataPath, intent.id)
   const temporaryPath = `${path}.${process.pid}.${randomUUID()}.tmp`
@@ -39,7 +39,7 @@ export function persistProfileProjectMoveIntent(
 
 export function removeProfileProjectMoveIntent(userDataPath: string, intentId: string): void {
   rmSync(profileProjectMoveIntentPath(userDataPath, intentId), { force: true })
-  bestEffortFsyncDirectorySync(getOrcaProfileMoveIntentDirectory(userDataPath))
+  bestEffortFsyncDirectorySync(getLoftProfileMoveIntentDirectory(userDataPath))
 }
 
 export function recoverPendingProfileProjectMoves(

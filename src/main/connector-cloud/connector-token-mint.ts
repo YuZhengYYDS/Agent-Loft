@@ -3,14 +3,14 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { mainSessionFetch } from '../network/main-session-fetch'
 import { isBackgroundRefreshSuspended } from '../power/system-power-lifecycle'
-import type { OrcaCloudAuthConfig } from '../loft-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaCloudSession } from '../loft-profiles/cloud-session/profile-cloud-session-store'
+import type { LoftCloudAuthConfig } from '../loft-profiles/cloud-auth/profile-cloud-auth-config'
+import type { LoftCloudSession } from '../loft-profiles/cloud-session/profile-cloud-session-store'
 import {
-  readFreshOrcaCloudSession,
+  readFreshLoftCloudSession,
   refreshAfterRejectedAccessToken,
-  runWithFreshOrcaCloudSession
+  runWithFreshLoftCloudSession
 } from '../loft-profiles/cloud-session/profile-cloud-session-refresh'
-import { ensureActiveOrcaProfile } from '../loft-profiles/profile-index-store'
+import { ensureActiveLoftProfile } from '../loft-profiles/profile-index-store'
 import { loadOrCreateHostInstallationId } from '../runtime/hosts/platform-probe/host-descriptor'
 import {
   requestConnector,
@@ -111,15 +111,15 @@ function withServerTime(fetchImpl: typeof globalThis.fetch): {
  * refreshing once on a 401, as the connector's own token mint does; for calls beyond the connector's.
  */
 export function connectorAccountCloudCall(
-  authConfig: OrcaCloudAuthConfig,
+  authConfig: LoftCloudAuthConfig,
   userDataPath: string
 ): <T>(
-  operation: (accessToken: string, apiBaseUrl: string, session: OrcaCloudSession) => Promise<T>
+  operation: (accessToken: string, apiBaseUrl: string, session: LoftCloudSession) => Promise<T>
 ) => Promise<{ status: 'ok'; value: T } | { status: 'reconnect-required' }> {
   return (operation) =>
-    runWithFreshOrcaCloudSession(
+    runWithFreshLoftCloudSession(
       authConfig,
-      ensureActiveOrcaProfile(userDataPath),
+      ensureActiveLoftProfile(userDataPath),
       userDataPath,
       (session) => operation(session.accessToken, authConfig.apiBaseUrl, session)
     )
@@ -127,12 +127,12 @@ export function connectorAccountCloudCall(
 
 /** The account the connector serves, read like the relay's: the active profile's cloud user. */
 export function connectorAccount(userDataPath: string): string | null {
-  return ensureActiveOrcaProfile(userDataPath).profile.cloud?.userId ?? null
+  return ensureActiveLoftProfile(userDataPath).profile.cloud?.userId ?? null
 }
 
 /** That account's name as people see it, as a mirrored Slack post names its author. */
 export function connectorAccountName(userDataPath: string): string {
-  const cloud = ensureActiveOrcaProfile(userDataPath).profile.cloud
+  const cloud = ensureActiveLoftProfile(userDataPath).profile.cloud
   return cloud?.displayName?.trim() || cloud?.email.split('@')[0] || ''
 }
 
@@ -141,7 +141,7 @@ export function connectorAccountName(userDataPath: string): string {
  * No answer from the connector-token route ever clears the Orca session: a refusal comes back as is.
  */
 export function desktopConnectorTokenMint(
-  authConfig: OrcaCloudAuthConfig,
+  authConfig: LoftCloudAuthConfig,
   userDataPath: string,
   account: string,
   fetchImpl: typeof globalThis.fetch = mainSessionFetch
@@ -150,17 +150,17 @@ export function desktopConnectorTokenMint(
     if ((options?.background ?? true) && isBackgroundRefreshSuspended()) {
       return UNREADABLE_ANSWER
     }
-    const active = ensureActiveOrcaProfile(userDataPath)
+    const active = ensureActiveLoftProfile(userDataPath)
     if (active.profile.cloud?.userId !== account) {
       return SIGNED_OUT
     }
     try {
       // Only a refresh the auth service itself refuses can sign out here, as for any Orca Cloud call.
-      const fresh = await readFreshOrcaCloudSession(authConfig, active, userDataPath)
+      const fresh = await readFreshLoftCloudSession(authConfig, active, userDataPath)
       if (fresh.status !== 'found') {
         return SIGNED_OUT
       }
-      const mint = (session: OrcaCloudSession) =>
+      const mint = (session: LoftCloudSession) =>
         mintConnectorToken(authConfig, userDataPath, account, fetchImpl, session)
       let answer = await mint(fresh.session)
       let refreshedNow = false
@@ -199,11 +199,11 @@ function sessionMayLiftRefusal(answer: ConnectorResult<ConnectorToken>): boolean
 }
 
 async function mintConnectorToken(
-  authConfig: OrcaCloudAuthConfig,
+  authConfig: LoftCloudAuthConfig,
   userDataPath: string,
   account: string,
   fetchImpl: typeof globalThis.fetch,
-  session: OrcaCloudSession
+  session: LoftCloudSession
 ): Promise<ConnectorResult<ConnectorToken>> {
   // The per-install id the host descriptor already keeps; the cloud keys this machine on it.
   const machineId = await loadOrCreateHostInstallationId(userDataPath)

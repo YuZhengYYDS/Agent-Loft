@@ -1,23 +1,23 @@
 // This window's Orca account, signed in or out, for tests and screenshots of what waits on sign-in.
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
-import type { OrcaProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
 import type { NativeChatBotKickoffView } from '../native-chat/native-chat-bot-kickoff-view'
 
-export const ORCA_CONNECTED: OrcaProfileAuthStatus = {
+export const LOFT_CONNECTED: LoftProfileAuthStatus = {
   activeProfileId: 'p1',
   configured: true,
   state: 'connected',
   persistence: 'encrypted'
 }
-export const ORCA_SIGNED_OUT: OrcaProfileAuthStatus = { ...ORCA_CONNECTED, state: 'local' }
+export const LOFT_SIGNED_OUT: LoftProfileAuthStatus = { ...LOFT_CONNECTED, state: 'local' }
 
 /** Sign in as the browser would finish it: `before` runs, then the window is signed in. */
-export function orcaSignIn(before?: () => unknown): AppState['connectCurrentOrcaProfile'] {
+export function loftSignIn(before?: () => unknown): AppState['connectCurrentLoftProfile'] {
   return async () => {
     await before?.()
-    useAppStore.setState({ orcaProfileAuthStatus: ORCA_CONNECTED })
-    return { status: 'connected', auth: ORCA_CONNECTED, activeProfileId: 'p1', profiles: [] }
+    useAppStore.setState({ orcaProfileAuthStatus: LOFT_CONNECTED })
+    return { status: 'connected', auth: LOFT_CONNECTED, activeProfileId: 'p1', profiles: [] }
   }
 }
 

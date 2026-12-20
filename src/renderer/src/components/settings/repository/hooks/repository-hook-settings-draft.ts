@@ -1,6 +1,6 @@
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
+  LoftHooks,
   RepoHookSettings
 } from '../../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -129,7 +129,7 @@ export type HookYamlPresentation = {
 }
 
 export function renderYamlScriptPreview(
-  hooks: OrcaHooks | null,
+  hooks: LoftHooks | null,
   support: Pick<HookYamlPresentation, 'archive' | 'issueCommand'>
 ): string {
   const formatScript = (key: string, command?: string): string =>

@@ -9,14 +9,14 @@ import { Writable } from 'node:stream'
 import type * as NodeZlib from 'node:zlib'
 import { create as createTar } from 'tar'
 import { describe, expect, it, vi } from 'vitest'
-import { createLocalOrcadHostTransport } from '../../managed-server/install/loftd-local-host-transport'
+import { createLocalLoftdHostTransport } from '../../managed-server/install/loftd-local-host-transport'
 import { gcRemoteNodeRuntimeStore } from '../../managed-server/install/remote-node-runtime-store-gc'
 import { runtimeStoreInventoryCommand } from '../../managed-server/install/remote-node-runtime-store-inventory'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { streamAndHashDownload } from './loftd-release-stream'
-import { createOrcadRemoteUpdaterController } from './loftd-remote-updater'
-import { gcStandaloneOrcadSlots } from './loftd-remote-updater-staging'
-import { extractVerifiedOrcadTar } from './loftd-release-tar'
+import { createLoftdRemoteUpdaterController } from './loftd-remote-updater'
+import { gcStandaloneLoftdSlots } from './loftd-remote-updater-staging'
+import { extractVerifiedLoftdTar } from './loftd-release-tar'
 
 const compressedReads: number[] = []
 const gunzipInputs: number[] = []
@@ -92,7 +92,7 @@ describe('orcad remote updater performance contracts', () => {
       await writeFile(join(root, 'VERSION'), 'package bytes')
       await createTar({ cwd: root, file: archive, gzip: true }, ['VERSION'])
       const { byteLength } = await readFile(archive)
-      await extractVerifiedOrcadTar(archive, join(root, 'release.tar'), extractDir)
+      await extractVerifiedLoftdTar(archive, join(root, 'release.tar'), extractDir)
       expect(await readFile(join(extractDir, 'VERSION'), 'utf8')).toBe('package bytes')
       expect(compressedReads).toEqual([byteLength])
       expect(gunzipInputs).toEqual([byteLength])
@@ -131,7 +131,7 @@ describe('orcad remote updater performance contracts', () => {
         }
 
         await expect(
-          extractVerifiedOrcadTar(archive, tar, extractDir, host.signal)
+          extractVerifiedLoftdTar(archive, tar, extractDir, host.signal)
         ).rejects.toThrow(/abort/i)
         expect(interrupted?.closed).toBe(true)
         expect(interrupted?.bytesRead).toBeLessThan(totalBytes)
@@ -182,7 +182,7 @@ describe('orcad remote updater performance contracts', () => {
     const requests = vi.fn()
     vi.stubGlobal('fetch', requests)
     try {
-      const updater = await createOrcadRemoteUpdaterController({
+      const updater = await createLoftdRemoteUpdaterController({
         arch: 'x64',
         userDataPath: root,
         installRoot: join(root, 'orcad'),
@@ -228,7 +228,7 @@ describe('orcad remote updater performance contracts', () => {
         await chmod(wrapper, 0o755)
       }
       const savedPath = process.env.PATH
-      const conn = createLocalOrcadHostTransport()
+      const conn = createLocalLoftdHostTransport()
       process.env.PATH = `${binDir}:${savedPath ?? ''}`
       try {
         // Default inventory command without opt-in keeps process checks enabled.
@@ -303,7 +303,7 @@ describe('orcad remote updater performance contracts', () => {
       }
 
       await expect(
-        gcStandaloneOrcadSlots({
+        gcStandaloneLoftdSlots({
           userDataPath: root,
           host,
           installRoot: join(remoteRoot, `orcad-${versions[0]}`),

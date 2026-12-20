@@ -1,17 +1,17 @@
 /** The Linux account a WSL host runs as, its orcad key, and any other account's orcad in the distro (#49180). */
-import { OrcadHostUnsupportedError } from '../../loftd/diagnostics/loftd-host-unavailable'
+import { LoftdHostUnsupportedError } from '../../loftd/diagnostics/loftd-host-unavailable'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
-import { createWslOrcadHostTransport } from './wsl-loftd-host-transport'
+import { createWslLoftdHostTransport } from './wsl-loftd-host-transport'
 import { pinnedWslHostLinuxUser } from './wsl-loftd-host-user'
-import { orcadPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-loftd-conflict'
-import type { WslOrcadHostTarget } from './wsl-loftd-host-target'
+import { loftdPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-loftd-conflict'
+import type { WslLoftdHostTarget } from './wsl-loftd-host-target'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 
 const USER_MARKER = '__ORCA_WSL_USER__ '
 const KEY_MARKER = '__ORCA_WSL_KEY__ '
 const PEER_MARKER = '__ORCA_WSL_PEER__ '
 // Every managed orcad's argv names its entry this way; the probe's own argv runs as this account.
-const ORCAD_ARGV = '/orcad.js --json --bind '
+const LOFTD_ARGV = '/orcad.js --json --bind '
 
 /** Test seams: where the probe reads the process list, and the /proc it falls back to. */
 type FactsSources = { processes: string; procRoot: string }
@@ -37,11 +37,11 @@ export function wslAccountFactsCommand(sources: Partial<FactsSources> = {}): str
   return [
     procProcessesFunction(sources.procRoot ?? '/proc'),
     `_orca_me=$(id -u); printf '${USER_MARKER}%s %s\\n' "$_orca_me" "$(id -un 2>/dev/null)";`,
-    `printf '${KEY_MARKER}%s\\n' "$(${orcadPublicKeyCommand('$HOME')})";`,
+    `printf '${KEY_MARKER}%s\\n' "$(${loftdPublicKeyCommand('$HOME')})";`,
     // Builtins only: minimal distros ship no awk (#65477).
     `_orca_peer=$(${sources.processes ?? PROCESSES} | while read -r _orca_uid _orca_args; do`,
     `[ "$_orca_uid" != "$_orca_me" ] || continue;`,
-    `case "$_orca_uid $_orca_args" in (*${quotePosixShell(ORCAD_ARGV)}*) printf %s "$_orca_uid"; break;; esac; done);`,
+    `case "$_orca_uid $_orca_args" in (*${quotePosixShell(LOFTD_ARGV)}*) printf %s "$_orca_uid"; break;; esac; done);`,
     `printf '${PEER_MARKER}%s %s\\n' "$_orca_peer" "$([ -n "$_orca_peer" ] && getent passwd "$_orca_peer" | cut -d: -f1)"`
   ].join(' ')
 }
@@ -100,7 +100,7 @@ export function noteWslOtherAccountServer(distro: string, other: WslLinuxAccount
 
 /** The distro's default account when the host is pinned to another; null when it's the same or unread. */
 export async function readWslDefaultUserBesidePin(
-  target: WslOrcadHostTarget,
+  target: WslLoftdHostTarget,
   signal: AbortSignal
 ): Promise<string | null> {
   const pinned = pinnedWslHostLinuxUser(target.distro)
@@ -108,7 +108,7 @@ export async function readWslDefaultUserBesidePin(
     return null
   }
   // Its own wsl.exe, unpinned: only the default user's shell can say who that is.
-  const transport = createWslOrcadHostTransport({ target, user: null, commandLoops: false, signal })
+  const transport = createWslLoftdHostTransport({ target, user: null, commandLoops: false, signal })
   try {
     const name = (await execCommand(transport, 'id -un', { signal })).trim()
     return name && name !== pinned ? name : null
@@ -124,7 +124,7 @@ function accountName(account: WslLinuxAccount): string {
 }
 
 /** Final until the user's Connect: an unpinned host's default account isn't the paired server's. */
-export class WslHostAccountChangedError extends OrcadHostUnsupportedError {
+export class WslHostAccountChangedError extends LoftdHostUnsupportedError {
   readonly code = 'wsl_host_account_changed'
   constructor(
     readonly distro: string,
@@ -141,7 +141,7 @@ export class WslHostAccountChangedError extends OrcadHostUnsupportedError {
 }
 
 /** Final: no Linux user in the distro holds the paired server, so only a fresh Add helps. */
-export class WslHostPairedAccountMissingError extends OrcadHostUnsupportedError {
+export class WslHostPairedAccountMissingError extends LoftdHostUnsupportedError {
   readonly code = 'wsl_host_paired_account_missing'
   constructor(distro: string) {
     super(

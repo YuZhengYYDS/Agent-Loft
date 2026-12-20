@@ -2,7 +2,7 @@
 import { isGoogleTrigger } from '../../shared/automation-google-triggers'
 import type { AutomationService } from '../automations/automation-service'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { GoogleTriggerChecker } from './google-trigger-checker'
 
 const TICK_MS = 60_000
@@ -24,7 +24,7 @@ function hasEnabledGoogleRule(store: Pick<Store, 'listAutomations' | 'getBots'>)
 export function bindGoogleTriggersToAutomations(
   service: Pick<AutomationService, 'onTick' | 'stop'>,
   store: Pick<Store, 'listAutomations' | 'getBots'>,
-  runtime: Pick<OrcaRuntimeService, 'runAutomationForEvent'>
+  runtime: Pick<LoftRuntimeService, 'runAutomationForEvent'>
 ): void {
   let checker: GoogleTriggerChecker | null = null
   let loading: Promise<GoogleTriggerChecker> | null = null

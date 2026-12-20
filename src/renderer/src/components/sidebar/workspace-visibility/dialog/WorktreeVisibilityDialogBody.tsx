@@ -15,7 +15,7 @@ import type {
 } from '../../../../../../shared/worktree/types'
 import {
   getHiddenImportableExternalWorktrees,
-  getVisibleNonOrcaWorktrees
+  getVisibleNonLoftWorktrees
 } from '../../../../../../shared/worktree/visibility/external-worktree-inbox'
 import type { WorktreeVisibilitySourceRow } from '../sources/worktree-visibility-source-rows'
 import {
@@ -95,7 +95,7 @@ export function WorktreeVisibilityDialogBody({
   const searching = query.trim().length > 0
   const noMatches = searching && !items.some((item) => item.kind === 'worktree')
   const noneFound =
-    listState === 'ready' && hidden.length + getVisibleNonOrcaWorktrees(detected).length === 0
+    listState === 'ready' && hidden.length + getVisibleNonLoftWorktrees(detected).length === 0
 
   return (
     <>

@@ -15,7 +15,7 @@ export type TabReference = {
   /** Terminal entity id (`parentTabId` in `session.tabs.listAll`) when it differs from `unifiedTabId`. */
   terminalTabId?: string | null
   /** Orca session id for native chat tabs, needed when reopened tab ids do not embed it. */
-  orcaSessionId?: string | null
+  loftSessionId?: string | null
 }
 
 /** Resolve the `browserPageId` an agent can pass to `orca` CLI commands for this browser tab. */
@@ -46,8 +46,8 @@ export function formatTabReference(reference: TabReference): string {
   if (reference.kind === 'editor' && reference.filePath) {
     lines.push(`filePath: ${reference.filePath}`)
   }
-  if (reference.kind === 'chat' && reference.orcaSessionId) {
-    lines.push(`orcaSessionId: ${reference.orcaSessionId}`)
+  if (reference.kind === 'chat' && reference.loftSessionId) {
+    lines.push(`orcaSessionId: ${reference.loftSessionId}`)
   }
   if (
     reference.kind === 'terminal' &&

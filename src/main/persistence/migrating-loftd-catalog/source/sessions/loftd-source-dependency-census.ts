@@ -1,71 +1,71 @@
-import type { OrcadMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 import {
-  ORCAD_MIGRATION_DEPENDENCY_KINDS,
-  type OrcadMigrationDependencyKind
+  LOFTD_MIGRATION_DEPENDENCY_KINDS,
+  type LoftdMigrationDependencyKind
 } from '../../../../../shared/loftd-migration/loftd-migration-preflight'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 import type { TerminalScrollbackSnapshotStorage } from '../../../../pty/scrollback/terminal-scrollback-snapshots'
 import {
-  inspectOrcadMigrationSourceSessions,
-  type OrcadMigrationSourceSessionInspection
+  inspectLoftdMigrationSourceSessions,
+  type LoftdMigrationSourceSessionInspection
 } from './loftd-source-session-dependencies'
 import {
-  collectOrcadMigrationSourceDormantState,
-  orcadMigrationLeavesBehind
+  collectLoftdMigrationSourceDormantState,
+  loftdMigrationLeavesBehind
 } from '../dormancy/loftd-source-dormant-state'
 import {
-  createOrcadMigrationSourceScope,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationPartitionScope,
-  type OrcadMigrationSourceScope
+  createLoftdMigrationSourceScope,
+  loftdMigrationOwnerMatchesScope,
+  loftdMigrationPartitionScope,
+  type LoftdMigrationSourceScope
 } from '../catalog/loftd-source-scope'
 import { paneBelongsToTabs } from '../../../../../shared/workspace-session/workspace-session-pane-ownership'
 
-export type OrcadMigrationSourceDependencyCensus = {
+export type LoftdMigrationSourceDependencyCensus = {
   totalCount: number
-  counts: Record<OrcadMigrationDependencyKind, number>
+  counts: Record<LoftdMigrationDependencyKind, number>
   /** Blocker names and remedies where available. */
-  names?: Partial<Record<OrcadMigrationDependencyKind, string[]>>
+  names?: Partial<Record<LoftdMigrationDependencyKind, string[]>>
 }
 
-export function collectOrcadMigrationUntransferredDependencyCensus(
+export function collectLoftdMigrationUntransferredDependencyCensus(
   state: PersistedState,
-  manifest: OrcadMigrationManifest,
+  manifest: LoftdMigrationManifest,
   storage?: TerminalScrollbackSnapshotStorage
-): OrcadMigrationSourceDependencyCensus {
-  const scope = createOrcadMigrationSourceScope({
+): LoftdMigrationSourceDependencyCensus {
+  const scope = createLoftdMigrationSourceScope({
     source: manifest.source,
     catalog: manifest.payload,
     repos: state.repos
   })
-  const sessions = inspectOrcadMigrationSourceSessions(state, {
+  const sessions = inspectLoftdMigrationSourceSessions(state, {
     hostId: scope.hostId,
     ownerMatches: (ownerKey, partitionHostId) =>
-      orcadMigrationOwnerMatchesScope(
+      loftdMigrationOwnerMatchesScope(
         ownerKey,
-        orcadMigrationPartitionScope(scope, partitionHostId)
+        loftdMigrationPartitionScope(scope, partitionHostId)
       )
   })
-  const dormant = collectOrcadMigrationSourceDormantState(
+  const dormant = collectLoftdMigrationSourceDormantState(
     state,
     manifest.source,
     manifest.payload,
     storage,
     manifest.destinationEnvironmentId
   )
-  const counts: Record<OrcadMigrationDependencyKind, number> = {
+  const counts: Record<LoftdMigrationDependencyKind, number> = {
     ...dormant.blockedCounts,
     'terminal-lease': state.sshRemotePtyLeases.filter(
       (lease) => lease.targetId === scope.targetId && lease.state !== 'terminated'
     ).length,
     // Retained recoveries can stay behind; the terminal gate still requires exit.
-    'terminal-recovery': orcadMigrationLeavesBehind(state, scope.targetId)
+    'terminal-recovery': loftdMigrationLeavesBehind(state, scope.targetId)
       ? 0
       : countTerminalRecoveryState(state, scope, sessions)
   }
   return {
     counts,
-    totalCount: ORCAD_MIGRATION_DEPENDENCY_KINDS.reduce((total, kind) => total + counts[kind], 0),
+    totalCount: LOFTD_MIGRATION_DEPENDENCY_KINDS.reduce((total, kind) => total + counts[kind], 0),
     names: {
       ...(dormant.blockedSessionItems.length > 0
         ? { 'workspace-session': dormant.blockedSessionItems }
@@ -80,12 +80,12 @@ export function collectOrcadMigrationUntransferredDependencyCensus(
 // The terminal gate proves recovery leases exited; hook aliases add no independent terminal ownership.
 function countTerminalRecoveryState(
   state: PersistedState,
-  scope: OrcadMigrationSourceScope,
-  sessions: OrcadMigrationSourceSessionInspection
+  scope: LoftdMigrationSourceScope,
+  sessions: LoftdMigrationSourceSessionInspection
 ): number {
   return state.migrationUnsupportedPtyEntries.filter(
     (entry) =>
-      orcadMigrationOwnerMatchesScope(entry.worktreeId, scope) ||
+      loftdMigrationOwnerMatchesScope(entry.worktreeId, scope) ||
       (entry.tabId ? sessions.tabIds.has(entry.tabId) : false) ||
       sessions.ptyIds.has(entry.ptyId) ||
       (entry.paneKey ? paneBelongsToTabs(entry.paneKey, sessions.tabIds) : false)

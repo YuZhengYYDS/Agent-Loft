@@ -33,14 +33,14 @@ globalThis.fetch = (input) => {
       reject(new Error('JSON schema request timed out'))
     }, WORKER_SCHEMA_TIMEOUT_MS)
     pending.set(id, { resolve, reject, timer })
-    globalThis.postMessage({ orcaJsonSchema: 'request', id, uri })
+    globalThis.postMessage({ loftJsonSchema: 'request', id, uri })
   })
 }
 
 globalThis.addEventListener(
   'message',
   (event: MessageEvent) => {
-    if (event.data?.orcaJsonSchema !== 'response') {
+    if (event.data?.loftJsonSchema !== 'response') {
       return
     }
     event.stopImmediatePropagation()

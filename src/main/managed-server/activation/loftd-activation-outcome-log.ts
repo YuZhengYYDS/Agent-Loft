@@ -3,7 +3,7 @@ import { errorMessage } from '../../../shared/errors/error-message'
 
 type Unsettled = { outcome: string; code?: string; reason?: string }
 
-export async function logOrcadActivationOutcome<T extends Unsettled>(
+export async function logLoftdActivationOutcome<T extends Unsettled>(
   operation: string,
   run: () => Promise<T>,
   settled: readonly string[]

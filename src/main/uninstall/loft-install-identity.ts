@@ -1,17 +1,17 @@
 import { access, readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, join, posix, win32 } from 'node:path'
-import type { OrcaUninstallInstallKind } from '../../shared/uninstall/loft-uninstall-types'
+import type { LoftUninstallInstallKind } from '../../shared/uninstall/loft-uninstall-types'
 import { LEGACY_PRODUCT_NAME } from '../../shared/legacy/orca-persisted-names'
 
-export type OrcaInstallIdentity = {
-  installKind: OrcaUninstallInstallKind
+export type LoftInstallIdentity = {
+  installKind: LoftUninstallInstallKind
   appPath: string | null
   removeAppCommand: string | null
   /** Another Orca build that runs the same ~/.orca hook scripts. */
-  otherOrcaBuildName: string | null
+  otherLoftBuildName: string | null
 }
 
-export type OrcaInstallIdentityInput = {
+export type LoftInstallIdentityInput = {
   platform: NodeJS.Platform
   isPackaged: boolean
   /** The running Orca executable (Electron's `exe` path). */
@@ -27,7 +27,7 @@ export type OrcaInstallIdentityInput = {
 // Every channel (stable, RC, dev builds) ships this bundle id; see config/electron-builder.config.cjs.
 const ORCA_BUNDLE_ID = 'com.stablyai.orca'
 // Cask tokens from Casks/orca.rb and Casks/orca@rc.rb.
-const ORCA_CASKS = ['orca', 'orca@rc']
+const LOFT_CASKS = ['orca', 'orca@rc']
 const CASKROOMS = ['/opt/homebrew/Caskroom', '/usr/local/Caskroom']
 const LINUX_PACKAGE_NAME = 'orca-ide'
 const LINUX_PACKAGE_EXECUTABLE = '/opt/Orca/orca-ide'
@@ -53,7 +53,7 @@ function macBundleOf(exePath: string): string | null {
 }
 
 async function otherMacBuild(
-  input: Required<OrcaInstallIdentityInput>,
+  input: Required<LoftInstallIdentityInput>,
   own: string | null
 ): Promise<string | null> {
   for (const dir of ['/Applications', join(input.homeDir, 'Applications')]) {
@@ -80,7 +80,7 @@ function windowsInstallDirs(env: NodeJS.ProcessEnv): string[] {
 
 // Mirrors config/nsis/orca-other-install-check.nsh: the other registration is the other install dir.
 async function otherWindowsBuild(
-  input: Required<OrcaInstallIdentityInput>,
+  input: Required<LoftInstallIdentityInput>,
   own: string | null
 ): Promise<string | null> {
   for (const dir of windowsInstallDirs(input.env)) {
@@ -94,8 +94,8 @@ async function otherWindowsBuild(
   return null
 }
 
-async function homebrewCask(input: Required<OrcaInstallIdentityInput>): Promise<string | null> {
-  for (const cask of ORCA_CASKS) {
+async function homebrewCask(input: Required<LoftInstallIdentityInput>): Promise<string | null> {
+  for (const cask of LOFT_CASKS) {
     for (const root of CASKROOMS) {
       if (await input.exists(posix.join(root, cask))) {
         return cask
@@ -105,25 +105,25 @@ async function homebrewCask(input: Required<OrcaInstallIdentityInput>): Promise<
   return null
 }
 
-async function hasLinuxPackage(input: Required<OrcaInstallIdentityInput>): Promise<string | null> {
+async function hasLinuxPackage(input: Required<LoftInstallIdentityInput>): Promise<string | null> {
   return (await input.exists(LINUX_PACKAGE_EXECUTABLE)) ? 'Orca (system package)' : null
 }
 
-export async function resolveOrcaInstallIdentity(
-  raw: OrcaInstallIdentityInput
-): Promise<OrcaInstallIdentity> {
-  const input: Required<OrcaInstallIdentityInput> = {
+export async function resolveLoftInstallIdentity(
+  raw: LoftInstallIdentityInput
+): Promise<LoftInstallIdentity> {
+  const input: Required<LoftInstallIdentityInput> = {
     exists: pathExists,
     readText: readTextOrNull,
     listDir: listDirOrEmpty,
     ...raw
   }
-  const none = { removeAppCommand: null, otherOrcaBuildName: null }
+  const none = { removeAppCommand: null, otherLoftBuildName: null }
   if (input.platform === 'darwin') {
     const appPath = input.isPackaged ? macBundleOf(input.exePath) : null
-    const otherOrcaBuildName = await otherMacBuild(input, appPath)
+    const otherLoftBuildName = await otherMacBuild(input, appPath)
     if (!appPath) {
-      return { ...none, installKind: 'unknown', appPath: null, otherOrcaBuildName }
+      return { ...none, installKind: 'unknown', appPath: null, otherLoftBuildName }
     }
     // A cask installs into /Applications; a copy elsewhere is the user's own.
     const cask = dirname(appPath) === '/Applications' ? await homebrewCask(input) : null
@@ -132,9 +132,9 @@ export async function resolveOrcaInstallIdentity(
           installKind: 'mac-homebrew',
           appPath,
           removeAppCommand: `brew uninstall --cask ${cask}`,
-          otherOrcaBuildName
+          otherLoftBuildName
         }
-      : { ...none, installKind: 'mac-app', appPath, otherOrcaBuildName }
+      : { ...none, installKind: 'mac-app', appPath, otherLoftBuildName }
   }
   if (input.platform === 'win32') {
     const appPath = input.isPackaged ? win32.dirname(input.exePath) : null
@@ -142,7 +142,7 @@ export async function resolveOrcaInstallIdentity(
       ...none,
       installKind: appPath ? 'windows-installer' : 'unknown',
       appPath,
-      otherOrcaBuildName: await otherWindowsBuild(input, appPath)
+      otherLoftBuildName: await otherWindowsBuild(input, appPath)
     }
   }
   if (input.platform === 'linux') {
@@ -152,7 +152,7 @@ export async function resolveOrcaInstallIdentity(
         ...none,
         installKind: 'linux-appimage',
         appPath: appImage,
-        otherOrcaBuildName: await hasLinuxPackage(input)
+        otherLoftBuildName: await hasLinuxPackage(input)
       }
     }
     if (input.isPackaged && input.linuxPackageType) {
@@ -161,14 +161,14 @@ export async function resolveOrcaInstallIdentity(
         installKind: 'linux-package',
         appPath: dirname(input.exePath),
         removeAppCommand: `sudo ${manager} remove ${LINUX_PACKAGE_NAME}`,
-        otherOrcaBuildName: null
+        otherLoftBuildName: null
       }
     }
     return {
       ...none,
       installKind: 'unknown',
       appPath: null,
-      otherOrcaBuildName: input.isPackaged ? null : await hasLinuxPackage(input)
+      otherLoftBuildName: input.isPackaged ? null : await hasLinuxPackage(input)
     }
   }
   return { ...none, installKind: 'unknown', appPath: null }

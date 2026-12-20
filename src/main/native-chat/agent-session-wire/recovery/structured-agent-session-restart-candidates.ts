@@ -110,7 +110,7 @@ export function createStructuredAgentSessionRestartCandidateReaders(
 }
 
 /** Transient newer-chat flags, re-derived by reveal; listing must never spend their offers. */
-export function createNewerOrcaChats(databaseIsNewer: () => boolean) {
+export function createNewerLoftChats(databaseIsNewer: () => boolean) {
   const chats = new Set<string>()
   return {
     has: (sessionId: string): boolean => databaseIsNewer() || chats.has(sessionId),

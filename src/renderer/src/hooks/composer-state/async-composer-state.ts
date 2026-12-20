@@ -24,7 +24,7 @@ type ComposerAsyncStateInput = Pick<
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import type {
-  OrcaHooks,
+  LoftHooks,
   SetupAgentStartupPolicy
 } from '../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { IssueCommandReadResult } from '@/runtime/repo-hooks/runtime-hooks-client'
@@ -62,7 +62,7 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
   } = input
   const { getInitialAutoManagedWorkspaceName, getInitialGitHubPrStartPointSelection } = decisions
 
-  const [yamlHooks, setYamlHooks] = useState<OrcaHooks | null>(null)
+  const [yamlHooks, setYamlHooks] = useState<LoftHooks | null>(null)
 
   const [checkedHooksContextKey, setCheckedHooksContextKey] = useState<string | null>(null)
 

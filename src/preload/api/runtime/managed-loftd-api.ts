@@ -1,21 +1,21 @@
 /** Managed orcad servers over SSH; desktop-only, so web clients leave it undefined. */
 import { ipcRenderer } from 'electron'
 import type {
-  OrcadDeltaMovePreview,
-  OrcadDeltaMoveResult,
-  OrcadManagedCancelStopResult,
-  OrcadManagedConversionResult,
-  OrcadManagedDeployResult,
-  OrcadManagedForgetResult,
-  OrcadManagedPastLiveTerminals,
-  OrcadManagedPendingMigrationRow,
-  OrcadManagedRecoveryResult,
-  OrcadManagedRestartResult,
-  OrcadManagedStaleLockReclaimRequest,
-  OrcadManagedStaleLockReclaimResult,
-  OrcadManagedRollbackResult,
-  OrcadManagedRuntimeStatus,
-  OrcadManagedStopResult
+  LoftdDeltaMovePreview,
+  LoftdDeltaMoveResult,
+  LoftdManagedCancelStopResult,
+  LoftdManagedConversionResult,
+  LoftdManagedDeployResult,
+  LoftdManagedForgetResult,
+  LoftdManagedPastLiveTerminals,
+  LoftdManagedPendingMigrationRow,
+  LoftdManagedRecoveryResult,
+  LoftdManagedRestartResult,
+  LoftdManagedStaleLockReclaimRequest,
+  LoftdManagedStaleLockReclaimResult,
+  LoftdManagedRollbackResult,
+  LoftdManagedRuntimeStatus,
+  LoftdManagedStopResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type { PublicKnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type {
@@ -23,48 +23,48 @@ import type {
   RuntimeSshAccessUnlinkRequest
 } from '../../../shared/remote-runtime/host-catalog/runtime-ssh-access'
 
-export type ManagedOrcadPreloadApi = {
+export type ManagedLoftdPreloadApi = {
   deploy: (args: {
     name: string
     sshTargetId: string
     force?: boolean
-  }) => Promise<OrcadManagedDeployResult>
-  getStatus: (args: { selector: string }) => Promise<OrcadManagedRuntimeStatus>
+  }) => Promise<LoftdManagedDeployResult>
+  getStatus: (args: { selector: string }) => Promise<LoftdManagedRuntimeStatus>
   update: (args: {
     selector: string
     force?: boolean
-    pastLiveTerminals?: OrcadManagedPastLiveTerminals
-  }) => Promise<OrcadManagedDeployResult>
-  rollback: (args: { selector: string }) => Promise<OrcadManagedRollbackResult>
+    pastLiveTerminals?: LoftdManagedPastLiveTerminals
+  }) => Promise<LoftdManagedDeployResult>
+  rollback: (args: { selector: string }) => Promise<LoftdManagedRollbackResult>
   recover: (args: {
     selector: string
     /** Restore the snapshot over state a rejected build changed; see ORCAD_RECOVERY_CHANGED_STATE_CODE. */
     acceptChangedState?: boolean
-  }) => Promise<OrcadManagedRecoveryResult>
+  }) => Promise<LoftdManagedRecoveryResult>
   /** Restarts from this client's SSH session; refused while terminals run. */
-  restart: (args: { selector: string }) => Promise<OrcadManagedRestartResult>
+  restart: (args: { selector: string }) => Promise<LoftdManagedRestartResult>
   /** Without `yes`, only reports whether the host's instance lock may be cleared. */
   reclaimStaleLock: (
-    args: { selector: string } & OrcadManagedStaleLockReclaimRequest
-  ) => Promise<OrcadManagedStaleLockReclaimResult>
-  stop: (args: { selector: string }) => Promise<OrcadManagedStopResult>
-  cancelStop: (args: { selector: string }) => Promise<OrcadManagedCancelStopResult>
-  forget: (args: { selector: string }) => Promise<OrcadManagedForgetResult>
+    args: { selector: string } & LoftdManagedStaleLockReclaimRequest
+  ) => Promise<LoftdManagedStaleLockReclaimResult>
+  stop: (args: { selector: string }) => Promise<LoftdManagedStopResult>
+  cancelStop: (args: { selector: string }) => Promise<LoftdManagedCancelStopResult>
+  forget: (args: { selector: string }) => Promise<LoftdManagedForgetResult>
   linkSshAccess: (args: RuntimeSshAccessLinkRequest) => Promise<PublicKnownRuntimeEnvironment>
   unlinkSshAccess: (args: RuntimeSshAccessUnlinkRequest) => Promise<PublicKnownRuntimeEnvironment>
   convertSshHost: (args: {
     sshTargetId: string
     name: string
-  }) => Promise<OrcadManagedConversionResult>
-  listPendingMigrations: () => Promise<OrcadManagedPendingMigrationRow[]>
-  previewDeltaMove: (args: { sshTargetId: string }) => Promise<OrcadDeltaMovePreview>
-  moveDelta: (args: { sshTargetId: string }) => Promise<OrcadDeltaMoveResult>
+  }) => Promise<LoftdManagedConversionResult>
+  listPendingMigrations: () => Promise<LoftdManagedPendingMigrationRow[]>
+  previewDeltaMove: (args: { sshTargetId: string }) => Promise<LoftdDeltaMovePreview>
+  moveDelta: (args: { sshTargetId: string }) => Promise<LoftdDeltaMoveResult>
   keepServerVersion: (args: { sshTargetId: string }) => Promise<void>
   /** "Move anyway": the next connect leaves what can't move on this desktop. */
   allowMoveLeavingBehind: (args: { sshTargetId: string }) => Promise<void>
 }
 
-export const managedOrcadApi: ManagedOrcadPreloadApi = {
+export const managedLoftdApi: ManagedLoftdPreloadApi = {
   deploy: (args) => ipcRenderer.invoke('runtimeEnvironments:deployOrcad', args),
   getStatus: (args) => ipcRenderer.invoke('runtimeEnvironments:getOrcadStatus', args),
   update: (args) => ipcRenderer.invoke('runtimeEnvironments:updateOrcad', args),

@@ -6,7 +6,7 @@ import { onBrowserInputPress } from '../../guest-lifecycle/input/browser-guest-i
 export const BROWSER_EXTENSION_POPUP_FOCUS_SETTLE_MS = 100
 
 /** Orca's window, its pages, and views laid over it such as docked DevTools. */
-function orcaWindowContents(mainWindow: BrowserWindow): Set<WebContents> {
+function loftWindowContents(mainWindow: BrowserWindow): Set<WebContents> {
   const host = mainWindow.webContents
   const contents = new Set([host])
   for (const page of webContents.getAllWebContents()) {
@@ -41,19 +41,19 @@ export function watchBrowserExtensionPopupDismissal(
     return
   }
   let settleTimer: ReturnType<typeof setTimeout> | null = null
-  const dismissUnlessOrcaFocused = (): void => {
+  const dismissUnlessLoftFocused = (): void => {
     settleTimer = null
-    const orcaFocused =
+    const loftFocused =
       (!popup.isDestroyed() && popup.isFocused()) ||
       (!mainWindow.isDestroyed() && mainWindow.isFocused())
-    if (!orcaFocused) {
+    if (!loftFocused) {
       dismiss()
     }
   }
   const onBlur = (): void => {
-    settleTimer ??= setTimeout(dismissUnlessOrcaFocused, BROWSER_EXTENSION_POPUP_FOCUS_SETTLE_MS)
+    settleTimer ??= setTimeout(dismissUnlessLoftFocused, BROWSER_EXTENSION_POPUP_FOCUS_SETTLE_MS)
   }
-  const stopWatchingInput = [...orcaWindowContents(mainWindow)].map((contents) =>
+  const stopWatchingInput = [...loftWindowContents(mainWindow)].map((contents) =>
     onBrowserInputPress(contents, () => {
       if (!isAgentInjectingInput(contents)) {
         dismiss()

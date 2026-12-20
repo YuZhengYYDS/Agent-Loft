@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
 import {
@@ -102,7 +102,7 @@ function assertCleanupRunning(signal: AbortSignal | undefined): void {
 }
 
 export async function deleteCheckedWorkspace(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   store: RuntimeStore
   workspace: WorkspaceCleanupWorkspace
   recheck: Extract<WorkspaceCleanupEvaluation, { action: 'delete' | 'archive' }>

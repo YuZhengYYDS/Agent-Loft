@@ -13,7 +13,7 @@ import {
 import { removeOwnedInstallLockCommand } from './remote-install-lock-owner-commands'
 import {
   ORCAD_INSTALL_MODEL,
-  ORCAD_STANDALONE_INSTALL_MODEL,
+  LOFTD_STANDALONE_INSTALL_MODEL,
   RELAY_INSTALL_MODEL
 } from './remote-install-model'
 import {
@@ -46,8 +46,8 @@ describe('Windows install commands sent inline', () => {
         ORCAD_INSTALL_MODEL.installCompleteFilename
       ]),
       ...probeRemoteInstallCompleteCommands(host, `${base}/orcad-0.1.0+0123456789ab`, [
-        ...ORCAD_STANDALONE_INSTALL_MODEL.requiredArtifacts(host),
-        ORCAD_STANDALONE_INSTALL_MODEL.installCompleteFilename
+        ...LOFTD_STANDALONE_INSTALL_MODEL.requiredArtifacts(host),
+        LOFTD_STANDALONE_INSTALL_MODEL.installCompleteFilename
       ]),
       powerShellScriptFileCommand(`${base}/orca-script-${'0'.repeat(36)}.txt`)
     ]

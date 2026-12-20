@@ -17,14 +17,14 @@ afterEach(() => {
 async function runAndStop(variables: Record<string, string>, at?: string): Promise<string> {
   vi.resetModules()
   const channel = await import('./loftd-supervisor-channel')
-  const { startOrcadWithHost } = await import('./loftd-lifecycle')
+  const { startLoftdWithHost } = await import('./loftd-lifecycle')
   const env: NodeJS.ProcessEnv = { ...variables }
-  channel.takeOrcadSupervisorChannel(
+  channel.takeLoftdSupervisorChannel(
     Object.assign(new EventEmitter(), { env, connected: true, send: () => true })
   )
   const root = at ?? mkdtempSync(join(tmpdir(), 'orca-candidate-lock-'))
   roots.push(root)
-  const host = await startOrcadWithHost(
+  const host = await startLoftdWithHost(
     root,
     async () => ({}),
     () => {}

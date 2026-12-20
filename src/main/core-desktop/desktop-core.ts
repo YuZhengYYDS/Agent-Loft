@@ -5,10 +5,10 @@ import type { CodexAccountService } from '../codex-accounts/service'
 import type { CodexRuntimeHomeService } from '../codex-accounts/runtime-home-service'
 import type { ClaudeAccountService } from '../claude-accounts/service'
 import type { ClaudeRuntimeAuthService } from '../claude-accounts/runtime-auth-service'
-import type { OrcaAccountService } from '../loft-profiles/loft-account-service'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftAccountService } from '../loft-profiles/loft-account-service'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
-import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
+import type { LoftRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { RelayHost } from '../runtime/mobile-cloud-relay/relay-host-install'
 import type { DesktopPushService } from '../runtime/push/desktop-push-service'
 import type { StarNagService } from '../star-nag/service'
@@ -41,11 +41,11 @@ export class DesktopCore {
   codexSessionMigration: ReturnType<typeof createCodexSessionMigrationScheduler> | null = null
   claudeAccounts: ClaudeAccountService | null = null
   claudeRuntimeAuth: ClaudeRuntimeAuthService | null = null
-  orcaAccount: OrcaAccountService | null = null
+  loftAccount: LoftAccountService | null = null
   stopTeamPolicyRefresh: (() => void) | null = null
-  runtime: OrcaRuntimeService | null = null
+  runtime: LoftRuntimeService | null = null
   rateLimits: RateLimitService | null = null
-  runtimeRpc: OrcaRuntimeRpcServer | null = null
+  runtimeRpc: LoftRuntimeRpcServer | null = null
   installRemoteManagedAgentHooks?: () => void
   readonly serveReadinessPublisher = new ServeReadinessPublisher()
   relayHost: RelayHost | null = null

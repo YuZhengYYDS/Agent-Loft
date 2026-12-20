@@ -3,7 +3,7 @@ import type { NativeChatUsageLimitAutoContinueState } from '../../usage/native-c
 import { createContext, useContext } from 'react'
 
 /** Host stop details; only hosts known not to support continuation suppress Continue. */
-export type NativeChatOrcaStopView = {
+export type NativeChatLoftStopView = {
   hostLabel: string | null
   remoteHost: boolean
   /** The WSL distro a WSL host runs in, so failure rows can name where an agent is missing. */
@@ -30,7 +30,7 @@ export type NativeChatOrcaStopView = {
   continueUsageLimit: (hadFocus?: boolean) => void
 }
 
-export const NativeChatOrcaStopContext = createContext<NativeChatOrcaStopView>({
+export const NativeChatLoftStopContext = createContext<NativeChatLoftStopView>({
   hostLabel: null,
   remoteHost: false,
   continueAvailable: false,
@@ -40,6 +40,6 @@ export const NativeChatOrcaStopContext = createContext<NativeChatOrcaStopView>({
   continueUsageLimit: () => {}
 })
 
-export function useNativeChatOrcaStopView(): NativeChatOrcaStopView {
-  return useContext(NativeChatOrcaStopContext)
+export function useNativeChatLoftStopView(): NativeChatLoftStopView {
+  return useContext(NativeChatLoftStopContext)
 }

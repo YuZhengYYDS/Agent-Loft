@@ -7,7 +7,7 @@ import type { AgentJournalRenderItem } from '../../../../../../shared/agent-sess
 import { latestStructuredAgentSessionUserItem } from '../../../../../../shared/agent-session/requests/structured-agent-session-latest-request'
 import type { Bot } from '../../../../../../shared/bot-types'
 import type { RpcContext } from '../../../core'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import type { createOrchestrationRpcHarness } from '../rpc-test-harness'
 import { makeTestBot } from '../../../../../bots/bot.test-fixture'
@@ -19,7 +19,7 @@ import {
 } from '../../../../../bots/bot-items-ops'
 import type * as RecipientRouting from './recipient-routing'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { botChat } from '../federation/sending-bot-turn.test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
@@ -73,7 +73,7 @@ export const botChatSessionMock = {
   runtimeBotChats: () => ({ withChat }),
   // Records whom the conversation acts for, as the real start does.
   startBotSession: async (
-    runtime: OrcaRuntimeService,
+    runtime: LoftRuntimeService,
     _bot: unknown,
     input?: { actsFor?: BotConversationActsFor }
   ) => {
@@ -140,7 +140,7 @@ export function caller(sessionId: string): OrchestrationSessionCaller {
     address: `orca_session_id:${sessionId}`,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: id,
+    loftSessionId: id,
     sessionId: id,
     workspaceId: 'w'
   }
@@ -171,7 +171,7 @@ export function setupBotMail(h: ReturnType<typeof createOrchestrationRpcHarness>
     conversationTurn: vi.fn((_chats: unknown, _sessionId: string) => false)
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the bot path reads only replyTarget and conversationTurn from the seam.
-  const seamStub = seam as unknown as ReturnType<OrcaRuntimeService['getExternalConversationSeam']>
+  const seamStub = seam as unknown as ReturnType<LoftRuntimeService['getExternalConversationSeam']>
   vi.spyOn(runtime, 'getExternalConversationSeam').mockReturnValue(seamStub)
   vi.spyOn(runtime, 'notifyMessageArrived').mockImplementation(() => {})
   // A `--chat new` chat's tab, shown in the bot's home.
@@ -237,7 +237,7 @@ export function dispatchWorker(db: OrchestrationDb) {
     objective: 'Ranger run',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId(RANGER_THREAD)
+    coordinatorOrcaSessionId: testLoftSessionId(RANGER_THREAD)
   })
   const task = db.createTask({ runId: run.id, spec: 'ask Docs' })
   return db.createDispatchContext({

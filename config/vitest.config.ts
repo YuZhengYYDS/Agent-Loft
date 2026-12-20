@@ -115,7 +115,7 @@ const transforms = {
     }
   ],
   define: {
-    ORCA_FEATURE_WALL_ENABLED: 'true',
+    LOFT_FEATURE_WALL_ENABLED: 'true',
     // Why: tests only interpolate it; they must not depend on the checkout's HEAD.
     ORCA_BUILD_COMMIT: JSON.stringify('0'.repeat(40)),
     LOFT_BUNDLE_ID: JSON.stringify(BUNDLE_ID),
@@ -143,7 +143,7 @@ const testOptions = {
   // Keyed by ci-unit-module-cache.mjs in CI and vitest-local-module-cache.mjs locally.
   fsModuleCache: Boolean(moduleCachePath),
   ...(moduleCachePath ? { fsModuleCachePath: moduleCachePath } : {}),
-  env: { ...testEnv, ORCA_VITEST_RUNTIME: 'node' },
+  env: { ...testEnv, LOFT_VITEST_RUNTIME: 'node' },
   server: { deps: { inline: ['zod'] } },
   // Node's storage globals and V8 retention checks require the existing child flags.
   execArgv: [
@@ -174,7 +174,7 @@ const nodeProject = {
   test: {
     ...testOptions,
     name: process.versions.bun ? 'node-runtime' : 'node',
-    env: { ...testEnv, ORCA_VITEST_RUNTIME: process.versions.bun ? 'node-runtime' : 'node' },
+    env: { ...testEnv, LOFT_VITEST_RUNTIME: process.versions.bun ? 'node-runtime' : 'node' },
     include: process.versions.bun ? nodeRuntimeInclude : UNIT_INCLUDE,
     sequence: { groupOrder: 1 },
     ...(process.versions.bun
@@ -188,7 +188,7 @@ const bunProject = {
   test: {
     ...testOptions,
     name: 'bun',
-    env: { ...testEnv, ORCA_VITEST_RUNTIME: 'bun' },
+    env: { ...testEnv, LOFT_VITEST_RUNTIME: 'bun' },
     pool: 'forks',
     exclude: [...testOptions.exclude, ...nodeRuntimeInclude],
     sequence: { groupOrder: 1 }

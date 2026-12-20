@@ -5,9 +5,9 @@ import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
 } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import { formatOrcaSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
-import { testOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
-import type { OrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
+import { formatLoftSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
+import { testLoftSessionId } from '../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import type { LoftSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 import type { WorkerDockSnapshot } from '../../../../shared/orchestration/dock/worker-dock'
 import type { FleetSessionObservation } from '../../../../shared/orchestration/fleet/orchestration-fleet-projection'
 import type * as SessionWorkerLiveness from '../workers/lifecycle/session-worker-liveness'
@@ -53,10 +53,10 @@ const { WORKER_DOCK_ELSEWHERE_CANDIDATES_SQL } = await import('./worker-dock-els
 const { sessionCrewChanges } = await import('../crew/crew-changes')
 
 // A hands work to B by mail; B starts the workers. A's island shows them as an Other chats row.
-const A = testOrcaSessionId('1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d')
-const A_LIVE = testOrcaSessionId('2b3c4d5e-6f7a-4b8c-9dae-1f2a3b4c5d6e')
-const B = testOrcaSessionId('3c4d5e6f-7a8b-4c9d-aebf-2a3b4c5d6e7f')
-const C = testOrcaSessionId('4d5e6f7a-8b9c-4dae-bfca-3b4c5d6e7f8a')
+const A = testLoftSessionId('1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d')
+const A_LIVE = testLoftSessionId('2b3c4d5e-6f7a-4b8c-9dae-1f2a3b4c5d6e')
+const B = testLoftSessionId('3c4d5e6f-7a8b-4c9d-aebf-2a3b4c5d6e7f')
+const C = testLoftSessionId('4d5e6f7a-8b9c-4dae-bfca-3b4c5d6e7f8a')
 const DAY = 24 * 60 * 60_000
 
 function record(sessionId: string, name?: string, clearedInto?: string): AgentSessionRecord {
@@ -115,17 +115,17 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const address = formatOrcaSessionAddress
+const address = formatLoftSessionAddress
 const microtasks = async () => {
   for (let i = 0; i < 5; i++) {
     await Promise.resolve()
   }
 }
 
-function workerBy(creator: OrcaSessionId, createdAgo = 0): string {
+function workerBy(creator: LoftSessionId, createdAgo = 0): string {
   const task = db.createTask({ runId: 'run_legacy_local', spec: 'Scan' })
   const id = db.createStartingWorkerDispatch({
-    creator: { kind: 'session', orcaSessionId: creator },
+    creator: { kind: 'session', loftSessionId: creator },
     maxDepth: 10,
     taskId: task.id,
     startOptions: { agent: 'codex' }
@@ -197,7 +197,7 @@ function liveSession(paneKey: string): FleetSessionObservation {
 
 /** A ready structured worker of `creator` in `pane`, its session's verdict set by the test. */
 function readyWorker(
-  creator: OrcaSessionId,
+  creator: LoftSessionId,
   handle: string,
   createdAgo: number,
   changedAgo: number
@@ -347,7 +347,7 @@ describe('Other chats rows', () => {
 
   it('shows a working chat even when many recent relations have no work', () => {
     const others = Array.from({ length: 8 }, (_, i) =>
-      testOrcaSessionId(`5e6f7a8b-9cad-4ebf-8a${i}b-4c5d6e7f8a9b`)
+      testLoftSessionId(`5e6f7a8b-9cad-4ebf-8a${i}b-4c5d6e7f8a9b`)
     )
     for (const other of others) {
       handoff(address(A), address(other))
@@ -587,7 +587,7 @@ describe('backfilling earlier bot handoffs', () => {
     db = new OrchestrationDb(join(dir, 'orchestration.db'))
     try {
       // Over a month old: outside the window. Then one older distinct pair, then many newer repeats.
-      const stale = address(testOrcaSessionId('7a8b9cad-becf-4a0b-8c1d-6e7f8a9b0c1d'))
+      const stale = address(testLoftSessionId('7a8b9cad-becf-4a0b-8c1d-6e7f8a9b0c1d'))
       storedBotHandoff('msg_stale', stale, 31 * DAY)
       storedBotHandoff('msg_older_pair', address(C), 20 * DAY)
       const repeats = 4 * WORKER_DOCK_BACKFILL_PAGE + 100
@@ -750,7 +750,7 @@ describe('retention and resets', () => {
     workerBy(C, 31 * DAY - 60_000)
     // The hourly prune runs on the next handoff from A.
     vi.setSystemTime(Date.now() + 2 * 60 * 60_000)
-    handoff(address(A), address(testOrcaSessionId('6f7a8b9c-adbe-4fca-9b0c-5d6e7f8a9b0c')))
+    handoff(address(A), address(testLoftSessionId('6f7a8b9c-adbe-4fca-9b0c-5d6e7f8a9b0c')))
     expect(relations().map((row) => row.target)).toContain(C)
     expect(relations().map((row) => row.target)).not.toContain(B)
   })

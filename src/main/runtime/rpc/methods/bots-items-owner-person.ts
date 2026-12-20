@@ -24,7 +24,7 @@ function pairedPersonOf(context: RpcContext): BotChatPerson | null {
     return null
   }
   const connectionClaim =
-    context.clientKind === 'mobile' ? undefined : (context.deviceSelf?.orcaAccount() ?? null)
+    context.clientKind === 'mobile' ? undefined : (context.deviceSelf?.loftAccount() ?? null)
   const claim = context.runtime.pairedDeviceAccount?.(caller.deviceId, connectionClaim)
   if (!claim?.id) {
     return null

@@ -1,4 +1,4 @@
-import { getOrcaProfileBrowserSessionPartition } from '../../../../shared/loft-profiles/loft-profiles'
+import { getLoftProfileBrowserSessionPartition } from '../../../../shared/loft-profiles/loft-profiles'
 import type { BrowserSessionProfile } from '../../../../shared/browser/workspaces/browser-workspace-types'
 
 const BROWSER_SESSION_PROFILE_ID_RE =
@@ -30,6 +30,6 @@ function isProfileOwnedSessionPartition(
 ): boolean {
   return (
     BROWSER_SESSION_PROFILE_ID_RE.test(profileId) &&
-    partition === getOrcaProfileBrowserSessionPartition(activeOrcaProfileId, profileId)
+    partition === getLoftProfileBrowserSessionPartition(activeOrcaProfileId, profileId)
   )
 }

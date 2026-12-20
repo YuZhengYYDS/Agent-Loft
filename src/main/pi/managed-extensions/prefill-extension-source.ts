@@ -1,7 +1,7 @@
 import type { PiAgentKind } from '../../../shared/agent-launch/catalog/pi-agent-kind'
 import { agentLoftEnvName } from '../../../shared/loft-env'
 
-export const ORCA_PI_PREFILL_EXTENSION_FILE = 'orca-prefill.ts'
+export const LOFT_PI_PREFILL_EXTENSION_FILE = 'orca-prefill.ts'
 
 // Keep draft variables agent-specific so Pi and OMP cannot consume each other's prefill.
 type PrefillAgentKind = Exclude<PiAgentKind, 'prime-agent'>

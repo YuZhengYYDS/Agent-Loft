@@ -39,7 +39,7 @@ import {
   type BotUsageLimitHoldHost
 } from './workspace-cleanup-bot-usage-limit'
 import { evaluateCleanupUsageLimitWait } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-disposition'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { withSidecarSnapshotQueue } from '../../filesystem/sidecar-snapshot-file'
 import { installRealWorkerThreadChildProcesses } from '../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
@@ -542,7 +542,7 @@ describe('bot worktree auto-cleanup recheck and freshness invariants', () => {
         getExistingOrchestrationDb: () => null,
         listHostPRCacheWorktrees: async () => ({ worktrees: [], repos: [] }),
         notifyWorkspaceCleanupRunFinished: notifySpy
-      } as unknown as OrcaRuntimeService,
+      } as unknown as LoftRuntimeService,
       store: partialRuntimeStore({
         getRepos: () => [repo],
         getSettings: () => ({ workspaceCleanupPolicy: getDefaultWorkspaceCleanupRules() }),
@@ -678,7 +678,7 @@ describe('bot worktree auto-cleanup recheck and freshness invariants', () => {
             verifiedAt: (_r: unknown, br: string, n: number) =>
               verifiedBot && br === `refs/heads/${botBr}` && n === 77 ? NOW : undefined
           }
-        } as unknown as OrcaRuntimeService,
+        } as unknown as LoftRuntimeService,
         store: partialRuntimeStore({
           getSettings: () => ({ workspaceCleanupPolicy: globalPolicy }),
           getRepos: () => repos,

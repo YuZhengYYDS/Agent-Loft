@@ -7,10 +7,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { acknowledgeBrowserScreencastFrame } from '../../../runtime/browser/screencast/browser-screencast-frame-credit'
-import { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import * as sidecarLaunch from '../../../runtime/rpc/callers/browser-engine-sidecar-launch'
 import { defineMethod, defineStreamingMethod } from '../../../runtime/rpc/core'
-import { OrcaRuntimeRpcServer } from '../../../runtime/rpc/server/runtime-rpc'
+import { LoftRuntimeRpcServer } from '../../../runtime/rpc/server/runtime-rpc'
 import { readRuntimeMetadata } from '../../../runtime/rpc/server/runtime-metadata'
 import { proxyElectronSidecarScreencast } from './electron-sidecar-screencast-proxy'
 import { ElectronSidecarTabRegistry } from './electron-sidecar-tab-registry'
@@ -34,7 +34,7 @@ describe('orcad sidecar screencast streaming over Unix socket', () => {
     vi.spyOn(sidecarLaunch, 'isBrowserEngineSidecarLaunch').mockReturnValue(true)
     const dir = mkdtempSync(join(tmpdir(), 'orcad-sidecar-stream-'))
     tempDirs.push(dir)
-    const sidecarRuntime = new OrcaRuntimeService(null)
+    const sidecarRuntime = new LoftRuntimeService(null)
     const receivedAcks: { subscriptionId: string; seq: number }[] = []
     let receivedScreencastParams: Record<string, unknown> | null = null
     let sidecarAborted = false
@@ -85,7 +85,7 @@ describe('orcad sidecar screencast streaming over Unix socket', () => {
         }
       })
     ]
-    const server = new OrcaRuntimeRpcServer({
+    const server = new LoftRuntimeRpcServer({
       runtime: sidecarRuntime,
       userDataPath: dir,
       methods

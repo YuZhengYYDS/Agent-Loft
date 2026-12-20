@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaCloudAuthConfig } from '../../loft-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
+import type { LoftCloudAuthConfig } from '../../loft-profiles/cloud-auth/profile-cloud-auth-config'
+import type { LoftRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import { DesktopRelayService } from './desktop-relay-service'
 import { ReconnectingRelayBroker } from './testing/reconnecting-relay-broker.test-fixture'
 
@@ -34,7 +34,7 @@ vi.mock('./region-selection/relay-region-preference-reader', () => ({
 }))
 
 const AUTH = 'https://auth.example.test'
-const AUTH_CONFIG: OrcaCloudAuthConfig = {
+const AUTH_CONFIG: LoftCloudAuthConfig = {
   apiBaseUrl: AUTH,
   authorizeEndpoint: AUTH,
   sessionEndpoint: AUTH,
@@ -72,7 +72,7 @@ function createService(): DesktopRelayService {
     userDataPath: '/nonexistent',
     appVersion: '1.2.3',
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stub covers every runtime RPC member the service and its demand ledger call.
-    runtimeRpc: runtimeRpc as unknown as OrcaRuntimeRpcServer,
+    runtimeRpc: runtimeRpc as unknown as LoftRuntimeRpcServer,
     onStatus: () => {}
   })
 }

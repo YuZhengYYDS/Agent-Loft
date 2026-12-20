@@ -28,7 +28,7 @@ export function journalDomainDatabasePath(stateDirectory: string): string {
 export const JOURNAL_LEGACY_CONVERTED_BY = 'journal.legacy-converted-by.v1'
 
 /** This host's own release: the desktop's, or the bundle orcad stamps for itself at start. */
-export function journalRunningOrcaVersion(): string | null {
+export function journalRunningLoftVersion(): string | null {
   return (process.env.AGENT_LOFT_APP_VERSION ?? process.env.ORCA_APP_VERSION)?.trim() || null
 }
 

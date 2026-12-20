@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { createOrcaI18n, type OrcaI18n } from '../../i18n/loft-i18n-instance'
+import { createLoftI18n, type LoftI18n } from '../../i18n/loft-i18n-instance'
 import {
   formatRateLimitUserFacingError,
   getKnownRateLimitErrorKey
@@ -66,8 +66,8 @@ function readCatalog(relativePath: string): Record<string, unknown> {
   >
 }
 
-function createRealI18n(): OrcaI18n {
-  return createOrcaI18n({
+function createRealI18n(): LoftI18n {
+  return createLoftI18n({
     englishResources: readCatalog('../../../renderer/src/i18n/en-runtime-required.json'),
     loadCatalog: async (language) =>
       readCatalog(`../../../renderer/src/i18n/locales/${language}.json`)

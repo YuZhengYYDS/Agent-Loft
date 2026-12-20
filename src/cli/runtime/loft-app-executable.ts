@@ -60,7 +60,7 @@ export function resolveAppChildCwd(userDataPath: string): string {
   }
 }
 
-export function resolveForegroundOrcaExecutable(): string {
+export function resolveForegroundLoftExecutable(): string {
   const overrideExecutable =
     process.env.AGENT_LOFT_APP_EXECUTABLE ?? process.env.ORCA_APP_EXECUTABLE
   if (typeof overrideExecutable === 'string' && overrideExecutable.trim().length > 0) {

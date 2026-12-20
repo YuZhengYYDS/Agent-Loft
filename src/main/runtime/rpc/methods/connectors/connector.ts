@@ -12,7 +12,7 @@ import {
   CONNECTOR_REPLY_HTML_PAGE_AS_FILE
 } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import type { ExternalConversationSeam } from '../../../../external-conversations/external-conversation-seam'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { defineMethod } from '../../core'
 import { readBotTurnOrigin } from '../orchestration/messaging/bot-turn-origin'
 import { wakeReplyPlace } from '../../../../bots/bot-wake-reply-place'
@@ -42,7 +42,7 @@ import { wakeReplyDrainers } from '../../../../external-conversations/connector-
 import { localTextOnlyRefusal } from '../connector-act-error'
 
 export function requireSeam(
-  runtime: Pick<OrcaRuntimeService, 'getExternalConversationSeam'>
+  runtime: Pick<LoftRuntimeService, 'getExternalConversationSeam'>
 ): ExternalConversationSeam {
   const seam = runtime.getExternalConversationSeam()
   if (!seam) {
@@ -208,7 +208,7 @@ export const CONNECTOR_METHODS = [
 /** Whether the chat's running turn answered a message of `conversation`, checked on the journal
  *  reader (opener first, stopping at the first matching steer); false when no turn runs. */
 async function runningTurnAnswersConversation(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   sessionId: string,
   conversation: { source: string; externalId: string }
 ): Promise<boolean> {

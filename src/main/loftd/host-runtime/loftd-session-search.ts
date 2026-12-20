@@ -10,7 +10,7 @@ import { installInProcessSessionSearchService } from '../../ai-vault-search/sess
 import type { SessionSearchScopeCatalogSource } from '../../ai-vault-search/scope/session-search-scope-catalog'
 
 /** Index in-process as sole writer; the scanner child has no installed search data root. */
-export async function installOrcadSessionSearchService(args: {
+export async function installLoftdSessionSearchService(args: {
   userDataPath: string
   getSettings: () => Pick<GlobalSettings, 'aiVaultSearch'>
   getScopeCatalog: SessionSearchScopeCatalogSource

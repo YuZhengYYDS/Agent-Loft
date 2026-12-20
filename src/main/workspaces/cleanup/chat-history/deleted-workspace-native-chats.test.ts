@@ -14,7 +14,7 @@ import {
   sweepDeletedWorkspaceChatHistory
 } from './deleted-workspace-chat-history'
 import { forgetHostNativeChats } from './deleted-workspace-native-chats'
-import { OldOrcaChats } from './old-loft-chats'
+import { OldLoftChats } from './old-loft-chats'
 
 const host = vi.hoisted(() => ({
   deps: {
@@ -102,7 +102,7 @@ it('deletes only previewed chats whose workspace is gone, and refuses an unprova
   const ids = new Set(['gone-b', 'live'])
   const committed: string[] = []
   const options = {
-    orcaChatDeletion: {
+    loftChatDeletion: {
       started: () => {},
       settled: (id: string, deleted: boolean | null) => {
         if (deleted) {
@@ -112,7 +112,7 @@ it('deletes only previewed chats whose workspace is gone, and refuses an unprova
     }
   }
   const result = await deleteChatHistoryOfDeletedWorkspaces(store, signal, ids, options)
-  expect(result.orcaChats.deleted).toBe(1)
+  expect(result.loftChats.deleted).toBe(1)
   expect(committed).toEqual(['gone-b'])
   breakListing()
   const unchecked = await deleteChatHistoryOfDeletedWorkspaces(store, signal, ids, options)
@@ -133,7 +133,7 @@ it('reports uncertainty when the journal writer stops after accepting a delete',
   })
   const schedule = new ChatHistorySweepSchedule(store, signal)
   await expect(
-    schedule.deleteOrcaChats(picked, Date.now() + 600_000, async () => {})
+    schedule.deleteLoftChats(picked, Date.now() + 600_000, async () => {})
   ).resolves.toEqual({
     status: 'reply-unknown'
   })
@@ -147,14 +147,14 @@ it('stops between native chat folders when their sweep budget is spent', async (
     new Set(['gone-a', 'gone-b']),
     { budgetEndsAt: 0 }
   )
-  expect(result.orcaChats.deleted).toBe(1)
+  expect(result.loftChats.deleted).toBe(1)
 })
 
 it('rejects a preview after its expiresAt deadline passes', async () => {
   const { store, signal } = selectedChatsFixture()
   const readSettings = store.getSettings
   store.getSettings = () => ({ ...readSettings(), deleteLoftChatsWithWorkspace: false })
-  const oldChats = new OldOrcaChats(store, signal, new ChatHistorySweepSchedule(store, signal))
+  const oldChats = new OldLoftChats(store, signal, new ChatHistorySweepSchedule(store, signal))
   const preview = await oldChats.preview()
   expect(preview).not.toBeNull()
   vi.spyOn(Date, 'now').mockReturnValue(preview!.expiresAt)
@@ -276,12 +276,12 @@ it('sweeps deleted-bot native chats and transcripts while keeping live bots, kep
     },
     deleteSessions: collect(deletedTranscripts, (target) => target.filePath),
     isEnabled: () => true,
-    isOrcaChatsEnabled: () => true
+    isLoftChatsEnabled: () => true
   })
 
   expect([
     scopePathsSeen.includes(botsRoot),
-    swept.orcaChats.deleted,
+    swept.loftChats.deleted,
     swept.transcripts.deleted
   ]).toEqual([true, 1, 1])
   expect(forgotten).toEqual(['deleted-bot-old'])

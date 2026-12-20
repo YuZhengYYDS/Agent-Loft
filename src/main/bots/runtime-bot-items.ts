@@ -1,10 +1,10 @@
 // The runtime's items host, wired to its stores, chat records and bots.
 import type { Bot } from '../../shared/bot-types'
 import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../shared/agent-session/identity/loft-session-address'
 import { allLinks } from '../external-conversations/external-conversation-links'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { createCanonicalLoftSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { BotItemsHost, type BotItemsHostDeps } from './bot-items-runtime'
 import { BotItemNumbers } from './bot-item-numbers'
@@ -34,8 +34,8 @@ export function runtimeBotItems(runtime: {
 } {
   const rootOf = (sessionId: string) => {
     const records = readAgentSessionRecordStore()
-    return records && isOrcaSessionId(sessionId)
-      ? createCanonicalOrcaSessionResolver(records)(sessionId)
+    return records && isLoftSessionId(sessionId)
+      ? createCanonicalLoftSessionResolver(records)(sessionId)
       : sessionId
   }
   const host = new BotItemsHost({

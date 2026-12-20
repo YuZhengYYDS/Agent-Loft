@@ -15,7 +15,7 @@ import {
   withDurableRuntimeStore,
   withRuntimePaneAdmission
 } from '../../construction/test-context/runtime-durable-store-fixture'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 
 export const REPO = {
   id: 'repo-1',
@@ -144,7 +144,7 @@ export async function setupMainOwnedWorkspace(
     })
   )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fake carries every store method a close, rename and sleep reach.
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LoftRuntimeService(
     store as never,
     undefined,
     opts.canRecoverPersistentLocalPtys

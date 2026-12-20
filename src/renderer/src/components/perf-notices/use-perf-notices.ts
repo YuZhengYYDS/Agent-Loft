@@ -9,19 +9,19 @@ import {
 } from '@/attention/agent-auto-ack-presence'
 import { isResourceManagerOpen } from '../status-bar/resources/resource-manager-open-request'
 import {
-  isOrcaChatHistoryNoticeEligible,
+  isLoftChatHistoryNoticeEligible,
   isPerfNoticeOff,
   type PerfNoticeId
 } from '../../../../shared/perf-notices/perf-notice-settings'
 import { canShowPerfNotice } from './perf-notice-ledger'
 import { isDiskAlmostFull } from '../../../../shared/diagnostics/perf-notice-signals'
 import {
-  ORCA_CHAT_HISTORY_NOTICE_BYTES,
-  type OrcaChatHistoryDiskUsage
+  LOFT_CHAT_HISTORY_NOTICE_BYTES,
+  type LoftChatHistoryDiskUsage
 } from '../../../../shared/workspace-cleanup/loft-chat-history-disk-usage'
 import { HIDDEN_TAB_MIN } from './perf-notice-rules'
 import { memorySaverHours, showPerfNotice, type PerfNotice } from './perf-notice-toast'
-import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
+import type { OldLoftChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { LEGACY_CHAT_HISTORY_PERF_NOTICE } from '../../../../shared/legacy/orca-persisted-names'
 
@@ -47,7 +47,7 @@ function stillApplies(notice: PerfNotice): boolean {
     return settings?.browserGuestWorktreeRetentionBudget === false
   }
   if (notice.id === LEGACY_CHAT_HISTORY_PERF_NOTICE) {
-    return isOrcaChatHistoryNoticeEligible(settings)
+    return isLoftChatHistoryNoticeEligible(settings)
   }
   return true
 }
@@ -92,7 +92,7 @@ async function nextNotice(
     }
   }
   if (
-    !isOrcaChatHistoryNoticeEligible(useAppStore.getState().settings) ||
+    !isLoftChatHistoryNoticeEligible(useAppStore.getState().settings) ||
     now - tracking.chatHistoryCheckedAt < CHAT_HISTORY_RECHECK_MS ||
     !mayShow(LEGACY_CHAT_HISTORY_PERF_NOTICE, now)
   ) {
@@ -101,7 +101,7 @@ async function nextNotice(
   tracking.chatHistoryCheckedAt = now
   const target = runtimeTargetForOwnerEnvironment(null)
   const usage = await withTimeout(
-    callRuntimeRpc<OrcaChatHistoryDiskUsage>(
+    callRuntimeRpc<LoftChatHistoryDiskUsage>(
       target,
       'workspaceCleanup.orcaChatHistoryDiskUsage',
       undefined,
@@ -113,22 +113,22 @@ async function nextNotice(
   if (
     blocked() ||
     !usage ||
-    usage.bytes < ORCA_CHAT_HISTORY_NOTICE_BYTES ||
+    usage.bytes < LOFT_CHAT_HISTORY_NOTICE_BYTES ||
     now - tracking.chatHistoryMeasuredAt < OLD_CHATS_MEASURE_INTERVAL_MS ||
     !mayShow(LEGACY_CHAT_HISTORY_PERF_NOTICE, Date.now()) ||
-    !isOrcaChatHistoryNoticeEligible(useAppStore.getState().settings)
+    !isLoftChatHistoryNoticeEligible(useAppStore.getState().settings)
   ) {
     return null
   }
   tracking.chatHistoryMeasuredAt = Date.now()
   const preview = await withTimeout(
-    callRuntimeRpc<OldOrcaChatsPreview | null>(target, 'workspaceCleanup.oldOrcaChats', undefined, {
+    callRuntimeRpc<OldLoftChatsPreview | null>(target, 'workspaceCleanup.oldOrcaChats', undefined, {
       timeoutMs: OLD_CHATS_MEASURE_TIMEOUT_MS
     }),
     OLD_CHATS_MEASURE_TIMEOUT_MS,
     null
   )
-  return !preview || preview.bytes < ORCA_CHAT_HISTORY_NOTICE_BYTES
+  return !preview || preview.bytes < LOFT_CHAT_HISTORY_NOTICE_BYTES
     ? null
     : { id: LEGACY_CHAT_HISTORY_PERF_NOTICE, ...preview }
 }

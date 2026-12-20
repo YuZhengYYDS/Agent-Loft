@@ -3,11 +3,11 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../../shared/app-lifecycle/launch/single-instance-exit-code'
 import {
-  orcadPendingActivationPath,
-  orcadUpdateNoticePath,
-  parseOrcadPendingActivationIntent,
-  type OrcadPendingActivationIntent,
-  type OrcadUpdateFailureNotice
+  loftdPendingActivationPath,
+  loftdUpdateNoticePath,
+  parseLoftdPendingActivationIntent,
+  type LoftdPendingActivationIntent,
+  type LoftdUpdateFailureNotice
 } from '../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 
 export type ServeChildExit = {
@@ -25,14 +25,14 @@ function isProcessGone(pid: number): boolean {
   }
 }
 
-export async function writeOrcadUpdateFailureNotice(
+export async function writeLoftdUpdateFailureNotice(
   userDataPath: string,
   targetVersion: string,
   message: string
 ): Promise<void> {
-  const path = orcadUpdateNoticePath(userDataPath)
+  const path = loftdUpdateNoticePath(userDataPath)
   const tempPath = `${path}.${process.pid}.tmp`
-  const notice: OrcadUpdateFailureNotice = {
+  const notice: LoftdUpdateFailureNotice = {
     schemaVersion: 1,
     failurePhase: 'install',
     targetVersion,
@@ -44,35 +44,35 @@ export async function writeOrcadUpdateFailureNotice(
   await rename(tempPath, path)
 }
 
-export function clearOrcadUpdateFailureNotice(userDataPath: string): Promise<void> {
-  return rm(orcadUpdateNoticePath(userDataPath), { force: true })
+export function clearLoftdUpdateFailureNotice(userDataPath: string): Promise<void> {
+  return rm(loftdUpdateNoticePath(userDataPath), { force: true })
 }
 
-export function consumePendingOrcadActivationIntent(userDataPath: string): Promise<void> {
-  return rm(orcadPendingActivationPath(userDataPath), { force: true })
+export function consumePendingLoftdActivationIntent(userDataPath: string): Promise<void> {
+  return rm(loftdPendingActivationPath(userDataPath), { force: true })
 }
 
 /** The notice lands before the intent goes, so a crash between the two reports the failure again rather than never. */
-export async function refusePendingOrcadActivationIntent(
+export async function refusePendingLoftdActivationIntent(
   userDataPath: string,
-  intent: OrcadPendingActivationIntent,
+  intent: LoftdPendingActivationIntent,
   why: string
 ): Promise<void> {
-  await writeOrcadUpdateFailureNotice(
+  await writeLoftdUpdateFailureNotice(
     userDataPath,
     intent.candidateAppVersion,
     `Update to ${intent.candidateAppVersion} was not installed: ${why}`
   )
-  await consumePendingOrcadActivationIntent(userDataPath)
+  await consumePendingLoftdActivationIntent(userDataPath)
 }
 
 /** Honors an intent only for the exact server that wrote it and then exited cleanly by itself. */
-export async function claimPendingOrcadActivationIntent(options: {
+export async function claimPendingLoftdActivationIntent(options: {
   userDataPath: string
   exit: ServeChildExit
   isStopped: () => boolean
 }): Promise<
-  | { kind: 'intent'; intent: OrcadPendingActivationIntent }
+  | { kind: 'intent'; intent: LoftdPendingActivationIntent }
   | { kind: 'none' }
   | { kind: 'interrupted' }
 > {
@@ -81,20 +81,20 @@ export async function claimPendingOrcadActivationIntent(options: {
   if (exit.code === SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE) {
     return { kind: 'none' }
   }
-  const raw = await readFile(orcadPendingActivationPath(userDataPath), 'utf8').catch(() => null)
+  const raw = await readFile(loftdPendingActivationPath(userDataPath), 'utf8').catch(() => null)
   if (raw === null) {
     return { kind: 'none' }
   }
-  const intent = parseOrcadPendingActivationIntent(raw)
+  const intent = parseLoftdPendingActivationIntent(raw)
   if (!intent) {
     // Unreadable, so there is no target version to report against.
-    await consumePendingOrcadActivationIntent(userDataPath)
+    await consumePendingLoftdActivationIntent(userDataPath)
     return { kind: 'none' }
   }
   if (exit.pid !== intent.incumbentPid) {
     // Another server's request: stale once that server is gone, untouched while it may still act on it.
     if (isProcessGone(intent.incumbentPid)) {
-      await refusePendingOrcadActivationIntent(
+      await refusePendingLoftdActivationIntent(
         userDataPath,
         intent,
         'the server that requested it stopped first.'
@@ -106,7 +106,7 @@ export async function claimPendingOrcadActivationIntent(options: {
     const how = exit.signal
       ? `was ended by ${exit.signal}`
       : `exited with code ${String(exit.code)}`
-    await refusePendingOrcadActivationIntent(
+    await refusePendingLoftdActivationIntent(
       userDataPath,
       intent,
       `the server ${how} before the cutover.`
@@ -114,7 +114,7 @@ export async function claimPendingOrcadActivationIntent(options: {
     return { kind: 'none' }
   }
   if (options.isStopped()) {
-    await refusePendingOrcadActivationIntent(
+    await refusePendingLoftdActivationIntent(
       userDataPath,
       intent,
       'the server was stopped before the cutover.'

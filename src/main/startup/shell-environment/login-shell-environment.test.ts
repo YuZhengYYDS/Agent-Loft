@@ -36,13 +36,13 @@ it.skipIf(process.platform === 'win32')(
   async () => {
     dir = mkdtempSync(join(tmpdir(), 'orca-login-shell-'))
     const rcBin = join(dir, 'rc-bin')
-    const orcaSeeded = join(dir, 'orca-seeded-bin')
+    const loftSeeded = join(dir, 'orca-seeded-bin')
     const shell = join(dir, 'fake-shell')
     // Stands in for `zsh -ilc`: the "rc file" prepends rcBin, then the command runs.
     writeFileSync(shell, `#!/bin/sh\nexport PATH="${rcBin}:$PATH"\nexec /bin/sh -c "$2"\n`)
     chmodSync(shell, 0o755)
     // Startup hydration already merged the profile's entries and Orca's seeded dirs into process.env.
-    process.env.PATH = [rcBin, launchPath, orcaSeeded].join(delimiter)
+    process.env.PATH = [rcBin, launchPath, loftSeeded].join(delimiter)
 
     const capture = await captureLoginShellEnvironment({ shellOverride: shell })
 
@@ -50,7 +50,7 @@ it.skipIf(process.platform === 'win32')(
     const segments = capture.env.PATH!.split(delimiter)
     expect(segments.filter((segment) => segment === rcBin)).toHaveLength(1)
     expect(segments[0]).toBe(rcBin)
-    expect(segments).toContain(orcaSeeded)
+    expect(segments).toContain(loftSeeded)
   }
 )
 

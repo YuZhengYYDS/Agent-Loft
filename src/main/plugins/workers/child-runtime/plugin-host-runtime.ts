@@ -39,8 +39,8 @@ import {
 } from '../../../../shared/plugins/workers/plugin-worker-hooks'
 import {
   createPluginWorkerApiTables,
-  createPluginWorkerOrcaApi,
-  type PluginWorkerOrcaApi
+  createPluginWorkerLoftApi,
+  type PluginWorkerLoftApi
 } from '../../../../shared/plugins/workers/plugin-worker-loft-api'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { createPluginWorkerPendingHostCalls } from './plugin-worker-pending-host-calls'
@@ -122,7 +122,7 @@ export function createPluginWorkerRuntime(
     if (deactivateExport !== undefined && typeof deactivateExport !== 'function') {
       throw new Error(`plugin entry ${input.mainEntry} has a non-function deactivate export`)
     }
-    const loft: PluginWorkerOrcaApi = createPluginWorkerOrcaApi({
+    const loft: PluginWorkerLoftApi = createPluginWorkerLoftApi({
       tables,
       hostCall: (method, params, callOptions) => hostCall(method, params, callOptions?.signal),
       postToPanels: (post) => send(pluginEvent(WORKER_EVENTS.panelPost, post)),

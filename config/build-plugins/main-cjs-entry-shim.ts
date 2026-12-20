@@ -1,6 +1,6 @@
 import { BUNDLE_ID as MACOS_COMPILE_CACHE_APP_ID } from '../../src/shared/loft-build'
 import type { Plugin } from 'vite'
-import { createInheritedOrcaIdentityDropBanner } from './inherited-loft-identity-banner'
+import { createInheritedLoftIdentityDropBanner } from './inherited-loft-identity-banner'
 
 const MAIN_RUNTIME_FILE_NAME = 'main-runtime.js'
 const MAIN_RUNTIME_MAP_FILE_NAME = `${MAIN_RUNTIME_FILE_NAME}.map`
@@ -115,7 +115,7 @@ export function createMainCjsEntryShimPlugin(): Plugin {
         })
         delete bundle['index.js.map']
       }
-      entry.code = `${createInheritedOrcaIdentityDropBanner()}${createMainCompileCacheEnableBanner()}module.exports = require('./${MAIN_RUNTIME_FILE_NAME}')\n`
+      entry.code = `${createInheritedLoftIdentityDropBanner()}${createMainCompileCacheEnableBanner()}module.exports = require('./${MAIN_RUNTIME_FILE_NAME}')\n`
     }
   }
 }

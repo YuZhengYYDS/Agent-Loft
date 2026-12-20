@@ -152,23 +152,23 @@ async function admitTarget(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Agent Loft host can't send to terminal agents by ID yet; message it with \`agent-loft orchestration send\` to its terminal handle, which \`agent-loft agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.loftSessionId} is a terminal agent. This Agent Loft host can't send to terminal agents by ID yet; message it with \`agent-loft orchestration send\` to its terminal handle, which \`agent-loft agent show\` lists. Nothing was sent.`
     )
   }
-  const { record, store, orcaSessionId } = resolved
+  const { record, store, loftSessionId } = resolved
   requireStructuredAgentAudience(ctx, record.provider)
   // The session that continues the conversation now; the receipt names it, never a later one.
   const running = resolveLineageRunningSession(store, record.sessionId)
   if (running.kind === 'other-host') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} runs on another host. Send to it there, or add \`--environment <host>\`. Nothing was sent.`
+      `Agent ${loftSessionId} runs on another host. Send to it there, or add \`--environment <host>\`. Nothing was sent.`
     )
   }
   if (running.kind === 'unverifiable') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent Loft can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Agent Loft and try again. Nothing was sent.`
+      `Agent Loft can't verify agent ${loftSessionId}'s current conversation after /clear. Open the agent in Agent Loft and try again. Nothing was sent.`
     )
   }
   const { sessionId } = running
@@ -176,7 +176,7 @@ async function admitTarget(
     // As the chat's own send refuses: a group member speaks through its room, for its audience.
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} belongs to a bot group. Send through the group's conversation instead. Nothing was sent.`
+      `Agent ${loftSessionId} belongs to a bot group. Send through the group's conversation instead. Nothing was sent.`
     )
   }
   const host = await requireInstalledStructuredHost(ctx, sessionId)
@@ -199,7 +199,7 @@ async function admitTarget(
     target: {
       v: 1,
       kind: 'chat',
-      orcaSessionId,
+      loftSessionId,
       chat: {
         sessionId,
         operationId,
@@ -221,7 +221,7 @@ function receiptOf(
   return {
     v: 1,
     kind: 'chat',
-    orcaSessionId: target.orcaSessionId,
+    loftSessionId: target.loftSessionId,
     requestId,
     delivery,
     chat: { ...target.chat, commandFingerprint }

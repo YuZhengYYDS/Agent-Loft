@@ -1,22 +1,22 @@
 // Reread readiness after unanswered tunnels: another desktop may have restarted orcad on a new port.
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { OrcadManagedServing } from './loftd-managed-serving'
-import type { OrcadManagedServingCheck } from './loftd-managed-tunnel-resume'
-import type { ActiveOrcadTunnel } from './loftd-managed-tunnel-active'
+import type { LoftdManagedServing } from './loftd-managed-serving'
+import type { LoftdManagedServingCheck } from './loftd-managed-tunnel-resume'
+import type { ActiveLoftdTunnel } from './loftd-managed-tunnel-active'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import type { OrcadManagedTunnelTargeting } from './loftd-managed-tunnel-target'
+import type { LoftdManagedTunnelTargeting } from './loftd-managed-tunnel-target'
 
-export type OrcadTunnelServing = OrcadManagedServing & { rebind?: true }
+export type LoftdTunnelServing = LoftdManagedServing & { rebind?: true }
 
 export async function checkManagedTunnelServing(input: {
   environment: KnownRuntimeEnvironment
-  active: Map<string, ActiveOrcadTunnel>
+  active: Map<string, ActiveLoftdTunnel>
   getTarget: (targetId: string) => SshTarget | null | undefined
   forwards: Pick<SshPortForwardManager, 'removeForwardAndWait'>
-  ensureServing: OrcadManagedServingCheck | undefined
-  readPublishedPort?: OrcadManagedTunnelTargeting['readPublishedPort']
-}): Promise<OrcadTunnelServing> {
+  ensureServing: LoftdManagedServingCheck | undefined
+  readPublishedPort?: LoftdManagedTunnelTargeting['readPublishedPort']
+}): Promise<LoftdTunnelServing> {
   const { environment, active: tunnels } = input
   const active = tunnels.get(environment.id)
   const target = active && input.getTarget(active.targetId)

@@ -6,7 +6,7 @@ import { botShareUsable } from '../../../shared/bots/bot-team-shares'
 import { botHomeKey, botHomeOpenable, type BotHomeOf } from '../../../shared/bots/bot-home-of'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import type { DispatchContextRow } from '../../runtime/orchestration/db/orchestration-records'
-import { createChatOrcaSessionIdResolver } from '../../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { createChatLoftSessionIdResolver } from '../../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   botHomeOfChat,
   readBotConversationActsFor,
@@ -74,7 +74,7 @@ export function chatPersonOf(
     return { starter: botHomeKey(of), tab }
   }
   const person = chatWorkPerson(
-    readBotConversationActsFor(sources, createChatOrcaSessionIdResolver()(sessionId))
+    readBotConversationActsFor(sources, createChatLoftSessionIdResolver()(sessionId))
   )
   if (person === 'owner') {
     return { starter: 'owner', tab }
@@ -145,7 +145,7 @@ function listedTabPerson(
 ): NewChatTabPerson | undefined {
   const holder = readBotConversationActsFor(
     sources,
-    createChatOrcaSessionIdResolver()(sessionId)
+    createChatLoftSessionIdResolver()(sessionId)
   )?.listHolder
   if (holder === undefined) {
     return undefined

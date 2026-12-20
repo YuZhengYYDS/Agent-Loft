@@ -1,9 +1,9 @@
-import { parseOrcaSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { readCrewAssignmentIds } from './crew-query'
 import type { OrchestrationDb } from '../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionIdSql } from '../db/runs/run-coordinator-loft-session'
+import { currentRunCoordinatorLoftSessionIdSql } from '../db/runs/run-coordinator-loft-session'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { potentiallyLiveRemoteAttachmentSql } from '../db/federation/remote-attachment-liveness'
 import {
@@ -64,12 +64,12 @@ const localColumns = `d.id, d.task_id AS task, d.run_id AS run, r.home_database 
  d.creator_pane_key AS creatorPane, d.creator_loft_session_id AS creatorSession,
  d.retry_of_dispatch_id AS retry, NULL AS home, r.coordinator_handle AS coordinator,
  r.coordinator_pane_key AS coordinatorPane,
- ${currentRunCoordinatorOrcaSessionIdSql('r')} AS coordinatorSession`
+ ${currentRunCoordinatorLoftSessionIdSql('r')} AS coordinatorSession`
 
 export function readCrewParentInputs(db: OrchestrationDb, addresses: string[], panes: string[]) {
   const handles = JSON.stringify(addresses.filter((value) => value.startsWith('term_')))
   const sessions = JSON.stringify([
-    ...new Set(addresses.map(parseOrcaSessionAddress).filter(Boolean))
+    ...new Set(addresses.map(parseLoftSessionAddress).filter(Boolean))
   ])
   const ids = JSON.stringify(
     addresses.filter((value) => value.startsWith('dispatch:')).map((value) => value.slice(9))

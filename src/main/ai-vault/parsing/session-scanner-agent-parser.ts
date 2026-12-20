@@ -37,8 +37,8 @@ import { parseCopilotSessionFile } from '../scanners/copilot/session-scanner-cop
 import { parseCursorSessionFile } from '../scanners/cursor/session-scanner-cursor-parser'
 import { parseCursorAcpSessionFile } from '../scanners/cursor/session-scanner-cursor-acp-sessions'
 import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
-import { splitOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
-import { parseOrcaJournalSession } from '../scanners/loft-journal/session-scanner-loft-journal-parser'
+import { splitLoftJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
+import { parseLoftJournalSession } from '../scanners/loft-journal/session-scanner-loft-journal-parser'
 import { parseOpenCodeSessionFile } from '../scanners/opencode/session-scanner-opencode-parser'
 import type { SqliteReaderAgent } from '../scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-protocol'
 import type { SessionFileCandidate } from '../session-scanner-types'
@@ -81,10 +81,10 @@ export async function parseAgentSessionFile(
   signal?: AbortSignal,
   onSkippedRecords?: (records: SkippedTranscriptRecord[]) => void
 ): Promise<AiVaultSession | null> {
-  const orcaJournal = splitOrcaJournalSessionPath(candidate.file.path)
-  if (orcaJournal) {
-    return parseOrcaJournalSession({
-      ...orcaJournal,
+  const loftJournal = splitLoftJournalSessionPath(candidate.file.path)
+  if (loftJournal) {
+    return parseLoftJournalSession({
+      ...loftJournal,
       platform,
       signal,
       folderWorkspacePathsById: candidate.folderWorkspacePathsById

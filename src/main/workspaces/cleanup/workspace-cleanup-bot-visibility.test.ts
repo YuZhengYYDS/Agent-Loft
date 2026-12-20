@@ -22,7 +22,7 @@ import {
 } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-bot-holds'
 import { WorkspaceCleanupScanCancelledError } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { readBotOrchestrationSnapshotOffThread } from './workspace-cleanup-bot-orchestration'
 import { readWorkspaceCleanupRunHistory } from './workspace-cleanup-run-history'
@@ -211,7 +211,7 @@ describe('PR 5 manual bot holds and kept-reason receipt visibility', () => {
         listTerminals: async () => ({ terminals: [], truncated: false }),
         getLocalProvider: () => ({ listProcesses: async () => [] }),
         notifyWorkspaceCleanupRunFinished: notifySpy
-      } as unknown as OrcaRuntimeService
+      } as unknown as LoftRuntimeService
       runner = new WorkspaceCleanupRunner({ runtime, store, historyDirectory: root })
       runner.start()
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test drives private scheduled execute() directly.

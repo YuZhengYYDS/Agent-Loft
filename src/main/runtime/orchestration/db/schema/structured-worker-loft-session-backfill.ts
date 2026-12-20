@@ -1,5 +1,5 @@
 import type Database from '../../../../sqlite/sync-database'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import {
   STRUCTURED_WORKER_HANDLE_PREFIX,
   isStructuredWorkerHandle
@@ -8,9 +8,9 @@ import {
   STRUCTURED_WORKER_INCARNATION_PREFIX,
   sessionIdFromStructuredWorkerIncarnation
 } from '../../terminal-authority/structured-sessions/structured-worker-identity'
-import { currentRunCoordinatorOrcaSessionIdSql } from '../runs/run-coordinator-loft-session'
+import { currentRunCoordinatorLoftSessionIdSql } from '../runs/run-coordinator-loft-session'
 
-const CURRENT_COORDINATOR_ORCA_SESSION_ID_SQL = currentRunCoordinatorOrcaSessionIdSql('runs')
+const CURRENT_COORDINATOR_LOFT_SESSION_ID_SQL = currentRunCoordinatorLoftSessionIdSql('runs')
 
 // GLOB narrows by case-sensitive prefix; canonical identity predicates still decide.
 const HANDLE_GLOB = `${STRUCTURED_WORKER_HANDLE_PREFIX}*`
@@ -31,7 +31,7 @@ const CREATOR_PENDING_SQL = `creator_loft_session_id IS NULL AND creator_handle 
 /** Backfill only unambiguous local non-WSL structured incarnation evidence, never pane identity or a current recorded id.
  * Repeat on every open because rollback writers can omit these columns after the v42 stamp; SQLite keeps
  * the partial indexes current for every writer, old builds included. */
-export function backfillStructuredWorkerOrcaSessionIds(db: Database.Database): void {
+export function backfillStructuredWorkerLoftSessionIds(db: Database.Database): void {
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_dispatch_assignee_loft_session_backfill
       ON dispatch_contexts(id) WHERE ${ASSIGNEE_PENDING_SQL};
@@ -39,7 +39,7 @@ export function backfillStructuredWorkerOrcaSessionIds(db: Database.Database): v
       ON dispatch_contexts(id) WHERE ${CREATOR_PENDING_SQL};
   `)
   let recordedSessions: Map<string, Set<string>> | undefined
-  const orcaSessionIdFor = (handle: unknown, incarnation: unknown): string | null => {
+  const loftSessionIdFor = (handle: unknown, incarnation: unknown): string | null => {
     if (incarnation != null && typeof incarnation !== 'string') {
       return null
     }
@@ -59,7 +59,7 @@ export function backfillStructuredWorkerOrcaSessionIds(db: Database.Database): v
       }
     }
     const [sessionId, ...others] = sessions
-    return sessionId && others.length === 0 && isOrcaSessionId(sessionId) ? sessionId : null
+    return sessionId && others.length === 0 && isLoftSessionId(sessionId) ? sessionId : null
   }
 
   const assignees = db
@@ -74,9 +74,9 @@ export function backfillStructuredWorkerOrcaSessionIds(db: Database.Database): v
      WHERE id = ? AND assignee_loft_session_id IS NULL`
   )
   for (const row of assignees) {
-    const orcaSessionId = orcaSessionIdFor(row.assignee_handle, row.process_incarnation)
-    if (orcaSessionId && typeof row.id === 'string') {
-      setAssignee.run(orcaSessionId, row.id)
+    const loftSessionId = loftSessionIdFor(row.assignee_handle, row.process_incarnation)
+    if (loftSessionId && typeof row.id === 'string') {
+      setAssignee.run(loftSessionId, row.id)
     }
   }
 
@@ -92,9 +92,9 @@ export function backfillStructuredWorkerOrcaSessionIds(db: Database.Database): v
      WHERE id = ? AND creator_loft_session_id IS NULL`
   )
   for (const row of creators) {
-    const orcaSessionId = orcaSessionIdFor(row.creator_handle, null)
-    if (orcaSessionId && typeof row.id === 'string') {
-      setCreator.run(orcaSessionId, row.id)
+    const loftSessionId = loftSessionIdFor(row.creator_handle, null)
+    if (loftSessionId && typeof row.id === 'string') {
+      setCreator.run(loftSessionId, row.id)
     }
   }
 
@@ -102,18 +102,18 @@ export function backfillStructuredWorkerOrcaSessionIds(db: Database.Database): v
   const coordinators = db
     .prepare(
       `SELECT id, coordinator_handle FROM runs
-       WHERE ${CURRENT_COORDINATOR_ORCA_SESSION_ID_SQL} IS NULL AND coordinator_handle GLOB ?`
+       WHERE ${CURRENT_COORDINATOR_LOFT_SESSION_ID_SQL} IS NULL AND coordinator_handle GLOB ?`
     )
     .all(HANDLE_GLOB)
   const setCoordinator = db.prepare(
     `UPDATE runs SET coordinator_loft_session_id = ?,
        coordinator_loft_session_id_generation = consumer_generation
-     WHERE id = ? AND ${CURRENT_COORDINATOR_ORCA_SESSION_ID_SQL} IS NULL`
+     WHERE id = ? AND ${CURRENT_COORDINATOR_LOFT_SESSION_ID_SQL} IS NULL`
   )
   for (const row of coordinators) {
-    const orcaSessionId = orcaSessionIdFor(row.coordinator_handle, null)
-    if (orcaSessionId && typeof row.id === 'string') {
-      setCoordinator.run(orcaSessionId, row.id)
+    const loftSessionId = loftSessionIdFor(row.coordinator_handle, null)
+    if (loftSessionId && typeof row.id === 'string') {
+      setCoordinator.run(loftSessionId, row.id)
     }
   }
 }

@@ -2,21 +2,21 @@
 import type { SecretStore } from '../../../shared/secure-storage/secret-store'
 import { sweepStaleRecordStaging } from './loftd-secret-key-record'
 import {
-  orcadSecretStatePath,
+  loftdSecretStatePath,
   resolveState,
-  type OrcadSecretStorePrepareOptions,
+  type LoftdSecretStorePrepareOptions,
   type StoreState
 } from './loftd-secret-key-resolution'
-import { openOrcadSecret, sealOrcadSecret } from './loftd-secret-sealing'
-import { describeOrcadHostKeyGap } from './loftd-secret-protection-gap'
+import { openLoftdSecret, sealLoftdSecret } from './loftd-secret-sealing'
+import { describeLoftdHostKeyGap } from './loftd-secret-protection-gap'
 
-export type OrcadSecretStore = SecretStore & {
-  prepare(options: OrcadSecretStorePrepareOptions): Promise<boolean>
+export type LoftdSecretStore = SecretStore & {
+  prepare(options: LoftdSecretStorePrepareOptions): Promise<boolean>
 }
 
-export function createOrcadSecretStore(
+export function createLoftdSecretStore(
   log: (message: string) => void = (message) => console.warn(message)
-): OrcadSecretStore {
+): LoftdSecretStore {
   let state: StoreState = { kind: 'pending' }
   const readyKey = (): Buffer => {
     if (state.kind === 'ready') {
@@ -30,8 +30,8 @@ export function createOrcadSecretStore(
   }
   return {
     isEncryptionAvailable: () => state.kind !== 'plaintext',
-    encryptString: (plainText) => sealOrcadSecret(readyKey(), plainText),
-    decryptString: (cipher) => openOrcadSecret(readyKey(), cipher),
+    encryptString: (plainText) => sealLoftdSecret(readyKey(), plainText),
+    decryptString: (cipher) => openLoftdSecret(readyKey(), cipher),
     describeProtectionGap: () => {
       switch (state.kind) {
         case 'ready':
@@ -47,7 +47,7 @@ export function createOrcadSecretStore(
     describeSealing: () => {
       switch (state.kind) {
         case 'ready':
-          return { kind: 'host-key', warning: state.gap ?? describeOrcadHostKeyGap(false) }
+          return { kind: 'host-key', warning: state.gap ?? describeLoftdHostKeyGap(false) }
         case 'unavailable':
           return { kind: 'none', reason: state.message }
         case 'plaintext':
@@ -60,7 +60,7 @@ export function createOrcadSecretStore(
       }
     },
     async prepare(next) {
-      sweepStaleRecordStaging(orcadSecretStatePath(next))
+      sweepStaleRecordStaging(loftdSecretStatePath(next))
       state = await resolveState(next, log)
       return state.kind === 'ready'
     }

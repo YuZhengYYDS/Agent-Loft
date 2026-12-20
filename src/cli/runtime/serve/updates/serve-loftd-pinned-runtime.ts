@@ -1,10 +1,10 @@
 import { access, constants, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  ORCAD_LAUNCHER_FILENAME,
+  LOFTD_LAUNCHER_FILENAME,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
-  orcadNodeRuntimeRelativePath
+  LOFTD_SERVER_ENTRY_FILENAME,
+  loftdNodeRuntimeRelativePath
 } from '../../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import type { RemoteHostPlatform } from '../../../../main/ssh/remote-host/ssh-remote-platform'
@@ -35,7 +35,7 @@ export async function pinnedNodeRuntime(
     return null
   }
   const target = `${options.host.os}-${options.host.arch}`
-  const runtime = join(dir, ...orcadNodeRuntimeRelativePath(target, nodeSha256))
+  const runtime = join(dir, ...loftdNodeRuntimeRelativePath(target, nodeSha256))
   return (await isExecutableFile(runtime)) ? { runtime, nodeSha256 } : null
 }
 
@@ -48,7 +48,7 @@ export type ResolvedSlotRuntime = {
 }
 
 /** Resolves either a standalone Bun `orcad` binary or a Node slot's pinned Node runtime. */
-export async function resolveOrcadSlotRuntime(
+export async function resolveLoftdSlotRuntime(
   options: { host: RemoteHostPlatform },
   dir: string
 ): Promise<ResolvedSlotRuntime | null> {
@@ -69,8 +69,8 @@ export async function resolveOrcadSlotRuntime(
   return {
     isStandalone: false,
     runtime: pinned.runtime,
-    entry: join(dir, ORCAD_SERVER_ENTRY_FILENAME),
-    launcherEntry: join(dir, ORCAD_LAUNCHER_FILENAME),
+    entry: join(dir, LOFTD_SERVER_ENTRY_FILENAME),
+    launcherEntry: join(dir, LOFTD_LAUNCHER_FILENAME),
     nodeSha256: pinned.nodeSha256
   }
 }

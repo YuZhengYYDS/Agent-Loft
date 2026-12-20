@@ -1,39 +1,39 @@
-import type { OrcadActivationLockControl } from './loftd-activation-lock'
-import type { OrcadSnapshotVerdict } from './loftd-activation-transaction'
-import type { OrcadCandidateProcess } from './loftd-foreground-candidate-process'
-import { orcadStopFreedTheHost } from '../install/loftd-remote-process-control'
+import type { LoftdActivationLockControl } from './loftd-activation-lock'
+import type { LoftdSnapshotVerdict } from './loftd-activation-transaction'
+import type { LoftdCandidateProcess } from './loftd-foreground-candidate-process'
+import { loftdStopFreedTheHost } from '../install/loftd-remote-process-control'
 import { withoutAbortSignal } from '../install/loftd-remote-runtime-control'
 import {
-  launchOrcadSlot,
-  orcadSlotDir,
-  resolveOrcadSlotIdentity,
+  launchLoftdSlot,
+  loftdSlotDir,
+  resolveLoftdSlotIdentity,
   slotProvenStopped,
-  stopOrcadSlot,
+  stopLoftdSlot,
   ORCAD_SLOT_STOP_WAIT_SECONDS,
-  type OrcadSlotIdentity,
-  type OrcadSlotOptions
+  type LoftdSlotIdentity,
+  type LoftdSlotOptions
 } from './loftd-recovery-slot'
 import {
-  recoverOrcadIncumbent,
-  type OrcadIncumbentRecoveryOptions
+  recoverLoftdIncumbent,
+  type LoftdIncumbentRecoveryOptions
 } from './loftd-incumbent-recovery'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 
 /** A stopped incumbent this update never relaunches needs no build hash; an unreadable one must not block it (#52171). */
 export async function resolveTransactionIncumbent(
-  options: OrcadSlotOptions,
+  options: LoftdSlotOptions,
   version: string,
   leaveStopped: boolean
-): Promise<OrcadSlotIdentity | { unverified: string }> {
+): Promise<LoftdSlotIdentity | { unverified: string }> {
   try {
-    return await resolveOrcadSlotIdentity(options, version)
+    return await resolveLoftdSlotIdentity(options, version)
   } catch (error) {
     if (isUnconfirmedSshCommandTermination(error)) {
       throw error
     }
     return leaveStopped
-      ? { version, remoteDir: orcadSlotDir(options, version), buildHash: '' }
+      ? { version, remoteDir: loftdSlotDir(options, version), buildHash: '' }
       : { unverified: errorMessage(error) }
   }
 }
@@ -44,19 +44,19 @@ const LEFT_STOPPED = (version: string): string =>
 
 /** Return null on proven exit; otherwise retain the fence when a delivered stop may still change the host. */
 export async function stopTransactionIncumbent(
-  options: OrcadSlotOptions,
-  incumbent: OrcadSlotIdentity,
-  lock: OrcadActivationLockControl,
+  options: LoftdSlotOptions,
+  incumbent: LoftdSlotIdentity,
+  lock: LoftdActivationLockControl,
   /** Called when the stop signalled a live process: that incumbent was serving and must be relaunched on rollback. */
   onSignalled?: () => void,
   /** The candidate slot, whose runtime can read owner records if the incumbent's broke. */
   candidateDir?: string
 ): Promise<{ reason: string; stopMayBeUnderway: boolean } | null> {
-  const stopped = await stopOrcadSlot(options, incumbent.remoteDir, false)
+  const stopped = await stopLoftdSlot(options, incumbent.remoteDir, false)
   if (stopped === 'stopped') {
     onSignalled?.()
   }
-  if (orcadStopFreedTheHost(stopped)) {
+  if (loftdStopFreedTheHost(stopped)) {
     return null
   }
   // No stop was sent: a slot that died before readiness (or exec) has no PID to agree with (#52171).
@@ -80,9 +80,9 @@ export async function stopTransactionIncumbent(
 }
 
 export async function restartAfterSnapshotFailure(
-  options: OrcadSlotOptions,
-  incumbent: OrcadSlotIdentity,
-  lock: OrcadActivationLockControl,
+  options: LoftdSlotOptions,
+  incumbent: LoftdSlotIdentity,
+  lock: LoftdActivationLockControl,
   /** The incumbent was proven not running and could not start before this update (#52171). */
   leaveStopped = false
 ): Promise<string> {
@@ -92,7 +92,7 @@ export async function restartAfterSnapshotFailure(
     return LEFT_STOPPED(incumbent.version)
   }
   try {
-    await launchOrcadSlot(withoutAbortSignal(options), incumbent)
+    await launchLoftdSlot(withoutAbortSignal(options), incumbent)
     lock.recovered()
     return `orcad ${incumbent.version} was restarted and is serving again.`
   } catch (error) {
@@ -103,21 +103,21 @@ export async function restartAfterSnapshotFailure(
 
 /** Restore changed state and incumbent only after both slots prove exit; refusal retains the fence. */
 export async function putTransactionIncumbentBack(
-  options: OrcadIncumbentRecoveryOptions,
-  lock: OrcadActivationLockControl,
+  options: LoftdIncumbentRecoveryOptions,
+  lock: LoftdActivationLockControl,
   input: {
     transactionStartedAt: string
     launchedVersion: string | null
-    incumbent: OrcadSlotIdentity | null
-    restoreState: OrcadSnapshotVerdict | null
-    launchedFromState?: OrcadSnapshotVerdict | null
-    candidateProcess?: OrcadCandidateProcess
+    incumbent: LoftdSlotIdentity | null
+    restoreState: LoftdSnapshotVerdict | null
+    launchedFromState?: LoftdSnapshotVerdict | null
+    candidateProcess?: LoftdCandidateProcess
   },
   /** False when the caller saw only its own child exit: the slots are then probed again. */
   slotsProvenExited = true
 ): Promise<string | null> {
   try {
-    const recovery = await recoverOrcadIncumbent(withoutAbortSignal(options), {
+    const recovery = await recoverLoftdIncumbent(withoutAbortSignal(options), {
       ...input,
       slotsProvenExited
     })
@@ -135,21 +135,21 @@ export async function putTransactionIncumbentBack(
 
 /** Stop the rejected candidate before safely restoring incumbent state. */
 export async function restoreAfterRejectedCandidate(
-  options: OrcadSlotOptions,
-  lock: OrcadActivationLockControl,
+  options: LoftdSlotOptions,
+  lock: LoftdActivationLockControl,
   input: {
     launchedDir: string
     launchedVersion: string
     transactionStartedAt: string
-    incumbent: OrcadSlotIdentity | null
-    restoreState: OrcadSnapshotVerdict | null
-    launchedFromState?: OrcadSnapshotVerdict | null
+    incumbent: LoftdSlotIdentity | null
+    restoreState: LoftdSnapshotVerdict | null
+    launchedFromState?: LoftdSnapshotVerdict | null
     /** See restartAfterSnapshotFailure: restore state, but do not relaunch an unstartable incumbent. */
     leaveIncumbentStopped?: boolean
   }
 ): Promise<string> {
   const { launchedDir, leaveIncumbentStopped, ...restore } = input
-  const stopped = await stopOrcadSlot(withoutAbortSignal(options), launchedDir, true).catch(
+  const stopped = await stopLoftdSlot(withoutAbortSignal(options), launchedDir, true).catch(
     (error: unknown) => `unverifiable: ${errorMessage(error)}`
   )
   if (stopped !== 'stopped' && stopped !== 'already-exited') {

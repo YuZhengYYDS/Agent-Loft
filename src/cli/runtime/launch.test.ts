@@ -13,7 +13,7 @@ vi.mock('node:child_process', async (importOriginal) => ({
   spawn: spawnMock
 }))
 
-import { launchOrcaApp } from './launch'
+import { launchLoftApp } from './launch'
 
 describe('launchOrcaApp', () => {
   afterEach(() => {
@@ -28,7 +28,7 @@ describe('launchOrcaApp', () => {
     vi.stubEnv('ORCA_CLI_CWD', '/home/me/repo')
     vi.stubEnv('ORCA_CLI_WSL_DISTRO', 'Ubuntu')
 
-    launchOrcaApp()
+    launchLoftApp()
 
     expect(spawnMock).toHaveBeenCalledTimes(1)
     const { env } = spawnMock.mock.calls[0][2]

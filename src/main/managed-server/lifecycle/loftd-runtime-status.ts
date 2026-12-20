@@ -1,39 +1,39 @@
-import type { OrcadManagedRuntimeStatus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import type { LoftdManagedRuntimeStatus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
-import type { OrcadActivationTransaction } from '../activation/loftd-activation-transaction'
-import { readOrcadActivationTransaction } from '../activation/loftd-activation-transaction-store'
+import type { LoftdActivationTransaction } from '../activation/loftd-activation-transaction'
+import { readLoftdActivationTransaction } from '../activation/loftd-activation-transaction-store'
 import {
-  requireManagedOrcadEnvironment,
-  resolveLinkedOrcadContext
+  requireManagedLoftdEnvironment,
+  resolveLinkedLoftdContext
 } from './loftd-managed-runtime-context'
-import { currentManagedOrcadUpdateDeferral } from './loftd-managed-update-deferrals'
-import { findIncompleteManagedOrcadMigration } from './loftd-managed-migration-status'
+import { currentManagedLoftdUpdateDeferral } from './loftd-managed-update-deferrals'
+import { findIncompleteManagedLoftdMigration } from './loftd-managed-migration-status'
 import { collectManagedTerminalCensus } from './loftd-terminal-census-client'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import { UNVERIFIABLE_LOFTD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import { UPSTREAM_VERSION } from '../../../shared/loft-build'
-import { bundledManagedOrcadVersion } from './loftd-managed-auto-update'
-import { availableManagedOrcadUpdate } from './loftd-managed-update-decision'
+import { bundledManagedLoftdVersion } from './loftd-managed-auto-update'
+import { availableManagedLoftdUpdate } from './loftd-managed-update-decision'
 
 /** Read host records without repairing them. */
-export async function getManagedOrcadRuntimeStatus(
+export async function getManagedLoftdRuntimeStatus(
   userDataPath: string,
   selector: string,
   signal?: AbortSignal,
   options: { terminalCensus?: boolean } = {}
-): Promise<OrcadManagedRuntimeStatus> {
-  const { environment, deployment } = await requireManagedOrcadEnvironment(userDataPath, selector)
+): Promise<LoftdManagedRuntimeStatus> {
+  const { environment, deployment } = await requireManagedLoftdEnvironment(userDataPath, selector)
   const { status, record, serverTarget } = await runTargetLifecycle(
     deployment.sshTargetId,
     async () => {
-      const context = await resolveLinkedOrcadContext(environment, deployment, signal)
+      const context = await resolveLinkedLoftdContext(environment, deployment, signal)
       const record = context.activationRecord
-      const transaction = await readOrcadActivationTransaction({
+      const transaction = await readLoftdActivationTransaction({
         conn: context.connection,
         host: context.host,
         remoteHome: context.remoteHome,
         signal
       })
-      const status: OrcadManagedRuntimeStatus = {
+      const status: LoftdManagedRuntimeStatus = {
         environmentId: environment.id,
         sshTargetId: context.target.id,
         activeVersion: record.active,
@@ -44,20 +44,20 @@ export async function getManagedOrcadRuntimeStatus(
         recovery: transaction ? managedRecoveryStatus(transaction) : null,
         terminals:
           options.terminalCensus === false
-            ? UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+            ? UNVERIFIABLE_LOFTD_TERMINAL_CENSUS
             : await collectManagedTerminalCensus(userDataPath, environment, record),
         migration: migrationStatus(userDataPath, environment.id),
-        deferredUpdate: currentManagedOrcadUpdateDeferral(environment.id, record)
+        deferredUpdate: currentManagedLoftdUpdateDeferral(environment.id, record)
       }
       return { status, record, serverTarget: context.serverTarget }
     }
   )
   // Outside the host queue: hashing the local template must not hold up host actions.
   // A local template fault hides only the offer, never the host's status.
-  const candidateVersion = await bundledManagedOrcadVersion(serverTarget).catch(() => null)
+  const candidateVersion = await bundledManagedLoftdVersion(serverTarget).catch(() => null)
   return {
     ...status,
-    availableUpdate: availableManagedOrcadUpdate({
+    availableUpdate: availableManagedLoftdUpdate({
       record,
       candidateVersion,
       appVersion: UPSTREAM_VERSION,
@@ -67,8 +67,8 @@ export async function getManagedOrcadRuntimeStatus(
 }
 
 function managedRecoveryStatus(
-  transaction: OrcadActivationTransaction
-): NonNullable<OrcadManagedRuntimeStatus['recovery']> {
+  transaction: LoftdActivationTransaction
+): NonNullable<LoftdManagedRuntimeStatus['recovery']> {
   switch (transaction.operation) {
     case 'activate':
       return {
@@ -97,8 +97,8 @@ function managedRecoveryStatus(
 function migrationStatus(
   userDataPath: string,
   environmentId: string
-): OrcadManagedRuntimeStatus['migration'] {
-  const migration = findIncompleteManagedOrcadMigration(userDataPath, environmentId)
+): LoftdManagedRuntimeStatus['migration'] {
+  const migration = findIncompleteManagedLoftdMigration(userDataPath, environmentId)
   return migration
     ? { migrationId: migration.migrationId, phase: migration.phase, startedAt: migration.startedAt }
     : null

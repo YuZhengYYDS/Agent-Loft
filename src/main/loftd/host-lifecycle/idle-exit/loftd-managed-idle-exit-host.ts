@@ -1,38 +1,38 @@
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import type { RuntimeRpcClientActivity } from '../../../runtime/rpc/server/runtime-rpc'
-import type { OrcadIdleExitEvidence } from './loftd-idle-exit-monitor'
+import type { LoftdIdleExitEvidence } from './loftd-idle-exit-monitor'
 import {
   activationFenceExists,
-  createOrcadIdleProbes,
-  installOrcadManagedIdleExit,
-  resolveOrcadManagedIdleExit,
-  type OrcadManagedIdleExitConfig,
-  type OrcadManagedIdleExitPorts
+  createLoftdIdleProbes,
+  installLoftdManagedIdleExit,
+  resolveLoftdManagedIdleExit,
+  type LoftdManagedIdleExitConfig,
+  type LoftdManagedIdleExitPorts
 } from './loftd-managed-idle-exit'
-import type { OrcadDaemonRetirement } from '../../daemon/loftd-daemon-retirement'
+import type { LoftdDaemonRetirement } from '../../daemon/loftd-daemon-retirement'
 import { recoverDaemonAfterCancelledIdleStop } from '../../daemon/loftd-idle-stop-daemon-recovery'
 import {
-  consumeOrcadIdleStopRecord,
-  discardOrcadIdleStopRecord,
-  writeOrcadIdleStopRecord
+  consumeLoftdIdleStopRecord,
+  discardLoftdIdleStopRecord,
+  writeLoftdIdleStopRecord
 } from './loftd-idle-stop-record'
-import type { OrcadShutdownTrigger } from '../loftd-lifecycle'
+import type { LoftdShutdownTrigger } from '../loftd-lifecycle'
 import {
   idleStopMayReleaseWslHolder,
-  requestOrcadWslHolderRelease,
-  withdrawOrcadWslHolderRelease
+  requestLoftdWslHolderRelease,
+  withdrawLoftdWslHolderRelease
 } from '../../instance-lock/loftd-wsl-holder-release'
-import type { OrcadIdleStopRecord } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
+import type { LoftdIdleStopRecord } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
-let requestIdleShutdown: OrcadShutdownTrigger | null = null
+let requestIdleShutdown: LoftdShutdownTrigger | null = null
 
 /** Signal handling binds later; the quiet period must outlast the startup gap. */
-export function bindOrcadIdleShutdown(request: OrcadShutdownTrigger): void {
+export function bindLoftdIdleShutdown(request: LoftdShutdownTrigger): void {
   requestIdleShutdown = request
 }
 
-type OrcadIdleExitRuntimePorts = {
+type LoftdIdleExitRuntimePorts = {
   rpc: { readClientActivity(): RuntimeRpcClientActivity; fenceForIdleStop(): void }
   agentStates: () => readonly { state: string }[]
   hasStagedMigration: () => boolean
@@ -43,29 +43,29 @@ type OrcadIdleExitRuntimePorts = {
 }
 
 /** Under the startup lock, consume previous idle-stop evidence before this run can overwrite it. */
-export function beginOrcadIdleExit(userDataPath: string): {
-  previousIdleStop: OrcadIdleStopRecord | null | undefined
-  start: (ports: OrcadIdleExitRuntimePorts) => Promise<void>
+export function beginLoftdIdleExit(userDataPath: string): {
+  previousIdleStop: LoftdIdleStopRecord | null | undefined
+  start: (ports: LoftdIdleExitRuntimePorts) => Promise<void>
 } {
-  withdrawOrcadWslHolderRelease(userDataPath)
-  const config = resolveOrcadManagedIdleExit(process.env)
+  withdrawLoftdWslHolderRelease(userDataPath)
+  const config = resolveLoftdManagedIdleExit(process.env)
   if (!config) {
     return { previousIdleStop: undefined, start: async () => {} }
   }
-  const previousIdleStop = consumeOrcadIdleStopRecord(userDataPath)
+  const previousIdleStop = consumeLoftdIdleStopRecord(userDataPath)
   if (previousIdleStop) {
     console.error(`[orcad] the previous run stopped idle at ${previousIdleStop.stoppedAt}`)
   }
   const version = getAppEnvironment().getVersion()
   return {
     previousIdleStop,
-    start: (ports) => startOrcadManagedIdleExit({ ...ports, config, userDataPath, version })
+    start: (ports) => startLoftdManagedIdleExit({ ...ports, config, userDataPath, version })
   }
 }
 
-async function startOrcadManagedIdleExit(
-  input: OrcadIdleExitRuntimePorts & {
-    config: OrcadManagedIdleExitConfig
+async function startLoftdManagedIdleExit(
+  input: LoftdIdleExitRuntimePorts & {
+    config: LoftdManagedIdleExitConfig
     userDataPath: string
     version: string
   }
@@ -73,15 +73,15 @@ async function startOrcadManagedIdleExit(
   const { getLocalPtyProvider } = await import('../../../ipc/pty/provider/registry')
   const { getCurrentDaemonPid, getDaemonEndpointFacts, isDaemonTerminalAdmissionClosed } =
     await import('../../../daemon/providers/lifecycle/daemon-provider-state')
-  const { countLiveOrcadDaemonSessions, retireOrcadDaemonIfIdle } =
+  const { countLiveLoftdDaemonSessions, retireLoftdDaemonIfIdle } =
     await import('../../daemon/loftd-daemon-retirement')
   const idleRecord = createIdleStopRecordOwnership(input.userDataPath)
   const hasChatProviders = (): boolean =>
     (getStructuredAgentSessionHost()?.chatSessionCount() ?? 0) > 0
-  const ports: OrcadManagedIdleExitPorts = {
+  const ports: LoftdManagedIdleExitPorts = {
     readClientActivity: () => input.rpc.readClientActivity(),
     listTerminals: () => getLocalPtyProvider().listProcesses(),
-    countDaemonSessions: countLiveOrcadDaemonSessions,
+    countDaemonSessions: countLiveLoftdDaemonSessions,
     hasDaemon: () => getDaemonEndpointFacts() !== null,
     agentStates: input.agentStates,
     hasChatProviders,
@@ -91,7 +91,7 @@ async function startOrcadManagedIdleExit(
     activationFenceExists
   }
   // Client/terminal evidence is already checked; recheck other work exit would destroy.
-  const nonTerminalWorkProbes = createOrcadIdleProbes(input.config, ports).filter(
+  const nonTerminalWorkProbes = createLoftdIdleProbes(input.config, ports).filter(
     (probe) => probe.name !== 'clients' && probe.name !== 'terminals'
   )
   const hasNonTerminalWork = async (): Promise<boolean> => {
@@ -106,13 +106,13 @@ async function startOrcadManagedIdleExit(
     }
     return false
   }
-  const dispose = installOrcadManagedIdleExit({
+  const dispose = installLoftdManagedIdleExit({
     config: input.config,
     ports,
     stop: async (evidence) => {
       // Replacement must target only the daemon incarnation that agreed to retire.
       const retiringPid = getCurrentDaemonPid()
-      const outcome = await stopForIdle(input, evidence, retireOrcadDaemonIfIdle)
+      const outcome = await stopForIdle(input, evidence, retireLoftdDaemonIfIdle)
       // Clients/providers can return while the retirement reply is pending.
       const activity = input.rpc.readClientActivity()
       if (
@@ -121,10 +121,10 @@ async function startOrcadManagedIdleExit(
         activity.requestsInFlight > 0 ||
         activity.lastRequestAt > evidence.quietSince
       ) {
-        discardOrcadIdleStopRecord(input.userDataPath)
+        discardLoftdIdleStopRecord(input.userDataPath)
         const daemon = await recoverDaemonAfterCancelledIdleStop(outcome, {
           admissionClosed: isDaemonTerminalAdmissionClosed,
-          retireAgain: () => retireOrcadDaemonIfIdle(),
+          retireAgain: () => retireLoftdDaemonIfIdle(),
           replaceDaemon: async () => {
             if (retiringPid === null) {
               throw new Error('the retiring daemon never identified itself')
@@ -142,7 +142,7 @@ async function startOrcadManagedIdleExit(
       }
       if (idleStopMayReleaseWslHolder(process.env, outcome)) {
         try {
-          requestOrcadWslHolderRelease(input.userDataPath)
+          requestLoftdWslHolderRelease(input.userDataPath)
         } catch (error) {
           console.error('[orcad] could not release the WSL distro holder:', error)
         }
@@ -161,7 +161,7 @@ async function startOrcadManagedIdleExit(
 /** Stop, then fence admission in the same turn (cleanup starts a microtask later), only when
  *  this idle stop owns the stop: a SIGTERM stop already under way is no idle stop. */
 function commitIdleStop(
-  rpc: OrcadIdleExitRuntimePorts['rpc'],
+  rpc: LoftdIdleExitRuntimePorts['rpc'],
   idleRecord: ReturnType<typeof createIdleStopRecordOwnership>
 ): void {
   if (idleRecord.requestShutdown(requestIdleShutdown)) {
@@ -171,14 +171,14 @@ function commitIdleStop(
 
 /** Discard failed, overdue and externally superseded idle stops, including cleanup before request completion. */
 export function createIdleStopRecordOwnership(userDataPath: string): {
-  requestShutdown(request: OrcadShutdownTrigger | null): boolean
+  requestShutdown(request: LoftdShutdownTrigger | null): boolean
   onShutdown(): void
 } {
   let idleOwnsStop = false
   // The holder release rides on the idle stop: a stop that is not idle must not end the distro.
   const discard = (): void => {
-    discardOrcadIdleStopRecord(userDataPath)
-    withdrawOrcadWslHolderRelease(userDataPath)
+    discardLoftdIdleStopRecord(userDataPath)
+    withdrawLoftdWslHolderRelease(userDataPath)
   }
   return {
     requestShutdown: (request) => {
@@ -200,17 +200,17 @@ export function createIdleStopRecordOwnership(userDataPath: string): {
 
 async function stopForIdle(
   input: { userDataPath: string; version: string },
-  evidence: OrcadIdleExitEvidence,
-  retireDaemon: () => Promise<OrcadDaemonRetirement>
-): Promise<OrcadDaemonRetirement> {
+  evidence: LoftdIdleExitEvidence,
+  retireDaemon: () => Promise<LoftdDaemonRetirement>
+): Promise<LoftdDaemonRetirement> {
   console.error(`[orcad] stopping: no client, terminal or job for ${evidence.timeoutMs}ms`)
   try {
-    writeOrcadIdleStopRecord(input.userDataPath, evidence, input.version)
+    writeLoftdIdleStopRecord(input.userDataPath, evidence, input.version)
   } catch (error) {
     console.error('[orcad] could not record the idle stop:', error)
   }
   // Only the daemon’s atomic empty census can authorize retirement.
-  const outcome = await retireDaemon().catch((error: unknown): OrcadDaemonRetirement => ({
+  const outcome = await retireDaemon().catch((error: unknown): LoftdDaemonRetirement => ({
     retirement: 'unverifiable',
     liveSessions: null,
     reason: String(error)

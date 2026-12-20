@@ -321,12 +321,12 @@ async function main() {
   const {
     ELECTRON_RUN_AS_NODE,
     CODEX_HOME: _codexHome,
-    ORCA_CODEX_HOME: _orcaCodexHome,
+    ORCA_CODEX_HOME: _loftCodexHome,
     ...cleanEnv
   } = process.env
   void ELECTRON_RUN_AS_NODE
   void _codexHome
-  void _orcaCodexHome
+  void _loftCodexHome
   // Disable real-home rollout to isolate measurements and protect developer’s Codex profile.
   const isolatedHome = path.join(userDataDir, 'home')
   mkdirSync(isolatedHome, { recursive: true })

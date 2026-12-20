@@ -1,4 +1,4 @@
-import type { AgentSessionOrcaStopCause } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-loft-stop'
+import type { AgentSessionLoftStopCause } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-loft-stop'
 import type { AgentSessionResumeTrigger } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
 import type { createInterruptedContinuation } from './structured-agent-session-interrupted-continuation'
 import type { StructuredAgentSessionContinuationOutcome } from './structured-agent-session-restart-continuation'
@@ -11,7 +11,7 @@ import type {
 
 export type StructuredAgentSessionRestartCut = {
   /** A reboot reads as the crash it is to this run: nothing recorded an offer before it. */
-  cause: Exclude<AgentSessionOrcaStopCause, 'reboot'>
+  cause: Exclude<AgentSessionLoftStopCause, 'reboot'>
   turnId: string
   /** The turn was asking its person: the prompt's item when known. */
   waitingOnPerson?: true

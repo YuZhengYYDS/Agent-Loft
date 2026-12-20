@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { getManagedOrcadFenceEnvironmentId } from '../../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
+import { getManagedLoftdFenceEnvironmentId } from '../../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import {
-  serializeOrcadMigrationValue,
-  type OrcadMigrationManifest
+  serializeLoftdMigrationValue,
+  type LoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import {
   closeTestStores,
@@ -15,26 +15,26 @@ import {
 } from '../../../persistence/persistence-test-harness'
 import { Store } from '../../../persistence/loading-store/store'
 import {
-  abortOrcadMigrationCutover,
-  commitOrcadMigrationDestination,
-  stageOrcadMigrationDestination,
-  type OrcadMigrationCutoverContext
+  abortLoftdMigrationCutover,
+  commitLoftdMigrationDestination,
+  stageLoftdMigrationDestination,
+  type LoftdMigrationCutoverContext
 } from './loftd-migration-cutover-coordinator'
-import { ORCAD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/loftd-migration-request'
+import { LOFTD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/loftd-migration-request'
 import {
-  listOrcadMigrationSourceCutovers,
-  writeOrcadMigrationSourceCutover
+  listLoftdMigrationSourceCutovers,
+  writeLoftdMigrationSourceCutover
 } from '../../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
-import { assertOrcadMigrationRequestFits } from '../catalog/loftd-migration-request-budget'
-import { createOrcadMigrationManifest } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
+import { assertLoftdMigrationRequestFits } from '../catalog/loftd-migration-request-budget'
+import { createLoftdMigrationManifest } from '../../../persistence/migrating-loftd-catalog/source/catalog/loftd-migration-manifest-export'
 import {
-  MAX_ORCAD_MIGRATION_MANIFEST_BYTES,
-  parseOrcadMigrationManifest
+  MAX_LOFTD_MIGRATION_MANIFEST_BYTES,
+  parseLoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest-validation'
-import { assertOrcadMigrationManifestDigest } from '../../../loftd/migration/loftd-migration-manifest-digest'
-import { fenceOrcadMigrationSource } from '../../../ssh/migration-source/loftd-migration-source-fence'
-import { SshTargetOrcadClaims } from '../../../ssh/targets/ssh-target-loftd-claims'
-import { fakeOrcadMigrationDestination as fakeDestination } from './testing/loftd-migration-destination-fake'
+import { assertLoftdMigrationManifestDigest } from '../../../loftd/migration/loftd-migration-manifest-digest'
+import { fenceLoftdMigrationSource } from '../../../ssh/migration-source/loftd-migration-source-fence'
+import { SshTargetLoftdClaims } from '../../../ssh/targets/ssh-target-loftd-claims'
+import { fakeLoftdMigrationDestination as fakeDestination } from './testing/loftd-migration-destination-fake'
 
 const TARGET: SshTarget = {
   id: 'ssh-prod',
@@ -67,8 +67,8 @@ async function setup() {
     kind: 'git',
     connectionId: TARGET.id
   })
-  const claims = new SshTargetOrcadClaims(store)
-  const fenced = await fenceOrcadMigrationSource({
+  const claims = new SshTargetLoftdClaims(store)
+  const fenced = await fenceLoftdMigrationSource({
     userDataPath,
     store,
     claims,
@@ -81,16 +81,16 @@ async function setup() {
     throw new Error('expected a fence')
   }
   const destination = fakeDestination()
-  const context: OrcadMigrationCutoverContext = { userDataPath, store, claims, destination }
-  const journal = () => listOrcadMigrationSourceCutovers(userDataPath)[0]
-  const owner = () => getManagedOrcadFenceEnvironmentId(store.getSshTarget(TARGET.id))
+  const context: LoftdMigrationCutoverContext = { userDataPath, store, claims, destination }
+  const journal = () => listLoftdMigrationSourceCutovers(userDataPath)[0]
+  const owner = () => getManagedLoftdFenceEnvironmentId(store.getSshTarget(TARGET.id))
   return { context, destination, store, migrationId: fenced.cutover.migrationId, journal, owner }
 }
 
 describe('migration cutover coordinator', () => {
   it('never journals a commit the server holds only in memory, until its flush succeeds', async () => {
     const h = await setup()
-    await stageOrcadMigrationDestination(h.context, h.migrationId)
+    await stageLoftdMigrationDestination(h.context, h.migrationId)
     const commit = h.destination.commit.getMockImplementation()!
     let diskFull = true
     // Committed reads can reflect memory while the durable flush still fails.
@@ -101,28 +101,28 @@ describe('migration cutover coordinator', () => {
       }
       return state
     })
-    await expect(commitOrcadMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
+    await expect(commitLoftdMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
       'disk full'
     )
-    await expect(commitOrcadMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
+    await expect(commitLoftdMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
       'disk full'
     )
-    await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).rejects.toThrow('disk full')
+    await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).rejects.toThrow('disk full')
     expect(h.journal()?.phase).toBe('destination-staged')
     expect(h.owner()).toBe('env-1')
 
     diskFull = false
-    await expect(commitOrcadMigrationDestination(h.context, h.migrationId)).resolves.toMatchObject({
+    await expect(commitLoftdMigrationDestination(h.context, h.migrationId)).resolves.toMatchObject({
       phase: 'destination-committed'
     })
   })
 
   it('keeps the journal at staged when the commit reply and the re-read are both lost', async () => {
     const h = await setup()
-    await stageOrcadMigrationDestination(h.context, h.migrationId)
+    await stageLoftdMigrationDestination(h.context, h.migrationId)
     h.destination.commit.mockRejectedValueOnce(new Error('socket closed'))
     h.destination.readState.mockRejectedValueOnce(new Error('socket closed'))
-    await expect(commitOrcadMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
+    await expect(commitLoftdMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
       'socket closed'
     )
     expect(h.journal()?.phase).toBe('destination-staged')
@@ -131,9 +131,9 @@ describe('migration cutover coordinator', () => {
 
   it('refuses a commit whose source changed after staging', async () => {
     const h = await setup()
-    await stageOrcadMigrationDestination(h.context, h.migrationId)
+    await stageLoftdMigrationDestination(h.context, h.migrationId)
     h.store.updateRepo(h.store.getRepo('repo-1')!, { displayName: 'Renamed' })
-    await expect(commitOrcadMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
+    await expect(commitLoftdMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
       'orcad_migration_source_changed'
     )
     expect(h.destination.commit).not.toHaveBeenCalled()
@@ -141,7 +141,7 @@ describe('migration cutover coordinator', () => {
 
   it('keeps the fence after an abort loses its reply until the destination proves absence', async () => {
     const h = await setup()
-    await stageOrcadMigrationDestination(h.context, h.migrationId)
+    await stageLoftdMigrationDestination(h.context, h.migrationId)
     const abortError = new Error('abort reply lost')
     h.destination.abort.mockRejectedValueOnce(abortError)
     h.destination.readState.mockResolvedValueOnce({
@@ -150,11 +150,11 @@ describe('migration cutover coordinator', () => {
       manifestSha256: h.journal()!.manifestSha256
     })
     h.destination.readState.mockRejectedValueOnce(new Error('status reply lost'))
-    await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).rejects.toBe(abortError)
+    await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).rejects.toBe(abortError)
     expect(h.owner()).toBe('env-1')
     expect(h.journal()?.phase).toBe('destination-staged')
 
-    await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
+    await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
       outcome: 'released',
       evidence: 'catalog-absent'
     })
@@ -164,34 +164,34 @@ describe('migration cutover coordinator', () => {
 
   it('never releases a committed destination, even when the journal lags behind it', async () => {
     const h = await setup()
-    await stageOrcadMigrationDestination(h.context, h.migrationId)
+    await stageLoftdMigrationDestination(h.context, h.migrationId)
     await h.destination.commit(h.journal()!.manifest)
-    await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
+    await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
       outcome: 'refused',
       code: 'orcad_migration_committed_source_cannot_be_released'
     })
     expect(h.journal()?.phase).toBe('destination-committed')
     expect(h.owner()).toBe('env-1')
-    await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
+    await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
       outcome: 'refused'
     })
   })
 
   it('releases on an unsupported destination only before anything was staged', async () => {
-    const unsupported = new Error(ORCAD_MIGRATION_DESTINATION_UNSUPPORTED)
+    const unsupported = new Error(LOFTD_MIGRATION_DESTINATION_UNSUPPORTED)
     const fresh = await setup()
     fresh.destination.readState.mockRejectedValueOnce(unsupported)
-    await expect(abortOrcadMigrationCutover(fresh.context, fresh.migrationId)).resolves.toEqual({
+    await expect(abortLoftdMigrationCutover(fresh.context, fresh.migrationId)).resolves.toEqual({
       outcome: 'released',
       evidence: 'destination-unsupported'
     })
     expect(fresh.owner()).toBeNull()
 
     const staged = await setup()
-    await stageOrcadMigrationDestination(staged.context, staged.migrationId)
+    await stageLoftdMigrationDestination(staged.context, staged.migrationId)
     staged.destination.readState.mockRejectedValueOnce(unsupported)
-    await expect(abortOrcadMigrationCutover(staged.context, staged.migrationId)).rejects.toThrow(
-      ORCAD_MIGRATION_DESTINATION_UNSUPPORTED
+    await expect(abortLoftdMigrationCutover(staged.context, staged.migrationId)).rejects.toThrow(
+      LOFTD_MIGRATION_DESTINATION_UNSUPPORTED
     )
     expect(staged.owner()).toBe('env-1')
   })
@@ -204,7 +204,7 @@ describe('migration cutover coordinator', () => {
       manifestSha256: 'f'.repeat(64),
       stagedAt: '2026-10-01T00:00:00.000Z'
     })
-    await expect(stageOrcadMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
+    await expect(stageLoftdMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
       'orcad_migration_destination_state_mismatch'
     )
     expect(h.journal()?.phase).toBe('source-fenced')
@@ -219,20 +219,20 @@ describe('migration cutover coordinator', () => {
         generation: cutover.sshTargetGeneration
       }
       const exportFor = () =>
-        createOrcadMigrationManifest(h.store, target, {
+        createLoftdMigrationManifest(h.store, target, {
           migrationId: cutover.migrationId,
           destinationEnvironmentId: cutover.destinationEnvironmentId
         })
       const baseline = JSON.stringify(exportFor()).length
       // Under the export cap, over the sealed-frame request budget.
       h.store.updateRepo(h.store.getRepo('repo-1')!, {
-        displayName: 'x'.repeat(MAX_ORCAD_MIGRATION_MANIFEST_BYTES - 200 - baseline)
+        displayName: 'x'.repeat(MAX_LOFTD_MIGRATION_MANIFEST_BYTES - 200 - baseline)
       })
       const manifest = exportFor()
-      expect(() => assertOrcadMigrationRequestFits({ manifest })).toThrow(
+      expect(() => assertLoftdMigrationRequestFits({ manifest })).toThrow(
         /orcad_migration_manifest_too_large/
       )
-      writeOrcadMigrationSourceCutover(h.context.userDataPath, {
+      writeLoftdMigrationSourceCutover(h.context.userDataPath, {
         ...cutover,
         manifestSha256: manifest.manifestSha256,
         manifest
@@ -243,9 +243,9 @@ describe('migration cutover coordinator', () => {
       }
       // Model client refusal before sending oversized manifest requests.
       const refuseUnsent =
-        <T>(real: (sent: OrcadMigrationManifest) => Promise<T>) =>
-        async (sent: OrcadMigrationManifest): Promise<T> => {
-          assertOrcadMigrationRequestFits({ manifest: sent })
+        <T>(real: (sent: LoftdMigrationManifest) => Promise<T>) =>
+        async (sent: LoftdMigrationManifest): Promise<T> => {
+          assertLoftdMigrationRequestFits({ manifest: sent })
           return real(sent)
         }
       const d = h.destination
@@ -258,7 +258,7 @@ describe('migration cutover coordinator', () => {
 
     it('releases the fence once the server, asked by reference, proves it holds nothing', async () => {
       const h = await stuck()
-      await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
+      await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
         outcome: 'released',
         evidence: 'catalog-absent'
       })
@@ -269,7 +269,7 @@ describe('migration cutover coordinator', () => {
 
     it('aborts, by reference, a stage an older build delivered whole', async () => {
       const h = await stuck(true)
-      await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
+      await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
         outcome: 'released'
       })
       await expect(h.destination.abortByReference.mock.results[0]?.value).resolves.toMatchObject({
@@ -282,7 +282,7 @@ describe('migration cutover coordinator', () => {
     it('keeps the fence when the server cannot answer by reference', async () => {
       const h = await stuck()
       h.destination.abortByReference.mockRejectedValueOnce(new Error('update required'))
-      await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).rejects.toThrow(
+      await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).rejects.toThrow(
         'update required'
       )
       expect(h.owner()).toBe('env-1')
@@ -297,7 +297,7 @@ describe('migration cutover coordinator', () => {
         state: 'committed',
         aborted: false
       })
-      await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
+      await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
         outcome: 'refused',
         code: 'orcad_migration_committed_source_cannot_be_released'
       })
@@ -315,23 +315,23 @@ describe('migration cutover coordinator', () => {
       payload: { ...unsigned.payload, futureField: { version: 2 } }
     }
     const newerSha256 = createHash('sha256')
-      .update(serializeOrcadMigrationValue(newerManifest))
+      .update(serializeLoftdMigrationValue(newerManifest))
       .digest('hex')
-    const strippedManifest = parseOrcadMigrationManifest({
+    const strippedManifest = parseLoftdMigrationManifest({
       ...newerManifest,
       manifestSha256: newerSha256
     })
     await h.destination.stage(strippedManifest)
-    writeOrcadMigrationSourceCutover(h.context.userDataPath, {
+    writeLoftdMigrationSourceCutover(h.context.userDataPath, {
       ...cutover,
       phase: 'destination-staged',
       manifestSha256: newerSha256,
       manifest: strippedManifest
     })
     const rejectBadDigest =
-      <T>(real: (sent: OrcadMigrationManifest) => Promise<T>) =>
-      async (sent: OrcadMigrationManifest): Promise<T> => {
-        assertOrcadMigrationManifestDigest(sent)
+      <T>(real: (sent: LoftdMigrationManifest) => Promise<T>) =>
+      async (sent: LoftdMigrationManifest): Promise<T> => {
+        assertLoftdMigrationManifestDigest(sent)
         return real(sent)
       }
     h.destination.readState.mockImplementation(
@@ -341,7 +341,7 @@ describe('migration cutover coordinator', () => {
       rejectBadDigest(h.destination.abort.getMockImplementation()!)
     )
 
-    await expect(abortOrcadMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
+    await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
       outcome: 'released',
       evidence: 'catalog-absent'
     })

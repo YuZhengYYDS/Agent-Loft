@@ -91,12 +91,12 @@ export function createBotTurnContext(
     return given.get(sessionId) ?? entry
   }
   /** Orca's Tools and Rules, under the bot's current name, go first, where they outrank memory. */
-  const withOrcaRules = (sessionId: string, entry: Given, held: Held, plan: TurnPlan | null) => {
-    const known = { ...entry.orcaRules, name: currentBotName(entry.botId) ?? entry.orcaRules.name }
-    return withBotRulesUpdate(known, held, plan, (orcaRules) => update(sessionId, { orcaRules }))
+  const withLoftRules = (sessionId: string, entry: Given, held: Held, plan: TurnPlan | null) => {
+    const known = { ...entry.loftRules, name: currentBotName(entry.botId) ?? entry.loftRules.name }
+    return withBotRulesUpdate(known, held, plan, (loftRules) => update(sessionId, { loftRules }))
   }
   return {
-    launched: (sessionId, botId, folder, files, delivered, orcaRules, resumed) => {
+    launched: (sessionId, botId, folder, files, delivered, loftRules, resumed) => {
       if (!resumed) {
         turnEnd.clear(sessionId)
         firstRunEnd.clear(sessionId)
@@ -114,7 +114,7 @@ export function createBotTurnContext(
             linkedSkills.launchScanned(sessionId),
             linkedSkills.launchDisabledSkills?.(sessionId)
           ),
-          orcaRules,
+          loftRules,
           prior: given.get(sessionId),
           resumed
         })
@@ -137,7 +137,7 @@ export function createBotTurnContext(
     // skills replacement must not wait for a person's words.
     launchedInstructions: (sessionId) => {
       const entry = given.get(sessionId)
-      return entry ? botLaunchedInstructions(entry.orcaRules) : null
+      return entry ? botLaunchedInstructions(entry.loftRules) : null
     },
     launchUpdate: async (sessionId, message, held) => {
       const stored = await storedAfterTurn(sessionId)
@@ -169,7 +169,7 @@ export function createBotTurnContext(
         text.length === 0
           ? null
           : { text: text.join('\n\n'), ...(home.note ? { note: home.note } : {}), given: taken }
-      return withOrcaRules(sessionId, entry, held, plan)
+      return withLoftRules(sessionId, entry, held, plan)
     },
     plan: async (sessionId, message, held, clientMessageId) => {
       const stored = await storedAfterTurn(sessionId)
@@ -199,9 +199,9 @@ export function createBotTurnContext(
       const workNotes = [work, unanswered?.text].filter(Boolean)
       const updates = [...home.updates, skillsNow?.text, others].filter(Boolean)
       if (updates.length === 0 && !rules && workNotes.length === 0) {
-        return withOrcaRules(sessionId, entry, held, null)
+        return withLoftRules(sessionId, entry, held, null)
       }
-      return withOrcaRules(sessionId, entry, held, {
+      return withLoftRules(sessionId, entry, held, {
         text: [...(rules ? [rules] : []), ...updates, ...workNotes].join('\n\n'),
         ...(home.note ? { note: home.note } : {}),
         given: withNoteGiven(unanswered, () =>

@@ -119,7 +119,7 @@ export function ConnectorPageBrowserPicker({
             request.revealing = true
             beforeWorkspaceReveal?.()
           },
-          onOpenedInOrca: (page) => {
+          onOpenedInLoft: (page) => {
             localPage = page
           }
         })

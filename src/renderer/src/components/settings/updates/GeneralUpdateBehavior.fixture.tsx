@@ -1,11 +1,11 @@
 import type { ComponentFixture } from '../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../shared/loft-profiles/constants'
-import type { OrcaProfileAuthStatus } from '../../../../../shared/loft-profiles/loft-profiles'
-import type { OrcaCloudTeamPolicy } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
+import type { LoftProfileAuthStatus } from '../../../../../shared/loft-profiles/loft-profiles'
+import type { LoftCloudTeamPolicy } from '../../../../../shared/loft-profiles/loft-cloud-team-policy'
 import { NEXT, about, narrow } from './general-update-settings-test-fixtures'
 
 /** Made-up team sign-in whose policy governs updates. */
-function teamAuth(policy: Partial<OrcaCloudTeamPolicy>): OrcaProfileAuthStatus {
+function teamAuth(policy: Partial<LoftCloudTeamPolicy>): LoftProfileAuthStatus {
   return {
     activeProfileId: 'fixture-profile',
     configured: true,

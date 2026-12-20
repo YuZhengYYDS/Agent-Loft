@@ -13,7 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { closeElectronAppForE2E } from './electron-process-shutdown'
 import { recordElectronShutdownTiming } from './electron-shutdown-timing'
-import { getOrcaElectronLaunchArgs } from './electron-launch-args'
+import { getLoftElectronLaunchArgs } from './electron-launch-args'
 import { retryTransientMainEvaluate } from './electron-main-evaluate-retry'
 import { getE2ECompletedOnboardingProfile } from './e2e-completed-onboarding-profile'
 import {
@@ -26,11 +26,11 @@ import {
   provideWorkerTestRepository
 } from '../../workspaces/repository-fixtures/seeded-test-repo'
 
-type OrcaTestFixtures = {
+type LoftTestFixtures = {
   electronApp: ElectronApplication
   registerPostElectronShutdownCleanup: (cleanup: () => Promise<void>) => void
   sharedPage: Page
-  orcaPage: Page
+  loftPage: Page
   // Dismiss pointer-blocking onboarding by default; onboarding specs explicitly opt out.
   dismissOnboarding: boolean
   // Seed a ready project unless a first-run golden needs the zero-project path.
@@ -39,14 +39,14 @@ type OrcaTestFixtures = {
   // Synthetic-list specs need only the primary checkout; switching specs keep the two-row default.
   minimumSeededWorktreeCount: number
   // Scope launch env to each test; module-level process.env leaks between reused Playwright workers.
-  orcaAppExtraEnv: Record<string, string>
+  loftAppExtraEnv: Record<string, string>
   // Prepend test-local Chromium switches before the app entry so they reach Chromium without leaking to later specs.
-  orcaAppExtraArgs: string[]
+  loftAppExtraArgs: string[]
   // Keep PATH/token overrides fixture-owned so specs cannot alter the user’s shell or running Orca.
   launchEnv: NodeJS.ProcessEnv
 }
 
-type OrcaWorkerFixtures = {
+type LoftWorkerFixtures = {
   /** Absolute path to this worker's disposable test git repo. */
   testRepoPath: string
 }
@@ -89,7 +89,7 @@ function shouldLaunchHeadful(testInfo: TestInfo): boolean {
   if (process.env.ORCA_E2E_FORCE_HEADFUL === '1') {
     return true
   }
-  return testInfo.project.metadata.orcaHeadful === true
+  return testInfo.project.metadata.loftHeadful === true
 }
 
 // Expose gated log forwarding to specs that own their own app lifecycle.
@@ -112,7 +112,7 @@ export function forwardElectronProcessLogs(app: ElectronApplication, testInfo: T
 }
 
 // Use fresh per-test apps/profiles so persistence cannot leak state between specs.
-export const test = base.extend<OrcaTestFixtures, OrcaWorkerFixtures>({
+export const test = base.extend<LoftTestFixtures, LoftWorkerFixtures>({
   // Auto: restart-only specs also read the published path without requesting an app fixture.
   testRepoPath: [
     // oxlint-disable-next-line no-empty-pattern -- Playwright fixture callbacks require object destructuring here.
@@ -139,8 +139,8 @@ export const test = base.extend<OrcaTestFixtures, OrcaWorkerFixtures>({
     {
       dismissOnboarding,
       launchEnv,
-      orcaAppExtraEnv,
-      orcaAppExtraArgs,
+      loftAppExtraEnv,
+      loftAppExtraArgs,
       registerPostElectronShutdownCleanup
     },
     provideFixture,
@@ -165,7 +165,7 @@ export const test = base.extend<OrcaTestFixtures, OrcaWorkerFixtures>({
     const homeIsolation = createElectronHomeIsolation({
       inheritedEnv: cleanEnv,
       launchEnv,
-      extraEnv: orcaAppExtraEnv,
+      extraEnv: loftAppExtraEnv,
       userDataDir
     })
     // Use slowMo only for deliberate observation on an isolated display.
@@ -176,7 +176,7 @@ export const test = base.extend<OrcaTestFixtures, OrcaWorkerFixtures>({
       mkdirSync(recordVideoDir, { recursive: true })
     }
     const app = await electron.launch({
-      args: [...orcaAppExtraArgs, ...getOrcaElectronLaunchArgs(mainPath, headful)],
+      args: [...loftAppExtraArgs, ...getLoftElectronLaunchArgs(mainPath, headful)],
       ...(slowMo > 0 ? { slowMo } : {}),
       ...(recordVideoDir ? { recordVideo: { dir: recordVideoDir } } : {}),
       // Use development/E2E helpers inside an isolated profile; background launch policy keeps automated desktop windows hidden.
@@ -211,8 +211,8 @@ export const test = base.extend<OrcaTestFixtures, OrcaWorkerFixtures>({
   },
   minimumSeededWorktreeCount: [2, { option: true }],
   launchEnv: [{}, { option: true }],
-  orcaAppExtraEnv: [{}, { option: true }],
-  orcaAppExtraArgs: [[], { option: true }],
+  loftAppExtraEnv: [{}, { option: true }],
+  loftAppExtraArgs: [[], { option: true }],
 
   sharedPage: async (
     { electronApp, minimumSeededWorktreeCount, seedTestRepo, seededRepoPath },
@@ -344,7 +344,7 @@ export const test = base.extend<OrcaTestFixtures, OrcaWorkerFixtures>({
     await provideFixture(page)
   },
 
-  orcaPage: async ({ sharedPage }, provideFixture) => {
+  loftPage: async ({ sharedPage }, provideFixture) => {
     await provideFixture(sharedPage)
   }
 })

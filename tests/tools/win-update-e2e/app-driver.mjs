@@ -35,12 +35,12 @@ export async function launchInstalledApp({
   const {
     ELECTRON_RUN_AS_NODE: _drop,
     CODEX_HOME: _codexHome,
-    ORCA_CODEX_HOME: _orcaCodexHome,
+    ORCA_CODEX_HOME: _loftCodexHome,
     ...cleanEnv
   } = process.env
   void _drop
   void _codexHome
-  void _orcaCodexHome
+  void _loftCodexHome
   const restrictedExtraEnvKey = Object.keys(extraEnv).find((key) =>
     RESTRICTED_E2E_ENV_KEYS.has(key.toUpperCase())
   )

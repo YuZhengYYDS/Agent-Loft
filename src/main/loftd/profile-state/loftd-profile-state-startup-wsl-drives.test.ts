@@ -32,20 +32,20 @@ vi.mock('../../persistence/profile-state/startup/profile-state-startup-authority
   createProfileStateStoreForStartup: storeLoad
 }))
 vi.mock('../../loft-profiles/profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { id: 'p1' }, dataFile: 'd', stateDatabaseFile: 's' })
+  ensureActiveLoftProfile: () => ({ profile: { id: 'p1' }, dataFile: 'd', stateDatabaseFile: 's' })
 }))
 vi.mock('../../loft-profiles/cloud-auth/initialize-team-capabilities', () => ({
   initializeTeamCapabilities: async () => undefined
 }))
-vi.mock('../../loft-profiles/profile-storage-paths', () => ({ initOrcaProfilePaths: () => {} }))
+vi.mock('../../loft-profiles/profile-storage-paths', () => ({ initLoftProfilePaths: () => {} }))
 vi.mock('../../ssh/host-keys/ssh-host-key-store', () => ({ initSshHostKeyStoreFile: () => {} }))
 vi.mock('../../managed-server/activation/loftd-held-fence-tokens', () => ({
-  initOrcadHeldFenceTokenFile: () => {}
+  initLoftdHeldFenceTokenFile: () => {}
 }))
 vi.mock('./loftd-profile-state-telemetry', () => ({
-  emitOrcadProfileStateAuthoritySelected: () => {}
+  emitLoftdProfileStateAuthoritySelected: () => {}
 }))
-vi.mock('../loftd-served-profile', () => ({ recordOrcadServedProfile: () => {} }))
+vi.mock('../loftd-served-profile', () => ({ recordLoftdServedProfile: () => {} }))
 
 const platform = process.platform
 const SHARE = '\\\\wsl.localhost\\orca-qa-own'
@@ -90,8 +90,8 @@ describe("a backend or orcad core's store startup, on Windows", () => {
       return { store, backend: 'sqlite', classification: 'established', migrated: false }
     })
     runProcess.mockResolvedValue({ code: 0, timedOut: false, stdout: `M||${SHARE}\nD||${SHARE}` })
-    const { createOrcadProfileStateStartup } = await import('./loftd-profile-state-startup')
-    await createOrcadProfileStateStartup(userData)
+    const { createLoftdProfileStateStartup } = await import('./loftd-profile-state-startup')
+    await createLoftdProfileStateStartup(userData)
     expect(seededBeforeStore).toBe('orca-qa-own')
     // The store's own project drives were classified before startup returned.
     expect(gate.wslDistroForPath('M:\\src\\app')).toBe('orca-qa-own')
@@ -114,8 +114,8 @@ describe("a backend or orcad core's store startup, on Windows", () => {
     }
     storeLoad.mockResolvedValue({ store, backend: 'sqlite', classification: 'established' })
     runProcess.mockResolvedValue({ code: 0, timedOut: false, stdout: `M||${SHARE}` })
-    const { createOrcadProfileStateStartup } = await import('./loftd-profile-state-startup')
-    await createOrcadProfileStateStartup(userData)
+    const { createLoftdProfileStateStartup } = await import('./loftd-profile-state-startup')
+    await createLoftdProfileStateStartup(userData)
     // M: had no saved answer, so only the waited classification can gate it.
     await expect(gate.assertWslUncPathRunning('M:\\src\\app')).rejects.toBeInstanceOf(
       gate.WslDistroStoppedError
@@ -133,7 +133,7 @@ describe("a backend or orcad core's store startup, on Windows", () => {
       getWorkspaceSession: () => ({})
     }
     storeLoad.mockResolvedValue({ store, backend: 'sqlite', classification: 'established' })
-    const { createOrcadProfileStateStartup } = await import('./loftd-profile-state-startup')
-    await expect(createOrcadProfileStateStartup(userData)).rejects.toThrow('unreadable repos')
+    const { createLoftdProfileStateStartup } = await import('./loftd-profile-state-startup')
+    await expect(createLoftdProfileStateStartup(userData)).rejects.toThrow('unreadable repos')
   })
 })

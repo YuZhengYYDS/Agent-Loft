@@ -6,8 +6,8 @@ import type { GoogleSignInPrompt } from '../../shared/google/google-connect-type
 import type { LoopbackCallbackHold } from '../loft-profiles/cloud-auth/loopback-callback'
 import type { SignInFlowStop } from '../runtime/caller-owned-sign-in-contract'
 import {
-  orcaCallbackOutcome,
-  orcaCallbackReceivedPage
+  loftCallbackOutcome,
+  loftCallbackReceivedPage
 } from '../loft-profiles/cloud-auth/profile-cloud-callback-page'
 import { englishTranslate } from '../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
@@ -24,7 +24,7 @@ export function googleRedirectUri(port: number): string {
 export const GOOGLE_RETURN_PAGES = {
   get signedIn(): string {
     const translate = returnTranslate()
-    return orcaCallbackOutcome({
+    return loftCallbackOutcome({
       ok: true,
       heading: translate('bots.google.callback.signedIn', 'Signed in to Google'),
       line: translate(
@@ -36,7 +36,7 @@ export const GOOGLE_RETURN_PAGES = {
   /** Says why, in the same words Orca and the CLI show. */
   notSignedIn: (reason: string): string => {
     const translate = returnTranslate()
-    return orcaCallbackOutcome({
+    return loftCallbackOutcome({
       ok: false,
       heading: translate('bots.google.callback.failed', 'Couldn’t sign in to Google'),
       line: reason
@@ -45,7 +45,7 @@ export const GOOGLE_RETURN_PAGES = {
   // An ended sign-in, so the cross the other ends show; `ok: null` is a page still waiting and has no icon.
   get cancelled(): string {
     const translate = returnTranslate()
-    return orcaCallbackOutcome({
+    return loftCallbackOutcome({
       ok: false,
       heading: translate('bots.google.callback.cancelled', 'Google sign-in was cancelled'),
       line: translate(
@@ -73,8 +73,8 @@ export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: un
 export function googleReturnHold(): LoopbackCallbackHold {
   const translate = returnTranslate()
   return {
-    received: orcaCallbackReceivedPage(),
-    pending: orcaCallbackOutcome({
+    received: loftCallbackReceivedPage(),
+    pending: loftCallbackOutcome({
       ok: null,
       heading: translate('bots.toolApp.finishing', 'Finishing sign-in…'),
       line: translate('bots.google.callback.returnToFinish', 'Return to Orca to finish.')

@@ -249,7 +249,7 @@ export const failedLongRussian360 = fixture(
 export const underGoal = fixture({ servers: SIGN_IN_SERVERS }, { underGoal: true })
 
 // A host with MCP servers on: Orca's group first, and the link to its settings.
-export const orcaServers = fixture(
+export const loftServers = fixture(
   {
     servers: [
       server('claude.ai Notion', 'connected', { source: 'claudeai', toolCount: 77 }),
@@ -263,7 +263,7 @@ export const orcaServers = fixture(
 )
 
 // Before the first message: the servers its next start gets, under the line saying so.
-export const orcaServersAtRest = fixture(
+export const loftServersAtRest = fixture(
   {
     result: { status: 'not-running' },
     servers: [

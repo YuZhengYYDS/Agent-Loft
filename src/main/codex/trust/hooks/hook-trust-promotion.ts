@@ -10,7 +10,7 @@ import { createManagedCommandMatcher } from '../../../agent-hooks/installation/c
 import type { HookDefinition } from '../../../agent-hooks/installation/configuration/hook-config-schema'
 import { readHooksJson } from '../../../agent-hooks/installation/configuration/hooks-json-read'
 import {
-  getOrcaManagedCodexHomePath,
+  getLoftManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 import {
@@ -103,7 +103,7 @@ export function invalidateCodexRuntimeHookTrustProvenance(runtimeHomePath: strin
 
 /** Snapshot after all trust writes to distinguish Orca changes from later user approvals. */
 export function snapshotCodexRuntimeHookTrustProvenance(
-  runtimeHomePath: string = getOrcaManagedCodexHomePath()
+  runtimeHomePath: string = getLoftManagedCodexHomePath()
 ): boolean {
   try {
     // Why: a snapshot of another writer's edit would later pass for Orca's own output.
@@ -138,7 +138,7 @@ export function snapshotCodexRuntimeHookTrustProvenance(
 
 /** Promote user approvals into canonical config before the mirror replaces runtime trust. */
 export function promoteCodexRuntimeHookApprovalsToSystem(
-  runtimeHomePath: string = getOrcaManagedCodexHomePath()
+  runtimeHomePath: string = getLoftManagedCodexHomePath()
 ): boolean {
   try {
     promoteCodexRuntimeHookApprovalsToSystemUnsafe(runtimeHomePath)

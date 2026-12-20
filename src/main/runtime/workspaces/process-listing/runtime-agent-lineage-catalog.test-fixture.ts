@@ -1,12 +1,12 @@
 import { vi } from 'vitest'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { RpcDispatcher } from '../../rpc/dispatcher'
 import { WORKTREE_CATALOG_METHODS } from '../../rpc/methods/workspaces/worktree-catalog-methods'
 import type { RuntimeWorktreePsSummary } from '../../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { RuntimeAgentLineageCatalogTestModule } from '../../../../shared/worktree/catalog/runtime-agent-lineage-consumer.test-fixture'
 
 export function createLineageCatalogDispatcher(build: () => RuntimeWorktreePsSummary) {
-  const runtime = new OrcaRuntimeService()
+  const runtime = new LoftRuntimeService()
   vi.spyOn(runtime, 'getRuntimeId').mockReturnValue('lineage-test')
   vi.spyOn(runtime, 'getWorktreePs').mockImplementation(async () => ({
     worktrees: [build()],

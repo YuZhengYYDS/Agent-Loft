@@ -17,8 +17,8 @@ import {
   updateAgentHookSettingsFromProfileState,
   updateAgentHookSettingsInProfileState
 } from './profile-state/offline-access/profile-state-offline-settings'
-import { initializeNewOrcaProfileState } from '../loft-profiles/storage/new-profile-state'
-import { getOrcaProfileDataFile } from '../loft-profiles/profile-storage-paths'
+import { initializeNewLoftProfileState } from '../loft-profiles/storage/new-profile-state'
+import { getLoftProfileDataFile } from '../loft-profiles/profile-storage-paths'
 import { migrateProfileProjectTransferParticipant } from '../loft-profiles/project-transfer/profile-project-transfer-migration'
 import { normalizeProfileProjectState } from '../loft-profiles/project-transfer/profile-project-state-file'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
@@ -102,8 +102,8 @@ describe('floating workspace default cohort', () => {
     await store.flushAsync()
     await closeTestStores()
     expect(await loadedCohort()).toEqual([false, false])
-    initializeNewOrcaProfileState('created', undefined, testState.dir)
-    const created = readPersistedState(getOrcaProfileDataFile('created', testState.dir), 'created')
+    initializeNewLoftProfileState('created', undefined, testState.dir)
+    const created = readPersistedState(getLoftProfileDataFile('created', testState.dir), 'created')
     expect(created.settings.floatingWorkspaceInSettings).toBe(false)
     expect(created.settings.floatingTerminalEnabled).toBe(false)
   })
@@ -227,19 +227,19 @@ describe('floating workspace default cohort', () => {
   })
 
   it('seeds new worktree cards and suppresses card notices when creating a new profile', () => {
-    initializeNewOrcaProfileState('created', undefined, testState.dir)
-    const created = readPersistedState(getOrcaProfileDataFile('created', testState.dir), 'created')
+    initializeNewLoftProfileState('created', undefined, testState.dir)
+    const created = readPersistedState(getLoftProfileDataFile('created', testState.dir), 'created')
     expect(created.settings.experimentalNewWorktreeCardStyle).toBe(true)
     expect(created.ui.worktreeCardsIntroNoticeSeen).toBe(true)
     expect(created.ui.worktreeCardsUpdateNoticeSeen).toBe(true)
 
-    initializeNewOrcaProfileState(
+    initializeNewLoftProfileState(
       'created-with-telemetry',
       TELEMETRY_ONLY.settings.telemetry,
       testState.dir
     )
     const withTelemetry = readPersistedState(
-      getOrcaProfileDataFile('created-with-telemetry', testState.dir),
+      getLoftProfileDataFile('created-with-telemetry', testState.dir),
       'created-with-telemetry'
     )
     expect(withTelemetry.settings.experimentalNewWorktreeCardStyle).toBe(true)
@@ -297,7 +297,7 @@ describe('floating workspace default cohort', () => {
     migrateProfileProjectTransferParticipant('target', testState.dir, {
       state: normalizeProfileProjectState({})
     })
-    const target = readPersistedState(getOrcaProfileDataFile('target', testState.dir), 'target')
+    const target = readPersistedState(getLoftProfileDataFile('target', testState.dir), 'target')
     expect(target.settings.floatingWorkspaceInSettings).toBe(false)
     expect(target.settings.floatingTerminalEnabled).toBe(false)
 

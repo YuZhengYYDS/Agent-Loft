@@ -148,7 +148,7 @@ export function useWslMoveMovableCount(distro: string): number {
       ...environments
         .filter(isWslHostRuntimeEnvironment)
         .filter(
-          (environment) => wslMoveOrchestratorDistroKey(environment.orcadDeployment.distro) === key
+          (environment) => wslMoveOrchestratorDistroKey(environment.loftdDeployment.distro) === key
         )
         .map((environment) => toRuntimeExecutionHostId(environment.id))
     ])

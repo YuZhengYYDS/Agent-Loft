@@ -6,7 +6,7 @@ import {
   type WorkspaceIdentity
 } from '../../../shared/window-ownership/window-claims'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { appWindowByKey, fullAppWindows } from '../app-window-registry'
 import type { RuntimeTrackedWindowSet } from '../runtime-tracked-windows'
 
@@ -16,7 +16,7 @@ export type ProcessRuntimeNotifierState = {
 }
 
 export function createRuntimeNotifierTargets(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   state: ProcessRuntimeNotifierState
 ) {
   const resolveLiveWindow = (windowKey: string): BrowserWindow | null =>

@@ -1,17 +1,17 @@
 import { getAutomationRunRepoId } from '../../../../../shared/automations/history/automation-run-identity'
-import type { OrcadMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 import {
-  createOrcadMigrationSourceScope,
-  orcadMigrationOwnsRepoId
+  createLoftdMigrationSourceScope,
+  loftdMigrationOwnsRepoId
 } from '../catalog/loftd-source-scope'
 
 /** Include rows a downgraded build added to moved projects. */
-export function subtractOrcadMigrationSourceAutomationState(
+export function subtractLoftdMigrationSourceAutomationState(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
 ): void {
-  const scope = createOrcadMigrationSourceScope({
+  const scope = createLoftdMigrationSourceScope({
     source: manifest.source,
     catalog: manifest.payload,
     repos: state.repos
@@ -21,7 +21,7 @@ export function subtractOrcadMigrationSourceAutomationState(
     ...state.automations
       .filter(
         (entry) =>
-          orcadMigrationOwnsRepoId(scope, getAutomationRunRepoId(entry)) &&
+          loftdMigrationOwnsRepoId(scope, getAutomationRunRepoId(entry)) &&
           (entry.executionTargetType !== 'ssh' || entry.executionTargetId === scope.targetId)
       )
       .map((entry) => entry.id)

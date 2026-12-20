@@ -33,7 +33,7 @@ export async function openCloudConsoleHome(t: Translate, fallbackOrigin?: string
   }
 }
 
-export function OrcaConsoleRow(): React.JSX.Element {
+export function LoftConsoleRow(): React.JSX.Element {
   const t = useTranslate()
   const [busy, setBusy] = useState(false)
   return (

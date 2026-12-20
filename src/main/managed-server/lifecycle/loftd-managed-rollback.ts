@@ -3,39 +3,39 @@ import {
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 
-import type { OrcadManagedRollbackResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import { probeActiveOrcadReadiness } from '../activation/loftd-active-readiness'
-import { CURRENT_ORCAD_DAEMON_PROTOCOL } from '../activation/loftd-daemon-protocol-crossing'
+import type { LoftdManagedRollbackResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { probeActiveLoftdReadiness } from '../activation/loftd-active-readiness'
+import { CURRENT_LOFTD_DAEMON_PROTOCOL } from '../activation/loftd-daemon-protocol-crossing'
 import {
-  managedOrcadInstallDir,
-  managedOrcadSlot,
-  resolveLinkedOrcadContext
+  managedLoftdInstallDir,
+  managedLoftdSlot,
+  resolveLinkedLoftdContext
 } from './loftd-managed-runtime-context'
 
-import { readRemoteOrcadBuildHash } from '../install/loftd-remote-build-hash'
-import { rollbackOrcad } from '../install/loftd-remote-rollback'
+import { readRemoteLoftdBuildHash } from '../install/loftd-remote-build-hash'
+import { rollbackLoftd } from '../install/loftd-remote-rollback'
 import { collectManagedTerminalCensus } from './loftd-terminal-census-client'
 import { updateTerminalCounts } from '../activation/loftd-fenced-stop'
 import { rollbackLiveChatRefusal } from './loftd-rollback-admission'
-import { findIncompleteManagedOrcadMigration } from './loftd-managed-migration-status'
-import { latestOrcadMigrationInto } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-rollback-mark'
-import { refreshMaintainedOrcadPairing } from './loftd-maintenance-pairing-refresh'
+import { findIncompleteManagedLoftdMigration } from './loftd-managed-migration-status'
+import { latestLoftdMigrationInto } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-rollback-mark'
+import { refreshMaintainedLoftdPairing } from './loftd-maintenance-pairing-refresh'
 
 import {
   type LifecycleArgs,
-  withManagedOrcadLifecycle,
+  withManagedLoftdLifecycle,
   followLaunchedServerPort
 } from './loftd-managed-lifecycle'
 
-export async function rollbackManagedOrcadEnvironment(
+export async function rollbackManagedLoftdEnvironment(
   userDataPath: string,
   args: LifecycleArgs
-): Promise<OrcadManagedRollbackResult> {
-  return await withManagedOrcadLifecycle(
+): Promise<LoftdManagedRollbackResult> {
+  return await withManagedLoftdLifecycle(
     userDataPath,
     args.selector,
     async ({ environment, deployment }) => {
-      const context = await resolveLinkedOrcadContext(environment, deployment, args.signal)
+      const context = await resolveLinkedLoftdContext(environment, deployment, args.signal)
       const record = context.activationRecord
       const target = record.previous
       if (!target) {
@@ -49,8 +49,8 @@ export async function rollbackManagedOrcadEnvironment(
       if (crossing) {
         return crossing
       }
-      const slot = managedOrcadSlot(context, deployment.remotePort, args.signal)
-      const targetDir = managedOrcadInstallDir(context, target)
+      const slot = managedLoftdSlot(context, deployment.remotePort, args.signal)
+      const targetDir = managedLoftdInstallDir(context, target)
       const { countFirst, ...recount } = updateTerminalCounts((options) =>
         collectManagedTerminalCensus(userDataPath, environment, record, undefined, options)
       )
@@ -74,23 +74,23 @@ export async function rollbackManagedOrcadEnvironment(
               : 'Close any terminals or kept chats on this server before rolling it back.'
         }
       }
-      const targetBuildHash = await readRemoteOrcadBuildHash(slot, targetDir)
-      const result = await rollbackOrcad({
+      const targetBuildHash = await readRemoteLoftdBuildHash(slot, targetDir)
+      const result = await rollbackLoftd({
         ...slot,
         record,
         census,
         ...recount,
         targetBuildHash,
-        targetDaemonProtocol: CURRENT_ORCAD_DAEMON_PROTOCOL
+        targetDaemonProtocol: CURRENT_LOFTD_DAEMON_PROTOCOL
       })
       if (result.outcome !== 'rolled-back') {
         return result
       }
-      const readiness = await probeActiveOrcadReadiness(
+      const readiness = await probeActiveLoftdReadiness(
         { ...slot, remoteInstallDir: targetDir },
         { buildHash: targetBuildHash, fullVersion: result.target }
       )
-      const updated = await refreshMaintainedOrcadPairing(userDataPath, environment.id, readiness)
+      const updated = await refreshMaintainedLoftdPairing(userDataPath, environment.id, readiness)
       await followLaunchedServerPort(userDataPath, environment.id)
       return {
         outcome: 'rolled-back',
@@ -107,15 +107,15 @@ function migrationRollbackRefusal(
   userDataPath: string,
   environment: KnownRuntimeEnvironment,
   activatedAt: string | null
-): OrcadManagedRollbackResult | null {
-  if (findIncompleteManagedOrcadMigration(userDataPath, environment.id)) {
+): LoftdManagedRollbackResult | null {
+  if (findIncompleteManagedLoftdMigration(userDataPath, environment.id)) {
     return {
       outcome: 'refused',
       code: 'orcad_rollback_migration_in_progress',
       reason: 'A migration into this server is still running. Finish it before rolling back.'
     }
   }
-  const migratedAt = latestOrcadMigrationInto(userDataPath, environment)
+  const migratedAt = latestLoftdMigrationInto(userDataPath, environment)
   if (migratedAt && (activatedAt === null || Date.parse(activatedAt) < Date.parse(migratedAt))) {
     return {
       outcome: 'refused',

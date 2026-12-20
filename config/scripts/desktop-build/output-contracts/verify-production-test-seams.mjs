@@ -131,12 +131,12 @@ function runNodeScript(root, scriptRelativePath, env = process.env) {
   })
 }
 
-function verifyAllTargets(root, orcadPath) {
+function verifyAllTargets(root, loftdPath) {
   const targets = [
     { path: join(root, 'out', 'main'), label: 'out/main' },
     { path: join(root, 'out', 'preload'), label: 'out/preload', checkPreloadFold: true },
     { path: join(root, 'out', 'renderer'), label: 'out/renderer' },
-    { path: orcadPath, label: 'orcad server bundle' }
+    { path: loftdPath, label: 'orcad server bundle' }
   ]
   const failures = []
   for (const target of targets) {
@@ -170,10 +170,10 @@ async function buildAndVerifyAll(root) {
     cleanEnv
   )
 
-  const tempOrcadDir = mkdtempSync(join(tmpdir(), 'orca-prod-seams-orcad-'))
+  const tempLoftdDir = mkdtempSync(join(tmpdir(), 'orca-prod-seams-orcad-'))
   try {
-    const orcadOutfile = join(tempOrcadDir, 'orcad.js')
-    const orcadBuildModule = pathToFileURL(
+    const loftdOutfile = join(tempLoftdDir, 'orcad.js')
+    const loftdBuildModule = pathToFileURL(
       join(root, 'config/scripts/loftd-distribution/server-bundle/loftd-entry-build.mjs')
     ).href
     execFileSync(
@@ -182,13 +182,13 @@ async function buildAndVerifyAll(root) {
         '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
         '--input-type=module',
         '-e',
-        `const { buildOrcadEntry } = await import(${JSON.stringify(orcadBuildModule)}); await buildOrcadEntry(${JSON.stringify(orcadOutfile)});`
+        `const { buildOrcadEntry } = await import(${JSON.stringify(loftdBuildModule)}); await buildOrcadEntry(${JSON.stringify(loftdOutfile)});`
       ],
       { cwd: root, stdio: 'inherit', env: cleanEnv }
     )
-    verifyAllTargets(root, orcadOutfile)
+    verifyAllTargets(root, loftdOutfile)
   } finally {
-    rmSync(tempOrcadDir, { recursive: true, force: true })
+    rmSync(tempLoftdDir, { recursive: true, force: true })
   }
 }
 
@@ -204,8 +204,8 @@ async function main() {
     await buildAndVerifyAll(root)
     return
   }
-  const orcadPath = argumentValue(argv, '--orcad') ?? join(root, 'out', 'orcad', 'orcad.js')
-  verifyAllTargets(root, resolve(root, orcadPath))
+  const loftdPath = argumentValue(argv, '--orcad') ?? join(root, 'out', 'orcad', 'orcad.js')
+  verifyAllTargets(root, resolve(root, loftdPath))
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

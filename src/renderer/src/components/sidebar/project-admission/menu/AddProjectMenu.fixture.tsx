@@ -17,7 +17,7 @@ const ubuntuRuntime: PublicKnownRuntimeEnvironment = {
   runtimeId: null,
   preferredEndpointId: 'default',
   endpoints: [],
-  orcadDeployment: {
+  loftdDeployment: {
     kind: 'wsl',
     distro: 'Ubuntu-24.04',
     localPort: 4100,

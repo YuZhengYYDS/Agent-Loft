@@ -9,8 +9,8 @@ import {
 } from '../../../shared/secure-storage/secret-store'
 import { readStoredCredentialToken } from '../../credentials/integration-credential-file'
 import { migratePlaintextCredentials } from './loftd-plaintext-credential-migration'
-import { orcadSecretStateFileName } from './loftd-secret-key-record'
-import { createOrcadSecretStore } from './loftd-secret-store'
+import { loftdSecretStateFileName } from './loftd-secret-key-record'
+import { createLoftdSecretStore } from './loftd-secret-store'
 
 describe('migratePlaintextCredentials', () => {
   let dir: string
@@ -22,15 +22,15 @@ describe('migratePlaintextCredentials', () => {
 
   beforeEach(async () => {
     dir = mkdtempSync(join(tmpdir(), 'orcad-credential-migration-'))
-    const orcadStore = createOrcadSecretStore()
-    await orcadStore.prepare({
+    const loftdStore = createLoftdSecretStore()
+    await loftdStore.prepare({
       keyDir: dir,
       platform: 'linux',
       env: {},
       legacyKeyring: null,
       machineIdentity: () => '0123456789abcdef0123456789abcdef'
     })
-    store = orcadStore
+    store = loftdStore
     setSecretStore(store)
     logs.length = 0
   })
@@ -98,8 +98,8 @@ describe('migratePlaintextCredentials', () => {
     const path = join(dir, 'jira.enc')
     writeFileSync(path, 'jira-plaintext', 'utf8')
     const otherMachine = 'fedcba9876543210fedcba9876543210'
-    writeFileSync(join(dir, orcadSecretStateFileName(otherMachine)), '{', 'utf8')
-    const locked = createOrcadSecretStore()
+    writeFileSync(join(dir, loftdSecretStateFileName(otherMachine)), '{', 'utf8')
+    const locked = createLoftdSecretStore()
     await locked.prepare({
       keyDir: dir,
       platform: 'linux',

@@ -7,7 +7,7 @@ import {
 } from '../contributions/plugin-status-bar-item-contribution'
 import { PLUGIN_SCHEMA_NEWEST_SINCE } from '../installation/plugin-host-version'
 import { parsePluginManifest } from './plugin-manifest'
-import { satisfiesOrcaEngineRange } from './plugin-manifest-engine-range'
+import { satisfiesLoftEngineRange } from './plugin-manifest-engine-range'
 import { pluginEngineFloor } from './plugin-engine-floor'
 import {
   PLUGIN_PANEL_PATH_ICON_SINCE,
@@ -120,7 +120,7 @@ describe('status bar item alignment', () => {
 
   it('requires the alignment engine floor only when declared, covers this build, and forbids runtime patches', () => {
     expect(
-      satisfiesOrcaEngineRange(PLUGIN_SCHEMA_NEWEST_SINCE, `>=${PLUGIN_STATUS_BAR_ALIGNMENT_SINCE}`)
+      satisfiesLoftEngineRange(PLUGIN_SCHEMA_NEWEST_SINCE, `>=${PLUGIN_STATUS_BAR_ALIGNMENT_SINCE}`)
     ).toBe(true)
     expect(parseItems('>=1.4.248')).toMatchObject({ ok: true })
     expect(parseItems('>=1.4.248', 'left')).toMatchObject({

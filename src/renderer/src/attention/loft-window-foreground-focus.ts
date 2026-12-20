@@ -1,4 +1,4 @@
-export function isOrcaWindowForegroundFocused(): boolean {
+export function isLoftWindowForegroundFocused(): boolean {
   if (typeof document === 'undefined' || typeof document.hasFocus !== 'function') {
     return true
   }

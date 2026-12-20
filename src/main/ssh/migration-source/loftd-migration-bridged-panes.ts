@@ -1,16 +1,16 @@
-import type { OrcadMigrationCatalogPayload } from '../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationCatalogPayload } from '../../../shared/loftd-migration/loftd-migration-manifest'
 import type { SshRemotePtyLease } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { collectLeafIds } from '../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import { normalizeWorkspaceSessionKeyToWorkspaceId } from '../../../shared/workspace/identity/workspace-scope'
 
-export type OrcadMigrationPaneLeasePredicate = (lease: SshRemotePtyLease) => boolean
+export type LoftdMigrationPaneLeasePredicate = (lease: SshRemotePtyLease) => boolean
 
 /** Skipping saved state is safe only if every bridged terminal keeps its tab and stable leaf. */
-export function preservesOrcadMigrationBridgedPanes(
-  payload: OrcadMigrationCatalogPayload,
+export function preservesLoftdMigrationBridgedPanes(
+  payload: LoftdMigrationCatalogPayload,
   leases: readonly SshRemotePtyLease[],
   bridgedPtyIds: readonly string[],
-  isBridgedPaneLease?: OrcadMigrationPaneLeasePredicate
+  isBridgedPaneLease?: LoftdMigrationPaneLeasePredicate
 ): boolean {
   if (bridgedPtyIds.length === 0) {
     return true

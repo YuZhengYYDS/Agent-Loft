@@ -1,16 +1,16 @@
 // Who is calling `bots.items.*`: only a bot's own chat on this host writes, and the author is always
 // that bot. Look around and Tidy-up runs resolve to their bot too, so they may read but never write.
 import type { Bot } from '../../../../shared/bot-types'
-import { isOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 import { isBotBackgroundRun } from '../../../bots/bot-background-run-records'
 import { botOfCaller } from '../../../bots/bot-of-caller'
 import { botOfSession } from '../../../bots/bot-session-tabs'
 import { BotItemError } from '../../../bots/bot-item-error'
 import type { BotItemBotActor } from '../../../bots/bot-items-input'
 import type { BotItemSource } from '../../../bots/bot-items-schema'
-import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { createCanonicalLoftSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import { readAgentSessionRecordStore } from '../../orchestration/addressing/session-lineage/structured-session-lineage'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { InvalidArgumentError, type RpcContext } from '../core'
 import { isBotOwnChat } from '../../../bots/bot-own-chat'
 import {
@@ -32,7 +32,7 @@ export type BotItemWriter = {
 }
 
 type CallerRuntime = Pick<
-  OrcaRuntimeService,
+  LoftRuntimeService,
   | 'bots'
   | 'lookAround'
   | 'botItems'
@@ -113,11 +113,11 @@ export function itemsWriter(
     throw new BotItemError('invalid_argument', BACKGROUND_READ_ONLY)
   }
   const bot = botOfSession(runtime.bots, sessionId)
-  if (!bot || !store || !record || !isOrcaSessionId(sessionId)) {
+  if (!bot || !store || !record || !isLoftSessionId(sessionId)) {
     throw new BotItemError('invalid_argument', ONLY_BOT_CHATS)
   }
-  const rootOf = createCanonicalOrcaSessionResolver(store)
-  const root = (id: string) => (isOrcaSessionId(id) ? rootOf(id) : id)
+  const rootOf = createCanonicalLoftSessionResolver(store)
+  const root = (id: string) => (isLoftSessionId(id) ? rootOf(id) : id)
   if (!isBotOwnChat(record, runtime.getOrchestrationDb(), store)) {
     throw new BotItemError('invalid_argument', ONLY_BOT_CHATS)
   }

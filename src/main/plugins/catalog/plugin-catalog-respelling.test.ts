@@ -402,7 +402,7 @@ async function setUp(installed: typeof installedSource = installedSource): Promi
                       commit: 'c'.repeat(40),
                       contentHash: 'd'.repeat(64),
                       execution: 'data',
-                      minimumOrca: '1.0.0'
+                      minimumLoft: '1.0.0'
                     }
                   ]
                 }

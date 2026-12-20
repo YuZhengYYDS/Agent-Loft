@@ -13,20 +13,20 @@ import {
   createSshOperationAbortError,
   type SshExecOptions
 } from '../../ssh/connection/ssh-exec-options'
-import type { LocalOrcadHostTarget, OrcadHostTransport } from './loftd-host-transport'
+import type { LocalLoftdHostTarget, LoftdHostTransport } from './loftd-host-transport'
 import { combineInstallSignals, type RemoteCommandChannel } from './remote-install-transport'
 
 const LOCAL_CHANNEL_CLOSE_GRACE_MS = 2_000
 const USE_DETACHED_PROCESS_GROUP = process.platform !== 'win32'
 
-const DEFAULT_LOCAL_TARGET: LocalOrcadHostTarget = {
+const DEFAULT_LOCAL_TARGET: LocalLoftdHostTarget = {
   kind: 'local',
   id: 'local-orcad',
   label: 'local'
 }
 
-type LocalOrcadHostTransportOptions = {
-  target?: LocalOrcadHostTarget
+type LocalLoftdHostTransportOptions = {
+  target?: LocalLoftdHostTarget
   signal?: AbortSignal
 }
 
@@ -129,12 +129,12 @@ function wrapLocalCommandProcess(child: ChildProcessWithoutNullStreams): RemoteC
 }
 
 /** Local Linux OrcadHostTransport using @agent-loft/process-host sh -c and async node:fs/promises. */
-export function createLocalOrcadHostTransport(
-  options: LocalOrcadHostTransportOptions = {}
-): OrcadHostTransport {
+export function createLocalLoftdHostTransport(
+  options: LocalLoftdHostTransportOptions = {}
+): LoftdHostTransport {
   const target = options.target ?? DEFAULT_LOCAL_TARGET
 
-  const build = (fence: string | null, operationSignal?: AbortSignal): OrcadHostTransport => {
+  const build = (fence: string | null, operationSignal?: AbortSignal): LoftdHostTransport => {
     const fenced = (command: string): string => (fence ? `${fence} ${command}` : command)
     const combinedSignal = (signal?: AbortSignal): AbortSignal | undefined =>
       combineInstallSignals(operationSignal, signal)
@@ -176,7 +176,7 @@ export function createLocalOrcadHostTransport(
       return channel
     }
 
-    const transport: OrcadHostTransport = {
+    const transport: LoftdHostTransport = {
       exec: (command, execOptions) => runShell(command, execOptions, false),
       execWithClosedStdin: (command, execOptions) => runShell(command, execOptions, true),
       withCommandFence: (next) => build(next, operationSignal),

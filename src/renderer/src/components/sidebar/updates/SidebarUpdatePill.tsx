@@ -45,7 +45,7 @@ export function SidebarUpdatePill() {
     const err = v.appKind === 'fail' && s.state === 'error' ? s : null
     const card =
       s.state === 'downloaded' &&
-      (s.requiredByTeam || s.requiredByOrca || s.installOnQuit || s.teamRestart)
+      (s.requiredByTeam || s.requiredByLoft || s.installOnQuit || s.teamRestart)
     if (v.appKind === 'avail' || (err?.failurePhase === 'download' && err.retryable !== false)) {
       void window.api.updater.download()
     } else if (

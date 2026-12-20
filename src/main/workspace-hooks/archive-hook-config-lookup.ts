@@ -3,71 +3,71 @@ import { stat } from 'node:fs/promises'
 import { readNodeFileWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
-import { parseOrcaYaml } from '../../shared/workspace-setup/loft-yaml'
-import { MAX_ORCA_YAML_BYTES } from '../../shared/workspace-setup/loft-yaml-file-limit'
-import type { OrcaHooks } from '../../shared/workspace-setup/loft-yaml-hook-types'
+import { parseLoftYaml } from '../../shared/workspace-setup/loft-yaml'
+import { MAX_LOFT_YAML_BYTES } from '../../shared/workspace-setup/loft-yaml-file-limit'
+import type { LoftHooks } from '../../shared/workspace-setup/loft-yaml-hook-types'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
-import { orcaYamlPathAsync } from './hooks'
+import { loftYamlPathAsync } from './hooks'
 
-const MAX_CACHED_ORCA_YAML_ENTRIES = 128
+const MAX_CACHED_LOFT_YAML_ENTRIES = 128
 
-const cachedOrcaYamlHooks = new Map<string, { fingerprint: string; hooks: OrcaHooks | null }>()
-const inFlightOrcaYamlLoads = new Map<string, Promise<OrcaHooks | null>>()
+const cachedLoftYamlHooks = new Map<string, { fingerprint: string; hooks: LoftHooks | null }>()
+const inFlightLoftYamlLoads = new Map<string, Promise<LoftHooks | null>>()
 
 const statFingerprint = (s: Stats): string => `${s.mtimeMs}:${s.ctimeMs}:${s.size}:${s.ino}`
 
-function rememberOrcaYamlHooks(path: string, fingerprint: string, hooks: OrcaHooks | null): void {
-  cachedOrcaYamlHooks.delete(path)
-  cachedOrcaYamlHooks.set(path, { fingerprint, hooks })
-  if (cachedOrcaYamlHooks.size > MAX_CACHED_ORCA_YAML_ENTRIES) {
-    const oldest = cachedOrcaYamlHooks.keys().next().value
+function rememberLoftYamlHooks(path: string, fingerprint: string, hooks: LoftHooks | null): void {
+  cachedLoftYamlHooks.delete(path)
+  cachedLoftYamlHooks.set(path, { fingerprint, hooks })
+  if (cachedLoftYamlHooks.size > MAX_CACHED_LOFT_YAML_ENTRIES) {
+    const oldest = cachedLoftYamlHooks.keys().next().value
     if (oldest !== undefined) {
-      cachedOrcaYamlHooks.delete(oldest)
+      cachedLoftYamlHooks.delete(oldest)
     }
   }
 }
 
-export async function loadHooksAsync(repoPath: string): Promise<OrcaHooks | null> {
-  const yamlPath = await orcaYamlPathAsync(repoPath)
+export async function loadHooksAsync(repoPath: string): Promise<LoftHooks | null> {
+  const yamlPath = await loftYamlPathAsync(repoPath)
   let fileStats: Stats
   try {
     fileStats = await stat(yamlPath)
   } catch {
-    cachedOrcaYamlHooks.delete(yamlPath)
+    cachedLoftYamlHooks.delete(yamlPath)
     return null
   }
-  if (!fileStats.isFile() || fileStats.size > MAX_ORCA_YAML_BYTES) {
-    cachedOrcaYamlHooks.delete(yamlPath)
+  if (!fileStats.isFile() || fileStats.size > MAX_LOFT_YAML_BYTES) {
+    cachedLoftYamlHooks.delete(yamlPath)
     return null
   }
   const fingerprint = statFingerprint(fileStats)
-  const cached = cachedOrcaYamlHooks.get(yamlPath)
+  const cached = cachedLoftYamlHooks.get(yamlPath)
   if (cached?.fingerprint === fingerprint) {
-    rememberOrcaYamlHooks(yamlPath, cached.fingerprint, cached.hooks)
+    rememberLoftYamlHooks(yamlPath, cached.fingerprint, cached.hooks)
     return cached.hooks
   }
   // Key pending loads by path + stat fingerprint so edits during an in-flight read never serve stale hooks.
   const loadKey = `${yamlPath}\0${fingerprint}`
-  const pending = inFlightOrcaYamlLoads.get(loadKey)
+  const pending = inFlightLoftYamlLoads.get(loadKey)
   if (pending) {
     return pending
   }
-  const load = readNodeFileWithinLimit(yamlPath, MAX_ORCA_YAML_BYTES, { regularFileOnly: true })
+  const load = readNodeFileWithinLimit(yamlPath, MAX_LOFT_YAML_BYTES, { regularFileOnly: true })
     .then(({ buffer, stats: readStats }) => {
-      const hooks = parseOrcaYaml(buffer.toString('utf-8'))
-      rememberOrcaYamlHooks(yamlPath, statFingerprint(readStats), hooks)
+      const hooks = parseLoftYaml(buffer.toString('utf-8'))
+      rememberLoftYamlHooks(yamlPath, statFingerprint(readStats), hooks)
       return hooks
     })
     .catch(() => {
-      cachedOrcaYamlHooks.delete(yamlPath)
+      cachedLoftYamlHooks.delete(yamlPath)
       return null
     })
     .finally(() => {
-      if (inFlightOrcaYamlLoads.get(loadKey) === load) {
-        inFlightOrcaYamlLoads.delete(loadKey)
+      if (inFlightLoftYamlLoads.get(loadKey) === load) {
+        inFlightLoftYamlLoads.delete(loadKey)
       }
     })
-  inFlightOrcaYamlLoads.set(loadKey, load)
+  inFlightLoftYamlLoads.set(loadKey, load)
   return load
 }
 

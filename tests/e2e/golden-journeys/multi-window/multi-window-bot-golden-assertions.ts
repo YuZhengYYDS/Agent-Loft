@@ -107,7 +107,7 @@ export async function assertBotJourneyInvariants(args: {
 }
 
 /** Run `orca bot chats open <chatId> --bot <botName> --focus --json` from a terminal inside main. */
-export async function runOrcaBotChatsOpenFocusInTerminal(args: {
+export async function runLoftBotChatsOpenFocusInTerminal(args: {
   readonly mainPage: Page
   readonly mainPtyId: string
   readonly userDataDir: string
@@ -146,7 +146,7 @@ export async function verifyCliBotChatsOpenFocusRouting(args: {
   readonly sideSessionId: string
 }): Promise<void> {
   await clearFocusSpyEvents(args.app)
-  await runOrcaBotChatsOpenFocusInTerminal({
+  await runLoftBotChatsOpenFocusInTerminal({
     mainPage: args.mainPage,
     mainPtyId: args.mainPtyId,
     userDataDir: args.userDataDir,
@@ -172,7 +172,7 @@ export async function verifyCliBotChatsOpenFocusRouting(args: {
   )
 
   await clearFocusSpyEvents(args.app)
-  await runOrcaBotChatsOpenFocusInTerminal({
+  await runLoftBotChatsOpenFocusInTerminal({
     mainPage: args.mainPage,
     mainPtyId: args.mainPtyId,
     userDataDir: args.userDataDir,

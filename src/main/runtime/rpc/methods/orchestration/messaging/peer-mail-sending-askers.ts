@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import {
   sessionCallerOf,
   type OrchestrationEntryCaller
@@ -14,7 +14,7 @@ import { mayNameSession } from './session-recipient'
  *  to one of its bots, so it never reads the request as the owner's alone. A session address may be
  *  a bot's chat there, which only that computer can tell; other mail carries none. */
 export async function peerMailSendingAskers(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   orchestrationCaller: OrchestrationEntryCaller | undefined,
   caller: { address: string; paneKey: string | null },
   mail: { to: string; chat?: string; item?: string }

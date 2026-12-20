@@ -18,7 +18,7 @@ import {
   remoteDirname,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { assertPosixOrcadHost } from './loftd-remote-host-support'
+import { assertPosixLoftdHost } from './loftd-remote-host-support'
 import {
   REMOTE_NODE_RUNTIME_EXIT_PREFIX,
   REMOTE_NODE_RUNTIME_MISSING,
@@ -144,7 +144,7 @@ export function promoteRemoteNodeRuntimeCommand(
     expectedNodeVersion?: string
   }
 ): string {
-  assertPosixOrcadHost(host)
+  assertPosixLoftdHost(host)
   const asset = pinnedNodeRuntimeAsset(args.target)
   const expectedSha256 = args.expectedExecutableSha256 ?? asset.executableSha256
   const expectedVersion = args.expectedNodeVersion ?? NODE_RUNTIME_PIN.version

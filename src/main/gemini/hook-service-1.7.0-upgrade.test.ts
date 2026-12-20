@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { POSIX_ORCA_PANE_GUARD } from '../agent-hooks/installation/commands/posix-hook-command'
+import { POSIX_LOFT_PANE_GUARD } from '../agent-hooks/installation/commands/posix-hook-command'
 import { geminiHookService, getManagedScript } from './hook-service'
 
 const PANE_GUARD_1_7_0 = '[ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ]'
@@ -30,7 +30,7 @@ describe.skipIf(process.platform === 'win32')('upgrading Gemini hooks from 1.7.0
     geminiHookService.install()
     const command170 = JSON.parse(
       readFileSync(settingsPath, 'utf8')
-    ).hooks.BeforeTool[0].hooks[0].command.replace(POSIX_ORCA_PANE_GUARD, PANE_GUARD_1_7_0)
+    ).hooks.BeforeTool[0].hooks[0].command.replace(POSIX_LOFT_PANE_GUARD, PANE_GUARD_1_7_0)
     writeFileSync(scriptPath, script170)
     writeFileSync(
       settingsPath,

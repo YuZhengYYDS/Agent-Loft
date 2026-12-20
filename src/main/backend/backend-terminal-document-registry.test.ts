@@ -1,4 +1,4 @@
-import { OrcaRuntimeService } from '../runtime/loft-runtime'
+import { LoftRuntimeService } from '../runtime/loft-runtime'
 import { afterEach, expect, it } from 'vitest'
 import type { BackendDocumentBinding } from '../../shared/backend/backend-service-contract'
 import type { BackendStreamFrame } from '../../shared/backend/backend-terminal-port-contract'
@@ -108,7 +108,7 @@ it('shares one holder identity for control and direct calls, data, side effects 
 })
 
 it('publishes runtime facts while a full desktop window holds the terminal', () => {
-  const runtime = new OrcaRuntimeService(null, undefined, {
+  const runtime = new LoftRuntimeService(null, undefined, {
     onTerminalSideEffects: sendTerminalSideEffects
   })
   const session = createPtyIpcSession({ runtime })

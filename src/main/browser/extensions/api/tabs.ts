@@ -24,8 +24,8 @@ import {
 import { openBrowserExtensionTab } from '../tabs-and-windows/browser-extension-tab-open'
 import {
   matchesDiscardedTabNativeQuery,
-  matchesOrcaTabQuery,
-  type OrcaTabQuery
+  matchesLoftTabQuery,
+  type LoftTabQuery
 } from '../tabs-and-windows/browser-extension-tab-query'
 import {
   activateBrowserExtensionDiscardedTab,
@@ -130,7 +130,7 @@ function mergeCallerTab(
 
 function queryTabs(
   caller: BrowserExtensionCaller,
-  query: OrcaTabQuery,
+  query: LoftTabQuery,
   nativeTabs: Record<string, unknown>[]
 ): chrome.tabs.Tab[] {
   const context = {
@@ -153,7 +153,7 @@ function queryTabs(
         : []
     })
     .concat(discarded)
-    .filter((tab) => matchesOrcaTabQuery(tab, query, context))
+    .filter((tab) => matchesLoftTabQuery(tab, query, context))
     .sort((a, b) => a.windowId - b.windowId || a.index - b.index)
 }
 

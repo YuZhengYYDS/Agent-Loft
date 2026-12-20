@@ -2,7 +2,7 @@ import type { BrowserClientPageAuthorityIdentity } from '../../client-pages/exec
 import { getBrowserClientHostId } from './browser-client-host-id'
 
 export type ClientHostRouteIdentity = BrowserClientPageAuthorityIdentity & {
-  orcaProfileId: string
+  loftProfileId: string
   /** Pairs with `authorityConnectionIdentity` and `pairingAuthorityConnectionIdentity`. */
   executionHostIdentity: string
   /** Pairs with `legacyAuthorityConnectionIdentity`, naming the partition an older build populated. */
@@ -15,16 +15,16 @@ let activeOrcaProfileId: string | null = null
 export const clientHostRouteIdentities = new Map<string, ClientHostRouteIdentity>()
 let hostPageQuery: ((environmentId: string, browserPageId: string) => boolean) | null = null
 
-export function configurePairedRuntimeBrowserClientHostsForOrcaProfile(options: {
-  orcaProfileId: string
+export function configurePairedRuntimeBrowserClientHostsForLoftProfile(options: {
+  loftProfileId: string
 }): void {
-  if (activeOrcaProfileId && activeOrcaProfileId !== options.orcaProfileId) {
+  if (activeOrcaProfileId && activeOrcaProfileId !== options.loftProfileId) {
     throw new Error('paired_runtime_browser_client_host_profile_conflict')
   }
-  activeOrcaProfileId = options.orcaProfileId
+  activeOrcaProfileId = options.loftProfileId
 }
 
-export function getActivePairedRuntimeBrowserOrcaProfileId(): string | null {
+export function getActivePairedRuntimeBrowserLoftProfileId(): string | null {
   return activeOrcaProfileId
 }
 

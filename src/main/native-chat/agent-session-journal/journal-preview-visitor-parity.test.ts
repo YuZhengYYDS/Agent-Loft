@@ -46,7 +46,7 @@ afterEach(() => {
 const key = (identity: AgentJournalItemIdentity) => agentJournalItemKey(identity)
 const codexKey = (threadId: string, turnId: string, ordinal: number) =>
   key({ provider: 'codex', threadId, turnId, ordinal })
-const orcaKey = (clientMessageId: string) => key({ provider: 'orca', clientMessageId })
+const loftKey = (clientMessageId: string) => key({ provider: 'orca', clientMessageId })
 const commandTurnItem = structuredAgentSessionCommandTurn('cmd-1').itemId
 
 let sequence = 0
@@ -104,38 +104,38 @@ function adversarialJournal(): Database.Database {
   databases.push(db)
   sequence = 0
   const text: NativeChatBlock[] = [{ type: 'text', text: BIG }]
-  row(db, orcaKey('send-1'), { kind: 'message', role: 'user', blocks: text })
+  row(db, loftKey('send-1'), { kind: 'message', role: 'user', blocks: text })
   row(
     db,
     codexKey(THREAD, 'turn-a', 1),
     { kind: 'message', role: 'assistant', blocks: text },
-    { turnScope: { kind: 'turn', turnItemId: orcaKey('turn:a') } }
+    { turnScope: { kind: 'turn', turnItemId: loftKey('turn:a') } }
   )
   row(
     db,
-    orcaKey('turn:a'),
+    loftKey('turn:a'),
     {
       kind: 'turn',
       turnId: 'orca-turn-a',
       state: 'completed',
       providerTurnId: 'turn-a',
-      userItemId: orcaKey('send-1')
+      userItemId: loftKey('send-1')
     },
     {},
     'future'
   )
   row(
     db,
-    orcaKey('turn:b'),
+    loftKey('turn:b'),
     { kind: 'turn', turnId: 'orca-turn-b', state: 'running', providerTurnId: 'turn-b' },
     {},
     'future'
   )
   row(
     db,
-    orcaKey('codex-item:thread-1:item-1'),
+    loftKey('codex-item:thread-1:item-1'),
     { kind: 'tool-call', name: 'shell', input: { command: BIG }, state: 'running' },
-    { turnScope: { kind: 'turn', turnItemId: orcaKey('turn:b') } }
+    { turnScope: { kind: 'turn', turnItemId: loftKey('turn:b') } }
   )
   row(
     db,
@@ -147,7 +147,7 @@ function adversarialJournal(): Database.Database {
     }),
     { kind: 'status', text: BIG, turnLifecycle: { turnId: 'turn-c', state: 'completed' } }
   )
-  row(db, orcaKey('cards'), {
+  row(db, loftKey('cards'), {
     kind: 'message',
     role: 'assistant',
     blocks: [
@@ -195,7 +195,7 @@ function adversarialJournal(): Database.Database {
   )
   row(
     db,
-    orcaKey('turn:child'),
+    loftKey('turn:child'),
     { kind: 'turn', turnId: 'child-turn', state: 'completed' },
     { agentId: 'child-2' },
     'future'
@@ -210,7 +210,7 @@ function adversarialJournal(): Database.Database {
   })
   row(
     db,
-    orcaKey('background-1'),
+    loftKey('background-1'),
     {
       kind: 'message',
       role: 'assistant',
@@ -266,7 +266,7 @@ it('gives every preview visitor the same answer from previews as from whole item
   const sections = await messageSections(reads)
   expect(shortened).toBeGreaterThan(5)
   expect(await messageSections(wholeItemReads(reads))).toEqual(sections)
-  expect(sections.get(orcaKey('background-1'))).toBe(HELPER)
+  expect(sections.get(loftKey('background-1'))).toBe(HELPER)
 
   // Each visitor found what the rows hold, so equal answers are not empty ones.
   expect([...previews.codex.known].sort()).toEqual(['turn-a', 'turn-b', 'turn-c'])
@@ -279,14 +279,14 @@ it('gives every preview visitor the same answer from previews as from whole item
   expect([...previews.pi.accounted]).toEqual(['rec-1'])
   expect(previews.claudeTurns).toBe(2)
   expect(previews.claudeNewest).toBeUndefined()
-  db.prepare('UPDATE journal_items SET hidden=1 WHERE item_id=?').run(orcaKey('turn:b'))
+  db.prepare('UPDATE journal_items SET hidden=1 WHERE item_id=?').run(loftKey('turn:b'))
   const signal = new AbortController().signal
   expect(await reads.claudeHistoryHead('claude-session', signal)).toEqual({
     turns: 1,
     newest: 'u2'
   })
   expect(await reads.claudeHistoryHead('missing', signal)).toEqual({ turns: 1 })
-  db.prepare('UPDATE journal_items SET hidden=1 WHERE item_id=?').run(orcaKey('turn:a'))
+  db.prepare('UPDATE journal_items SET hidden=1 WHERE item_id=?').run(loftKey('turn:a'))
   expect(await reads.claudeHistoryHead('claude-session', signal)).toEqual({ turns: 0 })
   expect(previews.commandStopped).toBe(true)
 })
@@ -294,7 +294,7 @@ it('gives every preview visitor the same answer from previews as from whole item
 it('keeps a kept chat finding a running command by its whole input', async () => {
   const db = adversarialJournal()
   const saved = await savedRunningCodexRows(previewJournalReads(db), THREAD)
-  expect(saved.commands).toEqual([[THREAD, 'item-1', orcaKey('codex-item:thread-1:item-1')]])
+  expect(saved.commands).toEqual([[THREAD, 'item-1', loftKey('codex-item:thread-1:item-1')]])
 })
 
 const legacy = (recordId: string) =>
@@ -308,7 +308,7 @@ function antigravityRewindJournal(): Database.Database {
   const provider = 'agy-conv-1'
   for (const [index, send] of ['send-1', 'send-2'].entries()) {
     const turnId = legacy(`turn-lifecycle:p:${provider}:prompt:${send}`)
-    row(db, orcaKey(send), {
+    row(db, loftKey(send), {
       kind: 'message',
       role: 'user',
       blocks: [{ type: 'text', text: `prompt ${index}` }]
@@ -318,7 +318,7 @@ function antigravityRewindJournal(): Database.Database {
       turnId: `p:${provider}:prompt:${send}`,
       state: 'completed',
       outcome: 'success',
-      userItemId: orcaKey(send)
+      userItemId: loftKey(send)
     })
     row(
       db,
@@ -415,7 +415,7 @@ it('plans an Antigravity rewind from previews exactly as from whole items', asyn
     [legacy('item:p:agy-conv-1:stream:notes'), 2],
     [legacy('item:p:agy-conv-1:reply:send-2'), 1],
     [legacy('turn-lifecycle:p:agy-conv-1:prompt:send-2'), 1],
-    [orcaKey('send-2'), 1]
+    [loftKey('send-2'), 1]
   ])
 })
 
@@ -424,8 +424,8 @@ it('retains receipt progress, queued prompts, nested cards and first-agent/last-
   databases.push(db)
   sequence = 0
   const message: AgentJournalItemBody = { kind: 'message', role: 'user', blocks: [] }
-  row(db, orcaKey('accepted'), message)
-  row(db, orcaKey('turn'), {
+  row(db, loftKey('accepted'), message)
+  row(db, loftKey('turn'), {
     kind: 'turn',
     state: 'completed',
     turnId: 'local',
@@ -457,7 +457,7 @@ it('retains receipt progress, queued prompts, nested cards and first-agent/last-
       { agentId, producerKind: 'agent', providerParentRef, attempt }
     )
   }
-  row(db, orcaKey('queued'), message, { sequence: 12 })
+  row(db, loftKey('queued'), message, { sequence: 12 })
   row(
     db,
     key({ provider: 'legacy', agent: 'pi', sessionId: 'pi:id', recordId: 'rec:1' }),
@@ -508,7 +508,7 @@ it('retains receipt progress, queued prompts, nested cards and first-agent/last-
     })
   }
   expect(await reads.claudeHistoryHead('s:id', signal)).toEqual({ turns: 1, newest: 'first' })
-  row(db, orcaKey('own'), message, { sequence: 14 })
+  row(db, loftKey('own'), message, { sequence: 14 })
   expect((await readPiHistoryJournalView(journal, lineage)).ownWorkSequence).toBe(14)
 })
 
@@ -518,7 +518,7 @@ it('re-selects settled turns with pre-upgrade dynamicToolCall status diagnostics
   sequence = 0
   const threadId = THREAD
   const turnId = 'turn-1'
-  const turnKey = orcaKey('codex-turn:sess-1:turn-1')
+  const turnKey = loftKey('codex-turn:sess-1:turn-1')
   row(db, turnKey, {
     kind: 'turn',
     turnId,

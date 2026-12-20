@@ -4,10 +4,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import {
-  ORCAD_PROVIDER_EXEC_FILENAME,
-  ORCAD_PROVIDER_EXEC_SLOT_FILE,
-  ORCAD_TERMINAL_HOST_SLOT_FILE,
-  orcadTargetShipsTerminalHost
+  LOFTD_PROVIDER_EXEC_FILENAME,
+  LOFTD_PROVIDER_EXEC_SLOT_FILE,
+  LOFTD_TERMINAL_HOST_SLOT_FILE,
+  loftdTargetShipsTerminalHost
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 
 const require = createRequire(import.meta.url)
@@ -34,7 +34,7 @@ export const COMPAT_SLOT_ADDONS = Object.freeze({
 export function findCompatAddonGaps(targetFilenames, compatSources) {
   return targetFilenames.filter(
     (file) =>
-      (file.endsWith('.node') || file === ORCAD_PROVIDER_EXEC_FILENAME) && !compatSources.has(file)
+      (file.endsWith('.node') || file === LOFTD_PROVIDER_EXEC_FILENAME) && !compatSources.has(file)
   )
 }
 
@@ -45,7 +45,7 @@ export function slotNeedsProviderExec(slot) {
 
 /** Non-compat Linux glibc slots ship the Rust PTY host alongside node-pty. */
 export function slotNeedsTerminalHost(slot) {
-  return orcadTargetShipsTerminalHost(slot) && !isCompatSlot(slot)
+  return loftdTargetShipsTerminalHost(slot) && !isCompatSlot(slot)
 }
 
 export function isCompatSlot(slot) {
@@ -217,8 +217,8 @@ export function findSlotProblems(manifest, prebuildsDir, requiredSlots) {
     }
     const required = [
       ...(isCompatSlot(slot) ? Object.keys(COMPAT_SLOT_ADDONS) : []),
-      ...(slotNeedsProviderExec(slot) ? [ORCAD_PROVIDER_EXEC_SLOT_FILE] : []),
-      ...(slotNeedsTerminalHost(slot) ? [ORCAD_TERMINAL_HOST_SLOT_FILE] : [])
+      ...(slotNeedsProviderExec(slot) ? [LOFTD_PROVIDER_EXEC_SLOT_FILE] : []),
+      ...(slotNeedsTerminalHost(slot) ? [LOFTD_TERMINAL_HOST_SLOT_FILE] : [])
     ]
     for (const file of required) {
       if (!Object.hasOwn(entry.files ?? {}, file)) {

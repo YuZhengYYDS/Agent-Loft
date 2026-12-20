@@ -6,7 +6,7 @@ export const SERVE_RUNTIME_DAEMON = 'agent-loft-daemon'
 /** The value 1.7.0 documented; still accepted. */
 export const LEGACY_SERVE_RUNTIME_DAEMON = 'orcad'
 export const ORCAD_LOCAL_SERVE_SELECTION_ENTRY = 'orcad/orcad-local-serve-selection-entry'
-export const ORCAD_LOCAL_SERVE_SELECTION_FLAGS = {
+export const LOFTD_LOCAL_SERVE_SELECTION_FLAGS = {
   userData: '--user-data',
   appRoot: '--app-root'
 } as const

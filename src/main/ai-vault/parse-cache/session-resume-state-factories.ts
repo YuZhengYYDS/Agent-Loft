@@ -11,7 +11,7 @@ import { createCopilotSessionResumeState } from '../scanners/copilot/session-sca
 import { createCursorSessionResumeState } from '../scanners/cursor/session-scanner-cursor-parser'
 import { grokAgentHostMetadataPath } from '../scanners/grok/session-scanner-grok-agent-host-paths'
 import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
+import { isLoftJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
 import type { ResumableSessionParseState, SessionFileCandidate } from '../session-scanner-types'
 import type { TranscriptMessageSink } from '../transcripts/session-transcript-consumers'
 
@@ -19,7 +19,7 @@ import type { TranscriptMessageSink } from '../transcripts/session-transcript-co
 export function resumableStateFactoryFor(
   candidate: SessionFileCandidate
 ): ((messages: TranscriptMessageSink) => ResumableSessionParseState) | null {
-  if (isOrcaJournalSessionPath(candidate.file.path)) {
+  if (isLoftJournalSessionPath(candidate.file.path)) {
     return null
   }
   switch (candidate.agent) {

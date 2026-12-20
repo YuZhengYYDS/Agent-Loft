@@ -1,7 +1,7 @@
 import type React from 'react'
 import { Check, Copy, Loader2 } from 'lucide-react'
 import { Trans } from 'react-i18next'
-import type { OrcaUninstallPlan } from '../../../../../../shared/uninstall/loft-uninstall-types'
+import type { LoftUninstallPlan } from '../../../../../../shared/uninstall/loft-uninstall-types'
 import { joinSentences } from '../../../../../../shared/text/sentence-joining'
 import { useClipboardTextCopyFeedback } from '@/hooks/clipboard/use-clipboard-text-copy-feedback'
 import { getShowInFileManagerLabel } from '@/lib/files/os-open/local-file-manager-label'
@@ -10,7 +10,7 @@ import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
-import type { OrcaUninstallModel } from './use-loft-uninstall'
+import type { LoftUninstallModel } from './use-loft-uninstall'
 
 const HINT_CLASS = 'text-settings-detail text-muted-foreground'
 
@@ -39,8 +39,8 @@ function NextStep({
   plan,
   finish
 }: {
-  plan: OrcaUninstallPlan
-  finish: OrcaUninstallModel['finish']
+  plan: LoftUninstallPlan
+  finish: LoftUninstallModel['finish']
 }): React.JSX.Element {
   const t = useTranslate()
   const quit = (
@@ -143,10 +143,10 @@ function NextStep({
 }
 
 /** Before the run: what stays and the Uninstall button. After: how to delete the app on this machine. */
-export function OrcaUninstallFooter({
+export function LoftUninstallFooter({
   model
 }: {
-  model: Pick<OrcaUninstallModel, 'plan' | 'loadFailed' | 'phase' | 'start' | 'reload' | 'finish'>
+  model: Pick<LoftUninstallModel, 'plan' | 'loadFailed' | 'phase' | 'start' | 'reload' | 'finish'>
 }): React.JSX.Element {
   const t = useTranslate()
   const { plan, phase } = model
@@ -173,13 +173,13 @@ export function OrcaUninstallFooter({
       t('settings.uninstall.closesTerminals', 'Open terminals will close.')
     ])
   }
-  if (plan?.otherOrcaBuildName) {
+  if (plan?.otherLoftBuildName) {
     hint = joinSentences([
       hint,
       t(
         'settings.uninstall.keepsShared',
         '{{name}} is also installed, so hooks it shares stay too.',
-        { name: plan.otherOrcaBuildName }
+        { name: plan.otherLoftBuildName }
       )
     ])
   }

@@ -1,12 +1,12 @@
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId
 } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { dispatchReportMailbox } from '../../workers/reports/dispatch-report-mailbox'
 import { isDispatchAssignee } from '../dispatch-context/dispatch-lookup'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow } from '../orchestration-records'
-import { currentRunCoordinatorOrcaSessionId } from '../runs/run-coordinator-loft-session'
+import { currentRunCoordinatorLoftSessionId } from '../runs/run-coordinator-loft-session'
 import { exposeUtcTimestamp } from '../utc-timestamp'
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null)
@@ -126,17 +126,17 @@ export function coordinatorRecipients(
     add(creator?.assignee_handle)
     add(
       creator?.assignee_loft_session_id &&
-        formatOrcaSessionAddress(creator.assignee_loft_session_id)
+        formatLoftSessionAddress(creator.assignee_loft_session_id)
     )
   }
   add(dispatch.creator_handle)
   add(
-    dispatch.creator_loft_session_id && formatOrcaSessionAddress(dispatch.creator_loft_session_id)
+    dispatch.creator_loft_session_id && formatLoftSessionAddress(dispatch.creator_loft_session_id)
   )
   const run = db.getRun(dispatch.run_id)
   add(run?.coordinator_handle)
-  const coordinatorSession = run ? currentRunCoordinatorOrcaSessionId(run) : null
-  add(coordinatorSession && formatOrcaSessionAddress(coordinatorSession))
+  const coordinatorSession = run ? currentRunCoordinatorLoftSessionId(run) : null
+  add(coordinatorSession && formatLoftSessionAddress(coordinatorSession))
   const workers = nonCreatorRunWorkers(db, dispatch.id)
   for (const row of db.db
     .prepare('SELECT terminal_handle FROM run_coordinator_handles WHERE run_id = ?')
@@ -168,8 +168,8 @@ export function coordinatorReach(
         return []
       }
       const session = worker.assignee_loft_session_id
-      return session && isOrcaSessionId(session)
-        ? [worker.assignee_handle, formatOrcaSessionAddress(session)]
+      return session && isLoftSessionId(session)
+        ? [worker.assignee_handle, formatLoftSessionAddress(session)]
         : [worker.assignee_handle]
     })
   )
@@ -178,8 +178,8 @@ export function coordinatorReach(
     if (!run) {
       return false
     }
-    const session = currentRunCoordinatorOrcaSessionId(run)
-    return [run.coordinator_handle, session && formatOrcaSessionAddress(session)].some(
+    const session = currentRunCoordinatorLoftSessionId(run)
+    return [run.coordinator_handle, session && formatLoftSessionAddress(session)].some(
       (handle) => !!handle && !liveWorkers.has(handle) && recipients.has(handle)
     )
   }

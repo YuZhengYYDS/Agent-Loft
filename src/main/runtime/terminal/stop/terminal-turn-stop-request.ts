@@ -1,5 +1,5 @@
 import {
-  OrcaRuntimeWithResolveExitWaiters,
+  LoftRuntimeWithResolveExitWaiters,
   type DeliveryRefusal
 } from '../wait/terminal-wait-settlements'
 import {
@@ -33,7 +33,7 @@ type ArmedTurnStop = {
   lease: TerminalTurnStopLease
 }
 
-export abstract class OrcaRuntimeWithTerminalTurnStops extends OrcaRuntimeWithResolveExitWaiters {
+export abstract class LoftRuntimeWithTerminalTurnStops extends LoftRuntimeWithResolveExitWaiters {
   protected readonly terminalTurnStops = new TerminalTurnStops({
     observeTurn: (target) => this.observeTerminalTurn(target),
     redeliver: (target) => this.redeliverAfterTurnStop(target),

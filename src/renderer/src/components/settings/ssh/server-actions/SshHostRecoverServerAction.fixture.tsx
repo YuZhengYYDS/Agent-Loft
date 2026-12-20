@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { OrcadManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import type { LoftdManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type { SshManagedServerStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { SshHostRecoverServerDialog } from './SshHostRecoverServerAction'
 
@@ -12,7 +12,7 @@ const status: SshManagedServerStatus = {
   serving: { state: 'unverifiable', detail: DETAIL }
 }
 
-const eligible: OrcadManagedStaleLockReclaimResult = {
+const eligible: LoftdManagedStaleLockReclaimResult = {
   status: 'eligible',
   message: 'The lock was written before this host last restarted.',
   lockPath: '/home/dev/.orca/agent-loft-daemon.lock',
@@ -42,14 +42,14 @@ async function confirmAndClear(): Promise<void> {
 }
 
 function dialogFixture(
-  reclaim: (args: { yes: boolean }) => Promise<OrcadManagedStaleLockReclaimResult>,
+  reclaim: (args: { yes: boolean }) => Promise<LoftdManagedStaleLockReclaimResult>,
   interact?: () => Promise<void>
 ) {
   return defineFixture({
     width: 640,
     setup: () => {
       Object.assign(window.api.runtimeEnvironments, {
-        managedOrcad: { reclaimStaleLock: reclaim }
+        managedLoftd: { reclaimStaleLock: reclaim }
       })
     },
     render: () => (

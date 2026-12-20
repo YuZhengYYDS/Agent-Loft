@@ -7,9 +7,9 @@ import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import { superviseServeService } from '../supervision/serve-supervised-service'
 import { currentServeChild, resetSupervisedServeStop } from '../supervision/serve-supervised-stop'
 import { serveSupervisorBrakePath } from '../supervision/serve-supervisor-brake'
-import { executeSupervisedOrcadCutover } from './serve-loftd-activation'
-import { createSupervisedOrcadUpdate } from './serve-loftd-update-controller'
-import { selectSupervisedOrcadBoot } from './serve-loftd-slot-selection'
+import { executeSupervisedLoftdCutover } from './serve-loftd-activation'
+import { createSupervisedLoftdUpdate } from './serve-loftd-update-controller'
+import { selectSupervisedLoftdBoot } from './serve-loftd-slot-selection'
 import { superviseForegroundServe } from './serve-update-supervisor'
 import {
   ACTIVE,
@@ -47,7 +47,7 @@ afterEach(() => resetSupervisedServeStop())
 /** The real service loop and the real cutover over a real profile; only the server processes are stand-ins. */
 async function superviseProfile(
   candidate: 'healthy' | 'unhealthy',
-  selectBoot?: typeof selectSupervisedOrcadBoot,
+  selectBoot?: typeof selectSupervisedLoftdBoot,
   /** Runs as a cutover returns, before the service loop sees the result. */
   onSettled?: (kind: string) => void
 ) {
@@ -97,7 +97,7 @@ async function superviseProfile(
       }
       return () => {}
     },
-    orcadUpdate: createSupervisedOrcadUpdate({
+    loftdUpdate: createSupervisedLoftdUpdate({
       appRoot,
       userDataPath,
       args: { supervise: true },
@@ -109,7 +109,7 @@ async function superviseProfile(
       log: (line) => void log.push(line),
       selectBoot,
       cutover: async (options) => {
-        const result = await executeSupervisedOrcadCutover(options)
+        const result = await executeSupervisedLoftdCutover(options)
         onSettled?.(result.kind)
         return result
       },
@@ -245,7 +245,7 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
             retry: true,
             diagnostic: 'Another run holds the activation fence.'
           }
-        : selectSupervisedOrcadBoot(options)
+        : selectSupervisedLoftdBoot(options)
     )
 
     await run.generation(1)

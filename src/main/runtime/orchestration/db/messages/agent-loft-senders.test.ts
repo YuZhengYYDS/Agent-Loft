@@ -6,7 +6,7 @@ it('rejects spoofing both system identities without reserving neighboring names'
   expect(BOT_ITEM_MAIL_SENDER).toBe('agent-loft:items')
   for (const from of ['agent-loft:items', 'orca:items']) {
     expect(() => callerMailProvenance({ from })).toThrow()
-    expect(() => callerMailProvenance({ from, orcaAuthored: 'item-mail' })).not.toThrow()
+    expect(() => callerMailProvenance({ from, loftAuthored: 'item-mail' })).not.toThrow()
     expect(() => callerMailProvenance({ from: from + '2' })).not.toThrow()
   }
 })

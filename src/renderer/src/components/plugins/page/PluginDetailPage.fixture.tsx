@@ -40,7 +40,7 @@ function communityListing(
       commit: 'd'.repeat(40),
       contentHash: 'e'.repeat(64),
       execution: 'data',
-      minimumOrca: '1.4.245',
+      minimumLoft: '1.4.245',
       types,
       repository: `https://github.com/octocat/${id}.git`
     }
@@ -77,7 +77,7 @@ const others = [
 function render(
   entries: readonly PluginListEntry[],
   entry = main,
-  orcaVersion = '1.4.250',
+  loftVersion = '1.4.250',
   fetchPreview: () => Promise<PluginPagePreview> = () => new Promise(() => undefined)
 ): React.JSX.Element {
   return (
@@ -85,7 +85,7 @@ function render(
       <PluginDetailPage
         entry={entry}
         busy={false}
-        orcaVersion={orcaVersion}
+        loftVersion={loftVersion}
         logsState={undefined}
         handlers={{
           onOpen: () => undefined,
@@ -199,7 +199,7 @@ const ticketBoardListing: PluginMarketplaceHostListing = {
     ...communityListing('ticket-board', '', ['worker', 'editor']).release!,
     version: '0.1.1',
     execution: 'trusted-worker',
-    minimumOrca: '1.9.0',
+    minimumLoft: '1.9.0',
     capabilities: [...ticketBoardCapabilities],
     repository: 'https://github.com/dixitram/ticket-board.git'
   }

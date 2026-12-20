@@ -1,16 +1,16 @@
 import { getGoverningTeamCapabilities } from '../../../shared/loft-profiles/loft-cloud-team-policy'
-import type { OrcaCloudCapabilities } from '../../../shared/loft-profiles/loft-cloud-capabilities'
+import type { LoftCloudCapabilities } from '../../../shared/loft-profiles/loft-cloud-capabilities'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import type {
-  OrcaProfileCloudSummary,
-  OrcaProfileListState,
-  OrcaProfileSummary
+  LoftProfileCloudSummary,
+  LoftProfileListState,
+  LoftProfileSummary
 } from '../../../shared/loft-profiles/loft-profiles'
 import { sanitizeProfileName } from '../profile-index-schema'
 import { loadOrCreateProfileIndex, writeProfileIndex } from '../profile-index-store'
 import { retainAgentCliLock, hasPendingAgentCliLock } from './profile-agent-cli-lock'
-import { getOrcaProfileDirectory, getOrcaProfileIndexPath } from '../profile-storage-paths'
+import { getLoftProfileDirectory, getLoftProfileIndexPath } from '../profile-storage-paths'
 import {
   artifactCloudCleanupNeedsCommit,
   commitArtifactCloudCleanup,
@@ -18,8 +18,8 @@ import {
   prepareArtifactCloudCleanup
 } from './profile-artifact-cloud-cleanup'
 
-export type CreateCloudLinkedOrcaProfileRecordResult = OrcaProfileListState & {
-  profile: OrcaProfileSummary
+export type CreateCloudLinkedLoftProfileRecordResult = LoftProfileListState & {
+  profile: LoftProfileSummary
 }
 
 function profileInitial(name: string): string {
@@ -28,10 +28,10 @@ function profileInitial(name: string): string {
 
 function withAgentCliLock(
   profileId: string,
-  cloud: OrcaProfileCloudSummary,
-  caps?: OrcaCloudCapabilities,
-  previous?: OrcaProfileCloudSummary
-): OrcaProfileCloudSummary {
+  cloud: LoftProfileCloudSummary,
+  caps?: LoftCloudCapabilities,
+  previous?: LoftProfileCloudSummary
+): LoftProfileCloudSummary {
   const { lastAgentCliLock: _ignored, ...summary } = cloud
   const { userId, cloudProfileId } = summary
   const prior =
@@ -47,10 +47,10 @@ function withAgentCliLock(
 }
 
 function toCloudLinkedProfile(
-  profile: OrcaProfileSummary,
-  cloud: OrcaProfileCloudSummary,
+  profile: LoftProfileSummary,
+  cloud: LoftProfileCloudSummary,
   now: number
-): OrcaProfileSummary {
+): LoftProfileSummary {
   return {
     ...profile,
     kind: 'cloud-linked',
@@ -60,7 +60,7 @@ function toCloudLinkedProfile(
   }
 }
 
-function toLocalProfile(profile: OrcaProfileSummary, now: number): OrcaProfileSummary {
+function toLocalProfile(profile: LoftProfileSummary, now: number): LoftProfileSummary {
   const { cloud: _cloud, ...localProfile } = profile
   return {
     ...localProfile,
@@ -73,7 +73,7 @@ function toLocalProfile(profile: OrcaProfileSummary, now: number): OrcaProfileSu
 function reconcileCurrentArtifactCloudCleanup(
   profileId: string,
   userDataPath: string,
-  currentCloud: OrcaProfileCloudSummary | undefined
+  currentCloud: LoftProfileCloudSummary | undefined
 ): void {
   completeArtifactCloudCleanupIfCommitted(profileId, userDataPath, currentCloud)
   if (!artifactCloudCleanupNeedsCommit(profileId, userDataPath, currentCloud)) {
@@ -83,17 +83,17 @@ function reconcileCurrentArtifactCloudCleanup(
   completeArtifactCloudCleanupIfCommitted(profileId, userDataPath, currentCloud)
 }
 
-export function createCloudLinkedOrcaProfileRecord(
-  cloud: OrcaProfileCloudSummary,
-  args: { name?: string; capabilities?: OrcaCloudCapabilities },
+export function createCloudLinkedLoftProfileRecord(
+  cloud: LoftProfileCloudSummary,
+  args: { name?: string; capabilities?: LoftCloudCapabilities },
   userDataPath: string
-): CreateCloudLinkedOrcaProfileRecordResult {
+): CreateCloudLinkedLoftProfileRecordResult {
   const index = loadOrCreateProfileIndex(userDataPath)
   const now = Date.now()
   const fallbackName = cloud.activeOrgName ?? cloud.displayName ?? cloud.email
   const name = sanitizeProfileName(args.name, fallbackName)
   const id = `cloud-${randomUUID()}`
-  const profile: OrcaProfileSummary = {
+  const profile: LoftProfileSummary = {
     id,
     name,
     avatar: {
@@ -111,8 +111,8 @@ export function createCloudLinkedOrcaProfileRecord(
     ...index,
     profiles: [...index.profiles, profile]
   }
-  mkdirSync(getOrcaProfileDirectory(profile.id, userDataPath), { recursive: true })
-  writeProfileIndex(getOrcaProfileIndexPath(userDataPath), nextIndex)
+  mkdirSync(getLoftProfileDirectory(profile.id, userDataPath), { recursive: true })
+  writeProfileIndex(getLoftProfileIndexPath(userDataPath), nextIndex)
   return {
     activeProfileId: nextIndex.activeProfileId,
     profiles: nextIndex.profiles,
@@ -120,13 +120,13 @@ export function createCloudLinkedOrcaProfileRecord(
   }
 }
 
-export function linkOrcaProfileToCloud(
+export function linkLoftProfileToCloud(
   profileId: string,
-  cloud: OrcaProfileCloudSummary | undefined,
+  cloud: LoftProfileCloudSummary | undefined,
   userDataPath: string,
-  caps?: OrcaCloudCapabilities,
+  caps?: LoftCloudCapabilities,
   options?: { recordUnexpectedSignout?: boolean }
-): OrcaProfileListState {
+): LoftProfileListState {
   const index = loadOrCreateProfileIndex(userDataPath)
   const current = index.profiles.find((profile) => profile.id === profileId)
   if (!current) {
@@ -143,7 +143,7 @@ export function linkOrcaProfileToCloud(
   const linked = recordUnexpectedSignout
     ? { ...withLock, unexpectedSignoutEventId: existingSignoutEventId ?? randomUUID() }
     : withLock
-  const indexPath = getOrcaProfileIndexPath(userDataPath)
+  const indexPath = getLoftProfileIndexPath(userDataPath)
   if (
     !cloud &&
     (!recordUnexpectedSignout || existingSignoutEventId !== undefined) &&
@@ -191,10 +191,10 @@ export function linkOrcaProfileToCloud(
   return { activeProfileId: index.activeProfileId, profiles }
 }
 
-export function unlinkOrcaProfileFromCloud(
+export function unlinkLoftProfileFromCloud(
   profileId: string,
   userDataPath: string
-): OrcaProfileListState {
+): LoftProfileListState {
   const index = loadOrCreateProfileIndex(userDataPath)
   const currentProfile = index.profiles.find((profile) => profile.id === profileId)
   if (!currentProfile) {
@@ -218,7 +218,7 @@ export function unlinkOrcaProfileFromCloud(
     ...index,
     profiles
   }
-  writeProfileIndex(getOrcaProfileIndexPath(userDataPath), nextIndex)
+  writeProfileIndex(getLoftProfileIndexPath(userDataPath), nextIndex)
   commitArtifactCloudCleanup(profileId, userDataPath, undefined)
   completeArtifactCloudCleanupIfCommitted(profileId, userDataPath, undefined)
   return {

@@ -2,7 +2,7 @@ import { resolve } from 'node:path'
 import type { Rollup } from 'vite'
 import { createBootstrapFatalExitBanner } from './bootstrap-fatal-exit-banner'
 import {
-  createInheritedOrcaIdentityDropBanner,
+  createInheritedLoftIdentityDropBanner,
   HOST_ENTRY_FILE_NAMES
 } from './inherited-loft-identity-banner'
 import { MAIN_BUILD_ENTRY_POINTS } from './main-build-entry-points'
@@ -13,7 +13,7 @@ export function createMainEntryPostBanner(
   startupDiagnosticsBanner: (chunkName: string) => string
 ): string {
   const identityDrop = HOST_ENTRY_FILE_NAMES.has(chunk.fileName)
-    ? createInheritedOrcaIdentityDropBanner()
+    ? createInheritedLoftIdentityDropBanner()
     : ''
   if (chunk.fileName !== 'index.js') {
     return identityDrop

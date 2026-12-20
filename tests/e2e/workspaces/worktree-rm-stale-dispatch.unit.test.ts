@@ -29,7 +29,7 @@ import {
   testState
 } from '../../../src/main/persistence/persistence-test-harness'
 import { LocalPtyProvider } from '../../../src/main/providers/local-pty/local-pty-provider'
-import { OrcaRuntimeService } from '../../../src/main/runtime/loft-runtime'
+import { LoftRuntimeService } from '../../../src/main/runtime/loft-runtime'
 import { registerBoundPty } from '../../../src/main/runtime/terminal/layout/bind-first-pane.test-fixture'
 import { OrchestrationDb } from '../../../src/main/runtime/orchestration/db/orchestration-db'
 import { RpcDispatcher } from '../../../src/main/runtime/rpc/dispatcher'
@@ -68,7 +68,7 @@ async function setupFixture() {
 
   const db = new OrchestrationDb(':memory:')
   const provider = new LocalPtyProvider()
-  const runtime = new OrcaRuntimeService(store, undefined, { getLocalProvider: () => provider })
+  const runtime = new LoftRuntimeService(store, undefined, { getLocalProvider: () => provider })
   runtime.setOrchestrationDb(db)
 
   const rpc = new RpcDispatcher({ runtime, methods: WORKTREE_METHODS })

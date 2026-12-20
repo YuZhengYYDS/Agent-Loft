@@ -1,19 +1,19 @@
 /** Plans an update past an incumbent orcad proven not running (#52171): only daemons can hold terminals then. */
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import {
   describeDaemonProtocols,
-  orcadBuildCanAttachDaemon,
-  type OrcadDaemonProtocolFacts
+  loftdBuildCanAttachDaemon,
+  type LoftdDaemonProtocolFacts
 } from './loftd-daemon-protocol-crossing'
-import type { OrcadUpdateDecision, OrcadUpdateForce } from './loftd-update-plan'
+import type { LoftdUpdateDecision, LoftdUpdateForce } from './loftd-update-plan'
 
 export function planPastStoppedIncumbent(input: {
-  census: OrcadTerminalCensus
+  census: LoftdTerminalCensus
   candidateVersion: string
-  candidateDaemonProtocol: OrcadDaemonProtocolFacts
+  candidateDaemonProtocol: LoftdDaemonProtocolFacts
   hostDaemonProtocols?: readonly number[]
-  force?: OrcadUpdateForce
-}): OrcadUpdateDecision {
+  force?: LoftdUpdateForce
+}): LoftdUpdateDecision {
   const because = input.census.unansweredBecause ?? 'The current orcad is not running.'
   const daemons = input.hostDaemonProtocols
   if (daemons === undefined) {
@@ -36,7 +36,7 @@ export function planPastStoppedIncumbent(input: {
     }
   }
   const unattachable = daemons.filter(
-    (protocol) => !orcadBuildCanAttachDaemon(input.candidateDaemonProtocol, protocol)
+    (protocol) => !loftdBuildCanAttachDaemon(input.candidateDaemonProtocol, protocol)
   )
   if (unattachable.length > 0) {
     return {

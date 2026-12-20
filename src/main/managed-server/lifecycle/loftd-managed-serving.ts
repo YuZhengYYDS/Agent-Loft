@@ -1,34 +1,34 @@
 // Restart only proven-stopped slots; unverifiable serving state never proves terminal exit.
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { orcadBoundPort } from './loftd-managed-bound-port'
-import { managedOrcadSlot } from './loftd-managed-runtime-context'
-import { resolveOrcadRemoteContext } from '../install/loftd-remote-context'
-import type { OrcadHostTransport } from '../install/loftd-host-transport'
+import { loftdBoundPort } from './loftd-managed-bound-port'
+import { managedLoftdSlot } from './loftd-managed-runtime-context'
+import { resolveLoftdRemoteContext } from '../install/loftd-remote-context'
+import type { LoftdHostTransport } from '../install/loftd-host-transport'
 import {
-  getManagedOrcadCrashLoopBrake,
-  wakeManagedOrcadUnlessCrashLooping
+  getManagedLoftdCrashLoopBrake,
+  wakeManagedLoftdUnlessCrashLooping
 } from './loftd-managed-crash-loop'
 
-export type OrcadManagedServing =
+export type LoftdManagedServing =
   | { state: 'serving' }
   /** Forwards must follow the restarted server's bound port. */
   | { state: 'started'; boundPort: number | null }
   | { state: 'unverifiable'; detail: string }
 
-export type OrcadManagedServingInput = {
+export type LoftdManagedServingInput = {
   environment: KnownRuntimeEnvironment
   target: SshTarget
-  connection: OrcadHostTransport
+  connection: LoftdHostTransport
   remotePort: number
   probe: (environment: KnownRuntimeEnvironment, timeoutMs: number) => Promise<boolean>
   answeredAt?: (environmentId: string) => number | null
 }
 
-export const MANAGED_ORCAD_FENCED_DETAIL =
+export const MANAGED_LOFTD_FENCED_DETAIL =
   'An update, rollback or recovery holds this host; it was not started.'
 
-export const MANAGED_ORCAD_NOT_ACTIVATED_DETAIL = 'This host has no activated Agent Loft server to start.'
+export const MANAGED_LOFTD_NOT_ACTIVATED_DETAIL = 'This host has no activated Agent Loft server to start.'
 
 const PROBE_TIMEOUT_MS = 5_000
 // Share connect/tunnel verdicts only for the same transport and port; reboots/rebinds need fresh checks.
@@ -36,9 +36,9 @@ const VERDICT_REUSE_MS = 5_000
 // Recent control-socket pongs prove serving; stop/reboot/rebind closes that socket.
 const LIVE_ANSWER_PROOF_MS = 20_000
 
-type ServingTransport = { connection: OrcadHostTransport; generation: number; remotePort: number }
+type ServingTransport = { connection: LoftdHostTransport; generation: number; remotePort: number }
 // Reconnected transports need fresh checks instead of inheriting dropped-connection failures.
-type ServingCheck = ServingTransport & { check: Promise<OrcadManagedServing>; settledAt?: number }
+type ServingCheck = ServingTransport & { check: Promise<LoftdManagedServing>; settledAt?: number }
 const checks = new Map<string, ServingCheck>()
 
 function sameTransport(a: ServingTransport, b: ServingTransport): boolean {
@@ -46,22 +46,22 @@ function sameTransport(a: ServingTransport, b: ServingTransport): boolean {
     a.connection === b.connection && a.generation === b.generation && a.remotePort === b.remotePort
   )
 }
-export type ManagedOrcadStartListener = {
+export type ManagedLoftdStartListener = {
   starting: (target: SshTarget) => void
   /** Unverifiable results include the reason and log tail. */
-  settled: (target: SshTarget, environmentId: string, serving: OrcadManagedServing) => void
+  settled: (target: SshTarget, environmentId: string, serving: LoftdManagedServing) => void
 }
 
-let startListener: ManagedOrcadStartListener | null = null
+let startListener: ManagedLoftdStartListener | null = null
 
-export function setManagedOrcadStartListener(listener: ManagedOrcadStartListener | null): void {
+export function setManagedLoftdStartListener(listener: ManagedLoftdStartListener | null): void {
   startListener = listener
 }
 
-export function ensureManagedOrcadServing(
-  input: OrcadManagedServingInput,
+export function ensureManagedLoftdServing(
+  input: LoftdManagedServingInput,
   now: () => number = Date.now
-): Promise<OrcadManagedServing> {
+): Promise<LoftdManagedServing> {
   const id = input.environment.id
   const transport: ServingTransport = {
     connection: input.connection,
@@ -85,7 +85,7 @@ export function ensureManagedOrcadServing(
     answerAge >= 0 &&
     answerAge < LIVE_ANSWER_PROOF_MS
   ) {
-    getManagedOrcadCrashLoopBrake().noteServing(id, answeredAt)
+    getManagedLoftdCrashLoopBrake().noteServing(id, answeredAt)
     return Promise.resolve({ state: 'serving' })
   }
   const next: ServingCheck = { ...transport, check: checkAndStart(input) }
@@ -102,18 +102,18 @@ export function ensureManagedOrcadServing(
 }
 
 /** An explicit Connect must not reuse a cached verdict from before it. */
-export function forgetManagedOrcadServingVerdict(environmentId: string): void {
+export function forgetManagedLoftdServingVerdict(environmentId: string): void {
   checks.delete(environmentId)
 }
 
-async function checkAndStart(input: OrcadManagedServingInput): Promise<OrcadManagedServing> {
+async function checkAndStart(input: LoftdManagedServingInput): Promise<LoftdManagedServing> {
   if (await input.probe(input.environment, PROBE_TIMEOUT_MS)) {
-    getManagedOrcadCrashLoopBrake().noteServing(input.environment.id)
+    getManagedLoftdCrashLoopBrake().noteServing(input.environment.id)
     return { state: 'serving' }
   }
   let starting = false
   // Braked hosts publish why they were not started.
-  const braked = getManagedOrcadCrashLoopBrake().engaged(input.environment.id)
+  const braked = getManagedLoftdCrashLoopBrake().engaged(input.environment.id)
   const serving = await wakeIfStopped(input, () => {
     starting = true
     startListener?.starting(input.target)
@@ -125,16 +125,16 @@ async function checkAndStart(input: OrcadManagedServingInput): Promise<OrcadMana
 }
 
 async function wakeIfStopped(
-  input: OrcadManagedServingInput,
+  input: LoftdManagedServingInput,
   onStarting: () => void
-): Promise<OrcadManagedServing> {
+): Promise<LoftdManagedServing> {
   const label = input.target.label
   try {
-    const context = await resolveOrcadRemoteContext(input.target, input.connection)
-    const wake = await wakeManagedOrcadUnlessCrashLooping(
+    const context = await resolveLoftdRemoteContext(input.target, input.connection)
+    const wake = await wakeManagedLoftdUnlessCrashLooping(
       input.environment.id,
       label,
-      managedOrcadSlot(context, input.remotePort),
+      managedLoftdSlot(context, input.remotePort),
       onStarting
     )
     if (wake.outcome === 'crash-loop') {
@@ -146,13 +146,13 @@ async function wakeIfStopped(
         ? `it had stopped after idling at ${idle.stoppedAt}`
         : 'it had stopped without an idle-stop record (crash, signal or host restart)'
       console.info(`[ssh] Started the managed Agent Loft server on ${label}; ${cause}.`)
-      return { state: 'started', boundPort: orcadBoundPort(wake.readiness) }
+      return { state: 'started', boundPort: loftdBoundPort(wake.readiness) }
     }
     // A live unanswered process may still be starting; never restart it.
     if (wake.outcome === 'serving') {
       // A live PID alone does not prove the server answers.
       if (await input.probe(input.environment, PROBE_TIMEOUT_MS)) {
-        getManagedOrcadCrashLoopBrake().noteServing(input.environment.id)
+        getManagedLoftdCrashLoopBrake().noteServing(input.environment.id)
         return { state: 'serving' }
       }
       const detail = 'This host’s Agent Loft server process is live but is not answering.'
@@ -171,9 +171,9 @@ async function wakeIfStopped(
 function wakeRefusal(outcome: 'not-activated' | 'unverifiable' | 'fenced'): string {
   switch (outcome) {
     case 'fenced':
-      return MANAGED_ORCAD_FENCED_DETAIL
+      return MANAGED_LOFTD_FENCED_DETAIL
     case 'not-activated':
-      return MANAGED_ORCAD_NOT_ACTIVATED_DETAIL
+      return MANAGED_LOFTD_NOT_ACTIVATED_DETAIL
     case 'unverifiable':
       return 'Whether the server process is still running could not be proven, so it was not started.'
   }

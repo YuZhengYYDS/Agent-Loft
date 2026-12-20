@@ -14,8 +14,8 @@ import {
   type ComputerAwakeMode
 } from '../../../../../../shared/app-lifecycle/computer-awake-mode'
 import { useTranslate } from '../../../../i18n/use-translate'
-import { useOrcaTeamFeatureBlocked } from '@/lib/loft-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/loft-profiles/loft-cloud-team-policy'
+import { useLoftTeamFeatureBlocked } from '@/lib/loft-team-policy'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/loft-profiles/loft-cloud-team-policy'
 
 type AgentAwakeSettingProps = {
   settings: GlobalSettings
@@ -27,7 +27,7 @@ export function AgentAwakeSetting({
   updateSettings
 }: AgentAwakeSettingProps): React.JSX.Element {
   const t = useTranslate()
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
+  const blocked = useLoftTeamFeatureBlocked(LOFT_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
   const title = getAgentAwakeTitle(t)
   const description = blocked
     ? t('settings.keepAwake.teamDisabled', 'Keep computer awake is turned off by your team.')

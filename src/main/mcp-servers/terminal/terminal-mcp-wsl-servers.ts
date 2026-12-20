@@ -58,7 +58,7 @@ export async function settleWslMountRoot(distro: string | null): Promise<string 
 }
 
 /** The guest path of this Orca's `orca` launcher for `distro`; null when it has none there. */
-export function wslGuestOrcaLauncher(distro: string | null): string | null {
+export function wslGuestLoftLauncher(distro: string | null): string | null {
   const launcher = managedWslLauncher()
   return launcher ? wslGuestDrivePath(distro, launcher) : null
 }

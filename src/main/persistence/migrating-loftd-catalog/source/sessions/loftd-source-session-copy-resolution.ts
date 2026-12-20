@@ -1,8 +1,8 @@
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationManifestSource
+  LoftdMigrationCatalogPayload,
+  LoftdMigrationManifestSource
 } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
-import type { OrcadMigrationTerminalScrollbackSnapshot } from '../../../../../shared/loftd-migration/loftd-migration-scrollback'
+import type { LoftdMigrationTerminalScrollbackSnapshot } from '../../../../../shared/loftd-migration/loftd-migration-scrollback'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { keepUnsavedDrafts } from '../../../../../shared/workspace-session/workspace-session-draft-retention'
@@ -12,31 +12,31 @@ import {
 } from '../../../../../shared/workspace-session/workspace-session-stranded-partition-adoption'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import {
-  createOrcadMigrationExportScope,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationPartitionScope
+  createLoftdMigrationExportScope,
+  loftdMigrationOwnerMatchesScope,
+  loftdMigrationPartitionScope
 } from '../catalog/loftd-source-scope'
 import { unsavedDraftItems, worktreeLabel } from './loftd-source-workspace-session-eligibility'
 
 export type SessionFragment = {
   session: WorkspaceSessionState
-  snapshots: OrcadMigrationTerminalScrollbackSnapshot[]
+  snapshots: LoftdMigrationTerminalScrollbackSnapshot[]
   local: boolean
   sourceHost: boolean
 }
 
 export function desktopDrafts(
   state: PersistedState,
-  source: OrcadMigrationManifestSource,
-  catalog: OrcadMigrationCatalogPayload
+  source: LoftdMigrationManifestSource,
+  catalog: LoftdMigrationCatalogPayload
 ): string[] {
-  const scope = orcadMigrationPartitionScope(
-    createOrcadMigrationExportScope({ source, catalog, repos: state.repos }),
+  const scope = loftdMigrationPartitionScope(
+    createLoftdMigrationExportScope({ source, catalog, repos: state.repos }),
     LOCAL_EXECUTION_HOST_ID
   )
   return Object.entries(state.workspaceSession.openFilesByWorktree ?? {}).flatMap(
     ([ownerKey, files]) =>
-      orcadMigrationOwnerMatchesScope(ownerKey, scope) ? unsavedDraftItems(files, ownerKey) : []
+      loftdMigrationOwnerMatchesScope(ownerKey, scope) ? unsavedDraftItems(files, ownerKey) : []
   )
 }
 

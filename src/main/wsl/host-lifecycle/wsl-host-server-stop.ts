@@ -2,18 +2,18 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { errorMessage } from '../../../shared/errors/error-message'
-import type { OrcadDecommissionResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-decommission'
-import { ORCAD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdDecommissionResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-decommission'
+import { LOFTD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import type { RuntimeTerminalListResult } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { wslHostServerStopReason } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import type { WslHostServerStop } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { OrcadHostTransport } from '../../managed-server/install/loftd-host-transport'
-import { readRemoteOrcadManagedStopTarget } from '../../managed-server/lifecycle/loftd-managed-remote-stop'
-import { managedOrcadSlot } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
-import { resolveOrcadRemoteContext } from '../../managed-server/install/loftd-remote-context'
-import { decommissionRemoteOrcad } from '../../managed-server/install/loftd-remote-decommission'
-import type { WslOrcadHostTarget } from '../loftd/wsl-loftd-host-target'
+import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
+import { readRemoteLoftdManagedStopTarget } from '../../managed-server/lifecycle/loftd-managed-remote-stop'
+import { managedLoftdSlot } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
+import { resolveLoftdRemoteContext } from '../../managed-server/install/loftd-remote-context'
+import { decommissionRemoteLoftd } from '../../managed-server/install/loftd-remote-decommission'
+import type { WslLoftdHostTarget } from '../loftd/wsl-loftd-host-target'
 import { readWslHostPeerDesktops, type WslHostPeerDesktops } from './wsl-host-peer-desktops'
 
 const CENSUS_ATTEMPTS = 20
@@ -27,15 +27,15 @@ export type WslHostServerStopSteps = {
   peerDesktops: () => Promise<WslHostPeerDesktops>
   /** Closes every terminal orcad runs; returns the ones that refused instead of stopping. */
   endTerminals: () => Promise<WslHostTerminalLeftover[]>
-  census: () => Promise<OrcadTerminalCensus>
+  census: () => Promise<LoftdTerminalCensus>
   /** The runtime id of the orcad the bridge is serving; read before the bridge closes. */
   servingRuntimeId: () => Promise<string | null>
   /** After the bridge closed: liveness must not see this exit as a crash to recover. */
   closeBridge: () => Promise<void>
   decommission: (
-    census: OrcadTerminalCensus,
+    census: LoftdTerminalCensus,
     servingRuntimeId: string | null
-  ) => Promise<OrcadDecommissionResult>
+  ) => Promise<LoftdDecommissionResult>
   sleep?: (ms: number) => Promise<void>
   /** A census that already waits on its own needs no retries; default 20, 250 ms apart. */
   censusAttempts?: number
@@ -124,7 +124,7 @@ export async function stopWslHostServer(steps: WslHostServerStopSteps): Promise<
 export type WslHostRuntimeAccess = {
   isReady?: (environmentId: string) => boolean | Promise<boolean>
   call: (environmentId: string, method: string, params: unknown) => Promise<unknown>
-  census: (environmentId: string) => Promise<OrcadTerminalCensus>
+  census: (environmentId: string) => Promise<LoftdTerminalCensus>
 }
 
 // Only what removal reads from each live terminal.
@@ -169,16 +169,16 @@ export function wslHostRuntimeStopSteps(
 }
 
 /** After bridge close, decommission via wsl.exe only if recorded active orcad matches the previously serving runtime; re-add may have adopted another instance. */
-export function decommissionWslHostOrcad(
-  target: WslOrcadHostTarget,
-  transport: OrcadHostTransport
+export function decommissionWslHostLoftd(
+  target: WslLoftdHostTarget,
+  transport: LoftdHostTransport
 ): WslHostServerStopSteps['decommission'] {
   return async (census, servingRuntimeId) => {
-    const context = await resolveOrcadRemoteContext(target, transport)
-    const slot = managedOrcadSlot(context, ORCAD_MANAGED_REMOTE_PORT)
+    const context = await resolveLoftdRemoteContext(target, transport)
+    const slot = managedLoftdSlot(context, LOFTD_MANAGED_REMOTE_PORT)
     const active = context.activationRecord.active
     if (active) {
-      const stopTarget = await readRemoteOrcadManagedStopTarget(slot, active)
+      const stopTarget = await readRemoteLoftdManagedStopTarget(slot, active)
       const recordedRuntimeId = stopTarget.state === 'ready' ? stopTarget.context.runtimeId : null
       if (!servingRuntimeId || recordedRuntimeId !== servingRuntimeId) {
         return {
@@ -190,6 +190,6 @@ export function decommissionWslHostOrcad(
         }
       }
     }
-    return decommissionRemoteOrcad({ ...slot, record: context.activationRecord, census })
+    return decommissionRemoteLoftd({ ...slot, record: context.activationRecord, census })
   }
 }

@@ -1,9 +1,9 @@
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import { confirmsRunning, EXIT_SETTLE_MS } from './wsl-loftd-liveness-evidence'
-import type { Supervised, WslOrcadLivenessDependencies } from './wsl-loftd-liveness-state'
+import type { Supervised, WslLoftdLivenessDependencies } from './wsl-loftd-liveness-state'
 
-export const WSL_ORCAD_STOPPING_POLL_MS = 1_000
-export const WSL_ORCAD_STOPPING_WINDOW_MS = 5_000
+export const WSL_LOFTD_STOPPING_POLL_MS = 1_000
+export const WSL_LOFTD_STOPPING_WINDOW_MS = 5_000
 
 /**
  * After a watch or holder exit, a distro the list still names is usually stopping: read only the
@@ -17,13 +17,13 @@ export async function readRunningWhileDistroMayBeStopping(args: {
   running: WslRunningDistrosRead
   now: () => number
   schedule: Schedule
-  readRunning: WslOrcadLivenessDependencies['readRunning']
+  readRunning: WslLoftdLivenessDependencies['readRunning']
   current: () => boolean
 }): Promise<WslRunningDistrosRead> {
   let running = args.running
-  const deadline = args.now() + WSL_ORCAD_STOPPING_WINDOW_MS
+  const deadline = args.now() + WSL_LOFTD_STOPPING_WINDOW_MS
   while (confirmsRunning(running, args.key) && args.now() < deadline) {
-    await new Promise<void>((resolve) => args.schedule(WSL_ORCAD_STOPPING_POLL_MS, resolve))
+    await new Promise<void>((resolve) => args.schedule(WSL_LOFTD_STOPPING_POLL_MS, resolve))
     if (!args.current()) {
       break
     }
@@ -41,7 +41,7 @@ type Schedule = (delayMs: number, task: () => void) => unknown
 /** After an exit: wait out the settle window, re-read the list, then watch it while it still names the distro. */
 export async function settleExitedDistroRunning(
   entry: Pick<Supervised, 'distro' | 'key' | 'lastExitMs'>,
-  deps: Pick<WslOrcadLivenessDependencies, 'readRunning'>,
+  deps: Pick<WslLoftdLivenessDependencies, 'readRunning'>,
   current: () => boolean,
   now: () => number,
   schedule: Schedule

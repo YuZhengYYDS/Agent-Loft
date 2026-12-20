@@ -1,6 +1,6 @@
 import { getAppEnvironment, hasAppEnvironment } from '../app-lifecycle/app-environment'
 
-export function getOrcaCliCommandNameForPlatform(platform: NodeJS.Platform): string {
+export function getLoftCliCommandNameForPlatform(platform: NodeJS.Platform): string {
   if (platform === 'linux') {
     return 'orca-ide'
   }
@@ -11,7 +11,7 @@ export function getOrcaCliCommandNameForPlatform(platform: NodeJS.Platform): str
 }
 
 /** The GNOME-conflict `orca-ide` rename is desktop-only: SSH relays and headless Orca servers put plain `orca` on PATH. */
-export function skipsLinuxOrcaCliRename(isRemote: boolean | undefined): boolean {
+export function skipsLinuxLoftCliRename(isRemote: boolean | undefined): boolean {
   if (isRemote) {
     return true
   }

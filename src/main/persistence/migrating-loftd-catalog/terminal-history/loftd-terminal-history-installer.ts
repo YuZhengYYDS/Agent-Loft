@@ -7,11 +7,11 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { access, mkdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type { OrcadMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import {
   MOVED_PANE_HISTORY_SESSION_TAG,
-  parseOrcadMigrationTerminalHistoryText,
-  type OrcadMigrationTerminalHistoryDocument
+  parseLoftdMigrationTerminalHistoryText,
+  type LoftdMigrationTerminalHistoryDocument
 } from '../../../../shared/loftd-migration/loftd-migration-terminal-history'
 import { PTY_SESSION_ID_SEPARATOR } from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
@@ -24,20 +24,20 @@ import {
   writeFileDurable
 } from '../../../filesystem/durable-file-write'
 import {
-  getOrcadMigrationReceivedBlobPath,
-  listOrcadMigrationReceivedBlobNames
+  getLoftdMigrationReceivedBlobPath,
+  listLoftdMigrationReceivedBlobNames
 } from '../blob-transfer/loftd-migration-blob-staging'
-import type { OrcadMigrationRequestIdentity } from '../blob-transfer/loftd-migration-staged-file'
+import type { LoftdMigrationRequestIdentity } from '../blob-transfer/loftd-migration-staged-file'
 
 const UTF8 = new TextDecoder('utf-8', { fatal: true })
 
-export function orcadMigrationTerminalHistoryKey(paneKey: string): string {
+export function loftdMigrationTerminalHistoryKey(paneKey: string): string {
   return createHash('sha256').update(paneKey).digest('hex').slice(0, 16)
 }
 
 /** The session a moved or parked pane restores as on this host; minted for its worktree like any other. */
 export function paneHistorySessionId(worktreeId: string, paneKey: string): string {
-  return `${worktreeId}${PTY_SESSION_ID_SEPARATOR}${MOVED_PANE_HISTORY_SESSION_TAG}${orcadMigrationTerminalHistoryKey(paneKey)}`
+  return `${worktreeId}${PTY_SESSION_ID_SEPARATOR}${MOVED_PANE_HISTORY_SESSION_TAG}${loftdMigrationTerminalHistoryKey(paneKey)}`
 }
 
 export const movedPaneHistorySessionId = paneHistorySessionId
@@ -47,13 +47,13 @@ export function paneHistorySessionDir(historyRoot: string, sessionId: string): s
 }
 
 /** Before the commit: the bytes must be a checkpoint for a terminal pane this manifest moves. */
-export function assertOrcadMigrationTerminalHistoryValid(
+export function assertLoftdMigrationTerminalHistoryValid(
   key: string,
   path: string,
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
 ): void {
   const document = decodeDocument(readFileSync(path))
-  if (orcadMigrationTerminalHistoryKey(document.paneKey) !== key) {
+  if (loftdMigrationTerminalHistoryKey(document.paneKey) !== key) {
     throw new Error('orcad_migration_terminal_history_key_mismatch')
   }
   if (!isTerminalCheckpointFile(document.checkpoint)) {
@@ -64,8 +64,8 @@ export function assertOrcadMigrationTerminalHistoryValid(
   }
 }
 
-export type OrcadMigrationTerminalHistoryInstall = {
-  migration: OrcadMigrationRequestIdentity
+export type LoftdMigrationTerminalHistoryInstall = {
+  migration: LoftdMigrationRequestIdentity
   root: string
   /** This host's daemon history folder (`getDaemonHistoryDir()`). */
   historyRoot: string
@@ -80,15 +80,15 @@ export type OrcadMigrationTerminalHistoryInstall = {
  * Idempotent: a session folder that already holds `meta.json` is the pane's own by now (restored,
  * or written since), so the blob is only deleted. A write failure keeps every blob for the retry.
  */
-export async function installOrcadMigrationTerminalHistory(
-  install: OrcadMigrationTerminalHistoryInstall
+export async function installLoftdMigrationTerminalHistory(
+  install: LoftdMigrationTerminalHistoryInstall
 ): Promise<void> {
-  const blobs = listOrcadMigrationReceivedBlobNames(
+  const blobs = listLoftdMigrationReceivedBlobNames(
     install.root,
     install.migration,
     'terminal-history'
   ).map((key) =>
-    getOrcadMigrationReceivedBlobPath(install.root, install.migration, {
+    getLoftdMigrationReceivedBlobPath(install.root, install.migration, {
       blobKind: 'terminal-history',
       key
     })
@@ -97,7 +97,7 @@ export async function installOrcadMigrationTerminalHistory(
     return
   }
   for (const path of blobs) {
-    let document: OrcadMigrationTerminalHistoryDocument | null = null
+    let document: LoftdMigrationTerminalHistoryDocument | null = null
     try {
       document = decodeDocument(await readFile(path))
     } catch (error) {
@@ -130,7 +130,7 @@ export async function installOrcadMigrationTerminalHistory(
 async function writeSessionFolder(
   historyRoot: string,
   sessionId: string,
-  document: OrcadMigrationTerminalHistoryDocument & { cwd: string },
+  document: LoftdMigrationTerminalHistoryDocument & { cwd: string },
   now: number
 ): Promise<void> {
   const dir = paneHistorySessionDir(historyRoot, sessionId)
@@ -166,17 +166,17 @@ function pathExists(path: string): Promise<boolean> {
   )
 }
 
-function decodeDocument(bytes: Uint8Array): OrcadMigrationTerminalHistoryDocument {
+function decodeDocument(bytes: Uint8Array): LoftdMigrationTerminalHistoryDocument {
   let text: string
   try {
     text = UTF8.decode(bytes)
   } catch {
     throw new Error('orcad_migration_terminal_history_not_utf8')
   }
-  return parseOrcadMigrationTerminalHistoryText(text)
+  return parseLoftdMigrationTerminalHistoryText(text)
 }
 
-function findPaneWorktreeId(manifest: OrcadMigrationManifest, paneKey: string): string | null {
+function findPaneWorktreeId(manifest: LoftdMigrationManifest, paneKey: string): string | null {
   const pane = parsePaneKey(paneKey)
   const session = manifest.payload.dormantState?.workspaceSession
   if (!pane || !session) {

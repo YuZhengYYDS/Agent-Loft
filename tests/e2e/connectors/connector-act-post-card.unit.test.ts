@@ -7,7 +7,7 @@ import { main } from '../../../src/cli/index'
 import { RuntimeRpcFailureError } from '../../../src/cli/runtime/connection/types'
 import type { StructuredAgentSessionHost } from '../../../src/main/native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../src/main/native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../../src/main/runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../src/main/runtime/loft-runtime'
 import { RpcDispatcher } from '../../../src/main/runtime/rpc/dispatcher'
 import { CONNECTOR_ACT_METHOD } from '../../../src/main/runtime/rpc/methods/connector-act'
 
@@ -65,7 +65,7 @@ async function fixture(hello: () => string[] = () => ['actions', 'post.card']) {
   }
   const rpc = new RpcDispatcher({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the connector action reads only these runtime seams.
-    runtime: runtime as unknown as OrcaRuntimeService,
+    runtime: runtime as unknown as LoftRuntimeService,
     methods: [CONNECTOR_ACT_METHOD]
   })
   callRuntime.mockImplementation(async (method: string, params: unknown) => {

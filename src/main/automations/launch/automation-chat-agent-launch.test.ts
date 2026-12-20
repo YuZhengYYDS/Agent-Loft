@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { OrchestrationError } from '../../runtime/orchestration/orchestration-error'
 import {
   launchAutomationChatAgent,
@@ -16,7 +16,7 @@ function launch() {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a refused launch reads only the run receipt store, which fails here.
   const runtime = {
     openAgentSessionRecordStore: () => Promise.reject(new Error('no store'))
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoftRuntimeService
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a fresh existing-workspace launch reads only these fields before launchAgentOnHost.
   const request = {
     automation: {

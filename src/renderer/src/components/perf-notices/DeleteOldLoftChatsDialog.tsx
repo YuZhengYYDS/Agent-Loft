@@ -20,10 +20,10 @@ import {
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { formatBytes } from '../../../../shared/text/format-bytes'
 import {
-  DELETE_OLD_ORCA_CHATS_REPLY_MS,
-  type OldOrcaChatsDeletion
+  DELETE_OLD_LOFT_CHATS_REPLY_MS,
+  type OldLoftChatsDeletion
 } from '../../../../shared/workspace-cleanup/old-loft-chats'
-import { getDeleteOrcaChatsSearchEntry } from '../settings/agents/behavior/delete-agent-history-search'
+import { getDeleteLoftChatsSearchEntry } from '../settings/agents/behavior/delete-agent-history-search'
 import { getSettingsTitleTargetId } from '../settings/section-layout/settings-target-highlight'
 import { perfNoticeToastId } from './perf-notice-toast'
 import { appStoreActions } from '@/store/actions'
@@ -35,16 +35,16 @@ function openCleanupSetting(): void {
     pane: 'agents',
     repoId: null,
     hostScope: { kind: 'local' },
-    sectionId: getSettingsTitleTargetId(getDeleteOrcaChatsSearchEntry().title),
+    sectionId: getSettingsTitleTargetId(getDeleteLoftChatsSearchEntry().title),
     focusFirstControl: true
   })
   openSettingsPage()
 }
 
-export async function requestOldOrcaChatDeletion(previewId: string): Promise<OldOrcaChatsDeletion> {
-  const timeoutMs = DELETE_OLD_ORCA_CHATS_REPLY_MS
+export async function requestOldLoftChatDeletion(previewId: string): Promise<OldLoftChatsDeletion> {
+  const timeoutMs = DELETE_OLD_LOFT_CHATS_REPLY_MS
   return withTimeout(
-    callRuntimeRpc<OldOrcaChatsDeletion>(
+    callRuntimeRpc<OldLoftChatsDeletion>(
       runtimeTargetForOwnerEnvironment(null),
       'workspaceCleanup.deleteOldOrcaChats',
       { previewId, replyBy: Date.now() + timeoutMs },
@@ -71,7 +71,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
     closeButton: false,
     dismissible: false
   })
-  const result = await requestOldOrcaChatDeletion(previewId)
+  const result = await requestOldLoftChatDeletion(previewId)
   const changeSetting = {
     ...options,
     classNames: {
@@ -178,7 +178,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
   }
 }
 
-export default function DeleteOldOrcaChatsDialog(): React.JSX.Element | null {
+export default function DeleteOldLoftChatsDialog(): React.JSX.Element | null {
   const t = useTranslate()
   const { previewId, chats, bytes } = useAppStoreKey('modalData')
   const closeModal = appStoreActions.closeModal

@@ -104,7 +104,7 @@ export function stubApi(
   })
   Reflect.set(window.api, 'gh', {
     ...window.api.gh,
-    checkOrcaStarred: async () => false
+    checkLoftStarred: async () => false
   })
 }
 

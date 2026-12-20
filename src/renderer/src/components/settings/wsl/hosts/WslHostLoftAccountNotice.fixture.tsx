@@ -7,7 +7,7 @@ import {
   type WslHostMobileAccountRowItem
 } from '../../../mobile/WslHostsSignedOutMobileNotice'
 import { WslHostConnectOnLaunchSwitch } from './WslHostConnectOnLaunchSwitch'
-import { WslHostOrcaAccountNoticeView } from './WslHostLoftAccountNotice'
+import { WslHostLoftAccountNoticeView } from './WslHostLoftAccountNotice'
 
 const noop = (): void => {}
 const KEYCHAIN = { kind: 'os-keychain' as const }
@@ -67,7 +67,7 @@ export const rowStates = defineFixture({
               footer={
                 <>
                   <WslHostConnectOnLaunchSwitch checked disabled={false} onCheckedChange={noop} />
-                  <WslHostOrcaAccountNoticeView
+                  <WslHostLoftAccountNoticeView
                     account={account}
                     signIn={signIn}
                     updateRequired={false}

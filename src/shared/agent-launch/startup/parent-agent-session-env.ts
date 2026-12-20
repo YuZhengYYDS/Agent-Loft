@@ -31,7 +31,7 @@ export const PARENT_AGENT_SESSION_STAMP_ENV_KEYS = [
 ] as const
 
 // Host-owned integration tokens read by Orca itself; child agents, chats, and terminals should not inherit them.
-export const ORCA_HOST_CREDENTIAL_ENV_KEYS = removalKeys([
+export const LOFT_HOST_CREDENTIAL_ENV_KEYS = removalKeys([
   'ORCA_AZURE_DEVOPS_TOKEN',
   'ORCA_AZURE_DEVOPS_PAT',
   'ORCA_AZURE_DEVOPS_ACCESS_TOKEN',
@@ -42,7 +42,7 @@ export const ORCA_HOST_CREDENTIAL_ENV_KEYS = removalKeys([
 
 const stampKeys = new Set<string>([
   ...PARENT_AGENT_SESSION_STAMP_ENV_KEYS,
-  ...ORCA_HOST_CREDENTIAL_ENV_KEYS
+  ...LOFT_HOST_CREDENTIAL_ENV_KEYS
 ])
 
 export function canonicalAgentSessionStampEnvKey(key: string, platform: NodeJS.Platform): string {

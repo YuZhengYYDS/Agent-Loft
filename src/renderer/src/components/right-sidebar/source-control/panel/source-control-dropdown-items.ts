@@ -198,7 +198,7 @@ function primaryDropdownKind(
 const ALWAYS_LISTED_WHEN_ENABLED = new Set<DropdownActionKind>(['force_push', 'fetch'])
 
 // After an Orca rebase: pulling merges the old copies back and a plain push is rejected.
-const HIDDEN_AFTER_ORCA_REBASE = new Set<DropdownActionKind>([
+const HIDDEN_AFTER_LOFT_REBASE = new Set<DropdownActionKind>([
   'pull',
   'sync',
   'fast_forward',
@@ -281,7 +281,7 @@ export function resolveDropdownItems(
     item.kind !== hiddenPrimaryKind &&
     !(
       inputs.suppressPullAfterRebase &&
-      HIDDEN_AFTER_ORCA_REBASE.has(item.kind) &&
+      HIDDEN_AFTER_LOFT_REBASE.has(item.kind) &&
       // After Orca's rebase over twins, Pull stays as the alternative to Force Push.
       !(item.kind === 'pull' && inputs.divergedTwinsNextStep === 'force_push')
     ) &&

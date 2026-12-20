@@ -11,7 +11,7 @@ import { composioUserOfBot } from '../../../../shared/composio/composio-apps'
 import { automationWebhookTrigger } from '../../../../shared/automation-event-triggers'
 import type { Automation } from '../../../../shared/automations/automation-definition'
 import type { WebhookWhere } from '../../../../shared/connector-webhook-contract'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
 import { composio, instanceOf, setupBot } from './bots-composio'
 import { webhooksOf } from './bots-composio-ingress'
@@ -111,7 +111,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
  * or undefined when it was there.
  */
 export async function keepToBotsOwnEvents(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   automation: Automation,
   botId: string
 ): Promise<string | undefined> {

@@ -27,7 +27,7 @@ export function getTraceFilePath(): string {
   return join(getLogsDirectory(), 'main.trace.ndjson')
 }
 
-export function getOrcadTraceFilePath(): string {
+export function getLoftdTraceFilePath(): string {
   return join(getLogsDirectory(), 'orcad.trace.ndjson')
 }
 

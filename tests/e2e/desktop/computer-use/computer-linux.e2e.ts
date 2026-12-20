@@ -5,7 +5,7 @@ import type {
   ComputerSnapshotResult
 } from '../../../../src/shared/computer/computer-use-runtime-types'
 import { ensureGeditLaunched, findRoleIndex, killGedit, openGeditWindow } from './computer-driver'
-import { ensureOrcaRuntimeLaunched, parseJsonOutput, runOrcaCli } from './computer-cli-driver'
+import { ensureLoftRuntimeLaunched, parseJsonOutput, runLoftCli } from './computer-cli-driver'
 
 const isLinux = process.platform === 'linux'
 const e2eOptIn = process.env.ORCA_COMPUTER_E2E === '1'
@@ -17,7 +17,7 @@ const GEDIT_TEXT_ROLE =
 async function geditState(windowArgs: string[], restore: boolean): Promise<ComputerSnapshotResult> {
   return parseJsonOutput<{ result: ComputerSnapshotResult }>(
     (
-      await runOrcaCli([
+      await runLoftCli([
         'computer',
         'get-app-state',
         '--app',
@@ -36,7 +36,7 @@ async function focusGeditDocument(windowArgs: string[] = []): Promise<void> {
   const textIndex = findRoleIndex(before.snapshot.treeText, GEDIT_TEXT_ROLE)
   expect(textIndex).toBeGreaterThanOrEqual(0)
 
-  await runOrcaCli([
+  await runLoftCli([
     'computer',
     'click',
     '--app',
@@ -52,7 +52,7 @@ async function focusGeditDocument(windowArgs: string[] = []): Promise<void> {
 
 async function geditWindowArgs(title: string): Promise<string[]> {
   const listed = parseJsonOutput<{ result: ComputerListWindowsResult }>(
-    (await runOrcaCli(['computer', 'list-windows', '--app', 'gedit', '--json'])).stdout
+    (await runLoftCli(['computer', 'list-windows', '--app', 'gedit', '--json'])).stdout
   )
   const window = listed.result.windows.find((candidate) => candidate.title.includes(title))
   expect(window).toBeDefined()
@@ -61,7 +61,7 @@ async function geditWindowArgs(title: string): Promise<string[]> {
 
 describe.skipIf(!isLinux || !e2eOptIn)('computer-use Linux e2e (gedit)', () => {
   beforeAll(async () => {
-    await ensureOrcaRuntimeLaunched()
+    await ensureLoftRuntimeLaunched()
     await ensureGeditLaunched()
   })
 
@@ -75,7 +75,7 @@ describe.skipIf(!isLinux || !e2eOptIn)('computer-use Linux e2e (gedit)', () => {
     const marker = `orca-linux-paste-${Date.now()}-café-🚀`
     const action = parseJsonOutput<{ result: ComputerActionResult }>(
       (
-        await runOrcaCli([
+        await runLoftCli([
           'computer',
           'paste-text',
           '--app',
@@ -96,7 +96,7 @@ describe.skipIf(!isLinux || !e2eOptIn)('computer-use Linux e2e (gedit)', () => {
 
     const after = parseJsonOutput<{ result: ComputerSnapshotResult }>(
       (
-        await runOrcaCli([
+        await runLoftCli([
           'computer',
           'get-app-state',
           '--app',
@@ -122,7 +122,7 @@ describe.skipIf(!isLinux || !e2eOptIn)('computer-use Linux e2e (gedit)', () => {
     const marker = `orca-linux-element-${Date.now()}-élan-🚀`
     const typed = parseJsonOutput<{ result: ComputerActionResult }>(
       (
-        await runOrcaCli([
+        await runLoftCli([
           'computer',
           'type-text',
           '--app',

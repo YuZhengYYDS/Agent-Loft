@@ -1,5 +1,5 @@
 import type { LocalGitExecOptions } from '../../../git/refs/resolution/repo-default-base-ref'
-import { runOrcaWorktreeMutation } from '../../../ipc/worktrees/listing/loft-worktree-mutation-echo'
+import { runLoftWorktreeMutation } from '../../../ipc/worktrees/listing/loft-worktree-mutation-echo'
 import type { GitPushTarget, GitWorktreeInfo } from '../../../../shared/worktree/types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { resolveCreatedWorktree } from '../../../ipc/worktrees/creation/created-worktree-reconciliation'
@@ -194,7 +194,7 @@ export async function createRuntimeLocalGitWorktree(args: {
   let addResult: AddWorktreeResult
   try {
     // The mutation's trailing invalidation drops scans started before the new worktree appeared.
-    addResult = await runOrcaWorktreeMutation(args.repo.id, () =>
+    addResult = await runLoftWorktreeMutation(args.repo.id, () =>
       args.timing.time('git_worktree_add', async () => {
         // Exact mode skips prepared checkouts so the final write is a non-forcing `worktree add -b`.
         if (

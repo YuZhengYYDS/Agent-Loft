@@ -1,12 +1,12 @@
 import { onLocalPtyExit } from '../../../providers/local-pty/local-pty-session-operations'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 
 // Window reactivation reinstalls the PTY controller; keep one exit observer.
 let stopObservingInProcessExits: (() => void) | null = null
 
 /** Feed this process's own PTY exits to the runtime's exit proof; replaces any earlier observer. */
 export function observeInProcessWorkerExits(
-  runtime: Pick<OrcaRuntimeService, 'recordInProcessPtyExit'> | undefined
+  runtime: Pick<LoftRuntimeService, 'recordInProcessPtyExit'> | undefined
 ): void {
   stopObservingInProcessExits?.()
   stopObservingInProcessExits = runtime

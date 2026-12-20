@@ -5,7 +5,7 @@ export const IMESSAGE_CONNECTOR_ENV = 'ORCA_IMESSAGE_CONNECTOR'
 
 export function imessageConnectorOn(): boolean {
   if (
-    (process.env.AGENT_LOFT_ORCAD_SLOT_BUNDLE ?? process.env.ORCA_ORCAD_SLOT_BUNDLE) === '1' ||
+    (process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE ?? process.env.ORCA_ORCAD_SLOT_BUNDLE) === '1' ||
     process.platform !== 'darwin' ||
     !isMainThread ||
     !hasAppEnvironment()

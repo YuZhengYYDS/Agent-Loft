@@ -23,7 +23,7 @@ import {
   isTelemetryOnlyProfile,
   newProfileSeededState
 } from '../../persistence/loading-store/profile-loading/new-profile-cohort-seeds'
-import { getOrcaProfileDataFile, getOrcaProfileStateDatabaseFile } from '../profile-storage-paths'
+import { getLoftProfileDataFile, getLoftProfileStateDatabaseFile } from '../profile-storage-paths'
 import {
   importProfileStateJson,
   profileStateJsonMatchesAcceptance,
@@ -59,8 +59,8 @@ export class AmbiguousProfileStateStorageError extends Error {
 export type ProfileStateStorage = 'json' | 'sqlite'
 
 export function profileStateStorage(profileId: string, userDataPath: string): ProfileStateStorage {
-  const dataFile = getOrcaProfileDataFile(profileId, userDataPath)
-  const databaseFile = getOrcaProfileStateDatabaseFile(profileId, userDataPath)
+  const dataFile = getLoftProfileDataFile(profileId, userDataPath)
+  const databaseFile = getLoftProfileStateDatabaseFile(profileId, userDataPath)
   const hasJson = existsSync(dataFile)
   const hasDatabase = hasProfileStateDatabaseFiles(databaseFile)
   if (hasJson && hasDatabase) {
@@ -96,12 +96,12 @@ export function readProfileStateWithRevision(
 ): ReadProfileStateResult {
   const storage = profileStateStorage(profileId, userDataPath)
   if (storage === 'json') {
-    const dataFile = getOrcaProfileDataFile(profileId, userDataPath)
+    const dataFile = getLoftProfileDataFile(profileId, userDataPath)
     const serialized = existsSync(dataFile) ? readFileSync(dataFile, 'utf-8') : undefined
     return { state: parseProfileState(serialized), ...(serialized ? { serialized } : {}) }
   }
 
-  const databaseFile = getOrcaProfileStateDatabaseFile(profileId, userDataPath)
+  const databaseFile = getLoftProfileStateDatabaseFile(profileId, userDataPath)
   const opened = openProfileStateDatabaseReadOnly(databaseFile, profileId)
   try {
     const snapshot = readProfileStateSnapshot(opened.db)
@@ -236,7 +236,7 @@ export function writeSerializedProfileState(
   if (profileStateStorage(profileId, userDataPath) !== 'sqlite') {
     throw new Error('Profile transfer write requires an established SQLite participant')
   }
-  const databaseFile = getOrcaProfileStateDatabaseFile(profileId, userDataPath)
+  const databaseFile = getLoftProfileStateDatabaseFile(profileId, userDataPath)
   const opened = openProfileStateDatabase(databaseFile, profileId)
   try {
     ensureProfileStateAuthorityMarker(databaseFile)

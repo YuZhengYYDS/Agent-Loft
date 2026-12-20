@@ -10,8 +10,8 @@ import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
 import {
-  isOrcaJournalSessionPath,
-  splitOrcaJournalSessionPath
+  isLoftJournalSessionPath,
+  splitLoftJournalSessionPath
 } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { agentArgTerminatorIndex } from '../../../shared/agent-session/options/launch/agent-session-option-agent-args'
@@ -54,9 +54,9 @@ export function historyRowOwnershipLookup():
     return byKey
   }
   return (row) => {
-    const journal = row.filePath ? splitOrcaJournalSessionPath(row.filePath) : null
+    const journal = row.filePath ? splitLoftJournalSessionPath(row.filePath) : null
     if (journal) {
-      const view = store.getConversation(journal.orcaSessionId)
+      const view = store.getConversation(journal.loftSessionId)
       return view && view.location.executionHostId === LOCAL_EXECUTION_HOST_ID
         ? journalConversationOwnership(view, row.sessionId)
         : null
@@ -118,7 +118,7 @@ function chatRowPriority(
   if (filePath && isCursorAcpSessionStorePath(filePath)) {
     return 1
   }
-  if (filePath && isOrcaJournalSessionPath(filePath)) {
+  if (filePath && isLoftJournalSessionPath(filePath)) {
     return 2
   }
   return 3

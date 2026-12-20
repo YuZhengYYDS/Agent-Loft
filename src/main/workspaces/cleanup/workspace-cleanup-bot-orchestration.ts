@@ -1,7 +1,7 @@
 // Aggregates strictly-indexed orchestration query rows into per-worktree bot provenance & holds.
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId
 } from '../../../shared/agent-session/identity/loft-session-address'
 import type { Bot } from '../../../shared/bot-types'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
@@ -290,8 +290,8 @@ function aggregateBotOrchestrationRows(
     if (meta?.assignee_handle) {
       entry.handles.add(meta.assignee_handle)
     }
-    if (meta?.assignee_loft_session_id && isOrcaSessionId(meta.assignee_loft_session_id)) {
-      entry.handles.add(formatOrcaSessionAddress(meta.assignee_loft_session_id))
+    if (meta?.assignee_loft_session_id && isLoftSessionId(meta.assignee_loft_session_id)) {
+      entry.handles.add(formatLoftSessionAddress(meta.assignee_loft_session_id))
     }
   }
   for (const row of raw.worktreeTerminals) {

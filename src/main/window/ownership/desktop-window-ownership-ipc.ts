@@ -22,7 +22,7 @@ import {
   parseOwnershipReleaseResponse,
   settleAllHeldInput
 } from './ownership-release-response-parser'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { appWindowByKey, isFullTrustWindowSender, windowOfSender } from '../app-window-registry'
 import { resolveWindowDropTarget } from './window-drop-target'
 import { registerBotOpenRoutingIpc, resetBotOpenRoutingState } from './bot-open-routing'
@@ -50,7 +50,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 export function installDesktopWindowOwnershipIpc(deps: {
-  readonly runtime: OrcaRuntimeService
+  readonly runtime: LoftRuntimeService
   readonly onLateHeldInput?: (
     ptyId: string,
     segments: readonly MainHeldPtyInputSegment[],

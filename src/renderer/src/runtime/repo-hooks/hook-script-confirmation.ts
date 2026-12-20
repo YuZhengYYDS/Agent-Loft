@@ -4,13 +4,13 @@ import type { AppState } from '@/store/types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   canUseRepoWideTrust,
-  isOrcaHookContentApproved,
-  isOrcaHookRepoIdOnSeveralHosts,
-  isOrcaHookRepoTrusted,
-  type OrcaHookTrustKind
+  isLoftHookContentApproved,
+  isLoftHookRepoIdOnSeveralHosts,
+  isLoftHookRepoTrusted,
+  type LoftHookTrustKind
 } from '../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 import { MODAL_DISMISSED_KEY } from '@/store/slices/ui/modal-slot-dismissal'
-import { hashOrcaHookScript } from './loft-hook-trust'
+import { hashLoftHookScript } from './loft-hook-trust'
 import { findHookRepo } from './hook-owner-resolution'
 
 export const HOOK_SKIPPED_WARNING_TOAST_MS = 15_000
@@ -29,7 +29,7 @@ export function showHookSkippedWarningToast(args: {
   })
 }
 
-export function showOrcaYamlReviewInspectionError(): void {
+export function showLoftYamlReviewInspectionError(): void {
   toast.error(
     translate(
       'worktree.archiveTrust.inspectionFailed',
@@ -52,14 +52,14 @@ export function usesVersionedHookTrust(
   repoId: string,
   context: HookTrustContext
 ): boolean {
-  return context === 'vm' || isOrcaHookRepoIdOnSeveralHosts(state.repos, repoId)
+  return context === 'vm' || isLoftHookRepoIdOnSeveralHosts(state.repos, repoId)
 }
 
 /** The folder every workspace shares, where a folder owner's archive runs. */
 function sharedArchiveFolder(
   state: Pick<AppState, 'repos' | 'projectGroups'>,
   repoId: string,
-  scriptKind: OrcaHookTrustKind | undefined,
+  scriptKind: LoftHookTrustKind | undefined,
   hostId: ExecutionHostId | undefined
 ): string | null {
   if (scriptKind !== 'archive') {
@@ -73,12 +73,12 @@ export function isDesktopHookRepoTrusted(
   state: Pick<AppState, 'repos' | 'projectGroups' | 'trustedLoftHooks'>,
   repoId: string,
   context: HookTrustContext,
-  scriptKind?: OrcaHookTrustKind,
+  scriptKind?: LoftHookTrustKind,
   hostId?: ExecutionHostId
 ): boolean {
   return context === 'vm'
     ? canUseRepoWideTrust(state.trustedLoftHooks, state.repos, repoId)
-    : isOrcaHookRepoTrusted(state.trustedLoftHooks, state.repos, repoId, {
+    : isLoftHookRepoTrusted(state.trustedLoftHooks, state.repos, repoId, {
         sharedFolderArchive: sharedArchiveFolder(state, repoId, scriptKind, hostId) !== null
       })
 }
@@ -141,7 +141,7 @@ export function raceHookTrustAbort<T>(
 export async function confirmScriptContent(
   state: AppState,
   repoId: string,
-  scriptKind: OrcaHookTrustKind,
+  scriptKind: LoftHookTrustKind,
   scriptContent: string,
   hostId?: ExecutionHostId,
   isCancelled: () => boolean = NEVER_CANCEL_TRUST_CHECK,
@@ -152,14 +152,14 @@ export async function confirmScriptContent(
   if (isCancelled() || signal?.aborted) {
     return skipHookApproval('cancelled')
   }
-  const trustCheckKind: OrcaHookTrustKind =
+  const trustCheckKind: LoftHookTrustKind =
     skippedSetupReview === 'settings' ? 'archive' : scriptKind
   if (isDesktopHookRepoTrusted(state, repoId, context, trustCheckKind, hostId)) {
     return RUN_ANY
   }
 
   const versionOnly = usesVersionedHookTrust(state, repoId, context)
-  const contentHash = await hashOrcaHookScript(scriptContent)
+  const contentHash = await hashLoftHookScript(scriptContent)
   if (isCancelled() || signal?.aborted) {
     return skipHookApproval('cancelled')
   }
@@ -171,7 +171,7 @@ export async function confirmScriptContent(
     !scriptContent ||
     (skippedSetupReview !== 'settings' &&
       (versionOnly || sharedFolder !== null) &&
-      isOrcaHookContentApproved(state.trustedLoftHooks, repoId, scriptKind, contentHash))
+      isLoftHookContentApproved(state.trustedLoftHooks, repoId, scriptKind, contentHash))
   ) {
     return approved
   }
@@ -209,7 +209,7 @@ export async function confirmScriptContent(
       contentHash,
       previouslyApproved,
       versionOnly,
-      repoWideTrust: !isOrcaHookRepoIdOnSeveralHosts(state.repos, repoId),
+      repoWideTrust: !isLoftHookRepoIdOnSeveralHosts(state.repos, repoId),
       automation: context === 'automation',
       ...(sharedFolder ? { sharedFolder } : {}),
       ...(skippedSetupReview ? { skippedSetupReview } : {}),

@@ -6,7 +6,7 @@ import {
   reserveRemotePlacement
 } from '../../../orchestration/db/remote-owned/remote-placements'
 import { routeRemoteOwnedCall } from '../../../orchestration/federation/remote-owned/remote-owned-route'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { eraseRpcMethods, type RpcContext } from '../../core'
 import { ORCHESTRATION_CALLER_METHODS } from './caller-show'
 import { ORCHESTRATION_WORKER_TRANSCRIPT_METHODS } from './worker/worker-transcript'
@@ -21,7 +21,7 @@ const runtime = {
   getTerminalPaneKey: () => null,
   getTerminalHandleForPaneKey: () => null,
   callOrchestrationWorkerServer: callServer
-} as unknown as OrcaRuntimeService
+} as unknown as LoftRuntimeService
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a local desktop caller.
 const ctx = { runtime } as unknown as RpcContext
 

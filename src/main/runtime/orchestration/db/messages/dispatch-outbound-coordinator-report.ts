@@ -1,4 +1,4 @@
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { formatLoftSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { isDispatchAssignee } from '../dispatch-context/dispatch-lookup'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow, RemoteDispatchAttachmentRow } from '../orchestration-records'
@@ -76,7 +76,7 @@ export function hasOutboundCoordinatorReport(
   const dispatchCreatedAt = parseDispatchUtcMs(dispatch.created_at)
   const dispatchCompletedAt = Date.parse(dispatch.completed_at ?? '')
   const assigneeSession = dispatch.assignee_loft_session_id
-    ? formatOrcaSessionAddress(dispatch.assignee_loft_session_id)
+    ? formatLoftSessionAddress(dispatch.assignee_loft_session_id)
     : null
   return candidates.some((candidate) => {
     if (!isWorkerReportCandidate(db, dispatch.id, candidate)) {
@@ -180,7 +180,7 @@ function readWorkerOutboundCandidates(
     `dispatch:${dispatch.id}`,
     ...(dispatch.assignee_handle ? [dispatch.assignee_handle] : []),
     ...(dispatch.assignee_loft_session_id
-      ? [formatOrcaSessionAddress(dispatch.assignee_loft_session_id)]
+      ? [formatLoftSessionAddress(dispatch.assignee_loft_session_id)]
       : [])
   ])
   const byFromStmt = db.db.prepare(

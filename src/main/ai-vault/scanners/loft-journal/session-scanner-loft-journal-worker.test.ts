@@ -1,15 +1,15 @@
 import { expect, it } from 'vitest'
 import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { inProcessWorker } from '../../../worker-threads/in-process-worker.test-fixture'
-import type { OrcaJournalSqliteRequest } from './loft-journal-sqlite-protocol'
-import { OrcaJournalSqliteWorkerClient } from './session-scanner-loft-journal-worker'
+import type { LoftJournalSqliteRequest } from './loft-journal-sqlite-protocol'
+import { LoftJournalSqliteWorkerClient } from './session-scanner-loft-journal-worker'
 
 const dbPath = '/state/orca-journal.sqlite'
 
 async function discoverIssues(
-  workerFactory: ConstructorParameters<typeof OrcaJournalSqliteWorkerClient>[0]['workerFactory']
+  workerFactory: ConstructorParameters<typeof LoftJournalSqliteWorkerClient>[0]['workerFactory']
 ): Promise<AiVaultScanIssue[]> {
-  const client = new OrcaJournalSqliteWorkerClient({ workerFactory, log: () => {} })
+  const client = new LoftJournalSqliteWorkerClient({ workerFactory, log: () => {} })
   const issues: AiVaultScanIssue[] = []
   try {
     expect(await client.discover({ dbPath, issues })).toEqual([])
@@ -36,7 +36,7 @@ it('reports a journal worker that cannot start under the Orca journal code, scop
 
 it('reports a failed journal discover under the Orca journal code with the verbatim detail', async () => {
   const issues = await discoverIssues(
-    inProcessWorker((request: OrcaJournalSqliteRequest) => ({
+    inProcessWorker((request: LoftJournalSqliteRequest) => ({
       id: request.id,
       ok: true,
       kind: 'orcaJournalParse',

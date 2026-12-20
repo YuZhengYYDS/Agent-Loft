@@ -1,86 +1,86 @@
-import { orcadRemoteBaseDir } from '../install/loftd-remote-windows-node'
+import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 import { randomUUID } from 'node:crypto'
-import type { OrcadRollbackOptions, OrcadRollbackResult } from '../install/loftd-remote-rollback'
+import type { LoftdRollbackOptions, LoftdRollbackResult } from '../install/loftd-remote-rollback'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { withRolledBackVersion } from '../activation/loftd-activation-record'
-import { writeOrcadActivationRecord } from '../activation/loftd-activation-record-store'
-import { launchAndJudgeOrcadSlot } from '../activation/loftd-candidate-launch-verdict'
-import { assessOrcadRollback } from './loftd-rollback-safety'
+import { writeLoftdActivationRecord } from '../activation/loftd-activation-record-store'
+import { launchAndJudgeLoftdSlot } from '../activation/loftd-candidate-launch-verdict'
+import { assessLoftdRollback } from './loftd-rollback-safety'
 import { ORCAD_LOG_FILENAME } from '../install/loftd-remote-host-support'
 import {
-  captureOrcadStateSnapshotCommand,
-  orcadRollbackRescueDirName,
-  parseOrcadSnapshotCapture,
-  parseOrcadSnapshotPresence,
-  parseOrcadSnapshotRestore,
-  probeOrcadStateSnapshotCommand,
-  restoreOrcadStateSnapshotCommand
+  captureLoftdStateSnapshotCommand,
+  loftdRollbackRescueDirName,
+  parseLoftdSnapshotCapture,
+  parseLoftdSnapshotPresence,
+  parseLoftdSnapshotRestore,
+  probeLoftdStateSnapshotCommand,
+  restoreLoftdStateSnapshotCommand
 } from '../host-state/loftd-state-snapshot'
 import {
   newestStateMtimeCommand,
   parseNewestStateMtimeSeconds
 } from '../host-state/loftd-state-newest-mtime'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadActivationLockControl } from '../activation/loftd-activation-lock'
+import type { LoftdActivationLockControl } from '../activation/loftd-activation-lock'
 import {
   rollbackStartingState,
-  type OrcadRollbackTransaction
+  type LoftdRollbackTransaction
 } from '../activation/loftd-activation-transaction'
 import {
-  createOrcadRollbackTransaction,
-  withOrcadRollbackPhase,
-  withOrcadRollbackRescue
+  createLoftdRollbackTransaction,
+  withLoftdRollbackPhase,
+  withLoftdRollbackRescue
 } from '../activation/loftd-activation-transaction-transitions'
-import { writeOrcadActivationTransaction } from '../activation/loftd-activation-transaction-store'
+import { writeLoftdActivationTransaction } from '../activation/loftd-activation-transaction-store'
 import {
   ROLLBACK_STALE_COUNT,
   rollbackLiveChatRefusal,
   rollbackRecountRefusal
 } from './loftd-rollback-admission'
-import { createOrcadManagedStopRequest } from './loftd-managed-remote-stop'
+import { createLoftdManagedStopRequest } from './loftd-managed-remote-stop'
 import { runFencedStop } from '../activation/loftd-fenced-stop'
-import { execOrcadRemoteOr, withoutAbortSignal } from '../install/loftd-remote-runtime-control'
-import { execOrcadStateMutationOr } from '../host-state/loftd-state-mutation-exec'
+import { execLoftdRemoteOr, withoutAbortSignal } from '../install/loftd-remote-runtime-control'
+import { execLoftdStateMutationOr } from '../host-state/loftd-state-mutation-exec'
 import {
-  orcadSlotDir,
-  resolveOrcadSlotIdentity,
-  type OrcadSlotIdentity
+  loftdSlotDir,
+  resolveLoftdSlotIdentity,
+  type LoftdSlotIdentity
 } from '../activation/loftd-recovery-slot'
-import { orcadSnapshotPath } from '../activation/loftd-incumbent-recovery'
+import { loftdSnapshotPath } from '../activation/loftd-incumbent-recovery'
 import {
   putTransactionIncumbentBack,
   restoreAfterRejectedCandidate
 } from '../activation/loftd-transaction-incumbent'
 import {
-  readOrcadRollbackBarrierTarget,
+  readLoftdRollbackBarrierTarget,
   rollbackBarrierRefusal,
   stopIncumbentBehindTerminalBarrier
 } from './loftd-rollback-terminal-barrier'
-import { withOrcadLogTail } from '../install/loftd-remote-log-tail'
+import { withLoftdLogTail } from '../install/loftd-remote-log-tail'
 import { errorMessage } from '../../../shared/errors/error-message'
 
-async function stateWritesSinceActivation(options: OrcadRollbackOptions): Promise<boolean | null> {
+async function stateWritesSinceActivation(options: LoftdRollbackOptions): Promise<boolean | null> {
   const activatedAtSeconds = Math.floor(Date.parse(options.record.activatedAt ?? '') / 1000)
   if (!Number.isFinite(activatedAtSeconds)) {
     return null
   }
   const newest = parseNewestStateMtimeSeconds(
-    await execOrcadRemoteOr(
+    await execLoftdRemoteOr(
       options,
       newestStateMtimeCommand(
         options.host,
         options.userDataDir,
-        orcadRemoteBaseDir(options.host, options.remoteHome)
+        loftdRemoteBaseDir(options.host, options.remoteHome)
       )
     )
   )
   return newest === null ? null : newest >= activatedAtSeconds
 }
 
-export async function rollbackOrcadLocked(
-  options: OrcadRollbackOptions,
-  lock: OrcadActivationLockControl
-): Promise<OrcadRollbackResult> {
+export async function rollbackLoftdLocked(
+  options: LoftdRollbackOptions,
+  lock: LoftdActivationLockControl
+): Promise<LoftdRollbackResult> {
   const liveChats = rollbackLiveChatRefusal(options.census)
   if (liveChats) {
     return liveChats
@@ -88,18 +88,18 @@ export async function rollbackOrcadLocked(
   const now = options.now ?? ((): Date => new Date())
   const snapshot = options.record.snapshot
   const presence = snapshot
-    ? parseOrcadSnapshotPresence(
-        await execOrcadRemoteOr(
+    ? parseLoftdSnapshotPresence(
+        await execLoftdRemoteOr(
           options,
-          probeOrcadStateSnapshotCommand(
+          probeLoftdStateSnapshotCommand(
             options.host,
-            orcadSnapshotPath(options, snapshot.dirName),
-            orcadRemoteBaseDir(options.host, options.remoteHome)
+            loftdSnapshotPath(options, snapshot.dirName),
+            loftdRemoteBaseDir(options.host, options.remoteHome)
           )
         )
       )
     : 'absent'
-  const safety = assessOrcadRollback({
+  const safety = assessLoftdRollback({
     record: options.record,
     snapshotPresent: presence === 'unverifiable' ? null : presence === 'present',
     census: options.census,
@@ -116,9 +116,9 @@ export async function rollbackOrcadLocked(
       reason: 'No orcad version is active on this host, so there is nothing to roll back from.'
     }
   }
-  let incumbent: OrcadSlotIdentity
+  let incumbent: LoftdSlotIdentity
   try {
-    incumbent = await resolveOrcadSlotIdentity(options, options.record.active)
+    incumbent = await resolveLoftdSlotIdentity(options, options.record.active)
   } catch (error) {
     if (isUnconfirmedSshCommandTermination(error)) {
       throw error
@@ -130,18 +130,18 @@ export async function rollbackOrcadLocked(
     }
   }
 
-  const barrierTarget = await readOrcadRollbackBarrierTarget(options, incumbent.version)
+  const barrierTarget = await readLoftdRollbackBarrierTarget(options, incumbent.version)
   if (barrierTarget.state === 'refused') {
     return { outcome: 'refused', code: barrierTarget.code, reason: barrierTarget.reason }
   }
   const startedAt = now()
-  let transaction: OrcadRollbackTransaction = createOrcadRollbackTransaction({
+  let transaction: LoftdRollbackTransaction = createLoftdRollbackTransaction({
     transactionId: randomUUID(),
     incumbentVersion: incumbent.version,
     targetVersion: safety.target,
     recordBefore: options.record,
     recordAfter: withRolledBackVersion(options.record, startedAt),
-    rescueDirName: orcadRollbackRescueDirName(incumbent.version, startedAt.getTime()),
+    rescueDirName: loftdRollbackRescueDirName(incumbent.version, startedAt.getTime()),
     now: startedAt
   })
   const fenced = await runFencedStop({
@@ -155,14 +155,14 @@ export async function rollbackOrcadLocked(
         lock.retainOnError()
         transaction = {
           ...transaction,
-          stopRequest: createOrcadManagedStopRequest(
+          stopRequest: createLoftdManagedStopRequest(
             barrierTarget.context,
             transaction.transactionId,
             deadline
           )
         }
       }
-      return writeOrcadActivationTransaction(options, transaction)
+      return writeLoftdActivationTransaction(options, transaction)
     },
     stale: () => ROLLBACK_STALE_COUNT,
     stop: (stillFenced) => {
@@ -173,7 +173,7 @@ export async function rollbackOrcadLocked(
       return stopIncumbentBehindTerminalBarrier(
         options,
         transaction.stopRequest ??
-          createOrcadManagedStopRequest(barrierTarget.context, transaction.transactionId),
+          createLoftdManagedStopRequest(barrierTarget.context, transaction.transactionId),
         stillFenced
       )
     },
@@ -193,17 +193,17 @@ export async function rollbackOrcadLocked(
       : ''
     return { outcome: blocked.outcome, code: blocked.code, reason: blocked.reason + recovered }
   }
-  transaction = withOrcadRollbackPhase(transaction, 'incumbent-stopped', now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLoftdRollbackPhase(transaction, 'incumbent-stopped', now())
+  await writeLoftdActivationTransaction(options, transaction)
 
-  const rescue = parseOrcadSnapshotCapture(
-    await execOrcadStateMutationOr(
+  const rescue = parseLoftdSnapshotCapture(
+    await execLoftdStateMutationOr(
       options,
-      captureOrcadStateSnapshotCommand(
+      captureLoftdStateSnapshotCommand(
         options.host,
         options.userDataDir,
-        orcadSnapshotPath(options, transaction.rescue.dirName),
-        orcadRemoteBaseDir(options.host, options.remoteHome)
+        loftdSnapshotPath(options, transaction.rescue.dirName),
+        loftdRemoteBaseDir(options.host, options.remoteHome)
       )
     )
   )
@@ -217,18 +217,18 @@ export async function rollbackOrcadLocked(
         `not replaced. ${recovered}`
     }
   }
-  transaction = withOrcadRollbackRescue(transaction, rescue, now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLoftdRollbackRescue(transaction, rescue, now())
+  await writeLoftdActivationTransaction(options, transaction)
 
   // Restore before launching: older builds must never load newer state.
-  const restored = parseOrcadSnapshotRestore(
-    await execOrcadStateMutationOr(
+  const restored = parseLoftdSnapshotRestore(
+    await execLoftdStateMutationOr(
       options,
-      restoreOrcadStateSnapshotCommand(
+      restoreLoftdStateSnapshotCommand(
         options.host,
         options.userDataDir,
-        orcadSnapshotPath(options, snapshot.dirName),
-        orcadRemoteBaseDir(options.host, options.remoteHome)
+        loftdSnapshotPath(options, snapshot.dirName),
+        loftdRemoteBaseDir(options.host, options.remoteHome)
       )
     )
   )
@@ -240,11 +240,11 @@ export async function rollbackOrcadLocked(
       reason: `The pre-activation snapshot could not be restored (${restored}). ${recovered}`
     }
   }
-  transaction = withOrcadRollbackPhase(transaction, 'rollback-state-restored', now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLoftdRollbackPhase(transaction, 'rollback-state-restored', now())
+  await writeLoftdActivationTransaction(options, transaction)
 
-  const targetDir = orcadSlotDir(options, safety.target)
-  const { verdict, launchError } = await launchAndJudgeOrcadSlot(options, {
+  const targetDir = loftdSlotDir(options, safety.target)
+  const { verdict, launchError } = await launchAndJudgeLoftdSlot(options, {
     remoteInstallDir: targetDir,
     fullVersion: safety.target,
     buildHash: options.targetBuildHash
@@ -265,7 +265,7 @@ export async function rollbackOrcadLocked(
     return {
       outcome: 'failed',
       code: launchError === undefined ? verdict.code : 'orcad_rollback_target_launch_failed',
-      reason: await withOrcadLogTail(
+      reason: await withLoftdLogTail(
         options,
         targetDir,
         `The rollback target ${safety.target} did not come up healthy: ${reason} ${recovered} ` +
@@ -275,9 +275,9 @@ export async function rollbackOrcadLocked(
   }
 
   // Until target readiness is proven, active must still identify the recoverable incumbent.
-  transaction = withOrcadRollbackPhase(transaction, 'target-ready', now())
-  await writeOrcadActivationTransaction(options, transaction)
-  await writeOrcadActivationRecord(options, transaction.recordAfter)
+  transaction = withLoftdRollbackPhase(transaction, 'target-ready', now())
+  await writeLoftdActivationTransaction(options, transaction)
+  await writeLoftdActivationRecord(options, transaction.recordAfter)
   return {
     outcome: 'rolled-back',
     target: safety.target,
@@ -288,15 +288,15 @@ export async function rollbackOrcadLocked(
 
 type RestoreState = Parameters<typeof putTransactionIncumbentBack>[2]['restoreState']
 
-function rescueVerdict(transaction: OrcadRollbackTransaction): RestoreState {
+function rescueVerdict(transaction: LoftdRollbackTransaction): RestoreState {
   return transaction.rescue.state === 'pending' ? null : transaction.rescue
 }
 
 async function putIncumbentBack(
-  options: OrcadRollbackOptions,
-  lock: OrcadActivationLockControl,
-  transaction: OrcadRollbackTransaction,
-  incumbent: OrcadSlotIdentity
+  options: LoftdRollbackOptions,
+  lock: LoftdActivationLockControl,
+  transaction: LoftdRollbackTransaction,
+  incumbent: LoftdSlotIdentity
 ): Promise<string> {
   const failure = await putTransactionIncumbentBack(options, lock, {
     transactionStartedAt: transaction.startedAt,

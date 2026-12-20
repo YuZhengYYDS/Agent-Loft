@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   ORCAD_CLI_ENTRY_FILENAME,
-  ORCAD_WINDOWS_CLI_LAUNCHER_FILENAME
+  LOFTD_WINDOWS_CLI_LAUNCHER_FILENAME
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { nodeFileContentsEqual } from '../../../shared/file-content/node-file-content-equality'
 import { buildUnixCliLauncher } from '../../cli/launchers/cli-dev-launcher'
@@ -12,23 +12,23 @@ import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
 import { isBunAotExecutable } from '../../../shared/runtime/bun-compiled-executable'
 import {
   isBunCompiledExecutable,
-  resolveOrcadInstallRoot,
+  resolveLoftdInstallRoot,
   resolveUserDataPath
 } from '../host-runtime/loftd-app-paths'
 
 // The native Windows launcher selects server mode when this sibling config exists.
-export const ORCAD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME = 'orca-launcher.cfg'
+export const LOFTD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME = 'orca-launcher.cfg'
 const RETIRED_LAUNCHER_SUFFIX = '.retired'
 
 let launcherPath: string | null = null
 
-export function getOrcadCliLauncherPath(): string | null {
+export function getLoftdCliLauncherPath(): string | null {
   return launcherPath
 }
 
-export async function prepareOrcadCliLauncher(): Promise<void> {
+export async function prepareLoftdCliLauncher(): Promise<void> {
   launcherPath = null
-  const installRoot = resolveOrcadInstallRoot()
+  const installRoot = resolveLoftdInstallRoot()
   const entry = join(installRoot, ...ORCAD_CLI_ENTRY_FILENAME.split('/'))
   const aotRuntime = isBunAotExecutable()
   // Older slots and source-only runs may lack the CLI (AOT binaries compile the CLI internally).
@@ -85,7 +85,7 @@ async function prepareWindowsLauncher(
   userDataPath: string,
   binDir: string
 ): Promise<string | null> {
-  const source = join(installRoot, ...ORCAD_WINDOWS_CLI_LAUNCHER_FILENAME.split('/'))
+  const source = join(installRoot, ...LOFTD_WINDOWS_CLI_LAUNCHER_FILENAME.split('/'))
   if (!existsSync(source)) {
     return null
   }
@@ -102,7 +102,7 @@ async function prepareWindowsLauncher(
       writeFileAtomically(path, binary)
     }
   }
-  const configPath = join(binDir, ORCAD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME)
+  const configPath = join(binDir, LOFTD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME)
   const config = buildWindowsCliLauncherConfig(
     process.execPath,
     entry,

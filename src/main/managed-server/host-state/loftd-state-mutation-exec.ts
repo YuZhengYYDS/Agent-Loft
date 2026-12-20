@@ -4,15 +4,15 @@ import {
   ORCAD_STATE_MUTATION_BUSY,
   ORCAD_STATE_MUTATION_DEADLINE
 } from './loftd-state-snapshot-members'
-import type { OrcadRemoteExecTarget } from '../install/loftd-remote-runtime-control'
+import type { LoftdRemoteExecTarget } from '../install/loftd-remote-runtime-control'
 import {
   execCommand,
   isUnconfirmedSshCommandTermination
 } from '../../ssh/remote-exec/remote-exec-command'
-import { isOrcadFenceLost, OrcadFenceLostError } from '../activation/loftd-activation-fence-scope'
+import { isLoftdFenceLost, LoftdFenceLostError } from '../activation/loftd-activation-fence-scope'
 
 // Let the host deadline kill workload before client observation times out.
-export const ORCAD_STATE_MUTATION_CLIENT_TIMEOUT_MS =
+export const LOFTD_STATE_MUTATION_CLIENT_TIMEOUT_MS =
   (ORCAD_STATE_MUTATION_DEADLINE_SECONDS + 60) * 1000
 
 function unconfirmed(error: Error): Error & { sshChannelCloseConfirmed: false } {
@@ -20,22 +20,22 @@ function unconfirmed(error: Error): Error & { sshChannelCloseConfirmed: false } 
 }
 
 /** Do not abort observation: caller cancellation cannot stop host-side mutation. */
-export async function execOrcadStateMutation(
-  target: OrcadRemoteExecTarget,
+export async function execLoftdStateMutation(
+  target: LoftdRemoteExecTarget,
   command: string
 ): Promise<string> {
   let output: string
   try {
     output = await execCommand(target.conn, command, {
       wrapCommand: target.host.commandDialect !== 'powershell',
-      timeoutMs: ORCAD_STATE_MUTATION_CLIENT_TIMEOUT_MS
+      timeoutMs: LOFTD_STATE_MUTATION_CLIENT_TIMEOUT_MS
     })
   } catch (error) {
     // Channel termination flags uncertainty; exit-status errors prove completion.
     if (error instanceof Error && 'sshChannelCloseConfirmed' in error) {
       throw unconfirmed(error)
     }
-    throw isOrcadFenceLost(error) ? new OrcadFenceLostError() : error
+    throw isLoftdFenceLost(error) ? new LoftdFenceLostError() : error
   }
   const verdict = output.trim().split('\n').pop()?.trim()
   if (verdict === ORCAD_STATE_MUTATION_BUSY) {
@@ -55,14 +55,14 @@ export async function execOrcadStateMutation(
 }
 
 /** Fall back only for finished failures; unconfirmed mutation remains fenced. */
-export function execOrcadStateMutationOr(
-  target: OrcadRemoteExecTarget,
+export function execLoftdStateMutationOr(
+  target: LoftdRemoteExecTarget,
   command: string,
   fallback = ''
 ): Promise<string> {
-  return execOrcadStateMutation(target, command).catch((error: unknown) => {
+  return execLoftdStateMutation(target, command).catch((error: unknown) => {
     // Lost ownership is a refusal, never a capture failure eligible for fallback.
-    if (isUnconfirmedSshCommandTermination(error) || error instanceof OrcadFenceLostError) {
+    if (isUnconfirmedSshCommandTermination(error) || error instanceof LoftdFenceLostError) {
       throw error
     }
     return fallback

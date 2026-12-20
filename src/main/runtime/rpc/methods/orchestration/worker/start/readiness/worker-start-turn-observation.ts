@@ -1,6 +1,6 @@
 import { AGENT_PROMPT_EFFECT_TIMEOUT_MS } from '../../../../../../../../shared/orchestration/orchestration-timing-budgets'
 import type { RuntimeTerminalPromptDelivery } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 
 /** Observed/permission prove live input handling; unsupported keeps accepted-write evidence.
@@ -34,7 +34,7 @@ function classifyPromptDelivery(prompt: RuntimeTerminalPromptDelivery): WorkerTu
 
 /** Reuse terminal.send's lifecycle/hook observer, never output bytes; client grace already includes AGENT_PROMPT_EFFECT_TIMEOUT_MS. */
 export async function observeWorkerTurnStart(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   db?: OrchestrationDb
   dispatchId?: string
   terminalHandle: string

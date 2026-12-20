@@ -3,7 +3,7 @@ import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { readBoundedLockFile } from './loftd-instance-lock-reclaim'
 import { LEGACY_LOFTD_LOCK_ROLE } from '../../../shared/legacy/orca-persisted-names'
 
-const OrcadLockRecordSchema = lazyZodSchema(() =>
+const LoftdLockRecordSchema = lazyZodSchema(() =>
   z.object({
     pid: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
     /** Null means PID alone supplies the weaker fence. */
@@ -26,22 +26,22 @@ const OrcadLockRecordSchema = lazyZodSchema(() =>
   })
 )
 
-export type OrcadLockRecord = z.infer<typeof OrcadLockRecordSchema>
+export type LoftdLockRecord = z.infer<typeof LoftdLockRecordSchema>
 
 /** Unreadable/malformed/oversized/absent returns null; this does not prove the lock is free. */
-export function readOrcadInstanceLockRecord(path: string): OrcadLockRecord | null {
-  return parseOrcadInstanceLockRecord(readBoundedLockFile(path) ?? '')
+export function readLoftdInstanceLockRecord(path: string): LoftdLockRecord | null {
+  return parseLoftdInstanceLockRecord(readBoundedLockFile(path) ?? '')
 }
 
-export function parseOrcadInstanceLockRecord(content: string): OrcadLockRecord | null {
+export function parseLoftdInstanceLockRecord(content: string): LoftdLockRecord | null {
   try {
-    const result = OrcadLockRecordSchema.safeParse(JSON.parse(content))
+    const result = LoftdLockRecordSchema.safeParse(JSON.parse(content))
     return result.success ? result.data : null
   } catch {
     return null
   }
 }
 
-export function describeLockHolder(record: OrcadLockRecord): string {
+export function describeLockHolder(record: LoftdLockRecord): string {
   return record.role === 'desktop' ? 'The Orca desktop app' : 'Another orcad'
 }

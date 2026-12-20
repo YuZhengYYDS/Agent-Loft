@@ -29,7 +29,7 @@ import {
   sessionTabListName,
   type SessionTabListName
 } from '../../client/navigation/client-session-tab-selection'
-import { OrcaRuntimeWithRuntimeId } from '../../construction/runtime-identity-state'
+import { LoftRuntimeWithRuntimeId } from '../../construction/runtime-identity-state'
 import { getRuntimeBrowserPageRegistry } from '../../browser/client-pages/runtime-browser-page-registry'
 import {
   readerOfTabList,
@@ -50,12 +50,12 @@ import type { RuntimeMobileSessionProjectionHost } from '../../session-lifecycle
 import { projectTabsWithBotHomePins } from '../../session-lifecycle/projection/bot-home-pinned-projection'
 import { withTeammateTabListChangedAt } from '../../../persistence/loading-store/workspace-sessions/teammate-tab-list-stamp'
 import { TEAMMATE_HOMES_SESSION_PARTITION } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import type { OrcaRuntimeWithPruneMobileSessionTabGroupLayout as Projection } from '../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
-import type { OrcaRuntimeWithScheduleMobileSessionTabsChanged as Publication } from '../publication/session-tabs-change-publication'
+import type { LoftRuntimeWithPruneMobileSessionTabGroupLayout as Projection } from '../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
+import type { LoftRuntimeWithScheduleMobileSessionTabsChanged as Publication } from '../publication/session-tabs-change-publication'
 
 type OwnList = { person: TeammateTabListKey; worktreeId: string }
 
-export abstract class OrcaRuntimeWithPersonSessionTabs extends OrcaRuntimeWithRuntimeId {
+export abstract class LoftRuntimeWithPersonSessionTabs extends LoftRuntimeWithRuntimeId {
   /** Set by the RPC server once it starts (`OrcaRuntimeWithBots`). */
   declare botShareDevices: BotShareDevices | null
 

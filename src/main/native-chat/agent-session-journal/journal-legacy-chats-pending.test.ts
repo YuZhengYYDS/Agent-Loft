@@ -13,7 +13,7 @@ import {
 } from './database/journal-legacy-source-receipt'
 import {
   journalLegacySourcePending,
-  readOlderOrcaChatsPending
+  readOlderLoftChatsPending
 } from './journal-legacy-chats-pending'
 
 const copied: JournalLegacySourceReceipt = {
@@ -89,7 +89,7 @@ it('reads older Orca chats as pending only until a launch absorbs what that buil
   const { db: original } = openJournalDatabase(journalDatabasePath(stateDirectory))
   cleanup.push(() => original.close())
 
-  expect(await readOlderOrcaChatsPending(await launch(stateDirectory))).toBe(false)
+  expect(await readOlderLoftChatsPending(await launch(stateDirectory))).toBe(false)
 
   // A downgrade writes the original again; until a launch absorbs it, a missing chat may arrive.
   original
@@ -97,12 +97,12 @@ it('reads older Orca chats as pending only until a launch absorbs what that buil
     .run('older', JSON.stringify({ sessionId: 'older', lease: { sessionId: 'older' } }))
   original.pragma('wal_checkpoint(TRUNCATE)')
   const current = await launch(stateDirectory)
-  expect(await readOlderOrcaChatsPending(current)).toBe(false)
+  expect(await readOlderLoftChatsPending(current)).toBe(false)
   original
     .prepare('INSERT INTO agent_session_records VALUES(?,?)')
     .run('later', JSON.stringify({ sessionId: 'later', lease: { sessionId: 'later' } }))
   original.pragma('wal_checkpoint(TRUNCATE)')
-  expect(await readOlderOrcaChatsPending(current)).toBe(true)
+  expect(await readOlderLoftChatsPending(current)).toBe(true)
 
-  expect(await readOlderOrcaChatsPending(await launch(stateDirectory))).toBe(false)
+  expect(await readOlderLoftChatsPending(await launch(stateDirectory))).toBe(false)
 })

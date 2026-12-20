@@ -26,7 +26,7 @@ const REPO = {
 const UBUNTU_HOST = {
   id: 'wsl:ubuntu',
   name: 'Ubuntu',
-  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' }
+  loftdDeployment: { kind: 'wsl', distro: 'Ubuntu' }
 }
 
 beforeAll(async () => {

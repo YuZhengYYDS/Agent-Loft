@@ -144,7 +144,7 @@ export function loadWindowsNativeRegistry(): WindowsNativeRegistryModule {
   // always ships the binding, and a bare package lookup from it would walk up to a C:\node_modules
   // another local user can create.
   if (
-    (process.env.AGENT_LOFT_ORCAD_SLOT_BUNDLE ?? process.env.ORCA_ORCAD_SLOT_BUNDLE) === '1' ||
+    (process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE ?? process.env.ORCA_ORCAD_SLOT_BUNDLE) === '1' ||
     isBunCompiledExecutable()
   ) {
     throw new Error(`This orcad slot is missing ${ORCAD_WINDOWS_REGISTRY_FILENAME}; reinstall it`)

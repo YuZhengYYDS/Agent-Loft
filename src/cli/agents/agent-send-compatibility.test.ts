@@ -16,7 +16,7 @@ function acceptingHost(environmentSelector: string) {
       receipt: {
         v: 1,
         kind: 'chat',
-        orcaSessionId: SESSION,
+        loftSessionId: SESSION,
         requestId: '0d6f3f0e-6b0d-4b8e-9d4c-3f2a1b0c9d8e',
         delivery: 'admitted_queued',
         chat: {

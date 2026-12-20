@@ -3,7 +3,7 @@ import type { PersistedState } from '../../../../../shared/loft-profiles/persist
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import { sessionPartitions } from './loftd-source-workspace-session-fragments'
 
-export type OrcadMigrationSourceSessionInspection = {
+export type LoftdMigrationSourceSessionInspection = {
   ptyIds: Set<string>
   tabIds: Set<string>
 }
@@ -14,11 +14,11 @@ type SessionScope = {
   ownerMatches: (ownerKey: string, partitionHostId: string) => boolean
 }
 
-export function inspectOrcadMigrationSourceSessions(
+export function inspectLoftdMigrationSourceSessions(
   state: PersistedState,
   scope: SessionScope
-): OrcadMigrationSourceSessionInspection {
-  const result: OrcadMigrationSourceSessionInspection = {
+): LoftdMigrationSourceSessionInspection {
+  const result: LoftdMigrationSourceSessionInspection = {
     ptyIds: new Set(),
     tabIds: new Set()
   }
@@ -32,7 +32,7 @@ function inspectSession(
   session: WorkspaceSessionState,
   scope: SessionScope,
   partitionHostId: string,
-  result: OrcadMigrationSourceSessionInspection
+  result: LoftdMigrationSourceSessionInspection
 ): void {
   const sourceHostPartition = partitionHostId === scope.hostId
   const matchesOwner = (ownerKey: string): boolean =>

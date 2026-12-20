@@ -17,13 +17,13 @@ import type {
 import type { NativeChatSettledTurns } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import { structuredAgentTurnAnchors } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-membership'
 import { sayAgentSessionFailureTranslated } from '../notices/agent-session-failure-words-text'
-import { useNativeChatOrcaStopView } from '../notices/native-chat-loft-stop-context'
+import { useNativeChatLoftStopView } from '../notices/native-chat-loft-stop-context'
 
 /** While another saved account may take a usage-limit turn over, a divider under it says so, where
  *  "Moved to" lands next; hovering reads the limit and its reset. */
 export function NativeChatSwitchingAccountsLine({ agent }: { agent: string }) {
   const t = useTranslate()
-  const cut = useNativeChatOrcaStopView().usageLimitSwitchHold
+  const cut = useNativeChatLoftStopView().usageLimitSwitchHold
   if (!cut) {
     return null
   }
@@ -80,7 +80,7 @@ export function useNativeChatHeldSettledTurns(
   items: readonly AgentJournalRenderItem[] | undefined,
   submissions: readonly AgentJournalSubmission[] | undefined
 ): NativeChatSettledTurns | undefined {
-  const held = useNativeChatOrcaStopView().usageLimitSwitchHold?.turnItemId
+  const held = useNativeChatLoftStopView().usageLimitSwitchHold?.turnItemId
   // Anchors never read reply text, so a streaming reply keeps the memo.
   const rows = items ? rowsBesideStreamedText(items) : undefined
   return useMemo(() => {

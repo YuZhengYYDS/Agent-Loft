@@ -10,10 +10,10 @@ import type {
   ArtifactWriteRequest
 } from '../../shared/artifacts/artifacts'
 import { assertArtifactSharingAllowed } from '../../shared/artifacts/artifact-sharing-gate'
-import { ensureActiveOrcaProfile } from '../loft-profiles/profile-index-store'
-import { getOrcaCloudAuthConfig } from '../loft-profiles/cloud-auth/profile-cloud-auth-config'
+import { ensureActiveLoftProfile } from '../loft-profiles/profile-index-store'
+import { getLoftCloudAuthConfig } from '../loft-profiles/cloud-auth/profile-cloud-auth-config'
 import { prepareArtifactCloudUse } from '../loft-profiles/cloud-auth/profile-artifact-cloud-cleanup'
-import { runWithFreshOrcaCloudSession } from '../loft-profiles/cloud-session/profile-cloud-session-refresh'
+import { runWithFreshLoftCloudSession } from '../loft-profiles/cloud-session/profile-cloud-session-refresh'
 import {
   allowsArtifactCloudAuthOverride,
   resolveArtifactCloudApiUrl
@@ -25,9 +25,9 @@ import {
 } from './artifact-share-record-store'
 import { artifactRequest, artifactWriteBody } from './artifact-cloud-request'
 import { ArtifactPublisher } from './artifact-publisher'
-import { OrcaCloudRequestError } from '../loft-profiles/cloud-auth/profile-cloud-client'
+import { LoftCloudRequestError } from '../loft-profiles/cloud-auth/profile-cloud-client'
 import { isTeamFeatureBlocked } from '../loft-profiles/cloud-auth/active-team-capabilities'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/loft-profiles/loft-cloud-team-policy'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/loft-profiles/loft-cloud-team-policy'
 
 import {
   type ArtifactAuthContext,
@@ -51,7 +51,7 @@ async function deleteArtifactRequest(
     })
   } catch (error) {
     if (
-      !(error instanceof OrcaCloudRequestError) ||
+      !(error instanceof LoftCloudRequestError) ||
       error.statusCode !== 404 ||
       error.errorCode !== 'artifact_not_found'
     ) {
@@ -205,7 +205,7 @@ export class ArtifactCloudService {
     operation: (token: string, apiUrl: string, auth: ArtifactAuthContext) => Promise<T>
   ): Promise<ArtifactCloudOperation<T>> {
     const assertAllowed = (): void => {
-      if (isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)) {
+      if (isTeamFeatureBlocked(LOFT_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)) {
         throw new Error('Artifact sharing is turned off by your team.')
       }
       assertArtifactSharingAllowed(this.isSharingEnabled)
@@ -222,7 +222,7 @@ export class ArtifactCloudService {
     operation: (token: string, apiUrl: string, auth: ArtifactAuthContext) => Promise<T>
   ): Promise<ArtifactCloudOperation<T>> {
     const apiUrl = resolveArtifactCloudApiUrl(options.apiUrl)
-    const active = ensureActiveOrcaProfile(this.userDataPath)
+    const active = ensureActiveLoftProfile(this.userDataPath)
     prepareArtifactCloudUse(active.profile, this.userDataPath)
     // Outlives the 401 re-run below, so the whole operation gets one rate-limit wait.
     const rateLimitAllowance = createArtifactRateLimitAllowance()
@@ -247,11 +247,11 @@ export class ArtifactCloudService {
         value
       }
     }
-    const config = getOrcaCloudAuthConfig()
+    const config = getLoftCloudAuthConfig()
     if (!config.configured) {
       return { status: 'unconfigured', message: config.setupMessage }
     }
-    const result = await runWithFreshOrcaCloudSession(
+    const result = await runWithFreshLoftCloudSession(
       config.config,
       active,
       this.userDataPath,

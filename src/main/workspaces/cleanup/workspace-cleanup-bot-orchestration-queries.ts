@@ -1,7 +1,7 @@
 // Strictly indexed SQL queries on orchestration.sqlite for workspace cleanup bot holds.
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId
 } from '../../../shared/agent-session/identity/loft-session-address'
 import type { OrchestrationDbConnection } from '../../runtime/orchestration/db/orchestration-db'
 import type { WorkerDispatchState } from '../../runtime/orchestration/db/orchestration-records'
@@ -267,8 +267,8 @@ function collectSenderHandles(
     if (meta?.assignee_handle) {
       handles.add(meta.assignee_handle)
     }
-    if (meta?.assignee_loft_session_id && isOrcaSessionId(meta.assignee_loft_session_id)) {
-      handles.add(formatOrcaSessionAddress(meta.assignee_loft_session_id))
+    if (meta?.assignee_loft_session_id && isLoftSessionId(meta.assignee_loft_session_id)) {
+      handles.add(formatLoftSessionAddress(meta.assignee_loft_session_id))
     }
   }
   for (const row of [...localDispatches, ...remoteAttachments]) {

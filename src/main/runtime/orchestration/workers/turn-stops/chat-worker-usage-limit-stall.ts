@@ -96,7 +96,7 @@ export class ChatWorkerUsageLimitStalls implements UsageLimitStallTimers {
   }
 
   reported = (dispatchId: string, facts: Record<string, unknown> | undefined): void => {
-    if (facts?.orcaContinues === true) {
+    if (facts?.loftContinues === true) {
       this.arm(dispatchId)
     }
   }

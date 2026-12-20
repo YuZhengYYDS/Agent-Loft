@@ -1,13 +1,13 @@
-export type OrcaWorkspaceLayout = {
+export type LoftWorkspaceLayout = {
   path: string
   nestWorkspaces: boolean
 }
 
-export function normalizeWorkspaceDirHistory(value: unknown): OrcaWorkspaceLayout[] {
-  return Array.isArray(value) ? value.filter(isOrcaWorkspaceLayout) : []
+export function normalizeWorkspaceDirHistory(value: unknown): LoftWorkspaceLayout[] {
+  return Array.isArray(value) ? value.filter(isLoftWorkspaceLayout) : []
 }
 
-function isOrcaWorkspaceLayout(value: unknown): value is OrcaWorkspaceLayout {
+function isLoftWorkspaceLayout(value: unknown): value is LoftWorkspaceLayout {
   return (
     typeof value === 'object' &&
     value !== null &&

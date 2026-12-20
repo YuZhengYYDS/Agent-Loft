@@ -25,7 +25,7 @@ import type { AppApi, E2EApi, PlatformApi } from './api/app-api'
 import type { AutomationsApi } from './api/automations/automation-api'
 import type { BrowserApi } from './api/browser/browser-api'
 import type { CliApi } from './api/cli-install/cli-install-api'
-import type { OrcaUninstallApi } from './api/loft-uninstall/loft-uninstall-api'
+import type { LoftUninstallApi } from './api/loft-uninstall/loft-uninstall-api'
 import type { CrashReportsApi, FeedbackApi } from './api/diagnostics/crash-report-api'
 import type { DashboardApi, TerminalPreviewApi } from './api/window-ui/dashboard-api'
 import type { DocPreviewApi } from './api/document-preview/doc-preview-api'
@@ -44,7 +44,7 @@ import type { LinearApi } from './api/work-items/linear-api'
 import type { MobileApi } from './api/mobile/mobile-api'
 import type { NativeChatApi } from './api/native-chat/native-chat-api'
 import type { OnboardingApi, StarNagApi } from './api/onboarding/onboarding-api'
-import type { OrcaProfileApi } from './api/profiles/loft-profile-api'
+import type { LoftProfileApi } from './api/profiles/loft-profile-api'
 import type {
   ComputerUsePermissionsApi,
   DeveloperPermissionsApi,
@@ -107,7 +107,7 @@ type Merged<T> = { [K in keyof T]: T[K] }
 
 export type PreloadApi = {
   app: AppApi
-  orcaProfiles: OrcaProfileApi
+  orcaProfiles: LoftProfileApi
   platform: PlatformApi
   e2e: E2EApi
   repos: RepositoryApi
@@ -147,7 +147,7 @@ export type PreloadApi = {
   /** Absent from the web client, whose host's own window moves the host's terminals. */
   antigravityAccounts?: AntigravityAccountsApi
   cli: CliApi
-  orcaUninstall: OrcaUninstallApi
+  loftUninstall: LoftUninstallApi
   codexConfigSync: CodexConfigSyncApi
   preflight: PreflightApi
   notifications: NotificationsApi

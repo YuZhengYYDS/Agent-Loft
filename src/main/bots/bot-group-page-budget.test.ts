@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { REMOTE_RUNTIME_MAX_OUTBOUND_JSON_BYTES } from '../../shared/remote-runtime/remote-runtime-memory-limits'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import { readBotGroup } from './bot-group-delivery'
 import { runtimeBotGroups } from './bot-group-runtime'
 
@@ -31,7 +31,7 @@ function roomWithPosts(texts: readonly string[]) {
     notifyBotGroupsChanged: () => {}
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the read uses only the stubbed store and bot ports.
-  const groups = runtimeBotGroups(runtime as unknown as OrcaRuntimeService)
+  const groups = runtimeBotGroups(runtime as unknown as LoftRuntimeService)
   groups.store.put({
     id: 'room-1',
     name: 'Release',

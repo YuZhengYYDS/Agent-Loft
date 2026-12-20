@@ -2,10 +2,10 @@ import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree
 import { listWorkerRestartOffers } from '../db/worker-dispatch/worker-restart-resume'
 import type { LegacyWorkerTerminalRecoveryPlan } from './release/orchestration-legacy-worker-terminal-recovery'
 import type { LegacyWorkerTerminalRecoveryResult } from './structured-sessions/runtime-legacy-worker-terminal-recovery-types'
-import type { OrcaRuntimeWithAgentPromptRequestCorrelation as PromptCorrelation } from '../../terminal/input/loft-runtime-agent-prompt-request-correlation'
+import type { LoftRuntimeWithAgentPromptRequestCorrelation as PromptCorrelation } from '../../terminal/input/loft-runtime-agent-prompt-request-correlation'
 import { RuntimeWorkspaceSessionFlush } from '../../workspaces/session-hosts/runtime-workspace-session-flush'
 import { StartupWorkerAuthorityRestore } from './startup-worker-authority-restore'
-import type { OrcaRuntimeWithGetStructuredAgentSessionCreateSupport as StructuredSessionStartup } from '../../session-tabs/chat/structured-session-create-support'
+import type { LoftRuntimeWithGetStructuredAgentSessionCreateSupport as StructuredSessionStartup } from '../../session-tabs/chat/structured-session-create-support'
 import {
   StructuredAgentSessionLaunchContinuationOnce,
   structuredAgentSessionLaunchContinuationDeps
@@ -18,8 +18,8 @@ import {
 import { reconsiderRestAfterWait } from '../workers/turn-stops/worker-presence-report'
 import type { TerminalWorkerTurnStops } from '../workers/turn-stops/terminal-worker-turn-stops'
 import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
-import { isOrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
-import { canonicalOrcaSessionId } from '../addressing/session-lineage/canonical-loft-session-id'
+import { isLoftSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
+import { canonicalLoftSessionId } from '../addressing/session-lineage/canonical-loft-session-id'
 import { settleRestartCutStart } from '../workers/turn-stops/awaiting-worker-start-report'
 import {
   observeUnconfirmedWorkerStart,
@@ -183,7 +183,7 @@ export abstract class LegacyWorkerRuntimeRecovery extends RuntimeWorkspaceSessio
               // With the setting off a cut waits for its person; only a dismissal tells a coordinator.
               cutByLastRun: automatic ? cutByLastRun : new Set(),
               lineageRoot: (sessionId) =>
-                isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId,
+                isLoftSessionId(sessionId) ? canonicalLoftSessionId(sessionId) : sessionId,
               open: (sessionId) => host.revealSession(sessionId).catch(() => null),
               lastOutput: (sessionId) => host.readStatusSummary(sessionId)?.lastAssistantMessage,
               offeredCuts: () => host.restartResume.offeredCuts(),

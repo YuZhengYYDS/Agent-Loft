@@ -6,8 +6,8 @@ import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ORCA_AGENT_SESSION_ID_ENV,
-  ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
-  ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV
+  LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV,
+  LOFT_SHARED_TOOL_PROCESS_PROVIDER_ENV
 } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { ProviderProcessExit } from '../../provider-process/managed-provider-process'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
@@ -184,7 +184,7 @@ describe('AcpSharedServerPool', () => {
         env: {
           HOME: home,
           [ORCA_AGENT_SESSION_ID_ENV]: 'chat-1',
-          [ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]: 'tok-1'
+          [LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV]: 'tok-1'
         }
       },
       options: { concurrentPrompts: true }
@@ -198,7 +198,7 @@ describe('AcpSharedServerPool', () => {
         env: {
           HOME: home,
           [ORCA_AGENT_SESSION_ID_ENV]: 'chat-2',
-          [ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]: 'tok-2'
+          [LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV]: 'tok-2'
         }
       },
       options: { concurrentPrompts: true }
@@ -209,7 +209,7 @@ describe('AcpSharedServerPool', () => {
     expect(lease1.pid).toBe(lease2.pid)
     expect(spawned[0]!.launch.cwd).toBe(home)
     expect(spawned[0]!.launch.env).not.toHaveProperty(ORCA_AGENT_SESSION_ID_ENV)
-    expect(spawned[0]!.launch.env).not.toHaveProperty(ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV)
+    expect(spawned[0]!.launch.env).not.toHaveProperty(LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV)
 
     const seen1: string[] = []
     const seen2: string[] = []
@@ -402,7 +402,7 @@ describe('AcpSharedServerPool', () => {
 
     expect(second.key).toBe(first.key)
     expect(second.launch.args).toEqual(['acp', '--gemini-dir', geminiDir])
-    expect(second.launch.env?.[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]).toBe('antigravity')
+    expect(second.launch.env?.[LOFT_SHARED_TOOL_PROCESS_PROVIDER_ENV]).toBe('antigravity')
 
     // Relative --log-file paths resolve against the chat's workspace cwd, not the shared server's $HOME.
     const worktree = join(home, 'wt-1')

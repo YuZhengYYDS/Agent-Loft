@@ -9,8 +9,8 @@ import type {
   WorkerThreadFactory
 } from '../../worker-threads/worker-thread-transport'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId
+  isLoftSessionId,
+  type LoftSessionId
 } from '../../../shared/agent-session/identity/loft-session-address'
 import type { AgentProviderKey } from './agent-provider-key'
 import { isRecord } from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
@@ -29,20 +29,20 @@ const OPERATION_TIMEOUT_MS = 10_000
 const IDLE_TEARDOWN_MS = 60_000
 
 /** `undefined`: the worker could not answer (spawn, open, lock, timeout); never a settled miss. */
-export type AgentIdentityLookup = { id: OrcaSessionId | null } | undefined
+export type AgentIdentityLookup = { id: LoftSessionId | null } | undefined
 
 export type AgentIdentityClient = {
   identify(path: string, key: AgentProviderKey): Promise<AgentIdentityLookup>
-  has(path: string, orcaSessionId: string): Promise<boolean | undefined>
+  has(path: string, loftSessionId: string): Promise<boolean | undefined>
   /** `{ key: null }`: this host never linked `orcaSessionId`; undefined: no answer now. */
   providerKeyOf(
     path: string,
-    orcaSessionId: string
+    loftSessionId: string
   ): Promise<{ key: AgentProviderKey | null } | ReverseLookupUnavailable | undefined>
   idsOfProviderSession(
     path: string,
     providerSessionId: string
-  ): Promise<OrcaSessionId[] | ReverseLookupUnavailable | undefined>
+  ): Promise<LoftSessionId[] | ReverseLookupUnavailable | undefined>
   /** Terminated but not yet exited: a replacement must wait for `retired()`. */
   readonly isRetiring: boolean
   retired(): Promise<void>
@@ -85,19 +85,19 @@ export class AgentIdentityWorkerClient implements AgentIdentityClient {
     if (value === null) {
       return { id: null }
     }
-    return typeof value === 'string' && isOrcaSessionId(value) ? { id: value } : undefined
+    return typeof value === 'string' && isLoftSessionId(value) ? { id: value } : undefined
   }
 
-  async has(path: string, orcaSessionId: string): Promise<boolean | undefined> {
-    const value = await this.request((id) => ({ id, kind: 'has', path, orcaSessionId }))
+  async has(path: string, loftSessionId: string): Promise<boolean | undefined> {
+    const value = await this.request((id) => ({ id, kind: 'has', path, loftSessionId }))
     return typeof value === 'boolean' ? value : undefined
   }
 
   async providerKeyOf(
     path: string,
-    orcaSessionId: string
+    loftSessionId: string
   ): Promise<{ key: AgentProviderKey | null } | ReverseLookupUnavailable | undefined> {
-    const value = await this.request((id) => ({ id, kind: 'providerKeyOf', path, orcaSessionId }))
+    const value = await this.request((id) => ({ id, kind: 'providerKeyOf', path, loftSessionId }))
     if (value === null) {
       return { key: null }
     }
@@ -110,7 +110,7 @@ export class AgentIdentityWorkerClient implements AgentIdentityClient {
   async idsOfProviderSession(
     path: string,
     providerSessionId: string
-  ): Promise<OrcaSessionId[] | ReverseLookupUnavailable | undefined> {
+  ): Promise<LoftSessionId[] | ReverseLookupUnavailable | undefined> {
     const value = await this.request((id) => ({
       id,
       kind: 'idsOfProviderSession',
@@ -120,7 +120,7 @@ export class AgentIdentityWorkerClient implements AgentIdentityClient {
     if (isReverseLookupUnavailable(value)) {
       return REVERSE_LOOKUP_UNAVAILABLE
     }
-    return Array.isArray(value) ? value.filter(isOrcaSessionId) : undefined
+    return Array.isArray(value) ? value.filter(isLoftSessionId) : undefined
   }
 
   get isRetiring(): boolean {

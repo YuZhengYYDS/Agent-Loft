@@ -4,16 +4,16 @@ import { join } from 'node:path'
 import type * as ProcessHost from '@agent-loft/process-host'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NODE_RUNTIME_PIN } from '../../../shared/node-runtime/node-runtime-pin'
-import { readOrcadArtifactIdentity } from '../artifact-slots/loftd-artifact-identity'
+import { readLoftdArtifactIdentity } from '../artifact-slots/loftd-artifact-identity'
 import {
-  confirmBundledOrcadStartupQualified,
-  preflightBundledOrcadStartup
+  confirmBundledLoftdStartupQualified,
+  preflightBundledLoftdStartup
 } from './loftd-profile-preflight'
 import {
-  orcadStartupQualificationUnchangedBy,
-  recordOrcadStartupQualification
+  loftdStartupQualificationUnchangedBy,
+  recordLoftdStartupQualification
 } from './loftd-startup-qualification'
-import { createQualifiableOrcadSlot } from './testing/qualifiable-loftd-slot-fixture'
+import { createQualifiableLoftdSlot } from './testing/qualifiable-loftd-slot-fixture'
 
 const state = vi.hoisted(() => ({ slotDir: '', artifactReads: 0 }))
 
@@ -46,7 +46,7 @@ vi.mock('@agent-loft/process-host', async (importOriginal) => ({
       nonce: spec.args.at(-1),
       runtime: 'node',
       runtimeVersion: NODE_RUNTIME_PIN.version,
-      artifactVersion: await readOrcadArtifactIdentity(state.slotDir),
+      artifactVersion: await readLoftdArtifactIdentity(state.slotDir),
       sqliteVersion: '3.0.0',
       revision: 1
     })
@@ -75,7 +75,7 @@ describe.skipIf(process.platform === 'win32')('startup qualification read contra
   it.each(['its own path', 'a symlink'] as const)(
     'reads the installed bytes once at staging and not again on unchanged launches (data root configured as %s)',
     async (configuredAs) => {
-      const slot = await createQualifiableOrcadSlot()
+      const slot = await createQualifiableLoftdSlot()
       const count = slot.artifacts.length
       state.slotDir = slot.slotDir
       process.argv[1] = join(slot.slotDir, 'orcad-server.js')
@@ -88,29 +88,29 @@ describe.skipIf(process.platform === 'win32')('startup qualification read contra
       }
 
       // Staging: the candidate's own full check vouches for the slot it leaves behind.
-      const staged = await orcadStartupQualificationUnchangedBy(slot.slotDir, slot.version, () =>
-        readOrcadArtifactIdentity(slot.slotDir)
+      const staged = await loftdStartupQualificationUnchangedBy(slot.slotDir, slot.version, () =>
+        readLoftdArtifactIdentity(slot.slotDir)
       )
-      await recordOrcadStartupQualification(slot.slotDir, staged.key!)
+      await recordLoftdStartupQualification(slot.slotDir, staged.key!)
       expect(fullReadsSinceLast(count)).toBe(1)
 
       // The cutover launch, then the next unchanged launch once the first reached readiness.
-      await expect(preflightBundledOrcadStartup()).resolves.toBe(true)
-      await confirmBundledOrcadStartupQualified()
-      await expect(preflightBundledOrcadStartup()).resolves.toBe(true)
+      await expect(preflightBundledLoftdStartup()).resolves.toBe(true)
+      await confirmBundledLoftdStartupQualified()
+      await expect(preflightBundledLoftdStartup()).resolves.toBe(true)
       expect(fullReadsSinceLast(count)).toBe(0)
 
       // That launch never reached readiness, so its consumed marker is not restored.
-      await expect(preflightBundledOrcadStartup()).resolves.toBe(false)
+      await expect(preflightBundledLoftdStartup()).resolves.toBe(false)
       expect(fullReadsSinceLast(count)).toBe(1)
-      await confirmBundledOrcadStartupQualified()
+      await confirmBundledLoftdStartupQualified()
 
       // Same size and mtime, different bytes.
       const changed = join(slot.slotDir, slot.artifacts.at(-1)!)
       const before = await stat(changed)
       await writeFile(changed, (await readFile(changed, 'utf8')).replace(/\n$/, ' '))
       await utimes(changed, before.atime, before.mtime)
-      await expect(preflightBundledOrcadStartup()).rejects.toThrow(/invalid readiness identity/)
+      await expect(preflightBundledLoftdStartup()).rejects.toThrow(/invalid readiness identity/)
       expect(fullReadsSinceLast(count)).toBe(1)
     }
   )

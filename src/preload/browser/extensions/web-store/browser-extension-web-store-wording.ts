@@ -4,7 +4,7 @@
  * Self-contained because executeInMainWorld serializes it without its closure. The
  * "Chrome Web Store" name stays.
  */
-export function adaptChromeWebStoreWordingForOrca(): void {
+export function adaptChromeWebStoreWordingForLoft(): void {
   const replacements: [RegExp, string][] = [
     [/\bAdd to Chrome\b/g, 'Add to Agent Loft'],
     [/\bRemove from Chrome\b/g, 'Remove from Agent Loft'],

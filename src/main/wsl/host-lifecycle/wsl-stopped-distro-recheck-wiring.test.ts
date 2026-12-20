@@ -40,7 +40,7 @@ vi.mock(
   async (original) => ({
     ...(await original<object>()),
     resolveEnvironment: vi.fn(async (_userDataPath: string, environmentId: string) => ({
-      orcadDeployment: { kind: 'wsl', distro: environmentId.replace(/^env-/, '') }
+      loftdDeployment: { kind: 'wsl', distro: environmentId.replace(/^env-/, '') }
     }))
   })
 )

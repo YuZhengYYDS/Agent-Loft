@@ -23,7 +23,7 @@ export function buildCommonProps(
     os_release: osRelease(),
     install_id: installId,
     session_id: sid,
-    orca_channel: channel
+    loft_channel: channel
   }
 }
 

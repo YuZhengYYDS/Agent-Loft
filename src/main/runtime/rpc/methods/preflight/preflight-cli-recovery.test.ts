@@ -10,7 +10,7 @@ import {
   hydrateShellPath,
   type HydrationResult
 } from '../../../../startup/shell-environment/hydrate-shell-path'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { PREFLIGHT_METHODS } from './preflight'
 
@@ -72,7 +72,7 @@ it('recovers a missing gh and signed-out glab on a later check on the same serve
   await Promise.all([writeCli(binPath, 'git', true), writeCli(binPath, 'glab', false)])
 
   const dispatcher = new RpcDispatcher({
-    runtime: new OrcaRuntimeService(),
+    runtime: new LoftRuntimeService(),
     methods: PREFLIGHT_METHODS
   })
   const check = () =>
@@ -193,7 +193,7 @@ it.skipIf(process.platform === 'win32')(
       )
     )
     const dispatcher = new RpcDispatcher({
-      runtime: new OrcaRuntimeService(),
+      runtime: new LoftRuntimeService(),
       methods: PREFLIGHT_METHODS
     })
 

@@ -7,7 +7,7 @@ import {
   currentWorkerEntryLayout,
   resolveWorkerThreadEntryPath
 } from '../../../worker-threads/worker-thread-entry-path'
-import { getOrcaUserDataPath } from '../../configuration/homes/codex-home-paths'
+import { getLoftUserDataPath } from '../../configuration/homes/codex-home-paths'
 import type { FreedForkParents } from './codex-rollout-fork-links'
 import type {
   CodexForkIndexIncompleteReason,
@@ -30,7 +30,7 @@ export type ReferencesWorker = {
 }
 
 export function codexRolloutHistoryCachePath(): string {
-  return join(getOrcaUserDataPath(), 'codex-rollout-history-bases.json')
+  return join(getLoftUserDataPath(), 'codex-rollout-history-bases.json')
 }
 
 type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void }

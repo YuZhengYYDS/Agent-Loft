@@ -3,20 +3,20 @@ import {
   PREVIOUS_DAEMON_PROTOCOL_VERSIONS,
   PROTOCOL_VERSION
 } from '../../daemon/protocol/daemon-protocol-version'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 
-export type OrcadDaemonProtocolFacts = {
+export type LoftdDaemonProtocolFacts = {
   protocolVersion: number
   previousProtocolVersions: readonly number[]
 }
 
-export const CURRENT_ORCAD_DAEMON_PROTOCOL: OrcadDaemonProtocolFacts = {
+export const CURRENT_LOFTD_DAEMON_PROTOCOL: LoftdDaemonProtocolFacts = {
   protocolVersion: PROTOCOL_VERSION,
   previousProtocolVersions: PREVIOUS_DAEMON_PROTOCOL_VERSIONS
 }
 
-export function orcadBuildCanAttachDaemon(
-  reader: OrcadDaemonProtocolFacts,
+export function loftdBuildCanAttachDaemon(
+  reader: LoftdDaemonProtocolFacts,
   ownerProtocolVersion: number
 ): boolean {
   return (
@@ -25,14 +25,14 @@ export function orcadBuildCanAttachDaemon(
   )
 }
 
-export type OrcadLiveDaemonCrossing =
+export type LoftdLiveDaemonCrossing =
   | { state: 'no-live-terminals' }
   | { state: 'attachable' }
   | { state: 'strands-live-terminals'; unattachable: readonly number[] }
   | { state: 'unverifiable' }
 
 /** A counted census of live terminals from a host that predates the protocol set, so it cannot name mixed generations. */
-export function censusNeedsHostDaemonProtocols(census: OrcadTerminalCensus): boolean {
+export function censusNeedsHostDaemonProtocols(census: LoftdTerminalCensus): boolean {
   // An uncounted census is not crossed here: only force passes it, once the candidate proves no daemon alive.
   return (
     census.liveSessions !== null &&
@@ -43,7 +43,7 @@ export function censusNeedsHostDaemonProtocols(census: OrcadTerminalCensus): boo
 }
 
 function liveDaemonProtocols(
-  census: OrcadTerminalCensus,
+  census: LoftdTerminalCensus,
   hostDaemonProtocols: readonly number[] | undefined
 ): readonly number[] | null {
   if (census.daemonProtocolVersions !== undefined) {
@@ -56,12 +56,12 @@ function liveDaemonProtocols(
 }
 
 /** An unknown session count or daemon protocol is planned for as live and unattachable. */
-export function assessOrcadLiveDaemonCrossing(
-  census: OrcadTerminalCensus,
-  incoming: OrcadDaemonProtocolFacts,
+export function assessLoftdLiveDaemonCrossing(
+  census: LoftdTerminalCensus,
+  incoming: LoftdDaemonProtocolFacts,
   /** Every daemon generation alive on the host, as the incoming build observed it. */
   hostDaemonProtocols?: readonly number[]
-): OrcadLiveDaemonCrossing {
+): LoftdLiveDaemonCrossing {
   if (census.liveSessions === 0) {
     return { state: 'no-live-terminals' }
   }
@@ -71,7 +71,7 @@ export function assessOrcadLiveDaemonCrossing(
   }
   // Every generation must stay reachable; one unattachable daemon strands its terminals.
   const unattachable = protocols.filter(
-    (protocol) => !orcadBuildCanAttachDaemon(incoming, protocol)
+    (protocol) => !loftdBuildCanAttachDaemon(incoming, protocol)
   )
   return unattachable.length === 0
     ? { state: 'attachable' }

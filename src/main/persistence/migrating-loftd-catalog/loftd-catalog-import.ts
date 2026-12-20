@@ -1,22 +1,22 @@
-import { MAX_ORCAD_MIGRATION_STAGED_CATALOGS } from '../../../shared/loftd-migration/loftd-migration-staged-catalog-validation'
-import { ORCAD_CATALOG_COMMIT_DOMAINS } from './catalog-commit/loftd-catalog-commit-domains'
-import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../shared/loftd-migration/loftd-migration-manifest-validation'
+import { MAX_LOFTD_MIGRATION_STAGED_CATALOGS } from '../../../shared/loftd-migration/loftd-migration-staged-catalog-validation'
+import { LOFTD_CATALOG_COMMIT_DOMAINS } from './catalog-commit/loftd-catalog-commit-domains'
+import { LOFTD_MIGRATION_MANIFEST_VERSION } from '../../../shared/loftd-migration/loftd-migration-manifest-validation'
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationImportReceipt,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogAbortResult,
+  LoftdMigrationCatalogReference,
+  LoftdMigrationCatalogReferenceAbortResult,
+  LoftdMigrationCatalogState,
+  LoftdMigrationImportReceipt,
+  LoftdMigrationManifest
 } from '../../../shared/loftd-migration/loftd-migration-manifest'
 import type {
-  OrcadMigrationSnapshotChunkRequest,
-  OrcadMigrationSnapshotChunkResult
+  LoftdMigrationSnapshotChunkRequest,
+  LoftdMigrationSnapshotChunkResult
 } from '../../../shared/loftd-migration/loftd-migration-scrollback'
 import type {
-  OrcadMigrationBlobChunkRequest,
-  OrcadMigrationBlobChunkResult,
-  OrcadMigrationBlobDescriptor
+  LoftdMigrationBlobChunkRequest,
+  LoftdMigrationBlobChunkResult,
+  LoftdMigrationBlobDescriptor
 } from '../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import type { RepoLifecycleOperations } from '../loading-store/project-catalog/repo-lifecycle-operations'
 import type { StoreRuntimeState } from '../loading-store/store-runtime-state'
@@ -24,103 +24,103 @@ import type { StoreRuntimeState } from '../loading-store/store-runtime-state'
 import { scheduleSave } from '../loading-store/profile-writing/write-scheduling'
 import type { WriteSchedulingOperations } from '../loading-store/profile-writing/write-scheduling'
 import {
-  applyPreparedOrcadMigrationCatalog,
-  assertOrcadMigrationReceiptMatchesManifest,
-  assertSameOrcadMigrationManifest,
-  prepareOrcadMigrationCatalog,
-  type PreparedOrcadMigrationCatalog
+  applyPreparedLoftdMigrationCatalog,
+  assertLoftdMigrationReceiptMatchesManifest,
+  assertSameLoftdMigrationManifest,
+  prepareLoftdMigrationCatalog,
+  type PreparedLoftdMigrationCatalog
 } from './catalog-commit/loftd-catalog-records'
 import {
-  expireOrcadMigrationStages,
-  findOrcadMigrationImportReceipt,
-  isLiveOrcadMigrationStage,
-  recordOrcadMigrationCommitWriteGeneration,
-  recordOrcadMigrationImportReceipt,
-  type OrcadMigrationCommitGenerationRuntime
+  expireLoftdMigrationStages,
+  findLoftdMigrationImportReceipt,
+  isLiveLoftdMigrationStage,
+  recordLoftdMigrationCommitWriteGeneration,
+  recordLoftdMigrationImportReceipt,
+  type LoftdMigrationCommitGenerationRuntime
 } from './catalog-commit/loftd-catalog-receipt-ledger'
 import {
-  abortOrcadMigrationSnapshots,
-  assertOrcadMigrationSnapshotsReady,
-  commitOrcadMigrationSnapshots,
-  inspectOrcadMigrationSnapshotUploads,
-  pruneOrcadMigrationSnapshotStaging,
-  stageOrcadMigrationSnapshotChunk
+  abortLoftdMigrationSnapshots,
+  assertLoftdMigrationSnapshotsReady,
+  commitLoftdMigrationSnapshots,
+  inspectLoftdMigrationSnapshotUploads,
+  pruneLoftdMigrationSnapshotStaging,
+  stageLoftdMigrationSnapshotChunk
 } from './terminal-history/loftd-scrollback-snapshot-transfer'
 import {
-  abortOrcadMigrationBlobs,
-  assertOrcadMigrationBlobSetMatches,
-  assertOrcadMigrationBlobsReady,
-  commitOrcadMigrationBlobs,
-  inspectOrcadMigrationBlobUploads,
-  pruneOrcadMigrationBlobStaging,
-  stageOrcadMigrationBlobChunk
+  abortLoftdMigrationBlobs,
+  assertLoftdMigrationBlobSetMatches,
+  assertLoftdMigrationBlobsReady,
+  commitLoftdMigrationBlobs,
+  inspectLoftdMigrationBlobUploads,
+  pruneLoftdMigrationBlobStaging,
+  stageLoftdMigrationBlobChunk
 } from './blob-transfer/loftd-migration-blob-staging'
 import { withStagedAutomationRunHistory } from './catalog-commit/loftd-staged-automation-run-history'
-import { assertOrcadMigrationBlobContentsValid } from './blob-transfer/loftd-migration-blob-installers'
+import { assertLoftdMigrationBlobContentsValid } from './blob-transfer/loftd-migration-blob-installers'
 import {
-  abortOrcadMigrationCatalogByReference,
+  abortLoftdMigrationCatalogByReference,
   committedMigrations,
   stagedManifests
 } from './catalog-commit/loftd-catalog-reference-abort'
 
-type OrcadCatalogImportRuntime = OrcadMigrationCommitGenerationRuntime &
-  Pick<StoreRuntimeState, 'state' | 'terminalScrollbackSnapshotStorage' | 'orcadMigrationBlobRoot'>
+type LoftdCatalogImportRuntime = LoftdMigrationCommitGenerationRuntime &
+  Pick<StoreRuntimeState, 'state' | 'terminalScrollbackSnapshotStorage' | 'loftdMigrationBlobRoot'>
 
-const orcadCatalogImportContext = Symbol('OrcadCatalogImportPersistence')
-type OrcadCatalogImportContext = {
-  runtime: OrcadCatalogImportRuntime
+const loftdCatalogImportContext = Symbol('OrcadCatalogImportPersistence')
+type LoftdCatalogImportContext = {
+  runtime: LoftdCatalogImportRuntime
   repos: RepoLifecycleOperations
   scheduling: WriteSchedulingOperations
 }
 
 // Manifests arrive parsed; the RPC boundary verified the digest over the bytes as sent.
 
-export class OrcadCatalogImportPersistence {
-  readonly [orcadCatalogImportContext]: OrcadCatalogImportContext
+export class LoftdCatalogImportPersistence {
+  readonly [loftdCatalogImportContext]: LoftdCatalogImportContext
 
   constructor(
-    runtime: OrcadCatalogImportRuntime,
+    runtime: LoftdCatalogImportRuntime,
     repos: RepoLifecycleOperations,
     scheduling: WriteSchedulingOperations
   ) {
-    this[orcadCatalogImportContext] = { runtime, repos, scheduling }
+    this[loftdCatalogImportContext] = { runtime, repos, scheduling }
   }
 
-  stageOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+  stageLoftdMigrationCatalog(
+    manifest: LoftdMigrationManifest,
     options: { now?: () => Date } = {}
-  ): OrcadMigrationCatalogState {
-    const context = this[orcadCatalogImportContext]
+  ): LoftdMigrationCatalogState {
+    const context = this[loftdCatalogImportContext]
     const now = options.now ?? (() => new Date())
-    if (expireOrcadMigrationStages(context.runtime.state, now().getTime())) {
+    if (expireLoftdMigrationStages(context.runtime.state, now().getTime())) {
       scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
     }
-    pruneOrcadMigrationSnapshotStaging(
+    pruneLoftdMigrationSnapshotStaging(
       stagedManifests(context.runtime.state),
       context.runtime.terminalScrollbackSnapshotStorage
     )
-    pruneOrcadMigrationBlobStaging(
+    pruneLoftdMigrationBlobStaging(
       stagedManifests(context.runtime.state),
       committedMigrations(context.runtime.state),
-      context.runtime.orcadMigrationBlobRoot
+      context.runtime.loftdMigrationBlobRoot
     )
     const current = migrationCatalogState(context.runtime, manifest)
     if (current.state === 'committed') {
       return current
     }
-    prepareOrcadMigrationCatalog(manifest, context.runtime.state)
+    prepareLoftdMigrationCatalog(manifest, context.runtime.state)
     if (current.state === 'staged') {
       return current
     }
-    const staged = context.runtime.state.orcadMigrationStagedCatalogs ?? []
-    if (staged.length >= MAX_ORCAD_MIGRATION_STAGED_CATALOGS) {
+    const staged = context.runtime.state.loftdMigrationStagedCatalogs ?? []
+    if (staged.length >= MAX_LOFTD_MIGRATION_STAGED_CATALOGS) {
       throw new Error('orcad_migration_staging_capacity_exceeded')
     }
     const stagedAt = now().toISOString()
-    context.runtime.state.orcadMigrationStagedCatalogs = [
+    context.runtime.state.loftdMigrationStagedCatalogs = [
       ...staged,
       {
-        version: ORCAD_MIGRATION_MANIFEST_VERSION,
+        version: LOFTD_MIGRATION_MANIFEST_VERSION,
         manifest: structuredClone(manifest),
         stagedAt
       }
@@ -129,11 +129,11 @@ export class OrcadCatalogImportPersistence {
     return stagedCatalogState(manifest, stagedAt, context.runtime)
   }
 
-  stageOrcadMigrationSnapshotChunk(
-    request: OrcadMigrationSnapshotChunkRequest
-  ): OrcadMigrationSnapshotChunkResult {
-    const context = this[orcadCatalogImportContext]
-    return stageOrcadMigrationSnapshotChunk({
+  stageLoftdMigrationSnapshotChunk(
+    request: LoftdMigrationSnapshotChunkRequest
+  ): LoftdMigrationSnapshotChunkResult {
+    const context = this[loftdCatalogImportContext]
+    return stageLoftdMigrationSnapshotChunk({
       stagedManifest:
         stagedManifests(context.runtime.state).find(
           (manifest) => manifest.migrationId === request.migrationId
@@ -143,26 +143,26 @@ export class OrcadCatalogImportPersistence {
     })
   }
 
-  stageOrcadMigrationBlobChunk(
-    request: OrcadMigrationBlobChunkRequest
-  ): OrcadMigrationBlobChunkResult {
-    const context = this[orcadCatalogImportContext]
-    return stageOrcadMigrationBlobChunk({
+  stageLoftdMigrationBlobChunk(
+    request: LoftdMigrationBlobChunkRequest
+  ): LoftdMigrationBlobChunkResult {
+    const context = this[loftdCatalogImportContext]
+    return stageLoftdMigrationBlobChunk({
       stagedManifest:
         stagedManifests(context.runtime.state).find(
           (manifest) => manifest.migrationId === request.migrationId
         ) ?? null,
-      root: context.runtime.orcadMigrationBlobRoot,
+      root: context.runtime.loftdMigrationBlobRoot,
       request
     })
   }
 
   /** Omitted expectedBlobs preserves older senders' commit behavior. */
-  commitStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
-    options: { now?: () => Date; expectedBlobs?: readonly OrcadMigrationBlobDescriptor[] } = {}
-  ): OrcadMigrationCatalogState {
-    const context = this[orcadCatalogImportContext]
+  commitStagedLoftdMigrationCatalog(
+    manifest: LoftdMigrationManifest,
+    options: { now?: () => Date; expectedBlobs?: readonly LoftdMigrationBlobDescriptor[] } = {}
+  ): LoftdMigrationCatalogState {
+    const context = this[loftdCatalogImportContext]
     const current = migrationCatalogState(context.runtime, manifest)
     if (current.state === 'committed') {
       return current
@@ -170,76 +170,76 @@ export class OrcadCatalogImportPersistence {
     if (current.state !== 'staged') {
       throw new Error('orcad_migration_catalog_not_staged')
     }
-    const blobRoot = context.runtime.orcadMigrationBlobRoot
-    assertOrcadMigrationSnapshotsReady(manifest, context.runtime.terminalScrollbackSnapshotStorage)
+    const blobRoot = context.runtime.loftdMigrationBlobRoot
+    assertLoftdMigrationSnapshotsReady(manifest, context.runtime.terminalScrollbackSnapshotStorage)
     if (options.expectedBlobs) {
-      assertOrcadMigrationBlobSetMatches(manifest, blobRoot, options.expectedBlobs)
+      assertLoftdMigrationBlobSetMatches(manifest, blobRoot, options.expectedBlobs)
     }
-    assertOrcadMigrationBlobsReady(manifest, blobRoot)
-    assertOrcadMigrationBlobContentsValid(manifest, blobRoot)
-    const prepared = prepareOrcadMigrationCatalog(
+    assertLoftdMigrationBlobsReady(manifest, blobRoot)
+    assertLoftdMigrationBlobContentsValid(manifest, blobRoot)
+    const prepared = prepareLoftdMigrationCatalog(
       withStagedAutomationRunHistory(manifest, blobRoot),
       context.runtime.state
     )
-    commitOrcadMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
-    commitOrcadMigrationBlobs(manifest, blobRoot)
+    commitLoftdMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
+    commitLoftdMigrationBlobs(manifest, blobRoot)
     const receipt = commitPreparedCatalog(context, manifest, prepared, options.now)
     const generationBefore = context.runtime.writeGeneration
-    scheduleSave(context.scheduling, ORCAD_CATALOG_COMMIT_DOMAINS)
-    recordOrcadMigrationCommitWriteGeneration(context.runtime, manifest, generationBefore)
+    scheduleSave(context.scheduling, LOFTD_CATALOG_COMMIT_DOMAINS)
+    recordLoftdMigrationCommitWriteGeneration(context.runtime, manifest, generationBefore)
     return committedCatalogState(receipt)
   }
 
-  abortStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest
-  ): OrcadMigrationCatalogAbortResult {
-    const context = this[orcadCatalogImportContext]
+  abortStagedLoftdMigrationCatalog(
+    manifest: LoftdMigrationManifest
+  ): LoftdMigrationCatalogAbortResult {
+    const context = this[loftdCatalogImportContext]
     const current = migrationCatalogState(context.runtime, manifest)
     if (current.state === 'committed' || current.state === 'absent') {
       return { ...current, aborted: false }
     }
     // Staged rows are dormant and unreferenced outside this stage.
-    context.runtime.state.orcadMigrationStagedCatalogs = (
-      context.runtime.state.orcadMigrationStagedCatalogs ?? []
+    context.runtime.state.loftdMigrationStagedCatalogs = (
+      context.runtime.state.loftdMigrationStagedCatalogs ?? []
     ).filter((entry) => entry.manifest.migrationId !== manifest.migrationId)
-    abortOrcadMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
-    abortOrcadMigrationBlobs(manifest, context.runtime.orcadMigrationBlobRoot)
+    abortLoftdMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
+    abortLoftdMigrationBlobs(manifest, context.runtime.loftdMigrationBlobRoot)
     scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
     return { ...absentCatalogState(manifest), aborted: true }
   }
 
   /** Use the stored manifest when the source cannot send one. */
-  abortStagedOrcadMigrationCatalogByReference(
-    reference: OrcadMigrationCatalogReference
-  ): OrcadMigrationCatalogReferenceAbortResult {
-    return abortOrcadMigrationCatalogByReference(
-      this[orcadCatalogImportContext].runtime.state,
+  abortStagedLoftdMigrationCatalogByReference(
+    reference: LoftdMigrationCatalogReference
+  ): LoftdMigrationCatalogReferenceAbortResult {
+    return abortLoftdMigrationCatalogByReference(
+      this[loftdCatalogImportContext].runtime.state,
       reference,
-      (manifest) => this.abortStagedOrcadMigrationCatalog(manifest)
+      (manifest) => this.abortStagedLoftdMigrationCatalog(manifest)
     )
   }
 
-  getOrcadMigrationCatalogState(manifest: OrcadMigrationManifest): OrcadMigrationCatalogState {
-    const context = this[orcadCatalogImportContext]
+  getLoftdMigrationCatalogState(manifest: LoftdMigrationManifest): LoftdMigrationCatalogState {
+    const context = this[loftdCatalogImportContext]
     return migrationCatalogState(context.runtime, manifest)
   }
 
-  hasStagedOrcadMigrationCatalog(now: number = Date.now()): boolean {
-    return (this[orcadCatalogImportContext].runtime.state.orcadMigrationStagedCatalogs ?? []).some(
-      (entry) => isLiveOrcadMigrationStage(entry.stagedAt, now)
+  hasStagedLoftdMigrationCatalog(now: number = Date.now()): boolean {
+    return (this[loftdCatalogImportContext].runtime.state.loftdMigrationStagedCatalogs ?? []).some(
+      (entry) => isLiveLoftdMigrationStage(entry.stagedAt, now)
     )
   }
 }
 
 function commitPreparedCatalog(
-  context: OrcadCatalogImportContext,
-  manifest: OrcadMigrationManifest,
-  prepared: PreparedOrcadMigrationCatalog,
+  context: LoftdCatalogImportContext,
+  manifest: LoftdMigrationManifest,
+  prepared: PreparedLoftdMigrationCatalog,
   now?: () => Date
-): OrcadMigrationImportReceipt {
-  applyPreparedOrcadMigrationCatalog(prepared, context.runtime.state, context.repos)
-  const receipt: OrcadMigrationImportReceipt = {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+): LoftdMigrationImportReceipt {
+  applyPreparedLoftdMigrationCatalog(prepared, context.runtime.state, context.repos)
+  const receipt: LoftdMigrationImportReceipt = {
+    version: LOFTD_MIGRATION_MANIFEST_VERSION,
     migrationId: manifest.migrationId,
     manifestSha256: manifest.manifestSha256,
     source: structuredClone(manifest.source),
@@ -248,45 +248,45 @@ function commitPreparedCatalog(
     projectGroupIds: prepared.projectGroups.map((group) => group.id),
     folderWorkspaceIds: prepared.folderWorkspaces.map((workspace) => workspace.id)
   }
-  context.runtime.state.orcadMigrationStagedCatalogs = (
-    context.runtime.state.orcadMigrationStagedCatalogs ?? []
+  context.runtime.state.loftdMigrationStagedCatalogs = (
+    context.runtime.state.loftdMigrationStagedCatalogs ?? []
   ).filter((entry) => entry.manifest.migrationId !== manifest.migrationId)
-  recordOrcadMigrationImportReceipt(context.runtime.state, receipt)
+  recordLoftdMigrationImportReceipt(context.runtime.state, receipt)
   return receipt
 }
 
 function migrationCatalogState(
-  runtime: OrcadCatalogImportRuntime,
-  manifest: OrcadMigrationManifest
-): OrcadMigrationCatalogState {
+  runtime: LoftdCatalogImportRuntime,
+  manifest: LoftdMigrationManifest
+): LoftdMigrationCatalogState {
   const { state } = runtime
-  const receipt = findOrcadMigrationImportReceipt(state, manifest)
+  const receipt = findLoftdMigrationImportReceipt(state, manifest)
   if (receipt) {
     assertCommittedReceipt(receipt, manifest)
     return committedCatalogState(receipt)
   }
-  const staged = state.orcadMigrationStagedCatalogs?.find(
+  const staged = state.loftdMigrationStagedCatalogs?.find(
     (entry) => entry.manifest.migrationId === manifest.migrationId
   )
   if (!staged) {
     return absentCatalogState(manifest)
   }
-  assertSameOrcadMigrationManifest(staged.manifest, manifest)
+  assertSameLoftdMigrationManifest(staged.manifest, manifest)
   return stagedCatalogState(manifest, staged.stagedAt, runtime)
 }
 
 // A committed receipt stays authoritative even after live rows and snapshots change.
 function assertCommittedReceipt(
-  receipt: OrcadMigrationImportReceipt,
-  manifest: OrcadMigrationManifest
+  receipt: LoftdMigrationImportReceipt,
+  manifest: LoftdMigrationManifest
 ): void {
   if (receipt.manifestSha256 !== manifest.manifestSha256) {
     throw new Error('orcad_migration_id_reused_with_different_manifest')
   }
-  assertOrcadMigrationReceiptMatchesManifest(receipt, manifest)
+  assertLoftdMigrationReceiptMatchesManifest(receipt, manifest)
 }
 
-function absentCatalogState(manifest: OrcadMigrationManifest): OrcadMigrationCatalogState {
+function absentCatalogState(manifest: LoftdMigrationManifest): LoftdMigrationCatalogState {
   return {
     state: 'absent',
     migrationId: manifest.migrationId,
@@ -295,16 +295,16 @@ function absentCatalogState(manifest: OrcadMigrationManifest): OrcadMigrationCat
 }
 
 function stagedCatalogState(
-  manifest: OrcadMigrationManifest,
+  manifest: LoftdMigrationManifest,
   stagedAt: string,
-  runtime: OrcadCatalogImportRuntime
-): OrcadMigrationCatalogState {
-  const snapshotUploads = inspectOrcadMigrationSnapshotUploads(
+  runtime: LoftdCatalogImportRuntime
+): LoftdMigrationCatalogState {
+  const snapshotUploads = inspectLoftdMigrationSnapshotUploads(
     manifest,
     runtime.terminalScrollbackSnapshotStorage
   )
   // Omit absent uploads to preserve older hosts' response shape.
-  const blobUploads = inspectOrcadMigrationBlobUploads(manifest, runtime.orcadMigrationBlobRoot)
+  const blobUploads = inspectLoftdMigrationBlobUploads(manifest, runtime.loftdMigrationBlobRoot)
   return {
     state: 'staged',
     migrationId: manifest.migrationId,
@@ -315,7 +315,7 @@ function stagedCatalogState(
   }
 }
 
-function committedCatalogState(receipt: OrcadMigrationImportReceipt): OrcadMigrationCatalogState {
+function committedCatalogState(receipt: LoftdMigrationImportReceipt): LoftdMigrationCatalogState {
   return {
     state: 'committed',
     migrationId: receipt.migrationId,

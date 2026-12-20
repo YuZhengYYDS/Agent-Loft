@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
+  LoftHooks,
   RepoHookSettings,
   SetupAgentStartupPolicy,
   SetupRunPolicy
@@ -10,7 +10,7 @@ import {
   isProjectGroupHookTrustKey,
   type WorkspaceHookOwner
 } from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
-import { isOrcaHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
+import { isLoftHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 import { Button } from '@/components/ui/button'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -35,7 +35,7 @@ import {
   RepositorySetupAgentStartupSetting,
   RepositorySetupRunPolicySetting
 } from './RepositoryHookPolicySettings'
-import { OrcaYamlApprovalRow } from './LoftYamlApprovalRow'
+import { LoftYamlApprovalRow } from './LoftYamlApprovalRow'
 import { RepositoryIssueCommandSetting } from './RepositoryIssueCommandSetting'
 import { useRepositoryHookSettingsDraft } from './use-repository-hook-settings-draft'
 import { useRepositoryIssueCommand } from './use-repository-issue-command'
@@ -50,7 +50,7 @@ type RepositoryHooksSectionProps = {
   showArchive?: boolean
   yamlPresentation?: HookYamlPresentation
   setupExample?: string
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoftHooks | null
   hasHooksFile: boolean
   unreadOrcaYaml?: boolean
   hooksInspectionReady: boolean
@@ -81,7 +81,7 @@ export function RepositoryHooksSection({
   const settingsSearchQuery = useAppStoreKey('settingsSearchQuery')
   const repos = useAppStoreKey('repos')
   const isRepoIdOnSeveralHosts = useMemo(
-    () => isOrcaHookRepoIdOnSeveralHosts(repos, repo.id),
+    () => isLoftHookRepoIdOnSeveralHosts(repos, repo.id),
     [repos, repo.id]
   )
   const selectedHostId = getRepoExecutionHostId(repo)
@@ -112,7 +112,7 @@ export function RepositoryHooksSection({
   const hasSharedSetupScript = Boolean(sharedSetupScript?.trim())
   const hasSharedArchiveScript = showArchive && Boolean(sharedArchiveScript?.trim())
   const hasSharedScript = hasSharedSetupScript || hasSharedArchiveScript
-  const showOrcaYamlApproval =
+  const showLoftYamlApproval =
     hasSharedScript && !isProjectGroupHookTrustKey(repo.id) && !isRepoIdOnSeveralHosts
   const hasLocalScript = Boolean(
     hookSettingsDraft.scripts.setup?.trim() ||
@@ -167,8 +167,8 @@ export function RepositoryHooksSection({
             )}
           </p>
         ) : null}
-        {showOrcaYamlApproval ? (
-          <OrcaYamlApprovalRow
+        {showLoftYamlApproval ? (
+          <LoftYamlApprovalRow
             repoId={repo.id}
             hostId={selectedHostId}
             hasSharedSetup={hasSharedSetupScript}

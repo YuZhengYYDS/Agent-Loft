@@ -1,9 +1,9 @@
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
-import type { OrcadRollbackResult } from '../install/loftd-remote-rollback'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdRollbackResult } from '../install/loftd-remote-rollback'
 
 export function rollbackLiveChatRefusal(
-  census: OrcadTerminalCensus
-): Extract<OrcadRollbackResult, { outcome: 'refused' }> | null {
+  census: LoftdTerminalCensus
+): Extract<LoftdRollbackResult, { outcome: 'refused' }> | null {
   return (census.chatSessions ?? 0) > 0
     ? {
         outcome: 'refused',
@@ -14,9 +14,9 @@ export function rollbackLiveChatRefusal(
 }
 
 export function rollbackRecountRefusal(
-  census: OrcadTerminalCensus,
+  census: LoftdTerminalCensus,
   requireOwnedFence: boolean
-): OrcadRollbackResult | null {
+): LoftdRollbackResult | null {
   const chats = rollbackLiveChatRefusal(census)
   if (chats) {
     return chats
@@ -43,7 +43,7 @@ export function rollbackRecountRefusal(
   }
 }
 
-export const ROLLBACK_STALE_COUNT: OrcadRollbackResult = {
+export const ROLLBACK_STALE_COUNT: LoftdRollbackResult = {
   outcome: 'refused',
   code: 'orcad_rollback_census_unavailable',
   reason: 'The terminal count went stale before the server could be stopped. Retry the rollback.'

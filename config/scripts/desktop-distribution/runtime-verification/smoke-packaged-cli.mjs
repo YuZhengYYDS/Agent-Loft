@@ -52,8 +52,8 @@ try {
   const [
     ,
     listResult,
-    orcaCliResult,
-    orcaComputerUseResult,
+    loftCliResult,
+    loftComputerUseResult,
     computerUseResult,
     installResult,
     updateResult
@@ -68,8 +68,8 @@ try {
   ])
   const list = JSON.parse(listResult.stdout)
   assert(list.topics.some((topic) => topic.name === 'orca-cli'))
-  assert.match(orcaCliResult.stdout, /name: orca-cli/)
-  assert.match(orcaComputerUseResult.stdout, /name: orca-computer-use/)
+  assert.match(loftCliResult.stdout, /name: orca-cli/)
+  assert.match(loftComputerUseResult.stdout, /name: orca-computer-use/)
   assert.match(computerUseResult.stdout, /name: orca-computer-use/)
   const install = JSON.parse(installResult.stdout)
   const update = JSON.parse(updateResult.stdout)

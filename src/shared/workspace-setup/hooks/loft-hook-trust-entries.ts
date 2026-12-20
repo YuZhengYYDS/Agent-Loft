@@ -1,11 +1,11 @@
 import type {
-  PersistedTrustedOrcaHookRepo,
-  PersistedTrustedOrcaHooks
+  PersistedTrustedLoftHookRepo,
+  PersistedTrustedLoftHooks
 } from '../loft-yaml-hook-types'
 
-export type OrcaHookTrustKind = Exclude<keyof PersistedTrustedOrcaHookRepo, 'all'>
+export type LoftHookTrustKind = Exclude<keyof PersistedTrustedLoftHookRepo, 'all'>
 
-const ORCA_HOOK_TRUST_KINDS = [
+const LOFT_HOOK_TRUST_KINDS = [
   'setup',
   'initialize',
   'refresh',
@@ -13,9 +13,9 @@ const ORCA_HOOK_TRUST_KINDS = [
   'archive',
   'issueCommand',
   'vmRecipe'
-] as const satisfies readonly OrcaHookTrustKind[]
+] as const satisfies readonly LoftHookTrustKind[]
 
-export function isOrcaHookRepoIdOnSeveralHosts(
+export function isLoftHookRepoIdOnSeveralHosts(
   repos: readonly { id: string }[],
   repoId: string
 ): boolean {
@@ -23,20 +23,20 @@ export function isOrcaHookRepoIdOnSeveralHosts(
 }
 
 export function canUseRepoWideTrust(
-  trust: PersistedTrustedOrcaHooks,
+  trust: PersistedTrustedLoftHooks,
   repos: readonly { id: string }[],
   repoId: string
 ): boolean {
   // Why: with the id on two hosts, trusting one row's script could run the other's unseen.
-  return Boolean(trust[repoId]?.all) && !isOrcaHookRepoIdOnSeveralHosts(repos, repoId)
+  return Boolean(trust[repoId]?.all) && !isLoftHookRepoIdOnSeveralHosts(repos, repoId)
 }
 
 /**
  * Repo-wide trust; on a single host, an approval of any hook kind also trusts the repo.
  * A folder's archive runs in the folder every workspace shares, so only Always trust covers it.
  */
-export function isOrcaHookRepoTrusted(
-  trust: PersistedTrustedOrcaHooks,
+export function isLoftHookRepoTrusted(
+  trust: PersistedTrustedLoftHooks,
   repos: readonly { id: string }[],
   repoId: string,
   { sharedFolderArchive = false }: { sharedFolderArchive?: boolean } = {}
@@ -46,22 +46,22 @@ export function isOrcaHookRepoTrusted(
   }
   return (
     !sharedFolderArchive &&
-    !isOrcaHookRepoIdOnSeveralHosts(repos, repoId) &&
-    ORCA_HOOK_TRUST_KINDS.some(
-      (kind) => approvedOrcaHookContentHashes(trust, repoId, kind).length > 0
+    !isLoftHookRepoIdOnSeveralHosts(repos, repoId) &&
+    LOFT_HOOK_TRUST_KINDS.some(
+      (kind) => approvedLoftHookContentHashes(trust, repoId, kind).length > 0
     )
   )
 }
 
 // Bounded, so a long-lived repo can't accumulate every script it ever had; large enough that
 // switching between branches with different setup scripts rarely re-prompts.
-export const MAX_APPROVED_ORCA_HOOK_HASHES = 20
+export const MAX_APPROVED_LOFT_HOOK_HASHES = 20
 
 /** Every content hash approved for this script, newest first. */
-export function approvedOrcaHookContentHashes(
-  trust: PersistedTrustedOrcaHooks,
+export function approvedLoftHookContentHashes(
+  trust: PersistedTrustedLoftHooks,
   repoId: string,
-  kind: OrcaHookTrustKind
+  kind: LoftHookTrustKind
 ): string[] {
   const entry: unknown = trust[repoId]?.[kind]
   if (!entry || typeof entry !== 'object') {
@@ -72,33 +72,33 @@ export function approvedOrcaHookContentHashes(
   const hashes = [latest, ...(Array.isArray(previous) ? previous : [])].filter(
     (hash): hash is string => typeof hash === 'string' && hash.length > 0 && hash.length <= 128
   )
-  return [...new Set(hashes)].slice(0, MAX_APPROVED_ORCA_HOOK_HASHES)
+  return [...new Set(hashes)].slice(0, MAX_APPROVED_LOFT_HOOK_HASHES)
 }
 
-export function isOrcaHookContentApproved(
-  trust: PersistedTrustedOrcaHooks,
+export function isLoftHookContentApproved(
+  trust: PersistedTrustedLoftHooks,
   repoId: string,
-  kind: OrcaHookTrustKind,
+  kind: LoftHookTrustKind,
   contentHash: string
 ): boolean {
-  return approvedOrcaHookContentHashes(trust, repoId, kind).includes(contentHash)
+  return approvedLoftHookContentHashes(trust, repoId, kind).includes(contentHash)
 }
 
 /** Returns `trust` itself when the approval is already the latest one recorded. */
-export function withOrcaHookScriptConfirmed(
-  trust: PersistedTrustedOrcaHooks,
+export function withLoftHookScriptConfirmed(
+  trust: PersistedTrustedLoftHooks,
   repoId: string,
-  kind: OrcaHookTrustKind,
+  kind: LoftHookTrustKind,
   contentHash: string,
   approvedAt: number = Date.now()
-): PersistedTrustedOrcaHooks {
+): PersistedTrustedLoftHooks {
   const existing = trust[repoId]
   if (existing?.[kind]?.contentHash === contentHash) {
     return trust
   }
-  const previousContentHashes = approvedOrcaHookContentHashes(trust, repoId, kind)
+  const previousContentHashes = approvedLoftHookContentHashes(trust, repoId, kind)
     .filter((hash) => hash !== contentHash)
-    .slice(0, MAX_APPROVED_ORCA_HOOK_HASHES - 1)
+    .slice(0, MAX_APPROVED_LOFT_HOOK_HASHES - 1)
   return {
     ...trust,
     [repoId]: {
@@ -113,11 +113,11 @@ export function withOrcaHookScriptConfirmed(
 }
 
 /** Returns `trust` itself when the repo is already always-trusted. */
-export function withOrcaHookRepoAlwaysTrusted(
-  trust: PersistedTrustedOrcaHooks,
+export function withLoftHookRepoAlwaysTrusted(
+  trust: PersistedTrustedLoftHooks,
   repoId: string,
   approvedAt: number = Date.now()
-): PersistedTrustedOrcaHooks {
+): PersistedTrustedLoftHooks {
   const existing = trust[repoId]
   if (existing?.all) {
     return trust

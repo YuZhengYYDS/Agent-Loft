@@ -42,7 +42,7 @@ const silentLogger = {
   debug: vi.fn()
 }
 
-function makeOrcaSessionJson(
+function makeLoftSessionJson(
   userData: string,
   token: string,
   extra: Record<string, string | null> = {}
@@ -110,7 +110,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     const otherUserData = join(root, 'other-orca-userdata')
     const externalTarget = join(root, 'external-secret.json')
     mkdirSync(stateDir, { recursive: true })
-    writeFileSync(externalTarget, makeOrcaSessionJson(stateDir, 'dead-symlink-token'))
+    writeFileSync(externalTarget, makeLoftSessionJson(stateDir, 'dead-symlink-token'))
 
     const hermesHome = join(fakeHome, '.hermes')
     const hermesSessions = join(hermesHome, 'orca-sessions')
@@ -149,15 +149,15 @@ describe('agent-home session file cleanup ownership boundary', () => {
     const oldBotStub = join(hermesSessions, 'bot-old-stub.json')
     writeFileSync(
       deadHermes,
-      makeOrcaSessionJson(stateDir, 'tok-dead-1', {
+      makeLoftSessionJson(stateDir, 'tok-dead-1', {
         ORCA_CHAT_SCRATCH_DIR: '/scratch/dead-1',
         [SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD]: '## Inline visuals'
       })
     )
-    writeFileSync(deadHermesTmp, makeOrcaSessionJson(stateDir, 'tok-dead-2'))
-    writeFileSync(deadProfile, makeOrcaSessionJson(stateDir, 'tok-dead-3'))
-    writeFileSync(deadCustom, makeOrcaSessionJson(stateDir, 'tok-dead-4'))
-    writeFileSync(deadAgy, makeOrcaSessionJson(stateDir, 'tok-dead-agy'))
+    writeFileSync(deadHermesTmp, makeLoftSessionJson(stateDir, 'tok-dead-2'))
+    writeFileSync(deadProfile, makeLoftSessionJson(stateDir, 'tok-dead-3'))
+    writeFileSync(deadCustom, makeLoftSessionJson(stateDir, 'tok-dead-4'))
+    writeFileSync(deadAgy, makeLoftSessionJson(stateDir, 'tok-dead-agy'))
     writeFileSync(oldBotStub, JSON.stringify({ [SHARED_TOOL_PROCESS_BOT_FIELD]: '1' }))
     utimesSync(oldBotStub, eightDaysAgo, eightDaysAgo)
 
@@ -176,24 +176,24 @@ describe('agent-home session file cleanup ownership boundary', () => {
     const nonMatchingName = join(hermesSessions, 'notes.txt')
     const symlinkFile = join(hermesSessions, 'sess-link.json')
 
-    writeFileSync(liveHermes, makeOrcaSessionJson(stateDir, 'tok-live'))
+    writeFileSync(liveHermes, makeLoftSessionJson(stateDir, 'tok-live'))
     writeFileSync(freshBotStub, JSON.stringify({ [SHARED_TOOL_PROCESS_BOT_FIELD]: '1' }))
     utimesSync(freshBotStub, oneDayAgo, oneDayAgo)
     writeFileSync(
       freshCrashedBot,
-      makeOrcaSessionJson(stateDir, 'tok-crashed-bot-fresh', {
+      makeLoftSessionJson(stateDir, 'tok-crashed-bot-fresh', {
         [SHARED_TOOL_PROCESS_BOT_FIELD]: '1'
       })
     )
     utimesSync(freshCrashedBot, oneDayAgo, oneDayAgo)
     writeFileSync(
       oldCrashedBot,
-      makeOrcaSessionJson(stateDir, 'tok-crashed-bot-old', {
+      makeLoftSessionJson(stateDir, 'tok-crashed-bot-old', {
         [SHARED_TOOL_PROCESS_BOT_FIELD]: '1'
       })
     )
     utimesSync(oldCrashedBot, eightDaysAgo, eightDaysAgo)
-    writeFileSync(otherInstall, makeOrcaSessionJson(otherUserData, 'tok-other-install'))
+    writeFileSync(otherInstall, makeLoftSessionJson(otherUserData, 'tok-other-install'))
     writeFileSync(
       missingUserData,
       JSON.stringify({ [ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]: 'tok-no-userdata' })
@@ -210,10 +210,10 @@ describe('agent-home session file cleanup ownership boundary', () => {
     writeFileSync(emptyObj, '{}')
     writeFileSync(
       oversized,
-      makeOrcaSessionJson(stateDir, 'tok-huge', { ORCA_PADDING: 'x'.repeat(65 * 1024) })
+      makeLoftSessionJson(stateDir, 'tok-huge', { LOFT_PADDING: 'x'.repeat(65 * 1024) })
     )
     writeFileSync(loadedMark, 'gen-1')
-    writeFileSync(nonMatchingName, makeOrcaSessionJson(stateDir, 'tok-txt'))
+    writeFileSync(nonMatchingName, makeLoftSessionJson(stateDir, 'tok-txt'))
     if (process.platform !== 'win32') {
       symlinkSync(externalTarget, symlinkFile)
     }
@@ -296,8 +296,8 @@ describe('agent-home session file cleanup ownership boundary', () => {
 
     const deadAgy = join(agySessions, 'conv-dead.json')
     const otherAgy = join(agySessions, 'conv-other.json')
-    writeFileSync(deadAgy, makeOrcaSessionJson(stateDir, 'tok-dead'))
-    writeFileSync(otherAgy, makeOrcaSessionJson(join(root, 'other-orca'), 'tok-other'))
+    writeFileSync(deadAgy, makeLoftSessionJson(stateDir, 'tok-dead'))
+    writeFileSync(otherAgy, makeLoftSessionJson(join(root, 'other-orca'), 'tok-other'))
 
     // Null roster removes nothing
     const nullRosterCleanup = createChatFileCleanup({
@@ -376,7 +376,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
       const linkedSessions = join(realLinkedHome, 'orca-sessions')
       mkdirSync(linkedSessions, { recursive: true })
       const linkedDeadFile = join(linkedSessions, 'sess-through-symlink.json')
-      writeFileSync(linkedDeadFile, makeOrcaSessionJson(stateDir, 'tok-linked-dead'))
+      writeFileSync(linkedDeadFile, makeLoftSessionJson(stateDir, 'tok-linked-dead'))
       const symlinkedHome = join(root, 'symlinked-hermes-home')
       symlinkSync(realLinkedHome, symlinkedHome)
       const symlinkCleanup = createChatFileCleanup({
@@ -436,14 +436,14 @@ describe('agent-home session file cleanup ownership boundary', () => {
     mkdirSync(stateDir, { recursive: true })
     mkdirSync(hermesSessions, { recursive: true })
 
-    const livePayload = makeOrcaSessionJson(stateDir, 'tok-live')
+    const livePayload = makeLoftSessionJson(stateDir, 'tok-live')
     for (let i = 0; i < 1050; i += 1) {
       writeFileSync(join(hermesSessions, `a-live-${String(i).padStart(4, '0')}.json`), livePayload)
     }
     const deadFiles: string[] = []
     for (let i = 0; i < 30; i += 1) {
       const file = join(hermesSessions, `z-dead-${String(i).padStart(2, '0')}.json`)
-      writeFileSync(file, makeOrcaSessionJson(stateDir, `tok-dead-${i}`))
+      writeFileSync(file, makeLoftSessionJson(stateDir, `tok-dead-${i}`))
       deadFiles.push(file)
     }
 

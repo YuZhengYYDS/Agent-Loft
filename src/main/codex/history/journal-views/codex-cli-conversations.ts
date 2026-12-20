@@ -7,7 +7,7 @@ import {
   type StructuredAgentSessionHistory
 } from '../../../native-chat/conversation-adoption/structured-agent-cli-conversations'
 import {
-  getOrcaManagedCodexHomePath,
+  getLoftManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 import { findCodexStoreRollout } from '../rollouts/codex-store-rollout'
@@ -18,7 +18,7 @@ const CODEX_TRANSCRIPT_IMPORT = directoryTranscriptImport({
     selectedAccountHomePath,
     ...(settings.codexManagedAccounts ?? []).map((account) => account.managedHomePath),
     ...configuredAdditionalCodexHomePaths(),
-    getOrcaManagedCodexHomePath(),
+    getLoftManagedCodexHomePath(),
     getSystemCodexHomePath()
   ],
   findTranscript: ({ providerSessionId, store, strictErrors }) =>

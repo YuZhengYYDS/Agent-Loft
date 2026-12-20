@@ -6,7 +6,7 @@ import { useRef, useState } from 'react'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount } from '@/lib/bot-host-loft-account'
+import { useBotHostLoftAccount } from '@/lib/bot-host-loft-account'
 import type { Bot } from '../../../../../shared/bot-types'
 import { botAccountDisplayName } from '../../../../../shared/bots/bot-home-of'
 import { botErrorMessage } from '../bot-presentation'
@@ -70,7 +70,7 @@ export function useBotTeamShareList(
   const [query, setQuery] = useState('')
   const [staged, setStaged] = useState<TeamShareSuggestion[]>([])
   const [sharing, setSharing] = useState(false)
-  const account = useBotHostOrcaAccount(bot.hostId)
+  const account = useBotHostLoftAccount(bot.hostId)
   const removal = useRemoveTeammateAccess(bot)
   const owner =
     account?.state === 'signed-in' && account.email

@@ -1,11 +1,11 @@
 import { createDispatchCreatorEvaluation } from './dispatch-creator-evaluation'
 import { requireOrchestrationAdmission } from '../addressing/orchestration-admission'
-import { canonicalOrcaSessionId } from '../addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionId } from '../addressing/session-lineage/canonical-loft-session-id'
 
 import type { OrchestrationDb } from './orchestration-db'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId
+  isLoftSessionId,
+  type LoftSessionId
 } from '../../../../shared/agent-session/identity/loft-session-address'
 import type { DispatchContextRow, RemoteDispatchAttachmentRow } from './orchestration-records'
 import { potentiallyLiveRemoteAttachmentSql } from './federation/remote-attachment-liveness'
@@ -26,14 +26,14 @@ export type DispatchCreator = (
       /** Remote attachment matching requires the exact incarnation; local rows do not. */
       processIncarnation?: string
       /** A structured worker's bare Orca session id, recorded beside its handle. */
-      orcaSessionId?: OrcaSessionId | null
+      loftSessionId?: LoftSessionId | null
       turnSource?: DispatchCreatorTurnSource
       answerDeliveryId?: string
     }
   /** A structured session with no terminal handle, identified by its Orca session id alone. */
   | {
       kind: 'session'
-      orcaSessionId: OrcaSessionId
+      loftSessionId: LoftSessionId
       turnSource?: DispatchCreatorTurnSource
       answerDeliveryId?: string
     }
@@ -46,7 +46,7 @@ export type DispatchCreator = (
 export function recordedCreatorIdentity(creator: DispatchCreator): {
   creatorHandle: string | null
   creatorPaneKey: string | null
-  creatorOrcaSessionId: OrcaSessionId | null
+  creatorOrcaSessionId: LoftSessionId | null
   creatorTurnSource: DispatchCreatorTurnSource | null
   creatorAnswerDeliveryId: string | null
   creatorStarter: string | null
@@ -68,7 +68,7 @@ export function recordedCreatorIdentity(creator: DispatchCreator): {
     return {
       creatorHandle: null,
       creatorPaneKey: null,
-      creatorOrcaSessionId: creator.orcaSessionId,
+      creatorOrcaSessionId: creator.loftSessionId,
       creatorTurnSource,
       creatorAnswerDeliveryId,
       creatorStarter
@@ -77,7 +77,7 @@ export function recordedCreatorIdentity(creator: DispatchCreator): {
   return {
     creatorHandle: creator.handle,
     creatorPaneKey: creator.paneKey ?? null,
-    creatorOrcaSessionId: creator.orcaSessionId ?? null,
+    creatorOrcaSessionId: creator.loftSessionId ?? null,
     creatorTurnSource,
     creatorAnswerDeliveryId,
     creatorStarter
@@ -98,12 +98,12 @@ function sameCreatorParty(
   predecessor: Pick<CreatorTurnSourcePredecessor, 'creator_handle' | 'creator_loft_session_id'>
 ): boolean {
   if (creator.creatorOrcaSessionId && predecessor.creator_loft_session_id) {
-    if (!isOrcaSessionId(predecessor.creator_loft_session_id)) {
+    if (!isLoftSessionId(predecessor.creator_loft_session_id)) {
       return false
     }
     return (
-      canonicalOrcaSessionId(creator.creatorOrcaSessionId) ===
-      canonicalOrcaSessionId(predecessor.creator_loft_session_id)
+      canonicalLoftSessionId(creator.creatorOrcaSessionId) ===
+      canonicalLoftSessionId(predecessor.creator_loft_session_id)
     )
   }
   return Boolean(creator.creatorHandle && creator.creatorHandle === predecessor.creator_handle)
@@ -143,7 +143,7 @@ function findActiveDispatchForCreator(
        WHERE assignee_loft_session_id = ? AND status IN ('pending', 'dispatched')
        ORDER BY rowid DESC LIMIT 1`
     )
-    .get(creator.orcaSessionId)
+    .get(creator.loftSessionId)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The schema-pinned complete Dispatch projection returns one Dispatch row or undefined; the adapter exposes unknown.
   return row as DispatchContextRow | undefined
 }

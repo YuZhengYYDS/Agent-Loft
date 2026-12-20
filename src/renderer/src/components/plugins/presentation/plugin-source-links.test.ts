@@ -31,7 +31,7 @@ function catalogEntry(
       commit: COMMIT,
       contentHash: 'e'.repeat(64),
       execution: 'data',
-      minimumOrca: '1.4.245',
+      minimumLoft: '1.4.245',
       ...release
     }
   }

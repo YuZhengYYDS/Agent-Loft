@@ -158,7 +158,7 @@ it('runs the same vault gate before profile capture in desktop and serve mode',(
   const source=readFileSync(join(process.cwd(),'src/main/startup/main-process-preflight.ts'),'utf8')
   const gate=source.indexOf('\n  prepareVault(app)')
   expect(gate).toBeGreaterThan(source.indexOf('configureDevUserDataPath(isDev)'))
-  for (const operation of ['setAppEnvironment(new','initDataPath()', 'startEventLoopDelayProbe(', 'acquireProfileStateRuntimeAdmission(', 'initializeBrowserIdentityModeStore(', 'initOrcaProfilePaths(']) {
+  for (const operation of ['setAppEnvironment(new','initDataPath()', 'startEventLoopDelayProbe(', 'acquireProfileStateRuntimeAdmission(', 'initializeBrowserIdentityModeStore(', 'initLoftProfilePaths(']) {
     expect(source.indexOf(operation)).toBeGreaterThan(gate)
   }
 })

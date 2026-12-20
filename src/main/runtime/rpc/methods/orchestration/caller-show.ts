@@ -4,8 +4,8 @@ import type {
   OrchestrationSessionAddressResult
 } from '../../../../../shared/orchestration/orchestration-caller-status'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId
 } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../shared/orchestration/orchestration-session-caller-codes'
 import {
@@ -13,7 +13,7 @@ import {
   SessionAddressParams
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-params'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
-import { resolveOrcaSessionParty } from '../../../orchestration/addressing/orchestration-party'
+import { resolveLoftSessionParty } from '../../../orchestration/addressing/orchestration-party'
 import { locateOrchestrationParty } from '../../../orchestration/addressing/orchestration-party-location'
 import { readAgentSessionRecordStore } from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import type { z } from 'zod'
@@ -80,7 +80,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
       caller:
         orchestrationCaller && orchestrationCaller.kind !== 'peer'
           ? {
-              orcaSessionId: formatOrcaSessionAddress(orchestrationCaller.orcaSessionId),
+              loftSessionId: formatLoftSessionAddress(orchestrationCaller.loftSessionId),
               live: true
             }
           : null,
@@ -100,15 +100,15 @@ export const ORCHESTRATION_CALLER_METHODS = [
     params: SessionAddressParams,
     // Only host records know the chat's /clear root.
     handler: (params, { runtime }): OrchestrationSessionAddressResult => {
-      if (!isOrcaSessionId(params.sessionId)) {
+      if (!isLoftSessionId(params.sessionId)) {
         throw new OrchestrationError(
           CODES.unknown,
           `${params.sessionId} is not an Agent Loft session ID.`,
           { effectsApplied: false }
         )
       }
-      const party = resolveOrcaSessionParty(params.sessionId, runtime.getOrchestrationDb())
-      return { orcaSessionId: formatOrcaSessionAddress(party.orcaSessionId) }
+      const party = resolveLoftSessionParty(params.sessionId, runtime.getOrchestrationDb())
+      return { loftSessionId: formatLoftSessionAddress(party.loftSessionId) }
     }
   }),
   defineOrchestrationMethod({

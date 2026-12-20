@@ -1,5 +1,5 @@
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
-import { OrcaRuntimeWithGetAgentSessionExecutionNamespace } from './get-agent-session-execution-namespace'
+import { LoftRuntimeWithGetAgentSessionExecutionNamespace } from './get-agent-session-execution-namespace'
 import {
   type RuntimeAgentSessionRpcCaller,
   type RuntimeCreateAgentSessionRequest,
@@ -21,7 +21,7 @@ import {
 } from '../../terminal/launch/runtime-agent-launch-resolution'
 import { AgentLaunchUnbuildableError } from '../../terminal/launch/runtime-agent-terminal-startup'
 
-export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithGetAgentSessionExecutionNamespace {
+export abstract class LoftRuntimeWithCreateAgentSession extends LoftRuntimeWithGetAgentSessionExecutionNamespace {
   abstract resolveWorkspaceTerminalStartupCwd(
     workspace: Pick<TerminalWorkspaceLaunchScope, 'path'>,
     requestedCwd?: string | null

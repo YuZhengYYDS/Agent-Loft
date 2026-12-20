@@ -1,7 +1,7 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
-  getOrcaProfileDataFile as getSharedOrcaProfileDataFile,
-  getOrcaProfileStateDatabaseFile as getSharedOrcaProfileStateDatabaseFile
+  getLoftProfileDataFile as getSharedLoftProfileDataFile,
+  getLoftProfileStateDatabaseFile as getSharedLoftProfileStateDatabaseFile
 } from '../../shared/loft-profiles/profile-state-storage-paths'
 import { hasProfileStateDatabaseFiles } from '../persistence/profile-state/database/profile-state-storage-classification'
 import { join } from 'node:path'
@@ -18,7 +18,7 @@ export const LEGACY_BACKUP_COUNT = 5
 
 let profileUserDataPath: string | null = null
 
-export function initOrcaProfilePaths(): void {
+export function initLoftProfilePaths(): void {
   profileUserDataPath = getAppEnvironment().getPath('userData')
 }
 
@@ -29,54 +29,54 @@ export function getProfileUserDataPath(): string {
   return profileUserDataPath
 }
 
-export function getOrcaProfileIndexPath(userDataPath = getProfileUserDataPath()): string {
+export function getLoftProfileIndexPath(userDataPath = getProfileUserDataPath()): string {
   return join(userDataPath, PROFILE_INDEX_FILE_NAME)
 }
 
-export function getOrcaProfilesDirectory(userDataPath = getProfileUserDataPath()): string {
+export function getLoftProfilesDirectory(userDataPath = getProfileUserDataPath()): string {
   return join(userDataPath, PROFILE_DIRECTORY_NAME)
 }
 
 /** Durable cross-profile move intents live outside either profile database. */
-export function getOrcaProfileMoveIntentDirectory(userDataPath = getProfileUserDataPath()): string {
+export function getLoftProfileMoveIntentDirectory(userDataPath = getProfileUserDataPath()): string {
   return join(userDataPath, PROFILE_MOVE_INTENT_DIRECTORY_NAME)
 }
 
-export function getOrcaProfileDirectory(
+export function getLoftProfileDirectory(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): string {
-  return join(getOrcaProfilesDirectory(userDataPath), profileId)
+  return join(getLoftProfilesDirectory(userDataPath), profileId)
 }
 
-export function getOrcaProfileDataFile(
+export function getLoftProfileDataFile(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): string {
-  return getSharedOrcaProfileDataFile(profileId, userDataPath)
+  return getSharedLoftProfileDataFile(profileId, userDataPath)
 }
 
-export function getOrcaProfileStateDatabaseFile(
+export function getLoftProfileStateDatabaseFile(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): string {
-  return getSharedOrcaProfileStateDatabaseFile(profileId, userDataPath)
+  return getSharedLoftProfileStateDatabaseFile(profileId, userDataPath)
 }
 
-export function hasOrcaProfileStateDatabase(
+export function hasLoftProfileStateDatabase(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): boolean {
-  const databaseFile = getOrcaProfileStateDatabaseFile(profileId, userDataPath)
+  const databaseFile = getLoftProfileStateDatabaseFile(profileId, userDataPath)
   return hasProfileStateDatabaseFiles(databaseFile)
 }
 
-export function getOrcaProfileBrowserSessionMetaFile(
+export function getLoftProfileBrowserSessionMetaFile(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): string {
   return join(
-    getOrcaProfileDirectory(profileId, userDataPath),
+    getLoftProfileDirectory(profileId, userDataPath),
     PROFILE_BROWSER_SESSION_META_FILE_NAME
   )
 }

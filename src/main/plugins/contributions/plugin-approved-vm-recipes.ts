@@ -1,9 +1,9 @@
-import type { OrcaVmRecipe } from '../../../shared/workspace-setup/loft-yaml-hook-types'
+import type { LoftVmRecipe } from '../../../shared/workspace-setup/loft-yaml-hook-types'
 import type { PluginService } from '../plugin-service'
 
 export async function getApprovedPluginVmRecipes(
   pluginService?: PluginService
-): Promise<OrcaVmRecipe[]> {
+): Promise<LoftVmRecipe[]> {
   if (!pluginService) {
     return []
   }

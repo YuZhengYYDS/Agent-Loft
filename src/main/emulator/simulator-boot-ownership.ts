@@ -4,11 +4,11 @@ import { ensureSimulatorBooted, shutdownSimulatorDevice } from './simctl-simulat
 /** The one record of which simulators Orca booted, kept per device rather than per session: a
  *  re-attach or an overlapping attach finds the simulator already Booted, yet Orca still owns it. */
 export class SimulatorBootOwnership {
-  private readonly bootedByOrca = new Set<string>()
+  private readonly bootedByLoft = new Set<string>()
 
   async boot(udid: string): Promise<void> {
     if (await ensureSimulatorBooted(udid)) {
-      this.bootedByOrca.add(udid)
+      this.bootedByLoft.add(udid)
     }
   }
 
@@ -19,10 +19,10 @@ export class SimulatorBootOwnership {
   }
 
   async shutdown(udid: string, options: EmulatorShutdownOptions = {}): Promise<void> {
-    if (options.onlyIfBootedByOrca && !this.bootedByOrca.has(udid)) {
+    if (options.onlyIfBootedByLoft && !this.bootedByLoft.has(udid)) {
       return
     }
     await shutdownSimulatorDevice(udid)
-    this.bootedByOrca.delete(udid)
+    this.bootedByLoft.delete(udid)
   }
 }

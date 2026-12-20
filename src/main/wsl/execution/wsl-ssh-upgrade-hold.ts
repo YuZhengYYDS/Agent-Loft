@@ -4,7 +4,7 @@ import { spawnProcess } from '@agent-loft/process-host'
 import { windowsSystem32Binary } from '@agent-loft/process-host/windows-system-binary'
 import { buildPosixStdoutFence } from '../../../shared/shell/launch/posix-stdout-fence'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
-import type { OrcadRemoteContext } from '../../managed-server/install/loftd-remote-context'
+import type { LoftdRemoteContext } from '../../managed-server/install/loftd-remote-context'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
   listConfirmedRunningWslDistros,
@@ -32,7 +32,7 @@ export function isLoopbackSshHost(host: string): boolean {
 
 /** Best effort: only the caller's abort fails the update; any other hold failure falls back to no hold. */
 export async function holdWslForSshUpgrade(
-  context: OrcadRemoteContext,
+  context: LoftdRemoteContext,
   signal?: AbortSignal
 ): Promise<WslSshUpgradeHold | null> {
   try {
@@ -45,7 +45,7 @@ export async function holdWslForSshUpgrade(
 }
 
 async function tryHoldWslForSshUpgrade(
-  { target, connection, host }: OrcadRemoteContext,
+  { target, connection, host }: LoftdRemoteContext,
   signal?: AbortSignal
 ): Promise<WslSshUpgradeHold | null> {
   if (

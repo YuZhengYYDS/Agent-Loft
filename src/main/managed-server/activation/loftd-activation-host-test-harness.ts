@@ -1,9 +1,9 @@
 /** Fake host with mutation-boundary crashes before or after applying each step. */
 import {
-  emptyOrcadActivationRecord,
-  parseOrcadActivationRecord,
+  emptyLoftdActivationRecord,
+  parseLoftdActivationRecord,
   withActivatedVersion,
-  type OrcadActivationRecord
+  type LoftdActivationRecord
 } from './loftd-activation-record'
 import { isSnapshotCaptureCommand } from './testing/loftd-snapshot-capture-command'
 import { sshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
@@ -24,7 +24,7 @@ const WAKE_OWNER = '.orca-fence-owner'
 const FENCE_GUARD =
   /^\[ "\$\(cat '[^']*' 2>\/dev\/null\)" = '([^']*)' \] \|\| \{ echo (__ORCAD_FENCE_LOST__; exit 75|SUPERSEDED; exit 0); \};\s*/u
 
-export class FakeOrcadHost {
+export class FakeLoftdHost {
   record: string | null = null
   journal: string | null = null
   fence = false
@@ -44,31 +44,31 @@ export class FakeOrcadHost {
   retirement: 'retired' | 'live' | 'unverifiable' = 'retired'
   readonly dispatched = new Set<string>()
 
-  static deployedOld(): FakeOrcadHost {
-    const host = new FakeOrcadHost()
+  static deployedOld(): FakeLoftdHost {
+    const host = new FakeLoftdHost()
     host.record = JSON.stringify(
-      withActivatedVersion(emptyOrcadActivationRecord(), OLD, null, new Date(0))
+      withActivatedVersion(emptyLoftdActivationRecord(), OLD, null, new Date(0))
     )
     host.alive.add(OLD)
     host.pidFiles.add(OLD)
     return host
   }
 
-  static activatedNew(): FakeOrcadHost {
-    const host = FakeOrcadHost.deployedOld()
+  static activatedNew(): FakeLoftdHost {
+    const host = FakeLoftdHost.deployedOld()
     host.alive.clear()
     host.pidFiles.add(NEW)
     host.alive.add(NEW)
     host.snapshots.set('pre-0.2.0+bb01-1000', host.data)
     host.data += MIGRATION
-    host.record = JSON.stringify(FakeOrcadHost.newRecord())
+    host.record = JSON.stringify(FakeLoftdHost.newRecord())
     return host
   }
 
-  static newRecord(): OrcadActivationRecord {
+  static newRecord(): LoftdActivationRecord {
     return withActivatedVersion(
       {
-        ...emptyOrcadActivationRecord(),
+        ...emptyLoftdActivationRecord(),
         active: OLD,
         activatedAt: new Date(0).toISOString()
       },
@@ -84,7 +84,7 @@ export class FakeOrcadHost {
   }
 
   activeVersion(): string | null {
-    const parsed = parseOrcadActivationRecord(this.record)
+    const parsed = parseLoftdActivationRecord(this.record)
     return parsed.state === 'ok' ? parsed.record.active : null
   }
 

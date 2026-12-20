@@ -1,13 +1,13 @@
-import type { OrcaProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
+import type { LoftProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'
 
 export type UnexpectedSignoutGate = {
-  authStatus: OrcaProfileAuthStatus | null
+  authStatus: LoftProfileAuthStatus | null
   persistedUIReady: boolean
   dismissedEventIds: readonly string[]
 }
 
 export function unexpectedSignoutEventIdOf(
-  authStatus: OrcaProfileAuthStatus | null
+  authStatus: LoftProfileAuthStatus | null
 ): string | null {
   if (
     authStatus?.configured !== true ||

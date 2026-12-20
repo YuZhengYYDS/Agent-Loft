@@ -1,18 +1,18 @@
 import process from 'node:process'
 import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
-import { readOrcadProcessIncarnation } from './loftd-process-start-time'
-import { OrcadInstanceLockError } from './loftd-data-root-privacy'
-import { orcadCloneMachineHint, orcadPeerIsLiveCloneMachine } from './loftd-lock-clone-machine'
+import { readLoftdProcessIncarnation } from './loftd-process-start-time'
+import { LoftdInstanceLockError } from './loftd-data-root-privacy'
+import { loftdCloneMachineHint, loftdPeerIsLiveCloneMachine } from './loftd-lock-clone-machine'
 import {
-  orcadStaleLockReclaimCommand,
-  type OrcadReclaimHintRuntime
+  loftdStaleLockReclaimCommand,
+  type LoftdReclaimHintRuntime
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim'
 import type { LEGACY_LOFTD_LOCK_ROLE } from '../../../shared/legacy/orca-persisted-names'
 
 /** Match machine identity, then legacy boot identity; identity-less records require local-only storage. */
-export function orcadLockHolderLocality(
-  holder: OrcadPeerMachine,
-  self: OrcadPeerMachine,
+export function loftdLockHolderLocality(
+  holder: LoftdPeerMachine,
+  self: LoftdPeerMachine,
   dataRootIsOnLocalDisk: () => boolean,
   platform: NodeJS.Platform = process.platform
 ): 'local' | 'foreign' | 'unknown' {
@@ -20,7 +20,7 @@ export function orcadLockHolderLocality(
     if (holder.machineIdentity !== self.machineIdentity) {
       return 'foreign'
     }
-    return orcadPeerIsLiveCloneMachine(holder, self, dataRootIsOnLocalDisk, platform)
+    return loftdPeerIsLiveCloneMachine(holder, self, dataRootIsOnLocalDisk, platform)
       ? 'unknown'
       : 'local'
   }
@@ -30,7 +30,7 @@ export function orcadLockHolderLocality(
   return dataRootIsOnLocalDisk() ? 'local' : 'unknown'
 }
 
-export type OrcadPeerMachine = {
+export type LoftdPeerMachine = {
   machineIdentity?: string
   bootId?: string
   /** Latest of the record's own timestamp and its heartbeat mtime. */
@@ -39,25 +39,25 @@ export type OrcadPeerMachine = {
   nowMs?: number
 }
 
-export function currentOrcadPeerMachine(): OrcadPeerMachine {
+export function currentLoftdPeerMachine(): LoftdPeerMachine {
   const machineIdentity = profileStateAccessMachineIdentity()
-  const bootId = readOrcadProcessIncarnation(process.pid)?.bootId
+  const bootId = readLoftdProcessIncarnation(process.pid)?.bootId
   return { ...(machineIdentity ? { machineIdentity } : {}), ...(bootId ? { bootId } : {}) }
 }
 
 /** PIDs require a provable machine and boot match; unknown peers are never assumed exited. */
-export function orcadPeerPidIsJudgeableHere(
-  peer: OrcadPeerMachine,
-  self: OrcadPeerMachine,
+export function loftdPeerPidIsJudgeableHere(
+  peer: LoftdPeerMachine,
+  self: LoftdPeerMachine,
   dataRootIsOnLocalDisk: () => boolean
 ): boolean {
   if (peer.bootId && self.bootId && peer.bootId !== self.bootId) {
     return false
   }
-  return orcadLockHolderLocality(peer, self, dataRootIsOnLocalDisk) === 'local'
+  return loftdLockHolderLocality(peer, self, dataRootIsOnLocalDisk) === 'local'
 }
 
-export function orcadLockHolderUnverifiableError(lock: {
+export function loftdLockHolderUnverifiableError(lock: {
   holder: string
   foreign: boolean
   /** The holder runs on another machine that reports this machine-id. */
@@ -65,15 +65,15 @@ export function orcadLockHolderUnverifiableError(lock: {
   dataRoot: string
   lockPath: string
   /** Managed hosts may lack launchers on PATH, so name this runtime/entry in reclaim hints. */
-  hintRuntime: OrcadReclaimHintRuntime | null
-}): OrcadInstanceLockError {
-  const command = orcadStaleLockReclaimCommand(lock.dataRoot, lock.hintRuntime)
+  hintRuntime: LoftdReclaimHintRuntime | null
+}): LoftdInstanceLockError {
+  const command = loftdStaleLockReclaimCommand(lock.dataRoot, lock.hintRuntime)
   const reclaim =
     process.platform === 'linux'
       ? `run \`${command}\` on the machine it ran on to check and clear it, or `
       : ''
-  const cloneHint = lock.cloneMachine ? ` ${orcadCloneMachineHint(lock.cloneMachine.role)}` : ''
-  return new OrcadInstanceLockError(
+  const cloneHint = lock.cloneMachine ? ` ${loftdCloneMachineHint(lock.cloneMachine.role)}` : ''
+  return new LoftdInstanceLockError(
     'orcad_instance_lock_holder_unverifiable',
     `${lock.holder} holds the data root ${lock.dataRoot}${lock.foreign || lock.cloneMachine ? ' from another machine' : ''}. ` +
       'Orca cannot check from here whether it is still running, because this data root may be ' +

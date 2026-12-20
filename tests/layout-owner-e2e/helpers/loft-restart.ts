@@ -13,7 +13,7 @@ import { runProcess } from '@agent-loft/process-host'
 import type { ProcessResult } from '@agent-loft/process-host/process-spec'
 export { launchOwnedBrowserForE2E } from './browser-sidecar-launch'
 import { getE2ECompletedOnboardingProfile } from './e2e-completed-onboarding-profile'
-import { getOrcaElectronLaunchArgs } from './electron-launch-args'
+import { getLoftElectronLaunchArgs } from './electron-launch-args'
 import {
   runWithOracleCleanCheck,
   watchPageForLayoutCacheOracle,
@@ -35,7 +35,7 @@ import {
 } from './electron-home-isolation'
 import type { LaunchOptions } from './loft-restart-launch-options'
 
-type LaunchedOrca = {
+type LaunchedLoft = {
   app: ElectronApplication
   page: Page
 }
@@ -43,7 +43,7 @@ type LaunchedOrca = {
 type RestartSession = {
   userDataDir: string
   seedCodexResumeRollout: (sessionId: string, cwd: string) => string
-  launch: (options?: LaunchOptions) => Promise<LaunchedOrca>
+  launch: (options?: LaunchOptions) => Promise<LaunchedLoft>
   launchUntilExit: (executablePath: string) => Promise<ProcessResult>
   /** Gracefully close a launch, letting beforeunload flush session state. */
   close: (app: ElectronApplication) => Promise<void>
@@ -74,7 +74,7 @@ async function removeProfileDir(userDataDir: string): Promise<void> {
 }
 
 function shouldLaunchHeadful(testInfo: TestInfo): boolean {
-  return testInfo.project.metadata.orcaHeadful === true
+  return testInfo.project.metadata.loftHeadful === true
 }
 
 function createRestartLaunchIsolation(
@@ -136,10 +136,10 @@ export function createRestartSession(
     return transcriptPath
   }
 
-  const launch = async (options?: LaunchOptions): Promise<LaunchedOrca> => {
+  const launch = async (options?: LaunchOptions): Promise<LaunchedLoft> => {
     runtimeWsPort ??= await reserveRestartRuntimeWsPort()
     const app = await electron.launch({
-      args: [...getOrcaElectronLaunchArgs(mainPath, headful), ...(options?.extraArgs ?? [])],
+      args: [...getLoftElectronLaunchArgs(mainPath, headful), ...(options?.extraArgs ?? [])],
       env: {
         ...homeIsolation.env,
         ...options?.extraEnv,
@@ -190,7 +190,7 @@ export function createRestartSession(
     runtimeWsPort ??= await reserveRestartRuntimeWsPort()
     return runProcess({
       program: executablePath,
-      args: getOrcaElectronLaunchArgs(mainPath, false),
+      args: getLoftElectronLaunchArgs(mainPath, false),
       env: {
         ...homeIsolation.env,
         ORCA_BACKGROUND_LAUNCH: '1',

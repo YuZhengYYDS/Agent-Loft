@@ -14,7 +14,7 @@ import {
   ORCA_LINEAR_SKILL_NAME
 } from '@/lib/skills/installation/agent-feature-skill-names'
 import {
-  ORCA_LINEAR_SKILL_INSTALL_COMMAND,
+  LOFT_LINEAR_SKILL_INSTALL_COMMAND,
   buildAgentFeatureSkillInstallCommand
 } from '@/lib/skills/installation/agent-feature-install-commands'
 import { getLinearAgentSkillUpdateTarget } from '@/lib/skills/installation/linear-agent-skill-update-target'
@@ -56,7 +56,7 @@ export function WslLinearAgentSkillInstallCta({
           ? buildAgentFeatureSkillInstallCommand([
               getLinearAgentSkillUpdateTarget(skill.skills, skill.installed).skillName
             ])
-          : ORCA_LINEAR_SKILL_INSTALL_COMMAND,
+          : LOFT_LINEAR_SKILL_INSTALL_COMMAND,
         agentRuntime
       ),
     [agentRuntime, skill.installed, skill.skills]

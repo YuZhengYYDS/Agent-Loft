@@ -29,10 +29,10 @@ import { SHELL_READY_MARKER } from './daemon-shell-ready-marker'
 import { isWslShellName } from '../../../shared/shell/launch/local-windows-terminal-runtime'
 import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 
-const ORCA_USER_DATA_PATH_ENV = 'ORCA_USER_DATA_PATH'
+const LOFT_USER_DATA_PATH_ENV = 'ORCA_USER_DATA_PATH'
 
 function getShellReadyWrapperBaseDir(): string {
-  const userDataPath = process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env[ORCA_USER_DATA_PATH_ENV]
+  const userDataPath = process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env[LOFT_USER_DATA_PATH_ENV]
   // Isolate content-addressed trees from older daemons that overwrite the legacy shell-ready directory.
   // Temp fallback serves old/test launchers; production supplies ORCA_USER_DATA_PATH.
   // Only file sizes are checked, so do not use the shared-temp fallback in production.

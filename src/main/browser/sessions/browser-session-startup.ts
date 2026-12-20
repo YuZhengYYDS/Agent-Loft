@@ -7,11 +7,11 @@ import { isLocalExecutionHost } from '../../../shared/execution-host/execution-h
 import { browserRouteSessionRegistry } from '../routing/sessions/browser-route-session-runtime'
 import { localSshBrowserPartitionForSession } from '../routing/local-host-partitions/local-ssh-browser-partitions'
 import { setBrowserSessionClassifier } from '../../host/electron-app-environment'
-import { configureBrowserRoutePartitionBindingsForOrcaProfile } from '../routing/partitions/browser-route-partition-binding-runtime'
+import { configureBrowserRoutePartitionBindingsForLoftProfile } from '../routing/partitions/browser-route-partition-binding-runtime'
 import { configureBrowserSitePermissionStore } from '../site-settings/permissions/browser-site-permission-store'
 import { configureBrowserSiteDisplayStore } from '../site-settings/display/browser-site-display-store'
 import { configureBrowserExtensionProfileDataDirectory } from '../extensions/profile-storage/browser-extension-profile-data-directory'
-import { configurePairedRuntimeBrowserClientHostsForOrcaProfile } from '../client-hosts/lifecycle/paired-runtime-browser-client-host-state'
+import { configurePairedRuntimeBrowserClientHostsForLoftProfile } from '../client-hosts/lifecycle/paired-runtime-browser-client-host-state'
 import { configureBrowserPasswordVaults } from '../../browser-passwords/browser-password-vault-directory'
 import { configureBrowserSessionCookieSnapshots } from '../cookies/session-restore/browser-session-cookie-snapshot-file'
 import { configureBrowserSignInImportMemory } from '../cookies/sign-in-import/browser-sign-in-import-memory'
@@ -42,7 +42,7 @@ export async function initializeBrowserSessionsForApp(
   ensureLocalBrowserWebRtcGuard()
 
   const configuredMeta = activeProfile
-    ? browserSessionRegistry.configureForOrcaProfile(activeProfile)
+    ? browserSessionRegistry.configureForLoftProfile(activeProfile)
     : undefined
   if (activeProfile) {
     configureBrowserSitePermissionStore(activeProfile.profileDirectory)
@@ -51,12 +51,12 @@ export async function initializeBrowserSessionsForApp(
     configureBrowserPasswordVaults(activeProfile.profileDirectory)
     configureBrowserSessionCookieSnapshots(activeProfile.profileDirectory)
     configureBrowserSignInImportMemory(activeProfile.profileDirectory)
-    configureBrowserRoutePartitionBindingsForOrcaProfile({
-      orcaProfileId: activeProfile.orcaProfileId,
+    configureBrowserRoutePartitionBindingsForLoftProfile({
+      loftProfileId: activeProfile.loftProfileId,
       profileDirectory: activeProfile.profileDirectory
     })
-    configurePairedRuntimeBrowserClientHostsForOrcaProfile({
-      orcaProfileId: activeProfile.orcaProfileId
+    configurePairedRuntimeBrowserClientHostsForLoftProfile({
+      loftProfileId: activeProfile.loftProfileId
     })
     void import('../routing/partitions/browser-route-partition-storage-runtime')
       .then(({ collectOrphanedBrowserRoutePartitionStorage }) =>

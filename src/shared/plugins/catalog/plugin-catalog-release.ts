@@ -67,7 +67,7 @@ export const pluginCatalogReleaseSchema = z
     execution: pluginExecutionProfileSchema.meta(
       pluginFieldDoc("The manifest's `execution` profile.", NEXT, ['data'])
     ),
-    minimumOrca: z
+    minimumLoft: z
       .string()
       .regex(/^\d+\.\d+\.\d+$/, 'must be an x.y.z version')
       .meta(
@@ -223,7 +223,7 @@ export function pluginCatalogReleaseEntry(
     commit: pinned.commit,
     contentHash: pinned.contentHash,
     execution: manifest.execution,
-    minimumOrca: manifest.engines['agent-loft'].replace(/^>=/, ''),
+    minimumLoft: manifest.engines['agent-loft'].replace(/^>=/, ''),
     name: manifest.name,
     contributes: pluginContributionSummary(manifest),
     ...(capabilities.length > 0 ? { capabilities } : {}),
@@ -255,7 +255,7 @@ export function pluginCatalogReleaseError(input: {
   if (manifest.execution !== release.execution) {
     return 'execution profile does not match the catalog release'
   }
-  if (manifest.engines['agent-loft'] !== `>=${release.minimumOrca}`) {
+  if (manifest.engines['agent-loft'] !== `>=${release.minimumLoft}`) {
     return 'Agent Loft compatibility does not match the catalog release'
   }
   if (

@@ -12,19 +12,19 @@ import {
 import {
   CALLER_IDENTITY_ENV,
   ORCA_AGENT_SESSION_ID_ENV,
-  ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV
+  LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV
 } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   ORCA_SCRUB_SAFE_PANE_ENV
 } from '../../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
-import { ORCA_STRUCTURED_SESSION_ENV } from '../../../../shared/agent-launch/environment/structured-session-marker'
+import { LOFT_STRUCTURED_SESSION_ENV } from '../../../../shared/agent-launch/environment/structured-session-marker'
 import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { withCliRuntimeOnPathAsync } from '../../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { isValidEnvironmentVariableName } from '../../../../shared/shell/launch/environment-overlay'
 import { withSelectedCodexHomeForOtherAgent } from './structured-chat-codex-home-env'
-import { prependOrcaCliDirToChildPath } from '../../../cli/launchers/orca-cli-child-path'
+import { prependLoftCliDirToChildPath } from '../../../cli/launchers/orca-cli-child-path'
 import { AGENT_HOOK_RUNTIME_ENV_KEYS } from '../../../ipc/pty/host-env/spawn-env-keys'
 import { REMOTE_RUNTIME_SELECTOR_ENV_KEYS } from '../../../ipc/pty/host-env/inherited-loft-identity-env'
 import {
@@ -67,9 +67,9 @@ export function sealStructuredSessionChild(input: {
     ? withCliRuntimeOnPath(input.cliRuntimeCommand, input.env, { platform: process.platform })
     : input.env
   const identity = childIdentity(input.sessionId, paired)
-  const named = new Set([...Object.keys(identity.commandEnv), ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV])
+  const named = new Set([...Object.keys(identity.commandEnv), LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV])
   return {
-    env: { ...identity.env, [ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]: input.spawnToken },
+    env: { ...identity.env, [LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV]: input.spawnToken },
     envToDelete: removalKeys([
       ...input.inheritedEnvToDelete,
       'AGENT_LOFT_AGENT_SESSION_SPAWN_TOKEN',
@@ -94,9 +94,9 @@ export async function sealStructuredSessionChildAsync(input: {
       })
     : input.env
   const identity = childIdentity(input.sessionId, paired)
-  const named = new Set([...Object.keys(identity.commandEnv), ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV])
+  const named = new Set([...Object.keys(identity.commandEnv), LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV])
   return {
-    env: { ...identity.env, [ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]: input.spawnToken },
+    env: { ...identity.env, [LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV]: input.spawnToken },
     envToDelete: removalKeys([
       ...input.inheritedEnvToDelete,
       'AGENT_LOFT_AGENT_SESSION_SPAWN_TOKEN',
@@ -119,11 +119,11 @@ function childIdentity(
     AGENT_LOFT_AGENT_SESSION_ID: sessionId,
     [ORCA_AGENT_SESSION_ID_ENV]: sessionId,
     AGENT_LOFT_STRUCTURED_SESSION: '1',
-    [ORCA_STRUCTURED_SESSION_ENV]: '1'
+    [LOFT_STRUCTURED_SESSION_ENV]: '1'
   }
   const env = { ...childEnv }
   singleCredentials(env)
-  delete env[ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]
+  delete env[LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV]
   delete env.ORCA_AGENT_SESSION_TOOL_TOKEN
   for (const key of REMOTE_RUNTIME_SELECTOR_ENV_KEYS) {
     delete env[key]
@@ -156,7 +156,7 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
   delete env.AGENT_LOFT_PAIRING_CODE
   delete env.AGENT_LOFT_REMOTE_PAIRING
   Object.assign(env, set)
-  const launcher = prependOrcaCliDirToChildPath(env, {
+  const launcher = prependLoftCliDirToChildPath(env, {
     isPackaged,
     userDataPath,
     resourcesPath: process.resourcesPath ?? null
@@ -206,7 +206,7 @@ export function sealSharedToolProcessChild(
       )
     ),
     AGENT_LOFT_STRUCTURED_SESSION: '1',
-    [ORCA_STRUCTURED_SESSION_ENV]: '1'
+    [LOFT_STRUCTURED_SESSION_ENV]: '1'
   }
   applyThisAppCli(sealed)
   return withoutCallerIdentity(sealed, [

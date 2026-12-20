@@ -152,7 +152,7 @@ export function crewParentRelations(
   for (const row of maximal.sort((a, b) => claimKey(a).localeCompare(claimKey(b)))) {
     if (row.family === 'remote') {
       const address = `run:${row.run}`
-      const parent: Party = { address, terminalHandle: null, orcaSessionId: null, paneKey: null }
+      const parent: Party = { address, terminalHandle: null, loftSessionId: null, paneKey: null }
       const key = JSON.stringify([row.home, address])
       managers.set(key, { parent, address, key })
       continue

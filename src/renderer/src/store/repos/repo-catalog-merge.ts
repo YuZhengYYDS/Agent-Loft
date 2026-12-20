@@ -180,7 +180,7 @@ export function reconcileFetchedCatalogWorktreeState(
   return dropWorktreeRowsOfDroppedRepos(readopted, previous, nextRepos)
 }
 
-export function filterTrustedOrcaHooksToValidRepos(
+export function filterTrustedLoftHooksToValidRepos(
   trust: AppState['trustedLoftHooks'],
   validRepoIds: Set<string>
 ): AppState['trustedLoftHooks'] {

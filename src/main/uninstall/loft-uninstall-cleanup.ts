@@ -9,11 +9,11 @@ import type { CliInstallStatus } from '../../shared/cli/cli-install-types'
 import type { AgentLaunchProfileSettings } from '../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import type { ServeServiceRun } from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
 import type {
-  OrcaUninstallAgentEntry,
-  OrcaUninstallHostEntry,
-  OrcaUninstallPlan,
-  OrcaUninstallSimpleEntry,
-  OrcaUninstallStep
+  LoftUninstallAgentEntry,
+  LoftUninstallHostEntry,
+  LoftUninstallPlan,
+  LoftUninstallSimpleEntry,
+  LoftUninstallStep
 } from '../../shared/uninstall/loft-uninstall-types'
 import {
   getManagedAgentHookStatuses,
@@ -24,10 +24,10 @@ import {
   removePluginHookFiles,
   type PluginHookRemoval
 } from '../agent-hooks/installation/opencode-pi-plugin-hook-files'
-import type { OrcaInstallIdentity } from './loft-install-identity'
+import type { LoftInstallIdentity } from './loft-install-identity'
 import { forgetClaudeAgentViewMarkers } from '../claude/agent-view/agent-view-uninstall'
 import { collapseHomePath } from '../../shared/skills/bundled/bundled-skill-locations'
-import { describeOrcaUninstallPath } from './loft-uninstall-path-display'
+import { describeLoftUninstallPath } from './loft-uninstall-path-display'
 import {
   runBackgroundService,
   runTerminalDaemon,
@@ -43,16 +43,16 @@ import {
   otherBuildUsesScriptsDetail,
   stillUsedByAgentsDetail
 } from './loft-uninstall-detail-copy'
-import { orcaUninstallErrorText as errorText } from './loft-uninstall-error-text'
+import { loftUninstallErrorText as errorText } from './loft-uninstall-error-text'
 import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
 
 /** What the desktop app supplies to the cleanup. */
-export type OrcaUninstallHost = {
+export type LoftUninstallHost = {
   platform: NodeJS.Platform
   homeDir: string
   userDataPath: string
   uid: number
-  identity: OrcaInstallIdentity
+  identity: LoftInstallIdentity
   /** Persists `agentStatusHooksEnabled: false`, so startup reconciliation cannot reinstall. */
   disableAgentStatusHooks: () => Promise<void>
   /** Where agents' launch settings run them, so hooks installed there are removed too. */
@@ -60,7 +60,7 @@ export type OrcaUninstallHost = {
   /** Null when this host cannot read the `orca` command registration. */
   getCliStatus: () => Promise<CliInstallStatus | null>
   removeCli: () => Promise<CliInstallStatus>
-  listHosts: () => Promise<OrcaUninstallHostEntry[]>
+  listHosts: () => Promise<LoftUninstallHostEntry[]>
   removeHostHooks: (hostId: string) => Promise<void>
   runServiceManager?: ServeServiceRun
   isTerminalDaemonLive: () => Promise<boolean>
@@ -70,25 +70,25 @@ export type OrcaUninstallHost = {
 
 const PLUGIN_AGENTS: ReadonlySet<string> = new Set(['opencode', 'pi', 'omp', 'prime-agent'])
 
-function isOrcaOwnedCli(status: CliInstallStatus | null): status is CliInstallStatus {
+function isLoftOwnedCli(status: CliInstallStatus | null): status is CliInstallStatus {
   return status !== null && (status.state === 'installed' || status.state === 'stale')
 }
 
 /** Read-only: lists what Orca added outside its own folders. */
-export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<OrcaUninstallPlan> {
-  const registryAgents: OrcaUninstallAgentEntry[] = (await getManagedAgentHookStatuses())
+export async function buildLoftUninstallPlan(host: LoftUninstallHost): Promise<LoftUninstallPlan> {
+  const registryAgents: LoftUninstallAgentEntry[] = (await getManagedAgentHookStatuses())
     .filter((status) => status.managedHooksPresent)
     .map((status) => ({
       agent: status.agent,
-      paths: getAgentHookConfigPaths(status).map((path) => describeOrcaUninstallPath(path, host)),
+      paths: getAgentHookConfigPaths(status).map((path) => describeLoftUninstallPath(path, host)),
       state: 'present',
       detail: null
     }))
-  const pluginAgents: OrcaUninstallAgentEntry[] = (
+  const pluginAgents: LoftUninstallAgentEntry[] = (
     await findPluginHookFiles({ homeDir: host.homeDir })
   ).map((entry) => ({
     ...entry,
-    paths: entry.paths.map((path) => describeOrcaUninstallPath(path, host)),
+    paths: entry.paths.map((path) => describeLoftUninstallPath(path, host)),
     state: 'present',
     detail: null
   }))
@@ -98,7 +98,7 @@ export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<O
   return {
     installKind: host.identity.installKind,
     agents: [...registryAgents, ...pluginAgents],
-    cliCommand: isOrcaOwnedCli(cli)
+    cliCommand: isLoftOwnedCli(cli)
       ? {
           commandName: cli.commandName,
           location: cli.commandPath
@@ -114,7 +114,7 @@ export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<O
       : null,
     hosts: await host.listHosts(),
     terminalDaemon: await terminalDaemonEntry(host),
-    otherOrcaBuildName: host.identity.otherOrcaBuildName,
+    otherLoftBuildName: host.identity.otherLoftBuildName,
     appPath: host.identity.appPath,
     removeAppCommand: host.identity.removeAppCommand
   }
@@ -130,7 +130,7 @@ function isPending(
 
 function registryOutcome(
   status: AgentHookInstallStatus | undefined
-): Pick<OrcaUninstallAgentEntry, 'state' | 'detail'> {
+): Pick<LoftUninstallAgentEntry, 'state' | 'detail'> {
   if (!status) {
     return { state: 'removed', detail: null }
   }
@@ -141,19 +141,19 @@ function registryOutcome(
 }
 
 async function runAgentHooks(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost,
+  plan: LoftUninstallPlan,
+  host: LoftUninstallHost,
   only: ReadonlySet<string> | null
-): Promise<OrcaUninstallAgentEntry[]> {
+): Promise<LoftUninstallAgentEntry[]> {
   const pending = plan.agents.filter((entry) => isPending(entry, only, entry.agent))
   if (pending.length === 0) {
     return plan.agents
   }
   const update = (
-    outcome: (entry: OrcaUninstallAgentEntry) => Pick<OrcaUninstallAgentEntry, 'state' | 'detail'>
-  ): OrcaUninstallAgentEntry[] =>
+    outcome: (entry: LoftUninstallAgentEntry) => Pick<LoftUninstallAgentEntry, 'state' | 'detail'>
+  ): LoftUninstallAgentEntry[] =>
     plan.agents.map((entry) => (pending.includes(entry) ? { ...entry, ...outcome(entry) } : entry))
-  const otherBuild = plan.otherOrcaBuildName
+  const otherBuild = plan.otherLoftBuildName
   if (otherBuild) {
     return update(() => ({ state: 'kept-shared', detail: otherBuildUsesHooksDetail(otherBuild) }))
   }
@@ -200,16 +200,16 @@ async function runAgentHooks(
 }
 
 async function runCliCommand(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallPlan['cliCommand']> {
+  plan: LoftUninstallPlan,
+  host: LoftUninstallHost
+): Promise<LoftUninstallPlan['cliCommand']> {
   const entry = plan.cliCommand
   if (!entry || entry.state === 'removed') {
     return entry
   }
   try {
     const status = await host.removeCli()
-    return isOrcaOwnedCli(status)
+    return isLoftOwnedCli(status)
       ? { ...entry, state: 'error', detail: status.detail ?? commandStillRegisteredDetail() }
       : { ...entry, state: 'removed', detail: null }
   } catch (error) {
@@ -218,18 +218,18 @@ async function runCliCommand(
 }
 
 async function runHookScripts(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  plan: LoftUninstallPlan,
+  host: LoftUninstallHost
+): Promise<LoftUninstallSimpleEntry | null> {
   const entry = plan.hookScripts
   if (!entry || entry.state === 'removed') {
     return entry
   }
-  if (plan.otherOrcaBuildName) {
+  if (plan.otherLoftBuildName) {
     return {
       ...entry,
       state: 'kept-shared',
-      detail: otherBuildUsesScriptsDetail(plan.otherOrcaBuildName)
+      detail: otherBuildUsesScriptsDetail(plan.otherLoftBuildName)
     }
   }
   // Hook entries left in an agent's config still call these scripts on every event.
@@ -243,9 +243,9 @@ async function runHookScripts(
   try {
     const dir = join(host.homeDir, LEGACY_DOT_DIR, 'agent-hooks')
     await rm(dir, { recursive: true, force: true })
-    const orcaDir = join(host.homeDir, LEGACY_DOT_DIR)
-    if ((await readdir(orcaDir).catch(() => ['?'])).length === 0) {
-      await rmdir(orcaDir)
+    const loftDir = join(host.homeDir, LEGACY_DOT_DIR)
+    if ((await readdir(loftDir).catch(() => ['?'])).length === 0) {
+      await rmdir(loftDir)
     }
     return { ...entry, state: 'removed', detail: null }
   } catch (error) {
@@ -254,11 +254,11 @@ async function runHookScripts(
 }
 
 async function runSshHosts(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost,
+  plan: LoftUninstallPlan,
+  host: LoftUninstallHost,
   only: ReadonlySet<string> | null
-): Promise<OrcaUninstallHostEntry[]> {
-  const results: OrcaUninstallHostEntry[] = []
+): Promise<LoftUninstallHostEntry[]> {
+  const results: LoftUninstallHostEntry[] = []
   for (const entry of plan.hosts) {
     if (!isPending(entry, only, entry.hostId)) {
       results.push(entry)
@@ -284,12 +284,12 @@ async function runSshHosts(
 }
 
 /** Runs one step and returns the whole plan with that step's entries updated. */
-export async function runOrcaUninstallStep(
-  plan: OrcaUninstallPlan,
-  step: OrcaUninstallStep,
-  host: OrcaUninstallHost,
+export async function runLoftUninstallStep(
+  plan: LoftUninstallPlan,
+  step: LoftUninstallStep,
+  host: LoftUninstallHost,
   only?: readonly string[]
-): Promise<OrcaUninstallPlan> {
+): Promise<LoftUninstallPlan> {
   const filter = only && only.length > 0 ? new Set(only) : null
   switch (step) {
     case 'agent-hooks':

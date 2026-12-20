@@ -6,7 +6,7 @@ import { ipcMain } from 'electron'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { LEGACY_RELAY_BRIDGE_CHANNELS as CHANNELS } from '../../../../shared/remote-runtime/relay/legacy-relay-bridge-contract'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import {
   attachLegacyRelayPane,
   closeLegacyRelayPane,
@@ -47,7 +47,7 @@ const reattachRepaint = new LegacyRelayReattachRepaint(
 )
 
 export function registerLegacyRelayBridgeIpc(args: {
-  runtime?: () => OrcaRuntimeService | null
+  runtime?: () => LoftRuntimeService | null
 }): void {
   const runtime = args.runtime
   ipcMain.removeHandler(CHANNELS.listPanes)

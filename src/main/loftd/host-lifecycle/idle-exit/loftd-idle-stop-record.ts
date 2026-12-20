@@ -4,26 +4,26 @@ import { join } from 'node:path'
 import { readNodeFileSyncWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
 import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
 import {
-  ORCAD_IDLE_STOP_RECORD_FILENAME,
-  OrcadIdleStopRecordSchema,
-  type OrcadIdleStopRecord
+  LOFTD_IDLE_STOP_RECORD_FILENAME,
+  LoftdIdleStopRecordSchema,
+  type LoftdIdleStopRecord
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
-import type { OrcadIdleExitEvidence } from './loftd-idle-exit-monitor'
+import type { LoftdIdleExitEvidence } from './loftd-idle-exit-monitor'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import { LEGACY_LOFTD_IDLE_STOP_KIND } from '../../../../shared/legacy/orca-persisted-names'
 
 const RECORD_MAX_BYTES = 16 * 1024
 
-export function orcadIdleStopRecordPath(userDataPath: string): string {
-  return join(userDataPath, ORCAD_IDLE_STOP_RECORD_FILENAME)
+export function loftdIdleStopRecordPath(userDataPath: string): string {
+  return join(userDataPath, LOFTD_IDLE_STOP_RECORD_FILENAME)
 }
 
-export function writeOrcadIdleStopRecord(
+export function writeLoftdIdleStopRecord(
   userDataPath: string,
-  evidence: OrcadIdleExitEvidence,
+  evidence: LoftdIdleExitEvidence,
   version: string
 ): void {
-  const record: OrcadIdleStopRecord = {
+  const record: LoftdIdleStopRecord = {
     schemaVersion: 1,
     kind: LEGACY_LOFTD_IDLE_STOP_KIND,
     pid: process.pid,
@@ -32,17 +32,17 @@ export function writeOrcadIdleStopRecord(
     stoppedAt: new Date(evidence.stoppedAt).toISOString(),
     idleTimeoutMs: evidence.timeoutMs
   }
-  if (!writeDurableSecureJsonFile(orcadIdleStopRecordPath(userDataPath), record)) {
+  if (!writeDurableSecureJsonFile(loftdIdleStopRecordPath(userDataPath), record)) {
     throw new Error('orcad_idle_stop_record_permissions_unconfirmed')
   }
 }
 
-export function consumeOrcadIdleStopRecord(userDataPath: string): OrcadIdleStopRecord | null {
-  const path = orcadIdleStopRecordPath(userDataPath)
-  let record: OrcadIdleStopRecord | null = null
+export function consumeLoftdIdleStopRecord(userDataPath: string): LoftdIdleStopRecord | null {
+  const path = loftdIdleStopRecordPath(userDataPath)
+  let record: LoftdIdleStopRecord | null = null
   try {
     const raw = readNodeFileSyncWithinLimit(path, RECORD_MAX_BYTES).buffer.toString('utf8')
-    record = OrcadIdleStopRecordSchema.parse(JSON.parse(raw))
+    record = LoftdIdleStopRecordSchema.parse(JSON.parse(raw))
   } catch (error) {
     if (hasErrorCode(error, 'ENOENT')) {
       return null
@@ -53,6 +53,6 @@ export function consumeOrcadIdleStopRecord(userDataPath: string): OrcadIdleStopR
   return record
 }
 
-export function discardOrcadIdleStopRecord(userDataPath: string): void {
-  rmSync(orcadIdleStopRecordPath(userDataPath), { force: true })
+export function discardLoftdIdleStopRecord(userDataPath: string): void {
+  rmSync(loftdIdleStopRecordPath(userDataPath), { force: true })
 }

@@ -5,7 +5,7 @@ import nacl from 'tweetnacl'
 import { z } from 'zod'
 import { afterEach, describe, expect, it } from 'vitest'
 import { SharedBotHosts } from './shared-bot-hosts'
-import { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { UNREADABLE_ANSWER } from '../../connector-cloud/connector-cloud-request'
 import { SharedBotHeldSends } from './shared-bot-held-sends'
 import { SharedBotHeldUploads } from './shared-bot-held-uploads'
@@ -186,7 +186,7 @@ describe('shared agent pairing', () => {
   })
 
   it('tells its phone through botsChanged of a share it reached, with no bots of its own', async () => {
-    const runtime = new OrcaRuntimeService()
+    const runtime = new LoftRuntimeService()
     expect(runtime.bots.list()).toEqual([])
     const events: unknown[] = []
     runtime.onClientEvent((event) => void (event.type === 'botsChanged' && events.push(event)))

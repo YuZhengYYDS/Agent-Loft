@@ -17,9 +17,9 @@ import {
   openTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
 import { WORKTREE_SET_METHOD } from '../../rpc/methods/workspaces/worktree-set-method'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 
-class LocationProbe extends OrcaRuntimeService {
+class LocationProbe extends LoftRuntimeService {
   location(selector: string) {
     return this.resolveStructuredAgentSessionLocation(selector)
   }

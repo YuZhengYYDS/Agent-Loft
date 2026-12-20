@@ -19,7 +19,7 @@ import type { ConversationKey } from '../external-conversations/external-convers
 import { missedItsThread, type AutomationLaunch } from '../automations/launch/automation-launch'
 import { automationRunOperationId } from '../automations/launch/automation-run-operation'
 import type { BotRunResults } from '../automations/bot-automation-launch'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import {
   alertBotCouldNotStart,
   BOT_COULD_NOT_FINISH_COPY,
@@ -39,16 +39,16 @@ import { ANSWERED_TOGETHER_NOTICE } from '../../shared/automations/history/autom
 import * as resultNote from './bot-run-result-note'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
 import { automationHome } from './bot-conversation-acts-for'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-loft-note'
+import { writeStructuredAgentSessionLoftNote } from '../native-chat/agent-session-wire/structured-agent-session-loft-note'
 import { resultPlaceValue } from '../automations/bot-automation-place-refs'
 import { botTurnFailureFields } from './bot-turn-failure-fields'
 import { watchBotTurnEnds, type BotRunUnavailable, type BotTurnEnd } from './bot-run-turn-watch'
-import { orcaSignInServer } from './loft-sign-in-server'
+import { loftSignInServer } from './loft-sign-in-server'
 import {
   hostNotSignedIn,
-  orcaCloudNeedsSignIn,
+  loftCloudNeedsSignIn,
   serverSignInSteps,
-  type OrcaSignInServer
+  type LoftSignInServer
 } from '../../shared/bots/host-loft-sign-in'
 
 export type BotRunCompletion = Awaited<NonNullable<AutomationLaunch['completion']>>
@@ -70,7 +70,7 @@ export type BotRunDeliveryDependencies = BotOwnerNoticeDeps &
     /** This host is signed out of Orca, so nothing posts through Orca Cloud. */
     cloudSignedOut(): boolean
     /** This host's name when it is a headless server, whose signed-out note says how it signs in. */
-    signInServer?(): OrcaSignInServer
+    signInServer?(): LoftSignInServer
     /** An Orca note in the run's own conversation, where its result shows. */
     noteToRun(sessionId: string, noteId: string, text: string): Promise<unknown>
     /** The bot's words in an event's thread through the run's own cloud conversation, linking no
@@ -105,7 +105,7 @@ const COPY = {
   emptyResult: "The bot's turn ended with no message to deliver.",
   chatResult: (automation: string, message: string) => `Result of "${automation}":\n\n${message}`,
   cloudOff: "Orca Cloud isn't connected, so the result wasn't posted.",
-  signedOut: (place: string, server: OrcaSignInServer, botName: string) => {
+  signedOut: (place: string, server: LoftSignInServer, botName: string) => {
     const steps = serverSignInSteps(server, botName, 'owner')
     return steps
       ? `Not posted to ${place}. ${hostNotSignedIn(server)}. ${steps}`
@@ -277,7 +277,7 @@ export async function deliverBotRunResult(
   return completed
 }
 
-export function runtimeBotRunResults(runtime: OrcaRuntimeService): BotRunResults {
+export function runtimeBotRunResults(runtime: LoftRuntimeService): BotRunResults {
   const chats = runtimeBotChats(runtime)
   return {
     watch: async () =>
@@ -302,10 +302,10 @@ export function runtimeBotRunResults(runtime: OrcaRuntimeService): BotRunResults
           noteToChat: resultNote.runtimeNoteToChat(runtime, chats),
           homeOf: (bot, target) => automationHome(runtime, bot, target),
           postAsBot: (bot, body) => runtime.getConnectorCloud()?.postAsBot(bot.id, body) ?? null,
-          cloudSignedOut: () => orcaCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
-          signInServer: () => orcaSignInServer(runtime),
+          cloudSignedOut: () => loftCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
+          signInServer: () => loftSignInServer(runtime),
           noteToRun: async (sessionId, noteId, text) =>
-            writeStructuredAgentSessionOrcaNote(
+            writeStructuredAgentSessionLoftNote(
               await requireStructuredHost(runtime),
               sessionId,
               noteId,

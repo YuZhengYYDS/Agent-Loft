@@ -2,7 +2,7 @@
 import path from 'node:path'
 import { runProcess } from '@agent-loft/process-host'
 
-export type OrcaCliResult = {
+export type LoftCliResult = {
   args: string[]
   code: number | null
   stdout: string
@@ -15,11 +15,11 @@ export type OrcaCliResult = {
   } | null
 }
 
-export async function runCompiledOrcaCli(
+export async function runCompiledLoftCli(
   userDataDir: string,
   args: string[],
   timeoutMs = 120_000
-): Promise<OrcaCliResult> {
+): Promise<LoftCliResult> {
   const result = await runProcess({
     program: process.execPath,
     args: [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args],
@@ -31,7 +31,7 @@ export async function runCompiledOrcaCli(
     timeoutMs,
     maxOutputBytes: 4 * 1024 * 1024
   })
-  let json: OrcaCliResult['json'] = null
+  let json: LoftCliResult['json'] = null
   try {
     json = JSON.parse(result.stdout)
   } catch {
@@ -47,12 +47,12 @@ export async function runCompiledOrcaCli(
 }
 
 /** The `--json` result of a command that must succeed; a failure names the command and its output. */
-export async function orcaCliResult<T>(
+export async function loftCliResult<T>(
   userDataDir: string,
   args: string[],
   timeoutMs?: number
 ): Promise<T> {
-  const run = await runCompiledOrcaCli(userDataDir, [...args, '--json'], timeoutMs)
+  const run = await runCompiledLoftCli(userDataDir, [...args, '--json'], timeoutMs)
   if (run.code !== 0 || !run.json?.ok) {
     throw new Error(
       `orca ${args.join(' ')} exited ${run.code}: ${run.stdout.slice(0, 2_000)} ${run.stderr.slice(0, 2_000)}`

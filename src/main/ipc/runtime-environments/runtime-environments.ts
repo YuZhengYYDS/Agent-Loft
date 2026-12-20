@@ -22,8 +22,8 @@ import {
   getRuntimeEnvironmentStatusOwner
 } from './connections/runtime-environment-request-connections'
 import { setRefusedPairingHandlers } from './pairing/runtime-environment-pairing-refusal-registry'
-import { setManagedOrcadPairingRepairedListener } from '../../managed-server/lifecycle/loftd-managed-pairing-repaired-listener'
-import { forgetManagedOrcadAutomaticFailures } from '../../managed-server/lifecycle/loftd-managed-tunnel'
+import { setManagedLoftdPairingRepairedListener } from '../../managed-server/lifecycle/loftd-managed-pairing-repaired-listener'
+import { forgetManagedLoftdAutomaticFailures } from '../../managed-server/lifecycle/loftd-managed-tunnel'
 import {
   advanceRuntimeEnvironmentTransportGeneration,
   onRuntimeEnvironmentTransportGenerationRetired
@@ -226,7 +226,7 @@ export async function registerRuntimeEnvironmentHandlers(
       recordHostRepoCatalogAnswer(store, environment, method, response),
     store
   )
-  setManagedOrcadPairingRepairedListener(invalidateRuntimeEnvironmentTransport)
+  setManagedLoftdPairingRepairedListener(invalidateRuntimeEnvironmentTransport)
   setRefusedPairingHandlers({
     recover: async (environmentId) => {
       const { recoverRefusedManagedPairing } =
@@ -243,7 +243,7 @@ export async function registerRuntimeEnvironmentHandlers(
       )
     },
     connectRequested: (environmentId) =>
-      forgetManagedOrcadAutomaticFailures(getUserDataPath(), environmentId)
+      forgetManagedLoftdAutomaticFailures(getUserDataPath(), environmentId)
   })
   registerLazyRuntimeEnvironmentHandlers({
     store,

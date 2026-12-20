@@ -19,7 +19,7 @@ import {
   noteWslHostIdleStop,
   wakeWslHostAfterIdleStop
 } from '../../wsl/host-lifecycle/wsl-host-idle-stop'
-import type { WslOrcadConnection } from '../../wsl/loftd/wsl-loftd-connection-types'
+import type { WslLoftdConnection } from '../../wsl/loftd/wsl-loftd-connection-types'
 import { phoneWakeFor, WslHostPhoneGate } from '../../wsl/host-lifecycle/wsl-host-phone-reach'
 import type { RpcRequest } from '../rpc/core'
 import type { AuthenticatedMobileSocket } from '../rpc/mobile/mobile-socket-wiring'
@@ -55,7 +55,7 @@ const wslHost: MobileDesktopRelayHost = {
   }
 }
 
-const bridge: WslOrcadConnection = {
+const bridge: WslLoftdConnection = {
   distro: 'Ubuntu',
   environmentId: ENVIRONMENT_ID,
   localPort: 4000,
@@ -149,7 +149,7 @@ function windowsDesktop() {
   })
 
   /** One `orca status` run: a fresh CLI connection sends the probe, reads its answer and exits. */
-  async function orcaStatus(connectionId: string): Promise<unknown> {
+  async function loftStatus(connectionId: string): Promise<unknown> {
     const replies: string[] = []
     const syncsBefore = syncs.length
     const socket = {
@@ -198,7 +198,7 @@ function windowsDesktop() {
     return answer
   }
 
-  return { relay, wakes, syncs, orcaStatus }
+  return { relay, wakes, syncs, loftStatus }
 }
 
 describe('`orca status` on a relayed WSL host Orca stopped idle', () => {
@@ -208,7 +208,7 @@ describe('`orca status` on a relayed WSL host Orca stopped idle', () => {
     const desktop = windowsDesktop()
     noteWslHostIdleStop(ENVIRONMENT_ID)
 
-    await desktop.orcaStatus('cli-1')
+    await desktop.loftStatus('cli-1')
     expect(desktop.wakes).toEqual([ENVIRONMENT_ID])
     // The CLI was synced in when its link opened, and out again when it disconnected.
     expect(desktop.syncs).toEqual([1, 0])
@@ -216,13 +216,13 @@ describe('`orca status` on a relayed WSL host Orca stopped idle', () => {
     // Five idle minutes later orcad stops the host again; the next probe comes at 22:41.
     noteWslHostIdleStop(ENVIRONMENT_ID)
     vi.setSystemTime(new Date('2026-12-12T22:41:00Z'))
-    const refused = await desktop.orcaStatus('cli-2')
+    const refused = await desktop.loftStatus('cli-2')
     expect(desktop.wakes).toHaveLength(1)
     expect(refused).toMatchObject({ ok: false, error: { code: 'remote_runtime_unavailable' } })
 
     // Past the interval, a probe may wake it once more.
     vi.setSystemTime(Date.now() + 15 * MINUTE)
-    await desktop.orcaStatus('cli-3')
+    await desktop.loftStatus('cli-3')
     expect(desktop.wakes).toHaveLength(2)
     desktop.relay.dispose()
   })

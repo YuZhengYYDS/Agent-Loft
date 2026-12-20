@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { writeDurableSecureJsonFile } from '../../../shared/secure-storage/secure-file'
 import { LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE } from '../../../shared/legacy/orca-persisted-names'
 
-export const ORCAD_HELD_FENCE_TOKENS_FILE_NAME = LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE
+export const LOFTD_HELD_FENCE_TOKENS_FILE_NAME = LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE
 // Older entries are leaks from releases never confirmed; the fence went stale long ago anyway.
 const MAX_AGE_MS = 24 * 60 * 60_000
 // Boot time from uptime drifts by the clock's resolution; a reboot moves it far more.
@@ -16,8 +16,8 @@ type HeldFence = { token: string; pid: number; host: string; bootedAt: number; a
 
 let file: string | null = null
 
-export function initOrcadHeldFenceTokenFile(dataFile: string): void {
-  file = join(dirname(dataFile), ORCAD_HELD_FENCE_TOKENS_FILE_NAME)
+export function initLoftdHeldFenceTokenFile(dataFile: string): void {
+  file = join(dirname(dataFile), LOFTD_HELD_FENCE_TOKENS_FILE_NAME)
 }
 
 function bootedAt(): number {
@@ -68,14 +68,14 @@ function updateHeld(change: (held: HeldFence[]) => HeldFence[] | null): void {
 }
 
 /** Remember before sending the lock command so a lost success reply still leaves a provable token. */
-export function rememberHeldOrcadFence(token: string): void {
+export function rememberHeldLoftdFence(token: string): void {
   updateHeld((held) => [
     ...held,
     { token, pid: process.pid, host: hostname(), bootedAt: bootedAt(), at: Date.now() }
   ])
 }
 
-export function forgetHeldOrcadFence(token: string): void {
+export function forgetHeldLoftdFence(token: string): void {
   updateHeld((held) =>
     held.some((entry) => entry.token === token)
       ? held.filter((entry) => entry.token !== token)
@@ -84,7 +84,7 @@ export function forgetHeldOrcadFence(token: string): void {
 }
 
 /** Only positively exited holders from this machine/boot qualify; all others may live. */
-export function orcadFenceTokensHeldByExitedProcesses(): string[] {
+export function loftdFenceTokensHeldByExitedProcesses(): string[] {
   return file
     ? readHeld()
         .filter(heldByExitedProcess)

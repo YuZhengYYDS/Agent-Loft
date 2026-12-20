@@ -7,7 +7,7 @@ vi.mock('electron', () => ({
 
 const { registerAppWindow, resetAppWindowRegistryForTests } =
   await import('../../window/app-window-registry')
-const { isOrcaAppWindowRenderer, routeAppRestartRequest } = await import('./app-restart-request')
+const { isLoftAppWindowRenderer, routeAppRestartRequest } = await import('./app-restart-request')
 
 function fakeWindow(id: number, type: ReturnType<WebContents['getType']> = 'window') {
   let destroyed = false
@@ -63,11 +63,11 @@ afterEach(() => {
 })
 
 it('accepts only Orca app windows, never guest content', () => {
-  expect(isOrcaAppWindowRenderer(main.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(space.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(popout.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(workspace.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(guest.contents)).toBe(false)
+  expect(isLoftAppWindowRenderer(main.contents)).toBe(true)
+  expect(isLoftAppWindowRenderer(space.contents)).toBe(true)
+  expect(isLoftAppWindowRenderer(popout.contents)).toBe(true)
+  expect(isLoftAppWindowRenderer(workspace.contents)).toBe(true)
+  expect(isLoftAppWindowRenderer(guest.contents)).toBe(false)
   expect(() => routeAppRestartRequest(guest.contents)).toThrow('Unauthorized app restart request')
 })
 

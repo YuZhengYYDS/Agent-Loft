@@ -1,24 +1,24 @@
 import { randomUUID } from 'node:crypto'
-import { ORCAD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/loftd-distribution/loftd-node-runtime-identity'
+import { LOFTD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/loftd-distribution/loftd-node-runtime-identity'
 import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import {
-  ORCAD_PROFILE_PREFLIGHT_FLAG,
-  ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS,
+  LOFTD_PROFILE_PREFLIGHT_FLAG,
+  LOFTD_PROFILE_PREFLIGHT_TIMEOUT_MS,
   ORCAD_RECORD_STARTUP_QUALIFICATION_ENV,
-  parseOrcadProfilePreflight,
-  type OrcadPreflightRuntimeIdentity,
-  type OrcadProfilePreflightResponse
+  parseLoftdProfilePreflight,
+  type LoftdPreflightRuntimeIdentity,
+  type LoftdProfilePreflightResponse
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-profile-preflight'
-import { assertPosixOrcadHost } from './loftd-remote-host-support'
+import { assertPosixLoftdHost } from './loftd-remote-host-support'
 import {
-  orcadWindowsNodeCommandLine,
-  orcadWindowsSlotOpCommand,
-  readOrcadWindowsEncodedAnswer
+  loftdWindowsNodeCommandLine,
+  loftdWindowsSlotOpCommand,
+  readLoftdWindowsEncodedAnswer
 } from './loftd-remote-windows-node'
-import { readWindowsOrcadSlotEntry } from './loftd-remote-launch-windows'
-import { ORCAD_WINDOWS_RUNTIME_MARKER } from '../host-state/loftd-windows-host-script'
-import { orcadNodeSlotRuntimeCommand, selectOrcadSlotEntryCommand } from './loftd-remote-runtime'
+import { readWindowsLoftdSlotEntry } from './loftd-remote-launch-windows'
+import { LOFTD_WINDOWS_RUNTIME_MARKER } from '../host-state/loftd-windows-host-script'
+import { loftdNodeSlotRuntimeCommand, selectLoftdSlotEntryCommand } from './loftd-remote-runtime'
 import { execCommand, isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { SYSTEM_SSH_TRANSPORT_EXIT_CODE } from '../../ssh/system-transport/system-ssh-operation-lifecycle'
 import { errorMessage } from '../../../shared/errors/error-message'
@@ -28,24 +28,24 @@ import {
   joinRemotePath,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadHostTransport } from './loftd-host-transport'
+import type { LoftdHostTransport } from './loftd-host-transport'
 
 /** The preflight timed out or lost its channel before the host answered, so it proves nothing about the host. */
-export class OrcadPreflightUnansweredError extends Error {
+export class LoftdPreflightUnansweredError extends Error {
   constructor(cause: unknown) {
     super(errorMessage(cause), { cause })
     this.name = 'OrcadPreflightUnansweredError'
   }
 }
 
-export function orcadProfilePreflightCommand(
+export function loftdProfilePreflightCommand(
   host: RemoteHostPlatform,
   directory: string,
   nonce: string,
   probeDaemonsUnder?: string,
   recordStartupQualification = false
 ): string {
-  assertPosixOrcadHost(host)
+  assertPosixLoftdHost(host)
   const standalone = quotePosixShell(
     joinRemotePath(host, directory, ORCAD_STANDALONE_POSIX_EXECUTABLE)
   )
@@ -58,20 +58,20 @@ export function orcadProfilePreflightCommand(
     ...(recordStartupQualification ? [`${ORCAD_RECORD_STARTUP_QUALIFICATION_ENV}=1`] : []),
     '"$orcad_runtime"',
     '${orcad_entry:+"$orcad_entry"}',
-    ORCAD_PROFILE_PREFLIGHT_FLAG,
+    LOFTD_PROFILE_PREFLIGHT_FLAG,
     quotePosixShell(nonce),
     ...(probeDaemonsUnder === undefined ? [] : [quotePosixShell(probeDaemonsUnder)])
   ].join(' ')
   return (
     `if [ -x ${standalone} ]; then orcad_runtime=${standalone}; orcad_entry=; ` +
-    `elif [ -e ${marker} ]; then ${orcadNodeSlotRuntimeCommand(host, directory)}${selectOrcadSlotEntryCommand(host, directory)}; ` +
+    `elif [ -e ${marker} ]; then ${loftdNodeSlotRuntimeCommand(host, directory)}${selectLoftdSlotEntryCommand(host, directory)}; ` +
     `else exit 78; fi; unset BUN_BE_BUN BUN_OPTIONS; ${launch}`
   )
 }
 
 /** Qualify the candidate; given the served data root, it also names the daemon generations alive there. */
-export async function preflightInstalledOrcad(options: {
-  conn: OrcadHostTransport
+export async function preflightInstalledLoftd(options: {
+  conn: LoftdHostTransport
   host: RemoteHostPlatform
   remoteInstallDir: string
   probeDaemonsUnder?: string
@@ -79,13 +79,13 @@ export async function preflightInstalledOrcad(options: {
   recordStartupQualification?: boolean
   fullVersion: string
   /** Override for cross-version updates whose bundled Node differs from the running build's pin. */
-  expectedRuntimeIdentity?: OrcadPreflightRuntimeIdentity
+  expectedRuntimeIdentity?: LoftdPreflightRuntimeIdentity
   signal?: AbortSignal
-}): Promise<OrcadProfilePreflightResponse> {
+}): Promise<LoftdProfilePreflightResponse> {
   const nonce = randomUUID()
   const command = isWindowsRemoteHost(options.host)
-    ? await windowsOrcadProfilePreflightCommand(options, nonce)
-    : orcadProfilePreflightCommand(
+    ? await windowsLoftdProfilePreflightCommand(options, nonce)
+    : loftdProfilePreflightCommand(
         options.host,
         options.remoteInstallDir,
         nonce,
@@ -94,14 +94,14 @@ export async function preflightInstalledOrcad(options: {
       )
   const output = await execPreflightCommand(options.conn, command, {
     signal: options.signal,
-    timeoutMs: ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS,
+    timeoutMs: LOFTD_PROFILE_PREFLIGHT_TIMEOUT_MS,
     wrapCommand: !isWindowsRemoteHost(options.host)
   })
-  return parseOrcadProfilePreflight(
+  return parseLoftdProfilePreflight(
     output,
     nonce,
     options.expectedRuntimeIdentity ?? [
-      ORCAD_NODE_RUNTIME_IDENTITY,
+      LOFTD_NODE_RUNTIME_IDENTITY,
       { runtime: 'bun', runtimeVersion: '*' }
     ],
     options.fullVersion
@@ -109,7 +109,7 @@ export async function preflightInstalledOrcad(options: {
 }
 
 async function execPreflightCommand(
-  conn: OrcadHostTransport,
+  conn: LoftdHostTransport,
   command: string,
   options: NonNullable<Parameters<typeof execCommand>[2]>
 ): Promise<string> {
@@ -124,14 +124,14 @@ async function execPreflightCommand(
     if (hostExited || options.signal?.aborted) {
       throw error
     }
-    throw new OrcadPreflightUnansweredError(error)
+    throw new LoftdPreflightUnansweredError(error)
   }
 }
 
 // Windows uses plain argv; orcad opens no window and needs no background-launch environment.
-async function windowsOrcadProfilePreflightCommand(
+async function windowsLoftdProfilePreflightCommand(
   options: {
-    conn: OrcadHostTransport
+    conn: LoftdHostTransport
     host: RemoteHostPlatform
     remoteInstallDir: string
     probeDaemonsUnder?: string
@@ -142,17 +142,17 @@ async function windowsOrcadProfilePreflightCommand(
   const { host, remoteInstallDir } = options
   const slotAnswer = await execPreflightCommand(
     options.conn,
-    orcadWindowsSlotOpCommand(host, remoteInstallDir, 'slot-runtime', [remoteInstallDir]),
+    loftdWindowsSlotOpCommand(host, remoteInstallDir, 'slot-runtime', [remoteInstallDir]),
     { signal: options.signal, wrapCommand: false }
   )
-  const runtime = readOrcadWindowsEncodedAnswer(slotAnswer, ORCAD_WINDOWS_RUNTIME_MARKER)
+  const runtime = readLoftdWindowsEncodedAnswer(slotAnswer, LOFTD_WINDOWS_RUNTIME_MARKER)
   if (!runtime) {
     throw new Error('The Windows host did not name the runtime this orcad slot needs.')
   }
-  const slotEntry = readWindowsOrcadSlotEntry(slotAnswer, host, remoteInstallDir)
-  return orcadWindowsNodeCommandLine(runtime, [
+  const slotEntry = readWindowsLoftdSlotEntry(slotAnswer, host, remoteInstallDir)
+  return loftdWindowsNodeCommandLine(runtime, [
     ...(slotEntry ? [slotEntry] : []),
-    ORCAD_PROFILE_PREFLIGHT_FLAG,
+    LOFTD_PROFILE_PREFLIGHT_FLAG,
     nonce,
     ...(options.probeDaemonsUnder === undefined ? [] : [options.probeDaemonsUnder])
   ])

@@ -36,7 +36,7 @@ vi.mock('./antigravity-chat-api-key-store', () => ({ hasAntigravityChatApiKey: h
 
 const { ANTIGRAVITY_LAUNCH_SPEC } = await import('./antigravity-acp-launch-spec')
 const { acpLaunchSpecForAccount } = await import('../acp/launch/acp-launch-command')
-const { antigravityAgyOrcaAccount } = await import('./antigravity-agy-loft-home')
+const { antigravityAgyLoftAccount } = await import('./antigravity-agy-loft-home')
 const { prepareAcpLaunch } = await import('../acp/launch/acp-structured-launch-preparation')
 const { AcpListingRefused } = await import('../acp/discovery/acp-listing-account')
 
@@ -76,15 +76,15 @@ it.each([
     settings: { antigravityChatAuth: parsed(auth) },
     startsProgram: true
   })
-  const orcaHome = join(stateDirectory, 'antigravity-agy-chat')
+  const loftHome = join(stateDirectory, 'antigravity-agy-chat')
   expect(home).toEqual({
     variable: 'GEMINI_HOME',
-    path: where === 'own' ? join(homePath, '.gemini') : orcaHome
+    path: where === 'own' ? join(homePath, '.gemini') : loftHome
   })
   expect(args(home!)).toEqual(
     where === 'own'
       ? ['acp']
-      : ['acp', '--gemini-dir', orcaHome, '--app-data-dir', 'antigravity-acp']
+      : ['acp', '--gemini-dir', loftHome, '--app-data-dir', 'antigravity-acp']
   )
 })
 
@@ -103,14 +103,14 @@ it("refuses a key chat with no key, and doesn't list for it", async () => {
   const home = folder()
   const env = { GEMINI_HOME: home, HOME: folder() }
   await expect(
-    antigravityAgyOrcaAccount.prepare!(env, { method: 'gemini-api-key' })
+    antigravityAgyLoftAccount.prepare!(env, { method: 'gemini-api-key' })
   ).rejects.toMatchObject({
     reason: 'notSignedIn',
     account: 'managed',
     message: expect.stringContaining('No Gemini API key is saved')
   })
   await expect(
-    antigravityAgyOrcaAccount.prepare!(env, { method: 'gemini-api-key' }, undefined, 'listing')
+    antigravityAgyLoftAccount.prepare!(env, { method: 'gemini-api-key' }, undefined, 'listing')
   ).rejects.toBeInstanceOf(AcpListingRefused)
   expect(existsSync(join(home, 'antigravity-acp', 'settings.json'))).toBe(false)
 })
@@ -160,12 +160,12 @@ it("gives a Google method agy's login file and every other method none", async (
   const copy = join(home, 'antigravity-acp', 'antigravity-oauth-token')
   const env = { GEMINI_HOME: home, HOME: user, GEMINI_API_KEY: 'k' }
   const enterprise = parsed({ method: 'oauth-business', gcpProject: 'p', gcpLocation: 'l' })
-  await antigravityAgyOrcaAccount.prepare!(env, enterprise)
+  await antigravityAgyLoftAccount.prepare!(env, enterprise)
   expect(readFileSync(copy, 'utf8')).toBe('{"refresh_token":"r"}')
   expect(readFileSync(join(home, 'antigravity-acp', 'settings.json'), 'utf8')).toBe(
     '{"auth":{"type":"oauth-business"},"gcp":{"project":"p","location":"l"}}'
   )
-  await antigravityAgyOrcaAccount.prepare!(env, { method: 'gemini-api-key' })
+  await antigravityAgyLoftAccount.prepare!(env, { method: 'gemini-api-key' })
   expect(existsSync(copy)).toBe(false)
   expect(readFileSync(login, 'utf8')).toBe('{"refresh_token":"r"}')
 })
@@ -178,7 +178,7 @@ it("brings the user's ~/.gemini rules and skills to agy's layout in the home", a
   }
   writeFileSync(join(user, '.gemini', 'GEMINI.md'), 'be brief')
   const env = { GEMINI_HOME: home, HOME: user, GEMINI_API_KEY: 'k' }
-  await antigravityAgyOrcaAccount.prepare!(env, { method: 'gemini-api-key' })
+  await antigravityAgyLoftAccount.prepare!(env, { method: 'gemini-api-key' })
   expect(readFileSync(join(home, 'GEMINI.md'), 'utf8')).toBe('be brief')
   expect(realpathSync(join(home, 'config', 'skills'))).toBe(
     realpathSync(join(user, '.gemini', 'config', 'skills'))
@@ -189,7 +189,7 @@ it("brings the user's ~/.gemini rules and skills to agy's layout in the home", a
     realpathSync(join(user, '.gemini', 'antigravity-cli', 'skills'))
   )
   rmSync(join(user, '.gemini', 'GEMINI.md'))
-  await antigravityAgyOrcaAccount.prepare!(env, { method: 'gemini-api-key' })
+  await antigravityAgyLoftAccount.prepare!(env, { method: 'gemini-api-key' })
   expect(existsSync(join(home, 'GEMINI.md'))).toBe(false)
 })
 
@@ -208,7 +208,7 @@ it.skipIf(process.platform === 'win32')(
     const dest = join(home, 'config', 'config.json')
     symlinkSync(outside, dest)
 
-    await antigravityAgyOrcaAccount.prepare!(
+    await antigravityAgyLoftAccount.prepare!(
       { GEMINI_HOME: home, HOME: user },
       { method: 'oauth-personal' }
     )
@@ -219,7 +219,7 @@ it.skipIf(process.platform === 'win32')(
     // A symlinked <orca-home>/config -> ~/.gemini/config must be unlinked, never deleting ~/.gemini/config/config.json.
     rmSync(join(home, 'config'), { recursive: true, force: true })
     symlinkSync(join(user, '.gemini', 'config'), join(home, 'config'), 'junction')
-    await antigravityAgyOrcaAccount.prepare!(
+    await antigravityAgyLoftAccount.prepare!(
       { GEMINI_HOME: home, HOME: user, GEMINI_API_KEY: 'k' },
       { method: 'gemini-api-key' }
     )
@@ -231,7 +231,7 @@ it.skipIf(process.platform === 'win32')(
     const outsideState = join(outsideCache, 'acp-auth-state.json')
     writeFileSync(outsideState, '{"methodId":"gemini-api-key"}')
     symlinkSync(outsideCache, join(home, 'antigravity-acp', 'cache'), 'junction')
-    await antigravityAgyOrcaAccount.prepare!(
+    await antigravityAgyLoftAccount.prepare!(
       { GEMINI_HOME: home, HOME: user },
       { method: 'oauth-personal' }
     )
@@ -245,13 +245,13 @@ it('fails closed when ~/.gemini/antigravity-cli/settings.json is malformed under
   mkdirSync(join(user, '.gemini', 'antigravity-cli'), { recursive: true })
   writeFileSync(join(user, '.gemini', 'antigravity-cli', 'settings.json'), '{not-json')
   await expect(
-    antigravityAgyOrcaAccount.prepare!(
+    antigravityAgyLoftAccount.prepare!(
       { GEMINI_HOME: home, HOME: user },
       { method: 'oauth-personal' }
     )
   ).rejects.toThrow('could not be read')
   await expect(
-    antigravityAgyOrcaAccount.prepare!(
+    antigravityAgyLoftAccount.prepare!(
       { GEMINI_HOME: home, HOME: user },
       { method: 'oauth-personal' },
       undefined,
@@ -275,7 +275,7 @@ it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     chmodSync(configDir, 0o500)
     try {
       await expect(
-        antigravityAgyOrcaAccount.prepare!(
+        antigravityAgyLoftAccount.prepare!(
           { GEMINI_HOME: home, HOME: user, GEMINI_API_KEY: 'k' },
           { method: 'gemini-api-key' },
           undefined,

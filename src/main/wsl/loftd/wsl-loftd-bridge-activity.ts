@@ -5,10 +5,10 @@
  * means for certain is settled by the supervisor's verify.
  */
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
-import type { WslOrcadWatch } from './wsl-loftd-watch'
+import type { WslLoftdWatch } from './wsl-loftd-watch'
 import { noteWslDistroMayHaveStopped } from '../discovery/wsl-background-distro-gate'
 
-export type WslOrcadBridgeChannelEvents = {
+export type WslLoftdBridgeChannelEvents = {
   proving(): boolean
   opened(): void
   /** `byGuest` when the guest side ended before the desktop closed or ended its side. */
@@ -16,9 +16,9 @@ export type WslOrcadBridgeChannelEvents = {
 }
 
 /** Reports a bridge channel's lifetime; a close or stdin EOF from the desktop is not the guest's. */
-export function observeWslOrcadBridgeChannel(
+export function observeWslLoftdBridgeChannel(
   channel: RemoteCommandChannel,
-  events: WslOrcadBridgeChannelEvents
+  events: WslLoftdBridgeChannelEvents
 ): RemoteCommandChannel {
   let closedLocally = false
   const close = channel.close.bind(channel)
@@ -38,11 +38,11 @@ export function observeWslOrcadBridgeChannel(
 }
 
 /** Exit signals this close together are one orcad exit, or one-shot sockets coming and going. */
-export const WSL_ORCAD_BRIDGE_EXIT_COOLDOWN_MS = 2_000
+export const WSL_LOFTD_BRIDGE_EXIT_COOLDOWN_MS = 2_000
 
 type ActivityListener = (kind: 'exit' | 'idle') => void
 
-export class WslOrcadBridgeActivity {
+export class WslLoftdBridgeActivity {
   private readonly live = new Map<string, number>()
   private readonly listeners = new Map<string, Set<ActivityListener>>()
   private readonly lastExitAt = new Map<string, number>()
@@ -50,7 +50,7 @@ export class WslOrcadBridgeActivity {
   constructor(private readonly now: () => number = () => performance.now()) {}
 
   /** `onExit`: the filtered signal that orcad (or its distro) went away, never a normal close. */
-  events(environmentId: string, onExit?: () => void): WslOrcadBridgeChannelEvents {
+  events(environmentId: string, onExit?: () => void): WslLoftdBridgeChannelEvents {
     const key = environmentId
     return {
       proving: () => this.openSockets(key) > 0,
@@ -66,7 +66,7 @@ export class WslOrcadBridgeActivity {
         // Leading-edge cooldown: a burst of one-shot sockets with none held is one verify, not many.
         const last = this.lastExitAt.get(key)
         const exit =
-          byGuest && (last === undefined || this.now() - last >= WSL_ORCAD_BRIDGE_EXIT_COOLDOWN_MS)
+          byGuest && (last === undefined || this.now() - last >= WSL_LOFTD_BRIDGE_EXIT_COOLDOWN_MS)
         if (exit) {
           this.lastExitAt.set(key, this.now())
           onExit?.()
@@ -87,7 +87,7 @@ export class WslOrcadBridgeActivity {
    * A watch that fires once when the guest ends the last open bridged socket, proves only while
    * one is open, and reports each time the last one closes any other way (no socket left to prove).
    */
-  watch(environmentId: string): WslOrcadWatch {
+  watch(environmentId: string): WslLoftdWatch {
     const key = environmentId
     const listeners = this.listeners.get(key) ?? new Set<ActivityListener>()
     this.listeners.set(key, listeners)
@@ -122,11 +122,11 @@ export class WslOrcadBridgeActivity {
 }
 
 /** Probes the port with a short-lived bridge, then watches the desktop's own bridged sockets. */
-export async function probeThenWatchWslOrcadBridges(
-  probe: () => Promise<WslOrcadWatch>,
-  activity: WslOrcadBridgeActivity,
+export async function probeThenWatchWslLoftdBridges(
+  probe: () => Promise<WslLoftdWatch>,
+  activity: WslLoftdBridgeActivity,
   environmentId: string
-): Promise<WslOrcadWatch> {
+): Promise<WslLoftdWatch> {
   const probed = await probe()
   if (probed.signal !== 'ready') {
     return probed
@@ -141,8 +141,8 @@ export async function probeThenWatchWslOrcadBridges(
  * dials and reachability re-read rather than trust a cached "running".
  */
 export function wslHostBridgeEvents(
-  activity: WslOrcadBridgeActivity,
+  activity: WslLoftdBridgeActivity,
   bridge: { environmentId: string; distro: string }
-): WslOrcadBridgeChannelEvents {
+): WslLoftdBridgeChannelEvents {
   return activity.events(bridge.environmentId, () => noteWslDistroMayHaveStopped(bridge.distro))
 }

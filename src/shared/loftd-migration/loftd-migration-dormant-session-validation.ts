@@ -5,7 +5,7 @@ import {
   paneBelongsToTerminalLayout
 } from '../workspace-session/workspace-session-pane-ownership'
 
-export function parseOrcadMigrationDormantWorkspaceSession(value: unknown): WorkspaceSessionState {
+export function parseLoftdMigrationDormantWorkspaceSession(value: unknown): WorkspaceSessionState {
   const parsed = parseWorkspaceSession(value)
   if (!parsed.ok) {
     throw new Error(`orcad_migration_dormant_workspace_session_invalid:${parsed.error}`)
@@ -13,7 +13,7 @@ export function parseOrcadMigrationDormantWorkspaceSession(value: unknown): Work
   return parsed.value
 }
 
-export function assertOrcadMigrationDormantWorkspaceSessionReferences(args: {
+export function assertLoftdMigrationDormantWorkspaceSessionReferences(args: {
   session: WorkspaceSessionState
   owns: (ownerKey: string) => boolean
   repositoryIds: ReadonlySet<string>

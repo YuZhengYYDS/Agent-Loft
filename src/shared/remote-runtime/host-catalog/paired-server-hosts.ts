@@ -3,7 +3,7 @@ import { buildExecutionHostRegistry } from '../../execution-host/execution-host-
 import type { ExecutionHostHealth } from '../../execution-host/execution-host-health'
 import {
   pickerExecutionHosts,
-  type ManagedOrcadDeploymentSummary
+  type ManagedLoftdDeploymentSummary
 } from '../../execution-host/managed-loftd-execution-host'
 import type { RuntimeCompatVerdict } from '../protocol/protocol-compat'
 import type { RuntimeEnvironmentSource } from './runtime-environments'
@@ -20,7 +20,7 @@ export type PairedServerHostInputs = {
     id: string
     name?: string | null
     source?: RuntimeEnvironmentSource
-    orcadDeployment?: ManagedOrcadDeploymentSummary | null
+    loftdDeployment?: ManagedLoftdDeploymentSummary | null
     pairedDeviceId?: string
   }[]
   statusByEnvironmentId: ReadonlyMap<string, RuntimeEnvironmentStatus>

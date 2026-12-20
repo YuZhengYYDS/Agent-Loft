@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type * as ExecCommandModule from '../../ssh/remote-exec/remote-exec-command'
-import type { OrcadHostTransport } from '../install/loftd-host-transport'
+import type { LoftdHostTransport } from '../install/loftd-host-transport'
 
 const remote = vi.hoisted((): { exec: ((command: string) => string) | null } => ({ exec: null }))
 vi.mock('../../ssh/remote-exec/remote-exec-command', async (importOriginal) => ({
@@ -16,9 +16,9 @@ vi.mock('../../ssh/remote-exec/remote-exec-command', async (importOriginal) => (
   }
 }))
 
-import { activateInstalledOrcad } from './loftd-installed-activation'
-import { FakeOrcadHost } from './loftd-activation-host-test-harness'
-import { emptyOrcadActivationRecord, withActivatedVersion } from './loftd-activation-record'
+import { activateInstalledLoftd } from './loftd-installed-activation'
+import { FakeLoftdHost } from './loftd-activation-host-test-harness'
+import { emptyLoftdActivationRecord, withActivatedVersion } from './loftd-activation-record'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
 import { ORCAD_INSTALL_MODEL } from '../install/remote-install-model'
@@ -46,17 +46,17 @@ function launcherlessBundleDir(): string {
   return dir
 }
 
-function servingHost(): FakeOrcadHost {
-  const host = new FakeOrcadHost()
+function servingHost(): FakeLoftdHost {
+  const host = new FakeLoftdHost()
   host.record = JSON.stringify(
-    withActivatedVersion(emptyOrcadActivationRecord(), INCUMBENT, null, new Date(0))
+    withActivatedVersion(emptyLoftdActivationRecord(), INCUMBENT, null, new Date(0))
   )
   host.alive.add(INCUMBENT)
   host.pidFiles.add(INCUMBENT)
   return host
 }
 
-function scriptHost(host: FakeOrcadHost): void {
+function scriptHost(host: FakeLoftdHost): void {
   remote.exec = (command: string): string => {
     if (command.includes('--orcad-profile-state-preflight')) {
       const nonce = /[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/.exec(
@@ -88,13 +88,13 @@ describe('activating a bundle whose build identity is unreadable', () => {
       daemonProtocolVersion: null,
       inProcessSessions: 0
     }
-    const result = await activateInstalledOrcad(
+    const result = await activateInstalledLoftd(
       {
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked execCommand answers every host command this test reaches.
-        conn: {} as OrcadHostTransport,
+        conn: {} as LoftdHostTransport,
         host: getRemoteHostPlatform('linux-x64'),
         remoteHome: '/home/u',
-        localOrcadDir: launcherlessBundleDir(),
+        localLoftdDir: launcherlessBundleDir(),
         nodePath: '/usr/bin/node',
         userDataDir: '/home/u/.orca',
         bindHost: '127.0.0.1',

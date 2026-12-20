@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MAX_ORCA_YAML_BYTES } from '../../shared/workspace-setup/loft-yaml-file-limit'
+import { MAX_LOFT_YAML_BYTES } from '../../shared/workspace-setup/loft-yaml-file-limit'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type * as BoundedFileReader from '../../shared/file-content/node-bounded-file-reader'
 
@@ -75,7 +75,7 @@ describe('hasEffectiveArchiveScriptAsync performance contracts', () => {
 
   it('skips file reads for absent, oversized, local-only, run-both-local, and blocked filesystems', async () => {
     const absent = await makeRepo('absent')
-    const pad = 'x'.repeat(MAX_ORCA_YAML_BYTES + 1024)
+    const pad = 'x'.repeat(MAX_LOFT_YAML_BYTES + 1024)
     const oversized = await makeRepo('oversized', `scripts:\n  archive: echo hi\n# ${pad}\n`)
     const shared = await makeRepo('shared', 'scripts:\n  archive: echo shared\n')
     const canReadFilesystem = vi.fn(async () => false)

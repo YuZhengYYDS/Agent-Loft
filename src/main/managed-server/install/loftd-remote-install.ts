@@ -1,40 +1,40 @@
 import { randomUUID } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
+import { loftdStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import {
   pinnedNodeRuntimeAsset,
   type NodeRuntimeTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
-import { ensureRemoteOrcadNodeRuntime } from './loftd-remote-node-runtime'
+import { ensureRemoteLoftdNodeRuntime } from './loftd-remote-node-runtime'
 import { recordedRemoteNodeRuntimeProbeCommand } from './loftd-remote-node-runtime-recorded-probe'
-import { cachedOrcadSlotInstalled } from './loftd-remote-install-cached-probe'
+import { cachedLoftdSlotInstalled } from './loftd-remote-install-cached-probe'
 import {
   execCommand,
   isSshCommandExitError,
   isUnconfirmedSshCommandTermination
 } from '../../ssh/remote-exec/remote-exec-command'
-import type { OrcadHostTransport } from './loftd-host-transport'
+import type { LoftdHostTransport } from './loftd-host-transport'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { ORCAD_INSTALL_MODEL, ORCAD_STANDALONE_INSTALL_MODEL } from './remote-install-model'
+import { ORCAD_INSTALL_MODEL, LOFTD_STANDALONE_INSTALL_MODEL } from './remote-install-model'
 import { acquireInstallLock, type InstallLockWait } from './remote-install-lock'
 import { INSTALL_LOCK_FENCE_EXIT_CODE } from './remote-install-lock-holder-commands'
 import { LOCAL_INSTALL_OWNER_PREFIX } from './remote-install-local-gate'
 import type { InstallLockHolder } from './remote-install-lock-holder'
 import { holdInstallLock } from './loftd-wsl-install-lock'
 import { ORCAD_FENCE_OWNER_FILENAME } from '../activation/loftd-activation-fence-scope'
-import { forgetHeldOrcadFence, rememberHeldOrcadFence } from '../activation/loftd-held-fence-tokens'
+import { forgetHeldLoftdFence, rememberHeldLoftdFence } from '../activation/loftd-held-fence-tokens'
 import { exitedOwnLockProof } from '../activation/loftd-exited-own-lock'
-import { orcadWindowsBaseDir } from './loftd-remote-windows-node'
+import { loftdWindowsBaseDir } from './loftd-remote-windows-node'
 import { uploadRemoteInstallDirectory, writeRemoteInstallFile } from './remote-install-transfers'
 import {
   executablePermissionsCommand,
   sweepReusedLocalInstall,
-  type OrcadLocalInstallOptions
+  type LoftdLocalInstallOptions
 } from './loftd-install-artifacts'
 import {
   fenceLocalInstall,
-  publishLocalOrcadInstall,
+  publishLocalLoftdInstall,
   referenceLocalNodeRuntime
 } from './loftd-local-install'
 import { combineInstallSignals } from './remote-install-transport'
@@ -44,11 +44,11 @@ import {
   isRemoteInstallComplete
 } from './remote-versioned-install'
 
-export async function installOrcadBundle(
+export async function installLoftdBundle(
   options: {
-    conn: OrcadHostTransport
+    conn: LoftdHostTransport
     host: RemoteHostPlatform
-    localOrcadDir: string
+    localLoftdDir: string
     target: NodeRuntimeTarget
     /** Lazily acquire verified runtime bytes only if the host needs them. */
     nodeRuntimeArchive: () => Promise<string>
@@ -63,14 +63,14 @@ export async function installOrcadBundle(
     /** Another holder keeps the install lock: called at each recheck, then with null once taken. */
     onInstallLockWait?: (wait: InstallLockWait | null) => void
     signal?: AbortSignal
-  } & OrcadLocalInstallOptions,
+  } & LoftdLocalInstallOptions,
   fullVersion: string,
   remoteDir: string
 ): Promise<'uploaded' | 'reused'> {
   const cleanupConn = options.conn.cleanupTransport
   const operationSignal = combineInstallSignals(options.conn.operationSignal, options.signal)
   const isStandaloneSlot = await access(
-    join(options.localOrcadDir, orcadStandaloneExecutable(options.target))
+    join(options.localLoftdDir, loftdStandaloneExecutable(options.target))
   ).then(
     () => true,
     () => false
@@ -80,7 +80,7 @@ export async function installOrcadBundle(
     !isStandaloneSlot &&
     options.recordedNodeRuntimeProbe &&
     !options.requiredArtifacts &&
-    (await cachedOrcadSlotInstalled(options, remoteDir))
+    (await cachedLoftdSlotInstalled(options, remoteDir))
   ) {
     return 'reused'
   }
@@ -89,7 +89,7 @@ export async function installOrcadBundle(
       ? (options.expectedNodeSha256 ?? pinnedNodeRuntimeAsset(options.target).executableSha256)
       : undefined
   const ensureNode = () =>
-    ensureRemoteOrcadNodeRuntime({
+    ensureRemoteLoftdNodeRuntime({
       conn: options.conn,
       host: options.host,
       slotDir: remoteDir,
@@ -109,7 +109,7 @@ export async function installOrcadBundle(
     // Existing Node slot bytes are unusable without their referenced runtime.
     await ensureNode()
   }
-  const slotModel = isStandaloneSlot ? ORCAD_STANDALONE_INSTALL_MODEL : ORCAD_INSTALL_MODEL
+  const slotModel = isStandaloneSlot ? LOFTD_STANDALONE_INSTALL_MODEL : ORCAD_INSTALL_MODEL
   const requiredArtifacts = options.requiredArtifacts
   const installModel = requiredArtifacts
     ? { ...slotModel, requiredArtifacts: () => [...requiredArtifacts] }
@@ -131,14 +131,14 @@ export async function installOrcadBundle(
   // Persist the token so a relaunch can prove ownership of an interrupted upload lock.
   const token = `${cleanupConn ? LOCAL_INSTALL_OWNER_PREFIX : ''}${randomUUID()}`
   const owner = { fileName: ORCAD_FENCE_OWNER_FILENAME, token }
-  rememberHeldOrcadFence(token)
+  rememberHeldLoftdFence(token)
   let waited = false
   const lockOptions = {
     signal: operationSignal,
     owner,
     // SFTP uploads and chmod leave no host workload after this client exits.
     exitedOwner: exitedOwnLockProof(options, {
-      baseDir: orcadWindowsBaseDir(options.host, remoteDir),
+      baseDir: loftdWindowsBaseDir(options.host, remoteDir),
       guardsStateMutation: false
     }),
     // SSH keeps its bounded wait: a slow live upload elsewhere never refreshes the lock's age.
@@ -156,7 +156,7 @@ export async function installOrcadBundle(
   // A lost remote acquisition reply can still leave a lock with our token.
   let preserveInstallLock = !cleanupConn
   let holder: InstallLockHolder | null = null
-  let conn: OrcadHostTransport = options.conn
+  let conn: LoftdHostTransport = options.conn
   let signal = operationSignal
   let releaseGate: string | undefined
   let holderLost: AbortSignal | undefined
@@ -181,7 +181,7 @@ export async function installOrcadBundle(
         ownerConn: conn,
         host: options.host,
         slot: remoteDir,
-        source: options.localOrcadDir,
+        source: options.localLoftdDir,
         target: options.target,
         sha256: localNodeDigest,
         requireSourceMarker: options.expectedNodeSha256 !== undefined,
@@ -203,10 +203,10 @@ export async function installOrcadBundle(
       return 'reused'
     }
     if (localFence) {
-      await publishLocalOrcadInstall({
+      await publishLocalLoftdInstall({
         conn,
         host: options.host,
-        source: options.localOrcadDir,
+        source: options.localLoftdDir,
         slot: remoteDir,
         target: options.target,
         model: installModel,
@@ -218,7 +218,7 @@ export async function installOrcadBundle(
       })
       return 'uploaded'
     }
-    await uploadRemoteInstallDirectory(conn, options.localOrcadDir, remoteDir, options.host, {
+    await uploadRemoteInstallDirectory(conn, options.localLoftdDir, remoteDir, options.host, {
       signal
     })
     if (options.host.os !== 'win32' && !options.skipExecutableChmod) {
@@ -248,7 +248,7 @@ export async function installOrcadBundle(
       error.exitCode === INSTALL_LOCK_FENCE_EXIT_CODE
     ) {
       takenOver = true
-      throw new OrcadInstallTakenOverError(error)
+      throw new LoftdInstallTakenOverError(error)
     }
     // Transports replace an abort's reason with a generic cancel; name the real one, but keep a
     // more specific failure (such as the distro being terminated).
@@ -257,14 +257,14 @@ export async function installOrcadBundle(
       !options.signal?.aborted &&
       (error === holderLost.reason || (error instanceof Error && error.name === 'AbortError'))
     ) {
-      throw new OrcadInstallHolderLostError(error)
+      throw new LoftdInstallHolderLostError(error)
     }
     throw error
   } finally {
     try {
       if (takenOver) {
         // The lock is the successor's now; nothing of ours is left to remove.
-        forgetHeldOrcadFence(token)
+        forgetHeldLoftdFence(token)
       } else if (!preserveInstallLock) {
         // The gate waits on the holder's lock too, so release the holder first.
         holder?.release()
@@ -279,7 +279,7 @@ export async function installOrcadBundle(
             releaseGate
           )
         ) {
-          forgetHeldOrcadFence(token)
+          forgetHeldLoftdFence(token)
         }
       }
     } finally {
@@ -290,7 +290,7 @@ export async function installOrcadBundle(
 }
 
 /** A fenced install command found another Orca window now owns the install lock. */
-export class OrcadInstallTakenOverError extends Error {
+export class LoftdInstallTakenOverError extends Error {
   constructor(cause: unknown) {
     super(
       'Another Orca window took over installing the Orca server in this distro, so this window stopped its own install. Try connecting again.',
@@ -301,7 +301,7 @@ export class OrcadInstallTakenOverError extends Error {
 }
 
 /** The guest process holding this install's lock exited mid-install. */
-export class OrcadInstallHolderLostError extends Error {
+export class LoftdInstallHolderLostError extends Error {
   constructor(cause: unknown) {
     super(
       'Orca lost track of its own install in this distro, so it stopped. Try connecting again.',

@@ -1,7 +1,7 @@
 import type { OrchestrationPartyLocationResult } from '../../../../shared/orchestration/orchestration-caller-status'
 import {
-  parseOrcaSessionAddress,
-  type OrcaSessionId
+  parseLoftSessionAddress,
+  type LoftSessionId
 } from '../../../../shared/agent-session/identity/loft-session-address'
 import { isStructuredWorkerHandle } from '../../../../shared/orchestration/workers/structured-worker-handle'
 import type { OrchestrationDb } from '../db/orchestration-db'
@@ -41,8 +41,8 @@ export function locateOrchestrationParty(
     }
     throw error
   }
-  if (party.orcaSessionId) {
-    return locateSession(party.orcaSessionId, deps.records)
+  if (party.loftSessionId) {
+    return locateSession(party.loftSessionId, deps.records)
   }
   return party.terminalHandle
     ? locateTerminal(party.terminalHandle, deps, messageIds)
@@ -82,7 +82,7 @@ function locateDispatchAssignee(
     if (
       !remoteHandle ||
       isStructuredWorkerHandle(remoteHandle) ||
-      parseOrcaSessionAddress(remoteHandle)
+      parseLoftSessionAddress(remoteHandle)
     ) {
       return { location: null, pairedServer: federated.environment_id }
     }
@@ -119,7 +119,7 @@ function startingWorkerHandle(dispatchId: string, db: OrchestrationDb | null): s
 }
 
 function locateSession(
-  orcaSessionId: OrcaSessionId,
+  loftSessionId: LoftSessionId,
   records: AgentSessionRecordReader | null
 ): OrchestrationPartyLocationResult {
   if (!records) {
@@ -127,13 +127,13 @@ function locateSession(
   }
   let record
   try {
-    if (records.isSessionUnreadable?.(orcaSessionId)) {
+    if (records.isSessionUnreadable?.(loftSessionId)) {
       return { location: null }
     }
-    if (!records.getRecord(orcaSessionId)) {
+    if (!records.getRecord(loftSessionId)) {
       return { location: null, lost: 'chat' }
     }
-    record = lineageLiveSession(records, orcaSessionId)
+    record = lineageLiveSession(records, loftSessionId)
   } catch {
     return { location: null }
   }

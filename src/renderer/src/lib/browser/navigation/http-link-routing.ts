@@ -182,23 +182,23 @@ function executeHttpLink(
     : !remoteRuntimeActive
   const openLinksInApp = state?.settings?.openLinksInApp === true
   // A client fallback tab browses from this desktop, so it cannot reach the owner's loopback either.
-  const prefersOrca =
+  const prefersLoft =
     openLinksInApp ||
     (!opts.allowClientBrowserFallback &&
       isRemoteLoopbackHttpLink(url, effectiveSourceOwner, worktreeId))
   const modifier = resolveModifierRouting(
     Boolean(opts.modifierHeld),
-    prefersOrca,
+    prefersLoft,
     state?.settings?.openLinksInAppModifierInverts === true
   )
-  const wantsOrca =
+  const wantsLoft =
     !forceSystemBrowser &&
     !modifier.wantsSystemBrowser &&
     Boolean(worktreeId) &&
-    (forceInApp || prefersOrca || modifier.wantsOrca)
+    (forceInApp || prefersLoft || modifier.wantsLoft)
 
   if (
-    wantsOrca &&
+    wantsLoft &&
     allowRemoteInApp &&
     worktreeId &&
     (effectiveSourceOwner?.kind === 'runtime' ||
@@ -244,7 +244,7 @@ function executeHttpLink(
     return 'none'
   }
 
-  if (wantsOrca && sourceIsLocal && worktreeId && state) {
+  if (wantsLoft && sourceIsLocal && worktreeId && state) {
     const getState = () => storeAccessor?.() ?? state
     const reveal = captureBrowserLinkReveal(getState, storeSubscriber, opts.linkContext?.canReveal)
     const openLocal = (chosenUrl: string): void => {

@@ -33,7 +33,7 @@ export type AgentOwnMcpConfig = {
   /** Each entry here, Orca's own bridges among them (`orcaOwned`). */
   entries: AgentMcpConfigName[]
   /** Names of Orca's own bridge entries here. */
-  orcaOwned: ReadonlySet<string>
+  loftOwned: ReadonlySet<string>
   /** Names switched off in this folder whatever file defines them. */
   folderDisabled: ReadonlySet<string>
 }
@@ -44,7 +44,7 @@ const NO_CONFIG: AgentOwnMcpConfig = {
   disabledBridged: [],
   restrictedBridged: [],
   entries: [],
-  orcaOwned: new Set(),
+  loftOwned: new Set(),
   folderDisabled: new Set()
 }
 
@@ -86,12 +86,12 @@ export async function agentOwnMcpConfig(
   const bridged: string[] = []
   const disabledBridged: string[] = []
   const restrictedBridged: string[] = []
-  const orcaOwned = new Set<string>()
+  const loftOwned = new Set<string>()
   for (const bridge of bridges) {
     if (!inFolder(bridge)) {
       continue
     }
-    orcaOwned.add(bridge.configName)
+    loftOwned.add(bridge.configName)
     const hostName = userDataPath
       ? mcpHostServerNameOfEntry(bridge.configName, bridge.env, userDataPath)
       : null
@@ -111,7 +111,7 @@ export async function agentOwnMcpConfig(
     disabledBridged,
     restrictedBridged,
     entries,
-    orcaOwned,
+    loftOwned,
     folderDisabled
   }
 }

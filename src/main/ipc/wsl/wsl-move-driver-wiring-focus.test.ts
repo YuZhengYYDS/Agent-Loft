@@ -1,7 +1,7 @@
 // The move reads the focus it journals from this computer's own session partition.
 import { describe, expect, it, vi } from 'vitest'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 
 vi.mock('electron', () => ({ app: { getPath: () => '/unused' } }))
 
@@ -17,7 +17,7 @@ describe("the move driver's session focus port", () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the port reads only the session.
     const store = { getWorkspaceSession } as unknown as Store
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the port never reaches the runtime.
-    const deps = createWslMoveDriverDeps(store, {} as OrcaRuntimeService, 'user')
+    const deps = createWslMoveDriverDeps(store, {} as LoftRuntimeService, 'user')
     expect(deps.sessionFocus()).toEqual({
       activeWorktreeId: 'repo-1::\\\\wsl.localhost\\Ubuntu\\home\\u\\p',
       activeWorkspaceKey: null,

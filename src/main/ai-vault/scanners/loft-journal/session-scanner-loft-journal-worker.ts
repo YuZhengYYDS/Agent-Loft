@@ -15,11 +15,11 @@ import type { WorkerThreadFactory } from '../../../worker-threads/worker-thread-
 import { asRecord } from '../../parsing/session-record-fields'
 import { parseOpenCodeSqliteCaptureValue } from '../opencode/reader-transport/session-scanner-opencode-sqlite-worker-response'
 import type {
-  OrcaJournalCaptureResume,
-  OrcaJournalCaptureValue,
-  OrcaJournalDiscoveryRow,
-  OrcaJournalSqliteRequest,
-  OrcaJournalSqliteResponse
+  LoftJournalCaptureResume,
+  LoftJournalCaptureValue,
+  LoftJournalDiscoveryRow,
+  LoftJournalSqliteRequest,
+  LoftJournalSqliteResponse
 } from './loft-journal-sqlite-protocol'
 
 const DISCOVER_TIMEOUT_MS = 30_000
@@ -28,12 +28,12 @@ const CAPTURE_TIMEOUT_MS = 30_000
 const IDLE_TEARDOWN_MS = 30_000
 const MAX_CONSECUTIVE_DEATHS = 3
 
-class OrcaJournalWorkerUnavailableError extends Error {}
+class LoftJournalWorkerUnavailableError extends Error {}
 
-export class OrcaJournalSqliteWorkerClient {
+export class LoftJournalSqliteWorkerClient {
   private readonly requests: WorkerThreadRequestQueue<
-    OrcaJournalSqliteRequest,
-    OrcaJournalSqliteResponse
+    LoftJournalSqliteRequest,
+    LoftJournalSqliteResponse
   >
 
   constructor(options: {
@@ -50,7 +50,7 @@ export class OrcaJournalSqliteWorkerClient {
         describeFull: () => 'Agent Loft journal SQLite reader queue is full.'
       },
       maxConsecutiveDeaths: MAX_CONSECUTIVE_DEATHS,
-      createUnavailableError: (message) => new OrcaJournalWorkerUnavailableError(message),
+      createUnavailableError: (message) => new LoftJournalWorkerUnavailableError(message),
       describeTimeout: (ms) => `Agent Loft journal SQLite worker timed out after ${ms}ms`,
       describeExit: (code) => `Agent Loft journal SQLite worker exited with code ${code}`,
       describeCrashLoop: (lastError) =>
@@ -67,7 +67,7 @@ export class OrcaJournalSqliteWorkerClient {
     folderWorkspacePathsById?: Readonly<Record<string, string>>
     issues: AiVaultScanIssue[]
     signal?: AbortSignal
-  }): Promise<OrcaJournalDiscoveryRow[]> {
+  }): Promise<LoftJournalDiscoveryRow[]> {
     try {
       const response = await this.dispatch(
         (id) => ({
@@ -94,7 +94,7 @@ export class OrcaJournalSqliteWorkerClient {
         agent: 'devin',
         kind: 'scope',
         path: args.dbPath,
-        ...(err instanceof OrcaJournalWorkerUnavailableError
+        ...(err instanceof LoftJournalWorkerUnavailableError
           ? aiVaultScanIssueText('orcaJournalScannerUnavailable')
           : aiVaultScanIssueText('orcaJournalScanIncomplete', { detail: errorMessage(err) }))
       })
@@ -104,7 +104,7 @@ export class OrcaJournalSqliteWorkerClient {
 
   async parse(args: {
     dbPath: string
-    orcaSessionId: string
+    loftSessionId: string
     platform: NodeJS.Platform
     fullFirstUserPrompt?: boolean
     folderWorkspacePathsById?: Readonly<Record<string, string>>
@@ -115,7 +115,7 @@ export class OrcaJournalSqliteWorkerClient {
         id,
         kind: 'orcaJournalParse',
         dbPath: args.dbPath,
-        orcaSessionId: args.orcaSessionId,
+        loftSessionId: args.loftSessionId,
         platform: args.platform,
         ...(args.fullFirstUserPrompt ? { fullFirstUserPrompt: true } : {}),
         ...(args.folderWorkspacePathsById
@@ -133,18 +133,18 @@ export class OrcaJournalSqliteWorkerClient {
 
   async capture(args: {
     dbPath: string
-    orcaSessionId: string
+    loftSessionId: string
     platform: NodeJS.Platform
     folderWorkspacePathsById?: Readonly<Record<string, string>>
-    resume?: OrcaJournalCaptureResume
+    resume?: LoftJournalCaptureResume
     signal?: AbortSignal
-  }): Promise<OrcaJournalCaptureValue> {
+  }): Promise<LoftJournalCaptureValue> {
     const response = await this.dispatch(
       (id) => ({
         id,
         kind: 'orcaJournalCapture',
         dbPath: args.dbPath,
-        orcaSessionId: args.orcaSessionId,
+        loftSessionId: args.loftSessionId,
         platform: args.platform,
         ...(args.folderWorkspacePathsById
           ? { folderWorkspacePathsById: args.folderWorkspacePathsById }
@@ -157,7 +157,7 @@ export class OrcaJournalSqliteWorkerClient {
     if (response.kind !== 'orcaJournalCapture') {
       throw new Error('Unexpected Agent Loft journal capture response.')
     }
-    return parseOrcaJournalCaptureValue(response.value)
+    return parseLoftJournalCaptureValue(response.value)
   }
 
   dispose(): void {
@@ -165,11 +165,11 @@ export class OrcaJournalSqliteWorkerClient {
   }
 
   private async dispatch(
-    buildRequest: (id: number) => OrcaJournalSqliteRequest,
+    buildRequest: (id: number) => LoftJournalSqliteRequest,
     timeoutMs: number,
     signal?: AbortSignal
-  ): Promise<Extract<OrcaJournalSqliteResponse, { ok: true }>> {
-    let requestKind: OrcaJournalSqliteRequest['kind'] = 'orcaJournalDiscover'
+  ): Promise<Extract<LoftJournalSqliteResponse, { ok: true }>> {
+    let requestKind: LoftJournalSqliteRequest['kind'] = 'orcaJournalDiscover'
     const response = await this.requests.dispatch(
       (id) => {
         const request = buildRequest(id)
@@ -195,10 +195,10 @@ export class OrcaJournalSqliteWorkerClient {
   }
 }
 
-let sharedClient: Promise<OrcaJournalSqliteWorkerClient> | null = null
+let sharedClient: Promise<LoftJournalSqliteWorkerClient> | null = null
 let reportedMissingBundle = false
 
-export function getOrcaJournalSqliteClient(): Promise<OrcaJournalSqliteWorkerClient> {
+export function getLoftJournalSqliteClient(): Promise<LoftJournalSqliteWorkerClient> {
   if (sharedClient) {
     return sharedClient
   }
@@ -209,7 +209,7 @@ export function getOrcaJournalSqliteClient(): Promise<OrcaJournalSqliteWorkerCli
     if (workerPath) {
       reportedMissingBundle = false
     }
-    return new OrcaJournalSqliteWorkerClient({
+    return new LoftJournalSqliteWorkerClient({
       ...(workerPath ? {} : { log: reportMissingBundleOnce }),
       workerFactory: () => {
         if (!workerPath) {
@@ -230,38 +230,38 @@ function reportMissingBundleOnce(message: string): void {
   }
 }
 
-export async function discoverOrcaJournalRowsViaWorker(args: {
+export async function discoverLoftJournalRowsViaWorker(args: {
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
   issues: AiVaultScanIssue[]
   signal?: AbortSignal
-}): Promise<OrcaJournalDiscoveryRow[]> {
-  return (await getOrcaJournalSqliteClient()).discover(args)
+}): Promise<LoftJournalDiscoveryRow[]> {
+  return (await getLoftJournalSqliteClient()).discover(args)
 }
 
-export async function parseOrcaJournalSessionViaWorker(args: {
+export async function parseLoftJournalSessionViaWorker(args: {
   dbPath: string
-  orcaSessionId: string
+  loftSessionId: string
   platform: NodeJS.Platform
   fullFirstUserPrompt?: boolean
   folderWorkspacePathsById?: Readonly<Record<string, string>>
   signal?: AbortSignal
 }): Promise<AiVaultSession | null> {
-  return (await getOrcaJournalSqliteClient()).parse(args)
+  return (await getLoftJournalSqliteClient()).parse(args)
 }
 
-export async function captureOrcaJournalSessionViaWorker(args: {
+export async function captureLoftJournalSessionViaWorker(args: {
   dbPath: string
-  orcaSessionId: string
+  loftSessionId: string
   platform: NodeJS.Platform
   folderWorkspacePathsById?: Readonly<Record<string, string>>
-  resume?: OrcaJournalCaptureResume
+  resume?: LoftJournalCaptureResume
   signal?: AbortSignal
-}): Promise<OrcaJournalCaptureValue> {
-  return (await getOrcaJournalSqliteClient()).capture(args)
+}): Promise<LoftJournalCaptureValue> {
+  return (await getLoftJournalSqliteClient()).capture(args)
 }
 
-function parseOrcaJournalCaptureValue(value: unknown): OrcaJournalCaptureValue {
+function parseLoftJournalCaptureValue(value: unknown): LoftJournalCaptureValue {
   const { session, messages } = parseOpenCodeSqliteCaptureValue(value)
   const record = asRecord(value)
   return {

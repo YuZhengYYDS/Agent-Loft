@@ -4,7 +4,7 @@ import { AGENT_STATUS_STALE_AFTER_MS } from '../../../../shared/agent-status/con
 import type { OrchestrationCoordinatorKey } from '../addressing/orchestration-caller-identity'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { exposeUtcTimestamp } from '../db/utc-timestamp'
-import { currentRunCoordinatorOrcaSessionIdSql } from '../db/runs/run-coordinator-loft-session'
+import { currentRunCoordinatorLoftSessionIdSql } from '../db/runs/run-coordinator-loft-session'
 import {
   closedApproval,
   type WorkerApprovalPayload
@@ -50,7 +50,7 @@ const assignmentColumns = `+d.rowid AS ordinal, d.id, d.run_id, d.task_id,
   d.creator_handle, d.creator_pane_key, d.creator_loft_session_id, d.creator_dispatch_id,
   d.status, d.completed_at, t.spec, t.task_title, t.display_name, t.status AS task_status,
   r.coordinator_handle, r.coordinator_pane_key,
-  ${currentRunCoordinatorOrcaSessionIdSql('r')} AS coordinator_session,
+  ${currentRunCoordinatorLoftSessionIdSql('r')} AS coordinator_session,
   d.process_incarnation AS assignee_process, w.stage, json_extract(w.start_options, '$.agent') AS agent, f.environment_name AS host_label, resource.process_incarnation AS resource_incarnation,
   resource.host_scope AS resource_host_scope`
 const assignmentJoins = `JOIN tasks t ON t.id = d.task_id JOIN runs r ON r.id = d.run_id
@@ -70,7 +70,7 @@ const remoteAssignmentColumns = `+rd.rowid AS ordinal, rd.dispatch_id AS id, rd.
   CASE WHEN ${REMOTE_DISPATCH_ACTIVE} THEN NULL ELSE rd.updated_at END AS completed_at,
   COALESCE(t.spec, '') AS spec, t.task_title, t.display_name, COALESCE(t.status, rd.status) AS task_status,
   r.coordinator_handle, r.coordinator_pane_key,
-  ${currentRunCoordinatorOrcaSessionIdSql('r')} AS coordinator_session,
+  ${currentRunCoordinatorLoftSessionIdSql('r')} AS coordinator_session,
   NULL AS assignee_process, NULL AS stage, rd.agent,
   COALESCE(rl.server_name, rd.environment_id) AS host_label,
   NULL AS resource_incarnation, NULL AS resource_host_scope`
@@ -273,7 +273,7 @@ export function readCrewRuns(db: OrchestrationDb, addresses: string[]) {
     .parse(
       db.db
         .prepare(`SELECT id, coordinator_handle AS handle, coordinator_pane_key AS pane,
-      ${currentRunCoordinatorOrcaSessionIdSql('runs')} AS session FROM runs
+      ${currentRunCoordinatorLoftSessionIdSql('runs')} AS session FROM runs
       WHERE id IN (SELECT value FROM json_each(?))`)
         .all(JSON.stringify(ids))
     )

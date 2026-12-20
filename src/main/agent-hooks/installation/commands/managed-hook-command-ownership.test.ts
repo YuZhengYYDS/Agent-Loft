@@ -58,7 +58,7 @@ describe('createManagedCommandMatcher ownership across Orca hook builders', () =
       hooks: installed,
       sourcePath: '/Users/dev/.codex/hooks.json',
       material: { events: CODEX_EVENTS, command: posixCommand },
-      isOrcaCommand: matchesCodex,
+      isLoftCommand: matchesCodex,
       convertOlderForms: false
     })
     expect(settled.kind).toBe('settle')
@@ -79,7 +79,7 @@ describe('createManagedCommandMatcher ownership across Orca hook builders', () =
       hooks: duplicated,
       sourcePath: '/Users/dev/.codex/hooks.json',
       material: { events: CODEX_EVENTS, command: posixCommand },
-      isOrcaCommand: matchesCodex,
+      isLoftCommand: matchesCodex,
       convertOlderForms: false
     })
     expect(pruned.kind).toBe('prune')
@@ -161,7 +161,7 @@ describe('createManagedCommandMatcher ownership across Orca hook builders', () =
         wrapPosixHookCommand(
           '/Users/dev/.orca/agent-hooks/kiro-hook.sh',
           {},
-          { exitOutsideOrca: true }
+          { exitOutsideLoft: true }
         )
       )
     ).toBe(true)

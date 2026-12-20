@@ -26,7 +26,7 @@ function botChat(
       pauses: async () => pauses.map((reason) => ({ reason })),
       list: async () => cards
     },
-    reads: { pendingSubmissions: async () => pending, orcaStopCut: async () => cut },
+    reads: { pendingSubmissions: async () => pending, loftStopCut: async () => cut },
     write: async (operation: unknown) => {
       steps.push('lift')
       writes.push(operation)

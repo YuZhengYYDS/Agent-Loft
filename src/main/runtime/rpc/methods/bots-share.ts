@@ -7,7 +7,7 @@ import {
   BotShareStatusParams,
   BotShareStop
 } from '../../../../shared/rpc-contract/bots-share-params'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
 
 export const BOT_SHARE_UNKNOWN_CALLER = 'Share a bot from Orca or its `orca` CLI.'
@@ -27,7 +27,7 @@ function authorizedBot(context: RpcContext, botId: string): Bot {
   return botOf(context.runtime, botId)
 }
 
-function botOf(runtime: OrcaRuntimeService, botId: string): Bot {
+function botOf(runtime: LoftRuntimeService, botId: string): Bot {
   const bot = runtime.bots.list().find((entry) => entry.id === botId)
   if (!bot) {
     throw new InvalidArgumentError('No such bot.')

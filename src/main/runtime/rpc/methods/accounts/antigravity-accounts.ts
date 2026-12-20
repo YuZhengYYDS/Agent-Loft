@@ -1,7 +1,7 @@
 import { isAbsolute } from 'node:path'
 import { defineMethod, defineStreamingMethod, type RpcContext, notShared } from '../../core'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import * as paramsSchema from '../../../../../shared/rpc-contract/accounts/antigravity-accounts-params'
 import { AntigravityChatAuthConfigSchema } from '../../../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { pruneRemovedAgyCooldownsOnStore } from '../../../../providers/accounts/automatic-switch-source-recording'
@@ -33,16 +33,16 @@ import { withStrictMacOSProbeRunner } from '../../../../antigravity/native-macos
 
 type SignInHost = chatSignIn.AntigravityChatSignInHost
 const releaseIdleAuthChats = () => chatBackend.releaseIdleAntigravityChats('auth settings')
-const restartIdleKeyChats = (runtime: OrcaRuntimeService): Promise<void> =>
+const restartIdleKeyChats = (runtime: LoftRuntimeService): Promise<void> =>
   chatRoute.savedChatAuthUsesGeminiApiKey(runtime.requireStore().getSettings().antigravityChatAuth)
     ? chatBackend.releaseIdleAntigravityChats('key')
     : Promise.resolve()
-const chatLaunchEnv = (runtime: OrcaRuntimeService) => () =>
+const chatLaunchEnv = (runtime: LoftRuntimeService) => () =>
   resolveHostStructuredAgentLaunchEnvironment('antigravity', runtime.requireStore().getSettings())
-const apiKeyStatus = (runtime: OrcaRuntimeService) =>
+const apiKeyStatus = (runtime: LoftRuntimeService) =>
   chatApiKey.readAntigravityChatApiKeyStatus(chatLaunchEnv(runtime))
 
-function detectChatAuth(runtime: OrcaRuntimeService) {
+function detectChatAuth(runtime: LoftRuntimeService) {
   // One environment read serves the key check and the ADC lookup.
   const env = chatLaunchEnv(runtime)()
   const launchEnv = () => env
@@ -56,7 +56,7 @@ function detectChatAuth(runtime: OrcaRuntimeService) {
 }
 
 /** Signs agy in where chats on agy's own home run it, with their environment. */
-const agySignInHost = (runtime: OrcaRuntimeService, intent?: string): SignInHost => ({
+const agySignInHost = (runtime: LoftRuntimeService, intent?: string): SignInHost => ({
   agy: async () => {
     // A launch restore that began before this sign-in finishes writing before agy's login can.
     await (await getAntigravityAccountService({ runtime: 'host' })).settled()
@@ -148,7 +148,7 @@ const accountsAnswer =
   }
 
 async function applyApiKeyChange(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   mutate: () => Promise<void>,
   saved: boolean
 ): Promise<ReturnType<typeof apiKeyStatus>> {

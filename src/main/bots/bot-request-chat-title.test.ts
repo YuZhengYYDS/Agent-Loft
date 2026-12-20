@@ -96,7 +96,7 @@ describe('paired senders saved before one field named them', () => {
   it('marks a sender that named itself, never an Orca agent, with a command icon', () => {
     const marked = (address: string) =>
       agentMessageSenderIsSelfNamed({
-        party: { address, terminalHandle: null, orcaSessionId: null }
+        party: { address, terminalHandle: null, loftSessionId: null }
       })
     expect(marked('qa-gate')).toBe(true)
     expect(marked('qa-gate on Build Box')).toBe(true)

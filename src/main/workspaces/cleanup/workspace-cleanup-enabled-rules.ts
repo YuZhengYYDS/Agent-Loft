@@ -1,5 +1,5 @@
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { RuntimeClientEvent } from '../../../shared/remote-runtime/session-graph/runtime-client-events'
 import { readWorkspaceSpaceAnalysisSnapshot } from '../space-analysis/workspace-space-analysis-snapshot'
 import {
@@ -72,7 +72,7 @@ export function partitionDecidedWorkspaceCleanups(decided: readonly DecidedClean
 /** Every owned workspace with its verdict now; an hourly run may keep a row on evidence up to a day old. */
 export async function evaluateWorkspaceCleanupPass(args: {
   store: RuntimeStore
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   historyDirectory: string
   globalRules: WorkspaceCleanupRules
   repoOverride?: WorkspaceCleanupRepoOverride

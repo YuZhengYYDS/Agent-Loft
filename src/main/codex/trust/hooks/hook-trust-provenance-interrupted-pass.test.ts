@@ -109,7 +109,7 @@ function setSystemHookEnabled(enabled: boolean): void {
   ])
 }
 
-function runtimeConfigWithInOrcaApproval(): string {
+function runtimeConfigWithInLoftApproval(): string {
   const scratchPath = join(rootDir, 'approved-config.toml')
   copyFileSync(join(runtimeHome(), 'config.toml'), scratchPath)
   const runtimeEntry = { ...systemHookEntry(), sourcePath: join(runtimeHome(), 'hooks.json') }
@@ -174,7 +174,7 @@ describe.each([
     interruption.beforeSnapshot = false
     runPass(runtimeHome())
 
-    writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInOrcaApproval())
+    writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInLoftApproval())
     runPass(runtimeHome())
 
     expect(systemHookEnabled()).toBe(true)
@@ -195,7 +195,7 @@ describe.each(['refresh', 'install'] as const)('guarded %s pass', (mode) => {
     setSystemHookEnabled(false)
     await runPass()
 
-    const approved = runtimeConfigWithInOrcaApproval()
+    const approved = runtimeConfigWithInLoftApproval()
     race.afterPromotion = () => writeFileSync(join(runtimeHome(), 'config.toml'), approved)
     await runPass()
 
@@ -209,7 +209,7 @@ describe.each(['refresh', 'install'] as const)('guarded %s pass', (mode) => {
     const provenancePath = getProvenancePath(runtimeHome())
     // Were it readable, this empty provenance would make the in-Orca approval below promotable.
     writeFileSync(provenancePath, JSON.stringify({ version: 2, entries: {} }))
-    writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInOrcaApproval())
+    writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInLoftApproval())
     unreadable.path = provenancePath
     const result = await runPass()
 

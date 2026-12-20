@@ -11,7 +11,7 @@ import {
   latestStructuredAgentSessionPrompt,
   rootAssistantProse
 } from '../requests/structured-agent-session-latest-request'
-import { isAntigravityOrcaContextPrefix } from './messages/antigravity-loft-context-prefix'
+import { isAntigravityLoftContextPrefix } from './messages/antigravity-loft-context-prefix'
 import { projectStructuredItemsToNativeChat } from './structured-agent-session-projection'
 
 const SEP = '─'.repeat(60)
@@ -53,13 +53,13 @@ const assistantMsg = (
 
 it('recognizes and strips well-delimited Orca context prefixes on imported Antigravity user rows while failing closed on edits and unbounded updates', () => {
   const stacked = [...STACKED, CONT].join('\n\n')
-  expect(isAntigravityOrcaContextPrefix(`${stacked}Ship now`, stacked.length)).toBe(true)
-  expect(isAntigravityOrcaContextPrefix(`${CONT}\n\n${CONT}Ship`, CONT.length * 2 + 2)).toBe(true)
+  expect(isAntigravityLoftContextPrefix(`${stacked}Ship now`, stacked.length)).toBe(true)
+  expect(isAntigravityLoftContextPrefix(`${CONT}\n\n${CONT}Ship`, CONT.length * 2 + 2)).toBe(true)
   expect(
-    isAntigravityOrcaContextPrefix(`${CONT}\n\nCancel.\n\n${CONT}Ship`, CONT.length * 2 + 11)
+    isAntigravityLoftContextPrefix(`${CONT}\n\nCancel.\n\n${CONT}Ship`, CONT.length * 2 + 11)
   ).toBe(false)
-  expect(isAntigravityOrcaContextPrefix(`${LIVE_WORK}>Ship`, LIVE_WORK.length + 1)).toBe(false)
-  expect(isAntigravityOrcaContextPrefix('[Orca: ]Ship', 8)).toBe(false)
+  expect(isAntigravityLoftContextPrefix(`${LIVE_WORK}>Ship`, LIVE_WORK.length + 1)).toBe(false)
+  expect(isAntigravityLoftContextPrefix('[Orca: ]Ship', 8)).toBe(false)
 
   const item = msg(`${stacked.replaceAll('\n', '\r\n')}\r\n\r\nShip now`)
   const [row] = projectStructuredItemsToNativeChat([item])
@@ -526,7 +526,7 @@ it('folds mixed generations without interpreting quoted labels or mismatched wra
     .replaceAll('[Orca:', '[Agent Loft:')
     .replaceAll('orca_context', 'agent_loft_context')
   const mixed = [IDLE, modern, ...STACKED].join('\r\n')
-  expect(isAntigravityOrcaContextPrefix(mixed)).toBe(true)
+  expect(isAntigravityLoftContextPrefix(mixed)).toBe(true)
   const content = 'Explain [Agent Loft: sent today]\n<<<\n[Orca: hidden]\n>>>'
   expect(latestStructuredAgentSessionPrompt([msg(mixed + '\n' + content)])).toBe(content)
   for (const input of [

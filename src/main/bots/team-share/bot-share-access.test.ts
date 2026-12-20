@@ -11,10 +11,10 @@ import { journalCloseLabel } from '../bot-memory-journal'
 import { askedByLine } from '../bot-owner-writes'
 import { botTurnAskerLine, botTurnAudienceOf } from '../bot-turn-audience'
 import { makeTestBot } from '../bot.test-fixture'
-import { installOrcaServerSignIn } from '../../loft-profiles/loft-server-sign-in-slot'
+import { installLoftServerSignIn } from '../../loft-profiles/loft-server-sign-in-slot'
 import { typedByOf } from '../../runtime/rpc/callers/rpc-caller-typed-by'
 import { ownerActor } from '../../runtime/rpc/methods/bots-items-owner-person'
-import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { botShareAsker } from './bot-share-chats'
 import { hostOwnerName } from './bot-share-scoped-view'
 import { botShareListedBots, removeBotShare, type BotShareDevices } from './bot-share-access'
@@ -76,7 +76,7 @@ describe('teammate access from the share list', () => {
 
   it('names the owner to a teammate by display name, else email, else null when neither is set', () => {
     const setStatus = (status: Record<string, unknown>) =>
-      installOrcaServerSignIn(
+      installLoftServerSignIn(
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the owner's name reads only status().
         {
           status: () => status,
@@ -98,7 +98,7 @@ describe('teammate access from the share list', () => {
       setStatus({ state: 'signed-out', email: 'host@example.com' })
       expect(hostOwnerName()).toBeNull()
     } finally {
-      installOrcaServerSignIn(null)
+      installLoftServerSignIn(null)
     }
   })
 
@@ -280,7 +280,7 @@ describe('teammate access from the share list', () => {
     const prevSwitch = process.env.ORCA_TEST_TEAM_SHARING
     process.env.ORCA_TEST_TEAM_SHARING = '1'
     try {
-      const server = new OrcaRuntimeRpcServer({
+      const server = new LoftRuntimeRpcServer({
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: pairedDeviceTypist reads only runtime.bots.list().
         runtime: {
           bots: { list: () => [shared] },
@@ -327,14 +327,14 @@ describe('teammate access from the share list', () => {
             blocks: [{ type: 'text', text: 'please check this' }],
             typedBy
           },
-          orcaName: 'Scout'
+          loftName: 'Scout'
         }
       )
       expect(res.ok).toBe(true)
       expect(posted).toHaveLength(1)
       expect(posted[0]).toMatchObject({
         author: {
-          orcaName: 'Scout',
+          loftName: 'Scout',
           typist: { kind: 'account', name: 'Teammate' }
         }
       })

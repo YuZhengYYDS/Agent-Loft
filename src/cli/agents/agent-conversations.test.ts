@@ -15,7 +15,7 @@ it('does not split an emoji at the 200-code-unit last-reply cut', async () => {
     result: {
       agents: [
         {
-          orcaSessionId: 's1',
+          loftSessionId: 's1',
           kind: 'terminal',
           agent: 'codex',
           state: 'done',

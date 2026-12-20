@@ -1,30 +1,30 @@
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
-  isOrcadUncountedTerminalsDeferral,
-  ORCAD_UPDATE_TERMINALS_RUNNING_CODE
+  isLoftdUncountedTerminalsDeferral,
+  LOFTD_UPDATE_TERMINALS_RUNNING_CODE
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
-  getOrcadSshDeployment,
+  getLoftdSshDeployment,
   type KnownRuntimeEnvironment,
-  type OrcadSshDeploymentLink
+  type LoftdSshDeploymentLink
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
+import { getManagedLoftdFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { computeLocalOrcadBuildHash } from '../install/loftd-local-build-hash'
+import { computeLocalLoftdBuildHash } from '../install/loftd-local-build-hash'
 
-import type { OrcadHostTarget } from '../install/loftd-host-transport'
-import type { OrcadActivationRecord } from '../activation/loftd-activation-record'
+import type { LoftdHostTarget } from '../install/loftd-host-transport'
+import type { LoftdActivationRecord } from '../activation/loftd-activation-record'
 import {
   admitConfirmedIncumbent,
-  admitOrcadRecordForIntent,
-  type OrcadUpdateIntent
+  admitLoftdRecordForIntent,
+  type LoftdUpdateIntent
 } from './loftd-managed-update-decision'
 import {
-  type OrcadTerminalCensus,
-  UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+  type LoftdTerminalCensus,
+  UNVERIFIABLE_LOFTD_TERMINAL_CENSUS
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
-import { probeActiveOrcadReadiness } from '../activation/loftd-active-readiness'
-import { resolveOrcadRemoteContext, type OrcadRemoteContext } from '../install/loftd-remote-context'
+import { probeActiveLoftdReadiness } from '../activation/loftd-active-readiness'
+import { resolveLoftdRemoteContext, type LoftdRemoteContext } from '../install/loftd-remote-context'
 import { ORCAD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
 import {
@@ -32,21 +32,21 @@ import {
   getSshTargetRegistryStore
 } from '../../ssh/targets/ssh-target-registry'
 
-const ORCAD_BIND_HOST = '127.0.0.1'
+const LOFTD_BIND_HOST = '127.0.0.1'
 
 // Pinned slots must fail on absent markers rather than silently use host Node.
-const MANAGED_ORCAD_LEGACY_NODE_PATH = ''
+const MANAGED_LOFTD_LEGACY_NODE_PATH = ''
 
-export function requireManagedOrcadInfrastructure() {
-  const targetStore = requireManagedOrcadTargetStore()
+export function requireManagedLoftdInfrastructure() {
+  const targetStore = requireManagedLoftdTargetStore()
   const connectionManager = getSshConnectionManager()
   if (!connectionManager) {
     throw new Error('SSH is unavailable on this client; this host’s Agent Loft server is unverifiable.')
   }
-  return { connectionManager, targetStore, claims: targetStore.getOrcadRuntimeClaims() }
+  return { connectionManager, targetStore, claims: targetStore.getLoftdRuntimeClaims() }
 }
 
-export function requireManagedOrcadTargetStore() {
+export function requireManagedLoftdTargetStore() {
   const targetStore = getSshTargetRegistryStore()
   if (!targetStore) {
     throw new Error('SSH target state is unavailable; this host’s Agent Loft server is unverifiable.')
@@ -57,14 +57,14 @@ export function requireManagedOrcadTargetStore() {
 export const WSL_HOST_SERVER_ACTION_MESSAGE =
   'Agent Loft runs this server in a WSL distro for you. To stop it, remove the WSL host in Agent Loft; to remove the host without contacting its distro, run `orca environment forget --environment <name> --yes`.'
 
-export async function requireManagedOrcadEnvironment(
+export async function requireManagedLoftdEnvironment(
   userDataPath: string,
   selector: string
-): Promise<{ environment: KnownRuntimeEnvironment; deployment: OrcadSshDeploymentLink }> {
+): Promise<{ environment: KnownRuntimeEnvironment; deployment: LoftdSshDeploymentLink }> {
   const environment = await resolveEnvironment(userDataPath, selector)
-  const deployment = getOrcadSshDeployment(environment)
+  const deployment = getLoftdSshDeployment(environment)
   // #49180: a WSL host's server is stopped by removing the host, not by these SSH actions.
-  if (environment.orcadDeployment?.kind === 'wsl') {
+  if (environment.loftdDeployment?.kind === 'wsl') {
     throw new Error(WSL_HOST_SERVER_ACTION_MESSAGE)
   }
   if (!deployment || environment.connectionDependency !== 'ssh-tunnel') {
@@ -73,26 +73,26 @@ export async function requireManagedOrcadEnvironment(
   return { environment, deployment }
 }
 
-export async function resolveLinkedOrcadContext(
+export async function resolveLinkedLoftdContext(
   environment: KnownRuntimeEnvironment,
-  deployment: OrcadSshDeploymentLink,
+  deployment: LoftdSshDeploymentLink,
   signal?: AbortSignal
-): Promise<OrcadRemoteContext> {
-  const { connectionManager, targetStore } = requireManagedOrcadInfrastructure()
+): Promise<LoftdRemoteContext> {
+  const { connectionManager, targetStore } = requireManagedLoftdInfrastructure()
   const target = targetStore.getTarget(deployment.sshTargetId)
   if (
     !target ||
     target.generation !== deployment.sshTargetGeneration ||
-    getManagedOrcadFenceEnvironmentId(target) !== environment.id
+    getManagedLoftdFenceEnvironmentId(target) !== environment.id
   ) {
     throw new Error('The SSH registration for this host’s Agent Loft server is no longer valid.')
   }
   const connection = await connectionManager.connect(target)
-  return resolveOrcadRemoteContext(target, connection, signal)
+  return resolveLoftdRemoteContext(target, connection, signal)
 }
 
-export function managedOrcadSlot(
-  context: OrcadRemoteContext<OrcadHostTarget>,
+export function managedLoftdSlot(
+  context: LoftdRemoteContext<LoftdHostTarget>,
   port: number,
   signal?: AbortSignal
 ) {
@@ -100,16 +100,16 @@ export function managedOrcadSlot(
     conn: context.connection,
     host: context.host,
     remoteHome: context.remoteHome,
-    nodePath: MANAGED_ORCAD_LEGACY_NODE_PATH,
+    nodePath: MANAGED_LOFTD_LEGACY_NODE_PATH,
     userDataDir: context.userDataDir,
-    bindHost: ORCAD_BIND_HOST,
+    bindHost: LOFTD_BIND_HOST,
     port,
     signal
   }
 }
 
-export function managedOrcadInstallDir(
-  context: OrcadRemoteContext<OrcadHostTarget>,
+export function managedLoftdInstallDir(
+  context: LoftdRemoteContext<LoftdHostTarget>,
   version: string
 ): string {
   return computeRemoteInstallDir(
@@ -121,39 +121,39 @@ export function managedOrcadInstallDir(
 }
 
 /** Accept readiness only from the build this client holds. */
-export function probeManagedOrcadReadiness(
-  context: OrcadRemoteContext<OrcadHostTarget>,
-  localOrcadDir: string,
+export function probeManagedLoftdReadiness(
+  context: LoftdRemoteContext<LoftdHostTarget>,
+  localLoftdDir: string,
   fullVersion: string,
   signal?: AbortSignal
 ): Promise<ServeReadiness> {
-  return probeActiveOrcadReadiness(
+  return probeActiveLoftdReadiness(
     {
       conn: context.connection,
       host: context.host,
-      remoteInstallDir: managedOrcadInstallDir(context, fullVersion),
+      remoteInstallDir: managedLoftdInstallDir(context, fullVersion),
       signal
     },
-    { buildHash: computeLocalOrcadBuildHash(localOrcadDir), fullVersion }
+    { buildHash: computeLocalLoftdBuildHash(localLoftdDir), fullVersion }
   )
 }
 
-export function managedOrcadDeployPolicy(
-  context: Pick<OrcadRemoteContext<OrcadHostTarget>, 'activationRecord'>,
+export function managedLoftdDeployPolicy(
+  context: Pick<LoftdRemoteContext<LoftdHostTarget>, 'activationRecord'>,
   appVersion: string,
-  intent: OrcadUpdateIntent,
+  intent: LoftdUpdateIntent,
   /** Update anyway's confirmed incumbent: a build activated since then is refused. */
   confirmed?: { incumbentVersion: string | null }
 ): {
-  census: OrcadTerminalCensus
-  recountCensus: () => Promise<OrcadTerminalCensus>
+  census: LoftdTerminalCensus
+  recountCensus: () => Promise<LoftdTerminalCensus>
   releaseIncumbentAdmission: () => Promise<void>
-  censusRecord: OrcadActivationRecord
-  admitRecord: (record: OrcadActivationRecord, candidateVersion: string) => string | null
+  censusRecord: LoftdActivationRecord
+  admitRecord: (record: LoftdActivationRecord, candidateVersion: string) => string | null
 } {
   // Only the active daemon can count sessions; guessing zero risks restarting live terminals.
-  const census: OrcadTerminalCensus = context.activationRecord.active
-    ? UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+  const census: LoftdTerminalCensus = context.activationRecord.active
+    ? UNVERIFIABLE_LOFTD_TERMINAL_CENSUS
     : { liveSessions: 0, startedSinceActivation: 0, daemonProtocolVersion: null }
   return {
     census,
@@ -163,17 +163,17 @@ export function managedOrcadDeployPolicy(
     // Only the fenced read can reject newer migrated state or rolled-back builds on this unlinked path.
     admitRecord: confirmed
       ? admitConfirmedIncumbent(
-          admitOrcadRecordForIntent(intent, appVersion),
+          admitLoftdRecordForIntent(intent, appVersion),
           confirmed.incumbentVersion
         )
-      : admitOrcadRecordForIntent(intent, appVersion)
+      : admitLoftdRecordForIntent(intent, appVersion)
   }
 }
 
 // Force can override live terminal counts, and an answered uncounted census once the planner proves no daemon is running.
-export function isForceableOrcadDeferral(deferral: { code: string; forceable?: true }): boolean {
+export function isForceableLoftdDeferral(deferral: { code: string; forceable?: true }): boolean {
   return (
-    deferral.code === ORCAD_UPDATE_TERMINALS_RUNNING_CODE ||
-    (deferral.forceable === true && isOrcadUncountedTerminalsDeferral(deferral.code))
+    deferral.code === LOFTD_UPDATE_TERMINALS_RUNNING_CODE ||
+    (deferral.forceable === true && isLoftdUncountedTerminalsDeferral(deferral.code))
   )
 }

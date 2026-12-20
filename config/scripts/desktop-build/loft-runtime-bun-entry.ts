@@ -1,7 +1,7 @@
 import process from 'node:process'
 import {
-  isOrcaInternalChildName,
-  ORCA_INTERNAL_CHILD_FLAG
+  isLoftInternalChildName,
+  LOFT_INTERNAL_CHILD_FLAG
 } from '../../../src/shared/runtime/loftd-internal-child'
 
 async function runCli(args: readonly string[]): Promise<void> {
@@ -21,10 +21,10 @@ async function runCli(args: readonly string[]): Promise<void> {
 }
 
 async function bootDesktopBunAotRuntime(): Promise<void> {
-  if (process.argv[2] === ORCA_INTERNAL_CHILD_FLAG) {
+  if (process.argv[2] === LOFT_INTERNAL_CHILD_FLAG) {
     const childName = process.argv[3] ?? ''
     const remainingArgs = process.argv.slice(4)
-    if (!isOrcaInternalChildName(childName)) {
+    if (!isLoftInternalChildName(childName)) {
       process.stderr.write(`Unknown internal Orca child target: ${childName}\n`)
       process.exit(1)
     }
@@ -32,9 +32,9 @@ async function bootDesktopBunAotRuntime(): Promise<void> {
       await runCli(remainingArgs)
       return
     }
-    const { dispatchOrcadInternalMainChild } =
+    const { dispatchLoftdInternalMainChild } =
       await import('../loftd-distribution/server-bundle/loftd-internal-child-dispatch')
-    await dispatchOrcadInternalMainChild(childName, remainingArgs)
+    await dispatchLoftdInternalMainChild(childName, remainingArgs)
     return
   }
 

@@ -15,7 +15,7 @@ const PARTITION_IDENTITY_VERSION = 1
 const BROWSER_ROUTE_PARTITION_RE = ROUTE_PARTITION_PATTERN
 
 export type BrowserRoutePartitionIdentity = Readonly<{
-  orcaProfileId: string
+  loftProfileId: string
   browserProfileId: string
   authorityConnectionIdentity: string
   executionHostIdentity: string
@@ -30,7 +30,7 @@ export function deriveBrowserRoutePartition(
   identity: BrowserRoutePartitionIdentity
 ): DerivedBrowserRoutePartition {
   const components = [
-    [LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT, identity.orcaProfileId],
+    [LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT, identity.loftProfileId],
     ['browser-profile', identity.browserProfileId],
     ['authority-connection', identity.authorityConnectionIdentity],
     ['execution-host', identity.executionHostIdentity]
@@ -61,26 +61,26 @@ export function deriveBrowserRoutePartition(
 
 // Lifecycle ownership must remain derivable without a live connection.
 export function deriveBrowserRoutePartitionStorageScope(scope: {
-  orcaProfileId: string
+  loftProfileId: string
   environmentId: string
 }): string {
   return digest([
     LEGACY_BROWSER_ROUTE_SCOPE_DOMAIN,
     PARTITION_IDENTITY_VERSION,
-    [LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT, scope.orcaProfileId],
+    [LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT, scope.loftProfileId],
     ['environment', scope.environmentId]
   ])
 }
 
 // Use a distinct digest domain for direct SSH ownership, independent of paired environments.
 export function deriveLocalSshBrowserRoutePartitionStorageScope(scope: {
-  orcaProfileId: string
+  loftProfileId: string
   targetId: string
 }): string {
   return digest([
     LEGACY_BROWSER_ROUTE_SCOPE_DOMAIN,
     PARTITION_IDENTITY_VERSION,
-    [LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT, scope.orcaProfileId],
+    [LEGACY_BROWSER_ROUTE_PROFILE_COMPONENT, scope.loftProfileId],
     ['local-ssh-target', scope.targetId]
   ])
 }

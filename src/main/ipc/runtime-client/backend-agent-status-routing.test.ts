@@ -79,7 +79,7 @@ import {
   clearClosedMainEffectDelegateState,
   resetClosedMainEffectDelegateForTests
 } from '../../startup/main-window/closed-main-effect-delegate'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { Store } from '../../persistence/loading-store/store'
 import type { StatsCollector } from '../../stats/collector'
 import { createBackendCoreIpcForwarder } from './backend-core-ipc-forwarding'
@@ -148,7 +148,7 @@ describe('backend agentStatus IPC & hook intake routing', () => {
       setAgentListPublication,
       ingestSyntheticTitleFrame,
       getTrackedPtyTitle: () => null
-    } as unknown as OrcaRuntimeService
+    } as unknown as LoftRuntimeService
     const coreIpcHost = createBackendCoreIpcHost()
     const callRuntimeControl = async (method: string, params: unknown, signal?: AbortSignal) =>
       method === BACKEND_RUNTIME_CORE_IPC_INVOKE_METHOD

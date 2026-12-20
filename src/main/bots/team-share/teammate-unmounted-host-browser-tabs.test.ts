@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import nacl from 'tweetnacl'
 import { afterEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import type { AuthenticatedMobileSocket } from '../../runtime/rpc/mobile/mobile-socket-wiring'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import { remoteRuntimeClientCapabilities } from '../../../shared/remote-runtime/remote-runtime-client-capabilities'
@@ -347,7 +347,7 @@ it('streams unmounted host browser tabs of every kind for a viewer without chang
   const serverDir = mkdtempSync(join(tmpdir(), 'teammate-unmounted-host-tabs-'))
   tempDirs.push(serverDir)
   const devices = r.runtime.botShareDevices
-  const server = new OrcaRuntimeRpcServer({ runtime: r.runtime, userDataPath: serverDir })
+  const server = new LoftRuntimeRpcServer({ runtime: r.runtime, userDataPath: serverDir })
   server['loadPairingIdentity']()
   r.runtime.botShareDevices = devices
   const row = await server.getBotShareDevices()!.add({

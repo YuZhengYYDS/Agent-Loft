@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { isOrcaWindowForegroundFocused } from '@/attention/loft-window-foreground-focus'
+import { isLoftWindowForegroundFocused } from '@/attention/loft-window-foreground-focus'
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener('focus', onChange)
@@ -16,9 +16,9 @@ const subscribeToNothing = (): (() => void) => () => {}
 const notFocused = (): boolean => false
 
 /** Track foreground focus only while enabled; hidden panes return false without window-switch subscriptions. */
-export function useOrcaWindowForegroundFocused(enabled: boolean): boolean {
+export function useLoftWindowForegroundFocused(enabled: boolean): boolean {
   return useSyncExternalStore(
     enabled ? subscribe : subscribeToNothing,
-    enabled ? isOrcaWindowForegroundFocused : notFocused
+    enabled ? isLoftWindowForegroundFocused : notFocused
   )
 }

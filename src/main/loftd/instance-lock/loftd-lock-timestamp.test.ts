@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type * as NodeFsPromises from 'node:fs/promises'
-import { acquireOrcadInstanceLock, type OrcadInstanceLockHooks } from './loftd-instance-lock'
-import { readOrcadInstanceLockRecord } from './loftd-instance-lock-record'
-import type * as OrcadInstanceLockReclaim from './loftd-instance-lock-reclaim'
+import { acquireLoftdInstanceLock, type LoftdInstanceLockHooks } from './loftd-instance-lock'
+import { readLoftdInstanceLockRecord } from './loftd-instance-lock-record'
+import type * as LoftdInstanceLockReclaim from './loftd-instance-lock-reclaim'
 
 type Deferred = { promise: Promise<void>; resolve: () => void }
 
@@ -101,7 +101,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 
 // The gates below target the refresh's open, so the beat's ownership read stays off the mocked open.
 vi.mock('./loftd-instance-lock-reclaim', async (importOriginal) => {
-  const actual = await importOriginal<typeof OrcadInstanceLockReclaim>()
+  const actual = await importOriginal<typeof LoftdInstanceLockReclaim>()
   return {
     ...actual,
     readBoundedLockFileAsync: async (path: string) => actual.readBoundedLockFile(path)
@@ -116,9 +116,9 @@ const activeLocks: { release: () => void }[] = []
 
 function acquireTrackedLock(
   root: string,
-  overrides: OrcadInstanceLockHooks = {}
-): ReturnType<typeof acquireOrcadInstanceLock> {
-  const lock = acquireOrcadInstanceLock(root, hooks(overrides))
+  overrides: LoftdInstanceLockHooks = {}
+): ReturnType<typeof acquireLoftdInstanceLock> {
+  const lock = acquireLoftdInstanceLock(root, hooks(overrides))
   activeLocks.push(lock)
   return lock
 }
@@ -129,7 +129,7 @@ function makeRoot(): string {
   return root
 }
 
-function hooks(overrides: OrcadInstanceLockHooks = {}): OrcadInstanceLockHooks {
+function hooks(overrides: LoftdInstanceLockHooks = {}): LoftdInstanceLockHooks {
   return {
     identity: () => 'uid-1000',
     version: () => '1.0.0-test',
@@ -230,7 +230,7 @@ describe('orcad lock timestamp refresh', () => {
     allowOpen.resolve()
     await flushRefreshes()
 
-    expect(readOrcadInstanceLockRecord(successor.path)?.nonce).toBe(successor.record.nonce)
+    expect(readLoftdInstanceLockRecord(successor.path)?.nonce).toBe(successor.record.nonce)
     expect(Math.trunc(statSync(successor.path).mtimeMs)).toBe(SENTINEL_MS)
     expect(gate.utimesCalls).toBe(0)
     expect(gate.openHandles).toBe(0)
@@ -260,7 +260,7 @@ describe('orcad lock timestamp refresh', () => {
     allowOpen.resolve()
     await flushRefreshes()
 
-    expect(readOrcadInstanceLockRecord(successorOpen.path)?.nonce).toBe(successorOpen.record.nonce)
+    expect(readLoftdInstanceLockRecord(successorOpen.path)?.nonce).toBe(successorOpen.record.nonce)
     expect(Math.trunc(statSync(successorOpen.path).mtimeMs)).toBe(SENTINEL_MS)
     expect(gate.utimesCalls).toBe(0)
     expect(gate.openHandles).toBe(0)
@@ -286,7 +286,7 @@ describe('orcad lock timestamp refresh', () => {
     allowUtimes.resolve()
     await flushRefreshes()
 
-    expect(readOrcadInstanceLockRecord(successorUtimes.path)?.nonce).toBe(
+    expect(readLoftdInstanceLockRecord(successorUtimes.path)?.nonce).toBe(
       successorUtimes.record.nonce
     )
     expect(Math.trunc(statSync(successorUtimes.path).mtimeMs)).toBe(SENTINEL_MS)

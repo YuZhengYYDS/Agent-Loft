@@ -1,13 +1,13 @@
 import { lstat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import { orcadAgentBrowserNativeName } from '../../../shared/remote-runtime/loftd-distribution/loftd-agent-browser-name'
+import { loftdAgentBrowserNativeName } from '../../../shared/remote-runtime/loftd-distribution/loftd-agent-browser-name'
 import {
-  isOrcadExecutableArtifact,
-  orcadArtifactFilenames
+  isLoftdExecutableArtifact,
+  loftdArtifactFilenames
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
-import { orcadStandaloneArtifactFilenames } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
+import { loftdStandaloneArtifactFilenames } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-artifacts'
+import { loftdStandaloneExecutable } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
@@ -24,9 +24,9 @@ import {
   lockLocalInstallGate
 } from './remote-install-local-gate'
 
-export const ORCAD_LOCAL_UPLOAD_DIR = '.local-uploads'
+export const LOFTD_LOCAL_UPLOAD_DIR = '.local-uploads'
 
-export type OrcadLocalInstallOptions = {
+export type LoftdLocalInstallOptions = {
   /** Verified-tarball identity and completeness can differ from the running build. */
   bundledNodeExecutablePath?: string
   expectedNodeSha256?: string
@@ -68,7 +68,7 @@ export async function clearLocalInstallMarker(
 }
 
 function localUploadsPath(host: RemoteHostPlatform, slot: string): string {
-  return quotePosixShell(joinRemotePath(host, remoteDirname(slot, host), ORCAD_LOCAL_UPLOAD_DIR))
+  return quotePosixShell(joinRemotePath(host, remoteDirname(slot, host), LOFTD_LOCAL_UPLOAD_DIR))
 }
 
 // The publication gate has drained commands from retired stages and excludes lease reservation.
@@ -130,14 +130,14 @@ export function executablePermissionsCommand(
   const browsers = new Set(
     (['glibc', 'musl'] as const).map((libc) =>
       quotePosixShell(
-        joinRemotePath(host, directory, orcadAgentBrowserNativeName(host.os, host.arch, libc))
+        joinRemotePath(host, directory, loftdAgentBrowserNativeName(host.os, host.arch, libc))
       )
     )
   )
   if (standalone) {
-    const standaloneBin = joinRemotePath(host, directory, orcadStandaloneExecutable(target))
-    const requiredStandalone = orcadStandaloneArtifactFilenames(target, [])
-      .filter(isOrcadExecutableArtifact)
+    const standaloneBin = joinRemotePath(host, directory, loftdStandaloneExecutable(target))
+    const requiredStandalone = loftdStandaloneArtifactFilenames(target, [])
+      .filter(isLoftdExecutableArtifact)
       .map((artifact) => quotePosixShell(joinRemotePath(host, directory, ...artifact.split('/'))))
     const allRequired = [...new Set([quotePosixShell(standaloneBin), ...requiredStandalone])]
     return (
@@ -146,8 +146,8 @@ export function executablePermissionsCommand(
       'if [ -f "$executable" ]; then chmod 755 "$executable" || exit $?; fi; done'
     )
   }
-  const required = orcadArtifactFilenames(target, [])
-    .filter(isOrcadExecutableArtifact)
+  const required = loftdArtifactFilenames(target, [])
+    .filter(isLoftdExecutableArtifact)
     .map((artifact) => joinRemotePath(host, directory, ...artifact.split('/')))
   // Restore executable modes lost by SFTP; absent optional browser binaries remain supported.
   return (

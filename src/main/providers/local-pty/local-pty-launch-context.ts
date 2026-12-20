@@ -6,7 +6,7 @@ import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-me
 import { expandWindowsEnvironmentVariables } from '../../../shared/shell/launch/windows-environment-expansion'
 import { resolveSafePtyDefaultCwd } from '../working-directory/default-cwd'
 import { REMOTE_VIEWER_CLIPBOARD_ENV } from '../../../shared/clipboard/remote-viewer-clipboard-env'
-import { ORCAD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
+import { LOFTD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 import { isLocalCounterPtyId } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 
 const PANE_IDENTITY_ENV_KEYS = removalKeys([
@@ -18,7 +18,7 @@ const PANE_IDENTITY_ENV_KEYS = removalKeys([
   // Per-viewer: an Orca started from a remote viewer's pane must not mark its own local panes.
   REMOTE_VIEWER_CLIPBOARD_ENV,
   // A server's own launch env; a user's `orcad` in this shell is not that server.
-  ...ORCAD_SERVER_LAUNCH_ENV_KEYS
+  ...LOFTD_SERVER_LAUNCH_ENV_KEYS
 ])
 
 export function getDefaultCwd(): string {

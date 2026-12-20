@@ -1,30 +1,30 @@
 // Require all probes idle throughout the quiet period; failed/unknown probes count as busy.
 
-export type OrcadIdleVerdict = 'idle' | 'busy' | 'unverifiable'
+export type LoftdIdleVerdict = 'idle' | 'busy' | 'unverifiable'
 
-export type OrcadIdleProbe = {
+export type LoftdIdleProbe = {
   name: string
-  read: () => OrcadIdleVerdict | Promise<OrcadIdleVerdict>
+  read: () => LoftdIdleVerdict | Promise<LoftdIdleVerdict>
 }
 
-export type OrcadIdleExitEvidence = { quietSince: number; stoppedAt: number; timeoutMs: number }
+export type LoftdIdleExitEvidence = { quietSince: number; stoppedAt: number; timeoutMs: number }
 
-type OrcadIdleExitMonitorOptions = {
+type LoftdIdleExitMonitorOptions = {
   timeoutMs: number
-  probes: readonly OrcadIdleProbe[]
+  probes: readonly LoftdIdleProbe[]
   /** Include requests completed between checks when restarting the quiet period. */
   lastClientActivityAt: () => number
-  onIdle: (evidence: OrcadIdleExitEvidence) => void | boolean | Promise<void | boolean>
+  onIdle: (evidence: LoftdIdleExitEvidence) => void | boolean | Promise<void | boolean>
   now?: () => number
   pollMs?: number
   log?: (line: string) => void
 }
 
-export function resolveOrcadIdlePollMs(timeoutMs: number): number {
+export function resolveLoftdIdlePollMs(timeoutMs: number): number {
   return Math.min(60_000, Math.max(250, Math.floor(timeoutMs / 5)))
 }
 
-export class OrcadIdleExitMonitor {
+export class LoftdIdleExitMonitor {
   private timer: ReturnType<typeof setTimeout> | null = null
   private quietSince: number | null = null
   private blocker: string | null = null
@@ -33,9 +33,9 @@ export class OrcadIdleExitMonitor {
   private readonly pollMs: number
   private readonly log: (line: string) => void
 
-  constructor(private readonly options: OrcadIdleExitMonitorOptions) {
+  constructor(private readonly options: LoftdIdleExitMonitorOptions) {
     this.now = options.now ?? Date.now
-    this.pollMs = options.pollMs ?? resolveOrcadIdlePollMs(options.timeoutMs)
+    this.pollMs = options.pollMs ?? resolveLoftdIdlePollMs(options.timeoutMs)
     this.log = options.log ?? ((line) => console.error(line))
   }
 
@@ -90,7 +90,7 @@ export class OrcadIdleExitMonitor {
 
   private async findBlocker(): Promise<string | null> {
     for (const probe of this.options.probes) {
-      let verdict: OrcadIdleVerdict
+      let verdict: LoftdIdleVerdict
       try {
         verdict = await probe.read()
       } catch {

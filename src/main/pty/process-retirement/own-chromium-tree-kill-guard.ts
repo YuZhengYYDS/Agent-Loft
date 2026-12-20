@@ -3,7 +3,7 @@ import {
   recordSelfInitiatedTreeKill,
   type SelfInitiatedTreeKillScope
 } from '../../crash-reporting/process-exits/self-initiated-tree-kill-log'
-import { readOrcaChromiumProcessPids } from './loft-chromium-process-pids'
+import { readLoftChromiumProcessPids } from './loft-chromium-process-pids'
 import { setProcessTreeKillGate } from '@agent-loft/process-host/process-tree-kill-gate'
 
 /** Refusal forbids only the PID-based tree walk; callers must still kill the root through its handle. */
@@ -14,7 +14,7 @@ export function admitSelfInitiatedTreeKill(target: {
 }): boolean {
   let refused = false
   if (target.scope === 'win-taskkill-tree') {
-    const ownChromiumPids = readOrcaChromiumProcessPids()
+    const ownChromiumPids = readLoftChromiumProcessPids()
     // Windows PID reuse can target Chromium; fail closed when metrics are unreadable (#10680).
     refused =
       ownChromiumPids === null || target.pid === process.pid || ownChromiumPids.has(target.pid)

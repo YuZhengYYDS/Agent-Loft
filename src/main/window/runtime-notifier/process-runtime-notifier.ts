@@ -5,7 +5,7 @@ import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
 import { OWNERSHIP_CREATED_ELSEWHERE_CHANNEL } from '../../../shared/window-ownership/window-ownership-contracts'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { runWorktreeChangeInvalidators } from '../../ipc/worktrees/listing/worktree-change-invalidators'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { ActivateWorktreeContext } from '../../runtime/client/events/runtime-notifier-contract'
 import {
   getRuntimeTrackedWindowSet,
@@ -26,10 +26,10 @@ import {
 
 export type { ProcessRuntimeNotifierState }
 
-const notifierStateByRuntime = new WeakMap<OrcaRuntimeService, ProcessRuntimeNotifierState>()
+const notifierStateByRuntime = new WeakMap<LoftRuntimeService, ProcessRuntimeNotifierState>()
 
 export function ensureProcessRuntimeNotifier(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   trackedWindows: RuntimeTrackedWindowSet = getRuntimeTrackedWindowSet(runtime)
 ): ProcessRuntimeNotifierState {
   const existing = notifierStateByRuntime.get(runtime)
@@ -300,7 +300,7 @@ export function ensureProcessRuntimeNotifier(
 }
 
 /** Clear the runtime notifier when all tracked full windows have closed. */
-export function clearProcessRuntimeNotifier(runtime: OrcaRuntimeService): void {
+export function clearProcessRuntimeNotifier(runtime: LoftRuntimeService): void {
   const existing = notifierStateByRuntime.get(runtime)
   if (!existing) {
     return

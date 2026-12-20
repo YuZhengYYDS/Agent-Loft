@@ -72,7 +72,7 @@ function buildPreviewMenuActions({
       fileLinkContext.runtimeEnvironmentId
     )
     if (shouldOpenTerminalFileWithSystemDefault(fileContext)) {
-      const orcaLabel = t(
+      const loftLabel = t(
         'components.native-chat.textAttachmentPreview.openInOrcaBrowser',
         'Open in Agent Loft browser'
       )
@@ -86,7 +86,7 @@ function buildPreviewMenuActions({
         }
         actions.push({
           id: entry.external ? 'system-browser' : 'orca-browser',
-          label: entry.external ? systemLabel : orcaLabel,
+          label: entry.external ? systemLabel : loftLabel,
           onSelect: () => {
             void entry.run()
             onOpened()

@@ -13,7 +13,7 @@ if [ -n "\${AGENT_LOFT_MANAGED_AGENT_PATH:-}" ]; then
 fi`
 
 // Fish equivalent of ORCA_CLI_POSIX_PATH_RESTORE; never uses bare fish_add_path (which mutates universal $fish_user_paths).
-export const ORCA_CLI_FISH_PATH_RESTORE = `if set -q AGENT_LOFT_CLI_BIN_DIR; and test -n "$AGENT_LOFT_CLI_BIN_DIR"
+export const LOFT_CLI_FISH_PATH_RESTORE = `if set -q AGENT_LOFT_CLI_BIN_DIR; and test -n "$AGENT_LOFT_CLI_BIN_DIR"
   if not set -q PATH[1]; or test "x$PATH[1]" != "x$AGENT_LOFT_CLI_BIN_DIR"
     set -l _orca_path_rest
     for _orca_path_entry in $PATH

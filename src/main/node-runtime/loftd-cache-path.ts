@@ -1,7 +1,7 @@
 import { lstat } from 'node:fs/promises'
 
 /** Recover beside corrupt entries; a published path may still belong to another reader. */
-export async function findOrcadCachePath(
+export async function findLoftdCachePath(
   candidate: (attempt: number) => string,
   isValid: (path: string) => Promise<boolean>
 ): Promise<{ path: string; verified: boolean }> {

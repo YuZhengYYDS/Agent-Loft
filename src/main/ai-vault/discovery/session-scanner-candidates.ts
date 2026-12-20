@@ -11,7 +11,7 @@ import {
   antigravityHistoryPathForBrainDir,
   antigravityHistoryPathFromTranscriptPath
 } from '../scanners/antigravity/session-scanner-antigravity-paths'
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
+import { isLoftJournalSessionPath } from '../../../shared/ai-vault/session-display/loft-journal-session-path'
 import { codexHomeForSessionsDir } from '../scanners/codex/session-scanner-codex-paths'
 import { DEFAULT_CODEX_HOME_DIR } from './session-scanner-agent-sources'
 import type {
@@ -28,14 +28,14 @@ export function discoveryFileCandidates(
   options: AiVaultScanOptions
 ): SessionFileCandidate[] {
   const codexHome =
-    discovery.agent === 'codex' && !discovery.orcaJournal
+    discovery.agent === 'codex' && !discovery.loftJournal
       ? codexHomeForSessionsDir(
           discovery.rootDir,
           options.defaultCodexHomeDir ?? DEFAULT_CODEX_HOME_DIR
         )
       : null
   const fallbackAntigravityHistoryPath =
-    discovery.agent === 'antigravity' && !discovery.orcaJournal
+    discovery.agent === 'antigravity' && !discovery.loftJournal
       ? antigravityHistoryPathForBrainDir(discovery.rootDir)
       : undefined
   return files.map((file) => ({
@@ -43,10 +43,10 @@ export function discoveryFileCandidates(
     file,
     codexHome,
     antigravityHistoryPath:
-      discovery.agent === 'antigravity' && !discovery.orcaJournal
+      discovery.agent === 'antigravity' && !discovery.loftJournal
         ? (antigravityHistoryPathFromTranscriptPath(file.path) ?? fallbackAntigravityHistoryPath)
         : undefined,
-    ...(discovery.orcaJournal && options.folderWorkspacePathsById
+    ...(discovery.loftJournal && options.folderWorkspacePathsById
       ? { folderWorkspacePathsById: options.folderWorkspacePathsById }
       : {})
   }))
@@ -54,7 +54,7 @@ export function discoveryFileCandidates(
 
 const CODEX_ALIAS_ACCESSORS = {
   isCodex: (candidate: SessionFileCandidate) =>
-    candidate.agent === 'codex' && !isOrcaJournalSessionPath(candidate.file.path),
+    candidate.agent === 'codex' && !isLoftJournalSessionPath(candidate.file.path),
   getFilePath: (candidate: SessionFileCandidate) => candidate.file.path,
   getCodexHome: (candidate: SessionFileCandidate) => candidate.codexHome,
   getHardlinkIdentity: (candidate: SessionFileCandidate) =>

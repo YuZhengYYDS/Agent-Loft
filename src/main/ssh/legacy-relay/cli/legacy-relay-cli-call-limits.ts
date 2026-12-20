@@ -5,7 +5,7 @@
  */
 import { ORCHESTRATION_ASK_MAX_TIMEOUT_MS } from '../../../../shared/orchestration/mailbox/orchestration-ask-timeout'
 import { isDurableMutation } from '../../../../shared/orchestration/orchestration-rpc-contract'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import type { RpcAnyMethodDeclaration } from '../../../runtime/rpc/core'
 import { RpcDispatcher } from '../../../runtime/rpc/dispatcher'
 import {
@@ -79,7 +79,7 @@ export async function runLegacyRelayCliCall<T>(
 }
 
 let orchestrationMethodsPromise: Promise<readonly RpcAnyMethodDeclaration[]> | null = null
-const legacyRelayDispatchers = new WeakMap<OrcaRuntimeService, RpcDispatcher>()
+const legacyRelayDispatchers = new WeakMap<LoftRuntimeService, RpcDispatcher>()
 
 export function loadLegacyRelayOrchestrationMethods(): Promise<readonly RpcAnyMethodDeclaration[]> {
   return (orchestrationMethodsPromise ??=
@@ -92,7 +92,7 @@ export function loadLegacyRelayOrchestrationMethods(): Promise<readonly RpcAnyMe
 }
 
 export function legacyRelayCliDispatcherFor(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   methods: readonly RpcAnyMethodDeclaration[],
   allowedMethods: ReadonlySet<string>
 ): RpcDispatcher {
@@ -111,7 +111,7 @@ export function legacyRelayCliDispatcherFor(
 
 /** Exact method/principal/payload receipts may replay. Check while caller identity is registered because hashing reads its pane. */
 export function isExactLegacyRelayCliReplay(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   fingerprint: string,
   requestId: string,
   call: LegacyRelayCliCall,

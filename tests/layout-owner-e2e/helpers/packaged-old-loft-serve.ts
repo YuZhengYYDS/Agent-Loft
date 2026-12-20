@@ -6,7 +6,7 @@ import { RuntimeClient } from '../../../src/cli/runtime/client'
 import { resolveElectronExecutable } from './daemon-generation-runtime-fixture'
 import { getE2ECompletedOnboardingProfile } from './e2e-completed-onboarding-profile'
 import { createElectronHomeIsolation } from './electron-home-isolation'
-import { getOrcaElectronLaunchArgs } from './electron-launch-args'
+import { getLoftElectronLaunchArgs } from './electron-launch-args'
 import { cleanupE2EDaemons } from './electron-process-shutdown'
 import {
   isHeadlessPairedRuntimeServeReadyLine,
@@ -47,9 +47,9 @@ export async function removePackagedProfile(userDataDir: string): Promise<void> 
 export function cleanPackagedInheritedEnv(): NodeJS.ProcessEnv {
   const {
     ELECTRON_RUN_AS_NODE: _node,
-    ORCA_LAYOUT_OWNER: _desktopOwner,
-    ORCA_SERVER_LAYOUT_OWNER: _serverOwner,
-    ORCA_LAYOUT_OWNER_RESOLVED: _resolvedOwner,
+    LOFT_LAYOUT_OWNER: _desktopOwner,
+    LOFT_SERVER_LAYOUT_OWNER: _serverOwner,
+    LOFT_LAYOUT_OWNER_RESOLVED: _resolvedOwner,
     ...cleanEnv
   } = process.env
   void [_node, _desktopOwner, _serverOwner, _resolvedOwner]
@@ -118,7 +118,7 @@ export async function launchPackagedServeHost(executablePath: string): Promise<P
       program: useCurrentBuild ? resolveElectronExecutable(process.cwd()) : executablePath,
       args: [
         ...(useCurrentBuild
-          ? getOrcaElectronLaunchArgs(mainPath, false)
+          ? getLoftElectronLaunchArgs(mainPath, false)
           : process.platform === 'linux'
             ? // Raw spawn needs --no-sandbox because extracted Linux chrome-sandbox lacks root ownership.
               ['--no-sandbox']

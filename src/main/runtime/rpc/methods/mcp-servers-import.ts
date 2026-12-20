@@ -21,12 +21,12 @@ import {
 } from '../../../mcp-servers/agent-configs/agent-mcp-import'
 import { AgentMcpConfigEditError } from '../../../mcp-servers/agent-configs/agent-mcp-config-removal'
 import { hasMcpAgentProblem } from '../../../mcp-servers/mcp-agent-problems'
-import { thisAppOrcaCliLauncher } from '../../../cli/launchers/this-app-orca-cli-launcher'
+import { thisAppLoftCliLauncher } from '../../../cli/launchers/this-app-orca-cli-launcher'
 import { terminalMcpAdapterFor } from '../../../mcp-servers/terminal/terminal-mcp-adapters'
 import { addMcpServers } from '../../../mcp-servers/mcp-host-list-add'
 import { findOwnMcpServer, readMcpAgentFiles } from '../../../mcp-servers/mcp-host-list-file-reads'
 import { McpServersError } from '../../../mcp-servers/mcp-servers-error'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import type { RpcContext } from '../core'
 
 export { copyAgentMcpServer, listAgentMcpServers, moveAgentMcpServer }
@@ -43,7 +43,7 @@ async function hostListReaches(agents: readonly string[]): Promise<AgentMcpReach
   // The consent is read only when a file-based agent is asked about.
   const asksFiles = agents.some((agent) => MCP_FILE_AGENTS.some((fileAgent) => fileAgent === agent))
   const hasLauncher = asksFiles
-    ? thisAppOrcaCliLauncher(getAppEnvironment().getPath('userData')) !== null
+    ? thisAppLoftCliLauncher(getAppEnvironment().getPath('userData')) !== null
     : false
   const agentFiles = asksFiles && hasLauncher ? await readMcpAgentFiles() : null
   return (agent) => {
@@ -56,7 +56,7 @@ async function hostListReaches(agents: readonly string[]): Promise<AgentMcpReach
 }
 
 /** This host's repos, their worktrees and folder workspaces: what a Claude project path maps to. */
-export function agentMcpImportHost(runtime: OrcaRuntimeService): AgentMcpImportHost {
+export function agentMcpImportHost(runtime: LoftRuntimeService): AgentMcpImportHost {
   return localAgentMcpImportHost(
     getAppEnvironment().getPath('userData'),
     async () => {

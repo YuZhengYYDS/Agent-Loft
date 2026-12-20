@@ -1,8 +1,8 @@
 import type { SkillInstallDestination } from '../../../shared/skills/installation/skill-install-contract'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 
 export async function classifySkillCloudInstallTarget(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   input: { environmentId?: string; destination: SkillInstallDestination }
 ): Promise<'local' | 'remote'> {
   return input.environmentId || (await runtime.skillInstallDestinationUsesSsh(input.destination))

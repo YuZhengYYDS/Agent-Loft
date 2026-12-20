@@ -1,20 +1,20 @@
 // In-place WSL moves require the desktop-launched orcad in the source distro to own the unchanged paths.
-import type { OrcadMigrationManifestSource } from '../../../shared/loftd-migration/loftd-migration-manifest'
-import { isOrcadMigrationLocalWslSource } from '../../../shared/loftd-migration/loftd-migration-source-kind'
-import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
-import { ORCAD_WSL_DISTRO_GUID_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
+import type { LoftdMigrationManifestSource } from '../../../shared/loftd-migration/loftd-migration-manifest'
+import { isLoftdMigrationLocalWslSource } from '../../../shared/loftd-migration/loftd-migration-source-kind'
+import { isWslHostLoftdProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { LOFTD_WSL_DISTRO_GUID_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 
-export const ORCAD_MIGRATION_SOURCE_NOT_THIS_HOST = 'orcad_migration_source_not_this_host'
+export const LOFTD_MIGRATION_SOURCE_NOT_THIS_HOST = 'orcad_migration_source_not_this_host'
 
 export function servesLocalWslMigrationSource(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform
 ): boolean {
-  return isWslHostOrcadProcess(env, platform)
+  return isWslHostLoftdProcess(env, platform)
 }
 
 // E2E hosts stand in for a WSL host's orcad; a real one is identified by isWslHostOrcadProcess.
-export const ORCA_E2E_WSL_MOVE_DESTINATION_ENV = 'ORCA_E2E_WSL_MOVE_DESTINATION'
+export const LOFT_E2E_WSL_MOVE_DESTINATION_ENV = 'ORCA_E2E_WSL_MOVE_DESTINATION'
 
 /**
  * Whether this host is a WSL move's destination: it installs moved panes' terminal history and
@@ -22,29 +22,29 @@ export const ORCA_E2E_WSL_MOVE_DESTINATION_ENV = 'ORCA_E2E_WSL_MOVE_DESTINATION'
  */
 export function servesWslMovedPaneHistory(env: NodeJS.ProcessEnv = process.env): boolean {
   return (
-    isWslHostOrcadProcess(env) ||
-    (env.AGENT_LOFT_E2E_WSL_MOVE_DESTINATION ?? env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV]) === '1'
+    isWslHostLoftdProcess(env) ||
+    (env.AGENT_LOFT_E2E_WSL_MOVE_DESTINATION ?? env[LOFT_E2E_WSL_MOVE_DESTINATION_ENV]) === '1'
   )
 }
 
-export function assertOrcadMigrationSourceServedHere(
-  source: OrcadMigrationManifestSource,
+export function assertLoftdMigrationSourceServedHere(
+  source: LoftdMigrationManifestSource,
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform
 ): void {
-  if (!isOrcadMigrationLocalWslSource(source)) {
+  if (!isLoftdMigrationLocalWslSource(source)) {
     return
   }
   // WSL distro names and their UNC forms are case-insensitive.
   const distro = env.WSL_DISTRO_NAME?.trim().toLowerCase()
   if (!servesLocalWslMigrationSource(env, platform) || distro !== source.distro.toLowerCase()) {
-    throw new Error(ORCAD_MIGRATION_SOURCE_NOT_THIS_HOST)
+    throw new Error(LOFTD_MIGRATION_SOURCE_NOT_THIS_HOST)
   }
   // Re-registering a distro reuses its name, not its files; require its registry ID when supplied.
-  const guid = (env.AGENT_LOFT_WSL_DISTRO_GUID ?? env[ORCAD_WSL_DISTRO_GUID_ENV])
+  const guid = (env.AGENT_LOFT_WSL_DISTRO_GUID ?? env[LOFTD_WSL_DISTRO_GUID_ENV])
     ?.trim()
     .toLowerCase()
   if (source.distroGuid !== undefined && guid !== source.distroGuid.toLowerCase()) {
-    throw new Error(ORCAD_MIGRATION_SOURCE_NOT_THIS_HOST)
+    throw new Error(LOFTD_MIGRATION_SOURCE_NOT_THIS_HOST)
   }
 }

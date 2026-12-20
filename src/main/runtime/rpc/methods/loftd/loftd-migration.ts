@@ -1,25 +1,25 @@
 import type { z } from 'zod'
 import {
-  OrcadMigrationCatalogParams,
-  OrcadMigrationCatalogReferenceParams,
-  OrcadMigrationCommitCatalogParams
+  LoftdMigrationCatalogParams,
+  LoftdMigrationCatalogReferenceParams,
+  LoftdMigrationCommitCatalogParams
 } from '../../../../../shared/rpc-contract/host-management/loftd-migration-params'
-import { parseOrcadMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest-validation'
-import { OrcadMigrationSnapshotChunkRequestSchema } from '../../../../../shared/loftd-migration/loftd-migration-scrollback'
-import { OrcadMigrationBlobChunkRequestSchema } from '../../../../../shared/loftd-migration/loftd-migration-blob-transfer'
-import { assertOrcadMigrationManifestDigest } from '../../../../loftd/migration/loftd-migration-manifest-digest'
-import { assertOrcadMigrationSourceServedHere } from '../../../../loftd/migration/loftd-migration-wsl-destination'
+import { parseLoftdMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest-validation'
+import { LoftdMigrationSnapshotChunkRequestSchema } from '../../../../../shared/loftd-migration/loftd-migration-scrollback'
+import { LoftdMigrationBlobChunkRequestSchema } from '../../../../../shared/loftd-migration/loftd-migration-blob-transfer'
+import { assertLoftdMigrationManifestDigest } from '../../../../loftd/migration/loftd-migration-manifest-digest'
+import { assertLoftdMigrationSourceServedHere } from '../../../../loftd/migration/loftd-migration-wsl-destination'
 import { defineMethod, type RpcContext } from '../../core'
 
-export const ORCAD_MIGRATION_METHODS = [
+export const LOFTD_MIGRATION_METHODS = [
   defineMethod({
     name: 'orcad.migration.stageCatalog',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCatalogParams,
+    params: LoftdMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.stageOrcadMigrationCatalog(migrationManifest(params), {
+      return context.runtime.stageLoftdMigrationCatalog(migrationManifest(params), {
         signal: context.signal
       })
     }
@@ -28,10 +28,10 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'orcad.migration.commitCatalog',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCommitCatalogParams,
+    params: LoftdMigrationCommitCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.commitStagedOrcadMigrationCatalog(migrationManifest(params), {
+      return context.runtime.commitStagedLoftdMigrationCatalog(migrationManifest(params), {
         signal: context.signal,
         ...(params.expectedBlobs ? { expectedBlobs: params.expectedBlobs } : {})
       })
@@ -41,10 +41,10 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'orcad.migration.stageSnapshotChunk',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationSnapshotChunkRequestSchema,
+    params: LoftdMigrationSnapshotChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.stageOrcadMigrationSnapshotChunk(params)
+      return context.runtime.stageLoftdMigrationSnapshotChunk(params)
     }
   }),
   // A separate method, not a field on stageSnapshotChunk: an older host would strip the field and
@@ -53,20 +53,20 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'orcad.migration.stageBlobChunk',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationBlobChunkRequestSchema,
+    params: LoftdMigrationBlobChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.stageOrcadMigrationBlobChunk(params)
+      return context.runtime.stageLoftdMigrationBlobChunk(params)
     }
   }),
   defineMethod({
     name: 'orcad.migration.abortCatalog',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCatalogParams,
+    params: LoftdMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.abortStagedOrcadMigrationCatalog(migrationManifest(params), {
+      return context.runtime.abortStagedLoftdMigrationCatalog(migrationManifest(params), {
         signal: context.signal
       })
     }
@@ -76,10 +76,10 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'orcad.migration.abortCatalogByReference',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCatalogReferenceParams,
+    params: LoftdMigrationCatalogReferenceParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.abortStagedOrcadMigrationCatalogByReference(params, {
+      return context.runtime.abortStagedLoftdMigrationCatalogByReference(params, {
         signal: context.signal
       })
     }
@@ -88,19 +88,19 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'orcad.migration.catalogState',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCatalogParams,
+    params: LoftdMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.getOrcadMigrationCatalogState(migrationManifest(params))
+      return context.runtime.getLoftdMigrationCatalogState(migrationManifest(params))
     }
   })
 ]
 
-function migrationManifest(params: z.infer<typeof OrcadMigrationCatalogParams>) {
-  const manifest = parseOrcadMigrationManifest(params.manifest)
+function migrationManifest(params: z.infer<typeof LoftdMigrationCatalogParams>) {
+  const manifest = parseLoftdMigrationManifest(params.manifest)
   // Raw, not parsed: parsing drops fields this host predates, which a newer client signed.
-  assertOrcadMigrationManifestDigest(params.manifest)
-  assertOrcadMigrationSourceServedHere(manifest.source)
+  assertLoftdMigrationManifestDigest(params.manifest)
+  assertLoftdMigrationSourceServedHere(manifest.source)
   return manifest
 }
 

@@ -29,7 +29,7 @@ export function shouldSkipCodexHomeEnvForWindowsShell(
 }
 
 // System-default real-home launches must remove inherited Orca overrides when no managed home is selected.
-export function shouldStripInheritedOrcaCodexHome(args: {
+export function shouldStripInheritedLoftCodexHome(args: {
   target: CodexAccountSelectionTarget
   selectedCodexHomePath: string | null
   skipCodexHomeEnv: boolean
@@ -47,22 +47,22 @@ export const CODEX_HOME_ENV_KEYS = [
 ] as const
 
 // Remove only overrides matching Orca's private marker, then drop the marker so wrappers cannot restore them; preserve user CODEX_HOME (#8606).
-export function stripInheritedOrcaCodexHomeOverride(baseEnv: Record<string, string>): void {
-  for (const key of getLocalOrcaCodexHomeEnvKeysToDelete(baseEnv)) {
+export function stripInheritedLoftCodexHomeOverride(baseEnv: Record<string, string>): void {
+  for (const key of getLocalLoftCodexHomeEnvKeysToDelete(baseEnv)) {
     delete baseEnv[key]
   }
 }
 
 // Local spawns share this environment; persistent daemons must compare their own inherited values.
-export function getLocalOrcaCodexHomeEnvKeysToDelete(env: Record<string, string>): string[] {
-  const inheritedOrcaOverride =
+export function getLocalLoftCodexHomeEnvKeysToDelete(env: Record<string, string>): string[] {
+  const inheritedLoftOverride =
     env.AGENT_LOFT_CODEX_HOME ??
     env.ORCA_CODEX_HOME ??
     process.env.AGENT_LOFT_CODEX_HOME ??
     process.env.ORCA_CODEX_HOME
   const inheritedCodexHome = env.CODEX_HOME ?? process.env.CODEX_HOME
   const keysToDelete = ['AGENT_LOFT_CODEX_HOME', 'ORCA_CODEX_HOME']
-  if (inheritedOrcaOverride && inheritedCodexHome === inheritedOrcaOverride) {
+  if (inheritedLoftOverride && inheritedCodexHome === inheritedLoftOverride) {
     keysToDelete.push('CODEX_HOME')
   }
   return keysToDelete

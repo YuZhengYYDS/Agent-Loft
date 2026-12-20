@@ -8,7 +8,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { NativeChatProviderSessionIdMenuItem } from './NativeChatProviderSessionIdMenuItem'
-import { NativeChatCopyOrcaSessionIdMenuItem } from './NativeChatCopyLoftSessionIdMenuItem'
+import { NativeChatCopyLoftSessionIdMenuItem } from './NativeChatCopyLoftSessionIdMenuItem'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
@@ -16,12 +16,12 @@ export function NativeChatStructuredPaneMenuItems({
   pane,
   leadingSeparator,
   splitShortcutLabels,
-  resolveOrcaSessionId
+  resolveLoftSessionId
 }: {
   pane: { tabId: string; worktreeId: string; groupId: string; sessionId: string }
   leadingSeparator: boolean
   splitShortcutLabels?: { right: string; down: string }
-  resolveOrcaSessionId?: () => Promise<string | null>
+  resolveLoftSessionId?: () => Promise<string | null>
 }): React.JSX.Element {
   const t = useTranslate()
   const actions = useStructuredChatPaneActions(pane.tabId, pane.worktreeId, pane.groupId)
@@ -42,14 +42,14 @@ export function NativeChatStructuredPaneMenuItems({
         {t('components.native-chat.splitDown', 'Split Down')}
         <DropdownMenuShortcut>{splitShortcutLabels?.down}</DropdownMenuShortcut>
       </DropdownMenuItem>
-      {providerSessionId || resolveOrcaSessionId ? (
+      {providerSessionId || resolveLoftSessionId ? (
         <>
           <DropdownMenuSeparator />
           {providerSessionId ? (
             <NativeChatProviderSessionIdMenuItem sessionId={providerSessionId} />
           ) : null}
-          {resolveOrcaSessionId ? (
-            <NativeChatCopyOrcaSessionIdMenuItem resolveOrcaSessionId={resolveOrcaSessionId} />
+          {resolveLoftSessionId ? (
+            <NativeChatCopyLoftSessionIdMenuItem resolveLoftSessionId={resolveLoftSessionId} />
           ) : null}
         </>
       ) : null}

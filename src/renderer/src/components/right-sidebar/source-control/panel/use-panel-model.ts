@@ -11,7 +11,7 @@ import { useSourceControlCreatePrIntentFlows } from '../review/use-create-pr-int
 import { useSourceControlReviewFlows } from '../review/use-review-flows'
 import { useSourceControlUpstreamStatusFetch } from '../sync/use-upstream-status-fetch'
 import { useRebaseAutoStashProbe } from '../sync/use-rebase-auto-stash-probe'
-import { useOrcaRebaseMarker } from '../sync/use-loft-rebase-marker'
+import { useLoftRebaseMarker } from '../sync/use-loft-rebase-marker'
 import { checksPanelDivergedTwins } from '../../checks-panel/presentation/checks-panel-empty-state'
 import { hasUpstreamPatchIdCollision } from '../../../../../../shared/git/remotes/git-upstream-status'
 import type {
@@ -20,7 +20,7 @@ import type {
 } from '../../../../../../shared/git/status/git-status-types'
 import type { GitPushTarget } from '../../../../../../shared/worktree/types'
 import type { DivergedTwinsNextStep } from '../../../../../../shared/source-control/decisions/source-control-primary-action-decision-types'
-import type { OrcaRebaseMarker } from './worktree-operation-store'
+import type { LoftRebaseMarker } from './worktree-operation-store'
 import { resolveSourceControlRebaseModel } from './base-rebase-state'
 import { useSourceControlPanelFoundation } from './use-panel-foundation'
 import { useChangeScopeSync } from './use-change-scope-sync'
@@ -29,7 +29,7 @@ import { useChangeScopeSync } from './use-change-scope-sync'
 export function resolveDivergedTwinsNextStep(args: {
   conflictOperation: GitConflictOperation
   remoteStatus: GitUpstreamStatus | undefined
-  orcaRebase: OrcaRebaseMarker | null
+  loftRebase: LoftRebaseMarker | null
   branchName: string
   pushTarget: GitPushTarget | undefined
   statusHead: string | null | undefined
@@ -39,10 +39,10 @@ export function resolveDivergedTwinsNextStep(args: {
   }
   // Same rule as Checks: Force Push alone only after Orca's own rebase, when it lands on the upstream.
   const forcePushResolves =
-    checksPanelDivergedTwins(args.remoteStatus, args.orcaRebase, args.branchName, args.pushTarget)
+    checksPanelDivergedTwins(args.remoteStatus, args.loftRebase, args.branchName, args.pushTarget)
       ?.action === 'force_push' &&
     // Status can observe a reset before the upstream probe catches up.
-    (!args.statusHead || args.statusHead === args.orcaRebase?.headOid)
+    (!args.statusHead || args.statusHead === args.loftRebase?.headOid)
   return forcePushResolves ? 'force_push' : 'pull'
 }
 
@@ -106,22 +106,22 @@ export function useSourceControlPanelModel() {
     unresolvedConflicts,
     worktreePath
   } = foundation
-  const orcaRebaseApplies = useOrcaRebaseMarker({
+  const loftRebaseApplies = useLoftRebaseMarker({
     branchName,
     operationStore: foundation.operationStore,
-    orcaRebase: foundation.orcaRebase,
+    loftRebase: foundation.loftRebase,
     remoteStatus
   })
   const divergedTwinsNextStep = resolveDivergedTwinsNextStep({
     conflictOperation,
     remoteStatus: remoteStatusForActions,
-    orcaRebase: foundation.orcaRebase,
+    loftRebase: foundation.loftRebase,
     branchName,
     pushTarget: activeWorktree?.pushTarget,
     statusHead: activeGitStatusHead
   })
   // Twins without a proven Orca rewrite (e.g. the tip moved since) fall back to Pull.
-  const suppressPullAfterRebase = orcaRebaseApplies && divergedTwinsNextStep !== 'pull'
+  const suppressPullAfterRebase = loftRebaseApplies && divergedTwinsNextStep !== 'pull'
   const {
     handleAbortMerge,
     handleAbortRebase,

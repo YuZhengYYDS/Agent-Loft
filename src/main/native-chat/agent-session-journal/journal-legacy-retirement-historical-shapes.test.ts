@@ -7,7 +7,7 @@ import { initializeJournalDomainDatabase } from './database/journal-domain-datab
 import {
   companions,
   fakeLease,
-  olderOrcaChat,
+  olderLoftChat,
   profile,
   queue
 } from './journal-legacy-retirement.test-fixture'
@@ -41,7 +41,7 @@ it('keeps recordless history v1.4.219 wrote, with or without its Stop pauses, up
     // A later build's writable open upgrades the rest of the file, never the pause table.
     (filename: string) => {
       v1_4_219Journal(filename, 'unopened', true)
-      olderOrcaChat(filename, 'continued-later')
+      olderLoftChat(filename, 'continued-later')
     }
   ]
   for (const original of shapes) {

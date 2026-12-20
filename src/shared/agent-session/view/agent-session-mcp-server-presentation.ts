@@ -11,7 +11,7 @@ export type AgentSessionMcpServerGroup = {
 }
 
 /** Servers Orca added from the host's list (`withOrcaMcpSource` on the host). */
-export const ORCA_MCP_SOURCE = 'orca'
+export const LOFT_MCP_SOURCE = 'orca'
 
 /** Orca's group comes first; the others keep the order the agent listed their first server in. */
 export function groupAgentSessionMcpServers(
@@ -26,7 +26,7 @@ export function groupAgentSessionMcpServers(
       groups.set(server.source, { source: server.source, servers: [server] })
     }
   }
-  const orca = groups.get(ORCA_MCP_SOURCE)
+  const orca = groups.get(LOFT_MCP_SOURCE)
   return orca
     ? [orca, ...[...groups.values()].filter((group) => group !== orca)]
     : [...groups.values()]
@@ -37,7 +37,7 @@ export function groupAgentSessionMcpServers(
 export function agentSessionMcpShownStatus(
   server: AgentSessionMcpServer
 ): AgentSessionMcpServer['status'] {
-  return server.orcaChange === 'removed' ? 'not-started' : server.status
+  return server.loftChange === 'removed' ? 'not-started' : server.status
 }
 
 const CLAUDE_AI_PREFIX = 'claude.ai '
@@ -87,7 +87,7 @@ export function agentSessionMcpRowFailure(
 
 /** The ids of an at-rest chat's Orca servers its client can check before the agent starts, as
  *  one key (empty when there are none). */
-export function uncheckedOrcaMcpServerIds(servers: readonly AgentSessionMcpServer[]): string {
+export function uncheckedLoftMcpServerIds(servers: readonly AgentSessionMcpServer[]): string {
   return servers
     .flatMap((server) => (server.orca && server.status === 'not-started' ? [server.orca.id] : []))
     .sort()
@@ -101,7 +101,7 @@ export function newMcpProblemsRequestId(): string {
 
 /** Orca's check of its host list (`mcpServers.problems`, by server id) on an at-rest chat's rows.
  *  The check signs in as Claude Code or Codex, so only their chats take its sign-in verdict. */
-export function withOrcaMcpProblems(
+export function withLoftMcpProblems(
   servers: readonly AgentSessionMcpServer[],
   problems: Readonly<Record<string, { kind: 'sign-in' | 'failed' | 'unconfirmed' }>>,
   agent: string

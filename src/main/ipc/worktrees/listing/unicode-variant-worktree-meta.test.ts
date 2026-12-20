@@ -13,7 +13,7 @@ import {
 } from '../../../persistence/persistence-test-harness'
 import type { Store } from '../../../persistence/loading-store/store'
 import { terminalTab } from '../../../persistence/__fixtures__/wsl-mover/wsl-mover-profile-rows'
-import { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import { adoptUnicodeVariantWorktreeMeta } from '../../../workspaces/catalog/unicode-variant-worktree-meta'
 import { buildDetectedGitWorktrees } from './ssh-worktree-fallback'
 
@@ -94,7 +94,7 @@ describe('worktree metadata saved under another Unicode spelling of a listed pat
   it('keeps saved branch-retention policy when removal names a Unicode alias before listing', async () => {
     const { store, repo } = setup()
     const saved = store.setWorktreeMeta(local(nfdId), { preserveBranchOnDelete: true })
-    class RemovalRuntime extends OrcaRuntimeService {
+    class RemovalRuntime extends LoftRuntimeService {
       protected override async listRepoWorktreesForListing() {
         return { ok: true, worktrees: gitRows }
       }
@@ -115,7 +115,7 @@ describe('worktree metadata saved under another Unicode spelling of a listed pat
         isBare: false,
         isMainWorktree: false
       }))
-      class ChurnRuntime extends OrcaRuntimeService {
+      class ChurnRuntime extends LoftRuntimeService {
         protected override async listRepoWorktreesForListing() {
           return { ok: true, worktrees: churnRows }
         }
@@ -135,7 +135,7 @@ describe('worktree metadata saved under another Unicode spelling of a listed pat
     const saved = store.setWorktreeMeta(local(nfdId), { preserveBranchOnDelete: true })
     // Full listing runs while the non-ASCII checkout is absent (only ASCII main worktree listed).
     expect(adoptUnicodeVariantWorktreeMeta(store, repo, [{ path: repo.path }])).toBe(false)
-    class RestoredRuntime extends OrcaRuntimeService {
+    class RestoredRuntime extends LoftRuntimeService {
       protected override async listRepoWorktreesForListing() {
         return { ok: true, worktrees: gitRows }
       }

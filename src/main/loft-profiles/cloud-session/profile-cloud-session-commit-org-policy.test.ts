@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaManagedPolicyLoadState } from '../../../shared/loft-profiles/loft-managed-policy'
-import type { OrcaCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
+import type { LoftManagedPolicyLoadState } from '../../../shared/loft-profiles/loft-managed-policy'
+import type { LoftCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
 
 const { policy, revoke } = vi.hoisted(() => {
-  const holder: { state: OrcaManagedPolicyLoadState } = { state: { status: 'none' } }
+  const holder: { state: LoftManagedPolicyLoadState } = { state: { status: 'none' } }
   return { policy: holder, revoke: vi.fn(async () => {}) }
 })
 
@@ -12,14 +12,14 @@ vi.mock('../managed-policy/managed-policy-state', () => ({
 }))
 vi.mock('../cloud-auth/profile-cloud-client', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  revokeOrcaCloudSession: revoke
+  revokeLoftCloudSession: revoke
 }))
 
-import { getOrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import { getLoftCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
 import { beginCloudConnectAttempt } from '../cloud-auth/profile-cloud-connect-attempts'
 import { commitExchangedCloudSession } from './profile-cloud-session-commit'
 
-const exchange: OrcaCloudSessionExchangeResponse = {
+const exchange: LoftCloudSessionExchangeResponse = {
   accessToken: 'access',
   refreshToken: 'refresh',
   expiresAt: 4_000_000_000_000,
@@ -28,9 +28,9 @@ const exchange: OrcaCloudSessionExchangeResponse = {
   cloud: { userId: 'user-b', cloudProfileId: 'cp-b', email: 'b@example.test', linkedAt: 1 }
 }
 
-function commitUnder(state: OrcaManagedPolicyLoadState) {
+function commitUnder(state: LoftManagedPolicyLoadState) {
   policy.state = state
-  const configState = getOrcaCloudAuthConfig(
+  const configState = getLoftCloudAuthConfig(
     { ORCA_CLOUD_API_URL: 'http://127.0.0.1:9', ORCA_CLOUD_CLIENT_ID: 'client' },
     false,
     false

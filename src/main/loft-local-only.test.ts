@@ -24,7 +24,7 @@ import {
 } from '../shared/skills/sharing/skill-share-link'
 import { resolveArtifactCloudApiUrl } from './artifacts/artifact-cloud-config'
 import { resolveConnectorOrigin } from './connector-cloud/connector-origin'
-import { checkOrcaStarred, starOrca } from './github/client/fetch/loft-star'
+import { checkLoftStarred, starLoft } from './github/client/fetch/loft-star'
 import type { IpcHandleListener } from './ipc/lazy-ipc-handle-group'
 import { registerLazyPluginMarketplaceHandlers } from './ipc/plugins/lazy-plugin-marketplaces-ipc'
 import {
@@ -36,28 +36,28 @@ import { createPairedDesktopMobileOffer } from './runtime/rpc/server/pairing/del
 import { fetchReleaseFeedTags } from './updater/releases/updater-release-feed-fetch'
 import { mainSessionFetch } from './network/main-session-fetch'
 import {
-  getOrcaCloudAuthConfig,
-  isOrcaCloudDevAuthEnabled,
-  type OrcaCloudAuthConfig
+  getLoftCloudAuthConfig,
+  isLoftCloudDevAuthEnabled,
+  type LoftCloudAuthConfig
 } from './loft-profiles/cloud-auth/profile-cloud-auth-config'
-import { getOrcaProfileAuthStatusFromProfile } from './loft-profiles/cloud-auth/profile-cloud-auth-status'
+import { getLoftProfileAuthStatusFromProfile } from './loft-profiles/cloud-auth/profile-cloud-auth-status'
 import {
-  refreshOrcaCloudSession,
-  revokeOrcaCloudSession
+  refreshLoftCloudSession,
+  revokeLoftCloudSession
 } from './loft-profiles/cloud-auth/profile-cloud-client'
 import {
-  clearOrcaCloudSession,
-  getOrcaCloudSessionPath,
-  readOrcaCloudSession,
+  clearLoftCloudSession,
+  getLoftCloudSessionPath,
+  readLoftCloudSession,
   readStoredTeamPolicySession,
-  saveOrcaCloudSession,
-  type OrcaCloudSession
+  saveLoftCloudSession,
+  type LoftCloudSession
 } from './loft-profiles/cloud-session/profile-cloud-session-store'
-import type { ActiveOrcaProfileState } from './loft-profiles/profile-index-store'
+import type { ActiveLoftProfileState } from './loft-profiles/profile-index-store'
 import { fetchPluginInstallStats } from './plugins/catalog/plugin-install-stats-service'
 import { resolvePushGatewayOrigin } from './runtime/push/push-gateway-origin'
 import { uploadSkillPackageToSignedPolicy } from './skills/cloud/skill-cloud-direct-upload'
-import { isRoutedOrcaDeepLink } from './startup/open-routing/loft-deep-link-url'
+import { isRoutedLoftDeepLink } from './startup/open-routing/loft-deep-link-url'
 
 vi.mock('electron', () => ({ ipcMain: {} }))
 vi.mock('./network/main-session-fetch', () => ({ mainSessionFetch: vi.fn() }))
@@ -65,10 +65,10 @@ const network = vi.fn().mockRejectedValue(new Error('Unexpected fetch'))
 const origin = 'https://cloud.invalid'
 const env = {
   ORCA_CLOUD_API_URL: origin,
-  ORCA_CLOUD_DEV_AUTH: '1',
+  LOFT_CLOUD_DEV_AUTH: '1',
   ORCA_CLOUD_CLIENT_ID: 'test',
-  ORCA_PUSH_GATEWAY_URL: origin,
-  ORCA_CONNECTOR_ORIGIN: origin
+  LOFT_PUSH_GATEWAY_URL: origin,
+  LOFT_CONNECTOR_ORIGIN: origin
 }
 
 beforeEach(() => {
@@ -84,9 +84,9 @@ afterEach(() => {
 it('does not use cloud configuration on managed, packaged or developer hosts', () => {
   for (const packaged of [true, false]) {
     for (const managed of [true, false]) {
-      expect(getOrcaCloudAuthConfig(env, packaged, managed).configured).toBe(false)
+      expect(getLoftCloudAuthConfig(env, packaged, managed).configured).toBe(false)
     }
-    expect(isOrcaCloudDevAuthEnabled(env, packaged)).toBe(false)
+    expect(isLoftCloudDevAuthEnabled(env, packaged)).toBe(false)
     expect(() => resolveConnectorOrigin(env, packaged)).toThrow(/unavailable/)
     expect(() => resolvePushGatewayOrigin(env, packaged)).toThrow(/unavailable/)
     expect(() => resolveArtifactCloudApiUrl(origin, env, packaged)).toThrow(/unavailable/)
@@ -107,28 +107,28 @@ it('ignores a linked profile and never refreshes, revokes or overwrites saved cr
   try {
     const active = {
       profile: { id: 'fake', cloud: { userId: 'linked' } }
-    } as unknown as ActiveOrcaProfileState
-    const config = { refreshEndpoint: origin, logoutEndpoint: origin } as OrcaCloudAuthConfig
+    } as unknown as ActiveLoftProfileState
+    const config = { refreshEndpoint: origin, logoutEndpoint: origin } as LoftCloudAuthConfig
     const session = {
       accessToken: 'fake',
       refreshToken: 'fake',
       expiresAt: Date.now() + 60000,
       capabilities: {}
-    } as OrcaCloudSession
-    const path = getOrcaCloudSessionPath('fake', directory)
+    } as LoftCloudSession
+    const path = getLoftCloudSessionPath('fake', directory)
     mkdirSync(dirname(path), { recursive: true })
     const content = JSON.stringify({ version: 1, format: 'plaintext', session })
     writeFileSync(path, content)
-    expect(getOrcaProfileAuthStatusFromProfile(active, directory)).toMatchObject({
+    expect(getLoftProfileAuthStatusFromProfile(active, directory)).toMatchObject({
       configured: false,
       state: 'unconfigured'
     })
-    expect(readOrcaCloudSession('fake', directory).status).toBe('missing')
+    expect(readLoftCloudSession('fake', directory).status).toBe('missing')
     expect(await readStoredTeamPolicySession('fake', directory)).toBeUndefined()
-    expect(() => saveOrcaCloudSession('fake', directory, session)).toThrow(/unavailable/)
-    await expect(refreshOrcaCloudSession(config, session)).rejects.toThrow(/unavailable/)
-    await expect(revokeOrcaCloudSession(config, session)).rejects.toThrow(/unavailable/)
-    clearOrcaCloudSession('fake', directory)
+    expect(() => saveLoftCloudSession('fake', directory, session)).toThrow(/unavailable/)
+    await expect(refreshLoftCloudSession(config, session)).rejects.toThrow(/unavailable/)
+    await expect(revokeLoftCloudSession(config, session)).rejects.toThrow(/unavailable/)
+    clearLoftCloudSession('fake', directory)
     expect(readFileSync(path, 'utf8')).toBe(content)
   } finally {
     rmSync(directory, { recursive: true, force: true })
@@ -177,7 +177,7 @@ it('ignores old open-url and second-instance links', () => {
     'orca://bots/share/abcdefghijklmnop',
     'abcdefghijklmnop'
   ]) {
-    expect(isRoutedOrcaDeepLink(value)).toBe(false)
+    expect(isRoutedLoftDeepLink(value)).toBe(false)
     expect(parsePluginInstallLink(value)).toBeNull()
     expect(pluginInstallLinkFromArguments(['app', value])).toBeNull()
     expect(parseBotShareId(value)).toBeNull()
@@ -258,8 +258,8 @@ it('never loads marketplace services for restored renderer IPCs', () => {
 
 it('does not check the old release feed or perform a repository star action', async () => {
   expect(await fetchReleaseFeedTags()).toBeNull()
-  expect(await checkOrcaStarred()).toBeNull()
-  expect(await starOrca()).toBe(false)
+  expect(await checkLoftStarred()).toBeNull()
+  expect(await starLoft()).toBe(false)
 })
 
 it('refuses to load the outbound telemetry SDK', async () => {

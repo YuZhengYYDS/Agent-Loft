@@ -19,7 +19,7 @@ export const PET_IPC_CHANNELS = [
   'pet:delete'
 ] as const
 
-export const ORCA_UNINSTALL_IPC_CHANNELS = [
+export const LOFT_UNINSTALL_IPC_CHANNELS = [
   'orcaUninstall:getPlan',
   'orcaUninstall:runStep',
   'orcaUninstall:finish'
@@ -36,9 +36,9 @@ export const FEEDBACK_IPC_CHANNELS = ['feedback:submit'] as const
 export const LINK_PREVIEW_IPC_CHANNELS = ['linkPreview:get'] as const
 
 export function registerLazyRareIpcHandlers(store: Store): void {
-  registerLazyIpcHandleGroup(ORCA_UNINSTALL_IPC_CHANNELS, async (ipc) => {
-    const { registerOrcaUninstallHandlers } = await import('../loft-uninstall')
-    registerOrcaUninstallHandlers(store, ipc)
+  registerLazyIpcHandleGroup(LOFT_UNINSTALL_IPC_CHANNELS, async (ipc) => {
+    const { registerLoftUninstallHandlers } = await import('../loft-uninstall')
+    registerLoftUninstallHandlers(store, ipc)
   })
   registerLazyIpcHandleGroup(BITBUCKET_IPC_CHANNELS, async (ipc) => {
     const { registerBitbucketHandlers } = await import('../source-control/bitbucket')

@@ -2,13 +2,13 @@ import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/hos
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
-import { probeManagedOrcadTunnel } from './loftd-managed-tunnel-resume'
+import { probeManagedLoftdTunnel } from './loftd-managed-tunnel-resume'
 import {
-  ensureManagedOrcadServing,
-  forgetManagedOrcadServingVerdict
+  ensureManagedLoftdServing,
+  forgetManagedLoftdServingVerdict
 } from './loftd-managed-serving'
-import { getManagedOrcadCrashLoopBrake } from './loftd-managed-crash-loop'
-import { OrcadManagedTunnelManager } from './loftd-managed-tunnel-manager'
+import { getManagedLoftdCrashLoopBrake } from './loftd-managed-crash-loop'
+import { LoftdManagedTunnelManager } from './loftd-managed-tunnel-manager'
 import { buildOnBindableLocalPort } from './loftd-managed-tunnel-local-port'
 import { getRemoteRuntimeSharedControlAnsweredAt } from '../../ipc/runtime-environments/connections/runtime-environment-shared-control-answers'
 import {
@@ -16,37 +16,37 @@ import {
   getSshTargetRegistryStore
 } from '../../ssh/targets/ssh-target-registry'
 import {
-  MANAGED_ORCAD_TUNNEL_TARGETING,
-  type OrcadTunnelStartChecks
+  MANAGED_LOFTD_TUNNEL_TARGETING,
+  type LoftdTunnelStartChecks
 } from './loftd-managed-tunnel-target'
 import {
-  liveManagedOrcadPairingRepairDeps,
-  ManagedOrcadPairingRepairs,
+  liveManagedLoftdPairingRepairDeps,
+  ManagedLoftdPairingRepairs,
   pairingRevisionOf
 } from './loftd-managed-pairing-repair'
 import {
   buildWithPairingRepair,
-  type ManagedOrcadPairingRecovery
+  type ManagedLoftdPairingRecovery
 } from './loftd-managed-tunnel-pairing-recovery'
 
-const managedTunnels = new OrcadManagedTunnelManager({
+const managedTunnels = new LoftdManagedTunnelManager({
   getConnectionManager: getSshConnectionManager,
   getTargetStore: getSshTargetRegistryStore,
-  targeting: MANAGED_ORCAD_TUNNEL_TARGETING,
+  targeting: MANAGED_LOFTD_TUNNEL_TARGETING,
   ensureServing: (input) =>
-    ensureManagedOrcadServing({
+    ensureManagedLoftdServing({
       ...input,
-      probe: probeManagedOrcadTunnel,
+      probe: probeManagedLoftdTunnel,
       answeredAt: getRemoteRuntimeSharedControlAnsweredAt
     })
 })
 
-const pairingRepairs = new Map<string, ManagedOrcadPairingRepairs>()
+const pairingRepairs = new Map<string, ManagedLoftdPairingRepairs>()
 
-function pairingRecovery(userDataPath: string): ManagedOrcadPairingRecovery {
+function pairingRecovery(userDataPath: string): ManagedLoftdPairingRecovery {
   let repairs = pairingRepairs.get(userDataPath)
   if (!repairs) {
-    repairs = new ManagedOrcadPairingRepairs(liveManagedOrcadPairingRepairDeps(userDataPath))
+    repairs = new ManagedLoftdPairingRepairs(liveManagedLoftdPairingRepairDeps(userDataPath))
     pairingRepairs.set(userDataPath, repairs)
   }
   return {
@@ -61,7 +61,7 @@ function pairingRecovery(userDataPath: string): ManagedOrcadPairingRecovery {
 }
 
 /** Return stored credentials: tunnel repair may have replaced the pairing. */
-export async function ensureOrcadManagedTunnel(
+export async function ensureLoftdManagedTunnel(
   userDataPath: string,
   selector: string
 ): Promise<KnownRuntimeEnvironment> {
@@ -77,7 +77,7 @@ export async function ensureOrcadManagedTunnel(
   return await resolveEnvironment(userDataPath, id)
 }
 
-export async function rebuildOrcadManagedTunnel(
+export async function rebuildLoftdManagedTunnel(
   userDataPath: string,
   selector: string
 ): Promise<'built' | 'repaired'> {
@@ -93,15 +93,15 @@ export async function rebuildOrcadManagedTunnel(
 }
 
 /** Reprove pinned-server refusal before repair; foreign servers must fail identity validation. */
-export function recoverRefusedManagedOrcadPairing(
+export function recoverRefusedManagedLoftdPairing(
   userDataPath: string,
   environmentId: string
 ): Promise<'built' | 'repaired'> {
-  return rebuildOrcadManagedTunnel(userDataPath, environmentId)
+  return rebuildLoftdManagedTunnel(userDataPath, environmentId)
 }
 
 /** Ignore failures belonging to older pairing revisions. */
-export async function managedOrcadPairingFailureStands(
+export async function managedLoftdPairingFailureStands(
   userDataPath: string,
   environmentId: string
 ): Promise<boolean> {
@@ -115,13 +115,13 @@ export async function managedOrcadPairingFailureStands(
 }
 
 /** Explicit connect clears recent repair failures and re-arms automatic starts. */
-export function forgetManagedOrcadAutomaticFailures(
+export function forgetManagedLoftdAutomaticFailures(
   userDataPath: string,
   environmentId: string
 ): void {
   pairingRepairs.get(userDataPath)?.forgetFailures(environmentId)
-  getManagedOrcadCrashLoopBrake().forget(environmentId)
-  forgetManagedOrcadServingVerdict(environmentId)
+  getManagedLoftdCrashLoopBrake().forget(environmentId)
+  forgetManagedLoftdServingVerdict(environmentId)
 }
 
 async function resolveEnvironmentOrNull(userDataPath: string, id: string) {
@@ -136,16 +136,16 @@ export function verifyManagedTunnelServing(environment: KnownRuntimeEnvironment)
   return managedTunnels.verifyServing(environment)
 }
 
-export function disposeOrcadManagedTunnels(): void {
+export function disposeLoftdManagedTunnels(): void {
   managedTunnels.dispose()
 }
 
 // System SSH forwards have independent processes and can outlive Orca.
-export function shutdownOrcadManagedTunnels(): Promise<void> {
+export function shutdownLoftdManagedTunnels(): Promise<void> {
   return managedTunnels.shutdown()
 }
 
-export function recoverOrcadManagedTunnelsAfterHostResume(
+export function recoverLoftdManagedTunnelsAfterHostResume(
   userDataPath: string,
   options: { attempts: number; timeoutMs: number }
 ): Promise<void> {
@@ -156,20 +156,20 @@ export function recoverOrcadManagedTunnelsAfterHostResume(
   })
 }
 
-export function startOrcadManagedTunnel(
+export function startLoftdManagedTunnel(
   environmentId: string,
   target: SshTarget,
   connection: SshConnection,
   remotePort: number,
-  checks?: OrcadTunnelStartChecks
+  checks?: LoftdTunnelStartChecks
 ): Promise<number> {
   return managedTunnels.start(environmentId, target, connection, remotePort, checks)
 }
 
-export function closeOrcadManagedTunnel(environmentId: string): Promise<void> {
+export function closeLoftdManagedTunnel(environmentId: string): Promise<void> {
   return managedTunnels.close(environmentId)
 }
 
-export function closeOrcadManagedTunnelsForTarget(targetId: string): Promise<void> {
+export function closeLoftdManagedTunnelsForTarget(targetId: string): Promise<void> {
   return managedTunnels.closeTarget(targetId)
 }

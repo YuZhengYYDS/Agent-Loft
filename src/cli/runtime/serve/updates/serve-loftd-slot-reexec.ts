@@ -2,19 +2,19 @@ import { realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { ORCAD_CLI_ENTRY_FILENAME } from '../../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { isBunCompiledExecutable } from '../../../../shared/runtime/bun-compiled-executable'
-import { buildOrcaInternalChildArgs } from '../../../../shared/runtime/loftd-internal-child'
+import { buildLoftInternalChildArgs } from '../../../../shared/runtime/loftd-internal-child'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   hasStrippedCaPolicy,
-  ORCA_OS_CA_POLICY_SET_ENV
+  LOFT_OS_CA_POLICY_SET_ENV
 } from '../../../../shared/network/os-ca-policy'
 import {
   execveThisProcess,
   SERVE_SUPERVISOR_APP_ROOT_ENV
 } from '../supervision/serve-supervisor-relocation'
 import type {
-  ResolvedActiveOrcadSlot,
-  SupervisedOrcadBootBlocked
+  ResolvedActiveLoftdSlot,
+  SupervisedLoftdBootBlocked
 } from './serve-loftd-slot-selection'
 
 function canonicalPath(filePath: string): string {
@@ -27,13 +27,13 @@ function canonicalPath(filePath: string): string {
 
 /** A successful re-exec replaces this process; a failed one must not boot the base tarball instead. */
 export function reexecSupervisorIntoSlot(options: {
-  slot: ResolvedActiveOrcadSlot
+  slot: ResolvedActiveLoftdSlot
   baseAppRoot: string
   argv?: readonly string[]
   execArgv?: readonly string[]
   env?: NodeJS.ProcessEnv
   execve?: (file: string, args: string[], env: NodeJS.ProcessEnv) => void
-}): { kind: 'in-slot' } | { kind: 'reexeced' } | SupervisedOrcadBootBlocked {
+}): { kind: 'in-slot' } | { kind: 'reexeced' } | SupervisedLoftdBootBlocked {
   const argv = options.argv ?? process.argv
   const cliEntry = join(options.slot.slotDir, ORCAD_CLI_ENTRY_FILENAME)
   const isStandalone = options.slot.nodeSha256 === null
@@ -53,12 +53,12 @@ export function reexecSupervisorIntoSlot(options: {
       [SERVE_SUPERVISOR_APP_ROOT_ENV]: options.baseAppRoot
     }
     if (hasStrippedCaPolicy(nextEnv, ['BUN_OPTIONS'], options.execArgv ?? process.execArgv)) {
-      nextEnv.AGENT_LOFT_OS_CA_POLICY_SET = nextEnv[ORCA_OS_CA_POLICY_SET_ENV] = '1'
+      nextEnv.AGENT_LOFT_OS_CA_POLICY_SET = nextEnv[LOFT_OS_CA_POLICY_SET_ENV] = '1'
     }
     delete nextEnv.BUN_OPTIONS
     delete nextEnv.BUN_BE_BUN
     const execArgs = isStandalone
-      ? [options.slot.runtime, ...buildOrcaInternalChildArgs('cli', argv.slice(2))]
+      ? [options.slot.runtime, ...buildLoftInternalChildArgs('cli', argv.slice(2))]
       : [options.slot.runtime, cliEntry, ...argv.slice(2)]
     ;(options.execve ?? execveThisProcess)(options.slot.runtime, execArgs, nextEnv)
     return { kind: 'reexeced' }

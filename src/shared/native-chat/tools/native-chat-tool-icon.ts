@@ -5,7 +5,7 @@ import { EDIT_TOOL_NAMES } from './native-chat-diff'
 import { isCommandToolName } from './native-chat-tool-activity'
 import { toolInputCommand } from './native-chat-tool-summary'
 import { nativeChatFullCommand } from './native-chat-tool-input-text'
-import { parseOrcaBrowserCommand } from '../../browser/automation/loft-browser-cli-commands'
+import { parseLoftBrowserCommand } from '../../browser/automation/loft-browser-cli-commands'
 
 export type NativeChatToolCategory =
   | 'read'
@@ -111,14 +111,14 @@ export type NativeChatToolCategoryCall = {
 // A run's header, icon and rows all classify the same call on every render; parse it once.
 const browserCommandByInput = new WeakMap<object, boolean>()
 
-function runsOrcaBrowserCommand(input: unknown): boolean {
+function runsLoftBrowserCommand(input: unknown): boolean {
   const cached =
     input !== null && typeof input === 'object' ? browserCommandByInput.get(input) : undefined
   if (cached !== undefined) {
     return cached
   }
   const command = nativeChatFullCommand(input)
-  const runs = command !== null && parseOrcaBrowserCommand(command) !== null
+  const runs = command !== null && parseLoftBrowserCommand(command) !== null
   if (input !== null && typeof input === 'object') {
     browserCommandByInput.set(input, runs)
   }
@@ -138,7 +138,7 @@ export function nativeChatToolCategory(
   }
   // Commands can carry patches without applying them; command identity takes precedence over edit vocabulary.
   if (isCommandToolName(word)) {
-    return runsOrcaBrowserCommand(input) ? 'browser' : 'unknown'
+    return runsLoftBrowserCommand(input) ? 'browser' : 'unknown'
   }
   return CATEGORY_BY_ROW_WORD.get(word) ?? (EDIT_ROW_WORDS.has(word) ? 'fileChange' : null)
 }

@@ -9,7 +9,7 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { followProviderReturn } from './browser-return-watch'
 import { onBotsChanged } from './bots-changed-window-event'
-import { hostConnectorAccount, signedInOrcaAccount } from './signed-in-loft-account'
+import { hostConnectorAccount, signedInLoftAccount } from './signed-in-loft-account'
 
 /** `unchanged`: the last wait ran out with nothing new from the provider. */
 export type ConnectorAwait = 'checking' | 'unchanged' | null
@@ -229,9 +229,9 @@ export function createConnectorHostState<View>({
       return
     }
     watching = true
-    shownAccount = signedInOrcaAccount()
+    shownAccount = signedInLoftAccount()
     useAppStore.subscribe(() => {
-      const account = signedInOrcaAccount()
+      const account = signedInLoftAccount()
       if (account === shownAccount) {
         return
       }

@@ -12,8 +12,8 @@ import { getBrowserHostLeaseRegistry } from '../../../runtime/browser-host/lease
 import { getBrowserHostRequestRegistry } from '../../../runtime/browser-host/leases/browser-host-request-registry'
 import { setRuntimeBrowserCommandsFactory } from '../../../runtime/browser/installation/runtime-browser-commands-factory'
 import { RuntimeBrowserTabCreation } from '../../../runtime/browser/tabs/browser-tab-creation'
-import { OrcaRuntimeService } from '../../../runtime/loft-runtime'
-import { orcadClientPageCommand } from '../loftd-client-page-commands'
+import { LoftRuntimeService } from '../../../runtime/loft-runtime'
+import { loftdClientPageCommand } from '../loftd-client-page-commands'
 import { ElectronServeBrowserProcess } from './electron-serve-browser-process'
 
 const WORKSPACE = {
@@ -28,9 +28,9 @@ afterEach(() => {
   setRuntimeBrowserCommandsFactory(null)
 })
 
-function makeWorkspaceRuntime(store: unknown = null): OrcaRuntimeService {
+function makeWorkspaceRuntime(store: unknown = null): LoftRuntimeService {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests pass minimal store doubles for bot-share checks.
-  const runtime = new OrcaRuntimeService(store as never)
+  const runtime = new LoftRuntimeService(store as never)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests only need resolved workspace identity.
   vi.spyOn(runtime, 'resolveBrowserWorkspace').mockResolvedValue(WORKSPACE as never)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests only need resolved workspace identity.
@@ -101,7 +101,7 @@ describe('orcad shared-workspace and isolated-profile agent browser tab placemen
               return table[name]!(...args)
             }
             return (
-              orcadClientPageCommand(host, property, forward, engineAvailable, engineCanStream) ??
+              loftdClientPageCommand(host, property, forward, engineAvailable, engineCanStream) ??
               ((...args: unknown[]) => forward(args))
             )
           }

@@ -1,7 +1,7 @@
 // A stop's wait for a running distro: an idle stop never relaunches, and a stopped host stops asking.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { runProcess } from '@agent-loft/process-host'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import { UNVERIFIABLE_LOFTD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import type { SystemPowerLifecycleListener } from '../../power/system-power-lifecycle'
 import {
   deferUntilWslDistroRunning,
@@ -12,11 +12,11 @@ import {
   createWslStoppedDistroRecheck,
   WSL_STOPPED_DISTRO_RECHECK_MS
 } from '../host-lifecycle/wsl-stopped-distro-recheck'
-import type { WslOrcadConnection } from './wsl-loftd-connection-types'
-import type { WslOrcadConnectionStatus } from './wsl-loftd-connection-status'
-import { WslOrcadLivenessSupervisor } from './wsl-loftd-liveness-supervisor'
-import type { WslOrcadConnectOptions } from './wsl-loftd-connection'
-import { WSL_ORCAD_HEARTBEAT_MS } from './wsl-loftd-liveness-state'
+import type { WslLoftdConnection } from './wsl-loftd-connection-types'
+import type { WslLoftdConnectionStatus } from './wsl-loftd-connection-status'
+import { WslLoftdLivenessSupervisor } from './wsl-loftd-liveness-supervisor'
+import type { WslLoftdConnectOptions } from './wsl-loftd-connection'
+import { WSL_LOFTD_HEARTBEAT_MS } from './wsl-loftd-liveness-state'
 
 vi.mock('@agent-loft/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
 vi.mock('../discovery/wsl-installation', () => ({
@@ -42,7 +42,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function connection(distro: string, pid: number): WslOrcadConnection {
+function connection(distro: string, pid: number): WslLoftdConnection {
   return {
     distro,
     environmentId: `wsl:${distro.toLowerCase()}`,
@@ -66,12 +66,12 @@ async function hostAfterResume(
   let running = [distro]
   let boot = 'boot-1'
   let power: SystemPowerLifecycleListener | null = null
-  const published: WslOrcadConnectionStatus['state'][] = []
+  const published: WslLoftdConnectionStatus['state'][] = []
   const launches: number[] = []
-  const ensured: WslOrcadConnectOptions[] = []
+  const ensured: WslLoftdConnectOptions[] = []
   const requireRunning = vi.fn(async () => true)
   let clock = 0
-  const supervisor = new WslOrcadLivenessSupervisor({
+  const supervisor = new WslLoftdLivenessSupervisor({
     manager: {
       ensure: async (_distro, connectOptions = {}) => {
         ensured.push(connectOptions)
@@ -91,7 +91,7 @@ async function hostAfterResume(
       close: () => {},
       proving: () => true
     }),
-    collectCensus: async () => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+    collectCensus: async () => UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
     wasIdleStopped: () => options.idleStopped,
     hasUserVisibleWork: () => options.visible ?? true,
     requireRunning,
@@ -104,7 +104,7 @@ async function hostAfterResume(
     // Settle and first-backoff waits fire at once; heartbeats never.
     schedule: (delayMs, task) => {
       let cancelled = false
-      if (delayMs < WSL_ORCAD_HEARTBEAT_MS) {
+      if (delayMs < WSL_LOFTD_HEARTBEAT_MS) {
         queueMicrotask(() => {
           if (!cancelled) {
             clock += delayMs

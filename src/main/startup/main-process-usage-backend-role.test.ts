@@ -8,7 +8,7 @@ const { roles } = vi.hoisted(() => {
 })
 
 vi.mock('../../shared/backend/desktop-core-owner-switch', () => ({
-  ORCA_DESKTOP_CORE_OWNER_IS_BACKEND: true
+  LOFT_DESKTOP_CORE_OWNER_IS_BACKEND: true
 }))
 vi.mock('../backend-desktop/backend-supervisor', () => ({
   BackendSupervisor: class {

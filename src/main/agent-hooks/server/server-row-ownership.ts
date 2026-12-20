@@ -7,7 +7,7 @@ import type {
   EnrichedAgentHookEventPayload,
   StatusRowMutationListener
 } from './server-types'
-import { publishedOrcaSessionId } from '../identity/pane-agent-identities'
+import { publishedLoftSessionId } from '../identity/pane-agent-identities'
 import { cliWriterTopology } from './cli-writer-topology'
 import { AgentHookServerListeners } from './server-listeners'
 
@@ -54,8 +54,8 @@ function semanticRowsEqual(
     (before.structuredHost || undefined) === (after.structuredHost || undefined) &&
     (before.terminalHandle || undefined) === (after.terminalHandle || undefined) &&
     Object.is(
-      publishedOrcaSessionId(before.agentIdentity),
-      publishedOrcaSessionId(after.agentIdentity)
+      publishedLoftSessionId(before.agentIdentity),
+      publishedLoftSessionId(after.agentIdentity)
     ) &&
     structuralValuesEqualIgnoringUndefined(before.paneSleep, after.paneSleep) &&
     structuralValuesEqualIgnoringUndefined(before.providerSession, after.providerSession) &&

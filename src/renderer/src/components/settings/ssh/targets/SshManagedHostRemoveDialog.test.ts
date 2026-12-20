@@ -4,8 +4,8 @@ import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/rem
 import { refusesManagedSshHostRemoval } from './SshManagedHostRemoveDialog'
 
 const managedHost = {
-  orcadFence: { environmentId: 'env-1' },
-  orcadProvisioning: { requestId: 'env-1', name: 'box' }
+  loftdFence: { environmentId: 'env-1' },
+  loftdProvisioning: { requestId: 'env-1', name: 'box' }
 }
 
 function loadCatalog(hydrated: boolean, ids: string[]): void {

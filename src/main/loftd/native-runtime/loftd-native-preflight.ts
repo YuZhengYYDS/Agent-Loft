@@ -1,6 +1,6 @@
 import process from 'node:process'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
-import type { OrcadNativePreflightReport } from '../../../shared/remote-runtime/loftd-distribution/loftd-native-preflight-report'
+import type { LoftdNativePreflightReport } from '../../../shared/remote-runtime/loftd-distribution/loftd-native-preflight-report'
 import {
   probeRustPtyHostReadiness,
   type RustPtyHostReadiness
@@ -33,12 +33,12 @@ type NativePreflightHooks = {
 }
 
 /** Abort proven load failures before native require; inconclusive probes may still boot. */
-export function runOrcadNativePreflight(hooks: NativePreflightHooks = {}): boolean {
-  return runOrcadNativePreflightVerdict(hooks) !== 'blocked'
+export function runLoftdNativePreflight(hooks: NativePreflightHooks = {}): boolean {
+  return runLoftdNativePreflightVerdict(hooks) !== 'blocked'
 }
 
 /** As runOrcadNativePreflight, reporting the verdict: only an 'ok' may qualify the slot. */
-export function runOrcadNativePreflightVerdict(
+export function runLoftdNativePreflightVerdict(
   hooks: NativePreflightHooks = {}
 ): NodePtyPreconditionVerdict['status'] {
   if (hooks.qualified) {
@@ -101,9 +101,9 @@ type NativePreflightReportDeps = {
 }
 
 /** Actively probes Rust PTY host readiness before reporting ok; falls back to node-pty only on Node. */
-export async function evaluateOrcadNativePreflightReport(
+export async function evaluateLoftdNativePreflightReport(
   deps: NativePreflightReportDeps = {}
-): Promise<OrcadNativePreflightReport> {
+): Promise<LoftdNativePreflightReport> {
   const rustPtyHost = await (deps.probeRustPtyHost ?? probeRustPtyHostReadiness)()
   if (rustPtyHost === 'ready') {
     return { type: 'orcad_native_preflight', status: 'ok', reason: null }

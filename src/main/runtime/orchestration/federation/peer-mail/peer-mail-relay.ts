@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { PeerMailItem } from '../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MessageRow } from '../../db/orchestration-records'
@@ -55,7 +55,7 @@ export class PeerMailRelay {
   private generation = 0
 
   constructor(
-    private readonly runtime: OrcaRuntimeService,
+    private readonly runtime: LoftRuntimeService,
     private readonly transport: () => OrchestrationEnvironmentTransport | null
   ) {}
 

@@ -14,7 +14,7 @@ import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { composioSetupHomes } from '../../../composio/composio-setup-homes'
 import { googleSetupRuns } from '../../../google/google-setup-runs'
 import { isAgentRpcCaller } from '../callers/rpc-caller-identity'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { InvalidArgumentError, type RpcContext } from '../core'
 
 export type SetupKind = 'google' | 'composio'
@@ -39,7 +39,7 @@ function setupHomesRead(kind: SetupKind): Promise<void> {
 
 /** That Home's chat, once opened; none when the Home isn't known. */
 export function setupChatOf(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   kind: SetupKind,
   botId: string
 ): string | undefined {
@@ -60,7 +60,7 @@ export async function requireSetupHome(kind: SetupKind, botId: string): Promise<
 
 /** A turn for the agent in the setup's Home; refused when the Home isn't known. */
 export async function tellSetupHome(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   kind: SetupKind,
   botId: string,
   line: string
@@ -138,7 +138,7 @@ export async function requireSetupCaller(
 }
 
 /** The Composio setup's chat deps, through the same Home. */
-export function composioSetupChatDeps(runtime: OrcaRuntimeService): {
+export function composioSetupChatDeps(runtime: LoftRuntimeService): {
   tellBot: (botId: string, line: string) => Promise<{ sessionId: string }>
   chatOf: (botId: string) => string | undefined
 } {

@@ -132,7 +132,7 @@ export function collectLinkedLinearIssueRefsFromWorktrees(
   return [...byIdentifier.values()].flat()
 }
 
-export function filterLinearIssuesForInOrcaWorkspace(
+export function filterLinearIssuesForInLoftWorkspace(
   issues: readonly LinearIssue[],
   workspaceId: string | null | undefined
 ): LinearIssue[] {

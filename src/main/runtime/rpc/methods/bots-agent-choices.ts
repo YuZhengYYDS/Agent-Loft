@@ -20,7 +20,7 @@ import { SHARE_SCOPED } from '../../../../shared/bots/bot-share-rpc-methods'
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
 import { nativeChatPreferenceFor } from '../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import { BotAgentChoices } from '../../../../shared/rpc-contract/bots-lifecycle-params'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { getActivePolicyRefreshState } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
 import {
   detectAgentsOnHost,
@@ -33,7 +33,7 @@ import { hostDetectionOptions } from './preflight/preflight'
 const AVAILABILITY_WAIT_MS = 10_000
 
 function availabilitySnapshot(
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
 ): Promise<ReadonlyMap<string, AgentSessionAgentAvailability> | null> {
   return new Promise((resolve) => {
     let release: (() => void) | null = null
@@ -66,7 +66,7 @@ export type HostBotAgentChoices = {
 }
 
 export async function hostBotAgentChoices(
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
 ): Promise<HostBotAgentChoices> {
   const settings = runtime.requireStore().getSettings()
   const [detected, roster] = await Promise.all([
@@ -124,7 +124,7 @@ export async function hostBotAgentChoices(
 /** Whether this host's + menu offers a new chat on `agent` that can start: the one list a teammate's
  *  pick is held to. */
 export async function hostOffersNewChatAgent(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   agent: BotAgent
 ): Promise<boolean> {
   const { newChatAgents } = await hostBotAgentChoices(runtime)

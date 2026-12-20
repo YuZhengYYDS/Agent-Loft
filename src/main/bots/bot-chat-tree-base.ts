@@ -14,11 +14,11 @@ import { HOME_CHAT_TITLE } from '../../shared/bots/bot-chat-tree-model'
 import { botHomeRoots, botHomes, type BotHomeOf } from '../../shared/bots/bot-home-of'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId
+  isLoftSessionId,
+  type LoftSessionId
 } from '../../shared/agent-session/identity/loft-session-address'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { createCanonicalLoftSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   resolveLineageRunningSession,
   type AgentSessionRecordReader,
@@ -183,7 +183,7 @@ function botChatBaseChatOfRow(
   const root = store.getRecord(row.id)
   const reach = {
     running: () => running,
-    addressable: (id: OrcaSessionId) => Boolean(addressableSessionParty(id, parties))
+    addressable: (id: LoftSessionId) => Boolean(addressableSessionParty(id, parties))
   }
   const closed = root ? structuredSessionMailReachWith(reach, store, root).kind === 'ended' : false
   // Only the owner's Home is the Home row here; a teammate's lists by its own name until a viewer's
@@ -219,8 +219,8 @@ export function buildBotChatBase(
   inputs: BotChatInputs,
   records: readonly AgentSessionConversationView[]
 ): BotChatBaseBuild {
-  const root = store ? createCanonicalOrcaSessionResolver(store) : (id: string) => id
-  const rootOf = (id: string): string => (isOrcaSessionId(id) ? root(id) : id)
+  const root = store ? createCanonicalLoftSessionResolver(store) : (id: string) => id
+  const rootOf = (id: string): string => (isLoftSessionId(id) ? root(id) : id)
   const homeRoots = botHomeRoots(inputs.bot, rootOf)
   const originBySessionId = new Map<
     string,
@@ -263,7 +263,7 @@ export function buildBotChatBase(
     const parties = readSessionParties(
       ctx.db,
       rows.flatMap(({ row, running }) =>
-        running.kind === 'here' && isOrcaSessionId(running.sessionId) ? [row.id] : []
+        running.kind === 'here' && isLoftSessionId(running.sessionId) ? [row.id] : []
       )
     )
     for (const { record, row, running } of rows) {
@@ -311,7 +311,7 @@ export function buildBotChatBase(
         : null
   }
   const placement = new BotDispatchPlacement(chatOfSession, chatOfPaneKey, {
-    orcaSessionIds: sessionIds,
+    loftSessionIds: sessionIds,
     paneKeys: [
       ...sessionByPaneKey.keys(),
       ...inputs.runs.flatMap((run) => (run.terminalPaneKey ? [run.terminalPaneKey] : []))

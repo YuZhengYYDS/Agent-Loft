@@ -20,7 +20,7 @@ import type { NativeChatBlock, NativeChatRole } from '../../native-chat/native-c
 import type { AgentMessageSource } from './agent-session-message-source'
 import type { AgentSessionExecutionOptions } from '../options/protocol/agent-session-execution-options'
 import type { StructuredAgentSessionTargetSelection } from '../requests/structured-agent-session-send-mutation'
-import type { AgentJournalOrcaCardItem } from '../../agent-journal-loft-card-items'
+import type { AgentJournalLoftCardItem } from '../../agent-journal-loft-card-items'
 export type {
   AgentJournalAgentHandoffItem,
   AgentJournalAgentStartItem
@@ -310,7 +310,7 @@ export type AgentJournalStatusItem =
 export type AgentJournalTurnItem = { kind: 'turn' } & AgentJournalTurnLifecycle
 
 export type AgentJournalItemBody =
-  | AgentJournalOrcaCardItem
+  | AgentJournalLoftCardItem
   | AgentJournalMessageItem
   | AgentJournalToolCallItem
   | AgentJournalDiffItem

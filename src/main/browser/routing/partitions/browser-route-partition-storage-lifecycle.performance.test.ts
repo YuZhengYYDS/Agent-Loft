@@ -30,13 +30,13 @@ function deferred<T = void>() {
 }
 
 const IDENTITY = {
-  orcaProfileId: 'orca-profile-1',
+  loftProfileId: 'orca-profile-1',
   browserProfileId: 'default',
   authorityConnectionIdentity: 'conn-1',
   executionHostIdentity: 'host-1'
 }
 const STORAGE_SCOPE = deriveBrowserRoutePartitionStorageScope({
-  orcaProfileId: 'orca-profile-1',
+  loftProfileId: 'orca-profile-1',
   environmentId: 'env-1'
 })
 const PROXY = { host: '127.0.0.1' as const, port: 41001 }

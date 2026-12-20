@@ -24,20 +24,20 @@ const BLOCK_START = '<!-- orca:begin -->'
 const BLOCK_END = '<!-- orca:end -->'
 
 /** Orca's own file is replaced whole; a file the user wrote keeps their text and gets Orca's block. */
-function withOrcaText(existing: string | null, rawText: string, agentName: string): string {
+function withLoftText(existing: string | null, rawText: string, agentName: string): string {
   const text = rawText.replace(/<!--\s*orca:(begin|end)\s*-->/g, '')
   if (existing === null || existing.startsWith(header(agentName))) {
     return `${header(agentName)}\n\n${text}\n`
   }
   const block = `${BLOCK_START}\n${text}\n${BLOCK_END}`
-  const range = orcaBlockRange(existing)
+  const range = loftBlockRange(existing)
   if (range) {
     return existing.slice(0, range.start) + block + existing.slice(range.end)
   }
   return `${existing.trimEnd()}\n\n${block}\n`
 }
 
-function orcaBlockRange(existing: string): { start: number; end: number } | null {
+function loftBlockRange(existing: string): { start: number; end: number } | null {
   // Only markers alone on their lines count, so text that quotes them is left alone; the last
   // pair wins, so a stray one the user wrote earlier cannot swallow their text.
   const marks = [...existing.matchAll(/^<!-- orca:(begin|end) -->\r?$/gm)]
@@ -77,7 +77,7 @@ export async function writeFolderContextFile(
       // A link may point outside the folder or into a tracked file, so it is left as the user's.
       return info.isSymbolicLink() ? undefined : readUtf8(target).catch(() => undefined)
     },
-    (existing) => withOrcaText(existing, text, agentName)
+    (existing) => withLoftText(existing, text, agentName)
   )
 }
 
@@ -96,18 +96,18 @@ export async function removeFolderContextFile(
       const info = await lstat(target).catch(() => null)
       return info?.isFile() ? readUtf8(target).catch(() => undefined) : undefined
     },
-    (existing) => (existing === null ? undefined : withoutOrcaText(existing, agentName))
+    (existing) => (existing === null ? undefined : withoutLoftText(existing, agentName))
   )
 }
 
 /** Orca's own file goes whole (null). From a file the user wrote only Orca's block goes, with the
  *  line break after it and the one blank line Orca put before it, so the user's bytes stay; with no
  *  block there is nothing to do (undefined). */
-function withoutOrcaText(existing: string, agentName: string): string | null | undefined {
+function withoutLoftText(existing: string, agentName: string): string | null | undefined {
   if (existing.startsWith(header(agentName))) {
     return null
   }
-  const range = orcaBlockRange(existing)
+  const range = loftBlockRange(existing)
   if (!range) {
     return undefined
   }

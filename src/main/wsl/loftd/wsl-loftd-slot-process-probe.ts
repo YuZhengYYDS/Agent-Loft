@@ -1,19 +1,19 @@
 /** Whether any process runs from an orcad slot: its server, or a terminal daemon a candidate spawned there, which outlives the candidate's stop. */
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { posixProcessArgsShellFunction } from '../../managed-server/install/loftd-remote-host-support'
-import { isOrcadInstallDirLive } from '../../managed-server/install/loftd-remote-gc'
+import { isLoftdInstallDirLive } from '../../managed-server/install/loftd-remote-gc'
 import {
   execCommand,
   isUnconfirmedSshCommandTermination
 } from '../../ssh/remote-exec/remote-exec-command'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadSlotOptions } from '../../managed-server/activation/loftd-recovery-slot'
+import type { LoftdSlotOptions } from '../../managed-server/activation/loftd-recovery-slot'
 
 // Every shell running this probe carries it in argv, so the probe never counts itself.
 const PROBE_MARKER = '__ORCA_SLOT_PROCESS_PROBE__'
 
 /** Prints LIVE, DEAD or UNKNOWN; anything unreadable is UNKNOWN. */
-export function wslOrcadSlotProcessProbeCommand(
+export function wslLoftdSlotProcessProbeCommand(
   host: RemoteHostPlatform,
   slotDir: string,
   userDataDir: string
@@ -44,17 +44,17 @@ export function wslOrcadSlotProcessProbeCommand(
 }
 
 /** True unless both the server's pid file and a process scan prove nothing runs from the slot. */
-export async function isWslOrcadSlotInUse(
-  slot: OrcadSlotOptions,
+export async function isWslLoftdSlotInUse(
+  slot: LoftdSlotOptions,
   slotDir: string
 ): Promise<boolean> {
-  if (await isOrcadInstallDirLive(slot, slotDir)) {
+  if (await isLoftdInstallDirLive(slot, slotDir)) {
     return true
   }
   try {
     const answer = await execCommand(
       slot.conn,
-      wslOrcadSlotProcessProbeCommand(slot.host, slotDir, slot.userDataDir),
+      wslLoftdSlotProcessProbeCommand(slot.host, slotDir, slot.userDataDir),
       { wrapCommand: true, signal: slot.signal }
     )
     return answer.trim().split('\n').at(-1)?.trim() !== 'DEAD'

@@ -1,5 +1,5 @@
 import type { BrowserWindow } from 'electron'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { PtyRendererDelivery } from '../ipc/pty/session'
 import { fullAppWindows, onAppWindowsChanged } from './app-window-registry'
 import { createRuntimeRendererNotificationSender } from './renderer-relays/runtime-renderer-notification-sender'
@@ -21,13 +21,13 @@ export type RuntimeTrackedWindowSet = {
   removeMainWindow: (windowId: number) => void
 }
 
-const trackedWindowSetsByRuntime = new WeakMap<OrcaRuntimeService, RuntimeTrackedWindowSet>()
+const trackedWindowSetsByRuntime = new WeakMap<LoftRuntimeService, RuntimeTrackedWindowSet>()
 
 /**
  * Returns the single per-runtime tracked full-window set so re-creating the main window
  * (e.g. macOS activate while pop-outs stay open) never re-attaches listeners to surviving windows.
  */
-export function getRuntimeTrackedWindowSet(runtime: OrcaRuntimeService): RuntimeTrackedWindowSet {
+export function getRuntimeTrackedWindowSet(runtime: LoftRuntimeService): RuntimeTrackedWindowSet {
   const existing = trackedWindowSetsByRuntime.get(runtime)
   if (existing) {
     return existing

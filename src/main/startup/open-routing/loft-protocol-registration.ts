@@ -5,7 +5,7 @@ import type { App } from 'electron'
  * Info.plist and Linux packages from the desktop entry. Only packaged desktop launches register,
  * so dev, test and serve runs never take over the machine's handler.
  */
-export function registerOrcaProtocolClient(
+export function registerLoftProtocolClient(
   app: Pick<App, 'isPackaged' | 'isDefaultProtocolClient' | 'setAsDefaultProtocolClient'>,
   options: { platform: NodeJS.Platform; desktopLaunch: boolean }
 ): boolean {

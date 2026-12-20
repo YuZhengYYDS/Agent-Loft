@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId
+  isLoftSessionId,
+  type LoftSessionId
 } from '../../../../shared/agent-session/identity/loft-session-address'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import {
@@ -14,7 +14,7 @@ import { formerlyOwnedResourceIdSql } from '../db/worker-terminal/worker-termina
 
 const nullable = lazyZodSchema(() => z.string().nullable())
 const sessionId = lazyZodSchema(() =>
-  z.custom<OrcaSessionId>((value) => typeof value === 'string' && isOrcaSessionId(value))
+  z.custom<LoftSessionId>((value) => typeof value === 'string' && isLoftSessionId(value))
 )
 const Run = lazyZodSchema(() =>
   z.object({

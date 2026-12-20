@@ -1,26 +1,26 @@
-import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
-import type { OrcadOptions } from '../serve-startup/loftd-start-contract'
-import { orcadCandidateUncommitted } from '../host-lifecycle/loftd-supervisor-channel'
-import { resolveOrcadWebClientRoot } from '../serve-startup/loftd-command-arguments'
+import { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftdOptions } from '../serve-startup/loftd-start-contract'
+import { loftdCandidateUncommitted } from '../host-lifecycle/loftd-supervisor-channel'
+import { resolveLoftdWebClientRoot } from '../serve-startup/loftd-command-arguments'
 import {
   clearDesktopRuntimeFallbackPort,
-  orcadWsPortOptions
+  loftdWsPortOptions
 } from '../serve-startup/loftd-ws-port-policy'
 
-export function createOrcadRuntimeRpcServer(
-  runtime: OrcaRuntimeService,
+export function createLoftdRuntimeRpcServer(
+  runtime: LoftRuntimeService,
   userDataPath: string,
-  options: OrcadOptions,
+  options: LoftdOptions,
   bindHost: string,
   onRemoteRuntimeClientReady?: () => void
-): OrcaRuntimeRpcServer {
+): LoftRuntimeRpcServer {
   clearDesktopRuntimeFallbackPort(userDataPath)
-  return new OrcaRuntimeRpcServer({
+  return new LoftRuntimeRpcServer({
     runtime,
     userDataPath,
     enableWebSocket: true,
-    fenceUntilCommitted: orcadCandidateUncommitted(),
+    fenceUntilCommitted: loftdCandidateUncommitted(),
     // Pin operator exposure across restarts; pairing must not silently widen a loopback bind.
     pinnedBindHost: bindHost,
     onRemoteRuntimeClientReady: onRemoteRuntimeClientReady && {
@@ -32,7 +32,7 @@ export function createOrcadRuntimeRpcServer(
       refusePublic: options.refusePublic === true,
       pairingAddress: options.pairingAddress ?? null
     },
-    webClientRoot: resolveOrcadWebClientRoot(options.webClientRoot),
-    ...orcadWsPortOptions(options.port)
+    webClientRoot: resolveLoftdWebClientRoot(options.webClientRoot),
+    ...loftdWsPortOptions(options.port)
   })
 }

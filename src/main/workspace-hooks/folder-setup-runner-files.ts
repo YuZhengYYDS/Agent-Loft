@@ -36,8 +36,8 @@ export function newFolderSetupRunnerPath(
 }
 
 /** A folder may itself be a Git checkout; keep its runners out of `git status` without editing its files. */
-export async function ignoreFolderSetupRunners(orcaDirFsPath: string): Promise<void> {
-  await writeFile(join(orcaDirFsPath, '.gitignore'), 'setup-runner-*\n.gitignore\n', {
+export async function ignoreFolderSetupRunners(loftDirFsPath: string): Promise<void> {
+  await writeFile(join(loftDirFsPath, '.gitignore'), 'setup-runner-*\n.gitignore\n', {
     flag: 'wx'
   }).catch(() => undefined)
 }

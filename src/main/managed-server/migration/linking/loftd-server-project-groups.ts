@@ -1,11 +1,11 @@
 import { isRepoOnCatalogHost } from '../../../../shared/execution-host/execution-host'
-import type { OrcadMigrationCatalogPayload } from '../../../../shared/loftd-migration/loftd-migration-manifest'
-import type { OrcadServerFolderCatalog } from './loftd-server-folder-workspaces'
+import type { LoftdMigrationCatalogPayload } from '../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdServerFolderCatalog } from './loftd-server-folder-workspaces'
 
 /** Same-id groups match only on the server's own host, even when empty. */
 export function projectGroupsHeldByServer(
   incoming: readonly { id: string }[],
-  server: Pick<OrcadServerFolderCatalog, 'projectGroups'>
+  server: Pick<LoftdServerFolderCatalog, 'projectGroups'>
 ): string[] {
   const local = new Set(server.projectGroups.filter(isRepoOnCatalogHost).map((group) => group.id))
   return incoming.filter((group) => local.has(group.id)).map((group) => group.id)
@@ -20,12 +20,12 @@ type ServerRow = {
 /** Prefer server-owned groups over retained copies. Without a group catalog, infer from server rows/ancestors but retain ancestors needed by moving rows: the server may lack them. */
 export function serverHeldProjectGroups(
   payload: Pick<
-    OrcadMigrationCatalogPayload,
+    LoftdMigrationCatalogPayload,
     'repositories' | 'folderWorkspaces' | 'projectGroups'
   >,
   linked: { repositoryIds: ReadonlySet<string>; folderWorkspaceIds: ReadonlySet<string> },
   server: readonly ServerRow[],
-  serverGroups: Pick<OrcadServerFolderCatalog, 'projectGroups'> | undefined
+  serverGroups: Pick<LoftdServerFolderCatalog, 'projectGroups'> | undefined
 ): string[] {
   if (serverGroups) {
     return projectGroupsHeldByServer(payload.projectGroups, serverGroups)

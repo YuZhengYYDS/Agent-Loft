@@ -1,23 +1,23 @@
 // Settings › Orca Account with a server picked: the account that server runs as, and its sign-in.
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-loft-account'
+import { useBotHostLoftAccount, useBotHostLoftAccountSettled } from '@/lib/bot-host-loft-account'
 import { useHostBots } from '@/lib/bot-catalog'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { BotHostSignInControl } from '../../../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../../../bots/use-bot-host-label'
 import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { isWslHostRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { OrcaAccountServerStatus } from '../../../../../../shared/loft-account-server-sign-in'
-import { accountStatusCopy, OrcaAccountHeader } from './LoftAccountSettingsPane'
+import type { LoftAccountServerStatus } from '../../../../../../shared/loft-account-server-sign-in'
+import { accountStatusCopy, LoftAccountHeader } from './LoftAccountSettingsPane'
 
 const PROFILE_STATE = {
   'signed-in': 'connected',
   'signed-out': 'local',
   'reconnect-required': 'reconnect-required',
   unconfigured: 'unconfigured'
-} as const satisfies Record<OrcaAccountServerStatus['state'], string>
+} as const satisfies Record<LoftAccountServerStatus['state'], string>
 
-export function ServerOrcaAccountPane({
+export function ServerLoftAccountPane({
   environmentId
 }: {
   environmentId: string
@@ -35,8 +35,8 @@ export function ServerOrcaAccountPane({
   const wslConnecting = wslState === 'connecting' || wslState === 'reconnecting'
   // E9: never wake a stopped WSL distro just to inspect its account status or bots.
   const canRead = !isWslHost || wslReady
-  const account = useBotHostOrcaAccount(hostId, canRead)
-  const settled = useBotHostOrcaAccountSettled(hostId)
+  const account = useBotHostLoftAccount(hostId, canRead)
+  const settled = useBotHostLoftAccountSettled(hostId)
   // Remote servers open sign-in in a bot workspace; managed WSL hosts use this computer's browser.
   const hasBots = useHostBots(hostId, canRead && !isWslHost).length > 0
   const cantSave =
@@ -73,7 +73,7 @@ export function ServerOrcaAccountPane({
     (account?.state === 'signed-out' || account?.state === 'reconnect-required')
   return (
     <div className="space-y-6">
-      <OrcaAccountHeader
+      <LoftAccountHeader
         name={canRead ? account?.displayName : undefined}
         connected={canRead && account?.state === 'signed-in'}
         line={line}
@@ -99,7 +99,7 @@ export function ServerOrcaAccountPane({
             )}
           </p>
         ) : null}
-      </OrcaAccountHeader>
+      </LoftAccountHeader>
     </div>
   )
 }

@@ -13,7 +13,7 @@ import {
 import { refreshCleanupMappedDrives } from './cleanup-mapped-drive-refresh'
 import {
   sweepNativeChatsWithTelemetry,
-  type OrcaChatDeletionObserver
+  type LoftChatDeletionObserver
 } from './deleted-workspace-native-chats'
 import type { ChatHistoryCleanupTelemetry } from '../../../telemetry/deleted-chats-telemetry'
 import {
@@ -39,13 +39,13 @@ import {
 export type { ChatHistorySweepKeptCounts, ChatHistorySweepResult, ChatHistorySweepSummary }
 export type ChatHistorySweepParts = {
   transcripts: ChatHistorySweepResult
-  orcaChats: ChatHistorySweepResult
+  loftChats: ChatHistorySweepResult
   resumeAfter?: string
   notScanned?: true
   telemetry?: ChatHistoryCleanupTelemetry
 }
 export type ChatHistorySweepOptions = Pick<ChatHistorySweepDeps, 'resumeAfter' | 'budgetEndsAt'> & {
-  orcaChatDeletion?: OrcaChatDeletionObserver
+  loftChatDeletion?: LoftChatDeletionObserver
 }
 export type ChatHistoryTarget = Pick<AiVaultSession, 'agent' | 'filePath'>
 
@@ -65,7 +65,7 @@ export type ChatHistorySweepDeps = {
     shouldForget: (chat: AgentSessionRecord) => Promise<boolean>
   ) => Promise<ChatHistorySweepResult>
   isEnabled: () => boolean
-  isOrcaChatsEnabled?: () => boolean
+  isLoftChatsEnabled?: () => boolean
   codexKept?: CodexRolloutDeleteKeptCounts
   prepareTargets?: (targets: readonly ChatHistoryTarget[]) => Promise<void>
   onSummary?: (summary: ChatHistorySweepSummary) => void
@@ -106,12 +106,12 @@ export async function sweepDeletedWorkspaceChatHistory(
     return deps.resumeAfter
       ? {
           transcripts: result,
-          orcaChats: result,
+          loftChats: result,
           resumeAfter: deps.resumeAfter,
           notScanned: true,
           telemetry
         }
-      : { transcripts: result, orcaChats: result, notScanned: true, telemetry }
+      : { transcripts: result, loftChats: result, notScanned: true, telemetry }
   }
   const parents = await readWorkspaceParents(deps.store, listed, deps.signal, deps.botsRoot)
   if (parents.ids.size === 0) {
@@ -120,7 +120,7 @@ export async function sweepDeletedWorkspaceChatHistory(
     }
     return {
       transcripts: result,
-      orcaChats: result,
+      loftChats: result,
       notScanned: true,
       telemetry: emptyCleanupTelemetry('skipped_no_nested_parents')
     }
@@ -135,7 +135,7 @@ export async function sweepDeletedWorkspaceChatHistory(
   })
   let outOfScope = nativePass.outOfScope
   const agents = {
-    orcaChats: nativePass.totals,
+    loftChats: nativePass.totals,
     claude: emptyAgentTotals(),
     codex: emptyAgentTotals(),
     otherAgents: emptyAgentTotals()
@@ -237,6 +237,6 @@ export async function sweepDeletedWorkspaceChatHistory(
     codexKept: deps.codexKept
   })
   return transcripts.resumeAfter
-    ? { transcripts, orcaChats: nativePass.result, resumeAfter: transcripts.resumeAfter, telemetry }
-    : { transcripts, orcaChats: nativePass.result, telemetry }
+    ? { transcripts, loftChats: nativePass.result, resumeAfter: transcripts.resumeAfter, telemetry }
+    : { transcripts, loftChats: nativePass.result, telemetry }
 }

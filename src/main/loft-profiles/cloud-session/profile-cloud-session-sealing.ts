@@ -4,7 +4,7 @@ import {
   type SecretStore
 } from '../../../shared/secure-storage/secret-store'
 
-export class OrcaCloudSessionStorageRefusedError extends Error {
+export class LoftCloudSessionStorageRefusedError extends Error {
   constructor(reason: string) {
     super(`Orca can't save your sign-in on this host: ${reason}`)
     this.name = 'OrcaCloudSessionStorageRefusedError'

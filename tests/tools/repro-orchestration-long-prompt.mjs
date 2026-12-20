@@ -90,7 +90,7 @@ function parseCliJson(output) {
   return JSON.parse(text)
 }
 
-async function callOrca(cli, args, options = {}) {
+async function callLoft(cli, args, options = {}) {
   const result = await runCommand(cli, [...args, '--json'], options)
   const parsed = parseCliJson(result.stdout)
   if (parsed.ok === false) {
@@ -150,7 +150,7 @@ async function tryCloseTerminal(cli, handle, cwd) {
     return
   }
   try {
-    await callOrca(cli, ['terminal', 'close', '--terminal', handle], { cwd })
+    await callLoft(cli, ['terminal', 'close', '--terminal', handle], { cwd })
   } catch {
     // Best-effort cleanup; the report is more useful than a close failure.
   }
@@ -174,9 +174,9 @@ async function parentMain() {
   const workerReportPath = path.join(tempDir, 'worker-report.json')
 
   console.log(`runtime: ${cli} status`)
-  await callOrca(cli, ['status'], { cwd })
+  await callLoft(cli, ['status'], { cwd })
 
-  const coordinator = await callOrca(
+  const coordinator = await callLoft(
     cli,
     [
       'terminal',
@@ -210,7 +210,7 @@ async function parentMain() {
     '--timeout-ms',
     String(timeoutMs)
   ].join(' ')
-  const worker = await callOrca(
+  const worker = await callLoft(
     cli,
     [
       'terminal',
@@ -231,7 +231,7 @@ async function parentMain() {
 
   let taskId = null
   try {
-    await callOrca(
+    await callLoft(
       cli,
       [
         'terminal',
@@ -245,7 +245,7 @@ async function parentMain() {
       ],
       { cwd }
     )
-    const task = await callOrca(
+    const task = await callLoft(
       cli,
       [
         'orchestration',
@@ -264,7 +264,7 @@ async function parentMain() {
       throw new Error('Could not create orchestration task')
     }
 
-    const dispatch = await callOrca(
+    const dispatch = await callLoft(
       cli,
       [
         'orchestration',
@@ -393,7 +393,7 @@ async function fakeWorkerMain() {
       return { attempted: false, reason: 'missing-dispatch-identifiers' }
     }
     try {
-      await callOrca(cli, [
+      await callLoft(cli, [
         'orchestration',
         'send',
         '--type',

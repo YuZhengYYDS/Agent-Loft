@@ -2,8 +2,8 @@
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import type { Automation } from '../../shared/automations/automation-definition'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionId
+  formatLoftSessionAddress,
+  type LoftSessionId
 } from '../../shared/agent-session/identity/loft-session-address'
 import { scopedCrewChange } from '../runtime/orchestration/crew/crew-changes'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
@@ -42,7 +42,7 @@ export const clipTitle = (s: string | null | undefined, max = 80) => {
 export function unbindFinishedRuns(
   db: OrchestrationDb,
   ids: readonly string[],
-  from: readonly OrcaSessionId[]
+  from: readonly LoftSessionId[]
 ): void {
   if (!ids.length || !from.length) {
     return
@@ -90,13 +90,13 @@ export function sideChatOwesNoRunsOrAutomations(
   db: OrchestrationDb | null,
   automations: readonly Automation[],
   botId: string,
-  fromIds: readonly OrcaSessionId[],
+  fromIds: readonly LoftSessionId[],
   matchIds: ReadonlySet<string>
 ): boolean {
   if (db) {
     const directStmt = db.db.prepare(DIRECT_CHAT_DEBT_SQL)
     for (const id of fromIds) {
-      if (directStmt.get(formatOrcaSessionAddress(id))) {
+      if (directStmt.get(formatLoftSessionAddress(id))) {
         return false
       }
     }
@@ -109,7 +109,7 @@ export function sideChatOwesNoRunsOrAutomations(
 
 export function readSideChatRuns(
   db: OrchestrationDb | null,
-  from: readonly OrcaSessionId[],
+  from: readonly LoftSessionId[],
   includeWorkers = true
 ): SideChatRuns {
   if (!db) {
@@ -117,9 +117,9 @@ export function readSideChatRuns(
   }
   const bound = [
     ...new Set(
-      from.flatMap((orcaSessionId) =>
+      from.flatMap((loftSessionId) =>
         db
-          .runsBoundToCoordinator({ orcaSessionId, paneKey: null, terminalHandle: null })
+          .runsBoundToCoordinator({ loftSessionId, paneKey: null, terminalHandle: null })
           .map((r) => r.id)
       )
     )

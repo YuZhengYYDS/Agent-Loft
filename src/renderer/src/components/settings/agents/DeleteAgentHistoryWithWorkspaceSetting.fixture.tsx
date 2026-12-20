@@ -83,7 +83,7 @@ export const codexHistorySizeTooltip = defineFixture({
   }
 })
 
-export const orcaChatHistorySizeTooltip = defineFixture({
+export const loftChatHistorySizeTooltip = defineFixture({
   width: 640,
   store: { settings },
   setup: mockHistorySizes,

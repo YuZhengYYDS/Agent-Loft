@@ -3,7 +3,7 @@ import { evaluateManagedAuthGate } from './loft-managed-auth-gate'
 import {
   DEFAULT_MANAGED_OFFLINE_GRACE_HOURS,
   parseRawManagedPolicy,
-  type OrcaManagedPolicyLoadState
+  type LoftManagedPolicyLoadState
 } from './loft-managed-policy'
 
 describe('parseRawManagedPolicy', () => {
@@ -128,7 +128,7 @@ describe('parseRawManagedPolicy', () => {
 })
 
 describe('evaluateManagedAuthGate', () => {
-  const activePolicy: OrcaManagedPolicyLoadState = {
+  const activePolicy: LoftManagedPolicyLoadState = {
     status: 'active',
     policy: {
       requireSignIn: true,

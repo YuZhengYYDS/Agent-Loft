@@ -3,15 +3,15 @@
 import { fork, spawnSync } from 'node:child_process'
 import { build } from 'esbuild'
 import {
-  buildOrcadEntry,
-  buildOrcadCli,
-  buildOrcadLauncher,
-  ORCAD_SERVER_BUILD_TARGET,
-  ORCAD_BUNDLE_PLUGINS,
-  ORCAD_EXTERNAL_MODULES,
-  ORCAD_CHILD_ENTRY_POINTS,
-  ORCAD_COMMONJS_MODULE_OPTIONS,
-  orcadChildOutputFilename
+  buildLoftdEntry,
+  buildLoftdCli,
+  buildLoftdLauncher,
+  LOFTD_SERVER_BUILD_TARGET,
+  LOFTD_BUNDLE_PLUGINS,
+  LOFTD_EXTERNAL_MODULES,
+  LOFTD_CHILD_ENTRY_POINTS,
+  LOFTD_COMMONJS_MODULE_OPTIONS,
+  loftdChildOutputFilename
 } from './loftd-entry-build.mjs'
 import { createRequire } from 'node:module'
 import {
@@ -32,33 +32,33 @@ import { smokeProfileStateWorkers } from './profile-state-worker-smoke.mjs'
 import { smokeForeignSqliteReaderWorker } from './foreign-sqlite-reader-worker-smoke.mjs'
 import { smokeSessionScannerService } from './session-scanner-service-smoke.mjs'
 import { materializeWatcherPackage } from './loftd-watcher-package.mjs'
-import { stageOrcadWindowsProcessTree } from './loftd-windows-process-tree.mjs'
-import { stageOrcadWindowsCliLauncher } from './loftd-windows-cli-launcher.mjs'
-import { stageOrcadWindowsSecurity } from './loftd-windows-security.mjs'
-import { stageOrcadWindowsRegistry } from './loftd-windows-registry.mjs'
-import { stageOrcadMobileWebBundle } from './loftd-mobile-web-bundle.mjs'
+import { stageLoftdWindowsProcessTree } from './loftd-windows-process-tree.mjs'
+import { stageLoftdWindowsCliLauncher } from './loftd-windows-cli-launcher.mjs'
+import { stageLoftdWindowsSecurity } from './loftd-windows-security.mjs'
+import { stageLoftdWindowsRegistry } from './loftd-windows-registry.mjs'
+import { stageLoftdMobileWebBundle } from './loftd-mobile-web-bundle.mjs'
 import {
-  ORCAD_EMOJI_SHORTCODE_DATASET,
+  LOFTD_EMOJI_SHORTCODE_DATASET,
   ORCAD_CLI_ENTRY_FILENAME,
-  ORCAD_CLI_PACKAGE_FILENAME,
-  ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS,
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
+  LOFTD_CLI_PACKAGE_FILENAME,
+  LOFTD_COMPUTER_USE_RUNTIME_ARTIFACTS,
+  LOFTD_LAUNCHER_FILENAME,
+  LOFTD_SERVER_ENTRY_FILENAME,
   ORCAD_NODE_PTY_DIR,
-  ORCAD_NODE_PTY_JS_ARTIFACTS,
+  LOFTD_NODE_PTY_JS_ARTIFACTS,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_PARCEL_WATCHER_ENTRY,
-  ORCAD_PARCEL_WATCHER_NATIVE,
-  ORCAD_PROVIDER_EXEC_FILENAME,
-  ORCAD_PROVIDER_EXEC_SLOT_FILE,
-  ORCAD_TERMINAL_HOST_FILENAME,
-  ORCAD_TERMINAL_HOST_SLOT_FILE,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_VERSION_FILENAME,
-  orcadNodePtySlotFiles,
-  orcadRipgrepArtifact
+  LOFTD_PARCEL_WATCHER_ENTRY,
+  LOFTD_PARCEL_WATCHER_NATIVE,
+  LOFTD_PROVIDER_EXEC_FILENAME,
+  LOFTD_PROVIDER_EXEC_SLOT_FILE,
+  LOFTD_TERMINAL_HOST_FILENAME,
+  LOFTD_TERMINAL_HOST_SLOT_FILE,
+  LOFTD_SERVER_TARGET_FILENAME,
+  LOFTD_VERSION_FILENAME,
+  loftdNodePtySlotFiles,
+  loftdRipgrepArtifact
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
-import { computeOrcadFullVersion } from './loftd-artifact-version.mjs'
+import { computeLoftdFullVersion } from './loftd-artifact-version.mjs'
 import {
   NODE_RUNTIME_ASSETS,
   NODE_RUNTIME_PIN
@@ -70,7 +70,7 @@ import {
 } from '../prebuilds/loftd-prebuild-slot-contents.mjs'
 import {
   agentBrowserDependencyBinaryPath,
-  orcadAgentBrowserNativeName
+  loftdAgentBrowserNativeName
 } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-agent-browser-name.ts'
 import { runProcessSync } from '@agent-loft/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
@@ -84,11 +84,11 @@ const OUT_DIR = process.env.ORCAD_OUT_DIR
   : join(ROOT, 'out', 'orcad')
 // Ship fork/worker entries beside orcad.js: remote deployments have no desktop out/main fallback, and a missing daemon loses terminals on restart.
 const childOutFile = (role) =>
-  join(OUT_DIR, orcadChildOutputFilename(ORCAD_CHILD_ENTRY_POINTS[role]))
+  join(OUT_DIR, loftdChildOutputFilename(LOFTD_CHILD_ENTRY_POINTS[role]))
 const WATCHER_OUT_FILE = childOutFile('watcher')
 const DAEMON_OUT_FILE = childOutFile('daemon')
-const OUT_FILE = join(OUT_DIR, ORCAD_LAUNCHER_FILENAME)
-const SERVER_OUT_FILE = join(OUT_DIR, ORCAD_SERVER_ENTRY_FILENAME)
+const OUT_FILE = join(OUT_DIR, LOFTD_LAUNCHER_FILENAME)
+const SERVER_OUT_FILE = join(OUT_DIR, LOFTD_SERVER_ENTRY_FILENAME)
 const BUILD_TARGET = process.env.ORCAD_BUILD_TARGET
 if (!BUILD_TARGET) {
   throw new Error('ORCAD_BUILD_TARGET is required; run `pnpm build:orcad`')
@@ -106,7 +106,7 @@ if (!PREBUILDS_DIR) {
   throw new Error('ORCAD_PREBUILDS_DIR is required; run `pnpm build:orcad`')
 }
 const AGENT_BROWSER_LIBC = BUILD_TARGET.endsWith('-musl') ? 'musl' : 'glibc'
-const AGENT_BROWSER_NAME = orcadAgentBrowserNativeName(
+const AGENT_BROWSER_NAME = loftdAgentBrowserNativeName(
   targetPlatform,
   targetArch,
   AGENT_BROWSER_LIBC
@@ -126,7 +126,7 @@ async function stageParcelWatcher(target) {
   const wrapperSource = requireFromWatcher.resolve('@parcel/watcher/wrapper.js')
   mkdirSync(WATCHER_MODULE_DIR, { recursive: true })
   await build({
-    ...ORCAD_COMMONJS_MODULE_OPTIONS,
+    ...LOFTD_COMMONJS_MODULE_OPTIONS,
     stdin: {
       contents:
         `const {createWrapper}=require(${JSON.stringify(wrapperSource)});` +
@@ -136,15 +136,15 @@ async function stageParcelWatcher(target) {
     },
     bundle: true,
     platform: 'node',
-    target: ORCAD_SERVER_BUILD_TARGET,
+    target: LOFTD_SERVER_BUILD_TARGET,
     format: 'cjs',
-    outfile: join(OUT_DIR, ORCAD_PARCEL_WATCHER_ENTRY),
+    outfile: join(OUT_DIR, LOFTD_PARCEL_WATCHER_ENTRY),
     external: ['./watcher.node'],
     minify: true,
     sourcemap: false,
     logLevel: 'error'
   })
-  copyFileSync(nativeSource, join(OUT_DIR, ORCAD_PARCEL_WATCHER_NATIVE))
+  copyFileSync(nativeSource, join(OUT_DIR, LOFTD_PARCEL_WATCHER_NATIVE))
 }
 
 /** node-pty's JS plus only this target's prebuild slot: its addons where node-pty's loader looks,
@@ -155,9 +155,9 @@ function stagePrebuildSlot(target) {
     throw new Error(`[build-orcad] node-pty prebuild for ${target}: ${problems.join('; ')}`)
   }
   const slotFiles = Object.keys(readManifest(PREBUILDS_DIR).slots[target].files).sort()
-  const expected = orcadNodePtySlotFiles(target).sort()
-  const providerExec = targetIsWindows ? [] : [ORCAD_PROVIDER_EXEC_SLOT_FILE]
-  const terminalHost = slotNeedsTerminalHost(target) ? [ORCAD_TERMINAL_HOST_SLOT_FILE] : []
+  const expected = loftdNodePtySlotFiles(target).sort()
+  const providerExec = targetIsWindows ? [] : [LOFTD_PROVIDER_EXEC_SLOT_FILE]
+  const terminalHost = slotNeedsTerminalHost(target) ? [LOFTD_TERMINAL_HOST_SLOT_FILE] : []
   const expectedAll = [...expected, ...providerExec, ...terminalHost].sort()
   if (slotFiles.join('\0') !== expectedAll.join('\0')) {
     throw new Error(
@@ -165,7 +165,7 @@ function stagePrebuildSlot(target) {
     )
   }
   const sourceDir = dirname(createRequire(import.meta.url).resolve('node-pty/package.json'))
-  for (const artifact of ORCAD_NODE_PTY_JS_ARTIFACTS) {
+  for (const artifact of LOFTD_NODE_PTY_JS_ARTIFACTS) {
     const destination = join(OUT_DIR, artifact)
     mkdirSync(dirname(destination), { recursive: true })
     copyFileSync(join(sourceDir, artifact.slice(ORCAD_NODE_PTY_DIR.length + 1)), destination)
@@ -180,13 +180,13 @@ function stagePrebuildSlot(target) {
   }
   // Beside the server entry: the server execs every POSIX provider CLI through it.
   for (const file of providerExec) {
-    const destination = join(OUT_DIR, ...ORCAD_PROVIDER_EXEC_FILENAME.split('/'))
+    const destination = join(OUT_DIR, ...LOFTD_PROVIDER_EXEC_FILENAME.split('/'))
     mkdirSync(dirname(destination), { recursive: true })
     copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
     chmodSync(destination, 0o755)
   }
   for (const file of terminalHost) {
-    const destination = join(OUT_DIR, ...ORCAD_TERMINAL_HOST_FILENAME.split('/'))
+    const destination = join(OUT_DIR, ...LOFTD_TERMINAL_HOST_FILENAME.split('/'))
     mkdirSync(dirname(destination), { recursive: true })
     copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
     chmodSync(destination, 0o755)
@@ -195,7 +195,7 @@ function stagePrebuildSlot(target) {
 
 rmSync(OUT_DIR, { recursive: true, force: true })
 mkdirSync(OUT_DIR, { recursive: true })
-writeFileSync(join(OUT_DIR, ORCAD_SERVER_TARGET_FILENAME), `${BUILD_TARGET}\n`)
+writeFileSync(join(OUT_DIR, LOFTD_SERVER_TARGET_FILENAME), `${BUILD_TARGET}\n`)
 // Outside the artifact list, so the version hash and every deploy ignore it.
 for (const marker of darkBuildMarkers()) {
   writeFileSync(join(OUT_DIR, marker.fileName), marker.text)
@@ -206,14 +206,14 @@ writeFileSync(
 )
 stagePrebuildSlot(BUILD_TARGET)
 await stageParcelWatcher(BUILD_TARGET)
-stageOrcadWindowsProcessTree(ROOT, OUT_DIR, BUILD_TARGET)
-stageOrcadWindowsCliLauncher(ROOT, OUT_DIR, BUILD_TARGET)
-stageOrcadWindowsSecurity(ROOT, OUT_DIR, BUILD_TARGET, undefined, undefined, {
+stageLoftdWindowsProcessTree(ROOT, OUT_DIR, BUILD_TARGET)
+stageLoftdWindowsCliLauncher(ROOT, OUT_DIR, BUILD_TARGET)
+stageLoftdWindowsSecurity(ROOT, OUT_DIR, BUILD_TARGET, undefined, undefined, {
   enabled: process.env.ORCA_REUSE_PREPARED_WINDOWS_SECURITY === 'true',
   runtimePath: nodeRuntimePath
 })
-stageOrcadWindowsRegistry(ROOT, OUT_DIR, BUILD_TARGET)
-const emojiDatasetOutput = join(OUT_DIR, ORCAD_EMOJI_SHORTCODE_DATASET)
+stageLoftdWindowsRegistry(ROOT, OUT_DIR, BUILD_TARGET)
+const emojiDatasetOutput = join(OUT_DIR, LOFTD_EMOJI_SHORTCODE_DATASET)
 mkdirSync(dirname(emojiDatasetOutput), { recursive: true })
 copyFileSync(join(ROOT, 'src/shared/text/emojibase-en-shortcodes.json'), emojiDatasetOutput)
 // The desktop template omits it: ~10 MB per target, and orcad already treats it as optional.
@@ -224,7 +224,7 @@ if (existsSync(AGENT_BROWSER_SOURCE) && process.env.ORCAD_OMIT_AGENT_BROWSER !==
   }
 }
 {
-  const [, ripgrepPlatform, ripgrepName] = orcadRipgrepArtifact(BUILD_TARGET).split('/')
+  const [, ripgrepPlatform, ripgrepName] = loftdRipgrepArtifact(BUILD_TARGET).split('/')
   const outputDir = join(OUT_DIR, 'ripgrep', ripgrepPlatform)
   mkdirSync(outputDir, { recursive: true })
   const outputPath = join(outputDir, ripgrepName)
@@ -242,29 +242,29 @@ cpSync(join(ROOT, 'resources', 'licenses', 'ripgrep'), join(OUT_DIR, 'ripgrep', 
 cpSync(join(ROOT, 'resources', 'native-chat-visuals'), join(OUT_DIR, 'native-chat-visuals'), {
   recursive: true
 })
-for (const artifact of ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
+for (const artifact of LOFTD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(OUT_DIR, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(OUT_DIR, ...artifact.split('/')))
 }
-stageOrcadMobileWebBundle(OUT_DIR)
+stageLoftdMobileWebBundle(OUT_DIR)
 
 // Build children individually to land flat beside orcad.js; multi-entry outdir mirrors source directories and breaks runtime resolution.
 function buildForkedChild(entryPoint, outfile) {
   return build({
-    ...ORCAD_COMMONJS_MODULE_OPTIONS,
+    ...LOFTD_COMMONJS_MODULE_OPTIONS,
     entryPoints: [entryPoint],
     bundle: true,
     platform: 'node',
-    target: ORCAD_SERVER_BUILD_TARGET,
+    target: LOFTD_SERVER_BUILD_TARGET,
     format: 'cjs',
     outfile,
-    external: ORCAD_EXTERNAL_MODULES,
-    plugins: ORCAD_BUNDLE_PLUGINS,
+    external: LOFTD_EXTERNAL_MODULES,
+    plugins: LOFTD_BUNDLE_PLUGINS,
     metafile: true,
     minify: true,
     sourcemap: false,
     define: {
-      ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
+      ...LOFTD_COMMONJS_MODULE_OPTIONS.define,
       'process.env.NODE_ENV': '"production"'
     },
     logLevel: 'error'
@@ -272,13 +272,13 @@ function buildForkedChild(entryPoint, outfile) {
 }
 
 const childResults = await Promise.all(
-  Object.values(ORCAD_CHILD_ENTRY_POINTS).map((entryPoint) =>
-    buildForkedChild(join(ROOT, entryPoint), join(OUT_DIR, orcadChildOutputFilename(entryPoint)))
+  Object.values(LOFTD_CHILD_ENTRY_POINTS).map((entryPoint) =>
+    buildForkedChild(join(ROOT, entryPoint), join(OUT_DIR, loftdChildOutputFilename(entryPoint)))
   )
 )
 
-const result = await buildOrcadEntry(SERVER_OUT_FILE)
-const cliResult = await buildOrcadCli(join(OUT_DIR, ORCAD_CLI_ENTRY_FILENAME))
+const result = await buildLoftdEntry(SERVER_OUT_FILE)
+const cliResult = await buildLoftdCli(join(OUT_DIR, ORCAD_CLI_ENTRY_FILENAME))
 const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 // Why commit: the stamp keys one serve-supervisor snapshot per build.
 const cliPackage = {
@@ -287,8 +287,8 @@ const cliPackage = {
   version: cliVersion,
   commit: resolveBuildSourceCommit()
 }
-writeFileSync(join(OUT_DIR, ORCAD_CLI_PACKAGE_FILENAME), `${JSON.stringify(cliPackage)}\n`)
-const launcherResult = await buildOrcadLauncher(OUT_FILE)
+writeFileSync(join(OUT_DIR, LOFTD_CLI_PACKAGE_FILENAME), `${JSON.stringify(cliPackage)}\n`)
+const launcherResult = await buildLoftdLauncher(OUT_FILE)
 
 const output = Object.values(result.metafile.outputs).find(
   (o) => o.entryPoint === 'src/main/loftd/main.ts'
@@ -436,11 +436,11 @@ for (const { label, smoke } of workerSmokes) {
 
 // Remote install directories key by content hash; version alone would reuse install-complete directories with stale bytes.
 if (process.exitCode !== 1) {
-  const fullVersion = computeOrcadFullVersion(OUT_DIR, {
+  const fullVersion = computeLoftdFullVersion(OUT_DIR, {
     target: BUILD_TARGET,
     agentBrowserFilename: AGENT_BROWSER_NAME
   })
-  writeFileSync(join(OUT_DIR, ORCAD_VERSION_FILENAME), fullVersion)
+  writeFileSync(join(OUT_DIR, LOFTD_VERSION_FILENAME), fullVersion)
   console.log(
     `[build-orcad] ok — ${fullVersion}, ${(output.bytes / 1024 / 1024).toFixed(2)} MB, ${Object.keys(output.inputs).length} modules, zero electron and node:sqlite imports, Node ${NODE_RUNTIME_PIN.version} referenced.`
   )

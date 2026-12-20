@@ -31,7 +31,7 @@ const FROM: AgentMessageSource = {
   kind: 'agent',
   senders: [
     {
-      party: { address: 'term_w', terminalHandle: 'term_w', orcaSessionId: null },
+      party: { address: 'term_w', terminalHandle: 'term_w', loftSessionId: null },
       name: 'Worker',
       agent: 'claude'
     }

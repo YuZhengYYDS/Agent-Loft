@@ -3,52 +3,52 @@ import { UPSTREAM_VERSION } from '../../../shared/loft-build'
 import { randomUUID } from 'node:crypto'
 import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { addManagedOrcadEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
+import { addManagedLoftdEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-loftd-store'
 import {
-  getOrcadSshDeployment,
+  getLoftdSshDeployment,
   redactRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import {
-  ORCAD_MANAGED_REMOTE_PORT,
-  type OrcadManagedDeferral,
-  type OrcadManagedDeployResult
+  LOFTD_MANAGED_REMOTE_PORT,
+  type LoftdManagedDeferral,
+  type LoftdManagedDeployResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
+import { getManagedLoftdFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
-import { materializeOrcadArtifact } from '../../loftd/artifact-slots/loftd-artifact-materializer'
+import { materializeLoftdArtifact } from '../../loftd/artifact-slots/loftd-artifact-materializer'
 import {
-  closeOrcadManagedTunnel,
-  ensureOrcadManagedTunnel,
-  startOrcadManagedTunnel
+  closeLoftdManagedTunnel,
+  ensureLoftdManagedTunnel,
+  startLoftdManagedTunnel
 } from './loftd-managed-tunnel'
-import { recoverInterruptedOrcadActivation } from '../activation/loftd-activation-recovery'
-import { wakeAlreadyActiveOrcad } from './loftd-already-active-wake'
-import { readOrcadActivationRecord } from '../activation/loftd-activation-record-store'
-import { resolveOrcadRemoteContext, type OrcadRemoteContext } from '../install/loftd-remote-context'
-import { deployOrcad } from '../install/loftd-remote-deploy'
+import { recoverInterruptedLoftdActivation } from '../activation/loftd-activation-recovery'
+import { wakeAlreadyActiveLoftd } from './loftd-already-active-wake'
+import { readLoftdActivationRecord } from '../activation/loftd-activation-record-store'
+import { resolveLoftdRemoteContext, type LoftdRemoteContext } from '../install/loftd-remote-context'
+import { deployLoftd } from '../install/loftd-remote-deploy'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
 import {
-  adoptRunningOrcadVersion,
-  type OrcadRunningAdoption
+  adoptRunningLoftdVersion,
+  type LoftdRunningAdoption
 } from '../activation/loftd-running-version-adoption'
 import { readLocalFullVersion } from '../install/remote-versioned-install'
 
-import { ORCAD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/loftd-installed-activation'
-import { pruneManagedOrcadVersions } from './loftd-managed-version-gc'
-import { tunneledOrcadPairingCode } from './loftd-tunneled-pairing'
-import { resolveOrcadMigrationFence } from '../../ssh/migration-source/loftd-migration-source-fence'
+import { LOFTD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/loftd-installed-activation'
+import { pruneManagedLoftdVersions } from './loftd-managed-version-gc'
+import { tunneledLoftdPairingCode } from './loftd-tunneled-pairing'
+import { resolveLoftdMigrationFence } from '../../ssh/migration-source/loftd-migration-source-fence'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { findCollidingEnvironmentName } from '../../../shared/remote-runtime/host-catalog/runtime-environment-name-collision'
-import { deployedOrcadTunnelChecks } from './loftd-managed-tunnel-identity'
+import { deployedLoftdTunnelChecks } from './loftd-managed-tunnel-identity'
 import {
-  isForceableOrcadDeferral,
-  managedOrcadDeployPolicy,
-  managedOrcadSlot,
-  probeManagedOrcadReadiness,
-  requireManagedOrcadInfrastructure
+  isForceableLoftdDeferral,
+  managedLoftdDeployPolicy,
+  managedLoftdSlot,
+  probeManagedLoftdReadiness,
+  requireManagedLoftdInfrastructure
 } from './loftd-managed-runtime-context'
 
-export async function createManagedOrcadEnvironment(
+export async function createManagedLoftdEnvironment(
   userDataPath: string,
   args: {
     name: string
@@ -57,17 +57,17 @@ export async function createManagedOrcadEnvironment(
     signal?: AbortSignal
     migration?: boolean
   }
-): Promise<OrcadManagedDeployResult> {
+): Promise<LoftdManagedDeployResult> {
   return runTargetLifecycle(args.sshTargetId, async () => {
-    const { connectionManager, targetStore, claims } = requireManagedOrcadInfrastructure()
+    const { connectionManager, targetStore, claims } = requireManagedLoftdInfrastructure()
     const environmentId =
-      getManagedOrcadFenceEnvironmentId(targetStore.getTarget(args.sshTargetId)) ?? randomUUID()
+      getManagedLoftdFenceEnvironmentId(targetStore.getTarget(args.sshTargetId)) ?? randomUUID()
     // Duplicate/name checks before an add: a crash-zeroed list (#18766) must read as empty here.
     const environments = await listEnvironments(userDataPath, { recoverBlankStore: true })
     const registered = environments.find((entry) => entry.id === environmentId)
     if (registered) {
       assertRuntimeEnvironmentNotReconciling(registered)
-      if (getOrcadSshDeployment(registered)?.sshTargetId !== args.sshTargetId) {
+      if (getLoftdSshDeployment(registered)?.sshTargetId !== args.sshTargetId) {
         throw new Error('The SSH target is owned by a server that is not deployed on it.')
       }
     }
@@ -85,31 +85,31 @@ export async function createManagedOrcadEnvironment(
     const claimed = claims.claim(args.sshTargetId, environmentId, {
       ...(args.migration ? {} : { deployName: args.name }),
       ownerRecorded:
-        Boolean(args.migration) || Boolean(current?.orcadProvisioning) || Boolean(registered)
+        Boolean(args.migration) || Boolean(current?.loftdProvisioning) || Boolean(registered)
     })
     await claims.flush(args.signal)
     const targetGeneration = claimed.generation
     if (targetGeneration === undefined) {
       throw new Error('The SSH registration for this host’s Agent Loft server has no durable generation.')
     }
-    if (registered && getOrcadSshDeployment(registered)?.sshTargetGeneration !== targetGeneration) {
+    if (registered && getLoftdSshDeployment(registered)?.sshTargetGeneration !== targetGeneration) {
       throw new Error('The saved Agent Loft server for this host has a stale SSH target generation.')
     }
     let environmentRegistered = false
     try {
       const connection = await connectionManager.connect(claimed)
-      let context = await resolveOrcadRemoteContext(claimed, connection, args.signal)
-      const slot = managedOrcadSlot(context, ORCAD_MANAGED_REMOTE_PORT, args.signal)
-      const recovery = await recoverInterruptedOrcadActivation(slot)
+      let context = await resolveLoftdRemoteContext(claimed, connection, args.signal)
+      const slot = managedLoftdSlot(context, LOFTD_MANAGED_REMOTE_PORT, args.signal)
+      const recovery = await recoverInterruptedLoftdActivation(slot)
       if (recovery.outcome === 'pending' || recovery.outcome === 'refused') {
         throw new Error(recovery.reason)
       }
       if (recovery.outcome === 'recovered') {
-        context = { ...context, activationRecord: await readOrcadActivationRecord(slot) }
+        context = { ...context, activationRecord: await readLoftdActivationRecord(slot) }
       }
       if (registered) {
         environmentRegistered = true
-        const current = await ensureOrcadManagedTunnel(userDataPath, registered.id)
+        const current = await ensureLoftdManagedTunnel(userDataPath, registered.id)
         const activeVersion = context.activationRecord.active
         if (!activeVersion) {
           throw new Error('This host’s Agent Loft server has no active runtime version.')
@@ -120,43 +120,43 @@ export async function createManagedOrcadEnvironment(
           activeVersion
         }
       }
-      const localOrcadDir = await materializeOrcadArtifact(context.serverTarget, {
+      const localLoftdDir = await materializeLoftdArtifact(context.serverTarget, {
         signal: args.signal
       })
       // Adopt before upload: only the paired incumbent can count terminals; redeploy would defer.
-      const localVersion = readLocalFullVersion(localOrcadDir)
+      const localVersion = readLocalFullVersion(localLoftdDir)
       const adopted = args.force
         ? null
-        : await adoptRunningOrcadVersion(slot, context.activationRecord, localVersion)
+        : await adoptRunningLoftdVersion(slot, context.activationRecord, localVersion)
       const { active } = context.activationRecord
       if (!adopted && !args.force && active && active !== localVersion) {
         // Wake may observe a peer's changed record; census admission must use that same record.
-        context = { ...context, activationRecord: await readOrcadActivationRecord(slot) }
+        context = { ...context, activationRecord: await readLoftdActivationRecord(slot) }
       }
-      const serving: DeployedOrcad | OrcadManagedDeferral =
+      const serving: DeployedLoftd | LoftdManagedDeferral =
         adopted ??
-        (await deployOwnOrcad(context, { ...slot, conn: connection }, localOrcadDir, args))
+        (await deployOwnLoftd(context, { ...slot, conn: connection }, localLoftdDir, args))
       if ('outcome' in serving) {
         return serving
       }
       // Read the bound port: the preferred port may belong to another host process.
-      const tunnel = deployedOrcadTunnelChecks(serving.readiness, serving.reprobe)
-      const localPort = await startOrcadManagedTunnel(
+      const tunnel = deployedLoftdTunnelChecks(serving.readiness, serving.reprobe)
+      const localPort = await startLoftdManagedTunnel(
         environmentId,
         claimed,
         connection,
         tunnel.remotePort,
-        { ...tunnel, preferredPort: ORCAD_MANAGED_REMOTE_PORT }
+        { ...tunnel, preferredPort: LOFTD_MANAGED_REMOTE_PORT }
       )
-      const environment = await addManagedOrcadEnvironment(userDataPath, {
+      const environment = await addManagedLoftdEnvironment(userDataPath, {
         id: environmentId,
         name: args.name,
-        pairingCode: tunneledOrcadPairingCode(tunnel.readiness(), localPort),
-        orcadDeployment: {
+        pairingCode: tunneledLoftdPairingCode(tunnel.readiness(), localPort),
+        loftdDeployment: {
           sshTargetId: claimed.id,
           sshTargetGeneration: targetGeneration,
           localPort,
-          remotePort: ORCAD_MANAGED_REMOTE_PORT
+          remotePort: LOFTD_MANAGED_REMOTE_PORT
         }
       })
       environmentRegistered = true
@@ -167,41 +167,41 @@ export async function createManagedOrcadEnvironment(
       }
     } finally {
       if (!environmentRegistered) {
-        await closeOrcadManagedTunnel(environmentId).catch(() => undefined)
+        await closeLoftdManagedTunnel(environmentId).catch(() => undefined)
       }
     }
   })
 }
 
-type DeployedOrcad = OrcadRunningAdoption & { created?: true }
+type DeployedLoftd = LoftdRunningAdoption & { created?: true }
 
-async function deployOwnOrcad(
-  context: OrcadRemoteContext<SshTarget>,
-  slot: ReturnType<typeof managedOrcadSlot>,
-  localOrcadDir: string,
+async function deployOwnLoftd(
+  context: LoftdRemoteContext<SshTarget>,
+  slot: ReturnType<typeof managedLoftdSlot>,
+  localLoftdDir: string,
   args: { force?: boolean; signal?: AbortSignal }
-): Promise<DeployedOrcad | OrcadManagedDeferral> {
+): Promise<DeployedLoftd | LoftdManagedDeferral> {
   // Windows can idle out a loopback WSL distro mid-upload; keep it running for this deploy.
   const hold = await holdWslForSshUpgrade(context, args.signal)
   try {
-    return await deployHeldOrcad(context, slot, localOrcadDir, args)
+    return await deployHeldLoftd(context, slot, localLoftdDir, args)
   } finally {
     hold?.release()
   }
 }
 
-async function deployHeldOrcad(
-  context: OrcadRemoteContext<SshTarget>,
-  slot: ReturnType<typeof managedOrcadSlot>,
-  localOrcadDir: string,
+async function deployHeldLoftd(
+  context: LoftdRemoteContext<SshTarget>,
+  slot: ReturnType<typeof managedLoftdSlot>,
+  localLoftdDir: string,
   args: { force?: boolean; signal?: AbortSignal }
-): Promise<DeployedOrcad | OrcadManagedDeferral> {
+): Promise<DeployedLoftd | LoftdManagedDeferral> {
   const appVersion = UPSTREAM_VERSION
-  const deployResult = await deployOrcad({
+  const deployResult = await deployLoftd({
     ...slot,
-    localOrcadDir,
+    localLoftdDir,
     target: context.serverTarget,
-    ...managedOrcadDeployPolicy(context, appVersion, args.force ? 'force' : 'connect'),
+    ...managedLoftdDeployPolicy(context, appVersion, args.force ? 'force' : 'connect'),
     force: args.force,
     appVersion
   })
@@ -212,17 +212,17 @@ async function deployHeldOrcad(
       code: deployResult.code,
       reason: deployResult.reason,
       forceable:
-        isForceableOrcadDeferral(deployResult) ||
-        deployResult.code === ORCAD_ACTIVATION_POLICY_REFUSED_CODE
+        isForceableLoftdDeferral(deployResult) ||
+        deployResult.code === LOFTD_ACTIVATION_POLICY_REFUSED_CODE
     }
   }
   if (deployResult.outcome === 'already-active') {
-    await wakeAlreadyActiveOrcad(slot)
+    await wakeAlreadyActiveLoftd(slot)
   }
   const reprobe = () =>
-    probeManagedOrcadReadiness(context, localOrcadDir, deployResult.fullVersion, args.signal)
+    probeManagedLoftdReadiness(context, localLoftdDir, deployResult.fullVersion, args.signal)
   const readiness = await reprobe()
-  await pruneManagedOrcadVersions({
+  await pruneManagedLoftdVersions({
     slot,
     serverTarget: context.serverTarget,
     activeVersion: deployResult.fullVersion,
@@ -242,7 +242,7 @@ function assertMigrationFence(
   environmentId: string,
   name: string
 ): void {
-  const fence = target ? resolveOrcadMigrationFence(userDataPath, target) : null
+  const fence = target ? resolveLoftdMigrationFence(userDataPath, target) : null
   if (
     fence?.state !== 'fenced' ||
     fence.cutover.destinationEnvironmentId !== environmentId ||

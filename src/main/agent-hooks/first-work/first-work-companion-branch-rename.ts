@@ -20,7 +20,7 @@ export function companionsOnBranch(
 ): TaskFolderMemberCheckout[] {
   return (taskFolder?.members ?? []).filter(
     (member) =>
-      member.kind === 'git' && member.branchCreatedByOrca === true && member.branch === branch
+      member.kind === 'git' && member.branchCreatedByLoft === true && member.branch === branch
   )
 }
 

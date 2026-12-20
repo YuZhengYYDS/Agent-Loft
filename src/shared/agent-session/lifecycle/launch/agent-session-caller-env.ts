@@ -1,7 +1,7 @@
 /** Injected session identity resolves the orchestration caller without guessing a terminal. Valid only on the same host/user: refuse claims across SSH, pairing or WSL, and omit it from SSH passthrough. */
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../identity/loft-session-address-prefix'
 import { isStructuredWorkerHandle } from '../../../orchestration/workers/structured-worker-handle'
-import { ORCA_STRUCTURED_SESSION_ENV } from '../../../agent-launch/environment/structured-session-marker'
+import { LOFT_STRUCTURED_SESSION_ENV } from '../../../agent-launch/environment/structured-session-marker'
 import {
   RUNTIME_SOURCE_ID_ENV,
   RUNTIME_SOURCE_INCARNATION_ENV,
@@ -11,17 +11,17 @@ import {
 export const ORCA_AGENT_SESSION_ID_ENV = 'ORCA_AGENT_SESSION_ID'
 
 /** The reservation token distinguishes its live child from a process that reused the PID. */
-export const ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV = 'ORCA_AGENT_SESSION_SPAWN_TOKEN'
+export const LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV = 'ORCA_AGENT_SESSION_SPAWN_TOKEN'
 
 /** Set per session by a tool process several chats share, which can't carry any one chat's identity:
  *  Orca's CLI trades it with this host for that session's identity once per command. */
 export const ORCA_AGENT_SESSION_TOOL_TOKEN_ENV = 'ORCA_AGENT_SESSION_TOOL_TOKEN'
 
 /** Set on a shared ACP server process whose tools read their per-session token from disk. */
-export const ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV = 'ORCA_SHARED_TOOL_PROCESS_PROVIDER'
+export const LOFT_SHARED_TOOL_PROCESS_PROVIDER_ENV = 'ORCA_SHARED_TOOL_PROCESS_PROVIDER'
 
 /** Set on an ACP agent process whose synced host MCP bridges are delivered at session open. */
-export const ORCA_ACP_DIRECT_MCP_AGENT_ENV = 'ORCA_ACP_DIRECT_MCP_AGENT'
+export const LOFT_ACP_DIRECT_MCP_AGENT_ENV = 'ORCA_ACP_DIRECT_MCP_AGENT'
 
 /** Where Orca publishes each session of a shared tool process: the variable that names the tool's
  *  session, the process's home (and its default) and the folder under it. A bot's file says so, so
@@ -76,7 +76,7 @@ export const SHARED_TOOL_PROCESS_CLI_ENV: readonly string[] = [
   'AGENT_LOFT_RUNTIME_SOURCE_ID',
   'AGENT_LOFT_RUNTIME_SOURCE_INCARNATION',
   'AGENT_LOFT_RUNTIME_SOURCE_PROFILE_PATH',
-  ORCA_STRUCTURED_SESSION_ENV,
+  LOFT_STRUCTURED_SESSION_ENV,
   'ORCA_USER_DATA_PATH',
   'ORCA_CLI_COMMAND',
   ...REMOTE_RUNTIME_SELECTOR_ENV_KEYS,

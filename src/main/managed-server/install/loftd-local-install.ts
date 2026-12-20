@@ -14,10 +14,10 @@ import { remoteDirname, type RemoteHostPlatform } from '../../ssh/remote-host/ss
 import {
   clearLocalInstallMarker,
   executablePermissionsCommand,
-  ORCAD_LOCAL_UPLOAD_DIR,
+  LOFTD_LOCAL_UPLOAD_DIR,
   verifyLocalInstallArtifacts
 } from './loftd-install-artifacts'
-import type { OrcadHostTransport } from './loftd-host-transport'
+import type { LoftdHostTransport } from './loftd-host-transport'
 import { remoteNodeRuntimeDir } from './loftd-remote-node-runtime-commands'
 import type { InstallLockOwnerFile } from './remote-install-lock-commands'
 import { INSTALL_LOCK_FENCE_EXIT_CODE } from './remote-install-lock-holder-commands'
@@ -33,7 +33,7 @@ import { uploadRemoteInstallDirectory, writeRemoteInstallFile } from './remote-i
 import { withRuntimeStoreLock } from './remote-node-runtime-store-lock'
 
 export async function fenceLocalInstall(
-  conn: OrcadHostTransport,
+  conn: LoftdHostTransport,
   host: RemoteHostPlatform,
   slot: string,
   owner: InstallLockOwnerFile,
@@ -66,8 +66,8 @@ export async function fenceLocalInstall(
 }
 
 export async function referenceLocalNodeRuntime(options: {
-  conn: OrcadHostTransport
-  ownerConn: OrcadHostTransport
+  conn: LoftdHostTransport
+  ownerConn: LoftdHostTransport
   host: RemoteHostPlatform
   source: string
   slot: string
@@ -166,8 +166,8 @@ async function lockLocalUpload(slot: string, marker: string, signal?: AbortSigna
   }
 }
 
-export async function publishLocalOrcadInstall(options: {
-  conn: OrcadHostTransport
+export async function publishLocalLoftdInstall(options: {
+  conn: LoftdHostTransport
   host: RemoteHostPlatform
   source: string
   slot: string
@@ -183,7 +183,7 @@ export async function publishLocalOrcadInstall(options: {
     options
   await clearLocalInstallMarker(conn, host, source, slot, model.installCompleteFilename, signal)
   // Keep private copies beside the slot so replacing a stale slot cannot redirect their writes.
-  const stage = join(dirname(slot), ORCAD_LOCAL_UPLOAD_DIR, `.local-upload-${randomUUID()}`)
+  const stage = join(dirname(slot), LOFTD_LOCAL_UPLOAD_DIR, `.local-upload-${randomUUID()}`)
   const marker = `${stage}.owner`
   const lease = await lockLocalUpload(slot, marker, signal)
   let unconfirmed = false

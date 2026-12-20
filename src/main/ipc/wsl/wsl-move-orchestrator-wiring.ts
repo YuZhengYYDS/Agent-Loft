@@ -31,7 +31,7 @@ import type {
   WslMoveHostReadiness
 } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-ports'
 import { prepareWslMoveHost } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-host-readiness'
-import { defaultWslOrcadEnvironmentId } from '../../wsl/loftd/wsl-loftd-deploy'
+import { defaultWslLoftdEnvironmentId } from '../../wsl/loftd/wsl-loftd-deploy'
 import { createWslMoveOrchestratorStore } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-store'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
 import {
@@ -118,7 +118,7 @@ function prepareHost(
   if (!service) {
     return Promise.resolve('failed')
   }
-  const environmentId = defaultWslOrcadEnvironmentId(distro)
+  const environmentId = defaultWslLoftdEnvironmentId(distro)
   return prepareWslMoveHost(
     {
       isHostReady,
@@ -160,7 +160,7 @@ function createOrchestrator(
       ),
     hostRemovalPending: async (distro) => await wslHostRemovalPending(userDataPath, distro),
     hasHost: async (distro) =>
-      (await getWslHostService()?.recordForEnvironment(defaultWslOrcadEnvironmentId(distro))) !=
+      (await getWslHostService()?.recordForEnvironment(defaultWslLoftdEnvironmentId(distro))) !=
       null,
     isHostReady,
     presence: wslMoveUserPresence,

@@ -28,7 +28,7 @@ import { isBotOwnChat } from '../../../bots/bot-own-chat'
 import { actingTeammateOf } from '../../../bots/team-share/bot-share-chats'
 import { SHARE_BY_BOT } from '../../../../shared/bots/bot-share-rpc-methods'
 import { readAgentSessionRecordStore } from '../../orchestration/addressing/session-lineage/structured-session-lineage'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { defineMethod, type RpcContext } from '../core'
 import { itemsAccess, itemsReader, itemsWriter } from './bots-items-caller'
 import { assertItemsOfBot, ownerActor } from './bots-items-owner-person'
@@ -133,7 +133,7 @@ function fail(code: BotItemError['code'], msg: string): never {
 }
 
 async function resolveBotReassignTarget(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   item: BotItemRecord,
   bot: Bot,
   requestedChat?: string
@@ -167,7 +167,7 @@ async function runReassign(
   context: RpcContext,
   item: BotItemRecord,
   target: BotItemReassignTarget,
-  actor: Parameters<ReturnType<OrcaRuntimeService['botItems']['store']>['reassign']>[2],
+  actor: Parameters<ReturnType<LoftRuntimeService['botItems']['store']>['reassign']>[2],
   base: { note?: string; expectedVersion?: number },
   writerSessionId?: string
 ) {

@@ -14,8 +14,8 @@ import {
   openTopologyStore,
   reopenTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
-import { OrcaRuntimeService } from '../../loft-runtime'
-import { OrcaRuntimeRpcServer } from '../../rpc/server/runtime-rpc'
+import { LoftRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeRpcServer } from '../../rpc/server/runtime-rpc'
 import { dropUnhostedClientBrowserTabs } from './client-hosted-browser-tab-records'
 import { getRuntimeBrowserPageRegistry } from './runtime-browser-page-registry'
 import { openClientPageTabFirst } from './browser-client-page-tab-record'
@@ -40,7 +40,7 @@ async function openServer() {
   const directory = mkdtempSync(join(tmpdir(), 'orca-client-hosted-tabs-'))
   directories.push(directory)
   const store = await openTopologyStore(directory, emptyTerminalSessionProfile())
-  return { directory, store, runtime: new OrcaRuntimeService(store) }
+  return { directory, store, runtime: new LoftRuntimeService(store) }
 }
 
 /** The saved browser tabs, as the store would load them, with the pairing each was recorded by. */
@@ -65,7 +65,7 @@ async function openOwnTab(store: Store, tabId: string, clientHost: BrowserTabCli
 }
 
 /** A page a desktop runs for the server, written before it starts as the server writes it. */
-async function openClientPage(runtime: OrcaRuntimeService, pageId: string, device: string) {
+async function openClientPage(runtime: LoftRuntimeService, pageId: string, device: string) {
   await runtime.serveBrowserTabs.openThenStart(
     {
       worktreeId: WT,
@@ -102,7 +102,7 @@ describe('unpairing a desktop', () => {
     const { directory, store, runtime } = await openServer()
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-client-hosted-tabs-rpc-'))
     directories.push(userDataPath)
-    const rpc = new OrcaRuntimeRpcServer({
+    const rpc = new LoftRuntimeRpcServer({
       runtime,
       userDataPath,
       enableWebSocket: true,
@@ -238,7 +238,7 @@ describe('the startup sweep', () => {
     await openClientPage(runtime, 'page-a', 'a')
     // Restarted: no desktop has published its page again yet, and none ever will for this one.
     const restarted = await reopenTopologyStore(store, directory)
-    const runtimeAfter = new OrcaRuntimeService(restarted)
+    const runtimeAfter = new LoftRuntimeService(restarted)
 
     dropUnhostedClientBrowserTabs(runtimeAfter, now)
     await runtimeAfter.serveBrowserTabs.closesSettled()

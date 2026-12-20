@@ -1,6 +1,6 @@
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../orchestration-db'
-import { dispatchAssigneeOrcaSessionId } from '../../addressing/session-lineage/dispatch-assignee-loft-session-id'
+import { dispatchAssigneeLoftSessionId } from '../../addressing/session-lineage/dispatch-assignee-loft-session-id'
 import type { RETAINED_CHAT_BEFORE_BRIEF_STAGE } from './restart-cut-worker-start'
 
 export function prepareStartingWorkerAuthority(
@@ -80,7 +80,7 @@ export function prepareStartingWorkerAuthority(
       .run(
         params.handle,
         params.paneKey,
-        dispatchAssigneeOrcaSessionId({
+        dispatchAssigneeLoftSessionId({
           handle: params.handle,
           processIncarnation: params.processIncarnation
         }),

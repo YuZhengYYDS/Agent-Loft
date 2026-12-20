@@ -1,40 +1,40 @@
 /** C4 recovery uses bounded relaunch backoff, then census before publishing terminal verdicts. Recovery is never a user action, so it needs a confirmed-running distro and never boots one (E9). */
-import { OrcadHostUnsupportedError } from '../../loftd/diagnostics/loftd-host-unavailable'
+import { LoftdHostUnsupportedError } from '../../loftd/diagnostics/loftd-host-unavailable'
 import {
-  OrcadManagedIdentityError,
-  OrcadManagedPairingRejectedError
+  LoftdManagedIdentityError,
+  LoftdManagedPairingRejectedError
 } from '../../managed-server/lifecycle/loftd-managed-tunnel-identity'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
+import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import { wslHostStatusDetailText } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
-import type { WslOrcadConnection } from './wsl-loftd-connection-types'
-import type { WslOrcadConnectOptions } from './wsl-loftd-connection'
-import type { WslOrcadConnectionStatus } from './wsl-loftd-connection-status'
+import type { WslLoftdConnection } from './wsl-loftd-connection-types'
+import type { WslLoftdConnectOptions } from './wsl-loftd-connection'
+import type { WslLoftdConnectionStatus } from './wsl-loftd-connection-status'
 import type { WslLivenessVerdict } from './wsl-loftd-liveness-verdict'
-import type { WslOrcadReconnectBackoff } from './wsl-loftd-reconnect-backoff'
+import type { WslLoftdReconnectBackoff } from './wsl-loftd-reconnect-backoff'
 
-export type WslOrcadRecoveryReason = 'orcad-exited' | 'distro-restarted' | 'distro-stopped'
+export type WslLoftdRecoveryReason = 'orcad-exited' | 'distro-restarted' | 'distro-stopped'
 
-export type WslOrcadRecoveryContext = {
+export type WslLoftdRecoveryContext = {
   distro: string
-  backoff: WslOrcadReconnectBackoff
+  backoff: WslLoftdReconnectBackoff
   now: () => number
   /** False once the distro stopped being supervised or a newer recovery took over. */
   current: () => boolean
   wait: (delayMs: number) => Promise<void>
-  publish: (status: WslOrcadConnectionStatus) => void
-  ensure: (options: WslOrcadConnectOptions) => Promise<WslOrcadConnection>
-  collectCensus: (connection: WslOrcadConnection) => Promise<OrcadTerminalCensus>
+  publish: (status: WslLoftdConnectionStatus) => void
+  ensure: (options: WslLoftdConnectOptions) => Promise<WslLoftdConnection>
+  collectCensus: (connection: WslLoftdConnection) => Promise<LoftdTerminalCensus>
   /** Records the new orcad's identity and holds a fresh watch. */
-  arm: (connection: WslOrcadConnection) => Promise<void>
+  arm: (connection: WslLoftdConnection) => Promise<void>
   readRunning: () => Promise<WslRunningDistrosRead>
 }
 
 /** Ends ready, failed, or with the verdict the background gate found instead (returned). */
-export async function recoverWslOrcad(
-  context: WslOrcadRecoveryContext,
-  reason: WslOrcadRecoveryReason
+export async function recoverWslLoftd(
+  context: WslLoftdRecoveryContext,
+  reason: WslLoftdRecoveryReason
 ): Promise<WslLivenessVerdict | null> {
   const terminals = reason === 'orcad-exited' ? 'unverifiable' : 'exited'
   for (;;) {
@@ -95,9 +95,9 @@ export async function recoverWslOrcad(
       }
       // Provably final (unsupported distro, changed account, sealed refusals); an unclassified `foreign` answer may be a restart, so it backs off.
       if (
-        error instanceof OrcadHostUnsupportedError ||
-        error instanceof OrcadManagedPairingRejectedError ||
-        (error instanceof OrcadManagedIdentityError &&
+        error instanceof LoftdHostUnsupportedError ||
+        error instanceof LoftdManagedPairingRejectedError ||
+        (error instanceof LoftdManagedIdentityError &&
           (error.sealed || error.kind === 'replaced-server'))
       ) {
         context.publish({ state: 'failed', reason: error.message, terminals })

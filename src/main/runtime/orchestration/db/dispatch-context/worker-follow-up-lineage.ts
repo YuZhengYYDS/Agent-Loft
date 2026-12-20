@@ -22,7 +22,7 @@ import {
   DISPATCH_CONTEXT_COLUMN_LIST,
   WORKER_TERMINAL_RESOURCE_COLUMN_LIST
 } from '../row-column-lists'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { OrchestrationError } from '../../orchestration-error'
 
@@ -259,7 +259,7 @@ export function takeFollowUpMail(
 /** A chat worker, assigned by session or started by Orca, gets mail whole rather than a pointer at `check`. */
 export function receivesMailWhole(assigneeHandle: string | null | undefined): boolean {
   return (
-    parseOrcaSessionAddress(assigneeHandle) !== null || isStructuredWorkerHandle(assigneeHandle)
+    parseLoftSessionAddress(assigneeHandle) !== null || isStructuredWorkerHandle(assigneeHandle)
   )
 }
 

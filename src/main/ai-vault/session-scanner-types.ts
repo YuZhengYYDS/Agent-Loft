@@ -70,7 +70,7 @@ export type AiVaultScanOptions = {
   kiroV3SessionsDir?: string
   dshSessionsDir?: string
   /** Orca's chat journal database (`agent-session-domain.db`) for embedded sessions lacking native files. */
-  orcaJournalDbPath?: string
+  loftJournalDbPath?: string
   /** Folder workspace id -> directory path for journal records without a pinned launchDirectory. */
   folderWorkspacePathsById?: Readonly<Record<string, string>>
   limit?: number
@@ -144,7 +144,7 @@ export type SessionFileDiscovery = {
   agent: AiVaultAgent
   rootDir: string
   /** Synthetic candidates read from Orca's own chat journal database. */
-  orcaJournal?: boolean
+  loftJournal?: boolean
   files: FileWithMtime[]
   sqliteContainer?: { path: string; fullyEnumerated: boolean }
   // Discovered beyond `files`, kept only for a scoped scan's in-scope walk.

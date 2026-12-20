@@ -3,7 +3,7 @@ import {
   encodeTerminalStreamText,
   TerminalStreamOpcode
 } from '../../../../../shared/terminal/stream/terminal-stream-protocol'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { RuntimeTerminalWriter } from '../../../terminal/input/runtime-terminal-writer'
 import { TerminalInputSequenceLedger } from './terminal-input-sequence-ledger'
 import type { TerminalMultiplexConnection } from './terminal-multiplex-connection'
@@ -118,7 +118,7 @@ describe('handleMultiplexInputFrame', () => {
 
   it('bounds queued frames by one endpoint re-attach wait and gives a frame queued before the loss the full wait', async () => {
     vi.useFakeTimers({ toFake: ['performance'] })
-    const runtime = new OrcaRuntimeService()
+    const runtime = new LoftRuntimeService()
     const writes: { data: string; reattached: boolean }[] = []
     let reattached = false
     let finishAttach = (_attached: boolean): void => {}

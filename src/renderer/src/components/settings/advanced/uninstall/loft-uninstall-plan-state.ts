@@ -1,21 +1,21 @@
 import {
-  ORCA_UNINSTALL_STEPS,
-  type OrcaUninstallAgentEntry,
-  type OrcaUninstallEntryState,
-  type OrcaUninstallHostEntry,
-  type OrcaUninstallPlan,
-  type OrcaUninstallRunStepArgs,
-  type OrcaUninstallStep
+  LOFT_UNINSTALL_STEPS,
+  type LoftUninstallAgentEntry,
+  type LoftUninstallEntryState,
+  type LoftUninstallHostEntry,
+  type LoftUninstallPlan,
+  type LoftUninstallRunStepArgs,
+  type LoftUninstallStep
 } from '../../../../../../shared/uninstall/loft-uninstall-types'
 
-export function isOrcaUninstallProblem(state: OrcaUninstallEntryState): boolean {
+export function isLoftUninstallProblem(state: LoftUninstallEntryState): boolean {
   return state === 'error' || state === 'needs-user'
 }
 
-export function getOrcaUninstallStepStates(
-  plan: OrcaUninstallPlan,
-  step: OrcaUninstallStep
-): OrcaUninstallEntryState[] {
+export function getLoftUninstallStepStates(
+  plan: LoftUninstallPlan,
+  step: LoftUninstallStep
+): LoftUninstallEntryState[] {
   switch (step) {
     case 'agent-hooks':
       return plan.agents.map((entry) => entry.state)
@@ -32,26 +32,26 @@ export function getOrcaUninstallStepStates(
   }
 }
 
-export function countOrcaUninstallProblems(plan: OrcaUninstallPlan): number {
-  return ORCA_UNINSTALL_STEPS.flatMap((step) => getOrcaUninstallStepStates(plan, step)).filter(
-    isOrcaUninstallProblem
+export function countLoftUninstallProblems(plan: LoftUninstallPlan): number {
+  return LOFT_UNINSTALL_STEPS.flatMap((step) => getLoftUninstallStepStates(plan, step)).filter(
+    isLoftUninstallProblem
   ).length
 }
 
 /** Kept for a reason that can still clear (an agent that failed), not because another Orca build uses it. */
-export function countOrcaUninstallPendingKept(plan: OrcaUninstallPlan): number {
-  if (plan.otherOrcaBuildName) {
+export function countLoftUninstallPendingKept(plan: LoftUninstallPlan): number {
+  if (plan.otherLoftBuildName) {
     return 0
   }
-  return ORCA_UNINSTALL_STEPS.flatMap((step) => getOrcaUninstallStepStates(plan, step)).filter(
+  return LOFT_UNINSTALL_STEPS.flatMap((step) => getLoftUninstallStepStates(plan, step)).filter(
     (state) => state === 'kept-shared'
   ).length
 }
 
 /** The scripts stay while any agent still runs them; once a retry clears the last agent they can go. */
-export function shouldRemoveHookScriptsAfterAgentRetry(plan: OrcaUninstallPlan): boolean {
+export function shouldRemoveHookScriptsAfterAgentRetry(plan: LoftUninstallPlan): boolean {
   return (
-    plan.otherOrcaBuildName === null &&
+    plan.otherLoftBuildName === null &&
     plan.hookScripts !== null &&
     plan.hookScripts.state !== 'removed' &&
     plan.agents.every((entry) => entry.state === 'removed' || entry.state === 'kept-shared')
@@ -59,7 +59,7 @@ export function shouldRemoveHookScriptsAfterAgentRetry(plan: OrcaUninstallPlan):
 }
 
 // An entry the step ran on but the returned plan no longer lists is gone from disk.
-function mergeById<T extends { state: OrcaUninstallEntryState }>(
+function mergeById<T extends { state: LoftUninstallEntryState }>(
   previous: T[],
   next: T[],
   idOf: (entry: T) => string,
@@ -75,7 +75,7 @@ function mergeById<T extends { state: OrcaUninstallEntryState }>(
   })
 }
 
-function mergeSimple<T extends { state: OrcaUninstallEntryState }>(
+function mergeSimple<T extends { state: LoftUninstallEntryState }>(
   previous: T | null,
   next: T | null
 ): T | null {
@@ -85,15 +85,15 @@ function mergeSimple<T extends { state: OrcaUninstallEntryState }>(
   return next ?? { ...previous, state: 'removed' }
 }
 
-const agentId = (entry: OrcaUninstallAgentEntry): string => entry.agent
-const hostId = (entry: OrcaUninstallHostEntry): string => entry.hostId
+const agentId = (entry: LoftUninstallAgentEntry): string => entry.agent
+const hostId = (entry: LoftUninstallHostEntry): string => entry.hostId
 
 /** Takes only the entries the step ran on, so a backend rescan can't drop rows the user is reading. */
-export function mergeOrcaUninstallStepResult(
-  previous: OrcaUninstallPlan,
-  next: OrcaUninstallPlan,
-  { step, only }: OrcaUninstallRunStepArgs
-): OrcaUninstallPlan {
+export function mergeLoftUninstallStepResult(
+  previous: LoftUninstallPlan,
+  next: LoftUninstallPlan,
+  { step, only }: LoftUninstallRunStepArgs
+): LoftUninstallPlan {
   switch (step) {
     case 'agent-hooks':
       return { ...previous, agents: mergeById(previous.agents, next.agents, agentId, only) }
@@ -116,15 +116,15 @@ export function mergeOrcaUninstallStepResult(
   }
 }
 
-export function markOrcaUninstallStepFailed(
-  plan: OrcaUninstallPlan,
-  { step, only }: OrcaUninstallRunStepArgs,
+export function markLoftUninstallStepFailed(
+  plan: LoftUninstallPlan,
+  { step, only }: LoftUninstallRunStepArgs,
   detail: string
-): OrcaUninstallPlan {
-  const fail = <T extends { state: OrcaUninstallEntryState; detail: string | null }>(
+): LoftUninstallPlan {
+  const fail = <T extends { state: LoftUninstallEntryState; detail: string | null }>(
     entry: T
   ): T => ({ ...entry, state: 'error', detail })
-  const failListed = <T extends { state: OrcaUninstallEntryState; detail: string | null }>(
+  const failListed = <T extends { state: LoftUninstallEntryState; detail: string | null }>(
     entries: T[],
     idOf: (entry: T) => string
   ): T[] => entries.map((entry) => (only && !only.includes(idOf(entry)) ? entry : fail(entry)))
@@ -145,34 +145,34 @@ export function markOrcaUninstallStepFailed(
 }
 
 /** Runs one step and folds its result into the plan; a thrown step marks its own rows as errors. */
-async function runOrcaUninstallStep(
-  plan: OrcaUninstallPlan,
-  args: OrcaUninstallRunStepArgs,
-  runStep: (args: OrcaUninstallRunStepArgs) => Promise<OrcaUninstallPlan>,
+async function runLoftUninstallStep(
+  plan: LoftUninstallPlan,
+  args: LoftUninstallRunStepArgs,
+  runStep: (args: LoftUninstallRunStepArgs) => Promise<LoftUninstallPlan>,
   failureDetail: string
-): Promise<OrcaUninstallPlan> {
+): Promise<LoftUninstallPlan> {
   try {
-    return mergeOrcaUninstallStepResult(plan, await runStep(args), args)
+    return mergeLoftUninstallStepResult(plan, await runStep(args), args)
   } catch (error) {
     console.error(`[uninstall] step ${args.step} failed:`, error)
-    return markOrcaUninstallStepFailed(plan, args, failureDetail)
+    return markLoftUninstallStepFailed(plan, args, failureDetail)
   }
 }
 
 /** Runs every step the plan has entries for, in order; one failed step doesn't stop the rest. */
-export async function runOrcaUninstallSteps(
-  initial: OrcaUninstallPlan,
-  runStep: (args: OrcaUninstallRunStepArgs) => Promise<OrcaUninstallPlan>,
+export async function runLoftUninstallSteps(
+  initial: LoftUninstallPlan,
+  runStep: (args: LoftUninstallRunStepArgs) => Promise<LoftUninstallPlan>,
   failureDetail: string,
-  onProgress: (plan: OrcaUninstallPlan, runningStep: OrcaUninstallStep | null) => void
-): Promise<OrcaUninstallPlan> {
+  onProgress: (plan: LoftUninstallPlan, runningStep: LoftUninstallStep | null) => void
+): Promise<LoftUninstallPlan> {
   let plan = initial
-  for (const step of ORCA_UNINSTALL_STEPS) {
-    if (getOrcaUninstallStepStates(plan, step).length === 0) {
+  for (const step of LOFT_UNINSTALL_STEPS) {
+    if (getLoftUninstallStepStates(plan, step).length === 0) {
       continue
     }
     onProgress(plan, step)
-    plan = await runOrcaUninstallStep(plan, { step }, runStep, failureDetail)
+    plan = await runLoftUninstallStep(plan, { step }, runStep, failureDetail)
   }
   onProgress(plan, null)
   return plan

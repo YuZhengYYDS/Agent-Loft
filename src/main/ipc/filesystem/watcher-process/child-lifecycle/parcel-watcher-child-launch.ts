@@ -13,7 +13,7 @@ import {
 } from './parcel-watcher-child-termination'
 import { isBunAotExecutable } from '../../../../../shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../../../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../../../../shared/runtime/loftd-internal-child'
+import { buildLoftInternalChildArgs } from '../../../../../shared/runtime/loftd-internal-child'
 import type { WatcherToHostMessage } from '../parcel-watcher-process-protocol'
 import { trackRustNativeDaemonLaunch } from '../../../../telemetry/rust-native-daemon-telemetry'
 import {
@@ -51,7 +51,7 @@ function forkNodeWatcherChild(entryPath: string, canaryDir: string | null): Chil
       : {})
   })
   if (isBunAotExecutable()) {
-    return spawn(process.execPath, buildOrcaInternalChildArgs('run-script', [entryPath]), {
+    return spawn(process.execPath, buildLoftInternalChildArgs('run-script', [entryPath]), {
       cwd: dirname(process.execPath),
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
       env,

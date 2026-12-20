@@ -21,7 +21,7 @@ import { readRebaseIndexObservation } from './rebase-index-observation'
 import { resolveGitDir } from '../resolve-git-dir'
 import { readRebaseDirIdentity } from './operation-run-identity'
 import { AUTOSTASH_REAPPLY_CONFLICT, detectConflictOperation } from './git-conflict-operation'
-import { takeOrcaRebaseProvenance } from './loft-rebase-provenance'
+import { takeLoftRebaseProvenance } from './loft-rebase-provenance'
 import { joinGitOutput, readGitErrorOutput } from './git-command-output'
 
 // Git's own words for a pick the resolution left empty (apply backend; merge backend in older Git).
@@ -121,7 +121,7 @@ async function continueRebaseUnlocked(
     if (!exitedCleanly) {
       return { outcome: 'failed', message: output, branch }
     }
-    const integratedUpstreamOid = takeOrcaRebaseProvenance(worktreePath, branch, before.incarnation)
+    const integratedUpstreamOid = takeLoftRebaseProvenance(worktreePath, branch, before.incarnation)
     const headOid = integratedUpstreamOid ? await readHead(worktreePath, options) : null
     const autostashConflict = AUTOSTASH_REAPPLY_CONFLICT.test(output)
     return {

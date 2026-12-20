@@ -13,7 +13,7 @@ import {
   readPersistedState
 } from '../../../../persistence/persistence-test-harness'
 import { SkillCloudService } from '../../../../skills/cloud/skill-cloud-package-service'
-import { OrcaRuntimeService } from '../../../loft-runtime'
+import { LoftRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
 import { CLIENT_UI_METHODS } from './client-ui'
@@ -85,7 +85,7 @@ it('lets only a person at a paired desktop app change the settings that limit ag
   const dataFile = join(directory, 'state.json')
   const store = createSqliteTestStore(Store, { dataFile })
   store.updateSettings({ artifactSharingEnabled: false })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   runtime.setArtifactService(
     new ArtifactCloudService(directory, () => store.getSettings().artifactSharingEnabled === true)
   )
@@ -131,7 +131,7 @@ it('lets only a person at a paired desktop app change the settings that limit ag
 
 it('lets an agent approve worker prompts only after a person at a paired desktop app allows it', async () => {
   const store = createSqliteTestStore(Store, { dataFile: join(directory, 'state.json') })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   const update = (options: RpcDispatchStreamingOptions) =>
     new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS }).dispatch(
       {
@@ -161,7 +161,7 @@ it('lets an agent approve worker prompts only after a person at a paired desktop
 
 it('withholds skill publishing on a host with no skill service', async () => {
   const store = createSqliteTestStore(Store, { dataFile: join(directory, 'state.json') })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   const reply = await new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS }).dispatch(
     {
       id: 'settings',
@@ -178,7 +178,7 @@ it('withholds skill publishing on a host with no skill service', async () => {
 
 it('blocks mobile, plugin, and agent RPC callers from writing pausedAccounts while allowing desktop', async () => {
   const store = createSqliteTestStore(Store, { dataFile: join(directory, 'state.json') })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   const update = (options: RpcDispatchStreamingOptions) =>
     new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS }).dispatch(
       {
@@ -218,7 +218,7 @@ it('blocks mobile, plugin, and agent RPC callers from writing pausedAccounts whi
 
 it('lets a person, but no agent or plugin, change which server receives the Gitea token', async () => {
   const store = createSqliteTestStore(Store, { dataFile: join(directory, 'state.json') })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   const update = (options: RpcDispatchStreamingOptions, giteaApiBaseUrl: string | null) =>
     new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS }).dispatch(
       { id: 'settings', authToken: 'test', method: 'settings.update', params: { giteaApiBaseUrl } },
@@ -274,7 +274,7 @@ it('reports workspaceDir as a host-owned setting and lets only a person update i
   const initialDir = join(directory, 'initial-workspaces')
   const updatedDir = join(directory, 'updated-workspaces')
   store.updateSettings({ workspaceDir: initialDir })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   const update = (options: RpcDispatchStreamingOptions, workspaceDir: string) =>
     new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS }).dispatch(
       { id: 'settings', authToken: 'test', method: 'settings.update', params: { workspaceDir } },

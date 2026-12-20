@@ -1,10 +1,10 @@
-import { OrcaRuntimeWithApplyLayout } from './terminal-layout-application'
+import { LoftRuntimeWithApplyLayout } from './terminal-layout-application'
 
 export type MobileSubscribeOptions = {
   intent?: 'user'
 }
 
-export abstract class OrcaRuntimeWithHandleMobileSubscribe extends OrcaRuntimeWithApplyLayout {
+export abstract class LoftRuntimeWithHandleMobileSubscribe extends LoftRuntimeWithApplyLayout {
   protected abstract handleMobileSubscribeInternal(
     ptyId: string,
     clientId: string,

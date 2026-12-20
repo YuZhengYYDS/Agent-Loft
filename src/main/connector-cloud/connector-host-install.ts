@@ -5,7 +5,7 @@ import { connectorAccount } from './connector-token-mint'
 import { botAccessHost } from '../bots/bot-access-host'
 import { botAccessSeenFile, createBotAccessRequestWatch } from '../bots/bot-access-request-watch'
 import { runtimeBotOwnerNotice } from '../bots/bot-could-not-finish'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
 import { imessageConnectorOn } from '../imessage/imessage-switch'
@@ -14,7 +14,7 @@ import { installLarkHost } from '../lark/lark-host-install'
 import { BOT_SLACK_DESKTOP_ERRORS } from '../../shared/connector-bot-slack-contract'
 
 export type ConnectorHostOptions = {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   store: Store
   /** This host's own data folder, so local connectors store credentials per profile. */
   userDataPath: string

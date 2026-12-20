@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import type {
-  OrcaHooks,
+  LoftHooks,
   RepoHookSettings
 } from '../../../../../shared/workspace-setup/loft-yaml-hook-types'
 import type {
@@ -34,7 +34,7 @@ import { ProjectConfigurationSections } from './project/ProjectConfigurationSect
 import { ProjectSettingsHub, type ProjectSettingsSubpage } from './project/ProjectSettingsHub'
 import { ProjectSettingsSubpageView } from './project/ProjectSettingsSubpageView'
 import { RepositoryIdentitySearchRows } from './RepositoryIdentitySearchRows'
-import { useCopiedOrcaYamlTemplate } from './use-copied-loft-yaml-template'
+import { useCopiedLoftYamlTemplate } from './use-copied-loft-yaml-template'
 import { RepositoryWorkspaceCleanupSection } from './workspace-cleanup/RepositoryWorkspaceCleanupSection'
 import { getProjectRuntimeSessionSummary } from './runtime/repository-runtime-session-summary'
 import { getRepoOwnerWorktreeVisibilityDefaults } from '../../../store/slices/worktrees/listing/worktree-visibility-defaults-by-host'
@@ -49,7 +49,7 @@ const EMPTY_REMOVAL_SETUPS: ProjectHostSetup[] = []
 
 type RepositoryPaneProps = {
   repo: Repo
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoftHooks | null
   hasHooksFile: boolean
   unreadOrcaYaml?: boolean
   hooksInspectionReady: boolean
@@ -128,7 +128,7 @@ export function RepositoryPane({
     copiedTemplate,
     setRootRef: setRepositoryPaneRootRef,
     handleCopyTemplate
-  } = useCopiedOrcaYamlTemplate()
+  } = useCopiedLoftYamlTemplate()
   const [subpageState, setSubpageState] = useState<{
     repoId: string
     page: ProjectSettingsSubpage | null

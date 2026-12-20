@@ -15,7 +15,7 @@ import {
 } from '../../../agent-session/records/agent-session-record-store-test-harness'
 import { seedTestAgentSessionRecordStore } from '../../../agent-session/records/agent-session-record-store-persistence.test-fixture'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { botChatTakingMail, botChatTakingMailNow } from '../bots-chats'
 import { AUTOMATION_METHODS } from './automations'
@@ -85,7 +85,7 @@ it('saves a caller-bound wait by the stable chat ID using only keyed record read
       createAutomation: async (input: { bot: AutomationBotTarget }) => ({ ...input, id: 'wait-1' })
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The RPC saves through createAutomation and reads the chat host above.
-    const runtime = runtimeFields as unknown as OrcaRuntimeService
+    const runtime = runtimeFields as unknown as LoftRuntimeService
     const dispatcher = new RpcDispatcher({ runtime, methods: AUTOMATION_METHODS })
     const target = { botId: bot.id, runsIn: 'chat', resultsTo: 'chat' } as const
     const send = (params: WaitParams) =>

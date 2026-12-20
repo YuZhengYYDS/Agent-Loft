@@ -1,7 +1,7 @@
 /** List source-path locations and deliberate exceptions for export rewriting. */
 
 /** Rewrite absolute/maybe-absolute values only when absolute; relative paths stay relative and URLs change only for file:. */
-export type OrcadMigrationPathForm = 'absolute' | 'maybe-absolute' | 'relative' | 'url'
+export type LoftdMigrationPathForm = 'absolute' | 'maybe-absolute' | 'relative' | 'url'
 
 /** Rebuild composite ids only when their embedded path changes. */
 type CompositeKind =
@@ -14,12 +14,12 @@ type CompositeKind =
   /** `editor:<enc worktreeId>:<enc runtime>:<enc filePath>`, a raw absolute path, or an opaque id. */
   | 'editor-file-id'
 
-export type OrcadMigrationPathFieldKind = OrcadMigrationPathForm | CompositeKind
+export type LoftdMigrationPathFieldKind = LoftdMigrationPathForm | CompositeKind
 
 /** Locations use . for properties, [] for items, {} for values and final {key} for keys; leave missing/null values alone. */
-export const ORCAD_MIGRATION_PATH_FIELDS: readonly {
+export const LOFTD_MIGRATION_PATH_FIELDS: readonly {
   at: string
-  kind: OrcadMigrationPathFieldKind
+  kind: LoftdMigrationPathFieldKind
 }[] = [
   { at: 'repositories[].path', kind: 'absolute' },
   { at: 'repositories[].folderUpgradeGitRootPath', kind: 'absolute' },
@@ -176,7 +176,7 @@ export const ORCAD_MIGRATION_PATH_FIELDS: readonly {
 ]
 
 /** Keep source keys for post-commit subtraction; recompute derived keys instead of mapping their strings. */
-export const ORCAD_MIGRATION_UNREWRITTEN_PATH_FIELDS: readonly { at: string; why: string }[] = [
+export const LOFTD_MIGRATION_UNREWRITTEN_PATH_FIELDS: readonly { at: string; why: string }[] = [
   { at: 'dormantState.worktreeMeta[].sourceKey', why: 'source-side key' },
   { at: 'dormantState.worktreeLineage[].sourceKey', why: 'source-side key' },
   { at: 'dormantState.workspaceLineage[].sourceKey', why: 'source-side key' },
@@ -198,13 +198,13 @@ export const ORCAD_MIGRATION_UNREWRITTEN_PATH_FIELDS: readonly { at: string; why
   { at: 'repositories[].gitRemoteIdentity.remoteUrl', why: 'git remote URL' }
 ]
 
-function docLocationFields(at: string): { at: string; kind: OrcadMigrationPathFieldKind }[] {
+function docLocationFields(at: string): { at: string; kind: LoftdMigrationPathFieldKind }[] {
   return [
     { at: `${at}.worktreeId`, kind: 'worktree-id' },
     { at: `${at}.filePath`, kind: 'absolute' }
   ]
 }
 
-function conversionOriginFields(at: string): { at: string; kind: OrcadMigrationPathFieldKind }[] {
+function conversionOriginFields(at: string): { at: string; kind: LoftdMigrationPathFieldKind }[] {
   return [...docLocationFields(`${at}.docLocation`), { at: `${at}.url`, kind: 'url' }]
 }

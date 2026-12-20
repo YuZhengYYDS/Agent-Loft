@@ -11,7 +11,7 @@ import {
   isCrashBlankedFileContent
 } from '../../../shared/file-content/blank-file-content'
 import { MCP_FILE_AGENTS, type McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
-import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
+import { thisAppLoftCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
 import {
   createAgentConfig,
   readAgentConfigBackupText,
@@ -45,8 +45,8 @@ import {
   mcpAgentFileServerNames,
   mcpAgentFileValue,
   otherOrcasServerNames,
-  withOrcaEntries,
-  withoutOrcaEntries,
+  withLoftEntries,
+  withoutLoftEntries,
   type McpAgentFileEdit
 } from './mcp-agent-file-text'
 import { workspaceLoftPath } from '../../legacy-migration/workspace-folder-moves'
@@ -218,7 +218,7 @@ async function syncFileOnce(
       ? record.before
       : base === null
         ? null
-        : withoutOrcaEntries(
+        : withoutLoftEntries(
             edit,
             base,
             record?.entries ?? {},
@@ -232,15 +232,15 @@ async function syncFileOnce(
   // keeps in the agent itself: that server runs from there, not twice. Another Orca's bridge entry
   // under the bare name (an older build) doesn't count as the user's; a copy of this Orca's own entry
   // the user renamed does.
-  const orcaNames =
+  const loftNames =
     before === null ? new Set<string>() : otherOrcasServerNames(edit, before, deps.userDataPath)
   const adding = new Map(
     [...wanted].filter(([name, entry]) => {
       const serverName = mcpHostServerNameOfEntry(name, entry.env, deps.userDataPath) ?? name
-      return !taken?.has(name) && !(taken?.has(serverName) && !orcaNames.has(serverName))
+      return !taken?.has(name) && !(taken?.has(serverName) && !loftNames.has(serverName))
     })
   )
-  const added = adding.size > 0 ? withOrcaEntries(edit, before, adding) : before
+  const added = adding.size > 0 ? withLoftEntries(edit, before, adding) : before
   if (taken === null || (added !== null && mcpAgentFileServerNames(edit, added) === null)) {
     deps.log(`[mcp-servers] Orca's entries wouldn't fit ${path}, so it's left as it is`)
     return true
@@ -302,7 +302,7 @@ export function startMcpAgentFileSync(): () => void {
   const folder = mcpHostListFolder()
   const userDataPath = getAppEnvironment().getPath('userData')
   // Once: this run of Orca's launcher doesn't move.
-  const launcher = thisAppOrcaCliLauncher(userDataPath)
+  const launcher = thisAppLoftCliLauncher(userDataPath)
   const deps = (): McpAgentFileSyncDeps => ({
     folder,
     userDataPath,

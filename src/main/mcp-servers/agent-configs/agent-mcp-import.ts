@@ -17,7 +17,7 @@ import {
 } from '../../../shared/file-access/cross-platform-path'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { listClaudeProfileHomesAsync } from '../../claude-accounts/profiles/claude-profile-homes'
-import { getOrcaUserDataPath } from '../../codex/configuration/homes/codex-home-paths'
+import { getLoftUserDataPath } from '../../codex/configuration/homes/codex-home-paths'
 import { getProfileUserDataPath } from '../../loft-profiles/profile-storage-paths'
 import { claudeGlobalConfigFile, type AgentMcpConfigContext } from './agent-mcp-config-locations'
 import {
@@ -67,7 +67,7 @@ export type AgentMcpImportHost = {
   /** Read only when a server is limited to project folders: it lists every workspace on the host. */
   workspaceFor: () => Promise<WorkspaceForPath>
   /** Claude projects Orca made itself (bots' sign-in folders), never the user's. */
-  isOrcaProject: (projectPath: string) => boolean
+  isLoftProject: (projectPath: string) => boolean
   /** Whether each agent's new sessions on this host get Orca's list, so Move may take its copy. */
   listReaches: (agents: readonly string[]) => Promise<AgentMcpReach>
 }
@@ -83,14 +83,14 @@ export function localAgentMcpImportHost(
     context: { homeDir: homedir(), env: process.env, platform: process.platform },
     userDataPath,
     workspaceFor,
-    isOrcaProject: isOrcaDataProject,
+    isLoftProject: isLoftDataProject,
     listReaches
   }
 }
 
 // Bots' sign-in folders under Orca's data hold Orca's own mirrors of bot tools.
-function isOrcaDataProject(projectPath: string): boolean {
-  return [getProfileUserDataPath(), getOrcaUserDataPath()].some((root) =>
+function isLoftDataProject(projectPath: string): boolean {
+  return [getProfileUserDataPath(), getLoftUserDataPath()].some((root) =>
     isPathInsideOrEqual(root, projectPath)
   )
 }
@@ -187,7 +187,7 @@ async function importRows(
 }
 
 const discover = (host: AgentMcpImportHost): Promise<DiscoveredAgentMcpServer[]> =>
-  discoverAgentMcpServers(host.context, host.isOrcaProject)
+  discoverAgentMcpServers(host.context, host.isLoftProject)
 
 export async function listAgentMcpServers(host: AgentMcpImportHost): Promise<AgentMcpServerRow[]> {
   return (await importRows(host, await discover(host))).map(({ row }) => row)

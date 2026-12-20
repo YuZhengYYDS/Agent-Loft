@@ -44,7 +44,7 @@ function clientMessageIdOf(itemId: string): string | null {
 export type SlackMirrorDeps = SlackMirrorLinkDeps & {
   cloud: () => SlackMirrorCloud | null
   /** The Orca account's name, posted beside the words. */
-  orcaName: () => string
+  loftName: () => string
   /** A bot's "Post my Orca messages to Slack threads I start"; undefined reads as on. */
   botSetting: (botId: string) => boolean | undefined
   /** A message of the chat, read back for Retry. */
@@ -305,7 +305,7 @@ export class SlackMirror extends SlackMirrorLinks {
             clientMessageId,
             conversation,
             body,
-            orcaName: this.deps.orcaName()
+            loftName: this.deps.loftName()
           })
         : null
     const current = this.linkOfSession(sessionId)

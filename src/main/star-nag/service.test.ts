@@ -14,12 +14,12 @@ const mocks = vi.hoisted(() => {
   const state: {
     windows: MockWindow[]
     mainWin: MockWindow | null
-    checkOrcaStarred: ReturnType<typeof vi.fn<() => Promise<boolean | null>>>
+    checkLoftStarred: ReturnType<typeof vi.fn<() => Promise<boolean | null>>>
     runStarNagDirectStarAttempt: ReturnType<typeof vi.fn<() => Promise<boolean>>>
   } = {
     windows: [],
     mainWin: null,
-    checkOrcaStarred: vi.fn<() => Promise<boolean | null>>(async () => null),
+    checkLoftStarred: vi.fn<() => Promise<boolean | null>>(async () => null),
     runStarNagDirectStarAttempt: vi.fn<() => Promise<boolean>>(async () => true)
   }
   return state
@@ -40,7 +40,7 @@ vi.mock('../window/app-window-registry', () => ({
 }))
 
 vi.mock('../github/client/fetch/loft-star', () => ({
-  checkOrcaStarred: () => mocks.checkOrcaStarred()
+  checkLoftStarred: () => mocks.checkLoftStarred()
 }))
 
 vi.mock('./direct-star-attempt', () => ({
@@ -117,7 +117,7 @@ function createHarness(initialUI: Partial<PersistedUIState> = {}) {
 
 describe('StarNagService hide broadcasts', () => {
   beforeEach(() => {
-    mocks.checkOrcaStarred.mockReset()
+    mocks.checkLoftStarred.mockReset()
     mocks.runStarNagDirectStarAttempt.mockReset()
   })
 
@@ -153,8 +153,8 @@ describe('StarNagService hide broadcasts', () => {
 
 describe('StarNagService agent value moment', () => {
   beforeEach(() => {
-    mocks.checkOrcaStarred.mockReset()
-    mocks.checkOrcaStarred.mockResolvedValue(false)
+    mocks.checkLoftStarred.mockReset()
+    mocks.checkLoftStarred.mockResolvedValue(false)
     mocks.mainWin = makeWindow(1)
     mocks.windows = [mocks.mainWin]
   })
@@ -230,7 +230,7 @@ describe('StarNagService agent value moment', () => {
 
   it('returns busy rather than skipped when another star-nag evaluation is already running', async () => {
     const firstCheck = Promise.withResolvers<boolean | null>()
-    mocks.checkOrcaStarred.mockReturnValueOnce(firstCheck.promise)
+    mocks.checkLoftStarred.mockReturnValueOnce(firstCheck.promise)
     const { invoke, getUI } = createHarness({ onboardingSettled: true, starNagCleanAgentRuns: 2 })
 
     const first = invoke('star-nag:agentValueMoment', 1)

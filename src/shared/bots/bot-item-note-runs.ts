@@ -2,7 +2,7 @@
 // only links workers to items joins those workers' Started rows next to it, the agent's own item
 // status notes and asks stay, and owner/teammate comments and moves leave the chat.
 import type { NativeChatMessage } from '../native-chat/native-chat-types'
-import { isNativeChatOrcaCard } from '../native-chat/native-chat-loft-card'
+import { isNativeChatLoftCard } from '../native-chat/native-chat-loft-card'
 import { nativeChatRowRendersContent } from '../native-chat/transcript/row-content/native-chat-row-content'
 import { nativeChatBotNoteAskedItems } from '../native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
 import { isBotItemMailSource } from './bot-item-owner'
@@ -23,7 +23,7 @@ export function isBotItemMail(message: NativeChatMessage): boolean {
 export function rowDrawsNothing(message: NativeChatMessage): boolean {
   return (
     isBotItemMail(message) ||
-    (!isNativeChatOrcaCard(message) && !nativeChatRowRendersContent(message.blocks))
+    (!isNativeChatLoftCard(message) && !nativeChatRowRendersContent(message.blocks))
   )
 }
 

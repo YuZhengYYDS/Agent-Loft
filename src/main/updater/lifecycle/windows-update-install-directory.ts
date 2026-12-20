@@ -21,7 +21,7 @@ const INSTALL_RUNTIME_BINARY = /\.(?:dll|pak)$/i
 
 // The pinned folder becomes InstallLocation, which later updates and uninstalls wipe with RMDir /r;
 // pin only a folder holding nothing but an installed Orca layout so no unrelated files are ever deleted.
-function isDedicatedOrcaInstallDirectory(directory: string): boolean {
+function isDedicatedLoftInstallDirectory(directory: string): boolean {
   if (win32.parse(directory).root === directory) {
     return false
   }
@@ -104,7 +104,7 @@ export function resolveWindowsUpdateInstallDirectory(
   if (
     /\s/.test(installDirectory) ||
     isUninstallerStagingDirectory(installDirectory, tempRoots) ||
-    !isDedicatedOrcaInstallDirectory(installDirectory)
+    !isDedicatedLoftInstallDirectory(installDirectory)
   ) {
     return undefined
   }

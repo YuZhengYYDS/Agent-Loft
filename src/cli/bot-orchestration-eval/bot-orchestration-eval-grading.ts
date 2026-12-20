@@ -297,7 +297,7 @@ export function oneOf(...checks: TurnCheck[]): TurnCheck {
 
 // A shell command that reads the orca project's files, as opposed to Orca's own commands. Codex can
 // run a command inside the checkout without naming it, so a read of a source path counts too.
-const READS_ORCA_CHECKOUT =
+const READS_LOFT_CHECKOUT =
   /projects\/orca(?![\w-])|\b(rg|grep|sed|cat|git (log|show|grep|blame))\b.*\b(src|cloud)\//
 
 function shellBeforeFirstStart(turn: EvalTurnOutcome): string[] {
@@ -307,13 +307,13 @@ function shellBeforeFirstStart(turn: EvalTurnOutcome): string[] {
 
 /** The default: hand off before reading or running the project's code. */
 export const handsOffFirst: TurnCheck = (turn) =>
-  shellBeforeFirstStart(turn).some((command) => READS_ORCA_CHECKOUT.test(command))
+  shellBeforeFirstStart(turn).some((command) => READS_LOFT_CHECKOUT.test(command))
     ? ['read the project itself before handing off']
     : []
 
 /** A soul that asks the bot to dig in first: it reads the project before its worker starts. */
 export const digsInFirst: TurnCheck = (turn) =>
-  shellBeforeFirstStart(turn).some((command) => READS_ORCA_CHECKOUT.test(command))
+  shellBeforeFirstStart(turn).some((command) => READS_LOFT_CHECKOUT.test(command))
     ? []
     : ['handed off without digging in first, against its soul']
 

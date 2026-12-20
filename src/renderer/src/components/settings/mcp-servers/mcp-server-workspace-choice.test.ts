@@ -22,8 +22,8 @@ describe('MCP server workspaces checklist', () => {
   })
 
   it('changes only the workspace clicked', () => {
-    const onlyOrca = { later: false, on: ['orca'], off: [] }
-    const both = withMcpWorkspace(onlyOrca, 'mobile-app', true)
+    const onlyLoft = { later: false, on: ['orca'], off: [] }
+    const both = withMcpWorkspace(onlyLoft, 'mobile-app', true)
     expect(both).toEqual({ later: false, on: ['orca', 'mobile-app'], off: [] })
     expect(withMcpWorkspace(both, 'orca', false)).toEqual({
       later: false,

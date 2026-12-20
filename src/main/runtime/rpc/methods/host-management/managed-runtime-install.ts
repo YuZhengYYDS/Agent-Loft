@@ -1,6 +1,6 @@
 // Install on the agent's chat host without a workspace; negotiate install.v1/remove.v1 and stream a snapshot followed by state revisions.
 
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
@@ -56,7 +56,7 @@ function installationPrograms(agent: string): ManagedRuntimeProgram[] {
 function installationOf(
   agent: string,
   program: ManagedRuntimeProgram,
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
 ): ManagedRuntimeInstallation {
   const key = `${program}:${agent}`
   const existing = installations.get(key)
@@ -81,7 +81,7 @@ function revisionClockFor(agent: string): RevisionClock {
 /** The installation `program` names, or the one Install, its status and removal act on. */
 function selectedInstallation(
   agent: string,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   program?: ManagedRuntimeProgram
 ): ManagedRuntimeInstallation {
   const programs = installationPrograms(agent)
@@ -101,7 +101,7 @@ function noRuntimeError(agent: string): Error {
 }
 
 function managedRuntimeUpdatePolicy(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   agent: TuiAgent,
   spec?: AcpLaunchSpec
 ) {
@@ -123,7 +123,7 @@ function managedRuntimeUpdatePolicy(
 
 function acpInstallation(
   agent: string,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   revisions: RevisionClock
 ): ManagedRuntimeInstallation {
   const spec = acpLaunchSpecFor(agent)
@@ -173,7 +173,7 @@ function acpInstallation(
 /** These chats run the user's own install when the host has one, so Orca's copy is the fallback. */
 function agentCliInstallation(
   agent: ManagedAgentCliId,
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   revisions: RevisionClock
 ): ManagedRuntimeInstallation {
   const managedRuntime = managedAgentCli(agent).runtime
@@ -212,7 +212,7 @@ function agentCliInstallation(
 }
 
 /** Each installation reclaims stale releases when created, so create them every launch, not only when a client asks. */
-export function reclaimManagedRuntimeReleasesAtLaunch(runtime: OrcaRuntimeService): void {
+export function reclaimManagedRuntimeReleasesAtLaunch(runtime: LoftRuntimeService): void {
   provideManagedAgentDetection()
   removeRetiredAgyCopies(getProfileUserDataPath())
   const agents = new Set([

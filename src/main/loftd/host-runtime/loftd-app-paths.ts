@@ -34,7 +34,7 @@ function resolveAppDataPath(): string {
 }
 
 /** Resolve bundle siblings beside the real entry script; cwd and symlink locations can be unrelated. */
-export function resolveOrcadInstallRoot(scriptPath = process.argv[1]): string {
+export function resolveLoftdInstallRoot(scriptPath = process.argv[1]): string {
   const target = isBunCompiledExecutable(scriptPath) ? process.execPath : scriptPath
   if (!target) {
     throw new Error(
@@ -52,7 +52,7 @@ export function resolveOrcadInstallRoot(scriptPath = process.argv[1]): string {
   return dirname(script)
 }
 
-export function resolveOrcadPath(name: AppPathName): string {
+export function resolveLoftdPath(name: AppPathName): string {
   switch (name) {
     case 'userData':
       return resolveUserDataPath()

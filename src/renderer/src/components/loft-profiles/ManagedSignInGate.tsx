@@ -4,16 +4,16 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { SecuritySurface } from '@/components/ui/security-surface'
 import { useTranslate } from '@/i18n/use-translate'
-import type { OrcaManagedAuthGateState } from '../../../../shared/loft-profiles/loft-managed-policy'
+import type { LoftManagedAuthGateState } from '../../../../shared/loft-profiles/loft-managed-policy'
 import { isManagedAuthBlocked } from '../../../../shared/loft-profiles/loft-managed-auth-gate'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from './LoftSignInProgress'
+import { LoftSignInButton, LoftSignInWaitNotice } from './LoftSignInProgress'
 import { ManagedSignInGateStatusError } from './ManagedSignInGateStatusError'
 import { useManagedAuthStatus } from './managed-auth-status-request'
 import { appStoreActions } from '@/store/actions'
 import { managedPolicyErrorText } from './managed-policy-error-copy'
 
 function gateHeading(
-  gate: OrcaManagedAuthGateState,
+  gate: LoftManagedAuthGateState,
   t: ReturnType<typeof useTranslate>
 ): { title: string; description: string } {
   switch (gate.reason) {
@@ -83,9 +83,9 @@ export function ManagedSignInGate({
 } = {}): React.JSX.Element | null {
   const t = useTranslate()
   const { authStatus, authStatusError, retrying, retry } = useManagedAuthStatus()
-  const refreshAuth = appStoreActions.refreshCurrentOrcaProfileAuth
-  const selectOrg = appStoreActions.selectOrcaProfileOrg
-  const signOut = appStoreActions.signOutCurrentOrcaProfile
+  const refreshAuth = appStoreActions.refreshCurrentLoftProfileAuth
+  const selectOrg = appStoreActions.selectLoftProfileOrg
+  const signOut = appStoreActions.signOutCurrentLoftProfile
   const [refreshing, setRefreshing] = useState(false)
   const [switchingOrg, setSwitchingOrg] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
@@ -220,9 +220,9 @@ export function ManagedSignInGate({
                         )}
                         {t('auto.components.ManagedSignInGate.refreshSession', 'Refresh session')}
                       </Button>
-                      <OrcaSignInButton variant="secondary" disabled={!authStatus.configured}>
+                      <LoftSignInButton variant="secondary" disabled={!authStatus.configured}>
                         {t('auto.components.ManagedSignInGate.signInAgain', 'Sign in again')}
-                      </OrcaSignInButton>
+                      </LoftSignInButton>
                     </>
                   ) : isOrgSwitch ? (
                     <>
@@ -247,12 +247,12 @@ export function ManagedSignInGate({
                     </>
                   ) : (
                     <>
-                      <OrcaSignInButton disabled={!authStatus.configured}>
+                      <LoftSignInButton disabled={!authStatus.configured}>
                         {t(
                           'auto.components.ManagedSignInGate.signInAction',
                           'Sign in with your organization'
                         )}
-                      </OrcaSignInButton>
+                      </LoftSignInButton>
                       {isOrgMismatch ? (
                         <Button
                           type="button"
@@ -266,7 +266,7 @@ export function ManagedSignInGate({
                     </>
                   )}
                 </div>
-                <OrcaSignInWaitNotice />
+                <LoftSignInWaitNotice />
               </div>
             ) : null}
           </div>

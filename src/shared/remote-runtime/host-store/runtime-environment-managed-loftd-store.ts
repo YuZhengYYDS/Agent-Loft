@@ -1,9 +1,9 @@
 import type * as core from './runtime-environment-managed-loftd-operations'
 import { submitEnvironmentStoreCommand } from './runtime-environment-store-worker-client'
 
-export async function addManagedOrcadEnvironment(
-  ...args: Parameters<typeof core.addManagedOrcadEnvironment>
-): Promise<ReturnType<typeof core.addManagedOrcadEnvironment>> {
+export async function addManagedLoftdEnvironment(
+  ...args: Parameters<typeof core.addManagedLoftdEnvironment>
+): Promise<ReturnType<typeof core.addManagedLoftdEnvironment>> {
   const reply = await submitEnvironmentStoreCommand({
     operation: 'addManagedOrcadEnvironment',
     args
@@ -14,9 +14,9 @@ export async function addManagedOrcadEnvironment(
   return reply.value
 }
 
-export async function removeManagedOrcadEnvironment(
-  ...args: Parameters<typeof core.removeManagedOrcadEnvironment>
-): Promise<ReturnType<typeof core.removeManagedOrcadEnvironment>> {
+export async function removeManagedLoftdEnvironment(
+  ...args: Parameters<typeof core.removeManagedLoftdEnvironment>
+): Promise<ReturnType<typeof core.removeManagedLoftdEnvironment>> {
   const reply = await submitEnvironmentStoreCommand({
     operation: 'removeManagedOrcadEnvironment',
     args
@@ -27,9 +27,9 @@ export async function removeManagedOrcadEnvironment(
   return reply.value
 }
 
-export async function refreshManagedOrcadPairing(
-  ...args: Parameters<typeof core.refreshManagedOrcadPairing>
-): Promise<ReturnType<typeof core.refreshManagedOrcadPairing>> {
+export async function refreshManagedLoftdPairing(
+  ...args: Parameters<typeof core.refreshManagedLoftdPairing>
+): Promise<ReturnType<typeof core.refreshManagedLoftdPairing>> {
   const reply = await submitEnvironmentStoreCommand({
     operation: 'refreshManagedOrcadPairing',
     args
@@ -40,9 +40,9 @@ export async function refreshManagedOrcadPairing(
   return reply.value
 }
 
-export async function moveManagedOrcadLocalPort(
-  ...args: Parameters<typeof core.moveManagedOrcadLocalPort>
-): Promise<ReturnType<typeof core.moveManagedOrcadLocalPort>> {
+export async function moveManagedLoftdLocalPort(
+  ...args: Parameters<typeof core.moveManagedLoftdLocalPort>
+): Promise<ReturnType<typeof core.moveManagedLoftdLocalPort>> {
   const reply = await submitEnvironmentStoreCommand({
     operation: 'moveManagedOrcadLocalPort',
     args
@@ -53,9 +53,9 @@ export async function moveManagedOrcadLocalPort(
   return reply.value
 }
 
-export async function recordManagedOrcadMigration(
-  ...args: Parameters<typeof core.recordManagedOrcadMigration>
-): Promise<ReturnType<typeof core.recordManagedOrcadMigration>> {
+export async function recordManagedLoftdMigration(
+  ...args: Parameters<typeof core.recordManagedLoftdMigration>
+): Promise<ReturnType<typeof core.recordManagedLoftdMigration>> {
   const reply = await submitEnvironmentStoreCommand({
     operation: 'recordManagedOrcadMigration',
     args

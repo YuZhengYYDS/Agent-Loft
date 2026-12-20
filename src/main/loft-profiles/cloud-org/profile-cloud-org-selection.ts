@@ -1,8 +1,8 @@
-import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
-import { OrcaCloudRequestError, selectOrcaCloudOrg } from '../cloud-auth/profile-cloud-client'
-import { forceRefreshOrcaCloudSession } from '../cloud-session/profile-cloud-session-refresh'
-import type { ActiveOrcaProfileState } from '../profile-index-store'
-import type { OrcaProfileListState } from '../../../shared/loft-profiles/loft-profiles'
+import type { LoftCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import { LoftCloudRequestError, selectLoftCloudOrg } from '../cloud-auth/profile-cloud-client'
+import { forceRefreshLoftCloudSession } from '../cloud-session/profile-cloud-session-refresh'
+import type { ActiveLoftProfileState } from '../profile-index-store'
+import type { LoftProfileListState } from '../../../shared/loft-profiles/loft-profiles'
 import {
   beginCloudSessionRelink,
   commitCloudSessionRelink,
@@ -12,11 +12,11 @@ import {
 import { getActiveManagedPolicy } from '../managed-policy/managed-policy-state'
 
 export async function selectCloudOrg(input: {
-  config: OrcaCloudAuthConfig
-  active: ActiveOrcaProfileState
+  config: LoftCloudAuthConfig
+  active: ActiveLoftProfileState
   userDataPath: string
   orgId: string
-}): Promise<OrcaProfileListState | null> {
+}): Promise<LoftProfileListState | null> {
   const managedAllowedOrgs = getActiveManagedPolicy()?.allowedOrgIds
   if (managedAllowedOrgs?.length && !managedAllowedOrgs.includes(input.orgId)) {
     throw new Error('Organization switching is restricted by your organization policy.')
@@ -30,12 +30,12 @@ export async function selectCloudOrg(input: {
   const ticket = beginCloudSessionRelink(profileId, input.userDataPath)
   let selected
   try {
-    selected = await selectOrcaCloudOrg(input.config, stored.session, input.orgId)
+    selected = await selectLoftCloudOrg(input.config, stored.session, input.orgId)
   } catch (error) {
-    if (!(error instanceof OrcaCloudRequestError) || error.statusCode !== 401) {
+    if (!(error instanceof LoftCloudRequestError) || error.statusCode !== 401) {
       throw error
     }
-    const refreshed = await forceRefreshOrcaCloudSession(
+    const refreshed = await forceRefreshLoftCloudSession(
       input.config,
       input.active,
       input.userDataPath,
@@ -45,7 +45,7 @@ export async function selectCloudOrg(input: {
       throw error
     }
     ticket.sequence = takeCloudSessionTicket(profileId, input.userDataPath).sequence
-    selected = await selectOrcaCloudOrg(input.config, refreshed.session, input.orgId)
+    selected = await selectLoftCloudOrg(input.config, refreshed.session, input.orgId)
   }
   if (
     selected.cloud.userId !== cloud.userId ||

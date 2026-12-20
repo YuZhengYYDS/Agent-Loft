@@ -1,7 +1,7 @@
 import type { PluginSurface } from '../frames/plugin-protocol'
 import type { PluginManifest } from '../manifest/plugin-manifest'
 import { normalizePluginManifestEntryPath } from '../installation/plugin-path-safety'
-import { satisfiesOrcaEngineRange } from '../manifest/plugin-manifest-engine-range'
+import { satisfiesLoftEngineRange } from '../manifest/plugin-manifest-engine-range'
 import { PLUGIN_HOST_API_MAJOR } from '../workers/plugin-host-api-major'
 import {
   getPluginHostMethodSpec,
@@ -242,7 +242,7 @@ export async function pluginHostCallFindings(
   const { calls, guarded, detects, notes } = await scanHostCalls(manifest, read)
   const declared = manifest.engines['agent-loft'].slice(2)
   // Why: on Orca before `host.has`, the guard throws, so it protects nothing.
-  const guardWorks = satisfiesOrcaEngineRange(declared, `>=${PLUGIN_HOST_HAS_SINCE}`)
+  const guardWorks = satisfiesLoftEngineRange(declared, `>=${PLUGIN_HOST_HAS_SINCE}`)
   const errors: string[] = []
   const warnings: string[] = []
   for (const call of firstPer(calls, (c) => c.name)) {
@@ -280,7 +280,7 @@ export async function pluginHostCallFindings(
     const needs = pluginHostMethodRelease(spec, call.surface)
     if (
       needs !== null &&
-      !satisfiesOrcaEngineRange(declared, `>=${needs}`) &&
+      !satisfiesLoftEngineRange(declared, `>=${needs}`) &&
       !(guardWorks && guarded.has(call.name))
     ) {
       warnings.push(

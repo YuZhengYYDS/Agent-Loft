@@ -1,7 +1,7 @@
 import {
-  ORCA_PROFILE_INDEX_SCHEMA_VERSION,
-  type OrcaProfileIndex,
-  type OrcaProfileSummary
+  LOFT_PROFILE_INDEX_SCHEMA_VERSION,
+  type LoftProfileIndex,
+  type LoftProfileSummary
 } from '../../shared/loft-profiles/loft-profiles'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 
@@ -9,7 +9,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isProfileSummary(value: unknown): value is OrcaProfileSummary {
+function isProfileSummary(value: unknown): value is LoftProfileSummary {
   if (!isObject(value)) {
     return false
   }
@@ -33,7 +33,7 @@ function isProfileSummary(value: unknown): value is OrcaProfileSummary {
   )
 }
 
-export function normalizeProfileIndex(raw: unknown): OrcaProfileIndex | null {
+export function normalizeProfileIndex(raw: unknown): LoftProfileIndex | null {
   if (!isObject(raw) || !Array.isArray(raw.profiles)) {
     return null
   }
@@ -47,7 +47,7 @@ export function normalizeProfileIndex(raw: unknown): OrcaProfileIndex | null {
     return null
   }
   return {
-    schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    schemaVersion: LOFT_PROFILE_INDEX_SCHEMA_VERSION,
     activeProfileId,
     profiles
   }

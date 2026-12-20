@@ -20,11 +20,11 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import {
   AGENT_SESSION_DELETE_RUNTIME_CAPABILITY,
-  orcaChatDeleteRefusalText,
-  type OrcaChatDeleteResult
+  loftChatDeleteRefusalText,
+  type LoftChatDeleteResult
 } from '../../../../../shared/agent-session/chat-deletion/loft-chat-delete'
 
-export type OrcaChatDeleteTarget = {
+export type LoftChatDeleteTarget = {
   /** The host that owns the chat's store. */
   hostId: ExecutionHostId
   sessionId: string
@@ -44,12 +44,12 @@ function hostUpdateReason(hostLabel: string, t: Translate = translate): string {
 }
 
 /** A group room's chats carry the room's messages, so Session History doesn't delete them. */
-export function orcaChatGroupDeleteReason(t: Translate = translate): string {
-  return orcaChatDeleteRefusalText(t, 'group')
+export function loftChatGroupDeleteReason(t: Translate = translate): string {
+  return loftChatDeleteRefusalText(t, 'group')
 }
 
 /** Why the host can't delete chats: an older paired server. Null while unknown, so a click asks. */
-export function useOrcaChatDeleteHostReason(hostId: ExecutionHostId): string | null {
+export function useLoftChatDeleteHostReason(hostId: ExecutionHostId): string | null {
   const environmentId = runtimeEnvironmentOf(hostId)
   const label = useAppStore((s) => selectExecutionHostDisplayLabel(s, hostId))
   const lacksDelete = useRuntimeHostStatusSelector(environmentId, (entry) => {
@@ -60,7 +60,7 @@ export function useOrcaChatDeleteHostReason(hostId: ExecutionHostId): string | n
 }
 
 /** Confirms, unless the owner chose not to be asked, then deletes on the chat's host. True once deleted. */
-export function useDeleteOrcaChat(): (target: OrcaChatDeleteTarget) => Promise<boolean> {
+export function useDeleteLoftChat(): (target: LoftChatDeleteTarget) => Promise<boolean> {
   const confirm = useConfirmationDialog()
   return useCallback(
     async (target) => {
@@ -123,7 +123,7 @@ export function useDeleteOrcaChat(): (target: OrcaChatDeleteTarget) => Promise<b
         }
       }
       try {
-        const result = await callStructuredAgentSession<OrcaChatDeleteResult>(
+        const result = await callStructuredAgentSession<LoftChatDeleteResult>(
           callTarget,
           'agentSession.delete',
           { sessionId: target.sessionId },
@@ -135,7 +135,7 @@ export function useDeleteOrcaChat(): (target: OrcaChatDeleteTarget) => Promise<b
         if (result.outcome === 'deleted' || result.reason === 'not-found') {
           return true
         }
-        toast.error(orcaChatDeleteRefusalText(translate, result.reason))
+        toast.error(loftChatDeleteRefusalText(translate, result.reason))
       } catch {
         toast.error(translate('chats.delete.failed', "Couldn't delete the chat"))
       }

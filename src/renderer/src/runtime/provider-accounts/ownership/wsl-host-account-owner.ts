@@ -3,7 +3,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 
 type AccountOwnerEnvironments = readonly Pick<
   PublicKnownRuntimeEnvironment,
-  'id' | 'orcadDeployment'
+  'id' | 'loftdDeployment'
 >[]
 
 /** Who owns a host's provider accounts. A WSL host's orcad has no account services, so this
@@ -26,7 +26,7 @@ export function wslHostDistroForTarget(
   }
   const deployment = environments.find(
     (environment) => environment.id === target.environmentId
-  )?.orcadDeployment
+  )?.loftdDeployment
   return deployment?.kind === 'wsl' ? deployment.distro : null
 }
 

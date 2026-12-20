@@ -259,7 +259,7 @@ async function admitBotRequestMail(
       priority: params.priority,
       threadId: params.threadId,
       payload,
-      orcaAuthored: 'bot-request' as const,
+      loftAuthored: 'bot-request' as const,
       senderDispatchId,
       senderPaneKey: args.senderPaneKey,
       answerSenderSnapshot: args.senderSnapshot

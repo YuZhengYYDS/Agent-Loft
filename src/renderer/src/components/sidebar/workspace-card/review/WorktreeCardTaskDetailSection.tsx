@@ -93,12 +93,12 @@ export function WorktreeCardTaskActions({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const github = item.provider === 'github'
-  const openInOrca = !isCardTask
+  const openInLoft = !isCardTask
     ? undefined
     : github
-      ? actions.onOpenGitHubIssueInOrca
+      ? actions.onOpenGitHubIssueInLoft
       : item.provider === 'linear'
-        ? actions.onOpenLinearIssueInOrca
+        ? actions.onOpenLinearIssueInLoft
         : undefined
   const onEdit = isCardTask && github ? actions.onEditIssue : undefined
   const { onCopyLink, onOpenIssueInBrowser } = actions
@@ -117,8 +117,8 @@ export function WorktreeCardTaskActions({
       }
       onOpenChange={onOpenChange}
     >
-      {url && openInOrca ? (
-        <DropdownMenuItem onClick={openInOrca}>
+      {url && openInLoft ? (
+        <DropdownMenuItem onClick={openInLoft}>
           <MonitorUp className="size-3.5" />
           {t('auto.components.sidebar.WorktreeCardMeta.2c67730e07', 'Open in Agent Loft')}
         </DropdownMenuItem>

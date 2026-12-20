@@ -1,5 +1,5 @@
 /** kind distinguishes WSL from SSH targets; id/distro match the deployment record and label names the environment. */
-export type WslOrcadHostTarget = {
+export type WslLoftdHostTarget = {
   kind: 'wsl'
   id: string
   distro: string

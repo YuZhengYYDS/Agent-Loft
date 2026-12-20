@@ -31,11 +31,11 @@ export function sourceControlFileOpenActions({
   placementWorkspaceId,
   runtimeEnvironmentId
 }: SourceControlRouting): {
-  openInOrcaBrowser: (worktreeId: string, filePath: string) => void
+  openInLoftBrowser: (worktreeId: string, filePath: string) => void
   openMarkdownPreviewFile: (worktreeId: string, filePath: string, relativePath: string) => void
 } {
   return {
-    openInOrcaBrowser: (worktreeId, filePath) => {
+    openInLoftBrowser: (worktreeId, filePath) => {
       const plan = openFileInBrowserTab({
         filePath,
         worktreeId,

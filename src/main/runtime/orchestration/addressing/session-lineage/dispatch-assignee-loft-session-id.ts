@@ -1,17 +1,17 @@
 import {
-  parseOrcaSessionAddress,
-  type OrcaSessionId
+  parseLoftSessionAddress,
+  type LoftSessionId
 } from '../../../../../shared/agent-session/identity/loft-session-address'
-import { structuredWorkerOrcaSessionIdForIncarnation } from '../../terminal-authority/structured-sessions/structured-worker-identity'
-import { canonicalOrcaSessionId } from './canonical-loft-session-id'
+import { structuredWorkerLoftSessionIdForIncarnation } from '../../terminal-authority/structured-sessions/structured-worker-identity'
+import { canonicalLoftSessionId } from './canonical-loft-session-id'
 
 /** Resolve structured incarnations or chat addresses to bare session ids; PTYs have none. */
-export function dispatchAssigneeOrcaSessionId(assignee: {
+export function dispatchAssigneeLoftSessionId(assignee: {
   handle: string
   processIncarnation: string | null | undefined
-}): OrcaSessionId | null {
-  const orcaSessionId =
-    structuredWorkerOrcaSessionIdForIncarnation(assignee.processIncarnation) ??
-    parseOrcaSessionAddress(assignee.handle)
-  return orcaSessionId === null ? null : canonicalOrcaSessionId(orcaSessionId)
+}): LoftSessionId | null {
+  const loftSessionId =
+    structuredWorkerLoftSessionIdForIncarnation(assignee.processIncarnation) ??
+    parseLoftSessionAddress(assignee.handle)
+  return loftSessionId === null ? null : canonicalLoftSessionId(loftSessionId)
 }

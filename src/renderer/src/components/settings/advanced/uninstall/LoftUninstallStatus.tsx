@@ -1,20 +1,20 @@
 import type React from 'react'
 import { Check, CircleAlert, CircleMinus, Loader2 } from 'lucide-react'
-import type { OrcaUninstallEntryState } from '../../../../../../shared/uninstall/loft-uninstall-types'
+import type { LoftUninstallEntryState } from '../../../../../../shared/uninstall/loft-uninstall-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
-import { isOrcaUninstallProblem } from './loft-uninstall-plan-state'
+import { isLoftUninstallProblem } from './loft-uninstall-plan-state'
 
-export type OrcaUninstallSlotKind = 'running' | 'ok' | 'kept' | 'problem' | 'blank'
+export type LoftUninstallSlotKind = 'running' | 'ok' | 'kept' | 'problem' | 'blank'
 
-export function getOrcaUninstallSlotKind(
-  states: readonly OrcaUninstallEntryState[],
+export function getLoftUninstallSlotKind(
+  states: readonly LoftUninstallEntryState[],
   running: boolean
-): OrcaUninstallSlotKind {
+): LoftUninstallSlotKind {
   if (running) {
     return 'running'
   }
-  if (states.some(isOrcaUninstallProblem)) {
+  if (states.some(isLoftUninstallProblem)) {
     return 'problem'
   }
   // Green means gone from disk; anything kept reads neutral so it never passes for Done.
@@ -31,11 +31,11 @@ export function getOrcaUninstallSlotKind(
 }
 
 /** The 14px right-hand status slot shared by rows and sub-rows, so icons line up down the card. */
-export function OrcaUninstallStatusIcon({
+export function LoftUninstallStatusIcon({
   kind,
   detail
 }: {
-  kind: OrcaUninstallSlotKind
+  kind: LoftUninstallSlotKind
   /** The one-line reason, shown on hover for problem and kept rows. */
   detail?: string | null
 }): React.JSX.Element {

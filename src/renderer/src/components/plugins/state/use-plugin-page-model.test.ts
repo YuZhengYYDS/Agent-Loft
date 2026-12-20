@@ -27,7 +27,7 @@ function listingAt(catalogCommit: string, releaseCommit: string): PluginMarketpl
       commit: releaseCommit,
       contentHash: releaseCommit.replace(/./g, 'e'),
       execution: 'data',
-      minimumOrca: '1.4.245'
+      minimumLoft: '1.4.245'
     }
   }
 }

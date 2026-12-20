@@ -103,7 +103,7 @@ export function AppRailAccountMenuContent({
       ) : canSignIn ? (
         <DropdownMenuItem
           disabled={signingIn}
-          onSelect={() => void useAppStore.getState().connectCurrentOrcaProfile()}
+          onSelect={() => void useAppStore.getState().connectCurrentLoftProfile()}
         >
           {signingIn ? (
             <Loader2 className="size-3.5 animate-spin" />

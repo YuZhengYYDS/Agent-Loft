@@ -1,6 +1,6 @@
-import { getOrcadSshDeployment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
+import { getLoftdSshDeployment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
 import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { OrcaUninstallHostEntry } from '../../shared/uninstall/loft-uninstall-types'
+import type { LoftUninstallHostEntry } from '../../shared/uninstall/loft-uninstall-types'
 import { callRuntimeEnvironment } from '../ipc/runtime-environments/requests/runtime-environment-transport-routing'
 import { getRuntimeEnvironmentStatus } from '../ipc/runtime-environments/status/runtime-environment-status-probe'
 import { translateMain } from '../i18n/main-i18n'
@@ -10,11 +10,11 @@ const STATUS_PROBE_TIMEOUT_MS = 4_000
 const REMOVE_TIMEOUT_MS = 60_000
 
 /** SSH hosts running a server Orca deployed; that server installs agent hooks on the host. */
-export async function listOrcaUninstallSshHosts(
+export async function listLoftUninstallSshHosts(
   userDataPath: string
-): Promise<OrcaUninstallHostEntry[]> {
+): Promise<LoftUninstallHostEntry[]> {
   const environments = (await listEnvironments(userDataPath)).filter((environment) =>
-    getOrcadSshDeployment(environment)
+    getLoftdSshDeployment(environment)
   )
   return Promise.all(
     environments.map(async (environment) => {
@@ -34,13 +34,13 @@ export async function listOrcaUninstallSshHosts(
         detail: connected
           ? null
           : translateMain('settings.uninstall.host.notConnected', 'Not connected.')
-      } satisfies OrcaUninstallHostEntry
+      } satisfies LoftUninstallHostEntry
     })
   )
 }
 
 /** Turning the host's setting off makes its server remove its managed hooks and stay off. */
-export async function removeOrcaUninstallSshHostHooks(
+export async function removeLoftUninstallSshHostHooks(
   userDataPath: string,
   hostId: string
 ): Promise<void> {

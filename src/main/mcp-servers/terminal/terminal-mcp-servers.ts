@@ -5,7 +5,7 @@ import { access } from 'node:fs/promises'
 import type { BotToolServer } from '../../../shared/bot-tools'
 import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
+import { thisAppLoftCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
 import { cmdShimArgument } from '../../bots/bot-tools-claude'
 import {
   mcpServerEntriesForLaunch,
@@ -16,18 +16,18 @@ import { mcpHostListFolder } from '../mcp-host-list-folder'
 import {
   settleWslMountRoot,
   wslConnectServer,
-  wslGuestOrcaLauncher,
+  wslGuestLoftLauncher,
   wslSavedEnvServer
 } from './terminal-mcp-wsl-servers'
 
 /** The `orca` launcher this host's terminals run, and the user data it names its Orca by; null when
  *  this host has none to run (a dev serve never installs one). */
-async function orcaCliLauncher(): Promise<{ launcher: string; userDataPath: string } | null> {
+async function loftCliLauncher(): Promise<{ launcher: string; userDataPath: string } | null> {
   if (!hasAppEnvironment()) {
     return null
   }
   const userDataPath = getAppEnvironment().getPath('userData')
-  const launcher = thisAppOrcaCliLauncher(userDataPath)
+  const launcher = thisAppLoftCliLauncher(userDataPath)
   const found = launcher
     ? await access(launcher).then(
         () => true,
@@ -42,7 +42,7 @@ async function orcaCliLauncher(): Promise<{ launcher: string; userDataPath: stri
  * Orca and execs the real command, so no saved value sits in the agent's config, argv or env.
  * `ORCA_USER_DATA_PATH` is named outright since agents start servers with a trimmed environment.
  */
-function throughOrcaExec(
+function throughLoftExec(
   entry: McpLaunchEntry,
   launch: { agent: string; workspaceId: string | null },
   cli: { launcher: string; userDataPath: string } | null
@@ -103,15 +103,15 @@ export async function terminalServers(
     !('url' in server) && !shared(server) && Object.keys(server.env ?? {}).length > 0
   const relayed = (server: BotToolServer): boolean =>
     'url' in server ? server.credential !== undefined : shared(server)
-  const needsOrca = entries.some(({ server }) => savedEnv(server) || (wsl && relayed(server)))
-  const cli = wsl || !needsOrca ? null : await orcaCliLauncher()
+  const needsLoft = entries.some(({ server }) => savedEnv(server) || (wsl && relayed(server)))
+  const cli = wsl || !needsLoft ? null : await loftCliLauncher()
   let resolvedWslDistro = wsl?.distro ?? null
   if (wsl && entries.length > 0) {
     // Guest paths (the launcher's here, the launch files' later) follow where this distro mounts
     // Windows drives, which it reports once per start.
     resolvedWslDistro = await settleWslMountRoot(wsl.distro)
   }
-  const guest = wsl && needsOrca ? wslGuestOrcaLauncher(resolvedWslDistro) : null
+  const guest = wsl && needsLoft ? wslGuestLoftLauncher(resolvedWslDistro) : null
   const wslLaunch = { agent, workspaceId, launcher: guest }
   const bridged: BotToolServer[] = []
   const servers = entries.flatMap((entry) => {
@@ -119,7 +119,7 @@ export async function terminalServers(
     const shaped = !wsl
       ? shared(server)
         ? server
-        : throughOrcaExec(entry, { agent, workspaceId }, cli)
+        : throughLoftExec(entry, { agent, workspaceId }, cli)
       : relayed(server)
         ? wslConnectServer(entry, wslLaunch)
         : savedEnv(server)

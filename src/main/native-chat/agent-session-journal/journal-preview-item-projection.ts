@@ -6,7 +6,7 @@ import type {
   AgentJournalTurnLifecycle
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { NativeChatBlock } from '../../../shared/native-chat/native-chat-types'
-import type { AgentJournalOrcaCardItem } from '../../../shared/agent-journal-loft-card-items'
+import type { AgentJournalLoftCardItem } from '../../../shared/agent-journal-loft-card-items'
 import { agentJournalLinkageFields } from '../../../shared/agent-session/journal/agent-session-journal-producer'
 import { clampUtf8TextPrefix } from '../../../shared/text/utf8-byte-limits'
 import { journalItemOutputPreview } from './journal-stored-output'
@@ -18,7 +18,7 @@ export const JOURNAL_PREVIEW_ITEM_MAX_BYTES = 96 * 1024
 /** The kinds a preview covers: every kind but Orca's cards, which have no preview. */
 export type JournalPreviewKind = Exclude<
   AgentJournalItemBody['kind'],
-  AgentJournalOrcaCardItem['kind']
+  AgentJournalLoftCardItem['kind']
 >
 
 /**

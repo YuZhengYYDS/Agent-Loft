@@ -8,14 +8,14 @@ import { botItemMakerCommentMail } from '../../../bots/bot-items-mail-text'
 import type { BotItemRecord } from '../../../bots/bot-items-schema'
 import type { BotItemCommentImage } from '../../../../shared/bots/bot-items'
 import type { RpcContext } from '../core'
-import type { OrcaRuntimeService } from '../../loft-runtime'
+import type { LoftRuntimeService } from '../../loft-runtime'
 import { sendItemRequest } from './bots-items-add'
 import type { BotItemWriter } from './bots-items-caller'
 import { botChatTakingMail } from './bots-chats'
 
 /** The item's original chat, required before a `--for` maker comments or admits files for it. */
 export async function requireMakerCommentChat(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   item: Pick<BotItemRecord, 'ownerBotId' | 'chatId' | 'number'>
 ): Promise<{ title: string | null; sessionId: string }> {
   const target = runtime.bots.list().find((bot) => bot.id === item.ownerBotId)

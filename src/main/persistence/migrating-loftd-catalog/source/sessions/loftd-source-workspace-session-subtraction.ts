@@ -2,44 +2,44 @@ import type { WorkspaceSessionState } from '../../../../../shared/workspace-sess
 import { markdownFileIdCandidates } from '../../../../loft-profiles/project-transfer/profile-session-markdown-transfer'
 import { removeWorkspaceSessionOwners } from '../../../restoring-sessions/session-owner-removal'
 import {
-  createOrcadMigrationSourceScope,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationOwnsRepoId,
-  orcadMigrationPartitionScope,
-  type OrcadMigrationSourceScope
+  createLoftdMigrationSourceScope,
+  loftdMigrationOwnerMatchesScope,
+  loftdMigrationOwnsRepoId,
+  loftdMigrationPartitionScope,
+  type LoftdMigrationSourceScope
 } from '../catalog/loftd-source-scope'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { collectSessionOwnerKeys } from './loftd-source-workspace-session-fragments'
-import type { OrcadMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
+import type { LoftdMigrationManifest } from '../../../../../shared/loftd-migration/loftd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/loft-profiles/persisted-state-types'
 
 /** Mutate a delta-view copy only. */
-export function subtractOrcadMigrationSourceWorkspaceSession(
+export function subtractLoftdMigrationSourceWorkspaceSession(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
 ): void {
   if (!manifest.payload.dormantState?.workspaceSession) {
     return
   }
-  subtractOrcadMigrationScopeWorkspaceSession(state, manifest)
+  subtractLoftdMigrationScopeWorkspaceSession(state, manifest)
 }
 
 /** Include scoped session state that earlier migrations could not carry. */
-export function subtractOrcadMigrationScopeWorkspaceSession(
+export function subtractLoftdMigrationScopeWorkspaceSession(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LoftdMigrationManifest
 ): void {
-  const scope = createOrcadMigrationSourceScope({
+  const scope = createLoftdMigrationSourceScope({
     source: manifest.source,
     catalog: manifest.payload,
     repos: state.repos
   })
   state.workspaceSession = removeOwnedSessionState(
     state.workspaceSession,
-    orcadMigrationPartitionScope(scope, LOCAL_EXECUTION_HOST_ID)
+    loftdMigrationPartitionScope(scope, LOCAL_EXECUTION_HOST_ID)
   )
   const partitions = state.workspaceSessionsByHostId
   if (partitions) {
@@ -47,7 +47,7 @@ export function subtractOrcadMigrationScopeWorkspaceSession(
       Object.entries(partitions).map(([hostId, session]) => [
         hostId,
         session
-          ? removeOwnedSessionState(session, orcadMigrationPartitionScope(scope, hostId))
+          ? removeOwnedSessionState(session, loftdMigrationPartitionScope(scope, hostId))
           : session
       ])
     )
@@ -56,16 +56,16 @@ export function subtractOrcadMigrationScopeWorkspaceSession(
 
 function removeOwnedSessionState(
   session: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope
+  scope: LoftdMigrationSourceScope
 ): WorkspaceSessionState {
   const ownerKeys = new Set(
     [...collectSessionOwnerKeys(session)].filter((ownerKey) =>
-      orcadMigrationOwnerMatchesScope(ownerKey, scope)
+      loftdMigrationOwnerMatchesScope(ownerKey, scope)
     )
   )
   const removedMarkdownFileIds = new Set<string>()
   for (const [ownerKey, files] of Object.entries(session.openFilesByWorktree ?? {})) {
-    if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (!loftdMigrationOwnerMatchesScope(ownerKey, scope)) {
       continue
     }
     for (const file of files) {
@@ -75,7 +75,7 @@ function removeOwnedSessionState(
     }
   }
   // Destination focus names the same IDs and must survive source subtraction.
-  const retargetedFocus = isOrcadRuntimeHostFocus(session)
+  const retargetedFocus = isLoftdRuntimeHostFocus(session)
     ? {
         activeRepoId: session.activeRepoId,
         activeWorktreeId: session.activeWorktreeId,
@@ -89,13 +89,13 @@ function removeOwnedSessionState(
   if (retargetedFocus) {
     Object.assign(retired, retargetedFocus)
   } else {
-    if (orcadMigrationOwnsRepoId(scope, retired.activeRepoId)) {
+    if (loftdMigrationOwnsRepoId(scope, retired.activeRepoId)) {
       retired.activeRepoId = null
     }
-    if (orcadMigrationOwnerMatchesScope(retired.activeWorktreeId, scope)) {
+    if (loftdMigrationOwnerMatchesScope(retired.activeWorktreeId, scope)) {
       retired.activeWorktreeId = null
     }
-    if (orcadMigrationOwnerMatchesScope(retired.activeWorkspaceKey, scope)) {
+    if (loftdMigrationOwnerMatchesScope(retired.activeWorkspaceKey, scope)) {
       retired.activeWorkspaceKey = null
     }
   }
@@ -117,6 +117,6 @@ function removeOwnedSessionState(
   return retired
 }
 
-function isOrcadRuntimeHostFocus(session: WorkspaceSessionState): boolean {
+function isLoftdRuntimeHostFocus(session: WorkspaceSessionState): boolean {
   return parseExecutionHostId(session.activeWorkspaceExecutionHostId)?.kind === 'runtime'
 }

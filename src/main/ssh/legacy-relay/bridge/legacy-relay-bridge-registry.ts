@@ -13,7 +13,7 @@ import type { SshPendingPtyKill } from '../../../../shared/remote-runtime/ssh/ss
 import type { SshRemotePtyLease } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { SshConnection } from '../../connection/ssh-connection'
 import { waitForSentinel } from '../handshake/ssh-relay-sentinel'
-import type { OrcaRuntimeService } from '../../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../../runtime/loft-runtime'
 import { LegacyRelayClient, legacyRelayBridgeClientId } from './legacy-relay-client'
 import { createLegacyRelayCliServer } from '../cli/legacy-relay-cli-server'
 import { listLegacyRelayEndpoints, posixEndpointExited } from '../endpoints/legacy-relay-endpoints'
@@ -56,7 +56,7 @@ export type LegacyRelayBridgeHost = {
   report: (targetId: string, phase: ReportPhase, terminals: number) => void
   /** Absent: relay-era `orca` commands are refused, as before this host served them. */
   remoteCli?: {
-    runtime: () => OrcaRuntimeService | null
+    runtime: () => LoftRuntimeService | null
     /** The per-host browser-control switch (DESKTOP_BROWSER_BRIDGE_SETTING_LABEL). */
     allowed: (targetId: string) => boolean
   }

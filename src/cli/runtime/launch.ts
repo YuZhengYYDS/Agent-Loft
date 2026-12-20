@@ -26,7 +26,7 @@ import {
   getExecutableAppArgs,
   resolveAppChildCwd,
   resolveAppRoot,
-  resolveForegroundOrcaExecutable,
+  resolveForegroundLoftExecutable,
   appLaunchEnv
 } from './loft-app-executable'
 import {
@@ -35,12 +35,12 @@ import {
   type ServeRuntimeSelection
 } from '../../shared/remote-runtime/serve-supervisor/loftd-local-serve-selection'
 import {
-  loadSupervisedOrcadUpdate,
-  serveSelectedOrcadRuntime
+  loadSupervisedLoftdUpdate,
+  serveSelectedLoftdRuntime
 } from './serve/startup/serve-loftd-launch'
 import {
   serveOptionArgs,
-  type ServeOrcaAppArgs
+  type ServeLoftAppArgs
 } from '../../shared/remote-runtime/serve-supervisor/loftd-serve-argv'
 import { waitForRecipeJson } from './serve/startup/serve-recipe-json'
 import {
@@ -69,7 +69,7 @@ import {
 
 const STARTUP_ABORT_MS = 30_000
 
-export function launchOrcaApp(): void {
+export function launchLoftApp(): void {
   const overrideCommand = process.env.AGENT_LOFT_OPEN_COMMAND ?? process.env.ORCA_OPEN_COMMAND
   if (typeof overrideCommand === 'string' && overrideCommand.trim().length > 0) {
     spawnDetached(overrideCommand, [], { shell: true })
@@ -146,11 +146,11 @@ function spawnDetached(command: string, args: string[], options: SpawnOptions): 
   child.unref()
 }
 
-export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
+export function serveLoftApp(args: ServeLoftAppArgs = {}): Promise<number> {
   // Install the PID 1 reaper before spawning so orphaned descendants are collected.
   reexecThisServeUnderInitReaper()
   noteServeSupervisorStart()
-  const executable = resolveForegroundOrcaExecutable()
+  const executable = resolveForegroundLoftExecutable()
   // Runtime selection, orcad, and Electron must use the same profile.
   const userDataPath = resolveLaunchUserDataPath()
   if (args.supervise) {
@@ -158,14 +158,14 @@ export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
     return relocateThisServeSupervisor(resolveAppRoot(), userDataPath).then(async () => {
       let attempt = 0
       const appRoot = resolveAppRoot()
-      const nextAttemptArgs = (): ServeOrcaAppArgs => ({
+      const nextAttemptArgs = (): ServeLoftAppArgs => ({
         ...args,
         force: args.force === true && attempt++ === 0
       })
       const appImageUpdate = supervisedAppImageUpdate(executable, userDataPath, args.force === true)
-      const orcadUpdate = appImageUpdate
+      const loftdUpdate = appImageUpdate
         ? null
-        : await loadSupervisedOrcadUpdate({
+        : await loadSupervisedLoftdUpdate({
             appRoot,
             userDataPath,
             args,
@@ -179,7 +179,7 @@ export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
         force: args.force === true,
         park: openServeBundlePark({ executable }),
         appImageUpdate,
-        orcadUpdate,
+        loftdUpdate,
         // --force overrides the brake once; later attempts use its updated state.
         runOnce: (appImageRelaunchTarget) =>
           serveOnce(executable, { ...nextAttemptArgs(), appImageRelaunchTarget }, userDataPath)
@@ -191,7 +191,7 @@ export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
 
 function serveOnce(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLoftAppArgs,
   userDataPath: string,
   ownedBy?: { onChild: (child: ChildProcess) => void },
   selectedSlot?: Extract<ServeRuntimeSelection, { kind: 'orcad' }>
@@ -203,7 +203,7 @@ function serveOnce(
   ) {
     return serveWithElectron(executable, args, userDataPath)
   }
-  return serveSelectedOrcadRuntime({
+  return serveSelectedLoftdRuntime({
     executable,
     appRoot: resolveAppRoot(),
     args,
@@ -216,7 +216,7 @@ function serveOnce(
 
 function serveWithElectron(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLoftAppArgs,
   userDataPath: string
 ): Promise<number> {
   const preflight = preflightElectronServe(args, userDataPath)
@@ -230,7 +230,7 @@ function serveWithElectron(
 
 function spawnElectronServe(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLoftAppArgs,
   userDataPath: string
 ): Promise<number> {
   const pinned = pinServeUserDataPath(

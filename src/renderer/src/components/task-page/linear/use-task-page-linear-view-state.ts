@@ -74,7 +74,7 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
     () => buildLinearIssueWorkspaceAttachmentIndex(linearAttachmentWorkspaces),
     [linearAttachmentWorkspaces]
   )
-  const inOrcaLinkedLinearRefs = useMemo(
+  const inLoftLinkedLinearRefs = useMemo(
     () =>
       collectLinkedLinearIssueRefsFromWorktrees(linearAttachmentWorkspaces, {
         workspaceId: selectedLinearWorkspaceId,
@@ -82,15 +82,15 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
       }),
     [linearAttachmentWorkspaces, linearStatus.workspaces, selectedLinearWorkspaceId]
   )
-  const inOrcaLinkedLinearRefsSignature = useMemo(
-    () => linkedLinearIssueRefsSignature(inOrcaLinkedLinearRefs),
-    [inOrcaLinkedLinearRefs]
+  const inLoftLinkedLinearRefsSignature = useMemo(
+    () => linkedLinearIssueRefsSignature(inLoftLinkedLinearRefs),
+    [inLoftLinkedLinearRefs]
   )
-  const inOrcaLinkedLinearRefsRef = useRef(inOrcaLinkedLinearRefs)
+  const inLoftLinkedLinearRefsRef = useRef(inLoftLinkedLinearRefs)
   // Keep latest linked refs for the in-orca loader without re-running it on identity churn.
   useEffect(() => {
-    inOrcaLinkedLinearRefsRef.current = inOrcaLinkedLinearRefs
-  }, [inOrcaLinkedLinearRefs])
+    inLoftLinkedLinearRefsRef.current = inLoftLinkedLinearRefs
+  }, [inLoftLinkedLinearRefs])
 
   const source = model.linearTaskSourceContext ?? defaultScopeSource(model.settings)
   const scopeKey = useAppStore(() => getLinearSourceScope(source).contextKey)
@@ -103,7 +103,7 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
       appliedLinearSearch,
       linearIssueLimit,
       linearAttributeFilter,
-      linearMode === LEGACY_LINEAR_MODE ? inOrcaLinkedLinearRefsSignature : null
+      linearMode === LEGACY_LINEAR_MODE ? inLoftLinkedLinearRefsSignature : null
     ]),
     [],
     scope
@@ -172,9 +172,9 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
   const nextModel = Object.assign(model, {
     linearAttachmentWorkspaces,
     linearIssueAttachmentIndex,
-    inOrcaLinkedLinearRefs,
-    inOrcaLinkedLinearRefsSignature,
-    inOrcaLinkedLinearRefsRef,
+    inLoftLinkedLinearRefs,
+    inLoftLinkedLinearRefsSignature,
+    inLoftLinkedLinearRefsRef,
 
     linearMode: linearMode,
     setLinearMode: setLinearMode,

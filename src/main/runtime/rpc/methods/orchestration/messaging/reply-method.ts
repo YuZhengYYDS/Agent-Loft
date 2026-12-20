@@ -2,9 +2,9 @@ import { acceptedAnswerSender } from '../../../../orchestration/mailbox/senders/
 import { resolveTerminalAgentRecipient, type TerminalAgentRecipient } from './session-recipient'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import { resolveBareOrchestrationRecipient } from './recipient-routing'
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
+import { isLoftSessionId } from '../../../../../../shared/agent-session/identity/loft-session-address'
 import { hasSessionAddressPrefix } from '../../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import { answerSenderRelayReport } from '../../../../orchestration/mailbox/senders/answer-sender-relay-report'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
@@ -260,14 +260,14 @@ function refuseFinishedSenderOnUnreachable<T>(
 
 // The answer turn awaited: a bare sender may have taken another Orca's Task meanwhile, wherever it routed.
 function refuseNewlyLegacyAttachedSender(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   db: OrchestrationDb,
   original: MessageRow,
   terminalRecipient: TerminalAgentRecipient
 ): void {
   const from = original.from_handle
   // Cheap first for a terminal handle; a session address names its terminal only through the resolver.
-  const session = hasSessionAddressPrefix(from) || isOrcaSessionId(from)
+  const session = hasSessionAddressPrefix(from) || isLoftSessionId(from)
   if (!session && !legacyAttachmentRefusal(db, from, runtime.getLiveTerminalPaneKey(from))) {
     return
   }

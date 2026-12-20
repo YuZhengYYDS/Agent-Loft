@@ -1,13 +1,13 @@
-import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
-import type { ActiveOrcaProfileState } from '../profile-index-store'
-import { orcaCloudSessionKey, type OrcaCloudSession } from './profile-cloud-session-store'
+import type { LoftCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import type { ActiveLoftProfileState } from '../profile-index-store'
+import { loftCloudSessionKey, type LoftCloudSession } from './profile-cloud-session-store'
 import { sessionBelongsToProfile } from './profile-cloud-session-identity'
 import {
   isAmbiguousCloudRequestFailure,
-  OrcaCloudRequestError,
-  refreshOrcaCloudSession
+  LoftCloudRequestError,
+  refreshLoftCloudSession
 } from '../cloud-auth/profile-cloud-client'
-import type { OrcaCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
+import type { LoftCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
 import {
   AMBIGUOUS_REFRESH_REPLAY_DELAY_MS,
   AmbiguousRefreshReplayBlockedError,
@@ -16,7 +16,7 @@ import {
   recordAmbiguousRefreshAttempt,
   wasRefreshTokenAmbiguouslyAttempted
 } from './profile-cloud-refresh-replay-guard'
-import { emitOrcaCloudSessionInvalidated } from './profile-cloud-session-invalidation'
+import { emitLoftCloudSessionInvalidated } from './profile-cloud-session-invalidation'
 import { knownHostInstallationId } from '../../runtime/hosts/platform-probe/host-descriptor'
 import {
   commitCloudSessionRotation,
@@ -28,20 +28,20 @@ import {
 const CLOUD_SESSION_REFRESH_SKEW_MS = 60_000
 
 export type FreshCloudSessionResult =
-  | { status: 'found'; session: OrcaCloudSession }
+  | { status: 'found'; session: LoftCloudSession }
   | { status: 'reconnect-required' }
 
 export type CloudSessionOperationResult<T> =
   | { status: 'ok'; value: T }
   | { status: 'reconnect-required' }
 
-function shouldRefreshCloudSession(session: OrcaCloudSession, now = Date.now()): boolean {
+function shouldRefreshCloudSession(session: LoftCloudSession, now = Date.now()): boolean {
   return session.expiresAt <= now + CLOUD_SESSION_REFRESH_SKEW_MS
 }
 
 // A 403 is a permission answer, never an expired token, so only a 401 may force a refresh.
 function isAccessTokenRejected(error: unknown): boolean {
-  return error instanceof OrcaCloudRequestError && error.statusCode === 401
+  return error instanceof LoftCloudRequestError && error.statusCode === 401
 }
 
 // An operation that keeps answering 401 must not rotate the token on every call.
@@ -61,13 +61,13 @@ function takeForcedRefreshSlot(key: string, now = Date.now()): boolean {
 // Only the auth server's own verdict may discard a sign-in; proxies, outages and limits never do.
 function isRefreshTokenRejected(error: unknown): boolean {
   return (
-    error instanceof OrcaCloudRequestError &&
+    error instanceof LoftCloudRequestError &&
     error.statusCode === 401 &&
     error.errorCode === 'invalid_refresh_token'
   )
 }
 
-const inflightCloudSessionRefreshes = new Map<string, Promise<OrcaCloudSession>>()
+const inflightCloudSessionRefreshes = new Map<string, Promise<LoftCloudSession>>()
 
 class StaleCloudSessionMutationError extends Error {
   constructor() {
@@ -78,23 +78,23 @@ class StaleCloudSessionMutationError extends Error {
 function clearCloudSessionIfUnchanged(
   profileId: string,
   userDataPath: string,
-  failed: OrcaCloudSession
+  failed: LoftCloudSession
 ): void {
   if (!signOutRevokedCloudSession(profileId, userDataPath, failed)) {
     return
   }
-  forgetAmbiguousRefreshAttempt(orcaCloudSessionKey(profileId, userDataPath))
+  forgetAmbiguousRefreshAttempt(loftCloudSessionKey(profileId, userDataPath))
   // Invalidate the renderer’s cached Connected state immediately.
-  emitOrcaCloudSessionInvalidated()
+  emitLoftCloudSessionInvalidated()
 }
 
 // Distinguish genuine revocation from ambiguous refresh replay without logging tokens.
 function warnIfPossibleRefreshReplay(
   profileId: string,
   userDataPath: string,
-  failed: OrcaCloudSession
+  failed: LoftCloudSession
 ): void {
-  const key = orcaCloudSessionKey(profileId, userDataPath)
+  const key = loftCloudSessionKey(profileId, userDataPath)
   if (!wasRefreshTokenAmbiguouslyAttempted(key, failed.refreshToken)) {
     return
   }
@@ -104,26 +104,26 @@ function warnIfPossibleRefreshReplay(
 }
 
 type CloudSessionRefreshAttempt =
-  | { status: 'refreshed'; response: OrcaCloudSessionExchangeResponse }
-  | { status: 'rotated-elsewhere'; session: OrcaCloudSession }
+  | { status: 'refreshed'; response: LoftCloudSessionExchangeResponse }
+  | { status: 'rotated-elsewhere'; session: LoftCloudSession }
 
 function isRetryableCloudRefreshRejection(error: unknown): boolean {
-  return error instanceof OrcaCloudRequestError && error.statusCode >= 500
+  return error instanceof LoftCloudRequestError && error.statusCode >= 500
 }
 
 async function attemptCloudSessionRefresh(
   key: string,
-  config: OrcaCloudAuthConfig,
-  active: ActiveOrcaProfileState,
+  config: LoftCloudAuthConfig,
+  active: ActiveLoftProfileState,
   userDataPath: string,
-  session: OrcaCloudSession
+  session: LoftCloudSession
 ): Promise<CloudSessionRefreshAttempt> {
   // The per-install id the connector token is minted for, as this process last read it (share-list
   // reads and sign-in load it first); without one there is no wake token.
   const machineId = knownHostInstallationId(userDataPath)
   for (let attempt = 0; ; attempt++) {
     try {
-      const response = await refreshOrcaCloudSession(config, session, machineId)
+      const response = await refreshLoftCloudSession(config, session, machineId)
       forgetAmbiguousRefreshAttempt(key)
       return { status: 'refreshed', response }
     } catch (error) {
@@ -149,13 +149,13 @@ async function attemptCloudSessionRefresh(
 }
 
 async function refreshStoredCloudSession(
-  config: OrcaCloudAuthConfig,
-  active: ActiveOrcaProfileState,
+  config: LoftCloudAuthConfig,
+  active: ActiveLoftProfileState,
   userDataPath: string,
-  session: OrcaCloudSession
-): Promise<OrcaCloudSession> {
+  session: LoftCloudSession
+): Promise<LoftCloudSession> {
   // Single-flight rotating tokens: a duplicate POST can revoke the whole family.
-  const key = orcaCloudSessionKey(active.profile.id, userDataPath)
+  const key = loftCloudSessionKey(active.profile.id, userDataPath)
   const inflight = inflightCloudSessionRefreshes.get(key)
   if (inflight) {
     return inflight
@@ -204,9 +204,9 @@ async function refreshStoredCloudSession(
   }
 }
 
-export async function readFreshOrcaCloudSession(
-  config: OrcaCloudAuthConfig,
-  active: ActiveOrcaProfileState,
+export async function readFreshLoftCloudSession(
+  config: LoftCloudAuthConfig,
+  active: ActiveLoftProfileState,
   userDataPath: string
 ): Promise<FreshCloudSessionResult> {
   const session = readCloudSession(active.profile.id, userDataPath)
@@ -234,11 +234,11 @@ export async function readFreshOrcaCloudSession(
   }
 }
 
-export async function forceRefreshOrcaCloudSession(
-  config: OrcaCloudAuthConfig,
-  active: ActiveOrcaProfileState,
+export async function forceRefreshLoftCloudSession(
+  config: LoftCloudAuthConfig,
+  active: ActiveLoftProfileState,
   userDataPath: string,
-  session: OrcaCloudSession
+  session: LoftCloudSession
 ): Promise<FreshCloudSessionResult> {
   try {
     return {
@@ -255,13 +255,13 @@ export async function forceRefreshOrcaCloudSession(
   }
 }
 
-export async function runWithFreshOrcaCloudSession<T>(
-  config: OrcaCloudAuthConfig,
-  active: ActiveOrcaProfileState,
+export async function runWithFreshLoftCloudSession<T>(
+  config: LoftCloudAuthConfig,
+  active: ActiveLoftProfileState,
   userDataPath: string,
-  operation: (session: OrcaCloudSession) => Promise<T>
+  operation: (session: LoftCloudSession) => Promise<T>
 ): Promise<CloudSessionOperationResult<T>> {
-  const session = await readFreshOrcaCloudSession(config, active, userDataPath)
+  const session = await readFreshLoftCloudSession(config, active, userDataPath)
   if (session.status !== 'found') {
     return { status: 'reconnect-required' }
   }
@@ -293,17 +293,17 @@ export async function runWithFreshOrcaCloudSession<T>(
  * flight, else starts one at most once per backoff per session, shared by every caller.
  */
 export async function refreshAfterRejectedAccessToken(
-  config: OrcaCloudAuthConfig,
-  active: ActiveOrcaProfileState,
+  config: LoftCloudAuthConfig,
+  active: ActiveLoftProfileState,
   userDataPath: string,
-  session: OrcaCloudSession
+  session: LoftCloudSession
 ): Promise<FreshCloudSessionResult | { status: 'skipped' }> {
-  const key = orcaCloudSessionKey(active.profile.id, userDataPath)
+  const key = loftCloudSessionKey(active.profile.id, userDataPath)
   const stored = readCloudSession(active.profile.id, userDataPath)
   const rotatedSince =
     stored.status === 'found' && stored.session.refreshToken !== session.refreshToken
   if (!rotatedSince && !inflightCloudSessionRefreshes.has(key) && !takeForcedRefreshSlot(key)) {
     return { status: 'skipped' }
   }
-  return await forceRefreshOrcaCloudSession(config, active, userDataPath, session)
+  return await forceRefreshLoftCloudSession(config, active, userDataPath, session)
 }

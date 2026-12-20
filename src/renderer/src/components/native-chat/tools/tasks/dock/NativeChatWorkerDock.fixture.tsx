@@ -111,7 +111,7 @@ function composerChat(expanded: boolean, footer?: ReactNode) {
       <div className="min-h-0 flex-1 space-y-2 p-3">
         <p className="text-xs text-muted-foreground">Perf Issue · Home Chat</p>
         <p className="text-sm text-chat-foreground">
-          Both fix workers are running in parallel; ORCA-20 needs your approval.
+          Both fix workers are running in parallel; LOFT-20 needs your approval.
         </p>
       </div>
       <NativeChatComposerField

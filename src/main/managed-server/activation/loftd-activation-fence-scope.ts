@@ -8,19 +8,19 @@ export const ORCAD_FENCE_LOST_MARKER = '__ORCAD_FENCE_LOST__'
 /** EX_TEMPFAIL: this superseded generation cannot retry its step. */
 export const ORCAD_FENCE_LOST_EXIT = 75
 
-export type OrcadFence = { lockDir: string; token: string }
+export type LoftdFence = { lockDir: string; token: string }
 
-const scope = new AsyncLocalStorage<OrcadFence>()
+const scope = new AsyncLocalStorage<LoftdFence>()
 
-export function runWithOrcadFence<T>(fence: OrcadFence, run: () => Promise<T>): Promise<T> {
+export function runWithLoftdFence<T>(fence: LoftdFence, run: () => Promise<T>): Promise<T> {
   return scope.run(fence, run)
 }
 
-export function currentOrcadFence(): OrcadFence | null {
+export function currentLoftdFence(): LoftdFence | null {
   return scope.getStore() ?? null
 }
 
-export class OrcadFenceLostError extends Error {
+export class LoftdFenceLostError extends Error {
   constructor() {
     super(
       "This run's activation fence was taken over by another run, so it stopped before changing the host."
@@ -29,19 +29,19 @@ export class OrcadFenceLostError extends Error {
   }
 }
 
-export function posixOrcadFenceOwnedTest(fence: OrcadFence): string {
+export function posixLoftdFenceOwnedTest(fence: LoftdFence): string {
   const owner = quotePosixShell(
     `${fence.lockDir.replace(/\/+$/u, '')}/${ORCAD_FENCE_OWNER_FILENAME}`
   )
   return `[ "$(cat ${owner} 2>/dev/null)" = ${quotePosixShell(fence.token)} ]`
 }
 
-export function posixOrcadFenceGuard(fence: OrcadFence): string {
-  return `${posixOrcadFenceOwnedTest(fence)} || { echo ${ORCAD_FENCE_LOST_MARKER}; exit ${ORCAD_FENCE_LOST_EXIT}; };`
+export function posixLoftdFenceGuard(fence: LoftdFence): string {
+  return `${posixLoftdFenceOwnedTest(fence)} || { echo ${ORCAD_FENCE_LOST_MARKER}; exit ${ORCAD_FENCE_LOST_EXIT}; };`
 }
 
 /** Use exit status and stdout; error messages quote commands containing the marker even when no guard failed. */
-export function isOrcadFenceLost(error: unknown): boolean {
+export function isLoftdFenceLost(error: unknown): boolean {
   if (!isSshCommandExitError(error)) {
     return false
   }

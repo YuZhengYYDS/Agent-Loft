@@ -26,7 +26,7 @@ export function backendWslMoveBrowserCookies(
   return {
     userDataPath,
     sessionsReady: () => false,
-    orcaProfileId: () => null,
+    loftProfileId: () => null,
     listEnvironments: () => [],
     listBrowserProfiles: () => [],
     resolveHostStorage: sessionsNotReady,

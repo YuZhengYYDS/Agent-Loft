@@ -16,7 +16,7 @@ import { normalizeLoadedWorkspaceDirSetting } from '../persistence/applying-sett
 import { getDefaultCreateProjectParent } from '../runtime/repositories/default-create-project-parent'
 import { computeWorktreePath } from '../ipc/worktrees/paths/worktree-logic'
 import { checkSetup } from '../environment-doctor/environment-doctor-setup'
-import { buildKnownOrcaWorkspaceLayouts } from '../../shared/worktree/visibility/ownership'
+import { buildKnownLoftWorkspaceLayouts } from '../../shared/worktree/visibility/ownership'
 import { loadHooks, readHooksFileAsync } from './hooks'
 import { inspectWorkspaceHooks } from './workspace-hook-inspection'
 import { makeHookTestRepo } from './hooks-test-fixtures'
@@ -85,7 +85,7 @@ it('opens a registered checkout after two starts and creates only future branche
     }
     expect(settings.workspaceDir).toBe(join(home, 'agent-loft', 'workspaces'))
     expect(settings.workspaceDirHistory).toEqual([{ path: old, nestWorkspaces: true }])
-    expect(buildKnownOrcaWorkspaceLayouts(settings, { path: repo })).toContainEqual({
+    expect(buildKnownLoftWorkspaceLayouts(settings, { path: repo })).toContainEqual({
       path: old,
       nestWorkspaces: true
     })

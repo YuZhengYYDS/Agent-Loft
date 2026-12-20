@@ -1,5 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises'
-import type { OrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
+import type { LoftCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
 import {
   pollServerSignInRequest,
   ServerSignInRequestRetryableError,
@@ -20,7 +20,7 @@ export type ServerSignInApprovalDeps = {
 /** Asks Orca Cloud whether the person approved, at the pace it sets, until a code, a refusal,
  * expiry, or `signal`. Network trouble and 5xx answers back off and keep asking. */
 export async function awaitServerSignInApproval(args: {
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>
+  config: Pick<LoftCloudAuthConfig, 'apiBaseUrl'>
   request: ServerSignInRequest
   signal: AbortSignal
   /** True once something else (a profile switch, another sign-in) made this one moot. */

@@ -1,7 +1,7 @@
 // A listening orcad can have a dead terminal daemon; activation needs candidate identity and cross-process health.
 import type { ServeReadiness } from '../../server/serve-readiness'
 
-type OrcadActivationRejectCode =
+type LoftdActivationRejectCode =
   | 'orcad_activation_no_readiness'
   | 'orcad_activation_no_health'
   | 'orcad_activation_build_mismatch'
@@ -11,25 +11,25 @@ type OrcadActivationRejectCode =
   | 'orcad_activation_pty_self_test_failed'
   | 'orcad_activation_no_persistent_terminals'
 
-export type OrcadActivationVerdict =
+export type LoftdActivationVerdict =
   | {
       decision: 'activate'
       /** pty-spawn proves creation/teardown; handshake proves contact only, as on Windows. */
       coverage: 'pty-spawn' | 'handshake'
       warnings: string[]
     }
-  | { decision: 'reject'; code: OrcadActivationRejectCode; reason: string }
+  | { decision: 'reject'; code: LoftdActivationRejectCode; reason: string }
 
-export type OrcadActivationExpectation = {
+export type LoftdActivationExpectation = {
   /** Entry bytes uploaded by this client, rather than a candidate's self-claimed version. */
   buildHash: string
   fullVersion: string
 }
 
-export function evaluateOrcadActivation(
+export function evaluateLoftdActivation(
   readiness: Pick<ServeReadiness, 'health' | 'boundEndpoint'> | null,
-  expected: OrcadActivationExpectation
-): OrcadActivationVerdict {
+  expected: LoftdActivationExpectation
+): LoftdActivationVerdict {
   if (!readiness) {
     return {
       decision: 'reject',

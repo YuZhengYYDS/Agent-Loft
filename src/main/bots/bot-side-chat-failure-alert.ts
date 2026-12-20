@@ -2,8 +2,8 @@
 // provider) and Orca will not rerun it. Derived from the failure event and journal with no stored state.
 import { createHash } from 'node:crypto'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLoftSessionAddress,
+  isLoftSessionId
 } from '../../shared/agent-session/identity/loft-session-address'
 import { isRootAgentJournalItem } from '../../shared/agent-session/journal/agent-session-journal-producer'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
@@ -17,10 +17,10 @@ import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wi
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionObservedWork } from '../native-chat/agent-session-wire/observations/structured-agent-session-observed-work'
 import type { StructuredAgentSessionRequestFailure } from '../native-chat/agent-session-wire/observations/structured-agent-session-request-failures'
-import type { OrcaRuntimeService } from '../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../runtime/loft-runtime'
 import {
-  createCanonicalOrcaSessionResolver,
-  createChatOrcaSessionIdResolver
+  createCanonicalLoftSessionResolver,
+  createChatLoftSessionIdResolver
 } from '../runtime/orchestration/addressing/session-lineage/canonical-loft-session-id'
 import {
   clearedInto,
@@ -95,7 +95,7 @@ function isAutomationMessage(item: AgentJournalRenderItem | null): boolean {
 }
 
 function isAutomationOwnChatPrompt(
-  runtime: Pick<OrcaRuntimeService, 'showAutomation'>,
+  runtime: Pick<LoftRuntimeService, 'showAutomation'>,
   firstPrompt: AgentJournalRenderItem | null,
   lastPrompt: AgentJournalRenderItem | null
 ): boolean {
@@ -124,7 +124,7 @@ function isAutomationOwnChatPrompt(
 }
 
 async function isEligibleLatestFailure(
-  runtime: Pick<OrcaRuntimeService, 'showAutomation'>,
+  runtime: Pick<LoftRuntimeService, 'showAutomation'>,
   host: Pick<StructuredAgentSessionHost, 'currentWork' | 'journalReads'>,
   failure: Pick<StructuredAgentSessionRequestFailure, 'sessionId' | 'kind' | 'id' | 'outcome'>
 ): Promise<boolean> {
@@ -198,7 +198,7 @@ async function isEligibleLatestFailure(
 
 /** Sends one Home Chat status mail for a bot side chat whose turn failed and will not auto-retry. */
 export async function alertBotSideChatFailure(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   bot: Pick<Bot, 'id'>,
   failure: StructuredAgentSessionRequestFailure,
   context: BotSideChatFailureContext
@@ -209,14 +209,14 @@ export async function alertBotSideChatFailure(
     !error ||
     isSenderOwnRejection(error) ||
     (failure.outcome === 'interruption' && !failure.death) ||
-    !isOrcaSessionId(failure.sessionId)
+    !isLoftSessionId(failure.sessionId)
   ) {
     return
   }
   const currentBot = runtime.bots.list().find((entry) => entry.id === bot.id)
   const store = readAgentSessionRecordStore()
-  const rootOf = createChatOrcaSessionIdResolver(store)
-  const root = createCanonicalOrcaSessionResolver(store)(failure.sessionId)
+  const rootOf = createChatLoftSessionIdResolver(store)
+  const root = createCanonicalLoftSessionResolver(store)(failure.sessionId)
   const record = store?.getRecord(failure.sessionId) ?? null
   if (
     !currentBot ||
@@ -266,14 +266,14 @@ export async function alertBotSideChatFailure(
       }
       const homeSessionId = botChatTakingMailNow(runtime, liveBot, home)?.sessionId ?? home
       if (
-        !isOrcaSessionId(homeSessionId) ||
+        !isLoftSessionId(homeSessionId) ||
         rootOf(homeSessionId) === root ||
         db.getMessageById(id) ||
         chatWorkerDispatches(failure.sessionId, db).length > 0
       ) {
         return null
       }
-      const from = formatOrcaSessionAddress(root)
+      const from = formatLoftSessionAddress(root)
       const rawTitle =
         record?.conversationName?.trim() || store?.getRecord(root)?.conversationName?.trim()
       const title = rawTitle ? inlineUntrusted(rawTitle, 120) : null
@@ -285,7 +285,7 @@ export async function alertBotSideChatFailure(
         `Reason: ${detail}`,
         'Look at the chat or send a message to retry.'
       ].join('\n')
-      const to = formatOrcaSessionAddress(homeSessionId)
+      const to = formatLoftSessionAddress(homeSessionId)
       db.insertMessage({ id, from, to, type: 'status', subject, body })
       return to
     }

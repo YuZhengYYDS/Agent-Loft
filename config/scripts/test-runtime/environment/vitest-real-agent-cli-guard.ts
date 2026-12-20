@@ -67,12 +67,12 @@ function install(): GuardState | null {
 
 declare global {
   // Install once per process; per-file installs would stack PATH entries.
-  var orcaRealAgentCliGuard: GuardState | null | undefined
+  var loftRealAgentCliGuard: GuardState | null | undefined
 }
-if (globalThis.orcaRealAgentCliGuard === undefined) {
-  globalThis.orcaRealAgentCliGuard = install()
+if (globalThis.loftRealAgentCliGuard === undefined) {
+  globalThis.loftRealAgentCliGuard = install()
 }
-const state = globalThis.orcaRealAgentCliGuard
+const state = globalThis.loftRealAgentCliGuard
 
 /** Drains recorded calls; only the guard's own self-test should need this. */
 export function takeRealAgentCliCalls(): string[] {

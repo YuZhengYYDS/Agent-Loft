@@ -8,7 +8,7 @@ import { ArtifactsSettingsPane } from './ArtifactsSettingsPane'
 
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({ callRuntimeRpc: vi.fn() }))
 vi.mock('@/components/loft-profiles/use-loft-profile-auth-status-refresh', () => ({
-  useOrcaProfileAuthStatusRefresh: () => {}
+  useLoftProfileAuthStatusRefresh: () => {}
 }))
 
 const rpc = vi.mocked(callRuntimeRpc)

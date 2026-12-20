@@ -1,20 +1,20 @@
 import type {
-  OrcaCloudCapabilities,
-  OrcaCloudOrgSummary,
-  OrcaProfileCloudSummary,
-  OrcaProfileListState
+  LoftCloudCapabilities,
+  LoftCloudOrgSummary,
+  LoftProfileCloudSummary,
+  LoftProfileListState
 } from '../../../shared/loft-profiles/loft-profiles'
-import { linkOrcaProfileToCloud } from '../cloud-auth/profile-cloud-index'
+import { linkLoftProfileToCloud } from '../cloud-auth/profile-cloud-index'
 import { loadOrCreateProfileIndex } from '../profile-index-store'
-import type { OrcaCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
+import type { LoftCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
 import {
-  clearOrcaCloudSession,
-  flushUnsavedOrcaCloudSessions,
-  orcaCloudSessionKey,
-  readOrcaCloudSession,
-  saveOrcaCloudSession,
-  type OrcaCloudSession,
-  type OrcaCloudSessionReadResult
+  clearLoftCloudSession,
+  flushUnsavedLoftCloudSessions,
+  loftCloudSessionKey,
+  readLoftCloudSession,
+  saveLoftCloudSession,
+  type LoftCloudSession,
+  type LoftCloudSessionReadResult
 } from './profile-cloud-session-store'
 
 // All session reads/writes pass through this owner; callers request changes instead of replacing state.
@@ -33,15 +33,15 @@ type SessionOwnerState = {
 export type CloudSessionTicket = { sequence: number; generation: number; linkVersion: number }
 
 export type CloudSessionServerReply = {
-  cloud?: OrcaProfileCloudSummary
-  organizations?: OrcaCloudOrgSummary[]
-  capabilities: OrcaCloudCapabilities
+  cloud?: LoftProfileCloudSummary
+  organizations?: LoftCloudOrgSummary[]
+  capabilities: LoftCloudCapabilities
 }
 
 const owners = new Map<string, SessionOwnerState>()
 
 function ownerOf(profileId: string, userDataPath: string): SessionOwnerState {
-  const key = orcaCloudSessionKey(profileId, userDataPath)
+  const key = loftCloudSessionKey(profileId, userDataPath)
   let owner = owners.get(key)
   if (!owner) {
     owner = { generation: 0, linkVersion: 0, issued: 0, committed: 0, signedOut: false }
@@ -53,7 +53,7 @@ function ownerOf(profileId: string, userDataPath: string): SessionOwnerState {
 function isSameOrgAsLink(
   profileId: string,
   userDataPath: string,
-  cloud: OrcaProfileCloudSummary
+  cloud: LoftProfileCloudSummary
 ): boolean {
   const linked = loadOrCreateProfileIndex(userDataPath).profiles.find(
     (profile) => profile.id === profileId
@@ -65,11 +65,11 @@ function relink(
   owner: SessionOwnerState,
   profileId: string,
   userDataPath: string,
-  cloud: OrcaProfileCloudSummary | undefined,
-  capabilities: OrcaCloudCapabilities
-): OrcaProfileListState {
+  cloud: LoftProfileCloudSummary | undefined,
+  capabilities: LoftCloudCapabilities
+): LoftProfileListState {
   const orgChanged = cloud && !isSameOrgAsLink(profileId, userDataPath, cloud)
-  const list = linkOrcaProfileToCloud(profileId, cloud, userDataPath, capabilities)
+  const list = linkLoftProfileToCloud(profileId, cloud, userDataPath, capabilities)
   if (orgChanged) {
     owner.linkVersion++
   }
@@ -79,11 +79,11 @@ function relink(
 export function readCloudSession(
   profileId: string,
   userDataPath: string
-): OrcaCloudSessionReadResult {
+): LoftCloudSessionReadResult {
   if (ownerOf(profileId, userDataPath).signedOut) {
     return { status: 'missing', persistence: 'none' }
   }
-  return readOrcaCloudSession(profileId, userDataPath)
+  return readLoftCloudSession(profileId, userDataPath)
 }
 
 /** Take before requests whose replies mutate the session. */
@@ -95,7 +95,7 @@ export function takeCloudSessionTicket(
   return { sequence: ++owner.issued, generation: owner.generation, linkVersion: owner.linkVersion }
 }
 
-export function sessionFromExchange(exchange: OrcaCloudSessionExchangeResponse): OrcaCloudSession {
+export function sessionFromExchange(exchange: LoftCloudSessionExchangeResponse): LoftCloudSession {
   return {
     accessToken: exchange.accessToken,
     refreshToken: exchange.refreshToken,
@@ -111,10 +111,10 @@ export function sessionFromExchange(exchange: OrcaCloudSessionExchangeResponse):
 export function signInCloudSession(
   profileId: string,
   userDataPath: string,
-  exchange: OrcaCloudSessionExchangeResponse,
+  exchange: LoftCloudSessionExchangeResponse,
   options: { requireSealed?: boolean } = {}
 ): void {
-  saveOrcaCloudSession(profileId, userDataPath, sessionFromExchange(exchange), options)
+  saveLoftCloudSession(profileId, userDataPath, sessionFromExchange(exchange), options)
   invalidateCloudSessionChanges(profileId, userDataPath)
   ownerOf(profileId, userDataPath).signedOut = false
 }
@@ -123,11 +123,11 @@ export function signInCloudSession(
 export function restoreCloudSession(
   profileId: string,
   userDataPath: string,
-  previous: OrcaCloudSessionReadResult
+  previous: LoftCloudSessionReadResult
 ): void {
   if (previous.status === 'found') {
     try {
-      saveOrcaCloudSession(profileId, userDataPath, previous.session)
+      saveLoftCloudSession(profileId, userDataPath, previous.session)
       invalidateCloudSessionChanges(profileId, userDataPath)
       ownerOf(profileId, userDataPath).signedOut = false
       return
@@ -148,7 +148,7 @@ export function signOutCloudSession(profileId: string, userDataPath: string): vo
   invalidateCloudSessionChanges(profileId, userDataPath)
   ownerOf(profileId, userDataPath).signedOut = true
   try {
-    clearOrcaCloudSession(profileId, userDataPath)
+    clearLoftCloudSession(profileId, userDataPath)
   } catch {
     // `signedOut` already hides the file, so a revoked token is never read back.
   }
@@ -158,7 +158,7 @@ export function signOutCloudSession(profileId: string, userDataPath: string): vo
 export function signOutRevokedCloudSession(
   profileId: string,
   userDataPath: string,
-  failed: OrcaCloudSession
+  failed: LoftCloudSession
 ): boolean {
   const current = readCloudSession(profileId, userDataPath)
   if (current.status !== 'found' || current.session.refreshToken !== failed.refreshToken) {
@@ -166,7 +166,7 @@ export function signOutRevokedCloudSession(
   }
   try {
     // Persist the unexpected sign-out event id and flush any pending agent-CLI lock in one index write.
-    linkOrcaProfileToCloud(profileId, undefined, userDataPath, undefined, {
+    linkLoftProfileToCloud(profileId, undefined, userDataPath, undefined, {
       recordUnexpectedSignout: true
     })
   } catch {
@@ -182,9 +182,9 @@ export function commitCloudSessionRotation(
   profileId: string,
   userDataPath: string,
   ticket: CloudSessionTicket,
-  spent: OrcaCloudSession,
-  rotated: OrcaCloudSessionExchangeResponse
-): OrcaCloudSession | null {
+  spent: LoftCloudSession,
+  rotated: LoftCloudSessionExchangeResponse
+): LoftCloudSession | null {
   const owner = ownerOf(profileId, userDataPath)
   const current = readCloudSession(profileId, userDataPath)
   if (
@@ -215,7 +215,7 @@ export function commitCloudSessionRotation(
         }
       }
     : { ...current.session, ...tokens }
-  saveOrcaCloudSession(profileId, userDataPath, next, { spentOnFailure: true })
+  saveLoftCloudSession(profileId, userDataPath, next, { spentOnFailure: true })
   if (linkUnmoved) {
     if (hasPolicyReply) {
       owner.committed = ticket.sequence
@@ -244,7 +244,7 @@ function commitServerReply(
   ticket: CloudSessionTicket,
   reply: CloudSessionServerReply,
   acceptsSameOrg: boolean
-): OrcaProfileListState | null {
+): LoftProfileListState | null {
   const owner = ownerOf(profileId, userDataPath)
   const current = readCloudSession(profileId, userDataPath)
   const linkMoved =
@@ -258,7 +258,7 @@ function commitServerReply(
   ) {
     return null
   }
-  saveOrcaCloudSession(profileId, userDataPath, {
+  saveLoftCloudSession(profileId, userDataPath, {
     ...current.session,
     identity:
       current.session.identity ??
@@ -276,7 +276,7 @@ export function commitCloudSessionRelink(
   userDataPath: string,
   ticket: CloudSessionTicket,
   reply: CloudSessionServerReply
-): OrcaProfileListState | null {
+): LoftProfileListState | null {
   return commitServerReply(profileId, userDataPath, ticket, reply, true)
 }
 
@@ -286,10 +286,10 @@ export function commitCloudSessionCapabilities(
   userDataPath: string,
   ticket: CloudSessionTicket,
   reply: CloudSessionServerReply
-): OrcaProfileListState | null {
+): LoftProfileListState | null {
   return commitServerReply(profileId, userDataPath, ticket, reply, false)
 }
 
 export function flushUnsavedCloudSessions(): void {
-  flushUnsavedOrcaCloudSessions()
+  flushUnsavedLoftCloudSessions()
 }

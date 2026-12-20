@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { MessageRow, MessageType } from '../../../../orchestration/db/orchestration-records'
 import { ORCHESTRATION_DELIVERY_BATCH_LIMIT } from '../../../../orchestration/db/messages/mailbox-routing-page'
@@ -37,7 +37,7 @@ export type RunMailboxAudienceReader = {
 /** Per-invocation reader backed by a bounded DB-scoped high-water sequence cache so repeated checks
  *  and typed peeks never rescan excluded opposite-audience history, and routed older mail stays visible. */
 export function resolveRunMailboxAudienceReader(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoftRuntimeService
   db: OrchestrationDb
   runId: string
   consumerGeneration: number
@@ -72,13 +72,13 @@ export function resolveRunMailboxAudienceReader(args: {
       messages: unseen
     })
     const convEntries: CachedAudienceEntry[] = []
-    const orcaEntries: CachedAudienceEntry[] = []
+    const loftEntries: CachedAudienceEntry[] = []
     for (const row of unseen) {
       const entry: CachedAudienceEntry = { id: row.id, sequence: row.sequence, type: row.type }
-      ;(classified.get(row.id) ? convEntries : orcaEntries).push(entry)
+      ;(classified.get(row.id) ? convEntries : loftEntries).push(entry)
     }
     insertAudienceCacheEntries(args.db, cache, cache.conversation, convEntries)
-    insertAudienceCacheEntries(args.db, cache, cache.orca, orcaEntries)
+    insertAudienceCacheEntries(args.db, cache, cache.orca, loftEntries)
   }
 
   const drainPendingRouted = (cache: RunMailboxAudienceCache): void => {

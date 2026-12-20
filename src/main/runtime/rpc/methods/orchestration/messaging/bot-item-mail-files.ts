@@ -12,7 +12,7 @@ import {
   getAgentSessionAttachmentStore
 } from '../../../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../loft-runtime'
 import { botChatTakingMail } from '../../bots-chats'
 
 type ItemMail = {
@@ -25,7 +25,7 @@ type ItemMail = {
 /** `chat` is the item's chat `routeBotMail` chose, or undefined for Home; the files are claimed for
  *  that same chat, so they never land in one chat while the mail goes to another. */
 export async function withItemMailFiles<T extends ItemMail>(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   mail: T,
   chat: string | undefined
 ): Promise<T> {

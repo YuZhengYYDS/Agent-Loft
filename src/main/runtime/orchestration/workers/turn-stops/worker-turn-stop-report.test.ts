@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
-  createOrcaSessionId,
-  formatOrcaSessionAddress
+  createLoftSessionId,
+  formatLoftSessionAddress
 } from '../../../../../shared/agent-session/identity/loft-session-address'
 import type { AgentSessionExecutionLocation } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
@@ -15,10 +15,10 @@ import { observeWorker } from './worker-presence-report'
 import { approvalReportId, reportWorkerApprovalClosed } from './worker-turn-stop-report'
 import { describeStop } from './worker-turn-stop-wording'
 
-const WORKER_SESSION = createOrcaSessionId(() => '11111111-1111-4111-8111-111111111111')
-const COORDINATOR_SESSION = createOrcaSessionId(() => '22222222-2222-4222-8222-222222222222')
-const WORKER_ADDRESS = formatOrcaSessionAddress(WORKER_SESSION)
-const COORDINATOR_ADDRESS = formatOrcaSessionAddress(COORDINATOR_SESSION)
+const WORKER_SESSION = createLoftSessionId(() => '11111111-1111-4111-8111-111111111111')
+const COORDINATOR_SESSION = createLoftSessionId(() => '22222222-2222-4222-8222-222222222222')
+const WORKER_ADDRESS = formatLoftSessionAddress(WORKER_SESSION)
+const COORDINATOR_ADDRESS = formatLoftSessionAddress(COORDINATOR_SESSION)
 const SESSION_SCOPE: AgentSessionExecutionLocation = {
   executionHostId: LOCAL_EXECUTION_HOST_ID,
   wslDistro: null,
@@ -51,7 +51,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
       assigneeHandle: WORKER_ADDRESS,
       creator: {
         kind: 'session',
-        orcaSessionId: COORDINATOR_SESSION
+        loftSessionId: COORDINATOR_SESSION
       },
       maxDepth: Number.MAX_SAFE_INTEGER
     }).id
@@ -318,13 +318,13 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
 
     // On a fresh open Dispatch with no consumed mail, a cancelled turn at .900s that sent a status
     // must not suppress the next silent turn in the exact same second (.950s).
-    const secondSession = createOrcaSessionId(() => '33333333-3333-4333-8333-333333333333')
-    const secondWorkerAddress = formatOrcaSessionAddress(secondSession)
+    const secondSession = createLoftSessionId(() => '33333333-3333-4333-8333-333333333333')
+    const secondWorkerAddress = formatLoftSessionAddress(secondSession)
     const secondTaskId = db.createTask({ spec: 'same-second sequence watermark', runId }).id
     const secondDispatchId = db.createDispatchContext({
       taskId: secondTaskId,
       assigneeHandle: secondWorkerAddress,
-      creator: { kind: 'session', orcaSessionId: COORDINATOR_SESSION },
+      creator: { kind: 'session', loftSessionId: COORDINATOR_SESSION },
       maxDepth: Number.MAX_SAFE_INTEGER
     }).id
     clock = Date.UTC(2026, 10, 25, 18, 0, 0, 100)
@@ -604,7 +604,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
   it('does not count a reply to a Run handed off from this coordinator to another', () => {
     const reporter = createReporter()
     const handedOff = otherRun({
-      session: createOrcaSessionId(() => '44444444-4444-4444-8444-444444444444')
+      session: createLoftSessionId(() => '44444444-4444-4444-8444-444444444444')
     })
     db.db
       .prepare('INSERT INTO run_coordinator_handles (run_id, terminal_handle) VALUES (?, ?)')
@@ -623,7 +623,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
     db.createDispatchContext({
       taskId: db.createTask({ spec: 'lead work', runId }).id,
       assigneeHandle: 'term_lead',
-      creator: { kind: 'session', orcaSessionId: COORDINATOR_SESSION },
+      creator: { kind: 'session', loftSessionId: COORDINATOR_SESSION },
       maxDepth: Number.MAX_SAFE_INTEGER
     })
     const leadRun = otherRun({ handle: 'term_lead' })

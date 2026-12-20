@@ -1,9 +1,9 @@
 // SSH DefaultShell may be cmd.exe or PowerShell; commands must parse identically in both.
-import { currentOrcadFence } from '../activation/loftd-activation-fence-scope'
-import { ORCAD_WINDOWS_FENCE_ARG } from '../host-state/loftd-windows-host-fence-ops'
+import { currentLoftdFence } from '../activation/loftd-activation-fence-scope'
+import { LOFTD_WINDOWS_FENCE_ARG } from '../host-state/loftd-windows-host-fence-ops'
 import {
   ORCAD_NODE_RUNTIME_DIR_PREFIX,
-  ORCAD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
+  LOFTD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
   ORCAD_RUNTIMES_DIRNAME
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import {
@@ -11,7 +11,7 @@ import {
   type NodeRuntimeTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
 import { randomUUID } from 'node:crypto'
-import type { OrcadHostTransport } from './loftd-host-transport'
+import type { LoftdHostTransport } from './loftd-host-transport'
 import {
   execCommand,
   isUnconfirmedSshCommandTermination
@@ -23,12 +23,12 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import { quotePowerShellLiteral as powerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
-import { ORCAD_WINDOWS_COMMAND_LINE_UNSAFE_CODE } from '../../loftd/diagnostics/loftd-host-unavailable'
+import { LOFTD_WINDOWS_COMMAND_LINE_UNSAFE_CODE } from '../../loftd/diagnostics/loftd-host-unavailable'
 import {
-  ORCAD_WINDOWS_HOST_SCRIPT,
-  ORCAD_WINDOWS_HOST_SCRIPT_FILENAME,
-  ORCAD_WINDOWS_HOST_SCRIPT_PRESENT,
-  type OrcadWindowsHostOp
+  LOFTD_WINDOWS_HOST_SCRIPT,
+  LOFTD_WINDOWS_HOST_SCRIPT_FILENAME,
+  LOFTD_WINDOWS_HOST_SCRIPT_PRESENT,
+  type LoftdWindowsHostOp
 } from '../host-state/loftd-windows-host-script'
 
 const BARE_EXECUTABLE = /^[A-Za-z]:\\[A-Za-z0-9._+~\\-]*$/u
@@ -37,8 +37,8 @@ const BARE_ARGUMENT = /^[A-Za-z-][A-Za-z0-9._:+=/\\-]*$/u
 // cmd.exe expands %; PowerShell expands $, backticks and typographic quotes inside double quotes.
 const UNQUOTABLE = /["%$`\r\n\u201C\u201D\u201E\u2018\u2019\u201A\u201B]/u
 
-export class OrcadWindowsCommandLineError extends Error {
-  readonly code = ORCAD_WINDOWS_COMMAND_LINE_UNSAFE_CODE
+export class LoftdWindowsCommandLineError extends Error {
+  readonly code = LOFTD_WINDOWS_COMMAND_LINE_UNSAFE_CODE
   constructor(value: string) {
     super(
       `Orca cannot pass ${JSON.stringify(value)} to node.exe on this Windows host: it contains ` +
@@ -58,19 +58,19 @@ function quotedArgument(value: string): string {
   }
   // A trailing backslash would escape the closing quote for CommandLineToArgvW.
   if (value === '' || UNQUOTABLE.test(value) || value.endsWith('\\')) {
-    throw new OrcadWindowsCommandLineError(value)
+    throw new LoftdWindowsCommandLineError(value)
   }
   return `"${value}"`
 }
 
-function isStandaloneWindowsOrcadExecutable(program: string): boolean {
+function isStandaloneWindowsLoftdExecutable(program: string): boolean {
   const lower = program.toLowerCase()
   return lower === 'orcad.exe' || lower.endsWith('\\orcad.exe')
 }
 
-export function orcadWindowsNodeCommandLine(executable: string, args: readonly string[]): string {
+export function loftdWindowsNodeCommandLine(executable: string, args: readonly string[]): string {
   const program = windowsPath(executable)
-  const standalone = isStandaloneWindowsOrcadExecutable(program)
+  const standalone = isStandaloneWindowsLoftdExecutable(program)
   const argv = args.map(quotedArgument)
   if (!standalone && BARE_EXECUTABLE.test(program)) {
     return [program, ...argv].join(' ')
@@ -78,7 +78,7 @@ export function orcadWindowsNodeCommandLine(executable: string, args: readonly s
   // The inner line is single-quoted PowerShell inside one double-quoted argument both shells keep.
   for (const value of [program, ...args]) {
     if (UNQUOTABLE.test(value)) {
-      throw new OrcadWindowsCommandLineError(value)
+      throw new LoftdWindowsCommandLineError(value)
     }
   }
   // Compiled standalone Bun binaries honor BUN_BE_BUN/BUN_OPTIONS; scrub both across cmd.exe & PowerShell.
@@ -89,70 +89,70 @@ export function orcadWindowsNodeCommandLine(executable: string, args: readonly s
   return `powershell.exe -NoProfile -NonInteractive -Command "${inner}"`
 }
 
-export function orcadRemoteBaseDir(host: RemoteHostPlatform, remoteHome: string): string {
+export function loftdRemoteBaseDir(host: RemoteHostPlatform, remoteHome: string): string {
   return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR)
 }
 
-export function orcadWindowsBaseDir(host: RemoteHostPlatform, slotDir: string): string {
+export function loftdWindowsBaseDir(host: RemoteHostPlatform, slotDir: string): string {
   return remoteDirname(slotDir, host)
 }
 
-export function orcadWindowsPinnedNodePath(host: RemoteHostPlatform, baseDir: string): string {
+export function loftdWindowsPinnedNodePath(host: RemoteHostPlatform, baseDir: string): string {
   const target: NodeRuntimeTarget = host.arch === 'arm64' ? 'win32-arm64' : 'win32-x64'
   return joinRemotePath(
     host,
     baseDir,
     ORCAD_RUNTIMES_DIRNAME,
     `${ORCAD_NODE_RUNTIME_DIR_PREFIX}${pinnedNodeRuntimeAsset(target).executableSha256}`,
-    ORCAD_NODE_RUNTIME_WINDOWS_EXECUTABLE
+    LOFTD_NODE_RUNTIME_WINDOWS_EXECUTABLE
   )
 }
 
-function orcadWindowsHostScriptPath(host: RemoteHostPlatform, baseDir: string): string {
-  return joinRemotePath(host, baseDir, ORCAD_WINDOWS_HOST_SCRIPT_FILENAME)
+function loftdWindowsHostScriptPath(host: RemoteHostPlatform, baseDir: string): string {
+  return joinRemotePath(host, baseDir, LOFTD_WINDOWS_HOST_SCRIPT_FILENAME)
 }
 
-export function orcadWindowsHostOpCommand(
+export function loftdWindowsHostOpCommand(
   host: RemoteHostPlatform,
   baseDir: string,
-  op: OrcadWindowsHostOp,
+  op: LoftdWindowsHostOp,
   args: readonly string[]
 ): string {
-  const fence = currentOrcadFence()
-  return orcadWindowsNodeCommandLine(orcadWindowsPinnedNodePath(host, baseDir), [
-    orcadWindowsHostScriptPath(host, baseDir),
-    ...(fence ? [ORCAD_WINDOWS_FENCE_ARG, fence.lockDir, fence.token] : []),
+  const fence = currentLoftdFence()
+  return loftdWindowsNodeCommandLine(loftdWindowsPinnedNodePath(host, baseDir), [
+    loftdWindowsHostScriptPath(host, baseDir),
+    ...(fence ? [LOFTD_WINDOWS_FENCE_ARG, fence.lockDir, fence.token] : []),
     op,
     ...args
   ])
 }
 
-export function orcadWindowsSlotOpCommand(
+export function loftdWindowsSlotOpCommand(
   host: RemoteHostPlatform,
   slotDir: string,
-  op: OrcadWindowsHostOp,
+  op: LoftdWindowsHostOp,
   args: readonly string[]
 ): string {
-  return orcadWindowsHostOpCommand(host, orcadWindowsBaseDir(host, slotDir), op, args)
+  return loftdWindowsHostOpCommand(host, loftdWindowsBaseDir(host, slotDir), op, args)
 }
 
-export function orcadWindowsHomeOpCommand(
+export function loftdWindowsHomeOpCommand(
   host: RemoteHostPlatform,
   remoteHome: string,
-  op: OrcadWindowsHostOp,
+  op: LoftdWindowsHostOp,
   args: readonly string[]
 ): string {
-  return orcadWindowsHostOpCommand(host, orcadRemoteBaseDir(host, remoteHome), op, args)
+  return loftdWindowsHostOpCommand(host, loftdRemoteBaseDir(host, remoteHome), op, args)
 }
 
-const stagedHostScripts = new WeakMap<OrcadHostTransport, Set<string>>()
+const stagedHostScripts = new WeakMap<LoftdHostTransport, Set<string>>()
 
 /** Content-addressed scripts publish atomically so concurrent readers never see truncated code. */
-export async function installOrcadWindowsHostScript(
-  target: { conn: OrcadHostTransport; host: RemoteHostPlatform; signal?: AbortSignal },
+export async function installLoftdWindowsHostScript(
+  target: { conn: LoftdHostTransport; host: RemoteHostPlatform; signal?: AbortSignal },
   baseDir: string
 ): Promise<void> {
-  const scriptPath = orcadWindowsHostScriptPath(target.host, baseDir)
+  const scriptPath = loftdWindowsHostScriptPath(target.host, baseDir)
   const staged = stagedHostScripts.get(target.conn) ?? new Set<string>()
   stagedHostScripts.set(target.conn, staged)
   if (staged.has(scriptPath)) {
@@ -161,10 +161,10 @@ export async function installOrcadWindowsHostScript(
   // Run staged host-script ops rather than inline code.
   const runOp = async (
     script: string,
-    op: OrcadWindowsHostOp,
+    op: LoftdWindowsHostOp,
     args: string[]
   ): Promise<boolean> => {
-    const command = orcadWindowsNodeCommandLine(orcadWindowsPinnedNodePath(target.host, baseDir), [
+    const command = loftdWindowsNodeCommandLine(loftdWindowsPinnedNodePath(target.host, baseDir), [
       script,
       op,
       ...args
@@ -178,11 +178,11 @@ export async function installOrcadWindowsHostScript(
       }
       return ''
     })
-    return answer.trim().split(/\r?\n/u).at(-1) === ORCAD_WINDOWS_HOST_SCRIPT_PRESENT
+    return answer.trim().split(/\r?\n/u).at(-1) === LOFTD_WINDOWS_HOST_SCRIPT_PRESENT
   }
   if (!(await runOp(scriptPath, 'script-present', []))) {
     const partial = `${scriptPath}.${randomUUID()}.partial`
-    await target.conn.writeFile(partial, ORCAD_WINDOWS_HOST_SCRIPT, {
+    await target.conn.writeFile(partial, LOFTD_WINDOWS_HOST_SCRIPT, {
       hostPlatform: target.host,
       signal: target.signal
     })
@@ -193,7 +193,7 @@ export async function installOrcadWindowsHostScript(
   staged.add(scriptPath)
 }
 
-export function readOrcadWindowsEncodedAnswer(output: string, marker: string): string | null {
+export function readLoftdWindowsEncodedAnswer(output: string, marker: string): string | null {
   const line = output
     .split(/\r?\n/u)
     .map((candidate) => candidate.trim())

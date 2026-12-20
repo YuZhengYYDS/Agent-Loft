@@ -100,7 +100,7 @@ export type StructuredAgentSessionEndedEvent = {
   failure?: SubmissionRejectionFact
   cause: 'unexpected-exit' | 'requested-close'
   /** An unexpected exit Orca caused by stopping the agent after its own failure; log only. */
-  closedByOrca?: true
+  closedByLoft?: true
   deathEvidenceKind?: 'kill-delivered'
   /** Relay connection dropped before exit was observed; exit was not proven from the agent itself. */
   outcomeLost?: true

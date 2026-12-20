@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { tookOverStatusLabel } from './native-chat/took-over-notice'
 import { isBotCreatedKickoff, BOT_CREATED_KICKOFF } from './bot-created-kickoff'
 import { orchestrationMailDisplayText } from './agent-session/view/messages/orchestration-mail-display-text'
-import { runsOrcaOrchestrationWait } from './cli/orca-cli-invocations'
+import { runsLoftOrchestrationWait } from './cli/orca-cli-invocations'
 
 it('requires the full creation signal and an exact command name', () => {
   expect(BOT_CREATED_KICKOFF).toMatch(/^Agent Loft: /)
@@ -17,8 +17,8 @@ it('requires the full creation signal and an exact command name', () => {
     expect(isBotCreatedKickoff('I wrote ' + signal)).toBe(false)
   }
   for (const cli of ['agent-loft', 'orca']) {
-    expect(runsOrcaOrchestrationWait(cli + ' orchestration check --wait')).toBe(true)
-    expect(runsOrcaOrchestrationWait(cli + 'x orchestration check --wait')).toBe(false)
+    expect(runsLoftOrchestrationWait(cli + ' orchestration check --wait')).toBe(true)
+    expect(runsLoftOrchestrationWait(cli + 'x orchestration check --wait')).toBe(false)
     const mail = { from: 'term', messageId: 'm', runId: 'r' }
     const body = `──── From: TERM (term) (status) ────\nSubject: Test\n[Reply: ${cli} orchestration reply --id m --body "..."]\n${'─'.repeat(60)}`
     expect(orchestrationMailDisplayText(body, mail, false)).toBe('Test')

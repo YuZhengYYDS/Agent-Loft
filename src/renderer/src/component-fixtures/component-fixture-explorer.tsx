@@ -123,7 +123,7 @@ async function listFixtures(): Promise<FixtureSummary[]> {
 }
 
 const host: ComponentFixtureHost = { render: renderFixture, list: listFixtures }
-Object.assign(window, { __orcaComponentFixtureHost: host })
+Object.assign(window, { __loftComponentFixtureHost: host })
 
 const requestedId = params.get('id')
 applyTheme(pageTheme)

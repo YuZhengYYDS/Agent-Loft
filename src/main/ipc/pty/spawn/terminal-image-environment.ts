@@ -2,7 +2,7 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import {
   ORCA_IMAGE_PROTOCOL_ENV,
   ORCA_IMAGE_PROTOCOL_VALUE,
-  ORCA_TERMINAL_IMAGE_VIEWER_ENV
+  LOFT_TERMINAL_IMAGE_VIEWER_ENV
 } from '../../../../shared/terminal/images/terminal-image-protocol'
 import { resolveTerminalInlineImagesEnabled } from '../../../../shared/terminal/images/terminal-inline-images-settings'
 
@@ -13,9 +13,9 @@ export function applyTerminalImageEnvironment(
   inlineImages: boolean | undefined,
   headlessHost: boolean | undefined
 ): boolean {
-  const viewer = env.AGENT_LOFT_TERMINAL_IMAGE_VIEWER ?? env[ORCA_TERMINAL_IMAGE_VIEWER_ENV]
+  const viewer = env.AGENT_LOFT_TERMINAL_IMAGE_VIEWER ?? env[LOFT_TERMINAL_IMAGE_VIEWER_ENV]
   delete env.AGENT_LOFT_TERMINAL_IMAGE_VIEWER
-  delete env[ORCA_TERMINAL_IMAGE_VIEWER_ENV]
+  delete env[LOFT_TERMINAL_IMAGE_VIEWER_ENV]
   const enabled =
     (viewer === undefined ? !headlessHost : viewer === '1') &&
     resolveTerminalInlineImagesEnabled(inlineImages) &&

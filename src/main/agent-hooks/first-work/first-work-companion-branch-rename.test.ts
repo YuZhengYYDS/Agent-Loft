@@ -90,7 +90,7 @@ async function createTaskFolder(
     getAgentEnvResolvers: () => undefined,
     getGenerationRuntime: () => ({ kind: 'host' }),
     getCurrentDisplayName: () => undefined,
-    canRenameOrcaCreatedBranch: () => true,
+    canRenameLoftCreatedBranch: () => true,
     setDisplayName: () => {},
     setRenameError: () => {},
     resolveWorktreeIdForTab: () => undefined,

@@ -19,7 +19,7 @@ const fencedTarget = (id: string): SshTarget => ({
   host: 'example.invalid',
   port: 22,
   username: 'user',
-  orcadFence: { environmentId: 'env-1' }
+  loftdFence: { environmentId: 'env-1' }
 })
 
 function folder(id: string): FolderWorkspace {

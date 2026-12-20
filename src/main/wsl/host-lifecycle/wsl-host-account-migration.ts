@@ -8,7 +8,7 @@ import {
   type WslHostDeploymentRecord
 } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
-import { createWslOrcadHostTransport } from '../loftd/wsl-loftd-host-transport'
+import { createWslLoftdHostTransport } from '../loftd/wsl-loftd-host-transport'
 import { pinWslHostLinuxUser, withWslHostLinuxUser } from '../loftd/wsl-loftd-host-user'
 import { WslHostAccountChangedError } from '../loftd/wsl-loftd-account-facts'
 import { ORCAD_PUBLIC_KEY_SED } from './wsl-host-ssh-loftd-conflict'
@@ -58,7 +58,7 @@ export async function findPairedWslAccount(
   }
   const { environmentId } = record
   const signal = AbortSignal.timeout(PROBE_TIMEOUT_MS)
-  const transport = createWslOrcadHostTransport({
+  const transport = createWslLoftdHostTransport({
     target: { kind: 'wsl', id: environmentId, distro, label: distro },
     user: 'root',
     commandLoops: false,

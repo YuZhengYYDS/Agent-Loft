@@ -9,7 +9,7 @@ const environment = (id: string) =>
     name: `${id} (WSL)`,
     endpoints: [],
     preferredEndpointId: null,
-    orcadDeployment: { kind: 'wsl', distro: id }
+    loftdDeployment: { kind: 'wsl', distro: id }
   }) as never
 
 const status = (environmentId: string, state: WslHostStatus['state']): WslHostStatus => ({

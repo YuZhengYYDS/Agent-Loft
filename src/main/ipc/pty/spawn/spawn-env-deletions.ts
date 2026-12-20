@@ -27,7 +27,7 @@ export function assemblePtySpawnEnvDeletions(input: {
   isDaemonHostSpawn: boolean
   connectionId: string | null | undefined
   skipCodexHomeEnv: boolean
-  stripInheritedOrcaCodexHome: boolean
+  stripInheritedLoftCodexHome: boolean
   codexResumeHomeSelected: boolean
   settings: GlobalSettings | undefined
 }): { env: Record<string, string> | undefined; envToDelete: string[] } {
@@ -56,7 +56,7 @@ export function assemblePtySpawnEnvDeletions(input: {
       getInheritedAgentSessionStampEnvKeysToDelete(env),
       input.skipCodexHomeEnv ? CODEX_HOME_ENV_KEYS : [],
       // Persistent daemons must compare their own merged Codex home markers.
-      input.stripInheritedOrcaCodexHome ? ['AGENT_LOFT_CODEX_HOME', 'ORCA_CODEX_HOME'] : [],
+      input.stripInheritedLoftCodexHome ? ['AGENT_LOFT_CODEX_HOME', 'ORCA_CODEX_HOME'] : [],
       // Scrub stale inherited opt-out when Codex terminal isolation is enabled for this launch.
       (env?.AGENT_LOFT_CODEX_ISOLATE ?? env?.ORCA_CODEX_ISOLATE) === undefined
         ? ['AGENT_LOFT_CODEX_ISOLATE', 'ORCA_CODEX_ISOLATE']

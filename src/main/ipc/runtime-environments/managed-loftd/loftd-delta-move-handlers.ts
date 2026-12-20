@@ -2,60 +2,60 @@ import { ipcMain } from 'electron'
 /** IPC for a host an older build changed after conversion: move its newer projects, or keep the server's. */
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
-  OrcadDeltaMovePreview,
-  OrcadDeltaMoveResult
+  LoftdDeltaMovePreview,
+  LoftdDeltaMoveResult
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { requireManagedOrcadInfrastructure } from '../../../managed-server/lifecycle/loftd-managed-runtime-context'
-import { ensureOrcadManagedTunnel } from '../../../managed-server/lifecycle/loftd-managed-tunnel'
+import { requireManagedLoftdInfrastructure } from '../../../managed-server/lifecycle/loftd-managed-runtime-context'
+import { ensureLoftdManagedTunnel } from '../../../managed-server/lifecycle/loftd-managed-tunnel'
 import {
-  keepOrcadServerVersion,
-  runOrcadDeltaMove
+  keepLoftdServerVersion,
+  runLoftdDeltaMove
 } from '../../../managed-server/migration/cutover/loftd-migration-delta-move'
-import { planOrcadDeltaMove } from '../../../managed-server/migration/cutover/loftd-migration-delta-plan'
+import { planLoftdDeltaMove } from '../../../managed-server/migration/cutover/loftd-migration-delta-plan'
 import { censusHostRelayTerminalsFor } from '../../../ssh/legacy-relay/endpoints/ssh-host-relay-census-for-target'
 import {
-  orcadMigrationDestinationFor,
-  orcadServerAutomationEnablerFor
+  loftdMigrationDestinationFor,
+  loftdServerAutomationEnablerFor
 } from '../../../managed-server/lifecycle/loftd-runtime-conversion-wiring'
-import { enableMovedOrcadAutomationsForTarget } from '../../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-moved-automations'
+import { enableMovedLoftdAutomationsForTarget } from '../../../persistence/migrating-loftd-catalog/retained-source/loftd-migration-moved-automations'
 import { requiredString } from './loftd-runtime-lifecycle-handlers'
 import { publishResolvedChangedHostStatus } from './runtime-environment-managed-tunnel'
 import { runTargetLifecycle } from '../../ssh/ssh-target-lifecycle-queue'
 
-export function registerOrcadDeltaMoveHandlers(
+export function registerLoftdDeltaMoveHandlers(
   getUserDataPath: () => string,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
     'runtimeEnvironments:previewOrcadDeltaMove',
-    (_event, args: { sshTargetId: string }): OrcadDeltaMovePreview => {
+    (_event, args: { sshTargetId: string }): LoftdDeltaMovePreview => {
       const { store, target } = requireChangedHost(args)
-      const plan = planOrcadDeltaMove(getUserDataPath(), store, target)
+      const plan = planLoftdDeltaMove(getUserDataPath(), store, target)
       const { sshTargetId, environmentId, added, notReflected, blockers } = plan
       return { sshTargetId, environmentId, added, notReflected, blockers }
     }
   )
   ipc.handle(
     'runtimeEnvironments:moveOrcadDelta',
-    async (_event, args: { sshTargetId: string }): Promise<OrcadDeltaMoveResult> => {
+    async (_event, args: { sshTargetId: string }): Promise<LoftdDeltaMoveResult> => {
       const userDataPath = getUserDataPath()
       const { store, claims, target } = requireChangedHost(args)
       const environment = (await listEnvironments(userDataPath)).find(
-        (entry) => entry.id === target.orcadFence?.environmentId
+        (entry) => entry.id === target.loftdFence?.environmentId
       )
       if (!environment) {
         throw new Error('This host’s Agent Loft server is no longer registered.')
       }
-      const result = await runOrcadDeltaMove({
+      const result = await runLoftdDeltaMove({
         userDataPath,
         store,
         claims,
         target,
         environment,
         connectDestination: async () =>
-          orcadMigrationDestinationFor(
-            await ensureOrcadManagedTunnel(userDataPath, environment.id)
+          loftdMigrationDestinationFor(
+            await ensureLoftdManagedTunnel(userDataPath, environment.id)
           ),
         censusHost: censusHostRelayTerminalsFor(target),
         runTargetLifecycle
@@ -65,10 +65,10 @@ export function registerOrcadDeltaMoveHandlers(
         const paired = (await listEnvironments(userDataPath)).find(
           (entry) => entry.id === environment.id
         )
-        const automationsLeftDisabled = await enableMovedOrcadAutomationsForTarget(
+        const automationsLeftDisabled = await enableMovedLoftdAutomationsForTarget(
           userDataPath,
           target.id,
-          orcadServerAutomationEnablerFor(paired ?? environment)
+          loftdServerAutomationEnablerFor(paired ?? environment)
         ).catch((error: unknown) => {
           console.warn('[ssh] Could not re-enable moved automations:', error)
           return 0
@@ -83,7 +83,7 @@ export function registerOrcadDeltaMoveHandlers(
     async (_event, args: { sshTargetId: string }): Promise<void> => {
       const { store, claims, target, environmentId } = requireChangedHost(args)
       await runTargetLifecycle(target.id, () =>
-        keepOrcadServerVersion({ userDataPath: getUserDataPath(), store, claims, target })
+        keepLoftdServerVersion({ userDataPath: getUserDataPath(), store, claims, target })
       )
       publishResolvedChangedHostStatus(target, environmentId)
     }
@@ -92,11 +92,11 @@ export function registerOrcadDeltaMoveHandlers(
 
 function requireChangedHost(args: { sshTargetId: string } | undefined) {
   const sshTargetId = requiredString(args?.sshTargetId, 'SSH target')
-  const { targetStore, claims } = requireManagedOrcadInfrastructure()
-  const store = targetStore.getOrcadMigrationSource()
+  const { targetStore, claims } = requireManagedLoftdInfrastructure()
+  const store = targetStore.getLoftdMigrationSource()
   const target = store.getSshTarget(sshTargetId)
-  if (!target?.orcadFence?.sourceChangedAt) {
+  if (!target?.loftdFence?.sourceChangedAt) {
     throw new Error('This SSH host has no changes from an older Agent Loft to resolve.')
   }
-  return { store, claims, target, environmentId: target.orcadFence.environmentId }
+  return { store, claims, target, environmentId: target.loftdFence.environmentId }
 }

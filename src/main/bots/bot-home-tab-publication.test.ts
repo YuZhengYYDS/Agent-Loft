@@ -7,7 +7,7 @@ import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wi
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../runtime/loft-runtime'
+import { LoftRuntimeService } from '../runtime/loft-runtime'
 import { BOT_KICKOFF_METHODS } from '../runtime/rpc/methods/bots-kickoff'
 
 vi.mock('electron', () => ({
@@ -62,7 +62,7 @@ function makeWindowlessHeadlessRig(workspaceSession?: Partial<WorkspaceSessionSt
     getRepos: () => []
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless OrcaRuntimeService.
-  const runtime = new OrcaRuntimeService(storeStub as never)
+  const runtime = new LoftRuntimeService(storeStub as never)
   Object.defineProperty(runtime, 'bots', {
     value: {
       assertEnabled: () => {},

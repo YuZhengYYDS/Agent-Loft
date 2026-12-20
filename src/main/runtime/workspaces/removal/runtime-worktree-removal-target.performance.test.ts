@@ -11,7 +11,7 @@ import { translateWslOutputPath } from '../../../git/command-runner/host-routing
 import { settleWslAutomountRoot } from '../../../wsl/filesystem/wsl-automount-root'
 import * as Owners from '../../../workspaces/removal/worktree-removal-repo-owner'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 
 const repo: Repo = {
   id: 'owner',
@@ -32,7 +32,7 @@ function checkout(path: string): GitWorktreeInfo {
   }
 }
 
-class RemovalRuntime extends OrcaRuntimeService {
+class RemovalRuntime extends LoftRuntimeService {
   fleetProjections = 0
 
   constructor(

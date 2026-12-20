@@ -6,7 +6,7 @@ import {
   attachSharedRuntimeHostPorts,
   bindSharedRuntimeAgentHooks,
   buildSharedRuntimeConstructionDeps,
-  createSharedOrcaRuntime
+  createSharedLoftRuntime
 } from './shared-runtime-construction'
 
 function makeStore() {
@@ -30,7 +30,7 @@ describe('shared-runtime-construction', () => {
     expect(deps.attestAgentHookCompatibilityAuthority).toBeUndefined()
     expect(deps.onTerminalSideEffects).toBeUndefined()
 
-    const { runtime } = createSharedOrcaRuntime(options)
+    const { runtime } = createSharedLoftRuntime(options)
     expect(runtime.getSetupTerminalTitle()).toBe('Setup')
   })
 
@@ -60,7 +60,7 @@ describe('shared-runtime-construction', () => {
       stats: new StatsCollector(),
       agentHookServer: hookServer,
       attestAgentHookCompatibilityAuthority: true,
-      servedOrcaProfileId: 'profile-1',
+      servedLoftProfileId: 'profile-1',
       desktopHost
     }
 
@@ -69,7 +69,7 @@ describe('shared-runtime-construction', () => {
     expect(deps.onTerminalSideEffects).toBe(sendTerminalSideEffects)
     expect(deps.attestAgentHookCompatibilityAuthority).toBeTypeOf('function')
 
-    const { runtime, observedPaneIdentities } = createSharedOrcaRuntime(options)
+    const { runtime, observedPaneIdentities } = createSharedLoftRuntime(options)
     expect(runtime.getSetupTerminalTitle()).toBe('Localized Setup')
 
     const matcherSpy = vi.spyOn(hookServer, 'setCliWriterExecutionMatcher')

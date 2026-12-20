@@ -6,7 +6,7 @@ import { ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION } from '../../../shared/orch
 import type { AgentJournalTurnLifecycleState } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnOutcome } from '../../../shared/agent-status/lifecycle/agent-turn-outcome'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { testOrcaSessionId } from '../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import { structuredAgentSessionMessageSendMutation } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type {
   AgentSendReceipt,
@@ -171,7 +171,7 @@ it('mints the chat its own operation ID and saves it before the chat is called',
   expect(pending).toMatchObject({ chat: { sessionId: CHAT, operationId } })
   expect(receipt).toMatchObject({
     requestId: REQUEST_A,
-    orcaSessionId: CHAT,
+    loftSessionId: CHAT,
     delivery: 'admitted_submitted',
     chat: { sessionId: CHAT, operationId }
   })
@@ -190,7 +190,7 @@ it('mints the chat its own operation ID and saves it before the chat is called',
 
 it('refuses a terminal agent before anything is woken or written', async () => {
   const { dispatch, db, rig: current } = await start()
-  const terminalAgent = testOrcaSessionId('0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d')
+  const terminalAgent = testLoftSessionId('0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d')
   vi.spyOn(agentHookServer, 'isTerminalAgentId').mockResolvedValue(true)
   const sendSpy = vi.spyOn(current.host, 'send')
 

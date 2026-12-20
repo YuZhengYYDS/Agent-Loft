@@ -17,7 +17,7 @@ import {
   readPersistedState
 } from '../../../persistence/persistence-test-harness'
 import type { StructuredSessionTurnOutcome } from '../../orchestration/turn-delivery/send-agent-turn'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import { DESKTOP_RPC_CALLER, LOCAL_CLI_RPC_CALLER } from '../callers/rpc-caller-identity'
 import type { RpcDispatchStreamingOptions } from '../dispatch/dispatcher-stream-options'
@@ -76,7 +76,7 @@ function host(role: 'source' | 'destination', filesystem = localBotHomeFilesyste
   const dir = join(root, role)
   const home = join(dir, 'Bots')
   const store = createSqliteTestStore(Store, { dataFile: join(dir, 'orca-data.json') })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoftRuntimeService(store)
   const id = role === 'source' ? SOURCE_ID : DESTINATION_ID
   vi.spyOn(runtime, 'readStoreInstallationId').mockResolvedValue(id)
   const createFolderWorkspace = vi.fn(

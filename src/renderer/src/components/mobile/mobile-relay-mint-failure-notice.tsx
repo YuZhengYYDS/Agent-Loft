@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../loft-profiles/LoftSignInProgress'
+import { LoftSignInButton, LoftSignInWaitNotice } from '../loft-profiles/LoftSignInProgress'
 import { relayClockSkewMessage } from './relay-clock-skew-message'
 import { relaySignInPrompt } from './relay-sign-in-prompt'
 
@@ -136,7 +136,7 @@ export function MobileRelayMintFailureNotice({
         </p>
         <div className="flex flex-wrap gap-2">
           {canSignIn ? (
-            <OrcaSignInButton size={compact ? 'xs' : 'sm'} onConnected={onRetry} disabled={busy}>
+            <LoftSignInButton size={compact ? 'xs' : 'sm'} onConnected={onRetry} disabled={busy}>
               {signInPrompt === 'expired'
                 ? t(
                     'auto.components.settings.MobilePairingConnectionOptions.signInAgain',
@@ -146,7 +146,7 @@ export function MobileRelayMintFailureNotice({
                     'auto.components.settings.MobilePairingConnectionOptions.signIn',
                     'Sign in for Relay'
                   )}
-            </OrcaSignInButton>
+            </LoftSignInButton>
           ) : null}
           <Button
             type="button"
@@ -183,7 +183,7 @@ export function MobileRelayMintFailureNotice({
             )}
           </Button>
         </div>
-        {canSignIn && browserWaiting ? <OrcaSignInWaitNotice /> : null}
+        {canSignIn && browserWaiting ? <LoftSignInWaitNotice /> : null}
       </div>
     </div>
   )

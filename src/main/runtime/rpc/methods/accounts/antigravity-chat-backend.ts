@@ -8,7 +8,7 @@ import {
   isAntigravityHostAccountHome,
   readyAntigravityHostAcpVersion
 } from '../../../../antigravity/antigravity-host-acp'
-import { isAntigravityAgyOrcaAccountHome } from '../../../../antigravity/antigravity-agy-loft-home'
+import { isAntigravityAgyLoftAccountHome } from '../../../../antigravity/antigravity-agy-loft-home'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   resolveHostStructuredAgentLaunchEnvironment,
@@ -17,7 +17,7 @@ import {
 import { acpHostBackendInput } from '../../../../acp/launch/acp-launch-command'
 import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp-launch-spec'
 import { getProfileUserDataPath } from '../../../../loft-profiles/profile-storage-paths'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import {
   antigravityAgySignIn,
   savedChatAuthIsPersonal,
@@ -37,7 +37,7 @@ const CHAT_BACKEND_WAIT_MS = 1_500
 const LAUNCH_HOME_WAIT_MS = 1_000
 
 /** The agy new chats on this host would run, found where launches look; bare when absent. */
-async function hostAgyInput(runtime: OrcaRuntimeService) {
+async function hostAgyInput(runtime: LoftRuntimeService) {
   const settings = runtime.requireStore().getSettings()
   const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
   // Someone is looking (a chat or Settings), so agy may be started once to answer.
@@ -48,22 +48,22 @@ async function hostAgyInput(runtime: OrcaRuntimeService) {
 
 /** Where new chats on this host run, and agy's own sign-in for those on its home. */
 async function hostChatRoute(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   input?: Awaited<ReturnType<typeof hostAgyInput>>
 ) {
   const settings = runtime.requireStore().getSettings()
-  const orcaHome = !savedChatAuthIsPersonal(settings.antigravityChatAuth)
+  const loftHome = !savedChatAuthIsPersonal(settings.antigravityChatAuth)
   // Enterprise runs on Orca's home but with agy's login, so its sign-in is read too.
-  if (orcaHome && !savedChatAuthUsesAgyLogin(settings.antigravityChatAuth)) {
-    return { agy: false as const, orcaHome }
+  if (loftHome && !savedChatAuthUsesAgyLogin(settings.antigravityChatAuth)) {
+    return { agy: false as const, loftHome }
   }
   const agy = input === undefined ? await hostAgyInput(runtime) : input
-  return { agy: agy ? await antigravityAgySignIn(agy) : ('unknown' as const), orcaHome }
+  return { agy: agy ? await antigravityAgySignIn(agy) : ('unknown' as const), loftHome }
 }
 
 /** Asks agy's sign-in for Google-account chats without waiting, so every surface that subscribes
  *  to it (a chat, Settings) gets an answer, not only the one that asked first. */
-export function readAgySignInInBackground(runtime: OrcaRuntimeService): void {
+export function readAgySignInInBackground(runtime: LoftRuntimeService): void {
   void hostChatRoute(runtime).catch((error: unknown) =>
     console.warn("[antigravity] agy's sign-in couldn't be read:", error)
   )
@@ -97,7 +97,7 @@ export function sharedAgyLaunchHome(
 }
 
 /** agy in the terminal and on agy's own home starts with the shell's AGY_ADC_AUTH. */
-async function agyLaunchUsesAdc(runtime: OrcaRuntimeService): Promise<boolean> {
+async function agyLaunchUsesAdc(runtime: LoftRuntimeService): Promise<boolean> {
   const settings = runtime.requireStore().getSettings()
   return envSelectsAgyAdcAuth(
     await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
@@ -106,7 +106,7 @@ async function agyLaunchUsesAdc(runtime: OrcaRuntimeService): Promise<boolean> {
 
 /** Adds whether new chats on this host run on agy, and so on the account these rows switch. */
 export async function withAntigravityChatBackend(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   target: AntigravityAccountTarget,
   state: AntigravityAccountState
 ): Promise<AntigravityAccountState> {
@@ -131,7 +131,7 @@ export async function withAntigravityChatBackend(
     withTimeout(
       hostChatRoute(runtime, input ?? undefined).catch(() => ({
         agy: 'unknown' as const,
-        orcaHome: false
+        loftHome: false
       })),
       CHAT_BACKEND_WAIT_MS,
       null
@@ -146,14 +146,14 @@ export async function withAntigravityChatBackend(
   if (route === null) {
     return { ...withAdc, ...installed }
   }
-  const agy = route.orcaHome ? false : route.agy
+  const agy = route.loftHome ? false : route.agy
   const version = agy === 'signedIn' ? readyAntigravityHostAcpVersion() : null
   return {
     ...withAdc,
     ...installed,
     chatUsesAgy: agy === 'signedIn',
     chatAgySignedOut: agy === 'signedOut',
-    ...(route.orcaHome ? { chatKeyOnAgy: true } : {}),
+    ...(route.loftHome ? { chatKeyOnAgy: true } : {}),
     ...(version ? { chatAgyVersion: version } : {})
   }
 }
@@ -177,7 +177,7 @@ export function restartIdleAgyChats(target: AntigravityAccountTarget): void {
     const home =
       host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id, true) : undefined
     // Orca's homes use agy's Google login too (Enterprise, the retired server's chats).
-    if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyOrcaAccountHome(home))) {
+    if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyLoftAccountHome(home))) {
       void host.releaseIdleSession(id, true).catch((error: unknown) => {
         console.warn('[antigravity] an idle chat kept the previous account:', error)
       })

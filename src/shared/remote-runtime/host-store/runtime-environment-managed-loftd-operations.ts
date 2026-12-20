@@ -3,11 +3,11 @@ import type { PairingOffer } from '../pairing/mobile-relay-pairing-offer'
 import {
   createEnvironmentFromPairingOffer,
   getPreferredLoopbackRuntimePort,
-  getOrcadSshDeployment,
+  getLoftdSshDeployment,
   getPreferredPairingOffer,
   PersistedRuntimeEnvironmentSchema,
   type KnownRuntimeEnvironment,
-  type OrcadSshDeploymentLink
+  type LoftdSshDeploymentLink
 } from '../host-catalog/runtime-environments'
 import {
   readEnvironmentStore,
@@ -23,13 +23,13 @@ import { resolveEnvironmentFromStore } from './runtime-environment-store-operati
 import { findCollidingEnvironmentName } from '../host-catalog/runtime-environment-name-collision'
 
 /** Registers a server Orca deployed over SSH, paired through its own loopback tunnel. */
-export function addManagedOrcadEnvironment(
+export function addManagedLoftdEnvironment(
   userDataPath: string,
   args: {
     id: string
     name: string
     pairingCode: string
-    orcadDeployment: OrcadSshDeploymentLink
+    loftdDeployment: LoftdSshDeploymentLink
     now?: number
   }
 ): KnownRuntimeEnvironment {
@@ -59,7 +59,7 @@ export function addManagedOrcadEnvironment(
     runtimeId: null,
     connectionDependency: 'ssh-tunnel'
   })
-  if (getPreferredLoopbackRuntimePort(environment) !== args.orcadDeployment.localPort) {
+  if (getPreferredLoopbackRuntimePort(environment) !== args.loftdDeployment.localPort) {
     throw new RuntimeEnvironmentStoreError(
       'invalid_argument',
       'The managed pairing does not point at its SSH tunnel.'
@@ -73,13 +73,13 @@ export function addManagedOrcadEnvironment(
   // Sidecar first: a crash between the writes leaves an ownerless entry the next write prunes,
   // never a registered server that has lost its deployment link.
   writeRuntimeEnvironmentSidecarEntry(userDataPath, environments, persisted, {
-    orcadDeployment: args.orcadDeployment
+    loftdDeployment: args.loftdDeployment
   })
   writeEnvironmentStore(userDataPath, { version: 1, environments })
   const registered = readEnvironmentStore(userDataPath).environments.find(
     (entry) => entry.id === args.id
   )
-  if (!registered?.orcadDeployment) {
+  if (!registered?.loftdDeployment) {
     throw new RuntimeEnvironmentStoreError(
       'runtime_error',
       'This host’s Agent Loft server was saved without its deployment link.'
@@ -89,7 +89,7 @@ export function addManagedOrcadEnvironment(
 }
 
 /** Remove the persisted server and deployment sidecar only once orcad is proven exited. */
-export function removeManagedOrcadEnvironment(userDataPath: string, environmentId: string): void {
+export function removeManagedLoftdEnvironment(userDataPath: string, environmentId: string): void {
   const store = readPersistedEnvironmentStore(userDataPath)
   const persisted = resolveEnvironmentFromStore(store, environmentId)
   // Throws before the store write when the entry is unreadable, so its link is never orphaned.
@@ -100,7 +100,7 @@ export function removeManagedOrcadEnvironment(userDataPath: string, environmentI
 }
 
 /** Keeps a managed server's pairing current after its orcad changed versions. */
-export function refreshManagedOrcadPairing(
+export function refreshManagedLoftdPairing(
   userDataPath: string,
   environmentId: string,
   pairingCode: string,
@@ -110,17 +110,17 @@ export function refreshManagedOrcadPairing(
   if (!offer) {
     throw new RuntimeEnvironmentStoreError('invalid_argument', 'Invalid managed pairing code.')
   }
-  return rebindManagedOrcadPairing(userDataPath, environmentId, () => offer, null, now)
+  return rebindManagedLoftdPairing(userDataPath, environmentId, () => offer, null, now)
 }
 
 /** Moves a managed server's tunnel to a new local port, keeping its pairing and identity. */
-export function moveManagedOrcadLocalPort(
+export function moveManagedLoftdLocalPort(
   userDataPath: string,
   environmentId: string,
   localPort: number,
   now = Date.now()
 ): KnownRuntimeEnvironment {
-  return rebindManagedOrcadPairing(
+  return rebindManagedLoftdPairing(
     userDataPath,
     environmentId,
     (current) => {
@@ -134,7 +134,7 @@ export function moveManagedOrcadLocalPort(
   )
 }
 
-function rebindManagedOrcadPairing(
+function rebindManagedLoftdPairing(
   userDataPath: string,
   environmentId: string,
   nextOffer: (current: KnownRuntimeEnvironment) => PairingOffer,
@@ -142,10 +142,10 @@ function rebindManagedOrcadPairing(
   now: number
 ): KnownRuntimeEnvironment {
   const current = resolveEnvironmentFromStore(readEnvironmentStore(userDataPath), environmentId)
-  if (!current.orcadDeployment) {
+  if (!current.loftdDeployment) {
     throw new RuntimeEnvironmentStoreError('invalid_argument', 'This server is not managed.')
   }
-  const deployment = getOrcadSshDeployment(current)
+  const deployment = getLoftdSshDeployment(current)
   if (!deployment) {
     throw new RuntimeEnvironmentStoreError(
       'invalid_argument',
@@ -189,13 +189,13 @@ function rebindManagedOrcadPairing(
     userDataPath,
     store.environments,
     existing,
-    { ...rest, orcadDeployment: deployment },
+    { ...rest, loftdDeployment: deployment },
     next
   )
   writeEnvironmentStore(userDataPath, { version: 1, environments })
   writeRuntimeEnvironmentSidecarEntry(userDataPath, environments, next, {
     ...rest,
-    orcadDeployment: nextDeployment
+    loftdDeployment: nextDeployment
   })
   return resolveEnvironmentFromStore(readEnvironmentStore(userDataPath), environmentId)
 }
@@ -210,7 +210,7 @@ function samePairing(left: PairingOffer, right: PairingOffer): boolean {
 }
 
 /** Mark migration before attempting commit so a crash cannot leave rollback to a premigration snapshot enabled. */
-export function recordManagedOrcadMigration(
+export function recordManagedLoftdMigration(
   userDataPath: string,
   environmentId: string,
   at: string
@@ -218,18 +218,18 @@ export function recordManagedOrcadMigration(
   const store = readPersistedEnvironmentStore(userDataPath)
   const persisted = resolveEnvironmentFromStore(store, environmentId)
   const entry = readCurrentRuntimeEnvironmentSidecarEntry(userDataPath, persisted)
-  if (!entry?.orcadDeployment) {
+  if (!entry?.loftdDeployment) {
     throw new RuntimeEnvironmentStoreError('invalid_argument', 'This server is not managed.')
   }
   const { binding: _binding, ...state } = entry
   // Keep the latest migration mark, including delta moves, so older snapshots remain blocked.
   const latest =
-    state.orcadMigratedAt && Date.parse(state.orcadMigratedAt) >= Date.parse(at)
-      ? state.orcadMigratedAt
+    state.loftdMigratedAt && Date.parse(state.loftdMigratedAt) >= Date.parse(at)
+      ? state.loftdMigratedAt
       : at
   writeRuntimeEnvironmentSidecarEntry(userDataPath, store.environments, persisted, {
     ...state,
-    orcadMigratedAt: latest
+    loftdMigratedAt: latest
   })
   return resolveEnvironmentFromStore(readEnvironmentStore(userDataPath), environmentId)
 }

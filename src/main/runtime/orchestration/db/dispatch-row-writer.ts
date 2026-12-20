@@ -1,7 +1,7 @@
 import { MAILBOX_BINDINGS_SQL } from './loft-session-address-sql'
 import type Database from '../../../sqlite/sync-database'
 import { DISPATCH_PANE_KEY_MATCH_SUFFIX_SQL } from './pane-key-match'
-import type { OrcaSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
+import type { LoftSessionId } from '../../../../shared/agent-session/identity/loft-session-address'
 import type { DispatchCreatorTurnSource } from './dispatch-depth'
 
 /** Centralize live-worker inserts to enforce depth; callers retain transactions, receipts and companion writes. */
@@ -60,7 +60,7 @@ function starterArgs(params: {
 
 function creatorStampArgs(params: {
   creatorDispatchId?: string | null
-  creatorOrcaSessionId?: OrcaSessionId | null
+  creatorOrcaSessionId?: LoftSessionId | null
 }): (string | null)[] {
   return [
     params.creatorDispatchId ?? null,
@@ -137,12 +137,12 @@ export function claimDispatchContextRow(
     launchTokenHash: string | null
     assigneeHandle: string
     assigneePaneKey: string | null
-    assigneeOrcaSessionId?: OrcaSessionId | null
+    assigneeOrcaSessionId?: LoftSessionId | null
     processIncarnation: string | null
     creatorDispatchId?: string | null
     creatorHandle?: string | null
     creatorPaneKey?: string | null
-    creatorOrcaSessionId?: OrcaSessionId | null
+    creatorOrcaSessionId?: LoftSessionId | null
     creatorTurnSource?: DispatchCreatorTurnSource | null
     creatorAnswerDeliveryId?: string | null
     creatorStarter?: string | null
@@ -197,7 +197,7 @@ export function insertStartingDispatchContextRow(
     creatorDispatchId?: string | null
     creatorHandle?: string | null
     creatorPaneKey?: string | null
-    creatorOrcaSessionId?: OrcaSessionId | null
+    creatorOrcaSessionId?: LoftSessionId | null
     creatorTurnSource?: DispatchCreatorTurnSource | null
     creatorAnswerDeliveryId?: string | null
     creatorStarter?: string | null

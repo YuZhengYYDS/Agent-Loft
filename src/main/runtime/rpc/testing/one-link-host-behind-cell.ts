@@ -11,8 +11,8 @@ import {
 } from '../../../../shared/remote-runtime/control/remote-runtime-one-link'
 import type { RpcAnyMethodDeclaration } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../loft-runtime'
-import { OrcaRuntimeRpcServer } from '../server/runtime-rpc'
+import { LoftRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeRpcServer } from '../server/runtime-rpc'
 import { startRelayCellStandIn } from './relay-cell-stand-in'
 
 export async function startOneLinkHostBehindCell(
@@ -20,8 +20,8 @@ export async function startOneLinkHostBehindCell(
   cleanups: (() => Promise<void> | void)[]
 ) {
   const userDataPath = await mkdtemp(join(tmpdir(), 'orca-one-link-'))
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const server = new LoftRuntimeRpcServer({
+    runtime: new LoftRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0,

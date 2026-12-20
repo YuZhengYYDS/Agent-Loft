@@ -1,17 +1,17 @@
 // orcad stopped idle, not crashed: a desktop leaves it down until the user needs it (#46567).
 
 /** Sent after admission is fenced with no counted request in flight: nothing unanswered ran. */
-export const ORCAD_IDLE_STOP_CLOSE_CODE = 4410
-export const ORCAD_IDLE_STOP_CLOSE_REASON = 'orcad stopped idle'
+export const LOFTD_IDLE_STOP_CLOSE_CODE = 4410
+export const LOFTD_IDLE_STOP_CLOSE_REASON = 'orcad stopped idle'
 /** The same idle stop with a counted request still running: that request may have run. */
-export const ORCAD_STOPPING_CLOSE_CODE = 1012
-export const ORCAD_STOPPING_CLOSE_REASON = 'orcad stopping'
+export const LOFTD_STOPPING_CLOSE_CODE = 1012
+export const LOFTD_STOPPING_CLOSE_REASON = 'orcad stopping'
 
 /** Whether a close says orcad stopped idle, either way: a desktop leaves it down, never redials. */
-export function isOrcadIdleStopClose(code: number | undefined, reason?: string): boolean {
+export function isLoftdIdleStopClose(code: number | undefined, reason?: string): boolean {
   return (
-    code === ORCAD_IDLE_STOP_CLOSE_CODE ||
-    (code === ORCAD_STOPPING_CLOSE_CODE && reason === ORCAD_STOPPING_CLOSE_REASON)
+    code === LOFTD_IDLE_STOP_CLOSE_CODE ||
+    (code === LOFTD_STOPPING_CLOSE_CODE && reason === LOFTD_STOPPING_CLOSE_REASON)
   )
 }
 

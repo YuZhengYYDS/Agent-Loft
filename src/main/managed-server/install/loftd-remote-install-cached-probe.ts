@@ -1,6 +1,6 @@
 // WSL opt-in: one exec asks both "is the pinned runtime cached?" and "is this slot complete?".
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import type { OrcadHostTransport } from './loftd-host-transport'
+import type { LoftdHostTransport } from './loftd-host-transport'
 import { REMOTE_NODE_RUNTIME_READY } from './loftd-remote-node-runtime-report'
 import { probeRemoteInstallCompleteCommand } from './remote-install-completeness-command'
 import {
@@ -17,7 +17,7 @@ import { ORCAD_INSTALL_MODEL } from './remote-install-model'
 
 const SECTION_END = '__ORCA_CACHED_SLOT_PROBE_END__'
 
-export function cachedOrcadSlotProbeCommand(
+export function cachedLoftdSlotProbeCommand(
   host: RemoteHostPlatform,
   remoteDir: string,
   target: NodeRuntimeTarget
@@ -37,9 +37,9 @@ export function cachedOrcadSlotProbeCommand(
  * True only when both answers say the install can be skipped, which is where the separate
  * probes return too; anything else (including a failed exec) leaves them to run as usual.
  */
-export async function cachedOrcadSlotInstalled(
+export async function cachedLoftdSlotInstalled(
   options: {
-    conn: OrcadHostTransport
+    conn: LoftdHostTransport
     host: RemoteHostPlatform
     target: NodeRuntimeTarget
     signal?: AbortSignal
@@ -52,7 +52,7 @@ export async function cachedOrcadSlotInstalled(
   try {
     const output = await execCommand(
       options.conn,
-      cachedOrcadSlotProbeCommand(options.host, remoteDir, options.target),
+      cachedLoftdSlotProbeCommand(options.host, remoteDir, options.target),
       { signal: options.signal, timeoutMs: NODE_RUNTIME_PROMOTE_TIMEOUT_MS, wrapCommand: true }
     )
     const [runtime, install, ...rest] = output.split(`\n${SECTION_END}\n`)

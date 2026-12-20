@@ -13,7 +13,7 @@ import {
   cleanupE2EDaemons,
   stopServeElectronAppForE2E
 } from '../../desktop/electron-fixtures/electron-process-shutdown'
-import { getOrcaElectronLaunchArgs } from '../../desktop/electron-fixtures/electron-launch-args'
+import { getLoftElectronLaunchArgs } from '../../desktop/electron-fixtures/electron-launch-args'
 import { RuntimeClient } from '../../../../src/cli/runtime/client'
 import { parseRemoteRuntimePtyId } from '../../../../src/shared/remote-runtime/remote-runtime-pty-id'
 import { focusActiveTerminalInput } from '../../terminal/input/terminal'
@@ -41,7 +41,7 @@ async function startServe(env: NodeJS.ProcessEnv, port: number): Promise<ServeHo
   const mainPath = path.join(process.cwd(), 'out', 'main', 'index.js')
   const app = await electron.launch({
     args: [
-      ...getOrcaElectronLaunchArgs(mainPath, false),
+      ...getLoftElectronLaunchArgs(mainPath, false),
       '--serve',
       '--serve-json',
       '--serve-port',

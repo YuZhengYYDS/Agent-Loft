@@ -3,7 +3,7 @@ import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/v
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getPairedWebClientEnvironmentId } from '@/app-shell/platform/paired-web-client-host'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-loftd-execution-host'
+import { getManagedLoftdSshTargetId } from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import type {
   AutomationCatalogRuntimeSource,
   AutomationCatalogSshSource,
@@ -57,7 +57,7 @@ export function useAutomationHostCatalogSourceState({
       runtimeEnvironments.map((environment) => {
         const bucket = sshStateByEnvironment.get(environment.id)
         const status = runtimeStatusByEnvironmentId.get(environment.id)
-        const managedSshTargetId = getManagedOrcadSshTargetId(environment)
+        const managedSshTargetId = getManagedLoftdSshTargetId(environment)
         return {
           environmentId: environment.id,
           label: environment.name,

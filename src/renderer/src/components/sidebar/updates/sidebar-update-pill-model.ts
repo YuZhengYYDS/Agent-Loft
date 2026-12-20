@@ -22,7 +22,7 @@ export function classifyAppKind(s: UpdateStatus, dv: string | null, cyc: boolean
   if (isWeb) {
     return null
   }
-  const req = Boolean(s.requiredByTeam || s.requiredByOrca)
+  const req = Boolean(s.requiredByTeam || s.requiredByLoft)
   const ver = appVerOf(s)
   const hide = !req && ver !== null && dv === ver && !cyc
   if (s.state === 'downloading') {
@@ -66,7 +66,7 @@ export function deriveSidebarUpdatePillView(st: PillState, o: PillOpts = {}) {
   }
   const appVer = appVerOf(s)
   const appUp = appKind === 'dl' || appKind === 'prep'
-  const dismissAppVer = !appUp && !s.requiredByTeam && !s.requiredByOrca ? appVer : null
+  const dismissAppVer = !appUp && !s.requiredByTeam && !s.requiredByLoft ? appVer : null
 
   let phase: 'updating' | 'failed' | 'offer'
   let label = ''

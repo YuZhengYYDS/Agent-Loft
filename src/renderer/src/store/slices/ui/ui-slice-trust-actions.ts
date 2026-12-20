@@ -2,32 +2,32 @@ import { findLastVisitedLiveWorkspaceId } from './workspace-navigation-history'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { getSetupScriptPromptDismissalKey } from '../../../runtime/repo-hooks/setup-script-prompt'
 import {
-  withOrcaHookRepoAlwaysTrusted,
-  withOrcaHookScriptConfirmed
+  withLoftHookRepoAlwaysTrusted,
+  withLoftHookScriptConfirmed
 } from '../../../../../shared/workspace-setup/hooks/loft-hook-trust-entries'
 
 export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
     trustedLoftHooks: {},
-    markOrcaHookScriptConfirmed: (repoId, kind, contentHash) =>
+    markLoftHookScriptConfirmed: (repoId, kind, contentHash) =>
       set((s) => {
-        const next = withOrcaHookScriptConfirmed(s.trustedLoftHooks, repoId, kind, contentHash)
+        const next = withLoftHookScriptConfirmed(s.trustedLoftHooks, repoId, kind, contentHash)
         if (next === s.trustedLoftHooks) {
           return s
         }
         window.api.ui.set({ trustedLoftHooks: next }).catch(console.error)
         return { trustedLoftHooks: next }
       }),
-    markOrcaHookRepoAlwaysTrusted: (repoId) =>
+    markLoftHookRepoAlwaysTrusted: (repoId) =>
       set((s) => {
-        const next = withOrcaHookRepoAlwaysTrusted(s.trustedLoftHooks, repoId)
+        const next = withLoftHookRepoAlwaysTrusted(s.trustedLoftHooks, repoId)
         if (next === s.trustedLoftHooks) {
           return s
         }
         window.api.ui.set({ trustedLoftHooks: next }).catch(console.error)
         return { trustedLoftHooks: next }
       }),
-    clearOrcaHookTrustForRepo: (repoId) =>
+    clearLoftHookTrustForRepo: (repoId) =>
       set((s) => {
         if (!(repoId in s.trustedLoftHooks)) {
           return s

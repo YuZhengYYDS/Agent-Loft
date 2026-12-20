@@ -1,22 +1,22 @@
 import type React from 'react'
 import { Trans } from 'react-i18next'
 import { finalSentenceStop } from '../../../../../../shared/text/sentence-joining'
-import type { OrcaUninstallPlan } from '../../../../../../shared/uninstall/loft-uninstall-types'
+import type { LoftUninstallPlan } from '../../../../../../shared/uninstall/loft-uninstall-types'
 import { i18n } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { SettingsGroupDisclosure } from '../../section-layout/SettingsGroupDisclosure'
 import {
-  countOrcaUninstallPendingKept,
-  countOrcaUninstallProblems
+  countLoftUninstallPendingKept,
+  countLoftUninstallProblems
 } from './loft-uninstall-plan-state'
-import { OrcaUninstallFooter } from './LoftUninstallFooter'
-import { describeOrcaUninstallHookTargets, OrcaUninstallRows } from './LoftUninstallRows'
-import { useOrcaUninstall, type OrcaUninstallModel } from './use-loft-uninstall'
+import { LoftUninstallFooter } from './LoftUninstallFooter'
+import { describeLoftUninstallHookTargets, LoftUninstallRows } from './LoftUninstallRows'
+import { useLoftUninstall, type LoftUninstallModel } from './use-loft-uninstall'
 
 // Parts are joined by Intl.ListFormat, so each one is a lowercase fragment.
-function describePlanParts(plan: OrcaUninstallPlan, t: Translate, intlLocale: string): string {
+function describePlanParts(plan: LoftUninstallPlan, t: Translate, intlLocale: string): string {
   const parts: string[] = []
-  const hookTargets = describeOrcaUninstallHookTargets(plan, t, intlLocale)
+  const hookTargets = describeLoftUninstallHookTargets(plan, t, intlLocale)
   if (hookTargets) {
     parts.push(
       t('settings.uninstall.summary.hooksIn', 'hooks in {{targets}}', { targets: hookTargets })
@@ -47,10 +47,10 @@ function describePlanParts(plan: OrcaUninstallPlan, t: Translate, intlLocale: st
   return `${sentence}${finalSentenceStop(sentence)}`
 }
 
-function OrcaUninstallSummary({
+function LoftUninstallSummary({
   model
 }: {
-  model: Pick<OrcaUninstallModel, 'plan' | 'loadFailed' | 'phase'>
+  model: Pick<LoftUninstallModel, 'plan' | 'loadFailed' | 'phase'>
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -65,8 +65,8 @@ function OrcaUninstallSummary({
     )
   }
   if (model.phase === 'done') {
-    const problems = countOrcaUninstallProblems(plan)
-    if (problems === 0 && countOrcaUninstallPendingKept(plan) > 0) {
+    const problems = countLoftUninstallProblems(plan)
+    if (problems === 0 && countLoftUninstallPendingKept(plan) > 0) {
       return (
         <>
           {t(
@@ -101,21 +101,21 @@ function OrcaUninstallSummary({
 }
 
 /** The disclosure is the confirmation: expanding it lists every part before Uninstall is reachable. */
-export function OrcaUninstallPanel({ model }: { model: OrcaUninstallModel }): React.JSX.Element {
+export function LoftUninstallPanel({ model }: { model: LoftUninstallModel }): React.JSX.Element {
   const t = useTranslate()
   return (
     <SettingsGroupDisclosure
       label={t('settings.uninstall.title', 'Uninstall Agent Loft')}
-      summary={<OrcaUninstallSummary model={model} />}
+      summary={<LoftUninstallSummary model={model} />}
     >
       <div className="divide-y divide-border border-t border-border">
-        <OrcaUninstallRows model={model} />
-        <OrcaUninstallFooter model={model} />
+        <LoftUninstallRows model={model} />
+        <LoftUninstallFooter model={model} />
       </div>
     </SettingsGroupDisclosure>
   )
 }
 
-export function OrcaUninstallSection(): React.JSX.Element {
-  return <OrcaUninstallPanel model={useOrcaUninstall()} />
+export function LoftUninstallSection(): React.JSX.Element {
+  return <LoftUninstallPanel model={useLoftUninstall()} />
 }

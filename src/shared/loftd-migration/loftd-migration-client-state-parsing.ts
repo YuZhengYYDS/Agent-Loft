@@ -1,8 +1,8 @@
 import { parseHostStableKey } from '../automations/ownership/automation-owner-key'
-import { MAX_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS as MAX_ORCAD_MIGRATION_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS } from '../workspace-session/client-hosted-browser-close-intent'
+import { MAX_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS as MAX_LOFTD_MIGRATION_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS } from '../workspace-session/client-hosted-browser-close-intent'
 import type {
-  OrcadMigrationClientHostedBrowserCloseIntent,
-  OrcadMigrationUiRoutingState
+  LoftdMigrationClientHostedBrowserCloseIntent,
+  LoftdMigrationUiRoutingState
 } from './loftd-migration-client-state'
 import type { PersistedMobileClientTabSelections } from '../loft-profiles/persisted-state-types'
 import type { ManualRepoOrderEntry, WorkspaceHostOrder } from '../ui-chrome/ui-chrome-types'
@@ -17,16 +17,16 @@ import {
 } from './loftd-migration-client-state-value-validation'
 import { requiredRecord } from './loftd-migration-dormant-value-validation'
 
-export const MAX_ORCAD_MIGRATION_CLIENT_SELECTIONS = 4_096
-export const MAX_ORCAD_MIGRATION_CLIENT_ROUTING_ENTRIES = 16_384
-export const MAX_ORCAD_MIGRATION_SAVED_PORT_FORWARDS = 256
+export const MAX_LOFTD_MIGRATION_CLIENT_SELECTIONS = 4_096
+export const MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES = 16_384
+export const MAX_LOFTD_MIGRATION_SAVED_PORT_FORWARDS = 256
 
 export function parseClientHostedBrowserCloseIntents(
   value: unknown
-): OrcadMigrationClientHostedBrowserCloseIntent[] {
+): LoftdMigrationClientHostedBrowserCloseIntent[] {
   if (
     !Array.isArray(value) ||
-    value.length > MAX_ORCAD_MIGRATION_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS
+    value.length > MAX_LOFTD_MIGRATION_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS
   ) {
     throw new Error('orcad_migration_dormant_client_close_intents_invalid')
   }
@@ -54,7 +54,7 @@ export function parseClientHostedBrowserCloseIntents(
       browserPageId: record.browserPageId,
       worktreeId: record.worktreeId,
       closedAt: Number(record.closedAt)
-    } satisfies OrcadMigrationClientHostedBrowserCloseIntent
+    } satisfies LoftdMigrationClientHostedBrowserCloseIntent
     const key = `${parsed.sourceEnvironmentId}\0${parsed.browserPageId}\0${parsed.worktreeId}`
     if (seen.has(key)) {
       throw new Error('orcad_migration_dormant_client_close_intent_duplicate')
@@ -110,7 +110,7 @@ export function parseMobileSelections(value: unknown): PersistedMobileClientTabS
         ...(recentTabIds ? { recentTabIds } : {})
       }
       count += 1
-      if (count > MAX_ORCAD_MIGRATION_CLIENT_SELECTIONS) {
+      if (count > MAX_LOFTD_MIGRATION_CLIENT_SELECTIONS) {
         throw new Error('orcad_migration_dormant_mobile_selections_too_many')
       }
     }
@@ -121,9 +121,9 @@ export function parseMobileSelections(value: unknown): PersistedMobileClientTabS
   return result
 }
 
-export function parseUiRouting(value: unknown): OrcadMigrationUiRoutingState {
+export function parseUiRouting(value: unknown): LoftdMigrationUiRoutingState {
   const record = requiredRecord(value, 'orcad_migration_dormant_ui_routing_invalid')
-  const result: OrcadMigrationUiRoutingState = {}
+  const result: LoftdMigrationUiRoutingState = {}
   if ('lastActiveRepoId' in record) {
     result.lastActiveRepoId = nullableString(record.lastActiveRepoId)
   }
@@ -133,7 +133,7 @@ export function parseUiRouting(value: unknown): OrcadMigrationUiRoutingState {
   if ('filterRepoIds' in record) {
     result.filterRepoIds = parseStringArray(
       record.filterRepoIds,
-      MAX_ORCAD_MIGRATION_CLIENT_ROUTING_ENTRIES
+      MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES
     )
   }
   if ('showDotfilesByWorktree' in record) {
@@ -141,7 +141,7 @@ export function parseUiRouting(value: unknown): OrcadMigrationUiRoutingState {
       record.showDotfilesByWorktree,
       'orcad_migration_dormant_ui_dotfiles_invalid'
     )
-    if (Object.keys(entries).length > MAX_ORCAD_MIGRATION_CLIENT_ROUTING_ENTRIES) {
+    if (Object.keys(entries).length > MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES) {
       throw new Error('orcad_migration_dormant_ui_routing_too_many')
     }
     result.showDotfilesByWorktree = {}
@@ -155,12 +155,12 @@ export function parseUiRouting(value: unknown): OrcadMigrationUiRoutingState {
   if ('setupScriptPromptDismissedRepoIds' in record) {
     result.setupScriptPromptDismissedRepoIds = parseStringArray(
       record.setupScriptPromptDismissedRepoIds,
-      MAX_ORCAD_MIGRATION_CLIENT_ROUTING_ENTRIES
+      MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES
     )
   }
   if ('manualRepoOrder' in record) {
     const entries = record.manualRepoOrder
-    if (!Array.isArray(entries) || entries.length > MAX_ORCAD_MIGRATION_CLIENT_ROUTING_ENTRIES) {
+    if (!Array.isArray(entries) || entries.length > MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES) {
       throw new Error('orcad_migration_dormant_ui_routing_invalid')
     }
     result.manualRepoOrder = entries.map((entry) => {
@@ -183,7 +183,7 @@ export function parseUiRouting(value: unknown): OrcadMigrationUiRoutingState {
     if (record.visibleWorkspaceHostIds !== null) {
       const ids = parseStringArray(
         record.visibleWorkspaceHostIds,
-        MAX_ORCAD_MIGRATION_CLIENT_ROUTING_ENTRIES
+        MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES
       )
       const hostIds: WorkspaceHostOrder = ids.filter(isWorkspaceHostId)
       if (hostIds.length !== ids.length) {
@@ -197,7 +197,7 @@ export function parseUiRouting(value: unknown): OrcadMigrationUiRoutingState {
   if ('workspaceHostOrder' in record) {
     const ids = parseStringArray(
       record.workspaceHostOrder,
-      MAX_ORCAD_MIGRATION_CLIENT_ROUTING_ENTRIES
+      MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES
     )
     const hostIds: WorkspaceHostOrder = ids.filter(isWorkspaceHostId)
     if (hostIds.length !== ids.length) {
@@ -228,7 +228,7 @@ export function parseUiRouting(value: unknown): OrcadMigrationUiRoutingState {
       record.acknowledgedAgentsByPaneKey,
       'orcad_migration_dormant_ui_acknowledgements_invalid'
     )
-    if (Object.keys(entries).length > MAX_ORCAD_MIGRATION_CLIENT_ROUTING_ENTRIES) {
+    if (Object.keys(entries).length > MAX_LOFTD_MIGRATION_CLIENT_ROUTING_ENTRIES) {
       throw new Error('orcad_migration_dormant_ui_routing_too_many')
     }
     result.acknowledgedAgentsByPaneKey = {}
@@ -243,5 +243,5 @@ export function parseUiRouting(value: unknown): OrcadMigrationUiRoutingState {
 }
 
 export function parseSavedPortForwards(value: unknown): SavedPortForward[] {
-  return parseSavedPortForwardsValue(value, MAX_ORCAD_MIGRATION_SAVED_PORT_FORWARDS)
+  return parseSavedPortForwardsValue(value, MAX_LOFTD_MIGRATION_SAVED_PORT_FORWARDS)
 }

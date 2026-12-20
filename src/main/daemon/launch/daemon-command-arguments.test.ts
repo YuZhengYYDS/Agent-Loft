@@ -8,11 +8,11 @@ import { TerminalSpawnGate } from '../admission/terminal-spawn-gate'
 import { parseArgs } from './daemon-command-arguments'
 import { buildDaemonScriptArgs } from './daemon-launched-child-spawn'
 import { liveHandoverDeclineReason } from './daemon-live-handover'
-import { takeOrcadSupervisorChannel } from '../../loftd/host-lifecycle/loftd-supervisor-channel'
+import { takeLoftdSupervisorChannel } from '../../loftd/host-lifecycle/loftd-supervisor-channel'
 import {
-  ORCA_SERVE_CANDIDATE_TXN_ENV,
-  ORCA_SERVE_SUPERVISOR_IPC_ENV,
-  ORCAD_SUPERVISOR_IPC_VERSION
+  LOFT_SERVE_CANDIDATE_TXN_ENV,
+  LOFT_SERVE_SUPERVISOR_IPC_ENV,
+  LOFTD_SUPERVISOR_IPC_VERSION
 } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 
 describe('daemon command arguments', () => {
@@ -232,10 +232,10 @@ describe('daemon command arguments', () => {
       expect(await liveHandoverDeclineReason('cross-protocol', { platform: 'darwin' })).toBeNull()
 
       // An uncommitted orcad update candidate must never migrate or retire the incumbent daemon.
-      takeOrcadSupervisorChannel({
+      takeLoftdSupervisorChannel({
         env: {
-          [ORCA_SERVE_SUPERVISOR_IPC_ENV]: ORCAD_SUPERVISOR_IPC_VERSION,
-          [ORCA_SERVE_CANDIDATE_TXN_ENV]: 'txn-uncommitted'
+          [LOFT_SERVE_SUPERVISOR_IPC_ENV]: LOFTD_SUPERVISOR_IPC_VERSION,
+          [LOFT_SERVE_CANDIDATE_TXN_ENV]: 'txn-uncommitted'
         },
         connected: true,
         send: () => true,
@@ -260,7 +260,7 @@ describe('daemon command arguments', () => {
           })
         ).toMatch(/not committed/)
       } finally {
-        takeOrcadSupervisorChannel({ env: {}, on: () => {}, off: () => {} })
+        takeLoftdSupervisorChannel({ env: {}, on: () => {}, off: () => {} })
       }
     } finally {
       rmSync(dir, { recursive: true, force: true })

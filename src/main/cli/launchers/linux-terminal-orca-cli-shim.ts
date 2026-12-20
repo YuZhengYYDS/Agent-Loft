@@ -17,12 +17,12 @@ import {
   getBundledLauncherPath,
   LINUX_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
-import { buildBareOrcaCliScript } from './linux-bare-loft-dispatcher'
+import { buildBareLoftCliScript } from './linux-bare-loft-dispatcher'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
 const SHIM_DIR_NAME = 'linux-orca-cli-shim'
 
-export type LinuxTerminalOrcaCliShimOptions = {
+export type LinuxTerminalLoftCliShimOptions = {
   userDataPath: string
   /** Test seam — defaults to the packaged resources root. */
   resourcesPath?: string | null
@@ -33,8 +33,8 @@ export type LinuxTerminalOrcaCliShimOptions = {
 }
 
 // Prepend only in managed PTYs so agents' bare `orca` calls reach the CLI instead of GNOME Orca.
-export function ensureLinuxTerminalOrcaCliShimDir(
-  options: LinuxTerminalOrcaCliShimOptions
+export function ensureLinuxTerminalLoftCliShimDir(
+  options: LinuxTerminalLoftCliShimOptions
 ): string | null {
   const resourcesPath =
     options.resourcesPath === undefined ? process.resourcesPath : options.resourcesPath
@@ -60,7 +60,7 @@ export function ensureLinuxTerminalOrcaCliShimDir(
 }
 
 function ensureAppImageShim(
-  options: LinuxTerminalOrcaCliShimOptions,
+  options: LinuxTerminalLoftCliShimOptions,
   resourcesPath: string | null,
   appImagePath: string
 ): string | null {
@@ -166,7 +166,7 @@ exec "$launcher" "$@"
 }
 
 function ensureShimForLauncher(userDataPath: string, launcherPath: string): string | null {
-  const script = buildBareOrcaCliScript(launcherPath)
+  const script = buildBareLoftCliScript(launcherPath)
 
   return ensureShimForScript(userDataPath, script)
 }

@@ -2,74 +2,74 @@ import { hasModernAutomationLaunchSetup } from '../../../../shared/automations/l
 import { automationCanonicalLaunchSetup } from '../../../../shared/automations/launch/automation-canonical-launch-setup'
 import { AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY } from '../../../../shared/automations/automation-runtime-capabilities'
 import {
-  parseOrcadMigrationCatalogAbortResult,
-  parseOrcadMigrationCatalogState
+  parseLoftdMigrationCatalogAbortResult,
+  parseLoftdMigrationCatalogState
 } from '../../../../shared/loftd-migration/loftd-migration-catalog-state'
 
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LoftdMigrationCatalogAbortResult,
+  LoftdMigrationCatalogState,
+  LoftdMigrationManifest
 } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 
 import {
   findUnsupportedMigrationBlobKind,
-  orcadMigrationBlobKindUnsupportedBlocker
+  loftdMigrationBlobKindUnsupportedBlocker
 } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 
-import type { OrcadMigrationBlobDescriptor } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
-import { orcadMigrationManifestBlobs } from '../../../../shared/loftd-migration/loftd-migration-automation-run-history'
+import type { LoftdMigrationBlobDescriptor } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
+import { loftdMigrationManifestBlobs } from '../../../../shared/loftd-migration/loftd-migration-automation-run-history'
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
-import { assertOrcadMigrationRequestFits } from './loftd-migration-request-budget'
+import { assertLoftdMigrationRequestFits } from './loftd-migration-request-budget'
 import { hasExtraAgentArgs } from '../../../../shared/agent-launch/startup/automation-extra-agent-args'
-import { requiredOrcadMigrationSourceCapability } from '../../../../shared/loftd-migration/loftd-migration-source-kind'
+import { requiredLoftdMigrationSourceCapability } from '../../../../shared/loftd-migration/loftd-migration-source-kind'
 import type { CatalogRequestOptions } from './loftd-migration-request'
 import { sendSupportedMigrationRequest } from './loftd-migration-request'
 
-type OrcadCatalogMigrationOperation = 'abort' | 'commit' | 'stage' | 'state'
+type LoftdCatalogMigrationOperation = 'abort' | 'commit' | 'stage' | 'state'
 
-const METHOD_BY_OPERATION: Record<OrcadCatalogMigrationOperation, string> = {
+const METHOD_BY_OPERATION: Record<LoftdCatalogMigrationOperation, string> = {
   abort: 'orcad.migration.abortCatalog',
   commit: 'orcad.migration.commitCatalog',
   stage: 'orcad.migration.stageCatalog',
   state: 'orcad.migration.catalogState'
 }
 
-export function stageRemoteOrcadMigrationCatalog(
+export function stageRemoteLoftdMigrationCatalog(
   pairingCode: string,
-  manifest: OrcadMigrationManifest,
+  manifest: LoftdMigrationManifest,
   options: CatalogRequestOptions = {}
-): Promise<OrcadMigrationCatalogState> {
+): Promise<LoftdMigrationCatalogState> {
   return requestCatalogState(pairingCode, 'stage', manifest, options)
 }
 
 /** Expected blobs make the destination refuse incomplete commits. */
-export async function commitRemoteOrcadMigrationCatalog(
+export async function commitRemoteLoftdMigrationCatalog(
   pairingCode: string,
-  manifest: OrcadMigrationManifest,
+  manifest: LoftdMigrationManifest,
   options: CatalogRequestOptions & {
-    expectedBlobs?: readonly OrcadMigrationBlobDescriptor[]
+    expectedBlobs?: readonly LoftdMigrationBlobDescriptor[]
   } = {}
-): Promise<OrcadMigrationCatalogState> {
+): Promise<LoftdMigrationCatalogState> {
   const result = await request(pairingCode, 'commit', manifest, options, options.expectedBlobs)
-  return parseOrcadMigrationCatalogState(result, manifest)
+  return parseLoftdMigrationCatalogState(result, manifest)
 }
 
-export function readRemoteOrcadMigrationCatalogState(
+export function readRemoteLoftdMigrationCatalogState(
   pairingCode: string,
-  manifest: OrcadMigrationManifest,
+  manifest: LoftdMigrationManifest,
   options: CatalogRequestOptions = {}
-): Promise<OrcadMigrationCatalogState> {
+): Promise<LoftdMigrationCatalogState> {
   return requestCatalogState(pairingCode, 'state', manifest, options)
 }
 
-export async function abortRemoteOrcadMigrationCatalog(
+export async function abortRemoteLoftdMigrationCatalog(
   pairingCode: string,
-  manifest: OrcadMigrationManifest,
+  manifest: LoftdMigrationManifest,
   options: CatalogRequestOptions = {}
-): Promise<OrcadMigrationCatalogAbortResult> {
+): Promise<LoftdMigrationCatalogAbortResult> {
   const result = await request(pairingCode, 'abort', manifest, options)
-  const parsed = parseOrcadMigrationCatalogAbortResult(result, manifest)
+  const parsed = parseLoftdMigrationCatalogAbortResult(result, manifest)
   // Older already-absent replies prove no durability, unlike real aborts.
   if (parsed.state === 'absent' && !parsed.aborted && parsed.durableAbsent !== true) {
     throw new Error('orcad_migration_abort_durability_unverifiable:destination_update_required')
@@ -79,20 +79,20 @@ export async function abortRemoteOrcadMigrationCatalog(
 
 async function requestCatalogState(
   pairingCode: string,
-  operation: Exclude<OrcadCatalogMigrationOperation, 'abort'>,
-  manifest: OrcadMigrationManifest,
+  operation: Exclude<LoftdCatalogMigrationOperation, 'abort'>,
+  manifest: LoftdMigrationManifest,
   options: CatalogRequestOptions
-): Promise<OrcadMigrationCatalogState> {
+): Promise<LoftdMigrationCatalogState> {
   const result = await request(pairingCode, operation, manifest, options)
-  return parseOrcadMigrationCatalogState(result, manifest)
+  return parseLoftdMigrationCatalogState(result, manifest)
 }
 
 async function request(
   pairingCode: string,
-  operation: OrcadCatalogMigrationOperation,
-  manifest: OrcadMigrationManifest,
+  operation: LoftdCatalogMigrationOperation,
+  manifest: LoftdMigrationManifest,
   options: CatalogRequestOptions,
-  expectedBlobs: readonly OrcadMigrationBlobDescriptor[] = []
+  expectedBlobs: readonly LoftdMigrationBlobDescriptor[] = []
 ): Promise<unknown> {
   const pairing = parsePairingCode(pairingCode)
   if (!pairing) {
@@ -101,7 +101,7 @@ async function request(
   // Preserve exact { manifest } wire shape for blob-free and SSH moves.
   const params = expectedBlobs.length > 0 ? { manifest, expectedBlobs } : { manifest }
   // Validation-size limits can exceed sealed-frame capacity; reject before the host closes the socket.
-  assertOrcadMigrationRequestFits(params)
+  assertLoftdMigrationRequestFits(params)
   const imports = operation === 'stage' || operation === 'commit'
   const carriesExtraAgentArgs =
     imports &&
@@ -110,7 +110,7 @@ async function request(
     )
   // An older host would drop the blob a manifest names and import without its rows.
   const requiredBlobs = imports
-    ? [...expectedBlobs, ...orcadMigrationManifestBlobs(manifest)]
+    ? [...expectedBlobs, ...loftdMigrationManifestBlobs(manifest)]
     : expectedBlobs
   const response = await sendSupportedMigrationRequest(
     pairing,
@@ -119,7 +119,7 @@ async function request(
     options,
     carriesExtraAgentArgs,
     // Recheck source capabilities on every operation; older hosts may misparse non-SSH sources.
-    requiredOrcadMigrationSourceCapability(manifest.source),
+    requiredLoftdMigrationSourceCapability(manifest.source),
     // Hosts without blob capability would strip expectedBlobs and commit unchecked.
     (capabilities) => {
       if (
@@ -135,7 +135,7 @@ async function request(
       }
       const unsupported = findUnsupportedMigrationBlobKind(requiredBlobs, capabilities)
       if (unsupported) {
-        throw new Error(orcadMigrationBlobKindUnsupportedBlocker(unsupported))
+        throw new Error(loftdMigrationBlobKindUnsupportedBlocker(unsupported))
       }
     }
   )

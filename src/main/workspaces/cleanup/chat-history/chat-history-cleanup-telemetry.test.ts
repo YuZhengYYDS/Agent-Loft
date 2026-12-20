@@ -96,13 +96,13 @@ describe('chat_history_cleanup_run telemetry', () => {
     const base = {
       trigger: 'hourly',
       outcome: 'completed',
-      orca_chats_on: true,
+      loft_chats_on: true,
       transcripts_on: true,
       nested_parents_bucket: '1_10',
-      orca_chats_deleted_bucket: '0',
-      orca_chats_bytes_bucket: '0',
-      orca_chats_kept_bucket: '0',
-      orca_chats_failed_bucket: '0',
+      loft_chats_deleted_bucket: '0',
+      loft_chats_bytes_bucket: '0',
+      loft_chats_kept_bucket: '0',
+      loft_chats_failed_bucket: '0',
       claude_deleted_bucket: '1_10',
       claude_bytes_bucket: 'lt_10mb',
       claude_kept_bucket: '0',
@@ -142,7 +142,7 @@ describe('chat_history_cleanup_run telemetry', () => {
       store: makeStore(repoPath, workspaces, { liveWs }),
       now: NOW,
       isEnabled: () => true,
-      isOrcaChatsEnabled: () => true,
+      isLoftChatsEnabled: () => true,
       listNativeChats: () => [
         makeNativeChat('nc-del', `r1::${goneWs}`),
         makeNativeChat('nc-folder', `r1::${goneWs}`, 'folder'),
@@ -220,7 +220,7 @@ describe('chat_history_cleanup_run telemetry', () => {
     reportChatHistoryCleanupRun({
       trigger: 'run-now',
       outcome: parts.telemetry!.outcome,
-      orcaChatsOn: true,
+      loftChatsOn: true,
       transcriptsOn: true,
       telemetry: parts.telemetry,
       elapsedMs: 120
@@ -233,13 +233,13 @@ describe('chat_history_cleanup_run telemetry', () => {
     expect(payload).toEqual({
       trigger: 'run-now',
       outcome: 'completed',
-      orca_chats_on: true,
+      loft_chats_on: true,
       transcripts_on: true,
       nested_parents_bucket: '1_10',
-      orca_chats_deleted_bucket: '1_10',
-      orca_chats_bytes_bucket: '0',
-      orca_chats_kept_bucket: '1_10',
-      orca_chats_failed_bucket: '0',
+      loft_chats_deleted_bucket: '1_10',
+      loft_chats_bytes_bucket: '0',
+      loft_chats_kept_bucket: '1_10',
+      loft_chats_failed_bucket: '0',
       claude_deleted_bucket: '1_10',
       claude_bytes_bucket: 'lt_10mb',
       claude_kept_bucket: '1_10',
@@ -418,7 +418,7 @@ describe('chat_history_cleanup_run telemetry', () => {
 
     hung.resolve({
       transcripts: { deleted: 0, failed: 0, freedBytes: 0 },
-      orcaChats: { deleted: 0, failed: 0, freedBytes: 0 }
+      loftChats: { deleted: 0, failed: 0, freedBytes: 0 }
     })
     abort.abort()
   })

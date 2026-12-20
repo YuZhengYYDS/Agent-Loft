@@ -8,26 +8,26 @@ import {
 import type { AgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
 import { ORCA_AGENT_SESSION_ID_ENV } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId,
-  parseOrcaSessionAddress
+  isLoftSessionId,
+  type LoftSessionId,
+  parseLoftSessionAddress
 } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../shared/orchestration/orchestration-session-caller-codes'
-import type { OrcaRuntimeService } from '../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../loft-runtime'
 import type {
   OrchestrationEntryCaller,
   OrchestrationSessionCaller
 } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
-import { canonicalOrcaSessionId } from '../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
+import { canonicalLoftSessionId } from '../../../orchestration/addressing/session-lineage/canonical-loft-session-id'
 import type { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import {
   resolveDeclaredCallerParty,
-  resolveOrcaSessionParty,
+  resolveLoftSessionParty,
   resolveOrchestrationParty
 } from '../../../orchestration/addressing/orchestration-party'
-import { lookupOrcaAgentSession } from '../../../orchestration/mailbox/routing/structured-session-mail-address'
+import { lookupLoftAgentSession } from '../../../orchestration/mailbox/routing/structured-session-mail-address'
 import { conversationRecordReader } from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import type { AgentSessionRecordStore } from '../../../agent-session/records/agent-session-record-store'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -100,12 +100,12 @@ function declaredSessionAddress(
   }
   const values: Record<string, unknown> = { ...params }
   const declared = values[name]
-  return typeof declared === 'string' && parseOrcaSessionAddress(declared) ? declared : undefined
+  return typeof declared === 'string' && parseLoftSessionAddress(declared) ? declared : undefined
 }
 
 /** Only for a request `needsOrchestrationCallerResolution` accepts. Throws the refusal, if any. */
 export async function resolveOrchestrationSessionCaller(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   request: RpcRequest,
   route: OrchestrationRequestRoute | undefined,
   /** The method's declared caller field (its access declaration), if it reads one. */
@@ -131,7 +131,7 @@ export async function resolveOrchestrationSessionCaller(
   const { sessionId, record } = await readActingSessionRecord(runtime, claimed, request.method)
   const db = runtime.getOrchestrationDb()
   const caller: OrchestrationSessionCaller = Object.freeze({
-    ...resolveOrcaSessionParty(sessionId, db),
+    ...resolveLoftSessionParty(sessionId, db),
     sessionId,
     workspaceId: record.location.workspaceId
   })
@@ -148,11 +148,11 @@ export async function resolveOrchestrationSessionCaller(
 
 /** The record of the session an id names, refused unless that session runs on this host and may act now. */
 export async function readActingSessionRecord(
-  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<LoftRuntimeService, 'ensureStructuredAgentSessionHost'>,
   claimed: unknown,
   method: string
-): Promise<{ sessionId: OrcaSessionId; record: AgentSessionRecord }> {
-  if (typeof claimed !== 'string' || !isOrcaSessionId(claimed)) {
+): Promise<{ sessionId: LoftSessionId; record: AgentSessionRecord }> {
+  if (typeof claimed !== 'string' || !isLoftSessionId(claimed)) {
     throw new OrchestrationError(
       CODES.unknown,
       'The caller named an ID that is not an Agent Loft session ID. No effects were applied.',
@@ -166,7 +166,7 @@ export async function readActingSessionRecord(
 
 /** The workspace an acting session runs in, refused like readActingSessionRecord. */
 export async function readActingSessionWorkspaceKey(
-  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<LoftRuntimeService, 'ensureStructuredAgentSessionHost'>,
   sessionId: string,
   method: string
 ): Promise<string> {
@@ -174,7 +174,7 @@ export async function readActingSessionWorkspaceKey(
 }
 
 async function readSessionRecord(
-  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<LoftRuntimeService, 'ensureStructuredAgentSessionHost'>,
   sessionId: string
 ): Promise<AgentSessionRecord> {
   let store: AgentSessionRecordStore | null
@@ -191,15 +191,15 @@ async function readSessionRecord(
       NO_EFFECTS
     )
   }
-  const found = lookupOrcaAgentSession(conversationRecordReader(store), sessionId)
+  const found = lookupLoftAgentSession(conversationRecordReader(store), sessionId)
   if (found.kind === 'found') {
     return store.requireWritableRecord(found.record.sessionId)
   }
   if (found.kind === 'provider-id') {
     throw new OrchestrationError(
       CODES.providerId,
-      `${sessionId} is the provider's own session id, which changes on /clear. This session's Agent Loft session ID is ${ORCA_SESSION_ADDRESS_PREFIX}${found.orcaSessionId}; set ${ORCA_AGENT_SESSION_ID_ENV}=${found.orcaSessionId} instead. No effects were applied.`,
-      { ...NO_EFFECTS, orcaSessionId: found.orcaSessionId }
+      `${sessionId} is the provider's own session id, which changes on /clear. This session's Agent Loft session ID is ${ORCA_SESSION_ADDRESS_PREFIX}${found.loftSessionId}; set ${ORCA_AGENT_SESSION_ID_ENV}=${found.loftSessionId} instead. No effects were applied.`,
+      { ...NO_EFFECTS, loftSessionId: found.loftSessionId }
     )
   }
   throw new OrchestrationError(
@@ -258,8 +258,8 @@ function declaredNamesCaller(
   if (typeof declared !== 'string') {
     return false
   }
-  if (isOrcaSessionId(declared)) {
-    return canonicalOrcaSessionId(declared) === caller.orcaSessionId
+  if (isLoftSessionId(declared)) {
+    return canonicalLoftSessionId(declared) === caller.loftSessionId
   }
   try {
     return resolveOrchestrationParty(declared, db).address === caller.address

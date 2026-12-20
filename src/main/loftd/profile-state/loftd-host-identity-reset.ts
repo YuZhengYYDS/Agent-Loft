@@ -1,7 +1,7 @@
 // CLI entry for `orca serve reset-identity`; plain Node, loaded from the packaged CLI.
 import { existsSync } from 'node:fs'
-import { acquireOrcadInstanceLock } from '../instance-lock/loftd-instance-lock'
-import { OrcadInstanceLockError } from '../instance-lock/loftd-data-root-privacy'
+import { acquireLoftdInstanceLock } from '../instance-lock/loftd-instance-lock'
+import { LoftdInstanceLockError } from '../instance-lock/loftd-data-root-privacy'
 import {
   HostIdentityRotationNotStartedError,
   rotateHostIdentity
@@ -26,13 +26,13 @@ export function resetHostIdentityUnderLock(userDataPath: string): HostIdentityRe
   if (!existsSync(userDataPath)) {
     return { status: 'missing' }
   }
-  let lock: ReturnType<typeof acquireOrcadInstanceLock>
+  let lock: ReturnType<typeof acquireLoftdInstanceLock>
   try {
     // The path may be a desktop profile, whose permissions a reset must not change.
-    lock = acquireOrcadInstanceLock(userDataPath, { enforcePrivateDataRoot: false })
+    lock = acquireLoftdInstanceLock(userDataPath, { enforcePrivateDataRoot: false })
   } catch (error) {
     // Other lock errors (an unusable or shared data root) carry their own guidance.
-    if (error instanceof OrcadInstanceLockError && RUNNING_LOCK_CODES.has(error.code)) {
+    if (error instanceof LoftdInstanceLockError && RUNNING_LOCK_CODES.has(error.code)) {
       return { status: 'running', message: error.message }
     }
     throw error

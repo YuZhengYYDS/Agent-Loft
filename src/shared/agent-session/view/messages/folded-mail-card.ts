@@ -4,7 +4,7 @@ import type {
   OrchestrationMailMessage
 } from '../../journal/agent-session-message-source'
 import type { NativeChatBlock } from '../../../native-chat/native-chat-types'
-import { parseOrcaSessionAddress } from '../../identity/loft-session-address'
+import { parseLoftSessionAddress } from '../../identity/loft-session-address'
 import { isTerminalHandle } from '../../../terminal/terminal-handle-prefix'
 import { BOT_ITEM_MAIL_SENDERS } from '../../../bots/bot-item-mail-sender'
 import { BACKGROUND_WAKE_SENDER } from '../../../orchestration/mailbox/background-wake-sender'
@@ -52,7 +52,7 @@ export function isSelfNamedScriptSender(sender: AgentMessageSender | undefined):
   if (!sender || sender.bot || sender.host || agentMessageSavedKind(sender)) {
     return false
   }
-  if (sender.party.orcaSessionId) {
+  if (sender.party.loftSessionId) {
     return false
   }
   const address = sender.party.address.trim()
@@ -63,7 +63,7 @@ export function isSelfNamedScriptSender(sender: AgentMessageSender | undefined):
     isTerminalHandle(address) ||
     address.startsWith('dispatch:') ||
     address.startsWith('run:') ||
-    parseOrcaSessionAddress(address) !== null
+    parseLoftSessionAddress(address) !== null
   ) {
     return false
   }
@@ -166,7 +166,7 @@ function fallbackSender(address: string): AgentMessageSender {
     party: {
       address,
       terminalHandle: null,
-      orcaSessionId: parseOrcaSessionAddress(address)
+      loftSessionId: parseLoftSessionAddress(address)
     },
     name: null
   }

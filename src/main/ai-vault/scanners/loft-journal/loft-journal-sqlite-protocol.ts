@@ -7,7 +7,7 @@ import { extractString } from '../../../../shared/text/trimmed-string'
 import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
 import type { TranscriptMessage } from '../../transcripts/session-transcript-consumers'
 
-export type OrcaJournalDiscoveryRow = {
+export type LoftJournalDiscoveryRow = {
   sessionId: string
   nativeId: string | null
   agent: AiVaultAgent
@@ -16,17 +16,17 @@ export type OrcaJournalDiscoveryRow = {
   lastSequence: number
 }
 
-export type OrcaJournalDiscoverValue = {
-  rows: OrcaJournalDiscoveryRow[]
+export type LoftJournalDiscoverValue = {
+  rows: LoftJournalDiscoveryRow[]
   issues: AiVaultScanIssue[]
 }
 
-export type OrcaJournalCaptureResume = {
+export type LoftJournalCaptureResume = {
   afterSequence: number
   prefixHash: string
 }
 
-export type OrcaJournalCaptureValue = {
+export type LoftJournalCaptureValue = {
   session: AiVaultSession | null
   messages: TranscriptMessage[]
   mode: 'append' | 'replace'
@@ -34,44 +34,44 @@ export type OrcaJournalCaptureValue = {
   prefixHash?: string
 }
 
-export type OrcaJournalDiscoverRequest = {
+export type LoftJournalDiscoverRequest = {
   id: number
   kind: 'orcaJournalDiscover'
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
 }
 
-export type OrcaJournalParseRequest = {
+export type LoftJournalParseRequest = {
   id: number
   kind: 'orcaJournalParse'
   dbPath: string
-  orcaSessionId: string
+  loftSessionId: string
   platform: NodeJS.Platform
   fullFirstUserPrompt?: boolean
   folderWorkspacePathsById?: Readonly<Record<string, string>>
 }
 
-export type OrcaJournalCaptureRequest = {
+export type LoftJournalCaptureRequest = {
   id: number
   kind: 'orcaJournalCapture'
   dbPath: string
-  orcaSessionId: string
+  loftSessionId: string
   platform: NodeJS.Platform
   folderWorkspacePathsById?: Readonly<Record<string, string>>
-  resume?: OrcaJournalCaptureResume
+  resume?: LoftJournalCaptureResume
 }
 
-export type OrcaJournalSqliteRequest =
-  | OrcaJournalDiscoverRequest
-  | OrcaJournalParseRequest
-  | OrcaJournalCaptureRequest
+export type LoftJournalSqliteRequest =
+  | LoftJournalDiscoverRequest
+  | LoftJournalParseRequest
+  | LoftJournalCaptureRequest
 
-export type OrcaJournalSqliteResponse =
+export type LoftJournalSqliteResponse =
   | {
       id: number
       ok: true
       kind: 'orcaJournalDiscover'
-      value: OrcaJournalDiscoverValue
+      value: LoftJournalDiscoverValue
       maxSnapshotMs?: number
     }
   | {
@@ -85,14 +85,14 @@ export type OrcaJournalSqliteResponse =
       id: number
       ok: true
       kind: 'orcaJournalCapture'
-      value: OrcaJournalCaptureValue
+      value: LoftJournalCaptureValue
       maxSnapshotMs?: number
     }
   | { id: number; ok: false; error: string; maxSnapshotMs?: number }
 
-export function isOrcaJournalSqliteRequest(request: {
+export function isLoftJournalSqliteRequest(request: {
   kind: string
-}): request is OrcaJournalSqliteRequest {
+}): request is LoftJournalSqliteRequest {
   return (
     request.kind === 'orcaJournalDiscover' ||
     request.kind === 'orcaJournalParse' ||
@@ -100,7 +100,7 @@ export function isOrcaJournalSqliteRequest(request: {
   )
 }
 
-export function resolveOrcaJournalRecordCwd(
+export function resolveLoftJournalRecordCwd(
   launchDirectory: string | null,
   workspaceId: string | null,
   workspaceKind: string | null,

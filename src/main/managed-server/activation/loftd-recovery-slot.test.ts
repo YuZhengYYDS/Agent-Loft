@@ -8,46 +8,46 @@ import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform
 import { setupFailure } from '../../ssh/host-server/ssh-host-server-setup-failure'
 import { sshHostServerSetupRemedy } from '../../../shared/remote-runtime/ssh/ssh-host-server-setup-remedy'
 import {
-  heldDataRootOwnerFromOrcadLog,
-  ORCAD_STARTUP_FAILURE_PREFIX
+  heldDataRootOwnerFromLoftdLog,
+  LOFTD_STARTUP_FAILURE_PREFIX
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-startup-failure'
 import {
-  acquireOrcadInstanceLock,
+  acquireLoftdInstanceLock,
   ORCAD_LOCK_FILE_NAME
 } from '../../loftd/instance-lock/loftd-instance-lock'
-import { OrcadInstanceLockError } from '../../loftd/instance-lock/loftd-data-root-privacy'
-import type { OrcadHostTransport } from '../install/loftd-host-transport'
+import { LoftdInstanceLockError } from '../../loftd/instance-lock/loftd-data-root-privacy'
+import type { LoftdHostTransport } from '../install/loftd-host-transport'
 import type * as RuntimeControl from '../install/loftd-remote-runtime-control'
 import type * as LogTail from '../install/loftd-remote-log-tail'
 import {
   buildPosixOwnerAdmissionProbeScript,
-  parseInitialOrcadActivationAdmission
+  parseInitialLoftdActivationAdmission
 } from './loftd-initial-activation-admission'
 import {
-  ensureOrcadSlotServing,
-  launchOrcadSlot,
-  type OrcadSlotOptions
+  ensureLoftdSlotServing,
+  launchLoftdSlot,
+  type LoftdSlotOptions
 } from './loftd-recovery-slot'
 
 // Host answers in order: slot liveness before the launch, then the data-root owner probe after it failed.
 const host = vi.hoisted((): { exec: string[]; log: string } => ({ exec: [], log: '' }))
 vi.mock('../install/loftd-remote-runtime-control', async (importOriginal) => ({
   ...(await importOriginal<typeof RuntimeControl>()),
-  execOrcadRemote: async () => host.exec.shift() ?? 'UNKNOWN',
+  execLoftdRemote: async () => host.exec.shift() ?? 'UNKNOWN',
   // The launched orcad exits before readiness, as one refused the instance lock does.
-  launchOrcadAndAwaitReadiness: async () => ({ state: 'pending' })
+  launchLoftdAndAwaitReadiness: async () => ({ state: 'pending' })
 }))
 vi.mock('../install/loftd-remote-log-tail', async (importOriginal) => {
   const actual = await importOriginal<typeof LogTail>()
   // The real parser applies the same bounds and redaction as a host read.
-  const withOrcadLogTail: typeof actual.withOrcadLogTail = async (target, _dir, message) =>
-    `${message}\nLast lines of orcad.log:\n${actual.parseOrcadLogTail(target.host, host.log)}`
-  return { ...actual, withOrcadLogTail }
+  const withLoftdLogTail: typeof actual.withLoftdLogTail = async (target, _dir, message) =>
+    `${message}\nLast lines of orcad.log:\n${actual.parseLoftdLogTail(target.host, host.log)}`
+  return { ...actual, withLoftdLogTail }
 })
 
-const options: OrcadSlotOptions = {
+const options: LoftdSlotOptions = {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked runtime control answers every host command this test reaches.
-  conn: {} as OrcadHostTransport,
+  conn: {} as LoftdHostTransport,
   host: getRemoteHostPlatform('linux-x64'),
   remoteHome: '/home/u',
   nodePath: 'node',
@@ -62,15 +62,15 @@ let dataRoot = ''
 /** What orcad's failStartup writes to orcad.log when acquiring the data root's lock is refused. */
 function refusedStartupFailure(): string {
   try {
-    acquireOrcadInstanceLock(dataRoot)
+    acquireLoftdInstanceLock(dataRoot)
     throw new Error('expected the acquire to be refused')
   } catch (error) {
-    return format(ORCAD_STARTUP_FAILURE_PREFIX, error)
+    return format(LOFTD_STARTUP_FAILURE_PREFIX, error)
   }
 }
 
 function heldLockStartupFailure(): string {
-  const lock = acquireOrcadInstanceLock(dataRoot)
+  const lock = acquireLoftdInstanceLock(dataRoot)
   try {
     return refusedStartupFailure()
   } finally {
@@ -79,7 +79,7 @@ function heldLockStartupFailure(): string {
 }
 
 async function failedStart(): Promise<unknown> {
-  return await ensureOrcadSlotServing(options, identity).then(
+  return await ensureLoftdSlotServing(options, identity).then(
     () => {
       throw new Error('expected the start to fail')
     },
@@ -93,7 +93,7 @@ describe('ensureOrcadSlotServing', () => {
   beforeEach(() => {
     dataRoot = mkdtempSync(join(tmpdir(), 'orcad-recovery-slot-'))
     host.log = heldLockStartupFailure()
-    heldStartedAt = heldDataRootOwnerFromOrcadLog(host.log)?.startedAt ?? ''
+    heldStartedAt = heldDataRootOwnerFromLoftdLog(host.log)?.startedAt ?? ''
     host.exec = ['DEAD', `LIVE ${ORCAD_LOCK_FILE_NAME} ${process.pid} ${heldStartedAt}`]
   })
   afterEach(() => rmSync(dataRoot, { recursive: true, force: true }))
@@ -116,7 +116,7 @@ describe('ensureOrcadSlotServing', () => {
 
   it('applies held-data-root attribution to direct launchOrcadSlot rollback callers', async () => {
     host.exec = [`LIVE ${ORCAD_LOCK_FILE_NAME} ${process.pid} ${heldStartedAt}`]
-    const error = await launchOrcadSlot(options, identity).then(
+    const error = await launchLoftdSlot(options, identity).then(
       () => {
         throw new Error('expected launchOrcadSlot to fail')
       },
@@ -127,7 +127,7 @@ describe('ensureOrcadSlotServing', () => {
 
   it('parses optional liveStartedAt from owner admission output', () => {
     expect(
-      parseInitialOrcadActivationAdmission(
+      parseInitialLoftdActivationAdmission(
         `LIVE ${ORCAD_LOCK_FILE_NAME} 1234 2026-12-06T10:00:00.000Z`
       )
     ).toMatchObject({
@@ -154,14 +154,14 @@ describe('ensureOrcadSlotServing', () => {
   })
 
   it('keeps a plain retry when a later startup failure follows the refusal', async () => {
-    host.log += `\n${format(ORCAD_STARTUP_FAILURE_PREFIX, new Error('EADDRINUSE'))}`
+    host.log += `\n${format(LOFTD_STARTUP_FAILURE_PREFIX, new Error('EADDRINUSE'))}`
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
 
   it('keeps a plain retry when orcad could not judge a holder on another machine', async () => {
     host.log = format(
-      ORCAD_STARTUP_FAILURE_PREFIX,
-      new OrcadInstanceLockError('orcad_instance_lock_holder_unverifiable', 'held on login1')
+      LOFTD_STARTUP_FAILURE_PREFIX,
+      new LoftdInstanceLockError('orcad_instance_lock_holder_unverifiable', 'held on login1')
     )
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
@@ -175,7 +175,7 @@ describe('ensureOrcadSlotServing', () => {
     writeFileSync(machineIdPath, `${hostMachineId}\n`)
     writeFileSync(bootIdPath, 'boot-host-2\n')
 
-    const runProbe = (): ReturnType<typeof parseInitialOrcadActivationAdmission> => {
+    const runProbe = (): ReturnType<typeof parseInitialLoftdActivationAdmission> => {
       const script = buildPosixOwnerAdmissionProbeScript({ machineIdPath, bootIdPath })
       const result = spawnSync(
         process.execPath,
@@ -183,7 +183,7 @@ describe('ensureOrcadSlotServing', () => {
         { encoding: 'utf8', timeout: 10_000 }
       )
       expect(result.status).toBe(0)
-      return parseInitialOrcadActivationAdmission(result.stdout)
+      return parseInitialLoftdActivationAdmission(result.stdout)
     }
 
     // Foreign machine with a different bootId must NEVER be treated as CLEAR.

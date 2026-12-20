@@ -1,52 +1,52 @@
 // Only process-exited may commit; dispatched phases nest under prepared for released readers.
 import {
-  serializeOrcadActivationRecord,
+  serializeLoftdActivationRecord,
   withDeactivatedVersion,
   withDeactivatedVersionCommitted,
-  type OrcadActivationRecord
+  type LoftdActivationRecord
 } from '../activation/loftd-activation-record'
-import { ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from '../activation/loftd-activation-transaction-schema'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import { LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from '../activation/loftd-activation-transaction-schema'
+import type { LoftdManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 
-export type OrcadDecommissionTransaction = {
-  schemaVersion: typeof ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
+export type LoftdDecommissionTransaction = {
+  schemaVersion: typeof LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
   transactionId: string
   operation: 'decommission'
   phase: 'prepared' | 'stop-dispatched' | 'process-exited'
   startedAt: string
   updatedAt: string
   activeVersion: string
-  recordBefore: OrcadActivationRecord
-  recordAfter: OrcadActivationRecord
-  request: OrcadManagedStopRequest | null
+  recordBefore: LoftdActivationRecord
+  recordAfter: LoftdActivationRecord
+  request: LoftdManagedStopRequest | null
 }
 
 /** Released desktops drop this field. */
-type OrcadDecommissionDispatch = {
+type LoftdDecommissionDispatch = {
   phase: 'stop-dispatched' | 'process-exited'
-  request: OrcadManagedStopRequest
+  request: LoftdManagedStopRequest
 }
 
-type OrcadDecommissionJournal = Omit<OrcadDecommissionTransaction, 'phase' | 'request'> & {
+type LoftdDecommissionJournal = Omit<LoftdDecommissionTransaction, 'phase' | 'request'> & {
   phase: 'prepared'
   request: null
-  dispatched?: OrcadDecommissionDispatch
+  dispatched?: LoftdDecommissionDispatch
 }
 
-export type OrcadDecommissionRecoveryPlan =
-  | { action: 'confirm-decommissioned'; version: string; record: OrcadActivationRecord | null }
+export type LoftdDecommissionRecoveryPlan =
+  | { action: 'confirm-decommissioned'; version: string; record: LoftdActivationRecord | null }
   /** Completion or cancellation must settle a possibly delivered request. */
-  | { action: 'resume-stop'; request: OrcadManagedStopRequest; record: OrcadActivationRecord }
+  | { action: 'resume-stop'; request: LoftdManagedStopRequest; record: LoftdActivationRecord }
   | { action: 'keep-serving'; version: string }
 
-export function createOrcadDecommissionTransaction(options: {
+export function createLoftdDecommissionTransaction(options: {
   transactionId: string
-  recordBefore: OrcadActivationRecord & { active: string }
+  recordBefore: LoftdActivationRecord & { active: string }
   now: Date
-}): OrcadDecommissionTransaction {
+}): LoftdDecommissionTransaction {
   const timestamp = options.now.toISOString()
   return {
-    schemaVersion: ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
+    schemaVersion: LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
     transactionId: options.transactionId,
     operation: 'decommission',
     phase: 'prepared',
@@ -59,41 +59,41 @@ export function createOrcadDecommissionTransaction(options: {
   }
 }
 
-export function withOrcadDecommissionStopDispatched(
-  transaction: OrcadDecommissionTransaction,
-  request: OrcadManagedStopRequest,
+export function withLoftdDecommissionStopDispatched(
+  transaction: LoftdDecommissionTransaction,
+  request: LoftdManagedStopRequest,
   now: Date
-): OrcadDecommissionTransaction {
+): LoftdDecommissionTransaction {
   return { ...transaction, phase: 'stop-dispatched', updatedAt: now.toISOString(), request }
 }
 
-export function withOrcadDecommissionProcessExited(
-  transaction: OrcadDecommissionTransaction,
+export function withLoftdDecommissionProcessExited(
+  transaction: LoftdDecommissionTransaction,
   now: Date
-): OrcadDecommissionTransaction {
+): LoftdDecommissionTransaction {
   return { ...transaction, phase: 'process-exited', updatedAt: now.toISOString() }
 }
 
 /** Keep top-level prepared so released readers relaunch the recorded build instead of downgrading.
  * Their parser drops dispatched; their completed-stop path loses activeAppVersion protection. */
-export function orcadDecommissionJournal(
-  transaction: OrcadDecommissionTransaction
-): OrcadDecommissionJournal {
+export function loftdDecommissionJournal(
+  transaction: LoftdDecommissionTransaction
+): LoftdDecommissionJournal {
   const { phase, request, ...rest } = transaction
   return phase === 'prepared' || !request
     ? { ...rest, phase: 'prepared', request: null }
     : { ...rest, phase: 'prepared', request: null, dispatched: { phase, request } }
 }
 
-export function orcadDecommissionTransactionDefect(
-  transaction: OrcadDecommissionTransaction
+export function loftdDecommissionTransactionDefect(
+  transaction: LoftdDecommissionTransaction
 ): string | null {
   if (transaction.recordBefore.active !== transaction.activeVersion) {
     return 'decommission version does not match recordBefore'
   }
   if (
-    serializeOrcadActivationRecord(transaction.recordAfter) !==
-    serializeOrcadActivationRecord(withDeactivatedVersion(transaction.recordBefore))
+    serializeLoftdActivationRecord(transaction.recordAfter) !==
+    serializeLoftdActivationRecord(withDeactivatedVersion(transaction.recordBefore))
   ) {
     return 'recordAfter is not the deactivated recordBefore'
   }
@@ -103,10 +103,10 @@ export function orcadDecommissionTransactionDefect(
   return null
 }
 
-export function planOrcadDecommissionRecovery(
-  transaction: OrcadDecommissionTransaction,
+export function planLoftdDecommissionRecovery(
+  transaction: LoftdDecommissionTransaction,
   committed: boolean
-): OrcadDecommissionRecoveryPlan {
+): LoftdDecommissionRecoveryPlan {
   if (committed) {
     return { action: 'confirm-decommissioned', version: transaction.activeVersion, record: null }
   }
@@ -114,22 +114,22 @@ export function planOrcadDecommissionRecovery(
     return {
       action: 'confirm-decommissioned',
       version: transaction.activeVersion,
-      record: committedOrcadDecommissionRecord(transaction)
+      record: committedLoftdDecommissionRecord(transaction)
     }
   }
   if (transaction.phase === 'stop-dispatched' && transaction.request) {
     return {
       action: 'resume-stop',
       request: transaction.request,
-      record: committedOrcadDecommissionRecord(transaction)
+      record: committedLoftdDecommissionRecord(transaction)
     }
   }
   return { action: 'keep-serving', version: transaction.activeVersion }
 }
 
 /** Preserve advisory fields alongside the journaled recordAfter. */
-export function committedOrcadDecommissionRecord(
-  transaction: OrcadDecommissionTransaction
-): OrcadActivationRecord {
+export function committedLoftdDecommissionRecord(
+  transaction: LoftdDecommissionTransaction
+): LoftdActivationRecord {
   return withDeactivatedVersionCommitted(transaction.recordBefore)
 }

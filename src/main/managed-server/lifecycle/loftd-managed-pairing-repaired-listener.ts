@@ -1,11 +1,11 @@
 let listener: (environmentId: string) => void | Promise<void> = () => {}
 
-export function setManagedOrcadPairingRepairedListener(
+export function setManagedLoftdPairingRepairedListener(
   next: (environmentId: string) => void | Promise<void>
 ): void {
   listener = next
 }
 
-export function notifyManagedOrcadPairingRepaired(environmentId: string): void | Promise<void> {
+export function notifyManagedLoftdPairingRepaired(environmentId: string): void | Promise<void> {
   return listener(environmentId)
 }

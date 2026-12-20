@@ -205,9 +205,9 @@ function install(): GuardState {
 
 declare global {
   // Wrap once per process; per-file wrapping stacks duplicate guards.
-  var orcaRealAgentHomeWriteGuard: GuardState | undefined
+  var loftRealAgentHomeWriteGuard: GuardState | undefined
 }
-const state = (globalThis.orcaRealAgentHomeWriteGuard ??= install())
+const state = (globalThis.loftRealAgentHomeWriteGuard ??= install())
 // Clear inherited paths only after capturing guarded roots; suites can supply test-local values.
 export function clearInheritedAgentStateEnv(): void {
   const inheritedEnvToUnset = realAgentSuiteOptedIn()

@@ -1,10 +1,10 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
-import type { OrcadManagedRuntimeStatus } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
-import { createManagedOrcadEnvironment } from '../../../managed-server/lifecycle/loftd-runtime-deployment'
-import { getManagedOrcadRuntimeStatus } from '../../../managed-server/lifecycle/loftd-runtime-status'
+import type { LoftdManagedRuntimeStatus } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
+import { createManagedLoftdEnvironment } from '../../../managed-server/lifecycle/loftd-runtime-deployment'
+import { getManagedLoftdRuntimeStatus } from '../../../managed-server/lifecycle/loftd-runtime-status'
 
-export function registerOrcadRuntimeLifecycleHandlers(
+export function registerLoftdRuntimeLifecycleHandlers(
   options: {
     getUserDataPath: () => string
   },
@@ -13,7 +13,7 @@ export function registerOrcadRuntimeLifecycleHandlers(
   ipc.handle(
     'runtimeEnvironments:deployOrcad',
     async (_event, args: { name: string; sshTargetId: string; force?: boolean }) =>
-      createManagedOrcadEnvironment(options.getUserDataPath(), {
+      createManagedLoftdEnvironment(options.getUserDataPath(), {
         name: requiredString(args?.name, 'Server name'),
         sshTargetId: requiredString(args?.sshTargetId, 'SSH target'),
         force: args?.force === true
@@ -21,8 +21,8 @@ export function registerOrcadRuntimeLifecycleHandlers(
   )
   ipc.handle(
     'runtimeEnvironments:getOrcadStatus',
-    (_event, args: { selector: string }): Promise<OrcadManagedRuntimeStatus> =>
-      getManagedOrcadRuntimeStatus(
+    (_event, args: { selector: string }): Promise<LoftdManagedRuntimeStatus> =>
+      getManagedLoftdRuntimeStatus(
         options.getUserDataPath(),
         requiredString(args?.selector, 'Server')
       )

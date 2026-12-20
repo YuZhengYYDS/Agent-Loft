@@ -4,7 +4,7 @@ import { OrchestrationDb } from '../../db/orchestration-db'
 import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
+import { testLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address-test-fixture'
 import {
   structuredMailBatchSource,
   structuredMailMessage,
@@ -94,7 +94,7 @@ it("sends the owner's answer to an item question a thread asked back to that thr
     ) => {
       const message = db.insertMessage({
         from,
-        ...(from === 'orca:items' ? { orcaAuthored: 'item-mail' as const } : {}),
+        ...(from === 'orca:items' ? { loftAuthored: 'item-mail' as const } : {}),
         to: sessionId,
         subject: 'Item #4 answered',
         type: 'status',
@@ -132,7 +132,7 @@ it.each([
   (_label, answerFirst) => {
     const db = new OrchestrationDb(':memory:')
     try {
-      const coordSession = testOrcaSessionId('11111111-1111-4111-8111-111111111111')
+      const coordSession = testLoftSessionId('11111111-1111-4111-8111-111111111111')
       const run = db.createRun({
         objective: 'historical answer',
         coordinatorHandle: `orca_session_id:${coordSession}`,
@@ -193,8 +193,8 @@ it.each([
       const singletons = ordered.map((message) =>
         structuredMailSource({ ...baseInput, batch: [message] })
       )
-      expect(singletons[0]!.senders[0]!.party.orcaSessionId).not.toBe(
-        singletons[1]!.senders[0]!.party.orcaSessionId
+      expect(singletons[0]!.senders[0]!.party.loftSessionId).not.toBe(
+        singletons[1]!.senders[0]!.party.loftSessionId
       )
       expect(memberSources).toEqual(singletons)
     } finally {
@@ -205,13 +205,13 @@ it.each([
 
 describe('structured mail wake notes', () => {
   let db: OrchestrationDb
-  const readerSession = testOrcaSessionId('33333333-3333-4333-8333-333333333333')
+  const readerSession = testLoftSessionId('33333333-3333-4333-8333-333333333333')
   const readerHandle = `orca_session_id:${readerSession}`
-  const peerHandle = `orca_session_id:${testOrcaSessionId('44444444-4444-4444-8444-444444444444')}`
+  const peerHandle = `orca_session_id:${testLoftSessionId('44444444-4444-4444-8444-444444444444')}`
   const threadPlace = 'Slack #release-check'
   const itemAnswer =
     "if this needs an answer, give it on the item with `orca bot item comment <n> --text '...'`, attaching any files with `--file <path>` on that comment."
-  const staysInOrca = `this mail did not come from ${threadPlace}, so your final message stays in Agent Loft.`
+  const staysInLoft = `this mail did not come from ${threadPlace}, so your final message stays in Agent Loft.`
   const threadReply = `[Agent Loft: your final message and \`orca bot reply\` (with any files) go to ${threadPlace}.]`
 
   afterEach(() => db?.close())
@@ -219,7 +219,7 @@ describe('structured mail wake notes', () => {
   const itemMail = (kind: 'commented' | 'status', askedInConversation?: string) => ({
     message: db.insertMessage({
       from: BOT_ITEM_MAIL_SENDER,
-      orcaAuthored: 'item-mail',
+      loftAuthored: 'item-mail',
       to: readerHandle,
       subject: kind === 'status' ? 'Owner marked Done (item 17)' : 'Owner commented (item 17)',
       body: kind === 'status' ? 'If nothing needs doing, stay silent.' : 'Please attach the page.',
@@ -270,7 +270,7 @@ describe('structured mail wake notes', () => {
       assigneeHandle,
       creator: {
         kind: 'session',
-        orcaSessionId: readerSession,
+        loftSessionId: readerSession,
         ...(turnSource ? { turnSource } : {})
       },
       maxDepth: Number.MAX_SAFE_INTEGER
@@ -338,14 +338,14 @@ describe('structured mail wake notes', () => {
       () => workerReport(),
       true,
       false,
-      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Agent Loft: ${staysInOrca}]`
+      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Agent Loft: ${staysInLoft}]`
     ],
     [
       'peer agent mail on a bound chat',
       peerQuestion,
       true,
       false,
-      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Agent Loft: ${staysInOrca}]`
+      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Agent Loft: ${staysInLoft}]`
     ],
     [
       'peer agent mail on an unbound chat',
@@ -512,7 +512,7 @@ it.each(['orca:items', 'agent-loft:items'])(
         to,
         subject: 'Item',
         type: 'status',
-        orcaAuthored: 'item-mail'
+        loftAuthored: 'item-mail'
       })
       expect(isFyi(item)).toBe(false)
       expect(await wait.holding(db, to, 's')).toBe(false)

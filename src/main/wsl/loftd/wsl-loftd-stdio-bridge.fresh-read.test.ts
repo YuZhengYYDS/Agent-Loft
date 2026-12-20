@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type * as DistroCatalog from '../discovery/distro-catalog'
 import { resolveRunningWslDistros } from '../discovery/wsl-running-distro-cache'
-import { WslOrcadBridgeActivity } from './wsl-loftd-bridge-activity'
+import { WslLoftdBridgeActivity } from './wsl-loftd-bridge-activity'
 
 type BridgeDeps = { openChannel: (conn: unknown, bridge: unknown) => Promise<unknown> }
 const mocks = vi.hoisted(() => {
@@ -22,14 +22,14 @@ vi.mock('../discovery/distro-catalog', async (actual) => ({
   ) => resolveRunningWslDistros(mocks.list, options)
 }))
 vi.mock('../../managed-server/lifecycle/loftd-stdio-bridge-provider', () => ({
-  ORCAD_STDIO_BRIDGE_DEPENDENCIES: {},
-  startOrcadStdioBridge: async (_transport: unknown, _options: unknown, deps: BridgeDeps) => {
+  LOFTD_STDIO_BRIDGE_DEPENDENCIES: {},
+  startLoftdStdioBridge: async (_transport: unknown, _options: unknown, deps: BridgeDeps) => {
     mocks.captured.deps = deps
     return { close: () => {} }
   }
 }))
 
-const { listenWslOrcadStdioBridge } = await import('./wsl-loftd-stdio-bridge')
+const { listenWslLoftdStdioBridge } = await import('./wsl-loftd-stdio-bridge')
 
 const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
 beforeEach(() => {
@@ -42,10 +42,10 @@ afterEach(() => {
 })
 
 it('reuses a recent running list only while a bridge socket proves liveness', async () => {
-  const activity = new WslOrcadBridgeActivity()
+  const activity = new WslLoftdBridgeActivity()
   const events = activity.events('wsl:ubuntu')
   mocks.list.mockResolvedValue(['Ubuntu'])
-  await listenWslOrcadStdioBridge(
+  await listenWslLoftdStdioBridge(
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the bridge provider is mocked.
     {} as never,
     {

@@ -3,26 +3,26 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  persistOrcadCompletedStopReceipt,
-  readOrcadDaemonRetirementRecord
+  persistLoftdCompletedStopReceipt,
+  readLoftdDaemonRetirementRecord
 } from './loftd-completed-stop-receipt'
 import {
-  claimOrcadManagedStopDecision,
-  readOrcadManagedStopDecision
+  claimLoftdManagedStopDecision,
+  readLoftdManagedStopDecision
 } from './loftd-managed-stop-decision'
-import { orcadManagedStopRequestPath } from './loftd-managed-stop-request'
-import { completeOrcadManagedStop } from './loftd-managed-stop-completion'
-import { prepareOrcadManagedStop } from './loftd-managed-stop-admission'
-import { installOrcadStopRequestListeners } from './loftd-stop-request-listener'
+import { loftdManagedStopRequestPath } from './loftd-managed-stop-request'
+import { completeLoftdManagedStop } from './loftd-managed-stop-completion'
+import { prepareLoftdManagedStop } from './loftd-managed-stop-admission'
+import { installLoftdStopRequestListeners } from './loftd-stop-request-listener'
 import {
-  ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS,
-  ORCAD_SHUTDOWN_DEADLINE_MS,
-  ORCAD_STOP_COMPLETION_BUDGET_MS
+  LOFTD_MANAGED_STOP_PREPARE_DEADLINE_MS,
+  LOFTD_SHUTDOWN_DEADLINE_MS,
+  LOFTD_STOP_COMPLETION_BUDGET_MS
 } from './loftd-stop-deadlines'
-import { installOrcadShutdownSignals } from '../loftd-lifecycle'
-import { retireOrcadDaemonIfIdle } from '../../daemon/loftd-daemon-retirement'
+import { installLoftdShutdownSignals } from '../loftd-lifecycle'
+import { retireLoftdDaemonIfIdle } from '../../daemon/loftd-daemon-retirement'
 import type { DaemonIdleRetirementResult } from '../../../daemon/providers/adapter/daemon-pty-runtime-state'
-import type { OrcadManagedStopRequest } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
+import type { LoftdManagedStopRequest } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 import {
   TerminalUpdateAdmission,
   TerminalUpdateAdmissionClosedError
@@ -44,8 +44,8 @@ function makeTempDir(prefix: string): string {
 
 function makeManagedStopRequest(
   root: string,
-  overrides: Partial<OrcadManagedStopRequest> = {}
-): OrcadManagedStopRequest {
+  overrides: Partial<LoftdManagedStopRequest> = {}
+): LoftdManagedStopRequest {
   return {
     schemaVersion: 1,
     transactionId: '11111111-2222-4333-8444-555555555555',
@@ -62,7 +62,7 @@ function makeManagedStopRequest(
   }
 }
 
-function writeInstanceLock(request: OrcadManagedStopRequest): void {
+function writeInstanceLock(request: LoftdManagedStopRequest): void {
   writeFileSync(
     request.instance.lockPath,
     JSON.stringify({
@@ -108,9 +108,9 @@ describe('managed stop admission', () => {
     })
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     try {
-      const { claimOrcadManagedStopDecision: claim } = await import('./loftd-managed-stop-decision')
+      const { claimLoftdManagedStopDecision: claim } = await import('./loftd-managed-stop-decision')
       expect(claim(request, 'dispatched', () => true)).toBe('dispatched')
-      expect(readOrcadManagedStopDecision(request)).toBe('dispatched')
+      expect(readLoftdManagedStopDecision(request)).toBe('dispatched')
       expect(claim(request, 'dispatched', () => false)).toBe('dispatched')
     } finally {
       warning.mockRestore()
@@ -122,18 +122,18 @@ describe('managed stop admission', () => {
   it('cancels late requests after admission has reopened and claims a fresh fence', async () => {
     // Other shutdown tests exercise process-wide exit admission. Use a fresh host instance here.
     vi.resetModules()
-    const { bindOrcadStopTerminalAdmission } = await import('./loftd-stop-terminal-admission')
-    const { installOrcadStopRequestListeners: listen } =
+    const { bindLoftdStopTerminalAdmission } = await import('./loftd-stop-terminal-admission')
+    const { installLoftdStopRequestListeners: listen } =
       await import('./loftd-stop-request-listener')
     vi.useFakeTimers()
     const admission = new TerminalUpdateAdmission(async () => [])
-    bindOrcadStopTerminalAdmission(admission)
+    bindLoftdStopTerminalAdmission(admission)
     const root = makeTempDir('orca-managed-stop-delayed-')
     const original = makeManagedStopRequest(root, { schemaVersion: 2 })
     const request = { ...original, admissionDeadline: admission.close(100, original.transactionId) }
     writeInstanceLock(request)
-    const requestPath = orcadManagedStopRequestPath(request.instance)
-    const stopped: OrcadManagedStopRequest[] = []
+    const requestPath = loftdManagedStopRequestPath(request.instance)
+    const stopped: LoftdManagedStopRequest[] = []
     const listener = listen(
       (stop) => {
         if (stop) {
@@ -154,7 +154,7 @@ describe('managed stop admission', () => {
       await vi.advanceTimersByTimeAsync(110)
       ;(await admission.admit(undefined)).release()
       await expect(
-        completeOrcadManagedStop(request, {
+        completeLoftdManagedStop(request, {
           probeProcess: () => 'alive',
           startedAtMs: () => request.instance.startedAtMs,
           sleep: async () => {
@@ -163,7 +163,7 @@ describe('managed stop admission', () => {
           attempts: 1
         })
       ).resolves.toBe('live')
-      expect(readOrcadManagedStopDecision(request)).toBe('canceled')
+      expect(readLoftdManagedStopDecision(request)).toBe('canceled')
       expect(stopped).toEqual([])
 
       const transactionId = '11111111-2222-4333-8444-555555555553'
@@ -178,7 +178,7 @@ describe('managed stop admission', () => {
       writeFileSync(requestPath, JSON.stringify(replacement))
       await vi.advanceTimersByTimeAsync(100)
       expect(stopped).toEqual([replacement])
-      expect(readOrcadManagedStopDecision(replacement)).toBe('dispatched')
+      expect(readLoftdManagedStopDecision(replacement)).toBe('dispatched')
       await vi.advanceTimersByTimeAsync(500)
       await expect(admission.admit(undefined)).rejects.toBeInstanceOf(
         TerminalUpdateAdmissionClosedError
@@ -318,15 +318,15 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     const exits: number[] = []
     let stopCalled = false
 
-    const requestShutdown = installOrcadShutdownSignals(
+    const requestShutdown = installLoftdShutdownSignals(
       async () => {
         stopCalled = true
       },
-      ORCAD_SHUTDOWN_DEADLINE_MS,
+      LOFTD_SHUTDOWN_DEADLINE_MS,
       { exit: (code) => exits.push(code) }
     )
 
-    const listener = installOrcadStopRequestListeners(
+    const listener = installLoftdStopRequestListeners(
       (managedStop) =>
         requestShutdown(
           'stop request',
@@ -335,7 +335,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
           managedStop
             ? {
                 run: (signal) =>
-                  prepareOrcadManagedStop(
+                  prepareLoftdManagedStop(
                     managedStop,
                     async (retireSignal) => {
                       observedSignal = retireSignal
@@ -345,7 +345,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
                     () => {},
                     signal
                   ),
-                deadlineMs: ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS
+                deadlineMs: LOFTD_MANAGED_STOP_PREPARE_DEADLINE_MS
               }
             : undefined
         ),
@@ -362,27 +362,27 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
 
     try {
       writeInstanceLock(request)
-      writeFileSync(orcadManagedStopRequestPath(request.instance), JSON.stringify(request))
+      writeFileSync(loftdManagedStopRequestPath(request.instance), JSON.stringify(request))
       await vi.advanceTimersByTimeAsync(150)
 
-      expect(readOrcadManagedStopDecision(request)).toBe('dispatched')
+      expect(readLoftdManagedStopDecision(request)).toBe('dispatched')
       expect(stopCalled).toBe(false)
       expect(observedSignal?.aborted).toBe(false)
 
-      await vi.advanceTimersByTimeAsync(ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS)
+      await vi.advanceTimersByTimeAsync(LOFTD_MANAGED_STOP_PREPARE_DEADLINE_MS)
       expect(observedSignal?.aborted).toBe(true)
       expect(stopCalled).toBe(true)
       expect(exits).toEqual([0])
-      expect(ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS + ORCAD_SHUTDOWN_DEADLINE_MS).toBeLessThan(
-        ORCAD_STOP_COMPLETION_BUDGET_MS
+      expect(LOFTD_MANAGED_STOP_PREPARE_DEADLINE_MS + LOFTD_SHUTDOWN_DEADLINE_MS).toBeLessThan(
+        LOFTD_STOP_COMPLETION_BUDGET_MS
       )
 
       lateRetire.resolve({ retirement: 'retired', liveSessions: 0, reason: null })
       await Promise.resolve()
       await Promise.resolve()
-      expect(readOrcadDaemonRetirementRecord(request)).toBeNull()
+      expect(readLoftdDaemonRetirementRecord(request)).toBeNull()
 
-      const completed = persistOrcadCompletedStopReceipt(request, new Date('2026-11-30T00:00:00Z'))
+      const completed = persistLoftdCompletedStopReceipt(request, new Date('2026-11-30T00:00:00Z'))
       expect(completed.retirement).toBe('unverifiable')
     } finally {
       listener.close()
@@ -393,9 +393,9 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     vi.useFakeTimers()
     const exits: number[] = []
     let retracted = false
-    const requestShutdown = installOrcadShutdownSignals(
+    const requestShutdown = installLoftdShutdownSignals(
       () => new Promise<void>(() => {}),
-      ORCAD_SHUTDOWN_DEADLINE_MS,
+      LOFTD_SHUTDOWN_DEADLINE_MS,
       { exit: (code) => exits.push(code) }
     )
 
@@ -407,14 +407,14 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
       0,
       {
         run: () => new Promise<void>(() => {}),
-        deadlineMs: ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS
+        deadlineMs: LOFTD_MANAGED_STOP_PREPARE_DEADLINE_MS
       }
     )
     expect(started).toBe(true)
     expect(requestShutdown('SIGTERM')).toBe(false)
 
     await vi.advanceTimersByTimeAsync(
-      ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS + ORCAD_SHUTDOWN_DEADLINE_MS
+      LOFTD_MANAGED_STOP_PREPARE_DEADLINE_MS + LOFTD_SHUTDOWN_DEADLINE_MS
     )
     expect(retracted).toBe(true)
     expect(exits).toEqual([1])
@@ -424,9 +424,9 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     vi.useFakeTimers()
     const exits: number[] = []
     let retracted = false
-    const requestShutdown = installOrcadShutdownSignals(
+    const requestShutdown = installLoftdShutdownSignals(
       () => new Promise<void>(() => {}),
-      ORCAD_SHUTDOWN_DEADLINE_MS,
+      LOFTD_SHUTDOWN_DEADLINE_MS,
       { exit: (code) => exits.push(code) }
     )
 
@@ -439,12 +439,12 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
         0,
         {
           run: async () => {},
-          deadlineMs: ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS
+          deadlineMs: LOFTD_MANAGED_STOP_PREPARE_DEADLINE_MS
         }
       )
     ).toBe(true)
 
-    await vi.advanceTimersByTimeAsync(ORCAD_SHUTDOWN_DEADLINE_MS)
+    await vi.advanceTimersByTimeAsync(LOFTD_SHUTDOWN_DEADLINE_MS)
     expect(retracted).toBe(true)
     expect(exits).toEqual([1])
   })
@@ -455,7 +455,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     const firstRelease = vi.fn()
     const firstCount = vi.fn(async () => 0)
 
-    const firstAttempt = retireOrcadDaemonIfIdle({
+    const firstAttempt = retireLoftdDaemonIfIdle({
       request: () => firstReply.promise,
       releaseFence: firstRelease,
       countLiveSessions: firstCount,
@@ -471,7 +471,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     // Start a second retirement operation while the first reply is still pending.
     const secondReply = Promise.withResolvers<DaemonIdleRetirementResult>()
     const secondRelease = vi.fn()
-    const secondAttempt = retireOrcadDaemonIfIdle({
+    const secondAttempt = retireLoftdDaemonIfIdle({
       request: () => secondReply.promise,
       releaseFence: secondRelease,
       countLiveSessions: async () => 0,
@@ -494,7 +494,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     const lateRetiring = Promise.withResolvers<DaemonIdleRetirementResult>()
     const abortedRelease = vi.fn()
     const abortedCount = vi.fn(async () => 0)
-    const abortedAttempt = retireOrcadDaemonIfIdle({
+    const abortedAttempt = retireLoftdDaemonIfIdle({
       signal: controller.signal,
       request: () => lateRetiring.promise,
       releaseFence: abortedRelease,
@@ -521,14 +521,14 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     const followUpRequest = makeManagedStopRequest(root, {
       transactionId: '11111111-2222-4333-8444-555555555552'
     })
-    const received: OrcadManagedStopRequest[] = []
+    const received: LoftdManagedStopRequest[] = []
 
     writeInstanceLock(canceledRequest)
-    expect(claimOrcadManagedStopDecision(canceledRequest, 'canceled')).toBe('canceled')
-    const requestPath = orcadManagedStopRequestPath(canceledRequest.instance)
+    expect(claimLoftdManagedStopDecision(canceledRequest, 'canceled')).toBe('canceled')
+    const requestPath = loftdManagedStopRequestPath(canceledRequest.instance)
     writeFileSync(requestPath, JSON.stringify(canceledRequest))
 
-    const listener = installOrcadStopRequestListeners(
+    const listener = installLoftdStopRequestListeners(
       (managedStop) => {
         if (managedStop) {
           received.push(managedStop)
@@ -552,7 +552,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
       writeFileSync(requestPath, JSON.stringify(followUpRequest))
       await vi.advanceTimersByTimeAsync(150)
 
-      expect(readOrcadManagedStopDecision(followUpRequest)).toBe('dispatched')
+      expect(readLoftdManagedStopDecision(followUpRequest)).toBe('dispatched')
       expect(received.map((item) => item.transactionId)).toEqual([followUpRequest.transactionId])
     } finally {
       listener.close()

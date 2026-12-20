@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { journalDatabasePath } from '../../../../../../native-chat/agent-session-journal/database/journal-host-database'
-import { createOrcaSessionId } from '../../../../../../../shared/agent-session/identity/loft-session-address'
+import { createLoftSessionId } from '../../../../../../../shared/agent-session/identity/loft-session-address'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   mintStructuredWorkerHandle,
@@ -30,10 +30,10 @@ function settledChatWorkerWithoutRecord() {
   const fixture = createWorkerReleaseFixture()
   const { db, runtime, activeRunId } = fixture
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
-  const sessionId = createOrcaSessionId(randomUUID)
+  const sessionId = createLoftSessionId(randomUUID)
   const task = db.createTask({ spec: 'chat worker', runId: activeRunId })
   const { dispatch } = db.createStartingWorkerDispatch({
-    creator: { kind: 'session', orcaSessionId: createOrcaSessionId(randomUUID) },
+    creator: { kind: 'session', loftSessionId: createLoftSessionId(randomUUID) },
     maxDepth: Number.MAX_SAFE_INTEGER,
     taskId: task.id,
     startOptions: {}
@@ -60,7 +60,7 @@ function settledChatWorkerWithoutRecord() {
   const resource = db.getWorkerTerminalResourceByOwner(dispatch.id)!
   expect(resource.release_state).toBe('not_requested')
   // Loads a writable store that no longer holds the chat.
-  const loadRecords = ({ olderOrcaChatsUnabsorbed = false } = {}) =>
+  const loadRecords = ({ olderLoftChatsUnabsorbed = false } = {}) =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: release reads only these host and store members.
     setStructuredAgentSessionHost({
       hasSession: () => false,
@@ -77,7 +77,7 @@ function settledChatWorkerWithoutRecord() {
           getVisibleSessionTabIndex: () => ({ present: false, sessionIds: [] })
         },
         journalDatabase: {
-          stateDirectory: olderOrcaChatsUnabsorbed ? UNABSORBED_ORIGINAL : NO_ORIGINAL,
+          stateDirectory: olderLoftChatsUnabsorbed ? UNABSORBED_ORIGINAL : NO_ORIGINAL,
           readers: {
             database: async () => ({ kind: 'legacy-absorbed', receipt: null, kept: false })
           }
@@ -120,7 +120,7 @@ describe('releasing a settled chat worker whose chat record is gone', () => {
 
   it('stays unresolved while an older Orca journal may still add the chat on a later launch', async () => {
     const { db, call, dispatchId, resourceId, loadRecords } = settledChatWorkerWithoutRecord()
-    loadRecords({ olderOrcaChatsUnabsorbed: true })
+    loadRecords({ olderLoftChatsUnabsorbed: true })
 
     await expect(
       call('orchestration.workerRelease', { dispatch: dispatchId })

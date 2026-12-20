@@ -9,7 +9,7 @@ import {
   findRuntimeWorkspaceFileRoute,
   type RuntimeWorkspaceFileRoute
 } from '@/lib/files/access/runtime-workspace-file-route'
-import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-loftd-execution-host'
+import { getManagedLoftdSshTargetId } from '../../../../../shared/execution-host/managed-loftd-execution-host'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 /** `route` is null until the server's workspace route is known. */
@@ -31,7 +31,7 @@ export function restoredEditorReowns(
   environmentId: string
 ): RestoredEditorReown[] {
   const environment = state.runtimeEnvironments.find((entry) => entry.id === environmentId)
-  const sshTargetId = environment ? getManagedOrcadSshTargetId(environment) : null
+  const sshTargetId = environment ? getManagedLoftdSshTargetId(environment) : null
   return state.openFiles.flatMap((file) => {
     if (
       file.worktreeId !== key ||

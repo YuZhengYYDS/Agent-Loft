@@ -6,7 +6,7 @@ import {
   compareAppVersions,
   isValidAppVersion
 } from '../../shared/app-lifecycle/identity/app-version'
-import { ORCA_DISABLE_BUN_AOT_RUNTIME_ENV } from '../../shared/runtime/desktop-bun-aot-runtime'
+import { LOFT_DISABLE_BUN_AOT_RUNTIME_ENV } from '../../shared/runtime/desktop-bun-aot-runtime'
 import { unrefTimer } from '../../shared/timers/unref-timer'
 import { normalizeTagToVersion } from '../../shared/updater/release-channel'
 import {
@@ -200,7 +200,7 @@ export function createBunAotRuntimeLifecycleController(options: {
       nextVersion === normalizeTagToVersion(options.appVersion) ||
       !options.isEnabled() ||
       (process.env.AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME ??
-        process.env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV]) === '1'
+        process.env[LOFT_DISABLE_BUN_AOT_RUNTIME_ENV]) === '1'
     ) {
       return
     }
@@ -261,7 +261,7 @@ export function createBunAotRuntimeLifecycleController(options: {
     if (
       disposed ||
       (process.env.AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME ??
-        process.env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV]) === '1'
+        process.env[LOFT_DISABLE_BUN_AOT_RUNTIME_ENV]) === '1'
     ) {
       // Never delete cached binaries when the temporary kill-switch env var is active.
       return

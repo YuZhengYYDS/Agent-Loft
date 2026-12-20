@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { buildOrcaJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
+import { buildLoftJournalSessionPath } from '../../../../shared/ai-vault/session-display/loft-journal-session-path'
 import type { SessionFileCandidate } from '../../session-scanner-types'
 import {
   registerTranscriptConsumer,
@@ -7,19 +7,19 @@ import {
   type TranscriptReadOutcome,
   type TranscriptReadStart
 } from '../../transcripts/session-transcript-consumers'
-import { readOrcaJournalTranscript } from './session-scanner-loft-journal-reader'
+import { readLoftJournalTranscript } from './session-scanner-loft-journal-reader'
 
 const worker = vi.hoisted(() => ({ capture: vi.fn(), parse: vi.fn() }))
 vi.mock('./session-scanner-loft-journal-worker', () => ({
-  captureOrcaJournalSessionViaWorker: worker.capture,
-  parseOrcaJournalSessionViaWorker: worker.parse
+  captureLoftJournalSessionViaWorker: worker.capture,
+  parseLoftJournalSessionViaWorker: worker.parse
 }))
 
 const candidate: SessionFileCandidate = {
   agent: 'devin',
   codexHome: null,
   file: {
-    path: buildOrcaJournalSessionPath('/journal.sqlite', 'chat-1'),
+    path: buildLoftJournalSessionPath('/journal.sqlite', 'chat-1'),
     mtimeMs: 1,
     modifiedAt: new Date(1).toISOString(),
     revision: 12
@@ -37,7 +37,7 @@ it('skips the capture when the resuming consumer declines the read', async () =>
     beginRead: () => null
   })
   worker.parse.mockResolvedValue(null)
-  await readOrcaJournalTranscript({ candidate, platform: 'darwin', allowResume: true })
+  await readLoftJournalTranscript({ candidate, platform: 'darwin', allowResume: true })
   expect(worker.capture).not.toHaveBeenCalled()
   expect(worker.parse).toHaveBeenCalledTimes(1)
 })
@@ -63,7 +63,7 @@ it('restarts the read as a replacement when the worker finds the prefix changed'
     committedSequence: 12,
     prefixHash: 'fresh'
   })
-  await readOrcaJournalTranscript({ candidate, platform: 'darwin', allowResume: true })
+  await readLoftJournalTranscript({ candidate, platform: 'darwin', allowResume: true })
   expect(worker.capture).toHaveBeenCalledWith(
     expect.objectContaining({ resume: { afterSequence: 10, prefixHash: 'stored' } })
   )

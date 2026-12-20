@@ -5,7 +5,7 @@ export type SystemSshBuildArgsOptions = {
   configFile?: string
   resolvedConfig?: SystemSshResolvedConfig | null
   disableControlMaster?: boolean
-  suppressOrcaControlMaster?: boolean
+  suppressLoftControlMaster?: boolean
   gssapiOnly?: boolean
   nonInteractive?: boolean
   /** Keeps OpenSSH's channel-open failures on stderr even under a quieter configured LogLevel. */
@@ -43,7 +43,7 @@ export function buildSshArgs(target: SshTarget, options?: SystemSshBuildArgsOpti
   args.push('-T')
 
   // Reuse one SSH connection across execs to avoid a fresh handshake per command.
-  const controlPath = getOrcaControlSocketPath(target, options)
+  const controlPath = getLoftControlSocketPath(target, options)
   const forceDisableControlMaster =
     options?.disableControlMaster === true ||
     target.systemSshConnectionReuse === false ||
@@ -136,18 +136,18 @@ export function buildForwardProcessSshArgs(
   return buildSshArgs(target, {
     ...options,
     loopbackRoute: undefined,
-    suppressOrcaControlMaster: true,
+    suppressLoftControlMaster: true,
     disableControlMaster: true,
     // Why: a forward over a silently dropped link keeps accepting connections that never complete.
     keepAlive: true
   })
 }
 
-export function getOrcaControlSocketPath(
+export function getLoftControlSocketPath(
   target: SshTarget,
   options?: SystemSshBuildArgsOptions
 ): string | null {
-  if (shouldDisableOrcaControlMaster(target, options)) {
+  if (shouldDisableLoftControlMaster(target, options)) {
     return null
   }
   return getControlSocketPath(target, options?.resolvedConfig, options?.gssapiOnly === true)
@@ -166,8 +166,8 @@ export function getSystemSshBuildArgsFromOperationOptions(
   if (options?.disableControlMaster === true) {
     buildArgsOptions.disableControlMaster = true
   }
-  if (options?.suppressOrcaControlMaster === true) {
-    buildArgsOptions.suppressOrcaControlMaster = true
+  if (options?.suppressLoftControlMaster === true) {
+    buildArgsOptions.suppressLoftControlMaster = true
   }
   if (options?.gssapiOnly === true) {
     buildArgsOptions.gssapiOnly = true
@@ -184,7 +184,7 @@ export function getSystemSshBuildArgsFromOperationOptions(
   return Object.keys(buildArgsOptions).length === 0 ? undefined : buildArgsOptions
 }
 
-function shouldDisableOrcaControlMaster(
+function shouldDisableLoftControlMaster(
   target: SshTarget,
   options?: SystemSshBuildArgsOptions
 ): boolean {
@@ -193,7 +193,7 @@ function shouldDisableOrcaControlMaster(
     isOpenSshConfigBackedTarget(target) && options?.resolvedConfig == null
   return (
     options?.disableControlMaster === true ||
-    options?.suppressOrcaControlMaster === true ||
+    options?.suppressLoftControlMaster === true ||
     target.systemSshConnectionReuse === false ||
     unresolvedConfigBackedTarget ||
     (hasUserConfiguredControlMaster(options?.resolvedConfig) && options?.gssapiOnly !== true)

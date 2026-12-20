@@ -1,7 +1,7 @@
 import type { RunRow } from '../orchestration-records'
 import { generateId } from '../generated-id'
 import type { OrchestrationDb } from '../orchestration-db'
-import type { OrcaSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
+import type { LoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import { mailboxAddressOf } from '../../addressing/orchestration-caller-identity'
 
 type RunCoordinatorParams = {
@@ -9,7 +9,7 @@ type RunCoordinatorParams = {
   coordinatorHandle: string | null
   coordinatorPaneKey: string | null
   /** The coordinator's bare Orca session id when it is a structured session; see orca-session-address. */
-  coordinatorOrcaSessionId?: OrcaSessionId | null
+  coordinatorOrcaSessionId?: LoftSessionId | null
 }
 
 export function createRun(this: OrchestrationDb, params: RunCoordinatorParams): RunRow {
@@ -34,7 +34,7 @@ export function insertRunRow(
   const coordinator = {
     terminalHandle: params.coordinatorHandle,
     paneKey: params.coordinatorPaneKey,
-    orcaSessionId: params.coordinatorOrcaSessionId ?? null
+    loftSessionId: params.coordinatorOrcaSessionId ?? null
   }
   this.db
     .prepare(
@@ -48,7 +48,7 @@ export function insertRunRow(
       params.objective,
       coordinator.terminalHandle,
       coordinator.paneKey,
-      coordinator.orcaSessionId
+      coordinator.loftSessionId
     )
   const address = mailboxAddressOf(coordinator)
   if (address !== null) {

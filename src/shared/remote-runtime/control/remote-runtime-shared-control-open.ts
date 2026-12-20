@@ -8,8 +8,8 @@ import type { PairedRuntimeConnection } from '../pairing/paired-runtime-connecti
 import { RemoteRuntimeClientError } from '../remote-runtime-client-error'
 import { remoteRuntimeUnavailableError } from '../requests/remote-runtime-request-frames'
 import {
-  isOrcadIdleStopClose,
-  ORCAD_IDLE_STOP_CLOSE_CODE,
+  isLoftdIdleStopClose,
+  LOFTD_IDLE_STOP_CLOSE_CODE,
   RUNTIME_IDLE_STOPPED_ERROR_CODE,
   RUNTIME_IDLE_STOPPED_MESSAGE
 } from '../loftd-lifecycle/loftd-idle-stop-signal'
@@ -66,7 +66,7 @@ export function openSharedControlSocket(
       if (callbacks.getCurrentSocket() === ws) {
         callbacks.onSocketClosed(
           // Pending requests fail with this code, which tells callers they were never dispatched.
-          code === ORCAD_IDLE_STOP_CLOSE_CODE
+          code === LOFTD_IDLE_STOP_CLOSE_CODE
             ? new RemoteRuntimeClientError(
                 RUNTIME_IDLE_STOPPED_ERROR_CODE,
                 RUNTIME_IDLE_STOPPED_MESSAGE
@@ -185,7 +185,7 @@ export async function openPreparedSharedControlChannel(
         // Before the close is handled, so the retry it schedules already sees the hold. A 1012
         // "orcad stopping" is the same idle stop with a request still running: its requests fail
         // as possibly run (above), but the host is held down all the same.
-        if (isOrcadIdleStopClose(close?.code, close?.reason)) {
+        if (isLoftdIdleStopClose(close?.code, close?.reason)) {
           options.onIdleStop?.()
         }
         onClosed(error, cause, close)

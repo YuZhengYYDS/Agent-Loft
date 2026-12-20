@@ -1,7 +1,7 @@
 /** Deploy empty hosts, migrate source state, or connect/update managed hosts when terminal safety permits. Publish explicit unserved reasons on refusal; use stdio when sshd blocks forwarding. */
 import type {
-  OrcadManagedConversionResult,
-  OrcadManagedDeployResult
+  LoftdManagedConversionResult,
+  LoftdManagedDeployResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type {
   SshManagedServerRelayReason,
@@ -11,7 +11,7 @@ import type {
   SshManagedServerUpdateNote,
   SshTarget
 } from '../../../shared/remote-runtime/ssh/ssh-types'
-import type { OrcadManagedServing } from '../../managed-server/lifecycle/loftd-managed-serving'
+import type { LoftdManagedServing } from '../../managed-server/lifecycle/loftd-managed-serving'
 import {
   checkManagedServerUpdate,
   type ManagedServerUpdateDeps
@@ -20,8 +20,8 @@ import { managedResultAfterUpdate, unservedManagedResult } from './managed-serve
 import { keptForBridgedTerminals, relayTerminalReason } from './ssh-host-server-bridged-unserved'
 import { deferred, setupFailed } from './ssh-host-server-setup-outcome'
 import {
-  classifyOrcadHostUnavailable,
-  ORCAD_TUNNEL_UNAVAILABLE_REASON
+  classifyLoftdHostUnavailable,
+  LOFTD_TUNNEL_UNAVAILABLE_REASON
 } from '../../loftd/diagnostics/loftd-host-unavailable'
 import {
   decidedEvent,
@@ -76,7 +76,7 @@ export type HostServerOnConnectDeps = {
   managedEnvironmentId: (target: SshTarget) => string | null | Promise<string | null>
   ensureTunnel: (environmentId: string) => Promise<void>
   /** Wake only on proven stopped activation, then verify serving behind the tunnel. */
-  ensureServing: (environmentId: string) => Promise<OrcadManagedServing>
+  ensureServing: (environmentId: string) => Promise<LoftdManagedServing>
   /** Finish retained-source bookkeeping after late commit replies without deleting source rows; resolves how many moved automations the server kept off. */
   retainCommittedSource: (target: SshTarget) => Promise<number>
   hasTemplate: () => boolean
@@ -84,12 +84,12 @@ export type HostServerOnConnectDeps = {
   recordUnavailable: (target: SshTarget, reason: string) => void
   isEmptyHost: (target: SshTarget) => boolean
   relayTerminals: (target: SshTarget) => Promise<HostServerTerminalVerdict>
-  deploy: (target: SshTarget) => Promise<OrcadManagedDeployResult>
+  deploy: (target: SshTarget) => Promise<LoftdManagedDeployResult>
   /** Reuse the connect's pre-session terminal proof when available. */
   convert: (
     target: SshTarget,
     hostProof: HostServerTerminalVerdict | null
-  ) => Promise<OrcadManagedConversionResult>
+  ) => Promise<LoftdManagedConversionResult>
   hasUnfinishedConversion: (target: SshTarget) => boolean
   /** Releases a conversion fence once its server provably holds nothing. */
   abandonConversion: (target: SshTarget) => Promise<void>
@@ -122,7 +122,7 @@ async function decide(
   deps: HostServerOnConnectDeps,
   trace: HostServerDecisionTrace
 ): Promise<HostServerOnConnectResult> {
-  if (target.orcadFence?.sourceChangedAt) {
+  if (target.loftdFence?.sourceChangedAt) {
     return { route: 'unserved', reason: 'source_changed' }
   }
   const existing = await deps.managedEnvironmentId(target)
@@ -134,15 +134,15 @@ async function decide(
     } catch (error) {
       // Before staging only: once remote state exists, destination evidence must resolve it.
       if (
-        classifyOrcadHostUnavailable(error) === ORCAD_TUNNEL_UNAVAILABLE_REASON &&
+        classifyLoftdHostUnavailable(error) === LOFTD_TUNNEL_UNAVAILABLE_REASON &&
         deps.isFencedBeforeStaging(target)
       ) {
         await deps.releaseUnreachableSetup(target)
-        deps.recordUnavailable(target, ORCAD_TUNNEL_UNAVAILABLE_REASON)
+        deps.recordUnavailable(target, LOFTD_TUNNEL_UNAVAILABLE_REASON)
         return {
           route: 'unserved',
           reason: 'orcad_unavailable',
-          detail: ORCAD_TUNNEL_UNAVAILABLE_REASON
+          detail: LOFTD_TUNNEL_UNAVAILABLE_REASON
         }
       }
       throw error
@@ -233,7 +233,7 @@ async function afterDeploy(
   target: SshTarget,
   deps: HostServerOnConnectDeps,
   trace: HostServerDecisionTrace,
-  result: OrcadManagedDeployResult
+  result: LoftdManagedDeployResult
 ): Promise<HostServerOnConnectResult> {
   if (result.outcome === 'deferred') {
     return deferred(target, deps, result, true)
@@ -254,7 +254,7 @@ async function afterDeploy(
 async function afterConversion(
   target: SshTarget,
   deps: HostServerOnConnectDeps,
-  result: OrcadManagedConversionResult
+  result: LoftdManagedConversionResult
 ): Promise<HostServerOnConnectResult> {
   switch (result.outcome) {
     case 'converted':

@@ -4,24 +4,24 @@ import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative } from 'node:path'
 import process from 'node:process'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
-import { ORCAD_REMOTE_DIRNAME } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
-import { ORCAD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/loftd-distribution/loftd-node-runtime-identity'
+import { LOFTD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
+import { LOFTD_REMOTE_DIRNAME } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import { LOFTD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/loftd-distribution/loftd-node-runtime-identity'
 import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import {
   ORCAD_INSTALL_MODEL,
   remoteInstallVersionDirRegex
 } from '../../managed-server/install/remote-install-model'
-import { listOrcadArtifactFilenames } from '../artifact-slots/loftd-artifact-identity'
+import { listLoftdArtifactFilenames } from '../artifact-slots/loftd-artifact-identity'
 import { fileStatSignature } from '../../filesystem/file-stat-signature'
 import { canonicalPath } from '../../filesystem/nearest-existing-realpath'
 import { detectNativeHostAbi } from '../native-runtime/native-host-abi'
 
-export const ORCAD_STARTUP_QUALIFIED_FILENAME = '.orcad-startup-qualified'
+export const LOFTD_STARTUP_QUALIFIED_FILENAME = '.orcad-startup-qualified'
 const ARTIFACT_STAT_CONCURRENCY = 16
 
 // Launch environment that changes how Node, its native modules, PTY host selection, or temp files behave.
-const ORCAD_STARTUP_QUALIFICATION_ENV = [
+const LOFTD_STARTUP_QUALIFICATION_ENV = [
   'NODE_OPTIONS',
   'LD_PRELOAD',
   'LD_LIBRARY_PATH',
@@ -35,7 +35,7 @@ const ORCAD_STARTUP_QUALIFICATION_ENV = [
  * server staged under its own profile, may hold the marker; app bundles, base packages and
  * resources stay unwritten, as with the compile cache.
  */
-export async function isQualifiableOrcadSlot(
+export async function isQualifiableLoftdSlot(
   directory: string,
   env: NodeJS.ProcessEnv = process.env,
   resourcesPath: string | undefined = process.resourcesPath
@@ -46,9 +46,9 @@ export async function isQualifiableOrcadSlot(
     !!userData &&
     remoteInstallVersionDirRegex(ORCAD_INSTALL_MODEL).test(basename(directory)) &&
     (await canonicalPath(dirname(directory))) ===
-      (await canonicalPath(join(userData, ORCAD_REMOTE_DIRNAME)))
+      (await canonicalPath(join(userData, LOFTD_REMOTE_DIRNAME)))
   if (
-    !(env.AGENT_LOFT_ORCAD_MANAGED_ACTIVATION_ROOT ?? env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]) &&
+    !(env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]) &&
     !(await profileOwned())
   ) {
     return false
@@ -64,13 +64,13 @@ export async function isQualifiableOrcadSlot(
  * What the preflight's verdict depends on: the slot's code and installed bytes (stat identity,
  * so a replaced or rewritten file re-qualifies), the runtime, and the host's libc and kernel.
  */
-export async function orcadStartupQualificationKey(
+export async function loftdStartupQualificationKey(
   directory: string,
   artifactVersion: string,
   env: NodeJS.ProcessEnv = process.env,
   runtime: string = process.execPath
 ): Promise<string> {
-  const filenames = await listOrcadArtifactFilenames(directory)
+  const filenames = await listLoftdArtifactFilenames(directory)
   // Startup path: overlap the independent stats; hash in listing order so the key is unchanged.
   const stats = await mapWithConcurrency(filenames, ARTIFACT_STAT_CONCURRENCY, (filename) =>
     stat(join(directory, filename))
@@ -81,14 +81,14 @@ export async function orcadStartupQualificationKey(
     files.update(JSON.stringify([filenames[index], size, mtimeMs, ctimeMs, ino]))
   }
   const launchEnv = createHash('sha256')
-    .update(JSON.stringify(ORCAD_STARTUP_QUALIFICATION_ENV.map((name) => env[name] ?? null)))
+    .update(JSON.stringify(LOFTD_STARTUP_QUALIFICATION_ENV.map((name) => env[name] ?? null)))
     .digest('hex')
   const abi = detectNativeHostAbi()
   return JSON.stringify({
     // 3: also binds the runtime file and its flags; 2 added the node-pty probe.
     schema: 3,
     artifactVersion,
-    runtime: ORCAD_NODE_RUNTIME_IDENTITY,
+    runtime: LOFTD_NODE_RUNTIME_IDENTITY,
     node: process.versions.node,
     // The executable that ran: a slot re-pointed at another Node build must re-qualify.
     execPath: runtime,
@@ -106,11 +106,11 @@ export async function orcadStartupQualificationKey(
  * True when the last launch with this key reached readiness. The marker is removed here, so a
  * launch that fails or crashes before readiness leaves the next one to re-qualify.
  */
-export async function consumeOrcadStartupQualification(
+export async function consumeLoftdStartupQualification(
   directory: string,
   key: string
 ): Promise<boolean> {
-  const marker = join(directory, ORCAD_STARTUP_QUALIFIED_FILENAME)
+  const marker = join(directory, LOFTD_STARTUP_QUALIFIED_FILENAME)
   try {
     if ((await readFile(marker, 'utf8')) !== key) {
       return false
@@ -127,29 +127,29 @@ export async function consumeOrcadStartupQualification(
  * Runs a full check and returns the key only when the slot was identical before and after it,
  * so the marker never vouches for bytes the check did not read.
  */
-export async function orcadStartupQualificationUnchangedBy<T>(
+export async function loftdStartupQualificationUnchangedBy<T>(
   directory: string,
   artifactVersion: string,
   check: () => Promise<T>
 ): Promise<{ value: T; key: string | null }> {
   const key = (): Promise<string | null> =>
-    orcadStartupQualificationKey(directory, artifactVersion).catch(() => null)
+    loftdStartupQualificationKey(directory, artifactVersion).catch(() => null)
   const before = await key()
   const value = await check()
   return { value, key: before !== null && before === (await key()) ? before : null }
 }
 
 /** A failed preflight voids any marker, including one a concurrent launch is about to rely on. */
-export async function discardOrcadStartupQualification(directory: string): Promise<void> {
-  await unlink(join(directory, ORCAD_STARTUP_QUALIFIED_FILENAME)).catch(() => {})
+export async function discardLoftdStartupQualification(directory: string): Promise<void> {
+  await unlink(join(directory, LOFTD_STARTUP_QUALIFIED_FILENAME)).catch(() => {})
 }
 
 /** Written only after readiness; temp + rename so a torn write never matches. Fails open. */
-export async function recordOrcadStartupQualification(
+export async function recordLoftdStartupQualification(
   directory: string,
   key: string
 ): Promise<void> {
-  const marker = join(directory, ORCAD_STARTUP_QUALIFIED_FILENAME)
+  const marker = join(directory, LOFTD_STARTUP_QUALIFIED_FILENAME)
   const temporary = `${marker}.${randomUUID()}.tmp`
   try {
     await writeFile(temporary, key, { mode: 0o600 })

@@ -1,21 +1,21 @@
 import { defineMethod, defineStreamingMethod, type RpcContext } from '../core'
 import { rpcCallerOperationKey } from '../callers/rpc-caller-identity'
-import type { OrcaServerSignIn } from '../../../loft-profiles/loft-server-sign-in'
-import { resolveOrcaServerSignIn } from '../../../loft-profiles/loft-server-sign-in-slot'
+import type { LoftServerSignIn } from '../../../loft-profiles/loft-server-sign-in'
+import { resolveLoftServerSignIn } from '../../../loft-profiles/loft-server-sign-in-slot'
 import {
-  OrcaAccountSelectOrgParams,
-  OrcaAccountSignInCompleteParams,
-  OrcaAccountSignInFlowParams,
-  OrcaAccountSignInStartParams,
-  OrcaAccountSignInWaitParams,
-  OrcaAccountUnsubscribeParams
+  LoftAccountSelectOrgParams,
+  LoftAccountSignInCompleteParams,
+  LoftAccountSignInFlowParams,
+  LoftAccountSignInStartParams,
+  LoftAccountSignInWaitParams,
+  LoftAccountUnsubscribeParams
 } from '../../../../shared/rpc-contract/loft-account-params'
 
 // Per-process counter: same-millisecond subscriptions must not evict each other's cleanup.
 let subscriptionSeq = 0
 
-async function server(): Promise<OrcaServerSignIn> {
-  const installed = await resolveOrcaServerSignIn()
+async function server(): Promise<LoftServerSignIn> {
+  const installed = await resolveLoftServerSignIn()
   if (!installed) {
     throw new Error('Signing in to Agent Loft is not available on this host. Update Agent Loft on it.')
   }
@@ -30,7 +30,7 @@ function flowOwner({ caller }: Pick<RpcContext, 'caller'>): string {
 }
 
 // `workspace`: anyone who can run commands here could run the sign-in in a terminal anyway.
-export const ORCA_ACCOUNT_METHODS = [
+export const LOFT_ACCOUNT_METHODS = [
   defineMethod({
     name: 'orcaAccount.status',
     permission: 'workspace',
@@ -42,7 +42,7 @@ export const ORCA_ACCOUNT_METHODS = [
     name: 'orcaAccount.signIn.start',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSignInStartParams,
+    params: LoftAccountSignInStartParams,
     handler: async ({ switchAccount, approveInBrowser }, ctx) =>
       (await server()).startSignIn(flowOwner(ctx), switchAccount ? 'switch-account' : 'sign-in', {
         approveInBrowser
@@ -52,7 +52,7 @@ export const ORCA_ACCOUNT_METHODS = [
     name: 'orcaAccount.signIn.wait',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSignInWaitParams,
+    params: LoftAccountSignInWaitParams,
     handler: async ({ flowId, afterRevision }, ctx) =>
       (await server()).waitSignIn(flowOwner(ctx), flowId, afterRevision, ctx.signal)
   }),
@@ -60,7 +60,7 @@ export const ORCA_ACCOUNT_METHODS = [
     name: 'orcaAccount.signIn.complete',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSignInCompleteParams,
+    params: LoftAccountSignInCompleteParams,
     handler: async ({ flowId, code, state, redirectUri }, ctx) =>
       (await server()).completeSignIn(flowOwner(ctx), flowId, { code, state, redirectUri })
   }),
@@ -68,14 +68,14 @@ export const ORCA_ACCOUNT_METHODS = [
     name: 'orcaAccount.signIn.cancel',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSignInFlowParams,
+    params: LoftAccountSignInFlowParams,
     handler: async ({ flowId }, ctx) => (await server()).cancelSignIn(flowOwner(ctx), flowId)
   }),
   defineMethod({
     name: 'orcaAccount.selectOrg',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSelectOrgParams,
+    params: LoftAccountSelectOrgParams,
     handler: async ({ orgId }) => (await server()).selectOrg(orgId)
   }),
   defineMethod({
@@ -112,7 +112,7 @@ export const ORCA_ACCOUNT_METHODS = [
     name: 'orcaAccount.unsubscribe',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountUnsubscribeParams,
+    params: LoftAccountUnsubscribeParams,
     handler: async ({ subscriptionId }, { runtime }) => {
       runtime.cleanupSubscription(subscriptionId)
       return { unsubscribed: true }

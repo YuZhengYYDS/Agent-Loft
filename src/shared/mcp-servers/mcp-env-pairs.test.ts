@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 /** A stand-in for the guest's `orca` that answers `mcp env` with `answer`, as the real one would. */
-function fakeOrca(answer: string): string {
+function fakeLoft(answer: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'mcp-env-'))
   dirs.push(dir)
   writeFileSync(join(dir, 'answer'), answer)
@@ -59,20 +59,20 @@ describe.skipIf(process.platform === 'win32')(
       }
       // The agent's first request is already in the pipe when the wrapper starts.
       const initialize = '{"jsonrpc":"2.0","id":1,"method":"initialize"}'
-      const { code, stdout } = await runWrapped(fakeOrca(encodeMcpEnvPairs(env)), initialize)
+      const { code, stdout } = await runWrapped(fakeLoft(encodeMcpEnvPairs(env)), initialize)
       expect(code).toBe(0)
       expect(stdout).toBe(`${env.DATABASE_URL}|${env.NOTE}||saved-p|saved-e|${initialize}|`)
     })
 
     it('starts nothing from a cut-off answer', async () => {
       const whole = encodeMcpEnvPairs({ DATABASE_URL: 'postgres://db' })
-      const { code, stdout } = await runWrapped(fakeOrca(whole.slice(0, whole.indexOf('ORCA'))))
+      const { code, stdout } = await runWrapped(fakeLoft(whole.slice(0, whole.indexOf('ORCA'))))
       expect(code).toBe(1)
       expect(stdout).toBe('')
     })
 
     it('names the workspace the launch chose the server by, or that it chose by none', async () => {
-      const launcher = fakeOrca(encodeMcpEnvPairs({}))
+      const launcher = fakeLoft(encodeMcpEnvPairs({}))
       const argsOf = (): string[] =>
         readFileSync(join(dirname(launcher), 'args'), 'utf8')
           .trim()

@@ -10,7 +10,7 @@ import {
 } from '../../../../../../../../shared/shell/launch/local-windows-terminal-runtime'
 import { parseWorkspaceKey } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeIdForFilesystem } from '../../../../../../../../shared/worktree/id'
-import type { OrcaRuntimeService } from '../../../../../../loft-runtime'
+import type { LoftRuntimeService } from '../../../../../../loft-runtime'
 import { localOrchestrationCliCommand } from '../../../../../../orchestration/workers/launch/orchestration-cli-command'
 import {
   agentLaunchProjectRuntime,
@@ -19,7 +19,7 @@ import {
 import type { WorkerWorktreeCreationTarget } from '../placement/worker-worktree-creation'
 
 export async function resolveWorkerPlacementStartupPrompt(args: {
-  runtime: Pick<OrcaRuntimeService, 'requireStore' | 'showManagedWorktree' | 'showRepo'>
+  runtime: Pick<LoftRuntimeService, 'requireStore' | 'showManagedWorktree' | 'showRepo'>
   dispatchId: string
   agent: TuiAgent | undefined
   mode: AgentLaunchModeReceipt
@@ -43,7 +43,7 @@ export async function resolveWorkerPlacementStartupPrompt(args: {
 
 /** Resolve the single-line brief pointer for fresh native-Windows terminal starts of argv/flag-capable agents other than Codex. */
 export async function resolveWindowsWorkerStartupPrompt(args: {
-  runtime: Pick<OrcaRuntimeService, 'requireStore' | 'showManagedWorktree' | 'showRepo'>
+  runtime: Pick<LoftRuntimeService, 'requireStore' | 'showManagedWorktree' | 'showRepo'>
   dispatchId: string
   agent: TuiAgent | undefined
   mode: AgentLaunchModeReceipt
@@ -82,13 +82,13 @@ export async function resolveWindowsWorkerStartupPrompt(args: {
 }
 
 async function isNativeWindowsTerminalLaunchTarget(args: {
-  runtime: Pick<OrcaRuntimeService, 'requireStore' | 'showManagedWorktree' | 'showRepo'>
+  runtime: Pick<LoftRuntimeService, 'requireStore' | 'showManagedWorktree' | 'showRepo'>
   agent: TuiAgent
   resolvedWorktree: { id: string; repoId: string } | undefined
   creationTarget: WorkerWorktreeCreationTarget | undefined
   hostPlatform: NodeJS.Platform
 }): Promise<boolean> {
-  let store: ReturnType<OrcaRuntimeService['requireStore']>
+  let store: ReturnType<LoftRuntimeService['requireStore']>
   try {
     store = args.runtime.requireStore()
   } catch {

@@ -36,7 +36,7 @@ import { setActiveSink } from '../../observability/tracer'
 import { runWithWindowWriteAttribution } from '../../observability/window-write-attribution'
 import { closeTestStores, createStore, testState } from '../../persistence/persistence-test-harness'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../loft-runtime'
+import type { LoftRuntimeService } from '../loft-runtime'
 import {
   registerAppWindow,
   resetAppWindowRegistryForTests,
@@ -291,7 +291,7 @@ describe('multi-window ownership write gates and writer attribution', () => {
       closeTerminalSurfaceFromRenderer: closeSurfaceMock
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
-    registerSessionHandlers(store, runtime as unknown as OrcaRuntimeService)
+    registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     // 1. Regression guard: current owner (main) closes 3 browser tabs while a secondary bot window is open.
     const ownerCloseResult = await invokeIpc(

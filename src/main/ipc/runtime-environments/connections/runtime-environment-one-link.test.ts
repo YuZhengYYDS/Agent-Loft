@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/loft-profiles/loft-profiles'
+import { createDefaultLocalLoftProfile } from '../../../../shared/loft-profiles/loft-profiles'
 import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { runtimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import { initializeActiveTeamProfile } from '../../../loft-profiles/cloud-auth/active-team-capabilities'
@@ -21,7 +21,7 @@ import { teammateViewOwner } from '../../../../shared/workspace/identity/teammat
 afterEach(() => {
   vi.unstubAllEnvs()
   // Test files share this process: leave no signed-in account behind.
-  initializeActiveTeamProfile('/orca-one-link', createDefaultLocalOrcaProfile(1))(undefined)
+  initializeActiveTeamProfile('/orca-one-link', createDefaultLocalLoftProfile(1))(undefined)
 })
 
 const credential = { kind: 'token' as const, deviceToken: 'token' }
@@ -51,7 +51,7 @@ function signInWithRelayOneLink(on: boolean): void {
     email: 'r@example.test',
     linkedAt: 1
   }
-  initializeActiveTeamProfile('/orca-one-link', { ...createDefaultLocalOrcaProfile(1), cloud })({
+  initializeActiveTeamProfile('/orca-one-link', { ...createDefaultLocalLoftProfile(1), cloud })({
     accessToken: 'access',
     refreshToken: 'refresh',
     expiresAt: 2,

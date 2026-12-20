@@ -11,10 +11,10 @@ import { botLinearWorkspaces, botSlackApps, type Bot } from '../bot-types'
 import { googleBotAsk, type GoogleBotConnectState } from '../google/google-bot-connect-state'
 import { CONNECTOR_OFFER_NO_DIRECTIONS } from './connector-offer-directions'
 import {
-  orcaCloudNeedsSignIn,
+  loftCloudNeedsSignIn,
   serverSignInSteps,
   thisHost,
-  type OrcaSignInServer
+  type LoftSignInServer
 } from './host-loft-sign-in'
 
 export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear', 'github', 'google'] as const
@@ -65,7 +65,7 @@ function signInWhat(source: OfferSource): string {
 export function connectorOfferText(
   offer: ConnectorOffer,
   botName: string,
-  server?: OrcaSignInServer
+  server?: LoftSignInServer
 ): string {
   if (offer.signIn || offer.source === 'webhook') {
     const steps = serverSignInSteps(server, botName, 'owner')
@@ -84,7 +84,7 @@ export function connectorOfferText(
 export function connectorOfferBody(
   offer: ConnectorOffer,
   botName: string,
-  server?: OrcaSignInServer
+  server?: LoftSignInServer
 ): AgentJournalPlainStatusItem & { connectorOffer: ConnectorOffer } {
   return {
     kind: 'status',
@@ -132,9 +132,9 @@ export function signInOfferReply(
   source: OfferSource,
   /** The host's link to Orca Cloud (ConnectorCloudStatus); undefined without Orca Cloud. */
   status: string | undefined,
-  server?: OrcaSignInServer
+  server?: LoftSignInServer
 ): { offered: boolean; message: string } | null {
-  const signedOut = orcaCloudNeedsSignIn(status)
+  const signedOut = loftCloudNeedsSignIn(status)
   if (source === 'google' || (source !== 'webhook' && !(signedOut && connected(bot, source)))) {
     return null
   }

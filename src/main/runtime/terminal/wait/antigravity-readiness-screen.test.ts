@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
-import { OrcaRuntimeService } from '../../loft-runtime'
+import { LoftRuntimeService } from '../../loft-runtime'
 import { AGENT_PROMPT_BRACKETED_PASTE_END } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import { EMPTY_TAIL_LINE_RING, EMPTY_TRANSCRIPT_LINE_RING } from '../output/tail/terminal-line-ring'
 import { visibleNonBlankTerminalLines } from '../output/tail/terminal-tail-read'
@@ -607,7 +607,7 @@ describe('Antigravity TUI readiness (issue #54349)', () => {
   })
 })
 
-class WindowsAntigravityRuntime extends OrcaRuntimeService {
+class WindowsAntigravityRuntime extends LoftRuntimeService {
   protected override getPtyWriteHostPlatform(): NodeJS.Platform {
     return 'win32'
   }

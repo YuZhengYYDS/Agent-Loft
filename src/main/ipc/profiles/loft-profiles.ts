@@ -1,27 +1,27 @@
 import { ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
-  OrcaCloudSignInProgress,
-  OrcaProfileAuthStatus,
-  OrcaProfileListResult
+  LoftCloudSignInProgress,
+  LoftProfileAuthStatus,
+  LoftProfileListResult
 } from '../../../shared/loft-profiles/loft-profiles'
-import { getOrcaProfileListState } from '../../loft-profiles/profile-index-store'
+import { getLoftProfileListState } from '../../loft-profiles/profile-index-store'
 import { isMultiProfileUiEnabled } from '../../loft-profiles/profile-ui-scope'
-import type { OrcaAccountService } from '../../loft-profiles/loft-account-service'
-import { onOrcaCloudSessionInvalidated } from '../../loft-profiles/cloud-session/profile-cloud-session-invalidation'
+import type { LoftAccountService } from '../../loft-profiles/loft-account-service'
+import { onLoftCloudSessionInvalidated } from '../../loft-profiles/cloud-session/profile-cloud-session-invalidation'
 import {
-  broadcastOrcaProfileAuthStatusChanged,
-  broadcastOrcaProfileSignInProgressChanged,
+  broadcastLoftProfileAuthStatusChanged,
+  broadcastLoftProfileSignInProgressChanged,
   broadcastTeamPolicyChanges
 } from './loft-profile-auth-status-broadcast'
 import {
-  getOrcaCloudSignInProgress,
-  onOrcaCloudSignInProgressChanged
+  getLoftCloudSignInProgress,
+  onLoftCloudSignInProgressChanged
 } from '../../loft-profiles/cloud-auth/profile-cloud-sign-in-progress'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
-import type { RegisterOrcaProfileHandlersOptions } from './loft-profile-action-handlers'
+import type { RegisterLoftProfileHandlersOptions } from './loft-profile-action-handlers'
 
-const ORCA_PROFILE_ACTION_IPC_CHANNELS = [
+const LOFT_PROFILE_ACTION_IPC_CHANNELS = [
   'orcaProfiles:createLocal',
   'orcaProfiles:switch',
   'orcaProfiles:transferProject',
@@ -35,42 +35,42 @@ const ORCA_PROFILE_ACTION_IPC_CHANNELS = [
   'orcaProfiles:openCloudConsole'
 ] as const
 
-const ORCA_PROFILE_ACCOUNT_DELETION_IPC_CHANNELS = [
+const LOFT_PROFILE_ACCOUNT_DELETION_IPC_CHANNELS = [
   'orcaProfiles:accountDeletionPreview',
   'orcaProfiles:accountDeletionStart'
 ] as const
 
-export function registerOrcaProfileHandlers(
+export function registerLoftProfileHandlers(
   store: Store,
-  orcaAccount: OrcaAccountService,
-  options: RegisterOrcaProfileHandlersOptions = {}
+  loftAccount: LoftAccountService,
+  options: RegisterLoftProfileHandlersOptions = {}
 ): void {
-  ipcMain.handle('orcaProfiles:list', (): OrcaProfileListResult => ({
-    ...getOrcaProfileListState(),
+  ipcMain.handle('orcaProfiles:list', (): LoftProfileListResult => ({
+    ...getLoftProfileListState(),
     multiProfileUi: isMultiProfileUiEnabled()
   }))
 
-  ipcMain.handle('orcaProfiles:authStatus', (): OrcaProfileAuthStatus =>
-    orcaAccount.getAuthStatus()
+  ipcMain.handle('orcaProfiles:authStatus', (): LoftProfileAuthStatus =>
+    loftAccount.getAuthStatus()
   )
 
-  ipcMain.handle('orcaProfiles:signInProgress', (): OrcaCloudSignInProgress | null =>
-    getOrcaCloudSignInProgress()
+  ipcMain.handle('orcaProfiles:signInProgress', (): LoftCloudSignInProgress | null =>
+    getLoftCloudSignInProgress()
   )
 
   // Push background invalidation; re-entering onAuthMutation would loop into the relay coordinator that just failed.
-  onOrcaCloudSessionInvalidated(broadcastOrcaProfileAuthStatusChanged)
+  onLoftCloudSessionInvalidated(broadcastLoftProfileAuthStatusChanged)
   broadcastTeamPolicyChanges()
-  onOrcaCloudSignInProgressChanged(broadcastOrcaProfileSignInProgressChanged)
+  onLoftCloudSignInProgressChanged(broadcastLoftProfileSignInProgressChanged)
 
-  registerLazyIpcHandleGroup(ORCA_PROFILE_ACTION_IPC_CHANNELS, async (ipc) => {
-    const { registerOrcaProfileActionHandlers } = await import('./loft-profile-action-handlers')
-    registerOrcaProfileActionHandlers(store, orcaAccount, options, ipc)
+  registerLazyIpcHandleGroup(LOFT_PROFILE_ACTION_IPC_CHANNELS, async (ipc) => {
+    const { registerLoftProfileActionHandlers } = await import('./loft-profile-action-handlers')
+    registerLoftProfileActionHandlers(store, loftAccount, options, ipc)
   })
 
-  registerLazyIpcHandleGroup(ORCA_PROFILE_ACCOUNT_DELETION_IPC_CHANNELS, async (ipc) => {
-    const { registerOrcaProfileAccountDeletionHandlers } =
+  registerLazyIpcHandleGroup(LOFT_PROFILE_ACCOUNT_DELETION_IPC_CHANNELS, async (ipc) => {
+    const { registerLoftProfileAccountDeletionHandlers } =
       await import('./loft-profile-account-deletion-handlers')
-    registerOrcaProfileAccountDeletionHandlers(orcaAccount, ipc)
+    registerLoftProfileAccountDeletionHandlers(loftAccount, ipc)
   })
 }

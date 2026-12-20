@@ -71,7 +71,7 @@ const salvaged = lazyZodSchema(() => z.unknown().optional())
 const sender = lazyZodSchema(() =>
   z.object({
     party: z
-      .object({ address: salvaged, terminalHandle: salvaged, orcaSessionId: salvaged })
+      .object({ address: salvaged, terminalHandle: salvaged, loftSessionId: salvaged })
       .nullable()
       .optional(),
     name: salvaged,
@@ -148,7 +148,7 @@ const block = lazyZodSchema(() =>
       failure: storedFailureFact.optional(),
       liveRetryShown: z.literal(true).optional(),
       ciResultAt: z.number().optional(),
-      orcaStop: z.object({ cause: z.string(), turnItemId: text }).optional(),
+      loftStop: z.object({ cause: z.string(), turnItemId: text }).optional(),
       usageLimitTurnItemId: text,
       ...botSchema.storedBotStatusNotes,
       automationResultCleared: z.literal(true).optional(),

@@ -73,7 +73,7 @@ function sourceFiles(): string[] {
   )
 }
 
-function bareOrcaPatterns(): RegExp[] {
+function bareLoftPatterns(): RegExp[] {
   const commands = [...new Set(COMMAND_SPECS.map((spec) => spec.path[0]))].join('|')
   // A quote opening a string right after code punctuation, e.g. launchCmd: 'orca claude-teams'.
   const opener = String.raw`(?:^\s*|(?:[=(:,\[?{]|\breturn|=>|\?\?|\|\|)\s*)`
@@ -89,8 +89,8 @@ function bareOrcaPatterns(): RegExp[] {
 }
 
 /** File → the lines that start a command with bare orca, one entry per use. */
-function bareOrcaUses(): Map<string, string[]> {
-  const patterns = bareOrcaPatterns()
+function bareLoftUses(): Map<string, string[]> {
+  const patterns = bareLoftPatterns()
   const found = new Map<string, string[]>()
   for (const file of sourceFiles()) {
     const lines = readFileSync(path.join(ROOT, file), 'utf8').split('\n')
@@ -114,7 +114,7 @@ function bareOrcaUses(): Map<string, string[]> {
 
 describe('bare orca command literals', () => {
   it('builds commands with the platform CLI name instead of bare orca', () => {
-    const found = bareOrcaUses()
+    const found = bareLoftUses()
     const unexpected = [...found].flatMap(([file, uses]) => uses.slice(KEPT[file]?.[0] ?? 0))
     expect(unexpected).toEqual([])
     const stale = Object.entries(KEPT)

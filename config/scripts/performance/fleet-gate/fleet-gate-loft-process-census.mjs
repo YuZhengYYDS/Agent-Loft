@@ -69,7 +69,7 @@ export class CensusUnsure extends Error {}
  * error on a counted process (same pid and start time), or a counted process still running but no longer
  * matched (CensusUnsure).
  */
-export class LinuxOrcaCensus {
+export class LinuxLoftCensus {
   constructor(proc = linuxProc) {
     this.proc = proc
     this.known = new Map()

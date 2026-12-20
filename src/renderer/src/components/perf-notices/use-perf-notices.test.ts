@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
+import type { OldLoftChatsPreview } from '../../../../shared/workspace-cleanup/old-loft-chats'
 
 const { show, call } = vi.hoisted(() => ({ show: vi.fn(), call: vi.fn() }))
 vi.mock('@/store/index', () => ({
@@ -21,7 +21,7 @@ vi.mock('./perf-notice-toast', () => ({ showPerfNotice: show }))
 it('delivers the completed measurement after focus returns without measuring again', async () => {
   vi.useFakeTimers()
   const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(true)
-  const preview = Promise.withResolvers<OldOrcaChatsPreview>()
+  const preview = Promise.withResolvers<OldLoftChatsPreview>()
   call.mockImplementation((_target, method) =>
     method === 'workspaceCleanup.orcaChatHistoryDiskUsage'
       ? Promise.resolve({ bytes: 8_000_000_000 })
@@ -65,7 +65,7 @@ it('re-measures when a retained preview expires before focus returns', async () 
   show.mockClear()
   call.mockReset()
   const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(true)
-  const first = Promise.withResolvers<OldOrcaChatsPreview>()
+  const first = Promise.withResolvers<OldLoftChatsPreview>()
   const second = {
     previewId: 'preview-2',
     bytes: 6_000_000_000,

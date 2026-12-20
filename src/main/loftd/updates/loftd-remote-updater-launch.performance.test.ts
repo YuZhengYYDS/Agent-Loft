@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resetRemoteServerUpdaterForTests } from '../../runtime/hosts/management/remote-server-updater'
-import { configureOrcadRemoteUpdaterForLaunch } from './loftd-remote-updater-eligibility'
+import { configureLoftdRemoteUpdaterForLaunch } from './loftd-remote-updater-eligibility'
 
 const counts = vi.hoisted(() => ({ updaterLoads: 0, fileCalls: 0 }))
 
 // The module that pulls in release lookup, archive staging, install and collection.
 vi.mock('./loftd-remote-updater', () => {
   counts.updaterLoads += 1
-  return { configureOrcadRemoteUpdater: async () => {} }
+  return { configureLoftdRemoteUpdater: async () => {} }
 })
 
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -87,7 +87,7 @@ describe('updater load at launch', () => {
     counts.fileCalls = 0
 
     await expect(
-      configureOrcadRemoteUpdaterForLaunch({ ...SUPERVISED_LINUX, ...launch }, node)
+      configureLoftdRemoteUpdaterForLaunch({ ...SUPERVISED_LINUX, ...launch }, node)
     ).resolves.toBe(false)
 
     expect(counts.updaterLoads).toBe(0)
@@ -99,10 +99,10 @@ describe('updater load at launch', () => {
     const node = installedPackage('node 24.1.0')
     counts.updaterLoads = 0
 
-    await expect(configureOrcadRemoteUpdaterForLaunch(SUPERVISED_LINUX, bun)).resolves.toBe(false)
+    await expect(configureLoftdRemoteUpdaterForLaunch(SUPERVISED_LINUX, bun)).resolves.toBe(false)
     expect(counts.updaterLoads).toBe(0)
 
-    await expect(configureOrcadRemoteUpdaterForLaunch(SUPERVISED_LINUX, node)).resolves.toBe(true)
+    await expect(configureLoftdRemoteUpdaterForLaunch(SUPERVISED_LINUX, node)).resolves.toBe(true)
     expect(counts.updaterLoads).toBe(1)
   })
 })

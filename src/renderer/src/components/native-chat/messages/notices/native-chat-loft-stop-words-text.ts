@@ -1,11 +1,11 @@
 import { translate } from '@/i18n/i18n'
 import {
-  NATIVE_CHAT_ORCA_STOP_COPY as COPY,
-  type NativeChatOrcaStopCopyId,
-  type NativeChatOrcaStopSay
+  NATIVE_CHAT_LOFT_STOP_COPY as COPY,
+  type NativeChatLoftStopCopyId,
+  type NativeChatLoftStopSay
 } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-loft-stop-words'
 
-const PIECES: Record<NativeChatOrcaStopCopyId, (machine: string | undefined) => string> = {
+const PIECES: Record<NativeChatLoftStopCopyId, (machine: string | undefined) => string> = {
   update: (machine) =>
     translate('components.native-chat.notices.orcaStopUpdate', COPY.update, { machine }),
   quit: (machine) =>
@@ -24,5 +24,5 @@ const PIECES: Record<NativeChatOrcaStopCopyId, (machine: string | undefined) => 
     translate('components.native-chat.notices.orcaStopUnnamedServer', COPY.unnamedServer)
 }
 
-export const sayNativeChatOrcaStopTranslated: NativeChatOrcaStopSay = (id, machine) =>
+export const sayNativeChatLoftStopTranslated: NativeChatLoftStopSay = (id, machine) =>
   PIECES[id](machine)

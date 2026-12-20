@@ -4,7 +4,7 @@ import type {
   TerminalPreviewConnectResult,
   TerminalPreviewSnapshot
 } from '../../../shared/terminal/replay/terminal-preview'
-import type { OrcaRuntimeService } from '../../runtime/loft-runtime'
+import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import { senderIs } from '../../window/app-window-registry'
 import { isFullTrustUIRenderer } from '../ui'
 import { abortWhenRendererGone } from '../renderer-requests/renderer-lifetime-abort'
@@ -25,7 +25,7 @@ function isTerminalPreviewRenderer(sender: WebContents): boolean {
 }
 /** Pop-out terminal transport with an atomic snapshot/live boundary. */
 export function registerTerminalPreviewHandlers(
-  runtime: OrcaRuntimeService,
+  runtime: LoftRuntimeService,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   if (ipc === ipcMain) {

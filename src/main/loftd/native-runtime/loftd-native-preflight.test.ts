@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ORCAD_EXIT_CONFIGURATION } from '../serve-startup/loftd-configuration-exit'
 import {
-  evaluateOrcadNativePreflightReport,
-  runOrcadNativePreflightVerdict
+  evaluateLoftdNativePreflightReport,
+  runLoftdNativePreflightVerdict
 } from './loftd-native-preflight'
 import type { NodePtyPreconditionVerdict } from './node-pty-precondition'
 import { setRuntimeTerminalUnavailableCause } from '../../runtime/terminal/launch/native-terminal-availability'
@@ -18,7 +18,7 @@ const stubAbi = {
 describe('evaluateOrcadNativePreflightReport', () => {
   it('returns ok when a verified Rust PTY host binary passes its readiness probe', async () => {
     const checkNodePty = vi.fn()
-    const report = await evaluateOrcadNativePreflightReport({
+    const report = await evaluateLoftdNativePreflightReport({
       probeRustPtyHost: async () => 'ready',
       isBunStandalone: () => true,
       checkNodePty
@@ -29,7 +29,7 @@ describe('evaluateOrcadNativePreflightReport', () => {
 
   it('reports blocked under Bun standalone when no Rust PTY host binary passes the probe', async () => {
     const checkNodePty = vi.fn()
-    const report = await evaluateOrcadNativePreflightReport({
+    const report = await evaluateLoftdNativePreflightReport({
       probeRustPtyHost: async () => 'unavailable',
       isBunStandalone: () => true,
       checkNodePty
@@ -43,7 +43,7 @@ describe('evaluateOrcadNativePreflightReport', () => {
   })
 
   it('reports unverifiable, not blocked, under Bun standalone when the probe never answered', async () => {
-    const report = await evaluateOrcadNativePreflightReport({
+    const report = await evaluateLoftdNativePreflightReport({
       probeRustPtyHost: async () => 'unanswered',
       isBunStandalone: () => true
     })
@@ -62,7 +62,7 @@ describe('evaluateOrcadNativePreflightReport', () => {
       reason: 'load_failed'
     }
     const checkNodePty = vi.fn(() => fallbackVerdict)
-    const report = await evaluateOrcadNativePreflightReport({
+    const report = await evaluateLoftdNativePreflightReport({
       probeRustPtyHost: async () => 'unavailable',
       isBunStandalone: () => false,
       checkNodePty
@@ -90,7 +90,7 @@ describe('runOrcadNativePreflightVerdict on Bun standalone', () => {
       throw new Error(`exit:${code}`)
     })
     expect(() =>
-      runOrcadNativePreflightVerdict({
+      runLoftdNativePreflightVerdict({
         qualified: false,
         bunStandalone: true,
         check,
@@ -107,7 +107,7 @@ describe('runOrcadNativePreflightVerdict on Bun standalone', () => {
       throw new Error(`exit:${code}`)
     })
     expect(
-      runOrcadNativePreflightVerdict({
+      runLoftdNativePreflightVerdict({
         qualified: false,
         bunStandalone: true,
         rustPtyHost: 'unanswered',

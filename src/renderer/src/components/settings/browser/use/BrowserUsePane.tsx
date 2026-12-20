@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { useShallow } from '@/store/shallow'
-import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
+import { LOFT_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import { BROWSER_USE_ENABLED_STORAGE_KEY } from '@/lib/browser/browser-use-setup-state'
 import {
   GLOBAL_AGENT_SKILL_SOURCE_KINDS,
@@ -11,8 +11,8 @@ import { cn } from '@/lib/class-names'
 import { useAppStore } from '../../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import '../../../../../../shared/loft-profiles/constants'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/loft-profiles/loft-cloud-team-policy'
-import { useOrcaTeamFeatureBlocked } from '@/lib/loft-team-policy'
+import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/loft-profiles/loft-cloud-team-policy'
+import { useLoftTeamFeatureBlocked } from '@/lib/loft-team-policy'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { BROWSER_FAMILY_LABELS } from '../../../../../../shared/browser/browser-family-labels'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'
@@ -46,7 +46,7 @@ type BrowserUseSetupProps = {
 
 export function BrowserUseSetup(props: BrowserUseSetupProps): React.JSX.Element {
   const t = useTranslate()
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  const blocked = useLoftTeamFeatureBlocked(LOFT_CLOUD_TEAM_POLICY_FLAGS.browserUse)
   if (blocked) {
     return (
       <div id={BROWSER_USE_SETTINGS_TARGET_ID}>
@@ -66,7 +66,7 @@ function BrowserUseSetupContent({
   onOpenComputerUse
 }: BrowserUseSetupProps): React.JSX.Element {
   const t = useTranslate()
-  const computerUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
+  const computerUseBlocked = useLoftTeamFeatureBlocked(LOFT_CLOUD_TEAM_POLICY_FLAGS.computerUse)
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const browserSessionProfiles = useAppStoreKey('browserSessionProfiles')
   const fetchBrowserSessionProfiles = appStoreActions.fetchBrowserSessionProfiles
@@ -129,7 +129,7 @@ function BrowserUseSetupContent({
     loading: skillLoading,
     error: skillError,
     refresh: refreshSkill
-  } = useInstalledAgentSkill(ORCA_CLI_SKILL_NAME, {
+  } = useInstalledAgentSkill(LOFT_CLI_SKILL_NAME, {
     enabled: browserUseEnabled,
     runtimeTarget: skillRuntime.discoveryRuntimeTarget,
     discoveryTarget: skillRuntime.discoveryTarget,

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import type { McpServer } from '../acp/generated/acp-protocol.generated'
 import { hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { thisAppOrcaCliLauncher } from '../cli/launchers/this-app-orca-cli-launcher'
+import { thisAppLoftCliLauncher } from '../cli/launchers/this-app-orca-cli-launcher'
 import { cmdShimArgument } from '../bots/bot-tools-claude'
 import { relayToolPath } from '../bots/tool-relay/bot-tool-relay-grants'
 import { isStdioMcpServer } from '../acp/launch/acp-mcp-server'
@@ -155,7 +155,7 @@ export async function wrapAntigravityAcpMcpServers(
   }
   let launcher = options.launcher
   if (launcher === undefined) {
-    const candidate = hasAppEnvironment() ? thisAppOrcaCliLauncher(dataDirectory) : null
+    const candidate = hasAppEnvironment() ? thisAppLoftCliLauncher(dataDirectory) : null
     launcher =
       candidate &&
       (await access(candidate).then(

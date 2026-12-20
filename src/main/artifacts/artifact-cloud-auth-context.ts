@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { ensureActiveOrcaProfile } from '../loft-profiles/profile-index-store'
-import type { ActiveOrcaProfileState } from '../loft-profiles/profile-index-store'
+import { ensureActiveLoftProfile } from '../loft-profiles/profile-index-store'
+import type { ActiveLoftProfileState } from '../loft-profiles/profile-index-store'
 import {
   readCloudSession,
   takeCloudSessionTicket
@@ -52,7 +52,7 @@ function tokenFingerprint(token: string): string {
 }
 
 function authContext(
-  active: ActiveOrcaProfileState,
+  active: ActiveLoftProfileState,
   scope: ArtifactShareScope,
   userDataPath: string,
   allowance: ArtifactRateLimitAllowance,
@@ -62,7 +62,7 @@ function authContext(
   // Sign-in and sign-out advance this before any network wait; token rotation does not.
   const sessionGeneration = takeCloudSessionTicket(active.profile.id, userDataPath).generation
   const assertCurrent = (): void => {
-    const current = ensureActiveOrcaProfile(userDataPath)
+    const current = ensureActiveLoftProfile(userDataPath)
     const cloudCurrent =
       !expectedCloud ||
       (current.profile.cloud?.userId === expectedCloud.userId &&
@@ -109,7 +109,7 @@ function authContext(
 }
 
 export function storedSessionAuthContext(
-  active: ActiveOrcaProfileState,
+  active: ActiveLoftProfileState,
   apiOrigin: string,
   userDataPath: string,
   allowance: ArtifactRateLimitAllowance
@@ -136,7 +136,7 @@ export function storedSessionAuthContext(
 }
 
 export function explicitTokenAuthContext(
-  active: ActiveOrcaProfileState,
+  active: ActiveLoftProfileState,
   apiOrigin: string,
   token: string,
   userDataPath: string,

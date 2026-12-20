@@ -21,15 +21,15 @@ import { gunzipSync, gzipSync, zstdCompressSync } from 'node:zlib'
 import { create as createTar, Header, Pax } from 'tar'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  cleanupStaleOrcadStagingDirs,
-  downloadAndExtractOrcadRelease
+  cleanupStaleLoftdStagingDirs,
+  downloadAndExtractLoftdRelease
 } from './loftd-release-archive'
 import {
   fetchWithVerifiedRedirects,
-  ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV,
-  parseOrcadSha256Sums,
-  resolveOrcadReleaseBaseUrl,
-  resolveOrcadReleaseTarget
+  LOFTD_UPDATE_RELEASE_BASE_URL_TEST_ENV,
+  parseLoftdSha256Sums,
+  resolveLoftdReleaseBaseUrl,
+  resolveLoftdReleaseTarget
 } from './loftd-release-source'
 import { streamAndHashDownload } from './loftd-release-stream'
 
@@ -101,7 +101,7 @@ async function stageFixture(bytes: Buffer, arch: 'x64' | 'arm64' = 'x64') {
   return {
     remoteRoot,
     stage: (options: { sha256?: string; version?: string; signal?: AbortSignal } = {}) =>
-      downloadAndExtractOrcadRelease({
+      downloadAndExtractLoftdRelease({
         userDataPath,
         baseUrlOverride,
         release: {
@@ -138,7 +138,7 @@ describe.skipIf(process.platform === 'win32')('orcad release archive', () => {
       if (extracted.runtime !== 'node') {
         throw new Error('expected node release')
       }
-      expect(await readFile(join(extracted.orcadDir, 'p'.repeat(120)), 'utf8')).toBe('pax')
+      expect(await readFile(join(extracted.loftdDir, 'p'.repeat(120)), 'utf8')).toBe('pax')
       expect(await readFile(extracted.bundledNodeExecutablePath, 'utf8')).toBe('hello')
       expect((await stat(extracted.bundledNodeExecutablePath)).mode & 0o111).toBe(0o111)
       expect((await stat(extracted.stagingDir)).mode & 0o777).toBe(0o700)
@@ -172,7 +172,7 @@ describe.skipIf(process.platform === 'win32')('orcad release archive', () => {
     })
     try {
       const extracted = await fixture.stage()
-      const path = join(extracted.orcadDir, 'large.bin')
+      const path = join(extracted.loftdDir, 'large.bin')
       expect((await stat(path)).size).toBe(payload.length)
       expect((await readFile(path)).equals(payload)).toBe(true)
     } finally {
@@ -319,7 +319,7 @@ describe.skipIf(process.platform === 'win32')('orcad release archive', () => {
     const remoteRoot = join(userDataPath, '.orca-remote')
     await mkdir(join(remoteRoot, '.staging-orphan-old'), { recursive: true })
     await mkdir(join(remoteRoot, 'orcad-0.1.0+abcdef123456'))
-    await cleanupStaleOrcadStagingDirs(userDataPath)
+    await cleanupStaleLoftdStagingDirs(userDataPath)
     expect(await readdir(remoteRoot)).toEqual(['orcad-0.1.0+abcdef123456'])
   })
 })
@@ -342,9 +342,9 @@ describe('orcad release source', () => {
   it('requires the isolated profile even in test mode before honoring a fixture URL', async () => {
     vi.stubEnv('NODE_ENV', 'test')
     vi.stubEnv('ORCA_E2E_USER_DATA_DIR', undefined)
-    vi.stubEnv(ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV, 'http://127.0.0.1:8080/')
-    expect(resolveOrcadReleaseBaseUrl().baseUrl).toBe(publishedReleaseUrl)
-    expect(resolveOrcadReleaseBaseUrl('http://127.0.0.1:8081').baseUrl).toBe(publishedReleaseUrl)
+    vi.stubEnv(LOFTD_UPDATE_RELEASE_BASE_URL_TEST_ENV, 'http://127.0.0.1:8080/')
+    expect(resolveLoftdReleaseBaseUrl().baseUrl).toBe(publishedReleaseUrl)
+    expect(resolveLoftdReleaseBaseUrl('http://127.0.0.1:8081').baseUrl).toBe(publishedReleaseUrl)
     await expect(
       fetchWithVerifiedRedirects('http://127.0.0.1:8080/asset', {
         fixtureOrigin: 'http://127.0.0.1:8080',
@@ -353,11 +353,11 @@ describe('orcad release source', () => {
     ).rejects.toThrow(/isolated loopback fixture origin/)
 
     vi.stubEnv('ORCA_E2E_USER_DATA_DIR', await makeTempDir())
-    expect(resolveOrcadReleaseBaseUrl()).toEqual({
+    expect(resolveLoftdReleaseBaseUrl()).toEqual({
       baseUrl: 'http://127.0.0.1:8080',
       fixtureOrigin: 'http://127.0.0.1:8080'
     })
-    expect(() => resolveOrcadReleaseBaseUrl('https://example.com/releases')).toThrow(/loopback/)
+    expect(() => resolveLoftdReleaseBaseUrl('https://example.com/releases')).toThrow(/loopback/)
   })
 
   it.each([
@@ -414,7 +414,7 @@ describe('orcad release source', () => {
 
   it('selects the latest tag only from the configured release page', async () => {
     await expect(
-      resolveOrcadReleaseTarget({
+      resolveLoftdReleaseTarget({
         arch: 'x64',
         fetcher: async (url) =>
           String(url) === `${publishedReleaseUrl}/latest`
@@ -449,10 +449,10 @@ describe('orcad release source', () => {
   })
 
   it('parses GNU checksum records and refuses conflicting digests for the selected asset', () => {
-    expect(parseOrcadSha256Sums(`${digest.toUpperCase()} *./${asset}\n`, asset)).toBe(digest)
-    expect(parseOrcadSha256Sums(`${digest}  other.tar.gz\n`, asset)).toBeNull()
+    expect(parseLoftdSha256Sums(`${digest.toUpperCase()} *./${asset}\n`, asset)).toBe(digest)
+    expect(parseLoftdSha256Sums(`${digest}  other.tar.gz\n`, asset)).toBeNull()
     expect(() =>
-      parseOrcadSha256Sums(`${digest}  ${asset}\n${'b'.repeat(64)}  ${asset}\n`, asset)
+      parseLoftdSha256Sums(`${digest}  ${asset}\n${'b'.repeat(64)}  ${asset}\n`, asset)
     ).toThrow(/Conflicting SHA-256/)
   })
 
@@ -472,7 +472,7 @@ describe('orcad release source', () => {
       }
     })
     await expect(
-      resolveOrcadReleaseTarget({
+      resolveLoftdReleaseTarget({
         arch: 'x64',
         targetTag: 'v1.4.300',
         fetcher: async () => new Response(body)
@@ -507,7 +507,7 @@ describe('orcad release source', () => {
       }
     })
     const options = { arch: 'x64' as const, baseUrlOverride: baseUrl }
-    const pinned = await resolveOrcadReleaseTarget({ ...options, targetTag: 'v1.4.300-rc.1' })
+    const pinned = await resolveLoftdReleaseTarget({ ...options, targetTag: 'v1.4.300-rc.1' })
     expect(pinned).toEqual({
       available: true,
       release: {
@@ -530,20 +530,20 @@ describe('orcad release source', () => {
     expect(await readFile(archivePath, 'utf8')).toBe('hello')
 
     await expect(
-      resolveOrcadReleaseTarget({ ...options, arch: 'arm64', targetTag: 'v1.4.300-rc.1' })
+      resolveLoftdReleaseTarget({ ...options, arch: 'arm64', targetTag: 'v1.4.300-rc.1' })
     ).resolves.toMatchObject({
       available: true,
       release: { assetName: 'orca-server-linux-arm64.tar.gz', expectedSha256: 'd'.repeat(64) }
     })
 
-    await expect(resolveOrcadReleaseTarget(options)).resolves.toMatchObject({
+    await expect(resolveLoftdReleaseTarget(options)).resolves.toMatchObject({
       available: true,
       release: { tag: 'v1.4.299', expectedSha256: 'c'.repeat(64) }
     })
-    await expect(resolveOrcadReleaseTarget({ ...options, targetTag: 'v1.4.301' })).resolves.toEqual(
+    await expect(resolveLoftdReleaseTarget({ ...options, targetTag: 'v1.4.301' })).resolves.toEqual(
       { available: false, reason: 'not-published' }
     )
-    await expect(resolveOrcadReleaseTarget({ ...options, targetTag: '../evil' })).rejects.toThrow(
+    await expect(resolveLoftdReleaseTarget({ ...options, targetTag: '../evil' })).rejects.toThrow(
       /Invalid release tag/
     )
   })
@@ -561,7 +561,7 @@ describe('orcad release source', () => {
         blocked.resolve()
       })
       const host = new AbortController()
-      const resolution = resolveOrcadReleaseTarget({
+      const resolution = resolveLoftdReleaseTarget({
         arch: 'x64',
         baseUrlOverride: baseUrl,
         targetTag: phase === 'checksum body' ? 'v1.4.300' : undefined,

@@ -1,5 +1,5 @@
 import { queryWindowsProcessLinksFresh } from '../../providers/foreground/windows/process-rows'
-import { readOrcaChromiumProcessPids } from './loft-chromium-process-pids'
+import { readLoftChromiumProcessPids } from './loft-chromium-process-pids'
 
 /** `own` proves ancestry, not PTY identity: a recycled PID under another Orca child still qualifies. */
 export type WindowsTreeKillTarget = 'own' | 'absent' | 'foreign' | 'unknown'
@@ -17,7 +17,7 @@ export function classifyWindowsTreeKillTarget(
   rootPid: number,
   rows: readonly ProcessLink[],
   ownerPid: number,
-  ownChromiumPids: ReadonlySet<number> | null = readOrcaChromiumProcessPids()
+  ownChromiumPids: ReadonlySet<number> | null = readLoftChromiumProcessPids()
 ): WindowsTreeKillTarget {
   // Never let a corrupt root PID authorize killing Orca itself.
   if (!Number.isInteger(rootPid) || rootPid <= 0 || rootPid === ownerPid) {
@@ -115,6 +115,6 @@ export async function verifyWindowsTreeKillTarget(
     rootPid,
     rows,
     deps.ownerPid ?? process.pid,
-    deps.ownChromiumPids !== undefined ? deps.ownChromiumPids : readOrcaChromiumProcessPids()
+    deps.ownChromiumPids !== undefined ? deps.ownChromiumPids : readLoftChromiumProcessPids()
   )
 }

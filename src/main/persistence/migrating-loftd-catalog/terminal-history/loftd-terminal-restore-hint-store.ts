@@ -5,31 +5,31 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { durableWriteTempPath, writeFileDurableSync } from '../../../filesystem/durable-file-write'
 import {
-  MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS,
-  isOrcadMigrationTerminalRestoreHintCwd,
-  isOrcadMigrationTerminalRestoreHintPaneKey,
-  type OrcadMigrationTerminalRestoreHint
+  MAX_LOFTD_MIGRATION_TERMINAL_RESTORE_HINTS,
+  isLoftdMigrationTerminalRestoreHintCwd,
+  isLoftdMigrationTerminalRestoreHintPaneKey,
+  type LoftdMigrationTerminalRestoreHint
 } from '../../../../shared/loftd-migration/loftd-migration-terminal-restore-hints'
-import { ensureOrcadMigrationDirectory } from '../blob-transfer/loftd-migration-staged-file'
+import { ensureLoftdMigrationDirectory } from '../blob-transfer/loftd-migration-staged-file'
 
 const STORE_VERSION = 2
 const INSTALLED_DIRECTORY = 'installed'
 const STORE_FILE = 'terminal-restore-hints.json'
 // Bound retention for panes never reopened after migration.
-export const ORCAD_TERMINAL_RESTORE_HINT_TTL_MS = 30 * 24 * 60 * 60 * 1000
+export const LOFTD_TERMINAL_RESTORE_HINT_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const MAX_INSTALLED_MIGRATIONS = 256
 
-export type OrcadTerminalRestoreHintPlacement = OrcadMigrationTerminalRestoreHint & {
+export type LoftdTerminalRestoreHintPlacement = LoftdMigrationTerminalRestoreHint & {
   worktreeId: string
 }
 
-export type OrcadTerminalRestoreHintMigration = {
+export type LoftdTerminalRestoreHintMigration = {
   migrationKey: string
   migrationId: string
 }
 
-type InstalledTerminalRestoreHint = OrcadTerminalRestoreHintPlacement &
-  OrcadTerminalRestoreHintMigration & { installedAt: number }
+type InstalledTerminalRestoreHint = LoftdTerminalRestoreHintPlacement &
+  LoftdTerminalRestoreHintMigration & { installedAt: number }
 
 type TerminalRestoreHintStoreDocument = {
   version: typeof STORE_VERSION
@@ -45,8 +45,8 @@ const StoreDocumentSchema = lazyZodSchema(() =>
     version: z.literal(STORE_VERSION),
     hints: z.array(
       z.object({
-        paneKey: z.string().refine(isOrcadMigrationTerminalRestoreHintPaneKey),
-        cwd: z.string().refine(isOrcadMigrationTerminalRestoreHintCwd),
+        paneKey: z.string().refine(isLoftdMigrationTerminalRestoreHintPaneKey),
+        cwd: z.string().refine(isLoftdMigrationTerminalRestoreHintCwd),
         worktreeId: z.string().min(1),
         migrationKey: z.string().regex(MIGRATION_KEY),
         migrationId: z.string().min(1),
@@ -57,7 +57,7 @@ const StoreDocumentSchema = lazyZodSchema(() =>
   })
 )
 
-export class OrcadTerminalRestoreHintStore {
+export class LoftdTerminalRestoreHintStore {
   private readonly directory: string
   private readonly path: string
   private document: TerminalRestoreHintStoreDocument | null = null
@@ -72,8 +72,8 @@ export class OrcadTerminalRestoreHintStore {
   }
 
   install(
-    migration: OrcadTerminalRestoreHintMigration,
-    hints: readonly OrcadTerminalRestoreHintPlacement[],
+    migration: LoftdTerminalRestoreHintMigration,
+    hints: readonly LoftdTerminalRestoreHintPlacement[],
     now: number
   ): void {
     const current = this.load()
@@ -95,7 +95,7 @@ export class OrcadTerminalRestoreHintStore {
     this.write(
       {
         version: STORE_VERSION,
-        hints: merged.slice(-MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS),
+        hints: merged.slice(-MAX_LOFTD_MIGRATION_TERMINAL_RESTORE_HINTS),
         installedMigrationKeys: [...current.installedMigrationKeys, migration.migrationKey].slice(
           -MAX_INSTALLED_MIGRATIONS
         )
@@ -110,7 +110,7 @@ export class OrcadTerminalRestoreHintStore {
     if (!hint || hint.worktreeId !== worktreeId) {
       return null
     }
-    return now - hint.installedAt > ORCAD_TERMINAL_RESTORE_HINT_TTL_MS ? null : hint.cwd
+    return now - hint.installedAt > LOFTD_TERMINAL_RESTORE_HINT_TTL_MS ? null : hint.cwd
   }
 
   /** Durably consume regardless of the hint's worktree. */
@@ -134,10 +134,10 @@ export class OrcadTerminalRestoreHintStore {
     const document = {
       ...next,
       hints: next.hints.filter(
-        (hint) => now - hint.installedAt <= ORCAD_TERMINAL_RESTORE_HINT_TTL_MS
+        (hint) => now - hint.installedAt <= LOFTD_TERMINAL_RESTORE_HINT_TTL_MS
       )
     }
-    ensureOrcadMigrationDirectory(this.directory)
+    ensureLoftdMigrationDirectory(this.directory)
     writeFileDurableSync(
       durableWriteTempPath(this.path),
       this.path,
@@ -157,8 +157,8 @@ export class OrcadTerminalRestoreHintStore {
 }
 
 /** Project removal is best-effort; any later migration supplies fresh hints. */
-export function dropOrcadTerminalRestoreHintsForWorktrees(
-  store: OrcadTerminalRestoreHintStore,
+export function dropLoftdTerminalRestoreHintsForWorktrees(
+  store: LoftdTerminalRestoreHintStore,
   matchesWorktreeId: (worktreeId: string) => boolean
 ): void {
   try {

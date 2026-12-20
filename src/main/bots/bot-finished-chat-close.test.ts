@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Automation } from '../../shared/automations/automation-definition'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionId
+  formatLoftSessionAddress,
+  type LoftSessionId
 } from '../../shared/agent-session/identity/loft-session-address'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
@@ -78,7 +78,7 @@ describe('closeFinishedBotChat', () => {
     rig = db = itemsStore = tmpDir = undefined
   })
 
-  async function setup(sessionId: OrcaSessionId = TASK_CHAT, now?: () => number) {
+  async function setup(sessionId: LoftSessionId = TASK_CHAT, now?: () => number) {
     tmpDir = mkdtempSync(join(tmpdir(), 'orca-finished-chat-'))
     const d = (db = new OrchestrationDb(join(tmpDir, 'orchestration.db')))
     const store = (itemsStore = BotItemsStore.open(join(tmpDir, 'bot-items.sqlite')))
@@ -205,7 +205,7 @@ describe('closeFinishedBotChat', () => {
   }
 
   const expectTabPlace = (
-    id: OrcaSessionId,
+    id: LoftSessionId,
     place: ReturnType<ReturnType<typeof sessionTabPlaceCheck>>
   ) => expect(sessionTabPlaceCheck(readAgentSessionRecordStore()!)(id)).toBe(place)
 
@@ -442,7 +442,7 @@ describe('closeFinishedBotChat', () => {
     d.db.prepare("UPDATE tasks SET status = 'completed' WHERE run_id = ?").run(run.id)
 
     // 7b. Unread direct mail addressed to the chat -> stays open.
-    const chatAddr = formatOrcaSessionAddress(TASK_CHAT)
+    const chatAddr = formatLoftSessionAddress(TASK_CHAT)
     d.insertMessage({
       id: 'msg-direct-unread',
       from: 'owner',
@@ -846,7 +846,7 @@ describe('closeFinishedBotChat', () => {
     r: QueuedMessageTestRig,
     store: BotItemsStore,
     botId: string,
-    chats: readonly OrcaSessionId[],
+    chats: readonly LoftSessionId[],
     closedAt?: number
   ) => {
     for (const chat of chats) {

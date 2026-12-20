@@ -12,7 +12,7 @@ import {
 } from '../../../../../shared/browser/navigation/browser-url'
 import type { BrowserLoadError } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import '../../../../../shared/loft-profiles/constants'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
+import { LOFT_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
 import { BROWSER_GUEST_RECOVERY_ERROR_CODE } from '../host-guest/recovery/browser-page-guest-recovery'
 import {
   getBrowserDisplayTitle,
@@ -82,14 +82,14 @@ export function navigateBrowserPageToUrl({
     recoveryNavigationValidationRef.current = recoveryLoadError
       ? { committed: false, started: false, targetUrl: normalizedBrowserModelUrl }
       : null
-    if (webview.dataset.orcaAttachWaiting) {
+    if (webview.dataset.loftAttachWaiting) {
       queueKagiPrivateInitialNavigation(browserTabId, targetUrl)
-      webview.dataset.orcaAttachRequestedUrl = normalizedBrowserModelUrl
+      webview.dataset.loftAttachRequestedUrl = normalizedBrowserModelUrl
     }
     issueBrowserGuestNavigation(webview, () => {
       webview.src = targetUrl
     })
-    if (targetUrl !== ORCA_BROWSER_BLANK_URL) {
+    if (targetUrl !== LOFT_BROWSER_BLANK_URL) {
       focusWebviewNow()
     }
   }

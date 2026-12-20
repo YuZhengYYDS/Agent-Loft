@@ -5,7 +5,7 @@ import { utilityProcess, type MessagePortMain, type UtilityProcess } from 'elect
 import type { CrashReportBreadcrumbData } from '../../shared/crash-reporting/crash-reporting'
 import { resolveDesktopBunAotRuntimePath } from '../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../shared/runtime/loftd-internal-child'
+import { buildLoftInternalChildArgs } from '../../shared/runtime/loftd-internal-child'
 import { createBackendParentIpcBridge } from '../backend/backend-ipc-port'
 import { withInheritedWorkerCompileCacheEnv } from '../worker-threads/worker-compile-cache-env'
 import type { HostedWorker } from './hosted-worker'
@@ -98,7 +98,7 @@ export function spawnUtilityWorkerHostProcess(
     const bridge = createBackendParentIpcBridge(
       spawnProcess({
         program: desktopAotRuntime,
-        args: buildOrcaInternalChildArgs('utility-worker-host-entry'),
+        args: buildLoftInternalChildArgs('utility-worker-host-entry'),
         cwd: dirname(desktopAotRuntime),
         stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
         env
