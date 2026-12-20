@@ -31,11 +31,14 @@ import {
 import { MIGRATION_RECORD_FILE } from './migration-runner'
 import { moveLegacyServerDataRoot, settleLegacyHostFolders } from './server-data-root-steps'
 import { profileStateRoot } from '../bots/profile-state-root'
+import { legacyLoftdSecretStateFileName } from '../loftd/credentials/loftd-secret-key-record'
 import { legacyInstallRootFor, retireLegacyInstallRoot } from './server-install-root-retire'
 
 const homes: string[] = []
 const KEY = 'abcdef12'
 const notLive = { processIsAlive: () => false }
+// The key record a 1.7.x server on a shared home wrote; 1.8.0 adopts it from the profile state root.
+const KEY_RECORD = legacyLoftdSecretStateFileName('machine-a')
 
 function home(): string {
   const dir = mkdtempSync(join(tmpdir(), 'loft-host-root-'))
@@ -123,7 +126,7 @@ describe('moveLegacyServerDataRoot', () => {
     const h = home()
     const old = join(h, `${LEGACY_MACHINE_DIR_PREFIX}${KEY}`)
     write(join(old, 'state.json'), 'state')
-    write(join(h, LEGACY_DOT_DIR, 'secret-key.json'), 'key')
+    write(join(h, LEGACY_DOT_DIR, KEY_RECORD), 'key')
     const root = join(h, `${LOFT_MACHINE_DIR_PREFIX}${KEY}`)
     const machineHome = join(h, LOFT_HOST_INSTALL_NAMES.remoteDir, 'hosts', KEY)
     const slot = join(machineHome, LOFT_HOST_INSTALL_NAMES.remoteDir, 'slot')
@@ -134,13 +137,13 @@ describe('moveLegacyServerDataRoot', () => {
     expect(readFileSync(old, 'utf8')).toContain(root)
     expect(lstatSync(join(h, LEGACY_DOT_DIR)).isFile()).toBe(true)
     const stateRoot = profileStateRoot({ userData: root, appData: join(h, 'app'), home: h })
-    expect(readFileSync(join(stateRoot, 'secret-key.json'), 'utf8')).toBe('key')
+    expect(readFileSync(join(stateRoot, KEY_RECORD), 'utf8')).toBe('key')
   })
 
   it('leaves the shared profile state while this machine still runs a 1.7.x install', () => {
     const h = home()
     write(join(h, `${LEGACY_MACHINE_DIR_PREFIX}${KEY}`, 'state.json'), 'state')
-    write(join(h, LEGACY_DOT_DIR, 'secret-key.json'), 'key')
+    write(join(h, LEGACY_DOT_DIR, KEY_RECORD), 'key')
     const slot = join(
       h,
       LOFT_HOST_INSTALL_NAMES.remoteDir,
@@ -154,7 +157,7 @@ describe('moveLegacyServerDataRoot', () => {
     expect(() =>
       settleLegacyHostFolders(join(h, `${LOFT_MACHINE_DIR_PREFIX}${KEY}`), () => slot)
     ).toThrow(/still active/)
-    expect(readFileSync(join(h, LEGACY_DOT_DIR, 'secret-key.json'), 'utf8')).toBe('key')
+    expect(readFileSync(join(h, LEGACY_DOT_DIR, KEY_RECORD), 'utf8')).toBe('key')
   })
 
   it('refuses while a server still holds the old root, and moves nothing', () => {
