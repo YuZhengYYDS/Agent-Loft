@@ -8,6 +8,7 @@ import {
   windowsSystem32Binary
 } from '@agent-loft/process-host/windows-system-binary'
 import { LOFT_MANAGED_HOOKS_TMP_PREFIX } from '../../../../shared/loft-persisted-names'
+import { LEGACY_MANAGED_HOOKS_TMP_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
 
 const runtimeHostIdentity = `runtime:${randomUUID()}`
 const runtimeProcessIdentity = `runtime:${randomUUID()}`
@@ -85,8 +86,10 @@ async function readDurableHostToken(): Promise<string | undefined> {
     if (existing) {
       return existing
     }
-    const token = randomUUID()
-    const draftPath = join(directory, `host-id-draft-${token}`)
+    // Adopt a 1.7.x token so a lock either build holds names one host.
+    const legacyPath = join('/var', 'tmp', `${LEGACY_MANAGED_HOOKS_TMP_PREFIX}${uid}`, 'host-id')
+    const token = (await readPublishedHostToken(legacyPath, uid)) ?? randomUUID()
+    const draftPath = join(directory, `host-id-draft-${randomUUID()}`)
     await writeFile(draftPath, token, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
     try {
       // Publish a complete token atomically across relay processes.

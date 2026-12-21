@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../../shared/loft-persisted-names'
 // Exit 0 means JSON was printed; read its outcome. Exit 64 is invalid input, 1 is failure without exit proof.
 import {
   LOFTD_CANCEL_MANAGED_STOP_FLAG,
@@ -16,10 +17,6 @@ import {
   completeLoftdManagedStop,
   type LoftdManagedStopCompletionOptions
 } from './loftd-managed-stop-completion'
-import {
-  LEGACY_LOFTD_STOP_CANCELLATION_KIND,
-  LEGACY_LOFTD_STOP_COMPLETION_KIND
-} from '../../../../shared/legacy/orca-persisted-names'
 
 export async function runLoftdManagedStopCommand(
   argv: readonly string[],
@@ -33,7 +30,7 @@ export async function runLoftdManagedStopCommand(
       : undefined
   const completion: LoftdManagedStopCompletion = {
     ...request,
-    kind: LEGACY_LOFTD_STOP_COMPLETION_KIND,
+    kind: LOFT_LOFTD_LIFECYCLE_NAMES.stopCompletion,
     verdict,
     receiptPersisted: verdict === 'exited',
     ...(retirement ? { retirement } : {})
@@ -48,7 +45,7 @@ export function runLoftdManagedStopCancelCommand(
   const request = parseRequestArgument(argv, LOFTD_CANCEL_MANAGED_STOP_FLAG)
   const cancellation: LoftdManagedStopCancellation = {
     ...request,
-    kind: LEGACY_LOFTD_STOP_CANCELLATION_KIND,
+    kind: LOFT_LOFTD_LIFECYCLE_NAMES.stopCancellation,
     outcome: cancelLoftdManagedStop(request)
   }
   process.stdout.write(`${JSON.stringify(cancellation)}\n`)

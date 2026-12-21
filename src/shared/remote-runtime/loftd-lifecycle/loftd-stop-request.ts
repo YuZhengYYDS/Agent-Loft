@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../loft-persisted-names'
 /** Stop files reach only the watching orcad; signals from stale PID records could stop an unrelated reused process. */
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -80,7 +81,7 @@ export const LoftdDaemonRetirementVerdictSchema = lazyZodSchema(() => z.enum(RET
 export const LoftdManagedStopCompletionSchema = lazyZodSchema(() =>
   z.object({
     ...LoftdManagedStopRequestSchema.shape,
-    kind: z.literal(LEGACY_LOFTD_STOP_COMPLETION_KIND),
+    kind: z.enum([LOFT_LOFTD_LIFECYCLE_NAMES.stopCompletion, LEGACY_LOFTD_STOP_COMPLETION_KIND]),
     verdict: openEnum(STOP_VERDICTS, 'unverifiable'),
     receiptPersisted: z.boolean(),
     /** For a request that asked to retire the daemon, the outcome its receipt recorded. */
@@ -92,7 +93,7 @@ export const LoftdManagedStopCompletionSchema = lazyZodSchema(() =>
 export const LoftdDaemonRetirementRecordSchema = lazyZodSchema(() =>
   z.strictObject({
     schemaVersion: z.literal(1),
-    kind: z.literal(LEGACY_LOFTD_STOP_RETIREMENT_KIND),
+    kind: z.enum([LOFT_LOFTD_LIFECYCLE_NAMES.stopRetirement, LEGACY_LOFTD_STOP_RETIREMENT_KIND]),
     request: LoftdManagedStopRequestSchema,
     retirement: LoftdDaemonRetirementVerdictSchema,
     liveSessions: z.number().int().nonnegative().nullable(),
@@ -103,7 +104,7 @@ export const LoftdDaemonRetirementRecordSchema = lazyZodSchema(() =>
 export const LoftdCompletedStopReceiptSchema = lazyZodSchema(() =>
   z.strictObject({
     schemaVersion: z.literal(1),
-    kind: z.literal(LEGACY_LOFTD_STOP_COMPLETED_KIND),
+    kind: z.enum([LOFT_LOFTD_LIFECYCLE_NAMES.stopCompleted, LEGACY_LOFTD_STOP_COMPLETED_KIND]),
     request: LoftdManagedStopRequestSchema,
     exitedAt: z.iso.datetime({ offset: true }),
     /** Present only when the request asked to retire the daemon. */
@@ -125,7 +126,7 @@ export const ORCAD_STOP_REQUESTS_CAPABILITY = 1
 export const LoftdManagedStopDecisionSchema = lazyZodSchema(() =>
   z.strictObject({
     schemaVersion: z.literal(1),
-    kind: z.literal(LEGACY_LOFTD_STOP_DECISION_KIND),
+    kind: z.enum([LOFT_LOFTD_LIFECYCLE_NAMES.stopDecision, LEGACY_LOFTD_STOP_DECISION_KIND]),
     request: LoftdManagedStopRequestSchema,
     decision: z.enum(['dispatched', 'canceled'])
   })
@@ -135,7 +136,10 @@ export const LoftdManagedStopDecisionSchema = lazyZodSchema(() =>
 export const LoftdManagedStopCancellationSchema = lazyZodSchema(() =>
   z.object({
     ...LoftdManagedStopRequestSchema.shape,
-    kind: z.literal(LEGACY_LOFTD_STOP_CANCELLATION_KIND),
+    kind: z.enum([
+      LOFT_LOFTD_LIFECYCLE_NAMES.stopCancellation,
+      LEGACY_LOFTD_STOP_CANCELLATION_KIND
+    ]),
     // Unknown degrades to `dispatched`: the caller then awaits exit rather than assume a cancel.
     outcome: openEnum(['canceled', 'dispatched'], 'dispatched')
   })

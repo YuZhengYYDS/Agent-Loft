@@ -44,6 +44,18 @@ export type ProfileFileName = (typeof PROFILE_FILE_NAMES)[keyof typeof PROFILE_F
 /** `~/.agent-loft` on the desktop's machine, and `<folder>/.agent-loft` in workspaces. */
 export const LOFT_DOT_DIR = '.agent-loft'
 
+/** A host server's data root on a shared home: `~/.agent-loft-<machine key prefix>`. */
+export const LOFT_MACHINE_DIR_PREFIX = '.agent-loft-'
+export const LOFT_MACHINE_DIR_PATTERN = /^\.agent-loft-[a-f0-9]{8}$/u
+
+/** The relays' folder in a WSL guest home. */
+export const LOFT_WSL_DOT_DIR = '.agent-loft-wsl'
+export const LOFT_WSL_HOOK_RELAY_DIR = `${LOFT_WSL_DOT_DIR}/hook-relay`
+export const LOFT_WSL_BROWSER_NETWORK_RELAY_DIR = `${LOFT_WSL_DOT_DIR}/browser-network`
+
+/** Where a host keeps what it could not merge from a 1.7.x folder, inside the folder that replaced it. */
+export const LOFT_MOVED_FROM_LEGACY_DIR = 'moved-from-1.7'
+
 /** Entries in `~/.agent-loft` and `~/.agents`. */
 export const LOFT_HOME_NAMES = {
   hostSettings: 'host-settings',
@@ -135,7 +147,8 @@ export const LOFT_AGENT_CONFIG_NAMES = {
   kimiBlockStart: '# >>> agent-loft-managed-kimi-hooks (managed by Agent Loft; do not edit) >>>',
   kimiBlockEnd: '# <<< agent-loft-managed-kimi-hooks <<<',
   mcpBlockStart: '# BEGIN AGENT LOFT MCP SERVERS',
-  mcpBlockEnd: '# END AGENT LOFT MCP SERVERS'
+  mcpBlockEnd: '# END AGENT LOFT MCP SERVERS',
+  mcpAgentFileHeldInfix: '.agent-loft-held-'
 } as const
 /** `name` of each hook entry in Kiro hook lists: `agent-loft-agent-status-<trigger>`. */
 export const LOFT_KIRO_HOOK_NAME_PREFIX = 'agent-loft-agent-status-'
@@ -175,4 +188,20 @@ export const LOFT_HOST_INSTALL_NAMES = {
   fenceOwner: '.loftd-fence-owner',
   pendingActivation: 'loftd-pending-activation.json',
   updateNotice: 'loftd-update-notice.json'
+} as const
+
+/** Replaces a 1.7.x install's activation record once 1.8.0 took the host over; 1.7.x reads it as an
+ *  unknown schemaVersion and refuses before it uploads. */
+export const LOFT_RETIRED_LEGACY_RECORD_MARK = `moved to ~/${LOFT_HOST_INSTALL_NAMES.remoteDir} by Agent Loft 1.8.0; update this computer to 1.8.0`
+
+/** Host lifecycle records and lines a 1.8.0 slot writes; readers also accept the 1.7.x names. */
+export const LOFT_LOFTD_LIFECYCLE_NAMES = {
+  stopCompletion: 'loftd_managed_stop_completion',
+  stopRetirement: 'loftd_managed_stop_retirement',
+  stopCompleted: 'loftd_managed_stop_completed',
+  stopDecision: 'loftd_managed_stop_decision',
+  stopCancellation: 'loftd_managed_stop_cancellation',
+  idleStop: 'loftd_idle_stop',
+  lockRole: 'loftd',
+  profileStateReady: 'loft_profile_state_ready'
 } as const

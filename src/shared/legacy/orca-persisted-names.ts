@@ -154,6 +154,8 @@ export const LEGACY_WSL_DATA_DIR = '.local/share/orca'
 export const LEGACY_WSL_CODEX_ACCOUNTS_MARKER = '/.local/share/orca/codex-accounts/'
 export const LEGACY_AGENT_HOOKS_DIR = '/.orca/agent-hooks/'
 export const LEGACY_MANAGED_HOOKS_TMP_PREFIX = 'orca-managed-hooks-'
+/** `<agent config>.orca-held-<instance hash>`: a config held while an MCP removal decides. */
+export const LEGACY_MCP_AGENT_FILE_HELD_INFIX = '.orca-held-'
 
 // --- 4. Files in workspaces, repositories and plugin folders -------------------------------------
 // `<folder>/.orca/{bot-tools.json,agent-files-ledger.json,sign-in/}`, plugin `.orca/{types,shots}`: LEGACY_DOT_DIR.

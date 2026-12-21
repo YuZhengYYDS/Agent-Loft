@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../../shared/loft-persisted-names'
 // Exclusive hard links arbitrate stop versus cancel; cancel cannot succeed once dispatch wins.
 import { linkSync, rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -10,7 +11,6 @@ import {
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 import { loftdStopReceiptPath, readLoftdStopReceipt } from './loftd-completed-stop-receipt'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
-import { LEGACY_LOFTD_STOP_DECISION_KIND } from '../../../../shared/legacy/orca-persisted-names'
 
 type LoftdManagedStopDecisionValue = LoftdManagedStopDecision['decision']
 
@@ -39,7 +39,7 @@ export function claimLoftdManagedStopDecision(
   const staged = `${path}.${process.pid}.${randomUUID()}.staged`
   const record: LoftdManagedStopDecision = {
     schemaVersion: 1,
-    kind: LEGACY_LOFTD_STOP_DECISION_KIND,
+    kind: LOFT_LOFTD_LIFECYCLE_NAMES.stopDecision,
     request,
     decision
   }

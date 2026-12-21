@@ -33,6 +33,7 @@ import {
   mcpAgentFileEntry,
   mcpAgentFileEntryName,
   mcpAgentFileHeldPath,
+  legacyMcpAgentFileHeldPath,
   mcpAgentFileMarkers,
   legacyMcpAgentFileMarkers,
   mcpHostServerNameOfEntry,
@@ -184,6 +185,7 @@ async function syncFileOnce(
   if (record) {
     // A removal that stopped mid-way (a quit or crash) left the file held: it goes back first.
     await restoreHeldAgentConfig(held, path)
+    await restoreHeldAgentConfig(legacyMcpAgentFileHeldPath(path, deps.userDataPath), path)
   }
   const nothingToDo = !record && wanted.size === 0
   if (nothingToDo && checkedUnrecordedClean.has(cleanKey)) {

@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../../shared/loft-persisted-names'
 import { lstatSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { z } from 'zod'
@@ -14,10 +15,6 @@ import {
   type LoftdDaemonRetirementRecord,
   type LoftdManagedStopRequest
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
-import {
-  LEGACY_LOFTD_STOP_COMPLETED_KIND,
-  LEGACY_LOFTD_STOP_RETIREMENT_KIND
-} from '../../../../shared/legacy/orca-persisted-names'
 
 const RECEIPT_MAX_BYTES = 64 * 1024
 
@@ -83,7 +80,7 @@ export function persistLoftdCompletedStopReceipt(
     : undefined
   const receipt = readLoftdCompletedStopReceipt(parsed) ?? {
     schemaVersion: 1 as const,
-    kind: LEGACY_LOFTD_STOP_COMPLETED_KIND,
+    kind: LOFT_LOFTD_LIFECYCLE_NAMES.stopCompleted,
     request: parsed,
     exitedAt: exitedAt.toISOString(),
     ...(retirement ? { retirement } : {})
@@ -104,7 +101,7 @@ export function persistLoftdDaemonRetirementRecord(
 ): void {
   writeReceipt(request, 'retirement', {
     schemaVersion: 1,
-    kind: LEGACY_LOFTD_STOP_RETIREMENT_KIND,
+    kind: LOFT_LOFTD_LIFECYCLE_NAMES.stopRetirement,
     request: LoftdManagedStopRequestSchema.parse(request),
     // Name fields explicitly; extra in-process fields would fail the strict schema.
     retirement: outcome.retirement,

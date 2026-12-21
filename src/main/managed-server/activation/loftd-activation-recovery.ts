@@ -37,6 +37,8 @@ import {
 } from './loftd-incumbent-recovery'
 import type { LoftdManagedRefusal } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import { resumeInterruptedLoftdCandidate } from './loftd-interrupted-candidate-resume'
+import { serveCommittedCrossing } from './loftd-crossing-commit-serve'
+import { legacyServerDataRoot } from '../../legacy-migration/server-data-root-names'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { isLoftdLaunchFailure } from './loftd-launch-failure'
 import {
@@ -119,12 +121,24 @@ export async function recoverInterruptedLoftdActivation(
   }
 }
 
-/** The old install's record is retired once its server stopped, so it stands for `recordBefore` until settled. */
+/**
+ * The old install's record is retired once its server stopped, so it stands for `recordBefore` until
+ * settled. Until the commit the 1.7.x data root is the live one: restore, relaunch and the candidate
+ * all use it, whatever root this connect's layout names; a committed server serves the new root.
+ */
 async function reconcileLoftdCrossing(
-  options: LoftdActivationRecoveryOptions,
+  connectOptions: LoftdActivationRecoveryOptions,
   transaction: LoftdActivateTransaction,
   crossing: LoftdHostCrossingJournal
 ): Promise<LoftdActivationRecoveryResult> {
+  const loftUserDataDir = crossing.loftUserDataDir ?? connectOptions.userDataDir
+  const options = {
+    ...connectOptions,
+    userDataDir:
+      crossing.legacyUserDataDir ??
+      legacyServerDataRoot(connectOptions.userDataDir) ??
+      connectOptions.userDataDir
+  }
   const legacy = legacyLoftdHostView(options, crossing.legacyRemoteHome)
   let current = await readLoftdActivationRecord(options)
   if (isEmptyLoftdActivationRecord(current)) {
@@ -144,7 +158,13 @@ async function reconcileLoftdCrossing(
       }
     }
   }
-  const result = await reconcileLoftdTransaction(options, transaction, current, legacy)
+  const result = await reconcileLoftdTransaction(
+    options,
+    transaction,
+    current,
+    legacy,
+    loftUserDataDir
+  )
   if (result.outcome === 'recovered') {
     await settleLegacyLoftdInstall(
       legacy,
@@ -162,8 +182,16 @@ async function reconcileLoftdTransaction(
   options: LoftdActivationRecoveryOptions,
   transaction: LoftdActivationTransaction,
   currentRecord?: LoftdActivationRecord,
-  incumbentHost: LoftdActivationRecoveryOptions = options
+  incumbentHost: LoftdActivationRecoveryOptions = options,
+  /** A move off 1.7.x: the data root a committed server serves from. */
+  committedUserDataDir?: string
 ): Promise<LoftdActivationRecoveryResult> {
+  const serveCommitted = async (version: string): Promise<ServeReadiness> => {
+    const identity = await resolveLoftdSlotIdentity(options, version)
+    return committedUserDataDir
+      ? serveCommittedCrossing(options, identity, committedUserDataDir)
+      : ensureLoftdSlotServing(options, identity)
+  }
   // Whatever the journal decides next, the child of the lost supervisor must not keep the profile.
   const candidateStop =
     transaction.operation === 'activate' && transaction.candidateProcess
@@ -233,12 +261,7 @@ async function reconcileLoftdTransaction(
       outcome: 'recovered',
       resolution: 'committed',
       activeVersion,
-      readiness: options.skipIncumbentLaunch
-        ? null
-        : await ensureLoftdSlotServing(
-            options,
-            await resolveLoftdSlotIdentity(options, activeVersion)
-          )
+      readiness: options.skipIncumbentLaunch ? null : await serveCommitted(activeVersion)
     }
   }
   let launchFailure: Error | undefined
@@ -258,7 +281,10 @@ async function reconcileLoftdTransaction(
         outcome: 'recovered',
         resolution: 'committed',
         activeVersion: transaction.candidateVersion,
-        readiness
+        // The candidate was verified on the 1.7.x root; committed, it moves to the new one.
+        readiness: committedUserDataDir
+          ? await serveCommitted(transaction.candidateVersion)
+          : readiness
       }
     }
   }

@@ -9,6 +9,7 @@ import {
   LEGACY_MACHINE_DIR_PATTERN,
   LEGACY_PRODUCT_NAME
 } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_DOT_DIR, LOFT_MACHINE_DIR_PATTERN } from '../../shared/loft-persisted-names'
 
 export type ProfileStatePaths = {
   userData: string
@@ -56,9 +57,15 @@ export function profileStateRoot(paths: ProfileStatePaths = resolveProfileStateP
     join(paths.home, LEGACY_DOT_DIR),
     ...(paths.xdgDataHome ? [join(paths.xdgDataHome, LEGACY_PRODUCT_NAME)] : [])
   ].map(comparable)
-  const machineDataRoot =
-    comparable(dirname(paths.userData)) === comparable(paths.home) &&
-    MACHINE_DATA_ROOT.test(basename(userData))
+  const inHome = comparable(dirname(paths.userData)) === comparable(paths.home)
+  // A 1.8.0 host server's data roots share `~/.agent-loft`, where its 1.7.x profile state moved.
+  if (
+    userData === comparable(join(paths.home, LOFT_DOT_DIR)) ||
+    (inHome && LOFT_MACHINE_DIR_PATTERN.test(basename(userData)))
+  ) {
+    return join(paths.home, LOFT_DOT_DIR)
+  }
+  const machineDataRoot = inHome && MACHINE_DATA_ROOT.test(basename(userData))
   return standardProfiles.includes(userData) || machineDataRoot
     ? join(paths.home, LEGACY_DOT_DIR)
     : paths.userData

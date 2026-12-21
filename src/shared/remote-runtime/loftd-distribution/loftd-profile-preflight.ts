@@ -1,4 +1,5 @@
-// Build scripts load this file under Node with `--import=tsx`; it imports only zod and the frozen names.
+// Build scripts load this file under Node with `--import=tsx`; it imports only zod and the persisted names.
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../loft-persisted-names'
 import { z } from 'zod'
 import { LEGACY_LOFTD_PROFILE_STATE_READY } from '../../legacy/orca-persisted-names'
 
@@ -19,7 +20,7 @@ export type LoftdPreflightRuntimeIdentity = {
 }
 
 export const loftdProfilePreflightResponseSchema = z.object({
-  type: z.literal(LEGACY_LOFTD_PROFILE_STATE_READY),
+  type: z.enum([LOFT_LOFTD_LIFECYCLE_NAMES.profileStateReady, LEGACY_LOFTD_PROFILE_STATE_READY]),
   nonce: z.string().uuid(),
   runtime: z.enum(LOFTD_PREFLIGHT_RUNTIMES),
   runtimeVersion: z.string().min(1),

@@ -17,7 +17,7 @@ import { agentMcpConfigServersIn } from '../agent-configs/agent-mcp-config-read'
 import { agentOwnMcpServerNames } from '../agent-own-mcp-server-names'
 import { setMcpAgentFileAllowed } from '../mcp-host-list'
 import { addMcpServers } from '../mcp-host-list-add'
-import { mcpAgentFileHeldPath } from './mcp-agent-file-entry'
+import { legacyMcpAgentFileHeldPath, mcpAgentFileHeldPath } from './mcp-agent-file-entry'
 import { McpAgentFileLedger } from './mcp-agent-file-ledger'
 import { syncMcpAgentFiles, type McpAgentFileSyncDeps } from './mcp-agent-file-sync'
 
@@ -343,7 +343,10 @@ describe("Orca's servers in agents' own MCP files", () => {
     }
   )
 
-  it('puts back a file that a removal stopped by a quit left held', async () => {
+  it.each([
+    ['this build', mcpAgentFileHeldPath],
+    ['1.7.x', legacyMcpAgentFileHeldPath]
+  ])('puts back a file that a removal stopped by a quit left held (%s)', async (_, heldPath) => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'orca'))
     await setMcpAgentFileAllowed('droid', true, folder)
@@ -351,7 +354,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     await setMcpAgentFileAllowed('droid', false, folder)
     // The user's save, moved to the held name just before Orca quit.
     const save = '{ "mcpServers": { "mine": { "command": "my-mcp" } } }\n'
-    writeFileSync(mcpAgentFileHeldPath(paths.droid, app.userDataPath), save)
+    writeFileSync(heldPath(paths.droid, app.userDataPath), save)
     rmSync(paths.droid)
 
     await syncMcpAgentFiles(app)

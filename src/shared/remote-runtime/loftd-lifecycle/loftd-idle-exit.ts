@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../loft-persisted-names'
 /** Managed SSH orcad stops after 15 unused minutes like the relay; the next connect restarts it. */
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -43,7 +44,7 @@ export const LOFTD_IDLE_STOP_RECORD_FILENAME = LEGACY_DAEMON_IDLE_STOP_FILE
 export const LoftdIdleStopRecordSchema = lazyZodSchema(() =>
   z.object({
     schemaVersion: z.literal(1),
-    kind: z.literal(LEGACY_LOFTD_IDLE_STOP_KIND),
+    kind: z.enum([LOFT_LOFTD_LIFECYCLE_NAMES.idleStop, LEGACY_LOFTD_IDLE_STOP_KIND]),
     pid: z.number().int().positive(),
     version: z.string().max(255),
     quietSince: z.iso.datetime({ offset: true }),

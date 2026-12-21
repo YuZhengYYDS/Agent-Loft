@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../shared/loft-persisted-names'
 import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -38,7 +39,6 @@ import {
   LoftdBundledRuntimeError,
   resolveBundledLoftdSlot
 } from './loftd-bundled-runtime'
-import { LEGACY_LOFTD_PROFILE_STATE_READY } from '../../../shared/legacy/orca-persisted-names'
 
 let pendingQualification: { directory: string; key: string } | null = null
 // The last marker write; recording fails open, so it never rejects.
@@ -198,7 +198,7 @@ export async function runLoftdProfilePreflight(
       ? null
       : await readServedDaemonProbe(options.servedUserDataPath)
   const response: LoftdProfilePreflightResponse = {
-    type: LEGACY_LOFTD_PROFILE_STATE_READY,
+    type: LOFT_LOFTD_LIFECYCLE_NAMES.profileStateReady,
     nonce: checkedNonce,
     ...runtimeIdentity,
     artifactVersion,

@@ -3,7 +3,7 @@ import { posix as pathPosix, win32 as pathWin32 } from 'node:path'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { wslExeProcessSpec, wslExeStdout } from '../../../wsl/execution/wsl-exe-process'
 import { blockedWslDistroForExec } from '../../../wsl/discovery/wsl-background-exec-gate'
-import { LEGACY_DOT_DIR } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_AGENT_HOOKS_FOLDER, LOFT_DOT_DIR } from '../../../../shared/loft-persisted-names'
 
 export type CodexWslRuntimeHookTarget = {
   runtime?: 'host' | 'wsl'
@@ -218,11 +218,16 @@ export function createCodexWslRuntimeHookInstallPlan(
   return {
     configPath: pathWin32.join(runtimeHomePath, 'hooks.json'),
     tomlPath: pathWin32.join(runtimeHomePath, 'config.toml'),
-    scriptPath: pathWin32.join(runtimeHomePath, LEGACY_DOT_DIR, 'agent-hooks', 'codex-hook.sh'),
+    scriptPath: pathWin32.join(
+      runtimeHomePath,
+      LOFT_DOT_DIR,
+      LOFT_AGENT_HOOKS_FOLDER,
+      'codex-hook.sh'
+    ),
     commandScriptPath: pathPosix.join(
       linuxRuntimeHome,
-      LEGACY_DOT_DIR,
-      'agent-hooks',
+      LOFT_DOT_DIR,
+      LOFT_AGENT_HOOKS_FOLDER,
       'codex-hook.sh'
     ),
     trustConfigPath: pathPosix.join(linuxRuntimeHome, 'hooks.json'),

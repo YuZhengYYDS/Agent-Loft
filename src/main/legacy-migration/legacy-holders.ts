@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { LEGACY_DAEMON_LOCK_FILE } from '../../shared/legacy/orca-persisted-names'
@@ -8,6 +8,7 @@ import {
 } from '../loftd/instance-lock/loftd-process-start-time'
 import { isProcessAlive } from '../daemon/endpoint/identity/daemon-process-inspection'
 import { LOFT_NAMES_GENERATION } from './loft-names-generation'
+import { daemonRuntimeDirFor } from '../daemon/endpoint/publication/daemon-runtime-dir'
 
 /** The instance lock name 1.7.1 chose; 1.7.1 holds it next to the legacy one. */
 const INSTANCE_LOCK_FILE = 'agent-loft-daemon.lock'
@@ -74,6 +75,31 @@ export function findLiveLegacyHolder(
     }
     if (record.pid !== self && isAlive(record.pid) && identity(record.pid, record) !== 'differs') {
       return holder
+    }
+  }
+  return null
+}
+
+/** A live terminal daemon (any build) recorded in `<dataRoot>/daemon`: its sessions keep that root's paths open. */
+export function findLiveDaemonInDataRoot(
+  dataRoot: string,
+  hooks: LegacyHolderHooks = {}
+): LegacyHolder | null {
+  const isAlive = hooks.processIsAlive ?? isProcessAlive
+  const identity = hooks.identity ?? ((pid, recorded) => compareLoftdProcessIdentity(pid, recorded))
+  const runtimeDirs = [daemonRuntimeDirFor(dataRoot), join(daemonRuntimeDirFor(dataRoot), 'relay')]
+  for (const dir of runtimeDirs) {
+    let entries: string[]
+    try {
+      entries = readdirSync(dir)
+    } catch {
+      continue
+    }
+    for (const entry of entries.filter((name) => /^daemon-v\d+\.pid$/u.test(name))) {
+      const record = readLock(join(dir, entry))
+      if (record && isAlive(record.pid) && identity(record.pid, record) !== 'differs') {
+        return { pid: record.pid, lock: join(dir, entry), role: 'terminal daemon' }
+      }
     }
   }
   return null

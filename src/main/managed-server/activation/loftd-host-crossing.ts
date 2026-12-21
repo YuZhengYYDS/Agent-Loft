@@ -1,5 +1,5 @@
 // The one move off a 1.7.x install: its record is retired, never rewritten in 1.8.0's place, so a 1.7.x desktop refuses before it uploads.
-import { LOFTD_REMOTE_DIR } from '../install/remote-install-root'
+import { LOFT_RETIRED_LEGACY_RECORD_MARK } from '../../../shared/loft-persisted-names'
 import {
   readBoundedLoftdRemoteRecord,
   writeAtomicLoftdRemoteRecord
@@ -14,7 +14,7 @@ import { loftdActivationPath, readLoftdActivationRecord } from './loftd-activati
 import { releaseLoftdActivationFence } from './loftd-activation-lock'
 
 /** 1.7.x shows this inside "activation record schemaVersion … is not 1". */
-export const LOFTD_RETIRED_LEGACY_RECORD_MARK = `moved to ~/${LOFTD_REMOTE_DIR} by Agent Loft 1.8.0; update this computer to 1.8.0`
+export const LOFTD_RETIRED_LEGACY_RECORD_MARK = LOFT_RETIRED_LEGACY_RECORD_MARK
 
 const RECORD_MAX_BYTES = 64 * 1024
 
@@ -25,6 +25,16 @@ export type LoftdActivationCrossing = {
   legacyRemoteHome: string
   legacyFenceToken: string
   retained: () => boolean
+  /** Where the committed server serves from; the candidate is verified on the 1.7.x root. */
+  loftUserDataDir?: string
+}
+
+/** The 1.7.x root is where the candidate is verified and 1.7.x restored; both roots are absent in early journals. */
+export type LoftdHostCrossingJournal = {
+  legacyRemoteHome: string
+  legacyFenceToken: string
+  legacyUserDataDir?: string
+  loftUserDataDir?: string
 }
 
 export type LoftdLegacyInstallRead =
@@ -106,6 +116,18 @@ export async function settleLegacyLoftdInstall(
   }
   // Only this crossing's fence: release leaves any other owner's in place.
   await releaseLoftdActivationFence(legacy, legacyFenceToken)
+}
+
+export function crossingJournal(
+  crossing: LoftdActivationCrossing,
+  legacyUserDataDir: string
+): LoftdHostCrossingJournal {
+  return {
+    legacyRemoteHome: crossing.legacyRemoteHome,
+    legacyFenceToken: crossing.legacyFenceToken,
+    legacyUserDataDir,
+    ...(crossing.loftUserDataDir ? { loftUserDataDir: crossing.loftUserDataDir } : {})
+  }
 }
 
 /** Under both fences: another 1.8.0 desktop may have finished the move since this one looked. */

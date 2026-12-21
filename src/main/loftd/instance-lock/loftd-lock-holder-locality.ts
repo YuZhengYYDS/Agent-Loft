@@ -1,3 +1,4 @@
+import type { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../shared/loft-persisted-names'
 import process from 'node:process'
 import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
 import { readLoftdProcessIncarnation } from './loftd-process-start-time'
@@ -7,7 +8,6 @@ import {
   loftdStaleLockReclaimCommand,
   type LoftdReclaimHintRuntime
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim'
-import type { LEGACY_LOFTD_LOCK_ROLE } from '../../../shared/legacy/orca-persisted-names'
 
 /** Match machine identity, then legacy boot identity; identity-less records require local-only storage. */
 export function loftdLockHolderLocality(
@@ -61,7 +61,7 @@ export function loftdLockHolderUnverifiableError(lock: {
   holder: string
   foreign: boolean
   /** The holder runs on another machine that reports this machine-id. */
-  cloneMachine?: { role: typeof LEGACY_LOFTD_LOCK_ROLE | 'desktop' }
+  cloneMachine?: { role: typeof LOFT_LOFTD_LIFECYCLE_NAMES.lockRole | 'desktop' }
   dataRoot: string
   lockPath: string
   /** Managed hosts may lack launchers on PATH, so name this runtime/entry in reclaim hints. */

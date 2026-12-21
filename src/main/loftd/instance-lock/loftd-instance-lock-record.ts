@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../shared/loft-persisted-names'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { readBoundedLockFile } from './loftd-instance-lock-reclaim'
@@ -16,7 +17,9 @@ const LoftdLockRecordSchema = lazyZodSchema(() =>
     acquiredAt: z.iso.datetime({ offset: true }),
     nonce: z.string().min(1).max(255),
     /** Older pre-desktop-sharing records omit role. */
-    role: z.enum([LEGACY_LOFTD_LOCK_ROLE, 'desktop']).optional(),
+    role: z
+      .enum([LOFT_LOFTD_LIFECYCLE_NAMES.lockRole, LEGACY_LOFTD_LOCK_ROLE, 'desktop'])
+      .optional(),
     /** Shared homes require machine identity: foreign PIDs establish no local liveness. */
     machineIdentity: z.string().min(1).max(255).optional().catch(undefined),
     /** Optional legacy-compatible hostname for stale-lock reclaim hints. */

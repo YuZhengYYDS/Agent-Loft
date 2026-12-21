@@ -120,7 +120,7 @@ async function verifyManagedDispatch() {
   const { userDataDir } = await resolveLoftdMachineHome(
     { host: getRemoteHostPlatform('win32-x64') }, true, 'C:\\Users\\Test User'
   )
-  assert.equal(userDataDir, 'C:/Users/Test User/.orca')
+  assert.equal(userDataDir, 'C:/Users/Test User/.agent-loft')
   const login = win32.dirname(userDataDir.replaceAll('/', '\\'))
   const id = 'ctx_7a1e3c9b4d2f'
   const slot = Symbol.for('orca.host.appEnvironment')
@@ -152,7 +152,7 @@ async function verifyManagedDispatch() {
       const env = { ORCA_CLI_COMMAND: 'C:/outside.exe' }
       prependLoftCliDirToChildPath(env, { userDataPath: root, isPackaged: true, platform: 'win32' })
       assert.equal(env.ORCA_CLI_COMMAND, active)
-      assert.equal(env.ORCA_USER_DATA_PATH.replaceAll('/', '\\'), win32.join(login, '.orca'))
+      assert.equal(env.ORCA_USER_DATA_PATH.replaceAll('/', '\\'), root.replaceAll('/', '\\'))
       assert.equal(target().runsOnNativeWindows, true)
       assert.equal(target().managedTerminal, true)
       assert.equal(target(null, true).managedTerminal, undefined)

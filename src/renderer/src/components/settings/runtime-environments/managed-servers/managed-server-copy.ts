@@ -149,7 +149,8 @@ const LIVE_TERMINAL_CODES = new Set([
   'loftd_rollback_orphans_live_terminals',
   'loftd_rollback_strands_live_terminals',
   'loftd_recovery_orphans_live_terminals',
-  'loftd_stop_still_running'
+  'loftd_stop_still_running',
+  'loftd_host_crossing_waits_for_idle'
 ])
 const UNVERIFIABLE_CODES = new Set([
   'loftd_initial_runtime_unverifiable',

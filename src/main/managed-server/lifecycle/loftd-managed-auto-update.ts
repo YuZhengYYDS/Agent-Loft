@@ -33,7 +33,8 @@ const WAITING_CODES: ReadonlySet<string> = new Set<
   'loftd_update_daemon_protocol_unverifiable',
   'loftd_update_ends_in_process_terminals',
   'loftd_update_chats_running',
-  'loftd_update_chats_uncounted'
+  'loftd_update_chats_uncounted',
+  'loftd_host_crossing_waits_for_idle'
 ])
 
 /** Temporary deferrals retry on later connects; interrupted activations require recovery. */

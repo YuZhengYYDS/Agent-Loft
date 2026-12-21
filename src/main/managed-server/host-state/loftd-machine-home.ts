@@ -18,7 +18,6 @@ import {
   validateRemoteHome,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { LEGACY_MACHINE_DIR_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
 export const ORCAD_MACHINE_CLAIM_FILENAME = LOFT_HOST_INSTALL_NAMES.machineClaim
 export const ORCAD_MACHINE_HOMES_DIRNAME = 'hosts'
@@ -28,7 +27,7 @@ const SECTION = '__ORCA_MACHINE_HOME_SECTION__'
 const CLAIM_ABSENT = 'ABSENT'
 const CLAIM_PRESENT = 'PRESENT'
 const RECORD_MAX_BYTES = 4096
-const ACCESS_ROOT = '.orca/.profile-state-access'
+const ACCESS_DIR = '.profile-state-access'
 const INSTALLED = 'INSTALLED'
 const LEGACY_CLAIM = 'LEGACY_CLAIM'
 // Unknown filesystem types may be shared; recognize only proven local disk types.
@@ -102,7 +101,9 @@ export function loftdMachineHomeProbeCommand(host: RemoteHostPlatform): string {
   const legacy = loftdHostLayoutNames('legacy')
   const newClaim = at('loft', ORCAD_MACHINE_CLAIM_FILENAME)
   const claim = '"$c"'
-  const access = `"$HOME"/${quotePosixShell(ACCESS_ROOT)}`
+  // Login-home owners: 1.8.0 servers serve from the new dot folder, older ones from the 1.7.x one.
+  const access = (layout: LoftdHostLayout): string =>
+    `"$HOME"/${quotePosixShell(`${loftdHostLayoutNames(layout).dataDir}/${ACCESS_DIR}`)}`
   const homes = `${at('loft', ORCAD_MACHINE_HOMES_DIRNAME)} ${at('legacy', ORCAD_MACHINE_HOMES_DIRNAME)}`
   const installed = `{ [ -e ${at('loft', LOFTD_ACTIVATION_FILENAME)} ] || [ -e ${at('legacy', legacy.activationRecord)} ]; }`
   return [
@@ -121,7 +122,7 @@ export function loftdMachineHomeProbeCommand(host: RemoteHostPlatform): string {
     `then echo ${CLAIM_ABSENT};`,
     `elif [ -f ${claim} ]; then echo ${CLAIM_PRESENT}; head -c ${RECORD_MAX_BYTES} ${claim}; echo;`,
     `else echo UNREADABLE; fi; echo ${SECTION};`,
-    `for f in ${access}/participants/*/*.owner ${access}/maintenance/*.owner; do`,
+    `for f in ${(['loft', 'legacy'] as const).map((l) => `${access(l)}/participants/*/*.owner ${access(l)}/maintenance/*.owner`).join(' ')}; do`,
     `[ -f "$f" ] && { head -c ${RECORD_MAX_BYTES} "$f"; echo; }; done; echo ${SECTION};`,
     `ls -1 ${homes} 2>/dev/null; echo ${SECTION};`,
     `${installed} && echo ${INSTALLED}; echo ${SECTION};`,
@@ -321,11 +322,17 @@ export function loftdMachineHomeDir(
   )
 }
 
-/** Keep data roots shallow beside ~/.orca so long shared-home paths fit Unix socket limits. */
+/** Keep data roots shallow beside the login home's dot folder so long shared-home paths fit Unix socket limits. */
 export function loftdMachineDataRoot(
   host: RemoteHostPlatform,
   loginHome: string,
-  machineKey: string
+  machineKey: string | null,
+  layout?: LoftdHostLayout
 ): string {
-  return joinRemotePath(host, loginHome, `${LEGACY_MACHINE_DIR_PREFIX}${machineKey.slice(0, 8)}`)
+  const names = loftdHostLayoutNames(layout)
+  return joinRemotePath(
+    host,
+    loginHome,
+    machineKey === null ? names.dataDir : `${names.machineDataDirPrefix}${machineKey.slice(0, 8)}`
+  )
 }

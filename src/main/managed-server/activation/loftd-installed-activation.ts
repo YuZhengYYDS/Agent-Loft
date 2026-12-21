@@ -51,6 +51,7 @@ import { loftdCandidateLaunchFailureCode } from '../../loftd/diagnostics/loftd-h
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
   legacyLoftdHostView,
+  crossingJournal,
   locateCrossingActivationRecord,
   restoreLegacyLoftdRecord,
   retireLegacyLoftdRecord,
@@ -60,6 +61,9 @@ import {
 type Outcome = Extract<LoftdDeployResult, { outcome: 'installed-not-activated' }>
 
 export const LOFTD_ACTIVATION_POLICY_REFUSED_CODE = 'loftd_activation_policy_refused'
+import { crossingPlanner, serveCrossedSlotFromLoftDataRoot } from './loftd-crossing-data-root'
+import { unmovableCrossingRefusal } from './loftd-crossing-move-check'
+
 const LOFTD_HOST_CROSSING_UNSETTLED_CODE = 'loftd_host_crossing_unsettled'
 
 export async function activateInstalledLoftd(
@@ -83,7 +87,10 @@ export async function activateInstalledLoftd(
   }
   const { record, crossing } = located
   const legacy = crossing ? legacyLoftdHostView(options, crossing.legacyRemoteHome) : null
-  const planFor = loftdUpdatePlanner(record, fullVersion, options.force)
+  const planFor = crossingPlanner(
+    loftdUpdatePlanner(record, fullVersion, options.force),
+    crossing !== null
+  )
   const census = censusForLockedRecord(options, record)
   let plan = planFor(census)
   if (plan.action === 'noop') {
@@ -121,6 +128,11 @@ export async function activateInstalledLoftd(
   plan = planFor(census, hostDaemonProtocols)
   if (plan.action === 'defer') {
     return deferred(plan)
+  }
+  const incumbentDir = record.active && loftdSlotDir(legacy ?? options, record.active)
+  const unmovable = crossing && (await unmovableCrossingRefusal(options, crossing, incumbentDir))
+  if (unmovable) {
+    return notActivated(unmovable.code, unmovable.reason)
   }
 
   // Proven not running and unstartable (#52171): it is never relaunched here, so its hash is not needed.
@@ -172,14 +184,7 @@ export async function activateInstalledLoftd(
     recordBefore: record,
     snapshotDirName: loftdSnapshotDirName(fullVersion, startedAt.getTime()),
     now: startedAt,
-    ...(crossing
-      ? {
-          crossing: {
-            legacyRemoteHome: crossing.legacyRemoteHome,
-            legacyFenceToken: crossing.legacyFenceToken
-          }
-        }
-      : {})
+    ...(crossing ? { crossing: crossingJournal(crossing, options.userDataDir) } : {})
   })
   const beginMutating = (): void => {
     lock.retainOnError()
@@ -309,5 +314,7 @@ export async function activateInstalledLoftd(
   transaction = withLoftdActivationCandidateReady(transaction, recordAfter, now())
   await writeLoftdActivationTransaction(options, transaction)
   await writeLoftdActivationRecord(options, recordAfter)
+  const identity = { version: fullVersion, remoteDir, buildHash: candidateBuildHash }
+  await serveCrossedSlotFromLoftDataRoot(options, identity, crossingInput?.loftUserDataDir)
   return { outcome: 'installed-and-activated', fullVersion, verdict }
 }

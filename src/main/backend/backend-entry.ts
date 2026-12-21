@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../shared/loft-persisted-names'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import {
@@ -103,7 +104,7 @@ async function acquireServiceLock(userDataPath: string) {
   while (!abort.signal.aborted) {
     try {
       return acquireLoftdInstanceLock(join(userDataPath, 'backend-service'), {
-        role: 'orcad',
+        role: LOFT_LOFTD_LIFECYCLE_NAMES.lockRole,
         enforcePrivateDataRoot: false,
         onExclusivityLost: () => {
           void stop()

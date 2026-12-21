@@ -1,3 +1,4 @@
+import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../../shared/loft-persisted-names'
 // Consume clean idle-stop evidence once; discard failed stops so later crashes cannot inherit it.
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,7 +11,6 @@ import {
 } from '../../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
 import type { LoftdIdleExitEvidence } from './loftd-idle-exit-monitor'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
-import { LEGACY_LOFTD_IDLE_STOP_KIND } from '../../../../shared/legacy/orca-persisted-names'
 
 const RECORD_MAX_BYTES = 16 * 1024
 
@@ -25,7 +25,7 @@ export function writeLoftdIdleStopRecord(
 ): void {
   const record: LoftdIdleStopRecord = {
     schemaVersion: 1,
-    kind: LEGACY_LOFTD_IDLE_STOP_KIND,
+    kind: LOFT_LOFTD_LIFECYCLE_NAMES.idleStop,
     pid: process.pid,
     version,
     quietSince: new Date(evidence.quietSince).toISOString(),
