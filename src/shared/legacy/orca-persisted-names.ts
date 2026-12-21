@@ -777,20 +777,8 @@ export const LEGACY_REVIEW_REFS_ROOT = 'refs/orca'
 export const LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\StablyAI\\Orca'
 export const LEGACY_LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
 
-// --- Other markers inside paths and file names ------------------------------------------------------
-/** Separates a chat journal database path from a session id in Vault session paths. */
-export const LEGACY_JOURNAL_SESSION_MARKER = '#orca-journal:'
-/** `<prefix><timestamp>-<id>.<ext>`: the name every pasted image or long text paste is stored under. */
-export const LEGACY_PASTE_FILE_PREFIX = 'orca-paste-'
-/** Opens a remote path in the SSH transcript filesystem (`<prefix><targetId>:<path>`). */
-export const LEGACY_SSH_TRANSCRIPT_PATH_PREFIX = 'orca-ssh-transcript:'
-
 // --- Instruction text written into users' repositories and folders ----------------------------------
 /** Name inside the `<!-- <name>:begin -->` / `<!-- <name>:end -->` lines that fence Agent Loft's block in a file the user wrote. */
 export const LEGACY_CONTEXT_BLOCK_NAME = 'orca'
-/** Cline rule file under `.cline/rules/`. */
-export const LEGACY_CLINE_RULE_FILE = 'orca.md'
-/** Cursor rule files `.cursor/rules/<prefix>-<hash>-<uuid>.mdc`, kept only while a session opens. */
-export const LEGACY_CURSOR_RULE_PREFIX = 'orca-standing-instructions'
 /** First words of the line that marks a whole instructions file as Agent Loft's (`<prefix><agent> chats in this folder; edits are replaced. -->`). */
 export const LEGACY_CONTEXT_FILE_HEADER_PREFIX = '<!-- Orca writes this file for '

@@ -6,15 +6,14 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { lstat, mkdir, readdir, readFile, realpath, rm, rmdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { LEGACY_CURSOR_RULE_PREFIX } from '../../shared/legacy/orca-persisted-names'
-import { LOFT_CURSOR_RULE_PREFIX } from '../../shared/loft-persisted-names'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+
+/** Older launches wrote this fixed name; it is never written or removed now, since its author is unknowable. */
+export const CURSOR_OPENING_RULE_FILE = 'orca-standing-instructions.mdc'
 
 // Each launch writes its own file named after a hash of its bytes, so a crashed launch's rule is
 // provably Orca's only while its bytes are untouched; an edited one is the user's.
-const OWN_RULE_NAME = new RegExp(
-  `^(?:${LOFT_CURSOR_RULE_PREFIX}|${LEGACY_CURSOR_RULE_PREFIX})-([0-9a-f]{32})-[0-9a-f-]{36}\\.mdc$`
-)
+const OWN_RULE_NAME = /^orca-standing-instructions-([0-9a-f]{32})-[0-9a-f-]{36}\.mdc$/
 // Another Orca process may be mid-open in this folder; only a rule older than any open is a leftover.
 const LEFTOVER_AGE_MS = 10 * 60_000
 
@@ -78,7 +77,7 @@ export async function placeCursorOpeningRule(
   const cursorDir = join(cwd, '.cursor')
   const rulesDir = join(cursorDir, 'rules')
   const bytes = `---\ndescription: Agent Loft's standing instructions for this chat\nalwaysApply: true\n---\n${text}\n`
-  const path = join(rulesDir, `${LOFT_CURSOR_RULE_PREFIX}-${bytesHash(bytes)}-${randomUUID()}.mdc`)
+  const path = join(rulesDir, `orca-standing-instructions-${bytesHash(bytes)}-${randomUUID()}.mdc`)
   const made: string[] = []
   try {
     if (!(await exists(cursorDir))) {

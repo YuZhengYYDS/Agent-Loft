@@ -1,7 +1,5 @@
 // The execution host owns chat attachments; paired clients upload bytes, local pastes write in place, and agents receive only host paths.
 
-import { LEGACY_PASTE_FILE_PREFIX } from '../legacy/orca-persisted-names'
-import { LOFT_PASTE_FILE_PREFIX } from '../loft-persisted-names'
 import type { ImportSkipReason } from '../file-import/filesystem-import-result'
 
 /** Host userData store name; clients recognize stored paths without a round trip. */
@@ -187,24 +185,19 @@ const AGENT_SESSION_PASTED_IMAGE_EXTENSIONS = [
 ] as const
 type AgentSessionPastedImageExtension = (typeof AGENT_SESSION_PASTED_IMAGE_EXTENSIONS)[number]
 
-/** Starts the name of every pasted file: the current prefix, and the one 1.7.x wrote. */
-export const PASTE_FILE_PREFIX_SOURCE = `(?:${LOFT_PASTE_FILE_PREFIX}|${LEGACY_PASTE_FILE_PREFIX})`
-
 /** Matches the `.png`, `.jpg`… suffix of a pasted image's name. */
 export const AGENT_SESSION_PASTED_IMAGE_SUFFIX_SOURCE = `\\.(?:${AGENT_SESSION_PASTED_IMAGE_EXTENSIONS.join('|')})`
 
-/** `loft-paste-…<ext>`, the name every pasted image gets, so it reads as "Pasted image"; null leaves unidentified bytes unnamed. */
+/** `orca-paste-…<ext>`, the name every pasted image gets, so it reads as "Pasted image"; null leaves unidentified bytes unnamed. */
 export function agentSessionPastedImageName(
   now: number,
   unique: string,
   extension: AgentSessionPastedImageExtension | null = 'png'
 ): string {
-  return extension
-    ? `${LOFT_PASTE_FILE_PREFIX}${now}-${unique}.${extension}`
-    : `${LOFT_PASTE_FILE_PREFIX}${now}-${unique}`
+  return extension ? `orca-paste-${now}-${unique}.${extension}` : `orca-paste-${now}-${unique}`
 }
 
-/** `loft-paste-…txt`, the name a long text paste saved as a file gets, so it reads as "Pasted text". */
+/** `orca-paste-…txt`, the name a long text paste saved as a file gets, so it reads as "Pasted text". */
 export function agentSessionPastedTextName(now: number, unique: string): string {
-  return `${LOFT_PASTE_FILE_PREFIX}${now}-${unique}.txt`
+  return `orca-paste-${now}-${unique}.txt`
 }

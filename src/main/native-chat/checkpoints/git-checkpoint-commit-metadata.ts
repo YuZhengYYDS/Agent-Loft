@@ -10,8 +10,9 @@ import {
   LEGACY_CHECKPOINT_MESSAGE_PREFIX
 } from '../../../shared/legacy/orca-persisted-names'
 
-const CHECKPOINT_MESSAGE_PREFIX = LOFT_CHECKPOINT_MESSAGE_PREFIX
-const CHECKPOINT_LFS_FILTERS_TRAILER = LOFT_CHECKPOINT_LFS_FILTERS_TRAILER
+// A 1.7.x restore ignores the new subject and trailer, so the old ones are written until 1.9.0.
+const CHECKPOINT_MESSAGE_PREFIX = LEGACY_CHECKPOINT_MESSAGE_PREFIX
+const CHECKPOINT_LFS_FILTERS_TRAILER = LEGACY_CHECKPOINT_LFS_FILTERS_TRAILER
 const COMMIT_OID_RE = /^[0-9a-f]{40,64}$/
 const CHECK_ATTR_SENTINELS = new Set(['unspecified', 'unset', 'set'])
 
@@ -47,7 +48,7 @@ export function extractCommitMessageFromCatFile(rawCommit: string): string {
 export function parseCheckpointLfsFilters(commitMessage: string): string[] {
   const lines = commitMessage.split(/\r?\n/)
   if (
-    !lines[0]?.startsWith(CHECKPOINT_MESSAGE_PREFIX) &&
+    !lines[0]?.startsWith(LOFT_CHECKPOINT_MESSAGE_PREFIX) &&
     !lines[0]?.startsWith(LEGACY_CHECKPOINT_MESSAGE_PREFIX)
   ) {
     return []
@@ -62,7 +63,10 @@ export function parseCheckpointLfsFilters(commitMessage: string): string[] {
       }
       continue
     }
-    for (const trailer of [CHECKPOINT_LFS_FILTERS_TRAILER, LEGACY_CHECKPOINT_LFS_FILTERS_TRAILER]) {
+    for (const trailer of [
+      LOFT_CHECKPOINT_LFS_FILTERS_TRAILER,
+      LEGACY_CHECKPOINT_LFS_FILTERS_TRAILER
+    ]) {
       if (line.startsWith(trailer)) {
         rawPayload = line.slice(trailer.length)
       }

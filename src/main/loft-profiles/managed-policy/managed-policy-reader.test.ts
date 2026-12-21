@@ -1,4 +1,5 @@
 import { LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY } from '../../../shared/legacy/orca-persisted-names'
+import type { LoftManagedPolicyLoadState } from '../../../shared/loft-profiles/loft-managed-policy'
 import { BUNDLE_ID } from '../../../shared/loft-build'
 import { chmod, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -10,6 +11,7 @@ import {
   parseWindowsRegQueryOutput
 } from './managed-policy-paths'
 import {
+  firstManagedPolicyFound,
   loadManagedPolicy,
   readLinuxManagedPolicyFromPath,
   readWindowsManagedPolicy,
@@ -337,6 +339,27 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
       }
     )
     expect(result.status).toBe('invalid')
+  })
+})
+
+describe('firstManagedPolicyFound', () => {
+  const none = async (): Promise<LoftManagedPolicyLoadState> => ({ status: 'none' })
+  const state = (status: 'active' | 'invalid') => async () =>
+    ({ status }) as LoftManagedPolicyLoadState
+
+  it('reads the old location only when the new one has nothing', async () => {
+    expect((await firstManagedPolicyFound([none, state('active')])).status).toBe('active')
+    expect(await firstManagedPolicyFound([none, none])).toEqual({ status: 'none' })
+  })
+
+  it('never reads past an unreadable policy', async () => {
+    let oldReads = 0
+    const old = async () => {
+      oldReads++
+      return state('active')()
+    }
+    expect((await firstManagedPolicyFound([state('invalid'), old])).status).toBe('invalid')
+    expect(oldReads).toBe(0)
   })
 })
 

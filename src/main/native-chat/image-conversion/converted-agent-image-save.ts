@@ -1,4 +1,3 @@
-import { LOFT_PASTE_FILE_PREFIX } from '../../../shared/loft-persisted-names'
 import { randomUUID } from 'node:crypto'
 import { mkdir, rm, rmdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -37,7 +36,7 @@ export async function saveConvertedAgentImage(args: {
   const temporary = args.destination === 'temp'
   const folder = path.join(
     temporary ? getAppEnvironment().getPath('temp') : nativeChatPasteFolder(),
-    `${LOFT_PASTE_FILE_PREFIX}${randomUUID()}`
+    `orca-paste-${randomUUID()}`
   )
   const filePath = path.join(folder, name)
   // A photo can be private and temp can be shared with other accounts.

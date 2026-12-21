@@ -32,9 +32,9 @@ const isOwnFile = (existing: string, agentName: string): boolean =>
     `${LEGACY_CONTEXT_FILE_HEADER_PREFIX}${agentName} chats in this folder; edits are replaced. -->`
   )
 
-const BLOCK_START = `<!-- ${LOFT_CONTEXT_BLOCK_NAME}:begin -->`
-const BLOCK_END = `<!-- ${LOFT_CONTEXT_BLOCK_NAME}:end -->`
-// 1.7.x fenced its block with the old name; a file still holding one gets it replaced, not doubled.
+// A 1.7.x that still runs here fences and strips only the old name, so it stays the one written until 1.9.0.
+const BLOCK_START = `<!-- ${LEGACY_CONTEXT_BLOCK_NAME}:begin -->`
+const BLOCK_END = `<!-- ${LEGACY_CONTEXT_BLOCK_NAME}:end -->`
 const BLOCK_NAMES = `(?:${LOFT_CONTEXT_BLOCK_NAME}|${LEGACY_CONTEXT_BLOCK_NAME})`
 
 /** Orca's own file is replaced whole; a file the user wrote keeps their text and gets Orca's block. */
@@ -44,23 +44,42 @@ function withLoftText(existing: string | null, rawText: string, agentName: strin
     return `${header(agentName)}\n\n${text}\n`
   }
   const block = `${BLOCK_START}\n${text}\n${BLOCK_END}`
-  const range = loftBlockRange(existing)
-  if (range) {
-    return existing.slice(0, range.start) + block + existing.slice(range.end)
+  const ranges = loftBlockRanges(existing)
+  const last = ranges.at(-1)
+  if (!last) {
+    return `${existing.trimEnd()}\n\n${block}\n`
   }
-  return `${existing.trimEnd()}\n\n${block}\n`
+  // 1.7.x may have appended its own pair beside ours; every pair collapses into one block.
+  const replaced = existing.slice(0, last.start) + block + existing.slice(last.end)
+  return ranges.slice(0, -1).reduceRight((current, range) => cutBlock(current, range), replaced)
 }
 
-function loftBlockRange(existing: string): { start: number; end: number } | null {
-  // Only markers alone on their lines count, so text that quotes them is left alone; the last
-  // pair wins, so a stray one the user wrote earlier cannot swallow their text.
+function loftBlockRanges(existing: string): { start: number; end: number }[] {
+  // Only markers alone on their lines count, so text that quotes them is left alone; a begin
+  // counts only when an end follows it directly, so a stray one cannot swallow the user's text.
   const marks = [
     ...existing.matchAll(new RegExp(`^<!-- ${BLOCK_NAMES}:(begin|end) -->\\r?$`, 'gm'))
   ]
-  // Take the last begin that is followed by an end with no other begin between them.
-  const start = marks.findLast((mark, i) => mark[1] === 'begin' && marks[i + 1]?.[1] === 'end')
-  const end = start && marks[marks.indexOf(start) + 1]
-  return start && end ? { start: start.index, end: end.index + end[0].length } : null
+  const ranges: { start: number; end: number }[] = []
+  marks.forEach((mark, i) => {
+    const end = marks[i + 1]
+    if (mark[1] === 'begin' && end?.[1] === 'end') {
+      ranges.push({ start: mark.index, end: end.index + end[0].length })
+    }
+  })
+  return ranges
+}
+
+/** Cuts one block with the line break after it and the one blank line Orca put before it. */
+function cutBlock(existing: string, range: { start: number; end: number }): string {
+  let start = range.start
+  const end = range.end + (/^\r?\n/.exec(existing.slice(range.end))?.[0].length ?? 0)
+  const blankBefore = /(?:^|\n)(\r?\n)$/.exec(existing.slice(0, start))
+  const blankAfter = /^\r?\n/.exec(existing.slice(end))
+  if (blankBefore && (end === existing.length || blankAfter)) {
+    start -= blankBefore[1].length
+  }
+  return existing.slice(0, start) + existing.slice(end)
 }
 
 /** Writes Orca's text into `cwd`'s `path` whole, so the agent never reads a half-written file.
@@ -123,18 +142,10 @@ function withoutLoftText(existing: string, agentName: string): string | null | u
   if (isOwnFile(existing, agentName)) {
     return null
   }
-  const range = loftBlockRange(existing)
-  if (!range) {
-    return undefined
-  }
-  let start = range.start
-  let end = range.end + (/^\r?\n/.exec(existing.slice(range.end))?.[0].length ?? 0)
-  const blankBefore = /(?:^|\n)(\r?\n)$/.exec(existing.slice(0, start))
-  const blankAfter = /^\r?\n/.exec(existing.slice(end))
-  if (blankBefore && (end === existing.length || blankAfter)) {
-    start -= blankBefore[1].length
-  }
-  return existing.slice(0, start) + existing.slice(end)
+  const ranges = loftBlockRanges(existing)
+  return ranges.length === 0
+    ? undefined
+    : ranges.reduceRight((current, range) => cutBlock(current, range), existing)
 }
 
 const UPDATE_PASSES = 3

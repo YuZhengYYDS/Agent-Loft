@@ -19,11 +19,7 @@ import {
   writeOpenCodeInstructionsConfigDir
 } from '../../opencode/opencode-instructions-config-dir'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import {
-  LEGACY_CLINE_RULE_FILE,
-  LEGACY_INSTRUCTIONS_PATCH_FILE
-} from '../../../shared/legacy/orca-persisted-names'
-import { LOFT_CLINE_RULE_FILE } from '../../../shared/loft-persisted-names'
+import { LEGACY_INSTRUCTIONS_PATCH_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 /** What a launch adds so the agent's own system prompt carries the instructions. */
 export type AcpInstructionsLaunch = {
@@ -235,13 +231,7 @@ export const deliverQwenCodeInstructions = givenEachStart(async ({ text, cwd }) 
 // Cline rebuilds its system prompt from the folder's rules at every start, reopens included
 // (checked live on 3.0.75); `.cline/rules` sits beside the user's own `.clinerules`.
 export const deliverClineInstructions = givenEachStart(async ({ text, cwd }) => {
-  // 1.7.x wrote .cline/rules/<old name>; take its text out before the new file carries it.
-  await removeFolderContextFile(
-    cwd,
-    join('.cline', 'rules', LEGACY_CLINE_RULE_FILE),
-    'Cline'
-  ).catch(() => undefined)
-  await writeFolderContextFile(cwd, join('.cline', 'rules', LOFT_CLINE_RULE_FILE), 'Cline', text)
+  await writeFolderContextFile(cwd, join('.cline', 'rules', 'orca.md'), 'Cline', text)
   return {}
 })
 

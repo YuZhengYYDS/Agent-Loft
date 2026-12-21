@@ -250,6 +250,19 @@ function safeUsername(): string | undefined {
   }
 }
 
+/** Policy from the first location that has one; an unreadable one fails closed instead of falling through. */
+export async function firstManagedPolicyFound(
+  readers: readonly (() => Promise<LoftManagedPolicyLoadState>)[]
+): Promise<LoftManagedPolicyLoadState> {
+  for (const read of readers) {
+    const state = await read()
+    if (state.status !== 'none') {
+      return state
+    }
+  }
+  return { status: 'none' }
+}
+
 export async function loadManagedPolicy(options?: {
   platform?: NodeJS.Platform
   env?: NodeJS.ProcessEnv
@@ -266,16 +279,16 @@ export async function loadManagedPolicy(options?: {
     return readMacOsManagedPolicy()
   }
   if (platform === 'win32') {
-    const current = await readWindowsManagedPolicy()
-    return current.status === 'none'
-      ? readWindowsManagedPolicy(LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY)
-      : current
+    return firstManagedPolicyFound([
+      () => readWindowsManagedPolicy(),
+      () => readWindowsManagedPolicy(LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY)
+    ])
   }
   if (platform === 'linux') {
-    const current = await readLinuxManagedPolicyFromPath()
-    return current.status === 'none'
-      ? readLinuxManagedPolicyFromPath(LEGACY_LINUX_MANAGED_POLICY_PATH)
-      : current
+    return firstManagedPolicyFound([
+      () => readLinuxManagedPolicyFromPath(),
+      () => readLinuxManagedPolicyFromPath(LEGACY_LINUX_MANAGED_POLICY_PATH)
+    ])
   }
   return { status: 'none' }
 }

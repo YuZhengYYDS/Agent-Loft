@@ -9,7 +9,8 @@ import {
 } from '../../../shared/loft-persisted-names'
 import { LEGACY_CHECKPOINT_REFS_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
-export const CHECKPOINT_REFS_PREFIX = LOFT_CHECKPOINT_REFS_PREFIX
+// 1.7.x guards a detached HEAD only against its own prefix, so 1.8.0 keeps writing it until 1.9.0.
+export const CHECKPOINT_REFS_PREFIX = LEGACY_CHECKPOINT_REFS_PREFIX
 export const CHECKPOINT_REFS_PREFIXES = [LOFT_CHECKPOINT_REFS_PREFIX, LEGACY_CHECKPOINT_REFS_PREFIX]
 
 /** Each scope prefix again under every checkpoint ref prefix 1.7.x or 1.8.0 may have used. */

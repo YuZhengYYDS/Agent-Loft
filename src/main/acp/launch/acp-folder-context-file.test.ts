@@ -176,13 +176,10 @@ it("leaves a file that isn't UTF-8 as it is", async () => {
 
 it('replaces what 1.7.x wrote once, in place, and stays the same on a second run', async () => {
   const path = join(dir, HERMES_CONTEXT_FILE)
-  const oldBlock = `${OLD_BEGIN}\nold bot text\n${OLD_END}`
-  await writeFile(path, `my notes\n\n${oldBlock}\nmore notes\n`)
+  await writeFile(path, `my notes\n\n${OLD_BEGIN}\nold bot text\n${OLD_END}\nmore notes\n`)
   await writeHermesContextFile(dir, 'new bot text')
   const once = await readFile(path, 'utf8')
-  expect(once).toBe(
-    'my notes\n\n<!-- loft:begin -->\nnew bot text\n<!-- loft:end -->\nmore notes\n'
-  )
+  expect(once).toBe(`my notes\n\n${OLD_BEGIN}\nnew bot text\n${OLD_END}\nmore notes\n`)
   await writeHermesContextFile(dir, 'new bot text')
   expect(await readFile(path, 'utf8')).toBe(once)
 
@@ -197,6 +194,39 @@ it('replaces what 1.7.x wrote once, in place, and stays the same on a second run
   )
   await removeFolderContextFile(dir, HERMES_CONTEXT_FILE, 'Hermes')
   expect(await readFile(path, 'utf8')).toBe('my notes\n\nmore notes\n')
+})
+
+it('collapses every complete pair of either name into one block, on write and on removal', async () => {
+  const path = join(dir, HERMES_CONTEXT_FILE)
+  const other = (name: string, body: string) =>
+    `<!-- ${name}:begin -->\n${body}\n<!-- ${name}:end -->`
+  const mixed = [
+    'top',
+    '',
+    other('loft', 'one'),
+    'middle',
+    '',
+    other(LEGACY_CONTEXT_BLOCK_NAME, 'two'),
+    '',
+    other('loft', 'three'),
+    'bottom',
+    ''
+  ].join('\n')
+  await writeFile(path, mixed)
+  await writeHermesContextFile(dir, 'fresh')
+  const once = await readFile(path, 'utf8')
+  expect(once).toBe(`top\n\nmiddle\n\n${OLD_BEGIN}\nfresh\n${OLD_END}\nbottom\n`)
+  await writeHermesContextFile(dir, 'fresh')
+  expect(await readFile(path, 'utf8')).toBe(once)
+
+  await writeFile(path, mixed)
+  await removeFolderContextFile(dir, HERMES_CONTEXT_FILE, 'Hermes')
+  const removed = await readFile(path, 'utf8')
+  expect(removed).not.toContain('begin')
+  expect(removed).not.toContain('end -->')
+  for (const kept of ['top', 'middle', 'bottom']) {
+    expect(removed).toContain(kept)
+  }
 })
 
 it.each([

@@ -566,11 +566,12 @@ describe('RewindCheckpointService', () => {
     const leftoverPreRef = `${checkpointScopeRefPrefix('sess-alias')}pre-rewind-crashed`
     const head = await git(repo, ['rev-parse', 'HEAD'])
     await git(repo, ['update-ref', leftoverPreRef, head])
-    const legacyLeftoverRef = leftoverPreRef.replace(
-      'refs/loft/checkpoints',
-      LEGACY_CHECKPOINT_REFS_PREFIX
+    // No row records this ref: only the sweep of the scope's refs can find it.
+    const loftLeftoverRef = leftoverPreRef.replace(
+      LEGACY_CHECKPOINT_REFS_PREFIX,
+      'refs/loft/checkpoints'
     )
-    await git(repo, ['update-ref', legacyLeftoverRef, head])
+    await git(repo, ['update-ref', loftLeftoverRef, head])
 
     // Register canonical provider_item_id alias via journal_submission_attempts
     db.prepare('INSERT INTO journal_chat_state(session_id,workspace_id,epoch) VALUES(?,?,?)').run(
@@ -632,7 +633,7 @@ describe('RewindCheckpointService', () => {
       await hasGitCheckpointRef({ cwd: repo }, turnCheckpointRef('sess-alias', 'orca:send:c1'))
     ).toBe(false)
     expect(await hasGitCheckpointRef({ cwd: repo }, leftoverPreRef)).toBe(false)
-    expect(await hasGitCheckpointRef({ cwd: repo }, legacyLeftoverRef)).toBe(false)
+    expect(await hasGitCheckpointRef({ cwd: repo }, loftLeftoverRef)).toBe(false)
     expect(
       readRewindCheckpointStorage(db, { kind: 'list-session', sessionId: 'sess-alias' })
     ).toEqual([])
@@ -640,6 +641,6 @@ describe('RewindCheckpointService', () => {
     expect(
       applyRewindCheckpointStorage(db, { kind: 'delete-session', sessionId: 'sess-alias' })
     ).toEqual([])
-    expect(checkpointScopeRefPrefix('sess-alias')).toContain('refs/loft/checkpoints/')
+    expect(checkpointScopeRefPrefix('sess-alias')).toContain('refs/orca/checkpoints/')
   })
 })

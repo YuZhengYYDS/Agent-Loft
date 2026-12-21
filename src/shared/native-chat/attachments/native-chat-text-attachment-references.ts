@@ -1,8 +1,5 @@
 import { hasBinaryFileExtension } from '../../file-preview/binary-file-extensions'
-import {
-  AGENT_SESSION_ATTACHMENTS_DIR_NAME,
-  PASTE_FILE_PREFIX_SOURCE
-} from '../../agent-session/agent-session-attachments'
+import { AGENT_SESSION_ATTACHMENTS_DIR_NAME } from '../../agent-session/agent-session-attachments'
 import { getMarkdownFenceRanges } from '../../markdown/markdown-fence-scanner'
 import { indexBacktickRuns } from '../transcript/images/native-chat-sent-image-prompt-markers'
 
@@ -68,7 +65,7 @@ export function nativeChatTextAttachmentParts(
 
 export function chatTextAttachmentName(path: string, pastedText = 'Pasted text'): string {
   const name = path.split(/[\\/]/).at(-1) ?? path
-  return new RegExp(`^${PASTE_FILE_PREFIX_SOURCE}.*\\.txt$`).test(name) ? pastedText : name
+  return /^orca-paste-.*\.txt$/.test(name) ? pastedText : name
 }
 
 const EDGE_BLANK_LINES = /^(?:[ \t]*\r?\n)+|(?:\r?\n[ \t]*)+$/g

@@ -213,7 +213,7 @@ describe('an Agent Loft chat cleared with /new', () => {
   })
 
   it('repairs persisted parse-cache and search-index cursors for Agent Loft journal rows once on upgrade', () => {
-    const journalPath = `${join(root, 'agent-sessions.sqlite')}#loft-journal:loft-clear-then-turn`
+    const journalPath = `${join(root, 'agent-sessions.sqlite')}#orca-journal:loft-clear-then-turn`
     const nativePath = join(root, 'native-session.jsonl')
 
     const cachePath = join(root, 'parse-cache.sqlite')
