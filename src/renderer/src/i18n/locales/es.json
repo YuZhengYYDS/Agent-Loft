@@ -10340,39 +10340,6 @@
           "b1e5af97e9": "Habilitar emulador móvil",
           "fd698d2d47": "Control del emulador móvil para agentes"
         },
-        "MobileNetworkInterfaceSection": {
-          "b2c384cfd6": "No se encontraron interfaces"
-        },
-        "MobilePane": {
-          "dd3cd78d04": "Vinculación móvil (desactivada)",
-          "ee56f1c7e4": "Cuando sales de la aplicación móvil",
-          "3939fd062c": "Revocar un dispositivo lo desconecta inmediatamente.",
-          "254a6d09e4": "Emparejado",
-          "e778ecb209": "O pega este código en la app móvil:",
-          "310924ad2c": "Escanea este código con la aplicación móvil de Agent Loft. Cada código crea un token de dispositivo único.",
-          "870e1b5ca5": "No se pudo revocar el dispositivo",
-          "2e3dd0bc29": "Dispositivo revocado",
-          "711231348f": "No se pudo copiar el código de emparejamiento",
-          "e3c427e020": "No se pudo generar el código QR",
-          "d714614dbf": "No se pudieron actualizar las interfaces de red",
-          "ff865419dc": "Después de 30 minutos",
-          "d4ba07d914": "Después de 5 minutos",
-          "c474aa09d8": "Después de 1 minuto",
-          "aa1263e881": "Mantener en tamaño de teléfono (predeterminado)",
-          "6436e56546": "Código QR para emparejamiento móvil",
-          "1b1b70279a": "Aún no hay dispositivos emparejados.",
-          "1592afcc7a": "Aún no hay dispositivos emparejados. Escanea el código QR con la aplicación móvil de Agent Loft.",
-          "pairingQrError": "La vinculación móvil está desactivada en Agent Loft local.",
-          "pairingCodeReady": "Código de emparejamiento listo",
-          "copyPairingCode": "Copiar código de emparejamiento",
-          "diagnosticsCopied": "Diagnóstico copiado",
-          "diagnosticsCopyFailed": "No se pudieron copiar los diagnósticos",
-          "5e2c7a1f84": "Mientras usas un terminal en tu teléfono, Agent Loft lo reduce para que se ajuste a la pantalla de tu teléfono. Cuando cierra la aplicación o la abandona, esto controla si permanece en el tamaño del teléfono (para que las herramientas CLI interactivas no vuelvan a fluir) o cambia de tamaño a su escritorio. Siempre puedes usar Restaurar o Restaurar todo en el banner para cambiar el tamaño manualmente.",
-          "codeRefreshesAutomatically": "El código se actualiza automáticamente. Un código copiado funciona hasta 10 minutos.",
-          "legacyEncryption": "Usa un cifrado anterior. Actualiza la app de Agent Loft en este dispositivo.",
-          "olderPairingMethod": "Usa un método de vinculación antiguo. Actualiza la app de Agent Loft en este teléfono.",
-          "5f539ff331": "Dispositivos emparejados"
-        },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
           "e7a3ae8c4e": "Móvil",
@@ -12647,25 +12614,7 @@
               "8d4ba0ef09": "beta",
               "6bfa001752": "APK",
               "a7eececc1d": "Android",
-              "7e801801ac": "remoto",
-              "0b7e585cb9": "escanear",
-              "59b1d75fd1": "código",
-              "87816d1c59": "QR",
-              "cf2c93b479": "emparejar",
-              "f4ed142753": "teléfono",
-              "f213400800": "móvil",
-              "671eb4173c": "Controla terminales y agentes desde tu teléfono.",
-              "ffd52a96e4": "Móvil",
-              "682293cadf": "La vinculación móvil está desactivada en Agent Loft local.",
-              "e4f4daea0e": "relé",
-              "5d5af8e041": "iPhone",
-              "74618577c7": "móvil",
-              "5e5b8878bf": "teléfono",
-              "5bff6a2ef0": "barra lateral",
-              "6cf5f54ce1": "botón",
-              "648eeada79": "esconder",
-              "ac79fe4a04": "espectáculo",
-              "b305668a18": "Vinculación móvil (desactivada)"
+              "e4f4daea0e": "relé"
             }
           }
         },
@@ -13948,29 +13897,14 @@
           "available": "Disponible",
           "reconnecting": "Reconectando",
           "unavailable": "No disponible",
-          "signIn": "Iniciar sesión para Relay",
           "localDescription": "El teléfono debe estar en esta Wi‑Fi o conectado por Tailscale. No se necesita cuenta.",
           "pathGroup": "Cómo llega el teléfono a este ordenador",
           "anywhereTitle": "Retransmisión en la nube (desactivada)",
           "anywhereDescription": "El teléfono puede estar en datos móviles o cualquier Wi‑Fi. El inicio de sesión solo es necesario para Relay.",
           "relayUnavailable": "La retransmisión en la nube está desactivada en Agent Loft local.",
-          "signInAgain": "Iniciar sesión nuevamente",
           "localTitle": "LAN",
           "retrying": "Reintentando",
-          "relayCell": "celda de relevo",
-          "relaySignInDetail": "Inicia la sesión de este escritorio en Agent Loft y enruta el teléfono a través de los servidores de Agent Loft. LAN no necesita una cuenta."
-        },
-        "MobilePairingSetupSection": {
-          "title": "Vincular un teléfono",
-          "regenerate": "Regenerar",
-          "generate": "Generar código QR",
-          "refresh": "Actualizar interfaces de red",
-          "overview": "La vinculación móvil está desactivada en Agent Loft local.",
-          "step1Title": "Método de conexión",
-          "step2Title": "Dirección de este ordenador",
-          "step2LocalDescription": "El teléfono debe poder alcanzar esta dirección por Tailscale o Wi‑Fi.",
-          "step2RelayDescription": "Opcional. Elige la dirección Wi‑Fi o Tailscale que el teléfono usará cuando esté cerca — suele ser más rápido que Relay. Relay sigue funcionando cuando estás fuera.",
-          "step2RelayDisclosure": "También usar una ruta local más rápida"
+          "relayCell": "celda de relevo"
         },
         "MachineNameField": {
           "label": "Nombre del equipo",
@@ -13992,9 +13926,6 @@
           "howToUseDescription": "Haz clic en una tarjeta para copiar un prompt. Úsalos en un espacio de trabajo vinculado a Linear después de instalar la habilidad.",
           "manageConnectionHint": "Revisa los espacios de trabajo de Linear conectados y las claves de API en",
           "manageConnectionLink": "Integraciones"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "La retransmisión en la nube está desactivada en Agent Loft local."
         },
         "EditorFontFamilySetting": {
           "description": "Fuente utilizada por los editores de archivos y vistas de diferencias. Dejar vacío para seguir la fuente de la terminal.",
@@ -17902,143 +17833,11 @@
         }
       },
       "mobile": {
-        "MobileHero": {
-          "a8fb43cf1c": "Continuar",
-          "3f90dbd274": "Hecho",
-          "b622eba64d": "Atrás",
-          "65b3f2e8bc": "Generando…",
-          "27735e5f4e": "QR de emparejamiento",
-          "010dddcf27": "Copiar código de emparejamiento",
-          "4c1df4eba7": "¿No puedes escanear?",
-          "85067b9e06": "Actualizar interfaces de red",
-          "dfd2aa9d5d": "Red",
-          "3960f5c339": "Paso 2 de 2",
-          "3241f3c26a": "QR de instalación",
-          "aa97420ba4": "Copiar enlace de instalación",
-          "ac1eb64952": "Android",
-          "711e6f4b47": "iOS",
-          "e75647ace0": "La vinculación móvil está desactivada en Agent Loft local.",
-          "0d9b33299e": "Descarga la app.",
-          "92ddfdfa1f": "Paso 1 de 2",
-          "ff48d9d520": "Emparejar otro dispositivo",
-          "f9cbf4bb53": "Revocar dispositivo",
-          "34f878d04f": "Revocar {{value0}}",
-          "94829abdb1": "Emparejado",
-          "266c18c105": "La vinculación móvil está desactivada en Agent Loft local.",
-          "5410d55d79": "Vinculación móvil (desactivada)",
-          "10d27b4cba": "Empezar",
-          "da1d5e5ed0": "Disponible en",
-          "ec0607bf66": "Plataformas móviles compatibles",
-          "b4ccce5cb7": "Controla Agent Loft desde tu teléfono. Consulta el estado de los agentes, revisa los cambios e inicia tareas cuando estés lejos de tu escritorio.",
-          "cd4e5e816f": "Tus espacios de trabajo, en tu bolsillo.",
-          "a6cffbbb0b": "Generar código",
-          "e59a252eca": "Regenerar código",
-          "d0b52871ce": "Tus teléfonos están emparejados.",
-          "051978a785": "Tu teléfono está emparejado.",
-          "pairingQrError": "La vinculación móvil está desactivada en Agent Loft local.",
-          "directAddressDisclosure": "Conexión local",
-          "directAddressHint": "Opcional. Elige la dirección Wi‑Fi o Tailscale que el teléfono usará cuando esté cerca — suele ser más rápido que Relay. Relay sigue funcionando cuando estás fuera.",
-          "pairingCodeReady": "Código de emparejamiento listo",
-          "noRelayCode": "No hay código de emparejamiento disponible",
-          "noPairingCode": "No hay código de emparejamiento disponible",
-          "qrSignInRequired": "Inicia sesión para crear un código de emparejamiento de Relay",
-          "qrRenderFailed": "No se pudo generar el código QR; copia el código de abajo",
-          "qrGeneratePrompt": "Genera un código de emparejamiento para continuar",
-          "pairThisMac": "Empareja este Mac.",
-          "pairThisPc": "Empareja este PC.",
-          "pairThisComputer": "Empareja este equipo.",
-          "androidHelp": {
-            "guide": "Guía de instalación"
-          },
-          "openAppAndScan": "La vinculación móvil está desactivada en Agent Loft local."
-        },
         "MobilePage": {
-          "e17393c6a3": "Vista previa del teléfono",
-          "baea63c445": "No se pudo copiar el enlace",
-          "fad833de8d": "Enlace de instalación copiado",
           "6a66e38943": "No se pudo copiar el código de emparejamiento",
           "3c1f7168bb": "Código de emparejamiento copiado",
-          "4c8bd11c1a": "No se pudo generar el código de emparejamiento",
-          "4e1eb5d55c": "No se pudo revocar el dispositivo",
-          "255372e6e8": "Dispositivo revocado",
           "diagnosticsCopied": "Diagnóstico copiado",
           "diagnosticsCopyFailed": "No se pudieron copiar los diagnósticos"
-        },
-        "MobilePageToolbar": {
-          "ad2284a9e2": "Cerrar · Esc",
-          "9883b58693": "Vinculación móvil (desactivada)",
-          "fb5f28330e": "Mostrar en la barra lateral",
-          "c669abcf8f": "Ocultar de la barra lateral",
-          "e1c7b4a92d": "Configúralo en Ajustes > Móvil.",
-          "f3d8e5b71a": "Vuelve a añadir el acceso directo a la barra lateral."
-        },
-        "PhoneCarousel": {
-          "96d651cb87": "Sesión terminal",
-          "93217b41c1": "Lista de worktrees",
-          "89c7713645": "Vinculación móvil (desactivada)"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "Descargar APK",
-              "openAppStore": "Abrir App Store"
-            }
-          }
-        },
-        "slides": {
-          "HomeSlide": {
-            "a4c3f7b7aa": "Tareas",
-            "cf3f98fa3f": "Desconectado",
-            "19c212e25e": "MacBook Pro",
-            "2f1a1d10c4": "Escritorios",
-            "af761a0c0d": "Ajustes",
-            "5d94e8ddcc": "Agent Loft",
-            "dc1f3f5535": "Retoma donde lo dejaste",
-            "c2a0215163": "Esperando respuesta",
-            "0c14dac908": "2 min",
-            "609517273b": "Trabajando",
-            "005afbad3d": "ahora",
-            "04a94cadee": "40 worktrees · 5 activos",
-            "b5308d5e2c": "M1 Mini",
-            "aefd110ea5": "Emparejar un equipo",
-            "d08ee9c466": "Nuevo espacio de trabajo",
-            "aa44b4a6b2": "Explora tus issues y revisiones",
-            "eda5c8d01b": "Automatizaciones",
-            "cd2ad5b641": "Programa trabajo para los agentes y consulta las ejecuciones"
-          },
-          "TerminalSlide": {
-            "0bb39f8fe6": "Enviar",
-            "69334b4b10": "Dictado de voz",
-            "29f2d13839": "Escribe un comando…",
-            "fa22927f13": "Pegar",
-            "985373052e": "Cambiar al modo teléfono",
-            "606aa93192": "Archivos",
-            "94febb0976": "Control de código fuente",
-            "8d6516312d": "2 terminales · claude activo",
-            "8fd998acd3": "Atrás"
-          },
-          "WorktreeListSlide": {
-            "357a519567": "Activo",
-            "79a24ff530": "Fijado",
-            "22971156df": "Repositorio",
-            "17f9e0d226": "Reciente",
-            "0e3e809a4b": "Filtrar",
-            "b4271864bd": "MacBook Pro",
-            "cefd048225": "Atrás",
-            "previewAwaitingPermission": "en espera de permiso · sudo apt install",
-            "previewInvestigatingQueue": "claude · investigando la cola de notificaciones de macOS…",
-            "previewRefactorMock": "claude · refactorizando el mock v3 para usar pantallas reales…"
-          }
-        },
-        "CustomNetworkAddressDialog": {
-          "title": "Dirección de red personalizada",
-          "description": "Anuncia una dirección a la que pueda acceder tu teléfono, por ejemplo, un nombre de host de Tailscale, una dirección IP o una URL de proxy inverso.",
-          "label": "Dirección",
-          "placeholder": "home.example.com:8443 o https://example.com/agent-loft",
-          "hint": "Introduce una dirección IPv4/IPv6, un nombre de host o una URL HTTP(S)/WebSocket completa. Los puertos son opcionales.",
-          "cancel": "Cancelar",
-          "use": "Usar dirección",
-          "confirmationError": "Esta dirección no pudo generar un código de emparejamiento escaneable. Comprueba la dirección e inténtalo de nuevo."
         },
         "NetworkInterfacePicker": {
           "trigger-label": "Dirección de red para anunciar",
@@ -18056,34 +17855,10 @@
           "public-description": "La vinculación móvil está desactivada en Agent Loft local.",
           "missing-description": "Windows puede bloquear el servidor de emparejamiento. Agregue una regla para esta aplicación Agent Loft y el puerto TCP {{port}} en redes privadas.",
           "open-settings": "Open network settings",
-          "waiting": "Waiting for Windows…",
-          "allow": "Allow phone connections",
           "repair-unverified": "No se pudo verificar el acceso al Firewall de Windows",
           "blocked-title": "Vinculación móvil (desactivada)",
           "blocked-description": "Una regla de bloqueo entrante existente puede anular la excepción de emparejamiento. La reparación elimina las reglas TCP conflictivas para esta aplicación Agent Loft y luego permite el puerto {{port}} en redes privadas.",
-          "repair": "Repair firewall access",
           "relay-note": "La retransmisión en la nube está desactivada en Agent Loft local."
-        },
-        "MobileRelayMintFailureNotice": {
-          "retrying": "Reintentando…",
-          "copyDiagnostics": "Copiar diagnóstico",
-          "retryingTitle": "Retransmisión en la nube (desactivada)",
-          "unavailableTitle": "La retransmisión en la nube está desactivada en Agent Loft local.",
-          "title": "No se pudo crear un código de emparejamiento de Relay.",
-          "retryingBody": "Creando un nuevo código de emparejamiento. Esto puede tardar un momento en una conexión remota.",
-          "unavailableBody": "Usa LAN para emparejar mediante Tailscale o la misma red Wi‑Fi.",
-          "body": "Reintenta, o usa LAN para emparejar mediante Tailscale o la misma red Wi‑Fi.",
-          "useLan": "Usar LAN",
-          "retry": "Reintentar Relay",
-          "reconnectTitle": "Las funciones de cuenta en la nube están desactivadas en Agent Loft local.",
-          "reconnectBody": "La retransmisión en la nube está desactivada en Agent Loft local.",
-          "notEntitledTitle": "La retransmisión en la nube está desactivada en Agent Loft local.",
-          "rateLimitedBody": "La retransmisión en la nube está desactivada en Agent Loft local.",
-          "signInTitle": "La retransmisión en la nube está desactivada en Agent Loft local.",
-          "signInBody": "La retransmisión en la nube está desactivada en Agent Loft local."
-        },
-        "relayClockSkewMessage": {
-          "message": "El reloj de tu computadora está desfasado unos {{seconds}} segundos. Activa la hora automática y vuelve a intentarlo."
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "Descartar",
@@ -18111,10 +17886,6 @@
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} se conectó a través de Tailnet.",
           "okay": "Aceptar"
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "Conexión local",
-          "relayOnly": "Solo Relay: el emparejamiento no abrirá este equipo a tu red Wi‑Fi ni a Tailscale."
         }
       },
       "gitlab": {
@@ -25442,9 +25213,6 @@
       },
       "mobile": {
         "remote": {
-          "localDescription": "El teléfono debe estar en la misma red o en Tailscale que {{host}}.",
-          "offline": "{{host}} está sin conexión. Vuelve a conectarte a {{host}} para vincular un teléfono.",
-          "overview": "Tu teléfono se conecta directamente a {{host}}.",
           "pathGroup": "Cómo se conecta el teléfono a {{host}}",
           "relayDescription": "Las funciones de cuenta en la nube están desactivadas en {{host}} en Agent Loft local.",
           "relayNotEntitled": "Las funciones de cuenta en la nube están desactivadas en {{host}} en Agent Loft local.",
@@ -25453,8 +25221,6 @@
           "signInHost": "Iniciar sesión en Agent Loft en {{host}}",
           "signInWaiting": "Aprueba el inicio de sesión en tu navegador. Código de confirmación: {{code}}",
           "terminalFallback": "Hasta entonces, ejecuta esto en una terminal en {{host}}:",
-          "title": "Vincular un teléfono a {{host}}",
-          "updateRequired": "Actualiza Agent Loft en {{host}} para vincular un teléfono desde aquí.",
           "useRelay": "Usar Relay"
         },
         "remoteHostDescription": "Controla terminales y agentes en {{host}} desde tu teléfono."
@@ -25469,7 +25235,6 @@
           "confirmCode": "Confirma <userCode>{{code}}</userCode> en tu navegador.",
           "signIn": "Iniciar sesión",
           "signInAgain": "Volver a iniciar sesión",
-          "mobileGroupHeader": "Inicia sesión en los hosts WSL para acceso directo desde el teléfono.",
           "mobileSignedOutShort": "Sesión cerrada",
           "mobileExpiredShort": "Inicio de sesión caducado",
           "mobileUpdateFirstShort": "Actualiza Agent Loft primero",
@@ -35449,13 +35214,6 @@
   "loft": {
     "google": {
       "personalAppDomain": "Usa la página de inicio, la política de privacidad y el dominio autorizado de tu propia aplicación."
-    },
-    "mobile": {
-      "sidebar": "Mostrar el botón de vinculación local",
-      "sidebarDescription": "Mostrar un acceso directo para vincular dispositivos localmente en la barra lateral."
-    },
-    "pairing": {
-      "directRoute": "No hay una ruta directa disponible en esta red."
     }
   },
   "skills": {

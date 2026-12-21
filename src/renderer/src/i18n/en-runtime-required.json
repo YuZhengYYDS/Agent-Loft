@@ -493,45 +493,32 @@
         }
       },
       "mobile": {
-        "MobileHero": {
-          "266c18c105": "Mobile pairing is disabled in local Agent Loft.",
-          "5410d55d79": "Mobile pairing (disabled)",
-          "e75647ace0": "Mobile pairing is disabled in local Agent Loft.",
-          "openAppAndScan": "Mobile pairing is disabled in local Agent Loft.",
-          "pairingQrError": "Mobile pairing is disabled in local Agent Loft."
-        },
         "MobilePage": {
           "3c1f7168bb": "Pairing code copied",
           "6a66e38943": "Failed to copy pairing code",
           "diagnosticsCopied": "Diagnostics copied",
           "diagnosticsCopyFailed": "Failed to copy diagnostics"
         },
-        "MobilePageToolbar": {
-          "9883b58693": "Mobile pairing (disabled)"
-        },
-        "MobileRelayMintFailureNotice": {
-          "notEntitledTitle": "Cloud relay is disabled in local Agent Loft.",
-          "rateLimitedBody": "Cloud relay is disabled in local Agent Loft.",
-          "reconnectBody": "Cloud relay is disabled in local Agent Loft.",
-          "reconnectTitle": "Cloud account features are disabled in local Agent Loft.",
-          "retryingTitle": "Cloud relay (disabled)",
-          "signInBody": "Cloud relay is disabled in local Agent Loft.",
-          "signInTitle": "Cloud relay is disabled in local Agent Loft.",
-          "unavailableTitle": "Cloud relay is disabled in local Agent Loft."
-        },
-        "PhoneCarousel": {
-          "89c7713645": "Mobile pairing (disabled)"
+        "NetworkInterfacePicker": {
+          "add-custom": "Add custom address…",
+          "custom-option": "{{address}} (custom)",
+          "custom-section": "Custom",
+          "no-address-selected": "No address selected",
+          "remove-custom": "Remove {{address}}",
+          "trigger-label": "Network address to advertise"
         },
         "WindowsFirewallNotice": {
+          "blocked-description": "An existing inbound Block rule can override the pairing exception. Repair removes conflicting TCP rules for this Agent Loft app, then allows port {{port}} on Private networks.",
           "blocked-title": "Mobile pairing (disabled)",
+          "missing-description": "Windows may block the pairing server. Add a rule for this Agent Loft app and TCP port {{port}} on Private networks.",
+          "missing-title": "Allow phone connections through Windows Firewall",
+          "open-settings": "Open network settings",
           "public-description": "Mobile pairing is disabled in local Agent Loft.",
+          "public-title": "Windows marks this network as public",
           "relay-note": "Cloud relay is disabled in local Agent Loft.",
-          "repair-success": "Mobile pairing is disabled in local Agent Loft."
-        },
-        "slides": {
-          "HomeSlide": {
-            "5d94e8ddcc": "Agent Loft"
-          }
+          "repair-failed": "Could not update the Windows Firewall rules",
+          "repair-success": "Mobile pairing is disabled in local Agent Loft.",
+          "repair-unverified": "Windows Firewall access could not be verified"
         }
       },
       "onboarding": {
@@ -889,16 +876,6 @@
           "retrying": "Retrying",
           "unavailable": "Unavailable"
         },
-        "MobilePairingSetupSection": {
-          "overview": "Mobile pairing is disabled in local Agent Loft."
-        },
-        "MobilePane": {
-          "dd3cd78d04": "Mobile pairing (disabled)",
-          "pairingQrError": "Mobile pairing is disabled in local Agent Loft."
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "Cloud relay is disabled in local Agent Loft."
-        },
         "MobileSettingsPane": {
           "174f4a3c6d": "Control terminals and agents from your phone.",
           "49089c92b3": "Mobile pairing (disabled)",
@@ -1061,11 +1038,9 @@
         "mobile": {
           "settings": {
             "search": {
-              "682293cadf": "Mobile pairing is disabled in local Agent Loft.",
               "6bfa001752": "apk",
               "8d4ba0ef09": "beta",
               "a7eececc1d": "android",
-              "b305668a18": "Mobile pairing (disabled)",
               "b730ff7049": "app",
               "e4f4daea0e": "relay"
             }

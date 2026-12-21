@@ -12,13 +12,10 @@ function catalog(name) {
 const english = catalog('locales/en')
 const keys = [
   'loft.google.personalAppDomain',
-  'loft.mobile.sidebar',
-  'loft.mobile.sidebarDescription',
-  'loft.pairing.directRoute',
   'skills.localEmpty'
 ]
 
-it.each(SUPPORTED_UI_LOCALES)('renders local setup and pairing copy in %s', async (locale) => {
+it.each(SUPPORTED_UI_LOCALES)('renders local setup copy in %s', async (locale) => {
   const { i18n, translate } = createLoftI18n({
     englishResources: catalog('en-runtime-required'),
     loadCatalog: async (language) => catalog(`locales/${language}`)
@@ -34,13 +31,6 @@ it.each(SUPPORTED_UI_LOCALES)('renders local setup and pairing copy in %s', asyn
       expect(text).not.toEqual(fallback)
     }
   }
-  const hint = translate(
-    'components.settings.mobile.remote.localDescription',
-    english.components.settings.mobile.remote.localDescription,
-    { host: 'dev-box' }
-  )
-  expect(hint).toContain('dev-box')
-  expect(hint).toContain('Tailscale')
 })
 
 it('keeps product names while checking generic agent terminology in Korean', () => {
