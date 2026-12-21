@@ -85,24 +85,30 @@ export async function flushWslFishHistoryCleanups(): Promise<void> {
   }
 }
 
-/** Mirrors the host-side adoption inside the distro; an existing new file only ever gains the old entries. */
+/** Mirrors the host-side adoption inside the distro. The old file is renamed first, so a concurrent pane finds nothing to merge and a late 1.7.x write starts a new old file. */
 export function wslFishHistoryAdoptionScript(worktreeHash: string): string {
   const legacy = `${legacyFishHistorySessionName(worktreeHash)}_history`
   const current = `${fishHistorySessionName(worktreeHash)}_history`
   return [
     'case "$XDG_DATA_HOME" in /*) ;; *) XDG_DATA_HOME="$HOME/.local/share" ;; esac',
-    `old="$XDG_DATA_HOME/fish/${legacy}"; new="$XDG_DATA_HOME/fish/${current}"`,
-    'if [ -f "$old" ]; then',
-    '  if [ ! -e "$new" ]; then mv -n -- "$old" "$new"',
-    '  else',
-    '    if [ -s "$new" ] && [ -n "$(tail -c1 "$new")" ]; then echo >> "$new"; fi',
-    '    cat -- "$old" >> "$new" && rm -f -- "$old"',
-    '  fi',
+    `old="$XDG_DATA_HOME/fish/${legacy}"; new="$XDG_DATA_HOME/fish/${current}"; tmp="$old.merging.$$"`,
+    '[ -f "$old" ] || exit 0',
+    'mv -- "$old" "$tmp" 2>/dev/null || exit 0',
+    'if [ ! -e "$new" ]; then mv -n -- "$tmp" "$new"',
+    'else',
+    '  if [ -s "$new" ] && [ -n "$(tail -c1 "$new")" ]; then echo >> "$new"; fi',
+    '  cat -- "$tmp" >> "$new" && rm -f -- "$tmp"',
     'fi'
   ].join('\n')
 }
 
-/** Keeps a WSL worktree's 1.7.x fish history under the new session name; failures only start a fresh history. */
+const adoptionStarted = new Set<string>()
+
+export function __resetWslFishHistoryAdoptions(): void {
+  adoptionStarted.clear()
+}
+
+/** Once per distro and worktree per app run; the caller never waits on it. Failures only start a fresh history. */
 export async function adoptLegacyWslFishHistory(
   distro: string,
   worktreeHash: string,
@@ -111,6 +117,11 @@ export async function adoptLegacyWslFishHistory(
   if (!distro.trim() || !/^[0-9a-f]{1,64}$/.test(worktreeHash)) {
     return
   }
+  const key = `${distro}\0${worktreeHash}`
+  if (adoptionStarted.has(key)) {
+    return
+  }
+  adoptionStarted.add(key)
   try {
     await run({
       distro,

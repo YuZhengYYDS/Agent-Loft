@@ -271,11 +271,11 @@ export function injectHistoryEnv(
 }
 
 /** WSL's outer executable hides the login shell, so carry both history knobs. */
-export async function injectWslFishHistoryEnv(
+export function injectWslFishHistoryEnv(
   spawnEnv: Record<string, string>,
   worktreeId: string,
   wslDistro: string
-): Promise<string | null> {
+): string | null {
   // Drop inherited Agent Loft sessions even when the caller did not run injectHistoryEnv first.
   dropInheritedLoftFishHistory(spawnEnv)
   if (spawnEnv.fish_history) {
@@ -287,7 +287,8 @@ export async function injectWslFishHistoryEnv(
     return null
   }
   const session = fishHistorySessionName(worktreeHash)
-  await adoptLegacyWslFishHistory(wslDistro, worktreeHash)
+  // Off the launch path: a merge that lands after fish starts is picked up when fish next syncs its history.
+  void adoptLegacyWslFishHistory(wslDistro, worktreeHash)
   // Omit host historyDir: WSL cleanup must resolve the fish data path inside its distro.
   writeMetaFile(historyDir, worktreeId, { session })
   spawnEnv.fish_history = session

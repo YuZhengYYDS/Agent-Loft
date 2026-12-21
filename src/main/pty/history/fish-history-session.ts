@@ -45,10 +45,12 @@ export function adoptLegacyFishHistoryFile(worktreeHash: string, dir: string): v
       renameSync(legacy, current)
       return
     }
-    const entries = readFileSync(legacy, 'utf8')
+    const taken = `${legacy}.merging-${process.pid}`
+    renameSync(legacy, taken)
+    const entries = readFileSync(taken, 'utf8')
     const tail = readFileSync(current, 'utf8').slice(-1)
     appendFileSync(current, `${tail === '\n' || tail === '' ? '' : '\n'}${entries}`)
-    rmSync(legacy)
+    rmSync(taken)
   } catch {
     // The old file stays; fresh history starts under the new name.
   }

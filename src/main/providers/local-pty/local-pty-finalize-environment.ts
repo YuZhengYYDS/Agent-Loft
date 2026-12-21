@@ -26,12 +26,12 @@ import { getShellLaunchConfig } from './local-pty-shell-ready'
 import { finalizeWindowsLocalPtySpawnEnvironment } from './local-pty-windows-spawn-environment'
 import type { PtySpawnOptions } from '../pty/provider-contract'
 
-export async function finalizeLocalPtySpawnEnvironment(args: {
+export function finalizeLocalPtySpawnEnvironment(args: {
   spawn: PtySpawnOptions
   getOptions: () => LocalPtyProviderOptions
   plan: LocalPtyLaunchPlan
   env: Record<string, string>
-}): Promise<HistoryInjectionResult | null> {
+}): HistoryInjectionResult | null {
   const { spawn, getOptions, plan, env } = args
   if (process.platform === 'win32') {
     finalizeWindowsLocalPtySpawnEnvironment({ spawn, plan, env })
@@ -66,7 +66,7 @@ export async function finalizeLocalPtySpawnEnvironment(args: {
       wslDistro: plan.launchWslDistro
     })
     if (isWslTerminal && plan.launchWslDistro) {
-      await injectWslFishHistoryEnv(env, worktreeId, plan.launchWslDistro)
+      injectWslFishHistoryEnv(env, worktreeId, plan.launchWslDistro)
       addWslEnvKeys(env, ['HISTFILE', 'fish_history'])
     }
     logHistoryInjection(worktreeId, historyResult)

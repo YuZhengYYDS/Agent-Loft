@@ -153,7 +153,7 @@ async function adoptLegacyMovedWorker(
     return
   }
   throw new Error(
-    `The extension's own background worker (${injection.movedWorkerPath}) was overwritten and cannot be recovered; reinstall the extension.`
+    `The extension's own background worker (${injection.movedWorkerPath}) was overwritten and cannot be recovered; remove the extension and add it again.`
   )
 }
 

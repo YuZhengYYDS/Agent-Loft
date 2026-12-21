@@ -3,7 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { adoptLegacyWslFishHistory, wslFishHistoryAdoptionScript } from './wsl-fish-history-cleanup'
+import {
+  __resetWslFishHistoryAdoptions,
+  adoptLegacyWslFishHistory,
+  wslFishHistoryAdoptionScript
+} from './wsl-fish-history-cleanup'
 
 function runInGuest(home: string, xdg: string | undefined): void {
   execFileSync('sh', ['-c', wslFishHistoryAdoptionScript('abc123')], {
@@ -41,7 +45,21 @@ describe('WSL fish history adoption', () => {
     expect(readdirSync(join(xdg, 'fish'))).toEqual(['loft_abc123_history'])
   })
 
+  it('starts wsl.exe once per distro and worktree', async () => {
+    __resetWslFishHistoryAdoptions()
+    let calls = 0
+    const run = async (): Promise<never> => {
+      calls += 1
+      throw new Error('wsl unavailable')
+    }
+    await adoptLegacyWslFishHistory('Ubuntu', 'abc123', run as never)
+    await adoptLegacyWslFishHistory('Ubuntu', 'abc123', run as never)
+    await adoptLegacyWslFishHistory('Debian', 'abc123', run as never)
+    expect(calls).toBe(2)
+  })
+
   it('runs only for a valid hash and swallows launch failures', async () => {
+    __resetWslFishHistoryAdoptions()
     const calls: string[] = []
     const failing = async (spec: { script?: string }): Promise<never> => {
       calls.push(spec.script ?? '')

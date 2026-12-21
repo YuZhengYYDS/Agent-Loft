@@ -241,7 +241,7 @@ describe('extension load directories', () => {
 
     await expect(
       prepareBrowserExtensionDirectory({ source: 'webstore', path: directory })
-    ).rejects.toThrow('reinstall the extension')
+    ).rejects.toThrow('remove the extension and add it again')
   })
 
   it('loads an unpacked folder from a stable Agent Loft copy and never touches the folder', async () => {
