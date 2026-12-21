@@ -40,9 +40,13 @@ export function crossingMoveCheckCommand(pairs: readonly [string, string][]): st
     // GNU and BusyBox stat take -c; BSD stat takes -f.
     'dev() { stat -c %d "$1" 2>/dev/null || stat -f %d "$1" 2>/dev/null; };',
     `refuse() { echo "${REFUSED} $1"; exit 0; };`,
+    // A machine-key server on another computer registers in a shared home's profile state.
+    'others() { for o in "$1"/.profile-state-access/maintenance/*.owner "$1"/.profile-state-access/participants/*/*.owner; do',
+    '[ -f "$o" ] || continue; h=$(sed -n \'s/.*"host":"\\([^"]*\\)".*/\\1/p\' "$o");',
+    '[ -n "$h" ] && [ "$h" != "$(hostname)" ] && refuse "a server on $h still uses $1"; done; };',
     'check() { f=$1; t=$2;',
     '[ -L "$f" ] && refuse "$f is a symbolic link";',
-    '[ -d "$f" ] || return 0;',
+    '[ -d "$f" ] || return 0; others "$f";',
     'd=$(dev "$f"); [ -n "$d" ] || refuse "$f could not be read";',
     '[ "$d" = "$(dev "$(dirname "$f")")" ] || refuse "$f is a mount point";',
     'for e in "$f"/* "$f"/.[!.]* "$f"/..?*; do [ -d "$e" ] && [ ! -L "$e" ] || continue;',
@@ -71,8 +75,9 @@ export async function crossingMoveRefusal(
   }
   const reason = line ? line.slice(REFUSED.length + 1) : 'the check gave no answer'
   return (
-    `Agent Loft 1.8 cannot move this host's Agent Loft 1.7 data: ${reason}. Nothing was stopped ` +
-    'or changed. Move the folder onto the home folder\u2019s own file system, then reconnect.'
+    `Agent Loft 1.8 cannot move this host's Agent Loft 1.7 data: ${reason}. Nothing was ` +
+    'stopped or changed. Reconnect once that is resolved, for example after the 1.7 server on ' +
+    'the other computer stops, or after the folder is moved onto the home folder\u2019s own disk.'
   )
 }
 
