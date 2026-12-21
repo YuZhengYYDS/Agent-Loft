@@ -2,6 +2,7 @@ import { localCompareBase } from '../../../git/remotes/compare-base-ref-fetch'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   gitlabMergeRequestHeadLocalRef,
+  legacyGitlabMergeRequestHeadLocalRef,
   reviewHeadRemoteRefComponent
 } from '../../../../shared/worktree/hosted-review/review-head-tracking-ref'
 import { isTransientReviewHeadFetchError } from '../../../git/remotes/fetch-error-classification'
@@ -18,20 +19,22 @@ export async function resolveRuntimeGitLabForkMrBase(args: {
   targetBranch: string
 }): Promise<{ baseBranch: string; compareBaseRef?: string } | { error: string }> {
   const mrRef = `refs/merge-requests/${args.mrIid}/head`
-  let softKeepLocalRefPromise: Promise<string | null> | undefined
-  const resolveSoftKeepLocalRef = (): Promise<string | null> => {
+  let softKeepLocalRefPromise: Promise<string[]> | undefined
+  const resolveSoftKeepLocalRefs = (): Promise<string[]> => {
     softKeepLocalRefPromise ??= (async () => {
       try {
         const { stdout } = await args.gitExec(['remote', 'get-url', args.remote])
         const remoteUrl = stdout.trim()
-        return remoteUrl
-          ? gitlabMergeRequestHeadLocalRef(
-              reviewHeadRemoteRefComponent(args.remote, remoteUrl),
-              args.mrIid
-            )
-          : null
+        if (!remoteUrl) {
+          return []
+        }
+        const component = reviewHeadRemoteRefComponent(args.remote, remoteUrl)
+        return [
+          gitlabMergeRequestHeadLocalRef(component, args.mrIid),
+          legacyGitlabMergeRequestHeadLocalRef(component, args.mrIid)
+        ]
       } catch {
-        return null
+        return []
       }
     })()
     return softKeepLocalRefPromise
@@ -66,7 +69,10 @@ export async function resolveRuntimeGitLabForkMrBase(args: {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     if (isTransientReviewHeadFetchError(error)) {
-      const localSha = await resolveDurableHeadSha(await resolveSoftKeepLocalRef())
+      let localSha: string | null = null
+      for (const softKeepRef of await resolveSoftKeepLocalRefs()) {
+        localSha ??= await resolveDurableHeadSha(softKeepRef)
+      }
       if (localSha) {
         console.warn(
           '[runtime:resolveManagedMrBase] MR head fetch failed; using durable local ref',

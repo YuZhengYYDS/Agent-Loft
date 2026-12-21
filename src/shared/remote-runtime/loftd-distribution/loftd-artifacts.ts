@@ -315,7 +315,7 @@ export const LOFTD_ARTIFACTS: readonly LoftdArtifact[] = [
 
 /** Written after the artifacts, so it is never an input to its own hash. */
 export const LOFTD_VERSION_FILENAME = '.version'
-export const ORCAD_TEMPLATE_MANIFEST_FILENAME = 'orcad-template.json'
+export const ORCAD_TEMPLATE_MANIFEST_FILENAME = 'loftd-template.json'
 export const ORCAD_TEMPLATE_TARGETS_DIR = 'targets'
 
 const PACKAGED_COMMON_ALLOWED_PREFIXES = [

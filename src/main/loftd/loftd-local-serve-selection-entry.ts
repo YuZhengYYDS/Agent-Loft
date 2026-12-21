@@ -25,8 +25,8 @@ async function run(argv: readonly string[]): Promise<void> {
     platform: process.platform,
     userDataPath,
     templateDirs: [
-      ...(process.resourcesPath ? [join(process.resourcesPath, 'orcad-template')] : []),
-      join(appRoot, 'out', 'orcad-template')
+      ...(process.resourcesPath ? [join(process.resourcesPath, 'loftd-template')] : []),
+      join(appRoot, 'out', 'loftd-template')
     ],
     bundledNodeRuntime: findAppImageNodeRuntime(process.resourcesPath)
   })

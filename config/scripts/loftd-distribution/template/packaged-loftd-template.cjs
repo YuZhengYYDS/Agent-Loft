@@ -1,5 +1,5 @@
 // Desktop deployment template ships JS/addons for every target, with no Node runtime (D2); SSH/managed deployments materialize its slots.
-// Reseal SignPath-modified binaries: node config/scripts/packaged-orcad-template.cjs --reseal-signed <appDir> <signedListFile>.
+// Reseal SignPath-modified binaries: node config/scripts/packaged-loftd-template.cjs --reseal-signed <appDir> <signedListFile>.
 const { createHash } = require('node:crypto')
 const {
   closeSync,
@@ -27,15 +27,15 @@ const {
   resealSignedPackagedBrowser
 } = require('./packaged-loftd-browser.cjs')
 
-const ORCAD_TEMPLATE_RESOURCE_DIR = 'orcad-template'
-const loftdTemplateExtraResource = { from: 'out/orcad-template', to: ORCAD_TEMPLATE_RESOURCE_DIR }
+const ORCAD_TEMPLATE_RESOURCE_DIR = 'loftd-template'
+const loftdTemplateExtraResource = { from: 'out/loftd-template', to: ORCAD_TEMPLATE_RESOURCE_DIR }
 // Why a second entry: electron-builder's copy filter always drops a source's root node_modules.
 const loftdTemplateNodeModulesExtraResource = {
   from: `${loftdTemplateExtraResource.from}/node_modules`,
   to: `${ORCAD_TEMPLATE_RESOURCE_DIR}/node_modules`
 }
 // Exclude whole tree from automatic codesign (ELF/PE); afterPack signs darwin files and reseals their hashes before app signing.
-const loftdTemplateMacSignIgnore = ['/orcad-template/']
+const loftdTemplateMacSignIgnore = ['/loftd-template/']
 
 /** Only the orcad server binary gets the app entitlements; template helpers sign with defaults. */
 function loftdTemplateMacEntitlements(binaryPath, appEntitlementsPath) {
@@ -63,7 +63,7 @@ function assertLoftdTemplateBuilt(
   if (isLoftdTemplateRequired(env) && !existsSync(manifest)) {
     throw new Error(
       `AGENT_LOFT_REQUIRE_LOFTD_TEMPLATE=1 but ${manifest} is missing; download the merged template ` +
-        'from the release template job, or build it with `pnpm build:orcad-template`.'
+        'from the release template job, or build it with `pnpm build:loftd-template`.'
     )
   }
 }
@@ -129,7 +129,7 @@ function resealLoftdTemplateManifest(templateDir, signedPaths) {
     } else if (!target && Object.hasOwn(manifest.commonSha256 ?? {}, path)) {
       manifest.commonSha256[path] = digest()
     } else {
-      throw new Error(`[packaged-orcad-template] ${path} is not a template manifest entry`)
+      throw new Error(`[packaged-loftd-template] ${path} is not a template manifest entry`)
     }
   }
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
@@ -143,7 +143,7 @@ async function finalizePackagedLoftdTemplate(resourcesDir, options) {
     if (isLoftdTemplateRequired(env)) {
       throw new Error(`Packaged app is missing the orcad deployment template: ${templateDir}`)
     }
-    console.log('[packaged-orcad-template] skipped: this build ships no orcad template')
+    console.log('[packaged-loftd-template] skipped: this build ships no orcad template')
     return { signedDarwinRipgrep: false }
   }
   // Deduplicate byte-identical ripgrep (including darwin-*) before macOS signing rewrites Mach-O bytes.
@@ -183,7 +183,7 @@ function resealSignedWindowsApp(appDir, signedListFile) {
     if (isLoftdTemplateRequired()) {
       throw new Error(`Signed app is missing the orcad deployment template under ${resourcesDir}`)
     }
-    console.log('[packaged-orcad-template] skipped reseal: this build ships no orcad template')
+    console.log('[packaged-loftd-template] skipped reseal: this build ships no orcad template')
     return
   }
   resealLoftdTemplateManifest(join(resourcesDir, ORCAD_TEMPLATE_RESOURCE_DIR), signed)
@@ -193,7 +193,7 @@ function resealSignedWindowsApp(appDir, signedListFile) {
   resealSignedPackagedRipgrep(resourcesDir, signedResources)
   resealSignedPackagedBrowser(resourcesDir, signedResources)
   verifyPackagedLoftdTemplate(resourcesDir)
-  console.log(`[packaged-orcad-template] resealed ${signed.length} signed template file(s)`)
+  console.log(`[packaged-loftd-template] resealed ${signed.length} signed template file(s)`)
 }
 
 module.exports = {
@@ -213,7 +213,7 @@ module.exports = {
 if (require.main === module) {
   const [flag, appDir, signedListFile] = process.argv.slice(2)
   if (flag !== '--reseal-signed' || !appDir || !signedListFile) {
-    console.error('usage: packaged-orcad-template.cjs --reseal-signed <appDir> <signedListFile>')
+    console.error('usage: packaged-loftd-template.cjs --reseal-signed <appDir> <signedListFile>')
     process.exit(2)
   }
   resealSignedWindowsApp(resolve(appDir), resolve(signedListFile))

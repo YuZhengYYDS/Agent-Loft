@@ -160,7 +160,7 @@ function stagePrebuildSlot(target) {
   const expectedAll = [...expected, ...providerExec, ...terminalHost].sort()
   if (slotFiles.join('\0') !== expectedAll.join('\0')) {
     throw new Error(
-      `[build-loftd] ${target} prebuild ships ${slotFiles.join(', ')}; orcad-artifacts.ts expects ${expectedAll.join(', ')}`
+      `[build-loftd] ${target} prebuild ships ${slotFiles.join(', ')}; loftd-artifacts.ts expects ${expectedAll.join(', ')}`
     )
   }
   const sourceDir = dirname(createRequire(import.meta.url).resolve('node-pty/package.json'))

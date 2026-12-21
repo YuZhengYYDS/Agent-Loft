@@ -157,23 +157,26 @@ describe('deleting a detached worktree against the real Git binary', () => {
     expect(await localBranches()).toBe(before)
   })
 
-  it('keeps commits that only a native-chat checkpoint ref holds', async () => {
-    const sha = await commitInDetached('work.txt')
-    // Checkpoints are children of HEAD, and the deleted-workspace chat sweep drops their refs.
-    const checkpoint = await git(
-      ['commit-tree', 'HEAD^{tree}', '-p', 'HEAD', '-m', 'cp'],
-      detachedPath
-    )
-    await git(['update-ref', 'refs/orca/checkpoints/session/turn', checkpoint], repoPath)
+  it.each(['refs/orca/checkpoints', 'refs/loft/checkpoints'])(
+    'keeps commits that only a native-chat checkpoint ref under %s holds',
+    async (prefix) => {
+      const sha = await commitInDetached('work.txt')
+      // Checkpoints are children of HEAD, and the deleted-workspace chat sweep drops their refs.
+      const checkpoint = await git(
+        ['commit-tree', 'HEAD^{tree}', '-p', 'HEAD', '-m', 'cp'],
+        detachedPath
+      )
+      await git(['update-ref', `${prefix}/session/turn`, checkpoint], repoPath)
 
-    const result = await removeWorktree(repoPath, detachedPath, false)
+      const result = await removeWorktree(repoPath, detachedPath, false)
 
-    expect(result.preservedBranch).toEqual({
-      branchName: `detached-scratch-${sha.slice(0, 7)}`,
-      head: sha,
-      reason: 'detached-commits'
-    })
-  })
+      expect(result.preservedBranch).toEqual({
+        branchName: `detached-scratch-${sha.slice(0, 7)}`,
+        head: sha,
+        reason: 'detached-commits'
+      })
+    }
+  )
 
   it('still keeps the commits when a broken ref makes the reachability walk fail', async () => {
     const sha = await commitInDetached('work.txt')

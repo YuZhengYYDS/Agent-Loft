@@ -26,13 +26,13 @@ export type SetupRunnerCommandResolution = {
 
 /** Batch prelude that restores caller MSYS path-conversion vars overridden for Git Bash cmd.exe launch (#14233). */
 export const WINDOWS_RUNNER_MSYS_PATHCONV_RESTORE =
-  'if not defined AGENT_LOFT_MSYS_RESTORE goto :orca_msys_restored\r\n' +
+  'if not defined AGENT_LOFT_MSYS_RESTORE goto :loft_msys_restored\r\n' +
   'set "MSYS_NO_PATHCONV=%AGENT_LOFT_ORIG_MSYS_NO_PATHCONV%"\r\n' +
   'set "MSYS2_ARG_CONV_EXCL=%AGENT_LOFT_ORIG_MSYS2_ARG_CONV_EXCL%"\r\n' +
   'set "AGENT_LOFT_MSYS_RESTORE="\r\n' +
   'set "AGENT_LOFT_ORIG_MSYS_NO_PATHCONV="\r\n' +
   'set "AGENT_LOFT_ORIG_MSYS2_ARG_CONV_EXCL="\r\n' +
-  ':orca_msys_restored\r\n'
+  ':loft_msys_restored\r\n'
 
 export function buildSetupRunnerCommand(
   runnerScriptPath: string,

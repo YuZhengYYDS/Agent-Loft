@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url)
 const { loftdTemplateMacEntitlements } = require('./packaged-loftd-template.cjs')
 
 const ENTITLEMENTS = '/repo/resources/build/entitlements.mac.plist'
-const TEMPLATE_DIR = join('/app/Contents/Resources', 'orcad-template')
+const TEMPLATE_DIR = join('/app/Contents/Resources', 'loftd-template')
 
 describe('loftdTemplateMacEntitlements', () => {
   it('gives the orcad server binary the app entitlements', () => {

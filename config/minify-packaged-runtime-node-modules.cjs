@@ -7,13 +7,13 @@ const {
 } = require('../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
 
 function readProtectedLoftdNodeModulePaths(resourcesDir) {
-  const manifestPath = join(resourcesDir, 'orcad-template', ORCAD_TEMPLATE_MANIFEST_FILENAME)
+  const manifestPath = join(resourcesDir, 'loftd-template', ORCAD_TEMPLATE_MANIFEST_FILENAME)
   if (!existsSync(manifestPath)) {
     return new Set()
   }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const protectedPaths = new Set()
-  // Keep any node_modules file that orcad-template can deduplicate against or already references by SHA-256.
+  // Keep any node_modules file that loftd-template can deduplicate against or already references by SHA-256.
   for (const filename of Object.keys(manifest.commonSha256 ?? {})) {
     if (filename.startsWith('node_modules/')) {
       protectedPaths.add(filename)
@@ -44,7 +44,7 @@ function walkJsFiles(directory, acc = []) {
 
 /**
  * Minifies unpacked JS modules in `Resources/node_modules` with esbuild (whitespace + syntax only,
- * preserving identifiers for stack traces and reflection), skipping files referenced by orcad-template.
+ * preserving identifiers for stack traces and reflection), skipping files referenced by loftd-template.
  */
 function minifyPackagedRuntimeNodeModules(resourcesDir) {
   const nodeModulesDir = join(resourcesDir, 'node_modules')

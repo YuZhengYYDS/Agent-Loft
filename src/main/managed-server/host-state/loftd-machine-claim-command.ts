@@ -61,9 +61,9 @@ export function loftdMachineClaimCommand(
     })
   )
   const fail = (step: LoftdMachineClaimStep, detail = ''): string =>
-    `orca_claim_fail ${step} ${detail || "''"}`
+    `loft_claim_fail ${step} ${detail || "''"}`
   return [
-    `orca_claim_fail() { printf '${ORCAD_MACHINE_CLAIM_FAILED} %s %s\\n' "$1" "$(printf %s "$2" | tr '\\n' ' ' | cut -c 1-300)";`,
+    `loft_claim_fail() { printf '${ORCAD_MACHINE_CLAIM_FAILED} %s %s\\n' "$1" "$(printf %s "$2" | tr '\\n' ' ' | cut -c 1-300)";`,
     `rm -f ${partial}; df -Pk ${base} 2>/dev/null | tail -n 1 | sed 's/^/${ORCAD_MACHINE_CLAIM_SPACE} /'; exit 0; };`,
     `umask 077; err=$(mkdir -p ${base} 2>&1) || ${fail('mkdir', '"$err"')};`,
     // Network filesystems may defer write errors until close; require a nonempty published file too.

@@ -1,3 +1,6 @@
+import { LEGACY_REVIEW_REFS_ROOT } from '../../legacy/orca-persisted-names'
+import { LOFT_REVIEW_REFS_ROOT } from '../../loft-persisted-names'
+
 // Durable review refs avoid FETCH_HEAD races and keep commits reachable through worktree creation; main/relay share these paths.
 
 // Bound review-head fetches on both client and relay so unreachable remotes cannot hang creation.
@@ -9,11 +12,26 @@ export function reviewHeadRemoteRefComponent(remote: string, remoteUrl: string):
 }
 
 export function githubPullRequestHeadLocalRef(remoteComponent: string, prNumber: number): string {
-  return `refs/orca/pull/${remoteComponent}/${prNumber}`
+  return `${LOFT_REVIEW_REFS_ROOT}/pull/${remoteComponent}/${prNumber}`
 }
 
 export function gitlabMergeRequestHeadLocalRef(remoteComponent: string, mrIid: number): string {
-  return `refs/orca/merge-requests/${remoteComponent}/${mrIid}`
+  return `${LOFT_REVIEW_REFS_ROOT}/merge-requests/${remoteComponent}/${mrIid}`
+}
+
+// 1.7.x wrote these; a failed fetch may still reuse them.
+export function legacyGithubPullRequestHeadLocalRef(
+  remoteComponent: string,
+  prNumber: number
+): string {
+  return `${LEGACY_REVIEW_REFS_ROOT}/pull/${remoteComponent}/${prNumber}`
+}
+
+export function legacyGitlabMergeRequestHeadLocalRef(
+  remoteComponent: string,
+  mrIid: number
+): string {
+  return `${LEGACY_REVIEW_REFS_ROOT}/merge-requests/${remoteComponent}/${mrIid}`
 }
 
 // Lossy remote-name sanitization is safe because the URL hash supplies uniqueness.

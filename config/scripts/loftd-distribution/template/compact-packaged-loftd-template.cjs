@@ -82,11 +82,11 @@ function pruneEmptyDirs(dir, rootDir) {
 
 /**
  * Deduplicates byte-identical common files (`out/mobile-web/**`, `out/cli/**`, `node_modules/**`)
- * in the desktop's copy of `orcad-template` against `Resources/`. Only regular, non-symlink files
+ * in the desktop's copy of `loftd-template` against `Resources/`. Only regular, non-symlink files
  * whose SHA-256 matches the template manifest are shared.
  */
 function compactPackagedLoftdTemplate(resourcesDir) {
-  const templateDir = join(resourcesDir, 'orcad-template')
+  const templateDir = join(resourcesDir, 'loftd-template')
   const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
   verifyPackagedLoftdTemplate(resourcesDir)
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
@@ -133,7 +133,7 @@ function compactPackagedLoftdTemplate(resourcesDir) {
   verifyPackagedLoftdTemplate(resourcesDir)
   if (removedCount > 0) {
     console.log(
-      `[compact-packaged-orcad-template] OK — deduplicated ${removedCount} common file(s) (-${(removedBytes / (1024 * 1024)).toFixed(2)} MiB)`
+      `[compact-packaged-loftd-template] OK — deduplicated ${removedCount} common file(s) (-${(removedBytes / (1024 * 1024)).toFixed(2)} MiB)`
     )
   }
   return removedBytes

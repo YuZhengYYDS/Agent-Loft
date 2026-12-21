@@ -15,7 +15,7 @@ function sha256(path) {
 
 /** Only compact the desktop's copy; the qualified template artifact remains self-contained. */
 function compactPackagedLoftdRipgrep(resourcesDir) {
-  const templateDir = join(resourcesDir, 'orcad-template')
+  const templateDir = join(resourcesDir, 'loftd-template')
   const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
   verifyPackagedLoftdTemplate(resourcesDir)
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
@@ -59,7 +59,7 @@ function compactPackagedLoftdRipgrep(resourcesDir) {
 
 /** Reseal shared darwin ripgrep binaries after macOS codesigning rewrites them. */
 function resealSignedDarwinPackagedRipgrep(resourcesDir) {
-  const templateDir = join(resourcesDir, 'orcad-template')
+  const templateDir = join(resourcesDir, 'loftd-template')
   const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   let updated = false
@@ -81,7 +81,7 @@ function resealSignedDarwinPackagedRipgrep(resourcesDir) {
 
 /** Reseal only shared binaries explicitly returned by the Windows signer. */
 function resealSignedPackagedRipgrep(resourcesDir, signedResourcePaths) {
-  const templateDir = join(resourcesDir, 'orcad-template')
+  const templateDir = join(resourcesDir, 'loftd-template')
   const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const signed = new Set(signedResourcePaths)

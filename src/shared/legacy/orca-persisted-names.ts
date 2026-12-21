@@ -806,6 +806,32 @@ export const LEGACY_BACKGROUND_LAUNCH_ENV = 'ORCA_BACKGROUND_LAUNCH'
 /** The Windows target recorded in WSL CLI launchers that 1.7.x installed (`# <name>_B64=` and `<name>=`). */
 export const LEGACY_WSL_LAUNCHER_TARGET_VAR = 'ORCA_WIN_LAUNCHER'
 
+// --- Git refs and commit text written into users' repositories (checkpoints stay written under these until 1.9.0; review refs moved)
+/** Prefix of chat checkpoint refs (`<prefix>/<scope>/turn-<hash>`). */
+export const LEGACY_CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
+/** First words of a checkpoint commit subject. */
+export const LEGACY_CHECKPOINT_MESSAGE_PREFIX = 'orca checkpoint ref='
+/** Trailer recording the LFS filters in force when a checkpoint was captured. */
+export const LEGACY_CHECKPOINT_LFS_FILTERS_TRAILER = 'Orca-Checkpoint-Lfs-Filters: '
+/** Parent of the review-head tracking refs (`pull/…`, `merge-requests/…`) and the rebase scratch refs. */
+export const LEGACY_REVIEW_REFS_ROOT = 'refs/orca'
+
+// --- Managed policy (MDM) locations that administrators may still have deployed ---------------------
+export const LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\StablyAI\\Orca'
+export const LEGACY_LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
+
+// --- Instruction text written into users' repositories and folders ----------------------------------
+/** Name inside the `<!-- <name>:begin -->` / `<!-- <name>:end -->` lines that fence Agent Loft's block in a file the user wrote. */
+export const LEGACY_CONTEXT_BLOCK_NAME = 'orca'
+/** First words of the line that marks a whole instructions file as Agent Loft's (`<prefix><agent> chats in this folder; edits are replaced. -->`). */
+export const LEGACY_CONTEXT_FILE_HEADER_PREFIX = '<!-- Orca writes this file for '
+
+// --- Local bundle names (1.8.0) ---------------------------------------------------------------------
+/** Cache of materialized server slots in the profile folder (`<folder>/<name>/<target>/<slot>`). */
+export const LEGACY_ARTIFACT_CACHE_DIR = 'orcad-artifacts'
+/** Folder (and `<name>.json` manifest) of the bundled server template in the pinned upstream runtime. */
+export const LEGACY_SERVER_TEMPLATE_DIR = 'orcad-template'
+
 /** Non-matching relay request method kept as the launch-note keep anchor so a relay a 1.7.x desktop left running keeps an equal keep spec. */
 export const LEGACY_CODEX_LAUNCH_NOTE_KEEP_ANCHOR = 'orca/launch-note'
 /** Bundled shim script name; the file is renamed with the native names in M11b. */

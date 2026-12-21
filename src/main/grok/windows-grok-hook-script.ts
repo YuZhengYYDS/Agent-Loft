@@ -21,15 +21,15 @@ export function buildWindowsGrokHookScript(): string {
     WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
     ...buildWindowsHookEnvironmentGuardLines(),
     'set "AGENT_LOFT_GROK_HOME="',
-    'if not defined GROK_HOME goto :orca_grok_home_ready',
-    `if not "%GROK_HOME:~${GROK_HOME_ENVELOPE_MAX_LENGTH},1%"=="" goto :orca_grok_home_ready`,
+    'if not defined GROK_HOME goto :loft_grok_home_ready',
+    `if not "%GROK_HOME:~${GROK_HOME_ENVELOPE_MAX_LENGTH},1%"=="" goto :loft_grok_home_ready`,
     // setx can store a trailing quote, which is illegal in paths and breaks cmd parsing; strip it first.
     'set "AGENT_LOFT_GROK_HOME=%GROK_HOME:"=%"',
-    'if not defined AGENT_LOFT_GROK_HOME goto :orca_grok_home_ready',
+    'if not defined AGENT_LOFT_GROK_HOME goto :loft_grok_home_ready',
     'if "%AGENT_LOFT_GROK_HOME:~-1%"=="\\" set "AGENT_LOFT_GROK_HOME=%AGENT_LOFT_GROK_HOME%."',
     // Leave room for the trailing-backslash sentinel in the relay envelope.
     `if not "%AGENT_LOFT_GROK_HOME:~${GROK_HOME_ENVELOPE_MAX_LENGTH},1%"=="" set "AGENT_LOFT_GROK_HOME="`,
-    ':orca_grok_home_ready',
+    ':loft_grok_home_ready',
     WINDOWS_GROK_HOOK_POST_COMMAND,
     'exit /b 0',
     ''

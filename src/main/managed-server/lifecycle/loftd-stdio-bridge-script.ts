@@ -132,9 +132,9 @@ export function loftdBashStdioBridgeCommand(port: number): string {
   ].join(' ')
   // Carry the Node bridge once, as data both shells can run.
   return [
-    `orca_node_bridge=${quotePosixShell(loftdPosixStdioBridgeCommand(port))};`,
+    `loft_node_bridge=${quotePosixShell(loftdPosixStdioBridgeCommand(port))};`,
     'if command -v bash >/dev/null 2>&1; then unset BASH_ENV;',
-    `exec bash -c ${quotePosixShell(relay)} orca-stdio-bridge "$orca_node_bridge"; fi;`,
-    'eval "$orca_node_bridge"'
+    `exec bash -c ${quotePosixShell(relay)} orca-stdio-bridge "$loft_node_bridge"; fi;`,
+    'eval "$loft_node_bridge"'
   ].join(' ')
 }

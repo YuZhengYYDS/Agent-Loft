@@ -597,7 +597,7 @@ def read_asar(path, only=None):
 LOCALE_CHUNK_RE = re.compile(r"^[a-z]{2,3}(?:[-_][A-Za-z]{2,4})?-[A-Za-z0-9_-]{8}\.(?:js|json)$")
 SKILL_DOC_DIR_RE = re.compile(r"(?:^|/)(?:native-chat-visuals|skills|skill-data)(?:/|$)")
 LICENSE_FILE_NAMES = {"LICENSE", "ORCA-LICENSE"}
-PREBUILT_PREFIXES = ("Contents/Resources/orcad-template/", "Contents/Resources/native-chat-visuals/",
+PREBUILT_PREFIXES = ("Contents/Resources/loftd-template/", "Contents/Resources/native-chat-visuals/",
                      "app.asar/out/mobile-web/", "app.asar/resources/",
                      "Contents/Resources/plugins/", "Contents/Resources/skills/", "Contents/Resources/skill-data/")
 
@@ -615,7 +615,7 @@ def place_for(rel):
     for p in ("renderer", "cli", "main", "preload", "shared"):
         if f"out/{p}/" in rel:
             return p
-    if "/orcad-template/" in rel and rel.endswith((".js", ".cjs", ".mjs")):
+    if "/loftd-template/" in rel and rel.endswith((".js", ".cjs", ".mjs")):
         return "main"
     if "/out/mobile-web/" in rel and rel.endswith((".js", ".html")):
         return "renderer"

@@ -88,9 +88,9 @@ export function wslLoftdConnectStateCommand(
   const lock = quotePosixShell(paths.instanceLock)
   // The pid as digits only; the parser drops the identity unless it matches the parsed lock.
   const holderIdentity =
-    `orca_lock_pid=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\\([0-9][0-9]*\\).*/\\1/p' ${lock} 2>/dev/null | head -n 1); ` +
-    `if [ -n "$orca_lock_pid" ]; then printf 'PID %s\\n' "$orca_lock_pid"; ` +
-    `${wslGuestIdentityShellCommand('"$orca_lock_pid"')}; else printf '%s' NONE; fi; ` +
+    `loft_lock_pid=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\\([0-9][0-9]*\\).*/\\1/p' ${lock} 2>/dev/null | head -n 1); ` +
+    `if [ -n "$loft_lock_pid" ]; then printf 'PID %s\\n' "$loft_lock_pid"; ` +
+    `${wslGuestIdentityShellCommand('"$loft_lock_pid"')}; else printf '%s' NONE; fi; ` +
     `printf '\\n%s\\n' ${SECTION_END}`
   return [
     read(paths.activation),

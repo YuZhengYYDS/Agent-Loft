@@ -1,6 +1,7 @@
 """Prepare extra Agent Loft resources on the disposable, pre-signing stage."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -204,7 +205,7 @@ const {loftdTemplateCommonFilenames, loftdTemplateTargetFilenames} =
   require('./src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
 const {materializeLoftdArtifact} = require('./src/main/loftd/artifact-slots/loftd-artifact-materializer.ts')
 const [templateDir, cacheRoot] = process.argv.slice(1)
-const manifest = require(join(templateDir, 'orcad-template.json'))
+const manifest = require(join(templateDir, 'loftd-template.json'))
 const targets = [...SERVER_TARGETS, ...COMPAT_SERVER_TARGETS].sort()
 assert.deepEqual(Object.keys(manifest.targets).sort(), targets)
 assert.deepEqual(readdirSync(join(templateDir,'targets')).sort(), targets)
@@ -260,7 +261,7 @@ def _rename_slot_files(template: Path, manifest: dict, renames: dict) -> None:
 
 def _desktop_inventory(manifest: dict, resources: Path) -> None:
     # Stage 55 removes the files. Drop only the pinned template's stale references.
-    for root in ("app.asar.unpacked", "orcad-template"):
+    for root in ("app.asar.unpacked", "loftd-template"):
         path = resources / root / _PAGE
         if path.exists() or path.is_symlink():
             raise ValueError(f"Unexpected mobile resources at {path}")
@@ -281,7 +282,7 @@ _UPSTREAM_GUIDE = "skills/orca-chat-visuals/SKILL.md"
 
 def _stage_visuals(resources: Path, core: Path, manifest: dict) -> None:
     """Replace both pinned copies from the branded source before slot verification."""
-    template = resources / "orcad-template"
+    template = resources / "loftd-template"
     hashes = manifest["commonSha256"]
     prefix = _VISUALS + "/"
     previous = {key for key in hashes if key.startswith(prefix)}
@@ -317,11 +318,28 @@ def _stage_visuals(resources: Path, core: Path, manifest: dict) -> None:
         hashes[prefix + name] = _digest(template / _VISUALS / name)
 
 
+def _frozen_name(core: Path, name: str) -> str:
+    frozen = (core / "src/shared/legacy/orca-persisted-names.ts").read_text(encoding="utf-8")
+    match = re.search(rf"^export const {name} = '([^']+)'", frozen, re.M)
+    if not match:
+        raise ValueError(f"No frozen name for {name}")
+    return match.group(1)
+
+
 def prepare_loft_server_template(resources: Path, core: Path) -> None:
     """Run on the desktop stage after excluding mobile files, before package.cjs."""
     resources, core = resources.resolve(), core.resolve()
-    template = resources / "orcad-template"
-    index = template / "orcad-template.json"
+    template = resources / "loftd-template"
+    # The pinned runtime ships the template under the frozen upstream name; a re-run starts over from it.
+    old = _frozen_name(core, "LEGACY_SERVER_TEMPLATE_DIR")
+    pinned = resources / old
+    if pinned.is_dir():
+        if template.exists():
+            shutil.rmtree(template)
+        pinned.rename(template)
+    if (template / f"{old}.json").exists() and not (template / "loftd-template.json").exists():
+        (template / f"{old}.json").rename(template / "loftd-template.json")
+    index = template / "loftd-template.json"
     manifest = json.loads(index.read_bytes())
     hashes = manifest["commonSha256"]
     if manifest["schemaVersion"] != 5 or manifest.get("runtime", "node") != "node":

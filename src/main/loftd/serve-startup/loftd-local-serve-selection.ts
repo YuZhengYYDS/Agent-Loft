@@ -89,7 +89,7 @@ export async function selectServeRuntime(
   if (!templateDir) {
     return electron('this Agent Loft install carries no orcad template')
   }
-  const cacheRoot = join(input.userDataPath, 'orcad-artifacts')
+  const cacheRoot = join(input.userDataPath, 'loftd-artifacts')
   let slotDir: string
   let isStandalone = false
   try {

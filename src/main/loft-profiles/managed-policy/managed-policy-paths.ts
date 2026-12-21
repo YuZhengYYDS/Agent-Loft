@@ -1,6 +1,10 @@
 import { BUNDLE_ID } from '../../../shared/loft-build'
 import { posix } from 'node:path'
 import {
+  LOFT_LINUX_MANAGED_POLICY_PATH,
+  LOFT_WINDOWS_MANAGED_POLICY_REG_KEY
+} from '../../../shared/loft-persisted-names'
+import {
   WINDOWS_REG_DWORD,
   WINDOWS_REG_EXPAND_SZ,
   WINDOWS_REG_MULTI_SZ,
@@ -11,8 +15,8 @@ import {
 export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = BUNDLE_ID
 const LEGACY_DOMAIN = 'com.stablyai.orca'
 export const MACOS_MANAGED_PREFERENCES_DIR = '/Library/Managed Preferences'
-export const WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\StablyAI\\Orca'
-export const LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
+export const WINDOWS_MANAGED_POLICY_REG_KEY = LOFT_WINDOWS_MANAGED_POLICY_REG_KEY
+export const LINUX_MANAGED_POLICY_PATH = LOFT_LINUX_MANAGED_POLICY_PATH
 
 /** Within each domain, machine-level Managed Preferences take precedence over user-level Managed Preferences. */
 export function getMacOsManagedPreferencesPaths(username: string | undefined): string[] {

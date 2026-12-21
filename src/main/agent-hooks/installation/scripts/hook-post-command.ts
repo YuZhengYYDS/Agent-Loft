@@ -16,64 +16,64 @@ export {
 
 const PACK_HOOK_METADATA = `printf '%s\\037%s\\037%s\\037%s\\037%s\\037%s' "$AGENT_LOFT_PANE_KEY" "$AGENT_LOFT_TAB_ID" "$AGENT_LOFT_AGENT_LAUNCH_TOKEN" "$AGENT_LOFT_WORKTREE_ID" "$AGENT_LOFT_AGENT_HOOK_ENV" "$AGENT_LOFT_AGENT_HOOK_VERSION" | base64 | tr -d '\\n'`
 
-/** Defines the pane's file in the endpoint's metadata cache: `orca_hook_cache_file` names it,
- *  `orca_hook_cache_read` reads its two lines (packed header, agent process) and `orca_hook_cache_write`
- *  replaces it; and `orca_hook_pack_metadata`, which reuses the packed header and sibling `.curl` config
+/** Defines the pane's file in the endpoint's metadata cache: `loft_hook_cache_file` names it,
+ *  `loft_hook_cache_read` reads its two lines (packed header, agent process) and `loft_hook_cache_write`
+ *  replaces it; and `loft_hook_pack_metadata`, which reuses the packed header and sibling `.curl` config
  *  while every input matches. */
 export function buildPosixHookMetadataCacheLines(): string[] {
   return [
-    'orca_hook_cache_file() {',
-    '  orca_hook_cache_path=',
+    'loft_hook_cache_file() {',
+    '  loft_hook_cache_path=',
     // A stale variable must not create state for an absent Orca installation.
     '  [ -r "${AGENT_LOFT_AGENT_HOOK_ENDPOINT:-}" ] || return 1',
-    '  orca_hook_cache_id=$AGENT_LOFT_PANE_KEY',
+    '  loft_hook_cache_id=$AGENT_LOFT_PANE_KEY',
     // Name it like the spool file, which may sit on a Windows drive under WSL.
-    '  while :; do case "$orca_hook_cache_id" in *[/:]*) orca_hook_cache_id="${orca_hook_cache_id%%[/:]*}_${orca_hook_cache_id#*[/:]}" ;; *) break ;; esac; done',
-    `  orca_hook_cache_path="\${AGENT_LOFT_AGENT_HOOK_ENDPOINT%/*}/${AGENT_HOOK_METADATA_CACHE_DIR}/pane-$orca_hook_cache_id"`,
+    '  while :; do case "$loft_hook_cache_id" in *[/:]*) loft_hook_cache_id="${loft_hook_cache_id%%[/:]*}_${loft_hook_cache_id#*[/:]}" ;; *) break ;; esac; done',
+    `  loft_hook_cache_path="\${AGENT_LOFT_AGENT_HOOK_ENDPOINT%/*}/${AGENT_HOOK_METADATA_CACHE_DIR}/pane-$loft_hook_cache_id"`,
     '}',
     // Older scripts read only the first line, and rewrite the file without the second.
-    'orca_hook_cache_read() {',
-    '  orca_hook_cache_line= orca_hook_cache_agent=',
-    '  [ -r "$orca_hook_cache_path" ] || return 0',
-    '  { IFS= read -r orca_hook_cache_line; IFS= read -r orca_hook_cache_agent; } 2>/dev/null < "$orca_hook_cache_path"',
+    'loft_hook_cache_read() {',
+    '  loft_hook_cache_line= loft_hook_cache_agent=',
+    '  [ -r "$loft_hook_cache_path" ] || return 0',
+    '  { IFS= read -r loft_hook_cache_line; IFS= read -r loft_hook_cache_agent; } 2>/dev/null < "$loft_hook_cache_path"',
     '}',
-    'orca_hook_cache_write() {',
+    'loft_hook_cache_write() {',
     '  [ -d "${1%/*}" ] || mkdir -m 700 "${1%/*}" 2>/dev/null || return 0',
     '  umask 077',
     // Rename so a concurrent event never reads half a line; a failed write must not leave the old lines.
     // `true`, not `:`: a failed redirect on a special builtin exits a POSIX shell.
     `  printf '%s\\n' "$2" \${3:+"$3"} 2>/dev/null > "$1.$$" && mv -f "$1.$$" "$1" 2>/dev/null || { true 2>/dev/null > "$1"; [ ! -e "$1.$$" ] || rm -f "$1.$$" 2>/dev/null; }`,
     '}',
-    'orca_hook_meta_curl_write() {',
+    'loft_hook_meta_curl_write() {',
     '  [ -d "${1%/*}" ] || mkdir -m 700 "${1%/*}" 2>/dev/null || return 1',
     '  umask 077',
     // Keep packed metadata (which embeds launchToken) in an owner-only curl config off argv.
     `  printf 'header = "X-Orca-Agent-Hook-Meta: %s"\\n' "$2" 2>/dev/null > "$1.curl.$$" && mv -f "$1.curl.$$" "$1.curl" 2>/dev/null || { rm -f "$1.curl" "$1.curl.$$" 2>/dev/null; return 1; }`,
     '}',
-    'orca_hook_pack_metadata() {',
+    'loft_hook_pack_metadata() {',
     // Length prefixes keep different inputs from forming the same key.
-    '  orca_hook_meta_key="${#AGENT_LOFT_PANE_KEY}:$AGENT_LOFT_PANE_KEY ${#AGENT_LOFT_TAB_ID}:$AGENT_LOFT_TAB_ID ${#AGENT_LOFT_AGENT_LAUNCH_TOKEN}:$AGENT_LOFT_AGENT_LAUNCH_TOKEN ${#AGENT_LOFT_WORKTREE_ID}:$AGENT_LOFT_WORKTREE_ID ${#AGENT_LOFT_AGENT_HOOK_ENV}:$AGENT_LOFT_AGENT_HOOK_ENV ${#AGENT_LOFT_AGENT_HOOK_VERSION}:$AGENT_LOFT_AGENT_HOOK_VERSION"',
-    '  orca_hook_meta_file= orca_hook_meta_curl= orca_hook_cache_agent=',
-    '  if orca_hook_cache_file; then',
-    '    orca_hook_meta_file=$orca_hook_cache_path',
-    '    orca_hook_cache_read',
-    '    orca_hook_metadata=${orca_hook_cache_line%% *}',
-    '    if [ -n "$orca_hook_metadata" ] && [ "${orca_hook_cache_line#* }" = "$orca_hook_meta_key" ]; then',
-    '      orca_hook_meta_curl_line=',
-    '      [ ! -r "$orca_hook_meta_file.curl" ] || { IFS= read -r orca_hook_meta_curl_line; } 2>/dev/null < "$orca_hook_meta_file.curl"',
-    '      if [ "$orca_hook_meta_curl_line" = "header = \\"X-Orca-Agent-Hook-Meta: $orca_hook_metadata\\"" ] || orca_hook_meta_curl_write "$orca_hook_meta_file" "$orca_hook_metadata"; then',
-    '        orca_hook_meta_curl="$orca_hook_meta_file.curl"',
+    '  loft_hook_meta_key="${#AGENT_LOFT_PANE_KEY}:$AGENT_LOFT_PANE_KEY ${#AGENT_LOFT_TAB_ID}:$AGENT_LOFT_TAB_ID ${#AGENT_LOFT_AGENT_LAUNCH_TOKEN}:$AGENT_LOFT_AGENT_LAUNCH_TOKEN ${#AGENT_LOFT_WORKTREE_ID}:$AGENT_LOFT_WORKTREE_ID ${#AGENT_LOFT_AGENT_HOOK_ENV}:$AGENT_LOFT_AGENT_HOOK_ENV ${#AGENT_LOFT_AGENT_HOOK_VERSION}:$AGENT_LOFT_AGENT_HOOK_VERSION"',
+    '  loft_hook_meta_file= loft_hook_meta_curl= loft_hook_cache_agent=',
+    '  if loft_hook_cache_file; then',
+    '    loft_hook_meta_file=$loft_hook_cache_path',
+    '    loft_hook_cache_read',
+    '    loft_hook_metadata=${loft_hook_cache_line%% *}',
+    '    if [ -n "$loft_hook_metadata" ] && [ "${loft_hook_cache_line#* }" = "$loft_hook_meta_key" ]; then',
+    '      loft_hook_meta_curl_line=',
+    '      [ ! -r "$loft_hook_meta_file.curl" ] || { IFS= read -r loft_hook_meta_curl_line; } 2>/dev/null < "$loft_hook_meta_file.curl"',
+    '      if [ "$loft_hook_meta_curl_line" = "header = \\"X-Orca-Agent-Hook-Meta: $loft_hook_metadata\\"" ] || loft_hook_meta_curl_write "$loft_hook_meta_file" "$loft_hook_metadata"; then',
+    '        loft_hook_meta_curl="$loft_hook_meta_file.curl"',
     '      fi',
     '      return 0',
     '    fi',
     '  fi',
-    `  orca_hook_metadata=$(${PACK_HOOK_METADATA}) && [ -n "$orca_hook_metadata" ] || return 1`,
-    '  if [ -n "$orca_hook_meta_file" ]; then',
+    `  loft_hook_metadata=$(${PACK_HOOK_METADATA}) && [ -n "$loft_hook_metadata" ] || return 1`,
+    '  if [ -n "$loft_hook_meta_file" ]; then',
     // Write .curl before the cache key so a concurrent hit on the new key never observes an older .curl.
-    '    if orca_hook_meta_curl_write "$orca_hook_meta_file" "$orca_hook_metadata"; then',
-    '      orca_hook_meta_curl="$orca_hook_meta_file.curl"',
+    '    if loft_hook_meta_curl_write "$loft_hook_meta_file" "$loft_hook_metadata"; then',
+    '      loft_hook_meta_curl="$loft_hook_meta_file.curl"',
     '    fi',
-    '    orca_hook_cache_write "$orca_hook_meta_file" "$orca_hook_metadata $orca_hook_meta_key" "$orca_hook_cache_agent"',
+    '    loft_hook_cache_write "$loft_hook_meta_file" "$loft_hook_metadata $loft_hook_meta_key" "$loft_hook_cache_agent"',
     '  fi',
     '  return 0',
     '}'
@@ -105,8 +105,8 @@ export function buildPosixAgentHookPostCommand(
     : null
   const url = `"http://127.0.0.1:\${AGENT_LOFT_AGENT_HOOK_PORT}/hook/${source}"`
   const packMetadata = options.cachedMetadata
-    ? ['  orca_hook_pack_metadata && {']
-    : [`  orca_hook_metadata=$(${PACK_HOOK_METADATA}) &&`, '  [ -n "$orca_hook_metadata" ] && {']
+    ? ['  loft_hook_pack_metadata && {']
+    : [`  loft_hook_metadata=$(${PACK_HOOK_METADATA}) &&`, '  [ -n "$loft_hook_metadata" ] && {']
 
   const rawJsonInvoke = (
     cfgFlags: readonly string[],
@@ -120,8 +120,8 @@ export function buildPosixAgentHookPostCommand(
     ...cfgFlags.map((flag) => `${lineIndent}${indent}${flag} \\`),
     `${lineIndent}${indent}-H "Content-Type: application/json" \\`,
     `${lineIndent}${indent}-H "X-Orca-Agent-Hook-Meta-Encoding: base64" \\`,
-    `${lineIndent}${indent}-H "X-Orca-Agent-Process: \${orca_agent_process:-}" \\`,
-    ...(tmux ? [`${lineIndent}${indent}-H "X-Orca-Tmux-Pane: \${orca_tmux_pane:-}" \\`] : []),
+    `${lineIndent}${indent}-H "X-Orca-Agent-Process: \${loft_agent_process:-}" \\`,
+    ...(tmux ? [`${lineIndent}${indent}-H "X-Orca-Tmux-Pane: \${loft_tmux_pane:-}" \\`] : []),
     ...(decisionLine ? [`${lineIndent}${indent}${decisionLine}`] : []),
     `${lineIndent}${indent}--data-binary @-${suffix}`
   ]
@@ -143,8 +143,8 @@ export function buildPosixAgentHookPostCommand(
     `${lineIndent}${indent}--data-urlencode "worktreeId=\${AGENT_LOFT_WORKTREE_ID}" \\`,
     `${lineIndent}${indent}--data-urlencode "env=\${AGENT_LOFT_AGENT_HOOK_ENV}" \\`,
     `${lineIndent}${indent}--data-urlencode "version=\${AGENT_LOFT_AGENT_HOOK_VERSION}" \\`,
-    `${lineIndent}${indent}--data-urlencode "agentProcess=\${orca_agent_process:-}" \\`,
-    ...(tmux ? [`${lineIndent}${indent}--data-urlencode "tmuxPane=\${orca_tmux_pane:-}" \\`] : []),
+    `${lineIndent}${indent}--data-urlencode "agentProcess=\${loft_agent_process:-}" \\`,
+    ...(tmux ? [`${lineIndent}${indent}--data-urlencode "tmuxPane=\${loft_tmux_pane:-}" \\`] : []),
     `${lineIndent}${indent}--data-urlencode "payload@-"${suffix}`
   ]
 
@@ -152,25 +152,25 @@ export function buildPosixAgentHookPostCommand(
     ? [
         `    case ${rawCurlCommand} in`,
         '      (*.exe)',
-        '        orca_win_tok_cfg= orca_win_meta_cfg= orca_win_tmp_cfg=',
-        '        [ -z "$orca_hook_token_cfg" ] || orca_win_tok_cfg=$(wslpath -w "$orca_hook_token_cfg" 2>/dev/null || true)',
-        '        [ -z "${orca_hook_meta_curl:-}" ] || [ ! -r "$orca_hook_meta_curl" ] || orca_win_meta_cfg=$(wslpath -w "$orca_hook_meta_curl" 2>/dev/null || true)',
-        '        if [ -n "$orca_win_tok_cfg" ] && [ -n "$orca_win_meta_cfg" ]; then',
-        ...rawJsonInvoke(['-K "$orca_win_tok_cfg"', '-K "$orca_win_meta_cfg"'], '          '),
+        '        loft_win_tok_cfg= loft_win_meta_cfg= loft_win_tmp_cfg=',
+        '        [ -z "$loft_hook_token_cfg" ] || loft_win_tok_cfg=$(wslpath -w "$loft_hook_token_cfg" 2>/dev/null || true)',
+        '        [ -z "${loft_hook_meta_curl:-}" ] || [ ! -r "$loft_hook_meta_curl" ] || loft_win_meta_cfg=$(wslpath -w "$loft_hook_meta_curl" 2>/dev/null || true)',
+        '        if [ -n "$loft_win_tok_cfg" ] && [ -n "$loft_win_meta_cfg" ]; then',
+        ...rawJsonInvoke(['-K "$loft_win_tok_cfg"', '-K "$loft_win_meta_cfg"'], '          '),
         '        else',
         ...escapeCurlConfigValueLines(
-          'orca_curl_tok',
+          'loft_curl_tok',
           '"$AGENT_LOFT_AGENT_HOOK_TOKEN"',
           '          '
         ),
         '          umask 077',
-        '          orca_win_tmp_cfg=$(mktemp "${TMPDIR:-/tmp}/.orca-hook-curl.XXXXXX" 2>/dev/null) &&',
-        `          printf 'header = "X-Orca-Agent-Hook-Token: %s"\\nheader = "X-Orca-Agent-Hook-Meta: %s"\\n' "$orca_curl_tok" "$orca_hook_metadata" > "$orca_win_tmp_cfg" 2>/dev/null &&`,
-        '          orca_win_tmp_path=$(wslpath -w "$orca_win_tmp_cfg" 2>/dev/null) &&',
-        ...rawJsonInvoke(['-K "$orca_win_tmp_path"'], '          '),
-        '          orca_win_rc=$?',
-        '          [ -z "$orca_win_tmp_cfg" ] || rm -f "$orca_win_tmp_cfg" 2>/dev/null || :',
-        '          (exit "$orca_win_rc")',
+        '          loft_win_tmp_cfg=$(mktemp "${TMPDIR:-/tmp}/.orca-hook-curl.XXXXXX" 2>/dev/null) &&',
+        `          printf 'header = "X-Orca-Agent-Hook-Token: %s"\\nheader = "X-Orca-Agent-Hook-Meta: %s"\\n' "$loft_curl_tok" "$loft_hook_metadata" > "$loft_win_tmp_cfg" 2>/dev/null &&`,
+        '          loft_win_tmp_path=$(wslpath -w "$loft_win_tmp_cfg" 2>/dev/null) &&',
+        ...rawJsonInvoke(['-K "$loft_win_tmp_path"'], '          '),
+        '          loft_win_rc=$?',
+        '          [ -z "$loft_win_tmp_cfg" ] || rm -f "$loft_win_tmp_cfg" 2>/dev/null || :',
+        '          (exit "$loft_win_rc")',
         '        fi',
         '        ;;',
         '      (*)'
@@ -180,22 +180,22 @@ export function buildPosixAgentHookPostCommand(
   const rawJsonPosixIndent = options.windowsCurlFallback ? '        ' : '    '
   const rawJsonPosixBody = options.cachedMetadata
     ? [
-        `${rawJsonPosixIndent}if [ -n "$orca_hook_token_cfg" ] && [ -n "\${orca_hook_meta_curl:-}" ] && [ -r "$orca_hook_meta_curl" ]; then`,
+        `${rawJsonPosixIndent}if [ -n "$loft_hook_token_cfg" ] && [ -n "\${loft_hook_meta_curl:-}" ] && [ -r "$loft_hook_meta_curl" ]; then`,
         ...rawJsonInvoke(
-          ['-K "$orca_hook_token_cfg"', '-K "$orca_hook_meta_curl"'],
+          ['-K "$loft_hook_token_cfg"', '-K "$loft_hook_meta_curl"'],
           `${rawJsonPosixIndent}  `
         ),
         `${rawJsonPosixIndent}else`,
         resolveCurlFdLine(`${rawJsonPosixIndent}  `),
         ...escapeCurlConfigValueLines(
-          'orca_curl_tok',
+          'loft_curl_tok',
           '"$AGENT_LOFT_AGENT_HOOK_TOKEN"',
           `${rawJsonPosixIndent}  `
         ),
         ...rawJsonInvoke(
-          ['-K "$orca_curl_fd"'],
+          ['-K "$loft_curl_fd"'],
           `${rawJsonPosixIndent}  `,
-          `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\nheader = "X-Orca-Agent-Hook-Meta: %s"\\n' "$orca_curl_tok" "$orca_hook_metadata" | { `,
+          `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\nheader = "X-Orca-Agent-Hook-Meta: %s"\\n' "$loft_curl_tok" "$loft_hook_metadata" | { `,
           '; } 3<&0'
         ),
         `${rawJsonPosixIndent}fi`
@@ -203,14 +203,14 @@ export function buildPosixAgentHookPostCommand(
     : [
         resolveCurlFdLine(rawJsonPosixIndent),
         ...escapeCurlConfigValueLines(
-          'orca_curl_tok',
+          'loft_curl_tok',
           '"$AGENT_LOFT_AGENT_HOOK_TOKEN"',
           rawJsonPosixIndent
         ),
         ...rawJsonInvoke(
-          ['-K "$orca_curl_fd"'],
+          ['-K "$loft_curl_fd"'],
           rawJsonPosixIndent,
-          `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\nheader = "X-Orca-Agent-Hook-Meta: %s"\\n' "$orca_curl_tok" "$orca_hook_metadata" | { `,
+          `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\nheader = "X-Orca-Agent-Hook-Meta: %s"\\n' "$loft_curl_tok" "$loft_hook_metadata" | { `,
           '; } 3<&0'
         )
       ]
@@ -219,20 +219,20 @@ export function buildPosixAgentHookPostCommand(
     ? [
         `  case ${rawCurlCommand} in`,
         '    (*.exe)',
-        ...escapeCurlConfigValueLines('orca_curl_tok', '"$AGENT_LOFT_AGENT_HOOK_TOKEN"', '      '),
+        ...escapeCurlConfigValueLines('loft_curl_tok', '"$AGENT_LOFT_AGENT_HOOK_TOKEN"', '      '),
         ...escapeCurlConfigValueLines(
-          'orca_curl_launch',
+          'loft_curl_launch',
           '"${AGENT_LOFT_AGENT_LAUNCH_TOKEN:-}"',
           '      '
         ),
         '      umask 077',
-        '      orca_win_tmp_cfg=$(mktemp "${TMPDIR:-/tmp}/.orca-hook-curl.XXXXXX" 2>/dev/null) &&',
-        `      printf 'header = "X-Orca-Agent-Hook-Token: %s"\\ndata-urlencode = "launchToken=%s"\\n' "$orca_curl_tok" "$orca_curl_launch" > "$orca_win_tmp_cfg" 2>/dev/null &&`,
-        '      orca_win_tmp_path=$(wslpath -w "$orca_win_tmp_cfg" 2>/dev/null) &&',
-        ...formInvoke(['-K "$orca_win_tmp_path"'], '      '),
-        '      orca_win_rc=$?',
-        '      [ -z "$orca_win_tmp_cfg" ] || rm -f "$orca_win_tmp_cfg" 2>/dev/null || :',
-        '      (exit "$orca_win_rc")',
+        '      loft_win_tmp_cfg=$(mktemp "${TMPDIR:-/tmp}/.orca-hook-curl.XXXXXX" 2>/dev/null) &&',
+        `      printf 'header = "X-Orca-Agent-Hook-Token: %s"\\ndata-urlencode = "launchToken=%s"\\n' "$loft_curl_tok" "$loft_curl_launch" > "$loft_win_tmp_cfg" 2>/dev/null &&`,
+        '      loft_win_tmp_path=$(wslpath -w "$loft_win_tmp_cfg" 2>/dev/null) &&',
+        ...formInvoke(['-K "$loft_win_tmp_path"'], '      '),
+        '      loft_win_rc=$?',
+        '      [ -z "$loft_win_tmp_cfg" ] || rm -f "$loft_win_tmp_cfg" 2>/dev/null || :',
+        '      (exit "$loft_win_rc")',
         '      ;;',
         '    (*)'
       ]
@@ -242,19 +242,19 @@ export function buildPosixAgentHookPostCommand(
   const formPosixBody = [
     resolveCurlFdLine(formPosixIndent),
     ...escapeCurlConfigValueLines(
-      'orca_curl_tok',
+      'loft_curl_tok',
       '"$AGENT_LOFT_AGENT_HOOK_TOKEN"',
       formPosixIndent
     ),
     ...escapeCurlConfigValueLines(
-      'orca_curl_launch',
+      'loft_curl_launch',
       '"${AGENT_LOFT_AGENT_LAUNCH_TOKEN:-}"',
       formPosixIndent
     ),
     ...formInvoke(
-      ['-K "$orca_curl_fd"'],
+      ['-K "$loft_curl_fd"'],
       formPosixIndent,
-      `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\ndata-urlencode = "launchToken=%s"\\n' "$orca_curl_tok" "$orca_curl_launch" | { `,
+      `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\ndata-urlencode = "launchToken=%s"\\n' "$loft_curl_tok" "$loft_curl_launch" | { `,
       '; } 3<&0'
     )
   ]

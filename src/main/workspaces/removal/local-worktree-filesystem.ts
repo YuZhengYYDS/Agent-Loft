@@ -238,7 +238,7 @@ export async function readWslCheckoutMarkerState(
     guestCommand(
       targetPath,
       (target) =>
-        `orca_git=${target}/.git; orca_meta=$(LC_ALL=C stat -c '%F#%d:%i#%i' -- "$orca_git") && case "$orca_meta" in 'regular file#'*|'regular empty file#'*) orca_rest=\${orca_meta#*#}; orca_id=\${orca_rest%#*}; orca_ino=\${orca_rest#*#}; orca_line=$(LC_ALL=C head -n 1 "$orca_git") && orca_after=$(LC_ALL=C stat -c '%F#%d:%i' -- "$orca_git") && case "$orca_after" in 'regular file#'*|'regular empty file#'*) [ "\${orca_after#*#}" = "$orca_id" ] && printf 'file:%s\\n%s\\n' "$orca_ino" "$orca_line" || printf 'other\\n' ;; *) printf 'other\\n' ;; esac ;; *) printf 'other\\n' ;; esac`
+        `loft_git=${target}/.git; loft_meta=$(LC_ALL=C stat -c '%F#%d:%i#%i' -- "$loft_git") && case "$loft_meta" in 'regular file#'*|'regular empty file#'*) loft_rest=\${loft_meta#*#}; loft_id=\${loft_rest%#*}; loft_ino=\${loft_rest#*#}; loft_line=$(LC_ALL=C head -n 1 "$loft_git") && loft_after=$(LC_ALL=C stat -c '%F#%d:%i' -- "$loft_git") && case "$loft_after" in 'regular file#'*|'regular empty file#'*) [ "\${loft_after#*#}" = "$loft_id" ] && printf 'file:%s\\n%s\\n' "$loft_ino" "$loft_line" || printf 'other\\n' ;; *) printf 'other\\n' ;; esac ;; *) printf 'other\\n' ;; esac`
     )
   ).catch((error: unknown) => {
     if (isWslMissingPathError(error)) {

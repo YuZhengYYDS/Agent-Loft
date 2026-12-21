@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { LOFT_REVIEW_REFS_ROOT } from '../../../shared/loft-persisted-names'
 import { normalizeGitErrorMessage } from '../../../shared/git/remotes/git-remote-error'
 import { isNoWriteFetchHeadUnsupportedError } from '../../../shared/git/fetch/git-fetch-head-capability'
 import { runWithGitWorktreeOperationLock } from '../../../shared/git/worktrees/git-worktree-operation-lock'
@@ -78,7 +79,7 @@ async function gitPullRebaseFromBaseUnlocked(
         }
       }
       // Why: concurrent fetches can replace FETCH_HEAD and remote-tracking refs between fetch and rebase.
-      rebaseRef = `refs/orca/rebase/${randomUUID()}`
+      rebaseRef = `${LOFT_REVIEW_REFS_ROOT}/rebase/${randomUUID()}`
       const fetchArgs = [
         '--end-of-options',
         source.remoteName,
