@@ -19,7 +19,7 @@ export async function warnIfProjectKnownInAnotherProfile(
   repo: Repo,
   activeOrcaProfileId: string | null
 ): Promise<void> {
-  const findProjectProfiles = window.api.orcaProfiles?.findProjectProfiles
+  const findProjectProfiles = window.api.loftProfiles?.findProjectProfiles
   // Why: without an active profile ID the scan can't exclude the current profile and would false-positive on the just-added project.
   if (!findProjectProfiles || !activeOrcaProfileId) {
     return

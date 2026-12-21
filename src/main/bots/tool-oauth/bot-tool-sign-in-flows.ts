@@ -132,7 +132,7 @@ function outcomePage(failure: BotToolSignInFailure | null): string {
         ok: true,
         heading: translate('bots.toolApp.signedIn', 'Signed in'),
         line: translate(
-          'auth.callback.closeTabReturnOrca',
+          'auth.callback.closeTabReturnLoft',
           'You can close this tab and return to Agent Loft.'
         )
       })

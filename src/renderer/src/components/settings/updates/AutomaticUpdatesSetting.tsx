@@ -28,7 +28,7 @@ export function AutomaticUpdatesSetting({
   const t = useTranslate()
   const mode = useAppStoreKey('settings', (settings) => resolveAutomaticUpdateMode(settings))
   const teamPolicy = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => getLoftCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
   )
   const settingsLoaded = useAppStoreKey('settings', (settings) => settings !== null)

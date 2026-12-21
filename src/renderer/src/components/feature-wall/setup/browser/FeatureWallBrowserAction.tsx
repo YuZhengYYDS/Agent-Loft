@@ -259,7 +259,7 @@ function BrowserSkillInstallForRuntime({
             ? t('auto.components.feature.wall.FeatureWallBrowserAction.5f97caf76b', 'Installing…')
             : installAction.kind === 'replace'
               ? t(
-                  'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
+                  'auto.components.settings.AgentSkillSetupPanel.replaceWithLoftCopy',
                   'Replace with Agent Loft’s'
                 )
               : installAction.kind === 'run' && installAction.changes

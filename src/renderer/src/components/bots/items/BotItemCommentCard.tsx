@@ -137,7 +137,7 @@ export function BotItemCommentCard({
   )
   const { files } = botItemCommentFiles(typeof event.data.text === 'string' ? event.data.text : '')
   const viewerAccountId = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.userId
   )
   const showSender = showsBotItemSenderHeader(event.actor)

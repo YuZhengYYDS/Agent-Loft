@@ -239,11 +239,11 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
   },
   {
     title: translate(
-      'settings.notifications.perfNotices.orcaChatHistory.label',
+      'settings.notifications.perfNotices.loftChatHistory.label',
       'Large chat history'
     ),
     description: translate(
-      'settings.notifications.perfNotices.orcaChatHistory.description',
+      'settings.notifications.perfNotices.loftChatHistory.description',
       'Suggest deleting Agent Loft chats with their workspace when chat history grows large.'
     ),
     keywords: [

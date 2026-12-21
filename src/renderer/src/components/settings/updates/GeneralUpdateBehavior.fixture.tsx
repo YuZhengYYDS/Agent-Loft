@@ -44,7 +44,7 @@ export const modeOffNarrow = narrow(modeOff)
 
 /** The team turned updates off: no mode to pick, no delay, and Check is disabled. */
 export const teamDisabled = withStore(about({ state: 'idle' }), {
-  orcaProfileAuthStatus: teamAuth({ disableUpdates: true })
+  loftProfileAuthStatus: teamAuth({ disableUpdates: true })
 })
 export const teamDisabledNarrow = narrow(teamDisabled)
 
@@ -61,12 +61,12 @@ export const teamDisabledHeld = withStore(
       delayDays: 7
     }
   }),
-  { orcaProfileAuthStatus: teamAuth({ disableUpdates: true }) }
+  { loftProfileAuthStatus: teamAuth({ disableUpdates: true }) }
 )
 export const teamDisabledHeldNarrow = narrow(teamDisabledHeld)
 
 /** The team requires updates: the mode is fixed and the delay stays. */
 export const teamRequired = withStore(about({ state: 'not-available' }), {
-  orcaProfileAuthStatus: teamAuth({ forceUpdates: true })
+  loftProfileAuthStatus: teamAuth({ forceUpdates: true })
 })
 export const teamRequiredNarrow = narrow(teamRequired)

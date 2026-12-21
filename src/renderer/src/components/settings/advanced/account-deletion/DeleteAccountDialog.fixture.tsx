@@ -86,9 +86,9 @@ function stubAccountDeletionApi(
   preview: () => Promise<AccountDeletionPreviewResult>,
   start?: () => Promise<AccountDeletionStartResult>
 ): void {
-  window.api.orcaProfiles.accountDeletionPreview = preview
+  window.api.loftProfiles.accountDeletionPreview = preview
   if (start) {
-    window.api.orcaProfiles.accountDeletionStart = start
+    window.api.loftProfiles.accountDeletionStart = start
   }
 }
 
@@ -113,7 +113,7 @@ async function submitDeleteInDialog(): Promise<void> {
 
 export const advancedSection = defineFixture({
   width: 760,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   render: () => (
     <div className="settings-view-shell space-y-8 bg-background p-8 text-foreground">
       <SettingsGroup title="Uninstall">
@@ -128,7 +128,7 @@ export const advancedSection = defineFixture({
 
 export const checking = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(() => new Promise<AccountDeletionPreviewResult>(() => {}))
   },
@@ -137,7 +137,7 @@ export const checking = defineFixture({
 
 export const teamBlockerMember = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => ({
       status: 'ok',
@@ -154,7 +154,7 @@ export const teamBlockerMember = defineFixture({
 
 export const teamBlockerOwner = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => ({
       status: 'ok',
@@ -171,7 +171,7 @@ export const teamBlockerOwner = defineFixture({
 
 export const manualReviewBlocker = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => ({
       status: 'ok',
@@ -188,7 +188,7 @@ export const manualReviewBlocker = defineFixture({
 
 export const confirmEmpty = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => READY_PREVIEW)
   },
@@ -197,7 +197,7 @@ export const confirmEmpty = defineFixture({
 
 export const confirmTyped = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => READY_PREVIEW)
   },
@@ -207,7 +207,7 @@ export const confirmTyped = defineFixture({
 
 export const errorBeforeFreeze = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(
       async () => READY_PREVIEW,
@@ -220,7 +220,7 @@ export const errorBeforeFreeze = defineFixture({
 
 export const errorAfterFreeze = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(
       async () => READY_PREVIEW,
@@ -233,7 +233,7 @@ export const errorAfterFreeze = defineFixture({
 
 export const unknownOutcome = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { loftProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(
       async () => READY_PREVIEW,

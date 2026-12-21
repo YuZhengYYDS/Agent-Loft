@@ -122,7 +122,7 @@ const telemetryGetConsentStateApi: PreloadApi['telemetryGetConsentState'] = () =
 
 const api = {
   app: appApi,
-  orcaProfiles: loftProfilesApi,
+  loftProfiles: loftProfilesApi,
   platform: platformApi,
   wsl: wslApi,
   wslMove: wslMoveApi,

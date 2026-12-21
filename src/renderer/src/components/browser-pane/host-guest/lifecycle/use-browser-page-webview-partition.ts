@@ -16,12 +16,12 @@ export function useBrowserPageWebviewPartition({
     (byId) => byId[LOCAL_EXECUTION_HOST_ID]
   )
   const mirroredProfiles = useAppStoreKey('browserSessionProfiles')
-  const activeOrcaProfileId = useAppStoreKey('activeOrcaProfileId')
+  const activeOrcaProfileId = useAppStoreKey('activeLoftProfileId')
   return resolveBrowserPagePartition({
     sessionProfileId,
     sessionPartition,
     localProfiles,
     mirroredProfiles,
-    activeOrcaProfileId
+    activeLoftProfileId: activeOrcaProfileId
   })
 }

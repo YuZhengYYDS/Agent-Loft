@@ -1171,11 +1171,11 @@
         "restartingAdministrator": "正在重新啟動…",
         "administratorSearchDescription": "檢視 Agent Loft 的 Windows 權限，或經系統管理員核准後重新啟動。",
         "10aafff216": "開啟管理工作階段",
-        "confirmOrcaAdministratorRestart": "以系統管理員身分重新啟動 Agent Loft？",
+        "confirmLoftAdministratorRestart": "以系統管理員身分重新啟動 Agent Loft？",
         "administratorRestartSummary": "本機終端機與代理程式將會關閉。Windows 會要求你核准。",
-        "orcaCouldNotRestart": "Agent Loft 無法重新啟動。",
+        "loftCouldNotRestart": "Agent Loft 無法重新啟動。",
         "manualAdministratorSteps": "手動步驟",
-        "restartOrca": "重新啟動"
+        "restartLoft": "重新啟動"
       },
       "limit": {
         "label": "執行中終端機數量上限",
@@ -2401,7 +2401,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "loftChatHistory": {
           "description": "聊天記錄佔用較多空間時，建議隨工作區一併刪除 Agent Loft 聊天。",
           "label": "聊天記錄佔用較多空間"
         },
@@ -2777,7 +2777,7 @@
           "about": "關於",
           "aboutTitle": "關於",
           "nest": "巢狀",
-          "nonOrca": "非 Agent Loft",
+          "nonLoft": "非 Agent Loft",
           "force_push": "強制推送"
         }
       },
@@ -3309,7 +3309,7 @@
   "menu": {
     "checkForUpdates": "檢查更新...",
     "settings": "設定",
-    "exploreOrca": "探索 Agent Loft",
+    "exploreLoft": "探索 Agent Loft",
     "gettingStarted": "Agent Loft 入門",
     "reportCrash": "傳送當機報告...",
     "file": "檔案",
@@ -3358,7 +3358,7 @@
     "windowTitleFormat": "{{title}} — Agent Loft"
   },
   "tray": {
-    "openOrca": "開啟 Agent Loft",
+    "openLoft": "開啟 Agent Loft",
     "quit": "結束",
     "minimizeNotice": {
       "body": "Agent Loft 仍在系統匣中執行"
@@ -3713,7 +3713,7 @@
         "jira": {
           "856083302c": "Jira 連線已被新的請求取代。"
         },
-        "orca": {
+        "loft": {
           "profiles": {
             "612f7f6861": "建立設定檔失敗",
             "319d7cf39b": "已建立雲端設定檔",
@@ -4367,8 +4367,8 @@
           "differentLauncher": "{{path}} 指向其他啟動器。",
           "launcherMissing": "此 Agent Loft 版本缺少隨附的 CLI 啟動器。",
           "noWslDistro": "沒有可用的 WSL 發行版。",
-          "notOrcaLauncherScript": "{{path}} 已存在，但不是 Agent Loft 啟動器指令碼。",
-          "notOrcaSymlink": "{{path}} 已存在，但不是 Agent Loft 符號連結。",
+          "notLoftLauncherScript": "{{path}} 已存在，但不是 Agent Loft 啟動器指令碼。",
+          "notLoftSymlink": "{{path}} 已存在，但不是 Agent Loft 符號連結。",
           "olderLauncher": "{{path}} 包含舊版 Agent Loft 啟動器。",
           "platformUnsupported": "此平台尚未實作 CLI 註冊。",
           "readlinkPermissionDenied": "Agent Loft 沒有權限檢查 {{path}}。請檢查該路徑及其父目錄的權限，然後再試一次。",
@@ -5280,8 +5280,8 @@
         "addHost": "新增主機",
         "addSshHost": "新增 SSH 主機",
         "addSshHostHint": "透過 SSH 連線",
-        "addRemoteOrcaServer": "新增遠端 Agent Loft 伺服器",
-        "addRemoteOrcaServerHint": "另一台電腦上的 Agent Loft",
+        "addRemoteLoftServer": "新增遠端 Agent Loft 伺服器",
+        "addRemoteLoftServerHint": "另一台電腦上的 Agent Loft",
         "hostConnectionFailed": "連線失敗",
         "connect": "連線",
         "reconnect": "重新連線",
@@ -6692,7 +6692,7 @@
             "switchTerminal": "切換終端機",
             "openTaskTerminal": "開啟任務終端機",
             "systemBrowser": "系統瀏覽器",
-            "orcaBrowser": "Agent Loft 瀏覽器",
+            "loftBrowser": "Agent Loft 瀏覽器",
             "terminalLinkSettings": "終端機連結設定",
             "copyLink": "複製連結",
             "copyFilePath": "複製檔案路徑",
@@ -6924,16 +6924,16 @@
             "handleMacActions": "點選以檢視動作，或按住 ⌘ 並點選以切換終端機",
             "handleOther": "按住 Ctrl 並點選以切換終端機",
             "handleOtherActions": "點選以檢視動作，或按住 Ctrl 並點選以切換終端機",
-            "orcaFileMac": "按住 ⌘ 並點選以在 Agent Loft 中開啟",
-            "orcaFileMacActions": "點選以檢視動作，或按住 ⌘ 並點選以在 Agent Loft 中開啟",
-            "orcaFileOther": "按住 Ctrl 並點選以在 Agent Loft 中開啟",
-            "orcaFileOtherActions": "點選以檢視動作，或按住 Ctrl 並點選以在 Agent Loft 中開啟",
-            "urlInvertOrcaMac": "按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在 Agent Loft 中開啟",
-            "urlInvertOrcaMacActions": "點選以檢視動作，按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在 Agent Loft 中開啟",
-            "urlInvertOrcaOther": "按住 Ctrl 並點選以開啟，或按住 Shift+Ctrl 並點選以在 Agent Loft 中開啟",
-            "urlInvertOrcaOtherActions": "點選以檢視動作，按住 Ctrl 並點選以開啟，或按住 Shift+Ctrl 並點選以在 Agent Loft 中開啟",
-            "urlOrcaOnlyMac": "按住 ⇧⌘ 並點選以在 Agent Loft 中開啟",
-            "urlOrcaOnlyOther": "按住 Shift+Ctrl 並點選以在 Agent Loft 中開啟",
+            "loftFileMac": "按住 ⌘ 並點選以在 Agent Loft 中開啟",
+            "loftFileMacActions": "點選以檢視動作，或按住 ⌘ 並點選以在 Agent Loft 中開啟",
+            "loftFileOther": "按住 Ctrl 並點選以在 Agent Loft 中開啟",
+            "loftFileOtherActions": "點選以檢視動作，或按住 Ctrl 並點選以在 Agent Loft 中開啟",
+            "urlInvertLoftMac": "按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在 Agent Loft 中開啟",
+            "urlInvertLoftMacActions": "點選以檢視動作，按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在 Agent Loft 中開啟",
+            "urlInvertLoftOther": "按住 Ctrl 並點選以開啟，或按住 Shift+Ctrl 並點選以在 Agent Loft 中開啟",
+            "urlInvertLoftOtherActions": "點選以檢視動作，按住 Ctrl 並點選以開啟，或按住 Shift+Ctrl 並點選以在 Agent Loft 中開啟",
+            "urlLoftOnlyMac": "按住 ⇧⌘ 並點選以在 Agent Loft 中開啟",
+            "urlLoftOnlyOther": "按住 Shift+Ctrl 並點選以在 Agent Loft 中開啟",
             "urlSystemMac": "按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在系統瀏覽器中開啟",
             "urlSystemMacActions": "點選以檢視動作，按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在系統瀏覽器中開啟",
             "urlSystemOnlyMac": "按住 ⇧⌘ 並點選以在系統瀏覽器中開啟",
@@ -8284,7 +8284,7 @@
           "upToDate_one": "{{count}} 個技能已是最新。"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "以 Agent Loft 的副本取代（保留備份）"
+          "replaceWithLoft": "以 Agent Loft 的副本取代（保留備份）"
         },
         "SkillFreshnessStatusPill": {
           "updateAvailable": "有可用更新",
@@ -8664,7 +8664,7 @@
           "installAvailable": "可安裝",
           "otherBuild": "由其他版本的 Agent Loft 安裝",
           "otherBuildKept": "已保留：由其他版本的 Agent Loft 寫入",
-          "differsFromOrca": "此副本與 Agent Loft 的副本不同",
+          "differsFromLoft": "此副本與 Agent Loft 的副本不同",
           "replaceMovesFolder": "取代會將整個資料夾（包括所有額外檔案）移至 {{folder}}。",
           "replaceMovesFolderOnHost": "取代會將整個資料夾（包括所有額外檔案）移至 {{host}} 上的 {{folder}}。",
           "replaceMovesLink": "取代會將此連結移至 {{folder}}。",
@@ -8894,7 +8894,7 @@
           "removeWithChildrenFolder_other": "從 Agent Loft 中移除此工作區和 {{count}} 個子工作區，保留磁碟資料夾。",
           "removeWithChildrenMixed_other": "從 Agent Loft 中移除此工作區和 {{count}} 個子工作區。Git 工作樹與已合併的分支將從磁碟刪除；資料夾工作區保留在磁碟上。",
           "removeWithChildrenGit_other": "從磁碟刪除此工作區和 {{count}} 個子工作區。已合併的分支也會一併刪除。",
-          "removeSingleFolderFromOrca": "將其從 Agent Loft 中移除。磁碟上的資料夾會保留。",
+          "removeSingleFolderFromLoft": "將其從 Agent Loft 中移除。磁碟上的資料夾會保留。",
           "deleteSingleWorktreeAndBranch": "從磁碟刪除此工作區。已合併的分支也會一併刪除。",
           "removeWithChildrenGit_one": "從磁碟刪除此工作區和 {{count}} 個子工作區。已合併的分支也會一併刪除。",
           "removeWithChildrenFolder_one": "從 Agent Loft 中移除此工作區和 {{count}} 個子工作區，保留磁碟資料夾。",
@@ -8944,7 +8944,7 @@
           "8851b77327": "已在本機檢查此路徑。",
           "sshConnectionUnavailable": "找不到 SSH 連線「{{connection}}」或尚未連線"
         },
-        "OrcaYamlTrustDialog": {
+        "LoftYamlTrustDialog": {
           "f3e2b868fb": "執行鉤子",
           "43b7bec4cd": "不執行",
           "setupChangedTitle": "{{repo}} 的設定指令碼已變更 — 執行新版本？",
@@ -9357,7 +9357,7 @@
           "c7fa72ead0": "編輯筆記",
           "93cbea12c2": "筆記",
           "dbe2d18972": "更多 {{value0}} 操作",
-          "openInOrcaBrowser": "在 Agent Loft 瀏覽器中開啟",
+          "openInLoftBrowser": "在 Agent Loft 瀏覽器中開啟",
           "2c67730e07": "在 Agent Loft 中開啟",
           "807b13b9ec": "編輯議題",
           "moreIssueActions": "更多議題操作",
@@ -9917,7 +9917,7 @@
           "port": "連接埠",
           "identityFile": "身分檔案",
           "identityFilePlaceholder": "~/.ssh/id_ed25519（可選）",
-          "nameInOrca": "Agent Loft 中的名稱",
+          "nameInLoft": "Agent Loft 中的名稱",
           "serverNamePlaceholder": "開發機",
           "accessLink": "存取連結",
           "pairingCodePlaceholder": "agent-loft://pair?code=...",
@@ -9943,7 +9943,7 @@
           "sshConfigPickerEmptyHint": "在該檔案中新增一筆 Host 項目，或返回並手動輸入詳細資料。",
           "sshConfigPickerNoMatchHint": "請改用其他篩選條件，或返回並手動輸入。",
           "sshConfigPickerMoreResults": "顯示前 {{value0}} 筆符合結果。縮小篩選範圍以找到更多。",
-          "sshConfigPickerInOrca": "在 Agent Loft",
+          "sshConfigPickerInLoft": "在 Agent Loft",
           "sshConfigPickerPreviouslyRemoved": "從 Agent Loft 移除",
           "sshConfigPickerBack": "返回",
           "fillFromSshConfig": "從 ~/.ssh/config 填寫…",
@@ -10159,7 +10159,7 @@
           "showError": "無法顯示偵測到的工作樹。請再試一次。"
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "隱藏非 Agent Loft 工作樹",
+          "hideNonLoftWorktrees": "隱藏非 Agent Loft 工作樹",
           "showHiddenWorktrees": "顯示隱藏的工作樹"
         },
         "useWorktreeCardLinkedDetails": {
@@ -10503,7 +10503,7 @@
           "retrySetup": "重試",
           "installing": "正在安裝...",
           "hostUnavailable": "Agent Loft 目前還無法在此工作區所在的機器上安裝技能。",
-          "replaceWithOrcaCopy": "換成 Agent Loft 版本",
+          "replaceWithLoftCopy": "換成 Agent Loft 版本",
           "copyCommandAria": "複製命令",
           "ed197f59a2": "複製命令",
           "failedToCopyCommand": "複製命令失敗。",
@@ -12021,7 +12021,7 @@
           "removing": "正在移除…",
           "testing": "正在測試…",
           "select": "選取 {{label}}",
-          "orcaServer": "Agent Loft 伺服器",
+          "loftServer": "Agent Loft 伺服器",
           "moreActions": "{{label}} 的更多操作",
           "testConnection": "測試連線",
           "edit": "編輯…",
@@ -14635,13 +14635,13 @@
           "notificationPlayground": "通知測試面板",
           "notificationPlaygroundDescription": "用於檢查提示版面配置、恢復操作和長文案換行的開發專用觸發器。",
           "devOnly": "僅開發",
-          "orcaCloud": "雲端功能（已停用）",
+          "loftCloud": "雲端功能（已停用）",
           "orcaCloudDescription": "本機版 Agent Loft 已停用雲端帳戶功能。",
-          "orcaCloudStatus": "狀態",
-          "orcaCloudSignOut": "登出",
-          "orcaCloudConnect": "連線設定檔",
-          "orcaCloudRefresh": "重新整理狀態",
-          "orcaCloudNotConfigured": "本機版 Agent Loft 已停用雲端帳戶功能。",
+          "loftCloudStatus": "狀態",
+          "loftCloudSignOut": "登出",
+          "loftCloudConnect": "連線設定檔",
+          "loftCloudRefresh": "重新整理狀態",
+          "loftCloudNotConfigured": "本機版 Agent Loft 已停用雲端帳戶功能。",
           "deleteAnywayClicked": "已點選「仍然刪除」"
         },
         "EphemeralVmRecipeRow": {
@@ -14749,7 +14749,7 @@
                 "tickets": "議題",
                 "issues": "議題",
                 "skill": "技能",
-                "orcaLinear": "agent-loft-linear"
+                "loftLinear": "agent-loft-linear"
               }
             }
           }
@@ -14896,7 +14896,7 @@
           "olderThanClient": "版本比此應用程式舊",
           "pinnedUpdateUnsupportedHelp": "此伺服器版本過舊，無法強制執行你團隊的更新原則。請在伺服器上更新 Agent Loft 一次，以啟用自動更新。",
           "updatesDisabledByPolicyHelp": "你的團隊已停用 Agent Loft 更新。",
-          "oldOrcadUpdateHelp": "此伺服器使用的是較舊版本，不支援跨機器更新。請在伺服器本機更新一次，之後即可從這裡更新。"
+          "oldLoftdUpdateHelp": "此伺服器使用的是較舊版本，不支援跨機器更新。請在伺服器本機更新一次，之後即可從這裡更新。"
         },
         "BrowserLinkRoutingSetting": {
           "description": "在 Agent Loft 內建瀏覽器中開啟 Agent Loft 各處的 http(s) 連結。登入頁面和 {{shortcut}} 始終使用系統瀏覽器。",
@@ -14906,9 +14906,9 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "按住 Shift 在系統瀏覽器中開啟",
-          "titleOrca": "按住 Shift 在 Agent Loft 中開啟",
+          "titleLoft": "按住 Shift 在 Agent Loft 中開啟",
           "descriptionSystem": "連結在 Agent Loft 中開啟，因此 {{chord}}+點選會將其傳送到系統瀏覽器。",
-          "descriptionOrca": "連結在系統瀏覽器中開啟。啟用後，{{chord}}+點選會改在 Agent Loft 內建瀏覽器中開啟。"
+          "descriptionLoft": "連結在系統瀏覽器中開啟。啟用後，{{chord}}+點選會改在 Agent Loft 內建瀏覽器中開啟。"
         },
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "在背景開啟連結",
@@ -15313,7 +15313,7 @@
           "09f41ce46c": "顯示成品按鈕",
           "7b2b114099": "開啟成品"
         },
-        "orcaAccount": {
+        "loftAccount": {
           "connected": "已連線",
           "reconnectRequired": "你的工作階段已過期。重新登入即可使用雲端功能。",
           "unavailable": "Agent Loft 登入在此版本中不可用。",
@@ -15595,9 +15595,9 @@
             "confirmForget": "在此桌面上忘記",
             "keepLinked": "保持關聯",
             "forgetDescription": "在此處取消關聯此伺服器，而不聯絡其主機。如果主機恢復，伺服器可能仍在那裡執行。",
-            "orcaVersion": "此主機上的 Agent Loft：{{version}}",
-            "stopOrcaDescription": "停止 SSH 主機上的 Agent Loft，並將其從此清單移除。",
-            "updateOrcaOnHost": "更新此主機上的 Agent Loft",
+            "loftVersion": "此主機上的 Agent Loft：{{version}}",
+            "stopLoftDescription": "停止 SSH 主機上的 Agent Loft，並將其從此清單移除。",
+            "updateLoftOnHost": "更新此主機上的 Agent Loft",
             "updateAnyway": "仍要更新",
             "notNow": "暫時不要",
             "forceUpdate": "此主機上有終端機正在執行。更新期間會持續執行，Agent Loft 伺服器重新啟動後，終端機窗格會重新連線。",
@@ -15971,7 +15971,7 @@
           "confirm": "還原"
         },
         "SshTargetList": {
-          "addedInOrca": "在 Agent Loft 中新增",
+          "addedInLoft": "在 Agent Loft 中新增",
           "fromConfig": "來自 ~/.ssh/config",
           "filteredCount": "{{count}} / {{total}}",
           "selectManualGroup": "選取所有在 Agent Loft 中新增的主機",
@@ -16106,7 +16106,7 @@
           "attentionSharedNotCurrent": "需要處理 · 此資料夾使用的共用副本並非 Agent Loft 的副本",
           "resultUpdateSkippedPlaces": "{{result}} · 已略過 {{places}} 處的更新：{{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · 已略過 {{agent}} 中的更新：{{reason}}",
-          "attentionDiffersFromOrca": "需要處理 · 此副本與 Agent Loft 的副本不同",
+          "attentionDiffersFromLoft": "需要處理 · 此副本與 Agent Loft 的副本不同",
           "replaceMovesCopyToBackup": "取代會將目前的副本（包括所有額外檔案）移至備份。",
           "replaceMovesCopyToFolder": "取代會將目前的副本（包括所有額外檔案）移至 {{folder}}。",
           "replaceMovesCopyToFolderOnHost": "取代會將目前的副本（包括所有額外檔案）移至 {{host}} 上的 {{folder}}。"
@@ -16163,7 +16163,7 @@
           "close": "關閉",
           "retry": "再試一次",
           "updated": "已更新",
-          "needsOrca": "需要 Agent Loft {{value0}} 或更新版本",
+          "needsLoft": "需要 Agent Loft {{value0}} 或更新版本",
           "current": "已安裝",
           "newShortcuts": "鍵盤快速鍵",
           "newCommands": "命令",
@@ -16253,8 +16253,8 @@
           "stoppedTitle": "發生錯誤後已停止",
           "stoppedBody": "它持續當機。請重新啟動以再試一次。",
           "invalidTitle": "Agent Loft 無法載入此外掛",
-          "needsOrcaTitle": "需要 Agent Loft {{value0}} 或更新版本",
-          "needsOrcaBody": "你目前使用 Agent Loft {{value0}}。",
+          "needsLoftTitle": "需要 Agent Loft {{value0}} 或更新版本",
+          "needsLoftBody": "你目前使用 Agent Loft {{value0}}。",
           "newerTitle": "有較新的版本",
           "newerBody": "你瀏覽此頁時目錄已有變更。",
           "showNewer": "顯示較新版本",
@@ -16375,12 +16375,12 @@
           "viewError": "檢視錯誤",
           "copyId": "複製外掛 ID",
           "checkUpdate": "檢查更新",
-          "bundledWithOrca": "隨 Agent Loft 一併提供",
+          "bundledWithLoft": "隨 Agent Loft 一併提供",
           "installName": "安裝 {{value0}}",
           "crashedOnce": "當機一次",
           "updateLabel": "將 {{value0}} 更新為 {{value1}}",
           "update": "更新至 {{value0}}",
-          "needsOrca": "需要 Agent Loft {{value0}}",
+          "needsLoft": "需要 Agent Loft {{value0}}",
           "rollbackTo": "回復到 {{value0}}…",
           "copyContentHash": "複製內容雜湊",
           "reviewUpdate": "審查更新",
@@ -16745,7 +16745,7 @@
           "customizedForRepo": "已為此存放庫自訂",
           "usingGlobalSettings": "使用全域設定",
           "repoCustomPrompt": "存放庫自訂提示詞",
-          "orcaDefaultPrompt": "Agent Loft 預設提示詞",
+          "loftDefaultPrompt": "Agent Loft 預設提示詞",
           "globalCustomPrompt": "全域自訂提示詞",
           "noArgs": "無參數",
           "repoCustomArgs": "存放庫自訂參數",
@@ -19181,7 +19181,7 @@
                   "6d2b0a84e1": "此版本不可用",
                   "notInstalled": "未安裝",
                   "needsMacAccess": "需要 macOS 存取權限",
-                  "requiresOrcaDesktop": "需要 Agent Loft Desktop"
+                  "requiresLoftDesktop": "需要 Agent Loft Desktop"
                 }
               }
             }
@@ -20878,7 +20878,7 @@
             "zoomIn": "放大",
             "resetZoom": "重設縮放比例",
             "appearance": "外觀",
-            "appearanceMatchOrca": "與 Agent Loft 一致",
+            "appearanceMatchLoft": "與 Agent Loft 一致",
             "appearanceLight": "淺色",
             "appearanceDark": "深色",
             "fitWidth": "符合寬度",
@@ -21845,11 +21845,11 @@
           "preference": {
             "dialog": {
               "keep": {
-                "orca": {
+                "loft": {
                   "button": "繼續使用 Agent Loft"
                 }
               },
-              "orca": {
+              "loft": {
                 "button": "在 Agent Loft 中開啟"
               },
               "system": {
@@ -21949,7 +21949,7 @@
           "copy": "複製"
         }
       },
-      "orca": {
+      "loft": {
         "profiles": {
           "signout": {
             "confirm": {
@@ -22349,7 +22349,7 @@
         "c77189bc0c": "更新篩選器",
         "19af906d12": "儲存篩選器"
       },
-      "OrcaSignInProgress": {
+      "LoftSignInProgress": {
         "waiting": "等待在瀏覽器中完成登入",
         "copyLink": "複製登入連結",
         "copied": "已複製登入連結",
@@ -22826,8 +22826,8 @@
           "lightLook": "淺色外觀",
           "lightLooks": "淺色外觀",
           "next": "更多外觀",
-          "orcaDark": "Studio Loft 深色",
-          "orcaLight": "Studio Loft 淺色",
+          "loftDark": "Studio Loft 深色",
+          "loftLight": "Studio Loft 淺色",
           "previous": "上一組外觀",
           "showsWhenDark": "系統為深色時顯示",
           "showsWhenLight": "系統為淺色時顯示",
@@ -23096,10 +23096,10 @@
         "diskFull": "執行此聊天的電腦磁碟已滿。",
         "freeDiskSpace": "請釋放該磁碟空間後重試。",
         "savedInOtherFolder": "此對話儲存在另一個資料夾中。",
-        "savedByNewerOrca": "這些聊天由更新版本的 Agent Loft 儲存。",
-        "updateOrcaToKeepUsing": "請更新 Agent Loft 以繼續使用這些聊天。",
-        "chatSavedByNewerOrca": "此聊天由更新版本的 Agent Loft 儲存。",
-        "updateOrcaToOpenChat": "請更新 Agent Loft 以開啟它。",
+        "savedByNewerLoft": "這些聊天由更新版本的 Agent Loft 儲存。",
+        "updateLoftToKeepUsing": "請更新 Agent Loft 以繼續使用這些聊天。",
+        "chatSavedByNewerLoft": "此聊天由更新版本的 Agent Loft 儲存。",
+        "updateLoftToOpenChat": "請更新 Agent Loft 以開啟它。",
         "unsupported": "執行此聊天的電腦需要更新版本的 Agent Loft。請在該電腦上更新 Agent Loft 後重試。",
         "notAvailable": "此聊天中無法使用此功能。",
         "cannotRunHere": "Agent Loft 無法在此處以聊天方式執行此代理程式。",
@@ -23212,12 +23212,12 @@
         "stoppedBeforeStart": "已手動停止",
         "dismiss": "關閉",
         "copyError": "複製錯誤",
-        "orcaStopUpdate": "此回覆進行期間，{{machine}} 上的 Agent Loft 為更新而重新啟動。",
-        "orcaStopQuit": "此回覆進行期間，{{machine}} 上的 Agent Loft 已關閉。",
-        "orcaStopCrash": "此回覆進行期間，{{machine}} 上的 Agent Loft 意外停止。",
-        "orcaStopRemote": "此回覆進行期間，{{machine}} 上的 Agent Loft 已停止。",
-        "orcaStopCanContinue": "你可以在此對話中繼續。",
-        "orcaStopUnnamedServer": "遠端伺服器",
+        "loftStopUpdate": "此回覆進行期間，{{machine}} 上的 Agent Loft 為更新而重新啟動。",
+        "loftStopQuit": "此回覆進行期間，{{machine}} 上的 Agent Loft 已關閉。",
+        "loftStopCrash": "此回覆進行期間，{{machine}} 上的 Agent Loft 意外停止。",
+        "loftStopRemote": "此回覆進行期間，{{machine}} 上的 Agent Loft 已停止。",
+        "loftStopCanContinue": "你可以在此對話中繼續。",
+        "loftStopUnnamedServer": "遠端伺服器",
         "restartContinued": "Agent Loft 在重新啟動後已請此代理程式繼續。你自己的提示詞未重新傳送。",
         "restartContinueRefused": "Agent Loft 在重新啟動後無法繼續此聊天。請傳送訊息以繼續。",
         "restartContinueUnconfirmed": "Agent Loft 在重新啟動後已請此代理程式繼續，但無法確認它是否照做。傳送其他訊息前，請先查看它的最新回覆。",
@@ -23241,8 +23241,8 @@
         "forkedFromUnknown": "分支來源：另一個聊天",
         "antigravityOutdated": "你的 Antigravity CLI 版本低於 1.5.15。當此對話進入閒置狀態時，背景子代理程式可能會被停止；已完成的背景命令可能要在你傳送下一則訊息後才會顯示。請執行「agy update」，然後開始新的對話。",
         "antigravityUpdated": "Antigravity CLI 已更新。開始新對話即可使用新版本。",
-        "orcaStopReboot": "{{machine}} 在此回覆進行期間重新啟動了。",
-        "orcaStopRebootUnnamed": "遠端伺服器在此回覆進行期間重新啟動了。",
+        "loftStopReboot": "{{machine}} 在此回覆進行期間重新啟動了。",
+        "loftStopRebootUnnamed": "遠端伺服器在此回覆進行期間重新啟動了。",
         "compactionTokens": "{{before}} → {{after}} 個 token",
         "compactionTokensBefore": "原 {{before}} 個 token",
         "compactionTokensAfter": "現 {{after}} 個 token",
@@ -23732,7 +23732,7 @@
         "reason": "原因",
         "reasonSentAsMessage": "原因，將以訊息傳送",
         "needsAccess": "需要存取",
-        "needsNewerOrca": "此請求需要更新版本的 Agent Loft。",
+        "needsNewerLoft": "此請求需要更新版本的 Agent Loft。",
         "folderTrust": {
           "title": "信任此資料夾？",
           "hint": "代理程式在讀取、編輯及執行此資料夾中的檔案前會先詢問。",
@@ -23982,7 +23982,7 @@
         "unverifiable": "無法檢查 {{value0}}：{{value1}}",
         "unresolved": "無法在此工作區中解析 {{value0}}",
         "folderUnavailable": "這台電腦無法開啟資料夾 {{value0}}",
-        "orcaBrowserFailed": "無法在 Agent Loft 瀏覽器中開啟 {{value0}}"
+        "loftBrowserFailed": "無法在 Agent Loft 瀏覽器中開啟 {{value0}}"
       },
       "contextUsage": {
         "label": "上下文 {{used}}/{{window}} token，已用 {{percent}}%",
@@ -23992,10 +23992,10 @@
         "deferredNote": "按需載入，不計入已用總量。"
       },
       "contextMenu": {
-        "copyOrcaSessionId": "複製 Agent Loft 工作階段 ID",
-        "orcaSessionIdCopied": "已複製 Agent Loft 工作階段 ID",
-        "orcaSessionIdCopyFailed": "無法複製 Agent Loft 工作階段 ID",
-        "orcaSessionIdTooltip": "Agent Loft 為此聊天分配的 ID，獨立於代理程式 CLI 自身的工作階段 ID。代理程式透過 Agent Loft 使用此 ID 互相指稱。",
+        "copyLoftSessionId": "複製 Agent Loft 工作階段 ID",
+        "loftSessionIdCopied": "已複製 Agent Loft 工作階段 ID",
+        "loftSessionIdCopyFailed": "無法複製 Agent Loft 工作階段 ID",
+        "loftSessionIdTooltip": "Agent Loft 為此聊天分配的 ID，獨立於代理程式 CLI 自身的工作階段 ID。代理程式透過 Agent Loft 使用此 ID 互相指稱。",
         "noSessionContext": "沒有可用的聊天上下文。"
       },
       "dismissDeliveryNotice": "關閉",
@@ -24312,7 +24312,7 @@
         "saveFile": "儲存檔案",
         "tooLargeToCopy": "檔案過大，無法複製",
         "moreActions": "更多操作",
-        "openInOrcaBrowser": "在 Agent Loft 瀏覽器中開啟",
+        "openInLoftBrowser": "在 Agent Loft 瀏覽器中開啟",
         "openInSystemBrowser": "在系統瀏覽器中開啟",
         "openInEditor": "在編輯器中開啟",
         "copyTooLarge": "此檔案太大，無法複製。請改為儲存檔案。",
@@ -24974,8 +24974,8 @@
           "needsAuthAfterSend": "需要登入。傳送訊息後即可在此登入。",
           "pending": "正在連線…",
           "tools_other": "{{count}} 個工具",
-          "orcaRemoved": "已移除：下一則訊息時重新啟動",
-          "orcaChanged": "已變更：下一則訊息時重新啟動",
+          "loftRemoved": "已移除：下一則訊息時重新啟動",
+          "loftChanged": "已變更：下一則訊息時重新啟動",
           "tools_one": "{{count}} 個工具"
         },
         "signIn": {
@@ -25479,10 +25479,10 @@
         "copySessionIdSuccess": "已複製工作階段 ID",
         "copySessionIdError": "複製工作階段 ID 失敗",
         "copySessionIdUnavailable": "沒有可複製的工作階段 ID",
-        "copyOrcaSessionId": "複製 Agent Loft 工作階段 ID",
-        "orcaSessionIdTooltip": "Agent Loft 為此代理程式指定的 ID，與代理程式 CLI 自己的工作階段 ID 不同。代理程式透過 Agent Loft 互相指稱時會使用它。",
-        "orcaSessionIdCopied": "已複製 Agent Loft 工作階段 ID",
-        "orcaSessionIdCopyFailed": "無法複製 Agent Loft 工作階段 ID"
+        "copyLoftSessionId": "複製 Agent Loft 工作階段 ID",
+        "loftSessionIdTooltip": "Agent Loft 為此代理程式指定的 ID，與代理程式 CLI 自己的工作階段 ID 不同。代理程式透過 Agent Loft 互相指稱時會使用它。",
+        "loftSessionIdCopied": "已複製 Agent Loft 工作階段 ID",
+        "loftSessionIdCopyFailed": "無法複製 Agent Loft 工作階段 ID"
       },
       "hostFile": {
         "updateHostForOutsideFiles": "更新 {{value0}} 上的 Agent Loft，以開啟其工作區以外的檔案"
@@ -26083,18 +26083,18 @@
         }
       },
       "RepositoryHooksSection": {
-        "approveOrcaYaml": "核准",
-        "approveOrcaYamlAria": "核准 agent-loft.yaml 指令碼",
+        "approveLoftYaml": "核准",
+        "approveLoftYamlAria": "核准 agent-loft.yaml 指令碼",
         "keywordApproval": "核准",
         "keywordApprove": "允許",
         "keywordRevoke": "撤銷",
         "keywordTrust": "信任",
-        "orcaYamlApprovalDescription": "核准共用的儲存庫指令碼，讓它們無需再次確認即可執行。",
-        "orcaYamlApprovalTitle": "agent-loft.yaml 指令碼",
-        "orcaYamlApproved": "已核准",
-        "orcaYamlNeedsApproval": "需要核准",
-        "revokeOrcaYamlApproval": "撤銷核准",
-        "revokeOrcaYamlApprovalAria": "撤銷核准：agent-loft.yaml 指令碼",
+        "loftYamlApprovalDescription": "核准共用的儲存庫指令碼，讓它們無需再次確認即可執行。",
+        "loftYamlApprovalTitle": "agent-loft.yaml 指令碼",
+        "loftYamlApproved": "已核准",
+        "loftYamlNeedsApproval": "需要核准",
+        "revokeLoftYamlApproval": "撤銷核准",
+        "revokeLoftYamlApprovalAria": "撤銷核准：agent-loft.yaml 指令碼",
         "folderRunPolicyDescription": "建立新工作區時的預設行為。",
         "folderTitle": "工作區掛鉤",
         "folderDescription": "建立或移除工作區時在此資料夾中執行的指令碼。所有工作區共用此資料夾。本機指令碼儲存在這台電腦上；`agent-loft.yaml` 指令碼會與你的團隊共用。",
@@ -26128,8 +26128,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "聊天記錄：{{size}}",
-          "orcaChatHistoryTooltip": "Agent Loft 的聊天記錄在 {{host}} 上佔用的空間，包括仍保有的工作區中的聊天。",
+          "loftChatHistoryBadge": "聊天記錄：{{size}}",
+          "loftChatHistoryTooltip": "Agent Loft 的聊天記錄在 {{host}} 上佔用的空間，包括仍保有的工作區中的聊天。",
           "updateFailed": "無法更新 {{host}} 上的設定。",
           "recommended": "推薦",
           "unsupported": "請更新 {{host}} 上的 Agent Loft，才能在該主機使用此設定。",
@@ -26144,14 +26144,14 @@
           "diskSpace": "磁碟空間",
           "cleanup": "清理",
           "chatHistory": "刪除聊天記錄",
-          "orcaConfirmTitle": "刪除已刪除工作區的 Agent Loft 聊天？",
-          "orcaConfirmDescription": "Agent Loft 會刪除已不存在的工作區中的 Agent Loft 聊天，今天以前刪除的工作區也包括在內。現有工作區中的聊天會保留。刪除的聊天無法復原。",
+          "loftConfirmTitle": "刪除已刪除工作區的 Agent Loft 聊天？",
+          "loftConfirmDescription": "Agent Loft 會刪除已不存在的工作區中的 Agent Loft 聊天，今天以前刪除的工作區也包括在內。現有工作區中的聊天會保留。刪除的聊天無法復原。",
           "cliConfirmTitle": "刪除已刪除工作區的 Claude Code 和 Codex 歷史記錄？",
           "cliConfirmDescription": "Agent Loft 會刪除已不存在的工作區中的 Claude Code 和 Codex 聊天，今天以前刪除的工作區也包括在內。現有工作區中的聊天會保留。刪除的聊天無法復原。",
           "cliTitle": "刪除工作區時一併刪除 Claude Code 和 Codex 歷史記錄",
           "cliDescription": "已刪除工作區中的 Claude Code 和 Codex 對話記錄會自動移除，以釋放磁碟空間。移除後無法復原。",
-          "orcaTitle": "刪除工作區時一併刪除 Agent Loft 聊天",
-          "orcaDescription": "已刪除工作區中的 Agent Loft 聊天會自動移除，以釋放磁碟空間。移除後無法復原。",
+          "loftTitle": "刪除工作區時一併刪除 Agent Loft 聊天",
+          "loftDescription": "已刪除工作區中的 Agent Loft 聊天會自動移除，以釋放磁碟空間。移除後無法復原。",
           "legacyTitle": "刪除工作區時一併刪除代理程式歷史記錄",
           "legacyDescription": "已刪除工作區中的 Agent Loft、Claude Code 和 Codex 聊天會自動移除，以釋放磁碟空間。移除後無法復原。",
           "legacyConfirmTitle": "刪除已刪除工作區的代理程式歷史記錄？",
@@ -26165,7 +26165,7 @@
         "thisComputer": "這台電腦",
         "aRemoteServer": "遠端伺服器"
       },
-      "orcaAccount": {
+      "loftAccount": {
         "server": {
           "sectionDescription": "本機版 Agent Loft 已停用 {{host}} 上的雲端帳戶功能。",
           "unread": "本機版 Agent Loft 已停用 {{host}} 上的雲端帳戶功能。",
@@ -26360,7 +26360,7 @@
       "failed": "安裝失敗。請再試一次。",
       "cancelFailed": "無法取消安裝。請再試一次。",
       "install": "安裝 {{agent}}",
-      "installedByOrca": "由 Agent Loft 安裝 · {{version}}",
+      "installedByLoft": "由 Agent Loft 安裝 · {{version}}",
       "notInstalled": "尚未安裝。",
       "progress": "{{agent}} 下載",
       "readFailed": "無法檢查此主機上的 {{agent}}。正在重試。",
@@ -26573,8 +26573,8 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "繼續在 Agent Loft 中開啟終端機連結？",
-            "openInOrcaTitle": "在 Agent Loft 中開啟終端機連結？",
+            "keepInLoftTitle": "繼續在 Agent Loft 中開啟終端機連結？",
+            "openInLoftTitle": "在 Agent Loft 中開啟終端機連結？",
             "shortcutSummary": "{{shortcut}}-按一下可改用系統瀏覽器開啟一次。可在設定中變更。"
           }
         }
@@ -26593,7 +26593,7 @@
         "copyId": "複製 ID"
       },
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "要從 Agent Loft 中移除 {{name}}？",
+        "removeFromLoftTitle": "要從 Agent Loft 中移除 {{name}}？",
         "ghostHostLine": "{{host}} 已不再是已儲存的主機。檔案會留在該主機上。",
         "disconnectedHostLine": "{{host}} 未連線。檔案會留在主機上。",
         "filesStayLine": "檔案會留在 {{host}} 上。",
@@ -26828,7 +26828,7 @@
     },
     "eyebrowNew": "新功能",
     "eyebrowTip": "提示",
-    "orcaCli": {
+    "loftCli": {
       "title": "讓代理程式透過 Agent Loft CLI 操控 Agent Loft",
       "description": "讓代理程式協調子工作樹，並在工作樹之間通訊。",
       "cta": "安裝 CLI 與技能"
@@ -28909,7 +28909,7 @@
       "observedTime": "上次觀測時間：{{time}}",
       "retry": "重試",
       "loading": "正在載入終端機…",
-      "noLocalOrcaPtys": "沒有本機 Agent Loft PTY",
+      "noLocalLoftPtys": "沒有本機 Agent Loft PTY",
       "openNamed": "開啟 {{terminal}}",
       "endNamed": "結束 {{terminal}}",
       "endShort": "結束",
@@ -28951,7 +28951,7 @@
     "refresh": "重新整理",
     "killFailed": "無法結束終端機。將保留上次觀察到的工作階段。",
     "owner": {
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "browser": "瀏覽器",
       "agents": "代理程式",
       "otherTerminals": "其他終端機",
@@ -30713,7 +30713,7 @@
       "wontStart": "無法啟動",
       "finishInBrowser": "在瀏覽器中完成",
       "cantReach": "無法連線",
-      "signInOrca": "適用於 Claude 和 Codex",
+      "signInLoft": "適用於 Claude 和 Codex",
       "finishing": "正在完成登入…",
       "updateHost": "請更新 {{host}} 上的 Agent Loft 以登入應用程式",
       "updateServer": "請更新伺服器上的 Agent Loft 以登入應用程式",
@@ -31308,7 +31308,7 @@
         "noAgents": "無代理程式",
         "noAgentsAvailable": "沒有可用的代理程式",
         "pictureLoading": "正在載入圖片…",
-        "updateOrca": "更新 Agent Loft"
+        "updateLoft": "更新 Agent Loft"
       },
       "parts": {
         "olderHost": "{{host}} 需要更新 Agent Loft，才能新增技能和排程",
@@ -32940,7 +32940,7 @@
       "computerFoot": "它的連接器、工具和檔案都在這台電腦上。",
       "pairedServer": "已配對的伺服器 · 執行此機器人的聊天、工具和自動化",
       "thisComputerDetail": "這台電腦",
-      "orcaAccount": "雲端帳戶（已停用）",
+      "loftAccount": "雲端帳戶（已停用）",
       "folder": "資料夾",
       "copyPath": "複製路徑",
       "topicFiles": "主題檔案",
@@ -33199,9 +33199,9 @@
       "importSetupFile": "匯入檔案",
       "hostChoice": {
         "description": "選擇 {{bot}} 登入你的 Gmail、日曆和雲端硬碟的方式。",
-        "orca": "Agent Loft 託管",
+        "loft": "Agent Loft 託管",
         "soon": "即將推出",
-        "orcaNote": "使用 Google 登入。",
+        "loftNote": "使用 Google 登入。",
         "self": "自行託管",
         "selfNote": "使用你自己的 Google 應用程式。",
         "continue": "繼續"
@@ -33301,7 +33301,7 @@
         "refusedOrgInternal": "此 Google 應用程式僅限所屬公司使用。請使用該公司的帳戶登入。",
         "pasteWholeAddress": "該網址並非來自 Agent Loft 剛在這部電腦上啟動的 Google 登入。請在 Agent Loft 中重新開始。請貼上瀏覽器中的完整網址。",
         "refusedOther": "Google 拒絕此次登入（{{reason}}）。",
-        "notForThisOrca": "這次登入不是從這裡的 Agent Loft 發起的。請返回 Agent Loft 再試一次。"
+        "notForThisLoft": "這次登入不是從這裡的 Agent Loft 發起的。請返回 Agent Loft 再試一次。"
       }
     },
     "notices": {
@@ -33377,7 +33377,7 @@
         "body": "{{firstName}} 將失去對 {{agent}} 的存取權限，對方的裝置也會與其中斷連線。對方在你電腦上的工作區（包含其中的終端機）將會關閉，為對方建立的自動化也會暫停。對方的聊天會保留。",
         "confirm": "移除存取權限"
       },
-      "addPlaceholderOrca": "雲端帳戶分享已停用",
+      "addPlaceholderLoft": "雲端帳戶分享已停用",
       "namesAnd": " 和 ",
       "namesAndOneOther": "{{first}}、{{second}} 和另外 1 人",
       "namesAndOthers": "{{first}}、{{second}} 和另外 {{count}} 人",
@@ -33488,10 +33488,10 @@
       "openIn": "開啟方式…",
       "regularBrowser": "這台電腦的一般瀏覽器",
       "regularSignIn": "使用你一般瀏覽器中的 {{service}} 登入狀態。",
-      "localOrcaBrowser": "這台電腦上的 Agent Loft 瀏覽器",
-      "localOrcaSignIn": "使用這台電腦上 Agent Loft 中的 {{service}} 登入狀態。",
-      "pairedOrcaBrowser": "{{host}} 上的 Agent Loft 瀏覽器",
-      "pairedOrcaSignIn": "使用 {{host}} 上 Agent Loft 中的 {{service}} 登入狀態。",
+      "localLoftBrowser": "這台電腦上的 Agent Loft 瀏覽器",
+      "localLoftSignIn": "使用這台電腦上 Agent Loft 中的 {{service}} 登入狀態。",
+      "pairedLoftBrowser": "{{host}} 上的 Agent Loft 瀏覽器",
+      "pairedLoftSignIn": "使用 {{host}} 上 Agent Loft 中的 {{service}} 登入狀態。",
       "copyLink": "複製連結",
       "copyLinkDetail": "在其他瀏覽器或另一台裝置上開啟。"
     },
@@ -34332,7 +34332,7 @@
     }
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "loftChatHistory": {
       "review": "查看設定",
       "deleting": "正在刪除舊聊天…",
       "changeSetting": "變更設定",
@@ -34575,7 +34575,7 @@
       "resumeAll": "全部恢復",
       "retry": "重試",
       "open": "開啟",
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "servers": "伺服器",
       "skills": "技能",
       "wslHosts": "WSL 主機",
@@ -34616,7 +34616,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "在側邊以 Agent Loft 瀏覽器開啟",
+      "openInLoftBrowserToSide": "在側邊以 Agent Loft 瀏覽器開啟",
       "openMarkdownPreviewToSide": "在側邊開啟 Markdown 預覽"
     },
     "fileMutationOwnership": {
@@ -34662,7 +34662,7 @@
       "cancel": "取消"
     }
   },
-  "orcaProfiles": {
+  "loftProfiles": {
     "reopenNotice": {
       "okButton": "確定",
       "detail": "請重新開啟 Agent Loft 以完成。",
@@ -34702,21 +34702,21 @@
     "callback": {
       "couldNotSignIn": "無法登入",
       "returnAndTryAgain": "請返回 Agent Loft 再試一次。",
-      "closeTabReturnOrca": "你可以關閉此分頁並返回 Agent Loft。",
+      "closeTabReturnLoft": "你可以關閉此分頁並返回 Agent Loft。",
       "nothingToFinish": "這裡沒有待完成的操作。請返回 Agent Loft。",
-      "notForThisOrca": "這次登入不是從這裡的 Agent Loft 發起的。請返回 Agent Loft 再試一次。",
+      "notForThisLoft": "這次登入不是從這裡的 Agent Loft 發起的。請返回 Agent Loft 再試一次。",
       "stoppedWaiting": "Agent Loft 已停止等待此次登入。請返回 Agent Loft 重新登入。",
       "alreadyReturned": "已收到這次登入的回應。請返回 Agent Loft。",
       "htmlLang": "zh-Hant",
       "closeTabReturnApp": "你可以關閉此分頁並返回應用程式。",
-      "orcaCancelled": "Agent Loft 登入已取消",
-      "orcaFailed": "Agent Loft 無法完成登入",
+      "loftCancelled": "Agent Loft 登入已取消",
+      "loftFailed": "Agent Loft 無法完成登入",
       "tryAgainWithError": "請返回 Agent Loft 再試一次。（{{error}}）",
-      "invalidOrcaResponse": "Agent Loft 登入回應無效。",
-      "orcaCancelledMessage": "Agent Loft 登入已取消。",
-      "orcaFailedTryAgain": "Agent Loft 登入失敗。請返回 Agent Loft 再試一次。",
-      "checkInOrca": "請返回 Agent Loft 確認登入是否已完成。",
-      "finishingInOrca": "正在 Agent Loft 中完成登入"
+      "invalidLoftResponse": "Agent Loft 登入回應無效。",
+      "loftCancelledMessage": "Agent Loft 登入已取消。",
+      "loftFailedTryAgain": "Agent Loft 登入失敗。請返回 Agent Loft 再試一次。",
+      "checkInLoft": "請返回 Agent Loft 確認登入是否已完成。",
+      "finishingInLoft": "正在 Agent Loft 中完成登入"
     }
   },
   "crashReporting": {
@@ -34746,7 +34746,7 @@
     "avail": "Agent Loft 更新",
     "details": "詳細資訊",
     "dl": "正在下載 {{p}}%",
-    "orcaFail": "Agent Loft 更新失敗",
+    "loftFail": "Agent Loft 更新失敗",
     "prep": "正在準備…",
     "ready": "Agent Loft 已就緒",
     "readyTitle": "Agent Loft v{{v}} 已就緒",

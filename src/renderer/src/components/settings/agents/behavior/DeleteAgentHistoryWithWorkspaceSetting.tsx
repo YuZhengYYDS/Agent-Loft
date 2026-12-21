@@ -71,7 +71,7 @@ function DeleteLoftChatsSwitch(props: HistorySettingProps): React.JSX.Element {
               >
                 <SettingsBadge tone="muted" className="wrap-anywhere">
                   {t(
-                    'components.settings.agents.deleteHistoryWithWorkspace.orcaChatHistoryBadge',
+                    'components.settings.agents.deleteHistoryWithWorkspace.loftChatHistoryBadge',
                     'Chat history: {{size}}',
                     { size: historySize }
                   )}
@@ -80,7 +80,7 @@ function DeleteLoftChatsSwitch(props: HistorySettingProps): React.JSX.Element {
             </TooltipTrigger>
             <TooltipContent side="bottom" className="max-w-72">
               {t(
-                'components.settings.agents.deleteHistoryWithWorkspace.orcaChatHistoryTooltip',
+                'components.settings.agents.deleteHistoryWithWorkspace.loftChatHistoryTooltip',
                 'Space Agent Loft uses for its chat history on {{host}}, including chats from workspaces you still have.',
                 { host: hostLabel }
               )}
@@ -89,11 +89,11 @@ function DeleteLoftChatsSwitch(props: HistorySettingProps): React.JSX.Element {
         ) : null
       }
       confirmTitle={t(
-        'components.settings.agents.deleteHistoryWithWorkspace.orcaConfirmTitle',
+        'components.settings.agents.deleteHistoryWithWorkspace.loftConfirmTitle',
         'Delete Agent Loft chats from deleted workspaces?'
       )}
       confirmDescription={t(
-        'components.settings.agents.deleteHistoryWithWorkspace.orcaConfirmDescription',
+        'components.settings.agents.deleteHistoryWithWorkspace.loftConfirmDescription',
         "Agent Loft will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
       )}
     />

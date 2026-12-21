@@ -122,7 +122,7 @@ export function useBotSettingsAccounts(
   const servers = computers.filter((computer) => !computer.local && computer.state === 'live')
   const statuses = useBotHostLoftAccounts(servers.map((computer) => computer.hostId))
   const ownEmail = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.email ?? null
   )
   const own = computers.find((computer) => computer.local)

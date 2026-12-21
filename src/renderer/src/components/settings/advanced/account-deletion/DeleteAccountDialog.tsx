@@ -72,7 +72,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
   const t = useTranslate()
   const mountedRef = useMountedRef()
   const emailInputId = useId()
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const authStatus = useAppStoreKey('loftProfileAuthStatus')
   const signOutCurrentLoftProfile = appStoreActions.signOutCurrentLoftProfile
   const fallbackEmail = authStatus?.cloud?.email ?? ''
   const consoleOrigin = authStatus?.capabilities?.consoleOrigin
@@ -101,7 +101,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
     setPhase({ kind: 'loading' })
     setSubmitFailure(null)
     try {
-      const result = await window.api.orcaProfiles.accountDeletionPreview()
+      const result = await window.api.loftProfiles.accountDeletionPreview()
       if (!mountedRef.current || requestId !== previewRequestIdRef.current) {
         return
       }
@@ -175,7 +175,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
     setSubmitting(true)
     setSubmitFailure(null)
     try {
-      const result = await window.api.orcaProfiles.accountDeletionStart({
+      const result = await window.api.loftProfiles.accountDeletionStart({
         email: typedEmail.trim()
       })
       // Handle terminal outcomes even if the dialog unmounted mid-POST (e.g. session invalidation).

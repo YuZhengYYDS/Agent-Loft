@@ -33,7 +33,7 @@ function artifactRequestIsCurrent(
 ): boolean {
   return (
     sequence === currentSequence &&
-    artifactAccountIdentity(useAppStore.getState().orcaProfileAuthStatus) === identity
+    artifactAccountIdentity(useAppStore.getState().loftProfileAuthStatus) === identity
   )
 }
 

@@ -90,7 +90,7 @@ export function ManagedSignInGate({
   const [switchingOrg, setSwitchingOrg] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
 
-  if (authStatus === null && window.api.orcaProfiles?.initialManagedDevice === true) {
+  if (authStatus === null && window.api.loftProfiles?.initialManagedDevice === true) {
     if (authStatusError) {
       return (
         <ManagedSignInGateStatusError

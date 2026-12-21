@@ -35,7 +35,7 @@ export function createStructuredAgentSessionRestartCandidateReader(deps: {
   adapter: StructuredAgentSessionAdapter
   agents: Pick<StructuredAgentRegistry, 'definition'>
   movedOn: (marker: AgentSessionResumeMarker) => Promise<boolean>
-  savedByNewerOrca: (sessionId: string) => boolean
+  savedByNewerLoft: (sessionId: string) => boolean
   isSessionClosed?: (sessionId: string) => boolean
 }): StructuredAgentSessionRestartCandidateReader {
   return async (markers, leaseState) =>
@@ -45,7 +45,7 @@ export function createStructuredAgentSessionRestartCandidateReader(deps: {
       getRecord: deps.getRecord,
       supportsRecord: (record) => hostCanStartRecord(deps, record),
       movedOn: deps.movedOn,
-      savedByNewerOrca: deps.savedByNewerOrca,
+      savedByNewerLoft: deps.savedByNewerLoft,
       isSessionClosed: deps.isSessionClosed,
       latestPrompt: (sessionId) => {
         const session = deps.sessions.get(sessionId)
@@ -104,7 +104,7 @@ export function createStructuredAgentSessionRestartCandidateReaders(
     derive: createStructuredAgentSessionRestartCandidateReader(deps),
     deriveAtSend: createStructuredAgentSessionRestartCandidateReader({
       ...deps,
-      savedByNewerOrca: () => false
+      savedByNewerLoft: () => false
     })
   }
 }

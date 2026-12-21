@@ -40,7 +40,7 @@ function focusIfDropped(
 export default function ArtifactsPage(): React.JSX.Element {
   const t = useTranslate()
   const closePage = appStoreActions.closeArtifactsPage
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const authStatus = useAppStoreKey('loftProfileAuthStatus')
   const refreshAuth = appStoreActions.refreshCurrentLoftProfileAuth
   const openSettingsPage = appStoreActions.openSettingsPage
   const openSettingsTarget = appStoreActions.openSettingsTarget

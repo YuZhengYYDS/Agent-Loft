@@ -36,21 +36,21 @@ export function getTerminalLoftFileOpenHint(showActions = true): string {
   if (isMacPlatform()) {
     return showActions
       ? translate(
-          'auto.components.terminal.pane.linkOpenHints.orcaFileMacActions',
+          'auto.components.terminal.pane.linkOpenHints.loftFileMacActions',
           'Click for actions or ⌘+click to open in Agent Loft'
         )
       : translate(
-          'auto.components.terminal.pane.linkOpenHints.orcaFileMac',
+          'auto.components.terminal.pane.linkOpenHints.loftFileMac',
           '⌘+click to open in Agent Loft'
         )
   }
   return showActions
     ? translate(
-        'auto.components.terminal.pane.linkOpenHints.orcaFileOtherActions',
+        'auto.components.terminal.pane.linkOpenHints.loftFileOtherActions',
         'Click for actions or Ctrl+click to open in Agent Loft'
       )
     : translate(
-        'auto.components.terminal.pane.linkOpenHints.orcaFileOther',
+        'auto.components.terminal.pane.linkOpenHints.loftFileOther',
         'Ctrl+click to open in Agent Loft'
       )
 }
@@ -103,21 +103,21 @@ export function getTerminalUrlOpenHint(options: TerminalUrlOpenHintOptions = {})
     if (isMacPlatform()) {
       return showActions
         ? translate(
-            'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaMacActions',
+            'auto.components.terminal.pane.linkOpenHints.urlInvertLoftMacActions',
             'Click for actions, ⌘+click to open, or ⇧⌘+click to open in Agent Loft'
           )
         : translate(
-            'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaMac',
+            'auto.components.terminal.pane.linkOpenHints.urlInvertLoftMac',
             '⌘+click to open, or ⇧⌘+click to open in Agent Loft'
           )
     }
     return showActions
       ? translate(
-          'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaOtherActions',
+          'auto.components.terminal.pane.linkOpenHints.urlInvertLoftOtherActions',
           'Click for actions, Ctrl+click to open, or Shift+Ctrl+click to open in Agent Loft'
         )
       : translate(
-          'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaOther',
+          'auto.components.terminal.pane.linkOpenHints.urlInvertLoftOther',
           'Ctrl+click to open, or Shift+Ctrl+click to open in Agent Loft'
         )
   }
@@ -159,11 +159,11 @@ export function getTerminalUrlSystemBrowserHint(): string {
 export function getTerminalUrlLoftBrowserHint(): string {
   return isMacPlatform()
     ? translate(
-        'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyMac',
+        'auto.components.terminal.pane.linkOpenHints.urlLoftOnlyMac',
         '⇧⌘+click to open in Agent Loft'
       )
     : translate(
-        'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyOther',
+        'auto.components.terminal.pane.linkOpenHints.urlLoftOnlyOther',
         'Shift+Ctrl+click to open in Agent Loft'
       )
 }

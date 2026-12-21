@@ -69,19 +69,19 @@ export function NativeChatCopyLoftSessionIdMenuItem({
       resolveLoftSessionId={resolveLoftSessionId}
       copy={{
         label: t(
-          'components.native-chat.contextMenu.copyOrcaSessionId',
+          'components.native-chat.contextMenu.copyLoftSessionId',
           'Copy Agent Loft Session ID'
         ),
         tooltip: t(
-          'components.native-chat.contextMenu.orcaSessionIdTooltip',
+          'components.native-chat.contextMenu.loftSessionIdTooltip',
           "Agent Loft's ID for this chat, separate from the agent CLI's own session ID. Agents use it to refer to each other through Agent Loft."
         ),
         copied: t(
-          'components.native-chat.contextMenu.orcaSessionIdCopied',
+          'components.native-chat.contextMenu.loftSessionIdCopied',
           'Agent Loft session ID copied'
         ),
         failed: t(
-          'components.native-chat.contextMenu.orcaSessionIdCopyFailed',
+          'components.native-chat.contextMenu.loftSessionIdCopyFailed',
           'Unable to copy Agent Loft session ID'
         )
       }}

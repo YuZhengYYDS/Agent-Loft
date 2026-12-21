@@ -88,7 +88,7 @@ export function createStructuredAgentSessionRestartResume(
     adapter: deps.adapter,
     agents: deps.agents,
     movedOn: withdrawal.movedOn,
-    savedByNewerOrca: newerLoft.has,
+    savedByNewerLoft: newerLoft.has,
     isSessionClosed
   })
   const failures = createStructuredAgentSessionRestartFailureLedger({
@@ -96,7 +96,7 @@ export function createStructuredAgentSessionRestartResume(
     getRecord: deps.store.getConversation,
     retryable: async (marker) => (await derive([marker], 'may-be-held')).candidates.length === 1,
     deliveredSince: withdrawal.deliveredSince,
-    savedByNewerOrca: newerLoft.has,
+    savedByNewerLoft: newerLoft.has,
     logger: deps.logger,
     now: surfaces.now,
     enqueue: enqueueRecoveryOperation

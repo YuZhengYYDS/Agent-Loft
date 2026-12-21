@@ -58,7 +58,7 @@ export type BrowserSessionRegistryProfileOptions = {
 class BrowserSessionRegistry {
   private readonly profiles = new BrowserSessionProfileMap()
   private readonly lazyInit = new BrowserSessionLazyInitializer(this.profiles)
-  private activeOrcaProfileId = DEFAULT_LOCAL_LOFT_PROFILE_ID
+  private activeLoftProfileId = DEFAULT_LOCAL_LOFT_PROFILE_ID
   private metadataPathOverride: string | null = null
   private defaultPartition = LOFT_BROWSER_PARTITION
   // Why: profiles change from IPC, the CLI and managed-profile owners; open windows and paired clients only learn of it here.
@@ -73,7 +73,7 @@ class BrowserSessionRegistry {
   configureForLoftProfile(
     options: BrowserSessionRegistryProfileOptions
   ): BrowserSessionMeta | undefined {
-    this.activeOrcaProfileId = options.loftProfileId
+    this.activeLoftProfileId = options.loftProfileId
     this.metadataPathOverride = join(options.profileDirectory, BROWSER_SESSION_META_FILE_NAME)
     this.defaultPartition = getLoftProfileBrowserDefaultPartition(options.loftProfileId)
     this.profiles.clear()
@@ -215,7 +215,7 @@ class BrowserSessionRegistry {
       persistProfiles: () => this.persistProfiles(),
       onProfilesChanged: () => this.onProfilesChanged?.(),
       defaultPartition: this.defaultPartition,
-      activeOrcaProfileId: this.activeOrcaProfileId
+      activeLoftProfileId: this.activeLoftProfileId
     }
   }
 
@@ -231,7 +231,7 @@ class BrowserSessionRegistry {
     staging.applyPendingBrowserCookieImports({
       resolveMetadataPath: () => this.metadataPath,
       defaultPartition: this.defaultPartition,
-      activeOrcaProfileId: this.activeOrcaProfileId
+      activeLoftProfileId: this.activeLoftProfileId
     })
   }
 
@@ -334,7 +334,7 @@ class BrowserSessionRegistry {
   /** False when it rejected an entry: a profile on disk the registry lacks, not a deleted one. */
   hydrateFromPersisted(profiles: BrowserSessionProfile[]): boolean {
     const valid = profiles.filter((profile) =>
-      isValidPersistedBrowserSessionProfile(profile, this.activeOrcaProfileId)
+      isValidPersistedBrowserSessionProfile(profile, this.activeLoftProfileId)
     )
     for (const profile of valid) {
       this.profiles.set(profile.id, profile)

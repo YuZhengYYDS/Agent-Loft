@@ -160,9 +160,9 @@ export function buildSetupSettingsSections(
       ? [
           {
             id: 'loft-account',
-            title: t('auto.components.settings.orcaAccount.title', 'Cloud account (disabled)'),
+            title: t('auto.components.settings.loftAccount.title', 'Cloud account (disabled)'),
             description: t(
-              'auto.components.settings.orcaAccount.description',
+              'auto.components.settings.loftAccount.description',
               'Cloud account features are disabled in local Agent Loft.'
             ),
             icon: CircleUserRound,

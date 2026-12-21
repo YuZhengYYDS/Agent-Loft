@@ -27,8 +27,8 @@ export function MobileRelayMintFailureNotice({
   busy?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const browserWaiting = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
+  const authStatus = useAppStoreKey('loftProfileAuthStatus')
+  const browserWaiting = useAppStoreKey('loftProfileSignInProgress', (orcaProfileSignInProgress) =>
     Boolean(orcaProfileSignInProgress?.link)
   )
   const providerMissing = failure.stage === 'provider_missing'

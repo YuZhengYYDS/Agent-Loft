@@ -82,13 +82,15 @@ export function deriveSidebarUpdatePillView(st: PillState, o: PillOpts = {}) {
         : t('sidebarPill.prep', 'Preparing…')
   } else if (appKind === 'fail') {
     phase = 'failed'
-    label = t('sidebarPill.orcaFail', 'Agent Loft failed')
+    label = t('sidebarPill.loftFail', 'Agent Loft failed')
     ak = 'retry'
   } else {
     phase = 'offer'
     if (appKind === 'ready' || appKind === 'ready-man') {
       label = t('sidebarPill.ready', 'Agent Loft ready')
-      title = appVer ? t('sidebarPill.readyTitle', 'Agent Loft v{{v}} ready', { v: appVer }) : undefined
+      title = appVer
+        ? t('sidebarPill.readyTitle', 'Agent Loft v{{v}} ready', { v: appVer })
+        : undefined
       ak = appKind === 'ready' ? 'restart' : null
     } else {
       label =

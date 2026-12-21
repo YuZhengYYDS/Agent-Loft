@@ -26,14 +26,14 @@ const getFeatureTipCopyById = createLocalizedCatalog(
     },
     [FEATURE_TIP_CLI]: {
       title: translate(
-        'featureTips.orcaCli.title',
+        'featureTips.loftCli.title',
         'Let agents drive Agent Loft with the Agent Loft CLI'
       ),
       description: translate(
-        'featureTips.orcaCli.description',
+        'featureTips.loftCli.description',
         'Enable agents to coordinate child worktrees and communicate between worktrees.'
       ),
-      ctaLabel: translate('featureTips.orcaCli.cta', 'Install CLI & Skills')
+      ctaLabel: translate('featureTips.loftCli.cta', 'Install CLI & Skills')
     },
     'cmd-j-palette': {
       // The dialog replaces <shortcut> with the live key binding.

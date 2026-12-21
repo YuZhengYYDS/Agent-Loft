@@ -77,7 +77,7 @@ describe('continueStructuredAgentSessionsAtLaunch', () => {
       supportsRecord: () => true,
       latestPrompt: () => 'continue',
       movedOn: () => false,
-      savedByNewerOrca: (sessionId) => sessionId === 'newer-chat',
+      savedByNewerLoft: (sessionId) => sessionId === 'newer-chat',
       isSessionClosed: (sessionId) => sessionId === 'closed-chat' || sessionId === 'newer-chat',
       leaseState: 'may-be-held'
     })

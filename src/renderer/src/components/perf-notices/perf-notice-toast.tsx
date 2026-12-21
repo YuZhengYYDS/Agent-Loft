@@ -89,16 +89,16 @@ function copyFor(notice: PerfNotice): Copy {
     case CHAT_HISTORY_PERF_NOTICE:
       return {
         title: translate(
-          'perfNotices.orcaChatHistory.deletedWorkspacesTitle',
+          'perfNotices.loftChatHistory.deletedWorkspacesTitle',
           'You have about {{size}} of chats from deleted workspaces',
           { size: formatBytes(notice.bytes) }
         ),
         description: translate(
-          'perfNotices.orcaChatHistory.deletedWorkspacesDescription',
+          'perfNotices.loftChatHistory.deletedWorkspacesDescription',
           'Free up space by removing them.'
         ),
         action: {
-          label: translate('perfNotices.orcaChatHistory.freeUpSpace', 'Free up space'),
+          label: translate('perfNotices.loftChatHistory.freeUpSpace', 'Free up space'),
           onClick: (event) => {
             event.preventDefault()
             useAppStore.getState().openModal('delete-old-loft-chats', {

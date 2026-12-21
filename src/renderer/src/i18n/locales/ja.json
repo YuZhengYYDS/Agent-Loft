@@ -119,11 +119,11 @@
         "standardStatus": "標準ユーザー",
         "unknownAdministrator": "判定できません",
         "10aafff216": "セッションの管理を開く",
-        "confirmOrcaAdministratorRestart": "Agent Loft を管理者として再起動しますか?",
+        "confirmLoftAdministratorRestart": "Agent Loft を管理者として再起動しますか?",
         "administratorRestartSummary": "ローカルのターミナルと Agent は閉じられます。Windows が承認を求めます。",
-        "orcaCouldNotRestart": "Agent Loft を再起動できませんでした。",
+        "loftCouldNotRestart": "Agent Loft を再起動できませんでした。",
         "manualAdministratorSteps": "手動の手順",
-        "restartOrca": "再起動"
+        "restartLoft": "再起動"
       },
       "limit": {
         "label": "実行中のターミナルの上限",
@@ -819,7 +819,7 @@
           "about": "バージョン情報",
           "aboutTitle": "バージョン情報",
           "nest": "ネスト",
-          "nonOrca": "Agent Loft 以外",
+          "nonLoft": "Agent Loft 以外",
           "force_push": "強制プッシュ"
         }
       },
@@ -1193,7 +1193,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "loftChatHistory": {
           "description": "チャット履歴の容量が大きくなると、ワークスペースとともに Agent Loft のチャットを削除する設定を提案します。",
           "label": "容量の大きいチャット履歴"
         },
@@ -2257,7 +2257,7 @@
   "menu": {
     "checkForUpdates": "アップデートを確認…",
     "settings": "設定",
-    "exploreOrca": "Agent Loft を探索",
+    "exploreLoft": "Agent Loft を探索",
     "gettingStarted": "Agent Loft を使い始める",
     "reportCrash": "クラッシュを報告…",
     "file": "ファイル",
@@ -2306,7 +2306,7 @@
     "windowTitleFormat": "{{title}} — Agent Loft"
   },
   "tray": {
-    "openOrca": "Agent Loft を開く",
+    "openLoft": "Agent Loft を開く",
     "quit": "終了",
     "minimizeNotice": {
       "body": "Agent Loft はシステムトレイで実行中です"
@@ -2661,7 +2661,7 @@
         "jira": {
           "856083302c": "Jira 接続は新規リクエストに置き換えられました。"
         },
-        "orca": {
+        "loft": {
           "profiles": {
             "612f7f6861": "プロファイルの作成に失敗しました",
             "319d7cf39b": "クラウドプロファイルが作成されました",
@@ -3315,8 +3315,8 @@
           "differentLauncher": "{{path}} は別のランチャーを指しています。",
           "launcherMissing": "この Agent Loft ビルドには同梱の CLI ランチャーがありません。",
           "noWslDistro": "利用可能な WSL ディストリビューションがありません。",
-          "notOrcaLauncherScript": "{{path}} は存在しますが、Agent Loft のランチャー スクリプトではありません。",
-          "notOrcaSymlink": "{{path}} は存在しますが、Agent Loft のシンボリックリンクではありません。",
+          "notLoftLauncherScript": "{{path}} は存在しますが、Agent Loft のランチャー スクリプトではありません。",
+          "notLoftSymlink": "{{path}} は存在しますが、Agent Loft のシンボリックリンクではありません。",
           "olderLauncher": "{{path}} には古い Agent Loft ランチャーが含まれています。",
           "platformUnsupported": "このプラットフォームでは CLI の登録が実装されていません。",
           "readlinkPermissionDenied": "Agent Loft には {{path}} を確認する権限がありません。パスとその親ディレクトリの権限を確認してから、もう一度お試しください。",
@@ -4221,8 +4221,8 @@
         "addHost": "ホストを追加",
         "addSshHost": "SSH ホストを追加",
         "addSshHostHint": "SSH で接続",
-        "addRemoteOrcaServer": "リモート Agent Loft サーバーを追加",
-        "addRemoteOrcaServerHint": "別のコンピュータの Agent Loft",
+        "addRemoteLoftServer": "リモート Agent Loft サーバーを追加",
+        "addRemoteLoftServerHint": "別のコンピュータの Agent Loft",
         "hostConnectionFailed": "接続に失敗しました",
         "defaultBranchUpdateFailed": "プロジェクトのデフォルトブランチを更新できませんでした。再試行。",
         "setLocation": "プロジェクトの場所を設定する",
@@ -5787,7 +5787,7 @@
             "switchTerminal": "スイッチ端子",
             "openTaskTerminal": "タスクターミナルを開く",
             "systemBrowser": "システムブラウザ",
-            "orcaBrowser": "Agent Loft ブラウザ",
+            "loftBrowser": "Agent Loft ブラウザ",
             "terminalLinkSettings": "ターミナルリンク設定",
             "copyLink": "リンクをコピー",
             "copyFilePath": "ファイルパスをコピー",
@@ -5853,16 +5853,16 @@
             "handleMacActions": "クリックで操作を表示、または ⌘+クリックでターミナルを切り替え",
             "handleOther": "Ctrl+クリックでターミナルを切り替え",
             "handleOtherActions": "クリックで操作を表示、または Ctrl+クリックでターミナルを切り替え",
-            "orcaFileMac": "⌘+クリックで Agent Loft で開く",
-            "orcaFileMacActions": "クリックで操作を表示、または ⌘+クリックで Agent Loft で開く",
-            "orcaFileOther": "Ctrl+クリックで Agent Loft で開く",
-            "orcaFileOtherActions": "クリックで操作を表示、または Ctrl+クリックで Agent Loft で開く",
-            "urlInvertOrcaMac": "⌘+クリックで開く、⇧⌘+クリックで Agent Loft で開く",
-            "urlInvertOrcaMacActions": "クリックで操作を表示、⌘+クリックで開く、⇧⌘+クリックで Agent Loft で開く",
-            "urlInvertOrcaOther": "Ctrl+クリックで開く、Shift+Ctrl+クリックで Agent Loft で開く",
-            "urlInvertOrcaOtherActions": "クリックで操作を表示、Ctrl+クリックで開く、Shift+Ctrl+クリックで Agent Loft で開く",
-            "urlOrcaOnlyMac": "⇧⌘+クリックで Agent Loft で開く",
-            "urlOrcaOnlyOther": "Shift+Ctrl+クリックで Agent Loft で開く",
+            "loftFileMac": "⌘+クリックで Agent Loft で開く",
+            "loftFileMacActions": "クリックで操作を表示、または ⌘+クリックで Agent Loft で開く",
+            "loftFileOther": "Ctrl+クリックで Agent Loft で開く",
+            "loftFileOtherActions": "クリックで操作を表示、または Ctrl+クリックで Agent Loft で開く",
+            "urlInvertLoftMac": "⌘+クリックで開く、⇧⌘+クリックで Agent Loft で開く",
+            "urlInvertLoftMacActions": "クリックで操作を表示、⌘+クリックで開く、⇧⌘+クリックで Agent Loft で開く",
+            "urlInvertLoftOther": "Ctrl+クリックで開く、Shift+Ctrl+クリックで Agent Loft で開く",
+            "urlInvertLoftOtherActions": "クリックで操作を表示、Ctrl+クリックで開く、Shift+Ctrl+クリックで Agent Loft で開く",
+            "urlLoftOnlyMac": "⇧⌘+クリックで Agent Loft で開く",
+            "urlLoftOnlyOther": "Shift+Ctrl+クリックで Agent Loft で開く",
             "urlSystemMac": "⌘+クリックで開く、⇧⌘+クリックでシステムブラウザで開く",
             "urlSystemMacActions": "クリックで操作を表示、⌘+クリックで開く、⇧⌘+クリックでシステムブラウザで開く",
             "urlSystemOnlyMac": "⇧⌘+クリックでシステムブラウザで開く",
@@ -7301,7 +7301,7 @@
           "connectHost": "SSH ホストに接続してください"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "Agent Loft のコピーに置き換える（バックアップを保持）"
+          "replaceWithLoft": "Agent Loft のコピーに置き換える（バックアップを保持）"
         },
         "host": {
           "local": "このマシン",
@@ -7591,7 +7591,7 @@
           "installAvailable": "インストールできます",
           "otherBuild": "別のバージョンの Agent Loft でインストール済み",
           "otherBuildKept": "保持: 別のバージョンの Agent Loft で書き込まれています",
-          "differsFromOrca": "このコピーは Agent Loft のものと異なります",
+          "differsFromLoft": "このコピーは Agent Loft のものと異なります",
           "replaceMovesFolder": "置き換えると、追加のファイルを含むフォルダー全体が {{folder}} に移動されます。",
           "replaceMovesFolderOnHost": "置き換えると、追加のファイルを含むフォルダー全体が {{host}} 上の {{folder}} に移動されます。",
           "replaceMovesLink": "置き換えると、このリンクが {{folder}} に移動されます。",
@@ -7786,7 +7786,7 @@
           "removeWithChildrenFolder_other": "このワークスペースと {{count}} 件の子ワークスペースを Agent Loft から削除します。ディスク上のフォルダーは保持されます。",
           "removeWithChildrenMixed_other": "このワークスペースと {{count}} 個の子ワークスペースを Agent Loft から削除します。Git ワークツリーとマージ済みブランチはディスクから削除され、フォルダーワークスペースはディスクに残ります。",
           "removeWithChildrenGit_other": "このワークスペースと {{count}} 個の子ワークスペースをディスクから削除します。マージ済みブランチも削除されます。",
-          "removeSingleFolderFromOrca": "Agent Loft から削除します。ディスク上のフォルダーは保持されます。",
+          "removeSingleFolderFromLoft": "Agent Loft から削除します。ディスク上のフォルダーは保持されます。",
           "deleteSingleWorktreeAndBranch": "このワークスペースをディスクから削除します。マージ済みブランチも削除されます。",
           "removeWithChildrenGit_one": "このワークスペースと {{count}} 個の子ワークスペースをディスクから削除します。マージ済みブランチも削除されます。",
           "removeWithChildrenFolder_one": "このワークスペースと {{count}} 件の子ワークスペースを Agent Loft から削除します。ディスク上のフォルダーは保持されます。",
@@ -7836,7 +7836,7 @@
           "8851b77327": "このパスはローカルでチェックされました。",
           "sshConnectionUnavailable": "SSH 接続「{{connection}}」が見つからないか、接続されていません"
         },
-        "OrcaYamlTrustDialog": {
+        "LoftYamlTrustDialog": {
           "f3e2b868fb": "フックを実行する",
           "43b7bec4cd": "実行しない",
           "setupChangedTitle": "{{repo}} のセットアップスクリプトが変更されました。新しいバージョンを実行しますか？",
@@ -8268,7 +8268,7 @@
           "cliStartupAgent": "{{value0}} で開始",
           "cliCreated": "Agent Loft CLI が作成",
           "linkedJira": "リンク済み Jira {{value0}}",
-          "openInOrcaBrowser": "Agent Loft ブラウザで開く"
+          "openInLoftBrowser": "Agent Loft ブラウザで開く"
         },
         "WorktreeCardMetadataStatusBadges": {
           "fe188062a1": "状態: オープン",
@@ -8867,7 +8867,7 @@
           "port": "ポート",
           "identityFile": "秘密鍵ファイル",
           "identityFilePlaceholder": "~/.ssh/id_ed25519 (オプション)",
-          "nameInOrca": "Agent Loft での名前",
+          "nameInLoft": "Agent Loft での名前",
           "serverNamePlaceholder": "開発環境",
           "accessLink": "アクセスリンク",
           "pairingCodePlaceholder": "agent-loft://pair?code=...",
@@ -8893,7 +8893,7 @@
           "sshConfigPickerEmptyHint": "そこにホストエントリを追加するか、戻って詳細を手動で入力します。",
           "sshConfigPickerNoMatchHint": "別のフィルターを試すか、戻って手動で入力してください。",
           "sshConfigPickerMoreResults": "最初の {{value0}} 一致を表示します。フィルターを絞り込んでさらに検索します。",
-          "sshConfigPickerInOrca": "Agent Loft で",
+          "sshConfigPickerInLoft": "Agent Loft で",
           "sshConfigPickerPreviouslyRemoved": "Agent Loft から削除されました",
           "sshConfigPickerBack": "戻る",
           "fillFromSshConfig": "~/.ssh/config から入力します…",
@@ -9086,7 +9086,7 @@
           "showError": "検出されたワークツリーを表示できませんでした。もう一度お試しください。"
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Agent Loft 以外のワークツリーを非表示にする",
+          "hideNonLoftWorktrees": "Agent Loft 以外のワークツリーを非表示にする",
           "showHiddenWorktrees": "非表示のワークツリーを表示する"
         },
         "useWorktreeCardLinkedDetails": {
@@ -9415,7 +9415,7 @@
           "retrySetup": "再試行",
           "installing": "インストール中...",
           "hostUnavailable": "このワークスペースのマシンにはまだスキルをインストールできません。",
-          "replaceWithOrcaCopy": "Agent Loft版に置き換える",
+          "replaceWithLoftCopy": "Agent Loft版に置き換える",
           "copyCommandAria": "コマンドをコピー",
           "ed197f59a2": "コマンドをコピー",
           "failedToCopyCommand": "コマンドのコピーに失敗しました。",
@@ -10927,7 +10927,7 @@
           "removing": "削除中…",
           "testing": "テスト中…",
           "select": "{{label}} を選択",
-          "orcaServer": "Agent Loft サーバー",
+          "loftServer": "Agent Loft サーバー",
           "moreActions": "{{label}} のその他の操作",
           "testConnection": "接続をテスト",
           "edit": "編集…",
@@ -13579,13 +13579,13 @@
           "notificationPlayground": "通知プレイグラウンド",
           "notificationPlaygroundDescription": "トーストレイアウト、復元操作、長文コピーの折り返しを確認するための開発専用トリガー。",
           "devOnly": "開発専用",
-          "orcaCloud": "クラウド機能（無効）",
+          "loftCloud": "クラウド機能（無効）",
           "orcaCloudDescription": "ローカル版 Agent Loft ではクラウドアカウント機能は無効です。",
-          "orcaCloudStatus": "状態",
-          "orcaCloudSignOut": "サインアウト",
-          "orcaCloudConnect": "プロファイルを接続",
-          "orcaCloudRefresh": "ステータスを更新",
-          "orcaCloudNotConfigured": "ローカル版 Agent Loft ではクラウドアカウント機能は無効です。",
+          "loftCloudStatus": "状態",
+          "loftCloudSignOut": "サインアウト",
+          "loftCloudConnect": "プロファイルを接続",
+          "loftCloudRefresh": "ステータスを更新",
+          "loftCloudNotConfigured": "ローカル版 Agent Loft ではクラウドアカウント機能は無効です。",
           "deleteAnywayClicked": "とにかく削除をクリックしました"
         },
         "EphemeralVmRecipeRow": {
@@ -13693,7 +13693,7 @@
                 "tickets": "チケット",
                 "issues": "Issue",
                 "skill": "スキル",
-                "orcaLinear": "agent-loft-linear"
+                "loftLinear": "agent-loft-linear"
               }
             }
           }
@@ -13840,7 +13840,7 @@
           "olderThanClient": "このアプリより古い",
           "pinnedUpdateUnsupportedHelp": "このサーバーは古いため、チームの更新ポリシーを適用できません。自動更新を有効にするには、サーバー上で Agent Loft を一度更新してください。",
           "updatesDisabledByPolicyHelp": "チームにより Agent Loft の更新が無効化されています。",
-          "oldOrcadUpdateHelp": "このサーバーは古いバージョンのため、別マシンからの更新に対応していません。サーバー上で一度更新すると、次からはここから更新できるようになります。"
+          "oldLoftdUpdateHelp": "このサーバーは古いバージョンのため、別マシンからの更新に対応していません。サーバー上で一度更新すると、次からはここから更新できるようになります。"
         },
         "BrowserLinkRoutingSetting": {
           "description": "Agent Loft 内のあらゆる場所の http(s) リンクを組み込みブラウザで開きます。サインインページと {{shortcut}} は常にシステムブラウザを使用します。",
@@ -13850,9 +13850,9 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Shift を押しながらクリックすると Web ブラウザで開きます",
-          "titleOrca": "Shift を押しながらクリックすると Agent Loft で開きます",
+          "titleLoft": "Shift を押しながらクリックすると Agent Loft で開きます",
           "descriptionSystem": "リンクは Agent Loft で開きます。{{chord}}+クリックすると、システムのブラウザで開きます。",
-          "descriptionOrca": "リンクはシステムのブラウザで開きます。有効にすると、{{chord}}+クリックで Agent Loft 内蔵のブラウザで開きます。"
+          "descriptionLoft": "リンクはシステムのブラウザで開きます。有効にすると、{{chord}}+クリックで Agent Loft 内蔵のブラウザで開きます。"
         },
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "リンクをバックグラウンドで開く",
@@ -14325,7 +14325,7 @@
           "09f41ce46c": "「成果物を表示」ボタン",
           "7b2b114099": "オープンアーティファクト"
         },
-        "orcaAccount": {
+        "loftAccount": {
           "connected": "接続済み",
           "reconnectRequired": "セッションの有効期限が切れました。クラウド機能を使用するには、再度サインインします。",
           "unavailable": "このビルドでは Agent Loft サインインは利用できません。",
@@ -14629,9 +14629,9 @@
             "confirmForget": "このデスクトップから登録を解除",
             "keepLinked": "リンクを維持",
             "forgetDescription": "ホストに接続せずに、このサーバーのリンクをここで解除します。ホストが復帰した場合、サーバーはまだそこで動作している可能性があります。",
-            "orcaVersion": "このホストの Agent Loft: {{version}}",
-            "stopOrcaDescription": "SSH ホスト上の Agent Loft を停止し、この一覧から削除します。",
-            "updateOrcaOnHost": "このホストの Agent Loft を更新",
+            "loftVersion": "このホストの Agent Loft: {{version}}",
+            "stopLoftDescription": "SSH ホスト上の Agent Loft を停止し、この一覧から削除します。",
+            "updateLoftOnHost": "このホストの Agent Loft を更新",
             "updateAnyway": "それでも更新",
             "notNow": "後で",
             "forceUpdate": "このホストでターミナルが実行中です。更新中も実行は続き、Agent Loft のサーバーが再起動するとペインが再接続されます。",
@@ -14951,7 +14951,7 @@
           "confirm": "復元"
         },
         "SshTargetList": {
-          "addedInOrca": "Agent Loft で追加",
+          "addedInLoft": "Agent Loft で追加",
           "fromConfig": "~/.ssh/config から",
           "filteredCount": "{{total}} 件中 {{count}} 件",
           "selectManualGroup": "Agent Loft で追加したホストをすべて選択",
@@ -15086,7 +15086,7 @@
           "attentionSharedNotCurrent": "対応が必要です · このフォルダーが使用する共有コピーは Agent Loft のものではありません",
           "resultUpdateSkippedPlaces": "{{result}} · {{places}} か所で更新をスキップ: {{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · {{agent}} で更新をスキップ: {{reason}}",
-          "attentionDiffersFromOrca": "対応が必要です · このコピーは Agent Loft のものと異なります",
+          "attentionDiffersFromLoft": "対応が必要です · このコピーは Agent Loft のものと異なります",
           "replaceMovesCopyToBackup": "置き換えると、追加のファイルを含む現在のコピーがバックアップに移動されます。",
           "replaceMovesCopyToFolder": "置き換えると、追加のファイルを含む現在のコピーが {{folder}} に移動されます。",
           "replaceMovesCopyToFolderOnHost": "置き換えると、追加のファイルを含む現在のコピーが {{host}} 上の {{folder}} に移動されます。"
@@ -15158,8 +15158,8 @@
           "stoppedTitle": "エラーのため停止しました",
           "stoppedBody": "クラッシュが続きました。再起動して再試行してください。",
           "invalidTitle": "Agent Loft はこのプラグインを読み込めません",
-          "needsOrcaTitle": "Agent Loft {{value0}} 以降が必要です",
-          "needsOrcaBody": "現在は Agent Loft {{value0}} です。",
+          "needsLoftTitle": "Agent Loft {{value0}} 以降が必要です",
+          "needsLoftBody": "現在は Agent Loft {{value0}} です。",
           "back": "プラグイン",
           "info": "情報",
           "version": "バージョン",
@@ -15212,7 +15212,7 @@
           "viewError": "エラーを表示",
           "copyId": "プラグイン ID をコピー",
           "checkUpdate": "アップデートを確認",
-          "bundledWithOrca": "Agent Loft に同梱",
+          "bundledWithLoft": "Agent Loft に同梱",
           "installName": "{{value0}} をインストール",
           "copied": "プラグイン ID をコピーしました",
           "copyFailed": "プラグイン ID をコピーできませんでした。",
@@ -15222,7 +15222,7 @@
           "updateAvailable": "アップデート {{value0}} あり",
           "updateLabel": "{{value0}} を {{value1}} にアップデート",
           "update": "{{value0}} にアップデート",
-          "needsOrca": "Agent Loft {{value0}} が必要",
+          "needsLoft": "Agent Loft {{value0}} が必要",
           "rollbackTo": "{{value0}} に戻す…",
           "copyContentHash": "コンテンツハッシュをコピー",
           "reviewUpdate": "アップデートを確認",
@@ -15260,7 +15260,7 @@
           "close": "閉じる",
           "retry": "再試行",
           "updated": "更新済み",
-          "needsOrca": "Agent Loft {{value0}} 以降が必要です",
+          "needsLoft": "Agent Loft {{value0}} 以降が必要です",
           "current": "インストール済み",
           "allAccess": "すべてのアクセスを表示",
           "newCommands": "コマンド",
@@ -15673,7 +15673,7 @@
           "globalCustomArgs": "グローバルのカスタム引数",
           "globalCustomPrompt": "グローバルのカスタムプロンプト",
           "noArgs": "引数なし",
-          "orcaDefaultPrompt": "Agent Loft のデフォルトプロンプト",
+          "loftDefaultPrompt": "Agent Loft のデフォルトプロンプト",
           "repoCustomArgs": "リポジトリのカスタム引数",
           "repoCustomPrompt": "リポジトリのカスタムプロンプト",
           "usingGlobalSettings": "グローバル設定を使用中"
@@ -18108,7 +18108,7 @@
                   "6d2b0a84e1": "このビルドでは利用できません",
                   "needsMacAccess": "macOS のアクセス許可が必要",
                   "notInstalled": "未インストール",
-                  "requiresOrcaDesktop": "Agent Loft Desktop が必要"
+                  "requiresLoftDesktop": "Agent Loft Desktop が必要"
                 }
               }
             }
@@ -19805,7 +19805,7 @@
             "zoomIn": "拡大",
             "resetZoom": "ズームをリセット",
             "appearance": "外観",
-            "appearanceMatchOrca": "Agent Loft に合わせる",
+            "appearanceMatchLoft": "Agent Loft に合わせる",
             "appearanceLight": "ライト",
             "appearanceDark": "ダーク",
             "fitWidth": "幅に合わせる",
@@ -20771,14 +20771,14 @@
         "routing": {
           "preference": {
             "dialog": {
-              "orca": {
+              "loft": {
                 "button": "Agent Loft で開く"
               },
               "system": {
                 "button": "システムブラウザを使用"
               },
               "keep": {
-                "orca": {
+                "loft": {
                   "button": "Agent Loft のままにする"
                 }
               }
@@ -20876,7 +20876,7 @@
           "copy": "コピー"
         }
       },
-      "orca": {
+      "loft": {
         "profiles": {
           "signout": {
             "confirm": {
@@ -21291,7 +21291,7 @@
         "c77189bc0c": "フィルターを更新",
         "19af906d12": "フィルターを保存"
       },
-      "OrcaSignInProgress": {
+      "LoftSignInProgress": {
         "waiting": "ブラウザでのサインインを待っています",
         "copyLink": "サインインリンクをコピー",
         "copied": "サインインリンクをコピーしました",
@@ -21768,8 +21768,8 @@
           "lightLook": "ライトルック",
           "lightLooks": "ライトルック",
           "next": "その他のルック",
-          "orcaDark": "Studio Loft ダーク",
-          "orcaLight": "Studio Loft ライト",
+          "loftDark": "Studio Loft ダーク",
+          "loftLight": "Studio Loft ライト",
           "previous": "前のルック",
           "showsWhenDark": "システムがダークのときに表示",
           "showsWhenLight": "システムがライトのときに表示",
@@ -21853,10 +21853,10 @@
       "reasoning": "推論",
       "contextMenu": {
         "noSessionContext": "利用できるチャットのコンテキストがありません。",
-        "copyOrcaSessionId": "Agent Loft セッション ID をコピー",
-        "orcaSessionIdCopied": "Agent Loft セッション ID をコピーしました",
-        "orcaSessionIdCopyFailed": "Agent Loft セッション ID をコピーできませんでした",
-        "orcaSessionIdTooltip": "このチャットに対する Agent Loft の ID です。Agent CLI 独自のセッション ID とは別のものです。Agent は Agent Loft を通じて互いを指すときにこれを使います。"
+        "copyLoftSessionId": "Agent Loft セッション ID をコピー",
+        "loftSessionIdCopied": "Agent Loft セッション ID をコピーしました",
+        "loftSessionIdCopyFailed": "Agent Loft セッション ID をコピーできませんでした",
+        "loftSessionIdTooltip": "このチャットに対する Agent Loft の ID です。Agent CLI 独自のセッション ID とは別のものです。Agent は Agent Loft を通じて互いを指すときにこれを使います。"
       },
       "failureWords": {
         "forkOriginalMissing": "{{agent}} は元のチャットでこの応答を見つけられませんでした。元のチャットを開いて、そこから分岐してください。",
@@ -22033,10 +22033,10 @@
         "diskFull": "このチャットを実行しているコンピューターのディスクがいっぱいです。",
         "freeDiskSpace": "そのディスクの空き容量を増やしてから、もう一度お試しください。",
         "savedInOtherFolder": "この会話は別のフォルダーに保存されています。",
-        "savedByNewerOrca": "チャットは新しいバージョンの Agent Loft で保存されました。",
-        "updateOrcaToKeepUsing": "引き続き使用するには、Agent Loft を更新してください。",
-        "chatSavedByNewerOrca": "このチャットは新しいバージョンの Agent Loft で保存されました。",
-        "updateOrcaToOpenChat": "開くには Agent Loft を更新してください。",
+        "savedByNewerLoft": "チャットは新しいバージョンの Agent Loft で保存されました。",
+        "updateLoftToKeepUsing": "引き続き使用するには、Agent Loft を更新してください。",
+        "chatSavedByNewerLoft": "このチャットは新しいバージョンの Agent Loft で保存されました。",
+        "updateLoftToOpenChat": "開くには Agent Loft を更新してください。",
         "unsupported": "このチャットを実行しているコンピューターに新しいバージョンの Agent Loft が必要です。そのコンピューターで Agent Loft を更新してから、もう一度お試しください。",
         "notAvailable": "このチャットでは利用できません。",
         "cannotRunHere": "Agent Loft はここでこの Agent をチャットで実行できません。",
@@ -22491,7 +22491,7 @@
         "reason": "理由",
         "reasonSentAsMessage": "理由（メッセージとして送信）",
         "needsAccess": "アクセスが必要なパス",
-        "needsNewerOrca": "このリクエストには新しいバージョンの Agent Loft が必要です。",
+        "needsNewerLoft": "このリクエストには新しいバージョンの Agent Loft が必要です。",
         "denyAndSend": "拒否して送信",
         "sendAndKeepPlanning": "送信してプランを続行",
         "declineWords": "または {{agent}} に別の指示を入力…",
@@ -22615,12 +22615,12 @@
         "stoppedBeforeStart": "手動で停止しました",
         "dismiss": "閉じる",
         "copyError": "エラーをコピー",
-        "orcaStopUpdate": "この応答の途中で、{{machine}} の Agent Loft がアップデートのため再起動しました。",
-        "orcaStopQuit": "この応答の途中で、{{machine}} の Agent Loft が終了しました。",
-        "orcaStopCrash": "この応答の途中で、{{machine}} の Agent Loft が予期せず停止しました。",
-        "orcaStopRemote": "この応答の途中で、{{machine}} の Agent Loft が停止しました。",
-        "orcaStopCanContinue": "この会話で続行できます。",
-        "orcaStopUnnamedServer": "リモートサーバー",
+        "loftStopUpdate": "この応答の途中で、{{machine}} の Agent Loft がアップデートのため再起動しました。",
+        "loftStopQuit": "この応答の途中で、{{machine}} の Agent Loft が終了しました。",
+        "loftStopCrash": "この応答の途中で、{{machine}} の Agent Loft が予期せず停止しました。",
+        "loftStopRemote": "この応答の途中で、{{machine}} の Agent Loft が停止しました。",
+        "loftStopCanContinue": "この会話で続行できます。",
+        "loftStopUnnamedServer": "リモートサーバー",
         "restartContinued": "再起動後、Agent Loft はこの Agent に続行を依頼しました。あなたのプロンプトは再送信されていません。",
         "restartContinueRefused": "再起動後、Agent Loft はこのチャットを続行できませんでした。続けるにはメッセージを送信してください。",
         "restartContinueUnconfirmed": "再起動後、Agent Loft はこの Agent に続行を依頼しましたが、実行されたかどうか確認できませんでした。別のメッセージを送信する前に、最新の返信を確認してください。",
@@ -22644,8 +22644,8 @@
         "forkedFromUnknown": "別のチャットから分岐",
         "antigravityOutdated": "Antigravity CLI が 1.5.15 より古いため、このチャットがアイドル状態になるとバックグラウンドのサブ Agentが停止される可能性があり、終了したバックグラウンドコマンドは次のメッセージを送るまで表示されないことがあります。\"agy update\" を実行してから、新規チャットを開始してください。",
         "antigravityUpdated": "Antigravity CLI を更新しました。新しいバージョンを使うには新規チャットを開始してください。",
-        "orcaStopReboot": "この応答の処理中に {{machine}} が再起動しました。",
-        "orcaStopRebootUnnamed": "この応答の処理中にリモートサーバーが再起動しました。",
+        "loftStopReboot": "この応答の処理中に {{machine}} が再起動しました。",
+        "loftStopRebootUnnamed": "この応答の処理中にリモートサーバーが再起動しました。",
         "compactionTokens": "{{before}} → {{after}} トークン",
         "compactionTokensBefore": "{{before}} トークンから",
         "compactionTokensAfter": "現在 {{after}} トークン",
@@ -22883,7 +22883,7 @@
         "unverifiable": "{{value0}} を確認できませんでした: {{value1}}",
         "unresolved": "このワークスペースで {{value0}} を解決できませんでした",
         "folderUnavailable": "このコンピュータではフォルダー {{value0}} を開けません",
-        "orcaBrowserFailed": "Agent Loft ブラウザで {{value0}} を開けませんでした"
+        "loftBrowserFailed": "Agent Loft ブラウザで {{value0}} を開けませんでした"
       },
       "contextUsage": {
         "label": "コンテキスト {{used}} / {{window}} トークン、{{percent}}% 使用済み",
@@ -23306,7 +23306,7 @@
         "saveFile": "ファイルを保存",
         "tooLargeToCopy": "大きすぎてコピーできません",
         "moreActions": "その他の操作",
-        "openInOrcaBrowser": "Agent Loft ブラウザで開く",
+        "openInLoftBrowser": "Agent Loft ブラウザで開く",
         "openInSystemBrowser": "システムブラウザで開く",
         "openInEditor": "エディターで開く",
         "copyTooLarge": "このファイルは大きすぎるためコピーできません。代わりに保存してください。",
@@ -23905,8 +23905,8 @@
           "needsAuthAfterSend": "サインインが必要です。メッセージを送信すると、ここでサインインできます。",
           "pending": "接続中…",
           "tools_other": "{{count}} 個のツール",
-          "orcaRemoved": "削除済み: 次のメッセージで再起動します",
-          "orcaChanged": "変更済み: 次のメッセージで再起動します",
+          "loftRemoved": "削除済み: 次のメッセージで再起動します",
+          "loftChanged": "変更済み: 次のメッセージで再起動します",
           "tools_one": "{{count}} 個のツール"
         },
         "signIn": {
@@ -24395,10 +24395,10 @@
         "copySessionIdSuccess": "セッション ID をコピーしました",
         "copySessionIdError": "セッション ID のコピーに失敗しました",
         "copySessionIdUnavailable": "コピーできるセッション ID がありません",
-        "copyOrcaSessionId": "Agent Loft セッション ID をコピー",
-        "orcaSessionIdTooltip": "この Agent に対する Agent Loft の ID です。Agent CLI 独自のセッション ID とは別のものです。Agent は Agent Loft を通じて互いを指すときにこれを使います。",
-        "orcaSessionIdCopied": "Agent Loft セッション ID をコピーしました",
-        "orcaSessionIdCopyFailed": "Agent Loft セッション ID をコピーできませんでした"
+        "copyLoftSessionId": "Agent Loft セッション ID をコピー",
+        "loftSessionIdTooltip": "この Agent に対する Agent Loft の ID です。Agent CLI 独自のセッション ID とは別のものです。Agent は Agent Loft を通じて互いを指すときにこれを使います。",
+        "loftSessionIdCopied": "Agent Loft セッション ID をコピーしました",
+        "loftSessionIdCopyFailed": "Agent Loft セッション ID をコピーできませんでした"
       },
       "hostFile": {
         "updateHostForOutsideFiles": "ワークスペース外のファイルを開くには、{{value0}} の Agent Loft を更新してください"
@@ -24773,18 +24773,18 @@
         "availableEnvVars": "利用可能な環境変数"
       },
       "RepositoryHooksSection": {
-        "approveOrcaYaml": "承認",
-        "approveOrcaYamlAria": "agent-loft.yaml のスクリプトを承認",
+        "approveLoftYaml": "承認",
+        "approveLoftYamlAria": "agent-loft.yaml のスクリプトを承認",
         "keywordApproval": "承認",
         "keywordApprove": "承認する",
         "keywordRevoke": "取り消し",
         "keywordTrust": "信頼",
-        "orcaYamlApprovalDescription": "リポジトリで共有されているスクリプトを承認して、確認を求めずに実行できるようにします。",
-        "orcaYamlApprovalTitle": "agent-loft.yaml のスクリプト",
-        "orcaYamlApproved": "承認済み",
-        "orcaYamlNeedsApproval": "承認が必要",
-        "revokeOrcaYamlApproval": "承認を取り消す",
-        "revokeOrcaYamlApprovalAria": "agent-loft.yaml のスクリプトの承認を取り消す",
+        "loftYamlApprovalDescription": "リポジトリで共有されているスクリプトを承認して、確認を求めずに実行できるようにします。",
+        "loftYamlApprovalTitle": "agent-loft.yaml のスクリプト",
+        "loftYamlApproved": "承認済み",
+        "loftYamlNeedsApproval": "承認が必要",
+        "revokeLoftYamlApproval": "承認を取り消す",
+        "revokeLoftYamlApprovalAria": "agent-loft.yaml のスクリプトの承認を取り消す",
         "folderRunPolicyDescription": "新しいワークスペースが作成されたときのデフォルトの動作です。",
         "folderTitle": "ワークスペースフック",
         "folderDescription": "ワークスペースの作成時または削除時にこのフォルダーで実行されるスクリプトです。すべてのワークスペースがこのフォルダーを共有します。ローカルスクリプトはこのマシンに保存され、`agent-loft.yaml` のスクリプトはチームと共有されます。",
@@ -24818,8 +24818,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "チャット履歴: {{size}}",
-          "orcaChatHistoryTooltip": "{{host}} で Agent Loft のチャット履歴が使用している容量です。現在もあるワークスペースのチャットも含まれます。",
+          "loftChatHistoryBadge": "チャット履歴: {{size}}",
+          "loftChatHistoryTooltip": "{{host}} で Agent Loft のチャット履歴が使用している容量です。現在もあるワークスペースのチャットも含まれます。",
           "updateFailed": "{{host}} の設定を更新できませんでした。",
           "recommended": "推奨",
           "unsupported": "この設定を使用するには、{{host}} の Agent Loft を更新してください。",
@@ -24834,14 +24834,14 @@
           "diskSpace": "ディスク容量",
           "cleanup": "クリーンアップ",
           "chatHistory": "チャット履歴を削除",
-          "orcaConfirmTitle": "削除したワークスペースの Agent Loft のチャットを削除しますか？",
-          "orcaConfirmDescription": "Agent Loft は、存在しなくなったワークスペース（今日より前に削除したものを含む）の Agent Loft のチャットを削除します。残っているワークスペースのチャットは保持されます。削除したチャットは復元できません。",
+          "loftConfirmTitle": "削除したワークスペースの Agent Loft のチャットを削除しますか？",
+          "loftConfirmDescription": "Agent Loft は、存在しなくなったワークスペース（今日より前に削除したものを含む）の Agent Loft のチャットを削除します。残っているワークスペースのチャットは保持されます。削除したチャットは復元できません。",
           "cliConfirmTitle": "削除したワークスペースの Claude Code と Codex の履歴を削除しますか？",
           "cliConfirmDescription": "Agent Loft は、存在しなくなったワークスペース（今日より前に削除したものを含む）の Claude Code と Codex のチャットを削除します。残っているワークスペースのチャットは保持されます。削除したチャットは復元できません。",
           "cliTitle": "ワークスペースの削除時に Claude Code と Codex の履歴を削除",
           "cliDescription": "削除したワークスペースの Claude Code と Codex のトランスクリプトを自動で削除し、ディスク容量を解放します。削除したものは復元できません。",
-          "orcaTitle": "ワークスペースの削除時に Agent Loft のチャットを削除",
-          "orcaDescription": "削除したワークスペースの Agent Loft のチャットを自動で削除し、ディスク容量を解放します。削除したチャットは復元できません。",
+          "loftTitle": "ワークスペースの削除時に Agent Loft のチャットを削除",
+          "loftDescription": "削除したワークスペースの Agent Loft のチャットを自動で削除し、ディスク容量を解放します。削除したチャットは復元できません。",
           "legacyTitle": "ワークスペースの削除時に Agent の履歴を削除",
           "legacyDescription": "削除したワークスペースの Agent Loft、Claude Code、Codex のチャットを自動で削除し、ディスク容量を解放します。削除したチャットは復元できません。",
           "legacyConfirmTitle": "削除したワークスペースの Agent 履歴を削除しますか？",
@@ -24859,7 +24859,7 @@
           "retry": "再試行"
         }
       },
-      "orcaAccount": {
+      "loftAccount": {
         "server": {
           "sectionDescription": "ローカル版 Agent Loft では {{host}} のクラウドアカウント機能は無効です。",
           "unread": "ローカル版 Agent Loft では {{host}} のクラウドアカウント機能は無効です。",
@@ -25341,7 +25341,7 @@
       "stepDownload": "ダウンロード",
       "stepUnpack": "展開",
       "stepCheck": "確認",
-      "installedByOrca": "Agent Loft がインストール · {{version}}",
+      "installedByLoft": "Agent Loft がインストール · {{version}}",
       "updateTo": "{{version}} に更新"
     },
     "orchestrationCrew": {
@@ -25515,8 +25515,8 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "ターミナルのリンクを引き続き Agent Loft で開きますか?",
-            "openInOrcaTitle": "ターミナルのリンクを Agent Loft で開きますか?",
+            "keepInLoftTitle": "ターミナルのリンクを引き続き Agent Loft で開きますか?",
+            "openInLoftTitle": "ターミナルのリンクを Agent Loft で開きますか?",
             "shortcutSummary": "{{shortcut}}-クリックで一度だけシステムブラウザーで開きます。設定で変更できます。"
           }
         }
@@ -25535,7 +25535,7 @@
         "copyId": "ID をコピー"
       },
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "{{name}} を Agent Loft から削除しますか?",
+        "removeFromLoftTitle": "{{name}} を Agent Loft から削除しますか?",
         "ghostHostLine": "{{host}} は保存済みのホストではなくなりました。ファイルはそのホストに残ります。",
         "disconnectedHostLine": "{{host}} は接続されていません。ファイルはホストに残ります。",
         "filesStayLine": "ファイルは {{host}} に残ります。",
@@ -26801,7 +26801,7 @@
     },
     "eyebrowNew": "新機能",
     "eyebrowTip": "ヒント",
-    "orcaCli": {
+    "loftCli": {
       "title": "Agent Loft CLI で Agent に Agent Loft を操作させる",
       "description": "Agent が子ワークツリーを連携させ、ワークツリー間で通信できるようにします。",
       "cta": "CLI とスキルをインストール"
@@ -28835,7 +28835,7 @@
       "observedTime": "最終観測: {{time}}",
       "retry": "再試行",
       "loading": "ターミナルを読み込み中…",
-      "noLocalOrcaPtys": "ローカル Agent Loft PTY はありません",
+      "noLocalLoftPtys": "ローカル Agent Loft PTY はありません",
       "openNamed": "{{terminal}} を開く",
       "endNamed": "{{terminal}} を終了",
       "endShort": "終了",
@@ -28877,7 +28877,7 @@
     "refresh": "更新",
     "killFailed": "ターミナルを終了できませんでした。最後に観測されたセッションを保持しています。",
     "owner": {
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "browser": "ブラウザ",
       "agents": "Agent",
       "otherTerminals": "その他のターミナル",
@@ -30859,7 +30859,7 @@
       "wontStart": "起動しません",
       "finishInBrowser": "ブラウザで完了",
       "cantReach": "接続できません",
-      "signInOrca": "Claude と Codex で使えます",
+      "signInLoft": "Claude と Codex で使えます",
       "finishing": "サインインを完了しています…",
       "updateHost": "アプリにサインインするには {{host}} の Agent Loft を更新してください",
       "updateServer": "アプリにサインインするにはサーバーの Agent Loft を更新してください",
@@ -31454,7 +31454,7 @@
         "noAgents": "Agent なし",
         "noAgentsAvailable": "Agent がいません",
         "pictureLoading": "画像を読み込み中…",
-        "updateOrca": "Agent Loft を更新"
+        "updateLoft": "Agent Loft を更新"
       },
       "parts": {
         "olderHost": "スキルとスケジュールを追加するには、{{host}} の Agent Loft の更新が必要です",
@@ -33123,7 +33123,7 @@
       "computerFoot": "コネクター、ツール、ファイルはこのコンピュータにあります。",
       "pairedServer": "ペアリング済みサーバー · このボットのチャット、ツール、オートメーションを実行します",
       "thisComputerDetail": "このコンピュータ",
-      "orcaAccount": "クラウドアカウント（無効）",
+      "loftAccount": "クラウドアカウント（無効）",
       "folder": "フォルダー",
       "copyPath": "パスをコピー",
       "topicFiles": "トピックファイル",
@@ -33408,9 +33408,9 @@
       "importSetupFile": "ファイルをインポート",
       "hostChoice": {
         "description": "{{bot}} が Gmail、カレンダー、ドライブにサインインする方法を選択してください。",
-        "orca": "Agent Loft ホスト",
+        "loft": "Agent Loft ホスト",
         "soon": "近日公開",
-        "orcaNote": "Google でサインイン。",
+        "loftNote": "Google でサインイン。",
         "self": "セルフホスト",
         "selfNote": "自分の Google アプリ。",
         "continue": "続行"
@@ -33510,7 +33510,7 @@
         "refusedOrgInternal": "この Google アプリは所属組織内のみに制限されています。その組織のアカウントでサインインしてください。",
         "pasteWholeAddress": "このアドレスは、このコンピュータで Agent Loft が開始した Google サインインのものではありません。Agent Loft からやり直し、ブラウザのアドレス全体を貼り付けてください。",
         "refusedOther": "Google によってサインインが拒否されました（{{reason}}）。",
-        "notForThisOrca": "このサインインはこの Agent Loft 用ではありません。Agent Loft に戻って再試行してください。"
+        "notForThisLoft": "このサインインはこの Agent Loft 用ではありません。Agent Loft に戻って再試行してください。"
       }
     },
     "notices": {
@@ -33586,7 +33586,7 @@
         "body": "{{firstName}} は {{agent}} へのアクセス権を失い、デバイスは切断されます。このコンピューター上のワークスペースとターミナルは閉じられ、作成したオートメーションは一時停止されます。チャット履歴は残ります。",
         "confirm": "アクセス権を削除"
       },
-      "addPlaceholderOrca": "クラウドアカウント共有は無効です",
+      "addPlaceholderLoft": "クラウドアカウント共有は無効です",
       "namesAnd": "、",
       "namesAndOneOther": "{{first}}、{{second}}、他 1 人",
       "namesAndOthers": "{{first}}、{{second}}、他 {{count}} 人",
@@ -33638,10 +33638,10 @@
       "openIn": "次で開く…",
       "regularBrowser": "このコンピューターの通常ブラウザー",
       "regularSignIn": "通常のブラウザーで {{service}} にサインインします。",
-      "localOrcaBrowser": "このコンピューターの Agent Loft ブラウザー",
-      "localOrcaSignIn": "このコンピューターの Agent Loft で {{service}} にサインインします。",
-      "pairedOrcaBrowser": "{{host}} の Agent Loft ブラウザー",
-      "pairedOrcaSignIn": "{{host}} の Agent Loft で {{service}} にサインインします。",
+      "localLoftBrowser": "このコンピューターの Agent Loft ブラウザー",
+      "localLoftSignIn": "このコンピューターの Agent Loft で {{service}} にサインインします。",
+      "pairedLoftBrowser": "{{host}} の Agent Loft ブラウザー",
+      "pairedLoftSignIn": "{{host}} の Agent Loft で {{service}} にサインインします。",
       "copyLink": "リンクをコピー",
       "copyLinkDetail": "別のブラウザーや別のデバイスで開きます。"
     },
@@ -34282,7 +34282,7 @@
     "retry": "再試行"
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "loftChatHistory": {
       "review": "設定を確認",
       "deleting": "古いチャットを削除中…",
       "changeSetting": "設定を変更",
@@ -34449,7 +34449,7 @@
       "resumeAll": "すべて再開",
       "retry": "再試行",
       "open": "開く",
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "servers": "サーバー",
       "skills": "スキル",
       "wslUpdatesDeferred_one": "{{count}} 件のアップデートを保留中",
@@ -34535,7 +34535,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "Agent Loft ブラウザで横に開く",
+      "openInLoftBrowserToSide": "Agent Loft ブラウザで横に開く",
       "openMarkdownPreviewToSide": "Markdown プレビューを横に開く"
     },
     "fileMutationOwnership": {
@@ -34581,7 +34581,7 @@
       "cancel": "キャンセル"
     }
   },
-  "orcaProfiles": {
+  "loftProfiles": {
     "reopenNotice": {
       "okButton": "OK",
       "detail": "完了するには Agent Loft を開き直してください。",
@@ -34621,21 +34621,21 @@
     "callback": {
       "couldNotSignIn": "サインインできませんでした",
       "returnAndTryAgain": "Agent Loft に戻って再試行してください。",
-      "closeTabReturnOrca": "このタブを閉じて Agent Loft に戻ってください。",
+      "closeTabReturnLoft": "このタブを閉じて Agent Loft に戻ってください。",
       "nothingToFinish": "ここで完了する操作はありません。Agent Loft に戻ってください。",
-      "notForThisOrca": "このサインインはこの Agent Loft 用ではありません。Agent Loft に戻って再試行してください。",
+      "notForThisLoft": "このサインインはこの Agent Loft 用ではありません。Agent Loft に戻って再試行してください。",
       "stoppedWaiting": "Agent Loft はこのサインインの待機を終了しました。Agent Loft に戻って再度サインインしてください。",
       "alreadyReturned": "このサインインはすでに処理済みです。Agent Loft に戻ってください。",
       "htmlLang": "ja",
       "closeTabReturnApp": "このタブを閉じてアプリに戻ってください。",
-      "orcaCancelled": "Agent Loft サインインがキャンセルされました",
-      "orcaFailed": "Agent Loft のサインインを完了できませんでした",
+      "loftCancelled": "Agent Loft サインインがキャンセルされました",
+      "loftFailed": "Agent Loft のサインインを完了できませんでした",
       "tryAgainWithError": "Agent Loft に戻って再試行してください。（{{error}}）",
-      "invalidOrcaResponse": "Agent Loft サインインの応答が無効です。",
-      "orcaCancelledMessage": "Agent Loft サインインがキャンセルされました。",
-      "orcaFailedTryAgain": "Agent Loft サインインに失敗しました。Agent Loft に戻って再試行してください。",
-      "checkInOrca": "サインインが完了したか確認するため、Agent Loft に戻ってください。",
-      "finishingInOrca": "Agent Loft で完了処理中"
+      "invalidLoftResponse": "Agent Loft サインインの応答が無効です。",
+      "loftCancelledMessage": "Agent Loft サインインがキャンセルされました。",
+      "loftFailedTryAgain": "Agent Loft サインインに失敗しました。Agent Loft に戻って再試行してください。",
+      "checkInLoft": "サインインが完了したか確認するため、Agent Loft に戻ってください。",
+      "finishingInLoft": "Agent Loft で完了処理中"
     }
   },
   "crashReporting": {
@@ -34675,7 +34675,7 @@
     "avail": "Agent Loft の更新",
     "details": "詳細",
     "dl": "ダウンロード中 {{p}}%",
-    "orcaFail": "Agent Loft の更新に失敗",
+    "loftFail": "Agent Loft の更新に失敗",
     "prep": "準備中…",
     "ready": "Agent Loft の準備完了",
     "readyTitle": "Agent Loft v{{v}} の準備完了",

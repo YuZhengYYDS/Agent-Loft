@@ -22,17 +22,17 @@
 }
 
 /* Divider (pre-E′ look): a line between split terminal panes, drawn by ::after so that setting
-   `background` on the element never hides it. Settings own the color (--orca-terminal-divider-color, set on
+   `background` on the element never hides it. Settings own the color (--loft-terminal-divider-color, set on
    the terminal container) and thickness (--orca-terminal-divider-thickness, set on the pane root); the values
    here are the defaults. ::before is an invisible grab area reaching into one
    neighbor: right of a vertical line (the left pane's scrollbar is on its right edge) and above a
    horizontal line (the lower pane's drag handle is on its top edge). */
 :root {
-  --orca-terminal-divider-color: #d4d4d8;
+  --loft-terminal-divider-color: #d4d4d8;
 }
 
 .dark {
-  --orca-terminal-divider-color: #3f3f46;
+  --loft-terminal-divider-color: #3f3f46;
 }
 
 .pane-divider {
@@ -69,7 +69,7 @@
   /* The line extends into perpendicular dividers for the visual join; the parent divider owns those hits. */
   pointer-events: none;
   border-radius: 1px;
-  background: var(--orca-terminal-divider-color);
+  background: var(--loft-terminal-divider-color);
   transition: background 100ms ease;
 }
 
@@ -91,13 +91,13 @@
 
 /* Crossing a divider should not flash it; the highlight waits for a resting pointer, a drag shows it at once. */
 .pane-divider:hover::after {
-  background: var(--orca-terminal-divider-color-strong, var(--orca-terminal-divider-color));
+  background: var(--loft-terminal-divider-color-strong, var(--loft-terminal-divider-color));
   transition-delay: var(--divider-hover-delay, 200ms);
 }
 
 /* Dropping the transition also cancels a hover delay still pending from a quick grab. */
 .pane-divider.is-dragging::after {
-  background: var(--orca-terminal-divider-color-strong, var(--orca-terminal-divider-color));
+  background: var(--loft-terminal-divider-color-strong, var(--loft-terminal-divider-color));
   transition: none;
 }
 
@@ -623,8 +623,8 @@
   height: 23px;
   background: radial-gradient(
     circle,
-    var(--orca-pane-title-bg, var(--background)) 0 44%,
-    color-mix(in srgb, var(--orca-pane-title-bg, var(--background)) 74%, transparent) 62%,
+    var(--loft-pane-title-bg, var(--background)) 0 44%,
+    color-mix(in srgb, var(--loft-pane-title-bg, var(--background)) 74%, transparent) 62%,
     transparent 100%
   );
   border-radius: 9999px;

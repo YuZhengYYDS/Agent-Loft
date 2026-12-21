@@ -62,7 +62,7 @@ describe('bot item stale clock and surfacing', () => {
     )
     const before = store.get(uid)!
 
-    store.orcaComment(uid, 'Started in terminal', 'terminal-fallback', t0 + DAY)
+    store.loftComment(uid, 'Started in terminal', 'terminal-fallback', t0 + DAY)
     store.waitEnded(
       { id: 'auto-1', name: 'CI', ending: { kind: 'expired', at: t0 + 2 * DAY } },
       t0 + 2 * DAY

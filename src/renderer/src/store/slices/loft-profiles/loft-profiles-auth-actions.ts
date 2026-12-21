@@ -16,7 +16,7 @@ export const SIGN_IN_FAILED_TOAST_ID = 'loft-sign-in-failed'
 
 function showSignInFailedToast(description: string): void {
   toast.error(
-    translate('auto.store.slices.orca.profiles.33290e88ed', 'Failed to connect profile'),
+    translate('auto.store.slices.loft.profiles.33290e88ed', 'Failed to connect profile'),
     {
       id: SIGN_IN_FAILED_TOAST_ID,
       // Why: it lands while the person is still in the browser, so it waits for them.
@@ -51,28 +51,28 @@ export const createLoftProfilesAuthActions: StateCreator<
   return {
     createCloudLinkedLoftProfile: async (args) => {
       try {
-        const result = await window.api.orcaProfiles.createCloudLinked(args)
+        const result = await window.api.loftProfiles.createCloudLinked(args)
         set({
-          orcaProfileAuthStatus: result.auth,
+          loftProfileAuthStatus: result.auth,
           ...(result.status === 'created'
             ? {
-                activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                activeLoftProfileId: result.activeProfileId,
+                loftProfiles: result.profiles
               }
             : {})
         })
         if (result.status === 'created') {
           toast.success(
-            translate('auto.store.slices.orca.profiles.319d7cf39b', 'Cloud profile created')
+            translate('auto.store.slices.loft.profiles.319d7cf39b', 'Cloud profile created')
           )
         } else if (result.status === 'reconnect-required') {
           toast.error(
-            translate('auto.store.slices.orca.profiles.d6e764e7db', 'Reconnect this profile')
+            translate('auto.store.slices.loft.profiles.d6e764e7db', 'Reconnect this profile')
           )
         } else if (result.status === 'failed') {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.f0c9e11a6d',
+              'auto.store.slices.loft.profiles.f0c9e11a6d',
               'Failed to create cloud profile'
             ),
             { description: result.error }
@@ -82,7 +82,7 @@ export const createLoftProfilesAuthActions: StateCreator<
       } catch (err) {
         console.error('Failed to create Agent Loft cloud profile:', err)
         toast.error(
-          translate('auto.store.slices.orca.profiles.f0c9e11a6d', 'Failed to create cloud profile'),
+          translate('auto.store.slices.loft.profiles.f0c9e11a6d', 'Failed to create cloud profile'),
           {
             description: readIpcErrorDetail(err) ?? String(err)
           }
@@ -95,7 +95,7 @@ export const createLoftProfilesAuthActions: StateCreator<
       const attempt = ++nextConnectAttempt
       try {
         // Pending PKCE must not block retry; newer linked waits supersede older callbacks.
-        const result = await window.api.orcaProfiles.connectCurrent()
+        const result = await window.api.loftProfiles.connectCurrent()
         if (attempt < appliedConnectAttempt) {
           return result
         }
@@ -104,13 +104,13 @@ export const createLoftProfilesAuthActions: StateCreator<
         if (attempt === nextConnectAttempt && result.status !== 'failed') {
           toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
         }
-        const alreadyConnected = get().orcaProfileAuthStatus?.state === 'connected'
+        const alreadyConnected = get().loftProfileAuthStatus?.state === 'connected'
         set({
-          orcaProfileAuthStatus: result.auth,
+          loftProfileAuthStatus: result.auth,
           ...(result.status === 'connected'
             ? {
-                activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                activeLoftProfileId: result.activeProfileId,
+                loftProfiles: result.profiles
               }
             : {})
         })
@@ -118,13 +118,13 @@ export const createLoftProfilesAuthActions: StateCreator<
           appliedConnectAttempt = attempt
           if (!alreadyConnected) {
             toast.success(
-              translate('auto.store.slices.orca.profiles.9fcb07a796', 'Profile connected')
+              translate('auto.store.slices.loft.profiles.9fcb07a796', 'Profile connected')
             )
           }
         } else if (result.status === 'unconfigured') {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.8b8fa73174',
+              'auto.store.slices.loft.profiles.8b8fa73174',
               'Cloud account features are disabled in local Agent Loft.'
             ),
             {
@@ -133,7 +133,7 @@ export const createLoftProfilesAuthActions: StateCreator<
           )
         } else if (result.status === 'timed-out' && !alreadyConnected) {
           toast.error(
-            translate('auto.store.slices.orca.profiles.signInTimedOut', 'Sign-in timed out')
+            translate('auto.store.slices.loft.profiles.signInTimedOut', 'Sign-in timed out')
           )
         } else if (
           result.status === 'failed' &&
@@ -149,7 +149,7 @@ export const createLoftProfilesAuthActions: StateCreator<
         console.error('Failed to connect Agent Loft profile:', err)
         if (
           attempt >= appliedConnectAttempt &&
-          get().orcaProfileAuthStatus?.state !== 'connected'
+          get().loftProfileAuthStatus?.state !== 'connected'
         ) {
           showSignInFailedToast(readIpcErrorDetail(err) ?? String(err))
         }
@@ -159,24 +159,24 @@ export const createLoftProfilesAuthActions: StateCreator<
 
     refreshCurrentLoftProfileAuth: async () => {
       try {
-        const result = await window.api.orcaProfiles.refreshAuth()
+        const result = await window.api.loftProfiles.refreshAuth()
         set({
-          orcaProfileAuthStatus: result.auth,
+          loftProfileAuthStatus: result.auth,
           ...(result.status === 'refreshed'
             ? {
-                activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                activeLoftProfileId: result.activeProfileId,
+                loftProfiles: result.profiles
               }
             : {})
         })
         if (result.status === 'reconnect-required') {
           toast.error(
-            translate('auto.store.slices.orca.profiles.d6e764e7db', 'Reconnect this profile')
+            translate('auto.store.slices.loft.profiles.d6e764e7db', 'Reconnect this profile')
           )
         } else if (result.status === 'failed') {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.2f6c78a039',
+              'auto.store.slices.loft.profiles.2f6c78a039',
               'Failed to refresh profile auth'
             ),
             { description: result.error }
@@ -186,7 +186,7 @@ export const createLoftProfilesAuthActions: StateCreator<
       } catch (err) {
         console.error('Failed to refresh Agent Loft profile auth:', err)
         toast.error(
-          translate('auto.store.slices.orca.profiles.2f6c78a039', 'Failed to refresh profile auth'),
+          translate('auto.store.slices.loft.profiles.2f6c78a039', 'Failed to refresh profile auth'),
           {
             description: readIpcErrorDetail(err) ?? String(err)
           }
@@ -200,16 +200,16 @@ export const createLoftProfilesAuthActions: StateCreator<
       appliedConnectAttempt = nextConnectAttempt
       toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
       try {
-        const result = await window.api.orcaProfiles.signOutCurrent()
+        const result = await window.api.loftProfiles.signOutCurrent()
         set({
-          activeOrcaProfileId: result.activeProfileId,
-          orcaProfiles: result.profiles,
-          orcaProfileAuthStatus: result.auth
+          activeLoftProfileId: result.activeProfileId,
+          loftProfiles: result.profiles,
+          loftProfileAuthStatus: result.auth
         })
         if (!options?.suppressSuccessToast && result.auth.state !== 'connected') {
           toast.success(
             translate(
-              'auto.store.slices.orca.profiles.a37b5e6d37',
+              'auto.store.slices.loft.profiles.a37b5e6d37',
               'Cloud account features are disabled in local Agent Loft.'
             )
           )
@@ -217,7 +217,7 @@ export const createLoftProfilesAuthActions: StateCreator<
         return result
       } catch (err) {
         console.error('Failed to sign out of Agent Loft profile:', err)
-        toast.error(translate('auto.store.slices.orca.profiles.83600521e7', 'Failed to sign out'), {
+        toast.error(translate('auto.store.slices.loft.profiles.83600521e7', 'Failed to sign out'), {
           description: readIpcErrorDetail(err) ?? String(err)
         })
         return null
@@ -226,24 +226,24 @@ export const createLoftProfilesAuthActions: StateCreator<
 
     selectLoftProfileOrg: async (orgId) => {
       try {
-        const result = await window.api.orcaProfiles.selectOrg({ orgId })
+        const result = await window.api.loftProfiles.selectOrg({ orgId })
         set({
-          orcaProfileAuthStatus: result.auth,
+          loftProfileAuthStatus: result.auth,
           ...(result.status === 'selected'
             ? {
-                activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                activeLoftProfileId: result.activeProfileId,
+                loftProfiles: result.profiles
               }
             : {})
         })
         if (result.status === 'reconnect-required') {
           toast.error(
-            translate('auto.store.slices.orca.profiles.d6e764e7db', 'Reconnect this profile')
+            translate('auto.store.slices.loft.profiles.d6e764e7db', 'Reconnect this profile')
           )
         } else if (result.status === 'failed') {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.76deec8f58',
+              'auto.store.slices.loft.profiles.76deec8f58',
               'Failed to switch organization'
             ),
             { description: result.error }
@@ -253,7 +253,7 @@ export const createLoftProfilesAuthActions: StateCreator<
       } catch (err) {
         console.error('Failed to switch Agent Loft profile org:', err)
         toast.error(
-          translate('auto.store.slices.orca.profiles.76deec8f58', 'Failed to switch organization'),
+          translate('auto.store.slices.loft.profiles.76deec8f58', 'Failed to switch organization'),
           {
             description: readIpcErrorDetail(err) ?? String(err)
           }

@@ -164,7 +164,7 @@ declare global {
     /** E2E builds only: whether a paired server's layout frames, not the mirror, draw the workspace. */
     __isFrameDrawnServerWorkspaceE2E?: (environmentId: string, worktreeId: string) => boolean
     /** E2E/test builds only: layout cache oracle errors recorded in this window. */
-    __orcaLayoutCacheOracleErrors?: string[]
+    __loftLayoutCacheOracleErrors?: string[]
     /** Chromium Local Font Access; not yet in TypeScript's DOM lib. */
     queryLocalFonts?: () => Promise<{ family: string }[]>
   }

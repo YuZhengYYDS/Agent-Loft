@@ -520,12 +520,12 @@ test('Artifacts waits for a successful load before showing a total for each acco
   inventory.waitForArtifacts = second.promise
   await loftPage.evaluate(() => {
     const store = window.__store!
-    const status = store.getState().orcaProfileAuthStatus
+    const status = store.getState().loftProfileAuthStatus
     if (status?.state !== 'connected') {
       throw new Error('Expected a connected fixture account')
     }
     store.setState({
-      orcaProfileAuthStatus: { ...status, activeProfileId: 'example-second-account' }
+      loftProfileAuthStatus: { ...status, activeProfileId: 'example-second-account' }
     })
   })
   await expect.poll(() => inventory.artifactRequests).toBeGreaterThan(previousRequests)

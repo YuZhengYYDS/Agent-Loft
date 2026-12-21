@@ -24,27 +24,27 @@ export function accountStatusCopy(
   t: Translate = translate
 ): string {
   if (state === 'connected') {
-    return email ?? t('auto.components.settings.orcaAccount.connected', 'Connected')
+    return email ?? t('auto.components.settings.loftAccount.connected', 'Connected')
   }
   if (state === 'reconnect-required') {
     return t(
-      'auto.components.settings.orcaAccount.reconnectRequired',
+      'auto.components.settings.loftAccount.reconnectRequired',
       'Your session expired. Sign in again to use cloud features.'
     )
   }
   if (state === 'unconfigured') {
     return t(
-      'auto.components.settings.orcaAccount.unavailable',
+      'auto.components.settings.loftAccount.unavailable',
       'Agent Loft sign-in is unavailable in this build.'
     )
   }
   if (state === 'local') {
     return t(
-      'auto.components.settings.orcaAccount.signedOut',
+      'auto.components.settings.loftAccount.signedOut',
       'Cloud account features are disabled in local Agent Loft.'
     )
   }
-  return t('auto.components.settings.orcaAccount.checking', 'Checking account status…')
+  return t('auto.components.settings.loftAccount.checking', 'Checking account status…')
 }
 
 function AccountBenefit({
@@ -91,12 +91,12 @@ export function LoftAccountHeader({
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium">
             {name?.trim() ||
-              t('auto.components.settings.orcaAccount.account', 'Cloud account (disabled)')}
+              t('auto.components.settings.loftAccount.account', 'Cloud account (disabled)')}
           </p>
           {connected ? (
             <Badge variant="outline" className="text-[11px] text-muted-foreground">
               <Check />
-              {t('auto.components.settings.orcaAccount.connected', 'Connected')}
+              {t('auto.components.settings.loftAccount.connected', 'Connected')}
             </Badge>
           ) : null}
         </div>
@@ -110,7 +110,7 @@ export function LoftAccountHeader({
 export function LoftAccountSettingsPane(): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const authStatus = useAppStoreKey('loftProfileAuthStatus')
   const signOut = appStoreActions.signOutCurrentLoftProfile
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
@@ -125,7 +125,7 @@ export function LoftAccountSettingsPane(): React.JSX.Element {
       .map(({ name }) => name) ?? []
   const showReporting = reportingOrgIds.length > 0
   const reportingDetails = t(
-    'auto.components.settings.orcaAccount.reportingDetails',
+    'auto.components.settings.loftAccount.reportingDetails',
     'Device reporting details'
   )
 
@@ -159,13 +159,13 @@ export function LoftAccountSettingsPane(): React.JSX.Element {
               disabled={signingOut}
               onClick={() => setSignOutOpen(true)}
             >
-              {t('auto.components.settings.orcaAccount.signOut', 'Sign out')}
+              {t('auto.components.settings.loftAccount.signOut', 'Sign out')}
             </Button>
           ) : (
             <LoftSignInButton size="sm" disabled={!canConnect}>
               {authStatus?.state === 'reconnect-required'
-                ? t('auto.components.settings.orcaAccount.signInAgain', 'Sign in again')
-                : t('auto.components.settings.orcaAccount.signIn', 'Sign in to Agent Loft')}
+                ? t('auto.components.settings.loftAccount.signInAgain', 'Sign in again')
+                : t('auto.components.settings.loftAccount.signIn', 'Sign in to Agent Loft')}
             </LoftSignInButton>
           )}
           {connected ? null : <LoftSignInWaitNotice className="basis-full" />}
@@ -174,7 +174,7 @@ export function LoftAccountSettingsPane(): React.JSX.Element {
         {authStatus?.managedGate?.managed && (
           <p className="text-settings-detail text-muted-foreground">
             {t(
-              'auto.components.settings.orcaAccount.mdmManaged',
+              'auto.components.settings.loftAccount.mdmManaged',
               'Sign-in is required on this device by your organization.'
             )}
           </p>
@@ -184,7 +184,7 @@ export function LoftAccountSettingsPane(): React.JSX.Element {
           <div className="flex items-center gap-1 text-settings-detail text-muted-foreground">
             <p>
               {t(
-                'auto.components.settings.orcaAccount.managed',
+                'auto.components.settings.loftAccount.managed',
                 'Your team manages some Agent Loft settings.'
               )}
             </p>
@@ -209,18 +209,18 @@ export function LoftAccountSettingsPane(): React.JSX.Element {
                     <p>
                       {reportingTeams.length === reportingOrgIds.length
                         ? t(
-                            'auto.components.settings.orcaAccount.deviceReportNamedViewers',
+                            'auto.components.settings.loftAccount.deviceReportNamedViewers',
                             'Owners and admins at {{teams}} can view reports from this device.',
                             { teams: new Intl.ListFormat(locale).format(reportingTeams) }
                           )
                         : t(
-                            'auto.components.settings.orcaAccount.deviceReportViewers',
+                            'auto.components.settings.loftAccount.deviceReportViewers',
                             'Team owners and admins can view reports from this device.'
                           )}
                     </p>
                     <p>
                       {t(
-                        'auto.components.settings.orcaAccount.reportingDisclosure',
+                        'auto.components.settings.loftAccount.reportingDisclosure',
                         'The Devices view shows your Agent Loft version, release channel, device name, platform, update status, required plugins Agent Loft couldn’t install, and when the device last reported.'
                       )}
                     </p>
@@ -234,16 +234,16 @@ export function LoftAccountSettingsPane(): React.JSX.Element {
 
         <div className="@container/benefits space-y-4 border-t border-border/60 pt-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-            {t('auto.components.settings.orcaAccount.benefitsTitle', 'Included with your account')}
+            {t('auto.components.settings.loftAccount.benefitsTitle', 'Included with your account')}
           </p>
           <div className="space-y-5">
             <div className="grid gap-5 @min-[480px]/benefits:grid-cols-2 @min-[480px]/benefits:gap-0 @min-[480px]/benefits:divide-x @min-[480px]/benefits:divide-border/60">
               <AccountBenefit
                 icon={Files}
                 className="@min-[480px]/benefits:pr-6"
-                title={t('auto.components.settings.orcaAccount.artifactsTitle', 'Artifact sharing')}
+                title={t('auto.components.settings.loftAccount.artifactsTitle', 'Artifact sharing')}
                 description={t(
-                  'auto.components.settings.orcaAccount.artifactsDescription',
+                  'auto.components.settings.loftAccount.artifactsDescription',
                   'Publish HTML and Markdown files, then manage every shared link from Agent Loft.'
                 )}
               />
@@ -251,11 +251,11 @@ export function LoftAccountSettingsPane(): React.JSX.Element {
                 icon={Smartphone}
                 className="@min-[480px]/benefits:pl-6"
                 title={t(
-                  'auto.components.settings.orcaAccount.relayTitle',
+                  'auto.components.settings.loftAccount.relayTitle',
                   'Cloud relay (disabled)'
                 )}
                 description={t(
-                  'auto.components.settings.orcaAccount.relayDescription',
+                  'auto.components.settings.loftAccount.relayDescription',
                   'Cloud relay is disabled in local Agent Loft.'
                 )}
               />
@@ -264,9 +264,9 @@ export function LoftAccountSettingsPane(): React.JSX.Element {
             <AccountBenefit
               icon={BookOpen}
               className="border-t border-border/60 pt-5"
-              title={t('auto.components.settings.orcaAccount.skillsTitle', 'Skill sharing')}
+              title={t('auto.components.settings.loftAccount.skillsTitle', 'Skill sharing')}
               description={t(
-                'auto.components.settings.orcaAccount.skillsDescription',
+                'auto.components.settings.loftAccount.skillsDescription',
                 'Share one skill or a whole set behind an unlisted link, and install them on any machine you use.'
               )}
             />

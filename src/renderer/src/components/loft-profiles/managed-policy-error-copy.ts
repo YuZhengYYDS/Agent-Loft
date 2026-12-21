@@ -13,38 +13,38 @@ export function managedPolicyErrorText(
   switch (gate.errorCode) {
     case 'not-object':
       return t(
-        'orcaProfiles.managedPolicy.errors.notObject',
+        'loftProfiles.managedPolicy.errors.notObject',
         'Managed policy must be a JSON object or dictionary.'
       )
     case 'invalid-require-sign-in':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidRequireSignIn',
+        'loftProfiles.managedPolicy.errors.invalidRequireSignIn',
         'Invalid requireSignIn value in managed policy.'
       )
     case 'invalid-allowed-org-ids':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidAllowedOrgIds',
+        'loftProfiles.managedPolicy.errors.invalidAllowedOrgIds',
         'Invalid allowedOrgIds value in managed policy.'
       )
     case 'invalid-sso-domain-hint':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidSsoDomainHint',
+        'loftProfiles.managedPolicy.errors.invalidSsoDomainHint',
         'Invalid ssoDomainHint value in managed policy.'
       )
     case 'invalid-offline-grace-hours':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidOfflineGraceHours',
+        'loftProfiles.managedPolicy.errors.invalidOfflineGraceHours',
         'offlineGraceHours must be an integer between 1 and {{max}}.',
         { max: MAX_MANAGED_OFFLINE_GRACE_HOURS }
       )
     case 'invalid-disable-telemetry':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidDisableTelemetry',
+        'loftProfiles.managedPolicy.errors.invalidDisableTelemetry',
         'Invalid disableTelemetry value in managed policy.'
       )
     case 'allowed-org-ids-without-sign-in':
       return t(
-        'orcaProfiles.managedPolicy.errors.allowedOrgIdsWithoutSignIn',
+        'loftProfiles.managedPolicy.errors.allowedOrgIdsWithoutSignIn',
         'allowedOrgIds cannot be set when requireSignIn is false.'
       )
     case undefined:
