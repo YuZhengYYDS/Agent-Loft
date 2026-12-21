@@ -36,7 +36,7 @@ describe('working-chat mail hold performance contract', () => {
         handle === MAILBOX ? { sessionId: SESSION, dispatchId: null } : null,
       mailboxEnded: () => false,
       unresolvedCustody: () => 'elsewhere',
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'agent-loft',
       senderSnapshot: () => ({ name: 'peer', agent: null }),
       reportItem: async (_db, message) => {
         const turns = slowReads ? reads.size : 0

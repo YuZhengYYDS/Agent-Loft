@@ -215,7 +215,9 @@ export const AskParams = lazyZodSchema(() =>
       compatibilityCliCommand: z
         .enum(['agent-loft', LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND, LEGACY_DEV_CLI_COMMAND])
         .optional(),
-      compatibilityWindowsCommand: z.enum([LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND]).optional()
+      compatibilityWindowsCommand: z
+        .enum(['agent-loft', LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND])
+        .optional()
     })
     .superRefine((params, ctx) => {
       if ((params.question ? 1 : 0) + (params.resume ? 1 : 0) !== 1) {

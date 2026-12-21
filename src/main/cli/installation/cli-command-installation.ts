@@ -21,7 +21,7 @@ import {
   type CommandQuarantine,
   type StableCommandInspection
 } from './cli-command-filesystem-transaction'
-import { DEV_LAUNCHER_DIR, LEGACY_LINUX_COMMAND_NAME } from './cli-install-constants'
+import { DEV_LAUNCHER_DIR, LEGACY_LINUX_COMMAND_NAMES } from './cli-install-constants'
 import { buildWindowsForwarder } from '../launchers/cli-dev-launcher'
 import { isPermissionError } from '../../filesystem/permission-errors'
 import { isPathInsideOrEqual } from '../command-paths/cli-install-path-format'
@@ -103,24 +103,26 @@ export class CliCommandInstallation extends CliCommandInspection {
       return
     }
 
-    const commandPath = join(this.homePath, '.local', 'bin', LEGACY_LINUX_COMMAND_NAME)
-    try {
-      const inspected = await this.inspectStableLegacyCommand(commandPath, launcherPath)
-      if (!inspected?.managed) {
-        return
+    for (const name of LEGACY_LINUX_COMMAND_NAMES) {
+      const commandPath = join(this.homePath, '.local', 'bin', name)
+      try {
+        const inspected = await this.inspectStableLegacyCommand(commandPath, launcherPath, name)
+        if (!inspected?.managed) {
+          continue
+        }
+        const quarantine = await this.quarantineCommandPath(commandPath)
+        if (!(await capturedExpectedEntry(quarantine, inspected))) {
+          await this.restoreQuarantinedCommand(quarantine, commandPath)
+          continue
+        }
+        await this.discardQuarantinedCommand(quarantine)
+      } catch (error) {
+        // Why: the new command is already registered; leave legacy cleanup for a later attempt.
+        console.warn(
+          `[cli] Could not remove the legacy command at ${commandPath}:`,
+          error instanceof Error ? error.message : String(error)
+        )
       }
-      const quarantine = await this.quarantineCommandPath(commandPath)
-      if (!(await capturedExpectedEntry(quarantine, inspected))) {
-        await this.restoreQuarantinedCommand(quarantine, commandPath)
-        return
-      }
-      await this.discardQuarantinedCommand(quarantine)
-    } catch (error) {
-      // Why: the new command is already registered; leave legacy cleanup for a later attempt.
-      console.warn(
-        `[cli] Could not remove the legacy command at ${commandPath}:`,
-        error instanceof Error ? error.message : String(error)
-      )
     }
   }
 
@@ -132,17 +134,21 @@ export class CliCommandInstallation extends CliCommandInspection {
     await link(heldPath, commandPath)
   }
 
-  protected isManagedLegacyLinuxTarget(resolvedTarget: string, launcherPath: string): boolean {
-    const legacyLauncherPath = resolve(dirname(launcherPath), LEGACY_LINUX_COMMAND_NAME)
+  protected isManagedLegacyLinuxTarget(
+    resolvedTarget: string,
+    launcherPath: string,
+    legacyName: string
+  ): boolean {
+    const legacyLauncherPath = resolve(dirname(launcherPath), legacyName)
     if (resolvedTarget === legacyLauncherPath) {
       return true
     }
 
-    if (basename(resolvedTarget) !== LEGACY_LINUX_COMMAND_NAME) {
+    if (basename(resolvedTarget) !== legacyName) {
       return false
     }
 
-    if (this.isPackagedLinuxLauncherTarget(resolvedTarget, LEGACY_LINUX_COMMAND_NAME)) {
+    if (this.isPackagedLinuxLauncherTarget(resolvedTarget, legacyName)) {
       return true
     }
 
@@ -153,11 +159,7 @@ export class CliCommandInstallation extends CliCommandInspection {
 
     const extractionOptions = this.appImageExtractionOptions()
     return extractionOptions
-      ? isAppImageExtractedLauncherPath(
-          extractionOptions,
-          resolvedTarget,
-          LEGACY_LINUX_COMMAND_NAME
-        )
+      ? isAppImageExtractedLauncherPath(extractionOptions, resolvedTarget, legacyName)
       : false
   }
 
@@ -205,7 +207,8 @@ export class CliCommandInstallation extends CliCommandInspection {
 
   private async inspectStableLegacyCommand(
     commandPath: string,
-    launcherPath: string
+    launcherPath: string,
+    legacyName: string
   ): Promise<
     | (Pick<StableCommandInspection, 'fileSha256' | 'rawSymlinkTarget'> & {
         snapshot: NonNullable<StableCommandInspection['snapshot']>
@@ -228,7 +231,7 @@ export class CliCommandInstallation extends CliCommandInspection {
       snapshot: inspected.snapshot,
       managed: Boolean(
         resolvedTarget &&
-        (this.isManagedLegacyLinuxTarget(resolvedTarget, launcherPath) ||
+        (this.isManagedLegacyLinuxTarget(resolvedTarget, launcherPath, legacyName) ||
           (this.appImagePath && resolve(resolvedTarget) === resolve(this.appImagePath)))
       )
     }

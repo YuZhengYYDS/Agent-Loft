@@ -362,7 +362,7 @@ describe('structured mail wake notes', () => {
       mailboxHandle: mailboxHandle ?? readerHandle,
       dispatchId: null,
       message,
-      cliCommand: 'orca',
+      cliCommand: 'agent-loft',
       senderSnapshot: () => ({ name: 'helper', agent: null }),
       followUp: undefined,
       sessionId: readerSession,

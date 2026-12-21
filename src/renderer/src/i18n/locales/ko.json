@@ -9642,10 +9642,10 @@
           "installFailureConflictRemedy": "{{value0}}이(가) 더 이상 필요하지 않다면 제거한 뒤 다시 등록하세요.",
           "71e5d9feae": "파일 관리자에서 보기",
           "installDescription": {
-            "darwin": "/usr/local/bin에 `agent-loft`를 등록합니다(기존 `orca`도 계속 사용할 수 있습니다).",
-            "linux": "~/.local/bin에 `agent-loft`를 등록합니다(기존 `orca-ide`도 계속 사용할 수 있습니다).",
+            "darwin": "/usr/local/bin에 `agent-loft`를 등록합니다.",
+            "linux": "~/.local/bin에 `agent-loft`를 등록합니다.",
             "unsupported": "이 플랫폼에서는 아직 CLI 등록을 사용할 수 없습니다.",
-            "win32": "사용자 PATH에 `agent-loft`를 등록합니다(기존 `orca`도 계속 사용할 수 있습니다)."
+            "win32": "사용자 PATH에 `agent-loft`를 등록합니다."
           }
         },
         "CliSkillRuntimeSetup": {
@@ -11274,7 +11274,7 @@
           "d8216eb22e": "이렇게 하면 WSL 셸 명령이 제거됩니다. Agent Loft 자체는 Windows에 설치된 상태로 유지됩니다.",
           "e49688f67f": "WSL에 `{{value0}}`을(를) 등록하시겠습니까?",
           "61ac55278e": "WSL에서 `{{value0}}`을(를) 제거하시겠습니까?",
-          "7aa456a460": "WSL 내부의 ~/.local/bin에 `agent-loft`를 등록합니다(기존 `orca-ide`도 계속 사용할 수 있습니다).",
+          "installDescription": "WSL 내부의 ~/.local/bin에 `agent-loft`를 등록합니다.",
           "0307677bb9": "WSL CLI 등록 확인 중..."
         },
         "accounts": {
@@ -18307,7 +18307,7 @@
             "4795ac2d4a": "다음과 같이 질문해 보세요.",
             "53905bd076": "개발 미리보기: 스킬 설정 터미널 열기.",
             "1da82af45b": "Agent Loft CLI에 주의가 필요합니다",
-            "ce13a742d0": "PATH에 `agent-loft`를 등록했습니다(기존 `orca`도 계속 사용할 수 있습니다).",
+            "cliRegistered": "PATH에 `agent-loft`를 등록했습니다.",
             "d1a86c7eb5": "설정을 열어 CLI 설정을 완료하세요.",
             "cliInstallFailed": "Agent Loft CLI를 설치하지 못했습니다.",
             "splitPrPrompt": "“이 PR을 두 개의 <term>워크트리</term>로 나누고 각각 PR을 만들어 줘.”"

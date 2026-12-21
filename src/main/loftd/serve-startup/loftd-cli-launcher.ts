@@ -2,6 +2,11 @@ import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { LOFT_CLI_COMMAND_NAME } from '../../../shared/cli/orca-cli-command-name'
+import {
+  LEGACY_CLI_COMMAND,
+  LEGACY_IDE_CLI_COMMAND
+} from '../../../shared/legacy/orca-persisted-names'
 import { ORCAD_CLI_ENTRY_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { LOFTD_SLOT_BINARY_CANDIDATES } from '../../../shared/remote-runtime/loftd-distribution/loftd-slot-entry-names'
 import { nodeFileContentsEqual } from '../../../shared/file-content/node-file-content-equality'
@@ -46,19 +51,19 @@ export async function prepareLoftdCliLauncher(): Promise<void> {
     aotRuntime ? 'bun-aot' : isBunCompiledExecutable() ? 'bun-compiled' : 'node'
   )
   await mkdir(binDir, { recursive: true })
-  // Older clients type the Linux desktop `orca-ide claude-teams` into server terminals.
-  // Keep the host's canonical /orca path for older peers and Linux rename detection.
-  const names =
-    process.platform === 'linux' ? ['orca', 'orca-ide', 'agent-loft'] : ['orca', 'agent-loft']
-  for (const name of names) {
-    const path = join(binDir, name)
-    const current = await readFile(path, 'utf8').catch(() => null)
-    if (current !== script) {
-      writeFileAtomically(path, script, { mode: 0o700 })
-    }
-    await chmod(path, 0o700)
+  const path = join(binDir, LOFT_CLI_COMMAND_NAME)
+  const current = await readFile(path, 'utf8').catch(() => null)
+  if (current !== script) {
+    writeFileAtomically(path, script, { mode: 0o700 })
   }
-  launcherPath = join(binDir, 'orca')
+  await chmod(path, 0o700)
+  // Launchers 1.7.x wrote into this folder.
+  await Promise.all(
+    [LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND].map((name) =>
+      rm(join(binDir, name), { force: true }).catch(() => {})
+    )
+  )
+  launcherPath = path
 }
 
 export function buildWindowsCliLauncherConfig(
@@ -89,7 +94,7 @@ async function prepareWindowsLauncher(
   if (!source) {
     return null
   }
-  const path = join(binDir, 'orca.exe')
+  const path = join(binDir, `${LOFT_CLI_COMMAND_NAME}.exe`)
   await mkdir(binDir, { recursive: true })
   await removeRetiredLaunchers(binDir)
   const binary = await readFile(source)
@@ -117,9 +122,10 @@ async function prepareWindowsLauncher(
 
 async function removeRetiredLaunchers(binDir: string): Promise<void> {
   const names = await readdir(binDir).catch(() => [])
+  await rm(join(binDir, `${LEGACY_CLI_COMMAND}.exe`), { force: true }).catch(() => {})
   await Promise.all(
     names
-      .filter((name) => name.startsWith('orca.exe.') && name.endsWith(RETIRED_LAUNCHER_SUFFIX))
+      .filter((name) => name.startsWith(`${LEGACY_CLI_COMMAND}.exe.`) && name.endsWith(RETIRED_LAUNCHER_SUFFIX))
       // Running retired images remain until a later cleanup.
       .map((name) => rm(join(binDir, name), { force: true }).catch(() => {}))
   )

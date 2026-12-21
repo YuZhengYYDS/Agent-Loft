@@ -96,9 +96,7 @@ export function resolveAgentLaunchCommand(args: {
   const override = args.cmdOverrides[args.agent]
   const command =
     override ||
-    getTuiAgentLaunchCommand(TUI_AGENT_CONFIG[args.agent], args.platform, {
-      isRemote: args.isRemote
-    })
+    getTuiAgentLaunchCommand(TUI_AGENT_CONFIG[args.agent], args.platform)
   const suppressionArgs = args.suppressStartupUpdatePrompt
     ? (STARTUP_UPDATE_PROMPT_SUPPRESSION_ARGS[args.agent] ?? [])
     : []

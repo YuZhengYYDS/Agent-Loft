@@ -7,6 +7,7 @@ import type { RuntimeAgentPromptWriteOptions } from '../../../terminal/input/age
 import { LOFT_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/loft-dispatch-status-prompt'
 import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import {
+  LEGACY_CLI_COMMAND,
   LEGACY_DOT_DIR,
   LEGACY_MACHINE_DIR_PREFIX,
   LEGACY_PANE_ENV_NAMES
@@ -27,7 +28,6 @@ export type PreambleParams = {
   coordinatedFrom?: string
   workerHandle: string
   devMode?: boolean
-  // Packaged Linux desktops and WSL use orca-ide; other hosts retain their existing launcher.
   cliCommand?: OrchestrationCliCommand
   // Codex's Windows sandbox account cannot read Agent Loft's install there (#49301).
   runsOnNativeWindows?: boolean
@@ -142,7 +142,8 @@ const managedCliSetup = [
   'bin="$data/cli/bin"',
   '[ ! -L "$data" ] && [ ! -L "$data/cli" ] && [ ! -L "$bin" ] || exit 127',
   '[ "$dir" = "$bin" ] || exit 127',
-  'case "$cmd" in "$bin/orca"|"$bin/agent-loft") ;; *) exit 127 ;; esac',
+  // A pane started by 1.7.x still names the old launcher; it is replaced by agent-loft below.
+  `case "$cmd" in "$bin/${LEGACY_CLI_COMMAND}"|"$bin/agent-loft") ;; *) exit 127 ;; esac`,
   'if [ -e "$bin/agent-loft" ] || [ -L "$bin/agent-loft" ]; then',
   '  AGENT_LOFT_CLI_COMMAND="$bin/agent-loft"',
   'else',

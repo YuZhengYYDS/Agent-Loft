@@ -1,4 +1,12 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, type Stats } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  type Stats
+} from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import {
   hasAppImagePathEnvironment,
@@ -18,6 +26,10 @@ import {
   LINUX_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
 import { buildBareLoftCliScript } from './linux-bare-loft-dispatcher'
+import {
+  LEGACY_CLI_COMMAND,
+  LEGACY_IDE_CLI_COMMAND
+} from '../../../shared/legacy/orca-persisted-names'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
 const SHIM_DIR_NAME = 'linux-orca-cli-shim'
@@ -32,7 +44,7 @@ export type LinuxTerminalLoftCliShimOptions = {
   appImageCacheRootPath?: string
 }
 
-// Prepend only in managed PTYs so agents' bare `orca` calls reach the CLI instead of GNOME Orca.
+// Prepend only in managed PTYs so agents' `agent-loft` calls reach this app's CLI.
 export function ensureLinuxTerminalLoftCliShimDir(
   options: LinuxTerminalLoftCliShimOptions
 ): string | null {
@@ -171,37 +183,24 @@ function ensureShimForLauncher(userDataPath: string, launcherPath: string): stri
   return ensureShimForScript(userDataPath, script)
 }
 
-// Delegating keeps the alias current even after a downgrade to a build that only rewrites `orca`.
-const ALIAS_SCRIPT = '#!/usr/bin/env bash\nexec "${0%/*}/orca" "$@"\n'
-// Per-process memo keeps steady-state spawns at one read and one chmod.
-let verifiedAliasPath: string | null = null
+const LEGACY_SHIM_NAMES = [LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND]
 
 function ensureShimForScript(userDataPath: string, script: string): string | null {
   const shimDir = join(userDataPath, SHIM_DIR_NAME)
-  // Desktop launches advertise `orca-ide`; inside an AppImage that name is also the Electron binary.
-  const aliasPath = join(shimDir, LINUX_CLI_COMMAND_NAME)
-  const shims: [string, string][] = [
-    [join(shimDir, 'orca'), script],
-    [aliasPath, ALIAS_SCRIPT]
-  ]
+  const shimPath = join(shimDir, LINUX_CLI_COMMAND_NAME)
   try {
-    for (const [shimPath, content] of shims) {
-      if (shimPath === verifiedAliasPath) {
-        continue
-      }
-      if (readShim(shimPath) !== content) {
-        mkdirSync(shimDir, { recursive: true })
-        // Bash reads scripts incrementally; an in-place rewrite can run a half-old, half-new shim.
-        writeFileAtomically(shimPath, content, { mode: 0o755 })
-        // A rewritten `orca` can mean the dir was recreated, so the alias needs a fresh check too.
-        verifiedAliasPath = null
-      }
-      chmodSync(shimPath, 0o755)
+    if (readShim(shimPath) !== script) {
+      mkdirSync(shimDir, { recursive: true })
+      // Bash reads scripts incrementally; an in-place rewrite can run a half-old, half-new shim.
+      writeFileAtomically(shimPath, script, { mode: 0o755 })
+    }
+    chmodSync(shimPath, 0o755)
+    for (const name of LEGACY_SHIM_NAMES) {
+      rmSync(join(shimDir, name), { force: true })
     }
   } catch {
     return null
   }
-  verifiedAliasPath = aliasPath
   return shimDir
 }
 

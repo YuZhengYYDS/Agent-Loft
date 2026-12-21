@@ -114,7 +114,7 @@ function goneChatMailbox({ rejectStart = false } = {}) {
         const owner = currentRunCoordinatorLoftSessionId(db.getRun(handle.slice(4))!)
         return owner ? { sessionId: owner, dispatchId: null } : null
       },
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'agent-loft',
       senderSnapshot: () => ({ name: 'Worker', agent: null }),
       escalationAdmission: state.escalations,
       startRetryDelaysMs: [50, 100],

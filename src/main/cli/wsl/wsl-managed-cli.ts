@@ -12,7 +12,7 @@ import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 import { buildColocatedWslLauncher, buildWslBridgeScript } from './wsl-cli-scripts'
 import { LEGACY_WSL_BRIDGE_SCRIPT_FILE } from '../../../shared/legacy/orca-persisted-names'
 
-/** Packaged builds share `orca-ide` with guest registration; dev builds get their own name. */
+/** Packaged builds share `agent-loft` with guest registration; dev builds get their own name. */
 export function getWslCliCommandName(isPackaged: boolean): string {
   return isPackaged ? LINUX_CLI_COMMAND_NAME : DEV_COMMAND_NAME
 }

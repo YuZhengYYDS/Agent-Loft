@@ -5,6 +5,7 @@ import { readInheritedPath } from '../../ipc/pty/host-env/path'
 import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-merge'
 import { ensureLinuxTerminalLoftCliShimDir } from './linux-terminal-orca-cli-shim'
 import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
+import { LOFT_CLI_COMMAND_NAME } from '../../../shared/cli/orca-cli-command-name'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 
 export type LoftCliChildPathOptions = {
@@ -51,7 +52,7 @@ export function prependLoftCliDirToChildPath(
       : devCliBin
     return join(devCliBin, platform === 'win32' ? `${DEV_COMMAND_NAME}.cmd` : DEV_COMMAND_NAME)
   } else if (platform === 'linux') {
-    // Managed children need bare `orca` to reach the CLI instead of GNOME's screen reader.
+    // Managed children reach this app's CLI through a private shim dir.
     const shimDir = ensureLinuxTerminalLoftCliShimDir({ userDataPath: opts.userDataPath })
     if (shimDir) {
       env.AGENT_LOFT_CLI_BIN_DIR = shimDir
@@ -59,7 +60,7 @@ export function prependLoftCliDirToChildPath(
         .split(pathDelimiter)
         .filter((entry) => entry.length > 0 && entry !== shimDir)
       env.PATH = [shimDir, ...inheritedEntries].join(pathDelimiter)
-      const launcher = join(shimDir, 'orca')
+      const launcher = join(shimDir, LOFT_CLI_COMMAND_NAME)
       env.AGENT_LOFT_CLI_COMMAND = launcher
       env.AGENT_LOFT_USER_DATA_PATH = opts.userDataPath
       return launcher

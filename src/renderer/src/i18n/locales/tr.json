@@ -10722,10 +10722,10 @@
           "cbe55e4d48": "Explorer'da Göster",
           "71e5d9feae": "Dosya Yöneticisinde Göster",
           "installDescription": {
-            "darwin": "`agent-loft` komutunu /usr/local/bin içine kaydedin (eski `orca` da çalışmaya devam eder).",
-            "linux": "`agent-loft` komutunu ~/.local/bin içine kaydedin (eski `orca-ide` da çalışmaya devam eder).",
+            "darwin": "`agent-loft` komutunu /usr/local/bin içine kaydedin.",
+            "linux": "`agent-loft` komutunu ~/.local/bin içine kaydedin.",
             "unsupported": "CLI kaydı bu platformda henüz kullanılamıyor.",
-            "win32": "`agent-loft` komutunu kullanıcı PATH’inize kaydedin (eski `orca` da çalışmaya devam eder)."
+            "win32": "`agent-loft` komutunu kullanıcı PATH’inize kaydedin."
           }
         },
         "CliSkillRuntimeSetup": {
@@ -12403,7 +12403,7 @@
           "d8216eb22e": "Bu, WSL kabuk komutunu kaldırır. Agent Loft'nın kendisi Windows'ta kurulu kalır.",
           "e49688f67f": "`{{value0}}` WSL'e kaydedilsin mi?",
           "61ac55278e": "`{{value0}}` WSL'den kaldırılsın mı?",
-          "7aa456a460": "`agent-loft` komutunu WSL içinde ~/.local/bin altına kaydedin (eski `orca-ide` da çalışmaya devam eder).",
+          "installDescription": "`agent-loft` komutunu WSL içinde ~/.local/bin altına kaydedin.",
           "0307677bb9": "WSL CLI kaydı kontrol ediliyor..."
         },
         "accounts": {
@@ -19369,7 +19369,7 @@
             "4795ac2d4a": "Şunu sormayı deneyin:",
             "53905bd076": "Geliştirme önizlemesi: beceri kurulum terminali açılıyor.",
             "1da82af45b": "Agent Loft CLI dikkat gerektiriyor",
-            "ce13a742d0": "`agent-loft` PATH'e kaydedildi (eski `orca` da çalışmaya devam eder).",
+            "cliRegistered": "`agent-loft` PATH'e kaydedildi.",
             "d1a86c7eb5": "CLI kurulumunu tamamlamak için Ayarlar'ı açın.",
             "cliInstallFailed": "Agent Loft CLI kurulamadı.",
             "splitPrPrompt": "“Bu PR'ı iki <term>worktree</term>'ye böl ve her biri için bir PR oluştur.”"

@@ -170,8 +170,8 @@ export function WslCliRegistration({
                   )
                 : formatCliUserFacingDetail(status?.detail) ||
                   t(
-                    'auto.components.settings.WslCliRegistration.7aa456a460',
-                    'Register `agent-loft` in ~/.local/bin inside WSL (legacy `orca-ide` also works).'
+                    'auto.components.settings.WslCliRegistration.installDescription',
+                    'Register `agent-loft` in ~/.local/bin inside WSL.'
                   )}
             </p>
           </div>

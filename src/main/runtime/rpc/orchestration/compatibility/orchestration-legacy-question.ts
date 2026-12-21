@@ -10,6 +10,7 @@ import '../../../orchestration/db/attempt-outcome-projection'
 import type { LegacyCompatibilityAuthority } from './orchestration-legacy-authority'
 import {
   legacyCliCommand,
+  windowsResumeCliCommand,
   normalizeLegacyText,
   operationIdentity,
   parseLegacyOptions,
@@ -76,10 +77,9 @@ export async function handleLegacyAsk(args: {
         (match) => match.question.status === 'answered' && !match.answerAcknowledged
       )
       if (lostAnswer) {
-        const cliCommand =
-          params.compatibilityCliCommand ??
-          params.compatibilityWindowsCommand ??
-          legacyCliCommand(undefined)
+        const cliCommand = params.compatibilityCliCommand
+          ? legacyCliCommand(params.compatibilityCliCommand)
+          : windowsResumeCliCommand(params.compatibilityWindowsCommand)
         throw new OrchestrationError(
           'operation_unknown',
           `A matching legacy answer may have been accepted before the update. Run ${cliCommand} orchestration check --terminal ${principal.terminal_handle} before asking again.`
@@ -121,7 +121,7 @@ export async function handleLegacyAsk(args: {
       timeoutMs,
       legacyCompatibility: {
         resumeRequired: true,
-        resumeCommand: `${params.compatibilityWindowsCommand} orchestration ask --resume ${questionId}`
+        resumeCommand: `${windowsResumeCliCommand(params.compatibilityWindowsCommand)} orchestration ask --resume ${questionId}`
       }
     }
   }

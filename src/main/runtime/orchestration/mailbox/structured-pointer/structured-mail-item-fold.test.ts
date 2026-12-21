@@ -59,7 +59,7 @@ describe('structured mail: non-image LOFT:ITEMS folding', () => {
         handle === MAILBOX ? { sessionId: SESSION, dispatchId: null } : null,
       mailboxEnded: () => false,
       unresolvedCustody: () => 'elsewhere',
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'agent-loft',
       senderSnapshot: () => ({ name: 'peer', agent: null }),
       itemOwner: (message) => parseBotItemMailOwner(message.payload),
       host

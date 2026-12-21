@@ -9232,10 +9232,10 @@
           "cbe55e4d48": "Mostrar no Explorer",
           "71e5d9feae": "Mostrar no Gerenciador de Arquivos",
           "installDescription": {
-            "darwin": "Registrar `agent-loft` em /usr/local/bin (o antigo `orca` continua funcionando).",
-            "linux": "Registrar `agent-loft` em ~/.local/bin (o antigo `orca-ide` continua funcionando).",
+            "darwin": "Registrar `agent-loft` em /usr/local/bin.",
+            "linux": "Registrar `agent-loft` em ~/.local/bin.",
             "unsupported": "O registro da CLI ainda não está disponível nesta plataforma.",
-            "win32": "Registrar `agent-loft` no seu PATH de usuário (o antigo `orca` continua funcionando)."
+            "win32": "Registrar `agent-loft` no seu PATH de usuário."
           }
         },
         "GitPane": {
@@ -9888,7 +9888,7 @@
           "d8216eb22e": "Isso remove o comando de shell do WSL. O Agent Loft em si permanece instalado no Windows.",
           "e49688f67f": "Registrar `{{value0}}` no WSL?",
           "61ac55278e": "Remover `{{value0}}` do WSL?",
-          "7aa456a460": "Registra `agent-loft` em ~/.local/bin dentro do WSL (o antigo `orca-ide` continua funcionando).",
+          "installDescription": "Registra `agent-loft` em ~/.local/bin dentro do WSL.",
           "0307677bb9": "Verificando registro da CLI no WSL..."
         },
         "task": {
@@ -19241,7 +19241,7 @@
             "4795ac2d4a": "Tente perguntar:",
             "53905bd076": "Pré-visualização de desenvolvimento: abrindo o terminal de configuração de skills.",
             "1da82af45b": "A CLI do Agent Loft precisa de atenção",
-            "ce13a742d0": "`agent-loft` registrado no PATH (o antigo `orca` continua funcionando).",
+            "cliRegistered": "`agent-loft` registrado no PATH.",
             "d1a86c7eb5": "Abra as Configurações para concluir a configuração da CLI.",
             "cliInstallFailed": "Não foi possível instalar a CLI do Agent Loft.",
             "splitPrPrompt": "“Divida este PR em duas <term>worktrees</term> e crie um PR para cada uma.”"

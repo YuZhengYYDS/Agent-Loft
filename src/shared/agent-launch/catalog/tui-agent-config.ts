@@ -1,8 +1,5 @@
 import type { TuiAgent } from './tui-agent'
-import {
-  getLoftCliCommandNameForPlatform,
-  skipsLinuxLoftCliRename
-} from '../../cli/orca-cli-command-name'
+import { LOFT_CLI_COMMAND_NAME } from '../../cli/orca-cli-command-name'
 import type { TuiAgentConfig, TuiAgentConfigSource } from './tui-agent-config-types'
 import { MINIMAX_CODE_SUBCOMMANDS } from '../../agent-status/process/minimax-code-non-interactive-command'
 
@@ -34,19 +31,13 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   },
   'claude-agent-teams': {
     // This launch mode uses Agent Loft’s CLI wrapper rather than a separate agent binary.
-    // macOS ships only `agent-loft`; Linux desktops and SSH hosts keep the orca names.
-    detectCmd: 'agent-loft',
-    detectCmdAliases: ['orca', 'orca-dev', 'orca-ide'],
+    detectCmd: LOFT_CLI_COMMAND_NAME,
+    detectCmdAliases: ['orca-dev'],
     // Agent Loft’s always-present shim alone must not report installed Agent Teams without Claude.
     detectRequiredCommands: ['claude'],
     // Windows/WSL use Claude’s in-process fallback, not this native-pane/tmux wrapper.
     detectUnsupportedRuntimes: ['win32', 'wsl'],
-    launchCmd: 'orca claude-teams',
-    launchCmdByPlatform: {
-      darwin: `${getLoftCliCommandNameForPlatform('darwin')} claude-teams`,
-      linux: `${getLoftCliCommandNameForPlatform('linux')} claude-teams`,
-      win32: `${getLoftCliCommandNameForPlatform('win32')} claude-teams`
-    },
+    launchCmd: `${LOFT_CLI_COMMAND_NAME} claude-teams`,
     expectedProcess: 'claude',
     promptInjectionMode: 'stdin-after-start',
     pasteNeedsTypedRequest: true,
@@ -369,13 +360,6 @@ export function getTuiAgentDetectCommands(config: TuiAgentConfig): string[] {
   return [config.detectCmd, ...(config.detectCmdAliases ?? [])]
 }
 
-export function getTuiAgentLaunchCommand(
-  config: TuiAgentConfig,
-  platform: NodeJS.Platform,
-  opts?: { isRemote?: boolean }
-): string {
-  if (platform === 'linux' && skipsLinuxLoftCliRename(opts?.isRemote)) {
-    return config.launchCmd
-  }
-  return config.launchCmdByPlatform?.[platform] ?? config.launchCmd
+export function getTuiAgentLaunchCommand(config: TuiAgentConfig, _platform?: NodeJS.Platform): string {
+  return config.launchCmd
 }

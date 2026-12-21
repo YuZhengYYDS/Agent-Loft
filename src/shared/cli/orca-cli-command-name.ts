@@ -1,21 +1,5 @@
-import { getAppEnvironment, hasAppEnvironment } from '../app-lifecycle/app-environment'
+export const LOFT_CLI_COMMAND_NAME = 'agent-loft'
 
-export function getLoftCliCommandNameForPlatform(platform: NodeJS.Platform): string {
-  if (platform === 'linux') {
-    return 'orca-ide'
-  }
-  if (platform === 'win32') {
-    return 'orca.cmd'
-  }
-  return platform === 'darwin' ? 'agent-loft' : 'orca'
-}
-
-/** The GNOME-conflict `orca-ide` rename is desktop-only: SSH relays and headless Agent Loft servers put plain `orca` on PATH. */
-export function skipsLinuxLoftCliRename(isRemote: boolean | undefined): boolean {
-  if (isRemote) {
-    return true
-  }
-  // Only a headless server publishes its own launcher; Windows ones (WSL launches) keep the rename.
-  const launcher = hasAppEnvironment() ? getAppEnvironment().getCliLauncherPath?.() : null
-  return launcher?.endsWith('/orca') ?? false
+export function getLoftCliCommandNameForPlatform(_platform: NodeJS.Platform): string {
+  return LOFT_CLI_COMMAND_NAME
 }

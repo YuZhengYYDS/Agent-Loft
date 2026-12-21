@@ -9653,10 +9653,10 @@
           "installFailureConflictRemedy": "如果不再需要 {{value0}}，请将其移除后重新注册",
           "71e5d9feae": "在文件管理器中显示",
           "installDescription": {
-            "darwin": "在 /usr/local/bin 中注册 `agent-loft`（旧命令 `orca` 仍可使用）。",
-            "linux": "在 ~/.local/bin 中注册 `agent-loft`（旧命令 `orca-ide` 仍可使用）。",
+            "darwin": "在 /usr/local/bin 中注册 `agent-loft`。",
+            "linux": "在 ~/.local/bin 中注册 `agent-loft`。",
             "unsupported": "此平台暂不支持 CLI 注册。",
-            "win32": "在用户 PATH 中注册 `agent-loft`（旧命令 `orca` 仍可使用）。"
+            "win32": "在用户 PATH 中注册 `agent-loft`。"
           }
         },
         "CliSkillRuntimeSetup": {
@@ -11285,7 +11285,7 @@
           "d8216eb22e": "这会删除 WSL shell 命令，Agent Loft 本身仍安装在 Windows 上",
           "e49688f67f": "在 WSL 中注册 `{{value0}}`？",
           "61ac55278e": "从 WSL 中删除“{{value0}}”？",
-          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `agent-loft`（旧命令 `orca-ide` 仍可使用）。",
+          "installDescription": "在 WSL 内的 ~/.local/bin 中注册 `agent-loft`。",
           "0307677bb9": "正在检查 WSL CLI 注册..."
         },
         "accounts": {
@@ -18318,7 +18318,7 @@
             "4795ac2d4a": "尝试询问：",
             "53905bd076": "开发预览：打开技能设置终端",
             "1da82af45b": "Agent Loft CLI 需要注意",
-            "ce13a742d0": "已在 PATH 中注册 `agent-loft`（旧命令 `orca` 仍可使用）。",
+            "cliRegistered": "已在 PATH 中注册 `agent-loft`。",
             "d1a86c7eb5": "打开“设置”以完成 CLI 设置",
             "cliInstallFailed": "无法安装 Agent Loft CLI",
             "splitPrPrompt": "“将此 PR 拆分到两个<term>工作树</term>，并分别创建 PR”"

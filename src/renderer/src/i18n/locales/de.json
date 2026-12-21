@@ -10716,10 +10716,10 @@
           "cbe55e4d48": "Im Explorer anzeigen",
           "71e5d9feae": "Im Dateimanager anzeigen",
           "installDescription": {
-            "darwin": "`agent-loft` in /usr/local/bin registrieren (das bisherige `orca` funktioniert weiterhin).",
-            "linux": "`agent-loft` in ~/.local/bin registrieren (das bisherige `orca-ide` funktioniert weiterhin).",
+            "darwin": "`agent-loft` in /usr/local/bin registrieren.",
+            "linux": "`agent-loft` in ~/.local/bin registrieren.",
             "unsupported": "Die CLI-Registrierung ist auf dieser Plattform noch nicht verfügbar.",
-            "win32": "`agent-loft` in deinem Benutzer-PATH registrieren (das bisherige `orca` funktioniert weiterhin)."
+            "win32": "`agent-loft` in deinem Benutzer-PATH registrieren."
           }
         },
         "CliSkillRuntimeSetup": {
@@ -12397,7 +12397,7 @@
           "d8216eb22e": "Dies entfernt den WSL-Shell-Befehl. Agent Loft selbst bleibt unter Windows installiert.",
           "e49688f67f": "`{{value0}}` in WSL registrieren?",
           "61ac55278e": "`{{value0}}` aus WSL entfernen?",
-          "7aa456a460": "`agent-loft` in ~/.local/bin innerhalb von WSL registrieren (das bisherige `orca-ide` funktioniert weiterhin).",
+          "installDescription": "`agent-loft` in ~/.local/bin innerhalb von WSL registrieren.",
           "0307677bb9": "WSL-CLI-Registrierung wird geprüft…"
         },
         "accounts": {
@@ -19366,7 +19366,7 @@
             "4795ac2d4a": "Beispielanfragen:",
             "53905bd076": "Entwicklungsvorschau: Das Terminal zur Skill-Einrichtung wird geöffnet.",
             "1da82af45b": "Bei der Agent Loft CLI besteht Handlungsbedarf",
-            "ce13a742d0": "`agent-loft` wurde in PATH registriert (das bisherige `orca` funktioniert weiterhin).",
+            "cliRegistered": "`agent-loft` wurde in PATH registriert.",
             "d1a86c7eb5": "Einstellungen öffnen, um die CLI-Einrichtung abzuschließen.",
             "cliInstallFailed": "Agent Loft CLI konnte nicht installiert werden.",
             "splitPrPrompt": "„Teile diesen PR auf zwei <term>Worktrees</term> auf und erstelle für jeden einen PR.“"

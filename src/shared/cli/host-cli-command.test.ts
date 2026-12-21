@@ -10,14 +10,12 @@ afterEach(() => {
   slot[SLOT] = installed
 })
 
-it('names the CLI each build ships, preferring the launcher a headless host published', () => {
+it('names agent-loft, or the launcher a headless host published', () => {
   slot[SLOT] = null
-  // Windows is not renamed in 1.7.0: this tree ships orca.cmd, and only macOS has agent-loft.
-  expect(hostCliCommand('win32')).toBe('orca')
-  expect(hostCliCommand('darwin')).toBe('agent-loft')
+  expect(hostCliCommand()).toBe('agent-loft')
   setAppEnvironment({
     isPackaged: () => true,
-    getCliLauncherPath: () => 'C:\\Users\\me\\.orca\\cli\\bin\\orca.exe'
+    getCliLauncherPath: () => 'C:\\Users\\me\\.agent-loft\\cli\\bin\\agent-loft.exe'
   } as unknown as AppEnvironment)
-  expect(hostCliCommand('win32')).toBe('orca')
+  expect(hostCliCommand()).toBe('agent-loft')
 })

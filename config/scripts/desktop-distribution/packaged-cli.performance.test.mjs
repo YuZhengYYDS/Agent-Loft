@@ -21,7 +21,7 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const mac = platform === 'darwin'
       const app = join(home, 'Orca.app', 'Contents')
       const resources = join(app, mac ? 'Resources' : 'resources')
-      const name = mac ? 'orca' : 'orca-ide'
+      const name = 'agent-loft'
       const launcher = join(resources, 'bin', name)
       const electron = join(app, mac ? 'MacOS/Orca' : 'orca-ide')
       const metadata = join(resources, 'app.asar.unpacked/out/package.json')

@@ -10730,10 +10730,10 @@
           "cbe55e4d48": "在檔案總管中顯示",
           "71e5d9feae": "在檔案總管中顯示",
           "installDescription": {
-            "darwin": "在 /usr/local/bin 中註冊 `agent-loft`（舊指令 `orca` 仍可使用）。",
-            "linux": "在 ~/.local/bin 中註冊 `agent-loft`（舊指令 `orca-ide` 仍可使用）。",
+            "darwin": "在 /usr/local/bin 中註冊 `agent-loft`。",
+            "linux": "在 ~/.local/bin 中註冊 `agent-loft`。",
             "unsupported": "此平台尚未提供 CLI 註冊功能。",
-            "win32": "在你的使用者 PATH 中註冊 `agent-loft`（舊指令 `orca` 仍可使用）。"
+            "win32": "在你的使用者 PATH 中註冊 `agent-loft`。"
           }
         },
         "CliSkillRuntimeSetup": {
@@ -12411,7 +12411,7 @@
           "d8216eb22e": "這會刪除 WSL shell 命令。Agent Loft 本身仍安裝在 Windows 上。",
           "e49688f67f": "在 WSL 中註冊 `{{value0}}`？",
           "61ac55278e": "從 WSL 中刪除 `{{value0}}`？",
-          "7aa456a460": "在 WSL 內的 ~/.local/bin 中註冊 `agent-loft`（舊指令 `orca-ide` 仍可使用）。",
+          "installDescription": "在 WSL 內的 ~/.local/bin 中註冊 `agent-loft`。",
           "0307677bb9": "正在檢查 WSL CLI 註冊..."
         },
         "accounts": {
@@ -19380,7 +19380,7 @@
             "4795ac2d4a": "嘗試詢問：",
             "53905bd076": "開發預覽：開啟技能設定終端機。",
             "1da82af45b": "Agent Loft CLI 需要注意",
-            "ce13a742d0": "已在 PATH 中註冊 `agent-loft`（舊指令 `orca` 仍可使用）。",
+            "cliRegistered": "已在 PATH 中註冊 `agent-loft`。",
             "d1a86c7eb5": "開啟「設定」以完成 CLI 設定。",
             "cliInstallFailed": "Agent Loft CLI 安裝失敗。",
             "splitPrPrompt": "「將這個 PR 拆分到兩個<term>工作樹</term>，並各自建立 PR。」"

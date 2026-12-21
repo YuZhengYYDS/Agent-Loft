@@ -70,7 +70,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
         return { handle, accepted: true, bytesWritten: prompt.length }
       })
       vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-        cliCommand: 'orca',
+        cliCommand: 'agent-loft',
         runsOnNativeWindows: true,
         runsInAntigravity: false,
         agent: 'codex'
@@ -93,7 +93,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
       })
       const pointer = `You are a worker started by Agent Loft, the multi-agent IDE you are running in. Get your task from Agent Loft by running \`orca orchestration brief --dispatch ${dispatch.id}\`, then follow it.`
       expect(sent).toEqual([
-        hinted ? `${pointer} ${windowsSandboxCliEscalationRule('orca', 'worker_done')}` : pointer
+        hinted ? `${pointer} ${windowsSandboxCliEscalationRule('agent-loft', 'worker_done')}` : pointer
       ])
     }
   )

@@ -1,5 +1,10 @@
 import { getAppEnvironment, hasAppEnvironment } from '../../app-lifecycle/app-environment'
-import { LEGACY_DOT_DIR } from '../../legacy/orca-persisted-names'
+import {
+  LEGACY_CLI_COMMAND,
+  LEGACY_DEV_CLI_COMMAND,
+  LEGACY_DOT_DIR,
+  LEGACY_IDE_CLI_COMMAND
+} from '../../legacy/orca-persisted-names'
 import { LOFT_DOT_DIR } from '../../loft-persisted-names'
 
 // A Windows server's data root: the 1.8.0 name, or the 1.7.x one until its first 1.8.0 start.
@@ -16,10 +21,8 @@ export const managedWindowsCliSetup = [
   "$cliDir=Join-Path $root 'cli'",
   "$bin=Join-Path $cliDir 'bin'",
   "$loftCli=Join-Path $bin 'agent-loft.exe'",
-  "$old=Join-Path $bin 'orca.exe'",
-  "if (-not $active.Equals($old,[StringComparison]::OrdinalIgnoreCase) -and -not $active.Equals($loftCli,[StringComparison]::OrdinalIgnoreCase)) {throw 'Unexpected launcher'}",
+  "if (-not $active.Equals($loftCli,[StringComparison]::OrdinalIgnoreCase)) {throw 'Unexpected launcher'}",
   "foreach ($p in $root,$cliDir,$bin) {if ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Unexpected link'}}",
-  "if (-not [IO.Directory]::GetFileSystemEntries($bin,'agent-loft.exe').Length) {$loftCli=$active}",
   '$entry=Get-Item -LiteralPath $loftCli -Force',
   "if ($entry.PSIsContainer -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)) {throw 'Invalid launcher'}"
 ].join('; ')
@@ -30,7 +33,6 @@ export const managedWindowsCliSetup = [
 const privateBin = String.raw`$ErrorActionPreference='Stop';$p=$HOME;$d=${psDataRootNames}|?{$p+'\'+$_ -eq $env:AGENT_LOFT_USER_DATA_PATH.Replace('/','\')};foreach($n in $d,'cli','bin','agent-loft.exe'){`
 const runPrivate = String.raw`$p=Join-Path $p $n;if(!$n -or (Get-Item -Force -LiteralPath $p).Attributes -band 1024){throw 1}};& $p`
 const primaryPrefix = `${privateBin}${runPrivate}`
-const managedPrefix = `${privateBin}if($n -eq 'agent-loft.exe' -and -not [IO.Directory]::GetFileSystemEntries($p,$n).Length){$n='orca.exe'};${runPrivate}`
 
 function windowsBriefLauncher(cli: string): string {
   const host = hasAppEnvironment() ? getAppEnvironment() : null
@@ -48,22 +50,30 @@ function windowsBriefLauncher(cli: string): string {
     !/^[a-z]:\//u.test(root) ||
     root.split('/').some((part) => part === '..' || part === '.') ||
     !DATA_ROOT_NAMES.some((name) => root === `${normalize(host.getPath('home'))}/${name}`) ||
-    ![`${root}/cli/bin/orca.exe`, `${root}/cli/bin/agent-loft.exe`].includes(active)
+    active !== `${root}/cli/bin/agent-loft.exe`
   ) {
     throw new Error('Missing managed Windows CLI')
   }
-  return active.endsWith('/orca.exe') ? managedPrefix : primaryPrefix
+  return primaryPrefix
 }
 
 // Bounded scan covers the single-line pointer plus an optional same-line sandbox hint and pasted_content wrappers.
 const BRIEF_POINTER_SCAN_LIMIT = 1024
-const BRIEF_POINTER_RE =
-  /^\s*(?:<pasted_content[^>]{0,64}>\s*)*You are a worker started by (?:Agent Loft|Orca), the multi-agent IDE you are running in\. Get your task from (?:Agent Loft|Orca) by running `?(?:agent-loft|orca(?:-dev|-ide)?)\s+orchestration\s+brief\s+--dispatch\s+(ctx_[A-Za-z0-9_-]+)`?(?:,\s+then follow it\.?)?(?:[ \t]+[^\r\n]+)?(?:\s*<\/pasted_content>)*\s*$/
+// A pointer already sent may name the command 1.7.x gave its terminal.
+const POINTER_CLI_WORDS = [
+  'agent-loft',
+  LEGACY_CLI_COMMAND,
+  LEGACY_DEV_CLI_COMMAND,
+  LEGACY_IDE_CLI_COMMAND
+].join('|')
+const BRIEF_POINTER_RE = new RegExp(
+  String.raw`^\s*(?:<pasted_content[^>]{0,64}>\s*)*You are a worker started by (?:Agent Loft|Orca), the multi-agent IDE you are running in\. Get your task from (?:Agent Loft|Orca) by running \`?(?:${POINTER_CLI_WORDS})\s+orchestration\s+brief\s+--dispatch\s+(ctx_[A-Za-z0-9_-]+)\`?(?:,\s+then follow it\.?)?(?:[ \t]+[^\r\n]+)?(?:\s*<\/pasted_content>)*\s*$`
+)
 
 /** Single-line Windows terminal worker pointer; backticks stay intact under PowerShell single quotes and cmd double quotes. */
 export function buildWindowsDispatchBriefPointer(
   dispatchId: string,
-  cli: 'agent-loft' | 'orca' | 'orca-dev' | 'orca-ide' = 'agent-loft'
+  cli: 'agent-loft' | 'orca-dev' = 'agent-loft'
 ): string {
   const launcher = windowsBriefLauncher(cli)
   if (launcher !== cli) {
@@ -75,18 +85,16 @@ export function buildWindowsDispatchBriefPointer(
 /** Extract the Dispatch ID from a brief-pointer prompt, or null for other prompts. */
 export function getLoftDispatchBriefPointerDispatchId(prompt: string): string | null {
   const input = prompt.slice(0, BRIEF_POINTER_SCAN_LIMIT)
-  for (const prefix of [managedPrefix, primaryPrefix]) {
-    const marker = `In PowerShell run \`${prefix}`
-    if (input.includes(marker)) {
-      return (
-        BRIEF_POINTER_RE.exec(
-          input.replace(
-            marker,
-            'You are a worker started by Agent Loft, the multi-agent IDE you are running in. Get your task from Agent Loft by running `agent-loft'
-          )
-        )?.[1] ?? null
-      )
-    }
+  const marker = `In PowerShell run \`${primaryPrefix}`
+  if (input.includes(marker)) {
+    return (
+      BRIEF_POINTER_RE.exec(
+        input.replace(
+          marker,
+          'You are a worker started by Agent Loft, the multi-agent IDE you are running in. Get your task from Agent Loft by running `agent-loft'
+        )
+      )?.[1] ?? null
+    )
   }
   const match = BRIEF_POINTER_RE.exec(input)
   return match?.[1] ?? null

@@ -1,18 +1,25 @@
+import { basename } from 'node:path'
+import {
+  LEGACY_CLI_COMMAND,
+  LEGACY_IDE_CLI_COMMAND
+} from '../../../shared/legacy/orca-persisted-names'
+function isRemovedCliLauncher(command: string): boolean {
+  const name = basename(command.replaceAll('\\', '/')).replace(/\.(exe|cmd)$/i, '')
+  return name === LEGACY_CLI_COMMAND || name === LEGACY_IDE_CLI_COMMAND
+}
+
 export function resolveOrchestrationCliExecutable(
-  env: NodeJS.ProcessEnv = process.env,
-  platform: NodeJS.Platform = process.platform
+  env: NodeJS.ProcessEnv = process.env
 ): string {
   const configured = env.AGENT_LOFT_CLI_COMMAND?.trim()
-  if (configured) {
+  // A pane 1.7.x started still names its removed `orca` launcher.
+  if (configured && !isRemovedCliLauncher(configured)) {
     return configured
   }
   if (env.AGENT_LOFT_DEV_REPO_ROOT) {
     return 'orca-dev'
   }
-  if (platform === 'darwin') {
-    return 'agent-loft'
-  }
-  return platform === 'linux' ? 'orca-ide' : 'orca'
+  return 'agent-loft'
 }
 
 export function buildOrchestrationRecoveryCommand(
