@@ -16,13 +16,17 @@ class WorktreeRemovalLifetime {
 
   prepare(load: () => Promise<void>, stop: () => void, drain: () => Promise<void>): Promise<void> {
     if (this.closing) {
-      throw new Error('Agent Loft is stopping. Reconnect or restart Agent Loft, then retry deletion.')
+      throw new Error(
+        'Agent Loft is stopping. Reconnect or restart Agent Loft, then retry deletion.'
+      )
     }
     this.stop = stop
     this.drain = drain
     this.ready = load().then(() => {
       if (this.closing) {
-        throw new Error('Agent Loft stopped while preparing workspace deletion. Restart Agent Loft and retry.')
+        throw new Error(
+          'Agent Loft stopped while preparing workspace deletion. Restart Agent Loft and retry.'
+        )
       }
     })
     return this.ready
@@ -30,7 +34,9 @@ class WorktreeRemovalLifetime {
 
   acquirePreparation(): () => void {
     if (this.closing) {
-      throw new Error('Agent Loft is stopping. Reconnect or restart Agent Loft, then retry deletion.')
+      throw new Error(
+        'Agent Loft is stopping. Reconnect or restart Agent Loft, then retry deletion.'
+      )
     }
     let release!: () => void
     const preparation = new Promise<void>((resolve) => {

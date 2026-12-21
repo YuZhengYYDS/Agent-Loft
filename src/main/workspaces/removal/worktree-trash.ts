@@ -8,12 +8,12 @@ import {
   computeWorkspaceRoot,
   getWorktreePathSettings
 } from '../../ipc/worktrees/paths/worktree-logic'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
 import { getPathOps } from './worktree-removal-home-guard'
 import { WORKTREE_TRASH_SIBLING_PATTERN } from './worktree-trash-rename'
+import { trashSweepTargets, type TrashSweepSettings } from './worktree-trash-layouts'
 import {
   applyPinnedIdentities,
   createPinnedDirectoryIdentities,
@@ -261,72 +261,61 @@ async function collectLegacyTrashRoots(
 /** Workspace roots and verified real nested repo containers of local git repos — every place Agent Loft sweeps for legacy worktree trash. */
 export async function collectWorktreeTrashSweepRoots(
   repos: readonly Repo[],
-  settings: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory'>,
+  settings: TrashSweepSettings,
   options: SweepWorktreeTrashOptions = {}
 ): Promise<WorktreeTrashSweepRoot[]> {
   const { signal } = options
   const rootsByPath = new Map<string, WorktreeTrashSweepRoot>()
   const workspaceRootSteps = new Map<string, VerifiedDirectoryStep | null>()
 
-  const layoutsToSweep = [
-    settings,
-    ...(settings.workspaceDirHistory ?? []).map((layout) => ({
-      workspaceDir: layout.path,
-      nestWorkspaces: layout.nestWorkspaces
-    }))
-  ]
-  for (const repo of repos) {
+  for (const { repo, layout } of trashSweepTargets(repos, settings)) {
     if (signal?.aborted) {
       break
     }
     if (!isRepoOnCatalogHost(repo) || isFolderRepo(repo) || parseWslPath(repo.path)) {
       continue
     }
-    // Old workspace folders keep their legacy trash after the default dir changes.
-    for (const layoutSettings of layoutsToSweep) {
-      try {
-        const pathSettings = getWorktreePathSettings(repo, layoutSettings)
-        const workspaceRoot = computeWorkspaceRoot(repo.path, pathSettings)
-        if (parseWslPath(workspaceRoot)) {
-          continue
-        }
-        const workspaceKey = normalizeSweepPath(workspaceRoot)
-        let workspaceStep = workspaceRootSteps.get(workspaceKey)
-        if (workspaceStep === undefined) {
-          workspaceStep = await readVerifiedDirectoryStep(workspaceKey)
-          workspaceRootSteps.set(workspaceKey, workspaceStep)
-        }
-        if (!workspaceStep) {
-          continue
-        }
-        if (!rootsByPath.has(workspaceKey)) {
-          rootsByPath.set(workspaceKey, { path: workspaceKey, verifiedChain: [workspaceStep] })
-        }
-        if (!pathSettings.nestWorkspaces) {
-          continue
-        }
-        const pathOps = getPathOps(repo.path)
-        const repoName = pathOps.basename(repo.path).replace(/\.git$/, '')
-        if (!repoName || repoName === '.' || repoName === '..') {
-          continue
-        }
-        const repoRoot = pathOps.join(workspaceRoot, repoName)
-        const repoKey = normalizeSweepPath(repoRoot)
-        const existingRoot = rootsByPath.get(repoKey)
-        if (existingRoot?.verifiedChain.length === 2) {
-          continue
-        }
-        const repoStep =
-          existingRoot?.verifiedChain[0] ?? (await readVerifiedDirectoryStep(repoKey))
-        if (repoStep) {
-          rootsByPath.set(repoKey, {
-            path: repoKey,
-            verifiedChain: [workspaceStep, repoStep]
-          })
-        }
-      } catch {
-        // A repo with an unusable configured base path simply has no trash root to sweep.
+    try {
+      const pathSettings = getWorktreePathSettings(repo, layout)
+      const workspaceRoot = computeWorkspaceRoot(repo.path, pathSettings)
+      if (parseWslPath(workspaceRoot)) {
+        continue
       }
+      const workspaceKey = normalizeSweepPath(workspaceRoot)
+      let workspaceStep = workspaceRootSteps.get(workspaceKey)
+      if (workspaceStep === undefined) {
+        workspaceStep = await readVerifiedDirectoryStep(workspaceKey)
+        workspaceRootSteps.set(workspaceKey, workspaceStep)
+      }
+      if (!workspaceStep) {
+        continue
+      }
+      if (!rootsByPath.has(workspaceKey)) {
+        rootsByPath.set(workspaceKey, { path: workspaceKey, verifiedChain: [workspaceStep] })
+      }
+      if (!pathSettings.nestWorkspaces) {
+        continue
+      }
+      const pathOps = getPathOps(repo.path)
+      const repoName = pathOps.basename(repo.path).replace(/\.git$/, '')
+      if (!repoName || repoName === '.' || repoName === '..') {
+        continue
+      }
+      const repoRoot = pathOps.join(workspaceRoot, repoName)
+      const repoKey = normalizeSweepPath(repoRoot)
+      const existingRoot = rootsByPath.get(repoKey)
+      if (existingRoot?.verifiedChain.length === 2) {
+        continue
+      }
+      const repoStep = existingRoot?.verifiedChain[0] ?? (await readVerifiedDirectoryStep(repoKey))
+      if (repoStep) {
+        rootsByPath.set(repoKey, {
+          path: repoKey,
+          verifiedChain: [workspaceStep, repoStep]
+        })
+      }
+    } catch {
+      // A repo with an unusable configured base path simply has no trash root to sweep.
     }
   }
   return [...rootsByPath.values()]
