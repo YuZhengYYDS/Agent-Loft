@@ -6,7 +6,7 @@ import {
   assertClipboardImageDimensionsWithinLimit
 } from '../../../../../shared/clipboard/clipboard-image'
 import type { PanZoomSize } from '../../../../../shared/document-preview/pan-zoom-view'
-import { MEDIA_PREVIEW_SCHEME } from '../../../../../shared/file-preview/media-preview-scheme'
+import { MEDIA_PREVIEW_SCHEMES } from '../../../../../shared/file-preview/media-preview-scheme'
 import { svgMarkupDataUri } from '../../../../../shared/file-preview/svg-document'
 import { blobToBase64, convertImageBlobToPng } from '../../../lib/clipboard/images/image-blob-png'
 
@@ -105,7 +105,8 @@ export async function imageClipboardPngDataUrl(
   background: string | null
 ): Promise<string> {
   // orca-media has no fetch/CORS privileges, so canvas draw taints it; read grant bytes over IPC.
-  if (src.toLowerCase().startsWith(`${MEDIA_PREVIEW_SCHEME}://`)) {
+  const lowered = src.toLowerCase()
+  if (MEDIA_PREVIEW_SCHEMES.some((scheme) => lowered.startsWith(`${scheme}://`))) {
     const blob = await readLoftMediaBlob(src)
     return `data:image/png;base64,${await blobToBase64(await convertImageBlobToPng(blob))}`
   }

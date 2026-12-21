@@ -3,6 +3,7 @@ import type { RuntimeHostStatusSnapshot } from '../../../../shared/remote-runtim
 import {
   JIRA_IMAGE_MAX_BYTES,
   JIRA_IMAGE_MAX_REFERENCES,
+  JIRA_IMAGE_SCHEME,
   JIRA_IMAGE_MAX_PENDING_READS
 } from '../../../../shared/jira/jira-attachment-image'
 import { PrioritySemaphore } from '../../../../shared/concurrency/priority-semaphore'
@@ -193,7 +194,7 @@ export function migrateLegacyJiraImages(content: string, target: RuntimeClientTa
         if (!saveImage(imageKey(target, reference), new Blob([bytes], { type: mimeType }))) {
           return `${prefix}${suffix}`
         }
-        return `${prefix}orca-jira-image://attachment/${reference}${suffix}`
+        return `${prefix}${JIRA_IMAGE_SCHEME}://attachment/${reference}${suffix}`
       } catch {
         return `${prefix}${suffix}`
       }

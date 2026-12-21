@@ -1,6 +1,6 @@
 import { posix } from 'node:path'
 import {
-  BROWSER_EXTENSION_API_SCHEME,
+  BROWSER_EXTENSION_API_SCHEMES,
   BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE,
   BROWSER_EXTENSION_ORIGINAL_WORKER_FILE,
   BROWSER_EXTENSION_WORKER_SHIM_FILE
@@ -27,7 +27,7 @@ function asRecord(value: unknown): Manifest | null {
     : null
 }
 
-const API_SOURCES = ["'self'", `${BROWSER_EXTENSION_API_SCHEME}:`]
+const API_SOURCES = ["'self'", ...BROWSER_EXTENSION_API_SCHEMES.map((scheme) => `${scheme}:`)]
 
 /** Lets the worker reach Orca's API (and read its token) under a policy that limits connect-src. */
 function withBrowserExtensionApiConnectSource(policy: string): string {

@@ -1,7 +1,8 @@
 import {
   LEGACY_EXTENSION_API_TOKEN_FILE,
   LEGACY_EXTENSION_ORIGINAL_MANIFEST_FILE,
-  LEGACY_EXTENSION_WORKER_WRAPPER_FILE
+  LEGACY_EXTENSION_WORKER_WRAPPER_FILE,
+  LEGACY_BROWSER_EXTENSION_API_SCHEME
 } from '../../legacy/orca-persisted-names'
 /**
  * Wire contract between Orca's worker API shim and main's per-session protocol handler.
@@ -13,10 +14,19 @@ import {
  * must match it, so a page that forges its initiator still lacks the token.
  */
 
-export const BROWSER_EXTENSION_API_SCHEME = 'orca-extension-api'
+export const BROWSER_EXTENSION_API_SCHEME = 'agent-loft-extension-api'
+/** Pre-1.8.0 shims in extension copies a 1.7.x build prepared still call this scheme. */
+export const BROWSER_EXTENSION_API_SCHEMES = [
+  BROWSER_EXTENSION_API_SCHEME,
+  LEGACY_BROWSER_EXTENSION_API_SCHEME
+] as const
 export const BROWSER_EXTENSION_API_CALL_URL = `${BROWSER_EXTENSION_API_SCHEME}://api/call`
 /** Long-lived NDJSON response carrying the worker's events; one per running worker. */
 export const BROWSER_EXTENSION_API_EVENTS_URL = `${BROWSER_EXTENSION_API_SCHEME}://api/events`
+
+export function isBrowserExtensionApiUrl(url: string, path: 'call' | 'events'): boolean {
+  return BROWSER_EXTENSION_API_SCHEMES.some((scheme) => url === `${scheme}://api/${path}`)
+}
 
 // Files Orca writes into its own copy of an extension. Chromium reserves names starting with "_".
 export const BROWSER_EXTENSION_WORKER_SHIM_FILE = 'orca-extension-api.js'

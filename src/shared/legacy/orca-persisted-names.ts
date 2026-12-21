@@ -523,6 +523,16 @@ export const LEGACY_WORKTREE_CREATE_PREPARATION_LOCK_PREFIX = 'orca-create-prepa
 export const LEGACY_COPIED_TAB_REFERENCE_LABEL = 'orcaTabId'
 export const LEGACY_COPIED_SESSION_REFERENCE_LABEL = 'orcaSessionId'
 
+// --- Custom URL schemes (M11a) ------------------------------------------------------------------
+// Saved chats, pages and installed extension shims can hold URLs in these schemes, so 1.8.0 still
+// registers and handles them next to the agent-loft-* schemes it mints. Remove with the aliases in 1.9.0.
+export const LEGACY_DOC_PREVIEW_SCHEME = 'orca-preview'
+export const LEGACY_MEDIA_PREVIEW_SCHEME = 'orca-media'
+export const LEGACY_JIRA_IMAGE_SCHEME = 'orca-jira-image'
+export const LEGACY_PLUGIN_IMAGE_SCHEME = 'orca-plugin-image'
+export const LEGACY_CONNECTOR_AVATAR_SCHEME = 'orca-connector-avatar'
+export const LEGACY_BROWSER_EXTENSION_API_SCHEME = 'orca-extension-api'
+
 // --- Persisted and cross-version enum values -------------------------------------------------------
 // Host lifecycle records that clients older than the writing slot read (M2b, M7).
 export const LEGACY_LOFTD_STOP_COMPLETION_KIND = 'orcad_managed_stop_completion'

@@ -1,6 +1,10 @@
+import { LEGACY_PLUGIN_IMAGE_SCHEME } from '../../legacy/orca-persisted-names'
+
 /** Plugin images reach the renderer only through this scheme, served by main from bytes it has
  *  verified; the renderer never loads a plugin or catalog image from anywhere else. */
-export const PLUGIN_IMAGE_SCHEME = 'orca-plugin-image'
+export const PLUGIN_IMAGE_SCHEME = 'agent-loft-plugin-image'
+/** The scheme minted by 1.8.0 plus the pre-1.8.0 alias that saved chats and pages may still hold. */
+export const PLUGIN_IMAGE_SCHEMES = [PLUGIN_IMAGE_SCHEME, LEGACY_PLUGIN_IMAGE_SCHEME] as const
 
 export type PluginImageReference =
   /** Bytes main verified and cached by hash (catalog images, preview images). */
@@ -38,7 +42,7 @@ export function parsePluginImageUrl(url: string): PluginImageReference | null {
   } catch {
     return null
   }
-  if (parsed.protocol !== `${PLUGIN_IMAGE_SCHEME}:`) {
+  if (!PLUGIN_IMAGE_SCHEMES.some((scheme) => parsed.protocol === `${scheme}:`)) {
     return null
   }
   const parts = parsed.pathname.split('/').filter(Boolean)
