@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, rename, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -143,6 +143,45 @@ describe('worktree-trash legacy sweep roots', () => {
     expect(result.removed).toBe(1)
     expect(existsSync(oldTrashEntry)).toBe(false)
     expect(existsSync(userFile)).toBe(true)
+  })
+
+  it('leaves unsafe previous workspace folders alone and sweeps a valid one', async () => {
+    const repoPath = join(scratchDir, 'repos', 'app')
+    const currentRoot = join(scratchDir, 'new-workspaces')
+    const oldRoot = join(scratchDir, 'old-workspaces')
+    const realTarget = join(scratchDir, 'elsewhere')
+    const linkedRoot = join(scratchDir, 'linked-workspaces')
+    const entry = (root: string) =>
+      join(root, 'app', WORKTREE_TRASH_DIR_NAME, 'wt-1700000000000-deadbeef')
+    await mkdir(repoPath, { recursive: true })
+    await mkdir(currentRoot, { recursive: true })
+    await mkdir(entry(oldRoot), { recursive: true })
+    await mkdir(entry(realTarget), { recursive: true })
+    await symlink(realTarget, linkedRoot, process.platform === 'win32' ? 'junction' : 'dir')
+
+    const roots = await collectWorktreeTrashSweepRoots([makeLocalRepo(repoPath)], {
+      workspaceDir: currentRoot,
+      nestWorkspaces: true,
+      workspaceDirHistory: [
+        { path: '', nestWorkspaces: true },
+        { path: 'old-workspaces', nestWorkspaces: true },
+        { path: '.', nestWorkspaces: true },
+        { path: '~', nestWorkspaces: true },
+        { path: '~/old-workspaces', nestWorkspaces: true },
+        { path: '/', nestWorkspaces: true },
+        { path: homedir(), nestWorkspaces: true },
+        { path: '//server/share', nestWorkspaces: true },
+        { path: '\\\\server\\share', nestWorkspaces: true },
+        { path: linkedRoot, nestWorkspaces: true },
+        { path: currentRoot, nestWorkspaces: false },
+        { path: oldRoot, nestWorkspaces: true }
+      ]
+    })
+
+    expect(roots.map((root) => root.path)).toEqual([currentRoot, oldRoot, join(oldRoot, 'app')])
+    await sweepStaleWorktreeTrash(roots)
+    expect(existsSync(entry(oldRoot))).toBe(false)
+    expect(existsSync(entry(realTarget))).toBe(true)
   })
 
   it('skips deletion when an admitted repo root is replaced by a different directory between collection and sweep', async () => {
